@@ -782,19 +782,7 @@ Défauts au Source : `Trade (Cartography)` (Lustria 83 l.84) quand la Carrière 
 
 #### Rencontres › Quelle maladie
 
-| 1d100 | Maladie |
-|---|---|
-| 01–11 | Peste noire |
-| 12–24 | Infection du sang |
-| 25–37 | Flux sanglant |
-| 38–43 | Vérole urticante |
-| 44–51 | Fièvre du rongeur |
-| 52–74 | Fièvre bilieuse |
-| 75–82 | Décomposœil sanglante |
-| 83–89 | Toux étouffante |
-| 90–00 | Fièvre du crâne jaune |
-
-(Lustria 26 l.45-54)
+Table : effectTables/poxes-du-chaudron
 
 **Brouillard des pensées**, en voyant la Lustrie pour la première fois, puis chaque semaine jusqu'à un Test réussi. Raté : *Désorientation*. (Lustria 79 l.111, Lustria 79 l.126, Lustria 79 l.128)
 
@@ -1059,10 +1047,10 @@ Défauts au Source : la table *Type of Temple-City Discovered* saute de `41-45` 
 | Or | 25 CO | 1 | – |
 | 12 gemmes | 36 CO | 1 | – |
 | Bloc d'obsinite | 40 CO | 4 | ×2 forgeron ; ×3 alchimiste, guilde d'ingénieurs |
-| Crâne de Stégadon | 5 CO | 1 | ×2 naturaliste, collectionneur |
-| Œuf de Sang-froid | 15 CO | 1 | ×2 zoo impérial, dresseurs de Clar Karond |
+| Crâne de Stégadon | = | = | ×2 naturaliste, collectionneur |
+| Œuf de Sang-froid | = | = | ×2 zoo impérial, dresseurs de Clar Karond |
 | Stèle | 5 CO | 2 | ×10 lanceur de sorts |
-| Plaque sacrée | 20 CO | 1 | ×8 sorcier impérial ; ×15 mage elfe |
+| Plaque sacrée | = | = | ×8 sorcier impérial ; ×15 mage elfe |
 
 (Lustria 85 l.13-21)
 
@@ -1255,10 +1243,10 @@ Achète et vends comme en mer ou sur un fleuve, avec ces ports : (Lustria 86 l.5
 | Port | Taille | Rich. | Il produit | Il demande |
 |---|---|---|---|---|
 | Skeggi | 2 | 3 | Luxe (Or), Bois, Commerce | Armes +1, Céréales +1 |
-| Citadelle du Crépuscule | 2 | 2 | Pièces de navire, Commerce | Bois +1 |
-| Port Reaver | 2 | 2 | Luxe (Or), Bois | Armes +1, Pièces de navire +1 |
-| Swamp Town | 1 | 1 | Luxe (Poterie), Bois | Céréales +1 |
-| Santa Magritta | 2 | 2 | Bois, Commerce | Armes +1, Céréales +1 |
+| Citadelle du Crépuscule | = | = | Pièces de navire, Commerce | Bois +1 |
+| Port Reaver | = | = | Luxe (Or), Bois | Armes +1, Pièces de navire +1 |
+| Swamp Town | = | = | Luxe (Poterie), Bois | Céréales +1 |
+| Santa Magritta | = | = | Bois, Commerce | Armes +1, Céréales +1 |
 
 (Lustria 86 l.56-62)
 

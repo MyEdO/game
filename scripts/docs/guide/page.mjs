@@ -17,10 +17,10 @@ function laRegleDe(parId, ou) {
 
 /** Les chapitres de la page, `[titre, sujets, ses listes du catalogue]`, chaque sujet en `[titre, ses parties « Règle », ses renvois, la liste du catalogue qui le finit]`. `dites`
  *  nomme les sections que le chapitre du sujet dit déjà : la page ne les répète pas. `renvois` ouvre, sous une rubrique du sujet, un autre
- *  sujet ou une de ses parties, `{ rubrique: { nom: 'Sujet~Partie' } }`. Une section qui parle de plusieurs sujets se range par rubrique,
+ *  sujet ou une de ses parties, `{ rubrique: { nom: 'Sujet~Partie' } }` ; `voir` y mène en fin de page, `['Sujet~Partie']`, quand il a sa place ailleurs ; `reecrit` est la section, rangée ailleurs, dont le sujet réécrit des rangées de table. Une section qui parle de plusieurs sujets se range par rubrique,
  *  `4e/x#section~Rubrique`. Toute section de règle de l'Atlas y est rangée ou dite, et toutes ses rubriques avec elle. Le `lecteur` donne les
- *  pages et les tables des livres. */
-export function chapitresDe(sections, sommaire, lecteur) {
+ *  pages et les tables des livres, `donnees` les cellules « = » d'une table. */
+export function chapitresDe(sections, sommaire, lecteur, donnees) {
   const parId = new Map(sections.map((s) => [s.id, s]))
   const sujetsDuSommaire = sommaire.flatMap(({ sujets }) => sujets)
   const rangees = sujetsDuSommaire.flatMap((s) => s.sections)
@@ -31,20 +31,24 @@ export function chapitresDe(sections, sommaire, lecteur) {
   refuser(rangees.filter((ou) => ou.includes('~') && !laRegleDe(parId, ou).regle), 'rubrique absente de sa section')
   refuser([...parId.keys()].filter((id) => !pris.has(id)), 'section de l’Atlas que le guide ne range pas (écris sa « ### Règle » et range-la dans un sujet, ou nomme-la dans les « dites » du sujet qui la dit déjà)')
   const placees = new Set(rangees)
+  refuser([...Map.groupBy(rangees, (ou) => ou)].filter(([, fois]) => fois.length > 1).map(([ou]) => ou), 'section rangée dans deux sujets (range-la dans un seul, et nomme-le dans le « voir » de l’autre)')
   refuser([...new Set(rangees.map((ou) => ou.split('~')[0]))].filter((id) => !placees.has(id)).flatMap((id) => rubriquesDe(parId.get(id).regle).map(([rubrique]) => `${id}~${rubrique}`)).filter((ou) => !placees.has(ou)), 'rubrique que le guide ne range pas')
   const chapitres = sommaire.map(({ titre, listes = [], sujets }) => [
     titre,
     sujets.map((sujet) => [
       sujet.titre,
-      blocsDuSujet(sujet.sections.map((ou) => laRegleDe(parId, ou)), phrase, lecteur),
-      Object.entries(sujet.renvois ?? {}).map(([rubrique, siens]) => [rubrique, Object.entries(siens).map(([nom, ou]) => [nom, ...ou.split('~')])]),
+      blocsDuSujet([...(sujet.reecrit ? [sujet.reecrit] : []), ...sujet.sections].map((ou) => laRegleDe(parId, ou)), phrase, lecteur, donnees),
+      [
+        ...Object.entries(sujet.renvois ?? {}).map(([rubrique, siens]) => [rubrique, Object.entries(siens).map(([nom, ou]) => [nom, ...ou.split('~')])]),
+        ...(sujet.voir ? [['Voir aussi', sujet.voir.map((ou) => [ou.split('~').at(-1), ...ou.split('~')])]] : []),
+      ],
       ...(sujet.liste ? [sujet.liste] : []),
     ]),
     listes,
   ])
   const places = Map.groupBy(chapitres.flatMap(([, sujets]) => sujets.flatMap(([titre, blocs]) => [titre, ...blocs.map(({ t }) => `${titre}~${t}`)])), (p) => p)
   const vises = Map.groupBy(sujetsDuSommaire.flatMap(({ renvois = {} }) => Object.values(renvois).flatMap(Object.values)), (p) => p)
-  refuser([...vises.keys()].filter((p) => places.get(p)?.length !== 1), 'renvoi vers une partie absente ou en double')
+  refuser([...vises.keys(), ...sujetsDuSommaire.flatMap(({ voir = [] }) => voir)].filter((p) => places.get(p)?.length !== 1), 'renvoi vers une partie absente ou en double')
   refuser([...vises].filter(([, fois]) => fois.length > 1).map(([p]) => p), 'deux renvois mènent au même endroit')
   return chapitres
 }

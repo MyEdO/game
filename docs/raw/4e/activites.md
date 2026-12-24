@@ -114,41 +114,7 @@ Séquence obligatoire :
 
 #### Les événements › Ton événement
 
-| 1d100 | Ce qui arrive |
-|---|---|
-| 01–03 | **Allié inculpé.** Une Activité et un Test de Savoir (Loi) Accessible (+20) le libèrent, si tu as une licence de la Guilde de Droit. Sinon, il faut trois Activités du groupe. Libéré : on te doit une Faveur Majeure. Sinon, il est pendu |
-| 04–06 | **Enchères ésotériques.** Un vieux livre pour 10 CO. Il donne +20 à la *Recherche de savoir* d'un Lettré |
-| 07–10 | **Trahison !** Un proche se retourne contre toi, et cela pèsera sur la prochaine aventure |
-| 11–14 | **Imprévu.** Ta monture s'est enfuie. Test de Dressage (Cheval) Accessible (+20), ou elle est perdue. Sans monture, tu as une ampoule au pied |
-| 15–18 | **Eh ! Tu as renversé ma pinte !** Quelqu'un du coin t'en veut et cherchera à se venger |
-| 19–21 | **Répression du crime.** Les Voleurs ne tirent rien de *Revenus*, et n'ont droit qu'à une planque pour leur argent |
-| 22–25 | **Le prévôt arrive.** Chacun perd 30 % de son argent avant de choisir ses Activités |
-| 26–29 | **Fausse monnaie.** *Revenus* et *Opérations bancaires* : 20 % de moins |
-| 30–33 | **Profits abondants.** Riverains : *Revenus* donne 50 % de plus |
-| 34–36 | **Un homme averti en vaut deux.** Un Point de Chance de plus, au maximum, pendant la prochaine aventure |
-| 37–40 | **Festivités.** Tu perds une Activité |
-| 41–44 | **Météo défavorable.** Pendant la prochaine aventure, −10 aux Tests sociaux, et la nourriture coûte 20 % de plus |
-| 45–48 | **Météo radieuse.** Tu peux prendre une ambition de plus |
-| 49–52 | **Mauvaise récolte.** Ruraux : pas de *Revenus*. La nourriture coûte le double pendant la prochaine aventure |
-| 53–56 | **Maladie pernicieuse.** Test de Résistance Facile (+40), ou tu attrapes le Flux sanglant |
-| 57–60 | **Complications monstrueuses.** *Revenus* ne rapporte rien tant qu'un monstre rôde. Chacun peut donner une Activité pour s'en charger, en jouant la scène. Vaincu, il rapporte un *Revenus* gratuit à chacun |
-| 61–63 | **L'étreinte de Morr.** Un proche meurt |
-| 64–65 | **Nouvelle lune.** Voleurs : *Revenus* donne 20 % de plus |
-| 66–67 | **Vieilles dettes.** On te réclame une Faveur Majeure ou Importante à la prochaine aventure. Tu perds une Activité à t'y préparer |
-| 68–69 | **Opportunité de passage.** Citadins et Ruraux : *Revenus* donne 50 % de plus |
-| 70–71 | **Paix et sérénité.** Tu commences la prochaine aventure en pleine forme |
-| 72–73 | **Colporteur.** Pour 3 sous de bière, +10 à *Dernières nouvelles* |
-| 74–76 | **Animal malade.** Test de Soin aux animaux Intermédiaire (+0), ou il meurt |
-| 77–79 | **Mise à sac.** On vole tout ton argent avant que tu le places. S'il y avait moins de 1 CO, on prend aussi ton objet le plus précieux |
-| 80–82 | **Émeutes.** Courtisans : pas de *Revenus*. Tire tout de suite pour savoir si ta banque fait faillite. +10 pour *Semer la dissension* |
-| 83–85 | **Kleptomane.** Tu perds la moitié de l'argent de la dernière aventure |
-| 86–88 | **Soupçonné d'hérésie.** Test de Charme Très difficile (−30), ou un Répurgateur devient ton ennemi |
-| 89–91 | **Suspect.** Chacun perd une Activité. Voleurs : pas de *Revenus* avant la fin de la prochaine aventure |
-| 92–94 | **Rien à signaler** |
-| 95–97 | **Considération inattendue.** Quelqu'un que tu as aidé te le rend : un bel objet, ou une bourse au début de la prochaine aventure |
-| 98–00 | **Mercenaires particuliers.** *Entraînement* et *Apprentissage particulier* coûtent 20 % de moins pour le combat. +20 aux Tests de l'*Entraînement au combat* |
-
-(LDB 22 l.10-135)
+Table : effectTables/tableau-des-evenements <!-- 4e -->
 
 ### Preuves
 
@@ -985,84 +951,15 @@ Test de Charme Complexe (−10), ou de Divertissement (Narration) Intermédiaire
 
 **La mission au hasard**, en trois jets. D'abord, où aller : (AA 12 l.66)
 
-| 1d100 | Où aller |
-|---|---|
-| 01–05 | Une cabane sinistre à l'orée des bois |
-| 06–10 | Un abattoir des quartiers pauvres |
-| 11–15 | Un rucher aux abeilles très territoriales |
-| 16–20 | Un entrepôt qui sent la poudre noire |
-| 21–25 | Une tour de signalisation impériale |
-| 26–30 | Une auberge-relais pleine de cochon |
-| 31–35 | Une maison de ville aux rideaux très épais |
-| 36–40 | Un camp militaire |
-| 41–45 | Une étable luxueuse, avec deux étalons agressifs |
-| 46–50 | Un parc à bestiaux et ses chiens affamés |
-| 51–55 | Un égout à l'odeur épouvantable |
-| 56–60 | Un bureau plein de papiers et de lampes à huile |
-| 61–65 | Une clairière et sa grande pierre levée |
-| 66–70 | Une fosse, en plein combat |
-| 71–75 | Une caverne jonchée d'os brisés |
-| 76–80 | Un cimetière aux tombes remuées |
-| 81–85 | Une tour de sorcier au sol couvert d'une étrange substance |
-| 86–90 | Un temple de Verena abandonné |
-| 91–95 | Une cave aux rendez-vous secrets |
-| 96–00 | Un quai pourri |
-
-(AA 12 l.68-92)
+Table : effectTables/contremaitre-lieu
 
 Puis quoi trouver : (AA 12 l.66)
 
-| 1d100 | Quoi trouver |
-|---|---|
-| 01–05 | Un coffre verrouillé, très lourd |
-| 06–10 | Des sacs d'épices rares d'Ind |
-| 11–15 | Un bocal scellé d'Arabie |
-| 16–20 | Une plaque d'or des Terres du Sud |
-| 21–25 | Une épée brisée en trois |
-| 26–30 | Un collier d'obsidienne |
-| 31–35 | Un noble enlevé |
-| 36–40 | Une sacoche de poudre de malepierre |
-| 41–45 | Un titre de propriété |
-| 46–50 | Des décoctions d'apothicaire |
-| 51–55 | Un hors-la-loi emprisonné |
-| 56–60 | Le marteau de guerre d'un prêtre de Sigmar |
-| 61–65 | Un tome interdit |
-| 66–70 | Une arme à feu naine |
-| 71–75 | Un enfant disparu, en pleurs |
-| 76–80 | Un crâne qui semble de cristal |
-| 81–85 | Un talisman de jade aux runes étranges |
-| 86–90 | Une pièce d'armure d'un général célèbre |
-| 91–95 | Une carte et ses secrets |
-| 96–00 | Un appareil d'ingénierie naine |
-
-(AA 12 l.94-120)
+Table : effectTables/contremaitre-objectif
 
 Et pour qui : (AA 12 l.66)
 
-| 1d100 | Pour qui |
-|---|---|
-| 01–05 | Un incorrigible romantique |
-| 06–10 | Un ingénieur nain courroucé |
-| 11–15 | Un noble à la vie dissolue |
-| 16–20 | Un chef cuisinier halfling désespéré |
-| 21–25 | Un chef de culte |
-| 26–30 | Une sentinelle expérimentée |
-| 31–35 | Un diplomate elfe |
-| 36–40 | Un ratier paranoïaque |
-| 41–45 | Un orphelin plaintif |
-| 46–50 | Un noble en exil |
-| 51–55 | Un Tueur de trolls furieux |
-| 56–60 | Un prêtre important |
-| 61–65 | Un enquêteur halfling |
-| 66–70 | Un elfe masqué, sous une capuche |
-| 71–75 | Un marchand nerveux |
-| 76–80 | Un répurgateur agressif |
-| 81–85 | Un criminel intimidant |
-| 86–90 | Un humble enquêteur |
-| 91–95 | Un général à la tête d'une armée |
-| 96–00 | Un émissaire impérial |
-
-(AA 12 l.122-145)
+Table : effectTables/contremaitre-personnalite
 
 ### Preuves
 

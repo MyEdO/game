@@ -169,31 +169,6 @@ Cette fiche couvre l'ouverture de **Skills and Talents** (`CRB 019`), la liste d
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecompetencescomplete-skill-list-caracteristique-et-specialisations)
 
-### Règle
-
-#### Compétences › Les Spécialisations du livre
-
-| Compétence | Spécialisations |
-|---|---|
-| Art | Dessin, Écriture, Gravure, Mosaïque, Peinture, Sculpture, Tatouage, Tissage |
-| Chevaucher | Cheval (et mules, ânes), Demigriffon, Griffon, Pégase |
-| Corps à corps | Arme d'hast, Arme à deux mains, Bagarre, Base, Cavalerie, Escrime, Fléau |
-| Discrétion | Rurale, Souterrains, Urbaine |
-| Divertissement | Chant, Comédie, Interprétation, Narration |
-| Dressage | Cheval, Chien, Demigriffon, Faucon, Pigeon |
-| Focalisation | Aqshy, Azyr, Chamon, Dhar, Ghur, Ghyran, Hysh, Magick, Shyish, Ulgu |
-| Langue | Bretonnien, Reikspiel, Wastelander, et bien d'autres |
-| Métier | Apothicaire, Calligraphe, Charpentier, Charpentier de marine, Cirier, Cuisinier, Embaumeur, Forgeron, Herboriste, Ingénieur, Tanneur |
-| Musicien | Clavecin, Cor, Cornemuse, Luth, Violon |
-| Projectiles | Arbalète, Arc, Entraves, Explosifs, Fronde, Ingénierie, Lancer, Poudre noire |
-| Représentation | Acrobaties, Cracheur de feu, Danser, Funambule, Jonglage, Mime, Pitreries |
-| Savoir | Géologie, Héraldique, Histoire, Ingénierie, Local, Loi, Magie, Métallurgie, Science, Théologie |
-| Signes secrets | Ordre Gris, Guilde, Ruraux, Éclaireurs, Voleurs, Vagabonds |
-
-(CRB 020 l.63, CRB 020 l.69, CRB 020 l.83, CRB 020 l.121, CRB 020 l.153, CRB 020 l.163, CRB 020 l.169, CRB 020 l.187, CRB 020 l.197, CRB 020 l.217, CRB 020 l.227, CRB 020 l.243, CRB 020 l.257, CRB 020 l.271)
-
-### Preuves
-
 | Skill | Desc | Rules | Skill | Desc | Rules | Skill | Desc | Rules | `CRB 020 l.37` |
 |---|---|---|---|---|---|---|---|---|---|
 | ----------------- | ------ | ------------ | ------------------ | ------ | ------------ | ----------------- | ------ | ------------ | `CRB 020 l.38` |

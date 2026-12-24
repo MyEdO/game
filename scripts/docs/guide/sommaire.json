@@ -102,13 +102,13 @@
           "4e/competences#règle-optionnelle--caractéristique-alternative",
           "4e/competences#spécialisations--inventaire-complet-par-compétence",
           "4e/competences#descriptions-individuelles-des-compétences",
-          "5e/competences#skills--valeur-base-avancées-et-spécialisations",
-          "5e/competences#complete-skill-list--caractéristique-et-spécialisations"
+          "5e/competences#skills--valeur-base-avancées-et-spécialisations"
         ],
         "dites": [
           "4e/competences#compétences-de-base--liste-complète",
           "4e/competences#compétences-avancées--liste-complète",
-          "4e/competences#table-des-compétences--caractéristique-et-type"
+          "4e/competences#table-des-compétences--caractéristique-et-type",
+          "5e/competences#complete-skill-list--caractéristique-et-spécialisations"
         ],
         "liste": "Toutes les Compétences"
       },
@@ -179,6 +179,9 @@
           "4e/batiments#immeuble-de-bas-fond--galeries-et-une-pièce-par-famille",
           "4e/batiments#échoppe-à-étages--boutique-logis-et-locataires",
           "4e/batiments#entrepôt-de-quai--murs-étage-et-portes"
+        ],
+        "voir": [
+          "Argent et réputation~Revenus"
         ]
       },
       {
@@ -445,9 +448,10 @@
         "titre": "Surprise",
         "sections": [
           "4e/combat#surprise",
-          "5e/combat#surprise--lembuscade",
-          "4e/etats#surpris",
-          "5e/etats#surprised--surpris"
+          "5e/combat#surprise--lembuscade"
+        ],
+        "voir": [
+          "Surpris"
         ]
       },
       {
@@ -485,12 +489,11 @@
       {
         "titre": "Attaquer au corps à corps",
         "sections": [
-          "4e/combat#résolution-dune-attaque--les-4-étapes",
-          "5e/combat#attacking--les-quatre-étapes-de-lattaque",
+          "4e/combat#résolution-dune-attaque--les-4-étapes~Au corps à corps",
+          "5e/combat#attacking--les-quatre-étapes-de-lattaque~Au corps à corps",
           "4e/combat#difficultés-de-combat-taille-et-supériorité-numérique",
           "5e/combat#combat-modifiers--tables-de-modificateurs-aimed-shots-et-called-shots",
           "5e/combat#outnumbering--outnumbering-et-surrounded",
-          "5e/combat#helpless-targets--les-cibles-sans-défense",
           "4e/combat#armes-à-plusieurs-effets--aa-08"
         ],
         "dites": [
@@ -503,6 +506,9 @@
           "4e/combat#aa--armes-à-poudre-à-canon-et-munitions--tables",
           "4e/combat#aa--talents-de-combat",
           "4e/combat#armes-et-armures-des-ogres-ade-ii"
+        ],
+        "voir": [
+          "Quand ça touche"
         ]
       },
       {
@@ -512,7 +518,15 @@
           "5e/combat#ranged-combat--opposition-au-tir-weapon-groups-et-reach",
           "5e/combat#reload--le-rechargement-repeater-et-rapid-reload",
           "5e/combat#shooting-into-a-group--tirer-dans-un-groupe-ou-dans-une-mêlée",
-          "5e/combat#scatter--la-déviation",
+          "5e/combat#scatter--la-déviation"
+        ],
+        "voir": [
+          "Quand ça touche"
+        ]
+      },
+      {
+        "titre": "Quand ça touche",
+        "sections": [
           "4e/combat#résolution-dune-attaque--les-4-étapes~Quand ça touche",
           "5e/combat#attacking--les-quatre-étapes-de-lattaque~Quand ça touche",
           "5e/combat#helpless-targets--les-cibles-sans-défense"
@@ -754,14 +768,15 @@
         "titre": "Blessures critiques",
         "sections": [
           "4e/traumatisme#2-blessures-critiques--déclenchement-et-overflow",
-          "4e/traumatisme#3-retenir-ses-coups",
           "4e/traumatisme#4-tableaux-des-critiques--renvoi",
           "5e/traumatisme#critical-wounds--les-deux-voies-et-la-perte-de-wounds-additionnelle",
-          "5e/traumatisme#pulling-your-blows--retenir-ses-coups-et-assommer",
           "5e/traumatisme#head-critical-wounds--table-d100-de-la-tête",
           "5e/traumatisme#arm-critical-wounds--table-d100-du-bras",
           "5e/traumatisme#body-critical-wounds--table-d100-du-corps",
           "5e/traumatisme#leg-critical-wounds--table-d100-de-la-jambe"
+        ],
+        "voir": [
+          "Critiques et Maladresses~Retenir tes coups"
         ]
       },
       {
@@ -808,7 +823,6 @@
           "4e/maladies#suppléments--edoc--maladies-de-lexposition-en-voyage-rhume-commun-pneumonie",
           "4e/maladies#poux--msr-6",
           "4e/forteresses-naines#maladies-du-clan-morbidus",
-          "4e/deplacement#maladies-et-provisions-en-mer-mdg",
           "4e/maladies#maladies-de-la-lustrie--lustria-79",
           "4e/maladies#symptômes--12-kinds-ldb-20",
           "4e/maladies#maladies-et-parasites-aquatiques--msrc-14",
@@ -828,6 +842,11 @@
           "4e/maladies#scorbut-maladie-de-privation-mdg",
           "5e/maladies#blessure-purulente-et-cataplasme-de-gesundheit",
           "4e/maladies#règle-optionnelle--maladie-mode-"
+        ],
+        "voir": [
+          "L'équipage d'un navire~Maladies à bord",
+          "L'équipage d'un navire~Mal de mer",
+          "L'équipage d'un navire~Scorbut"
         ]
       }
     ]
@@ -928,8 +947,6 @@
           "4e/magie#test-dincantation",
           "4e/magie#restrictions-dincantation-parole-unicité-ligne-de-vue",
           "5e/magie#casting-test--le-test-dincantation",
-          "4e/magie#grimoires-lancer-depuis-le-livre",
-          "5e/magie#grimoires--lancer-depuis-le-livre",
           "4e/magie#projectiles-magiques",
           "4e/magie#projectiles-magiques-révision-vdm",
           "4e/magie#sorts-de-contact-en-combat",
@@ -984,6 +1001,9 @@
           "5e/magie#malignant-influences--sous-une-influence-corruptrice",
           "5e/magie#using-warpstone--la-malepierre-comme-carburant",
           "5e/magie#armour-repels-the-winds--larmure-du-lanceur"
+        ],
+        "voir": [
+          "Grimoires~Lancer un sort du livre"
         ]
       },
       {
@@ -1223,8 +1243,10 @@
           "4e/objets-magiques#commander-un-artefact-magique--ade-ii-04",
           "4e/objets-magiques#fabriquer-soi-même--ade-ii-04-zi-13",
           "4e/objets-magiques#le-produit-fini--ade-ii-04",
-          "4e/objets-magiques#particularités-et-malédictions--ade-ii-04",
           "4e/objets-magiques#objets-magiques-tirés-dun-monstre--zi-13"
+        ],
+        "voir": [
+          "Trouver un objet magique~Tirer une Particularité"
         ]
       },
       {
@@ -1264,8 +1286,10 @@
         "titre": "Anneaux, talismans et objets insolites",
         "sections": [
           "4e/objets-magiques#anneaux-et-talismans--ade-ii-04",
-          "4e/objets-magiques#objets-insolites--ade-ii-04",
-          "4e/objets-magiques#créature-aléatoire--ade-ii-04"
+          "4e/objets-magiques#objets-insolites--ade-ii-04"
+        ],
+        "voir": [
+          "Armes magiques~Tirer une créature"
         ]
       },
       {
@@ -1336,9 +1360,10 @@
           "5e/maladies#le-test-dendurance",
           "5e/maladies#dosage-selon-la-taille",
           "5e/maladies#traits-immunisés-au-poison",
-          "4e/etats#empoisonné",
-          "5e/etats#poisoned--empoisonné---1-sl-wound-perdue-et-endurance",
           "4e/equipement#antidotes--zi-13"
+        ],
+        "voir": [
+          "Empoisonné"
         ]
       },
       {
@@ -1473,9 +1498,6 @@
           "4e/deplacement#se-repérer-camper-et-trouver-à-manger",
           "5e/deplacement#camping--dormir-dehors",
           "5e/deplacement#foraging--se-nourrir-en-route",
-          "4e/traumatisme#12-exposition-chaleur-et-froid",
-          "4e/traumatisme#13-faim-et-soif",
-          "5e/combat#exposure-thirst-and-starvation--exposition-soif-et-faim",
           "4e/deplacement#péripéties-ldb",
           "5e/deplacement#sights-and-sounds-of-the-empire--quand-tirer",
           "4e/deplacement#système-par-étapes-edoc--optionnel"
@@ -1489,6 +1511,9 @@
           "5e/deplacement#travelling-by-river--table-d10",
           "5e/deplacement#fellow-travellers--table-d10",
           "5e/deplacement#city-life--table-d10"
+        ],
+        "voir": [
+          "Froid, chaleur, faim et soif"
         ]
       },
       {
@@ -1570,6 +1595,9 @@
           "4e/chasse#chasse-noble-a-noble-pursuit",
           "4e/chasse#pavillons-de-chasse-hunting-lodges",
           "4e/chasse#garde-chasse-et-braconnier--les-deux-carrières"
+        ],
+        "voir": [
+          "Voyager en pleine nature~Cuisiner"
         ]
       }
     ]
@@ -1607,8 +1635,6 @@
       {
         "titre": "Naviguer en mer",
         "sections": [
-          "4e/deplacement#ramer-et-tenir-la-voile",
-          "5e/deplacement#row-et-sail--ramer-et-tenir-la-voile",
           "4e/deplacement#navigation-maritime--tests-de-navigation-mdg",
           "4e/deplacement#progression-dun-navire-mdg",
           "4e/deplacement#forcer-le-rythme-et-épuisement-mdg",
@@ -1620,6 +1646,9 @@
           "4e/deplacement#collisions-de-navires-mdg",
           "4e/deplacement#périls-en-mer-mdg",
           "4e/deplacement#détroits-et-tourbillons-mdg"
+        ],
+        "voir": [
+          "Naviguer sur un fleuve~Ramer ou tenir la voile"
         ]
       },
       {
@@ -1660,7 +1689,6 @@
         "titre": "Combat naval",
         "sections": [
           "4e/deplacement#course-poursuite-navale-mdg",
-          "4e/deplacement#collisions-de-navires-mdg",
           "4e/combat-naval#tir-de-batterie-la-bordée",
           "4e/equipement#pièces-dartillerie-navale-mdg",
           "4e/combat-naval#infliger-des-dégâts-aux-navires",
@@ -1680,6 +1708,10 @@
           "4e/combat#mdg--collisions-indice-de-collision-et-béliers",
           "4e/combat#mdg--artillerie-navale--pièces-portées-recharge-et-munitions",
           "4e/combat#mdg--nouveaux-atouts-et-défauts-darme-arme-déquipe-tir-de-zone"
+        ],
+        "voir": [
+          "Naviguer en mer~Voir un danger à temps",
+          "Naviguer en mer~Dégâts d'une collision"
         ]
       },
       {
@@ -2146,7 +2178,7 @@
     "titre": "Entreprises",
     "sujets": [
       {
-        "titre": "Atelier d'artisan",
+        "titre": "Fonder et tenir une entreprise",
         "sections": [
           "4e/entreprises#fonder-une-entreprise",
           "4e/entreprises#créanciers",
@@ -2156,154 +2188,118 @@
           "4e/entreprises#expansion-dune-entreprise",
           "4e/entreprises#rembourser-la-dette",
           "4e/entreprises#paiements-dintérêts-manqués",
-          "4e/entreprises#événements-dentreprise-table-d100",
+          "4e/entreprises#événements-dentreprise-table-d100"
+        ]
+      },
+      {
+        "titre": "Atelier d'artisan",
+        "sections": [
           "4e/entreprises#type--atelier-dartisan-crafting-workshop"
         ],
         "dites": [
           "4e/entreprises#entreprises--cadre-général"
-        ]
+        ],
+        "voir": [
+          "Fonder et tenir une entreprise"
+        ],
+        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
       },
       {
         "titre": "Échoppe de marché",
         "sections": [
-          "4e/entreprises#fonder-une-entreprise",
-          "4e/entreprises#créanciers",
-          "4e/entreprises#format-dune-fiche-dentreprise",
-          "5e/activites#income",
-          "4e/entreprises#paiements-dintérêts",
-          "4e/entreprises#expansion-dune-entreprise",
-          "4e/entreprises#rembourser-la-dette",
-          "4e/entreprises#paiements-dintérêts-manqués",
-          "4e/entreprises#événements-dentreprise-table-d100",
           "4e/entreprises#type--échoppe-de-marché-market-parlour"
-        ]
+        ],
+        "voir": [
+          "Fonder et tenir une entreprise"
+        ],
+        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
       },
       {
         "titre": "Domaine noble",
         "sections": [
-          "4e/entreprises#fonder-une-entreprise",
-          "4e/entreprises#créanciers",
-          "4e/entreprises#format-dune-fiche-dentreprise",
-          "5e/activites#income",
-          "4e/entreprises#paiements-dintérêts",
-          "4e/entreprises#expansion-dune-entreprise",
-          "4e/entreprises#rembourser-la-dette",
-          "4e/entreprises#paiements-dintérêts-manqués",
-          "4e/entreprises#événements-dentreprise-table-d100",
           "4e/entreprises#type--domaine-noble-noble-estate",
           "4e/entreprises#domaine-noble--conditions-daccès-the-reality-of-noble-estates"
-        ]
+        ],
+        "voir": [
+          "Fonder et tenir une entreprise"
+        ],
+        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
       },
       {
         "titre": "Gang",
         "sections": [
-          "4e/entreprises#fonder-une-entreprise",
-          "4e/entreprises#créanciers",
-          "4e/entreprises#format-dune-fiche-dentreprise",
-          "5e/activites#income",
-          "4e/entreprises#paiements-dintérêts",
-          "4e/entreprises#expansion-dune-entreprise",
-          "4e/entreprises#rembourser-la-dette",
-          "4e/entreprises#paiements-dintérêts-manqués",
-          "4e/entreprises#événements-dentreprise-table-d100",
           "4e/entreprises#type--gang-criminel-criminal-gang",
           "4e/entreprises#gang-criminel--guerres-de-territoire"
-        ]
+        ],
+        "voir": [
+          "Fonder et tenir une entreprise"
+        ],
+        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
       },
       {
         "titre": "Maison d'édition",
         "sections": [
-          "4e/entreprises#fonder-une-entreprise",
-          "4e/entreprises#créanciers",
-          "4e/entreprises#format-dune-fiche-dentreprise",
-          "5e/activites#income",
-          "4e/entreprises#paiements-dintérêts",
-          "4e/entreprises#expansion-dune-entreprise",
-          "4e/entreprises#rembourser-la-dette",
-          "4e/entreprises#paiements-dintérêts-manqués",
-          "4e/entreprises#événements-dentreprise-table-d100",
           "4e/entreprises#type--maison-dédition-publishing-house"
-        ]
+        ],
+        "voir": [
+          "Fonder et tenir une entreprise"
+        ],
+        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
       },
       {
         "titre": "Messagerie",
         "sections": [
-          "4e/entreprises#fonder-une-entreprise",
-          "4e/entreprises#créanciers",
-          "4e/entreprises#format-dune-fiche-dentreprise",
-          "5e/activites#income",
-          "4e/entreprises#paiements-dintérêts",
-          "4e/entreprises#expansion-dune-entreprise",
-          "4e/entreprises#rembourser-la-dette",
-          "4e/entreprises#paiements-dintérêts-manqués",
-          "4e/entreprises#événements-dentreprise-table-d100",
           "4e/entreprises#type--service-de-messagerie-courier-service"
-        ]
+        ],
+        "voir": [
+          "Fonder et tenir une entreprise"
+        ],
+        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
       },
       {
         "titre": "Ordre de chevalerie",
         "sections": [
-          "4e/entreprises#fonder-une-entreprise",
-          "4e/entreprises#créanciers",
-          "4e/entreprises#format-dune-fiche-dentreprise",
-          "5e/activites#income",
-          "4e/entreprises#paiements-dintérêts",
-          "4e/entreprises#expansion-dune-entreprise",
-          "4e/entreprises#rembourser-la-dette",
-          "4e/entreprises#paiements-dintérêts-manqués",
-          "4e/entreprises#événements-dentreprise-table-d100",
           "4e/entreprises#type--ordre-de-chevalerie-knightly-order",
           "4e/entreprises#ordre-de-chevalerie--chapitres-dordres-existants"
-        ]
+        ],
+        "voir": [
+          "Fonder et tenir une entreprise"
+        ],
+        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
       },
       {
         "titre": "Taverne",
         "sections": [
-          "4e/entreprises#fonder-une-entreprise",
-          "4e/entreprises#créanciers",
-          "4e/entreprises#format-dune-fiche-dentreprise",
-          "5e/activites#income",
-          "4e/entreprises#paiements-dintérêts",
-          "4e/entreprises#expansion-dune-entreprise",
-          "4e/entreprises#rembourser-la-dette",
-          "4e/entreprises#paiements-dintérêts-manqués",
-          "4e/entreprises#événements-dentreprise-table-d100",
           "4e/entreprises#type--taverne-tavern"
-        ]
+        ],
+        "voir": [
+          "Fonder et tenir une entreprise"
+        ],
+        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
       },
       {
         "titre": "Temple",
         "sections": [
-          "4e/entreprises#fonder-une-entreprise",
-          "4e/entreprises#créanciers",
-          "4e/entreprises#format-dune-fiche-dentreprise",
-          "5e/activites#income",
-          "4e/entreprises#paiements-dintérêts",
-          "4e/entreprises#expansion-dune-entreprise",
-          "4e/entreprises#rembourser-la-dette",
-          "4e/entreprises#paiements-dintérêts-manqués",
-          "4e/entreprises#événements-dentreprise-table-d100",
           "4e/entreprises#type--temple-holy-temple",
           "4e/entreprises#temple--talents-par-dieu-religious-alternatives"
         ],
         "dites": [
           "4e/entreprises#créancier-dexemple--grafina-griselda"
-        ]
+        ],
+        "voir": [
+          "Fonder et tenir une entreprise"
+        ],
+        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
       },
       {
         "titre": "Troupe de spectacle",
         "sections": [
-          "4e/entreprises#fonder-une-entreprise",
-          "4e/entreprises#créanciers",
-          "4e/entreprises#format-dune-fiche-dentreprise",
-          "5e/activites#income",
-          "4e/entreprises#paiements-dintérêts",
-          "4e/entreprises#expansion-dune-entreprise",
-          "4e/entreprises#rembourser-la-dette",
-          "4e/entreprises#paiements-dintérêts-manqués",
-          "4e/entreprises#événements-dentreprise-table-d100",
           "4e/entreprises#type--troupe-de-spectacle-performance-troupe"
-        ]
+        ],
+        "voir": [
+          "Fonder et tenir une entreprise"
+        ],
+        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
       },
       {
         "titre": "Chercher un filon, tenir une mine",

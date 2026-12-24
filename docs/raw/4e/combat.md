@@ -2882,7 +2882,7 @@ Les groupes d'armes à distance et leurs spécialisations conditionnent l'usage 
 | Bouclier | Protectrice | Enc | Prix |
 |---|---|---|---|
 | Targe | 1 | 0 | 18 pistoles 2 sous |
-| Bouclier | 2 | 1 | 2 CO |
+| Bouclier | 2 | = | = |
 | Grand bouclier | 3 | 3 | 3 CO |
 
 (LDB 62 l.33-35)
@@ -3112,23 +3112,23 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 | Pièce | Où | PA | Enc | Prix |
 |---|---|---|---|---|
 | **Cuir souple** | | | | |
-| Calotte | Tête | 1 | 0 | 8 pistoles |
-| Jambières | Jambes | 1 | 1 | 14 pistoles |
-| Justaucorps | Corps | 1 | 1 | 10 pistoles |
-| Veste | Bras, corps | 1 | 1 | 12 pistoles |
+| Calotte de cuir | = | = | = | = |
+| Jambières de cuir | = | = | = | = |
+| Justaucorps de cuir | = | = | = | = |
+| Veste de cuir | = | = | = | = |
 | **Cuir bouilli** | | | | |
-| Plastron | Corps | 2 | 2 | 18 pistoles |
+| Plastron de cuir | = | = | = | = |
 | **Mailles** | | | | |
-| Chausses | Jambes | 2 | 3 | 2 CO |
-| Chemise | Corps | 2 | 2 | 2 CO |
-| Coiffe | Tête | 2 | 2 | 1 CO |
-| Cotte | Bras, corps | 2 | 3 | 3 CO |
+| Chausses de mailles | = | = | = | = |
+| Chemise de mailles | = | = | = | = |
+| Coiffe de mailles | = | = | = | = |
+| Cotte de mailles | = | = | = | = |
 | **Plate** | | | | |
-| Brassards | Bras | 2 | 3 | 8 CO |
-| Heaume | Tête | 2 | 2 | 3 CO |
-| Heaume ouvert | Tête | 2 | 1 | 2 CO |
-| Jambières | Jambes | 2 | 3 | 10 CO |
-| Plastron | Corps | 2 | 3 | 10 CO |
+| Brassards | = | = | = | = |
+| Heaume | = | = | = | = |
+| Heaume ouvert | = | = | = | = |
+| Jambières d'acier | = | = | = | = |
+| Plastron | = | = | = | = |
 
 (LDB 63 l.41-58) <!-- id: pieces -->
 
@@ -3393,10 +3393,10 @@ Certaines sources naturelles de PA **ne peuvent pas servir à la Déviation Crit
 | La même, *Renforcée* | Bras, corps, jambes | 1 | 1 | 2 CO |
 | **Coiffe matelassée** | Tête | – | 0 | 2 pistoles |
 | Camail, *Renforcé* | Tête | 1 | 1 | 12 pistoles |
-| **Veste de brigandine** | Bras, corps | 2 | 3 | 3 CO |
-| Justaucorps de brigandine | Corps | 2 | 2 | 2 CO |
+| **Veste de brigandine** | = | = | = | = |
+| Justaucorps de brigandine | = | = | = | = |
 | **Bassinet** ou armet | Tête | 3 | 2 | 3 CO |
-| Salade | Tête | 3 | 2 | 4 CO |
+| Salade | = | = | = | = |
 
 (ADE3 26 l.8-33)
 
@@ -6106,14 +6106,14 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 | Chaloupe | 35 | 10 | +0 | 25/60 |
 | Clôture en clayonnage† | 25 | 10 | +0 | – |
 | Herse† | 70 | 20 | – | – |
-| Mantelet de bois | 50 | 15 | −10 | 5/– |
-| Mur à ossature en bois | 40 | 20 | −10 | –/30 |
+| Mantelet de bois | 50 | = | −10 | 5 / – |
+| Mur à ossature en bois | 40 | = | −10 | –/30 |
 | Mur de château† | 65 | 100 | −30 | –/150 |
 | Mur de forteresse naine† | 80 | 150 | −30 | –/200 |
 | Mur de pierre† | 60 | 50 | −20 | –/100 |
 | Mur en pierres sèches† | 60 | 20 | −10 | –/30 |
 | Palissade de pieux† | 50 | 30 | −20 | –/60 |
-| Solide porte en bois | 50 | 10 | – | 5/– |
+| Solide porte en bois | 50 | = | – | 5 / – |
 | Terrassement† | 50 | 30 | −10 | –/60 |
 
 (AA 10 l.28-51)
@@ -6171,18 +6171,18 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 
 | Arme | Portée | Dégâts | Atouts et Défauts |
 |---|---|---|---|
-| Baliste | 150 | +12 | Pointue, Recharge 3, Arme d'équipe 2 |
+| Baliste | = | = | = |
 | Catapulte petite | 75 | +10 | Imprécise, Recharge 3, Arme d'équipe 2 |
 | Catapulte moyenne | 100 | +15 | Imprécise, Recharge 3, Arme d'équipe 3 |
 | Catapulte grande | 175 | +18 | Imprécise, Recharge 4, Arme d'équipe 4 |
-| Batterie tonnerre de feu | 185 | +12 | Explosion 5, Dangereuse, Imprécise, Recharge 6†, Salve 9, Arme d'équipe 3 |
-| Canon à répétition | 50 | +9 | Dangereuse, Recharge 4, Salve 7 |
-| Canon à répétition feu d'enfer | 100 | +10 | Dangereuse, Recharge 4†, Salve 9, Arme d'équipe 3 |
+| Batterie tonnerre de feu | = | = | = |
+| Canon à répétition | = | = | = |
+| Canon à répétition feu d'enfer | = | = | = |
 | Canon petit | 50 | +10 | Dangereuse, Recharge 4, Arme d'équipe 2 |
 | Canon moyen | 75 | +14 | Dangereuse, Recharge 6, Arme d'équipe 3 |
 | Canon grand | 150 | +16 | Dangereuse, Recharge 8, Arme d'équipe 4 |
-| Mortier | 100 | selon la bombe | Recharge 4, Arme d'équipe 3 |
-| Pierrier | 30 | +14 | Dangereuse, Recharge 4 |
+| Mortier | = | = | = |
+| Pierrier | = | = | = |
 
 (AA 10 l.177-193)
 
@@ -6194,18 +6194,18 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 
 | Arme | Prix | Enc. | Disponibilité |
 |---|---|---|---|
-| Baliste | 30 CO | 20 | Limitée |
+| Baliste | = | = | = |
 | Catapulte petite | 20 CO | 25 | Limitée |
 | Catapulte moyenne | 40 CO | 40 | Limitée |
 | Catapulte grande | 60 CO | 65 | Limitée |
-| Batterie tonnerre de feu | 500 CO | 75 | Exotique |
-| Canon à répétition | 10 CO | 5 | Exotique |
-| Canon à répétition feu d'enfer | 500 CO | 85 | Exotique |
+| Batterie tonnerre de feu | = | = | = |
+| Canon à répétition | = | = | = |
+| Canon à répétition feu d'enfer | = | = | = |
 | Canon petit | 40 CO | 30 | Limitée |
 | Canon moyen | 100 CO | 50 | Exotique |
 | Canon grand | 250 CO | 75 | Exotique |
-| Mortier | 50 CO | 50 | Exotique |
-| Pierrier | 20 CO | 5 | Rare |
+| Mortier | = | = | = |
+| Pierrier | = | = | = |
 
 (AA 10 l.177-193)
 
@@ -6269,16 +6269,16 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 
 | Machine | Portée | Dégâts | Équipe, Atouts et Défauts |
 |---|---|---|---|
-| Baliste | 150 | +14 | Équipe 4, Empaleuse, Perforante, Recharge 2 |
-| Bélier | Moyenne | +BF +10 | Équipe 6, Siège |
-| Batterie tonnerre de feu | 200 | +12 | Équipe 4, Dangereuse, Explosion 15, Imprécise, Recharge 5 |
-| Canon à répétition feu d'enfer | 100 | +14 | Équipe 4, À Poudre noire, À répétition 3, Dangereuse, Explosion 5, Recharge 5 |
-| Canon | 120 | +20 | Équipe 4, À Poudre noire, Dangereuse, Explosion 3, Recharge 3, Siège |
-| Canon à flammes nain | 60 | – | Équipe 4, Dangereuse, Explosion 5, Imprécise, Recharge 3. 2 + DR *En flammes* par cible |
-| Mangonneau | 60 | +10 | Équipe 6, Explosion 5, Recharge 4, Siège |
-| Onagre | 100 | +12 | Équipe 6, Explosion 5, Recharge 4, Siège |
-| Trébuchet | 150 | +14 | Équipe 8, Explosion 5, Recharge 5, Siège |
-| Mortier | 200 | +20 | Équipe 6, À Poudre noire, Dangereuse, Explosion 5, Imprécise, Recharge 2, Siège |
+| Baliste | = | = | Équipe 4, Empaleuse, Perforante, Recharge 2 |
+| Bélier | Moyenne | = | Équipe 6, Siège |
+| Batterie tonnerre de feu | = | = | Équipe 4, Dangereuse, Explosion 15, Imprécise, Recharge 5 |
+| Canon à répétition feu d'enfer | = | = | Équipe 4, À Poudre noire, À répétition 3, Dangereuse, Explosion 5, Recharge 5 |
+| Canon | = | = | Équipe 4, À Poudre noire, Dangereuse, Explosion 3, Recharge 3, Siège |
+| Canon à flammes nain | = | = | Équipe 4, Dangereuse, Explosion 5, Imprécise, Recharge 3. 2 + DR *En flammes* par cible |
+| Mangonneau | = | = | Équipe 6, Explosion 5, Recharge 4, Siège |
+| Onagre | = | = | Équipe 6, Explosion 5, Recharge 4, Siège |
+| Trébuchet | = | = | Équipe 8, Explosion 5, Recharge 5, Siège |
+| Mortier | = | = | Équipe 6, À Poudre noire, Dangereuse, Explosion 5, Imprécise, Recharge 2, Siège |
 
 (ADE II 08 l.235-270)
 
@@ -6290,16 +6290,16 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 
 | Machine | Prix | Disponibilité |
 |---|---|---|
-| Baliste | 75 CO | Rare |
-| Bélier | 10 CO | Limitée |
-| Batterie tonnerre de feu | 200 CO | Exotique |
-| Canon à répétition feu d'enfer | 300 CO | Exotique |
-| Canon | 120 CO | Exotique |
-| Canon à flammes nain | 200 CO | Exotique |
-| Mangonneau | 60 CO | Rare |
-| Onagre | 80 CO | Rare |
-| Trébuchet | 40 CO | Limitée |
-| Mortier | 100 CO | Exotique |
+| Baliste | = | = |
+| Bélier | = | = |
+| Batterie tonnerre de feu | = | = |
+| Canon à répétition feu d'enfer | = | = |
+| Canon | = | = |
+| Canon à flammes nain | = | = |
+| Mangonneau | = | = |
+| Onagre | = | = |
+| Trébuchet | = | = |
+| Mortier | = | = |
 
 (ADE II 08 l.235-247)
 
@@ -6307,11 +6307,11 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 
 | Structure | BE | Blessures | Atout |
 |---|---|---|---|
-| Porte | 2 | 8 | Résistant |
-| Porte blindée | 5 | 15 | Résistant |
-| Porte de ville | 10 | 30 | Impénétrable |
-| Mur en bois | 6 | 15 | Résistant |
-| Mur en pierre | 12 | 40 | Impénétrable |
+| Porte | = | = | = |
+| Porte blindée | = | = | = |
+| Porte de ville | = | = | = |
+| Mur en bois | = | = | = |
+| Mur en pierre | = | = | = |
 
 (ADE II 08 l.282-288)
 
@@ -7401,11 +7401,11 @@ Ces 9 Miracles forment trois familles : **buffs de groupe** (Dévotion de la Vie
 
 | L'armée des Personnages est | Sa Puissance | Celle de l'ennemi |
 |---|---|---|
-| Insignifiante | 30 | 70 |
-| Désavantagée | 40 | 60 |
-| De force égale | 50 | 50 |
-| Avantagée | 60 | 40 |
-| Écrasante | 70 | 30 |
+| Insignifiante | = | = |
+| Désavantagée | = | = |
+| De force égale | = | = |
+| Avantagée | = | = |
+| Écrasante | = | = |
 
 (ADE II 08 l.26-32)
 

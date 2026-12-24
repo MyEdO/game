@@ -482,21 +482,7 @@ Table : LDB 46 l.60-80 <!-- id: majeures -->
 
 **Près d'une puissante source de Chaos**, le MJ peut remplacer les tables d'Incantations Imparfaites par celle-ci. (EERC 021 l.65)
 
-| 1d100 | Effet |
-|---|---|
-| 01–20 | **Les Vents se calment.** À 2d10 mètres, toute créature *Démoniaque* et *Instable* : Test de Commandement Intermédiaire (+0), ou elle retourne au Chaos |
-| 21–35 | **Caprice de Tzeentch.** Un PNJ ou un monstre au hasard, à 1d10 mètres : Test de Commandement Complexe (−10), ou 1 Dégât par DR d'échec. 1d10 par DR sur une Maladresse. Rien ne les réduit |
-| 36–45 | **Recul du Chaos.** À 2d10 mètres, l'Indice des *Démoniaques* baisse de 1d10 ce Round |
-| 46–55 | **Tempête de feu rose.** Qui lance un sort à 2d10 mètres produit à la place un Projectile magique à +6 Dégâts, qui ignore l'armure |
-| 56–65 | **Équilibre précaire.** Lance sur les tables ordinaires |
-| 66–75 | **L'œil du cyclone.** Rien |
-| 76–85 | **Déferlement.** Lance deux fois sur les tables ordinaires |
-| 86–90 | **Vague rose.** À 1d10 mètres, les *Démoniaques* perdent leur Mouvement et leur Action. Une horreur rose sort de chacun à la fin du Round |
-| 91–94 | **Marée chaotique.** À 1d10 mètres, l'Indice des *Démoniaques* baisse de 1 ce Round |
-| 95–99 | **Possession.** Un lanceur de sorts ennemi, à 2d10 mètres : Test de Force Mentale Complexe (−10), ou il se tord de douleur ce Round, puis un démon sort de son corps. Sans ennemi à portée, rien |
-| 00 | **Venus d'au-delà.** 1d10 démons apparaissent |
-
-(EERC 022 l.52-62)
+Table : effectTables/magie-sauvage-eerc
 
 ### Preuves
 
@@ -1854,23 +1840,23 @@ Nouveauté VDM : les **Rituels** sont des sorts puissants et complexes dont l'in
 
 | Rituel | NI | PX | Domaine |
 |---|---|---|---|
-| Art de la malédiction | 50, ou 25 | 200, ou 100 | Tous. La moitié pour Sorcellerie, Démonologie, Nécromancie, Chaos |
-| Corrompre une pierre gardienne | 60 | 450 | Domaines sombres |
-| Créer un Fabriqué | 60 et ses Traits | 400 | Tous |
-| Créer un familier | 45 | 250 | Tous |
-| Créer une pierre de pouvoir | 64 | 400 | Les huit Vents |
-| Créer une propriété de pierre gardienne | 40 | 300 | Tous |
-| Les Faux croisées | Force Mentale de l'entité | 400 | Mort |
-| Graver une pierre d'ogham | 50 | 450 | Tous |
-| Imprégner un bâton | 35 | 100 | Les huit Vents |
-| Invocation de démon | Force Mentale du démon | 400 | Démonologie |
+| Art de la malédiction | = | = | Tous. La moitié pour Sorcellerie, Démonologie, Nécromancie, Chaos |
+| Corrompre une pierre gardienne | = | = | Domaines sombres |
+| Créer un Fabriqué | = et ses Traits | = | Tous |
+| Créer un familier | = | = | Tous |
+| Créer une pierre de pouvoir | = | = | Les huit Vents |
+| Créer une propriété de pierre gardienne | = | = | Tous |
+| Les Faux croisées | = | = | Mort |
+| Graver une pierre d'ogham | = | = | Tous |
+| Imprégner un bâton | = | = | Les huit Vents |
+| Invocation de démon | = | = | Démonologie |
 | Invoquer l'élémentaire de la Mort | 90 | 500 | Mort |
 | Invoquer Jack des Cendres | 85 | 500 | Feu |
 | Invoquer le Prédateur sanglant | 85 | 500 | Bête |
-| Lever une malédiction | 40 | 200 | Tous |
-| Lier une bête monstrueuse | Blessures de la bête | 400 | Bête |
-| Lier un esprit à une pierre de pouvoir | 32 | 600 | Les huit Vents |
-| Matérialiser le marais-vivant | 40 | 400 | Mort, Vie, Ombres, Magie naturelle, Sorcellerie |
+| Lever une malédiction | = | = | Tous |
+| Lier une bête monstrueuse | = | = | Bête |
+| Lier un esprit à une pierre de pouvoir | = | = | Les huit Vents |
+| Matérialiser le marais-vivant | = | = | Mort, Vie, Ombres, Magie naturelle, Sorcellerie |
 
 (VDM 02 l.398-400, VDM 02 l.414-416, VDM 02 l.430-432, VDM 02 l.497-499, VDM 02 l.537-539, VDM 02 l.549-551, VDM 02 l.567, VDM 02 l.588-590, VDM 02 l.604-606, VDM 02 l.620-622, VDM 02 l.640-642, VDM 02 l.663, VDM 02 l.681-683, VDM 02 l.700-702, VDM 02 l.718-720, VDM 02 l.736-738, VDM 02 l.752-754)
 

@@ -1392,26 +1392,26 @@ La VF écrit « Facile (+0) » : la donnée lit Facile (+40), le nom de la Diffi
 
 | Herbe | Une dose | Disponibilité | Où et quand |
 |---|---|---|---|
-| Agurk | 1 CO | Rare | Prairies, automne |
-| Alfunas | 1 CO | Limitée | Conifères, été et automne |
-| Aromage | 3 CO | Exotique | Forêt, été |
+| Agurk | = | = | Prairies, automne |
+| Alfunas | = | = | Conifères, été et automne |
+| Aromage | = | = | Forêt, été |
 | Belladone | 3 CO | Rare | Conifères, automne |
-| Cervolent | 2 CO | Rare | Marais, automne |
+| Cervolent | = | = | Marais, automne |
 | Faxtoryll | 15/– | Exotique | Montagnes, printemps |
-| Feuille d'araignée | 15/– | Commune | Conifères, automne |
-| Feuille de mage | 1 CO | Exotique | Collines, printemps |
-| Gesundheit | 15/– | Limitée | Forêts mixtes, hiver et printemps |
-| Herbuste | 1 CO | Limitée | Prairies, été |
-| Juck | 1 CO | Limitée | Forêts, printemps |
+| Feuille d'araignée | = | = | Conifères, automne |
+| Feuille de mage | = | = | Collines, printemps |
+| Gesundheit | = | = | Forêts mixtes, hiver et printemps |
+| Herbuste | = | = | Prairies, été |
+| Juck | = | = | Forêts, printemps |
 | Racine de terre | 5 CO | Limitée | Prairies, été |
-| Racine des tombes | 5 CO | Rare | Clairières et cimetières, automne et hiver |
-| Rouille mouchetée | 2 CO | Rare | Collines, printemps |
-| Schlafenkraut | 10/– | Rare | Prairies, printemps |
-| Sobriandre | 1 CO | Exotique | Forêt, automne |
+| Racine des tombes | = | = | Clairières et cimetières, automne et hiver |
+| Rouille mouchetée | = | = | Collines, printemps |
+| Schlafenkraut | = | = | Prairies, printemps |
+| Sobriandre | = | = | Forêt, automne |
 | Soude commune | 12/– | Commune | Forêts mixtes, automne et hiver |
-| Tarrabeth | 10/– | Commune | Forêts mixtes, été |
-| Valériane | 5/– | Commune | Forêts mixtes, printemps |
-| Varena | 2 CO | Limitée | Collines, printemps |
+| Tarrabeth | = | = | Forêts mixtes, été |
+| Valériane | = | = | Forêts mixtes, printemps |
+| Varena | = | = | Collines, printemps |
 
 (MSRC 04 l.32-51)
 

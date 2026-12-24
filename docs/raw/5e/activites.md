@@ -87,34 +87,7 @@ Le reste du chapitre 045 (table **ADVANCEMENT XP COSTS**, Talents, cases) est po
 
 **Le MJ le tire une fois**, ou en choisit un qui sert la prochaine aventure. (CRB 046 l.5)
 
-| 1d100 | Ce qui arrive |
-|---|---|
-| 01–02 | **Grande procession** d'un dieu choisi par le MJ. Ses fidèles ont un Avantage sur un Test de leur choix, à la prochaine aventure |
-| 03–04 | **Mercenaires particuliers.** *Entraînement* et *Apprentissage particulier* coûtent 20 % de moins pour le combat |
-| 05–07 | **Présages du vent d'ouest.** +1 DR aux Tests d'Incantation et de Focalisation d'Azyr, à la prochaine aventure |
-| 08–12 | **Un professeur !** Le MJ choisit une Compétence avancée : *Entraînement* l'enseigne sans chercher de tuteur |
-| 13–16 | **Le docteur est là.** Herbes et potions Limitées et Rares : un cran plus faciles à trouver. Amputations et dents arrachées gratuites |
-| 17–21 | **Caravane d'artisans.** +2 DR aux Tests d'*Artisanat* |
-| 22–26 | **Le fleuve rapporte.** Riverains : *Revenus* donne 50 % de plus |
-| 27–30 | **Opportunité de passage.** Citadins et Ruraux : *Revenus* donne 50 % de plus |
-| 31–35 | **Festivités.** Un Avantage aux Tests de Ragot. Artistes : *Revenus* rapporte le double |
-| 36–39 | **Remèdes miracles.** Herbes et potions Limitées et Rares : un cran plus faciles à trouver. Le MJ lance 1d10 par achat : à 1 ou 2, c'est un poison |
-| 40–42 | **Levée de troupes.** Guerriers : *Revenus* donne 50 % de plus et compte aussi comme *Entraînement au combat* |
-| 43–45 | **Comédiens arrêtés.** *Consulter un expert*, *Semer la dissension* et *Dernières nouvelles* demandent une Activité de plus |
-| 46–52 | **Mauvais temps.** À la prochaine aventure, −1 DR aux Tests sociaux, et la nourriture coûte 50 % de plus |
-| 53–55 | **Ferveur religieuse.** Un Avantage aux Tests de Prière |
-| 56–59 | **Place à prendre.** *Semer la dissension* ne demande qu'une Activité |
-| 60–64 | **Nouvelle lune.** Roublards : *Revenus* donne 50 % de plus |
-| 65–68 | **Fausse monnaie.** *Revenus* et *Opérations bancaires* : 20 % de moins |
-| 69–73 | **Percepteur.** *Revenus* donne 50 % de moins aux métiers honnêtes, et le double aux Roublards et aux hors-la-loi |
-| 74–81 | **Répression du crime.** Roublards : rien de *Revenus*, et seulement une planque pour leur argent |
-| 82–88 | **Beau temps.** À la prochaine aventure, −1 DR aux Tests sociaux à cause de la chaleur. Tout ce qui n'est pas Exotique est un cran plus facile à trouver |
-| 89–91 | **Mauvaise récolte.** Ruraux : pas de *Revenus*. La nourriture coûte le double pendant la prochaine aventure |
-| 92–94 | **Maladie.** Test de Résistance Facile (+4 DR), ou tu attrapes le Flux sanglant |
-| 95–97 | **Émeutes.** Courtisans : pas de *Revenus*. Un Avantage pour *Semer la dissension* |
-| 98–00 | **Suspects.** Chacun perd une Activité. Roublards : pas de *Revenus* avant la fin de la prochaine aventure |
-
-(CRB 046 l.7-101)
+Table : effectTables/evenements-regionaux <!-- 5e -->
 
 ### Preuves
 
@@ -159,31 +132,7 @@ Le reste du chapitre 045 (table **ADVANCEMENT XP COSTS**, Talents, cases) est po
 
 #### Les événements › Ton événement
 
-| 1d100 | Ce qui arrive |
-|---|---|
-| 01–04 | **Inspiration.** 50 PX |
-| 05–09 | **Considération inattendue.** Quelqu'un que tu as aidé te le rend : un bel objet, ou une bourse au début de la prochaine aventure |
-| 10–14 | **Le problème d'un autre.** Une Activité de plus |
-| 15–19 | **Semaine calme.** À la prochaine aventure, ignore ta première Maladresse ou ta première Incantation Imparfaite mineure |
-| 20–24 | **Bonne journée de travail.** Compte 3 Standing de plus pour ce que rapporte *Revenus* |
-| 25–26 | **Un original de von Klapper ?** Vends tout de suite une de tes Possessions, choisie par le MJ, au double de son prix |
-| 27–29 | **L'étreinte de Morr.** Tu hérites : 20 sous au Bronze, 10 pistoles à l'Argent, 2 CO à l'Or |
-| 30–34 | **Un homme averti en vaut deux.** Un Point de Chance de plus, au maximum, pendant la prochaine aventure |
-| 35–41 | **Quelle affaire !** Une Possession à moitié prix |
-| 42–47 | **Colporteur.** Pour 6 sous de bière, *Dernières nouvelles* sans dépenser d'Activité |
-| 48–51 | **Une relation utile.** *Passer commande* ou *Recherche de savoir* sans dépenser d'Activité, avec un Avantage |
-| 52–56 | **Diseuse de bonne aventure.** Pour 1 pistole, gagne le Talent *Destinée*, ou change ta prédiction si tu l'as déjà |
-| 57–59 | **Enchères ésotériques.** Un vieux livre pour 2 CO : toi, ou un autre qui sait lire, faites *Recherche de savoir* sans dépenser d'Activité, avec un Avantage |
-| 60–67 | **Eh ! Tu as renversé ma pinte !** À la prochaine aventure, un Désavantage aux Tests sociaux avec un groupe choisi par le MJ |
-| 68–74 | **Obligations.** Une Activité de moins |
-| 75–79 | **Saisi.** Dépense une Activité, ou commence la prochaine aventure sans une Possession choisie par le MJ |
-| 80–84 | **La colère de Ranald.** Un Point de Chance de moins, au maximum, pendant la prochaine aventure |
-| 85–90 | **Rumeurs.** À la prochaine aventure, pas de Point de Chance sur les Tests sociaux |
-| 91–92 | **Trahi !** Un proche gênera tes plans au moins une fois à la prochaine aventure |
-| 93–97 | **Allié inculpé.** Une Activité et un Test de Savoir (Loi) Accessible (+2 DR) le libèrent, si tu as une licence de la Guilde de Droit. Sinon, il faut trois Activités du groupe. Libéré : on te doit une Faveur Majeure |
-| 98–00 | **Sorcellerie !** Une Activité et un Test de Charme Complexe (−1 DR) te lavent du soupçon. Sinon, un Répurgateur s'intéresse à toi |
-
-(CRB 047 l.5-89)
+Table : effectTables/evenements-de-personnage <!-- 5e -->
 
 ### Preuves
 

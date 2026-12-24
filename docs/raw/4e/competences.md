@@ -229,28 +229,6 @@ Soin aux animaux, Voile**
 
 ### Règle
 
-#### Compétences › Les Spécialisations du livre
-
-| Compétence | Spécialisations |
-|---|---|
-| Art | Cartographie, Gravure, Mosaïque, Peinture, Sculpture, Tatouage, Tissage |
-| Chevaucher | Cheval, Grand Loup, Griffon, Demigriffon, Pégase |
-| Corps à corps | Arme d'hast, Arme à deux mains, Bagarre, Base, Cavalerie, Escrime, Fléau, Parade |
-| Discrétion | Rurale, Souterrains, Urbaine |
-| Divertissement | Chant, Comédie, Interprétation, Narration |
-| Dressage | Cheval, Chien, Demigriffon, Pégase, Pigeon |
-| Focalisation | Aqshy, Azyr, Chamon, Dhar, Ghur, Ghyran, Hysh, Shyish, Ulgu |
-| Langue | Bataille, Bretonnien, Classique, Guilde, Khazalid, Magick, Voleur, Tiléen |
-| Métier | Apothicaire, Calligraphe, Cirier, Charpentier, Cuisinier, Embaumeur, Forgeron, Tanneur |
-| Musicien | Clavecin, Cor, Cornemuse, Luth, Violon |
-| Projectiles | Arbalète, Arc, Entraves, Explosifs, Fronde, Ingénierie, Lancer, Poudre noire |
-| Représentation | Acrobaties, Cracheur de feu, Danser, Funambule, Jonglage, Mime, Pitreries |
-| Savoir | Géologie, Héraldique, Histoire, Ingénierie, Loi, Magick, Métallurgie, Science, Théologie |
-| Signes secrets | Ordre Gris, Guildes, Ruraux, Éclaireurs, Voleurs, Vagabonds |
-| Voile | Caravelle, Chaland, Cogue, Drakkar, Frégate |
-
-(LDB 09 l.72, LDB 09 l.118, LDB 09 l.160, LDB 09 l.185, LDB 09 l.198, LDB 09 l.211, LDB 09 l.252, LDB 09 l.302, LDB 09 l.364, LDB 09 l.370, LDB 09 l.428, LDB 09 l.465, LDB 09 l.495, LDB 09 l.504, LDB 09 l.573)
-
 #### Compétences › Les langues
 
 | Langue | Qui la parle |
@@ -510,15 +488,15 @@ Le texte de Discrétion, Crochetage, Escamotage et Signes secrets est relevé à
 
 | Objet | Prix | Enc | Disponibilité |
 |---|---|---|---|
-| Sac de suie | 2 sous | 0 | Commune |
+| Sac de suie | = | = | = |
 | Graines de tarrabeth | 6 sous | 0 | Limitée |
 | 12 chausse-trappes | 2 pistoles | 0 | Rare |
 | 2 crampons | 1 CO | 1 | Exotique |
-| Coupe-verre | 1 CO | 0 | Exotique |
+| Coupe-verre | = | = | = |
 | Bombe fumigène | 1 CO | 0 | Exotique |
-| Périscope | 2 CO | 1 | Exotique |
-| Mummit d'acier | 2 CO | 0 | Exotique |
-| Bâton télescopique | 3 CO | 1 | Exotique |
+| Périscope | = | = | = |
+| Mummit d'acier | = | = | = |
+| Bâton télescopique | = | = | = |
 
 (DSLF 030 l.17-26)
 
@@ -1620,35 +1598,7 @@ cible cherche activement à brouiller les pistes : opposé à Discrétion de la 
 - **Plusieurs Compétences** : l'effet joue une fois pour chacune. (VDM 03 l.485)
 - **Deux fois le même symbole** : le second jet est perdu. (VDM 03 l.480)
 
-| 1d10 | Symbole | À l'endroit | Inversé |
-|---|---|---|---|
-| 1 | Morrslieb | Perception | Résister à la Corruption |
-| 2 | Morr | Intuition | Intuition |
-| 3 | Ulric | Emprise sur les animaux, Résistance, Survie en extérieur | Projectiles (Poudre noire), résister à Préjugé ou Animosité |
-| 4 | La Tour | Subornation, Discrétion | Perception |
-| 5 | Sigmar | Commander | Focalisation |
-| 6 | Le Marteau | Corps à corps, résister à la Corruption | Projectiles, Charme |
-| 7 | Verena | Charme pour dire la vérité, Savoir | Crochetage, Escamotage, Focalisation (Ulgu) |
-| 8 | Blitzbeil | Entrer en Frénésie, Corps à corps (Base) | Ragot, Marchandage |
-| 9 | Le Donjon | Te défendre avec Corps à corps (Base) | Athlétisme, Escalade |
-| 10 | Le Démon | Focalisation, Charme, Langue (Magick) | Commander |
-
-(VDM 03 l.505-514)
-
-| Symbole | Il annonce |
-|---|---|
-| Morrslieb | Malheur, Chaos |
-| Morr | Mort, rêves |
-| Ulric | Bataille, loups, hiver |
-| La Tour | Orgueil, menace cachée |
-| Sigmar | Victoire, unité, espoir |
-| Le Marteau | Défier le mal |
-| Verena | Justice, sagesse |
-| Blitzbeil | Force, férocité |
-| Le Donjon | Courage, sécurité |
-| Le Démon | Manipulation, danger |
-
-(VDM 03 l.505-514)
+Table : effectTables/vdm-symboles-augure
 
 #### Prédire l'avenir › Qui peut l'apprendre
 

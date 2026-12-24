@@ -294,21 +294,21 @@ Chaque Item Quality double le prix listé et baisse la Disponibilité d'un cran 
 | Pièce | Où | PA | Enc | Prix |
 |---|---|---|---|---|
 | **Cuir** | | | | |
-| Calotte | Tête | 1 | 0 | 2 CO |
-| Veste | Bras, corps | 1 | 1 | 3 CO |
-| Justaucorps | Corps | 1 | 1 | 2 CO 10 pistoles |
-| Jambières | Jambes | 1 | 1 | 3 CO |
+| Calotte de cuir | = | = | = | = |
+| Veste de cuir | = | = | = | = |
+| Justaucorps de cuir | = | = | = | = |
+| Jambières de cuir | = | = | = | = |
 | **Mailles** | | | | |
-| Chausses | Jambes | 2 | 3 | 10 CO |
-| Cotte | Bras, corps | 2 | 3 | 20 CO |
-| Coiffe | Tête | 2 | 1 | 6 CO |
-| Chemise | Corps | 2 | 2 | 16 CO |
+| Chausses de mailles | = | = | = | = |
+| Cotte de mailles | = | = | = | = |
+| Coiffe de mailles | = | = | = | = |
+| Chemise de mailles | = | = | = | = |
 | **Plate** | | | | |
-| Brassards | Bras | 2 | 2 | 12 CO |
-| Plastron | Corps | 2 | 3 | 15 CO |
-| Heaume | Tête | 2 | 2 | 5 CO |
-| Heaume ouvert | Tête | 2 | 1 | 3 CO |
-| Jambières | Jambes | 2 | 3 | 12 CO |
+| Brassards | = | = | = | = |
+| Plastron | = | = | = | = |
+| Heaume | = | = | = | = |
+| Heaume ouvert | = | = | = | = |
+| Jambières d'acier | = | = | = | = |
 
 (CRB 087 l.66-81)
 
@@ -355,7 +355,7 @@ Lecture consignée à #6986 : le mot *each* compte une fois chaque type porté (
 | Bouclier | PA | Enc | Prix |
 |---|---|---|---|
 | Targe | 1 | 1 | 1 CO |
-| Bouclier | 2 | 2 | 2 CO |
+| Bouclier | 2 | = | = |
 | Grand bouclier | 3 | 3 | 3 CO |
 
 (CRB 087 l.62-65)
@@ -541,16 +541,16 @@ Table FOOD, DRINK, AND LODGING : `CRB 090 l.7-22`.
 
 | Poison | Prix | Disponibilité |
 |---|---|---|
-| Racine-vipère | 5 sous | Limitée |
+| Racine-vipère | = | = |
 | Lotus noir (feuilles) | 6/– | Exotique |
 | Lotus noir (sève) | 20 CO | Exotique |
-| Dent-de-démon | 5 sous | Limitée |
-| Bile de nain | 4/– | Exotique |
-| Juck | 1/– | Rare |
-| Poison à rats | 4 sous | Commune |
-| Schlafenkraut | 1/– | Rare |
-| Crachat d'araignée | 3/– | Rare |
-| Mystracine | 4/– | Rare |
+| Dent-de-démon | = | = |
+| Bile de nain | = | = |
+| Juck | = | = |
+| Poison à rats | = | = |
+| Schlafenkraut | = | = |
+| Crachat d'araignée | = | = |
+| Mystracine | = | = |
 
 (CRB 096 l.9-20)
 
@@ -572,15 +572,15 @@ Table POISONS : `CRB 096 l.7-20`.
 
 | Remède | Prix | Disponibilité |
 |---|---|---|
-| Tonique digestif | 3/– | Commune |
-| Faxtoryll | 15/– | Rare |
-| Cataplasme de guérison | 12/– | Commune |
-| Belladone | 3 CO | Rare |
+| Tonique digestif | = | = |
+| Faxtoryll | = | = |
+| Cataplasme de guérison | = | = |
+| Belladone | = | = |
 | Remède (Malaise, Nausée, Démangeaisons, Infection) | 2/– | Commune |
 | Remède (Toux et éternuements, Fièvre, Flux) | 3/– | Commune |
 | Remède (Toxine, Bubons, Convulsions, Gangrène) | 4/– | Commune |
-| Soude commune | 12/– | Commune |
-| Potion de vitalité | 18/– | Limitée |
+| Soude commune | = | = |
+| Potion de vitalité | = | = |
 
 (CRB 097 l.9-19)
 
@@ -698,13 +698,13 @@ Table MAGICAL ITEMS : `CRB 099 l.13-18`.
 
 | Prothèse | Prix | Enc | Disponibilité |
 |---|---|---|---|
-| Cache-œil | 6 sc | 0 | Commune |
-| Crochet | 3/4 | 1 | Commune |
-| Dents en bois | 10/– | 0 | Rare |
-| Fausse jambe | 16/– | 2 | Limitée |
+| Cache-œil | = | = | = |
+| Crochet | = | = | = |
+| Dents en bois | = | = | = |
+| Fausse jambe | = | = | = |
 | Faux pied | 8/– | 2 | Limitée |
-| Nez doré | 18/– | 0 | Limitée |
-| Œil de verre | 1 CO | 0 | Rare |
+| Nez doré | = | = | = |
+| Œil de verre | = | = | = |
 
 (CRB 098 l.11-16, CRB 098 l.22)
 

@@ -242,16 +242,7 @@ Pour varier, lance 1d10 : (LDB 08 l.40)
 
 **Une semaine de travail**, là où ton métier peut s'exercer, avec l'accord du MJ. Fais un Test Accessible (+20) de la Compétence en italique au premier niveau de ta Carrière. (LDB 08 l.107, LDB 08 l.110)
 
-| Statut | Gain, par point de Standing |
-|---|---|
-| Bronze | 2d10 sous |
-| Argent | 1d10 pistoles |
-| Or | 1 CO |
-
-(LDB 08 l.114-118)
-
-- **Raté** : la moitié. (LDB 08 l.110)
-- **À −6 DR ou pire** : rien. (LDB 08 l.110)
+- **Tu gagnes** ce que donne l'Activité *Revenus*. (LDB 08 l.110, LDB 23 l.191)
 - **C'est ce qui te reste**, tes dépenses de la semaine déjà payées. (LDB 08 l.112)
 
 ### Preuves

@@ -3,7 +3,7 @@
 // le dépôt n'a qu'en VO, ou que le livre de base de la 5e réécrit sans que le dépôt ait sa prose.
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
 import { livreDuSigle, REGISTRE_LIVRES } from '../../raw/_lib.mjs'
-import { echappe, jetDe, phrase, tableATirer, tableHtml } from './html.mjs'
+import { echappe, enPistoles, jetDe, phrase, tableATirer, tableHtml } from './html.mjs'
 import { LIVRE_DE_COEUR } from './fiches.mjs'
 import { convertiEn5e, motsAnglais, traducteurDe } from './traduction.mjs'
 
@@ -30,11 +30,16 @@ const REPLIEES = new Set(['Carrières accessibles', 'Âge, taille & apparence'])
 const cleDe = (categorie, id) => `${categorie}/${id}`
 /** Un texte sans ses renvois de livre ni la note de l'atelier. */
 export const nu = (texte) => texte.replace(/ — arbitrage maison.*/s, '').replace(/\s*\((?:5e|AA|ADE ?\w*|EDOC|VDM|MDG|LDB|CRB|Lustrie)[^)]*\)/g, '').trim()
+/** La valeur d'un fait, `label` son titre : un prix « 3/4 » s'écrit en pistoles et en sous, une foule « 45000 » avec ses milliers. */
+export const faitEnClair = (label, valeur) => {
+  if (/^(?:Prix|Coût|Valeur)/.test(label)) return nu(valeur).replace(/(\d+)\/(\d+)/g, (_, pistoles, sous) => `${enPistoles(pistoles)} ${sous} sous`).replace(/(\d) sc\b/g, '$1 sous')
+  return /^(?:Population|Garnison|Milice)/.test(label) ? nu(valeur).replace(/\d(?=(?:\d{3})+\b)/g, '$& ') : nu(valeur)
+}
 
 function rangeeHtml(r, lien, dire) {
   if (r.t === 'ref') return `${lien(r)}${r.badge ? ` <b>${echappe(r.badge)}</b>` : ''}`
   if (r.t === 'kv' && r.v === '—') return echappe(r.k)
-  if (r.t === 'kv') return `${echappe(r.k)} : <b>${phrase(dire(nu(r.v)))}</b>`
+  if (r.t === 'kv') return `${echappe(r.k)} : <b>${phrase(dire(faitEnClair(r.k, r.v)))}</b>`
   return r.t === 'chip' ? `${echappe(r.label)}${r.badge ? ` <b>${echappe(r.badge)}</b>` : ''}` : phrase(dire(nu(r.text)))
 }
 
@@ -65,10 +70,10 @@ function rangeesSousTitrees(sections, lien, dire) {
   const rangees = []
   for (const r of sections.flatMap((s) => s.rows)) {
     const [, jet, titre] = (r.t === 'sub' && /^(\S+)(?: · (.*))?$/.exec(r.label)) || []
-    if (jet && jetDe(jet)) rangees.push([jet, titre ? `<b>${phrase(nu(titre))}</b>` : ''])
-    else if (rangees.length && r.t !== 'fold') rangees.at(-1)[1] += `<div class="li">${rangeeHtml(r, lien, dire)}</div>`
+    if (jet && jetDe(jet)) rangees.push([jet, titre ? phrase(nu(titre)) : '', []])
+    else if (rangees.length && r.t !== 'fold') rangees.at(-1)[2].push(rangeeHtml(r, lien, dire))
   }
-  return rangees
+  return rangees.map(([jet, titre, textes]) => [jet, (titre && titre !== textes[0] ? `<b>${titre}</b>` : '') + textes.map((x) => `<div class="li">${x}</div>`).join('')])
 }
 
 const profilHtml = (profil) => `<table class="profil"><tr>${profil.map((c) => `<th>${echappe(c.label)}</th>`).join('')}</tr><tr>${profil.map((c) => `<td>${echappe(c.value)}</td>`).join('')}</tr></table>`
@@ -105,7 +110,7 @@ function ficheHtml(cle, e, edition, { lien, vf, titreDe, enFrancais }) {
   const texte = lue ? proseHtml(dire(lue)) : ''
   const faits = (e.meta ?? []).filter((m) => !META_DU_JEU.has(m.label))
   return [
-    faits.length ? `<div class="faits">${faits.map((m) => `<span>${echappe(m.label)} <b>${phrase(dire(elide(faitsEnVF?.[m.label] ?? nu(m.value))))}</b></span>`).join('')}</div>` : '',
+    faits.length ? `<div class="faits">${faits.map((m) => `<span>${echappe(m.label)} <b>${phrase(dire(elide(faitsEnVF?.[m.label] ?? faitEnClair(m.label, m.value))))}</b></span>`).join('')}</div>` : '',
     e.statblock ? profilHtml(e.statblock.profile) : '',
     e.statblock?.traits.length ? sectionHtml({ title: 'Traits', layout: 'chips', rows: e.statblock.traits }, lien, dire) : '',
     chiffree ? '' : texte,

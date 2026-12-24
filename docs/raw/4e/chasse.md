@@ -72,10 +72,6 @@ Aucune valeur chiffrée dans ce passage ; les peines sont au topic [Braconnage](
 
 **Deux Activités de voyage à la fois**, parmi chercher de l'eau, chasser, cueillir et éclairer : −1 DR à chacune. (DSLF 116 l.13)
 
-#### Chasser › Cuisiner
-
-**Test de Métier (Cuisinier) Accessible (+20)**, ou de Survie en extérieur Intermédiaire (+0). Raté, chaque DR en moins gâche une journée de nourriture d'une personne. (DSLF 119 l.7, DSLF 119 l.11)
-
 ### Preuves
 
 **En voyage.** La chasse est une Activité de voyage (*Travel Endeavour*) du chapitre voisin du même livre (DSLF 121 l.13) :
@@ -230,19 +226,19 @@ DSLF n'énonce pas lui-même cette correspondance ; voir [Difficulté — table 
 
 | Bête | Jours de nourriture | Prix |
 |---|---|---|
-| Poisson | 1 | 3 sous |
+| Poisson | 1 | = |
 | Rat † | ¼ | 1 sou |
 | Tétras | ½ | 3 sous |
-| Poulet | 1 | 5 sous |
-| Lapin | 1 | 6 sous |
+| Poulet | 1 | = |
+| Lapin | 1 | = |
 | Castor † | 1 | 1 pistole 6 sous |
 | Blaireau † | 1 | 1 pistole 2 sous |
-| Chèvre des montagnes | 15 | 5 pistoles |
-| Sanglier | 15 | 4 pistoles |
+| Chèvre des montagnes | 15 | = |
+| Sanglier | 15 | = |
 | Loup † | 6 | 15 pistoles |
 | Ours † | 20 | 2 CO |
-| Petit cerf | 15 | 15 pistoles |
-| Grand cerf | 25 | 1 CO 10 pistoles |
+| Petit cerf | 15 | = |
+| Grand cerf | 25 | = |
 
 (DSLF 124 l.7-22)
 
@@ -294,7 +290,7 @@ La viande d'ours est médiocre, sa peau a de la valeur (DSLF 123 l.5). Têtes de
 
 | Achat | Prix | Enc | Disponibilité |
 |---|---|---|---|
-| *Tenue de chasseur* | 15 pistoles | 2 | Rare |
+| *Tenue de chasseur* | = | = | = |
 | *Lockhund du Hochland* | 2 CO | | Commune |
 | *Bamse du Nordland* | 4 CO | | Limitée |
 | *Chien des marais de Grootsch* | 5 CO | | Limitée |

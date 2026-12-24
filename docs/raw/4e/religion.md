@@ -552,26 +552,26 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Les dix cultes de l'Empire › Les dix dieux
 
-| Dieu | Domaine | Offrandes |
+| Dieu | Sphères | Offrandes |
 |---|---|---|
-| Manann | Mers et océans, Wasteland | Poisson, gemmes, or |
-| Morr | Mort et rêves, Ostermark | Pièces d'argent, encens, bougies |
-| Myrmidia | Stratégie, Tilée, Estalie | Lances, boucliers, vœux, trophées |
-| Ranald | Ruse, voleurs, chance, pauvres | Cartes, pièces, dés, nourriture |
-| Rhya | Fertilité, vie, été | Premières récoltes, blé, fruits |
-| Shallya | Miséricorde, guérison | Nourriture, remèdes, pièces |
-| Sigmar | Empire, Reikland | Marteaux, pièces, nourriture |
-| Taal | Nature sauvage, printemps, Talabecland | Terre laissée sauvage, premier gibier, animaux |
-| Ulric | Guerre, hiver, loups, Middenland | Armes, trophées, bière, peaux de loup |
-| Verena | Savoir, justice, sagesse | Livres, connaissances, actes justes |
+| Manann | = | = |
+| Morr | = | = |
+| Myrmidia | = | = |
+| Ranald | = | = |
+| Rhya | = | = |
+| Shallya | = | = |
+| Sigmar | = | = |
+| Taal | = | = |
+| Ulric | = | = |
+| Verena | = | = |
 
 (LDB 25 l.40-51)
 
 #### Les dix cultes de l'Empire › Manann
 
-**Bénédictions :** *Bataille*, *Courage*, *Sauvagerie*, *Souffle*, *Ténacité*, *Vigueur*. (LDB 41 l.31)
+**Bénédictions :** =. (LDB 41 l.31)
 
-**Miracles :** *Encalminé*, *Générosité de Manann*, *Marcher sur les eaux*, *Mer déchainée*, *Vents favorables*, *Visage de l'homme noyé*. (LDB 42 l.15)
+**Miracles :** =. (LDB 42 l.15)
 
 **Commandements :** (LDB 26 l.33)
 
@@ -583,7 +583,7 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Pénitences :** des pèlerinages risqués en mer, des épreuves de navigation, ou une expédition contre les ennemis du dieu, surtout les fidèles de Stromfels. (LDB 26 l.29)
 
-**Autres Miracles :** *Apaiser les eaux*, *Bénédiction de l'albatros*, *Bénédiction du marinier*, *Contre-courants*, *Malédiction de la mer*, *Navigation bénie*, *Repousser une créature marine*, *Respiration aquatique*. (MDG 10 l.234)
+**Autres Miracles :** =. (MDG 10 l.234)
 
 **Trois navires bénis au plus entre deux pleines lunes de Mannslieb.** Au-delà, chaque Test de Prière raté coûte au navire **1d10 d'Humeur de Manann** et te vaut **1 Point de Péché**. (MDG 10 l.236)
 
@@ -599,9 +599,9 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Les dix cultes de l'Empire › Morr
 
-**Bénédictions :** *Chance*, *Courage*, *Droiture*, *Sagesse*, *Souffle*, *Ténacité*. (LDB 41 l.33)
+**Bénédictions :** =. (LDB 41 l.33)
 
-**Miracles :** *Anéantir les morts-vivants*, *Condamné*, *Main de Morr*, *Masque mortuaire*, *Rites funéraires*, *Seuil du Portail*. (LDB 42 l.72)
+**Miracles :** =. (LDB 42 l.72)
 
 **Commandements :** (LDB 27 l.41)
 
@@ -615,9 +615,9 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Les dix cultes de l'Empire › Myrmidia
 
-**Bénédictions :** *Bataille*, *Chance*, *Conscience*, *Courage*, *Droiture*, *Protection*. (LDB 41 l.34)
+**Bénédictions :** =. (LDB 41 l.34)
 
-**Miracles :** *Appel à la Fureur*, *Bouclier de Myrmidia*, *Inspirant*, *Lance de Myrmidia*, *Soleil flamboyant*, *Œil de l'aigle*. (LDB 42 l.118)
+**Miracles :** =. (LDB 42 l.118)
 
 **Commandements :** (LDB 28 l.37)
 
@@ -629,7 +629,7 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Pénitences :** souvent militaires : vaincre un champion ennemi en combat singulier, entraîner des paysans et les mener à la défense de leur village, protéger une route de pèlerinage. (LDB 28 l.35)
 
-**Autres Miracles :** *Commander la Légion*, *Connais Ton Ennemi*, *Dévotion de la Vierge Guerrière*, *En Bon Ordre*, *En Terrain Dangereux*, *Frappe Rapide*, *Fureur Vengeresse*, *Prouesses Martiales*, *Terrifier l'Ennemi*. (AA 06 l.467)
+**Autres Miracles :** =. (AA 06 l.467)
 
 **L'honneur t'engage, toi.** Une ruse de guerre menée par ton armée ne le viole pas, si le but la justifie. (AA 06 l.219)
 
@@ -641,9 +641,9 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Les dix cultes de l'Empire › Ranald
 
-**Bénédictions :** *Chance*, *Charisme*, *Conscience*, *Finesse*, *Protection*, *Vivacité*. (LDB 41 l.35)
+**Bénédictions :** =. (LDB 41 l.35)
 
-**Miracles :** *Grâce de Ranald*, *Invitation*, *Que la chance persiste*, *Riche, pauvre, mendiant, voleur*, *Vous ne m'avez pas vu, n'est-ce pas?*, *Yeux de chat*. (LDB 42 l.165)
+**Miracles :** =. (LDB 42 l.165)
 
 **Commandements :** (LDB 29 l.39)
 
@@ -655,7 +655,7 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Pénitences :** entrer dans un lieu verrouillé et gardé pour y reprendre un objet ou y laisser une preuve de ton passage, humilier un oppresseur des pauvres, ou faire le « Pèlerinage des Doigts », une suite d'épreuves d'adresse et de loyauté. (LDB 29 l.37)
 
-**Autres Miracles :** *Embobiner*, *Empathie parfaite*, *S’en sortir à la parole*, *Visage oublié*, à acheter en PX avec la Carrière de Prêtre du livre de base. (DSLF 015 l.5)
+**Autres Miracles :** =, à acheter en PX avec la Carrière de Prêtre du livre de base. (DSLF 015 l.5)
 
 **Un prêtre peut servir un seul visage de Ranald**, avec les mêmes Bénédictions mais d'autres Miracles. Un prêtre de niveau 2 ou plus peut passer d'un visage à l'autre : il garde les Miracles qu'il connaît. (DSLF 013 l.5, DSLF 013 l.11, DSLF 014 l.5)
 
@@ -668,9 +668,9 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Les dix cultes de l'Empire › Rhya
 
-**Bénédictions :** *Conscience*, *Convalescence*, *Grâce*, *Guérison*, *Protection*, *Souffle*. (LDB 41 l.36)
+**Bénédictions :** =. (LDB 41 l.36)
 
-**Miracles :** *Abri de Rhya*, *Caresse de Rhya*, *Enfants de Rhya*, *Récolte de Rhya*, *Secours de Rhya*, *Union de Rhya*. (LDB 43 l.3)
+**Miracles :** =. (LDB 43 l.3)
 
 **Commandements :** (LDB 30 l.37)
 
@@ -682,13 +682,13 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Pénitences :** replanter une terre dévastée, aider un foyer brisé, entretenir un bosquet sacré, protéger une famille sans défense, même contre les huissiers et la loi. (LDB 30 l.35)
 
-**Autres Miracles :** *Abondance de Rhya*, *Apprivoisement de Rhya*, *Domination de Rhya*, *Exigence de Rhya*, *Rage de Rhya*, *Troupeau de Rhya*. (ADE3 64 l.3)
+**Autres Miracles :** =. (ADE3 64 l.3)
 
 #### Les dix cultes de l'Empire › Shallya
 
-**Bénédictions :** *Conscience*, *Convalescence*, *Guérison*, *Protection*, *Souffle*, *Ténacité*. (LDB 41 l.37)
+**Bénédictions :** =. (LDB 41 l.37)
 
-**Miracles :** *Amère catharsis*, *Baume pour un esprit blessé*, *Endurance de l'anachorète*, *Innocence immaculée*, *Larmes de Shallya*, *Martyr*. (LDB 43 l.52)
+**Miracles :** =. (LDB 43 l.52)
 
 **Commandements :** (LDB 31 l.35)
 
@@ -702,9 +702,9 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Les dix cultes de l'Empire › Sigmar
 
-**Bénédictions :** *Bataille*, *Courage*, *Droiture*, *Protection*, *Puissance*, *Vigueur*. (LDB 41 l.38)
+**Bénédictions :** =. (LDB 41 l.38)
 
-**Miracles :** *Comète à Deux Queues*, *Feu de l'âme*, *Flambeau de Vertu*, *Marteau ardent de Sigmar*, *N'écoutez point la Sorcière*, *Vaincre les impies*. (LDB 43 l.109)
+**Miracles :** =. (LDB 43 l.109)
 
 **Commandements :** (LDB 32 l.25)
 
@@ -720,9 +720,9 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Les dix cultes de l'Empire › Taal
 
-**Bénédictions :** *Bataille*, *Conscience*, *La Chasse*, *Sauvagerie*, *Souffle*, *Vigueur*. (LDB 41 l.39)
+**Bénédictions :** =. (LDB 41 l.39)
 
-**Miracles :** *Bondissant comme un cerf*, *Dent et griffe*, *Enchevêtrement*, *Instincts animaux*, *Roi de la Nature*, *Seigneur de la Chasse*. (LDB 43 l.154)
+**Miracles :** =. (LDB 43 l.154)
 
 **Commandements :** (LDB 33 l.43)
 
@@ -734,13 +734,13 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Pénitences :** débarrasser la nature d'un monstre malade ou mutant, replanter des arbres sacrés, entretenir un bosquet, porter une pierre au sommet d'une montagne, dégager une chute d'eau. Presque toujours, il faut survivre dans la nature. (LDB 33 l.41)
 
-**Autres Miracles :** *Bénédiction de la rivière*, *Cœur d’aurochs*, *Festin de la nature*, *Paix de Taal*, *Patte déchirante*, *Secousse de Taal*, *Vent sauvage*, *Voie des terres sauvages*. (DSLF 079 l.3)
+**Autres Miracles :** =. (DSLF 079 l.3)
 
 #### Les dix cultes de l'Empire › Ulric
 
-**Bénédictions :** *Bataille*, *Courage*, *Puissance*, *Sauvagerie*, *Ténacité*, *Vigueur*. (LDB 41 l.40)
+**Bénédictions :** =. (LDB 41 l.40)
 
-**Miracles :** *Frisson du givre*, *Fureur d'Ulric*, *Hurlement du loup*, *Jugement du Roi de la neige*, *Morsure de l'hiver*, *Peau de loup d'hiver*. (LDB 43 l.206)
+**Miracles :** =. (LDB 43 l.206)
 
 **Commandements :** (LDB 34 l.39)
 
@@ -758,9 +758,9 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Les dix cultes de l'Empire › Verena
 
-**Bénédictions :** *Chance*, *Conscience*, *Courage*, *Droiture*, *Sagesse*, *Vivacité*. (LDB 41 l.41)
+**Bénédictions :** =. (LDB 41 l.41)
 
-**Miracles :** *Entraves à la vérité*, *Épée de justice*, *Justice aveugle*, *La Vérité éclatera*, *Sagesse de la chouette*, *Verena est mon témoin*. (LDB 43 l.263)
+**Miracles :** =. (LDB 43 l.263)
 
 **Commandements :** (LDB 35 l.31)
 
@@ -774,9 +774,9 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Autres cultes › Handrich, dieu du commerce
 
-**Bénédictions :** *Chance*, *Charisme*, *Protection*, *Sagesse*, *Vigueur*, *Vivacité*. (ADE3 34 l.11)
+**Bénédictions :** =. (ADE3 34 l.11)
 
-**Miracles :** *L’offre et la demande*, *Marché conclu*, *Porte mes fardeaux*, *Revers de fortune*, *Ruissellement*, *Topez là*. Ils s'invoquent aussi après un Test réussi, pour en améliorer le résultat. Ne pas tirer profit d'un de ces Miracles te vaut **1 Point de Péché**. (ADE3 34 l.5)
+**Miracles :** =. Ils s'invoquent aussi après un Test réussi, pour en améliorer le résultat. Ne pas tirer profit d'un de ces Miracles te vaut **1 Point de Péché**. (ADE3 34 l.5)
 
 **Commandements :** (ADE3 31 l.13)
 
@@ -787,9 +787,9 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Autres cultes › Stromfels, le Dieu Requin
 
-**Bénédictions :** *Bataille*, *Courage*, *Sauvagerie*, *Souffle*, *Ténacité*, *Vigueur*. (MDG 11 l.152)
+**Bénédictions :** =. (MDG 11 l.152)
 
-**Miracles :** *Faire fi de l'Humeur de Manann*, *Flairer le sang*, *Lame de fond*, *Mal de mer*, *Malédiction de la maîtresse cruelle*, *Sacrifice à Stromfels*, *Vents de tempête*. (MDG 11 l.146)
+**Miracles :** =. (MDG 11 l.146)
 
 **À 2 Points de Péché**, tu ne peux plus te servir du Talent *Invocation*. **À 5**, du Talent *Béni* non plus. (MDG 11 l.148)
 
@@ -804,9 +804,9 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Autres cultes › Solkan, le Vengeur
 
-**Bénédictions :** *Bataille*, *Conscience*, *Courage*, *Puissance*, *Ténacité*, *Vigueur*. (ADE3 47 l.11)
+**Bénédictions :** =. (ADE3 47 l.11)
 
-**Miracles :** *Apaiser les vents*, *Fureur du soleil vertueux*, *Lame ardente*, *Lumière de stase*, *Poing de la vengeance*, *Pureté absolue*. (ADE3 47 l.5)
+**Miracles :** =. (ADE3 47 l.5)
 
 **Avec un seul Point de Péché ou de Corruption**, tu ne peux faire ni Bénédiction ni Miracle. (ADE3 47 l.5)
 
@@ -847,17 +847,17 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Dieux des autres peuples › Déesse-Araignée, déesse des gobelins
 
-**Bénédictions :** *Bataille*, *Chance*, *Courage*, *Grâce*, *La Chasse*, *Sauvagerie*. (ZI 01 l.171)
+**Bénédictions :** =. (ZI 01 l.171)
 
-**Miracles :** *Bon Baiser d'la Fosse Noire*, *Nuée d'Escampette*, *Toile surprise*. (ZI 01 l.173)
+**Miracles :** =. (ZI 01 l.173)
 
 #### Dieux des autres peuples › Evawn, déesse gnome
 
 **Domaine :** voyage, commerce et vol. (NADJ 15 l.125)
 
-**Bénédictions :** *Chance*, *Charisme*, *Courage*, *Finesse*, *Protection*, *Vigueur*. (NADJ 15 l.125)
+**Bénédictions :** =. (NADJ 15 l.125)
 
-**Miracles :** *Abri de Rhya*, *Invitation*, *Riche, pauvre, mendiant, voleur*. (NADJ 15 l.125)
+**Miracles :** =. (NADJ 15 l.125)
 
 **Commandements :** (NADJ 15 l.139)
 
@@ -871,9 +871,9 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Domaine :** ombres, vengeance et magie. (NADJ 15 l.126)
 
-**Bénédictions :** *Bataille*, *Droiture*, *Protection*, *Sagesse*, *Ténacité*, *Vigueur*. (NADJ 15 l.126)
+**Bénédictions :** =. (NADJ 15 l.126)
 
-**Miracles :** *Épée de justice*, *Masque mortuaire*, *Vous ne m'avez pas vu, n'est-ce pas?* (NADJ 15 l.126)
+**Miracles :** = (NADJ 15 l.126)
 
 **Commandements :** (NADJ 15 l.151)
 
@@ -887,9 +887,9 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Domaine :** divertissement, espionnage et tromperie. (NADJ 15 l.127)
 
-**Bénédictions :** *Charisme*, *Conscience*, *Grâce*, *La Chasse*, *Souffle*, *Vivacité*. (NADJ 15 l.127)
+**Bénédictions :** =. (NADJ 15 l.127)
 
-**Miracles :** *Bondissant comme un cerf*, *Grâce de Ranald*, *Justice aveugle*. (NADJ 15 l.127)
+**Miracles :** =. (NADJ 15 l.127)
 
 **Commandements :** (NADJ 15 l.163)
 

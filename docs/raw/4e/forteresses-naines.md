@@ -46,15 +46,15 @@
 
 | Lieu | T/R | Produits | Soldats |
 |---|---|---|---|
-| **Karaz-a-Karak** | 4/4 | Armement, Luxe (gemmes, or, bijoux), Métal, Commerce | 45 000 a ; 280 000 b |
-| **Zhufbar** | 4/4 | Armement, Luxe (gemmes), Métal, Commerce | 1 800 a ; 15 000 b |
-| **Karak Kadrin** | 4/4 | Luxe (argent), Métal, Commerce | 2 000 a ; 60 000 b |
-| Khazid Rhyn | 3/3 | Vivres, Métal, Laine | 200 a ; 1 000 b |
-| **Karak aux Huit Pics** | 4/2 | Luxe (gemmes), Métal, Commerce | 1 000 a ; 4 000 b |
-| **Karak Azul** | 4/4 | Luxe (argent), Métal, Commerce | 1 500 a ; 18 000 b |
-| **Kazad Migdhal** | 2/2 | Armement, Vivres, Métal | 600 a ; 900 b |
-| **Barak Varr** | 4/4 | Vivres, Métal, Laine | 3 000 a ; 20 000 b |
-| Khazid Varrwyndak | 3/3 | Vivres, Luxe (fromage), Laine | 250 a ; 2 000 b |
+| **Karaz-a-Karak** | = | = | = |
+| **Zhufbar** | = | = | = |
+| **Karak Kadrin** | = | = | = |
+| Khazid Rhyn | = | = | = |
+| **Karak aux Huit Pics** | = | = | = |
+| **Karak Azul** | = | = | = |
+| **Kazad Migdhal** | = | = | = |
+| **Barak Varr** | = | = | = |
+| Khazid Varrwyndak | = | = | = |
 
 (LSS 15 l.70-78)
 
@@ -62,18 +62,18 @@
 
 | Lieu | T/R | Produits | Soldats |
 |---|---|---|---|
-| **Karak Hirn** | 4/4 | Armement, Luxe (gemmes), Métal, Commerce | 1 200 a ; 15 000 b |
-| Grung Rakadem | 2/2 | Luxe (argent), Métal | 30 a ; 500 b |
-| Khazid Grentaz | 3/3 | Vivres, Métal, Laine | 50 a ; 1 200 b |
-| Khazid Svarkungor | 3/3 | Vivres, Métal | 40 a ; 1 600 b |
-| **Karak Angazbar** | 4/4 | Armement, Métal, Commerce | 240 a ; 4 000 b |
-| Grung Tepskaf | 2/2 | Métal | 40 a ; 360 b |
-| Kazad Nardak | 2/3 | Vivres, Laine | 80 a ; 420 b |
-| Migdhal Vongalbavak | 3/3 | Vivres, Métal, Laine | 200 a ; 2 000 b |
-| **Karak Gantuk** | 4/4 | Armement, Vivres, Métal | 200 a ; 3 200 b |
-| Grung Trag | 1/2 | Métal | 14 a ; 40 b |
-| Khazid Hafak | 2/3 | Vivres, Laine | 40 a ; 800 b |
-| Kazad Zhum | 2/3 | Vivres, Commerce | 50 a ; 80 b |
+| **Karak Hirn** | = | = | = |
+| Grung Rakadem | = | = | = |
+| Khazid Grentaz | = | = | = |
+| Khazid Svarkungor | = | = | = |
+| **Karak Angazbar** | = | = | = |
+| Grung Tepskaf | = | = | = |
+| Kazad Nardak | = | = | = |
+| Migdhal Vongalbavak | = | = | = |
+| **Karak Gantuk** | = | = | = |
+| Grung Trag | = | = | = |
+| Khazid Hafak | = | = | = |
+| Kazad Zhum | = | = | = |
 
 (LSS 15 l.80-91)
 
@@ -81,22 +81,22 @@
 
 | Lieu | T/R | Produits | Soldats |
 |---|---|---|---|
-| **Karak Izor** | 4/4 | Vivres, Luxe (argent), Métal, Commerce | 1 600 a ; 20 000 b |
-| Grung Byrn | 1/2 | Métal | 12 a ; 30 b |
-| Hochstadt | 3/3 | Vivres, Luxe (fromage), Laine | 45 a ; 40 b ; 400 c |
-| Khazid Algikarag | 2/3 | Luxe (bijoux) | 30 a ; 1 000 b |
-| Khazid Nekewukaz | 2/2 | Métal | 254 a ; 800 b |
-| **Karak Eksfilaz** | 4/4 | Métal, Commerce | 400 a ; 5 000 b |
-| Grung Mizpal | 1/2 | Vivres, Métal | 30 a ; 140 b |
-| Kazad Frukund | 1/2 | Vivres | 80 a ; 60 b |
-| **Karak Bhufdar** | 4/4 | Métal, Bois, Commerce | 200 a ; 2 200 b |
-| **Karak Kaferkammaz** | 4/4 | Luxe (marbre), Métal, Commerce | 200 a ; 2 500 b |
-| Grung Wyruvalk | 2/3 | Luxe (argent), Métal | 40 a ; 300 b |
-| Mont Grace | 3/3 | Vivres, Luxe (fromage), Laine | 40 a ; 60 b ; 300 c |
-| **Karak Grom** | 4/4 | Métal, Commerce | 240 a ; 2 600 b |
-| Domatburg | 3/3 | Vivres, Luxe (fromage), Laine | 30 a ; 40 b ; 800 c |
-| Kazad Sedazund | 2/2 | Vivres | 60 a ; 30 b |
-| Khazid Urbaz | 2/3 | Vivres, Métal | 16 a ; 200 b |
+| **Karak Izor** | = | = | = |
+| Grung Byrn | = | = | = |
+| Hochstadt | = | = | = |
+| Khazid Algikarag | = | = | = |
+| Khazid Nekewukaz | = | = | = |
+| **Karak Eksfilaz** | = | = | = |
+| Grung Mizpal | = | = | = |
+| Kazad Frukund | = | = | = |
+| **Karak Bhufdar** | = | = | = |
+| **Karak Kaferkammaz** | = | = | = |
+| Grung Wyruvalk | = | = | = |
+| Mont Grace | = | = | = |
+| **Karak Grom** | = | = | = |
+| Domatburg | = | = | = |
+| Kazad Sedazund | = | = | = |
+| Khazid Urbaz | = | = | = |
 
 (LSS 15 l.93-108)
 
@@ -104,18 +104,18 @@
 
 | Lieu | T/R | Produits | Soldats |
 |---|---|---|---|
-| **Grimhold** | 3/2 | Commerce | 250 a ; 1 500 b |
-| **Karak Norn** | 4/4 | Luxe (argent), Métal, Commerce | 400 a ; 8 000 b |
-| Bergheim | 3/3 | Vivres, Luxe (fromage), Laine | 40 a ; 20 b ; 400 c |
-| Khazid Grimaz | 3/3 | Vivres | 40 a ; 400 b |
-| Khazid Thran | 3/3 | Vivres, Métal | 45 a ; 600 b |
+| **Grimhold** | = | = | = |
+| **Karak Norn** | = | = | = |
+| Bergheim | = | = | = |
+| Khazid Grimaz | = | = | = |
+| Khazid Thran | = | = | = |
 | **Karak Azgaraz** | 4/4 | Luxe (argent), Métal, Commerce | 200 a ; 3 200 b |
-| Comptoir d'Azgaraz | 1/2 | Vivres, Commerce | 8 a ; 30 b |
-| Grimbringrungaz | 1/2 | Vivres, Métal | 12 a ; 40 b |
-| Auberge de la Croix d'argent | 1/2 | Vivres, Luxe (fromage) | 10 a ; 40 b |
+| Comptoir d'Azgaraz | = | = | = |
+| Grimbringrungaz | = | = | = |
+| Auberge de la Croix d'argent | = | = | = |
 | **Karak Ziflin** | 4/? | Métal, Commerce | 180 a ; 2 800 b |
-| Grung Ardzufak | 2/2 | Vivres, Métal | 20 a ; 100 b |
-| Kazad Elgazund | 2/2 | Métal | 40 a ; 120 b |
+| Grung Ardzufak | = | = | = |
+| Kazad Elgazund | = | = | = |
 
 (LSS 15 l.110-121)
 
@@ -123,20 +123,20 @@
 
 | Lieu | T/R | Produits | Soldats |
 |---|---|---|---|
-| **Kraka Drak** | 4/3 | Vivres, Luxe (ambre, saphirs, argent), Commerce | 1 500 a ; 1 000 b |
-| Grung Kuldungor | 2/2 | Luxe (ambre), Métal | 50 a ; 200 b |
-| Khazid Ravik | 3/3 | Vivres, Luxe (fourrure, fromage), Laine | 180 a ; 1 800 b |
+| **Kraka Drak** | = | = | = |
+| Grung Kuldungor | = | = | = |
+| Khazid Ravik | = | = | = |
 | **Kraka Ravnsvake** | 4/4 | Luxe (okrinaduraz), Métal, Commerce | 2 000 a ; 14 000 b |
-| Grung Stekbrud | 2/2 | Luxe (argent), Métal | 20 a ; 180 b |
-| Khazid Bordkarag | 2/2 | Métal | 80 a ; 800 b |
-| Sjoktraken | 3/3 | Vivres, Luxe (ambre), Commerce | 120 a ; 1 000 b |
-| **Kraka Dorden** | 4/4 | Luxe (fourrure), Métal, Commerce | 1 200 a ; 10 000 b |
-| Grung Dobekzhuf | 2/2 | Vivres, Métal | 60 a ; 180 b |
-| **Grung Trakekarag** | 2/2 | Luxe (quartz), Métal | 45 a ; 120 b |
-| Khazid Fneldurk | 3/3 | Vivres, Luxe (fourrure), Métal | 120 a ; 1 800 b |
-| **Kraka Ornsmotek** | 4/4 | Luxe (diamants, fourrure, or, obsidienne), Commerce | 1 000 a ; 8 000 b |
-| Grung Diratduraz | 2/2 | Luxe (obsidienne) | 80 a ; 300 b |
-| Kazad Dumund | 2/2 | Vivres, Luxe (fromage) | 40 a ; 120 b |
+| Grung Stekbrud | = | = | = |
+| Khazid Bordkarag | = | = | = |
+| Sjoktraken | = | = | = |
+| **Kraka Dorden** | = | = | = |
+| Grung Dobekzhuf | = | = | = |
+| **Grung Trakekarag** | = | = | = |
+| Khazid Fneldurk | = | = | = |
+| **Kraka Ornsmotek** | = | = | = |
+| Grung Diratduraz | = | = | = |
+| Kazad Dumund | = | = | = |
 
 (LSS 15 l.123-136)
 

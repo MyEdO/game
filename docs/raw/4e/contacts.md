@@ -78,12 +78,12 @@ Renvoi faux : *see page 130* (DSLF 042 l.5). Le folio 130 porte *Hunter and Hunt
 
 | Contact | Statut | Il sert à |
 |---|---|---|
-| *Receleur* | Argent 2 | Vendre ce que tu as volé, mieux s'il te fait confiance. Il commande parfois un vol |
-| *Faussaire* | Argent 1 | Faire un faux. Plus c'est rare, long ou surveillé, plus c'est cher |
+| *Receleur* | = | Vendre ce que tu as volé, mieux s'il te fait confiance. Il commande parfois un vol |
+| *Faussaire* | = | Faire un faux. Plus c'est rare, long ou surveillé, plus c'est cher |
 | *Entremetteur* | Bronze 3 | Vendre des informations : à l'unité, contre une part ou au mois |
 | *Racketteur* | Bronze 5 | Faire peur, sans se battre si possible |
-| *Tenancier de planque* | Argent 2 | Te cacher, toi et tes biens. Il connaît des passeurs |
-| *Charlatan* | Bronze 5 | Une fausse identité : tenue, papiers et leçons |
+| *Tenancier de planque* | = | Te cacher, toi et tes biens. Il connaît des passeurs |
+| *Charlatan* | = | Une fausse identité : tenue, papiers et leçons |
 
 (DSLF 043 l.5-13, DSLF 044 l.7-27, DSLF 045 l.7-25, DSLF 046 l.7-25, DSLF 047 l.7-29, DSLF 048 l.7-27, DSLF 049 l.7)
 

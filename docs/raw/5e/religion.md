@@ -674,24 +674,24 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 | Dieu | Domaine | Offrandes |
 |---|---|---|
-| Manann | Mers et océans, Wasteland | Poisson, gemmes, or |
-| Morr | Mort et rêves, Ostermark | Pièces d'argent, encens, bougies |
-| Myrmidia | Stratégie, Tilée, Estalie | Lances, boucliers, vœux, trophées |
-| Ranald | Ruse, voleurs, chance, pauvres | Cartes, pièces, dés, nourriture |
-| Rhya | Fertilité, vie, été, amour | Premières récoltes, blé, fruits |
-| Shallya | Miséricorde, guérison, compassion | Nourriture, remèdes, pièces |
-| Sigmar | Empire, Reikland | Marteaux, pièces, nourriture |
-| Taal | Nature sauvage, printemps, Talabecland | Terre laissée sauvage, premier gibier, animaux |
-| Ulric | Guerre, hiver, loups, Middenland | Armes, trophées, bière, peaux de loup |
-| Verena | Savoir, justice, sagesse | Livres, connaissances, actes justes |
+| Manann | Mers et océans, Wasteland | = |
+| Morr | Mort et rêves, Ostermark | = |
+| Myrmidia | Stratégie, Tilée, Estalie | = |
+| Ranald | Ruse, voleurs, chance, pauvres | = |
+| Rhya | Fertilité, vie, été, amour | = |
+| Shallya | Miséricorde, guérison, compassion | = |
+| Sigmar | Empire, Reikland | = |
+| Taal | Nature sauvage, printemps, Talabecland | = |
+| Ulric | Guerre, hiver, loups, Middenland | = |
+| Verena | Savoir, justice, sagesse | = |
 
 (CRB 051 l.29-40)
 
 #### Les dix cultes de l'Empire › Manann
 
-**Bénédictions :** *Bataille*, *Courage*, *Sauvagerie*, *Souffle*, *Ténacité*, *Vigueur*. (CRB 066 l.31)
+**Bénédictions :** =. (CRB 066 l.31)
 
-**Miracles :** *Encalminé*, *Générosité de Manann*, *Marcher sur les eaux*, *Mer déchainée*, *Vents favorables*, *Visage de l'homme noyé*. (CRB 067 l.15)
+**Miracles :** =. (CRB 067 l.15)
 
 **Commandements :** (CRB 052 l.33)
 
@@ -705,9 +705,9 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 #### Les dix cultes de l'Empire › Morr
 
-**Bénédictions :** *Chance*, *Courage*, *Droiture*, *Sagesse*, *Souffle*, *Ténacité*. (CRB 066 l.33)
+**Bénédictions :** =. (CRB 066 l.33)
 
-**Miracles :** *Anéantir les morts-vivants*, *Condamné*, *Main de Morr*, *Masque mortuaire*, *Rites funéraires*, *Seuil du Portail*. (CRB 067 l.63)
+**Miracles :** =. (CRB 067 l.63)
 
 **Commandements :** (CRB 053 l.37)
 
@@ -721,9 +721,9 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 #### Les dix cultes de l'Empire › Myrmidia
 
-**Bénédictions :** *Bataille*, *Chance*, *Conscience*, *Courage*, *Droiture*, *Protection*. (CRB 066 l.34)
+**Bénédictions :** =. (CRB 066 l.34)
 
-**Miracles :** *Appel à la Fureur*, *Bouclier de Myrmidia*, *Inspirant*, *Lance de Myrmidia*, *Soleil flamboyant*, *Œil de l'aigle*. (CRB 067 l.109)
+**Miracles :** =. (CRB 067 l.109)
 
 **Commandements :** (CRB 054 l.39)
 
@@ -737,9 +737,9 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 #### Les dix cultes de l'Empire › Ranald
 
-**Bénédictions :** *Chance*, *Charisme*, *Conscience*, *Finesse*, *Protection*, *Vivacité*. (CRB 066 l.35)
+**Bénédictions :** =. (CRB 066 l.35)
 
-**Miracles :** *Grâce de Ranald*, *Invitation*, *Que la chance persiste*, *Riche, pauvre, mendiant, voleur*, *Vous ne m'avez pas vu, n'est-ce pas?*, *Yeux de chat*. (CRB 067 l.153)
+**Miracles :** =. (CRB 067 l.153)
 
 **Commandements :** (CRB 055 l.37)
 
@@ -753,9 +753,9 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 #### Les dix cultes de l'Empire › Rhya
 
-**Bénédictions :** *Conscience*, *Convalescence*, *Grâce*, *Guérison*, *Protection*, *Souffle*. (CRB 066 l.36)
+**Bénédictions :** =. (CRB 066 l.36)
 
-**Miracles :** *Abri de Rhya*, *Caresse de Rhya*, *Enfants de Rhya*, *Récolte de Rhya*, *Secours de Rhya*, *Union de Rhya*. (CRB 067 l.203)
+**Miracles :** =. (CRB 067 l.203)
 
 **Commandements :** (CRB 056 l.41)
 
@@ -769,9 +769,9 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 #### Les dix cultes de l'Empire › Shallya
 
-**Bénédictions :** *Conscience*, *Convalescence*, *Guérison*, *Protection*, *Souffle*, *Ténacité*. (CRB 066 l.37)
+**Bénédictions :** =. (CRB 066 l.37)
 
-**Miracles :** *Amère catharsis*, *Baume pour un esprit blessé*, *Endurance de l'anachorète*, *Innocence immaculée*, *Larmes de Shallya*, *Martyr*. (CRB 067 l.260)
+**Miracles :** =. (CRB 067 l.260)
 
 **Commandements :** (CRB 057 l.35)
 
@@ -785,9 +785,9 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 #### Les dix cultes de l'Empire › Sigmar
 
-**Bénédictions :** *Bataille*, *Courage*, *Droiture*, *Protection*, *Puissance*, *Vigueur*. (CRB 066 l.38)
+**Bénédictions :** =. (CRB 066 l.38)
 
-**Miracles :** *Comète à Deux Queues*, *Feu de l'âme*, *Flambeau de Vertu*, *Marteau ardent de Sigmar*, *N'écoutez point la Sorcière*, *Vaincre les impies*. (CRB 067 l.306)
+**Miracles :** =. (CRB 067 l.306)
 
 **Commandements :** (CRB 058 l.39)
 
@@ -801,9 +801,9 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 #### Les dix cultes de l'Empire › Taal
 
-**Bénédictions :** *Bataille*, *Conscience*, *La Chasse*, *Sauvagerie*, *Souffle*, *Vigueur*. (CRB 066 l.39)
+**Bénédictions :** =. (CRB 066 l.39)
 
-**Miracles :** *Bondissant comme un cerf*, *Dent et griffe*, *Enchevêtrement*, *Instincts animaux*, *Roi de la Nature*, *Seigneur de la Chasse*. (CRB 067 l.360)
+**Miracles :** =. (CRB 067 l.360)
 
 **Commandements :** (CRB 059 l.37)
 
@@ -817,9 +817,9 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 #### Les dix cultes de l'Empire › Ulric
 
-**Bénédictions :** *Bataille*, *Courage*, *Puissance*, *Sauvagerie*, *Ténacité*, *Vigueur*. (CRB 066 l.40)
+**Bénédictions :** =. (CRB 066 l.40)
 
-**Miracles :** *Frisson du givre*, *Fureur d'Ulric*, *Hurlement du loup*, *Jugement du Roi de la neige*, *Morsure de l'hiver*, *Peau de loup d'hiver*. (CRB 067 l.402)
+**Miracles :** =. (CRB 067 l.402)
 
 **Commandements :** (CRB 060 l.37)
 
@@ -833,9 +833,9 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 #### Les dix cultes de l'Empire › Verena
 
-**Bénédictions :** *Chance*, *Conscience*, *Courage*, *Droiture*, *Sagesse*, *Vivacité*. (CRB 066 l.41)
+**Bénédictions :** =. (CRB 066 l.41)
 
-**Miracles :** *Entraves à la vérité*, *Épée de justice*, *Justice aveugle*, *La Vérité éclatera*, *Sagesse de la chouette*, *Verena est mon témoin*. (CRB 067 l.444)
+**Miracles :** =. (CRB 067 l.444)
 
 **Commandements :** (CRB 061 l.37)
 

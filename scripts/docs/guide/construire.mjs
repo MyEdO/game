@@ -6,6 +6,7 @@ import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 import { sectionsDeLAtlas } from './fiches.mjs'
 import { listesDuCatalogue } from './catalogue.mjs'
 import { compendiumParEdition } from './compendium.mjs'
+import { lecteurDesDonnees } from './donnees.mjs'
 import { chapitresDe, pageDuGuide } from './page.mjs'
 import { termesDuCatalogue } from './termes.mjs'
 import { traducteurDe } from './traduction.mjs'
@@ -16,8 +17,9 @@ import SOMMAIRE from './sommaire.json' with { type: 'json' }
 const CIBLE = 'dist/guide-des-regles/index.html'
 const SQUELETTE = new URL('./page.html', import.meta.url)
 
-const listes = listesDuCatalogue(await compendiumParEdition(), CATALOGUE, VF, traducteurDe(termesDuCatalogue()))
-const chapitres = chapitresDe(sectionsDeLAtlas(), SOMMAIRE, LECTEUR_DU_DISQUE)
+const compendium = await compendiumParEdition()
+const listes = listesDuCatalogue(compendium, CATALOGUE, VF, traducteurDe(termesDuCatalogue()))
+const chapitres = chapitresDe(sectionsDeLAtlas(), SOMMAIRE, LECTEUR_DU_DISQUE, lecteurDesDonnees(compendium))
 mkdirSync(dirname(CIBLE), { recursive: true })
 writeFileSync(CIBLE, pageDuGuide(readFileSync(SQUELETTE, 'utf8'), { chapitres, listes, jour: new Date().toISOString().slice(0, 10) }))
 console.log(`${CIBLE} : ${chapitres.reduce((n, [, sujets]) => n + sujets.length, 0)} sujets, ${listes.reduce((n, [, , fiches]) => n + fiches.length, 0)} fiches`)

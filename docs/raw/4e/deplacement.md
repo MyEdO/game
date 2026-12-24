@@ -390,11 +390,11 @@ Table des ennuis de conduite : `LDB 09 l.142-147`. Prix des animaux et des véhi
 
 | Au combat, en mètres | Mouvement | Pas | Trot | Galop |
 |---|---|---|---|---|
-| Chien | 4 | 8 | non | 24 |
-| Poney, âne ou mule | 4 | 8 | non | 16 |
-| Cheval de trait | 5 | 10 | non | 20 |
-| Cheval de trait lourd | 4 | 8 | non | 16 |
-| Bœuf | 3 | 6 | non | 12 |
+| Chien | = | 8 | non | 24 |
+| Poney, âne ou mule | = | 8 | non | 16 |
+| Cheval de trait | = | 10 | non | 20 |
+| Cheval de trait lourd | = | 8 | non | 16 |
+| Bœuf | = | 6 | non | 12 |
 | Cheval de monte | 7 | 14 | 21 | 42 |
 | Cheval de guerre | 7 | 14 | 21 | 42 |
 | Cheval de guerre lourd | 4 | 8 | 12 | 24 |
@@ -613,29 +613,29 @@ Capitaine de la Milice — Or 1) :
 
 | Véhicule | Prix | Porte | Disponibilité |
 |---|---|---|---|
-| Charrette | 20 CO | 25 | Commune |
+| Charrette | = | 25 | = |
 | Chaise à porteurs | 25 CO | 10 | Rare |
-| Diligence | 150 CO | 80 | Rare |
-| Charrette à bras | 10 CO | 50 | Commune |
-| Petite litière | 30 CO | 10 | Commune |
-| Grande litière | 45 CO | 20 | Exotique |
-| Chariot léger | 75 CO | 30 | Commune |
-| Chariot moyen | 100 CO | 60 | Commune |
-| Chariot lourd | 125 CO | 100 | Commune |
+| Diligence | = | 80 | = |
+| Charrette à bras | = | 50 | = |
+| Petite litière | = | 10 | = |
+| Grande litière | = | 20 | = |
+| Chariot léger | = | 30 | = |
+| Chariot moyen | = | 60 | = |
+| Chariot lourd | = | 100 | = |
 
 (EDOC 07 l.233-243)
 
 | Véhicule | Il faut | Endurance | Blessures | Enc |
 |---|---|---|---|---|
-| Charrette | 1 bête | 25 | 10 | 10 |
+| Charrette | 1 bête | = | = | = |
 | Chaise à porteurs | 2 porteurs | 20 | 8 | 5 |
-| Diligence | 2 à 4 bêtes | 45 | 50 | 100 |
-| Charrette à bras | 1 ou 2 porteurs | 20 | 8 | 5 |
-| Petite litière | 2 porteurs | 30 | 20 | 10 |
-| Grande litière | 2 à 4 porteurs | 35 | 35 | 20 |
-| Chariot léger | 2 à 4 bêtes | 50 | 35 | 30 |
-| Chariot moyen | 2 à 6 bêtes | 50 | 60 | 50 |
-| Chariot lourd | 2 à 8 bêtes | 50 | 95 | 75 |
+| Diligence | 2 à 4 bêtes | = | = | = |
+| Charrette à bras | 1 ou 2 porteurs | = | = | = |
+| Petite litière | 2 porteurs | = | = | = |
+| Grande litière | 2 à 4 porteurs | = | = | = |
+| Chariot léger | 2 à 4 bêtes | = | = | = |
+| Chariot moyen | 2 à 6 bêtes | = | = | = |
+| Chariot lourd | 2 à 8 bêtes | = | = | = |
 
 (EDOC 07 l.233-243)
 
@@ -2135,7 +2135,7 @@ Même règle en navigation fluviale, avec 12 Dégâts de coque :
 
 **À chaque Round, avant de bouger**, le navire est emporté du Mouvement du courant. (MDG 13 l.507)
 
-| Courant | Mouvement | Tests de Navigation |
+| Courant | Vitesse du courant | Tests de Navigation |
 |---|---|---|
 | Faible | 4 | −1 DR |
 | Moyen | 8 | −2 DR |
@@ -2674,12 +2674,12 @@ Modificateurs (extrait) : paie généreuse / capitaine compétent → **+2d10** 
 | À acheter | Prix | Enc | Disponibilité |
 |---|---|---|---|
 | Tonneau d'eau douce, 145 litres | 8 pistoles 6 sous | 9 | Commune |
-| Tonneau de petite bière | 11 pistoles | 9 | Commune |
+| Tonneau de petite bière | = | = | = |
 | Biscuits de mer, 1 jour | 1 pistole | 0 | Commune |
 | Nourriture préservée, 1 jour | 2 pistoles | 0 | Commune |
 | Soupe de chou fermenté, 1 jour | 3 pistoles | 0 | Limitée |
-| Boussole | 10 pistoles | 0 | Limitée |
-| Peau de phoque | 1 CO 10 pistoles | 1 | Limitée |
+| Boussole | = | = | = |
+| Peau de phoque | = | = | = |
 | Pièces détachées | 10 pistoles | 1 | Commune |
 
 (MDG 14 l.242, MDG 14 l.245-255)

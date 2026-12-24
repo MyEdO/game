@@ -1,7 +1,10 @@
 // Le Markdown d'une règle en HTML, pour toutes les pages du guide.
 export const echappe = (t) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-/** Le Markdown d'une phrase en HTML ; une page de livre s'écrit en petit. */
+/** Un nombre de pistoles en toutes lettres. */
+export const enPistoles = (n) => `${n} pistole${Number(n) > 1 ? 's' : ''}`
+/** Le Markdown d'une phrase en HTML ; une page de livre s'écrit en petit, « 18/– » en pistoles. */
 export const phrase = (t) => echappe(t)
+  .replace(/(?<![\d/])(\d+)\/–/g, (_, n) => enPistoles(n))
   .replace(/⟦([^⟧]*)⟧/g, '<small>$1</small>')
   .replace(/\*\*\*([^*]+)\*\*\*/g, '<b>$1</b>')
   .replace(/\*\*(.+?)\*\*(?!\*)/gs, '<b>$1</b>')

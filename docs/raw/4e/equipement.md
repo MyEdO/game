@@ -207,17 +207,17 @@ L'effet Encombrement des Atouts/Défauts est intégré ci-dessus (§ Objets port
 
 | Poison | Prix | Disponibilité |
 |---|---|---|
-| Brise-cœur | 40 CO | Exotique |
-| Lotus noir | 20 CO | Exotique |
+| Brise-cœur | = | = |
+| Lotus noir | = | = |
 
 (LDB 71 l.11, LDB 71 l.14)
 
 | Poison | Prix | Disponibilité |
 |---|---|---|
-| Baiser de la vouivre | 12 CO | Exotique |
-| Boursoufleur | 3 CO | Rare |
-| Long sommeil | 3 CO | Rare |
-| Sibilance | 1 CO 10/– | Rare |
+| Baiser de la vouivre | = | = |
+| Boursoufleur | = | = |
+| Long sommeil | = | = |
+| Sibilance | = | = |
 
 (ZI 13 l.725-729)
 
@@ -241,12 +241,12 @@ L'effet Encombrement des Atouts/Défauts est intégré ci-dessus (§ Objets port
 
 | Drogue | Prix | Disponibilité |
 |---|---|---|
-| Bave | 1 CO 5/– | Rare |
-| Bonnet de fou | 5 CO | Exotique |
-| Délice de Ranald | 18/– | Limitée |
-| Fleur de lune | 5 CO | Limitée |
-| Mystracine | 4/– | Rare |
-| Racine de mandragore | 1 CO | Rare |
+| Bave | = | = |
+| Bonnet de fou | = | = |
+| Délice de Ranald | = | = |
+| Fleur de lune | = | = |
+| Mystracine | = | = |
+| Racine de mandragore | = | = |
 
 (LDB 71 l.9-16)
 
@@ -412,14 +412,14 @@ mais gagne 1 État *Exténué*.
 
 | Remède | Prix | Disponibilité |
 |---|---|---|
-| Belladone | 3 CO | Rare |
-| Cataplasme de guérison | 12/– | Commune |
-| Faxtoryll | 15/– | Exotique |
-| Potion de guérison | 10/– | Limitée |
-| Potion de vitalité | 18/– | Limitée |
-| Racine de terre | 5 CO | Limitée |
-| Soude commune | 12/– | Commune |
-| Tonique digestif | 3/– | Commune |
+| Belladone | = | = |
+| Cataplasme de guérison | = | = |
+| Faxtoryll | = | = |
+| Potion de guérison | = | = |
+| Potion de vitalité | = | = |
+| Racine de terre | = | = |
+| Soude commune | = | = |
+| Tonique digestif | = | = |
 
 (LDB 72 l.9-16)
 
@@ -564,8 +564,8 @@ Branche écrasée maintenue sous le nez.
 
 | Antidote | Prix | Disponibilité | Composant |
 |---|---|---|---|
-| Potion à deux têtes | 4 CO 10/– | Exotique | Sang d'amphisbaena (1 Enc) |
-| Solvant à bézoard | 10/– | Limitée | Estomac de chèvre (1 Enc) |
+| Potion à deux têtes | = | = | Sang d'amphisbaena (1 Enc) |
+| Solvant à bézoard | = | = | Estomac de chèvre (1 Enc) |
 
 (ZI 13 l.523, ZI 13 l.543, ZI 13 l.731, ZI 13 l.733)
 
@@ -599,23 +599,23 @@ Prix : `ZI 13 l.730-733`.
 
 | Concoction | Prix | Formes | Composant |
 |---|---|---|---|
-| Acide de troll | 3 CO | Potion, crue | Bile de troll (1 Enc) |
-| Bouclier de la forge | 18 CO | Onguent | Bave de gueule d'effroi (1 Enc) |
-| Camouflarbre | 3 CO | Onguent | Chair de sangsue caméléon (2 Enc) |
-| Dernier souffle | 15 CO | Potion | Os de revenant (1 Enc) |
-| Esprit clair | 3 CO | Potion | Sang de cornu (1 Enc) |
-| Feu de Carroburg | 1 CO 10/– | Potion | Gelée d'amibe (2 Enc) |
-| Feu liquide | 6 CO | Potion | Sang de grand taurus (1 Enc) |
-| Fléau de la sorcière | 36 CO | Potion | Dent de gueule d'effroi (2 Enc) |
-| Furie du preyton | 9 CO | Potion, onguent, crue | Bile de preyton (1 Enc) |
-| Liqueur de serpent du prophète | 4 CO 10/– | Potion, onguent, crue | Venin d'amphisbaena (1 Enc) |
-| Malveillance | 27 CO | Potion | Sang de chimère (1 Enc) |
-| Poudre de veine | 1 CO | Potion, onguent | Serre de noctecorbe (1 Enc) |
-| Protection du cerf | 3 CO | Potion | Rein ou foie de grand cerf (1 Enc) |
-| Razorflamme | 1 CO 10/– | Potion, onguent | Bile de razorgor (1 Enc) |
-| Remède de Lurek | 1 CO | Potion | Sang de rhinox ou de loup (1 Enc) |
-| Sang-douleur | 1 CO | Potion, crue | Bile de squig (1 Enc) |
-| Sang de la mer | 18 CO | Potion | Sang de wyrm des mers (1 Enc) |
+| Acide de troll | = | Potion, crue | Bile de troll (1 Enc) |
+| Bouclier de la forge | = | Onguent | Bave de gueule d'effroi (1 Enc) |
+| Camouflarbre | = | Onguent | Chair de sangsue caméléon (2 Enc) |
+| Dernier souffle | = | Potion | Os de revenant (1 Enc) |
+| Esprit clair | = | Potion | Sang de cornu (1 Enc) |
+| Feu de Carroburg | = | Potion | Gelée d'amibe (2 Enc) |
+| Feu liquide | = | Potion | Sang de grand taurus (1 Enc) |
+| Fléau de la sorcière | = | Potion | Dent de gueule d'effroi (2 Enc) |
+| Furie du preyton | = | Potion, onguent, crue | Bile de preyton (1 Enc) |
+| Liqueur de serpent du prophète | = | Potion, onguent, crue | Venin d'amphisbaena (1 Enc) |
+| Malveillance | = | Potion | Sang de chimère (1 Enc) |
+| Poudre de veine | = | Potion, onguent | Serre de noctecorbe (1 Enc) |
+| Protection du cerf | = | Potion | Rein ou foie de grand cerf (1 Enc) |
+| Razorflamme | = | Potion, onguent | Bile de razorgor (1 Enc) |
+| Remède de Lurek | = | Potion | Sang de rhinox ou de loup (1 Enc) |
+| Sang-douleur | = | Potion, crue | Bile de squig (1 Enc) |
+| Sang de la mer | = | Potion | Sang de wyrm des mers (1 Enc) |
 
 (ZI 13 l.558-719, ZI 13 l.732-750)
 
@@ -828,55 +828,55 @@ Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
 
 | Créature | Rareté, Taille, danger | 1 Enc | Ce qu'on en dit |
 |---|---|---|---|
-| Amibe | Limitée, Moyenne, Inquiétante | 10/– | Sa gelée prend feu |
-| Amphisbaena | Exotique, Grande, Inoffensive | 1 CO 10/– | Le venin des deux têtes guérit tout poison |
-| Arachnarok | Limitée, Monstrueuse, Menaçante | 1 CO | Ses filières broyées font une colle |
+| Amibe | Limitée, Moyenne, Inquiétante | = | Sa gelée prend feu |
+| Amphisbaena | Exotique, Grande, Inoffensive | = | Le venin des deux têtes guérit tout poison |
+| Arachnarok | Limitée, Monstrueuse, Menaçante | = | Ses filières broyées font une colle |
 | Bête de l'Oblast | Unique, Énorme, Mortelle | 15 CO | La vaincre rend célèbre |
-| Brise-Krag | Unique, Énorme, Menaçante | 10 CO | Sa corne guérit tous les maux |
-| Brochet du Stir | Commune, Grande, Inoffensive | 40 sous | Ses écailles disent l'avenir |
+| Brise-Krag | Unique, Énorme, Menaçante | = | Sa corne guérit tous les maux |
+| Brochet du Stir | Commune, Grande, Inoffensive | = | Ses écailles disent l'avenir |
 | Caledair, la Faux de Feu | Unique, Monstrueuse, Mortelle | 15 CO | Mille usages pour les sorciers |
-| Carnosaure | Exotique, Énorme, Menaçante | 6 CO | Son rugissement guérit la couardise |
-| Chat sauvage | Commune, Moyenne, Inquiétante | 80 sous | Fourrure très prisée |
-| Chimère | Exotique, Énorme, Mortelle | 9 CO | Sa fourrure effraie les animaux |
+| Carnosaure | Exotique, Énorme, Menaçante | = | Son rugissement guérit la couardise |
+| Chat sauvage | Commune, Moyenne, Inquiétante | = | Fourrure très prisée |
+| Chimère | Exotique, Énorme, Mortelle | = | Sa fourrure effraie les animaux |
 | Chose du Bois mort | Exotique, Moyenne, Inquiétante | 3 CO | Boire dans son crâne fait voir les morts |
-| Cockatrice | Exotique, Grande, Menaçante | 6 CO | Ses yeux étourdissent |
-| Cornu | Rare, Grande, Inquiétante | 1 CO | Ses dents percent toute armure |
+| Cockatrice | Exotique, Grande, Menaçante | = | Ses yeux étourdissent |
+| Cornu | Rare, Grande, Inquiétante | = | Ses dents percent toute armure |
 | Déchiqueteur de cadavres de Carroburg | Unique, Énorme, Mortelle | 15 CO | Ses écailles font une cape d'invisibilité |
-| Dragon barbelé | Exotique, Énorme, Mortelle | 9 CO | Ses écailles font des plaies qui ne guérissent pas |
-| Dragon de la forêt | Exotique, Énorme, Mortelle | 9 CO | Ses écailles font une cape qu'on ne piste pas |
+| Dragon barbelé | Exotique, Énorme, Mortelle | = | Ses écailles font des plaies qui ne guérissent pas |
+| Dragon de la forêt | Exotique, Énorme, Mortelle | = | Ses écailles font une cape qu'on ne piste pas |
 | Fantasma | Unique, Énorme, Mortelle | 15 CO | Son cœur est un rubis |
-| Faucon des Montagnes Grises | Rare, Grande, Inquiétante | 1 CO | Ses plumes guident les flèches |
+| Faucon des Montagnes Grises | Rare, Grande, Inquiétante | = | Ses plumes guident les flèches |
 | Géant | Rare, Énorme, Menaçante | 2 CO | Ses ongles font des boucliers |
-| Grand aigle | Exotique, Énorme, Menaçante | 6 CO | Ses yeux guérissent la cécité |
-| Grand cerf | Rare, Grande, Inquiétante | 1 CO | Longue vie et vigueur |
-| Grand taurus | Rare, Énorme, Menaçante | 2 CO | Sa corne protège du feu |
+| Grand aigle | Exotique, Énorme, Menaçante | = | Ses yeux guérissent la cécité |
+| Grand cerf | Rare, Grande, Inquiétante | = | Longue vie et vigueur |
+| Grand taurus | Rare, Énorme, Menaçante | = | Sa corne protège du feu |
 | Griffon | Rare, Énorme, Inquiétante | 1 CO | Ses plumes portent bonheur |
-| Gueule d'effroi | Exotique, Grande, Menaçante | 6 CO | Belles dents et défenses, une fois polies |
+| Gueule d'effroi | Exotique, Grande, Menaçante | = | Belles dents et défenses, une fois polies |
 | Heomreth | Exotique, Énorme, Mortelle | 9 CO | On ne ment pas en tenant sa serre |
-| Il Potente Granchio | Unique, Monstrueuse, Mortelle | 15 CO | Carapace de pierres précieuses |
-| Léviathan | Exotique, Monstrueuse, Mortelle | 9 CO | Ses os sculptés donnent des pouvoirs |
-| Lion de guerre de Chrace | Unique, Grande, Menaçante | 10 CO | Ses griffes éloignent les animaux |
+| Il Potente Granchio | Unique, Monstrueuse, Mortelle | = | Carapace de pierres précieuses |
+| Léviathan | Exotique, Monstrueuse, Mortelle | = | Ses os sculptés donnent des pouvoirs |
+| Lion de guerre de Chrace | Unique, Grande, Menaçante | = | Ses griffes éloignent les animaux |
 | Loup géant | Limitée, Moyenne, Inquiétante | 10/– | Signe de la faveur d'Ulric |
-| Macareux à bec tranchant | Limitée, Petite, Inoffensive | 5/– | Son bec coupe tout |
+| Macareux à bec tranchant | Limitée, Petite, Inoffensive | = | Son bec coupe tout |
 | Mangeuse d'hommes de la Drakwald | Limitée, Grande, Menaçante | 1 CO | Un poison indétectable |
 | Noctecorbe | Rare, Petite, Inquiétante | 1 CO | Son bec arrête les saignements |
 | Ombre du fleuve | Unique, Grande, Menaçante | 10 CO | Un goût unique |
-| Peau-de-loup | Exotique, Moyenne, Inquiétante | 3 CO | En écorcher un lève la malédiction d'un autre |
-| Pégase noir | Exotique, Grande, Menaçante | 6 CO | Un oreiller qui endort les fautifs |
-| Preyton | Exotique, Grande, Inquiétante | 3 CO | Son bois garde une lame tranchante |
-| Rat ogre briseur d'os | Exotique, Énorme, Menaçante | 6 CO | On en tire de la malepierre |
-| Raukos | Unique, Grande, Menaçante | 10 CO | Son foie double la vie |
-| Razorgor | Limitée, Grande, Inquiétante | 10/– | Son estomac contient tout liquide |
+| Peau-de-loup | Exotique, Moyenne, Inquiétante | = | En écorcher un lève la malédiction d'un autre |
+| Pégase noir | Exotique, Grande, Menaçante | = | Un oreiller qui endort les fautifs |
+| Preyton | Exotique, Grande, Inquiétante | = | Son bois garde une lame tranchante |
+| Rat ogre briseur d'os | Exotique, Énorme, Menaçante | = | On en tire de la malepierre |
+| Raukos | Unique, Grande, Menaçante | = | Son foie double la vie |
+| Razorgor | Limitée, Grande, Inquiétante | = | Son estomac contient tout liquide |
 | Revenant | Rare, Moyenne, Inquiétante | 1 CO | Ses os raniment un cadavre |
-| Rhinox | Limitée, Grande, Inquiétante | 10/– | Sa queue éloigne les mouches |
-| Sangsue caméléon | Limitée, Petite, Inoffensive | 5/– | Une potion pour changer d'apparence |
-| Sirène | Rare, Moyenne, Inquiétante | 1 CO | Ses cheveux font respirer sous l'eau |
-| Sorcière troll des rivières | Rare, Énorme, Menaçante | 2 CO | Son filet dissipe les malédictions |
+| Rhinox | Limitée, Grande, Inquiétante | = | Sa queue éloigne les mouches |
+| Sangsue caméléon | Limitée, Petite, Inoffensive | = | Une potion pour changer d'apparence |
+| Sirène | Rare, Moyenne, Inquiétante | = | Ses cheveux font respirer sous l'eau |
+| Sorcière troll des rivières | Rare, Énorme, Menaçante | = | Son filet dissipe les malédictions |
 | Squig | Limitée, Moyenne, Inoffensive | 5/– | Bon engrais |
-| Stégadon | Exotique, Énorme, Menaçante | 6 CO | Plaques que rien ne perce |
-| Trégara | Rare, Grande, Inquiétante | 1 CO | Son urine chasse les rats |
-| Troll des rivières | Rare, Grande, Inquiétante | 1 CO | Sa chair fait repousser un membre |
-| Ver des marais | Rare, Énorme, Inquiétante | 1 CO | Sa peau fait de beaux habits |
+| Stégadon | Exotique, Énorme, Menaçante | = | Plaques que rien ne perce |
+| Trégara | Rare, Grande, Inquiétante | = | Son urine chasse les rats |
+| Troll des rivières | Rare, Grande, Inquiétante | = | Sa chair fait repousser un membre |
+| Ver des marais | Rare, Énorme, Inquiétante | = | Sa peau fait de beaux habits |
 | Vieux Dos-de-pus | Unique, Énorme, Menaçante | 10 CO | Son sang rend frénétique |
 | Vouivre | Rare, Énorme, Menaçante | 2 CO | Son venin tue n'importe quoi |
 
@@ -932,14 +932,14 @@ Tables : coût de base `ZI 13 l.284-287`, dangerosité `ZI 13 l.296-299`, quanti
 
 | Prothèse | Prix | Enc | Disponibilité |
 |---|---|---|---|
-| Cache-œil | 6 sc | 0 | Commune |
-| Crochet | 3/4 | 1 | Commune |
-| Dents en bois | 10/– | 0 | Rare |
-| Fausse jambe | 16/– | 2 | Limitée |
+| Cache-œil | = | = | = |
+| Crochet | = | = | = |
+| Dents en bois | = | = | = |
+| Fausse jambe | = | = | = |
 | Faux pied | 8/– | 2 | Limitée |
-| Merveille d'ingénierie | 20 CO | 1 | Exotique |
-| Nez doré | 18/– | 0 | Limitée |
-| Œil de verre | 1 CO | 0 | Rare |
+| Merveille d'ingénierie | = | = | = |
+| Nez doré | = | = | = |
+| Œil de verre | = | = | = |
 
 (LDB 73 l.9-15, LDB 73 l.23)
 
@@ -1613,22 +1613,22 @@ Prix et poids : `MSRC 12 l.11-13`, `l.23-25`, `l.42-44`, `l.54-56`, `l.62-64`, `
 | --- | --- | --- | --- | --- |
 | Coracle | 2 | – | 3 (1) | 10 |
 | Chaloupe | 6 | – | 3 (1) | 60 |
-| Esquif | 45 | 3 (2) | 3 (2) | 120 |
-| Knarr | 60 | 4 (2) | 3 (4) | 150 |
+| Esquif | = | 3 (2) | 3 (2) | 120 |
+| Knarr | = | 4 (2) | 3 (4) | 150 |
 | Barge | 225 | 3 (3) | 3 (4) | 300 |
-| Langskip | 250 | 4 (4) | 6 (30) | 100 |
-| Cogue | 300 | 5 (8) | – | 300 |
-| Boutre d'Inja | 400 | 5 (8) | – | 300 |
-| Grande barge | 445 | 3 (3) | 3 (4) | 500 |
-| Chébec arabien | 500 | 7 (15) | 4 (30) | 400 |
-| Caraque | 550 | 5 (10) | – | 600 |
-| Caravelle tiléenne | 550 | 7 (12) | – | 650 |
-| Galère de guerre | 600 | 6 (16) | 4 (30) | 150 |
-| Bateau de patrouille | 655 | 4 (4) | 4 (12) | 80 |
-| Loup impérial | 1 200 | 7 (30) | 4 (40) | 500 |
-| Galion bretonnien | 2 500 | 8 (60) | – | 600 |
-| Croiseur | 3 500 | 8 (80) | – | 1 400 |
-| Bateau-trésor cathayen | 10 000 | 9 (200) | – | 4 000 |
+| Langskip | = | 4 (4) | 6 (30) | 100 |
+| Cogue | = | 5 (8) | – | 300 |
+| Boutre d'Inja | = | 5 (8) | – | 300 |
+| Grande barge | = | 3 (3) | 3 (4) | 500 |
+| Chébec arabien | = | 7 (15) | 4 (30) | 400 |
+| Caraque | = | 5 (10) | – | 600 |
+| Caravelle tiléenne | = | 7 (12) | – | 650 |
+| Galère de guerre | = | 6 (16) | 4 (30) | 150 |
+| Bateau de patrouille | = | 4 (4) | 4 (12) | 80 |
+| Loup impérial | = | 7 (30) | 4 (40) | 500 |
+| Galion bretonnien | = | 8 (60) | – | 600 |
+| Croiseur | = | 8 (80) | – | 1 400 |
+| Bateau-trésor cathayen | = | 9 (200) | – | 4 000 |
 
 (MDG 12 l.83-103)
 
@@ -1636,22 +1636,22 @@ Prix et poids : `MSRC 12 l.11-13`, `l.23-25`, `l.42-44`, `l.54-56`, `l.62-64`, `
 | --- | --- | --- | --- | --- | --- |
 | Coracle | 1 | – | 3 | 25 | 10 |
 | Chaloupe | 2 | +2 | 10 | 35 | 10 |
-| Esquif | 3 | +1 | 15 | 40 | 20 |
-| Knarr | 4 | −1 | 15 | 40 | 30 |
+| Esquif | 3 | +1 | 15 | = | = |
+| Knarr | 4 | −1 | 15 | = | = |
 | Barge | 4 | – | 20 | 45 | 60 |
-| Langskip | 32 | – | 25 | 50 | 60 |
-| Cogue | 15 | −1 | 25 | 45 | 50 |
-| Boutre d'Inja | 15 | – | 25 | 45 | 60 |
-| Grande barge | 4 | – | 30 | 45 | 90 |
-| Chébec arabien | 35 | – | 40 | 60 | 80 |
-| Caraque | 20 | – | 35 | 55 | 90 |
-| Caravelle tiléenne | 20 | – | 40 | 55 | 100 |
-| Galère de guerre | 35 | – | 35 | 65 | 100 |
-| Bateau de patrouille | 15 | – | 25 | 60 | 120 |
-| Loup impérial | 50 | – | 55 | 75 | 180 |
-| Galion bretonnien | 90 | – | 60 | 75 | 220 |
-| Croiseur | 90 | – | 60 | 75 | 275 |
-| Bateau-trésor cathayen | 220 | – | 130 | 50 | 400 |
+| Langskip | 32 | – | 25 | = | = |
+| Cogue | 15 | −1 | 25 | = | = |
+| Boutre d'Inja | 15 | – | 25 | = | = |
+| Grande barge | 4 | – | 30 | = | = |
+| Chébec arabien | 35 | – | 40 | = | = |
+| Caraque | 20 | – | 35 | = | = |
+| Caravelle tiléenne | 20 | – | 40 | = | = |
+| Galère de guerre | 35 | – | 35 | = | = |
+| Bateau de patrouille | 15 | – | 25 | = | = |
+| Loup impérial | 50 | – | 55 | = | = |
+| Galion bretonnien | 90 | – | 60 | = | = |
+| Croiseur | 90 | – | 60 | = | = |
+| Bateau-trésor cathayen | 220 | – | 130 | = | = |
 
 (MDG 12 l.83-103)
 
@@ -1735,25 +1735,25 @@ Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : ta
 
 | Taille | Prix | Voiles | Avir. | Cont. |
 | --- | --- | --- | --- | --- |
-| Minuscule | 10 CO | 3 (1) | 3 (1) | 50 |
-| Très Petite | 50 CO | 4 (2) | 4 (2) | 100 |
-| Petite | 200 CO | 5 (4) | 5 (12) | 200 |
-| Moyenne | 500 CO | 6 (8) | 5 (20) | 400 |
-| Grande | 1 000 CO | 7 (15) | 4 (30) | 1 000 |
-| Énorme | 2 500 CO | 8 (30) | – | 2 000 |
-| Monstrueuse | 5 000 CO | 9 (80) | – | 4 000 |
+| Minuscule | 10 CO | 3 (1) | 3 (1) | = |
+| Très Petite | 50 CO | 4 (2) | 4 (2) | = |
+| Petite | 200 CO | 5 (4) | 5 (12) | = |
+| Moyenne | 500 CO | 6 (8) | 5 (20) | = |
+| Grande | 1 000 CO | 7 (15) | 4 (30) | = |
+| Énorme | 2 500 CO | 8 (30) | – | = |
+| Monstrueuse | 5 000 CO | 9 (80) | – | = |
 
 (MDG 12 l.120-129)
 
 | Taille | Éq. | Longueur | E | B |
 | --- | --- | --- | --- | --- |
-| Minuscule | 1 | 1 à 10 m | 35 | 10 |
-| Très Petite | 2 | 11 à 15 m | 40 | 20 |
-| Petite | 5 | 16 à 20 m | 40 | 60 |
-| Moyenne | 20 | 21 à 35 m | 40 | 90 |
-| Grande | 30 | 36 à 50 m | 50 | 150 |
-| Énorme | 50 | 51 à 80 m | 50 | 250 |
-| Monstrueuse | 100 | plus de 80 m | 50 | 400 |
+| Minuscule | = | = | = | = |
+| Très Petite | = | = | = | = |
+| Petite | = | = | = | = |
+| Moyenne | = | = | = | = |
+| Grande | = | = | = | = |
+| Énorme | = | = | = | = |
+| Monstrueuse | = | = | = | = |
 
 (MDG 12 l.120-129)
 
@@ -1769,12 +1769,12 @@ Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : ta
 
 | Vitesse | Mouv. | Cont. | Man | Prix |
 | --- | --- | --- | --- | --- |
-| Escargot | −3 | × 2 | −2 DR |  |
-| Très lent | −2 | +50 % | −1 DR |  |
-| Lent | −1 | +25 % |  |  |
-| Rapide | +1 | −25 % |  |  |
-| Très rapide | +2 | −50 % |  | +10 % |
-| Foudroyant | +3 | −75 % |  | +10 % |
+| Escargot | = | = | −2 DR |  |
+| Très lent | = | = | −1 DR |  |
+| Lent | = | = |  |  |
+| Rapide | = | = |  |  |
+| Très rapide | = | = |  | +10 % |
+| Foudroyant | = | = |  | +10 % |
 
 (MDG 12 l.149-164)
 

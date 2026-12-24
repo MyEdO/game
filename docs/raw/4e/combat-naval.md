@@ -46,11 +46,11 @@
 | Capitaine | Commandement |
 | Timonier | Voile |
 | Vigie | Perception |
-| Mousse | Voile ou Ramer |
+| Mousse | = |
 | Navigateur | Orientation |
 | Artilleur | Projectiles (Poudre noire) |
 | Cuisinier | Métier (Cuisinier) |
-| Chirurgien | Guérison |
+| Chirurgien | = |
 | Chansonnier | Divertissement (Chant) |
 
 (MDG 14 l.21-32)
@@ -128,9 +128,9 @@ optionnelle (`equipage-zero-dr-succes`). ✅ saboteur −1 à −5 DR (`shipSabo
 | Manœuvrer | Timonier | Capitaine, Chansonnier, Mousse, Navigateur |
 | Voir un danger, une terre, un phare | Vigie | Chansonnier, Mousse, Navigateur, Timonier |
 | Garder le cap | Navigateur | Capitaine, Mousse, Timonier, Vigie |
-| Affaler les voiles | Mousse | Capitaine, Chansonnier, Timonier, Vigie |
+| Affaler les voiles | = | Capitaine, Chansonnier, Timonier, Vigie |
 | Chasser les rats | Mousse | Capitaine, Chansonnier, Timonier, Vigie |
-| Rude épreuve | Cuisinier | Chansonnier, Chirurgien, Mousse, Navigateur |
+| Rude épreuve | = | Chansonnier, Chirurgien, Mousse, Navigateur |
 | Réparer | Mousse | Capitaine, Chansonnier, Navigateur, Timonier |
 | Tirer une bordée | Artilleur | Capitaine, Chansonnier, Mousse, Timonier |
 

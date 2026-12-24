@@ -605,7 +605,7 @@ Table : MSRC 13 l.284-303
 | Autler | 2 | 2 | Bois, Vivres |
 | Barfsheim | 1 | 1 | Subsistance |
 | Berghof | 1 | 2 | Vivres |
-| Blutroch | 2 | – | – |
+| Blutroch | = | – | – |
 | Bögenhafen | 3 | 3 | Commerce, Vin, Bois |
 | Brandenburg | 1 | 3 | Vin, Eau-de-vie, Vivres |
 | Braunwurt | 1 | 1 | Produits de luxe (Textiles) |
@@ -662,7 +662,7 @@ Table : MSRC 13 l.284-303
 | Stockhausen | 2 | 3 | Eau-de-vie, Vin, Laine |
 | Teufelfeuer | 1 | 1 | Subsistance |
 | Ubersreik | 3 | 4 | Armement, Commerce, Métal |
-| Walfen | 2 | 2 | Briques, Vivres |
+| Walfen | = | 2 | Briques, Vivres |
 | Weissbruck | 2 | 2 | Commerce, Produits de luxe |
 | Wittgendorf | 2 | 1 | Subsistance |
 | Wörlitz | 2 | 2 | Vivres |
@@ -1576,9 +1576,9 @@ Une bouteille d'alcool fait 8 doses, une bouteille de vin 5 verres. (TAV 16 l.31
 
 | Plat | Prix |
 |---|---|
-| En-cas | 2 sous |
+| En-cas | = |
 | Ragoût ou soupe | 4 sous |
-| Plat simple | 10 sous |
+| Plat simple | = |
 | Repas | 1 pistole |
 | Belle carte, repas de qualité | Le double |
 | Grande carte | Le triple |

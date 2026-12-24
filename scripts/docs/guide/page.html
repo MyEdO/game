@@ -57,9 +57,9 @@ u{flex:none;color:var(--acc);font-weight:700;white-space:nowrap;text-underline-o
 .faits{display:flex;flex-wrap:wrap;gap:4px 16px}.faits span{color:var(--soft);font-size:16px}.faits b{color:var(--ink);font-size:18px}
 .li{margin:6px 0;padding-left:18px;position:relative}
 .li::before{content:"";position:absolute;left:3px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
-.tw{overflow-x:auto;margin:8px 0}
+.tw{overflow-x:auto;margin:8px 0}@media(max-width:480px){.tw table{font-size:15px}}
 table{border-collapse:collapse;font-size:16px;line-height:1.35;width:100%}
-th,td{text-align:left;padding:5px 7px 5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top;min-width:44px;overflow-wrap:normal}
+th,td{text-align:left;padding:5px 6px 5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top;min-width:44px;overflow-wrap:normal}
 .profil{table-layout:fixed;margin:8px 0}.profil th,.profil td{min-width:0;padding:5px 0;text-align:center}.profil th{font-size:13px}.profil td{font-weight:700;font-size:15px;white-space:nowrap}
 .pli{border-top:1px solid var(--line)}
 .pli>summary{min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:17px;line-height:1.2}
@@ -153,7 +153,7 @@ for (const [chapitre, siens] of chapitres) for (const sujet of siens) {
 }
 /** Le lieu où mène un renvoi : un sujet entier ou une de ses parties. */
 const lieuDe = ([nom, titre, partie]) => ({ nom, titre, partie, cle: partie ? `${slug(titre)}~${slug(partie)}` : slug(titre) })
-const lieux = [...sujets.values()].flatMap(({ sujet }) => sujet[2].flatMap(([, siens]) => siens.map((r) => ({ ...lieuDe(r), depuis: sujet[0] }))))
+const lieux = [...sujets.values()].flatMap(({ sujet }) => sujet[2].flatMap(([rubrique, siens]) => (rubrique === 'Voir aussi' ? [] : siens).map((r) => ({ ...lieuDe(r), depuis: sujet[0] }))))
 /** Un lieu a de quoi lire avec les livres choisis. */
 const ouvrable = ({ cle, partie }) => { const siennes = reglesEnVigueur(sujets.get(cle.split('~')[0]).sujet[1]); return partie ? siennes.some(({ t }) => t === partie) : siennes.length > 0 }
 const listes = catalogue.map(([titre, genre, fiches, lue]) => ({ titre, genre, fiches, lue }))

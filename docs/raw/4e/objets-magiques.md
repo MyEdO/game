@@ -55,20 +55,7 @@
 
 **Le MJ le choisit, ou lance 1d100.** (ADE II 04 l.21)
 
-| 1d100 | Objet |
-|---|---|
-| 01–43 | Une arme |
-| 44–45 | Des flèches |
-| 46–51 | Une armure |
-| 52–55 | Un bouclier |
-| 56–60 | Un parchemin |
-| 61–65 | Une baguette |
-| 66–70 | Un bâton |
-| 71–89 | Un anneau |
-| 90–97 | Un talisman |
-| 98–00 | Un objet insolite |
-
-(ADE II 04 l.23-36)
+Table : effectTables/artefacts-magiques
 
 **Lance ensuite en secret sur la table des Particularités et Malédictions**, sauf pour un parchemin. Un bâton n'y passe que s'il sert la magie noire ou la magie naturelle. (ADE II 04 l.154, ADE II 04 l.436)
 
@@ -240,32 +227,9 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 
 ### Règle
 
-#### Particularités et Malédictions › La table
+#### Particularités et Malédictions › Tirer une Particularité
 
-| 1d100 | Effet |
-|---|---|
-| 01–20 | Rien |
-| 21–35 | Forgé avec un prêtre : lueur turquoise à l'usage. L'objet ne marche que pour qui suit les exigences de ce dieu depuis 32 jours |
-| 36–40 | Runes naines : *Solide* et *Raffiné*. Un nain te croit voleur et veut le reprendre. Il bourdonne : Tests de Discrétion plus difficiles d'un cran |
-| 41–45 | Il faut dire un mot précis, que le MJ choisit |
-| 46–50 | À chaque usage, Test de Focalisation Très facile (+60), ou Incantation Imparfaite Mineure. Sans la Compétence, c'est raté d'office |
-| 51–63 | La magie disparaît dans 1d100 jours |
-| 64–69 | Le porteur mange le double, ou reste *Exténué* |
-| 70–75 | D'aspect sinistre : Défaut *Laid*, et soupçons des Répurgateurs |
-| 76–78 | Un peu de malepierre : source de Corruption mineure |
-| 79–80 | Ne marche que dehors, sous son astre. 1d10 : 1–6 soleil, 7–9 Mannslieb, 10 Morrslieb |
-| 81–84 | −1 DR aux Tests avec l'objet en présence d'autrui, +1 DR seul |
-| 85–89 | À chaque usage, Test de Résistance Intermédiaire (+0), ou 1 État *Exténué* |
-| 90–93 | Défaut *Peu fiable* |
-| 94–97 | Qui a la Seconde vue voit l'objet comme un phare, même rangé |
-| 98–99 | Il boit chaque matin 1 Blessure de sang. Oublié, il s'éteint, et en réclame 3 pour repartir |
-| 100 | Un farfadet y est prisonnier |
-| 101–111 | Comme 46–50, avec un Test Accessible (+20) |
-| 112–129 | Qui lance un sort à 10 mètres ou moins du porteur subit les Vents Tourbillonnants |
-| 130–137 | Comme 46–50, avec un Test Intermédiaire (+0) |
-| 138–140 | Beaucoup de malepierre : source de Corruption modérée |
-
-(ADE II 04 l.156-183)
+Table : effectTables/particularites-et-maledictions
 
 #### Particularités et Malédictions › Le farfadet prisonnier
 
@@ -314,77 +278,17 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 
 #### Les armes magiques › Quelle arme
 
-| 1d100 | Arme |
-|---|---|
-| 01–50 | Arme simple |
-| 51–60 | Dague |
-| 61–65 | Rapière |
-| 66–68 | Hallebarde |
-| 69–72 | Lance |
-| 73–75 | Épée bâtarde |
-| 76–78 | Grande hache |
-| 79–83 | Marteau de guerre |
-| 84–85 | Zweihänder |
-| 86–90 | Hache de lancer |
-| 91–98 | Arc |
-| 99–00 | Arbalète |
-
-(ADE II 04 l.193-203)
+Table : effectTables/armes-magiques
 
 #### Les armes magiques › Quelle capacité
 
-| 1d100 | Capacité |
-|---|---|
-| 01–19 | **Touchée par les Vents** : rien de plus |
-| 20–23 | **Dissimulée dans l'ombre** : les armures non magiques ne protègent pas |
-| 24–27 | **Embrasée** : 1 État *En flammes* à une cible inflammable |
-| 28–31 | **Funeste** : l'utilisateur inflige *Peur (1)* |
-| 32–35 | **D'argent vif** : Atout *Rapide*. À distance, +10 d'Initiative au combat |
-| 36–39 | **Taillée dans la rage** : dégainée, elle met l'utilisateur en *Frénésie* |
-| 40–43 | **Robuste** : le porteur ignore ses États *Exténué* en se battant avec elle. Atout *Incassable* |
-| 44–47 | **Liée au destin** : un Avantage au début de chaque Round de combat |
-| 48–51 | **De colère implacable** : Talents *Coup puissant*, *Frappe assommante* et *Frappe blessante*. À distance, *Tireur d'élite*, *Tireur embusqué* et *Tir rapide* |
-| 52–54 | **De sorcellerie inflexible** : Atout *Précise* |
-| 55–57 | **Déroutante** : 1 État *Surpris* à qui elle blesse |
-| 58–60 | **D'aplomb** : le porteur ne craint pas la Peur, et a +2 DR contre la Terreur |
-| 61–63 | **De l'immense gueule du loup** : Atout *Dévastatrice* |
-| 64–66 | **D'habileté et de ruse** : +20 de Capacité de Combat ou de Tir |
-| 67–69 | **De sel et de saumure** : une Action gratuite au premier Round de chaque combat. Atout *Rapide* |
-| 70–72 | **De plaies atroces** : Atout *Dévastatrice* |
-| 73–75 | **De crocs et de griffes** : une créature *Bestiale* fait un Test de Force Mentale Complexe (−10) avant d'attaquer l'utilisateur |
-| 76–78 | **Du bannissement le plus profond** : l'utilisateur compte 3 Avantages de plus face au Trait *Instable* |
-| 79–81 | **De matière excessive** : Atouts *Assommante* et *Taille* |
-| 82–84 | **De mort languissante** : ses blessures sont des Blessures Purulentes |
-| 85–87 | **Du bord le plus tranchant** : Atouts *Empaleuse*, *Perforante* et *Taille* |
-| 88–90 | **De fléau** : Blessures doublées contre une créature tirée au sort |
-| 91–92 | **De coupure infinie** : 2 Blessures de plus à chaque coup qui en fait |
-| 93–94 | **D'or vif** : Atouts *Perforante*, *Précise* et *Rapide* |
-| 95–96 | **De blessure grave** : sur un Critique, inverse les dés si c'est pire pour la victime |
-| 97–98 | **D'apparence évolutive** : à chaque Round, un Atout au choix entre *Empaleuse*, *Perforante*, *Précise*, *Rapide* et *Taille* |
-| 99 | **Lame du givre** : Blessures doublées, plus 4. À distance, ce sont 1d10 munitions |
-| 00 | **Légendaire** : lance deux fois. Cinq capacités au plus, sans doublon |
-
-(ADE II 04 l.218-251)
+Table : effectTables/atouts-d-arme-magique
 
 #### Les armes magiques › Son histoire
 
 **L'arme est peut-être connue.** Le porteur ne le découvre que par un Test de Savoir (Histoire) Difficile (−20), ou par des recherches. (ADE II 04 l.256)
 
-| 1d100 | Histoire |
-|---|---|
-| 01–17 | Aucune |
-| 18–29 | **Usée** : un Défaut entre *Bâclé*, *Laid* et *Peu fiable* |
-| 30–37 | **Main de maître** : un Atout entre *Léger*, *Pratique*, *Raffiné* et *Solide* |
-| 38–44 | **Brandie par un tyran** : *Préjugés* des champions du peuple |
-| 45–51 | **Hérétique** : *Animosité* des sigmarites, ou des ulricains |
-| 52–56 | **Ensorcelée**, 1d10. 1 : Corruption mineure. 2 à 5 : une Particularité, en ajoutant 40 au lancer. 6 à 10 : *Animosité* de qui la reconnaît |
-| 57–73 | **Glorieuse** : qui la respecte te traite comme d'un Échelon au-dessus du sien pour Intimidation, Commandement et Charme |
-| 74–80 | **Tristement célèbre** : la *Haine* d'une espèce, 1d10. 1 fimir, 2 elfes noirs, 3 dragons, 4 démons, 5–6 fidèles d'un dieu du Chaos, 7–8 vampires et nécromanciens, 9–10 nains |
-| 81–89 | **Héritage** : une riche famille veut la racheter |
-| 90–96 | **Recherchée** par le groupe de son ancien propriétaire |
-| 97–00 | Lance deux fois |
-
-(ADE II 04 l.260-273)
+Table : effectTables/histoires-d-arme-magique
 
 **Ces effets** ne touchent que ceux qui reconnaissent l'arme sans te connaître, ou qui se méfient déjà de toi. (ADE II 04 l.256)
 
@@ -447,14 +351,7 @@ Le tableau des armes a perdu ses bandes 01–75 à la conversion de la VF (`ADE 
 
 #### Les armes magiques › Les munitions
 
-| 1d100 | Munition |
-|---|---|
-| 01–54 | **Flèche magique** : +1 Dégât, et blesse ce que seule la magie blesse |
-| 55–74 | **De puissance** : si elle inflige des Dégâts, 1d10 de plus, sans compter l'armure ni l'Endurance |
-| 75–91 | **De vol infaillible** : +30 de Capacité de Tir |
-| 92–00 | **De grêle funeste** : devient 1d10 flèches en vol, chacune avec son attaque et ses Dégâts, sur la cible ou à 1,50 mètre d'elle, dans ta ligne de vue |
-
-(ADE II 04 l.282-287)
+Table : effectTables/atouts-de-munition-magique
 
 **Une flèche qui touche est détruite.** Ratée, elle se retrouve à 90 %, ou à 50 % au plus dans la pierraille ou le marais. (ADE II 04 l.278)
 
@@ -495,42 +392,7 @@ Tables et profils : `ADE II 04 l.282-287`.
 
 Pour l'arme de fléau et l'anneau de protection. (ADE II 04 l.120, ADE II 04 l.245, ADE II 04 l.469)
 
-| 1d100 | Créature |
-|---|---|
-| 01–19 | Gobelins et snotlings |
-| 20–29 | Orcs |
-| 30–32 | Démons de Tzeentch |
-| 33–35 | Démons de Nurgle |
-| 36–38 | Démons de Khorne |
-| 39–40 | Démons de Slaanesh |
-| 41–55 | Tous les démons |
-| 56–58 | Hommes-bêtes |
-| 59–62 | Squelettes et zombies |
-| 63–65 | Morts-vivants éthérés |
-| 66–69 | Skavens |
-| 70–73 | Vampires |
-| 74–75 | Hommes-lézards |
-| 76–78 | Trolls |
-| 79–81 | Humains |
-| 82 | Halflings |
-| 83 | Ogres |
-| 84 | Nains |
-| 85 | Elfes |
-| 86 | Géants |
-| 87–88 | Farfadets, dryades, lémures, hommes-arbres |
-| 89–90 | Bêtes, avec le Trait *Bestial* |
-| 91 | Araignées |
-| 92 | Mutants |
-| 93 | Fidèles, avec les Talents *Béni* ou *Invocation* |
-| 94 | Lanceurs de sorts |
-| 95 | Araignées géantes |
-| 96 | Manticores, chimères |
-| 97 | Pégases |
-| 98 | Griffons, hippogriffes, demi-griffons |
-| 99 | Dragons |
-| 00 | Jabberslythes |
-
-(ADE II 04 l.122-133)
+Table : effectTables/creature-aleatoire
 
 ### Preuves
 
@@ -591,28 +453,7 @@ Tables et profils : `ADE II 04 l.245`, `ADE II 04 l.469`, `ADE II 04 l.122-133`.
 
 #### Les armures magiques › Quelle pièce
 
-| 1d100 | Pièce |
-|---|---|
-| 01–03 | Chausses de mailles |
-| 04–10 | Cotte de mailles |
-| 11–15 | Coiffe de mailles |
-| 16–20 | Chemise de mailles |
-| 21–25 | Cotte et chausses de mailles |
-| 26–35 | Cotte, chausses et coiffe de mailles |
-| 36–38 | Veste de cuir |
-| 39–41 | Justaucorps de cuir |
-| 42–45 | Jambières de cuir |
-| 46–48 | Calotte de cuir |
-| 49–51 | Plastron de cuir |
-| 52–54 | Veste, jambières, calotte et plastron de cuir |
-| 55–70 | Plastron |
-| 71–75 | Heaume ouvert |
-| 76–80 | Brassards |
-| 81–85 | Jambières d'acier |
-| 86–90 | Heaume |
-| 91–00 | Armure de plates complète |
-
-(ADE II 04 l.308-320)
+Table : effectTables/armures-magiques
 
 #### Les armures magiques › À la taille de qui
 
@@ -635,22 +476,7 @@ Tables et profils : `ADE II 04 l.245`, `ADE II 04 l.469`, `ADE II 04 l.122-133`.
 
 #### Les armures magiques › Quelle capacité
 
-| 1d100 | Capacité |
-|---|---|
-| 01–32 | **Magique** : rien de plus |
-| 33–38 | **En gromril** : le nom de sa forteresse y est gravé, et tout nain honnête voudra l'y rendre |
-| 39–42 | **En ithilmar** : signée de son premier propriétaire |
-| 43–44 | **Offerte** : en gromril ou en ithilmar, à la taille d'un ami des nains, avec la preuve du don |
-| 45–51 | **De soulagement** : pour une Blessure Critique, l'attaquant lance deux fois et prend le plus bas |
-| 52–58 | **Sans faille**, complète : en mailles, Atout *Impénétrable*. En plates, plus de *Points faibles* |
-| 59–65 | **En écailles de dragon** : moitié des Dégâts de feu, et pas d'État *En flammes* |
-| 66–76 | **Argentée scintillante**, complète : en pleine lumière, l'adversaire au corps à corps fait un Test d'Agilité Accessible (+20) au début du Round, ou prend 1 État *Aveuglé* |
-| 77–88 | **Du farceur** : touché là, lance 1d10. Sur 10, ignore le coup |
-| 89–96 | **De résilience**, complète : +5 d'Endurance |
-| 97–99 | **De chance** : touché là, lance 1d10. Sur 9 ou 10, ignore le coup |
-| 00 | **Légendaire** : lance deux fois. Cinq capacités au plus, sans doublon, jamais gromril et ithilmar ensemble |
-
-(ADE II 04 l.358-371)
+Table : effectTables/atouts-d-armure-magique
 
 #### Les armures magiques › Gromril et ithilmar
 
@@ -691,24 +517,9 @@ Tables et profils : `ADE II 04 l.308-320`, `ADE II 04 l.326-337`, `ADE II 04 l.3
 
 **Tous protègent** des attaques qui ignorent une armure non magique. (ADE II 04 l.385)
 
-| 1d100 | Bouclier |
-|---|---|
-| 01–64 | Bouclier |
-| 65–89 | Grand bouclier |
-| 90–00 | Targe |
+Table : effectTables/boucliers-magiques
 
-(ADE II 04 l.380-383)
-
-| 1d100 | Capacité |
-|---|---|
-| 01–45 | **Magique** : rien de plus |
-| 46–56 | **En ithilmar** : 1 Encombrement de moins, au moins 0 |
-| 57–68 | **En gromril** : +1 à l'Atout *Protectrice* |
-| 69–75 | **De Ptolos** : +2 à l'Atout *Protectrice* contre les projectiles |
-| 76–88 | **De sort** : un Projectile magique contre toi échoue sur 30 ou moins à 1d100. +3 DR pour en dissiper un |
-| 89–00 | **Enchanté** : son Atout *Défensive* donne +3 DR |
-
-(ADE II 04 l.389-396)
+Table : effectTables/atouts-de-bouclier-magique
 
 ### Preuves
 
@@ -916,15 +727,7 @@ Tables et profils : `VDM 12 l.17-21`.
 
 **Tiens-la dans ta main principale** quand tu incantes ou focalises. (ADE II 04 l.442)
 
-| 1d100 | Baguette |
-|---|---|
-| 01–32 | **De jade** : portée des sorts doublée |
-| 33–52 | **De jais** : durée des sorts doublée |
-| 53–74 | **Tellurique** : ignore une Incantation Imparfaite Mineure, une fois par 24 heures |
-| 75–95 | **Des vents** : ignore les malus des Vents Tourbillonnants pendant 1d10 Rounds, une fois par 24 heures |
-| 96–00 | **Interdite** : si ton incantation rate, perds jusqu'à 3 Blessures, et gagne 1 DR par Blessure. Une fois par 24 heures |
-
-(ADE II 04 l.444-452)
+Table : effectTables/baguettes-magiques
 
 ### Preuves
 
@@ -948,30 +751,13 @@ Tables et profils : `VDM 12 l.17-21`.
 
 #### Anneaux et talismans › Les anneaux
 
-| 1d100 | Anneau |
-|---|---|
-| 01–37 | **De sort** : lance un sort, tiré comme celui d'un parchemin, sans Test de Langue. Une fois par 24 heures |
-| 38–64 | **De coups** : pendant un Tour, *Coup puissant*, *Frappe assommante* ou *Frappe blessante*. Une fois par 24 heures |
-| 65–81 | **Rubis de ruine** : lance *Grands feux d'U'Zhul*, trois fois par 24 heures |
-| 82–00 | **De protection** : moitié des Blessures reçues d'une créature tirée au sort |
-
-(ADE II 04 l.463-469)
+Table : effectTables/anneaux-magiques
 
 **Un anneau qui lance un sort** le fait en général avec +0 DR. (ADE II 04 l.461)
 
 #### Anneaux et talismans › Les talismans
 
-| 1d100 | Talisman |
-|---|---|
-| 01–30 | **Pierre d'obsidienne** : un sort hostile contre toi échoue sur 30 ou moins à 1d100. +3 DR pour dissiper la magie hostile |
-| 31–45 | **Pierre de l'aube**, fixée à une pièce d'armure : quand la pièce s'abîme, la pierre se brise à sa place |
-| 46–58 | **Amulette d'opale** : la première attaque reçue fait 1d10 Blessures de moins. Une fois par 24 heures |
-| 59–65 | **Graine de renaissance** : le Trait *Régénération* |
-| 66–73 | **Cuivre trois-fois-béni** : 1 Dégât de moins à chaque attaque, +30 aux Tests de Résistance contre l'État *Empoisonné*, et verdit près d'un poison |
-| 74–82 | **Argent vertueux** : aucune Peur, et +2 DR contre la Terreur |
-| 83–00 | **Charme du voyageur** : ignore le premier État *Exténué* de la journée |
-
-(ADE II 04 l.475-485)
+Table : effectTables/talismans-magiques
 
 ### Preuves
 
@@ -1006,22 +792,7 @@ Tables et profils : `VDM 12 l.17-21`.
 
 #### Anneaux et talismans › Les objets insolites
 
-| 1d100 | Objet |
-|---|---|
-| 01–15 | **Chaise percée auto-nettoyante** : +10 aux Tests de Résistance pour ne pas attraper une maladie |
-| 16–22 | **Arme illusoire** : semble vraie, ne fait aucun dégât |
-| 23–27 | **Luth à accordage automatique** : +10 aux Tests de Musicien (Luth) |
-| 28–33 | **Sable de projection**, 4 doses : se jette comme une fléchette. À la tête, 1 État *Aveuglé* |
-| 34–42 | **Décret du cinquième domaine** : qui le lit fait un Test de Perception Très difficile (−30), ou y voit le document que tu annonces |
-| 43–48 | **Briquet de Dazh** : enflamme tout ce qui peut brûler |
-| 49–50 | **Pierre hurlante** : ce petit crâne hurle tant qu'il voit un être vivant, Petit ou plus grand. Perception de 75 |
-| 51–64 | **Bottes d'anti-pistage** : −20 aux Tests de Pistage contre toi |
-| 65–69 | **Miroirs d'omnivision** : chacun montre ce que voit l'autre, jusqu'à 800 kilomètres. 70 % de chances que quelqu'un ait le second |
-| 70–75 | **Tasse belliqueuse**, une fois par jour. De l'eau : ignore le premier État *Hémorragique*. De l'alcool fort : ignore la première Blessure Critique. Le sang frais d'un ennemi vaincu : 100 PX et 1 point de Corruption |
-| 76–89 | **Cape elfique** : en pleine nature, −20 aux Tests de Perception et de Capacité de Tir contre toi |
-| 90–00 | **Couronne de commandement** : +20 aux Tests de Commandement |
-
-(ADE II 04 l.492-505)
+Table : effectTables/objets-insolites-magiques
 
 ### Preuves
 
@@ -1856,15 +1627,7 @@ Tables et profils : `VDM 12 l.662-667`, `VDM 12 l.706-718`.
 
 **Atout *Empaleuse*.** Sur un Coup critique, tu attrapes une maladie, sans Test pour l'éviter : (VDM 12 l.916)
 
-| 1d10 | Maladie |
-|---|---|
-| 1–2 | Blessure Purulente |
-| 3–4 | Vérole Urticante |
-| 5–7 | Courante Galopante |
-| 8–9 | Vérole du Tanneur |
-| 10 | Flux Sanglant |
-
-(VDM 12 l.920-926)
+Table : effectTables/vdm-maladie-coups-de-poing-maudits
 
 **Elle vient en 1 ou 2 jours**, au pire moment en public, et passe dans les 24 heures qui suivent. (VDM 12 l.918)
 
@@ -1985,9 +1748,9 @@ Tables et profils : `ZI 13 l.888`, `ZI 13 l.890`, `ZI 13 l.899`, `ZI 13 l.901`, 
 
 | Objet | Prix | Disponibilité | Composant |
 |---|---|---|---|
-| Dague funeste | 8 CO | Exotique | Serre de cockatrice (1 Enc) |
-| Lame à poignée en bois de cerf | 6 CO | Rare | Ramure de grand cerf (1 Enc) |
-| Surin de l'aigle | 8 CO | Rare | Serre de grand aigle (1 Enc) |
+| Dague funeste | = | = | Serre de cockatrice (1 Enc) |
+| Lame à poignée en bois de cerf | = | = | Ramure de grand cerf (1 Enc) |
+| Surin de l'aigle | = | = | Serre de grand aigle (1 Enc) |
 | Trempe au sang de dragon | 20 CO par Enc | Exotique | Sang de dragon (1 Enc par Enc de l'arme) |
 | Armure du léviathan | Selon l'artisan | Selon l'artisan | Écailles de léviathan (1 Enc par Enc) |
 | 12 empennages de griffon | 1 CO | Rare | Plumes de griffon (1 Enc) |

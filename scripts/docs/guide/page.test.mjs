@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import SOMMAIRE from './sommaire.json' with { type: 'json' }
 import { chapitresDe, pageDuGuide } from './page.mjs'
 import { listesDuCatalogue, sansSonTitre } from './catalogue.mjs'
+import { lecteurDesDonnees } from './donnees.mjs'
 import { sectionsDe, sectionsDeLAtlas } from './fiches.mjs'
 import { jetDe, tableATirer } from './html.mjs'
 import { blocsDuSujet, chapitreDe } from './regles.mjs'
@@ -14,8 +15,9 @@ import { livreDuSigle } from '../../raw/_lib.mjs'
 const CHAPITRES = Object.entries({ LDB: ['14 - X.md', 163], CRB: ['036 - X.md', 168], AA: ['09 - X.md', 128] })
   .map(([sigle, [fichier, folio]]) => [livreDuSigle(sigle).id, [{ fichier, texte: `<span data-folio="${folio}"></span>` }]])
 const LIVRES = { textes: (id) => new Map(CHAPITRES).get(id) ?? [] }
-const blocsLus = (sections, phrase) => blocsDuSujet(sections, phrase, LIVRES)
-const chapitresLus = (sections, sommaire) => chapitresDe(sections, sommaire, LIVRES)
+const DONNEES = { table: (rangees) => rangees, noms: (texte) => texte }
+const blocsLus = (sections, phrase, donnees = DONNEES) => blocsDuSujet(sections, phrase, LIVRES, donnees)
+const chapitresLus = (sections, sommaire) => chapitresDe(sections, sommaire, LIVRES, DONNEES)
 
 test('les termes de la 5e passent en français, élisions et contractions comprises', () => {
   const enFrancais = traducteurDe({ Stunned: 'Sonné' })
@@ -40,7 +42,7 @@ test('les parties se rangent par rubrique, et un titre ne vit que sous une seule
 })
 
 const telle = (t) => t
-const section = (regle, id = '4e/x#y') => ({ id, regle: `#### Partie\n\n${regle}` })
+const section = (regle, id = '4e/x#y', titre = 'Partie') => ({ id, regle: `#### ${titre}\n\n${regle}` })
 
 test('une règle mal écrite est refusée : hors d’une partie, sans réf, sans page, de deux livres, en anglais, ou en remplaçant une absente', () => {
   const refus = (regle, motif) => assert.throws(() => blocsLus([section(regle)], telle), motif)
@@ -104,7 +106,7 @@ test('chaque section de l’Atlas se lit dans un sujet, ou est dite par lui', ()
   assert.throws(() => chapitresLus(sections, sommaireDe({ sections: [ecrite] })), /ne range pas .*4e\/x#résumé/)
   const [[, [[titre, blocs]]]] = chapitresLus(sections, sommaireDe({ sections: [ecrite], dites: [resume] }))
   assert.deepEqual([titre, blocs.map(({ t }) => t)], ['B', ['Partie']])
-  assert.deepEqual(violationsDuLecteur((lecteur) => (chapitresDe(sectionsDeLAtlas(), SOMMAIRE, lecteur), [])), [])
+  assert.deepEqual(violationsDuLecteur((lecteur) => (chapitresDe(sectionsDeLAtlas(), SOMMAIRE, lecteur, DONNEES), [])), [])
 })
 
 test('une section se partage entre deux sujets par ses rubriques, et aucune ne se perd', () => {
@@ -120,6 +122,33 @@ test('un renvoi mène à un sujet ou à une partie qui existe, et à chacun une 
   assert.deepEqual(lus('B~Partie', 'B')[1][1][0][2], [['Rubrique', [['Nom 0', 'B', 'Partie'], ['Nom 1', 'B']]]])
   assert.throws(() => lus('B~Absente'), /B~Absente/)
   assert.throws(() => lus('B', 'B'), /au même endroit, B/)
+})
+
+test('une section n’est rangée que dans un sujet, et « voir » y mène', () => {
+  const autour = (sujet) => sommaireDe({ sections: [ecrite], dites: [resume] }, [{ titre: 'C', sujets: [{ titre: 'D', sections: [], ...sujet }] }])
+  assert.throws(() => chapitresLus(sections, autour({ sections: [ecrite] })), /deux sujets .*4e\/x#écrite/)
+  assert.deepEqual(chapitresLus(sections, autour({ voir: ['B', 'B~Partie'] }))[1][1][0][2], [['Voir aussi', [['B', 'B'], ['Partie', 'B', 'Partie']]]])
+  assert.throws(() => chapitresLus(sections, autour({ voir: ['B~Absente'] })), /B~Absente/)
+})
+
+test('« = » lit nos données, et une valeur qu’elles savent ne se recopie pas', () => {
+  const masse = { id: 'masse', label: 'Masse', source: { book: 'LDB', page: 1 }, meta: [{ label: 'Enc', value: '3' }], sections: [{ title: 'Atouts', rows: [{ t: 'ref', category: 'qualities', id: 'solide', show: 'Solide' }] }] }
+  const donnees = lecteurDesDonnees({ '4e': { trappings: [masse] }, '5e': { trappings: [masse] } })
+  const lue = (enc, atouts) => blocsLus([section(`| Arme | Enc. | Atouts | Note |\n|---|---|---|---|\n| Masse | ${enc} | ${atouts} | b |\n\n(LDB 14 l.179)`)], (t) => t, donnees)[0].r[0].h[4]
+  assert.match(lue('=', '= et lourde'), /<td>\*Masse\*<\/td><td>3<\/td><td>Solide et lourde<\/td><td>b<\/td>/)
+  assert.throws(() => lue('3', '='), /« Masse », « Enc\. » est dans nos données \(3\)/)
+  assert.throws(() => blocsLus([section('| Arme | Prix |\n|---|---|\n| Masse | = |\n\n(LDB 14 l.179)')], (t) => t, donnees), /n'a pas de « Prix »/)
+})
+
+test('« **Miracles :** = » lit les noms que le livre cité donne à cette entrée', () => {
+  const miracle = (id, book) => ({ id, label: id, source: { book } })
+  const morr = { id: 'morr', label: 'Morr', source: { book: 'LDB' }, sections: [{ title: 'Miracles', rows: ['A', 'B'].map((id) => ({ t: 'ref', category: 'spells', id, show: id })) }] }
+  const compendium = { gods: [morr], spells: [miracle('A', 'LDB'), miracle('B', 'AA')] }
+  const donnees = lecteurDesDonnees({ '4e': compendium, '5e': compendium })
+  const lus = (texte) => blocsLus([section(texte, '4e/x#y', 'Morr, dieu des morts')], (t) => t, donnees)[0].r.map((r) => r.h[4])
+  assert.deepEqual(lus('**Miracles :** =. (LDB 14 l.179)\n\n**Autres Miracles :** =, chers. (AA 09 l.34)'), ['**Miracles :** *A*.', '**Autres Miracles :** *B*, chers.'])
+  assert.throws(() => lus('**Miracles :** *A*. (LDB 14 l.179)'), /est dans nos données \(\*A\*\)/)
+  assert.throws(() => lus('**Domaines :** =. (LDB 14 l.179)'), /n'est pas dans nos données/)
 })
 
 test('la page ne porte aucune balise ouverte par ses données', () => {
