@@ -65,6 +65,7 @@ import {
   humanizeRefus,
   distanceEnMots,
   humanizeSansObjet,
+  humanizeSommeil,
   libelleDeLEntite,
   MINUTES_PER_DAY,
   type CritiqueDuCombattant,
@@ -201,6 +202,9 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'grappin': return texteDuGrappin(e.fait);
     case 'effondrementDeStructure': return t('structCrit.collapse', { name: e.structure });
     case 'chuteDeLaPasserelle': return t(e.enVol ? 'cf.effondrementDeLaPasserelleEnVol' : e.sansSurface ? 'cf.effondrementDeLaPasserelleSansSurface' : 'cf.effondrementDeLaPasserelle', { name: e.nom });
+    case 'sommeilDeRune': return e.sommeil
+      ? t(`journal.sommeilDeRune.${e.sommeil.motif}`, { objet: e.objet, raison: humanizeSommeil(e.sommeil) })
+      : t('journal.sommeilDeRune.eveil', { objet: e.objet });
     case 'mefiance': return t('mefiance.marchand', { marchand: e.marchand });
     case 'recolteVide': return t('recolte.rien', { name: e.preneur });
     case 'repasDuTalent': return t(!e.siens.length ? 'journal.repasDuTalent' : e.nourri ? 'journal.repasDuTalent.siens' : 'journal.repasDuTalent.autres', { name: e.porteur, noms: listeEt(e.siens) });
@@ -1144,7 +1148,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'fait': case 'differe': return tonDuFait(e.fait);
     case 'plaie': return 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'dePose': case 'usageDeSeance': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'repasDuTalent': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'repasDuTalent': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'sommeilDeRune': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'etendu': return e.echoue ? 'echec' : 'neutre';
     case 'testDEquipage': return e.reussi ? 'reussite' : 'echec';

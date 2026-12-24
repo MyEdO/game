@@ -300,7 +300,8 @@ export function refusDUsage(c: Combatant, item: ItemInstance, maintenant: number
   const prete = pouvoir && rechargeA(item, pouvoir, maintenant);
   if (prete === Infinity) return { motif: 'objetDepensePourLAventure', objet };
   if (prete !== null) return { motif: 'objetEnRecharge', objet, heures: Math.ceil((prete - maintenant) / 60) };
-  return magieDeFicheEndormie(item) ? { motif: 'magieEndormie', objet, raison: raisonDuSommeil(item) } : null;
+  const raison = raisonDuSommeil(item);
+  return magieDeFicheEndormie(item) ? { motif: 'magieEndormie', objet, raison: raison && 'id' in raison ? raison : null } : null;
 }
 
 /** Un objet chargé, l'op passive qu'il donne, et le pouvoir qu'elle dépense. */

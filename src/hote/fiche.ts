@@ -1085,7 +1085,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     ...[nombre(p.nombre)].map((n) => (n === null ? null : puce('nombre', n, null))),
     p.argent === null ? null : puce('argent', formatMoney(p.argent), null),
     p.contenant === null ? null : puce('contenant', t('ecran.objet.contenant', { contenant: p.contenant.nom }), null),
-    p.dort && puce('dort', t('ecran.objet.dort'), p.dort.particularite),
+    p.dort && puce('dort', t('ecran.objet.dort'), p.dort.cause),
     ...p.runes.map((r, i) => ({ ...puce(`rune/${i}`, r.libelle, r.le === null ? t('ecran.objet.runeAncienne') : jourImperial(toDate(r.le, cat))), apercu: apercuDuRenvoyable(r, cat) })),
     ...boutonDuRenvoi(p),
     g.emporte.length ? ligne('emporte', t('ecran.objet.emporte', { armures: listeEt(g.emporte.map((i) => itemLabel(i, cat))) })) : null,

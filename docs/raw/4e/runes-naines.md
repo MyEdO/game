@@ -533,7 +533,7 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 **Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.53, DPG 34 l.85, DPG 34 l.91, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.189, DPG 34 l.195, DPG 34 l.207, DPG 34 l.219, DPG 34 l.231, DPG 34 l.243, DPG 34 l.255, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.301, DPG 34 l.307, DPG 34 l.313, DPG 34 l.325, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.425, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, EER 084 l.450, EER 084 l.453, LDB 10 l.765, LDB 10 l.1026, LDB 60 l.30, LDB 46 l.156, LSS 25 l.37, MDG 06 l.263, MSRC 13 l.95
 
-Trente-trois points que les livres ne règlent pas, décidés pour le jeu les 2026-12-23 et 2026-12-24 (#7464), chacun révisable.
+Trente-sept points que les livres ne règlent pas, décidés pour le jeu les 2026-12-23 et 2026-12-24 (#7464), chacun révisable.
 
 **1. Dissiper par Résistance à la Magie** (*maison*). Le Talent ouvre la voie « Force Mentale » du Contre-sort commun : même portée, même usage, avec un Test de Force Mentale à la place de Langue (Magick). La baisse de DR du Talent reste.
 
@@ -611,5 +611,13 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 **32. L'armure portée** (*maison*). La *Rune of Oath and Steel* ajoute ses 2 PA aux Localisations que l'armure couvre au moment de la frappe, celle d'un Trait Armure comprise (DPG 34 l.451).
 
 **33. Les nains et les ennemis de la rune** (*maison*). *All Dwarfs* compte les nains des deux camps, le graveur compris ; *all enemies*, ceux du graveur (DPG 34 l.447-455). L'usure de l'Enclume par *excessive use*, sans seuil ni effet, ne se joue pas (DPG 26 l.45).
+
+**34. Le plus ancien** (*maison*). Pour l'Orgueil, un objet a l'âge de sa dernière rune gravée ; pour la Jalousie, une rune maîtresse a le sien. Une rune sans date de gravure, celle d'un objet trouvé, est plus ancienne que toute rune datée. À égalité, l'ordre des identifiants d'objet départage, toujours le même (DPG 33 l.37, l.43).
+
+**35. La même combinaison** (*maison*). Deux objets portent la même combinaison quand ils ont les mêmes runes, chacune le même nombre de fois et avec la même cible choisie, dans n'importe quel ordre ; une rune commune parmi d'autres ne suffit pas. Une rune maîtresse est la même quelle que soit sa cible : le livre parle de « more than one version of the same master rune » (DPG 33 l.37, l.43).
+
+**36. Un objet inerte n'éteint personne** (*maison*). L'Orgueil se juge avant la Jalousie. Un objet que l'Orgueil rend inerte ne porte plus de rune qui agisse : il n'éteint aucun imitateur et aucune rune maîtresse. À la chaîne, un troisième objet à portée du deuxième seulement reste donc éveillé. La Jalousie, elle, n'endort que la rune maîtresse en cause (DPG 33 l.37, l.43).
+
+**37. Qui est voisin** (*maison*). 100 yards se jouent à 100 mètres, borne comprise. En combat, l'écart se mesure entre les corps des porteurs, les engins en poste et les objets posés. Hors combat, le groupe et les possessions qui sont là où il est se tiennent ensemble. Un héros resté en réserve ou détenu, un dépôt, un étal ou le sol d'un autre lieu n'y sont pas (DPG 33 l.37).
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-naineslectures-maison)

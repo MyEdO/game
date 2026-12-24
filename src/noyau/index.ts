@@ -80,7 +80,16 @@ export {
   type IssueDObjet,
 } from '../engine/faits';
 export { humanizeRefus, libelleDeLaFermeture } from './codex/refus';
-export { distanceEnMots, fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeSansObjet, libelleDeLEntite, libelleDeLEvenement } from './codex/humanize';
+export {
+  distanceEnMots,
+  fragmentDeRecuperation,
+  humanizeLevee,
+  humanizeOp,
+  humanizeSansObjet,
+  libelleDeLEntite,
+  libelleDeLEvenement,
+  humanizeSommeil,
+} from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
@@ -919,7 +928,7 @@ export {
   libelleDeLaFenetre,
   libelleDuJet,
 } from './libelles';
-export { argumentsPosesDuGeste, fermeturesDeLaFenetre } from './verbesOuverts';
+export { argumentsPosesDuGeste, deCompteParLeGeste, fermeturesDeLaFenetre } from './verbesOuverts';
 export { cleDuGeste, type GesteDuJeu } from './modalArbiter';
 export { verbeDeJetDe, viseUneRangee, type FlowKey } from './flowVerbs';
 export { FERMETURES_DITES } from './rollFlowFactory';

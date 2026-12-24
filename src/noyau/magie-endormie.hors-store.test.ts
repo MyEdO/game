@@ -155,7 +155,7 @@ describe('ce qui dort n’agit plus, le reste agit', () => {
     const b = partie(heros([mordu('lame')]));
     expect(qualiteSuperflue(porte(b), { id: 'ardente' }, cat)).toEqual({ motif: 'qualiteDejaLa', qualite: { id: 'ardente' } });
     const f = ficheDuPorteur(b.getState(), 'h')!;
-    expect(f.possessions[0].dort).toEqual({ particularite: 'lunaire' });
+    expect(f.possessions[0].dort).toEqual({ cause: 'lunaire' });
     expect(f.armes[0].qualites.map((q) => q.libelle)).toEqual(expect.arrayContaining(['ardente (endormie)', 'solide-du-banc']));
     expect(compareEquip(itemFromTrappingById('lame', idsDeTest, undefined, undefined, cat)!, porteur(b), cat).rows.find((r) => r.label === 'Qualités')!.current).toContain('ardente');
   });

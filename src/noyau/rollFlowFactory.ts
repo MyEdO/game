@@ -566,6 +566,8 @@ export interface RollFlowHandlers {
   /** Le verbe `inverser` est-il OFFERT (Talent ET/OU jeton applicable) ? Pure (aucune consommation) —
    *  pilote l'affichage du bouton « Inverser » dans la rangée d'influence. `false` sans `spec.reverse`. */
   reverseAvailable: (get: Get<Jeu>, pid?: string) => boolean;
+  /** Le dé que le verbe `inverser` compte au lieu d'inverser (`deCompte`), `undefined` sinon. PUR. DPG 34 l.447 */
+  compteLeDe: (get: Get<Jeu & Partial<CatalogueDeLaPartie>>, pid?: string) => number | undefined;
   /** Prévisualisation PURE de l'issue de l'inversion (dé renversé, DR, succès) — rend le choix LISIBLE
    *  avant le clic. `null` sans `spec.reverse`, jet non lancé, ou aucune voie applicable (miroir de
    *  `reverseAvailable`, jamais appelé sans elle en pratique). */
@@ -1247,6 +1249,11 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     },
     reverseAvailable(get, pid) {
       return handlers.fermetures(get, pid).inverser === null;
+    },
+    compteLeDe(get, pid) {
+      const s = get(); const p = pendingOf(s); const slot = p && slotLu(get, p, pid);
+      const voie = slot ? voieDInversion(s, get, p, slot) : undefined;
+      return typeof voie === 'object' ? deCompte(voie.actor, voie.q, catalogueDu(s)) : undefined;
     },
     reversePreview(get, pid) {
       const s = get(); const p = pendingOf(s); if (!p) return null;

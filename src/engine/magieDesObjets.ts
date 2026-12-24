@@ -1,15 +1,19 @@
 /**
  * LA MAGIE D'UN OBJET DORT, S'ÉVEILLE ET S'ÉTEINT (MyEdO/game#738) : seul écrivain d'`ItemInstance.magieEndormie`, lu
- * sur les Qualités de l'objet (`magieSi`, `entretien`, `QualityInstance.jusquA`), son porteur et où il se trouve. Les
- * lecteurs qui agissent passent par `resolveQualities`, `sansMagieEndormie` et `passifsDeLaFiche`
- * (`engine/qualities/dispatch.ts`). ADE II 04 l.159-172, l.289-297
+ * sur les Qualités de l'objet (`magieSi`, `entretien`, `QualityInstance.jusquA`), son porteur et où il se trouve, et du
+ * sommeil d'une rune (`QualityInstance.rune`), lu sur les objets runiques voisins (`jugerLesRunesVoisines`). Les lecteurs qui agissent passent par `resolveQualities`, `sansMagieEndormie` et `passifsDeLaFiche`
+ * (`engine/qualities/dispatch.ts`). ADE II 04 l.159-172, l.289-297 ; DPG 33 l.35-43
  */
-import type { Combatant, ItemInstance, QualityInstance } from './types';
+import type { Combatant, ItemInstance, QualityInstance, SommeilDeRune } from './types';
+import type { EntreeDuJournal } from './journal';
+import { refKey } from './careerSlots';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dawnMinute, dayIndex } from './clock';
 import { evalCondition, type MagieEnLecture } from './flowCore';
 import { castBlockedBy, priestCult } from './magic';
-import { recomputeLoadout } from './items';
+import { itemLabel, recomputeLoadout } from './items';
 import { loseWounds } from './conditions';
 import type { Applique } from './faits';
 
@@ -75,6 +79,74 @@ export function synchroniserLaMagieDesObjets(c: Combatant, ou: CirconstancesDeLa
   }
   if (rejouer) recomputeLoadout(c, cat);
   return change;
+}
+
+/** Un objet présent devant les Règles de l'Orgueil et de la Jalousie : où il est, et le nom de qui le porte. Deux exemplaires d'un
+ *  même `uid` (un combattant et sa copie) sont le même objet, là où est le premier. */
+export interface ObjetPresent<L> { objet: ItemInstance; ou: L; porteur?: string }
+
+/** Le rang d'une rune ou d'un objet : sa minute de gravure, avant tout autre sans elle, puis l'ordre des identifiants. */
+type Rang = { le: number; uid: string };
+const parAnciennete = (a: Rang, b: Rang): number => (a.le === b.le ? (a.uid < b.uid ? -1 : 1) : a.le - b.le);
+
+/** Juge les runes des objets `presents`, à `ecartMeters` l'un de l'autre, et écrit en place celles qui dorment. Orgueil : de deux
+ *  objets voisins à la même combinaison de runes, seul le plus ancien agit, hors l'objet aux seules runes exemptes ; Jalousie,
+ *  ensuite : d'une même rune maîtresse sur deux objets voisins, seule la plus ancienne agit. Un objet qu'une règle éteint n'en
+ *  éteint aucun par elle. SEUL écrivain de `QualityInstance.rune.dort`. Rend les exemplaires changés et ce que le journal en dit.
+ *  DPG 33 l.35-43 ; DPG 34 l.155 */
+export function jugerLesRunesVoisines<L>(presents: readonly ObjetPresent<L>[], ecartMeters: (a: L, b: L) => number, cat: Catalogue): { touches: Set<ItemInstance>; dits: EntreeDuJournal[] } {
+  const objets = new Map<string, ObjetPresent<L> & Rang & { exemplaires: ItemInstance[]; runes: { q: QualityInstance; data: NonNullable<Qualite['data']['rune']> }[] }>();
+  for (const p of presents) {
+    const vu = objets.get(p.objet.uid);
+    if (vu) { vu.exemplaires.push(p.objet); continue; }
+    if (p.objet.destroyed) continue;
+    const runes = p.objet.qualities.flatMap((q) => { const data = entreeDe('qualities', q.id, cat)?.rune; return data ? [{ q, data }] : []; });
+    if (runes.length) objets.set(p.objet.uid, { ...p, uid: p.objet.uid, exemplaires: [p.objet], runes, le: Math.max(...runes.map(({ q }) => q.rune?.le ?? -Infinity)) });
+  }
+  const touches = new Set<ItemInstance>();
+  const dits: EntreeDuJournal[] = [];
+  if (objets.size < 2 && ![...objets.values()].some((o) => o.runes.some(({ q }) => q.rune?.dort))) return { touches, dits };
+  const { voisinageMeters } = garanti(entreeDe('regles', 'runes-naines-regles', cat)?.runesNaines, 'runes-naines-regles', 'voisinage de deux objets runiques');
+  const parUid = [...objets.values()];
+  /** Chaque candidat qu'un plus ancien de même `cle`, éveillé et voisin, endort. */
+  const endormis = <C extends Rang & { cle: string; objet: (typeof parUid)[number] }>(motif: SommeilDeRune['motif'], candidats: C[]): Map<C, SommeilDeRune> => {
+    const dorment = new Map<C, SommeilDeRune>();
+    const veillent = new Map<string, C[]>();
+    for (const c of candidats.sort(parAnciennete)) {
+      const aines = veillent.get(c.cle) ?? [];
+      const aine = aines.find((a) => ecartMeters(a.objet.ou, c.objet.ou) <= voisinageMeters);
+      if (aine) dorment.set(c, { motif, objet: itemLabel(aine.objet.objet, cat), ...(aine.objet.porteur === undefined ? {} : { porteur: aine.objet.porteur }) });
+      else veillent.set(c.cle, [...aines, c]);
+    }
+    return dorment;
+  };
+  const inertes = new Map([...endormis('orgueil', parUid.filter((o) => !o.runes.every(({ data }) => data.exempteDOrgueil))
+    .map((o) => ({ le: o.le, uid: o.uid, objet: o, cle: o.runes.map(({ q }) => refKey(q.id, q.arg)).sort().join('|') })))].map(([c, s]) => [c.objet, s]));
+  const jalouses = new Map([...endormis('jalousie', parUid.filter((o) => !inertes.has(o)).flatMap((o) => o.runes.filter(({ data }) => data.majeure)
+    .map(({ q }) => ({ le: q.rune?.le ?? -Infinity, uid: o.uid, objet: o, cle: q.id }))))].map(([c, s]) => [`${c.uid}|${c.cle}`, s]));
+  for (const o of parUid) {
+    const voulu = (id: string): SommeilDeRune | undefined => (entreeDe('qualities', id, cat)?.rune ? inertes.get(o) ?? jalouses.get(`${o.uid}|${id}`) : undefined);
+    const avant = o.runes.find(({ q }) => q.rune?.dort)?.q.rune?.dort;
+    const apres = o.runes.map(({ q }) => voulu(q.id)).find((s) => s);
+    for (const it of o.exemplaires) {
+      if (it.qualities.every((q) => memeSommeil(q.rune?.dort, voulu(q.id)))) continue;
+      it.qualities = it.qualities.map((q) => endormie(q, voulu(q.id)));
+      touches.add(it);
+    }
+    if (avant?.motif !== apres?.motif && o.objet.identified !== false) dits.push({ sorte: 'sommeilDeRune', objet: dataLabel(itemLabel(o.objet, cat)), sommeil: apres ?? null });
+  }
+  return { touches, dits };
+}
+
+const memeSommeil = (a: SommeilDeRune | undefined, b: SommeilDeRune | undefined): boolean =>
+  a?.motif === b?.motif && a?.objet === b?.objet && a?.porteur === b?.porteur;
+
+/** L'instance `q` au sommeil `sommeil`, éveillée sans lui. */
+function endormie(q: QualityInstance, sommeil: SommeilDeRune | undefined): QualityInstance {
+  if (q.majoration !== undefined || memeSommeil(q.rune?.dort, sommeil)) return q;
+  const { rune: { dort: _quitte, ...gravure } = {}, ...reste } = q;
+  const suivie = { ...gravure, ...(sommeil ? { dort: sommeil } : {}) };
+  return Object.keys(suivie).length ? { ...reste, rune: suivie } : reste;
 }
 
 /** La Qualité de `it` à nourrir chaque matin et ce qu'elle prend, ou `undefined`. ADE II 04 l.172 */

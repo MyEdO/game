@@ -339,13 +339,6 @@
     "bloque": "L’Activité `graver-une-rune` se joue. L’atelier y est le sien ou celui, bâti, de la ville : ni mentor ni échange d’une Faveur mineure contre un atelier (DPG 33 l.7) n’existent au jeu. Un engin (forme `rune-d-ingenierie`) ne se grave pas, faute d’engin possédé (C2)."
   },
   {
-    "id": "4e/runes-naines#regles-des-runes-trois-forme-orgueil-jalousie-rules-of-the-runes",
-    "type": "raw.manifest",
-    "label": "Règles des runes : trois, forme, orgueil, jalousie (Rules of the Runes)",
-    "ticket": "#7464",
-    "bloque": "Trois et Forme se jouent, et la rune maîtresse unique (DPG 33 l.17, l.29-33, l.43). Restent Orgueil et Jalousie (l.35-43), qui attendent une rune qui s’endort (C3)."
-  },
-  {
     "id": "4e/runes-naines#defauts-runiques-flawed-creations",
     "type": "raw.manifest",
     "label": "Défauts runiques (Flawed Creations)",

@@ -90,6 +90,7 @@ import {
   type CharKey,
   type ArmourBypass,
   type EffectSource,
+  type SommeilDeRune,
   locationLabel,
 } from '../../engine/types';
 import type { MotifDeRefusDeRecuperation } from '../../engine/rest';
@@ -158,6 +159,10 @@ export const distanceEnMots = (distance: number, echelle?: Echelle): PlayerText 
 
 /** Le nom de l'entité `e`, le libellé de sa donnée (`CATEGORY_BY_SOURCE_KIND`). */
 export const libelleDeLEntite = (e: EffectSource, cat: Catalogue = catalogueDuProcessus()): PlayerText => refLabel(CATEGORY_BY_SOURCE_KIND[e.kind], { id: e.id }, undefined, cat);
+
+/** Pourquoi une rune dort : la règle, et l'objet qui l'éteint avec son porteur. DPG 33 l.37, l.43 */
+export const humanizeSommeil = ({ motif, objet, porteur }: SommeilDeRune): PlayerText =>
+  t(`rune.sommeil.${motif}`, { objet: porteur === undefined ? objet : t('rune.sommeil.objetPorte', { objet, porteur }) });
 
 /** Nom d'affichage d'un État nommé, en *italique* (convention des desc : `*Hémorragique*`). */
 const stateItal = (id: string, cat: Catalogue): string => `*${refLabel('etats', { id }, undefined, cat)}*`;

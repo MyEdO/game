@@ -25,6 +25,11 @@ export function fermeturesDuFlux(s: Jeu, flux: FlowKey, pid?: string): Fermeture
   return FLOWS[flux].fermetures(() => s, pid);
 }
 
+/** Le dé que compte le geste `g` de la fenêtre au lieu d'inverser (`RollFlowHandlers.compteLeDe`), `undefined` pour tout autre.
+ *  DPG 34 l.447 */
+export const deCompteParLeGeste = (s: Jeu, g: GesteDuJeu, pid?: string): number | undefined =>
+  (g.flux && verbeDeJetDe(g.verbe) === 'inverser' ? FLOWS[g.flux].compteLeDe(() => s, pid) : undefined);
+
 /** Le verbe du cycle que joue le geste `g` de la fenêtre sur son flux `flux`, un verbe de jet sur ce flux. `enFenetre` :
  *  le geste agit sur la fenêtre entière, jamais sur une rangée. `null` : le flux ne joue pas ce geste. */
 function verbeDuCycle(flux: FlowKey, g: GesteDuJeu): { verbe: RollVerb; enFenetre: boolean } | null {

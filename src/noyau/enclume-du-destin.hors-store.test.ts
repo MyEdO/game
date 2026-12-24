@@ -13,6 +13,7 @@ import { poserBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { buildAiInput, previewAttack, runEnemyAI, runesAPortee } from './combatFlow';
 import type { BattleState } from './etat';
+import { fenetreADessiner } from '../hote/gestes';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { emptyScene, type Scene } from './monde/scene';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -87,7 +88,7 @@ describe('frapper une rune du Destin (DPG 34 l.441-443)', () => {
     expect(offertes(auCombat([graveur({ pos: { x: 3, y: 0 } })]))).toEqual([]);
   });
   it('sans outils de forgeron, le geste est refusé et le dit', () => {
-    const banc = auCombat([graveur({ items: [objet('outils-professionnels-cartographe')] })]);
+    const banc = auCombat([graveur({ items: [objet('outils-professionnels-charpentier')] })]);
     expect(ditParLeGeste(banc, () => jouer(banc, FOYER)).refus).toMatchObject({ motif: 'sansOutils', metier: { spec: 'forgeron' } });
     expect(banc.getState().pendingCast).toBeNull();
   });
@@ -124,6 +125,7 @@ describe('les trois runes (DPG 34 l.445-455)', () => {
     openSequence(banc.getState, banc.setState, { title: fixtureText('Calme'), purpose: 'combat', steps: [step] } as never);
     banc.getState().jetLancer('cascade', 'calme');
     const offert = FLOWS.cascade.reverseAvailable(banc.getState, 'calme');
+    expect(fenetreADessiner(banc.getState())!.gestes.filter((x) => x.verbe === 'jetInverser').map((x) => x.libelle)).toEqual([offert ? 'Compter 01' : 'Inverser']);
     if (offert && choisir) banc.getState().jetInverser('cascade', 'calme');
     const { roll } = banc.getState().pendingCascade!.participants[0].result as { roll: number };
     banc.setState({ pendingCascade: null });

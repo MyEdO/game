@@ -78,14 +78,16 @@ export const modDOuvrageSchema = nommerChamps(z.strictObject({
 /** Le défaut d'une rune, tu tant qu'elle n'a pas servi. DPG 33 l.49-51 */
 export const defautDeRuneSchema = enumNomme({ latent: 'Défaut caché' });
 
-/** Combien de runes tient un objet. DPG 33 l.17, l.43 */
+/** Ce que les règles des runes chiffrent : combien en tient un objet, et l'écart où deux objets runiques se jugent. DPG 33 l.17, l.37, l.43 */
 export const runesNainesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   parObjet: z.number().int().positive(),
   majeuresParObjet: z.number().int().positive(),
+  voisinageMeters: z.number().positive(),
 }), {
   parObjet: { label: 'Runes au plus' },
   majeuresParObjet: { label: 'Runes maîtresses au plus' },
-}), admissionRunique('le nombre de runes d’un objet : seule sa fiche de `regles.json` le déclare'));
+  voisinageMeters: { label: 'Voisinage de deux objets runiques', hint: 'En mètres, l’écart jusqu’où la Règle de l’Orgueil et celle de la Jalousie les jugent' },
+}), admissionRunique('les nombres des règles des runes : seule leur fiche de `regles.json` les déclare'));
 
 /** Une forme de rune naine : ses supports, et la portée de son bienfait. DPG 33 l.29-33, 34 l.265 */
 export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject({

@@ -120,7 +120,7 @@ describe('Consommable — un Test que son buveur ne joue pas', () => {
     const refus = (size: SizeCategory) => {
       const buveur = combattantDeTest({ id: 'h', kind: 'heros', size });
       const etat = { ...ouvrirLeBanc({ etat: { party: [buveur] } }).getState(), catalogue };
-      return refusDeConsommer(etat, buveur, { uid: 'p', label: 'Fiole' } as ItemInstance, poison);
+      return refusDeConsommer(etat, buveur, { uid: 'p', label: 'Fiole', qualities: [], kind: 'misc', enc: 0, equipped: false } satisfies ItemInstance, poison);
     };
     expect(refus('moyenne')).toBeNull();
     expect(refus('grande')).toMatchObject({ motif: 'consommableSansEffet', objet: 'Fiole' });
