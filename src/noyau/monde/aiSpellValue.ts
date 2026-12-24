@@ -431,7 +431,7 @@ interface OpAttendue { op: GameOp; sujet: Combatant; cible: Combatant; defavorab
 
 /** Les Blessures espérées des frappes que `op` accorde sous une manœuvre d'`auteur` contre `cible` : celles de `sujet`, ou de
  *  chacun du bord de l'auteur, à la meilleure arme de mêlée tenue ou à celle du catalogue ; sur le jet de l'auteur, la
- *  touche est acquise. Une riposte (`sujet` autre que l'auteur, hors `frappeurs`) compte en moins. SWC 05 ; HEP 30 ; TOS 29 */
+ *  touche est acquise. Une riposte (`sujet` autre que l'auteur, hors `frappeurs`) compte en moins. SWC 05 ; HEPG 30 ; TOS 29 */
 function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur: Combatant, { sujet, cible }: Pick<OpAttendue, 'sujet' | 'cible'>, combatants: readonly Combatant[], cat: Catalogue): number {
   const bord = op.frappeurs && vehiculeDeBord(combatants, auteur, cat);
   const frappeurs = op.frappeurs ? combatants.filter((c) => bord && !isOutOfAction(c, cat) && vehiculeDeBord(combatants, c, cat)?.id === bord.id) : [sujet];
@@ -453,7 +453,7 @@ function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur
 export function issuesDeLaManoeuvre(def: Pick<ManeuverDef, 'effects'>, auteur: Combatant, cible: Combatant, elan: number, cat: Catalogue, combatants: readonly Combatant[] = []): { poids: number; ops: OpAttendue[] }[] {
   return (def.effects ?? []).reduce<{ poids: number; ops: OpAttendue[] }[]>((debuts, e) => {
     const vise = e.on === 'soi' ? auteur : cible;
-    // La cible de chaque nœud d'un sous-Flow joué contre un adversaire Engagé. HEP 30
+    // La cible de chaque nœud d'un sous-Flow joué contre un adversaire Engagé. HEPG 30
     const sousFlow = new Map<object, Combatant>();
     const contre = (adversaire: Combatant, faire: Flow): Flow => {
       const flow = structuredClone(faire);

@@ -1448,7 +1448,7 @@ export function mainsNuesSiDesarme(c: Combatant, weapons: Weapon[], tenue: boole
   if (!tenue && !weapons.some(isUnarmed)) weapons.push(mainsNuesDe(c, cat));
 }
 
-/** Les Mains nues de `c`, sous les altérations qu'il porte (`armesAlterees`). LDB 62 l.28 ; HEPG 29 l.15 */
+/** Les Mains nues de `c`, sous les altérations qu'il porte (`armesAlterees`). LDB 62 l.28 ; HEPG 29 l.11 */
 export const mainsNuesDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon => armesAlterees(c, [unarmedWeapon(undefined, cat)], cat)[0];
 
 /** Une de ces ops passives altère-t-elle les armes du porteur (`armesAlterees`) ? */
@@ -1462,7 +1462,7 @@ export const effetChangeLesArmes = (e: Pick<ActiveEffect, 'naturalWeapon' | 'pas
   !!e.naturalWeapon || altereLesArmes(e.passive) || (!!e.grantedTalent && talentAltereLesArmes(e.grantedTalent.talentId, cat));
 
 /** Les armes `armes` de `c` sous les `augmentWeapon` passifs qu'il porte (`passiveMods`) : chacun altère l'arme qu'il
- *  nomme (`arme`) ou de la forme qu'il exige (`requiresWeapon`), toute arme sans l'un ni l'autre. HEPG 29 l.15 */
+ *  nomme (`arme`) ou de la forme qu'il exige (`requiresWeapon`), toute arme sans l'un ni l'autre. HEPG 29 l.11 */
 function armesAlterees(c: Combatant, armes: Weapon[], cat: Catalogue): Weapon[] {
   const ops = passiveMods(c, cat).flatMap(({ op }) => (op.op === 'augmentWeapon' ? [op] : []));
   if (!ops.length) return armes;

@@ -206,7 +206,7 @@ export function effectSourcesOf(
   // L'argument et l'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRENT les effets de la qualité comme l'arg/l'Indice
   // d'un Trait paramètrent les siens — MÊME `withArg`, mêmes gabarits, aucune voie parallèle.
   for (const q of qualitesDeLArme) out.push(sourceDeQualite(q, q.data?.effects ?? [], cat));
-  // Un Talent pris sous plusieurs spécialisations ne déclenche ses effets qu'une fois, à son niveau total. HEPG 29 l.15
+  // Un Talent pris sous plusieurs spécialisations ne déclenche ses effets qu'une fois, à son niveau total. HEPG 29 l.11
   for (const id of new Set(effectiveTalents(actor, cat).map((t) => t.talentId))) { const d = entreeDe('talents', id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'talent', id }), cap: niveauDuTalent(actor, id, cat), key: id, label: d.label ?? id }); }
   // Symptômes ACTIFS, de maladie ou octroyés (Crampes abdominales `onOwnTestFailed`, MSRC 16) — insérés APRÈS les
   // Talents et AVANT les États : ils composent comme un Trait/passif du CORPS (source NON-statut, sans

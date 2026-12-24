@@ -554,7 +554,7 @@ const NOMMES = [
   // (`engine/flowCore`), réservé à côté de la formule et nommé « valeur de l'indice ».
   '$indice',
   // `grantFreeAttack.frappeurs`, `.contre` et `pourChaque.qui` (#7491) : ceux du bord de l'auteur, le corps que choisit leur
-  // riposte, et les adversaires Engagés, SWC 05, HEP 30.
+  // riposte, et les adversaires Engagés, SWC 05, HEPG 30.
   'aBord',
   'sonBord',
   'engages',

@@ -4858,7 +4858,7 @@ function refuserLaGratuiteNonTerminale(flow: Flow<unknown>, ctx: z.RefinementCtx
 }
 
 /** Une frappe sur le jet de l'auteur (`surLeJetDeLAuteur`) lit un jet : elle se tient sous la réussite d'un Test qu'il jette
- *  (`FlowTest.jeteur`). HEP 30 */
+ *  (`FlowTest.jeteur`). HEPG 30 */
 function refuserLaFrappeSansJet(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
   const jetes: CheminDeFlow[] = [];
   walkFlow(flow, (noeud, chemin) => {
@@ -4905,7 +4905,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
       non: renvoi.optional(),
     }), { kind: { label: "type"  }, cout: { label: "coût" }, prix: { label: "prix" }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, alternative: { label: "une branche est due" }, oui: { label: "oui" }, non: { label: "non" } }), 'flow.choice.invite')),
   ] as const;
-  // HEP 30
+  // HEPG 30
   const parAdversaire = () => variante('Pour chaque adversaire Engagé', structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
     kind: z.literal('pourChaque'),
     qui: enumNomme({ engages: 'adversaires Engagés avec l’auteur' }),

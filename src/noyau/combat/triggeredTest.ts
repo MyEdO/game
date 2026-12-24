@@ -704,7 +704,7 @@ function bordDe(combatants: readonly Combatant[], c: Combatant, cat: Catalogue):
  * LES FRAPPES QU'ACCORDE UNE MANŒUVRE, mises en file (`poursuivreLesFrappes`), ce qui suit la feuille devenant la suite de la
  * file. L'unité du `on` de la feuille frappe l'autre pôle, ou, `frappeurs`, ceux du bord de l'auteur frappent la cible,
  * `sansAction` écartant ceux qui ont eu leur Action ce Round ; `contre` offre à la riposte les corps du bord de l'auteur. Une feuille
- * à plusieurs ops se scinde, pour que chacune se joue à son rang. SWC 05 ; HEP 30 ; TOS 29 ; #7491
+ * à plusieurs ops se scinde, pour que chacune se joue à son rang. SWC 05 ; HEPG 30 ; TOS 29 ; #7491
  */
 function mettreLesFrappesEnFile(ctx: ExecCtx, cle: string, unit: Combatant, effet: EffectOp, oc: OpsCtx, reste: Flow[]): PasDeFlow<Effect, void> {
   const { battle, catalogue: cat } = ctx.get();
@@ -737,7 +737,7 @@ function mettreLesFrappesEnFile(ctx: ExecCtx, cle: string, unit: Combatant, effe
   return FIN_DU_FLOW;
 }
 
-/** `foe` est-il à portée d'une arme de mêlée que `c` tient ? HEP 30 */
+/** `foe` est-il à portée d'une arme de mêlée que `c` tient ? HEPG 30 */
 function aPorteeDeSonArme(ctx: ExecCtx, c: Combatant, foe: Combatant): boolean {
   const { scene, catalogue: cat } = ctx.get();
   return c.weapons.some((w) => w.type === 'melee' && distanceDeContact(scene, c, foe, cat) <= reachTiles(w, sceneMetresPerTile(scene)));
@@ -824,7 +824,7 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
       resolveFlowChoice(vivant, node, reste());
       return FIN_DU_FLOW;
     },
-    // Un sous-Flow par adversaire Engagé avec l'auteur, l'un après l'autre, puis la suite. HEP 30
+    // Un sous-Flow par adversaire Engagé avec l'auteur, l'un après l'autre, puis la suite. HEPG 30
     pourChaque: (node, reste) => {
       const { battle } = ctx.get();
       const auteur = ctx.caster;

@@ -40,7 +40,7 @@ export function talentAcquisitions(
 
 /** Le héros a-t-il atteint le Maxi de ce Talent (`talentAcquisitions`), ou déjà pris l'identité d'emprunt `spec` que chaque
  *  Niveau désigne autre (`TalentData.identite`), ou cette spécialisation d'un Maxi par spécialisation. LDB 10 l.570 ;
- *  CRB 021 l.13 ; HEPG 29 l.13-15 */
+ *  CRB 021 l.13 ; HEPG 29 l.9-11 */
 export function talentMaxReached(
   hero: PorteurDeTalents,
   talentId: string,

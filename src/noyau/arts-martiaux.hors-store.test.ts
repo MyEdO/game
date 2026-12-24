@@ -1,6 +1,6 @@
 /**
  * Les Arts martiaux joués par le noyau : le premier niveau, l'Atout appris à l'achat, le style choisi au début du combat
- * et de chaque Tour. HEPG 29 l.11-15
+ * et de chaque Tour. HEPG 29 l.9-11
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';

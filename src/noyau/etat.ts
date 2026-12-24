@@ -225,7 +225,7 @@ export interface BattleState {
   reachable: Map<string, number>;
   /** La file des téléportations à poser (`crochetDeTeleportation`), chacune son combattant et sa portée en cases : la
    *  tête tient le mode `teleportation` et ses cases (`reachable`), jusqu'à ce qu'elle arrive (`teleportationEnTete`) ;
-   *  `terrain` : la marche les borne. HEP 30 */
+   *  `terrain` : la marche les borne. HEPG 30 */
   teleportes?: { id: string; cases: number; terrain?: true }[];
   /** Cases de Mouvement déjà parcourues ce Tour. Le Mouvement est DÉCOMPOSABLE (règle maison : on peut
    *  fractionner son déplacement tant que le total ≤ Marche) MAIS non entrelacé avec l'Action : séquences

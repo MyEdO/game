@@ -33,7 +33,8 @@
     { "cle": "justice", "titre": "Justice (Guet, procès, peines, prison, pot-de-vin)" },
     { "cle": "hors-la-loi", "titre": "Hors-la-loi et chasseurs de primes (Deft Steps, Light Fingers)" },
     { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" },
-    { "cle": "forteresses-naines", "titre": "Forteresses naines (Lords of Stone and Steel)" }
+    { "cle": "forteresses-naines", "titre": "Forteresses naines (Lords of Stone and Steel)" },
+    { "cle": "elfes", "titre": "Elfes : Ulthuan, Cothique et corsaires" }
   ],
   "5e": [
     { "cle": "creation", "titre": "Création de Personnage" },
@@ -59,6 +60,7 @@
     { "cle": "economie", "titre": "Économie : monnaie, marché, marchandage & main-d'œuvre", "ticket": "#1825" },
     { "cle": "equipement", "titre": "Équipement, objets & encombrement" },
     { "cle": "bestiaire", "titre": "Bestiaire & Profils de créature" },
-    { "cle": "conversion", "titre": "Conversion entre éditions (traits, avantage, difficulté, résilience)", "ticket": "#1825" }
+    { "cle": "conversion", "titre": "Conversion entre éditions (traits, avantage, difficulté, résilience)", "ticket": "#1825" },
+    { "cle": "elfes-noirs", "titre": "Elfes noirs (Temple of Spite)" }
   ]
 }

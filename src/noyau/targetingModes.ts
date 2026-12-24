@@ -812,7 +812,7 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
 export const teleporteDe = (s: Pick<Jeu, 'battle'>): Combatant | undefined => inBattleId(s.battle, s.battle?.teleportes?.[0]?.id);
 
 /** TÉLÉPORTATION (op `teleport`, LDB 47 l.517-519) : le combattant téléporté arrive sur l'une des cases en
- *  surbrillance (`teleportationEnTete`), ses Engagements rompus. LDB 13 l.171 ; HEP 30 */
+ *  surbrillance (`teleportationEnTete`), ses Engagements rompus. LDB 13 l.171 ; HEPG 30 */
 function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   const teleporte = teleporteDe(get());
