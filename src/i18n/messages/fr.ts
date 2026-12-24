@@ -1781,6 +1781,7 @@ export const fr = {
   'ecran.marche.porteur': 'Transport',
   'ecran.marche.stock': 'Stock du marché',
   'ecran.bord.marins': 'Marins',
+  'ecran.bord.troupe': 'Troupe à bord : {n}',
   'ecran.bord.immobile': '{avarie} : le navire ne peut plus avancer sous voiles.',
   'ecran.bord.jour': 'Jour de navigation',
   'ecran.bord.moral': 'Moral',

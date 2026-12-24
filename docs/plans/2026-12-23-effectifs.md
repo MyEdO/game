@@ -119,8 +119,11 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
    habitants est une jauge de porteur `lieu` (`jauges.json#popularite`, EERC 108, recalcul par semaine) : corvée et faubourgs rasés
    la font baisser, une indemnité la relève, et sous ses paliers la milice puis le Guet refusent de servir
    (`src/noyau/humeurDesLieux.ts`).
-8. **Hôtes** : la garde d'un lieu, mobiliser, intégrer et prendre un poste montrés au joueur, maquette validée d'abord ;
-   l'immersion d'Ubersreik lit les présents (#7259, #7264).
+8. **Hôtes** : la garde d'un lieu, ses chefs, ses travaux et l'humeur de ses habitants au registre des lieux, commun à la carte et à
+   l'interlude (`src/noyau/gardeEnVue.ts`, `src/hote/domaines.ts`) ; un habitant en armes d'Ubersreik porte son lieu et son poste
+   (`emploi`, `projets/ubersreik/releve/habitants.json`) et ne se rencontre que tant que la partie l'y garde (`tientSonPoste`,
+   #7259, #7264) ; la troupe à bord au détail des marins. Mobiliser, affecter, prendre un poste et indemniser à l'écran « Tenir un
+   lieu », maquette validée d'abord.
 
 ## Preuves du lot 1
 

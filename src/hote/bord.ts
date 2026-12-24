@@ -49,7 +49,7 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
   const navire: Entite = { ...entite('navire', b.nom, [
     ...(b.immobile === null ? [] : [ligne('immobile', t('ecran.bord.immobile', { avarie: b.immobile }), 'alerte')]),
     ...(jour === null ? [] : [puce('jour', t('ecran.bord.jour'), String(jour))]),
-    puce('marins', t('ecran.bord.marins'), String(b.marins)),
+    puce('marins', t('ecran.bord.marins'), String(b.marins), b.troupe ? t('ecran.bord.troupe', { n: b.troupe }) : null),
     { ...puce('coque', t('ecran.escale.coque'), `${b.coque.current} / ${b.coque.max}`), part: b.coque.current / Math.max(1, b.coque.max) },
     { ...puce('moral', t('ecran.bord.moral'), String(b.moral)), part: b.moral / MORAL_ENTIER },
     ...(b.eau == null ? [] : [puce('eau', t('ecran.bord.eau'), t('ecran.bord.litres', { n: b.eau.toLocaleString('fr') }))]),

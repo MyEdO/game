@@ -885,6 +885,7 @@ export { CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet } from './voy
 export { recitEnVue, type RecitEnVue } from './recitEnVue';
 export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
 export { domainesEnVue } from './domainesEnVue';
+export { tientSonPoste, type EmploiEnArmes } from './gardeEnVue';
 export {
   forcesAPreparer,
   interludeEnVue,

@@ -62,8 +62,9 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
     return [{ id: test, nom: refLabel('stakes', { id: enjeu }, undefined, cat), icone: role.icone, competence: role.competence, role: role.label, tenants: s.party.filter((h) => tenus.get(h.id) === role.id).map((h) => h.label) }];
   });
   const activites = semaine ? seaActivitiesCatalog(s.pendingSeaActivities?.escale, cat) : [];
+  const { crew: marins, troupe } = shipboardSouls(s);
   return {
-    catalogue: cat, nom: nomDuNavire(v, cat), marins: shipboardSouls(s).crew,
+    catalogue: cat, nom: nomDuNavire(v, cat), marins, troupe,
     coque, immobile, journee, encLibre: encLibreNominale(s, cat), moral: scoreDuMoral(v.jauges, cat), eau: v.waterLitres,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),
     roles, stations, repos: reposAsPoste(),

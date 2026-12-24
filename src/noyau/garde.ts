@@ -89,7 +89,7 @@ export function postesDeLaFaction(s: EtatDesGardes, faction: Id<'faction'> | und
 }
 
 /** Les équipes des travaux de défense du lieu `lieu` (`EtatDesPostes.travaux`), réunies. PUR. */
-const equipesDuLieu = (s: Pick<Jeu, 'postesDesLieux'>, lieu: IdDeLieu): EffectifDuLieu =>
+export const equipesDuLieu = (s: Pick<Jeu, 'postesDesLieux'>, lieu: IdDeLieu): EffectifDuLieu =>
   Object.values(s.postesDesLieux[lieu]?.travaux ?? {}).reduce<EffectifDuLieu>((e, chantier) => reunis(e, chantier.equipe), {});
 
 /** Tous les hommes du lieu `lieu` : ceux de ses postes, et ceux qu'ils ont mis aux travaux ; `undefined` : il n'en compte pas. PUR. */
