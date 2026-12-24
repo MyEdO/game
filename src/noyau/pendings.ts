@@ -22,7 +22,7 @@ import type {
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
 import type { ActiviteDuTest, EffectOp } from '../engine/flowCore';
-import type { SaisonDeMeteo } from '../engine/travelStages';
+import type { SaisonDeMeteo, Weather } from '../engine/travelStages';
 import type {
   EntreeDuJournal,
   RefusNonTentable,
@@ -41,7 +41,7 @@ import type { Dir8 } from '../geometry/dir8';
 import type { CapDePoussee } from './reglagesDIncantation';
 import type { Dialogue, Scene } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
+import type { GameOp, OpsCtx, OpsCtxGele, PairedSense, SortDeLIllusion } from '../engine/ops';
 import type { IssuesSelonLaTaille } from '../engine/size';
 import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste, JetDeTest } from '../engine/tests';
 import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, LignesDeDefense, ModLine, NouvelleLocalisation, RollMask } from '../engine/combat';
@@ -71,6 +71,7 @@ import type { Prix, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';
+import type { Bande } from './bandeDeRencontre';
 import type { ChoixDeNaissance, CreationDuFamilier } from '../engine/naissanceDuFamilier';
 import type { CampaignVessel, RegistreDuBord } from './etat';
 import type { WindsRoll } from '../engine/windsOfMagic';
@@ -123,7 +124,7 @@ export interface PendingLoot {
  *  défunt — les seuls champs lus par `applySummon` (id/name/kind/pos). */
 export interface ScheduledRespawn {
   caster: { id: string; label: string; kind: Combatant['kind']; pos: Pt };
-  summon: { porteur: PorteurDeFiche; count: number; allyOfCaster?: boolean };
+  summon: { porteur: PorteurDeFiche; count: number; camp?: Extract<GameOp, { op: 'summon' }>['camp'] };
 }
 /** L'événement de port `id` de l'escale à `placeId`, sous la permission `relache` de faire relâche à terre.
  *  MDG 15 l.129, l.245 */
@@ -644,6 +645,12 @@ export interface PendingCorruption extends Pick<CibleMesuree, 'sources'> {
    *  `CritiqueSuspendu.avantLeCoup` ; absent, elle n'est due à aucun coup. LDB 17 l.32 */
   avantLeCoup?: Combatant;
 }
+/** L'illusion d'une Blessure critique, son Sort compris. RM 48 l.403-405 */
+export type IllusionDeCritique = NonNullable<Extract<GameOp, { op: 'blessureCritique' }>['illusoire']> & { sort: SortDeLIllusion };
+
+/** Ce que la règle qui impose une Blessure critique en dit. AA 12 l.57 ; AA 10 l.397 ; RM 48 l.403-405 */
+export type CritiqueVoulu = Pick<DeviationCtx, 'severite' | 'entree'> & { illusion?: IllusionDeCritique };
+
 /** Contexte d'un Critique (qui l'inflige + l'arme/sort en libellé) — modale enrichie + garde de sa sévérité.
  *  Forme identique au `ctx` d'`applyCriticalToTarget` : source UNIQUE du type. */
 export interface DeviationCtx {
@@ -1115,8 +1122,8 @@ export interface PendingMutationStep {
 }
 /** Contexte SÉRIALISABLE d'un tirage d'Incantation Imparfaite / Colère des dieux resté À POSER
  *  (#942 L6, LDB 46 / LDB 40) : la sévérité DÉCIDE la table (`miscastTableId`). AUCUN compteur n'y est
- *  recopié — le +10 par Point de Péché est déclaré en modificateur VIVANT sur la table
- *  (`CascadeTableDecl.modPerActor`, lu à l'instant du jet) et l'expiation de l.53 décrémente la valeur
+ *  recopié — le +10 par Point de Péché est le modificateur VIVANT de la table
+ *  (`TableStepDef.modVivant`, lu à l'instant du jet) et l'expiation de l.53 décrémente la valeur
  *  VIVANTE au dénouement. */
 export interface PendingMiscastStep {
   casterId: string;
@@ -1739,8 +1746,11 @@ export type Cloture =
   | { verbe: 'poursuivreLeRituel'; rituel: RituelEnCours; etape: 'tour' | 'focalisation' | 'echec' }
   /** Le dénouement de la poursuite d'une scène : la rencontre `encounter` s'ouvre aux poursuivis rejoints. LDB 15 l.94 */
   | { verbe: 'ouvrirLaRencontre'; encounter: string; verdict: VerdictDePoursuite }
-  /** Le dénouement de la poursuite des héros sans rencontre : chacun de ceux qui sont rejoints subit `ops`. Salzenmund 65 l.66 */
-  | { verbe: 'subirLeRattrapage'; ops: GameOp[]; verdict: VerdictDePoursuite }
+  /** Le dénouement de la poursuite d'un trajet : `flow` se joue à chaque poursuivi rejoint, son porteur. LSS 35 l.77 */
+  | { verbe: 'subirLeRattrapage'; flow: Flow; label: string; verdict: VerdictDePoursuite }
+  /** Le dénouement de la poursuite d'un trajet dont la route `route` a son embuscade : elle s'ouvre aux poursuivis
+   *  rejoints, et leurs poursuivants (`bande`) y tiennent la place de l'adversaire. LSS 35 l.77 */
+  | { verbe: 'rejoindreLEmbuscade'; route: string; bande: Bande; verdict: VerdictDePoursuite }
   /** Le dénouement de la poursuite d'un camp qui a fui le combat (`poursuiteDuCombat.ts`). LDB 15 l.94 ; AA 10 l.422-434 */
   | { verbe: 'reprendreLeCombat'; verdict: VerdictDePoursuite }
   /** Le dénouement de la poursuite d'un recherché sommé en vain (`chasse.jugerLaTraque`). DSLF 104 l.17 */
@@ -1897,6 +1907,7 @@ export interface CascadeStepMeta {
   /** Un type par ligne, triés au nom. #5041 */
   [key: string]:
     | import('./embuscade').ActeDEmbuscade
+    | readonly { naturel: number; effectif: number }[]
     | import('./chasse').ActeDeTraque
     | BladeTrapFreeze
     | boolean
@@ -1936,6 +1947,7 @@ export interface CascadeStepMeta {
     | OpsCtxPorte
     | PendingCast
     | PendingHeal
+    | IllusionDeCritique
     | PendingSurgery
     | PorteurDuFlow
     | QueueDuCoup
@@ -1959,6 +1971,8 @@ export interface CascadeStepMeta {
   severite?: number;
   /** La Blessure critique que la règle nomme, sans jet. AA 10 l.397 */
   entree?: string;
+  /** La Blessure critique n'est qu'une illusion. RM 48 l.403-405 */
+  illusion?: IllusionDeCritique;
   /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
   mises?: Readonly<Record<string, number>>;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
@@ -1970,6 +1984,8 @@ export interface CascadeStepMeta {
   differeLaSuite?: boolean;
   /** La saison d'Étape (`weather.json › seasons[]`) dont l'étape `etape-meteo` tire la table, relue par son applier. EDOC 08 l.50, l.92 */
   saison?: SaisonDeMeteo['id'];
+  /** Le temps de l'Étape dont l'étape joue l'épreuve (`etapeEpreuve`). EDOC 08 l.86 */
+  temps?: Weather;
   /** La température (`weather.json › temperatures[]`) qui impose le Test d'Exposition de l'étape, dont un échec joue la
    *  suite (`appliquerLEchecDExposition`). EDOC 08 l.90, l.92 ; LDB 18 l.328 */
   temperature?: Id<'temperature'>;
@@ -2040,6 +2056,12 @@ export interface CascadeStepMeta {
   jetDInterlude?: number;
   /** La colonne de la table de chaque nature que désigne le dé de la mutation à l'entrée d'un Niveau. EDOC 13 l.143 */
   colonnes?: ColonnesDeMutation;
+  /** L'effondrement en cours (`noyau/integrite.ts`) : la règle du lieu, ceux dont la fuite reste à offrir, ceux que leur
+   *  Destin a mis à l'abri, les ensevelis. LSS 38 l.102-106 */
+  regleDuLieu?: string;
+  restants?: string[];
+  epargnes?: string[];
+  ensevelis?: string[];
   /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 14 l.163-165 */
   bande?: import('../engine/relations').Camp;
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
@@ -2258,12 +2280,12 @@ export const WORLD_STEP_OWNER = '__world-step__';
  *  cran 1). Canonique ICI (neutre, comme `WORLD_STEP_OWNER` ci-dessus) : `rollSeam.ts` importe déjà
  *  `CascadeStep` depuis ce module — la définir là-bas et l'importer ICI créerait un cycle.
  *  `'none'` (#351) : jets INDÉPENDANTS — aucun `CascadeRoll` scalaire n'est calculé/posé sur `step.result`,
- *  chaque `part.result` porte SEULE sa conséquence (patron `etapePosteEnBande`/`resistanceALaMeteo`, arbitrage
+ *  chaque `part.result` porte SEULE sa conséquence (patron `etapePosteEnBande`, arbitrage
  *  user 2026-07-11 : « jets INDÉPENDANTS, un par héros posté »). Sans cette valeur, `summed-dr` (le défaut)
  *  se calcule quand même — un calcul MORT, jamais lu par l'applier ni affiché (aucun `step.outcome`).
- *  `'tous'` : le Test que chaque participant fait, réussi si chacun réussit (EDOC 08 l.227) ; `'unSuffit'` : réussi si l'un
+ *  `'tous'` : le Test que chaque participant fait, réussi si chacun réussit (EDOC 08 l.227) ; `'compter'` : de même, au nombre de réussites (LSS 35 l.77) ; `'unSuffit'` : réussi si l'un
  *  d'eux réussit (Lustria 83 l.127). */
-export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'tous' | 'unSuffit' | 'none';
+export type CascadeAggregate = 'best' | 'opposed' | 'summed-dr' | 'tous' | 'compter' | 'unSuffit' | 'none';
 
 /**
  * SECONDE LECTURE d'un jet — Test COMBINÉ (`LDB 12 l.202-208`, verbatim l.206 : « Faire un seul Test,
@@ -2351,14 +2373,9 @@ export interface BatchParticipant extends RollParticipant {
   second?: CascadeSecondRead;
 }
 
-/** COMPTEUR de l'acteur lisible comme modificateur vivant d'un tirage — d'un dé NU comme d'un lancer
- *  sur TABLEAU (`modPerActor`) — union FERMÉE de champs numériques de `Combatant` : ajouter un
- *  compteur = une entrée ici, jamais un branchement. Aujourd'hui : les Points de Péché (LDB 40 l.46). */
-export type CascadeActorCounter = 'sinPoints';
-
 /**
  * LE DÉ D'UNE ÉTAPE DE CASCADE — la DÉCLARATION, sérialisable (coop) : quel
- * modificateur appliqué au naturel (`mod`, `modPerActor`), quel dé IMPOSÉ (`forcedRoll` — dé posé par
+ * modificateur appliqué au naturel (`mod`), quel dé IMPOSÉ (`forcedRoll` — dé posé par
  * un siège, ou injection d'un résolveur moteur). `result` absent = dé non jeté (interaction `'de'`).
  *
  * FORME UNIQUE des deux LECTURES du dé : nue (le total EST la conséquence — hauteur de chute, unités
@@ -2370,14 +2387,6 @@ export interface CascadeDeTirage {
   /** Le dé tombé se divise par lui, arrondi au supérieur, avant `mod` (`deDivise`). ADE II 04 l.293 */
   diviseur?: number;
   forcedRoll?: number;
-  /** Modificateur VIVANT : `factor` × le COMPTEUR `counter` de l'ACTEUR de l'étape, lu à l'instant du
-   *  TIRAGE et versé dans `mod` par `liveTableDecl` (le seul site qui compose une déclaration).
-   *  Déclaré par les tables dont le RAW date le modificateur du LANCER — Colère des dieux,
-   *  LDB 40 l.46 : « Lorsque vous effectuez un lancer sur le tableau de la Colère des dieux, ajoutez-y +10
-   *  pour chaque Point de Péché que vous avez déjà accumulé. » Figer cette valeur à l'OUVERTURE de
-   *  l'étape ferait tirer une rafale de Colères au compteur périmé (la 1ʳᵉ expie, la 2ᵉ garderait
-   *  l'ancien total). Le `mod` posé à la construction reste ADDITIF (les deux se cumulent). */
-  modPerActor?: { counter: CascadeActorCounter; factor: number };
   /** UNITÉ du total, pour la rangée qui le montre (« m », « jours », « Blessures ») — AFFICHAGE pur :
    *  aucune logique ne la lit. Absente = le total se lit nu. */
   unite?: string;

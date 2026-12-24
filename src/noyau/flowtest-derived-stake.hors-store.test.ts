@@ -90,6 +90,9 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
   'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
+  // `epreuve` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65) : le foyer est le TEMPS, que l'enjeu authoré nomme ;
+  // `etapeEpreuve` (`travelPostes.ts`) le passe tel quel à `runFlow`.
+  'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => noeudsTestDe(c.epreuve).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
   // `flow` d'une entrée d'offre d'Activité (#5477) : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`.
