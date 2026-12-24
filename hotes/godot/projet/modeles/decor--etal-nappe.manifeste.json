@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "etal-nappe"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "osier",
+      "palette": "bois",
+      "matiere": "prop--osier"
+    },
+    {
+      "nom": "nappe",
+      "palette": "vet1",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "pain",
+      "palette": "cuir",
+      "matiere": "prop--croute"
+    },
+    {
+      "nom": "fromage",
+      "palette": "corps",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "gres",
+      "palette": "accent",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "pomme",
+      "palette": "vet2",
+      "matiere": "prop--chapeau-rouge"
+    },
+    {
+      "nom": "paille",
+      "palette": "vegetal",
+      "matiere": "prop--paille"
+    }
+  ],
+  "glb": {
+    "sha256": "b9436e9cfcd235c6e792497eb60caec028cb88e64e199bd5da0cc499a6ebe9ca",
+    "octets": 151240
+  }
+}
