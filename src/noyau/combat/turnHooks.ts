@@ -30,7 +30,7 @@ import { smokeOf } from '../monde/combatGeometry';
 import { cibleDegagee, makeLosMemo } from '../monde/lineOfSight';
 import { reperagesOuverts } from '../../engine/perception';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
-import { applyOps } from '../../engine/ops';
+import { applyOps, incomingTestLines } from '../../engine/ops';
 import { auDRRequis } from '../../engine/tests';
 import { conditionsTenues } from '../soldeDuJet';
 import { rollFrozenOpposedAttacker } from './triggeredTest';
@@ -294,7 +294,7 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
   const lanceur = voie.contre === 'lanceur' ? inBattleId(battle, voie.effet.spell?.casterId ?? cible.id) ?? cible : undefined;
   return monoStep({
     id: `reperage-${c.id}-${cible.id}-${battle.round}`, kind: 'reperage', icon: 'etat/surpris', label: t('turn.reperage'),
-    actor: c, ligne: { test: teste }, difficulty: voie.difficulty,
+    actor: c, ligne: { test: { ...teste, contexte: 'localiser', autrePartie: cible.id }, ...incomingTestLines(cible, { ...teste, contexte: 'localiser' }, scene?.environment, cat) }, difficulty: voie.difficulty,
     stake: enjeuDeCombatSousCatalogue('embuscade-reperer', undefined, cat),
     ...(voie.contre === 'incantation' && voie.effet.drDIncantation !== undefined ? { requireSL: voie.effet.drDIncantation + 1 } : {}),
     meta: {

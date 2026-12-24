@@ -428,6 +428,7 @@ import {
   diviniteDeLaPriere,
   castOvercastSurplus,
   testDuLancement,
+  etatsDuLancement,
 } from '../engine/magic';
 import {
   type OvercastAxis,
@@ -1709,7 +1710,7 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   // joueur qui roulera sa rangée. Les deux boucles lisent le MÊME prédicat : décaler l'une perdrait le
   // Test (ni rangée ni inline) ou le doublerait.
   const bande = aSurprendre.filter((c) => surfaceOf(get, c.id));
-  const step = bande.length ? frozenOpposedBatchStep(bande, avecLeContexteDEtat({ test, reussite: branches.onSuccess, echec: branches.onFail }).test, branches, EMPTY_FLOW, sneak, aT, whenHolds, cat, get().scene?.environment, faitsDuLieu(get)) : undefined;
+  const step = bande.length ? frozenOpposedBatchStep(bande, avecLeContexteDEtat({ test, reussite: branches.onSuccess, echec: branches.onFail }, cat).test, branches, EMPTY_FLOW, sneak, aT, whenHolds, cat, get().scene?.environment, faitsDuLieu(get)) : undefined;
   if (step) pushCombatStep(set, step);
   for (const c of aSurprendre) {
     if (surfaceOf(get, c.id)) continue; // sa rangée est dans la bande
@@ -2400,7 +2401,7 @@ export function previewCast(
     ? lignesDuTestDeMagie(lanceur, 'incantation', part, { spell, sea: jet.sea, env: jet.env }, cat) : []);
   const surReussite = !jete ? lignes('reussite').map((l) => ({ ...l, label: tr('incantation.dr.surReussite', { ligne: l.label }) }))
     : jete.success ? lignes('reussite') : [];
-  const modsDR = [...(knowsCastingSkill(lanceur, ci.skill, cat) ? [...drDesEffets(lanceur, test, cat), ...drDuPorteur(lanceur, test, false, partieDuPorteur(s, lanceur, test), cat).toute] : []), ...lignes('toujours'), ...lignes('porteur'), ...surReussite];
+  const modsDR = [...(knowsCastingSkill(lanceur, ci.skill, cat) ? [...drDesEffets(lanceur, etatsDuLancement(lanceur, test, cat), cat), ...drDuPorteur(lanceur, test, false, partieDuPorteur(s, lanceur, test), cat).toute] : []), ...lignes('toujours'), ...lignes('porteur'), ...surReussite];
   return { base, mods, difficulty, target, ...(clamped ? { clamped } : {}), ...(sources?.length ? { sources } : {}), ...(modsDR.length ? { modsDR } : {}) };
 }
 
@@ -9384,7 +9385,7 @@ export function jouerLeSortLance(get: Get, set: SetFn, caster: Combatant, target
     : [];
   if (spellOps(spell.effects, 'caster').length) {
     lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'),
-      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell })));
+      { ...ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell }), victime: target }));
   }
   poserLaZoneDuSort(get, caster, spell, target, centreDirect, { paliers: 0, drs: { issue: issueDeMarge(sl), drDIncantation: sl, drDOption: 0 }, rounds: dureeDuLancer(get, caster, spell, sl).defaultDurationRounds ?? 1 }, lignes);
   return lignes;
@@ -10057,7 +10058,7 @@ export function applyCast(
   if (!res.cast && !res.dispelled && !rituel) {
     const passe = { sl: res.sl, maladresse: res.isFumble, critique, drDOption, duree: {} };
     if (spellOps(spell.echec, 'target').length) for (const t of targets) logLines.push(...runCastFlow(get, set, t, caster, spellFlowFor(spell.echec, 'target'), ctxDuLancer(get, set, caster, spell, passe)));
-    if (spellOps(spell.echec, 'caster').length) logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.echec, 'caster'), ctxDuLancer(get, set, caster, spell, passe)));
+    if (spellOps(spell.echec, 'caster').length) logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.echec, 'caster'), { ...ctxDuLancer(get, set, caster, spell, passe), ...(targets[0] ? { victime: targets[0] } : {}) }));
   }
   if (spell.uneFois && res.cast && !res.dispelled) {
     const sousLeDomaine = domaineDuLancement(caster, spell, get().catalogue) ?? '';
@@ -10083,10 +10084,10 @@ export function applyCast(
     // Exténué dont vous souffrez », buffs de soi d'un sort offensif) : appliqués UNE seule fois par lancement.
     // Le Sort qui n'a touché personne n'a pas d'effet. LDB 46 l.105 ; CRB 070 l.35
     if (spellOps(spell.effects, 'caster').length && !(targets.length && targets.every(contactManque))) {
-      logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), ctxDuLancer(get, set, caster, spell, {
+      logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), { ...ctxDuLancer(get, set, caster, spell, {
         sl: slFor(caster), duree: dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds),
         overcastDurationSteps, drDOption, chosenTableRolls, sourceSpell, critique, formeChoisie: extras?.formeChoisie, centreDeZone: extras?.pose?.centre,
-      })));
+      }), ...(targets[0] ? { victime: targets[0] } : {}) }));
     }
   }
 
@@ -13198,7 +13199,7 @@ export function etapeDeFrenesie(get: Get, porteur: Combatant): BuiltCascadeStep 
   const cat = get().catalogue;
   return monoStep({
     id: idDansLaSequence(get, FRENESIE_KIND), kind: FRENESIE_KIND, label: tr('fenetre.frenesie'), actor: porteur,
-    ligne: { test: { characteristic: 'force-mentale', psych: PSY.frenesie } }, difficulty: difficulteDEntreeEnFrenesie(cat),
+    ligne: { test: { characteristic: 'force-mentale', contexte: 'frenesie', psych: PSY.frenesie } }, difficulty: difficulteDEntreeEnFrenesie(cat),
     stake: stakeRef('flux', 'frenesie-test', undefined, cat),
     meta: { source: entiteDAction('frenesie') },
     annulable: {},

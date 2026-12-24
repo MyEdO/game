@@ -326,7 +326,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     if (plan.kind === 'test') {
       const contexte = battle ? combatConditionCtx(mover, {}, faitsDuLieu(get)) : condCtx(get);
       const { flow, escalade } = plan;
-      openSkillTest(get, set, avecLeContexteDEtat(flow).test, contexte, flow.reussite, flow.echec, { ...(battle ? { actorId: mover.id } : {}), escalade });
+      openSkillTest(get, set, avecLeContexteDEtat(flow, get().catalogue).test, contexte, flow.reussite, flow.echec, { ...(battle ? { actorId: mover.id } : {}), escalade });
     }
   },
   /** Chute VOLONTAIRE (LDB 15 l.82) : depuis `from` (case du sauteur) vers `to` (case cardinale plus

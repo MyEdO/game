@@ -23,6 +23,13 @@ import { effetsAgissants } from './suspension';
  *  dessous : `max(mod, min(0, plancher − base))`. EDO 11 l.190 ; LDB 61 l.38-39 ; CRB 085 l.41-42 */
 export const malusAuPlancher = (mod: number, plancher: number, base: number): number => Math.max(mod, Math.min(0, plancher - base));
 
+/** Le modificateur `mod` posé sur `base`, borné pour que la valeur obtenue ne descende pas sous `min` ni ne passe `max`,
+ *  sans ramener une `base` déjà au-delà (`malusAuPlancher`). LDB 51 l.33 ; VDM 11 l.418 ; VDM 09 l.499 */
+export function modEntreBornes(mod: number, { min, max }: { min?: number; max?: number }, base: number): number {
+  if (mod < 0) return min === undefined ? mod : malusAuPlancher(mod, min, base);
+  return max === undefined ? mod : Math.max(0, Math.min(mod, max - base));
+}
+
 /** Bonus de Caractéristique = chiffre des dizaines (ex. 37 → 3). */
 export function bonus(value: number): number {
   return Math.floor(value / 10);
@@ -130,6 +137,12 @@ function charRetenue(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => bo
 /** Valeur effective d'une Caractéristique : tous les effets actifs (`charRetenue`). */
 export function effectiveChar(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
   return charRetenue(c, key, () => true, cat, passiveMods(c, cat));
+}
+
+/** La Caractéristique `key` de `c` sans les effets actifs du pool de non-cumul `pool` : celle qu'un modificateur de ce pool
+ *  vient changer. LDB 46 l.119 */
+export function caracHorsDuPool(c: Combatant, key: CharKey, pool: string | undefined, cat: Catalogue): number {
+  return charRetenue(c, key, (e) => pool === undefined || effectPool(e, cat) !== pool, cat, passiveMods(c, cat));
 }
 
 /** Part PASSIVE du Bonus de Force de `c` : Σ des passifs `sbBonus`. LDB 21 l.33 */

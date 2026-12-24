@@ -192,6 +192,11 @@ export const contexteDeTestSchema = enumNomme({
   froid: 'pour résister au froid',
   oppose: 'dans un Test opposé',
   mendicite: 'en mendiant',
+  influence: 'pour résister au Charme ou à l’Intimidation',
+  localiser: 'pour localiser quelqu’un',
+  entrave: 'pour éviter une entrave',
+  frenesie: 'pour entrer en Frénésie',
+  secondeVue: 'pour percevoir la magie par la Seconde vue',
 } satisfies Record<ContexteDeTest, string>);
 
 /** L'issue d'un Test que lit une bande de DR. MDG 15 l.274-286 ; HEPG 51 l.197-208 */

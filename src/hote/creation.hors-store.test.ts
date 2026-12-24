@@ -148,7 +148,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     const parId = (id: string) => page.elements.find((e) => e.id === id);
     expect([page.nom, (parId('constellation') as Ligne).texte, parId('ciel')]).toEqual([dataLabel(simple.label), simple.signe, { type: 'fond', id: 'ciel', fond: simple.id }]);
     expect((parId('attributs') as Entite).elements.map((a) => [(a as Puce).libelle, (a as Puce).valeur]))
-      .toEqual(simple.ops!.flatMap((op) => (op.op === 'charMod' ? [[charAbr(op.characteristic), avecSigne(op.mod)]] : [])));
+      .toEqual(simple.ops!.flatMap((op) => (op.op === 'charMod' ? [[charAbr(op.characteristic), avecSigne(op.mod as number)]] : [])));
   });
 
   it('la relance de carrière : deux jets de plus pour leurs PX, puis « Relancer » sans gain', () => {

@@ -39,7 +39,7 @@ import { malusDeLaLigne, type RollLineParts } from './ligneDeJet';
 import { prendreLUsageDeSeance } from '../engine/usagesDeSeance';
 import { availableResistance, resistanceImproves, type MenaceId } from '../engine/menace';
 import { consommerLaRelance, freeRerollOf, relanceGratuite } from '../engine/activeFlags';
-import { finDEffet } from '../engine/conditions';
+import { finDEffet, modificateurAuChoix, removeActiveEffects } from '../engine/conditions';
 import type { DiceSpec } from '../engine/dice';
 import { touchActors } from './combatOrParty';
 import { journaliser } from './combatLog';
@@ -239,6 +239,9 @@ export interface PendingBase {
   /** Le Test se joue sans modificateur négatif, posé par `jouerSansMalus` avant le jet : il vaut pour chaque jet du porteur
    *  de ce Test, relances comprises, et meurt avec lui. CRB 021 l.652 */
   sansMalus?: true;
+  /** Le bonus qu'un effet laissait au choix du porteur, posé par `jouerLeModificateur` avant le jet : il vaut pour chaque jet du
+   *  porteur de ce Test, relances comprises, et meurt avec lui. PDTC 27 l.363 */
+  modificateurJoue?: LigneDeSource;
   /** Le jet posé a pris le DR du Chef de guerre en vue (`chefDeGuerreRound`) : le jet qui le remplace le lui rend. LDB 10 l.1085 */
   chefDeGuerrePris?: true;
   /** Réussite forcée, posée par `forcerLaReussite`, qui ouvre `imposerLeResultat`. LDB 17 l.68 ; CRB 025 l.32 */
@@ -501,8 +504,12 @@ export interface RollFlowHandlers {
   /** Joue le Test du slot sans aucun modificateur négatif : l'usage de séance d'un Talent, avant le jet, sous
    *  `fermetureDuSansMalus`. CRB 021 l.652 */
   jouerSansMalus: (get: Get, set: Set, pid?: string) => void;
-  /** Le porteur et la source de la levée prise sur le slot `pid`, que comptera son dé à venir ; `null` sans elle. */
-  leveeEnAttente: (get: Get<Jeu & Partial<CatalogueDeLaPartie>>, pid?: string) => { porteur: string; source: LigneDeSource | null } | null;
+  /** Joue au Test du slot le bonus qu'un effet laisse au choix de son porteur (`modificateurAuChoix`), avant le jet, sous
+   *  `fermetureDuModificateur`. PDTC 27 l.363 */
+  jouerLeModificateur: (get: Get, set: Set, pid?: string) => void;
+  /** Le porteur du slot `pid` et les sources qu'il y a prises avant le jet, levée des malus et bonus joué, que comptera son dé
+   *  à venir ; `null` sans elles. */
+  prisesEnAttente: (get: Get<Jeu & Partial<CatalogueDeLaPartie>>, pid?: string) => { porteur: string; sources: LigneDeSource[] } | null;
   relancer: (get: Get, set: Set, pid?: string) => void;
   ajouterUnDR: (get: Get, set: Set, pid?: string) => void;
   /** Résilience (LDB 17 l.68). Avant le jet, `auJet` encadre le geste pré-jet (`creerVerbesDeJet`) : `forcer` se passe
@@ -821,14 +828,15 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     return malusDeLaLigne({ mods, modsDR, difficultyParts, difficultyCombined, difficulty: difficulty ?? range.difficulty ?? (p as P & LigneRangee).difficulty }, catalogueDu(s));
   };
   /** Joue `fn`, un jet du slot, sous ce que son porteur a pris avant le jet, posé sur ses seuls jets : l'Avantage acheté
-   *  (`avantageAchete`), la levée des malus (`sansMalus`). CRB 025 l.9-10 ; CRB 024 l.52-54 ; CRB 021 l.652 */
+   *  (`avantageAchete`), la levée des malus (`sansMalus`), le bonus joué (`modificateurJoue`). CRB 025 l.9-10 ; CRB 024 l.52-54 ; CRB 021 l.652 ; PDTC 27 l.363 */
   const sousLesPrises = <T>(s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, p: P, get: Get, fn: () => T): T => {
-    const porteur = slot.avantageAchete || slot.sansMalus ? spec.actor(s, slot, p) : undefined;
+    const porteur = slot.avantageAchete || slot.sansMalus || slot.modificateurJoue ? spec.actor(s, slot, p) : undefined;
     if (!porteur) return fn();
     const cat = catalogueDu(s);
     const sansMalus = (): T => (slot.sansMalus
       ? avecLaSourceDuPorteur(porteur.id, (jet, cible) => leveeDuJet(porteur, { ...jet, malus: jet.malus ?? malusDuSlot(s, slot, porteur, p, get) }, cible, cat), fn) : fn());
-    return slot.avantageAchete ? avecLaSourceDuPorteur(porteur.id, sourceDeLAvantageAchete(cat), sansMalus) : sansMalus();
+    const modificateur = (): T => (slot.modificateurJoue ? avecLaSourceDuPorteur(porteur.id, slot.modificateurJoue, sansMalus) : sansMalus());
+    return slot.avantageAchete ? avecLaSourceDuPorteur(porteur.id, sourceDeLAvantageAchete(cat), modificateur) : modificateur();
   };
   /** Joue `fn`, un jet du slot de `actor`, et rend son patch : le jet qu'il remplace rend le DR du Chef de guerre en vue qu'il
    *  avait pris, le neuf le prend à son tour s'il réussit (`chefDeGuerrePris`). LDB 10 l.1085 */
@@ -980,6 +988,15 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     const jet = jetAVenir(s, slot, actor, p, get);
     return jet && subitUnMalus(s, actor, jet, null) ? null : 'sansMalusALever';
   };
+  /** Fenêtre UNIQUE de `jouerLeModificateur`, lue par le verbe et par `fermetures`. PDTC 27 l.363 */
+  const fermetureDuModificateur = (s: Jeu & Partial<CatalogueDeLaPartie>, p: P, slot: Slot, actor: Combatant | undefined): FermetureDuJet | null => {
+    if (!actor) return 'sansActeur';
+    if (slot.modificateurJoue) return 'dejaPris';
+    const jet = jetDuDe(s, slot, actor, p);
+    if (!jet || !modificateurAuChoix(actor, jet, catalogueDu(s))) return 'nonOffert';
+    if (spec.jetImpose?.(slot)) return 'jetImpose';
+    return spec.rolled(slot, s) ? 'jetLance' : null;
+  };
   /** Le flux offre « +1 DR » sur ce slot (lentille, ou `bonus` sans garde ou dont la garde l'admet). */
   const bonusOffert = (slot: Slot): boolean => !!L || (!!spec.bonus && (!spec.bonus.guard || spec.bonus.guard(slot)));
   /** Force le slot `pid` par la Résilience, sans juger sa fenêtre : son appelant l'a jugée (`fermetureDuForcage`). Vrai
@@ -1033,6 +1050,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         lancer: fenetre ? (jetPose(p, s) ? 'jetLance' : null) : fermetureDuLancer(rolled),
         gagnerUnAvantage: fige(fermetureDeLAchat(s, p, slot, actor)),
         jouerSansMalus: fige(fermetureDuSansMalus(s, get as Get, p, slot, actor)),
+        jouerLeModificateur: fige(fermetureDuModificateur(s, p, slot, actor)),
         relancer: fige(impose ? 'jetImpose' : parActeur(() => fermetureDeLaRelance(vue, faits))),
         ajouterUnDR: fige(parActeur(() => fermetureDuBonus(vue, faits) ?? (bonusOffert(slot) ? null : 'nonOffert'))),
         pactiser: fige(impose ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits))),
@@ -1115,12 +1133,25 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       loc.commit({ sansMalus: true } as Partial<Slot>, { touch: true, depense: () => prendreLUsageDeSeance(actor, de) });
       journaliser(get, set, [entreeDUsage(actor, de)], 'information', { actorId: actor.id });
     },
-    leveeEnAttente(get, pid) {
+    jouerLeModificateur(get, set, pid) {
+      const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
+      const loc = locate(set, get, p, pid); if (!loc) return;
+      const actor = spec.actor(s, loc.slot, p);
+      const fermee = fermetureDuModificateur(s, p, loc.slot, actor);
+      if (fermee || !actor) { refuserGesteDuSiege(get, set, { motif: 'jetFerme', fermeture: fermee ?? 'sansActeur' }); return; }
+      const jet = garanti(jetDuDe(s, loc.slot, actor, p), actor.id, 'Test du bonus joué');
+      const { effet, source } = garanti(modificateurAuChoix(actor, jet, s.catalogue), actor.id, 'bonus au choix du porteur');
+      const portes: Applique = [];
+      loc.commit({ modificateurJoue: source } as Partial<Slot>, { touch: true, depense: () => removeActiveEffects(actor, (e) => e === effet, portes, s.catalogue) });
+      get().ecrireAuJournal([finDEffet(actor, effet), ...portes]);
+    },
+    prisesEnAttente(get, pid) {
       const s = get(); const p = pendingOf(s); if (!p) return null;
       const slot = spec.multi ? slotDe(p, s, pid) : p as unknown as Slot;
-      const actor = slot?.sansMalus && !spec.rolled(slot, s) ? spec.actor(s, slot, p) : undefined;
+      const actor = (slot?.sansMalus || slot?.modificateurJoue) && !spec.rolled(slot, s) ? spec.actor(s, slot, p) : undefined;
       const jet = slot && actor && jetAVenir(s, slot, actor, p, get as Get);
-      return jet ? { porteur: actor!.id, source: leveeDuJet(actor!, jet, cibleDuTest(0), catalogueDu(s)) } : null;
+      const levee = jet && slot.sansMalus ? leveeDuJet(actor!, jet, cibleDuTest(0), catalogueDu(s)) : null;
+      return jet ? { porteur: actor!.id, sources: [...(levee ? [levee] : []), ...(slot.modificateurJoue ? [slot.modificateurJoue] : [])] } : null;
     },
     relancer(get, set, pid) {
       const p = pendingInfluencable(get, set); const s = get(); if (!p) return;

@@ -777,8 +777,8 @@ const suspensionDeTalentsExecuteeSchema = z.union([
 ]);
 /** Exécuté (sort) : formule et échelle par DR, résolues en nombre à la pose (`applyOps`). LRCC 23 l.467 */
 const modDeMouvementExecuteSchema = nommerChamps(
-  z.strictObject({ op: z.literal('moveMod'), mod: formuleSansTirageSchema, perSL: perSLSchema.optional() }),
-  { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, perSL: { label: 'par DR' } },
+  z.strictObject({ op: z.literal('moveMod'), mod: formuleSansTirageSchema, perSL: perSLSchema.optional(), max: z.number().int().positive().optional() }),
+  { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, perSL: { label: 'par DR' }, max: { label: 'Mouvement au plus' } },
 );
 
 /** L'échéance qu'une op pose en donnée : ses Rounds, ou la fin du prochain Tour de son auteur ; aucune, celle de son
@@ -793,11 +793,18 @@ const uneSeuleEcheance = (o: { durationRounds?: unknown; durationMinutes?: unkno
   && !(o.jusquALaFinDuProchainTour && o.finDeRencontre);
 const ECHEANCE_UNIQUE = { path: ['jusquALaFinDuProchainTour'], message: 'Une op a une seule échéance ; celle au Turn finit avec la rencontre.' };
 
+/** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 07 l.439 */
+const AU_PROCHAIN = { prochain: 'au seul prochain jet de sa portée' } as const;
+const usageDeModificateurSchema = enumNomme(AU_PROCHAIN);
+/** Les usages d'un `testMod` : au prochain Test, ou à celui que son porteur choisit avant de le jeter. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21 */
+export const usageDeTestModSchema = enumNomme({ ...AU_PROCHAIN, auChoix: 'à un jet de sa portée, au choix du porteur' });
+
 /** Les bornes d'un `testMod` : les Groupes s'y nomment ou s'y lisent à l'événement, `psych` n'y borne que le contexte `psych`,
  *  un terrain que le DR. LDB 09 l.126 ; CRB 115 l.292 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 */
 const verifierLeModDeTest = z.superRefine<Record<string, unknown>>((o, ctx) => {
   const refuser = (champ: string, message: string) => ctx.addIssue({ code: 'custom', path: [champ], message });
   if (o.groupes && o.groupesAdverses) refuser('groupesAdverses', '`groupes` nomme les Groupes visés, `groupesAdverses` les lit à l’événement : l’un ou l’autre');
+  if (o.usage === 'auChoix' && o.unite !== undefined && o.unite !== 'dr') refuser('usage', '`auChoix` se joue en pourcentage ou en DR');
   if (o.duBras && o.unite !== 'dr') refuser('duBras', '`duBras` borne un `testMod` en DR');
   if (o.terrain && o.unite !== 'dr') refuser('terrain', '`terrain` borne un `testMod` en DR');
   if (!uneSeuleEcheance(o as Parameters<typeof uneSeuleEcheance>[0])) ctx.addIssue({ code: 'custom', ...ECHEANCE_UNIQUE });
@@ -1242,7 +1249,7 @@ const DECLARATIONS_D_OPS = {
     quoi: listeSansCle(z.array(enumNomme({ invisible: 'les corps invisibles', illusion: 'les illusions', fumee: 'la fumée' })).min(1)),
     groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
     test: testDeReperageSchema.optional(),
-  }), { op: { label: "opération" }, quoi: { label: "voit à travers" }, groupes: { label: "seulement ces Groupes" }, test: { label: "au prix d’un Test" } }),
+  }), { op: { label: "opération" }, quoi: { label: "voit à travers" }, groupes: { label: "seulement ces Groupes", texte: { regime: "technique" } }, test: { label: "au prix d’un Test" } }),
   /** VDM 08 l.259-272 */
   revele: nommerChamps(z.strictObject({ op: z.literal('revele') }), { op: { label: "opération" } }),
   teamCommander: nommerChamps(z.strictObject({
@@ -1317,18 +1324,20 @@ const DECLARATIONS_D_OPS = {
     perSL: perSLSchema.optional(),
     align: chaosAlignSchema.optional(),
   }), { op: { label: "opération"  }, amount: { label: "quantité" }, perSL: { label: "par DR" }, align: { label: "Puissance du Chaos"  } }),
-  /** `min` : plancher d'une perte de mutation (EDO 11 l.190), réservé au `passive` de mutation —
-   *  seul `attachMutation` le résout (`engine/corruption.ts`). */
+  /** `min` et `max` : le plancher et le plafond de la valeur obtenue, résolus en delta à la pose (`modEntreBornes`,
+   *  `engine/characteristics.ts`), réservés au `passive` de mutation (`min`) et aux effets d'un Sort. EDO 11 l.190 ;
+   *  LDB 51 l.33 ; VDM 11 l.418 */
   charMod: declarerPayload({
     op: z.literal('charMod'),
     characteristic: charKeySchema,
-    mod: z.number(),
+    mod: formulaSchema,
     min: reserve(z.number().optional()),
+    max: reserve(z.number().optional()),
     durationRounds: formulaSchema.optional(),
     durationMinutes: formulaSchema.optional(),
     durationHours: formulaSchema.optional(),
     pourLaProchaineAventure: champsDuModExecute.pourLaProchaineAventure,
-  }, { op: { label: "opération" }, characteristic: { label: "caractéristique" }, mod: { label: "modificateur" }, min: { label: "minimum" }, durationRounds: { label: 'durée en Rounds' }, durationMinutes: { label: 'durée en minutes' }, durationHours: { label: 'durée en heures' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  }, { op: { label: "opération" }, characteristic: { label: "caractéristique" }, mod: { label: "modificateur", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, min: { label: "minimum" }, max: { label: "maximum" }, durationRounds: { label: 'durée en Rounds' }, durationMinutes: { label: 'durée en minutes' }, durationHours: { label: 'durée en heures' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   corruptionExposure: nommerChamps(z.strictObject({
     op: z.literal('corruptionExposure'),
     level: exposureLevelSchema.optional(),
@@ -2583,7 +2592,7 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, talents: { label: 'Talents' }, pxParConnu: { label: 'PX par Talent connu' }, inclus: { label: 'Talents déjà comptés' } }),
   /** `enPlus` : ce nombre de niveaux s'ajoute au Talent que le porteur possède, sans l'octroyer ni compter à son Maxi, le
    *  plus haut seul. LSS 41 l.77 ; LSS 50 l.47 */
-  grantTalent: declarerPayload({ op: z.literal('grantTalent'), talent: aChoix('talent'), jusquALaFinDuTourDuPorteur: z.literal(true).optional(), enPlus: z.number().int().min(1).optional(), ...champsDuModExecute }, { op: { label: "opération" }, talent: { label: 'Talent' }, jusquALaFinDuTourDuPorteur: { label: 'jusqu’à la fin du Tour du porteur' }, enPlus: { label: 'niveaux ajoutés au Talent possédé' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  grantTalent: declarerPayload({ op: z.literal('grantTalent'), talent: aChoix('talent'), jusquALaFinDuTourDuPorteur: z.literal(true).optional(), enPlus: formulaSchema.optional(), ...champsDuModExecute }, { op: { label: "opération" }, talent: { label: 'Talent' }, jusquALaFinDuTourDuPorteur: { label: 'jusqu’à la fin du Tour du porteur' }, enPlus: { label: 'niveaux ajoutés au Talent possédé', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   suppressTalents: suspensionDeTalentsExecuteeSchema,
   deityBan: nommerChamps(z.strictObject({ op: z.literal('deityBan'), durationDays: formulaSchema }), { op: { label: "opération" }, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   prayerForAction: nommerChamps(z.strictObject({ op: z.literal('prayerForAction'), durationRounds: formulaSchema }), { op: { label: "opération" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
@@ -2729,7 +2738,7 @@ const DECLARATIONS_D_OPS = {
   }),
   testMod: declarerPayload({
     op: z.literal('testMod'),
-    amount: z.number(),
+    amount: formulaSchema,
     characteristic: charKeySchema.optional(),
     movementOnly: z.boolean().optional(),
     sense: senseSchema.optional(),
@@ -2759,13 +2768,20 @@ const DECLARATIONS_D_OPS = {
     domains: refs('domain', { min: 1 }).optional(),
     /** Tout Test hors de ce contexte. HEPG 16 l.42 */
     saufContexte: contexteDeTestSchema.optional(),
+    /** La Condition jugée au Test, sur le testeur et l'autre partie (`contexteDuTesteur`, `engine/skills.ts`). VDM 08 l.548 ;
+     *  ADE3 34 l.55 */
+    quand: z.lazy((): z.ZodType<ConditionDuTest> => conditionDuTestSchema).optional(),
+    /** Il s'éteint au premier Test de sa portée que son porteur jette (`prochainsConsommes`), ou à celui où il le joue
+     *  (`modificateurAuChoix`, `engine/conditions.ts`).
+     *  VDM 05 l.435 ; VDM 07 l.341, l.439 */
+    usage: usageDeTestModSchema.optional(),
     /** L'effet durable qui le porte : une seule pose à la fois. MSRC 04 l.211 */
     effet: effetDurableSchema.optional(),
     durationMinutes: formulaSchema.optional(),
     durationDays: formulaSchema.optional(),
     ...champsDuModExecute,
     ...CHAMPS_D_ECHEANCE,
-  }, { ...META_D_ECHEANCE, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, contexte: { label: "contexte du Test", hint: "Absent : tout Test" }, psych: { label: "Traits Psychologiques résistés", hint: "Absent : tout Trait Psychologique", texte: { regime: "technique" } }, op: { label: "opération"  }, amount: { label: "quantité" }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, terrain: { label: "dans le terrain" }, groupes: { label: "envers les groupes", texte: { regime: "technique" } }, groupesAdverses: { label: "envers les Groupes des adversaires en présence" }, domains: { label: "Domaines du lancement", hint: "Absents : tout Domaine", texte: { regime: "technique" } }, saufContexte: { label: "sauf dans le contexte", hint: "Exclusif du contexte" }, menace: { label: "menace résistée", hint: "Absente : tout Test", texte: { regime: "technique" } }, effet: { label: "effet durable" }, durationDays: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }, verifierLeModDeTest),
+  }, { ...META_D_ECHEANCE, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, contexte: { label: "contexte du Test", hint: "Absent : tout Test" }, psych: { label: "Traits Psychologiques résistés", hint: "Absent : tout Trait Psychologique", texte: { regime: "technique" } }, op: { label: "opération"  }, amount: { label: "quantité", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, terrain: { label: "dans le terrain" }, groupes: { label: "envers les groupes", texte: { regime: "technique" } }, groupesAdverses: { label: "envers les Groupes des adversaires en présence" }, domains: { label: "Domaines du lancement", hint: "Absents : tout Domaine", texte: { regime: "technique" } }, saufContexte: { label: "sauf dans le contexte", hint: "Exclusif du contexte" }, menace: { label: "menace résistée", hint: "Absente : tout Test", texte: { regime: "technique" } }, quand: { label: "quand", hint: "Absent : à tout Test de sa portée" }, usage: { label: "usage", hint: "Absent : à chaque Test de sa portée" }, effet: { label: "effet durable" }, durationDays: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }, verifierLeModDeTest),
   incomingAttackMod: nommerChamps(z.strictObject({
     op: z.literal('incomingAttackMod'),
     mode: porteeDAssautSchema,
@@ -2776,15 +2792,18 @@ const DECLARATIONS_D_OPS = {
     saufAttaquant: refDEtatSchema.optional(),
     /** CRB 041 l.25 */
     vs: enumNomme({ source: 'la source de l’affliction' }).optional(),
+    /** VDM 07 l.439 */
+    usage: usageDeModificateurSchema.optional(),
     ...champsDuMilieu,
-  }), { ...META_DU_MILIEU, op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, flankRear: { label: "par le flanc ou par derrière" }, rangee: { label: "rangée de la table d’attaque", hint: "Comptée une fois avec la même rangée du Test" }, saufAttaquant: { label: "sauf contre un attaquant qui porte" }, vs: { label: "attaquant admis", hint: "Absent : tout attaquant" } }),
+  }), { ...META_DU_MILIEU, op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, flankRear: { label: "par le flanc ou par derrière" }, rangee: { label: "rangée de la table d’attaque", hint: "Comptée une fois avec la même rangée du Test" }, saufAttaquant: { label: "sauf contre un attaquant qui porte" }, vs: { label: "attaquant admis", hint: "Absent : tout attaquant" }, usage: { label: "usage", hint: "Absent : à chaque attaque" } }),
   incomingTestMod: nommerChamps(z.strictObject({
     op: z.literal('incomingTestMod'),
-    skills: listeSansCle(z.array(refOuSpec('skill')).min(1)),
+    skills: listeSansCle(z.array(refOuSpec('skill')).min(1)).optional(),
     amount: z.number(),
+    unite: enumNomme({ dr: 'en DR' }).optional(),
     contexte: contexteDeTestSchema.optional(),
     ...champsDuMilieu,
-  }), { ...META_DU_MILIEU, op: { label: "opération" }, skills: { label: "Compétences de l’adversaire" }, amount: { label: "quantité" }, contexte: { label: "contexte du Test", hint: "Absent : tout Test" } }),
+  }), { ...META_DU_MILIEU, op: { label: "opération" }, skills: { label: "Compétences de l’adversaire", hint: "Absentes : tout Test" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, contexte: { label: "contexte du Test", hint: "Absent : tout Test" } }),
   castWard: nommerChamps(z.strictObject({
     op: z.literal('castWard'),
     radius: formulaSchema,
@@ -3218,6 +3237,10 @@ type ModDesBlessures = Extract<SortiesDOps<Regimes>['attrMod'], { attr: 'wounds'
 type ChargePassiveDesBlessures = z.output<typeof modDesBlessuresPassifSchema>;
 type ModPassifDesBlessures = ChargePassiveDesBlessures & { auTotal?: never };
 type ModDeMouvementPassif = z.output<typeof modDeMouvementPassifSchema>;
+/** L'op `O` d'une liste passive : ses quantités en nombre (`QUANTITES_FIGEES`). */
+type AQuantiteFigee<O> = O extends { op: infer N extends OpAQuantiteFigee }
+  ? { [K in keyof O]: K extends keyof (typeof QUANTITES_FIGEES)[N] ? Extract<O[K], number | undefined> : O[K] }
+  : O;
 type SuspensionDeTalentsPassive = z.output<typeof suspensionDeTalentsPassiveSchema> & { durationDays?: never };
 type ChargesAScission = ModDesBlessures | SortiesDOps<Regimes>['moveMod'] | SortiesDOps<Regimes>['suppressTalents'];
 /** Les charges que seule une feuille de scène joue : aucun passif (`gameOpPassif`) ni aucune liste d'auteur hors des
@@ -3226,7 +3249,7 @@ type ChargesDeScene = { op: NomsDesClasses['opsDuNavire' | 'attaquesSubies'] };
 /** Les charges qu'aucune liste passive ne porte, à tout régime (`construire`) : celles de scène, l'op différée et la
  *  zone. #5663 #5676 */
 type ChargesHorsDesPassifs = ChargesDeScene | { op: NomsDesClasses['opsDifferees' | 'zones'] };
-export type OpPassive = FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHorsDesPassifs>, false> | ChargePsyExecutee | ModPassifDesBlessures | ModDeMouvementPassif | SuspensionDeTalentsPassive;
+export type OpPassive = AQuantiteFigee<FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHorsDesPassifs>, false>> | ChargePsyExecutee | ModPassifDesBlessures | ModDeMouvementPassif | SuspensionDeTalentsPassive;
 
 /** L'op d'auteur de la feuille de scène, des Flows que `runFlow` joue et des listes qu'une feuille du navire joue en
  *  place : toutes les charges, hors des marqueurs de combat qu'aucune famille d'auteur n'admet. Hors d'elles
@@ -3242,7 +3265,7 @@ type GameOpDesHerosVisesAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScen
 /** L'op d'auteur de toute autre liste hors des familles de scène : aucune op du monde. #5676 */
 type GameOpAuteur = Exclude<GameOpDesHerosVisesAuteur, { op: NomsDesClasses['opsDesHerosVises'] }>;
 /** La liste passive de la famille fermée (`passifsDe()`) : aucune classe à chemin restreint. */
-type PassifAuteur = Exclude<GameOpAuteur, ChargesAScission | { op: OpsRefusees<Record<never, never>> }> | ChargePassiveDesBlessures | ModDeMouvementPassif;
+type PassifAuteur = AQuantiteFigee<Exclude<GameOpAuteur, ChargesAScission | { op: OpsRefusees<Record<never, never>> }>> | ChargePassiveDesBlessures | ModDeMouvementPassif;
 type SchemaDeFeuilleAuteur = ReturnType<typeof effetDOperations<z.ZodType<GameOpAuteur>>>;
 type FeuilleAuteur = z.output<SchemaDeFeuilleAuteur>;
 type FlowAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
@@ -3574,7 +3597,7 @@ export const relationOrCampSchema = enumNomme({
 
 /** Donnée FIXE d'un acteur, comparable par la Condition `compare` (`ActorField`, `engine/flowCore`).
  *  UNE instance pour les deux côtés de la comparaison (sujet et valeur). */
-export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption' });
+export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or' });
 
 /** QUANTIFICATEUR sur le groupe des héros (`partyDead`/`skill`/`career`/`species`/`status`) — déclaré
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
@@ -3618,9 +3641,11 @@ export const ecartDeStatutSchema = enumNomme({ echelon: 'en Échelons, de −2 �
 export type EcartDeStatut = z.output<typeof ecartDeStatutSchema>;
 
 const charRefSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" } });
+/** L'État dont une comparaison lit les pions, ou ceux dont elle lit la somme, tous sous une liste vide. LDB 43 l.42 ; PDTC 27 l.91 */
+const etatsComptesSchema = z.union([variante('Un État', idDe('etat')), variante('Plusieurs États', listeSansCle(z.array(idDe('etat'))))]);
 const compareSubjectSchema = z.union([
   nommerChamps(z.strictObject({ who: actorRefSchema, field: actorFieldSchema }), { who: { label: "acteur"  }, field: { label: "champ"  } }),
-  nommerChamps(z.strictObject({ who: actorRefSchema, condition: idDe('etat') }), { who: { label: "acteur"  }, condition: { label: "condition" , texte: { regime: "technique"} } }),
+  nommerChamps(z.strictObject({ who: actorRefSchema, condition: etatsComptesSchema }), { who: { label: "acteur"  }, condition: { label: "condition" , hint: "Plusieurs : leur somme ; liste vide : tous les États", texte: { regime: "technique"} } }),
   charRefSchema,
   nommerChamps(z.strictObject({ who: actorRefSchema, skill: ref('skill') }), { who: { label: "acteur" }, skill: { label: "compétence" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, dosesDuJour: ref('trapping') }), { who: { label: "acteur" }, dosesDuJour: { label: "doses prises ce jour" } }),
@@ -3639,7 +3664,7 @@ const compareValueSchema = z.union([
     field: actorFieldSchema,
     factor: z.number().optional(),
   }), { who: { label: "acteur"  }, field: { label: "champ"  }, factor: { label: "facteur" } }),
-  nommerChamps(z.strictObject({ who: actorRefSchema, condition: idDe('etat'), factor: z.number().optional() }), { who: { label: "acteur"  }, condition: { label: "condition" , texte: { regime: "technique"} }, factor: { label: "facteur" } }),
+  nommerChamps(z.strictObject({ who: actorRefSchema, condition: etatsComptesSchema, factor: z.number().optional() }), { who: { label: "acteur"  }, condition: { label: "condition" , hint: "Plusieurs : leur somme ; liste vide : tous les États", texte: { regime: "technique"} }, factor: { label: "facteur" } }),
   valeurDeCaracteristiqueSchema,
   variante('Valeur liée', nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: "valeur liée", texte: { regime: "technique" } } })),
 ]);
@@ -3859,7 +3884,13 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Est un personnage joueur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('personnageJoueur'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.personnageJoueur')),
     // CRB 115 l.136, l.308 ; LDB 85 l.179
     variante('Immunisé à la Psychologie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('immunitePsychologique'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.immunitePsychologique')),
-    variante('L’interlocuteur est de l’un des Groupes', reservee('interlocuteur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('interlocuteur'), groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }) }), { kind: { label: "type" }, groupes: { label: "groupes", texte: { regime: "technique" } } }), 'conditionDe', 'condition.interlocuteur'))),
+    variante('L’interlocuteur est de l’un des Groupes, ou celui que le Sort vise', reservee('interlocuteur', marquerProduit(nommerChamps(z.strictObject({
+      kind: z.literal('interlocuteur'), groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
+      /** La cible du Sort, dont l'id se fige à la pose (`figerLaCible`, `engine/ops.ts`). VDM 08 l.548 */
+      cibleDuSort: z.union([variante('La cible du Sort', z.literal(true)), variante('Son id', z.string())]).optional(),
+    }).superRefine((c, ctx) => {
+      if ((c.groupes === undefined) === (c.cibleDuSort === undefined)) ctx.addIssue({ code: 'custom', path: ['groupes'], message: 'interlocuteur : exactement l’un de `groupes` et `cibleDuSort`.' });
+    }), { kind: { label: "type" }, groupes: { label: "groupes", texte: { regime: "technique" } }, cibleDuSort: { label: "celui que le Sort vise", texte: { regime: "technique" } } }), 'conditionDe', 'condition.interlocuteur'))),
     variante('Écart de Statut avec l’interlocuteur', reservee('ecartAvecLInterlocuteur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ecartAvecLInterlocuteur'), ecart: ecartDeStatutSchema, op: compareOpSchema, value: z.number().int() }), { kind: { label: "type" }, ecart: { label: "écart du testeur" }, op: { label: "opération" }, value: { label: "valeur" } }), 'conditionDe', 'condition.ecartAvecLInterlocuteur'))),
     variante('Cible de l’affliction en vue (psychologie)', reservee('cibleEnVue', conditionCibleEnVueSchema)),
     variante('Environnement de la scène', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('environnement'), est: environnementDeSceneSchema }), { kind: { label: "type" }, est: { label: "environnement" } }), 'conditionDe', 'condition.environnement')),
@@ -4141,7 +4172,8 @@ const champsDuModificateur = { mod: formuleSansTirageSchema, label: z.string().m
 const metaDuModificateur = { when: { label: "condition" }, mod: { label: "modificateur", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, label: { label: "nom", texte: { regime: "designation" } } } as const;
 const modificateurSchema = nommerChamps(z.strictObject({ when: conditionSchema.optional(), ...champsDuModificateur }), metaDuModificateur);
 /** La Condition jugée au montage d'un Test, qui peut lire son interlocuteur. LDB 08 l.57-83 */
-export const conditionDuTestSchema = conditionDe({ 'condition.interlocuteur': 'admis', 'condition.ecartAvecLInterlocuteur': 'admis' });
+export type ConditionDuTest = ConditionDans<'interlocuteur' | 'ecartAvecLInterlocuteur'>;
+export const conditionDuTestSchema: z.ZodType<ConditionDuTest> = conditionDe({ 'condition.interlocuteur': 'admis', 'condition.ecartAvecLInterlocuteur': 'admis' });
 const modificateurDuTestSchema = nommerChamps(z.strictObject({
   when: conditionDuTestSchema.optional(),
   ...champsDuModificateur,
@@ -5162,6 +5194,26 @@ type DeclarationAuRegime<K, D, R> = K extends keyof typeof OPS_AU_REGIME_DU_NAVI
   : D;
 type CatalogueDePayloads<D, R> = { [K in keyof D & string]: SchemaAuRegime<K, DeclarationAuRegime<K, D[K], R>, R> };
 
+/** Les quantités qu'une op exécutée résout à la pose et qu'un passif porte déjà en nombre, comme `moveMod`
+ *  (`modDeMouvementPassifSchema`). LDB 46 l.119 ; LRCC 23 l.467 */
+const QUANTITES_FIGEES = {
+  testMod: { amount: z.number() },
+  charMod: { mod: z.number() },
+  grantTalent: { enPlus: z.number().int().min(1) },
+} as const;
+type OpAQuantiteFigee = keyof typeof QUANTITES_FIGEES;
+const OPS_A_QUANTITE_FIGEE = ['testMod', 'charMod', 'grantTalent'] as const satisfies readonly OpAQuantiteFigee[];
+
+/** Le payload construit `noeud` de l'op `op` tel que le porte une liste passive : un CLONE (`payloadAuPeche`) dont les
+ *  quantités sont des nombres (`QUANTITES_FIGEES`). */
+function payloadFige<T extends z.ZodType>(noeud: T, op: OpAQuantiteFigee): T {
+  if (!(noeud instanceof z.ZodObject)) return noeud;
+  const figees: Readonly<Record<string, z.ZodType>> = QUANTITES_FIGEES[op];
+  const shape: z.ZodRawShape = Object.fromEntries(Object.entries(noeud.shape).map(([champ, v]) =>
+    [champ, !figees[champ] ? v : v instanceof z.ZodOptional ? figees[champ].optional() : figees[champ]]));
+  return marquerProduit(noeud.clone(z.util.mergeDefs({ ...defDe(noeud) }, { shape }), { parent: true }), 'payloadsDe', op);
+}
+
 /** Construit la charge stricte à partir de la forme et des métas sélectionnées dans la même déclaration. */
 function payloadStrict(
   declaration: PayloadDeclare,
@@ -5580,8 +5632,8 @@ const estDeLaFamille = (regimes: Regimes, famille: Regimes): boolean =>
 function construire<R extends Regimes>(regimes: R) {
   const opDefs = payloadsDe(regimes);
   const condition = conditionDe(regimes);
-  const { attrMod: _blessures, moveMod: _mouvement, suppressTalents: _suspension, ...autresOps } = opDefs;
-  const commun = { particulieres: ['attrMod', 'moveMod', 'suppressTalents'], ...unionDesOps(autresOps, regimes) } as const;
+  const { attrMod: _blessures, moveMod: _mouvement, suppressTalents: _suspension, testMod: _test, charMod: _carac, grantTalent: _talent, ...autresOps } = opDefs;
+  const commun = { particulieres: ['attrMod', 'moveMod', 'suppressTalents', ...OPS_A_QUANTITE_FIGEE], ...unionDesOps(autresOps, regimes) } as const;
   const { schema: gameOp } = unionDesOps(opDefs, regimes, commun);
   const attrModPassif = regimes.formule === 'peche' ? payloadAuPeche(modDAttributPassifSchema, 'attrMod') : modDAttributPassifSchema;
   nommerNoeud(attrModPassif, { label: OP_LABEL.attrMod }).register(diagnosticsDeCharge, { cleRefusee: cleRefuseeDuModPassif });
@@ -5590,10 +5642,13 @@ function construire<R extends Regimes>(regimes: R) {
   // régime. #5663 #5676
   const { opsDuNavire: _navire, attaquesSubies: _attaques, opsDifferees: _differees, zones: _zones, ...regimesDuPassif } = regimes;
   const { suppressTalents: _suspensionExecutee, ...opsDuPassif } = opDefs;
-  const chargesDuPassif = { ...opsDuPassif, attrMod: attrModPassif, moveMod: moveModPassif };
+  const chargesDuPassif = {
+    ...opsDuPassif, attrMod: attrModPassif, moveMod: moveModPassif,
+    testMod: payloadFige(opDefs.testMod, 'testMod'), charMod: payloadFige(opDefs.charMod, 'charMod'), grantTalent: payloadFige(opDefs.grantTalent, 'grantTalent'),
+  };
   const { schema: gameOpPassif } = regimes[SUSPENSIONS_PASSIVES] === 'admis'
     ? unionDesOps({ ...chargesDuPassif, suppressTalents: nommerNoeud(suspensionDeTalentsPassiveSchema, { label: OP_LABEL.suppressTalents }) }, regimesDuPassif, commun)
-    : unionDesOps(chargesDuPassif, regimesDuPassif, { ...commun, particulieres: ['attrMod', 'moveMod'] });
+    : unionDesOps(chargesDuPassif, regimesDuPassif, { ...commun, particulieres: ['attrMod', 'moveMod', ...OPS_A_QUANTITE_FIGEE] });
   const effectOp = effetDOperations(gameOp, regimes);
 
   // Coût LITTÉRAL, ou TEMPLATE `$indice` (`engine/indiceDeLInstance::INDICE_TEMPLATE`) — accepté AU PARSE
@@ -5733,7 +5788,7 @@ export function effetsDArmeDe<E extends z.ZodType>(effet: E, contexte: (porteur:
 /** Liste passive d'un porteur, lue par un collecteur de passifs (`passiveMods`, `weaponPassiveOps`, `navalPassiveOps`,
  *  passifs de maladie) : le marquage `auTotal` d'un `attrMod` de Blessures ne vit que sur le canal exécuté (`applyOps`,
  *  #3060), il est donc refusé ici. */
-type FormePassive<O> = O extends ChargesHorsDesPassifs ? never : O extends { op: 'attrMod'; attr: 'wounds' } ? Omit<O, 'auTotal'> : O extends { op: 'moveMod' } ? ModDeMouvementPassif : O extends { op: 'suppressTalents' } ? SuspensionDeTalentsPassive : O;
+type FormePassive<O> = O extends ChargesHorsDesPassifs ? never : O extends { op: 'attrMod'; attr: 'wounds' } ? Omit<O, 'auTotal'> : O extends { op: 'moveMod' } ? ModDeMouvementPassif : O extends { op: 'suppressTalents' } ? SuspensionDeTalentsPassive : AQuantiteFigee<O>;
 
 export function passifsDe(op?: undefined, catalogueSeul?: typeof OBJETS_DU_PROJET): z.ZodType<PassifAuteur[]>;
 export function passifsDe<O extends { op: string }>(op: z.ZodType<O>, catalogueSeul?: typeof OBJETS_DU_PROJET): z.ZodType<FormePassive<O>[]>;
@@ -5741,7 +5796,7 @@ export function passifsDe(op?: z.ZodType<{ op: string }>, catalogueSeul?: typeof
   const regimes = regimesDuNoeud(op);
   if (op && !regimes) throw new Error('Une liste passive attend les opérations d’une famille mécanique.');
   // Les charges imbriquées peuvent construire leur liste avant la famille fermée.
-  const liste = z.array(z.lazy(() => regimes ? mecaniqueDe(regimes).gameOpPassif : FERMEE.gameOpPassif));
+  const liste = z.array(z.lazy(() => (regimes ? mecaniqueDe(regimes).gameOpPassif : FERMEE.gameOpPassif) as z.ZodType<{ op: string }>));
   const passive = catalogueSeul ? ouvrirPortees(liste, [catalogueSeul], 'vide') : liste;
   REGIMES_DES_LISTES.set(passive, 'passive');
   return listeSansCle(passive);

@@ -40,6 +40,7 @@ import {
   isOutOfAction,
   type FaitsDeLaPose,
   cransPassifs,
+  drDesEffets,
 } from '../../engine/conditions';
 import {
   chanceInterdite,
@@ -373,11 +374,13 @@ export function surLeDRDuJeteur(ft: FlowTest): { surLeDR?: LigneDeDR[] } {
   return ft.bonusSL && !ft.opposed ? { surLeDR: [{ label: t('roll.bonusDeDR'), famille: 'jet', dr: ft.bonusSL, ref: ft.stake && regleDeLEnjeu(ft.stake) }] } : {};
 }
 
-/** Les crans de Difficulté des passifs de `c` (`cransPassifs`) à son Test `ft` jeté sans ligne : leur part à la cible et au
- *  DR. ADE II 04 l.160 */
-export function cransDuJetBrut(c: Combatant, ft: FlowTest, difficulty: Difficulty, cat: Catalogue): { value: number; dr: number } {
+/** Ce que les effets et les passifs de `c` ajoutent à son Test `ft` jeté sans ligne : les crans de Difficulté
+ *  (`cransPassifs`), leur part à la cible et au DR, et les DR des effets actifs (`drDesEffets`). ADE II 04 l.160 ;
+ *  CRB 024 l.58-63 */
+export function cransDuJetBrut(c: Combatant, ft: FlowTest & Pick<SujetContextualise, 'autrePartie'>, difficulty: Difficulty, cat: Catalogue): { value: number; dr: number } {
   const crans = cransPassifs(c, { skill: ft.skill?.id, characteristic: ft.characteristic, sense: ft.sense, contexte: ft.contexte }, difficulty, cat);
-  return { value: crans.reduce((s, l) => s + ('value' in l ? l.value : 0), 0), dr: crans.reduce((s, l) => s + ('dr' in l ? l.dr : 0), 0) };
+  const effets = drDesEffets(c, { ...contexteDesEtats(c, ft, ft.sense, cat), skill: ft.skill?.id }, cat);
+  return { value: crans.reduce((s, l) => s + ('value' in l ? l.value : 0), 0), dr: crans.reduce((s, l) => s + ('dr' in l ? l.dr : 0), sommeDesModificateursDR(effets)) };
 }
 /** Les Conditions des lignes « Tests » de Talent (`conditionsTenues`), exigées de qui monte une ligne déclenchée. CRB 021 l.340 */
 type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
@@ -533,7 +536,7 @@ export function frozenOpposedBatchStep(
     const { difficulty } = decision;
     participants.push({
       id: c.id, interactive: true, result: null, difficulty,
-      ...rollStep({ actor: c, test: decision.sujet, difficulty, whenHolds, surLaCible: incomingTestLines(attacker, decision.sujet, milieu, cat) }, cat),
+      ...rollStep({ actor: c, test: { ...decision.sujet, autrePartie: attacker.id }, difficulty, whenHolds, ...incomingTestLines(attacker, decision.sujet, milieu, cat) }, cat),
       ...contexteDuJet(decision.sujet),
       teste: designeGaranti(decision.sujet, ft.label ?? skillLabel),
     });
@@ -615,7 +618,7 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
       if (declare.trigger !== 'onRoundEnd' || declare.flow.kind !== 'test') continue;
       const eff = figerLEvenement(etat, c, declare);
       if (eff?.flow.kind !== 'test') continue;
-      const ft = avecLeContexteDEtat(eff.flow).test;
+      const ft = avecLeContexteDEtat(eff.flow, cat).test;
       if (!resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat }).joue) continue; // gate fermée (Brisé caché/Engagé ; pas en Frénésie) → pas d'étape
       if (eff.optional) {
         // « Vous pouvez… » : étape de CHOIX (applier générique `choixDeclenche`) — le Oui pousse le
@@ -876,7 +879,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // celui DÉCLARÉ par la donnée prime, sinon celui DÉRIVÉ de l'entité porteuse (#1262 V2 L6d).
   const { catalogue: cat } = ctx.get();
   const whenHolds = conditionsTenues(ctx.get());
-  const declare = withDerivedStake(avecLeContexteDEtat(node).test, ctx.opsCtx?.source, cat);
+  const declare = withDerivedStake(avecLeContexteDEtat(node, cat).test, ctx.opsCtx?.source, cat);
   const cible = ctx.target!;
   const c = jeteurDuTest(declare, cible, ctx.caster);
   // Gates de l'op `test` reportées sur le nœud (sémantique IDENTIQUE) — évaluées AVANT de poser l'étape /
@@ -897,22 +900,23 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // comptée UNE seule fois (RAW : −10 d'Empoisonné/Sonné/… au Test, LDB 16, pas deux) :
   //  · Test SIMPLE → `base` BRUT (`rawCombatTestBase`, sans pénalité d'État) + `combatTestPenalty` (ci-dessous).
   //  · Test OPPOSÉ → `base` = `testValue` (porte déjà la pénalité d'État) + aucune pénalité ajoutée (penalty 0).
-  const base = opp ? testValue(c, ft, undefined, cat) : rawCombatTestBase(c, ft, undefined, cat);
+  const face = opp && ctx.caster ? { ...ft, autrePartie: ctx.caster.id } : ft;
+  const base = opp ? testValue(c, face, undefined, cat) : rawCombatTestBase(c, ft, undefined, cat);
   const { difficulty } = decision;
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const label = dataLabel(ft.label, skillLabel);
   // Test SIMPLE : `combatTestPenalty` (sur le `base` BRUT → −10 d'État compté une fois). Test OPPOSÉ : ce qu'impose
   // l'adversaire (`incomingTestLines`), `testValue` portant déjà la pénalité d'État.
   const milieu = ctx.get().scene?.environment;
-  const contreLePorteur = opp && ctx.caster ? incomingTestLines(ctx.caster, decision.sujet, milieu, cat) : [];
-  const penalty = opp ? contreLePorteur.reduce((n, l) => n + l.value, 0) : combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat);
+  const contreLePorteur = opp && ctx.caster ? incomingTestLines(ctx.caster, decision.sujet, milieu, cat) : { surLaCible: [], surLeDR: [] };
+  const penalty = opp ? contreLePorteur.surLaCible.reduce((n, l) => n + l.value, 0) : combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat);
   // Test OPPOSÉ : PRÉ-JET de l'attaquant (porteur), FIGÉ, AVANT le jet du défenseur — même ordre RNG que
   // `opposedTest()` (attaquant puis défenseur). Référent = `ctx.caster` (Force du porteur).
   const attacker = opp ? ctx.caster : undefined;
   // Un freeze FOURNI par le producteur (`ctx.opposedFreeze`) n'est jamais re-jeté : c'est l'opposition
   // UNIQUE de la situation (N défenseurs, un seul jet d'attaquant — LDB 13 l.67).
   const aT: TestResult | undefined = opp && attacker
-    ? (ctx.opposedFreeze ?? jetDeLAuteurOppose(oc) ?? rollFrozenOpposedAttacker(attacker, sujetDeLOpposition(opp), decision.declaree, whenHolds, cat, { surLaCible: incomingTestLines(c, { ...sujetDeLOpposition(opp), contexte: ft.contexte }, milieu, cat) }))
+    ? (ctx.opposedFreeze ?? jetDeLAuteurOppose(oc) ?? rollFrozenOpposedAttacker(attacker, { ...sujetDeLOpposition(opp), autrePartie: c.id }, decision.declaree, whenHolds, cat, incomingTestLines(c, { ...sujetDeLOpposition(opp), contexte: ft.contexte }, milieu, cat)))
     : undefined;
   const selonLaTaille = opp?.attacker === 'force' && ft.characteristic === 'force' && attacker ? issuesSelonLaTaille(attacker, c, cat) : undefined;
   if (surface) {
@@ -930,7 +934,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const step = aT && attacker
       ? monoStep({
         id: triggeredTestStepId(c, ft.label, skillLabel), kind: 'testDeclenche', icon: 'navigation/des', rollLabel: skillLabel,
-        actor: c, ligne: { test: decision.sujet, whenHolds, surLaCible: contreLePorteur }, label, difficulty,
+        actor: c, ligne: { test: { ...decision.sujet, autrePartie: attacker.id }, whenHolds, ...contreLePorteur }, label, difficulty,
         stake: ft.stake,
         meta: { onSuccess: node.reussite, onFail: node.echec, after, opposed: { aT, attackerId: attacker.id, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp!), difficulty: decision.declaree, ...(ft.bonusSL ? { bonusSL: ft.bonusSL } : {}), ...(opp!.defenderMustWin ? { defenderMustWin: true } : {}), ...(selonLaTaille ? { selonLaTaille } : {}) }, ...extraMeta, differeLaSuite: true },
         ...(ft.menace ? { menace: ft.menace } : {}),
@@ -949,9 +953,9 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // Ennemi OU héros rapide/auto : jet INLINE + branche + continuation ; ligne de parité.
   // `skillLabel` = la Compétence/Caractéristique RÉELLE (cadre de jet), distincte du `label` de situation.
   const teste = designeGaranti(ft, label);
-  const crans = cransDuJetBrut(c, ft, difficulty, cat);
+  const crans = cransDuJetBrut(c, face, difficulty, cat);
   const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(decision.sujet) };
-  const t = rollTest(jet, base, difficulty, battleRng(), penalty + crans.value, getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR) + crans.dr);
+  const t = rollTest(jet, base, difficulty, battleRng(), penalty + crans.value, getTestPolicy(cat), cat, [], sommeDesModificateursDR([...(surLeDRDuJeteur(ft).surLeDR ?? []), ...contreLePorteur.surLeDR]) + crans.dr);
   if (opp && aT && attacker) {
     // Test OPPOSÉ inline : l'attaquant figé (1ʳᵉ position) vs le jet du défenseur. `t.success`/`t.sl` du
     // jet simple sont REMPLACÉS par l'issue opposée ; la BRANCHE se lit au socle (`opposedBranchSuccess`
@@ -1230,7 +1234,7 @@ export function bandeTriggeredTest(
   }
   if (!surfaces.length) return undefined;
   const { catalogue: cat } = get();
-  const ft = withDerivedStake(avecLeContexteDEtat(node).test, opsCtx?.source, cat);
+  const ft = withDerivedStake(avecLeContexteDEtat(node, cat).test, opsCtx?.source, cat);
   return simpleBatchTestStep(surfaces, ft, { onSuccess: node.reussite, onFail: node.echec }, EMPTY_FLOW, id, conditionsTenues(get()), { ...opsCtx, catalogue: cat }, faitsDuLieu(get));
 }
 

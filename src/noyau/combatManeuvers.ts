@@ -1170,7 +1170,7 @@ function etapeDIntimider(get: Get, mover: Combatant, action: IdDIntimidation, ci
   const { opposant, test: oppose } = opposition;
   // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
   const ligne = valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat);
-  const aT = rollFrozenOpposedAttacker(opposant, oppose, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), cat, ligne);
+  const aT = rollFrozenOpposedAttacker(opposant, { ...oppose, ...(action === 'intimider' ? { contexte: 'influence' as const } : {}), autrePartie: mover.id }, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), cat, ligne);
   return monoStep({
     id: idDansLaSequence(get, 'intimider'), kind: 'intimider', label: t('fenetre.intimider'), actor: mover,
     ligne: { test }, difficulty,

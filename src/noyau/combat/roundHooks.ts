@@ -12,7 +12,7 @@ import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
 import { rollTest } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
-import { testValue, type TestDesigne } from '../../engine/skills';
+import { contexteDesEtats, testValue, type TestDesigne } from '../../engine/skills';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import {
   poserLEtat,
@@ -24,6 +24,7 @@ import {
   pendingPlusExtensions,
   resolvePlusExtension,
   type ProlongationEnAttente,
+  drDesEffets,
 } from '../../engine/conditions';
 import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
@@ -49,7 +50,7 @@ import { groupAdvantage } from '../../engine/advantagePool';
 import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
-import type { Combatant } from '../../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import type { CascadeStep } from '../pendings';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -112,8 +113,10 @@ export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entr
   const connusDe = new Set<Camp>();
   for (const c of battle.combatants) {
     if (isOutOfAction(c, catalogue) || !hasSecondeVue(c, catalogue)) continue;
-    const jet = { porteur: c.id, teste: PERCEPTION };
-    const res = rollTest(jet, testValue(c, PERCEPTION, undefined, catalogue), 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue);
+    const sujet = { ...PERCEPTION, contexte: 'secondeVue' as const };
+    const jet = { porteur: c.id, teste: PERCEPTION, contexte: sujet.contexte };
+    const effets = drDesEffets(c, { ...contexteDesEtats(c, sujet, undefined, catalogue), skill: 'perception' }, catalogue);
+    const res = rollTest(jet, testValue(c, sujet, undefined, catalogue), 'facile', battleRng(), 0, getTestPolicy(catalogue), catalogue, [], sommeDesModificateursDR(effets));
     if (res.success) connusDe.add(campOf(c));
     jets.push({ entree: { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: PERCEPTION, difficulte: 'facile' }, res), reussi: res.success, contexte: { id: 'secondeVue' } }, porteur: c, issue: { reussi: res.success, sl: res.sl, jet } });
   }

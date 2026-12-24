@@ -1388,20 +1388,20 @@ export function jetsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): JetEnVue[] {
   }));
 }
 
-/** Les lignes du jet `j`, celle que son porteur a choisi de jouer sans modificateur négatif montrée telle que son dé la
- *  comptera (`leveeEnAttente`) : sa cible levée, sa source dite. CRB 021 l.652 */
+/** Les lignes du jet `j`, celle dont le porteur a pris une source avant le jet montrée telle que son dé la comptera
+ *  (`prisesEnAttente`) : sa cible, ses sources dites. CRB 021 l.652 ; PDTC 27 l.363 */
 function lignesLevees(s: Jeu & Partial<CatalogueDeLaPartie>, j: JetLuEnVue): LigneLue[] {
   const vues = new Set<string>();
   return j.lignes.map((l) => {
     if (l.genre !== 'test' || l.jet || l.masque || l.qui === null || !l.annonce || vues.has(l.qui)) return l;
     vues.add(l.qui);
-    const levee = FLOWS[j.flux].leveeEnAttente(() => s, l.id ?? l.qui);
-    if (levee?.porteur !== l.qui || !levee.source) return l;
+    const prises = FLOWS[j.flux].prisesEnAttente(() => s, l.id ?? l.qui);
+    if (prises?.porteur !== l.qui || !prises.sources.length) return l;
     const cat = catalogueDu(s);
     const policy = getTestPolicy(cat);
     const { target, drComptes } = l.annonce;
-    const cible = avecSource(cibleDuTest(target - (l.composition?.clamped ?? 0), 'intermediaire', 0, policy, drComptes), levee.source);
-    return { ...l, cible: seuilModule(cible, { solde: 0, dr: 0 }, policy, cat), sources: [...(l.sources ?? []), levee.source] };
+    const cible = prises.sources.reduce(avecSource, cibleDuTest(target - (l.composition?.clamped ?? 0), 'intermediaire', 0, policy, drComptes));
+    return { ...l, cible: seuilModule(cible, { solde: 0, dr: 0 }, policy, cat), sources: [...(l.sources ?? []), ...prises.sources] };
   });
 }
 

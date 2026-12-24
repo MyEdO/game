@@ -22,6 +22,7 @@ import { aggregateCapabilities, chaosDomainOf } from './combatFeatures/dispatch'
 import { aPassifVisible } from './trauma';
 import { groupesDe } from './groups';
 import { actorStatus } from './social';
+import { ECHELONS_DE_STATUT } from './money';
 import { immunityTypes } from './traits/dispatch';
 import { isPsychImmune, PSY, sousPeur } from './psychology';
 import type { ActorView, ConditionCtx } from './flowCore';
@@ -81,13 +82,18 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   paresseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
   paresseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
   vue.blessuresCritiques = c.criticalWounds ?? 0;
+  vue.corruption = c.corruption ?? 0;
+  vue.peche = c.sinPoints ?? 0;
   vue.chance = c.fortune ?? 0;
   vue.focalisation = c.focus?.dr ?? 0;
   if (c.derniereCorruption !== undefined) vue.derniereCorruption = c.derniereCorruption;
   if (c.initiative !== undefined) vue.initiativeDeCombat = c.initiative;
   if (c.details?.age !== undefined) vue.age = c.details.age;
   if (c.fate !== undefined) vue.destin = c.fate;
-  if (c.career) vue.statut = (devant) => actorStatus(c, cat, devant);
+  if (c.career) {
+    vue.statut = (devant) => actorStatus(c, cat, devant);
+    paresseux(vue, 'echelonDeStatut', () => ECHELONS_DE_STATUT.indexOf(actorStatus(c, cat).tier));
+  }
   return vue;
 }
 

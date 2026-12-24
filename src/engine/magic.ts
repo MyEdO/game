@@ -64,6 +64,7 @@ import { effectivelyHostile } from './relations';
 import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
 import {
   drDesEffets,
+  type EtatTestCtx,
 } from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
@@ -268,6 +269,10 @@ export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalo
   const domaine = domaineDuLancement(caster, spell, cat);
   return { teste, contexte: 'incantation', composeSonDR: true, ...(domaine ? { domaine } : {}) };
 }
+
+/** Le Test de lancement `test` de `c` tel que le lisent les effets et les passifs qui le bornent. LDB 46 l.119 ; HEPG 16 l.42 */
+export const etatsDuLancement = (c: Combatant, { teste, contexte, domaine }: ReturnType<typeof testDuLancement>, cat: Catalogue): EtatTestCtx =>
+  ({ skill: teste.skill.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, domaine });
 
 /** Vrai pour les Sorts d'Arcane/Domaine pouvant être alimentés par Focalisation. */
 export function isArcaneSpell(spell: SpellLike): boolean {
@@ -1160,7 +1165,7 @@ export function castTestTarget(
   const info = castInfo(spell);
   if (info.sansTest || !knowsCastingSkill(caster, info.skill, cat)) return null;
   const lancement = testDuLancement(caster, spell, cat);
-  const dr = sommeDesModificateursDR(drDesEffets(caster, lancement, cat));
+  const dr = sommeDesModificateursDR(drDesEffets(caster, etatsDuLancement(caster, lancement, cat), cat));
   return sources.reduce(avecSource, cibleDuTest(castingValue(caster, { ...info, ...lancement }, cat), difficulty, extraMod, getTestPolicy(cat), dr));
 }
 

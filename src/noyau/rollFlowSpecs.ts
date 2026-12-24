@@ -415,11 +415,10 @@ export const jetDuSoin = (p: PendingHeal): IssueDuDe & CibleMesuree => jetDeSoin
 const cibleDuSoin = (p: PendingHeal): Cible => cibleDuTest(p.skillValue, p.difficulty);
 
 /** Le seuil que le soin déclaré `p` annoncera (`seuilDuJet`) et sa probabilité (0 à 1) de réussite, tels que son dé les
- *  rend (`jetDuSoin`, `chancesDuJet`), la levée de ses malus comprise (`leveeEnAttente`). CRB 024 l.50-54 ; CRB 021 l.652 */
+ *  rend (`jetDuSoin`, `chancesDuJet`), ce que son porteur a pris avant lui compris (`prisesEnAttente`). CRB 024 l.50-54 ; CRB 021 l.652 */
 export function viseeDuSoinDeclare(s: Jeu, p: PendingHeal): { seuil: number; chances: number } {
   const jet = { porteur: p.healerId, teste: testeDuSoin(p.test) };
-  const levee = FLOWS.soins.leveeEnAttente(() => ({ ...s, pendingHeal: p }))?.source;
-  const cible = levee ? avecSource(cibleDuSoin(p), levee) : cibleDuSoin(p);
+  const cible = (FLOWS.soins.prisesEnAttente(() => ({ ...s, pendingHeal: p }))?.sources ?? []).reduce(avecSource, cibleDuSoin(p));
   return { seuil: seuilDuJet(s, jet, cible), chances: chancesDuJet(s, jet, cible) };
 }
 
@@ -482,6 +481,7 @@ export interface VerbesDeJet {
   [NOM_DU_VERBE_DE_JET.lancer]: (flux: FluxDuVerbe<'lancer'>, pid?: IdDeRangee) => void;
   [NOM_DU_VERBE_DE_JET.gagnerUnAvantage]: (flux: FluxDuVerbe<'gagnerUnAvantage'>, pid?: IdDeRangee) => void;
   [NOM_DU_VERBE_DE_JET.jouerSansMalus]: (flux: FluxDuVerbe<'jouerSansMalus'>, pid?: IdDeRangee) => void;
+  [NOM_DU_VERBE_DE_JET.jouerLeModificateur]: (flux: FluxDuVerbe<'jouerLeModificateur'>, pid?: IdDeRangee) => void;
   [NOM_DU_VERBE_DE_JET.relancer]: (flux: FluxDuVerbe<'relancer'>, pid?: IdDeRangee) => void;
   [NOM_DU_VERBE_DE_JET.ajouterUnDR]: (flux: FluxDuVerbe<'ajouterUnDR'>, pid?: IdDeRangee) => void;
   [NOM_DU_VERBE_DE_JET.pactiser]: (flux: FluxDuVerbe<'pactiser'>, pid?: IdDeRangee) => void;
@@ -543,6 +543,7 @@ export function creerVerbesDeJet(get: Get, set: Set, clotures: CloturesDuJet): V
     }),
     [NOM_DU_VERBE_DE_JET.gagnerUnAvantage]: simple('gagnerUnAvantage'),
     [NOM_DU_VERBE_DE_JET.jouerSansMalus]: simple('jouerSansMalus'),
+    [NOM_DU_VERBE_DE_JET.jouerLeModificateur]: simple('jouerLeModificateur'),
     [NOM_DU_VERBE_DE_JET.relancer]: simple('relancer'),
     [NOM_DU_VERBE_DE_JET.ajouterUnDR]: simple('ajouterUnDR'),
     [NOM_DU_VERBE_DE_JET.pactiser]: simple('pactiser'),

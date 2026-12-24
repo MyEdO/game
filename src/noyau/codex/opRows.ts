@@ -21,6 +21,7 @@ import {
   plural,
   dureePropre,
   formuleSignee,
+  plafond,
   plancher,
   ouLesLibelles,
   traitOctroyeLisible,
@@ -68,7 +69,7 @@ function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx
 export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RangeeDOp {
   switch (o.op) {
     case 'charMod':
-      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: [avecSigne(o.mod), plancher(o), dureePropre(o, cat)].filter((s): s is string => !!s).join(' · ') };
+      return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: [formuleSignee(o.mod, cat), plancher(o), plafond(o), dureePropre(o, cat)].filter((s): s is string => !!s).join(' · ') };
     case 'charDRBonus':
       return { t: 'ref', category: 'characteristics', id: o.characteristic, label: CHAR_LABELS[o.characteristic], show: CHAR_LABELS[o.characteristic], badge: t('difficulty.montantDR', { mod: formuleSignee(o.bonus, cat) }) };
     // Mouvement voyage par sa propre famille d'ops (`moveMod`/`moveScale`, hors `CharKey`) mais
@@ -77,7 +78,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     case 'moveMod':
       return {
         t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'),
-        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.perSL ? humanizePerSL(o.perSL) : undefined].filter((s): s is string => !!s).join(' · '),
+        badge: [typeof o.mod === 'number' ? avecSigne(o.mod) : `+${humanizeFormula(o.mod, cat)}`, o.perSL ? humanizePerSL(o.perSL) : undefined, plafond(o)].filter((s): s is string => !!s).join(' · '),
       };
     case 'moveScale':
       return { t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'), badge: o.num === 1 && o.den === 2 ? '½' : `×${o.num}/${o.den}` };
