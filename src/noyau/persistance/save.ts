@@ -24,6 +24,7 @@ import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
 import { competencesDeLAtelier, refusDeLEntrepriseDeDepart } from '../entreprises';
 import { designeLaCompagnie, herosPlaces } from '../compagnies';
+import { integriteDuLieuSchema } from '../../data/schemas/grammaire/integrite';
 import { geoleSchema, graviteSchema } from '../../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../../data/schemas/grammaire/contacts';
 import { memeContact } from '../../engine/contacts';
@@ -205,6 +206,7 @@ const successionSchema = z.strictObject({
   droits: z.array(z.discriminatedUnion('don', [
     z.strictObject({ ...droitDeSuccession, don: z.literal('destin') }),
     z.strictObject({ ...droitDeSuccession, don: z.literal('px'), px: z.int().nonnegative() }),
+    z.strictObject({ ...droitDeSuccession, don: z.literal('ambitions'), nom: z.string().min(1), ambitions: z.array(z.string().min(1)).min(1), offerte: z.literal(true).optional() }),
   ])),
   retires: z.record(idHerosDeSuccession, herosRetireSchema).optional(),
 });
@@ -558,19 +560,20 @@ function entreprisesDeDepartRefusees(data: DonneesDeSave, cat: Catalogue): boole
 
 const bienDInterludeSchema = z.strictObject({
   bienEnJeu: refDeLieuEtatSchema.optional(), biensTires: z.array(z.string()).optional(),
-  contactEnJeu: z.strictObject({ sorte: z.string(), lieu: z.string() }).optional(), contactsTires: z.array(z.string()).optional(),
+  contactEnJeu: z.strictObject({ sorte: z.string(), lieu: z.string() }).optional(), contactsTires: z.array(z.string()).optional(), tablesTirees: z.array(z.string()).optional(),
 });
 
 /** L'événement tiré d'un héros d'intermède (`InterludeHeroState.evenement`) à la frontière de la save : sa table, au
  *  catalogue de la partie, et son jet, un entier dans les faces du dé de la table ; et le héros qui a inversé son jet cet
  *  interlude (`InterludeState.inversion`), un héros de l'intermède ; l'établissement dont l'Événement se joue (`bienEnJeu`) et
- *  les clés de ceux qui en ont tiré un (`biensTires`), de même des Contacts (`contactEnJeu`, `contactsTires`).
+ *  les clés de ceux qui en ont tiré un (`biensTires`), de même des Contacts (`contactEnJeu`, `contactsTires`), et les tables
+ *  que le groupe a tirées (`tablesTirees`).
  *  Lustria 86 l.100 ; Lustria 87 l.7 ; MyEdO/game#5480 ; DSLF 053 l.9 ; DSLF 060 l.5 */
 function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const inversion = data.interlude?.inversion;
   if (inversion !== undefined && !Object.prototype.hasOwnProperty.call(data.interlude?.perHero ?? {}, inversion)) return true;
-  const { bienEnJeu, biensTires, contactEnJeu, contactsTires } = data.interlude ?? {};
-  if (!bienDInterludeSchema.safeParse({ bienEnJeu, biensTires, contactEnJeu, contactsTires }).success) return true;
+  const { bienEnJeu, biensTires, contactEnJeu, contactsTires, tablesTirees } = data.interlude ?? {};
+  if (!bienDInterludeSchema.safeParse({ bienEnJeu, biensTires, contactEnJeu, contactsTires, tablesTirees }).success) return true;
   return Object.values(data.interlude?.perHero ?? {}).some((st) => {
     const ev = st?.evenement;
     if (!ev) return false;
@@ -588,7 +591,7 @@ const champsDeLEtatDEtape = {
   stage: z.strictObject({
     index: z.int().nonnegative(), weather: z.string(), season: z.string(), livingIds: z.array(z.string()),
     results: z.array(z.looseObject({ activityId: z.string(), actorId: z.string() })), relevesDuCamp: z.array(z.string()),
-    ravitailles: z.record(z.string(), z.array(z.string())),
+    ravitailles: z.record(z.string(), z.array(z.string())), integrite: integriteDuLieuSchema.optional(),
   }).optional(),
   extendedProgress: z.number().nonnegative().optional(),
   diseasesAtStart: z.array(z.string()).optional(),
@@ -807,11 +810,16 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
   const heros = new Set(herosPlaces({ party: data.party ?? [], compagnies: data.compagnies ?? [], detenus: data.detenus }).map((h) => h.id));
   if (data.objectives.some((o) => o.porteur !== undefined && !('compagnie' in o.porteur ? compagnies.has(o.porteur.compagnie) : heros.has(o.porteur.heros)))) return true;
+  const porteurPlace = z.strictObject({ heros: z.string().refine((id) => heros.has(id)) }).optional();
   const prisesSchema = z.array(z.strictObject({
-    ambition: z.string().min(1), porteur: z.strictObject({ heros: z.string().refine((id) => heros.has(id)) }).optional(),
+    ambition: z.string().min(1), porteur: porteurPlace,
     chance: z.int().positive().optional(), fin: z.number().max(data.gameTime).optional(),
   }));
-  if (!prisesSchema.safeParse(data.ambitionsPrises).success) return true;
+  const placesSchema = z.array(z.strictObject({ sortes: z.array(z.string().refine((id) => !!entreeDe('sortesDAmbition', id, cat))).min(1), porteur: porteurPlace }));
+  if (!z.array(z.string().min(1)).safeParse(data.abattus).success) return true;
+  if (!z.array(z.array(z.strictObject({ id: z.string().min(1), groupes: z.array(z.string()) }))).safeParse(data.combatsRapportes).success) return true;
+  if (!z.array(z.strictObject({ ambition: z.string().min(1), perdue: z.literal(true).optional() })).safeParse(data.ambitionsSoldees).success) return true;
+  if (!prisesSchema.safeParse(data.ambitionsPrises).success || !placesSchema.safeParse(data.placesDAmbition).success) return true;
   if (detenusRefuses(data, resolu) || contactsRefuses(data, resolu, cat)) return true;
   const tenueSchema = z.strictObject({ minutes: z.number().positive(), depuis: z.number().max(data.gameTime).optional() }).optional();
   if (!data.objectives.every((o) => tenueSchema.safeParse(o.tenue).success)) return true;

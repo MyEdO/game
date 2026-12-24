@@ -495,7 +495,8 @@ export interface ConditionInstance {
     rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
     /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
     armeQuiEntrave?: string;
-    /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`) ; sans suite propre. CRB 040 l.5-7 */
+    /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`), ou la règle qui l'a posé ; sans suite
+     *  propre. CRB 040 l.5-7 ; LSS 38 l.15 */
     source?: EffectSource;
     /** Ce pion inflige ses Dégâts au porteur que l'État ne blesse pas (`etatSansDegats`) : sa source est magique, hors du
      *  Domaine admis. VDM 13 l.510 */
@@ -927,6 +928,9 @@ export interface ActiveEffect {
   /** La première Maladresse du porteur est ignorée, et l'effet consommé (op `maladresseIgnoree`). Consommé à la
    *  Maladresse d'arme et à l'Incantation imparfaite mineure (`maladresseIgnoree`, noyau/combatFlow). CRB 047 l.21 */
   maladresseIgnoree?: true;
+  /** Le premier coup qui touche le porteur compte deux fois son Bonus d'Endurance, et l'effet est consommé (op
+   *  `premierCoupAmorti`). LSS 42 l.65 */
+  premierCoupAmorti?: true;
   /** Compétence (id) dont le porteur use comme d'une Compétence de base (op `competenceDeBase`), lue par `possesses`
    *  (engine/skills). Lustria 86 l.82 */
   competenceDeBase?: string;
@@ -948,6 +952,9 @@ export interface ActiveEffect {
   /** Le groupe du porteur se nourrit et s'abreuve sans entamer ses vivres (op `vivresAssures`), lu par l'entretien
    *  quotidien (`noyau/upkeep.ts`). Lustria 88 l.68 */
   vivresAssures?: true;
+  /** Le groupe du porteur s'abreuve (op `vivresAssures`, `eauSeule`), lu par l'entretien quotidien (`noyau/upkeep.ts`).
+   *  LSS 36 l.15 */
+  eauAssuree?: true;
   /** Une ligne de Statut négative d'un Test du porteur tombe à 0 (op `penalitesDeStatutIgnorees`), lue par `modificateursDeStatut`
    *  (engine/skills). ADE3 17 l.33 */
   penalitesDeStatutIgnorees?: true;
@@ -980,8 +987,10 @@ export interface ActiveEffect {
    *  existants tant que l'effet dure. */
   ignoreAnimosity?: boolean;
   /** L'effet d'ivresse (`effectId` `ivresse`, op `intoxicate`) : les Tests d'alcool ratés (`echecs`, LDB 09 l.475) et la
-   *  rangée du Tableau d'Ivresse tirée (`rangee`), dont les ops vivent sous la même échéance. CRB 028 l.212-214 */
-  ivre?: { echecs: number; rangee?: string };
+   *  rangée du Tableau d'Ivresse tirée (`rangee`), dont les ops vivent sous la même échéance ; les échecs qu'une boisson à
+   *  particularité compte en plus ou en moins à une Caractéristique (`ecarts`), et les Qualités de ces boissons bues
+   *  (`boissons`). CRB 028 l.212-214 ; LSS 42 l.52-73 */
+  ivre?: { echecs: number; rangee?: string; ecarts?: Partial<Record<CharKey, number>>; boissons?: Id<'quality'>[] };
   /** Le tour du porteur n'admet qu'un Mouvement ou une Action (op `mouvementOuAction`), lu par `resolveActGates`.
    *  LDB 09 l.481 ; CRB 028 l.222 */
   mouvementOuAction?: true;
@@ -1832,9 +1841,6 @@ export interface Combatant {
   /** Tentatives ratées d'« Apprentissage particulier », par clé de Talent (`cleDuTalentAApprendre`) : chacune vaut +10 à la
    *  suivante ; le Talent appris les efface (maison). LDB 23 l.72 */
   echecsDApprentissage?: Record<string, number>;
-  /** Les Ambitions qu'il peut encore ajouter à celle que tient une place : posées par l'op `ambitionDePlus`, dépensées par
-   *  `fixerLAmbition`. LDB 22 l.60 */
-  ambitionsDePlus?: number;
   /** Le héros connaît un expert : posé par l'op `expertTrouve`, lu par la Condition `expertConnu` et par ce qui l'exige
    *  (`ActivityDef.expert`). CRB 048 l.80, l.88 */
   expertConnu?: true;

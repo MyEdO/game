@@ -38,6 +38,7 @@ export type { CatalogueDeLaPartie, JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
+export { integritesDeLieu } from './integrite';
 export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
 export { previewAttack, activeCombatant, aAgiCeRound, ordreDuRoundSuivant } from './combatFlow';
 export {
@@ -84,7 +85,7 @@ export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
 export { noeudsDuLieu } from '../engine/factions';
-export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
+export { rangeeDIvresse } from '../engine/drunkenness';
 export {
   entreeDeNarration,
   type CampDuJet,

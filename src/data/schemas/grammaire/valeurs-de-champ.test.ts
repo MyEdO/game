@@ -18,6 +18,7 @@ import { descendre, noeudsAuChemin } from './descente';
 import { valeursDe } from './meta';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import { LIBELLES_DES_ICONES } from '../icons';
+import { LIBELLES_DES_COUCHES } from '../paysages';
 import { traitCapabilitiesSchema } from '../defs/traits';
 import { schema as schemaActivites } from '../defs/activities';
 import { ACTIVITY_RESOLVERS } from '../../../engine/activities';
@@ -129,6 +130,8 @@ const NOMMES = [
   'destinee',
   // `idDIconeSchema` : les ids du registre d'icônes (`ICON_DEFS`), libellés par leur propre `label`.
   Object.keys(LIBELLES_DES_ICONES).join('|'),
+  // `idDeCoucheSchema` : les ids du registre des paysages, libellés par leur propre `label`.
+  Object.keys(LIBELLES_DES_COUCHES).join('|'),
   // `domainCircumstanceSchema` (#1715) : les circonstances (météo, saison, relief, lieu, bâti) qu'un
   // modificateur de Vent attend, et que l'appelant signale — vocabulaire FERMÉ des rubriques
   // `VDM 04`–`VDM 11`, partagé par `windModifiers[].when` et `…cancelledBy.circumstance`.
@@ -314,7 +317,7 @@ const NOMMES = [
   'toujours|competenceAvancee',
   // `testType` d'un `skillDRBonus` : tous les Tests d'équipage (MDG 14 l.189, l.200).
   'tous',
-  'tous|unSuffit|pourSoi',
+  'tous|unSuffit|pourSoi|compter',
   'intermediaire|complexe|difficile|tresDifficile',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.
@@ -395,6 +398,9 @@ const NOMMES = [
   ...hasWhatSchema.options,
   'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative|toutTest',
   'attaque|defense',
+  // `perilDuLieu.acte`, `regles.integrite.risques` (#7490) : l'acte qui met un lieu en péril, l'issue de son tirage. LSS 38 l.96-118
+  'attaque|sortDeZone|maladresse|course|renversement|traversee|secousse|seisme',
+  'aucune|degradation|eboulement|effondrement',
   'available|immediate',
   // `releve.garnison.qualite` d'un lieu (#7493). LSS 15 l.140-144
   'a|b|c',
@@ -442,7 +448,7 @@ const NOMMES = [
   'noise|magic',
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster',
-  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures',
+  'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|age',
   'onHit|onCrit|onWoundLoss|onSlain|onDeath|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption',
   'soi|victime|engages|empoigne|maitre|temoins|invocation',
@@ -475,7 +481,7 @@ const NOMMES = [
   'portee|duree',
   'porteuse|voisine|les-deux',
   // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 12 l.364 ; LDB 69 l.5-30 ; ADE II 04 l.468 ; ZI 13 l.276
-  'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures',
+  'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   // `outillageSchema` : le rôle d'une possession au Métier (`trappings.outillage.role`). LDB 23 l.76
   'outils|atelier',
   // `marqueurDeGroupeSchema` : le marqueur de groupe d'arme que lit la Condition `armeDuGroupe`. CRB 086 l.232-234

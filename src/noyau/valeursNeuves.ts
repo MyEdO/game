@@ -11,7 +11,16 @@ import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue
 import { noeudTestNeuf } from '../data/valeursNeuves';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
-import { contactSeme, marchandiseSemee, marqueSemee, objetSeme, rangeeSemee, sorteAQuotaSemee, sorteSemee } from '../data/schemas/catalogue/semences';
+import {
+  contactSeme,
+  marchandiseSemee,
+  marqueSemee,
+  objetSeme,
+  rangeeSemee,
+  sorteAQuotaSemee,
+  sorteDAmbitionSemee,
+  sorteSemee,
+} from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -200,6 +209,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'delitSolde': return { op: 'delitSolde', issue: 'acquitte' };
     case 'horsLaLoi': return { op: 'horsLaLoi' };
     case 'etablirUnContact': return { op: 'etablirUnContact', sortes: [contactSeme(cat) ?? ''] };
+    case 'accorderUneAmbition': return { op: 'accorderUneAmbition', sortes: [sorteDAmbitionSemee(cat) ?? ''] };
+    case 'accomplirUneAmbition': return { op: 'accomplirUneAmbition', sortes: [sorteDAmbitionSemee(cat) ?? ''] };
     case 'contactEvolue': return { op: 'contactEvolue', relation: 1 };
     case 'liberer': return { op: 'liberer' };
     case 'mandat': return { op: 'mandat', vivant: { brass: 240 } };
@@ -313,6 +324,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // Terrain d'ÉLECTION : le SENS de l'op est « hors de l'élément où l'on se meut », donc le premier
     // terrain NON franchissable à pied du registre — dérivé du dataset, jamais un id récité.
     case 'offTerrainMod': return { op: 'offTerrainMod', terrain: { id: terrainDElectionParDefaut(cat) }, mSet: 1, testDR: -2 };
+    case 'etatTenace': return { op: 'etatTenace', etat: { id: '' } };
+    case 'marcheSousEtat': return { op: 'marcheSousEtat', etat: { id: '' } };
+    case 'esquiveInterdite': return { op: 'esquiveInterdite' };
     case 'statutAuxTests': return { op: 'statutAuxTests', competences: [''], echelons: 1 };
     case 'traitSuspendu': return { op: 'traitSuspendu', trait: { id: '' } };
     case 'severiteSubie': return { op: 'severiteSubie', amount: 10 };

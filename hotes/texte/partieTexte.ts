@@ -34,13 +34,14 @@ import {
 import { texteAuJournal } from '../../src/hote/journal';
 import { nouvelEntete, ouvrirLaPartie, type Entete } from '../../src/hote/partieDeTest';
 import { ouvrirLaCampagne } from '../../src/hote/partieDeCampagne';
-import { choisirSansJoueur, temoinDeLaRencontre } from '../../src/hote/rencontre';
-import { affaireEnAttente, jouerLaRencontreDuMonde, ouvrirLaRencontre, refusDeRendreLaVisite, rendreLeRapport, visiteFinie } from '../../src/hote/tour';
+import { choisirSansJoueur, rencontreParReprise, temoinDeLaRencontre } from '../../src/hote/rencontre';
+import { affaireEnAttente, ouvrirLaRencontre, refusDeRendreLaVisite, rencontreDuMonde, rendreLeRapport, visiteFinie } from '../../src/hote/tour';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
 import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, lireGeste, type Geste, type PistesDeLecture } from '../../src/hote/geste';
 import { estObjet } from '../../src/lib/objet.mjs';
 import { appelEcrit, RENDRE_LA_VISITE } from './outils';
 import { t } from '../../src/i18n';
+import { jusquAuBout } from '../../src/lib/jusquAuBout';
 import { tableTotale } from '../../src/lib/tableTotale';
 
 /** Les pistes de lecture de l'hôte texte : l'appel de `lire` qui montre la suite d'un refus. */
@@ -159,7 +160,7 @@ function servirLesAffaires(r: PartieRejouee, pas: number): void {
     if (!due) return;
     const monde = { partie: r.partie, jetons: r.jetons };
     if ('camps' in due && rencontreAuxDesDuMonde(s)) {
-      absorber(r, jouerLaRencontreDuMonde(monde, r.jeu, due.camps, { choisir: choisirSansJoueur }).resultat, pas);
+      absorber(r, jusquAuBout(rencontreDuMonde(monde, r.jeu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }))).resultat, pas);
       continue;
     }
     const { lancement, ...derivee } = ouvrirLaRencontre(monde, r.jeu);

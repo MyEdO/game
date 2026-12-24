@@ -18,7 +18,11 @@ import { estUneFaute, ref, refs } from '../grammaire/ref';
 import { META_PROSE, champsProse, proseAdressable } from '../grammaire/prose';
 import { evenementEnGeoleSchema } from '../grammaire/geole';
 import { conscienceSchema } from '../grammaire/conscience';
-import { conditionCondCtxSchema, remplacementDeTableSchema } from '../grammaire/campagne';
+import {
+  conditionCondCtxSchema,
+  remplacementDeTableSchema,
+  tirageDuGroupeSchema,
+} from '../grammaire/campagne';
 
 export const file = 'tables.json';
 export const famille = 'entite';
@@ -86,8 +90,9 @@ const formeDeLaNature = (entree: z.ZodType<unknown>) => entree.superRefine((vale
   });
 });
 
-const couverture = couvertureDeclareeDuDe<TableTiree & { borneHauteOuverte?: boolean; borneBasseOuverte?: boolean }>(
+const couverture = couvertureDeclareeDuDe<TableTiree & { borneHauteOuverte?: boolean; borneBasseOuverte?: boolean; tirageDuGroupe?: { modDesAmbitions?: { borne: number } } }>(
   file, (table) => table.borneHauteOuverte ? 'ouverte' : 'fermee', 'de', (table) => table.borneBasseOuverte ? 'ouverte' : 'fermee',
+  (table) => table.tirageDuGroupe?.modDesAmbitions?.borne ?? 0,
 );
 
 /** Une table lue par une valeur de l'état (`kind: 'parValeur'`) couvre de 1 à sa dernière bande, ouverte quand elle le
@@ -114,6 +119,9 @@ const doc = document(
     auChoix: remplacementDeTableSchema(refs('table', { min: 1, sousListe: 'tiree' }), conditionCondCtxSchema).optional(),
     /** Le trait du lieu du héros visé qui s'ajoute au dé du `tirageCommun`, le total borné aux rangées. DSLF 084 l.13-22 */
     modDuLieu: enumNomme({ presenceDuGuet: 'La présence du Guet' }).optional(),
+    /** La table que le groupe tire une fois l'interlude, après les Événements de ses héros, quand `quand` est vrai au lieu du groupe ;
+     *  son dé, au solde des Ambitions de `modDesAmbitions.sortes` depuis le dernier interlude, dans sa `borne`. LSS 48 l.39-48 */
+    tirageDuGroupe: tirageDuGroupeSchema.optional(),
     nature: enumNomme({ rencontre: 'Rencontre de voyage' }).optional(),
     lieu: ref('milieu').optional(),
     categorie: enumNomme({ positives: 'Positives', fortuites: 'Fortuites', dangereuses: 'Dangereuses' }).optional(),
@@ -124,6 +132,7 @@ const doc = document(
     remplace: { label: 'Remplace', hint: 'Les tables d’intermède qu’elle remplace pour un héros, quand la condition est vraie au lieu du groupe' },
     auChoix: { label: 'Au choix', hint: 'Les tables d’intermède à la place desquelles un héros peut la tirer, quand la condition est vraie pour lui' },
     modDuLieu: { label: 'Modificateur du lieu', hint: 'Le trait du lieu où se tient le héros visé, ajouté au dé' },
+    tirageDuGroupe: { label: 'Tirage du groupe', hint: 'Tirée une fois l’intermède par le groupe, après les Événements des héros' },
     nature: { label: 'Nature de la table', hint: 'Rencontre de voyage : une scène du groupe, tirée par une Étape ou un jour de trajet' },
     lieu: { label: 'Lieu', hint: 'Le milieu où la rencontre se tire ; vide, en tout lieu' },
     categorie: { label: 'Catégorie de rencontre', hint: 'La catégorie que tirent les Activités de l’Étape ; vide, tirée à chaque Étape' },

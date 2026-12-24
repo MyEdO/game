@@ -375,6 +375,7 @@ export {
   type OpABord,
   type OpDuTrajet,
   estOpDesContacts,
+  estOpDesAmbitions,
 } from './faitsDOp';
 
 // ---------------------------------------------------------------------------
@@ -709,11 +710,11 @@ export function charDRBonusOf(c: Combatant, char: CharKey | undefined, cat: Cata
   return [...passifs, ...effets];
 }
 
-/** Les lignes de l'op `incomingAttackMod` des États, des traits et des effets actifs de `cible` que reçoit
+/** Les lignes de l'op `incomingAttackMod` des États, des traits, des effets actifs et des passifs projetés de `cible` que reçoit
  *  `opts.attaquant` pour une attaque de portée `mode`, rangées par unité, chacune au nom de son octroyeur. Une `rangee`
  *  déjà tenue par `opts.deja` ou par une ligne retenue ne compte pas ; `saufAttaquant` se lit sur `opts.attaquant`.
  *  États en pourcentage : LDB 16 l.13, l.29, l.37, l.137 ; en DR : CRB 036 l.153, l.159, l.163 ; en Avantage :
- *  CRB 042 l.13, l.61, l.109. Traits et effets : LDB 85 l.253, l.257 ; LRCC 23 l.411. Circonstance : LDB 14 l.48.
+ *  CRB 042 l.13, l.61, l.109. Traits et effets : LDB 85 l.253, l.257 ; LRCC 23 l.411. Circonstance : LDB 14 l.48 ; LSS 38 l.76.
  *  Psychologie, la seule source de l'affliction (`vs`) : CRB 041 l.25. Les ops bornées à des environnements
  *  (`environments`) sont celles que rend `opts.milieu`, et lui seul (ADE II 04 l.504). */
 export function incomingAttackLines(
@@ -753,6 +754,11 @@ export function incomingAttackLines(
     else if (m.op.unite === 'avantage') { if (!etats.some((x) => 'sens' in x)) etats.push(ligne(m.op, l.label, l.ref, m.op.amount)); }
     else if (m.op.flankRear) { if (opts.flankRear && l.value > (flanc?.value ?? 0)) flanc = l; }
     else if (l.value > (meilleur?.value ?? 0)) meilleur = l;
+  }
+  for (const m of cible.passifsProjetes ?? []) {
+    if (m.op.op !== 'incomingAttackMod' || !retenu(m.op)) continue;
+    const { label, ref } = passivePartLine(m, m.op.amount, cat);
+    effets.push(ligne(m.op, label, ref, m.op.amount));
   }
   for (const t of cible.traits ?? []) {
     const trait = entreeDe('traits', t.id, cat);
@@ -1901,9 +1907,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Défaut : ignore BE+PA. `ignoreTB:false` → déduit le Bonus d'Endurance ; `ignoreAP:false` → déduit les PA.
         const tb = o.ignoreTB === false ? bonus(effectiveChar(target, 'endurance', cat)) : 0;
         // `apFrom:'least'` → PA de la Localisation la moins protégée (En Flammes) ; `membreAttaquant` → le membre qui a
-        // porté l'attaque (LRCC 23 l.245) ; la Localisation tirée (LDB 13 l.137-145) ou une jambe (DSLF 030 l.38) ; sinon le Corps.
-        const tiree = o.localisationAuHasard ? hitLocationByShape(lecteurDe(iOp, desDeclaresDe(o, target, ctx))('localisation'), target.bodyShape, cat)
-          : o.apFrom === 'jambe' ? (['jambeG', 'jambeD'] as const)[ctx.rng.int(0, 1)] : undefined;
+        // porté l'attaque (LRCC 23 l.245) ; la Localisation nommée, tirée (LDB 13 l.137-145) ou une jambe (DSLF 030 l.38) ; sinon le Corps.
+        const tiree = o.localisation
+          ?? (o.localisationAuHasard ? hitLocationByShape(lecteurDe(iOp, desDeclaresDe(o, target, ctx))('localisation'), target.bodyShape, cat)
+            : o.apFrom === 'jambe' ? (['jambeG', 'jambeD'] as const)[ctx.rng.int(0, 1)] : undefined);
         const locDesPA = tiree ?? (o.apFrom === 'least'
           ? LOCALISATIONS_DE_COUP.reduce((m, l) => (effectiveArmourAt(target, l, cat) < effectiveArmourAt(target, m, cat) ? l : m))
           : o.apFrom === 'membreAttaquant' ? membreDeLAttaque(ctx.attackKind, ctx.mainAdverse) : 'corps');
@@ -2369,7 +2376,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         // CRB 038 l.179+181+185. Le Tour est celui de la victime, même pendant son propre Tour.
         const duree: Duration = o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuTourDe(target.id)
-          : o.durationRounds != null ? durationFromOp(o, ctx, sujets) : { scale: 'adventure' };
+          : o.durationRounds != null || aUneHorloge(o) ? durationFromOp(o, ctx, sujets) : { scale: 'adventure' };
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, reverseToken: {
           ...(o.movementOnly ? { movementOnly: true } : {}),
           skill: o.skill ? structuredClone(o.skill) : undefined, ...(o.characteristic ? { characteristic: o.characteristic } : {}),
@@ -3174,6 +3181,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'leverDesCompagnies':
       case 'etablirUnContact':
       case 'contactEvolue':
+      case 'accorderUneAmbition':
+      case 'accomplirUneAmbition':
       case 'attaquesSubies':
       case 'reparerUnObjet':
       case 'perteDeBourse':
@@ -3197,6 +3206,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'vivresGates':
       case 'activiteDeVoyageSupplementaire':
       case 'embuscadeDeRoute':
+      case 'poursuiteDeRoute':
+      case 'perilDuLieu':
       case 'jourDeRetard':
       case 'montureEnFuite':
       case 'montureRetrouvee':
@@ -3416,11 +3427,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         break;
       }
-      // LDB 22 l.60
-      case 'ambitionDePlus':
-        target.ambitionsDePlus = (target.ambitionsDePlus ?? 0) + 1;
-        appliquer(o);
-        break;
       // LDB 23 l.126 ; CRB 048 l.88
       case 'expertTrouve': {
         if (target.expertConnu) break;
@@ -3434,6 +3440,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, maladresseIgnoree: true });
         appliquer(o, duree);
+        break;
+      }
+      // LSS 42 l.65
+      case 'premierCoupAmorti': {
+        const duree = durationFromOp(o, ctx, sujets);
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, premierCoupAmorti: true });
+        appliquer(sansDuree(o), duree);
         break;
       }
       // Lustria 86 l.82
@@ -3481,12 +3495,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         break;
       }
-      // Lustria 88 l.68
+      // Lustria 88 l.68 ; LSS 36 l.15
       case 'vivresAssures': {
-        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
+        const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
         target.activeEffects = target.activeEffects ?? [];
-        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, vivresAssures: true });
-        appliquer(o, duree);
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, ...(o.eauSeule ? { eauAssuree: true } : { vivresAssures: true }) });
+        appliquer(sansDuree(o), duree);
         break;
       }
       // ADE3 17 l.33
@@ -3612,6 +3626,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'critOnRoll':
       case 'multiplieLesBlessures':
       case 'offTerrainMod':
+      case 'etatTenace':
+      case 'marcheSousEtat':
+      case 'esquiveInterdite':
       case 'jetDeTraitDivise':
       case 'traitSuspendu':
       case 'statutAuxTests':
@@ -3628,6 +3645,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // PASSIFS d'arme (Atouts/Défauts) lus PAR ID par `engine/qualities/dispatch` aux moments de combat —
         // INERTES dans le moteur d'ops (comme skillDRBonus/attackKeyword/mitigateIncoming).
         // `offTerrainMod` : passif POSITIONNEL (Créature marine/Aquatique), lu par offTerrainMoveCap/TestDR.
+        // `etatTenace` : lu par le retrait au repos (`pionsRetirables`) et le verrou d'État (`raisonVerrouEtat`).
+        // `marcheSousEtat` : lu par `partSousLesEtats` ; `esquiveInterdite` : lu par `sansEsquive`.
         // `statutAuxTests` : lu par `statutAuTest` (`engine/social.ts`).
         // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).
         // `traitSuspendu` : lu par `traitSuspendu` (`engine/suspension.ts`).

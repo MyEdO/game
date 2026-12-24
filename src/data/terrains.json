@@ -509,5 +509,51 @@
       "0%": "#6b5d4f",
       "100%": "#52463a"
     }
+  },
+  {
+    "id": "boyau",
+    "type": "terrains",
+    "label": "Boyau",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.13"
+    },
+    "walkable": true,
+    "passage": {
+      "id": "boyau"
+    },
+    "priority": 2,
+    "swatch": "#3d3128",
+    "stops": {
+      "0%": "#4b3c30",
+      "100%": "#29201a"
+    },
+    "motif": {
+      "dessus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M8 14L15 20L13 27\" fill=\"none\" stroke=\"var(--sombre, #1d1712)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 12L20 19L18 27\" fill=\"none\" stroke=\"var(--sombre, #1d1712)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M40 40L47 46L45 54\" fill=\"none\" stroke=\"var(--sombre, #1d1712)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M44 38L52 45L50 53\" fill=\"none\" stroke=\"var(--sombre, #1d1712)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"34\" cy=\"12\" rx=\"4\" ry=\"2.8\" fill=\"var(--clair, #6a5a48)\" stroke=\"#15131a\" stroke-width=\".8\"/><ellipse cx=\"20\" cy=\"46\" rx=\"5\" ry=\"3.5\" fill=\"var(--clair, #6a5a48)\" stroke=\"#15131a\" stroke-width=\".8\"/><ellipse cx=\"54\" cy=\"22\" rx=\"3.5\" ry=\"2.4499999999999997\" fill=\"var(--clair, #6a5a48)\" stroke=\"#15131a\" stroke-width=\".8\"/><ellipse cx=\"30\" cy=\"30\" rx=\"2.5\" ry=\"1.75\" fill=\"var(--clair, #6a5a48)\" stroke=\"#15131a\" stroke-width=\".8\"/></svg>"
+    }
+  },
+  {
+    "id": "passage-bas",
+    "type": "terrains",
+    "label": "Passage bas",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.21"
+    },
+    "walkable": true,
+    "passage": {
+      "id": "passage-bas"
+    },
+    "priority": 2,
+    "swatch": "#5a4d40",
+    "stops": {
+      "0%": "#6b5c4c",
+      "100%": "#41372d"
+    },
+    "motif": {
+      "dessus": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M4 32L18 30L30 33L46 31L60 32\" fill=\"none\" stroke=\"var(--sombre, #1d1712)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 8L26 10L38 7\" fill=\"none\" stroke=\"var(--sombre, #1d1712)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M28 54L42 56L54 53\" fill=\"none\" stroke=\"var(--sombre, #1d1712)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"14\" cy=\"20\" rx=\"4\" ry=\"2.8\" fill=\"var(--clair, #6a5a48)\" stroke=\"#15131a\" stroke-width=\".8\"/><ellipse cx=\"48\" cy=\"18\" rx=\"3.5\" ry=\"2.4499999999999997\" fill=\"var(--clair, #6a5a48)\" stroke=\"#15131a\" stroke-width=\".8\"/><ellipse cx=\"12\" cy=\"48\" rx=\"3\" ry=\"2.0999999999999996\" fill=\"var(--clair, #6a5a48)\" stroke=\"#15131a\" stroke-width=\".8\"/><ellipse cx=\"40\" cy=\"44\" rx=\"4.5\" ry=\"3.15\" fill=\"var(--clair, #6a5a48)\" stroke=\"#15131a\" stroke-width=\".8\"/></svg>"
+    }
   }
 ]

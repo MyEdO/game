@@ -107,11 +107,15 @@ describe('la porte secrète, fouillée dans le noir (CRB 024 l.31)', () => {
     expect(lues()).toEqual({ ligne: [], pending: [], cible: [] });
   });
 
-  it('même scène au 4e : aucune source, et la ligne est celle du Test sans regard ni sens', () => {
-    const test = fouiller(CAT_4E, plan(CAT_4E, 'porteuse'), [heros()]);
+  it('même scène au 4e : aucune source, −30 à la valeur ; la porte éclairée, la ligne est celle du Test sans regard ; LSS 38 l.43', () => {
+    const cible = (test: FlowTest) => previsualiserLeTest(banc.getState(), ['a'], { test })?.ligne;
+    const { regarde: _regarde, ...sansRegard } = fouiller(CAT_4E, plan(CAT_4E, 'porteuse'), [heros()]);
     expect(lues()).toEqual({ ligne: [], pending: [], cible: [] });
-    const { sense: _sense, regarde: _regarde, ...avant } = test;
-    expect(previsualiserLeTest(banc.getState(), ['a'], { test })).toEqual(previsualiserLeTest(banc.getState(), ['a'], { test: avant }));
+    const { mods = [], ...noir } = cible({ ...sansRegard, regarde: _regarde })!;
+    expect(mods.map((m) => [m.value, m.ref])).toEqual([[-30, { category: 'regles', id: 'cible-dissimulee' }]]);
+    expect(noir.target).toBeLessThan(cible(sansRegard)!.target!);
+    const { regarde, ...avant } = fouiller(CAT_4E, plan(CAT_4E, 'porteuse'), [heros({ items: [lanterne(CAT_4E)] })]);
+    expect(cible({ ...avant, regarde })).toEqual(cible(avant));
   });
 
   it('un testeur à Vision nocturne sous un ambiant nul : source (CRB 021 l.432)', () => {

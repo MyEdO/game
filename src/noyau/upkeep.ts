@@ -69,6 +69,7 @@ import {
   rationsDuSac,
   testDeFaimHorsDesJours,
   vivresAssuresParmi,
+  eauAssureeParmi,
   vivresDuGroupe,
   type GardeManger,
 } from '../engine/provisions';
@@ -147,7 +148,7 @@ import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '.
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { aDessouler } from '../engine/drunkenness';
+import { aDessouler, modificateursDuDessoulage } from '../engine/drunkenness';
 import { matinDe, nourrirLesObjets } from '../engine/magieDesObjets';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
@@ -327,12 +328,14 @@ export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): voi
 /** Au changement de jour, puis à l'aube, ce qui s'évite une fois par période s'évite de nouveau (`eviterLePremier`).
  *  ADE II 04 l.485, l.503 ; RM 48 l.153 */
 function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
+  const marques = herosPlaces(get()).filter((h) => h.premiersDuJour || h.premiersDeLAube);
+  if (!marques.length) return;
   const { gameTime: now, catalogue: cat } = get();
   const echus = [
     ...(dayIndex(now) === dayIndex(now - minutes) ? [] : ['premiersDuJour'] as const),
     ...(matinDe(now, cat) === matinDe(now - minutes, cat) ? [] : ['premiersDeLAube'] as const),
   ];
-  const porteurs = herosPlaces(get()).filter((h) => echus.some((champ) => h[champ]));
+  const porteurs = marques.filter((h) => echus.some((champ) => h[champ]));
   if (!porteurs.length) return;
   for (const h of porteurs) for (const champ of echus) delete h[champ];
   set(touchActors(get()));
@@ -598,7 +601,8 @@ function journeeDuHeros(
   // LDB 09 l.485
   if (aDessouler(h)) {
     const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
-    defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire' });
+    const mods = modificateursDuDessoulage(h, cat);
+    defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire', ...(mods.length ? { mods } : {}) });
   }
   lignes.push(...journeeDuCorps(h, d, defer, service.soigne, service.peutDeclarer, cat));
   return [...r.vivres.map((entree) => ({ entree, actorId: h.id, repas: true as const })), ...lignesDEntretien(lignes, h.id)];
@@ -727,9 +731,9 @@ export function runDailyUpkeep(
   const aBord = get().travelPlan?.sea != null;
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
-  // Lustria 88 l.68
+  // Lustria 88 l.68 ; LSS 36 l.15
   const assures = vivresAssuresParmi(party);
-  const hasWater = assures || (waterLitres != null ? waterLitres > 0 : eauDuPays);
+  const hasWater = assures || eauAssureeParmi(party) || (waterLitres != null ? waterLitres > 0 : eauDuPays);
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
   const incubation = incubationPendantLeVoyage(get);
