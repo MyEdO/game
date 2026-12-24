@@ -152,7 +152,7 @@ describe('une attaque d’une portée qu’un État interdit', () => {
       c.weapons = [epee];
       return firedAttackBlock(banc.getState, c, combattantDeTest({ id: 'cible' }), 'epee');
     };
-    expect(frappe('aveugle-melee')).toEqual({ motif: 'attaqueInterdite', qui: nomDe(porteur(cat)), arme: dataLabel(epee.label) });
+    expect(frappe('aveugle-melee')).toEqual({ motif: 'attaqueInterdite', qui: nomDe(porteur(cat)), portee: 'melee', source: dataLabel('aveugle-melee') });
     expect(frappe('aveugle-tir')).toBeNull();
   });
 });

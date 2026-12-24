@@ -1055,8 +1055,9 @@ export interface ActiveEffect {
    *  — mécanisme général `engine/suspension.ts` (`sourceSuspended`/`suspendSource`), lu par le
    *  collecteur `passiveMods`, par les cycles de maladie (`symptomSuppressed`) et, pour un Talent, par la
    *  porte de possession `effectiveTalents`. Porteurs : ops `suppressSymptom` (Racine de terre,
-   *  LDB 72 l.28) et `suppressTalents` (LDB 40 l.80, l.82), fenêtre de Détermination (LDB 17 l.61). */
-  suppressedSource?: CodexTarget;
+   *  LDB 72 l.28) et `suppressTalents` (LDB 40 l.80, l.82), fenêtre de Détermination (LDB 17 l.61). Sans `id`, toutes les
+   *  sources de la catégorie (`suppressTalents` de `tous`, LDB 51 l.49). */
+  suppressedSource?: Omit<CodexTarget, 'id'> & Partial<Pick<CodexTarget, 'id'>>;
   /** RESTREINT la suspension ci-dessus au SEUL État nommé (#1695) : « Retirez un État » (LDB 17 l.61)
    *  n'écarte qu'UN pion, même quand la source en porte plusieurs (Transmutation de Chamon : Aveuglé,
    *  Assourdi, Sonné). Absent = la source entière est suspendue (Racine de terre, LDB 72 l.28). */
@@ -1065,10 +1066,9 @@ export interface ActiveEffect {
    *  sa sévérité EFFECTIVE redescend tant que l'effet dure (`severiteEffective`), l'instance de
    *  symptôme n'est jamais mutée. Miroir de `suppressedSource`, nommé par instance de MALADIE. */
   attenuatedSymptom?: { disease: string; symptomId: string };
-  /** GATE d'action par Round (op `testDAgir` — Racine de mandragore, LDB 71 l.35) : au début du tour du
-   *  porteur en combat, un Test de `characteristic` décide s'il garde Action ET Mouvement (réussite) ou UN seul
-   *  au choix (échec). Résolu cadence-aware par `resolveActGates` (noyau/combatFlow). */
-  testDAgir?: { characteristic: CharKey };
+  /** GATE d'action (op `testDAgir`) : à l'ouverture de son tour, le porteur joue l'un des `tests` au choix ; l'échec lui prend
+   *  ce que dit `echec` (`resolveActGates`, `noyau/combat/turnHooks.ts`). LDB 71 l.35 ; VDM 08 l.328, l.344 */
+  testDAgir?: Omit<Extract<import('./ops').GameOp, { op: 'testDAgir' }>, 'op'>;
   /** Le porteur doit effectuer des Tests de Prière pour son Action (op `prayerForAction`, lu par
    *  `prayerForActionBy`). LDB 40 l.74 */
   prayerForAction?: true;

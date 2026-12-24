@@ -231,7 +231,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'tendre-l-oreille', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'topez-la', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'tourbillon', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'trahison-de-tzeentch', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'traitre-de-tarn', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'transe-ambree', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'transformation-en-arbre', occurrence: 1 },

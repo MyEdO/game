@@ -186,9 +186,10 @@ export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Comba
     ?? refusDeCourseDuPorteur(battle, c, gratuite, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c, cat);
 }
 
-/** Verdict de la Charge (LDB 15 l.35-37), lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
+/** Verdict de la Charge (LDB 15 l.35-37), une attaque de mêlée que `conditionGating` peut interdire, lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c, cat)
+  const source = conditionGating(c, cat).interdit.get('melee');
+  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? (source ? { motif: 'attaqueInterdite', qui: nomDe(c), portee: 'melee', source } : null) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c, cat)
     ?? (doitFuir(battle, c, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null) ?? refusMouvementEntame(battle);
 }
 

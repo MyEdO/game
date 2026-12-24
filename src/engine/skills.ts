@@ -33,6 +33,7 @@ import {
   activeCharTestMod,
   activeCharTestModParts,
   passivePartLine,
+  conditionGating,
   isMovementSkill,
   isOutOfAction,
   type EtatTestCtx,
@@ -300,7 +301,7 @@ export function skillToolMod(
 export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
-  const adv = ref ? augmentationsDe(c, ref, cat) : 0;
+  const adv = ref && !conditionGating(c, cat).augmentationsIgnorees ? augmentationsDe(c, ref, cat) : 0; // LDB 51 l.49
   return effectiveChar(c, effectiveSkillCharKey(c, sujet, undefined, cat), cat) + adv;
 }
 
@@ -319,10 +320,10 @@ export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee): b
   return c.skills.some((s) => refCouvre(ref, s));
 }
 
-/** Le personnage peut-il user de la Compétence : il la tient en propre (`tientEnPropre`), ou en emploie une autre à sa place
- *  (`competenceEmployee`) ? */
+/** Le personnage peut-il user de la Compétence : rien ne la lui interdit (`conditionGating`), et il la tient en propre
+ *  (`tientEnPropre`), ou en emploie une autre à sa place (`competenceEmployee`) ? LDB 48 l.35 */
 export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return tientEnPropre(c, ref, cat) || competenceEmployee(c, { skill: ref }, cat) !== undefined;
+  return !conditionGating(c, cat).competences.some((x) => refCouvre(x.skill, ref)) && (tientEnPropre(c, ref, cat) || competenceEmployee(c, { skill: ref }, cat) !== undefined);
 }
 
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?
@@ -366,9 +367,12 @@ export function refusPersonneNePeutTenter(quoi: QuoiRefuse): RefusNonTentable {
   return { motif: 'nonTentable', qui: null, quoi };
 }
 
-/** Refus NOMMÉ, décliné par ACTEUR, d'un Test qu'il ne peut pas tenter (`peutTenter`). LDB 09 l.30. */
-export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): RefusNonTentable {
-  return { motif: 'nonTentable', qui: nomDe(c), quoi };
+/** Refus NOMMÉ, décliné par ACTEUR, d'un Test qu'il ne peut pas tenter (`peutTenter`), avec ce qui lui interdit sa
+ *  Compétence (`conditionGating`). LDB 09 l.30 ; LDB 48 l.35 */
+export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse, cat: Catalogue = catalogueDuProcessus()): RefusNonTentable {
+  const skill = 'skill' in quoi ? quoi.skill : undefined;
+  const source = skill && conditionGating(c, cat).competences.find((x) => refCouvre(x.skill, skill))?.source;
+  return { motif: 'nonTentable', qui: nomDe(c), quoi, ...(source ? { source } : {}) };
 }
 
 /** Le personnage a-t-il au moins `min` Augmentations, une par défaut, dans `ref` (spécialisation ciblée si `spec`) ?

@@ -456,7 +456,8 @@ type RefusPourLAuteur =
  *  (`FermetureDuJet`). `reparationNonTentable` : personne dans le groupe ne peut tenter la réparation fluviale
  *  `reparation`. `raison` : le refus intérieur qu'une enveloppe emboîte (`progressionRefusee`, `careerRefused`). LDB 09 l.30 */
 export type RaisonDuRefus =
-  | { motif: 'nonTentable'; qui: NomDeDonnee | null; quoi: QuoiRefuse }
+  /** `source` : ce qui interdit la Compétence au porteur (`conditionGating`). LDB 48 l.35 */
+  | { motif: 'nonTentable'; qui: NomDeDonnee | null; quoi: QuoiRefuse; source?: NomDeDonnee }
   | { motif: 'reparationNonTentable'; reparation: 'greement' | 'breche' }
   | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: NomDeDonnee }
   | { motif: 'bourseInsuffisante'; cout: Money }
@@ -638,7 +639,9 @@ export type RaisonDuRefus =
   | { motif: 'stanceHeroOnlyCrowd' | 'stanceHeroOnlyHold' | 'stanceNoCrowd' | 'stanceNoMovementToYield' | 'stanceSansObjet' | 'stanceNotAShot'
       | 'approcheToiPourFrapper' | 'chargeHorsPortee' | 'desengageAvantDeRejoindre' | 'cibleHorsDePortee' | 'meleeOutOfRange'
       | 'sansJeteur' | 'sansParticipant' | 'sansPartenaire' | 'ligneDeVueMasquee' }
-  | { motif: 'equipeTropReduite' | 'attaqueInterdite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
+  | { motif: 'attaqueInterdite'; qui: NomDeDonnee; portee: 'melee' | 'distance'; source: NomDeDonnee }
+  | { motif: 'determinationInterdite'; qui: NomDeDonnee; source: NomDeDonnee }
+  | { motif: 'equipeTropReduite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
       | 'engageSansPistolet' | 'armeARecharger'; qui: NomDeDonnee; arme: NomDeDonnee }
   | { motif: 'tirTropProche'; arme: NomDeDonnee; bande: NomDeDonnee }
   | { motif: 'tirHorsArc'; arme: NomDeDonnee; cote: FireArc }

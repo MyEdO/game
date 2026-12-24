@@ -38,7 +38,7 @@ import {
 import { overcastSourceOf } from '../engine/overcast';
 import { bonusDeForce } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
-import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
+import { conditionGating, isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
 import { traitCapability } from '../engine/traits/dispatch';
@@ -442,6 +442,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
     return { reason: horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
   if (!plan) return null;
+  const source = plan.kind !== 'attaque' && plan.kind !== 'bloque' ? conditionGating(active, cat).interdit.get('melee') : undefined;
+  if (source) return { reason: 'attaqueInterdite', raison: { motif: 'attaqueInterdite', qui: nomDe(active), portee: 'melee', source } };
   const depensee = option.cost.action && plan.kind !== 'attaque' ? refusActionDepensee(battle) : null;
   if (depensee) return { reason: 'action-depensee', raison: depensee };
   const gesteImpose = isFrenzied(active) || !option.cost.action;

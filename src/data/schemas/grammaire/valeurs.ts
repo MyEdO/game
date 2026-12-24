@@ -1,3 +1,4 @@
+import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps, nommerNoeud, metaDesChamps, type MetaDesChamps, type NomDeNoeud } from './meta';
 /**
  * VALEURS de la grammaire de document (#1466 L1a) — les types de VALEUR partagés par tout document
@@ -310,22 +311,30 @@ export type VarianteDeCible = z.infer<typeof varianteDeCibleSchema>;
 export const porteeDAssautSchema = enumNomme({ melee: 'au corps à corps', distance: 'à distance', all: 'au corps à corps et à distance' });
 export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
 
-/** Restriction d'Action, de Mouvement, de défense, d'attaque et de couvert de Structure qu'un Statut impose à son porteur
- *  (`gating` de `etats.json` et de `psychology.json`), lue par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ;
- *  CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true` ferme toute défense, une liste celles qui se testent par ces
- *  Compétences (LDB 16 l.125). */
+/** Ce qu'un Statut (`gating` de `etats.json` et de `psychology.json`) ou un effet (op `restriction`) ôte à son porteur, lu
+ *  par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true`
+ *  ferme toute défense, une liste celles qui se testent par ces Compétences (LDB 16 l.125). `competences` : LDB 48 l.35 ;
+ *  VDM 04 l.495. `augmentations` : LDB 51 l.49. `determination` : HCVM p.456. `vol` : LRCC 23 l.279. */
 export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   action: z.literal('none').optional(),
   movement: z.enum(['none', 'half', 'crawl']).optional(),
-  cannotDefend: z.union([nommerNoeud(z.literal(true), { label: 'toute défense' }), nommerNoeud(z.array(refOuSpec('skill')).min(1), { label: 'défense par ces Compétences' })]).optional(),
+  cannotDefend: z.union([nommerNoeud(z.literal(true), { label: 'toute défense' }), nommerNoeud(listeSansCle(z.array(refOuSpec('skill')).min(1)), { label: 'défense par ces Compétences' })]).optional(),
   sansCouvertDeStructure: z.literal(true).optional(),
   interdit: z.array(porteeDAssautSchema).min(1).optional(),
+  competences: listeSansCle(z.array(refOuSpec('skill')).min(1)).optional(),
+  augmentations: z.literal('ignorees').optional(),
+  determination: z.literal('interdite').optional(),
+  vol: z.literal('interdit').optional(),
 }), {
   action: { label: 'Action' },
   movement: { label: 'Déplacement' },
   cannotDefend: { label: 'Défense impossible' },
   sansCouvertDeStructure: { label: 'Sans couvert de Structure' },
   interdit: { label: 'Attaques interdites' },
+  competences: { label: 'Compétences interdites' },
+  augmentations: { label: 'Augmentations de Compétence' },
+  determination: { label: 'Dépense de Détermination' },
+  vol: { label: 'Vol' },
 });
 export type GatingDeStatut = z.output<typeof gatingDeStatutSchema>;
 

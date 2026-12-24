@@ -540,6 +540,7 @@ import { effectiveChar, bonus, bonusDe, bonusDeForce, forceDuPorteur } from '../
 import {
   assiste,
   membreAuTest,
+  possesses,
   soutienDe,
   testValue,
   type SupportDetail,
@@ -1530,8 +1531,9 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
   const tir = { qui: nomDe(active), arme: dataLabel(w.label) };
   if (!effectifDeLArmeSuffisant(active, w, b?.combatants ?? [], catalogueDu(get())))
     return { motif: 'equipeTropReduite', ...tir };
-  if (conditionGating(active, catalogueDu(get())).interdit.has(w.type === 'distance' ? 'distance' : 'melee'))
-    return { motif: 'attaqueInterdite', ...tir };
+  const portee = w.type === 'distance' ? 'distance' : 'melee';
+  const source = conditionGating(active, catalogueDu(get())).interdit.get(portee);
+  if (source) return { motif: 'attaqueInterdite', qui: tir.qui, portee, source };
   if (w.uid != null && armeTientUnPion(b?.combatants ?? [], w.uid))
     return { motif: 'armeQuiEntrave', ...tir };
   if (impossibleHorsDeSaTaille(w, active.size, catalogueDu(get()))) // ADE II 02 l.753
@@ -1625,6 +1627,8 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
     journaliser(get, set, [], 'information', { extra: drainPendingLog(get, set) });
     return;
   }
+  // VDM 04 l.495
+  if (!ambushers.every((c) => possesses(c, { id: 'discretion' }, cat))) return;
   // LDB 13 l.77
   const sneak = garanti(membreAuTest(ambushers, { skill: { id: 'discretion' } }, 'plusFaible', cat), 'embuscade', 'embusqueur');
   // Conséquence d'une défaite du guetteur : l'État Surpris. Vigilance (talent `vigilance`) interpose AVANT un
@@ -5621,6 +5625,7 @@ function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     const courant = get().battle;
     if (!courant || courant.over) return false;
     courant.log = prolonger(get(), courant.log, gate.lines.map((line) => ev('detail', line, actif.id)));
+    if (gate.loseAction && !acted) { acted = true; reserveTenue = 'actionPerdue'; }
     if (gate.loseMovement && movementUsed === 0) movementUsed = mountMovement(courant, actif, echelleDe(get().scene), get().catalogue);
   }
   publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, reserveTenue });
@@ -6907,13 +6912,14 @@ export function drainerLesGratuites(get: Get, actor: Combatant): boolean {
 //    `test` EN AMONT (cadence-aware : héros manuel = jet influençable ; ennemi/auto = inline). ──
 
 /** `actor` peut-il se voir offrir l'attaque gratuite `op` contre `fa.targetId` : plafond /Round (`fa.cap` = niveau, via
- *  `freeAttacksThisRound[fa.key]`), 1× par chargeur, et l'attaque payable à son prix (`attaquePayable`).
+ *  `freeAttacksThisRound[fa.key]`), 1× par chargeur, l'attaque de mêlée que rien n'interdit (`conditionGating`), et payable à son prix (`attaquePayable`).
  *  Prédicat unique de l'offre (`resolveFreeAttacks`, la Fuite) et de la frappe (`applyTalentFreeAttack`).
  *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500 ; CRB 037 l.21 */
 function attaqueGratuiteOffrable(get: Get, actor: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, fa: FreeAttackFreeze): boolean {
   const uses = actor.freeAttacksThisRound ?? {};
   if ((uses[fa.key] ?? 0) >= fa.cap) return false;
   if (op.perChargerOncePerRound && (uses[`${fa.key}:${fa.targetId}`] ?? 0) >= 1) return false;
+  if (conditionGating(actor, get().catalogue).interdit.has('melee')) return false;
   return attaquePayable(get().battle, actor, coutDeLAttaqueGratuite(op), get().catalogue);
 }
 

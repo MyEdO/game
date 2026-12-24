@@ -133,6 +133,7 @@ import {
   hitLocationSchema,
   mainSchema,
   periodeDuPremierEviteSchema,
+  gatingDeStatutSchema,
   campDeLInvocationSchema,
   conduiteDuCombattantSchema,
   messageDeTermeDeJet,
@@ -721,11 +722,14 @@ const nomDOpSuppressTalents = { op: z.literal('suppressTalents') };
 const suspensionDeTalentsPassiveSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...nomDOpSuppressTalents, talents: listeSansCle(z.array(ref('talent')).min(1)) }), metaDeLaSuspensionDeTalents),
   { raison: 'seul le passif d’un symptôme suspend des Talents sans durée (régime `suspensionsPassives`) : `passiveMods` lit `effectiveTalents`, aucun lecteur général ne peut la lire', ticket: 7310 });
 const metaDesJoursDeSuspension = { durationDays: { label: 'durée en jours', hint: 'Absente : la durée de l’effet', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } } as const;
-/** Exécuté : la suspension des Talents nommés, ou de celui qui a servi à lancer le Sort (`OpsCtx.sortDuContrecoup`), pour des
+/** Exécuté : la suspension des Talents nommés, de tous (LDB 51 l.49), ou de celui qui a servi à lancer le Sort (`OpsCtx.sortDuContrecoup`), pour des
  *  jours ou la durée du contexte. LDB 40 l.80 ; CRB 070 l.193 */
 const suspensionDeTalentsExecuteeSchema = z.union([
   nommerChamps(
-    z.strictObject({ ...nomDOpSuppressTalents, talents: listeSansCle(z.array(ref('talent')).min(1)), durationDays: formulaSchema.optional() }),
+    z.strictObject({
+      ...nomDOpSuppressTalents, durationDays: formulaSchema.optional(),
+      talents: z.union([nommerNoeud(z.literal('tous'), { label: 'tous ses Talents' }), nommerNoeud(listeSansCle(z.array(ref('talent')).min(1)), { label: 'ces Talents' })]),
+    }),
     { ...metaDeLaSuspensionDeTalents, ...metaDesJoursDeSuspension },
   ),
   nommerChamps(
@@ -2297,6 +2301,9 @@ const DECLARATIONS_D_OPS = {
   /** `reserveFermee` — passif : le porteur ne gagne aucun point de cette réserve (`varierLaReserve`). RM 48 l.313 */
   reserveFermee: nommerChamps(z.strictObject({ op: z.literal('reserveFermee'), reserve: reserveVarieeSchema }),
     { op: { label: 'opération' }, reserve: { label: 'réserve fermée' } }),
+  /** `restriction` — passif : ce que l'effet ôte à son porteur (`conditionGating`, `engine/conditions.ts`). LDB 48 l.35 ;
+   *  LDB 51 l.49 ; VDM 04 l.495 ; LRCC 23 l.279 */
+  restriction: nommerChamps(z.strictObject({ op: z.literal('restriction'), gating: gatingDeStatutSchema }), { op: { label: 'opération' }, gating: { label: 'ce qui est interdit' } }),
   /** `detourneDuLanceur` — passif : le porteur n'a plus le lanceur du Sort pour cible (`adversairesDe`, `noyau/monde/ai.ts`). RM 48 l.257 */
   detourneDuLanceur: nommerChamps(z.strictObject({ op: z.literal('detourneDuLanceur') }), { op: { label: 'opération' } }),
   /** `allegeance` — le porteur passe au camp du lanceur (`campOf`) tant que l'effet dure ; `conduite` : le lanceur joue son
@@ -2421,7 +2428,16 @@ const DECLARATIONS_D_OPS = {
   charDamage: nommerChamps(z.strictObject({ op: z.literal('charDamage'), characteristic: charKeySchema, amount: formulaSchema }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   /** Les Caractéristiques de base `characteristics` du porteur prennent la valeur de celles de l'auteur de l'effet. LSS 55 l.59 */
   copierCaracteristique: nommerChamps(z.strictObject({ op: z.literal('copierCaracteristique'), caracteristiques: listeSansCle(z.array(charKeySchema).min(1)) }), { op: { label: "opération" }, caracteristiques: { label: "caractéristiques" } }),
-  testDAgir: nommerChamps(z.strictObject({ op: z.literal('testDAgir'), characteristic: charKeySchema }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" } }),
+  /** `testDAgir` — à l'ouverture de son tour, le porteur joue l'un des `tests` au choix ; `echec` : ce qu'il y perd. LDB 71
+   *  l.35 ; VDM 08 l.328, l.344 */
+  testDAgir: nommerChamps(z.strictObject({
+    op: z.literal('testDAgir'),
+    tests: listeSansCle(z.array(nommerChamps(z.strictObject({ ...sujetDuJetSchema.shape, difficulty: difficultySchema }).superRefine((v, ctx) => {
+      nommerCeQueTesteLeJet(v, ctx);
+      designeUneVoie(v, ctx);
+    }), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' } })).min(1)),
+    echec: enumNomme({ choix: 'l’Action ou le Mouvement, au choix', action: 'l’Action', tour: 'l’Action et le Mouvement' }),
+  }), { op: { label: "opération"  }, tests: { label: 'Tests au choix' }, echec: { label: 'l’échec prend' } }),
   /** LDB 09 l.481 ; CRB 028 l.222 */
   mouvementOuAction: nommerChamps(z.strictObject({ op: z.literal('mouvementOuAction') }), { op: { label: "opération" } }),
   /** VDM 12 l.48 ; CRB 099 l.15 */
@@ -4637,6 +4653,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   psychDevient: 'Un Trait psychologique en devient un autre',
   gainMultiplie: 'Pions d’un État multipliés à chaque gain',
   reserveFermee: 'Réserve qui ne se regagne pas',
+  restriction: 'Actes interdits',
   detourneDuLanceur: 'Détourné du lanceur',
   allegeance: 'Passé au camp du lanceur',
   desertionALaRelache: 'Désertion de l’équipage à la relâche',
@@ -4842,7 +4859,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   aggravateSymptom: 'Aggraver un symptôme',
   attenuateSymptom: 'Atténuer un symptôme',
   grantSymptom: 'Ajouter un symptôme',
-  testDAgir: 'Test par Round pour agir (drogue)',
+  testDAgir: 'Test par action, à l’ouverture du tour',
   mouvementOuAction: 'Mouvement ou Action au tour, pas les deux',
   delayed: 'Ops différées (échéance d’horloge)',
   suppressPsych: 'Apaiser les Traits psychologiques',

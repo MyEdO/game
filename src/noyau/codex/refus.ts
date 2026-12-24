@@ -14,7 +14,7 @@ import { careerLabelFor, refLabel, testSkillLabel } from '../../data/schemas/cat
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { reserveVarieeSchema } from '../../data/schemas/grammaire/mecanique';
-import { acteDeDeverrouillageSchema, availabilitySchema, preparationSchema } from '../../data/schemas/grammaire/valeurs';
+import { acteDeDeverrouillageSchema, availabilitySchema, porteeDAssautSchema, preparationSchema } from '../../data/schemas/grammaire/valeurs';
 import { deElide, pluriel, t, type MsgKey, type Trous } from '../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
 import {
@@ -79,7 +79,7 @@ function ventRefuse(r: RefusDuMotif<'noFocusSkill'>, cat: Catalogue) {
  *  du motif choisit le texte. */
 function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
   switch (r.motif) {
-    case 'nonTentable': return r.qui === null ? 'refus.nonTentable.personne' : 'refus.nonTentable';
+    case 'nonTentable': return r.qui === null ? 'refus.nonTentable.personne' : r.source ? 'refus.nonTentable.source' : 'refus.nonTentable';
     case 'pose': return `refus.pose.${r.pose}`;
     case 'jetFerme': return `refus.jetFerme.${r.fermeture}`;
     case 'rienATraiter': return estActeDuCorps(r.acte) ? `refus.rienATraiter.${r.acte}` : 'refus.rienATraiter';
@@ -107,7 +107,8 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
 /** Ce que les trous du texte d'un refus reçoivent. Un motif sans `case` donne ses champs tels quels (`MotifEnClair`). */
 function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1] {
   switch (r.motif) {
-    case 'nonTentable': return { ...(r.qui !== null && { qui: r.qui }), quoi: quoiRefuse(r.quoi, cat) };
+    case 'nonTentable': return { ...(r.qui !== null && { qui: r.qui }), quoi: quoiRefuse(r.quoi, cat), ...(r.source && { source: r.source }) };
+    case 'attaqueInterdite': return { qui: r.qui, portee: libelleDeValeur(porteeDAssautSchema, r.portee), source: r.source };
     case 'reparationNonTentable': return { reparation: t(CLE_DE_LA_REPARATION[r.reparation]) };
     case 'pose': return { navire: r.navire };
     case 'jetFerme': case 'pasAvecLeGroupe': case 'defenseNonGagnee': case 'poseEnDouble': return {};

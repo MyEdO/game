@@ -2610,6 +2610,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'suppressTalents': {
         const duree = durationFromOp(o, ctx, sujets);
+        if (o.talents === 'tous') { // LDB 51 l.49
+          suspendSource(target, { category: 'talents' }, duree, nomDeSource(ctx));
+          appliquer({ op: 'suppressTalents', talents: 'tous' }, duree);
+          break;
+        }
         const duSort = talentDuContrecoup(target, ctx, cat);
         const talents = o.talents ?? (duSort ? [{ id: duSort }] : []);
         if (!talents.length) break;
@@ -2870,13 +2875,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'testDAgir': {
         const duree = durationFromCtx(ctx);
-        // Gate d'action par Round (Racine de mandragore) : le drapeau est lu au début du tour du porteur
-        // en combat (`resolveActGates`, couche state) — cadence-aware, jamais un jet silencieux de héros.
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
-          testDAgir: { characteristic: o.characteristic },
+          testDAgir: { tests: o.tests, echec: o.echec },
         });
         appliquer(o, duree);
         break;
@@ -3343,6 +3346,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'psychDevient':
       case 'gainMultiplie':
       case 'reserveFermee':
+      case 'restriction':
       case 'detourneDuLanceur':
       case 'incomingAttackMod': {
         const duree = durationFromCtx(ctx);

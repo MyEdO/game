@@ -29,11 +29,11 @@ export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefine
  * La source `src` est-elle SUSPENDUE chez `c` par un effet actif ? `conditionId` = l'État que le mod interrogé porte,
  * quand c'en est un. Une suspension GRANULAIRE (`suppressedCondition`) n'écarte que l'État qu'elle nomme, tout autre mod
  * de la source reste émis ; une suspension PLEINE (`suppressedCondition` absent, op `suppressSymptom`) écarte tout ce
- * que la source émet. LDB 17 l.61 ; LDB 20 l.170 ; LDB 72 l.28 ; CRB 042 l.137
+ * que la source émet ; une suspension sans `id` vaut pour toute sa catégorie (LDB 51 l.49). LDB 17 l.61 ; LDB 20 l.170 ; LDB 72 l.28 ; CRB 042 l.137
  */
 export function sourceSuspended(c: { readonly activeEffects?: readonly EffetSuspendable[] }, src: CodexTarget | undefined, conditionId?: string): boolean {
   if (!src) return false;
-  return (c.activeEffects ?? []).some((e) => memeSource(e.suppressedSource, src)
+  return (c.activeEffects ?? []).some(({ suppressedSource: s, ...e }) => s?.category === src.category && (s.id === undefined || s.id === src.id)
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 
@@ -70,7 +70,7 @@ export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: stri
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.
  *  `conditionId` (facultatif) RESTREINT la suspension à cet État (LDB 17 l.61, un pion à la fois). */
-export function suspendSource(c: Combatant, src: CodexTarget, duration: Duration, label: string, effectId?: string, conditionId?: string): void {
+export function suspendSource(c: Combatant, src: NonNullable<ActiveEffect['suppressedSource']>, duration: Duration, label: string, effectId?: string, conditionId?: string): void {
   const garde = (c.activeEffects ?? []).filter((e) => !effectId || e.effectId !== effectId);
   const effet: ActiveEffect = { label, bonus: 0, duration, suppressedSource: src, ...(effectId ? { effectId } : {}), ...(conditionId ? { suppressedCondition: conditionId } : {}) };
   c.activeEffects = [...garde, effet];

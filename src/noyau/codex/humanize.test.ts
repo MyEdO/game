@@ -292,7 +292,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
   it('la Caractéristique s’élide devant une voyelle, jamais « Tests de Agilité »', () => {
     expect(dit({ op: 'testMod', amount: -10, characteristic: 'agilite' })).toBe('subit −10 aux Tests d’Agilité');
     expect(dit({ op: 'chanceInterdite', characteristic: 'intelligence' })).toBe('ne peut dépenser aucun Point de Chance aux Tests d’Intelligence');
-    expect(dit({ op: 'testDAgir', characteristic: 'endurance' })).toBe('doit réussir un Test d’Endurance chaque Round pour agir');
+    expect(dit({ op: 'testDAgir', tests: [{ characteristic: 'endurance', difficulty: 'intermediaire' }, { skill: { id: 'calme' }, difficulty: 'difficile' }], echec: 'action' })).toBe('doit réussir à chaque Tour un Test (Endurance Intermédiaire (+0) ou Calme Difficile (−20)), sinon perd son Action');
     expect(humanizeFormula({ bonusOf: 'initiative' }, CAT_DES_OPS)).toBe('le Bonus d’Initiative');
   });
 

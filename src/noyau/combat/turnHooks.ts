@@ -8,17 +8,18 @@ import { nomDe } from '../../engine/nom';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { idDansLaSequence, surfaceOf, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
+import { candidatsDuTest, idDansLaSequence, surfaceOf, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
 import type { CombatHookCtx } from '../combatHooks';
 import type { BuiltCascadeStep } from '../stepBrand';
+import { designeGaranti } from '../ligneDeJet';
 import { battleRng } from '../battleRng';
 import { ev, prolonger } from '../combatLog';
 import {
   isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat,
 } from '../../engine/conditions';
-import { rawCombatTestBase, testValue, type TestDesigne } from '../../engine/skills';
+import { cleDuTeste, rawCombatTestBase, testValue, type TestDesigne } from '../../engine/skills';
 import { getTestPolicy } from '../../engine/testPolicy';
-import { CHAR_LABELS, CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
+import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
 import { combatGeomOf, mountMovement } from '../mount';
@@ -185,15 +186,14 @@ function appliquerLeTestDePerteDeSang(c: Combatant, success: boolean, a: Appliqu
 }
 
 // ============================================================================================
-// GATE D'ACTION PAR ROUND (op `testDAgir`, Racine de mandragore LDB 71 l.35, Désorientation VDM 08 l.344), résolu au début du tour du
-// porteur, cadence-aware :
-//  - porteur SURFACÉ (`surfaceOf`) → étape de cascade `testDAgir` INFLUENÇABLE ; sur un échec, l'applier INSÈRE
-//    l'étape de CHOIX `choixDAgir`, dont l'issue s'applique sur la battle COURANTE (le tour vient de commencer) ;
-//  - personne ne le tient → jet inline ; sur un échec, l'Action est gardée (choix de l'IA), le Mouvement perdu,
-//    replié par `ouvrirLeTour` dans le budget du tour.
+// GATE D'ACTION (op `testDAgir`, LDB 71 l.35, VDM 08 l.328, l.344), résolu à l'ouverture du tour du porteur, cadence-aware :
+//  - porteur SURFACÉ (`surfaceOf`) → étape de cascade `testDAgir` INFLUENÇABLE, à ses voies au choix ; sur un échec, l'applier
+//    prend ce que dit `echec` sur la battle COURANTE, ou INSÈRE l'étape de CHOIX `choixDAgir` (`echec: 'choix'`) ;
+//  - personne ne le tient → jet inline sur la voie la plus sûre ; ce que prend l'échec (l'Action gardée sous `'choix'`, choix
+//    de l'IA), replié par `ouvrirLeTour` dans le budget du tour.
 // ============================================================================================
 
-export interface ActGateOutcome { loseMovement: boolean; lines: EntreeDuJournal[] }
+export interface ActGateOutcome { loseMovement: boolean; loseAction: boolean; lines: EntreeDuJournal[] }
 
 /** L'étape de choix entre l'Action et le Mouvement du tour de `actorId`. LDB 71 l.35 ; LDB 09 l.481 ; CRB 028 l.222 */
 const choixDAgir = (actorId: string) => ({
@@ -206,48 +206,53 @@ const choixDAgir = (actorId: string) => ({
   defaultChoice: 'action',
 } as const);
 
-/** Résout les gates d'action du combattant qui DEVIENT actif. UN Test par Caractéristique gatée et par
- *  Round (LDB 71 l.35 ; VDM 08 l.344) ; un effet `mouvementOuAction` ouvre le choix sans Test, et s'il porte aussi un gate
- *  à Test, le choix l'emporte (LDB 09 l.481 ; CRB 028 l.222). */
+/** Prend à `c`, dont le tour court, son Action ou son Mouvement. LDB 71 l.35 ; VDM 08 l.328, l.344 */
+function perdreAuTour(get: Get, set: SetFn, c: Combatant, what: 'action' | 'movement'): Applique {
+  const battle = get().battle;
+  if (!tientLeTour(battle, c.id)) return []; // plus son tour → sans objet
+  set({ battle: { ...battle, ...(what === 'action' ? { acted: true, reserveTenue: 'actionPerdue' as const } : { movementUsed: mountMovement(battle, c, echelleDe(get().scene), get().catalogue) }) } });
+  return [entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'loseTurn', what }, valeur: 1 })];
+}
+
+/** Résout les gates d'action du combattant qui DEVIENT actif : UN Test par exigence distincte et par Round (LDB 71 l.35 ;
+ *  VDM 08 l.328, l.344) ; un effet `mouvementOuAction` ouvre le choix sans Test, et l'emporte sur un gate dont l'échec
+ *  l'ouvrirait (LDB 09 l.481 ; CRB 028 l.222). */
 export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutcome {
-  const out: ActGateOutcome = { loseMovement: false, lines: [] };
+  const out: ActGateOutcome = { loseMovement: false, loseAction: false, lines: [] };
   const etat = get();
   const cat = catalogueDu(etat);
   if (isOutOfAction(c, cat) || !etat.battle) return out;
-  if (effetsAgissants(c).some((e) => e.mouvementOuAction)) {
-    const choix = surfaceOf(get, c.id) && choixDAgir(c.id);
-    if (choix) pushChoice(set, choix);
+  const auChoix = effetsAgissants(c).some((e) => e.mouvementOuAction);
+  if (auChoix) {
+    if (surfaceOf(get, c.id)) pushChoice(set, choixDAgir(c.id));
     else out.loseMovement = true;
-    return out;
   }
-  const gates = effetsAgissants(c).filter((e) => e.testDAgir);
-  const chars = [...new Set(gates.map((e) => e.testDAgir!.characteristic))];
-  for (const char of chars) {
-    const gate = garanti(gates.find((e) => e.testDAgir!.characteristic === char), char, 'gate d’action');
-    const label = gate.label;
-    const src = gate.source;
+  const gates = new Map(effetsAgissants(c).flatMap(({ label, source: src, testDAgir }) =>
+    (testDAgir && !(auChoix && testDAgir.echec === 'choix') ? [[JSON.stringify(testDAgir), { label, src, ...testDAgir }] as const] : [])));
+  for (const [rang, { label, src, tests, echec }] of [...gates.values()].entries()) {
+    const voies = tests.map(({ difficulty, ...test }) => ({ test, difficulty: () => difficulty }));
+    const jet = { groupe: { membres: [c], impose: c, sansSoutien: true as const }, difficulty: tests[0].difficulty, ligne: { combat: { kind: 'test' as const } } };
     if (surfaceOf(get, c.id)) {
       // ENJEU (#1117) : le gabarit dit la mécanique du gate ; le RENVOI descend à l'ENTITÉ qui l'exige
       // (`ActiveEffect.source`, estampillée génériquement par `applyOps`) — la Racine de mandragore
       // ouvre SA fiche d'objet, jamais une fiche de règle générique. La catégorie vient de la table
       // TOTALE `CATEGORY_BY_SOURCE_KIND` : aucun `if` par nature de source ici.
       pushMono(set, {
-        id: `testDAgir-${c.id}-${char}`, kind: 'testDAgir', icon: 'objet/consommable', rollLabel: CHAR_LABELS[char],
-        actor: c,
-        ligne: { test: { characteristic: char }, combat: { kind: 'test' } },
-        difficulty: 'intermediaire',
+        id: `testDAgir-${c.id}-${rang}`, kind: 'testDAgir', icon: 'objet/consommable', ...jet, test: voies, meta: { echec },
         label: t('turn.testDAgir', { label }),
         stake: enjeuDeCombatSousCatalogue('agir-malgre-effet', src ? { entryId: src.id, entryCategory: CATEGORY_BY_SOURCE_KIND[src.kind] } : undefined, cat),
       }, cat);
       continue;
     }
-    const teste = { characteristic: char } as const;
+    const teste = garanti(candidatsDuTest(jet.groupe, voies, { ...jet.ligne, difficulty: jet.difficulty }, cat)?.propose.teste, c.id, 'voie retenue du Test pour agir');
+    const difficulty = garanti(tests.find((x) => cleDuTeste(designeGaranti(x, c.id)) === cleDuTeste(teste)), c.id, 'voie du Test pour agir').difficulty;
     const base = rawCombatTestBase(c, teste, undefined, cat);
-    const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: { entite: src } } : {}) } as const;
-    out.lines.push(...rollSansPilote(get, c, teste, base, 'intermediaire', battleRng(), (res) => {
-      if (!res.success) out.loseMovement = true;
+    const sujet = { teste, difficulte: difficulty, ...(src ? { precision: { entite: src } } : {}) } as const;
+    out.lines.push(...rollSansPilote(get, c, teste, base, difficulty, battleRng(), (res) => {
+      if (!res.success && echec !== 'choix') out.loseAction = true;
+      if (!res.success && echec !== 'action') out.loseMovement = true;
       return [{ sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success, contexte: { id: 'testDAgir' } }];
-    }, combatTestPenalty(c, { characteristic: char }, cat), getTestPolicy(cat)));
+    }, combatTestPenalty(c, { characteristic: teste.characteristic, skill: teste.skill?.id }, cat), getTestPolicy(cat)));
   }
   return out;
 }
@@ -265,25 +270,18 @@ export const TABLES = {
       set(touchActors(get()));
       return { applique: a };
     },
-    // Étape `testDAgir` (porteur surfacé) : succès → rien à restreindre ; échec → étape de CHOIX insérée.
-    testDAgir: (_get, _set, step, hero) => {
+    // Étape `testDAgir` (porteur surfacé) : succès → rien à restreindre ; échec → ce que dit `echec`. LDB 71 l.35 ; VDM 08 l.328, l.344
+    testDAgir: (get, set, step, hero) => {
       if (!hero || !step.result) return;
       if (step.result.success) return {};
+      if (step.meta?.echec !== 'choix') return { applique: [...perdreAuTour(get, set, hero, 'action'), ...(step.meta?.echec === 'tour' ? perdreAuTour(get, set, hero, 'movement') : [])] };
       const choix = choiceStep(choixDAgir(hero.id));
-      // LDB 71 l.35 ; VDM 08 l.344
       return choix ? { insert: [choix] } : {};
     },
     // Étape `choixDAgir` : applique l'issue sur la battle COURANTE (le tour du porteur vient de démarrer).
     choixDAgir: (get, set, step, hero) => {
       if (!hero) return;
-      const battle = get().battle;
-      if (!tientLeTour(battle, hero.id)) return; // plus son tour → sans objet
-      if (step.chosen === 'mouvement') {
-        set({ battle: { ...battle, acted: true, reserveTenue: 'actionPerdue' } });
-        return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'action' }, valeur: 1 })] };
-      }
-      set({ battle: { ...battle, movementUsed: mountMovement(battle, hero, echelleDe(get().scene), get().catalogue) } });
-      return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'movement' }, valeur: 1 })] };
+      return { applique: perdreAuTour(get, set, hero, step.chosen === 'mouvement' ? 'action' : 'movement') };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

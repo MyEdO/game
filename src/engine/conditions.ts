@@ -57,6 +57,8 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import type { MenaceId } from './menace';
+import { dataLabel } from '../data/schemas/dataLabel';
+import type { NomDeDonnee } from '../i18n/playerText';
 import type { GatingDeStatut, PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { t } from '../i18n';
@@ -1008,12 +1010,15 @@ export function refusDeReserveDeDetermination(resolve: number): RaisonDuRefus | 
 
 /**
  * Verdict UNIQUE d'une dépense de Détermination — `undefined` = ouverte. Lu par le gate `determination-en-reserve`, par
- * le geste `depenserLaDetermination` et par `DeterminationButton`. `conditionId` absent : seule la réserve compte ; l'offre
- * de la dépense se juge sur sa donnée (`depense-offerte`). LDB 17 l.59-61
+ * le geste `depenserLaDetermination` et par `DeterminationButton`. `conditionId` absent : la réserve et l'effet qui interdit la
+ * dépense (`conditionGating`) comptent seuls ; l'offre de la dépense se juge sur sa donnée (`depense-offerte`). LDB 17 l.59-61
  */
 export function refusDeDetermination(c: Combatant, conditionId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   const reserve = refusDeReserveDeDetermination(determinationDe(c));
-  if (reserve || !conditionId) return reserve;
+  if (reserve) return reserve;
+  const source = conditionGating(c, cat).determination;
+  if (source) return { motif: 'determinationInterdite', qui: nomDe(c), source };
+  if (!conditionId) return undefined;
   if (!c.conditions.some((x) => x.id === conditionId) || !entreeDe('etats', conditionId, cat)) return { motif: 'etatNonPorte' };
   return raisonRefusDetermination(c, conditionId, cat);
 }
@@ -1492,29 +1497,41 @@ export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catal
   return best;
 }
 
-/** Restrictions d'Action/Mouvement/défense/attaque imposées par les STATUTS portés (États ET Psychologie) —
- *  lues en DONNÉES (`gatingDeStatutSchema`, etats.json/psychology.json), JAMAIS par-nom : un nouvel État/
- *  trait psy déclare son blocage dans le JSON et le moteur l'applique. Agrégation : `action:'none'`,
- *  `sansCouvertDeStructure` et les portées `interdit` sont des OU (un seul statut bloquant suffit) ; `cannotDefend` : `true` d'un
- *  seul statut l'emporte, sinon les Compétences de chacun s'ajoutent ; le Mouvement prend le PIRE
+/** Ce que les STATUTS portés (États, Psychologie) et les effets portés ou projetés (op `restriction`) ôtent à `c` — lu
+ *  en DONNÉES (`gatingDeStatutSchema`), jamais par-nom. Seule lecture. Agrégation : `action:'none'`,
+ *  `sansCouvertDeStructure`, `augmentations`, `vol` et les portées `interdit` sont des OU ; `cannotDefend` : `true` d'un
+ *  seul l'emporte, sinon les Compétences de chacun s'ajoutent ; `interdit`, `competences` et `determination` nomment qui les
+ *  impose ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
  *  qui ferme en plus la Course (`refusDeCourse`). `sauf` : les États que le lecteur écarte. */
 export type MouvementDuStatut = 'normal' | NonNullable<GatingDeStatut['movement']>;
 const RANG_DU_MOUVEMENT: Record<MouvementDuStatut, number> = { normal: 0, half: 1, crawl: 2, none: 3 };
-export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: ConditionInstance) => boolean): { noAction: boolean; cannotDefend: boolean | readonly RefDesignee[]; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; interdit: Set<Exclude<PorteeDAssaut, 'all'>> } {
+export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: ConditionInstance) => boolean): {
+  noAction: boolean; cannotDefend: boolean | readonly RefDesignee[]; sansCouvertDeStructure: boolean; movement: MouvementDuStatut;
+  interdit: ReadonlyMap<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>; competences: readonly { skill: RefDesignee; source: NomDeDonnee }[];
+  augmentationsIgnorees: boolean; determination: NomDeDonnee | undefined; volInterdit: boolean;
+} {
   let noAction = false; let cannotDefend: boolean | readonly RefDesignee[] = false; let sansCouvertDeStructure = false; let movement: MouvementDuStatut = 'normal';
-  const interdit = new Set<Exclude<PorteeDAssaut, 'all'>>();
-  const apply = (g?: GatingDeStatut): void => {
+  const interdit = new Map<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>();
+  const competences: { skill: RefDesignee; source: NomDeDonnee }[] = [];
+  let augmentationsIgnorees = false; let determination: NomDeDonnee | undefined; let volInterdit = false;
+  const apply = (g: GatingDeStatut | undefined, nom: string): void => {
     if (!g) return;
+    const source = dataLabel(nom);
     if (g.action === 'none') noAction = true;
     if (g.cannotDefend && cannotDefend !== true) cannotDefend = g.cannotDefend === true || [...(cannotDefend || []), ...g.cannotDefend];
     if (g.sansCouvertDeStructure) sansCouvertDeStructure = true;
     if (g.movement && RANG_DU_MOUVEMENT[g.movement] > RANG_DU_MOUVEMENT[movement]) movement = g.movement;
-    for (const p of g.interdit ?? []) for (const x of p === 'all' ? ['melee', 'distance'] as const : [p]) interdit.add(x);
+    for (const p of g.interdit ?? []) for (const x of p === 'all' ? ['melee', 'distance'] as const : [p]) if (!interdit.has(x)) interdit.set(x, source);
+    for (const skill of g.competences ?? []) competences.push({ skill, source });
+    if (g.augmentations) augmentationsIgnorees = true;
+    if (g.determination) determination ??= source;
+    if (g.vol) volInterdit = true;
   };
-  for (const cond of c.conditions ?? []) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating);
-  for (const p of c.psychState ?? []) apply(entreeDe('psychologies', p.type, cat)?.gating);
-  return { noAction, cannotDefend, sansCouvertDeStructure, movement, interdit };
+  for (const cond of c.conditions ?? []) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, libelleDeRef('etats', { id: cond.id }, undefined, cat));
+  for (const p of c.psychState ?? []) apply(entreeDe('psychologies', p.type, cat)?.gating, libelleDeRef('psychologies', { id: p.type }, undefined, cat));
+  for (const m of [...passiveMods(c, cat), ...(c.passifsProjetes ?? [])]) if (m.op.op === 'restriction') apply(m.op.gating, passivePartLine(m, 0, cat).label);
+  return { noAction, cannotDefend, sansCouvertDeStructure, movement, interdit, competences, augmentationsIgnorees, determination, volInterdit };
 }
 
 /** Un effet porté tient `c` pour sans défense (op `sansDefense`). CRB 036 l.183 */
