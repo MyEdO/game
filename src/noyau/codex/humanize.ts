@@ -703,7 +703,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'corruption': return t('codex.op.corruption', { n: formuleSignee(o.amount, cat) });
     case 'sinMod': return t(o.amount >= 0 ? 'codex.op.peche.gagne' : 'codex.op.peche.perd', { n: Math.abs(o.amount) });
     case 'corruptionExposure': return o.easeSteps != null ? t('codex.op.abriDeLaCorruption', { n: o.easeSteps, s: pluriel(o.easeSteps) }) : t('codex.op.expositionALaCorruption');
-    case 'gainResource': return `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), res: libelleDeValeur(ressourceDeDestinSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : ''}`;
+    case 'gainResource': return `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), res: libelleDeValeur(ressourceDeDestinSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : ''}${o.finDeRencontre ? t('codex.op.effetDurable.finDeRencontre') : ''}`;
     case 'gainAdvantage': return libelleDElan('gain', { n: humanizeFormula(o.amount, cat) }, cat);
     case 'topUpAdvantage': return libelleDElan('aLaHauteur', { n: o.amount === INDICE_TEMPLATE ? t('codex.f.indice') : humanizeFormula(o.amount, cat) }, cat);
     case 'castPenalty': return effetDeContrecoup(o, cat) + (o.sort ? t('codex.op.malusDIncantation.ouvert') : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
@@ -761,7 +761,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         ...(o.passive?.length ? [t('op.frag.passifDArme')] : []),
         ...(o.durationRounds != null ? [t('codex.op.armeAugmentee.duree', { n: humanizeFormula(o.durationRounds, cat) })] : []),
       ];
-      return t('codex.op.armeAugmentee', { pieces: pieces.length ? ` (${pieces.join(', ')})` : '' });
+      return t('codex.op.armeAugmentee', { arme: o.arme ? t('codex.op.armeAugmentee.visee', { nom: refLabel('trappings', o.arme, undefined, cat) }) : '', pieces: pieces.length ? ` (${pieces.join(', ')})` : '' });
     }
     case 'cureDisease': return t('codex.op.guerisonDeMaladie', { n: o.count ?? 1, parDR: o.countPerSL ? ` (${humanizePerSL(o.countPerSL)})` : '' });
     case 'reduceDiseaseDays': return t('codex.op.maladieAbregee', { maladie: o.disease ? refLabel('maladies', { id: o.disease.id }, undefined, cat) : t('codex.op.uneMaladie'), n: o.dice ? `${o.dice.n}d${o.dice.sides}` : (o.days ?? 1) });

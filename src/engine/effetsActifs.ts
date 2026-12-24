@@ -3,6 +3,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { ActiveEffect, Combatant } from './types';
 import type { Applique } from './faits';
 import { reconcilierLesBlessures } from './conditions';
+import { effetChangeLesArmes, recomputeLoadout } from './items';
 import { effetAgit } from './suspension';
 
 /** CRB 047 l.41 */
@@ -27,5 +28,6 @@ export function applyActiveEffect(target: Combatant, effect: ActiveEffect, a: Ap
     : src ? target.activeEffects.findIndex((e) => e.characteristic === effect.characteristic && e.source?.kind === src.kind && e.source.id === src.id) : -1;
   if (idx >= 0) target.activeEffects[idx] = effect;
   else target.activeEffects.push(effect);
+  if (effetChangeLesArmes(effect, cat)) recomputeLoadout(target, cat);
   reconcilierLesBlessures(target, a, cat);
 }

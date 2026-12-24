@@ -66,7 +66,7 @@ import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, gra
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
-import { rapprocherDesMutations, recomputeLoadout, type TrappingResolver } from './items';
+import { effetChangeLesArmes, rapprocherDesMutations, recomputeLoadout, type TrappingResolver } from './items';
 import { isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
 import { hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
@@ -1536,7 +1536,7 @@ export function reposerLesEffetsActifs(c: Combatant, effets: readonly ActiveEffe
     if (e.grantedPsychTrait) grantPsychTrait(c, e.grantedPsychTrait.type, e.grantedPsychTrait.cible, e.grantedPsychTrait.src);
     for (const pt of e.suppressedPsych ?? []) c.psychTraits = sansLeTraitPsy(c.psychTraits ?? [], pt) ?? c.psychTraits;
   }
-  if (effets.some((e) => e.naturalWeapon || (e.indiceMod && c.items?.length))) recomputeLoadout(c, cat);
+  if (effets.some((e) => effetChangeLesArmes(e, cat) || (e.indiceMod && c.items?.length))) recomputeLoadout(c, cat);
   c.wounds = blessuresReconciliees(c, cat);
 }
 

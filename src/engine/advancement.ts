@@ -31,6 +31,7 @@ import type { RaisonDuRefus } from './journal';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
+import { recomputeLoadout, talentAltereLesArmes } from './items';
 import { prixDuTalentOuvert } from './talentEffects';
 
 /** La Caractéristique `char` est-elle de la carrière (`careerChars`, cumul des niveaux ≤ courant) ? LDB 07 l.41-43,
@@ -155,6 +156,7 @@ export function buyTalent(hero: Combatant, talentId: string, spec: string | unde
   if ((hero.xp ?? 0) < cost) return { ok: false, cost, reason: { motif: 'pxInsuffisants' } };
   if (!acquerirTalent(hero, { id: talentId, spec }, cat)) return { ok: false, cost, reason: { motif: 'talentMax' } };
   hero.xp = (hero.xp ?? 0) - cost;
+  if (talentAltereLesArmes(talentId, cat)) recomputeLoadout(hero, cat);
   return { ok: true, cost };
 }
 

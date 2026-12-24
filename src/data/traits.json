@@ -9383,5 +9383,49 @@
     ],
     "maison": "« Should a Gorger wish to employ their jaws in this way » (LSS 53 l.35) : la créature, toujours affamée, le veut à chaque Morsure.",
     "rendu": null
+  },
+  {
+    "id": "aeskhaine",
+    "type": "traits",
+    "label": "Aeskhaine",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "madness-of-khaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "29f34b5aee456969"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 113,
+      "note": "HEPG 49 l.23"
+    },
+    "capabilities": {
+      "frenzyCapable": true
+    },
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "intelligence",
+        "mod": -20
+      },
+      {
+        "op": "charMod",
+        "characteristic": "force-mentale",
+        "mod": -20
+      },
+      {
+        "op": "charMod",
+        "characteristic": "sociabilite",
+        "mod": -20
+      }
+    ]
   }
 ]

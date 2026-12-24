@@ -175,6 +175,7 @@ import {
   unitesDeLObjet,
   type ContexteDeNaissanceDObjet,
   type TrappingResolver,
+  talentAltereLesArmes,
 } from './items';
 import { bourseBrass, setBourseBrass } from './bourse';
 import { isHeld, isWeaponActive } from './weaponLoad';
@@ -235,7 +236,7 @@ import { t } from '../i18n';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from './effetsActifs';
 import { champDuTirage, cleDeDe, desDeclaresDe, hauteurDeChute, modificateurDeTirage, nombreDeTirages, type DeDeclare } from './faitsDOp';
 import { nomDe } from './nom';
-import { varierLaReserve } from './talentEffects';
+import { POINTS_ACCORDES, varierLaReserve } from './talentEffects';
 
 export { applyActiveEffect } from './effetsActifs';
 export { resolveFormula } from './formule';
@@ -1450,7 +1451,7 @@ function armeAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }
   const lo = activeLoadout(c);
   return [lo?.main, lo?.secondaire]
     .map((u) => objetDeSlot(c, u, cat))
-    .find((i): i is ItemInstance => !!i && isWeaponActive(c, i.uid) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === i.shape?.id)));
+    .find((i): i is ItemInstance => !!i && isWeaponActive(c, i.uid) && (!o.arme || o.arme.id === i.trappingId) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === i.shape?.id)));
 }
 
 /** L'entrée de journal qui dit que l'op est restée sans objet sur `c` ; une Durée de maladie qui ne peut pas raccourcir
@@ -2003,15 +2004,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const n = o.amount + slBonus(ctx, o.perSL);
         const fait = varierLaReserve(target, o.resource, n);
         if (!fait) break;
-        const duree = o.temporary && n > 0 ? durationFromCtx(ctx) : undefined;
+        const duree: Duration | undefined = n <= 0 ? undefined : o.finDeRencontre ? { scale: 'permanent' } : o.temporary ? durationFromCtx(ctx) : undefined;
         if (duree) {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({
-            label: nomDeSource(ctx), bonus: 0, duration: duree,
-            ...(o.resource === 'fate' ? { grantedFate: n } : { grantedFortune: n }),
+            label: nomDeSource(ctx), bonus: 0, duration: duree, [POINTS_ACCORDES[o.resource]]: n,
+            ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
           });
         }
-        emettre(target, { ...fait, ...dureeDuFait(duree) });
+        emettre(target, { ...fait, ...dureeDuFait(o.finDeRencontre ? undefined : duree) });
         break;
       }
       case 'castPenalty': {
@@ -2123,7 +2124,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'augmentWeapon': {
         const dmg = o.damageBonus != null ? Math.max(0, formuleDuCtx(o.damageBonus, sujets, ctx)) : undefined;
         const item = armeAEnchanter(target, o, cat)!; // `opSansObjet` : une arme tenue l'admet
-        const { damageBonus: _bonus, durationRounds: _duree, ...enchant } = o;
+        const { damageBonus: _bonus, durationRounds: _duree, arme: _arme, ...enchant } = o;
         const dosee = ajouterUneDose(item, effectRef(ctx), cat);
         if (dosee) {
           recomputeLoadout(target, cat);
@@ -2228,6 +2229,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           const acquis = acquerirTalent(target, o.talent, cat);
           if (acquis) appliquer(o);
           else lines.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
+          if (acquis && talentAltereLesArmes(o.talent.id, cat)) recomputeLoadout(target, cat);
           break;
         }
         const accorde = { talentId: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}), ...(o.enPlus ? { enPlus: o.enPlus } : {}) };
@@ -2241,6 +2243,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration: dur,
           grantedTalent: accorde,
         });
+        if (talentAltereLesArmes(accorde.talentId, cat)) recomputeLoadout(target, cat);
         appliquer(o, dur.scale === 'permanent' ? undefined : dur);
         break;
       }

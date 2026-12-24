@@ -5982,5 +5982,168 @@
       "page": 125,
       "note": "Salzenmund 65 l.25-27"
     }
+  },
+  {
+    "id": "culte-de-khaine",
+    "type": "lieux-services",
+    "label": "Culte de Khaine",
+    "icon": "foi/chapelle",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114,
+      "note": "HEPG 49 l.45"
+    },
+    "offres": [
+      {
+        "id": "priere-rituelle-a-khaine",
+        "label": "Prendre part au rituel de Khaine",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "priere"
+                },
+                "difficulty": "accessible"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "effetsDeclenches",
+                      "effet": "ferveur-rituelle",
+                      "effects": [
+                        {
+                          "trigger": "onCombatStart",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "gainResource",
+                                  "resource": "determination",
+                                  "amount": 1,
+                                  "finDeRencontre": true
+                                },
+                                {
+                                  "op": "gainAdvantage",
+                                  "amount": 1
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "pendantJours": 1
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "grantTrait",
+                      "trait": {
+                        "id": "frenesie"
+                      }
+                    }
+                  ],
+                  "pendantJours": 1
+                }
+              }
+            }
+          ]
+        },
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "species",
+              "id": "hauts-elfes"
+            },
+            {
+              "kind": "species",
+              "id": "elfes-sylvains"
+            },
+            {
+              "kind": "species",
+              "id": "hauts-elfes-caledor"
+            },
+            {
+              "kind": "species",
+              "id": "hauts-elfes-ellyrion"
+            },
+            {
+              "kind": "species",
+              "id": "hauts-elfes-avelorn"
+            },
+            {
+              "kind": "species",
+              "id": "hauts-elfes-saphery"
+            },
+            {
+              "kind": "species",
+              "id": "hauts-elfes-eataine"
+            },
+            {
+              "kind": "species",
+              "id": "hauts-elfes-tiranoc"
+            },
+            {
+              "kind": "species",
+              "id": "hauts-elfes-nagarythe"
+            },
+            {
+              "kind": "species",
+              "id": "hauts-elfes-chrace"
+            },
+            {
+              "kind": "species",
+              "id": "hauts-elfes-cothique"
+            },
+            {
+              "kind": "species",
+              "id": "hauts-elfes-yvresse"
+            },
+            {
+              "kind": "species",
+              "id": "hauts-elfes-des-mers"
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Seuls des Elfes prennent part à ce rituel."
+        }
+      }
+    ]
   }
 ]

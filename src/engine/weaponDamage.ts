@@ -70,7 +70,7 @@ export function effectiveWeaponRange(weapon: { range?: WeaponRangeSpec | null },
  * Appelé par `recomputeLoadout` → l'arme dérivée `c.weapons` est DÉJÀ altérée, donc visible partout
  * (récap, popover, preview) ET appliquée à la résolution. Sans altération : arme inchangée.
  */
-export function applyEnchants(w: Weapon, enchants: WeaponEnchant[]): Weapon {
+export function applyEnchants(w: Weapon, enchants: Omit<WeaponEnchant, 'id'>[]): Weapon {
   if (!enchants.length) return w;
   // VDM 05
   const live = enchants.some((e) => e.suppressEnchants) ? enchants.filter((e) => e.suppressEnchants) : enchants;

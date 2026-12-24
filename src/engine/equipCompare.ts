@@ -6,7 +6,7 @@
  * Protection des boucliers via la qualité qui leur donne leurs PA). Présentation pure → testable hors UI.
  */
 import type { Combatant, HitLocation, WeaponDamageSpec } from './types';
-import { type GabaritDObjet, damageScore, paNette, isShieldItem, isUnarmed, damageString, unarmedWeapon, reachRankOf } from './items';
+import { type GabaritDObjet, damageScore, paNette, isShieldItem, isUnarmed, damageString, mainsNuesDe, reachRankOf } from './items';
 import { effectiveRange } from './weaponDamage';
 import { bonusDeForce } from './characteristics';
 import { qualiteACapacite, resolveQualities } from './qualities/dispatch';
@@ -58,7 +58,7 @@ export function compareEquip(
 
   if (item.kind === 'melee' || item.kind === 'distance') {
     const cur = wielded.find((w) => w.type === item.kind && !isShieldItem(w));
-    const mainsNues = item.kind === 'melee' ? unarmedWeapon(undefined, cat) : undefined;
+    const mainsNues = item.kind === 'melee' ? mainsNuesDe(hero, cat) : undefined;
     const baseline: WeaponDamageSpec | undefined = mainsNues?.damage; // mains nues, LDB 62 l.28
     const curDmg = cur?.damage ?? baseline;
     const rows: CompareRow[] = [

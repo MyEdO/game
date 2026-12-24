@@ -117,7 +117,7 @@ import {
   ignoredArmourAP,
   activeLoadout,
   porteeDeTir,
-  unarmedWeapon,
+  mainsNuesDe,
   buildWeapon,
   damageArmour,
   impenetrableAt,
@@ -1376,7 +1376,7 @@ export function rollGrappleForce(c: Combatant, rng: RNG, cat: Catalogue = catalo
  *  ne convient pas, son dernier repli rend `weapons[0]`, fût-il une arme à distance). SOURCE UNIQUE : la
  *  spec du flux et l'application du résultat doivent voir la MÊME arme que le résolveur. */
 export function backstabWeapon(foe: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon {
-  return effectiveWeapon(foe.weapons.find((w) => w.type === 'melee') ?? unarmedWeapon(undefined, cat), undefined, cat);
+  return effectiveWeapon(foe.weapons.find((w) => w.type === 'melee') ?? mainsNuesDe(foe, cat), undefined, cat);
 }
 
 /** Arme de MÊLÉE de la main principale de `c`, la plus forte non Défensive ; Mains nues si cette main est
@@ -1384,7 +1384,7 @@ export function backstabWeapon(foe: Combatant, cat: Catalogue = catalogueDuProce
 export function armeDeMainPrincipale(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const force = forceDuPorteur(c, cat);
   const tenues = c.weapons.filter((w) => w.type === 'melee' && w.hand !== 'secondaire' && !estDefensive(w, cat));
-  return tenues.reduce<Weapon | undefined>((m, w) => (m && effectiveWeaponDamage(m, force, cat) >= effectiveWeaponDamage(w, force, cat) ? m : w), undefined) ?? unarmedWeapon(undefined, cat);
+  return tenues.reduce<Weapon | undefined>((m, w) => (m && effectiveWeaponDamage(m, force, cat) >= effectiveWeaponDamage(w, force, cat) ? m : w), undefined) ?? mainsNuesDe(c, cat);
 }
 
 const objetTenu = (w: Weapon): boolean => estUneVraieArme(w) && w.derivedFromItem == null;
