@@ -25,7 +25,7 @@ const libellesDeRangee = {
   eclairees: { label: 'une éclairée sur' },
 };
 
-const volumeSchema = z.discriminatedUnion('type', [
+export const volumeSchema = z.discriminatedUnion('type', [
   variante('Corps de pierre', nommerChamps(z.strictObject({
     type: z.literal('corps'), ...champsDePose, w: longueur, d: longueur, h: longueur,
     corniches: z.array(z.number().min(0)).optional(),
