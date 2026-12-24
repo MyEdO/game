@@ -179,6 +179,7 @@ describe('#2533 — interruption puis reprise à budget nul : le jour interrompu
     expect(get().travelPlan?.interrupted).toBe(true);
     expect(activeDayWeather(get()), 'le jour interrompu garde sa météo').toBe('pluie-diluvienne');
     get().fenetreFermer('recitDeVoyage'); // « Faire face » : le combat s'ouvre
+    draineCascade(get);
     expect(get().battle!.combatants.every((c) => c.envWeather === 'pluie-diluvienne'), 'l’embuscade lit la météo du jour').toBe(true);
 
     // Victoire simulée, puis reprise le MÊME jour : les 6 h sont marchées (LDB 51 l.195).
@@ -204,6 +205,7 @@ describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, r
     poseMeteo('pluie-diluvienne');
     draineCascade(get, 200, poseEmbuscade);
     get().fenetreFermer('recitDeVoyage');
+    draineCascade(get);
     expect(get().battle!.combatants.map((c) => c.envWeather)).toEqual(get().battle!.combatants.map(() => 'pluie-diluvienne'));
     expect(meteoDuLieu(get())).toEqual({ temps: 'pluie-diluvienne', visibilite: 'brouillard' });
     expect(modificateursDeVisibiliteDuTir(get, 100).map((m) => m.dr)).toEqual([visibilityDRPenalty('brouillard', 100, get().catalogue)]);
@@ -215,6 +217,7 @@ describe('#5493 — l’embuscade de voyage s’ouvre sous LA météo du lieu, r
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     draineCascade(get, 200, poseEmbuscade);
     get().fenetreFermer('recitDeVoyage');
+    draineCascade(get);
     expect(get().battle!.combatants.map((c) => c.envWeather)).toEqual(get().battle!.combatants.map(() => 'pluie'));
   });
 });
@@ -231,6 +234,7 @@ describe('#2533 — la reprise clôt le jour interrompu au log, avant toute halt
     const jours = get().travelPlan!.recap!.days;
     const jour = structuredClone(jours[jours.length - 1]);
     get().fenetreFermer('recitDeVoyage');
+    draineCascade(get);
     set({ battle: null, mode: 'exploration' });
     neutraliseLaRoute();
     return jour;
@@ -261,6 +265,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     draineCascade(get, 200, poseEmbuscade);
     expect(get().travelPlan?.interrupted).toBe(true);
     get().fenetreFermer('recitDeVoyage');
+    draineCascade(get);
     set({ battle: null, mode: 'exploration' });
     neutraliseLaRoute();
   }

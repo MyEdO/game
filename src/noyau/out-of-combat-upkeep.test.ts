@@ -9,6 +9,7 @@ import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { CascadeStep } from './pendings';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
@@ -271,8 +272,9 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
 
   it.each([1, 0])('hémorragie mortelle : le sort du héros dépend de sa réserve de Destin (%s)', (fate) => {
     const c = mk({ current: 3, conditions: [{ id: 'hemorragique', value: 3 }], fate });
-    const banc = decor([c], { graine: 7 });
+    const banc = decor([c]);
     avancer(banc);
+    jouer(banc, 1);
     const apres = porteur(banc, c);
     expect(Boolean(apres.dead)).toBe(fate === 0);
     expect(apres.fate).toBe(0);
@@ -295,7 +297,7 @@ type PorteursDuRejeu = { party: Combatant[]; gardees?: Combatant[]; gameTime?: n
 /** #6400 : `minutes` d'un pas, puis minute par minute, chacune sur un banc neuf de même graine, chaque Test d'entretien
  *  réussi au d100 de 10. Rend, pour chaque rejeu, ce qui doit être égal (`egal` : porteurs du groupe et fiches gardées,
  *  journal capté, étapes drainées, réactions aux États, graine, heure) et le pas de chaque réaction (`pasDesReactions`). */
-function deuxRejeux(catalogue: Catalogue, porteurs: (cat: Catalogue) => PorteursDuRejeu, minutes: number) {
+function deuxRejeux(catalogue: Catalogue, porteurs: (cat: Catalogue) => PorteursDuRejeu, minutes: number, de: (e: CascadeStep) => number) {
   const rejouer = (pas: number[]) => {
     const { party, gardees, gameTime } = porteurs(catalogue);
     const banc = ouvrirLeBanc({ graine: 1, desFixes: true, catalogue, etat: { party, ...(gameTime === undefined ? {} : { gameTime }) } });
@@ -314,7 +316,7 @@ function deuxRejeux(catalogue: Catalogue, porteurs: (cat: Catalogue) => Porteurs
       for (const m of pas) {
         n += m;
         banc.getState().avancerLeTemps(m * TIME_COST.combatRound);
-        etapes.push(...draineEtapes(banc.getState, 50, () => 10).map((e) => e.kind));
+        etapes.push(...draineEtapes(banc.getState, 50, de).map((e) => e.kind));
       }
     } finally {
       setConditionGainedHook(precedent);
@@ -336,8 +338,8 @@ describe.each([
   ['aa', () => catalogueDuBanc({ 'combat-aa-blessures': 'aa' })],
   ['crb', () => catalogueDuJeu5e()],
 ] as const)('#6400 — N minutes d’un pas valent N pas d’une minute (%s)', (regime, catalogueDuRegime) => {
-  const oracle = (porteurs: (cat: Catalogue) => PorteursDuRejeu, minutes: number) => {
-    const { dUnPas, parMinute } = deuxRejeux(catalogueDuRegime(), porteurs, minutes);
+  const oracle = (porteurs: (cat: Catalogue) => PorteursDuRejeu, minutes: number, de: (e: CascadeStep) => number = () => 10) => {
+    const { dUnPas, parMinute } = deuxRejeux(catalogueDuRegime(), porteurs, minutes, de);
     expect(dUnPas.egal).toEqual(parMinute.egal);
     return { ...dUnPas.egal, pasDesReactions: parMinute.pasDesReactions };
   };
@@ -368,7 +370,7 @@ describe.each([
   });
 
   it('Hémorragique à 0 Blessure : rien n’est sauté, les dés tombent aux mêmes Rounds (LDB 16 l.105 ; AA 07 l.5-7 ; CRB 042 l.53-55)', () => {
-    const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] })] }), 10);
+    const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] })] }), 10, (e) => (e.kind === 'agonie' ? 98 : 10));
     expect(jets(r).length + r.etapes.length).toBeGreaterThan(1);
   });
 

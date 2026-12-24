@@ -10,7 +10,18 @@ import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/s
 import { garanti } from '../lib/garanti';
 import type { RNG } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, type Jauge, type JaugesPortees } from './jauges';
-import { rollTest, easeDifficulty, ECHEC_SANS_JET, type JetDeTest } from './tests';
+import {
+  rollTest,
+  easeDifficulty,
+  bumpSL,
+  cibleMesuree,
+  drCompte,
+  ligneSansJet,
+  ECHEC_SANS_JET,
+  type JetTente,
+  type JetDeTest,
+} from './tests';
+import { drDuCritiqueDeNavire } from './shipCritical';
 import { meilleurTestDe, refusNePeutTenter } from './skills';
 import { findTableEntry, tableOuverte } from './tables';
 import type { RefusNonTentable } from './journal';
@@ -309,6 +320,33 @@ export function crewRoleTestMods(
 ): ModLine[] {
   const used = crewRoleValue(crew, role, navigation, sense, cat).used;
   return precipitationTestMods(crew.envPrecipitation, used, cat);
+}
+
+/** Jet d'UN contributeur à son rôle : Test de la compétence du rôle (MDG 14). PUR (RNG injecté). Rend la LIGNE
+ *  de la rangée — le jet, ou `ligneSansJet` avec le refus nommé (LDB 09 l.30 ; #2588 Q1). `null` si le
+ *  rôle est inconnu. La valeur suit `crewRoleValue` (meilleure compétence du rôle pour ce marin) ;
+ *  la porte lit les DR du marin sous le cadre du Test d'équipage (`CadreDuTest.equipage`). MDG 09 l.54
+ *  `sense` (optionnel) : sens narratif du Test précis (Vigie du phare, MDG 13 l.337) — transmis à `crewRoleValue`. */
+export function rollCrewRole(
+  crew: Combatant, roleId: string, navigation: RefDesignee, rng: RNG, cumul = false, sense: PairedSense | undefined = undefined,
+  critiques: readonly string[] | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): { result: JetTente; refus?: RefusNonTentable } | null {
+  const role = entreeDe('crewRoles', roleId, cat);
+  if (!role) return null;
+  const rv = crewRoleValue(crew, role, navigation, sense, cat);
+  if (rv.refus != null) return ligneSansJet(rv.refus);
+  const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
+  const t = rollTest(jetDuRole(crew, rv.used), rv.value, difficulteDuRole(cumul), rng, surCible);
+  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(critiques, rv.used.id, cat)));
+  return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
+}
+
+/** Le jet du marin `crew` à la Compétence `skill` de son rôle, sous le cadre d'un Test d'équipage. MDG 09 l.54 */
+export const jetDuRole = (crew: Combatant, skill: RefDesignee): JetDeTest => ({ porteur: crew.id, teste: { skill }, cadre: { equipage: true } });
+
+/** Difficulté du Test d'un rôle ; `cumul` : marin engagé dans un autre Test d'équipage ce Round — MDG 14 l.53. */
+export function difficulteDuRole(cumul: boolean): Difficulty {
+  return cumul ? easeDifficulty('intermediaire', -2) : 'intermediaire';
 }
 
 /**

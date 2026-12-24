@@ -43,6 +43,8 @@ import { TABLES as shipwreck } from './shipwreck';
 import { TABLES as roundHooks } from './combat/roundHooks';
 import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
 import { TABLES as turnHooks } from './combat/turnHooks';
+import { TABLES as agonie } from './combat/agonie';
+import { TABLES as cibleAcquise } from './cibleAcquise';
 import { TABLES as hitModifiers } from './combat/hitModifiers';
 import { TABLES as combatFlow } from './combatFlow';
 import { TABLES as reparationFlow } from './reparationFlow';
@@ -119,7 +121,9 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 
 function assembler() {
   const appliers = disjointes('appliers',
+    agonie.appliers,
     authorPerils.appliers,
+    cibleAcquise.appliers,
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,

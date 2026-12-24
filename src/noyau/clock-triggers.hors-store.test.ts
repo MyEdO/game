@@ -18,7 +18,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { opPoseeDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
-import { avanceEtapeCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
+import { avanceEtapeCascade, poseSurDeNonTombe, tomberLesDes, draineEtapes } from './cascade.testkit';
 import { cibleTiree } from '../data/schemas/catalogue/obsessions';
 import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
 
@@ -220,13 +220,12 @@ describe('n nuits DORMÍES = n réveils (`sleepParty`)', () => {
     const victime = desespere();
     set({ party: [victime, hero('Témoin', 2)], gameTime: 12 * 60, lastUpkeepDay: 0, lastNightDay: -1, battle: null, pendingCascade: null });
 
-    const entries = sleepParty(get, set, 3);
+    sleepParty(get, set, 3);
+    draineEtapes(get);
 
     // La récupération de la nuit retire l'État (LDB 16) : ce qui se compte est l'ÉMISSION, ligne à ligne.
-    const extenue = (x: EntreeDuJournal) => x.sorte === 'fait' && x.fait.genre === 'etat' && x.fait.id === 'extenue';
-    const matins = entries.filter((e) => e.actorId === victime.id && (e.issue ?? []).some(extenue));
-    expect(matins, 'trois nuits dormies n’ont pas produit trois réveils.').toHaveLength(3);
-    expect(entries.filter((e) => e.actorId === get().party[1].id && (e.issue ?? []).some(extenue))).toHaveLength(0);
+    const extenue = (x: EntreeDuJournal) => (x.sorte === 'fait' && x.fait.genre === 'etat' && x.fait.id === 'extenue' && (x.fait.valeur ?? 0) > 0 ? [x.fait.cible] : []);
+    expect(get().journal.flatMap(extenue), 'trois nuits dormies n’ont pas produit trois réveils, de la seule victime.').toEqual([victime.id, victime.id, victime.id]);
   });
 });
 

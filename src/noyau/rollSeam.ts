@@ -54,6 +54,7 @@ import type { ModLine } from '../engine/combat';
 import {
   startCascade,
   runCascadeImmediate,
+  attendUnVraiChoix,
   rollBatchParticipant,
   stepOpposedFreeze,
   pushStep,
@@ -67,7 +68,7 @@ import {
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
-import { contexteDuJet, type CadreDuTest, type VainqueurOppose } from '../engine/tests';
+import { contexteDuJet, type CadreDuTest, type VainqueurOppose, cibleBrute, evaluateTest, isDoubleRoll, type JetPose, type TestResult } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
 import {
@@ -534,6 +535,12 @@ export function bandRowOfStep(step: CascadeStep): BatchParticipant {
   if (step.target != null) Object.assign(row, cibleMesuree(step));
   if (step.meta) row.meta = step.meta;
   return row as unknown as BatchParticipant;
+}
+
+/** Le Test PROPRE d'une rangée jetée : le verdict du d100 (`evaluateTest`, LDB 12 l.25-28), jamais
+ *  l'issue d'opposition déjà portée par la rangée (`CascadeRoll.success`). */
+export function asTest(r: Pick<JetPose, 'roll' | 'sl'> & CibleMesuree, base?: number): TestResult {
+  return { roll: r.roll, ...cibleMesuree(r), ...(base != null ? { base } : {}), success: evaluateTest(r.roll, cibleBrute(r)).success, sl: r.sl, isDouble: isDoubleRoll(r.roll) };
 }
 
 /** DÉCLARATION d'une FABRIQUE DE BANDES (#1262) — ce qu'une famille sait de son regroupement. */
@@ -2105,6 +2112,17 @@ export function openSequence(get: Get, set: Set, opts: {
   }
   startCascade(get, set, { ...sequence, steps, ...(typeof borne === 'string' ? { [borne]: true } : borne) });
   return undefined;
+}
+
+/**
+ * Joue une séquence d'étapes : elle s'ouvre (`openSequence`) dès qu'une étape attend un vrai choix (`attendUnVraiChoix`,
+ * un dé que le siège peut poser compris), sinon ses dés tombent et s'appliquent sur place, dits au journal. L'appelant lit
+ * à ses porteurs de suite (`comptePorteursDeSuite`) si une étape lui a pris la main. #1474
+ */
+export function jouerLaSequence(get: Get, set: Set, sequence: { title: string; icon?: IconId; purpose: PendingCascade['purpose']; steps: readonly BuiltCascadeStep[] }): void {
+  const { steps, title, purpose } = sequence;
+  if (steps.some((e) => attendUnVraiChoix(get, e))) openSequence(get, set, sequence);
+  else if (steps.length) runCascadeImmediate(get, set, [...steps], { title, purpose, arret: 'vraisChoix' });
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────────────────────────

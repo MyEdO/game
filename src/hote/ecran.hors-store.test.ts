@@ -961,7 +961,7 @@ describe('les lignes du journal sur deux combats d’une partie (`journal.lignes
 
 describe('la phase d’Initiative à l’écran (CRB 033 l.29)', () => {
   it('le dé montre sa face et dit son total ; toutes ses étapes jouées, la fenêtre garde son titre', () => {
-    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), etat: { party: [heroDuDuel()] } });
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), desFixes: true, etat: { party: [heroDuDuel()] } });
     const jouer = banc.getState;
     jouer().ensemencerLeTirage(11);
     jouer().lancerLaScene(testScene());

@@ -1,12 +1,11 @@
 import { elanFixe } from '../../engine/elan.testkit';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { battleRng, poserBattleRng, seedBattleRng } from '../battleRng';
 import { deDeLaPartie, desEnSuite } from '../../engine/dice.testkit';
-import { windsOfMagicAtCombatStart } from '../combatFlow';
 import { hasCondition, COND, pendingPlusExtensions } from '../../engine/conditions';
 import { engage } from '../../engine/engagement';
 import type { ActiveEffect, Combatant } from '../../engine/types';
@@ -17,8 +16,8 @@ import { PROL } from '../../engine/journal.testkit';
 import { nomDe } from '../../engine/nom';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../../engine/combattantDeTest.testkit';
 import { ciblePsy } from '../../engine/psych/ciblage';
-import { TABLES } from './roundHooks';
-import * as tests from '../../engine/tests';
+import { TABLES, tirerLesVents } from './roundHooks';
+import { draineEtapes } from '../cascade.testkit';
 
 const source = { book: 'livre-de-base', page: 168 } as const;
 const idMaitrise = 'maitrise-du-temoin-de-round';
@@ -57,6 +56,9 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     ] }],
   }],
   'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, test: null, source }],
+  'stakes.json': ['vents-tourbillonnants-table', 'vents-reperes'].map((id) => ({
+    id, type: 'stakes', label: 'Vents du témoin', cascade: 'combat', template: 'Les Vents du témoin.', form: 'descripteur', entryFromSource: true, source,
+  })),
   'vents-tourbillonnants.json': {
     id: 'force-des-vents', type: 'vents-tourbillonnants', label: 'Vents privés',
     die: { n: 1, sides: 6 },
@@ -83,14 +85,24 @@ const ctx = (combatants: Combatant[], catalogue = catalogueDeBase, dits: EntreeD
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeBase }); });
 
+/** Le combat de `combatants` et d'un adversaire qui le tient ouvert, posé sur un banc du catalogue `catalogue` ; `jouer`
+ *  y ouvre des étapes, jouées sous les dés `des`. Rend le combat et les étapes offertes. */
+const jouerAuBanc = (combatants: Combatant[], catalogue: Catalogue, jouer: (b: Banc) => void, des = () => seedBattleRng(4)) => {
+  banc = ouvrirLeBanc({ catalogue });
+  banc.setState({ battle: ctx([...combatants, combatant({ id: 'adversaire' })]).battle, mode: 'battle', party: combatants.filter((c) => c.kind === 'heros') });
+  des();
+  jouer(banc);
+  const etapes = draineEtapes(banc.getState);
+  return { battle: banc.getState().battle!, etapes };
+};
+const finDuRound = ({ getState, setState }: Banc) => runCombatHooks('onRoundEnd', { get: getState, set: setState, battle: getState().battle!, sink: () => {} });
+
 it('joue les options du catalogue du round, indépendamment de la partie branchée', () => {
   const optionsActives = catalogueDeRound({ 'combat-se-fatiguer': true, 'vents-tourbillonnants': 'round' });
   const jouer = (catalogue: Catalogue) => {
-    seedBattleRng(4);
     const c = combatant({ characteristics: { endurance: 35 }, effortRounds: 0 });
-    const cadre = ctx([c], catalogue);
-    runCombatHooks('onRoundEnd', cadre);
-    return [c.effortRounds, cadre.battle.windsOfMagic?.mod];
+    const { battle } = jouerAuBanc([c], catalogue, finDuRound);
+    return [c.effortRounds, battle.windsOfMagic?.mod];
   };
   expect([jouer(optionsActives), jouer(catalogueDeBase), jouer(optionsActives)]).toEqual([
     [1, 47], [0, undefined], [1, 47],
@@ -178,40 +190,28 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
 });
 
 describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un seul corps aux deux grains (LDB 46 l.179-190)', () => {
-  const voyant = (id: string, initiative: number): Combatant => combatant({
+  const voyant = (id: string, initiative: number, over: SurchargeDeCombattant = {}): Combatant => combatant({
     id, label: id.toUpperCase(), kind: 'heros', characteristics: { initiative },
-    talents: [{ talentId: 'seconde-vue', times: 1 }], skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }],
-  });
-  const jet = (c: Combatant, roll: number, target: number, sl: number) => ({
-    sorte: 'jet', camp: campDuJet(nomDe(c), { teste: { skill: { id: 'perception' } }, difficulte: 'facile' }, { roll, target, success: sl >= 0, sl }),
-    reussi: sl >= 0, contexte: { id: 'secondeVue' },
+    talents: [{ talentId: 'seconde-vue', times: 1 }], skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }], ...over,
   });
   /** Le d6 des Vents à 3, puis les d100 de Perception à 10 et 90. */
   const des = () => poserBattleRng(deDeLaPartie(desEnSuite([3, 10, 90], { ensuite: 50 })));
   afterEach(() => seedBattleRng(1));
+  /** Les Vents tirés sur `combatants`, au grain de l'ouverture (`tirerLesVents`) ou du Round (le crochet) : les étapes offertes, et qui les connaît. */
+  const souffler = (combatants: Combatant[], grain: 'scene' | 'round') => {
+    const { battle, etapes } = jouerAuBanc(combatants, catalogueDeRound({ 'vents-tourbillonnants': grain }),
+      grain === 'scene' ? (b) => tirerLesVents(b.getState, b.setState) : finDuRound, des);
+    return { vents: battle.windsOfMagic, etapes: etapes.map((e) => [e.kind, e.de?.auMJ ?? [e.actorId, e.target]]) };
+  };
 
-  it('à l’ouverture : EXACTEMENT un jet par héros, réussi ou raté, et la force révélée ; le crochet de Round rend la même suite', () => {
-    des();
-    const [a, b] = [voyant('a', 50), voyant('b', 10)];
-    const catalogue = catalogueDeRound({ 'vents-tourbillonnants': 'scene' });
-    banc.setState({ battle: ctx([a, b]).battle });
-    windsOfMagicAtCombatStart(() => ({ ...banc.getState(), catalogue }), banc.setState);
-    const attendus = [jet(a, 10, 90, 8), jet(b, 90, 50, -4)];
-    const ouvert = banc.getState().battle!;
-    expect([ouvert.log.map((l) => l.entree), ouvert.windsOfMagic?.connusDe]).toEqual([attendus, ['groupe']]);
-
-    des();
-    const dits: EntreeDuJournal[] = [];
-    const round = ctx([voyant('a', 50), voyant('b', 10)], catalogueDeRound({ 'vents-tourbillonnants': 'round' }), dits);
-    runCombatHooks('onRoundEnd', round);
-    expect([dits.filter((e) => e.sorte === 'jet'), round.battle.windsOfMagic?.connusDe]).toEqual([attendus, ['groupe']]);
+  it.each(['scene', 'round'] as const)('grain `%s` : le dé que le MJ seul lit, EXACTEMENT un jet par héros, et la force dite à leur camp', (grain) => {
+    expect(souffler([voyant('a', 50), voyant('b', 10)], grain)).toEqual({
+      vents: { roll: 3, mod: 47, connusDe: ['groupe'] }, etapes: [['forceDesVents', true], ['ventsReperes', ['a', 90]], ['ventsReperes', ['b', 50]]],
+    });
   });
 
   it('chaque camp ne les connaît que par ses propres voyants', () => {
-    des();
-    const adversaire = ctx([{ ...voyant('a', 50), kind: 'ennemi' }, voyant('b', 10)], catalogueDeRound({ 'vents-tourbillonnants': 'scene' }));
-    windsOfMagicAtCombatStart(adversaire.get, adversaire.set);
-    expect(adversaire.battle.windsOfMagic?.connusDe).toEqual(['hostile']);
+    expect(souffler([voyant('a', 50, { kind: 'ennemi' }), voyant('b', 10)], 'scene').vents?.connusDe).toEqual(['hostile']);
   });
 });
 
@@ -305,23 +305,6 @@ it('aggrave la séquelle à partir de la fiche du catalogue du round', () => {
   expect([jouer(a), jouer(b), jouer(a)]).toEqual([
     attendu('Séquelle privée A'), attendu('Séquelle privée B'), attendu('Séquelle privée A'),
   ]);
-});
-
-// LDB 46 l.179-190
-it('passe au Test de Seconde Vue le catalogue du crochet des Vents', () => {
-  const catalogue = catalogueDeRound({ 'vents-tourbillonnants': 'round' });
-  const heros = combatant({ id: 'h', kind: 'heros', characteristics: { initiative: 95 }, talents: [{ talentId: 'seconde-vue', times: 1 }] });
-  const espion = vi.spyOn(tests, 'rollTest');
-  seedBattleRng(4);
-  const cadre = ctx([heros], catalogue);
-  try {
-    TABLES.crochetsDeCombat.find(({ id }) => id === 'winds-of-magic-round')!.run(cadre);
-    expect(espion).toHaveBeenCalledOnce();
-    expect(espion.mock.calls[0][6]).toBe(catalogue);
-    expect(cadre.battle.windsOfMagic).toMatchObject({ mod: 47, connusDe: ['groupe'] });
-  } finally {
-    espion.mockRestore();
-  }
 });
 
 // AA 07 l.65 ; LDB 46 l.93

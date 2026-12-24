@@ -34,7 +34,7 @@ import { applyCounterspellOutcome, openCastCascade, activeCombatant, commitPlace
 import { emptyScene } from './monde/scene';
 import { actorIn } from './monde/combatants';
 import { bus, EVT } from './bus';
-import { avanceEtapeCascade, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, TESTE_DE_TEST, draineEtapes } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -925,6 +925,8 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     banc.setState({ party: [w] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
+    draineEtapes(banc.getState);
+    banc.getState().ensemencerLeTirage(21);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
@@ -1049,7 +1051,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     expect(banc.getState().pendingCascade!.cursor).toBe(1);
     expect(etapes(), 'la Localisation attend le joueur touché').toEqual(['incantation[C]', 'localisationDuCoup', 'tableDIncantationImparfaite']);
     expect(imparfaites(), 'le Tableau n’est pas tiré').toBe(0);
-    expect(draineCascade(banc.getState), 'le joueur tire sa Localisation, valide sa Déviation et son Coup Critique, l’IA tire son Tableau').toEqual(['localisationDuCoup', 'deviation', 'critique']);
+    expect(draineCascade(banc.getState).filter((k) => k !== 'operationsDe'), 'le joueur tire sa Localisation, valide sa Déviation et son Coup Critique (hors les dés de sa rangée), l’IA tire son Tableau').toEqual(['localisationDuCoup', 'deviation', 'critique']);
     expect(imparfaites(), 'le Tableau est tiré').toBeGreaterThan(0);
     expect(banc.getState().pendingCascade, 'la séquence se clôt').toBeNull();
   });
@@ -1098,6 +1100,8 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     banc.setState({ party: [w] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
+    draineEtapes(banc.getState);
+    banc.getState().ensemencerLeTirage(21);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;

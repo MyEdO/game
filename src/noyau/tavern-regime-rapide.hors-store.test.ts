@@ -101,7 +101,7 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
       get().jouerALaTaverne(h.id, { gameId: entree.id, opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' }, stakeBrass: 50 });
       const ouverture = get().pendingCascade!;
       expect(ouverture.participants.map((s) => s.kind), `${entree.id} : la manche opposée ordinaire, rien d’autre`).toEqual(['taverneRound']);
-      expect(ouverture.participants[0].difficulty, `${entree.id} : « Test opposé de Compétence Intermédiaire (+0) »`).toBe('intermediaire');
+      expect(ouverture.participants[0].participants!.map((r) => r.difficulty), `${entree.id} : « Test opposé de Compétence Intermédiaire (+0) »`).toEqual(['intermediaire', 'intermediaire']);
       drain();
       const res = get().tavernGames!.result!;
       expect(res.resultat.rounds, `${entree.id} : « Celui qui obtient le nombre le plus élevé de DR remporte la partie »`).toBe(1);
@@ -176,9 +176,9 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
     get().jouerALaTaverne(h.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
     const cur = get().pendingCascade!.participants[0];
     expect(cur.kind).toBe('taverneRound');
-    expect(cur.second, 'le jeu rapide ne joue pas le Test combiné').toBeUndefined();
+    expect(cur.participants!.map((r) => r.second), 'le jeu rapide ne joue pas le Test combiné').toEqual([undefined, undefined]);
     // Et la Difficulté est celle du jeu rapide (« Intermédiaire (+0) »), pas le « Pari Accessible (+20) »
     // que l'entrée déclare pour sa manche complète.
-    expect(cur.difficulty).toBe('intermediaire');
+    expect(cur.participants!.map((r) => r.difficulty)).toEqual(['intermediaire', 'intermediaire']);
   });
 });

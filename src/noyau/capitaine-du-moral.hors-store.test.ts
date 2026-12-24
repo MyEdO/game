@@ -11,7 +11,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { patchDeLaMiseEnReserve } from './partyFlow';
 import { shipDefaultRoles } from './shipCrew';
-import { rollCrewRole } from './shipManeuver';
+import { rollCrewRole } from '../engine/crewMorale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { condCtx } from './bourseFlow';

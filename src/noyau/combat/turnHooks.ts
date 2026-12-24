@@ -17,7 +17,6 @@ import {
   isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat,
 } from '../../engine/conditions';
 import { rawCombatTestBase, testValue, type TestDesigne } from '../../engine/skills';
-import { getTestPolicy } from '../../engine/testPolicy';
 import { CHAR_LABELS, CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
@@ -139,7 +138,7 @@ export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'):
     ];
     appliquerLeTestDePerteDeSang(c, resultat.success, a, catalogue);
     return a;
-  }, 0, getTestPolicy(catalogue));
+  });
 }
 
 /** Les Tests de perte de sang de `porteurs` : ceux d'un pilote en étapes, les autres joués sur place, leurs jets rendus à
@@ -244,7 +243,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
     out.lines.push(...rollSansPilote(get, c, teste, base, 'intermediaire', battleRng(), (res) => {
       if (!res.success) out.loseMovement = true;
       return [{ sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success, contexte: { id: 'testDAgir' } }];
-    }, combatTestPenalty(c, { characteristic: char }, cat), getTestPolicy(cat)));
+    }, { modifier: combatTestPenalty(c, { characteristic: char }, cat) }));
   }
   return out;
 }

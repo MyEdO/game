@@ -25,6 +25,8 @@ import { testFlow } from './monde/flow';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { tableTotale } from '../lib/tableTotale';
+import { seedBattleRng } from './battleRng';
+import { draineEtapes } from './cascade.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 type Skills = Combatant['skills'];
@@ -71,9 +73,11 @@ const poser = (fiches: readonly (typeof POUVOIR | typeof COMBAT)[], valeur = 35)
 /** Engage le combat au tour du maître, chaque `metres[id]` à cette distance de lui ; tout autre combattant est au loin. */
 const engager = (maitre: Combatant, metres: Record<string, number>) => {
   const { possessions } = g();
+  seedBattleRng(7);
   g().lancerLaScene({ ...testScene(), metresPerTile: 1 });
   banc.setState({ possessions });
   g().lancerLeCombat('enc-mutants');
+  draineEtapes(g);
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const battle = g().battle!;

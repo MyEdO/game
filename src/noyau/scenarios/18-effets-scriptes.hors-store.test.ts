@@ -50,10 +50,10 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
     p.xp = 0;
     banc.setState({ party: [...banc.getState().party] });
     const autel = scene.entities.find((e) => e.id === 'autel')!;
-    seedBattleRng(1);
     runFlow(banc.getState, banc.setState, autel.usable!.actions![0].flow);
+    draineCascade(banc.getState, 10, () => 1);
     expect(banc.getState().party.find((h) => h.id === p.id)!.xp).toBe(20); // reward authoré (op px)
-    expect(banc.getState().journal, 'le jet de la prière, exaucée').toContainEqual(expect.objectContaining({ sorte: 'jet', reussi: true, contexte: { id: 'petitePriere' } }));
+    expect(banc.getState().journal, 'le dé de la prière, posé dans la fenêtre').toContainEqual(expect.objectContaining({ sorte: 'dePose', roll: 1 }));
   });
 
   it('ambitionLost : le dialogue du messager anéantit une Ambition → Trauma choisi (Calme Accessible échoué)', () => {

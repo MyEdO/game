@@ -1,17 +1,13 @@
 /**
  * #5927 manque 3 — la mort suspendue (op `deathWard`, drapeau `mortSuspendue`) : les trois sources des morts sans
- * nouveaux Dégâts la lisent (`inDeathCondition`, `bleedDeathRoll`, `fateSaveOrDie`). ISS 14 l.31
+ * nouveaux Dégâts la lisent (`inDeathCondition`, `lireLeDeDAgonie`, `fateSaveOrDie`). ISS 14 l.31
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
-import { bleedDeathRoll, COND, inDeathCondition, poserLEtat } from './conditions';
+import { COND, deDAgonie, inDeathCondition, lireLeDeDAgonie, poserLEtat } from './conditions';
 import { fateSaveOrDie } from './fortune';
-import { campDuJet } from './journal';
-import { nomDe } from './nom';
-import { t } from '../i18n';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
-import { deFixe } from './dice.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Applique } from './faits';
 import type { Combatant } from './types';
@@ -39,11 +35,10 @@ describe('mort suspendue — les sources des morts sans nouveaux Dégâts', () =
   });
 
   it('saignement : un d100 de 5 contre 10 tue sans le sort ; sous le sort, aucun mort', () => {
-    expect(bleedDeathRoll(mourant(), deFixe(5), cat).died).toBe(true);
+    const tomber = (c: Combatant) => lireLeDeDAgonie(c, 5, deDAgonie(c, cat)!.seuil, cat);
+    expect(tomber(mourant()).mort).toBe(true);
     const c = sousLeSort(mourant());
-    expect(bleedDeathRoll(c, deFixe(5), cat)).toEqual({ died: false, log: [
-      { sorte: 'jet', camp: campDuJet(nomDe(c), { libelle: t('cond.deDAgonie') }, { roll: 5, target: 10 }), reussi: true, contexte: { id: 'hemorragie', suspendue: true } },
-    ] });
+    expect(tomber(c)).toMatchObject({ mort: false, applique: [{ sorte: 'fait', fait: { genre: 'mortSuspendue', cible: c.id, cause: 'hemorragie' } }] });
     expect(c.dead).toBeFalsy();
   });
 

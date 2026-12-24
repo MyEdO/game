@@ -84,14 +84,8 @@ describe('ecrireActeur — chaque handler migré écrit là où le jeu lit (#231
     banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': true }));
     const hero = poserGroupe();
     entrerEnCombat();
-    const traumaOuvert = () => !!banc.getState().pendingCascade?.participants.some((e) => e.kind === 'traitDeTraumatisme');
-    // Le Test de Calme se tire au dé de bataille : on rejoue jusqu'au premier échec.
-    for (let graine = 1; graine < 200 && !traumaOuvert(); graine++) {
-      seedBattleRng(graine);
-      jouer({ type: 'ambitionLost', heroId: hero.id });
-    }
-    expect(traumaOuvert()).toBe(true);
-    draineEtapes(() => banc.getState(), 20, undefined, (e) => (e.kind === 'traitDeTraumatisme' ? PSY.haine : e.kind === 'cibleAcquise' ? ciblePsy.groupe('mutants') : undefined));
+    jouer({ type: 'ambitionLost', heroId: hero.id });
+    draineEtapes(() => banc.getState(), 20, () => 96, (e) => (e.kind === 'traitDeTraumatisme' ? PSY.haine : e.kind === 'cibleAcquise' ? ciblePsy.groupe('mutants') : undefined));
     const haine = [{ type: PSY.haine, cible: ciblePsy.groupe('mutants') }];
     expect(auCombat(hero.id).psychTraits).toEqual(haine);
     finalizeBattle(() => banc.getState(), banc.setState);

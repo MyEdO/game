@@ -19,10 +19,9 @@ import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { BattleState } from './etat';
 import { emptyScene, type SceneEntity } from './monde/scene';
-import { seedBattleRng } from './battleRng';
 import { instantaneAvantLeCoup } from './combatFlow';
 import { applierDe } from './cascade';
-import { draineEtapes } from './cascade.testkit';
+import { draineEtapes, avanceEtapeCascade } from './cascade.testkit';
 import { bandStep } from './rollSeam';
 import { applyEffects } from './combatEffects';
 import { runCombatFlow } from './combat/triggeredTest';
@@ -33,6 +32,7 @@ import { fixtureText } from '../i18n/fixtureText';
 const CATALOGUE = catalogueDeTest({
   ...LIVRE_DE_SCENE, ...LIVRE_DE_LA_PSYCHOLOGIE, 'trappings.json': [MAINS_NUES_DE_TEST],
   'etats.json': [...LIVRE_DE_LA_PSYCHOLOGIE['etats.json'], { id: 'inconscient', type: 'etats', label: 'Inconscient', marqueCouleur: '#808080', nonCumulable: true, source: { book: 'livre-de-base', page: 169 } }],
+  'stakes.json': [{ id: 'acquisition-animosite-test', type: 'stakes', label: 'Frôler la mort', cascade: 'flux', template: 'Échec : une Animosité.', form: 'descripteur', source: { book: 'archives-de-l-empire-2', page: 92 } }],
   'characteristics.json': [reserve('destin', [depense('survivre', '4e', { moments: ['hit'] }), depense('eviter', '4e', { moments: ['hit'] })])],
   regles: { 'psycho-acquisition-optionnelle': true },
 });
@@ -40,9 +40,15 @@ const CATALOGUE = catalogueDeTest({
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
-/** Un héros à Force Mentale 30 (Calme raté sous la graine 1). */
+/** Un héros à Force Mentale 30. */
 const hardi = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', fate: 2, characteristics: { 'force-mentale': 30 }, ...over });
 const enJeu = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+
+/** Hardi frôle la mort : sa dépense de Destin `issue`, puis son Test de Calme, raté. */
+function depenserPuisRaterLeCalme(issue: 'eviter' | 'survivre'): void {
+  banc.getState().fenetreChoisir('destin', 'issue', issue);
+  avanceEtapeCascade(banc.getState, () => 96);
+}
 
 /** La bataille de `combatants`, la fenêtre du Destin `fateSave` en attente. */
 function enBataille(combatants: Combatant[], fateSave: ReturnType<Banc['getState']>['pendingFateSave'] = null): void {
@@ -54,11 +60,11 @@ function enBataille(combatants: Combatant[], fateSave: ReturnType<Banc['getState
   banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-du-banc'), gameTime: 12 * 60, pendingCascade: null, pendingFateSave: fateSave });
 }
 
-/** Les entrées que la bataille écrit à son journal pendant `geste`. */
+/** Les entrées que la bataille écrit à son journal pendant `geste`, hors les dés que le banc pose. */
 function journalDuGeste(geste: () => void): EntreeDuJournal[] {
   const avant = banc.getState().battle!.log.length;
   geste();
-  return banc.getState().battle!.log.slice(avant).map((l) => l.entree);
+  return banc.getState().battle!.log.slice(avant).map((l) => l.entree).filter((e) => e.sorte !== 'dePose');
 }
 
 /** L'entrée du Trait `type` accordé à `c` envers `cible`, l'individu nommé `envers`, sous `source`. */
@@ -75,11 +81,10 @@ describe('Animosité sur Destin dépensé (ADE II 09 l.15) : le fait de l’octr
   it('C8a — éviter, assaillant d’un Groupe : le Trait envers le Groupe, sans `envers`', () => {
     const h = hardi();
     enBataille([h, assaillant(['skaven'])], fenetre(h));
-    seedBattleRng(1);
-    const journal = journalDuGeste(() => banc.getState().fenetreChoisir('destin', 'issue', 'eviter'));
+    const journal = journalDuGeste(() => depenserPuisRaterLeCalme('eviter'));
     expect(journal).toEqual([
       entreeDeFait(h, { genre: 'reserve', cible: 'h1', camp: 'groupe', champ: 'fate', valeur: -1, total: 1 }, { libelle: t('journal.destin.eviter') }),
-      traitAccorde(h, 'animosite', ciblePsy.groupe('skaven')),
+      { ...traitAccorde(h, 'animosite', ciblePsy.groupe('skaven')), deFixe: true },
     ]);
   });
 
@@ -87,14 +92,13 @@ describe('Animosité sur Destin dépensé (ADE II 09 l.15) : le fait de l’octr
   it('C8b — survivre, assaillant individuel seul candidat : le Trait envers lui, nommé', () => {
     const h = hardi();
     enBataille([h, hardi({ id: 'h2', label: 'Compagnon' }), assaillant([])], fenetre(h));
-    seedBattleRng(1);
-    const journal = journalDuGeste(() => banc.getState().fenetreChoisir('destin', 'issue', 'survivre'));
+    const journal = journalDuGeste(() => depenserPuisRaterLeCalme('survivre'));
     const sur = { cible: 'h1', camp: 'groupe' } as const;
     expect(journal).toEqual([
       entreeDeFait(h, { genre: 'reserve', ...sur, champ: 'fate', valeur: -1, total: 1 }),
       entreeDeFait(h, { genre: 'etat', ...sur, id: 'inconscient', valeur: 1 }),
       entreeDeFait(h, { genre: 'presence', ...sur, raison: 'destin', valeur: -1 }),
-      traitAccorde(h, 'animosite', ciblePsy.individu('e1'), { id: 'e1', nom: 'Brigand du banc' }),
+      { ...traitAccorde(h, 'animosite', ciblePsy.individu('e1'), { id: 'e1', nom: 'Brigand du banc' }), deFixe: true },
     ]);
   });
 });
@@ -105,8 +109,7 @@ describe('Étape `cibleAcquise` (ADE II 09 l.9, l.15 ; #3045) : la Cible choisie
     const h = hardi();
     const tueur = combattantDeTest({ id: 'e1', label: 'Brigand du banc', kind: 'ennemi', fate: 0, groups: ['nain', 'soldat'] });
     enBataille([h, tueur], { heroId: 'h1', source: 'hit', cause: { genre: 'coup', assaillantId: 'e1' }, avantLeCoup: instantaneAvantLeCoup(h) });
-    seedBattleRng(1);
-    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    depenserPuisRaterLeCalme('survivre');
     return h;
   };
 

@@ -13,6 +13,7 @@ import { tableTotale } from '../lib/tableTotale';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
+import { draineEtapes } from './cascade.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -56,7 +57,7 @@ const REUSSITE = 5;
 describe('bête négligée (AA 09 l.15)', () => {
   it.each([1, 3])('sleepParty sur %i nuit(s), groupe sans soigneur : un Échec par jour, un Exténué par Échec sur la possession', (nuits) => {
     const b = banc([heros('h1')], [bete('mule', 'h1')]);
-    lesDesA(5, ECHEC, () => sleepParty(b.getState, b.setState as never, nuits, { fedDaily: 'offert' }));
+    lesDesA(5, ECHEC, () => { sleepParty(b.getState, b.setState as never, nuits, { fedDaily: 'offert' }); draineEtapes(b.getState); });
     expect(extenue(b, 'mule')).toBe(nuits);
     expect(possession(b, 'mule').corps?.hunger?.days).toBe(nuits);
   });
@@ -72,7 +73,7 @@ describe('bête négligée (AA 09 l.15)', () => {
 
   it('sleepParty, la bête réussit : aucun Exténué', () => {
     const b = banc([heros('h1')], [bete('mule', 'h1')]);
-    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
+    lesDesA(5, REUSSITE, () => { sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }); draineEtapes(b.getState); });
     expect(extenue(b, 'mule')).toBe(0);
   });
 
@@ -98,11 +99,11 @@ describe('bête négligée (AA 09 l.15)', () => {
 
   it('négligée la nuit 1, soignée la nuit 2 : la seconde nuit récupère normalement', () => {
     const b = banc([heros('h1')], [bete('mule', 'h1', { blessures: 3 })]);
-    lesDesA(5, ECHEC, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
+    lesDesA(5, ECHEC, () => { sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }); draineEtapes(b.getState); });
     expect(extenue(b, 'mule'), 'prémisse : négligée et en Échec').toBe(1);
     expect(possession(b, 'mule').blessures, 'prémisse : la nuit privée ne soigne pas').toBe(3);
     b.setState({ party: [heros('h1', true)] });
-    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
+    lesDesA(5, REUSSITE, () => { sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }); draineEtapes(b.getState); });
     expect(extenue(b, 'mule')).toBe(0);
     expect(possession(b, 'mule').corps?.hunger).toBeUndefined();
     expect(possession(b, 'mule').blessures ?? Infinity).toBeGreaterThan(3);

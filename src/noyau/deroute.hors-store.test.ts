@@ -10,7 +10,7 @@ import { engage } from './creation/engagement.testkit';
 import { applyAttackResult, applyCast } from './combatFlow';
 import { ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import { inBattleId } from './monde/combatants';
-import { avanceJusquAuGenre, draineCascade, tirerLesLocalisations } from './cascade.testkit';
+import { avanceJusquAuGenre, draineCascade, tirerLesLocalisations, draineEtapes } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { INCANTATION_CRITIQUE, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
@@ -40,6 +40,7 @@ function rencontre(regles: Composition['regles'] = {}, heros = ['b1', 'b2', 'b3'
   banc.getState().lancerLaScene(testScene());
   for (const id of heros) banc.getState().recruterLeHeros(engage(id));
   banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(banc.getState);
   return banc;
 }
 
@@ -288,6 +289,7 @@ describe('la bande du groupe', () => {
     for (const id of ['b1', 'b2', 'b3', 'b4']) banc.getState().recruterLeHeros(engage(id));
     banc.getState().party.find((h) => h.id === 'b2')!.wounds!.current = 0;
     banc.getState().lancerLeCombat('enc-mutants');
+    draineEtapes(banc.getState);
     frolerSansPerte(banc, 'b1');
     expect(etapeDeDeroute(banc)).toBeUndefined();
   });

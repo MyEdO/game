@@ -553,15 +553,17 @@
     "coeur": "4e",
     "options": [
       "fixed-i",
+      "test-i",
       "roll-i",
       "roll-bi"
     ],
     "libelles": {
       "fixed-i": "Initiative",
+      "test-i": "DR d’un Test d’Initiative",
       "roll-i": "1d10 + I",
       "roll-bi": "1d10 + BI + BAg"
     },
-    "hint": "« Initiative » (défaut) : les combattants sont classés selon leur Initiative, sans dé, et gardent leur ordre d’un Round à l’autre. « 1d10 + I » ajoute un dé à l’Initiative. « 1d10 + BI + BAg » ajoute un dé au Bonus d’Initiative et au Bonus d’Agilité."
+    "hint": "« Initiative » (défaut) : les combattants sont classés selon leur Initiative, sans dé, et gardent leur ordre d’un Round à l’autre. « DR d’un Test d’Initiative » : chacun fait un Test d’Initiative, le plus haut DR agit en premier. « 1d10 + I » ajoute un dé à l’Initiative. « 1d10 + BI + BAg » ajoute un dé au Bonus d’Initiative et au Bonus d’Agilité."
   },
   {
     "id": "combat-relancer-initiative",

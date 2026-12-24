@@ -15,7 +15,7 @@ const mk = (characteristics: Partial<Characteristics> = {}): Combatant => combat
 });
 
 describe('Empoisonné — dégâts par-round en DONNÉES (effects: onRoundEnd → wounds {stacks:self})', () => {
-  const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
+  const get = ((c: Combatant) => () => ({ battle: { combatants: [c] }, net: {} })) as never;
 
   it('1 pion → 1 PB perdu, en IGNORANT BE+PA (le défaut de wounds)', () => {
     const c = mk(); poserLEtat(c, COND.empoisonne, 1, catalogueDuProcessus(), { auteur: null });

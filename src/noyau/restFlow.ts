@@ -31,26 +31,20 @@ import { type RollBreakdown } from '../engine/combat';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
 import { fireWakeTriggers } from './clockHooks';
-import { battleRng } from './battleRng';
-import { issueSansFenetre } from './testSansFenetre';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
-import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
 import { peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { dessouler } from '../engine/drunkenness';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { COND, epuiserLesRoundsHorsCombat, hasCondition, poserLEtat } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import {
-  restRecovery,
   journeeDeRepos,
   applyRecoveryDay,
   solderLaRecuperation,
-  testDeRecuperation,
   applyDiseaseEnd,
-  type RestRoll,
   nuitDuDormeur,
 } from '../engine/rest';
 import {
@@ -188,9 +182,6 @@ export interface NightEntry {
   group?: string;
   /** Vocabulaire PARTAGÉ (#349) — `RecapTone`, `engine/journal.ts` (même trio que le ton d'une entrée). */
   tone?: RecapTone;
-  /** Type de jet HÉROS de `sleepParty` (chemin EAGER — cheat `reposerLeGroupe`, clôture d'interlude) —
-   *  décoratif hors de ces deux chemins. */
-  reKind?: 'recuperation' | 'cauchemar';
   /** Relance de Chance déjà consommée sur CETTE ligne (LDB 12 l.40 : une relance max par Test). */
   rerolled?: boolean;
   /** ENJEU du jet consigné (#1117 L1b) — la RÉFÉRENCE de donnée, jamais un texte : l'entrée de PV
@@ -244,7 +235,6 @@ import { type FragmentDeTables, type PartDeTable } from './tablesPosees';
 
 /** Libellé de la Compétence lancée, lu à la DONNÉE par id STABLE — jamais un littéral au call-site (#1341). */
 const SKILL_RESISTANCE = (cat: Catalogue): string => refLabel('skills', { id: 'resistance' }, undefined, cat);
-const SKILL_CALME = (cat: Catalogue): string => refLabel('skills', { id: 'calme' }, undefined, cat);
 
 /** LDB 18 l.296 ; MSRC 16 l.101 ; CRB 021 l.203 */
 interface PasDeNuit { debut: number; fin: number; minuit: boolean }
@@ -272,55 +262,45 @@ export interface RepriseDuRepos {
   nuits: number;
   rang: number;
   fedDaily?: CouvertDuJour;
-  bilan: NightEntry[];
   suite: Cloture[];
   travail?: boolean;
   phase: { genre: 'aube' } | { genre: 'horloge'; pas: PasDeNuit } | { genre: 'entretien'; contagion: ContagionSpec[]; pas: PasDeNuit }
     | { genre: 'tests'; etapes: BuiltCascadeStep[]; pas: PasDeNuit } | { genre: 'sommeil' };
 }
 
-/** Nuits d’office du groupe. Le couvert de l’interlude ne dispense pas de son travail (#6164 c.7655114408). */
+/** Les nuits du groupe, l'une après l'autre : l'horloge, l'entretien et ses Tests, puis le sommeil des dormeurs, chaque
+ *  Test qu'un siège tient ouvert chez lui. Le couvert de l’interlude ne dispense pas de son travail (#6164 c.7655114408). */
 export function sleepParty(
   get: Get,
   set: Set,
   days = 1,
   opts: { fedDaily?: CouvertDuJour; travail?: boolean; suite?: Cloture[] } = {},
-): NightEntry[] {
-  return reprendreLeRepos(get, set, {
-    debut: get().gameTime, nuits: Math.max(1, Math.floor(days)), rang: 0, fedDaily: opts.fedDaily, travail: opts.travail,
-    bilan: [], suite: opts.suite ?? [], phase: { genre: 'aube' },
+): void {
+  const nuits = Math.max(1, Math.floor(days));
+  get().ecrireAuJournal([entreeDeJalon({ flux: 'repos', moment: 'ouverture', jours: nuits })]);
+  reprendreLeRepos(get, set, {
+    debut: get().gameTime, nuits, rang: 0, fedDaily: opts.fedDaily, travail: opts.travail, suite: opts.suite ?? [], phase: { genre: 'aube' },
   });
 }
 
-function releverLesJetsDuRepos(bilan: NightEntry[], etapes: readonly CascadeStep[], cat: Catalogue): void {
-  const quotidien = momentDeLaRecuperation(cat) === 'finDuJour';
-  for (const step of etapes) {
-    if (step.kind !== 'contagion' && step.kind !== 'recuperation') continue;
-    for (const row of step.participants ?? []) {
-      if (!row.outcome?.length || (step.kind === 'recuperation' && !quotidien)) continue;
-      bilan.push({
-        actorId: row.id, label: garanti(step.label, step.id, 'bande de repos'),
-        issue: row.outcome.map((l) => l.entree),
-        ...(step.kind === 'recuperation' ? {
-          icon: 'repos/lit', reKind: 'recuperation', tone: row.result?.success ? 'reussite' : 'echec',
-          ...(row.result?.roll !== undefined ? {
-            d: { label: garanti(row.label, row.id, 'compétence de récupération'), base: row.base,
-              modifier: row.target - row.base, difficulty: row.difficulty, ...row.result },
-          } : {}),
-        } : { icon: 'medical/infection', tone: 'echec' }),
-      });
-    }
-  }
-}
-
 /** LDB 18 l.296 ; MSRC 16 l.101 ; CRB 021 l.203 */
-function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEntry[] {
-  const entries = [...reprise.bilan];
-  if (get().battle || get().partyWiped) return entries;
+function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
+  if (get().battle || get().partyWiped) return;
   const n = reprise.nuits;
   let phase = reprise.phase;
   const confierLeRepos = (rang: number, attente: RepriseDuRepos['phase']): void =>
-    confierLaSuite(set, [{ verbe: 'reprendreLeRepos', reprise: { ...reprise, rang, bilan: entries, phase: attente } }]);
+    confierLaSuite(set, [{ verbe: 'reprendreLeRepos', reprise: { ...reprise, rang, phase: attente } }]);
+
+  /** Joue les Tests d'une nuit, arrêtés aux vrais choix ; rend `false` quand l'un d'eux a pris la main, le repos confié
+   *  à sa clôture au rang `rang`, à sa phase `suite`. */
+  const jouerLesTestsDuRepos = (etapes: BuiltCascadeStep[], rang: number, suite: RepriseDuRepos['phase']): boolean => {
+    if (!etapes.length) return true;
+    const finSurArret = displayStep({
+      id: `suite-repos-${rang}-${suite.genre}`, kind: 'suiteDuRepos', label: t('rf.nuit'), worldOwner: true,
+      meta: { repriseDuRepos: { ...reprise, rang, phase: suite } },
+    });
+    return !!runCascadeImmediate(get, set, etapes, { title: t('rf.nuit'), purpose: 'upkeep', arret: 'vraisChoix' }, finSurArret);
+  };
 
   const quotidien = momentDeLaRecuperation(get().catalogue) === 'finDuJour';
   const reposDepuis = reprise.travail ? undefined : reprise.debut;
@@ -330,7 +310,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
       phase = { genre: 'horloge', pas };
       if (quotidien && jouerLEntretienDesRoundsEcoules(get, set, pas.fin - pas.debut, pas.fin) === MAIN_RENDUE) {
         confierLeRepos(rang, phase);
-        return entries;
+        return;
       }
     }
     if (phase.genre === 'horloge') {
@@ -343,7 +323,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
       phase = { genre: 'entretien', contagion, pas };
       if (comptePorteursDeSuite(get()) > avant) {
         confierLeRepos(rang, phase);
-        return entries;
+        return;
       }
     }
 
@@ -352,86 +332,56 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
       const deferred: DeferredUpkeepTest[] = [];
       const avant = comptePorteursDeSuite(get());
       set({ lastNightDay: dayIndex(get().gameTime) });
-      const entretien = runDailyUpkeep(get, set, {
+      runDailyUpkeep(get, set, {
         fedDaily: reprise.fedDaily, reposDepuis, onDeferTest: (d) => deferred.push(d), onContagion: (c) => contagion.push(c),
       });
-      const idsDuGroupe = new Set(membresDeLaCompagnieDuGroupe(get()).map((h) => h.id));
-      for (const { actorId, entree } of entretien) {
-        entries.push({
-          actorId: actorId !== undefined && idsDuGroupe.has(actorId) ? actorId : undefined,
-          icon: 'temps/calendrier', label: 'Entretien quotidien', issue: [entree], tone: 'neutre',
-        });
-      }
       const s = get();
       phase = { genre: 'tests', pas: phase.pas, etapes: [...nightBands(deferredUpkeepSteps(s, deferred, 0, s.catalogue)), ...etapesDeContagion(get, set, contagion)] };
       if (comptePorteursDeSuite(get()) > avant) {
         confierLeRepos(rang, phase);
-        return entries;
+        return;
       }
     }
 
     if (phase.genre === 'tests') {
-      const suite: RepriseDuRepos['phase'] = phase.pas.minuit ? { genre: 'aube' } : { genre: 'sommeil' };
-      if (phase.etapes.length) {
-        const finSurArret = displayStep({
-          id: `suite-repos-${rang}`, kind: 'suiteDuRepos', label: t('rf.nuit'), worldOwner: true,
-          meta: { repriseDuRepos: { ...reprise, rang, bilan: entries, phase: suite } },
-        });
-        const resolues = runCascadeImmediate(get, set, phase.etapes, undefined, finSurArret);
-        if (!resolues) return entries;
-        releverLesJetsDuRepos(entries, resolues, get().catalogue);
-      }
-      phase = suite;
+      const { etapes, pas } = phase;
+      phase = pas.minuit ? { genre: 'aube' } : { genre: 'sommeil' };
+      if (!jouerLesTestsDuRepos(etapes, rang, phase)) return;
       if (phase.genre === 'aube') continue;
     }
-    if (quotidien) {
-      reveillerLeGroupe(get);
-      dormirDOffice(get, set, 1, reposDepuis, entries);
-    }
+    if (quotidien) reveillerLeGroupe(get);
+    const { catalogue } = get();
+    const { etapes, journal } = etapesDesDormeurs(get, { jour: dayIndex(get().gameTime) - 1, reposDepuis }, rang > 0 ? (h) => epuiserLesRoundsHorsCombat(h, catalogue) : undefined);
+    set(touchActors(get()));
+    if (journal.length) get().ecrireAuJournal(journal);
+    bus.emit(EVT.SCENE_DIRTY);
     rang++;
     phase = { genre: 'aube' };
+    if (!jouerLesTestsDuRepos(nightBands(etapes), rang, phase)) return;
   }
 
   offrirLeTrainDeVie(get, set); // LDB 08 l.97-99 : offert à son siège, jamais tranché d'office
-  if (!quotidien) dormirDOffice(get, set, n, reposDepuis, entries);
   jouerLesClotures(get, set, reprise.suite);
-  return entries;
 }
 
-/** Les `n` dernières nuits du repos commencé à `reposDepuis` (`undefined` : une veille de travail), jouées d'office à
- *  l'aube de la dernière. LDB 18 l.296 */
-function dormirDOffice(get: Get, set: Set, n: number, reposDepuis: number | undefined, entries: NightEntry[]): void {
-  const rng = battleRng();
+/** La nuit des dormeurs du groupe et de ses bêtes (`nuitDuDormeur`) : un Test, une étape ; ce qui s'applique sans Test se
+ *  dit au journal rendu. `avant` : ce que chacun passe avant sa nuit. LDB 18 l.296 ; LDB 21 l.95 ; #4804 */
+function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2], avant?: (h: Combatant) => EntreeDuJournal[]): { etapes: BuiltCascadeStep[]; journal: EntreeDuJournal[] } {
+  const { party, catalogue } = get();
+  const etapes: BuiltCascadeStep[] = [];
   const journal: EntreeDuJournal[] = [];
-  // Récupération + cauchemars, héros par héros puis bête par bête (jets structurés pour le bilan). LDB 18 l.296 ; #4804
-  const s = get();
-  const dormeurs = [...s.party, ...betesHorsRencontre(s)];
-  for (const h of dormeurs) {
+  for (const h of [...party, ...betesHorsRencontre(get())]) {
     if (h.dead) continue;
-    const jets: RestRoll[] = [];
-    const constats: EntreeDuJournal[] = [];
-    const journees = Array.from({ length: n }, (_, k) => journeeDeRepos(h, { jour: dayIndex(s.gameTime) - n + k, reposDepuis }, s.catalogue));
-    const log = restRecovery(h, rng, issueSansFenetre(get), journees, { jets, constats }, s.catalogue);
-    const recuperation = testDeRecuperation();
-    jets.forEach((r, ri) => {
-      entries.push({
-        id: `${h.id}-${r.kind}-${ri}`,
-        actorId: h.id,
-        icon: r.kind === 'recuperation' ? UPKEEP_STEP_ICON[recuperation.kind] : 'creature/hurlement',
-        label: r.kind === 'recuperation' ? recuperation.label : t('rf.nightmaresLabel'),
-        // Mêmes Difficultés que les étapes de la cascade de nuit (chemin influençable) — la ligne les DIT.
-        d: { label: r.kind === 'recuperation' ? testSkillLabel(recuperation.test, s.catalogue) ?? SKILL_RESISTANCE(s.catalogue) : SKILL_CALME(s.catalogue), base: r.base, difficulty: r.kind === 'recuperation' ? recuperation.difficulty : 'facile', modifier: r.target - r.base, target: r.target, roll: r.roll, success: r.success, sl: r.sl },
-        tone: r.success ? 'reussite' : 'echec',
-        reKind: r.kind,
-      });
-    });
-    for (const constat of constats) entries.push({ actorId: h.id, icon: 'repos/lit', label: t('rf.nuit'), issue: [constat], tone: 'neutre' });
-    journal.push(...log);
+    if (avant) journal.push(...avant(h));
+    journal.push(...nuitDuDormeur(h, (spec) => {
+      const test = garanti(spec.test, spec.kind, 'Test du dormeur');
+      pousseSi(etapes, monoStep({ id: `${spec.kind}-${h.id}`, kind: spec.kind, actor: h, label: dataLabel(spec.label), icon: garanti(UPKEEP_STEP_ICON[spec.kind], spec.kind, 'icône du Test du dormeur'),
+        rollLabel: garanti(testSkillLabel(test, catalogue), spec.kind, 'compétence du Test du dormeur'), difficulty: garanti(spec.difficulty, spec.kind, 'Difficulté du Test du dormeur'),
+        stake: stakeRef('nuit', spec.kind, undefined, catalogue),
+        ligne: { test }, meta: spec.meta as CascadeStepMeta }, catalogue));
+    }, journee, catalogue));
   }
-
-  set(touchActors(get()));
-  get().ecrireAuJournal([entreeDeJalon({ flux: 'repos', moment: 'ouverture', jours: n }), ...journal]);
-  bus.emit(EVT.SCENE_DIRTY);
+  return { etapes, journal };
 }
 
 /** Une bête couche avec son propriétaire (`avec-son-proprietaire`). LDB 20 l.206 ; LDB 66 l.28 ; MDG 14 l.208 ; #6306 */
@@ -450,7 +400,7 @@ function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): PorteurABord[][] {
 // ── CASCADE de NUIT (régime SÉQUENTIEL influençable, cf. cascade.ts) : chaque jet subi devient une
 //    ÉTAPE (Lancer → Chance/Résilience → Valider, qui VERROUILLE le jet avant le suivant). La
 //    CONSÉQUENCE par `kind` réutilise les primitives PURES (applyRecoveryDay…) et l'échec d'Exposition unique
-//    (`appliquerLEchecDExposition`) — zéro duplication de formule vs la nuit eager (sleepParty/restRecovery). Une défaillance
+//    (`appliquerLEchecDExposition`), communes à la nuit réglée et à celles de `sleepParty`. Une défaillance
 //    impacte la suite (escalade Exposition, abri → nombre de jets) → c'est pourquoi c'est séquentiel.
 
 /** Symptôme JOUÉ par un Test d'entretien différé, quand le producteur en nomme un — l'ENTRÉE que la
@@ -554,6 +504,10 @@ export function etapeDeMarcheForcee(h: Combatant, cat: Catalogue): BuiltCascadeS
   return monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: dataLabel(test.label), icon: 'voyage/a-pied',
     difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill } } }, cat);
 }
+
+/** Les Tests de marche forcée des marcheurs `ids` encore en vie du groupe. LDB 51 l.195 */
+export const etapesDeLaMarche = (get: Get, ids: readonly string[]): BuiltCascadeStep[] =>
+  get().party.flatMap((h) => (ids.includes(h.id) && !h.dead ? etapeDeMarcheForcee(h, get().catalogue) ?? [] : []));
 
 /** CRB 038 l.31, CRB 039 l.173-175. Les avances sans repos peuvent franchir plusieurs
  *  minuits. Recalculer le jet du lendemain après l'issue validée du jour, y compris
@@ -729,14 +683,10 @@ function effectuerLEntretienDeLaNuitReglee(
   const deferred: DeferredUpkeepTest[] = [];
   runDailyUpkeep(get, set, { ...couvert, reposDepuis: pas.debut, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) });
   const s = get();
-  const { party, catalogue } = s;
+  const { catalogue } = s;
   const steps: BuiltCascadeStep[] = [];
   // MARCHE FORCÉE de la journée de voyage (LDB 51 l.195) : un jet par héros — la chaîne ouvre la cascade.
-  for (const id of p.travelMarch ?? []) {
-    const h = party.find((x) => x.id === id);
-    if (!h || h.dead) continue;
-    pousseSi(steps, etapeDeMarcheForcee(h, catalogue));
-  }
+  steps.push(...etapesDeLaMarche(get, p.travelMarch ?? []));
   // Tests d'entretien DIFFÉRÉS (faim, soif, maladie, convalescence, dessoûlage) → étapes influençables.
   steps.push(...deferredUpkeepSteps(s, deferred, steps.length, catalogue));
   // LDB 20 l.206 ; MDG 14 l.208 ; LDB 66 l.5
@@ -774,18 +724,9 @@ function construireLesEtapesDeLaNuitReglee(
     }
   }
 
-  // Récupération + cauchemars (`nuitDuDormeur`) : un jet = une étape ; sans jet, la récupération s'applique et la nuit
-  // dit pourquoi un dormeur ne récupère pas.
-  for (const h of [...party, ...betesHorsRencontre(get())]) {
-    if (h.dead) continue;
-    log.push(...nuitDuDormeur(h, (spec) => {
-      const test = garanti(spec.test, spec.kind, 'Test du dormeur');
-      pousseSi(steps, monoStep({ id: `${spec.kind}-${h.id}`, kind: spec.kind, actor: h, label: dataLabel(spec.label), icon: garanti(UPKEEP_STEP_ICON[spec.kind], spec.kind, 'icône du Test du dormeur'),
-        rollLabel: garanti(testSkillLabel(test, catalogue), spec.kind, 'compétence du Test du dormeur'), difficulty: garanti(spec.difficulty, spec.kind, 'Difficulté du Test du dormeur'),
-        stake: stakeRef('nuit', spec.kind, undefined, catalogue),
-        ligne: { test }, meta: spec.meta as CascadeStepMeta }, catalogue));
-    }, { jour: dayIndex(pas.fin) - 1, reposDepuis: pas.debut }, catalogue));
-  }
+  const dormeurs = etapesDesDormeurs(get, { jour: dayIndex(pas.fin) - 1, reposDepuis: pas.debut });
+  steps.push(...dormeurs.etapes);
+  log.push(...dormeurs.journal);
 
   // BANDES (#1117 L3) : les Tests qui répondent à la MÊME entrée de règle le MÊME jour font UNE
   // fenêtre, une rangée par héros appelé — 1er des TROIS bâtisseurs à passer par la fabrique.
@@ -1385,11 +1326,9 @@ export const TABLES = {
     },
   },
   appliers: {
-    suiteDuRepos: (get, set, step, _hero, ctx) => {
+    suiteDuRepos: (get, set, step) => {
       const reprise = garanti(step.meta?.repriseDuRepos, step.id, 'suite du repos');
-      const bilan = [...reprise.bilan];
-      releverLesJetsDuRepos(bilan, ctx.steps, get().catalogue);
-      if (!checkPartyWiped(get, set)) reprendreLeRepos(get, set, { ...reprise, bilan });
+      if (!checkPartyWiped(get, set)) reprendreLeRepos(get, set, reprise);
     },
     ...tableTotale(EXPOSURE_BAND_KINDS, () => appliquerLExposition),
     recuperation: bandeDeNuit((get, _set, band, row, hero) => {

@@ -9,7 +9,6 @@ import { effectiveChar } from '../engine/characteristics';
 import { initiativeEnCombat } from '../engine/combat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { combatTestPenalty } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
 import { recomputeLoadout } from '../engine/items';
 import { difficulteDeLaGardeParFM } from '../engine/ops';
 import { fearSourceFor, isFrenzied, psychImmuneToFrom, sourceCombattant } from '../engine/psychology';
@@ -18,7 +17,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { woundsFromHit } from '../engine/woundsCalc';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { etatDeTourNeuf } from './combatFlow';
-import { rollInitiative } from './combatSetup';
+import { initiativeDue } from './combatSetup';
 import { wastesAction } from './endTurnGuard';
 import { emptyScene } from './monde/scene';
 import { fireTriggers } from './triggeredEffects';
@@ -78,9 +77,12 @@ describe.each(COEURS)('ce que la Qualité donne selon le type de l’arme (ADE I
   });
 });
 
-it('l’Initiative tirée au cœur 4e compte l’ajout de l’arme (LDB 13 l.29)', () => {
-  const tirer = (...ids: string[]) => rollInitiative(porteur(CAT_4E, arme('arc', 'distance', ...ids)), makeRNG(3), CAT_4E);
-  expect(tirer('vive-fx') - tirer()).toBe(10);
+it('l’Initiative de combat au cœur 4e compte l’ajout de l’arme (LDB 13 l.29)', () => {
+  const valeur = (...ids: string[]) => {
+    const due = initiativeDue(porteur(CAT_4E, arme('arc', 'distance', ...ids)), CAT_4E);
+    return due.par === 'valeur' ? due.valeur : NaN;
+  };
+  expect(valeur('vive-fx') - valeur()).toBe(10);
 });
 
 describe.each(COEURS)('utilisateur et porteur (ADE II 04 l.212), cœur %s', (_nom, cat) => {

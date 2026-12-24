@@ -565,6 +565,7 @@ export const fr = {
   'fenetre.empoignade': 'Empoignade',
   'fenetre.cibleDeMonture': 'Combat monté',
   'fenetre.frenesie': 'Frénésie',
+  'fenetre.agonie': 'Agonie',
   'fenetre.approche': 'Affronter sa Peur',
   'fenetre.protection': 'Bénédiction de Protection',
   'fenetre.course': 'Course',
@@ -2326,11 +2327,6 @@ export const fr = {
   // ── Narration moteur (États, upkeep). ──
   'cond.natureEtat': 'État',
   'cond.natureAura': 'Aura',
-  'cond.deDeCoagulation': 'Coagulation',
-  'cond.deDAgonie': 'Agonie (Hémorragique)',
-  'cond.issueLEmporte': 'l’hémorragie l’emporte',
-  'cond.issueSuspendue': 'la mort est suspendue',
-  'cond.issueSurvit': 'survit à l’hémorragie',
   'cond.lockReleased': "{name} : l'État {cond} est levé par le soin (Blessure critique).",
   // États PORTÉS par un canal passif (`syncDerivedConditions`) : la ligne NOMME le fait porteur.
   'cond.derivedGain': '{name} gagne l’État {cond} — {src}{duree}.',
@@ -2631,10 +2627,6 @@ export const fr = {
   'eff.deDEcheance.convalescence': 'Durée de convalescence',
   'eff.deDEcheance.perteDuMembre': 'Délai avant la perte du membre',
   'eff.psychologieSocialeEnvers': '{mods} envers {groupes}',
-  'eff.titreDAmbition': 'Ambition anéantie',
-  'eff.ambitionLabel': 'Ambition anéantie ({skill})',
-  'eff.ambitionTrauma': 'échec : il développe un Trauma psychologique, un Trait à choisir',
-  'eff.ambitionTenue': 'réussite, sans sombrer',
   // ── Issues (`out.*`) : exposition à la Corruption de fin de combat, titres du marchandage. ──
   'out.bargainTitreAchat': 'Marchander l’achat',
   'out.bargainTitreVente': 'Marchander la vente',
@@ -3771,7 +3763,6 @@ export const fr = {
   'cf.debutDEmpoignade': '{name} empoigne {foe} : ils sont Empoignés et {foe} gagne l’État Empêtré.',
   'cf.riposte': '{name} contre-attaque en défendant.',
   'cf.reactionDeBouclierDegats': '{name} riposte du bouclier comme si c’était son Action.',
-  'cs.secondeVueLabel': '{test} (Seconde vue)',
   'cs.ventsPercus': 'perçoit les Vents Tourbillonnants',
   'cf.touchePerdue': 'Tir dans le tas : {name} est touché au hasard{rescued}.',
   'cf.touchePerdueEnMelee': 'Le tir dévie dans la mêlée et touche {name} !',
@@ -4190,6 +4181,11 @@ export const fr = {
   'step.choixDOp.arme': 'Choisir l’Atout de l’arme',
   'step.choixDOp.atout': 'Choisir un Atout de l’objet',
   'step.choixDOp.defaut': 'Choisir un Défaut de l’objet',
+  'step.agonie': 'Agonie (Hémorragique), mort à {seuil} ou moins',
+  'step.calmeDAnimosite': 'Avoir frôlé la mort',
+  'step.calmeDAmbition': 'Ambition anéantie',
+  'step.reactionAuStatut': 'Réaction au Statut',
+  'step.capricieux': 'Humeur capricieuse',
   'step.cibleAcquise': '{name} : choisir la Cible de son Trait psychologique acquis',
   'step.traitDeTraumatisme': '{name} : choisir le Trait psychologique de son Trauma',
   'step.manche': 'Manche {n} — {quoi}',
@@ -4211,6 +4207,7 @@ export const fr = {
   'step.seDesengager': 'Se désengager',
   'step.defense': 'Défense',
   'step.incantation': 'Incantation',
+  'step.ventsReperes': 'Seconde vue : repérer les Vents',
   'step.ventsDuLancement': 'Force des Vents',
   'step.rituel': 'Rituel',
   'step.tourDuRituel': '{sort} : {dr} DR focalisés pour un NI de {ni}',
@@ -4265,6 +4262,7 @@ export const fr = {
   'step.jetEcarte': 'jet écarté',
   // Initiative de combat du cœur 5e (combat/initiativeDeCombat), CRB 033 l.29
   'step.initiativeDeCombat': 'Initiative de combat',
+  'step.agiliteOpposee': 'Test d’Agilité opposé',
   'step.initiativeOpposee': 'Test d’Initiative opposé',
   'step.initiativeAvantApres': 'Agir avant ou après {autre}',
   // Nuit, repos, Étape
@@ -4314,6 +4312,8 @@ export const fr = {
   'step.conduiteForcee': "Conduite d'attelage (allure forcée)",
   'step.reprendreControle': 'Reprendre le contrôle',
   'step.problemeDeVehicule': 'Problème de véhicule',
+  'step.beteDeLAttelage': 'Bête de l’attelage',
+  'step.blessuresDeLaBete': 'Blessures de la bête',
   'step.auDelaDeLEndurance': 'Au-delà de l’endurance',
   'step.incidentDeMonte': 'Incident de monte',
   'step.resterEnSelle': 'Rester en selle',
@@ -4532,10 +4532,8 @@ export const fr = {
   'eff.conserver': 'Conserver les pièces de {objet} ?',
   'eff.conservation': 'Conservation des pièces',
   'eff.lotDonne': '{objet} ×{unites}',
+  'eff.petitePriere.de': 'Petite prière de {nom}, entendue à {seuil} ou moins',
   'eff.recompenseDePetitePriere': 'Petite Prière exaucée',
-  'eff.petitePriereLabel': 'Petite Prière',
-  'eff.priereEntendue': 'les dieux l’entendent',
-  'eff.priereSansReponse': 'sans réponse divine',
   'eff.meteoConjuree': '{name} ignore {what} (protection magique).',
   'eff.protectionDuFroid': 'le froid et les intempéries',
   'eff.expoFroidTitre': 'Exposition au froid',
@@ -4756,11 +4754,7 @@ export const fr = {
   'tf.mortDEpuisement': 'Poussée jusqu’à la mort',
   'tf.sansRencontre': 'Aucune rencontre',
   'tf.rencontreSurvenue': 'Rencontre !',
-  'tf.beteLabel': "Une bête de l'attelage ({skill})",
-  'tf.beteExtenuee': 'Exténuée{n}',
-  'tf.beteBlessee': '{n} Blessure{s}',
   'tf.problemeDeVehicule': 'Problème de véhicule ({vehicule}) : {label}.',
-  'tf.beteTientBon': 'elle tient bon',
 
   // ── #1318 V8c₂ — NAVIGATION FLUVIALE (`noyau/riverVoyageFlow.ts`, `fleuve.*`, MSRC 7). Mêmes règles que
   // ci-dessus : titres d'étape en `step.*`, journal et verdicts de conséquence ici. ──
@@ -6026,9 +6020,6 @@ export const fr = {
 
   // ── #1318 V8c₅ — VOYAGE À PIED : marche forcée et fatigue d'Encombrement (`engine/travel.ts`,
   // `trv.*`, LDB 51 l.195 / LDB 61 l.35-48). La Compétence vient de `skills.json` (jamais bakée).
-  'trv.forcedMarchLabel': 'marche forcée : Test de {skill}',
-  'trv.issueHold': "il tient l'allure",
-  'trv.issueFail': 'ÉCHEC',
 
   // Refus de la porte du projet (`noyau/persistance/refusDeLaPorte.ts`) : les fautes après la première, COMPTÉES.
   'projet.refus.autresFautes': '(et {n} autre{s} à corriger)',
