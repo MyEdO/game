@@ -94,7 +94,10 @@ import {
   type BrancheOuverte,
   type FlowTest,
   type NoeudABranches,
+  spellOpsVisees,
+  type ConditionCtx,
 } from '../../engine/flowCore';
+import { dieuDuLancement } from '../../engine/grimoire';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import {
@@ -318,9 +321,20 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
 function opsSurLaCible(caster: Combatant, cible: Combatant, effets: FlowDeSort | undefined, cat: Catalogue): GameOp[] {
   const ops = spellOps(effets, 'target');
   if (!effets || !ops.some((o) => o.op === 'kill' || o.op === 'deathWard')) return ops;
-  const cc = combatConditionCtx(cible, { caster, catalogue: cat });
-  const ouverte = (f: FlowDeSort): FlowDeSort => (f.kind === 'si' ? (evalCondition(f.condition, cc, cat) ? f.alors : f.sinon ?? EMPTY_FLOW) : f);
-  return spellOps(reecrireFlow(effets, ouverte), 'target');
+  return spellOps(reecrireFlow(effets, brancheOuverte(combatConditionCtx(cible, { caster, catalogue: cat }), cat)), 'target');
+}
+
+/** La branche qu'ouvre `cc` à un `si`, tout autre nœud tel quel. */
+const brancheOuverte = (cc: ConditionCtx, cat: Catalogue) => (f: FlowDeSort): FlowDeSort =>
+  f.kind === 'si' ? (evalCondition(f.condition, cc, cat) ? f.alors : f.sinon ?? EMPTY_FLOW) : f;
+
+/** Ce que l'attribut du Dieu Sombre qui sert `spell` (`gods.json › effects`) fait à `cible` qui n'y résiste pas. CRB 074 */
+function malDuDieu(caster: Combatant, cible: Combatant, spell: SpellData, ctx: OpEvalCtx, cat: Catalogue): number {
+  const riders = entreeDe('gods', dieuDuLancement(caster, spell, cat), cat)?.effects?.filter((e) => e.trigger === 'onHit') ?? [];
+  if (!riders.length) return 0;
+  const durable = !!spell.duration && spell.duration.kind !== 'instant';
+  const cc = { ...combatConditionCtx(cible, { caster, catalogue: cat }), sortEnJeu: { durable, protecteur: spell.protection === true } };
+  return riders.flatMap((e) => spellOpsVisees(reecrireFlow(e.flow, brancheOuverte(cc, cat)), 'target')).reduce((n, op) => n + opValue(op, caster, cible, ctx), 0);
 }
 
 /**
@@ -714,7 +728,7 @@ const effetsSurLaDesignee = (caster: Combatant, flow: FlowDeSort, sujet: Combata
   const cat = catalogueDu(ctx);
   const cc = combatConditionCtx(sujet, { ...drsAttendus(ctx), caster, catalogue: cat });
   return reecrireFlow(garanti(effetsDecides(caster, flow, [sujet], ctx), 'repartition', 'effets sur la cible désignée'),
-    (n) => (n.kind === 'si' ? (evalCondition(n.condition, cc, cat) ? n.alors : n.sinon) ?? EMPTY_FLOW : n));
+    brancheOuverte(cc, cat));
 };
 
 /** De `cibles`, celle où les effets `flow` d'une répartition valent le plus pour `caster`, la première à égalité ; aucune s'ils
@@ -779,7 +793,7 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
   const decide = sortDecide(caster, spell, targetSubjects, opCtx);
   // Une op de dégât ou de contrôle hostile qui frappe le camp du lanceur (lui-même compris) est un coût : jamais comptée comme un gain. #6035
   const touches = targetSubjects.filter((s) => effectivelyHostile(caster, s))
-    .reduce((n, s) => n + missileComponent(caster, s, decide, cat, drsAttendus(ctx)) + perteDeLObjetTenu(caster, s, decide, opCtx.horizon, cat), 0);
+    .reduce((n, s) => n + missileComponent(caster, s, decide, cat, drsAttendus(ctx)) + perteDeLObjetTenu(caster, s, decide, opCtx.horizon, cat) + malDuDieu(caster, s, decide, opCtx, cat), 0);
   const raw = touches + valeurDesEffets(caster, decide.effects, targetSubjects, opCtx)
     + (placement.kind === 'unit' ? valeurDesSuites(caster, decide, placement.subject, placement, cat) : 0);
   const primary = targetSubjects[0] ?? null;

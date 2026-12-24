@@ -120,7 +120,7 @@ Utilisez les descriptions ci-dessous afin d'inventer votre version de la mutatio
 | 11–15 | Doigts distendus                         | +10 Dextérité                                                                                                                  |  |  |
 | 16–20 | Émacié                                   | -10 Force, +5 Agilité                                                                                                          |  |  |
 | 21–25 | Œil énorme                               | +10 aux Tests de Perception impliquant la vue                                                                                  |  |  |
-| 26–30 | Articulation supp. aux jambes +5 Agilité |                                                                                                                                |  |  |
+| 26–30 | Articulation supp. aux jambes | +5 Agilité |  |  |
 | 31–35 | Bouche supplémentaire                    | Effectuer un lancer sur le Tableau des Localisations afin de déterminer où cette bouche apparaît.                              |  |  |
 | 36–40 | Tentacule épais                          | Vous gagnez le Trait de Créature Tentacule. Voir page 343                                                                      |  |  |
 | 41–45 | Peau brillante                           | Produit une lumière équivalente à celle d'une bougie.                                                                          |  |  |

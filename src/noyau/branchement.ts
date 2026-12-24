@@ -36,7 +36,7 @@ import { nomEnVue } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
-import { handleConditionGained } from './combat/triggeredTest';
+import { handleConditionGained, handleWoundsLost } from './combat/triggeredTest';
 import { interrompreParUnePerte } from './combatFlow';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
@@ -59,7 +59,10 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   const { get, set } = b;
   poserLesTables(tables);
   setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
-  setWoundsLostHook((c) => interrompreParUnePerte(get, set, c));
+  setWoundsLostHook((c, perdues) => {
+    interrompreParUnePerte(get, set, c);
+    handleWoundsLost(get, set, c, perdues);
+  });
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));

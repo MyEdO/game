@@ -162,6 +162,9 @@ const champs = {
   plusieursExemplaires: z.literal(true).optional(),
   /** VDM 07 l.340 */
   unSeulParCible: z.literal(true).optional(),
+  editionExclusive: z.literal(true).optional(),
+  /** LDB 48 l.588 ; CRB 071 l.507 */
+  protection: z.literal(true).optional(),
 };
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
@@ -215,6 +218,8 @@ const doc = document(
     echec: { label: 'Incantation ratée', hint: 'Effets joués quand le Test d’Incantation échoue' },
     plusieursExemplaires: { label: 'Plusieurs exemplaires', hint: 'Son texte permet de le relancer tant qu’il est actif' },
     unSeulParCible: { label: 'Un seul par cible', hint: 'Son lanceur ne peut pas viser une cible qui le porte déjà de lui' },
+    protection: { label: 'Sort de protection', hint: 'Sort qui garde des coups, des tirs ou de la magie : ce que lisent les attributs de Domaine' },
+    editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre ce Sort.' },
   },
   {
     codex: { keys: ['spells'] },

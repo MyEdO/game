@@ -134,7 +134,7 @@ describe('Les effets de Round d’un Sort', () => {
     const banc = ouvrirLeCombat();
     expect(perte(banc, 'cible', () => { incanter(banc, AU_TOUR); finDeRound(banc); })).toBe(0);
     expect(perte(banc, 'cible', () => debutDuTour(banc))).toBe(8 + DR);
-    ecoulerLeTourDe(vivant(banc, 'cible'), 'cible', 'tour', banc.getState().catalogue);
+    ecoulerLeTourDe(vivant(banc, 'cible'), 'cible', 'fin', banc.getState().catalogue);
     expect(perte(banc, 'cible', () => debutDuTour(banc))).toBe(0);
   });
 

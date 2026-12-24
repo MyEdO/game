@@ -17780,5 +17780,326 @@
       }
     },
     "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
+  },
+  {
+    "id": "cueillir-pour-la-magie-naturelle",
+    "type": "activities",
+    "label": "Cueillir les composants de la Magie naturelle",
+    "icon": "magie/composante",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-magie-naturelle",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "518e8e0be80758c6"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 254,
+      "note": "LDB 48 l.796"
+    },
+    "service": {
+      "id": "apothicairerie"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "savoir",
+          "spec": "herbes"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "composant-d-incantation"
+              },
+              "count": 1,
+              "perSL": {
+                "every": 1,
+                "amount": 1
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "talent",
+      "id": "magie-des-arcanes",
+      "spec": "magie-naturelle"
+    },
+    "refus": {
+      "texte": "Seul qui pratique la Magie naturelle sait préparer ces composants.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 254
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un composant, et un de plus par DR, à lier chacun à un Sort."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun composant."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le livre compte deux heures de travail, sans dire ce qu’elles coûtent entre deux aventures : une Activité, comme les autres cueillettes. Au cœur 4e, la Difficulté suit la Disponibilité des herbes (LDB 09 l.565) : Commune, les composants se trouvant « facilement » (LDB 48 l.796). Valeurs maison révisables.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "072",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "lore-of-hedgecraft",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "51ea50a0b97fe07d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 255,
+          "note": "CRB 072 l.11"
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "folklore"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "composant-d-incantation"
+                  },
+                  "count": 1,
+                  "perSL": {
+                    "every": 1,
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "cueillir-pour-la-sorcellerie",
+    "type": "activities",
+    "label": "Cueillir les composants de la Sorcellerie",
+    "icon": "magie/composante",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-sorcellerie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "849bad3c8e4105cd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 255,
+      "note": "LDB 49 l.5"
+    },
+    "service": {
+      "id": "apothicairerie"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "giveTrapping",
+              "objet": {
+                "id": "composant-d-incantation"
+              },
+              "count": 1,
+              "perSL": {
+                "every": 1,
+                "amount": 1
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "talent",
+      "id": "magie-des-arcanes",
+      "spec": "sorcellerie"
+    },
+    "refus": {
+      "texte": "Seul qui pratique la Sorcellerie sait trouver ces composants.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 255
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un composant, et un de plus par DR, à lier chacun à un Sort."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "aucun composant."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le livre compte deux heures de travail, sans dire ce qu’elles coûtent entre deux aventures : une Activité, comme les autres cueillettes. Au cœur 4e, il laisse la Difficulté aux circonstances (LDB 09 l.560) : Intermédiaire, comme l’Approvisionnement. Valeurs maison révisables.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "072",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "lore-of-witchcraft",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0dcd467ee5f579a1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 256,
+          "note": "CRB 072 l.81"
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "herbes"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "survie-en-exterieur"
+                },
+                "difficulty": "accessible"
+              },
+              {
+                "skill": {
+                  "id": "piegeage"
+                },
+                "difficulty": "accessible"
+              }
+            ],
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "giveTrapping",
+                  "objet": {
+                    "id": "composant-d-incantation"
+                  },
+                  "count": 1,
+                  "perSL": {
+                    "every": 1,
+                    "amount": 1
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ]
   }
 ]

@@ -1,7 +1,7 @@
 /**
  * #6026 — `onHitTaken` : le touché réagit à la touche, l'attaquant en `victime`, les faits de son arme à plat (jamais
  * l'arme elle-même). La Condition `armeAdverse` lit la matière de l'arme adverse et le contact du corps. Une Mutation de
- * fixture à la forme de Peau ardente (EDOC 12 l.78) joue le Test du touchant par le chemin produit. LRCC 23 l.245
+ * fixture à la forme de Peau ardente (EDOC 12 l.77) joue le Test du touchant par le chemin produit. LRCC 23 l.245
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -105,7 +105,7 @@ const PEAU_DE_FIXTURE = {
   }],
 };
 
-describe('#6026 — une Mutation à la forme de Peau ardente (EDOC 12 l.78), par le chemin produit', () => {
+describe('#6026 — une Mutation à la forme de Peau ardente (EDOC 12 l.77), par le chemin produit', () => {
   function porteurDePeauArdente(agiliteDeLAttaquant: number): { H: Combatant; E: Combatant } {
     const { H, E } = combat({ 'mutations.json': [PEAU_DE_FIXTURE] } as never);
     H.mutations = [{ id: 'peau-de-fixture' }] as never;

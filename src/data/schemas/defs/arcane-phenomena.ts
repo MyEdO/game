@@ -10,7 +10,7 @@ import { diceSpecSchema, difficultySchema, enumNomme, maisonSchema, plageSchema,
 export const file = 'arcane-phenomena.json';
 export const famille = 'config';
 
-/** Le texte d'un phénomène et de ses modificateurs de Test : adressé au livre, ou écrit ici. */
+/** Le texte d'un phénomène, d'un palier de Saturation ou d'une table : adressé au livre, ou écrit ici. */
 const PROSE: ContexteProse = { type: 'arcane-phenomena', exigeProse: true };
 
 /** VDM 14. */
@@ -39,7 +39,7 @@ const scope = nommerChamps(z.strictObject({
   nonDominantWinds: { label: 'Vents non dominants' },
 });
 
-const testMod = nommerChamps(proseAdressable(z.strictObject({
+const testMod = nommerChamps(z.strictObject({
   tests: z.array(phenomenonTestSchema).min(1),
   /** Delta de DR appliqué au Test (borne BASSE quand `drMax` est présent). */
   dr: z.number(),
@@ -60,7 +60,7 @@ const testMod = nommerChamps(proseAdressable(z.strictObject({
    *  cas général (AGENTS.md règle 7 ; #831). Comptée comme citation par `citationCoverage.mjs`. */
   maison: maisonSchema.optional(),
   source: sourceRefSchema,
-}), PROSE), {
+}), {
   tests: { label: 'Tests' },
   dr: { label: 'DR' },
   drMax: { label: 'DR maximal' },
@@ -70,7 +70,6 @@ const testMod = nommerChamps(proseAdressable(z.strictObject({
   surReussite: { label: 'si le Test réussit' },
   maison: { label: 'arbitrage maison' },
   source: { label: 'source' },
-  ...META_PROSE,
 });
 
 
@@ -90,7 +89,6 @@ const saturationEffect = nommerChamps(z.strictObject({
 
   whenOffLine: z.boolean().optional(),
   source: sourceRefSchema,
-  desc: z.string(),
 }), {
   levelsPerYear: { label: 'niveaux par an' },
   levelsPerMonth: { label: 'niveaux par mois' },
@@ -100,7 +98,6 @@ const saturationEffect = nommerChamps(z.strictObject({
   preventsJonctionSaturee: { label: 'jonction saturée empêchée' },
   whenOffLine: { label: 'hors de la ligne' },
   source: { label: 'source' },
-  desc: { label: 'texte' },
 });
 
 
@@ -125,14 +122,37 @@ export const phenomenonKindSchema = enumNomme({
 /** Les tables du chapitre, que désignent `fluxTableId` et `tableId`. */
 const TABLES = { collection: 'tables', catalogue: 'tables arcaniques' } as const satisfies PorteeLocale;
 
-const attestedNote = nommerChamps(z.strictObject({ source: sourceRefSchema, desc: z.string() }), { source: { label: 'source' }, desc: { label: 'texte' } });
+const attestedNote = nommerChamps(z.strictObject({ source: sourceRefSchema }), { source: { label: 'source' } });
+
+const tableArcanique = tableTiree(
+  nommerChamps(z.strictObject({
+    ...plageSchema.shape,
+    label: z.string(),
+
+    domainIds: refs('domain', { min: 1 }).optional(),
+
+    chaosMagic: z.boolean().optional(),
+
+    maison: maisonSchema.optional(),
+  }), {
+    ...metaDesChamps(plageSchema, { exigees: true }),
+    label: { label: 'libellé' },
+    domainIds: { label: 'domaines' },
+    chaosMagic: { label: 'magie du Chaos' },
+    maison: { label: 'arbitrage maison' },
+  }),
+  {
+    champs: { id: z.string(), label: z.string(), source: sourceRefSchema },
+    meta: { id: { label: 'identifiant' }, label: { label: 'libellé' }, source: { label: 'source' } },
+  },
+);
 
 const doc = document(
   'arcane-phenomena',
   famille,
   {
   saturationLevels: listeCle(
-    nommerChamps(z.strictObject({
+    nommerChamps(proseAdressable(z.strictObject({
       id: z.string(),
       label: z.string(),
       /** Rang du palier (1 = Basse … 5 = Corrompue) — l'ORDRE est une donnée, pas l'index du tableau. */
@@ -145,8 +165,7 @@ const doc = document(
       corrupts: z.boolean().optional(),
       testMods: z.array(testMod).optional(),
       source: sourceRefSchema,
-      desc: z.string(),
-    }), {
+    }), PROSE), {
       id: { label: 'identifiant' },
       label: { label: 'libellé' },
       order: { label: 'ordre' },
@@ -156,7 +175,7 @@ const doc = document(
       corrupts: { label: 'corruption' },
       testMods: { label: 'modificateurs de Test' },
       source: { label: 'source' },
-      desc: { label: 'texte' },
+      ...META_PROSE,
     }),
     'id',
     { espace: {} },
@@ -209,24 +228,21 @@ const doc = document(
 
       refractedWindsOnly: attestedNote.optional(),
 
-      stonePropertySlots: nommerChamps(z.strictObject({ max: z.number(), source: sourceRefSchema, desc: z.string() }), {
+      stonePropertySlots: nommerChamps(z.strictObject({ max: z.number(), source: sourceRefSchema }), {
         max: { label: 'maximum' },
         source: { label: 'source' },
-        desc: { label: 'texte' },
       }).optional(),
 
       fluxTableId: ref(TABLES).optional(),
 
-      controlFlux: nommerChamps(z.strictObject({ difficulty: difficultySchema, source: sourceRefSchema, desc: z.string() }), {
+      controlFlux: nommerChamps(z.strictObject({ difficulty: difficultySchema, source: sourceRefSchema }), {
         difficulty: { label: 'difficulté' },
         source: { label: 'source' },
-        desc: { label: 'texte' },
       }).optional(),
 
-      overcastPerSpell: nommerChamps(z.strictObject({ dice: diceSpecSchema, source: sourceRefSchema, desc: z.string() }), {
+      overcastPerSpell: nommerChamps(z.strictObject({ dice: diceSpecSchema, source: sourceRefSchema }), {
         dice: { label: 'dés' },
         source: { label: 'source' },
-        desc: { label: 'texte' },
       }).optional(),
 
       tableId: ref(TABLES).optional(),
@@ -259,28 +275,7 @@ const doc = document(
     { espace: {} },
   ),
   tables: listeCle(
-    tableTiree(
-      nommerChamps(z.strictObject({
-        ...plageSchema.shape,
-        label: z.string(),
-
-        domainIds: refs('domain', { min: 1 }).optional(),
-
-        chaosMagic: z.boolean().optional(),
-
-        maison: maisonSchema.optional(),
-      }), {
-        ...metaDesChamps(plageSchema, { exigees: true }),
-        label: { label: 'libellé' },
-        domainIds: { label: 'domaines' },
-        chaosMagic: { label: 'magie du Chaos' },
-        maison: { label: 'arbitrage maison' },
-      }),
-      {
-        champs: { id: z.string(), label: z.string(), source: sourceRefSchema, desc: z.string() },
-        meta: { id: { label: 'identifiant' }, label: { label: 'libellé' }, source: { label: 'source' }, desc: { label: 'texte' } },
-      },
-    ),
+    nommerChamps(proseAdressable(tableArcanique, PROSE), { ...metaDesChamps(tableArcanique, { exigees: true }), ...META_PROSE }),
     'id',
   ),
   },
