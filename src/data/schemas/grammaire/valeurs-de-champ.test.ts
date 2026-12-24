@@ -300,6 +300,8 @@ const NOMMES = [
   'visage_inverse|nez_fort|arcades_marquees|joues_creuses|visage_long',
   // La clé d'indice de Taille de lieu de `disponibilite.json` › `colonneParTaille` (MSRC 13 l.44-50, #4277).
   '1|2|3|4',
+  // Les rangs des emplacements rapides d'une entité de scène (`barreSchema`, #7796).
+  '0|1|2|3|4|5',
   // Le cœur de `reglesOptionnelles.json` › `coeur` (#6161).
   '4e|5e',
   'complet|sans-disponibilite|sans-marchandage|simplifie',
