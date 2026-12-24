@@ -3,7 +3,7 @@
 //   #### Rubrique › Titre, ou #### Titre
 //   Un paragraphe, une puce ou une étape numérotée. (LDB 14 l.179, LDB 14 l.180) <!-- id: charge -->
 //   Une table, puis ses réfs seules à la ligne suivante, après un blanc ; ou « Table : AA 09 l.100-105 », lue au livre ; ou
-//   « Table : effectTables/evenements-d-entreprise », lue au Compendium ; « Liste : Races » renvoie à une liste du catalogue.
+//   « Table : effectTables/evenements-d-entreprise », lue au Compendium ; « Liste : Carrières » renvoie à une liste du catalogue.
 // Balises de fin : `id` nomme un passage, `remplace` dit ceux qu'un supplément réécrit, `jet` les rangées qu'il réécrit dans la
 // table à tirer de sa partie, `4e` ou `5e` la seule édition où il vaut, `4e et 5e` une règle
 // du livre 4e que les suppléments lus en 5e demandent encore.

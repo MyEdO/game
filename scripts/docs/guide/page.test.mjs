@@ -127,9 +127,20 @@ test('la page ne porte aucune balise ouverte par ses données', () => {
 })
 
 test('les livres de base se lisent avant les suppléments et le renvoi à une liste, qui doit exister', () => {
-  const chapitre = blocsLus([section('A. (LDB 14 l.179)\n\nB. (AA 09 l.34)\n\nListe : Races'), section('C. (CRB 036 l.239)', '5e/x#y')], telle)
-  assert.deepEqual(chapitre[0].r.map((r) => r.v ?? r.h[5] ?? r.h[4]), ['A.', 'C.', 'B.', 'Races'])
-  assert.throws(() => pageDuGuide('', { chapitres: [['A', [['B', chapitre]]]], familles: [], jour: '' }), /liste absente du catalogue, Races/)
+  const chapitre = blocsLus([section('A. (LDB 14 l.179)\n\nB. (AA 09 l.34)\n\nListe : Carrières'), section('C. (CRB 036 l.239)', '5e/x#y')], telle)
+  assert.deepEqual(chapitre[0].r.map((r) => r.v ?? r.h[5] ?? r.h[4]), ['A.', 'C.', 'B.', 'Carrières'])
+  assert.throws(() => pageDuGuide('', { chapitres: [['A', [['B', chapitre]]]], familles: [], jour: '' }), /liste absente du catalogue, Carrières/)
+})
+
+test('un nom n’a qu’une ligne à l’accueil', () => {
+  const lues = ({ chapitres, listes }) => JSON.parse(pageDuGuide('__DONNEES__', { chapitres, familles: [['Noms', listes]], jour: '' }).replaceAll('\\u003c', '<'))
+  const [etats, dieux] = [['États', 'État', [['etats/sonne', 'Sonné', '', '', 0, 'a', 1, '']]], ['Dieux', 'Dieu', [['gods/morr', 'Morr', '', '', 0, 'a', 1, '']]]]
+  const lit = ['Les États', [['Sonné', []]], {}]
+  const ouvre = ['Les prières', [['Les dieux', [{ t: 'Tous', r: [{ v: 'Dieux', h: {} }] }]]], {}]
+  const { lues: siennes, ouvertes } = lues({ chapitres: [lit, ouvre], listes: [etats, dieux] })
+  assert.deepEqual([siennes, ouvertes], [['États'], ['Dieux']])
+  assert.throws(() => lues({ chapitres: [['Les prières', [['Les dieux', []]], {}]], listes: [dieux] }), /porte le nom d’un chapitre.*Dieux/)
+  assert.throws(() => lues({ chapitres: [lit, ['Combat', [['États', []]], {}]], listes: [] }), /même nom, Les États/)
 })
 
 test('une table à tirer garde ses titres', () => {
@@ -153,6 +164,13 @@ test('en 5e, la version de la 5e remplace l’entrée, et une Race se lit sans n
   assert.match(lues[1][5], /Destin/)
   assert.doesNotMatch(lues[1][6], /Destin/)
   assert.doesNotMatch(lues[0][5], /plus tard/)
+})
+
+test('un livre sans pages, que l’atelier a dérivé, n’entre pas au guide', () => {
+  const morr = (id, book) => ({ id, label: id, source: { book }, desc: 'Un dieu.' })
+  const compendium = { '4e': { gods: [morr('morr', 'LDB'), morr('gork', 'PDB')] }, '5e': { gods: [] } }
+  const [[, [[, , fiches]]]] = familiesDuCatalogue(compendium, [{ titre: 'Noms', listes: [{ titre: 'Dieux', de: ['gods'], nom: 'Dieu' }] }])
+  assert.deepEqual(fiches.map(([cle]) => cle), ['gods/morr'])
 })
 
 test('une rangée de table ne redit pas son titre', () => {

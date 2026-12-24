@@ -11,6 +11,8 @@ const EDITIONS = Object.keys(LIVRE_DE_COEUR)
 const COEURS = tableTotale(EDITIONS, (e) => LIVRE_DE_COEUR[e].abbr)
 const SIGLES_DES_COEURS = new Set(Object.values(COEURS))
 const AUTRE_COEUR = tableTotale(EDITIONS, (e) => Object.values(COEURS).find((s) => s !== COEURS[e]))
+/** Un livre sans folio n'en est pas un : l'atelier l'a dérivé d'un autre. */
+const DE_L_ATELIER = new Set(REGISTRE_LIVRES.filter((b) => b.sansFolio).map((b) => b.abbr))
 const EN_VO = new Set(REGISTRE_LIVRES.filter((b) => b.language === 'VO').map((b) => b.abbr))
 
 /** Ce que l'écran du jeu montre pour lui-même. */
@@ -125,11 +127,11 @@ function blessuresDe(e, corps) {
   const perte = e.desc && (e.sections ?? []).flatMap((s) => s.rows).find((r) => r.category === 'characteristics' && r.id === 'blessure')
   return perte && !/Blessures? (?:de moins|en moins)|(?:perd|perds|perdez|subi[ts]?|subissez) [^.]*Blessure/i.test(corps) ? ` <small>${echappe(perte.show)}</small>` : ''
 }
-const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+export const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 /** Les entrées d'une catégorie qui valent sous une édition : le livre de base de l'autre édition cède à son jumeau, ou se tait en 4e. */
 function entreesDe(compendium, categorie, edition) {
-  const toutes = (compendium[edition][categorie] ?? []).filter((e) => !(edition === '4e' && e.source?.book === AUTRE_COEUR['4e']))
+  const toutes = (compendium[edition][categorie] ?? []).filter((e) => !(edition === '4e' && e.source?.book === AUTRE_COEUR['4e']) && !DE_L_ATELIER.has(e.source?.book))
   const duCoeur = new Set(toutes.filter((e) => e.source?.book === COEURS[edition]).map((e) => plat(e.label)))
   return toutes.filter((e) => e.source?.book !== AUTRE_COEUR[edition] || !duCoeur.has(plat(e.label)))
 }

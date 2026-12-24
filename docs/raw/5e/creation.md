@@ -72,6 +72,14 @@ Choisis ta Race, ou lance 1d100 sur la table. Garder le premier jet donne **1 Po
 
 (CRB 006 l.11-17)
 
+#### 1. Race › Celles que tu peux jouer
+
+- *L'Humain* (CRB 006 l.5)
+- *Le Nain* (CRB 006 l.5)
+- *Le Halfling* (CRB 006 l.5)
+- *Le Haut Elfe* (CRB 006 l.5)
+- *L'Elfe sylvain* (CRB 006 l.5)
+
 ### Preuves
 
 

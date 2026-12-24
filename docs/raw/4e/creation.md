@@ -111,7 +111,7 @@ Si tu veux que les **ogres** soient jouables, la table devient : (ADE II 02 l.11
 
 (ADE II 02 l.114-121)
 
-#### 1. Race › Les Races
+#### 1. Race › Celles que tu peux jouer
 
 - *L'Humain* (LDB 04 l.95-101)
 - *Le Nain* (LDB 04 l.95-101)
@@ -121,23 +121,6 @@ Si tu veux que les **ogres** soient jouables, la table devient : (ADE II 02 l.11
 - *Le Gnome* (NADJ 14 l.60)
 - *L'Ogre* (ADE II 02 l.106)
 - *Le Skink*, pour une aventure en Lustrie (Lustria 67 l.7, Lustria 67 l.9)
-
-Liste : Races
-
-#### 1. Race › Leurs origines
-
-- **Humains du nord de l'Empire** : *Middenheim*, *Middenland*, *Humain du Nordland*. (MCLB 09 l.5, MCLB 09 l.9)
-- **Humains de Salzenmund** : *Humain de Salzenmund*. (Salzenmund 73 l.23)
-- **Humains de Norsca** : *Norse bjornling*, *Norse sarl*, *Norse skaeling*. (MDG 07 l.224, MDG 07 l.226)
-- **Humains de Tilée** : *Tiléen*. (AA 05 l.116)
-- **Humains d'Altdorf** : *Altdorf, rive sud*, *Altdorf, quartier Est*, *Altdorf, Hexxerbezrik*, *Altdorf, Docks*. (ADE3 74 l.7, ADE3 75 l.7, ADE3 75 l.13, ADE3 76 l.11)
-- **Nains des forteresses** : *Karaz-a-Karak*, *Barak Varr*, *Karak Azul*, *Karak aux Huit Pics*, *Karak Kadrin*, *Zhufbar*, *Karak Hirn, montagnes Noires*, *Karak Izor, les Voûtes*, *Karak Norn, montagnes Grises*. (DPG 19 l.5)
-- **Nains d'ailleurs** : *Nain norse*, *Nain impérial*. (DPG 19 l.5)
-- **Nain d'Altdorf** : *Nain d'Altdorf*. (ADE3 76 l.17)
-- **Clans nains du Nordland** : *Nain du clan Cragforge*, *Nain du clan Grumsson*. (Salzenmund 73 l.31, Salzenmund 73 l.35)
-- **Clans halflings** : *Cendreplaine*, *Basseronce*, *Tuilecaramel*, *Piedfoin*, *Piedpaille*, *Piedfoin-Piedpaille*, *Pochégarée*, *Havrebas*, *Rumster*, *Bordécharde*, *Pavéderonces*, *Fraisedébois*. (ADE I 02 l.257)
-- **Hauts Elfes d'Ulthuan** : *Caledor*, *Ellyrion*, *Avelorn*, *Saphery*, *Eataine*, *Tiranoc*, *Nagarythe*, *Chrace*, *Cothique*, *Yvresse*. (HEPG 21 l.11, HEPG 22 l.11)
-- **Hauts Elfes des comptoirs** : *Elfe des mers*. (HEPG 24 l.27-28)
 
 ### Preuves
 
