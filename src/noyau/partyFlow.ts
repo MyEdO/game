@@ -62,7 +62,15 @@ import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
 import { entretienDeLObjet, occupantDeLObjet } from '../engine/magieDesObjets';
 import type { Possession } from '../engine/possession';
-import { estLieeAuMaitre, estNeeEnPersonnage, partageLaVie, possessionLabel, sansLeLienDeVie } from '../engine/possession';
+import {
+  possessionLabel,
+  profilDeLaBete,
+  traitsDeDressage,
+  estLieeAuMaitre,
+  estNeeEnPersonnage,
+  partageLaVie,
+  sansLeLienDeVie,
+} from '../engine/possession';
 import {
   resolveCarrier,
   porteurLocalise,
@@ -80,10 +88,11 @@ import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refuseSi } from './verrousDeFiche';
 import {
-  entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
+  entrainementDeLaMain, talentsAQuitter, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
 } from './depenseDePx';
 import {
   acheterLaReeducation,
+  quitterUnePrise,
   buyCharAdvance as engineBuyCharAdvance,
   buySkillAdvance as engineBuySkillAdvance,
   buyTalent as engineBuyTalent,
@@ -126,8 +135,16 @@ import { partieDuBrasInutilisable } from '../engine/bras';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
 import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
 import { castingKindOf } from '../engine/combatFeatures/dispatch';
-import { add, toMoney, Money, toBrass, type Status } from '../engine/money';
+import {
+  add,
+  toMoney,
+  Money,
+  PA_PER_SC,
+  toBrass,
+  type Status,
+} from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
+import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
 import { sansEffetEnJeu } from '../engine/traits/dispatch';
@@ -196,7 +213,7 @@ import {
 } from './creation/engagement';
 import { memeCleDObjectif, type Jeu, type MembreDeLaReserve, type Objective, type PorteurDObjectif } from './etat';
 import type { EtatDAvancement } from './monde/advancement';
-import { activiteDuChangement, refusDuChangementDeCarriere } from './verdictsDInterlude';
+import { activiteDuChangement, refusDuChangementDeCarriere, savoirsDuHeros } from './verdictsDInterlude';
 import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
@@ -672,7 +689,7 @@ export function donnerDesPx(get: Get, set: Set, possessionUid: string, montant: 
   depenserPx(get, set, [maitre.id, possessionUid], (c) => ({ ...c, xp: (c.xp ?? 0) + (c.id === possessionUid ? montant : -montant) }), undefined);
 }
 
-type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'acheterLeTrait' | 'acheterLeSort' | 'entrainerLaMainSecondaire' | 'changerDeCarriere';
+type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'quitterLeTalent' | 'acheterLeTrait' | 'acheterLeSort' | 'entrainerLaMainSecondaire' | 'changerDeCarriere';
 
 export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeDAchatDeProgression> = {
   [K in V]: { verbe: K; args: Parameters<ActionsDuNoyau[K]> };
@@ -696,6 +713,7 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
     case 'acheterLaCaracteristique': return resoudreAchatDeCaracteristique(s, heros, geste.args[1]);
     case 'acheterLaCompetence': return resoudreAchatDeCompetence(s, heros, geste.args[1]);
     case 'acheterLeTalent': return resoudreAchatDeTalent(heros, geste.args[1], catalogueDu(s));
+    case 'quitterLeTalent': return resoudreAbandonDeTalent(heros, geste.args[1], catalogueDu(s));
     case 'entrainerLaMainSecondaire': {
       const offre = entrainementDeLaMain(heros, catalogueDu(s));
       if (!offre) return { refus: { motif: 'mainSansEntrainement', qui: nomDe(heros) } };
@@ -790,13 +808,13 @@ export function acheterLaCompetence(get: Get, set: Set, heroId: string, skill: R
   jouerAchatDeProgression(get, set, { verbe: 'acheterLaCompetence', args: [heroId, skill] });
 }
 
-/** LDB 09 l.40, l.44 ; LDB 10 l.70, l.745, l.891 */
+/** LDB 09 l.40, l.44 ; LDB 10 l.70, l.745, l.891 ; CRB 021 l.566 */
 function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: RefDesignee): ResolutionDAchat {
   const cat = catalogueDu(s);
   const { id: skillId, spec } = skill;
   const ctx = contexteDeCarriere(heros, heros.career ?? '', heros.careerLevel ?? 1, cat, maitreDuPorteur(s, heros.id));
   const known = heros.skills.some((sk) => sk.id === skillId && memeSpecialisation(sk.spec, spec));
-  const { statut: status, remise: discount } = competenceEnCarriere(heros, ctx.skillSlots, ctx.designations, skillId, spec, cat);
+  const { statut: status, remise: discount } = competenceEnCarriere(heros, ctx.skillSlots, ctx.designations, skillId, spec, cat, savoirsDuHeros(s, heros.id));
   const inC = status != null;
   if (!known && !inC) return { refus: { motif: 'skillNotAcquirable', qui: nomDe(heros), competence: skill } };
   const cible = { kind: 'competence', competence: skill } as const;
@@ -893,6 +911,16 @@ export function offresDeTrait(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPart
   }));
 }
 
+/** CRB 021 l.171 */
+function resoudreAbandonDeTalent(heros: Combatant, talent: RefDesignee, cat: Catalogue): ResolutionDAchat {
+  const offre = talentsAQuitter(heros, cat).find((o) => o.talent.id === talent.id && memeSpecialisation(o.talent.spec, talent.spec));
+  if (!offre) return { refus: { motif: 'talentManquant', qui: nomDe(heros), talent } };
+  if (offre.refus) return { refus: offre.refus };
+  const apres = structuredClone(heros);
+  quitterUnePrise(apres, talent.id, talent.spec, offre.cout);
+  return { heros: apres, cout: offre.cout, acquis: faitDAcquis(apres, { quoi: 'talentQuitte', talent }, false) };
+}
+
 /** LDB 07 l.93, l.103, l.105 ; LDB 10 l.714 ; CRB 045 l.58-62 */
 function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catalogue): ResolutionDAchat {
   const { id: talentId, spec } = talent;
@@ -966,11 +994,19 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
 /** L'entrée de catalogue que crée l'achat d'un composant. LDB 46 l.113 */
 const COMPOSANT_D_INCANTATION = 'composant-d-incantation';
 
-/** Coût d'un composant de `hero` pour le Sort `sp`, au Domaine où il le lance (`auDomaineDuLancement`).
- *  LDB 46 l.113 ; LDB 47 l.309 ; LDB 49 l.5 */
+/** Coût d'un composant de `hero` pour le Sort `sp`, au Domaine où il le lance (`auDomaineDuLancement`), par la règle en vigueur (`composant`) : la part du NI en pistoles d'argent, ou le
+ *  prix d'un Sort au NI 0 ; celui que dit son Domaine (`composant.prix`) ; le NI en sous de cuivre pour la Sorcellerie. LDB 46 l.113 ; LDB 47 l.309 ;
+ *  LDB 49 l.5 ; CRB 070 l.45 ; CRB 072 l.11, l.81 */
 function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Catalogue): Money {
   const ni = sp.cn ?? 0;
-  return toMoney(isSorceryDomain(auDomaineDuLancement(hero, sp, cat), cat) ? { brass: ni } : { silver: ni });
+  const auDomaine = auDomaineDuLancement(hero, sp, cat);
+  const prix = entreeDe('domains', auDomaine.domainId?.id, cat)?.composant?.prix;
+  if (prix !== undefined) return toMoney({ brass: prix });
+  if (isSorceryDomain(auDomaine, cat)) return toMoney({ brass: ni });
+  const { prixSansNi = 0, partDuNi } = politiqueDIncantation('composant', cat);
+  if (!ni) return toMoney({ brass: prixSansNi });
+  const pistoles = ni * partDuNi;
+  return toMoney({ silver: Math.floor(pistoles), brass: (pistoles % 1) * PA_PER_SC });
 }
 
 /** Le composant que la fiche offre pour chaque Sort CONNU du héros qui en prend un : son prix (`coutDuComposant`), le
@@ -978,7 +1014,7 @@ function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Ca
 export function composantsOfferts(hero: Combatant, cat: Catalogue = catalogueDuProcessus()) {
   return (hero.spells ?? []).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
-    return sp && prendUnComposant(sp)
+    return sp && prendUnComposant(sp, cat)
       ? [{ id, prix: coutDuComposant(hero, sp, cat), geste: { verbe: 'acheterLaComposante', args: [hero.id, id] } satisfies GesteDuNoyau, refus: refusAchatDeComposant(hero, id, cat) }]
       : [];
   });
@@ -988,7 +1024,7 @@ export function composantsOfferts(hero: Combatant, cat: Catalogue = catalogueDuP
 function refusDuSortDuComposant(hero: Combatant, spellId: string, cat: Catalogue): RaisonDuRefus | null {
   const sp = entreeDe('spells', spellId, cat);
   if (!sp) return { motif: 'sortAbsent', id: spellId };
-  if (!prendUnComposant(sp)) return { motif: 'componentArcaneOnly', sort: { id: sp.id } };
+  if (!prendUnComposant(sp, cat)) return { motif: 'componentArcaneOnly', sort: { id: sp.id } };
   if (!(hero.spells ?? []).includes(spellId)) return { motif: 'spellUnknown', qui: nomDe(hero), sort: { id: sp.id } };
   return null;
 }
@@ -1677,7 +1713,10 @@ function patchDuRenvoi(
           if (!partant) return [p];
           if (estLieeAuMaitre(p, s.catalogue) && !(partant.dead && partageLaVie(p, s.catalogue))) return [];
           const leguee = estLieeAuMaitre(p, s.catalogue) ? sansLeLienDeVie(p, s.catalogue) : p;
-          return [{ ...leguee, ownerId: doyen.id, items: p.items.map((i) => quitterSonPorteur(i, partant, s.catalogue)) }];
+          // AA 09 l.157
+          const fidele = p.nature === 'bete' && 'id' in p.ref && entreeDe('creatures', p.ref.id, s.catalogue)?.dompteurSeul
+            && traitsDeDressage(profilDeLaBete(p, s.catalogue).traits.map((x) => x.id), s.catalogue).length > 0;
+          return [{ ...leguee, ...(fidele ? { dompteurId: p.dompteurId ?? partant.id } : {}), ownerId: doyen.id, items: p.items.map((i) => quitterSonPorteur(i, partant, s.catalogue)) }];
         })
       : s.possessions,
   };
@@ -2009,6 +2048,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     acheterLeTrait: (acheteurId, trait) => acheterLeTrait(get, set, acheteurId, trait),
     donnerDesPx: (possessionUid, montant) => donnerDesPx(get, set, possessionUid, montant),
     designerLeCreneau: (heroId, slotKey, option) => designerLeCreneau(get, set, heroId, slotKey, option),
+    quitterLeTalent: (heroId, talent) => void jouerAchatDeProgression(get, set, { verbe: 'quitterLeTalent', args: [heroId, talent] }),
     entrainerLaMainSecondaire: (heroId) => void jouerAchatDeProgression(get, set, { verbe: 'entrainerLaMainSecondaire', args: [heroId] }),
     acheterLeSort: (heroId, spellId) => void jouerAchatDeProgression(get, set, { verbe: 'acheterLeSort', args: [heroId, spellId] }),
     acheterLaComposante: (heroId, spellId) => acheterLaComposante(get, set, heroId, spellId),

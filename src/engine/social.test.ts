@@ -56,18 +56,18 @@ describe('statusCharmMod — intra-Échelon (option social-statut-meme-echelon, 
 });
 
 describe('statusCharmMod — mendicité (option social-mendicite-statut, l.63)', () => {
-  it('Bronze → Argent + begging : +10 au lieu de −10', () => {
-    expect(statusCharmMod(S('bronze', 2), S('argent', 1), { begging: true }, mendicite)).toBe(10);
+  it('Bronze → Argent en mendiant : +10 au lieu de −10', () => {
+    expect(statusCharmMod(S('bronze', 2), S('argent', 1), { contexte: 'mendicite' }, mendicite)).toBe(10);
   });
-  it('sans begging (option active mais flag faux) : reste −10', () => {
+  it('hors de la mendicité, option active : reste −10', () => {
     expect(statusCharmMod(S('bronze', 2), S('argent', 1), undefined, mendicite)).toBe(-10);
   });
   it('« juste au-dessus » : Argent → Or gagne +10, Bronze → Or reste −10', () => {
-    expect(statusCharmMod(S('argent', 2), S('or', 1), { begging: true }, mendicite)).toBe(10);
-    expect(statusCharmMod(S('bronze', 2), S('or', 1), { begging: true }, mendicite)).toBe(-10);
+    expect(statusCharmMod(S('argent', 2), S('or', 1), { contexte: 'mendicite' }, mendicite)).toBe(10);
+    expect(statusCharmMod(S('bronze', 2), S('or', 1), { contexte: 'mendicite' }, mendicite)).toBe(-10);
   });
-  it('option off : begging ignoré → −10', () => {
-    expect(statusCharmMod(S('bronze', 2), S('argent', 1), { begging: true })).toBe(-10);
+  it('option éteinte → −10', () => {
+    expect(statusCharmMod(S('bronze', 2), S('argent', 1), { contexte: 'mendicite' })).toBe(-10);
   });
 });
 
@@ -170,7 +170,7 @@ describe('statusCharmMod — défaut (toutes règles off)', () => {
     expect(statusCharmMod(S('or', 1), S('bronze', 5))).toBe(10);
     expect(statusCharmMod(S('bronze', 5), S('or', 1))).toBe(-10);
     expect(statusCharmMod(S('argent', 1), S('argent', 5))).toBe(0); // intra off
-    expect(statusCharmMod(S('bronze', 2), S('argent', 1), { begging: true })).toBe(-10); // begging off
+    expect(statusCharmMod(S('bronze', 2), S('argent', 1), { contexte: 'mendicite' })).toBe(-10); // option éteinte
   });
 });
 
@@ -186,7 +186,7 @@ describe('statusCharmLabel', () => {
     expect(statusCharmLabel(S('argent', 5), S('argent', 1), undefined, intra)).toBe('Standing supérieur (Argent 5>1)');
   });
   it('mendicité : la rangée nomme le mode', () => {
-    expect(statusCharmLabel(S('bronze', 2), S('argent', 1), { begging: true }, mendicite)).toBe('Mendicité auprès de l’Échelon supérieur (Bronze<Argent)');
+    expect(statusCharmLabel(S('bronze', 2), S('argent', 1), { contexte: 'mendicite' }, mendicite)).toBe('Mendicité auprès de l’Échelon supérieur (Bronze<Argent)');
   });
 });
 

@@ -66,6 +66,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
     case 'elanEnJeu': return { kind: 'elanEnJeu' };
+    case 'sortEnJeu': return { kind: 'sortEnJeu', est: 'durable' };
     case 'astreVisible': {
       if (cond.kind === kind) return cond;
       const id = astreSeme(cat);
@@ -94,8 +95,8 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       const id = activiteSemee(cat);
       return id === undefined ? undefined : { kind, activite: { id } };
     }
-    case 'crewTest': return { kind: 'crewTest' };
     case 'roundDeCombat': return { kind: 'roundDeCombat' };
+    case 'surLesEaux': return cond.kind === kind ? cond : { kind };
     case 'nearestFoe': return cond.kind === 'nearestFoe' ? cond : { kind: 'nearestFoe', op: '<=', value: 3 };
     case 'capability': return cond.kind === 'capability' ? cond : { kind: 'capability', who: ACTEUR, id: 'braveheart', op: '>=', value: 1 };
     case 'relation': return cond.kind === 'relation' ? cond : { kind: 'relation', who: ACTEUR, is: 'adversaire' };

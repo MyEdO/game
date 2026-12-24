@@ -33,11 +33,11 @@ import { heuresDuJour } from './voyageursDuTrajet';
 import type { Jeu } from './etat';
 import type { TrajetDuTour } from './tourDeCampagne';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { talentTestSLBonus } from '../engine/magic';
 import { evalCondition } from '../engine/flowCore';
 import { defricheurs, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { REGLAGE } from './tourDeCampagne.testkit';
 import { RANGEES, carteAuSite } from './sites.testkit';
+import { talentTestSLBonus } from '../engine/drDuPorteur.testkit';
 
 const source = { book: 'livre-de-base', page: 142 };
 const ARC = 'arc-de-fixture';

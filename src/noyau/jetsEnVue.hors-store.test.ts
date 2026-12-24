@@ -14,6 +14,8 @@ import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
 import type { CascadeStep, PendingAttack, PendingCascade } from './pendings';
 import { fenetreDuJeu } from './combatAuto';
+import { rollCrewRole } from './shipManeuver';
+import { makeRNG } from '../engine/dice';
 import { CRIT_TABLE_IDS } from './combatFlow';
 import { tableStepDef } from './cascade';
 import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
@@ -68,8 +70,8 @@ interface Fixture { patch: Partial<Jeu> | (() => Partial<Jeu>); flux: readonly J
 
 /** Les modales du registre qui déclarent un flux de jet (`ModalDef.flux`) : leur état, le dé tombé. */
 const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
-  manoeuvreDuNavire: { patch: { pendingShipManeuver: { shipId: 'nef', turnSteps: 0, participants: [{ id: H.id, roleId: 'timonier', essential: true, navigation: { id: 'navigation' }, result: jet(40, 45) }] } }, flux: ['manoeuvreDuNavire'] },
-  tirDeBatterie: { patch: { pendingShipBattery: { shipId: 'nef', targetId: 'autre', side: 'babord', participants: [{ id: H.id, roleId: 'capitaine', essential: false, navigation: { id: 'navigation' }, result: jet(40, 45) }] } }, flux: ['tirDeBatterie'] },
+  manoeuvreDuNavire: { patch: { pendingShipManeuver: { shipId: 'nef', turnSteps: 0, participants: [{ id: H.id, roleId: 'timonier', essential: true, navigation: { id: 'navigation' }, contexte: 'equipage', result: jet(40, 45) }] } }, flux: ['manoeuvreDuNavire'] },
+  tirDeBatterie: { patch: { pendingShipBattery: { shipId: 'nef', targetId: 'autre', side: 'babord', participants: [{ id: H.id, roleId: 'capitaine', essential: false, navigation: { id: 'navigation' }, contexte: 'equipage', result: jet(40, 45) }] } }, flux: ['tirDeBatterie'] },
   chansonDeMarin: { patch: { pendingShanty: { shipId: 'nef', singerId: H.id, shantyId: 'x', result: jet(40, 45) } }, flux: ['chansonDeMarin'] },
   infirmerie: {
     patch: {
@@ -221,6 +223,15 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
   it('chaque flux de jet (`FLOW_VERBS`) est rendu par au moins une fixture', () => {
     const manquants = (Object.keys(FLOW_VERBS) as FlowKey[]).filter((k) => !vus.has(k));
     expect(manquants).toEqual([]);
+  });
+
+  it('un rôle du Test d’équipage annonce avant son dé la cible sur laquelle il se jette (MDG 14 l.13)', () => {
+    const rang = { id: H.id, roleId: 'capitaine', essential: true, navigation: { id: 'navigation' }, contexte: 'equipage', cumul: true } as const;
+    const lue = (result: unknown) => jetsEnVue({ ...BASE, pendingShipManeuver: { shipId: 'nef', turnSteps: 0, participants: [{ ...rang, result }] } } as unknown as Jeu)[0].lignes[0];
+    const jete = rollCrewRole(H, rang.roleId, rang.navigation, makeRNG(1), true)!.result;
+    const [avant, apres] = [lue(null), lue(jete)].map((l) => (l.genre === 'test' ? l : null)!);
+    expect(avant.cible).toBeGreaterThan(0);
+    expect([avant.jet, avant.cible]).toEqual([null, apres.cible]);
   });
 
   it('lot d’étal : chaque dé du lot se lit avec sa valeur', () => {

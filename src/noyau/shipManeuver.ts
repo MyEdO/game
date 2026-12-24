@@ -17,7 +17,6 @@ import {
   ECHEC_SANS_JET,
   ligneSansJet,
   type EchecSansJet,
-  type JetDeTest,
   cibleDe,
   cibleMesuree,
   bumpSL,
@@ -30,7 +29,7 @@ import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNa
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { avarieDeVoile, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
-import { crewRoleValue, crewRoleTestMods, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
+import { crewRoleValue, crewRoleTestMods, jetDuRole, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
 import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -57,7 +56,7 @@ import type { Combatant, Difficulty } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
 import type { Get, Set } from './flowTypes';
 
-import type { CrewRoleRoll } from './pendings';
+import type { CrewRoleRoll, ShipManeuverParticipant } from './pendings';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';
 import { evDuGeste, journaliser } from './combatLog';
@@ -82,7 +81,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau'; // défini côté pe
 /** Jet d'UN contributeur à son rôle : Test de la compétence du rôle (MDG 14). PUR (RNG injecté). Rend la LIGNE
  *  de la rangée — le jet, ou `ligneSansJet` avec le refus nommé (LDB 09 l.30 ; #2588 Q1). `null` si le
  *  rôle est inconnu. La valeur suit `crewRoleValue` (meilleure compétence du rôle pour ce marin) ;
- *  la porte lit les DR du marin sous le cadre du Test d'équipage (`CadreDuTest.equipage`). MDG 09 l.54
+ *  la porte lit les DR du marin au contexte du Test d'équipage (`jetDuRole`). MDG 09 l.54
  *  `sense` (optionnel) : sens narratif du Test précis (Vigie du phare, MDG 13 l.337) — transmis à `crewRoleValue`. */
 export function rollCrewRole(
   crew: Combatant, roleId: string, navigation: RefDesignee, rng: RNG, cumul = false, sense: PairedSense | undefined = undefined,
@@ -98,9 +97,6 @@ export function rollCrewRole(
   return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
 }
 
-/** Le jet du marin `crew` à la Compétence `skill` de son rôle, sous le cadre d'un Test d'équipage. MDG 09 l.54 */
-const jetDuRole = (crew: Combatant, skill: RefDesignee): JetDeTest => ({ porteur: crew.id, teste: { skill }, cadre: { equipage: true } });
-
 /** Difficulté du Test d'un rôle ; `cumul` : marin engagé dans un autre Test d'équipage ce Round — MDG 14 l.53. */
 function difficulteDuRole(cumul: boolean): Difficulty {
   return cumul ? easeDifficulty('intermediaire', -2) : 'intermediaire';
@@ -108,6 +104,14 @@ function difficulteDuRole(cumul: boolean): Difficulty {
 
 function ligneDuRoleTentable(crew: Combatant, role: CrewRoleData, valeur: number, navigation: RefDesignee, cumul: boolean, sense: PairedSense | undefined, cat: Catalogue): RollLineParts {
   return rollLine({ actor: crew, difficulty: difficulteDuRole(cumul), valeur, surLaCible: crewRoleTestMods(crew, role, navigation, sense, cat) }, cat);
+}
+
+/** La ligne qu'annonce, avant son dé, la rangée `p` d'un Test d'équipage tenue par `crew` : celle que jette `rollCrewRole` ;
+ *  `null` quand le rôle ne se tente pas. MDG 14 l.13 */
+export function ligneDuRole(crew: Combatant, p: Pick<ShipManeuverParticipant, 'roleId' | 'navigation' | 'cumul' | 'sense'>, cat: Catalogue): RollLineParts | null {
+  const role = entreeDe('crewRoles', p.roleId, cat);
+  const rv = role && crewRoleValue(crew, role, p.navigation, p.sense, cat);
+  return rv && rv.refus == null ? ligneDuRoleTentable(crew, role, rv.value, p.navigation, !!p.cumul, p.sense, cat) : null;
 }
 
 /** Résilience « Je ne faillirai pas ! » pour UN contributeur (PJ) : DR MAXIMAL à son rôle (LDB 17 l.68). PUR. */

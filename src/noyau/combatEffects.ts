@@ -103,7 +103,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { estOpAChoix, resoudreLeChoixDOp, type OpAChoix } from '../engine/opAChoix';
 import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { verdictApprentissage } from '../engine/grimoire';
-import { isMagicMissile } from '../engine/magic';
+import { attaqueSaCible } from '../engine/magic';
 import { degatsDeChute, fallFromTest } from '../engine/movement';
 import { chuteToujoursDeliberee, lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import { bonus, bonusDe, effectiveChar } from '../engine/characteristics';
@@ -129,6 +129,7 @@ import {
   refusPersonneNePeutTenter,
   refusNePeutTenter,
   type TestDesigne,
+  augmentationsDe,
 } from '../engine/skills';
 import {
   identitesDEmprunt,
@@ -1038,6 +1039,12 @@ function refuserSiNonRebatissable(ctx: OpsCtx): void {
   if (ctx.onOpposingAdvantage && !ctx.caster) throw new Error('#1508 — `onOpposingAdvantage` porté sans porteur `caster` : la reprise ne saurait pas le rebâtir.');
 }
 
+/** Pousse l'étape à DÉ NU `spec` dans la séquence de `purpose` ; la séquence qu'elle ouvre hors combat et qu'aucun siège ne
+ *  tient se joue d'office (`ouvrirAuSlotLibre`). MyEdO/game#6612 */
+function pousserLeDe(get: Get, set: SetFn, spec: Parameters<typeof pushDie>[1], purpose: Parameters<typeof pushDie>[2]): void {
+  ouvrirAuSlotLibre(get, set, () => pushDie(set, spec, purpose));
+}
+
 /** OUVRE à la porte UN dé demandé par les ops de `cible`, au porteur qui le jette : l'auteur de l'effet pour un dé posé
  *  (`DemandeDe.posee`), la cible sinon, le monde pour la coque du navire de campagne. #1508 ; `.claude/rules/moteur-et-flux.md` */
 function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx, demande: DemandeDe, groupe?: string): void {
@@ -1061,15 +1068,15 @@ function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ct
   const deuxFois = demande.deuxJets !== undefined && lanceDeuxFois(cible, demande.deuxJets, get().catalogue); // MSRC 17 l.307
   if (demande.table) {
     const { enjeu, ...table } = demande.table;
-    pushStep(set, (i) => {
+    ouvrirAuSlotLibre(get, set, () => pushStep(set, (i) => {
       const etape = { ...spec, id: `${spec.id}-${i}`, icon: 'navigation/des', table, stake: enjeu } as const;
       return deuxFois ? gardeDeDeuxJets(get, etape, cible.id) : tableStep(etape);
-    }, purpose);
+    }, purpose));
     return;
   }
   const etape = { ...spec, icon: 'journal/chute', spec: demande.spec, ...(demande.unite ? { unite: demande.unite } : {}) } as const;
-  if (deuxFois) pushStep(set, () => gardeDeDeuxJets(get, etape, cible.id), purpose);
-  else pushDie(set, etape, purpose);
+  if (deuxFois) ouvrirAuSlotLibre(get, set, () => pushStep(set, () => gardeDeDeuxJets(get, etape, cible.id), purpose));
+  else pousserLeDe(get, set, etape, purpose);
 }
 
 /**
@@ -1079,7 +1086,7 @@ function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ct
  * `opsDeCle`/`opsDeGroupe` (`desDeLaGrappe`) ; l'applier du `kind` ouvre le dé suivant ou joue le demandeur.
  */
 function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMondeDe' | 'valeurLieeDe' | 'possessionDe' | 'effetDe', demande: DemandeDe, porteurId: string | undefined, meta: CascadeStepMeta, groupe?: string): void {
-  pushDie(set, {
+  pousserLeDe(get, set, {
     id: `${kind}-${demande.cle}`,
     kind,
     label: demande.libelle,
@@ -1115,9 +1122,9 @@ function referentDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: str
   return heros ? referentDuHeros(s, heros) : referentDeScene(s);
 }
 
-/** Le héros qui porte la suite `reprise` hors du combat ; `undefined` sans porteur, ou pour un Flow de combat. */
+/** Le héros qui porte la suite `reprise` hors du combat ; `undefined` sans porteur, ou pour une suite de combat. */
 const porteurDeLaReprise = (reprise: ClotureALier): string | undefined =>
-  (reprise.verbe === 'reprendreFlow' ? reprise.porteur?.heroId : reprise.verbe === 'reprendreFlowDeCombat' || reprise.verbe === 'passerLesTravaux' ? undefined : reprise.heroId);
+  (reprise.verbe === 'reprendreFlow' ? reprise.porteur?.heroId : reprise.verbe === 'reprendreFlowDeCombat' || reprise.verbe === 'denouerLeContrecoup' || reprise.verbe === 'passerLesTravaux' ? undefined : reprise.heroId);
 
 type DonDePossession = Extract<Effect, { type: 'givePossession' }>;
 
@@ -1144,9 +1151,10 @@ function donResolu(e: DonDePossession, total: number): DonDePossession | null {
 }
 
 /** Le référent des valeurs liées d'une suite, lu de sa reprise : le lanceur et la cible de la pile pour un Flow de combat
- *  (`surLaCible`), l'acteur qui la porte pour une durée, le porteur de la suite sinon (`referentDuPorteur`). */
+ *  (`surLaCible`), le lanceur d'un contrecoup, l'acteur qui la porte pour une durée, le porteur de la suite sinon (`referentDuPorteur`). */
 function referentDeLaReprise(get: Get, reprise: ClotureALier): Combatant | Referent {
   if (reprise.verbe === 'jouerLUsage' || reprise.verbe === 'poserLaPeineDeReeducation') return garanti(porteurParId(get(), reprise.heroId), reprise.heroId, 'porteur de la durée');
+  if (reprise.verbe === 'denouerLeContrecoup') return garanti(actorIn(get(), reprise.contrecoup.casterId), reprise.contrecoup.casterId, 'lanceur du contrecoup');
   if (reprise.verbe !== 'reprendreFlowDeCombat') return garanti(referentDuPorteur(get(), porteurDeLaReprise(reprise)), 'valeur liée', 'porteur ou meneur du groupe');
   const cible = garanti(actorIn(get(), reprise.cibleId), 'valeur liée', 'cible de la pile');
   const lanceur = reprise.ctx.casterId ? actorIn(get(), reprise.ctx.casterId) : undefined;
@@ -1227,6 +1235,7 @@ export function porterOpsCtx(ctx: OpsCtx): OpsCtxPorte {
   return {
     gele: gelerOpsCtx(ctx),
     ...(ctx.caster ? { casterId: ctx.caster.id } : {}),
+    ...(ctx.victime ? { victimeId: ctx.victime.id } : {}),
     ...(ctx.onOpposingAdvantage ? { creditAdverse: true as const } : {}),
     ...(ctx.hull ? { hullId: ctx.hull.id } : {}),
     ...(ctx.crew ? { crewIds: ctx.crew.map((m) => m.id) } : {}),
@@ -1249,6 +1258,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
   const hull = porte.hullId ? coqueParId(etat, porte.hullId) : undefined;
   if (porte.hullId && !hull) return null;
   const caster = porte.casterId ? actorIn(etat, porte.casterId) : undefined;
+  const victime = porte.victimeId ? actorIn(etat, porte.victimeId) : undefined;
   const crew = porte.crewIds?.map((id) => actorIn(etat, id)).filter((m): m is Combatant => !!m);
   return {
     ...porte.gele,
@@ -1270,6 +1280,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),
     ...(caster ? { caster } : {}),
+    ...(victime ? { victime } : {}),
     ...(crew?.length ? { crew } : {}),
   };
 }
@@ -1302,12 +1313,12 @@ export function rattraperLaChute(get: Get, set: SetFn, cible: Combatant, metres:
   const { catalogue: cat } = get();
   if (metres <= 0 || !estDebout(cible) || !chuteToujoursDeliberee(cible, cat)) return false;
   const test = testDeRegle('chute', 'tenter', cat);
-  pushStep(set, (index) => buildBand(get, {
+  ouvrirAuSlotLibre(get, set, () => pushStep(set, (index) => buildBand(get, {
     id: `${CHUTE_RATTRAPEE}-${cible.id}-${index}`, kind: CHUTE_RATTRAPEE, label: dataLabel(test.label), difficulty: test.difficulty,
     porteurs: [{ actor: cible, ligne: { test } }],
     stake: flowStakeRef('chute-test', { values: { metres } }),
     meta: { differeLaSuite: true, chuteMetres: metres },
-  }), revealPurpose('sequence', false));
+  }), revealPurpose('sequence', false)));
   return true;
 }
 
@@ -1327,7 +1338,7 @@ export function ouvrirLesDegatsDeChute(get: Get, set: SetFn, cible: Combatant, m
     journaliser(get, set, lignes, 'degats', { actorId: cible.id });
     return;
   }
-  pushDie(set, {
+  pousserLeDe(get, set, {
     id: `chute-${cible.id}`,
     kind: 'chuteDe',
     label: t('op.chute.deDegats'),
@@ -1354,9 +1365,9 @@ function infligerLeTrauma(get: Get, set: SetFn, cible: Combatant, { trauma, loca
 
 /** OUVRE à la porte le dé de l'échéance due à chacune des séquelles que `cible` porte depuis le rang `depuis` (`Trauma.joursDus`).
  *  LDB 18 l.180, l.202 */
-export function ouvrirLesEcheances(set: SetFn, cible: Combatant, depuis: number): void {
+export function ouvrirLesEcheances(get: Get, set: SetFn, cible: Combatant, depuis: number): void {
   for (const { uid, joursDus } of (cible.traumas ?? []).slice(depuis)) {
-    if (joursDus) pushDie(set, {
+    if (joursDus) pousserLeDe(get, set, {
       id: `echeance-${uid}`,
       kind: 'echeanceDe',
       label: t(`eff.deDEcheance.${joursDus.echeance}`),
@@ -2034,7 +2045,7 @@ export function openSkillTest(
   set({
     pendingTest: {
       actorId: def.id, label, skill, skillValue: def.value, difficulty: def.difficulty,
-      sujet: sujetDeLaVoie(def.teste, { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }), // #2097 ; réf structurée pour talentTestSLBonus (LDB 10)
+      sujet: sujetDeLaVoie(def.teste, { skill: spec.skill && structuredClone(spec.skill), characteristic: spec.characteristic }), // #2097 ; réf structurée pour `niveauxAuDR` (LDB 10)
       requireSL: spec.requireSL ?? 0, ...cibleMesuree(def), base: def.base, mods: def.mods, ...(def.modsDR ? { modsDR: def.modsDR } : {}), psychMod: def.psychMod, psychDetail: def.psychDetail,
       itemUid: def.itemUid, roll: null, ...ISSUE_AVANT_LE_JET,
       support: def.support, easedBy,
@@ -2823,7 +2834,7 @@ function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect
 
 /** Un Projectile magique hors combat n'a pas de cible à viser. PUR. */
 const refusDuMissileHorsCombat = (s: Pick<Jeu, 'battle'>, spell: SpellData): RaisonDuRefus | null =>
-  (!s.battle && isMagicMissile(spell) ? { motif: 'projectileSansCible', sort: { id: spell.id } } : null);
+  (!s.battle && attaqueSaCible(spell) ? { motif: 'projectileSansCible', sort: { id: spell.id } } : null);
 
 /** Les soutiens possibles du meneur `a` sur `sujet` : en bataille non terminée, son camp (`campOf`) ; après le report et
  *  hors combat, le `groupe` du Test, par défaut le groupe engagé (`groupeEnJeu`), les bêtes nées en Personnage de ses
@@ -3256,7 +3267,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const p = priantDeLaPetitePriere(env.get(), e);
       if ('refus' in p) return void (p.dite && env.get().ecrireAuJournal(entreeDeRefus(p.refus), env.porteurId));
       const target = p.priant;
-      const priereAdv = target.skills.find((sk) => sk.id === 'priere')?.advances ?? 0;
+      const priereAdv = augmentationsDe(target, { id: 'priere' }, env.get().catalogue);
       const threshold = 1 + Math.max(0, priereAdv) * Number(regle('priere-petites-bonus-par-avance', env.get().catalogue));
       const roll = d100(battleRng());
       const reussi = petitePriereAnswered(roll, threshold);
@@ -3468,7 +3479,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const faits = infligerLeTrauma(env.get, env.set, cible, e);
       faits.forEach((f) => env.get().ecrireAuJournal(f, env.porteurId));
       env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique'), lines: faits, subjectId: cible.id });
-      ouvrirLesEcheances(env.set, garanti(actorIn(env.get(), cible.id), cible.id, 'blessé'), depuis);
+      ouvrirLesEcheances(env.get, env.set, garanti(actorIn(env.get(), cible.id), cible.id, 'blessé'), depuis);
     },
   },
   inflictNightmares: {

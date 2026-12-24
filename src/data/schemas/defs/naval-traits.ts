@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
-import { dureeEnJoursSchema, enumNomme, maisonSchema } from '../grammaire/valeurs';
+import { dureeEnJoursSchema, maisonSchema, milieuDeNavigationSchema } from '../grammaire/valeurs';
 import { MOTS_DES_PONTS } from '../grammaire/carte-ascii';
 
 export const file = 'naval-traits.json';
@@ -46,7 +46,7 @@ type MotOuvrable = Exclude<keyof typeof MOTS_DES_PONTS, 'echelle'>;
 const motOuvrableSchema = z.enum(Object.keys(MOTS_DES_PONTS).filter((mot) => mot !== 'echelle') as [MotOuvrable, ...MotOuvrable[]]);
 
 const navalInstallSchema = nommerChamps(z.strictObject({
-  milieu: enumNomme({ maritime: 'Maritime', fluvial: 'Fluvial' }).optional(),
+  milieu: milieuDeNavigationSchema.optional(),
   installation: installBaremeSchema,
   weightEnc: installBaremeSchema.optional(),
   /** MDG 12 l.230 ; MDG 12 l.293 */

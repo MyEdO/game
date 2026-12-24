@@ -47,8 +47,8 @@ const MECANIQUE_DES_TRAITS = {
 };
 const SOURCE_DES_SOUFFLES = { book: 'bestiaire-non-officiel', page: 6 };
 const SOUFFLES = [
-  { id: 'vapeur', type: 'breath-types', label: 'Vapeur', source: SOURCE_DES_SOUFFLES, ignoreAP: true, etat: 'aveugle', rendu: { id: 'souffle-de-fumee' } },
-  { id: 'pestilence', type: 'breath-types', label: 'Pestilence', source: SOURCE_DES_SOUFFLES, ignoreAP: true, rendu: { id: 'souffle-empoisonne' } },
+  { id: 'vapeur', type: 'breath-types', label: 'Vapeur', source: SOURCE_DES_SOUFFLES, bypass: 'all', etat: 'aveugle', rendu: { id: 'souffle-de-fumee' } },
+  { id: 'pestilence', type: 'breath-types', label: 'Pestilence', source: SOURCE_DES_SOUFFLES, bypass: 'all', rendu: { id: 'souffle-empoisonne' } },
 ];
 const DENTS = { creature: 'charogneur', arg: 'Dents à mâcher', profilDArme: { qualites: [{ id: 'taille' }] } };
 /** Instances posées sans `arg` qui reçoivent le leur : `statbloc:Trait` → `arg`. */

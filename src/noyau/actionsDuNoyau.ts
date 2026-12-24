@@ -162,6 +162,10 @@ export interface VerbesDeLaBarre {
    *  plus proche. */
   monterEnSelle: (mountId?: IdDeCombattant) => void;
   mettrePiedATerre: () => void;
+  /** Tente de retirer l'État `etat` (`rule` de l'entrée) à sa monture. AA 09 l.63 */
+  calmerLaMonture: (etat: IdDeCondition) => void;
+  /** Le cavalier actif fait attaquer sa monture. AA 09 l.27-30 */
+  dirigerLaMonture: (cibleId: IdDeCombattant) => void;
   /** « Servir cette pièce » (MDG 12) : le héros actif sert le poste servable `posteUid` (chef s'il est libre, renfort
    *  sinon) ; omis, le 1ᵉʳ servable. Action gratuite (LDB 13 l.106, #3595). KIND-AGNOSTIQUE. */
   servirLePoste: (posteUid?: IdDePoste) => void;
@@ -350,6 +354,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   acheterLeTrait: (acheteurId: IdDePorteurDAvancement, trait: IdDeTrait) => void;
   /** Le propriétaire de la bête née en Personnage `possessionUid` lui donne `montant` de ses PX. ADE3 68 l.12 ; VDM 13 l.288 */
   donnerDesPx: (possessionUid: IdDePossession, montant: number) => void;
+  /** Se défait d'une prise du Talent au prix qu'il déclare (`rachat`). CRB 021 l.171 */
+  quitterLeTalent: (acheteurId: IdDePorteurDAvancement, talent: RefDesignee<IdDeTalent>) => void;
   /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.38). */
   designerLeCreneau: (acheteurId: IdDePorteurDAvancement, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */

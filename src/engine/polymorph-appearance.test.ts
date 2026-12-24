@@ -1,7 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, type OpsCtx } from './ops';
+import { applyOps, type GameOp, type OpsCtx } from './ops';
 import { liveMorphRef } from './polymorph';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -31,10 +31,11 @@ function combatant(over: Partial<Combatant> = {}): Combatant {
 describe('#17 polymorph → apparence', () => {
   it('pose un morphRef temporisé sur la durée du sort, et le fait `polymorph` de cette durée', () => {
     const c = combatant();
-    const a = applyOps(c, [{ op: 'polymorph', creature: { id: forme } }], { idNeuf: idsDeTest, caster: c, defaultDurationRounds: 6, catalogue: cat } as OpsCtx);
+    const metamorphose: GameOp = { op: 'polymorph', creatures: [forme], remplace: ['force'] };
+    const a = applyOps(c, [metamorphose], { idNeuf: idsDeTest, caster: c, defaultDurationRounds: 6, catalogue: cat } as OpsCtx);
     expect(liveMorphRef(c)).toBe(forme);
     expect(c.activeEffects!.some((e) => e.morphRef === forme && e.duration.scale === 'rounds')).toBe(true);
-    expect(a[a.length - 1]).toEqual(expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'effet', op: { op: 'polymorph', creature: { id: forme } }, duree: { rounds: 6 } }) }));
+    expect(a[a.length - 1]).toEqual(expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'effet', op: metamorphose, duree: { rounds: 6 } }) }));
   });
 
   it('forme de base : liveMorphRef = undefined', () => {

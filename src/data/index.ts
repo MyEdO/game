@@ -150,6 +150,7 @@ import type * as astrologyDef from './schemas/defs/astrology';
 import type * as locationsDef from './schemas/defs/locations';
 import type * as factionsDef from './schemas/defs/factions';
 import type * as milieuxDef from './schemas/defs/milieux';
+import type * as terrainsDElectionDef from './schemas/defs/terrains-d-election';
 import type * as lisieresDef from './schemas/defs/lisieres';
 import type * as profilsDeVoyageDef from './schemas/defs/profils-de-voyage';
 import type * as generateursDef from './schemas/defs/generateurs';
@@ -275,6 +276,7 @@ import astrologyJson from './astrology.json';
 import locationsJson from './locations.json';
 import factionsJson from './factions.json';
 import milieuxJson from './milieux.json';
+import terrainsDElectionJson from './terrains-d-election.json';
 import lisieresJson from './lisieres.json';
 import profilsDeVoyageJson from './profils-de-voyage.json';
 import generateursJson from './generateurs.json';
@@ -462,6 +464,8 @@ const STAKE_ENTRY_POOLS = {
   jauges: (id) => jauges.some((j) => j.id === id),
   // L'effet d'un Domaine au lancement (`casterOps`, source `domaine`) : sa fiche porte la règle. MyEdO/game#5888
   domains: (id) => findDomainById(id) !== undefined,
+  // L'attribut d'un Dieu Sombre (`effects`, source `dieu`) : sa fiche porte la règle. CRB 074
+  gods: (id) => findGodById(id) !== undefined,
   // La COMPÉTENCE testée est le foyer quand le jet n'existe que par elle (cumuler l'Avantage :
   // Intuition/Savoir/Survie/Prière portent chacune SA phrase de combat, LDB 09).
   skills: (id) => !!byId('skill', id),
@@ -1048,14 +1052,10 @@ export const findCouleurById = (id: string, cat: Catalogue = catalogueDuProcessu
  *  projectile, post-incantation). Le RUNTIME résout par `id` STABLE (= `SpellData.domainId.id`, cf.
  *  `findDomainById`). */
 export const domains = datasetDe<typeof domainsDef>(domainsJson);
-/** Index des Domaines par `id` STABLE — lookup RUNTIME indépendant de la langue (sort→domaine). */
-const domaineParId = indexParId('domains', domains);
-export const findDomainById: (id: string | null | undefined) => DomainData | undefined = domaineParId;
-/** Index des Domaines par `wind` (Vent de Magie) — résout un Vent (Ghur, Aqshy, Dhar…) vers son Domaine.
- *  SOURCE de la Compétence Focalisation (spécialisée par Vent) : un `focalisation.spec` porte l'id du
- *  Domaine et AFFICHE le Vent ; ce lookup fait l'inverse (authoring/migration Vent → id). */
-const domaineParVent = indexParChamp('domains', domains, (d) => d.wind);
-export const findDomainByWind: (wind: string | null | undefined) => DomainData | undefined = domaineParVent;
+/** Le Domaine `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findSpellById`. */
+export function findDomainById(id: string | null | undefined): DomainData | undefined {
+  return entreeDe('domains', id, catalogueDuProcessus());
+}
 /** Un axe du catalogue `axes.json` (#409) — vue TS de son schéma zod. */
 export type AxisData = EntreeDe<typeof axesDef>;
 /** Catalogue des axes de forces/faiblesses (mécanique MAISON, #409) : socle de base (`core`) +
@@ -1145,6 +1145,8 @@ export const locations: LocationData[] = datasetDe<typeof locationsDef>(location
 export const factions = datasetDe<typeof factionsDef>(factionsJson);
 /** Les milieux où poussent herbes et ingrédients (`milieux.json`, MyEdO/game#5491). */
 export const milieux = datasetDe<typeof milieuxDef>(milieuxJson);
+/** Les terrains d'élection d'un Talent ou d'un Trait de marcheur (`terrains-d-election.json`). */
+export const terrainsDElection = datasetDe<typeof terrainsDElectionDef>(terrainsDElectionJson);
 /** Les lisières qu'une scène déclare autour de sa zone jouable (`lisieres.json`, MyEdO/game#6459). */
 export const lisieres = datasetDe<typeof lisieresDef>(lisieresJson);
 /** Les profils du voyage par Étapes (`profils-de-voyage.json`, MyEdO/game#6498). */
@@ -1412,10 +1414,9 @@ export function groupesLabel(ids: readonly string[]): PlayerText {
  *  (`engine/creatureAttacks.ts`). Registre SSOT (`breath-types.json`). LDB 85 l.322-329 ; EDOC 13 l.237 */
 export type BreathTypeData = EntreeDe<typeof breathTypesDef>;
 export const breathTypes = datasetDe<typeof breathTypesDef>(breathTypesJson);
-const typeSouffleParId = indexParId('breathTypes', breathTypes);
-/** Résout un Type de Souffle par son `id` STABLE. */
+/** Le Type de Souffle `id` (id STABLE) du catalogue du processus, sous sa forme effective (`composer`). */
 export function findBreathTypeById(id: string | null | undefined): BreathTypeData | undefined {
-  return typeSouffleParId(id);
+  return entreeDe('breathTypes', id, catalogueDuProcessus());
 }
 /** Type de Dégâts ignoré par le Trait Immunité (LDB 85 : « poison, magiques ou électriques ») — argument du
  *  Trait Immunité (multi-valeurs) ET valeur de la Condition `has … what:'immunity'` (Venin (Poison)…). Registre SSOT
@@ -1468,10 +1469,9 @@ export function findManeuverById(id: string): ManeuverDef | undefined {
 export function traitProjectingManeuver(id: string): TraitData | undefined {
   return traitProjectingManeuverSousCatalogue(id, catalogueDuProcessus());
 }
-const dieuParId = indexParId('gods', gods);
-/** Résout un Culte/Dieu par son id STABLE (« sigmar »). */
+/** Résout un Culte/Dieu par son id STABLE (« sigmar »), sous sa forme EFFECTIVE (`composer`). */
 export function findGodById(id: string): GodData | undefined {
-  return dieuParId(id);
+  return entreeDe('gods', id, catalogueDuProcessus());
 }
 /** Libellé affiché d'un Culte/Dieu (id → « Sigmar ») ; id inconnu → l'id lui-même. */
 export function godLabel(id: string): PlayerText {

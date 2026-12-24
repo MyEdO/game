@@ -956,6 +956,7 @@ describe('le journal rédige une progression acquise, chose par chose, et la dé
     ['le Talent et ses sorts de Magie mineure', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' }, sortsMineurs: 2 }),
       'Cobaye : Talent talent-du-banc. 2 sorts de Magie mineure inclus — à mémoriser (Avancement).'],
     ['le Talent hors carrière', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' } }, true), 'Cobaye : Talent talent-du-banc, hors carrière.'],
+    ['le Talent quitté', acquis({ quoi: 'talentQuitte', talent: { id: 'talent-du-banc' } }), 'Cobaye se défait du Talent talent-du-banc.'],
     ['le Sort et sa remise', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, remise: 100 }), 'Cobaye apprend sort-du-banc, remise de 100 PX — Recherche universitaire.'],
     ['le Sort inclus au Talent', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, inclus: true }), 'Cobaye reçoit sort-du-banc (inclus au Talent).'],
     ['la main secondaire', acquis({ quoi: 'main' }), 'Cobaye entraîne sa main secondaire et réduit son malus de mêlée de 1 DR.'],
@@ -1186,6 +1187,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     endTransform: [[{ op: 'endTransform' }, t('op.horsDeLaForme', { name: 'Cobaye' })]],
     removePsychTrait: [[{ op: 'removePsychTrait' }, t('op.sansPsychologieARetirer', { name: 'Cobaye' })]],
     sinMod: [[{ op: 'sinMod' }, t('op.sansPecheARetirer', { name: 'Cobaye' })]],
+    convalescenceAbregee: [[{ op: 'convalescenceAbregee' }, t('op.sansLesionAAbreger', { name: 'Cobaye' })]],
     cureDisease: [[{ op: 'cureDisease' }, t('op.sansMaladieAGuerir', { name: 'Cobaye' })]],
     abregerLaFracture: [[{ op: 'abregerLaFracture' }, t('op.sansFractureAAbreger', { name: 'Cobaye' })]],
     cureCriticalWound: [[{ op: 'cureCriticalWound' }, t('op.sansCritiqueAGuerir', { name: 'Cobaye' })]],
@@ -1217,6 +1219,8 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'leverLEffetDurable', sort: 'garde-du-wyrd' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('spells', { id: 'garde-du-wyrd' }) })],
       [{ op: 'leverLEffetDurable', origine: 'epee' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })],
     ],
+    oublierLeSort: [[{ op: 'oublierLeSort' }, t('op.sortNonOublie', { name: 'Cobaye' })]],
+    suppressTalents: [[{ op: 'suppressTalents' }, t('op.talentDuSortAbsent', { name: 'Cobaye' })]],
     deityBan: [[{ op: 'deityBan' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
     martyr: [[{ op: 'martyr' }, t('op.martyrSansPretre', { name: 'Cobaye' })]],
     contractDisease: [
@@ -1243,6 +1247,8 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     embuscadeDeRoute: [[{ op: 'embuscadeDeRoute' }, 'Route de Cobaye : aucune embuscade ne s’y tient, l’alerte reste sans suite.']],
     perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],
     navireHostile: [[{ op: 'navireHostile' }, 'Cobaye : le navire ne lui paraît pas une cible vulnérable, il passe son chemin.']],
+    retirerLIvresse: [[{ op: 'retirerLIvresse' }, 'Cobaye n’est pas sous les effets de l’alcool.']],
+    consacrerLeCorps: [[{ op: 'consacrerLeCorps' }, 'Le corps de Cobaye est déjà consacré.']],
   } as const satisfies { [O in Extract<RaisonSansObjet, { op: string }>['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };
   const sort = (id: string) => refLabel('spells', { id });
   const MOTIFS = {
@@ -1267,6 +1273,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     immuniteAuDomaine: [[{ motif: 'immuniteAuDomaine', sort: 'sort-du-banc' }, t('cf.immuniteAuDomaine', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
     priereInterdite: [[{ motif: 'priereInterdite', sort: 'sort-du-banc' }, t('cf.priereInterdite', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
     sortDejoue: [[{ motif: 'sortDejoue', sort: 'sort-du-banc' }, `${sort('sort-du-banc')} échoue contre Cobaye.`]],
+    sortTropCourt: [[{ motif: 'sortTropCourt', sort: 'sort-du-banc' }, `Cobaye est hors de portée : ${sort('sort-du-banc')} n’a pas pris l’option qui étend sa Portée.`]],
     contactManque: [[{ motif: 'contactManque', sort: 'sort-du-banc' }, `Le contact échoue : ${sort('sort-du-banc')} reste sans effet sur Cobaye.`]],
     sortResiste: [[{ motif: 'sortResiste', sort: 'sort-du-banc' }, `Cobaye résiste à ${sort('sort-du-banc')} (Test opposé).`]],
     sortSousLeNi: [[{ motif: 'sortSousLeNi', sort: 'sort-du-banc', dr: 3, ni: 4 }, `${sort('sort-du-banc')} n’atteint plus le NI sur Cobaye : DR 3 < NI 4 — le Sort ne l’affecte pas.`]],

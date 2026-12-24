@@ -2038,6 +2038,23 @@
     }
   },
   {
+    "id": "desengagement-poursuivre",
+    "type": "stakes",
+    "label": "Désengagement — poursuivre",
+    "cascade": "flux",
+    "template": "Réussite : vous quittez tous vos autres adversaires et faites un Mouvement vers celui qui s’est désengagé. Échec : vous restez sur place.",
+    "form": "descripteur",
+    "rule": {
+      "id": "desengagement",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 124,
+      "note": "CRB 021 l.510"
+    }
+  },
+  {
     "id": "desengagement-fuir",
     "type": "stakes",
     "label": "Désengagement — Fuite",
@@ -2409,6 +2426,23 @@
       "book": "livre-de-base",
       "page": 133,
       "note": "LDB 10 l.103"
+    }
+  },
+  {
+    "id": "impact-differe-test",
+    "type": "stakes",
+    "label": "Guider l’impact d’un sort",
+    "cascade": "flux",
+    "template": "Réussi : le lanceur déplace l’impact, d’autant plus loin que son DR est haut ; raté : l’impact dévie au hasard, d’autant plus loin que son DR est bas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "comete-de-cassandora",
+      "type": "spell"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 247,
+      "note": "LDB 48 l.147-149"
     }
   },
   {
@@ -3555,7 +3589,22 @@
       "book": "livre-de-base",
       "page": 166,
       "note": "LDB 15 l.76 (Saut), l.80-84 (Chute)"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Saut",
+        "template": "Réussite, au DR que demande la distance : le gouffre est franchi. Sinon, vous manquez le bord et tombez — {metres} m de chute, 3 Dégâts par mètre, réduits par le seul Bonus d’Endurance (PA ignorés) ; si les Blessures perdues le dépassent, un Test de Résistance raté vous met À Terre, avec un Coup critique à la jambe.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 156,
+          "note": "CRB 032 l.21, l.39 (Saut) ; CRB 037 l.45 (Chute)"
+        }
+      }
+    ]
   },
   {
     "id": "embuscade-reperer",
@@ -3617,6 +3666,37 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 46 l.144"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Réussite : votre concentration tient, la réserve de DR reste acquise. Échec : vous perdez 1d10 DR de votre réserve et vous subissez une Incantation Imparfaite Mineure, +10 au jet par DR perdu.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 l.65"
+        }
+      }
+    ]
+  },
+  {
+    "id": "focalisation-gardee",
+    "type": "stakes",
+    "label": "Focalisation suspendue",
+    "cascade": "combat",
+    "template": "Réussite : vous gardez la réserve de DR de votre Focalisation. Échec : elle est perdue.",
+    "form": "descripteur",
+    "rule": {
+      "id": "garde-de-la-focalisation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 236,
+      "note": "CRB 070 l.59"
     }
   },
   {

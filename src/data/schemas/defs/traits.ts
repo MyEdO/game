@@ -14,6 +14,7 @@ import {
 import { tableTotale } from '../../../lib/tableTotale';
 
 import { idDe, ref, refs } from '../grammaire/ref';
+import { incompatibleSchema, metaDIncompatible } from '../grammaire/reference';
 import { disciplineDeChasseSchema, harmonieSchema } from '../grammaire/dressage';
 import { etatSansDegatsSchema } from '../grammaire/etatSansDegats';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
@@ -132,6 +133,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   monture: z.boolean().optional(),
   /** CRB 115 l.354 ; CRB 036 l.242 */
   montureDeGuerre: z.boolean().optional(),
+  /** AA 09 l.86 */
+  chargeDeChoc: z.boolean().optional(),
   /** ADE II 8 l.296 */
   structResistant: z.boolean().optional(),
   /** ADE II 8 l.300 */
@@ -207,6 +210,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   skittishMount: { label: 'Monture craintive' },
   monture: { label: 'Accepte un cavalier' },
   montureDeGuerre: { label: 'Monture de guerre', hint: 'Monture menée au combat sans Désavantage' },
+  chargeDeChoc: { label: 'Charge de choc', hint: 'Sa Charge montée renverse les créatures plus petites sur son passage' },
   structResistant: { label: 'Structure résistante' },
   structImpenetrable: { label: 'Structure impénétrable' },
   fly: { label: 'Vol' },
@@ -235,7 +239,7 @@ const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyo
 
 /** Champs qu'une variante de `traits.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive', 'aura', 'incompatible'] as const;
 
 /** MyEdO/game#6609 */
 const provenancesExigees = exigerLesProvenances([['valeur', 'provenanceDeLaValeur', 'de la valeur du Trait']]);
@@ -259,8 +263,6 @@ const doc = document(
     /** LDB 79 l.67 ; LDB 50 l.9 ; #3045 */
     grantSpecGroups: z.literal(true).optional(),
     specsOpen: z.boolean().optional(),
-    /** LDB 48 l.23 */
-    nonTransferable: z.boolean().optional(),
     /** LDB 85 l.9, l.33, l.39 ; #6003 */
     horsDeLaCreation: z.boolean().optional(),
     /** `allieAuContact` (Stupide, LDB 85 l.335) n'y est admise qu'au début du Round, `aBougeOuAgi` (TT 10 l.181) qu'à la
@@ -268,10 +270,12 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.allieAuContact': 'admis', 'condition.aBougeOuAgi': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     grantsManeuvers: z.array(ref('maneuver')).optional(),
     /** Désignateur : `careerTalentAdditions` (`engine/talentEffects.ts`), déplié à l'avancement (`noyau/monde/advancement.ts`). */
-    passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs' }).gameOp).optional(),
+    passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs', 'competenceDeBase.skill': 'specOuChoixFacultatifs', 'testMod.terrain': 'admis' }).gameOp).optional(),
     capabilities: traitCapabilitiesSchema.optional(),
     /** LDB 85 l.100-118 ; CRB 115 l.334-354 */
     disciplineDeDressage: z.literal(true).optional(),
+    /** AA 09 l.84 */
+    prerequisDeDressage: ref('trait').optional(),
     /** DSLF 126 l.45 ; DSLF 127 l.33 */
     disciplineDeChasse: disciplineDeChasseSchema.optional(),
     /** LDB 85 l.108 ; CRB 115 l.346 ; DSLF 126 l.59 ; Lustria 69 l.46 */
@@ -285,6 +289,8 @@ const doc = document(
     /** ADE3 71 l.15 */
     especes: refs('species').optional(),
     standard: z.boolean().optional(),
+    /** Jugé sur chaque créature (`affinerEntree` de `creatures`). CRB 115 l.174 */
+    incompatible: incompatibleSchema.optional(),
     /** Exigé, nullable, d'un trait à `effects` (`affinerEntree`). */
     rendu: ref('rendu').nullable().optional(),
     /** PX que le Trait ajoute à la valeur de son porteur (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`) ; refusée au
@@ -329,12 +335,12 @@ const doc = document(
       label: 'Spécialisation ouverte',
       hint: 'La liste de spécialisations accepte de nouvelles entrées à l’authoring (fermé sinon)',
     },
-    nonTransferable: { label: 'Non transférable', hint: 'Exclu d’un octroi en masse de Traits de créature' },
     horsDeLaCreation: { label: 'Hors de la création', hint: 'Jamais offert en variante d’espèce à la création d’un héros (règle `facultatifs-a-la-creation`)' },
     effects: { label: 'Effets déclenchés' },
     grantsManeuvers: { label: 'Manœuvres accordées', inverseCodex: true },
     passive: { label: 'Effets passifs' },
     disciplineDeDressage: { label: 'Appris par le Dressage' },
+    prerequisDeDressage: { label: 'Dressage préalable', hint: 'Trait que la bête possède déjà pour apprendre celui-ci' },
     disciplineDeChasse: { label: 'Discipline de chasse', hint: 'Bêtes qui l’apprennent, par Spécialisation de Dressage, et Difficulté de l’apprentissage' },
     confereTrait: { label: 'Trait conféré', hint: 'Trait de créature que confère celui-ci, inné ou appris' },
     bonusDeCaracteristiqueAppris: { label: 'Bonus de caractéristique appris' },
@@ -347,6 +353,7 @@ const doc = document(
     aura: { label: 'Aura', hint: 'Effet passif diffusé à portée aux alliés, aux ennemis, à tous ou au maître lié' },
     especes: { label: 'Espèces', hint: 'Seules espèces de familier à qui ce Trait est offert' },
     standard: { label: 'Trait standard' },
+    incompatible: metaDIncompatible,
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
     valeur: { label: 'Valeur du Trait', hint: 'PX ajoutés à la valeur du porteur, jamais sous 0 ; vide : le Trait ne pèse pas' },
     provenanceDeLaValeur: { label: 'Provenance de la valeur' },

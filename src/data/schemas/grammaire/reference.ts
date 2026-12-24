@@ -77,6 +77,11 @@ const CAPACITES_DE_TRAIT = { plage: 'indice', parLocalisation: 'parLocalisation'
 type CapaciteDuTrait = keyof typeof CAPACITES_DE_TRAIT;
 const CHAMPS_A_CAPACITE = Object.keys(CAPACITES_DE_TRAIT) as CapaciteDuTrait[];
 
+/** Les Talents et les Compétences que l'entrée ferme à son porteur, et qui la lui ferment, dans les deux sens
+ *  (`incompatibiliteDe`, `engine/acquisitionTalents.ts`). CRB 021 l.394 ; CRB 115 l.174 */
+export const incompatibleSchema = z.array(nommerNoeud(refTypee(enumNomme({ talent: 'Talent', skill: 'Compétence' })), { label: 'Talent ou Compétence' })).min(1);
+export const metaDIncompatible = { label: 'Incompatible avec', hint: 'Talents et Compétences que son porteur ne peut acquérir, et dont le porteur ne peut acquérir celui-ci' } as const;
+
 /** LDB 09 l.200-202 ; CRB 020 l.61-65 */
 export const specialisationDeDressageSchema = specDe('skill', 'dressage');
 
@@ -253,7 +258,7 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
     if (t.alignement !== undefined && !entreeDe('traits', t.id, cat())?.capabilities?.mutationAtSpawn)
       ctx.addIssue({ code: 'custom', path: ['alignement'], message: `Trait « ${t.id} » : sa def ne déclare pas « mutationAtSpawn » — « alignement » ne s'y pose pas.` });
     if (t.profilDArme !== undefined) {
-      if (!armant)
+      if (!armant && !entreeDe('traits', t.id, cat())?.attaque)
         ctx.addIssue({ code: 'custom', path: ['profilDArme'], message: 'Ce Trait ne définit pas de profil d’arme.' });
       else if (source === 'weaponsRanged') {
         if (t.profilDArme.allonge !== undefined)

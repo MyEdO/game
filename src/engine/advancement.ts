@@ -16,7 +16,10 @@ import {
   talentSlots,
   talentSlotsUpTo,
   type EmplacementsDuNiveau,
+  incompatibiliteDe,
+  refusDeLaPrise,
 } from './careerSlots';
+import { retirerTalent } from './acquisitionTalents';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import {
@@ -29,6 +32,7 @@ import {
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { RaisonDuRefus } from './journal';
+import { prixFixeDUneAugmentation } from './combatFeatures/dispatch';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
@@ -79,13 +83,18 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: Raison
 /** SEUL chiffrage public de la PROCHAINE Augmentation de `cible` pour `hero`, sur la table de son modèle. Hors carrière,
  *  le coût est multiplié par le coefficient du modèle ; `discount` : remise de Talent en carrière (LDB 10). Au-delà
  *  d'une table fermée, d'une Caractéristique inexistante (`caracteristiqueInexistante`) ou d'une Compétence interdite à
- *  l'espèce (`interditALEspece`), l'Augmentation est refusée.
- *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 */
+ *  l'espèce (`interditALEspece`) ou que le héros ne peut apprendre (`incompatibiliteDe`), l'Augmentation est refusée ; le
+ *  prix fixe d'un Talent (`prixFixeDUneAugmentation`) vaut partout.
+ *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 ; CRB 021 l.382, l.394 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
   if (cible.kind === 'competence' && interditALEspece(hero, 'skill', cible.competence, cat)) return { ok: false, raison: { motif: 'interditALEspece' } };
+  const avec = cible.kind === 'competence' ? incompatibiliteDe(hero, { type: 'skill', id: cible.competence.id }, cat) : null;
+  if (avec) return { ok: false, raison: { motif: 'incompatible', avec } };
   const base = prixDeLAugmentation(hero, cible.kind, augmentationsAchetees(hero, cible), cat);
   if (base === undefined) return { ok: false, raison: { motif: 'tableEpuisee' } };
+  const fixe = cible.kind === 'competence' ? prixFixeDUneAugmentation(hero, cible.competence, cat) : undefined;
+  if (fixe !== undefined) return { ok: true, cout: fixe };
   return { ok: true, cout: inCareer ? Math.max(1, base - discount) : base * modeleDe(hero).horsCarriere.coefficient };
 }
 
@@ -154,11 +163,13 @@ export function buySkillAdvance(hero: Combatant, ref: RefDesignee, inCareer = tr
 }
 
 /** Achète UNE prise du Talent (`talentId`, `spec`), identité stable résolue par l'appelant, si les PX suffisent ; le
- *  hors-carrière est jugé par l'appelant, le Maxi par `acquerirTalent`. LDB 07 l.93, l.105 ; LDB 10 l.18 */
+ *  hors-carrière est jugé par l'appelant, la prise par `refusDeLaPrise`. LDB 07 l.93, l.105 ; LDB 10 l.18 ; CRB 021 l.394 */
 export function buyTalent(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): AdvanceResult {
   const cost = coutDuTalent(hero, talentId, spec, cat);
   if ((hero.xp ?? 0) < cost) return { ok: false, cost, reason: { motif: 'pxInsuffisants' } };
-  if (!acquerirTalent(hero, { id: talentId, spec }, cat)) return { ok: false, cost, reason: { motif: 'talentMax' } };
+  const refus = refusDeLaPrise(hero, { id: talentId, spec }, cat);
+  if (refus) return { ok: false, cost, reason: refus };
+  acquerirTalent(hero, { id: talentId, spec }, cat);
   hero.xp = (hero.xp ?? 0) - cost;
   return { ok: true, cost };
 }
@@ -166,6 +177,13 @@ export function buyTalent(hero: Combatant, talentId: string, spec: string | unde
 /** CRB 038 l.280. La dépense du rang offert et son inscription sur la séquelle sont indissociables. */
 export function acheterLaReeducation(hero: Combatant, perte: NonNullable<Combatant['traumas']>[number], rang: 1 | 2, cost: number): void {
   hero.traumas = hero.traumas?.map((t) => t === perte ? { ...t, reeducationMainSecondaire: rang } : t);
+  hero.xp = (hero.xp ?? 0) - cost;
+}
+
+/** Retire UNE prise du Talent (`talentId`, `spec`) contre `cost` PX, prix et refus jugés par l'appelant. Mute le héros.
+ *  CRB 021 l.171 */
+export function quitterUnePrise(hero: Combatant, talentId: string, spec: string | undefined, cost: number): void {
+  retirerTalent(hero, { id: talentId, spec });
   hero.xp = (hero.xp ?? 0) - cost;
 }
 
@@ -327,6 +345,9 @@ export interface CareerChangeContext {
   especeFermee?: boolean;
   /** Le premier Niveau de la Carrière cible ; absent : 1. */
   premierNiveau?: number;
+  /** Le Talent que le parcours de la Carrière cible devrait donner au héros pour qu'il y entre (`parcoursManquant`).
+   *  CRB 021 l.171 */
+  parcours?: { id: string };
   /** Ce qui manque à `hero` pour entrer dans une Carrière cible qui en prolonge une autre (`prolongementManquant`). */
   prolongement?: RangDeCarriere;
   /** L'entrée visée n'est pas celle que le héros tient au Niveau cible. */
@@ -338,7 +359,7 @@ export interface CareerChangeContext {
 /** Valide et chiffre un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : même Carrière, Niveau
  *  suivant ou autre entrée du même Niveau, le Niveau courant validé ou sous le premier (coût du passage), Niveau inférieur si le modèle
  *  l'ouvre, saut sur règle optionnelle ; autre Carrière, premier Niveau, ou le même Niveau de la Classe sur règle
- *  optionnelle. LDB 07 l.118, l.135-148 ; CRB 048 l.45, l.72 ; #7492 */
+ *  optionnelle. LDB 07 l.118, l.135-148 ; CRB 048 l.45, l.72 ; CRB 021 l.171 ; #7492 */
 export function validateCareerChange(
   hero: Combatant,
   newCareer: string,
@@ -361,6 +382,7 @@ export function validateCareerChange(
     return { ok: false, cost: base, reason: { motif: 'jumpNeedsGm' } };
   }
   if (ctx.especeFermee) return { ok: false, cost: base, reason: { motif: 'especeFermee' } };
+  if (ctx.parcours) return { ok: false, cost: base, reason: { motif: 'parcoursSansTalent', talent: ctx.parcours } };
   if (ctx.prolongement) return { ok: false, cost: base, reason: { motif: 'carriereAProlonger', ...ctx.prolongement } };
   if (newLevel === (ctx.premierNiveau ?? 1)) return { ok: true, cost: coutDuChangement(hero, ctx.completed, ctx.sameClass) };
   if (ctx.gmJump && ctx.sameClass && ctx.completed && newLevel === cur) return { ok: true, cost: base };

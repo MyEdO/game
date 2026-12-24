@@ -66,7 +66,7 @@ import { SHIP_SIZE_ORDER, estNavire, hullShipSize, milieuDeLaCoque, profilNavalD
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } from './carriers';
 import { exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
-import { knownShanties } from '../engine/combatFeatures/dispatch';
+import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
 import { peutTenter, testValue } from '../engine/skills';
 import { maxBy } from '../engine/pick';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -393,10 +393,11 @@ function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): {
   const milieu = milieuDeLaCoque(ship, travelPlan, catalogue);
   const propulsion = propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered, campagne && travelPlan?.sea?.modeToday, catalogue);
   const minimum = propulsion?.crew ?? 0;
-  if (campagne) return { minimum, presents: equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)).length + shipboardSouls(etat).crew + shipboardSouls(etat).troupe };
+  if (campagne) return { minimum, presents: brasDeLEquipage(equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)), milieu, catalogue) + shipboardSouls(etat).crew + shipboardSouls(etat).troupe };
   const nominal = profilNavalDe(ship, catalogue)?.crew ?? 0;
   const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
-  return { minimum, presents: Math.max(0, nominal - (named.length - exposedCrew(named).length)) };
+  const valides = exposedCrew(named);
+  return { minimum, presents: Math.max(0, nominal - (named.length - valides.length)) + brasDeLEquipage(valides, milieu, catalogue) - valides.length };
 }
 
 /** Manque de bras du navire `ship` (`effectifDuNavire`), petit équipage ou grand navire par sa Taille (#2853 lecture 1).

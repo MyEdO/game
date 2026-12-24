@@ -144,9 +144,9 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     }));
     const catalogue = banc.getState().catalogue;
     const ctx: OpsCtx = { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 3, label: fixtureText('Métamorphose du banc'), catalogue };
-    const a = applyOps(combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' }), [{ op: 'polymorph', creature: { id: idDeFixtureSousCatalogue('creature', 'bete-du-banc', undefined, catalogue) } }], ctx);
+    const a = applyOps(combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' }), [{ op: 'polymorph', creatures: [idDeFixtureSousCatalogue('creature', 'bete-du-banc', undefined, catalogue)], remplace: ['force'] }], ctx);
     expect(a.every((e) => e.sorte === 'fait')).toBe(true);
-    expect(redigerLEntree(a[a.length - 1])).toBe('Cobaye se métamorphose en Bête du banc pendant 3 Rounds (Métamorphose du banc).');
+    expect(redigerLEntree(a[a.length - 1])).toBe('Cobaye se métamorphose en Bête du banc (Force) pendant 3 Rounds (Métamorphose du banc).');
   });
 
   it('un genre muet ne se rédige pas, son entrée ne produit aucune ligne', () => {

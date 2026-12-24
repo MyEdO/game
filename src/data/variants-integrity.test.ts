@@ -22,6 +22,7 @@ import * as trappingsDef from './schemas/defs/trappings';
 import * as creaturesDef from './schemas/defs/creatures';
 import * as weaponGroupsDef from './schemas/defs/weaponGroups';
 import * as maneuversDef from './schemas/defs/maneuvers';
+import * as miscastDef from './schemas/defs/miscast';
 import * as reglesDef from './schemas/defs/regles';
 import * as qualitiesDef from './schemas/defs/qualities';
 import * as etatsDef from './schemas/defs/etats';
@@ -36,7 +37,12 @@ import * as maladiesDef from './schemas/defs/maladies';
 import * as symptomsDef from './schemas/defs/symptoms';
 import * as drunkennessDef from './schemas/defs/drunkenness';
 import * as oupsDef from './schemas/defs/oups';
+import * as domainsDef from './schemas/defs/domains';
+import * as godsDef from './schemas/defs/gods';
 import * as activitiesDef from './schemas/defs/activities';
+import * as breathTypesDef from './schemas/defs/breath-types';
+import * as sizesDef from './schemas/defs/sizes';
+import * as carrieresAleatoiresDef from './schemas/defs/carrieres-aleatoires';
 import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -74,6 +80,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [creaturesDef.file, [...creaturesDef.cles]],
   [weaponGroupsDef.file, [...weaponGroupsDef.cles]],
   [maneuversDef.file, [...maneuversDef.cles]],
+  [miscastDef.file, [...miscastDef.cles]],
   [reglesDef.file, [...reglesDef.cles]],
   [qualitiesDef.file, [...qualitiesDef.cles]],
   [etatsDef.file, [...etatsDef.cles]],
@@ -88,7 +95,12 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [symptomsDef.file, [...symptomsDef.cles]],
   [drunkennessDef.file, [...drunkennessDef.cles]],
   [oupsDef.file, [...oupsDef.cles]],
+  [domainsDef.file, [...domainsDef.cles]],
+  [godsDef.file, [...godsDef.cles]],
   [activitiesDef.file, [...activitiesDef.cles]],
+  [breathTypesDef.file, [...breathTypesDef.cles]],
+  [sizesDef.file, [...sizesDef.cles]],
+  [carrieresAleatoiresDef.file, [...carrieresAleatoiresDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -297,6 +309,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [creaturesDef.file, creaturesDef.VARIANT_RESOLVED_FIELDS],
   [weaponGroupsDef.file, weaponGroupsDef.VARIANT_RESOLVED_FIELDS],
   [maneuversDef.file, maneuversDef.VARIANT_RESOLVED_FIELDS],
+  [miscastDef.file, miscastDef.VARIANT_RESOLVED_FIELDS],
   [reglesDef.file, reglesDef.VARIANT_RESOLVED_FIELDS],
   [qualitiesDef.file, qualitiesDef.VARIANT_RESOLVED_FIELDS],
   [etatsDef.file, etatsDef.VARIANT_RESOLVED_FIELDS],
@@ -311,7 +324,12 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [symptomsDef.file, symptomsDef.VARIANT_RESOLVED_FIELDS],
   [drunkennessDef.file, drunkennessDef.VARIANT_RESOLVED_FIELDS],
   [oupsDef.file, oupsDef.VARIANT_RESOLVED_FIELDS],
+  [domainsDef.file, domainsDef.VARIANT_RESOLVED_FIELDS],
+  [godsDef.file, godsDef.VARIANT_RESOLVED_FIELDS],
   [activitiesDef.file, activitiesDef.VARIANT_RESOLVED_FIELDS],
+  [breathTypesDef.file, breathTypesDef.VARIANT_RESOLVED_FIELDS],
+  [sizesDef.file, sizesDef.VARIANT_RESOLVED_FIELDS],
+  [carrieresAleatoiresDef.file, carrieresAleatoiresDef.VARIANT_RESOLVED_FIELDS],
 ]);
 
 /** Chaque nœud `variants[]` rencontré à toute profondeur, avec les champs qu'il DÉCLARE (hors `when`). */
@@ -477,7 +495,7 @@ const A_TRAITER_880 = [
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
   it('les datasets à Flow mécanique sont ceux que les defs déclarent (aucune liste de fichiers à la main)', () => {
-    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file]);
+    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file, domainsDef.file, godsDef.file]);
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {

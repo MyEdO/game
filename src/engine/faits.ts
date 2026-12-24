@@ -277,14 +277,15 @@ export interface FaitDeDesignation extends FaitSurUneCible {
     | { quoi: 'nom'; nom: PlayerText };
 }
 
-/** Ce qu'un achat de progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent, un Sort (la
- *  remise de PX qu'il a reçue, ou inclus au Talent sans PX), un rang de rééducation de la main secondaire, la maîtrise
+/** Ce qu'un achat de progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent ou l'abandon
+ *  d'un Talent, un Sort (la remise de PX qu'il a reçue, ou inclus au Talent sans PX), un rang de rééducation de la main secondaire, la maîtrise
  *  d'une arme, un Niveau de carrière (son libellé à la naissance du fait) ou un palier d'entraînement d'une prothèse.
- *  LDB 07 l.91-148 ; LDB 09 l.40-44 ; LDB 46 l.14-20 ; ACE 12 l.55 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
+ *  LDB 07 l.91-148 ; LDB 09 l.40-44 ; LDB 46 l.14-20 ; ACE 12 l.55 ; CRB 021 l.171 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
 export type Acquis =
   | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
   | { quoi: 'competence'; competence: RefDesignee }
   | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
+  | { quoi: 'talentQuitte'; talent: RefDesignee }
   | { quoi: 'sort'; sort: { id: string }; remise?: number; inclus?: true }
   | { quoi: 'main' }
   | { quoi: 'maitrise'; objet: ObjetTenu }
@@ -383,7 +384,7 @@ export interface ObjetTenu {
 }
 
 /** Ce qu'un héros apprend d'un objet. ADE II 04 l.43-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41 ;
- *  ADE3 22 l.13-33 */
+ *  ADE3 22 l.13-33 ; AA 09 l.67 */
 export type ConnaissanceDObjet =
   /** Objet révélé ; `magie` : `magicKnown` posé avec lui. */
   | { issue: 'identifiee'; valeur: 1; magie?: true }
@@ -392,6 +393,8 @@ export type ConnaissanceDObjet =
   /** `magicKnown` posé, l'objet reste non identifié. */
   | { issue: 'magique'; valeur: 1 }
   | { issue: 'sansAura'; valeur: 0 }
+  /** Les Traits Dressé (`traits.json`) d'une bête. AA 09 l.67 */
+  | { issue: 'dressageJuge'; valeur: 1; dressages: readonly { id: string }[] }
   /** `soupcons` : les Particularités (`qualities.json`) ajoutées à `suspectedQualities`. ADE II 04 l.50-52 */
   | { issue: 'meprise'; valeur: 0; soupcons?: readonly [{ id: string }, ...{ id: string }[]] }
   /** L'armure faite pour un autre qu'il a essayée. ADE3 22 l.13-33 */
@@ -595,9 +598,10 @@ export interface FaitDeChute extends FaitSurUneCible {
 }
 
 /** Un ouvrage d'Artisanat : le plan de son invention achevé (`valeur` 1, `bonus` de DR à sa Construction) ou manqué
- *  (−1), ou l'ouvrage installé, `dr` à atteindre au Test étendu de son `metier`. CRB 048 l.163-169 ; LDB 23 l.76 */
+ *  (−1), l'ouvrage installé, `dr` à atteindre au Test étendu de son `metier`, ou l'ouvrage perdu avant d'être achevé.
+ *  CRB 048 l.163-169 ; LDB 23 l.76 ; CRB 021 l.149 */
 export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage'; ouvrage: { id: string } }
-  & ({ etape: 'plan'; valeur: 1; bonus: number } | { etape: 'plan'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee });
+  & ({ etape: 'plan'; valeur: 1; bonus: number } | { etape: 'plan'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'perdu'; valeur: -1 });
 
 /** Un dépôt de `montant` sous de cuivre posé (`valeur` 1), retiré (0) ou perdu (−1) ; un placement porte son `indice`
  *  d'intérêts, une planque dessinée sur une carte sa `decouverte`, le seuil où elle est trouvée. LDB 23 l.164-172 ;

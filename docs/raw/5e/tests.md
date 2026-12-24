@@ -617,9 +617,9 @@ Hors du chapitre des Tests, d'autres règles en accordent ; chacune vit à son a
 - aire `talents` — [Talents qui donnent l'Avantage](#talents-qui-donnent-lavantage) (`CRB 021`) ;
 - aire `etats`, [*Besmirched*](etats.md#besmirched--souillé--disadvantage-en-fellowship), [*Blinded*](etats.md#blinded--aveuglé), [*Prone*](etats.md#prone--à-terre) (`CRB 042 l.45`, `l.59`, `l.107`) ;
 - aire `psychologie`, [Fear (Rating) — la Peur](psychologie.md#fear-rating--la-peur) — *Fear* (`CRB 041 l.25`) ;
-- aire `magie` (fiche à extraire) — *Second Sight* en zone saturée et Channelling dans un Vent accumulé (`CRB 070 l.69`, `l.71`) ;
-- aire `bestiaire` (fiche à extraire) — Creature Traits *Afraid (Target)*, *Cold-blooded*, *Fear (Rating)* (`CRB 115 l.7`, `l.62`, `l.104`) ;
-- aires `intrigue`, `social`, `deplacement` (fiches à extraire) — usages de Skills (`CRB 027 l.33`, `CRB 028 l.80`, `CRB 032 l.114`).
+- fiche [`magie`](magie.md) — *Second Sight* en zone saturée et Channelling dans un Vent accumulé (`CRB 070 l.69`, `l.71`) ;
+- fiche [`bestiaire`](bestiaire.md) — Creature Traits *Afraid (Target)*, *Cold-blooded*, *Fear (Rating)* (`CRB 115 l.7`, `l.62`, `l.104`) ;
+- fiche [`deplacement`](deplacement.md) ; aires `intrigue`, `social` (fiches à extraire) — usages de Skills (`CRB 027 l.33`, `CRB 028 l.80`, `CRB 032 l.114`).
 
 **Exemples du livre** (chaque ligne est reprise du texte, pas recalculée) :
 
@@ -639,6 +639,7 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | Talent | Phrase du livre | Réf |
 |---|---|---|
 | *Alley Cat* | « You gain Advantage on Stealth (Urban) Tests, and can figure out the quickest or least noticeable way to get across any town or city you are familiar with without making a Test. » | `CRB 021 l.21` |
+| *Artistic (Art)* | « You gain Advantage on Art Tests when working in that medium. » | `CRB 021 l.51` |
 | *Bookish* | « You gain Advantage on any Research Test you make. » | `CRB 021 l.85` |
 | *Break and Enter* | « Additionally, you have Advantage on Pick Lock Tests, or Strength Tests made to force open doors or windows. » | `CRB 021 l.89` |
 | *Briber* | « You have Advantage on any Bribery Test you make. » | `CRB 021 l.93` |
@@ -647,6 +648,7 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | *Cat-tongued* | « You gain Advantage on any Charm Test you make to lie convincingly. » | `CRB 021 l.113` |
 | *Commanding Presence* | « In addition, you gain Advantage on Leadership Tests. » | `CRB 021 l.145` |
 | *Contortionist* | « You gain Advantage on any Athletics Test made to escape from bonds. » | `CRB 021 l.153` |
+| *Craftsman (Trade)* | « You gain Advantage on Tests of this skill, and may Advance it even if it is not part of your current Career. » | `CRB 021 l.165` |
 | *Dealmaker* | « You gain Advantage on any Haggle Test you make, and usually have a good idea of when an offer really is final. » | `CRB 021 l.179` |
 | *Dicer* | « You gain Advantage on any Gamble Test you make. » | `CRB 021 l.187` |
 | *Fast Hands* | « You gain Advantage on Sleight of Hand Tests, as well as Melee (Brawling) Tests made to touch an opponent, such as those required by some spells. » | `CRB 021 l.250` |
@@ -656,12 +658,14 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | *Inspiring* | « You have Advantage when you make Leadership Tests in combat. » | `CRB 021 l.340` |
 | *Iron Will* | « You gain Advantage on Cool Tests made to resist the influence of others, be it through a Fellowship Test or magical means. » | `CRB 021 l.366` |
 | *Jump Up* | « You gain Advantage when making a Perform (Acrobatics) Test to entertain or move quickly outside of combat. » | `CRB 021 l.370` |
+| *Linguistics* | « You gain Advantage on Language Tests. » | `CRB 021 l.382` |
 | *Magical Sense* | « Additionally, if you have the *Second Sight* Talent, or can otherwise perceive the Winds of Magic, you gain Advantage on any tests made to discern their whims or motions. » | `CRB 021 l.398` |
 | *Master Orator* | « You gain Advantage on Lore (Law) Tests made to argue a case before a magistrate, or similar Lore Tests made to argue an academic, theological, or political point before a crowd. » | `CRB 021 l.414` |
 | *Menacing* | « You gain Advantage on Intimidation Tests, and most sensible thieves, bandits, and pickpockets will choose another target as long as one is available. » | `CRB 021 l.422` |
 | *Mimic* | « You gain Advantage on Entertain (Acting, Comedy) and Perform (Clowning) Tests. » | `CRB 021 l.426` |
 | *Nose for Trouble* | « You gain Advantage on Intuition Tests, and can usually tell where in a town or village you can find the opportunity to gamble, fight, or get stinking drunk. » | `CRB 021 l.444` |
 | *Orientation* | « You gain Advantage on Navigation Tests. » | `CRB 021 l.456` |
+| *Panhandle* | « You gain Advantage on Charm Tests while begging, including those made during an *Income* Endeavour. » | `CRB 021 l.460` |
 | *Perfect Pitch* | « You can learn a piece of music simply by listening to it once, and gain Advantage on Entertain (Singing) and Play (Any) Tests. » | `CRB 021 l.464` |
 | *Pilot* | « Gain Advantage on Row and Sail Tests. » | `CRB 021 l.486` |
 | *Public Speaker* | « You gain Advantage on Charm Tests made to influence groups of people. » | `CRB 021 l.490` |
@@ -670,6 +674,7 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | *Scale Sheer Surface* | « You gain Advantage on Climb Tests. » | `CRB 021 l.554` |
 | *Sprinter* | « You gain Advantage on Athletics Tests to run and jump. » | `CRB 021 l.612` |
 | *Super Numerate* | « You gain Advantage on Evaluate Tests, and you can keep track of the passage of time accurately so long as you are conscious. » | `CRB 021 l.668` |
+| *Supportive* | « You not only ignore the penalty to using Charm on those of a higher Status Tier, but also gain Advantage on Charm Tests made to ingratiate yourself with those of higher Status. » | `CRB 021 l.672` |
 | *Trapper* | « You gain Advantage on Set Trap Tests. » | `CRB 021 l.696` |
 | *Tunnel Fighter* | « You gain Advantage on Stealth (Underground) Tests, and can easily tell how far you have travelled underground and roughly how deep beneath the surface you are. » | `CRB 021 l.704` |
 
@@ -699,6 +704,19 @@ Les Talents du chapitre 021 qui dispensent d'un Test selon sa Difficulté ou ses
 | *Pure Soul* | « You may gain double the usual number of Corruption Points before having to Test to resist mutation (see page 188). » | `CRB 021 l.494` |
 | *River Guide* | « You need not Test to navigate dangerous waters unless the Difficulty is Difficult (-1 SL) or lower. If you also have the appropriate Lore (Local) Skill, you never need to Test — you are assumed to know a safe route. » | `CRB 021 l.530` |
 | *Sea Legs* | « Under normal conditions, you need never Test to see if you become seasick, and you gain Advantage on Tests to avoid it should the GM require one. » | `CRB 021 l.562` |
+
+### Talents qui changent un Test opposé ou étendu
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Cardsharp* | « When making an Opposed Gamble Test, if you roll a double, you may reroll your opponent's Test. This additionally negates any benefit your opponent may have gained with Sleight of Hand. » | `CRB 021 l.97` |
+| *Speedreader* | « When you make an Extended Research Test, double the SL added by any successful Test you make. » | `CRB 021 l.608` |
+| *Strong Back* | « You gain a bonus of +1 SL to any Opposed Strength Test, and the amount of Encumbrance you can carry increases by one. If you wish, you may purchase this Talent a second time, increasing the bonus to +3 SL and the number of additional Encumbrance points to three. » | `CRB 021 l.644` |
+
+**Arbitrages maison** (révisables, #7376) :
+
+- *Cardsharp* : la relance se décide une fois les deux jets tombés, une par double et par manche ; le porteur que nul siège ne tient relance quand la manche ne lui revient pas. Aucun jeu ne joue *Sleight of Hand*, dont la seconde phrase annule le bénéfice.
+- *Speedreader* : le SL doublé est celui que le Test ajoute au total, planchers de progression compris (`CRB 076 l.111`) ; un échec retranche le sien une seule fois.
 
 ### Talents à usage par séance
 
@@ -860,9 +878,9 @@ Fiches à extraire.
 - [Combat Modifiers — tables de modificateurs, Aimed Shots et Called Shots](combat.md#combat-modifiers--tables-de-modificateurs-aimed-shots-et-called-shots) — table **RANGED ATTACK MODIFIERS**, lumière et temps (`CRB 036 l.153-161`)
 - [Blinded — aveuglé](etats.md#blinded--aveuglé) — Condition **Blinded** (`CRB 042 l.59-63`)
 - aire `talents` (fiche à extraire) — **Night Vision**, **Acute Sense (Sense)** (`CRB 021 l.430-432`, `l.11-13`)
-- aire `bestiaire` (fiche à extraire) — Creature Traits **Dark Vision** / **Night Vision**
-- aire `magie` (fiche à extraire) — Spells **Dark Vision** et **Light**
-- aire `equipement` (fiche à extraire) — **Miscellaneous Trappings**, prix et encombrement des sources d'illumination
+- fiche [`bestiaire`](bestiaire.md) — Creature Traits **Dark Vision** / **Night Vision**
+- fiche [`magie`](magie.md) — Spells **Dark Vision** et **Light**
+- fiche [`equipement`](equipement.md) — **Miscellaneous Trappings**, prix et encombrement des sources d'illumination
 - aire `competences` (fiche à extraire) — Skill **Perception (I)**
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestssilences-et-bornes-du-raw-a-ne-pas-combler-par-invention)
@@ -909,7 +927,7 @@ circumstances**, or from a Character's Talents, equipment, and abilities.* » (`
 - la première famille **absorbe aussi les *circumstances*** — un modificateur peut venir de la
   situation sans passer par un degré nommé de la **DIFFICULTY TABLE** ;
 
-**Ce que recouvre concrètement *Character's modifiers*.** Le livre en fournit des occurrences dans les trois catégories qu'il nomme, toujours exprimées en SL — Talents *Hatred (Group)* et *Strong Back* (`CRB 021 l.310`, `l.644`), Spell *Beast Tongue* (`CRB 071 l.43`), consommable *Digestive Tonic* (`CRB 097 l.31`) —, et un modificateur peut être **négatif** et venir d'un tiers : Talent *Argumentative* (`CRB 021 l.47`). Aires `talents`, `magie`, `equipement` (fiches à extraire). Le RAW précise que ces modificateurs figurent sur la Character Sheet
+**Ce que recouvre concrètement *Character's modifiers*.** Le livre en fournit des occurrences dans les trois catégories qu'il nomme, toujours exprimées en SL — Talents *Hatred (Group)* et *Strong Back* (`CRB 021 l.310`, `l.644`), Spell *Beast Tongue* (`CRB 071 l.43`), consommable *Digestive Tonic* (`CRB 097 l.31`) —, et un modificateur peut être **négatif** et venir d'un tiers : Talent *Argumentative* (`CRB 021 l.47`). Aire `talents` (fiche à extraire) ; fiches [`magie`](magie.md), [`equipement`](equipement.md). Le RAW précise que ces modificateurs figurent sur la Character Sheet
 (`CRB 024 l.61`, porteur : topic **DIFFICULTY AND CHARACTER MODIFIERS**).
 
 **Moment d'application — APRÈS le jet.** C'est la règle propre de ce topic, et elle est explicite :
@@ -1047,9 +1065,9 @@ Stealth (Urban)** Test » (`CRB 024 l.120`) ou « a **Difficult (-1 SL) Athletic
 (`CRB 024 l.126`). Le degré et sa valeur voyagent ensemble.
 
 **Bornes de l'échelle.** L'échelle est traitée ailleurs comme **bornée**, ses extrémités servant de
-plafond ou de plancher imposé : Talent *Scale Sheer Surface* (`CRB 021 l.554`, aire `talents`),
+plafond ou de plancher imposé : Talent *Scale Sheer Surface* (`CRB 021 l.554`, aire `talents`, fiche à extraire),
 résultats *Excommunication* et *I Cast You Out* de la table des courroux divins (`CRB 065 l.70`,
-`CRB 065 l.72`, aire `religion`) — fiches à extraire. Ce que ces emplois établissent ici :
+`CRB 065 l.72`, fiche [`religion`](religion.md)). Ce que ces emplois établissent ici :
 **Very Hard (–3 SL)** est bien le dernier degré.
 
 **Degré nommé par un Creature Trait.** *Venom (Difficulty)* porte un degré de la table, sans sa valeur :
@@ -1108,8 +1126,8 @@ vivent dans les chapitres d'application : aires `intrigue`, `social`, `enquete`,
 - [AUTOMATIC SUCCESS AND FAILURE — 01-05 et 96-100](#automatic-success-and-failure--01-05-et-96-100)
 - [EXTENDED TESTS — les Tests étendus](#extended-tests--les-tests-étendus)
 - aire `conversion` (fiche à extraire) — **Appendix I** : Creature Traits, Advantage/Momentum, Resilience/Resolve, **DIFFICULTY TABLE** de conversion
-- aires `intrigue`, `social`, `enquete`, `deplacement`, `artisanat` (fiches à extraire) — tables d'exemples de Difficulty par action (`CRB 027 l.50-58`, `CRB 028 l.44-52`, `CRB 029 l.31-41`, `CRB 030 l.15-21`, `CRB 032 l.29-35`, `CRB 031 l.9`, `CRB 031 l.58-64`)
-- aires `talents` et `religion` (fiches à extraire) — effets qui imposent ou verrouillent un degré
+- fiche [`deplacement`](deplacement.md) ; aires `intrigue`, `social`, `enquete`, `artisanat` (fiches à extraire) — tables d'exemples de Difficulty par action (`CRB 027 l.50-58`, `CRB 028 l.44-52`, `CRB 029 l.31-41`, `CRB 030 l.15-21`, `CRB 032 l.29-35`, `CRB 031 l.9`, `CRB 031 l.58-64`)
+- fiche [`religion`](religion.md) ; aire `talents` (fiche à extraire) — effets qui imposent ou verrouillent un degré
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsexpression-heritee-de-la-4e)
 
@@ -1175,7 +1193,7 @@ Une table d'outcomes dédiée, que le livre écrit en phrases, une par niveau d'
 - [DIFFICULTY AND CHARACTER MODIFIERS — DIFFICULTY TABLE](#difficulty-and-character-modifiers--difficulty-table)
 - [ADVANTAGE AND DISADVANTAGE — inversion des chiffres et cumul](#advantage-and-disadvantage--inversion-des-chiffres-et-cumul)
 - [EXTENDED TESTS — les Tests étendus](#extended-tests--les-tests-étendus) — total courant de SL
-- aires `intrigue`, `social`, `enquete`, `deplacement`, `artisanat`, `maladies`, `corruption` (fiches à extraire) et [`combat.md`](combat.md), [`traumatisme.md`](traumatisme.md), [`psychologie.md`](psychologie.md), [`etats.md`](etats.md) — tables d'outcomes spécifiques annoncées par `CRB 026 l.5-18`
+- fiches [`deplacement`](deplacement.md), [`maladies`](maladies.md) ; aires `intrigue`, `social`, `enquete`, `artisanat`, `corruption` (fiches à extraire) et [`combat.md`](combat.md), [`traumatisme.md`](traumatisme.md), [`psychologie.md`](psychologie.md), [`etats.md`](etats.md) — tables d'outcomes spécifiques annoncées par `CRB 026 l.5-18`
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsoutcomes-table)
 
@@ -1244,7 +1262,7 @@ Ce que chaque exemple démontre :
 - aire `combat` ([`combat.md`](combat.md)) — Opposed Melee Test et dégâts (`CRB 036 l.9`, `l.15`, `l.40`), Fumble gagnant (`CRB 036 l.94-98`), Critical Hit en défense (`CRB 036 l.72-74`), Momentum (`CRB 037 l.11`, `l.17`), Initiative (`CRB 033 l.29`), embuscade (`CRB 033 l.39`), Grapple (`CRB 036 l.225`)
 - aire `etats` ([`etats.md`](etats.md)) — *Surprised* (`CRB 042 l.123`), *Entangled* (`CRB 042 l.75`)
 - aire `deplacement` ([`deplacement.md`](deplacement.md#pursuits--les-poursuites)) — poursuites (`CRB 032 l.81-87`)
-- aire `magie` (fiche à extraire) — dissipation (`CRB 070 l.149`), Touch Tests opposés (`CRB 070 l.35`, `CRB 067 l.13`)
+- aire `magie` ([`magie.md`](magie.md)) — dissipation (`CRB 070 l.149`), Touch Tests opposés (`CRB 070 l.35`, `CRB 067 l.13`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5eteststest-example-opposed-tests)
 
@@ -1301,7 +1319,7 @@ La formule employée est « **cannot normally help** » : c'est une interdiction
 
 ### Application nommée hors du chapitre Tests — l'`Assistance` au dispel
 
-Le chapitre de magie mobilise l'aide sur un cas précis : plusieurs spellcasters qui tentent de dissiper le **même** Spell persistant lancent **séparément**, sauf s'ils connaissent la **même Lore of Magic** — auquel cas ils peuvent fournir de l'`Assistance` à la place. `CRB 070 l.155` C'est une condition d'éligibilité SUPPLÉMENTAIRE, propre à ce cas (partager la Lore), posée par-dessus les conditions générales de `CRB 024 l.146` ; le dispel d'un Spell persistant étant lui-même un **Extended Challenging (+0 SL) Language (Magick)** Test `CRB 070 l.153`, c'est le seul endroit du livre où les deux modes de coopération se croisent. Détail de la procédure de dissipation : aire `magie` (fiche à extraire).
+Le chapitre de magie mobilise l'aide sur un cas précis : plusieurs spellcasters qui tentent de dissiper le **même** Spell persistant lancent **séparément**, sauf s'ils connaissent la **même Lore of Magic** — auquel cas ils peuvent fournir de l'`Assistance` à la place. `CRB 070 l.155` C'est une condition d'éligibilité SUPPLÉMENTAIRE, propre à ce cas (partager la Lore), posée par-dessus les conditions générales de `CRB 024 l.146` ; le dispel d'un Spell persistant étant lui-même un **Extended Challenging (+0 SL) Language (Magick)** Test `CRB 070 l.153`, c'est le seul endroit du livre où les deux modes de coopération se croisent. Détail de la procédure de dissipation : fiche [`magie`](magie.md).
 
 ### Ce qui n'est PAS Getting Help
 
@@ -1352,7 +1370,7 @@ Le chapitre de magie mobilise l'aide sur un cas précis : plusieurs spellcasters
 - [EXTENDED TESTS — les Tests étendus](#extended-tests--les-tests-étendus) — PORTEUR de la coopération additive à plusieurs jets
 - [Fortune — Spend a Fortune Point to: et Replenishing Fortune](#fortune--spend-a-fortune-point-to-et-replenishing-fortune) — seconde source d'Advantage sur un Test déjà aidé
 - aire `competences` (fiche à extraire) — Advance sur un Advanced Skill, Grouped Skills et Specialisations
-- aire `magie` (fiche à extraire) — `Assistance` au dispel, même Lore requise
+- fiche [`magie`](magie.md) — `Assistance` au dispel, même Lore requise
 - [Outnumbering — Outnumbering et Surrounded](combat.md#outnumbering--outnumbering-et-surrounded), [MOMENTUM — gagner, perdre et dépenser le Momentum](combat.md#momentum--gagner-perdre-et-dépenser-le-momentum)
 - [Fear (Rating) — la Peur](psychologie.md#fear-rating--la-peur) — résistance à `Fear`, elle-même un Extended Test
 - [Poison](maladies.md) — résistance à `poison` ; `disease` : `CRB 039`, à extraire sous #1825
@@ -1471,7 +1489,7 @@ L'intitulé **Replenishing Fortune** (`CRB 025 l.13`) pose la règle complète :
 
 La reconstitution est donc **totale** (retour au maximum) et **automatique**, par session de jeu — contrairement au Fate, qui « is not automatically replenished » (`CRB 025 l.36`). Le chapitre GM calibre la cadence sur la durée réelle de table : « Fortune, by contrast, is replenished at the start of every session. This assumes a session of around four hours. For longer sessions, replenish Fortune at narratively appropriate moments, roughly every four hours. For shorter sessions, replenish it every other session to maintain a similar level of challenge. » (`CRB 076 l.73`).
 
-**Le maximum que remplit ce rafraîchissement** est une valeur d'espèce fixée à la création, non indexée sur le Fate, +1 si le premier tirage d'espèce est accepté — aire `creation` (fiche à extraire), `CRB 006 l.7`, `CRB 006 l.27`. Il bouge ensuite par le Talent *Luck* (aire `talents`), deux Character Events ([`activites.md`](activites.md#character-events--table-d100)) et la conversion de Resilience (`CRB 116 l.35`, aire `conversion`).
+**Le maximum que remplit ce rafraîchissement** est une valeur d'espèce fixée à la création, non indexée sur le Fate, +1 si le premier tirage d'espèce est accepté — fiche [`creation`](creation.md), `CRB 006 l.7`, `CRB 006 l.27`. Il bouge ensuite par le Talent *Luck* (aire `talents`), deux Character Events ([`activites.md`](activites.md#character-events--table-d100)) et la conversion de Resilience (`CRB 116 l.35`, aire `conversion`).
 
 **Effets extérieurs** — les « certain encounters, Spells, and abilities » annoncés en `CRB 025 l.15`. Deux familles, à ne pas confondre : les points **datés** (gagnés pour une durée propre à l'effet — Lore Attributes, *Portents of Amul*, *Fate's Fickle Fingers*, *Cheat the Odds*, *Chaotic Foresight*) et les modificateurs du **maximum** (ci-dessus) ; certains effets **interdisent** la dépense (*Curse of Ill Fortune*, *Scandalous Rumours*) ou **réduisent** le prochain rafraîchissement (*Behold Your Wickedness*) ou le **suppriment** (*Traitor's Heart*). Chacun est porté par son aire : [`activites.md`](activites.md#character-events--table-d100), et, fiches à extraire, `magie`, `religion`, `talents` (*Doomed*).
 
@@ -1523,11 +1541,11 @@ Le chapitre GM n'ajoute aucune restriction mécanique, seulement un cadrage de d
 - [Achieving the Impossible — I Will Not Fail!](#achieving-the-impossible--i-will-not-fail)
 - aire `etats` ([`etats.md`](etats.md)) — Conditions : liste complète, empilement, *Unconscious*, Momentum perdu à l'acquisition
 - [MOMENTUM — gagner, perdre et dépenser le Momentum](combat.md#momentum--gagner-perdre-et-dépenser-le-momentum) — autre source d'Advantage en Melee
-- aire `creation` (fiche à extraire) — Fortune de départ par espèce, **Species Table**
+- fiche [`creation`](creation.md) — Fortune de départ par espèce, **Species Table**
 - aire `talents` (fiche à extraire) — *Luck*, *Doomed*, *Well-prepared*
 - [`activites.md`](activites.md#character-events--table-d100) — Character Events modifiant le maximum de Fortune
-- aire `magie` (fiche à extraire) — Miscasts, Lore Attributes, *Fate's Fickle Fingers*, *Starcrossed*, Portents of Amul, *Curse of Ill Fortune*
-- aire `religion` (fiche à extraire) — **Blessing of Fortune**, *Cheat the Odds*, Wrath of the Gods
+- fiche [`magie`](magie.md) — Miscasts, Lore Attributes, *Fate's Fickle Fingers*, *Starcrossed*, Portents of Amul, *Curse of Ill Fortune*
+- fiche [`religion`](religion.md) — **Blessing of Fortune**, *Cheat the Odds*, Wrath of the Gods
 - aire `conversion` (fiche à extraire) — **Resilience and Resolve**
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsposture-de-table)
@@ -1540,7 +1558,7 @@ Le CRB 5e pose deux ressources de survie jumelles sur la feuille de personnage �
 
 **Nature et statut.** Les **Fate points** sont explicitement déclarés « far more precious than Fortune » (`CRB 025 l.19`). Ils ne sont pas un simple jeton de relance : ils **marquent** le personnage. La règle est littérale — « They mark you as a Character of destiny » — et le chapitre *Fate and Fortune* ne leur ouvre que deux familles d'usages, nommées dans la même phrase : **Cheat Death** et **Achieve the Impossible** (`CRB 025 l.19`). Ces deux familles se développent en trois usages nommés — **How Did That Miss?** et **Not Today!** sous *Cheating Death* (`CRB 025 l.21-26`), **I Will Not Fail!** sous *Achieving the Impossible* (`CRB 025 l.28-32`) —, détaillés dans [Cheating Death — How Did That Miss? et Not Today!](#cheating-death--how-did-that-miss-et-not-today) et [Achieving the Impossible — I Will Not Fail!](#achieving-the-impossible--i-will-not-fail) ; ce topic ne les re-traite pas. Le conseil au GM confirme le statut : « Spending Fate is a Big Deal: it is powerful enough to cheat death. […] Spending Fate should always feel like a dramatic moment in the adventure. » (`CRB 076 l.71`).
 
-Hors de ces deux familles, *Called to Account* (*Wrath of the Gods*, `151+`) fait aussi du Fate Point la condition et le coût d'un retour — `CRB 065 l.73`, aire `religion` (fiche à extraire).
+Hors de ces deux familles, *Called to Account* (*Wrath of the Gods*, `151+`) fait aussi du Fate Point la condition et le coût d'un retour — `CRB 065 l.73`, fiche [`religion`](religion.md).
 
 **Rareté, mesurée par l'asymétrie avec Fortune.** Le CRB fonde la rareté du Fate sur un contraste mécanique explicite, et non sur une simple couleur narrative :
 
@@ -1553,14 +1571,14 @@ Il n'existe donc, dans le socle 5e, aucune horloge de régénération du Fate : 
 
 Le chapitre du GM resserre encore la fréquence attendue et donne le barème d'appréciation : « Regaining Fate should be rare enough to feel momentous, perhaps marking the culmination of a long campaign or the achievement of an objective at considerable personal cost. » — là où, dans la même phrase, Fortune est rappelée comme « replenished at the start of every session » (`CRB 076 l.73`).
 
-**Stock de départ.** Le Fate se recopie sur la feuille à la création (`CRB 006 l.27`) ; le barème par espèce va de **1 à 4 points pour toute une campagne** — aire `creation` (fiche à extraire), `CRB 008 l.67`, `CRB 009 l.75`, `CRB 010 l.67`, `CRB 011 l.69`, `CRB 012 l.75`.
+**Stock de départ.** Le Fate se recopie sur la feuille à la création (`CRB 006 l.27`) ; le barème par espèce va de **1 à 4 points pour toute une campagne** — fiche [`creation`](creation.md), `CRB 008 l.67`, `CRB 009 l.75`, `CRB 010 l.67`, `CRB 011 l.69`, `CRB 012 l.75`.
 
 **Autres entrées de Fate prévues par le RAW.** Hors octroi discrétionnaire du GM et hors stock d'espèce, le CRB nomme quatre sources chiffrées de Fate Points supplémentaires ; chacune est portée par une autre aire et n'est listée ici que parce qu'elle alimente le stock de Fate :
 
-- *Oh Fickle Fate* : +1 Fate si les **trois** premiers tirages (Species, Career, Characteristics) ont été acceptés — `CRB 016 l.67-69`, aire `creation` (fiche à extraire).
+- *Oh Fickle Fate* : +1 Fate si les **trois** premiers tirages (Species, Career, Characteristics) ont été acceptés — `CRB 016 l.67-69`, fiche [`creation`](creation.md).
 - *Party Ambition* accomplie : +1 Fate Point pour **chaque** personnage, la progression ne donnant aucun XP — `CRB 017 l.66-70`, [Ambitions — personnelle et de groupe](avancement.md#ambitions--personnelle-et-de-groupe).
 - Talent *Doomed* : mort conforme au Dooming → Fortune rafraîchie chez les alliés, +1 Fate Point pour le personnage **suivant** — `CRB 021 l.201-203`, aire `talents` (fiche à extraire).
-- Spell *The Third Portent of Amul* : +1 Fate Point **temporaire**, pour la durée du Spell — `CRB 071 l.285`, aire `magie` (fiche à extraire).
+- Spell *The Third Portent of Amul* : +1 Fate Point **temporaire**, pour la durée du Spell — `CRB 071 l.285`, fiche [`magie`](magie.md).
 
 **Héritage des éditions antérieures.** « If an effect refers to Resilience, use Fate instead. » (`CRB 116 l.35`) — conversion portée par l'aire `conversion` (fiche à extraire).
 
@@ -1589,11 +1607,11 @@ Le chapitre du GM resserre encore la fréquence attendue et donne le barème d'a
 - [Cheating Death — How Did That Miss? et Not Today!](#cheating-death--how-did-that-miss-et-not-today) — la dépense de Fate pour survivre
 - [Achieving the Impossible — I Will Not Fail!](#achieving-the-impossible--i-will-not-fail) — la dépense de Fate pour réussir
 - [Fortune — Spend a Fortune Point to: et Replenishing Fortune](#fortune--spend-a-fortune-point-to-et-replenishing-fortune) — la ressource jumelle
-- aire `creation` (fiche à extraire) — stock de Fate par espèce, *Oh Fickle Fate*
+- fiche [`creation`](creation.md) — stock de Fate par espèce, *Oh Fickle Fate*
 - [Ambitions — personnelle et de groupe](avancement.md#ambitions--personnelle-et-de-groupe) — *Party Ambition*
 - aire `talents` (fiche à extraire) — *Doomed*
-- aire `magie` (fiche à extraire) — *The Third Portent of Amul*
-- aire `religion` (fiche à extraire) — *Called to Account*
+- fiche [`magie`](magie.md) — *The Third Portent of Amul*
+- fiche [`religion`](religion.md) — *Called to Account*
 - aire `conversion` (fiche à extraire) — **Resilience and Resolve**
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsfate-nature-rarete-et-replenishing-fate)
@@ -1631,7 +1649,7 @@ Le chapitre du GM demande que la **différence de timing** se traduise dans la f
 
 ### Emploi du Fate voisin, hors *Cheating Death*
 
-**Called to Account** (*Wrath of the Gods*, `151+`) : tromper la mort par une entrée de table de Prayers, hors des deux emplois de *Cheating Death* — `CRB 065 l.73`, aire `religion` (fiche à extraire).
+**Called to Account** (*Wrath of the Gods*, `151+`) : tromper la mort par une entrée de table de Prayers, hors des deux emplois de *Cheating Death* — `CRB 065 l.73`, fiche [`religion`](religion.md).
 
 **Sources RAW** :
 - `CRB 025 l.19` — *Fate* : le Fate est bien plus précieux que la Fortune ; il marque un Character of destiny et autorise *Cheat Death* ou *Achieve the Impossible*.
@@ -1663,8 +1681,8 @@ Le chapitre du GM demande que la **différence de timing** se traduise dans la f
 - aire `traumatisme` ([`traumatisme.md`](traumatisme.md)) — Injury, Healing, and Death, Critical Wounds, *Sudden Death* (`CRB 038`)
 - aire `etats` ([`etats.md`](etats.md)) — Conditions *Bleeding* et *Unconscious* (`CRB 042`)
 - aire `talents` (fiche à extraire) — talent *Luck* (`CRB 021 l.388-390`)
-- aire `religion` (fiche à extraire) — *Called to Account* (`CRB 065 l.73`)
-- aire `magie` (fiche à extraire) — Lore of Heavens : *Fate's Fickle Fingers* (`CRB 071 l.247-253`), *Starcrossed* (`CRB 071 l.255-261`), les trois *Portents of Amul* (`CRB 071 l.263-285`)
+- fiche [`religion`](religion.md) — *Called to Account* (`CRB 065 l.73`)
+- fiche [`magie`](magie.md) — Lore of Heavens : *Fate's Fickle Fingers* (`CRB 071 l.247-253`), *Starcrossed* (`CRB 071 l.255-261`), les trois *Portents of Amul* (`CRB 071 l.263-285`)
 - aire `conversion` (fiche à extraire) — « If an effect refers to Resilience, use Fate instead. » (`CRB 116 l.35`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5etestsemploi-du-fate-voisin-hors-cheating-death)

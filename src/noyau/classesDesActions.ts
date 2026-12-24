@@ -52,7 +52,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   rechargerLArme: 'invité', mettreFinALEntrave: 'invité', approvisionnerLArme: 'invité', basculerLeModeDeTouche: 'invité', basculerLaPosture: 'invité',
   aspergerDEau: 'invité', prendreLaDefensive: 'invité', prendreLActionDePlus: 'invité', rompreLEngagement: 'invité', quitterLeCombat: 'invité', gagnerLAvantage: 'invité',
   seRelever: 'invité', seMettreATerre: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité',
-  entrerEnFrenesie: 'invité', manoeuvrerSurSoi: 'invité', monterEnSelle: 'invité', mettrePiedATerre: 'invité',
+  entrerEnFrenesie: 'invité', manoeuvrerSurSoi: 'invité', monterEnSelle: 'invité', mettrePiedATerre: 'invité', calmerLaMonture: 'invité', dirigerLaMonture: 'invité',
   servirLePoste: 'invité', quitterLePoste: 'invité', pousserLEngin: 'invité', aiderLEquipe: 'invité', transmettreLeMomentum: 'invité', encourager: 'invité', tenterDIntimider: 'invité', transmettreLeMomentumAuRang: 'invité', transmettreLaProtection: 'invité',
   ramasserLObjet: 'invité', manoeuvrerLeNavire: 'invité', chanterLaChanson: 'invité',
   annulerLeDeplacement: 'invité', terminerLeTour: 'invité', desarmerLeMode: 'invité',
@@ -101,7 +101,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // ═══ invité : ce que possède un héros — sa progression (PX), son historique, ses faveurs, ses panoplies (1ᵉʳ argument),
   // ses objets (le porteur de l'objet, lu dans l'état) et ses possessions (leur propriétaire, `siegeDe`) : le siège de
   // son propriétaire, `netOwnership.ROUTES` (#5287). ═══
-  acheterLaCaracteristique: 'invité', acheterLaCompetence: 'invité', acheterLeTalent: 'invité', acheterLeTrait: 'invité', donnerDesPx: 'invité', acheterLeSort: 'invité', entrainerLaMainSecondaire: 'invité',
+  acheterLaCaracteristique: 'invité', acheterLaCompetence: 'invité', acheterLeTalent: 'invité', quitterLeTalent: 'invité', acheterLeTrait: 'invité', donnerDesPx: 'invité', acheterLeSort: 'invité', entrainerLaMainSecondaire: 'invité',
   fixerLAmbition: 'invité',
   changerDeCarriere: 'invité', designerLeCreneau: 'invité', acheterLaComposante: 'invité', prendreDansSesPoches: 'invité', ecrireLHistorique: 'invité',
   suivreLePlanDuHeros: 'invité',

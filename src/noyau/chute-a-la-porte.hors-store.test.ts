@@ -229,10 +229,8 @@ describe('(iii) l’applier OUVRE : deux étapes à dé nu, possédées par la v
     banc.getState().ensemencerLeTirage(21);
     const matelot = banc.getState().party[0];
     applyLeafOps(banc.getState, banc.setState, matelot, feuille(opsDeChute()), { auteurId: null, idNeuf: idsDeTest, hull: coque() });
-    const st = banc.getState().pendingCascade!.participants[0];
-    expect(st.de!.result, 'aucun siège ne le tient : le socle le tire à l’ouverture').not.toBeNull();
-    expect(draineCascade(banc.getState)).toContain('operationsDe');
-    expect(banc.getState().pendingCascade, 'la séquence se referme : les deux dés sont tombés').toBeNull();
+    // MyEdO/game#6612
+    expect(banc.getState().pendingCascade, 'la séquence se joue d’office et se referme : les deux dés sont tombés').toBeNull();
     const apres = banc.getState().party.find((c) => c.id === 'matelot')!;
     expect(apres.wounds.current, 'la chute est bien encaissée, ses deux dés à la porte compris').toBeLessThan(200);
   });
