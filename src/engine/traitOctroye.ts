@@ -44,7 +44,7 @@ type OctroiPose = Pick<OctroiDeTrait, 'trait' | 'cible' | 'indicePerSL' | 'choix
 
 /** Les Traits que pose un octroi à `porteur` : `indicePerSL` au DR (LDB 47 l.420) ajouté à l'Indice, le premier choix d'un
  *  Trait à choisir, une pose par Cible de `cibles` (EDOC 12 l.217, l.241). */
-function posesOctroyees(o: OctroiPose, porteur: Combatant, cibles: readonly string[], drs: DrsDuCtx, cat: Catalogue): TraitPose[] {
+export function posesOctroyees(o: OctroiPose, porteur: Combatant, cibles: readonly string[], drs: DrsDuCtx, cat: Catalogue): TraitPose[] {
   const { value, ...pose } = o.trait;
   if (o.choix) {
     const premier = choixDuTrait(o.trait.id, porteur, cat)[0];

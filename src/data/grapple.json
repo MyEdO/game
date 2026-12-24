@@ -48,6 +48,12 @@
           "amount": 1
         }
       }
+    ],
+    "etrangler": [
+      {
+        "op": "suffocate",
+        "durationRounds": 1
+      }
     ]
   },
   "source": {

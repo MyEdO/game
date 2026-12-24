@@ -65,7 +65,7 @@ import {
   leverLesPertesLocalisees,
   suspendSymptom,
 } from './disease';
-import { attenuationsSubies, blessuresInfligeesPar } from './mitigation';
+import { attackHasKeyword, blessuresInfligeesPar, incomingDamageNullified } from './mitigation';
 import { isStructure } from './structures';
 import { postesDeLaFamille } from './coque';
 import { applyFall, SOURCE_DE_CHUTE } from './movement';
@@ -785,13 +785,6 @@ export function incomingTestLines(
   });
 }
 
-/** L'attaque du porteur compte-t-elle comme `keyword` (op passive `attackKeyword`, par id) ? Magique/
- *  Démoniaque/Fabriqué → 'magic'. (La qualité d'arme 'magic' est vérifiée à part par `estMagique`.) */
-export function attackHasKeyword(c: Combatant, keyword: 'magic', cat: Catalogue = catalogueDuProcessus()): boolean {
-  for (const t of c.traits ?? []) for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) if (op.op === 'attackKeyword' && op.keyword === keyword) return true;
-  return false;
-}
-
 /** La source des ops du contexte `ctx` est-elle un Sort (ni Bénédiction ni Miracle), le contrecoup d'un Sort, ou un objet
  *  magique ? La créature magique se lit sur le lanceur (`attackHasKeyword`). VDM 13 l.514, l.518, l.548-550 */
 function sourceMagique(ctx: Pick<OpsCtx, 'source' | 'sourceSpellId' | 'weapon'>, cat: Catalogue): boolean {
@@ -817,14 +810,6 @@ export const vientDeMagie = (cible: Combatant, ctx: Pick<OpsCtx, 'source' | 'sou
 /** Les ops qui soignent : Blessures, Blessures critiques, plaies, maladies. */
 const OPS_DE_SOIN = ['heal', 'aideMedicale', 'preventInfection', 'cureCriticalWound', 'cureDisease', 'reduceDiseaseDays'] as const;
 const estUnSoin = (o: GameOp): o is Extract<GameOp, { op: (typeof OPS_DE_SOIN)[number] }> => OPS_DE_SOIN.some((op) => op === o.op);
-
-/** Les Dégâts entrants sur `defender` sont-ils NULLIFIÉS (`attenuationsSubies` de mode `nullify`,
- *  Éthéré) ? `unlessKeyword:'magic'` laisse passer l'attaque si elle est magique (l'`attacker` porte le
- *  mot-clé OU l'arme est magique → `weaponHasMagic`). */
-export function incomingDamageNullified(defender: Combatant, attacker: Combatant, weaponHasMagic: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return attenuationsSubies(defender, 'nullify', cat)
-    .some(({ op }) => !(op.unlessKeyword === 'magic' && (weaponHasMagic || attackHasKeyword(attacker, 'magic', cat))));
-}
 
 // ---------------------------------------------------------------------------
 // Ops
@@ -1180,8 +1165,9 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/lienDeLaBete.crochetDuLien`) : LIE la bête possédée `cible`, ou lui fait perdre un
    *  Trait appris, ou crée le familier de `cible`, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. #7465 */
   onBetePossedee?: (cible: Combatant, op: Extract<GameOp, { op: 'lierLaBete' | 'naitreLeFamilier' | 'desapprendreLeTrait' }>, ctx: OpsCtx) => EntreeDuJournal[];
-  /** Point où se pose la zone d'une op `zone` quand ce n'est pas la case de sa cible : le point d'arrivée d'une arme
-   *  lancée qui manque (LDB 14 l.142 ; #4202). */
+  /** Point où se pose la zone d'une op `zone`, ou autour duquel arrivent les créatures d'une op `summon`, quand ce n'est pas la
+   *  case de sa cible : le point d'arrivée d'une arme lancée qui manque (LDB 14 l.142 ; #4202), la zone visée du Sort
+   *  (LDB 50 l.94, l.106). */
   centreDeZone?: { x: number; y: number; z?: number };
   /** Clause d'Avantage de groupe (AA) du Trait Redoutable (`MDG 16 l.13`) : branché par le store
    *  (`noyau/combat/advantagePool.ts` `creditOpposingAdvantage`, fourni par `turnHooks.fireTurnEdgeTriggers`
@@ -1857,6 +1843,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   /** Ce que la cible subit lui vient de magie : du coup, du contexte (`vientDeMagie`), ou de la suite d'un mal magique.
    *  VDM 13 l.514, l.518 */
   const subiDeMagie = (): boolean => !!ctx.magique || vientDeMagie(target, ctx, cat) || suiteDUnMalMagique(target, ctx.source, cat);
+  /** Les Blessures de cette source sont-elles nullifiées sur la cible (`incomingDamageNullified`) ? Le coût de son propre
+   *  Trait ne l'est jamais. LDB 85 l.134, l.199 ; LDB 42 l.78 */
+  const blessuresNullifiees = (): boolean => {
+    if (ctx.source?.kind === 'trait' && (!ctx.caster || ctx.caster.id === target.id)) return false;
+    const magique = !!ctx.magique || ctx.sourceSpellId != null || ctx.source?.kind === 'sort' || ctx.source?.kind === 'priere' || vientDeMagie(target, ctx, cat);
+    return incomingDamageNullified(target, ctx.caster, magique, cat);
+  };
   /** Une maladie ou un symptôme sans prise sur la cible (`etatsDeSourceMagique`). VDM 13 l.518 */
   const malSansPrise = (): boolean => traitCapability(target.traits, 'etatsDeSourceMagique', cat) && !subiDeMagie();
   // Ce qu'une application imbriquée ou un socle d'États a dit : ses lignes ET ses faits.
@@ -1904,6 +1897,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
     switch (o.op) {
       case 'wounds': {
         if (!viseLeGroupe(o, target, cat)) break;
+        if (blessuresNullifiees()) {
+          ctx.blessuresRecues = ctx.woundsDealt = 0;
+          break;
+        }
         const raw = Math.max(0, formuleDuCtx(o.amount, sujets, ctx) + slBonus(ctx, o.perSL));
         // MODE COUP D'ARME (S1) : délègue au résolveur partagé `woundsFromHit` → qualités d'arme
         // (Perforante/Empaleuse), armure à la `ctx.location` et BE, sans dupliquer la mitigation.
@@ -3140,6 +3137,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (ctx.onChute?.(target, metres)) break;
         const pertes: Applique = [];
         const suite = applyFall(target, metres, declares.some((d) => d.champ === 'degats') ? de('degats') : 0, (blessures, mitigation) => {
+          if (incomingDamageNullified(target, undefined, false, cat)) return; // LDB 85 l.134
           if (ctx.onPerteHorsCoup) ctx.onPerteHorsCoup(target, { blessures, lieu: 'corps', auteur: null, mitigation }, pertes);
           else loseWounds(target, blessures, null, pertes, mitigation, cat);
         }, cat);

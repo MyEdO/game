@@ -30,6 +30,21 @@ export function attenuationsSubies<M extends Mode>(c: Combatant, mode: M, cat: C
   ];
 }
 
+/** L'attaque du porteur compte-t-elle comme `keyword` (op passive `attackKeyword`, par id) ? Magique/
+ *  Démoniaque/Fabriqué → 'magic'. (La qualité d'arme 'magic' est vérifiée à part par `estMagique`.) */
+export function attackHasKeyword(c: Combatant, keyword: 'magic', cat: Catalogue = catalogueDuProcessus()): boolean {
+  for (const t of c.traits ?? []) for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) if (op.op === 'attackKeyword' && op.keyword === keyword) return true;
+  return false;
+}
+
+/** Les Dégâts entrants sur `defender` sont-ils NULLIFIÉS (`attenuationsSubies` de mode `nullify`) ?
+ *  `unlessKeyword:'magic'` laisse passer ceux d'une source magique : l'`attacker` porte le mot-clé, ou `magique` (son
+ *  arme, son Sort). LDB 85 l.134 */
+export function incomingDamageNullified(defender: Combatant, attacker: Combatant | undefined, magique: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return attenuationsSubies(defender, 'nullify', cat)
+    .some(({ op }) => !(op.unlessKeyword === 'magic' && (magique || (!!attacker && attackHasKeyword(attacker, 'magic', cat)))));
+}
+
 /** Ce que `c` retranche des Dégâts de toute attaque subie : Robuste et ses atténuations de mode `degats`. LDB 10 l.1043 ;
  *  ADE II 04 l.483 */
 export const reductionDesDegats = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): number =>

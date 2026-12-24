@@ -1,0 +1,284 @@
+/** Les créatures qu'un Sort invoque : profil tiré du lanceur, nombre et Indice par DR plafonnés, arrivée dans la zone visée ou
+ *  sur la cible qu'elles empoignent, issues de leur prise, capacités qui les mettent hors d'atteinte. LDB 50 l.94, l.106 ;
+ *  LDB 85 l.134 ; VDM 04 l.481-483 ; VDM 08 l.374, l.447 ; VDM 09 l.434 ; VDM 10 l.314, l.398 ; VDM 11 l.504-512 */
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { SpellData } from '../data';
+import { findSpellById } from '../data';
+import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
+import type { Flow } from '../engine/flowCore';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { bonus, effectiveChar } from '../engine/characteristics';
+import { coupSansJet } from '../engine/combat';
+import { COND, hasCondition, stacks } from '../engine/conditions';
+import { elanDe, poserLElan } from '../engine/elan';
+import { elanFixe } from '../engine/elan.testkit';
+import { effectiveMovement } from '../engine/encumbrance';
+import { areGrappling } from '../engine/grapple';
+import { drFixe } from '../engine/tests.testkit';
+import { issueDeMarge } from '../engine/issueDeTest';
+import { evaluateMissile, type CastResult } from '../engine/magic';
+import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { clausesDOption, cransDOption } from '../engine/overcast';
+import type { Combatant, Weapon } from '../engine/types';
+import { garanti } from '../lib/garanti';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { applyCast, castTargetBlock, ciblesDuBalayage, cleaveTargets } from './combatFlow';
+import { runCombatHooks } from './combatHooks';
+import { combatantClickActs } from './combatOrParty';
+import { humanizeOp } from './codex/humanize';
+import type { BattleState } from './etat';
+import { adversairesDe } from './monde/ai';
+import { opValue } from './monde/aiSpellValue';
+import { emptyScene } from './monde/scene';
+import { applySummon, purgeExpiredSummons, type SummonOpts } from './summonFlow';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
+
+type OpDInvocation = Extract<GameOp, { op: 'summon' }>;
+const source = sourceDuCoeur('4e');
+const CREATURE = 'invoque-du-banc' as OpDInvocation['creature']['id'];
+const VER = 'preneur-du-banc' as OpDInvocation['creature']['id'];
+const trait = (id: string, champs: object) => ({ id, type: 'traits', label: id, desc: 'Trait de fixture.', source, rendu: null, ...champs });
+const creature = (id: string, champs: object = {}) => ({
+  id, type: 'creatures', label: id, folder: 'Fixture', source,
+  char: { M: 4, 'capacite-de-combat': 25, 'capacite-de-tir': 25, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30, B: 12 },
+  traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], ...champs,
+});
+const EPEE: Weapon = { type: 'melee', uid: 'epee', label: 'Épée', damage: { plusBF: true, flat: 4 }, qualities: [], reach: 'Moyenne' };
+const modele = findSpellById('alerte')!;
+const sort = (id: string, on: 'caster' | 'target', op: GameOp, champs: object = {}): SpellData =>
+  ({ ...modele, id, label: id, duration: { kind: 'rounds', value: 5 }, effects: { kind: 'effet', effet: { type: 'ops', on, ops: [op] } } as Flow, ...champs }) as never;
+const SORT_DE_ZONE = sort('zone-du-banc', 'caster', { op: 'summon', creature: { id: CREATURE }, count: 3 }, {
+  target: { kind: 'area', span: 'diameter', meters: 6 }, range: { kind: 'distance', value: 60, unit: 'm' },
+});
+const SORT_DE_PRISE = sort('prise-du-banc', 'target', { op: 'summon', creature: { id: VER }, count: 1, empoigne: true, caracteristiques: { force: 50 } }, {
+  target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unit: 'm' },
+});
+const CAT = catalogueAvec({
+  'spells.json': [SORT_DE_ZONE, SORT_DE_PRISE],
+  'traits.json': [
+    trait('indestructible-du-banc', { passive: [{ op: 'mitigateIncoming', mode: 'nullify' }] }),
+    trait('hors-d-atteinte-du-banc', { capabilities: { inattaquable: true } }),
+    trait('sans-elan-du-banc', { capabilities: { pasDeGainDElan: true } }),
+    trait('prise-du-banc', { capabilities: { issuesDEmpoignade: ['empetrer', 'etrangler'] } }),
+    trait('crainte-du-banc', { indice: { label: 'Indice' }, passive: [{ op: 'testMod', amount: 0 }] }),
+  ],
+  'creatures.json': [creature(CREATURE), creature(VER, { traits: [{ id: 'prise-du-banc' }, { id: 'indestructible-du-banc' }] })],
+} as never);
+
+let banc: Banc;
+const g = () => banc.getState();
+const lu = (id: string): Combatant => garanti(g().battle!.combatants.find((c) => c.id === id), id, 'combattant');
+const invoques = (): Combatant[] => g().battle!.combatants.filter((c) => c.summon);
+beforeEach(() => {
+  banc = ouvrirLeBanc({ catalogue: CAT });
+  const combatants = [
+    combattantDeTest({ id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 1, y: 1 }, movement: 6, weapons: [EPEE], characteristics: { 'force-mentale': 47 } }),
+    combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 12, y: 8 }, wounds: blessuresDeBase(20) }),
+  ];
+  const order = combatants.map((c) => c.id);
+  banc.setState({
+    battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
+    mode: 'battle', scene: emptyScene('scene-des-invocations', 24, 16), gameTime: 720, party: [], journal: [], pendingCascade: null,
+  });
+});
+const invoquer = (op: Partial<OpDInvocation>, opts: SummonOpts = {}): Combatant[] => {
+  applySummon(g, banc.setState, lu('lanceur'), { creature: { id: CREATURE }, count: 1, ...op }, opts);
+  return invoques();
+};
+const incantation = (sl = 0): CastResult => ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false });
+
+describe('le profil que la créature tient du lanceur (VDM 04 l.481 ; VDM 08 l.447 ; VDM 10 l.314)', () => {
+  it('sa Capacité de Combat est la Force Mentale du lanceur, sa Force celle que l’op chiffre, le reste celui du bestiaire', () => {
+    const [c] = invoquer({ caracteristiques: { 'capacite-de-combat': { charOf: 'force-mentale' }, force: 50 } });
+    expect([effectiveChar(c, 'capacite-de-combat', CAT), effectiveChar(c, 'force', CAT), effectiveChar(c, 'agilite', CAT)]).toEqual([47, 50, 30]);
+  });
+
+  it('son Mouvement est celui du lanceur', () => {
+    expect(effectiveMovement(invoquer({ mouvement: true })[0], CAT)).toBe(effectiveMovement(lu('lanceur'), CAT));
+    expect(effectiveMovement(lu('lanceur'), CAT)).toBe(6);
+  });
+});
+
+describe('le nombre et l’Indice par DR', () => {
+  const OP: OpDInvocation = {
+    op: 'summon', creature: { id: CREATURE }, count: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] },
+    countPerSL: { every: 2, amount: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] }, de: 'option' },
+  };
+
+  it('BFM + DR, et BFM + DR de plus par palier payé à l’option (LDB 50 l.94)', () => {
+    const drs = { issue: issueDeMarge(1), drDIncantation: 1 };
+    expect(invoquer(OP, { ...drs, drDOption: 0 })).toHaveLength(5);
+    expect(invoquer(OP, { ...drs, drDOption: 3 })).toHaveLength(5 + 10);
+  });
+
+  it('l’option s’offre à qui a le surplus de DR, et l’IA la compte', () => {
+    const effects = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [OP] } } as never as SpellData['effects'];
+    expect(clausesDOption({ effects }, CAT)).toHaveLength(1);
+    expect(cransDOption({ ...SORT_DE_ZONE, effects }, 5, CAT)).toEqual([2, 4]);
+    const valeur = (op: OpDInvocation) => opValue(op, lu('lanceur'), lu('lanceur'), { refEnemy: lu('cible'), horizon: 3, catalogue: CAT });
+    const doublee = { every: 1, amount: { bonusOf: 'force-mentale' } } as const;
+    expect(valeur({ ...OP, count: 1, countPerSL: doublee })).toBeGreaterThan(valeur({ ...OP, count: 1, countPerSL: { every: 1, amount: 1 } }));
+  });
+
+  it('l’ajout s’arrête à son plafond (VDM 10 l.398)', () => {
+    expect(invoquer({ countPerSL: { every: 1, amount: 1, max: 5 } }, { issue: issueDeMarge(9) })).toHaveLength(6);
+  });
+
+  it('l’Indice d’un Trait ajouté monte au DR, jusqu’au plafond (VDM 08 l.374)', () => {
+    const indice = (sl: number) => {
+      const avant = invoques().length;
+      return invoquer({ addTraits: [{ id: 'crainte-du-banc' as never, value: 1, indicePerSL: { every: 2, amount: 1, max: 3 } }] }, { issue: issueDeMarge(sl) })[avant].traits?.find((t) => t.id === 'crainte-du-banc')?.value;
+    };
+    expect([0, 4, 12].map(indice)).toEqual([1, 3, 4]);
+  });
+
+  it('la phrase de l’op dit l’échelle, son plafond, le profil et la prise', () => {
+    const dite = humanizeOp({ ...OP, countPerSL: { every: 1, amount: 1, max: 5 }, caracteristiques: { force: 50 }, mouvement: true, empoigne: true }, CAT);
+    expect(dite).toContain('(+1 par DR, 5 au plus)');
+    expect(dite).toContain('Force : 50');
+    expect(dite).toContain('Mouvement du lanceur');
+    expect(dite).toContain('empoigne sa cible');
+  });
+});
+
+describe('la place d’arrivée (LDB 50 l.94, l.106)', () => {
+  const lancer = (centre?: { x: number; y: number }) =>
+    applyCast(g, banc.setState, lu('lanceur'), [], SORT_DE_ZONE, incantation(), false, undefined, centre ? { pose: { centre, cases: [centre] } } as never : {});
+
+  it('le Sort à zone fait sortir les créatures dans la zone visée, son centre compris', () => {
+    lancer({ x: 15, y: 10 });
+    expect(invoques()).toHaveLength(3);
+    for (const c of invoques()) expect(Math.max(Math.abs(c.pos!.x - 15), Math.abs(c.pos!.y - 10))).toBeLessThanOrEqual(1);
+    expect(invoques()[0].pos).toMatchObject({ x: 15, y: 10 });
+  });
+
+  it('sans zone visée, elles arrivent près du lanceur', () => {
+    lancer();
+    for (const c of invoques()) expect(Math.max(Math.abs(c.pos!.x - 1), Math.abs(c.pos!.y - 1))).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('les Blessures nullifiées', () => {
+  const porteur = (...ids: string[]) => combattantDeTest({ id: 'porteur', kind: 'ennemi', wounds: blessuresDeBase(20), traits: ids.map((id) => ({ id })) as never });
+  const perdues = (c: Combatant, ctx: Partial<OpsCtx>, op: GameOp = { op: 'wounds', amount: 6 }) => {
+    const avant = c.wounds.current;
+    applyOps(c, [op], { idNeuf: g().forgerUnId, auteurId: null, catalogue: CAT, ...ctx });
+    return avant - c.wounds.current;
+  };
+  const MAGIE = { sourceSpellId: SORT_DE_ZONE.id };
+  const CHUTE = { op: 'fall', hauteur: { metres: 12 } } as never;
+  const AU_SOL = { des: new Map([['#0.degats', 6]]) };
+  const jet = { roll: 11, critical: false, defautsIgnores: [] } as never;
+
+  it('l’indestructible ne perd rien : coup d’arme, zone d’un Sort, Projectile magique, chute', () => {
+    const c = porteur('indestructible-du-banc');
+    expect(perdues(c, MAGIE)).toBe(0);
+    expect(perdues(c, AU_SOL, CHUTE)).toBe(0);
+    expect(coupSansJet(EPEE, lu('lanceur'), c, 'corps', 20, jet, CAT).blessures).toBe(0);
+    expect(evaluateMissile(lu('lanceur'), c, { ...SORT_DE_ZONE, missile: true, damage: 8 }, incantation(3), undefined, 0, CAT).woundsLost).toBe(0);
+    expect(coupSansJet(EPEE, lu('lanceur'), porteur(), 'corps', 20, jet, CAT).blessures).toBeGreaterThan(0);
+  });
+
+  it('le Projectile sur l’indestructible se dit sans prise, sans Blessure', () => {
+    lu('cible').traits = [{ id: 'indestructible-du-banc' }] as never;
+    const missile = { ...SORT_DE_ZONE, target: { kind: 'count', n: 1 }, missile: true, damage: 8, effects: undefined } as never as SpellData;
+    applyCast(g, banc.setState, lu('lanceur'), [lu('cible')], missile, evaluateMissile(lu('lanceur'), lu('cible'), missile, incantation(3), undefined, 0, CAT), true, undefined, {});
+    expect(lu('cible').wounds.current).toBe(20);
+    expect(g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'coup' && 'sansPrise' in entree ? [entree.sansPrise] : []))).toEqual(['ethere']);
+  });
+
+  it('l’Éthéré reste blessé par un Sort et par une Prière, plus par le Feu ni la chute (LDB 85 l.134 ; LDB 42 l.78)', () => {
+    const fantome = () => porteur('ethere');
+    expect(perdues(fantome(), MAGIE)).toBe(6);
+    expect(perdues(fantome(), { source: { kind: 'priere', id: 'priere-du-banc' } })).toBe(6);
+    expect(perdues(fantome(), { source: { kind: 'etat', id: 'en-flammes' } })).toBe(0);
+    expect(perdues(fantome(), AU_SOL, CHUTE)).toBe(0);
+    expect(perdues(porteur(), AU_SOL, CHUTE)).toBeGreaterThan(0);
+  });
+
+  it('ce que son propre Trait coûte à l’Éthéré lui reste dû (LDB 85 l.199)', () => {
+    expect(perdues(porteur('ethere', 'instable'), { source: { kind: 'trait', id: 'instable' } })).toBe(6);
+  });
+});
+
+describe('les capacités de la créature (VDM 09 l.434)', () => {
+  it('sans gain d’Avantage, l’élan ne monte pas', () => {
+    const gain = (ids: string[]) => {
+      const c = combattantDeTest({ id: 'c', kind: 'ennemi', advantage: elanFixe(0), traits: ids.map((id) => ({ id })) as never });
+      applyOps(c, [{ op: 'gainAdvantage', amount: 2 }], { idNeuf: g().forgerUnId, auteurId: null, catalogue: CAT });
+      return elanDe(c);
+    };
+    expect([gain([]), gain(['sans-elan-du-banc'])]).toEqual([2, 0]);
+  });
+
+  it('l’inattaquable n’est ni une cible du joueur ni une cible de l’IA', () => {
+    const heros = lu('lanceur'), cible = lu('cible');
+    cible.pos = { x: 2, y: 1 };
+    const viseParLIA = () => adversairesDe({ enemy: heros, heroes: [cible], catalogue: CAT }).length;
+    const balaye = () => cleaveTargets(objetDuNarratif(g().campaignNarratif, CAT), g().scene, g().battle!, heros, [], CAT).length;
+    const offensif = { ...SORT_DE_ZONE, target: { kind: 'count', n: 1 }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } } } as never as SpellData;
+    const clic = () => combatantClickActs(g, cible);
+    const vu = () => [viseParLIA(), balaye(), castTargetBlock(g, heros, offensif, cible)?.reason, clic()];
+    expect(vu()).toEqual([1, 1, undefined, true]);
+    cible.traits = [{ id: 'hors-d-atteinte-du-banc' }] as never;
+    expect(vu()).toEqual([0, 0, 'cible-invalide', false]);
+    expect(ciblesDuBalayage({ ...g(), pendingCleave: { attackerId: 'lanceur', hitIds: [], count: 0 } } as never)).toEqual([]);
+  });
+});
+
+describe('la prise à l’arrivée (VDM 11 l.504-512 ; VDM 04 l.481-483)', () => {
+  const lancer = (): Combatant => {
+    applyCast(g, banc.setState, lu('lanceur'), [lu('cible')], SORT_DE_PRISE, incantation(), false, undefined, {});
+    return garanti(invoques()[0], VER, 'créature invoquée');
+  };
+  /** Le tour de `actif`, qui gagne le Test opposé d'Empoignade contre `autre`. */
+  const gagner = (actif: string, autre: string): string[] => {
+    const battle = g().battle!;
+    banc.setState({ battle: { ...battle, turn: battle.order.indexOf(actif), acted: false, action: null } });
+    imposerLesD100(96);
+    g().ouvrirLEmpoignade(autre);
+    avanceEtapeCascade(g, (x) => (x.kind === 'empoignade' ? 2 : undefined));
+    return g().pendingCascade?.participants.find((x) => x.kind === 'issueDEmpoignade')?.options?.map((o) => o.key) ?? [];
+  };
+
+  it('la créature, non le lanceur, tient la cible à son contact, Empêtrée', () => {
+    const ver = lancer(), cible = lu('cible');
+    expect([areGrappling(ver, cible), areGrappling(lu('lanceur'), cible), stacks(cible, COND.empetre, CAT)]).toEqual([true, false, 1]);
+    expect(Math.max(Math.abs(ver.pos!.x - cible.pos!.x), Math.abs(ver.pos!.y - cible.pos!.y))).toBe(1);
+    expect(ver.kind).toBe('heros');
+    expect(bonus(effectiveChar(ver, 'force', CAT))).toBe(5);
+  });
+
+  it('sa prise n’ouvre que les issues que son Trait nomme, jamais les Dégâts ; la proie garde celles de toute Empoignade', () => {
+    const ver = lancer();
+    expect(gagner(ver.id, 'cible')).toEqual(['empetrer', 'etrangler']);
+    banc.setState({ pendingCascade: null });
+    lu('cible').kind = 'heros'; ver.kind = 'ennemi';
+    expect(gagner('cible', ver.id)).toEqual(['degats', 'empetrer', 'liberer']);
+  });
+
+  it('étrangler prive d’air le temps d’un Round', () => {
+    const ver = lancer(), avant = lu('cible').wounds.current;
+    gagner(ver.id, 'cible');
+    draineCascade(g, 5, undefined, () => 'etrangler');
+    expect(lu('cible').activeEffects?.filter((e) => e.suffocates)).toMatchObject([{ duration: { scale: 'rounds', left: 1 } }]);
+    expect(lu('cible').wounds.current).toBe(avant);
+    runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle: g().battle!, sink: () => {} });
+    expect([avant - lu('cible').wounds.current, lu('cible').activeEffects?.some((e) => e.suffocates)]).toEqual([1, false]);
+  });
+
+  it('tant que la prise tient, elle reste ; la cible libérée, elle disparaît', () => {
+    const ver = lancer();
+    const passer = () => { purgeExpiredSummons(g, banc.setState, g().battle!, 2); return invoques().length; };
+    expect(passer()).toBe(1);
+    lu('cible').kind = 'heros'; ver.kind = 'ennemi';
+    poserLElan(lu('cible'), 2);
+    const battle = g().battle!;
+    banc.setState({ battle: { ...battle, turn: battle.order.indexOf('cible'), acted: false, action: null } });
+    g().ouvrirLEmpoignade(ver.id);
+    draineCascade(g, 5, undefined, () => 'briser');
+    expect([hasCondition(lu('cible'), COND.empetre), invoques().length]).toEqual([false, 0]);
+  });
+});

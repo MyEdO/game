@@ -2058,6 +2058,10 @@ export const periodeDeDoseSchema = enumNomme({
 /** La période d'un « premier » évité (`eviterLePremier`). CRB 021 l.624 ; ADE II 04 l.485 */
 export const periodeDuPremierEviteSchema = enumNomme({ rencontre: 'de la rencontre', jour: 'du jour', aube: 'jusqu’à l’aube, l’effet dissipé' });
 
+/** Ce que le vainqueur du Test opposé d'une Empoignade peut faire (`grapple.json`). LDB 14 l.161 ; VDM 04 l.483 */
+export const LIBELLES_DES_ISSUES_D_EMPOIGNADE = { degats: 'dégâts', empetrer: 'entraver', liberer: 'se libérer', etrangler: 'étrangler' } as const;
+export const issueDEmpoignadeSchema = enumNomme(LIBELLES_DES_ISSUES_D_EMPOIGNADE);
+
 /** Le camp d'une créature invoquée, vu du lanceur ; absent, le sien. LDB 46 l.93 ; RM 48 l.443 */
 export const campDeLInvocationSchema = enumNomme({ lanceur: 'celui du lanceur', neutre: 'neutre', adverse: 'adverse' });
 

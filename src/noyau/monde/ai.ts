@@ -91,6 +91,7 @@ import { directionVers, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import {
   hasAutoClimb,
+  traitCapability,
   isBestial,
   isTerritorial,
   isMindless,
@@ -584,12 +585,12 @@ function argmax(cands: Candidate[]): Candidate | null {
   return best;
 }
 
-/** Le vivier de cibles de l'ennemi : les héros, puis les combattants que vise sa pulsion (`ciblesDePulsion`), sans
+/** Le vivier de cibles de l'ennemi, sans ceux qu'aucune attaque ne peut viser (VDM 09 l.434) : les héros, puis les combattants que vise sa pulsion (`ciblesDePulsion`), sans
  *  doublon ni lanceur dont un Sort le détourne (`detourneDuLanceur`), tant que tient la cible sur qui il s'est reporté. SEULE lecture du vivier : tout choix ou jugement
  *  d'une cible de l'IA part de là. #3045 ; RM 48 l.257-259 */
-export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion'>): Combatant[] {
+export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'catalogue'>): Combatant[] {
   const ignores = effetsAgissants(input.enemy).flatMap((e) => (e.spell && e.passive?.some((o) => o.op === 'detourneDuLanceur') && (!e.detourneVers || input.heroes.some((h) => h.id === e.detourneVers)) ? [e.spell.casterId] : []));
-  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))].filter((c) => !ignores.includes(c.id));
+  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))].filter((c) => !ignores.includes(c.id) && !traitCapability(c.traits, 'inattaquable', input.catalogue));
 }
 
 /** Les combattants que lit le Surnombre d'une décision (LDB 14 l.110) : ceux de la bataille, à défaut l'escouade et

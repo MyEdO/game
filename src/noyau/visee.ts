@@ -6,6 +6,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ESQUIVE } from '../engine/combat';
 import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
+import { traitCapability } from '../engine/traits/dispatch';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
@@ -36,5 +37,5 @@ export function ciblesDeLaVisee(battle: BattleState, scene: Scene | null, tireur
   if (!entreeDe('regles', 'viser', cat)?.cibleRetenue) return null;
   if (!scene) return [];
   const visee = typeof tireur.aiming === 'object' ? tireur.aiming.cible : undefined;
-  return [...sourcesEnVue(battle, scene, tireur, (c) => campOf(c) !== campOf(tireur) && c.id !== visee && !isOutOfAction(c, cat), cat)];
+  return [...sourcesEnVue(battle, scene, tireur, (c) => campOf(c) !== campOf(tireur) && c.id !== visee && !isOutOfAction(c, cat) && !traitCapability(c.traits, 'inattaquable', cat), cat)];
 }

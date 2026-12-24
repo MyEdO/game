@@ -149,7 +149,8 @@ import {
   isUnarmed,
   type TrappingResolver,
 } from './items';
-import { incomingAttackLines, incomingDamageNullified } from './ops';
+import { incomingAttackLines } from './ops';
+import { incomingDamageNullified } from './mitigation';
 import { isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
 import {
   qualitySum,

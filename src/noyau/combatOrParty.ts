@@ -14,6 +14,7 @@
  * Module-level : NON scanné par le garde-fou (qui n'inspecte que les actions du store).
  */
 import { campOf } from '../engine/relations';
+import { traitCapability } from '../engine/traits/dispatch';
 import type { Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { windsModLine } from '../engine/windsOfMagic';
@@ -133,7 +134,7 @@ export function combatantClickActs(get: Get, combatant: Pick<Combatant, 'id'>): 
   if (aiming) {
     const shooter = inBattleId(battle, aiming);
     const target = inBattleId(battle, combatant.id);
-    return !!shooter && !!target && campOf(target) !== campOf(shooter) && !isOutOfAction(target);
+    return !!shooter && !!target && campOf(target) !== campOf(shooter) && !isOutOfAction(target) && !traitCapability(target.traits, 'inattaquable', get().catalogue);
   }
   if (champAttendSaFenetre(get())) return false;
   const active = inBattleId(battle, battle.order[battle.turn]);

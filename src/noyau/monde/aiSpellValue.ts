@@ -37,7 +37,7 @@ import { degatsDuProjectile, missileDamage, sortDesVoisins, toucheParLIncantatio
 import { overcastSourceOf } from '../../engine/overcast';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
 import { formulaExpectation, applyOps, demandesDeDes, opSansObjet, type GameOp } from '../../engine/ops';
-import { slBonus, valeurAuxDes, type DrsDuCtx } from '../../engine/formule';
+import { slBonus, valeurAuDR, valeurAuxDes, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import {
   totalDuDe,
   type DiceSpec,
@@ -348,9 +348,11 @@ const sousLOp = (subject: Combatant, op: GameOp, ctx: OpEvalCtx, cat: Catalogue)
 function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
   const drs = drsAttendus(ctx);
   const deMoyen = (d: DiceSpec): number => totalDuDe(d, d.n * (d.sides + 1) / 2);
-  const count = Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, op.countPerSL));
+  const parDR = op.countPerSL && { ...op.countPerSL, amount: valeurAuDR(op.countPerSL.amount, caster, drs, cat) };
+  const count = Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, parDR));
+  const caracteristiquesFixees = Object.fromEntries(Object.entries(op.caracteristiques ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   try {
-    const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, undefined, cat);
+    const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, { caracteristiquesFixees }, cat);
     return count * ((c.wounds?.max ?? 6) + 0.5 * bestAttackEV(c, ctx.refEnemy, cat));
   } catch (e) {
     if (e instanceof RefIrresoluble) return count * 6;

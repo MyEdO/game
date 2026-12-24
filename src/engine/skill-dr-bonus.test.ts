@@ -1,6 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, skillDRBonusLines, incomingAttackLines, attackHasKeyword, incomingDamageNullified } from './ops';
+import { applyOps, skillDRBonusLines, incomingAttackLines } from './ops';
+import { attackHasKeyword, incomingDamageNullified } from './mitigation';
 import { settleHealedCriticals } from './trauma';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById } from './items';

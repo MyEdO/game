@@ -32,7 +32,7 @@ import { capEnCombat } from './planDeNavire';
 import { directionVers, rotateDir8 } from '../geometry/dir8';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
-import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier } from '../engine/traits/dispatch';
+import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier, traitCapability } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
 import { structureImmune } from '../engine/structures';
 import {
@@ -90,7 +90,7 @@ export function courtSansAction(battle: BattleState, c: Combatant, cat: Catalogu
  *  Nerveuse. AA 09 l.44-53 ; LDB 13 l.169-171 */
 export function ciblesDeLaMonture(scene: Scene | null, battle: BattleState, monture: Combatant, cat: Catalogue, exclus: readonly string[] = []): Combatant[] {
   const allonge = meleeReachTiles(monture.weapons, echelleDe(scene));
-  const aPortee = battle.combatants.filter((c) => campOf(c) !== campOf(monture) && !isOutOfAction(c, cat) && !!c.pos && !exclus.includes(c.id)
+  const aPortee = battle.combatants.filter((c) => campOf(c) !== campOf(monture) && !isOutOfAction(c, cat) && !traitCapability(c.traits, 'inattaquable', cat) && !!c.pos && !exclus.includes(c.id)
     && cibleDeMeleeOuverte(monture, c, battle.combatants, cat) && distanceDeContact(scene, monture, c, cat) <= allonge);
   if (!montureNonDressee(monture, cat) || !isControlledMount(monture, cat)) return aPortee;
   const assaillants = aPortee.filter((c) => isEngagedWith(monture, c, cat));

@@ -210,7 +210,8 @@ export function slBonus(drs: DrsDuCtx, p?: PerSL): number {
   if (sl == null || !Number.isFinite(sl)) return 0; // DR absent OU non fini → 0 (jamais de NaN propagé)
   const magnitude = p.onFailure ? Math.max(0, -sl) : Math.max(0, sl);
   const compte = p.apresLePremier ? Math.max(0, magnitude - 1) : magnitude; // CRB 024 l.26-27 ; CRB 042 l.105
-  return Math.floor(compte / Math.max(1, p.every)) * p.amount;
+  const ajout = Math.floor(compte / Math.max(1, p.every)) * p.amount;
+  return p.max === undefined ? ajout : Math.min(p.max, ajout); // VDM 08 l.374 ; VDM 10 l.398
 }
 
 /** La plus petite des deux formules `a` et `b`. */

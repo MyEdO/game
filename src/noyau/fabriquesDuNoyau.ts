@@ -610,6 +610,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'esquive'
   | 'essayage'
   | 'et'
+  | 'etrangler'
   | 'etablir'
   | 'etablissement'
   | 'etal'

@@ -432,10 +432,10 @@ export const TABLES = {
       run: ouvrirLesTestsDuRound,
     },
     {
-      // LDB 18 l.345-346
+      // LDB 18 l.345-346 ; avant `end-of-round`, qui retire l'effet dont ce Round est le dernier
       id: 'suffocation-tick',
       phase: 'onRoundEnd',
-      order: 78,
+      order: 9,
       run: ({ get, battle, sink }) => {
         const { catalogue } = get();
         if (regimeDesBlessures(catalogue).regime === 'crb') return; // CRB 038 l.154, joué dans endOfRound
