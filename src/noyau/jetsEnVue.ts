@@ -1306,7 +1306,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
     return [courante || step.meta?.opposed ? opposeDEtape(s, step, reponse, r, step.base, cat) : vue('cascade', reponse, null, undefined, estEtendue(step) ? 'etendu' : undefined)];
   }
   if (step.table) {
-    const r = step.table.result;
+    const r = step.table.auMJ && !estLeMJ(s) ? null : step.table.result;
     const reference = { genre: 'table', id: step.table.tableId } as const;
     return [vue('cascadeTirage', [{ genre: 'table', qui: step.actorId ?? null, table: libelleDeTable(step, cat) ?? step.label ?? step.id,
       reference, jet: r ? { d100: r.roll, effectif: r.die, ligne: r.lines[0] ?? '' } : null, ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];

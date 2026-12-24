@@ -87,7 +87,7 @@ import { porteursABord, porteursDeMaladies, porteursDesBetes, type PorteurABord 
 import { slBonus } from '../engine/formule';
 import { appliquerContagion, appliquerLeRisqueDeContagion, etapesDeContagion, type ContagionSpec } from './contagion';
 import { etapeDuRecalcul } from './jaugesALaPorte';
-import { etapeDeLEpreuve, etapeDuTemps } from './maladiesALaPorte';
+import { etapeDeLEpreuve, etapeDuRisque, etapeDuTemps } from './maladiesALaPorte';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './expositionAMaladie';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -662,6 +662,10 @@ export function deferredUpkeepSteps(
     }
     if (t.kind === 'epreuve-de-maladie') {
       pousseSi(steps, etapeDeLEpreuve(id, h.id, t.tirage.epreuve, dataLabel(t.label), { day: t.day }, cat));
+      continue;
+    }
+    if (t.kind === 'risque-de-maladie') {
+      steps.push(etapeDuRisque(id, h.id, t, cat));
       continue;
     }
     // MSRC 16 l.140 ; LDB 20 l.176

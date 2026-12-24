@@ -525,4 +525,10 @@ describe('Trait remplacé (WBM 14 l.5 ; TNP 23 l.31-33)', () => {
     const c = spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, { optionals: [{ note: 'swap', label: 'Territorial à la place de l’Armure', remove: ['armure'], grant: [], ajouteTraits: [{ id: 'territorial' }] }] }, cat);
     expect(c.traits!.map((t) => t.id).sort()).toEqual(['arme', 'territorial']);
   });
+
+  it('la note « swap » pose un Talent facultatif (SYL 19 l.39)', () => {
+    const talents = (optionals?: Parameters<typeof spawnEnemy>[3]) => spawnEnemy({ ref: GOBELIN.id }, 'n1', undefined, optionals, cat).talents!.map((t) => t.talentId);
+    const sans = talents();
+    expect(talents({ optionals: [{ note: 'swap', label: 'Sixième sens', remove: [], grant: [], ajouteTalents: [{ id: 'sixieme-sens' }] }] })).toEqual([...sans, 'sixieme-sens']);
+  });
 });

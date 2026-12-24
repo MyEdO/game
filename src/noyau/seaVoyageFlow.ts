@@ -109,7 +109,12 @@ import type { AuthoredEnemy } from './monde/encounterAuthoring';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { vehicleCombatant } from '../engine/vehicle';
 import type { StakeRef, VoyageStakeId, SteamBreakdownEntry } from '../data';
-import { hullShipSize, premiereVoie, procedureDeLaVoie, voieEnVigueur } from '../engine/coque';
+import {
+  hullShipSize,
+  premiereVoie,
+  procedureDeLaVoie,
+  voieEnVigueur,
+} from '../engine/coque';
 import { cargoTotalEnc, findCargoById, removeCargo, spoilCargoByPct, type CargoLot } from '../engine/cargo';
 import {
   installAmount,
@@ -223,6 +228,7 @@ import {
   reparationDeVoile,
   voileImproviseeDuNavire,
   marquerLaVoileImprovisee,
+  navigationSousSesEtats,
 } from '../engine/shipCritical';
 import { issueDeLEtape } from './combat/triggeredTest';
 import {
@@ -540,13 +546,14 @@ export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignV
   if (vessel.wounds) hull.wounds = blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat);
 }
 
-/** MDG 13 l.651, l.692, l.710-718 ; MSRC 7 l.117 */
-export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'reparationTemporaire'>, cat: Catalogue): void {
+/** MDG 13 l.651, l.692, l.710-718 ; MSRC 7 l.117 ; SYL 09 l.137 */
+export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'reparationTemporaire' | 'etatsJusquAuNettoyage'>, cat: Catalogue): void {
   syncHullWoundsFromVessel(hull, vessel, cat);
   hull.critEntriesSuffered = vessel.criticals ? [...vessel.criticals] : undefined;
   const portee = hasCondition(hull, REPARATION_TEMPORAIRE, cat);
   if (!vessel.reparationTemporaire && portee) retirerLEtat(hull, REPARATION_TEMPORAIRE, 'tous', cat);
   else if (vessel.reparationTemporaire && !portee) poserLEtat(hull, REPARATION_TEMPORAIRE, 1, cat);
+  for (const etat of vessel.etatsJusquAuNettoyage ?? []) if (!hasCondition(hull, etat, cat)) poserLEtat(hull, etat, 1, cat, { auteur: null });
 }
 
 const REPARATION_TEMPORAIRE = 'reparation-temporaire';
@@ -645,12 +652,12 @@ export function setVesselHull(get: Get, set: Set, current: number, max: number):
   if (plan && coque) set({ travelPlan: { ...plan, vehicle: { ...coque, wounds: blessuresPosees(coque, max, reste, get().catalogue) } } });
 }
 
-/** Inflige `amount` Dégâts à la coque de TRAJET (`hull`, `travelPlan.vehicle`) et PERSISTE aussitôt sur
+/** Inflige `amount` Dégâts, `reduits` ou non par BE et PA, à la coque de TRAJET (`hull`, `travelPlan.vehicle`) et PERSISTE aussitôt sur
  *  `vessel.wounds` (#296) — UNE écriture, jamais un `damageHull` orphelin de sa persistance (c'était le
  *  double chemin : certains sites persistaient au coup par coup, d'autres seulement en fin de jour, la
  *  fenêtre entre les deux pouvait écraser une valeur plus fraîche écrite ailleurs, ex. fin de combat naval). */
-export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: Pick<OpsCtx, 'label' | 'source'>): EntreeDuJournal[] {
-  const j = damageHull(hull, amount, { ...lot, idNeuf: get().forgerUnId });
+export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: Pick<OpsCtx, 'label' | 'source'>, reduits = false): EntreeDuJournal[] {
+  const j = damageHull(hull, amount, { ...lot, idNeuf: get().forgerUnId }, reduits);
   const plan = get().travelPlan;
   if (plan) set({ travelPlan: { ...plan } }); // bump de référence : la mutation en place de `hull` doit se voir
   persistHullWounds(get, set);
@@ -736,7 +743,7 @@ function effectiveSeaM(get: Get): { m: number | null; propulsion: PropulsionEnVi
   const entangleM = empetrementDuNavire(hull, cat)?.penalite.mMod ?? 0;
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.152, l.154, l.171
   const modsM = sommeDesModificateurs(vessel?.modificateurs, gameTime, 'm');
-  const baseM = croisiere + fouling.mMod + modsM + pace + overloadM + entangleM;
+  const baseM = croisiere + fouling.mMod + modsM + pace + overloadM + entangleM + navigationSousSesEtats(hull, cat).mMod;
   const cell = effetDuVentDuJour(hull, { heading: sea.heading, ...meteoDuJour(sea) }, cat);
   const mAuVent = windAdjustedM(Math.max(0, baseM), cell, vent);
   return {
@@ -821,7 +828,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   // + Manque de bras, et son plafond) et l'ID de son prédicat de succès (`crew-test` →
   // `crewTestSuccess`, MDG 14 l.13) : l'agrégat générique ne connaît aucun seuil naval.
   const flatDR = drPlats + navDirDR + undercrew.dr;
-  const modsDR = [...(opts.surLeDR ?? []), ...(opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue))];
+  const modsDR = [...(opts.surLeDR ?? []), ...(participants.some((p) => p.teste?.skill?.id === navigation.id) ? navigationSousSesEtats(ship, catalogue).surLeDR : []), ...(opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue))];
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un
   // seul ⇒ son porteur. Déclarée nulle part ici — c'est ce qui laissait la fenêtre à l'hôte seul (#1268).
   const st = bandStep({

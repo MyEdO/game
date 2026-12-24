@@ -232,6 +232,8 @@ export type CleDEtablissement = string;
 export type IdDePossessionDuCatalogue = string;
 /** Une Motivation du catalogue (`motivations.json`). LDB 05 l.431-443 */
 export type IdDeMotivation = string;
+/** Un générateur composé (`generateurs.json`). MyEdO/game#7489 */
+export type IdDeGenerateur = string;
 /** Un dieu du catalogue (`gods.json`). */
 export type IdDeDieu = string;
 /** Un Groupe du catalogue (`groups.json`). */
@@ -373,7 +375,7 @@ const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.c
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
-  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'groups' | 'affairesDeVille'): Pick<Designation, 'lire' | 'nom'> => ({
+  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
@@ -655,6 +657,7 @@ export const DESIGNATIONS = {
     nom: (s) => { const cat = catalogueDu(s); return (id) => (entreeDe('creatures', id, cat) ?? entreeDe('vehicles', id, cat))?.label ?? null; },
   },
   IdDeMotivation: { mot: 'id de Motivation', ...designationDeCollection('motivations') },
+  IdDeGenerateur: { mot: 'id de générateur', ...designationDeCollection('generateurs') },
   IdDeDieu: { mot: 'id de dieu', ...designationDeCollection('gods') },
   IdDeGroupe: { mot: 'id de groupe', ...designationDeCollection('groups') },
   IdDeCreancier: { mot: 'nom de créancier', lire: lesCreanciers, nom: (s) => { const creanciers = lesCreanciers(s); return (id) => (creanciers.includes(id) ? id : null); } },

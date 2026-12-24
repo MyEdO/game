@@ -243,9 +243,16 @@ La fréquence et la quantité sont à la discrétion du MJ selon le comportement
 
 **Exemple officiel** : Griselda (Motivation « Sigmar ») se rend dans le temple local, prie et fait une offrande → le MJ lui accorde 1 Point de Détermination, mais précise qu'il faudra se rendre dans un temple *différent* pour en regagner un autre de la même façon.
 
-**Lecture du jeu**, maison et révisable (#7318). La Motivation se choisit parmi celles que les livres donnent en exemple (`src/data/motivations.json`), et chacune porte les actes que le jeu lui reconnaît. Un acte rend 1 Point de Détermination, sans dépasser la Résilience ; le même acte ne rend plus rien avant la semaine suivante du calendrier, et la prière compte par scène, ou par lieu hors d'une scène (règle `motivation`, `src/data/regles.json`).
+**Lecture du jeu**, maison et révisable (#7318). La Motivation se choisit parmi celles que les livres donnent en exemple (`src/data/motivations.json`), et chacune porte les actes que le jeu lui reconnaît. Un acte rend 1 Point de Détermination, sans dépasser la Résilience ; le même acte ne rend plus rien avant la semaine suivante du calendrier, et la prière compte par scène, ou par lieu hors d'une scène (règle `motivation`, `src/data/regles.json`). Une Motivation du livret du meneur (`GMB 30 l.7-127`) que le jeu reconnaît aux mêmes actes que celle d'un autre livre est la même entrée, à deux sources : Perfection, Connaissance, Vengeance, Espoir (« Trouver l'espoir ») et Violence (« Un bon combat »). « Foi » garde la sienne : elle paie aussi la défense du culte, que « Sigmar » ne nomme pas.
 
-**Sources RAW** : `LDB 17 l.81-83`
+**Option, Motivations ruineuses** (`GMB 30 l.129-131`) :
+
+> « You may offer a Player an additional Resolve Point for following the Character's Motivation in exchange for a Corruption Point if the action appears to aid one or more of the Ruinous Powers. This choice is *always* the Player's to make. »
+> — GMB 30 l.131
+
+Le livret nomme Débauche, Violence, Changement et Espoir. Règle optionnelle, éteinte par défaut : un acte d'une de ces quatre Motivations offre au joueur 1 Point de Détermination de plus contre 1 Point de Corruption. Le livre laisse au meneur de voir si l'action sert les Puissances de la Ruine : tout acte reconnu d'une Motivation ruineuse est tenu pour tel. Le choix est toujours au joueur : quand le jeu tranche seul (cadence rapide ou automatique), l'échange n'est pas pris.
+
+**Sources RAW** : `LDB 17 l.81-83`, `GMB 30 l.129-131`
 
 ### Résilience
 

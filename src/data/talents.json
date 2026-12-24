@@ -3371,6 +3371,12 @@
     "source": {
       "book": "livre-de-base",
       "page": 136
+    },
+    "destinee": {
+      "table": {
+        "id": "tableau-des-destinees"
+      },
+      "succession": "px"
     }
   },
   {
@@ -3399,6 +3405,13 @@
       "book": "core-rulebook-5e",
       "page": 118,
       "note": "CRB 021 l.201-203"
+    },
+    "destinee": {
+      "table": {
+        "id": "tableau-des-destinees-5e"
+      },
+      "succession": "destin",
+      "chanceDesAllies": true
     }
   },
   {

@@ -13,7 +13,7 @@ import {
 } from '../grammaire/valeurs';
 import { tableTotale } from '../../../lib/tableTotale';
 
-import { idDe, ref, refs } from '../grammaire/ref';
+import { idDe, ref, refOuSpec, refs } from '../grammaire/ref';
 import { incompatibleSchema, metaDIncompatible } from '../grammaire/reference';
 import { disciplineDeChasseSchema, harmonieSchema } from '../grammaire/dressage';
 import { tetesMultiplesSchema } from '../grammaire/porteursDUnTrait';
@@ -163,8 +163,10 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   encumbranceFactor: z.number().optional(),
   /** ADE II 2 l.751 */
   consumptionFactor: z.number().optional(),
-  /** ADE II 2 l.771 */
+  /** La Caractéristique d'un Test de lancement, et la Compétence du seul Test où elle vaut, ou que le Trait de Prière
+   *  permet de tenter. ADE II 2 l.771 ; Salzenmund 59 l.95 ; LDB 85 l.53-55, l.231-233 */
   castingChar: charKeySchema.optional(),
+  castingSkill: refOuSpec('skill').optional(),
   /** ADE II 2 l.769 */
   castingHunger: z.boolean().optional(),
   /** TOS 15 l.251 ; CRB 115 l.154 */
@@ -235,7 +237,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   wakelessBite: { label: 'Morsure sans réveil' },
   encumbranceFactor: { label: 'Facteur d’Encombrement' },
   consumptionFactor: { label: 'Facteur de consommation' },
-  castingChar: { label: 'Caractéristique d’incantation' },
+  castingChar: { label: 'Caractéristique d’incantation', hint: 'Celle que teste le lancement à la place de la Caractéristique de sa Compétence' },
+  castingSkill: { label: 'Compétence d’incantation', hint: 'La Compétence du Test que change la Caractéristique d’incantation, ou que le Trait de Prière permet de tenter ; vide, tout Test de lancement' },
   castingHunger: { label: 'Faim à l’incantation' },
   tetesMultiples: { label: 'Têtes multiples', hint: 'L’Indice du Trait compte les têtes' },
 });

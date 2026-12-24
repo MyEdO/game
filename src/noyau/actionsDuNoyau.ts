@@ -80,6 +80,7 @@ import type {
   IdDeNiveau,
   IdDAffliction,
   IdDeMotivation,
+  IdDeGenerateur,
   IdDUsage,
   IdDAffaireDeVille,
   IdDeDeliberation,
@@ -392,6 +393,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   designerLeComposant: (uid: IdDObjet, spellId: IdDeSort) => void;
   /** Écrit la Motivation ou la Destinée d'un héros hors combat (LDB 05) — persisté en save + roster. */
   ecrireLHistorique: (membreId: IdDeMembre, patch: { motivation?: IdDeMotivation; destinee?: TexteLibre }) => void;
+  /** Tire la prédiction d'un héros à la table de son Talent. LDB 10 l.315 ; CRB 021 l.203 */
+  tirerLaDestinee: (membreId: IdDeMembre) => void;
+  /** Tire sur la fiche d'un héros un générateur à sortie « héros », avec le compagnon qu'il lie. GMB 36 l.154-156 */
+  tirerSurLaFiche: (membreId: IdDeMembre, generateur: IdDeGenerateur, avec?: IdDeHeros) => void;
   /** CRB 021 l.203 */
   fixerLaDestinee: (membreId: IdDeMembre, texteAttendu: TexteLibre, accord: boolean) => void;
   /** Entraîne une prothèse portée par dépense de PX (Fausse jambe → réapprendre l'Esquive, 200 PX, LDB 73). */

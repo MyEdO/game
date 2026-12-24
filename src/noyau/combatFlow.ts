@@ -9542,7 +9542,7 @@ interface PasseDuLancer {
   formeChoisie?: string;
   /** Localisation de la touche d'un Projectile. ISS 15 l.39 */
   location?: HitLocation;
-  /** Blessures que la touche d'un Projectile inflige à la cible. CRB 071 l.87 */
+  /** Blessures que la touche d'un Projectile inflige à la cible. CRB 071 l.87 ; Salzenmund 56 l.71 */
   woundsDealt?: number;
 }
 

@@ -1167,13 +1167,17 @@ export function findRuns(chapitre: ChapitreParse, targetNorm: string): FragmentB
 /** Cellule d'un chapitre portant le texte cherché. */
 export interface CelluleTrouvee { folios: number[]; sec: string; secOcc: number; table?: string; headers: string[]; row: string[]; col: number }
 
-/** Cellules du chapitre dont le texte normalisé vaut `targetNorm`. */
+/** Cellules du chapitre dont le texte normalisé vaut `targetNorm`. Une case de la page qui couvre plusieurs rangées, que
+ *  l'extraction répète à chacune, compte une fois, à sa première rangée. */
 export function findCells(chapitre: ChapitreParse, targetNorm: string): CelluleTrouvee[] {
   const out: CelluleTrouvee[] = [];
   for (const s of chapitre.sections) {
-    for (const hit of rowsMatching(s, targetNorm)) {
+    const lignes = rowsMatching(s, targetNorm);
+    for (const [i, hit] of lignes.entries()) {
+      const avant = lignes[i - 1];
+      const suite = avant && avant.block === hit.block && avant.table === hit.table && avant.rangee === hit.rangee - 1 ? avant.cols : [];
       for (const col of hit.cols) {
-        out.push({ folios: foliosOf([hit.block]), sec: s.slug, secOcc: s.occ, ...(hit.table == null ? {} : { table: hit.table }), headers: hit.headers, row: hit.row, col });
+        if (!suite.includes(col)) out.push({ folios: foliosOf([hit.block]), sec: s.slug, secOcc: s.occ, ...(hit.table == null ? {} : { table: hit.table }), headers: hit.headers, row: hit.row, col });
       }
     }
   }

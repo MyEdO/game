@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
 import { desEnSuite } from './dice.testkit';
-import { generateName } from './names';
+import { banqueDeNoms, generateName } from './names';
 import { catalogueDeTest, documentDeRaceDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -35,6 +35,15 @@ describe('generateName — banques de noms', () => {
       expect(startsWithOne(f, banque('nain').femaleFirstNames), f).toBe(true);
       expect(f).toMatch(/(sdottir|sniz)$/);
     }
+  });
+
+  it('Nain : le nom complet ajoute un nom de clan au nom d’usage, que le PNJ de scène dit seul (LDB 05 l.641-645)', () => {
+    const { reservoirs, nomAuxRangs } = banqueDeNoms('nain', 'M', cat)!;
+    const { maleFirstNames: [prenom], femaleFirstNames, lastNameSuffixes, clanNames } = banque('nain');
+    const parents = [...banque('nain').maleFirstNames, ...femaleFirstNames].filter((p) => !p.includes(' '));
+    expect(reservoirs[3]).toEqual(clanNames);
+    expect(nomAuxRangs([1, 2, 1, 3])).toBe(`${prenom} ${parents[1]}${lastNameSuffixes!.M[0]} ${clanNames![2]}`);
+    for (let s = 1; s <= 25; s++) expect(endsWithOne(tirer('nain', 'M', makeRNG(s))!, clanNames!)).toBe(false);
   });
 
   it('le parent du patronyme nain vient du pool de prénoms nains (mono-mot)', () => {

@@ -734,7 +734,8 @@
     },
     "grantGroups": [
       "humain",
-      "teutogen"
+      "teutogen",
+      "middenheimers"
     ],
     "profilStandard": {
       "id": "humain"
@@ -999,7 +1000,8 @@
       "page": 153
     },
     "grantGroups": [
-      "humain"
+      "humain",
+      "nordlanders"
     ],
     "profilStandard": {
       "id": "humain"
@@ -8550,5 +8552,376 @@
       "note": "VDM 13 l.401-440, l.538 ; VDM 02 l.788"
     },
     "grantGroups": []
+  },
+  {
+    "id": "humains-salzenmund",
+    "type": "species",
+    "label": "Humains (Salzenmund)",
+    "variant": "Salzenmund",
+    "refChar": "humain",
+    "refCareer": "nordland",
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "humans-salzenmunder",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7aa94fe58bea43b0"
+        }
+      ]
+    },
+    "movement": 4,
+    "fate": {
+      "fate": 2,
+      "resilience": 1,
+      "extra": 3
+    },
+    "baseChar": {
+      "capacite-de-combat": 20,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 20,
+      "agilite": 20,
+      "dexterite": 20,
+      "intelligence": 20,
+      "force-mentale": 20,
+      "sociabilite": 20
+    },
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "langue",
+        "spec": "norse"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "savoir",
+        "spec": "nordland"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arc"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "destinee"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "perspicace"
+          },
+          {
+            "id": "affable"
+          }
+        ]
+      },
+      {
+        "pick": 3,
+        "table": {
+          "id": "talents-aleatoires"
+        }
+      }
+    ],
+    "source": {
+      "book": "salzenmund",
+      "page": 142,
+      "note": "Salzenmund 73 l.23"
+    },
+    "grantGroups": [
+      "humain",
+      "nordlanders"
+    ],
+    "profilStandard": {
+      "id": "humain"
+    }
+  },
+  {
+    "id": "nains-clan-cragforge",
+    "type": "species",
+    "label": "Nains (clan Cragforge)",
+    "variant": "Clan Cragforge",
+    "refChar": "nain",
+    "refCareer": "nain",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "savoir",
+        "spec": "geologie"
+      },
+      {
+        "id": "savoir",
+        "spec": "metallurgie"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "metier",
+        "spec": "orfevre"
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "impitoyable"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "determine"
+          },
+          {
+            "id": "obstine"
+          }
+        ]
+      },
+      {
+        "id": "costaud"
+      }
+    ],
+    "source": {
+      "book": "salzenmund",
+      "page": 142,
+      "note": "Salzenmund 73 l.31"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-cragforge-clan",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2d5425a01b80652b"
+        }
+      ]
+    }
+  },
+  {
+    "id": "nains-clan-grumsson",
+    "type": "species",
+    "label": "Nains (clan Grumsson)",
+    "variant": "Clan Grumsson",
+    "refChar": "nain",
+    "refCareer": "nain",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "langue",
+        "spec": "norse"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "voile",
+        "choix": true
+      },
+      {
+        "id": "metier",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "impitoyable"
+          },
+          {
+            "id": "obstine"
+          }
+        ]
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "table": {
+          "id": "talents-aleatoires"
+        }
+      }
+    ],
+    "source": {
+      "book": "salzenmund",
+      "page": 142,
+      "note": "Salzenmund 73 l.35"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-grumsson-clan",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e47a2c1013ee2207"
+        }
+      ]
+    }
   }
 ]

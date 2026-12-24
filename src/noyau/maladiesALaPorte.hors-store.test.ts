@@ -14,7 +14,9 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
 import { runCascadeImmediate } from './cascade';
 import { bandeDeContraction, crochetDeMaladie, porteurDeContraction } from './maladiesALaPorte';
-import { buildBand } from './rollSeam';
+import { buildBand, openSequence } from './rollSeam';
+import { deferredUpkeepSteps } from './restFlow';
+import { testDEntretien } from './upkeep';
 import { fixtureText } from '../i18n/fixtureText';
 import { lesDesA } from './battleRng.testkit';
 import { membreParId } from './compagnies';
@@ -139,5 +141,15 @@ describe('le temps que la maladie attend', () => {
     const jouees = draineEtapes(get, 80, () => 1);
     expect(jouees.filter((e) => e.kind === 'maladie-test-quotidien').flatMap((e) => e.participants ?? []).length, 'aucun Test au-delà de la Durée tombée').toBe(3);
     expect(membreParId(get(), 'h1')!.diseases ?? []).toEqual([]);
+  });
+});
+
+describe('le d100 d’un vivre qui lasse (SYL 16 l.72)', () => {
+  it.each([[20, [MALADIE]], [21, []]])('à 20 %%, un %i', (de, attendues) => {
+    const risque = testDEntretien(membreParId(get(), 'h1')!, 1, { kind: 'risque-de-maladie', label: MALADIE, pourcent: 20, meta: { diseaseName: MALADIE } }, CATALOGUE);
+    openSequence(banc.getState, banc.setState, { title: fixtureText('Repas'), icon: 'medical/infection', purpose: 'test', steps: deferredUpkeepSteps(get(), [risque], 0, CATALOGUE) });
+    expect(get().pendingCascade!.participants.map((e) => [e.kind, e.actorId, e.result?.success])).toEqual([['risque-de-maladie', 'h1', undefined]]);
+    draineEtapes(get, 10, (e) => (e.kind === 'risque-de-maladie' ? de : 5));
+    expect(['h1', 'h2'].map((id) => (membreParId(get(), id)!.diseases ?? []).map((d) => d.id))).toEqual([attendues, []]);
   });
 });

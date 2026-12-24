@@ -2008,6 +2008,35 @@
     "hint": "Activée, quand le personnage d’un joueur meurt au combat, son joueur dit si sa mort est héroïque. Les compagnons qui l’ont vue gagnent alors +20 à leurs Tests de Psychologie face aux mêmes Groupes d’ennemis, pour toujours. Plusieurs souvenirs face au même ennemi ne s’ajoutent pas. Désactivée, la mort d’un compagnon ne laisse rien."
   },
   {
+    "id": "motivations-ruineuses",
+    "type": "reglesOptionnelles",
+    "label": "Motivations ruineuses",
+    "ref": "GMB 30 l.129-131",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 14
+    },
+    "group": "Corruption",
+    "coeur": "4e",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activée, quand un héros suit une Motivation que le livre dit ruineuse (Changement, Débauche, Trouver l’espoir, Un bon combat), son joueur peut prendre un Point de Détermination de plus contre un Point de Corruption. Désactivée, ces Motivations rendent la même Détermination que les autres."
+  },
+  {
+    "id": "tables-de-personnage",
+    "type": "reglesOptionnelles",
+    "label": "Caractères et liens tirés au sort",
+    "ref": "GMB 36 l.154-209 ; GMI 01 l.38-64",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 23
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Activée, la fiche d’un héros du groupe propose de tirer son trait de caractère et sa manie, puis un lien avec un compagnon. Rien n’y change les règles. Désactivée, la fiche ne le propose pas ; ce qui est déjà tiré y reste."
+  },
+  {
     "id": "yenlui",
     "type": "reglesOptionnelles",
     "label": "Yenlui",

@@ -1137,7 +1137,8 @@ const entameUneEmpoignadeTenue = ({ caster, target }: ExecCtx, oui: Flow): boole
  *    aucun siège ne le tient : elle attend la fin du coup en cours. DPG 21 l.97
  *  - sinon (ennemi / cadence auto) → décision AUTO inline : oui si la Chance que le choix coûte le mérite (`vautSaChance`), le coût et le prix payables, le prix débité
  *    avant la branche (`payerLePrix`) (l'IA saisit la
- *    réaction quand elle le peut ; un sort prend son plus haut palier, #3045), sinon non. La branche choisie
+ *    réaction quand elle le peut ; un sort prend son plus haut palier, #3045), sinon non, comme d'un nœud qui n'est
+ *    qu'au joueur (`auJoueur`, GMB 30 l.131). La branche choisie
  *    est jouée par `runCombatFlow`, suivie de la continuation `after`.
  */
 export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'choix' }>, after: Flow): void {
@@ -1194,8 +1195,9 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     if (after !== EMPTY_FLOW) runCombatFlow({ ...ctx }, after);
     return;
   }
-  // Ennemi / héros rapide-auto : décision INLINE (oui si payable). Dépense le coût puis joue la branche.
-  const yes = (!chiffre || (!!decider && merite && !refusDuCout(ctx.get, decider, chiffre))) && !(prix && payerLePrix(ctx.get, ctx.set, prix, sourceDuLot(ctx.opsCtx ?? {})));
+  // Ennemi / héros rapide-auto : décision INLINE (oui si payable, `non` quand elle n’est qu’au joueur, `auJoueur`).
+  // Dépense le coût puis joue la branche.
+  const yes = !node.auJoueur && (!chiffre || (!!decider && merite && !refusDuCout(ctx.get, decider, chiffre))) && !(prix && payerLePrix(ctx.get, ctx.set, prix, sourceDuLot(ctx.opsCtx ?? {})));
   if (yes && chiffre && decider) payerLeCout(ctx.get, ctx.set, decider, chiffre);
   runCombatFlow({ ...ctx }, { kind: 'sequence', etapes: [yes ? node.oui : (node.non ?? EMPTY_FLOW), after] });
 }

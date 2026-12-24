@@ -9,6 +9,7 @@ import { tableTotale } from '../../../lib/tableTotale';
  */
 import { z } from 'zod';
 import { avantagesDuModeleSchema } from '../grammaire/casque';
+import { lassitudeDuVivreSchema } from '../grammaire/maladie';
 import { entreeDe } from '../catalogue/catalogue';
 import { document } from '../grammaire/document';
 import { listeCle, restreindreSousPortee } from '../grammaire/collection-cle';
@@ -372,6 +373,8 @@ const doc = document(
     service: z.boolean().optional(),
     /** CRB 046 l.57, l.89 ; LDB 22 l.56, l.64 */
     aliment: z.literal(true).optional(),
+    /** SYL 16 l.72 */
+    lassitude: lassitudeDuVivreSchema.optional(),
     /** LDB 68 l.25, l.48 */
     licenceDeGuilde: z.literal(true).optional(),
     /** ADE II 04 l.34-36 */
@@ -506,6 +509,7 @@ const doc = document(
       hint: 'Marque un tarif de service (chambre, écurie…), pas un objet possédable',
     },
     aliment: { label: 'Aliment vendu au marché' },
+    lassitude: { label: 'Lassitude', hint: 'Mangé seul trop de jours de suite, ce vivre peut rendre malade' },
     licenceDeGuilde: {
       label: 'Licence de Guilde identifiée',
       hint: 'Licence dont la Guilde émettrice est identifiée',

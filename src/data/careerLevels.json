@@ -59614,6 +59614,302 @@
     }
   },
   {
+    "id": "contrebandier-terrestre-1",
+    "type": "careerLevels",
+    "label": "Porteur de nuit",
+    "labelF": "Porteuse de nuit",
+    "career": {
+      "id": "contrebandier-terrestre"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "soin-aux-animaux"
+      },
+      {
+        "id": "subornation"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "chevaucher",
+        "spec": "cheval"
+      },
+      {
+        "id": "discretion",
+        "choix": [
+          "rurale",
+          "urbaine"
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "criminel"
+      },
+      {
+        "id": "oeil-du-chasseur"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "regions-boisees"
+      },
+      {
+        "id": "infatigable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "mule",
+        "type": "creature"
+      },
+      {
+        "id": "grand-sac"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "masque"
+          },
+          {
+            "id": "echarpe"
+          }
+        ]
+      },
+      {
+        "id": "boite-a-amadou"
+      }
+    ],
+    "characteristics": [
+      "endurance",
+      "agilite",
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 2
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 141,
+      "note": "Salzenmund 72 l.19"
+    }
+  },
+  {
+    "id": "contrebandier-terrestre-2",
+    "type": "careerLevels",
+    "label": "Contrebandier terrestre",
+    "labelF": "Contrebandière terrestre",
+    "career": {
+      "id": "contrebandier-terrestre"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "charme"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "savoir",
+        "spec": "region"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "contrebandier"
+      }
+    ],
+    "talents": [
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "criminels"
+      },
+      {
+        "id": "sens-de-l-orientation"
+      },
+      {
+        "id": "tres-fort"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "baril",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "arme-simple"
+      },
+      {
+        "id": "veste-de-cuir"
+      },
+      {
+        "id": "charrette",
+        "type": "vehicle"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 3
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 141,
+      "note": "Salzenmund 72 l.27"
+    }
+  },
+  {
+    "id": "contrebandier-terrestre-3",
+    "type": "careerLevels",
+    "label": "Maître contrebandier terrestre",
+    "labelF": "Maîtresse contrebandière terrestre",
+    "career": {
+      "id": "contrebandier-terrestre"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "savoir",
+        "spec": "loi"
+      },
+      {
+        "id": "savoir",
+        "spec": "itineraires"
+      }
+    ],
+    "talents": [
+      {
+        "id": "suborneur"
+      },
+      {
+        "id": "sans-peur",
+        "spec": "patrouilleurs-routiers"
+      },
+      {
+        "id": "voyageur-aguerri"
+      },
+      {
+        "id": "bonnes-jambes"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "cheval-de-trait",
+        "type": "creature"
+      },
+      {
+        "id": "chariot-moyen",
+        "type": "vehicle",
+        "label": "Chariot à double fond"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 5
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 141,
+      "note": "Salzenmund 72 l.35"
+    }
+  },
+  {
+    "id": "contrebandier-terrestre-4",
+    "type": "careerLevels",
+    "label": "Roi des contrebandiers terrestres",
+    "labelF": "Reine des contrebandiers terrestres",
+    "career": {
+      "id": "contrebandier-terrestre"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "commandement"
+      }
+    ],
+    "talents": [
+      {
+        "id": "caid"
+      },
+      {
+        "id": "perspicace"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "montagnes"
+      },
+      {
+        "id": "costaud"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "necessaire-de-deguisement"
+      },
+      {
+        "label": "Réseau de contrebandiers terrestres",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "intelligence"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 141,
+      "note": "Salzenmund 72 l.43"
+    }
+  },
+  {
     "id": "garde-maritime-1",
     "type": "careerLevels",
     "label": "Veilleur des mers",

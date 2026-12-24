@@ -61,7 +61,8 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **SWC** | *Sea Wardens of Cothique* — **VO** (#5400) | `Sea Wardens of Cothique/` | char de guerre en combat ; bestiaire d'Ulthuan |
 | **TAV** | *Taverns of the Old World* — **VO** (#5400) | `Taverns of the Old World/` | générateur de taverne |
 | **HOW** | *Hirelings of the Old World* — **VO** (#5400) | `Hirelings of the Old World/` | Activité confiée à un mercenaire, tarifs, profils |
-| **GMB** | *GM Screen Booklet* — **VO** (#5400) | `GM Screen Booklet/` | Statut d'un lieu, mort héroïque, Motivations |
+| **GMB** | *GM Screen Booklet* — **VO** (#5400) | `GM Screen Booklet/` | Statut d'un lieu, mort héroïque, Motivations, événements de taverne, emplois, liens entre Personnages, Destinées |
+| **GMI** | *GM Screen Individual Pages* — **VO** (#5400) | `GM Screen Individual Pages/` | noms par race ; trait, Motivation, ambition et manie d'un Personnage |
 | **EW** | *The Emperor's Wrath* — **VO** (#5400) | `The Emperor's Wrath/` | tank à vapeur |
 | **SYL** | *Sylvania: The Cursed County* — **VO** (#5400) | `Sylvania - The Cursed County/` | donnée seule : créatures, armes, bateaux, tables de voyage |
 | **FOH** | *Forest of Hate* — **VO** (#5400) | `Forest of Hate/` | donnée seule : créatures, herbes, maladie |

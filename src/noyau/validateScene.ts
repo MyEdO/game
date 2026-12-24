@@ -70,7 +70,7 @@ import { fauteDAppui, solDEtage, type FauteDAppui } from './monde/poseDuDecor';
 import { memoByRefDeps } from './monde/sceneMemo';
 import { sceneEnJeu } from './lisiere';
 import { dangersDeLaRoute, placeDeLAdversaire } from './bandeDeRencontre';
-import { perilDuJour } from './rencontresDeVoyage';
+import { perilDuJour, tableDuJourDuProfil } from './rencontresDeVoyage';
 import { MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import { allMusicDefs } from '../data/schemas/sons/musique';
 
@@ -129,10 +129,11 @@ export function architectureSelectionForWarning(warning: Warning): ArchitectureW
 }
 
 /** Un tirage de la route `route` de la carte `carte` peut-il tendre une embuscade : une rangée de ses tables d'Étape, ou de
- *  celles de son jour (`perilDuJour`). MyEdO/game#7502 */
+ *  celles de son jour, de son profil (`tableDuJourDuProfil`) ou du modèle (`perilDuJour`). MyEdO/game#7502 */
 function peutTomberDansUneEmbuscade(carte: WorldMap, route: WorldMap['routes'][number], cat: Catalogue): boolean {
-  const dEtape = profilDeVoyageDeLaRoute(carte, route.id, cat).tablesDEtape.flatMap((id) => entreeDe('effectTables', id, cat) ?? []);
-  const duJour = perilDuJour(MODELES_DE_PROGRESSION[coeurDeLaPartie(cat)].voyage, carte, route, cat)?.tables ?? [];
+  const { tablesDEtape = [], tablesDuJour } = profilDeVoyageDeLaRoute(carte, route.id, cat);
+  const dEtape = tablesDEtape.flatMap((id) => entreeDe('effectTables', id, cat) ?? []);
+  const duJour = tablesDuJour ? [tableDuJourDuProfil(carte, route, cat)?.table].filter((table) => table !== undefined) : perilDuJour(MODELES_DE_PROGRESSION[coeurDeLaPartie(cat)].voyage, carte, route, cat)?.tables ?? [];
   return [...dEtape, ...duJour].some((table) => table.entries.some((e) => e.consequence && flowPorteUneOp(e.consequence, (o) => o.op === 'embuscadeDeRoute')));
 }
 

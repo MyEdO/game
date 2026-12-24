@@ -247,13 +247,21 @@ function sourcesDesRegles(actor: Combatant, cat: Catalogue): TriggerSource[] {
     ? [{ effects: withSource(r.effects, { kind: 'regleOptionnelle', id: r.id }), cap: 1, key: `regle:${r.id}`, label: r.label }] : []));
 }
 
-/** La Motivation de `actor` : chaque acte où le jeu la reconnaît lui rend la Détermination de la règle `motivation`.
- *  LDB 17 l.81-83 */
+/** La Motivation de `actor` : chaque acte où le jeu la reconnaît lui rend la Détermination de la règle `motivation` ; ruineuse,
+ *  sous sa règle optionnelle, le joueur peut en prendre de plus contre de la Corruption, tant que sa réserve en a la place.
+ *  LDB 17 l.81-83 ; GMB 30 l.129-131 */
 function sourceDeLaMotivation(actor: Combatant, cat: Catalogue): TriggerSource[] {
   const m = actor.motivation && modeleDe(actor).motivation ? entreeDe('motivations', actor.motivation, cat) : undefined;
   if (!m) return [];
-  const { determination, uneFoisPar } = garanti(entreeDe('regles', 'motivation', cat)?.acteReconnu, 'motivation', 'Détermination d’un acte reconnu');
-  const flow = flowFromEffects<EffectOp>([{ type: 'ops', ops: [{ op: 'gainResource', resource: 'determination', amount: determination }] }]);
+  const reglage = entreeDe('regles', 'motivation', cat);
+  const { determination, uneFoisPar } = garanti(reglage?.acteReconnu, 'motivation', 'Détermination d’un acte reconnu');
+  const gain = flowFromEffects<EffectOp>([{ type: 'ops', ops: [{ op: 'gainResource', resource: 'determination', amount: determination }] }]);
+  const echange = m.ruineuse && regleActive('motivations-ruineuses', cat) && determinationDe(actor) + determination < resolveMax(actor, cat)
+    ? garanti(reglage?.acteRuineux, 'motivation', 'échange d’un acte ruineux') : undefined;
+  const flow: TriggeredEffect['flow'] = echange ? { kind: 'sequence', etapes: [gain, {
+    kind: 'choix', auJoueur: true, invite: tr('eff.motivationRuineuse', { ...echange }), non: EMPTY_FLOW,
+    oui: flowFromEffects<EffectOp>([{ type: 'ops', ops: [{ op: 'gainResource', resource: 'determination', amount: echange.determination }, { op: 'corruption', amount: echange.corruption }] }]),
+  }] } : gain;
   return [{
     key: `motivation:${m.id}`, cap: 1, label: m.label,
     effects: withSource(m.reconnue.map(({ id, trigger, test, parLieu }) => ({ trigger, on: 'soi', flow, acte: { cle: `${m.id}/${id}`, uneFoisPar, test, parLieu } })), { kind: 'motivation', id: m.id }),

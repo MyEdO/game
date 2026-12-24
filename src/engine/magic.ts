@@ -43,7 +43,7 @@ import {
   drCompte,
 } from './tests';
 import { getTestPolicy } from './testPolicy';
-import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { porteeDuContact, type SortDeContact } from './sortDeContact';
@@ -232,11 +232,9 @@ export function hasTalent(c: Combatant, talentId: string, cat: Catalogue = catal
   return effectiveTalents(c, cat).some((t) => t.talentId === talentId && (t.times ?? 1) >= 1);
 }
 
-/** Test de la famille Incantation : sa Compétence, et si la Caractéristique d'incantation que porte un Trait du
- *  lanceur la remplace (`TraitCapabilities.castingChar`). ADE II 2 l.771 */
+/** Test de la famille Incantation, par sa Compétence. */
 export interface TestDIncantation {
   skill: RefDesignee;
-  caracDuLanceur?: true;
 }
 
 /** Les Compétences qui jettent la magie : Prière, Langue (Magick), Focalisation. */
@@ -258,7 +256,7 @@ export interface CastInfo extends TestDIncantation {
 
 /** Le Test d'Incantation arcanique, Langue (Magick) (LDB 46 l.22-24) — aussi celui de la Dissipation. */
 export function incantationArcane(): CastInfo {
-  return { skill: { id: 'langue', spec: 'magick' }, requireNI: true, caracDuLanceur: true };
+  return { skill: { id: 'langue', spec: 'magick' }, requireNI: true };
 }
 
 /** Le sort relève-t-il d'une Prière (Bénédiction/Miracle) ? Discriminant UNIQUE : la `family`
@@ -359,7 +357,7 @@ function allCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
  *  maladroite −10 »…), ceux qui ne visent qu'un sort ouvert (`sort: 'ouvert'`, Lustria 87 l.143) quand un effet
  *  `sortOuvert` l'ouvre, et le modificateur de cet effet quand le porteur le connaît hors de lui (Lustria 86 l.82). */
 export function castPenaltyMod(c: Combatant, skill: CompetenceDeMagie, sort?: string, cat: Catalogue = catalogueDuProcessus()): number {
-  const ouverts = sort === undefined ? [] : sortsOuverts(c).filter((o) => o.spell === sort);
+  const ouverts = sort === undefined ? [] : sortsOuverts(c, cat).filter((o) => o.spell === sort);
   let m = 0;
   for (const p of allCastPenalties(c, cat)) if (penaltyMatches(p, skill) && p.mod != null && (!p.sort || ouverts.length)) m += p.mod;
   if (sort !== undefined && ouverts.length && sortsConnus(c, cat).includes(sort)) for (const o of ouverts) m += o.mod ?? 0;
@@ -399,19 +397,26 @@ export function prayerBannedOn(target: Combatant, caster: Combatant, spell: Spel
   return !!dieu && effetsAgissants(target).some((e) => e.deityBan === dieu);
 }
 
-/** CULTE du prêtre : la spécialisation de son Talent de Prière (Béni (Sigmar) / Invocation (Sigmar)),
+/** CULTE du prêtre : la spécialisation de son Talent ou de son Trait de Prière (Béni (Sigmar) / Invocation (Sigmar)),
  *  lue en DONNÉE via `castingKind` (aucun name-match). `undefined` si non spécialisé / pas prêtre. */
 export function priestCult(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  for (const { def, ctx } of featuresOf(c, cat)) {
-    if ((def.castingKind === 'beni' || def.castingKind === 'invocation') && ctx.spec) return ctx.spec;
-  }
-  return undefined;
+  return sourcesDePriere(c, cat).find((s) => s.dieu)?.dieu;
+}
+
+/** Ce qui ouvre au porteur les Prières d'une famille, et sa divinité : ses Talents (`featuresOf`), puis ses Traits Béni et
+ *  Miracles. LDB 10 l.109, l.625 ; LDB 85 l.53-55, l.231-233 */
+function sourcesDePriere(c: Combatant, cat: Catalogue): { famille: 'beni' | 'invocation'; dieu?: string }[] {
+  const portees = [
+    ...featuresOf(c, cat).map(({ def, ctx }) => ({ famille: def.castingKind, dieu: ctx.spec })),
+    ...(c.traits ?? []).map((t) => ({ famille: entreeDe('traits', t.id, cat)?.capabilities?.castingKind, dieu: t.arg })),
+  ];
+  return portees.flatMap(({ famille, dieu }) => (famille === 'beni' || famille === 'invocation' ? [{ famille, dieu }] : []));
 }
 
 /** La divinité sous laquelle `c` prie le sort `spellId` : celle de l'effet `sortOuvert` qui le lui ouvre, sinon son
  *  culte (`priestCult`). Lustria 86 l.82 ; LDB 40 l.64 ; #6733 */
 export function diviniteDeLaPriere(c: Combatant, spellId: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  return sortsOuverts(c).find((o) => o.spell === spellId && o.dieu)?.dieu ?? priestCult(c, cat);
+  return sortsOuverts(c, cat).find((o) => o.spell === spellId && o.dieu)?.dieu ?? priestCult(c, cat);
 }
 
 /** Compétences associées à la divinité `dieu` (`GodData.associatedSkills`, liste maison du culte) ; vide sans divinité
@@ -432,25 +437,26 @@ export function prayerSinLock(c: Combatant, spell: SpellLike, cat: Catalogue = c
   return cult && threshold != null && (c.sinPoints ?? 0) >= threshold ? { family: fam, threshold, cult } : null;
 }
 
-/** Talent de la famille de la Prière tentée que le porteur ne possède pas (`featuresOf`, porte de
- *  possession : un Talent suspendu y manque), sinon null ; un effet `sortOuvert` de cette Prière en tient lieu.
+/** Talent de la famille de la Prière tentée que le porteur ne possède pas (`sourcesDePriere`, porte de
+ *  possession : un Talent suspendu y manque), sinon null ; un `sortOuvert` de cette Prière en tient lieu.
  *  LDB 10 l.109, l.625 ; Lustria 86 l.82 */
 export function prayerTalentMissing(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): 'beni' | 'invocation' | null {
   const fam = spell.family;
   if (fam !== 'beni' && fam !== 'invocation') return null;
-  if (sortsOuverts(c).some((o) => o.spell === spell.id)) return null;
-  return featuresOf(c, cat).some(({ def }) => def.castingKind === fam) ? null : fam;
+  if (sortsOuverts(c, cat).some((o) => o.spell === spell.id)) return null;
+  return sourcesDePriere(c, cat).some((s) => s.famille === fam) ? null : fam;
 }
 
 /**
  * Caractéristique d'un Test d'incantation — POINT UNIQUE, lu par la valeur du Test (`castingValue`)
  * comme par le plafond de Soutien (LDB 12 l.198). Carac d'instance (data-driven, `skills.ts`) sinon
- * celle de `skills.json`. Surcharge par un Trait du lanceur quand le Test la déclare (`caracDuLanceur`) :
- * capacité `castingChar` du Trait, aucun sniff d'espèce. ADE II 2 l.771
+ * celle de `skills.json`. Surcharge par un Trait du lanceur : capacité `castingChar`, au Test de sa `castingSkill`,
+ * aucun sniff d'espèce. ADE II 2 l.771 ; Salzenmund 59 l.95
  */
 export function castingCharKey(c: Combatant, test: TestDIncantation, cat: Catalogue = catalogueDuProcessus()): CharKey {
-  const duTrait = test.caracDuLanceur ? (c.traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.castingChar).find((k) => k !== undefined) : undefined;
-  return duTrait ?? effectiveSkillCharKey(c, { skill: test.skill }, undefined, cat);
+  const duTrait = (c.traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities)
+    .find((k) => k?.castingChar && (!k.castingSkill || refCouvre(k.castingSkill, test.skill)));
+  return duTrait?.castingChar ?? effectiveSkillCharKey(c, { skill: test.skill }, undefined, cat);
 }
 
 /** Le contexte et le Domaine d'un lancement (`testDuLancement`), que lisent les modificateurs de son Test. HEPG 16 l.42 */
@@ -483,7 +489,7 @@ function valeurDuTestDeMagie(c: Combatant, test: TestDIncantation & PorteeDuLanc
 /** Valeur TESTÉE d'une incantation (Prière, Langue (Magick)) : celle du Test de magie, sous le contexte et le
  *  Domaine du lancement (`testDuLancement`), et, EN COMBAT, l'Avantage.
  *  LDB 46 l.125 */
-export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'caracDuLanceur' | 'sort'> & PorteeDuLancement, cat: Catalogue = catalogueDuProcessus()): number {
+export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'sort'> & PorteeDuLancement, cat: Catalogue = catalogueDuProcessus()): number {
   return valeurDuTestDeMagie(c, test, cat) + (advantageModLine(c, cat)?.value ?? 0);
 }
 
@@ -687,11 +693,13 @@ export function sourcesDeFocalisation(c: Combatant, spell: SpellLike, lieu: Para
 }
 
 /** Le lanceur peut-il tenter le Test de Compétence d'incantation `skill` : il la possède (`possesses`), ou il porte le
- *  Trait « Lanceur de Sorts », dont le Test se fait sur la Caractéristique seule (`castingValue`). Le Trait vaut aussi
+ *  Trait « Lanceur de Sorts », ou un Trait de Prière au Test de sa `castingSkill` : le Test se fait sur la Caractéristique
+ *  seule (`castingValue`). Le Trait « Lanceur de Sorts » vaut aussi
  *  Langue (Magick) pour dissiper : https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717.
  *  LDB 09 l.30 ; LDB 85 l.205-207 ; LDB 76 l.9 ; LDB 46 l.156 */
 export function knowsCastingSkill(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return possesses(c, skill, cat) || traitCapability(c.traits, 'spellcaster', cat);
+  return possesses(c, skill, cat) || traitCapability(c.traits, 'spellcaster', cat)
+    || (c.traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities).some((k) => k?.castingKind && k.castingSkill && refCouvre(k.castingSkill, skill));
 }
 
 /**

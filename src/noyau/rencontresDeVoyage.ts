@@ -34,6 +34,7 @@ import {
   type MapRoute,
   type WorldMap,
 } from './worldMap';
+import { milieuxAuSite } from './milieuxDeLaCarte';
 import { trouveDans } from '../engine/milieux';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { jetSurfaced } from './sieges';
@@ -140,22 +141,45 @@ export function perilDuJour({ tablesDuJour, cadence }: ModeleDeProgression['voya
   return Number.isInteger(face) && face >= 1 && face <= facesDuDe(de) && tables.length ? { de, face, tables } : undefined;
 }
 
-/** Le dé du jour sur la route `route`, sous le modèle du héros référent (`perilDuJour`) ; aucun sous la règle des
- *  Étapes quand le profil de voyage de la route a le sien (`cadence`). LSS 37 l.7 */
-export function deDeRencontreDuJour(get: Get, route: MapRoute, id: string): BuiltCascadeStep | undefined {
-  const { party, catalogue, worldMap } = get();
+/** La table que le profil de voyage de la route `route` tire chaque jour (`tablesDuJour`) : la première dont le lieu est
+ *  l'un des milieux du jour, la rivière, ceux du site hors-piste, ceux de toute route sinon. SYL 09 l.51-55, l.130 ;
+ *  SYL 10 l.25 ; SYL 11 l.29 */
+export function tableDuJourDuProfil(carte: WorldMap | null | undefined, route: MapRoute, cat: Catalogue): { table: TableDeRencontre; tirages: number; sansMarcher?: number } | undefined {
+  const { tablesDuJour = [], milieuxDesRoutes } = profilDeVoyageDeLaRoute(carte, route.id, cat);
+  const lieu = lieuDeLaRoute(route, cat);
+  const milieux = lieu === 'riviere' ? [lieu] : route.horsPiste ? milieuxAuSite(carte, { route: route.id }, cat) : milieuxDesRoutes;
+  for (const { table: { id }, ...tirage } of tablesDuJour) {
+    const table = garanti(entreeDe('effectTables', id, cat), id, 'table du jour');
+    if (!table.lieu || trouveDans(milieux, [table.lieu.id], cat)) return { table, ...tirage };
+  }
+  return undefined;
+}
+
+/** Les rencontres du jour sur la route `route` : les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
+ *  sinon le dé du jour du modèle du héros référent (`perilDuJour`) ; aucune sous la règle des Étapes quand ce profil a le
+ *  sien (`cadence`). LSS 37 l.7 */
+export function rencontresDuJour(get: Get, route: MapRoute, id: string): BuiltCascadeStep[] {
+  const { party, catalogue, worldMap, travelPlan } = get();
   const referent = party.find((h) => !h.dead);
-  if (!referent) return undefined;
-  if (regle('voyage-etapes', catalogue) && profilDeVoyageDeLaRoute(worldMap, route.id, catalogue).cadence) return undefined;
+  if (!referent) return [];
+  const profil = profilDeVoyageDeLaRoute(worldMap, route.id, catalogue);
+  if (regle('voyage-etapes', catalogue) && profil.cadence) return [];
+  if (profil.tablesDuJour) {
+    const duJour = tableDuJourDuProfil(worldMap, route, catalogue);
+    if (!duJour) return [];
+    const n = travelPlan && travelPlan.mode !== 'pied' && duJour.sansMarcher !== undefined ? duJour.sansMarcher : duJour.tirages;
+    return Array.from({ length: n }, (_, i) => etapeDeRencontre(get, 'groupe', [duJour.table], `${id}-${i}`)).filter((e) => e !== undefined);
+  }
   const peril = perilDuJour(modeleDe(referent).voyage, worldMap, route, catalogue);
-  if (!peril) return undefined;
+  if (!peril) return [];
   const { de, face, tables } = peril;
-  return tableStep({
+  const etape = tableStep({
     id, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDuJour'),
     table: { tableId: tableDuDeDuJour(de, face) },
     stake: stakeRef('voyage', ENJEU_DU_JOUR, { values: { seuil: face } }, catalogue),
     meta: { enjeu: ENJEU_DU_JOUR, survenue: SURVENUE, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: `${id}-table` },
   });
+  return etape ? [etape] : [];
 }
 
 /** Le ton d'un événement de rencontre, par la catégorie de sa table ; neutre sans elle. EDOC 08 l.186-233 */

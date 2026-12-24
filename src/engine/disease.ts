@@ -200,6 +200,8 @@ export interface RegimeDeBord {
   minutesAuFrais?: number;
   /** Jours sans vivre frais, à terre comme en mer, remis à 0 par un vivre frais mangé (`noterLeRepas`). */
   joursSansVivreFrais: number;
+  /** Le vivre qui lasse (`lassitude`) mangé seul ces derniers jours, et depuis combien de jours de suite (`noterLeRepas`). SYL 16 l.72 */
+  vivreSeul?: { vivre: Id<'trapping'>; jours: number };
   /** Jours de soupe de chou fermenté mangée depuis le dernier vivre frais ou le dernier Test de scorbut. */
   joursDeSoupe: number;
 }

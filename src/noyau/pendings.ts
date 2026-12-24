@@ -650,6 +650,10 @@ export interface PendingCorruption extends Partial<CibleMesuree>, Pick<PendingBa
   /** EXPOSITION : Difficulté imprimée par la source (op `corruptionExposure.difficulty`, ZI 13 l.197), qui
    *  survit au choix de la nature ; absente, celle du Test de `influences-corruptrices`. */
   difficulteFixee?: Difficulty;
+  /** EXPOSITION : les Points en plus que coûte un échec (op `corruptionExposure.surEchec`). Salzenmund 24 l.28 */
+  surEchec?: number;
+  /** La mutation qu'impose l'échec du Test de seuil (op `corruptionExposure.mutation`). SYL 35 l.97 */
+  mutation?: Id<'mutation'>;
   /** Alignement de la SOURCE (Puissance du Chaos) posé par l'éditeur de niveau → table EDOC à tirer
    *  si une mutation survient (sinon la règle globale décide). Voyage exposition → seuil → mutation. */
   align?: import('../engine/corruption').ChaosAlign;
@@ -1199,6 +1203,8 @@ export interface PendingRenounce {
   testTarget: number;
   /** Alignement de la source (cf. PendingCorruption.align) — table EDOC si la mutation est subie. */
   align?: import('../engine/corruption').ChaosAlign;
+  /** Cf. `PendingCorruption.mutation`. */
+  mutation?: Id<'mutation'>;
 }
 /** Le choix d'un défenseur qui a obtenu un Critique en parant avec une arme Piège-lame face à une arme à lame : le Coup
  *  Critique, ou piéger la lame. LDB 62 l.278-280 ; LDB 14 l.3 ; CRB 086 l.270-272 */
@@ -1498,8 +1504,8 @@ export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
  *  jeteur que cet aidant assiste (`assiste`), sans pouvoir contrer lui-même. LDB 46 l.156, l.162 ; ADE3 71 l.11 */
 export interface DeclarationDeContreSort { id: string; choix?: CounterDeclaration; soutient?: string }
 
-/** Un gain de Corruption en suspens de sa parade : ses Points, sa Puissance ; `aggravee`, l'échec y ajoute ses DR. HEPG 48 l.33 */
-export interface GainPare { n: number; align?: import('../engine/corruption').ChaosAlign; aggravee?: true }
+/** Un gain de Corruption en suspens de sa parade : ses Points, sa Puissance, la mutation qu'il impose ; `aggravee`, l'échec y ajoute ses DR. HEPG 48 l.33 */
+export interface GainPare { n: number; align?: import('../engine/corruption').ChaosAlign; mutation?: Id<'mutation'>; aggravee?: true }
 
 /** Une chute volontaire en cours de déclaration, posée par `franchirLArete` : la case `to` et la hauteur `metres` du
  *  saut (`planFranchissement`), la hauteur `suspendu` de qui se suspend d'abord, l'allège franchie, qui l'a ouverte, et
@@ -1870,6 +1876,8 @@ export type Cloture =
   | { verbe: 'terminerLInterlude'; suite: import('./interludeFlow').SuiteDuReposDInterlude }
   /** La fin de la Panne de Vapeur `panneId` que seul un Critique de coque faisait attendre (`seaVoyageFlow.ts`). MDG 12 l.349-352 */
   | { verbe: 'cloreLaPanne'; panneId: string }
+  /** Le héros `heroId`, tel que la partie vient de l'écrire, porté au roster de l'hôte (`plateforme.persisterLeHeros`). */
+  | { verbe: 'persisterLeHeros'; heroId: string }
   /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`seaVoyageFlow.ts`). MDG 15 l.21-37 */
   | { verbe: 'acheverLeVoyageRapide' }
   /** La nuit en mer après les dés de l'infestation (`seaVoyageFlow.ts`). MDG 15 l.145 */
@@ -2571,6 +2579,8 @@ export interface CascadeDeTirage {
   /** UNITÉ du total, pour la rangée qui le montre (« m », « jours », « Blessures ») — AFFICHAGE pur :
    *  aucune logique ne la lit. Absente = le total se lit nu. */
   unite?: string;
+  /** Seul le siège MJ voit ce que le dé a donné. MyEdO/game#7472 */
+  auMJ?: true;
 }
 
 /** LE DÉ NU comme déclaration d'ÉTAPE : le tirage, plus SA lecture — ici la plus pauvre, aucune (le
@@ -2590,8 +2600,6 @@ export interface CascadeDeDecl extends CascadeDeTirage {
   /** LECTURE DÉ PAR DÉ d'un lot (« lancez 1d100 pour chaque membre d'équipage », MDG 14 l.187-202) : chaque dé de `spec`
    *  se compare à ce nombre, et le total compte ceux qui ne le dépassent pas (`CascadeDeResult.rangs`). */
   chacunSous?: number;
-  /** Seul le siège MJ voit ce que le dé a donné. MyEdO/game#7472 */
-  auMJ?: true;
 }
 
 /** Issue d'un dé NU (posée par `roulerDe`) : le dé NATUREL (celui qu'un siège pose, celui que la

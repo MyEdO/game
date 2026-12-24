@@ -106,6 +106,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['dresse-rapporteur', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (rapport)'],
   ['dresse-revenir-a-la-maison', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (retour au bercail)'],
   ['dresse-trait', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (animal de trait, LDB 85 l.118)'],
+  ['condamnation', 'Salzenmund 59 l.95 : `sortOuvert` (`sortsOuverts`) et `castingChar` sur la Prière (`castingCharKey`)'],
   // Disciplines de chasse (DSLF 126 l.45-59, DSLF 127 l.33-41) : apprises par l’Activité Dressage à leur Difficulté (`disciplineDeChasse`, `ciblesDeDressage`, `voiesDuTest`).
   ['dresse-creuser', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (creuser sur ordre)'],
   ['dresse-au-pied', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (rappel au pied)'],

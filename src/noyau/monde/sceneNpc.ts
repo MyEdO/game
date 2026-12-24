@@ -136,6 +136,7 @@ function fiche(
   const nom = nomDEntite(ent, presetDe, cat);
   if (nom) c.label = nom;
   if (ent.faction) c.faction = ent.faction.id;
+  if (ent.tirage) c.tirages = [ent.tirage];
   if (ent.station) c.station = ent.station.id;
   if (ent.important) c.important = true; // LDB 18 l.46
   const individu = individuDeRace(ent, cat);

@@ -332,7 +332,7 @@ export function eligibleTalent(c: Combatant, spell: SpellData, cat: Catalogue = 
 /** Le Talent suspendu (`suppressTalents`) sans lequel rien n'ouvre `spell` à `c`, sinon `null` ; un effet `sortOuvert` en
  *  tient lieu. CRB 070 l.193 */
 export function talentSuspenduDuSort(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): string | null {
-  if (eligibleTalent(c, spell, cat) || sortsOuverts(c).some((o) => o.spell === spell.id)) return null;
+  if (eligibleTalent(c, spell, cat) || sortsOuverts(c, cat).some((o) => o.spell === spell.id)) return null;
   const sansSuspension = { ...c, activeEffects: c.activeEffects?.filter((e) => !e.suppressedSource) };
   return eligibleTalent(sansSuspension, spell, cat)?.talentId ?? null;
 }

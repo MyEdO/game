@@ -74,23 +74,23 @@ import {
   chavirageDe, navigationFluviale, type RiverPerilDef,
 } from '../engine/riverNavigation';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
-import { type Combatant, type ContexteDeTest, type Difficulty, type NavalTraitRef, type VehicleData } from '../engine/types';
+import { type Combatant, type ContexteDeTest, type Difficulty, type LigneDeDR, type NavalTraitRef, type VehicleData } from '../engine/types';
 import { accueilDuMonde, jouerLaJournee, pushStep, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import {
   composeRollLabel,
-  idDansLaSequence,
   monoStep,
   choiceStep,
   dieStep,
   displayStep,
+  idDansLaSequence,
   pousseSi,
   tableStep,
   testeurDOffice,
   worldStep,
   type GroupeDuTest,
 } from './rollSeam';
-import { deDeRencontreDuJour } from './rencontresDeVoyage';
+import { rencontresDuJour } from './rencontresDeVoyage';
 import type { BuiltCascadeStep } from './stepBrand';
 import { equipageApte } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -106,12 +106,15 @@ import {
   propulsionAvarieeDuNavire,
   type PropulsionEnVigueur,
   opsDuCritiqueDeNavire,
+  navigationSousSesEtats,
 } from '../engine/shipCritical';
 import { ouvrirLesCritiques, type FileDeCritiques } from './critiqueDeNavire';
 import { etapeDuVentVariable, forceDuJour } from './ventVariable';
 import { stepDetail, stepPrecision } from './rollSeam';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
 import { nomDe } from '../engine/nom';
 import { talentQuiDispense } from '../engine/talentsPossedes';
 import { conditionsTenues } from './soldeDuJet';
@@ -183,6 +186,8 @@ export interface RiverDayContext {
   louvoyage?: boolean;
   /** Personne ne peut tenter la Navigation du jour. LDB 09 l.30 */
   sansBarreur?: true;
+  /** Le héros qui a tenu la Navigation du jour. MSRC 7 l.136 */
+  timonier?: string;
   /** Gréement ou avirons brisés sans personne pour les réparer. MSRC 7 l.78-82 */
   sansReparateur?: true;
 }
@@ -236,9 +241,12 @@ export function coqueDeDescente(
 /** Vitesse de la descente ; propulsion bloquée, la vitesse normale dont la dérive se compte (`riverDriftKm`).
  *  MSRC 07 l.38, l.41, l.172-178 ; LDB 51 l.178 ; MDG 12 l.293 ; MDG 13 l.710-718, l.751-756 ; MSRC 12 l.21. */
 export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  const { mMod } = navigationSousSesEtats(coque, cat);
+  const pose = route.speed?.[mode];
+  if (pose !== undefined) return Math.max(0, pose + mMod);
   const { m, avarie } = riverPropulsion(coque, cat);
-  const normale = m + navalMoveMod(hullNavalTraits(coque, cat), cat);
-  return route.speed?.[mode] ?? (avarie.bloque ? Math.max(0, normale) : mApresAvarie(normale, avarie));
+  const normale = m + mMod + navalMoveMod(hullNavalTraits(coque, cat), cat);
+  return avarie.bloque ? Math.max(0, normale) : mApresAvarie(normale, avarie);
 }
 
 export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu, route: MapRoute, mode: TravelMode, opts: { cadence?: VoyageCadence } = {}): TravelPlan | null {
@@ -282,8 +290,13 @@ export function accosterLeTrajet(get: Get, set: Set, to: MapPlace, jours: Travel
   const { travelPlan, vessel, catalogue } = get();
   const plan = garanti(travelPlan, to.id, 'trajet qui accoste');
   const accoste = vessel && procedureDeLaVoie(premiereVoie(vessel.vehicleId, catalogue), catalogue) === eaux && estLeNavireDeCampagne(plan.vehicle, vessel);
-  set({ travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime), ...(accoste ? { vessel: { ...vessel, escale: to.id } } : {}) });
-  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux })]);
+  const nettoyes = accoste && to.amarrage ? vessel.etatsJusquAuNettoyage ?? [] : [];
+  const nettoyage = nettoyes.flatMap((etat) => retirerLEtat(plan.vehicle!, etat, 'tous', catalogue, { libelle: t('fleuve.nettoyageDeLaCoque') }));
+  set({
+    travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime),
+    ...(accoste ? { vessel: { ...vessel, escale: to.id, ...(nettoyes.length ? { etatsJusquAuNettoyage: undefined } : {}) } } : {}),
+  });
+  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux }), ...nettoyage]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   arriverAuLieu(get, set, to);
 }
@@ -379,18 +392,31 @@ function etatDuBateau(get: Get, set: Set, geste: (coque: Combatant, cat: Catalog
 }
 
 /** Le bateau du trajet a coulé. MSRC 07 l.40, l.103 */
-const aCoule = (get: Get): boolean => !!get().travelPlan?.vehicle && hasCondition(get().travelPlan!.vehicle!, NAUFRAGE, get().catalogue);
+export const aCoule = (s: Pick<Jeu, 'travelPlan'> & Partial<CatalogueDeLaPartie>): boolean => !!s.travelPlan?.vehicle && hasCondition(s.travelPlan.vehicle, NAUFRAGE, catalogueDu(s));
+
+/** Ce qui pénalise la barre du jour : le bateau dérive, sous son vent ou son État, ou il est hors de contrôle. MSRC 07 l.38, l.41 */
+function navigationDuJour(get: Get): { navDerive: boolean; navHorsDeControle: boolean } {
+  const { travelPlan, catalogue } = get();
+  const { river, vehicle } = garanti(travelPlan, 'river', 'descente en cours');
+  const coque = garanti(vehicle, 'river', 'bateau de la descente');
+  const vent = ventDuJour(garanti(river, 'river', 'descente en cours'));
+  return {
+    navDerive: !!riverWindEffect(vent.force, vent.direction, catalogue).derive || hasCondition(coque, DERIVE, catalogue) || riverPropulsion(coque, catalogue).avarie.bloque,
+    navHorsDeControle: hasCondition(coque, HORS_DE_CONTROLE, catalogue),
+  };
+}
 
 /** Une étape du Test de Navigation (`barreDuJour`), à la Difficulté `difficulty` et aux modificateurs `surLaCible` :
  *  qui tient la barre se désigne sur l'étape (régime de groupe de `monoStep`) ; `undefined` si personne ne peut tenter.
  *  MSRC 7 l.13-15 */
 function etapeDeBarre(
-  get: Get, spec: { id: string; kind: GenreDEtape; label: PlayerText; icon: IconId; difficulty: Difficulty; stake: StakeRef; surLaCible?: ModLine[]; contexte?: ContexteDeTest; meta?: CascadeStepMeta },
+  get: Get, spec: { id: string; kind: GenreDEtape; label: PlayerText; icon: IconId; difficulty: Difficulty; stake: StakeRef; surLaCible?: ModLine[]; surLeDR?: LigneDeDR[]; contexte?: ContexteDeTest; meta?: CascadeStepMeta },
 ): BuiltCascadeStep | undefined {
-  const { surLaCible, ...etape } = spec;
+  const { surLaCible, surLeDR = [], ...etape } = spec;
   const { test, groupe } = barreDuJour(get);
-  const { catalogue } = get();
-  return monoStep({ ...etape, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => drDuSavoirFluvial(barreur, catalogue), whenHolds: conditionsTenues(get()) } }, catalogue);
+  const { catalogue, travelPlan } = get();
+  const desEtats = navigationSousSesEtats(garanti(travelPlan?.vehicle, spec.id, 'bateau de la descente'), catalogue).surLeDR;
+  return monoStep({ ...etape, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
 }
 
 /** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
@@ -455,12 +481,12 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   // MSRC 7 l.99 ; MDG 13 l.473
   if (hasCondition(coque, ECHOUE, catalogue)) {
     pousseSi(steps, etapeDeRenflouage(get, `fleuve-jour-${river.daysAfloat}`));
-    pousseSi(steps, deDeRencontreDuJour(get, route, 'fleuve-rencontre'));
+    steps.push(...rencontresDuJour(get, route, 'fleuve-rencontre'));
     return { steps, log: logs };
   }
 
   // MSRC 07 l.13/15/38/41
-  const navDerive = !!eff.derive || derivant || avarie.bloque;
+  const { navDerive } = navigationDuJour(get);
   const navigation = etapeDeBarre(get, {
     id: 'fleuve-navigation', kind: 'fleuveNavigation', label: composeRollLabel(undefined, t('step.navigation'), { skill: competence }, catalogue),
     icon: 'voyage/navire-a-voile', difficulty: navBaseDifficulty(catalogue), surLaCible: navPenaltyMods({ derive: navDerive, horsDeControle }, catalogue),
@@ -502,14 +528,14 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
     if (!peril) continue;
     const commun = {
       id: `river-peril-${i}`, kind: 'fleuveTestDePeril' as const, icon: 'interface/attention' as const, label: dataLabel(peril.label),
-      meta: { perilId: spawn.perilId, chancePct: spawn.chancePct, navDerive, navHorsDeControle: horsDeControle },
+      meta: { perilId: spawn.perilId, chancePct: spawn.chancePct, ...navigationDuJour(get) },
     };
     // La chance du péril est un dé de monde : c'est le fleuve qui vérifie (étape MONDE, routée au siège MJ).
     steps.push(displayStep({ ...commun, worldOwner: true }));
   }
 
   // LDB 51 l.208 ; CRB 076 l.183
-  pousseSi(steps, deDeRencontreDuJour(get, route, 'fleuve-rencontre'));
+  steps.push(...rencontresDuJour(get, route, 'fleuve-rencontre'));
 
   return { steps, log: logs };
 }
@@ -538,7 +564,7 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
   if (!trajet) { set({ travelPlan: null }); return; }
   const { route } = trajet;
 
-  const sunk = aCoule(get);
+  const sunk = aCoule(get());
   const echoue = hasCondition(plan.vehicle!, ECHOUE, catalogue);
   const baseKm = ctx?.baseKm ?? 0;
   const kmDay = sunk || echoue ? 0
@@ -577,7 +603,7 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
   }
 
   set({ travelPlan: { ...plan, river: { ...river, pendingFinish: undefined } } });
-  if (aCoule(get)) return cloreLeNaufrage(get, set);
+  if (aCoule(get())) return cloreLeNaufrage(get, set);
   if (plan.km - plan.kmDone < 1e-9) { accosterLeTrajet(get, set, to, [jour], 'fleuve'); return; }
 
   // MDG 03 l.71
@@ -717,11 +743,16 @@ function heurterLePeril(
   get: Get, set: Set, peril: RiverPerilDef & Required<Pick<RiverPerilDef, 'onHit'>>, idPrefix: string, j: EntreeDuJournal[],
 ): BuiltCascadeStep[] {
   const { hullDamage, holeChancePct, echouageChancePct } = peril.onHit;
-  j.push(...damageVesselHull(get, set, get().travelPlan!.vehicle!, hullDamage, { label: peril.label }));
-  const chance = (kind: typeof CHANCE_DE_BRECHE | typeof CHANCE_D_ECHOUAGE, cible: number | undefined, risque: PlayerText): BuiltCascadeStep[] =>
-    (cible === undefined ? [] : [desDuMonde(`${idPrefix}-${kind}`, kind, stepDetail(dataLabel(peril.label), risque), cible)]);
-  return [...chance(CHANCE_DE_BRECHE, holeChancePct, t('step.coquePercee')), ...chance(CHANCE_D_ECHOUAGE, echouageChancePct, t('step.echouage'))];
+  j.push(...damageVesselHull(get, set, get().travelPlan!.vehicle!, hullDamage, { label: peril.label }, true));
+  return [
+    ...(holeChancePct === undefined ? [] : [desDuMonde(`${idPrefix}-${CHANCE_DE_BRECHE}`, CHANCE_DE_BRECHE, stepDetail(dataLabel(peril.label), t('step.coquePercee')), holeChancePct)]),
+    ...(echouageChancePct === undefined ? [] : [chanceDEchouage(idPrefix, peril, echouageChancePct)]),
+  ];
 }
+
+/** Le d100 du monde qui dit si le péril `peril`, heurté, échoue le bateau. MSRC 7 l.140 ; SYL 09 l.138 */
+const chanceDEchouage = (idPrefix: string, peril: RiverPerilDef, cible: number): BuiltCascadeStep =>
+  desDuMonde(`${idPrefix}-${CHANCE_D_ECHOUAGE}`, CHANCE_D_ECHOUAGE, stepDetail(dataLabel(peril.label), t('step.echouage')), cible);
 
 /** Le d100 du monde qui dit si le risque `label`, de `cible` pour cent, survient. */
 const desDuMonde = (id: string, kind: GenreDEtape, label: PlayerText, cible: number, meta?: CascadeStepMeta): BuiltCascadeStep => worldStep({
@@ -731,19 +762,32 @@ const desDuMonde = (id: string, kind: GenreDEtape, label: PlayerText, cible: num
 
 /** La conséquence d'un péril survenu, par son `kind` (`river-perils.json`) : l'évitement jugé par `step.result`, ou la
  *  détection du timonier, qui s'ouvre à sa porte. MSRC 7 l.119-166 */
-function resolveRiverPerilConsequence(get: Get, set: Set, peril: RiverPerilDef, step: CascadeStep, timonier?: Combatant): { applique: Applique; insert?: BuiltCascadeStep[] } {
+function resolveRiverPerilConsequence(get: Get, set: Set, peril: RiverPerilDef, step: Pick<CascadeStep, 'id' | 'result'>): { applique: Applique; insert?: BuiltCascadeStep[] } {
   const { travelPlan, catalogue } = get();
   const coque = travelPlan!.vehicle!;
   const j: EntreeDuJournal[] = [];
   const insert: BuiltCascadeStep[] = [];
-  const damageHull = (dmg: number) => j.push(...damageVesselHull(get, set, coque, dmg, { label: peril.label }));
+  const damageHull = (dmg: number) => j.push(...damageVesselHull(get, set, coque, dmg, { label: peril.label }, true));
   if (peril.kind === 'navigation' && peril.onFail) {
     // MSRC 07 l.125 ; LDB 09 l.30
     if (!step.result) j.push(entreeDeRefus(refusPersonneNePeutTenter({ skill: riverNavSkill(coque, catalogue) })));
-    if (!step.result?.success) for (let i = 0; i < peril.onFail.hullHits; i++) damageHull(peril.onFail.damagePerHit);
+    if (!step.result?.success) {
+      const { hullHits, damagePerHit, plusDR, echouageChancePct } = peril.onFail;
+      for (let i = 0; i < hullHits; i++) damageHull(damagePerHit + (plusDR ? Math.max(0, -(step.result?.sl ?? 0)) : 0));
+      if (echouageChancePct !== undefined) insert.push(chanceDEchouage(step.id, peril, echouageChancePct));
+    }
+  } else if (peril.kind === 'certain') {
+    const { etat } = peril;
+    if (peril.echouage) insert.push(...applyEchouageSteps(get, set, step.id, j));
+    if (etat) {
+      j.push(...etatDuBateau(get, set, (c, cat) => poserLEtat(c, etat.id, 1, cat, { auteur: null, source: { libelle: dataLabel(peril.label) } })));
+      const { vessel } = get();
+      const tenus = vessel?.etatsJusquAuNettoyage ?? [];
+      if (vessel && estLeNavireDeCampagne(coque, vessel) && !tenus.includes(etat.id)) set({ vessel: { ...vessel, etatsJusquAuNettoyage: [...tenus, etat.id] } });
+    }
   } else if (peril.kind === 'perception' && peril.onHit) {
     // MSRC 7 l.136
-    const pilot = timonier;
+    const pilot = timonierDuJour(get());
     const skilled = pilot && aAugmente(pilot, riverNavSkill(coque, catalogue), catalogue);
     if (skilled) {
       j.push(entreeDeSansObjet(nomDe(pilot), { motif: 'passageConnu', peril: peril.label }));
@@ -790,10 +834,10 @@ function etapeDeRenflouage(get: Get, idPrefix: string): BuiltCascadeStep | undef
   }, catalogue);
 }
 
-/** Le bateau S'ÉCHOUE : ses Dégâts de coque, l'État échoué, puis le Test de Force qui le renfloue. MSRC 7 l.97-99 */
+/** Le bateau S'ÉCHOUE : ses Dégâts de coque, l'État échoué, puis le Test de Force qui le renfloue. MSRC 7 l.97-99 ; SYL 09 l.139 */
 function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJournal[]): BuiltCascadeStep[] {
   const source = { libelle: t('fleuve.sourceEchouage') };
-  j.push(...damageVesselHull(get, set, get().travelPlan!.vehicle!, echouageDamage(get().catalogue), { label: source.libelle }));
+  j.push(...damageVesselHull(get, set, get().travelPlan!.vehicle!, echouageDamage(get().catalogue), { label: source.libelle }, true));
   j.push(...etatDuBateau(get, set, (coque, cat) => poserLEtat(coque, ECHOUE, 1, cat, { source })));
   const st = etapeDeRenflouage(get, idPrefix);
   return st ? [st] : [];
@@ -810,7 +854,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   const river = plan.river!;
 
   // Naufrage : voyage perdu.
-  if (aCoule(get)) {
+  if (aCoule(get())) {
     const steps = avancerLeTrajet(get, MINUTES_PER_DAY, 'naufrage');
     set({ travelPlan: { ...get().travelPlan!, river: { ...river, pendingFinish: { etape: 'contagion', jour } } } });
     jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, traverseeCommandee(get()));
@@ -843,7 +887,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
 /** `reparationTemporaireFluviale` du bateau de la route, tant qu'il flotte. MSRC 7 l.117 */
 function reparationTemporaireDuBateau(get: Get, apres: string): BuiltCascadeStep | undefined {
   const plan = get().travelPlan;
-  if (!plan?.vehicle || aCoule(get)) return undefined;
+  if (!plan?.vehicle || aCoule(get())) return undefined;
   return reparationTemporaireFluviale(get, plan.vehicle, apres);
 }
 
@@ -884,13 +928,19 @@ const BLESSURES_DU_CALFATAGE = 'fleuve-reparation-blessures';
 /** Le barrage `perilId` que le bateau a devant lui, au rang `rang` du choix : son Endurance et ses Blessures restantes. MSRC 7 l.128 */
 interface BarrageEnTravers { perilId: string; endurance: number; blessures: number; rang: number }
 
+/** Le timonier du jour : qui a tenu la Navigation. MSRC 7 l.136 */
+const timonierDuJour = ({ party, travelPlan }: Pick<Jeu, 'party' | 'travelPlan'>): Combatant | undefined => {
+  const id = travelPlan?.river?.day?.timonier;
+  return id === undefined ? undefined : party.find((h) => h.id === id);
+};
+
 /** Le choix au barrage, forcer au bélier ou déblayer à la main, tenu par le timonier du jour, sinon par qui y mettrait sa
  *  Force, sinon par le premier vivant. MSRC 7 l.128 */
-function choixAuBarrage(get: Get, idPrefix: string, { rang, ...barrage }: BarrageEnTravers, timonierId: string | undefined): BuiltCascadeStep | undefined {
+function choixAuBarrage(get: Get, idPrefix: string, { rang, ...barrage }: BarrageEnTravers): BuiltCascadeStep | undefined {
   const { party, catalogue } = get();
   const peril = findRiverPeril(barrage.perilId, catalogue);
   if (!peril?.obstacle) return undefined;
-  const decideur = party.find((h) => h.id === timonierId)?.id
+  const decideur = timonierDuJour(get())?.id
     ?? testeurDOffice({ membres: party, sansSoutien: true }, { characteristic: 'force' }, 'decideur', catalogue)?.actor.id
     ?? party.find((h) => !h.dead)?.id ?? '';
   return choiceStep({
@@ -904,8 +954,59 @@ function choixAuBarrage(get: Get, idPrefix: string, { rang, ...barrage }: Barrag
   });
 }
 
-/** Le timonier du jour : qui a tenu la Navigation. MSRC 7 l.136 */
-const timonierDuJour = (steps: readonly CascadeStep[]): string | undefined => steps.find((s) => s.kind === 'fleuveNavigation')?.actorId;
+/** Les DR que la Manœuvre du bateau `coque` donne à qui le barre, nommés ; aucun sans elle. SYL 09 l.138 */
+function manoeuvreDuBateau(coque: Combatant, cat: Catalogue): LigneDeDR[] {
+  const dr = entreeDe('vehicles', coque.creatureId, cat)?.ship?.manoeuvre ?? 0;
+  return dr ? [{ label: t('fleuve.manoeuvreDuBateau'), famille: 'jet', dr, ref: { category: 'vehicles', id: garanti(coque.creatureId, coque.id, 'modèle du bateau') } }] : [];
+}
+
+/** Le péril `peril` survenu à l'étape `step` : son Test d'évitement, les dés de son barrage, ce qu'il fait subir, ou l'œil du
+ *  timonier. MSRC 7 l.119-166 ; SYL 09 l.137-139 */
+function perilSurvenu(get: Get, set: Set, peril: RiverPerilDef, step: Pick<CascadeStep, 'id' | 'meta'>): { applique?: Applique; insert?: BuiltCascadeStep[] } {
+  const { travelPlan, catalogue } = get();
+  if (peril.kind === 'navigation') {
+    // MSRC 07 l.125
+    // Les malus de dérive/hors-contrôle voyagent en drapeaux sérialisables et redeviennent des chips NOMMÉES (`navPenaltyMods`).
+    // Un péril à Test PORTE sa conséquence (`onFail`, exigée par le schéma de `river-perils`) : sans
+    // elle, il n'y a rien à mettre en jeu, donc pas de jet à ouvrir — la conséquence se résout seule.
+    const onFail = peril.onFail;
+    if (!onFail) return resolveRiverPerilConsequence(get, set, peril, { ...step, result: null });
+    const difficulty = peril.difficulty ?? navBaseDifficulty(catalogue);
+    const drDeManoeuvre = peril.manoeuvre ? manoeuvreDuBateau(garanti(travelPlan?.vehicle, step.id, 'bateau de la descente'), catalogue) : [];
+    const contexte = 'perilDesEaux'; // Test d'évitement d'un péril de rivière : LDB 10 l.966
+    const { test, groupe } = barreDuJour(get);
+    // CRB 021 l.530
+    for (const h of groupe.impose ? [groupe.impose] : groupe.membres.filter((m) => peutTenter(m, test, catalogue))) {
+      const talent = talentQuiDispense(h, { ...test, contexte }, difficulty, conditionsTenues(get()), catalogue);
+      if (talent) return { applique: [entreeDeSansObjet(nomDe(h), { motif: 'dispenseDuTest', talent })] };
+    }
+    const st = etapeDeBarre(get, {
+      id: `${step.id}-nav`, kind: 'fleuvePerilNavigation', icon: 'nautique/bois-flottant', label: stepDetail(dataLabel(peril.label), t('step.evitement')),
+      difficulty,
+      surLeDR: drDeManoeuvre,
+      surLaCible: navPenaltyMods({ derive: !!step.meta?.navDerive, horsDeControle: !!step.meta?.navHorsDeControle }, catalogue),
+      stake: stakeRef('voyage', 'fleuve-peril-evitement', { values: { hits: onFail.hullHits, damagePerHit: onFail.damagePerHit } }, catalogue),
+      contexte,
+      meta: { perilId: peril.id },
+    });
+    return st ? { insert: [st] } : resolveRiverPerilConsequence(get, set, peril, { ...step, result: null });
+  }
+  if (peril.kind === 'obstacle' && peril.obstacle) {
+    return { insert: [garanti(dieStep({
+      id: `${step.id}-endurance`, kind: ENDURANCE_DU_BARRAGE, worldOwner: true, icon: 'nautique/bois-flottant', label: t('fleuve.enduranceDuBarrage', { mult: peril.obstacle.enduranceMult }),
+      spec: { ...peril.obstacle.endurance.dice }, meta: { perilId: peril.id },
+    }), step.id, 'dé de l’Endurance du barrage')] };
+  }
+  return resolveRiverPerilConsequence(get, set, peril, { ...step, result: null });
+}
+
+/** Le bateau de la descente en cours subit le péril `perilId`, survenu hors des périls de sa route. SYL 09 l.137-139 */
+export function subirLePeril(get: Get, set: Set, perilId: string): EntreeDuJournal[] {
+  const peril = garanti(findRiverPeril(perilId, get().catalogue), perilId, 'péril fluvial');
+  const { applique = [], insert = [] } = perilSurvenu(get, set, peril, { id: idDansLaSequence(get, `fleuve-${perilId}`, 'travelDay'), meta: navigationDuJour(get) });
+  for (const suite of insert) pushStep(set, suite, 'travelDay');
+  return applique;
+}
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
@@ -949,7 +1050,7 @@ const APPLIERS = {
   },
   /** MSRC 07 l.15 */
   fleuveNavigation: (get, set, step) => {
-    if (step.result && !step.result.success) patchDay(get, set, { forceDrift: true });
+    patchDay(get, set, { timonier: step.actorId, ...(step.result && !step.result.success ? { forceDrift: true } : {}) });
   },
   /** MSRC 07 l.39 */
   fleuveVirementDeBord: (get, set, step) => {
@@ -988,49 +1089,14 @@ const APPLIERS = {
   /** La chance du péril tombe au monde, sauf si le bateau a déjà coulé. MSRC 7 l.119-166 */
   fleuveTestDePeril: (get, _set, step) => {
     const peril = findRiverPeril(String(step.meta?.perilId ?? ''), get().catalogue);
-    if (!peril || aCoule(get)) return;
+    if (!peril || aCoule(get())) return;
     return { insert: [desDuMonde(`${step.id}-chance`, CHANCE_DE_PERIL, dataLabel(peril.label), Number(step.meta?.chancePct ?? 0), step.meta)] };
   },
   /** Le péril survenu : son Test d'évitement, les dés de son barrage, ou l'œil du timonier. MSRC 7 l.119-166 */
-  [CHANCE_DE_PERIL]: (get, set, step, _hero, ctx) => {
-    if (!step.result?.success) return;
-    const timonier = get().party.find((h) => h.id === timonierDuJour(ctx.steps));
-    const perilId = String(step.meta?.perilId ?? '');
-    const { catalogue } = get();
-    const peril = findRiverPeril(perilId, catalogue);
+  [CHANCE_DE_PERIL]: (get, set, step) => {
+    const peril = step.result?.success && findRiverPeril(String(step.meta?.perilId ?? ''), get().catalogue);
     if (!peril) return;
-    if (peril.kind === 'navigation') {
-      // MSRC 07 l.125
-      // Les malus de dérive/hors-contrôle voyagent en drapeaux sérialisables et redeviennent des chips NOMMÉES (`navPenaltyMods`).
-      // Un péril à Test PORTE sa conséquence (`onFail`, exigée par le schéma de `river-perils`) : sans
-      // elle, il n'y a rien à mettre en jeu, donc pas de jet à ouvrir — la conséquence se résout seule.
-      const onFail = peril.onFail;
-      if (!onFail) return resolveRiverPerilConsequence(get, set, peril, { ...step, result: null });
-      const difficulty = navBaseDifficulty(catalogue);
-      const contexte = 'perilDesEaux'; // Test d'évitement d'un péril de rivière : LDB 10 l.966
-      const { test, groupe } = barreDuJour(get);
-      // CRB 021 l.530
-      for (const h of groupe.impose ? [groupe.impose] : groupe.membres.filter((m) => peutTenter(m, test, catalogue))) {
-        const talent = talentQuiDispense(h, { ...test, contexte }, difficulty, conditionsTenues(get()), catalogue);
-        if (talent) return { applique: [entreeDeSansObjet(nomDe(h), { motif: 'dispenseDuTest', talent })] };
-      }
-      const st = etapeDeBarre(get, {
-        id: `${step.id}-nav`, kind: 'fleuvePerilNavigation', icon: 'nautique/bois-flottant', label: stepDetail(dataLabel(peril.label), t('step.evitement')),
-        difficulty,
-        surLaCible: navPenaltyMods({ derive: !!step.meta?.navDerive, horsDeControle: !!step.meta?.navHorsDeControle }, catalogue),
-        stake: stakeRef('voyage', 'fleuve-peril-evitement', { values: { hits: onFail.hullHits, damagePerHit: onFail.damagePerHit } }, catalogue),
-        contexte,
-        meta: { perilId },
-      });
-      return st ? { insert: [st] } : resolveRiverPerilConsequence(get, set, peril, { ...step, result: null });
-    }
-    if (peril.kind === 'obstacle' && peril.obstacle) {
-      return { insert: [garanti(dieStep({
-        id: `${step.id}-endurance`, kind: ENDURANCE_DU_BARRAGE, worldOwner: true, icon: 'nautique/bois-flottant', label: t('fleuve.enduranceDuBarrage', { mult: peril.obstacle.enduranceMult }),
-        spec: { ...peril.obstacle.endurance.dice }, meta: { perilId },
-      }), step.id, 'dé de l’Endurance du barrage')] };
-    }
-    return resolveRiverPerilConsequence(get, set, peril, { ...step, result: null }, timonier);
+    return perilSurvenu(get, set, peril, step);
   },
   [ENDURANCE_DU_BARRAGE]: (get, _set, step) => {
     const { perilId } = step.meta ?? {};
@@ -1041,25 +1107,25 @@ const APPLIERS = {
       spec: { ...obstacle.wounds.dice }, unite: 'Blessure(s)', meta: { perilId, endurance: step.de.result.total * obstacle.enduranceMult },
     }), step.id, 'dé des Blessures du barrage')] };
   },
-  [BLESSURES_DU_BARRAGE]: (get, _set, step, _hero, ctx) => {
+  [BLESSURES_DU_BARRAGE]: (get, _set, step) => {
     if (!step.de?.result) return;
     const barrage = { perilId: String(step.meta?.perilId ?? ''), endurance: Number(step.meta?.endurance), blessures: step.de.result.total, rang: 0 };
-    const choix = choixAuBarrage(get, step.id, barrage, timonierDuJour(ctx.steps));
+    const choix = choixAuBarrage(get, step.id, barrage);
     return choix ? { insert: [choix] } : undefined;
   },
   /** Le choix au barrage : forcer au bélier, dont les Dégâts vont à la coque et au barrage, qui tient tant qu'il lui reste
    *  des Blessures ; ou déblayer à la main, aux dés de ses objets puis de leur Encombrement. MSRC 7 l.128 */
-  fleuveChoixDObstacle: (get, set, step, _hero, ctx) => {
+  fleuveChoixDObstacle: (get, set, step) => {
     const peril = findRiverPeril(String(step.meta?.perilId ?? ''), get().catalogue);
     if (!peril?.obstacle) return;
     const coque = get().travelPlan!.vehicle!;
     if (step.chosen === 'forcer') {
       const { ramDamage } = peril.obstacle;
-      const applique = damageVesselHull(get, set, coque, ramDamage, { label: peril.label });
+      const applique = damageVesselHull(get, set, coque, ramDamage, { label: peril.label }, true);
       const endurance = Number(step.meta?.endurance);
       const blessures = Number(step.meta?.blessures) - Math.max(1, ramDamage - bonus(endurance));
       if (blessures <= 0) return { applique };
-      const choix = choixAuBarrage(get, String(step.meta?.idDuBarrage), { perilId: peril.id, endurance, blessures, rang: Number(step.meta?.rang) + 1 }, timonierDuJour(ctx.steps));
+      const choix = choixAuBarrage(get, String(step.meta?.idDuBarrage), { perilId: peril.id, endurance, blessures, rang: Number(step.meta?.rang) + 1 });
       return { applique, ...(choix ? { insert: [choix] } : {}) };
     }
     const geste = entreeDeGeste(null, { verbe: 'deblayer', obstacle: { category: 'riverPerils', id: peril.id } });
@@ -1118,11 +1184,11 @@ const APPLIERS = {
     return { applique: healVesselHull(get, set, coque, rendues, { label: t('step.fleuveReparationDeBreche') }) };
   },
   [CHANCE_DE_BRECHE]: (get, set, step) => {
-    if (!step.result?.success || aCoule(get)) return;
+    if (!step.result?.success || aCoule(get())) return;
     return { applique: subirLeCritique(get, set, 'parDefaut') };
   },
   [CHANCE_D_ECHOUAGE]: (get, set, step) => {
-    if (!step.result?.success || aCoule(get)) return;
+    if (!step.result?.success || aCoule(get())) return;
     const j: EntreeDuJournal[] = [];
     const insert = applyEchouageSteps(get, set, step.id, j);
     return { applique: j, ...(insert.length ? { insert } : {}) };

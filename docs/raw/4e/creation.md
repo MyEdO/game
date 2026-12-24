@@ -19,12 +19,15 @@ Ce fichier couvre le **processus complet de création de Personnage** (étapes 1
 - [Étape 7 — Groupe](#étape-7--groupe)
 - [Étape 8 — Insuffler la Vie](#étape-8--insuffler-la-vie)
 - [Étape 9 — Progression (dépense des PX bonus)](#étape-9--progression)
+- [Noms nains — noms de clan](#noms-nains--noms-de-clan)
 - [Noms gnomes — prénoms, clans et pseudonymes](#noms-gnomes--prénoms-clans-et-pseudonymes)
 - [Noms ogres — nom traditionnel ou reiklander](#noms-ogres--nom-traditionnel-ou-reiklander)
 - [Supplément Middenheim — 3 origines humaines](#supplément-middenheim--3-origines-humaines)
 - [Supplément ADE I — Nouvelles Carrières de départ](#supplément-ade-i--nouvelles-carrières-de-départ)
 - [Suppléments AA et VDM — Seconds jets de Carrière](#suppléments-aa-et-vdm--seconds-jets-de-carrière)
 - [Option 100 Points (création par points)](#option-100-points)
+- [Caractères, liens et emplois tirés au sort (GMB, GMI)](#caractères-liens-et-emplois-tirés-au-sort-gmb-gmi)
+- [Destinées d'exemple (GMB)](#destinées-dexemple-gmb)
 - [Prétirés officiels — fiches imprimées](#prétirés-officiels--fiches-imprimées)
 - [Sources RAW](#sources-raw)
 - [Voir aussi](#voir-aussi)
@@ -693,6 +696,22 @@ Possessions : arme simple, haillons, respect des autres Frères Loups.
 
 ---
 
+## Noms nains — noms de clan
+
+> « Pour finir, tous les nains portent un nom de clan [...] En pratique, les nains utilisent rarement leur nom de clan en dehors de la société naine. »
+> — LDB 05 l.641
+
+- Clans du Reikland et des Montagnes Grises, six chacun : `LDB 05 l.643-645`.
+- L'écran du meneur en ajoute dix-huit, et des prénoms nains, humains, elfes et halflings : `GMI 01 l.3-26`.
+
+**Lecture du jeu** : la création tire le nom de clan à la suite du nom ; un PNJ de scène, nommé par les passants, se dit sans lui.
+
+**Sources RAW** : `LDB 05 l.641-645`, `GMI 01 l.3-26`.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecreationnoms-nains-noms-de-clan)
+
+---
+
 ## Noms gnomes — prénoms, clans et pseudonymes
 
 - **Forme** — prénom et nom de clan, ou usage local pour un gnome intégré à une autre culture. Le nom de clan peut être remplacé par un pseudonyme. `NADJ 15 l.55-72`
@@ -779,6 +798,40 @@ Ces Carrières peuvent aussi être choisies librement à la création. `ADE I AN
 | Mystique | 01–10 : Devin ; 11–00 : Mystique |
 
 **Portée :** les « tableaux des pages 30-31 » sont les colonnes Humain, Nain, Halfling, Haut Elfe et Elfe sylvain du [Tableau des Classes et Carrières aléatoires](#tableau-des-classes-et-carrières-aléatoires-verbatim) (portions Côtiers comprises, `MDG 09 l.9`). Les colonnes Middenheimer, Middenlander et Nordlander les reçoivent en valeur maison (`AA 02 l.111` ; « Globalement, les Middenlanders ont le même type d'occupation que les Reiklanders » `Middenheim 09 l.51` ; #3908) ; la table norse (`MDG 07 l.271-303`), distincte, non.
+
+---
+
+## Caractères, liens et emplois tirés au sort (GMB, GMI)
+
+| Table | Dé | Rend | Réf |
+|---|---|---|---|
+| Trait, Motivation, Ambition et manie | 1d100 par colonne, 25 rangées | le caractère d'un Personnage ou d'un PNJ | `GMI 01 l.38-64` |
+| Liens entre Personnages | 1d100, 50 rangées | d'où deux Personnages se connaissent | `GMB 36 l.154-209` |
+| Un emploi : qui, quoi, pourquoi | 3d100, un par colonne | l'accroche d'une aventure | `GMB 36 l.47-152` |
+
+> « Allow these prompts to inspire background elements, instead of changing a background to suit them, or reroll if the result is too outlandish for the situation. » — GMB 36 l.156
+
+Aucune de ces tables ne porte de règle chiffrée. Un lien peut aussi unir un Personnage et un PNJ (`GMB 36 l.156`).
+
+**Lecture du jeu** : sous la règle optionnelle « Caractères et liens tirés au sort », éteinte par défaut, un héros tire son trait et sa manie, puis un lien avec un compagnon, et peut les retirer ; sa Motivation et ses Ambitions restent celles qu'il choisit (`LDB 05 l.431-443`, `LDB 05 l.793-841`). Un PNJ de l'Empire tiré au sort reçoit les quatre : son trait et sa manie se lisent sur sa fiche, sa Motivation et son ambition au seul meneur. Un emploi se pose en objectif.
+
+**Sources RAW** : `GMB 36 l.47-152`, `GMB 36 l.154-209`, `GMI 01 l.38-64`.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecreationcaracteres-liens-et-emplois-tires-au-sort-gmb-gmi)
+
+---
+
+## Destinées d'exemple (GMB)
+
+Cent Destinées d'exemple au d100, pour le Talent Destinée (`GMB 36 l.268-373`). Le Talent laisse la prédiction à l'accord du joueur et du MJ ; une mort qui y correspond laisse au prochain Personnage la moitié des PX du défunt (`LDB 10 l.315`).
+
+> « The following is a list of 100 example Doomings to be used with the Doomed Talent. » — GMB 36 l.270
+
+**Lecture du jeu** : le héros écrit sa prédiction ou la tire, une seule fois ; la Destinée que nomme son Talent est déjà la sienne.
+
+**Sources RAW** : `GMB 36 l.268-373`, `LDB 10 l.315`.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecreationdestinees-d-exemple-gmb)
 
 ---
 

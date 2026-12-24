@@ -1,15 +1,20 @@
 /**
- * Schéma de `profils-de-voyage.json` — les profils du voyage par Étapes (EDOC 08 ; Lustria 83 ; LSS 34-37), que désigne une région
- * de la carte (`Region.profilDeVoyage`). Un profil porte la longueur et la durée d'une Étape (`kmParEtape`, `etapesMax`,
+ * Schéma de `profils-de-voyage.json` — les profils du voyage par Étapes (EDOC 08 ; Lustria 83 ; LSS 34-37 ; SYL 09), que désigne une
+ * région de la carte (`Region.profilDeVoyage`). Un profil porte la longueur et la durée d'une Étape (`kmParEtape`, `etapesMax`,
  * `joursParEtape`), les modificateurs de leur nombre, appliqués dans l'ordre sur le total courant (`stageCount`), le Test au
  * départ qui le change encore (`orientation`), les saisons dont l'Étape tire sa météo (`saisons`), les Activités qu'on y
  * tient (`activites`), et les tables de rencontre que tire chaque Étape (`tablesDEtape`, `tables.json`), au dé qui en décide
- * s'il en a un (`cadence`). Exactement un profil est `parDefaut` : celui d'une route sans profil déclaré.
+ * s'il en a un (`cadence`), ou chaque jour (`tablesDuJour`). Exactement un profil est `parDefaut` : celui d'une route sans
+ * profil déclaré.
  * MyEdO/game#6498 ; MyEdO/game#6551 ; MyEdO/game#7490
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { cadenceDeRencontreSchema, modificateurDEtapesSchema } from '../grammaire/profilDeVoyage';
+import {
+  cadenceDeRencontreSchema,
+  modificateurDEtapesSchema,
+  tableDuJourSchema,
+} from '../grammaire/profilDeVoyage';
 import {
   raffinementDeCatalogue,
   refs,
@@ -58,10 +63,13 @@ const doc = document(
     activites: refs('activity', { min: 1 }).optional(),
     /** Les passifs de chaque voyageur du départ à l'arrivée (`passifsDuVoyage`). LSS 36 l.9 */
     passive: passifsDe().optional(),
-    /** Le dé de l'Étape qui décide de sa rencontre, à la place du dé du jour (`deDeRencontreDuJour`). LSS 37 l.5-7 */
+    /** Le dé de l'Étape qui décide de sa rencontre, à la place du dé du jour (`rencontresDuJour`). LSS 37 l.5-7 */
     cadence: cadenceDeRencontreSchema.optional(),
     // EDOC 08 l.182-186 ; Lustria 83 l.108, l.131 ; LSS 37
-    tablesDEtape: refs('table', { min: 1 }),
+    tablesDEtape: refs('table', { min: 1 }).optional(),
+    /** Les tables que tire chaque jour, au lieu du dé de péril du modèle : la première dont le lieu est celui du jour.
+     *  SYL 09 l.51-55, l.130 ; SYL 10 l.25 ; SYL 11 l.29 */
+    tablesDuJour: z.array(tableDuJourSchema).min(1).optional(),
     /** Le Groupe de ceux qui attaquent un groupe en route (`dangersDeLaRoute`). LDB 51 l.221 ; EDOC 08 l.227 ;
      *  MyEdO/game#7502 */
     agresseurs: ref('groupe', undefined, CIBLE_D_APPARTENANCE),
@@ -82,6 +90,7 @@ const doc = document(
     passive: { label: 'Effets passifs', hint: 'Ce que subit chaque voyageur du départ à l’arrivée' },
     cadence: { label: 'Dé de rencontre de l’Étape', hint: 'Le dé qui décide si l’Étape tire une rencontre, à la place du dé de rencontre du jour ; absent, chaque Étape en tire une' },
     tablesDEtape: { label: 'Tables de rencontre d’Étape', hint: 'Les tables de rencontre que tire chaque Étape : celles du lieu de l’Étape, à la catégorie que tirent ses Activités quand elles en portent une' },
+    tablesDuJour: { label: 'Tables de rencontre du jour', hint: 'Les tables que tire chaque jour de trajet, au lieu du dé de péril : la première dont le lieu est celui du jour' },
     agresseurs: { label: 'Agresseurs', hint: 'Le Groupe de ceux qui attaquent un groupe en route, là où l’embuscade de la route ne nomme pas ses participants' },
     milieuxDesRoutes: { label: 'Milieux des routes', hint: 'Les milieux de toute route, où ses agresseurs se trouvent en plus de ceux du site qu’elle traverse' },
   },
@@ -92,7 +101,10 @@ const doc = document(
   {
     exiges: ['source'],
     affinerDataset: (dataset) => dataset.superRefine((v, ctx) => {
-      const profils = v as readonly { id: string; parDefaut?: true }[];
+      const profils = v as readonly { id: string; parDefaut?: true; tablesDEtape?: unknown; tablesDuJour?: unknown }[];
+      profils.forEach((p, i) => {
+        if (!p.tablesDEtape && !p.tablesDuJour) ctx.addIssue({ code: 'custom', path: [i, 'tablesDEtape'], message: `profil de voyage « ${p.id} » : aucune table de rencontre, ni d’Étape ni du jour.` });
+      });
       const parDefaut = profils.filter((p) => p.parDefaut);
       if (parDefaut.length !== 1)
         ctx.addIssue({ code: 'custom', path: parDefaut.length ? [profils.indexOf(parDefaut[1]!), 'parDefaut'] : [], message: `profils de voyage : exactement un profil est par défaut, pas ${parDefaut.length ? parDefaut.map((p) => `« ${p.id} »`).join(', ') : 'aucun'}.` });

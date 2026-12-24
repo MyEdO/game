@@ -7528,6 +7528,60 @@
     }
   },
   {
+    "id": "contrebandier-terrestre",
+    "type": "careers",
+    "label": "Contrebandier terrestre",
+    "labelF": "Contrebandière terrestre",
+    "class": {
+      "id": "riverains"
+    },
+    "races": [
+      "nain",
+      "halfling",
+      "haut-elfe",
+      "humain"
+    ],
+    "aLaPlaceDe": {
+      "id": "contrebandier"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarf-halfling-high-elf-human",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "604fc1ad1ac80ece"
+        }
+      ]
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 141,
+      "note": "Salzenmund 72 l.7-9"
+    },
+    "avantLesRevenus": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "tirageCommun",
+            "table": {
+              "id": "evenements-de-contrebande"
+            },
+            "cible": "heros"
+          }
+        ]
+      }
+    },
+    "enGeole": true
+  },
+  {
     "id": "garde-maritime",
     "type": "careers",
     "label": "Garde maritime",
