@@ -2254,6 +2254,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (surLeNavireDeCampagne && vessel0 && coqueDeCampagne?.kind === 'heros'
         && estNavire(coqueDeCampagne, cat) && lierLaCoqueDeCampagne(coqueDeCampagne, vessel0)) {
         synchroniserAvariesDuNavire(coqueDeCampagne, vessel0, cat);
+        coqueDeCampagne.upgrades = vessel0.upgrades ? [...vessel0.upgrades] : undefined; // MDG 12 l.293-311
         if (travelPlan?.vehicle && estLeNavireDeCampagne(travelPlan.vehicle, vessel0)) synchroniserLesEtatsNavals(coqueDeCampagne, travelPlan.vehicle, cat);
         if (vessel0.label) coqueDeCampagne.label = vessel0.label;
       }

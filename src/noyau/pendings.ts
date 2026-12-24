@@ -1778,8 +1778,14 @@ export type Cloture =
   }
   | { verbe: 'reprendreLeRepos'; reprise: import('./restFlow').RepriseDuRepos }
   | { verbe: 'terminerLInterlude'; suite: import('./interludeFlow').SuiteDuReposDInterlude }
-  /** La fin de la Panne de Vapeur `panneId` que seul un Critique de coque faisait attendre (`seaVoyageFlow.ts`). MDG 12 l.349-352 */
-  | { verbe: 'cloreLaPanne'; panneId: string }
+  /** Le Test de la Compétence `teste` joué sur la coque `coqueId`, que son dé `roll` éprouve au moteur (`critiqueDeNavire.ts`).
+   *  MDG 12 l.313 ; MSRC 12 l.255 */
+  | { verbe: 'eprouverLeMoteur'; coqueId: string; teste: RefDesignee; reussi: boolean; sl: number; roll: number }
+  /** La manche que l'équipage joue contre les États de la coque `meta.hullId`, en voyage (`combatFlow.ts`). MDG 13 l.672-676 ;
+   *  MDG 12 l.329-348 */
+  | { verbe: 'secourirLaCoque'; meta: CascadeStepMeta }
+  /** Le reste du jour en mer, après la Progression et la panne qu'elle a causée (`seaVoyageFlow.ts`). MDG 12 l.313 */
+  | { verbe: 'poursuivreLeJourEnMer' }
   /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`seaVoyageFlow.ts`). MDG 15 l.21-37 */
   | { verbe: 'acheverLeVoyageRapide' }
   /** La nuit en mer après les dés de l'infestation (`seaVoyageFlow.ts`). MDG 15 l.160-161 */
@@ -2200,8 +2206,8 @@ export interface CascadeStepMeta {
   onSuccess?: Flow;
   /** Branche d'échec d'une étape `testDeclenche`. */
   onFail?: Flow;
-  /** Ops d'échec d'un Test de cycle de maladie (`maladie-test-quotidien`, `engine/disease.ts`) ou d'une Fuite de vapeur
-   *  (`mer-fuite-de-vapeur`), appliquées à plat par `applyOps` dans l'applier de leur genre. */
+  /** Ops d'échec d'un Test de cycle de maladie (`maladie-test-quotidien`, `engine/disease.ts`), appliquées à plat par
+   *  `applyOps` dans l'applier de leur genre. */
   opsEchec?: GameOp[];
   /** Branche OUI d'une étape `choixDeclenche` (décision opt-in acceptée — Frappe réactive « tenter »). */
   choiceYes?: Flow;
@@ -2768,7 +2774,7 @@ export type RowSurface = 'pv';
  *  surface de rangées qu'il avait déclarée, que chaque commit de bande de la suite honore ; `arret` = l'étape où il
  *  rend la main à la fenêtre : `'vraisChoix'`, chaque vrai choix d'un siège (`cascade.jouerLaJournee`, #3534) ;
  *  `'tenues'`, chaque étape qu'un siège humain tient (`rollSeam.openSequence`, #5042) ; `'horsOrdres'`, chaque étape
- *  qu'un siège humain tient et qu'aucun ordre ne commande (`voyageCadence.KINDS_HORS_ORDRES`, traversée commandée). */
+ *  qu'un siège humain tient et qu'aucun ordre ne commande (`meta.horsOrdres`, traversée commandée). */
 export type ReprisePilote = { sansContexte?: true; rowSurface?: RowSurface; arret?: 'vraisChoix' | 'tenues' | 'horsOrdres' };
 
 /** Une séquence que le pilote immédiat a parquée, et qu'il reprend (`reprendreLePilote`). */

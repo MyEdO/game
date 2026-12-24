@@ -120,7 +120,6 @@ import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette, tableOuverte, type 
 import { artilleryMisfireDie } from '../../data/schemas/catalogue/artilleryMisfire';
 import { file as fichierIncidentsDeSalve } from '../../data/schemas/defs/artillery-misfire';
 import * as critiquesDeStructure from '../../data/schemas/defs/structure-criticals';
-import * as pannesDeVapeur from '../../data/schemas/defs/steam-breakdown';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../../data/schemas/rangees';
 import * as accidents from '../../data/schemas/defs/driving-mishap';
 import { file as fichierSites } from '../../data/schemas/defs/sites';
@@ -1017,6 +1016,8 @@ function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: Shi
     meta: facts(
       typeof e.shrapnel === 'number' ? fact(tr('codex.fiche.eclatsIndice'), e.shrapnel) : null,
       e.hullCrits ? fact(tr('codex.fiche.critiquesCoqueSuppl'), formatDice(e.hullCrits.dice)) : null,
+      fact(tr('codex.fiche.critiquesA'), e.critiquesA?.map((id) => refLabelAuCatalogue('localisationsDeCoque', { id }, undefined, cat)).join(', ')),
+      fact(tr('codex.fiche.moteurDetruit'), e.detruitLeMoteur ? tr('codex.fiche.oui') : null),
     ),
     sections: sections(
       passiveSection(e.passive, undefined, cat),
@@ -3505,7 +3506,7 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('riverPerils', cat).map((p) => depuisEnveloppe(p, { sub: p.kind }, cat)),
   },
   crewMorale: {
-    label: 'codex.fiche.moralDEquipage', group: 'tables', cluster: 'codex.fiche.equipageNavire', sourceRef: 'MDG 14',
+    label: 'codex.fiche.moralDEquipage', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 14',
     build: (_bibliotheque, cat) => {
       const c = cat[fichierMoral];
       if (!c) return [];
@@ -3524,18 +3525,6 @@ const CODEX_SPECS = {
           },
         ),
       }];
-    },
-  },
-  steamBreakdowns: {
-    ordre: 'livre', label: 'codex.fiche.pannesDeNavireAVapeur', group: 'tables', cluster: 'codex.fiche.equipageNavire',
-    build: (_bibliotheque, cat) => {
-      const tableau = cat[pannesDeVapeur.file];
-      if (!tableau) return [];
-      const de = deDeTirageDe<typeof pannesDeVapeur>(tableau);
-      return collectionDuCatalogue('steamBreakdowns', cat).map((e) => depuisEnveloppe(e, {
-        sub: bandeAuDe(de, e.min, e.max),
-        meta: facts(fact(tr('codex.fiche.moteurDetruit'), e.engineDestroyed ? tr('codex.fiche.oui') : null)),
-      }, cat));
     },
   },
   regles: {

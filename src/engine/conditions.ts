@@ -774,7 +774,7 @@ const SANS_FABRIQUE: FabriqueDId = () => { throw new Error('sortie d’État : u
 
 /** LA SORTIE des États `ids`, dont la dernière instance vient de quitter `c`, qui portait `portesAvant` : la
  *  conséquence que chacun déclare (`opsDeSortie`) est jouée (`applyOps`), ses faits émis dans `a`, hors la pose que `garde`
- *  refuse au porteur ; `ctx` : l'op qui retire, son issue et son heure, sans laquelle une pose reste sans échéance. LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
+ *  refuse au porteur ; `ctx` : l'op qui retire et son heure, sans laquelle une pose reste sans échéance. LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
 function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: ReadonlySet<string>, garde: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue, ctx?: OpsCtx): void {
   for (const id of ids) {
     // Main ensanglantée (AA 07 l.117) : les gates de main (op `handGate`) durent « tant que vous êtes sous
@@ -790,7 +790,7 @@ function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: Readonly
         if (ctx?.now === undefined) { a.push(...poserLEtat(c, op.id.id, 1, cat, { auteur: null, ...(etatReserveALaMagie(c, id, cat) && { pose: { magique: true } }) })); continue; }
       }
       a.push(...applyOps(c, [op], {
-        idNeuf: ctx?.idNeuf ?? SANS_FABRIQUE, resolveTrapping: ctx?.resolveTrapping, issue: ctx?.issue, now: ctx?.now, auteurId: null, source: { kind: 'etat', id }, catalogue: cat,
+        idNeuf: ctx?.idNeuf ?? SANS_FABRIQUE, resolveTrapping: ctx?.resolveTrapping, now: ctx?.now, auteurId: null, source: { kind: 'etat', id }, catalogue: cat,
       }));
     }
   }

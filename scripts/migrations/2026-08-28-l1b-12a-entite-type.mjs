@@ -70,6 +70,8 @@ const TYPES = {
   'traumas.json': 'traumas',
   'vehicles.json': 'vehicles',
 };
+/** Les documents de `TYPES` que l'arbre porte. */
+const PRESENTS = Object.entries(TYPES).filter(([fichier]) => fs.existsSync(path.join(ROOT, 'src/data', fichier)));
 
 /**
  * PROMOTION DÉCLARÉE de `id` — `<fichier>` → rang qu'y occupait `id` AVANT la vague. L'enveloppe veut
@@ -91,7 +93,7 @@ const rapport = [];
 // forme SOURCE (aucun `type`), soit la forme CIBLE (le `type` que le def déclare).
 {
   const ecarts = [];
-  for (const [fichier, type] of Object.entries(TYPES)) {
+  for (const [fichier, type] of PRESENTS) {
     const brut = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data', fichier), 'utf8'));
     // Document mono-table (`lib/monoTable.mjs`) : ses rangées ne portent pas `type`, ce geste n'y a plus d'objet.
     if (estMonoTable(brut)) continue;
@@ -126,7 +128,7 @@ const rapport = [];
 
 let descPurgees = 0;
 
-for (const [fichier, type] of Object.entries(TYPES)) {
+for (const [fichier, type] of PRESENTS) {
   const cible = path.join(ROOT, 'src/data', fichier);
   const brut = fs.readFileSync(cible, 'utf8');
   const avant = JSON.parse(brut);

@@ -181,6 +181,7 @@ function assembler() {
     combatSlice.clotures,
     consumableFlow.clotures,
     controleDeCargaison.clotures,
+    critiqueDeNavire.clotures,
     conversation.clotures,
     horloge.clotures,
     interactionsDExploration.clotures,

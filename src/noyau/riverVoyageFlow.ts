@@ -355,7 +355,7 @@ function ouvrirLaJournee(get: Get, set: Set, route: MapRoute, secourue = false):
   const { travelPlan, catalogue } = get();
   const coque = garanti(travelPlan?.vehicle, VENT_DU_FLEUVE, 'bateau de la descente');
   const secours = (id: string, meta: CascadeStepMeta) => coutureStep({ id, kind: 'liberation', icon: 'voyage/reparer', label: t('fenetre.recuperation'), meta: { hullId: coque.id, ...meta } });
-  if (!secourue && coque.conditions.some(({ id }) => entreeDe('etats', id, catalogue)?.recover)) {
+  if (!secourue && coque.conditions.some(({ id, roundsLeft, untilTime }) => roundsLeft !== undefined || untilTime !== undefined || entreeDe('etats', id, catalogue)?.recover)) {
     return [secours('fleuve-equipage-d-urgence', { urgence: true }), coutureStep({ id: 'fleuve-journee', kind: VENT_DU_FLEUVE, icon: 'nautique/vent', label: t('fleuve.titreDeLaJournee'), meta: { secourue: true } })];
   }
   const { steps, log: lignes } = buildRiverDayCascade(get, set, route);
@@ -390,7 +390,7 @@ function etapeDeBarre(
   const { test, groupe } = barreDuJour(get);
   const { catalogue } = get();
   const modificateurDR = drDuCritiqueDeNavire(get().travelPlan?.vehicle, test.skill, catalogue);
-  return monoStep({ ...etape, ...(modificateurDR ? { meta: { ...etape.meta, modificateurDR } } : {}), groupe, test, ligne: { surLaCible, surLeDR: (barreur) => drDuSavoirFluvial(barreur, catalogue) } }, catalogue);
+  return monoStep({ ...etape, meta: { ...etape.meta, hullId: garanti(get().travelPlan?.vehicle, spec.id, 'bateau de la descente').id, ...(modificateurDR ? { modificateurDR } : {}) }, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => drDuSavoirFluvial(barreur, catalogue) } }, catalogue);
 }
 
 /** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
@@ -410,10 +410,11 @@ function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogue): Pro
   return garanti(propulsionAvarieeDuNavire(hull?.creatureId, hull?.upgrades, hull?.voie, hull, undefined, cat), hull?.creatureId, 'propulsion de l’embarcation');
 }
 
-/** Les États de `coque` qui bloquent à eux seuls sa propulsion en vigueur. MSRC 07 l.38, l.78-82 */
+/** Les États de `coque` qui bloquent à eux seuls sa propulsion en vigueur, sans échéance ni Test propre. MSRC 07 l.38,
+ *  l.78-82 ; MSRC 12 l.260-264 */
 function etatsQuiBloquent(coque: Combatant, cat: Catalogue): string[] {
   const { propulsion } = riverPropulsion(coque, cat);
-  return coque.conditions.filter((etat) => avarieDeLaPropulsion(propulsion, { conditions: [etat] }, cat).bloque).map(({ id }) => id);
+  return coque.conditions.filter((etat) => etat.roundsLeft === undefined && etat.untilTime === undefined && !entreeDe('etats', etat.id, cat)?.recover && avarieDeLaPropulsion(propulsion, { conditions: [etat] }, cat).bloque).map(({ id }) => id);
 }
 
 /** MSRC 07 l.11-41/119-125 */
@@ -548,9 +549,11 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
   const sunk = aCoule(get);
   const echoue = hasCondition(plan.vehicle!, ECHOUE, catalogue);
   const baseKm = ctx?.baseKm ?? 0;
+  // MSRC 12 l.260-264
+  const enRoute = 1 - (plan.arretDuJour?.perdues ?? 0) / (baseHoursPerDay(worldMap) * 60);
   const kmDay = sunk || echoue ? 0
     : ctx?.forceDrift ? riverDriftKm(baseKm, catalogue)
-    : riverDayKm(baseKm, ctx?.pourcentageDuVent ?? 0, river.dayAgilityFactor ?? 1);
+    : riverDayKm(baseKm, ctx?.pourcentageDuVent ?? 0, river.dayAgilityFactor ?? 1) * enRoute;
 
   const jour: TravelRecapDay = {
     kmFrom: plan.kmDone, kmTo: Math.min(plan.km, plan.kmDone + kmDay), hours: 24, lines: lignesDuJour(done),
@@ -563,7 +566,7 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
   // La journée est FIGÉE avant le dé d'Exposition, et le contexte transitoire du jour effacé (jamais persisté au-delà
   // de la journée) : la halte ou l'arrivée se rejoue depuis ce point figé (`continueRiverDayAfterExposure`), que le dé
   // ouvre une fenêtre ou se résolve d'un trait (#344).
-  set({ travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, day: undefined, dayAgilityFactor: undefined, pendingFinish: { etape: 'exposition', jour } } } });
+  set({ travelPlan: { ...get().travelPlan!, arretDuJour: undefined, river: { ...get().travelPlan!.river!, day: undefined, dayAgilityFactor: undefined, pendingFinish: { etape: 'exposition', jour } } } });
   if (!ouvrirLExpositionDuJour(get, set, route, sunk)) continueRiverDayAfterExposure(get, set);
 }
 

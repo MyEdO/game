@@ -25,14 +25,10 @@
  * Blessures par réparation, puis Test d'Endurance par jour de voyage et à chaque Manœuvre — chaque
  * échec inflige 1d10−4 Dégâts. Lissage : réparation +50 % sinon perte du bénéfice (ch.12 l.295).
  */
-import { findTableEntry } from './tables';
 import { reparationMaritime } from './seaNavigation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { datasetDe } from '../data/schemas/datasets';
-import type * as steamBreakdown from '../data/schemas/defs/steam-breakdown';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { getTestPolicy } from './testPolicy';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { NavalTraitRef, VehicleData } from './types';
 import type { ShipRig } from './combat';
@@ -46,9 +42,6 @@ type ShipSize = Catalogue['ship-construction.json']['standard'][number]['size'];
 type NavalInstall = NonNullable<EntreeDuDataset<'navalTraits'>['install']>;
 type InstallBareme = NavalInstall['installation'];
 type InstallBand = Exclude<InstallBareme, 'modele'>['bands'][number];
-
-/** Compétence de la personne au moteur (MDG 12 l.313-326). */
-export const STEAM_SKILL = { id: 'metier', spec: 'ingenieur' } as const;
 
 /** Une propulsion d'un navire sur une voie : son entrée, M, Compétence de Navigation, gréement (colonne de
  *  Localisation, MDG 13), équipage minimum (É). */
@@ -241,22 +234,4 @@ export function piecesDeLaReparation(wounds: number, lissage: boolean, cat: Cata
 export function blessuresPayeesParLesPieces(enc: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
   return blessuresParTranche * Math.floor(enc / (encParTranche * facteurDeLissage(lissage, cat)));
-}
-
-// ── Panne de Vapeur (MDG 12 l.313-352) ────────────────────────────────────────────────────────
-
-type SteamBreakdownEntry = Catalogue['steam-breakdown.json']['entries'][number];
-
-/** La table des Pannes de Vapeur : son dé, ses rangées et le plafond des Rounds de redémarrage. MDG 12 l.313-352 */
-export const pannesDeVapeur = (cat: Catalogue) =>
-  datasetDe<typeof steamBreakdown>(garanti(cat['steam-breakdown.json'], 'steam-breakdown', 'document steam-breakdown.json'));
-
-/** MDG 12 l.313-352 */
-export function steamBreakdownFor(roll: number, cat: Catalogue = catalogueDuProcessus()): SteamBreakdownEntry {
-  return findTableEntry(pannesDeVapeur(cat).entries, roll);
-}
-
-/** Le Test de Métier (Ingénieur) déclenche-t-il une Panne de Vapeur (ch.12 l.313) ? Paliers du cœur, CRB 024 l.97-108. */
-export function steamBreakdownTriggered(t: { success: boolean; sl: number; isDouble?: boolean }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !t.success && (!!t.isDouble || t.sl <= -getTestPolicy(cat).paliers.stupefiant);
 }

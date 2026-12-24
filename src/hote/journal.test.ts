@@ -1334,7 +1334,7 @@ describe('le journal dit la prose d’une donnée désignée, lue au Codex (#457
   /** MUTATION : rendre `libelle` au lieu de la `desc` de la fiche pour la nature `prose` (`texteDeDonnee`). */
   it('chaque entrée des collections désignées se dit par sa `desc`, celle que le noyau écrivait, en ton neutre', () => {
     const cat = catalogueDuProcessus();
-    for (const category of ['seaFastVoyage', 'seaPortEvents', 'steamBreakdowns'] as const) {
+    for (const category of ['seaFastVoyage', 'seaPortEvents'] as const) {
       for (const { id, desc } of collectionDuCatalogue(category, cat)) {
         const e = entreeDeDonnee({ category, id }, { nature: 'prose' });
         expect(redigerLEntree(e), `${category}/${id}`).toBe(desc);

@@ -5302,11 +5302,15 @@ function construire<R extends Regimes>(regimes: R) {
     reparationDeVoile: reparationDeVoile.optional(),
     shrapnel: z.number().optional(),
     hullCrits: tirageSchema.optional(),
+    /** MDG 12 l.347 ; MSRC 12 l.265 */
+    critiquesA: refs('localisationDeCoque', { min: 1 }).optional(),
+    /** MDG 12 l.347 ; MSRC 12 l.265 */
+    detruitLeMoteur: z.literal(true).optional(),
     crewHit: shipCrewHit.optional(),
     /** MSRC 07 l.94 */
     sansAvarie: z.literal(true).optional(),
     note: z.string(),
-  }), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparationDeVoile: { label: "réparation de la voile" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, crewHit: { label: "coup à l’équipage" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry'), DU_CRITIQUE_DE_COQUE);
+  }), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparationDeVoile: { label: "réparation de la voile" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, critiquesA: { label: "Critiques à d’autres localisations" }, detruitLeMoteur: { label: "détruit le moteur" }, crewHit: { label: "coup à l’équipage" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry'), DU_CRITIQUE_DE_COQUE);
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;

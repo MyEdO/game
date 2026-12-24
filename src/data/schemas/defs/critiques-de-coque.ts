@@ -1,5 +1,5 @@
 /** Schéma de `critiques-de-coque.json` — les Critiques d'une localisation de coque, un document par localisation :
- *  MDG 13 l.656-766 ; MSRC 07 l.72-94. */
+ *  MDG 13 l.656-766 ; MSRC 07 l.72-94 ; MDG 12 l.313-352 ; MSRC 12 l.255-265. */
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
 import { shipCritEntrySchema as rangee } from '../grammaire/mecanique';

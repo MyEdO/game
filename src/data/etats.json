@@ -2775,6 +2775,549 @@
     }
   },
   {
+    "id": "moteur-qui-broute",
+    "type": "etats",
+    "label": "Moteur qui broute",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "ralentisseurs-lateraux",
+          "secOcc": 1,
+          "row": "01-40",
+          "col": "Effet",
+          "sum": "30ee9693799570a4"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -3
+      }
+    ]
+  },
+  {
+    "id": "moteur-qui-broute-fluvial",
+    "type": "etats",
+    "label": "Moteur qui broute, à la dérive",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.260"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "01–40",
+          "col": "Résultat",
+          "sum": "47445040229b6157"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ]
+  },
+  {
+    "id": "pression-perdue",
+    "type": "etats",
+    "label": "Pression perdue",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.262 ; MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "61–80",
+          "col": "Résultat",
+          "sum": "1a52704c2c537f9f"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "recover": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "intermediaire",
+      "enjeu": "Test de Métier (Ingénieur) Intermédiaire (+0) : le moteur redémarre, et la pression remonte en 5 – DR Rounds.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "pression-qui-remonte"
+          },
+          "value": 1,
+          "durationRounds": {
+            "minimum": 0,
+            "of": {
+              "sum": [
+                5,
+                {
+                  "times": {
+                    "of": {
+                      "sl": true
+                    },
+                    "factor": -1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pression-qui-remonte",
+    "type": "etats",
+    "label": "Pression qui remonte",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.262 ; MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "61–80",
+          "col": "Résultat",
+          "sum": "1a52704c2c537f9f"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ]
+  },
+  {
+    "id": "foyer-noye",
+    "type": "etats",
+    "label": "Foyer noyé",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bd9f2c94f334da5b"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "recover": {
+      "characteristic": "force",
+      "difficulty": "intermediaire",
+      "drCible": 10,
+      "enjeu": "Test étendu de Force Intermédiaire (+0) : au total de 10 DR, le charbon humide est retiré et remplacé.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "pression-perdue"
+          },
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "charbon-humide",
+    "type": "etats",
+    "label": "Charbon humide",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.263"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "81–90",
+          "col": "Résultat",
+          "sum": "7ed0a26267b81003"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "aLaSortie": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "pression-perdue"
+        },
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "reservoir-rompu",
+    "type": "etats",
+    "label": "Réservoir rompu",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bd9f2c94f334da5b"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -3
+      }
+    ],
+    "recover": {
+      "characteristic": "force",
+      "difficulty": "intermediaire",
+      "drCible": 10,
+      "enjeu": "Test étendu de Force Intermédiaire (+0) : au total de 10 DR, le charbon humide est retiré et remplacé.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "moteur-qui-refroidit"
+          },
+          "value": 1,
+          "durationMinutes": {
+            "sum": [
+              20,
+              {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "moteur-qui-refroidit",
+    "type": "etats",
+    "label": "Moteur qui refroidit",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bd9f2c94f334da5b"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -3
+      }
+    ],
+    "aLaSortie": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "moteur-a-reparer"
+        },
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "moteur-a-reparer",
+    "type": "etats",
+    "label": "Moteur à réparer",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bd9f2c94f334da5b"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -3
+      }
+    ],
+    "recover": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "complexe",
+      "enjeu": "Test de Métier (Ingénieur) Complexe (–10) : le moteur est réparé, il reste à le redémarrer.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "pression-perdue"
+          },
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "reservoir-rompu-fluvial",
+    "type": "etats",
+    "label": "Réservoir rompu, à la dérive",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.264"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "91–95",
+          "col": "Résultat",
+          "sum": "d94740ffc22dc66c"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "aLaSortie": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "moteur-a-reparer-fluvial"
+        },
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "moteur-a-reparer-fluvial",
+    "type": "etats",
+    "label": "Moteur à réparer, à la dérive",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.264"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "91–95",
+          "col": "Résultat",
+          "sum": "d94740ffc22dc66c"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "recover": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "complexe",
+      "enjeu": "Test de Métier (Ingénieur) Complexe (–10) : le moteur est réparé, il reste à le redémarrer.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "pression-perdue"
+          },
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
     "id": "hors-de-controle",
     "type": "etats",
     "label": "Hors de contrôle",

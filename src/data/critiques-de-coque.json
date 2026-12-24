@@ -1073,6 +1073,177 @@
     ]
   },
   {
+    "id": "navire-moteur",
+    "type": "critiques-de-coque",
+    "label": "Critiques de navire — Moteur",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.313-349"
+    },
+    "localisation": {
+      "id": "moteur"
+    },
+    "tables": [
+      "navire"
+    ],
+    "entries": [
+      {
+        "min": 1,
+        "max": 40,
+        "id": "moteur-broute",
+        "label": "Le moteur broute",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "moteur-qui-broute"
+            },
+            "value": 1,
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Le moteur broute : le moteur saute un tour et perd de la vitesse. Pendant les 1d10 prochains Rounds, le M du vaisseau est réduit de 3."
+      },
+      {
+        "min": 41,
+        "max": 60,
+        "id": "fuite-de-vapeur",
+        "label": "Fuite de vapeur",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "machines"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "characteristic": "initiative",
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10,
+                        "plus": -5
+                      }
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": true,
+                    "min": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "sansAvarie": true,
+        "note": "Fuite de vapeur : un jet de vapeur jaillit de la chaudière. La personne qui s'occupe du moteur doit réussir un Test d'Initiative sous peine d'être ébouillantée et de subir 1d10–5 Dégâts (1 minimum), qui ignorent l'Armure."
+      },
+      {
+        "min": 61,
+        "max": 70,
+        "id": "perte-de-pression",
+        "label": "Perte de pression",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "pression-perdue"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Perte de pression : le moteur cesse de fonctionner. Le M du bateau tombe à 0 jusqu'à ce que quelqu'un réussisse un Test de Métier (Ingénieur) Intermédiaire (+0) pour redémarrer l'engin. Il faut ensuite attendre 5–DR Rounds jusqu'à ce que la pression soit suffisante pour propulser le navire."
+      },
+      {
+        "min": 71,
+        "max": 90,
+        "id": "feu-eteint",
+        "label": "Feu éteint",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "foyer-noye"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Feu éteint : l'eau inonde la chambre de combustion, ce qui arrête le moteur. Le M du bateau tombe à 0. Il faut réussir un Test étendu de Force Intermédiaire (+0) avec un total de 10 DR pour retirer les morceaux de charbon humides et les remplacer, puis un Test de Métier (Ingénieur) Intermédiaire (+0) pour redémarrer le moteur. Il faut ensuite attendre 5–DR Rounds jusqu'à ce que la pression soit suffisante pour propulser le navire."
+      },
+      {
+        "min": 91,
+        "max": 95,
+        "id": "rupture-du-reservoir",
+        "label": "Rupture du réservoir",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "reservoir-rompu"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Rupture du réservoir : une plaque se dévisse et laisse passer de la vapeur. Le M du navire est réduit de 3. Le moteur ne peut être réparé qu'une fois refroidi. Pour cela, il est nécessaire de retirer les morceaux de charbon (voir ci-dessus) et d'attendre 20+1d10 minutes. Puis vous devez réussir un Test de Métier (Ingénieur) Complexe (–10) pour réparer le moteur et un autre Test de Métier (Ingénieur) Intermédiaire (+0) pour le redémarrer. Il faut ensuite attendre 5–DR Rounds jusqu'à ce que la pression soit suffisante pour propulser le navire."
+      },
+      {
+        "min": 96,
+        "max": 100,
+        "id": "explosion",
+        "label": "Explosion",
+        "critiquesA": [
+          "coque"
+        ],
+        "detruitLeMoteur": true,
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "tous"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 12,
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "bypassArmour": "nonMetal",
+              "extraAP": -1
+            }
+          ]
+        },
+        "sansAvarie": true,
+        "note": "Explosion : la chaudière explose, détruisant le moteur et infligeant un Coup Critique à la Coque (voir page 119). Quiconque se trouve dans le même compartiment que le moteur prend un coup lui faisant subir 12 Dégâts avec l'Atout d'arme Perforante."
+      }
+    ]
+  },
+  {
     "id": "navire-fluvial-greement",
     "type": "critiques-de-coque",
     "label": "Critiques fluviaux — Gréement",
@@ -1324,6 +1495,200 @@
         },
         "sansAvarie": true,
         "note": "Si le bateau dispose d'une cale, et que cette dernière est touchée, tous les Personnages qui s'y trouvent doivent faire un Test d'**Initiative** ou subir +5 Dégâts à cause des éclats d'échardes. À part ça, le bateau n'est pas affecté."
+      }
+    ]
+  },
+  {
+    "id": "navire-fluvial-moteur",
+    "type": "critiques-de-coque",
+    "label": "Critiques fluviaux — Moteur",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.255-265"
+    },
+    "maison": "Le retrait du charbon (d10 Rounds) et le refroidissement (20 + d10 minutes) d’une Rupture du réservoir se comptent en une seule durée, un Round valant une minute de voyage. #7491",
+    "localisation": {
+      "id": "moteur"
+    },
+    "tables": [
+      "navire-fluvial"
+    ],
+    "entries": [
+      {
+        "min": 1,
+        "max": 40,
+        "id": "moteur-broute-fluvial",
+        "label": "Le moteur broute",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "moteur-qui-broute-fluvial"
+            },
+            "value": 1,
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Le moteur broute : le moteur tousse un peu et perd de la vapeur. Pour les 1d10 prochains Rounds, le bateau dérive au gré du courant à 25 % de sa vitesse de Mouvement normale."
+      },
+      {
+        "min": 41,
+        "max": 60,
+        "id": "fuite-de-vapeur-fluvial",
+        "label": "Fuite de vapeur",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "machines"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "characteristic": "initiative",
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10,
+                        "plus": -5
+                      }
+                    },
+                    "ignoreTB": true,
+                    "ignoreAP": true,
+                    "min": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "sansAvarie": true,
+        "note": "Fuite de vapeur : Un jet de vapeur jaillit de la chaudière. La personne assignée au moteur doit réussir un Test d'Initiative ou être ébouillantée pour 1d10 –5 Points de Blessure (minimum de 1), ignorant l'armure."
+      },
+      {
+        "min": 61,
+        "max": 80,
+        "id": "perte-de-pression-fluvial",
+        "label": "Perte de pression",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "pression-perdue"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Perte de pression : le moteur cesse de fonctionner. Le bateau dérive au gré du courant à 25 % de sa vitesse de Mouvement normale jusqu'à la réussite d'un Test de Métier (Ingénieur) Intermédiaire (+0) pour remettre le moteur en marche. Après le redémarrage du moteur, il faut attendre 5 –DR Rounds avant que le niveau de pression de la vapeur remonte suffisamment pour permettre la propulsion du bateau."
+      },
+      {
+        "min": 81,
+        "max": 90,
+        "id": "feu-eteint-fluvial",
+        "label": "Feu éteint",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "charbon-humide"
+            },
+            "value": 1,
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Feu éteint : de l'eau s'infiltre dans la chaudière du moteur, éteignant le feu et empêchant le moteur de fonctionner. Il faut d10 Rounds pour retirer le charbon humide du foyer de la chaudière et le remplacer par du carburant sec, puis il faut réussir un Test de Métier (Ingénieur) pour remettre le moteur en route. Après le redémarrage du moteur, il faut attendre 5 –DR Rounds avant que le niveau de pression de la vapeur remonte suffisamment pour permettre la propulsion du bateau."
+      },
+      {
+        "min": 91,
+        "max": 95,
+        "id": "rupture-du-reservoir-fluvial",
+        "label": "Rupture du réservoir",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "reservoir-rompu-fluvial"
+            },
+            "value": 1,
+            "durationMinutes": {
+              "sum": [
+                20,
+                {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "sansAvarie": true,
+        "note": "Rupture du réservoir : un élément important des mécanismes du moteur saute, ce qui libère toute la vapeur. Le moteur ne peut pas être réparé avant d'avoir refroidi, ce qui nécessite de retirer le charbon (voir ci-dessus) et d'attendre 20 + d10 minutes. Ensuite, il faut réussir un Test de Métier (Ingénieur) Complexe (–10) pour réparer le moteur, et un autre, Intermédiaire (+0) pour le faire redémarrer. Après le redémarrage du moteur, il faut attendre 5 –DR Rounds avant que le niveau de pression de la vapeur remonte suffisamment pour permettre la propulsion du bateau."
+      },
+      {
+        "min": 96,
+        "max": 100,
+        "id": "explosion-fluvial",
+        "label": "Explosion",
+        "critiquesA": [
+          "coque",
+          "superstructure"
+        ],
+        "detruitLeMoteur": true,
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "tous"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 12,
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "sansAvarie": true,
+        "note": "Explosion : la chaudière explose, causant la destruction du moteur et infligeant des Coups Critiques à la coque et à la superstructure (voir p. 29). Toutes les personnes se trouvant dans le même compartiment subissent 12 points de Dégâts à cause de l'explosion et du souffle."
       }
     ]
   },

@@ -16,6 +16,7 @@ import {
   jetSchema,
   passifsDe,
   perSLSchema,
+  refuserLesDes,
   retireParSoinsSchema,
   triggeredEffectSchema,
 } from '../grammaire/mecanique';
@@ -42,6 +43,8 @@ const recoverSchema = nommerChamps(z.strictObject({
   ...cibleEtendueSchema.partial().shape,
   /** Rounds consacrés avant chaque Test. Absent : le Test se joue aussitôt. MDG 13 l.676 */
   rounds: z.number().int().min(1).optional(),
+  /** MDG 12 l.329-348 ; MSRC 12 l.262-264 */
+  ensuite: executeesDe().optional(),
 }), {
   ...metaDesChamps(jetSchema, { exigees: true }),
   opposedBy: { label: 'opposition' },
@@ -52,6 +55,7 @@ const recoverSchema = nommerChamps(z.strictObject({
   aLaReussite: { label: 'pions retirés à la réussite', hint: 'Absent : un pion' },
   ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   rounds: { label: 'Rounds consacrés avant le Test', hint: 'Absent : aucun' },
+  ensuite: { label: 'ensuite', hint: 'Effets joués sur le porteur quand un Test réussi retire l’État entier, avec les DR de ce Test' },
 });
 
 const doc = document(
@@ -130,7 +134,7 @@ const doc = document(
     retireParSoins: { label: 'Retiré par un Test de soin', hint: 'L’acte de soin qui retire l’État, de soi ou d’autrui' },
     persistsAfterCombat: { label: 'Persiste hors combat' },
     heuresParDefaut: { label: 'Durée par défaut (heures)', hint: 'Un pion posé sans durée, sans verrou et hors d’un Critique tombe après ce nombre d’heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
-    aLaSortie: { label: 'À la sortie', hint: 'Effets joués quand le dernier pion de cet État quitte son porteur, quelle que soit la voie, sans tirer de dé ; les DR du Test qui le retire y comptent' },
+    aLaSortie: { label: 'À la sortie', hint: 'Effets joués quand le dernier pion de cet État quitte son porteur, quelle que soit la voie, sans tirer de dé' },
     revientSiSaCauseTient: { label: 'Revient si sa cause tient', hint: 'Retiré par une dépense de réserve à fenêtre, l’État revient à la fin de la fenêtre si son verrou tient encore' },
     retireAvec: { label: 'Retiré avec', hint: 'Ce qui retire l’un de ces États retire aussi celui-ci, que le porteur ait l’autre ou non' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur tant qu’il porte l’État' },
@@ -145,8 +149,10 @@ const doc = document(
     exiges: ['desc', 'source'],
     variantes: 'completes',
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
-      const e = v as { variants?: readonly { when?: { coeur?: Coeur }; passive?: readonly { op: string; unite?: string }[] | null }[] };
+      const e = v as { aLaSortie?: readonly unknown[]; variants?: readonly { aLaSortie?: readonly unknown[] | null; when?: { coeur?: Coeur }; passive?: readonly { op: string; unite?: string }[] | null }[] };
+      refuserLesDes(e.aLaSortie, ctx, 'aLaSortie');
       (e.variants ?? []).forEach((variante, i) => {
+        refuserLesDes(variante.aLaSortie ?? undefined, ctx, `variants.${i}.aLaSortie`);
         const coeur = variante.when?.coeur;
         if (!coeur || POLITIQUES_DU_COEUR[coeur].echelle !== 'dr') return;
         (variante.passive ?? []).forEach((op, j) => {

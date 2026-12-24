@@ -38,7 +38,8 @@
       "book": "mer-des-griffes",
       "page": 115,
       "note": "MDG 13 l.573-582"
-    }
+    },
+    "ebranleLeMoteur": true
   },
   {
     "id": "equipements",
@@ -78,6 +79,16 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 29,
       "note": "MSRC 07 l.50-58"
+    }
+  },
+  {
+    "id": "moteur",
+    "type": "localisations-de-coque",
+    "label": "moteur",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.313-349 ; MSRC 12 l.255-265"
     }
   },
   {

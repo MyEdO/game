@@ -129,10 +129,11 @@ for (const migration of PORTEURS_ID_EN_TETE) {
  * un fichier à `type` déjà posé mais `id` hors tête ressort en no-op muet, sorti 0, jamais promu.
  */
 test('2026-08-28-l1b-12a-entite-type.mjs : `steam-breakdown.json` à `id` au rang 2 EST migré', (t) => {
-  const { racine, cible, avant } = depotJetable('steam-breakdown.json', (doc) => doc.map((e) => {
-    const { id, type, ...reste } = e;
-    return { min: reste.min, max: reste.max, id, type, ...reste };
-  }));
+  const rel = 'src/data/steam-breakdown.json';
+  const avant = JSON.stringify([{ min: 1, max: 40, id: 'moteur-broute', type: 'steam-breakdown', label: 'Moteur broute' }], null, 2);
+  const jsons = fs.readdirSync(path.join(RACINE, 'src/data')).filter((f) => f.endsWith('.json')).map((f) => `src/data/${f}`);
+  const { racine } = depot({ [rel]: avant }, [...LUS, ...jsons]);
+  const cible = path.join(racine, rel);
   t.after(() => efface(racine));
   assert.equal(Object.keys(JSON.parse(avant)[0]).indexOf('id'), 2, 'la fixture ne porte pas `id` au rang 2 — la morsure ne mesure rien');
   fs.utimesSync(cible, ANTIDATE, ANTIDATE);

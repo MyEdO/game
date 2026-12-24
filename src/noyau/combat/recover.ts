@@ -12,14 +12,15 @@ import { designeGaranti } from '../ligneDeJet';
 import { issuesSelonLaTaille } from '../../engine/combat';
 import { isOutOfAction, projeterLesEtats, recoveredStacks, sourceDeLEtat, stacks } from '../../engine/conditions';
 import { issueDeMarge } from '../../engine/issueDeTest';
-import { applyOps, type GameOp } from '../../engine/ops';
+import { applyOps, type GameOp, type OpsCtx } from '../../engine/ops';
 import type { Applique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { battleRng } from '../battleRng';
 import { oppositionDeLEtape } from '../cascade';
-import type { Get } from '../flowTypes';
+import { applyLeafOps, MAIN_RENDUE } from '../combatEffects';
+import type { Get, Set } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
 import type { CascadeRoll, CascadeStep } from '../pendings';
 import { progresDeLEtape } from '../progresEtendu';
@@ -105,8 +106,20 @@ export function resolveRecoverTest(
 /** L'issue d'une tentative de récupération, joueur ou IA, et ce que l'État figé y attache. */
 type TentativeDeRecuperation = Pick<RecoverResolution, 'entangleOnFail' | 'struggleDamage'> & { success: boolean; netSL: number };
 
+/** Le Test au contexte `ctx` retire de `porteur` l'État `etat` : ses `ops`, puis, l'État parti tout entier, ce que
+ *  `EtatData.recover.ensuite` déclare, joué par la porte. MDG 12 l.329-348 ; MSRC 12 l.262-264 */
+function retirerParLeTest(get: Get, set: Set, porteur: Combatant, etat: string, ops: GameOp[], ctx: OpsCtx): Applique {
+  const { catalogue } = get();
+  const portait = stacks(porteur, etat, catalogue) > 0;
+  const applique = applyOps(porteur, ops, ctx);
+  const ensuite = entreeDe('etats', etat, catalogue)?.recover?.ensuite;
+  if (!ensuite || !portait || stacks(porteur, etat, catalogue) > 0) return applique;
+  const suite = applyLeafOps(get, set, porteur, { type: 'ops', on: 'target', ops: ensuite }, ctx);
+  return suite === MAIN_RENDUE ? applique : [...applique, ...suite];
+}
+
 /** La tentative `tentative` de `porteur` sur l'État `etat`, au nom du geste `geste`. LDB 16 l.66, l.84 ; ZI 02 l.176, l.178 */
-export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: string, tentative: TentativeDeRecuperation, geste: EffectSource | undefined): Applique {
+export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, etat: string, tentative: TentativeDeRecuperation, geste: EffectSource | undefined): Applique {
   const { catalogue, forgerUnId } = get();
   const recover = entreeDe('etats', etat, catalogue)?.recover;
   const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, recover?.perSL, recover?.aLaReussite);
@@ -115,7 +128,7 @@ export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: stri
     ...(retires > 0 ? [{ op: 'removeCondition' as const, id: { id: etat }, value: retires }] : []),
     ...(!tentative.success && tentative.entangleOnFail ? [{ op: 'condition' as const, id: { id: etat }, value: 1 }] : []),
   ];
-  return ops.length ? applyOps(porteur, ops, {
+  return ops.length ? retirerParLeTest(get, set, porteur, etat, ops, {
     idNeuf: forgerUnId, caster: porteur, auteurId: sourceDeLEtat(porteur, etat), catalogue, source: geste, now: get().gameTime,
     ...(tentative.success ? { issue: issueDeMarge(Math.max(0, tentative.netSL)) } : {}),
   }) : [];
@@ -123,12 +136,12 @@ export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: stri
 
 /** Le Test étendu qui retire l'État `etat` de `porteur`, au jet `step` : le total atteint l'ôte tout entier, sinon l'État en
  *  porte le cumul (`drCumule`). MDG 13 l.491 ; LDB 12 l.170-185 ; CRB 076 l.111-113 */
-function reunirLesDR(get: Get, porteur: Combatant, etat: string, step: CascadeStep & { result: CascadeRoll }, cible: number): Applique {
+function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step: CascadeStep & { result: CascadeRoll }, cible: number): Applique {
   const { catalogue, forgerUnId } = get();
   const avant = porteur.conditions.find((x) => x.id === etat)?.drCumule ?? 0;
   const { total, done, echoue } = progresDeLEtape(step.result, avant, cible, catalogue);
   if (done) {
-    return applyOps(porteur, [{ op: 'removeCondition', id: { id: etat }, all: true }], {
+    return retirerParLeTest(get, set, porteur, etat, [{ op: 'removeCondition', id: { id: etat }, all: true }], {
       idNeuf: forgerUnId, auteurId: null, catalogue, source: step.meta?.source, now: get().gameTime, issue: issueDeMarge(Math.max(0, step.result.sl)),
     });
   }
@@ -176,10 +189,10 @@ export function etapeDeRecuperation(
 
 /** Ce que l'étape jetée `step` (`etapeDeRecuperation`) retire à `porteur`, au verdict du DR requis (`auDRRequis`) et aux DR
  *  nets de l'opposition (`oppositionDeLEtape`). LDB 16 l.66, l.84 ; ZI 02 l.176 */
-export function issueDeLaRecuperation(get: Get, porteur: Combatant, step: CascadeStep & { result: CascadeRoll }): Applique {
+export function issueDeLaRecuperation(get: Get, set: Set, porteur: Combatant, step: CascadeStep & { result: CascadeRoll }): Applique {
   const etat = String(step.meta?.etat);
-  if (step.extendedDrTarget != null) return reunirLesDR(get, porteur, etat, step, step.extendedDrTarget);
+  if (step.extendedDrTarget != null) return reunirLesDR(get, set, porteur, etat, step, step.extendedDrTarget);
   const fige = resolveRecoverTest(porteur, etat, get().battle ?? undefined, get().catalogue);
   const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);
-  return appliquerLaRecuperation(get, porteur, etat, { entangleOnFail: fige?.entangleOnFail, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL }, step.meta?.source);
+  return appliquerLaRecuperation(get, set, porteur, etat, { entangleOnFail: fige?.entangleOnFail, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL }, step.meta?.source);
 }

@@ -2734,6 +2734,20 @@
     "hint": "Chaque manche d’une poursuite tire son épreuve selon le lieu : courir, sauter un ruisseau, passer une porte gardée. Le bonus de Mouvement ne vaut qu’aux manches courues. Sans effet sous la Poursuite complexe, qui a ses propres Obstacles."
   },
   {
+    "id": "voyage-tests-contre-un-etat-par-jour",
+    "type": "reglesOptionnelles",
+    "label": "Tests par jour contre l’avarie qui retarde le navire",
+    "ref": "LDB 12 l.174 ; MDG 12 l.329-348 ; MSRC 12 l.262-264",
+    "maison": "Chaque Test prend un Round, comme un Test étendu (LDB 12 l.174). Les livres relancent ces Tests jusqu’à la réussite sans en borner le nombre : au vingtième Test de la journée, l’équipage remet l’ouvrage au lendemain, et le navire perd le reste du jour. Un État qui s’aggrave à chaque Round se combat sans cette borne. #7491",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 20,
+    "min": 1,
+    "max": 100,
+    "step": 1,
+    "hint": "En voyage, le nombre de Tests que l’équipage tente chaque jour contre les États qui ralentissent son navire sans s’aggraver."
+  },
+  {
     "id": "choix-du-creancier",
     "type": "reglesOptionnelles",
     "label": "Entreprises : sanction du créancier",

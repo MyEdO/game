@@ -33,7 +33,6 @@ import navalProgression from '../../naval-progression.json';
 import riverNavigation from '../../river-navigation.json';
 import seaEvents from '../../sea-events.json';
 import seaWeather from '../../sea-weather.json';
-import steamBreakdown from '../../steam-breakdown.json';
 import advancementCosts from '../../advancementCosts.json';
 import reglesOptionnelles from '../../reglesOptionnelles.json';
 import vehicles from '../../vehicles.json';
@@ -287,7 +286,6 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['sea-events.json', seaEvents, ['fastVoyage', 'entries']],
     ['sea-weather.json', seaWeather, ['table', 'entries']],
     ['sea-weather.json', seaWeather, ['roseDesVents', 'entries']],
-    ['steam-breakdown.json', steamBreakdown],
   ];
 
   /** Chemin de la PREMIÈRE rangée `{min, max}` rencontrée en parcours stable — borne numérique, ou `null` d’une bande OUVERTE. */

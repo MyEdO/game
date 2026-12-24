@@ -338,7 +338,6 @@ import axesJson from './axes.json';
 import seaNavigationJson from './sea-navigation.json';
 import seaPerilsJson from './sea-perils.json';
 import seaEventsJson from './sea-events.json';
-import steamBreakdownJson from './steam-breakdown.json';
 import seaWeatherJson from './sea-weather.json';
 import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
@@ -356,7 +355,6 @@ import type * as waterExposureDef from './schemas/defs/water-exposure';
 import type * as seaPerilsDef from './schemas/defs/sea-perils';
 import type * as seaShantiesDef from './schemas/defs/sea-shanties';
 import type * as seaEventsDef from './schemas/defs/sea-events';
-import type * as steamBreakdownDef from './schemas/defs/steam-breakdown';
 import type * as landCargoDef from './schemas/defs/land-cargo';
 import type * as contrebandeDef from './schemas/defs/contrebande';
 
@@ -961,9 +959,6 @@ export const shipConstruction = datasetDe<typeof shipConstructionDef>(shipConstr
 /** Événements de bord et d'escale, Voyage rapide (MDG 15 l.32-263), lus par `engine/seaVoyage.ts`. */
 export type SeaEventsData = DatasetDe<typeof seaEventsDef>;
 export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
-/** Le tableau PANNE DE VAPEUR (MDG 12 l.313-352), lu par `engine/shipBuild.ts`. */
-export type SteamBreakdownEntry = RangeeDe<typeof steamBreakdownDef>;
-export const STEAM_BREAKDOWNS: SteamBreakdownEntry[] = rangeesDe<typeof steamBreakdownDef>(steamBreakdownJson);
 
 /** MSRC 07 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);

@@ -1495,8 +1495,7 @@ function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue }, cle: s
   const pc = etat.pendingCascade;
   const e = pc?.participants[pc.cursor];
   if (cle !== 'cascade' || !e) return [];
-  const vapeur = e.kind === 'mer-fuite-de-vapeur';
-  const navigation = vapeur || e.kind === 'fleuveChoixDObstacle' || e.kind === 'fleuvePerilNavigation' || e.kind === 'fleuveDetectionDePeril';
+  const navigation = e.kind === 'fleuveChoixDObstacle' || e.kind === 'fleuvePerilNavigation' || e.kind === 'fleuveDetectionDePeril';
   const ref = e.stake && 'key' in e.stake ? e.stake : undefined;
   const enjeu = ref && (navigation || ref.key.dataset === 'flux')
     && (!e.actorId || porteurEnVue(etat, e.actorId))
@@ -1505,7 +1504,7 @@ function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue }, cle: s
     ? interpolerLEnjeu(ref, texteDeLEnjeu(ref.key, catalogueDu(etat))?.texte) : undefined;
   if (navigation) {
     return [
-      { type: 'icone', id: vapeur ? 'voyage/fuite' : 'voyage/peril', icone: vapeur ? 'voyage/navire-a-voile' : 'nautique/bois-flottant' },
+      { type: 'icone', id: 'voyage/peril', icone: 'nautique/bois-flottant' },
       ...(enjeu ? [ligne('voyage/enjeu', enjeu, 'alerte')] : []),
     ];
   }

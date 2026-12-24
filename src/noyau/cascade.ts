@@ -127,7 +127,7 @@ import { FENETRE_DU_JET, jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLa
 import { declarationDuReglageNomme, estFluxRegle } from './reglagesDuJet';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
-import { KINDS_HORS_ORDRES, noterAuProcesVerbal } from './voyageCadence';
+import { noterAuProcesVerbal } from './voyageCadence';
 import { faitsDe } from '../engine/faits';
 import { infirmerieDuRound, testDeSortie } from './sortieDeLEtat';
 
@@ -1468,11 +1468,15 @@ export function startCascade(
   });
 }
 
-/** L'issue entière (`issueEntiere`) de chaque Test joué de l'étape ; un pourcentage pur (`'seuil'`) n'est pas un Test, un statu quo n'a pas d'issue. MSRC 16 l.152-158 ; LDB 17 l.81 */
+/** L'issue entière (`issueEntiere`) de chaque Test joué de l'étape, et l'épreuve du moteur de la coque sur laquelle il porte (`meta.hullId`, MDG 12 l.313) ; un pourcentage pur (`'seuil'`) n'est pas un Test, un statu quo n'a pas d'issue. MSRC 16 l.152-158 ; LDB 17 l.81 */
 function issuesDeLEtape(step: CascadeStep): Cloture[] {
   if (step.meta?.issueTue) return [];
+  const coqueId = step.meta?.hullId;
   const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest): Cloture[] =>
-    (!result || (estJete(result) && result.statuQuo) ? [] : [{ verbe: 'issueDuTest', actorId, reussi: result.success, sl: result.sl, jet }]);
+    (!result || (estJete(result) && result.statuQuo) ? [] : [
+      { verbe: 'issueDuTest', actorId, reussi: result.success, sl: result.sl, jet },
+      ...(coqueId !== undefined && jet.teste.skill && estJete(result) ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: jet.teste.skill, reussi: result.success, sl: result.sl, roll: result.roll }] : []),
+    ]);
   if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => (p.meta?.issueTue ? [] : issueDe(p.id, issueEntiere(p), jetDeLaRangee(p))));
   return step.target != null && step.evaluation !== 'seuil' && step.actorId ? issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step)) : [];
 }
@@ -2508,7 +2512,7 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  * `ctx.arret` : l'étape où le pilote rend la main, parquée au curseur (`curseurPose`) avant tout jet ou défaut —
  * `'vraisChoix'` (`attendUnVraiChoix`, #3534), `'tenues'` : la surface de CETTE étape n'est pas `'I'`
  * (`rollSeam.surfaceDesEtapes`, #5042), la loi qui a jugé l'ouverture, rejouée à chaque étape de la séquence ;
- * `'horsOrdres'` : la même loi, sur les seules étapes qu'aucun ordre ne commande (`KINDS_HORS_ORDRES`).
+ * `'horsOrdres'` : la même loi, sur les seules étapes qu'aucun ordre ne commande (`meta.horsOrdres`).
  */
 export function runCascadeImmediate(
   get: Get, set: Set, steps: CascadeStep[], ctx?: ContexteDuPilote, finSurArret?: BuiltCascadeStep,
@@ -2552,7 +2556,7 @@ function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
 /** Le pilote rend-il la main à l'étape `st`, sous son `arret` ? */
 function arreteLePilote(get: Get, st: CascadeStep, arret: NonNullable<ReprisePilote['arret']>): boolean {
   if (arret === 'vraisChoix') return attendUnVraiChoix(get, st);
-  return (arret === 'tenues' || KINDS_HORS_ORDRES.has(st.kind)) && surfaceDesEtapes(get, [st]) !== 'I';
+  return (arret === 'tenues' || st.meta?.horsOrdres === true) && surfaceDesEtapes(get, [st]) !== 'I';
 }
 
 /**

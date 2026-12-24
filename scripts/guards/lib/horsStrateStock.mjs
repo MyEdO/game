@@ -205,7 +205,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#spells', ref: '[].opposed', occurrence: 1 },
   { fichier: 'src/data#spells', ref: '[].ritual', occurrence: 1 },
   { fichier: 'src/data#spells', ref: '[].ritual.reduced', occurrence: 1 },
-  { fichier: 'src/data#steam-breakdown', ref: '.entries[].restart[]', occurrence: 1 },
   { fichier: 'src/data#structureAppearance', ref: '[].door', occurrence: 1 },
   { fichier: 'src/data#structureAppearance', ref: '[].door.herse', occurrence: 1 },
   { fichier: 'src/data#structureAppearance', ref: '[].parapet', occurrence: 1 },

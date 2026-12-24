@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { rythmeForceSchema } from '../grammaire/deplacement';
-import { refOuSpec, refs } from '../grammaire/ref';
+import { ref, refOuSpec, refs } from '../grammaire/ref';
 import { enumNomme } from '../grammaire/valeurs';
 
 export const file = 'propulsions.json';
@@ -21,6 +21,8 @@ const doc = document(
     colonne: enumNomme({ voile: 'Voile', avirons: 'Avirons' }).optional(),
     /** MDG 13 l.700-756 */
     localisations: refs('localisationDeCoque'),
+    /** MDG 12 l.313-352 ; MSRC 12 l.255-265 */
+    moteur: ref('localisationDeCoque').optional(),
     /** MDG 13 l.95-107 */
     forcerLeRythme: z.array(rythmeForceSchema).min(1).optional(),
     /** MDG 13 l.62 */
@@ -31,6 +33,7 @@ const doc = document(
     vent: { label: 'Prise au vent', hint: 'La colonne du tableau d’effet du vent ; vide : le vent ne change rien' },
     colonne: { label: 'Colonne de Localisation', hint: 'La colonne du tirage des localisations de coque ; vide : aucune' },
     localisations: { label: 'Localisations', hint: 'Les localisations de coque dont une Blessure critique l’abîme' },
+    moteur: { label: 'Moteur', hint: 'La localisation de coque dont les Critiques sont les pannes de son moteur : un Test de sa Compétence manqué sur un double ou un Échec Stupéfiant en tire un ; vide : pas de moteur' },
     forcerLeRythme: { label: 'Forcer le rythme', hint: 'Difficulté du Test qui gagne chaque bonus de Mouvement ; vide : impossible' },
     periodeDeTravail: { label: 'Période de travail (heures)', hint: 'Durée de travail avant l’Épuisement ; vide : elle n’épuise personne' },
   },

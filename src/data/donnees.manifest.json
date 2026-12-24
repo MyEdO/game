@@ -642,12 +642,6 @@
         },
         {
           "files": [
-            "steam-breakdown.json"
-          ],
-          "desc": "Pannes de navire à vapeur"
-        },
-        {
-          "files": [
             "river-navigation.json",
             "river-perils.json"
           ],

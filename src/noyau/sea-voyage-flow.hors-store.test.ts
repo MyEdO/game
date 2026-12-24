@@ -33,7 +33,6 @@ import {
   healVesselHull,
   heurterLePeril,
   buildOverspeedSteps,
-  engineerOf,
   etapeDEquipage,
   entrerDansLeTourbillon,
   type SeaVoyageState,
@@ -117,7 +116,7 @@ import { orientationOutcome, savoirOceansBonus, seaMilesPerDay } from '../engine
 import { dataLabel } from '../data/schemas/dataLabel';
 import { findTableEntry } from '../engine/tables';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
-import { buildBand, displayStep, stepPrecision, testeurDOffice } from './rollSeam';
+import { buildBand, displayStep, stepPrecision } from './rollSeam';
 import { rollLine } from './ligneDeJet';
 import {
   entreeDeDonnee,
@@ -2173,18 +2172,13 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       expect(jusquAuSoir(1).soirs, 'le jour se dénoue une fois').toEqual([{ jour: 1, log: 1, meteo: 1, cpt: 2 }]);
     });
 
-    it('après la sauvegarde de vapeur, le jour atteint l’embuscade sans vigie et se dénoue une fois', () => {
-      const panne = 'Fuite de vapeur';
+    it('après la fuite du moteur, le jour atteint l’embuscade sans vigie et se dénoue une fois', () => {
       freshAmbush();
-      const { catalogue } = get();
-      const document = catalogue['steam-breakdown.json'];
+      const livre = livreDe(get().catalogue);
       banc.recomposer(catalogueDeTest({
-        ...livreDe(catalogue),
-        'steam-breakdown.json': { ...document, entries: [{
-          id: 'panne-test', min: 1, max: 100, label: panne, desc: 'La chaudière fuit.',
-          failDamage: { dice: { n: 1, sides: 10, plus: -5 } },
-          source: { book: 'mer-des-griffes', page: 99 },
-        }] },
+        ...livre,
+        'critiques-de-coque.json': livre['critiques-de-coque.json']!.map((d) => (d.id !== 'navire-moteur' ? d
+          : { ...d, entries: d.entries.filter(({ id }) => id === 'fuite-de-vapeur').map((r) => ({ ...r, min: 1, max: 100 })) })),
       }));
       const [timonier, ...compagnons] = get().party;
       set({
@@ -2210,13 +2204,11 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       get().jetImposerLeResultat('cascadeEnBande', 99, timonier.id);
       get().jetValider('cascade');
       banc.reprendreTout();
-      const fuite = avanceJusquAuGenre(get, 'mer-fuite-de-vapeur');
-      expect([get().battle, get().pendingRest]).toEqual([null, null]);
+      const fuite = avanceJusquAuGenre(get, 'testDeclencheEnBande');
+      expect([fuite.participants?.map((r) => r.id), get().battle, get().pendingRest]).toEqual([[timonier.id], null, null]);
 
       get().affecterAuRoleABord(timonier.id, 'capitaine');
-      get().jetLancer('cascade', fuite.id);
-      get().jetImposerLeResultat('cascade', 1, fuite.id);
-      get().jetValider('cascade');
+      avanceEtapeCascade(get, () => 1);
       banc.reprendreTout();
       expect(get().scene?.id).toBe('ls-abordage');
       leJourAttendSousLeCombat('vapeur');
@@ -2224,7 +2216,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
 
       expect(jusquAuSoir(1).soirs).toEqual([{ jour: 1, log: 1, meteo: 1, cpt: 2 }]);
       expect(get().suspendedCascades).toEqual([]);
-      expect(get().travelPlan!.log?.[0].lines?.filter((l) => l.entree.sorte === 'donnee' && l.entree.cible.category === 'steamBreakdowns').map((l) => l.entree)).toMatchObject([{ cible: { id: 'panne-test' }, detail: { nature: 'prose' } }]);
+      expect(get().travelPlan!.log?.[0].lines?.filter((l) => l.entree.sorte === 'critiqueDeNavire').map((l) => l.entree)).toMatchObject([{ critique: { localisation: 'moteur', rangee: { id: 'fuite-de-vapeur' } } }]);
     });
 
     it.each([
@@ -5012,57 +5004,6 @@ describe('Test d’équipage — la chanson de marin est NOMMÉE sur la rangée 
       const st = { base: part.base, target: part.target, mods: part.mods, difficulty: part.difficulty, clamped: part.clamped } as never;
       expect(inexplique(st), 'aucune chip « autres » sur une rangée d’équipage').toBe(0);
     }
-  });
-});
-
-/**
- * #1341 (2ᵉ site, trouvé par la passe V8c₃) — la SPÉCIALISATION d'un Test se demande par son ID.
- *
- * `engineerOf` (`seaVoyageFlow.ts`, PANNE DE VAPEUR, MDG 12 l.326) demandait le meilleur de `apt` en `'metier',
- * …, 'Ingénieur')` : le LIBELLÉ, là où `skills.json` stocke la spec `ingenieur` et où `testValue`
- * compare STRICTEMENT (`s.spec === spec`). Conséquence MESURÉE avant le correctif : la valeur retombait
- * sur la valeur SANS compétence (33 au lieu de 58 sur la fixture de ce fichier), et l'élection
- * élisait le PREMIER venu —
- * le mécano de la chaudière n'était donc jamais celui qui sait réparer.
- */
-describe('#1341 (site maritime) — `engineerOf` demande la spec Métier par ID, jamais par LABEL', () => {
-  /** Un ingénieur : Intelligence figée à 30, +25 avances en Métier (Ingénieur). */
-  function ingenieur(): Combatant {
-    const h = tousLesHerosDeScenario(idsDeTest)[0];
-    h.characteristics.intelligence = 30;
-    h.skills = [{ id: 'metier', characteristic: 'intelligence', advances: 25, spec: 'ingenieur' }];
-    return h;
-  }
-  /** Un badaud : même Intelligence, aucune compétence de Métier. */
-  function badaud(): Combatant {
-    const h = tousLesHerosDeScenario(idsDeTest)[1];
-    h.characteristics.intelligence = 30;
-    h.skills = [];
-    return h;
-  }
-
-  it('la spec « ingenieur » EXISTE dans skills.json (id, pas libellé)', () => {
-    expect((entreeDe('skills', 'metier', get().catalogue)?.specs ?? []).some((s) => s.id === 'ingenieur')).toBe(true);
-  });
-
-  it('testValue trouve la spécialisation par son ID — le LIBELLÉ perd les avances (contre-preuve)', () => {
-    const h = ingenieur();
-    const parId = testValue(h, { skill: { id: 'metier', spec: 'ingenieur' } });
-    const libelle = entreeDe('skills', 'metier', get().catalogue)?.specs?.find((s) => s.id === 'ingenieur')?.label;
-    const parLabel = testValue(h, { skill: { id: 'metier', spec: libelle } });
-    expect(parId, 'par id : les avances comptent').toBeGreaterThan(parLabel);
-    // …et le libellé rend EXACTEMENT ce que rend une demande SANS compétence : la compétence est
-    // réputée absente, les 25 avances tombent en silence (33 sur cette fixture, passifs compris).
-    expect(parLabel, 'par libellé : la compétence est réputée absente').toBe(testValue(h, { skill: { id: 'metier', spec: 'inconnue-xyz' } }));
-  });
-
-  it('LE SITE — `engineerOf` élit bien l’INGÉNIEUR, là où la demande par libellé n’élit personne', () => {
-    const b = badaud(), i = ingenieur();
-    // Le SITE de production, pas son mécanisme : débrancher l'id au call-site rougit ICI.
-    expect(engineerOf([b, i])?.id, 'le mécano de la chaudière est celui qui sait réparer').toBe(i.id);
-    // Contre-preuve du mécanisme sous-jacent : la MÊME élection demandée par LIBELLÉ ne trouve aucun porteur.
-    const libelle = entreeDe('skills', 'metier', get().catalogue)?.specs?.find((s) => s.id === 'ingenieur')?.label;
-    expect(testeurDOffice({ membres: [b, i], sansSoutien: true }, { skill: { id: 'metier', spec: libelle } }, 'role'), 'par libellé : personne ne possède la spécialisation').toBeNull();
   });
 });
 

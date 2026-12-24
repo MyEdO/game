@@ -3,8 +3,10 @@ import { appliquerLaRecuperation, resolveRecoverTest } from './recover';
 import type { Combatant } from '../../engine/types';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { retirerLEtat } from '../../engine/conditions';
 import { faitsDe } from '../../engine/faits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { ouvrirLeBanc } from '../banc.testkit';
 import type { Get } from '../flowTypes';
 
 const mk = (over: Partial<Combatant>): Combatant =>
@@ -125,7 +127,7 @@ it('retire les pions de l’État privé et applique la sortie déclarée dans l
   const get: Get = () => ({ catalogue: courant, forgerUnId: idsDeTest }) as ReturnType<Get>;
   const jouer = () => {
     const porteur = combattantDeTest({ id: 'c', kind: 'heros', conditions: [{ id, value: 2 }] });
-    const faits = faitsDe(appliquerLaRecuperation(get, porteur, id, { success: true, netSL: 1 }, { kind: 'action', id: 'liberation' }));
+    const faits = faitsDe(appliquerLaRecuperation(get, () => {}, porteur, id, { success: true, netSL: 1 }, { kind: 'action', id: 'liberation' }));
     return { pions: porteur.conditions.map(({ id, value }) => ({ id, value })), faits };
   };
   const retrait = { genre: 'etat', cible: 'c', camp: 'groupe', id, valeur: -2 };
@@ -142,17 +144,37 @@ it('retire les pions de l’État privé et applique la sortie déclarée dans l
   expect(jouer()).toEqual(premier);
 });
 
-it('la sortie d’un État joue ses effets entiers, au DR du Test qui le retire (LDB 16 l.58, l.84)', () => {
-  const [id, suite, emportee] = ['etat-sorti-du-temoin', 'trace-au-dr-du-temoin', 'etat-emporte-du-temoin'];
+describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 12 l.329-348 ; LDB 16 l.58, l.84)', () => {
+  const [id, suite, emportee, suivant] = ['etat-sorti-du-temoin', 'trace-de-la-sortie', 'etat-emporte-du-temoin', 'suite-du-test'];
   const catalogue = catalogueDeTest({
     'reglesOptionnelles.json': REGLES_DES_FLUX,
     'etats.json': [
-      { ...etat, id, label: 'Sorti', aLaSortie: [{ op: 'condition', id: { id: suite }, value: 1, valuePerSL: { every: 1, amount: 1 } }, { op: 'removeCondition', id: { id: emportee }, all: true }] },
-      { ...etat, id: suite, label: 'Trace' }, { ...etat, id: emportee, label: 'Emporté' },
+      {
+        ...etat, id, label: 'Sorti',
+        aLaSortie: [{ op: 'condition', id: { id: suite }, value: 1 }, { op: 'removeCondition', id: { id: emportee }, all: true }],
+        recover: { skill: { id: 'athletisme' }, enjeu: 'Test de test.', form: 'descripteur', ensuite: [{ op: 'condition', id: { id: suivant }, value: 1, valuePerSL: { every: 1, amount: 1 } }] },
+      },
+      { ...etat, id: suite, label: 'Trace' }, { ...etat, id: emportee, label: 'Emporté' }, { ...etat, id: suivant, label: 'Suivant' },
     ],
   });
-  const get: Get = () => ({ catalogue, forgerUnId: idsDeTest, gameTime: 0 }) as ReturnType<Get>;
-  const porteur = combattantDeTest({ id: 'c', kind: 'heros', conditions: [{ id, value: 2 }, { id: emportee, value: 3 }] });
-  appliquerLaRecuperation(get, porteur, id, { success: true, netSL: 3 }, { kind: 'action', id: 'liberation' });
-  expect(porteur.conditions.map(({ id: e, value }) => [e, value])).toEqual([[suite, 4]]);
+  const porteur = (value: number) => combattantDeTest({ id: 'c', kind: 'heros', conditions: [{ id, value }, { id: emportee, value: 3 }] });
+  const portes = (c: Combatant) => c.conditions.map(({ id: e, value }) => [e, value]);
+
+  it('le Test qui le lève joue sa sortie, puis ses suites au DR du Test', () => {
+    const [banc, c] = [ouvrirLeBanc({ catalogue }), porteur(2)];
+    appliquerLaRecuperation(banc.getState, banc.setState, c, id, { success: true, netSL: 3 }, { kind: 'action', id: 'liberation' });
+    expect(portes(c)).toEqual([[suite, 1], [suivant, 4]]);
+  });
+
+  it('un Test qui n’en ôte qu’une part ne joue ni l’une ni les autres', () => {
+    const [banc, c] = [ouvrirLeBanc({ catalogue }), porteur(9)];
+    appliquerLaRecuperation(banc.getState, banc.setState, c, id, { success: true, netSL: 3 }, { kind: 'action', id: 'liberation' });
+    expect(portes(c)).toEqual([[id, 5], [emportee, 3]]);
+  });
+
+  it('retiré autrement, il ne joue que sa sortie', () => {
+    const c = porteur(2);
+    retirerLEtat(c, id, 'tous', catalogue);
+    expect(portes(c)).toEqual([[suite, 1]]);
+  });
 });

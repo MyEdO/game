@@ -14,7 +14,7 @@
  * Les Critiques de Coque en plus (`hullCrits`) sont un dé DEMANDÉ : chacun est un Critique entier, ouvert à son tour.
  */
 import type { EntreeDuJournal } from './journal';
-import { projeterLesEtats, type PorteurDEtats } from './conditions';
+import { projeterLesEtats, purgerLesEtats, type PorteurDEtats } from './conditions';
 import { isPersistentCondition } from './persistence';
 import type { FabriqueDId } from './fabriqueDId';
 import type { Tirage } from './dice';
@@ -88,6 +88,10 @@ export interface ShipCriticalResolved {
   shrapnel: number;
   /** Le nombre de Critiques de Coque en plus, à tirer. MDG 13 l.702 */
   hullCrits?: Tirage;
+  /** Les localisations où la rangée porte chacune un Critique de plus. MDG 12 l.347 ; MSRC 12 l.265 */
+  critiquesA?: ShipCritEntry['critiquesA'];
+  /** MDG 12 l.347 ; MSRC 12 l.265 */
+  detruitLeMoteur?: true;
   /** « Canon détaché » : ce que la rangée fait à l'ÉQUIPAGE (DATA — cible, épreuve ou ops certaines). */
   crewHit?: ShipCrewHit;
 }
@@ -151,12 +155,12 @@ const etatsAuCatalogue = (navire: PorteurDAvaries | undefined, cat: Catalogue) =
 /** Ce que les Critiques et les États d'un navire retirent à une propulsion ; `arret` : le nom de la première avarie qui l'arrête. */
 interface AvarieDePropulsion { bloque: boolean; arret: string | null; mMod: number; facteur: number; facteurDeVitesse: number }
 
-/** L'avarie de `propulsion` sous les Critiques et les États de `navire` : ceux qui frappent une de ses Localisations, et les
- *  États sans localisation. MDG 13 l.672, l.710-718, l.751-756 */
+/** L'avarie de `propulsion` sous les Critiques et les États de `navire` : ceux qui frappent une de ses Localisations ou son
+ *  moteur, et les États sans localisation. MDG 13 l.672, l.710-718, l.751-756 ; MDG 12 l.313-352 */
 export function avarieDeLaPropulsion(
   propulsion: PropulsionDuNavire['propulsion'], navire: PorteurDAvaries | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): AvarieDePropulsion {
-  const frappee = (localisation: string) => propulsion.localisations.some((l) => l === localisation);
+  const frappee = (localisation: string) => propulsion.moteur?.id === localisation || propulsion.localisations.some((l) => l === localisation);
   const siennes = (navire?.critEntriesSuffered ?? []).filter((cle) => frappee(entreeDuCritiqueDeNavire(cle, cat).localisation));
   const improvisation = facteurDeLaVoileImprovisee(siennes, cat);
   const ops = [
@@ -229,6 +233,8 @@ export function lireCritiqueDeNavire(
     ops: entry.ops ?? [],
     shrapnel: entry.shrapnel ?? 0,
     ...(entry.hullCrits ? { hullCrits: entry.hullCrits } : {}),
+    ...(entry.critiquesA ? { critiquesA: entry.critiquesA } : {}),
+    ...(entry.detruitLeMoteur ? { detruitLeMoteur: entry.detruitLeMoteur } : {}),
     crewHit: coupDeRangee(entry.crewHit, rangee, cat),
   };
 }
@@ -273,6 +279,8 @@ export function marinsDuRole(crew: readonly Combatant[], roleId: string): Combat
  *  l'épreuve ou les ops par la porte, et ses lignes. */
 export interface HullCriticalOutcome {
   crewHit?: CrewHitOutcome;
+  /** Les Améliorations que la coque n'a plus, leur moteur détruit. MDG 12 l.347 */
+  perdues: readonly NavalTraitRef[];
   lines: EntreeDuJournal[];
 }
 
@@ -360,21 +368,32 @@ export function applyCrewHit(
  *  MDG 13 l.664-668 ; MDG 15 l.49-51 ; MSRC 07 l.72-94 */
 export function appliquerCritiqueDeNavire(
   hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, idNeuf: FabriqueDId, auteur: string | null,
-  { shrapnelHit, equipageEpargne, repliSansExpose, des }: { shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique } = {},
+  { shrapnelHit, equipageEpargne, repliSansExpose, des, now }: { shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; now?: number } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
   const exposed = equipageEpargne ? [] : exposedCrew(crew);
   memoriserLeCritique(hull, crit, cat);
   const tete: CritiqueDeCoque = { ...crit.critique, ...(crit.shrapnel ? { eclats: crit.shrapnel } : {}), ...(repliSansExpose ? { repliSansExpose } : {}) };
-  const surLaCoque = applyOps(hull, crit.ops, { idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) });
+  const surLaCoque = applyOps(hull, crit.ops, { idNeuf, crew, auteurId: auteur, catalogue: cat, now, ...(des ? { des } : {}) });
+  const perdues = crit.detruitLeMoteur ? ameliorationsDuMoteur(hull, crit.critique.localisation, cat) : [];
+  if (perdues.length) hull.upgrades = (hull.upgrades ?? []).filter((u) => !perdues.includes(u));
+  const duMoteur = crit.detruitLeMoteur ? purgerLesEtats(hull, ({ id }) => entreeDe('etats', id, cat)?.localisation?.id === crit.critique.localisation, cat) : [];
   const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, crew, crit.crewHit, des, cat) : undefined;
   const eclats = exposed.slice(0, crit.shrapnel).flatMap((marin) => applyOps(marin, garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque'), { idNeuf, auteurId: auteur, catalogue: cat }));
   const critique: CritiqueDeCoque = { ...tete, ...(crewHit?.stationsFermees.length ? { stationsFermees: crewHit.stationsFermees } : {}) };
   return {
-    lines: [{ sorte: 'critiqueDeNavire', critique }, ...surLaCoque, ...eclats],
+    perdues,
+    lines: [{ sorte: 'critiqueDeNavire', critique }, ...surLaCoque, ...duMoteur, ...eclats],
     ...(crewHit ? { crewHit } : {}),
   };
 }
+
+/** Les Améliorations de `hull` dont la propulsion a son moteur à `localisation`. MDG 12 l.311-347 ; MSRC 12 l.255-265 */
+const ameliorationsDuMoteur = (hull: Combatant, localisation: string, cat: Catalogue): NavalTraitRef[] =>
+  (hull.upgrades ?? []).filter(({ id }) => {
+    const propulsion = entreeDe('navalTraits', id, cat)?.apporte?.propulsion.id;
+    return propulsion !== undefined && entreeDe('propulsions', propulsion, cat)?.moteur?.id === localisation;
+  });
 
 /** Inscrit la rangée subie au registre de la coque, sous voile improvisée quand elle l'était déjà. MDG 13 l.710-718 ;
  *  MSRC 07 l.94 */

@@ -135,7 +135,7 @@ function unanchoredCallsites(): Callsite[] {
  * décroître : ancrer un callsite (poser `effectId`/`sourceSpellId` sur son `OpsCtx`) impose de l'ôter d'ici.
  */
 const BASELINE: string[] = [
-  'engine/shipCritical.ts | crit.ops | { idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) }', // ops d'un critique de navire (équipage)
+  'engine/shipCritical.ts | crit.ops | { idNeuf, crew, auteurId: auteur, catalogue: cat, now, ...(des ? { des } : {}) }', // ops d'un critique de navire (équipage)
   "engine/shipCritical.ts | garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque') | { idNeuf, auteurId: auteur, catalogue: cat }", // éclats d'un critique de navire
 ];
 

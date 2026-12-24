@@ -50,7 +50,7 @@ export const CADENCES_AU_CHOIX: readonly VoyageCadence[] = (Object.keys(CADENCES
  * Tests de ROUTE qu'une traversée sous ordres (`resoluSousOrdres`) résout d'office à la PORTE d'un jet ouvert hors
  * du pilote du jour (`rollSeam.surfaceDesTenus`, son seul lecteur) — LISTE FERMÉE (par `voyage.kind`, en kebab
  * français préfixé de sa route). Le pilote du jour (`cascade.jouerLaJournee`), lui, ne la lit pas : sous ordres, il
- * joue tout jet de la journée, terre, fleuve ou mer, hors `KINDS_HORS_ORDRES`, et seul ce qui ouvre (une interruption,
+ * joue tout jet de la journée, terre, fleuve ou mer, hors l'étape `meta.horsOrdres`, et seul ce qui ouvre (une interruption,
  * un combat, une scène) l'arrête. En mer, seuls les jours de pure routine (`seaVoyageFlow.seaDayAllRoutine`) se jouent sous ordres.
  * Mer : MDG 13 l.111, MDG 13 l.203-225, 14 l.206-234. Fleuve : MSRC 16 l.5-13.
  * L'Exposition y entre par le `kind` PROPRE à sa route (`merExposition`, `fleuveExposition`) : un ordre
@@ -60,17 +60,13 @@ export const CADENCES_AU_CHOIX: readonly VoyageCadence[] = (Object.keys(CADENCES
  * Hors liste, un jet ouvert à la porte garde sa fenêtre : les CRISES (`equipage-poursuite`, `equipage-tourbillon`),
  * le Test d'équipage d'un Flow (`testDEquipage`), `equipage-extermination`, `equipage-embuscade` ancrée,
  * `equipage-voyage-rapide`. Les événements de bord à choix, le conseil de bord, l'atterrage et le combat sont des
- * surfaces PROPRES : ils suspendent la boucle par eux-mêmes ; les urgences, par `KINDS_HORS_ORDRES`.
+ * surfaces PROPRES : ils suspendent la boucle par eux-mêmes ; les urgences, par `meta.horsOrdres`.
  */
 export const KINDS_SOUS_ORDRES: ReadonlySet<GenreDeCascade> = new Set<GenreDeCascade>([
   'equipage-progression', 'equipage-affaler', 'equipage-phare', 'equipage-orientation', 'equipage-entretien',
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-mal-de-mer', 'mer-scorbut', 'merExposition', 'mer-epuisement', 'temps-de-maladie', 'echeance-de-jauge',
   'fleuveExpositionTirage', 'fleuveExposition',
 ]);
-
-/** Tests de ROUTE qu'aucun ordre ne commande : le pilote d'une journée sous ordres (`cascade.jouerLaJournee`) rend la
- *  main à leur étape quand un siège humain la tient — LISTE FERMÉE. Mer : MDG 12 l.326-328. */
-export const KINDS_HORS_ORDRES: ReadonlySet<GenreDeCascade> = new Set<GenreDeCascade>(['mer-fuite-de-vapeur']);
 
 /** Ce que la politique d'ordres lit de l'état — sa signature la plus ÉTROITE. */
 export type EtatDeTraversee = Pick<Jeu, 'net' | 'travelPlan'>;

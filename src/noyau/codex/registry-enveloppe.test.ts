@@ -199,7 +199,6 @@ const CLES: Record<string, string> = {
   "artilleryMisfire": 'ed935a21da6026cc',
   "riverPerils": '8d0caf6fd088004a',
   "crewMorale": 'be7be9a901f0f010',
-  "steamBreakdowns": '97b338e5362dfa4e',
   "regles": '42c9d72bb5b0c7e0',
 };
 
@@ -358,7 +357,6 @@ const FORME: Record<string, string> = {
   "artilleryMisfire": 'desc id label meta sub',
   "riverPerils": 'id label source sub',
   "crewMorale": 'id label sections source',
-  "steamBreakdowns": 'desc id label meta source sub',
   "regles": 'desc id label maison sections source',
 };
 

@@ -342,7 +342,7 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
       'aaCriticalsTete', 'aaCriticalsBras', 'aaCriticalsCorps', 'aaCriticalsJambe',
       'crbCriticalsTete', 'crbCriticalsBras', 'crbCriticalsCorps', 'crbCriticalsJambe',
       'incidentsMonture', 'problemesVehicule', 'montures', 'tavernGames', 'obsessions', 'structureCriticals',
-      'cargoes', 'riverPerils', 'crewMorale', 'jauges', 'steamBreakdowns',
+      'cargoes', 'riverPerils', 'crewMorale', 'jauges',
     ];
     for (const key of keys) {
       const cat = categoryByKey(key);

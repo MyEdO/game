@@ -578,6 +578,7 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
       },
     },
     actor: (s, r) => porteurParId(s, r.id),
+    coqueDuTest: (p) => p.shipId,
     clotures: { annuler: 'toujours' },
     caps: { forcer: true },
     resolve: (s, r, actor, get, forced, p) => {

@@ -23,8 +23,10 @@ import { describe, expect, it } from 'vitest';
 import { executeesDe, fenetreDeDeterminationSchema, flowSchema, gameOpSchema, passifsDe } from './mecanique';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
 import { rangee, schema as tablesSchema } from '../defs/tables';
+import etatsJson from '../../etats.json';
 import stationsJson from '../../stations.json';
 import tablesDeCoqueJson from '../../tables-de-coque.json';
+import { schema as etatsSchema } from '../defs/etats';
 import { schema as stationsSchema } from '../defs/stations';
 import { schema as tablesDeCoqueSchema } from '../defs/tables-de-coque';
 import { schema as psychologiesSchema } from '../defs/psychology';
@@ -477,6 +479,7 @@ describe('#7587 — ce qui se joue sans ouvrir de dé à la porte refuse le dé'
 
   it.each([
     ['l’effet d’une station', stationsSchema, stationsJson, 'passive'],
+    ['la sortie d’un État', etatsSchema, etatsJson, 'aLaSortie'],
     ['les Éclats d’une table de coque', tablesDeCoqueSchema, tablesDeCoqueJson, 'shrapnelHit'],
   ] as const)('%s', (_cas, schema, doc, champ) => {
     const avec = (amount: unknown) => fautes(schema, [{ ...doc[0], [champ]: [{ op: 'heal', amount }] }]);
