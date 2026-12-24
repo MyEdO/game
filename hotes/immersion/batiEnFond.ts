@@ -62,7 +62,6 @@ export function filsDuBati(signal?: AbortSignal) {
     },
   };
 }
-export type FilsDuBati = ReturnType<typeof filsDuBati>;
 
 /** Le bâti de tous les `morceaux` ; `avancer` reçoit la part faite, de 0 à 1. */
 export async function batiEnFond(morceaux: readonly MorceauDeBati[], avancer: (part: number) => void, signal?: AbortSignal): Promise<BatiDUnMorceau> {
