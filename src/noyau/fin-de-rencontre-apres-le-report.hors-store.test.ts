@@ -14,7 +14,7 @@ import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { corruptionThreshold, limitesDeMutation } from '../engine/corruption';
-import { deMax, desDuTest } from '../engine/dice.testkit';
+import { deMax } from '../engine/dice.testkit';
 import { attacherLaMutation } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
@@ -382,7 +382,7 @@ describe('#7465 — après le report, la bête possédée se lit et s’écrit p
     const c = projeterLaBete(nee, undefined, cat);
     if (auxLimites) for (const [table, porte, limite] of [['physique', 'phys', 'limitePhys'], ['mentale', 'ment', 'limiteMent']] as const) {
       const sansPassif = mutationTableRows(table, cat).map((r) => mutationById(r.id, cat)!).filter((m) => !m.passive?.length);
-      while (limitesDeMutation(c, cat)[porte] < limitesDeMutation(c, cat)[limite]) attacherLaMutation(c, sansPassif[0], desDuTest, [], cat);
+      while (limitesDeMutation(c, cat)[porte] < limitesDeMutation(c, cat)[limite]) attacherLaMutation(c, sansPassif[0], [], [], cat);
     }
     return ecrireLeCorpsDeLaBete(nee, { ...c, resilience, corruption: corruptionThreshold(c, cat) }, cat);
   };

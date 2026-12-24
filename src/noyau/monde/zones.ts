@@ -8,7 +8,6 @@
  * Le TTL est décrémenté à chaque frontière de Round (dissipation à 0). La TÉLÉPORTATION ne « traverse » pas
  * (apparition — exempte d'onCross).
  */
-import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Pt } from './path';
 import { type Echelle, estContinue } from '../../geometry/grid';
 import { cordeDuDisque, cordesDuContour } from '../../geometry/contour';
@@ -17,13 +16,14 @@ import { coteDuPied, memeNiveau, type PiedPose } from './espaceDeLaScene';
 import { METRES_PER_LEVEL } from './relief';
 import type { Cordes, Voile } from './regard';
 import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
+import type { CastResult } from '../../engine/magic';
+import type { SpellData } from '../../data';
 import { chebyshev, porteeEnCases } from '../../engine/grid';
 import type { Combatant, EffectSource } from '../../engine/types';
-import type { RNG } from '../../engine/dice';
-import { Formula, GameOp, resolveFormula, applyOps, type PerSL, type RaisonSansObjet } from '../../engine/ops';
-import { slBonus, type DrsDuCtx } from '../../engine/formule';
+import type { FormuleSansTirage, GameOp, PerSL, RaisonSansObjet } from '../../engine/ops';
+import { type OpsCtx } from '../../engine/ops';
+import { slBonus, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import type { FlowTest } from '../../engine/flowCore';
-import type { TrappingResolver } from '../../engine/items';
 import { isDescriptiveZone, type Scene, type ZoneArea, type SceneEffectZone } from './scene';
 import { isOutOfAction } from '../../engine/conditions';
 import { isProfane } from '../../engine/corruption';
@@ -31,18 +31,17 @@ import { groupMatch, groupesDe } from '../../engine/groups';
 import { immuneToSpellDomain } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { nomDe } from '../../engine/nom';
 import type { VapeursPercees } from '../../engine/vapeurs';
-import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
 
 /** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
  *  ou au départ de sa ligne, qui va `vers` un point. */
-export type PartDeZone = PiedPose & { forme?: FormeDeZdE; vers?: Pt };
+export type PartDeZone = PiedPose & { forme?: Exclude<FormeDeZdE, { kind: 'mur' }>; vers?: Pt };
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
-   *  de la zone la ou `label` est de l'AFFICHAGE (#598). Absent = zone creee au RUNTIME (op `zone`
+   *  de la zone la ou `label` est de l'AFFICHAGE (#598). Une zone d'impact differe porte le sien. Absent = zone creee au RUNTIME (op `zone`
    *  d'un sort) : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
   id?: string;
   label: string;
@@ -60,7 +59,7 @@ export interface BattleZone {
   perRound?: GameOp[];
   /** GATE de Test à la TRAVERSÉE (Forêt d'épines, LDB 48 l.749 : « quiconque tente de traverser… sans
    *  posséder le Talent Magie des Arcanes (Vie) doit réussir un Test d'Agilité Difficile »). Résolu
-   *  CADENCE-AWARE (`applyZoneCrossings`/`routeTriggeredTest`) AVANT `onCross` : succès → `onCross`
+   *  CADENCE-AWARE (`jouerLaPriseDeZone`) AVANT `onCross` : succès → `onCross`
    *  sauté ; `gate` de `FlowTest` porte l'exemption (Condition `not/has talent`) ; absent → `onCross`
    *  inconditionnel (Mur de feu). */
   crossTest?: Omit<FlowTest, 'ou'> & { ou?: never };
@@ -87,6 +86,32 @@ export interface BattleZone {
   /** Le rendu qui la montre tant qu'elle dure (#3834) : celui de la zone de scène, de la fumée d'un Souffle ; une
    *  zone de sort prend celui de son sort (`source`). Aucun des deux : elle ne se voit pas. */
   rendu?: { id: string };
+  /** Le Projectile magique qui tombe quand la zone s'épuise : elle demeure jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
+  impact?: ImpactEnAttente;
+  /** Qui surgit à la case de la zone quand elle s'épuise. LDB 48 l.725 ; CRB 071 l.319 */
+  arrivee?: Teleportation;
+}
+
+/** La téléportation du combattant `id` par l'op `op`, que nomme `label`. LDB 47 l.517 ; LDB 48 l.679, l.725 ; CRB 071 l.319, l.563 */
+export interface Teleportation {
+  id: string;
+  op: Extract<GameOp, { op: 'teleport' }>;
+  label: string;
+  source?: EffectSource;
+}
+
+/** Un Projectile magique à impact différé, en donnée : le point visé, le sort et son lancer figé, la forme de sa Zone et
+ *  ce que la Surincantation lui a versé. CRB 071 l.237-239 */
+export interface ImpactEnAttente {
+  centre: Pt;
+  forme: FormeDeZdE;
+  spell: SpellData;
+  res: CastResult;
+  critWound: boolean;
+  overcastDamageSteps: number;
+  overcastDurationSteps: number;
+  drDOption: number;
+  sourceSpell?: OpsCtx['sourceSpell'];
 }
 
 /** Le combattant `mover` est-il GATÉ par la zone `z` (ciblé par sa barrière / son `perRound`) ? `gate:
@@ -209,10 +234,11 @@ export function dansLaLigne(c: Pt, origine: Pt, visee: Pt, ligne: Extract<FormeD
   return !!axe && axe.distanceALAxe <= (ligne.largeur - 1) / 2 + 0.5 + EPSILON && axe.projection > EPSILON && chebyshev(origine, c) <= ligne.longueur;
 }
 
-/** Cases de la ZdE `forme` : le disque centré sur `visee`, ou la ligne partie d'`origine` vers `visee`. `z` propagé sur
+/** Cases de la ZdE `forme` : le disque centré sur `visee`, le mur en travers d'elle, ou la ligne partie d'`origine` vers `visee`. `z` propagé sur
  *  chaque case, comme `discTiles`. À une échelle continue, la forme même. */
 export function casesDeLaZdE(forme: FormeDeZdE, origine: PiedPose, visee: PiedPose, z?: number, echelle?: Echelle): PartDeZone[] {
   if (forme.kind === 'disque') return discTiles(visee, forme.rayon, z, echelle);
+  if (forme.kind === 'mur') return wallTiles(origine, visee, forme.longueur, z, echelle);
   if (estContinue(echelle)) return [{ ...ancreDePart(origine, z), forme, vers: { x: visee.x, y: visee.y } }];
   const out: Pt[] = [];
   for (let dy = -forme.longueur; dy <= forme.longueur; dy++)
@@ -261,8 +287,8 @@ export function sceneZoneTiles(zone: SceneEffectZone): Pt[] {
 }
 
 /** Convertit les zones d'effet AUTHORÉES d'une scène en `BattleZone` PERMANENTES (semées dans
- *  `battle.zones` au début du combat) — réutilise le runtime des zones de Sort (crossZones/
- *  zonesRoundTick/losBlockingTiles). `rounds` est ignoré (permanent) mais posé à 1 pour le typage.
+ *  `battle.zones` au début du combat) — réutilise le runtime des zones de Sort (priseDeLaTraversee/
+ *  prisesDuRound/losBlockingTiles). `rounds` est ignoré (permanent) mais posé à 1 pour le typage.
  *  Les zones DESCRIPTIVES (`isDescriptiveZone`, nom de pièce sans champ mécanique) sont IGNORÉES —
  *  jamais peintes comme un pavé de danger en combat (#782). `dims` borne les cases à la carte (même
  *  invariant d'écriture que les zones posées au runtime — une aire authorée peut déborder du cadre). */
@@ -335,80 +361,53 @@ export const entreeDeZone = (z: BattleZone, issue: 'posee' | 'dissipee'): Entree
  *  (pièges authorés) sont conservées telles quelles — pas de décompte, pas de dissipation. */
 export function decayZones(zones: BattleZone[] | undefined): { zones: BattleZone[]; journal: EntreeDuJournal[] } {
   const next = (zones ?? []).map((z) => (z.permanent ? z : { ...z, rounds: z.rounds - 1 }));
-  const journal = next.filter((z) => !z.permanent && z.rounds <= 0).map((z) => entreeDeZone(z, 'dissipee'));
-  return { zones: next.filter((z) => z.permanent || z.rounds > 0), journal };
+  const journal = next.filter((z) => !z.permanent && !z.impact && !z.arrivee && z.rounds <= 0).map((z) => entreeDeZone(z, 'dissipee'));
+  return { zones: next.filter((z) => z.permanent || z.impact || z.arrivee || z.rounds > 0), journal };
 }
 
-/** Traversée : applique l'`onCross` de chaque zone que le CHEMIN traverse (`zoneTraversee`) —
- *  UNE application par zone et par déplacement (« quiconque traverse le mur »). Zones GATÉES par
- *  un `crossTest` (Forêt d'épines) sont SAUTÉES ici (fonction PURE, sans accès get/set) — résolues
- *  cadence-aware par `applyZoneCrossings` (combatPlacement.ts), seule couture qui les traite. */
-export function crossZones(
-  zones: BattleZone[] | undefined,
-  mover: Combatant,
-  path: Pt[],
-  resolveCaster: (id?: string) => Combatant | undefined,
-  rng: RNG,
-  idNeuf: FabriqueDId,
-  resolveTrapping: TrappingResolver | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-  scene: Scene | null = null,
-  now?: number,
-): EntreeDuJournal[] {
-  const lines: EntreeDuJournal[] = [];
-  if (mover.dead || isOutOfAction(mover)) return lines;
-  for (const z of zones ?? []) {
-    if (!z.onCross?.length || z.crossTest) continue;
-    if (!zoneTraversee(z, path, scene, cat)) continue;
-    const sansEffet = zoneSansEffetSur(z, mover, cat);
-    if (sansEffet) { lines.push(entreeDeSansObjet(nomDe(mover), sansEffet)); continue; }
-    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat, now }));
-  }
-  return lines;
+/** Ce qu'une zone fait à `cible` : ses ops, à jouer (`jouerLaPriseDeZone`, `noyau/combat/triggeredTest.ts`), ou la raison
+ *  qui l'en laisse indemne. */
+export type PriseDeZone = {
+  zone: BattleZone; cible: Combatant; caster?: Combatant;
+  ops: GameOp[]; test?: BattleZone['crossTest']; drDIncantation?: DrsDuCtx['drDIncantation'];
+  sansEffet?: Extract<RaisonSansObjet, { motif: 'immuniteAuDomaine' }>;
+};
+
+/** Traversée : ce que la zone `z` fait à `mover` dont le CHEMIN la traverse (`zoneTraversee`), une fois par déplacement
+ *  (« quiconque traverse le mur ») ; `null` : elle ne le prend pas. PUR. */
+export function priseDeLaTraversee(
+  z: BattleZone, mover: Combatant, path: Pt[], resolveCaster: (id: string) => Combatant | undefined, scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus(),
+): PriseDeZone | null {
+  if (mover.dead || isOutOfAction(mover, cat) || (!z.onCross?.length && !z.crossTest) || !zoneTraversee(z, path, scene, cat)) return null;
+  const sansEffet = zoneSansEffetSur(z, mover, cat);
+  return {
+    zone: z, cible: mover, ops: z.onCross ?? [], ...(z.casterId ? { caster: resolveCaster(z.casterId) } : {}),
+    ...(z.crossTest ? { test: z.crossTest } : {}), ...(sansEffet ? { sansEffet } : {}),
+  };
 }
 
-/** Franchissement de Round : applique le `perRound` de chaque zone à chaque combattant DANS la
- *  zone (« Quiconque se trouve dans la Zone d'Effet au début d'un Round »). Chaque entrée porte
- *  son COMBATTANT — l'entretien de Round partitionne héros (modale) / ennemis (journal seul).
- *  LDB 85 l.302 ; LDB 10 l.1026 */
-export function zonesRoundTick(
-  zones: BattleZone[] | undefined,
-  combatants: Combatant[],
-  rng: RNG,
-  idNeuf: FabriqueDId,
-  resolveTrapping: TrappingResolver | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(),
-  scene: Scene | null = null,
-  now?: number,
-): { entree: EntreeDuJournal; combatant: Combatant }[] {
-  const out: { entree: EntreeDuJournal; combatant: Combatant }[] = [];
-  for (const z of zones ?? []) {
-    if (!z.perRound?.length) continue;
-    const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
-    const occupants = combatants.filter((c) =>
-      c.pos && !c.dead && !isOutOfAction(c) && zoneCovers(z, c.pos, scene, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
-    const zoneTalentMod = zoneTalentSpellDRMod(occupants, cat);
-    for (const c of occupants) {
-      const drDIncantation = z.drDIncantation === undefined ? undefined : spellSLFor(z.drDIncantation, c, zoneTalentMod, cat);
-      for (const entree of applyOps(c, z.perRound, { idNeuf, caster, auteurId: z.casterId ?? null, drDIncantation, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat, now })) out.push({ entree, combatant: c });
-    }
-  }
-  return out;
+/** Franchissement de Round : ce que le `perRound` de la zone `z` fait à chaque combattant qui s'y trouve (« Quiconque se
+ *  trouve dans la Zone d'Effet au début d'un Round »). PUR. LDB 85 l.302 ; LDB 10 l.1026 */
+export function prisesDuRound(z: BattleZone, combatants: Combatant[], scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): PriseDeZone[] {
+  const ops = z.perRound;
+  if (!ops?.length) return [];
+  const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
+  const occupants = combatants.filter((c) =>
+    c.pos && !c.dead && !isOutOfAction(c, cat) && zoneCovers(z, c.pos, scene, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
+  const zoneTalentMod = zoneTalentSpellDRMod(occupants, cat);
+  return occupants.map((cible) => ({
+    zone: z, cible, caster, ops, ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, cible, zoneTalentMod, cat) }),
+  }));
 }
 
 /** Longueur d'un mur en mètres : base + extension « +X m par +N DR » (Mur de feu, LDB 47). */
 export function resolveZoneMeters(
-  base: Formula,
-  perSL: { every: number; metersFormula: Formula; de?: PerSL['de'] } | undefined,
+  base: FormuleSansTirage,
+  perSL: { every: number; metersFormula: FormuleSansTirage; de?: PerSL['de'] } | undefined,
   ref: Combatant,
   drs: DrsDuCtx,
-  rng: RNG,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  let m = Math.max(0, resolveFormula(base, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat));
-  if (perSL) {
-    const supplement = resolveFormula(perSL.metersFormula, ref, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
-    m += slBonus(drs, { every: perSL.every, amount: 1, de: perSL.de }) * Math.max(0, supplement);
-  }
-  return m;
+  const m = Math.max(0, valeurSansTirage(base, ref, cat));
+  return perSL ? m + slBonus(drs, { every: perSL.every, amount: 1, de: perSL.de }) * Math.max(0, valeurSansTirage(perSL.metersFormula, ref, cat)) : m;
 }

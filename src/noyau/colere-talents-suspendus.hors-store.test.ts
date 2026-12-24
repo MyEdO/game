@@ -6,18 +6,18 @@
  * (`effectiveTalents`) ne les voit plus, une Prière de leur famille est refusée (LDB 10 l.109, l.625) ;
  * à l'échéance d'horloge, les Talents reviennent, acquis inchangés et sans PX.
  */
+import { desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
-import { applyOps } from '../engine/ops';
 import { effectiveTalents } from '../engine/talentEffects';
 import { acquerirTalent } from '../engine/careerSlots';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 const MAINTENANT = 8 * 60;
 const PECHE = 3;
@@ -42,7 +42,7 @@ function pretre(): Combatant {
  *  au prêtre, les dés de durée étant `desDeDuree`. */
 function subirLaColere(p: Combatant, de: number, desDeDuree: number[]) {
   const m = tirerAuDe('colere', de, undefined, { peche: PECHE });
-  const lignes = applyOps(p, m.ops, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite(desDeDuree), now: MAINTENANT, source: miscastRowSource(m.tirage.rangee.id) });
+  const lignes = opsAuxDes(p, m.ops, { auteurId: null, idNeuf: idsDeTest, now: MAINTENANT, source: miscastRowSource(m.tirage.rangee.id) }, desEnSuite(desDeDuree));
   return { m, lignes };
 }
 

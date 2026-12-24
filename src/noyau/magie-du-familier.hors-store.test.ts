@@ -6,7 +6,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
-import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { castLandProbability, incantationArcane } from '../engine/magic';
 import type { Possession } from '../engine/possession';
@@ -64,7 +63,7 @@ const poser = (fiches: readonly (typeof POUVOIR | typeof COMBAT)[], valeur = 35)
   banc.setState({ battle: null, party: [{ ...maitre, aiControlled: true }, autre], possessions: [] });
   for (const id of fiches) {
     applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id }, domaine: { id: 'feu' }, traits: [] } }] },
-      { idNeuf: idsDeTest, rng: desDuTest, auteurId: maitre.id });
+      { idNeuf: idsDeTest, auteurId: maitre.id });
   }
   banc.setState({ party: g().party.map(({ aiControlled: _, ...h }) => h as Combatant) });
   return { maitre, autre, betes: (g().possessions as Bete[]).map((p) => p.uid) };
@@ -94,7 +93,7 @@ const drDe = (lanceur: string, de: number, sort = SORT): number => {
 describe('Assistant magique (VDM 13 l.487-493)', () => {
   it.each([['Focalisation', FOCALISATION], ['Savoir (Magie)', MAGIE], ['Langue (Magick)', MAGICK]] as const)('%s : +20 au créateur, sans Augmentation du familier', (_nom, sujet) => {
     const { maitre, autre, betes } = poser([POUVOIR]);
-    if (sujet !== MAGIE) expect(hasSkillAdvance(lu(betes[0]), sujet.skill!)).toBe(false);
+    if (sujet !== MAGIE) expect(hasSkillAdvance(lu(betes[0]), sujet.skill!, cat())).toBe(false);
     expect(assistantsDe(lu(maitre.id), sujet)).toEqual(betes);
     expect(soutienDe(lu(maitre.id), sujet, betes, cat())).toMatchObject({ count: 1, bonus: 20, ids: betes });
     expect(assistantsDe(lu(autre.id), sujet)).toEqual([]);
@@ -263,7 +262,7 @@ describe('la donnée', () => {
     expect(domaines).toHaveLength(8);
     for (const d of domaines) {
       expect(entreeDe('talents', d.empreinte!.id, cat())!.aura).toEqual({
-        rangeMeters: 8, affects: 'tous', porteurCompris: true, sourceUnique: true, passive: [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: d.id }, bonus: 1 }],
+        rangeMeters: 8, affects: 'tous', porteurCompris: true, sourceUnique: true, passive: [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: d.id }, bonus: 1, surReussite: true }],
       });
     }
   });

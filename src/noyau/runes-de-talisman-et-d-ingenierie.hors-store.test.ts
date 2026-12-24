@@ -7,7 +7,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { resolveMelee, resolveRanged, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { drDuPorteur } from '../engine/conditions';
+import { drDuPorteur } from '../engine/apportsDeLaFiche';
 import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { elanDe } from '../engine/elan';
@@ -21,7 +21,7 @@ import { traitSeesInDark } from '../engine/traits/dispatch';
 import { fortuneMax } from '../engine/talentEffects';
 import { montantDe, type Combatant, type HitLocation, type ItemInstance, type LigneDeModificateur, type Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { battleRng, poserBattleRng } from './battleRng';
+import { poserBattleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
 import { draineEtapes } from './cascade.testkit';
 import { fireWakeTriggers } from './clockHooks';
@@ -80,7 +80,7 @@ describe('talismans : le porteur seul (DPG 34 l.175-261)', () => {
     const rendues = (porte: boolean, n: number) => {
       const banc = ouvrirLeBanc();
       banc.setState({ party: [heros([grave('amulette', 'rune-de-retablissement', porte, n)], { wounds: { ...blessuresDeBase(20), current: 5 } })] });
-      fireWakeTriggers(banc.getState, { rng: battleRng() }, banc.getState().party);
+      fireWakeTriggers(banc.getState, banc.getState().party);
       return banc.getState().party[0].wounds.current - 5;
     };
     expect([rendues(true, 0), rendues(true, 1), rendues(true, 3), rendues(false, 3)]).toEqual([0, bonus(40), 3 * bonus(40), 0]);
@@ -156,7 +156,7 @@ describe.each(['4e', '5e'] as const)('runes d’ingénierie : les servants, cœu
     const mannedPoste = { ...poste, item: { ...poste.item, qualities: [...poste.item.qualities, ...Array.from({ length: n }, () => ({ id: rune }))] } };
     const de = (id: string, x: number, groupe: string, reste: Partial<Combatant> = {}) => heros([], { id, pos: { x, y: 0 }, groups: [groupe], ...reste });
     const banc = auCombat([de('h', 0, 'nain', { mannedPoste }), de('nain', 1, 'nain', { mannedPoste }), de('humain', 2, 'humain', { mannedPoste }), de('voisin', 1, 'nain'), ennemi({ pos: { x: 9, y: 0 } })], 50, sous);
-    emitCombatEvent('onCombatStart', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, audience: [...banc.getState().battle!.combatants], sink: () => {}, triggerCtx: { rng: battleRng() } });
+    emitCombatEvent('onCombatStart', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, audience: [...banc.getState().battle!.combatants], sink: () => {} });
     return banc;
   };
   const chacun = <T,>(banc: Banc, lire: (c: Combatant) => T): T[] => ['h', 'nain', 'humain', 'voisin'].map((id) => lire(lu(banc, id)));
@@ -217,8 +217,8 @@ describe('runes des objets nommés', () => {
   });
   const GHAL_MARAZ = 'ghal-maraz-regenere';
   it('Courage : +2 DR par rune au Calme contre la Peur et la Terreur, à qui tient le marteau (EER 084 l.452)', () => {
-    const dr = (psych: string, arme = GHAL_MARAZ, rune?: string) => drDuPorteur(heros([grave(arme, rune)]), { teste: { skill: { id: 'calme' } }, contexte: 'psych', psych } as never, cat)
-      .filter((m) => m.dr).map((m) => [m.ref?.id, m.dr]);
+    const dr = (psych: string, arme = GHAL_MARAZ, rune?: string) => drDuPorteur(heros([grave(arme, rune)]), { teste: { skill: { id: 'calme' } }, contexte: 'psych', psych } as never, false, {}, cat)
+      .toute.filter((m) => m.dr).map((m) => [m.ref?.id, m.dr]);
     const COURAGE = ['rune-de-courage', 2];
     expect([dr('peur'), dr('terreur'), dr('haine'), dr('peur', 'ghal-maraz'), dr('peur', GHAL_MARAZ, 'rune-de-courage')]).toEqual([[COURAGE], [COURAGE], [], [], [COURAGE, COURAGE]]);
   });

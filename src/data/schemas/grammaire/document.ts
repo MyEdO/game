@@ -244,8 +244,11 @@ type VariantesDuDocument<E, C, O extends OptionsDocument> = O extends { readonly
   ? { variants?: ({ [K in Exclude<keyof C, CleNeutreDUneVariante> & keyof E]-?: Exclude<E[K], undefined> | null }
     & Partial<Pick<E, Exclude<CleEnveloppe, CleNeutreDUneVariante> & keyof E>> & { when: z.output<typeof variantWhenSchema> })[] }
   : O extends { readonly variantes: readonly (infer K extends string)[] }
-    ? { variants?: (Partial<Pick<E, K & keyof E>> & { when: z.output<typeof variantWhenSchema> })[] }
+    ? { variants?: ({ [P in K & keyof E]?: E[P] | (P extends ChampsNullables<O> ? null : never) } & { when: z.output<typeof variantWhenSchema> })[] }
     : unknown;
+
+/** Les champs qu'`options.nullables` nomme ; aucun sans elle. */
+type ChampsNullables<O extends OptionsDocument> = O extends { readonly nullables: readonly (infer N extends string)[] } ? N : never;
 
 /** L'entrée d'un document avant son affinage, sans sa charge : enveloppe, champs du def. */
 type EntreeSansCharge<T extends string, C extends Record<string, z.ZodType>, O extends OptionsDocument> = EnveloppeDuDocument<T, O> & ChampsDuDocument<C>;
@@ -253,7 +256,7 @@ type EntreeSansCharge<T extends string, C extends Record<string, z.ZodType>, O e
 /** L'entrée d'un document avant son affinage : enveloppe, champs du def, variantes, charge, sous la charge par
  *  discriminant de son espace (une entrée de liste). */
 type EntreeBrute<T extends string, F extends FamilleDocument, C extends Record<string, z.ZodType>, O extends OptionsDocument> = F extends 'entite'
-  ? ChargeDiscriminee<EntreeSansCharge<T, C, O> & VariantesDuDocument<EntreeSansCharge<T, C, O>, C, O> & ChargeDuDocument<F, O>, EspaceDe<O>>
+  ? ChargeDiscriminee<EntreeSansCharge<T, C, O> & VariantesDuDocument<EntreeSansCharge<T, C, O> & ChargeDuDocument<F, O>, C, O> & ChargeDuDocument<F, O>, EspaceDe<O>>
   : EntreeSansCharge<T, C, O> & VariantesDuDocument<EntreeSansCharge<T, C, O> & ChargeDuDocument<F, O>, C, O> & ChargeDuDocument<F, O>;
 
 /** L'ENTRÉE d'un document au type : son entrée brute, et ce que son affinage garantit. */
@@ -327,6 +330,8 @@ export interface OptionsDocument {
    *  (`entries`, `die`) ; `'completes'` : chacun hors affichage neutre,
    *  chaque champ du def déclaré par toute variante (#6165). */
   readonly variantes?: readonly string[] | 'completes';
+  /** Les champs de `variantes` qu'une variante nommée PEUT retirer par `null` (`variantOf`). #7047 */
+  readonly nullables?: readonly string[];
   /** Schéma d'une VALEUR du record — exigé par la famille `record`, refusé partout ailleurs. */
   readonly valeurRecord?: z.ZodType;
   /**
@@ -642,7 +647,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   options?: OptionsDocument & O,
 ): DocumentHandle<T, DatasetDuDocument<T, F, C, O>, EntreeDuDocument<T, F, C, O>> {
   const opts: OptionsDocument = options ?? {};
-  const { variantes, valeurRecord, idDocument, exiges = [], provenanceExclusive, fragmentsAdmis, porteursDeProse, rangee, deDeTirage, affinerEntree, affinerDataset, espace = {} } = opts;
+  const { variantes, nullables = [], valeurRecord, idDocument, exiges = [], provenanceExclusive, fragmentsAdmis, porteursDeProse, rangee, deDeTirage, affinerEntree, affinerDataset, espace = {} } = opts;
   if (idDocument && idDocument.safeParse('').success) {
     throw new Error(
       `document('${type}') : \`idDocument\` admet la CHAÎNE VIDE — l'enveloppe ferme l'id à \`.min(1)\`, un schéma d'id ne le ré-ouvre pas.`,
@@ -737,7 +742,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
     }
   }
   const complet = declarees.length
-    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(nommerChamps(z.strictObject({ ...entree.shape, ...chargeDeRangees }), { ...nomsEntree, ...tableTotale(rangee ? clesPosees : [], (k) => META_CHARGE[k]) }), declarees, exigees, completes ? ['maison'] : [])).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
+    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(nommerChamps(z.strictObject({ ...entree.shape, ...chargeDeRangees }), { ...nomsEntree, ...tableTotale(rangee ? clesPosees : [], (k) => META_CHARGE[k]) }), declarees, exigees, completes ? ['maison'] : nullables)).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
     : entree;
   // SCEAU : `.pipe` rend un `ZodPipe` — ni `.extend` ni `.shape` AU RUNTIME, `safeParse`/`z.infer` et le
   // refus `strict` intacts (sous zod, `.superRefine`/`.check`/`.refine`/`.brand` rendent,

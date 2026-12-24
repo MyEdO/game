@@ -50,6 +50,7 @@ import {
   trappingsEnVente,
   findTrappingEnVente,
 } from '../data/schemas/catalogue/objets';
+import { weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
 import {
   talentSlotsUpTo,
   designationsFor,
@@ -389,6 +390,14 @@ export function activitiesFor(context: ActivityContext, cat: Catalogue = catalog
   return collectionDuCatalogue('activities', cat).filter((a) => a.contexts.includes(context) && !a.blocked && ouvertParSaRegle(a, cat));
 }
 
+/** Les Activités de voyage (`activitiesFor`) qu'offre l'un des `profils` : celles qu'il nomme, toutes s'il n'en nomme aucune ;
+ *  hors celles que le temps `temps` de l'Étape ferme. PUR. EDOC 08 l.131 ; LSS 36 l.7, l.39 */
+export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather): ActivityDef[] {
+  const fermees = temps === undefined ? [] : weatherCondition(temps, cat).activitesFermees ?? [];
+  const nommee = (ids: readonly string[], id: string): boolean => ids.includes(id);
+  return activitiesFor('voyage', cat).filter(({ id }) => profils.some(({ activites }) => !activites || nommee(activites, id)) && !nommee(fermees, id));
+}
+
 /** Issue STRUCTURÉE d'une Activité de voyage tenue par l'acteur DÉSIGNÉ au poste (`applyTravelActivityResult`)
  *  — PURE : l'appelant applique `ops`/`stageOutcome`/`extenue` au state. EDOC 8 l.131. */
 export interface TravelActivityResult {
@@ -409,8 +418,10 @@ export interface TravelActivityResult {
   extenue: boolean;
   /** Résolveur BESPOKE à invoquer côté appelant (ex. `'forage'` → `forageYield`, à la méthode `ActivityDef.fourrage`). */
   resolver?: ActivityResolver;
-  /** Cible de DR d'un Test ÉTENDU (Établir des cartes : `drPerStage` × Étapes). */
+  /** Cible d'un Test ÉTENDU : `drPerStage` × Étapes, ou une réussite par Étape (`reussiteParEtape`). */
   drTarget?: number;
+  /** Ce que le camp réussi donne au-delà de ses DR (`ActivityDef.camp`) : ses DR offerts, et s'il soigne. LSS 36 l.27 */
+  camp?: { drOffert: number; soigne: boolean };
   /** Le gibier que visait le poste (`StagePosting.gibier`). DSLF 121 l.15 */
   gibier?: string;
   /** Les bêtes de chasse qui ont aidé le Test, par id (`betesDeChasse`). DSLF 126 l.61 */
@@ -458,7 +469,7 @@ export function travelActivitySpec(
   opts: { skillMod?: number; stages?: number; freeSkill?: RefDesignee; voies?: readonly VoieDActivite[]; mods?: readonly ModLine[] | ((test: TestDesigne) => readonly ModLine[]) } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): TravelActivitySpec | null {
-  const drTarget = def.extended && 'drPerStage' in def.extended && opts.stages != null ? def.extended.drPerStage * opts.stages : undefined;
+  const drTarget = def.extended && !('ouvrage' in def.extended) && opts.stages != null ? (def.extended.drPerStage ?? 1) * opts.stages : undefined;
   if (!activiteTenue(def, opts.freeSkill)) return null;
   const skillMod = opts.skillMod ?? 0;
   const voies: readonly VoieDActivite[] = opts.voies
@@ -542,6 +553,7 @@ export function applyTravelActivityResult(
   const out: TravelActivityResult = {
     activityId: def.id, actorId: spec.actorId, sl: 0, success: true, ops: [], extenue: false,
     stageOutcome: def.stageOutcome, resolver: def.resolver, drTarget: spec.drTarget,
+    ...(def.camp ? { camp: { drOffert: def.camp.drOffert, soigne: !!spec.test?.skill && refCouvre(def.camp.soinPar, spec.test.skill) } } : {}),
   };
   const jet = roll ?? (spec.refus != null ? ECHEC_SANS_JET : null);
   if (!jet) { out.ops = def.onSuccess ?? []; return out; } // Activité sans Test
@@ -599,8 +611,8 @@ export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | '
 export interface StageAggregation {
   /** Portes OUVERTES (≥ 1 succès) — ex. `suppressExposure`, `noSurprise`. */
   gates: StageOutcome[];
-  /** DR à répartir par résultat réussi, dans l'ordre des tests — ex. `campCare`. */
-  aRepartir: Partial<Record<StageOutcome, Pick<TravelActivityResult, 'actorId' | 'sl'>[]>>;
+  /** DR à répartir par résultat réussi, dans l'ordre des tests, ceux qu'il offre compris (`camp`) — ex. `campCare`. */
+  aRepartir: Partial<Record<StageOutcome, Pick<TravelActivityResult, 'actorId' | 'sl' | 'camp'>[]>>;
   /** Jets d'un Test ÉTENDU par issue, dans l'ordre, réussis ou non, chacun avec son auteur et son Activité — ex.
    *  `mapMade` ; cumulés par `extendedTestSteps` (LDB 12 l.170-185). */
   etendus: Partial<Record<StageOutcome, JetDEtendu[]>>;
@@ -622,22 +634,27 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
     if (!r.success) continue;
     switch (mode) {
       case 'gate': gates.add(r.stageOutcome); break;
-      case 'spend':
-        if (r.sl > 0) (aRepartir[r.stageOutcome] ??= []).push({ actorId: r.actorId, sl: r.sl });
+      case 'spend': {
+        const sl = r.sl + (r.camp?.drOffert ?? 0);
+        if (sl > 0) (aRepartir[r.stageOutcome] ??= []).push({ actorId: r.actorId, sl, ...(r.camp ? { camp: r.camp } : {}) });
         break;
+      }
     }
   }
   return { gates: [...gates], aRepartir, etendus };
 }
 
+/** Un guet réussi veille-t-il parmi les `results` de l'Étape ? EDOC 08 l.157 ; LSS 36 l.21 */
+export const guetVeille = (results: TravelActivityResult[]): boolean => aggregateActivityOutcomes(results).gates.includes('noSurprise');
+
 // ── Rôle de marche PERSISTANT : « les mêmes tiennent toujours le même poste » ────────────────────
 
 /** Rôle de marche INFÉRÉ d'un héros : parmi les Activités de voyage à Test fixe (hors compétence libre
  *  / sans Test), la meilleure qu'il peut TENTER (`bestSkilledOption`, first-max) et dont l'accès lui est
- *  ouvert (`refusCandidatActivite`). Défaut quand le joueur
+ *  ouvert (`refusCandidatActivite`), au sein des `offertes`. Défaut quand le joueur
  *  n'a pas épinglé de `travelRole`. `null` si aucune n'est tentable. EDOC 8 l.131 ; LDB 09 l.30. PUR. */
-export function defaultTravelRole(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return bestSkilledOption(hero, activitiesFor('voyage', cat).filter((d) => !d.freeSkill && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat)?.option.id ?? null;
+export function defaultTravelRole(hero: Combatant, cat: Catalogue = catalogueDuProcessus(), offertes: readonly ActivityDef[] = activitiesFor('voyage', cat)): string | null {
+  return bestSkilledOption(hero, offertes.filter((d) => !d.freeSkill && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat)?.option.id ?? null;
 }
 
 /** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
@@ -656,21 +673,22 @@ export function postingTenu(posting: StagePosting, cat: Catalogue = catalogueDuP
 }
 
 /** Poste ÉPINGLÉ d'un héros (`Combatant.travelRole`) s'il est tenu (`postingTenu`) et ouvert au héros
- *  (`refusCandidatActivite`) : un épinglage non tenu ou à l'accès fermé n'en est pas un, ni au roster ni à l'Étape. PUR. */
-export function posteEpingle(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): StagePosting | undefined {
+ *  (`refusCandidatActivite`), à une Activité des `offertes` : un épinglage non tenu ou à l'accès fermé n'en est pas un, ni
+ *  au roster ni à l'Étape. PUR. */
+export function posteEpingle(hero: Combatant, cat: Catalogue = catalogueDuProcessus(), offertes: readonly ActivityDef[] = activitiesFor('voyage', cat)): StagePosting | undefined {
   const poste = hero.travelRole;
-  const def = poste && postingTenu(poste, cat) ? activityById(poste.activityId, cat) : undefined;
+  const def = poste && postingTenu(poste, cat) ? offertes.find((d) => d.id === poste.activityId) : undefined;
   return def && refusCandidatActivite(hero, def, cat)?.motif !== 'accesReserve' ? poste : undefined;
 }
 
 /** Assignation d'Étape initialisée depuis les RÔLES persistants : chaque héros tient son `travelRole`
  *  (ou son rôle inféré). C'est la copie de départ d'un trajet (surchargeable par poste/par Étape) —
- *  un voyage normal = 0 clic d'assignation. PUR. */
-export function stageAssignmentFromRoles(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Record<string, StagePosting> {
+ *  un voyage normal = 0 clic d'assignation, au sein des Activités `offertes`. PUR. */
+export function stageAssignmentFromRoles(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), offertes: readonly ActivityDef[] = activitiesFor('voyage', cat)): Record<string, StagePosting> {
   const out: Record<string, StagePosting> = {};
   for (const hero of party) {
-    const pin = posteEpingle(hero, cat);
-    const inferred = pin ? null : defaultTravelRole(hero, cat);
+    const pin = posteEpingle(hero, cat, offertes);
+    const inferred = pin ? null : defaultTravelRole(hero, cat, offertes);
     const posting = pin ?? (inferred ? { activityId: inferred } : null);
     if (posting && postingTenu(posting, cat)) out[hero.id] = posting;
   }

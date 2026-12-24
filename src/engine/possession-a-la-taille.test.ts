@@ -135,7 +135,7 @@ describe('utiliser une possession hors de sa Taille (ADE II 02 l.753)', () => {
 
   it('tenir un outil hors de sa Taille : la pénalité aux Tests de la Compétence qu’il sert', () => {
     const lorgnon = { ...ne('lorgnon-de-fixture', 'moyenne'), equipped: true };
-    expect(global(horsDeSaTailleMods(ogre([lorgnon]), C4))).toEqual([{ op: 'skillMod', skill: { id: 'langue' }, mod: -20 }]);
+    expect(global(horsDeSaTailleMods(ogre([lorgnon]), C4))).toEqual([{ op: 'testMod', amount: -20, skills: [{ id: 'langue' }] }]);
   });
 
   it('l’arme hors de sa Taille donne au Test d’attaque une seule ligne, portée ou non une pièce hors de sa Taille', () => {

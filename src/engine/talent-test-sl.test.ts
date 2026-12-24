@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { talentTestSLBonus } from './talentsPossedes';
 import { talents, skills } from '../data';
 import type { Combatant } from './types';
+import { talentTestSLBonus } from './drDuPorteur.testkit';
 
 /**
  * Règle LDB 10 (« Tests » : +1 DR par acquisition d'un Talent lié, sur un Test RÉUSSI) appliquée

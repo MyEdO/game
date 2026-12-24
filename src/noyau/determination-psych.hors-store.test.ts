@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { isPsychImmune, clearPsychOf, refreshAllDefendedPsych } from '../engine/psychology';
 import { psychDRAdjust } from '../engine/combat';
-import { traumaCharPenalties, traumaMovementHalved, traumaDodgePenalty, passiveTestMod } from '../engine/trauma';
+import { traumaCharPenalties, traumaMovementHalved, skillModSum, passiveTestMod } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -63,14 +63,14 @@ describe('Détermination « ignorer modifs de critique » (LDB 17 l.60) annule l
   it('actif : pénalités normales', () => {
     const c = trauma();
     expect(traumaCharPenalties(c, 'force')).toEqual([-30]);
-    expect(traumaDodgePenalty(c)).toBe(-20);
+    expect(skillModSum(c, { id: 'esquive' })).toBe(-20);
     expect(traumaMovementHalved(c)).toBe(true);
   });
   it('ignoreCritMods : toutes les pénalités de trauma sont annulées', () => {
     const c = trauma();
     c.activeEffects = [{ label: 'D', bonus: 0, duration: { scale: 'rounds', left: 1 }, ignoreCritMods: true } as never];
     expect(traumaCharPenalties(c, 'force')).toEqual([]);
-    expect(traumaDodgePenalty(c)).toBe(0);
+    expect(skillModSum(c, { id: 'esquive' })).toBe(0);
     expect(traumaMovementHalved(c)).toBe(false);
   });
 });

@@ -26,6 +26,9 @@ import { DESIGNATIONS } from './designations';
 import { walkFlow } from '../engine/flowCore';
 import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { cibleDe, evaluateTest } from '../engine/tests';
+import { setDesFixes } from '../engine/fixedDie';
+import { imposerLesD100 } from './battleRng.testkit';
 
 const DIX_CO = { gold: 10, silver: 0, brass: 0 };
 
@@ -324,6 +327,29 @@ describe('Invent! : le Plan, puis la Construction par l’Artisanat ou la Commis
     const banc = inventeur();
     planifier(banc, false, -1);
     expect(lui(banc).ouvrages?.[0]).toBeUndefined();
+  });
+
+  it.each<[string, (banc: Banc) => void]>([
+    ['tiré', (banc) => { imposerLesD100(10); banc.actions.jetLancer('activite'); }],
+    ['fixé', (banc) => { setDesFixes(true); imposerLesD100(90); banc.actions.jetLancer('activite'); banc.actions.jetImposerLeResultat('activite', 10); }],
+  ])('le DR du Plan compte au dé %s de la Construction', (_voie, jouer) => {
+    const banc = inventeur();
+    planifier(banc, true, 2);
+    pratiquer(banc.getState, lui(banc).id, ARTISANAT.id);
+    const { ligne } = banc.getState().pendingActivity!;
+    jouer(banc);
+    expect(banc.getState().pendingActivity!.sl).toBe(evaluateTest(10, cibleDe(ligne)).sl + 2);
+  });
+
+  it('le dé 8 sur 8 choisi à la Construction par la Résilience : son DR 0 et les 2 du Plan (LDB 17 l.68)', () => {
+    const banc = inventeur();
+    planifier(banc, true, 2);
+    pratiquer(banc.getState, lui(banc).id, ARTISANAT.id);
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, fortuneDeBase: 1 })) }));
+    banc.actions.jetForcerLaReussite('activite');
+    banc.actions.jetImposerLeResultat('activite', 8);
+    const { success, sl } = banc.getState().pendingActivity!;
+    expect([success, sl]).toEqual([true, 2]);
   });
 
   it('Construction par l’Artisanat : matériaux au multiple du prix des composants, Difficulté imposée, DR du Plan au Test', () => {

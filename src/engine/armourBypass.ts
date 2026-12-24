@@ -3,7 +3,8 @@ import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, ItemInstance, 
 import type { TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import { armourBypassCategorieSchema, type MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { paParMatiereA, wornArmourPoints } from './items';
 import { paNette, pieceEtendue, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
 import { bouclierQuiCompte, estUnObjetMagique } from './qualities/dispatch';
@@ -102,6 +103,10 @@ export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque
 /** PA magiques portés par les effets actifs `apAll` qui valent contre `attaque`. */
 const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>
   Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apAll ?? 0), 0));
+
+/** Les PA que `bypass` ignore, en clair : un nombre, ou une matière. */
+export const libelleDesPAIgnores = (bypass: Exclude<ArmourBypass, object>): string =>
+  (typeof bypass === 'number' ? String(bypass) : libelleDeValeur(armourBypassCategorieSchema, bypass));
 
 /** Les PA à `loc` des pièces portées que retient `garde`, comptés avec leur couche. */
 const paDesPieces = (c: Combatant, loc: HitLocation, garde: (i: ItemInstance) => boolean, cat: Catalogue): number =>

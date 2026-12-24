@@ -4,9 +4,8 @@
 import { RNG } from './dice';
 import { effectiveChar } from './characteristics';
 import type { MitigationDesBlessures } from './faits';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type JetPose } from './tests';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type EffectSource } from './types';
+import { easeDifficulty, rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type JetPose } from './tests';
 import { effectiveMovement } from './encumbrance';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, enUnites } from './grid';
 import type { Echelle } from '../geometry/grid';
@@ -17,28 +16,26 @@ import { garanti } from '../lib/garanti';
 import { issueDeMarge } from './issueDeTest';
 import { slBonus } from './formule';
 import { blessuresInfligeesPar } from './mitigation';
+import { hasLeap } from './traits/dispatch';
+import { sizeGap, type SizeCategory } from './size';
 
 /**
  * Le plus PETIT Mouvement effectif (`effectiveMovement`) des membres fournis ; liste vide → 0, plancher
  * 0. LDB 51 l.193. LOI UNIQUE, paramétrée par la LISTE : c'est l'APPELANT qui décide qui compte (le
  * voyage prend les vivants, la portée de saut du groupe sa propre population). PUR.
  */
-export function slowestMovement(membres: readonly Combatant[]): number {
-  return membres.length ? Math.max(0, Math.min(...membres.map((c) => effectiveMovement(c)))) : 0;
+export function slowestMovement(membres: readonly Combatant[], mouvementDe: (c: Combatant) => number = effectiveMovement): number {
+  return membres.length ? Math.max(0, Math.min(...membres.map((c) => mouvementDe(c)))) : 0;
 }
 
-/** Le Test de fiche que jette un cavalier (LDB 14 l.179), posé UNE fois par l'étape de la Course,
- *  `etapeDeCourse`, que l'IA joue aussi par le geste du joueur. Le saut et la chute volontaire ne se jouent pas montés : refus
- *  `piedATerreRequis` (`gesteDArete`, `noyau/gesteDArete.ts`), saut du groupe hors combat (`noyau/monde/jumpMove.ts`). */
-export function testDuCavalier<T extends { readonly skill: RefDesignee }>(actor: Pick<Combatant, 'mountId'>, test: T): T {
-  return actor.mountId ? { ...test, skill: { id: 'chevaucher' } } : test;
-}
+/** Les mètres d'un point de Mouvement en un tour, à chaque allure de la table. LDB 15 l.18-31 ; CRB 035 l.11-25 */
+export const METRES_PAR_POINT = { marche: 2, course: 4 } as const;
 
-/** Distance du Tour de Course en cases : la Marche `2·marche` mètres plus la Course `4·course + DR` mètres, en portée
- *  stricte à l'échelle `echelle`. LDB 15 l.41 ; LDB 15 l.18-31. `dr` 0 = distance NOMINALE, avant le jet. SOURCE
- *  UNIQUE de l'issue du Test et de la zone affichée. */
-export function distanceDeCourse(marche: number, course: number, dr: number, echelle: Echelle): number {
-  return casesDansLaPorteeSansPlancher(2 * marche + 4 * course + dr, echelle);
+/** Distance du Tour de Course en cases : les `metresDuMouvement` du Mouvement du tour (0 : la Course seule) plus la Course
+ *  `4·course` mètres (× `runMult`, `runMultiplier`) `+ DR`, en portée stricte à l'échelle `echelle`. LDB 15 l.41 ;
+ *  CRB 035 l.37. `dr` 0 = distance NOMINALE, avant le jet. SOURCE UNIQUE de l'issue du Test et de la zone affichée. */
+export function distanceDeCourse(metresDuMouvement: number, course: number, runMult: number, dr: number, echelle: Echelle): number {
+  return casesDansLaPorteeSansPlancher(metresDuMouvement + METRES_PAR_POINT.course * course * runMult + dr, echelle);
 }
 
 /**
@@ -48,27 +45,45 @@ export function distanceDeCourse(marche: number, course: number, dr: number, ech
  * mètres ôtés, sans descendre sous la Marche. DPG 34 l.325
  */
 export function chargeReach(movement: number, runMult: number, echelle: Echelle, perdusM = 0): number {
-  const course = 4 * movement * runMult;
-  return casesDansLaPortee(Math.max(Math.min(course, 2 * movement), course - perdusM), echelle);
-}
-
-/** Saut libre en cases : `M/3` mètres en portée stricte à l'échelle `echelle`. LDB 15 l.76 */
-export function freeJumpTiles(movement: number, echelle: Echelle): number {
-  return casesDansLaPorteeSansPlancher(movement / 3, echelle);
+  const course = METRES_PAR_POINT.course * movement * runMult;
+  return casesDansLaPortee(Math.max(Math.min(course, METRES_PAR_POINT.marche * movement), course - perdusM), echelle);
 }
 
 /** Mètres ajoutés au saut libre pour la distance MAXIMALE qu'on peut tenter au prix du Test de la fiche `saut`
  *  (`maison`, #6021). LDB 15 l.76 */
 const ALLONGE_DU_SAUT_TENTE_M = 2;
 
-/** Saut tenté maximal en cases : `M/3 + ALLONGE_DU_SAUT_TENTE_M` mètres en portée stricte. LDB 15 l.76 */
-export function maxJumpTiles(movement: number, echelle: Echelle): number {
-  return casesDansLaPorteeSansPlancher(movement / 3 + ALLONGE_DU_SAUT_TENTE_M, echelle);
+const sautAuMouvement = (cat: Catalogue) => entreeDe('regles', 'saut', cat)?.sautAuMouvement;
+
+/** Le Mouvement dont `c` saute : doublé par Bond quand la fiche `saut` mesure la distance au Mouvement.
+ *  LDB 15 l.76 ; LDB 85 l.63 ; CRB 032 l.39 ; CRB 115 l.37 */
+export const mouvementDeSaut = (c: Combatant, cat: Catalogue): number =>
+  effectiveMovement(c, cat) * (sautAuMouvement(cat) && hasLeap(c.traits, cat) ? 2 : 1);
+
+/** Les portées de saut d'un corps de Mouvement `movement`, en cases, en portée stricte à l'échelle `echelle` :
+ *  `libre` sans Test, `reussi` à la réussite du Test, `max` au DR le plus haut. LDB 15 l.76 ; CRB 032 l.39 */
+export function porteesDuSaut(movement: number, echelle: Echelle, cat: Catalogue): { libre: number; reussi: number; max: number } {
+  const cases = (metres: number) => casesDansLaPorteeSansPlancher(metres, echelle);
+  const mesure = sautAuMouvement(cat);
+  if (mesure) return { libre: 0, reussi: cases(movement), max: cases(mesure.plafond * movement) };
+  const tente = cases(movement / 3 + ALLONGE_DU_SAUT_TENTE_M);
+  return { libre: cases(movement / 3), reussi: tente, max: tente };
 }
 
-/** Un saut de `tiles` cases exige-t-il le Test de `saut` ? Oui dès qu'il dépasse le saut libre. LDB 15 l.76 */
-export function jumpNeedsTest(movement: number, tiles: number, echelle: Echelle): boolean {
-  return tiles > freeJumpTiles(movement, echelle);
+/** Le DR que demande un saut de `metres` à un corps de Mouvement `movement` : le premier dont `perSL` couvre ce qui
+ *  dépasse le Mouvement, 0 quand la réussite suffit. CRB 032 l.39 */
+export function drDuSaut(movement: number, metres: number, cat: Catalogue): number {
+  const mesure = sautAuMouvement(cat);
+  if (!mesure || metres <= movement) return 0;
+  const { every, amount, apresLePremier } = mesure.perSL;
+  return every * Math.ceil((metres - movement) / amount) + (apresLePremier ? 1 : 0);
+}
+
+/** La Difficulté d'un saut de Difficulté `base` pour un corps de Mouvement `movement`. CRB 032 l.23 */
+export function difficulteDuSaut(base: Difficulty, movement: number, cat: Catalogue): Difficulty {
+  const mesure = sautAuMouvement(cat);
+  if (!mesure) return base;
+  return easeDifficulty(base, movement <= mesure.plusDurJusqua ? -1 : movement >= mesure.plusFacileDes ? 1 : 0);
 }
 
 /**
@@ -81,12 +96,12 @@ export function surfaceClimbImpossible(requiresGrimpeur: boolean, hasGrimpeur: b
 
 /**
  * Coût en CASES de Mouvement pour gravir `metres` de hauteur à la MOITIÉ de la vitesse (LDB 15 l.55 :
- * « vous vous déplacez à la moitié de votre vitesse »). À ½ vitesse, franchir `metres` de dénivelé
- * dépense `2·metres` de budget de Marche, convertis à l'échelle `echelle` (en cases, arrondi supérieur — un
- * dénivelé entamé coûte une case pleine). Pur.
+ * « vous vous déplacez à la moitié de votre vitesse » ; CRB 032 l.13), celle de la Marche. Une case de budget vaut
+ * `echelleDeMarche` m de Marche (`noyau/mount.ts`) ; à ½ vitesse, franchir `metres` de dénivelé en dépense
+ * `2·metres` (arrondi supérieur — un dénivelé entamé coûte une case pleine). Pur.
  */
-export function climbMovementCost(metres: number, echelle: Echelle): number {
-  return enUnites(2 * Math.max(0, metres), echelle, Math.ceil);
+export function climbMovementCost(metres: number, echelleDeMarche: Echelle): number {
+  return enUnites(2 * Math.max(0, metres), echelleDeMarche, Math.ceil);
 }
 
 /**
@@ -124,6 +139,15 @@ export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueD
 
 /** La règle des Dégâts de chute du cœur de `cat` (fiche `chute`). LDB 15 l.80, l.84 ; CRB 037 l.45 */
 export const degatsDeChute = (cat: Catalogue) => garanti(entreeDe('regles', 'chute', cat)?.degatsDeChute, 'chute', 'Dégâts de chute');
+
+/** La hauteur dont tombe le cavalier d'une monture de Taille `taille`, en mètres. AA 09 l.114 */
+export function hauteurDeSelle(taille: SizeCategory | undefined, cat: Catalogue): number {
+  const { metres, auDelaDe, metresParCran } = garanti(entreeDe('regles', 'tomber-d-une-monture', cat)?.desarconnement, 'tomber-d-une-monture', 'hauteur de la chute');
+  return metres + metresParCran * Math.max(0, sizeGap(taille, auDelaDe, cat));
+}
+
+/** Ce que pose une chute (`applyFall`), Test ou op, dit cette règle pour source. LDB 15 l.80 ; CRB 037 l.45 */
+export const SOURCE_DE_CHUTE: EffectSource = { kind: 'regle', id: 'chute' };
 
 /** Tolérance flottante d'une hauteur mesurée, en mètres. */
 const EPSILON_M = 1e-9;

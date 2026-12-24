@@ -33,7 +33,7 @@ describe('Contrecoup — la pastille de l’effet porte SA rangée (LDB 40 l.75)
   }
 
   it('la pastille de l’effet nomme la rangée et ouvre SA fiche Codex', () => {
-    const h = jouerPurifierLaChair(banc, () => setup().H);
+    const h = jouerPurifierLaChair(banc, setup().H);
     const porteur = (h.activeEffects ?? []).find((e) => e.passive?.some((o) => o.op === 'condition' && o.id.id === 'inconscient'));
     expect(porteur, 'l’effet porteur de l’Inconscient est posé').toBeTruthy();
     expect(porteur!.source, 'l’ancrage est la RANGÉE')

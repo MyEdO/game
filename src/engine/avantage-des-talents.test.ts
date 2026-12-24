@@ -10,13 +10,14 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { acquerirTalent, talentFerme } from './acquisitionTalents';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { sourcesDAvantage, type SujetDAvantage } from './conditions';
+import { drDuPorteur } from './apportsDeLaFiche';
 import { caracDeProfil } from './characteristics';
 import {
   effectiveTalents,
-  talentTestSLBonus,
 } from './talentsPossedes';
 import { avecSource, cibleDuTest, jeterLeDe, probabiliteDeReussite } from './tests';
-import type { Combatant, LigneDeSource } from './types';
+import { sommeDesModificateursDR, type Combatant, type LigneDeSource } from './types';
+import { talentTestSLBonus } from './drDuPorteur.testkit';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Match = NonNullable<Talent['test']>['matches'][number];
@@ -70,11 +71,18 @@ describe('le match d’un Talent qui donne l’Avantage (CRB 021)', () => {
     expect(talentTestSLBonus(c, sujet, () => false, cat)).toBe(0);
   });
 
-  it('un match sans `donne` : un DR par Niveau, aucune source (LDB 10 l.19)', () => {
+  it('un match à Condition sans `donne` : son DR, la Condition tenue seulement (CRB 024 l.61)', () => {
+    const cat = catalogue(talent('au-dr', [{ skill: { id: 'chevaucher' }, when: { kind: 'engaged' } }]));
+    const dr = (tenue: boolean) => sommeDesModificateursDR(drDuPorteur(porteur('au-dr'), { teste: { skill: { id: 'chevaucher' } } }, false, { whenHolds: () => tenue }, cat).toute);
+    expect([dr(true), dr(false)]).toEqual([1, 0]);
+  });
+
+  it('un match sans `donne` : un DR par Niveau, aucune source (LDB 10 l.19 ; CRB 024 l.58-63)', () => {
     const cat = catalogue(talent('au-dr', [{ skill: { id: 'charme' } }], { max: { bonusOf: 'sociabilite' } }));
     const c = porteur('au-dr', undefined, 2);
     expect(sourcesDAvantage(c, { skill: { id: 'charme' } }, () => false, cat)).toEqual([]);
-    expect(talentTestSLBonus(c, { skill: { id: 'charme' } }, () => false, cat)).toBe(2);
+    const sujet = { skill: { id: 'charme' as const } };
+    expect([talentTestSLBonus(c, sujet, () => false, cat), sommeDesModificateursDR(drDuPorteur(c, { teste: sujet }, false, {}, cat).toute)]).toEqual([2, 2]);
   });
 });
 

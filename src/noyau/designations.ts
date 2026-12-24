@@ -48,7 +48,6 @@ import { libelleDePsy } from '../engine/psych/ciblage';
 import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/travel';
 import { actionsDe, libelleDAction } from './monde/usable';
 import { creneauxDuHeros } from './partyFlow';
-import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import { BENCHED, chansonsDuChanteur, choixDePaieOuverts } from './shipCrew';
@@ -61,14 +60,13 @@ import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { articlesACommander, libelleDeLOuvrage, traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
 import {
-  actorIn,
   avecLaBataille,
-  betesHorsRencontre,
   porteursDuGroupe,
+  betesHorsRencontre,
   betesActrices,
   porteurParId,
 } from './monde/combatants';
-import { capsDePousseeEnAttente, choixDeCiblesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
+import { capsDePousseeEnAttente, choixDeCiblesEnAttente, formesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
@@ -123,7 +121,7 @@ export type IdDeCombattantPromouvable = string;
 export type IdDeTireurRapide = string;
 /** Une chanson que le réglage `chansonDeMarin.chanson` accepte (`chansonsDuChanteur`, `shipCrew.ts`). */
 export type IdDeChanson = string;
-/** Une forme d'arme invoquée que le lanceur du Sort en attente peut donner (`conjureFormOptions`), par l'id de son arme. LDB 47 */
+/** Une forme que le Sort en attente laisse au choix de son lanceur (`formesAuChoix`), par l'id de son arme ou de sa créature. LDB 47 l.321 ; LDB 48 l.23 */
 export type IdDeFormeConjuree = string;
 /** Un choix de cibles déclaré par le sort en attente. */
 export type IdDeChoixDeCibles = string;
@@ -383,11 +381,6 @@ const lesEntrainements = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);
   return porteursDAvancement(s).flatMap((h) => entrainementOptions(h, cat));
 };
-/** Les armes dont le lanceur du Sort en attente peut donner la forme (`conjureFormOptions`), LDB 47. */
-const formesConjurables = (s: JeuDesDesignations): string[] => {
-  const lanceur = s.pendingCast ? actorIn(s, s.pendingCast.casterId) : undefined;
-  return lanceur ? conjureFormOptions(lanceur, catalogueDu(s)).map((f) => f.weapon) : [];
-};
 /** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
 const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
 /** Les Compétences que peuvent servir les ateliers qu'ouvrent les niveaux des sortes d'établissement du catalogue.
@@ -466,7 +459,11 @@ export const DESIGNATIONS = {
   IdDeCombattantPromouvable: { mot: 'id de combattant promouvable', lire: actFirstIds, nom: nomDeCombattant },
   IdDeTireurRapide: { mot: 'id de tireur rapide', lire: (s) => preemptShooterIds(() => s), nom: nomDeCombattant },
   IdDeChanson: { mot: 'id de chanson', lire: chansonsDuChanteur, nom: nomDeLEntree('seaShanties') },
-  IdDeFormeConjuree: { mot: 'id de forme conjurée', lire: formesConjurables, nom: nomDeLEntree('trappings') },
+  IdDeFormeConjuree: {
+    mot: 'id de forme au choix',
+    lire: (s) => ids(formesEnAttente(s)),
+    nom: (s) => { const noms = new Map(formesEnAttente(s).map((f) => [f.id, nomDeLEntree(f.de)(s)(f.id)])); return (id) => noms.get(id) ?? null; },
+  },
   IdDeChoixDeCibles: {
     mot: 'id de choix de cibles',
     lire: (s) => ids(choixDeCiblesEnAttente(s)),

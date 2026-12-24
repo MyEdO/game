@@ -1,9 +1,13 @@
 /**
  * LES MILIEUX D'UN SITE DE LA CARTE (MyEdO/game#7466) : ce que lisent les règles du terrain où se tient un lieu ou une
- * route, déclaré par sa région ou dessiné par le décor de son cadre, et l'eau de ses routes. PUR. VDM 12 l.147 ; MSRC 04 l.17
+ * route, déclaré par sa région ou dessiné par le décor de son cadre, et l'eau de ses routes ou dessinée à sa portée. PUR. VDM 12 l.147 ; MSRC 04 l.17
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { croisement, dansLeContour } from '../geometry/contour';
+import {
+  carreDeLEcart,
+  dansLeContour,
+  croisement,
+} from '../geometry/contour';
 import { longueurHorsDe, traceDansLaMer } from './decorDeCarte';
 import { nourrisParLesSiens, type OpDeSubsistance } from '../engine/provisions';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
@@ -15,7 +19,9 @@ import type { ActiviteDuTest } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import { estUneAgglomeration } from '../engine/croissances';
 import { porteurDuFlow } from './compagnies';
+import { inBattleId } from './monde/combatants';
 import { isIndoor } from './monde/scene';
+import { terrainSousLeCorps } from './monde/spawn';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
@@ -33,35 +39,82 @@ function sortDesContours(points: readonly Point[], contours: readonly (readonly 
   return points.length === 1 ? !dans(points[0]) : points.slice(1).some((b, i) => longueurHorsDe(points[i], b, { contours, dans }, []) > 0);
 }
 
-/** Les milieux de terre du site `ou` de la carte `carte` : ceux que déclare sa région (`milieuxDe`) ; sinon ceux que dessinent,
- *  au décor de son cadre (`cadreDe`), les zones qui contiennent le lieu ou que touche le tracé de la route, celle de mer
- *  par la mer (`traceDansLaMer`), chacune par son `milieu` ou celui de son motif, et celui du terrain nu du décor pour le
- *  lieu ou la part de route qu'aucune de ces zones ne couvre. MSRC 04 l.61 ; MyEdO/game#7466 */
-function terresDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
-  const declares = milieuxDe(carte, regionDe(carte, ou));
-  if (declares.length || !carte || !ou) return declares;
+/** Le milieu que dessine le motif `motif`. */
+const milieuDuMotif = (motif: string, cat: Catalogue): string | undefined => collectionDuCatalogue('milieux', cat).find((m) => m.motif === motif)?.id;
+
+/** Le décor où se lit le site `ou` de la carte `carte`, celui de son cadre (`cadreDe`), les nœuds de ce cadre et les points du
+ *  site : le lieu, ou le tracé de la route, celle de mer par la mer (`traceDansLaMer`) ; aucun sans décor ni nœud. */
+function dessinDuSite(carte: WorldMap, ou: OuSurLaCarte) {
   const cadre = cadreDe(carte, ou);
   const decor = cadre === null ? carte.decor : carte.regions?.find((r) => r.id === cadre)?.plan?.decor;
   const route = 'lieu' in ou ? undefined : carte.routes.find((r) => r.id === ou.route);
   const noeuds = noeudsDuCadre(carte, cadre);
   const bouts = ('lieu' in ou ? [ou.lieu] : route ? [route.a.id, route.b.id] : []).flatMap((lieu) => noeuds.get(lieu)?.pos ?? []).map(auCadre);
-  if (!decor || !bouts.length) return [];
-  const points = route?.sea ? traceDansLaMer(decor, bouts[0], bouts[1]) : bouts;
+  if (!decor || !bouts.length) return undefined;
+  return { decor, noeuds, points: route?.sea ? traceDansLaMer(decor, bouts[0], bouts[1]) : bouts };
+}
+
+/** Les milieux de terre du site `ou` de la carte `carte` : ceux que déclare sa région (`milieuxDe`) ; sinon ceux que dessinent,
+ *  au décor de son cadre (`dessinDuSite`), les zones qui contiennent le lieu ou que touche le tracé de la route, chacune par son
+ *  `milieu` ou celui de son motif, hors des eaux (`eauxDessinees`), et celui du terrain nu du décor pour le lieu ou la part de
+ *  route qu'aucune de ces zones ne couvre. MSRC 04 l.61 ; MyEdO/game#7466 */
+function terresDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
+  const declares = milieuxDe(carte, regionDe(carte, ou));
+  const dessin = !declares.length && carte && ou && dessinDuSite(carte, ou);
+  if (!dessin) return declares;
+  const { decor, points } = dessin;
   const touchees = decor.zones.flatMap((z) => {
-    const milieu = z.milieu?.id ?? collectionDuCatalogue('milieux', cat).find((m) => m.motif === z.motif)?.id;
+    const milieu = z.milieu?.id ?? milieuDuMotif(z.motif, cat);
     const contour = z.contour.map(auCadre);
     return milieu !== undefined && toucheLeContour(points, contour) ? [{ milieu, contour }] : [];
   });
   const nu = decor.milieu && sortDesContours(points, touchees.map((z) => z.contour)) ? [decor.milieu.id] : [];
-  return [...new Set([...touchees.map((z) => z.milieu), ...nu])];
+  return [...new Set([...touchees.map((z) => z.milieu).filter((m) => !entreeDe('milieux', m, cat)?.portee), ...nu])];
+}
+
+/** Les kilomètres d'une unité du cadre dont les nœuds sont `noeuds` : la médiane, sur les routes de la carte `carte` tracées
+ *  dans ce cadre, de leur longueur (`MapRoute.km`) par unité ; aucun sans route. */
+function kmParUnite(carte: WorldMap, noeuds: ReturnType<typeof noeudsDuCadre>): number | undefined {
+  const rapports = carte.routes.flatMap((r) => {
+    const [a, b] = [noeuds.get(r.a.id), noeuds.get(r.b.id)].map((n) => n && auCadre(n.pos));
+    const trait = a && b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
+    return trait > 0 ? [r.km / trait] : [];
+  }).sort((x, y) => x - y);
+  return rapports[Math.floor(rapports.length / 2)];
+}
+
+/** Les côtés de la ligne brisée `points`, un point seul compté pour un côté nul. */
+const cotesDe = (points: readonly Point[]): { a: Point; b: Point }[] =>
+  (points.length === 1 ? [{ a: points[0], b: points[0] }] : points.slice(1).map((b, i) => ({ a: points[i], b })));
+
+/** Les milieux d'eau que le décor dessine à la `portee` du site `ou` de la carte `carte` : ceux de ses zones et de ses tracés dont
+ *  le trait en est à cette distance (`kmParUnite`) ou dont la zone le touche. LDB 10 l.915 ; MyEdO/game#6808 */
+function eauxDessinees(carte: WorldMap, ou: OuSurLaCarte, cat: Catalogue): string[] {
+  const dessin = dessinDuSite(carte, ou);
+  if (!dessin) return [];
+  const { decor, noeuds, points } = dessin;
+  const echelle = kmParUnite(carte, noeuds);
+  const site = cotesDe(points);
+  const zones = decor.zones.map((z) => {
+    const contour = z.contour.map(auCadre);
+    return { milieu: z.milieu?.id ?? milieuDuMotif(z.motif, cat), contour, trait: [...contour, contour[0]] };
+  });
+  const traces = decor.traces.map((t) => ({ milieu: milieuDuMotif(t.motif, cat), contour: [], trait: t.points.map(auCadre) }));
+  return [...zones, ...traces].flatMap(({ milieu, contour, trait }) => {
+    const portee = entreeDe('milieux', milieu, cat)?.portee;
+    if (!milieu || !portee) return [];
+    const rayon = echelle ? portee / echelle : 0;
+    return points.some((p) => dansLeContour(p, contour)) || cotesDe(trait).some((t) => site.some((c) => carreDeLEcart(c, t) <= rayon * rayon)) ? [milieu] : [];
+  });
 }
 
 /** Les milieux d'eau du site `ou` de la carte `carte` : celui dont la `voie` est l'eau de la route (`MapRoute.sea`,
- *  `MapRoute.river`), ou d'une route qui finit au lieu. LDB 10 l.915 */
+ *  `MapRoute.river`), ou d'une route qui finit au lieu, et ceux que son décor dessine à portée (`eauxDessinees`). LDB 10 l.915 */
 function eauxDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] {
-  const routes = !ou ? [] : (carte?.routes ?? []).filter((r) => (r.sea || r.river) && ('lieu' in ou ? r.a.id === ou.lieu || r.b.id === ou.lieu : r.id === ou.route));
+  if (!carte || !ou) return [];
+  const routes = carte.routes.filter((r) => (r.sea || r.river) && ('lieu' in ou ? r.a.id === ou.lieu || r.b.id === ou.lieu : r.id === ou.route));
   const voies = new Set(routes.map(milieuDuVoyage));
-  return collectionDuCatalogue('milieux', cat).filter((m) => m.voie && voies.has(m.voie)).map((m) => m.id);
+  return [...new Set([...collectionDuCatalogue('milieux', cat).filter((m) => m.voie && voies.has(m.voie)).map((m) => m.id), ...eauxDessinees(carte, ou, cat)])];
 }
 
 /** Les milieux du site `ou` de la carte `carte` : ceux de sa terre (`terresDuSite`) et de ses eaux (`eauxDuSite`).
@@ -69,23 +122,39 @@ function eauxDuSite(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undef
 export const milieuxAuSite = (carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue): readonly string[] =>
   [...new Set([...terresDuSite(carte, ou, cat), ...eauxDuSite(carte, ou, cat)])];
 
-/** Les milieux où `acteur` fait le Test `test` sous l'état `s` : ceux de l'Activité `activite` dont il est le Test, sinon
- *  ceux du site où se tient sa compagnie, celle du groupe sans place (`porteurDuFlow`, `ouSeTient`). Aucun dans une
- *  agglomération (`estUneAgglomeration`), sauf à la Spécialisation qui se joue hors d'elle (`horsDesMurs`) ; aucun dans la
- *  scène d'intérieur (`isIndoor`) où le groupe se bat ou séjourne. LDB 85 l.29 ; DSLF 125 l.16 */
-export function milieuxDuTest(
-  s: Pick<Jeu, 'scene' | 'worldMap' | 'interlude' | 'battle'> & Parameters<typeof ouSeTient>[0] & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>,
-  acteur: string, test: SujetDuJet, activite?: ActiviteDuTest,
-): readonly string[] {
-  if (activite) return activite.milieux;
-  const cat = catalogueDu(s);
+type OuSeTientUnActeur = Pick<Jeu, 'scene' | 'partyPos' | 'worldMap' | 'interlude' | 'battle'> & Parameters<typeof ouSeTient>[0] & Parameters<typeof porteurDuFlow>[0] & Partial<CatalogueDeLaPartie>;
+
+/** Où se tient `acteur` sous l'état `s` : le site de sa compagnie, celle du groupe sans place (`porteurDuFlow`, `ouSeTient`),
+ *  et la scène où le groupe se bat ou séjourne, avec les milieux du sol de sa case. CRB 115 l.292 */
+function placeDe(s: OuSeTientUnActeur, acteur: string | undefined, cat: Catalogue) {
   const ailleurs = porteurDuFlow(s, acteur)?.compagnie;
   const ou = ouSeTient(s, ailleurs);
   const lieu = ou && 'lieu' in ou ? s.worldMap && placeById(s.worldMap, ou.lieu) : undefined;
-  const dansLaScene = !ailleurs && !s.interlude && (s.battle || lieu);
-  if (dansLaScene && s.scene && isIndoor(s.scene)) return [];
+  const scene = !ailleurs && !s.interlude && (s.battle || !ou || 'lieu' in ou) ? s.scene : undefined;
+  const pos = s.battle ? inBattleId(s.battle, acteur)?.pos : s.partyPos;
+  const sol = scene && pos ? entreeDe('terrains', terrainSousLeCorps(scene, pos, cat), cat)?.milieux ?? [] : [];
+  return { ou, lieu, scene, sol };
+}
+
+/** Les milieux où se tient `acteur` sous l'état `s` : ceux que déclare sa scène, sinon ceux de son site (`milieuxAuSite`), et
+ *  ceux du sol de sa case. CRB 115 l.292 */
+export function milieuxDuPorteur(s: OuSeTientUnActeur, acteur: string | undefined): readonly string[] {
+  const cat = catalogueDu(s);
+  const { ou, scene, sol } = placeDe(s, acteur, cat);
+  return [...(scene?.milieux ?? milieuxAuSite(s.worldMap, ou, cat)), ...sol];
+}
+
+/** Les milieux où `acteur` fait le Test `test` sous l'état `s` : ceux de l'Activité `activite` dont il est le Test, sinon
+ *  ceux où il se tient (`milieuxDuPorteur`). Le site n'en a aucun dans une agglomération (`estUneAgglomeration`), sauf à la
+ *  Spécialisation qui se joue hors d'elle (`horsDesMurs`), ni dans une scène d'intérieur (`isIndoor`).
+ *  LDB 85 l.29 ; DSLF 125 l.16 */
+export function milieuxDuTest(s: OuSeTientUnActeur, acteur: string, test: SujetDuJet, activite?: ActiviteDuTest): readonly string[] {
+  if (activite) return activite.milieux;
+  const cat = catalogueDu(s);
+  const { ou, lieu, scene, sol } = placeDe(s, acteur, cat);
   const horsDesMurs = test.skill && entreeDe('skills', test.skill.id, cat)?.specs?.find((x) => x.id === test.skill?.spec)?.horsDesMurs;
-  return lieu && estUneAgglomeration(lieu) && !horsDesMurs ? [] : milieuxAuSite(s.worldMap, ou, cat);
+  const sansSite = (scene && isIndoor(scene)) || (lieu && estUneAgglomeration(lieu) && !horsDesMurs);
+  return [...(scene?.milieux ?? (sansSite ? [] : milieuxAuSite(s.worldMap, ou, cat))), ...sol];
 }
 
 /** Ceux de `bouches`, tous les `membres` par défaut, que nourrit le Talent d'un des `membres` (`nourrisParLesSiens`) à l'un

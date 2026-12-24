@@ -3,7 +3,6 @@
  * Une Cible `@id` vise le combattant de cet id et lui seul, de tout `kind`, à chaque lecteur.
  * Fiches fabriquées ; les entrées de donnée sont choisies par leur forme, jamais par leur nom.
  */
-import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
@@ -22,7 +21,6 @@ import { mapPlaceSchema, routePerilSchema } from '../data/schemas/defs-scenes/wo
 import { projetDoc } from '../data/schemas/defs-scenes/projet';
 import { adversairesDe, chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import { aiApproachPlan } from './combatFlow';
-import { makeRNG } from '../engine/dice';
 import { CHAR_KEYS } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { emptyScene, type Scene } from './monde/scene';
@@ -35,6 +33,7 @@ import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { elanFixe } from '../engine/elan.testkit';
 
 /** Le texte brut des documents du catalogue, par chemin relatif (`../data/<file>`). */
 const TEXTES_DU_CATALOGUE = import.meta.glob<string>('../data/*.json', { eager: true, query: '?raw', import: 'default' });
@@ -162,7 +161,7 @@ describe('le statbloc de scène à `@id` (EDOC 11 l.648), jusqu’à la rencontr
   it('le Test de Calme qu’il déclenche pose l’affliction envers l’individu, et lui seul', () => {
     const obs = mk('o', 'heros', { psychTraits: parsePsychTraits([pose('@p')]).psychTraits });
     const tt = targetedTrigger(obs, [sourceCombattant(mk('p', 'ennemi'))])!;
-    applyOps(obs, psychBranchOps({ kind: tt.type, sourceId: tt.sourceId, cible: tt.cible, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+    applyOps(obs, psychBranchOps({ kind: tt.type, sourceId: tt.sourceId, cible: tt.cible, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest });
     expect(obs.psychState).toMatchObject([{ type: mixte!.id, cible: ciblePsy.individu('p'), active: true }]);
   });
 });
@@ -261,7 +260,7 @@ describe('le vivier de l’IA : la pulsion vise l’individu, de tout `kind`', (
   it('`adversairesDe` : les héros, puis les cibles de pulsion placées, sans doublon', () => {
     const h = mk('h', 'heros', { pos: { x: 1, y: 1 } });
     const allie = mk('allie', 'ennemi', { pos: { x: 2, y: 2 } });
-    expect(adversairesDe({ heroes: [h], ciblesDePulsion: [allie, h, mk('sans-pos', 'ennemi')] }).map((c) => c.id)).toEqual(['h', 'allie']);
+    expect(adversairesDe({ enemy: mk('e', 'ennemi'), heroes: [h], ciblesDePulsion: [allie, h, mk('sans-pos', 'ennemi')] }).map((c) => c.id)).toEqual(['h', 'allie']);
   });
 
   it('`aiApproachPlan` juge la Charge au contact de la cible de pulsion, non du premier héros', () => {

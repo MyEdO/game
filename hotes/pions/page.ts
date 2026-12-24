@@ -11,6 +11,7 @@ import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { choixGarde, stockageWeb } from '../../src/hote/stockageWeb';
+import { quiComprime } from '../../src/lib/stockage';
 import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import { garanti } from '../../src/lib/garanti';
 import { ajusterLaScene } from '../kit/ecran';
@@ -64,8 +65,9 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   table: tableDuLivre,
 });
 
-/** Le stockage d'une page : le stockage local du navigateur, où persistent ses préférences (#6000). */
-export const STOCKAGE_DE_LA_PAGE = stockageWeb('localStorage');
+/** Le stockage d'une page : le stockage local du navigateur, où persistent ses préférences (#6000) et ses sauvegardes,
+ *  comprimées (`quiComprime`). */
+export const STOCKAGE_DE_LA_PAGE = quiComprime(stockageWeb('localStorage'));
 
 /** Le thème du kit que le joueur a choisi, le même pour toutes les pages du site, `defaut` s'il n'a rien choisi. */
 const themeGarde = (defaut: ThemeDuKit) => choixGarde('wfrp4.theme', Object.keys(THEMES_DU_KIT) as ThemeDuKit[], defaut);

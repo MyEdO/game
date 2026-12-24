@@ -21,7 +21,8 @@ import { effectiveTalents } from '../../engine/talentsPossedes';
 import { traitAuras } from '../../engine/traits/dispatch';
 import { passiveMods } from '../../engine/trauma';
 import { effectRef, type Combatant, type ItemInstance } from '../../engine/types';
-import { distanceDeCombat } from './footprint';
+import { vivante } from '../../engine/structures';
+import { distanceDeCombat } from './lineOfSight';
 import type { Pt } from './path';
 import type { Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -97,7 +98,8 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
       return ({ aura, porteeM, servants }: AuraEmise): boolean => {
         if (aura.affects === 'servants' ? !servants?.includes(c.id) : porteur?.id === c.id ? !aura.porteurCompris : aura.affects === 'ennemis' ? campOf(c) === campOf(de) : aura.affects === 'allies' && campOf(c) !== campOf(de)) return false;
         if (aura.affects === 'maitre' && !(porteur && maitres.get(porteur.id) === c.id)) return false;
-        if (aura.onlyGroups && !aura.onlyGroups.some((g) => groupMatch(g, groupesDe(c, cat), cat))) return false;
+        if (aura.cibleVivante && !vivante(c, cat)) return false; // CRB 115 l.96
+        if (aura.groupes && !aura.groupes.some((g) => groupMatch(g, groupesDe(c, cat), cat))) return false;
         if (aura.siEngage && !(porteur && engagesDe(porteur, combatants, cat).length)) return false;
         return aura.affects === 'servants' || ensemble || (!!de.pos && !!c.pos && (distance ??= distanceDeCombat(scene, de, c, cat) * mpt) <= porteeM);
       };

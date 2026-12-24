@@ -175,6 +175,22 @@ export function sectionsOf(text, splitLevel = 2) {
   return sections
 }
 
+const MENTIONS = new WeakMap()
+/** Les mentions `ABBR NN l.` et `ABBR NN p.` d'un livre dans un document, par numéro de chapitre, lues en un passage :
+ *  `Map(NN -> { graphie, debut?, suffixe? }[])`, `debut` absent d'une mention sans numéro. */
+function mentionsParChapitre(ab, doc) {
+  if (!MENTIONS.has(doc)) MENTIONS.set(doc, new Map())
+  const parLivre = MENTIONS.get(doc)
+  if (!parLivre.has(ab)) {
+    const re = new RegExp(`\\b${echapperRegex(ab)} (\\d+) (?:(l)\\.(?:(\\d+)(${SUFFIXE_DE_LIGNE}))?|(p)\\.(?:(\\d+)(${SUFFIXE_DE_FOLIO}))?)`, 'g')
+    const mentions = [...doc.text.matchAll(re)].map(([, nn, l, ligne, finLigne, p, folio, finFolio]) =>
+      [Number(nn), { graphie: l ?? p, debut: ligne ?? folio, suffixe: finLigne ?? finFolio }])
+    parLivre.set(ab, new Map([...Map.groupBy(mentions, ([nn]) => nn)].map(([nn, m]) => [nn, m.map(([, x]) => x)])))
+  }
+  return parLivre.get(ab)
+}
+const mentionsDe = (ab, nn, doc) => mentionsParChapitre(ab, doc).get(Number(nn)) ?? []
+
 // Plages de ligne `{ lo, hi, file }` de toutes les refs `ABBR NN l.X[suffixe]` ET `ABBR NN p.folio[suffixe]`
 // (#606 : la graphie folio des fiches de l'Atlas etait invisible ici) d'un chapitre, dans DOCS.
 // Un span PAR ANCRE de `ancresDuSuffixe` (`+N` et `/N` ouvrent leur ancre, `-N` clôt
@@ -184,21 +200,12 @@ export function sectionsOf(text, splitLevel = 2) {
 // ambigue, ou resolue vers un AUTRE chapitre — jamais un throw, #606). `lecteur` (`LecteurDesFolios`) dit où
 // lire les folios.
 export function refSpansFor(ab, nn, docs, stats, lecteur = LECTEUR_DU_DISQUE) {
-  const reLine = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} l\\.(\\d+)(${SUFFIXE_DE_LIGNE})`, 'g')
-  const rePage = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} p\\.(\\d+)(${SUFFIXE_DE_FOLIO})`, 'g')
   const spans = []
-  for (const d of docs) {
-    reLine.lastIndex = 0
-    let m
-    while ((m = reLine.exec(d.text))) {
-      for (const [lo, hi] of ancresDuSuffixe(m[1], m[2])) spans.push({ lo, hi, file: d.file })
-    }
-    rePage.lastIndex = 0
-    while ((m = rePage.exec(d.text))) {
-      const ancres = ancresDuFolio(ab, nn, m[1], m[2], lecteur)
-      if (!ancres.length && stats) stats.ignoredFolios = (stats.ignoredFolios || 0) + 1
-      for (const [lo, hi] of ancres) spans.push({ lo, hi, file: d.file })
-    }
+  for (const d of docs) for (const { graphie, debut, suffixe } of mentionsDe(ab, nn, d)) {
+    if (debut === undefined) continue
+    const ancres = graphie === 'l' ? ancresDuSuffixe(debut, suffixe) : ancresDuFolio(ab, nn, debut, suffixe, lecteur)
+    if (!ancres.length && stats) stats.ignoredFolios = (stats.ignoredFolios || 0) + 1
+    for (const [lo, hi] of ancres) spans.push({ lo, hi, file: d.file })
   }
   return spans
 }
@@ -283,11 +290,10 @@ export function holesOf(annotated, { cat = false, bornes = null, horsRegle = fal
 // chapitre — un chapitre ✅ peut enfouir une section SANS AUCUNE réf (#454) : ne JAMAIS gater le détail
 // par le mark chapitre.
 function classify(ab, nn, horsRegle, isPur, docs, catalogCh, plages, lecteur) {
-  // (l|p) : les deux graphies canoniques de citation d'un chapitre comptent pour sa couverture (#606)
-  const re = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} (?:l|p)\\.`, 'g')
+  // Les deux graphies canoniques de citation d'un chapitre comptent pour sa couverture (#606)
   let total = 0, owner = '', ownerN = 0
   for (const d of docs) {
-    const n = (d.text.match(re) || []).length
+    const n = mentionsDe(ab, nn, d).length
     total += n
     if (n > ownerN) { ownerN = n; owner = d.file }
   }

@@ -10,7 +10,7 @@ import { attackPlan, budgetDeCharge, completeFlee, computeChargeReach, computeMo
 import { mountMovement } from './mount';
 import { createHero } from '../engine/character';
 import { effectiveMovement } from '../engine/encumbrance';
-import { maxJumpTiles, freeJumpTiles } from '../engine/movement';
+import { porteesDuSaut } from '../engine/movement';
 import { setEngaged } from '../engine/engagement';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
@@ -92,7 +92,7 @@ describe('à 10 m par case, chaque distance de déplacement se compte en mètres
   });
 
   it('Saut : aucun gouffre d’une case de 10 m n’est franchissable', () => {
-    expect([freeJumpTiles(4, 10), maxJumpTiles(4, 10)]).toEqual([0, 0]);
+    expect(porteesDuSaut(4, 10, g().catalogue)).toEqual({ libre: 0, reussi: 0, max: 0 });
   });
 });
 
@@ -101,7 +101,7 @@ describe('à 2 m par case, les budgets restent ceux de la grille du livre', () =
     const { H, E } = auTour(2);
     expect(mountMovement(g().battle!, H, 2)).toBe(4);
     expect(budgetDeCharge(g().battle!, H, null, 2)).toBe(8);
-    expect([freeJumpTiles(4, 2), maxJumpTiles(4, 2)]).toEqual([0, 1]);
+    expect(porteesDuSaut(4, 2, g().catalogue)).toEqual({ libre: 0, reussi: 1, max: 1 });
     E.pos = { x: 9, y: 10 };
     setEngaged(H, E);
     completeFlee(g, banc.setState, H.id, E.id, 0);

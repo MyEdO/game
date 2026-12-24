@@ -12,7 +12,6 @@ import { runCombatHooks } from './combatHooks';
 import { applyTriggeredEffects } from './triggeredEffects';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items';
-import { makeRNG } from '../engine/dice';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
@@ -77,7 +76,7 @@ function touches(on: TriggeredEffect['on'], mpt = 2): string[] {
   const combatants = [porteur, ...cibles];
   const scene = { ...emptyScene('encensoir', 8, 2), metresPerTile: mpt };
   const get = () => ({ battle: { combatants }, scene }) as never;
-  applyTriggeredEffects(get, porteur, [blesse(on)], 'onRoundStart', { rng: makeRNG(1) });
+  applyTriggeredEffects(get, porteur, [blesse(on)], 'onRoundStart', {});
   return combatants.filter((c) => c.wounds.current < 20).map((c) => `${c.id}×${20 - c.wounds.current}`);
 }
 

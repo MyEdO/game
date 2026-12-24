@@ -8,7 +8,7 @@ import { nomDe } from '../../engine/nom';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { idDansLaSequence, rollSansPilote, surfaceOf, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
+import { idDansLaSequence, surfaceOf, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
 import type { CombatHookCtx } from '../combatHooks';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
@@ -32,9 +32,10 @@ import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
 import { drainPendingLog } from '../combatEffects';
+import { rollSansPilote } from '../testSansFenetre';
 import { fireTriggers } from '../triggeredEffects';
-import { checkFocusInterruption } from '../combatFlow';
-import { focalisationRompueParLeTour } from '../../engine/magic';
+import { checkFocusInterruption, eprouverLaGardeDeLaReserve } from '../combatFlow';
+import { focalisationRompueParLeTour, reserveAGarder } from '../../engine/magic';
 import { t } from '../../i18n';
 import type { Combatant } from '../../engine/types';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -69,13 +70,16 @@ export function fireTurnEndTriggers(get: Get, set: SetFn, c: Combatant | undefin
 }
 
 /** Le Test d'Interruption (`checkFocusInterruption`) du focaliseur dont l'Action du Tour, lue à sa fin, a fait autre
- *  chose (`focalisationRompueParLeTour`) ; ses lignes en file différée versées au journal. VDM 02 l.139 */
+ *  chose (`focalisationRompueParLeTour`), ou celui qui garde sa réserve (`reserveAGarder`) ; ses lignes en file différée
+ *  versées au journal. VDM 02 l.139 ; CRB 070 l.59 */
 function rompreLaFocalisationEnFinDeTour(get: Get, set: SetFn, c: Combatant): void {
   const etat = get();
   const { battle } = etat;
   const cat = catalogueDu(etat);
-  if (!battle || isOutOfAction(c, cat) || !focalisationRompueParLeTour(c, battle.acted, battle.reserveTenue, cat)) return;
-  checkFocusInterruption(get, set, c);
+  if (!battle || isOutOfAction(c, cat)) return;
+  if (focalisationRompueParLeTour(c, battle.acted, battle.reserveTenue, cat)) checkFocusInterruption(get, set, c);
+  else if (reserveAGarder(c, battle.reserveTenue, cat)) eprouverLaGardeDeLaReserve(get, set, c);
+  else return;
   const extra = drainPendingLog(get, set);
   const b = get().battle;
   if (b) b.log = prolonger(get(), b.log, extra);
@@ -107,7 +111,7 @@ function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, tr
   if (!c || isOutOfAction(c, catalogueDu(etat))) return;
   if (!etat.battle) return;
   const onOpposingAdvantage = trigger === 'onTurnStart' ? (n: number) => creditOpposingAdvantage(get, c, n) : undefined;
-  const entrees = fireTriggers(get, c, trigger, { rng: battleRng(), set, onOpposingAdvantage });
+  const entrees = fireTriggers(get, c, trigger, { set, onOpposingAdvantage });
   const suite = drainPendingLog(get, set);
   const b = get().battle;
   if (b) b.log = prolonger(get(), b.log, [...entrees.map((entree) => ev('detail', entree, c.id)), ...suite]);
@@ -132,12 +136,13 @@ export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'):
     }, catalogue);
   }
   const cible = testValue(c, RESISTANCE, undefined, catalogue);
-  const resultat = rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), 0, getTestPolicy(catalogue));
-  const a: Applique = [
-    { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, resultat), reussi: resultat.success },
-  ];
-  appliquerLeTestDePerteDeSang(c, resultat.success, a, catalogue);
-  return a;
+  return rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), (resultat) => {
+    const a: Applique = [
+      { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, resultat), reussi: resultat.success },
+    ];
+    appliquerLeTestDePerteDeSang(c, resultat.success, a, catalogue);
+    return a;
+  }, 0, getTestPolicy(catalogue));
 }
 
 /** Les Tests de perte de sang de `porteurs` : ceux d'un pilote en étapes, les autres joués sur place, leurs jets rendus à
@@ -238,10 +243,11 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
     }
     const teste = { characteristic: char } as const;
     const base = rawCombatTestBase(c, teste, undefined, cat);
-    const res = rollSansPilote(get, c, teste, base, 'intermediaire', battleRng(), combatTestPenalty(c, { characteristic: char }, cat), getTestPolicy(cat));
     const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: { entite: src } } : {}) } as const;
-    out.lines.push({ sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success, contexte: { id: 'testDAgir' } });
-    if (!res.success) out.loseMovement = true;
+    out.lines.push(...rollSansPilote(get, c, teste, base, 'intermediaire', battleRng(), (res) => {
+      if (!res.success) out.loseMovement = true;
+      return [{ sorte: 'jet', camp: campDuJet(nomDe(c), sujet, res), reussi: res.success, contexte: { id: 'testDAgir' } }];
+    }, combatTestPenalty(c, { characteristic: char }, cat), getTestPolicy(cat)));
   }
   return out;
 }
@@ -273,10 +279,10 @@ export const TABLES = {
       const battle = get().battle;
       if (!tientLeTour(battle, hero.id)) return; // plus son tour → sans objet
       if (step.chosen === 'mouvement') {
-        set({ battle: { ...battle, acted: true, reserveTenue: true } });
+        set({ battle: { ...battle, acted: true, reserveTenue: 'actionPerdue' } });
         return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'action' }, valeur: 1 })] };
       }
-      set({ battle: { ...battle, movementUsed: mountMovement(battle, hero, echelleDe(get().scene)) } });
+      set({ battle: { ...battle, movementUsed: mountMovement(battle, hero, echelleDe(get().scene), get().catalogue) } });
       return { applique: [entreeDeFait(hero, { genre: 'effet', cible: hero.id, camp: campOf(hero), op: { op: 'loseTurn', what: 'movement' }, valeur: 1 })] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

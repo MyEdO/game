@@ -1,0 +1,153 @@
+[
+  {
+    "id": "littoral",
+    "type": "terrains-d-election",
+    "label": "Littoral",
+    "source": {
+      "book": "livre-de-base",
+      "page": 133,
+      "note": "LDB 10 l.117"
+    },
+    "maison": "les milieux que couvre ce terrain : aucun livre ne les énumère, valeur maison révisable",
+    "milieux": [
+      "regions-cotieres"
+    ],
+    "auChoix": true
+  },
+  {
+    "id": "deserts",
+    "type": "terrains-d-election",
+    "label": "Déserts",
+    "source": {
+      "book": "livre-de-base",
+      "page": 133,
+      "note": "LDB 10 l.117"
+    },
+    "maison": "les milieux que couvre ce terrain : aucun livre ne les énumère, valeur maison révisable",
+    "milieux": [
+      "desert"
+    ],
+    "auChoix": true
+  },
+  {
+    "id": "marecages",
+    "type": "terrains-d-election",
+    "label": "Marécages",
+    "source": {
+      "book": "livre-de-base",
+      "page": 133,
+      "note": "LDB 10 l.117"
+    },
+    "maison": "les milieux que couvre ce terrain : aucun livre ne les énumère, valeur maison révisable",
+    "milieux": [
+      "marais"
+    ],
+    "auChoix": true
+  },
+  {
+    "id": "rocailleux",
+    "type": "terrains-d-election",
+    "label": "Rocailleux",
+    "source": {
+      "book": "livre-de-base",
+      "page": 133,
+      "note": "LDB 10 l.117"
+    },
+    "maison": "les milieux que couvre ce terrain : aucun livre ne les énumère, valeur maison révisable",
+    "milieux": [
+      "montagne",
+      "colline"
+    ],
+    "auChoix": true
+  },
+  {
+    "id": "toundra",
+    "type": "terrains-d-election",
+    "label": "Toundra",
+    "source": {
+      "book": "livre-de-base",
+      "page": 133,
+      "note": "LDB 10 l.117"
+    },
+    "maison": "les milieux que couvre ce terrain : aucun livre ne les énumère, valeur maison révisable",
+    "milieux": [
+      "toundra"
+    ],
+    "auChoix": true
+  },
+  {
+    "id": "regions-boisees",
+    "type": "terrains-d-election",
+    "label": "Régions boisées",
+    "source": {
+      "book": "livre-de-base",
+      "page": 133,
+      "note": "LDB 10 l.117"
+    },
+    "maison": "les milieux que couvre ce terrain : aucun livre ne les énumère, valeur maison révisable",
+    "milieux": [
+      "foret",
+      "jungle"
+    ],
+    "auChoix": true
+  },
+  {
+    "id": "montagnes",
+    "type": "terrains-d-election",
+    "label": "Montagnes",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 36,
+      "note": "ADE II 02 l.962"
+    },
+    "maison": "les milieux que couvre ce terrain : aucun livre ne les énumère, valeur maison révisable",
+    "milieux": [
+      "montagne"
+    ],
+    "auChoix": true
+  },
+  {
+    "id": "plaine",
+    "type": "terrains-d-election",
+    "label": "Plaine",
+    "source": {
+      "book": "guide-frenchy",
+      "page": 184
+    },
+    "maison": "les milieux que couvre ce terrain : aucun livre ne les énumère, valeur maison révisable",
+    "milieux": [
+      "prairie"
+    ]
+  },
+  {
+    "id": "rural",
+    "type": "terrains-d-election",
+    "label": "Rural",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 114,
+      "note": "EDOC 16 l.493"
+    },
+    "maison": "les milieux que couvre ce terrain : aucun livre ne les énumère, valeur maison révisable",
+    "milieux": [
+      "village",
+      "route",
+      "prairie"
+    ]
+  },
+  {
+    "id": "souterrains",
+    "type": "terrains-d-election",
+    "label": "Souterrains",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 351,
+      "note": "CRB 112 l.49"
+    },
+    "maison": "les milieux que couvre ce terrain : aucun livre ne les énumère, valeur maison révisable",
+    "milieux": [
+      "souterrain",
+      "egouts"
+    ]
+  }
+]

@@ -13,7 +13,6 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
 import type { PlayerText } from '../../i18n/playerText';
-import { battleRng } from '../battleRng';
 import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import { ev, prolonger } from '../combatLog';
@@ -27,7 +26,7 @@ import { applyTriggeredEffects, effetsDuPassif } from '../triggeredEffects';
 export function effrayerDuBruit(get: Get, set: SetFn, sink: (entree: EntreeDuJournal, id: string) => void): void {
   const { battle, catalogue } = get();
   for (const c of battle?.combatants ?? []) {
-    if (!isOutOfAction(c, catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => sink(entree, c.id), triggerCtx: { rng: battleRng(), startleCause: 'noise' } });
+    if (!isOutOfAction(c, catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => sink(entree, c.id), triggerCtx: { startleCause: 'noise' } });
   }
 }
 
@@ -75,7 +74,7 @@ export function franchirLesAuras(get: Get, set: SetFn, mover: Combatant, depart:
     const auJournal = (entree: EntreeDuJournal, qui = id): void => { battle.log = prolonger(get(), battle.log, [ev('etat', entree, qui)]); };
     const passifs = [...mods.values()].flat();
     const effets = passifs.flatMap(effetsDuPassif);
-    for (const entree of applyTriggeredEffects(get, c, effets, 'onEntreeDansLAura', { set, rng: battleRng() })) auJournal(entree);
+    for (const entree of applyTriggeredEffects(get, c, effets, 'onEntreeDansLAura', { set })) auJournal(entree);
     const signaux = new Map(passifs.flatMap((m) => { const s = signalDe(c, m, cat); return s ? [[s.objet, s] as const] : []; }));
     for (const { objet, bruyante } of signaux.values()) {
       auJournal(entreeDeSansObjet(nomDe(c), { motif: 'intrusSignale', objet }));

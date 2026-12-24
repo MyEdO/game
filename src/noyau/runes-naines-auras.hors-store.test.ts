@@ -13,7 +13,7 @@ import { testValue, type SujetContextualise } from '../engine/skills';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { woundsFromHit } from '../engine/woundsCalc';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { battleRng, poserBattleRng } from './battleRng';
+import { poserBattleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
 import { applySurprise, firedWeapon } from './combatFlow';
 import { applyZoneCrossings } from './combatPlacement';
@@ -43,7 +43,7 @@ function auCombat(combatants: Combatant[], auSol?: { objet: ItemInstance; x: num
 }
 const lus = (banc: Banc): readonly Combatant[] => banc.getState().battle!.combatants;
 const emettre = (banc: Banc, trigger: 'onCombatStart' | 'onTurnStart') => {
-  emitCombatEvent(trigger, { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, audience: [...lus(banc)], sink: () => {}, triggerCtx: { rng: battleRng() } });
+  emitCombatEvent(trigger, { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, audience: [...lus(banc)], sink: () => {} });
   return banc;
 };
 const avantages = (combatants: Combatant[], auSol?: Parameters<typeof auCombat>[1]) => lus(emettre(auCombat(combatants, auSol), 'onCombatStart')).map((c) => c.advantage);
@@ -120,7 +120,7 @@ describe('ce que l’aura prête (DPG 34 l.283-337)', () => {
     const RUNE = 'rune-maitresse-de-bannissement-du-chaos';
     expect([ecart('demon'), ecart('demon', RUNE), ecart('mort-vivant', RUNE)]).toEqual([0, 2, 0]);
   });
-  const emettreFin = (banc: Banc) => emitCombatEvent('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {}, triggerCtx: { rng: battleRng() } });
+  const emettreFin = (banc: Banc) => emitCombatEvent('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} });
   it('Tuevermine : au début de son Tour, skavens et rats à portée perdent 2 Blessures par rune, sans Endurance ni PA (l.331)', () => {
     const TUEVERMINE = 'rune-de-tuevermine';
     const perdues = (...runes: string[]) => lus(emettre(auCombat([corps('porteur', 0, 'nain', { items: [grave('relique', ...runes)] }), adverse('skaven', 1, 'skaven'), adverse('rat', 3, 'rats'), adverse('loin', 4, 'skaven'), adverse('loup', 2, 'bete')]), 'onTurnStart')).map((c) => 30 - c.wounds.current);

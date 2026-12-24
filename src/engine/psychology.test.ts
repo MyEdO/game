@@ -18,7 +18,6 @@ import {
   sourceCombattant,
   vise,
 } from './psychology';
-import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import { applyOps } from './ops';
 import { deFixe } from './dice.testkit';
@@ -77,7 +76,7 @@ describe('Psychologie (pur)', () => {
       id: 'c', label: 'c', kind: 'heros', characteristics: { 'force-mentale': 30 }, skills: [], talents: [], psychTraits: [], psychState: [], traits: [], groups: [],
       wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, armour: {} as never, weapons: [],
     }) as unknown as Combatant;
-    applyOps(c, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 3 }, { success: false }, cat), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(2), issue: issueDeMarge(-2), catalogue: cat });
+    applyOps(c, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 3 }, { success: false }, cat), { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2), catalogue: cat });
     expect(c.conditions.find((k) => k.id === 'brise')?.value).toBe(5);
     expect(c.psychState).toEqual([{ type: 'peur', sourceId: 'o', indice: 3, calmeDR: 0, surmontee: false }]);
   });

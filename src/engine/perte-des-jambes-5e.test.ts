@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
 import { removeSurgicalTrauma, surgeryTraumas } from './trauma';
@@ -14,7 +13,7 @@ const catalogue = catalogueDeTest({
   ],
 });
 const sequels = [idDeFixtureSousCatalogue('trauma', 'membre-du-temoin', undefined, catalogue)];
-const contexte = { catalogue, auteurId: null, idNeuf: idsDeTest, rng: desDuTest };
+const contexte = { catalogue, auteurId: null, idNeuf: idsDeTest };
 
 /** CRB 038 l.171+276+284 */
 it('la perte bilatérale laisse une seule plaie au Corps, distincte des séquelles des jambes', () => {

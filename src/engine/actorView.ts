@@ -61,6 +61,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     navire: estNavire(c, cat),
     personnageJoueur: estUnHeros(c),
     horsDeSonTerrain: c.offTerrain === true,
+    ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),
   };
   paresseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
@@ -77,6 +78,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
   paresseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
   paresseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
+  vue.blessuresCritiques = c.criticalWounds ?? 0;
   if (c.details?.age !== undefined) vue.age = c.details.age;
   if (c.career) vue.statut = (devant) => actorStatus(c, cat, devant);
   return vue;

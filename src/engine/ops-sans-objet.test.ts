@@ -18,7 +18,6 @@ import { fixtureText } from '../i18n/fixtureText';
 import { createHero } from './character';
 import { poserLEtat } from './conditions';
 import { LIVRE_DE_CREATION } from './creationDeTest.testkit';
-import { makeRNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
 import { ciblePsy } from './psych/ciblage';
 import { opPsy } from './psych/opsPsy';
@@ -55,7 +54,7 @@ const catalogueDeLaMatrice = catalogueDeTest({
     { id: 'amphibie', type: 'traits', label: 'Amphibie de la matrice', source },
   ],
 });
-const ctx = (): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), source: SOURCE, catalogue: catalogueDeLaMatrice });
+const ctx = (): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, source: SOURCE, catalogue: catalogueDeLaMatrice });
 
 /** Une forme de test : son `transform` et son `endTransform`. */
 const PRENDRE_LA_FORME: GameOp = { op: 'transform', tag: 'forme-de-test', ops: [{ op: 'charMod', characteristic: 'force', mod: 10 }] };
@@ -123,6 +122,7 @@ describe('opSansObjet rend la raison typée, op par op', () => {
     ['vierge', { op: 'sinMod', amount: -2 }, { op: 'sinMod' }],
     ['vierge', { op: 'cureDisease' }, { op: 'cureDisease' }],
     ['vierge', { op: 'cureCriticalWound' }, { op: 'cureCriticalWound' }],
+    ['vierge', { op: 'convalescenceAbregee', lesions: ['fracture'], jours: 1 }, { op: 'convalescenceAbregee' }],
     ['vierge', { op: 'reduceDiseaseDays', days: 1 }, { op: 'reduceDiseaseDays' }],
     ['vierge', { op: 'reduceDiseaseDays', days: 1, disease: { id: 'infection-mineure' }, oncePerDisease: true }, { op: 'reduceDiseaseDays', ciblee: true, benie: true }],
     ['maladeAuDernierJour', { op: 'reduceDiseaseDays', days: 1 }, (c) => ({ genre: 'dureeDeMaladie', cible: c.id, camp: 'groupe', id: 'infection-mineure', valeur: 0 })],
@@ -161,7 +161,7 @@ describe('une garde d’`applyOps` que seule l’application révèle dit l’op
   it.each(GARDES)('%s', (_titre, fiche, o, raison) => {
     const c = fiche();
     const avant = JSON.stringify(c);
-    expect(applyOps(c, [o], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), catalogue: cat, location: 'brasD' })).toEqual([{ sorte: 'sansObjet', nom: c.label, raison }]);
+    expect(applyOps(c, [o], { auteurId: null, idNeuf: idsDeTest, catalogue: cat, location: 'brasD' })).toEqual([{ sorte: 'sansObjet', nom: c.label, raison }]);
     expect(JSON.stringify(c), 'la fiche est intacte').toBe(avant);
   });
 });
@@ -209,7 +209,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
     const o: GameOp = { op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } };
     const avant = JSON.stringify(c);
     expect(opSansObjet(c, o, { catalogue: catalogueDeLaMatrice, issue: issueDeMarge(sl) }) != null).toBe(sansObjet);
-    applyOps(c, [o], { catalogue: catalogueDeLaMatrice, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), issue: issueDeMarge(sl) });
+    applyOps(c, [o], { catalogue: catalogueDeLaMatrice, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(sl) });
     expect(JSON.stringify(c) !== avant).toBe(!sansObjet);
     expect(opSansObjet(FICHES.vierge(), o, { catalogue: catalogueDeLaMatrice, avantLeJet: true }), 'sans la maladie, rien à juger : sans objet').not.toBeNull();
     expect(opSansObjet({ ...FICHES.vierge(), diseases: [{ ...maladie(5 * MINUTES_PER_DAY), id: 'blessure-purulente' }] }, o, { catalogue: catalogueDeLaMatrice, avantLeJet: true }), 'avant le Test, le DR peut raccourcir').toBeNull();

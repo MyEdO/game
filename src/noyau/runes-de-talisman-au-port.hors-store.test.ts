@@ -103,15 +103,22 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
   describe('Rancune : la cible se renomme en fin d’aventure (l.53)', () => {
     const contre = (arg: string): QualityInstance => ({ id: 'rune-de-rancune', arg });
     const args = (banc: Banc) => banc.getState().party[0].items![0].qualities!.map((q) => q.arg);
-    const armer = (...qualites: QualityInstance[]) => nain([objet('hache', qualites, 'epee')]);
-    it('tous les exemplaires suivent le choix, le libellé, l’arme en main et la sauvegarde avec eux', () => {
-      const offertes: string[] = [];
-      const { banc } = interlude(armer(contre('peau-verte'), contre('peau-verte')), 1, (s) => {
+    /** Le nain à la hache gravée, qui tient une Rancune de sang contre chacune des `rancunes`. */
+    const armer = (rancunes: readonly string[], ...qualites: QualityInstance[]) =>
+      ({ ...nain([objet('hache', qualites, 'epee')]), psychTraits: rancunes.map((g) => ({ type: 'haine', cible: ciblePsy.groupe(g) })) as Combatant['psychTraits'] });
+    /** Les choix offerts à chaque étape, `reponse` prise à toutes. */
+    const offertes = (h: Combatant, reponse?: string) => {
+      const vues: string[][] = [];
+      const joue = interlude(h, 1, (s) => {
         if (s.kind !== 'cibleRenommee') return undefined;
-        offertes.push(...s.options!.map((o) => o.key));
-        return 'skaven';
+        vues.push(s.options!.map((o) => o.key));
+        return reponse;
       });
-      expect([offertes[0], offertes.includes('nain'), new Set(offertes).size === offertes.length]).toEqual(['peau-verte', false, true]);
+      return { ...joue, vues };
+    };
+    it('tous les exemplaires suivent le choix, le libellé, l’arme en main et la sauvegarde avec eux', () => {
+      const { banc, vues } = offertes(armer(['skaven'], contre('peau-verte'), contre('peau-verte')), 'skaven');
+      expect(vues).toEqual([['peau-verte', 'skaven']]);
       expect(args(banc)).toEqual(['skaven', 'skaven']);
       const [h] = banc.getState().party;
       expect(qualityRefLabel(h.items![0].qualities![0], cat)).toBe(qualityRefLabel(contre('skaven'), cat));
@@ -120,18 +127,18 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
       expect(args(banc)).toEqual(['skaven', 'skaven']);
     });
     it('sans décision, la cible reste ; deux cibles se renomment chacune ; sans rune, aucune étape', () => {
-      expect(args(interlude(armer(contre('peau-verte'))).banc)).toEqual(['peau-verte']);
-      const deux = interlude(armer(contre('peau-verte'), contre('skaven')), 1, (s) => (s.kind === 'cibleRenommee' && s.options![0].key === 'skaven' ? 'elfe' : undefined));
-      expect(args(deux.banc)).toEqual(['peau-verte', 'elfe']);
-      expect(interlude(armer()).etapes).not.toContain('cibleRenommee');
+      expect(args(offertes(armer(['elfe'], contre('peau-verte'))).banc)).toEqual(['peau-verte']);
+      const deux = offertes(armer(['elfe'], contre('peau-verte'), contre('skaven')), 'elfe');
+      expect([deux.vues, args(deux.banc)]).toEqual([[['peau-verte', 'elfe'], ['skaven', 'elfe']], ['elfe', 'elfe']]);
+      expect(offertes(armer(['elfe'])).vues).toEqual([]);
     });
-    it('la Cible d’un Trait psychologique du porteur s’offre avant les Races', () => {
-      const offertes: string[] = [];
-      interlude({ ...armer(contre('peau-verte')), psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('criminel') }] as Combatant['psychTraits'] }, 1, (s) => {
-        if (s.kind === 'cibleRenommee') offertes.push(...s.options!.map((o) => o.key));
-        return undefined;
-      });
-      expect(offertes.slice(0, 2)).toEqual(['peau-verte', 'criminel']);
+    it('la Rancune de sang qui court encore contre la cible la garde ; sans aucune, rien ne se renomme', () => {
+      expect(offertes(armer(['peau-verte', 'skaven'], contre('peau-verte'))).vues).toEqual([]);
+      expect(offertes(armer([], contre('peau-verte'))).vues).toEqual([]);
+    });
+    it('le Talent Rancune ancestrale en est une', () => {
+      const h = { ...armer([], contre('peau-verte')), talents: [{ talentId: 'rancune-ancestrale', times: 1, spec: 'skaven' }] } as Combatant;
+      expect(offertes(h).vues).toEqual([['peau-verte', 'skaven']]);
     });
   });
 

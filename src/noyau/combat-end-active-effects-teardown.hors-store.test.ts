@@ -10,10 +10,10 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { finalizeBattle } from './combatFlow';
 import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
-import { rollMutation } from '../data/mutations';
 import { attacherLaMutation } from '../engine/items';
 import { TIME_COST } from '../engine/timeCost';
 import { testScene } from '../scenes/test-fixture';
+import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,8 +34,8 @@ describe('finalizeBattle — un effet en Rounds revient au groupe et s’écoule
 
   it('mutation accordée pour 3 Rounds : revient au groupe, puis se détache au 3e Round hors combat', () => {
     const caster = setup();
-    const m = rollMutation('edoc-phys-nurgle', makeRNG(4));
-    attacherLaMutation(caster, m, makeRNG(1), []);
+    const m = mutationAuxDes('edoc-phys-nurgle', makeRNG(4));
+    attacherLaMutation(caster, m, [], []);
     caster.activeEffects = [{ label: 'Allure démoniaque', bonus: 0, duration: { scale: 'rounds', left: 3 }, grantedMutation: m }];
     finalizeBattle(banc.getState, banc.setState);
     banc.setState({ battle: null });

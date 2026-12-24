@@ -6,15 +6,16 @@
  * courant ; les corps d'affordance/candidats vivent dans `targetingModes.ts` (source unique).
  */
 import { Combatant } from '../engine/types';
-import { isActionLocked, isOutOfAction } from '../engine/conditions';
-import { distanceDeCombat, EN_DECA_M } from './monde/footprint';
+import { isOutOfAction } from '../engine/conditions';
+import { EN_DECA_M } from './monde/footprint';
+import { distanceDeCombat } from './monde/lineOfSight';
 import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
 import { currentTargetingMode, teleporteDe, type HoverTargeting, type TilePreview } from './targetingModes';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
 import { canPreemptRanged } from '../engine/combatFeatures/dispatch';
-import { abordsDuCorps, arretSurLeChemin, tileFromKey, tileKey, type Pt } from './monde/path';
+import { abordsDuCorps, arretSurLeChemin, marcheLibre, tileFromKey, tileKey, type Pt } from './monde/path';
 import { mouvementDeVol } from '../engine/encumbrance';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -23,6 +24,7 @@ import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { attackPlan, computeRunReach, zoneSousLeCurseur, type JeuAvecCatalogue } from './combatFlow';
 import { porteesDuTour } from './localIntent';
 import { combatGeomOf, mountOf } from './mount';
+import { doitFuir } from './refusDuTour';
 import { campOf } from '../engine/relations';
 import { moveEnv } from './monde/combatGeometry';
 import { espaceDeLaScene, type CheminsLibres, type CorpsEnPlace, type MarcheDansLEspace } from './monde/espaceDeLaScene';
@@ -183,7 +185,7 @@ export function solDuTour(get: Get<JeuAvecCatalogue>, monTour: boolean): SolDuTo
   if (!monTour || !battle || scene?.deplacement !== 'libre' || !actif?.pos) return null;
   const cat = catalogueDu(get()), echelle = echelleDe(scene), mpt = sceneMetresPerTile(scene), espace = espaceDeLaScene(scene, cat);
   const mobile = battle.action === 'teleportation' ? teleporteDe(get()) ?? actif : actif, corps = mountOf(battle, mobile) ?? mobile;
-  const depart = mobile.pos!, env = moveEnv(scene, battle, corps, cat), rayonM = env.rayonM!, marche = espace.pour(rayonM);
+  const depart = mobile.pos!, env = moveEnv(scene, battle, corps, cat), rayonM = env.rayonM!, marche = marcheLibre(scene, env, cat);
   const enLigneDroite = battle.action === 'teleportation' || mouvementDeVol(corps, cat) !== null;
   const portees = porteesDuTour(get, monTour), enDeca = porteeEnCases(EN_DECA_M, echelle);
   const budgetDe = (portee: ReadonlyMap<string, number>) => (portee.size > 1 ? Math.max(...portee.values()) + enDeca : 0);
@@ -194,7 +196,7 @@ export function solDuTour(get: Get<JeuAvecCatalogue>, monTour: boolean): SolDuTo
   const atteints = chemins.portee();
   let courseNominale: ReadonlyMap<string, number> | undefined;
   /** Une zone que ne borne pas le seul Mouvement (`displayedReach`). */
-  const filtree = battle.reachable.size > 0 || isActionLocked(actif, cat);
+  const filtree = battle.reachable.size > 0 || doitFuir(battle, actif, cat);
 
   function solSous(p: { x: number; y: number }, coupe: Pt): Pt | null {
     for (const { p: n } of atteints) {

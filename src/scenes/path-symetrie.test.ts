@@ -12,10 +12,8 @@ const CAT = catalogueDuBanc();
  * SYMÉTRIE du franchissement — la marchabilité est une propriété de l'ARÊTE, pas du sens de parcours :
  * `B ∈ walkNeighbors(A) ⟺ A ∈ walkNeighbors(B)`. Ce qui en dépend (`pathTo`, la fermeture transitive des
  * gardes de scène, `walkComponentAt`/`portalsForParty`, le pas du joueur) devient faux dès qu'une arête
- * se franchit dans un seul sens. Le cas critique est la diagonale INTER-COUCHES : ses cases de FLANC
- * n'ont pas d'étage propre — au sommet d'une rampe, elles n'existent que sur la couche basse — et le
- * garde anti coupe-de-coin doit les chercher sur les DEUX couches du pas, jamais sur la seule couche
- * où l'on se tient. Le garde reste ENTIER : un coin scellé par un mur le reste dans les deux sens.
+ * se franchit dans un seul sens. Le cas critique est la diagonale INTER-COUCHES : chaque flanc porte, à l'une
+ * quelconque des couches, une surface reliée à pied aux DEUX extrémités du pas, le même ensemble dans les deux sens.
  */
 
 const key = (p: Pt) => `${p.x},${p.y},${p.z ?? 0}`;
@@ -45,12 +43,11 @@ describe('path — le franchissement d’une arête est SYMÉTRIQUE', () => {
     expect(sensUniques(relais)).toEqual([]);
   });
 
-  it('le sommet de chaque volée se monte ET se redescend, en diagonale inter-couches comprise', () => {
+  it('le sommet de chaque volée se monte ET se redescend de face, sans couper le coin du vide qui le borde', () => {
     for (const { haut } of VOLEES_DU_RELAIS) {
       const sommet: Pt = { ...haut, z: 0 };
       const montees = walkNeighbors(relais, sommet).filter((n) => (n.z ?? 0) === 1);
-      // Le cas critique : au moins une montée en DIAGONALE depuis la dernière marche.
-      expect(montees.filter((n) => n.x !== sommet.x && n.y !== sommet.y).map(key), key(sommet)).not.toEqual([]);
+      expect(montees.map(key)).toEqual([key({ x: haut.x, y: haut.y - 1, z: 1 })]);
       for (const n of montees) expect([key(sommet), key(n), links(relais, n, sommet)]).toEqual([key(sommet), key(n), true]);
     }
   });

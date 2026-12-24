@@ -12,6 +12,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant, ItemInstance, QualityInstance } from './types';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualiteDeFixture } from './bouclierDuCrb.testkit';
+import { opsAuxDes } from './opsAuxDes.testkit';
 
 const EPEE: ItemInstance = { uid: 'epee-738', label: 'Épée de fixture', kind: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], enc: 1, equipped: false };
 const TIRAGE: GameOp = { op: 'rollTable', table: { id: 'particularites-et-maledictions' } };
@@ -19,7 +20,7 @@ const porteur = (...qualities: QualityInstance[]): Combatant =>
   combattantDeTest({ id: 'cobaye', kind: 'heros', items: [{ ...EPEE, uid: 'autre-738' }, { ...EPEE, qualities }] });
 /** Tire la table sur le dé `jet` pour l'épée de `c`. */
 const tirer = (c: Combatant, jet: number, objet: string | undefined = EPEE.uid, ...suite: number[]) =>
-  applyOps(c, [TIRAGE], { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([jet, ...suite]), label: 'Tirage', objet });
+  opsAuxDes(c, [TIRAGE], { auteurId: null, idNeuf: idsDeTest, label: 'Tirage', objet }, desEnSuite([jet, ...suite]));
 const qualitesDe = (c: Combatant, uid = EPEE.uid) => c.items!.find((i) => i.uid === uid)!.qualities;
 
 describe('poserDesQualites par le tirage de la table (ADE II 04 l.150-183)', () => {
@@ -53,18 +54,18 @@ describe('poserDesQualites par le tirage de la table (ADE II 04 l.150-183)', () 
   it('sans objet en jeu, l’op lève', () => {
     const op: GameOp = { op: 'poserDesQualites', qualites: [{ id: 'laid' }] };
     for (const objet of [undefined, 'absent-738'])
-      expect(() => applyOps(porteur(), [op], { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([]), objet })).toThrow(/objet en jeu/);
+      expect(() => applyOps(porteur(), [op], { auteurId: null, idNeuf: idsDeTest, objet })).toThrow(/objet en jeu/);
   });
   const RELANCE: GameOp = { op: 'rollTable', table: { id: 'particularites-et-maledictions' }, relance: { rangees: ['particularite-aucune', 'particularite-runes-naines'], mod: 40 } };
   it.each([[[72], ['laid']], [[10, 32], ['laid']], [[38, 45], ['vitalite-puisee']], [[20, 98], ['morceau-de-malepierre']]])('dés %j : la rangée nommée se relance à +40 (ADE II 04 l.112)', (jets, ids) => {
     const c = porteur();
-    applyOps(c, [RELANCE], { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite(jets), objet: EPEE.uid });
+    opsAuxDes(c, [RELANCE], { auteurId: null, idNeuf: idsDeTest, objet: EPEE.uid }, desEnSuite(jets));
     expect(qualitesDe(c)!.map((q) => q.id)).toEqual(ids);
   });
   it('au choix : les Qualités d’Artisanat que l’objet n’a pas, la première quand personne ne choisit (ADE II 04 l.109, l.113)', () => {
     const offertes: (readonly string[])[] = [];
     const c = porteur({ id: 'raffine' });
-    const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([]), objet: EPEE.uid };
+    const ctx = { auteurId: null, idNeuf: idsDeTest, objet: EPEE.uid };
     applyOps(c, [{ op: 'poserDesQualites', auChoix: 'atout' }], { ...ctx, onChoixDOp: (_cible, _op, options) => { offertes.push(options.map((o) => o.key)); return true; } });
     expect(qualitesDe(c)).toEqual([{ id: 'raffine' }]);
     expect(offertes[0]).toContain('solide');
@@ -79,7 +80,7 @@ describe('poserDesQualites par le tirage de la table (ADE II 04 l.150-183)', () 
     expect(fait).toMatchObject({ genre: 'effet', op: { op: 'poserDesQualites', qualites: [] } });
   });
   it('l’objet en jeu voyage dans le contexte gelé', () => {
-    expect(gelerOpsCtx({ auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([]), objet: EPEE.uid }).objet).toBe(EPEE.uid);
+    expect(gelerOpsCtx({ auteurId: null, idNeuf: idsDeTest, objet: EPEE.uid }).objet).toBe(EPEE.uid);
   });
 });
 
@@ -106,7 +107,7 @@ describe('l’argument d’une Particularité, tiré par sa rangée (ADE II 04 l
 describe('l’argument d’une Qualité, tiré sur le Tableau de créature aléatoire (ADE II 04 l.118-133)', () => {
   const cat = catalogueAvec({ 'qualities.json': [{ ...qualiteDeFixture('tueuse-738', {}), specsSource: 'ciblesPsy' }] as never });
   const poser = (c: Combatant, pick: number, ...jets: number[]) =>
-    applyOps(c, [{ op: 'poserDesQualites', qualites: [{ id: 'tueuse-738' as never }], cible: { pick, table: { id: 'creature-aleatoire' } } }], { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite(jets), label: 'Tirage', objet: EPEE.uid, catalogue: cat });
+    opsAuxDes(c, [{ op: 'poserDesQualites', qualites: [{ id: 'tueuse-738' as never }], cible: { pick, table: { id: 'creature-aleatoire' } } }], { auteurId: null, idNeuf: idsDeTest, label: 'Tirage', objet: EPEE.uid, catalogue: cat }, desEnSuite(jets));
   it.each([[1, 'gobelins-et-snotlings'], [19, 'gobelins-et-snotlings'], [20, 'orcs'], [55, 'demon'], [90, 'sans-raison'], [100, 'jabberslythes']])('un résultat de %i vise %s', (jet, arg) => {
     const c = porteur();
     poser(c, 1, jet);

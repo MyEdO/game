@@ -2,6 +2,7 @@
 /** La page Rencontres, au clic : composer une rencontre et ses deux camps, son terrain par la galerie, tirer, mesurer un
  *  combat par tâche, la jouer et en revenir avec son bilan, y placer ses pions, y poser des personnages depuis
  *  Personnages. MyEdO/game#7507, MyEdO/game#6553, MyEdO/game#5706, MyEdO/game#6541, MyEdO/game#6549 */
+import { texteDe } from '../../../src/lib/insecables.testkit';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { combatOuvert } from '../../../hotes/pions/ecranDeCombat';
 import { cliquer, jouerAuClic, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
@@ -34,7 +35,7 @@ function ouverte(pnj: readonly PnjGarde[], rencontres: readonly RencontreGardee[
 }
 const duel = () => rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi']]);
 const bouton = (racine: HTMLElement, a: string) => racine.querySelector<HTMLButtonElement>(`button[data-a="${a}"]`);
-const texte = (racine: HTMLElement, sel: string) => racine.querySelector(sel)?.textContent;
+const texte = (racine: HTMLElement, sel: string) => texteDe(racine.querySelector(sel));
 /** Le dialogue ouvert, et ce qu'il dit sous son corps. */
 const dialogue = (racine: HTMLElement) => racine.querySelector<HTMLElement>('.dialogues [role="dialog"]');
 const dit = (racine: HTMLElement) => texte(racine, dialogue(racine) ? '.dialogues .message' : '#toast');
@@ -66,21 +67,18 @@ function toucher(racine: HTMLElement, nom: string, vers?: { x: number; y: number
  *  autre sans départ, où personne ne se pose. */
 const PLATEAU = { w: 8, h: 6 };
 const paquetDeTest = () => {
-  const scene = { ...emptyScene('plateau-de-l-atelier', PLATEAU.w, PLATEAU.h, cat), label: 'Plateau de l’atelier', entities: [{ id: 'depart', kind: 'heroStart' as const, pos: { x: 1, y: 3 } }], entryPoints: { adverse: { x: 7, y: 0 } }, encounters: [{ id: 'rencontre', adversaire: { id: 'adverse' } }] };
-  return [{ fichier: 'projets/de-test/paquet-projet.json', paquet: documentDeProjet({ type: 'projet', id: 'projet-de-test', label: 'Projet de test', icon: 'scenario/arene', versionContenu: 1, maison: 'fixture de test' }, [scene, { ...emptyScene('sans-depart', PLATEAU.w, PLATEAU.h, cat), label: 'Sans départ' }], { narratif: emptyNarratif() }) }];
+  /** La scène vide `id`, une tuile d'eau sur son herbe : un terrain, que la galerie offre (`monterLesPlateaux`). */
+  const terrain = (id: string) => {
+    const vide = emptyScene(id, PLATEAU.w, PLATEAU.h, cat);
+    return { ...vide, layers: vide.layers.map((l) => ({ ...l, tiles: l.tiles.map((t, i) => (i === 0 ? 'eau' : t)) })) };
+  };
+  const scene = { ...terrain('plateau-de-l-atelier'), label: 'Plateau de l’atelier', entities: [{ id: 'depart', kind: 'heroStart' as const, pos: { x: 1, y: 3 } }], entryPoints: { adverse: { x: 7, y: 0 } }, encounters: [{ id: 'rencontre', adversaire: { id: 'adverse' } }] };
+  return [{ fichier: 'projets/de-test/paquet-projet.json', paquet: documentDeProjet({ type: 'projet', id: 'projet-de-test', label: 'Projet de test', icon: 'scenario/arene', versionContenu: 1, maison: 'fixture de test' }, [scene, { ...terrain('sans-depart'), label: 'Sans départ' }], { narratif: emptyNarratif() }) }];
 };
-/** L'observateur du navigateur, réduit à ce que la page des plateaux en lit : chaque vue observée paraît aussitôt. */
-class ObservateurImmediat {
-  constructor(private readonly rappel: IntersectionObserverCallback) {}
-  observe(target: Element) { this.rappel([{ isIntersecting: true, target } as IntersectionObserverEntry], this as unknown as IntersectionObserver); }
-  unobserve() {}
-}
-
 describe('la page Rencontres', () => {
   poserLEcranDeJsdom();
   poserLePointeurDeJsdom();
   beforeAll(() => {
-    vi.stubGlobal('IntersectionObserver', ObservateurImmediat);
     vi.stubGlobal('fetch', async (url: string) => (url === 'paquets.json' ? new Response(JSON.stringify(paquetDeTest())) : new Response('', { status: 404 })));
   });
   afterAll(() => vi.unstubAllGlobals());
@@ -214,6 +212,15 @@ describe('la page Rencontres', () => {
     expect(lu.textContent).toMatch(/Alliés debout \(\d+\).*Adversaires debout \(\d+\)/);
   }, 120_000);
 
+  it.each([['jouerLaRencontre', '.combat'], ['placerSurLePlateau', '.placement']])('« %s » laisse derrière lui le message de la page', (geste, couche) => {
+    const racine = ouverte([], [duel()], 'Duel');
+    const message = racine.querySelector<HTMLElement>('#toast')!;
+    message.textContent = 'Un message de la page';
+    message.hidden = false;
+    presser(racine, geste);
+    expect([racine.querySelector<HTMLElement>(couche)!.hidden, message.hidden]).toEqual([false, true]);
+  });
+
   describe('« Placer »', () => {
     /** La rencontre « Duel » ouverte au placement, ses zones et ses pions. */
     const placement = (r = rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi']])) => {
@@ -303,7 +310,7 @@ describe('la page Rencontres', () => {
     choisir(racine, 'nomDeLaNeuve', 'Embuscade');
     presser(racine, 'campDansLaRencontre', 'allie');
     presser(racine, 'poserDansLaRencontre');
-    expect(dialogue(racine)!.textContent).toContain('Carrière de test est dans « Embuscade ».');
+    expect(texteDe(dialogue(racine))).toContain('Carrière de test est dans « Embuscade ».');
     presser(racine, 'fermerDialogue');
     expect(racine.querySelector('.mes-personnages')).not.toBeNull();
     presser(racine, 'choisirPlusieurs');

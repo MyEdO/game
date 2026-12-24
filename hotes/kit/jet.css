@@ -134,7 +134,12 @@
 #verdict.tests .lanceur.courant{border:2px solid var(--laiton);background:rgba(255,240,190,.5);padding:0 5px}
 #verdict.tests .lanceur>span{display:flex;flex-direction:column;min-width:0}
 #verdict.tests .lanceur b{font-size:17px;line-height:20px}
-#verdict.tests .lanceur i{font:11.5px/14px "Fell SC";white-space:nowrap}
+#verdict.tests .lanceur i{font:11.5px/14px "Fell SC";white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
+/* une case sans seuil dit ce que sa table ou son dé a lu, en entier */
+#verdict.tests .lanceur>span>b:empty{display:none}
+#verdict.tests .lanceur>span>b:empty+i{white-space:normal;overflow-wrap:anywhere}
+#verdict.tests .lanceur>span>span{white-space:nowrap}
+#verdict.tests tr.libelle-valeur>td:first-child{white-space:normal;line-height:19px}
 #verdict.tests .lanceur.courant :is(b,i){color:var(--encre-rouge)}
 #jet .place>:is(#critique,#verdict.tests){height:100%;display:flex;flex-direction:column}
 #jet .place>#critique>.defile{flex:1}
@@ -146,11 +151,6 @@
 #jet .rangees{padding-left:16px;max-width:272px;height:calc(100% + 4px);margin-top:-4px}
 /* un dé nu : lui et ce qu'il lit, au milieu de la place large */
 #jet .de-seul{height:100%;display:flex;align-items:center;justify-content:center;gap:16px}
-/* des jets qui ne se répondent pas : une ligne chacun, en colonnes */
-#jet [data-zone]:has(>.jets-en-liste){height:100%}
-.jets-en-liste{height:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(276px,1fr));gap:0 14px;align-content:start}
-.jets-en-liste .seuil{flex:none;font-family:"Grenze Gotisch";font-weight:600;font-size:19px}
-.jets-en-liste .ligne-de-liste>[data-primitive="d10"]{width:23px;height:26px}
 /* les deux natures d'une Corruption tiennent dans leur colonne : les cartes s'y partagent la largeur, leur ligne passe à la ligne */
 #jet .nature .carte{min-width:0}
 #jet .nature .carte .qui{white-space:normal}
@@ -162,7 +162,7 @@
 #jet div.libelle-valeur>.rub{white-space:normal;line-height:13px}
 #jet div.libelle-valeur .options{gap:4px;min-width:0}
 #jet div.libelle-valeur .options .plaque{flex:0 1 auto;min-width:0}
-#jet div.libelle-valeur .options .plaque>div{display:block;padding:0 6px;line-height:24px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#jet div.libelle-valeur .options .plaque>div{display:grid;place-content:center;min-height:24px;padding:0 6px;line-height:12px;text-align:center;white-space:normal;text-wrap:balance}
 #jet div.libelle-valeur>.valeur{min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:8px}
 #jet div.libelle-valeur.empilee>.valeur{justify-content:flex-start}
 #jet .place p[data-texte="note"]{margin:0;font-style:italic;font-size:12.5px;line-height:16px;color:var(--encre);text-align:left}
@@ -188,7 +188,6 @@
 /* une pause que rien n'occupe : son seul geste, au pied de la fenêtre */
 .fenetre-nue{position:absolute;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
 .fenetre-nue>.cadre{pointer-events:auto}
-.fenetre-du-tour #jet .glose.consigne{margin:14px 0 0;height:70px}
 :where(#jet) .pas.petit{margin-left:4px}
 /* la manœuvre en Test d'équipage : le virage au centre, une rangée par héros en rôle */
 #jet .reglages .l{font-size:12px;color:var(--encre-3);margin:5px 0 4px}
@@ -204,37 +203,49 @@
   .scene-fixe:has(>#jet)>#fin{position:sticky;bottom:0;z-index:2;flex-direction:row-reverse;justify-content:center;gap:10px;padding:10px 16px;background:linear-gradient(transparent,rgba(13,8,6,.94) 10px)}
   .scene-fixe:has(>#jet)>#fin .bouton-rond{width:48px;height:48px}
   .scene-fixe:has(>#jet~#fin:not(.ferme)){padding-bottom:0}
-  .scene-fixe:has(>#jet){align-self:stretch;padding-top:22px}
-  .scene-fixe>#jet{margin:0 8px}
-  .scene-fixe>#jet>.fond{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:20px 10px 0}
-  .scene-fixe>#jet>.fond>*{grid-column:1 / -1}
-  .scene-fixe>#jet>.fond:has(>[data-place="fenetre/droite"])>[data-place="fenetre/gauche"]{grid-column:1}
-  .scene-fixe>#jet>.fond>[data-place="fenetre/droite"]{grid-column:2}
-  .scene-fixe>#jet :is(#suites,.place){position:static !important;width:auto !important;height:auto !important}
-  .scene-fixe>#jet .place:has(>.grille){display:none}
+  .scene-fixe:has(>#jet){display:flex;flex-direction:column;align-self:stretch;padding-top:22px}
+  .scene-fixe:has(>#jet)>*{flex:none}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet{margin:0 8px 12px;order:-1}
+  .epreuve-du-groupe>#jet{width:auto !important;height:auto !important}
+  .epreuve-du-groupe{justify-self:stretch;margin-bottom:12px}
+  .scene-fixe:has(>#jet)>.avis-de-la-scene{order:-2}
+  .scene-fixe:has(>#jet)>:is(#titre,.banniere,:has(>:is(#titre,.banniere))){order:-3}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:20px 10px 0}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>*{grid-column:1 / -1}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond:has(>[data-place="fenetre/droite"])>[data-place="fenetre/gauche"]{grid-column:1}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>[data-place="fenetre/droite"]{grid-column:2}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet :is(#suites,.place){position:static !important;width:auto !important;height:auto !important}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .place:has(>.grille){display:none}
   #jet #verdict.surinc{grid-template-columns:minmax(0,1fr);row-gap:8px}
-  .scene-fixe>#jet .camp:has(>.place){display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:start}
-  .scene-fixe>#jet .camp:is(.droite,.cible):has(>.place){grid-template-columns:minmax(0,1fr) auto}
-  .scene-fixe>#jet .camp:is(.droite,.cible)>[data-place$="-portrait"]{order:1}
-  .scene-fixe>#jet .camp:is(.droite,.cible)>:is([data-place$="-des"],[data-place$="-issue"]){order:2}
-  .scene-fixe>#jet .camp>:is([data-place$="-des"],[data-place$="-issue"]){grid-column:1 / -1}
-  .scene-fixe>#jet .camp .portrait{width:48px;height:58px;padding:3px}
-  .scene-fixe>#jet .camp .nom-propre{font-size:16px;line-height:19px}
-  .scene-fixe>#jet .camp .des{margin:0}
-  .scene-fixe>#jet .camp .des>svg{width:30px;height:auto}
-  .scene-fixe>#jet .camp .seuil{font-size:22px}
-  .scene-fixe>#jet .camp .des>.sceau{width:40px;height:40px}
-  .scene-fixe>#jet>.fond>:is([data-place^="fenetre/reglage-"],[data-place^="fenetre/issue-"]){text-align:center}
-  .scene-fixe>#jet>.fond>[data-place="fenetre/reglage-figure"]{grid-column:1;grid-row:span 3}
-  .scene-fixe>#jet .silhouette{margin:auto}
-  .scene-fixe>#jet>.fond>[data-place="fenetre/reglage-figure"]~[data-place^="fenetre/reglage-ligne-"]{grid-column:2;text-align:left}
-  .scene-fixe>#jet>.fond>[data-place^="fenetre/reglage-carte-"],.scene-fixe>#jet>.fond>[data-place^="fenetre/carte-"]{grid-column:auto}
-  .scene-fixe>#jet>.fond>[data-place^="fenetre/carte-"]{min-height:76px}
-  .scene-fixe>#jet>.fond>#suites{position:sticky !important;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 -10px;padding:8px 10px;background:linear-gradient(transparent,#cbb588 8px);z-index:2}
-  .scene-fixe>#jet>.fond>#suites{order:1}
-  .scene-fixe>#jet #suites>.defile{display:contents}
-  .scene-fixe>#jet #suites [data-place="fenetre/reserve"]{flex:none}
-  .scene-fixe>#jet #suites [data-place^="fenetre/plaque-"]{flex:1 1 96px}
-  .scene-fixe>#jet .place>.plaque{height:auto;min-width:0}
-  .scene-fixe>#jet .place>.plaque>div{min-height:38px;white-space:normal}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .camp:has(>.place){display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:start}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .camp:is(.droite,.cible):has(>.place){grid-template-columns:minmax(0,1fr) auto}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .camp:is(.droite,.cible)>[data-place$="-portrait"]{order:1}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .camp:is(.droite,.cible)>:is([data-place$="-des"],[data-place$="-issue"]){order:2}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .camp>:is([data-place$="-des"],[data-place$="-issue"]){grid-column:1 / -1}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .camp .portrait{width:48px;height:58px;padding:3px}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .camp .nom-propre{font-size:16px;line-height:19px}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .camp .des{margin:0}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .camp .des>svg{width:30px;height:auto}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.ruban{padding-inline:20px;font-size:16px}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .camp .seuil{font-size:22px}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .camp .des>.sceau{width:40px;height:40px}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>:is([data-place^="fenetre/reglage-"],[data-place^="fenetre/issue-"]){text-align:center}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>[data-place="fenetre/reglage-figure"]{grid-column:1;grid-row:span 3}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .silhouette{margin:auto}
+  #jet #critique .tete-c{flex-wrap:wrap;row-gap:4px}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>[data-place="fenetre/reglage-figure"]~[data-place^="fenetre/reglage-ligne-"]{grid-column:2;text-align:left}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>[data-place^="fenetre/reglage-carte-"],:is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>[data-place^="fenetre/carte-"]{grid-column:auto}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>[data-place^="fenetre/carte-"]{display:grid;min-height:88px}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>#suites{position:sticky !important;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 -10px;padding:8px 10px;background:linear-gradient(transparent,color-mix(in srgb,var(--parchemin),var(--parchemin-sombre) 35%) 8px);z-index:2}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet>.fond>#suites{order:1}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet #suites>.defile{display:contents}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet #suites [data-place="fenetre/reserve"]{flex:none}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet #suites [data-place^="fenetre/plaque-"]{flex:1 1 96px}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .place>.plaque{height:auto;min-width:0}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .place>.plaque>div{min-height:38px;white-space:normal}
+  :is(.scene-fixe,.epreuve-du-groupe)>#jet .place>.plaque.carte>div{padding-block:8px}
+  #jet .camp>.place>.sous-titre{max-height:none}
+  #jet div.libelle-valeur .options{flex-wrap:wrap}
+  #jet div.libelle-valeur .options .plaque{flex:0 0 auto;max-width:100%;height:auto}
+  #jet div.libelle-valeur .options .plaque>div{padding-block:4px;line-height:14px}
 }

@@ -1,6 +1,6 @@
 /** MDG 15 l.266-272 */
 import { activityById, activitiesFor, travelActivitySpec, type ActivityDef } from '../engine/activities';
-import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
+import { appliquerIssueActivite, applyOpsDeLActivite } from './activityIssue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { pushStep } from './cascade';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
@@ -41,7 +41,6 @@ import {
   poserLesActivitesDuNavire, reprendreLaProgressionApresLaVoile,
 } from './seaVoyageFlow';
 import { appliquerAuNavire } from './navireOps';
-import { battleRng } from './battleRng';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -168,7 +167,7 @@ function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityP
 export function buildSeaGenericStep(get: Get, set: Set, hero: Combatant, def: ActivityDef): BuiltCascadeStep | undefined {
   const spec = travelActivitySpec(hero, def)!;
   if (spec.target == null) {
-    const { applique } = appliquerIssueActivite(get, hero, def, spec, null);
+    const { applique } = appliquerIssueActivite(get, set, hero, def, spec, null);
     set({ party: [...get().party] });
     noteSeaLine(get, set, recapDe(applique).map((l) => l.entree));
     return undefined;
@@ -542,7 +541,7 @@ function soinDUsure(get: Get, set: Set, etat: EtatDEntretien, faits: Applique, s
   // MDG 15 l.304
   set({ party: debit.party, vessel: { ...debit.vessel, usure: undefined } });
   faits.push(...appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: etat.usure }] }, {
-    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: source.entite,
+    idNeuf: get().forgerUnId, auteurId: null, source: source.entite,
   }));
 }
 
@@ -555,7 +554,7 @@ function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number, f
   // MDG 15 l.306
   set({ party: debit.party, vessel: debit.vessel });
   faits.push(...appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: n }] }, {
-    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: source.entite,
+    idNeuf: get().forgerUnId, auteurId: null, source: source.entite,
   }));
 }
 
@@ -639,7 +638,7 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
     icon: ICONE_ENTRETIEN, actorId: hero.id,
     options: [
       { key: 'poursuivre', label: t('sact.entretienVoileContinuer') },
-      { key: 'terminer', label: t('sact.entretienTerminer') },
+      { key: 'terminer', label: t('sact.entretienTerminer'), detail: t('sact.entretienVoilePerdue', { courant: resultat.total }) },
     ],
     meta: { ...step.meta, ouvrageDR: resultat.total },
   });
@@ -714,7 +713,7 @@ export const TABLES = {
       if (step.result.success) {
         const def = garanti(typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined, String(step.meta?.activityId), 'Activité de cartographie en mer');
         const valeur = Math.max(0, step.result.sl);
-        applique.push(...appliquerLesOpsDeLActivite(get, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
+        applique.push(...applyOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, price: { gold: valeur, silver: 0, brass: 0 } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
         if (stashGold > 0) {
           const stashBrass = stashGold * PA_PER_CO;
           const debits = soloPayer(hero.id, fromBrass(stashBrass));
@@ -735,7 +734,7 @@ export const TABLES = {
       const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined;
       const spec = def ? travelActivitySpec(hero, def) : null;
       if (!def || !spec) return;
-      const { applique } = appliquerIssueActivite(get, hero, def, spec, step.result);
+      const { applique } = appliquerIssueActivite(get, set, hero, def, spec, step.result);
       set({ party: [...get().party] });
       return { applique };
     },

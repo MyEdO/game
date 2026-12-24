@@ -10,7 +10,7 @@ import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { buildScene } from './mapSpec';
 import { engage } from './creation/engagement.testkit';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
 import type { GameOp } from '../engine/ops';
 import type { FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
@@ -24,7 +24,9 @@ export const LIEUX = [A, B, C, D, E];
 export const REGLAGE = { duree: 480, rencontre: 'rencontre', rencontres: 'jouees' } satisfies ReglageDuTour;
 /** Le combat de chaque route des cartes du tour : la scène de route, à la rencontre du réglage. MyEdO/game#6082 */
 export const COMBAT_DE_ROUTE = { scene: { id: 'scene-route' }, encounter: 'rencontre' };
-export const ENTREES = { graine: 5753, regles: {}, cadence: 'auto', desFixes: false } as const;
+/** Règles maison du banc : la Conscience professionnelle éteinte, chaque recrue posée y reste. MyEdO/game#7472 */
+export const REGLES: Composition['regles'] = { 'conscience-professionnelle': false };
+export const ENTREES = { graine: 5753, regles: REGLES, cadence: 'auto', desFixes: false } as const;
 /** Le profil des conquérants : la période passe la partie, le pilote ne recrute pas pendant les tours. */
 export const CONQUERANTS: ProfilDeCompagnie = {
   effectif: 1, recrues: [{ carriere: 'soldat', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],

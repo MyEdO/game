@@ -6,8 +6,8 @@ import {
   effectiveSize,
   sizeGap,
   parseSizeLabel,
-  sizeDamageMultiplier,
-  sizeGrantedQualities,
+  partDeTaille,
+  frappeMortelleDeTaille,
   forceOpposedOutcome,
   woundsForSize,
   stepSize,
@@ -15,6 +15,7 @@ import {
   sizeFromProfile,
   type SizeCategory,
 } from './size';
+import { sousLesTaillesDuCoup } from './tailles.testkit';
 import type { Characteristics } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -76,17 +77,24 @@ describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.151-170)', () => {
 });
 
 describe('Taille en combat (T2/T3/T4) — LDB 85 l.293-352', () => {
-  it('sizeDamageMultiplier : ×1 si ≤ +1 cat, ×N si ≥ +2', () => {
-    expect(sizeDamageMultiplier('moyenne', 'moyenne', CAT)).toBe(1);
-    expect(sizeDamageMultiplier('grande', 'moyenne', CAT)).toBe(1); // +1 cat → ×1 (no-op)
-    expect(sizeDamageMultiplier('enorme', 'moyenne', CAT)).toBe(2); // +2 → ×2
-    expect(sizeDamageMultiplier('monstrueuse', 'moyenne', CAT)).toBe(3); // +3 → ×3
-    expect(sizeDamageMultiplier('petite', 'moyenne', CAT)).toBe(1); // plus petit → ×1
+  const part = (coeur: '5e' | undefined, taille: SizeCategory, cible: SizeCategory, normal = true) => partDeTaille(taille, cible, { bf: 4, normal }, sousLesTaillesDuCoup(CAT, coeur));
+  it('4e : ×N et Atouts selon l’écart, coup normal ou non (LDB 85 l.360-361)', () => {
+    const rien = { multiplicateur: 1, ajout: 0, atouts: [] };
+    for (const normal of [true, false]) {
+      expect([part(undefined, 'petite', 'moyenne', normal), part(undefined, 'moyenne', 'moyenne', normal), part(undefined, 'grande', 'moyenne', normal), part(undefined, 'enorme', 'moyenne', normal), part(undefined, 'monstrueuse', 'moyenne', normal)]).toEqual([
+        rien, rien, { ...rien, atouts: ['devastatrice'] },
+        { multiplicateur: 2, ajout: 0, atouts: ['devastatrice', 'percutante'] }, { multiplicateur: 3, ajout: 0, atouts: ['devastatrice', 'percutante'] },
+      ]);
+    }
   });
-  it('sizeGrantedQualities : ∅ / Dévastatrice / Dévastatrice+Percutante (cumul)', () => {
-    expect(sizeGrantedQualities('moyenne', 'moyenne', CAT)).toEqual([]);
-    expect(sizeGrantedQualities('grande', 'moyenne', CAT)).toEqual(['devastatrice']); // ids stables
-    expect(sizeGrantedQualities('enorme', 'moyenne', CAT)).toEqual(['devastatrice', 'percutante']);
+  it('5e : le Bonus de Force selon la seule Taille du frappeur, au seul coup normal (CRB 115 l.220-226)', () => {
+    const ajouts = (cible: SizeCategory, normal = true) => (['petite', 'moyenne', 'grande', 'enorme', 'monstrueuse'] as const).map((t) => part('5e', t, cible, normal));
+    const dit = (...n: number[]) => n.map((ajout) => ({ multiplicateur: 1, ajout, atouts: [] }));
+    expect([ajouts('moyenne'), ajouts('monstrueuse'), ajouts('moyenne', false)]).toEqual([dit(0, 0, 4, 4, 8), dit(0, 0, 4, 4, 8), dit(0, 0, 0, 0, 0)]);
+  });
+  it('la Frappe mortelle : un écart ou une Nuée au 4e (LDB 85 l.253, l.362), jamais au 5e (CRB 115 l.218-226, l.308)', () => {
+    const active = (coeur: '5e' | undefined) => [{ size: 'grande' as const }, { size: 'moyenne' as const }, { swarm: true }].map((a) => frappeMortelleDeTaille(a, 'moyenne', sousLesTaillesDuCoup(CAT, coeur)));
+    expect([active(undefined), active('5e')]).toEqual([[true, false, true], [false, false, false]]);
   });
   it('forceOpposedOutcome : autoWin / needCrit / normal', () => {
     expect(forceOpposedOutcome('enorme', 'moyenne', CAT)).toBe('autoWin'); // a ≥ +2 cat

@@ -26,13 +26,13 @@ import {
   sourceDeLaCapacite,
 } from './dispatch';
 import { talentSpellDRMod } from '../magic';
-import { talentTestSLBonus } from '../talentsPossedes';
 import { attackModifiers, woundsFromHit } from '../combat';
 import { slugId } from '../../data/schemas/slug';
 import type { Combatant, Weapon } from '../types';
 import { ligneDeValeur, refDeRegle } from '../reglesChiffrees';
 import { ligneDe } from '../modLine.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
+import { talentTestSLBonus } from '../drDuPorteur.testkit';
 
 /** Lot G — Talents à effet de jeu (LDB 10) : helpers du registre + câblages moteur purs. */
 const w = (over: Partial<Weapon> = {}): Weapon => ({ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], ...over });

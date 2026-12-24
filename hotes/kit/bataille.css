@@ -1,8 +1,8 @@
 /* La bataille de masse au kit (`bataille`, `bataille.ts`) : le champ et ses Scènes, la Puissance des armées, le carton du
    Test spectaculaire ou de l'issue. MyEdO/game#7160, #4411 */
-.champ-de-bataille{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#23262a;
-  --ciel-soir-haut:#171a20;--ciel-soir-horizon:#6d7678;--ciel-soir-bas:#3a4448;--brume-soir:#7f8585;--colline:#1a1c1f;--colline-loin:#33393d;--crete:#202326;--nuage:#5d666b;--shadow-ink:#09070b}
-.champ-de-bataille>svg{position:absolute;width:100%;height:100%}
+.paysage-de-la-bataille{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#23262a;
+  --astre:#000;--astre-halo:#000;--ciel-soir-haut:#171a20;--ciel-soir-horizon:#6d7678;--ciel-soir-bas:#3a4448;--brume-soir:#7f8585;--colline:#1a1c1f;--colline-loin:#33393d;--crete:#202326;--nuage:#5d666b;--shadow-ink:#09070b}
+.paysage-de-la-bataille>svg{position:absolute;width:100%;height:100%}
 
 /* les Scènes sur le champ : une rangée à hauteur d'homme, ou deux qui prennent la place du récit */
 .champ-des-scenes{position:absolute;left:35px;top:280px;width:870px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 0;justify-items:center;align-items:start}
@@ -38,7 +38,7 @@
 @media (max-width:899px){
   .bataille-de-masse .scene-fixe{display:flex;flex-direction:column;gap:12px}
   .bataille-de-masse .scene-fixe>*{flex:none;min-width:0;max-width:100%}
-  .champ-de-bataille{position:fixed;z-index:-1}
+  .paysage-de-la-bataille{position:fixed;z-index:-1}
   .bataille-de-masse .place-cadre:has(>#titre){order:-2}
   .bataille-de-masse :is(#recit,#puissance,#epreuve){position:relative;margin-inline:16px}
   .champ-des-scenes,.champ-des-scenes.en-rangees{position:static;width:auto;max-height:none;margin-inline:16px;display:flex;flex-direction:column;align-items:center;gap:14px}

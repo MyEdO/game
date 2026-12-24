@@ -15,8 +15,8 @@
  *    Bénédictions par culte — table verbatim ci-dessous), aucun achat.
  *  - Magie du Chaos : chaque sort = reprise du Talent (100 PX + 1 Corruption).
  *
- * Objet grimoire (LDB 46 l.95-97, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et NI de lecture
- * (`GRIMOIRE_NI_MODS`), mains qu'elle prend (`refusDeLireAuGrimoire`).
+ * Objet grimoire (LDB 46 l.95-97, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et mains qu'elle prend
+ * (`refusDeLireAuGrimoire`) ; son NI de lecture est le champ `niDuGrimoire` de la règle « Test d'Incantation ».
  */
 import { Combatant, type ItemInstance } from './types';
 import { bonus, effectiveChar } from './characteristics';
@@ -28,7 +28,7 @@ import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
 import { flowPorteUneOp } from './flowCore';
 import { groupesDe, groupMatch } from './groups';
-import { sortsDisponibles } from './sortsDuPnj';
+import { sortsDisponibles, sortsOuverts } from './sortsDuPnj';
 import { activeLoadout, deuxMainsUtilisables } from './items';
 import type { RaisonDuRefus } from './journal';
 import { nomDe } from './nom';
@@ -191,6 +191,14 @@ export function eligibleTalent(c: Combatant, spell: SpellData, cat: Catalogue = 
   return casterTalents(c, cat).find((t) => talentOuvre(t, spell, cat));
 }
 
+/** Le Talent suspendu (`suppressTalents`) sans lequel rien n'ouvre `spell` à `c`, sinon `null` ; un effet `sortOuvert` en
+ *  tient lieu. CRB 070 l.193 */
+export function talentSuspenduDuSort(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): string | null {
+  if (eligibleTalent(c, spell, cat) || sortsOuverts(c).some((o) => o.spell === spell.id)) return null;
+  const sansSuspension = { ...c, activeEffects: c.activeEffects?.filter((e) => !e.suppressedSource) };
+  return eligibleTalent(sansSuspension, spell, cat)?.talentId ?? null;
+}
+
 /** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`ritual.echec`, séquence vide quand le
  *  livre n'en imprime aucune). Sinon sa dette est au manifeste. VDM 02 l.391-393 */
 export function rituelJouable(spell: SpellData): boolean {
@@ -330,21 +338,6 @@ export function refusDeLireAuGrimoire(c: Combatant, spell: SpellData, enCombat: 
   if (!set?.main && !set?.secondaire && deuxMainsUtilisables(c, cat)) return null;
   return !canCastFromGrimoire(c, spell, cat) ? null : { motif: 'grimoireMainsPrises', qui: nomDe(c), sort: { id: spell.id } };
 }
-
-/** NI d'un Sort lu au grimoire (LDB 47 l.21, `VDM 12 l.646-647`) — modificateurs en donnée, passés
- *  par la primitive UNIQUE `effectiveCastingNumber` comme tout autre porteur. */
-export const GRIMOIRE_NI_MODS: CastingNumberMod[] = [
-  {
-    multiply: 2,
-    scope: { kinds: ['sort'] },
-    source: { book: 'vents-de-la-magie', page: 164 },
-  },
-  {
-    multiply: 4,
-    scope: { kinds: ['rituel'] },
-    source: { book: 'vents-de-la-magie', page: 164 },
-  },
-];
 
 /** NI d'un Rituel accompli entre deux aventures. VDM 02 l.777 */
 export const ACTIVITE_NI_MODS: CastingNumberMod[] = [

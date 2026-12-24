@@ -124,7 +124,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     seedBattleRng(1);
     const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
     const src = combattant({ id: 'h', pos: { x: 9, y: 9 }, weapons: arme });
-    const foe = combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, movement: 0, weapons: arme, conditions: [{ id: 'empetre', value: 1, sourceId: 'h' }] as never });
+    const foe = combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, movement: 0, weapons: arme, conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }] as never });
     poser(banc, [foe, src], 'e');
     runEnemyAI(g, banc.setState, 'e');
     banc.abandonner();

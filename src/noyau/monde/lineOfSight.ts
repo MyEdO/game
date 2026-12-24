@@ -9,8 +9,9 @@
  */
 import {
   Scene,
+  areteOcculte,
+  casesDeFace,
   tileAt,
-  wallOnSight,
   hauteurDe,
   heightAt,
   plancherPresent,
@@ -22,17 +23,20 @@ import {
 import { type Echelle, estContinue, sceneMetresPerTile } from '../../geometry/grid';
 import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
-import { caseDansGrille, colonnesDuRayon, grilleDesMasses, grilleDesPlanchers, masseOcculte, plancherFranchi, solDuRegard } from './opacite';
+import { caseDansGrille, grilleDesMasses, grilleDesPlanchers, regardSurLaGrille, type Occ } from './opacite';
+import { etendueDeLArete } from './aretes';
+import { memoByRefDeps } from './sceneMemo';
+import { aCouvert, LARGEURS_VISEES } from './regard';
 import { oeilDeLaCase } from './iso';
 import { decorsEnCase } from './decorIndex';
-import { ancreDeLaScene, footprintN, footprintTiles, pairesEnRegard, rayonDuCorps, type Corps } from './footprint';
+import { ancreDeLaScene, ecartDesCorps, footprintChebyshev, footprintN, footprintTiles, pairesEnRegard, rayonDuCorps, type Corps } from './footprint';
 import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
 import { ancreDePart, voilesDe, type PartDeZone } from './zones';
 import { pointDeCase, type Pt } from './path';
-import { RAYON_DE_L_OEIL_M } from './relief';
+import { RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
 import type { Combatant, CoverClass } from '../../engine/types';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins } from '../../engine/cover';
-import { chebyshev, porteeEnCases } from '../../engine/grid';
+import { chebyshev, pasDuTrajet, porteeEnCases } from '../../engine/grid';
 import { isStructure, structureAimCell } from '../../engine/structures';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -42,24 +46,12 @@ const worst = couvertLePlusProtecteur;
 /** Hauteur (m) des pieds de la cible au-dessus du sol de sa case, que le tireur vise quand son œil est caché. LDB 14 l.86. */
 const PIEDS_VISES_M = 0.05;
 
-/** Les hauteurs (m) visées en `to` : son œil (`oeilDeLaCase`), ses pieds (`PIEDS_VISES_M`) et leur milieu, au-dessus de son
- *  sol. Un plancher (`plancherFranchi`) ne cache la case que s'il cache l'œil et les pieds. */
-export function hauteursVisees(scene: Scene, to: PiedPose, cat: Catalogue = catalogueDuProcessus()): { oeil: number; milieu: number; pieds: number } {
+/** Les hauteurs (m) visées en `to` : son œil (`oeilDeLaCase`), leur milieu, ses pieds (`PIEDS_VISES_M`), au-dessus de son
+ *  sol. Le regard ne perd la case que s'il les perd toutes (`regardSurLaGrille`). */
+export function hauteursVisees(scene: Scene, to: PiedPose, cat: Catalogue = catalogueDuProcessus()): readonly [oeil: number, milieu: number, pieds: number] {
   const sol = scene.deplacement === 'libre' ? coteDuPied(scene, to, cat) : hauteurDe(scene, to);
   const oeil = sol + oeilDeLaCase(scene, to, cat), pieds = sol + PIEDS_VISES_M;
-  return { oeil, milieu: (oeil + pieds) / 2, pieds };
-}
-
-/** Le cumul, colonne après colonne d'un rayon, de ce qui cache la case visée `cible` (`hauteursVisees`) : `coupe(vise)` dit
- *  si la colonne coupe le segment vers la hauteur `vise` ; la case n'est cachée qu'une fois son œil ET ses pieds coupés.
- *  LDB 14 l.86. */
-export function regardCache(cible: { oeil: number; pieds: number }): (coupe: (vise: number) => boolean) => boolean {
-  let oeilCache = false, piedsCaches = false;
-  return (coupe) => {
-    oeilCache ||= coupe(cible.oeil);
-    piedsCaches ||= coupe(cible.pieds);
-    return oeilCache && piedsCaches;
-  };
+  return [oeil, (oeil + pieds) / 2, pieds];
 }
 
 /** Couvert d'un terrain partiel. */
@@ -72,12 +64,10 @@ function decorCover(ref: string | undefined, cat: Catalogue): CoverClass | undef
 
 /** Cases STRICTEMENT entre `a` et `b` (supercover simple sur grille carrée). */
 export function tilesBetween(a: Pt, b: Pt): Pt[] {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
   const steps = chebyshev(a, b);
   const out: Pt[] = [];
   for (let i = 1; i < steps; i++) {
-    out.push({ x: Math.round(a.x + (dx * i) / steps), y: Math.round(a.y + (dy * i) / steps) });
+    out.push({ x: pasDuTrajet(a.x, b.x, i, steps), y: pasDuTrajet(a.y, b.y, i, steps) });
   }
   return out;
 }
@@ -89,20 +79,23 @@ export const trajetDroit = (scene: Scene, de: Pt, a: Pt): Pt[] =>
 /** Ce que traverse un corps poussé ou tiré de `de` à `a` : sur une grille, les cases où il entre. */
 export const trajetSubi = (scene: Scene, de: Pt, a: Pt): Pt[] => trajetDroit(scene, de, a).slice(scene.deplacement === 'libre' ? 0 : 1);
 
+/** Ce que couvre un Souffle entre le souffleur `from` et le centre `center` : les cases du trajet sur une grille, sa bande
+ *  large d'une case à une échelle continue. CRB 115 l.48 */
+export function trajetDuSouffle(from: PiedPose, center: PiedPose, echelle?: Echelle): PartDeZone[] {
+  if (!estContinue(echelle)) return tilesBetween(from, center).map((p) => pointDeCase(p.x, p.y, center.z ?? from.z ?? 0));
+  const longueur = Math.hypot(center.x - from.x, center.y - from.y), largeur = porteeEnCases(sceneMetresPerTile(null), echelle);
+  return longueur ? [{ ...ancreDePart(from), forme: { kind: 'ligne', longueur, largeur }, vers: { x: center.x, y: center.y } }] : [];
+}
+
 /**
  * Cases d'un nuage de fumée (Souffle (Fumée)) : disque de Chebyshev `radius` autour de `center`
- * (la zone soufflée) ∪ le trajet `from`→`center` (le souffle traverse). PUR. La case source (`from`)
- * n'est PAS enfumée (la créature souffle DEPUIS sa case vers la cible). À une échelle continue, le disque et la bande du
- * trajet, large d'une case.
+ * (la zone soufflée), et le trajet `from`→`center` avec `trajet`. LDB 85 l.318, l.329 ; CRB 115 l.48. PUR. La case source (`from`)
+ * n'est PAS enfumée (la créature souffle DEPUIS sa case vers la cible). À une échelle continue, un
+ * disque, et le trajet.
  */
-export function smokeZone(from: PiedPose, center: PiedPose, radius: number, echelle?: Echelle): PartDeZone[] {
-  if (estContinue(echelle)) {
-    const longueur = Math.hypot(center.x - from.x, center.y - from.y), largeur = porteeEnCases(sceneMetresPerTile(null), echelle);
-    return [
-      { ...ancreDePart(center), forme: { kind: 'disque', rayon: radius } },
-      ...(longueur ? [{ ...ancreDePart(from), forme: { kind: 'ligne' as const, longueur, largeur }, vers: { x: center.x, y: center.y } }] : []),
-    ];
-  }
+export function smokeZone(from: PiedPose, center: PiedPose, radius: number, trajet: boolean, echelle?: Echelle): PartDeZone[] {
+  const entre = trajet ? trajetDuSouffle(from, center, echelle) : [];
+  if (estContinue(echelle)) return [{ ...ancreDePart(center), forme: { kind: 'disque', rayon: radius } }, ...entre];
   // #805 : les cases de zone portent l'étage (`z` du souffleur/centre), que `lineOfSightCover` filtre
   // (`smoky`/`shotZ` ci-dessous). `pointDeCase` omet `z` au sol.
   const z = center.z ?? from.z ?? 0;
@@ -112,19 +105,56 @@ export function smokeZone(from: PiedPose, center: PiedPose, radius: number, eche
       const t = pointDeCase(center.x + dx, center.y + dy, z);
       seen.set(`${t.x},${t.y}`, t);
     }
-  for (const t of tilesBetween(from, center)) seen.set(`${t.x},${t.y}`, pointDeCase(t.x, t.y, z));
+  for (const t of entre) seen.set(`${t.x},${t.y}`, t);
   seen.delete(`${from.x},${from.y}`); // immunisée à son propre Souffle : la créature ne s'aveugle pas (même si elle est dans le disque)
   return [...seen.values()];
 }
 
-/** La colonne contient-elle une masse opaque ? */
-export function tileBlocksSight(scene: Scene, x: number, y: number, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (!caseDansGrille(scene.dimensions, x, y)) {
-    return terrainOpaque(terrainHorsGrille(cat), cat)
-      || decorsEnCase(scene, x, y, cat).some((decor) => !!entreeDe('props', decor.decor?.id, cat)?.opaque);
+/** Le sommet (m) d'une arête : sa hauteur dessinée, bornée au premier plancher d'une autre couche au-dessus de son pied dans
+ *  l'une des deux cases qu'elle sépare. */
+function sommetDeLArete(scene: Scene, seg: WallSeg, { pied, hauteurM }: ReturnType<typeof etendueDeLArete>, cat: Catalogue): number {
+  let sommet = pied + hauteurM;
+  for (const { x, y } of casesDeFace(seg, 'les-deux')) {
+    if (!caseDansGrille(scene.dimensions, x, y)) continue;
+    for (const { z } of scene.layers) {
+      if (z === (seg.z ?? 0) || !plancherPresent(scene, x, y, z, cat)) continue;
+      const h = heightAt(scene, x, y, z);
+      if (h > pied && h < sommet) sommet = h;
+    }
   }
-  return !!grilleDesMasses(scene, cat).g[y * scene.dimensions.w + x];
+  return sommet;
 }
+
+function compilerLOpacite(scene: Scene, cat: Catalogue): Occ {
+  const walls = new Set<string>();
+  const aretes: Occ['aretes'] = new Map();
+  for (const seg of scene.walls ?? []) {
+    if ((seg.side !== 'N' && seg.side !== 'E') || !areteOcculte(scene, seg, cat)) continue;
+    const cle = `${seg.x},${seg.y},${seg.side}`;
+    const etendue = etendueDeLArete(scene, seg, cat);
+    aretes.set(cle, [...aretes.get(cle) ?? [], [etendue.pied, sommetDeLArete(scene, seg, etendue, cat), seg.z ?? 0]]);
+    walls.add(`${cle},${seg.z ?? 0}`);
+  }
+  const masses = grilleDesMasses(scene, cat);
+  const plusBasse = Math.min(...scene.layers.map((l) => l.z));
+  const sols = new Float64Array(masses.w * masses.h);
+  for (let i = 0; i < sols.length; i++) {
+    const x = i % masses.w, y = Math.floor(i / masses.w);
+    sols[i] = plancherPresent(scene, x, y, plusBasse, cat) ? heightAt(scene, x, y, plusBasse) : -Infinity;
+  }
+  return { ...masses, walls, aretes, planchers: grilleDesPlanchers(scene, cat), sols };
+}
+
+const opaciteRetenue = memoByRefDeps<Scene, Occ>();
+
+export function buildOpaque(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Occ {
+  return opaciteRetenue(scene, [cat], () => compilerLOpacite(scene, cat));
+}
+
+/** La case (x, y), hors de la grille, porte-t-elle une masse opaque ? */
+const masseHorsGrille = (scene: Scene, x: number, y: number, cat: Catalogue): boolean =>
+  !caseDansGrille(scene.dimensions, x, y) && (terrainOpaque(terrainHorsGrille(cat), cat)
+    || decorsEnCase(scene, x, y, cat).some((decor) => !!entreeDe('props', decor.decor?.id, cat)?.opaque));
 
 /**
  * Arêtes de la case CIBLE dont le côté REGARDE l'attaquant, au tir comme au corps à corps — une en
@@ -152,8 +182,8 @@ function aretesAbritantes(from: Pt, to: Pt): { x: number; y: number; side: 'N' |
  * n'a pas de `couvertPenalty` (`AA 10 l.42`, `AA 10 l.50`, `ADE II 8 l.282-288`), n'en donne aucun ;
  * une arête ABATTUE non plus (`AA 10 l.127`).
  *
- * MÊME ÉTAGE SEULEMENT (`AA 10 l.23`) : `structures.json` ne porte aucun champ du défenseur perché, et la
- * LdV inter-étages ignore les arêtes (`lineOfSightCover`).
+ * MÊME ÉTAGE SEULEMENT (`AA 10 l.23`) : `structures.json` ne porte aucun champ du défenseur perché ; d'un
+ * étage à l'autre, les arêtes arrêtent le trajet à leur hauteur (`regardSurLaGrille`).
  *
  * FENÊTRE : `croisee` dit ce que vaut une croisée ouverte (`croiseeOuverte`), du couvert de son mur
  * (`none` sans Structure). Au tir, un cran de moins (`cranDeCouvertEnMoins`, `AA 10 l.122`, arbitrage
@@ -216,13 +246,12 @@ export const corpsInterposes = (scene: Scene, combattants: readonly Combatant[],
  * d'autres combattants (couvert imparfait, extrapolation `14` l.75). `smoke` = cases enfumées
  * (Souffle (Fumée)) qui BLOQUENT entièrement la vue (RAW « bloquant les Lignes de vue ») —
  * y compris si le tireur ou la cible est DANS la fumée. `blocked:true` = pas de tir (la Ligne de Vue
- * est requise pour tirer, `13` l.114) ; un bloqueur de vue ADJACENT à la cible = couverture totale
- * −30 (« derrière un mur de pierre », `14` l.86) sans empêcher le tir. Le couvert des arêtes qui
- * abritent la cible se mesure entre CORPS (`couvertDuTir`), jamais ici.
+ * est requise pour tirer, `13` l.114). Le couvert des arêtes qui abritent la cible se mesure entre CORPS
+ * (`couvertDuTir`), jamais ici.
  *
- * Un plancher (`grilleDesPlanchers`) bloque le tir quand il cache à l'œil de la case du tireur (`oeilDeLaCase`) à la
- * fois l'œil de la case de la cible et ses pieds (`PIEDS_VISES_M`) : le segment le franchit (`plancherFranchi`) dans
- * une colonne qu'il traverse, extrémités comprises.
+ * Sur une grille, l'œil de la case du tireur (`oeilDeLaCase`) vise les trois hauteurs de la case de la cible
+ * (`hauteursVisees`) : toutes arrêtées (`regardSurLaGrille`), pas de tir ; assez de couvertes (`aCouvert`), couverture
+ * totale. LDB 14 l.86
  *
  * Au déplacement libre, le regard de l'œil du tireur à la silhouette de la cible (`Espace.regard`).
  */
@@ -235,59 +264,35 @@ export function lineOfSightCover(
   cat: Catalogue = catalogueDuProcessus(),
 ): { blocked: boolean; cover: CoverClass } {
   if (scene.deplacement === 'libre') {
-    const { oeil, milieu, pieds } = hauteursVisees(scene, to, cat);
-    return espaceDeLaScene(scene, cat).regard({ ...from, h: coteDuPied(scene, from, cat) + oeilDeLaCase(scene, from, cat) }, { ...to, cotes: [oeil, milieu, pieds] }, {
+    return espaceDeLaScene(scene, cat).regard({ ...from, h: coteDuPied(scene, from, cat) + oeilDeLaCase(scene, from, cat) }, { ...to, cotes: hauteursVisees(scene, to, cat) }, {
       corps: occupants.map((p) => ({ p, rayonM: p.rayonM ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, smoke, cat),
     });
   }
   // Fumée : bloque la vue sur tout le segment, extrémités INCLUSES (être DANS la fumée aveugle aussi).
-  // Z-AWARE (#805) : les murs/dead-ground sont déjà filtrés par étage (sameFloor/hauteurDe) — la fumée
-  // suit le même patron. Les tiles de zone portent leur étage depuis `smokeZone` (`s.z`) ; une tile
+  // Z-AWARE (#805). Les tiles de zone portent leur étage depuis `smokeZone` (`s.z`) ; une tile
   // héritée sans `z` (appelant tiers) retombe sur le SOL (`0`) — une fumée au sol n'aveugle QUE le sol.
   if (smoke.length) {
     const shotZ = from.z ?? 0;
     const smoky = (p: Pt) => smoke.some((s) => s.x === p.x && s.y === p.y && (s.z ?? 0) === shotZ);
     if (smoky(from) || smoky(to) || tilesBetween(from, to).some(smoky)) return { blocked: true, cover: 'totale' };
   }
-  // Murs d'arête (Scene.walls) : barrière pleine entre deux cases → vue entièrement bloquée.
-  // MÊME étage seulement. Cross-niveau (`from.z` ≠ `to.z`) : un défenseur sur le rempart (z=1) voit/tire
-  // l'assaillant au sol (z=0) PAR-DESSUS les arêtes fines (créneaux/parapet) → on ignore les murs
-  // d'arête ; les masses opaques sont jugées au plus haut des deux sols (`solDuRegard`).
-  const sameFloor = (from.z ?? 0) === (to.z ?? 0);
-  if (sameFloor && wallOnSight(scene, from, to, from.z ?? 0, undefined, cat)) return { blocked: true, cover: 'totale' };
   // Angle mort VERTICAL (dead ground) : le parapet masque la vue trop plongeante sur ce qui est COLLÉ
   // au pied du perchoir — symétrique (la cible en contrebas ne voit pas non plus le tireur en hauteur).
   // Seuil de géométrie de la grille, comme `STEP_MAX_M` (`relief.ts`, #151) : bloqué
   // quand l'écart de hauteur (m, `hauteurDe`) dépasse la distance horizontale parcourue (m) — angle de
   // dépression > 45°. Au-delà de ce seuil, la vue par-dessus le parapet redevient dégagée (tests cross-z).
   const shooterH = hauteurDe(scene, from);
-  if (!sameFloor) {
+  if ((from.z ?? 0) !== (to.z ?? 0)) {
     const dzM = Math.abs(shooterH - hauteurDe(scene, to));
     const horizM = chebyshev(from, to) * sceneMetresPerTile(scene);
     if (dzM > horizM) return { blocked: true, cover: 'totale' };
   }
-  const grille = grilleDesMasses(scene, cat);
-  const planchers = grilleDesPlanchers(scene, cat);
-  const obstacleDistant = (p: Pt): boolean => chebyshev(p, to) > 1;
-  const sol = solDuRegard(scene, from, to);
-  const oeil = shooterH + oeilDeLaCase(scene, from, cat);
-  const cache = regardCache(hauteursVisees(scene, to, cat));
-  if (colonnesDuRayon(grille, from, to, (x, y, index, tIn, tOut, extremite) => {
-    if (!extremite && masseOcculte(grille, index, sol) && obstacleDistant({ x, y })) return true;
-    return cache((vise) => plancherFranchi(planchers, index, tIn, tOut, oeil, vise));
-  })) {
-    return { blocked: true, cover: 'totale' };
-  }
-  const trajet = tilesBetween(from, to);
-  const passeLeBord = !caseDansGrille(grille, from.x, from.y) || !caseDansGrille(grille, to.x, to.y);
-  if (passeLeBord && trajet.some((t) => obstacleDistant(t) &&
-      !caseDansGrille(grille, t.x, t.y) && tileBlocksSight(scene, t.x, t.y, cat))) {
-    return { blocked: true, cover: 'totale' };
-  }
+  const { arrete, couvertes } = regardSurLaGrille(scene, cat, buildOpaque(scene, cat), from, to, shooterH + oeilDeLaCase(scene, from, cat), hauteursVisees(scene, to, cat));
+  if (arrete) return { blocked: true, cover: 'totale' };
 
-  let cover: CoverClass = 'none';
-  for (const t of trajet) {
-    if (!obstacleDistant(t) && tileBlocksSight(scene, t.x, t.y, cat)) return { blocked: false, cover: 'totale' };
+  let cover: CoverClass = aCouvert(couvertes * LARGEURS_VISEES.length, cat) ? 'totale' : 'none';
+  for (const t of tilesBetween(from, to)) {
+    if (masseHorsGrille(scene, t.x, t.y, cat)) return { blocked: chebyshev(t, to) > 1, cover: 'totale' };
     const terr = tileAt(scene, t.x, t.y, 0, cat);
     if (TERRAIN_COVER[terr]) cover = worst(cover, TERRAIN_COVER[terr]);
     for (const decor of decorsEnCase(scene, t.x, t.y, cat)) {
@@ -332,6 +337,21 @@ export function pointVise(scene: Scene, depuis: Pt, cible: CibleVisee, voit: Los
     .flatMap((c) => plancherLePlusHaut(scene, c.x, c.y, cat) ?? [])
     .sort((a, b) => chebyshev(a, depuis) - chebyshev(b, depuis));
   return pont.find((c) => voit(depuis, c)) ?? pont[0] ?? cible.pos!;
+}
+
+/**
+ * Distance de COMBAT, dans l'unité du plan, entre deux corps, combattants ou objets posés : `ecartDesCorps` au déplacement libre, sinon Chebyshev d'empreinte et séparation verticale
+ * (`verticalTiles` sur la hauteur du point que chacun vise de l'autre, `pointVise`, à l'échelle `sceneMetresPerTile` de
+ * `scene`) ; `Infinity` si l'un n'est pas posé. Mesure de la PORTÉE. LDB 15 l.12.
+ */
+export function distanceDeCombat(scene: Scene | null, a: CibleVisee, b: CibleVisee, cat: Catalogue = catalogueDuProcessus()): number {
+  if (!a.pos || !b.pos) return Infinity;
+  if (scene?.deplacement === 'libre') return ecartDesCorps(scene, { ...a, pos: a.pos }, { ...b, pos: b.pos }, cat);
+  const horizontal = footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
+  const hauteurVisee = (depuis: Pt, cible: CibleVisee) =>
+    (scene ? pointVise(scene, depuis, cible, (de, vers) => losClear(scene, de, vers, [], cat), cat) : cible.pos!).h ?? 0;
+  const vertical = verticalTiles(hauteurVisee(b.pos, a), hauteurVisee(a.pos, b), sceneMetresPerTile(scene));
+  return Math.max(horizontal, vertical);
 }
 
 /** La Ligne de Vue de `depuis` vers `cible` est-elle dégagée au point qu'il en vise (`pointVise`) ? */

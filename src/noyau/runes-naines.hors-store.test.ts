@@ -226,7 +226,7 @@ describe('les runes d’une armure en gromril', () => {
 
 describe.each(['4e', '5e'] as const)('le geste de mêlée sous une rune, cœur %s', (coeur) => {
   const sous = catalogueAvec({}, { regles: {}, coeur });
-  const ctx = (location?: HitLocation): OpsCtx => ({ catalogue: sous, auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([], { ensuite: 5 }), ...(location ? { location } : {}) });
+  const ctx = (location?: HitLocation): OpsCtx => ({ catalogue: sous, auteurId: null, idNeuf: idsDeTest, ...(location ? { location } : {}) });
   const coup = (a: Combatant, c: Combatant, jets: number[], defense: 'aucune' | 'parade' | 'esquive' = 'aucune', location: HitLocation = 'corps'): AttackResult =>
     resolveMelee(a, c, a.weapons[0], desEnSuite(jets, { ensuite: 50 }), { defense, location }, sous);
   const arme = (id: string, rune?: string, n = 1, reste: Partial<Combatant> = {}): Combatant => porteur(grave(id, rune, n), reste);

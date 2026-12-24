@@ -39,7 +39,7 @@ function lutte(tenant: 'H' | 'E', membre?: string): { H: Combatant; E: Combatant
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const [a, b] = tenant === 'H' ? [H, E] : [E, H];
   empoigner(a, b, membre);
-  projeterLesEtats(b, [...b.conditions.filter((c) => c.id !== 'empetre'), { id: 'empetre', value: 1, sourceId: a.id }]);
+  projeterLesEtats(b, [...b.conditions.filter((c) => c.id !== 'empetre'), { id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: a.id } }] }]);
   poserLElan(H, 0); poserLElan(E, 0);
   banc.setState({ battle: { ...g().battle! } });
   return { H, E };

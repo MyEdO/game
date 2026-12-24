@@ -58,19 +58,16 @@ export function interditALEspece(porteur: Pick<Combatant, 'species'>, quoi: 'ski
     || (entreeDe('species', porteur.species, cat)?.interdits?.[dataset].some((r) => refCouvre(r, ref)) ?? false);
 }
 
-/** Ce qui ferme au porteur l'offre et l'achat du Talent, ou `null` : son espèce (`interditALEspece`), l'identité d'emprunt `spec` déjà prise, que
- *  chaque Niveau désigne autre (`TalentData.identite`), puis le Maxi atteint (`talentMaxById`). Ce qu'il tient déjà lui reste. LDB 10 l.18, l.570 ; DPG 21 l.37 */
+/** Ce qui ferme au porteur l'offre et l'achat du Talent, ou `null` : son espèce (`interditALEspece`), puis le Maxi atteint (`talentMaxById`). Ce qu'il tient déjà lui reste. LDB 10 l.18, l.570 ; DPG 21 l.37 */
 export function talentFerme(
   hero: PorteurDeTalents,
   talentId: string,
   spec: string | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): 'interditALEspece' | 'talentMax' | null {
-  const entree = entreeDe('talents', talentId, cat);
   if (interditALEspece(hero, 'talent', { id: talentId, spec }, cat)) return 'interditALEspece';
-  if (entree?.identite && hero.talents?.some(estLInstanceDe({ id: talentId, spec }))) return 'talentMax';
   const max = talentMaxById(hero, talentId, spec, cat);
-  const tenues = parSpecialisation(entree?.max) && spec !== undefined
+  const tenues = parSpecialisation(entreeDe('talents', talentId, cat)?.max) && spec !== undefined
     ? prises(hero, talentId, (t) => memeSpecialisation(t.spec, spec))
     : talentAcquisitions(hero, talentId, spec, cat);
   return max != null && tenues >= max ? 'talentMax' : null;

@@ -60,11 +60,14 @@ export const ouvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   qualites: { label: 'Qualités visées', hint: 'Comptées dans l’ordre de la liste' },
 }), admission('l’ouvrage d’une Activité : seule `activities.json` le déclare'));
 
-/** Le Test étendu d'une Activité : les DR requis par Étape et ce que l'achèvement applique à l'auteur du jet qui atteint la
- *  cible, ou l'ouvrage à faire. LDB 12 l.170-185 ; EDOC 08 l.161 ; LDB 23 l.74-102 */
+/** Le Test étendu d'une Activité : les DR requis par Étape, ou une réussite à chacune (`reussiteParEtape`), et ce que
+ *  l'achèvement applique à l'auteur du jet qui atteint la cible, ou l'ouvrage à faire. LDB 12 l.170-185 ; EDOC 08 l.161 ;
+ *  LSS 36 l.31 ; LDB 23 l.74-102 */
 export const testEtenduDActiviteSchema = z.union([
-  structureDuDomaine(nommerChamps(z.strictObject({ drPerStage: z.number(), acheve: executeesDe().optional() }), {
+  structureDuDomaine(nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(), acheve: executeesDe().optional() })
+    .refine((e) => (e.drPerStage === undefined) !== (e.reussiteParEtape === undefined), { error: 'Un Test étendu d’Étape compte ses DR ou une réussite par Étape, l’un des deux.' }), {
     drPerStage: { label: 'DR par étape' },
+    reussiteParEtape: { label: 'une réussite à chaque Étape' },
     acheve: { label: 'à l’achèvement' },
   }), admission('le Test étendu par Étape : seule une Activité de voyage le déclare')),
   structureDuDomaine(nommerChamps(z.strictObject({ ouvrage: ouvrageSchema }), { ouvrage: { label: 'Ouvrage' } }),

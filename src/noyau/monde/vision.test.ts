@@ -343,6 +343,24 @@ describe('combatantLights — la source PORTÉE suit son porteur : son ÉTAGE et
   });
 });
 
+describe('computeLightField — la flamme éclaire à sa hauteur et à son étage (#5843)', () => {
+  const eclaire = (s: Scene, z = 0) => [...computeLightField(s, 0, [{ pos: { x: 0, y: 0 }, z, radiusTiles: 5 }], undefined, undefined, CAT).sourceLit!].sort();
+  const relief = (hauteurs: number[]): Scene => ({ ...emptyScene('relief', hauteurs.length, 1, CAT), layers: [{ z: 0, tiles: hauteurs.map(() => 'plancher'), height: hauteurs }] });
+
+  it('au sol, une butte s’éclaire et laisse dans l’ombre ce qui est derrière elle ; un seuil n’arrête rien', () => {
+    expect(eclaire(relief([0, 0, 3, 0, 0]))).toEqual(['0,0,0', '1,0,0', '2,0,0']);
+    expect(eclaire(relief([0, 0, 0.2, 0, 0]))).toEqual(['0,0,0', '1,0,0', '2,0,0', '3,0,0', '4,0,0']);
+  });
+
+  it('à l’étage, un mur de l’étage arrête la lampe ; un mur du rez ne l’arrête pas', () => {
+    const etage = (z: number): Scene => ({ ...scene(4, 1, {}, [{ x: 1, y: 0, side: 'E', z }]), layers: [
+      { z: 0, tiles: new Array(4).fill('plancher') }, { z: 1, tiles: new Array(4).fill('plancher'), height: new Array(4).fill(METRES_PER_LEVEL) },
+    ] });
+    expect(eclaire(etage(1), 1)).toEqual(['0,0,1', '1,0,1']);
+    expect(eclaire(etage(0), 1)).toEqual(['0,0,1', '1,0,1', '2,0,1', '3,0,1']);
+  });
+});
+
 describe('computeLightField — ambiance plancher + halo de source', () => {
   it('l\'ambiant est le plancher partout', () => {
     const f = computeLightField(scene(5, 1), 0.3, [], undefined, undefined, CAT);

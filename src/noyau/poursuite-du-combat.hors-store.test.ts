@@ -22,7 +22,7 @@ import { engage } from './creation/engagement.testkit';
 import { inBattleId } from './monde/combatants';
 import { mouvementDeCourse, mouvementPar } from './coureurs';
 import { adversaireDeCourse } from './pursuit.testkit';
-import { distanceDeCombat } from './monde/footprint';
+import { distanceDeCombat } from './monde/lineOfSight';
 import type { CascadeStep } from './pendings';
 import { offrirDeRenoncerAuCoup } from './poursuiteDuCombat';
 import { courseEnPointsOf } from './poursuiteComplexe';
@@ -221,7 +221,7 @@ describe('mettre l’adversaire en fuite offre sa poursuite', () => {
 
   it('la rencontre du tour garde ceux qui l’ont fuie, que son rapport rend au monde (MyEdO/game#7467)', () => {
     const banc = rencontre(['h1']);
-    banc.setState({ tourDeCampagne: { numero: 1, rencontres: [{ route: 'r', minute: 0, camps: [[], []], fait: 0 }] } } as never);
+    banc.setState({ tourDeCampagne: { numero: 1, trajets: {}, rencontres: [{ route: 'r', minute: 0, camps: [[], []], fait: 0 }] } } as never);
     mettreEnFuite(banc);
     jouer(banc, ['laisserPartir']);
     const [jouee] = banc.getState().tourDeCampagne!.rencontres;

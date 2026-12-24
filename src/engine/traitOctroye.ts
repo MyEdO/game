@@ -6,12 +6,12 @@
 import type { Combatant, EffectSource } from './types';
 import type { GameOp } from './ops';
 import { indiceSurLeProfil, slBonus, type DrsDuCtx } from './formule';
-import { traitsDuPorteur, traitsSansTirage, type TraitInstance } from './statEntry';
+import { traitsSansTirage, type TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { TableDeCibles } from '../data/schemas/grammaire/mecanique';
+import type { TableDeCibles } from '../data/schemas/grammaire/valeurs';
 import type { ChoixDOp } from './opAChoix';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 import { groupMatch, groupesDe } from './groups';
@@ -59,21 +59,21 @@ function posesOctroyees(o: OctroiPose, porteur: Combatant, cibles: readonly stri
 /**
  * Les instances qu'accorde un Trait octroyé à `porteur`, chacune à la provenance `src` : l'Indice formulé se
  * lit sur le `lanceur` (LDB 47 l.441), plus `indicePerSL` au DR `sl` (LDB 47 l.420) ; chaque Cible déjà tirée
- * (`cibles`, une par table de `tablesDuTirage`) donne une instance (EDOC 12 l.217, l.241) ; `fourchette` rend
- * celle d'une pose pour le porteur (`traitsDuPorteur`). SEULE résolution d'un Trait octroyé.
+ * (`cibles`, une par table de `tablesDuTirage`) donne une instance (EDOC 12 l.217, l.241), aucun dé ne se tirant ici
+ * (`traitsSansTirage`). SEULE résolution d'un Trait octroyé.
  */
 export function traitsOctroyes(
   o: OctroiPose,
-  { lanceur, porteur, cibles, fourchette, src, ...drs }: { lanceur: Combatant; porteur: Combatant; cibles: readonly string[]; fourchette: Parameters<typeof traitsDuPorteur>[2]; src?: EffectSource } & DrsDuCtx,
+  { lanceur, porteur, cibles, src, ...drs }: { lanceur: Combatant; porteur: Combatant; cibles: readonly string[]; src?: EffectSource } & DrsDuCtx,
   cat: Catalogue = catalogueDuProcessus(),
 ): TraitInstance[] {
-  return traitsDuPorteur(posesOctroyees(o, porteur, cibles, drs, cat), { id: porteur.id, indice: indiceSurLeProfil(lanceur, cat) }, fourchette, porteur.traits, { src });
+  return traitsSansTirage(posesOctroyees(o, porteur, cibles, drs, cat), { id: porteur.id, indice: indiceSurLeProfil(lanceur, cat) }, cat, { src, dejaPortes: porteur.traits });
 }
 
 /** Les instances qu'un passif `src` de `porteur` lui confère, sans dé : ni table de Cibles, ni fourchette
  *  (`traitsSansTirage`). ADE II 04 l.482 */
 export function traitsConferes(o: OctroiPose, porteur: Combatant, src: EffectSource, cat: Catalogue): TraitInstance[] {
   if (o.cible) throw new Error(`« ${src.id} » : le Trait d'un passif ne tire pas sa Cible.`);
-  return traitsSansTirage(posesOctroyees(o, porteur, [], {}, cat), { id: porteur.id, indice: indiceSurLeProfil(porteur, cat) }, src, cat)
+  return traitsSansTirage(posesOctroyees(o, porteur, [], {}, cat), { id: porteur.id, indice: indiceSurLeProfil(porteur, cat) }, cat, { src })
     .map((t) => (o.sAjoute ? { ...t, sAjoute: true } : t));
 }

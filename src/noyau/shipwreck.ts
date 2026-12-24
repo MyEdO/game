@@ -15,7 +15,8 @@ import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { startCascade } from './cascade';
-import { rollSansPilote, rollStep } from './rollSeam';
+import { rollStep } from './rollSeam';
+import { rollSansPilote } from './testSansFenetre';
 import { humanControlled } from './netOwnership';
 import { EMBARK_CHILD_NATURES } from '../engine/possession';
 import { detruireLaPossession, perdreLeNavireDeCampagne } from './possessionsFlow';
@@ -101,7 +102,7 @@ function sombrerAvecLeNavire(get: Get, set: Set): Applique {
   const coque = navireVise(get())?.coque;
   if (!coque || hasCondition(coque, ETATS_HORS_DE_COMBAT.vehicule, get().catalogue)) return [];
   return appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'condition', id: { id: ETATS_HORS_DE_COMBAT.vehicule }, value: 1 }] }, {
-    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: t('wreck.title'),
+    idNeuf: get().forgerUnId, auteurId: null, label: t('wreck.title'),
   });
 }
 
@@ -155,7 +156,6 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   if (!swimmerIds.length) { emitShipwreckLines(get, finishShipwreck(get, set, naufrage, [], diff)); return; }
 
   const swimmers = swimmerIds.map((id) => get().party.find((h) => h.id === id)!);
-  const rng = battleRng();
 
   // Repli AUCUN pilote humain à bord (IA/rafale/cadence auto) : résolution inline VISIBLE (patron
   // `corruptionFlow` — un pilote humain remonte en modale, sinon on résout et on journalise).
@@ -166,39 +166,34 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
       // Aucune rangée nulle part sur ce chemin (repli sans pilote humain, aucune cascade démarrée) —
       // le journal est la SEULE surface.
       const value = testValue(h, SUJET_NATATION, undefined, cat);
-      const tr = rollSansPilote(get, h, NATATION, value, diff, rng);
-      lines.push({
-        sorte: 'jet', camp: campDuJet(nomDe(h), { teste: NATATION, difficulte: diff }, tr), reussi: tr.success,
-        contexte: { id: 'naufrage' },
-      });
-      nages.push({ id: h.id, roll: tr.roll, target: tr.target, sl: tr.sl, success: tr.success });
-      if (tr.success) rentrerDansLaRencontre(h); else constaterDeces(h, { genre: 'noyade' }, null, lines);
+      lines.push(...rollSansPilote(get, h, NATATION, value, diff, battleRng(), (tr) => {
+        const suite: Applique = [{
+          sorte: 'jet', camp: campDuJet(nomDe(h), { teste: NATATION, difficulte: diff }, tr), reussi: tr.success,
+          contexte: { id: 'naufrage' },
+        }];
+        nages.push({ id: h.id, roll: tr.roll, target: tr.target, sl: tr.sl, success: tr.success });
+        if (tr.success) rentrerDansLaRencontre(h); else constaterDeces(h, { genre: 'noyade' }, null, suite);
+        return suite;
+      }));
     }
     set({ party: [...get().party] });
     emitShipwreckLines(get, [...lines, ...finishShipwreck(get, set, naufrage, nages, diff)]);
     return;
   }
 
-  // Cascade influençable : une étape de Natation par nageur conscient. Le héros qu'aucun siège ne
-  // pilote voit son jet PRÉ-ROULÉ (même formule) et son étape est une lecture — c'est le jet POSÉ +
-  // la non-surface du porteur qui la rendent passive au socle (`rollFlowFactory.passive`), jamais un
-  // drapeau d'étape. La clôture (dernière nage validée) exécute `finishShipwreck` —
+  // Cascade influençable : une étape de Natation par nageur conscient ; le socle tire celle du héros qu'aucun siège ne
+  // pilote (`cascade.tirageSansSiege`). La clôture (dernière étape validée) exécute `finishShipwreck` —
   // `purpose:'test'` : aucun crochet dédié requis dans le store (générique, `dispatchCascadeDone`
   // n'a rien à router).
   const meta = { ...(shore ? { lieu: shore.id } : {}), navire: navire.nom, inconscients };
-  const steps: CascadeStep[] = swimmers.map((h) => {
-    const value = testValue(h, SUJET_NATATION, undefined, cat);
-    const human = pilotes.has(h.id);
-    const result = human ? null : (() => { const t = rollSansPilote(get, h, NATATION, value, diff, rng); return { roll: t.roll, target: t.target, sl: t.sl, success: t.success }; })();
-    return {
-      id: `shipwreck-${h.id}`, kind: 'naufrageNatation', actorId: h.id, icon: 'nautique/natation',
-      label: t('step.natation'), rollLabel: refLabel('skills', SUJET_NATATION.skill, undefined, cat), difficulty: diff, teste: structuredClone(NATATION), // #2097
-      ...rollStep({ actor: h, test: SUJET_NATATION, difficulty: diff }, cat),
-      stake,
-      result,
-      meta,
-    };
-  });
+  const steps: CascadeStep[] = swimmers.map((h) => ({
+    id: `shipwreck-${h.id}`, kind: 'naufrageNatation', actorId: h.id, icon: 'nautique/natation',
+    label: t('step.natation'), rollLabel: refLabel('skills', SUJET_NATATION.skill, undefined, cat), difficulty: diff, teste: structuredClone(NATATION), // #2097
+    ...rollStep({ actor: h, test: SUJET_NATATION, difficulty: diff }, cat),
+    stake,
+    result: null,
+    meta,
+  }));
   startCascade(get, set, { title: t('wreck.title'), icon: 'nautique/natation', purpose: 'test', steps });
 }
 

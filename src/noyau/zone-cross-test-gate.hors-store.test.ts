@@ -88,7 +88,7 @@ describe('#500 — BattleZone.crossTest : Forêt d’épines (LDB 48 l.749)', ()
     expect(hasCondition(H, COND.hemorragique)).toBe(true);
     expect(hasCondition(H, COND.empetre)).toBe(true);
     const empetre = H.conditions.find((c) => c.id === COND.empetre)!;
-    expect(empetre.escapeStrength).toBe(caster.characteristics['force-mentale']); // FM 60 (charOf, pas bonusOf)
+    expect(empetre.pionsLies?.[0].entrave?.escapeStrength).toBe(caster.characteristics['force-mentale']); // FM 60 (charOf, pas bonusOf)
   });
 
   it('héros manuel, Test RÉUSSI : aucun État (onCross sauté)', () => {
@@ -145,7 +145,7 @@ describe('#500 — BattleZone.crossTest : Forêt d’épines (LDB 48 l.749)', ()
     banc.getState().jetValider('cascade');
     const H = banc.getState().battle!.combatants.find((c) => c.id === hero.id)!;
     const empetre = H.conditions.find((c) => c.id === COND.empetre)!;
-    expect(empetre.escapeStrength).toBe(caster.characteristics['force-mentale']); // SA FM (60), pas celle du traverseur
+    expect(empetre.pionsLies?.[0].entrave?.escapeStrength).toBe(caster.characteristics['force-mentale']); // SA FM (60), pas celle du traverseur
     expect(stacks(H, COND.empetre)).toBeGreaterThan(0);
   });
 });

@@ -8,12 +8,15 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  draineCascade,
+  tomberLesDes,
+} from './cascade.testkit';
 import { franchirLeTour, openRoundEndCascade } from './combatFlow';
 import { testScene } from '../scenes/test-fixture';
 import { imposerLesD100 } from './battleRng.testkit';
 import { seedBattleRng } from './battleRng';
-import { desDuTest } from '../engine/dice.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
@@ -132,6 +135,7 @@ describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opér
     g().jetLancer('soins');
     g().jetImposerLeResultat('chirurgie', de(garanti(g().pendingSurgery?.target, mode, 'cible de la passe')));
     g().jetValider('chirurgie');
+    tomberLesDes(g);
   }
 
   it('cœur 4e, passe à −2 DR, cible 7 : l’entrée de la passe, sans le DR que la rangée montre', () => {
@@ -168,7 +172,7 @@ describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avan
     const { heros, ennemi } = combatContreUnEnnemi(cat);
     heros.skills = [...heros.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }];
     const sort = { spellId: 'sort-de-la-fixture-6921', ni: 3, casterId: ennemi.id, label: 'Sort de la fixture' };
-    applyOps(ennemi, [{ op: 'atExpiry', flow: EXTENUE }], { auteurId: null, label: sort.label, rng: desDuTest, idNeuf: idsDeTest, defaultDurationRounds: 9, sourceSpell: sort });
+    applyOps(ennemi, [{ op: 'atExpiry', flow: EXTENUE }], { auteurId: null, label: sort.label, idNeuf: idsDeTest, defaultDurationRounds: 9, sourceSpell: sort });
     let rounds = 0;
     /** Un Round de dissipation au DR `dr` du dé, le Round précédent franchi ; rend les entrées du journal de combat qu'il écrit. */
     const round = (dr: number): EntreeDuJournal[] => {
@@ -196,7 +200,7 @@ describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avan
   it('C4f : la Dissipation atteinte dit la fin de l’effet de chaque porteur, avant son atteinte (#6926)', () => {
     const { sort, round } = dissipation(catalogue({ regles: {} }));
     const [heros, ennemi] = ['heros', 'ennemi'].map((kind) => g().battle!.combatants.find((c) => c.kind === kind)!);
-    applyOps(heros, [{ op: 'charMod', characteristic: 'agilite', mod: 5 }], { auteurId: null, label: sort.label, rng: desDuTest, idNeuf: idsDeTest, defaultDurationRounds: 9, sourceSpell: sort });
+    applyOps(heros, [{ op: 'charMod', characteristic: 'agilite', mod: 5 }], { auteurId: null, label: sort.label, idNeuf: idsDeTest, defaultDurationRounds: 9, sourceSpell: sort });
     const [ordre1, ordre2] = g().battle!.combatants.filter((c) => c === heros || c === ennemi);
     round(2);
     const fins = round(1).filter((e) => e.sorte === 'etendu' || estUneFinDEffet(e));
@@ -479,6 +483,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
         tests: [{ skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire' }],
         extended: { drPerStage: 2, ...(acheve ? { acheve: [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }] } : {}) }, stageOutcome: 'mapMade',
       }],
+      'profils-de-voyage.json': fond['profils-de-voyage.json'].map((p) => ({ ...p, activites: undefined })),
     }));
     const cartographe = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({

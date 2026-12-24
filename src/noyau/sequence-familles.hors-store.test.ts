@@ -158,7 +158,7 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
     setRule('combat-aa-avantage-groupe', true);
     const h = banc.getState().party[0];
     const battle = { combatants: [h], advantagePools: { allies: 0, adversaires: 0 }, log: [] };
-    const get = (() => ({ battle, party: [h] })) as never;
+    const get = (() => ({ ...banc.getState(), battle, party: [h] })) as never;
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { rounds: { winner: [{ op: 'gainAdvantage', amount: 2 }] } }, chargeUtile: { lices: [], passes: [] } } as never;
     sequenceRoundOps(get, banc.setState, seq, 1, { vainqueurs: [h.id] });
     expect(battle.advantagePools).toEqual({ allies: 2, adversaires: 0 });
@@ -167,7 +167,7 @@ describe('Famille (4)+(6) — le socle DÉCLENCHE les ops de manche, et s’arr�
 
   it('les effets par manche jouent au nom de l’entité de la séquence : le tour qu’ils font perdre la nomme (#5876)', () => {
     const h = banc.getState().party[0];
-    const get = (() => ({ battle: null, party: [h], scene: null })) as never;
+    const get = (() => ({ ...banc.getState(), battle: null, party: [h], scene: null })) as never;
     const source = tavernParams({ id: 'jeu-de-la-fixture-5876', roundOps: { winner: [{ op: 'loseTurn', what: 'action' }], attrition: [{ op: 'loseTurn', what: 'movement' }], attritionEvery: 1 } } as never).source;
     expect(source).toEqual({ kind: 'jeuDeTaverne', id: 'jeu-de-la-fixture-5876' });
     const seq = { definition: JOUTE, manche: 1, cumuls: {}, parametres: { source, rounds: { winner: [{ op: 'loseTurn', what: 'action' }], attrition: [{ op: 'loseTurn', what: 'movement' }], attritionEvery: 1 } }, chargeUtile: { lices: [], passes: [] } } as never;
