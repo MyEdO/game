@@ -20,6 +20,7 @@ import {
 import { COLONIE, RELAIS_DU_COMPTOIR } from '../cote';
 import { garanti } from '../../../src/lib/garanti';
 import { cycle } from '../cycle';
+import { coucherUnMarcheur } from '../../../src/noyau/marcheurTombe.testkit';
 import { immobilises, pilote, premierePartie } from '../pilote.testkit';
 import { ouvrir, ouvrirLInterlude } from '../partie';
 import { jouerLeCombat } from '../../../src/hote/combat';
@@ -95,7 +96,7 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
 }, 60_000);
 
 it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se réveille', () => {
-  const { o } = premierePartie(immobilises);
+  const { o } = premierePartie(immobilises(coucherUnMarcheur));
   const { passer, choisir } = pilote(o);
   try {
     const halte = cycle(o);
@@ -116,7 +117,7 @@ it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se 
 }, 60_000);
 
 it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagnie sans la recréer', () => {
-  const { o } = premierePartie(immobilises);
+  const { o } = premierePartie(immobilises(coucherUnMarcheur));
   const { passer, choisir } = pilote(o);
   try {
     const ids = o.partie.etat().party.map((h) => h.id);
@@ -329,10 +330,10 @@ function achatDuBois(o: PartieDeLHote) {
   return achat?.type === 'bouton' ? achat : undefined;
 }
 
-/** Une fouille, puis le marché de Swamp Town, où le bois est à vendre. */
+/** Le marché de Swamp Town, où le bois est à vendre. */
 function auMarcheDuBois(o: PartieDeLHote): boolean {
   const { passer, choisir, agir } = pilote(o);
-  for (const id of ['pyramides-des-lianes', 'entrerAuSite', 'fouille/', 'quitterLeSite', 'swamp-town']) choisir(id);
+  choisir('swamp-town');
   passer();
   // Le financement ici isole l'achat d'une vente préalable.
   agir(o.partie.jouerLeFlowDeScene({ label: 'Avance du marchand', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 100 })]) }));

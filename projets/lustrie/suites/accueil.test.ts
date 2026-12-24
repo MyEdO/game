@@ -10,6 +10,7 @@ import { flowFromEffects } from '../../../src/noyau';
 import { apres, cycle } from '../cycle';
 import { demarrer } from '../page';
 import { garder, JEU, reprendre } from '../partie';
+import { coucherUnMarcheur } from '../../../src/noyau/marcheurTombe.testkit';
 import { immobilises, premierePartie } from '../pilote.testkit';
 
 const regles = () => [...document.querySelectorAll<HTMLElement>('[data-colonie="coeur"]')].map((b) => [b.dataset.coeur, b.classList.contains('armee')]);
@@ -151,7 +152,7 @@ describe('l’accueil de la colonie de Lustrie', () => {
   });
 
   it('une compagnie à terre sur la route : la fenêtre dit la déroute et sa suite, « Continuer » la ramène au comptoir', () => {
-    const { o: partie } = premierePartie(immobilises);
+    const { o: partie } = premierePartie(immobilises(coucherUnMarcheur));
     partie.partie.jouerLeFlowDeScene({ flow: flowFromEffects([
       { type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] },
       { type: 'setTime', hour: (Math.floor(partie.partie.etat().gameTime / 60) + 1) % 24 },

@@ -120,6 +120,10 @@ describe('les affaires du tour à l’hôte texte (MyEdO/game#7230)', () => {
       jouerUnGeste(r, geste('entrerAuSite'));
       fermerLesFenetres(r);
       expect(() => jouerUnGeste(r, geste(RENDRE_LA_VISITE)), 'le site ouvert').toThrow(t('hote.refus.visiteEnCours'));
+      const compagnon = r.partie.etat().party.find((h) => h.id !== 'r1')!;
+      const avant = [r.gestes.length, r.journal.length, r.reprises.length];
+      expect(() => jouerUnGeste(r, geste('fouillerLeSite', compagnon.id, FOUILLES.sansTest)), 'un membre de l’IA, en cadence auto').toThrow(t('refus.tenueParLIA', { compagnie: 'Employeurs' }));
+      expect([r.gestes.length, r.journal.length, r.reprises.length], 'le geste refusé ne s’écrit pas').toEqual(avant);
       seRejoue(r);
       jouerUnGeste(r, geste('fouillerLeSite', 'r1', FOUILLES.sansTest));
       fermerLesFenetres(r);

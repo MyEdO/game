@@ -36,7 +36,7 @@ const carte: WorldMap = {
 };
 
 function preparerVoyage(options: {
-  fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean; plaies?: boolean; egratigne?: boolean; campeurIA?: boolean; offert?: boolean; saigne?: boolean; betes?: Possession[];
+  fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean; plaies?: boolean; egratigne?: boolean; campeurIA?: boolean; offert?: boolean; betes?: Possession[];
 }) {
   const fond = livreDe(avecLesProfils(catalogueDuBanc()));
   const livre = options.offert ? { ...fond, 'activities.json': fond['activities.json']!.map((a) => (a.id === 'monter-camp' ? { ...a, camp: { drOffert: 1, soinPar: { id: 'guerison' } } } : a)) } : fond;
@@ -53,7 +53,6 @@ function preparerVoyage(options: {
   });
   if (options.egratigne) marcheur.wounds = { ...marcheur.wounds, current: marcheur.wounds.max - 1 };
   if (options.fatigue) poserLEtat(marcheur, 'extenue', 1, catalogueDuProcessus());
-  if (options.saigne) poserLEtat(marcheur, 'hemorragique', 2, catalogueDuProcessus(), { auteur: null });
   if (options.malaise) {
     contractDiseaseOnce(marcheur, 'rhume-commun', auxDes(deFixe(5), catalogue), undefined, catalogue);
     syncDerivedConditions(marcheur, catalogue);
@@ -208,11 +207,16 @@ describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
   describe('un camp qui offre 1 DR : un Exténué retiré, un de plus par DR, ou tout le jet de Guérison ; Lustria 83 l.88 ; LSS 36 l.27 ; LDB 09 l.260', () => {
     const valeurs = (get: ReturnType<typeof preparerVoyage>) => (optionDeCamp(get()) as { valeurs: { libelle: string }[] } | undefined)?.valeurs.map((v) => v.libelle);
     const camper = (competence: 'survie-en-exterieur' | 'guerison', d100: number, saigne = false) => {
-      const get = preparerVoyage({ fatigue: !saigne, blessures: true, competence, offert: true, saigne });
+      const get = preparerVoyage({ fatigue: !saigne, blessures: true, competence, offert: true });
       setDesFixes(true);
       onTestFinished(resetDesFixes);
       get().partirEnVoyage('route-du-camp', 'pied', { cadence: 'jourParJour' });
       avanceEtapeCascade(get, () => 42);
+      if (saigne) get().fixerLeGroupe(get().party.map((h) => {
+        const c = structuredClone(h);
+        if (c.id === 'marcheur') poserLEtat(c, 'hemorragique', 2, get().catalogue, { auteur: null });
+        return c;
+      }));
       avanceEtapeCascade(get, (_step, row) => (row?.id === 'campeur' ? d100 : undefined));
       return get;
     };
