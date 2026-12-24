@@ -6,7 +6,7 @@ import {
   type Heros,
   type Profil,
 } from './index';
-import { JEU_DU_ROGUELITE, planDuNiveau, porterAuNiveau, porterParLeBudget } from '../noyau';
+import { especeDeLaRecrue, JEU_DU_ROGUELITE, planDuNiveau, porterAuNiveau, porterParLeBudget } from '../noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import {
   brouillonDeLaPartie,
@@ -33,14 +33,19 @@ function poids(profil: string): Record<string, number> {
 /** Les espèces que le tirage peut donner à la recrue de `p`. */
 const especesDe = (p: Profil) => Object.keys(poids(p.id));
 
-/** Les recrues de `p` que le relais d'une partie tire jusqu'à en avoir une de chaque espèce de `especesDe(p)`. */
+/** Les recrues de `p` que le relais d'une partie tire, une de chaque espèce de `especesDe(p)` : chaque graine tire d'abord
+ *  l'espèce seule, et n'engendre sa recrue que si l'espèce est neuve. */
 function recruesDe(p: Profil): Heros[] {
   const voulues = especesDe(p);
   const e = nouvellePartie(p.id.length * 97);
+  const ensemencer = (graine: number) => e.etat.ensemencerLeTirage(graine);
   const parEspece = new Map<string, Heros>();
-  for (let n = 0; n < 1000 && parEspece.size < voulues.length; n++) {
+  for (let n = 0; n < 5000 && parEspece.size < voulues.length; n++) {
+    ensemencer(n);
+    if (parEspece.has(especeDeLaRecrue(e.session.partie, e.contenu.graine, p.id))) continue;
+    ensemencer(n);
     const h = recrue(e, p);
-    if (h.c.species && !parEspece.has(h.c.species)) parEspece.set(h.c.species, h);
+    parEspece.set(h.c.species!, h);
   }
   expect([...parEspece.keys()].sort(), p.id).toEqual([...voulues].sort());
   return [...parEspece.values()];
@@ -112,7 +117,7 @@ describe('recrues : la création 5e du noyau', () => {
     expect(ecarts).toEqual([]);
   }, 60_000);
 
-  it('le nom d’une recrue se tire au sexe tiré de la recrue : son prénom, et le suffixe de son patronyme nain, dans la banque de son sexe. LDB 05 l.621-633', () => {
+  it('le nom d’une recrue se tire au sexe tiré de la recrue : son prénom, et le suffixe de son patronyme nain, dans la banque de son sexe ; le nom de clan suit. LDB 05 l.621-645', () => {
     const ecarts: string[] = [];
     const sexes = new Set<string>();
     for (const [p, recrues] of recruesDesProfils()) {
@@ -125,7 +130,7 @@ describe('recrues : la création 5e du noyau', () => {
         if (!sexe) { ecarts.push(`${p.id} × ${h.c.species} : sans sexe`); continue; }
         sexes.add(sexe);
         if (!prenoms.includes(prenom)) ecarts.push(`${p.id} × ${h.c.species} (${sexe}) : prénom ${prenom}`);
-        if (suffixes && !suffixes.some((s) => reste.join(' ').endsWith(s))) ecarts.push(`${p.id} × ${h.c.species} (${sexe}) : patronyme ${reste.join(' ')}`);
+        if (suffixes && !suffixes.some((s) => banque.clanNames!.some((clan) => reste.join(' ').endsWith(`${s} ${clan}`)))) ecarts.push(`${p.id} × ${h.c.species} (${sexe}) : patronyme ${reste.join(' ')}`);
       }
     }
     expect(ecarts).toEqual([]);

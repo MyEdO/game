@@ -498,6 +498,8 @@ export interface CampaignVessel {
   fouling?: { level: number; lastTestDay?: number };
   /** Coque tenue par une réparation temporaire, jusqu'à la réparation au port (`reparerAuPort`). MDG 13 l.651 */
   reparationTemporaire?: true;
+  /** États que la coque garde jusqu'à son nettoyage à un lieu où elle s'amarre (`MapPlace.amarrage`). SYL 09 l.137 */
+  etatsJusquAuNettoyage?: string[];
   /** Les jauges que le navire tient (`jauges.json`), nées avec lui (`jaugesNeuves`) ; absente, une jauge vaut sa base.
    *  MDG 14 l.141-143 ; MDG 15 l.85 */
   jauges: import('../engine/jauges').JaugesPortees;

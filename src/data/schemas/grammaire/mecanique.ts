@@ -1356,9 +1356,13 @@ const DECLARATIONS_D_OPS = {
     align: chaosAlignSchema.optional(),
     easeSteps: z.number().optional(),
     parade: paradeDeCorruptionSchema.optional(),
+    /** Salzenmund 24 l.28 */
+    surEchec: z.number().int().positive().optional(),
+    /** La mutation que l'échec du Test de seuil impose, à la place des tables. SYL 35 l.97 */
+    mutation: ref('mutation').optional(),
   }).superRefine((o, ctx) => {
     if (o.parade && Object.keys(o).length > 2) ctx.addIssue({ code: 'custom', path: ['parade'], message: '« parade » abrite des gains à venir : elle n’expose à rien et exclut les autres champs.' });
-  }), { op: { label: "opération"  }, level: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, difficulty: { label: "difficulté" }, align: { label: "Puissance du Chaos" }, easeSteps: { label: "crans de facilité" }, parade: { label: "parade des gains", hint: "Le Test que la cible fait à chaque gain de Corruption, et dont la réussite l’annule" } }),
+  }), { op: { label: "opération"  }, level: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, difficulty: { label: "difficulté" }, align: { label: "Puissance du Chaos" }, easeSteps: { label: "crans de facilité" }, surEchec: { label: "Points de Corruption en plus sur un échec" }, mutation: { label: "mutation imposée au seuil" }, parade: { label: "parade des gains", hint: "Le Test que la cible fait à chaque gain de Corruption, et dont la réussite l’annule" } }),
   /** Sans `disease`, le symptôme est octroyé le temps de sa durée (`ActiveEffect.grantedSymptom`) : son entrée ne porte rien
    *  que seule une maladie compte (capacité de maladie, passif visible, cycle à jours actifs). CRB 040 l.7 ; CRB 031 l.92-94 */
   grantSymptom: declarerPayload({
@@ -1581,15 +1585,18 @@ const DECLARATIONS_D_OPS = {
   /** CRB 047 l.41 */
   rabaisDIntermede: nommerChamps(z.strictObject({ op: z.literal('rabaisDIntermede') }), { op: { label: "opération" } }),
   /** `encGarde` : l'Encombrement total que le porteur garde quand il abandonne ses objets les plus lourds
-   *  (`objetsADelester`, `engine/items.ts`). CRB 047 l.69 ; Lustria 83 l.120 */
+   *  (`objetsADelester`, `engine/items.ts`). `encMax` : le tirage ne porte que sur les objets de cet Encombrement au plus.
+   *  CRB 047 l.69 ; Lustria 83 l.120 ; SYL 09 l.143 */
   objetPerdu: nommerChamps(z.strictObject({
     op: z.literal('objetPerdu'),
     tirage: enumNomme({ plusPrecieux: 'le plus précieux', auHasard: 'au hasard', plusLourds: 'les plus lourds', reclames: 'ceux qu’un peuple réclame' }),
     encGarde: z.number().int().min(0).optional(),
+    encMax: z.number().int().min(0).optional(),
     peuple: ref('groupe').optional(),
   }).refine((o) => (o.tirage === 'plusLourds') === (o.encGarde !== undefined), { path: ['encGarde'], message: '`encGarde` va avec le tirage `plusLourds`, et lui seul.' })
+    .refine((o) => o.encMax === undefined || o.tirage === 'auHasard', { path: ['encMax'], message: '`encMax` va avec le tirage `auHasard`, et lui seul.' })
     .refine((o) => (o.tirage === 'reclames') === (o.peuple !== undefined), { path: ['peuple'], message: '`peuple` va avec le tirage `reclames`, et lui seul.' }),
-  { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" }, peuple: { label: "peuple qui réclame" } }),
+  { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" }, encMax: { label: "Encombrement maximal de l’objet" }, peuple: { label: "peuple qui réclame" } }),
   /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`), l'argument de la seule Qualité posé
    *  (`arg`) ou TIRÉ (`cible`, une pose par tirage, comme `grantTrait.cible`) ; ou, sous `auChoix`, celle de cette polarité
    *  que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas. `enMunitions` : sur
@@ -1859,6 +1866,8 @@ const DECLARATIONS_D_OPS = {
    *  LSS 35 l.65 ; LSS 38 l.98-118 */
   perilDuLieu: nommerChamps(z.strictObject({ op: z.literal('perilDuLieu'), acte: acteDeRisqueSchema, plus: z.number().int().min(1).optional() }),
     { op: { label: "opération" }, acte: { label: "acte" }, plus: { label: "score ajouté" } }),
+  /** Le bateau de la descente en cours subit ce péril, survenu. SYL 09 l.137-139 */
+  perilDuBateau: nommerChamps(z.strictObject({ op: z.literal('perilDuBateau'), peril: ref('riverPeril') }), { op: { label: "opération" }, peril: { label: "péril", texte: { regime: "technique" } } }),
   /** Le trajet terrestre en cours prend un jour de retard : l'horloge, l'Exposition et la contagion d'un jour de route.
    *  LDB 51 l.215 */
   jourDeRetard: nommerChamps(z.strictObject({ op: z.literal('jourDeRetard') }), { op: { label: "opération" } }),
@@ -1870,6 +1879,8 @@ const DECLARATIONS_D_OPS = {
   monturePerdue: nommerChamps(z.strictObject({ op: z.literal('monturePerdue') }), { op: { label: "opération" } }),
   /** Le héros visé fait un Test d'Exposition sous la Météo de l'Étape terrestre en cours. EDOC 08 l.90, l.233 ; LDB 18 l.326-334 */
   testDExposition: nommerChamps(z.strictObject({ op: z.literal('testDExposition') }), { op: { label: "opération" } }),
+  /** Le héros visé suffoque sous l'eau tant que l'État `etat` l'y tient, et lutte Round après Round. LDB 18 l.344-346 ; SYL 09 l.145 */
+  noyade: nommerChamps(z.strictObject({ op: z.literal('noyade'), etat: refDEtatSchema }), { op: { label: "opération" }, etat: { label: "État qui retient" } }),
 
   failliteBancaire: nommerChamps(z.strictObject({ op: z.literal('failliteBancaire') }), { op: { label: "opération" } }),
   /** Une Faveur de niveau `level` que sa rangée vaut au héros visé : due AU héros, ou PAR lui (`sens: 'due'`), au lieu
@@ -5016,11 +5027,13 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   activiteDeVoyageSupplementaire: 'Activité de voyage supplémentaire (voyage)',
   embuscadeDeRoute: 'Embuscade de la route (voyage)',
   perilDuLieu: 'Mise en jeu de l’Intégrité du lieu',
+  perilDuBateau: 'Péril du bateau (descente fluviale)',
   jourDeRetard: 'Jour de retard du trajet (voyage)',
   montureEnFuite: 'Monture en fuite (voyage)',
   montureRetrouvee: 'Monture retrouvée (voyage)',
   monturePerdue: 'Monture perdue (voyage)',
   testDExposition: 'Test d’Exposition (voyage)',
+  noyade: 'Noyade, tant qu’un État retient le héros sous l’eau',
   argentParEchelon: 'Somme selon l’Échelon (intermède)',
   reparerUnObjet: 'Objet au choix remis en état ou amélioré (intermède)',
   faveurAcquise: 'Faveur due au héros, ou par lui',
@@ -5492,12 +5505,14 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
       /** Un choix dû : l'une des deux branches se joue, sans « Renoncer » ; une branche `non` qui en est un autre ajoute
        *  ses options à la même fenêtre. VDM 02 l.612, l.505 */
       alternative: z.literal(true).optional(),
+      /** La décision n'appartient qu'au joueur : sans lui pour trancher, la branche `non` se joue. GMB 30 l.131 */
+      auJoueur: z.literal(true).optional(),
       oui: renvoi,
       non: renvoi.optional(),
     }).superRefine((v, ctx) => {
       if (v.chacunParmi) for (const champ of ['cout', 'prix', 'unanime', 'alternative'] as const)
         if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `choix de chacun : \`chacunParmi\` exclut \`${champ}\`.` });
-    }), { kind: { label: "type"  }, cout: { label: "coût" }, prix: { label: "prix" }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, chacunParmi: { label: "à chacun, parmi les Groupes", texte: { regime: "technique" } }, alternative: { label: "une branche est due" }, oui: { label: "oui" }, non: { label: "non" } }), 'flow.choice.invite')),
+    }), { kind: { label: "type"  }, cout: { label: "coût" }, prix: { label: "prix" }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, chacunParmi: { label: "à chacun, parmi les Groupes", texte: { regime: "technique" } }, alternative: { label: "une branche est due" }, auJoueur: { label: "au joueur seul" }, oui: { label: "oui" }, non: { label: "non" } }), 'flow.choice.invite')),
   ] as const;
   // HEPG 30 ; TOS 29
   const parAdversaire = () => variante('Pour chaque adversaire', structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({

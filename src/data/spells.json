@@ -60442,5 +60442,86 @@
       "page": 82,
       "note": "HEPG 37 l.75"
     }
+  },
+  {
+    "id": "carreau-de-la-mort-ardente",
+    "type": "spells",
+    "label": "Carreau de la Mort ardente",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "cn": 4,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rod-of-flaming-death-https-warhammerfantasy-fandom-com-wiki-rodofflamingdeath",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "87f3773cc95f5e21"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "si",
+      "condition": {
+        "kind": "woundsDealt",
+        "op": ">",
+        "value": 0
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "brise"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 111,
+      "note": "Salzenmund 56 l.71"
+    },
+    "family": "arcane",
+    "missile": true,
+    "damage": 4,
+    "maison": "Le livre lance « Carreau » (LDB 47) : ce Sort en garde le NI, la portée et les Dégâts, et y ajoute l’effroi du sceptre. Il ne s’apprend pas."
   }
 ]

@@ -66,6 +66,7 @@ import {
   dailyWaterUpkeep,
   feedFromMeal,
   jourSansSoins,
+  lassitudeDuJour,
   lotPerime,
   noterLeRepas,
   rationsDeCale,
@@ -94,6 +95,7 @@ import {
 import { type CastPenalty, type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { openSequence, rollStep, type LigneMontee } from './rollSeam';
 import { compteurDeSequence } from './cascade';
@@ -427,7 +429,7 @@ const SOURCE_DU_COUVERT = { entite: { kind: 'regle', id: 'statut' } } as const;
 type TestDeNuit = Extract<Parameters<UpkeepDeferTest>[0], { difficulty: Difficulty }>;
 
 /** Un dé d'entretien qui n'est pas un Test : table ou dé nu. */
-type DeDEntretien<S = Exclude<Parameters<UpkeepDeferTest>[0], TestDeNuit>> = S extends { kind: unknown } ? Pick<S, Extract<keyof S, 'kind' | 'tirage' | 'de'>> : never;
+type DeDEntretien<S = Exclude<Parameters<UpkeepDeferTest>[0], TestDeNuit>> = S extends { kind: unknown } ? Pick<S, Extract<keyof S, 'kind' | 'tirage' | 'de' | 'pourcent'>> : never;
 
 /** Un Test de Résistance d'entretien DIFFÉRÉ, prêt à devenir une étape de cascade de nuit, ou un tirage de Localisation
  *  (`tirage`, MSRC 16 l.140 ; LDB 20 l.176). */
@@ -492,6 +494,7 @@ export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepD
   if (spec.kind === 'temps-de-maladie') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'echeance-de-jauge') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'epreuve-de-maladie') return { ...commun, kind: spec.kind, tirage: spec.tirage };
+  if (spec.kind === 'risque-de-maladie') return { ...commun, kind: spec.kind, pourcent: spec.pourcent };
   // MSRC 16 l.140 ; LDB 20 l.176
   if (spec.tirage) return { ...commun, kind: spec.kind, tirage: spec.tirage };
   // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien
@@ -603,6 +606,8 @@ function journeeDuHeros(
     h, service.gardeManger, testValue(h, RESISTANCE, undefined, cat), defer, cat, service.joursEntreLesTestsDeFaim, d,
   );
   const lignes: EntreeDuJournal[] = [...r.log];
+  const lassitude = regle('maladie-mode', cat) !== 'off' ? lassitudeDuJour(h, cat) : undefined;
+  if (lassitude) defer({ kind: 'risque-de-maladie', label: refLabel('maladies', lassitude.maladie, undefined, cat), pourcent: lassitude.chance, meta: { diseaseName: lassitude.maladie.id } });
   // LDB 18 l.340
   const w = dailyWaterUpkeep(
     h, service.hasWater, testValue(h, RESISTANCE, undefined, cat), defer, cat,

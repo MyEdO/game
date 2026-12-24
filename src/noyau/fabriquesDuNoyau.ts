@@ -162,7 +162,7 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aid
   | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'partir' | 'peser' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'proposer' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
-  | 'resoudre' | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer'
+  | 'resoudre' | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer' | 'tirer'
   | 'transmettre' | 'utiliser' | 'verser' | 'voter';
 /** Les actions des verbes de fenêtre, `fenetre<Action>` (`VerbeDeChoix`, `fenetreValider`, `fenetreFermer`). */
 type ActionDeFenetre = 'choisir' | 'valider' | 'fermer';
@@ -176,7 +176,7 @@ type NomDeVerbe = NomPronominal<ActionDuLexique>
 /** Les actions propres à la machinerie (#3605) : une écriture du noyau se nomme dans le lexique des verbes ou par l'une
  *  d'elles, chacune l'action d'un membre de `MachinerieDuNoyau`. Un verbe ne les prend pas. */
 type ActionDeLaMachinerie = ActionDuLexique | 'accorder' | 'ajouter' | 'amorcer' | 'apprendre' | 'charger' | 'declencher'
-  | 'denouer' | 'enfoncer' | 'ensemencer' | 'forger' | 'frapper' | 'interagir' | 'offrir' | 'orienter' | 'reposer' | 'sauter' | 'tirer'
+  | 'denouer' | 'enfoncer' | 'ensemencer' | 'forger' | 'frapper' | 'interagir' | 'offrir' | 'orienter' | 'reposer' | 'sauter'
   | 'virer';
 
 /** Un nom formé sur les actions `A` : `<action>` ou `<action><Complément>`. */
@@ -325,6 +325,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'bas'
   | 'base'
   | 'bataille'
+  | 'bateau'
   | 'batiment'
   | 'battement'
   | 'batterie'
@@ -378,6 +379,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'cauchemar'
   | 'caudale'
   | 'cavalier'
+  | 'certain'
   | 'chacun'
   | 'chaine'
   | 'chance'
@@ -820,6 +822,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'langue'
   | 'le'
   | 'lecture'
+  | 'leger'
   | 'les'
   | 'levee'
   | 'levier'
@@ -839,6 +842,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'lots'
   | 'lourds'
   | 'lumiere'
+  | 'lutte'
   | 'm'
   | 'magie'
   | 'magique'

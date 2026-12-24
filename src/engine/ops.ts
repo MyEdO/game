@@ -966,6 +966,10 @@ export interface PerteHorsCoup {
  *  l'impose, la Puissance du Chaos dont elle vient. ADE3 70 l.47 ; HEPG 48 l.29 */
 export interface SourceDExposition {
   niveau: ExposureLevel;
+  /** Les Points en plus que coûte un échec. Salzenmund 24 l.28 */
+  surEchec?: number;
+  /** La mutation qu'impose l'échec du Test de seuil. SYL 35 l.97 */
+  mutation?: Id<'mutation'>;
   entite?: EffectSource;
   auteurId: string | null;
   align?: ChaosAlign;
@@ -1895,7 +1899,7 @@ function objetsPerdus(c: Combatant, o: Extract<GameOp, { op: 'objetPerdu' }>, li
   if (o.tirage === 'reclames') return (c.items ?? []).filter((it) => griefsDeLObjet(it, cat).some((g) => g.peuple.id === o.peuple?.id));
   if (o.tirage === 'plusLourds') return objetsADelester(c, garanti(o.encGarde, o.tirage, 'Encombrement gardé'), cat);
   if (o.tirage === 'plusPrecieux') return [objetLePlusPrecieux(c, cat)].filter((i) => i !== undefined);
-  const objets = objetsAPrix(c, cat);
+  const objets = objetsAPrix(c, cat, o.encMax);
   return objets.length > 1 ? [objets[lire() - 1]] : objets;
 }
 
@@ -2346,7 +2350,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // LDB 19 l.29 ; VDM 05 l.269
         const niveau = o.level ?? 'mineure';
         if (ctx.onCorruptionExposure) {
-          lines.push(...ctx.onCorruptionExposure(target, { niveau, entite: ctx.source, auteurId: ctx.auteurId, ...(o.align ? { align: o.align } : {}) }, o.nature, o.difficulty));
+          lines.push(...ctx.onCorruptionExposure(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, ...(o.align ? { align: o.align } : {}) }, o.nature, o.difficulty));
           break;
         }
         const level = easeExposure(niveau, corruptionEaseSteps(target));
@@ -3405,11 +3409,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'embuscadeDeRoute':
       case 'poursuiteDeRoute':
       case 'perilDuLieu':
+      case 'perilDuBateau':
       case 'jourDeRetard':
       case 'montureEnFuite':
       case 'montureRetrouvee':
       case 'monturePerdue':
       case 'testDExposition':
+      case 'noyade':
       case 'argentParEchelon':
       case 'faveurAcquise':
       case 'faveurAcquittee':

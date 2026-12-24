@@ -300,7 +300,8 @@ const parDessus = <T>(livre: readonly T[], auteur: readonly T[], meme: (a: T, b:
  *  celle que `a` précise à `b`, imprimée sans elle (LDB 10 l.17). MyEdO/game#5817 */
 const memeEntree = (a: { id: string; spec?: string }, b: { id: string; spec?: string }) => a.id === b.id && (memeSpecialisation(a.spec, b.spec) || b.spec === undefined);
 /** Les Talents d'un profil `livre`, ceux de l'auteur (`SpawnExtras.talents`) posés par-dessus (`parDessus`). */
-const talentsDAuteur = (livre: readonly TalentRef[] | undefined, extras: SpawnExtras | undefined): TalentRef[] => parDessus(livre ?? [], extras?.talents ?? [], memeEntree);
+const talentsDAuteur = (livre: readonly TalentRef[] | undefined, extras: SpawnExtras | undefined): TalentRef[] =>
+  parDessus(livre ?? [], [...(extras?.talents ?? []), ...swapsDe(extras).flatMap((s) => s.ajouteTalents ?? [])], memeEntree);
 /** Le profil `profil` sans `mods`. */
 const ote = (profil: Characteristics, mods: Partial<Record<CharKey, number>>): Characteristics => {
   const out = { ...profil };

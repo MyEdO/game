@@ -309,8 +309,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
 
   it('la bataille contre une bande adverse levée se joue dans l’écran de combat et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
     let mort = '';
-    // La graine 1 : le chef, qui prend le butin, survit à la bataille.
-    const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER + 1, (o) => {
+    // La graine 3 : le chef, qui prend le butin, survit à la bataille.
+    const stockage = stockageDUneBande(3, MEMBRES_POUR_LIVRER + 1, (o) => {
       expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
       const h = o.partie.etat().party[1]!;
       mort = h.id;
@@ -802,7 +802,7 @@ describe('le seul survivant d’une bataille, un homme de main Inconscient (#716
   sousLaCadence('auto');
 
   it('prend la tête de la bande : l’interlude ne le congédie pas, faute de paie, et s’ouvre sur lui', () => {
-    const o = ouvrir(12);
+    const o = ouvrir(1);
     leverLaBande(o, MEMBRES_POUR_LIVRER);
     const party = o.partie.etat().party;
     const seul = party[party.length - 1].id;

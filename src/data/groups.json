@@ -1605,5 +1605,25 @@
       "note": "RM 48 l.103"
     },
     "maison": "Groupe composite (#7495) : les morts-vivants que blesse une arme ordinaire, donc hormis les éthérés. Lecture révisable."
+  },
+  {
+    "id": "middenheimers",
+    "type": "groups",
+    "label": "Middenheimers",
+    "source": {
+      "book": "salzenmund",
+      "page": 111,
+      "note": "Salzenmund 56 l.61"
+    }
+  },
+  {
+    "id": "nordlanders",
+    "type": "groups",
+    "label": "Nordlanders",
+    "source": {
+      "book": "salzenmund",
+      "page": 111,
+      "note": "Salzenmund 56 l.61"
+    }
   }
 ]

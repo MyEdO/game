@@ -1,16 +1,16 @@
 /**
  * Génération de noms de personnage — pur, RNG injecté. Pools : les documents de race (`src/data/races.json`).
- * LDB 05 l.621-633 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382
+ * LDB 05 l.621-645 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Sexe } from '../data/schemas/grammaire/valeurs';
 import type { RNG } from './dice';
 
-/** La banque de noms de la race `race` au sexe `sex` : ses réservoirs dans l'ordre de leurs tirages, et le nom que
+/** La banque de noms d'usage de la race `race` au sexe `sex` : ses réservoirs dans l'ordre de leurs tirages, et le nom que
  *  composent les rangs tombés, un par réservoir, à compter de 1 ; `null` si la race n'a pas de document. LDB 05 l.621-633 ;
  *  NADJ 15 l.55-72 ; ADE II 02 l.325-382 ; TOS 41 l.9-28 */
-export function banqueDeNoms(race: string, sex: Sexe, cat: Catalogue = catalogueDuProcessus()): {
+function banqueDUsage(race: string, sex: Sexe, cat: Catalogue = catalogueDuProcessus()): {
   reservoirs: readonly (readonly string[])[];
   nomAuxRangs: (rangs: readonly number[]) => string;
 } | null {
@@ -40,9 +40,21 @@ export function banqueDeNoms(race: string, sex: Sexe, cat: Catalogue = catalogue
   return banque(' ', prenoms, pool.lastNames);
 }
 
-/** Nom aléatoire tiré à la banque de la race `race` (`banqueDeNoms`), pour le sexe `sex` ; `null` si la race n'a pas de
+/** La banque du nom complet de la race `race` au sexe `sex` : celle d'usage, puis ses noms de clan. LDB 05 l.641-645 ;
+ *  GMI 01 l.3-26 */
+export function banqueDeNoms(race: string, sex: Sexe, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof banqueDUsage> {
+  const usage = banqueDUsage(race, sex, cat);
+  const clans = entreeDe('races', race, cat)?.clanNames;
+  if (!usage || !clans) return usage;
+  return {
+    reservoirs: [...usage.reservoirs, clans],
+    nomAuxRangs: (rangs) => `${usage.nomAuxRangs(rangs.slice(0, -1))} ${clans[rangs[rangs.length - 1] - 1]}`,
+  };
+}
+
+/** Nom d'usage aléatoire tiré à la banque de la race `race` (`banqueDUsage`), pour le sexe `sex` ; `null` si la race n'a pas de
  *  document. */
 export function generateName(race: string, sex: Sexe, rng: RNG, cat: Catalogue = catalogueDuProcessus()): string | null {
-  const banque = banqueDeNoms(race, sex, cat);
+  const banque = banqueDUsage(race, sex, cat);
   return banque && banque.nomAuxRangs(banque.reservoirs.map((r) => rng.int(0, r.length - 1) + 1));
 }

@@ -12840,7 +12840,11 @@
         "semaines": 1
       }
     },
-    "maison": "Le livre laisse au MJ le nombre de Points rendus et l’acte reconnu (LDB 17 l.81) : un acte rend 1 Point, une fois par semaine, comme dans l’exemple du livre (LDB 17 l.83)."
+    "maison": "Le livre laisse au MJ le nombre de Points rendus et l’acte reconnu (LDB 17 l.81) : un acte rend 1 Point, une fois par semaine, comme dans l’exemple du livre (LDB 17 l.83). L’échange d’une Motivation ruineuse s’offre à chacun de ses actes reconnus, là où le livre laisse au MJ de voir si l’action sert les Puissances de la Ruine (GMB 30 l.131).",
+    "acteRuineux": {
+      "determination": 1,
+      "corruption": 1
+    }
   },
   {
     "id": "chasse-a-l-homme",

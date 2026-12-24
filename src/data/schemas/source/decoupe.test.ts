@@ -595,6 +595,11 @@ describe('resoudreFragment — cellules, empreinte, bornes', () => {
     expect(hits[0].sec).toBe('tableau-d-alterations-physiques');
   });
 
+  it('C : `findCells` compte une fois une case répétée à ses rangées voisines, et deux fois deux cases séparées', () => {
+    const c = parseChapitre('# Essais\n\n| D100 | Qui | Quoi |\n|---|---|---|\n| 01 | Un fou | Un témoin |\n| 02 | Un roi | Un témoin |\n| 03 | Un fou | Une clé |\n');
+    expect(['Un témoin', 'Un fou'].map((texte) => findCells(c, normText(texte)).map(({ row }) => row[0]))).toEqual([['01'], ['01', '03']]);
+  });
+
   it('D : empreinte — une adresse juste passe, une adresse falsifiée est refusée', () => {
     const ok = blocs('psy', 'mefiance-cible', 0, 1);
     expect(estErreur(ok)).toBe(false);
