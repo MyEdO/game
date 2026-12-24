@@ -392,9 +392,9 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 - **Un sort ou un effet divin.** (LDB 16 l.92)
 - **En ôtant la cause**, par exemple une charge trop lourde. (LDB 16 l.92)
 
-#### Se fatiguer à la tâche
+#### Se fatiguer à la tâche <!-- option: Se fatiguer à la tâche -->
 
-**Au choix du MJ**, pour un effort épuisant : (LDB 16 l.97)
+**Pour un effort épuisant :** (LDB 16 l.97)
 
 1. **Tiens autant de Rounds** que ton Bonus d'Endurance. (LDB 16 l.97)
 2. **Fais un Test de Résistance.** Raté, prends 1 État Exténué. (LDB 16 l.97)
@@ -814,17 +814,17 @@ Les tableaux de Blessures Critiques (LDB 18) génèrent des États dont le **ret
 
 #### À 0 Blessure
 
-1. **Tu ne perds plus de Blessures**, mais fais un Test de Résistance Intermédiaire (+0) à la fin de chaque Tour. Raté, tu tombes Inconscient. (AA 07 l.5) <!-- remplace: tombe meurt double reveil --> <!-- 4e -->
-2. **Inconscient, lance 1d100 à la fin du Round** : tu meurs si tu fais 10 ou moins par État Hémorragique. Avec trois, c'est 30 ou moins. (AA 07 l.7) <!-- 4e -->
-3. **Un double, si tu survis** : 1 État Hémorragique de moins. (AA 07 l.7) <!-- 4e -->
+1. **Tu ne perds plus de Blessures**, mais fais un Test de Résistance Intermédiaire (+0) à la fin de chaque Tour. Raté, tu tombes Inconscient. (AA 07 l.5) <!-- remplace: tombe meurt double reveil --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+2. **Inconscient, lance 1d100 à la fin du Round** : tu meurs si tu fais 10 ou moins par État Hémorragique. Avec trois, c'est 30 ou moins. (AA 07 l.7) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+3. **Un double, si tu survis** : 1 État Hémorragique de moins. (AA 07 l.7) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
-**Tu ne te réveilles pas** tant qu'il en reste. (AA 07 l.7) <!-- 4e -->
+**Tu ne te réveilles pas** tant qu'il en reste. (AA 07 l.7) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 #### S'en défaire
 
-- **Test de Guérison Accessible (+20)** : réussi, 1 de moins, et 1 de plus par DR. (AA 07 l.9) <!-- remplace: soin priere dernier --> <!-- 4e -->
-- **Un sort ou une prière qui soigne** : 1 de moins par Blessure guérie. (AA 07 l.9) <!-- 4e -->
-- **Le dernier retiré**, prends 1 État Exténué. (AA 07 l.11) <!-- 4e -->
+- **Test de Guérison Accessible (+20)** : réussi, 1 de moins, et 1 de plus par DR. (AA 07 l.9) <!-- remplace: soin priere dernier --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+- **Un sort ou une prière qui soigne** : 1 de moins par Blessure guérie. (AA 07 l.9) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+- **Le dernier retiré**, prends 1 État Exténué. (AA 07 l.11) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 ### Preuves
 

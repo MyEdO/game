@@ -425,7 +425,7 @@ Jeu sans MJ (règle 7) : un héros qui combat dans le camp adverse, mené par l'
 
 **Bien joué, ce changement** rapporte 1 point de Détermination de plus. (GMB 29 l.9) <!-- 4e -->
 
-#### Récupérer › Le tour de table, règle optionnelle
+#### Récupérer › Le tour de table <!-- option: Le tour de table -->
 
 **En fin de séance, au moment des PX**, chacun rappelle sa Motivation, et la table juge si on l'a vue. Le joueur et le MJ tranchent. (GMB 29 l.13) <!-- 4e -->
 
@@ -437,7 +437,7 @@ Jeu sans MJ (règle 7) : un héros qui combat dans le camp adverse, mené par l'
 
 (GMB 29 l.15) <!-- 4e -->
 
-#### Récupérer › Motivations ruineuses, règle optionnelle
+#### Récupérer › Motivations ruineuses <!-- option: Motivations ruineuses -->
 
 **Ton geste suit ta Motivation et sert une Puissance de la Ruine** : le MJ peut t'offrir 1 point de Détermination de plus, contre 1 point de Corruption. Tu es toujours libre de refuser. (GMB 30 l.131) <!-- 4e -->
 

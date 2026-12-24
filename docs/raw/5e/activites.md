@@ -44,7 +44,7 @@ Le même paragraphe recommande de ne pas transformer Events et Endeavours en pet
 
 ### Règle
 
-#### Le déroulé › Dans l'ordre
+#### Le déroulé › Les étapes de l'intermède
 
 1. **Récupère toutes tes Blessures.** (CRB 044 l.19)
 2. **Dépense tes PX.** (CRB 044 l.20)

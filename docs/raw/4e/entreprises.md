@@ -325,7 +325,7 @@ Effets de la table des Événements d'Entreprise sur l'Expansion : perte du dern
 
 ### Règle
 
-#### La faire tourner › Événements
+#### La faire tourner › Événements d'entreprise
 
 Table : effectTables/evenements-d-entreprise
 
@@ -429,7 +429,9 @@ Un personnage qui a pris *Revenus* avec la messagerie a +20 aux Tests pour voyag
 
 **Niveau 3.** Le territoire peut couvrir une grande province : +20 pour y voyager après *Revenus*, +40 si la messagerie se limite à une province, +60 à une ville ou quelques villages. Une boutique, nouvelle source de revenu (Marchandage, Argent 1). Un chariot ou un bateau de plus. (ADE3 10 l.27)
 
-#### La faire tourner › Événements
+#### La faire tourner › Ses événements
+
+À ces jets, ceci prend la place de ce que dit la table des *Événements d'entreprise*. (ADE3 06 l.48, ADE3 09 l.83, ADE3 09 l.87)
 
 **Colis volé.** Des bandits volent un colis important. Le client veut le triple des intérêts actuels, en plus de ceux du créancier, à moins qu'on ne lui rapporte son colis pendant la prochaine aventure. (ADE3 10 l.31) <!-- jet: 55-57 -->
 
@@ -518,7 +520,9 @@ Choisir une spécialité d'Art ou de Métier : +20 à ses Tests dans l'atelier. 
 
 **Niveau 3.** Un autre choix du niveau 2. L'atelier devient une maison de guilde et touche des cotisations (Commandement, Or 1). (ADE3 11 l.25)
 
-#### La faire tourner › Événements
+#### La faire tourner › Ses événements
+
+À ces jets, ceci prend la place de ce que dit la table des *Événements d'entreprise*. (ADE3 06 l.48, ADE3 09 l.83, ADE3 09 l.87)
 
 **Pénurie.** Une matière indispensable manque. Pas de *Revenus* avec l'atelier pendant cet intermède. Si les personnages en trouvent une nouvelle source pendant la prochaine aventure, *Revenus* rapporte le double ensuite. (ADE3 11 l.27) <!-- jet: 55-57 -->
 
@@ -621,7 +625,9 @@ Un personnage qui a mis au moins 1 CO dans le gang peut gagner le Talent *Crimin
 - Une façade légale, qui blanchit l'argent et devient une source de revenu (Marchandage, Argent 1). (ADE3 12 l.27)
 - Une armurerie bien garnie et deux gardes, qui défendent le repaire en l'absence des personnages. (ADE3 12 l.27)
 
-#### La faire tourner › Événements
+#### La faire tourner › Ses événements
+
+À ces jets, ceci prend la place de ce que dit la table des *Événements d'entreprise*. (ADE3 06 l.48, ADE3 09 l.83, ADE3 09 l.87)
 
 **Un gang rival.** Un autre gang empiète sur le territoire. **Céder :** pas de *Revenus* avec le gang pendant cet intermède. **Se battre :** le personnage commence la prochaine aventure *Exténué*, mais avec +20 pour traiter avec les criminels du coin. (ADE3 12 l.35) <!-- jet: 55-57 -->
 
@@ -674,7 +680,7 @@ Accroches et exemple à vendre (repaire des brigands de Kemperbad) : ADE3 12 l.4
 
 ### Règle
 
-#### La faire tourner › Événements
+#### La faire tourner › Ses événements
 
 **Guerre de territoire.** Un gang rival attaque. Elle se joue comme un 55 à 57, ou devient le sujet des prochaines aventures. (ADE3 12 l.53, ADE3 12 l.55, ADE3 12 l.57, ADE3 12 l.59) <!-- jet: 21-23 27-30 70-72 98-100 -->
 
@@ -752,7 +758,9 @@ Sur place, les Tests de Prière adressés à ce dieu ont +20, et la Prière comp
 
 **Niveau 3.** Une cathédrale et un lieu de pèlerinage, avec une voix dans la direction du culte. Les dons passent à Or 2. Des fidèles défendent le temple. Choisir un Miracle du dieu, aux mêmes conditions que la Bénédiction. (ADE3 13 l.27)
 
-#### La faire tourner › Événements
+#### La faire tourner › Ses événements
+
+À ces jets, ceci prend la place de ce que dit la table des *Événements d'entreprise*. (ADE3 06 l.48, ADE3 09 l.83, ADE3 09 l.87)
 
 **Sacrilège.** Un fidèle viole un commandement dans le temple. Au choix : appeler sur lui la punition du dieu, dure ou même mortelle ; ou prendre la faute sur soi, gagner 1 Point de Péché, et avoir +20 aux Tests sociaux envers cette personne pendant la prochaine aventure. (ADE3 13 l.29) <!-- jet: 55-57 -->
 
@@ -893,7 +901,9 @@ Un personnage qui a mis au moins 1 CO dans l'ordre a +20 en Commandement envers 
 
 **Niveau 3.** Une douzaine de chevaliers de plus, et les premiers entrent au cercle intérieur. Un revenu au choix passe à Or 4. Un objet magique rejoint le trésor, et la maison gagne une enceinte. (ADE3 14 l.29)
 
-#### La faire tourner › Événements
+#### La faire tourner › Ses événements
+
+À ces jets, ceci prend la place de ce que dit la table des *Événements d'entreprise*. (ADE3 06 l.48, ADE3 09 l.83, ADE3 09 l.87)
 
 **Appel à la croisade.** Un chevalier part en croisade loin de l'Empire et ne reviendra peut-être pas. Ses exploits peuvent servir la renommée de l'ordre. Sans chevalier du MJ dans l'ordre, rien. (ADE3 14 l.33) <!-- jet: 55-57 -->
 
@@ -1015,7 +1025,9 @@ Un personnage qui commence une aventure à la taverne peut la commencer *ivre mo
 
 **Niveau 3.** Tout le monde y passe, et le personnel rapporte ce qu'il entend. Louer la salle pour une fête devient une source de revenu (Marchandage, Argent 4). Une diligence et son cocher. (ADE3 15 l.25)
 
-#### La faire tourner › Événements
+#### La faire tourner › Ses événements
+
+À ces jets, ceci prend la place de ce que dit la table des *Événements d'entreprise*. (ADE3 06 l.48, ADE3 09 l.83, ADE3 09 l.87)
 
 **La bière augmente.** La bière augmente et il faut la couper. Sans fournisseur moins cher à la fin de la prochaine aventure, le Statut de « Servir à manger et à boire » baisse. (ADE3 15 l.27) <!-- jet: 55-57 -->
 
@@ -1100,7 +1112,9 @@ Un étal couvert qui se démonte, des marchandises, un boulier et une caisse, et
 
 **Niveau 3.** La boutique est au centre d'un marché, dont les emplacements se louent (Marchandage, Argent 5). Les vendeurs rapportent ce qu'ils entendent. Un autre choix du niveau 2, des gardes et des barricades. (ADE3 16 l.27)
 
-#### La faire tourner › Événements
+#### La faire tourner › Ses événements
+
+À ces jets, ceci prend la place de ce que dit la table des *Événements d'entreprise*. (ADE3 06 l.48, ADE3 09 l.83, ADE3 09 l.87)
 
 **Marché fermé.** Le conseil ferme le marché pour un mois. Pas de *Revenus* avec la boutique jusqu'à la prochaine aventure ; à l'intermède d'après, ils rapportent 50 % de plus. (ADE3 16 l.29) <!-- jet: 55-57 -->
 
@@ -1185,7 +1199,9 @@ Pour un personnage qui a mis au moins 6 sous dans le domaine, les bonus et les m
 
 **La liste des biens :** une bibliothèque ; un atelier ; une garde-robe luxueuse et son tailleur ; une écurie de six chevaux de selle harnachés ; deux carrosses, leurs chevaux et leurs cochers ; un hangar à bateaux et un yacht ; une caserne, ses hommes d'armes et leur capitaine. (ADE3 17 l.27)
 
-#### La faire tourner › Événements
+#### La faire tourner › Ses événements
+
+À ces jets, ceci prend la place de ce que dit la table des *Événements d'entreprise*. (ADE3 06 l.48, ADE3 09 l.83, ADE3 09 l.87)
 
 **La charité.** Les plus pauvres du domaine demandent la charité. Donner autant que les intérêts actuels permet d'ignorer les malus dus au Statut jusqu'à la fin de la prochaine aventure. (ADE3 17 l.33) <!-- jet: 55-57 -->
 
@@ -1298,7 +1314,9 @@ Un personnage qui a mis au moins 6 sous dans la troupe choisit : toutes les Comp
 
 **Niveau 3.** La troupe attire des célébrités, nouvelle source de revenu un intermède sur deux (Divertissement, Représentation ou Musicien, Or 2). Au choix : une scène spectaculaire, de plus grandes coulisses, un atelier, ou trois animaux dressés. (ADE3 18 l.27)
 
-#### La faire tourner › Événements
+#### La faire tourner › Ses événements
+
+À ces jets, ceci prend la place de ce que dit la table des *Événements d'entreprise*. (ADE3 06 l.48, ADE3 09 l.83, ADE3 09 l.87)
 
 **Spectacles interdits.** Un seigneur en deuil interdit les spectacles. Gagner de l'argent avec la troupe, c'est braver l'interdit, avec des suites possibles pendant la prochaine aventure. (ADE3 18 l.29) <!-- jet: 55-57 -->
 
@@ -1386,7 +1404,9 @@ Un personnage qui a mis au moins 1 pistole dans la maison a +20 aux Tests de l'A
 
 **Niveau 3.** Une douzaine d'écrivains. Les auteurs célèbres deviennent une source de revenu un intermède sur deux (Art (Écriture), Or 2). Un autre revenu passe à Argent 5. (ADE3 19 l.25)
 
-#### La faire tourner › Événements
+#### La faire tourner › Ses événements
+
+À ces jets, ceci prend la place de ce que dit la table des *Événements d'entreprise*. (ADE3 06 l.48, ADE3 09 l.83, ADE3 09 l.87)
 
 **Publicité scandaleuse.** Une publicité scandalise les lecteurs. **La retirer :** les publicités rapportent la moitié jusqu'à la prochaine aventure. **La garder :** c'est tout le reste qui rapporte la moitié. Les deux choix peuvent avoir des suites pendant la prochaine aventure. (ADE3 19 l.29) <!-- jet: 55-57 -->
 

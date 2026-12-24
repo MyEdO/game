@@ -713,7 +713,9 @@ Blessures (−BE, min 1). Réparation obligatoire avant usage. EDOC 07 l.266-268
 
 **Le conducteur en marche.** Test opposé de Corps à corps, et il peut se défendre avec sa Compétence de conduite. (EDOC 07 l.314)
 
-**À distance.** +20 pour la plupart des véhicules, de Taille Grande. Flèches, carreaux et balles ne font presque rien au bois et à la toile. (EDOC 07 l.332)
+**À distance.** +20 pour la plupart des véhicules, de Taille Grande. Flèches, carreaux et balles ne font presque rien au bois et à la toile. (EDOC 07 l.332) <!-- 4e -->
+
+**À distance.** +1 DR pour la plupart des véhicules, de Taille Grande, si tu es plus petit. Flèches, carreaux et balles ne font presque rien au bois et à la toile. (EDOC 07 l.332) <!-- 5e -->
 
 **Ses Blessures.** Son Bonus d'Endurance réduit les Dégâts. Il ne subit pas de Blessure Critique, sauf si tu as visé un de ces endroits. (EDOC 07 l.334)
 
@@ -816,12 +818,12 @@ C'est ce que confirme LDB 51 l.195 (« État *Exténué* supplémentaire si Enco
 
 #### Dormir dehors › Trouver à manger
 
-**En option.** Le groupe y passe 2 heures et fait un seul Test, avec Soutien. (LDB 09 l.560)
+**Le groupe y passe 2 heures** et fait un seul Test, avec Soutien. (LDB 09 l.560) <!-- option: Trouver de la nourriture et des herbes -->
 
-- **Cueillir**, Test de Survie en extérieur : 1 personne nourrie, et 1 de plus par DR. (LDB 09 l.562)
-- **Chasser ou pêcher**, même Test, avec arc, lance, canne ou filet : 2 personnes, et 2 de plus par DR. (LDB 09 l.563)
-- **Piéger**, Test de Piégeage avec des pièges à animaux : comme chasser. (LDB 09 l.564)
-- **Herbes**, Test de Savoir (Herbes) : 1 dose de l'herbe cherchée, et 1 de plus par DR. −10 si elle est Limitée, −20 si elle est Rare, −30 si elle est Exotique. (LDB 09 l.565)
+- **Cueillir**, Test de Survie en extérieur : 1 personne nourrie, et 1 de plus par DR. (LDB 09 l.562) <!-- option: Trouver de la nourriture et des herbes -->
+- **Chasser ou pêcher**, même Test, avec arc, lance, canne ou filet : 2 personnes, et 2 de plus par DR. (LDB 09 l.563) <!-- option: Trouver de la nourriture et des herbes -->
+- **Piéger**, Test de Piégeage avec des pièges à animaux : comme chasser. (LDB 09 l.564) <!-- option: Trouver de la nourriture et des herbes -->
+- **Herbes**, Test de Savoir (Herbes) : 1 dose de l'herbe cherchée, et 1 de plus par DR. −10 si elle est Limitée, −20 si elle est Rare, −30 si elle est Exotique. (LDB 09 l.565) <!-- option: Trouver de la nourriture et des herbes -->
 
 **Talent Œil du chasseur ou Pêcheur.** Sans Test, tu te nourris, toi et autant de personnes que ton niveau du Talent. Il te faut l'équipement et du temps, en pays giboyeux pour l'un, près de l'eau pour l'autre. (LDB 10 l.864, LDB 10 l.915)
 
@@ -877,7 +879,7 @@ C'est ce que confirme LDB 51 l.195 (« État *Exténué* supplémentaire si Enco
 
 #### En chemin › Péripéties
 
-**Quand.** Lance 1d10 par jour de voyage : il se passe quelque chose sur un 8. Ou joue une seule péripétie par trajet. (LDB 51 l.208)
+**Quand.** Lance 1d10 par jour de voyage. Sur un 8, relance 1d10 et lis la table. Ou joue une seule péripétie par trajet. (LDB 51 l.208)
 
 **L'éviter.** Un Test réussi de Perception, de Survie en extérieur ou d'une autre Compétence qui s'y prête. Un transport payant peut suffire. (LDB 51 l.224)
 
@@ -911,9 +913,9 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 
 ### Règle
 
-#### Voyager par Étapes › Nombre d'Étapes
+#### Voyager par Étapes › Nombre d'Étapes <!-- option: Voyager par Étapes -->
 
-**En option, en plus de la distance par jour.** Le voyage se découpe en Étapes. (EDOC 08 l.9, EDOC 08 l.33)
+**En plus de la distance par jour**, le voyage se découpe en Étapes. (EDOC 08 l.9, EDOC 08 l.33)
 
 - **1 Étape** : entre deux villages proches. (EDOC 08 l.40)
 - **2 à 4 Étapes** : entre deux grandes villes. (EDOC 08 l.40)
@@ -922,7 +924,7 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 - **Moitié moins, au moins 1** : vous avez tous une monture d'un Mouvement de 6 ou plus. (EDOC 08 l.25)
 - **−1, au moins 1** : Test réussi d'Orientation (+0) ou de Savoir de la région. +20 avec une bonne carte. (EDOC 08 l.27)
 
-#### Voyager par Étapes › Jouer une Étape
+#### Voyager par Étapes › Jouer une Étape <!-- option: Voyager par Étapes -->
 
 1. Tire la Météo. (EDOC 08 l.16)
 2. Chacun fait une Activité de voyage. (EDOC 08 l.17, EDOC 08 l.131)
@@ -931,7 +933,7 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 
 **Manger.** Chaque personnage et chaque monture mange 1 Enc de nourriture par jour, soit 2 pistoles. (EDOC 08 l.46)
 
-#### Voyager par Étapes › Météo
+#### Voyager par Étapes › Météo <!-- option: Voyager par Étapes -->
 
 Table : EDOC 08 l.52-59
 
@@ -948,15 +950,15 @@ Table : EDOC 08 l.52-59
 
 **Blizzard.** On ne voit presque rien et on ne tire pas. Impossible d'aller plus vite qu'au pas. Test de Résistance (+0), ou 1 État Exténué. (EDOC 08 l.127)
 
-#### Voyager par Étapes › Attraper froid
+#### Voyager par Étapes › Attraper froid <!-- option: Attraper froid en route -->
 
-**En option, à la fin de chaque Étape sous la pluie ou la neige.** Sans un bon manteau et une tente, ou un autre abri, fais un Test contre le froid. L'effet dure jusqu'à ce que tu te réchauffes à l'abri. (EDOC 08 l.90)
+**À la fin de chaque Étape sous la pluie ou la neige.** Sans un bon manteau et une tente, ou un autre abri, fais un Test contre le froid. L'effet dure jusqu'à ce que tu te réchauffes à l'abri. (EDOC 08 l.90)
 
 **Pluie diluvienne ou blizzard.** Fais le Test même avec les deux. −10 s'il manque le manteau ou la tente, −20 s'il manque les deux. (EDOC 08 l.90)
 
 **Au printemps ou en hiver.** Si le froid t'a atteint, tu attrapes aussi un Rhume commun. Il se déclare à l'arrivée. (EDOC 08 l.92)
 
-#### Voyager par Étapes › Activités de voyage
+#### Voyager par Étapes › Activités de voyage <!-- option: Voyager par Étapes -->
 
 **Une par personnage et par Étape.** Un Test raté te donne 1 État Exténué. (EDOC 08 l.131, EDOC 08 l.133)
 
@@ -972,25 +974,25 @@ Table : EDOC 08 l.52-59
 
 **Une Activité d'entre deux aventures.** Le MJ peut l'accepter. (EDOC 08 l.135)
 
-#### Voyager par Étapes › Rencontres positives
+#### Voyager par Étapes › Rencontres positives <!-- option: Voyager par Étapes -->
 
 **Quand.** Sur un Succès Impressionnant pendant le voyage, ou pour récompenser une bonne préparation. (EDOC 08 l.188)
 
 Table : effectTables/rencontres-positives
 
-#### Voyager par Étapes › Rencontres fortuites
+#### Voyager par Étapes › Rencontres fortuites <!-- option: Voyager par Étapes -->
 
 **Quand.** Une Activité de voyage donne un résultat sans éclat, ou un Échec Impressionnant, ou le MJ en a envie. (EDOC 08 l.203)
 
 Table : effectTables/rencontres-fortuites
 
-#### Voyager par Étapes › Rencontres dangereuses
+#### Voyager par Étapes › Rencontres dangereuses <!-- option: Voyager par Étapes -->
 
 **Quand.** L'un de vous, ou la plupart d'entre vous, rate son Activité de voyage. (EDOC 08 l.221)
 
 Table : effectTables/rencontres-dangereuses
 
-#### Voyager par Étapes › Arrivée
+#### Voyager par Étapes › Arrivée <!-- option: Voyager par Étapes -->
 
 - **−20 aux Tests de Sociabilité** : tu arrives Exténué, et tu es d'Échelon Or. (EDOC 09 l.19)
 - **−10 aux Tests de Sociabilité** : tu arrives Exténué, et tu es d'Échelon Argent. (EDOC 09 l.19)
@@ -1838,7 +1840,7 @@ Les petits navires peuvent être nettoyés par Compétences/Sorts/Miracles ou en
 
 (MDG 13 l.209, MDG 13 l.213, MDG 13 l.221, MDG 13 l.225)
 
-**Sans cette eau.** L'équipage souffre de la soif. Le froid, la chaleur et la soif sont dans « Voyager par la route ». (MDG 13 l.209, MDG 13 l.213)
+**Sans cette eau.** L'équipage souffre de la soif. Ses effets : *Froid, chaleur, faim et soif*. (MDG 13 l.209, MDG 13 l.213)
 
 #### Le temps › Brume et brouillard
 
@@ -3081,7 +3083,7 @@ Deux actes : **acheter** une cargaison, la **vendre** ailleurs. Chaque port a un
 
 ### Règle
 
-#### Partir › Dans l'ordre
+#### Partir › Les étapes du voyage
 
 **Loin des routes, là où personne ne t'indique le chemin.** (DSLF 107 l.7)
 

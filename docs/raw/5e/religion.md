@@ -327,9 +327,9 @@ Une Bénédiction ne se remarque pas sans le Talent *Holy Visions* ; un Miracle 
 
 ### Règle
 
-#### Faire une prière › Prier trop souvent
+#### Faire une prière › Prier trop souvent <!-- option: Prier trop souvent -->
 
-**Règle optionnelle.** Répéter une prière dans la même scène, sur la même blessure ou sur la même cible peut agacer ton dieu : **1 à 3 Points de Péché**, au choix du MJ. (CRB 066 l.17)
+Répéter une prière dans la même scène, sur la même blessure ou sur la même cible peut agacer ton dieu : **1 à 3 Points de Péché**, au choix du MJ. (CRB 066 l.17)
 
 ### Preuves
 
@@ -654,9 +654,9 @@ La portée « Yo » de *Destroy Undead* (`CRB 067 l.73`) est la coquille imprim�
 
 ### Règle
 
-#### Faire une prière › Prier sans être Béni
+#### Faire une prière › Prier sans être Béni <!-- option: Prier sans être Béni -->
 
-**Règle optionnelle.** Dans un lieu saint, avec une offrande et une raison justes, le MJ lance 1d100 en secret : sur **01**, le dieu t'entend. La Compétence Prière peut augmenter tes chances. (CRB 051 l.21)
+Dans un lieu saint, avec une offrande et une raison justes, le MJ lance 1d100 en secret : sur **01**, le dieu t'entend. La Compétence Prière peut augmenter tes chances. (CRB 051 l.21)
 
 **S'il t'entend**, il t'aide à sa façon, vers un but qui compte pour lui : un bonus à un jet, une Compétence ou une prière pour une seule fois. (CRB 051 l.21)
 

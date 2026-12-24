@@ -69,7 +69,7 @@ Deux mécanismes distincts permettent d'accumuler des Points de Corruption : les
 
 **Prends 1 Point de Corruption pour relancer un Test**, même s'il a déjà été relancé. C'est toujours ton choix, jamais celui du MJ. (LDB 19 l.17)
 
-**Au choix de la table** : le pacte provoque un signe inquiétant, inventé ou tiré sur le tableau des Incantations imparfaites. (LDB 19 l.21, LDB 19 l.23)
+**Le pacte** provoque un signe inquiétant, inventé ou tiré sur le tableau des Incantations imparfaites. (LDB 19 l.21, LDB 19 l.23) <!-- option: Embrasser les ombres -->
 
 ### Preuves
 
@@ -110,6 +110,12 @@ L'option « Embrasser les Ombres » (encart) encourage le MJ à enjoliver narrat
 - Être près de malepierre. (LDB 19 l.40)
 - Rester longtemps près d'adorateurs du Chaos, d'un de leurs temples, de skavens ou d'un repaire de mutants. (LDB 19 l.41)
 - Céder au désespoir, à la rage ou aux excès, ou vouloir à tout prix changer ton sort. (LDB 19 l.39)
+
+#### Gagner de la Corruption › Étudier le Liber Chaotica
+
+**Recherche de savoir** dans ce livre interdit : un seul Test d'Intelligence Accessible (+20). C'est une exposition mineure. À −6 DR ou pire, tire aussitôt une mutation mentale. (ADE II 07 l.151)
+
+**Le garder est dangereux** : les répurgateurs brûlent ses lecteurs, et les cultistes tuent pour l'avoir. (ADE II 07 l.153)
 
 #### Gagner de la Corruption › Exposition modérée
 
@@ -251,7 +257,7 @@ Table : LDB 19 l.78-81
 
 **Si elle se voit** : malus à tes Tests de Sociabilité, selon les circonstances. Les gens fuient, appellent la Garde ou les répurgateurs. (LDB 19 l.114)
 
-**Au choix de la table** : la mutation apparaît peu à peu, au lieu d'un coup. (LDB 19 l.181)
+**La mutation** apparaît peu à peu, au lieu d'un coup. (LDB 19 l.181) <!-- option: Mutation lente -->
 
 ### Preuves
 
@@ -529,6 +535,13 @@ Ces mutations sont associées aux créatures de la campagne (mutants du Chapitre
 ## Tables étendues par dieu — EDOC chapitre 8
 
 ### Règle
+
+#### Muter › Les tableaux des dieux du Chaos
+
+Ils offrent plus de mutations que ceux du livre de base, pour un mutant que le MJ crée. (EDOC 12 l.58)
+
+- **Un dieu du Chaos est derrière la mutation** : tire sur le tableau de ce dieu. (EDOC 12 l.58)
+- **Peu importe lequel** : tire sur celui de tous les dieux. (EDOC 12 l.58)
 
 #### Mutations physiques › Physiques, tous les dieux
 

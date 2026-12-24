@@ -4,8 +4,8 @@
 //   Un paragraphe, une puce ou une étape numérotée. (LDB 14 l.179, LDB 14 l.180) <!-- id: charge -->
 //   Une table, puis ses réfs seules à la ligne suivante, après un blanc, où « = » est une valeur de nos données (`donnees.mjs`), comme dans « **Miracles :** = » ; ou « Table : AA 09 l.100-105 », lue au livre ; ou
 //   « Table : effectTables/evenements-d-entreprise », lue au Compendium.
-// Balises de fin : `id` nomme un passage, `remplace` dit ceux qu'un supplément réécrit, `jet` les rangées qu'il réécrit dans la
-// table à tirer de sa partie, `4e` ou `5e` la seule édition où il vaut, `4e et 5e` une règle
+// Balises de fin : `id` nomme un passage, `remplace` dit ceux qu'un supplément réécrit, `jet` les jets d'une
+// table à tirer où il vaut, `option` le nom de la règle que son livre dit optionnelle (sur un titre, elle vaut pour toute la partie), `4e` ou `5e` la seule édition où il vaut, `4e et 5e` une règle
 // du livre 4e que les suppléments lus en 5e demandent encore.
 
 import { livreDuSigle, texteDuChapitre } from '../../raw/_lib.mjs'
@@ -18,7 +18,7 @@ const REF = String.raw`\p{Lu}[\p{L}\d]*(?: \p{Lu}+)? \d+ l\.\d+(?:-\d+)?`
 const FIN = new RegExp(String.raw`^(?<texte>.*?)\s*\((?<refs>${REF}(?:, ${REF})*)\)(?<balises>(?:\s*<!--[^>]*-->)*)$`, 'su')
 const TABLE_DU_LIVRE = new RegExp(String.raw`^Table : (?<ref>${REF})(?<balises>(?:\s*<!--[^>]*-->)*)$`, 'u')
 const DU_COMPENDIUM = /^Table : (?<fiche>[a-zA-Z]+\/[a-zA-Z0-9-]+)(?<balises>(?:\s*<!--[^>]*-->)*)$/
-const BALISE = /<!-- (?:(id|remplace|jet): ([a-z0-9 -]+)|([45]e|4e et 5e)) -->/g
+const BALISE = /<!-- (?:(id|remplace|jet): ([a-z0-9 -]+)|(option): ([^>]+?)|([45]e|4e et 5e)) -->/g
 
 const coeurDe = (sigle) => livreDuSigle(sigle)?.coeur ?? null
 
@@ -26,7 +26,7 @@ function balisesDe(texte, ou) {
   const lues = [...texte.matchAll(BALISE)]
   if (texte.replace(BALISE, '').trim()) throw new Error(`${ou} : balise inconnue, ${texte.trim()}`)
   const de = (nom) => lues.find((m) => m[1] === nom)?.[2]
-  return { id: de('id'), remplace: de('remplace')?.split(' '), jets: de('jet')?.split(' ').map((j) => j.split('-').map(Number)), seulement: lues.find((m) => m[3])?.[3]?.split(' et ') }
+  return { option: lues.find((m) => m[3])?.[4], id: de('id'), remplace: de('remplace')?.split(' '), jets: de('jet')?.split(' ').map((j) => j.split('-').map(Number)), seulement: lues.find((m) => m[5])?.[5].split(' et ') }
 }
 
 /** Où un passage s'applique : ses éditions, son supplément, ses pages. */
@@ -81,8 +81,8 @@ export function chapitreDe(md, ou, lecteur) {
   const parties = []
   let table = null
   for (const morceau of morceaux(md)) {
-    const titre = /^#### (?:(.+?) › )?(.+)$/.exec(morceau)
-    if (titre) { parties.push({ rubrique: titre[1] ?? '', titre: titre[2], passages: [] }); continue }
+    const titre = /^#### (?:(.+?) › )?(.+?)(?<balises>\s*<!--[^>]*-->)?$/.exec(morceau)
+    if (titre) { parties.push({ rubrique: titre[1] ?? '', titre: titre[2], option: balisesDe(titre.groups.balises ?? '', ou).option, passages: [] }); continue }
     const la = parties.at(-1)
     if (!la) throw new Error(`${ou} : la règle commence par un titre « #### », pas par « ${morceau.slice(0, 60)} »`)
     const lieu = `${ou} › ${la.titre} › ${la.passages.length + 1}`
@@ -103,13 +103,13 @@ export function chapitreDe(md, ou, lecteur) {
     table = null
   }
   if (table) throw new Error(`${ou} : une table finit sans ses réfs`)
-  return parties
+  return parties.map(({ option, passages, ...partie }) => ({ ...partie, passages: passages.map((p) => ({ ...p, option: p.option ?? option })) }))
 }
 
 const GENRES = { texte: 0, puce: 1, etape: 2 }
-/** Un passage pour la page : `h` par édition, `g` son genre, `s` une étape qui en suit une autre, `l` son supplément, `x` ce qu'il remplace, `p` ses pages. */
+/** Un passage pour la page : `h` par édition, `g` son genre, `s` une étape qui en suit une autre, `l` son supplément, `o` la règle optionnelle dont il est, `x` ce qu'il remplace, `j` ses jets, `p` ses pages. */
 function passageDePage(passage, ou, phrase, lecteur, donnees) {
-  const marques = { ...(passage.id && { id: passage.id }), ...(passage.remplace && { x: passage.remplace }) }
+  const marques = { ...(passage.id && { id: passage.id }), ...(passage.remplace && { x: passage.remplace }), ...(passage.option && { o: passage.option }) }
   if (passage.fiche) return { t: passage.fiche, ...marques, ...(passage.seulement && { e: Number.parseInt(passage.seulement[0], 10) }) }
   const { editions, livre, en4e, pages } = provenance(passage, ou, lecteur)
   const html = (edition) => {
@@ -122,8 +122,8 @@ function passageDePage(passage, ou, phrase, lecteur, donnees) {
     return phrase(converti ? convertiEn5e(texte) : texte)
   }
   return {
-    ...marques, ...(livre && { l: livre }), ...(passage.jets && { j: passage.jets }),
-    g: passage.rangees ? 3 : GENRES[passage.genre], ...(passage.suite && { s: 1 }),
+    ...marques, ...(livre && { l: livre }), ...(passage.jets && { j: passage.jets.map(([de, a]) => (de === a ? `${de}` : `${de}–${a}`)).join(', ') }),
+    g: passage.rangees ? 3 : passage.jets ? 4 : GENRES[passage.genre], ...(passage.suite && { s: 1 }),
     h: Object.fromEntries(editions.map((e) => [Number.parseInt(e, 10), html(e)])),
     p: pages,
   }
@@ -146,11 +146,5 @@ export function blocsDuSujet(sections, phrase, lecteur, donnees) {
       partie.r.splice(autreEdition && !neufs[0].l ? partie.r.findLastIndex((p) => !p.l) + 1 : partie.r.length, 0, ...neufs)
     }
   }
-  const blocs = [...Map.groupBy(parTitre.values(), ({ g }) => g).values()].flat()
-  const sansTable = blocs.find((b) => b.r.some((r) => r.j) && !b.r.some((r) => r.t))
-  if (sansTable) throw new Error(`${sections[0].id} : « ${sansTable.t} » donne un jet sans la table qu'il remplace`)
-  const ids = new Set(blocs.flatMap((b) => b.r.map((r) => r.id)))
-  const perdues = blocs.flatMap((b) => b.r.flatMap((r) => r.x ?? [])).filter((id) => !ids.has(id))
-  if (perdues.length) throw new Error(`${sections[0].id} : remplace un passage absent, ${perdues.join(', ')}`)
-  return blocs
+  return [...Map.groupBy(parTitre.values(), ({ g }) => g).values()].flat()
 }

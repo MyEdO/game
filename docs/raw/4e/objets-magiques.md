@@ -533,7 +533,7 @@ Tables et profils : `ADE II 04 l.380-383`, `ADE II 04 l.389-396`.
 
 ### Règle
 
-#### Les parchemins › S'en servir
+#### Les parchemins › Lire un parchemin
 
 1. **Prends une Action** : brandis-le et lis-le à voix haute. (ADE II 04 l.420, ADE II 04 l.422)
 2. **Fais un Test de Langue (Magick) Intermédiaire (+0).** S'il est écrit pour un non-sorcier, Test de Langue Difficile (−20), dans la langue du parchemin. (ADE II 04 l.420)
@@ -861,7 +861,7 @@ Table : effectTables/objets-insolites-magiques
 
 **La reconnaître** : avec la Seconde vue, on voit sa lueur. Elle s'éteint avec son énergie, au bout d'un an ou deux. (VDM 12 l.742)
 
-#### Les pierres de pouvoir › S'en servir
+#### Les pierres de pouvoir › Puiser dans une pierre
 
 - **Pour lancer un sort de sa couleur** : +3 DR au Test d'Incantation. Tiens-la en main. Elle se désintègre ensuite. Un Composant dans l'autre main compte aussi. (VDM 12 l.744)
 - **Pour lier un élémentaire mineur**, par un rituel. Son Talent *Empreint de (Vent)* passe à la pierre. (VDM 12 l.745)
@@ -2030,7 +2030,7 @@ Tables et profils : `DPG 34 l.179-231`, `DPG 34 l.233-261`.
 
 | Rune maîtresse | DR | Effet |
 |---|---|---|
-| Purge du Chaos | 20 | Inverse les dés contre la Corruption, la mutation et sur leurs tables. Face à un démon *Instable*, tu comptes 2 Avantages de plus pour les Blessures qu'il perd |
+| Purge du Chaos | 20 | Inverse les dés contre la Corruption, la mutation et sur leurs tables. Engagé contre toi, un démon *Instable* perd ses Blessures comme si tu avais 2 Avantages de plus |
 | Stromni Barbe-Rouge | 20 | Un Avantage au début du combat, à 12 mètres, ou 24 sur une bannière |
 | Grimnir | 22 | Inverse les dés des tirs ennemis contre les alliés |
 | Grungni | 22 | Inverse les dés des sorts ennemis contre les alliés |
@@ -2069,7 +2069,7 @@ Tables et profils : `DPG 34 l.267-331`, `DPG 34 l.333-361`.
 
 | Rune maîtresse | DR | Effet |
 |---|---|---|
-| Défense | 20 | Les servants sont toujours bien à couvert : −30 pour leur tirer dessus |
+| Défense | 20 | Les servants comptent toujours comme bien à couvert contre les tirs |
 | Camouflage | 20 | La machine est invisible jusqu'à son premier tir du combat |
 | Immolation | 20 | En Action gratuite, un servant la fait exploser : 15 Dégâts et *En flammes* à 6 mètres |
 | Embrochement | 22 | Une fois par aventure, ton tir compte comme un 01 et un Coup Critique, à l'endroit de ton choix |

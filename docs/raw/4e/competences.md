@@ -367,7 +367,7 @@ personnage (LDB 09 l.571).
 
 **Test d'Intimidation opposé au Calme.** Réussi, tu intimides autant de cibles que ton Bonus de Force + tes DR. Chacune recule et se tait, ou choisit de se battre. (LDB 09 l.273)
 
-**En option**, le MJ peut remplacer la Force : la Force Mentale pour un Répurgateur, l'Intelligence pour un savant devant un étudiant. (LDB 09 l.294)
+**Une autre Caractéristique** remplace la Force : la Force Mentale pour un Répurgateur, l'Intelligence pour un savant devant un étudiant. (LDB 09 l.294) <!-- option: Intimider avec une autre Caractéristique -->
 
 #### Convaincre › Donner un ordre
 
@@ -663,7 +663,7 @@ Le texte de Résistance à l'alcool est relevé à [Descriptions individuelles d
 
 **Chacun fait un Test de Pari.** Le plus de DR gagne. À égalité, les autres sortent et ceux qui restent recommencent. (LDB 09 l.389)
 
-**En option**, vous jouez à un vrai jeu de cartes ou de dés. Un Test de Pari réussi te laisse tirer une carte ou relancer un dé, et chaque DR une fois de plus. (LDB 09 l.395)
+**Vous jouez à un vrai jeu** de cartes ou de dés. Un Test de Pari réussi te laisse tirer une carte ou relancer un dé, et chaque DR une fois de plus. (LDB 09 l.395) <!-- option: Jouer pour de vrai -->
 
 #### Parier › Tricher
 
@@ -1358,10 +1358,7 @@ pour ce personnage.
 
 #### Compétences › Une autre Caractéristique
 
-**Si le MJ est d'accord :** (LDB 09 l.294, LDB 09 l.358)
-
-- **Intimidation** : ta Force Mentale ou ton Intelligence remplace ta Force, quand la scène s'y prête. (LDB 09 l.294)
-- **Métier** : ton Intelligence remplace ta Dextérité quand il s'agit de savoir, pas de fabriquer. (LDB 09 l.358)
+**Métier** : si le MJ est d'accord, ton Intelligence remplace ta Dextérité quand il s'agit de savoir, pas de fabriquer. (LDB 09 l.358)
 
 ### Preuves
 
@@ -1409,9 +1406,9 @@ l'Intelligence (Int) pour leur Compétence Langue (Magick).**
 
 ### Règle
 
-#### Se cacher › Suivre quelqu'un
+#### Se cacher › Suivre quelqu'un <!-- option: Filature -->
 
-**En option.** Un seul jet, comparé à ta Perception et à ta Discrétion. S'il brouille ses traces, il est opposé à sa Discrétion : (LDB 09 l.188)
+Un seul jet, comparé à ta Perception et à ta Discrétion. S'il brouille ses traces, il est opposé à sa Discrétion : (LDB 09 l.188)
 
 | Perception | Discrétion | Résultat |
 |---|---|---|
@@ -1466,7 +1463,7 @@ cible cherche activement à brouiller les pistes : opposé à Discrétion de la 
 
 #### Tes Compétences › Langue, Acrobaties et Prière
 
-- **Langue (Bataille)** : sans elle, on ne discute pas de tactique en plein combat. (LDB 09 l.316)
+- **Langue (Bataille)** : sans elle, on ne discute pas de tactique en plein combat. (LDB 09 l.316) <!-- option: Langue (Bataille) -->
 - **Représentation (Acrobaties)** peut remplacer l'Esquive, si le MJ est d'accord. (LDB 09 l.463)
 - **Prière** peut remplacer l'Intimidation, si l'ennemi connaît ton dieu et ta langue, et si le MJ est d'accord. (LDB 09 l.421)
 

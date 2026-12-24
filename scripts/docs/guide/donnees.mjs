@@ -68,7 +68,7 @@ export function lecteurDesDonnees(compendium) {
       .find((s) => plat(s.title) === plat(titre))?.rows.filter((r) => r.t === 'ref') ?? []
     // un supplément qui prend tous ses noms à d'autres livres les donne tous
     const siens = rangees.filter((r) => sienne(`${r.category}/${r.id}`, livre))
-    const sus = (siens.length ? siens : rangees).map((r) => `*${r.show.replace(/^Bénédiction de /, '')}*`).join(', ')
+    const sus = (siens.length ? siens : rangees).map((r) => `*${r.show.replace(/^Bénédiction de (?=\p{Lu})/u, '')}*`).join(', ')
     const lue = texte.startsWith('=', debut.length)
     if (lue !== Boolean(sus)) throw new Error(`${ou} : « ${titre} » ${lue ? "n'est pas" : 'est'} dans nos données${lue ? '' : ` (${sus}), écris « = »`}`)
     return lue ? debut + sus + texte.slice(debut.length + 1) : texte

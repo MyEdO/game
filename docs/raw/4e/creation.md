@@ -182,7 +182,7 @@ La table à tirer est à la page de ta Race. (LDB 05 l.210)
 
 Tu commences au premier niveau de ta Carrière. (LDB 05 l.535)
 
-Une Carrière fermée à ta Race reste possible si le MJ est d'accord. (LDB 05 l.316)
+Une Carrière fermée à ta Race reste possible si le MJ est d'accord. (LDB 05 l.316) <!-- option: Une Carrière fermée à ta Race -->
 
 Un Sorcier choisit entre la Carrière du livre de base et celle de son Collège. (VDM 03 l.11)
 
@@ -385,7 +385,7 @@ Humain 4, nain 3, halfling 3, elfe 5. (LDB 05 l.369)
 
 Sur une grille, le Mouvement est le nombre de cases par Round. En voyage, c'est le nombre de kilomètres par heure. (LDB 05 l.449)
 
-#### 3. Caractéristiques › Signe astrologique, règle optionnelle
+#### 3. Caractéristiques › Signe astrologique <!-- option: Signe astrologique -->
 
 Après les Caractéristiques, lance 1d100 pour savoir sous quel signe tu es né, et applique son effet. Garder le jet donne **+25 PX** ; choisir son signe ne donne rien. (ADE II 03 l.34, ADE II 03 l.36, ADE II 03 l.38)
 
@@ -855,7 +855,7 @@ Concerter les histoires, raisons de se connaître, ambitions communes. Voir LDB 
 1. Envers qui, ou quoi, es-tu loyal ? (LDB 05 l.889)
 1. Pourquoi partir à l'aventure ? (LDB 05 l.893)
 
-En option, avec l'accord du MJ, ton histoire peut te donner un Trait psychologique : amour, camaraderie, haine… (LDB 05 l.903)
+Avec l'accord du MJ, ton histoire peut te donner un Trait psychologique : amour, camaraderie, haine… (LDB 05 l.903) <!-- option: Un Trait psychologique dès le départ -->
 
 ### Preuves
 
@@ -1490,7 +1490,7 @@ Table : especes/humains-altdorf-docks
 
 Table : especes/nains
 
-Beaucoup de nains ont la Psychologie **Animosité (elfes)**. C'est une option : le groupe peut s'en passer pour éviter les tensions entre joueurs. (LDB 05 l.76)
+Beaucoup de nains ont la Psychologie **Animosité (elfes)**. Le groupe peut s'en passer pour éviter les tensions entre joueurs. (LDB 05 l.76) <!-- option: Animosité (elfes) -->
 
 #### Création › Carrière à tirer
 
@@ -2295,7 +2295,7 @@ Et chaque époque vécue pèse sur toi : (HEPG 20 l.11)
 | De l'incursion | 5 points de Corruption | Accessible (+20) |
 | Des voyages | 1 Activité au plus entre deux aventures, en plus de tes devoirs | Intermédiaire (+0) |
 | Du sage | *Préjugé (Humains)* | Complexe (−10) |
-| Des ombres | Destin, Chance, Résilience et Détermination à 0, sans pouvoir monter à la création | Difficile (−20) |
+| Des ombres | Toutes ses réserves, Destin et Chance compris, à 0, sans pouvoir monter à la création | Difficile (−20) |
 
 (HEPG 20 l.22-26)
 
@@ -3925,12 +3925,13 @@ Table : especes/nains-altdorf
 | Intelligence | 2d10 + 20 | 2d10 + 20 |
 | Force Mentale | 2d10 + 15 | 2d10 + 15 |
 | Sociabilité | 2d10 + 15 | 2d10 + 10 |
-| Destin | 1 | 0 |
-| Résilience | 0 | 0 |
-| Points en plus | 2 | 2 |
 | Mouvement | 6 | 6 |
 
 (Lustria 67 l.23-37)
+
+**Destin** : 1 pour le Skink, 0 pour le caméléon. La Résilience part de 0 pour les deux, avec 2 points en plus à répartir. (Lustria 67 l.34-36) <!-- 4e -->
+
+**Destin** : 1 pour le Skink, 0 pour le caméléon, et 2 points en plus. (Lustria 67 l.34-36) <!-- 5e -->
 
 **Blessures** : 2 fois ton Bonus d'Endurance, plus ton Bonus de Force Mentale. (Lustria 67 l.33)
 

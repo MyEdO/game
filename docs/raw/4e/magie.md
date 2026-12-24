@@ -95,6 +95,7 @@
   - [Grand Vortex](#grand-vortex) — `VDM 14 l.206-212`
   - [Corruption des Nexus et Appuis arcaniques (Morrslieb)](#corruption-des-nexus-et-appuis-arcaniques-morrslieb) — `VDM 14 l.274-279`
   - [Lieux magiques de *L'Empire en Ruine* (EER)](#lieux-magiques-de-lempire-en-ruine-eer) — `EER 040 l.15`, `EER 084 l.7-423`
+  - [Lieux de pouvoir de l'Empire (VDM)](#lieux-de-pouvoir-de-lempire-vdm) — `VDM 14 l.306-489`
   - [Résumé des phénomènes arcaniques (table verbatim)](#résumé-des-phénomènes-arcaniques-table-verbatim) — `VDM 14 l.282-305`
 - [Haute Magie — HEPG 35, 38 à 41](#haute-magie--hepg-35-38-à-41)
 - [Magie noire des Elfes — TOS 27, 28](#magie-noire-des-elfes--tos-27-28)
@@ -226,7 +227,7 @@ Transcrire un sort dans un grimoire ne suffit pas à l'apprendre. Pour **mémori
 
 **Lancer un sort.** Test de Langue (Magick). Réussi avec un DR au moins égal au Niveau d'Incantation (NI) du sort, il part. Sinon, rien ne se passe. (LDB 46 l.24)
 
-#### Ce qui aide ou gêne › Les Vents tourbillonnants, règle optionnelle
+#### Ce qui aide ou gêne › Les Vents tourbillonnants <!-- option: Vents tourbillonnants -->
 
 Avant une scène, ou à chaque Round là où la magie se déchaîne, le MJ lance 1d10. Le résultat change tous les Tests d'Incantation et de Focalisation. Avec le Talent Seconde vue, un Test de Perception Facile (+40) le remarque. (LDB 46 l.181)
 
@@ -1659,6 +1660,12 @@ Table : VDM 02 l.207-215 <!-- 4e -->
 
 Table : VDM 02 l.220-240 <!-- remplace: mineures --> <!-- 4e -->
 
+#### Marques Arcaniques › Recevoir une Marque
+
+- **Quand** : un 86–90 sur la table des *Incantations Imparfaites Mineures*. (VDM 02 l.238)
+- **Laquelle** : 1d10 sur la table du Vent de ton Domaine. (VDM 02 l.238)
+- **Tu as déjà cette Marque, ou aucune ne convient à ta tradition** : tire sur la table des *Incantations Imparfaites Majeures*. (VDM 02 l.238)
+
 #### Marques Arcaniques › Hysh, la Lumière
 
 Table : effectTables/vdm-marques-arcaniques-lumiere
@@ -2129,7 +2136,7 @@ Les élémentaires mineurs et esprits de la nature stupides sont considérés co
 1. **Prépare un réceptacle** : marionnette, chat, petit squelette, grimoire. Une simple idée peut servir, mais le NI double. (VDM 02 l.501)
 2. **Accomplis le Rituel** : NI 45, tout Domaine, 250 PX pour l'apprendre. (VDM 02 l.497, VDM 02 l.499)
 3. **Sacrifie pour toujours** 1 Point de Blessure, de Destin ou de Résilience, au choix. (VDM 02 l.505) <!-- 4e -->
-3. **Sacrifie pour toujours** 1 Point de Blessure ou de Destin, au choix. (VDM 02 l.505) <!-- 5e -->
+3. **Sacrifie pour toujours** 1 Point de Blessure ou de Destin, ou 1 point de ton maximum de Chance, au choix. (VDM 02 l.505) <!-- 5e -->
 4. **Raté** : le réceptacle est détruit. (VDM 02 l.507)
 
 **Un second familier** : NI 80, et 2 Points à sacrifier. (VDM 02 l.513)
@@ -2730,6 +2737,10 @@ Le Grand Vortex (sur Ulthuan) draine les Vents de Magie du monde via le réseau 
 
 **Un sort réussi du Domaine de ce Vent** gagne +1 DR. Une seule fois, même si le lanceur ou un objet en est empreint aussi. (EER 084 l.7)
 
+#### Des lieux précis › Dans l'Empire
+
+- **Château Reiksguard** : −3 DR en Langue (Magick) et en Focalisation, −6 DR pour lancer un sort de Sorcellerie, de Nécromancie, de Démonologie ou du Chaos. (EER 040 l.15)
+
 ### Preuves
 
 **Lieu empreint d'un Vent** : toute tentative réussie de lancer un sort du Domaine de ce Vent y gagne **+1 DR**, une seule fois, même si le Personnage ou un objet de la zone est empreint du même Vent (`EER 084 l.7`) :
@@ -2749,6 +2760,30 @@ Le Grand Vortex (sur Ulthuan) draine les Vents de Magie du monde via le réseau 
 **Château Reiksguard** (`EER 040 l.15`) : **−3 DR** aux Tests de Langue (Magick) et de Focalisation ; **−6 DR** pour lancer un sort des Domaines de la Sorcellerie, de la Nécromancie, de la Démonologie, et toute forme de Magie du Chaos.
 
 > « Entre les murs du château Reiksguard, tous les Tests de **Langue (Magick)** et de **Focalisation** subissent une pénalité de –3 DR. » — `EER 040 l.15`
+
+---
+
+## Lieux de pouvoir de l'Empire (VDM)
+
+**Sources RAW :** `VDM 14 l.306-489`
+
+### Règle
+
+#### Des lieux précis › Dans l'Empire
+
+- **Forge de Henoth** : +2 DR en Incantation pour le Domaine du Métal, −2 DR en Focalisation. Toute Incantation Imparfaite mineure se tire sur la table des Marques arcaniques de Chamon. (VDM 14 l.324)
+- **Taverne d'Uli**, pendant un grand débat : jusqu'à +3 DR en Incantation et en Focalisation pour le Domaine du Feu. Lancer *L'Épée ardente de Rhuin* sur une épée de sa forge : NI −2. (VDM 14 l.353)
+- **Labyrinthe de l'Ombre**, aux abords : +2 DR en Incantation et en Focalisation pour le Domaine des Ombres. (VDM 14 l.408)
+- **Haute Loge et sa caverne** : jusqu'à +2 DR en Incantation et en Focalisation pour le Domaine de la Bête. Dans la caverne, le NI de ses sorts est divisé par deux, arrondi à l'inférieur, et leur Durée double. (VDM 14 l.437)
+- **Val de la nécromancienne** : chaque heure, Test de Force Mentale Intermédiaire (+0), ou un État *Exténué*. Il ne part qu'après un jour de repos hors du val, ou pour 1 Point de Détermination. (VDM 14 l.454)
+- **Miroir de la nécromancienne**, dans ce val : *Dernières paroles* y fait apparaître le défunt, avec qui parler pendant la Durée. Pour voir à travers le temps, Test de Psychométrie Difficile (−20), ou d'Intelligence. (VDM 14 l.454)
+- **Complexe Cairnapan** : le NI des Rituels du Domaine de la Vie est divisé par deux, arrondi à l'inférieur. (VDM 14 l.489)
+
+### Preuves
+
+> « Les Tests d'Incantation pour les Sorts du Domaine du Métal ont un bonus de +2 DR, mais leur Focalisation subit un malus de −2 DR puisque *Chamon* déferle de manière imprévisible. » — `VDM 14 l.324`
+
+> « Le NI des Rituels qui utilisent *Ghyran* est réduit de moitié, arrondi à l'inférieur. » — `VDM 14 l.489`
 
 ---
 

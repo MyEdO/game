@@ -258,6 +258,81 @@
     ]
   },
   {
+    "titre": "Les règles de base",
+    "sujets": [
+      {
+        "titre": "Faire un Test",
+        "sections": [
+          "4e/tests#lancer-le-dé--mécanique-de-base",
+          "4e/tests#types-de-tests--simple-vs-spectaculaire",
+          "4e/tests#tests-de-caractéristique-vs-tests-de-compétence",
+          "4e/tests#succès-et-échec-automatiques",
+          "4e/tests#doubles--critique-et-maladresse",
+          "4e/tests#degrés-de-réussite-dr",
+          "4e/tests#table-des-résultats",
+          "4e/tests#option--tests-supérieurs-à-100-",
+          "4e/tests#difficulté--table-complète",
+          "4e/tests#combiner-les-difficultés--cumul-et-plafonds",
+          "4e/tests#extensions-de-difficulté--presque-impossible-et-impossible-edo",
+          "4e/tests#relance-et-inversion-du-dé",
+          "4e/tests#talents-liés-à-un-test--bonus-de-dr",
+          "5e/tests#roll-dice--le-d100-et-le-calcul-du-success-level-sl",
+          "5e/tests#making-a-test--déclenchement-et-procédure-du-test",
+          "5e/tests#automatic-success-and-failure--01-05-et-96-100",
+          "5e/tests#criticals-and-fumbles--le-double",
+          "5e/tests#outcomes-table--lecture-du-sl-final",
+          "5e/tests#difficulty-and-character-modifiers--difficulty-table",
+          "5e/tests#advantage-and-disadvantage--inversion-des-chiffres-et-cumul",
+          "5e/tests#sl-modifiers--origine-moment-dapplication-et-marge-du-gm",
+          "5e/tests#darkness-and-tests--lobscurité-et-les-tests-fondés-sur-la-vue"
+        ],
+        "dites": [
+          "4e/tests#modificateurs-de-test",
+          "4e/tests#influencer-un-test--chance-résilience-talents",
+          "4e/tests#inversion-de-dé-par-talent-variante-du-ratéréussi"
+        ]
+      },
+      {
+        "titre": "Tests opposés, étendus et à plusieurs",
+        "sections": [
+          "4e/tests#tests-opposés",
+          "4e/tests#tests-étendus",
+          "4e/tests#soutien-assistance",
+          "4e/tests#tests-combinés",
+          "5e/tests#opposed-tests--les-tests-opposés",
+          "5e/tests#extended-tests--les-tests-étendus",
+          "5e/tests#getting-help--se-faire-aider-sur-un-test"
+        ]
+      },
+      {
+        "titre": "Destin, Chance et Résilience",
+        "en5e": "Destin et Chance",
+        "sections": [
+          "4e/destin#vue-densemble--destin-vs-résilience",
+          "4e/destin#dépenser-de-la-chance",
+          "4e/destin#dépenser-du-destin",
+          "4e/destin#dépenser-de-la-détermination",
+          "4e/destin#dépenser-de-la-résilience---je-ne-faillirai-pas---et--je-te-renie--",
+          "4e/destin#regagner-du-destin-et-de-la-chance",
+          "4e/destin#regagner-de-la-résilience-et-de-la-détermination",
+          "4e/destin#motivation",
+          "5e/tests#fortune--spend-a-fortune-point-to-et-replenishing-fortune",
+          "5e/tests#fate--nature-rareté-et-replenishing-fate",
+          "5e/tests#cheating-death--how-did-that-miss-et-not-today",
+          "5e/tests#achieving-the-impossible--i-will-not-fail",
+          "4e/destin#motivation-règles-du-mj--gmb-29-30"
+        ],
+        "dites": [
+          "4e/destin#valeurs-de-départ-à-la-création",
+          "4e/destin#destin--chance--définitions",
+          "4e/destin#résilience--détermination--définitions",
+          "4e/destin#personnages-sacrifiés-destin-au-moment-de-la-mort",
+          "4e/destin#pnj-et-points-de-destin--résilience"
+        ]
+      }
+    ]
+  },
+  {
     "titre": "Argent et équipement",
     "listes": [
       "Armes, armures et objets",
@@ -352,80 +427,6 @@
         ],
         "dites": [
           "4e/economie#mercenaires--conscience-professionnelle"
-        ]
-      }
-    ]
-  },
-  {
-    "titre": "Les règles de base",
-    "sujets": [
-      {
-        "titre": "Faire un Test",
-        "sections": [
-          "4e/tests#lancer-le-dé--mécanique-de-base",
-          "4e/tests#types-de-tests--simple-vs-spectaculaire",
-          "4e/tests#tests-de-caractéristique-vs-tests-de-compétence",
-          "4e/tests#succès-et-échec-automatiques",
-          "4e/tests#doubles--critique-et-maladresse",
-          "4e/tests#degrés-de-réussite-dr",
-          "4e/tests#table-des-résultats",
-          "4e/tests#option--tests-supérieurs-à-100-",
-          "4e/tests#difficulté--table-complète",
-          "4e/tests#combiner-les-difficultés--cumul-et-plafonds",
-          "4e/tests#extensions-de-difficulté--presque-impossible-et-impossible-edo",
-          "4e/tests#relance-et-inversion-du-dé",
-          "4e/tests#talents-liés-à-un-test--bonus-de-dr",
-          "5e/tests#roll-dice--le-d100-et-le-calcul-du-success-level-sl",
-          "5e/tests#making-a-test--déclenchement-et-procédure-du-test",
-          "5e/tests#automatic-success-and-failure--01-05-et-96-100",
-          "5e/tests#criticals-and-fumbles--le-double",
-          "5e/tests#outcomes-table--lecture-du-sl-final",
-          "5e/tests#difficulty-and-character-modifiers--difficulty-table",
-          "5e/tests#advantage-and-disadvantage--inversion-des-chiffres-et-cumul",
-          "5e/tests#sl-modifiers--origine-moment-dapplication-et-marge-du-gm",
-          "5e/tests#darkness-and-tests--lobscurité-et-les-tests-fondés-sur-la-vue"
-        ],
-        "dites": [
-          "4e/tests#modificateurs-de-test",
-          "4e/tests#influencer-un-test--chance-résilience-talents",
-          "4e/tests#inversion-de-dé-par-talent-variante-du-ratéréussi"
-        ]
-      },
-      {
-        "titre": "Tests opposés, étendus et à plusieurs",
-        "sections": [
-          "4e/tests#tests-opposés",
-          "4e/tests#tests-étendus",
-          "4e/tests#soutien-assistance",
-          "4e/tests#tests-combinés",
-          "5e/tests#opposed-tests--les-tests-opposés",
-          "5e/tests#extended-tests--les-tests-étendus",
-          "5e/tests#getting-help--se-faire-aider-sur-un-test"
-        ]
-      },
-      {
-        "titre": "Destin, Chance et Résilience",
-        "sections": [
-          "4e/destin#vue-densemble--destin-vs-résilience",
-          "4e/destin#dépenser-de-la-chance",
-          "4e/destin#dépenser-du-destin",
-          "4e/destin#dépenser-de-la-détermination",
-          "4e/destin#dépenser-de-la-résilience---je-ne-faillirai-pas---et--je-te-renie--",
-          "4e/destin#regagner-du-destin-et-de-la-chance",
-          "4e/destin#regagner-de-la-résilience-et-de-la-détermination",
-          "4e/destin#motivation",
-          "5e/tests#fortune--spend-a-fortune-point-to-et-replenishing-fortune",
-          "5e/tests#fate--nature-rareté-et-replenishing-fate",
-          "5e/tests#cheating-death--how-did-that-miss-et-not-today",
-          "5e/tests#achieving-the-impossible--i-will-not-fail",
-          "4e/destin#motivation-règles-du-mj--gmb-29-30"
-        ],
-        "dites": [
-          "4e/destin#valeurs-de-départ-à-la-création",
-          "4e/destin#destin--chance--définitions",
-          "4e/destin#résilience--détermination--définitions",
-          "4e/destin#personnages-sacrifiés-destin-au-moment-de-la-mort",
-          "4e/destin#pnj-et-points-de-destin--résilience"
         ]
       }
     ]
@@ -534,6 +535,7 @@
       },
       {
         "titre": "Avantage et Élan",
+        "en4e": "Avantage",
         "sections": [
           "4e/combat#avantage--gain-bénéfices-et-perte",
           "5e/combat#momentum--gagner-perdre-et-dépenser-le-momentum",
@@ -1121,6 +1123,7 @@
           "4e/magie#nexus-de-puissance-et-jonctions-telluriques",
           "4e/magie#appuis-arcaniques",
           "4e/magie#corruption-des-nexus-et-appuis-arcaniques-morrslieb",
+          "4e/magie#lieux-de-pouvoir-de-lempire-vdm",
           "4e/lustrie#habitats-de-lustrie-et-focalisation-ghur-ghyran"
         ],
         "dites": [
@@ -2200,9 +2203,9 @@
           "4e/entreprises#entreprises--cadre-général"
         ],
         "voir": [
-          "Fonder et tenir une entreprise"
-        ],
-        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
+          "Fonder et tenir une entreprise",
+          "Fonder et tenir une entreprise~Événements d'entreprise"
+        ]
       },
       {
         "titre": "Échoppe de marché",
@@ -2210,9 +2213,9 @@
           "4e/entreprises#type--échoppe-de-marché-market-parlour"
         ],
         "voir": [
-          "Fonder et tenir une entreprise"
-        ],
-        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
+          "Fonder et tenir une entreprise",
+          "Fonder et tenir une entreprise~Événements d'entreprise"
+        ]
       },
       {
         "titre": "Domaine noble",
@@ -2221,9 +2224,9 @@
           "4e/entreprises#domaine-noble--conditions-daccès-the-reality-of-noble-estates"
         ],
         "voir": [
-          "Fonder et tenir une entreprise"
-        ],
-        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
+          "Fonder et tenir une entreprise",
+          "Fonder et tenir une entreprise~Événements d'entreprise"
+        ]
       },
       {
         "titre": "Gang",
@@ -2232,9 +2235,9 @@
           "4e/entreprises#gang-criminel--guerres-de-territoire"
         ],
         "voir": [
-          "Fonder et tenir une entreprise"
-        ],
-        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
+          "Fonder et tenir une entreprise",
+          "Fonder et tenir une entreprise~Événements d'entreprise"
+        ]
       },
       {
         "titre": "Maison d'édition",
@@ -2242,9 +2245,9 @@
           "4e/entreprises#type--maison-dédition-publishing-house"
         ],
         "voir": [
-          "Fonder et tenir une entreprise"
-        ],
-        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
+          "Fonder et tenir une entreprise",
+          "Fonder et tenir une entreprise~Événements d'entreprise"
+        ]
       },
       {
         "titre": "Messagerie",
@@ -2252,9 +2255,9 @@
           "4e/entreprises#type--service-de-messagerie-courier-service"
         ],
         "voir": [
-          "Fonder et tenir une entreprise"
-        ],
-        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
+          "Fonder et tenir une entreprise",
+          "Fonder et tenir une entreprise~Événements d'entreprise"
+        ]
       },
       {
         "titre": "Ordre de chevalerie",
@@ -2263,9 +2266,9 @@
           "4e/entreprises#ordre-de-chevalerie--chapitres-dordres-existants"
         ],
         "voir": [
-          "Fonder et tenir une entreprise"
-        ],
-        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
+          "Fonder et tenir une entreprise",
+          "Fonder et tenir une entreprise~Événements d'entreprise"
+        ]
       },
       {
         "titre": "Taverne",
@@ -2273,9 +2276,9 @@
           "4e/entreprises#type--taverne-tavern"
         ],
         "voir": [
-          "Fonder et tenir une entreprise"
-        ],
-        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
+          "Fonder et tenir une entreprise",
+          "Fonder et tenir une entreprise~Événements d'entreprise"
+        ]
       },
       {
         "titre": "Temple",
@@ -2287,9 +2290,9 @@
           "4e/entreprises#créancier-dexemple--grafina-griselda"
         ],
         "voir": [
-          "Fonder et tenir une entreprise"
-        ],
-        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
+          "Fonder et tenir une entreprise",
+          "Fonder et tenir une entreprise~Événements d'entreprise"
+        ]
       },
       {
         "titre": "Troupe de spectacle",
@@ -2297,9 +2300,9 @@
           "4e/entreprises#type--troupe-de-spectacle-performance-troupe"
         ],
         "voir": [
-          "Fonder et tenir une entreprise"
-        ],
-        "reecrit": "4e/entreprises#événements-dentreprise-table-d100"
+          "Fonder et tenir une entreprise",
+          "Fonder et tenir une entreprise~Événements d'entreprise"
+        ]
       },
       {
         "titre": "Chercher un filon, tenir une mine",

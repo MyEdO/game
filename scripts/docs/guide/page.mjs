@@ -15,9 +15,10 @@ function laRegleDe(parId, ou) {
   return voulue === undefined ? section : { ...section, regle: rubriquesDe(section.regle).filter(([rubrique]) => rubrique === voulue).map(([, partie]) => partie).join('') }
 }
 
-/** Les chapitres de la page, `[titre, sujets, ses listes du catalogue]`, chaque sujet en `[titre, ses parties « Règle », ses renvois, la liste du catalogue qui le finit]`. `dites`
+/** Les chapitres de la page, `[titre, sujets, ses listes du catalogue]`, chaque sujet en `[titre, ses parties « Règle », ses renvois, la liste du catalogue qui le finit, son titre
+ *  dans l'édition qui le nomme autrement (« en4e », « en5e »)]`. `dites`
  *  nomme les sections que le chapitre du sujet dit déjà : la page ne les répète pas. `renvois` ouvre, sous une rubrique du sujet, un autre
- *  sujet ou une de ses parties, `{ rubrique: { nom: 'Sujet~Partie' } }` ; `voir` y mène en fin de page, `['Sujet~Partie']`, quand il a sa place ailleurs ; `reecrit` est la section, rangée ailleurs, dont le sujet réécrit des rangées de table. Une section qui parle de plusieurs sujets se range par rubrique,
+ *  sujet ou une de ses parties, `{ rubrique: { nom: 'Sujet~Partie' } }` ; `voir` y mène en fin de page, `['Sujet~Partie']` quand il a sa place ailleurs. Une section qui parle de plusieurs sujets se range par rubrique,
  *  `4e/x#section~Rubrique`. Toute section de règle de l'Atlas y est rangée ou dite, et toutes ses rubriques avec elle. Le `lecteur` donne les
  *  pages et les tables des livres, `donnees` les cellules « = » d'une table. */
 export function chapitresDe(sections, sommaire, lecteur, donnees) {
@@ -37,15 +38,18 @@ export function chapitresDe(sections, sommaire, lecteur, donnees) {
     titre,
     sujets.map((sujet) => [
       sujet.titre,
-      blocsDuSujet([...(sujet.reecrit ? [sujet.reecrit] : []), ...sujet.sections].map((ou) => laRegleDe(parId, ou)), phrase, lecteur, donnees),
+      blocsDuSujet(sujet.sections.map((ou) => laRegleDe(parId, ou)), phrase, lecteur, donnees),
       [
         ...Object.entries(sujet.renvois ?? {}).map(([rubrique, siens]) => [rubrique, Object.entries(siens).map(([nom, ou]) => [nom, ...ou.split('~')])]),
         ...(sujet.voir ? [['Voir aussi', sujet.voir.map((ou) => [ou.split('~').at(-1), ...ou.split('~')])]] : []),
       ],
-      ...(sujet.liste ? [sujet.liste] : []),
+      ...(sujet.en4e || sujet.en5e ? [sujet.liste, { 4: sujet.en4e, 5: sujet.en5e }] : sujet.liste ? [sujet.liste] : []),
     ]),
     listes,
   ])
+  const passages = chapitres.flatMap(([, sujets]) => sujets.flatMap(([, blocs]) => blocs.flatMap(({ r }) => r)))
+  const nommes = new Set(passages.map(({ id }) => id))
+  refuser(passages.flatMap(({ x = [] }) => x).filter((id) => !nommes.has(id)), 'remplace un passage absent')
   const places = Map.groupBy(chapitres.flatMap(([, sujets]) => sujets.flatMap(([titre, blocs]) => [titre, ...blocs.map(({ t }) => `${titre}~${t}`)])), (p) => p)
   const vises = Map.groupBy(sujetsDuSommaire.flatMap(({ renvois = {} }) => Object.values(renvois).flatMap(Object.values)), (p) => p)
   refuser([...vises.keys(), ...sujetsDuSommaire.flatMap(({ voir = [] }) => voir)].filter((p) => places.get(p)?.length !== 1), 'renvoi vers une partie absente ou en double')
@@ -66,16 +70,19 @@ function refuserLesDoublons(chapitres, listes) {
   refuser(deux(chapitres.flatMap(([titre, sujets, siennes]) => [titre, ...sujets.map(([t]) => t), ...siennes])), 'sommaire.json : deux places portent le même nom')
 }
 
-/** La page entière. PURE. */
-export function pageDuGuide(squelette, { chapitres, listes, jour }) {
+/** La page entière ; `motsDeJoueur` donne aux sujets et à leurs parties les autres mots qu'un joueur cherche. PURE. */
+export function pageDuGuide(squelette, { chapitres, listes, motsDeJoueur, jour }) {
   const passages = chapitres.flatMap(([, sujets]) => sujets.flatMap(([, blocs]) => blocs.flatMap(({ r }) => r)))
   const fiches = listes.flatMap(([, , siennes]) => siennes)
   const connues = new Set(fiches.map(([id]) => id))
   const absentes = passages.flatMap(({ t }) => (t && !connues.has(t) ? [t] : []))
   if (absentes.length) throw new Error(`un chapitre cite une table absente du Compendium, ${absentes.join(', ')}`)
   refuserLesDoublons(chapitres, listes)
+  const places = new Set(chapitres.flatMap(([, sujets]) => sujets.flatMap(([titre, blocs]) => [titre, ...blocs.map(({ t }) => `${titre}~${t}`)])))
+  const perdus = Object.keys(motsDeJoueur).filter((place) => !places.has(place))
+  if (perdus.length) throw new Error(`mots-de-joueur.json : place absente du guide, ${perdus.join(', ')}`)
   const sigles = new Set([...passages.map(({ l }) => l), ...fiches.map(([, , , livre]) => livre)].filter(Boolean))
   const noms = tableTotale([...sigles], (sigle) => REGISTRE_LIVRES.find((b) => b.abbr === sigle)?.label ?? sigle)
-  const donnees = JSON.stringify({ chapitres, listes, noms, jour }).replaceAll('<', '\\u003c').replace(/ (?=[:;?!»%])|(?<=«) |(?<=\d) (?=\d{3}\b|(?:CO|DR|pistoles?|sous|mètres?)\b)|(?<=\b(?:Bronze|Argent|Or)) (?=\d)/g, '\u00a0').replace(/(?<=[\s(])–(?=\d)/g, '−')
+  const donnees = JSON.stringify({ chapitres, listes, noms, motsDeJoueur, jour }).replaceAll('<', '\\u003c').replace(/ (?=[:;?!»%])|(?<=«) |(?<=\d) (?=\d{3}\b|(?:CO|DR|pistoles?|sous|mètres?)\b)|(?<=\b(?:Bronze|Argent|Or)) (?=\d)/g, '\u00a0').replace(/(?<=[\s(])–(?=\d)/g, '−')
   return squelette.replace('__DONNEES__', () => donnees)
 }

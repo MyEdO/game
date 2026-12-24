@@ -51,9 +51,6 @@ const ELISIONS = [
   [/(?<![\d+−–-])1 (\**)Dégâts/g, '1 $1Dégât'],
 ]
 
-/** Un renvoi du livre à lui-même, « (page 163) » ou « (pages 173–176) ». */
-const PAGES_DU_LIVRE = /\(pages? (\d+(?:[–-]\d+)?)\)/g
-
 /** Ce qui passe en français les termes de jeu VO d'un texte de fiche : ceux du `catalogue`, puis ceux de `termes.json`, qui
  *  l'emportent ; `null` y laisse un mot en VO. PURE. @param {Record<string, string>} [catalogue] */
 export function traducteurDe(catalogue = {}) {
@@ -61,7 +58,7 @@ export function traducteurDe(catalogue = {}) {
   const motif = new RegExp(`(?<![\\w-])(?:${alternationDe(Object.keys(termes))})(?![\\w-])`, 'g')
   return (/** @type {string} */ md) => {
     const lus = md.replace(TEST_A_DEUX, testADeux).replace(TEST, testEnFrancais).replace(motif, (mot) => termes[mot])
-    return ELISIONS.reduce((t, [m, par]) => t.replace(m, par), lus).replace(PAGES_DU_LIVRE, `⟦${LIVRE_VO.coeur} p. $1⟧`)
+    return ELISIONS.reduce((t, [m, par]) => t.replace(m, par), lus)
   }
 }
 
@@ -71,45 +68,61 @@ export const motsAnglais = (texte) => (texte.match(MOT_ANGLAIS) ?? []).length
 
 const AVANTAGE = [
   [/([ldLD]|[Qq]u)['’]Avantages?\b/g, '$1’Élan'],
-  [/\b(?:[Uu]n|\+1) Avantage\b/g, 'l’Élan'],
+  [/\b(?:[Uu]n|deux|trois) Avantages?\b|(?:\+ ?)?(?<!\d)\d+ \**Avantages?\b(?: (?:de plus|supplémentaires?))?/g, 'l’Élan'],
   [/\b(?:[Ss]es|[Ss]on) Avantages?\b/g, 'son Élan'],
   [/\b(?:[Ll]eurs?) Avantages?\b/g, 'leur Élan'],
   [/\b(?:[Dd]es|[Ll]es) Avantages?\b/g, 'l’Élan'],
-  [/(?<!\d ?\**|\bpar )\bAvantages?\b/g, 'Élan'],
+  [/(?<!\bpar )\bAvantages?\b/g, 'Élan'],
 ]
 /** Ce que la 5e n'a plus : la Résilience se lit Destin, la Détermination se lit Chance. CRB 116 l.33-35. */
 const RESERVES = [
-  [/(Destin|Chance) ou (?:de |la |sa |ta )?(?:Résilience|Détermination)(?!\p{L})/gu, '$1'],
-  [/(Points? de )Résilience(?!\p{L})/gu, '$1Destin'],
-  [/(Points? de )Détermination(?!\p{L})/gu, '$1Chance'],
+  [/(Destin|Chance)( ou|,| et) (?:de |toute |la |sa |ta )*(?:Résilience|Détermination)(?!\p{L})/gu, '$1'],
+  [/(?<!\p{L})([Ll])a (?:Résilience)(?!\p{L})/gu, '$1e Destin'],
+  [/(?<!\p{L})([Ss]|[Tt])a Résilience(?!\p{L})/gu, '$1on Destin'],
+  [/de le Destin/g, 'du Destin'],
+  [/(?<!\p{L})Résilience(?!\p{L})/gu, 'Destin'],
+  [/(?<!\p{L})Détermination(?!\p{L}| inébranlable)/gu, 'Chance'],
 ]
-const CARACTERISTIQUE = "(?:Capacité de (?:Combat|Tir)|Force(?: Mentale)?|Endurance|Initiative|Agilité|Dextérité|Intelligence|Sociabilité|Mouvement|CC|CT|Dex|Soc|Int|FM)(?!\\p{L})"
 /** Ce qu'un ±10 change sans être la Difficulté d'un Test : une Caractéristique, des Dégâts, un compte, le jet d'une table. */
-const HORS_TEST = new RegExp(`^ ?(?:(?:à l'|à la|au|aux|en|de|d['’]) ?)?(?:${CARACTERISTIQUE}|Dégâts?|Blessures?|Points?|Moral|Humeur|mètres|m(?!\\p{L})|CO|DR|%|(?:lancer|jet)(?: sur l| :| de Blessure)|résultat)`, 'u')
+const COMPTE = "(?:Capacité de (?:Combat|Tir)|Force(?: Mentale)?|Endurance|Initiative|Agilité|Dextérité|Intelligence|Sociabilité|Mouvement|CC|CT|Dex|Soc|Int|FM|Ag|F|E|I|M|[Cc]aractéristiques?|[Dd]égâts?|Blessures?|BF)(?!\\p{L})"
+const LIAISON = "(?:(?:à|en|de|aux?|sur|d['’]|l['’]|la|les?|leurs?|ses|son|sa|tes|ton|ta|vos|votre|ces) ?)*(?:score (?:initial )?d(?:e |['’]))?"
+/** Le mot « Test » décide, ou ce qu'on tente. */
+const D_UN_TEST = /^(?! ?%)[^.;]{0,12}\bTests?\b|^ ?(?:pour(?! chaque)|contre|aux tentatives)(?!\p{L})/u
+const COMPTE_APRES = new RegExp(`^(?: ?(?:à|ou) [+−–-]\\d+)? ?${LIAISON}(?:${COMPTE}|Points?|Moral|Humeur|mètres|m(?!\\p{L})|CO|DR|%|score de combat|Tableau|(?:lancer|jet)(?: sur l| :| de (?:Blessure|sévérité))|résultat)|^ pour chaque|^ par Caractéristique`, 'u')
+/** « Endurance −20 », « votre Force augmente de +10 », « un lancer de dés de +10 » : ce qui change est dit avant, sans autre bonus entre les deux. */
+const COMPTE_AVANT = new RegExp(`(?:(?<!\\p{L}|Bonus d(?:e |['’]))(?:${COMPTE}|[Vv]aleur|Arme|Souffle|Cornes|lancer de dés|Coups Critiques))(?:(?!\\bTests?\\b)[^.;(]){0,50}$`, 'u')
+const SIGNE = /[+−–-]\s?\d/
 const MODIFICATEUR = /(?<![\d%] ?)([+−–-])\s?(\d)0(?![\d%])/g
-/** La colonne d'une table qui compte autre chose qu'un Test. */
-const COLONNE_HORS_TEST = /^\W*(?:Dégâts|NI\b|Humeur|Portée|Prix|Coût|Enc\b|Blessures)/
 
-/** @param {string} texte @param {boolean} [difficulteSeule] */
-const enDR = (texte, difficulteSeule) => {
+/** La phrase où se lit un ±10, avant et après lui, sans sa mise en forme. */
+const autour = (texte, debut, fin) => [texte.slice(0, debut).split(/[.;!?](?=\s)|\n/).at(-1), texte.slice(fin)].map((t) => t.replaceAll('*', ''))
+const horsTest = (avant, apres) => !D_UN_TEST.test(apres)
+  && (COMPTE_APRES.test(apres) || (!SIGNE.test(avant) && !/\bTests? (?:de |d['’])[^,]*$/.test(avant) && COMPTE_AVANT.test(avant)))
+
+/** @param {string} texte @param {string} [sujet] ce que le texte chiffre : le titre de sa colonne ou de son en-tête @param {boolean} [difficulteSeule] */
+const enDR = (texte, sujet = '', difficulteSeule = false) => {
   const difficulte = texte.replace(/\(([+−–-])(\d)0\)/g, '($1$2 DR)').replace(/\(\+0\)/g, '(+0 DR)')
-  const dr = difficulteSeule ? difficulte
-    : difficulte.replace(MODIFICATEUR, (lu, signe, n, place) => (HORS_TEST.test(difficulte.slice(place + lu.length)) ? lu : `${signe}${n} DR`))
+  const dr = difficulteSeule ? difficulte : difficulte.replace(MODIFICATEUR, (lu, signe, n, place) => {
+    const [avant, apres] = autour(difficulte, place, place + lu.length)
+    return horsTest(`${sujet} ${avant}`, apres) ? lu : `${signe}${n} DR`
+  })
   const reserves = RESERVES.reduce((t, [motif, par]) => t.replace(motif, par), dr)
   return /groupe/i.test(reserves) ? reserves : AVANTAGE.reduce((t, [motif, par]) => t.replace(motif, par), reserves)
 }
-/** La table entière compte un poids, dit par sa première colonne. */
+/** La colonne ou la table entière d'une table qui compte autre chose qu'un Test. */
+const COLONNE_HORS_TEST = /^\W*(?:NI\b|Humeur|Portée|Prix|Coût|Enc\b)/
 const TABLE_HORS_TEST = /^\W*Enc(?:ombrement)?\b/
 /** Les rangées d'une table 4e lues en 5e, colonne par colonne. PURE. @param {string[][]} rangees */
 export const rangeesEn5e = (rangees) => {
   const entiere = TABLE_HORS_TEST.test(rangees[0].find((c) => c.trim()) ?? '')
-  return rangees.map((r) => r.map((c, i) => enDR(c, entiere || /1?d100/i.test(c) || COLONNE_HORS_TEST.test(rangees[0][i] ?? ''))))
+  return rangees.map((r) => r.map((c, i) => enDR(c, rangees[0][i], entiere || /1?d100/i.test(c) || COLONNE_HORS_TEST.test(rangees[0][i] ?? ''))))
 }
 /** Une règle 4e lue en 5e : la Difficulté d'un Test compte en DR, ±10 devient ±1 DR ; l'Avantage devient l'Élan, sauf celui de
- *  groupe ou compté en points ; Résilience et Détermination deviennent Destin et Chance. CRB 116 l.3-36. PURE. */
-export const convertiEn5e = (md) => {
+ *  groupe ; Résilience et Détermination deviennent Destin et Chance. CRB 116 l.3-36. `sujet` nomme ce que `md` chiffre. PURE.
+ *  @param {string} md @param {string} [sujet] */
+export const convertiEn5e = (md, sujet = '') => {
   const tirage = /1?d100/i.test(md)
   return md.split(/((?:^\|.*(?:\n|$))+)/m).map((bloc) => (bloc.startsWith('|') && !tirage
     ? rangeesEn5e(bloc.split('\n').map((l) => l.split('|'))).map((r) => r.join('|')).join('\n')
-    : enDR(bloc, tirage))).join('')
+    : enDR(bloc, sujet, tirage))).join('')
 }

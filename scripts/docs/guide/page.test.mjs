@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import PROFILS from './profils.json' with { type: 'json' }
 import SOMMAIRE from './sommaire.json' with { type: 'json' }
 import { chapitresDe, pageDuGuide } from './page.mjs'
-import { listesDuCatalogue, sansSonTitre } from './catalogue.mjs'
+import { faitEnClair, listesDuCatalogue, sansSonTitre } from './catalogue.mjs'
 import { lecteurDesDonnees } from './donnees.mjs'
 import { sectionsDe, sectionsDeLAtlas } from './fiches.mjs'
 import { jetDe, tableATirer } from './html.mjs'
+import { profilsLus } from './profils.mjs'
 import { blocsDuSujet, chapitreDe } from './regles.mjs'
+import { sansPages } from './renvois-de-page.mjs'
 import { convertiEn5e, traducteurDe } from './traduction.mjs'
 import { violationsDuLecteur } from '../../source/porteDuSource.mjs'
 import { livreDuSigle } from '../../raw/_lib.mjs'
@@ -44,7 +47,7 @@ test('les parties se rangent par rubrique, et un titre ne vit que sous une seule
 const telle = (t) => t
 const section = (regle, id = '4e/x#y', titre = 'Partie') => ({ id, regle: `#### ${titre}\n\n${regle}` })
 
-test('une règle mal écrite est refusée : hors d’une partie, sans réf, sans page, de deux livres, en anglais, ou en remplaçant une absente', () => {
+test('une règle mal écrite est refusée : hors d’une partie, sans réf, sans page, de deux livres ou en anglais', () => {
   const refus = (regle, motif) => assert.throws(() => blocsLus([section(regle)], telle), motif)
   assert.throws(() => chapitreDe('Sans titre. (LDB 14 l.180)', 'x', LIVRES), /commence par un titre/)
   assert.throws(() => chapitreDe('#### A\n\n- Une puce. (LDB 14 l.180)\nLe texte. (LDB 14 l.180)', 'x', LIVRES), /une ligne vide sépare/)
@@ -53,7 +56,6 @@ test('une règle mal écrite est refusée : hors d’une partie, sans réf, sans
   refus('B. (LDB 999 l.1)', /n'a pas de page/)
   refus('B. (LDB 14 l.180, AA 09 l.34)', /pas des deux/)
   refus('You must roll with the dice. (LDB 14 l.180)', /en anglais/)
-  refus('B. (AA 09 l.34) <!-- remplace: rien -->', /passage absent, rien/)
   refus('B. (AA 09 l.34) <!-- note -->', /balise inconnue/)
 })
 
@@ -69,11 +71,10 @@ Test de Chevaucher Facile (+40). (AA 09 l.128) <!-- 5e -->`)], telle)
   assert.match(jet.h[5], /Facile \(\+4 DR\)/)
 })
 
-test('les parties de même titre se réunissent, et un passage dit les rangées de table qu’il réécrit', () => {
+test('les parties de même titre se réunissent, et un passage dit les jets où il vaut', () => {
   const blocs = blocsLus([section('Table : effectTables/oups'), section('B. (AA 09 l.34) <!-- jet: 21-23 98-100 -->', '4e/x#z')], telle)
   assert.equal(blocs.length, 1)
-  assert.deepEqual(blocs[0].r[1].j, [[21, 23], [98, 100]])
-  assert.throws(() => blocsLus([section('B. (AA 09 l.34) <!-- jet: 21-23 -->')], telle), /donne un jet sans la table/)
+  assert.deepEqual(blocs[0].r[1].j, '21–23, 98–100')
 })
 
 test('une cellule de jet donne sa fourchette, une cellule de texte aucune', () => {
@@ -152,7 +153,7 @@ test('« **Miracles :** = » lit les noms que le livre cité donne à cette entr
 })
 
 test('la page ne porte aucune balise ouverte par ses données', () => {
-  assert.doesNotMatch(pageDuGuide('__DONNEES__', { chapitres: [['</script>', [], []]], listes: [], jour: '2026-01-01' }), /</)
+  assert.doesNotMatch(pageDuGuide('__DONNEES__', { chapitres: [['</script>', [], []]], listes: [], motsDeJoueur: {}, jour: '2026-01-01' }), /</)
 })
 
 test('les livres de base se lisent avant les suppléments', () => {
@@ -161,11 +162,11 @@ test('les livres de base se lisent avant les suppléments', () => {
 })
 
 test('chaque chose n’a qu’une place', () => {
-  const refus = (chapitres, listes, motif) => assert.throws(() => pageDuGuide('', { chapitres, listes, jour: '' }), motif)
+  const refus = (chapitres, listes, motif) => assert.throws(() => pageDuGuide('', { chapitres, listes, motsDeJoueur: {}, jour: '' }), motif)
   const dieux = ['Dieux', 'Dieu', [], false], lue = ['États', 'État', [], true]
   const ouvre = ['Tous', [['Morr', [], [], 'Dieux']], []]
-  pageDuGuide('', { chapitres: [['Les prières', [], ['Dieux']], ['Les États', [], []]], listes: [dieux, lue], jour: '' })
-  pageDuGuide('', { chapitres: [ouvre], listes: [dieux], jour: '' })
+  pageDuGuide('', { chapitres: [['Les prières', [], ['Dieux']], ['Les États', [], []]], listes: [dieux, lue], motsDeJoueur: {}, jour: '' })
+  pageDuGuide('', { chapitres: [ouvre], listes: [dieux], motsDeJoueur: {}, jour: '' })
   refus([['Les prières', [], []]], [dieux], /que rien n’ouvre, Dieux/)
   refus([ouvre], [], /absente du catalogue.*Dieux/)
   refus([['Les prières', [], ['États']]], [lue], /déjà lue, États/)
@@ -207,4 +208,78 @@ test('une rangée de table ne redit pas son titre', () => {
   assert.equal(sansSonTitre('<p>Voleurs ! : les Personnages perdent un bien.</p>', 'Voleurs !'), '<p>Les Personnages perdent un bien.</p>')
   assert.equal(sansSonTitre('<p><b>Morr</b> — Mort, Rêves.</p>', 'Morr'), '<p>Mort, Rêves.</p>')
   assert.equal(sansSonTitre('<p>Tempête sur le port.</p>', 'Tempête'), '<p>Tempête sur le port.</p>')
+})
+
+test('un supplément converti garde le compte d’une valeur, et dit l’Élan', () => {
+  assert.equal(convertiEn5e('votre Force augmente de +10'), 'votre Force augmente de +10')
+  assert.match(convertiEn5e('Tu gagnes 2 Avantages.'), /Élan/)
+})
+
+test('un renvoi aux pages d’un livre s’efface, et la phrase reste', () => {
+  assert.equal(sansPages('Il gagne le Trait *Peur 2* (voir page 338).'), 'Il gagne le Trait *Peur 2*.')
+  assert.equal(sansPages('Il gagne le Trait *Peur 2* (LDB, durée 3 Rounds).'), 'Il gagne le Trait *Peur 2* (LDB, durée 3 Rounds).')
+  assert.equal(sansPages('Lance les dés. Consultez la page 181 du Livre de Base.'), 'Lance les dés.')
+})
+
+test('un fait se lit comme on le dit à la table', () => {
+  assert.equal(faitEnClair('Effet', "+le Bonus d'Agilité DR"), "autant de DR que le Bonus d'Agilité")
+  assert.equal(faitEnClair('Cible', 'ZdE BFM mètres'), "Zone d'effet, Bonus de Force Mentale mètres")
+  assert.equal(faitEnClair('Durée', '2 Round(s)'), '2 Rounds')
+  assert.equal(faitEnClair('Durée', '1 Round(s)'), '1 Round')
+})
+
+test('un sujet porte le titre de chaque édition, et un passage nomme la règle optionnelle dont il est', () => {
+  const sections = [{ id: '4e/x#y', regle: '#### Un <!-- option: Élan de groupe -->\n\nA. (AA 09 l.34)\n\nB. (AA 09 l.36) <!-- option: Autre -->' }]
+  const lire = (sujet) => chapitresLus(sections, [{ titre: 'C', sujets: [{ titre: 'Avantage et Élan', sections: ['4e/x#y'], ...sujet }] }])[0][1][0]
+  assert.deepEqual(lire({ en4e: 'Avantage' })[4], { 4: 'Avantage', 5: undefined })
+  assert.deepEqual(lire({})[1][0].r.map(({ o }) => o), ['Élan de groupe', 'Autre'])
+})
+
+test('un passage qui en remplace un absent est refusé', () => {
+  const lire = (regle) => chapitresLus([{ id: '4e/x#y', regle }], [{ titre: 'C', sujets: [{ titre: 'S', sections: ['4e/x#y'] }] }])
+  assert.throws(() => lire('#### Un\n\nB. (AA 09 l.34) <!-- remplace: rien -->'), /passage absent, rien/)
+  lire('#### Un\n\nA. (LDB 14 l.179) <!-- id: rien -->\n\nB. (AA 09 l.34) <!-- remplace: rien -->')
+})
+
+test('un mot de joueur mène à une place du guide', () => {
+  const page = (motsDeJoueur) => pageDuGuide('', { chapitres: [['C', [['S', [{ g: '', t: 'P', r: [] }], []]], []]], listes: [], motsDeJoueur, jour: '' })
+  page({ S: ['a'], 'S~P': ['b'] })
+  assert.throws(() => page({ 'S~Q': ['b'] }), /place absente du guide, S~Q/)
+})
+
+test('une créature se range dans une famille : la sienne, sinon celle de son groupe', () => {
+  const fiche = (id, group) => ({ id, label: id, group, source: { book: 'LDB' }, desc: 'Une bête.' })
+  const compendium = { '4e': { creatures: [fiche('loup', 'Bêtes'), fiche('loup-geant', 'Bêtes')] }, '5e': { creatures: [] } }
+  const lire = (familles) => listesDuCatalogue(compendium, [{ titre: 'Créatures', de: ['creatures'], nom: 'Créature', familles }])[0][2].map((f) => f[7])
+  assert.deepEqual(lire({ Animaux: { groupes: ['Bêtes'], fiches: [] }, Monstres: { groupes: [], fiches: ['loup-geant'] } }), ['Animaux', 'Monstres'])
+  assert.throws(() => lire({ Monstres: { groupes: [], fiches: ['loup-geant'] } }), /sans famille.*loup \(Bêtes\)/)
+  assert.throws(() => lire({ Animaux: { groupes: ['Bêtes'], fiches: ['ours'] } }), /famille sans entrée, ours/)
+})
+
+test('d’une liste de tables déjà lue, seules restent celles qu’un sujet cite ; celle qui porte le nom d’une fiche la finit', () => {
+  const table = (id) => ({ id, label: id, source: { book: 'LDB' }, desc: '', sections: [{ title: 'Rangées', rows: Array.from({ length: 10 }, (_, i) => [{ t: 'sub', label: `${i + 1}` }, { t: 'text', text: `Effet de ${id}` }]).flat() }] })
+  const compendium = { '4e': { tables: [table('oups'), table('siphon'), table('perdue')], traits: [{ id: 't', label: 'Siphon', source: { book: 'LDB' }, desc: 'Lance 1d10.' }] }, '5e': { tables: [], traits: [] } }
+  const listes = [{ titre: 'Tables', de: ['tables'], nom: 'Table', lue: true }, { titre: 'Traits', de: ['traits'], nom: 'Trait' }]
+  const [[, , tables], [, , [[, , , , , trait]]]] = listesDuCatalogue(compendium, listes, {}, undefined, new Set(['tables/oups']))
+  assert.deepEqual(tables.map(([cle]) => cle), ['tables/oups'])
+  assert.match(trait, /Effet de siphon/)
+})
+
+test('la règle écrite en français pour la 5e ne se lit qu’en 5e ; une page seule garde l’entrée de la 4e', () => {
+  const talent = (id) => ({ id, label: id, source: { book: 'LDB', page: 1 }, desc: `Règle de ${id}.` })
+  const talents = [talent('a'), talent('b'), talent('c')]
+  const compendium = { '4e': { talents }, '5e': { talents } }
+  const listes = [{ titre: 'Talents', de: ['talents'], nom: 'Talent' }]
+  const [[, , fiches]] = listesDuCatalogue(compendium, listes, { talents: { a: ['Neuf', 'Règle neuve.', 99], b: 98 } })
+  assert.match(fiches[0][5], /Règle de a/)
+  assert.match(fiches[0][6], /Règle neuve/)
+  assert.deepEqual(fiches.map((f) => [f[6] !== 0, ...f.slice(8)]), [[true, 'CRB', 99], [true, 'CRB', 98], [false]])
+  assert.throws(() => listesDuCatalogue(compendium, listes, { talents: { z: 'Rien.' } }), /absente du Compendium, talents\/z/)
+})
+
+test('le bestiaire de la 5e donne ses profils par nom, page et partie', () => {
+  const [nom] = Object.keys(PROFILS.creatures)
+  const [lu, ...suite] = profilsLus(`<span data-folio="310"></span>\n## **${nom}**\n| M | WS |\n|4|30|\n#### Attacks\n**Claws:** (40/+5)\n## Autre titre\nPerdu.`)
+  assert.equal(suite.length, 0)
+  assert.deepEqual(lu, { nom, page: 310, parties: { profil: ['| M | WS |', '|4|30|'], Attacks: ['**Claws:** (40/+5)'] } })
 })

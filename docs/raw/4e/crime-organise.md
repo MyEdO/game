@@ -1008,7 +1008,7 @@ Défauts du texte : le titre du profil dit SMUGGLER KING (DSLF 063 l.13), le tit
 
 **Elle contient autant de pièces que le Statut de sa victime** : 5 pistoles pour un Marchand, Argent 5. (DSLF 027 l.31)
 
-**En option**, lance 2d10 : (DSLF 027 l.33)
+**Pour plus de détail**, le MJ lance 2d10 : (DSLF 027 l.33)
 
 | 2d10 | Le contenu d'une bourse |
 |---|---|
@@ -1047,9 +1047,9 @@ Défauts du texte : le titre du profil dit SMUGGLER KING (DSLF 063 l.13), le tit
 
 (DSLF 027 l.55-68)
 
-#### Faire les poches › Une victime pas comme les autres
+#### Faire les poches › Une victime pas comme les autres <!-- option: Une victime pas comme les autres -->
 
-**En option**, lance 2d10 : (DSLF 027 l.35)
+**Pour compliquer le vol**, le MJ lance 2d10 : (DSLF 027 l.35)
 
 | 2d10 | Ta victime |
 |---|---|
@@ -1380,7 +1380,7 @@ Défauts du texte : le titre du profil dit SMUGGLER KING (DSLF 063 l.13), le tit
 
 #### Tombes › Le caveau
 
-**En option, de temps en temps**, le MJ lance 2d10 : (DSLF 031 l.19-21)
+**De temps en temps**, le MJ lance 2d10 : (DSLF 031 l.19-21)
 
 | 2d10 | Tu trouves |
 |---|---|

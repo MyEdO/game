@@ -397,7 +397,7 @@ Pour votre **Action**, vous pouvez vous mettre **Sur la Défensive** : choisisse
 
 **Engagé.** Tu l'es avec qui tu attaques ou qui t'attaque au corps à corps. Un Round complet sans vous attaquer, et vous ne l'êtes plus. (LDB 13 l.171)
 
-**Tes Avantages.** +10 chacun, à l'attaque comme à la défense. (LDB 14 l.215)
+**Tes Avantages.** +10 chacun, à l'attaque comme à la défense. (LDB 14 l.215) <!-- id: avantage-bonus -->
 
 #### Quand ça touche › Où ça touche
 
@@ -443,10 +443,8 @@ Un adversaire en selle ou une créature d'une autre forme a son propre tableau. 
 
 **Jusqu'à 4 mètres** avec une arme Très longue, 6 mètres avec une arme Considérable, au lieu de 2. (LDB 62 l.163, LDB 62 l.164)
 
-**Au choix de la table :** (LDB 62 l.168)
-
-- **Ton arme est plus longue** : il a −10 pour te toucher. (LDB 62 l.172)
-- **Entrer au contact** : ton Action, un Test opposé de Corps à corps. Le vainqueur choisit si vous combattez au contact. Toute arme plus longue que Courte n'y est plus qu'une arme improvisée. (LDB 62 l.176)
+- **Ton arme est plus longue** : il a −10 pour te toucher. (LDB 62 l.172) <!-- option: Longueur d'arme et combat au contact -->
+- **Entrer au contact** : ton Action, un Test opposé de Corps à corps. Le vainqueur choisit si vous combattez au contact. Toute arme plus longue que Courte n'y est plus qu'une arme improvisée. (LDB 62 l.176) <!-- option: Longueur d'arme et combat au contact -->
 
 ### Preuves
 
@@ -619,9 +617,9 @@ Ce tableau est celui des cibles à **forme humanoïde** (bipède). Les créature
 
 Le DR et le vainqueur du Test opposé ne changent pas. (LDB 14 l.3)
 
-#### Coup critique › Frappe mortelle
+#### Coup critique › Frappe mortelle <!-- option: Frappe mortelle -->
 
-**Au choix de la table.** Tu tues un adversaire d'un seul coup au corps à corps : prends sa place et attaque un autre adversaire. Autant de fois que ton Bonus de Capacité de Combat. (LDB 14 l.9)
+**Tu tues un adversaire** d'un seul coup au corps à corps : prends sa place et attaque un autre adversaire. Autant de fois que ton Bonus de Capacité de Combat. (LDB 14 l.9)
 
 **Une créature plus grande** peut le faire à chaque coup réussi, même si sa cible survit. (LDB 85 l.362)
 
@@ -977,7 +975,7 @@ Le *Lancer pour Toucher* de Corps à corps étant un Test opposé, le **défense
 
 **Tu es Engagé et tu veux tirer.** Impossible, sauf avec une arme Pistolet. (LDB 14 l.41)
 
-**Tes Avantages.** +10 chacun, à l'attaque comme à la défense. (LDB 14 l.215)
+**Tes Avantages.** +10 chacun, à l'attaque comme à la défense. (LDB 14 l.215) <!-- id: avantage-bonus -->
 
 #### À distance › Bonus et malus à distance
 
@@ -1012,7 +1010,7 @@ Tout s'additionne, entre −30 et +60. (LDB 14 l.95)
 
 **Touché grâce au seul bonus.** Si seul le bonus de groupe ou de Taille change ton échec en réussite, tu touches avec 0 DR. (LDB 14 l.106, LDB 14 l.120)
 
-**Tirer dans la mêlée, règle optionnelle.** −20. Si c'est ce malus qui te fait manquer, tu touches au hasard un adversaire de ta cible. Si peu t'importe qui tu touches, compte plutôt le bonus de groupe. (LDB 14 l.116)
+**Tirer dans la mêlée** : −20. Si c'est ce malus qui te fait manquer, tu touches au hasard un adversaire de ta cible. Si peu t'importe qui tu touches, compte plutôt le bonus de groupe. (LDB 14 l.116) <!-- option: Tirer dans la mêlée -->
 
 #### À distance › Portées
 
@@ -1213,7 +1211,7 @@ Sans rien de tout cela, le Test est Intermédiaire (+0). Tout s'additionne, entr
 - **−20** : tempête. (LDB 14 l.76)
 - **−30** : neige épaisse ou eau. (LDB 14 l.82)
 
-**En sous-nombre.** À la fin de chaque Round, chaque adversaire en sous-nombre perd 1 Avantage. (LDB 14 l.110)
+**En sous-nombre.** À la fin de chaque Round, chaque adversaire en sous-nombre perd 1 Avantage. (LDB 14 l.110) <!-- id: avantage-perdre -->
 
 ### Preuves
 
@@ -1497,7 +1495,7 @@ Notes mécaniques par arme (`AA 08 l.228-260`) :
 
 **Quand tu n'es pas dans l'empoignade** : +20 pour toucher celui qui a le moins d'Avantages, +10 pour toucher l'autre. (LDB 14 l.169)
 
-#### Empoigner › Essayer autre chose
+#### Empoigner › Essayer autre chose <!-- option: Empoigner avec une autre Compétence -->
 
 **Si le MJ l'accepte**, un autre Test remplace la Force : Langue (Magick) pour un sort, Charme ou Commandement pour qu'il lâche. Raté, le MJ peut te donner un État Empêtré de plus. (LDB 14 l.173)
 
@@ -1717,39 +1715,39 @@ Aptitudes d'entraînement des animaux (LDB 85 l.110) qui neutralisent ce Trait :
 
 #### Prendre le dessus › En combat
 
-**Des Avantages.** Chacun compte les siens, avec des jetons ou sur sa feuille. (LDB 14 l.191)
+**Des Avantages.** Chacun compte les siens, avec des jetons ou sur sa feuille. (LDB 14 l.191) <!-- id: avantage-chacun -->
 
 #### Prendre le dessus › Ce que ça donne
 
-**+10 par Avantage** aux Tests de combat, à l'attaque comme à la défense, et aux Tests de Psychologie. Cinq Avantages donnent +50. (LDB 14 l.215)
+**+10 par Avantage** aux Tests de combat, à l'attaque comme à la défense, et aux Tests de Psychologie. Cinq Avantages donnent +50. (LDB 14 l.215) <!-- id: avantage-bonus -->
 
 #### Prendre le dessus › Gagner
 
-- **+1** : tu gagnes un Test opposé en combat. (LDB 14 l.208)
-- **+1** : tu blesses un adversaire sans Test opposé. (LDB 14 l.209)
-- **+1** : tu attaques un ennemi Surpris. (LDB 14 l.204)
-- **+1** : tu charges. (LDB 14 l.205)
-- **+1** : tu te sers d'une Compétence pour te placer mieux que lui. (LDB 14 l.206)
-- **+1 au moins** : tu bats un PNJ important. Jusqu'à +2 pour le grand ennemi du groupe. (LDB 14 l.207)
+- **+1** : tu gagnes un Test opposé en combat. (LDB 14 l.208) <!-- id: avantage-gagner -->
+- **+1** : tu blesses un adversaire sans Test opposé. (LDB 14 l.209) <!-- id: avantage-gagner -->
+- **+1** : tu attaques un ennemi Surpris. (LDB 14 l.204) <!-- id: avantage-gagner -->
+- **+1** : tu charges. (LDB 14 l.205) <!-- id: avantage-gagner -->
+- **+1** : tu te sers d'une Compétence pour te placer mieux que lui. (LDB 14 l.206) <!-- id: avantage-gagner -->
+- **+1 au moins** : tu bats un PNJ important. Jusqu'à +2 pour le grand ennemi du groupe. (LDB 14 l.207) <!-- id: avantage-gagner -->
 
-Certains Talents en donnent aussi, et le MJ peut en donner pour d'autres raisons. (LDB 14 l.202, LDB 14 l.211)
+Certains Talents en donnent aussi, et le MJ peut en donner pour d'autres raisons. (LDB 14 l.202, LDB 14 l.211) <!-- id: avantage-gagner -->
 
 #### Prendre le dessus › Perdre
 
-- **Tous** : tu perds un Test opposé en combat. (LDB 14 l.219)
-- **Tous** : tu perds une Blessure. (LDB 14 l.219)
-- **Tous** : tu subis un État. (LDB 16 l.7)
-- **Tous** : le combat s'arrête. (LDB 14 l.219)
-- **1** : tu n'en as gagné aucun ce Round. (LDB 14 l.219)
-- **1** : tu finis le Round en sous-nombre. (LDB 14 l.219)
+- **Tous** : tu perds un Test opposé en combat. (LDB 14 l.219) <!-- id: avantage-perdre -->
+- **Tous** : tu perds une Blessure. (LDB 14 l.219) <!-- id: avantage-perdre -->
+- **Tous** : tu subis un État. (LDB 16 l.7) <!-- id: avantage-perdre -->
+- **Tous** : le combat s'arrête. (LDB 14 l.219) <!-- id: avantage-perdre -->
+- **1** : tu n'en as gagné aucun ce Round. (LDB 14 l.219) <!-- id: avantage-perdre -->
+- **1** : tu finis le Round en sous-nombre. (LDB 14 l.219) <!-- id: avantage-perdre -->
 
 #### Prendre le dessus › Dépenser
 
-**Pour te désengager** : tu sacrifies ta supériorité et tu quittes le combat. (LDB 14 l.219)
+**Pour te désengager** : tu sacrifies ta supériorité et tu quittes le combat. (LDB 14 l.219) <!-- id: avantage-depenser -->
 
-#### Prendre le dessus › Un plafond
+#### Prendre le dessus › Un plafond <!-- option: Limiter les Avantages -->
 
-**Au choix de la table**, on limite les Avantages : (LDB 14 l.195)
+**Chaque Personnage** est limité, au choix : (LDB 14 l.195)
 
 - à ton Bonus d'Initiative ; (LDB 14 l.197)
 - ou au même nombre pour tous : 2, 4 ou plus. (LDB 14 l.198)
@@ -1881,7 +1879,8 @@ Le **Bras de fer** est un Test opposé **étendu** de **Force Intermédiaire (+0
 - **Il te faut** ne pas être *Engagé*. (LDB 15 l.35)
 - **Prends ton Mouvement**, jusqu'à ta distance de Course. (LDB 15 l.35, LDB 15 l.37)
 - **Ton Action est alors une attaque** au corps à corps. (LDB 15 l.35)
-- **+1 Avantage** si la cible était au moins à autant de mètres que ton Mouvement. (LDB 15 l.37)
+- **+1 Avantage** si la cible était au moins à autant de mètres que ton Mouvement. (LDB 15 l.37) <!-- id: charge-avantage -->
+- **+10 à ton premier Test de Corps à corps** après la Charge, au lieu de l'Avantage. (AA 11 l.92) <!-- 4e --> <!-- option: Avantage de groupe --> <!-- remplace: charge-avantage -->
 
 ### Preuves
 
@@ -2009,10 +2008,11 @@ Les tailles du corps, bornes de la plage :
 
 #### Quitter le corps à corps › Te désengager
 
-- **Tu as plus d'Avantages que ton adversaire** : perds-les tous, et pars sans risque. Tu peux Charger quelqu'un d'autre, courir ou tirer. (LDB 15 l.47)
-- **Sinon, prends ton Action** : un Test opposé, ton Esquive contre son Corps à corps. (LDB 15 l.49)
-- **Réussi** : +1 Avantage, et tu te déplaces normalement. (LDB 15 l.49)
-- **Raté** : ton adversaire gagne +1 Avantage. Tu restes, ou tu fuis. (LDB 15 l.49)
+- **Tu as plus d'Avantages que ton adversaire** : perds-les tous, et pars sans risque. Tu peux Charger quelqu'un d'autre, courir ou tirer. (LDB 15 l.47) <!-- id: se-desengager -->
+- **Sinon, prends ton Action** : un Test opposé, ton Esquive contre son Corps à corps. (LDB 15 l.49) <!-- id: se-desengager -->
+- **Réussi** : +1 Avantage, et tu te déplaces normalement. (LDB 15 l.49) <!-- id: se-desengager -->
+- **Raté** : ton adversaire gagne +1 Avantage. Tu restes, ou tu fuis. (LDB 15 l.49) <!-- id: se-desengager -->
+- **Prends 2 Avantages** à la réserve de ton camp, et éloigne-toi sans malus. (AA 11 l.37) <!-- 4e --> <!-- option: Avantage de groupe --> <!-- remplace: se-desengager -->
 
 #### Quitter le corps à corps › Fuir
 
@@ -2221,7 +2221,7 @@ Note (LDB 15 l.72) : dans la plupart des cas un simple Test d'**Athlétisme** (o
 - **Les poursuivants** choisissent alors qui s'arrête et qui continue. (LDB 15 l.94)
 - **Un meilleur Mouvement** : +1 DR par point de plus que l'autre. (LDB 15 l.106)
 
-#### La poursuite › Des complications
+#### La poursuite › Des complications <!-- option: Complications de poursuite -->
 
 - **Un obstacle** : à chaque Round, qui a le plus haut DR peut en créer un. Il choisit quelqu'un, qui prend −1 DR au Round suivant. (LDB 15 l.117)
 - **Le terrain** : le MJ change le Test d'un Round à l'autre. Un ruisseau à sauter, une porte gardée à passer. (LDB 15 l.119)
@@ -3152,9 +3152,9 @@ La fabrication de munitions magiques est encore plus rare que celle des armes ma
 - **Partielle** (calotte de cuir, coiffe de mailles, heaume ouvert) : ses PA ne comptent pas contre un jet pair pour toucher, ni contre un Coup Critique. (LDB 63 l.86, LDB 63 l.42, LDB 63 l.51, LDB 63 l.56)
 - **Points faibles** (plastron de cuir, plate sauf heaume ouvert) : ses PA ne comptent pas contre le Critique d'une arme *Empaleuse*. (LDB 63 l.90, LDB 63 l.47, LDB 63 l.54, LDB 63 l.55, LDB 63 l.57, LDB 63 l.58)
 
-#### Porter une armure › En version rapide
+#### Porter une armure › En version rapide <!-- option: Armure en version rapide -->
 
-Option : trois armures complètes, qui couvrent tout le corps. (LDB 63 l.97)
+Trois armures complètes, qui couvrent tout le corps. (LDB 63 l.97)
 
 | Armure | PA | Enc | Prix | Malus |
 |---|---|---|---|---|
@@ -6841,13 +6841,13 @@ Si un guerrier rompt le combat mais que son opposant veut **toujours l'engager**
 
 ### Règle
 
-#### Avantages de groupe › Deux réserves
+#### Avantages de groupe › Deux réserves <!-- option: Avantage de groupe -->
 
-**Au choix de la table.** Personne ne garde ses Avantages : ils vont dans la réserve de son camp, celle des alliés ou celle des adversaires. Un PNJ neutre compte avec les adversaires. (AA 11 l.5, AA 11 l.11-13) <!-- 4e -->
+Personne ne garde ses Avantages : ils vont dans la réserve de son camp, celle des alliés ou celle des adversaires. Un PNJ neutre compte avec les adversaires. (AA 11 l.5, AA 11 l.11-13) <!-- 4e --> <!-- remplace: avantage-chacun avantage-gagner avantage-perdre avantage-depenser -->
 
-**Ils ne donnent plus +10.** On les dépense, chacun à son Tour, sans avoir à demander l'accord des autres. (AA 11 l.5, AA 11 l.30) <!-- 4e -->
+**Ils ne donnent plus +10.** On les dépense, chacun à son Tour, sans avoir à demander l'accord des autres. (AA 11 l.5, AA 11 l.30) <!-- 4e --> <!-- remplace: avantage-bonus -->
 
-#### Avantages de groupe › En gagner
+#### Avantages de groupe › En gagner <!-- option: Avantage de groupe -->
 
 - **+1** : tu gagnes un Test opposé que tu as toi-même lancé. (AA 11 l.24) <!-- 4e -->
 - **+1** : tu blesses sans Test opposé. Un seul par action, quel que soit le nombre de blessés. (AA 11 l.25) <!-- 4e -->
@@ -6855,9 +6855,7 @@ Si un guerrier rompt le combat mais que son opposant veut **toujours l'engager**
 - **+2** : tu te sers d'une Compétence pour te placer mieux que lui. +3 avec 6 DR ou plus. (AA 11 l.22, AA 11 l.94) <!-- 4e -->
 - **+1 au moins** : tu bats un PNJ important. Jusqu'à +2 pour le grand ennemi du groupe. (AA 11 l.23) <!-- 4e -->
 
-**Charger** n'en donne plus : tu as +10 à ton premier Test de Corps à corps après la Charge. (AA 11 l.92) <!-- 4e -->
-
-#### Avantages de groupe › En dépenser
+#### Avantages de groupe › En dépenser <!-- option: Avantage de groupe -->
 
 - **1, Battre.** Une Action : Test opposé de Force. Gagné, il tombe À Terre et son camp perd 1 Avantage. Perdu, son camp en gagne 1. (AA 11 l.34) <!-- 4e -->
 - **1, Coup tordu.** Une Action : Test opposé d'Agilité. Gagné, ton camp gagne 1 Avantage et, si le MJ l'accepte, il est Aveuglé, Empêtré ou En Flammes. Perdu, son camp en gagne 1. (AA 11 l.35) <!-- 4e -->
@@ -6868,12 +6866,12 @@ Si un guerrier rompt le combat mais que son opposant veut **toujours l'engager**
 
 **Battre et Coup tordu** ne donnent pas en plus l'Avantage d'un Test opposé gagné. (AA 11 l.34, AA 11 l.35) <!-- 4e -->
 
-#### Avantages de groupe › Fin du Round
+#### Avantages de groupe › Fin du Round <!-- option: Avantage de groupe -->
 
 1. **Le MJ désigne le camp qui domine** : le plus nombreux. À égalité, celui qui est le mieux placé. (AA 11 l.44) <!-- 4e -->
 2. **Il prend 1 Avantage à l'autre réserve.** Si elle est vide, il en gagne 1 quand même. (AA 11 l.44) <!-- 4e -->
 
-#### Avantages de groupe › Au début du combat
+#### Avantages de groupe › Au début du combat <!-- option: Avantage de groupe -->
 
 **Au choix**, les réserves commencent à zéro ou avec ces Avantages. Pour une même raison, seul le plus haut compte. (AA 11 l.49, AA 11 l.51) <!-- 4e -->
 
@@ -6892,7 +6890,7 @@ Si un guerrier rompt le combat mais que son opposant veut **toujours l'engager**
 
 (AA 11 l.55-65) <!-- 4e -->
 
-#### Avantages de groupe › Trait Instable
+#### Avantages de groupe › Trait Instable <!-- option: Avantage de groupe -->
 
 À la fin de chaque Round, le MJ tire au hasard une créature Instable. Si la réserve d'en face est plus haute que la sienne, elle perd la différence en Blessures. À 0, elle disparaît. (AA 11 l.79) <!-- 4e -->
 
@@ -7453,9 +7451,9 @@ Ces 9 Miracles forment trois familles : **buffs de groupe** (Dévotion de la Vie
 - **Rassemblement raté à −6 DR ou pire :** ta Puissance perd 10. (ADE II 08 l.96)
 - **Une autre idée ?** Le MJ fixe un Test, sa Difficulté, un gain, et ce qui arrive à −6 DR ou pire. (ADE II 08 l.110)
 
-#### Avant la bataille › Payer l'armée
+#### Avant la bataille › Payer l'armée <!-- option: Payer l'armée -->
 
-**Règle optionnelle.** Chaque jour, une armée coûte le Statut de chacun de ses soldats : 100 chevaliers au Statut Argent 5 coûtent 500 pistoles d'argent. (ADE II 08 l.56)
+Chaque jour, une armée coûte le Statut de chacun de ses soldats : 100 chevaliers au Statut Argent 5 coûtent 500 pistoles d'argent. (ADE II 08 l.56)
 
 - **Payée à moitié :** −10 à tous ses Tests de Puissance. (ADE II 08 l.56)
 - **Pas payée :** elle se disperse après 2 jours. Un Test de Commandement Intermédiaire (+0) réussi la retient DR jours de plus, avec −20 à ses Tests de Puissance. (ADE II 08 l.56)
@@ -7501,9 +7499,9 @@ Ces 9 Miracles forment trois familles : **buffs de groupe** (Dévotion de la Vie
 - **Un gain :** de la Puissance, un bonus pour la scène suivante, ou une scène mieux payée plus tard. (ADE II 08 l.200)
 - **De la place pour chacun :** pas que du combat, et des scènes à la mesure des Compétences du groupe. (ADE II 08 l.194, ADE II 08 l.196)
 
-#### La bataille › Un imprévu
+#### La bataille › Un imprévu <!-- option: Un imprévu dans la bataille -->
 
-**Règle optionnelle.** Tire-le pour la bataille ou pour un Round de bataille, ou choisis-le. (ADE II 08 l.309)
+Tire-le pour la bataille ou pour un Round de bataille, ou choisis-le. (ADE II 08 l.309)
 
 | 1d10 | Imprévu |
 |---|---|
@@ -7520,9 +7518,9 @@ Ces 9 Miracles forment trois familles : **buffs de groupe** (Dévotion de la Vie
 
 (ADE II 08 l.311-322)
 
-#### La bataille › Les horreurs de la guerre
+#### La bataille › Les horreurs de la guerre <!-- option: Les horreurs de la guerre -->
 
-**Règle optionnelle.** Au sortir d'une bataille perdue, un Personnage peut prendre le Trait *Animosité* envers le vainqueur. S'il l'a déjà, il peut devenir *Haine* avec l'accord du MJ. (ADE II 08 l.186)
+Au sortir d'une bataille perdue, un Personnage peut prendre le Trait *Animosité* envers le vainqueur. S'il l'a déjà, il peut devenir *Haine* avec l'accord du MJ. (ADE II 08 l.186)
 
 **La guerre peut aussi lui donner** la *Peur* ou la *Terreur* d'une créature. (ADE II 08 l.184)
 
@@ -8478,7 +8476,7 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 
 - **Mouvement** : tu as celui des bêtes. Pour foncer, le conducteur lance Conduite d'attelage. (SWC 05 l.157)
 - **Contre plus petit que le char** : +2 DR à tes attaques de corps à corps. (SWC 05 l.157)
-- **Esquive** : −20, sauf avec le Talent *Cavalier émérite*. (SWC 05 l.157)
+- **Esquive** : −20, sauf avec le Talent *Acrobaties équestres*. (SWC 05 l.157)
 - **Les bêtes dressées à la guerre** attaquent avec leur propre Action. Leur Taille compte pour les Dégâts, la *Peur* et la *Terreur*. (SWC 05 l.157)
 - **Pendant une manœuvre de combat**, les occupants frappent au Tour du conducteur, sans attendre leur Initiative. (SWC 05 l.117, SWC 05 l.119)
 
@@ -8516,7 +8514,8 @@ Le conducteur dépense son Mouvement et son Action : (SWC 05 l.139)
 - **À l'arrêt** : toute attaque de corps à corps le touche. (SWC 05 l.49)
 - **En marche, ou à un endroit précis** : comme une attaque visée, à −20. (SWC 05 l.49)
 - **Le conducteur** : Test opposé de Corps à corps, ou il se défend avec Conduite d'attelage. (SWC 05 l.49)
-- **À distance** : +20, car il est Grand. Flèches, balles et carreaux ne font presque rien au bois. (SWC 05 l.51)
+- **À distance** : +20, car il est Grand. Flèches, balles et carreaux ne font presque rien au bois, mais un tir visé peut atteindre le harnais. (SWC 05 l.51) <!-- 4e -->
+- **À distance** : +1 DR si tu es plus petit que Grand. Flèches, balles et carreaux ne font presque rien au bois, mais un tir visé peut atteindre le harnais. (SWC 05 l.51) <!-- 5e -->
 
 **Un char ne subit pas de Blessure critique**, sauf sur une attaque visée : (SWC 05 l.55)
 
@@ -8943,7 +8942,9 @@ Barak Varr makes use of a somewhat larger version on its heavy ships, called the
 
 (EW 19 l.39, EW 19 l.40, EW 19 l.42, EW 19 l.43, EW 19 l.45, EW 19 l.46, EW 19 l.48, EW 19 l.50)
 
-**Sortir par la trappe** : un Mouvement pour monter à mi-corps, un autre pour rentrer. Tu tires alors avec tes propres armes, et on a −30 pour te toucher de loin. (EW 19 l.13, EW 19 l.15)
+**Sortir par la trappe** : un Mouvement pour monter à mi-corps, un autre pour rentrer. Tu tires alors avec tes propres armes, et on a −30 pour te toucher de loin. (EW 19 l.13, EW 19 l.15) <!-- 4e -->
+
+**Sortir par la trappe** : un Mouvement pour monter à mi-corps, un autre pour rentrer. Tu tires alors avec tes propres armes, et tu es à couvert : −1 DR pour te toucher de loin. (EW 19 l.13, EW 19 l.15) <!-- 5e -->
 
 #### Se battre › Attaquer un tank
 
@@ -8956,9 +8957,10 @@ Barak Varr makes use of a somewhat larger version on its heavy ships, called the
 (EW 19 l.118, EW 19 l.120)
 
 - **Au corps à corps** : contre la Conduite d'attelage du conducteur, avec +10 si tu es Grand ou plus petit. (EW 19 l.116, EW 19 l.118)
-- **À distance** : +40. (EW 19 l.118)
+- **À distance** : +40. (EW 19 l.118) <!-- 4e -->
+- **À distance** : +2 DR. (EW 19 l.118) <!-- 5e -->
 - **Monter dessus** : Test d'Athlétisme Intermédiaire (+0). Le tank fait alors −10 DR à sa défense, comme si personne ne conduisait. (EW 19 l.116)
-- **Aucune Localisation.** Il a une Avarie à chaque coup qui lui prend 20 Blessures ou plus, ou qui serait une Blessure Critique. (EW 19 l.120, EW 19 l.124)
+- **Aucune Localisation.** Il a une Avarie à chaque coup qui lui prend 20 Blessures ou plus, ou qui serait une Blessure Critique en lui prenant au moins 1 Blessure. (EW 19 l.120, EW 19 l.124)
 - **À 0 Blessure**, c'est une épave, jusqu'à l'atelier. (EW 19 l.122)
 
 **Viser un endroit**, avec −20, change l'Avarie que tu causes : (EW 19 l.126)
@@ -9227,7 +9229,7 @@ Barak Varr makes use of a somewhat larger version on its heavy ships, called the
 
 ### Règle
 
-#### Grands combats › Une réserve pour un groupe d'ennemis
+#### Grands combats › Une réserve pour un groupe d'ennemis <!-- option: Une réserve pour un groupe d'ennemis -->
 
 **Dès une dizaine de combattants**, mets en commun les Avantages d'un groupe qui se bat ensemble. Tous ses membres en profitent. (GMB 19 l.15, GMB 19 l.18) <!-- 4e -->
 
@@ -9262,7 +9264,7 @@ Un marteau de guerre, *Déséquilibrée, Assommante ou Perforante* : il est touj
 
 - **Lance ou demi-lance de cavalerie**, un Round où tu n'as pas chargé : une arme improvisée. (AA 08 l.212)
 - **Fléau, sans sa Compétence** : *Dangereux*, et tous ses autres Atouts sont perdus. (AA 08 l.264)
-- **Parer de l'autre main** : avec Corps à corps (Parade) et une arme *Défensive* à une main, sans le malus de 20. (AA 08 l.272)
+- **Parer de l'autre main** : avec Corps à corps (Parade) et une arme *Défensive* à une main, sans le malus de la main secondaire. (AA 08 l.272)
 - **Main gauche, sans Corps à corps (Parade)** : une simple dague. (AA 08 l.314)
 - **Épée bâtarde à une main**, avec Corps à corps (Base) : elle devient *Épuisante* et *Lente*. (AA 08 l.343)
 

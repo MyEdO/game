@@ -387,7 +387,7 @@ mais gagne 1 État *Exténué*.
 
 ### Règle
 
-#### Trouver des herbes › Cueillir
+#### Trouver des herbes › Cueillir <!-- option: Trouver de la nourriture et des herbes -->
 
 1. **Compte environ 2 heures.** (LDB 09 l.560)
 2. **Fais un Test de Savoir (Herbes)**, selon la Disponibilité de l'herbe : (LDB 09 l.565)

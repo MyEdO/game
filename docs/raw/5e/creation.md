@@ -278,7 +278,7 @@ Le livre ne donne pas de table de dés pour les couleurs d'yeux et de cheveux ; 
 
 Table : especesCrb/nains
 
-Beaucoup de nains ont la Psychologie **Animosité (elfes)**. C'est une option : le groupe peut s'en passer pour éviter les tensions entre joueurs. (CRB 009 l.39)
+Beaucoup de nains ont la Psychologie **Animosité (elfes)**. Le groupe peut s'en passer pour éviter les tensions entre joueurs. (CRB 009 l.39) <!-- option: Animosité (elfes) -->
 
 #### Création › Carrière à tirer
 

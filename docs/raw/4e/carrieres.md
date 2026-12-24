@@ -210,13 +210,14 @@ Entre deux aventures, l'Activité **Changement de Carrière** (LDB p. 197) perme
 | Test | Effet |
 |---|---|
 | Charme | +10 face à un Échelon plus bas, −10 face à un Échelon plus haut |
-| Mendier (option) | +10 face à l'Échelon juste au-dessus |
 | Intimidation | +10 face à un Statut plus bas |
 | Ragot | −10 entre Échelons différents |
 | Commandement | +10 face à un Échelon plus bas, +20 à deux Échelons d'écart |
 | Divertissement | Rien, mais le MJ peut tenir compte du public |
 
-(LDB 08 l.57, LDB 08 l.63, LDB 08 l.67-69, LDB 08 l.73, LDB 08 l.77, LDB 08 l.83)
+(LDB 08 l.57, LDB 08 l.67-69, LDB 08 l.73, LDB 08 l.77, LDB 08 l.83)
+
+**Mendier** : +10 auprès de l'Échelon juste au-dessus du tien, au lieu de −10. (LDB 08 l.63) <!-- option: Mendicité et Statut -->
 
 **Un Nain Longue-barbe** compte comme Or 1 devant les autres Nains, ou gagne 1 Standing s'il est déjà Or. Cela ne change pas ses revenus. (DPG 19 l.101)
 
@@ -1050,7 +1051,7 @@ Le Devin lit le passé au contact d'une personne, d'un objet ou d'un lieu (capac
 
 ### Règle
 
-#### Ton Statut › Un nouveau Statut, peu à peu, règle optionnelle
+#### Ton Statut › Un nouveau Statut, peu à peu <!-- option: Un nouveau Statut, peu à peu -->
 
 **En changeant de Carrière, tu gardes ton Échelon et ton Standing.** Ceux de la nouvelle Carrière ne sont que ton maximum. Tu y montes en vivant selon ton rang, jour après jour. (GMB 33 l.31, GMB 33 l.33)
 

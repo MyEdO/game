@@ -222,7 +222,30 @@ Cette fiche couvre le chapitre **Corruption and Mutation** du CRB (`CRB 043 l.3-
 
 #### Mutations physiques › Tableau physique
 
-Table : mutationTables/physique <!-- 5e -->
+| 1d100 | Mutation | Effet |
+|---|---|---|
+| 01–05 | Pattes d'animal | +1 Mouvement |
+| 06–10 | Corpulent | +5 Force, +5 Endurance, −1 Mouvement |
+| 11–15 | Doigts distendus | +10 Dextérité |
+| 16–20 | Émacié | +5 Agilité, −10 Force |
+| 21–25 | Œil énorme | Le Talent *Sens aiguisé (Vue)* |
+| 26–30 | Articulations de trop aux jambes | +5 Agilité |
+| 31–35 | Bouche de trop | Tire sa place sur la table des Localisations |
+| 36–40 | Tentacule charnu | Le Trait *Tentacules 1* |
+| 41–45 | Peau brillante | Éclaire comme une bougie |
+| 46–50 | Beauté inhumaine | +10 Sociabilité, et aucune cicatrice ne te reste |
+| 51–55 | Visage inversé | −20 Sociabilité |
+| 56–60 | Peau d'acier | +2 Points d'Armure partout |
+| 61–65 | Langue pendante | −10 aux Tests de Langue quand tu parles |
+| 66–70 | Plumes éparses | Tire deux places sur la table des Localisations |
+| 71–75 | Jambes courtes | −1 Mouvement |
+| 76–80 | Excroissances épineuses | Tire leur place sur la table des Localisations |
+| 81–85 | Écailles épineuses | +1 Point d'Armure partout |
+| 86–90 | Cornes asymétriques | +1 Point d'Armure à la tête, et le Trait *Cornes* |
+| 91–95 | Pieds palmés | Le Talent *Bon marcheur (Marais)* |
+| 96–00 | Museau à moustaches | Le Talent *Sens aiguisé (Odorat)*, et +2 DR en Pistage |
+
+(CRB 043 l.86-107)
 
 ### Preuves
 
@@ -258,7 +281,30 @@ Table : mutationTables/physique <!-- 5e -->
 
 #### Mutations mentales › Tableau mental
 
-Table : mutationTables/mentale <!-- 5e -->
+| 1d100 | Mutation | Effet |
+|---|---|---|
+| 01–05 | Atroces désirs | −5 Force Mentale, −5 Sociabilité |
+| 06–10 | Bête intérieure | +10 Force Mentale, −5 Intelligence, −5 Sociabilité |
+| 11–15 | Rêves chaotiques | État Exténué les deux premières heures de chaque jour |
+| 16–20 | Peau qui grouille | −5 Initiative, −5 Dextérité |
+| 21–25 | Lubies imprévisibles | −5 Initiative, −5 Force Mentale |
+| 26–30 | Terrible inquiétude | −10 Force Mentale |
+| 31–35 | Pulsions de haine | Animosité envers tous ceux qui ne sont pas de ta Race |
+| 36–40 | Cœur desséché | +10 Force Mentale, −10 Sociabilité |
+| 41–45 | Pensées envieuses | −10 Sociabilité |
+| 46–50 | Esprit solitaire | −10 à tout Test quand tu es seul |
+| 51–55 | Blocage mental | −10 Intelligence |
+| 56–60 | Urgence impie | +10 Agilité, −10 Force Mentale |
+| 61–65 | Moral fragile | État Brisé quand tu rates un Test de Peur |
+| 66–70 | Esprit suspicieux | −5 Initiative, −5 Intelligence |
+| 71–75 | Accro au danger | +10 Force Mentale, −10 Initiative |
+| 76–80 | Visions torturées | −10 Initiative |
+| 81–85 | Totalement déséquilibré | +10 Force Mentale, −20 Sociabilité |
+| 86–90 | Malveillance sans fin | +1 DR aux Tests pour blesser, −1 DR à tous les autres |
+| 91–95 | Colère impie | +10 Capacité de Combat, et la *Frénésie* |
+| 96–00 | Nervosité | +5 Agilité, −5 Sociabilité |
+
+(CRB 043 l.115-136)
 
 ### Preuves
 

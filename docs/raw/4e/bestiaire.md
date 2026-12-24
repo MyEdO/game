@@ -688,7 +688,7 @@ Les profils de l'ettin maudit, du squig colossal et du colosse nécrofex sont au
 
 ### Règle
 
-#### Gabarits de morts-vivants › S'en servir
+#### Gabarits de morts-vivants › Appliquer un gabarit
 
 **Prends le profil du Squelette ou du Zombie**, ajoute ce que donne le gabarit, puis refais le total des Blessures. (TNP 04 l.7, TNP 11 l.5)
 
@@ -749,7 +749,7 @@ Les profils de l'ettin maudit, du squig colossal et du colosse nécrofex sont au
 - **Détruite**, tout cela s'arrête. (TNP 23 l.27)
 - **Une Liche ou un Nécromancien** peut la conduire, avec 20 de plus en Chevaucher (Charrette à cadavres). (TNP 12 l.5)
 
-#### Gabarits du Chaos › S'en servir
+#### Gabarits du Chaos › Appliquer un gabarit
 
 **Pars d'un profil du livre de base**, le Guerrier du Chaos par exemple, ajoute ce que donne le gabarit, puis refais le total des Blessures. (WBM 04 l.11)
 
@@ -951,7 +951,7 @@ Les chapitres `LDB 77-83`, `ZI`, `EDO`, `MSR/MSRC`, `PDT`, `NADJ`, `ADE I/II` co
 
 ### Règle
 
-#### Gabarits de peaux-vertes › S'en servir
+#### Gabarits de peaux-vertes › Appliquer un gabarit
 
 1. **Choisis une créature et un gabarit**, et ajoute ses bonus au profil. (TT 03 l.340, TT 03 l.341)
 2. **Refais le total des Blessures.** (TT 03 l.342)
@@ -1171,7 +1171,7 @@ Trappings: Hand Weapon, Ritual Dress incorporating many ingredients and fetishes
 
 ### Règle
 
-#### Gabarits de trolls › S'en servir
+#### Gabarits de trolls › Appliquer un gabarit
 
 **Un seul type** : troll de pierre, des rivières, du Chaos ou de bile. (TT 10 l.99)
 

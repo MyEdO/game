@@ -725,7 +725,7 @@ Silver 3 (DSLF 104 l.53) :
 
 ### Règle
 
-#### Les mandats › En trouver
+#### Les mandats › Trouver un mandat
 
 **Test de Ragot Intermédiaire (+0) près d'un tribunal.** Tu trouves autant de mandats que tes DR. Choisis, ou lance 1d10 par tableau : (DSLF 104 l.69-71)
 

@@ -5179,8 +5179,9 @@ export const fr = {
   // ── #1318 V8c₄ — PORTÉE / CIBLE / DURÉE d'un sort (`engine/spellRangeFormat.ts`, `spellFmt.*`,
   // LDB 47). Ce module EST la source unique de cette prose (`spells.json` ne la stocke pas) : elle
   // s'affiche au Compendium et sur la fiche, pas au journal.
-  'spellFmt.bonusOf': '(Bonus de {char})',
-  'spellFmt.charOf': '({char})',
+  'spellFmt.mesure': '({mesure})',
+  'spellFmt.bonusOf': 'Bonus de {char}',
+  'spellFmt.dr': 'DR',
   'spellFmt.parPoint': '{n} × {de}',
   'spellFmt.m': 'mètre',
   'spellFmt.ms': 'mètres',

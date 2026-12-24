@@ -393,9 +393,9 @@ La qualité *Shield* (`CRB 087 l.32-40`) relève de #6163.
 
 ### Règle
 
-#### Porter une armure › En version rapide
+#### Porter une armure › En version rapide <!-- option: Armure en version rapide -->
 
-Option : trois armures complètes, qui couvrent tout le corps. (CRB 087 l.89)
+Trois armures complètes, qui couvrent tout le corps. (CRB 087 l.89)
 
 | Armure | PA | Enc portée | Prix | Malus |
 |---|---|---|---|---|

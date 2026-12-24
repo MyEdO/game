@@ -1644,7 +1644,7 @@ Non modélisés : l'invisibilité à la Seconde vue de la potion d'aromage (`MSR
 
 **Le Trait *Immunité (Poison)*** annule l'agurk et le cervolent. (MSRC 04 l.103, MSRC 04 l.146)
 
-#### Les herbes qui nuisent › Une herbe sur la peau
+#### Les herbes qui nuisent › Une herbe sur la peau <!-- 4e -->
 
 **Juck**, sève crue : au bout de 1d10 minutes, démangeaison et −20 à tous les Tests pendant 2d10 + 40 minutes. (MSRC 04 l.209, MSRC 04 l.211)
 

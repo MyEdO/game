@@ -98,7 +98,7 @@ La mécanique exacte (Test simple ou étendu, Indice à surmonter) varie selon l
 
 ### Règle
 
-#### Tenir bon › Le souvenir d'une mort héroïque, règle optionnelle
+#### Tenir bon › Le souvenir d'une mort héroïque <!-- option: Le souvenir d'une mort héroïque -->
 
 **Tu as vu un compagnon mourir en héros**, par exemple en se sacrifiant pour vous. Dans une situation qui y ressemble, tu as +20 à tes Tests de Psychologie. (GMB 23 l.23)
 
@@ -408,7 +408,7 @@ Règle optionnelle `mort-heroique`, inactive par défaut. Le livre laisse au men
 
 **Assure-toi avant** que le sujet ne gêne personne à la table. (LDB 21 l.60)
 
-#### Gagner ou perdre un Trait › Au choix de la table
+#### Gagner ou perdre un Trait › En cours de partie <!-- option: Gagner un Trait en cours de partie -->
 
 **Phobie.** À chaque Terreur ratée, note tes États *Brisé*. Quand le total atteint ton Bonus de Force Mentale, gagne une *Phobie*, une Peur 1 liée à ce qui t'a terrorisé, et remets le compte à zéro. (ADE II 9 l.9, ADE II 9 l.11)
 

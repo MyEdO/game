@@ -170,7 +170,7 @@ Les Bénédictions restent généralement discrètes : seuls ceux qui possèdent
 - **Il faut pouvoir parler.** (LDB 40 l.17)
 - **Une prière à la fois :** attends qu'elle prenne fin avant de refaire la même. (LDB 40 l.17)
 - **Pas de cumul :** deux personnes qui font la même prière sur la même cible n'ajoutent rien. (LDB 40 l.19)
-- **Prier tout bas ou sans conviction** peut rendre le Test plus difficile, au choix du MJ. (LDB 40 l.40, LDB 40 l.42)
+- **Prier tout bas ou sans conviction** peut rendre le Test plus difficile, au choix du MJ. (LDB 40 l.40, LDB 40 l.42) <!-- option: Prier haut et fort -->
 
 ### Preuves
 
@@ -186,9 +186,9 @@ Les Bénédictions restent généralement discrètes : seuls ceux qui possèdent
 
 ### Règle
 
-#### Faire une prière › Prier trop souvent
+#### Faire une prière › Prier trop souvent <!-- option: Prier trop souvent -->
 
-**Règle optionnelle.** Répéter une prière dans la même scène, sur la même blessure ou sur la même cible peut agacer ton dieu : **1 à 3 Points de Péché** et la Colère des dieux, au choix du MJ. (LDB 41 l.17)
+Répéter une prière dans la même scène, sur la même blessure ou sur la même cible peut agacer ton dieu : **1 à 3 Points de Péché** et la Colère des dieux, au choix du MJ. (LDB 41 l.17)
 
 ### Preuves
 
@@ -507,9 +507,9 @@ Deux seuls moyens de retirer des Points de Péché :
 
 ### Règle
 
-#### Faire une prière › Prier sans être Béni
+#### Faire une prière › Prier sans être Béni <!-- option: Prier sans être Béni -->
 
-**Règle optionnelle.** Dans un lieu saint, avec une offrande et une raison justes, le MJ lance 1d100 en secret : sur **01**, le dieu t'entend. La Compétence Prière peut augmenter tes chances. (LDB 25 l.24)
+Dans un lieu saint, avec une offrande et une raison justes, le MJ lance 1d100 en secret : sur **01**, le dieu t'entend. La Compétence Prière peut augmenter tes chances. (LDB 25 l.24)
 
 **S'il t'entend**, il t'aide à sa façon, vers un but qui compte pour lui : un bonus à un jet, une Compétence ou une prière pour une seule fois. (LDB 25 l.24)
 
@@ -980,7 +980,7 @@ SEULE RÉSERVE (non bloquante, à laisser tel quel) : dans le « Voir aussi » d
 
 ### Règle
 
-#### Dons de Khaine › S'en servir
+#### Dons de Khaine › Utiliser un don
 
 **Avec le Talent *Dons de Khaine***, dès que tu fais couler le sang au corps à corps : (TOS 29 l.9)
 

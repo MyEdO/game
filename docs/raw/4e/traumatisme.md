@@ -48,7 +48,7 @@
 
 **Un coup de plus qui te blesse** : une Blessure critique. (LDB 18 l.17) <!-- id: zero-coup -->
 
-**Tout coup de plus qui te blesse** : une Blessure critique, avec +10 au lancer par Blessure. (AA 07 l.25, AA 07 l.36) <!-- remplace: zero-terre zero-inconscient zero-coup --> <!-- 4e -->
+**Tout coup de plus qui te blesse** : une Blessure critique, avec +10 au lancer par Blessure. (AA 07 l.25, AA 07 l.36) <!-- remplace: zero-terre zero-inconscient zero-coup --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 ### Preuves
 
@@ -80,15 +80,15 @@ BE et PA réduisent les Dégâts **sauf indication contraire** (certaines règle
 
 - **Un Coup critique** : ton adversaire fait un double réussi, même s'il te reste des Blessures. (LDB 18 l.23)
 - **Un coup qui te ferait passer sous 0 Blessure.** (LDB 18 l.17, LDB 18 l.23) <!-- id: quand-zero -->
-- **Un coup qui te fait tomber à 0 Blessure**, ou qui te blesse alors que tu y es déjà. (AA 07 l.25, AA 07 l.36) <!-- remplace: quand-zero --> <!-- 4e -->
+- **Un coup qui te fait tomber à 0 Blessure**, ou qui te blesse alors que tu y es déjà. (AA 07 l.25, AA 07 l.36) <!-- remplace: quand-zero --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 #### Subir une Blessure critique › Sur quel tableau lancer
 
 - **Coup critique** : 1d100 pour l'endroit, sans inverser le jet d'attaque, puis 1d100 sur le tableau de cet endroit. (LDB 18 l.53)
 - **Sous 0 Blessure** : 1d100 sur le tableau de l'endroit touché. Si tu as moins de Blessures en trop que ton Bonus d'Endurance, −20 au lancer, au minimum 01. (LDB 18 l.17) <!-- id: overflow -->
-- **À 0 Blessure** : 1d100 sur le tableau de l'endroit touché, +10 par Blessure en trop. (AA 07 l.36) <!-- remplace: overflow --> <!-- 4e -->
+- **À 0 Blessure** : 1d100 sur le tableau de l'endroit touché, +10 par Blessure en trop. (AA 07 l.36) <!-- remplace: overflow --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
-**Un coup** n'inflige qu'une seule Blessure critique. (AA 07 l.42) <!-- 4e -->
+**Un coup** n'inflige qu'une seule Blessure critique. (AA 07 l.42) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 #### Subir une Blessure critique › Ce que tu subis
 
@@ -97,7 +97,7 @@ BE et PA réduisent les Dégâts **sauf indication contraire** (certaines règle
 
 **Inconscient** : tu le restes jusqu'à la fin de la rencontre ou jusqu'à des soins médicaux, sauf si le tableau dit autre chose. (LDB 18 l.53)
 
-**Un résultat sans nombre de Blessures** est une Blessure triviale : elle ne compte pas parmi celles qui te font mourir. (AA 07 l.79) <!-- 4e -->
+**Un résultat sans nombre de Blessures** est une Blessure triviale : elle ne compte pas parmi celles qui te font mourir. (AA 07 l.79) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 ### Preuves
 
@@ -130,9 +130,9 @@ Exemple : BE 4, 2 PB restants, 8 Dégâts → dépassement 6 ≥ BE → **pas** 
 
 **Dis-le avant de lancer** : tu ignores les Coups critiques que tu obtiens. (LDB 18 l.30) <!-- id: retenir -->
 
-**Dis-le avant de lancer** : tu n'infliges une Blessure critique que si ta cible tombe à 0. (AA 07 l.59) <!-- remplace: retenir --> <!-- 4e -->
+**Dis-le avant de lancer** : tu n'infliges une Blessure critique que si ta cible tombe à 0. (AA 07 l.59) <!-- remplace: retenir --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
-**Impossible** avec un projectile, un sort ou une arme qui met En Flammes. Ton arme perd Empaleuse, Percutante, Perforante et Taille. (AA 07 l.61) <!-- 4e -->
+**Impossible** avec un projectile, un sort ou une arme qui met En Flammes. Ton arme perd Empaleuse, Percutante, Perforante et Taille. (AA 07 l.61) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 ### Preuves
 
@@ -154,25 +154,25 @@ Exemple : BE 4, 2 PB restants, 8 Dégâts → dépassement 6 ≥ BE → **pas** 
 
 Table : table/criticalsTete <!-- 4e --> <!-- id: critiques-tete -->
 
-Table : table/aaCriticalsTete <!-- 4e --> <!-- remplace: critiques-tete -->
+Table : table/aaCriticalsTete <!-- 4e --> <!-- remplace: critiques-tete --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 #### Tableaux › Bras
 
 Table : table/criticalsBras <!-- 4e --> <!-- id: critiques-bras -->
 
-Table : table/aaCriticalsBras <!-- 4e --> <!-- remplace: critiques-bras -->
+Table : table/aaCriticalsBras <!-- 4e --> <!-- remplace: critiques-bras --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 #### Tableaux › Corps
 
 Table : table/criticalsCorps <!-- 4e --> <!-- id: critiques-corps -->
 
-Table : table/aaCriticalsCorps <!-- 4e --> <!-- remplace: critiques-corps -->
+Table : table/aaCriticalsCorps <!-- 4e --> <!-- remplace: critiques-corps --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 #### Tableaux › Jambe
 
 Table : table/criticalsJambe <!-- 4e --> <!-- id: critiques-jambe -->
 
-Table : table/aaCriticalsJambe <!-- 4e --> <!-- remplace: critiques-jambe -->
+Table : table/aaCriticalsJambe <!-- 4e --> <!-- remplace: critiques-jambe --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 ### Preuves
 
@@ -207,8 +207,8 @@ Résultat **00** dans l'un des quatre tableaux = **mort instantanée** (Décapit
 - **Inconscient, à 0 Blessure, avec plus de Blessures critiques que ton Bonus d'Endurance** : tu meurs à la fin du Round, sauf si on guérit l'une d'elles d'ici là. (LDB 18 l.34)
 - **Un résultat « Mort »** sur un tableau des Blessures critiques. (LDB 18 l.38)
 - **Inconscient, avec un ennemi armé Engagé contre toi** : il peut te tuer s'il le veut. (LDB 18 l.36) <!-- id: achever -->
-- **Inconscient, face à un ennemi armé** : il peut te tuer s'il y dépense une Action. (AA 07 l.75) <!-- remplace: achever --> <!-- 4e -->
-- **Une Blessure triviale** ne compte pas dans ce total. (AA 07 l.79) <!-- 4e -->
+- **Inconscient, face à un ennemi armé** : il peut te tuer s'il y dépense une Action. (AA 07 l.75) <!-- remplace: achever --> <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
+- **Une Blessure triviale** ne compte pas dans ce total. (AA 07 l.79) <!-- 4e --> <!-- option: Blessures à la façon d'Aux Armes -->
 
 **Pour y échapper** : un Point de Destin, s'il t'en reste. (LDB 18 l.40)
 
@@ -234,13 +234,13 @@ Résultat **00** dans l'un des quatre tableaux = **mort instantanée** (Décapit
 
 ### Règle
 
-#### Mourir › Mort subite
+#### Mourir › Mort subite <!-- option: Mort subite -->
 
-**Au choix de la table**, pour les adversaires sans importance : brigands, cultistes, animaux sauvages. Jamais pour les Personnages ni pour les PNJ importants. (LDB 18 l.44, LDB 18 l.46) <!-- id: subite-qui -->
+**Pour les adversaires sans importance** : brigands, cultistes, animaux sauvages. Jamais pour les Personnages ni pour les PNJ importants. (LDB 18 l.44, LDB 18 l.46) <!-- id: subite-qui -->
 
 **Une cible qui subit plus de Dégâts qu'il ne lui reste de Blessures** meurt, ou tombe Inconsciente, au choix. (LDB 18 l.46) <!-- id: subite -->
 
-**Au choix de la table**, pour les adversaires sans importance : brigands, petits cultistes. Jamais pour les Personnages ni pour les PNJ au Talent *Chanceux*. (AA 07 l.65, AA 07 l.67) <!-- remplace: subite-qui --> <!-- 4e -->
+**Pour les adversaires sans importance** : brigands, petits cultistes. Jamais pour les Personnages ni pour les PNJ au Talent *Chanceux*. (AA 07 l.65, AA 07 l.67) <!-- remplace: subite-qui --> <!-- 4e -->
 
 **Une cible qui tombe à 0 Blessure** est morte ou Inconsciente, au choix du MJ. (AA 07 l.65) <!-- remplace: subite --> <!-- 4e -->
 

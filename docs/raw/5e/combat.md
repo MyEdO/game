@@ -431,7 +431,7 @@ Données : `src/data/regles.json › mouvement` (champ `allure`) et `› course`
 
 - **Tu l'es** avec qui tu attaques ou qui t'attaque au corps à corps. (CRB 035 l.29)
 - **Tu ne l'es plus** après un Round complet sans vous attaquer. (CRB 035 l.31)
-- **D'ordinaire à 2 mètres au plus.** Une arme d'Allonge Très longue engage jusqu'à 4 mètres, une Massive jusqu'à 6. (CRB 036 l.145, CRB 086 l.42, CRB 086 l.43)
+- **D'ordinaire à 2 mètres au plus.** Une arme d'Allonge Très longue engage jusqu'à 4 mètres, une Considérable jusqu'à 6. (CRB 036 l.145, CRB 086 l.42, CRB 086 l.43)
 
 #### Quitter le corps à corps › Te désengager
 
@@ -589,6 +589,8 @@ Inverse les chiffres de ton jet : 23 devient 32, le bras droit. Avec un Avantage
 | 90-00 | jambe droite |
 
 (CRB 036 l.19)
+
+**Contre un gaucher**, échange les deux bras : 10-24 est le bras secondaire, 25-44 le bras principal. (CRB 036 l.28-29)
 
 Une créature d'une autre forme peut avoir son propre tableau. (CRB 036 l.21)
 
@@ -1219,7 +1221,7 @@ Sans rien de tout cela, le Test est Intermédiaire (+0 DR). Tout s'additionne au
 
 - **+2 DR** : cible encerclée. (CRB 036 l.167)
 - **+1 DR** : cible en sous-nombre : au moins deux Engagés contre un. (CRB 036 l.167, CRB 036 l.191)
-- **+1 DR** : cible Surprise. (CRB 036 l.168)
+- **+1 DR** : cible Surprise. La règle de l'État dit +2 DR. (CRB 036 l.168, CRB 042 l.123)
 - **+1 DR** : cible Empêtrée. (CRB 036 l.170)
 - **+1 DR** : tu es en hauteur. (CRB 036 l.169)
 - **−1 DR** : tu es À Terre. (CRB 036 l.169)
@@ -2012,7 +2014,7 @@ Le chapitre ne donne **aucune** dépense générique « une attaque de plus » o
 
 ### Règle
 
-#### Un Avantage, un Désavantage › Au jet
+#### Un Avantage, un Désavantage › Ce qu'ils changent au jet
 
 - **Un Avantage** : tu peux inverser les chiffres du jet si c'est mieux. 71 devient 17. (CRB 024 l.52)
 - **Un Désavantage** : tu dois les inverser si c'est pire. 19 devient 91. (CRB 024 l.52)

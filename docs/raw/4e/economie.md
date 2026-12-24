@@ -194,9 +194,9 @@ Verbatim LDB 59 l.25-35 :
 
 ### Règle
 
-#### Acheter › Sans compter chaque sou
+#### Acheter › Sans compter chaque sou <!-- option: Acheter sans compter -->
 
-**En option.** Ce qui coûte ton Statut ou moins, tu l'achètes autant de fois que tu veux : 2 pistoles ou moins, à Argent 2. (LDB 59 l.11)
+Ce qui coûte ton Statut ou moins, tu l'achètes autant de fois que tu veux : 2 pistoles ou moins, à Argent 2. (LDB 59 l.11)
 
 **Plus cher**, c'est un seul objet par jour, avec un Test de Marchandage dont le MJ fixe la Difficulté. (LDB 59 l.11)
 
@@ -224,7 +224,7 @@ Les règles d'achat/vente sont **optionnelles** — le MJ peut simplement décla
 
 ### Règle
 
-#### Acheter › Par ta Guilde
+#### Acheter › Par ta Guilde <!-- option: Membre de Guilde -->
 
 **Tu n'as rien trouvé ?** Avec une licence de la bonne Guilde, fais un Test de Ragot. Réussi, relance la Disponibilité. (LDB 68 l.48)
 
@@ -464,9 +464,9 @@ Les objets disponibles varient en qualité. Un objet peut avoir des **Atouts** (
 
 ### Règle
 
-#### La qualité d'un objet › Dans une ville de guilde
+#### La qualité d'un objet › Dans une ville de guilde <!-- option: Ville de guilde -->
 
-Option, si la ville a une guilde du métier concerné. (LDB 60 l.38)
+Si la ville a une guilde du métier concerné : (LDB 60 l.38)
 
 - **Un Défaut** rend l'objet plus rare, et non plus commun. (LDB 60 l.38)
 - **Le premier Atout** ne le rend pas plus rare. (LDB 60 l.38)
@@ -972,11 +972,11 @@ Tout employé engagé peut tirer au d100 sa façon de travailler (`AA 09 l.450-4
 
 ### Règle
 
-#### Tirer un établissement › Dans l'ordre
+#### Tirer un établissement › Les étapes du tirage
 
 1. **Son rang** : Bronze pour les pauvres, Argent pour les artisans et les voyageurs, Or pour les riches. (TAV 04 l.7)
 2. **Le personnel, la carte et les lits.** (TAV 10 l.5)
-3. **Son allure**, et une particularité si vous voulez. (TAV 07 l.5, TAV 08 l.5)
+3. **Son allure**, et une particularité si tu veux. (TAV 07 l.5, TAV 08 l.5)
 4. **Les places, les jeux et le spectacle**, puis les clients. (TAV 20 l.13, TAV 21 l.5)
 
 #### Tirer un établissement › Son rang
@@ -992,6 +992,10 @@ Tout employé engagé peut tirer au d100 sa façon de travailler (`AA 09 l.450-4
 (TAV 04 l.15-21)
 
 **Un relais de diligences** est presque toujours d'Argent. Un village a une ou deux maisons de Bronze. (TAV 04 l.9, TAV 04 l.11)
+
+#### Tirer un établissement › Son nom
+
+Table : effectTables/taverne-nom
 
 #### Tirer un établissement › Le personnel
 
@@ -1137,7 +1141,7 @@ Le nombre de lits du dortoir, puis le nombre de chambres. +3 au dé pour un rela
 
 #### Tirer un établissement › Une particularité
 
-**Si vous voulez : lance 2d10**, 5 de plus pour l'Argent, 10 de plus pour l'Or. Le MJ écarte ce qui ne va pas au lieu. (TAV 08 l.5, TAV 08 l.7)
+**Si tu veux : lance 2d10**, 5 de plus pour l'Argent, 10 de plus pour l'Or. Le MJ écarte ce qui ne va pas au lieu. (TAV 08 l.5, TAV 08 l.7)
 
 | 2d10 | Particularité |
 |---|---|

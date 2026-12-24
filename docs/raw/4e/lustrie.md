@@ -665,9 +665,13 @@ Défauts au Source : « **Difficulty (−10) Endurance** » (Lustria 83 l.40) po
 
 **Trouver un abri.** Test de Survie en extérieur (−10), avec −10 de plus sous un Déluge, −20 dans une Tempête. Réussi : plus aucun malus de pluie ou d'Exposition jusqu'à la fin de l'Étape, pour tout le groupe. (Lustria 83 l.72)
 
-**Chercher à manger.** Test de Survie en extérieur (−10). Réussi : nourris des compagnons comme quand on cherche de la nourriture ailleurs. À −4 DR ou pire, tu es Empoisonné au lieu d'être Exténué. (Lustria 83 l.76)
+**Chercher à manger.** Test de Survie en extérieur (−10). Réussi : nourris des compagnons comme quand on cherche de la nourriture ailleurs. À −4 DR ou pire, tu es Empoisonné au lieu d'être Exténué. (Lustria 83 l.76) <!-- 4e -->
 
-**Monter la garde.** Test de Perception (−10). Réussi : personne n'est Surpris pendant l'Étape. À −4 DR ou pire, le MJ peut inverser les dés de la Rencontre. (Lustria 83 l.80)
+**Chercher à manger.** Test de Survie en extérieur (−1 DR). Réussi : nourris des compagnons comme quand on cherche de la nourriture ailleurs. À −3 DR ou pire, tu es Empoisonné au lieu d'être Exténué. (Lustria 83 l.76) <!-- 5e -->
+
+**Monter la garde.** Test de Perception (−10). Réussi : personne n'est Surpris pendant l'Étape. À −4 DR ou pire, le MJ peut inverser les dés de la Rencontre. (Lustria 83 l.80) <!-- 4e -->
+
+**Monter la garde.** Test de Perception (−1 DR). Réussi : personne n'est Surpris pendant l'Étape. À −3 DR ou pire, le MJ peut inverser les dés de la Rencontre. (Lustria 83 l.80) <!-- 5e -->
 
 **Dresser une carte**, avec papier, plumes et encre. Test étendu de Métier (Cartographe) ou d'Art (Dessin) (+0), un par Activité, jusqu'à deux fois plus de DR que d'Étapes. Finie avant l'arrivée, elle donne +20 au Test du retour. Elle se vend 1 CO. (Lustria 83 l.84)
 
@@ -964,7 +968,9 @@ Le livre écrit 41–45 pour « Pillée » et saute de 46 à 55. (Lustria 84 l.2
 
 **Abandonnée.** Une meute de monstres, ou un seul grand prédateur. Des restes qui valent 1d10 crânes de Stégadon. Test de Perception (−10) : des œufs. Des jours de travail et un Test de Résistance (−20) : 2 Enc d'or, un peu moins si c'est raté de peu. (Lustria 84 l.49)
 
-**En ruine.** 12 Skinks cachés vous observent, puis appellent des Skinks, des Saurus, des Kroxigors et des Stégadons. Par jour de recherche, Test de Perception (−10) : 1 Enc d'or. À +4 DR, des gemmes ou de l'obsinite. À +6 DR, une stèle, ou même une plaque sacrée. (Lustria 84 l.50)
+**En ruine.** 12 Skinks cachés vous observent, puis appellent des Skinks, des Saurus, des Kroxigors et des Stégadons. Par jour de recherche, Test de Perception (−10) : 1 Enc d'or. À +4 DR, des gemmes ou de l'obsinite. À +6 DR, une stèle, ou même une plaque sacrée. (Lustria 84 l.50) <!-- 4e -->
+
+**En ruine.** 12 Skinks cachés vous observent, puis appellent des Skinks, des Saurus, des Kroxigors et des Stégadons. Par jour de recherche, Test de Perception (−1 DR) : 1 Enc d'or. À +3 DR, des gemmes ou de l'obsinite. À +5 DR, une stèle, ou même une plaque sacrée. (Lustria 84 l.50) <!-- 5e -->
 
 **Vivante.** Des centaines de Skinks et de Saurus, leurs élites, et peut-être un prêtre-mage Slann. Si vous passez les patrouilles, Test d'Évaluation, de Perception ou d'Escamotage (+0) : 1 Enc d'or. Le reste est mieux gardé, les plaques sacrées surtout. (Lustria 84 l.51)
 
@@ -1515,7 +1521,8 @@ Défauts au Source : `discretely` (Lustria 87 l.63).
 
 10 de bois. (Lustria 88 l.15)
 
-- **Double journée** : Test de Résistance (+20) pour 10 de plus. Raté, tu commences l'aventure Exténué. À −4 DR ou pire, tu peux aussi attraper une maladie tropicale. (Lustria 88 l.17)
+- **Double journée** : Test de Résistance (+20) pour 10 de plus. Raté, tu commences l'aventure Exténué. À −4 DR ou pire, tu peux aussi attraper une maladie tropicale. (Lustria 88 l.17) <!-- 4e -->
+- **Double journée** : Test de Résistance (+2 DR) pour 10 de plus. Raté, tu commences l'aventure Exténué. À −3 DR ou pire, tu peux aussi attraper une maladie tropicale. (Lustria 88 l.17) <!-- 5e -->
 - **À la tête d'une équipe** : Test de Commandement (+20). Réussi, elle ajoute 20 de bois, sinon 10. (Lustria 88 l.19)
 
 #### Entre deux aventures › Construire

@@ -480,9 +480,9 @@ La liste de Medical Attention est ouverte : d'autres moyens et effets peuvent co
 
 **Pour y échapper** : un Point de Destin. Tu survis, mais tu ne participes plus à la rencontre. (CRB 025 l.26)
 
-#### Mourir › Mort subite
+#### Mourir › Mort subite <!-- option: Mort subite -->
 
-**Au choix de la table**, pour les adversaires sans importance : brigands, petits cultistes. Jamais pour les Personnages ni pour les PNJ au Talent *Chanceux*. (CRB 038 l.96, CRB 038 l.98)
+**Pour les adversaires sans importance** : brigands, petits cultistes. Jamais pour les Personnages ni pour les PNJ au Talent *Chanceux*. (CRB 038 l.96, CRB 038 l.98)
 
 **Une cible qui tombe à 0 Blessure** est morte ou Inconsciente, au choix du MJ. (CRB 038 l.96)
 

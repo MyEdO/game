@@ -103,10 +103,10 @@ La valeur cible est la Compétence ou la Caractéristique du personnage telle qu
 
 #### Le Test › Réussites et échecs automatiques
 
-- **01 à 05** : toujours une réussite, même si ta valeur est plus basse. Elle vaut +1 DR, ou le DR du lancer s'il est meilleur. (LDB 12 l.28, LDB 12 l.119)
+- **01 à 05** : toujours une réussite, même si ta valeur est plus basse. Elle vaut +1 DR, ou le DR du lancer s'il est meilleur. (LDB 12 l.28, LDB 12 l.119) <!-- id: reussite-automatique -->
 - **96 à 00** : toujours un échec, même si ta valeur est plus haute. Il vaut −1 DR, ou le DR du lancer s'il est pire. (LDB 12 l.28, LDB 12 l.121)
 
-**Au choix de la table** : change ces nombres. Le plus courant : réussite automatique sur 01 seulement, échec automatique sur 96 à 00. (LDB 12 l.32)
+- **01** seulement : toujours une réussite. La table peut choisir un autre nombre, pour les échecs aussi. (LDB 12 l.32) <!-- option: Moins de réussites automatiques --> <!-- remplace: reussite-automatique -->
 
 ### Preuves
 
@@ -141,7 +141,7 @@ Ces bandes automatiques s'appliquent à *tous* les tests, simples ou spectaculai
 
 **En combat**, un double (11, 22, 33…) donne un Critique si le Test est réussi, une Maladresse s'il est raté. (LDB 12 l.38, LDB 12 l.125)
 
-**Au choix de la table, pour tous les Tests** : un double réussi devient un Succès Stupéfiant, un double raté un Échec Stupéfiant. L'effet est le meilleur sur les Tests simples. (LDB 12 l.125, LDB 12 l.127)
+**À tous les Tests**, un double réussi devient un Succès Stupéfiant, un double raté un Échec Stupéfiant. L'effet est le meilleur sur les Tests simples. (LDB 12 l.125, LDB 12 l.127) <!-- option: Un double à tous les Tests -->
 
 ### Preuves
 
@@ -309,15 +309,13 @@ Quand **plusieurs facteurs** affectent un même test, on **somme** leurs modific
 
 **Dizaines de ta valeur, moins dizaines du lancer.** Prends ta valeur une fois tous les modificateurs comptés. (LDB 12 l.92)
 
-**Exemple réussi** : valeur 49, tu lances 21. 4 − 2 = +2 DR. (LDB 12 l.96)
+**Exemple réussi** : valeur 49, tu lances 21. 4 − 2 = +2 DR. (LDB 12 l.96) <!-- id: dr-reussi -->
 
 **Exemple raté** : valeur 39, tu lances 82. 3 − 8 = −5 DR. (LDB 12 l.98)
 
 **0 DR** peut être une réussite ou un échec, d'un cheveu. (LDB 12 l.94)
 
-#### Degrés de Réussite › Calcul rapide
-
-**Au choix de la table** : sur un Test réussi, le DR est le chiffre des dizaines du lancer. Un 36 réussi vaut +3 DR. Un Test raté se compte comme d'habitude. (LDB 12 l.102)
+**Test réussi** : le DR est le chiffre des dizaines du lancer. Un 36 réussi vaut +3 DR. Un Test raté se compte comme d'habitude. (LDB 12 l.102) <!-- option: Calcul rapide des DR --> <!-- remplace: dr-reussi -->
 
 ### Preuves
 
@@ -445,7 +443,7 @@ Un test opposé est utilisé lorsqu'un personnage doit confronter ses capacités
 1. **À chaque Round**, fais le Test et ajoute ton DR au total. (LDB 12 l.174)
 2. **Le total tombe sous 0** : tu repars de zéro au Round suivant. (LDB 12 l.174)
 
-**Au choix de la table** : un Test réussi ajoute toujours au moins 1, un Test raté retire toujours au moins 1. (LDB 12 l.185)
+**À chaque Round**, un Test réussi ajoute toujours au moins 1, un Test raté retire toujours au moins 1. (LDB 12 l.185) <!-- option: Toujours avancer d'au moins 1 -->
 
 ### Preuves
 
@@ -519,9 +517,9 @@ Lorsque plusieurs personnages travaillent ensemble à la même tâche, ceux qui 
 
 ### Règle
 
-#### Deux Compétences à la fois › Test combiné
+#### Deux Compétences à la fois › Test combiné <!-- option: Test combiné -->
 
-**Au choix de la table** : un seul lancer, comparé aux deux Compétences. (LDB 12 l.204, LDB 12 l.206)
+**Un seul lancer**, comparé aux deux Compétences. (LDB 12 l.204, LDB 12 l.206)
 
 - **Réussi pour les deux** : succès. (LDB 12 l.206)
 - **Réussi pour une seule** : réussite partielle. (LDB 12 l.206)
@@ -580,9 +578,9 @@ La mécanique du lancer est strictement identique dans les deux cas.
 
 ### Règle
 
-#### Degrés de Réussite › Une valeur de 100 ou plus
+#### Degrés de Réussite › Une valeur de 100 ou plus <!-- option: Une valeur de 100 ou plus -->
 
-**Au choix de la table** : un Test réussi gagne +1 DR par tranche de 10 au-delà de 100. Avec 115, c'est +1 DR. (LDB 12 l.75, LDB 12 l.77, LDB 12 l.79)
+Un Test réussi gagne +1 DR par tranche de 10 au-delà de 100. Avec 115, c'est +1 DR. (LDB 12 l.75, LDB 12 l.77, LDB 12 l.79)
 
 ### Preuves
 
@@ -608,16 +606,16 @@ Sans cette règle optionnelle, la valeur cible est plafonnée à 99 pour les cal
 
 #### Difficulté › Difficultés extrêmes
 
-**Au choix de la table**, deux niveaux de plus. (EDO 11 l.158)
+**Deux niveaux de plus :** (EDO 11 l.158) <!-- option: Difficultés extrêmes --> <!-- remplace: pas-extreme -->
 
-- **Presque Impossible** : −40 au Test. (EDO 11 l.162)
-- **Impossible** : −50 au Test. (EDO 11 l.163)
+- **Presque Impossible** : −40 au Test. (EDO 11 l.162) <!-- option: Difficultés extrêmes -->
+- **Impossible** : −50 au Test. (EDO 11 l.163) <!-- option: Difficultés extrêmes -->
 
-**Le total des malus** s'arrête alors à −50. (EDO 11 l.158) <!-- 4e -->
+**Le total des malus** s'arrête alors à −50. (EDO 11 l.158) <!-- 4e --> <!-- option: Difficultés extrêmes -->
 
-**Garde les réussites automatiques** : un 01 à 05 réussit toujours. (EDO 11 l.158)
+**Garde les réussites automatiques** : un 01 à 05 réussit toujours. (EDO 11 l.158) <!-- option: Difficultés extrêmes -->
 
-**Sans cette option**, lis « Très Difficile » partout où un livre écrit « Presque Impossible » ou « Impossible ». (EDO 11 l.165)
+**Lis « Très Difficile »** partout où un livre écrit « Presque Impossible » ou « Impossible ». (EDO 11 l.165) <!-- id: pas-extreme -->
 
 ### Preuves
 

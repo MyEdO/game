@@ -1,0 +1,614 @@
+{
+  "Faire un Test": [
+    "jet de dé",
+    "lancer les dés",
+    "jet",
+    "d100"
+  ],
+  "Faire un Test~Compter les DR": [
+    "degré de réussite",
+    "degrés de succès",
+    "marge de réussite",
+    "DR"
+  ],
+  "Faire un Test~Les niveaux de Difficulté": [
+    "test difficile",
+    "facile",
+    "bonus et malus",
+    "modificateurs",
+    "seuil"
+  ],
+  "Faire un Test~Plusieurs bonus ou malus": [
+    "cumuler",
+    "cumul",
+    "modificateurs"
+  ],
+  "Faire un Test~Ce que valent les DR": [
+    "degré de réussite",
+    "degrés de succès"
+  ],
+  "Combattre sous terre~Y voit-on ?": [
+    "obscurité",
+    "lumière",
+    "torche",
+    "lanterne"
+  ],
+  "Faire un Test~Un double": [
+    "réussite critique",
+    "échec critique",
+    "maladresse"
+  ],
+  "Faire un Test~Dans le noir": [
+    "obscurité",
+    "nuit",
+    "lumière",
+    "torche"
+  ],
+  "Tests opposés, étendus et à plusieurs~Se faire aider": [
+    "entraide",
+    "aide",
+    "soutien",
+    "assistance",
+    "coopération"
+  ],
+  "Destin, Chance et Résilience": [
+    "points de chance",
+    "fortune",
+    "détermination",
+    "résolution",
+    "resolve",
+    "resilience",
+    "fate"
+  ],
+  "Caractéristiques": [
+    "attributs",
+    "statistiques",
+    "stats",
+    "CC",
+    "CT",
+    "FM"
+  ],
+  "Compétences": [
+    "skills",
+    "augmentation"
+  ],
+  "Progresser": [
+    "XP",
+    "PX",
+    "points d'expérience",
+    "expérience",
+    "dépenser ses XP",
+    "monter de niveau",
+    "avancement",
+    "augmentations"
+  ],
+  "Progresser~Passer au suivant": [
+    "changer de carrière",
+    "nouvelle carrière"
+  ],
+  "Progresser~Caractéristiques et Compétences": [
+    "coût des augmentations",
+    "coût en XP"
+  ],
+  "Créer un personnage": [
+    "création de personnage",
+    "perso",
+    "nouveau personnage"
+  ],
+  "Créer un personnage~Mouvement": [
+    "vitesse"
+  ],
+  "Statut et train de vie": [
+    "niveau social",
+    "rang",
+    "statut social",
+    "bronze argent or"
+  ],
+  "Déroulement et Initiative": [
+    "round",
+    "tour de jeu",
+    "ordre du tour",
+    "tour de combat",
+    "combat"
+  ],
+  "Surprise": [
+    "embuscade",
+    "attaque surprise"
+  ],
+  "Se déplacer, charger, fuir~Te désengager": [
+    "désengagement",
+    "quitter le combat",
+    "rompre le combat",
+    "sortir du corps à corps",
+    "attaque d'opportunité"
+  ],
+  "Se déplacer, charger, fuir~Fuir": [
+    "fuite",
+    "attaque d'opportunité",
+    "s'enfuir"
+  ],
+  "Se déplacer, charger, fuir~La distance": [
+    "mouvement en combat",
+    "vitesse"
+  ],
+  "Se déplacer, charger, fuir~Courir plus loin": [
+    "sprint",
+    "sprinter",
+    "course"
+  ],
+  "Attaquer au corps à corps": [
+    "mêlée",
+    "attaque",
+    "parer",
+    "parade",
+    "esquiver",
+    "esquive"
+  ],
+  "Attaquer au corps à corps~Bonus et malus au corps à corps": [
+    "surnombre",
+    "en surnombre",
+    "plusieurs contre un"
+  ],
+  "Tirer": [
+    "tir",
+    "arc",
+    "arbalète",
+    "attaque à distance",
+    "projectiles"
+  ],
+  "Tirer~Bonus et malus à distance": [
+    "couvert",
+    "à couvert",
+    "mur",
+    "abri",
+    "viser",
+    "cible cachée",
+    "obscurité",
+    "tirer de nuit"
+  ],
+  "Tirer~Tirer dans un groupe ou une mêlée": [
+    "tir dans la mêlée",
+    "toucher un allié"
+  ],
+  "Quand ça touche~Où ça touche": [
+    "localisation",
+    "viser la tête",
+    "viser un membre",
+    "endroit touché"
+  ],
+  "Quand ça touche~Dégâts": [
+    "calculer les dégâts",
+    "blesser",
+    "blessures infligées"
+  ],
+  "Avantage et Élan": [
+    "momentum",
+    "avantages"
+  ],
+  "Critiques et Maladresses": [
+    "coup critique",
+    "oups",
+    "fumble"
+  ],
+  "Critiques et Maladresses~Retenir tes coups": [
+    "assommer",
+    "non létal",
+    "ne pas tuer"
+  ],
+  "Se cacher et voler~Assommer une sentinelle": [
+    "assommer",
+    "étourdir"
+  ],
+  "Combat monté": [
+    "à cheval",
+    "cheval",
+    "cavalerie",
+    "cavalier",
+    "équitation",
+    "charger à cheval"
+  ],
+  "Montures et véhicules": [
+    "cheval",
+    "équitation",
+    "chariot",
+    "charrette",
+    "diligence",
+    "galop"
+  ],
+  "Deux armes, mains nues, empoignade": [
+    "lutte",
+    "lutter",
+    "mains nues",
+    "ambidextre"
+  ],
+  "Deux armes, mains nues, empoignade~Saisir": [
+    "étreinte",
+    "agripper",
+    "grappin",
+    "empoigner",
+    "attraper",
+    "immobiliser",
+    "lutte",
+    "lutter"
+  ],
+  "Deux armes, mains nues, empoignade~Frapper": [
+    "coup de poing",
+    "bagarre",
+    "coup de pied",
+    "combat à mains nues"
+  ],
+  "Armures, boucliers et réparations": [
+    "points d'armure",
+    "PA",
+    "protection"
+  ],
+  "Armures, boucliers et réparations~Réparer une armure": [
+    "réparation"
+  ],
+  "Grimper, sauter, nager, tomber~Grimper": [
+    "escalade",
+    "escalader"
+  ],
+  "Grimper, sauter, nager, tomber~Tomber": [
+    "chute",
+    "dégâts de chute"
+  ],
+  "Grimper, sauter, nager, tomber~Se noyer ou étouffer": [
+    "noyade",
+    "asphyxie",
+    "suffocation",
+    "apnée",
+    "retenir son souffle"
+  ],
+  "Perdre des Blessures et mourir": [
+    "PV",
+    "points de vie",
+    "HP",
+    "agonie",
+    "mourir",
+    "blessure"
+  ],
+  "Perdre des Blessures et mourir~À 0 Blessure": [
+    "zéro blessure",
+    "coma",
+    "inconscience",
+    "zéro point de vie"
+  ],
+  "Perdre des Blessures et mourir~Quand tu meurs": [
+    "mort",
+    "tuer",
+    "achever",
+    "mourir"
+  ],
+  "Fractures, déchirures et amputations": [
+    "handicap",
+    "séquelles"
+  ],
+  "Fractures, déchirures et amputations~Fracture": [
+    "os cassé",
+    "jambe cassée",
+    "bras cassé"
+  ],
+  "Fractures, déchirures et amputations~Ce que tu perds": [
+    "bras coupé",
+    "membre perdu",
+    "handicap",
+    "œil crevé"
+  ],
+  "Guérir": [
+    "soins",
+    "soigner",
+    "se soigner",
+    "soin",
+    "guérison",
+    "médecin",
+    "récupérer des blessures"
+  ],
+  "Guérir~Par le repos": [
+    "récupérer des blessures",
+    "repos",
+    "dormir"
+  ],
+  "Guérir~« Chirurgie »": [
+    "opération",
+    "opérer"
+  ],
+  "Froid, chaleur, faim et soif": [
+    "famine",
+    "déshydratation",
+    "canicule",
+    "gel",
+    "nourriture"
+  ],
+  "Maladies": [
+    "infection",
+    "contagion",
+    "épidémie"
+  ],
+  "Peur, Terreur et psychologie": [
+    "sang-froid",
+    "folie",
+    "jet de peur",
+    "santé mentale",
+    "moral",
+    "calme"
+  ],
+  "Corruption et mutations": [
+    "corruption",
+    "mutation",
+    "folie",
+    "chaos"
+  ],
+  "Lancer un sort": [
+    "incantation",
+    "sortilège",
+    "magie",
+    "projectile magique",
+    "NI"
+  ],
+  "Lancer un sort~Lancer": [
+    "projectile magique",
+    "incantation",
+    "jeter un sort"
+  ],
+  "Lancer un sort~Contrer un sort": [
+    "contre-sort",
+    "contresort",
+    "dissipation",
+    "dissiper",
+    "annuler un sort"
+  ],
+  "Lancer un sort~Où souffle ton Vent": [
+    "vents de magie"
+  ],
+  "Lancer un sort~Incantations Imparfaites Mineures": [
+    "backlash",
+    "fausse incantation",
+    "incantation ratée",
+    "malédiction de Tzeentch",
+    "sort raté",
+    "miscast"
+  ],
+  "Lancer un sort~Incantations Imparfaites Majeures": [
+    "backlash",
+    "fausse incantation",
+    "malédiction de Tzeentch",
+    "miscast"
+  ],
+  "Apprendre la magie": [
+    "sorcier",
+    "mage",
+    "magicien",
+    "vents de magie",
+    "école de magie"
+  ],
+  "Avoir un familier": [
+    "compagnon animal"
+  ],
+  "Prier": [
+    "prêtre",
+    "prière",
+    "miracle",
+    "bénédiction",
+    "clerc"
+  ],
+  "Prier~Les 19 Bénédictions": [
+    "bénédiction",
+    "bénir"
+  ],
+  "Acheter et vendre": [
+    "commerce",
+    "marché",
+    "prix",
+    "marchand"
+  ],
+  "Acheter et vendre~Trouver l'objet": [
+    "disponibilité",
+    "acheter une épée",
+    "acheter une arme",
+    "stock",
+    "rareté"
+  ],
+  "Acheter et vendre~Trouver un acheteur": [
+    "revendre",
+    "vendre",
+    "revente"
+  ],
+  "Acheter et vendre~Marchander": [
+    "marchandage",
+    "négocier",
+    "ristourne",
+    "remise"
+  ],
+  "Porter son équipement": [
+    "encombrement",
+    "poids",
+    "charge"
+  ],
+  "Porter son équipement~Trop chargé": [
+    "surcharge",
+    "surchargé"
+  ],
+  "Voyager par la route": [
+    "voyage",
+    "trajet",
+    "déplacement"
+  ],
+  "Voyager par la route~Camper": [
+    "bivouac",
+    "camping",
+    "dormir dehors",
+    "nuit dehors",
+    "tour de garde"
+  ],
+  "Voyager par la route~Trouver à manger": [
+    "chasser",
+    "pêcher",
+    "nourriture",
+    "cueillette",
+    "rations"
+  ],
+  "Voyager par la route~Météo": [
+    "pluie",
+    "temps",
+    "neige",
+    "orage"
+  ],
+  "Naviguer en mer": [
+    "voile",
+    "bateau",
+    "navire"
+  ],
+  "Combat naval": [
+    "abordage",
+    "bataille navale",
+    "canon",
+    "bordée"
+  ],
+  "Combat naval~Pièces d'artillerie": [
+    "canon"
+  ],
+  "Les sièges": [
+    "canon",
+    "catapulte",
+    "forteresse",
+    "château"
+  ],
+  "Les grandes batailles": [
+    "armée",
+    "bataille",
+    "guerre",
+    "régiment"
+  ],
+  "Convaincre, mentir, intimider": [
+    "persuader",
+    "bluffer",
+    "social",
+    "diplomatie",
+    "charme",
+    "baratin"
+  ],
+  "Convaincre, mentir, intimider~Acheter quelqu'un": [
+    "soudoyer",
+    "pot-de-vin",
+    "corrompre un garde",
+    "corruption",
+    "subornation"
+  ],
+  "Se cacher et voler": [
+    "voleur",
+    "vol",
+    "furtivité",
+    "discrétion",
+    "cambriolage",
+    "infiltration"
+  ],
+  "Se cacher et voler~Crocheter une serrure": [
+    "crochetage",
+    "ouvrir une porte"
+  ],
+  "Se cacher et voler~Faire les poches": [
+    "pickpocket",
+    "voler une bourse",
+    "vol à la tire"
+  ],
+  "Enquêter et se renseigner": [
+    "enquête",
+    "chercher des indices",
+    "fouiller",
+    "perception"
+  ],
+  "Boire, parier, jouer": [
+    "cartes",
+    "jeu de dés",
+    "pari",
+    "taverne"
+  ],
+  "Boire, parier, jouer~Ivre": [
+    "ivresse",
+    "saoul",
+    "soûl",
+    "gueule de bois"
+  ],
+  "Être arrêté et jugé": [
+    "procès",
+    "tribunal",
+    "crime",
+    "loi",
+    "garde"
+  ],
+  "Être arrêté et jugé~Les peines": [
+    "pendaison",
+    "amende",
+    "exécution",
+    "châtiment",
+    "torture"
+  ],
+  "Être arrêté et jugé~Son prix": [
+    "soudoyer",
+    "pot-de-vin",
+    "corruption garde",
+    "corrompre un garde"
+  ],
+  "La prison et l'évasion": [
+    "cachot",
+    "s'évader",
+    "geôle"
+  ],
+  "Le déroulé, les événements, l'argent": [
+    "intersession",
+    "temps mort",
+    "entre-deux-aventures",
+    "intermède",
+    "downtime"
+  ],
+  "Le déroulé, les événements, l'argent~Les étapes de l'intermède": [
+    "entre-deux-aventures",
+    "intermède",
+    "temps mort"
+  ],
+  "Choisir une Activité": [
+    "activités",
+    "entre deux aventures",
+    "intermède"
+  ],
+  "Argent et réputation~Opérations bancaires": [
+    "banque",
+    "épargne",
+    "placer son argent",
+    "dépôt"
+  ],
+  "Argent et réputation~Revenus": [
+    "salaire",
+    "gagner de l'argent",
+    "travailler"
+  ],
+  "Fonder et tenir une entreprise": [
+    "commerce",
+    "affaire",
+    "business"
+  ],
+  "Dresser un animal": [
+    "dressage",
+    "dresser un chien"
+  ],
+  "Chasser et braconner~Dresser un chien": [
+    "dressage"
+  ],
+  "Poisons et drogues": [
+    "empoisonner",
+    "venin",
+    "antidote"
+  ],
+  "Le profil d'une créature": [
+    "monstre",
+    "bestiaire",
+    "PNJ",
+    "stats"
+  ],
+  "Pièges": [
+    "piège",
+    "désamorcer",
+    "désarmer"
+  ]
+}

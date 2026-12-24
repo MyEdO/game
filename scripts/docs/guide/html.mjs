@@ -1,11 +1,11 @@
 // Le Markdown d'une règle en HTML, pour toutes les pages du guide.
+import { sansPages } from './renvois-de-page.mjs'
 export const echappe = (t) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 /** Un nombre de pistoles en toutes lettres. */
 export const enPistoles = (n) => `${n} pistole${Number(n) > 1 ? 's' : ''}`
-/** Le Markdown d'une phrase en HTML ; une page de livre s'écrit en petit, « 18/– » en pistoles. */
-export const phrase = (t) => echappe(t)
+/** Le Markdown d'une phrase en HTML ; « 18/– » s'écrit en pistoles. */
+export const phrase = (t) => echappe(sansPages(t))
   .replace(/(?<![\d/])(\d+)\/–/g, (_, n) => enPistoles(n))
-  .replace(/⟦([^⟧]*)⟧/g, '<small>$1</small>')
   .replace(/\*\*\*([^*]+)\*\*\*/g, '<b>$1</b>')
   .replace(/\*\*(.+?)\*\*(?!\*)/gs, '<b>$1</b>')
   .replace(/(?<![\p{L}\d])([*_])(\S(?:.*?\S)?)\1(?![\p{L}\d])/gsu, '<i>$2</i>')

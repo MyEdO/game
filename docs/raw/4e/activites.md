@@ -78,7 +78,7 @@
 
 ### Règle
 
-#### Le déroulé › Dans l'ordre
+#### Le déroulé › Les étapes de l'intermède
 
 Tout ce chapitre est facultatif. (LDB 21 l.110)
 

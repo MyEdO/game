@@ -27,7 +27,7 @@
 
 ### Règle
 
-#### Le trajet › Dans l'ordre
+#### Le trajet › Les étapes du trajet
 
 1. **Le MJ compte les Étapes**, souvent une par jour : 20 km en 8 heures de marche. (LSS 34 l.7)
 2. **Avant le départ**, l'un de vous fait un Test d'Orientation Intermédiaire (+0), avec +2 DR s'il a une bonne carte. Réussi, une Étape de moins, sans descendre sous une. (LSS 34 l.9)

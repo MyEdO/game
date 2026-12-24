@@ -964,7 +964,7 @@ Le livre ne dit pas combien de temps dure un *Unconscious* causé par des *Stunn
 
 - **Tu ne fais rien** à ton Tour : ni Mouvement, ni Action. (CRB 042 l.123)
 - **Tu ne te défends pas** dans un Test opposé. (CRB 042 l.123)
-- **On te frappe à +2 DR** au corps à corps. (CRB 042 l.123)
+- **On te frappe à +2 DR** au corps à corps. Le tableau des bonus du même livre dit +1 DR. (CRB 042 l.123, CRB 036 l.168)
 - **Il ne se cumule pas.** (CRB 042 l.125)
 - **Il s'en va** à la fin du Round, ou après la première attaque contre toi. (CRB 042 l.127)
 

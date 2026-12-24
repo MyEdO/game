@@ -631,7 +631,7 @@ Folio **323** (ancre `data-folio="323"`, `CRB 104 l.281`) ; profil `CRB 104 l.28
 
 ### Règle
 
-#### Gabarits › S'en servir
+#### Gabarits › Appliquer un gabarit
 
 **Un gabarit fait d'une créature ordinaire un adversaire de rang.** Ajoute ses bonus au profil, puis refais le total des Blessures. (CRB 113 l.5, CRB 113 l.25)
 

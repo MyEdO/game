@@ -168,7 +168,9 @@ Ni Capacité de Tir, ni Dextérité. (ADE3 68 l.8)
 
 **Destin.** 3. (ADE3 68 l.28, ADE3 68 l.29) <!-- 5e -->
 
-**Sa taille.** Très petite. Un blaireau ou un renard peut être de Petite taille : 2 × Bonus d'Endurance + Bonus de Force Mentale en Blessures. Un rat, une chauve-souris ou un crapaud est Minuscule, avec 1 Blessure. Très jeune, il compte une Taille de moins. (ADE3 68 l.35, ADE3 68 l.37)
+**Sa taille.** Très petite. (ADE3 68 l.35)
+
+**Une autre taille.** Un blaireau ou un renard peut être de Petite taille : 2 × Bonus d'Endurance + Bonus de Force Mentale en Blessures. Un rat, une chauve-souris ou un crapaud est Minuscule, avec 1 Blessure. Très jeune, il compte une Taille de moins. (ADE3 68 l.35, ADE3 68 l.37) <!-- option: Varier la taille du familier -->
 
 #### Sa fiche › Ce que l'animal sait faire
 
