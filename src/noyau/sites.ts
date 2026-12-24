@@ -214,8 +214,8 @@ function semaineDeVisitePassee(s: EtatDeFouille): boolean {
 }
 
 /** Refus de la fouille `fouille` par le héros `heros` : la semaine de sa visite passée (`semaineDeVisitePassee`), hors de tout site, fouille que la rangée n'offre pas, fouille
- *  de piste hors piste (Lustria 84 l.44), fouille close (#5274 A11), héros hors du groupe, mort ou absent de la
- *  scène ; `null` : il fouille. PUR. */
+ *  de piste hors piste (Lustria 84 l.44), fouille close (#5274 A11), héros hors du groupe, mort, absent de la scène ou,
+ *  hors d'une poursuite, hors de combat (`isOutOfAction`) ; `null` : il fouille. PUR. */
 export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: string): RaisonDuRefus | null {
   const poursuites = poursuivants(s);
   if (poursuites.length) {
@@ -235,7 +235,7 @@ export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: 
   }
   const h = s.party.find((x) => x.id === heros);
   if (!h) return { motif: 'herosAbsentDuGroupe' };
-  return h.dead || h.outOfRencontre ? { motif: 'horsDEtat', qui: nomDe(h) } : null;
+  return h.dead || h.outOfRencontre || (!poursuites.length && isOutOfAction(h, catalogueDu(s))) ? { motif: 'horsDEtat', qui: nomDe(h) } : null;
 }
 
 /** Pose le site, sa rangée et la piste déclarée ; l'entrée qui désigne la rangée. Lustria 84 l.9-11 */
