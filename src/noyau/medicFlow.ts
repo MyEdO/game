@@ -20,7 +20,7 @@ import type { IdDePlaieDeLOperation } from './designations';
 import { garanti } from '../lib/garanti';
 import { jetDuSoin, type CloturesDuJet } from './rollFlowSpecs';
 import { valeurLiee } from '../engine/formule';
-import { appliquerLesOps } from '../engine/ops';
+import { applyOps } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
 import type { CascadeApplier } from './cascade';
 import type { Cloture } from './pendings';
@@ -288,7 +288,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
 function poserLaPeineDeReeducation(get: Get, set: Set, { heroId, ops, critiqueId, duree }: Extract<Cloture, { verbe: 'poserLaPeineDeReeducation' }>): void {
   const patient = garanti(porteurParId(get(), heroId), heroId, 'membre rééduqué');
   const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
-  const log = appliquerLesOps(patient, ops, {
+  const log = applyOps(patient, ops, {
     idNeuf, auteurId: null, critiqueId, now, defaultUntilTime: now + valeurLiee(duree, patient), catalogue,
     source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
   });

@@ -1,4 +1,5 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { lesDesA } from '../battleRng.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { openRoundEndCascade } from '../combatFlow';
@@ -7,7 +8,6 @@ import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { BattleState } from '../etat';
 import { LIVRE_DE_SCENE } from '../monde/sceneCatalogue.testkit';
-import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
 import { stacks, hasCondition, endOfRound, COND, poserLEtat } from '../../engine/conditions';
 import { fireConditionEffects } from '../triggeredEffects';
@@ -15,7 +15,6 @@ import { testScene } from '../../scenes/test-fixture';
 import { setCadence } from '../../engine/cadence';
 import { runCombatHooks } from '../combatHooks';
 import { cleDeFixture } from '../noyau.testkit';
-import { deFixe } from '../../engine/dice.testkit';
 import { entreeDeNarration } from '../../engine/journal';
 import { fixtureText } from '../../i18n/fixtureText';
 
@@ -192,7 +191,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     poserLEtat(H, COND.sonne, 1, banc.getState().catalogue);
     poserLEtat(H, COND.extenue, 1, banc.getState().catalogue); // DÉJÀ Exténué
     // Résolution INLINE (hors cascade) avec un jet réussi forcé → on isole le caveat sur l’Exténué.
-    fireConditionEffects(banc.getState, H, 'onRoundEnd', { rng: deFixe(1) as never });
+    lesDesA(1, 1, () => { fireConditionEffects(banc.getState, H, 'onRoundEnd', {}); });
     expect(hasCondition(H, COND.sonne, banc.getState().catalogue)).toBe(false);
     expect(stacks(H, COND.extenue, banc.getState().catalogue)).toBe(1);
   });
@@ -201,11 +200,11 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     const { H } = setup();
     poserLEtat(H, COND.empoisonne, 2, banc.getState().catalogue, { auteur: null });
     const hpBefore = H.wounds.current;
-    endOfRound(H, makeRNG(1), idsDeTest, undefined, banc.getState().catalogue);                             // endOfRound ne touche pas le poison (ni dégâts ni Test)
+    endOfRound(H, idsDeTest, undefined, banc.getState().catalogue);                             // endOfRound ne touche pas le poison (ni dégâts ni Test)
     expect(H.wounds.current).toBe(hpBefore);              // endOfRound seul : rien
     // Sans `set` (= entretien HORS COMBAT) : le dispatcher applique les dégâts PUIS résout le Test inline.
     // RNG forcé à l'ÉCHEC (jet 99) → la Résistance rate, le poison persiste : on isole les dégâts.
-    fireConditionEffects(banc.getState, H, 'onRoundEnd', { rng: deFixe(99) as never });
+    lesDesA(1, 99, () => { fireConditionEffects(banc.getState, H, 'onRoundEnd', {}); });
     expect(H.wounds.current).toBe(hpBefore - 2);          // 2 Blessures subies (Empoisonné×2), dégâts data-driven
     expect(stacks(H, COND.empoisonne, banc.getState().catalogue)).toBe(2);           // Résistance ratée → aucun pion retiré
     expect(hasCondition(H, COND.extenue, banc.getState().catalogue)).toBe(false);    // poison non vidé → pas d'Exténué

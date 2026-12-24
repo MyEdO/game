@@ -11,7 +11,6 @@ import { battleRng } from './battleRng';
 import type { Get, Set } from './flowTypes';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Combatant } from '../engine/types';
-import { RNG_FERME } from '../engine/dice';
 import {
   cleDeDe,
   demandesDeDesDuMonde,
@@ -45,12 +44,15 @@ import {
   type OpDesLieux,
   type OpDuTrajet,
   estOpDesContacts,
+  estOpDesAmbitions,
 } from '../engine/ops';
 import { poserLesDes } from '../engine/faitsDOp';
 import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { betesEnSelle } from '../engine/mountTravel';
 import { catalogueDu } from '../engine/catalogueDu';
+import { effectiveSize } from '../engine/size';
+import { lieuFragile, risquerLeLieu } from './integrite';
 import { marqueDeLaSorte } from '../engine/croissances';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -71,7 +73,15 @@ import { presenceDuGuet } from '../engine/effectifs';
 import { etablissementDe, memeVille } from '../engine/factions';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
-import { applyEffects, cloturer, jouerFlowEntier, ouvrirLeDeDuMonde, runFlow } from './combatEffects';
+import {
+  applyEffects,
+  cloturer,
+  jouerFlowEntier,
+  ouvrirLeDeDuMonde,
+  runFlow,
+  jouerLOpDesAmbitions,
+  refusDeLOpDesAmbitions,
+} from './combatEffects';
 import { priestCult } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import {
@@ -80,6 +90,7 @@ import {
   type Referent,
   valeurLiee,
 } from '../engine/formule';
+import { startGroundPursuit } from './pursuitFlow';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
@@ -181,7 +192,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     refus: (s, o, porteurId) => {
       const trajet = trajetDuPorteur(s, porteurId);
       if (trajet?.etapes === undefined) return { motif: 'horsDuTrajetParEtapes' };
-      return o.n < 0 && trajet.etapesOuvertes ? { motif: 'etapeDejaOuverte' } : null;
+      return o.n < 0 && trajet.etapesOuvertes && trajet.etapes + o.n < trajet.etapesOuvertes ? { motif: 'etapeDejaOuverte' } : null;
     },
     jouer: (get, set, o, ctx) => {
       changerLesEtapes(set, voyageursDuHeros(get(), garanti(ctx.heros()[0], 'etapes', 'voyageur du trajet')), o.n);
@@ -203,6 +214,30 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet terrestre');
       const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
       return tomberDansLEmbuscade(get, set, route, o.surpris);
+    },
+  },
+  perilDuLieu: {
+    refus: (s, _o, porteurId) => (porteurId !== undefined && lieuFragile(s, porteurId) ? null : { motif: 'lieuSansIntegrite' }),
+    jouer: (get, set, o, ctx) => {
+      const auteur = garanti(membreParId(get(), garanti(ctx.heros()[0], 'perilDuLieu', 'héros visé')), 'perilDuLieu', 'héros visé');
+      risquerLeLieu(get, set, auteur, { actes: [o.acte], taille: effectiveSize(auteur.size) }, o.plus);
+      return [];
+    },
+  },
+  poursuiteDeRoute: {
+    refus: (s, _o, porteurId) => (trajetDuPorteur(s, porteurId) ? null : { motif: 'horsDuTrajet' }),
+    jouer: (get, set, o, ctx) => {
+      const { worldMap, travelPlan, catalogue: cat } = get();
+      const fuyards = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []);
+      const route = trajetTerrestre(get())?.land && worldMap?.routes.find((r) => r.id === travelPlan?.routeId);
+      startGroundPursuit(get, set, {
+        distance: o.distance + slBonus(ctx, o.perSL), skill: o.competence.id,
+        foes: Array.from({ length: o.poursuivants.nombre }, () => ({ id: o.poursuivants.id })),
+        suite: route && route.ambush?.scene.id && route.ambush.encounter
+          ? { verbe: 'rejoindreLEmbuscade', route: route.id, bande: [{ profil: o.poursuivants.id, effectif: o.poursuivants.nombre }] }
+          : { verbe: 'subirLeRattrapage', flow: o.rattrape, label: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat) },
+      }, fuyards);
+      return [];
     },
   },
   jourDeRetard: {
@@ -257,8 +292,9 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): 
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
       : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s, o, porteurId)
         : estOpDuFretDuLieu(o) || estOpDuRavitaillementDuLieu(o) || estOpDesLieux(o) ? refusDeLEtatDuLieu(s)
-          : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o)
-            : o.op === 'marquer' && porteurId !== undefined ? refusDeMarquer(s, o, porteurId) : null);
+          : estOpDesAmbitions(o) ? refusDeLOpDesAmbitions(o, s, porteurId)
+            : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o)
+              : o.op === 'marquer' && porteurId !== undefined ? refusDeMarquer(s, o, porteurId) : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la cotisation du porteur du Flow qui la joue (`porteurDuFlow`), qui paie et encaisse ses ops du groupe à
@@ -310,10 +346,10 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDeLaBete(o)) return jouerLOpDeLaBete(get, set, o, ctx.heros(), ctx.source, ctx.bete);
   if (estOpDeLEntreprise(o)) return ctx.heros().flatMap((id) => jouerLOpDeLEntreprise(get, set, o, id, ctx));
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx.source, ctx.label, ctx.objet);
-  if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h), RNG_FERME), sourceDuLot({ label: ctx.label }));
+  if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h)), sourceDuLot({ label: ctx.label }));
   if (o.op === 'entrerEnCarriere') return ctx.heros().flatMap((id) => entrerEnCarriere(get, set, id, o, sourceDuLot({ label: ctx.label })));
   if (estOpDuMarche(o)) {
-    return alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref, RNG_FERME))), battleRng());
+    return alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref))), battleRng());
   }
   if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot({ label: ctx.label }), ctx.cotisation ?? o.portee);
   if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))));
@@ -333,12 +369,13 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     return [];
   }
   if (estOpDesContacts(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, ctx, jouerLOpDesContacts(get, set, o, id, ctx)));
+  if (estOpDesAmbitions(o)) return jouerLOpDesAmbitions(get, set, o, ctx.heros());
   if (estOpDeRangeeDeTable(o)) {
     const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.valeur);
     return jouerLaRangee(get, set, rangee, ctx.heros().flatMap((id) => membreParId(get(), id) ?? []), 'chaqueHeros');
   }
   if (!estOpDeLaBourseDuGroupe(o)) return [];
-  const montant = Math.round(resolveFormula(o.montant.brass, ref, RNG_FERME));
+  const montant = Math.round(resolveFormula(o.montant.brass, ref));
   const allocation = mouvementDeLaBourseDuGroupe(get, set, montant, ctx.cotisation ?? (o.groupe === 'compagnie' ? o.groupe : undefined));
   return faitsDuMouvement(get(), allocation, montant < 0 ? -1 : 1, sourceDuLot({ label: ctx.label }));
 }

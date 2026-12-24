@@ -35,9 +35,11 @@ const carte: WorldMap = {
 };
 
 function preparerVoyage(options: {
-  fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean; plaies?: boolean; egratigne?: boolean; campeurIA?: boolean; betes?: Possession[];
+  fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean; plaies?: boolean; egratigne?: boolean; campeurIA?: boolean; offert?: boolean; betes?: Possession[];
 }) {
-  const catalogue = composer(livreDe(avecLesProfils(catalogueDuBanc())), { coeur: options.plaies ? '5e' : '4e', regles: { 'voyage-etapes': true } });
+  const fond = livreDe(avecLesProfils(catalogueDuBanc()));
+  const livre = options.offert ? { ...fond, 'activities.json': fond['activities.json']!.map((a) => (a.id === 'monter-camp' ? { ...a, camp: { drOffert: 1, soinPar: { id: 'guerison' } } } : a)) } : fond;
+  const catalogue = composer(livre, { coeur: options.plaies ? '5e' : '4e', regles: { 'voyage-etapes': true } });
   const banc = ouvrirLeBanc({ catalogue, etat: { gameTime: campaignStart(catalogue) } });
   const { getState: get } = banc;
   const campeur = combattantDeTest({
@@ -166,6 +168,24 @@ describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
       expect([etats(), pbs(), positionDuGroupe(get())?.lieu]).toEqual([1, 8, 'arrivee']);
     },
   );
+
+  it.each([
+    ['guerison', [{ libelle: 'Retirer un Exténué à Marcheur' }, { libelle: 'Rendre 3 PB à Blessé' }, { libelle: 'Renoncer aux DR restants' }]],
+    ['survie-en-exterieur', [{ libelle: 'Retirer un Exténué à Marcheur' }, { libelle: 'Renoncer aux DR restants' }]],
+  ] as const)('un camp qui offre 1 DR et ne soigne que par la Guérison, sur 3 DR de %s ; LSS 36 l.27', (competence, valeurs) => {
+    const get = preparerVoyage({ fatigue: true, blessures: true, competence, offert: true });
+    setDesFixes(true);
+    onTestFinished(resetDesFixes);
+    get().partirEnVoyage('route-du-camp', 'pied', { cadence: 'jourParJour' });
+    expect(avanceEtapeCascade(get, () => 42)).toBe('etape-meteo');
+    expect(avanceEtapeCascade(get, (_step, row) => row?.id === 'campeur' ? 24 : undefined)).toBe('etapePosteEnBande');
+    expect(optionDeCamp(get())).toMatchObject({ valeurs });
+    if (competence !== 'guerison') return;
+    for (let i = 0; i < 4; i++) expect(avanceEtapeCascade(get, undefined, () => 'guerison:blesse')).toBe('etapePosteCamp');
+    expect(get().party.find((h) => h.id === 'blesse')!.wounds.current, '3 Blessures, plus ses 3 DR et son Bonus d’Intelligence').toBe(9);
+    const cascade = get().pendingCascade;
+    expect(cascade?.participants[cascade.cursor]?.kind, 'les 4 DR sont dépensés').not.toBe('etapePosteCamp');
+  });
 
   it('sous ordres, attend la décision même quand il faut renoncer faute de cible', () => {
     const get = preparerVoyage({ fatigue: false, blessures: false, competence: 'guerison' });

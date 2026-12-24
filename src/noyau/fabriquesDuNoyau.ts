@@ -77,6 +77,8 @@ import { creerActionsDuContenuDuProjet } from './contenuDuProjet';
 import { creerActionsDAvanceeDHorloge, creerActionsDHorloge } from './horloge';
 import { creerActionsDuTourDeCampagne } from './tourDeCampagne';
 import { creerActionsDeLaGarde } from './garde';
+import { creerActionsDesChefsDePoste } from './chefsDePoste';
+import { creerActionsDeLaSolde } from './soldeDesTroupes';
 import { creerActionsDesSites } from './sites';
 import { creerFabriqueDIds } from './idsDuMonde';
 import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './travelFlow';
@@ -208,6 +210,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'absents'
   | 'absorption'
   | 'accepter'
+  | 'accomplir'
   | 'achat'
   | 'acheteur'
   | 'acquise'
@@ -240,6 +243,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'ambition'
   | 'amende'
   | 'amis'
+  | 'amorti'
   | 'amputer'
   | 'aneantissement'
   | 'animal'
@@ -266,6 +270,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'asphyxie'
   | 'assistance'
   | 'associe'
+  | 'assuree'
   | 'assures'
   | 'astrologie'
   | 'atout'
@@ -319,6 +324,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'bloquer'
   | 'bois'
   | 'boisson'
+  | 'boissons'
   | 'bonus'
   | 'bord'
   | 'bordee'
@@ -496,10 +502,12 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'detail'
   | 'detection'
   | 'determination'
+  | 'detourne'
   | 'dette'
   | 'deux'
   | 'devant'
   | 'deviation'
+  | 'devient'
   | 'devoirs'
   | 'dexterite'
   | 'dialogue'
@@ -634,6 +642,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'faveur'
   | 'feinte'
   | 'fer'
+  | 'fermee'
   | 'feu'
   | 'file'
   | 'fin'
@@ -699,6 +708,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'ignorer'
   | 'illicites'
   | 'illimite'
+  | 'illusoire'
   | 'immobile'
   | 'immuniser'
   | 'immunite'
@@ -792,11 +802,13 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'maison'
   | 'maitre'
   | 'maj'
+  | 'majeur'
   | 'majeure'
   | 'majore'
   | 'mal'
   | 'maladie'
   | 'maladresse'
+  | 'malefices'
   | 'malgre'
   | 'malus'
   | 'manann'
@@ -828,6 +840,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'metier'
   | 'milice'
   | 'milieu'
+  | 'mineur'
   | 'mineure'
   | 'mise'
   | 'mod'
@@ -861,6 +874,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'naufrage'
   | 'navigation'
   | 'navire'
+  | 'negatif'
   | 'negatifs'
   | 'neglige'
   | 'neutre'
@@ -919,6 +933,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'parchemin'
   | 'part'
   | 'participants'
+  | 'partout'
   | 'pas'
   | 'passer'
   | 'passif'
@@ -1100,6 +1115,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'repousse'
   | 'repousser'
   | 'requise'
+  | 'reserve'
   | 'resistance'
   | 'resoudre'
   | 'ressource'
@@ -1110,6 +1126,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'retarder'
   | 'retenir'
   | 'retenu'
+  | 'retenue'
   | 'retire'
   | 'retour'
   | 'retrait'
@@ -1230,6 +1247,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'temoins'
   | 'temporaire'
   | 'temps'
+  | 'tenace'
   | 'tenant'
   | 'tenir'
   | 'tentacules'
@@ -1552,6 +1570,8 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDHorloge(get, set),
     ...creerActionsDuTourDeCampagne(get, set),
     ...creerActionsDeLaGarde(get, set),
+    ...creerActionsDesChefsDePoste(get, set),
+    ...creerActionsDeLaSolde(get, set),
     ...creerActionsDesSites(get, set),
     ...creerActionsDuVoyage(get, set),
     ...creerActionsDuLieu(get, set),

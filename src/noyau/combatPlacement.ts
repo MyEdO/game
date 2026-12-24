@@ -84,7 +84,7 @@ function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mov
   const cote = footprintN(c, cat);
   const p = premiereCaseEnAnneaux(c.pos!, 1, 6, (x, y) =>
     !footprintsOverlap(mover.pos!, footprintN(mover, cat), { x, y }, cote) // garder hors empreinte du mover
-    && footFits(scene, x, y, cz, cote, blocked, cat));
+    && footFits(scene, x, y, cz, { blocked, foot: cote }, cat));
   return p && pointDeCase(p.x, p.y, cz); // même étage que `c`
 }
 
@@ -92,14 +92,15 @@ function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mov
  *  la case `libere`, au déplacement libre `placesEnCercles` ; `undefined` si aucune : un grand corps ne sort pas du plateau en prenant la case d'une cible tuée.
  *  LDB 14 l.9 ; LDB 15 l.12 */
 export function ancreSurLaCaseLiberee(scene: Scene, battle: BattleState, corps: Combatant, libere: Pt, cat: Catalogue): Pt | undefined {
-  const { blocked, foot = 1, swim, corps: autres = [] } = moveEnv(scene, battle, corps, cat);
+  const env = moveEnv(scene, battle, corps, cat);
+  const { foot = 1, corps: autres = [] } = env;
   if (scene.deplacement === 'libre') return placesEnCercles(scene, libere, [rayonDe(scene, corps, cat)], autres, cat)[0];
   const z = libere.z ?? 0;
   const depart = corps.pos ?? libere;
   const ecart = (p: Pt) => chebyshev(p, depart);
   return footprintTiles({ x: 0, y: 0 }, foot)
     .map((d) => pointDeCase(libere.x - d.x, libere.y - d.y, z))
-    .filter((p) => footFits(scene, p.x, p.y, z, foot, blocked, cat, swim))
+    .filter((p) => footFits(scene, p.x, p.y, z, env, cat))
     .reduce<Pt | undefined>((proche, p) => (proche && ecart(proche) <= ecart(p) ? proche : p), undefined);
 }
 

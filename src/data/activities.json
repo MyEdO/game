@@ -2818,7 +2818,7 @@
       "page": 143
     },
     "sceneKind": "combat",
-    "contreLaTroupe": true,
+    "contre": "troupe",
     "rounds": 2,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -2867,7 +2867,7 @@
       "page": 155
     },
     "sceneKind": "combat",
-    "contreLaTroupe": true,
+    "contre": "troupe",
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3059,7 +3059,7 @@
       "page": 173
     },
     "sceneKind": "combat",
-    "contreLaTroupe": true,
+    "contre": "troupe",
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3311,7 +3311,7 @@
       "page": 137
     },
     "sceneKind": "combat",
-    "contreLaTroupe": true,
+    "contre": "troupe",
     "rounds": 2,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3360,6 +3360,7 @@
       "page": 223
     },
     "sceneKind": "combat",
+    "contre": "chef",
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "08",
@@ -6180,7 +6181,7 @@
                       "table": {
                         "id": "vdm-catastrophes-de-brassage"
                       },
-                      "addNegativeSL": true
+                      "drAjoute": "negatif"
                     }
                   ]
                 }
@@ -6231,7 +6232,7 @@
                       "table": {
                         "id": "vdm-catastrophes-de-brassage"
                       },
-                      "addNegativeSL": true
+                      "drAjoute": "negatif"
                     }
                   ]
                 }
@@ -6608,7 +6609,7 @@
                     "table": {
                       "id": "vdm-catastrophes-de-brassage"
                     },
-                    "addNegativeSL": true
+                    "drAjoute": "negatif"
                   }
                 ]
               }
@@ -6707,7 +6708,7 @@
                       "id": "vdm-catastrophes-de-brassage"
                     },
                     "mod": 3,
-                    "addNegativeSL": true
+                    "drAjoute": "negatif"
                   }
                 ]
               }
@@ -14506,6 +14507,238 @@
     "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de méditation. Le joueur choisit l’espèce, que le livre laisse au meneur. L’animal venu suit le héros, sans être dompté."
   },
   {
+    "id": "trouver-de-l-eau",
+    "type": "activities",
+    "label": "Trouver de l’eau",
+    "icon": "objet/tonneau",
+    "contexts": [
+      "voyage"
+    ],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 55,
+      "note": "LSS 36 l.11-15"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "onSuccess": [
+      {
+        "op": "vivresAssures",
+        "eauSeule": true,
+        "durationDays": {
+          "sum": [
+            1,
+            {
+              "sl": true
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "LSS 36 l.15 abreuve « a number of companions » sans dire combien : tout le groupe.",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le groupe a de l’eau pour 1 jour, +1 par DR."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "find-water",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8e892f5c523bb0ff"
+        }
+      ]
+    }
+  },
+  {
+    "id": "monter-camp-sous-terre",
+    "type": "activities",
+    "label": "Monter un camp sous terre",
+    "icon": "journal/soin",
+    "contexts": [
+      "voyage"
+    ],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 55,
+      "note": "LSS 36 l.23-27"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "guerison"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "weatherMod": {
+      "tunnel-patrouille": 10
+    },
+    "stageOutcome": "campCare",
+    "camp": {
+      "drOffert": 1,
+      "soinPar": {
+        "id": "guerison"
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "retirer 1 État Exténué, +1 par DR, à soi ou à un allié ; réussi à la Guérison, rendre plutôt des Blessures."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "make-camp",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a87b039b1df081e6"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cartographier-sous-terre",
+    "type": "activities",
+    "label": "Cartographier la route sous terre",
+    "icon": "navigation/campagne",
+    "contexts": [
+      "voyage"
+    ],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 55,
+      "note": "LSS 36 l.29-33"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "cartographe"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "art",
+          "spec": "dessin"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "extended": {
+      "reussiteParEtape": true,
+      "acheve": [
+        {
+          "op": "giveTrapping",
+          "objet": {
+            "id": "carte"
+          }
+        }
+      ]
+    },
+    "failExtenue": true,
+    "stageOutcome": "mapMade",
+    "maison": "LSS 36 l.33 : la carte griffonnée en route se vend 1 CO ; l’embellir pour 3 CO ou plus n’est pas joué.",
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test à chaque Étape",
+        "effet": "la carte s’achève quand le Test est réussi à chaque Étape du trajet."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "map-the-route",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5a9e7ec59586ca84"
+        }
+      ]
+    }
+  },
+  {
+    "id": "recuperer-sous-terre",
+    "type": "activities",
+    "label": "Récupérer sous terre",
+    "icon": "navigation/repos",
+    "contexts": [
+      "voyage"
+    ],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 55,
+      "note": "LSS 36 l.35-39"
+    },
+    "unavailableIfExtenue": true,
+    "stageOutcome": "countsAsRest",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recuperate",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "86bfb37f292d86f2"
+        }
+      ]
+    }
+  },
+  {
     "id": "reparer-une-armure",
     "type": "activities",
     "label": "Réparer une armure",
@@ -14843,6 +15076,66 @@
         "page": 61
       }
     }
+  },
+  {
+    "id": "jurer-un-serment",
+    "type": "activities",
+    "label": "Jurer un serment",
+    "icon": "foi/priere",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "swear-oath",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "68eed5f57277c00e"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 67,
+      "note": "LSS 42 l.112-120"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "accorderUneAmbition",
+            "sortes": [
+              "rancune-de-groupe",
+              "rancune-de-groupe-de-sang"
+            ]
+          }
+        ]
+      }
+    },
+    "enCommun": true,
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "race",
+      "id": "nain"
+    },
+    "refus": {
+      "texte": "Seul un Nain peut jurer ce serment.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 67
+      }
+    },
+    "maison": "Swear Oath (LSS 42 l.112-120) : le serment lie tous les Nains du groupe, les seuls à qui l’Activité s’offre. Le PNJ à qui il est juré, ou le mort, tient dans la Rancune que la campagne propose."
   },
   {
     "id": "prononcer-le-serment-de-tueur",

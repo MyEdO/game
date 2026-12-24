@@ -27,6 +27,7 @@ import {
   type OuDuFait,
   type RaisonDuRefus,
 } from '../engine/journal';
+import type { Abattu } from '../engine/abattus';
 import type { IssueDuGroupe } from '../engine/combat';
 import type { Possession } from '../engine/possession';
 import type { Combatant, EffectSource } from '../engine/types';
@@ -182,7 +183,10 @@ import {
   rejoindreSonLieu,
   rendreLaGarde,
   rentrerAuLieu,
+  viderLePoste,
 } from './garde';
+import { pourvoirLesPostes, remplacerLesMorts } from './chefsDePoste';
+import { lignesDeLaSolde, retenirLaTroupe, solderLesTroupes } from './soldeDesTroupes';
 import { ajouterLaPossession } from './possessionsFlow';
 import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type IssueDeLaBataille } from '../engine/massBattle';
 import { buildActorView } from '../engine/actorView';
@@ -1446,7 +1450,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     deplacer(get, set, id, null);
     const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
     const faitDuDepart = journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s.worldMap, ordre.vers.lieu), mode: designeLeMode, arrivee, origine: faitDeLOrdre });
-    const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, etapes);
+    const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, reste.route, etapes);
     avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { ...reste, mode, arrivee, faitDuDepart, ...etat } } }));
     if (motif?.but === 'explorer' && !compagnieParId(get(), id)?.pilotage?.expedition) partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre);
   }
@@ -1619,7 +1623,7 @@ const REGLE_DU_BRAS_DE_FER = { kind: 'regle', id: 'bras-de-fer-en-ville' } as co
 const TESTS_DU_BRAS_DE_FER = ['initier', 'tenir-tete'] as const;
 
 /** Les bras de fer du tour (`brasDeFerDuMonde`) ouverts en une séquence à la porte des jets (`openSequence`), puis ce
- *  que rapporte chaque lieu (`rapporterLeLieu`), dans l'ordre de la carte, les chasses du tour (`chasserLeTour`), sa justice (`jugerLeTour`) et sa clôture
+ *  que rapporte chaque lieu (`rapporterLeLieu`), dans l'ordre de la carte, les chasses du tour (`chasserLeTour`), sa justice (`jugerLeTour`), la solde de ses troupes (`solderLesTroupes`) et sa clôture
  *  (`cloreLeTour`), qui leur sont confiés (`cloturer`), joués tout de suite sans eux : chacun deux étapes
  *  de Test de groupe (`monoStep`), l'initiateur puis l'autre camp, chacun jeté par les membres debout de son camp
  *  (`membresDebout`) au Test nommé de la règle (`testDeRegle`), que l'applier du bras de fer conclut à l'étape du second.
@@ -1642,6 +1646,7 @@ function cloreApresLesBrasDeFer(get: Get, set: Set): void {
     ...(s.worldMap?.places ?? []).flatMap((p) => (p.rapporte ? [{ verbe: 'rapporterLeLieu', lieu: p.id } as const] : [])),
     { verbe: 'chasserLeTour' },
     { verbe: 'jugerLeTour' },
+    { verbe: 'solderLesTroupes' },
     { verbe: 'cloreLeTour' },
   ]);
 }
@@ -1908,7 +1913,7 @@ function leverLesEquipes(get: Get, set: Set): void {
 
 /** Étape 6, la clôture du tour : le groupe jugé anéanti s'il n'a plus un engagé vivant (`checkPartyWiped`, avant que ses
  *  morts ne se dissolvent), les compagnies libres datées (`daterLesCompagniesLibres`), les parts des équipes remises à leur chef (`remettreLesParts`), celles que la mort a vidées,
- *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), les équipes des repaires levées (`leverLesEquipes`), le Guet porté où l'on sévit (`redeployerLesGuets`), puis les levées échues
+ *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), les équipes des repaires levées (`leverLesEquipes`), le Guet porté où l'on sévit (`redeployerLesGuets`), les chefs morts et les hommes morts remplacés (`pourvoirLesPostes`, `remplacerLesMorts`), puis les levées échues
  *  (`leveesEchues`, `leverDesCompagnies`) et le tour suivant (`passerAuTourSuivant`), chacun à la suite du précédent. */
 function cloreLeTour(get: Get, set: Set): void {
   if (get().party.every((h) => h.dead)) checkPartyWiped(get, set);
@@ -1917,6 +1922,8 @@ function cloreLeTour(get: Get, set: Set): void {
   dissoudreLesCompagnies(get, set);
   leverLesEquipes(get, set);
   redeployerLesGuets(get, set, (lieu) => delitsRecents(get(), lieu));
+  pourvoirLesPostes(get, set);
+  remplacerLesMorts(get, set, get().tourDeCampagne!.debut);
   cloturer(get, set, undefined, [...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
 }
 
@@ -1930,7 +1937,7 @@ function passerAuTourSuivant(get: Get, set: Set): void {
 }
 
 /** Ce qu'une affaire jouée dans sa partie dérivée rend au monde (`rendreLaRencontre`) : où elle se tient et son tour, les
- *  possessions de ses membres, les gens des biens de ses héros (`biensRendus`) et son journal ; pour une rencontre, son issue lue au camp du groupe, les compagnies de ses
+ *  possessions de ses membres, les gens des biens de ses héros (`biensRendus`), son journal et ceux qu'on y a abattus (`Jeu.abattus`, `Jeu.combatsRapportes`) ; pour une rencontre, son issue lue au camp du groupe, les compagnies de ses
  *  deux camps telles qu'elle les laisse et le groupe engagé (`party`) quand la compagnie du groupe en est, vide sinon
  *  (MyEdO/game#5221) ; pour une visite, ses membres vivants à l'entrée tels qu'elle les laisse (`party`) et le site tel
  *  qu'elle le laisse (`site`, MyEdO/game#7015). */
@@ -1940,6 +1947,8 @@ export type RapportDeRencontre = OuDeLaRencontre & {
   possessions: Possession[];
   biens: { ref: RefDeLieu; marques: MarquePosee[] }[];
   journal: EntreeDuJournal[];
+  abattus: string[];
+  combatsRapportes: Abattu[][];
 } & ({ issue: IssueDuGroupe | 'impasse'; compagnies: Compagnie[]; enfuis: readonly string[] } | { site: EtatDuSite });
 
 /** Les compagnies de l'affaire `r` : celles de ses deux camps, ou la compagnie en visite. */
@@ -2010,7 +2019,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
     ...monde,
     sceneLabel: nomDuLieuDe(data, rencontre),
     data: {
-      ...data, scene: null, party, journal: [], compagnies, compagnieDuGroupe,
+      ...data, scene: null, party, journal: [], combatsRapportes: [], compagnies, compagnieDuGroupe,
       ...(visite === undefined ? {} : { site: null }),
       detenus: [], scheduledEffects: data.scheduledEffects.filter((e) => e.detenu === undefined),
       possessions: data.possessions.filter((p) => membres.has(p.ownerId)),
@@ -2021,7 +2030,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
 }
 
 /** Ce que le rapport lit de la partie dérivée. */
-type PartieDuRapport = Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party' | 'possessions' | 'journal' | 'site' | 'sitesVisites' | 'worldMap' | 'tenants'>;
+type PartieDuRapport = Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party' | 'possessions' | 'journal' | 'abattus' | 'combatsRapportes' | 'site' | 'sitesVisites' | 'worldMap' | 'tenants'>;
 
 /** Les biens que tiennent les héros de `party` et leurs gens, tels que la partie dérivée `partie` les laisse. PUR. MyEdO/game#7728 */
 const biensRendus = (partie: PartieDuRapport, party: readonly Combatant[]): RapportDeRencontre['biens'] =>
@@ -2044,7 +2053,7 @@ export function rapportDeLaRencontre(partie: PartieDuRapport, issue?: Extract<Ra
     const membres = new Set(partie.party.map((h) => h.id));
     return {
       lieu, numero: tour.numero, site, party: [...partie.party],
-      possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), biens: biensRendus(partie, partie.party), journal: [...partie.journal],
+      possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), biens: biensRendus(partie, partie.party), journal: [...partie.journal], abattus: [...partie.abattus], combatsRapportes: [...partie.combatsRapportes],
     };
   }
   const ids = compagniesDe(garanti('visite' in rencontre ? undefined : rencontre, tour.numero, 'rencontre de la partie dérivée'));
@@ -2053,7 +2062,7 @@ export function rapportDeLaRencontre(partie: PartieDuRapport, issue?: Extract<Ra
   const party = ids.includes(partie.compagnieDuGroupe) ? [...partie.party] : [];
   return {
     ...ouDeLaRencontre(rencontre), numero: tour.numero, issue, compagnies, enfuis: ('camps' in rencontre ? rencontre.enfuis : undefined) ?? [],
-    party, possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), biens: biensRendus(partie, party), journal: [...partie.journal],
+    party, possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), biens: biensRendus(partie, party), journal: [...partie.journal], abattus: [...partie.abattus], combatsRapportes: [...partie.combatsRapportes],
   };
 }
 
@@ -2121,6 +2130,7 @@ function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'facti
   jouerAuMonde(get, set, [{ op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } }]);
   const nom = entreeDe('factions', faction, catalogueDu(get()))?.label ?? faction;
   journaliser(get, { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: { id: faction, nom } });
+  if (!ref.etablissement) viderLePoste(get, set, ref.lieu, 'garnison');
   poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));
 }
 
@@ -2338,17 +2348,19 @@ const hommesParCamp = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>):
  *  de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l'autre camp : ses hommes en nombre
  *  (`perdreDesHommes`, fait `pertes`) et ses membres au prorata, ceux-ci du dernier au premier par le Destin
  *  (`fateSaveOrDie`, l'op `kill`), sauf ceux que tient un joueur (`tenuParUnHumain`). Rend ce que le Destin a appliqué, écrit
- *  au journal. Valeur maison. MyEdO/game#7672 */
-function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, puissances: readonly { depart: number; finale: number }[]): Applique {
+ *  au journal. Le chef `abattu` à la bataille tombe d'abord, compté parmi les morts de son camp. Valeur maison. MyEdO/game#7672 */
+function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, puissances: readonly { depart: number; finale: number }[], abattu?: Combatant): Applique {
   const a: Applique = [];
   const cat = catalogueDu(get());
   const debout = hommesParCamp(get(), rencontre);
+  const chefMort = abattu !== undefined && !fateSaveOrDie(abattu, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
   rencontre.camps.forEach((camp, i) => {
     const membres = camp.flatMap((id) => membresDebout(get(), id));
     const { depart, finale } = puissances[i];
     const tues = depart ? Math.min(debout[1 - i], Math.round((debout[i] * (depart - finale)) / depart)) : 0;
-    const enFiches = debout[i] ? Math.round((tues * membres.length) / debout[i]) : 0;
-    for (const { compagnie, hommes: perdus } of perdreDesHommes(get, set, camp, tues - enFiches)) {
+    const autres = Math.max(0, tues - (i === 1 && chefMort ? 1 : 0));
+    const enFiches = debout[i] ? Math.min(membres.length, Math.round((autres * membres.length) / debout[i])) : 0;
+    for (const { compagnie, hommes: perdus } of perdreDesHommes(get, set, camp, autres - enFiches)) {
       journaliser(get, { genre: 'pertes', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), compagnie), hommes: perdus });
     }
     for (const h of membres.slice(membres.length - enFiches).reverse()) if (!tenuParUnHumain(get(), h.id)) fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
@@ -2362,13 +2374,23 @@ function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreDuTour, 
 const leGroupeYPrendPart = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): boolean =>
   r.camps[0].includes(s.compagnieDuGroupe) && !rencontreAuxDesDuMonde(s, [s.compagnieDuGroupe]) && membresDebout(s, s.compagnieDuGroupe).length > 0;
 
-/** L'id de la rencontre des Scènes de combat d'une bataille du tour. */
-const RENCONTRE_DE_LA_TROUPE = 'troupe-adverse';
+/** L'id de la rencontre d'une Scène de combat d'une bataille du tour, selon qui elle oppose au groupe (`activities.contre`). */
+const RENCONTRE_CONTRE = { troupe: 'troupe-adverse', chef: 'chef-adverse' } as const;
+
+/** Le chef du camp adverse de la rencontre `r` : le premier debout de ses membres qui commande un poste (`MembreDeLaReserve.chef`),
+ *  sinon le premier debout né d'un profil du bestiaire ; `undefined` : aucun. PUR. ADE II 08 l.225 */
+function chefAdverse(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): { heros: Combatant; profil: string } | undefined {
+  const membres = r.camps[1].flatMap((id) => {
+    const debout = new Set(membresDebout(s, id).map((h) => h.id));
+    return (compagnieParId(s, id)?.reserve ?? []).flatMap(({ heros, chef }) => (heros.creatureId !== undefined && debout.has(heros.id) ? [{ heros, profil: heros.creatureId, chef }] : []));
+  });
+  return membres.find((m) => m.chef) ?? membres[0];
+}
 
 /** Le plateau des Scènes de combat de la rencontre `r` où le groupe joue sa bataille : celui de la rencontre
- *  (`plateauDeLaRencontre`), où des soldats en nombre du camp adverse, autant que le groupe a de héros debout, tiennent la place
- *  de l'adversaire (`sceneAuxAdversaires`) ; `undefined` : le groupe n'est dans aucune scène, le camp adverse n'a pas
- *  d'hommes en nombre, ou ce plateau pas de place pour eux. Valeur maison. ADE II 08 l.137-145 ; MyEdO/game#7672 */
+ *  (`plateauDeLaRencontre`), où des soldats en nombre du camp adverse, autant que le groupe a de héros debout, et son chef, s'il en a un (`chefAdverse`), tiennent la place
+ *  de l'adversaire (`sceneAuxAdversaires`), chacun sa rencontre ; `undefined` : le groupe n'est dans aucune scène, le camp adverse n'a pas
+ *  d'hommes en nombre, ou ce plateau pas de place pour eux. Valeur maison. ADE II 08 l.137-145, l.225 ; MyEdO/game#7672 */
 function plateauDeLaBataille(s: Jeu & CatalogueDeLaPartie, r: Extract<RencontreDuTour, { camps: unknown }>, id: string): Scene | undefined {
   const { scene, rencontre } = plateauDeLaRencontre(s, r);
   const auteur = s.scene ? sceneAuteurDuRegistre(scene) : undefined;
@@ -2381,11 +2403,15 @@ function plateauDeLaBataille(s: Jeu & CatalogueDeLaPartie, r: Extract<RencontreD
     return nombre ? [{ id: troupe.id, nombre }] : [];
   });
   if (!adversaires.length) return undefined;
-  return sceneAuxAdversaires({ ...auteur, id, triggers: [], dialogues: [], startMessage: undefined }, place, adversaires, { id: RENCONTRE_DE_LA_TROUPE }, s.catalogue);
+  const chef = chefAdverse(s, r);
+  return sceneAuxAdversaires({ ...auteur, id, triggers: [], dialogues: [], startMessage: undefined }, place, [
+    { id: RENCONTRE_CONTRE.troupe, adversaires },
+    ...(chef ? [{ id: RENCONTRE_CONTRE.chef, adversaires: [{ id: chef.profil, nombre: 1 }] }] : []),
+  ], s.catalogue);
 }
 
 /** Ouvre la bataille où le groupe joue la première rencontre en attente, à la Puissance `puissances` de chaque camp : ses Rounds
- *  (`roundsDeLaRencontre`), ses Scènes, celles de combat contre la troupe adverse (`plateauDeLaBataille`), et sa
+ *  (`roundsDeLaRencontre`), ses Scènes, celles de combat contre la troupe adverse et son chef (`plateauDeLaBataille`), la solde de ses troupes (`lignesDeLaSolde`), et sa
  *  suite, la clôture `suivreLaBataille`. ADE II 08 l.114-124 ; MyEdO/game#7672 */
 function ouvrirLaBataille(get: Get, rencontre: Extract<RencontreDuTour, { camps: unknown }>, puissances: { allie: number; ennemi: number }): void {
   const s = get();
@@ -2396,13 +2422,15 @@ function ouvrirLaBataille(get: Get, rencontre: Extract<RencontreDuTour, { camps:
   if (plateau) s.entrerDansLaScene(plateau);
   s.amorcerLaBataille({
     nomDesAllies, nomDesEnnemis, puissanceAlliee: puissances.allie, puissanceEnnemie: puissances.ennemi, plannedRounds: roundsDeLaRencontre(s, rencontre),
-    ...(plateau ? { sceneEncounters: Object.fromEntries(collectionDuCatalogue('activities', s.catalogue).filter((a) => a.contreLaTroupe).map((a) => [a.id, { id: RENCONTRE_DE_LA_TROUPE }])) } : {}),
-  }, { ...(plateau && retour !== undefined ? { retour } : {}), morts: [...morts], valeurs });
+    ...(plateau ? { sceneEncounters: Object.fromEntries(collectionDuCatalogue('activities', s.catalogue).flatMap(({ id, contre }) =>
+      (contre && plateau.encounters.some((e) => e.id === RENCONTRE_CONTRE[contre]) ? [[id, { id: RENCONTRE_CONTRE[contre] }]] : []))) } : {}),
+  }, { ...(plateau && retour !== undefined ? { retour } : {}), morts: [...morts], valeurs },
+  { allie: lignesDeLaSolde(s, rencontre.camps[0]), ennemi: lignesDeLaSolde(s, rencontre.camps[1]) });
 }
 
 /** Ouvre le Round de bataille `round` de la première rencontre en attente, `puissances` celle de chaque camp : le Test
- *  spectaculaire de Puissance de chacun, par la porte des jets (`openSequence`), que l'applier de l'escarmouche conclut à
- *  l'étape du camp 1. ADE II 08 l.120-124 */
+ *  spectaculaire de Puissance de chacun, sous la solde de ses troupes (`lignesDeLaSolde`), par la porte des jets (`openSequence`), que
+ *  l'applier de l'escarmouche conclut à l'étape du camp 1. ADE II 08 l.56, l.120-124 */
 function ouvrirLeRound(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, round: number, puissances: readonly [number, number]): void {
   const s = get();
   const cat = catalogueDu(s);
@@ -2410,7 +2438,7 @@ function ouvrirLeRound(get: Get, set: Set, rencontre: Extract<RencontreDuTour, {
   const steps = ([0, 1] as const).map((camp) => garanti(monoStep({
     id: `escarmouche-${rencontre.fait}-${round}-${camp}`, kind: 'escarmoucheDeRencontre',
     label: dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom))), rollLabel: libelleDuTeste({ puissance: true }, cat),
-    difficulty: 'intermediaire', stake, monde: true, ligne: { valeur: puissances[camp] }, teste: { puissance: true }, meta: { roundDeBataille: round },
+    difficulty: 'intermediaire', stake, monde: true, ligne: { valeur: puissances[camp], surLaCible: lignesDeLaSolde(s, rencontre.camps[camp]) }, teste: { puissance: true }, meta: { roundDeBataille: round },
   }, cat), camp, 'Test de Puissance de l’escarmouche'));
   openSequence(get, set, { title: t('mbf.testSpectaculaire'), purpose: 'test', steps });
 }
@@ -2441,13 +2469,18 @@ function resumerLaRencontre(get: Get, set: Set): void {
   ouvrirLeRound(get, set, rencontre, 1, [allie, ennemi]);
 }
 
+/** Les abattus de la partie `s` et du rapport `rapport`, sans doublon, et les combats du rapport à la suite des siens.
+ *  DPG 22 l.53 */
+const avecLesAbattus = (s: Pick<Jeu, 'abattus' | 'combatsRapportes'>, rapport: Pick<RapportDeRencontre, 'abattus' | 'combatsRapportes'>): Pick<Jeu, 'abattus' | 'combatsRapportes'> =>
+  ({ abattus: [...new Set([...s.abattus, ...rapport.abattus])], combatsRapportes: [...s.combatsRapportes, ...rapport.combatsRapportes] });
+
 /** Rend au monde de `get` le rapport `rapport` de sa première affaire en attente, jouée dans sa partie dérivée. D'une
  *  visite (MyEdO/game#7015) : chaque héros de la réserve de sa compagnie remplacé par celui du rapport, à son logement et à
  *  son rang, les possessions de ses membres vivants remplacées, le compteur d'ids avancé au-delà des ids portés
  *  (`marquerLesIdsPortes`), son journal ajouté, ses morts (`journaliserLesMorts`), la fin de la visite au site du rapport
  *  (`finirLaVisite`), la visite retirée, puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand
  *  aucune n'attend plus, la reprise du pas (`reprendreLeTour`). D'une rencontre : la réserve de ses compagnies (jamais
- *  leur position ni leur faction), le groupe engagé (`party`) quand la compagnie du groupe en est, et les possessions de
+ *  leur position ni leur faction), le groupe engagé (`party`) et ses abattus quand la compagnie du groupe en est, et les possessions de
  *  leurs membres (`membresDe`) remplacés, le compteur d'ids avancé, son journal ajouté, puis la suite de son issue
  *  (`suivreLIssue`). Rend le refus (`refusDeRendreLaRencontre`), sans rien écrire ; `null` : le rapport est rendu.
  *  MyEdO/game#5221 */
@@ -2463,6 +2496,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
     set((s: Jeu) => ({
       compagnies: avecLaReserve(s.compagnies, rencontre.visite, (reserve) => reserve.map((m) => ({ ...m, heros: rendus.get(m.heros.id) ?? m.heros }))),
       possessions: [...s.possessions.filter((p) => !rendus.has(p.ownerId)), ...rapport.possessions],
+      ...avecLesAbattus(s, rapport),
     }));
     get().marquerLesIdsPortes(rapport);
     if (rapport.journal.length) get().ecrireAuJournal(rapport.journal);
@@ -2480,7 +2514,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
   const avant = avantLaRencontre(get(), rencontre);
   set((s: Jeu) => ({
     compagnies: s.compagnies.map((c) => (rendues.has(c.id) ? { ...c, reserve: rendues.get(c.id)! } : c)),
-    ...(ids.includes(s.compagnieDuGroupe) ? { party: rapport.party } : {}),
+    ...(ids.includes(s.compagnieDuGroupe) ? { party: rapport.party, ...avecLesAbattus(s, rapport) } : {}),
     possessions: [...s.possessions.filter((p) => !membres.has(p.ownerId)), ...rapport.possessions],
   }));
   get().marquerLesIdsPortes(rapport);
@@ -2510,7 +2544,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer', 'traque', 'embuscade', 'opsDuTour'] as const;
+export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer', 'solde', 'traque', 'embuscade', 'opsDuTour'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -2560,6 +2594,8 @@ export const TABLES = {
       });
       return undefined;
     },
+    /** Le Test qui retient la troupe impayée d'une compagnie (`retenirLaTroupe`). ADE II 08 l.56 ; MyEdO/game#7672 */
+    solde: (get, set, step) => retenirLaTroupe(get, set, step),
     /** Un acte d'une chasse du tour (`chasserLeTour`), son fuyard à un lieu voisin (`fuirAuLieuVoisin`). MyEdO/game#7467 */
     traque: (get, set, step, _hero, ctx) => jugerLaChasse(get, set, step, ctx, (id) => fuirAuLieuVoisin(get, set, id)),
     /** Un acte d'une embuscade du tour (`tomberDansLEmbuscade`), son combat une rencontre sur sa route. MyEdO/game#7467 */
@@ -2572,6 +2608,9 @@ export const TABLES = {
     /** La clôture du tour après ses bras de fer (`cloreApresLesBrasDeFer`) et sa justice (`jugerLeTour`) — verbe de
      *  CLÔTURE (#1508) : tant qu'une séquence attend, elle s'y confie. MyEdO/game#7191 ; MyEdO/game#7420 */
     cloreLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : cloreLeTour(get, set)),
+    /** La solde des troupes du tour (`noyau/soldeDesTroupes.ts`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, elle
+     *  s'y confie. MyEdO/game#7672 */
+    solderLesTroupes: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : solderLesTroupes(get, set, get().tourDeCampagne!.debut)),
     /** Des compagnies à lever, l'une après l'autre — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
     leverDesCompagnies: (get, set, levee) => leverDesCompagnies(get, set, levee),
     /** Le tour suivant après les levées du tour — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
@@ -2593,11 +2632,11 @@ export const TABLES = {
     /** L'issue de la bataille où le groupe a joué la première rencontre en attente (`ouvrirLaBataille`) : le groupe
      *  rendu à sa scène, les pertes de chaque camp (`subirLesPertes`), puis la suite de son issue (`suivreLIssue`) — verbe de
      *  CLÔTURE (#1508). ADE II 08 l.124 ; MyEdO/game#7672 */
-    suivreLaBataille: (get, set, { issue, puissances, retour, morts, valeurs }) => {
+    suivreLaBataille: (get, set, { issue, puissances, generalAbattu, retour, morts, valeurs }) => {
       const rencontre = get().tourDeCampagne!.rencontres[0];
       if ('visite' in rencontre) return;
       if (retour !== undefined) get().quitterLaScene(retour);
-      subirLesPertes(get, set, rencontre, [puissances.allie, puissances.ennemi]);
+      subirLesPertes(get, set, rencontre, [puissances.allie, puissances.ennemi], generalAbattu ? chefAdverse(get(), rencontre)?.heros : undefined);
       suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[issue], { morts: new Set(morts), valeurs: [...valeurs] }, []);
     },
     /** La fin d'un trajet du tour après la fin de sa dernière Étape — verbe de CLÔTURE (#1508) : tant qu'une séquence

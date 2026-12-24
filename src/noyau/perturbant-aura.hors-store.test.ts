@@ -5,7 +5,6 @@ import { actorIn } from './monde/combatants';
 import { combatTestPenalty } from '../engine/conditions';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -72,7 +71,7 @@ describe('Perturbant — aura de DONNÉE projetée par la transition du jeu', ()
   });
   it('une aura à portée fixe se mesure en mètres, sans Bonus (ADE3 71 l.15)', () => {
     const p = mk({ id: 'p', kind: 'ennemi', pos: { x: 5, y: 5 } as never }); // BE 3, FM 3
-    applyOps(p, [{ op: 'aura', rangeMeters: 4, affects: 'tous', passive: [{ op: 'testMod', amount: -20 }] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Aura' });
+    applyOps(p, [{ op: 'aura', rangeMeters: 4, affects: 'tous', passive: [{ op: 'testMod', amount: -20 }] }], { auteurId: null, idNeuf: idsDeTest, label: 'Aura' });
     const pres = mk({ id: 'a', kind: 'heros', pos: { x: 7, y: 5 } as never }); // 2 cases = 4 m
     const loin = mk({ id: 'b', kind: 'heros', pos: { x: 8, y: 5 } as never }); // 6 m
     recompute([p, pres, loin]);

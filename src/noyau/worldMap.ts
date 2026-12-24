@@ -75,7 +75,7 @@ import {
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import type { ChefsDuLieu, EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 
 /** Le marché qu'un auteur pose sur un lieu : le profil du moteur sans sa Taille ni sa Richesse, que porte le lieu
  *  (`tailleEcrite`, `richesseEcrite`). */
@@ -165,6 +165,9 @@ export interface MapPlace extends ChampsDAmarrage {
   /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas comptés.
    *  MSRC 13 l.276-282 ; MyEdO/game#7672 */
   effectif?: EffectifDuLieu;
+  /** Le chef de départ de chaque poste du lieu (`chefDuPoste`, `noyau/garde.ts`) ; absent à un poste : il n'en a jamais.
+   *  MyEdO/game#7672 */
+  chefs?: ChefsDuLieu;
   /** La table du contrôle des cargaisons à l'entrée du lieu (`controleDeCargaison.ts`). Salzenmund 69 l.31 */
   controle?: z.output<typeof mapPlaceSchema>['controle'];
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour (`rapporterLeLieu`). MyEdO/game#7431 */

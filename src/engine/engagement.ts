@@ -103,10 +103,11 @@ export function setEngaged(a: Combatant, b: Combatant): void {
  *  d'attaque (mêlée/tir `applyAttackResult`, manœuvres de créature `resolveManeuver`, Projectile magique
  *  `applyCast`), touche ou non. Idempotente. À la différence d'`engage` (symétrique, LDB 13 l.169-171),
  *  elle n'écrit QUE le côté attaquant : hors mêlée aucun texte ne pose de réciprocité. Purgée avec
- *  `meleeThisRound` par `decayEngagement`. Lue par `agressifEnvers` (LDB 85 l.383). */
+ *  `meleeThisRound` par `decayEngagement`. Une créature détournée du lanceur y fixe sa nouvelle cible (`detourneVers`). Lue par `agressifEnvers` (LDB 85 l.383). */
 export function markAttacked(a: Combatant, b: Combatant): void {
   a.attackedThisRound ??= [];
   if (a.id !== b.id && !a.attackedThisRound.includes(b.id)) a.attackedThisRound.push(b.id);
+  for (const e of a.activeEffects ?? []) if (e.passive?.some((o) => o.op === 'detourneDuLanceur')) e.detourneVers ??= b.id; // RM 48 l.257
 }
 
 /** Retire le lien Engagé A↔B des deux côtés (désengagement réussi, ou cible hors d'action). Le lien
