@@ -6,7 +6,7 @@
 [node name="ValeurDeChoix" instance=ExtResource("1_bouton")]
 
 [node name="Detail" type="Label" parent="."]
-custom_minimum_size = Vector2(200, 0)
+custom_minimum_size = Vector2(320, 0)
 theme_type_variation = &"Description"
 autowrap_mode = 3
 

@@ -95,6 +95,8 @@ import {
   type ActeReconnu,
 } from '../../engine/flowCore';
 import { issuesSelonLaTaille } from '../../engine/combat';
+import { TEST_DE_PRIERE } from '../../engine/magic';
+import { viseLeTest } from '../../engine/talentsPossedes';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { combatConditionCtx, runPureFlowLines } from './flowEval';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -568,7 +570,7 @@ function detailDeLOffre(c: Combatant, reponse: 'oui' | 'non', branche: Flow | un
   const dite = (f: Flow): string => (flowMuet(f) ? t('codex.flow.rien') : humanizeFlow(f, [], cat));
   return { detail: [
     t('offre.test', { sujet: deElide(testSkillLabel(test, cat) ?? t('codex.flow.unTest')), difficulte: libelleDeDifficulte(difficulty, coeurDeLaPartie(cat)), ok: dite(branche.reussite), ko: dite(branche.echec) }),
-    ...(test.skill?.id === 'priere' && c.sinPoints ? [t('offre.colere', { n: c.sinPoints, s: pluriel(c.sinPoints) })] : []),
+    ...(viseLeTest(TEST_DE_PRIERE, test) && c.sinPoints ? [t('offre.colere', { n: c.sinPoints, s: pluriel(c.sinPoints) })] : []),
     ...(acte ? [t('offre.acte.oui')] : []),
   ].join(' ') };
 }

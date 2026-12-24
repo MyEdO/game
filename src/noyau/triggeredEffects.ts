@@ -83,7 +83,7 @@ import { passiveMods } from '../engine/trauma';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { estPeriodeDHorloge } from '../engine/clock';
 import { accomplirEnConscience, acteDejaPaye, acteVise, cleDuConsentement, estUnGesteFerme, periodeEcoulee, type FaitAccompli } from '../engine/actesReconnus';
-import { commandementsDe, penitencesDe, culteDe, JUSQU_AU_LENDEMAIN } from '../engine/magic';
+import { commandementsDe, penitencesDe, culteDe, JUSQU_AU_LENDEMAIN, TEST_DE_PRIERE } from '../engine/magic';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceOf } from './rollSeam';
@@ -974,9 +974,6 @@ export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger,
 /** Garde de RÉ-ENTRANCE de `jouerLIssueDuTest` : un Test résolu PENDANT le traitement (le FM de palier 2 des Crampes,
  *  MSRC 16 l.156) ne joue pas la sienne. Drapeau MODULE (le traitement est synchrone : pose→fireTriggers→dépose). */
 let issueEnCours = false;
-
-/** Le Test dont le dé ouvre la Colère des dieux. LDB 40 l.36 */
-const TEST_DE_PRIERE = { skill: { id: 'priere' } } as const;
 
 /** Reset du drapeau de ré-entrance `issueEnCours` pour le point de reset CANONIQUE des singletons de test
  *  (`src/test-setup.ts`, `isolate:false`). */

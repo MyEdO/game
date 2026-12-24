@@ -18,10 +18,9 @@ import {
   estNomDOpDuMonde,
   estNomDOpDuNavire,
   messageRecurrenceHorloge,
-  SELF_REF,
   type GameOp,
 } from '../../../engine/ops';
-import { ARG_TEMPLATE } from '../../../engine/flowCore';
+import { ARG_TEMPLATE, SELF_REF } from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
 import { desDuTest } from '../../../engine/dice.testkit';

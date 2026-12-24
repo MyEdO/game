@@ -654,14 +654,14 @@ const note = (e: Element, d: DessinsDeLHote): string =>
 
 /** Une valeur d'un choix sans dé en carte, armée quand elle est retenue, fermée de son refus : son nom, ce qu'elle
  *  désigne ouvert (`page`) : le portrait du combattant qu'elle nomme, ses lignes l'une sous l'autre (une puce, son
- *  libellé et sa valeur), sa `marque` ; funeste quand ce qu'elle désigne alerte. */
+ *  libellé et sa valeur), sa `marque` ; son détail entier en bulle ; funeste quand ce qu'elle désigne alerte. */
 export function carteDeLaValeur(b: Bouton, d: DessinsDeLHote): string {
   const els = b.page?.elements ?? [];
   const visage = els.find((x) => x.type === 'portrait');
   const marque = els.find((x) => x.type === 'puce' && x.id === 'marque');
   const lignes = els.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : x.type === 'puce' && x !== marque ? [`${esc(x.libelle)}${separateur()}${esc(x.valeur ?? '')}`] : []));
   return carte({
-    nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || esc(b.detail ?? ''), attrs: gesteDuBouton(b),
+    nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || esc(b.detail ?? ''), titre: esc(b.detail ?? ''), attrs: gesteDuBouton(b),
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'moyen') : '', marque: marque?.type === 'puce' ? esc([marque.valeur, marque.libelle].filter(Boolean).join(' ')) : '',
     armee: b.presse, fermee: b.refus !== null, funeste: b.page?.ton === 'alerte',
   });
@@ -740,12 +740,18 @@ function issueDuJet(j: Element | undefined, { sous, tranche, consequences: suite
   });
 }
 
+/** Le nombre de signes du détail qu'une carte tient dans sa place (`fenetre/carte-<k>`). */
+const DETAIL_D_UNE_CARTE = 104;
+
 /** Un choix sans dé, aux places de la fenêtre : ce qui l'ouvre ou le héros à gauche (`gauche`), ce qu'il vise à la place
  *  de la troisième carte, chaque valeur de ses choix une carte (`cartes`, dans leur ordre), le libellé de chaque choix en
- *  rubrique au-dessus de sa première. */
+ *  rubrique au-dessus de sa première ; sans visée ni rubrique, une carte au détail plus long que sa place
+ *  (`DETAIL_D_UNE_CARTE`) les range toutes dans la place large, à la mesure de leur texte. */
 function choixEnCartes(gauche: string, droite: readonly Element[], choisis: readonly Element[], cartes: readonly string[], d: DessinsDeLHote): AuxPlaces {
   const vise = droite.find((e) => e.type === 'entite');
   const premieres = choisis.flatMap((c) => (c.type === 'choix' ? c.valeurs.map((_, k) => (k ? '' : c.libelle)) : ['']));
+  const longue = choisis.some((c) => c.type === 'choix' && c.valeurs.some((v) => !v.page?.elements.length && (v.detail?.length ?? 0) > DETAIL_D_UNE_CARTE));
+  if (longue && !vise && !premieres.some(Boolean)) return { gauche, large: `<div class="cartes">${cartes.join('')}</div>` };
   return {
     gauche, ...(vise?.type === 'entite' ? { cible: autre(vise, d, 'cible') } : {}),
     ...Object.fromEntries(cartes.flatMap((html, k) => [[`carte-${k + 1}`, html], ...(premieres[k] ? [[`rubrique-${k + 1}`, rubrique({ texte: esc(premieres[k]) })]] : [])])),

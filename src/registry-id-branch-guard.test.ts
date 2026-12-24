@@ -307,9 +307,9 @@ describe('garde-fou « branchement par identité dans du code générique » (#8
 
   it('CONTRE-ÉPREUVE : une valeur réservée se lit par sa CONSTANTE (`SELF_REF`) ; son littéral, comme un id d’entrée, est compté', () => {
     // `{op:'scheduleRespawn', ref: SELF_REF}` désigne le PORTEUR de l'op : le code lit la constante du
-    // moteur (`src/engine/ops.ts`), hors de portée du scan per-fichier. Le LITTÉRAL `'self'` n'est pas
+    // moteur (`src/engine/flowCore.ts`), hors de portée du scan per-fichier. Le LITTÉRAL `'self'` n'est pas
     // au vocabulaire exempté : le MÊME site l'écrivant en dur est compté par les DEUX gardes.
-    const vocabulaire = "import { SELF_REF } from '../engine/ops';\nfunction respawn(op: Op, actor: C) {\n  return op.ref === SELF_REF ? actor.creatureId : op.ref;\n}";
+    const vocabulaire = "import { SELF_REF } from '../engine/flowCore';\nfunction respawn(op: Op, actor: C) {\n  return op.ref === SELF_REF ? actor.creatureId : op.ref;\n}";
     expect(rules(vocabulaire)).toEqual([]);
     expect(scanRawIdEqualities('fixture.ts', vocabulaire)).toEqual([]);
 

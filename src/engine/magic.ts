@@ -1322,6 +1322,9 @@ export function incantationCritique(res: Pick<CastResult, 'isCritical'>, sort: S
   return res.isCritical && !castInfoIsPrayer(sort);
 }
 
+/** Le Test de Prière. LDB 40 l.36 */
+export const TEST_DE_PRIERE = { skill: { id: 'priere' } } as const satisfies TestDesigne;
+
 /** Le Test du Contre-sort et sa Difficulté. LDB 46 l.156 */
 export const TEST_DU_CONTRE_SORT: TestDesigne = { skill: incantationArcane().skill };
 export const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';

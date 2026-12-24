@@ -24,4 +24,5 @@ it('chaque carte dit sous son nom ce qu’elle engage', () => {
   document.body.innerHTML = monterLeGabarit('fenetreDeCombat', { ...zonesDeLEcran(etat, p, fenetre, null, null, []), 'journal.lignes': [], ...fenetreDuCombat(etat, p, fenetre, zonesDeLEcran(etat, p, fenetre, null, null, [])) }, DESSINS);
   const cartes = [...document.querySelectorAll('[data-place="fenetre/reglages"] [data-jeu], [data-jeu*="persister"]')].map((c) => c.textContent);
   expect(cartes.some((c) => c?.includes(PRIX_DU_NAIN)), document.body.textContent ?? '').toBe(true);
+  expect(document.querySelector<HTMLElement>('[data-jeu*="persister"]')?.dataset.bulle, 'le détail entier au survol').toBe(PRIX_DU_NAIN);
 });

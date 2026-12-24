@@ -241,7 +241,7 @@ import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagne
 // Type-only (effacé à la compilation) : la FORME unifiée des effets « à la touche » d'une arme
 // enchantée/invoquée = un `TriggeredEffect` (feuille EffectOp — noyau engine pur, jamais de transition),
 // dispatché par `noyau/triggeredEffects` (pas ici).
-import { reecrireFlow, type ActorView, type TriggeredEffect } from './flowCore';
+import { reecrireFlow, SELF_REF, type ActorView, type TriggeredEffect } from './flowCore';
 import { dosageDe, effectiveSize, possessionASaTaille, type SizeCategory } from './size';
 import type { FlowTestNode } from './flowCore';
 import {
@@ -791,10 +791,6 @@ export function incomingDamageNullified(defender: Combatant, attacker: Combatant
  *  restriction `skillMod.sense` (le Test SOLLICITE ce sens : Surdité ne pénalise que les Tests de
  *  Perception basés sur l'ouïe, pas ceux basés sur la vue/l'odorat — LDB 18). */
 export type PairedSense = z.output<typeof senseSchema>;
-
-/** Mot RÉSERVÉ de `scheduleRespawn.ref` : la créature DÉFUNTE elle-même, lue par son `creatureId` à la
- *  programmation (`noyau/combatFlow › programmerLaReconstitution`). */
-export const SELF_REF = 'self';
 
 /** Mot RÉSERVÉ de `summon.creature` : le Serviteur du dieu du lanceur (`serviteurDe`). LDB 40 l.87, l.96 */
 export const SERVITEUR_DIVIN = 'serviteur-divin';

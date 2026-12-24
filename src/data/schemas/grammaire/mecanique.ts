@@ -58,7 +58,6 @@ import {
   estOpDuMonde,
   messageRecurrenceHorloge,
   opsJoueesEnPlace,
-  SELF_REF,
   SERVITEUR_DIVIN,
   type Formula,
   type NomDeMarqueurDeCombat,
@@ -86,6 +85,7 @@ import {
   type EffectOp,
   type Flow,
   type FlowTestNode,
+  SELF_REF,
 } from '../../../engine/flowCore';
 import {
   acteDeDeverrouillageSchema,

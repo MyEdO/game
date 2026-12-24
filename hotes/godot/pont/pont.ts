@@ -170,6 +170,7 @@ import { estObjet } from '../../../src/lib/objet.mjs';
 import { fenetreADessiner } from '../../../src/hote/gestes';
 import { lignesDuJournal, zonesDeLEcran, type ZonesDeLaSuite, type ZonesDeLEcran } from '../../../src/hote/ecran';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
+import { nu } from '../../../src/hote/ficheDePnj';
 import {
   ameliorationsMontables,
   ameliorationsMontees,
@@ -707,10 +708,10 @@ export interface MarqueServie extends MarqueDEtat {
 const servirLaMarque = (m: MarqueDEtat): MarqueServie => ({ ...m, texte: texteDeLaMarque(m) });
 
 /** Le remplaçant de la réponse en JSON : un élément qui porte un aperçu sans détail reçoit pour détail, que Godot montre
- *  au survol (`projet/scripts/bulle.gd`), le résumé du texte de son aperçu (`resume`), sa seule source. */
+ *  au survol (`projet/scripts/bulle.gd`), le résumé du texte nu de son aperçu (`nu`, `resume`), sa seule source. */
 export const bulleDeLApercu = (_cle: string, v: unknown): unknown => {
   if (!v || typeof v !== 'object' || !('apercu' in v) || ('detail' in v && v.detail)) return v;
-  const detail = resume((v.apercu as Apercu | undefined)?.texte ?? null);
+  const detail = resume(nu((v.apercu as Apercu | undefined)?.texte ?? ''));
   return detail ? { ...v, detail } : v;
 };
 

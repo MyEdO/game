@@ -5,9 +5,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { gestesDeRachat } from './combatSlice';
-import { buildAiInput } from './combatFlow';
+import { buildAiInput, checkBattleOver, TABLES } from './combatFlow';
 import { jouerLIssueDuTest } from './triggeredEffects';
 import { emptyScene } from './monde/scene';
+import { applySummon } from './summonFlow';
+import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { chooseEnemyAction } from './monde/ai';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -20,6 +22,7 @@ import { serviteurDe } from '../engine/magic';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { applyOps } from '../engine/ops';
+import { ciblePsy } from '../engine/psych/ciblage';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import { echelleDe } from '../geometry/grid';
 import { makeRNG } from '../engine/dice';
@@ -44,7 +47,7 @@ const pretre = (dieu: string, p: Partial<Combatant> = {}) => combattant({
   skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 20 }] as Combatant['skills'], ...p,
 });
 function horsCombat(p: Combatant): void {
-  banc.setState({ party: [p], battle: null, pendingCascade: null, scene: emptyScene('colere', 40, 40), gameTime: 1000 });
+  banc.setState({ party: [p], battle: null, pendingCascade: null, scene: emptyScene('colere', 40, 40), partyPos: { x: 20, y: 20 }, enSceneDepuis: 1000, gameTime: 1000 });
 }
 function bataille(p: Combatant, ...autres: Combatant[]): void {
   const tous = [p, ...autres];
@@ -139,15 +142,12 @@ const renforts = () => g().battle!.combatants.filter((c) => c.id !== 'h' && c.id
 const loinDuPretre = (c: Combatant) => distanceEntre(echelleDe(g().scene!), vif().pos!, c.pos!);
 
 describe('ce qui répond à la Prière en combat (LDB 40 l.76, l.87)', () => {
-  it('88 : des démons d’une seule sorte, hostiles, à distance ; hors combat, le journal dit qu’il n’y a pas de rencontre', () => {
+  it('88 : des démons d’une seule sorte, hostiles, à distance', () => {
     bataille(pretre('sigmar'), combattant({ id: 'e', kind: 'ennemi', pos: { x: 30, y: 30 } }));
     subir(88);
     expect(renforts().length).toBeGreaterThan(0);
     expect(new Set(renforts().map((c) => c.label.replace(/ \d+$/, ''))).size).toBe(1);
     expect(renforts().every((c) => c.kind === 'ennemi' && c.traits!.some((t) => t.id === 'demoniaque'))).toBe(true);
-    horsCombat(pretre('sigmar'));
-    subir(88);
-    expect(JSON.stringify(g().journal)).toContain('invocationHorsRencontre');
   });
 
   it('141-145 : le Serviteur du dieu, Magique, surgit loin du prêtre, l’attaque et tient dans la scène', () => {
@@ -159,6 +159,111 @@ describe('ce qui répond à la Prière en combat (LDB 40 l.76, l.87)', () => {
     expect(s.psychState).toMatchObject([{ type: 'haine', active: true }]);
     expect(s.pos!.x >= 0 && s.pos!.x < 40 && s.pos!.y >= 0 && s.pos!.y < 40).toBe(true);
     expect(loinDuPretre(s)).toBeGreaterThan(5);
+  });
+});
+
+describe('ce qui répond à la Prière hors combat ouvre un combat dans la scène (LDB 40 l.76, l.87)', () => {
+  const PNJ = { id: 'badaud', kind: 'personnage' as const, pos: { x: 2, y: 2 }, creature: { id: 'mutant' } };
+  const enExploration = (dieu: string) => {
+    horsCombat(pretre(dieu));
+    banc.setState({ scene: { ...g().scene!, entities: [PNJ] } });
+  };
+  /** Rien de la rencontre composée ne reste à la scène ni aux fiches gardées. */
+  const sceneIntacte = () => expect([g().scene!.entities, g().scene!.encounters, g().fichesDesPnj]).toEqual([[PNJ], [], []]);
+
+  it('88 : les démons, d’une seule sorte, entrent en combat à distance du groupe, à l’initiative de tous', () => {
+    enExploration('sigmar');
+    subir(88);
+    expect(g().mode).toBe('battle');
+    expect(renforts().length).toBeGreaterThan(0);
+    expect(new Set(renforts().map((c) => c.creatureId)).size).toBe(1);
+    expect(renforts().every((c) => c.kind === 'ennemi' && c.traits!.some((t) => t.id === 'demoniaque'))).toBe(true);
+    expect(loinDuPretre(renforts()[0])).toBeGreaterThanOrEqual(1);
+    expect([...g().battle!.order].sort()).toEqual(['h', ...renforts().map((c) => c.id)].sort());
+    expect(JSON.stringify(g().battle!.log)).toContain('"raison":"invocation"');
+    expect(JSON.stringify(g().journal)).not.toContain('invocationHorsRencontre');
+    sceneIntacte();
+  });
+
+  it('141-145 : le Serviteur, Magique, surgit loin et hait le prêtre ; vaincu, il ne laisse rien et ne revient pas', () => {
+    enExploration('ulric');
+    subirSousPeche(143, 6);
+    const [s, ...reste] = renforts();
+    expect(reste).toEqual([]);
+    expect([s.creatureId, s.kind, s.traits!.some((t) => t.id === 'magique'), s.summon?.byId]).toEqual([serviteurDe('ulric', CAT), 'ennemi', true, 'h']);
+    expect(s.psychState).toMatchObject([{ type: 'haine', active: true, cible: ciblePsy.individu('h') }]);
+    expect(loinDuPretre(s)).toBeGreaterThan(5);
+    s.dead = true;
+    banc.setState({ battle: { ...g().battle! } });
+    checkBattleOver(g, banc.setState);
+    draineEtapes(g);
+    expect(g().battle!.over).toBe('victoire');
+    g().fenetreFermer('victoire');
+    expect(g().battle).toBeNull();
+    g().avancerLeTemps(60);
+    expect([g().battle, g().mode]).toEqual([null, 'exploration']);
+    sceneIntacte();
+  });
+
+  it('la Prière se résout d’abord : la séquence tenue porte l’invocation, qu’une save garde et rejoue une fois', () => {
+    enExploration('sigmar');
+    tirerSousPeche(1);
+    const pose = poseSurDeNonTombe(78);
+    for (let i = 0; i < 40 && !JSON.stringify(g().pendingCascade ?? 'ouvrirLInvocation').includes('ouvrirLInvocation'); i++) {
+      avanceEtapeCascade(g, (e) => (e.kind === 'tableDIncantationImparfaite' ? pose(e) : 40));
+    }
+    expect(g().battle).toBeNull();
+    expect(JSON.stringify(g().pendingCascade)).toContain('ouvrirLInvocation');
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(g(), '2026-12-24T00:00:00.000Z')), null, CAT);
+    if (typeof lue === 'string') throw new Error(lue);
+    banc = ouvrirLeBanc({ catalogue: CAT });
+    banc.setState(chargerLaSave(lue, CAT).etat);
+    expect(g().battle).toBeNull();
+    draineEtapes(g);
+    expect(renforts().length).toBeGreaterThan(0);
+    expect(g().pendingCascade).toBeNull();
+    sceneIntacte();
+  });
+
+  it('tout appel hostile du groupe ouvre ce combat, sous la durée de son sort ; un second du même geste le rejoint', () => {
+    enExploration('sigmar');
+    const demonette = { creature: { id: 'demonette-de-slaanesh' }, count: 1, allyOfCaster: false } as const;
+    for (let i = 0; i < 2; i++) TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: demonette, opts: { rounds: 3 } });
+    expect(renforts().map((c) => [c.creatureId, c.kind, c.summon!.expiresAtRound])).toEqual(Array(2).fill(['demonette-de-slaanesh', 'ennemi', 4]));
+    expect(new Set(g().battle!.combatants.map((c) => c.id)).size).toBe(3);
+    sceneIntacte();
+  });
+
+  it('à l’étage du groupe, chacun sur sa case, héros compris', () => {
+    enExploration('sigmar');
+    banc.setState({ party: [...g().party, ...['a', 'b', 'c', 'd'].map((id) => combattant({ id }))] });
+    const scene = g().scene!;
+    banc.setState({ scene: { ...scene, layers: [...scene.layers, { ...scene.layers[0], z: 1 }] }, partyPos: { x: 20, y: 20, z: 1 } });
+    TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: { creature: { id: 'demonette-de-slaanesh' }, count: 8, allyOfCaster: false }, opts: {} });
+    const cases = g().battle!.combatants.map(({ pos }) => `${pos!.x},${pos!.y},${pos!.z}`);
+    expect([cases.length, new Set(cases).size, cases.every((k) => k.endsWith(',1'))]).toEqual([13, 13, true]);
+    sceneIntacte();
+  });
+
+  it('celui qu’elle vise parti, l’invocation est perdue et le journal le dit', () => {
+    enExploration('sigmar');
+    TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'parti', op: { creature: { id: 'demonette-de-slaanesh' }, count: 1, allyOfCaster: false }, opts: {} });
+    expect([g().battle, g().journal.slice(-1)]).toMatchObject([null, [{ sorte: 'consequencePerdue', absent: 'cible' }]]);
+  });
+
+  it('une invocation alliée hors combat n’ouvre rien, et le dit', () => {
+    enExploration('sigmar');
+    expect(applySummon(g, banc.setState, vif(), { creature: { id: 'zombie' }, count: 1, allyOfCaster: true }, { rng: makeRNG(1) })).toMatchObject([{ raison: { motif: 'invocationHorsRencontre' } }]);
+    expect(g().battle).toBeNull();
+  });
+
+  it('en route ou en intermède, le groupe n’est dans aucune scène : le journal dit qu’il n’y a pas de rencontre', () => {
+    enExploration('sigmar');
+    banc.setState({ enSceneDepuis: null });
+    subir(88);
+    expect(g().battle).toBeNull();
+    expect(JSON.stringify(g().journal)).toContain('invocationHorsRencontre');
+    sceneIntacte();
   });
 });
 

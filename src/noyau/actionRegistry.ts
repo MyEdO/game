@@ -325,7 +325,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'etat-recuperable-par-test': (ctx) =>
     entreeDe('etats', etatDeclare(ctx.def), catalogueDu(ctx))?.recover ? ok : no({ motif: 'stateNoRecoverTest' }),
   /** Verdict `refusDeRachat` de la source que sa case désigne, que lit aussi `seRemettre`. MSRC 04 l.211 */
-  'rachat-ouvert': ({ active, args, gameTime, catalogue }) => verdict(refusDeRachat(active, args?.afflictionId, gameTime, catalogue) ?? null),
+  'rachat-ouvert': (ctx) => verdict(refusDeRachat(ctx.active, ctx.args?.afflictionId, ctx.gameTime, catalogueDu(ctx)) ?? null),
   /** PERTINENCE de la dépense contre l'ivresse. LDB 09 l.487 */
   'sous-l-ivresse': ({ active }) => (subitLIvresse(active) ? ok : no({ motif: 'sansMalusDIvresse' })),
   /** Cumuler l'Avantage (LDB 09 l.305-308) : chaque méthode a SON plafond (`skillAdvantageCap`), et

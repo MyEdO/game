@@ -74,9 +74,9 @@ describe('la fiche', () => {
     const foi = fiche('taal')['fiche.sections'].find((s) => s.id === 'section/prieres')!.elements.filter((e) => e.id.startsWith('foi/'));
     expect(foi.map((e) => e.type === 'puce' && [e.id, e.libelle, e.valeur])).toEqual([
       ['foi/culte', 'Culte', 'Taal'], ['foi/peche', 'Points de Péché', '2'],
-      ['foi/commandement/bete', 'Blesser une bête hors légitime défense', '2 Points de Péché'],
-      ['foi/commandement/armure-de-metal', 'Porter une armure de métal', '1 Point de Péché'],
-      ['foi/commandement/poudre', 'Prendre une arme à poudre ou technologique', '1 Point de Péché'],
+      ['foi/commandement/bete', 'Blesser une bête hors légitime défense', '(2 Points de Péché)'],
+      ['foi/commandement/armure-de-metal', 'Porter une armure de métal', '(1 Point de Péché)'],
+      ['foi/commandement/poudre', 'Prendre une arme à poudre ou technologique', '(1 Point de Péché)'],
       ['foi/penitence/mutants', 'Tuer un mutant', null], ['foi/penitence/escalade', 'Gravir une hauteur', null],
     ]);
     const puces = foi.flatMap((e) => (e.type === 'puce' ? [e] : []));

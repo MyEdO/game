@@ -46116,7 +46116,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Démons inférieurs qui répondent à la Prière",
-    "maison": "Le livre fait apparaître « 1d10 démons inférieurs » sans dire lesquels (LDB 40 l.76). Valeur maison (MyEdO/game#7680), révisable : 1d10 désigne leur sorte, à parts égales entre les démons inférieurs des quatre dieux du Chaos et la Furie du Chaos ; tous ceux d’une même Colère sont de la même sorte.",
+    "maison": "Le livre fait apparaître « 1d10 démons inférieurs » sans dire lesquels (LDB 40 l.76). Valeur maison : 1d10 désigne leur sorte, à parts égales entre les démons inférieurs des quatre dieux du Chaos et la Furie du Chaos ; tous ceux d’une même Colère sont de la même sorte.",
     "source": {
       "book": "livre-de-base",
       "page": 219,

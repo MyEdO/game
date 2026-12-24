@@ -531,7 +531,7 @@ function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Comba
   const { battle } = s;
   if (!battle) {
     if (etat) return { motif: 'personneNAgit' };
-    return refusHorsDEtatDAgir(porteur, cat) ?? refusDeRachat(porteur, affliction, s.gameTime) ?? null;
+    return refusHorsDEtatDAgir(porteur, cat) ?? refusDeRachat(porteur, affliction, s.gameTime, cat) ?? null;
   }
   const horsDuTour = refusDuTourDe(s, porteur.id, { motif: 'horsDuTour', qui: nomDe(porteur) });
   if (horsDuTour) return horsDuTour;

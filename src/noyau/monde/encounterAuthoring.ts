@@ -123,9 +123,12 @@ function recopier(source: object, paires: readonly (readonly [string, string])[]
 const PAIRES_DE_L_ENTITE = CHAMPS_DE_L_ENTITE.map((c) => [c, c] as const);
 const PAIRES_DU_COMBAT = Object.entries(CHAMPS_DU_COMBAT);
 
+/** L'id de l'entité, donc du combattant, de l'ennemi de rang `i` de la rencontre `rencontre`. */
+export const idDeLEnnemi = (rencontre: string, i: number): string => `enemy-${rencontre}-${i}`;
+
 /** Expanse une rencontre terse en `{ entities, encounter(members) }`. PUR. */
 export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
-  const ids = a.enemies.map((_, i) => `enemy-${a.id}-${i}`);
+  const ids = a.enemies.map((_, i) => idDeLEnnemi(a.id, i));
   const entities: SceneEntity[] = a.enemies.map((e, i) => {
     const ent = { id: ids[i], kind: 'personnage', pos: { ...e.pos }, ...recopier(e, PAIRES_DE_L_ENTITE) } as SceneEntity;
     const combat = recopier({ ...e, hidden: e.hidden ?? a.hidden }, PAIRES_DU_COMBAT);

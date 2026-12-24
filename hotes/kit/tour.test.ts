@@ -612,6 +612,17 @@ describe('la fenêtre place par place', () => {
     expect(page.querySelector('.en-reserve [data-element="puce"][data-id="reserve/fortune"]')).not.toBeNull();
   });
 
+  it('un détail plus long que sa carte prend la place large, ses voisines avec lui ; un détail court garde la sienne', () => {
+    const poses = (detail: string) => {
+      const c = choix('decider', '', [['oui', detail], ['non', 'Rien.']].map(([id, dit]) => ({ ...bouton(id, id, { type: 'fenetreChoisir', args: ['decider', id] }), detail: dit })));
+      const page = fenetre({ ...zones, 'fenetre.corps': [mira([])], 'fenetre.reglages': [c] });
+      return [...page.querySelectorAll<HTMLElement>('.place:has(.carte)')].map((p) => [p.dataset.place, p.querySelectorAll('.carte').length, p.querySelector('.c')!.textContent]);
+    };
+    expect(poses('Court.')).toEqual([['fenetre/carte-1', 1, 'Court.'], ['fenetre/carte-2', 1, 'Rien.']]);
+    const long = 'Un détail qui ne tient pas. '.repeat(8).trim();
+    expect(poses(long)).toEqual([['fenetre/large', 2, long]]);
+  });
+
   it('écrit ce que le choix du héros coûte en étiquette, sous ce qu’il tient', () => {
     const page = places([mira([ligne('arme', 'Mortier'), ligne('cout', '1 Point de Destin')]), ligne('consigne', 'Choisissez.')]);
     const camp = page.querySelector('[data-place="fenetre/gauche"] .camp')!;

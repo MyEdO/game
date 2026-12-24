@@ -16,12 +16,21 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { BattleState } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
+import type { Cloture } from './pendings';
 import { pointDeCase, type Pt, tileKey } from './monde/path';
 import { Scene } from './monde/scene';
 import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/combatGeometry';
 import { footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
-import { inBattleId } from './monde/combatants';
+import { actorIn, inBattleId } from './monde/combatants';
+import { buildEncounter, idDeLEnnemi } from './monde/encounterAuthoring';
+import { registreAvecLesFiches } from './monde/sceneNpc';
+import { sceneZonesToBattle } from './monde/zones';
+import { idDeLEtapeEnValidation } from './cascade';
+import { cloturer, gesteOuvert, MAIN_RENDUE, sequenceEnAttente } from './combatEffects';
 import { sortirDeLOrdre } from './combatFlow';
+import { journaliser } from './combatLog';
+import { removeEntities } from './combatPlacement';
+import { sceneDuGroupe } from './magieDuLieu';
 import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
 import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, SERVITEUR_DIVIN, type Formula, type GameOp } from '../engine/ops';
@@ -35,13 +44,14 @@ import { chebyshev, distanceEntre, porteeEnCases } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
+import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Descripteur d'invocation = la charge utile de l'op `summon` du Flow (donnée éditable du sort) ;
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
-type Summon = Omit<Extract<GameOp, { op: 'summon' }>, 'op'>;
+export type Summon = Omit<Extract<GameOp, { op: 'summon' }>, 'op'>;
 /** Ce qu'`applySummon` invoque : l'op `summon` (réf. du bestiaire), ou la fiche d'un défunt qui se
  *  reconstitue (`ScheduledRespawn`, #1882). */
 export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche });
@@ -123,29 +133,26 @@ export interface SummonOpts extends DrsDuCtx {
 }
 
 /**
- * Invoque la/les créature(s) de `summon` près du lanceur, ou à sa distance (`aDistance`) : mute la bataille (combattants et ordre) et rend l'entrée en
- * rencontre de chacune, sous le sort qui l'invoque. Hors rencontre, ou sans case libre, rien n'est posé et l'entrée le dit.
+ * Les créatures de `summon`, chacune sur sa case de `scene` autour de `centre`, ou à sa distance (`aDistance`), hors de
+ * `presents`, d'ids `idDe(rang)` et inscrites au Round `round` ; à défaut, l'entrée qui dit pourquoi personne ne vient.
  */
-export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
+function convoquer(cat: Catalogue, caster: Combatant, summon: Invocation, opts: SummonOpts, { scene, centre: ici, presents, round, idDe }: {
+  scene: Scene; centre: Pt; presents: Pick<BattleState, 'combatants' | 'zones'>; round: number; idDe: (rang: number) => string;
+}): Combatant[] | EntreeDuJournal {
   const rng = opts.rng;
-  const { battle, scene, catalogue: cat } = get();
   const creature = 'porteur' in summon ? undefined
     : summon.creature.id === SERVITEUR_DIVIN ? serviteurDe(opts.divinite ?? culteDe(caster, cat), cat) : summon.creature.id;
   const porteur: PorteurDeFiche | undefined = 'porteur' in summon ? summon.porteur : creature === undefined ? undefined : { ref: creature };
-  if (!porteur) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque: t('codex.op.invocation.serviteur') })];
+  if (!porteur) return entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque: t('codex.op.invocation.serviteur') });
   const invoque = creature === undefined ? nomDe(caster) : refLabel('creatures', { id: creature }, undefined, cat);
   const tirer = (f: Formula): number => resolveFormula(f, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
   const count = Math.max(0, tirer(summon.count) + slBonus(opts, summon.countPerSL));
-  if (count === 0) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque })];
+  if (count === 0) return entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque });
   const hostile = summon.allyOfCaster === false;
-  if (!battle || !scene || !caster.pos) {
-    return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
-  }
   // Camp : allié = même `kind` que le lanceur (contrôlé/IA selon son camp) ; hostile = camp opposé.
   const kind: Combatant['kind'] = hostile ? (caster.kind === 'heros' ? 'ennemi' : 'heros') : caster.kind;
-  const base = battle.combatants.length;
   const invoquer = (i: number): Combatant => {
-    const id = `summon-${caster.id}-${battle.round}-${base + i}-${i}`;
+    const id = idDe(i);
     const c = spawnEnemy(porteur, id, undefined, undefined, cat);
     c.kind = kind;
     if (summon.size) c.size = summon.size;
@@ -154,27 +161,91 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     return c;
   };
   const premier = invoquer(0);
-  const centre = summon.aDistance === undefined ? caster.pos
-    : pointADistance(scene, battle, caster.pos, tirer(summon.aDistance), (sides) => tirer({ dice: { n: 1, sides } }) - 1, cat);
-  const tiles = freeTilesNear(scene, battle, centre, count, premier, cat);
-  const placed: Combatant[] = [];
-  tiles.forEach((pos, i) => {
+  const centre = summon.aDistance === undefined ? ici
+    : pointADistance(scene, presents, ici, tirer(summon.aDistance), (sides) => tirer({ dice: { n: 1, sides } }) - 1, cat);
+  const places = freeTilesNear(scene, presents, centre, count, premier, cat).map((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
     c.pos = pos;
     c.summon = {
       byId: caster.id,
       ...(opts.label ? { label: opts.label } : {}),
-      ...(opts.rounds != null ? { expiresAtRound: battle.round + opts.rounds } : {}),
+      ...(opts.rounds != null ? { expiresAtRound: round + opts.rounds } : {}),
       ...(summon.despawnIfCasterDown ? { despawnIfSummonerDown: true } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
     };
-    inscrireEnBataille(battle, c, caster.id);
-    placed.push(c);
+    return c;
   });
-  set({ battle: { ...battle } });
-  if (!placed.length) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) })];
+  return places.length ? places : entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) });
+}
+
+/** L'entrée en rencontre de chacun des `venus`, sous le sort de `opts` qui les invoque. */
+function entreesDesVenus(venus: readonly Combatant[], raison: 'reconstitution' | 'invocation', opts: Pick<SummonOpts, 'spellId' | 'label'>): EntreeDuJournal[] {
   const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
-  return placed.map((c) => entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source));
+  return venus.map((c) => entreeEnPresence(c, raison, source));
+}
+
+/**
+ * Invoque la/les créature(s) de `summon` (`convoquer`) : mute la bataille (combattants et ordre) et rend l'entrée en
+ * rencontre de chacune. Hors rencontre, la créature hostile à un héros ouvre un combat dans la scène du groupe
+ * (`sceneDuGroupe`) dès que le geste en cours est résolu ; toute autre n'est pas posée, et l'entrée le dit. LDB 40 l.76, l.87
+ */
+export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle && !('porteur' in summon) && summon.allyOfCaster === false && caster.kind === 'heros' && sceneDuGroupe(get())) {
+    const { rng: _rng, ...portees } = opts;
+    const tenue = idDeLEtapeEnValidation() !== null || sequenceEnAttente(get()) || gesteOuvert(get());
+    cloturer(get, set, tenue ? MAIN_RENDUE : undefined, [{ verbe: 'ouvrirLInvocation', casterId: caster.id, op: summon, opts: portees }]);
+    return [];
+  }
+  if (!battle || !scene || !caster.pos) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
+  const base = battle.combatants.length;
+  const venus = convoquer(cat, caster, summon, opts, {
+    scene, centre: caster.pos, presents: battle, round: battle.round, idDe: (i) => `summon-${caster.id}-${battle.round}-${base + i}-${i}`,
+  });
+  if (!Array.isArray(venus)) return [venus];
+  for (const c of venus) inscrireEnBataille(battle, c, caster.id);
+  set({ battle: { ...battle } });
+  return entreesDesVenus(venus, 'porteur' in summon ? 'reconstitution' : 'invocation', opts);
+}
+
+/** La clôture `ouvrirLInvocation` : l'appel que `casterId` a subi hors combat ouvre son combat dans la scène du groupe, ou
+ *  rejoint celui qui s'est ouvert depuis. LDB 40 l.76, l.87 */
+export function ouvrirLInvocation(get: Get, set: SetFn, { casterId, op, opts }: Extract<Cloture, { verbe: 'ouvrirLInvocation' }>, rng: RNG): void {
+  const caster = actorIn(get(), casterId);
+  if (!caster) {
+    const { id } = op.creature;
+    const libelle = id === SERVITEUR_DIVIN ? t('codex.op.invocation.serviteur') : refLabel('creatures', { id }, undefined, get().catalogue);
+    journaliser(get, set, [entreeDeConsequencePerdue({ libelle }, 'cible')]);
+    return;
+  }
+  const scene = get().battle ? null : sceneDuGroupe(get());
+  journaliser(get, set, (scene ? ouvrirLeCombatDesInvoques : applySummon)(get, set, caster, op, { ...opts, rng }));
+}
+
+/** Ouvre, dans la scène du groupe, le combat des créatures hostiles que `summon` appelle autour de lui : leur rencontre
+ *  entre dans la scène avec leurs fiches (`fichesDesPnj`), se lance (`lancerLeCombat`), puis en sort : les invoqués
+ *  vivent dans la seule bataille, comme ceux qu'on y appelle. LDB 40 l.76, l.87 */
+function ouvrirLeCombatDesInvoques(get: Get, set: SetFn, caster: Combatant, summon: Summon, opts: SummonOpts): EntreeDuJournal[] {
+  const { catalogue: cat, partyPos } = get();
+  const scene = garanti(sceneDuGroupe(get()), caster.id, 'scène du groupe');
+  const rencontre = `invocation-${caster.id}`;
+  const venus = convoquer(cat, caster, summon, opts, {
+    scene, centre: partyPos, presents: { combatants: [], zones: sceneZonesToBattle(scene.effectZones, scene.dimensions) },
+    round: 1, idDe: (i) => idDeLEnnemi(rencontre, i),
+  });
+  if (!Array.isArray(venus)) return [venus];
+  const { entities, encounter } = buildEncounter({
+    id: rencontre,
+    enemies: venus.map((c) => ({ creature: { id: garanti(c.creatureId, c.id, 'profil de l’invoqué') }, pos: garanti(c.pos, c.id, 'case de l’invoqué'), z: c.pos?.z })),
+  });
+  set({
+    scene: { ...scene, entities: [...scene.entities, ...entities], encounters: [...scene.encounters, encounter] },
+    fichesDesPnj: registreAvecLesFiches(get().fichesDesPnj, scene.id, venus),
+  });
+  get().lancerLeCombat(rencontre);
+  removeEntities(get, set, venus.map((c) => c.id));
+  set((s) => (s.scene ? { scene: { ...s.scene, encounters: s.scene.encounters.filter((e) => e.id !== rencontre) } } : {}));
+  return entreesDesVenus(venus, 'invocation', opts);
 }
 
 /**

@@ -62,6 +62,7 @@ import {
   type CompareOp,
   type CompareSubject,
   ARG_TEMPLATE,
+  SELF_REF,
 } from '../../engine/flowCore';
 import {
   type GameOp,
@@ -70,7 +71,6 @@ import {
   type FormuleSansTirage,
   type RaisonSansObjet,
   type ResolveWindow,
-  SELF_REF,
   SERVITEUR_DIVIN,
 } from '../../engine/ops';
 import type { FaitDeDureeDeMaladie, OpAppliquee, OpLevable } from '../../engine/faits';

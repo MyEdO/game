@@ -627,9 +627,9 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       })),
     ],
     prieres: [
-      ...(f.foi ? [...elementsDeLaFoi(f.foi).map((e) => {
+      ...(f.foi ? [...rangeesDeLaFoi(f.foi).map(({ element: e, fiche }) => {
         if (e.type !== 'puce') return e;
-        const r = e.id === 'foi/peche' ? renvoyable('characteristics', 'peche', e.libelle, cat) : f.foi!.culte;
+        const r = fiche ? renvoyable(fiche.category, fiche.id, e.libelle, cat) : f.foi!.culte;
         return ouvrir(terme(e, r, cat), () => voletDuTerme(e.id, r, ICONE_DE_REGLE, cat));
       }),
         ...(f.prieres.length ? [ligne('groupe/prieres', t('ecran.statbloc.prieres'))] : [])] : []),
@@ -655,18 +655,24 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
   };
 }
 
+/** Une ligne ou une puce de la foi, et la fiche du Codex qu'elle ouvre, celle du culte sans `fiche`. */
+type RangeeDeLaFoi = { element: Ligne | Puce; fiche?: { category: string; id: string } };
+
+/** Les éléments de la foi `foi` (`rangeesDeLaFoi`). */
+export const elementsDeLaFoi = (foi: NonNullable<FicheDuPorteur['foi']>): (Ligne | Puce)[] => rangeesDeLaFoi(foi).map((r) => r.element);
+
 /** La foi `foi` d'un porteur : son culte, ses Points de Péché et ce qu'ils risquent, chaque commandement et son prix, chaque acte
  *  de pénitence, la minute où le prochain comptera, et ce que lève chaque Pénitence due. LDB 40 l.25-36, l.78-88, l.100 */
-export function elementsDeLaFoi(foi: NonNullable<FicheDuPorteur['foi']>): (Ligne | Puce)[] {
+function rangeesDeLaFoi(foi: NonNullable<FicheDuPorteur['foi']>): RangeeDeLaFoi[] {
   const { peche, penitenceRouverteLe } = foi;
   const date = penitenceRouverteLe === null ? null : jourImperial(toDate(penitenceRouverteLe));
-  const groupe = (id: string, titre: string, puces: Puce[]): (Ligne | Puce)[] => (puces.length ? [ligne(`groupe/${id}`, titre), ...puces] : []);
+  const groupe = (id: string, titre: string, puces: Puce[]): RangeeDeLaFoi[] => (puces.length ? [ligne(`groupe/${id}`, titre), ...puces] : []).map((element) => ({ element }));
   return [
-    puce('foi/culte', t('ecran.fiche.culte'), foi.culte.libelle),
-    puce('foi/peche', t('ecran.fiche.pointsDePeche'), String(peche), peche ? t('offre.colere', { n: peche, s: pluriel(peche) }) : null),
-    ...groupe('commandements', t('codex.fiche.commandements'), foi.commandements.map((k) => puce(`foi/commandement/${k.id}`, k.libelle, t('codex.fiche.peche', { n: k.peche, s: pluriel(k.peche) })))),
+    { element: puce('foi/culte', t('ecran.fiche.culte'), foi.culte.libelle) },
+    { element: puce('foi/peche', t('ecran.fiche.pointsDePeche'), String(peche), peche ? t('offre.colere', { n: peche, s: pluriel(peche) }) : null), fiche: { category: 'characteristics', id: 'peche' } },
+    ...groupe('commandements', t('codex.fiche.commandements'), foi.commandements.map((k) => puce(`foi/commandement/${k.id}`, k.libelle, `(${t('codex.fiche.peche', { n: k.peche, s: pluriel(k.peche) })})`))),
     ...groupe('penitences', t('codex.fiche.penitences'), foi.penitences.map((p) => puce(`foi/penitence/${p.id}`, p.libelle, null))),
-    ...(date === null ? [] : [puce('foi/semaine', t('ecran.fiche.penitenceDeLaSemaine'), t('ecran.fiche.penitenceDeLaSemaine.faite', { le: elision('le', date), date }))]),
+    ...(date === null ? [] : [{ element: puce('foi/semaine', t('ecran.fiche.penitenceDeLaSemaine'), t('ecran.fiche.penitenceDeLaSemaine.faite', { le: elision('le', date), date })) }]),
     ...groupe('dues', t('ecran.fiche.penitenceDue'), foi.dues.map((d, i) => puce(`foi/due/${i}`, d.leve, jusquAuxPenitences(d.reste)))),
   ];
 }

@@ -810,6 +810,9 @@ export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Co
  *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `avecLArgument` (`engine/flowCore`) avant
  *  exécution. Même mécanisme qu'`INDICE_TEMPLATE`, pour l'arg au lieu de l'Indice. */
 export const ARG_TEMPLATE = '$arg';
+/** Mot RÉSERVÉ de `scheduleRespawn.creature`, la créature DÉFUNTE elle-même (`noyau/combatFlow › programmerLaReconstitution`),
+ *  et de `leverLEffetDurable.origine`, l'entité qui joue l'op (`engine/ops › vientDeLOrigine`). */
+export const SELF_REF = 'self';
 /** Une donnée (effets, passifs, variantes) lit-elle l'argument de son instance quelque part : par le gabarit `ARG_TEMPLATE`,
  *  ou par un Test `argGroup` ? */
 export function litLArgumentDeLInstance(donnee: unknown): boolean {

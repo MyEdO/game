@@ -435,6 +435,7 @@ import {
   EMPTY_FLOW,
   testFlow,
   type FlowTest,
+  SELF_REF,
 } from '../engine/flowCore';
 import { combatConditionCtx } from './combat/flowEval';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -447,7 +448,6 @@ import {
   reussiteSansObjet,
   sansObjetDeLaRangee,
   resolveFormula,
-  SELF_REF,
   skillDRBonus,
   sourceDuCtx,
   type GameOp,
@@ -457,7 +457,7 @@ import {
   difficulteDeLaGardeParFM,
   incomingAttackLines,
 } from '../engine/ops';
-import { applySummon } from './summonFlow';
+import { applySummon, ouvrirLInvocation } from './summonFlow';
 import { payerLUsage, runConsumable } from './consumableFlow';
 import { opsDeLUsage, sourceDeLUsage } from './verdictDeConsommation';
 import { deDesVents, documentDesVents } from '../data/schemas/catalogue/vents-tourbillonnants';
@@ -3850,8 +3850,8 @@ export function apresLeCritiqueDe(a: ApresLeCritique): (issue: IssueDuCritique, 
 
 /** Celui à qui le coup `res`, encaissé par `cible`, s'en prenait : la visée d'un tir dévié, sinon `cible`. LDB 14 l.116 ; LDB 40 l.29 */
 function viseeDuCoup(battle: BattleState | null, cible: Combatant, res: Pick<AttackResult, 'incidents'>): Combatant {
-  const devie = res.incidents?.find((i) => i.id === 'tirDevieDansLaMelee');
-  return (devie && inBattleId(battle, devie.visee)) || cible;
+  const [visee] = (res.incidents ?? []).flatMap((i) => ('visee' in i ? [i.visee] : []));
+  return (visee !== undefined && inBattleId(battle, visee)) || cible;
 }
 
 /** Ceux qu'un coup de `attaquant` à l'arme `arme` peut atteindre : `cible`, ou tout le tas où il tire (`dansLeTas`), et, d'un
@@ -13575,6 +13575,7 @@ export const TABLES = {
   clotures: {
     apresCoup: (get, set, c) => { jouerFlowEntier(jouerLApresCoup(get, set, c.queue) ? MAIN_RENDUE : undefined); },
     poursuivreLaFuite: (get, set, c) => poursuivreLaFuite(get, set, c.fuite),
+    ouvrirLInvocation: (get, set, c) => ouvrirLInvocation(get, set, c, battleRng()),
     // Clôture `reprendreFlowDeCombat` (#2689) : `combatEffects` ne peut pas importer `combat/triggeredTest`
     // (cycle) ; elle s'enregistre donc ICI, où `combatEffects` est entièrement initialisé.
     reprendreFlowDeCombat: (get, set, c) => {

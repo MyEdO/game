@@ -19,7 +19,7 @@ it('la fiche dit le dieu, les Points de Péché, les commandements et leur prix,
   ouvrirUneInfraction(banc);
   const fiche = rendreLaFiche(banc.getState(), HEROS.sigmar)!.join(' ').replace(/\s+/g, ' ');
   expect(fiche).toContain('Culte Sigmar · Points de Péché 0');
-  expect(fiche).toContain('Commandements reconnus : S’en prendre à un Nain 2 Points de Péché');
+  expect(fiche).toContain('Commandements reconnus : S’en prendre à un Nain (2 Points de Péché)');
   expect(fiche).toContain('Tuer un serviteur du Chaos');
   expect(rendreLaFiche(banc.getState(), 'enemy-enc-commandements-0')!.join(' ')).not.toContain('Culte');
 });

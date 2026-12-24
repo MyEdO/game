@@ -9,6 +9,9 @@
 #jet .vide{margin:0}
 #jet .place>.carte{width:100%;height:100%}
 #jet .place>.carte .c{-webkit-line-clamp:4}
+#jet .place>.cartes:not(.liste){height:100%}
+#jet .place>.cartes:not(.liste)>.carte{flex:1 1 auto;max-width:none;height:100%}
+#jet .place>.cartes:not(.liste)>.carte .c{-webkit-line-clamp:none}
 /* une plaque est un bloc ; seule dans sa place, elle en prend la largeur */
 #jet .plaque:not([hidden]){display:block}
 #jet .place>.plaque{width:100%}
@@ -230,6 +233,9 @@
   .scene-fixe>#jet>.fond>[data-place="fenetre/reglage-figure"]~[data-place^="fenetre/reglage-ligne-"]{grid-column:2;text-align:left}
   .scene-fixe>#jet>.fond>[data-place^="fenetre/reglage-carte-"],.scene-fixe>#jet>.fond>[data-place^="fenetre/carte-"]{grid-column:auto}
   .scene-fixe>#jet>.fond>[data-place^="fenetre/carte-"]{min-height:76px}
+  .scene-fixe>#jet>.fond>.place>.carte .c{-webkit-line-clamp:none}
+  .scene-fixe>#jet>.fond>.place>.cartes:not(.liste){flex-wrap:wrap;height:auto}
+  .scene-fixe>#jet>.fond>.place>.cartes:not(.liste)>.carte{height:auto;min-height:56px}
   .scene-fixe>#jet>.fond>#suites{position:sticky !important;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 -10px;padding:8px 10px;background:linear-gradient(transparent,#cbb588 8px);z-index:2}
   .scene-fixe>#jet>.fond>#suites{order:1}
   .scene-fixe>#jet #suites>.defile{display:contents}
