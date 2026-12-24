@@ -41,7 +41,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     anchor: z.literal('target').optional(),
     excludesCaster: z.boolean().optional(),
     affects: conditionSchema.optional(),
-    /** Ce que le lanceur choisit : le camp visé, ou s'il s'épargne. VDM 09 l.346-354 ; RM 48 l.19 */
+    /** Cibles que désigne le lanceur : un camp, ou tous avec ou sans lui. VDM 09 l.346-354 ; RM 48 l.19 */
     choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non' }).optional(),
     maison: maisonSchema.optional(),
   }).superRefine((t, ctx) => {
