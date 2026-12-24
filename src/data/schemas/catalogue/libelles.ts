@@ -5,7 +5,6 @@ import { CHAR_LABELS, type CharKey, type QualityInstance } from '../../../engine
 import { listeEt, t, type MsgKey } from '../../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../../i18n/playerText';
 import { garanti } from '../../../lib/garanti';
-import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { estObjet } from '../../../lib/objet.mjs';
 import { dataLabel } from '../dataLabel';
 import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
@@ -52,19 +51,6 @@ export function groupLabel(id: string | null | undefined, cat: Catalogue): Playe
 export function groupesLabel(ids: readonly string[], cat: Catalogue): PlayerText {
   return dataLabel(ids.map((id) => groupLabel(id, cat)).join('/'));
 }
-
-const etatsParLivre = memoParIdentite((cat: Catalogue) => {
-  const index = new Map<string, Set<string>>();
-  for (const { id, source } of collectionDuCatalogue('etats', cat)) {
-    if (!source?.book) continue;
-    const ids = index.get(source.book) ?? new Set<string>();
-    ids.add(id);
-    index.set(source.book, ids);
-  }
-  return index;
-});
-
-export const idsDesEtatsDuLivre = (livre: string, cat: Catalogue): ReadonlySet<string> | undefined => etatsParLivre(cat).get(livre);
 
 export function charAbr(k: CharKey, cat: Catalogue): PlayerText {
   const caracteristique = entreeDe('characteristics', k, cat);

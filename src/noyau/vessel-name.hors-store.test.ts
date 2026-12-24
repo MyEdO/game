@@ -67,7 +67,7 @@ describe('#4227 — identité du navire de campagne en combat', () => {
     ] }],
   });
 
-  function combat(s = scene(), navire: CampaignVessel | null = vessel({ label: 'Le Cormoran', wounds: { current: 12, max: 100 }, reparationTemporaire: true })) {
+  function combat(s = scene(), navire: CampaignVessel | null = vessel({ label: 'Le Cormoran', wounds: { current: 12, max: 100 }, conditions: [{ id: 'reparation-temporaire', value: 1 }] })) {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     banc.setState({ party: [hero], battle: null });
     banc.getState().lancerLaScene(s);
@@ -84,8 +84,8 @@ describe('#4227 — identité du navire de campagne en combat', () => {
     expect(mine).toMatchObject({ creatureId: 'cogue', label: 'Le Cormoran', wounds: { current: 12 } });
     expect(foe).toMatchObject({ creatureId: 'cogue', label: findVehicleById('cogue')!.label, wounds: { current: foe.wounds.max } });
     expect(seaMagicContext(banc.getState()).atSea).toBe(true);
-    expect(reparationTemporaireTient(mine, banc.getState().catalogue)).toBe(true);
-    expect(reparationTemporaireTient(foe, banc.getState().catalogue)).toBe(false);
+    expect(reparationTemporaireTient(mine)).toBe(true);
+    expect(reparationTemporaireTient(foe)).toBe(false);
     mine.wounds.current = 9;
     foe.wounds.current = 19;
     finalizeBattle(banc.getState, banc.setState);

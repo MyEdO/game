@@ -20,12 +20,12 @@ import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
-import { COND } from '../engine/conditions';
+import { COND, projeterLesEtats } from '../engine/conditions';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { jete } from '../engine/tests.testkit';
-import { bibliothequeDe, composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, composer, entreeDe, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { redigerLEntree } from '../hote/journal';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
@@ -42,7 +42,7 @@ import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../engine/profilsDeVoyageDeTest.testkit';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep, CascadeStepMeta } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 
@@ -385,13 +385,13 @@ function enMer(sea: object, coeur?: '5e'): void {
 }
 
 /** L'étape `kind` de Test d'équipage vers `cible`, jetée à `dr` DR, appliquée par son applier ; rend ce que l'applier rend. */
-function appliquer(kind: string, dr: number, cible?: number) {
-  const step = { id: kind, kind, label: kind, extendedDrTarget: cible, result: { roll: 0, target: 0, sl: drFixe(dr), success: verdictFixe(dr >= 1) } };
+function appliquer(kind: string, dr: number, cible?: number, meta?: CascadeStepMeta) {
+  const step = { id: kind, kind, label: kind, meta, extendedDrTarget: cible, result: { roll: 0, target: 0, sl: drFixe(dr), success: verdictFixe(dr >= 1) } };
   return applierDe(kind)!(g, banc.setState, step as never, undefined, { steps: [], index: 0 });
 }
 
 /** Ce qu'applique l'étape `kind` de Test d'équipage vers `cible`, jetée à `dr` DR. */
-const manche = (kind: string, dr: number, cible?: number): EntreeDuJournal[] => appliquer(kind, dr, cible)?.applique ?? [];
+const manche = (kind: string, dr: number, cible?: number, meta?: CascadeStepMeta): EntreeDuJournal[] => appliquer(kind, dr, cible, meta)?.applique ?? [];
 
 describe('C3-a — chaque manche d’évasion dit son cumul avant ses Dégâts, sans plancher (LDB 12 l.174 ; MDG 13 l.528, l.533-537)', () => {
   const crise = (progress: number) => ({ crisis: { kind: 'tourbillon', whirlpoolId: TOURBILLON.id, need: 10, progress, label: TOURBILLON.label } });
@@ -444,27 +444,30 @@ describe('C3-b — chaque Round d’Extermination dit son cumul ou sa rupture (M
 });
 
 describe('C3-c — le dégagement dit son cumul et sa rupture, son achèvement par le seul fait de l’État levé (MDG 13 l.491)', () => {
-  const degagement = { sorte: 'etendu', test: 'degagement', objet: DEBRIS.label, cible: 6 } as const;
+  const degagement = { sorte: 'etendu', test: 'degagement', objet: garanti(entreeDe('etats', 'empetre-navire', catalogueDuBanc()), 'empetre-navire', 'État').label, cible: 6 } as const;
+  const coque = () => g().travelPlan!.vehicle!;
   /** La coque empêtrée dans les Débris de test, le dégagement entamé à `cumul`. */
   const empetre = (cumul: number, coeur?: '5e') => {
-    enMer({ degagement: cumul }, coeur);
+    enMer({}, coeur);
     poserSurLaCoqueDuTrajet(banc, 'empetre-navire', DEBRIS.id);
+    projeterLesEtats(coque(), coque().conditions.map((e) => ({ ...e, drCumule: cumul })));
   };
+  const degager = (dr: number) => manche('liberation', dr, 6, { etat: 'empetre-navire', hullId: coque().id });
 
   it('cumul 1, Round à DR 2 : le cumul', () => {
     empetre(1);
-    expect(manche('mer-degagement-debris', 2, 6)).toEqual([{ ...degagement, cumul: 3 }]);
+    expect(degager(2)).toEqual([{ ...degagement, cumul: 3 }]);
   });
 
   it('cumul 4, Round à DR 2 : le seul fait de l’État levé', () => {
     empetre(4);
-    expect(manche('mer-degagement-debris', 2, 6)).toEqual([expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'etat', id: 'empetre-navire' }) })]);
+    expect(degager(2)).toEqual([expect.objectContaining({ sorte: 'fait', fait: expect.objectContaining({ genre: 'etat', id: 'empetre-navire' }) })]);
   });
 
   it('cœur 5e, cumul 1, Round à −2 : la rupture, cumul 0 (CRB 076 l.113)', () => {
     empetre(1, '5e');
-    expect(manche('mer-degagement-debris', -2, 6)).toEqual([{ ...degagement, cumul: 0, echoue: true }]);
-    expect(g().travelPlan!.sea!.degagement).toBe(0);
+    expect(degager(-2)).toEqual([{ ...degagement, cumul: 0, echoue: true }]);
+    expect(coque().conditions).toEqual([expect.objectContaining({ id: 'empetre-navire', drCumule: 0 })]);
   });
 });
 

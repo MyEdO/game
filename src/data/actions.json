@@ -63,7 +63,58 @@
     },
     "rendu": {
       "id": "course"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 163,
+          "note": "CRB 035 l.37 ; CRB 036 l.239"
+        },
+        "maison": "Une seule Course gratuite par Tour : le livre ne borne pas les Free Actions et laisse le bon sens au MJ (CRB 034 l.39 ; CRB 036 l.239).",
+        "coutDuCavalier": "gratuit"
+      }
+    ]
+  },
+  {
+    "id": "saut",
+    "type": "actions",
+    "label": "Saut",
+    "icon": "ressource/mouvement",
+    "surface": "situation",
+    "gate": [
+      "gouffre-a-sauter",
+      "saut-possible"
+    ],
+    "run": "armerLIntention",
+    "intent": "portee-saut",
+    "coutAction": "action",
+    "rule": {
+      "id": "saut",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 166,
+      "note": "LDB 15 l.76"
+    },
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 162,
+          "note": "CRB 034 l.17 ; CRB 036 l.239"
+        },
+        "coutDuCavalier": "gratuit"
+      }
+    ]
   },
   {
     "id": "mouvement",
@@ -91,7 +142,8 @@
     "gate": [
       "tireur",
       "action-libre-hors-frenesie",
-      "pas-deja-en-joue"
+      "pas-deja-en-joue",
+      "cible-a-viser"
     ],
     "run": "prendreLaVisee",
     "coutAction": "action",
@@ -733,6 +785,23 @@
     "rendu": null
   },
   {
+    "id": "secours-a-la-coque",
+    "type": "actions",
+    "label": "Porter secours au véhicule",
+    "icon": "voyage/reparer",
+    "surface": "gestes",
+    "gate": "secours-ouvert",
+    "run": "seRemettre",
+    "candidates": "etats-de-la-coque",
+    "coutAction": "action",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.491, l.588, l.676"
+    },
+    "rendu": null
+  },
+  {
     "id": "battement",
     "type": "actions",
     "label": "Battement",
@@ -1006,6 +1075,83 @@
     "rule": {
       "id": "combat-monte",
       "type": "regle"
+    },
+    "rendu": null
+  },
+  {
+    "id": "diriger-la-monture",
+    "type": "actions",
+    "label": "Faire attaquer sa monture",
+    "icon": "action/attaquer",
+    "surface": "situation",
+    "gate": [
+      "monte",
+      "monture-a-diriger",
+      "action-libre"
+    ],
+    "run": "dirigerLaMonture",
+    "candidates": "cibles-de-la-monture",
+    "coutAction": "action",
+    "maison": "Une monture dressée pour la guerre frappe l’adversaire que choisit son cavalier ; une autre, celui qui l’a attaquée, sinon, sans Nerveux, l’un de ceux qu’elle touche.",
+    "rule": {
+      "id": "diriger-la-monture",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 105,
+      "note": "AA 09 l.27-30"
+    },
+    "rendu": null
+  },
+  {
+    "id": "diriger-la-monture-gratuite",
+    "type": "actions",
+    "label": "Faire attaquer sa monture sans Action",
+    "icon": "action/attaquer",
+    "surface": "situation",
+    "gate": [
+      "monte",
+      "monture-a-diriger",
+      "peut-agir"
+    ],
+    "run": "dirigerLaMonture",
+    "candidates": "cibles-de-la-monture",
+    "coutAction": "gratuit",
+    "maison": "Une monture dressée pour la guerre frappe l’adversaire que choisit son cavalier ; une autre, celui qui l’a attaquée, sinon, sans Nerveux, l’un de ceux qu’elle touche.",
+    "rule": {
+      "id": "diriger-la-monture",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.30"
+    },
+    "rendu": null
+  },
+  {
+    "id": "calmer-la-monture",
+    "type": "actions",
+    "label": "Calmer sa monture",
+    "icon": "action/monter-en-selle",
+    "surface": "gestes",
+    "gate": [
+      "monte",
+      "monture-dans-l-etat",
+      "action-libre"
+    ],
+    "run": "calmerLaMonture",
+    "coutAction": "action",
+    "maison": "Le livre ne dit pas ce que coûte le Test ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
+    "rule": {
+      "id": "brise",
+      "type": "etat"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.63"
     },
     "rendu": null
   },

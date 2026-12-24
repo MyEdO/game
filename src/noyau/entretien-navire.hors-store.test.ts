@@ -354,7 +354,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     const critiques = get().vessel!.criticals!;
     expect(critiques.map((cle) => reparationDeVoile(cle)?.improvisee)).toEqual([true, true]);
     expect(courant(get).options?.some((o) => o.label === 'Installer une voile improvisée')).toBe(false);
-    expect(avarieDeLaPropulsion(entreeDe('propulsions', 'voile', get().catalogue)!, critiques).facteur).toBe(0.25);
+    expect(avarieDeLaPropulsion(entreeDe('propulsions', 'voile', get().catalogue)!, { critEntriesSuffered: critiques, conditions: [] }).facteur).toBe(0.25);
     expect(mDeCroisiere(get().vessel!)).toBe(1.25);
     expect(get().travelPlan!.vehicle!.critEntriesSuffered).toEqual(critiques);
     expect(get().gameTime - debut).toBe(rounds * TIME_COST.combatRound);

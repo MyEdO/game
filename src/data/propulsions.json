@@ -71,7 +71,10 @@
       "spec": "ingenieur"
     },
     "colonne": "avirons",
-    "localisations": []
+    "localisations": [],
+    "moteur": {
+      "id": "moteur"
+    }
   },
   {
     "id": "attelage",

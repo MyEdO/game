@@ -1,4 +1,5 @@
-/** Schéma de `localisations-de-coque.json` — où porte un coup sur une coque : MDG 13 l.571-584 ; MSRC 07 l.48-70. */
+/** Schéma de `localisations-de-coque.json` — où porte un coup sur une coque : MDG 13 l.571-584 ; MSRC 07 l.48-70 ;
+ *  MDG 12 l.313-352 ; MSRC 12 l.255-265. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 
@@ -11,9 +12,12 @@ const doc = document(
   {
     /** MDG 13 l.584 ; MSRC 07 l.70 */
     frappeEquipage: z.literal(true).optional(),
+    /** MDG 12 l.313 ; MSRC 12 l.255 */
+    ebranleLeMoteur: z.literal(true).optional(),
   },
   {
     frappeEquipage: { label: 'Frappe l’équipage', hint: 'Le coup touche un marin exposé au lieu de la coque' },
+    ebranleLeMoteur: { label: 'Ébranle le moteur', hint: 'Un Critique à cette localisation en tire un au moteur de chaque propulsion du navire' },
   },
   {
     codex: { keys: ['localisationsDeCoque'] },

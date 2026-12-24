@@ -10,9 +10,9 @@ import { contractDisease } from './disease';
 import { MINUTES_PER_DAY } from './clock';
 import { stacks, syncDerivedConditions } from './conditions';
 import type { Combatant } from './types';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
+import { desDuTest } from './dice.testkit';
 
 const vide = catalogueDeTest({});
 const source = { book: 'livre-de-base', page: 188 };

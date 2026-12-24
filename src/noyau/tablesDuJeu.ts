@@ -19,7 +19,9 @@ import { TABLES as merchantFlow } from './merchantFlow';
 import { TABLES as massBattleFlow } from './massBattleFlow';
 import { TABLES as travelPostes } from './travelPostes';
 import { TABLES as triggeredTest } from './combat/triggeredTest';
+import { TABLES as possessionsFlow } from './possessionsFlow';
 import { TABLES as riverVoyageFlow } from './riverVoyageFlow';
+import { TABLES as rumeursDeCommerce } from './rumeursDeCommerce';
 import { TABLES as travelFlow } from './travelFlow';
 import { TABLES as journeeEnSelle } from './journeeEnSelle';
 import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
@@ -32,6 +34,7 @@ import { TABLES as tavernFlow } from './tavernFlow';
 import { TABLES as pursuitFlow } from './pursuitFlow';
 import { TABLES as poursuiteDuCombat } from './poursuiteDuCombat';
 import { TABLES as poursuiteComplexe } from './poursuiteComplexe';
+import { TABLES as poursuiteDuDesengage } from './poursuiteDuDesengage';
 import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
 import { TABLES as combatEffects } from './combatEffects';
 import { TABLES as corruptionFlow } from './corruptionFlow';
@@ -63,6 +66,7 @@ import { TABLES as conscience } from './conscience';
 import { TABLES as personnel } from './personnel';
 import { TABLES as gages } from './gages';
 import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
+import { TABLES as gainDesRevenus } from './gainDesRevenus';
 import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
 import { jouerLOccupant } from './combat/occupant';
 import { TABLES as deroute } from './deroute';
@@ -82,8 +86,10 @@ import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as sites } from './sites';
+import { TABLES as chargeDeChoc } from './combat/chargeDeChoc';
 import { TABLES as contactDuSort } from './contactDuSort';
 import { TABLES as engendrer } from './engendrer';
+import { TABLES as intrigueFlow } from './intrigueFlow';
 import { TABLES as creationEnCours } from './creation/creationEnCours';
 import { TABLES as gesteDArete } from './gesteDArete';
 import { TABLES as partyFlow } from './partyFlow';
@@ -118,6 +124,7 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 function assembler() {
   const appliers = disjointes('appliers',
     authorPerils.appliers,
+    chargeDeChoc.appliers,
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
@@ -137,6 +144,7 @@ function assembler() {
     instructionDeDestinee.appliers,
     integrite.appliers,
     interludeFlow.appliers,
+    intrigueFlow.appliers,
     jaugesALaPorte.appliers,
     journeeEnSelle.appliers,
     landMarketFlow.appliers,
@@ -152,6 +160,7 @@ function assembler() {
     portFlow.appliers,
     poursuiteComplexe.appliers,
     poursuiteDuCombat.appliers,
+    poursuiteDuDesengage.appliers,
     poursuiteParObstacles.appliers,
     pursuitFlow.appliers,
     rencontresDeVoyage.appliers,
@@ -168,6 +177,8 @@ function assembler() {
     tavernFlow.appliers,
     tourDeCampagne.appliers,
     trainDeVie.appliers,
+    gainDesRevenus.appliers,
+    rumeursDeCommerce.appliers,
     travailDesCompagnies.appliers,
     travelFlow.appliers,
     travelPostes.appliers,
@@ -183,6 +194,7 @@ function assembler() {
     combatSlice.clotures,
     consumableFlow.clotures,
     controleDeCargaison.clotures,
+    critiqueDeNavire.clotures,
     conversation.clotures,
     horloge.clotures,
     interactionsDExploration.clotures,
@@ -202,7 +214,7 @@ function assembler() {
     travailDesCompagnies.clotures,
     travelFlow.clotures,
   ) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
-  const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
+  const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal, merchantFlow.generateursDEtal, lieuFlow.generateursDEtal, possessionsFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
   return {
     appliers,
     annonces: disjointes('annonces', combatFlow.annonces, interludeFlow.annonces, merchantFlow.annonces, portFlow.annonces, landMarketFlow.annonces, lieuFlow.annonces),
@@ -220,6 +232,7 @@ function assembler() {
       ...critiqueDeNavire.famillesTirables,
       ...integrite.famillesTirables,
       ...interludeFlow.famillesTirables,
+      ...intrigueFlow.famillesTirables,
       ...journeeEnSelle.famillesTirables,
       ...maladiesALaPorte.famillesTirables,
       ...massBattleFlow.famillesTirables,
@@ -227,6 +240,7 @@ function assembler() {
       ...rencontresDeVoyage.famillesTirables,
       ...restFlow.famillesTirables,
       ...riverVoyageFlow.famillesTirables,
+      ...rumeursDeCommerce.famillesTirables,
       ...seaVoyageFlow.famillesTirables,
       ...sites.famillesTirables,
       ...tavernFlow.famillesTirables,

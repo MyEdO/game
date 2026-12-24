@@ -149,7 +149,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "localisation": null
       }
     ]
   },
@@ -250,7 +251,8 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "blessureRetenueParPion": null
+        "blessureRetenueParPion": null,
+        "localisation": null
       },
       {
         "when": {
@@ -326,7 +328,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "localisation": null
       }
     ]
   },
@@ -499,7 +502,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "localisation": null
       }
     ]
   },
@@ -813,7 +817,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "localisation": null
       }
     ]
   },
@@ -933,7 +938,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "localisation": null
       }
     ]
   },
@@ -1225,7 +1231,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "localisation": null
       }
     ]
   },
@@ -1408,7 +1415,8 @@
         ],
         "typeDeDegats": {
           "id": "feu"
-        }
+        },
+        "localisation": null
       }
     ]
   },
@@ -1499,7 +1507,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "localisation": null
       }
     ]
   },
@@ -1657,7 +1666,8 @@
         "heuresParDefaut": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "blessureRetenueParPion": null
+        "blessureRetenueParPion": null,
+        "localisation": null
       },
       {
         "when": {
@@ -1735,7 +1745,8 @@
         "heuresParDefaut": null,
         "grantGroups": null,
         "typeDeDegats": null,
-        "blessureRetenueParPion": null
+        "blessureRetenueParPion": null,
+        "localisation": null
       }
     ]
   },
@@ -1849,7 +1860,8 @@
         "revientSiSaCauseTient": true,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "localisation": null
       }
     ]
   },
@@ -2144,14 +2156,14 @@
             "unlessCondition": {
               "id": "extenue"
             },
-            "durationMinutes": 5,
-            "pionDistinct": true
+            "durationMinutes": 5
           }
         ],
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "localisation": null
       }
     ]
   },
@@ -2324,7 +2336,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "localisation": null
       }
     ]
   },
@@ -2377,6 +2390,14 @@
     "marqueVisuel": "feu",
     "marqueSon": {
       "id": "crepitement"
+    },
+    "persistsAfterCombat": true,
+    "recover": {
+      "skill": {
+        "id": "athletisme"
+      },
+      "enjeu": "Test d’Athlétisme — réussi : 1 pion En flammes retiré du navire, et 1 de plus par DR.",
+      "form": "descripteur"
     }
   },
   {
@@ -2412,7 +2433,19 @@
         }
       }
     ],
-    "marqueCouleur": "#4a8ad0"
+    "marqueCouleur": "#4a8ad0",
+    "persistsAfterCombat": true,
+    "recover": {
+      "skill": {
+        "id": "metier",
+        "spec": "charpentier"
+      },
+      "difficulty": "intermediaire",
+      "drCible": 20,
+      "enjeu": "Test étendu de Métier (Charpentier) Intermédiaire (+0) — au total de 20 DR, le trou est rebouché.",
+      "form": "descripteur"
+    },
+    "maison": "MDG 13 l.700-756 : la réparation d’une voie d’eau demande 20 ou 30 DR et une Difficulté selon son Indice ; l’État, qui cumule les brèches, prend le barème de l’Indice 1."
   },
   {
     "id": "inondation",
@@ -2518,12 +2551,76 @@
                   ]
                 }
               }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "inondation"
+                    },
+                    "op": "<",
+                    "value": {
+                      "who": "target",
+                      "characteristic": "endurance",
+                      "factor": 0.5
+                    }
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "alourdi"
+                    },
+                    "op": ">",
+                    "value": 0
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "alourdi"
+                      },
+                      "all": true
+                    }
+                  ]
+                }
+              }
             }
           ]
         }
       }
     ],
-    "marqueCouleur": "#3a6ab0"
+    "marqueCouleur": "#3a6ab0",
+    "persistsAfterCombat": true,
+    "recover": {
+      "characteristic": "force",
+      "difficulty": "intermediaire",
+      "aLaReussite": 0,
+      "rounds": 10,
+      "enjeu": "Dix Rounds à écoper, puis Test de Force Intermédiaire (+0) — 1 pion Inondation retiré par DR positif.",
+      "form": "descripteur"
+    },
+    "aLaSortie": [
+      {
+        "op": "removeCondition",
+        "id": {
+          "id": "alourdi"
+        },
+        "all": true
+      }
+    ]
   },
   {
     "id": "alourdi",
@@ -2534,8 +2631,36 @@
       "page": 124
     },
     "desc": "Le navire est alourdi par l'eau embarquée (Inondation ≥ moitié de l'Endurance, MDG 13) : −1 M et −1 DR à tous les Tests de Navigation, jusqu'à ce que la voie d'eau soit réparée et la cale écopée.",
-    "maison": "DETTE de vocabulaire (#1024) : « Si cet Indice atteint la moitié du score d'Endurance du bateau, le vaisseau perd 1 M et subit une pénalité de –1 DR sur tous les Tests de Navigation, car il est alourdi par l'eau » (MDG 13, Voie d'eau). Le −1 DR n'a AUCUN point de branchement : « Tests de Navigation » est un terme GÉNÉRIQUE du livre (MDG 13 : Voile, Ramer, ou Métier (Ingénieur) selon la propulsion), il n'existe pas de compétence `navigation` dans `skills.json`, et le DR de ces Tests s'agrège par navire hors du vocabulaire `GameOp` (`shipSaboteurDR` + `navalTestTypeDR` en `flatDR`, `src/noyau/seaVoyageFlow.ts`) — canal que `skillDRBonus` d'un État ne rejoint pas (`skillDRBonus` ne lit pas `c.conditions`). Même trou pour `foulingEffects().navDR`/`.manDR` (MDG 13, Salissures), calculés mais jamais consommés. Le −1 M est dans le même cas : le M de voyage se compose dans `effectiveSeaM`, pas via `effectiveMovement`.",
-    "marqueCouleur": "#8a7a6a"
+    "marqueCouleur": "#8a7a6a",
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -1
+      },
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "voile"
+        },
+        "bonus": -1
+      },
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "ramer"
+        },
+        "bonus": -1
+      },
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "bonus": -1
+      }
+    ]
   },
   {
     "id": "naufrage",
@@ -2546,7 +2671,8 @@
       "page": 124
     },
     "desc": "L'Inondation a atteint l'Endurance du navire : le vaisseau COULE (MDG 13).",
-    "marqueCouleur": "#2a5a90"
+    "marqueCouleur": "#2a5a90",
+    "persistsAfterCombat": true
   },
   {
     "id": "derive",
@@ -2557,7 +2683,15 @@
       "page": 29
     },
     "desc": "Le gréement ou les rames sont hors d'usage (Critique de bateau fluvial, MSRC 7) : tant qu'ils ne sont pas réparés ou remplacés, le bateau ne peut que se laisser dériver.",
-    "marqueCouleur": "#6aa0c0"
+    "marqueCouleur": "#6aa0c0",
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ]
   },
   {
     "id": "gouvernail-brise",
@@ -2568,7 +2702,8 @@
       "page": 29
     },
     "desc": "Le gouvernail a volé en éclat (Critique de bateau fluvial, MSRC 7) : tant qu'il n'est pas réparé, tous les Tests de Navigation pour diriger le bateau sont Très Difficiles (–30).",
-    "marqueCouleur": "#a07040"
+    "marqueCouleur": "#a07040",
+    "persistsAfterCombat": true
   },
   {
     "id": "echoue",
@@ -2601,7 +2736,8 @@
       ]
     },
     "marqueCouleur": "#8a6a3a",
-    "nonCumulable": true
+    "nonCumulable": true,
+    "persistsAfterCombat": true
   },
   {
     "id": "empetre-navire",
@@ -2627,7 +2763,558 @@
       ]
     },
     "marqueCouleur": "#5a7a4a",
-    "nonCumulable": true
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "recover": {
+      "characteristic": "force",
+      "difficulty": "accessible",
+      "drCible": 10,
+      "enjeu": "Test étendu de Force Accessible (+20) — au total de 10 DR, le navire est dégagé des débris.",
+      "form": "descripteur"
+    }
+  },
+  {
+    "id": "moteur-qui-broute",
+    "type": "etats",
+    "label": "Moteur qui broute",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "ralentisseurs-lateraux",
+          "secOcc": 1,
+          "row": "01-40",
+          "col": "Effet",
+          "sum": "30ee9693799570a4"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -3
+      }
+    ]
+  },
+  {
+    "id": "moteur-qui-broute-fluvial",
+    "type": "etats",
+    "label": "Moteur qui broute, à la dérive",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.260"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "01–40",
+          "col": "Résultat",
+          "sum": "47445040229b6157"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ]
+  },
+  {
+    "id": "pression-perdue",
+    "type": "etats",
+    "label": "Pression perdue",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.262 ; MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "61–80",
+          "col": "Résultat",
+          "sum": "1a52704c2c537f9f"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "recover": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "intermediaire",
+      "enjeu": "Test de Métier (Ingénieur) Intermédiaire (+0) : le moteur redémarre, et la pression remonte en 5 – DR Rounds.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "pression-qui-remonte"
+          },
+          "value": 1,
+          "durationRounds": {
+            "minimum": 0,
+            "of": {
+              "sum": [
+                5,
+                {
+                  "times": {
+                    "of": {
+                      "sl": true
+                    },
+                    "factor": -1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pression-qui-remonte",
+    "type": "etats",
+    "label": "Pression qui remonte",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.262 ; MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "61–80",
+          "col": "Résultat",
+          "sum": "1a52704c2c537f9f"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ]
+  },
+  {
+    "id": "foyer-noye",
+    "type": "etats",
+    "label": "Foyer noyé",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bd9f2c94f334da5b"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "recover": {
+      "characteristic": "force",
+      "difficulty": "intermediaire",
+      "drCible": 10,
+      "enjeu": "Test étendu de Force Intermédiaire (+0) : au total de 10 DR, le charbon humide est retiré et remplacé.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "pression-perdue"
+          },
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "charbon-humide",
+    "type": "etats",
+    "label": "Charbon humide",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.263"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "81–90",
+          "col": "Résultat",
+          "sum": "7ed0a26267b81003"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "aLaSortie": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "pression-perdue"
+        },
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "reservoir-rompu",
+    "type": "etats",
+    "label": "Réservoir rompu",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bd9f2c94f334da5b"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -3
+      }
+    ],
+    "recover": {
+      "characteristic": "force",
+      "difficulty": "intermediaire",
+      "drCible": 10,
+      "enjeu": "Test étendu de Force Intermédiaire (+0) : au total de 10 DR, le charbon humide est retiré et remplacé.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "moteur-qui-refroidit"
+          },
+          "value": 1,
+          "durationMinutes": {
+            "sum": [
+              20,
+              {
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "moteur-qui-refroidit",
+    "type": "etats",
+    "label": "Moteur qui refroidit",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bd9f2c94f334da5b"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -3
+      }
+    ],
+    "aLaSortie": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "moteur-a-reparer"
+        },
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "moteur-a-reparer",
+    "type": "etats",
+    "label": "Moteur à réparer",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.324-349"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bd9f2c94f334da5b"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -3
+      }
+    ],
+    "recover": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "complexe",
+      "enjeu": "Test de Métier (Ingénieur) Complexe (–10) : le moteur est réparé, il reste à le redémarrer.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "pression-perdue"
+          },
+          "value": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "reservoir-rompu-fluvial",
+    "type": "etats",
+    "label": "Réservoir rompu, à la dérive",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.264"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "91–95",
+          "col": "Résultat",
+          "sum": "d94740ffc22dc66c"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "aLaSortie": [
+      {
+        "op": "condition",
+        "id": {
+          "id": "moteur-a-reparer-fluvial"
+        },
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "moteur-a-reparer-fluvial",
+    "type": "etats",
+    "label": "Moteur à réparer, à la dérive",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 69,
+      "note": "MSRC 12 l.264"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "vapeur",
+          "secOcc": 1,
+          "row": "91–95",
+          "col": "Résultat",
+          "sum": "d94740ffc22dc66c"
+        }
+      ]
+    },
+    "marqueCouleur": "#b06a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true,
+    "localisation": {
+      "id": "moteur"
+    },
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ],
+    "recover": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "complexe",
+      "enjeu": "Test de Métier (Ingénieur) Complexe (–10) : le moteur est réparé, il reste à le redémarrer.",
+      "form": "descripteur",
+      "ensuite": [
+        {
+          "op": "condition",
+          "id": {
+            "id": "pression-perdue"
+          },
+          "value": 1
+        }
+      ]
+    }
   },
   {
     "id": "hors-de-controle",
@@ -2653,7 +3340,8 @@
       ]
     },
     "marqueCouleur": "#4a8ab0",
-    "nonCumulable": true
+    "nonCumulable": true,
+    "persistsAfterCombat": true
   },
   {
     "id": "chavire",
@@ -2679,7 +3367,8 @@
       ]
     },
     "marqueCouleur": "#3a5a80",
-    "nonCumulable": true
+    "nonCumulable": true,
+    "persistsAfterCombat": true
   },
   {
     "id": "reparation-temporaire",
@@ -2711,7 +3400,8 @@
       ]
     },
     "marqueCouleur": "#b08a50",
-    "nonCumulable": true
+    "nonCumulable": true,
+    "persistsAfterCombat": true
   },
   {
     "id": "vehicule-endommage",
@@ -2886,7 +3576,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "localisation": null
       }
     ]
   },

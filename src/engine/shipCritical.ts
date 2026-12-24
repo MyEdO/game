@@ -14,7 +14,8 @@
  * Les Critiques de Coque en plus (`hullCrits`) sont un dé DEMANDÉ : chacun est un Critique entier, ouvert à son tour.
  */
 import type { EntreeDuJournal } from './journal';
-import { projeterLesEtats } from './conditions';
+import { projeterLesEtats, purgerLesEtats, type PorteurDEtats } from './conditions';
+import { isPersistentCondition } from './persistence';
 import type { FabriqueDId } from './fabriqueDId';
 import type { Tirage } from './dice';
 import { findTableEntry } from './tables';
@@ -27,7 +28,6 @@ import {
 import { catalogueDu } from './catalogueDu';
 import { demandesDeDes, type DemandeDe } from './faitsDOp';
 import { poserEnjeu, type FlowTestNode } from './flowCore';
-import { idsDesEtatsDuLivre } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -47,6 +47,7 @@ import { garanti } from '../lib/garanti';
 import type { CodexTarget } from './ruleRefs';
 import type { PlayerText } from '../i18n/playerText';
 import type { FamilleDEngin } from '../data/schemas/grammaire/valeurs';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Catégorie Codex des rangées de Critique de coque. */
 const CATEGORIE_DES_RANGEES = 'rangeesDeCritiqueDeCoque';
@@ -87,6 +88,10 @@ export interface ShipCriticalResolved {
   shrapnel: number;
   /** Le nombre de Critiques de Coque en plus, à tirer. MDG 13 l.702 */
   hullCrits?: Tirage;
+  /** Les localisations où la rangée porte chacune un Critique de plus. MDG 12 l.347 ; MSRC 12 l.265 */
+  critiquesA?: ShipCritEntry['critiquesA'];
+  /** MDG 12 l.347 ; MSRC 12 l.265 */
+  detruitLeMoteur?: true;
   /** « Canon détaché » : ce que la rangée fait à l'ÉQUIPAGE (DATA — cible, épreuve ou ops certaines). */
   crewHit?: ShipCrewHit;
 }
@@ -110,12 +115,11 @@ export function opsDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuP
   return entreeDuCritiqueDeNavire(cle, cat).entree.ops ?? [];
 }
 
-/** MDG 13 l.655-699 */
-export function synchroniserLesEtatsNavals(cible: Combatant, source: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
-  const idsNavals = idsDesEtatsDuLivre('mer-des-griffes', cat);
-  if (!idsNavals?.size) return;
-  const naval = (etat: ConditionInstance) => idsNavals.has(etat.id);
-  projeterLesEtats(cible, [...cible.conditions.filter((etat) => !naval(etat)), ...source.conditions.filter(naval).map((etat) => ({ ...etat }))]);
+/** Les États persistants de `source` (`isPersistentCondition`), hors ceux que borne la rencontre, remplacent ceux de `cible`.
+ *  MDG 13 l.655-699 ; LDB 18 l.53 */
+export function synchroniserLesEtatsNavals(cible: PorteurDEtats, source: PorteurDEtats, cat: Catalogue = catalogueDuProcessus()): void {
+  const persiste = (etat: ConditionInstance) => isPersistentCondition(etat.id, cat);
+  projeterLesEtats(cible, [...cible.conditions.filter((etat) => !persiste(etat)), ...structuredClone(source.conditions.filter((etat) => persiste(etat) && !etat.finDeRencontre))]);
 }
 
 /** MDG 13 l.718 */
@@ -141,31 +145,39 @@ export function voileImproviseeDuNavire(cles: readonly string[] | undefined, cat
   return facteurDeLaVoileImprovisee(cles, cat) !== undefined;
 }
 
-/** Ce que les Critiques d'un navire retirent à une propulsion ; `arret` : le nom de la première avarie qui l'arrête. */
+/** Ce qu'un navire subit : ses Critiques mémorisés et ses États. */
+type PorteurDAvaries = Pick<Combatant, 'critEntriesSuffered' | 'conditions'>;
+
+/** Les entrées d'`etats.json` que porte `navire`. */
+const etatsAuCatalogue = (navire: PorteurDAvaries | undefined, cat: Catalogue) =>
+  (navire?.conditions ?? []).flatMap(({ id }) => entreeDe('etats', id, cat) ?? []);
+
+/** Ce que les Critiques et les États d'un navire retirent à une propulsion ; `arret` : le nom de la première avarie qui l'arrête. */
 interface AvarieDePropulsion { bloque: boolean; arret: string | null; mMod: number; facteur: number; facteurDeVitesse: number }
 
-/** L'avarie de `propulsion` sous les Critiques `cles` : ceux qui frappent une de ses Localisations.
- *  MDG 13 l.710-718, l.751-756 */
+/** L'avarie de `propulsion` sous les Critiques et les États de `navire` : ceux qui frappent une de ses Localisations ou son
+ *  moteur, et les États sans localisation. MDG 13 l.672, l.710-718, l.751-756 ; MDG 12 l.313-352 */
 export function avarieDeLaPropulsion(
-  propulsion: PropulsionDuNavire['propulsion'], cles: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus(),
+  propulsion: PropulsionDuNavire['propulsion'], navire: PorteurDAvaries | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): AvarieDePropulsion {
-  const siennes = (cles ?? []).filter((cle) => {
-    const { localisation } = entreeDuCritiqueDeNavire(cle, cat);
-    return propulsion.localisations.some((l) => l === localisation);
-  });
+  const frappee = (localisation: string) => propulsion.moteur?.id === localisation || propulsion.localisations.some((l) => l === localisation);
+  const siennes = (navire?.critEntriesSuffered ?? []).filter((cle) => frappee(entreeDuCritiqueDeNavire(cle, cat).localisation));
+  const improvisation = facteurDeLaVoileImprovisee(siennes, cat);
+  const ops = [
+    ...siennes.flatMap((cle) => {
+      const { entree } = entreeDuCritiqueDeNavire(cle, cat);
+      return (entree.passive ?? []).filter((op) => !(improvisation !== undefined && entree.reparationDeVoile && op.op === 'moveScale' && op.num === 0)).map((op) => ({ op, nom: entree.label }));
+    }),
+    ...etatsAuCatalogue(navire, cat).flatMap(({ label, localisation, passive }) => (!localisation || frappee(localisation.id) ? passive ?? [] : []).map((op) => ({ op, nom: label }))),
+  ];
   let mMod = 0;
   let facteur = 1;
   let arret: string | null = null;
-  const improvisation = facteurDeLaVoileImprovisee(siennes, cat);
-  for (const cle of siennes) {
-    const { entree } = entreeDuCritiqueDeNavire(cle, cat);
-    for (const op of entree.passive ?? []) {
-      if (op.op === 'moveMod') mMod += op.mod;
-      if (op.op !== 'moveScale') continue;
-      if (improvisation !== undefined && op.num === 0 && entree.reparationDeVoile) continue;
-      facteur *= op.num / op.den;
-      if (op.num === 0) arret ??= entree.label;
-    }
+  for (const { op, nom } of ops) {
+    if (op.op === 'moveMod') mMod += op.mod;
+    if (op.op !== 'moveScale') continue;
+    facteur *= op.num / op.den;
+    if (op.num === 0) arret ??= nom;
   }
   const facteurDeVitesse = improvisation ?? 1;
   return { bloque: facteur === 0, arret, mMod, facteur: facteur * facteurDeVitesse, facteurDeVitesse };
@@ -174,7 +186,7 @@ export function avarieDeLaPropulsion(
 /** Le Mouvement `m` après l'avarie de sa propulsion. MDG 13 l.710-718, l.751-756. PUR. */
 export const mApresAvarie = (m: number, { mMod, facteur }: AvarieDePropulsion): number => Math.max(0, m + mMod) * facteur;
 
-/** Une propulsion et ce que les Critiques du navire lui retirent. */
+/** Une propulsion et ce que les Critiques et les États du navire lui retirent. */
 export type PropulsionEnVigueur = PropulsionDuNavire & { avarie: AvarieDePropulsion };
 
 /** La propulsion en vigueur d'un navire sur la voie `voie` : `retenue` tant qu'elle meut, sinon la première qui meut et
@@ -182,29 +194,31 @@ export type PropulsionEnVigueur = PropulsionDuNavire & { avarie: AvarieDePropuls
  *  propulsion. MDG 13 l.17-24, l.296-298, l.715-718, l.751-756 */
 export function propulsionAvarieeDuNavire(
   vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, voie: string | undefined,
-  critiques: readonly string[] | undefined, retenue: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+  navire: PorteurDAvaries | undefined, retenue: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
   ecartee: ((propulsion: PropulsionDuNavire['propulsion']) => boolean) | undefined = undefined,
 ): PropulsionEnVigueur | null {
-  const toutes = propulsionsDuNavire(vehicleId, upgrades, voie, cat).map((p) => ({ ...p, avarie: avarieDeLaPropulsion(p.propulsion, critiques, cat) }));
+  const toutes = propulsionsDuNavire(vehicleId, upgrades, voie, cat).map((p) => ({ ...p, avarie: avarieDeLaPropulsion(p.propulsion, navire, cat) }));
   const mobiles = toutes.filter((p) => !p.avarie.bloque);
   return mobiles.find((p) => p.propulsion.id === retenue)
     ?? mobiles.find((p) => !ecartee?.(p.propulsion))
     ?? mobiles[0] ?? toutes[0] ?? null;
 }
 
-/** Le DR que les Critiques `cles` retirent aux Tests de la Compétence `skillId`. MDG 13 l.710-714, l.751-756 */
-export function drDuCritiqueDeNavire(cles: readonly string[] | undefined, skillId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return passifsDesCritiques(cles, cat).reduce((dr, op) => (op.op === 'skillDRBonus' && typeof op.bonus === 'number' && op.skill?.id === skillId ? dr + op.bonus : dr), 0);
+/** Le DR que les Critiques et les États de `navire` retirent aux Tests de `skill`, Spécialisation comprise. MDG 13 l.672, l.710-714, l.751-756 */
+export function drDuCritiqueDeNavire(navire: PorteurDAvaries | undefined, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number {
+  return passifsDesAvaries(navire, cat).reduce((dr, op) => (op.op === 'skillDRBonus' && typeof op.bonus === 'number' && op.skill && refCouvre(op.skill, skill) ? dr + op.bonus : dr), 0);
 }
 
-/** Le DR que les Critiques `cles` retirent au Test d'équipage `testTypeId`. MDG 13 l.754 */
-export function drDuCritiqueAuTestDEquipage(cles: readonly string[] | undefined, testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return drDuTypeDeTest(passifsDesCritiques(cles, cat), testTypeId);
+/** Le DR que les Critiques et les États de `navire` retirent au Test d'équipage `testTypeId`. MDG 13 l.754 */
+export function drDuCritiqueAuTestDEquipage(navire: PorteurDAvaries | undefined, testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
+  return drDuTypeDeTest(passifsDesAvaries(navire, cat), testTypeId);
 }
 
-/** Les ops passives des Critiques `cles`. */
-const passifsDesCritiques = (cles: readonly string[] | undefined, cat: Catalogue): OpPassive[] =>
-  (cles ?? []).flatMap((cle) => entreeDuCritiqueDeNavire(cle, cat).entree.passive ?? []);
+/** Les ops passives des Critiques et des États de `navire`. */
+const passifsDesAvaries = (navire: PorteurDAvaries | undefined, cat: Catalogue): OpPassive[] => [
+  ...(navire?.critEntriesSuffered ?? []).flatMap((cle) => entreeDuCritiqueDeNavire(cle, cat).entree.passive ?? []),
+  ...etatsAuCatalogue(navire, cat).flatMap(({ passive }) => passive ?? []),
+];
 
 /** La rangée que le dé `de` lit dans la table `table` ; `null` : l'effet certain d'une table sans dé.
  *  MDG 13 l.664, l.696 ; MSRC 07 l.72-94 */
@@ -219,6 +233,8 @@ export function lireCritiqueDeNavire(
     ops: entry.ops ?? [],
     shrapnel: entry.shrapnel ?? 0,
     ...(entry.hullCrits ? { hullCrits: entry.hullCrits } : {}),
+    ...(entry.critiquesA ? { critiquesA: entry.critiquesA } : {}),
+    ...(entry.detruitLeMoteur ? { detruitLeMoteur: entry.detruitLeMoteur } : {}),
     crewHit: coupDeRangee(entry.crewHit, rangee, cat),
   };
 }
@@ -271,6 +287,8 @@ export function marinsDuRole(crew: readonly Combatant[], roleId: string): Combat
  *  l'épreuve ou les ops par la porte, et ses lignes. */
 export interface HullCriticalOutcome {
   crewHit?: CrewHitOutcome;
+  /** Les Améliorations que la coque n'a plus, leur moteur détruit. MDG 12 l.347 */
+  perdues: readonly NavalTraitRef[];
   lines: EntreeDuJournal[];
 }
 
@@ -358,21 +376,32 @@ export function applyCrewHit(
  *  MDG 13 l.664-668 ; MDG 15 l.49-51 ; MSRC 07 l.72-94 */
 export function appliquerCritiqueDeNavire(
   hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, idNeuf: FabriqueDId, auteur: string | null,
-  { shrapnelHit, equipageEpargne, repliSansExpose, des }: { shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique } = {},
+  { shrapnelHit, equipageEpargne, repliSansExpose, des, now }: { shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; now?: number } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
   const exposed = equipageEpargne ? [] : exposedCrew(crew);
   memoriserLeCritique(hull, crit, cat);
   const tete: CritiqueDeCoque = { ...crit.critique, ...(crit.shrapnel ? { eclats: crit.shrapnel } : {}), ...(repliSansExpose ? { repliSansExpose } : {}) };
-  const surLaCoque = applyOps(hull, crit.ops, { idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) });
+  const surLaCoque = applyOps(hull, crit.ops, { idNeuf, crew, auteurId: auteur, catalogue: cat, now, ...(des ? { des } : {}) });
+  const perdues = crit.detruitLeMoteur ? ameliorationsDuMoteur(hull, crit.critique.localisation, cat) : [];
+  if (perdues.length) hull.upgrades = (hull.upgrades ?? []).filter((u) => !perdues.includes(u));
+  const duMoteur = crit.detruitLeMoteur ? purgerLesEtats(hull, ({ id }) => entreeDe('etats', id, cat)?.localisation?.id === crit.critique.localisation, cat) : [];
   const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, crew, crit.crewHit, des, cat) : undefined;
   const eclats = exposed.slice(0, crit.shrapnel).flatMap((marin) => applyOps(marin, garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque'), { idNeuf, auteurId: auteur, catalogue: cat }));
   const critique: CritiqueDeCoque = { ...tete, ...(crewHit?.stationsFermees.length ? { stationsFermees: crewHit.stationsFermees } : {}) };
   return {
-    lines: [{ sorte: 'critiqueDeNavire', critique }, ...surLaCoque, ...eclats],
+    perdues,
+    lines: [{ sorte: 'critiqueDeNavire', critique }, ...surLaCoque, ...duMoteur, ...eclats],
     ...(crewHit ? { crewHit } : {}),
   };
 }
+
+/** Les Améliorations de `hull` dont la propulsion a son moteur à `localisation`. MDG 12 l.311-347 ; MSRC 12 l.255-265 */
+const ameliorationsDuMoteur = (hull: Combatant, localisation: string, cat: Catalogue): NavalTraitRef[] =>
+  (hull.upgrades ?? []).filter(({ id }) => {
+    const propulsion = entreeDe('navalTraits', id, cat)?.apporte?.propulsion.id;
+    return propulsion !== undefined && entreeDe('propulsions', propulsion, cat)?.moteur?.id === localisation;
+  });
 
 /** Inscrit la rangée subie au registre de la coque, sous voile improvisée quand elle l'était déjà. MDG 13 l.710-718 ;
  *  MSRC 07 l.94 */

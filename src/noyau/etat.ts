@@ -5,6 +5,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
+import type { EtatDIntrigue } from '../data/schemas/grammaire/intrigue';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { GameOp } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
@@ -29,7 +30,11 @@ import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participa
 import type { EtatDeSequence } from './sequenceContract';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { MoveSnapshot } from './monde/combatGeometry';
-import type { BattleZone, PartDeZone } from './monde/zones';
+import type {
+  BattleZone,
+  PartDeZone,
+  Teleportation,
+} from './monde/zones';
 import type { InterludeState, BankDeposit, PendingActivity } from './interludeFlow';
 import type { Favor } from '../engine/favor';
 import type { MassBattleState } from './massBattleFlow';
@@ -46,6 +51,7 @@ import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import type { PendingShoreLeave } from './seaVoyageFlow';
 import type * as tavernFlow from './tavernFlow';
 import type {
+  ChargeDeChoc,
   PendingVictory,
   PendingLoot,
   PendingTest,
@@ -69,6 +75,7 @@ import type {
   PendingCorruption, ExpositionDUnLie,
   PendingCastOpposition,
   PendingCascade,
+  PertesDuMembre,
   ScheduledEffect,
   EtatDialogue,
   SauvegardeSuite,
@@ -109,10 +116,11 @@ export interface ShootingStance {
 /** Champ de posture armable — l'id porté par le registre des actions (`ActionDef.stance`). */
 export type ShootingStanceKey = keyof ShootingStance;
 /** Un geste différé du tour en cours (#3058, #3059) : décidé par l'IA, ou la frappe du joueur après son approche
- *  (`frappePilotee`), qui porte en `reprise` le geste de l'IA qu'elle a devancé dans un tour décidé ; « poursuivre »,
+ *  (`frappePilotee`) et la Charge qu'elle conduit pas à pas (`chargeDeChoc`), qui portent en `reprise` le geste de l'IA qu'elles ont devancé dans un tour décidé ; « poursuivre »,
  *  la suite du tour sur son budget vivant (#5179). */
 export type GesteDeSuite =
   | { kind: 'frappePilotee'; pa: PendingAttack; reprise?: GesteDeSuite }
+  | { kind: 'chargeDeChoc'; charge: ChargeDeChoc; reprise?: GesteDeSuite }
   | { kind: 'frappe'; cibleId: string; weaponUid?: string; deuxArmes?: true; charge?: true }
   | { kind: 'poursuivre' }
   | { kind: 'sort'; spellId: string; cibleId: string; supportUid?: string }
@@ -230,10 +238,10 @@ export interface BattleState {
    *  implicite + le mode manœuvre/tentacule armé. */
   selectedAttack?: string;
   reachable: Map<string, number>;
-  /** La file des téléportations à poser (`crochetDeTeleportation`), chacune son combattant et sa portée en cases : la
-   *  tête tient le mode `teleportation` et ses cases (`reachable`), jusqu'à ce qu'elle arrive (`teleportationEnTete`) ;
-   *  `terrain` : la marche les borne. HEP 30 */
-  teleportes?: { id: string; cases: number; terrain?: true }[];
+  /** La file des téléportations à poser (`crochetDeTeleportation`), chacune son combattant, sa portée en cases et l'op
+   *  qui la joue : la tête tient le mode `teleportation` et ses cases (`reachable`), jusqu'à ce qu'elle arrive
+   *  (`teleportationEnTete`). */
+  teleportes?: (Teleportation & { cases: number })[];
   /** Cases de Mouvement déjà parcourues ce Tour. Le Mouvement est DÉCOMPOSABLE (règle maison : on peut
    *  fractionner son déplacement tant que le total ≤ Marche) MAIS non entrelacé avec l'Action : séquences
    *  permises = `Mouvement* puis Action` OU `Action puis Mouvement*` ; INTERDIT = Mouvement → Action →
@@ -249,7 +257,7 @@ export interface BattleState {
   /** Le combattant de ce Tour, quand il l'a ouvert Engagé (`ouvrirLeTour`). CRB 115 l.374 */
   engageAuDebutDuTour?: string;
   /** L'Action de ce Tour ne rompt pas la Focalisation de l'actif : un Test de Focalisation, ou l'Action perdue. VDM 02 l.139 */
-  reserveTenue?: true;
+  reserveTenue?: import('../engine/magic').TenueDeLaReserve;
   /** Le TOUR EN COURS de la clé `round:turn:id` (#1852, #3058, #3059) : la décision de l'IA s'il l'a décidé
    *  (`decide`, posé par `runEnemyAI` seul) et le geste différé de ce tour, de l'IA ou du joueur. Une clé différente de
    *  celle du tour courant = un enregistrement périmé. `armerLaSuite` est le seul armeur de sa suite, `jouerLaSuite`
@@ -271,6 +279,9 @@ export interface BattleState {
   stances?: Record<string, ShootingStance>;
   log: JournalDeCombat;
   over: null | IssueDuGroupe;
+  /** Les pertes du groupe à la défaite ou à la fuite, que son récit dit (`cloreSansHeros`) ; celles de la victoire à
+   *  `PendingVictory.pertes`. MyEdO/game#6891 */
+  pertes?: PertesDuMembre[];
   onVictory?: Flow;
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
   victoryCondition?: VictoryCondition;
@@ -336,6 +347,16 @@ export interface BattleState {
   /** Budget de Mouvement du Tour de Course (`budgetDuTourDeCourse`), posé par l'étape de Course, lu par
    *  `movementRemaining` ; null hors Course, purgé au Tour/Round. LDB 15 l.41 */
   runBudget?: number | null;
+  /** Réserve de déplacement du Tour, en cases, à part du Mouvement et de l'Action : versée par une Course qui n'a pas coûté
+   *  l'Action (`reserveDeCourse`), au `corps` qui se déplace, dépensée en premier (`depenserLeMouvement`), purgée au Tour.
+   *  CRB 036 l.239 */
+  reserveDeMouvement?: { corps: string; total: number; reste: number } | null;
+  /** Le Move de plus du Désengagement (`verserLeMoveDeFuite`), en cases, au `corps` qui se déplace : dépensé en premier, par
+   *  les seuls pas qui n'approchent pas `devant` (`fuitSonAdversaire`), purgé au Tour. CRB 021 l.278 */
+  moveDeFuite?: { corps: string; total: number; reste: number; devant: string } | null;
+  /** Les adversaires que l'actif a quittés ce Tour en se Désengageant (`seDesengagerDe`), que `proposerLaPoursuite` lit et
+   *  vide à la fin du Tour. CRB 021 l.510 */
+  quittes?: string[];
   /** Verdict du Test `calme-d-approche` › `se-rapprocher` du Tour (`retenuParLaPeur`), purgé au Tour/Round. LDB 21 l.27 */
   fearGate?: 'passed' | 'failed' | null;
   /** COOP : les SIÈGES qui demandent la PAUSE du prochain début de Round (fenêtre Chance « agir en
@@ -390,6 +411,9 @@ export interface Objective {
    *  `setObjective` ; `piste`, le porteur sait où il se cache (`Compagnie.cachee`) ; `refus`, il ne s'est pas rendu et se
    *  bat (`noyau/chasse.ts`). Le mandat clos, l'objectif échoue. MyEdO/game#7467 */
   mandat?: { cible: IdDeHerosPlace; lieu: IdDeLieu; piste?: true; refus?: true };
+  /** L'intrigue que mène l'objectif, et le Flow de l'intrigant démasqué ; seul écrivain, `noyau/intrigueFlow.ts`.
+   *  Démasquée, l'objectif échoue. HEPG 51 ; MyEdO/game#7489 */
+  intrigue?: EtatDIntrigue & { demasque?: Flow };
 }
 
 /** Une Condition relue `vraie` ou fausse à la minute `maintenant`, à tenir `minutes`, vraie depuis `depuis` à la relecture
@@ -466,8 +490,6 @@ export interface CampaignVessel {
   upgrades?: import('../engine/types').NavalTraitRef[];
   /** Salissures (MDG 13 l.144-159) : niveau 0-5 + garde hebdomadaire du Test. */
   fouling?: { level: number; lastTestDay?: number };
-  /** Coque tenue par une réparation temporaire, jusqu'à la réparation au port (`reparerAuPort`). MDG 13 l.651 */
-  reparationTemporaire?: true;
   /** Les jauges que le navire tient (`jauges.json`), nées avec lui (`jaugesNeuves`) ; absente, une jauge vaut sa base.
    *  MDG 14 l.141-143 ; MDG 15 l.85 */
   jauges: import('../engine/jauges').JaugesPortees;
@@ -480,6 +502,9 @@ export interface CampaignVessel {
   cargo?: import('../engine/cargo').CargoLot[];
   /** MDG 13 l.692, l.710-718 */
   criticals?: string[];
+  /** Les États persistants de sa coque (`EtatData.persistsAfterCombat`), écrits avec ses Blessures (`persistHullWounds`),
+   *  recopiés sur la coque au départ (`voyageShip`). MDG 13 l.651, l.670-676 ; MSRC 07 l.72-105 */
+  conditions?: import('../engine/types').Combatant['conditions'];
   /** Modificateurs de M et de Manœuvre posés par un événement (op `navireMod`). MDG 15 l.184-185, l.187-188 */
   modificateurs?: import('../engine/seaVoyage').ModificateurDuNavire[];
   /** Météos imposées par un événement (op `meteoImposee`), valables en mer comme au départ d'un port. MDG 15 l.248 */
@@ -597,9 +622,19 @@ export type SejourDeLaReserve = Logement & { jusqua: number };
  *  `vacantDepuis`, la minute depuis laquelle nul ne tient le poste. MyEdO/game#7672 */
 export type ChefDePoste = Readonly<NonNullable<ChefsDuLieu['garnison']>> & { readonly heros?: { readonly id: string }; readonly vacantDepuis?: number };
 
-/** Les postes d'un lieu tels que la partie les a changés : leurs chefs (absent à un poste : celui de la carte), et les hommes morts
- *  au service du lieu, encore à remplacer (`remplacerLesMorts`). MyEdO/game#7672 */
-export interface EtatDesPostes { readonly chefs?: Readonly<Partial<Record<PosteDuLieu, ChefDePoste>>>; readonly manquants?: EffectifDuLieu }
+/** Un travail de défense entrepris à un lieu : ses journées faites, et les hommes que ses postes y ont mis (`noyau/travauxDuLieu.ts`), hors de
+ *  son effectif tant qu'ils y sont. EERC 103 l.11-41 */
+export interface ChantierDuLieu { readonly journees: number; readonly equipe?: EffectifDuLieu }
+
+/** Les postes d'un lieu tels que la partie les a changés : leurs chefs (absent à un poste : celui de la carte), les hommes morts
+ *  au service du lieu, encore à remplacer (`remplacerLesMorts`), ses travaux de défense par id (`mass-battle.json`), et les jauges
+ *  que tiennent ses habitants mécontents (`noyau/humeurDesLieux.ts`). MyEdO/game#7672 */
+export interface EtatDesPostes {
+  readonly chefs?: Readonly<Partial<Record<PosteDuLieu, ChefDePoste>>>;
+  readonly manquants?: EffectifDuLieu;
+  readonly travaux?: Readonly<Record<string, ChantierDuLieu>>;
+  readonly jauges?: import('../engine/jauges').JaugesPortees;
+}
 
 /** Un membre de la réserve : le héros, et son logement (`null` : sans logement, il est à la position de sa compagnie, et
  *  le temps lui joue l'entretien de son sac, et sa nuit si sa compagnie se tient au monde, `compagnieAuMonde`).

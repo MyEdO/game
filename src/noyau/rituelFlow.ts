@@ -10,7 +10,8 @@ import type { SpellData } from '../data';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dureeEnJours } from '../engine/clock';
 import { groupMatch } from '../engine/groups';
-import { ACTIVITE_NI_MODS, arcaneDomainsOf, canCastFromGrimoire, carriedGrimoire, casterTalents, GRIMOIRE_NI_MODS, rituelJouable } from '../engine/grimoire';
+import { politiqueDIncantation } from '../engine/politiqueDIncantation';
+import { ACTIVITE_NI_MODS, arcaneDomainsOf, canCastFromGrimoire, carriedGrimoire, casterTalents, rituelJouable } from '../engine/grimoire';
 import { itemLabel, retirerLesUnites, unitesDeLObjet, valeurDeLObjet } from '../engine/items';
 import { entreeDIncantation, niSansFocalisation } from '../engine/magic';
 import { isOutOfAction } from '../engine/conditions';
@@ -102,7 +103,7 @@ function niModsDuFamilier(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort:
   const regle = sort.ritual?.familier;
   if (!familier || !regle) return [];
   const supplement = tarifSupplementaire(s, lanceur, sort);
-  const lecture = grimoire ? effectiveCastingNumber(1, { kind: 'rituel' }, GRIMOIRE_NI_MODS) : 1;
+  const lecture = grimoire ? effectiveCastingNumber(1, { kind: 'rituel' }, politiqueDIncantation('niDuGrimoire', catalogueDu(s))) : 1;
   const mods = [
     ...(supplement ? [supplement.ni] : []),
     ...regle.traits.filter((x) => familier.traits.some((y) => cleDuTrait(x.trait) === cleDuTrait(y))).map((x) => x.ni),

@@ -328,7 +328,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   (état `meuble-chef-de-piece` de l'écran `tour-de-combat`) : Blessures, « Chargé 1 / 1 », Action, Avantage et médaillon de Détermination
   (`depenserLaDetermination`), « Quitter la pièce » ; plaques
   « Manœuvrer », « Bordée », « Attaque » ; conditionnelles « Recharger » (fermée, la pièce est chargée), « Diriger
-  l'équipe », « Chanson de marin » ; la pastille « Munition » ouverte sur « Approvisionner la pièce », deux cartes
+  l'équipe », « Chanson de marin » ; la pastille « Munition » ouverte sur « Choisir la munition », deux cartes
   et leur stock en soute.
 - Verbes : `servirLePoste(posteUid?)` (`:98`), `quitterLePoste()` (`:100`), `approvisionnerLaPiece(posteUid,
   ammoUid | null)` (`:317`), `manoeuvrerLeNavire` (`:110`) ; `src/noyau/combatSlice.ts:1222-1250`,
@@ -362,7 +362,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
 - Même écran que `voyage-en-mer` : la panne en contenant d'événement, le dé de la table en sceau, l'entrée du livre
   entière ; dessous, le bandeau du jet avant le dé : Aldric, au moteur, Test d'Initiative, l'enjeu au centre,
   « Lancer » et ses réserves.
-- Étape `mer-fuite-de-vapeur` de la journée en mer (`etapeDeLaFuiteDeVapeur`, `src/noyau/seaVoyageFlow.ts`).
+- Étape du Test d’équipage qu’un Critique au moteur ouvre, en voyage (`ouvrirLesCritiques`, `src/noyau/critiqueDeNavire.ts`).
 - Règle montrée : Fuite de vapeur, 1d10–5 Dégâts (1 minimum) qui ignorent l'Armure (MDG 12 l.322-328). Seuil et dé
   d'exemple.
 - Le décor porte la cogue à vapeur, au large à droite du contenant : cheminée, fumée et jet de vapeur

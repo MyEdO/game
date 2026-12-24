@@ -5,6 +5,7 @@ import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from './catalogueDu';
 import { dayIndex, semainesCompletes } from './clock';
 import { fromBrass, statusBudgetBrass, type Money, type Status } from './money';
+import type { Combatant } from './types';
 
 /** CRB 101 l.13 */
 const TRAVAUX_RAPIDES_PAR_SEMAINE = 24;
@@ -24,6 +25,13 @@ export function conscienceDe(rangee: string | undefined, cat: Catalogue = catalo
 export function gagesHebdo({ tier, standing }: Status, cat: Catalogue = catalogueDuProcessus(), conscience?: string): Money {
   const part = (conscienceDe(conscience, cat)?.paiePct ?? 100) / 100;
   return fromBrass(Math.round(TRAVAUX_RAPIDES_PAR_SEMAINE * statusBudgetBrass(tier, standing) * part * regle('gages-taux-pct', cat) / 100));
+}
+
+/** `h`, à la tête de sa compagnie, sans contrat (`Combatant.gages`) ; un détaché garde le sien. LDB 75 l.5 ; MyEdO/game#7018 */
+export function sansSesGages(h: Combatant): Combatant {
+  if (!h.gages || h.gages.detacheDe !== undefined) return h;
+  const { gages: _fini, ...libre } = h;
+  return libre;
 }
 
 /** La semaine en cours à l'horloge `gameTime` (`semainesCompletes`). */

@@ -233,7 +233,7 @@ describe('ATTAQUE DU JUGE — le bonus de DR joue AVANT le départage, jamais à
 
 describe('G9 — « se libérer » d’Empêtré (`escapeStrength` FIGÉE) : nu des DEUX camps', () => {
   it('la résolution pose la nue de l’entrave figée', () => {
-    const pris = combatant({ id: 'pris', conditions: [{ id: 'empetre', value: 1, escapeStrength: 55 }] as never });
+    const pris = combatant({ id: 'pris', conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { escapeStrength: 55 } }] }] as never });
     setBattle([pris], 'pris');
     const rt = resolveRecoverTest(pris, 'empetre', banc.getState().battle!)!;
     expect(rt.opposition).toBeDefined();
@@ -245,7 +245,7 @@ describe('G9 — « se libérer » d’Empêtré (`escapeStrength` FIGÉE) : nu 
     const avant = REPLIS_DEUX_CIBLES.count;
     for (let seed = 1; seed <= 30; seed += 1) {
       seedBattleRng(seed);
-      const pris = combatant({ id: 'pris', conditions: [{ id: 'empetre', value: 1, escapeStrength: 55 }] as never });
+      const pris = combatant({ id: 'pris', conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { escapeStrength: 55 } }] }] as never });
       setBattle([pris], 'pris');
       banc.getState().seRemettre('pris', 'empetre');
       banc.getState().jetLancer('cascade');

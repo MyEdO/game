@@ -480,6 +480,53 @@
       }
     }
   ],
+  "travaux": [
+    {
+      "id": "condamner-les-portes",
+      "label": "Condamner des portes",
+      "journees": 300,
+      "parJour": 100,
+      "puissance": 10,
+      "source": {
+        "book": "empire-en-ruine-compagnon",
+        "page": 92,
+        "note": "EERC 103 l.13"
+      },
+      "maison": "Un Point de Victoire de Diesdorf (EERC 109 l.41-45) vaut un point de Puissance au siège."
+    },
+    {
+      "id": "raser-les-faubourgs",
+      "label": "Raser les faubourgs",
+      "journees": 1000,
+      "puissance": 5,
+      "mecontente": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "facteur": {
+          "id": "faubourgs-rases"
+        }
+      },
+      "source": {
+        "book": "empire-en-ruine-compagnon",
+        "page": 93,
+        "note": "EERC 103 l.39-41"
+      },
+      "maison": "Un Point de Victoire de Diesdorf (EERC 109 l.41-45) vaut un point de Puissance au siège."
+    },
+    {
+      "id": "remplir-les-douves",
+      "label": "Remplir les douves",
+      "journees": 150,
+      "puissance": 4,
+      "source": {
+        "book": "empire-en-ruine-compagnon",
+        "page": 94,
+        "note": "EERC 104 l.25"
+      },
+      "maison": "Un Point de Victoire de Diesdorf (EERC 109 l.41-45) vaut un point de Puissance au siège."
+    }
+  ],
   "hazards": {
     "die": {
       "n": 1,

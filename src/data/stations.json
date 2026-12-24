@@ -181,5 +181,32 @@
       ]
     },
     "posee": true
+  },
+  {
+    "id": "machines",
+    "type": "stations",
+    "label": "Machines",
+    "requiresTrait": {
+      "id": "propulsion-a-vapeur"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.311"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "propulsion-a-vapeur",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "faa3f311a59ddb02"
+        }
+      ]
+    }
   }
 ]

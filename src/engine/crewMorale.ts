@@ -336,7 +336,7 @@ export function resolveCrewTestByRoles(
   difficulty: Difficulty,
   navigation: RefDesignee,
   rng: RNG,
-  opts: { understaffed?: boolean; extraDR?: number; drParCompetence?: (id: string) => number } = {},
+  opts: { understaffed?: boolean; extraDR?: number; drParCompetence?: (skill: RefDesignee) => number } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): CrewTestResult {
   const essentialRole = entreeDe('crewTestTypes', testTypeId, cat)?.essential.id;
@@ -345,15 +345,18 @@ export function resolveCrewTestByRoles(
     if (!role) throw new Error(`Test d'équipage : rôle inconnu « ${a.roleId} »`);
     const rv = crewRoleValue(a.crew, role, navigation, undefined, cat);
     return {
-      ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: { porteur: a.crew.id, teste: { skill: rv.used }, cadre: { equipage: true } } }),
+      ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: jetDuRole(a.crew, rv.used) }),
       modifier: crewRoleTestMods(a.crew, role, navigation, undefined, cat).reduce((s, m) => s + m.value, 0),
       essential: a.roleId === essentialRole,
       label: role.label,
       difficulty: a.doubleRole ? easeDifficulty(difficulty, -2) : undefined,
-      drDeCompetence: rv.used && opts.drParCompetence?.(rv.used.id),
+      drDeCompetence: rv.used && opts.drParCompetence?.(rv.used),
     };
   });
   const res = resolveCrewTest(contributors, difficulty, rng, (opts.understaffed ? UNDERCREW_DR : 0) + (opts.extraDR ?? 0));
   // MDG 14 l.55 · LDB 12 l.110
   return opts.understaffed ? { ...res, total: capToSuccesMinime(res.total) } : res;
 }
+
+/** Le jet de `crew` à son rôle, de Compétence `used`, au contexte du Test d'équipage. MDG 14 l.13 ; MDG 09 l.54 */
+export const jetDuRole = (crew: Combatant, used: RefDesignee) => ({ porteur: crew.id, teste: { skill: used }, contexte: 'equipage' }) as const satisfies JetDeTest;

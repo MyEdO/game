@@ -1001,23 +1001,6 @@
     }
   },
   {
-    "id": "mer-degagement-debris",
-    "type": "stakes",
-    "label": "Dégagement des Débris marins",
-    "cascade": "voyage",
-    "template": "Test étendu : tant que le total de {drCible} DR n'est pas atteint, le navire reste empêtré.",
-    "form": "descripteur",
-    "rule": {
-      "id": "degagement-debris-marins",
-      "type": "regle"
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 112,
-      "note": "MDG 13 l.487-491"
-    }
-  },
-  {
     "id": "equipage-progression",
     "type": "stakes",
     "label": "Progression du bateau",
@@ -2038,6 +2021,23 @@
     }
   },
   {
+    "id": "desengagement-poursuivre",
+    "type": "stakes",
+    "label": "Désengagement — poursuivre",
+    "cascade": "flux",
+    "template": "Réussite : vous quittez tous vos autres adversaires et faites un Mouvement vers celui qui s’est désengagé. Échec : vous restez sur place.",
+    "form": "descripteur",
+    "rule": {
+      "id": "desengagement",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 124,
+      "note": "CRB 021 l.510"
+    }
+  },
+  {
     "id": "desengagement-fuir",
     "type": "stakes",
     "label": "Désengagement — Fuite",
@@ -2225,57 +2225,6 @@
     }
   },
   {
-    "id": "mer-panne-de-vapeur",
-    "type": "stakes",
-    "label": "Panne de Vapeur",
-    "cascade": "voyage",
-    "template": "Le moteur se dérègle : la table dit ce qui lui arrive et ce que la journée y perd.",
-    "form": "descripteur",
-    "rule": {
-      "id": "propulsion-a-vapeur",
-      "type": "navalTrait"
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.313-352"
-    }
-  },
-  {
-    "id": "mer-redemarrage",
-    "type": "stakes",
-    "label": "Relancer le moteur",
-    "cascade": "voyage",
-    "template": "Réussite : le moteur repart après 5–DR Rounds de mise en pression. Échec : un Round passe, l’essai reprend.",
-    "form": "descripteur",
-    "rule": {
-      "id": "propulsion-a-vapeur",
-      "type": "navalTrait"
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.329-348"
-    }
-  },
-  {
-    "id": "mer-redemarrage-etendu",
-    "type": "stakes",
-    "label": "Vider le foyer",
-    "cascade": "voyage",
-    "template": "Test étendu : {drCible} DR cumulés retirent le charbon du foyer. Chaque Test prend un Round.",
-    "form": "descripteur",
-    "rule": {
-      "id": "propulsion-a-vapeur",
-      "type": "navalTrait"
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.334-342"
-    }
-  },
-  {
     "id": "mer-reparation-au-port",
     "type": "stakes",
     "label": "Réparations au port",
@@ -2307,23 +2256,6 @@
       "book": "mer-des-griffes",
       "page": 116,
       "note": "MDG 13 l.641-643 ; MDG 15 l.255"
-    }
-  },
-  {
-    "id": "mer-fuite-de-vapeur",
-    "type": "stakes",
-    "label": "Fuite de vapeur — sauvegarde d’Initiative",
-    "cascade": "voyage",
-    "template": "Raté : ébouillanté — 1d10−5 Dégâts (1 minimum), qui ignorent l’Armure.",
-    "form": "descripteur",
-    "rule": {
-      "id": "fuite-de-vapeur",
-      "type": "steamBreakdown"
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 99,
-      "note": "Panne de Vapeur, MDG 12 l.324-349"
     }
   },
   {
@@ -2409,6 +2341,23 @@
       "book": "livre-de-base",
       "page": 133,
       "note": "LDB 10 l.103"
+    }
+  },
+  {
+    "id": "impact-differe-test",
+    "type": "stakes",
+    "label": "Guider l’impact d’un sort",
+    "cascade": "flux",
+    "template": "Réussi : le lanceur déplace l’impact, d’autant plus loin que son DR est haut ; raté : l’impact dévie au hasard, d’autant plus loin que son DR est bas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "comete-de-cassandora",
+      "type": "spell"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 247,
+      "note": "LDB 48 l.147-149"
     }
   },
   {
@@ -3555,7 +3504,22 @@
       "book": "livre-de-base",
       "page": 166,
       "note": "LDB 15 l.76 (Saut), l.80-84 (Chute)"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Saut",
+        "template": "Réussite, au DR que demande la distance : le gouffre est franchi. Sinon, vous manquez le bord et tombez — {metres} m de chute, 3 Dégâts par mètre, réduits par le seul Bonus d’Endurance (PA ignorés) ; si les Blessures perdues le dépassent, un Test de Résistance raté vous met À Terre, avec un Coup critique à la jambe.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 156,
+          "note": "CRB 032 l.21, l.39 (Saut) ; CRB 037 l.45 (Chute)"
+        }
+      }
+    ]
   },
   {
     "id": "embuscade-reperer",
@@ -3617,6 +3581,37 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 46 l.144"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Réussite : votre concentration tient, la réserve de DR reste acquise. Échec : vous perdez 1d10 DR de votre réserve et vous subissez une Incantation Imparfaite Mineure, +10 au jet par DR perdu.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 l.65"
+        }
+      }
+    ]
+  },
+  {
+    "id": "focalisation-gardee",
+    "type": "stakes",
+    "label": "Focalisation suspendue",
+    "cascade": "combat",
+    "template": "Réussite : vous gardez la réserve de DR de votre Focalisation. Échec : elle est perdue.",
+    "form": "descripteur",
+    "rule": {
+      "id": "garde-de-la-focalisation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 236,
+      "note": "CRB 070 l.59"
     }
   },
   {
@@ -4234,6 +4229,20 @@
       "book": "ennemi-dans-l-ombre",
       "page": 144,
       "note": "EDO 11 l.17-21"
+    }
+  },
+  {
+    "id": "intrigue",
+    "type": "stakes",
+    "label": "Intrigue",
+    "cascade": "flux",
+    "template": "Le DR final dit comment la cible reçoit l’acte : ce qu’elle en pense, ce que l’intrigant apprend, ou s’il est démasqué.",
+    "form": "descripteur",
+    "entryCategory": "methodesDIntrigue",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 122,
+      "note": "HEPG 51 l.151-219"
     }
   },
   {

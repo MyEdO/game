@@ -274,8 +274,8 @@ describe('Codex registry — statbloc bestiaire compact', () => {
 });
 
 describe('Codex registry — Bataille de masse (ADE II 8, #148)', () => {
-  it('les quatre tables de bataille et les fiches d’engin sont éditables au Codex', () => {
-    const keys = ['massBattlePowerEstimate', 'massBattleMightModifiers', 'massBattleStructures', 'massBattleHazards', 'siegeEngines'];
+  it('les cinq tables de bataille et les fiches d’engin sont éditables au Codex', () => {
+    const keys = ['massBattlePowerEstimate', 'massBattleMightModifiers', 'massBattleStructures', 'massBattleHazards', 'massBattleTravaux', 'siegeEngines'];
     for (const key of keys) {
       const cat = categoryByKey(key);
       expect(cat, key).toBeTruthy();
@@ -342,7 +342,7 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
       'aaCriticalsTete', 'aaCriticalsBras', 'aaCriticalsCorps', 'aaCriticalsJambe',
       'crbCriticalsTete', 'crbCriticalsBras', 'crbCriticalsCorps', 'crbCriticalsJambe',
       'incidentsMonture', 'problemesVehicule', 'montures', 'tavernGames', 'obsessions', 'structureCriticals',
-      'cargoes', 'riverPerils', 'crewMorale', 'jauges', 'steamBreakdowns',
+      'cargoes', 'riverPerils', 'crewMorale', 'jauges',
     ];
     for (const key of keys) {
       const cat = categoryByKey(key);

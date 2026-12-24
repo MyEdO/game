@@ -3,17 +3,13 @@ import {
   buildShip,
   shipSizeOfLength,
   propulsionsDuNavire,
-  steamBreakdownFor,
-  steamBreakdownTriggered,
   prixDeLaReparation,
-  pannesDeVapeur,
 } from './shipBuild';
-import { catalogueDeTest, livreDe, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { composer } from '../data/schemas/catalogue/catalogue';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDeTest, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { navalMoveMod, navalTraitsDe } from './navalTraits';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
-it('gabarit, traits, chantier et dé de panne se lisent sous le catalogue passé', () => {
+it('gabarit, traits et chantier se lisent sous le catalogue passé', () => {
   const source = { book: 'livre-de-construction-du-temoin', page: 1 };
   const composer = (variante: boolean) => catalogueDeTest({
     ...NAVIGATION_DE_TEST,
@@ -33,13 +29,6 @@ it('gabarit, traits, chantier et dé de panne se lisent sous le catalogue passé
       speedTraits: [{ id: 'moyen', label: 'Moyen', mMod: 0, capacityPct: 0, manDR: 0, costPct: 0, source }],
       constructionTraits: [],
     },
-    'steam-breakdown.json': {
-      id: 'pannes-du-temoin', type: 'steam-breakdown', label: 'Pannes du témoin', source, die: { n: 1, sides: variante ? 2 : 1 }, roundsDeRedemarrageMax: 1,
-      entries: [
-        { min: 1, max: 1, id: 'panne-a', label: 'Panne A', desc: 'Panne A', mMod: -1, source },
-        { min: 2, max: 2, id: 'panne-b', label: 'Panne B', desc: 'Panne B', mMod: -3, source },
-      ],
-    },
   });
   const a = composer(false);
   const b = composer(true);
@@ -47,9 +36,8 @@ it('gabarit, traits, chantier et dé de panne se lisent sous le catalogue passé
     m: propulsionsDuNavire('coque-du-temoin', undefined, 'maritime', cat)[0].m,
     lissage: navalMoveMod(navalTraitsDe('coque-du-temoin', undefined, cat), cat),
     prix: buildShip({ size: 'minuscule', primary: 'avirons' }, cat).costGold,
-    panne: pannesDeVapeur(cat).die.sides,
   }))).toEqual([
-    { m: 2, lissage: 1, prix: 10, panne: 1 }, { m: 3, lissage: 2, prix: 20, panne: 2 }, { m: 2, lissage: 1, prix: 10, panne: 1 },
+    { m: 2, lissage: 1, prix: 10 }, { m: 3, lissage: 2, prix: 20 }, { m: 2, lissage: 1, prix: 10 },
   ]);
 });
 
@@ -169,25 +157,5 @@ describe('Table de correspondance des longueurs et Tailles (MDG 12 l.108-129)', 
 describe('Réparations au port (MDG 13 l.639-643)', () => {
   it('port : 1 CO par Blessure ; Lissage +50 % (MDG 13 l.643 ; MDG 12 l.295)', () => {
     expect([prixDeLaReparation(6, false), prixDeLaReparation(6, true)]).toEqual([6, 9]);
-  });
-});
-
-describe('Panne de Vapeur (MDG 12 l.313-352)', () => {
-  it('déclencheurs : double sur un Test de Métier (Ingénieur) RATÉ, ou Échec Stupéfiant', () => {
-    expect(steamBreakdownTriggered({ success: false, sl: -2, isDouble: true })).toBe(true);
-    expect(steamBreakdownTriggered({ success: false, sl: -7 })).toBe(true);
-    expect(steamBreakdownTriggered({ success: false, sl: -2 })).toBe(false);
-    expect(steamBreakdownTriggered({ success: true, sl: 2, isDouble: true })).toBe(false);
-  });
-
-  it('l’Échec Stupéfiant se lit au cœur du catalogue reçu (LDB 12 l.102 ; CRB 024 l.97-108)', () => {
-    const auCoeur = (coeur: '4e' | '5e') => steamBreakdownTriggered({ success: false, sl: -5 }, composer(livreDe(catalogueDuProcessus()), { coeur, regles: {} }));
-    expect([auCoeur('4e'), auCoeur('5e')]).toEqual([false, true]);
-  });
-
-  it('table d100 : 01-40 moteur broute (M −3) ; 61-70 perte de pression (M 0) ; 96-00 explosion (Critique Coque)', () => {
-    expect(steamBreakdownFor(30)).toMatchObject({ id: 'moteur-broute', mMod: -3 });
-    expect(steamBreakdownFor(65)).toMatchObject({ id: 'perte-de-pression', mSet: 0 });
-    expect(steamBreakdownFor(98)).toMatchObject({ id: 'explosion', engineDestroyed: true, hullCritical: true, compartmentDamage: 12 });
   });
 });

@@ -247,6 +247,8 @@ Coût : 1. Sert à préparer une autre Endeavour (*Commission*, *Training*, *Unu
 
 **[au MJ]** « the quality of their advice is up to the GM » (`l.90`) ; « The GM determines what, if anything, the expert demands. » (`l.92`).
 
+**Lecture du jeu.** Le Test, la table des experts et la relance trompeuse sont ceux de la 4e ([`../4e/activites.md`](../4e/activites.md#consulter-un-expert)). Vrai ou faux, l'expert demande une Minor Favour à chaque consultation, et le consulter coûte 1 Endeavour même quand on le connaît. Un beau parleur consulté de nouveau trompe encore, sans que rien le dise (`CRB 048 l.90`). En chercher un autre redemande le Test ; « Engager votre expert » le fait entrer au groupe à ses gages de la semaine, sans Endeavour (`CRB 101 l.5`, `l.13`).
+
 **Implémente :** [État calculé](../implemente.generated.md#5eactivitesconsult-an-expert)
 
 ### Crafting
@@ -379,6 +381,6 @@ Refuser une Favour due : « No-one trusts oath breakers, meaning your Status is 
 - [`avancement.md`](avancement.md) — dépense de PX, *Advance Career*, *Change Career*, perte de niveau, *Training*, *Unusual Learning*
 - [`tests.md`](tests.md) — Fortune (Character Events qui modifient le maximum ou interdisent la dépense), Reroll, Advantage
 - [`carrieres.md`](carrieres.md) — Classes, Status, Standing, Earning Skill
-- aire `maladies` (fiche à extraire) — Bloody Flux (`CRB 046 l.93`)
+- fiche [`maladies`](maladies.md) — Bloody Flux (`CRB 046 l.93`)
 - aire `talents` (fiche à extraire) — *Doomed* (`CRB 047 l.53`)
 - aire `economie` (fiche à extraire) — Availability, Herbs and Draughts, Poisons

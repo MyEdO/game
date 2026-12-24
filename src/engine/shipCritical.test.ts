@@ -41,7 +41,7 @@ it('le dé et la rangée du critique maritime suivent le catalogue reçu', () =>
 });
 
 /** L'avarie des voiles sous les Critiques `cles`. */
-const avarieDesVoiles = (cles: readonly string[] | undefined) => avarieDeLaPropulsion(entreeDe('propulsions', 'voile', catalogueDuProcessus())!, cles);
+const avarieDesVoiles = (cles: readonly string[] | undefined) => avarieDeLaPropulsion(entreeDe('propulsions', 'voile', catalogueDuProcessus())!, { critEntriesSuffered: cles && [...cles], conditions: [] });
 
 describe('lireCritiqueDeNavire (MDG 13) — code générique sur critiques-de-coque.json', () => {
   it("Coque 8 → Voie d'eau 1 (Éclats 6) : op condition voie-d-eau, posée via applyOps", () => {
@@ -81,14 +81,14 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur critiques-de-co
   ])('gréement %i : Mouvement et DR des Tests de Voile (MDG 13 l.710-718)', (jet, mMod, facteur, dr) => {
     const cle = critiqueLu('navire', 'greement', jet).critique.rangee.id;
     expect(avarieDesVoiles([cle])).toMatchObject({ mMod, facteur, bloque: facteur === 0 });
-    expect(drDuCritiqueDeNavire([cle], 'voile')).toBe(dr);
-    expect(drDuCritiqueDeNavire([cle], 'ramer')).toBe(0);
+    expect(drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' })).toBe(dr);
+    expect(drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'ramer' })).toBe(0);
   });
 
   it('la Quille déchiquetée retire 1 DR à tous les Tests de Navigation, à la voile comme aux rames (MDG 13 l.736)', () => {
     const cle = critiqueLu('navire', 'coque', 6).critique.rangee.id;
     expect(cle).toBe('quille-dechiquetee');
-    expect([drDuCritiqueDeNavire([cle], 'voile'), drDuCritiqueDeNavire([cle], 'ramer')]).toEqual([-1, -1]);
+    expect([drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' }), drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'ramer' })]).toEqual([-1, -1]);
   });
 
   it('lit la note et la voile improvisée par la rangée', () => {
@@ -142,9 +142,9 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur critiques-de-co
     const trajet = ship();
     const combat = ship();
     projeterLesEtats(trajet, [{ id: 'voie-d-eau', value: 2 }, { id: 'a-terre', value: 1 }]);
-    projeterLesEtats(combat, [{ id: 'en-flammes-navire', value: 1 }, { id: 'extenue', value: 1 }]);
+    projeterLesEtats(combat, [{ id: 'en-flammes-navire', value: 1 }, { id: 'surpris', value: 1 }]);
     synchroniserLesEtatsNavals(combat, trajet);
-    expect(combat.conditions).toEqual([{ id: 'extenue', value: 1 }, { id: 'voie-d-eau', value: 2 }]);
+    expect(combat.conditions).toEqual([{ id: 'surpris', value: 1 }, { id: 'voie-d-eau', value: 2 }]);
     expect(combat.conditions[1]).not.toBe(trajet.conditions[0]);
     expect(trajet.conditions).toEqual([{ id: 'voie-d-eau', value: 2 }, { id: 'a-terre', value: 1 }]);
   });

@@ -312,7 +312,7 @@ describe('le déplacement qu’accorde une figure (HEP 30)', () => {
     lesDesA(5, 28, () => g().jetLancer('cascade', id));
     lesDesA(5, 90, () => g().jetValider('cascade'));
     const b = g().battle!;
-    expect([etats(E), b.action, b.teleportes]).toEqual([['surpris'], 'teleportation', [{ id: 'H', cases: 6, terrain: true }]]);
+    expect([etats(E), b.action, b.teleportes?.map((x) => [x.id, x.cases, x.op.terrain])]).toEqual([['surpris'], 'teleportation', [['H', 6, true]]]);
     expect([b.reachable.has('4,5'), b.reachable.has('2,5')], 'le mur se contourne').toEqual([true, false]);
     expect(reluDans(g, H).engagedWith).toEqual(['E']);
     g().cliquerLaCase({ x: 5, y: 9 });

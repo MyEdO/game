@@ -25,8 +25,10 @@ import { describe, expect, it } from 'vitest';
 import { executeesDe, fenetreDeDeterminationSchema, flowSchema, gameOpSchema, passifsDe } from './mecanique';
 import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
 import { rangee, schema as tablesSchema } from '../defs/tables';
+import etatsJson from '../../etats.json';
 import stationsJson from '../../stations.json';
 import tablesDeCoqueJson from '../../tables-de-coque.json';
+import { schema as etatsSchema } from '../defs/etats';
 import { schema as stationsSchema } from '../defs/stations';
 import { schema as tablesDeCoqueSchema } from '../defs/tables-de-coque';
 import { schema as psychologiesSchema } from '../defs/psychology';
@@ -89,7 +91,7 @@ const NAISSANCE = { op: 'naitreLeFamilier' };
 const DESAPPRENTISSAGE = { op: 'desapprendreLeTrait', trait: { id: 'dresse-magie' } };
 const POUSSEE = { op: 'push', meters: 2 };
 const TELEPORTATION = { op: 'teleport', meters: 2 };
-const REBOND = { op: 'chain', maxBounces: 1, hopMeters: 2 };
+const REBOND = { op: 'chain', si: { kind: 'always' }, maxBounces: 1, hopMeters: 2 };
 
 const feuille = (ops: readonly unknown[], on = 'caster') => ({ type: 'ops', on, ops });
 const effet = (ops: readonly unknown[], on?: string) => ({ kind: 'effet', effet: feuille(ops, on) });
@@ -350,7 +352,7 @@ describe('#4202 #5676 — hors sort, la zone porte sa durée et, en disque, son 
 
   it('durée et rayon : admise ; un mur sans rayon : admis', () => {
     expect(fautes(effets, declenche([ZONE]))).toEqual([]);
-    expect(fautes(effets, declenche([{ ...sans('radiusMeters'), shape: 'wall' }]))).toEqual([]);
+    expect(fautes(effets, declenche([{ ...sans('radiusMeters'), shape: 'wall', lengthMeters: 2 }]))).toEqual([]);
   });
 
   it('sans « durationRounds » : refusée', () => {
@@ -504,6 +506,7 @@ describe('#7587 — ce qui se joue sans ouvrir de dé à la porte refuse le dé'
 
   it.each([
     ['l’effet d’une station', stationsSchema, stationsJson, 'passive'],
+    ['la sortie d’un État', etatsSchema, etatsJson, 'aLaSortie'],
     ['les Éclats d’une table de coque', tablesDeCoqueSchema, tablesDeCoqueJson, 'shrapnelHit'],
   ] as const)('%s', (_cas, schema, doc, champ) => {
     const avec = (amount: unknown) => fautes(schema, [{ ...doc[0], [champ]: [{ op: 'heal', amount }] }]);
