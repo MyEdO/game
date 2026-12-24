@@ -17,9 +17,9 @@ import type { ProfilDeCompagnie, RecrueDeCarriere, RecrueDuProfil } from './prof
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { niveauDeLEngagement, type HerosEngage } from './creation/engagement';
 import { tirerLaBourse } from './creation/vueDeLaCreation';
-import type { Combatant } from '../engine/types';
 import { hashSeed } from '../engine/dice';
-import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, membreParId, videeParLaMort } from './compagnies';
+import { carriereDeLaRecrue, leveUneRecrue, recruesManquantes, vivantsDe } from './besoinsDeCompagnie';
+import { avecLaCompagnie, compagnieParId, effectifDeLaCompagnie, membreParId } from './compagnies';
 import { jouerPourLIA } from './cascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -40,7 +40,6 @@ import {
 import { magieMineureOuverte } from '../engine/grimoire';
 import { talentMaxReached } from '../engine/careerSlots';
 import { planDe } from './monde/planDuNiveau';
-import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { hommesAMobiliser, mobiliser, mobiliserLaTroupe } from './garde';
@@ -51,29 +50,6 @@ const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTie
 /** Un geste du pilote au nom de l'acteur `acteurId`, qui ne tient que les verbes du joueur ; rend son refus, sinon
  *  `null` (`jouerPourLIA`). */
 type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void) => RaisonDuRefus | null;
-
-/** La carrière que joue la recrue `r` sous l'édition de `cat` (`carriereSousLEdition`), que l'ouverture a admise
- *  (`refusDuProfil`). #1816 */
-const carriereDeLaRecrue = (r: Pick<RecrueDeCarriere<Livre>, 'carriere'>, cat: Catalogue): string => carriereSousLEdition(r.carriere, cat) ?? r.carriere;
-
-/** Ce qui apparie un membre à la recrue `r` : la carrière d'une recrue de la création (`carriereDeLaRecrue`), la créature
- *  d'une recrue de la donnée (`Combatant.creatureId`). MyEdO/game#5958 */
-const appariement = (r: RecrueDuProfil<Livre>, cat: Catalogue): ((h: Combatant) => boolean) =>
-  'fiche' in r ? (h) => h.creatureId === r.fiche.ref : (h) => h.career === carriereDeLaRecrue(r, cat);
-
-/** Les recrues du profil `p` qui manquent à l'effectif vivant `vivants`, dans leur ordre : celles qu'aucun membre ne
- *  couvre, chaque membre vivant couvrant une recrue qui l'apparie (`appariement`) ; aucune si l'effectif est complet.
- *  MyEdO/game#5958 */
-function recruesManquantes(p: ProfilDeCompagnie<Livre>, vivants: readonly Combatant[], cat: Catalogue): RecrueDuProfil<Livre>[] {
-  if (vivants.length >= p.effectif) return [];
-  const libres = [...vivants];
-  return p.recrues.filter((r) => {
-    const i = libres.findIndex(appariement(r, cat));
-    if (i < 0) return true;
-    libres.splice(i, 1);
-    return false;
-  });
-}
 
 /** Une recrue de la création, sans dire ce qui la porte : un budget, ou le niveau de carrière où elle entre. */
 type RecrueAuNiveau = Omit<RecrueDeCarriere<Livre>, 'budget'>;
@@ -137,9 +113,6 @@ function engagerLaRecrue(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagni
   return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie)) === null;
 }
 
-/** Les membres vivants de la compagnie `compagnie` sur `s`. */
-const vivantsDe = (s: Jeu, compagnie: IdDeCompagnie): Combatant[] => effectifDeLaCompagnie(s, compagnie).filter((h) => !h.dead);
-
 /** Engage à la compagnie de départ `compagnie`, à sa pose, toutes les recrues manquantes de son profil `p`
  *  (`recruesManquantes`), dans l'ordre du profil, chacune par `engagerLaRecrue` sous le marqueur `pose`
  *  (`poserLesCompagniesDeDepart`), tant que son lieu a des hommes à lui donner (`hommesAMobiliser`, `mobiliser`), puis
@@ -161,18 +134,6 @@ export function engagerLEffectifDeDepart(get: Get, set: Set, compagnie: IdDeComp
   for (const r of manquantes()) engager(r, 'pose');
   for (let n = 1; manquantes().some((r) => engager(r, `pose/${n}`)); n++);
   if (p.troupe !== undefined) mobiliserLaTroupe(get, set, compagnie, p.troupe);
-}
-
-/** La compagnie `compagnie` lève-t-elle une recrue sur `s` : pas si la mort l'a vidée (`videeParLaMort`) ; une compagnie
- *  d'une faction posée sur la carte (à un lieu, ou en marche par un trajet du tour) seulement à un lieu de sa faction
- *  (`estUnLieuDeSaFaction`) qui a un homme à lui donner (`hommesAMobiliser`) ; toute autre, toujours. MyEdO/game#5959 ;
- *  MyEdO/game#7672 */
-function leveUneRecrue(s: ReturnType<Get>, compagnie: IdDeCompagnie): boolean {
-  if (videeParLaMort(s, compagnie)) return false;
-  const c = compagnieParId(s, compagnie)!;
-  if (c.faction === undefined) return true;
-  if (!c.position) return !s.tourDeCampagne?.trajets[compagnie];
-  return estUnLieuDeSaFaction(s, c, c.position.lieu) && hommesAMobiliser(s, c) > 0;
 }
 
 /** Le pilote de la compagnie `compagnie` sous le profil `p`, à son tour daté `tour` : s'il lève une recrue

@@ -287,6 +287,10 @@ export interface ChoixDesFenetres {
     rejoindre: IdDeCompagnie;
     /** L'affiche d'une compagnie à laquelle le groupe répond (`repondreALAffiche`). MyEdO/game#5602 */
     engager: IdDAffiche;
+    /** L'affiche que propose une compagnie au groupe, déclinée (`declinerLaProposition`). MyEdO/game#7781 */
+    refuser: IdDAffiche;
+    /** Le groupe se dit prêt à partir à gages, ou ne l'est plus (`seDirePret`). MyEdO/game#7781 */
+    offrir: boolean;
     /** La compagnie que le groupe quitte (`quitterLaCompagnie`). */
     quitter: IdDeCompagnie;
   };
@@ -388,7 +392,7 @@ export const CHOIX_DES_FENETRES = {
   port: marche,
   marcheDeTerre: marche,
   preparatifs: { acheter: figeParLeMonde, epargne: reprenableParLeMonde, poste: reprenableParLeMonde, engager: figeParLeMonde, paie: reprenableParLeMonde, epingler: reprenableParLeMonde },
-  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, engager: reprenableParLeMonde, quitter: reprenableParLeMonde },
+  ecranDuLieu: { entrer: clotParLeMonde, jouer: reprenableParLeMonde, rejoindre: reprenableParLeMonde, engager: reprenableParLeMonde, refuser: reprenableParLeMonde, offrir: reprenableParLeMonde, quitter: reprenableParLeMonde },
   creation: { jouer: reprenable, renommer: reprenable },
 } as const satisfies { [F in FenetreAChoix]: { [A in AxeDe<F>]: DeclarationDuChoix } };
 

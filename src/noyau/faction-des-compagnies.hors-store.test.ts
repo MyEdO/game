@@ -57,7 +57,7 @@ const heros = (id: string) => placeDuHeros(g(), id)!.heros;
 /** Le groupe d'un jeu à réserve, au bourg : `b1` engagé, `b2` en réserve de la compagnie du groupe, `c1` en réserve des
  *  candidats. */
 function ouvrir(): void {
-  banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLaConfrerie(), etat: { tailleDuGroupe: 1, tientUneReserve: true } });
+  banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLaConfrerie(), etat: { tailleDuGroupe: 1 } });
   banc.setState({ worldMap: carte(), ...avecLaPosition(g(), { lieu: BOURG }) });
   ({ bande, candidats } = deuxCompagnies(g));
   g().recruterLeHeros(engage('b1'));

@@ -69,17 +69,18 @@ const PROFILS_DE_LA_VILLE: ProfilsDeCompagnie = {
  *  soldats à sa tête et trente, cent ou deux cents en nombre (`troupe`), pris à une garnison qui en compte deux cents au plus, trois à quatre
  *  cents, ou mille (`MapPlace.effectif` ; BI, « La province d'Ubersreik », table des garnisons) ; les veneurs du graf Steirlich, qui chassent les bandits sur ses terres (BI, « Les Duchés de Grauwerk et
  *  de Karstadt ») ; un bélier au régiment et à la forte troupe ; le convoi de la Guilde des Marchands (BI, « La Guilde des
- *  Marchands »), un marchand à quarante couronnes, un muletier et deux gardes, sur un chariot léger. Valeur d'adaptation
+ *  Marchands »), un marchand à quarante couronnes, un muletier et deux gardes, sur un chariot léger ; chacun prend en plus
+ *  un homme de son métier qui se présente, le convoi un garde et un soldat (MyEdO/game#7781). Valeur d'adaptation
  *  MyEdO/game#7553, MyEdO/game#7632, MyEdO/game#7625, MyEdO/game#7672 */
 const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
-  'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier'), PORTEE.route),
-  troupe: { ...profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief), troupe: 30 },
-  'forte-troupe': { ...profil(GARDIEN, recrues(8, 'soldat'), PORTEE.fief), troupe: 100, engins: ['belier-ade2'] },
-  regiment: { ...profil(GARDIEN, recrues(12, 'soldat'), PORTEE.fief), troupe: 200, engins: ['belier-ade2'] },
-  veneurs: profil(CHASSEUR, [...recrues(3, 'garde-chasse'), ...recrues(2, 'soldat')], PORTEE.route),
-  brigands: profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')], PORTEE.route),
+  'patrouille-routiere': { ...profil(GARDIEN, recrues(4, 'patrouilleur-routier'), PORTEE.route), accueille: ['patrouilleur-routier'] },
+  troupe: { ...profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief), troupe: 30, accueille: ['soldat'] },
+  'forte-troupe': { ...profil(GARDIEN, recrues(8, 'soldat'), PORTEE.fief), troupe: 100, engins: ['belier-ade2'], accueille: ['soldat'] },
+  regiment: { ...profil(GARDIEN, recrues(12, 'soldat'), PORTEE.fief), troupe: 200, engins: ['belier-ade2'], accueille: ['soldat'] },
+  veneurs: { ...profil(CHASSEUR, [...recrues(3, 'garde-chasse'), ...recrues(2, 'soldat')], PORTEE.route), accueille: ['garde-chasse'] },
+  brigands: { ...profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')], PORTEE.route), accueille: ['hors-la-loi'] },
   gobelins: profil(CHASSEUR, creatures(6, 'gobelin-des-forets'), PORTEE.route),
-  'convoi-de-la-guilde': { ...profil({ commercer: 1 }, [...recrues(1, 'marchand', 40), ...recrues(1, 'muletier'), ...recrues(2, 'soldat')], PORTEE.route), vehicules: ['chariot-leger'] },
+  'convoi-de-la-guilde': { ...profil({ commercer: 1 }, [...recrues(1, 'marchand', 40), ...recrues(1, 'muletier'), ...recrues(2, 'soldat')], PORTEE.route), vehicules: ['chariot-leger'], accueille: ['garde', 'soldat'] },
   harde: profil(GARDIEN, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')], PORTEE.fief),
 };
 
@@ -146,7 +147,6 @@ export const contenu: ContenuDUnJeu = {
   formatDuContenu: null,
   successionDuPatron: null,
   offreLesPretires: true,
-  tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
   composition: { regles: { 'cout-de-la-guerre': true } },

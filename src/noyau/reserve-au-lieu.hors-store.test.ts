@@ -162,7 +162,7 @@ const sceneDuRelais = () => sceneDeTest('scene-du-relais', [SOEUR]);
 /** Un banc d'un jeu qui tient une réserve, sur la carte `carte`, dont le groupe engagé est `party`, la compagnie du
  *  groupe tenant en réserve `reserve`, à la minute 0. */
 function bancALaReserve(party: Combatant[], reserve: Combatant[], carte = carteDeTest()): Banc {
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const [c] = banc.getState().compagnies;
   banc.setState({
     party, gameTime: 0, lastUpkeepDay: 0, derniereAubeDeLaReserve: -1, pendingCascade: null, worldMap: carte,
@@ -683,7 +683,7 @@ const PILOTE: ProfilDeCompagnie = { effectif: 1, recrues: [], periode: 10_000_00
 /** Le banc de `bancALaReserve` sous le catalogue `catalogue`, la compagnie du groupe posée au lieu de la suite
  *  (`avecLaPosition`), qui tient en réserve `reserve`. */
 function bancAuLieu(party: Combatant[], reserve: Combatant[], catalogue: Catalogue = CATALOGUE): Banc {
-  const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: true, profilsDeCompagnie: { pilote: PILOTE } } });
+  const banc = ouvrirLeBanc({ catalogue, etat: { profilsDeCompagnie: { pilote: PILOTE } } });
   const [c] = banc.getState().compagnies;
   banc.setState({
     party, gameTime: 0, lastUpkeepDay: 0, derniereAubeDeLaReserve: -1, pendingCascade: null, worldMap: carteDeTest(),

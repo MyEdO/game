@@ -12,7 +12,7 @@ import { garanti } from '../lib/garanti';
 
 /** Le groupe `a1` et la compagnie formée avec `b1`, hors combat. */
 function ouvrir(): Banc {
-  const banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc();
   banc.actions.recruterLeHeros(engage('a1'));
   banc.actions.creerLaCompagnie('Bande');
   banc.actions.recruterLeHeros(engage('b1'), banc.getState().compagnies[banc.getState().compagnies.length - 1].id);

@@ -283,6 +283,10 @@
     ],
     "delits": {
       "id": "delits-de-bandits"
+    },
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -304,6 +308,10 @@
     ],
     "delits": {
       "id": "delits-de-bandits"
+    },
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -410,6 +418,10 @@
     ],
     "delits": {
       "id": "delits-de-gang"
+    },
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -438,6 +450,10 @@
     ],
     "delits": {
       "id": "delits-de-gang"
+    },
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -452,6 +468,10 @@
     },
     "delits": {
       "id": "delits-de-gang"
+    },
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -499,6 +519,10 @@
     ],
     "delits": {
       "id": "delits-de-gang"
+    },
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -582,6 +606,10 @@
     ],
     "delits": {
       "id": "delits-de-bandits"
+    },
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -1095,6 +1123,10 @@
     ],
     "delits": {
       "id": "delits-de-gang"
+    },
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {
@@ -1116,6 +1148,10 @@
     ],
     "delits": {
       "id": "delits-de-gang"
+    },
+    "signes": {
+      "id": "signes-secrets",
+      "spec": "voleur"
     }
   },
   {

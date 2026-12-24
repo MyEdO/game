@@ -22,6 +22,7 @@ import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import {
   BUTS_DE_CAMPAGNE,
+  entreeDeNarration,
   type ButDeCampagne,
   type EntreeDuJournal,
   type FaitDuTour,
@@ -35,14 +36,15 @@ import type { Combatant, EffectSource } from '../engine/types';
 import type { SaveGame } from './persistance/save';
 import type { GameOp } from '../engine/ops';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { PosteDuProfil, ProfilsDeCompagnie } from './profilsDeCompagnie';
+import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
+import { groupeDisponible, metiersAccueillis, postesSansTitulaire, recruesCherchees, valeurAuPoste, type Besoin } from './besoinsDeCompagnie';
 import type { WorldMap } from './worldMap';
 import { aCourtDeVivres, vivresAssuresParmi } from '../engine/provisions';
-import { attitudeEnvers, cranEntre, lieuDeLaFaction, memeTenant, memeVille, noeudDe, noeudsDuLieu, tenantDe } from '../engine/factions';
-import { attitudeSchema, type Attitude } from '../data/schemas/grammaire/faction';
+import { attitudeEnvers, cranEntre, ennemies, lieuDeLaFaction, memeTenant, memeVille, noeudDe, noeudsDuLieu, tenantDe } from '../engine/factions';
+import type { Attitude } from '../data/schemas/grammaire/faction';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
-import { activitesDeVoyage, activityById, travelActivitySpec, type ActivityDef } from '../engine/activities';
+import { activitesDeVoyage, activityById } from '../engine/activities';
 import { maxBy } from '../engine/pick';
 import {
   ciblesDuGrief,
@@ -166,6 +168,7 @@ import {
   candidatsAuPoste,
   engagerLeCandidat,
   gagesOffertsAuPoste,
+  metierDeLAffiche,
   lieuDeRecrutement,
   poserLAffiche,
   sonderLeLieu,
@@ -482,7 +485,7 @@ const preneusesAuLieu = (s: Jeu, lieu: IdDeLieu): Compagnie[] =>
  *  MyEdO/game#6501 ; MyEdO/game#7129 ; MyEdO/game#7191 */
 function hostileAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>, lieu: IdDeLieu): boolean {
   const tenant = tenantDe(s, { lieu });
-  return (tenant !== null && 'faction' in tenant && ennemis({ attitudes: s.attitudes, cat: catalogueDu(s) }, faction, tenant.faction.id))
+  return (tenant !== null && 'faction' in tenant && ennemies({ attitudes: s.attitudes, cat: catalogueDu(s) }, faction, tenant.faction.id))
     || s.compagnies.some((c) => c.position?.lieu === lieu && reclame(s)(faction, c.id));
 }
 
@@ -994,13 +997,12 @@ function previsionsDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, motif 
 }
 
 /** Les postes que le profil de la compagnie `id` juge indispensables à sa marche vers le motif `motif` (`ordres.postes`), que
- *  son chemin ou le site qu'il explore (`activitesDuSite`) demande et que nul de ses membres debout ne tient à la valeur
- *  voulue ; et d'abord ceux de son convoi (`besoinsDuConvoi`), un par personne qui manque. PUR. MyEdO/game#5602 ;
+ *  son chemin ou le site qu'il explore (`activitesDuSite`) demande et que nul n'y tient (`postesSansTitulaire`) ; et d'abord ceux de son convoi (`besoinsDuConvoi`), un par personne qui manque. PUR. MyEdO/game#5602 ;
  *  MyEdO/game#7616 ; MyEdO/game#7625 */
-function postesAPourvoir(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis: IdDeLieu, motif: MotifDeLIA): PosteDuProfil[] {
+function postesAPourvoir(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis: IdDeLieu, motif: MotifDeLIA): Besoin[] {
   const c = compagnieParId(s, id);
   const ordres = c?.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.ordres;
-  const duConvoi = besoinsDuConvoi(s, id).flatMap(({ def, requis, qui }) => Array.from({ length: Math.max(0, requis - qui.length) }, (): PosteDuProfil => ({ poste: def.id })));
+  const duConvoi = besoinsDuConvoi(s, id).flatMap(({ def, requis, qui }) => Array.from({ length: Math.max(0, requis - qui.length) }, (): Besoin => ({ poste: { activite: def.id } })));
   if (!ordres?.postes?.length) return duConvoi;
   const cat = s.catalogue;
   const aFouiller = motif.but === 'explorer' ? placeById(s.worldMap!, motif.cible.lieu) : undefined;
@@ -1008,40 +1010,50 @@ function postesAPourvoir(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis
     ...cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour).flatMap(({ route }) => activitesDeVoyage([profilDeVoyageDeLaRoute(s.worldMap, route.id, cat)], cat)),
     ...(aFouiller ? activitesDuSite(s, aFouiller) : []),
   ].map((def) => [def.id, def] as const));
-  const debout = membresDebout(s, id);
-  return [...duConvoi, ...ordres.postes.filter((voulu) => {
-    const def = demandees.get(voulu.poste);
-    return def !== undefined && !debout.some((h) => tientLePoste(h, def, voulu, cat));
-  })];
+  return [...duConvoi, ...postesSansTitulaire(s, id).filter(({ poste }) => demandees.has(poste.activite))];
 }
 
-/** Le héros `h` tient-il à l'Activité `def` le poste de profil `voulu`, à la valeur voulue ? PUR. MyEdO/game#5602 */
-const tientLePoste = (h: Combatant, def: ActivityDef, { valeur = 0 }: PosteDuProfil, cat: Catalogue): boolean => {
-  const spec = travelActivitySpec(h, def, {}, cat);
-  return spec !== null && !spec.refus && spec.value >= valeur;
-};
-
-/** La compagnie `id` qui part vers le motif `motif` cherche à son lieu `depuis` (`lieuDeRecrutement`) qui tiendrait les postes qui lui manquent
- *  (`postesAPourvoir`) : elle engage à gages le meilleur candidat à la valeur voulue, sa réserve (`ordres.reserve`) gardée
- *  (`engagerLeCandidat`), sinon pose une affiche aux plus hauts gages qu'elle peut payer ; rend si elle l'attend, un tour
- *  au plus. EDO 01 l.204-218 ; valeur maison MyEdO/game#5602 */
-function recruterPourLaRoute(get: Get, set: Set, id: IdDeCompagnie, depuis: IdDeLieu, motif: MotifDeLIA): boolean {
+/** La compagnie `id` cherche à son lieu `depuis` (`lieuDeRecrutement`) ce qui lui manque : qui tiendrait les postes de sa
+ *  route vers le motif `route` (`postesAPourvoir`), puis un homme de métier par tour pour ses rangs, quand elle ne le lève pas chez elle
+ *  (`recruesCherchees`). Elle propose d'abord le besoin au groupe qui s'est dit prêt et y répond (`groupeDisponible`), comme les métiers qu'elle
+ *  prend en plus sans les chercher (`metiersAccueillis`) ; sinon elle
+ *  engage à gages le meilleur candidat à la valeur voulue, sa réserve (`ordres.reserve`) gardée (`engagerLeCandidat`), sinon pose
+ *  une affiche aux plus hauts gages qu'elle peut payer ; rend si elle attend une réponse, un tour au plus. EDO 01 l.204-218 ;
+ *  valeur maison MyEdO/game#5602 ; MyEdO/game#7781 */
+function recruter(get: Get, set: Set, id: IdDeCompagnie, depuis: IdDeLieu, route?: MotifDeLIA): boolean {
   const lieu = lieuDeRecrutement(get(), depuis);
   if (lieu === undefined) return false;
   let attend = false;
   const reserve = get().profilsDeCompagnie[compagnieParId(get(), id)!.pilotage!.profil]?.ordres?.reserve ?? 0;
   const paie = (gages: number) => refusDuMontant(get(), fromBrass(gages + reserve), cotisationDeLaCompagnie(get(), id)) === null;
-  for (const { poste, valeur = 0 } of postesAPourvoir(get(), id, depuis, motif)) {
-    sonderLeLieu(get, set, lieu, poste);
+  const besoins: (Besoin & { vers?: IdDeLieu; enPlus?: true })[] = [
+    ...(route ? postesAPourvoir(get(), id, depuis, route).map((b) => ({ ...b, vers: route.cible.lieu })) : []),
+    ...recruesCherchees(get(), id).slice(0, 1),
+    ...metiersAccueillis(get(), id).map((b) => ({ ...b, enPlus: true as const })),
+  ];
+  for (const { enPlus, ...b } of besoins) {
     const s = get();
-    const candidat = maxBy(candidatsAuPoste(s, id, lieu, poste).map((c) => candidatEnVue(s, id, c))
+    const { poste, valeur = 0 } = b;
+    const affiche = afficheDe(s, id, lieu, poste);
+    const recente = affiche !== undefined && dayIndex(s.gameTime) - affiche.pose < joursDuTour(s);
+    const gages = gagesOffertsAuPoste(poste, s.catalogue).filter(paie).pop();
+    const poser = (propose?: IdDeCompagnie) => poserLAffiche(set, { compagnie: id, lieu, ...b, gages: garanti(gages, id, 'gages offerts'), ...(propose !== undefined && { propose }) });
+    if (gages !== undefined && !affiche?.declinee && (!affiche?.propose || recente) && groupeDisponible(s, id, lieu, b)) {
+      if (!affiche?.propose) {
+        poser(s.compagnieDuGroupe);
+        get().ecrireAuJournal(entreeDeNarration(t('recrutement.propose', { compagnie: designeLaCompagnie(s, id).nom, metier: metierDeLAffiche(poste, gages, s.catalogue), lieu: designeLeLieu(s.worldMap, lieu).nom })));
+      }
+      attend = true;
+      continue;
+    }
+    if (enPlus) continue;
+    sonderLeLieu(get, set, lieu, poste);
+    const candidat = maxBy(candidatsAuPoste(get(), id, lieu, poste).map((c) => candidatEnVue(get(), id, c))
       .filter((c) => c.refus === null && c.valeur >= valeur && paie(toBrass(c.gages))), (c) => c.valeur)?.item;
     if (candidat && engagerLeCandidat(get, set, candidat.id, id)) continue;
-    const affiche = afficheDe(s, id, lieu, poste);
-    const gages = gagesOffertsAuPoste(poste, s.catalogue).filter(paie).pop();
     if (!affiche && gages === undefined) continue;
-    if (!affiche) poserLAffiche(set, { compagnie: id, lieu, poste, vers: motif.cible.lieu, gages: gages! });
-    attend ||= !affiche || dayIndex(s.gameTime) - affiche.pose < joursDuTour(s);
+    if (!affiche) poser();
+    attend ||= !affiche || recente;
   }
   return attend;
 }
@@ -1216,11 +1228,6 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
 }
 
 const memeLieu = (a: RefDeLieu, b: RefDeLieu): boolean => cleDuNoeud(a) === cleDuNoeud(b);
-
-/** Les factions `a` et `b` sont-elles ennemies dans le monde `monde`, quel que soit l'endroit : leur cran (`cranEntre`)
- *  est `hostile` ou plus grave. Lu pour le tenant d'un lieu (`hostileAuLieu`). PUR. MyEdO/game#5958 ; MyEdO/game#7191 */
-const ennemis = (monde: Parameters<typeof cranEntre>[0], a: Id<'faction'>, b: Id<'faction'>): boolean =>
-  attitudeSchema.options.indexOf(cranEntre(monde, a, b)) >= attitudeSchema.options.indexOf('hostile');
 
 /** Les parties `a` et `b` (une compagnie, ou la seule faction d'une compagnie à venir) se battent-elles à l'endroit `ou`
  *  du monde `s` : la faction de l'une réclame un objet à l'autre (`reclame`), même sans faction ; un
@@ -1593,10 +1600,8 @@ function seSeparerDesBras(get: Get, set: Set, id: IdDeCompagnie, lieu: IdDeLieu)
   const siens = () => effectifDeLaCompagnie(get(), id).filter((h) => !h.dead && h.gages?.detacheDe === undefined);
   const charge = (s: Jeu & CatalogueDeLaPartie) => cargaisonDe(s, id)?.enc ?? 0;
   const manquants = (s: Jeu & CatalogueDeLaPartie) => besoinsDuConvoi(s, id).reduce((n, { requis, qui }) => n + Math.max(0, requis - qui.length), 0);
-  const tenus = (s: Jeu & CatalogueDeLaPartie) => (ordres?.postes ?? []).filter((voulu) => {
-    const def = garanti(entreeDe('activities', voulu.poste, s.catalogue), voulu.poste, 'Activité du poste');
-    return membresDebout(s, id).some((h) => tientLePoste(h, def, voulu, s.catalogue));
-  }).length;
+  const tenus = (s: Jeu & CatalogueDeLaPartie) => (ordres?.postes ?? []).filter(({ poste, valeur }) =>
+    membresDebout(s, id).some((h) => valeurAuPoste(h, { poste: { activite: poste }, valeur }, s.catalogue) !== null)).length;
   for (const { id: heros, gages, items } of siens().reverse()) {
     if (siens().length <= effectif) return;
     if (!gages || items?.some((i) => i.grief)) continue;
@@ -1606,8 +1611,8 @@ function seSeparerDesBras(get: Get, set: Set, id: IdDeCompagnie, lieu: IdDeLieu)
   }
 }
 
-/** La compagnie `id` donne son ordre (`donnerLesOrdresDeLIA`), ses bras en trop congédiés (`seSeparerDesBras`), tenir tant qu'elle attend qui tiendrait un poste de sa route
- *  (`recruterPourLaRoute`) ; vrai quand il l'a menée ailleurs dans sa ville : elle en
+/** La compagnie `id` donne son ordre (`donnerLesOrdresDeLIA`), ses bras en trop congédiés (`seSeparerDesBras`), tenir au lieu de partir tant qu'elle attend une réponse
+ *  (`recruter`), sans recruter au repli ; vrai quand il l'a menée ailleurs dans sa ville : elle en
  *  attend un autre. `quittes` : les lieux qu'elle y a quittés, où elle ne retourne pas ce tour-ci. */
 function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeLieu[]): boolean {
   const s = get();
@@ -1618,8 +1623,9 @@ function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeL
   if (refusDOrdonner(s, id, prevu) !== null) return false;
   const { lieu } = garanti(compagnie.position, id, 'lieu de la compagnie ordonnée');
   seSeparerDesBras(get, set, id, lieu);
-  const attend = prevu.verbe === 'deplacer' && motif !== undefined && motif.but !== 'replier' && recruterPourLaRoute(get, set, id, lieu, motif);
-  const ordre = attend ? TENIR : prevu;
+  const marche = prevu.verbe === 'deplacer';
+  const attend = motif?.but !== 'replier' && recruter(get, set, id, lieu, marche ? motif : undefined);
+  const ordre = attend && marche ? TENIR : prevu;
   if (get() !== s && refusDOrdonner(get(), id, ordre) !== null) return false;
   set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => {
     const { motif: _garde, expedition, ...pilotage } = c.pilotage!;

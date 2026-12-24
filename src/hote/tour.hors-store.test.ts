@@ -399,7 +399,7 @@ describe('le rendu du rapport au monde, sans ses fenêtres (MyEdO/game#7230)', (
 const { ordres: _ordres, ...TENEURS } = CONQUERANTS;
 /** Le jeu de la rencontre du groupe : un groupe engagé d'un héros, une réserve, les teneurs et la bête de fixture. */
 const JEU_DU_GROUPE: JeuOuvert<Livre> = {
-  ...JEU, tailleDuGroupe: 1, tientUneReserve: true, profilsDeCompagnie: { conquerants: CONQUERANTS, teneurs: TENEURS },
+  ...JEU, tailleDuGroupe: 1, profilsDeCompagnie: { conquerants: CONQUERANTS, teneurs: TENEURS },
   composition: { regles: {}, livre: LIVRE_DE_LA_BETE },
 };
 

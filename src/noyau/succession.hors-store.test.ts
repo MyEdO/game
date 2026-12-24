@@ -37,7 +37,7 @@ describe('succession de Destinée', () => {
   });
 
   it('la réserve garde le droit ouvert jusqu’au premier engagement, même après chargement', () => {
-    const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 1, tientUneReserve: true } });
+    const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 1 } });
     const { actions, getState } = banc;
     actions.recruterLeHeros(engage('temoin'));
     actions.lancerLaScene(testScene());
@@ -49,7 +49,7 @@ describe('succession de Destinée', () => {
     expect(avant.fate).toBe(getState().party[0].fate);
     expect(getState().succession.droits).toEqual([droit]);
     chargerSurLeBanc(banc, sauverLeBanc(banc));
-    banc.setState({ tailleDuGroupe: 1, tientUneReserve: true });
+    banc.setState({ tailleDuGroupe: 1 });
     actions.mettreEnReserve('temoin');
     actions.engagerLeHeros('reserviste');
     const attribue = (avant.fate ?? 0) + 1;
@@ -58,7 +58,7 @@ describe('succession de Destinée', () => {
 
     actions.mettreEnReserve('reserviste');
     chargerSurLeBanc(banc, sauverLeBanc(banc));
-    banc.setState({ tailleDuGroupe: 1, tientUneReserve: true });
+    banc.setState({ tailleDuGroupe: 1 });
     actions.engagerLeHeros('reserviste');
     expect(getState().party[0]).toMatchObject({ id: 'reserviste', fate: attribue });
     expect(getState().succession.droits).toEqual([{ ...droit, successeurId: 'reserviste' }]);
@@ -93,7 +93,6 @@ describe('succession de Destinée', () => {
     const droit = { don: 'destin' as const, participantId: 1, sortantId: 'defunt' };
     const banc = ouvrirLeBanc({ etat: {
       tailleDuGroupe: 1,
-      tientUneReserve: true,
       net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Anna' }, slots: [0] },
       participantsDeCampagne: [{ id: 1, nom: 'Anna' }],
       succession: { titulaireParHeros: { defunt: 1 }, droits: [droit] },

@@ -137,7 +137,7 @@ export {
  *  au-delà du minimum qu'exige une partie, aucun contenu de projet, sa composition sans règle maison, les peuples du
  *  bestiaire jouables (`creation-peuples-du-bestiaire`) pour les créer façon PJ. MyEdO/game#5706, MyEdO/game#6606 */
 const JEU_DE_L_ATELIER = {
-  tailleDuGroupe: 1, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
+  tailleDuGroupe: 1, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
   composition: { regles: { 'creation-peuples-du-bestiaire': true } },
 } as const satisfies JeuOuvert;
 /** Le catalogue de l'atelier, lu à l'appel sur la bibliothèque vivante (`composerLeJeu`, mémoïsé). #6006 */

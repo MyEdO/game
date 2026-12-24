@@ -272,7 +272,7 @@ describe('(C) le REFUS est un canal LOCAL — et ne se tait jamais', () => {
     refuserGeste(get, banc.setState, { motif: 'groupeVide' });
     const second = get().refus!;
     banc.setState({ ...resetFields('combatStart') }); // un combat neuf remet le refus à zéro, sa minuterie reste en vol
-    refuserGeste(get, banc.setState, { motif: 'sansReserve' });
+    refuserGeste(get, banc.setState, { motif: 'compagnieHorsDeLaPartie' });
     refuserGeste(get, banc.setState, { motif: 'sansFormat' }); // même nonce que `second`
     eteindreRefus(get, banc.setState, second);
     expect(get().refus?.raison, 'la minuterie d’un refus remplacé a éteint le refus neuf').toEqual({ motif: 'sansFormat' });

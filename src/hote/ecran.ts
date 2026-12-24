@@ -919,18 +919,24 @@ function domaineSurPlace(etat: Jeu): Entite[] {
   }];
 }
 
-/** Le titre d'une affiche de recrutement, et son annonce. EDO 01 l.204-218 */
-const titreDeLAffiche = ({ metier }: AfficheEnVue): string => t('ecran.preparatifs.onRecherche', { metier });
-const annonceDeLAffiche = ({ vers, parJour, contact, lieu }: AfficheEnVue): string => t('ecran.preparatifs.annonce', { vers, montant: formatMoney(parJour), contact, lieu });
+/** Le titre d'une affiche de recrutement, et son annonce ; dite par des Signes secrets, leur nom, et trois mots au plus.
+ *  EDO 01 l.204-218 ; LDB 09 l.502 */
+const titreDeLAffiche = ({ metier, signes, proposee }: AfficheEnVue): string => (signes !== null && !proposee ? signes : t('ecran.preparatifs.onRecherche', { metier }));
+const annonceDeLAffiche = ({ metier, vers, parJour, contact, lieu, signes, proposee }: AfficheEnVue): string => {
+  if (signes !== null && !proposee) return t('ecran.preparatifs.signe', { metier, lieu });
+  const annonce = { montant: formatMoney(parJour), contact, lieu };
+  return vers === null ? t('ecran.preparatifs.annonceDesRangs', annonce) : t('ecran.preparatifs.annonce', { vers, ...annonce });
+};
 
 /** Le geste `g` d'un service : une offre qui engage le groupe en entité `offre/<id>`, nommée par son libellé, ce qu'elle
  *  engage (le récit, le poseur, le montant et le délai de l'objectif) puis le bouton `prendre`,
  *  fermé par sa raison, la forme d'une annonce du carnet (`carnet`, `hotes/kit/carnet.ts`) ; l'affiche d'une compagnie qui
- *  recrute, sous la même forme, son annonce en récit (`annonceDeLAffiche`) ; tout autre geste, son
+ *  recrute, sous la même forme, son annonce en récit (`annonceDeLAffiche`), et `decliner` quand elle la propose au groupe ; tout autre geste, son
  *  bouton. MyEdO/game#7024 ; MyEdO/game#7025 */
 function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
   const refus = humanizeRefus(g.refus, cat);
-  if (g.affiche) return entite(`offre/${g.id}`, titreDeLAffiche(g.affiche), [ligne('recit', annonceDeLAffiche(g.affiche)), boutonDeGeste('prendre', g.libelle, g.geste, refus)]);
+  if (g.affiche) return entite(`offre/${g.id}`, titreDeLAffiche(g.affiche), [ligne('recit', annonceDeLAffiche(g.affiche)), boutonDeGeste('prendre', g.libelle, g.geste, refus),
+    ...(g.decliner ? [boutonDeGeste('decliner', g.decliner.libelle, g.decliner.geste, null)] : [])]);
   const e = g.engage;
   if (!e) return boutonDeGeste(g.id, g.libelle, g.geste, refus);
   const engage = [

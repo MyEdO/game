@@ -100,7 +100,7 @@ const PATROUILLE = { ...CONQUERANTS, ordres: { buts: { chasser: 1 }, portee: 10 
  *  son lieu et ses membres. */
 function ouvrir(worldMap: WorldMap = carteAGeoles(), ...troupes: readonly (readonly ['sevissants' | 'patrouille', string, string, ...string[]])[]): { banc: Banc; ids: IdDeCompagnie[] } {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE, cadence: 'auto', etat: {
-    tientUneReserve: true, tailleDuGroupe: 4, worldMap, profilsDeCompagnie: { sevissants: SEVISSANTS, patrouille: PATROUILLE }, reglageDuTour: { ...REGLAGE, rencontres: 'resumees' }
+    tailleDuGroupe: 4, worldMap, profilsDeCompagnie: { sevissants: SEVISSANTS, patrouille: PATROUILLE }, reglageDuTour: { ...REGLAGE, rencontres: 'resumees' }
   } });
   banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 7420) }));
   const ids = troupes.map(([profil, faction, lieu, ...membres]) => {
@@ -208,7 +208,7 @@ describe('la geôle', () => {
   });
 
   it('du groupe, il quitte les engagés et y revient ; son dernier héros vivant ne se prend qu’au tour de campagne (MyEdO/game#7658)', () => {
-    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true, tailleDuGroupe: 4, worldMap: carteAGeoles() } });
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tailleDuGroupe: 4, worldMap: carteAGeoles() } });
     for (const id of ['g1', 'g2']) banc.getState().recruterLeHeros(engage(id));
     banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position: { lieu: A } } : c)) }));
     const peine: GameOp = { op: 'emprisonner', geole: 'poste', terme: { jours: 1, puis: [LIBERE_AU_TERME] } };
@@ -226,7 +226,7 @@ describe('la geôle', () => {
   });
 
   it('au tour de campagne, un mort engagé et un vivant en geôle ne perdent pas la partie ; le captif mort la perd (MyEdO/game#7658)', () => {
-    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true, tailleDuGroupe: 4, worldMap: carteAGeoles() } });
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tailleDuGroupe: 4, worldMap: carteAGeoles() } });
     for (const id of ['g1', 'g2']) banc.getState().recruterLeHeros(engage(id));
     banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 7658), compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position: { lieu: A } } : c)) }));
     jouer(banc, 'g1', { op: 'emprisonner', geole: 'prison' });

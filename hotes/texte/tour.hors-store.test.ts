@@ -69,7 +69,7 @@ const SCENARIO: TestScenario = {
   construire: () => ({ party: [heros('meneur', 40, [])], scene: sceneDu(A), extraScenes: [sceneDu(B), sceneDu('route')], worldMap: carte() }),
 };
 /** Ce que le jeu déclare : une réserve, le profil des conquérants et le réglage du tour. */
-const JEU = { tientUneReserve: true, profilsDeCompagnie: { conquerants: CONQUERANTS }, reglageDuTour: REGLAGE } satisfies Partial<JeuOuvert>;
+const JEU = { profilsDeCompagnie: { conquerants: CONQUERANTS }, reglageDuTour: REGLAGE } satisfies Partial<JeuOuvert>;
 const CONTENU = { ...contenuDuCommun, scenarios: [SCENARIO], ...JEU } satisfies ContenuDUnJeu;
 const CATALOGUE = catalogueDeLaPartie(CONTENU.scenarios);
 

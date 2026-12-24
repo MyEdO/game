@@ -119,16 +119,17 @@ const CONTRAT_DE_BRUNNER = 20 * 240;
  *  de 4, chasseurs de primes à deux, Brunner seul (DSLF 105 l.21), chacun aux membres que la source de sa faction cite (`src/data/factions.json`) ; le
  *  recherché, seul, se terre, sans but ; l'équipe du gang d'un héros, qui ne quitte pas sa
  *  ville, ou de sa bande, à deux, vit de ses délits
- *  (MyEdO/game#7728). Valeur d'adaptation MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#7467 */
+ *  (MyEdO/game#7728) ; un homme de métier qui se présente entre en plus aux patrouilles, à la troupe, chez les répurgateurs,
+ *  les brigands et les pirates (MyEdO/game#7781). Valeur d'adaptation MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#7467 */
 const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
-  'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier')),
-  'patrouille-fluviale': profil(GARDIEN, recrues(4, 'patrouilleur-fluvial')),
-  troupe: profil(GARDIEN, recrues(5, 'soldat')),
-  repurgateurs: profil(TRAQUEUR, [...recrues(2, 'repurgateur'), ...recrues(2, 'soldat')]),
+  'patrouille-routiere': { ...profil(GARDIEN, recrues(4, 'patrouilleur-routier')), accueille: ['patrouilleur-routier'] },
+  'patrouille-fluviale': { ...profil(GARDIEN, recrues(4, 'patrouilleur-fluvial')), accueille: ['patrouilleur-fluvial'] },
+  troupe: { ...profil(GARDIEN, recrues(5, 'soldat')), accueille: ['soldat'] },
+  repurgateurs: { ...profil(TRAQUEUR, [...recrues(2, 'repurgateur'), ...recrues(2, 'soldat')]), accueille: ['soldat', 'garde'] },
   harde: profil(PILLARD, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')]),
   mutants: profil(PILLARD, creatures(4, 'mutant')),
-  brigands: profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')]),
-  pirates: profil(PILLARD, [...creatures(3, 'pirate-fluvial'), ...recrues(1, 'contrebandier')]),
+  brigands: { ...profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')]), accueille: ['hors-la-loi'] },
+  pirates: { ...profil(PILLARD, [...creatures(3, 'pirate-fluvial'), ...recrues(1, 'contrebandier')]), accueille: ['contrebandier'] },
   gobelins: profil(PILLARD, creatures(6, 'gobelin-des-forets')),
   'cellule-de-culte': profil(CULTE, [...recrues(1, 'magus-du-culte-de-tzeentch'), ...recrues(1, 'garde'), ...recrues(1, 'soldat'), ...recrues(1, 'eclaireur')]),
   'cercle-de-la-couronne-rouge': profil(CULTE, [...recrues(1, 'guerrier-de-tzeentch'), ...recrues(1, 'eclaireur'), ...creatures(2, 'mutant')]),
@@ -189,7 +190,6 @@ export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   formatDuContenu: null,
   successionDuPatron: null,
   offreLesPretires: true,
-  tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
   composition: { regles: { 'cout-de-la-guerre': true }, modifications: MODIFICATIONS, livre: LIVRE },

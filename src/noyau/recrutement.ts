@@ -1,5 +1,5 @@
 /**
- * LE RECRUTEMENT POUR LA ROUTE (MyEdO/game#5602) : à qui manque un poste de son trajet, un lieu à auberge ou à tableau
+ * LE RECRUTEMENT (MyEdO/game#5602, MyEdO/game#7781) : à qui manque un poste de son trajet ou un homme de ses rangs, un lieu à auberge ou à tableau
  * d'annonces offre des candidats, ceux qui s'y trouvent cette semaine (`sonderLeLieu`) et ceux qu'une affiche attire
  * (`suivreLesAffiches`), que la compagnie engage à gages (`engagerLeCandidat`). Le joueur et l'IA y passent par les mêmes
  * portes. EDO 01 l.204-218 ; LDB 75 l.5
@@ -18,6 +18,7 @@ import type { Combatant } from '../engine/types';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer, premierNiveau } from '../data/schemas/catalogue/porteurs';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -27,6 +28,7 @@ import { cotisationQuiPaieLeHeros, refusDuMontant } from './bourseFlow';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import { herosDeLEngagement, type HerosEngage } from './creation/engagement';
+import { cleDuPosteARecruter, type Besoin, type PosteARecruter } from './besoinsDeCompagnie';
 import type { IdDeCandidat, IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -36,19 +38,20 @@ import { recruterLeHeros, refusDeRecruter } from './partyFlow';
 import { engagementDeLaRecrue } from './piloteDesCompagnies';
 import { designeLeLieu, villeDuLieu } from './worldMap';
 
-type Poste = ActivityDef['id'];
-
 /** Quelqu'un prêt à partir du lieu `lieu` pour y tenir le poste `poste`, jusqu'au jour `jusqua` : le héros qu'il sera ;
  *  `affiche` : la compagnie dont l'affiche l'amène, `promis` : les gages qu'elle annonce, en sous de cuivre par semaine ; `engage` : il l'est déjà. */
-export interface CandidatALaRoute { id: IdDeCandidat; lieu: IdDeLieu; poste: Poste; engagement: HerosEngage; jusqua: number; affiche?: IdDeCompagnie; promis?: number; engage?: true }
+export interface CandidatALaRoute { id: IdDeCandidat; lieu: IdDeLieu; poste: PosteARecruter; engagement: HerosEngage; jusqua: number; affiche?: IdDeCompagnie; promis?: number; engage?: true }
 
-/** Une affiche de recrutement au lieu `lieu` : la compagnie qui cherche, le poste, le lieu où elle va, les gages qu'elle
- *  offre, en sous de cuivre par semaine, le jour de sa pose et le dernier jour où elle a été lue. EDO 01 l.204-218 */
-export interface AfficheDeRecrutement { compagnie: IdDeCompagnie; lieu: IdDeLieu; poste: Poste; vers: IdDeLieu; gages: number; pose: number; lue: number }
+/** Une affiche de recrutement au lieu `lieu` : la compagnie qui cherche, son besoin (`Besoin`), le lieu où elle va (`vers`,
+ *  absent : elle cherche pour ses rangs), les gages qu'elle offre, en sous de cuivre par semaine, le jour de sa pose et le
+ *  dernier jour où elle a été lue ; `propose`, la compagnie disponible (`Compagnie.disponible`) à qui elle le propose, et
+ *  `declinee`, qui a dit non. EDO 01 l.204-218 ; MyEdO/game#7781 */
+export interface AfficheDeRecrutement extends Besoin { compagnie: IdDeCompagnie; lieu: IdDeLieu; vers?: IdDeLieu; gages: number; pose: number; lue: number; propose?: IdDeCompagnie; declinee?: true }
 
-/** Une affiche telle qu'on la lit : le métier qu'elle cherche, où elle mène, ce qu'elle paie par jour, à qui s'adresser et
- *  où. EDO 01 l.204-218 */
-export interface AfficheEnVue { metier: string; vers: string; parJour: Money; contact: string; lieu: string }
+/** Une affiche telle qu'on la lit : le métier qu'elle cherche, où elle mène (`null` : dans ses rangs), ce qu'elle paie par
+ *  jour, à qui s'adresser et où ; `signes`, le nom des Signes secrets qui la disent (`factions.signes`), `null` au grand
+ *  jour ; `proposee` : la compagnie la propose au groupe. EDO 01 l.204-218 ; LDB 09 l.498-516 */
+export interface AfficheEnVue { metier: string; vers: string | null; parJour: Money; contact: string; lieu: string; signes: string | null; proposee: boolean }
 
 /** Un métier qui tient un poste : une carrière, son niveau, et ses gages de la semaine en sous de cuivre. */
 export interface MetierDuPoste { carriere: string; niveau: number; gages: number }
@@ -74,26 +77,36 @@ export const metiersDuPoste = memoParIdentite((cat: Catalogue) => memoParIdentit
   return collectionDuCatalogue('careers', cat).flatMap(({ id }): MetierDuPoste[] => {
     const gain = premierNiveau(id, cat)?.gain;
     if (!gain || !cherchees.some((c) => refCouvre(gain, c)) || carriereSousLEdition(id, cat) !== id || !especesQuiOffrent(vierge, id, cat).length) return [];
-    return levelsForCareer(id, cat).map(({ level, status }) => ({ carriere: id, niveau: level, gages: toBrass(gagesHebdo(status, cat)) })).filter(({ gages }) => gages > 0);
+    return niveauxPayes(id, cat);
   }).sort((a, b) => a.gages - b.gages);
 }));
 
-/** Les métiers du poste `poste` au plus haut niveau que rencontre un recruteur (`NIVEAU_DES_CANDIDATS`). */
-const metiersEnRoute = (poste: Poste, cat: Catalogue): MetierDuPoste[] => metiersDuPoste(cat)(activiteDuPoste(poste, cat)).filter(({ niveau }) => niveau <= NIVEAU_DES_CANDIDATS);
+/** Les niveaux de la carrière `carriere` que son Statut paie. LDB 75 l.5 */
+const niveauxPayes = (carriere: string, cat: Catalogue): MetierDuPoste[] =>
+  levelsForCareer(carriere, cat).map(({ level, status }) => ({ carriere, niveau: level, gages: toBrass(gagesHebdo(status, cat)) })).filter(({ gages }) => gages > 0);
+
+/** Les métiers du poste `poste`, du moins au plus payé, au plus haut niveau que rencontre un recruteur
+ *  (`NIVEAU_DES_CANDIDATS`) : ceux qui tiennent son Activité (`metiersDuPoste`), ou celui que cherche la compagnie. */
+const metiersOfferts = (poste: PosteARecruter, cat: Catalogue): readonly MetierDuPoste[] =>
+  ('activite' in poste ? metiersDuPoste(cat)(activiteDuPoste(poste.activite, cat)) : niveauxPayes(poste.carriere, cat)).filter(({ niveau }) => niveau <= NIVEAU_DES_CANDIDATS);
 
 /** Les gages qu'une affiche peut offrir pour le poste `poste`, en sous de cuivre par semaine, du moindre au plus haut : ceux
  *  de ses métiers. */
-export const gagesOffertsAuPoste = (poste: Poste, cat: Catalogue): number[] => [...new Set(metiersEnRoute(poste, cat).map(({ gages }) => gages))];
+export const gagesOffertsAuPoste = (poste: PosteARecruter, cat: Catalogue): number[] => [...new Set(metiersOfferts(poste, cat).map(({ gages }) => gages))];
 
 /** Le métier que nomme l'affiche du poste `poste` à `gages` : la carrière du mieux payé de ceux qu'elle attire. */
-export function metierDeLAffiche(poste: Poste, gages: number, cat: Catalogue): string {
-  const attires = metiersEnRoute(poste, cat).filter((m) => m.gages <= gages);
-  const { carriere } = garanti(attires[attires.length - 1], poste, 'métier de l’affiche');
+export function metierDeLAffiche(poste: PosteARecruter, gages: number, cat: Catalogue): string {
+  const attires = metiersOfferts(poste, cat).filter((m) => m.gages <= gages);
+  const { carriere } = garanti(attires[attires.length - 1], cleDuPosteARecruter(poste), 'métier de l’affiche');
   return garanti(entreeDe('careers', carriere, cat), carriere, 'carrière du métier').label;
 }
 
-/** L'Activité du poste `poste`. */
-const activiteDuPoste = (poste: Poste, cat: Catalogue): ActivityDef => garanti(entreeDe('activities', poste, cat), poste, 'Activité du poste');
+/** L'Activité `id` d'un poste. */
+const activiteDuPoste = (id: ActivityDef['id'], cat: Catalogue): ActivityDef => garanti(entreeDe('activities', id, cat), id, 'Activité du poste');
+
+/** Le nom du poste `poste` : son Activité, ou le métier cherché. */
+const nomDuPoste = (poste: PosteARecruter, cat: Catalogue): string =>
+  ('activite' in poste ? activiteDuPoste(poste.activite, cat) : garanti(entreeDe('careers', poste.carriere, cat), poste.carriere, 'carrière du poste')).label;
 
 /** Où l'on recrute au lieu `lieu` : le premier lieu de sa ville (`memeVille`), lui-même hors d'une ville, qui a une auberge
  *  ou un tableau d'annonces ; `undefined` : nulle part. EDO 01 l.204 ; DSLF 102 l.9 */
@@ -118,30 +131,34 @@ function leverLeCandidat(lire: Get, cle: string, metiers: readonly MetierDuPoste
 const hasard = (s: Pick<Jeu, 'suiteDesBrouillons'>, cle: string, chance: number): boolean => makeRNG(hashSeed(`hasard/${s.suiteDesBrouillons.graine}/${cle}`)).int(1, 100) <= chance;
 
 /** Cherche au lieu de recrutement `lieu` (`lieuDeRecrutement`) qui tiendrait le poste `poste` cette semaine : les mêmes à chaque fois qu'on demande. */
-export function sonderLeLieu(get: Get, set: Set, lieu: IdDeLieu, poste: Poste): void {
+export function sonderLeLieu(get: Get, set: Set, lieu: IdDeLieu, poste: PosteARecruter): void {
   const s = get();
   const cat = s.catalogue;
   const semaine = semainesCompletes(dayIndex(s.gameTime), cat);
-  const metiers = metiersEnRoute(poste, cat);
+  const metiers = metiersOfferts(poste, cat);
   if (!metiers.length) return;
   const jusqua = (semaine + 1) * joursParSemaine(cat);
-  const cles = Array.from({ length: PRETS_AU_LIEU }, (_, k) => `${lieu}/${poste}/${semaine}/${k}`);
+  const cles = Array.from({ length: PRETS_AU_LIEU }, (_, k) => `${lieu}/${cleDuPosteARecruter(poste)}/${semaine}/${k}`);
   const neufs = cles.filter((cle) => !s.candidats.some((c) => c.id === cle) && hasard(s, cle, CHANCE_AU_LIEU)).flatMap((cle) => leverLeCandidat(get, cle, metiers, { lieu, poste, jusqua }));
   if (neufs.length) set((etat: Jeu) => ({ candidats: [...etat.candidats, ...neufs] }));
 }
 
-const memeAffiche = (a: Pick<AfficheDeRecrutement, 'compagnie' | 'lieu' | 'poste'>) => (b: Pick<AfficheDeRecrutement, 'compagnie' | 'lieu' | 'poste'>): boolean => a.compagnie === b.compagnie && a.lieu === b.lieu && a.poste === b.poste;
+const memePoste = (a: PosteARecruter, b: PosteARecruter): boolean => cleDuPosteARecruter(a) === cleDuPosteARecruter(b);
+const memeAffiche = (a: Pick<AfficheDeRecrutement, 'compagnie' | 'lieu' | 'poste'>) => (b: Pick<AfficheDeRecrutement, 'compagnie' | 'lieu' | 'poste'>): boolean => a.compagnie === b.compagnie && a.lieu === b.lieu && memePoste(a.poste, b.poste);
 
 /** L'affiche de la compagnie `compagnie` pour le poste `poste` au lieu `lieu`. */
-export const afficheDe = (s: Pick<Jeu, 'affiches'>, compagnie: IdDeCompagnie, lieu: IdDeLieu, poste: Poste): AfficheDeRecrutement | undefined => s.affiches.find(memeAffiche({ compagnie, lieu, poste }));
+export const afficheDe = (s: Pick<Jeu, 'affiches'>, compagnie: IdDeCompagnie, lieu: IdDeLieu, poste: PosteARecruter): AfficheDeRecrutement | undefined => s.affiches.find(memeAffiche({ compagnie, lieu, poste }));
 
 /** L'affiche `a` telle qu'on la lit : elle nomme le premier membre vivant de sa compagnie, au lieu où elle se tient. PUR. */
-export function afficheEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, a: Pick<AfficheDeRecrutement, 'compagnie' | 'poste' | 'vers' | 'gages'>): AfficheEnVue {
+export function afficheEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, a: Pick<AfficheDeRecrutement, 'compagnie' | 'poste' | 'vers' | 'gages' | 'propose'>): AfficheEnVue {
   const cat = catalogueDu(s);
-  const lieu = compagnieParId(s, a.compagnie)?.position?.lieu;
+  const c = compagnieParId(s, a.compagnie);
+  const lieu = c?.position?.lieu;
+  const signes = entreeDe('factions', c?.faction, cat)?.signes;
   return {
-    metier: metierDeLAffiche(a.poste, a.gages, cat), vers: designeLeLieu(s.worldMap, a.vers).nom, parJour: fromBrass(Math.round(a.gages / joursParSemaine(cat))),
+    metier: metierDeLAffiche(a.poste, a.gages, cat), vers: a.vers === undefined ? null : designeLeLieu(s.worldMap, a.vers).nom, parJour: fromBrass(Math.round(a.gages / joursParSemaine(cat))),
     contact: nomOuAbsence(effectifDeLaCompagnie(s, a.compagnie).find((h) => !h.dead), 'heros', a.compagnie), lieu: lieu === undefined ? '' : designeLeLieu(s.worldMap, lieu).nom,
+    signes: signes ? refLabel('skills', signes, undefined, cat) : null, proposee: a.propose === s.compagnieDuGroupe,
   };
 }
 
@@ -150,16 +167,23 @@ export function poserLAffiche(set: Set, a: Omit<AfficheDeRecrutement, 'pose' | '
   set((s: Jeu) => ({ affiches: [...s.affiches.filter((x) => !memeAffiche(a)(x)), { ...a, pose: dayIndex(s.gameTime), lue: dayIndex(s.gameTime) }] }));
 }
 
+/** La compagnie du groupe décline ce que lui propose l'affiche `a`, qui reste posée pour les autres. */
+export const declinerLAffiche = (set: Set, a: Pick<AfficheDeRecrutement, 'compagnie' | 'lieu' | 'poste'>): void =>
+  set((s: Jeu) => ({ affiches: s.affiches.map((x) => {
+    const { propose: _propose, ...sans } = x;
+    return memeAffiche(a)(x) ? { ...sans, declinee: true as const } : x;
+  }) }));
+
 /** Retire l'affiche `a`. */
 export const retirerLAffiche = (set: Set, a: Pick<AfficheDeRecrutement, 'compagnie' | 'lieu' | 'poste'>): void =>
   set((s: Jeu) => ({ affiches: s.affiches.filter((x) => !memeAffiche(a)(x)) }));
 
 /** Les candidats au poste `poste` du lieu `lieu` que la compagnie `compagnie` peut engager : ceux qui s'y trouvent et ceux
  *  que son affiche amène. */
-export const candidatsAuPoste = (s: Pick<Jeu, 'candidats'>, compagnie: IdDeCompagnie, lieu: IdDeLieu, poste: Poste): CandidatALaRoute[] =>
-  s.candidats.filter((c) => c.lieu === lieu && c.poste === poste && !c.engage && (c.affiche === undefined || c.affiche === compagnie));
+export const candidatsAuPoste = (s: Pick<Jeu, 'candidats'>, compagnie: IdDeCompagnie, lieu: IdDeLieu, poste: PosteARecruter): CandidatALaRoute[] =>
+  s.candidats.filter((c) => c.lieu === lieu && memePoste(c.poste, poste) && !c.engage && (c.affiche === undefined || c.affiche === compagnie));
 
-/** Un candidat tel qu'on le lit : son nom, son métier, la Compétence du poste et sa valeur, ses gages de la semaine et ce
+/** Un candidat tel qu'on le lit : son nom, son métier, la Compétence du poste (aucune à qui entre dans les rangs) et sa valeur, ses gages de la semaine et ce
  *  qui refuse son engagement par la compagnie `compagnie`. */
 export interface CandidatEnVue { id: IdDeCandidat; heros: Combatant; metier: string; competence: { id: string; spec?: string } | undefined; valeur: number; cible: number; gages: Money; refus: RaisonDuRefus | null }
 
@@ -167,7 +191,7 @@ export interface CandidatEnVue { id: IdDeCandidat; heros: Combatant; metier: str
 export function candidatEnVue(s: EtatDuRecrutement, compagnie: IdDeCompagnie, c: CandidatALaRoute): CandidatEnVue {
   const cat = catalogueDu(s);
   const heros = futurHeros(cat)(c.engagement);
-  const spec = travelActivitySpec(heros, activiteDuPoste(c.poste, cat), {}, cat);
+  const spec = 'activite' in c.poste ? travelActivitySpec(heros, activiteDuPoste(c.poste.activite, cat), {}, cat) : null;
   const niveau = garanti(levelsForCareer(heros.career ?? '', cat).find((l) => l.level === (heros.careerLevel ?? 1)), c.id, 'niveau du candidat');
   const gages = gagesConvenus(niveau.status, c.promis, cat);
   return {
@@ -196,11 +220,11 @@ export function suivreLesAffiches(get: Get, set: Set, jour: number): void {
   const presents = s.candidats.filter((c) => c.jusqua > jour);
   const venus: CandidatALaRoute[] = [];
   for (const a of s.affiches) {
-    const metiers = metiersEnRoute(a.poste, cat).filter(({ gages }) => gages <= a.gages);
-    const attendent = presents.filter((c) => c.affiche === a.compagnie && c.lieu === a.lieu && c.poste === a.poste && !c.engage).length;
+    const metiers = metiersOfferts(a.poste, cat).filter(({ gages }) => gages <= a.gages);
+    const attendent = presents.filter((c) => c.affiche === a.compagnie && c.lieu === a.lieu && memePoste(c.poste, a.poste) && !c.engage).length;
     const siens: CandidatALaRoute[] = [];
     for (let d = a.lue + 1; d <= jour && metiers.length && attendent + siens.length < ATTENTE_DE_L_AFFICHE; d++) {
-      const cle = `${a.compagnie}/${a.lieu}/${a.poste}/${d}`;
+      const cle = `${a.compagnie}/${a.lieu}/${cleDuPosteARecruter(a.poste)}/${d}`;
       if (d + semaine > jour && hasard(s, cle, CHANCE_DE_L_AFFICHE)) siens.push(...leverLeCandidat(get, cle, metiers, { lieu: a.lieu, poste: a.poste, jusqua: d + semaine, affiche: a.compagnie, promis: a.gages }));
     }
     venus.push(...siens);
@@ -210,6 +234,6 @@ export function suivreLesAffiches(get: Get, set: Set, jour: number): void {
     affiches: etat.affiches.filter((a) => jour - a.pose < SEMAINES_DE_L_AFFICHE * semaine && compagnieParId(etat, a.compagnie)).map((a) => ({ ...a, lue: jour })),
   }));
   for (const c of venus.filter((v) => v.affiche === s.compagnieDuGroupe)) {
-    get().ecrireAuJournal(entreeDeNarration(t('recrutement.venu', { nom: nomOuAbsence(futurHeros(cat)(c.engagement), 'heros', c.id), lieu: designeLeLieu(s.worldMap, c.lieu).nom, poste: activiteDuPoste(c.poste, cat).label })));
+    get().ecrireAuJournal(entreeDeNarration(t('recrutement.venu', { nom: nomOuAbsence(futurHeros(cat)(c.engagement), 'heros', c.id), lieu: designeLeLieu(s.worldMap, c.lieu).nom, poste: nomDuPoste(c.poste, cat) })));
   }
 }

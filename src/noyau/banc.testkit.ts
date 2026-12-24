@@ -120,7 +120,7 @@ export const TAILLE_DU_GROUPE_DE_TEST = 4;
 
 /** Ce que déclare le jeu des tests à l'ouverture d'une partie par l'hôte (`ouvrirAuGroupe`) : sa taille du groupe,
  *  aucun contenu de projet et aucune succession du patron. */
-export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } });
+export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } });
 
 /** Le jeu des tests (`JEU_DE_TEST`) sous le cœur de règles 5e (`coeurDeLaPartie`). #6161 */
 export const JEU_DE_TEST_5E = Object.freeze({ ...JEU_DE_TEST, composition: { regles: {}, coeur: '5e' as const } });

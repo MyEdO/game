@@ -130,7 +130,7 @@ const deplacer = (compagnie: IdDeCompagnie, lieu: string) => ops({ op: 'deplacer
  *  prise `butin`. */
 function ouvrir(tenue = false): { B: IdDeCompagnie; C: IdDeCompagnie } {
   resetSceneRegistry();
-  banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
+  banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const derniere = (): IdDeCompagnie => { const cs = g().compagnies; return cs[cs.length - 1]!.id; };
   g().chargerLeProjet({ scenes: [scene('scene-bourg'), scene('scene-hameau')], entryId: 'scene-bourg', worldMap: carte(tenue), projet: null });
   g().recruterLeHeros(engage('a1'));

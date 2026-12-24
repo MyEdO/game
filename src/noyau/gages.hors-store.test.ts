@@ -11,9 +11,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ENTREES_DU_BANC, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creerPartie } from './partie';
 import { refusDeTransfererLeReserviste, renvoyerLesHeros, type OptionsDeRecrutement } from './partyFlow';
-import { engage } from './creation/engagement.testkit';
+import { engage, metierDeLEngage } from './creation/engagement.testkit';
 import { candidatsOfferts, carriereDeLEngagement, placesOffertes } from './creation/engagement';
 import { deuxCompagnies } from './compagnies.testkit';
+import { gagesOffertsAuPoste, poserLAffiche } from './recrutement';
 import { carriereAuStatut } from './carriereAuStatut.testkit';
 import { bourseDeLaCompagnie, creditBourse, drainGroup, orDeLaPartie } from './bourseFlow';
 import * as bourseFlow from './bourseFlow';
@@ -115,7 +116,7 @@ describe('l’embauche à gages', () => {
  *  `options`. Rend l'issue, le refus annoncé avant l'envoi (`refusDeTransfererLeReserviste`), l'état d'après et les
  *  bourses d'avant. */
 function transfert(options?: OptionsDeRecrutement, vider = false) {
-  const { banc, bande, candidats } = partie({ etat: { tientUneReserve: true } });
+  const { banc, bande, candidats } = partie({ etat: {} });
   for (const id of ['b1', 'b2']) {
     banc.getState().recruterLeHeros(engage(id));
     enrichir(banc, id);
@@ -241,7 +242,7 @@ describe('la semaine des gages', () => {
 
 /** Le groupe `a1` et `a2`, riches, `a2` mis en réserve ; les Candidats avec `c1`, riche si `cotise`. */
 function reserviste(cotise = true, entrees: EntreesDuBanc = {}) {
-  const { banc, bande, candidats } = partie({ ...entrees, etat: { tientUneReserve: true } });
+  const { banc, bande, candidats } = partie({ ...entrees });
   for (const id of ['a1', 'a2']) {
     banc.getState().recruterLeHeros(engage(id));
     enrichir(banc, id);
@@ -354,7 +355,9 @@ describe('un héros du groupe engagé à gages chez une autre compagnie (`places
     banc.getState().creerLaCompagnie('Pilotée');
     const ia = dernier(banc.getState().compagnies)!.id;
     banc.getState().recruterLeHeros(engage('i1'), ia);
-    banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === ia ? { ...c, pilotage: { profil: 'profil-de-fixture', dernierTour: 0 } } : c)) }));
+    const ici = { lieu: lieuDeTest('halte') };
+    banc.setState((s) => ({ compagnies: s.compagnies.map((c) => ({ ...c, position: ici, ...(c.id === ia && { pilotage: { profil: 'profil-de-fixture', dernierTour: 0 } }) })) }));
+    poserLAffiche(banc.setState, { compagnie: ia, lieu: ici.lieu, poste: { carriere: metierDeLEngage() }, gages: gagesOffertsAuPoste({ carriere: metierDeLEngage() }, banc.getState().catalogue)[0] });
     const tenue = { motif: 'tenueParLIA', compagnie: 'Pilotée' };
     const p = creerPartie(banc.getState(), ENTREES);
     try {
@@ -595,7 +598,7 @@ describe('la Conscience professionnelle d’un membre à gages (AA 09 l.450-471)
 
 /** Une bande de l'IA menée par `chef`, sa recrue `m` tirée d'office au d100 `d100`. */
 function bandeDeLIA(d100: number) {
-  const { banc, bande } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true, etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: { effectif: 2, recrues: [], periode: 1_000_000, recompense: { bareme: 'seance/bonne' } } } } });
+  const { banc, bande } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true, etat: { profilsDeCompagnie: { pillards: { effectif: 2, recrues: [], periode: 1_000_000, recompense: { bareme: 'seance/bonne' } } } } });
   banc.getState().creerLaCompagnie('Pillards', 'pillards');
   const pillards = dernier(banc.getState().compagnies)!.id;
   lesDesA(1, d100, () => { for (const id of ['chef', 'm']) banc.getState().recruterLeHeros(engage(id), pillards); });

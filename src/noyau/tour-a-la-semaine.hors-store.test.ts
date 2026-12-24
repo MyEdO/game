@@ -102,7 +102,7 @@ function auTour(c: Coeur, o: { lieu?: typeof POSTE; brass?: number; factions?: t
   const banc = ouvrirLeBanc({
     catalogue, graine: 7147,
     etat: {
-      ...avecLaPosition(etatInitialDuJeu(), { lieu }), worldMap: CARTE, lieuOuvert: true, tientUneReserve: true,
+      ...avecLaPosition(etatInitialDuJeu(), { lieu }), worldMap: CARTE, lieuOuvert: true,
       profilsDeCompagnie: { poste: { effectif: 1, recrues: [], periode: 60, recompense: { bareme: 'seance/bonne' } } },
       reglageDuTour: { duree: { semaines: 1 }, rencontre: 'rencontre', rencontres: 'jouees' },
     },

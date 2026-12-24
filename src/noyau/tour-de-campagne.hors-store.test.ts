@@ -473,7 +473,7 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
   it('l’ouverture sur une carte qui déclare un départ y pose le groupe, et une recrue y reçoit les places de son lieu ; le lancement qui suit ne double aucune compagnie ; la sauvegarde rouverte ne re-pose rien (MyEdO/game#7148)', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
     const worldMap = { ...carteDeDepart('recruteurs'), depart: { id: B } };
-    const o = ouvrirAuGroupe(ENTREES, { ...JEU, tientUneReserve: true }, () => {}, 0, {
+    const o = ouvrirAuGroupe(ENTREES, { ...JEU }, () => {}, 0, {
       campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap, screen: 'campaign',
     });
     let rouverte: ReturnType<typeof rouvrirLaSauvegarde> | null = null;

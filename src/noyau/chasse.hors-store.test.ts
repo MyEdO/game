@@ -91,7 +91,7 @@ type Troupe = readonly [faction: string, lieu: IdDeLieu, ...membres: string[]];
 /** Un banc au premier tour, et, par ligne de `troupes`, une compagnie de l'IA. */
 function ouvrir(worldMap: WorldMap, ...troupes: readonly Troupe[]): { banc: Banc; ids: IdDeCompagnie[] } {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE, cadence: 'auto', etat: {
-    tientUneReserve: true, tailleDuGroupe: 4, worldMap, profilsDeCompagnie: { troupe: CONQUERANTS }, reglageDuTour: { ...REGLAGE, rencontres: 'resumees' },
+    tailleDuGroupe: 4, worldMap, profilsDeCompagnie: { troupe: CONQUERANTS }, reglageDuTour: { ...REGLAGE, rencontres: 'resumees' },
   } });
   banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 7467) }));
   const ids = troupes.map(([faction, lieu, ...membres]) => {

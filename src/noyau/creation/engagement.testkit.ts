@@ -18,5 +18,8 @@ export function brouillonComplet(label = 'Aventurier', cat?: Catalogue): Creator
   return { ...complet, label };
 }
 
+/** La carrière de l'engagé (`engage`). */
+export const metierDeLEngage = () => brouillonComplet().careerId;
+
 /** L'engagement du brouillon complet tiré sous `cat` (`brouillonComplet`), nommé `label`, sous l'id `id`. */
 export const engage = (id: string, label = `Héros ${id}`, cat?: Catalogue): HerosEngage => ({ brouillon: brouillonComplet(label, cat), id });
