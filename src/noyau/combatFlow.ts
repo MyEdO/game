@@ -12258,7 +12258,7 @@ export function tenirLaPanoplie(get: Get, set: SetFn, c: Combatant, loadoutId: s
 
 /** Set actif choisi par l'IA d'un porteur qui a un set de tir et un set de mêlée : la mêlée au contact, en Frénésie ou
  *  quand la porte du joueur refuse l'arme de tir pour une raison que recharger ne lève pas (`refusDeLArmeSansCible`), le
- *  tir sinon, sous le plafond du Tour (`refusSetDejaChange`). Le genre d'un set est celui de la première arme qu'il donne (`armesDuSet`). Sans dé. MyEdO/game#7417 */
+ *  tir sinon, sous le plafond du Tour (`refusSetDejaChange`), hors le set que son dieu réprouve (`enfreint`). Le genre d'un set est celui de la première arme qu'il donne (`armesDuSet`). Sans dé. MyEdO/game#7417 */
 function aiSelectLoadout(get: Get, set: SetFn, enemy: Combatant, battle: BattleState): void {
   const { scene, catalogue: cat } = get();
   const sets = enemy.loadouts ?? [];
@@ -12272,6 +12272,8 @@ function aiSelectLoadout(get: Get, set: SetFn, enemy: Combatant, battle: BattleS
   const refus = refusDeLArmeSansCible(get, enemy, armesDuSet(enemy, rangedSet, cat)[0]);
   const want = engaged || isFrenzied(enemy) || (refus && refus.motif !== 'armeARecharger') ? meleeSet : rangedSet;
   if (enemy.activeLoadoutId === want.id || refusSetDejaChange(battle)) return;
+  // LDB 40 l.25-31
+  if (enfreint(enemy, [{ trigger: 'onPort', objets: objetsPrisEnMain(enemy, want.id, new Set(enemy.weapons.map((w) => w.uid))) }], get().gameTime, cat)) return;
   tenirLaPanoplie(get, set, enemy, want.id);
 }
 

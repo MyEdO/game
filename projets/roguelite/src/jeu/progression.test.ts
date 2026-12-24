@@ -300,6 +300,7 @@ describe('progression : plan de carrière', () => {
     objets();
     expect(equipementManquant(e.heros(id)!.c).filter(({ ref }) => !refusDeLObjet(e, e.heros(id)!, ref.id))).toEqual([]);
     expect(objets()).toEqual([]);
+    expect(e.etat.pendingCascade).toBeNull();
   });
 
   it('le chasseur reçoit chaque lot de munition que son plan nomme : après un suivi au niveau 3 ou au-delà, rien ne lui manque (MyEdO/game#5601)', () => {

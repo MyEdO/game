@@ -27,12 +27,14 @@ import {
   contexteDeNaissanceDObjet,
   recomputeLoadout,
   emptyArmour,
+  ensureDefaultLoadout,
   rapprocherDesMutations,
   resoudreLesDotations,
 } from './items';
 import { attachMutation, tablesDeCiblesDe } from './corruption';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
+import { leDieuReprouveLePort } from './magic';
 import { choixDeSorts, sortsRetenus } from './sortsDuPnj';
 import { CharKey, CHAR_KEYS, Characteristics, Combatant, SkillInstance, TalentInstance, HeroDetails, type ItemInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -872,7 +874,11 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   const appris = r.spells.filter((id) => !(hero.spells ?? []).includes(id));
   if (appris.length) hero.spells = [...(hero.spells ?? []), ...appris];
 
-  recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement ; auto-génère le loadout par défaut (Mêlée/Distance)
+  // LDB 40 l.25-31
+  const permis: Combatant = { ...hero, items: hero.items?.filter((i) => !leDieuReprouveLePort(hero, i, cat)) };
+  ensureDefaultLoadout(permis, cat);
+  Object.assign(hero, { loadouts: permis.loadouts, activeLoadoutId: permis.activeLoadoutId });
+  recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement
   // LDB 85 l.245 ; #6003
   const idDeMutation = mutationsAtSpawn(variante, cat)[0]?.mutationId;
   if (idDeMutation) {

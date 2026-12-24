@@ -207,17 +207,6 @@ describe('une compagnie hors du groupe achète à l’échoppe de son lieu (MyEd
     expect([selection(objet(ARTICLE)), selection(objet(suivant))]).toEqual([false, true]);
   });
 
-  it('`selectionDuLieu` écarte l’objet que le dieu du héros lui interdit (LDB 40 l.25-31)', () => {
-    const livre = livreDe(CATALOGUE);
-    banc.recomposer(catalogueDeTest({ ...livre, 'gods.json': [...livre['gods.json']!, { ...livre['gods.json']!.find((d) => d.id === 'sigmar')!, id: 'dieu-de-l-objet', commandements: [{ id: 'k', label: 'Interdit', trigger: 'onPort', objets: { groupes: ['entraves'], objets: [ARTICLE] }, peche: 1 }] }] as never }));
-    const retient = (spec: string) => {
-      banc.setState((s) => ecrireActeur(s, 'b1', (h) => ({ ...withBourseMoney(h, { gold: 100_000, silver: 0, brass: 0 }, idsDeTest), talents: [{ talentId: 'beni', spec, times: 1 }] })));
-      return selectionDuLieu(g(), 'b1');
-    };
-    expect(retient('sigmar')(objet(ARTICLE)), 'témoin').toBe(true);
-    expect(retient('dieu-de-l-objet')(objet(ARTICLE))).toBe(false);
-  });
-
   it('`selectionDuLieu` écarte l’objet que la bourse du héros ne paie pas', () => {
     banc.setState((s) => ecrireActeur(s, 'b1', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
     expect(selectionDuLieu(g(), 'b1')(objet(ARTICLE))).toBe(false);

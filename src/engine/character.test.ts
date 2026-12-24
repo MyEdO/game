@@ -621,6 +621,12 @@ describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé p
     for (const k of availableChars(levels, 1)) expect(n2.characteristics[k] - n1.characteristics[k]).toBe((n2.charAdvances?.[k] ?? 0) - (n1.charAdvances?.[k] ?? 0));
   });
 
+  it.each([['sigmar', 'dague'], ['shallya', undefined]] as const)('bénite de %s, la nonne tient %s ; la dague de sa Classe est à elle (LDB 31 l.39 ; LDB 40 l.25-31)', (spec, tenue) => {
+    const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'nonne', label: 'Nonne', seed: 11, careerTalent: { id: 'beni', spec } }, cat);
+    const enMain = h.loadouts!.flatMap((lo) => [lo.main, lo.secondaire]).map((uid) => h.items!.find((i) => i.uid === uid)?.trappingId).filter(Boolean);
+    expect([h.items!.some((i) => i.trappingId === 'dague'), enMain[0], h.weapons.some((w) => w.trappingId === 'dague')]).toEqual([true, tenue, !!tenue]);
+  });
+
   it('les Possessions de Classe et des Niveaux 1 à N, chacune dans la panoplie sans uid orphelin (LDB 05 l.572)', () => {
     const h = recrue(2);
     expect(['fronde', 'arc', 'cape'].every((id) => h.items?.some((i) => i.trappingId === id))).toBe(true);

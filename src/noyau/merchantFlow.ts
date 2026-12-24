@@ -42,7 +42,6 @@ import { appraiseEstimate } from '../engine/appraisal';
 import { makeRNG } from '../engine/dice';
 import { hasTalent } from '../engine/magic';
 import { enfreint } from './infraction';
-import type { FaitAccompli } from '../engine/actesReconnus';
 import {
   rollStock,
   fullStock,
@@ -936,17 +935,14 @@ export function acheteurDesPrises(s: EtatDeLEchoppe, compagnie: IdDeCompagnie, l
 }
 
 /** Ce que le héros `heroId` peut acheter au lieu où se tient sa compagnie : tout achat qui n'est pas un objet, et chaque
- *  objet qu'une ligne du lieu lui offre sans refus (`lignesDuLieu`), lues au premier objet demandé, hors l'objet et la
+ *  objet qu'une ligne du lieu lui offre sans refus (`lignesDuLieu`), lues au premier objet demandé, hors la
  *  Caractéristique qu'un commandement de son dieu lui interdit (`enfreint`). PUR. LDB 40 l.25-31 ;
  *  MyEdO/game#5214 ; MyEdO/game#5601 ; MyEdO/game#5906 */
 export function selectionDuLieu(s: EtatDeLEchoppe, heroId: string): SelectionDuJeu {
   let offres: string[] | undefined;
-  const cat = s.catalogue;
   const heros = membreParId(s, heroId);
-  const interdit = (fait: FaitAccompli): boolean => !!heros && enfreint(heros, [fait], s.gameTime, cat);
-  return (achat) => achat.genre === 'carac' ? !interdit({ trigger: 'onAugmentation', caracteristique: achat.id })
-    : achat.genre !== 'objet'
-    || !interdit({ trigger: 'onPort', objets: [{ trappingId: achat.ref.id, subType: entreeDe('trappings', achat.ref.id, cat)?.subType?.id }] }) && (offres ??= lignesDuLieu(s, heroId).filter((l) => l.refus === null).map((l) => l.id)).includes(achat.ref.id);
+  return (achat) => achat.genre === 'carac' ? !heros || !enfreint(heros, [{ trigger: 'onAugmentation', caracteristique: achat.id }], s.gameTime, s.catalogue)
+    : achat.genre !== 'objet' || (offres ??= lignesDuLieu(s, heroId).filter((l) => l.refus === null).map((l) => l.id)).includes(achat.ref.id);
 }
 
 /** Kind d'étape de cascade du Test de Ragot de recherche active (#273) : le jet passe par la porte

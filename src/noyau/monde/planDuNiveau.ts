@@ -22,7 +22,7 @@ import { refKey } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { hashSeed, makeRNG, tirerUn } from '../../engine/dice';
 import { casterTalents, talentOuvre } from '../../engine/grimoire';
-import { priestCult } from '../../engine/magic';
+import { leDieuReprouveLePort, priestCult } from '../../engine/magic';
 import { castingKindOf } from '../../engine/combatFeatures/dispatch';
 import { isPrayerFamily } from '../../engine/combatFeatures/types';
 import { sortsDuPnj } from '../../engine/sortsDuPnj';
@@ -348,13 +348,14 @@ function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string, cat: Catalogue): bool
 }
 
 /** L'équipement que le plan de `c` (`planDe`) attend à son niveau courant (`equipementAttendu`) et que `c` ne possède
- *  pas : une possession compte pour un objet qu'elle couvre (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle
- *  couvre. CRB 018 l.25 ; MyEdO/game#5601 */
+ *  pas, hors l'objet que son dieu réprouve (`leDieuReprouveLePort`) : une possession compte pour un objet qu'elle couvre
+ *  (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle couvre. CRB 018 l.25 ; LDB 40 l.25-31 ; MyEdO/game#5601 */
 export function equipementManquant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ObjetDuPlan[] {
   const plan = planDe(c, cat);
   if (!plan) return [];
   const libres = (c.items ?? []).flatMap((i) => (i.trappingId ? [i.trappingId] : []));
   return equipementAttendu(plan, c.careerLevel ?? 1, cat).filter(({ ref }) => {
+    if (leDieuReprouveLePort(c, garanti(gabaritDObjet(ref.id, undefined, undefined, cat), ref.id, 'objet du plan'), cat)) return false;
     const i = libres.findIndex((id) => couvreAuPlan(ref, id, cat));
     if (i < 0) return true;
     if (!entreeDe('trappings', libres[i], cat)?.remplace) libres.splice(i, 1);

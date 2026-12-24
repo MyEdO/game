@@ -8,6 +8,8 @@ import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { castCommitZone, runEnemyAI } from './combatFlow';
 import { initialNet } from './etat';
 import { modalOwnerOf } from './modalArbiter';
+import { fenetreDuJeu } from './combatAuto';
+import { choisirSansJoueur } from '../hote/rencontre';
 import { refusDeLIntention } from './intentionsDeSiege';
 import { decidingSeat, intentAllowedFor, withActingSeat } from './netOwnership';
 import { siegeDe } from './sieges';
@@ -486,6 +488,20 @@ describe('en cadence Rapide (LDB 40 l.29-31)', () => {
     repondre('persister');
     expect([!!g().party[0].items![0].equipped, g().party[0].sinPoints]).toEqual([true, 1]);
   });
+});
+
+it('sans joueur, en cadence Auto, l’infraction se renonce : la fenêtre se ferme, l’arme reste au sac (LDB 40 l.25-31)', () => {
+  banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'auto' });
+  const epee = itemFromTrappingById('epee', idsDeTest, undefined, undefined, CAT)!;
+  const h = Object.assign(herosDeScenario(idsDeTest, 'pretre'), { talents: beni('shallya'), items: [epee], loadouts: [{ id: 's', label: 'S' }], activeLoadoutId: 's', sinPoints: 0 });
+  banc.setState({ party: [h] as never, battle: null, pendingCascade: null, scene: testScene() });
+  g().garnirLaPanoplie(h.id, 's', 'main', epee.uid);
+  expect([porte()?.kind, porte()?.defaultChoice]).toEqual(['infraction', undefined]);
+  for (let n = 0; n < 4 && g().pendingCascade; n++) {
+    const { type, args } = choisirSansJoueur(fenetreDuJeu(g())!, g())!;
+    (g()[type as 'jetValider'] as (...a: unknown[]) => void)(...args);
+  }
+  expect([g().pendingCascade, g().party[0].loadouts![0].main, g().party[0].sinPoints]).toEqual([null, undefined, 0]);
 });
 
 describe('hors combat', () => {

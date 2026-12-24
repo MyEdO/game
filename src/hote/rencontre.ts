@@ -75,7 +75,8 @@ export interface EcouteDeLaRencontre {
 export const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
 
 /** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : « Je te
- *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape. */
+ *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape, l'infraction
+ *  renoncée. */
 export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
   // LDB 17 l.67
   if (f.cle === 'renier') return { type: VERBE_DE_CHOIX, args: ['renier', 'renier', false] } as unknown as Intention;
@@ -87,11 +88,14 @@ export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
   if (validation) return intentionDuGeste(validation);
 
   const etape = f.etape;
-  if (!etape || stepInteraction(etape) !== 'choix' || etape.chosen != null || etape.defaultChoice == null) return null;
+  if (!etape || stepInteraction(etape) !== 'choix' || etape.chosen != null) return null;
+  // LDB 40 l.25-31
+  const choix = etape.defaultChoice ?? (etape.kind === 'infraction' ? 'renoncer' : null);
+  if (choix == null) return null;
   const reglage = f.gestes.find((g) =>
     g.verbe === VERBE_DE_REGLAGE && g.flux === 'cascade' && g.reglage === 'choix' && !fermetures.get(cleDuGeste(g)),
   );
-  return reglage ? { type: VERBE_DE_REGLAGE, args: ['cascade', 'choix', etape.defaultChoice, etape.id] } : null;
+  return reglage ? { type: VERBE_DE_REGLAGE, args: ['cascade', 'choix', choix, etape.id] } : null;
 }
 
 /** Les héros qu'engage une rencontre de `s` : le groupe, puis les membres des compagnies (`Compagnie.reserve`), ceux

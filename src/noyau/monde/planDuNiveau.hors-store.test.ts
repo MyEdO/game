@@ -303,6 +303,16 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
   const ids = (refs: readonly { ref: { id: string } }[]) => refs.map((o) => o.ref.id);
   const trappings = (c: Combatant) => (c.items ?? []).map((i) => i.trappingId).sort();
 
+  it('l’objet que le dieu du héros réprouve n’est ni attendu ni remis, le reste du plan l’est (LDB 40 l.25-31)', () => {
+    brancher({ 1: [{ id: 'arme-simple' }, { id: 'plastron' }, { id: 'veste-de-cuir' }] });
+    const fidele = (spec: string): Combatant => ({ ...chasseur('4e'), items: [], talents: [{ talentId: 'beni', spec, times: 1 }] });
+    const manquent = (spec: string) => ids(equipementManquant(fidele(spec)));
+    expect([manquent('sigmar'), manquent('shallya'), manquent('taal')]).toEqual([
+      ['arme-simple', 'plastron', 'veste-de-cuir'], ['plastron', 'veste-de-cuir'], ['arme-simple', 'veste-de-cuir'],
+    ]);
+    expect(trappings(porterAuNiveau(fidele('shallya'), 2, IDS))).toEqual(['plastron', 'veste-de-cuir']);
+  });
+
   it('porterAuNiveau 2 donne l’arme du niveau 2 et porte la seule armure attendue ; un second appel ne donne rien', () => {
     brancher({ 1: [{ id: 'plastron-de-cuir' }], 2: [{ id: 'plastron' }, { id: 'hallebarde' }] });
     const c = chasseur('4e');
