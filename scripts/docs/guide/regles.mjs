@@ -4,7 +4,7 @@
 //   Un paragraphe, une puce ou une étape numérotée. (LDB 14 l.179, LDB 14 l.180) <!-- id: charge -->
 //   Une table, puis ses réfs seules à la ligne suivante, après un blanc, où « = » est une valeur de nos données (`donnees.mjs`), comme dans « **Miracles :** = » ; ou « Table : AA 09 l.100-105 », lue au livre ; ou
 //   « Table : effectTables/evenements-d-entreprise », lue au Compendium.
-// Balises de fin : `id` nomme un passage, `remplace` dit ceux qu'un supplément réécrit, `jet` les jets d'une
+// Balises de fin : `id` nomme un passage, `remplace` dit ceux qu'un supplément réécrit, `avec` le livre sans lequel il ne se lit pas, `jet` les jets d'une
 // table à tirer où il vaut, `option` le nom de la règle que son livre dit optionnelle (sur un titre, elle vaut pour toute la partie), `4e` ou `5e` la seule édition où il vaut, `4e et 5e` une règle
 // du livre 4e que les suppléments lus en 5e demandent encore.
 
@@ -18,7 +18,7 @@ const REF = String.raw`\p{Lu}[\p{L}\d]*(?: \p{Lu}+)? \d+ l\.\d+(?:-\d+)?`
 const FIN = new RegExp(String.raw`^(?<texte>.*?)\s*\((?<refs>${REF}(?:, ${REF})*)\)(?<balises>(?:\s*<!--[^>]*-->)*)$`, 'su')
 const TABLE_DU_LIVRE = new RegExp(String.raw`^Table : (?<ref>${REF})(?<balises>(?:\s*<!--[^>]*-->)*)$`, 'u')
 const DU_COMPENDIUM = /^Table : (?<fiche>[a-zA-Z]+\/[a-zA-Z0-9-]+)(?<balises>(?:\s*<!--[^>]*-->)*)$/
-const BALISE = /<!-- (?:(id|remplace|jet): ([a-z0-9 -]+)|(option): ([^>]+?)|([45]e|4e et 5e)) -->/g
+const BALISE = /<!-- (?:(id|remplace|jet): ([a-z0-9 -]+)|(option): ([^>]+?)|avec: (?<avec>[A-Z0-9]+)|(?<seulement>[45]e|4e et 5e)) -->/g
 
 const coeurDe = (sigle) => livreDuSigle(sigle)?.coeur ?? null
 
@@ -26,7 +26,7 @@ function balisesDe(texte, ou) {
   const lues = [...texte.matchAll(BALISE)]
   if (texte.replace(BALISE, '').trim()) throw new Error(`${ou} : balise inconnue, ${texte.trim()}`)
   const de = (nom) => lues.find((m) => m[1] === nom)?.[2]
-  return { option: lues.find((m) => m[3])?.[4], id: de('id'), remplace: de('remplace')?.split(' '), jets: de('jet')?.split(' ').map((j) => j.split('-').map(Number)), seulement: lues.find((m) => m[5])?.[5].split(' et ') }
+  return { option: lues.find((m) => m[3])?.[4], id: de('id'), remplace: de('remplace')?.split(' '), jets: de('jet')?.split(' ').map((j) => j.split('-').map(Number)), avec: lues.find((m) => m.groups.avec)?.groups.avec, seulement: lues.find((m) => m.groups.seulement)?.groups.seulement.split(' et ') }
 }
 
 /** Où un passage s'applique : ses éditions, son supplément, ses pages. */
@@ -107,9 +107,9 @@ export function chapitreDe(md, ou, lecteur) {
 }
 
 const GENRES = { texte: 0, puce: 1, etape: 2 }
-/** Un passage pour la page : `h` par édition, `g` son genre, `s` une étape qui en suit une autre, `l` son supplément, `o` la règle optionnelle dont il est, `x` ce qu'il remplace, `j` ses jets, `p` ses pages. */
+/** Un passage pour la page : `h` par édition, `g` son genre, `s` une étape qui en suit une autre, `l` son supplément, `o` la règle optionnelle dont il est, `x` ce qu'il remplace, `a` le livre sans lequel il ne se lit pas, `j` ses jets, `p` ses pages. */
 function passageDePage(passage, ou, phrase, lecteur, donnees) {
-  const marques = { ...(passage.id && { id: passage.id }), ...(passage.remplace && { x: passage.remplace }), ...(passage.option && { o: passage.option }) }
+  const marques = { ...(passage.id && { id: passage.id }), ...(passage.remplace && { x: passage.remplace }), ...(passage.option && { o: passage.option }), ...(passage.avec && { a: livreDuSigle(passage.avec).abbr }) }
   if (passage.fiche) return { t: passage.fiche, ...marques, ...(passage.seulement && { e: Number.parseInt(passage.seulement[0], 10) }) }
   const { editions, livre, en4e, pages } = provenance(passage, ou, lecteur)
   const html = (edition) => {
@@ -129,22 +129,35 @@ function passageDePage(passage, ou, phrase, lecteur, donnees) {
   }
 }
 
+const DE_VENTE = /^(?:Prix|Enc\.?|Encombrement|Dispo(?:\.|nibilité))$/
+/** Une chose a une seule ligne : un livre ne range pas deux fois les mêmes noms dans une partie, ni leur prix à part. */
+function refuserLesDoublons(tables) {
+  for (const [i, a] of tables.entries()) for (const b of tables.slice(i + 1)) {
+    if (a.livre !== b.livre || (a.titre !== b.titre && ![a, b].some(({ colonnes }) => colonnes.every((c) => DE_VENTE.test(c))))) continue
+    const communs = a.noms.filter((n) => b.noms.includes(n))
+    if (communs.length >= 3 && communs.length >= 0.7 * Math.min(a.noms.length, b.noms.length)) throw new Error(`${b.ou} › ${b.titre} : la table redit les rangées de « ${a.titre} », ${communs.slice(0, 3).join(', ')} ; réunis-les en une seule`)
+  }
+}
+
 /** Le chapitre d'un sujet : les parties « Règle » de ses fiches, réunies sous le même titre, puis sous la même rubrique.
  *  `donnees` lit ce que l'Atlas écrit « = ».
  *  @param {{ id: string, regle: string }[]} sections @param {Phrase} phrase @param {Lecteur} lecteur @param {Donnees} donnees */
 export function blocsDuSujet(sections, phrase, lecteur, donnees) {
   const parTitre = new Map()
   const derniere = new Map()
+  const tables = []
   for (const { id, regle } of sections) {
     for (const { rubrique, titre, passages } of chapitreDe(regle, id, lecteur)) {
       if (!parTitre.has(titre)) parTitre.set(titre, { g: rubrique, t: titre, r: [] })
       const partie = parTitre.get(titre)
       if (partie.g !== rubrique) throw new Error(`${id} : « ${titre} » est sous deux rubriques, « ${partie.g} » et « ${rubrique} »`)
+      for (const { rangees, refs } of passages) if (rangees && !jetDe(rangees[1]?.[0] ?? '')) tables.push({ ou: id, titre, livre: refsDe(refs)[0].sigle, colonnes: rangees[0].slice(1), noms: rangees.slice(1).map(([nom]) => nom) })
       const neufs = passages.map((p, i) => passageDePage(p, `${id} › ${titre} › ${i + 1}`, phrase, lecteur, donnees))
       const autreEdition = !id.startsWith(derniere.get(titre) ?? id)
       derniere.set(titre, id.split('/')[0])
       partie.r.splice(autreEdition && !neufs[0].l ? partie.r.findLastIndex((p) => !p.l) + 1 : partie.r.length, 0, ...neufs)
     }
   }
+  refuserLesDoublons(tables)
   return [...Map.groupBy(parTitre.values(), ({ g }) => g).values()].flat()
 }

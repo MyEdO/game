@@ -613,31 +613,17 @@ Capitaine de la Milice — Or 1) :
 
 #### Prix et charge › Véhicules en détail
 
-| Véhicule | Prix | Porte | Disponibilité |
-|---|---|---|---|
-| Charrette | = | 25 | = |
-| Chaise à porteurs | 25 CO | 10 | Rare |
-| Diligence | = | 80 | = |
-| Charrette à bras | = | 50 | = |
-| Petite litière | = | 10 | = |
-| Grande litière | = | 20 | = |
-| Chariot léger | = | 30 | = |
-| Chariot moyen | = | 60 | = |
-| Chariot lourd | = | 100 | = |
-
-(EDOC 07 l.233-243)
-
-| Véhicule | Il faut | Endurance | Blessures | Enc |
-|---|---|---|---|---|
-| Charrette | 1 bête | = | = | = |
-| Chaise à porteurs | 2 porteurs | 20 | 8 | 5 |
-| Diligence | 2 à 4 bêtes | = | = | = |
-| Charrette à bras | 1 ou 2 porteurs | = | = | = |
-| Petite litière | 2 porteurs | = | = | = |
-| Grande litière | 2 à 4 porteurs | = | = | = |
-| Chariot léger | 2 à 4 bêtes | = | = | = |
-| Chariot moyen | 2 à 6 bêtes | = | = | = |
-| Chariot lourd | 2 à 8 bêtes | = | = | = |
+| Véhicule | Prix | Porte | Disponibilité | Il faut | Endurance | Blessures | Enc |
+|---|---|---|---|---|---|---|---|
+| Charrette | = | 25 | = | 1 bête | = | = | = |
+| Chaise à porteurs | 25 CO | 10 | Rare | 2 porteurs | 20 | 8 | 5 |
+| Diligence | = | 80 | = | 2 à 4 bêtes | = | = | = |
+| Charrette à bras | = | 50 | = | 1 ou 2 porteurs | = | = | = |
+| Petite litière | = | 10 | = | 2 porteurs | = | = | = |
+| Grande litière | = | 20 | = | 2 à 4 porteurs | = | = | = |
+| Chariot léger | = | 30 | = | 2 à 4 bêtes | = | = | = |
+| Chariot moyen | = | 60 | = | 2 à 6 bêtes | = | = | = |
+| Chariot lourd | = | 100 | = | 2 à 8 bêtes | = | = | = |
 
 (EDOC 07 l.233-243)
 
@@ -2157,31 +2143,19 @@ Même règle en navigation fluviale, avec 12 Dégâts de coque :
 
 #### Dangers › Tourbillons
 
-| Tourbillon | Mouvement | Rayon | Jusqu'au centre |
-|---|---|---|---|
-| Rotation lente | 2 | 15 m | 25 |
-| Tourbillon | 4 | 30 m | 50 |
-| Puissant vortex | 6 | 45 m | 75 |
-| Maelstrom | 8 | 60 m | 100 |
-| Maelstrom primordial | 10 | 100 m | 150 |
+| Tourbillon | Mouvement | Rayon | Jusqu'au centre | Test pour sortir | Indice de Collision | Manœuvre |
+|---|---|---|---|---|---|---|
+| Rotation lente | 2 | 15 m | 25 | (+20), 10 DR | 4 | – |
+| Tourbillon | 4 | 30 m | 50 | (+0), 20 DR | 8 | −1 DR |
+| Puissant vortex | 6 | 45 m | 75 | (−10), 25 DR | 12 | −1 DR |
+| Maelstrom | 8 | 60 m | 100 | (−20), 35 DR | 20 | −2 DR |
+| Maelstrom primordial | 10 | 100 m | 150 | (−30), 45 DR | 50 | −2 DR |
 
 (MDG 13 l.530-537)
 
 1. **À chaque Round**, le navire avance vers le centre du Mouvement du tourbillon. (MDG 13 l.522)
 2. **Pour bouger malgré lui**, réussis un Test de Manœuvre. Hors du rayon, tu es sauvé. (MDG 13 l.522, MDG 13 l.524)
-3. **Au centre**, le navire subit les Dégâts d'une collision à chaque Round. (MDG 13 l.526)
-
-**Sortir du centre.** Test étendu de Manœuvre : (MDG 13 l.528)
-
-| Tourbillon | Test pour sortir | Indice de Collision | Manœuvre |
-|---|---|---|---|
-| Rotation lente | (+20), 10 DR | 4 | – |
-| Tourbillon | (+0), 20 DR | 8 | −1 DR |
-| Puissant vortex | (−10), 25 DR | 12 | −1 DR |
-| Maelstrom | (−20), 35 DR | 20 | −2 DR |
-| Maelstrom primordial | (−30), 45 DR | 50 | −2 DR |
-
-(MDG 13 l.530-537)
+3. **Au centre**, le navire subit les Dégâts d'une collision à chaque Round. En sortir demande un Test étendu de Manœuvre. (MDG 13 l.526, MDG 13 l.528)
 
 **Un nageur** fait un Test de Natation (−10), ou il commence à se noyer. (MDG 13 l.522)
 
@@ -3324,25 +3298,14 @@ Visibilité, pour l'Orientation, le tir et la Perception à vue : (DSLF 110 l.53
 
 #### Chaque Étape › Le terrain
 
-| Terrain | S'orienter | Eau | Cueillir |
-|---|---|---|---|
-| Bois clairs | – | – | +1 DR |
-| Collines | – | −1 DR | −1 DR |
-| Forêt profonde | −2 DR | −1 DR | +1 DR |
-| Plaines | +1 DR | – | – |
-| Marais | – | +2 DR | −1 DR |
-| Montagnes | – | – | −2 DR |
-
-(DSLF 117 l.24-30)
-
-| Terrain | Chasser | Pêcher | Camp | Garde |
-|---|---|---|---|---|
-| Bois clairs | +1 DR | – | +2 DR | – |
-| Collines | – | – | – | +1 DR |
-| Forêt profonde | −1 DR | – | +1 DR | −1 DR |
-| Plaines | +1 DR | – | −1 DR | +1 DR |
-| Marais | – | +1 DR | −1 DR | +1 DR |
-| Montagnes | −1 DR | −2 DR | −1 DR | – |
+| Terrain | S'orienter | Eau | Cueillir | Chasser | Pêcher | Camp | Garde |
+|---|---|---|---|---|---|---|---|
+| Bois clairs | – | – | +1 DR | +1 DR | – | +2 DR | – |
+| Collines | – | −1 DR | −1 DR | – | – | – | +1 DR |
+| Forêt profonde | −2 DR | −1 DR | +1 DR | −1 DR | – | +1 DR | −1 DR |
+| Plaines | +1 DR | – | – | +1 DR | – | −1 DR | +1 DR |
+| Marais | – | +2 DR | −1 DR | – | +1 DR | −1 DR | +1 DR |
+| Montagnes | – | – | −2 DR | −1 DR | −2 DR | −1 DR | – |
 
 (DSLF 117 l.24-30)
 
@@ -3995,46 +3958,22 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 
 #### Sur l'eau › Les bateaux
 
-| Bateau | Prix | Éq. | Charge | Mvt |
-|---|---|---|---|---|
-| Drakkar | 250 CO | 32 | 100 | 4 |
-| Barge à vapeur | 500 CO | 4 | 600 | 3 |
-| Canonnière | 750 CO | 8 | 80 | 4 |
-| Monitor | 1 000 CO | 20 | 150 | 6 |
-| Cuirassé | 2 000 CO | 75 | 500 | 6 |
-| Dreadnought | 5 000 CO | 120 | 1 500 | 6 |
-| Submersible Nautilus | 2 500 CO | 20 | 150 | 4 |
+| Bateau | Prix | Éq. | Charge | Mvt | End. | Bless. | Mètres | Dispo. | Armes | PA |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Drakkar | 250 CO | 32 | 100 | 4 | 50 | 60 | 25 | Rare | 1 Briseur | – |
+| Barge à vapeur | 500 CO | 4 | 600 | 3 | 55 | 90 | 30 | Rare | Aucune | – |
+| Canonnière | 750 CO | 8 | 80 | 4 | 60 | 120 | 25 | Rare | Éperon, et 2 tourelles à couleuvrine ou canon à salves | 2, éperon 5 |
+| Monitor | 1 000 CO | 20 | 150 | 6 | 65 | 150 | 35 | Exotique | Éperon, 1 tourelle à 2 Briseurs, et jusqu'à 5 Briseurs par bord | 2 |
+| Cuirassé | 2 000 CO | 75 | 500 | 6 | 70 | 200 | 50 | Exotique | 2 tourelles, chacune à 2 Tempêtes avec 1 Briseur derrière, et 4 Briseurs par bord | 2 |
+| Dreadnought | 5 000 CO | 120 | 1 500 | 6 | 80 | 300 | 70 | Exotique | 4 tourelles à 2 Tonnerres, 2 à 1 Tempête, et 5 Briseurs par bord | 2 |
+| Submersible Nautilus | 2 500 CO | 20 | 150 | 4 | 60 | 120 | 40 | Exotique | 2 tourelles à 1 Briseur, et 2 tubes à torpille | – |
 
-(DPG 30 l.43-49)
-
-| Bateau | End. | Bless. | Mètres | Dispo. |
-|---|---|---|---|---|
-| Drakkar | 50 | 60 | 25 | Rare |
-| Barge à vapeur | 55 | 90 | 30 | Rare |
-| Canonnière | 60 | 120 | 25 | Rare |
-| Monitor | 65 | 150 | 35 | Exotique |
-| Cuirassé | 70 | 200 | 50 | Exotique |
-| Dreadnought | 80 | 300 | 70 | Exotique |
-| Nautilus | 60 | 120 | 40 | Exotique |
-
-(DPG 30 l.43-49)
+(DPG 30 l.43-49, DPG 30 l.53, DPG 30 l.65, DPG 30 l.75, DPG 30 l.85, DPG 30 l.95, DPG 30 l.103, DPG 30 l.113)
 
 - **Tous marchent à la vapeur**, sauf le drakkar, à voile et à rames. Avec 8 rameurs ou plus, son Mouvement passe à 6. (DPG 30 l.43, DPG 30 l.55)
 - **Un Critique** peut gêner la Voile, infliger 9 Dégâts d'éclats de bois à ceux qui sont à bord, ou ouvrir une voie d'eau. (DPG 30 l.37)
 
-#### Sur l'eau › Armes et armure
-
-| Bateau | Armes | PA |
-|---|---|---|
-| Drakkar | 1 Briseur | – |
-| Barge à vapeur | Aucune | – |
-| Canonnière | Éperon, et 2 tourelles à couleuvrine ou canon à salves | 2, éperon 5 |
-| Monitor | Éperon, 1 tourelle à 2 Briseurs, et jusqu'à 5 Briseurs par bord | 2 |
-| Cuirassé | 2 tourelles, chacune à 2 Tempêtes avec 1 Briseur derrière, et 4 Briseurs par bord | 2 |
-| Dreadnought | 4 tourelles à 2 Tonnerres, 2 à 1 Tempête, et 5 Briseurs par bord | 2 |
-| Nautilus | 2 tourelles à 1 Briseur, et 2 tubes à torpille | – |
-
-(DPG 30 l.53, DPG 30 l.65, DPG 30 l.75, DPG 30 l.85, DPG 30 l.95, DPG 30 l.103, DPG 30 l.113)
+#### Sur l'eau › À leur bord
 
 - **Canonnière** : la tourelle avant couvre 180° et protège ses servants des tirs à −30. L'arrière couvre 360° et les protège à −20. (DPG 30 l.65)
 - **Monitor** : un canon à flammes remplace souvent un Briseur, contre les navires en bois. (DPG 30 l.85)

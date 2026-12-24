@@ -838,21 +838,12 @@ Ces passages éclairent les colonnes Influence (fonctionnaires, guildes) et Lega
 
 #### Être membre › Ce que le gang t'apporte
 
-| Niveau | Il te présente | Il te fournit |
-|---|---|---|
-| 1 | Entremetteur, Racketteur | Plans des lieux publics |
-| 2 | Et Charlatan, Receleur | Horaires du Guet |
-| 3 | Et Faussaire | Plans des égouts et des grands bâtiments |
-| 4 | Tous les Contacts | Clés copiées, complices sur place |
-
-(DSLF 066 l.29-35)
-
-| Niveau | Il vend pour toi, par mois | Il te défend pour un crime |
-|---|---|---|
-| 1 | 10 CO | Mineur ou Modéré |
-| 2 | 20 CO | Mineur ou Modéré |
-| 3 | 40 CO | Jusqu'à Grave |
-| 4 | 80 CO | Tous |
+| Niveau | Il te présente | Il te fournit | Il vend pour toi, par mois | Il te défend pour un crime |
+|---|---|---|---|---|
+| 1 | Entremetteur, Racketteur | Plans des lieux publics | 10 CO | Mineur ou Modéré |
+| 2 | Et Charlatan, Receleur | Horaires du Guet | 20 CO | Mineur ou Modéré |
+| 3 | Et Faussaire | Plans des égouts et des grands bâtiments | 40 CO | Jusqu'à Grave |
+| 4 | Tous les Contacts | Clés copiées, complices sur place | 80 CO | Tous |
 
 (DSLF 066 l.29-35)
 

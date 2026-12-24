@@ -132,31 +132,14 @@ Un jeune s'habitue mieux à toi qu'un adulte. (ADE3 69 l.7)
 
 #### Sa fiche › Un animal
 
-| | Blaireau | Chat | Corbeau |
-|---|---|---|---|
-| CC | 2d10 + 25 | 2d10 + 25 | 2d10 + 20 |
-| F | 1d10 + 10 | 1d10 + 10 | 1d10 + 5 |
-| E | 1d10 + 15 | 1d10 + 10 | 1d10 + 5 |
-| I | 2d10 + 25 | 2d10 + 30 | 2d10 + 25 |
-| Ag | 2d10 + 25 | 2d10 + 35 | 2d10 + 20 |
-| Int | 1d10 + 5 | 1d10 + 5 | 1d10 + 10 |
-| FM | 1d10 + 5 | 1d10 + 10 | 1d10 + 15 |
-| Soc | 1d10 + 5 | 1d10 + 10 | 1d10 + 5 |
-| Mouvement | 4 | 5 | 2 |
-
-(ADE3 68 l.14-31)
-
-| | Renard | Hibou | Hermine |
-|---|---|---|---|
-| CC | 2d10 + 25 | 2d10 + 25 | 2d10 + 30 |
-| F | 1d10 + 10 | 1d10 + 5 | 1d10 + 5 |
-| E | 1d10 + 10 | 1d10 + 10 | 1d10 + 5 |
-| I | 2d10 + 30 | 2d10 + 20 | 2d10 + 35 |
-| Ag | 2d10 + 30 | 2d10 + 20 | 2d10 + 30 |
-| Int | 1d10 + 10 | 1d10 + 5 | 1d10 + 5 |
-| FM | 1d10 + 10 | 1d10 + 15 | 1d10 + 5 |
-| Soc | 1d10 + 10 | 1d10 + 5 | 1d10 + 5 |
-| Mouvement | 5 | 2 | 6 |
+| Animal | CC | F | E | I | Ag | Int | FM | Soc | Mouvement |
+|---|---|---|---|---|---|---|---|---|---|
+| Blaireau | 2d10 + 25 | 1d10 + 10 | 1d10 + 15 | 2d10 + 25 | 2d10 + 25 | 1d10 + 5 | 1d10 + 5 | 1d10 + 5 | 4 |
+| Chat | 2d10 + 25 | 1d10 + 10 | 1d10 + 10 | 2d10 + 30 | 2d10 + 35 | 1d10 + 5 | 1d10 + 10 | 1d10 + 10 | 5 |
+| Corbeau | 2d10 + 20 | 1d10 + 5 | 1d10 + 5 | 2d10 + 25 | 2d10 + 20 | 1d10 + 10 | 1d10 + 15 | 1d10 + 5 | 2 |
+| Renard | 2d10 + 25 | 1d10 + 10 | 1d10 + 10 | 2d10 + 30 | 2d10 + 30 | 1d10 + 10 | 1d10 + 10 | 1d10 + 10 | 5 |
+| Hibou | 2d10 + 25 | 1d10 + 5 | 1d10 + 10 | 2d10 + 20 | 2d10 + 20 | 1d10 + 5 | 1d10 + 15 | 1d10 + 5 | 2 |
+| Hermine | 2d10 + 30 | 1d10 + 5 | 1d10 + 5 | 2d10 + 35 | 2d10 + 30 | 1d10 + 5 | 1d10 + 5 | 1d10 + 5 | 6 |
 
 (ADE3 68 l.14-31)
 
@@ -325,29 +308,18 @@ L'animal devient un Personnage une fois lié. Il n'a ni Capacité de Tir ni Dext
 
 **À 4 mètres au plus, l'animal te prête deux Talents.** Tu les as déjà ? +1 DR. Les Traits de plusieurs animaux servent ensemble. (ADE3 71 l.15)
 
-| Animal | Talents |
-|---|---|
-| Blaireau | *Robuste*, *Persévérant* |
-| Chat | *Chat de gouttière*, *Nomade* |
-| Corbeau | *Flairer les ennuis*, *Maître en déguisement* |
-| Renard | *Baratiner*, *Intrigant* |
-| Hibou | *Visions sacrées*, *Sixième sens* |
-| Hermine | *Œil du chasseur*, *Discret* |
-
-(ADE3 71 l.23, ADE3 71 l.31, ADE3 71 l.39, ADE3 71 l.47, ADE3 71 l.55, ADE3 71 l.63)
-
 **Il déteint sur toi**, et ça se remarque. Test de Calme (+20) pour le cacher pendant une rencontre. Chacune de tes mutations aggrave le second effet. (ADE3 71 l.17, ADE3 71 l.19)
 
-| Animal | Tes manières | Avec la Corruption |
-|---|---|---|
-| Blaireau | tu renifles, tu juges sans tact, tu ne penses qu'à ta tâche | querelleur, agressif |
-| Chat | pas silencieux, humeur changeante, insomnies et siestes | distant, hautain |
-| Corbeau | voix sèche, tu interroges tricheurs et menteurs, tu aimes les énigmes | moqueur, tu juges les autres |
-| Renard | œil rusé, tu parles par énigmes, envie de rôder | paranoïaque, reclus |
-| Hibou | aura magique faible, débats philosophiques, contemplation | obsédé par les détails |
-| Hermine | gestes brusques, mensonges intéressés, à l'affût d'une occasion | territorial, misanthrope |
+| Animal | Talents | Tes manières | Avec la Corruption |
+|---|---|---|---|
+| Blaireau | *Robuste*, *Persévérant* | tu renifles, tu juges sans tact, tu ne penses qu'à ta tâche | querelleur, agressif |
+| Chat | *Chat de gouttière*, *Nomade* | pas silencieux, humeur changeante, insomnies et siestes | distant, hautain |
+| Corbeau | *Flairer les ennuis*, *Maître en déguisement* | voix sèche, tu interroges tricheurs et menteurs, tu aimes les énigmes | moqueur, tu juges les autres |
+| Renard | *Baratiner*, *Intrigant* | œil rusé, tu parles par énigmes, envie de rôder | paranoïaque, reclus |
+| Hibou | *Visions sacrées*, *Sixième sens* | aura magique faible, débats philosophiques, contemplation | obsédé par les détails |
+| Hermine | *Œil du chasseur*, *Discret* | gestes brusques, mensonges intéressés, à l'affût d'une occasion | territorial, misanthrope |
 
-(ADE3 71 l.25, ADE3 71 l.27, ADE3 71 l.33, ADE3 71 l.35, ADE3 71 l.41, ADE3 71 l.43, ADE3 71 l.49, ADE3 71 l.51, ADE3 71 l.57, ADE3 71 l.59, ADE3 71 l.65, ADE3 71 l.67)
+(ADE3 71 l.23-67)
 
 #### En jeu › Les pouvoirs d'un animal
 

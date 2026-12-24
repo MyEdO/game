@@ -6168,22 +6168,22 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 
 **Chaque arme a ses munitions.** Un canon ne tire pas des balles d'arquebuse, ni une baliste des carreaux d'arbalète. (AA 10 l.150)
 
-#### Armes de siège › Les armes
+#### Armes de siège › Les armes de siège
 
-| Arme | Portée | Dégâts | Atouts et Défauts |
-|---|---|---|---|
-| Baliste | = | = | = |
-| Catapulte petite | 75 | +10 | Imprécise, Recharge 3, Arme d'équipe 2 |
-| Catapulte moyenne | 100 | +15 | Imprécise, Recharge 3, Arme d'équipe 3 |
-| Catapulte grande | 175 | +18 | Imprécise, Recharge 4, Arme d'équipe 4 |
-| Batterie tonnerre de feu | = | = | = |
-| Canon à répétition | = | = | = |
-| Canon à répétition feu d'enfer | = | = | = |
-| Canon petit | 50 | +10 | Dangereuse, Recharge 4, Arme d'équipe 2 |
-| Canon moyen | 75 | +14 | Dangereuse, Recharge 6, Arme d'équipe 3 |
-| Canon grand | 150 | +16 | Dangereuse, Recharge 8, Arme d'équipe 4 |
-| Mortier | = | = | = |
-| Pierrier | = | = | = |
+| Arme | Portée | Dégâts | Atouts et Défauts | Prix | Enc. | Disponibilité |
+|---|---|---|---|---|---|---|
+| Baliste | = | = | = | = | = | = |
+| Catapulte petite | 75 m | +10 | Imprécise, Recharge 3, Arme d'équipe 2 | 20 CO | 25 | Limitée |
+| Catapulte moyenne | 100 m | +15 | Imprécise, Recharge 3, Arme d'équipe 3 | 40 CO | 40 | Limitée |
+| Catapulte grande | 175 m | +18 | Imprécise, Recharge 4, Arme d'équipe 4 | 60 CO | 65 | Limitée |
+| Batterie tonnerre de feu | = | = | = | = | = | = |
+| Canon à répétition | = | = | = | = | = | = |
+| Canon à répétition feu d'enfer | = | = | = | = | = | = |
+| Canon petit | 50 m | +10 | Dangereuse, Recharge 4, Arme d'équipe 2 | 40 CO | 30 | Limitée |
+| Canon moyen | 75 m | +14 | Dangereuse, Recharge 6, Arme d'équipe 3 | 100 CO | 50 | Exotique |
+| Canon grand | 150 m | +16 | Dangereuse, Recharge 8, Arme d'équipe 4 | 250 CO | 75 | Exotique |
+| Mortier | = | = | = | = | = | = |
+| Pierrier | = | = | = | = | = | = |
 
 (AA 10 l.177-193)
 
@@ -6191,26 +6191,7 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 - **Canon à répétition :** à chaque tir, Test de Résistance Accessible (+20), ou 1 Blessure par DR négatif. Sur un Échec Stupéfiant, un Coup Critique à l'épaule, tiré sur la table du bras. (AA 10 l.163)
 - **Un boulet de canon** rebondit : si les cibles sont en ligne, le MJ peut lui en faire toucher plusieurs. (AA 10 l.156)
 
-#### Armes de siège › Prix
-
-| Arme | Prix | Enc. | Disponibilité |
-|---|---|---|---|
-| Baliste | = | = | = |
-| Catapulte petite | 20 CO | 25 | Limitée |
-| Catapulte moyenne | 40 CO | 40 | Limitée |
-| Catapulte grande | 60 CO | 65 | Limitée |
-| Batterie tonnerre de feu | = | = | = |
-| Canon à répétition | = | = | = |
-| Canon à répétition feu d'enfer | = | = | = |
-| Canon petit | 40 CO | 30 | Limitée |
-| Canon moyen | 100 CO | 50 | Exotique |
-| Canon grand | 250 CO | 75 | Exotique |
-| Mortier | = | = | = |
-| Pierrier | = | = | = |
-
-(AA 10 l.177-193)
-
-#### Armes de siège › Munitions
+#### Armes de siège › Munitions de siège
 
 | Munition | Prix et Disponibilité | Effet |
 |---|---|---|
@@ -6268,41 +6249,24 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 
 **Toutes** ont aussi les Atouts Dévastatrice et Percutante, et se servent avec Projectiles (Machine de guerre). Le bélier se sert avec la Force. (ADE II 08 l.233)
 
-| Machine | Portée | Dégâts | Équipe, Atouts et Défauts |
-|---|---|---|---|
-| Baliste | = | = | Équipe 4, Empaleuse, Perforante, Recharge 2 |
-| Bélier | Moyenne | = | Équipe 6, Siège |
-| Batterie tonnerre de feu | = | = | Équipe 4, Dangereuse, Explosion 15, Imprécise, Recharge 5 |
-| Canon à répétition feu d'enfer | = | = | Équipe 4, À Poudre noire, À répétition 3, Dangereuse, Explosion 5, Recharge 5 |
-| Canon | = | = | Équipe 4, À Poudre noire, Dangereuse, Explosion 3, Recharge 3, Siège |
-| Canon à flammes nain | = | = | Équipe 4, Dangereuse, Explosion 5, Imprécise, Recharge 3. 2 + DR *En flammes* par cible |
-| Mangonneau | = | = | Équipe 6, Explosion 5, Recharge 4, Siège |
-| Onagre | = | = | Équipe 6, Explosion 5, Recharge 4, Siège |
-| Trébuchet | = | = | Équipe 8, Explosion 5, Recharge 5, Siège |
-| Mortier | = | = | Équipe 6, À Poudre noire, Dangereuse, Explosion 5, Imprécise, Recharge 2, Siège |
+| Machine | Portée | Dégâts | Équipe, Atouts et Défauts | Prix | Disponibilité |
+|---|---|---|---|---|---|
+| Baliste | = | = | Équipe 4, Empaleuse, Perforante, Recharge 2 | = | = |
+| Bélier | Moyenne | = | Équipe 6, Siège | = | = |
+| Batterie tonnerre de feu | = | = | Équipe 4, Dangereuse, Explosion 15, Imprécise, Recharge 5 | = | = |
+| Canon à répétition feu d'enfer | = | = | Équipe 4, À Poudre noire, À répétition 3, Dangereuse, Explosion 5, Recharge 5 | = | = |
+| Canon | = | = | Équipe 4, À Poudre noire, Dangereuse, Explosion 3, Recharge 3, Siège | = | = |
+| Canon à flammes nain | = | = | Équipe 4, Dangereuse, Explosion 5, Imprécise, Recharge 3. 2 + DR *En flammes* par cible | = | = |
+| Mangonneau | = | = | Équipe 6, Explosion 5, Recharge 4, Siège | = | = |
+| Onagre | = | = | Équipe 6, Explosion 5, Recharge 4, Siège | = | = |
+| Trébuchet | = | = | Équipe 8, Explosion 5, Recharge 5, Siège | = | = |
+| Mortier | = | = | Équipe 6, À Poudre noire, Dangereuse, Explosion 5, Imprécise, Recharge 2, Siège | = | = |
 
 (ADE II 08 l.235-270)
 
 - **Équipe incomplète :** −20 pour tirer. À moins de la moitié, impossible de s'en servir. (ADE II 08 l.233)
 - **À Bout portant**, aucune machine ne tire. Le trébuchet et le mortier ne tirent pas non plus à Portée Courte. (ADE II 08 l.251, ADE II 08 l.253)
 - **Le bélier** ne vaut que contre une porte. Ailleurs, c'est une Arme improvisée. (ADE II 08 l.249)
-
-#### Machines de guerre d'une grande bataille › Leur prix
-
-| Machine | Prix | Disponibilité |
-|---|---|---|
-| Baliste | = | = |
-| Bélier | = | = |
-| Batterie tonnerre de feu | = | = |
-| Canon à répétition feu d'enfer | = | = |
-| Canon | = | = |
-| Canon à flammes nain | = | = |
-| Mangonneau | = | = |
-| Onagre | = | = |
-| Trébuchet | = | = |
-| Mortier | = | = |
-
-(ADE II 08 l.235-247)
 
 #### Machines de guerre d'une grande bataille › Portes et murs
 
@@ -8725,19 +8689,19 @@ Le conducteur dépense son Mouvement et son Action : (SWC 05 l.139)
 
 #### Artillerie naine › Sur le terrain
 
-| Arme | Portée | Dégâts | Atouts et Défauts |
-|---|---|---|---|
-| Couleuvrine à pivot, à balles | 30 | +15 | Dévastatrice, Dangereuse, Empaleuse, Perforante, Recharge 4, Tir de zone 3 |
-| Bombarde | 50 | +10 | Explosion 2, Arme d'équipe 2, Dévastatrice, Dangereuse, Recharge 4 |
-| Mortier nain | 75 | +10 | Explosion 2, Arme d'équipe 2, Dévastatrice, Dangereuse, Recharge 3 |
-| Canon de campagne | 75 | +14 | Explosion 2, Arme d'équipe 3, Dévastatrice, Dangereuse, Recharge 6 |
-| Lance-rancunes | 50 | +15 | Arme d'équipe 3, Dévastatrice, Imprécise, Recharge 3 |
-| Baliste naine | 100 | +13 | Précise, Arme d'équipe 3, Empaleuse, Perforante, Recharge 3 |
-| Lance-flammes | 15 | +9 ‡ | Arme d'équipe 2, Dangereuse, Recharge 4, Tir de zone 4 |
-| Canon à flammes | 30 | +11 ‡ | Arme d'équipe 3, Dangereuse, Recharge 6, Tir de zone 6 |
-| Canon à salves nain | 30 | +10 | Arme d'équipe 2, Dévastatrice, Dangereuse, Empaleuse, Perforante, Recharge 4, Salve 10 |
-| Canon orgue | 50 | +13 | Explosion 1, Arme d'équipe 3, Dévastatrice, Dangereuse, Recharge 4, Salve 4 |
-| Fauche-gobelins | 50 | +10 | Arme d'équipe 3, Taillade, Recharge 2, Salve 8 |
+| Arme | Portée | Dégâts | Atouts et Défauts | Prix | Enc. | Disponibilité |
+|---|---|---|---|---|---|---|
+| Couleuvrine à pivot, à balles | 30 m | +15 | Dévastatrice, Dangereuse, Empaleuse, Perforante, Recharge 4, Tir de zone 3 | 20 CO | 5 | Limitée |
+| Bombarde | 50 m | +10 | Explosion 2, Arme d'équipe 2, Dévastatrice, Dangereuse, Recharge 4 | 40 CO | 30 | Limitée |
+| Mortier nain | 75 m | +10 | Explosion 2, Arme d'équipe 2, Dévastatrice, Dangereuse, Recharge 3 | 45 CO | 30 | Rare |
+| Canon de campagne | 75 m | +14 | Explosion 2, Arme d'équipe 3, Dévastatrice, Dangereuse, Recharge 6 | 100 CO | 50 | Rare |
+| Lance-rancunes | 50 m | +15 | Arme d'équipe 3, Dévastatrice, Imprécise, Recharge 3 | 40 CO | 60 | Rare |
+| Baliste naine | 100 m | +13 | Précise, Arme d'équipe 3, Empaleuse, Perforante, Recharge 3 | 40 CO | 30 | Limitée |
+| Lance-flammes | 15 m | +9 ‡ | Arme d'équipe 2, Dangereuse, Recharge 4, Tir de zone 4 | 25 CO | 5 | Rare |
+| Canon à flammes | 30 m | +11 ‡ | Arme d'équipe 3, Dangereuse, Recharge 6, Tir de zone 6 | 300 CO | 75 | Exotique |
+| Canon à salves nain | 30 m | +10 | Arme d'équipe 2, Dévastatrice, Dangereuse, Empaleuse, Perforante, Recharge 4, Salve 10 | 15 CO | 5 | Exotique |
+| Canon orgue | 50 m | +13 | Explosion 1, Arme d'équipe 3, Dévastatrice, Dangereuse, Recharge 4, Salve 4 | 250 CO | 60 | Exotique |
+| Fauche-gobelins | 50 m | +10 | Arme d'équipe 3, Taillade, Recharge 2, Salve 8 | 150 CO | 50 | Exotique |
 
 (DPG 27 l.23-36)
 
@@ -8767,17 +8731,17 @@ Le conducteur dépense son Mouvement et son Action : (SWC 05 l.139)
 
 **Trop lourdes ou trop particulières pour être portées**, ces armes ne servent qu'à leur poste. Leur prix sert surtout à en échanger une contre une autre. (DPG 27 l.96)
 
-| Arme | Portée | Dégâts | Atouts et Défauts |
-|---|---|---|---|
-| Crépiteuse | 50 | +10 | Dévastatrice, Dangereuse, Empaleuse, Perforante, Recharge 4, Tir de zone 2 |
-| Canon Briseur | 60 | +12 | Explosion 2, Arme d'équipe 2, Dévastatrice, Dangereuse, Recharge 4 |
-| Canon Tempête | 120 | +15 | Explosion 2, Arme d'équipe 3, Dévastatrice, Dangereuse, Recharge 6 |
-| Canon Tonnerre | 200 | +20 | Explosion 2, Arme d'équipe 5, Dévastatrice, Dangereuse, Recharge 10 |
-| Canon à vapeur | 5 | +8 | Dangereuse, Perforante, Recharge 3, Tir de zone 5 |
-| Canon à soufre | 30 | +12 et *En Flammes* | Dévastatrice, Dangereuse, Perforante, Recharge 4, À Répétition 3 |
-| Tube à torpille | 100 | +14 | Explosion 4, Arme d'équipe 2, Dévastatrice, Dangereuse, Recharge 8 |
-| Bombe aérienne | 50 | +10 | Explosion 3, Dangereuse, Percutante, Perforante |
-| Bombe Brise-rancune | 50 | +10 | Explosion 6, Dangereuse, Percutante, Perforante |
+| Arme | Portée | Dégâts | Atouts et Défauts | Prix | Enc. | Disponibilité |
+|---|---|---|---|---|---|---|
+| Crépiteuse | 50 m | +10 | Dévastatrice, Dangereuse, Empaleuse, Perforante, Recharge 4, Tir de zone 2 | 15 CO | 5 | Rare |
+| Canon Briseur | 60 m | +12 | Explosion 2, Arme d'équipe 2, Dévastatrice, Dangereuse, Recharge 4 | 60 CO | 40 | Rare |
+| Canon Tempête | 120 m | +15 | Explosion 2, Arme d'équipe 3, Dévastatrice, Dangereuse, Recharge 6 | 150 CO | 60 | Exotique |
+| Canon Tonnerre | 200 m | +20 | Explosion 2, Arme d'équipe 5, Dévastatrice, Dangereuse, Recharge 10 | 500 CO | 100 | Exotique |
+| Canon à vapeur | 5 m | +8 | Dangereuse, Perforante, Recharge 3, Tir de zone 5 | 10 CO | 10 | Rare |
+| Canon à soufre | 30 m | +12 et *En Flammes* | Dévastatrice, Dangereuse, Perforante, Recharge 4, À Répétition 3 | 25 CO | 10 | Rare |
+| Tube à torpille | 100 m | +14 | Explosion 4, Arme d'équipe 2, Dévastatrice, Dangereuse, Recharge 8 | 250 CO | 40 | Exotique |
+| Bombe aérienne | 50 m | +10 | Explosion 3, Dangereuse, Percutante, Perforante | 3 CO | 1 | Rare |
+| Bombe Brise-rancune | 50 m | +10 | Explosion 6, Dangereuse, Percutante, Perforante | 10 CO | 1 | Exotique |
 
 (DPG 27 l.101-111, DPG 27 l.113)
 
@@ -8785,33 +8749,6 @@ Le conducteur dépense son Mouvement et son Action : (SWC 05 l.139)
 - **Une bombe** ne touche que ce qui est juste en dessous. Sa Portée est une hauteur : au-delà de la Portée Extrême, elle tombe loin de la cible. Le pilote peut la lâcher au milieu de son Mouvement. (DPG 27 l.115)
 - **La Brise-rancune rebondit** : après l'attaque, fais-la dévier comme un tir manqué, et elle inflige ses Dégâts une seconde fois, en Explosion 3. Si le dé de déviation fait 9 ou 10, elle ne rebondit pas. (DPG 27 l.117)
 - **Canon Tonnerre** : il faut aussi un Test de Métier (Ingénieur) Intermédiaire (+0). Raté, −10 au tir par DR manquant. (DPG 27 l.133)
-
-#### Artillerie naine › Prix
-
-| Arme | Prix | Enc. | Disponibilité |
-|---|---|---|---|
-| Couleuvrine à pivot | 20 CO | 5 | Limitée |
-| Bombarde | 40 CO | 30 | Limitée |
-| Mortier nain | 45 CO | 30 | Rare |
-| Canon de campagne | 100 CO | 50 | Rare |
-| Lance-rancunes | 40 CO | 60 | Rare |
-| Baliste naine | 40 CO | 30 | Limitée |
-| Lance-flammes | 25 CO | 5 | Rare |
-| Canon à flammes | 300 CO | 75 | Exotique |
-| Canon à salves nain | 15 CO | 5 | Exotique |
-| Canon orgue | 250 CO | 60 | Exotique |
-| Fauche-gobelins | 150 CO | 50 | Exotique |
-| Crépiteuse | 15 CO | 5 | Rare |
-| Canon Briseur | 60 CO | 40 | Rare |
-| Canon Tempête | 150 CO | 60 | Exotique |
-| Canon Tonnerre | 500 CO | 100 | Exotique |
-| Canon à vapeur | 10 CO | 10 | Rare |
-| Canon à soufre | 25 CO | 10 | Rare |
-| Tube à torpille | 250 CO | 40 | Exotique |
-| Bombe aérienne | 3 CO | 1 | Rare |
-| Bombe Brise-rancune | 10 CO | 1 | Exotique |
-
-(DPG 27 l.23-36, DPG 27 l.101-111)
 
 ### Preuves
 

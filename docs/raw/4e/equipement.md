@@ -1338,25 +1338,15 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 
 #### Le bateau › Quelques bateaux
 
-| Bateau | Prix | Enc | Porte | Mouv. | Long. |
-|---|---|---|---|---|---|
-| Barque | 6 CO | 25 | 60 | 4 | 5 m |
-| Esquif de pêche | 45 CO | 35 | 120 | 6 | 10 m |
-| Barge moyenne | 225 CO | 100 | 300 | 8 | 15 m |
-| Grande barge | 445 CO | 180 | 500 | 6 | 25 m |
-| Bateau de patrouille | 655 CO | 420 | 80 | 9 | 20 m |
+| Bateau | Prix | Enc | Porte | Mouv. | Long. | Avance à | E | B | Dispo. |
+|---|---|---|---|---|---|---|---|---|---|
+| Barque | 6 CO | 25 | 60 | 4 | 5 m | rames | 35 | 10 | Limitée |
+| Esquif de pêche | 45 CO | 35 | 120 | 6 | 10 m | rames, voile | 40 | 20 | Limitée |
+| Barge moyenne | 225 CO | 100 | 300 | 8 | 15 m | rames, voile | 45 | 60 | Rare |
+| Grande barge | 445 CO | 180 | 500 | 6 | 25 m | rames, voile | 45 | 90 | Rare |
+| Bateau de patrouille | 655 CO | 420 | 80 | 9 | 20 m | rames, voile | 60 | 120 | Exotique |
 
 (MSRC 07 l.172-178, MSRC 07 l.182)
-
-| Bateau | Avance à | E | B | Dispo. |
-|---|---|---|---|---|
-| Barque | rames | 35 | 10 | Limitée |
-| Esquif de pêche | rames, voile | 40 | 20 | Limitée |
-| Barge moyenne | rames, voile | 45 | 60 | Rare |
-| Grande barge | rames, voile | 45 | 90 | Rare |
-| Bateau de patrouille | rames, voile | 60 | 120 | Exotique |
-
-(MSRC 07 l.172-178)
 
 **Le bateau de patrouille** a 1 PA et un bélier, déjà comptés. (MSRC 07 l.180)
 
@@ -1404,33 +1394,19 @@ Table des embarcations : `MSRC 07 l.172-178`.
 
 #### Améliorer › Direction, cabine et voiles
 
-| Prix, en CO | Barque | Esquif | Barge moy. | Gr. barge |
+| Amélioration | Barque | Esquif | Barge moy. | Gr. barge |
 |---|---|---|---|---|
-| Allégement | 20 | 50 | 150 | 250 |
-| Bélier | – | 15 | 30 | 60 |
-| Bouteur | 8 | 30 | 60 | 120 |
-| Clinfoc | 5 | 20 | 40 | 80 |
-| Gréement de course | 8 | 30 | 60 | 120 |
-| Murs blindés | 15 | 60 | 120 | 300 |
-| Plat-bord | 5 | 15 | 30 | 45 |
-| Ralentisseurs | 10 | 45 | 75 | 140 |
-| Safran | 5 | 25 | 50 | 120 |
+| Allégement | 20 CO, −10 Enc | 50 CO, −15 Enc | 150 CO, −45 Enc | 250 CO, −80 Enc |
+| Bélier | – | 15 CO, 30 Enc | 30 CO, 60 Enc | 60 CO, 120 Enc |
+| Bouteur | 8 CO, 5 Enc | 30 CO, 35 Enc | 60 CO, 55 Enc | 120 CO, 95 Enc |
+| Clinfoc | 5 CO, 5 Enc | 20 CO, 25 Enc | 40 CO, 45 Enc | 80 CO, 70 Enc |
+| Gréement de course | 8 CO, 5 Enc | 30 CO, 15 Enc | 60 CO, 25 Enc | 120 CO, 50 Enc |
+| Murs blindés | 15 CO, 15 Enc | 60 CO, 40 Enc | 120 CO, 80 Enc | 300 CO, 160 Enc |
+| Plat-bord | 5 CO, 5 Enc | 15 CO, 20 Enc | 30 CO, 35 Enc | 45 CO, 60 Enc |
+| Ralentisseurs | 10 CO, 15 Enc | 45 CO, 40 Enc | 75 CO, 50 Enc | 140 CO, 110 Enc |
+| Safran | 5 CO, 5 Enc | 25 CO, 20 Enc | 50 CO, 40 Enc | 120 CO, 80 Enc |
 
-(MSRC 12 l.54, MSRC 12 l.62, MSRC 12 l.70, MSRC 12 l.80, MSRC 12 l.107, MSRC 12 l.115, MSRC 12 l.125, MSRC 12 l.133, MSRC 12 l.207)
-
-| Encombrement | Barque | Esquif | Barge moy. | Gr. barge |
-|---|---|---|---|---|
-| Allégement | −10 | −15 | −45 | −80 |
-| Bélier | – | 30 | 60 | 120 |
-| Bouteur | 5 | 35 | 55 | 95 |
-| Clinfoc | 5 | 25 | 45 | 70 |
-| Gréement de course | 5 | 15 | 25 | 50 |
-| Murs blindés | 15 | 40 | 80 | 160 |
-| Plat-bord | 5 | 20 | 35 | 60 |
-| Ralentisseurs | 15 | 40 | 50 | 110 |
-| Safran | 5 | 20 | 40 | 80 |
-
-(MSRC 12 l.56, MSRC 12 l.64, MSRC 12 l.72, MSRC 12 l.82, MSRC 12 l.109, MSRC 12 l.117, MSRC 12 l.127, MSRC 12 l.135, MSRC 12 l.209)
+(MSRC 12 l.54, MSRC 12 l.62, MSRC 12 l.70, MSRC 12 l.80, MSRC 12 l.107, MSRC 12 l.115, MSRC 12 l.125, MSRC 12 l.133, MSRC 12 l.207, MSRC 12 l.56, MSRC 12 l.64, MSRC 12 l.72, MSRC 12 l.82, MSRC 12 l.109, MSRC 12 l.117, MSRC 12 l.127, MSRC 12 l.135, MSRC 12 l.209)
 
 **Un bateau de patrouille** compte comme une barge moyenne, sauf pour le bélier : il l'a déjà. (MSRC 12 l.54, MSRC 07 l.180)
 
@@ -1453,43 +1429,34 @@ Table des embarcations : `MSRC 07 l.172-178`.
 
 #### Améliorer › Armes montées
 
-| Arme | Prix | Enc | Portée | Dégâts | Rech. |
-|---|---|---|---|---|---|
-| Baliste | 30 CO | 20 | 100 | +12 | 3 |
-| Petit canon | 40 CO | 30 | 50 | +10 | 4 |
-| Canon moyen | 100 CO | 50 | 75 | +14 | 6 |
-| Petite catapulte | 20 CO | 25 | 50 | +10 | 3 |
-| Catapulte moy. | 40 CO | 40 | 75 | +15 | 3 |
-| Fusil à salve | 10 CO | 5 | 50 | +9 | 7 |
-| Mortier | 50 CO | 50 | 30 | +20 | 4 |
-| Pierrier | 20 CO | 5 | 30 | +15 | 4 |
+**Chaque arme, son prix et qui peut la servir** : *Les armes de siège*. (AA 10 l.140-193) <!-- remplace: riviere-armes riviere-competence riviere-fusil --> <!-- avec: MSRC -->
 
-(MSRC 12 l.223-232)
+| Arme | Prix | Enc | Portée | Dégâts | Rech. | Atouts et Défauts |
+|---|---|---|---|---|---|---|
+| Baliste | 30 CO | 20 | 100 m | +12 | 3 | Pointue, Empaleuse, Perforante |
+| Petit canon | 40 CO | 30 | 50 m | +10 | 4 | Explosion 2, Dévastatrice, Dangereuse |
+| Canon moyen | 100 CO | 50 | 75 m | +14 | 6 | Explosion 3, Dévastatrice, Dangereuse |
+| Petite catapulte | 20 CO | 25 | 50 m | +10 | 3 | Dévastatrice, Percutante, Imprécise |
+| Catapulte moyenne | 40 CO | 40 | 75 m | +15 | 3 | Dévastatrice, Percutante, Imprécise |
+| Fusil à salve | 10 CO | 5 | 50 m | +9 | 7 | Explosion 2, Dangereuse |
+| Mortier | 50 CO | 50 | 30 m | +20 | 4 | Explosion 5, Dévastatrice, Percutante, Dangereuse |
+| Pierrier | 20 CO | 5 | 30 m | +15 | 4 | Explosion 2, Dangereuse |
 
-| Arme | Atouts et Défauts |
-|---|---|
-| Baliste | Pointue, Empaleuse, Perforante |
-| Petit canon | Explosion 2, Dévastatrice, Dangereuse |
-| Canon moyen | Explosion 3, Dévastatrice, Dangereuse |
-| Catapultes | Dévastatrice, Percutante, Imprécise |
-| Fusil à salve | Explosion 2, Dangereuse |
-| Mortier | Explosion 5, Dévastatrice, Percutante, Dangereuse |
-| Pierrier | Explosion 2, Dangereuse |
+(MSRC 12 l.223-232) <!-- id: riviere-armes -->
 
-(MSRC 12 l.223-232)
-
-**La Compétence.** Projectiles (Ingénierie). Balistes et catapultes n'ont pas l'Atout À Poudre noire. (MSRC 12 l.234)
+**La Compétence.** Projectiles (Ingénierie). Balistes et catapultes n'ont pas l'Atout À Poudre noire. (MSRC 12 l.234) <!-- id: riviere-competence -->
 
 - **Canon** : il ne pivote pas, il tire droit devant lui. (MSRC 12 l.185)
 - **Catapulte et mortier** : deux ou trois Actions pour les tourner, trois pour un mortier ou une catapulte moyenne. (MSRC 12 l.189, MSRC 12 l.195)
-- **Fusil à salve** : à chaque tir, Test de Résistance (+20), ou 1 Blessure par DR négatif. À −6 DR ou moins, une Blessure Critique au bras. (MSRC 12 l.219)
+- **Fusil à salve** : à chaque tir, Test de Résistance (+20), ou 1 Blessure par DR négatif. À −6 DR ou moins, une Blessure Critique au bras. (MSRC 12 l.219) <!-- id: riviere-fusil -->
 - **Fourquine**, 1 CO : +10 au tir pour un fusil long. Une Action pour le reposer dessus après la recharge. (MSRC 12 l.199, MSRC 12 l.203)
 - **Arme cachée** : 10 % de plus en prix et en poids. (MSRC 12 l.164)
 
 #### Améliorer › Munitions de canon
 
-- **Boulet** : Percutante. (MSRC 12 l.178)
-- **Mitraille** : Explosion 5. (MSRC 12 l.180)
+- **Boulet et mitraille** : *Munitions de siège*. (AA 10 l.200-225) <!-- remplace: riviere-boulet riviere-mitraille --> <!-- avec: MSRC -->
+- **Boulet** : Percutante. (MSRC 12 l.178) <!-- id: riviere-boulet -->
+- **Mitraille** : Explosion 5. (MSRC 12 l.180) <!-- id: riviere-mitraille -->
 - **Boulet chaîné** : aucun Atout, mais une Blessure Critique au gréement si tu réussis avec 4 DR ou plus. (MSRC 12 l.182)
 
 #### Améliorer › Vapeur et magie
@@ -1609,49 +1576,26 @@ Prix et poids : `MSRC 12 l.11-13`, `l.23-25`, `l.42-44`, `l.54-56`, `l.62-64`, `
 
 #### Le navire › Quelques navires
 
-| Navire | CO | Voiles | Avir. | Cont. |
-| --- | --- | --- | --- | --- |
-| Coracle | 2 | – | 3 (1) | 10 |
-| Chaloupe | 6 | – | 3 (1) | 60 |
-| Esquif | = | 3 (2) | 3 (2) | 120 |
-| Knarr | = | 4 (2) | 3 (4) | 150 |
-| Barge | 225 | 3 (3) | 3 (4) | 300 |
-| Langskip | = | 4 (4) | 6 (30) | 100 |
-| Cogue | = | 5 (8) | – | 300 |
-| Boutre d'Inja | = | 5 (8) | – | 300 |
-| Grande barge | = | 3 (3) | 3 (4) | 500 |
-| Chébec arabien | = | 7 (15) | 4 (30) | 400 |
-| Caraque | = | 5 (10) | – | 600 |
-| Caravelle tiléenne | = | 7 (12) | – | 650 |
-| Galère de guerre | = | 6 (16) | 4 (30) | 150 |
-| Bateau de patrouille | = | 4 (4) | 4 (12) | 80 |
-| Loup impérial | = | 7 (30) | 4 (40) | 500 |
-| Galion bretonnien | = | 8 (60) | – | 600 |
-| Croiseur | = | 8 (80) | – | 1 400 |
-| Bateau-trésor cathayen | = | 9 (200) | – | 4 000 |
-
-(MDG 12 l.83-103)
-
-| Navire | Éq. | Man | Taille | E | B |
-| --- | --- | --- | --- | --- | --- |
-| Coracle | 1 | – | 3 | 25 | 10 |
-| Chaloupe | 2 | +2 | 10 | 35 | 10 |
-| Esquif | 3 | +1 | 15 | = | = |
-| Knarr | 4 | −1 | 15 | = | = |
-| Barge | 4 | – | 20 | 45 | 60 |
-| Langskip | 32 | – | 25 | = | = |
-| Cogue | 15 | −1 | 25 | = | = |
-| Boutre d'Inja | 15 | – | 25 | = | = |
-| Grande barge | 4 | – | 30 | = | = |
-| Chébec arabien | 35 | – | 40 | = | = |
-| Caraque | 20 | – | 35 | = | = |
-| Caravelle tiléenne | 20 | – | 40 | = | = |
-| Galère de guerre | 35 | – | 35 | = | = |
-| Bateau de patrouille | 15 | – | 25 | = | = |
-| Loup impérial | 50 | – | 55 | = | = |
-| Galion bretonnien | 90 | – | 60 | = | = |
-| Croiseur | 90 | – | 60 | = | = |
-| Bateau-trésor cathayen | 220 | – | 130 | = | = |
+| Navire | CO | Voiles | Avir. | Cont. | Éq. | Man | Taille | E | B |
+|---|---|---|---|---|---|---|---|---|---|
+| Coracle | 2 | – | 3 (1) | 10 | 1 | – | 3 | 25 | 10 |
+| Chaloupe | 6 | – | 3 (1) | 60 | 2 | +2 | 10 | 35 | 10 |
+| Esquif | = | 3 (2) | 3 (2) | 120 | 3 | +1 | 15 | = | = |
+| Knarr | = | 4 (2) | 3 (4) | 150 | 4 | −1 | 15 | = | = |
+| Barge | 225 | 3 (3) | 3 (4) | 300 | 4 | – | 20 | 45 | 60 |
+| Langskip | = | 4 (4) | 6 (30) | 100 | 32 | – | 25 | = | = |
+| Cogue | = | 5 (8) | – | 300 | 15 | −1 | 25 | = | = |
+| Boutre d'Inja | = | 5 (8) | – | 300 | 15 | – | 25 | = | = |
+| Grande barge | = | 3 (3) | 3 (4) | 500 | 4 | – | 30 | = | = |
+| Chébec arabien | = | 7 (15) | 4 (30) | 400 | 35 | – | 40 | = | = |
+| Caraque | = | 5 (10) | – | 600 | 20 | – | 35 | = | = |
+| Caravelle tiléenne | = | 7 (12) | – | 650 | 20 | – | 40 | = | = |
+| Galère de guerre | = | 6 (16) | 4 (30) | 150 | 35 | – | 35 | = | = |
+| Bateau de patrouille | = | 4 (4) | 4 (12) | 80 | 15 | – | 25 | = | = |
+| Loup impérial | = | 7 (30) | 4 (40) | 500 | 50 | – | 55 | = | = |
+| Galion bretonnien | = | 8 (60) | – | 600 | 90 | – | 60 | = | = |
+| Croiseur | = | 8 (80) | – | 1 400 | 90 | – | 60 | = | = |
+| Bateau-trésor cathayen | = | 9 (200) | – | 4 000 | 220 | – | 130 | = | = |
 
 (MDG 12 l.83-103)
 
@@ -1733,27 +1677,15 @@ Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : ta
 
 **Pars de ce tableau**, ou d'un des navires plus haut, puis change ce que tu veux. (MDG 12 l.116)
 
-| Taille | Prix | Voiles | Avir. | Cont. |
-| --- | --- | --- | --- | --- |
-| Minuscule | 10 CO | 3 (1) | 3 (1) | = |
-| Très Petite | 50 CO | 4 (2) | 4 (2) | = |
-| Petite | 200 CO | 5 (4) | 5 (12) | = |
-| Moyenne | 500 CO | 6 (8) | 5 (20) | = |
-| Grande | 1 000 CO | 7 (15) | 4 (30) | = |
-| Énorme | 2 500 CO | 8 (30) | – | = |
-| Monstrueuse | 5 000 CO | 9 (80) | – | = |
-
-(MDG 12 l.120-129)
-
-| Taille | Éq. | Longueur | E | B |
-| --- | --- | --- | --- | --- |
-| Minuscule | = | = | = | = |
-| Très Petite | = | = | = | = |
-| Petite | = | = | = | = |
-| Moyenne | = | = | = | = |
-| Grande | = | = | = | = |
-| Énorme | = | = | = | = |
-| Monstrueuse | = | = | = | = |
+| Taille | Prix | Voiles | Avir. | Cont. | Éq. | Longueur | E | B |
+|---|---|---|---|---|---|---|---|---|
+| Minuscule | 10 CO | 3 (1) | 3 (1) | = | = | = | = | = |
+| Très Petite | 50 CO | 4 (2) | 4 (2) | = | = | = | = | = |
+| Petite | 200 CO | 5 (4) | 5 (12) | = | = | = | = | = |
+| Moyenne | 500 CO | 6 (8) | 5 (20) | = | = | = | = | = |
+| Grande | 1 000 CO | 7 (15) | 4 (30) | = | = | = | = | = |
+| Énorme | 2 500 CO | 8 (30) | – | = | = | = | = | = |
+| Monstrueuse | 5 000 CO | 9 (80) | – | = | = | = | = | = |
 
 (MDG 12 l.120-129)
 
@@ -1975,67 +1907,50 @@ Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le 
 
 #### Tirer › Pièces d'artillerie
 
-| Pièce | Portée | Dégâts | Équipe | Recharge |
-| --- | --- | --- | --- | --- |
-| Baliste | 100 m | +12 | 2 | 3 |
-| Petit canon | 50 m | +10 | 2 | 4 |
-| Canon moyen | 75 m | +14 | 3 | 6 |
-| Grand canon | 150 m | +16 | 4 | 8 |
-| Mortier | 100 m | – | 3 | 4 |
-| Pierrier | 30 m | +14 | – | 4 |
+**Chaque pièce, son prix et qui peut la servir** : *Les armes de siège*. (AA 10 l.140-193) <!-- remplace: mer-pieces mer-atouts mer-munitions-propres mer-competence --> <!-- avec: MDG -->
 
-(MDG 12 l.397-407)
+| Pièce | Portée | Dégâts | Équipe | Recharge | Prix | Enc | Disponibilité |
+|---|---|---|---|---|---|---|---|
+| Baliste | 100 m | +12 | 2 | 3 | 30 CO | 20 | Limitée |
+| Petit canon | 50 m | +10 | 2 | 4 | 40 CO | 30 | Limitée |
+| Canon moyen | 75 m | +14 | 3 | 6 | 100 CO | 50 | Exotique |
+| Grand canon | 150 m | +16 | 4 | 8 | 250 CO | 75 | Exotique |
+| Mortier | 100 m | – | 3 | 4 | 50 CO | 50 | Exotique |
+| Pierrier | 30 m | +14 | – | 4 | 20 CO | 5 | Rare |
 
-| Pièce | Prix | Enc | Disponibilité |
-| --- | --- | --- | --- |
-| Baliste | 30 CO | 20 | Limitée |
-| Petit canon | 40 CO | 30 | Limitée |
-| Canon moyen | 100 CO | 50 | Exotique |
-| Grand canon | 250 CO | 75 | Exotique |
-| Mortier | 50 CO | 50 | Exotique |
-| Pierrier | 20 CO | 5 | Rare |
+(MDG 12 l.397-407) <!-- id: mer-pieces -->
 
-(MDG 12 l.397-407)
+- **La baliste** est Pointue. Les canons et le pierrier sont Dangereux. (MDG 12 l.401, MDG 12 l.403-405, MDG 12 l.407) <!-- id: mer-atouts -->
 
-- **La baliste** est Pointue. Les canons et le pierrier sont Dangereux. (MDG 12 l.401, MDG 12 l.403-405, MDG 12 l.407)
+**À chaque pièce ses munitions.** Un canon ne tire pas de balles d'arquebuse, ni une baliste de carreaux d'arbalète. (MDG 12 l.379) <!-- id: mer-munitions-propres -->
 
-**À chaque pièce ses munitions.** Un canon ne tire pas de balles d'arquebuse, ni une baliste de carreaux d'arbalète. (MDG 12 l.379)
-
-**La Compétence.** Projectiles (Arbalète) pour une baliste, (Ingénierie) ou (Poudre noire) pour le reste. Sans elle, une baliste se tire avec ta Capacité de Tir, mais perd ses Atouts. (MDG 12 l.373, MDG 12 l.375, MDG 12 l.377)
+**La Compétence.** Projectiles (Arbalète) pour une baliste, (Ingénierie) ou (Poudre noire) pour le reste. Sans elle, une baliste se tire avec ta Capacité de Tir, mais perd ses Atouts. (MDG 12 l.373, MDG 12 l.375, MDG 12 l.377) <!-- id: mer-competence -->
 
 #### Tirer › Munitions
 
-| Munition | Prix | Portée | Dégâts |
-| --- | --- | --- | --- |
-| Baliste, carreau | 4 pistoles | – | – |
-| Baliste, carreau nain norse | 8 pistoles | – | – |
-| Canon, boulet | 8 pistoles | – | – |
-| Canon, mitraille | 6 pistoles 6 sous | un quart | −5 |
-| Mortier, bombe | 3 CO | – | +12 |
-| Mortier, bombe incendiaire | 1 CO | la moitié | 1 + DR États En flammes |
-| Pierrier, balles | 2 pistoles 2 sous | – | +1 |
-| Pierrier, petites munitions | 2 pistoles 2 sous | – | – |
+**Chaque munition et son prix** : *Munitions de siège*. (AA 10 l.200-225) <!-- remplace: mer-munitions --> <!-- avec: MDG -->
 
-(MDG 12 l.410-424, MDG 12 l.426)
+| Munition | Prix | Portée | Dégâts | Atouts et Défauts |
+|---|---|---|---|---|
+| Baliste, carreau | 4 pistoles | – | – | Empaleuse, Perforante |
+| Canon, boulet | 8 pistoles | – | – | Explosion 2, Percutante |
+| Canon, mitraille | 6 pistoles 6 sous | un quart | −5 | Tir de zone 5 |
+| Mortier, bombe | 3 CO | – | +12 | Dangereuse, Explosion 5, Percutante |
+| Mortier, bombe incendiaire | 1 CO | la moitié | 1 + DR États En flammes | Dangereuse, Explosion 4 |
+| Pierrier, balles | 2 pistoles 2 sous | – | +1 | Empaleuse, Perforante, Tir de zone 3 |
+| Pierrier, petites munitions | 2 pistoles 2 sous | – | – | Tir de zone 6 |
 
-| Munition | Atouts et Défauts |
-| --- | --- |
-| Baliste, carreau | Empaleuse, Perforante |
-| Baliste, carreau nain norse | Brise-coque, Empaleuse, Perforante |
-| Canon, boulet | Explosion 2, Percutante |
-| Canon, mitraille | Tir de zone 5 |
-| Mortier, bombe | Dangereuse, Explosion 5, Percutante |
-| Mortier, bombe incendiaire | Dangereuse, Explosion 4 |
-| Pierrier, balles | Empaleuse, Perforante, Tir de zone 3 |
-| Pierrier, petites munitions | Tir de zone 6 |
+(MDG 12 l.410-424, MDG 12 l.426) <!-- id: mer-munitions -->
 
-(MDG 12 l.410-424, MDG 12 l.426)
+**Carreau nain norse**, pour une baliste, 8 pistoles : Brise-coque, Empaleuse, Perforante. (MDG 12 l.410-424)
 
 **Tir de zone.** À bout portant, une seule cible, et son Indice s'ajoute aux Dégâts. Plus loin, il touche aussi autant de créatures voisines que son Indice, à cet Indice en mètres au plus l'une de l'autre. À portée extrême, retire l'Indice des Dégâts. (MDG 12 l.470-472)
 
 #### Tirer › L'équipe d'une pièce
 
-**Chacun doit avoir la Compétence.** Un seul fait le Test pour tirer. Un autre peut l'aider à recharger. (MDG 12 l.442, MDG 12 l.462)
+**Combien de servants, et s'il en manque** : *Servir à plusieurs*. (AA 10 l.230-249) <!-- remplace: mer-equipe-1 mer-equipe-2 mer-equipe-3 mer-equipe-4 --> <!-- avec: MDG -->
+
+**Chacun doit avoir la Compétence.** Un seul fait le Test pour tirer. Un autre peut l'aider à recharger. (MDG 12 l.442, MDG 12 l.462) <!-- id: mer-equipe-1 -->
 
 | S'il manque | L'arme |
 |---|---|
@@ -2043,11 +1958,11 @@ Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le 
 | 2 personnes | devient aussi Imprécise |
 | 3 personnes | devient aussi Dangereuse |
 
-(MDG 12 l.446-456, MDG 12 l.458)
+(MDG 12 l.446-456, MDG 12 l.458) <!-- id: mer-equipe-2 -->
 
-**Un Défaut qu'elle a déjà.** −10 au tir à la place. (MDG 12 l.460)
+**Un Défaut qu'elle a déjà.** −10 au tir à la place. (MDG 12 l.460) <!-- id: mer-equipe-3 -->
 
-**Incident de tir.** Toute l'équipe le subit. (MDG 12 l.464)
+**Incident de tir.** Toute l'équipe le subit. (MDG 12 l.464) <!-- id: mer-equipe-4 -->
 
 #### Tirer › Placer les canons
 
@@ -2424,32 +2339,15 @@ Yenlui becomes Balanced : `HEPG 09 l.157`.
 
 #### Équipement des Elfes noirs › Navires
 
-| Navire | Équip. | Voile | Rames | Man. |
-|---|---|---|---|---|
-| Navire-corbeau | 65 | 10, 18 marins | 4, 30 rameurs | +1 DR |
-| Barque des tempêtes | 80 | 11, 35 marins | – | – |
-| Wrackhold | 35 | 8, 20 marins | 4, 20 rameurs | – |
-| Tidescourge | 3 | 4, 2 marins | 3, 2 rameurs | +1 DR |
-
-(TOS 24 l.36-39)
-
-| Navire tiré | Équip. | Mouvement | Man. |
-|---|---|---|---|
-| Doomreaver | 10 | 6 | +2 DR |
-| Forteresse de mort | 20 | 6 | – |
-| Harbinger | 2 | 4 | +2 DR |
-
-(TOS 24 l.45-47)
-
-| Navire | Taille | End. | Bless. | Porte |
-|---|---|---|---|---|
-| Navire-corbeau | 50 | 75 | 180 | 350 |
-| Barque des tempêtes | 60 | 75 | 210 | 450 |
-| Wrackhold | 40 | 65 | 150 | 450 |
-| Tidescourge | 15 | 35 | 25 | 120 |
-| Doomreaver | 30 | 60 | 100 | 300 |
-| Forteresse de mort | 50 | 60 | 200 | 600 |
-| Harbinger | 15 | 30 | 40 | 80 |
+| Navire | Équip. | Voile ou bête | Rames | Man. | Taille | End. | Bless. | Porte |
+|---|---|---|---|---|---|---|---|---|
+| Navire-corbeau | 65 | 10, 18 marins | 4, 30 rameurs | +1 DR | 50 | 75 | 180 | 350 |
+| Barque des tempêtes | 80 | 11, 35 marins | – | – | 60 | 75 | 210 | 450 |
+| Wrackhold | 35 | 8, 20 marins | 4, 20 rameurs | – | 40 | 65 | 150 | 450 |
+| Tidescourge | 3 | 4, 2 marins | 3, 2 rameurs | +1 DR | 15 | 35 | 25 | 120 |
+| Doomreaver | 10 | 6, tiré par une bête | – | +2 DR | 30 | 60 | 100 | 300 |
+| Forteresse de mort | 20 | 6, tiré par une bête | – | – | 50 | 60 | 200 | 600 |
+| Harbinger | 2 | 4, tiré par une bête | – | +2 DR | 15 | 30 | 40 | 80 |
 
 (TOS 24 l.36-39, TOS 24 l.45-47)
 

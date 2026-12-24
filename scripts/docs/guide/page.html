@@ -61,6 +61,8 @@ u{flex:none;color:var(--acc);font-weight:700;white-space:nowrap;text-underline-o
 .tw{overflow-x:auto;margin:8px 0;--fond:var(--card);background:linear-gradient(90deg,var(--fond) 35%,transparent) 0 0/36px 100% no-repeat local,linear-gradient(270deg,var(--fond) 35%,transparent) 100% 0/36px 100% no-repeat local,linear-gradient(90deg,var(--ombre),transparent) 0 0/14px 100% no-repeat,linear-gradient(270deg,var(--ombre),transparent) 100% 0/14px 100% no-repeat}.compare .tw{--fond:var(--bg)}@media(max-width:480px){.tw table{font-size:15px}}
 table{border-collapse:collapse;font-size:16px;line-height:1.35;width:100%}
 th,td{text-align:left;padding:5px 6px 5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top;min-width:44px;overflow-wrap:normal}
+.empilee table,.empilee tbody,.empilee tr:not([hidden]){display:block}.empilee tr.titres,.empilee td.vide{display:none}.empilee tr{border-bottom:1px solid var(--line);padding:6px 0}
+.empilee td{display:inline-block;max-width:100%;border:0;padding:0 16px 0 0;min-width:0}.empilee td:first-child{display:block;font-weight:700;font-size:17px;white-space:normal}.empilee td+td::before,.empilee .compte::before{content:attr(data-titre) " ";color:var(--soft)}
 .profil{table-layout:fixed;margin:8px 0}.profil th,.profil td{min-width:0;padding:5px 0;text-align:center}.profil th{font-size:13px}.profil td{font-weight:700;font-size:15px;white-space:nowrap}
 .option{border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:0 12px;margin:10px 0}.option[open]{padding-bottom:10px}
 .option>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;line-height:1.2}.option>summary span{margin-left:auto;font-size:15px;color:var(--soft);text-align:right}
@@ -90,7 +92,7 @@ const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/
 const attribut = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 
 /** Un passage que l'édition et les livres choisis donnent à lire. */
-const estPris = (r) => r.h[etat.edition] && !(r.l && etat.sans[r.l])
+const estPris = (r) => r.h[etat.edition] && ![r.l, r.a].some((l) => l && etat.sans[l])
 /** Les règles à lire avec l'édition et les livres choisis : un supplément coché remplace ce qu'il réécrit, partout ; une règle
  *  optionnelle éteinte ne remplace que ce qui est d'elle. */
 function reglesEnVigueur(blocs) {
@@ -152,7 +154,7 @@ const comparaison = (bloc) => `<div class="compare">${parLivre(bloc).map(([titre
 /** Une partie du chapitre : ses règles en vigueur, la fiche de son nom, leurs pages, et ce que dit chaque livre. */
 function partieHtml({ t, r }, entier, ouvert, fiche) {
   const pages = renvoi(r, etat.edition)
-  const remplacants = r.filter((x) => x.l && x.x && !x.o)
+  const remplacants = r.filter((x) => x.l && x.x && !x.o && !x.a)
   const option = r.every((x) => x.o === r[0].o) && r[0].o
   return `<details class="carte" data-partie="${slug(t)}"${ouvert ? ' open' : ''}><summary><h3>${t}</h3>${option ? `<span>${noteDOption(r)}</span>` : ''}</summary><div class="dans">${option ? passagesHtml(r, etat.edition) + interrupteur(option) : avecSesOptions(r, etat.edition, true)}${fiche ? `<p><a href="#${fiche[0]}">${fiche[1]} : la fiche complète</a></p>` : ''}${remplacants.length ? `<p class="pages">Remplace la règle de base : ${livresDes(remplacants, etat.edition)}</p>` : ''}${parLivre(entier).length > 1
     ? `<details class="source" data-cle="comparer ${slug(t)}" data-compare="${attribut(t)}"><summary>${pages}<u>Comparer les livres</u></summary></details>` : `<p class="pages">${pages}</p>`}</div></details>`
@@ -498,6 +500,23 @@ page.addEventListener('input', (e) => {
   const n = jet === '00' || (jet === '0' && e.target.placeholder !== 'Ton jet') ? 100 : Number(jet)
   for (const l of e.target.nextElementSibling.querySelectorAll('tr[data-de]')) l.hidden = jet !== '' && !(l.dataset.de <= n && n <= l.dataset.a)
 })
+/** Une table plus large que l'écran se lit rangée par rangée, chaque valeur sous le nom de sa colonne. */
+const mesurees = new WeakMap()
+const largeurs = new ResizeObserver((vues) => {
+  for (const { target: cadre, contentRect: { width } } of vues) {
+    if (!width || mesurees.get(cadre) === width) continue
+    mesurees.set(cadre, width)
+    cadre.classList.remove('empilee')
+    const [titres, ...rangees] = cadre.querySelectorAll('tr')
+    const noms = [...titres.cells].map((c) => c.tagName === 'TH' && c.textContent)
+    if (cadre.scrollWidth <= cadre.clientWidth || !noms.slice(1).every(Boolean)) continue
+    titres.classList.add('titres')
+    for (const { cells } of rangees) for (const [i, c] of [...cells].entries()) { c.dataset.titre = noms[i]; c.classList.toggle('vide', /^–?$/.test(c.textContent.trim())) }
+    for (const { cells: [c] } of rangees) c.classList.toggle('compte', /^\d+$/.test(c.textContent.trim()))
+    cadre.classList.add('empilee')
+  }
+})
+new MutationObserver(() => { for (const cadre of page.querySelectorAll('.tw')) largeurs.observe(cadre) }).observe(page, { childList: true, subtree: true })
 page.addEventListener('toggle', (e) => { if (e.target.dataset.chapitre) etat.ouverts[e.target.dataset.chapitre] = e.target.open; else if (e.target.dataset.partie) direDeplier(); else if (e.target.dataset.compare && e.target.open && !e.target.querySelector('.compare')) e.target.insertAdjacentHTML('beforeend', comparer(e.target.dataset.compare)) }, true)
 afficher()
 }

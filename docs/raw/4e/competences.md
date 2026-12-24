@@ -472,33 +472,19 @@ Le texte de Discrétion, Crochetage, Escamotage et Signes secrets est relevé à
 
 #### Entrer › Le matériel du voleur
 
-| Objet | Ce qu'il fait |
-|---|---|
-| Sac de suie | Couvert de suie, dans le noir : −1 DR à la Perception de ceux qui te cherchent des yeux |
-| Graines de tarrabeth | Un chien à 5 mètres ou moins fait un Test de Force Mentale Accessible (+20). Raté, il renifle le sac 1d10 Rounds. À −6 DR, il oublie ta piste |
-| Chausse-trappes | 1 Action pour couvrir 2 mètres de large. Y entrer : Test d'Athlétisme Difficile (−20), Accessible (+20) si tu les vois et marches au pas. Raté : 1d10 Dégâts à une jambe et l'État Surpris |
-| Crampons | Escalade : +2 DR sur le bois et la roche, +1 DR à la corde. Ailleurs : −1 DR en Athlétisme et Agilité, −2 DR en Discrétion et pour bouger |
-| Périscope | Tu regardes par-dessus un mur ou à un angle sans te montrer |
-| Bombe fumigène | 10 mètres de fumée pendant 2d10 Rounds, le double dans un lieu fermé. On n'y voit rien, à 1 mètre dedans, et on y étouffe |
-| Bâton télescopique | Test de Dextérité à 4 mètres, à −2 DR |
+| Objet | Ce qu'il fait | Prix | Enc | Disponibilité |
+|---|---|---|---|---|
+| Sac de suie | Couvert de suie, dans le noir : −1 DR à la Perception de ceux qui te cherchent des yeux | = | = | = |
+| Graines de tarrabeth | Un chien à 5 mètres ou moins fait un Test de Force Mentale Accessible (+20). Raté, il renifle le sac 1d10 Rounds. À −6 DR, il oublie ta piste | 6 sous | 0 | Limitée |
+| 12 chausse-trappes | 1 Action pour couvrir 2 mètres de large. Y entrer : Test d'Athlétisme Difficile (−20), Accessible (+20) si tu les vois et marches au pas. Raté : 1d10 Dégâts à une jambe et l'État Surpris | 2 pistoles | 0 | Rare |
+| 2 crampons | Escalade : +2 DR sur le bois et la roche, +1 DR à la corde. Ailleurs : −1 DR en Athlétisme et Agilité, −2 DR en Discrétion et pour bouger | 1 CO | 1 | Exotique |
+| Périscope | Tu regardes par-dessus un mur ou à un angle sans te montrer | = | = | = |
+| Bombe fumigène | 10 mètres de fumée pendant 2d10 Rounds, le double dans un lieu fermé. On n'y voit rien, à 1 mètre dedans, et on y étouffe | 1 CO | 0 | Exotique |
+| Bâton télescopique | Test de Dextérité à 4 mètres, à −2 DR | = | = | = |
+| Coupe-verre | *Couper une vitre* | = | = | = |
+| Mummit d'acier | *Pousser un verrou* | = | = | = |
 
-(DSLF 030 l.28-48, DSLF 030 l.62-70, DSLF 030 l.84-86)
-
-#### Entrer › Acheter ce matériel
-
-| Objet | Prix | Enc | Disponibilité |
-|---|---|---|---|
-| Sac de suie | = | = | = |
-| Graines de tarrabeth | 6 sous | 0 | Limitée |
-| 12 chausse-trappes | 2 pistoles | 0 | Rare |
-| 2 crampons | 1 CO | 1 | Exotique |
-| Coupe-verre | = | = | = |
-| Bombe fumigène | 1 CO | 0 | Exotique |
-| Périscope | = | = | = |
-| Mummit d'acier | = | = | = |
-| Bâton télescopique | = | = | = |
-
-(DSLF 030 l.17-26)
+(DSLF 030 l.17-26, DSLF 030 l.28-86)
 
 Les outils de voleur ordinaires n'en contiennent aucun. En acheter au marché peut paraître louche. (DSLF 030 l.11-13)
 

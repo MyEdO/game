@@ -298,3 +298,17 @@ test('le bestiaire de la 5e donne ses profils par nom, page et partie', () => {
   assert.equal(suite.length, 0)
   assert.deepEqual(lu, { nom, page: 310, parties: { profil: ['| M | WS |', '|4|30|'], Attacks: ['**Claws:** (40/+5)'] } })
 })
+
+test('une chose a une seule ligne : ni son prix à part, ni deux tables des mêmes noms dans une partie', () => {
+  const table = (colonne, ...noms) => `| Arme | ${colonne} |\n|---|---|\n${noms.map((n) => `| ${n} | 1 |`).join('\n')}\n\n(AA 09 l.1)\n`
+  const lire = (regle) => blocsLus([{ id: '4e/a', regle }], (t) => t)
+  const armes = ['Baliste', 'Mortier', 'Pierrier']
+  assert.throws(() => lire(`#### Armes › Les pièces\n\n${table('Portée', ...armes)}\n#### Armes › Prix\n\n${table('Prix', ...armes)}`), /la table redit les rangées de « Les pièces », Baliste, Mortier, Pierrier/)
+  assert.throws(() => lire(`#### Armes › Les pièces\n\n${table('Portée', ...armes)}\n${table('Dégâts', ...armes)}`), /redit les rangées/)
+  assert.equal(lire(`#### Armes › Les pièces\n\n${table('Portée', ...armes)}\n#### Armes › Leurs ratés\n\n${table('Raté', ...armes)}`).length, 2)
+})
+
+test('un passage qui demande un autre livre le nomme', () => {
+  const [{ r: [passage] }] = blocsLus([{ id: '4e/a', regle: '#### Tirer\n\nVoir plus haut. (AA 09 l.1) <!-- avec: MDG -->' }], (t) => t)
+  assert.deepEqual([passage.l, passage.a], ['AA', 'MDG'])
+})
