@@ -848,7 +848,10 @@ export const prixDuChoixSchema = nommerChamps(z.strictObject({
   }),
   objets: objetsDuPrixSchema.optional(),
   payeur: payeurSchema,
-  potDeVin: z.union([z.literal(true), nommerChamps(z.strictObject({ rangee: z.string().min(1) }), { rangee: { label: 'intégrité du corrompu', texte: { regime: 'technique' } } })]).optional(),
+  potDeVin: z.union([
+    nommerNoeud(z.literal(true), { label: 'au prix dit' }),
+    nommerNoeud(nommerChamps(z.strictObject({ rangee: z.string().min(1) }), { rangee: { label: 'intégrité du corrompu', texte: { regime: 'technique' } } }), { label: 'selon l’intégrité du corrompu' }),
+  ]).optional(),
 }).refine((p) => !('deLEntreprise' in p.montant) || p.payeur === 'heros', { path: ['payeur'], message: 'Un montant lu sur l’Entreprise exige le payeur `heros`.' }), { ...metaDesChampsDuPrix, potDeVin: { label: 'pot-de-vin, que le Suborneur négocie' } });
 /** Le prix d'une Activité : sans tirage, ou lu sur l'établissement du héros qui la prend. DSLF 059 l.13 ; DSLF 060 l.11 */
 export const prixDActiviteSchema = z.union([
