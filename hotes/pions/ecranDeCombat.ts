@@ -593,7 +593,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
   </div>`;
   const champ = ecran.querySelector<HTMLElement>('.champ-de-bataille')!;
   const cadrePlateau = champ.querySelector<HTMLElement>('.plateau-cadre')!;
-  // Chaque pose (`poserALEchelle`, `--k`) repeint le calque des effets et les marques du pas posé à la finesse de l'échelle neuve (`finesseDuCalque`).
+  // Chaque pose (`poserALEchelle`, `--k`) repeint le calque des effets et les marques du pas posé à la finesse de l'échelle neuve (`finesseDuCalque`, `finesseDesMarques`).
   zoom = zoomDuChamp(champ, {
     bornes: { get loin() { return bornesDuZoom(plateau!.recul).loin; }, pres: PLUS_PRES },
     ronds: DESSINS_DU_ZOOM,
@@ -978,9 +978,15 @@ const piedDe = (el: HTMLElement): Point => [Number(el.dataset.px), Number(el.dat
 /** L'échelle des effets peints sur un pion d'échelle `s` : à la mesure de sa figurine. */
 const aLaMesure = (s: number) => 1.8 * s;
 
-/** La finesse des calques de l'écran de combat ouvert : l'échelle du plateau à l'écran, fois la densité de l'écran. */
-function finesseDuCalque(): number {
+/** La finesse des marques de l'écran de combat ouvert : l'échelle du plateau à l'écran, fois la densité de l'écran. */
+function finesseDesMarques(): number {
   return Math.min(4096 / plateau!.cadrage.largeur, echelleDuCadre() * densiteDeLEcran(window.devicePixelRatio));
+}
+
+/** La finesse du calque des effets, qui couvre tout le plateau : celle des marques, bornée aux pixels d'une image. */
+function finesseDuCalque(): number {
+  const { largeur, hauteur } = plateau!.cadrage;
+  return Math.min(finesseDesMarques(), densiteDeLEcran(Infinity, largeur * hauteur));
 }
 
 /** Le calque des effets de l'écran de combat ouvert, posé sur le plateau à la finesse de son échelle à l'écran. */
@@ -1242,10 +1248,10 @@ function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
   for (const [cle, son] of voulues) if (!boucles.has(cle)) boucles.set(cle, sons.boucler(son));
 }
 
-/** Pose sur chaque pion `pions` du pas `p` ses marques durables, chacune nommée (`texteDeLaMarque`), à la finesse du calque
- *  (`finesseDuCalque`), les noms d'un pion écartés de ceux des autres (`ecarterLesNoms`) à la place où il va. */
+/** Pose sur chaque pion `pions` du pas `p` ses marques durables, chacune nommée (`texteDeLaMarque`), à leur finesse
+ *  (`finesseDesMarques`), les noms d'un pion écartés de ceux des autres (`ecarterLesNoms`) à la place où il va. */
 function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[]) {
-  for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
+  for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDesMarques() });
   ecarterLesNoms(pions.map((q) => {
     const hote = figureDe(q.id)!;
     const echelle = Number(hote.style.getPropertyValue('--s'));

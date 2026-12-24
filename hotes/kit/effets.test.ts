@@ -86,6 +86,22 @@ describe('le calque d’effets', () => {
     return { calque, hote, images, jouer };
   };
 
+  it('la toile n’a de pixels que le temps de ses effets', () => {
+    const { calque, jouer } = calqueALaMain(false);
+    const taille = () => [calque.toile.width, calque.toile.height];
+    expect(taille()).toEqual([0, 0]);
+    calque.poser({ dureeMs: 40, peindre: () => {} });
+    const retirer = calque.poser({ dureeMs: 40, peindre: () => {} }, true);
+    jouer(5);
+    expect(taille()).toEqual([10, 10]);
+    calque.finesse = 2;
+    expect(taille()).toEqual([20, 20]);
+    retirer();
+    jouer(1);
+    calque.finesse = 3;
+    expect(taille()).toEqual([0, 0]);
+  });
+
   it('l’âge d’un effet ne tient qu’au temps écoulé, arrêt sur image et vitesse compris, jamais au découpage des images', () => {
     /** L'âge peint au dernier instant de `instants`, un effet posé à 10 ms, figé 30 ms à 20 ms, la vitesse doublée à 50 ms. */
     const ageFinal = (instants: number[]) => {

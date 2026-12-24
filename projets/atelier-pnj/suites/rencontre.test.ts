@@ -212,6 +212,15 @@ describe('la page Rencontres', () => {
     expect(lu.textContent).toMatch(/Alliés debout \(\d+\).*Adversaires debout \(\d+\)/);
   }, 120_000);
 
+  it.each([['jouerLaRencontre', '.combat'], ['placerSurLePlateau', '.placement']])('« %s » laisse derrière lui le message de la page', (geste, couche) => {
+    const racine = ouverte([], [duel()], 'Duel');
+    const message = racine.querySelector<HTMLElement>('#toast')!;
+    message.textContent = 'Un message de la page';
+    message.hidden = false;
+    presser(racine, geste);
+    expect([racine.querySelector<HTMLElement>(couche)!.hidden, message.hidden]).toEqual([false, true]);
+  });
+
   describe('« Placer »', () => {
     /** La rencontre « Duel » ouverte au placement, ses zones et ses pions. */
     const placement = (r = rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi']])) => {
