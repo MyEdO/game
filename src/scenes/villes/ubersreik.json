@@ -2611,7 +2611,11 @@
        "epaisseurM": 0.08
       }
      ],
-     "caveM": 2.7
+     "caveM": 2.7,
+     "cloison": {
+      "matiere": "lime",
+      "epaisseurM": 0.16
+     }
     }
    ],
    "decors": [
@@ -8727,7 +8731,7 @@
      "biaisDeg": -11.88,
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      }
     },
     {
@@ -8740,7 +8744,7 @@
      "biaisDeg": -11.88,
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      }
     },
     {
@@ -9337,6 +9341,126 @@
      "kind": "prop",
      "decor": {
       "id": "coffre"
+     }
+    },
+    {
+     "id": "holzenauer-labo-fioles-3",
+     "pos": {
+      "x": 20.014,
+      "y": -22.394
+     },
+     "facing": "N",
+     "biaisDeg": -11.88,
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-fioles"
+     }
+    },
+    {
+     "id": "holzenauer-labo-table",
+     "pos": {
+      "x": 17.311,
+      "y": -23.642
+     },
+     "facing": "N",
+     "biaisDeg": -11.88,
+     "kind": "prop",
+     "decor": {
+      "id": "table-2x1"
+     }
+    },
+    {
+     "id": "holzenauer-labo-tonneau",
+     "pos": {
+      "x": 20.749,
+      "y": -24.976
+     },
+     "facing": "O",
+     "biaisDeg": -11.88,
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     }
+    },
+    {
+     "id": "holzenauer-labo-charbon",
+     "pos": {
+      "x": 16.332,
+      "y": -24.353
+     },
+     "facing": "E",
+     "biaisDeg": -11.88,
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-charbon"
+     }
+    },
+    {
+     "id": "holzenauer-labo-etabli-2",
+     "pos": {
+      "x": 16.922,
+      "y": -24.707
+     },
+     "facing": "S",
+     "biaisDeg": -11.88,
+     "kind": "prop",
+     "decor": {
+      "id": "etabli"
+     }
+    },
+    {
+     "id": "holzenauer-labo-cocon",
+     "pos": {
+      "x": 21.23,
+      "y": -22.932
+     },
+     "facing": "O",
+     "biaisDeg": -11.88,
+     "kind": "prop",
+     "decor": {
+      "id": "urne"
+     }
+    },
+    {
+     "id": "holzenauer-salon-tapis",
+     "pos": {
+      "x": 19.615,
+      "y": -24.116
+     },
+     "z": 1,
+     "facing": "O",
+     "biaisDeg": -11.88,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "holzenauer-salon-portrait",
+     "pos": {
+      "x": 18.181,
+      "y": -21.396
+     },
+     "z": 1,
+     "facing": "N",
+     "biaisDeg": -11.88,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "holzenauer-chambre-tapis",
+     "pos": {
+      "x": 19.581,
+      "y": -20.635
+     },
+     "z": 1,
+     "facing": "O",
+     "biaisDeg": -11.88,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
      }
     }
    ],
@@ -57191,6 +57315,231 @@
      }
     },
     {
+     "id": "hdv-vestibule-tapis",
+     "pos": {
+      "x": -32.87,
+      "y": -13.835
+     },
+     "facing": "S",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "hdv-vestibule-portrait-1",
+     "pos": {
+      "x": -31.256,
+      "y": -16.195
+     },
+     "facing": "S",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "hdv-vestibule-portrait-2",
+     "pos": {
+      "x": -30.255,
+      "y": -15.533
+     },
+     "facing": "S",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "hdv-vestibule-comptoir",
+     "pos": {
+      "x": -30.697,
+      "y": -14.866
+     },
+     "facing": "S",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "comptoir-de-marchand"
+     }
+    },
+    {
+     "id": "hdv-vestibule-siege",
+     "pos": {
+      "x": -30.476,
+      "y": -15.2
+     },
+     "facing": "S",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "siege"
+     }
+    },
+    {
+     "id": "hdv-vestibule-plante",
+     "pos": {
+      "x": -32.558,
+      "y": -15.858
+     },
+     "facing": "E",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "plante-pot"
+     }
+    },
+    {
+     "id": "hdv-conseil-portrait-1",
+     "pos": {
+      "x": -34.475,
+      "y": -16.767
+     },
+     "facing": "O",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "hdv-conseil-portrait-2",
+     "pos": {
+      "x": -35.137,
+      "y": -15.767
+     },
+     "facing": "O",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "hdv-conseil-tapis",
+     "pos": {
+      "x": -35.338,
+      "y": -17.987
+     },
+     "facing": "E",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "hdv-commis-portrait",
+     "pos": {
+      "x": -28.651,
+      "y": -12.522
+     },
+     "facing": "S",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "hdv-commis-etagere",
+     "pos": {
+      "x": -27.905,
+      "y": -11.339
+     },
+     "facing": "O",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     }
+    },
+    {
+     "id": "hdv-bourgmestre-tapis",
+     "pos": {
+      "x": -27.3,
+      "y": -11.108
+     },
+     "facing": "E",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "hdv-bourgmestre-portrait",
+     "pos": {
+      "x": -25.649,
+      "y": -10.535
+     },
+     "facing": "S",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "hdv-galerie-portrait-1",
+     "pos": {
+      "x": -31.449,
+      "y": -15.723
+     },
+     "z": 1,
+     "facing": "E",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "hdv-galerie-portrait-2",
+     "pos": {
+      "x": -30.385,
+      "y": -12.981
+     },
+     "z": 1,
+     "facing": "O",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "hdv-deliberations-tapis",
+     "pos": {
+      "x": -27.408,
+      "y": -10.219
+     },
+     "z": 1,
+     "facing": "E",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "hdv-deliberations-portrait",
+     "pos": {
+      "x": -27.378,
+      "y": -11.591
+     },
+     "z": 1,
+     "facing": "E",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
      "id": "hdv-huissiers-bureau",
      "pos": {
       "x": -34.26,
@@ -57578,6 +57927,34 @@
      "kind": "prop",
      "decor": {
       "id": "lustre-a-bougies"
+     }
+    },
+    {
+     "id": "hdv-cour-tapis-1",
+     "pos": {
+      "x": -37.488,
+      "y": -18.091
+     },
+     "z": 1,
+     "facing": "E",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "hdv-cour-tapis-2",
+     "pos": {
+      "x": -34.986,
+      "y": -16.435
+     },
+     "z": 1,
+     "facing": "E",
+     "biaisDeg": 33.5,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
      }
     },
     {
@@ -58767,7 +59144,7 @@
      ],
      "caveM": 2.7,
      "cloison": {
-      "matiere": "mortar",
+      "matiere": "lambris",
       "epaisseurM": 0.2
      },
      "limites": [
@@ -75886,7 +76263,7 @@
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      }
     },
     {
@@ -75938,7 +76315,7 @@
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      }
     },
     {
@@ -75991,6 +76368,144 @@
      "kind": "prop",
      "decor": {
       "id": "lustre-a-bougies"
+     }
+    },
+    {
+     "id": "bourse-aux-grains-halle-sacs-1",
+     "pos": {
+      "x": 10.448,
+      "y": 54.538
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "pile-de-sacs"
+     }
+    },
+    {
+     "id": "bourse-aux-grains-halle-tonneaux",
+     "pos": {
+      "x": 7.649,
+      "y": 54.538
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     }
+    },
+    {
+     "id": "bourse-aux-grains-halle-caisse-3",
+     "pos": {
+      "x": 7.948,
+      "y": 45.738
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     }
+    },
+    {
+     "id": "bourse-aux-grains-halle-diable",
+     "pos": {
+      "x": 10.048,
+      "y": 45.788
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "diable-de-debardeur"
+     }
+    },
+    {
+     "id": "bourse-aux-grains-halle-affiches",
+     "pos": {
+      "x": 11.348,
+      "y": 52.988
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "panneau"
+     }
+    },
+    {
+     "id": "bourse-aux-grains-orfevre-coffre",
+     "pos": {
+      "x": 5.598,
+      "y": 46.387
+     },
+     "z": 1,
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     }
+    },
+    {
+     "id": "bourse-aux-grains-mezzanine-tapis",
+     "pos": {
+      "x": 11.399,
+      "y": 50.887
+     },
+     "z": 1,
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "bourse-aux-grains-mezzanine-urne",
+     "pos": {
+      "x": 7.348,
+      "y": 45.637
+     },
+     "z": 1,
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "urne"
+     }
+    },
+    {
+     "id": "bourse-aux-grains-mezzanine-vaisselier",
+     "pos": {
+      "x": 10.698,
+      "y": 45.637
+     },
+     "z": 1,
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "vaisselier"
+     }
+    },
+    {
+     "id": "bourse-aux-grains-mezzanine-portrait",
+     "pos": {
+      "x": 7.249,
+      "y": 54.913
+     },
+     "z": 1,
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "bourse-aux-grains-mezzanine-coffre",
+     "pos": {
+      "x": 7.649,
+      "y": 54.688
+     },
+     "z": 1,
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
      }
     }
    ],
@@ -113468,7 +113983,7 @@
      "biaisDeg": -37.89,
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      }
     },
     {
@@ -113559,7 +114074,7 @@
      "biaisDeg": -37.89,
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      }
     },
     {
@@ -113724,7 +114239,7 @@
      "biaisDeg": -37.89,
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      }
     },
     {
@@ -113934,7 +114449,7 @@
      "biaisDeg": -37.89,
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      }
     },
     {
@@ -114160,6 +114675,145 @@
      "decor": {
       "id": "table-de-comptable"
      }
+    },
+    {
+     "id": "luigi-salvatore-magasin-tapis",
+     "pos": {
+      "x": 46.48,
+      "y": -5.57
+     },
+     "facing": "S",
+     "biaisDeg": -37.89,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "luigi-salvatore-armes-rack",
+     "pos": {
+      "x": 50.018,
+      "y": -9.714
+     },
+     "z": 1,
+     "facing": "O",
+     "biaisDeg": -37.89,
+     "kind": "prop",
+     "decor": {
+      "id": "rack-armes"
+     }
+    },
+    {
+     "id": "luigi-salvatore-armes-meule",
+     "pos": {
+      "x": 48.436,
+      "y": -4.175
+     },
+     "z": 1,
+     "facing": "S",
+     "biaisDeg": -37.89,
+     "kind": "prop",
+     "decor": {
+      "id": "meule-de-remouleur"
+     }
+    },
+    {
+     "id": "luigi-salvatore-armes-lances",
+     "pos": {
+      "x": 47.414,
+      "y": -4.267
+     },
+     "z": 1,
+     "facing": "E",
+     "biaisDeg": -37.89,
+     "kind": "prop",
+     "decor": {
+      "id": "rack-lances"
+     }
+    },
+    {
+     "id": "luigi-salvatore-habits-tapis",
+     "pos": {
+      "x": 49.12,
+      "y": -5.596
+     },
+     "z": 2,
+     "facing": "E",
+     "biaisDeg": -37.89,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "luigi-salvatore-habits-etoffes-3",
+     "pos": {
+      "x": 50.303,
+      "y": -9.429
+     },
+     "z": 2,
+     "facing": "O",
+     "biaisDeg": -37.89,
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-tissus"
+     }
+    },
+    {
+     "id": "luigi-salvatore-habits-mannequin-3",
+     "pos": {
+      "x": 47.829,
+      "y": -10.166
+     },
+     "z": 2,
+     "facing": "S",
+     "biaisDeg": -37.89,
+     "kind": "prop",
+     "decor": {
+      "id": "mannequin-couturier"
+     }
+    },
+    {
+     "id": "luigi-salvatore-habits-mannequin-4",
+     "pos": {
+      "x": 50.637,
+      "y": -5.255
+     },
+     "z": 2,
+     "facing": "N",
+     "biaisDeg": -37.89,
+     "kind": "prop",
+     "decor": {
+      "id": "mannequin-couturier"
+     }
+    },
+    {
+     "id": "luigi-salvatore-corolla-tapis",
+     "pos": {
+      "x": 47.409,
+      "y": -6.166
+     },
+     "z": -1,
+     "facing": "E",
+     "biaisDeg": -37.89,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "luigi-salvatore-corolla-portrait",
+     "pos": {
+      "x": 48.514,
+      "y": -8.798
+     },
+     "z": -1,
+     "facing": "O",
+     "biaisDeg": -37.89,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
     }
    ],
    "batiments": [
@@ -114169,7 +114823,7 @@
       "lieu-58"
      ],
      "cloison": {
-      "matiere": "mortar",
+      "matiere": "lime",
       "epaisseurM": 0.2
      },
      "caveM": 2.9,
@@ -118980,7 +119634,7 @@
      "biaisDeg": -9.71,
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      }
     },
     {
@@ -119164,6 +119818,58 @@
      "decor": {
       "id": "applique-murale"
      }
+    },
+    {
+     "id": "beaumarteau-boutique-tapis",
+     "pos": {
+      "x": 31.037,
+      "y": -26.618
+     },
+     "facing": "E",
+     "biaisDeg": -9.71,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "beaumarteau-atelier-portant",
+     "pos": {
+      "x": 36.609,
+      "y": -26.124
+     },
+     "facing": "N",
+     "biaisDeg": -9.71,
+     "kind": "prop",
+     "decor": {
+      "id": "portant-costumes"
+     }
+    },
+    {
+     "id": "beaumarteau-atelier-mannequin",
+     "pos": {
+      "x": 36.389,
+      "y": -27.406
+     },
+     "facing": "S",
+     "biaisDeg": -9.71,
+     "kind": "prop",
+     "decor": {
+      "id": "mannequin-couturier"
+     }
+    },
+    {
+     "id": "beaumarteau-logis-armoire",
+     "pos": {
+      "x": 37.983,
+      "y": -27.577
+     },
+     "facing": "S",
+     "biaisDeg": -9.71,
+     "kind": "prop",
+     "decor": {
+      "id": "armoire"
+     }
     }
    ],
    "batiments": [
@@ -119173,7 +119879,7 @@
       "lieu-60"
      ],
      "cloison": {
-      "matiere": "mortar",
+      "matiere": "lime",
       "epaisseurM": 0.16
      },
      "pieces": [
@@ -128295,6 +129001,90 @@
      }
     },
     {
+     "id": "repos-empereur-dedans-duc-tapis-1",
+     "pos": {
+      "x": 60,
+      "y": -35.185
+     },
+     "z": 1,
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-midi-tapis-1",
+     "pos": {
+      "x": 56.994,
+      "y": -35.949
+     },
+     "z": 1,
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-imperiale-tapis-1",
+     "pos": {
+      "x": 67.06,
+      "y": -41.207
+     },
+     "z": 1,
+     "facing": "S",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-salon-imperial-tapis-1",
+     "pos": {
+      "x": 64.75,
+      "y": -41.409
+     },
+     "z": 1,
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-galerie-portrait-1",
+     "pos": {
+      "x": 57.013,
+      "y": -40.469
+     },
+     "z": 1,
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-salon-imperial-portrait-1",
+     "pos": {
+      "x": 64.227,
+      "y": -41.031
+     },
+     "z": 1,
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
      "id": "repos-empereur-dedans-midi-paravent-1",
      "pos": {
       "x": 56.67,
@@ -128852,6 +129642,90 @@
      "kind": "prop",
      "decor": {
       "id": "lustre-a-bougies"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-duc-tapis-2",
+     "pos": {
+      "x": 60,
+      "y": -35.185
+     },
+     "z": 2,
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-midi-tapis-2",
+     "pos": {
+      "x": 56.994,
+      "y": -35.949
+     },
+     "z": 2,
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-imperiale-tapis-2",
+     "pos": {
+      "x": 67.06,
+      "y": -41.207
+     },
+     "z": 2,
+     "facing": "S",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-salon-imperial-tapis-2",
+     "pos": {
+      "x": 64.75,
+      "y": -41.409
+     },
+     "z": 2,
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-galerie-portrait-2",
+     "pos": {
+      "x": 57.013,
+      "y": -40.469
+     },
+     "z": 2,
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-salon-imperial-portrait-2",
+     "pos": {
+      "x": 64.227,
+      "y": -41.031
+     },
+     "z": 2,
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
      }
     },
     {
@@ -130320,7 +131194,7 @@
      "biaisDeg": 12.42,
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      }
     },
     {
@@ -130612,8 +131486,8 @@
     {
      "id": "repos-empereur-dedans-mets",
      "pos": {
-      "x": 58.614,
-      "y": -44.666
+      "x": 59.65,
+      "y": -44.489
      },
      "facing": "S",
      "biaisDeg": 12.42,
@@ -130685,6 +131559,110 @@
      "kind": "prop",
      "decor": {
       "id": "vaisselier"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-convive-1",
+     "pos": {
+      "x": 56.59,
+      "y": -44.248
+     },
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-convive-1-face",
+     "pos": {
+      "x": 57.518,
+      "y": -44.045
+     },
+     "facing": "O",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-convive-2",
+     "pos": {
+      "x": 58.521,
+      "y": -43.952
+     },
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-convive-2-face",
+     "pos": {
+      "x": 59.449,
+      "y": -43.747
+     },
+     "facing": "O",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-convive-3",
+     "pos": {
+      "x": 60.452,
+      "y": -43.654
+     },
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-convive-3-face",
+     "pos": {
+      "x": 61.38,
+      "y": -43.45
+     },
+     "facing": "O",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-convive-4",
+     "pos": {
+      "x": 62.406,
+      "y": -43.224
+     },
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-convive-4-face",
+     "pos": {
+      "x": 63.333,
+      "y": -43.02
+     },
+     "facing": "O",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "chaise"
      }
     },
     {
@@ -131100,6 +132078,97 @@
      "decor": {
       "id": "etagere"
      }
+    },
+    {
+     "id": "repos-empereur-dedans-hall-tapis",
+     "pos": {
+      "x": 57.678,
+      "y": -35.798
+     },
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-salon-tapis",
+     "pos": {
+      "x": 55.759,
+      "y": -41.033
+     },
+     "facing": "N",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-hann-tapis",
+     "pos": {
+      "x": 54.723,
+      "y": -38.189
+     },
+     "facing": "N",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-hall-portrait",
+     "pos": {
+      "x": 56.361,
+      "y": -36.466
+     },
+     "facing": "E",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-salon-portrait",
+     "pos": {
+      "x": 56.902,
+      "y": -40.084
+     },
+     "facing": "O",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-manger-portrait-1",
+     "pos": {
+      "x": 56.13,
+      "y": -42.738
+     },
+     "facing": "N",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "repos-empereur-dedans-manger-portrait-2",
+     "pos": {
+      "x": 64.327,
+      "y": -42.648
+     },
+     "facing": "O",
+     "biaisDeg": 12.42,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
     }
    ],
    "batiments": [
@@ -131109,7 +132178,7 @@
       "lieu-56"
      ],
      "cloison": {
-      "matiere": "mortar",
+      "matiere": "lambris",
       "epaisseurM": 0.16
      },
      "caveM": 2.9,
@@ -169643,6 +170712,253 @@
      "kind": "prop",
      "decor": {
       "id": "rouleau-de-cordage"
+     }
+    },
+    {
+     "id": "nordwander-atelier-outils",
+     "pos": {
+      "x": -144.7,
+      "y": 4.252
+     },
+     "facing": "O",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     }
+    },
+    {
+     "id": "nordwander-atelier-caisse-1",
+     "pos": {
+      "x": -148.159,
+      "y": 2.57
+     },
+     "facing": "N",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     }
+    },
+    {
+     "id": "nordwander-atelier-caisse-2",
+     "pos": {
+      "x": -145.074,
+      "y": 5.015
+     },
+     "facing": "O",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     }
+    },
+    {
+     "id": "nordwander-atelier-ferraille",
+     "pos": {
+      "x": -145.074,
+      "y": 3.564
+     },
+     "facing": "O",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-charbon"
+     }
+    },
+    {
+     "id": "nordwander-atelier-tonneau",
+     "pos": {
+      "x": -149.238,
+      "y": 3.207
+     },
+     "facing": "E",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     }
+    },
+    {
+     "id": "nordwander-atelier-sciage",
+     "pos": {
+      "x": -147.929,
+      "y": 3.462
+     },
+     "facing": "N",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "scie-chevalet"
+     }
+    },
+    {
+     "id": "nordwander-entrepot-caisse-4",
+     "pos": {
+      "x": -141.247,
+      "y": 5.734
+     },
+     "facing": "N",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     }
+    },
+    {
+     "id": "nordwander-entrepot-sacs-1",
+     "pos": {
+      "x": -143.745,
+      "y": 2.918
+     },
+     "facing": "E",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "pile-de-sacs"
+     }
+    },
+    {
+     "id": "nordwander-entrepot-sacs-2",
+     "pos": {
+      "x": -142.442,
+      "y": 2.974
+     },
+     "facing": "O",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "pile-de-sacs"
+     }
+    },
+    {
+     "id": "nordwander-entrepot-tonneau",
+     "pos": {
+      "x": -144.19,
+      "y": -1.269
+     },
+     "facing": "E",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     }
+    },
+    {
+     "id": "nordwander-entrepot-diable",
+     "pos": {
+      "x": -142.495,
+      "y": 4.376
+     },
+     "facing": "N",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "diable-de-debardeur"
+     }
+    },
+    {
+     "id": "nordwander-entrepot-abreuvoir",
+     "pos": {
+      "x": -140.815,
+      "y": -2.586
+     },
+     "facing": "O",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "abreuvoir"
+     }
+    },
+    {
+     "id": "nordwander-cartes-casiers",
+     "pos": {
+      "x": -154.445,
+      "y": 0.185
+     },
+     "facing": "E",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "casiers-a-lettres"
+     }
+    },
+    {
+     "id": "nordwander-cartes-etagere-1",
+     "pos": {
+      "x": -151.579,
+      "y": 2.087
+     },
+     "facing": "N",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     }
+    },
+    {
+     "id": "nordwander-cartes-etagere-2",
+     "pos": {
+      "x": -152.978,
+      "y": 2.135
+     },
+     "facing": "N",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "etagere"
+     }
+    },
+    {
+     "id": "nordwander-cartes-coffre",
+     "pos": {
+      "x": -153.781,
+      "y": 2.063
+     },
+     "facing": "N",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "coffre"
+     }
+    },
+    {
+     "id": "nordwander-cartes-ancetre-2",
+     "pos": {
+      "x": -151.594,
+      "y": -4.166
+     },
+     "facing": "S",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "statue-d-ancetre-nain"
+     }
+    },
+    {
+     "id": "nordwander-cartes-tapis",
+     "pos": {
+      "x": -152.214,
+      "y": -3.795
+     },
+     "facing": "O",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "nordwander-cartes-chandelier",
+     "pos": {
+      "x": -153.243,
+      "y": -2.659
+     },
+     "facing": "N",
+     "biaisDeg": -1.97,
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
      }
     }
    ],
@@ -268460,7 +269776,7 @@
      "biaisDeg": -0.75,
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      }
     },
     {
@@ -268473,7 +269789,7 @@
      "biaisDeg": -0.75,
      "kind": "prop",
      "decor": {
-      "id": "comptoir-de-boutique"
+      "id": "comptoir-de-marchand"
      }
     },
     {
@@ -269618,6 +270934,219 @@
      "decor": {
       "id": "caisse"
      }
+    },
+    {
+     "id": "reiniger-magasin-tenue-3",
+     "pos": {
+      "x": -82.815,
+      "y": -215.333
+     },
+     "facing": "N",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "mannequin-couturier"
+     }
+    },
+    {
+     "id": "reiniger-magasin-tenue-4",
+     "pos": {
+      "x": -81.22,
+      "y": -215.703
+     },
+     "facing": "N",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "mannequin-couturier"
+     }
+    },
+    {
+     "id": "reiniger-magasin-etoffes-3",
+     "pos": {
+      "x": -82.878,
+      "y": -218.232
+     },
+     "facing": "E",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-tissus"
+     }
+    },
+    {
+     "id": "reiniger-magasin-portant-3",
+     "pos": {
+      "x": -78.442,
+      "y": -217.391
+     },
+     "facing": "O",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "portant-costumes"
+     }
+    },
+    {
+     "id": "reiniger-magasin-tapis",
+     "pos": {
+      "x": -81.428,
+      "y": -216.851
+     },
+     "facing": "O",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "reiniger-couture-etoffes-1",
+     "pos": {
+      "x": -87.137,
+      "y": -216.976
+     },
+     "facing": "E",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-tissus"
+     }
+    },
+    {
+     "id": "reiniger-couture-etoffes-2",
+     "pos": {
+      "x": -87.153,
+      "y": -218.176
+     },
+     "facing": "E",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "etagere-a-tissus"
+     }
+    },
+    {
+     "id": "reiniger-couture-portant",
+     "pos": {
+      "x": -84.779,
+      "y": -220.107
+     },
+     "facing": "N",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "portant-costumes"
+     }
+    },
+    {
+     "id": "reiniger-couture-table-7",
+     "pos": {
+      "x": -85.864,
+      "y": -219
+     },
+     "facing": "N",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "table-2x1"
+     }
+    },
+    {
+     "id": "reiniger-couture-panier",
+     "pos": {
+      "x": -86.569,
+      "y": -219.383
+     },
+     "facing": "N",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     }
+    },
+    {
+     "id": "reiniger-couture-mannequin-3",
+     "pos": {
+      "x": -83.794,
+      "y": -221.321
+     },
+     "facing": "O",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "mannequin-couturier"
+     }
+    },
+    {
+     "id": "reiniger-officiers-tapis",
+     "pos": {
+      "x": -80.827,
+      "y": -216.759
+     },
+     "z": 1,
+     "facing": "O",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "reiniger-officiers-portrait",
+     "pos": {
+      "x": -81.563,
+      "y": -218.975
+     },
+     "z": 1,
+     "facing": "S",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "reiniger-cabinet-portrait",
+     "pos": {
+      "x": -77.019,
+      "y": -217.609
+     },
+     "z": 1,
+     "facing": "E",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "portrait-au-mur"
+     }
+    },
+    {
+     "id": "reiniger-cabinet-tapis",
+     "pos": {
+      "x": -75.74,
+      "y": -217.726
+     },
+     "z": 1,
+     "facing": "O",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
+    },
+    {
+     "id": "reiniger-essayage-tapis",
+     "pos": {
+      "x": -85.031,
+      "y": -217.004
+     },
+     "z": 1,
+     "facing": "O",
+     "biaisDeg": -0.75,
+     "kind": "prop",
+     "decor": {
+      "id": "tapis"
+     }
     }
    ],
    "batiments": [
@@ -269627,7 +271156,7 @@
       "lieu-66"
      ],
      "cloison": {
-      "matiere": "mortar",
+      "matiere": "lime",
       "epaisseurM": 0.16
      },
      "pieces": [
