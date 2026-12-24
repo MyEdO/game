@@ -43,6 +43,7 @@ import {
   elaguerLePersiste,
 } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
+import { retenir } from './memoireDesGestes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CompositionDeclaree, Livre, LivreVide } from '../data/schemas/catalogue/composition';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs';
@@ -201,7 +202,7 @@ function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
   const initial = { ...etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue)), suiteDesBrouillons: { graine: entrees.graine, rang: 0 } };
   const tourDeCampagne = etat?.tourDeCampagne ?? (reglageDuTour ? premierTour(initial.gameTime, entrees.graine) : null);
-  const partie = creerPartie({
+  const partie = retenir(creerPartie({
     ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
   }, {
     graine: entrees.graine,
@@ -209,7 +210,7 @@ function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
     cadence: entrees.cadence,
     desFixes: entrees.desFixes,
     persisterLeHeros,
-  });
+  }), entrees);
   for (const [id, profil] of Object.entries(profilsDeCompagnie)) {
     const refus = refusDuProfil(profil, catalogue, partie.etat().worldMap);
     if (refus === null) continue;
