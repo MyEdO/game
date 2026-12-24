@@ -112,7 +112,7 @@ Un **Trait/État** de créature qui riposte `onCharged`/`onHit` fonctionne comme
 spécifique.
 
 **FAIT (#316) — le bus est l'UNIQUE porte.** Tous les sites de dispatch DIRECT de production ont migré
-vers `emitCombatEvent` (`onHit`/`onCrit`/`onWoundLoss`/`onSlain`/`onKill`/`onDeath`/`onStartled`/`onGainCondition` ;
+vers `emitCombatEvent` (`onHit`/`onCrit`/`onWoundLoss`/`onSlain`/`onKill`/`onDeath`/`onStartled`/`onGainCondition`/`onEtatPsychologique` ;
 `onRoundEnd`/`onTurnStart` au site MÉTIER ; `onRoundStart` par combattant, au Round 1 comme au franchissement, par `fireRoundStartTriggers`). Les boucles internes `fireTriggers` par combattant des
 événements de CYCLE (`combat/roundHooks.ts`, `combat/turnHooks.ts`) sont la MACHINERIE DU BUS : elles
 restent des hooks ordonnés (interleave par `order`, y compris le cross-phase `onRoundStart`-depuis-un-hook-

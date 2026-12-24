@@ -14,13 +14,13 @@
  *  - Limites (l.87) : mutations physiques > BE ou mentales > BFM → DAMNÉ (le
  *    personnage bascule dans le Chaos — hors-jeu définitif).
  */
-import { Combatant, HitLocation, type EffectSource } from './types';
+import { Combatant, HitLocation, type EffectSource, type LigneDeSource } from './types';
 import { bonus, effectiveChar, malusAuPlancher } from './characteristics';
 import { talentCorruptionThreshold } from './combatFeatures/talents';
 import { findTableEntry } from './tables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { followsCharacterRules } from './relations';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -34,12 +34,34 @@ import type { TableDeCibles } from '../data/schemas/grammaire/valeurs';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { mutationKindSchema } from '../data/schemas/grammaire/valeurs';
 import { effetsAgissants } from './suspension';
+import { possesses } from './skills';
+import type { CeQueTeste } from './tests';
+import { groupesDe } from './groups';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import type { ParadeDeCorruption } from '../data/schemas/grammaire/mecanique';
 
 export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
 
 /** Échelle ORDONNÉE des Expositions (LDB 19 l.23-75), du plus léger au plus lourd — SOURCE UNIQUE du
  *  « cran » d'Influence corruptrice. */
 export const EXPOSURE_LADDER: ExposureLevel[] = ['mineure', 'moderee', 'majeure'];
+
+/** Ce qu'une règle ajoute au Sombre Pacte de `c` : la source de DR de sa relance, la Puissance qui le paie, ce qu'il laisse. */
+export type FaveurDuPacte = Pick<NonNullable<EntreeDuDataset<'regles'>['faveurDuPacte']>, 'align' | 'effet' | 'effects'> & { regle: string; source: LigneDeSource };
+
+/** La faveur que la première règle de `cat` accorde au Sombre Pacte de `c` sur un Test de `teste`, selon ses Groupes et la
+ *  Compétence ; aucune sinon. PUR. HEPG 48 l.29 */
+export function faveurDuPacte(c: Combatant, teste: CeQueTeste | undefined, cat: Catalogue): FaveurDuPacte | undefined {
+  const skill = teste && 'skill' in teste ? teste.skill?.id : undefined;
+  if (skill === undefined) return undefined;
+  const groupes = groupesDe(c, cat);
+  for (const { id, faveurDuPacte: f } of collectionDuCatalogue('regles', cat)) {
+    if (!f?.onlyGroups.some((g) => groupes.includes(g)) || !f.skills.some((x) => x === skill)) continue;
+    const ref = { category: 'regles', id } as const;
+    return { regle: id, align: f.align, effet: f.effet, effects: f.effects, source: { label: refLabel(ref.category, { id }, undefined, cat), famille: 'jet', ref, sens: 'apport', apport: f.dr, cause: `regles/${id}` } };
+  }
+  return undefined;
+}
 
 /** Atténue une Influence corruptrice de `steps` CRANS sur l'échelle (VDM 05 — Bouclier en acier doré :
  *  « réduit de 2 crans une Influence corruptrice (une Exposition Majeure en devient une Mineure par
@@ -55,6 +77,11 @@ export function easeExposure(level: ExposureLevel, steps: number): ExposureLevel
 export function corruptionEaseSteps(c: Combatant): number {
   return effetsAgissants(c).reduce((s, e) => s + (e.corruptionEase ?? 0), 0);
 }
+
+/** La parade que `c` peut tenter contre un gain de Corruption lié à `align` : la première de ses effets qui le vise et dont il
+ *  a la Compétence (`possesses`). PUR. HEPG 48 l.33 ; LDB 09 l.30 */
+export const paradeDeLaCorruption = (c: Combatant, align: ChaosAlign | undefined, cat: Catalogue): ParadeDeCorruption | undefined =>
+  effetsAgissants(c).flatMap((e) => e.corruptionParade ?? []).find((p) => (p.align === undefined || p.align === align) && possesses(c, p.skill, cat));
 
 /** Alignement d'une SOURCE de Corruption (Puissance du Chaos) : si fourni, choisit la table EDOC
  *  à tirer pour la mutation, quelle que soit la règle globale ; sinon la règle `corruption-tables-edoc`

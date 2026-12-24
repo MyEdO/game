@@ -209,13 +209,27 @@ export function setConditionGainedHook(fn: ReactionALEtat | undefined): Reaction
   return precedent;
 }
 
-/** Joue `fn` sans le hook `onConditionGained` : une prévision sur une copie ne déclenche aucune réaction. */
+/** La réaction à l'entrée dans un état psychologique, posée par `poserLaReactionPsychologique`. HEPG 49 l.45 */
+export type ReactionPsychologique = (c: Combatant, type: string) => void;
+let onEtatPsychologique: ReactionPsychologique | undefined;
+/** Pose la réaction et REND la précédente, au patron de `setConditionGainedHook`. */
+export function poserLaReactionPsychologique(fn: ReactionPsychologique | undefined): ReactionPsychologique | undefined {
+  const precedente = onEtatPsychologique;
+  onEtatPsychologique = fn;
+  return precedente;
+}
+/** Dit au noyau que l'état psychologique `type` de `c`, inactif jusque-là, vient de l'emporter (op `beginPsych`). */
+export const annoncerLEtatPsychologique: ReactionPsychologique = (c, type) => onEtatPsychologique?.(c, type);
+
+/** Joue `fn` sans les hooks `onConditionGained` et `onEtatPsychologique` : une prévision sur une copie ne déclenche aucune réaction. */
 export function sansReactionAuxEtats<T>(fn: () => T): T {
   const precedent = setConditionGainedHook(undefined);
+  const psychologique = poserLaReactionPsychologique(undefined);
   try {
     return fn();
   } finally {
     setConditionGainedHook(precedent);
+    poserLaReactionPsychologique(psychologique);
   }
 }
 

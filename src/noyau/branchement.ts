@@ -1,6 +1,6 @@
 /**
  * LE BRANCHEMENT DU JEU (#2889, D7, #4862) — ce qui ferme sur le propriétaire de l'état branché (la partie, le
- * banc) : le hook `onGainCondition` du moteur, le nommeur du texte du moteur (#4017), le lecteur de faction des Groupes
+ * banc) : les hooks `onGainCondition` et `onEtatPsychologique` du moteur, le nommeur du texte du moteur (#4017), le lecteur de faction des Groupes
  * (#5474), l'observateur des jets (#4848), la lecture de leur porteur, la clôture de cascade et les tables du jeu. Un seul propriétaire branché par contexte JS : une seconde pose sans
  * retrait LÈVE. D'autres propriétaires peuvent être ouverts, suspendus : `suspendreLeJeuBranche` débranche celui qui
  * l'est, après qu'il a gardé ce qu'il pose (`Branchement.suspendre`).
@@ -10,6 +10,7 @@
  */
 import type { Get, Set } from './flowTypes';
 import {
+  poserLaReactionPsychologique,
   setConditionGainedHook,
   finDEffet,
   removeActiveEffects,
@@ -36,7 +37,7 @@ import { nomEnVue } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
-import { handleConditionGained } from './combat/triggeredTest';
+import { handleConditionGained, jouerLEtatPsychologique } from './combat/triggeredTest';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
 import { poserLesTables, retirerLesTables, type TablesDuJeu } from './tablesPosees';
@@ -57,6 +58,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   const { get, set } = b;
   poserLesTables(tables);
   setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
+  poserLaReactionPsychologique((c, type) => jouerLEtatPsychologique(get, set, c, type));
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
@@ -108,6 +110,7 @@ export function debrancherLeJeu(): void {
   branche = null;
   retirerLesTables();
   setConditionGainedHook(undefined);
+  poserLaReactionPsychologique(undefined);
   poserLeNommeur(undefined);
   poserLeNommeurDeLieu(undefined);
   poserLeLecteurDeFaction(undefined);

@@ -44,8 +44,8 @@ import type { DiceSpec } from '../engine/dice';
 import { touchActors } from './combatOrParty';
 import { journaliser } from './combatLog';
 import { surfaceOf } from './rollSeam';
-import { gainCorruption } from './corruptionFlow';
-import { recoitLaCorruption } from '../engine/corruption';
+import { payerLePacte } from './corruptionFlow';
+import { faveurDuPacte, recoitLaCorruption, type FaveurDuPacte } from '../engine/corruption';
 import { estUnHeros } from '../engine/relations';
 
 import type { Get, PatchDeFlux, Set } from './flowTypes';
@@ -695,15 +695,15 @@ function opSetForcedRoll<P extends PendingBase>(
   return commit(patch, fixed ? { fixed: true } : undefined);
 }
 
-/** Sombre Pacte ; sa fenêtre est `fermetureDuPacte`. LDB 19 l.17 */
+/** Sombre Pacte ; sa fenêtre est `fermetureDuPacte`, `faveur` ce qu'une règle y ajoute (`faveurDuPacte`). LDB 19 l.17 ; HEPG 48 l.29 */
 function opDarkPact<P extends PendingBase>(
   actor: Combatant | undefined, rolled: boolean,
-  reresolve: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>, cat: Catalogue,
+  reresolve: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>, cat: Catalogue, faveur: FaveurDuPacte | undefined,
 ): void {
   if (!actor || fermetureDuPacte(actorInfluenceView(actor, undefined, undefined, cat), { rolled, failed: false })) return;
-  const patch = reresolve();
+  const patch = faveur ? avecLaSourceDuPorteur(actor.id, faveur.source, reresolve) : reresolve();
   if (!patch) return;
-  const lines = gainCorruption(get, set, actor, 1);
+  const lines = payerLePacte(get, set, actor, faveur);
   for (const l of lines) get().ecrireAuJournal(l);
   commit(patch, { touch: true });
 }
@@ -1210,7 +1210,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const loc = locate(set, get, p, pid); if (!loc) return;
       if (spec.jetImpose?.(loc.slot)) return;
       const actor = spec.actor(s, loc.slot, p);
-      opDarkPact(actor, spec.rolled(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, set, loc.commit, catalogueDu(s));
+      const cat = catalogueDu(s);
+      opDarkPact(actor, spec.rolled(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, set, loc.commit, cat, actor && faveurDuPacte(actor, jetDuDe(s, loc.slot, actor, p)?.teste, cat));
     },
     inverser(get, set, pid) {
       const p = pendingInfluencable(get, set); const s = get(); if (!p) return;

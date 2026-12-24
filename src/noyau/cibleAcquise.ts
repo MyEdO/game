@@ -17,7 +17,7 @@ import {
   type TypeAcquis,
 } from '../engine/psychology';
 import { enversDeLaCible, libelleDeCible, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
-import { desactiverLAfflictionSansTrait, grantPsychTrait } from '../engine/grantedTraits';
+import { remplacerParLeTraitPsy } from '../engine/grantedTraits';
 import { groupesPercus, type PorteurDeGroupes } from '../engine/groups';
 import { COND } from '../engine/conditions';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -39,16 +39,11 @@ export function faitDuTraitCible(s: Jeu, c: Combatant, pt: Pick<PsychTrait, 'typ
   return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op, psychType: { id: pt.type }, cible: refDeCible(pt.cible) }, valeur: 1, ...enversDeLaCible(pt.cible, nomDIndividu(s)) }, pt.src && { entite: pt.src });
 }
 
-/** Pose sur `c` le Trait acquis envers `cible` (`traitAcquis`, `grantPsychTrait`), en retire ceux qu'il remplace
- *  de sa fiche comme des suspensions de ses effets, désactive leur affliction (`desactiverLAfflictionSansTrait`),
+/** Pose sur `c` le Trait acquis envers `cible` à la place de ceux qu'il remplace (`traitAcquis`, `remplacerParLeTraitPsy`),
  *  et rend le fait de son octroi (`faitDuTraitCible`). */
 export function poserLeTraitAcquis(get: Get, c: Combatant, type: TypeAcquis, cible: CiblePsy): EntreeDuJournal {
   const acquis = traitAcquis(c, type, cible);
-  const garder = (l: readonly PsychTrait[]) => l.filter((p) => !acquis.remplace.includes(p));
-  c.psychTraits = garder(c.psychTraits ?? []);
-  for (const e of c.activeEffects ?? []) if (e.suppressedPsych) e.suppressedPsych = garder(e.suppressedPsych);
-  for (const p of acquis.remplace) desactiverLAfflictionSansTrait(c, p);
-  grantPsychTrait(c, acquis.type, cible);
+  remplacerParLeTraitPsy(c, acquis, cible);
   return faitDuTraitCible(get(), c, { type: acquis.type, cible }, 'grantPsychTrait');
 }
 

@@ -863,12 +863,23 @@ export const traitsPsyPossedes = (c: Pick<Combatant, 'psychTraits' | 'activeEffe
 
 /** Le type du Trait que `c` acquiert envers `cible`, et les Traits possédés (`traitsPsyPossedes`) qu'il
  *  `remplace`. PUR. ADE II 09 l.15 */
-export function traitAcquis(c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: TypeAcquis, cible: CiblePsy): { type: TypeAcquis; remplace: readonly PsychTrait[] } {
-  if (type !== PSY.animosite) return { type, remplace: [] };
-  const animosite = identiteDeCiblage(PSY.animosite, cible);
-  const possedees = traitsPsyPossedes(c).filter((p) => identiteDeCiblage(p.type, p.cible) === animosite);
-  return possedees.length ? { type: PSY.haine, remplace: possedees } : { type, remplace: [] };
+export const traitAcquis = (c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: TypeAcquis, cible: CiblePsy) =>
+  traitOuRemplacant(c, type, type === PSY.animosite ? PSY.haine : undefined, cible);
+
+/** Le Trait que `c` reçoit envers `cible` : `type`, ou son `remplacant` quand il possède déjà `type` envers elle, à la place
+ *  des Traits qu'il `remplace`. PUR. ADE II 09 l.15 ; HEPG 49 l.45 */
+export function traitOuRemplacant<T extends string>(c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: T, remplacant: T | undefined, cible: CiblePsy | undefined): { type: T; remplace: readonly PsychTrait[] } {
+  const possedees = remplacant === undefined ? [] : traitsPsyDIdentite(c, type, cible);
+  return remplacant !== undefined && possedees.length ? { type: remplacant, remplace: possedees } : { type, remplace: [] };
 }
+
+/** Les Traits `type` envers `cible` que `c` possède (`traitsPsyPossedes`). */
+const traitsPsyDIdentite = (c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: string, cible: CiblePsy | undefined): PsychTrait[] =>
+  traitsPsyPossedes(c).filter((p) => identiteDeCiblage(p.type, p.cible) === identiteDeCiblage(type, cible));
+
+/** `c` possède-t-il le Trait `type` envers `cible` ? */
+export const possedeLeTraitPsy = (c: Pick<Combatant, 'psychTraits' | 'activeEffects'>, type: string, cible: CiblePsy): boolean =>
+  traitsPsyDIdentite(c, type, cible).length > 0;
 
 /** Un porteur PERSISTÉ, tel qu'il arrive du stockage : ses Traits psy, ceux que suspendent ses effets, ses
  *  afflictions. */

@@ -11600,5 +11600,76 @@
       "page": 196,
       "note": "CRB 048 l.33-37"
     }
+  },
+  {
+    "id": "pacte-avec-slaanesh",
+    "type": "regles",
+    "label": "Sombre Pacte avec Slaanesh",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-deals-with-slaanesh",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bc28a418464b29e3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.29"
+    },
+    "maison": "Le livre nomme « l’art, le vice ou la séduction » sans Compétence : Art, Divertissement, Musicien et Représentation pour l’art, Pari et Résistance à l’alcool pour le vice, Charme pour la séduction. La nuit qui suit est le prochain minuit.",
+    "faveurDuPacte": {
+      "onlyGroups": [
+        "elfe"
+      ],
+      "skills": [
+        "art",
+        "divertissement",
+        "musicien",
+        "representation",
+        "pari",
+        "resistance-a-l-alcool",
+        "charme"
+      ],
+      "dr": 2,
+      "align": "slaanesh",
+      "effet": "songes-corrupteurs",
+      "effects": [
+        {
+          "trigger": "onHorloge",
+          "on": "soi",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure",
+                  "nature": "spirituelle",
+                  "difficulty": "intermediaire",
+                  "align": "slaanesh"
+                },
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "songes-corrupteurs"
+                }
+              ]
+            }
+          },
+          "tousLes": {
+            "jours": 1
+          }
+        }
+      ]
+    }
   }
 ]

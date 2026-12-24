@@ -1841,6 +1841,104 @@
     "hint": "Chaque elfe tient son équilibre entre l’ombre et la lumière ; hors d’équilibre, des Tests et des Incantations perdent des DR. En 5e, l’elfe ne doit plus d’Activité à son équilibre pendant l’interlude."
   },
   {
+    "id": "priere-a-khaine",
+    "type": "reglesOptionnelles",
+    "label": "Prière à Khaine",
+    "ref": "HEPG 49 l.45",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114
+    },
+    "group": "Psychologie",
+    "kind": "flag",
+    "default": false,
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "soi",
+        "optional": true,
+        "flow": {
+          "kind": "test",
+          "test": {
+            "label": "Invoquer Khaine",
+            "skill": {
+              "id": "priere"
+            },
+            "difficulty": "intermediaire",
+            "onlyGroups": [
+              "elfe"
+            ],
+            "gate": {
+              "kind": "has",
+              "who": "target",
+              "what": "skill",
+              "ref": {
+                "id": "priere"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "gainResource",
+                      "resource": "determination",
+                      "amount": 1,
+                      "finDeRencontre": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "accessible"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantPsychTrait",
+                        "psychType": {
+                          "id": "animosite"
+                        },
+                        "groupeAdverse": true,
+                        "remplacant": {
+                          "id": "haine"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "hint": "Activée, un elfe qui connaît la Prière peut invoquer Khaine au début d’un combat : une Détermination de plus pour ce combat, au risque d’une Animosité envers les adversaires, puis d’une Haine. Désactivée, personne ne l’invoque."
+  },
+  {
     "id": "chirurgie-dr-cible",
     "type": "reglesOptionnelles",
     "coeur": "4e",

@@ -1445,6 +1445,9 @@ export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
  *  jeteur que cet aidant assiste (`assiste`), sans pouvoir contrer lui-même. LDB 46 l.156, l.162 ; ADE3 71 l.11 */
 export interface DeclarationDeContreSort { id: string; choix?: CounterDeclaration; soutient?: string }
 
+/** Un gain de Corruption en suspens de sa parade : ses Points, sa Puissance ; `aggravee`, l'échec y ajoute ses DR. HEPG 48 l.33 */
+export interface GainPare { n: number; align?: import('../engine/corruption').ChaosAlign; aggravee?: true }
+
 /** Une chute volontaire en cours de déclaration, posée par `franchirLArete` : la case `to` et la hauteur `metres` du
  *  saut (`planFranchissement`), la hauteur `suspendu` de qui se suspend d'abord, l'allège franchie, qui l'a ouverte, et
  *  chaque tombant avec sa déclaration, absente tant qu'il n'a pas déclaré. LDB 15 l.82 ; EDO 01 l.231 */
@@ -1948,6 +1951,7 @@ export interface CascadeStepMeta {
     | Flow
     | FileDeFrappes['frappes'][number]
     | FreeAttackFreeze
+    | GainPare
     | Pick<FreeAttackFreeze, 'key'>
     | readonly import('./etatsDesLieux').FretDuPrix[]
     | GameOp[]
@@ -2202,6 +2206,10 @@ export interface CascadeStepMeta {
   /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue `choiceYes` si tous ont dit oui,
    *  `choiceNo` sinon ; absent, la feuille `choiceYes` se joue sur chacun de ceux qui ont dit oui. ADE3 09 l.139 */
   flowUnanime?: true;
+  /** Le gain que pare une étape `paradeDeLaCorruption`. HEPG 48 l.33 */
+  gainPare?: GainPare;
+  /** Chaque votant d'une série `volontaireDeFlux` décide pour lui seul et porte sa branche, `choiceYes` ou `choiceNo`. HEPG 49 l.45 */
+  flowDeChacun?: true;
   /** L'Effet dont l'étape `etapeDuTirage` tire une étape, celle que nomme `opsDeCle` (`engendrer.ts`). MyEdO/game#7489 */
   engendrer?: Extract<Effect, { type: 'engendrer' }>;
   /** Coût d'une étape `choixDeclenche` (dépensé sur OUI si payable) — absent = gratuit. */

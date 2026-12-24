@@ -1236,6 +1236,16 @@ export function jouerLaPriseDeZone(get: Get, set: SetFn, { zone, cible, caster, 
 
 const etatsEnNotification = new WeakMap<Combatant, Set<string>>();
 
+/** ÉMETTEUR UNIQUE du trigger `onEtatPsychologique` : l'état psychologique `type` vient d'emporter `c`, tel que l'état le tient (jamais
+ *  une copie de prévision). HEPG 49 l.45 */
+export function jouerLEtatPsychologique(get: Get, set: SetFn, c: Combatant, type: string): void {
+  const s = get();
+  if (porteurParId(s, c.id) !== c) return;
+  const lines: EntreeDuJournal[] = [];
+  emitCombatEvent('onEtatPsychologique', { get, set, battle: inBattleId(s.battle, c.id) ? s.battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { etatPsychologique: type, rng: battleRng() } });
+  enfilerAuJournal(get, set, lines, c.id);
+}
+
 export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: string, faits: FaitsDeLaPose): void {
   const s = get();
   if (porteurParId(s, c.id) !== c) return;
