@@ -208,8 +208,9 @@ function jouerLeVerbe(r: PartieRejouee, lu: Geste): void {
   const faitsAvant = empreinteDesFaits(avant);
   const refusAvant = avant.refus;
   const resultat = envoyerLIntention(r.partie, intention);
-  // Un geste a un effet s'il change les FAITS ou programme une suite ; un événement émis seul (`move_blocked`) informe.
-  if (!resultat.evenements.some((e) => e.type === 'programme') && empreinteDesFaits(r.partie.etat()) === faitsAvant) {
+  // Un geste a un effet s'il change les FAITS ou, admis, programme une suite ; un événement émis seul (`move_blocked`) informe.
+  const refuse = r.partie.etat().refus !== refusAvant && r.partie.etat().refus !== null;
+  if ((refuse || !resultat.evenements.some((e) => e.type === 'programme')) && empreinteDesFaits(r.partie.etat()) === faitsAvant) {
     throw new ErreurDeGeste('regle', `${intention.type} sans effet${ceQueDitLeJeu(refusAvant, r.partie.etat(), resultat)}`);
   }
   r.gestes.push(geste);

@@ -40,7 +40,7 @@ import {
   BANDAGES, estActeDuCorps, IDS_DU_TEST_DE_SOIN, retraitParSoins, type HealMode,
 } from '../engine/healing';
 import { solderLesCritiques } from '../engine/suiviDesCritiques';
-import { removeSurgicalTrauma, recoverDisabledLimb, receiveMedicalAid, treatTrauma } from '../engine/trauma';
+import { removeSurgicalTrauma, recoverDisabledLimb, receiveMedicalAid, traumaATraiter, treatTrauma } from '../engine/trauma';
 import { fromBrass, toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
@@ -72,6 +72,7 @@ import {
   plaiesDeLOperation,
   remedeDuSoin,
   refusDeLActeALInfirmerie,
+  unSoinAttendSonDe,
   refusDuPatient,
   soinDeLActe,
   traitementEnCours,
@@ -455,7 +456,7 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
     } else if (ph.mode === 'maladie') log.push(...traiterLaMaladie(target, ph.success, st.catalogue));
     else if (ph.mode === 'incision') log.push(...avecLesTemps(get, set, (ouvrir) => inciserLeSymptome(target, ph.success, ouvrir, st.catalogue)));
     else {
-      log.push(...treatTrauma(target, dr, ph.success, st.catalogue));
+      if (traumaATraiter(target, st.catalogue)) log.push(...treatTrauma(target, dr, ph.success, st.catalogue)); // guéri par le temps avant la chute du d10
       if (ph.success) log.push(...panserLaPlaie(target)); // CRB 038 l.31
     }
     if (deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, st.catalogue);
@@ -567,8 +568,9 @@ function infirmerieDOffice(get: Get, patient: Combatant, pris: readonly string[]
     : { ...s, party: party.filter((h) => !tenus.includes(h.id)), medic: { patientId: patient.id }, pendingSurgery: null };
 }
 
+/** L'acte `acte` s'offre-t-il d'office à `patient`, hors de celui dont le dé tombera (`unSoinAttendSonDe`). */
 const acteDOfficeOuvert = (get: Get, patient: Combatant, acte: HealMode, pris?: readonly string[]): boolean =>
-  refusDeLActeALInfirmerie(infirmerieDOffice(get, patient, pris), acte) === null;
+  !unSoinAttendSonDe(get(), { patient: patient.id, acte }) && refusDeLActeALInfirmerie(infirmerieDOffice(get, patient, pris), acte) === null;
 
 /** Joue d'office l'acte ouvert `acte` sur `patient`, un Bandage à lui ou de ceux qui sont auprès de lui, hors des héros que
  *  tient un joueur (`tenuParUnHumain`), engagé s'il panse (`bandagesRepris`), et rend son soigneur, `sansTest` si aucun

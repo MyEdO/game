@@ -14,6 +14,7 @@ import {
   pushStep,
   stepOpposedFreeze,
   advanceCascade,
+  finalizeCascade,
   resolveRemainingCascade,
   resumeSuspendedCascade,
   setClotureDeCascade,
@@ -821,6 +822,15 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
     advanceCascade(g, s);
     expect(g().pendingCascade!.participants[0].committed, 'prémisse : l’étape qui attendait est validée').toBe(true);
     expect(advanceCascade(g, s)?.apresSequence, 'la suite est perdue').toEqual([{ verbe: 'avancerHorloge', minutes: 5 }]);
+  });
+
+  it('« Tout résoudre » : la suite confiée pendant la dernière étape revient à la séquence, pas à l’étape déjà jouée qui attendait (MyEdO/game#7781)', () => {
+    startCascade(g, s, { title: 'Jour', purpose: 'test', steps: [
+      { id: 'attendait', kind: cleDeFixture('repriseNeutre'), label: fixtureText('Attendait'), meta: { differeLaSuite: true } },
+      { id: 'confie', kind: cleDeFixture('repriseConfie'), label: fixtureText('Confie') },
+    ] });
+    expect(resolveRemainingCascade(g, s), 'le bilan reste ouvert').toBeNull();
+    expect(finalizeCascade(g, s)?.apresSequence, 'la suite est perdue').toEqual([{ verbe: 'avancerHorloge', minutes: 5 }]);
   });
 
   it('lancé SANS contexte : un combat ouvert en plein vol après la décision arrête la boucle sans rien empiler', () => {

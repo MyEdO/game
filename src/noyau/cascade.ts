@@ -1505,7 +1505,8 @@ export function denouerLaRangee(row: BatchParticipant, a: Applique): RecapLine[]
 interface PiloteDuCommit {
   seq: number;
   purpose?: PendingCascade['purpose'];
-  /** Pilote INTERACTIF : repart des participants COURANTS (post-applier) pour préserver ses appends. */
+  /** Le slot porte le tableau du pilote (`avanceUnPas`, `resolveRemainingCascade`) : le goulot repart des participants
+   *  COURANTS (post-applier) pour préserver ses appends. */
   liveMerge?: boolean;
   /** Le jet a été posé PAR le pilote : aucune fenêtre ne l'a montré, le goulot lui donne sa ligne. */
   unwitnessed?: boolean;
@@ -1607,11 +1608,10 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // PRÉSERVE (sinon le journal vide l'effacerait à la validation).
   const shown = lines.length ? lines : (step.outcome ?? []);
   const faits = faitsDe(out?.applique ?? []);
-  // Pilote INTERACTIF (`liveMerge`) : l'applier d'une conséquence de combat FOLDÉE (déviation) re-déclenche
+  // Tableau AU SLOT (`liveMerge`) : l'applier d'une conséquence de combat FOLDÉE (déviation) re-déclenche
   // le reste de l'attaque, qui APPEND des étapes au pending (via pushReveal). On repart alors des
-  // participants COURANTS (post-applier) pour préserver ces appends — le pending est EN PHASE ici
-  // (advanceCascade). Les pilotes BATCH ne l'activent PAS (leur tableau local porte des jets/choix pas
-  // encore posés dans le pending). SUSPENDUE (slot occupé par un autre contexte) → `get().pendingCascade`
+  // participants COURANTS (post-applier) pour préserver ces appends — le pending est EN PHASE ici. Le pilote
+  // IMMÉDIAT ne l'active pas : son tableau est local, hors du slot. SUSPENDUE (slot occupé par un autre contexte) → `get().pendingCascade`
   // vaut `null`, `vive` aussi : ni fusion, ni crash. Le compteur de `vive` compte
   // ces appends : il passe au tableau rendu.
   const enVol = liveMerge ? get().pendingCascade : null;
@@ -2433,7 +2433,11 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
       set({ pendingCascade: { ...fondu, participants: steps, seq, cursor: i } });
       return null;
     }
-    const r = commitStep(get, set, steps, i, { seq, purpose: p.purpose, rowSurface: p.piloteImmediat?.rowSurface });
+    // Le slot EN PHASE avec ce pilote, curseur sur l'étape validée : une suite ou une étape que l'applier confie à la
+    // séquence se lit au même curseur que sous la fenêtre (`avanceUnPas`).
+    const enCours: PendingCascade = { ...fondu, participants: steps, seq, cursor: i };
+    set({ pendingCascade: enCours });
+    const r = commitStep(get, set, steps, i, { seq, purpose: p.purpose, liveMerge: true, rowSurface: p.piloteImmediat?.rowSurface });
     steps = r.steps;
     seq = r.seq;
     if (r.bornes) fondu = { ...fondu, ...fusionnerLesBornes(fondu, r.bornes) };
@@ -2441,8 +2445,8 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
     // appartient plus — jamais de ressuscite/écrase du slot actif.
     if (r.suspended) {
       const selonSonPilote = duPilote && r.parked;
-      if (i + 1 >= steps.length && !selonSonPilote) { reconcileSuspended(get, set, p, null); return { ...fondu, participants: steps, seq }; }
-      reconcileSuspended(get, set, p, { ...fondu, participants: steps, seq, cursor: Math.min(i + 1, steps.length) });
+      if (i + 1 >= steps.length && !selonSonPilote) { reconcileSuspended(get, set, enCours, null); return { ...fondu, participants: steps, seq }; }
+      reconcileSuspended(get, set, enCours, { ...fondu, participants: steps, seq, cursor: Math.min(i + 1, steps.length) });
       if (selonSonPilote) reprendreLaPile(get, set);
       return null;
     }
