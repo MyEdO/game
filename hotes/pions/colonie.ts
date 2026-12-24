@@ -104,7 +104,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     if (sauve) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, titre ? null : etat), confirmation, refus });
     if (titre) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
     if (vueDuJeu) {
-      const { lieu, zones, disposition, monde, commerce, duJet } = vue(o, panneau, () => null);
+      const { lieu, zones, disposition, monde, commerce, tenir, duJet } = vue(o, panneau, () => null);
       // La partie continue au comptoir après une déroute : la fenêtre dit la suite, jamais une fin.
       const deroute = etat.partyWiped ? {
         'fenetre.titre': zones['fenetre.titre'].map((l) => ({ ...l, texte: objectif })),
@@ -114,7 +114,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
       const fond = etat.interlude && !panneau ? domainesDeLaPartie(etat).find((d) => d.ici && d.colonie) : undefined;
       const menu = { menu: menuDe(true) };
       if (lieu) afficher({ type: 'lieu', ...menu, zones: contenu, colonie: fond, consigne: { objectif, aide }, refus }, () => enTete(true));
-      else afficher({ type: 'panneau', ...menu, commerce, duJet, disposition, zones: contenu, refus, etape: { fond, objectif, aide }, monde }, () => enTete(true));
+      else afficher({ type: 'panneau', ...menu, commerce, tenir, duJet, disposition, zones: contenu, refus, etape: { fond, objectif, aide }, monde }, () => enTete(true));
       return;
     }
     const { zones, monde } = vue(o, panneau, () => null, true);

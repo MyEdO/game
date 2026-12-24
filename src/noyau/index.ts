@@ -887,6 +887,7 @@ export { recitEnVue, type RecitEnVue } from './recitEnVue';
 export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
 export { domainesEnVue } from './domainesEnVue';
 export { tientSonPoste, type EmploiEnArmes } from './gardeEnVue';
+export { lieuTenuEnVue, type CompositionAuLieu } from './lieuTenuEnVue';
 export {
   forcesAPreparer,
   interludeEnVue,

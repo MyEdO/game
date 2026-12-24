@@ -10,6 +10,7 @@ import { maisonSchema, sourceRefSchema } from './valeurs';
 export const travailDeDefenseSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
+  ouvrage: z.string(),
   journees: z.int().positive(),
   parJour: z.int().positive().optional(),
   puissance: z.int(),
@@ -19,6 +20,7 @@ export const travailDeDefenseSchema = structureDuDomaine(nommerChamps(z.strictOb
 }), {
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
+  ouvrage: { label: 'ouvrage', hint: 'Ce que le travail laisse, entamé ou fini : « Portes condamnées »' },
   journees: { label: 'journées de travail', hint: 'Un homme y fait une journée par jour' },
   parJour: { label: 'bras au plus', hint: 'Vide : autant qu’on veut' },
   puissance: { label: 'Puissance au siège' },

@@ -28,7 +28,7 @@ import { regle } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { payerLesGages } from './bourseFlow';
+import { payerLesGages, refusDuMontant } from './bourseFlow';
 import { compagnieParId } from './compagnies';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { commandeLeLieu, hommesDuLieuEntier, postesRefuses, rappelerLesEquipes } from './garde';
@@ -79,6 +79,14 @@ const LUS_A_L_ECHEANCE: Partial<Record<ConstatDuLieu, (s: Jeu, lieu: IdDeLieu, j
   guetDegarni: (s, lieu) => guetAuComplet(s, lieu) === false,
 };
 
+/** Les facteurs (ids) que l'échéance en cours de la jauge `jauge` du lieu `lieu` compte : ceux des constats qui s'y lisent, puis ceux qui sont
+ *  notés sur son état `etat` ; vide où elle ne se compte pas. PUR. EERC 108 l.5 */
+export function facteursAttendus(s: Jeu, lieu: IdDeLieu, jauge: Jauge, etat = s.postesDesLieux[lieu]?.jauges?.[jauge.id]): string[] {
+  if (!etat) return [];
+  const lus = (jauge.circonstances ?? []).filter((c) => LUS_A_L_ECHEANCE[c.fait]?.(s, lieu, jauge, etat)).map((c) => c.facteur.id);
+  return [...new Set([...lus, ...etat.notes ?? []])];
+}
+
 /** Le fait `humeur-du-lieu` au journal du tour quand la jauge `jauge` du lieu `lieu` passe de `avant` à `apres` et atteint un palier. */
 export function direLHumeur(get: Get, lieu: IdDeLieu, jauge: Jauge, avant: number, apres: number): void {
   const s = get();
@@ -100,8 +108,7 @@ export function compterLHumeur(get: Get, set: Set): void {
       let etat = porte;
       for (const quand of porte ? echeancesDeLaJauge(porte, jauge, s.gameTime, cat) : []) {
         const avant = etat!;
-        const suscites = (jauge.circonstances ?? []).filter((c) => LUS_A_L_ECHEANCE[c.fait]?.(s, lieu, jauge, avant)).map((c) => c.facteur.id);
-        const recalcul = recalculer(avant, jauge, suscites, quand);
+        const recalcul = recalculer(avant, jauge, facteursAttendus(s, lieu, jauge, avant), quand);
         etat = recalcul.etat;
         if (!recalcul.dus.length) direLHumeur(get, lieu, jauge, avant.score, etat.score);
         for (const { label: quoi, de, meta } of desDuRecalcul({ ...recalcul, jauge })) {
@@ -136,7 +143,7 @@ export const indemniteDuLieu = (s: Pick<Jeu, 'worldMap' | 'postesDesLieux'> & Pa
 
 /** Ce qui refuse à la compagnie `id` d'indemniser les habitants du lieu où elle se tient : en combat, sous une rencontre révélée ; une
  *  compagnie inconnue, en route ou hors carte ; un lieu dont elle n'est ni le tenant, elle ou l'un des siens, ni le chef d'un poste ; des
- *  habitants qui ne réclament rien, ou que la semaine a déjà indemnisés ; `null` : elle peut les payer. PUR. EERC 108 l.13 */
+ *  habitants qui ne réclament rien, ou que la semaine a déjà indemnisés ; une bourse trop courte ; `null` : elle peut les payer. PUR. EERC 108 l.13 */
 export function refusDIndemniser(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie): RaisonDuRefus | null {
   if (s.battle) return { motif: 'tourApresLeCombat' };
   if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
@@ -149,7 +156,8 @@ export function refusDIndemniser(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDe
   const portees = s.postesDesLieux[lieu]?.jauges ?? {};
   const tenues = jaugesDuPorteur('lieu', catalogueDu(s)).filter((j) => portees[j.id] && j.circonstances?.some((x) => x.fait === 'indemnise'));
   if (!tenues.length) return { motif: 'habitantsCalmes' };
-  return tenues.every((j) => estNote(j, portees[j.id], 'indemnise')) ? { motif: 'dejaIndemnises' } : null;
+  if (tenues.every((j) => estNote(j, portees[j.id], 'indemnise'))) return { motif: 'dejaIndemnises' };
+  return refusDuMontant(s, indemniteDuLieu(s, lieu), { compagnie: id });
 }
 
 /** Le verbe de l'humeur des lieux. */
@@ -160,8 +168,7 @@ export function creerActionsDeLHumeur(get: Get, set: Set) {
       const refus = refusDIndemniser(s, compagnie);
       if (refus) return void refuserGeste(get, set, refus);
       const { lieu } = compagnieParId(s, compagnie)!.position!;
-      const impaye = payerLesGages(get, set, indemniteDuLieu(s, lieu), { compagnie });
-      if (impaye) return void refuserGeste(get, set, impaye);
+      payerLesGages(get, set, indemniteDuLieu(s, lieu), { compagnie });
       constaterAuLieu(get, set, lieu, 'indemnise');
     },
   } satisfies FabriqueDuNoyau;

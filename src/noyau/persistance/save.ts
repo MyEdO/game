@@ -370,6 +370,7 @@ const etatDesPostesSchema = z.strictObject({
     nom: nommerNoeud(z.string().min(1).optional(), { nom: 'nom du chef' }),
     heros: nommerNoeud(z.strictObject({ id: z.string().min(1) }).optional(), { nom: 'héros à ce poste' }),
     vacantDepuis: nommerNoeud(z.number().optional(), { nom: 'vacant depuis' }),
+    mort: nommerNoeud(z.literal(true).optional(), { nom: 'dernier chef mort' }),
   })).optional(),
   manquants: effectifDuLieuSchema.optional(),
   travaux: recordDIds('travail', z.strictObject({ journees: z.int().nonnegative(), equipe: effectifDuLieuSchema.optional() })).optional(),
