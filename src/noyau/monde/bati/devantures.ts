@@ -16,6 +16,9 @@ import { fenetreDuRez } from './modelesDeFenetre';
 import { porteAPoser } from './modelesDePorte';
 import { poserBanniere } from './bannieres';
 import { poserPortail } from './portail';
+import { poseDesAppliques } from './appliques';
+import { poserLesAppuis } from './encorbellement';
+import { encombrementDHabillage, estHabillageDeMur } from '../../../data/schemas/grammaire/bati';
 import type { MaisonMarchande } from './maison';
 
 type SceneDuReleve = Pick<Scene, 'metresPerTile' | 'origineDuReleve'>;
@@ -104,6 +107,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
 
   const menuiserie = joinery(atelier, { canvasRoof });
   const detail = menuiserie;
+  const appliques = poseDesAppliques(atelier);
 
   function oriel(x: number, y: number, span: number, paint: number) {
     const w = span * 0.5, t = w * 0.63;
@@ -283,6 +287,10 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       else if (ajout.type === 'porteDeFacade') detail.porteDeFacade(ajout.modele, porteAPoser(ajout));
       else if (ajout.type === 'portail') poserPortail(atelier, ajout, h);
       else if (ajout.type === 'mascaron') poserMascaron(atelier, ajout);
+      else if (ajout.type === 'applique') appliques.applique(ajout.modele, ajout);
+      else if (ajout.type === 'etai') appliques.etai(ajout);
+      else if (ajout.type === 'cabane') appliques.cabane(ajout);
+      else if (ajout.type === 'traverse') appliques.traverse(ajout);
       else if (ajout.type === 'fenetre') {
         if (sansFenetres) continue;
         const poser = ajout.cintree ? detail.fenetreCintree : detail.windowAt;
@@ -364,6 +372,16 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       }
       poserLesAjouts(ajouts, h, maison, ancrer);
       if (annexe) continue;
+      if (maison.appuis) {
+        const prises = ajouts.filter(estHabillageDeMur).map((p) => ({ p, e: encombrementDHabillage(p, maison) }));
+        const pris = (x: number, demi: number, bas: number, haut: number) => prises.some(({ p, e }) =>
+          Math.abs(p.x + (e.decalage ?? 0) - x) < e.demi + demi && e.bas < haut && e.haut > bas);
+        for (let f = 1; f < floors; f++) {
+          const dessous = maison.retraitsDeNiveau?.find((r) => r.niveau === f - 1 && r.cote === j)?.retraitM ?? 0;
+          const dessus = maison.retraitsDeNiveau?.find((r) => r.niveau === f && r.cote === j)?.retraitM ?? 0;
+          poserLesAppuis(atelier, maison.appuis, niveaux ? placer(niveaux[f - 1].anneau) : len, f * maison.story, dessous - dessus, pris, seed + 7 * j + f);
+        }
+      }
       if (niveaux) placer(ring);
       if (maison.ossatureBois) {
         if (!onglets && len > 2.74) detail.verge(len, comble.profil([u, v], [U, V]), h, color, seed, 0.46, maison.sansFenetres, true);
