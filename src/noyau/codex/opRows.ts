@@ -195,7 +195,7 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
     }
     case 'scheduleRespawn': {
       const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: `${humanizeFormula(o.delayDays, cat)} j` };
+      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: o.delayRounds === undefined ? `${humanizeFormula(o.delayDays ?? 0, cat)} j` : `${humanizeFormula(o.delayRounds, cat)} Rounds` };
     }
     case 'polymorph': {
       if (o.creatures.length > 1) return textRow(o, cat);

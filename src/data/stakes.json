@@ -516,6 +516,23 @@
     ]
   },
   {
+    "id": "fureur-rituelle",
+    "type": "stakes",
+    "label": "Fureur de Khaine",
+    "cascade": "flux",
+    "template": "Raté : la Haine du Groupe adverse.",
+    "form": "descripteur",
+    "rule": {
+      "id": "invocation-de-khaine",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114,
+      "note": "HEPG 49 l.45"
+    }
+  },
+  {
     "id": "animal-neglige",
     "type": "stakes",
     "label": "Bête négligée",
@@ -1049,6 +1066,40 @@
       "book": "mer-des-griffes",
       "page": 123,
       "note": "MDG 14 l.88"
+    }
+  },
+  {
+    "id": "equipage-zone-de-mer",
+    "type": "stakes",
+    "label": "Traversée de la zone",
+    "cascade": "voyage",
+    "template": "Le total de DR se lit à la table de la zone : arrivée hâtée, passage tenu, attente avant un nouveau Test, sortie loin de la route, ou retour au point d’entrée.",
+    "form": "descripteur",
+    "rule": {
+      "id": "test-equipage-orientation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 6,
+      "note": "SWC 02 l.49-67"
+    }
+  },
+  {
+    "id": "mer-zone-prealable",
+    "type": "stakes",
+    "label": "Lecture de la zone",
+    "cascade": "voyage",
+    "template": "Réussi : +{dr} DR au Test de la zone aujourd’hui.",
+    "form": "descripteur",
+    "rule": {
+      "id": "savoir",
+      "type": "skill"
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 6,
+      "note": "SWC 02 l.43, l.54"
     }
   },
   {
@@ -3114,6 +3165,40 @@
       "book": "livre-de-base",
       "page": 182,
       "note": "LDB 19 l.27-29"
+    }
+  },
+  {
+    "id": "combat-parade-de-corruption",
+    "type": "stakes",
+    "label": "Parade d’un gain de Corruption",
+    "cascade": "combat",
+    "template": "Réussi : {gain} point(s) de Corruption écarté(s). Raté : gagné(s).",
+    "form": "descripteur",
+    "rule": {
+      "id": "invocation-d-atharti",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
+    }
+  },
+  {
+    "id": "combat-parade-de-corruption-aggravee",
+    "type": "stakes",
+    "label": "Parade risquée d’un gain de Corruption",
+    "cascade": "combat",
+    "template": "Réussi : {gain} point(s) de Corruption écarté(s). Raté : gagné(s), et autant de plus que de DR d’échec.",
+    "form": "descripteur",
+    "rule": {
+      "id": "invocation-d-atharti",
+      "type": "regle"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
     }
   },
   {

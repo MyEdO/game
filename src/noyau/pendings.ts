@@ -131,13 +131,15 @@ export interface PendingLoot {
   gold?: Money;
   gear: LootGear[];
 }
-/** Reconstitution DIFFÉRÉE programmée à la mort (Gardien éternel) : à l'échéance d'un `ScheduledEffect`,
+/** Reconstitution DIFFÉRÉE programmée à la mort (Gardien éternel, Renaissance du phénix) : à l'échéance d'un `ScheduledEffect`,
  *  ré-invoque la fiche `summon.porteur` (celle du défunt pour `ref:'self'`, #1882) près de `caster.pos`,
  *  dans le camp de `caster.kind` (cf. `summonFlow.applySummon`). `caster` est un INSTANTANÉ minimal du
  *  défunt — les seuls champs lus par `applySummon` (id/name/kind/pos). */
 export interface ScheduledRespawn {
   caster: { id: string; label: string; kind: Combatant['kind']; pos: Pt };
-  summon: { porteur: PorteurDeFiche; count: number; camp?: Extract<GameOp, { op: 'summon' }>['camp'] };
+  summon: { porteur: PorteurDeFiche; count: number; camp?: Extract<GameOp, { op: 'summon' }>['camp']; blessures?: number };
+  /** L'effet qui la programme, dont le foyer s'éteint à l'échéance. SWC 06 l.89 */
+  source?: EffectSource;
 }
 /** L'événement de port `id` de l'escale à `placeId`, sous la permission `relache` de faire relâche à terre.
  *  MDG 15 l.129, l.245 */
@@ -1335,10 +1337,10 @@ export interface ChargeDeChoc {
 }
 /** Une file de frappes accordées en cours (`combatFlow.poursuivreLesFrappes`) : celles qui restent à jouer, dans l'ordre, et
  *  la suite que joue sa fin. Chaque frappe porte son frappeur, les corps entre lesquels il choisit, la clé d'imputation
- *  (`freeAttacksThisRound`), le Flow qui l'accorde et le Test de l'auteur qu'elle peut lire ; `arretSansCible` : sa cible
+ *  (`freeAttacksThisRound`), le Flow qui l'accorde, son entité `source` et le Test de l'auteur qu'elle peut lire ; `arretSansCible` : sa cible
  *  hors jeu, la file s'arrête là, sans sa fin. JSON-sérialisable : elle voyage dans sa clôture. CRB 035 l.57 ; #7491 */
 export interface FileDeFrappes {
-  frappes: { frappeurId: string; cibles: string[]; cle: string; label: string; flow: Flow; jetDeLAuteur?: OpsCtxGele['jetDeLAuteur']; arretSansCible?: true; designee?: true }[];
+  frappes: { frappeurId: string; cibles: string[]; cle: string; label: string; flow: Flow; jetDeLAuteur?: OpsCtxGele['jetDeLAuteur']; source?: OpsCtxGele['source']; arretSansCible?: true; designee?: true }[];
   fin: Suite;
 }
 
@@ -1495,6 +1497,9 @@ export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
 /** Un candidat au Contre-sort d'une incantation et sa déclaration, absente tant qu'il n'a pas déclaré ; `soutient` : le
  *  jeteur que cet aidant assiste (`assiste`), sans pouvoir contrer lui-même. LDB 46 l.156, l.162 ; ADE3 71 l.11 */
 export interface DeclarationDeContreSort { id: string; choix?: CounterDeclaration; soutient?: string }
+
+/** Un gain de Corruption en suspens de sa parade : ses Points, sa Puissance ; `aggravee`, l'échec y ajoute ses DR. HEPG 48 l.33 */
+export interface GainPare { n: number; align?: import('../engine/corruption').ChaosAlign; aggravee?: true }
 
 /** Une chute volontaire en cours de déclaration, posée par `franchirLArete` : la case `to` et la hauteur `metres` du
  *  saut (`planFranchissement`), la hauteur `suspendu` de qui se suspend d'abord, l'allège franchie, qui l'a ouverte, et
@@ -2052,6 +2057,7 @@ export interface CascadeStepMeta {
     | Flow
     | FileDeFrappes['frappes'][number]
     | FreeAttackFreeze
+    | GainPare
     | Pick<FreeAttackFreeze, 'key'>
     | import('./gainDesRevenus').GainATirer
     | readonly import('./etatsDesLieux').FretDuPrix[]
@@ -2096,7 +2102,7 @@ export interface CascadeStepMeta {
     | undefined;
   /** Le lancer garanti qui attend le dé de la durée de son Sort. */
   sortGaranti?: SortGaranti;
-  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`. MDG 14 l.143 */
+  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 14 l.143 ; SWC 03 l.418 */
   jaugeRecalculee?: string;
   facteurDeJauge?: string;
   /** L'échéance de ce recalcul, et la somme de ses facteurs sans dé. MDG 14 l.143 */
@@ -2343,6 +2349,10 @@ export interface CascadeStepMeta {
   /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue `choiceYes` si tous ont dit oui,
    *  `choiceNo` sinon ; absent, la feuille `choiceYes` se joue sur chacun de ceux qui ont dit oui. ADE3 09 l.139 */
   flowUnanime?: true;
+  /** Le gain que pare une étape `paradeDeLaCorruption`. HEPG 48 l.33 */
+  gainPare?: GainPare;
+  /** Chaque votant d'une série `volontaireDeFlux` décide pour lui seul et porte sa branche, `choiceYes` ou `choiceNo`. HEPG 49 l.45 */
+  flowDeChacun?: true;
   /** L'Effet dont l'étape `etapeDuTirage` tire une étape, celle que nomme `opsDeCle` (`engendrer.ts`). MyEdO/game#7489 */
   engendrer?: Extract<Effect, { type: 'engendrer' }>;
   /** L'acte d'intrigue que l'étape joue (`intrigueFlow.ts`). MyEdO/game#7489 */

@@ -223,6 +223,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'rangeeDeTable': return { op: 'rangeeDeTable', table: { id: '' }, valeur: 1 };
     case 'emprisonner': return { op: 'emprisonner', geole: 'poste' };
     case 'poserDesQualites': return { op: 'poserDesQualites', qualites: [{ id: '' }] };
+    case 'scheduleRespawn': return { op: 'scheduleRespawn', creature: { id: '' }, delayDays: 1 };
     case 'taillerLObjet': return { op: 'taillerLObjet', pour: 'moyenne' };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
@@ -313,6 +314,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'sansDefense': return { op: 'sansDefense' };
     case 'conditionWard': return { op: 'conditionWard', etats: [''] };
     case 'damageArmour': return { op: 'damageArmour', material: 'cuir' };
+    case 'echecDExposition': return { op: 'echecDExposition', volet: 'froid' };
     case 'damageWornGear': return { op: 'damageWornGear' };
     case 'reduceToZero': return { op: 'reduceToZero' };
     case 'banish': return { op: 'banish' };

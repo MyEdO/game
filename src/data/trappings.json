@@ -1487,7 +1487,14 @@
         ]
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 57,
+        "quote": "Draich"
+      }
+    ]
   },
   {
     "id": "marteau-de-guerre",
@@ -2544,6 +2551,13 @@
           "silver": 0,
           "brass": 0
         }
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 57,
+        "quote": "Draich"
       }
     ]
   },
@@ -43159,7 +43173,7 @@
       "id": "deux-mains"
     },
     "enc": 2,
-    "availability": null,
+    "availability": "exotique",
     "reach": "Longue",
     "loc": null,
     "pa": null,
@@ -43210,7 +43224,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 33,
-      "note": "HEPG 09 l.40-46"
+      "note": "HEPG 09 l.44-46, l.17, l.40"
     },
     "shape": {
       "id": "zweihander"
@@ -43219,7 +43233,8 @@
       "id": "dos"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "horsCommerce": true
   },
   {
     "id": "jacinthe-sauvage",
@@ -45024,5 +45039,3151 @@
     "reutilisable": true,
     "payeDuMouvement": true,
     "maison": "La pierre reste là où elle est posée jusqu’à la fin de la rencontre : le porteur qui la quitte perd ses effets, et les retrouve en y revenant. La reposer ailleurs coûte de nouveau le Mouvement du Tour (DPG 26 l.31)."
+  },
+  {
+    "id": "pendule-de-cristal",
+    "type": "trappings",
+    "label": "Pendule de cristal",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (HEPG 33 l.25) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.25"
+    }
+  },
+  {
+    "id": "huiles-essentielles",
+    "type": "trappings",
+    "label": "Huiles essentielles",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (HEPG 33 l.29) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.29"
+    }
+  },
+  {
+    "id": "batonnets-d-encens",
+    "type": "trappings",
+    "label": "Bâtonnets d’encens",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (HEPG 33 l.29) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.29"
+    }
+  },
+  {
+    "id": "diapason",
+    "type": "trappings",
+    "label": "Diapason",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "Aucune table d'équipement ne liste cet objet (HEPG 33 l.29) : Encombrement posé sur le repère Amulette, Enc 0 (LDB 65 l.9).",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 74,
+      "note": "HEPG 33 l.29"
+    }
+  },
+  {
+    "id": "aethyrolabe",
+    "type": "trappings",
+    "label": "Aethyrolabe",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 350,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.176"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e3687f045e07e1df"
+        }
+      ]
+    }
+  },
+  {
+    "id": "plastron-en-ithilmar",
+    "type": "trappings",
+    "label": "Plastron en ithilmar",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 2
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "ithilmar"
+      }
+    ],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.50"
+    },
+    "shape": {
+      "id": "plastron"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "plastron-draconique",
+    "type": "trappings",
+    "label": "Plastron draconique",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "armure-draconique"
+      }
+    ],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.60"
+    },
+    "shape": {
+      "id": "plastron"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "heaume-ouvert-en-ithilmar",
+    "type": "trappings",
+    "label": "Heaume ouvert en ithilmar",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "partielle"
+      },
+      {
+        "id": "solide",
+        "value": 2
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "ithilmar"
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.51"
+    },
+    "shape": {
+      "id": "heaume-ouvert"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "heaume-ouvert-draconique",
+    "type": "trappings",
+    "label": "Heaume ouvert draconique",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "partielle"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "armure-draconique"
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.61"
+    },
+    "shape": {
+      "id": "heaume-ouvert"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "brassards-en-ithilmar",
+    "type": "trappings",
+    "label": "Brassards en ithilmar",
+    "accord": "masculinPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Bras",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 2
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "ithilmar"
+      }
+    ],
+    "price": {
+      "gold": 8,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.52"
+    },
+    "shape": {
+      "id": "brassards"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "brassards-draconiques",
+    "type": "trappings",
+    "label": "Brassards draconiques",
+    "accord": "masculinPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Bras",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "armure-draconique"
+      }
+    ],
+    "price": {
+      "gold": 8,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.62"
+    },
+    "shape": {
+      "id": "brassards"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "jambieres-en-ithilmar",
+    "type": "trappings",
+    "label": "Jambières en ithilmar",
+    "accord": "femininPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Jambes",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 2
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "ithilmar"
+      }
+    ],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.53"
+    },
+    "shape": {
+      "id": "jambieres"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "jambieres-draconiques",
+    "type": "trappings",
+    "label": "Jambières draconiques",
+    "accord": "femininPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Jambes",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "armure-draconique"
+      }
+    ],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.63"
+    },
+    "shape": {
+      "id": "jambieres"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "heaume-en-ithilmar",
+    "type": "trappings",
+    "label": "Heaume en ithilmar",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 2
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "ithilmar"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.54"
+    },
+    "shape": {
+      "id": "heaume"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "heaume-draconique",
+    "type": "trappings",
+    "label": "Heaume draconique",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "armure-draconique"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.64"
+    },
+    "shape": {
+      "id": "heaume"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "heaume-ithiltaen",
+    "type": "trappings",
+    "label": "Heaume ithiltaen",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 2
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "ithilmar"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.55"
+    },
+    "shape": {
+      "id": "heaume"
+    },
+    "horsCommerce": true,
+    "maison": "PA 2 : la table laisse la case vide ; valeur de tout heaume de plates (HEPG 09 l.54-55, l.68)."
+  },
+  {
+    "id": "cape-de-lion-blanc",
+    "type": "trappings",
+    "label": "Cape de lion blanc",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "cuir-bouilli"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "partielle"
+      }
+    ],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 35,
+      "note": "HEPG 09 l.91, l.66"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour",
+          "secOcc": 1,
+          "b0": 12,
+          "b1": 12,
+          "sum": "f27614441acfffb9"
+        }
+      ]
+    },
+    "shape": {
+      "id": "cape"
+    },
+    "maison": "Rangée au Cuir bouilli : le livre lui donne un groupe à elle seule, sans règle de superposition (HEPG 09 l.65-66)."
+  },
+  {
+    "id": "feuillecoeur",
+    "type": "trappings",
+    "label": "Feuillecœur",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 36,
+      "note": "HEPG 09 l.128, l.133-135"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbs-and-elven-markets",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 8,
+          "sum": "ec7682ddc1439d70"
+        }
+      ]
+    },
+    "shape": {
+      "id": "herbes"
+    }
+  },
+  {
+    "id": "vin-de-narinocha",
+    "type": "trappings",
+    "label": "Vin de narinocha, bouteille",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 6,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 36,
+      "note": "HEPG 09 l.129, l.137-150"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbs-and-elven-markets",
+          "secOcc": 1,
+          "b0": 9,
+          "finSec": "narinocha-wine",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "b41977a2a1ab0e23"
+        }
+      ]
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance-a-l-alcool"
+        },
+        "label": "Vin de narinocha — Résistance à l'alcool",
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "si",
+        "condition": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "elfe"
+          }
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "intoxicate",
+                "reussi": true,
+                "table": {
+                  "id": "ivresse-au-narinocha"
+                }
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "intoxicate",
+                "reussi": true
+              }
+            ]
+          }
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "elfe"
+          }
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "intoxicate",
+                "table": {
+                  "id": "ivresse-au-narinocha"
+                }
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "intoxicate"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "extrait-de-racine-soleil",
+    "type": "trappings",
+    "label": "Extrait de racine-soleil, fiole",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.152, l.130"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "narinocha-wine",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "8b18c9953b73e90e"
+        }
+      ]
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "diseaseTestMod",
+            "amount": 20
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "days": 7
+    },
+    "doses": 10
+  },
+  {
+    "id": "palliatif-viridescent",
+    "type": "trappings",
+    "label": "Palliatif viridescent, fiole",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.154-160, l.131"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "narinocha-wine",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "f09e6abfe2f57af8"
+        }
+      ]
+    },
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "has",
+        "who": "target",
+        "what": "group",
+        "ref": {
+          "id": "elfe"
+        }
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "ignoreAnimosity",
+              "psychologies": [
+                "frenesie",
+                "prejuge",
+                "animosite",
+                "haine"
+              ]
+            },
+            {
+              "op": "freeReroll",
+              "competences": [
+                "calme"
+              ],
+              "psychologies": [
+                "peur",
+                "terreur"
+              ],
+              "surEchecSeulement": true,
+              "aVolonte": true
+            },
+            {
+              "op": "jauge",
+              "jauge": {
+                "id": "yenlui"
+              },
+              "score": 0
+            }
+          ]
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": 12
+    }
+  },
+  {
+    "id": "plume-de-phenix-flamboyant",
+    "type": "trappings",
+    "label": "Plume de phénix flamboyant",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 300,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.170, l.178"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "21652a118bbe092e"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 20,
+        "tone": {
+          "id": "lanterne"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 37,
+          "note": "HEPG 09 l.178"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 10,
+            "tone": {
+              "id": "lanterne"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "plume-de-phenix-coeur-de-givre",
+    "type": "trappings",
+    "label": "Plume de phénix cœur-de-givre",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 400,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.171, l.180"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "9fbb60f2649e3169"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 10,
+        "tone": {
+          "id": "chandelle"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 37,
+          "note": "HEPG 09 l.180"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 2,
+            "tone": {
+              "id": "chandelle"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "baton-de-nightelm",
+    "type": "trappings",
+    "label": "Bâton de nightelm",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 500,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.172, l.184"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "9b6c053122dd1b0c"
+        }
+      ]
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "passive": [
+      {
+        "op": "incomingSpellDRMod",
+        "amount": -3,
+        "domaines": [
+          "sorcellerie",
+          "demonologie",
+          "necromancie",
+          "dhar"
+        ],
+        "familles": [
+          "chaos"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "baton-du-bosquet-eternel",
+    "type": "trappings",
+    "label": "Bâton du Bosquet éternel",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      }
+    ],
+    "price": {
+      "gold": 21,
+      "silver": 17,
+      "brass": 6
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.173, l.186"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "ed74ca75554c56a6"
+        }
+      ]
+    },
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "eclat-de-voie",
+    "type": "trappings",
+    "label": "Éclat de voie",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 700,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.174, l.188"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "b4fd3cbf74eab6a2"
+        }
+      ]
+    }
+  },
+  {
+    "id": "lame-epineuse",
+    "type": "trappings",
+    "label": "Lame épineuse",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Courte",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 3
+    },
+    "qualities": [
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "pointue"
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "9fe39949b1869fc2"
+        }
+      ]
+    },
+    "price": {
+      "gold": 42,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 57,
+      "note": "TOS 19 l.13, l.24"
+    },
+    "shape": {
+      "id": "dague"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’une arme à une main, Exotique hors des étals elfes noirs."
+  },
+  {
+    "id": "faucheuse-d-ames",
+    "type": "trappings",
+    "label": "Faucheuse d’âmes",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 5
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "empaleuse"
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "5c2b6e6797ed18ac"
+        }
+      ]
+    },
+    "price": {
+      "gold": 126,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 57,
+      "note": "TOS 19 l.14, l.26"
+    },
+    "shape": {
+      "id": "zweihander"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’un Zweihänder (CRB 086 l.94), Exotique hors des étals elfes noirs."
+  },
+  {
+    "id": "lames-de-brassard",
+    "type": "trappings",
+    "label": "Lames de brassard",
+    "accord": "femininPluriel",
+    "categorie": "melee",
+    "subType": {
+      "id": "bagarre"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": "Personnelle",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 2
+    },
+    "qualities": [
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "taillade",
+        "value": 1
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "ab77d1eeeaa4e7a3"
+        }
+      ]
+    },
+    "price": {
+      "gold": 212,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 57,
+      "note": "TOS 19 l.15, l.28, l.54-56"
+    },
+    "shape": {
+      "id": "gantelet_pointes"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement nul, l’arme se portant au bras, Exotique hors des étals elfes noirs. L’Indice de Taillade, laissé vide, vaut 1."
+  },
+  {
+    "id": "filet-a-une-main",
+    "type": "trappings",
+    "label": "Filet à une main",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "parade"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Courte",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 0
+    },
+    "qualities": [
+      {
+        "id": "immobilisante"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "a-enroulement"
+      },
+      {
+        "id": "lente"
+      },
+      {
+        "id": "inoffensive"
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "ab77d1eeeaa4e7a3"
+        }
+      ]
+    },
+    "price": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 57,
+      "note": "TOS 19 l.16, l.28"
+    },
+    "shape": {
+      "id": "filet_leste"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’un Filet (CRB 086 l.183), Exotique hors des étals elfes noirs."
+  },
+  {
+    "id": "arbalete-a-repetition",
+    "type": "trappings",
+    "label": "Arbalète à répétition",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "distance",
+    "subType": {
+      "id": "arbalete"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "range": 48,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 8
+    },
+    "qualities": [
+      {
+        "id": "recharge",
+        "value": 9
+      },
+      {
+        "id": "a-repetition",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "59b9231266131bd9"
+        }
+      ]
+    },
+    "price": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 57,
+      "note": "TOS 19 l.30, l.44"
+    },
+    "shape": {
+      "id": "arbalete"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "organicProjectile": true,
+    "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’une Arbalète (CRB 086 l.173), Exotique hors des étals elfes noirs."
+  },
+  {
+    "id": "arbalete-de-poing-a-repetition",
+    "type": "trappings",
+    "label": "Arbalète de poing à répétition",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "arbalete"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "range": 10,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "pistolet"
+      },
+      {
+        "id": "recharge",
+        "value": 9
+      },
+      {
+        "id": "a-repetition",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "melee-weapons",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "fd1fdf964e94e0a1"
+        }
+      ]
+    },
+    "price": {
+      "gold": 14,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 57,
+      "note": "TOS 19 l.32, l.45"
+    },
+    "shape": {
+      "id": "arbalete_poing"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "organicProjectile": true,
+    "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’une Arbalète de poing (CRB 086 l.174), Exotique hors des étals elfes noirs."
+  },
+  {
+    "id": "etoiles-dechirantes",
+    "type": "trappings",
+    "label": "Étoiles déchirantes",
+    "accord": "femininPluriel",
+    "categorie": "distance",
+    "subType": {
+      "id": "lancer"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "range": {
+      "bf": 4
+    },
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "inoffensive"
+      }
+    ],
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rending-stars",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0fa851c9f1e78d1a"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 15,
+      "brass": 0
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 75,
+      "note": "SWC 04 l.131, l.155"
+    },
+    "shape": {
+      "id": "couteau_lancer"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    }
+  },
+  {
+    "id": "cape-de-dragon-des-mers",
+    "type": "trappings",
+    "label": "Cape de dragon des mers",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "cuir-souple"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "partielle"
+      }
+    ],
+    "descRef": {
+      "book": "corsairs-of-captain-flariel",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sea-dragon-cloaks",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b24ad8466f88e20f"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "corsairs-of-captain-flariel",
+      "page": 6,
+      "note": "CCF 06 l.21"
+    },
+    "shape": {
+      "id": "cape"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 58,
+          "note": "TOS 20 l.9"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "20",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "armour",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "74c62a25ca878a88"
+            }
+          ]
+        },
+        "capabilities": {
+          "irreparable": true
+        },
+        "effects": [
+          {
+            "trigger": "onHorloge",
+            "tousLes": {
+              "semaines": 1
+            },
+            "on": "soi",
+            "memeRange": true,
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "damageArmour",
+                    "objet": {
+                      "id": "cape-de-dragon-des-mers"
+                    },
+                    "epargne": "cape-enduite"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "Du cuir souple, qui s’ajoute à toute autre armure (« an additional 2 AP », CCF 06 l.21). Encombrement d’une veste de cuir et Disponibilité Exotique, que nul livre n’imprime.",
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "damageArmour",
+                "objet": {
+                  "id": "cape-de-dragon-des-mers"
+                },
+                "epargne": "cape-enduite",
+                "entiere": true
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "heaume-elfe-noir",
+    "type": "trappings",
+    "label": "Heaume elfe noir à visière",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "9747311c13ce716b"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 20 l.7"
+    },
+    "shape": {
+      "id": "heaume-ouvert"
+    },
+    "maison": "Un heaume ouvert (CRB 087 l.80) que sa visière, sa bavière ou son camail délivre de Partielle ; Exotique, le livre n’imprimant pas sa Disponibilité."
+  },
+  {
+    "id": "barvalk",
+    "type": "trappings",
+    "label": "Barvalk",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "8cb3c4356103e8de"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 21 l.7"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "removeCondition",
+            "id": {
+              "id": "extenue"
+            },
+            "all": true
+          },
+          {
+            "op": "echecDExposition",
+            "volet": "froid",
+            "retire": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "hushalta",
+    "type": "trappings",
+    "label": "Hushalta",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 4,
+          "sum": "0514cdceec089765"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 21 l.9-13"
+    },
+    "consumableDuration": {
+      "hours": {
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      }
+    },
+    "maison": "Les +2 DR au Test contre l’Infection Mineure et la Blessure Purulente valent +20, deux DR d’un Test (CRB 031 l.91). Le second usage dans les dix heures double le contrecoup, les deux doses s’ajoutant.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "heal",
+            "amount": {
+              "bonusOf": "endurance"
+            }
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "inconscient"
+            },
+            "carried": true
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onHorloge",
+                "tousLes": {
+                  "minutes": 60
+                },
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "heal",
+                        "amount": {
+                          "bonusOf": "endurance"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "op": "diseaseTestMod",
+            "diseases": [
+              "infection-mineure",
+              "blessure-purulente"
+            ],
+            "amount": 20
+          },
+          {
+            "op": "atExpiry",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "charMod",
+                    "characteristic": "initiative",
+                    "mod": -20,
+                    "durationHours": 2
+                  },
+                  {
+                    "op": "charMod",
+                    "characteristic": "intelligence",
+                    "mod": -20,
+                    "durationHours": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "manbane",
+    "type": "trappings",
+    "label": "Manbane",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "cff2642a357ccba5"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 21 l.17"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "onHitEffects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "woundsDealt",
+                    "op": ">",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "endurance",
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "gate": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "immunity",
+                          "ref": {
+                            "id": "poison"
+                          }
+                        }
+                      },
+                      "menace": "poison"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "hemorragique"
+                            },
+                            "value": 2
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "empoisonne"
+                            },
+                            "value": 3
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "sildru",
+    "type": "trappings",
+    "label": "Sildru",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-venom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b4df16de3e596231"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 75,
+      "note": "SWC 04 l.133-135"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "onHitEffects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "woundsDealt",
+                    "op": ">",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "endurance",
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "gate": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "immunity",
+                          "ref": {
+                            "id": "poison"
+                          }
+                        }
+                      },
+                      "menace": "poison"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "contractDisease",
+                            "disease": {
+                              "id": "blessure-purulente"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 59,
+          "note": "TOS 21 l.19"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "21",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "poisons-potions-and-draughts",
+              "secOcc": 1,
+              "b0": 7,
+              "b1": 7,
+              "sum": "46321433c5fae76e"
+            }
+          ]
+        },
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "woundsDealt",
+                        "op": ">",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "difficile",
+                          "gate": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "immunity",
+                              "ref": {
+                                "id": "poison"
+                              }
+                            }
+                          },
+                          "menace": "poison"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "inconscient"
+                                }
+                              },
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "empoisonne"
+                                },
+                                "value": 2
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "valikh",
+    "type": "trappings",
+    "label": "Valikh",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "b0a4e83fb7d242b4"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 21 l.21"
+    },
+    "maison": "La fin de la rencontre lève le poison, qui ne se compte qu’en Rounds.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "onHitEffects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "woundsDealt",
+                    "op": ">",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "immunity",
+                        "ref": {
+                          "id": "poison"
+                        }
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effet": "poison-persistant",
+                            "effects": [
+                              {
+                                "trigger": "onRoundStart",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "characteristic": "endurance",
+                                    "skill": {
+                                      "id": "resistance"
+                                    },
+                                    "difficulty": "complexe",
+                                    "menace": "poison"
+                                  },
+                                  "reussite": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "effet": "sang-bouillant"
+                                        },
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "effet": "poison-persistant"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "echec": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "effetDurable",
+                                          "effet": "sang-bouillant",
+                                          "finDeRencontre": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "trigger": "onRoundEnd",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "effetDurable",
+                                    "id": "sang-bouillant"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "wounds",
+                                          "amount": {
+                                            "dice": {
+                                              "n": 1,
+                                              "sides": 10
+                                            }
+                                          },
+                                          "ignoreTB": false,
+                                          "ignoreAP": true,
+                                          "min": 1
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "trigger": "onCombatEnd",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "effet": "poison-persistant"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "vrasha",
+    "type": "trappings",
+    "label": "Vrasha",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "f7e2ca3680229305"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 21 l.23"
+    },
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 58,
+        "quote": "vrasha"
+      }
+    ],
+    "maison": "Enduire une cape de dragon des mers vaut une dose par semaine (TOS 20 l.9).",
+    "preparation": "onguent",
+    "consumableDuration": {
+      "hours": {
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      }
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "insensible-a-la-douleur"
+            }
+          },
+          {
+            "op": "senseLoss",
+            "sense": "odorat",
+            "entier": true
+          },
+          {
+            "op": "senseLoss",
+            "sense": "gout",
+            "entier": true
+          },
+          {
+            "op": "senseLoss",
+            "sense": "toucher",
+            "entier": true
+          }
+        ]
+      }
+    },
+    "preparations": [
+      {
+        "id": "cataplasme",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "hemorragique"
+                },
+                "all": true
+              },
+              {
+                "op": "heal",
+                "amount": 2
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 2
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "enduit",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "cape-enduite",
+                "objet": {
+                  "id": "cape-de-dragon-des-mers"
+                },
+                "remetEnEtat": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "permanentAuNiemeUsage": 10
+  },
+  {
+    "id": "breuvage-de-sorciere",
+    "type": "trappings",
+    "label": "Breuvage de sorcière",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "5bb9b2ba0320536f"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 21 l.25"
+    },
+    "consumableDuration": {
+      "minutes": {
+        "dice": {
+          "n": 2,
+          "sides": 10
+        }
+      }
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "beginPsych",
+            "type": {
+              "id": "frenesie"
+            }
+          },
+          {
+            "op": "grantPsychTrait",
+            "psychType": {
+              "id": "haine"
+            },
+            "cible": {
+              "id": "tout"
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onCombatEnd",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "complexe"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantFreeAttack",
+                          "weapon": "held",
+                          "when": "immediate",
+                          "versLePlusProche": {
+                            "id": "vivant"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "op": "atExpiry",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "endPsych",
+                    "type": {
+                      "id": "frenesie"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "maison": "L’attaque de fin de combat ne vise pas la monture que chevauche le buveur."
+  },
+  {
+    "id": "zha-kheril",
+    "type": "trappings",
+    "label": "Zha’Kheril",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poisons-potions-and-draughts",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 11,
+          "sum": "437abdcaeab22aef"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 21 l.27"
+    },
+    "consumableDuration": {
+      "hours": 1
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "charMod",
+            "characteristic": "capacite-de-combat",
+            "mod": 5
+          },
+          {
+            "op": "charMod",
+            "characteristic": "agilite",
+            "mod": 5
+          },
+          {
+            "op": "delayed",
+            "afterHours": 1,
+            "forHours": 1,
+            "ops": [
+              {
+                "op": "charMod",
+                "characteristic": "capacite-de-combat",
+                "mod": -5
+              },
+              {
+                "op": "charMod",
+                "characteristic": "agilite",
+                "mod": -5
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "anneau-de-pierre-voile",
+    "type": "trappings",
+    "label": "Anneau de pierre-voile",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "lecture": {
+      "sansTest": true,
+      "sort": {
+        "id": "illusion"
+      }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "price": null,
+    "maison": "Le livre n’imprime ni Encombrement, ni prix, ni Disponibilité : Encombrement d’un Anneau de sort (ADE II 04 l.465), dont il suit l’usage, sans Test.",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 87,
+      "note": "TOS 33 l.166"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "33",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "a85d6aa4cfd29225"
+        }
+      ]
+    }
+  },
+  {
+    "id": "carte-marine-magique",
+    "type": "trappings",
+    "label": "Carte marine magique",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": null,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-shifting-isles",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "23a3fc5ea2750f0b"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 6,
+      "note": "SWC 02 l.43"
+    }
   }
 ]

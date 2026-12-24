@@ -55,6 +55,7 @@ import type {
   PendingCascade,
   PendingTest,
   ScheduledEffect,
+  ScheduledRespawn,
   Suite,
   RevealEntry,
   Perte,
@@ -267,13 +268,14 @@ import { flowDeLActivite, periodeDuFlow, tablesDIntermedeDe } from './verdictsDI
 import { activityById, chasseAvecDesBetes, refusCandidatActivite, viseUnGibier } from '../engine/activities';
 import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { maxBy } from '../engine/pick';
+import { groupesDe } from '../engine/groups';
 import {
-  drAccordesALOpposition,
   issueDeLEtape,
   opposedAttackerFreeze,
   rollFrozenOpposedAttacker,
   sujetDeLOpposition,
-  surLeDRDuJeteur,
+  lignesDuJeteur,
+  drAccordesALOpposition,
 } from './combat/triggeredTest';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
@@ -857,18 +859,35 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
   ), titre));
 }
 
-/** Lot 0 — déclenche les effets PROGRAMMÉS (file `scheduledEffects`) dont l'échéance est atteinte.
+/** Lot 0 — déclenche les effets PROGRAMMÉS (file `scheduledEffects`, et `reconstitutions` de la rencontre) dont l'échéance est atteinte.
  *  Tiré par `avancerLHorloge` à chaque avance d'horloge (le temps progresse par actions discrètes →
  *  un événement programmé entre deux pas se déclenche dès le pas qui le dépasse). Un effet dont le
  *  `cancelFlag` a été posé est CONSOMMÉ sans s'appliquer (désamorçage). Les entrées dues sont
  *  retirées AVANT application (pas de re-déclenchement). */
 export function fireScheduledEffects(get: Get, set: SetFn) {
-  const now = get().gameTime;
-  const all = get().scheduledEffects;
-  const due = all.filter((s) => s.executeAt <= now);
+  const { gameTime: now, scheduledEffects: all, battle } = get();
+  const enRencontre = battle?.reconstitutions ?? [];
+  const echu = (s: ScheduledEffect): boolean => s.executeAt <= now;
+  const due = [...all, ...enRencontre].filter(echu);
   if (!due.length) return;
-  set({ scheduledEffects: all.filter((s) => s.executeAt > now) });
+  set({ scheduledEffects: all.filter((s) => !echu(s)) });
+  if (battle && enRencontre.length) battle.reconstitutions = enRencontre.filter((s) => !echu(s));
   jouerEffetsProgrammes(get, set, due);
+}
+
+/** Fait échoir les reconstitutions encore à venir quand la rencontre se clôt. SWC 06 l.89 */
+export function echoirLesReconstitutions(get: Get, set: SetFn): void {
+  const { battle } = get();
+  if (!battle?.reconstitutions?.length) return;
+  const dues = battle.reconstitutions;
+  battle.reconstitutions = [];
+  jouerEffetsProgrammes(get, set, dues);
+}
+
+/** Retire les zones que le défunt de `respawn` a posées par l'effet qui le reconstitue. SWC 06 l.89 */
+function eteindreLeFoyer(battle: Jeu['battle'], { caster, source }: ScheduledRespawn): void {
+  if (!battle?.zones || !source) return;
+  battle.zones = battle.zones.filter((z) => z.casterId !== caster.id || z.source?.kind !== source.kind || z.source.id !== source.id);
 }
 
 /**
@@ -885,7 +904,11 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
     // Reconstitution DIFFÉRÉE (Gardien éternel) : ré-invoque la créature programmée à la mort, près de sa
     // position de chute et dans son camp (`applySummon`, MÊME résolveur que les invocations de sort). Le
     // `caster` est un instantané minimal du défunt — applySummon n'en lit que id/name/kind/pos.
-    if (s.respawn) { for (const line of applySummon(get, set, s.respawn.caster as unknown as Combatant, s.respawn.summon, {})) get().ecrireAuJournal(line); continue; }
+    if (s.respawn) {
+      eteindreLeFoyer(get().battle, s.respawn);
+      for (const line of applySummon(get, set, s.respawn.caster as unknown as Combatant, s.respawn.summon, {})) get().ecrireAuJournal(line);
+      continue;
+    }
     if (s.evenementDePort) {
       const restants = entrees.slice(i + 1);
       jouerLesClotures(get, set, [{ verbe: 'evenementDePort', ...s.evenementDePort }, ...(restants.length ? [{ verbe: 'effetsProgrammes' as const, restants }] : [])]);
@@ -1934,7 +1957,7 @@ function operationImmediatePourUnMembre(o: GameOp): boolean {
     case 'heal': return typeof o.amount === 'number' && o.perSL === undefined;
     case 'cureCriticalWound': return o.countPerSL === undefined;
     case 'removeCondition': return true;
-    case 'gainResource': return o.perSL === undefined && !o.temporary;
+    case 'gainResource': return o.perSL === undefined && !o.temporary && !o.finDeRencontre;
     default: return false;
   }
 }
@@ -2020,7 +2043,7 @@ function preparerLeTestDeScene(
   }, voies, {
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sources: (acteur: Combatant) => [...duRegard(acteur).filter((l) => 'sens' in l), ...sociauxPsy(acteur).sources, ...duStatut(acteur).sources],
-    surLeDR: (acteur: Combatant) => [...duRegard(acteur).filter(estLigneDeDR), ...sociauxPsy(acteur).modsDR, ...duStatut(acteur).modsDR, ...surLeDRDuJeteur(spec, ccDuTesteur(cc, acteur, cat), cat).surLeDR ?? []],
+    surLeDR: (acteur: Combatant) => [...duRegard(acteur).filter(estLigneDeDR), ...sociauxPsy(acteur).modsDR, ...duStatut(acteur).modsDR, ...lignesDuJeteur(spec, acteur, ccDuTesteur(cc, acteur, cat), cat).surLeDR],
     sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, vsStatus: spec.vsStatus, monde: cc.monde, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
     whenHolds: conditionsTenues(s),
   }, cat);
@@ -2406,7 +2429,8 @@ export function brancheDeLEtape(step: Pick<BuiltCascadeStep, 'id' | 'chosen' | '
  * `prix` que ses payeurs ne couvrent pas (`refusDuPrix` ; le décideur paie un prix `heros`), ou personne pour décider —
  * la branche « non » se joue alors. Un nœud `unanime` se vote (`demanderLesVolontaires`, `flowUnanime`) : la question va
  * à chaque investisseur vivant de l'Entreprise du porteur, héros placé (`herosPlaces`), qui participe à l'interlude
- * ouvert (`perHero`), dans l'ordre des héros placés. ADE3 09 l.139
+ * ouvert (`perHero`), dans l'ordre des héros placés. Un nœud `chacunParmi` se pose à chaque membre du groupe du Flow qui est
+ * de l'un de ces Groupes (`flowDeChacun`). ADE3 09 l.139 ; HEPG 49 l.45
  */
 export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, porteur?: PorteurDuFlow, issue?: IssueDeTest): boolean {
   if (node.unanime) {
@@ -2416,6 +2440,15 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { 
     const votants = herosPlaces(s).filter((h) => !h.dead && investi[h.id] !== undefined && (!s.interlude || s.interlude.perHero[h.id]));
     return demanderLesVolontaires(get, set, votants, node.invite, {
       choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowUnanime: true,
+      ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
+    }, label, node.icon, issue);
+  }
+  if (node.chacunParmi) {
+    const { catalogue: cat } = get();
+    const groupes: readonly string[] = node.chacunParmi;
+    const votants = makeEffectEnv(get, set, issue, label, porteur).targets('groupe').filter((h) => groupesDe(h, cat).some((g) => groupes.includes(g)));
+    return demanderLesVolontaires(get, set, votants, node.invite, {
+      choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowDeChacun: true,
       ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
     }, label, node.icon, issue);
   }
@@ -2459,7 +2492,8 @@ function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 
     if (!decision.joue) return [];
     const { difficulty = decision.difficulty, ...voie } = voieDuHeros(s, actor, voies, decision.difficulty, node.test, cat) ?? {};
     const sujet = { ...decision.sujet, ...voie };
-    return [{ actor, difficulty, ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}), ligne: { test: testEnSituation(node.test, sujet, cc), whenHolds, pont, surLaCible: subis.mods, sources: subis.sources, surLeDR: [...subis.modsDR, ...surLeDRDuJeteur(node.test, cc, cat).surLeDR ?? []] } }];
+    const apports = lignesDuJeteur(node.test, actor, cc, cat);
+    return [{ actor, difficulty, ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}), ligne: { test: testEnSituation(node.test, sujet, cc), whenHolds, pont, surLaCible: [...subis.mods, ...apports.surLaCible], sources: subis.sources, surLeDR: [...subis.modsDR, ...apports.surLeDR] } }];
   });
   if (!porteurs.length) return false;
   openBand(get, set, {
@@ -2589,11 +2623,12 @@ export function ccDuHeros(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, place: Pl
  * Pose la question `question` à chacun des `votants`, en série, à son siège (étapes `volontaireDeFlux`, « non » par
  * défaut : l'auto-pilote renonce) ; l'applier de la dernière, porteuse de la suite (`differeLaSuite`) et de `suite`, en
  * joue l'agrégat : la feuille `choiceYes` sur ceux qui ont dit oui, ou, au vote unanime (`flowUnanime`), la branche
- * `choiceYes` si tous l'ont dit, `choiceNo` sinon. `false` sans votant. MDG 15 l.155 ; ADE3 09 l.139
+ * `choiceYes` si tous l'ont dit, `choiceNo` sinon ; à chacun (`flowDeChacun`), sa branche. `false` sans votant. MDG 15 l.155 ;
+ * ADE3 09 l.139 ; HEPG 49 l.45
  */
 function demanderLesVolontaires(
   get: Get, set: SetFn, votants: readonly Combatant[], question: string,
-  suite: Pick<CascadeStepMeta, 'choiceYes' | 'choiceNo' | 'flowUnanime' | 'flowPorteur'>,
+  suite: Pick<CascadeStepMeta, 'choiceYes' | 'choiceNo' | 'flowUnanime' | 'flowDeChacun' | 'flowPorteur'>,
   label: string, icon: IconId | undefined, issue?: IssueDeTest,
 ): boolean {
   if (!votants.length) { get().ecrireAuJournal(entreeDeSansObjet(dataLabel(question), { motif: 'sansVolontaire' })); return false; }
@@ -2608,6 +2643,22 @@ function demanderLesVolontaires(
   }));
   openSequence(get, set, { title: label, purpose: 'test', icon: 'interface/reflexion', steps: etapes.filter((x): x is BuiltCascadeStep => !!x) });
   return true;
+}
+
+/** Joue l'une après l'autre les `branches`, chacune portée par son héros : quand l'une rend la main, les suivantes sont la
+ *  suite de son porteur (`confierLaSuite`). HEPG 49 l.45 */
+function jouerLaBrancheDeChacun(get: Get, set: SetFn, branches: readonly { heroId: string; flow: Flow }[], { flowLabel: label, flowPorteur, issue }: CascadeStepMeta): void {
+  const { pourSaCompagnie: _seul, ...commun } = flowPorteur ?? { heroId: '' };
+  branches.some(({ heroId, flow }, i) => {
+    const avant = comptePorteursDeSuite(get());
+    const rendue = runFlow(get, set, flow, label, { ...commun, heroId }, issue) === MAIN_RENDUE;
+    if (!rendue && comptePorteursDeSuite(get()) <= avant) return false;
+    confierLaSuite(set, branches.slice(i + 1).map((b) => ({
+      verbe: 'reprendreFlow' as const, flow: b.flow, porteur: { ...commun, heroId: b.heroId },
+      ...(label !== undefined ? { label } : {}), ...(issue !== undefined ? { issue } : {}),
+    })));
+    return true;
+  });
 }
 
 /**
@@ -4767,13 +4818,19 @@ export const TABLES = {
     },
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille
      *  sur chaque héros qui a dit oui, ou, au vote unanime (`flowUnanime`), la branche « oui » si tous l'ont dit, « non »
-     *  sinon ; la continuation est la suite confiée à l'étape. MDG 15 l.155 ; ADE3 09 l.139 */
+     *  sinon ; à chacun (`flowDeChacun`), la branche de sa réponse, qu'il porte ; la continuation est la suite confiée à
+     *  l'étape. MDG 15 l.155 ; ADE3 09 l.139 ; HEPG 49 l.45 */
     volontaireDeFlux: (get, set, step, _hero, sctx) => {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
       const meta = step.meta;
       if (!meta?.differeLaSuite) return { applique: [] };
       const serie = step.id.slice(0, step.id.length - (step.actorId ?? '').length);
       const voix = sctx.steps.slice(0, sctx.index + 1).filter((x) => x.kind === 'volontaireDeFlux' && x.id.startsWith(serie));
+      if (meta.flowDeChacun) {
+        const branches = voix.flatMap((x) => (x.actorId ? [{ heroId: x.actorId, flow: (x.chosen === 'oui' ? meta.choiceYes : meta.choiceNo) ?? EMPTY_FLOW }] : []));
+        jouerLaBrancheDeChacun(get, set, branches, meta);
+        return { applique: [] };
+      }
       const feuilles = (feuille: Flow | undefined): Flow => {
         if (feuille?.kind !== 'effet' || feuille.effet.type !== 'ops') return EMPTY_FLOW;
         const e = feuille.effet;

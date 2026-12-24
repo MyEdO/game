@@ -12948,6 +12948,156 @@
     ]
   },
   {
+    "id": "calendrier-elfique",
+    "type": "regles",
+    "label": "Calendrier elfique",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "calendar",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "the-seasons",
+          "finSecOcc": 1,
+          "b1": 3,
+          "sum": "e08ee7e0bcef618f"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 8,
+      "note": "HEPG 03 l.51-63"
+    }
+  },
+  {
+    "id": "mandala-pantheonique",
+    "type": "regles",
+    "label": "Mandala panthéonique",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-pantheonic-mandala",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "cd55beb5e3c44fde"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 92,
+      "note": "HEPG 44 l.15-40"
+    }
+  },
+  {
+    "id": "invocation-de-khaine",
+    "type": "regles",
+    "label": "Invoquer Khaine",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "beseeching-khaine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "09b14eaf69cceda6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114,
+      "note": "HEPG 49 l.45"
+    }
+  },
+  {
+    "id": "invocation-d-atharti",
+    "type": "regles",
+    "label": "Invoquer Atharti",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "beseeching-atharti",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e3e446efaac18836"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
+    }
+  },
+  {
+    "id": "aeskhaine",
+    "type": "regles",
+    "label": "Aeskhaine",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "aeskhaine",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "madness-of-khaine",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "9c3752c827fc9b4b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 113,
+      "note": "HEPG 49 l.19-23"
+    }
+  },
+  {
+    "id": "calendrier-druchii",
+    "type": "regles",
+    "label": "Calendrier druchii",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "a-year-at-sea",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "season-of-savagery",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "ad52dc58fd48abb7"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 34,
+      "note": "TOS 10 l.128-150"
+    }
+  },
+  {
     "id": "boyau",
     "type": "regles",
     "label": "Boyau",
@@ -13577,6 +13727,77 @@
       "book": "core-rulebook-5e",
       "page": 196,
       "note": "CRB 048 l.33-37"
+    }
+  },
+  {
+    "id": "pacte-avec-slaanesh",
+    "type": "regles",
+    "label": "Sombre Pacte avec Slaanesh",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-deals-with-slaanesh",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bc28a418464b29e3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.29"
+    },
+    "maison": "Le livre nomme « l’art, le vice ou la séduction » sans Compétence : Art, Divertissement, Musicien et Représentation pour l’art, Pari et Résistance à l’alcool pour le vice, Charme pour la séduction. La nuit qui suit est le prochain minuit.",
+    "faveurDuPacte": {
+      "onlyGroups": [
+        "elfe"
+      ],
+      "skills": [
+        "art",
+        "divertissement",
+        "musicien",
+        "representation",
+        "pari",
+        "resistance-a-l-alcool",
+        "charme"
+      ],
+      "dr": 2,
+      "align": "slaanesh",
+      "effet": "songes-corrupteurs",
+      "effects": [
+        {
+          "trigger": "onHorloge",
+          "on": "soi",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure",
+                  "nature": "spirituelle",
+                  "difficulty": "intermediaire",
+                  "align": "slaanesh"
+                },
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "songes-corrupteurs"
+                }
+              ]
+            }
+          },
+          "tousLes": {
+            "jours": 1
+          }
+        }
+      ]
     }
   },
   {

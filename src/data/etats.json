@@ -3221,5 +3221,41 @@
       }
     ],
     "marqueCouleur": "#a08cc8"
+  },
+  {
+    "id": "harpon-barbele",
+    "type": "etats",
+    "label": "Harpon barbelé logé",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 19 l.58-60"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-weapon-quality-barbed-bolt",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dba5f074428b36ff"
+        }
+      ]
+    },
+    "persistsAfterCombat": true,
+    "retireParSoins": {
+      "libelle": "Arracher un harpon barbelé",
+      "difficulty": "difficile",
+      "perSL": {
+        "every": 1,
+        "amount": 0
+      },
+      "blessures": 1
+    },
+    "marqueCouleur": "#909090",
+    "maison": "Le livre ne nomme pas la Compétence du Test : la Guérison, comme pour toute munition logée (CRB 086 l.234)."
   }
 ]

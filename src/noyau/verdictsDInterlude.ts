@@ -1211,7 +1211,10 @@ export function refusDArtisanat(
 /** Refus des `composants` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDesComposants`). ZI 13 l.761 */
 const refusDesComposants = (h: Combatant, ouvrage: string, composants: readonly ComposantEssentiel[], cat: Catalogue): RaisonDuRefus | null => {
   const lu = prisesDesComposants(h, composants, cat);
-  return 'manque' in lu ? { motif: 'composantManquant', qui: nomDe(h), objet: { id: ouvrage }, creatures: lu.manque.creatures, unites: lu.manque.unites } : null;
+  if (!('manque' in lu)) return null;
+  const { manque } = lu;
+  return manque.objet ? { motif: 'matiereManquante', qui: nomDe(h), objet: { id: ouvrage }, matiere: manque.objet }
+    : { motif: 'composantManquant', qui: nomDe(h), objet: { id: ouvrage }, creatures: manque.creatures, unites: manque.unites };
 };
 
 /** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 */
@@ -1280,7 +1283,8 @@ export function prixDeLaCommande(h: Combatant, cle: IdDArticle, cat: Catalogue =
   const inv = inventionsPlanifiees(h, cat).find((x) => x.resultat === cle);
   if (inv) return inv.commande;
   const objet = entreeDe('trappings', parseRefKey(cle).id, cat);
-  return toBrass(priceToMoney(articleACommander(cle, cat)?.price ?? null)) * (objet ? facteurDePrixALaNaissance(objet, h.size, cat) : 1);
+  const article = articleACommander(cle, cat);
+  return toBrass((article && prixDeLaFiche(article, 1, cat)) ?? fromBrass(0)) * (objet ? facteurDePrixALaNaissance(objet, h.size, cat) : 1);
 }
 
 /** Les articles que `h` peut commander, à leur prix (`prixDeLaCommande`) : les inventions qu'il a planifiées d'abord, puis le
@@ -1372,7 +1376,7 @@ export function refusDeCommande(s: EtatDInterlude, heroId: string, articleId: Id
     const article = articleACommander(articleId, cat);
     if (!article) return { motif: 'equipementInconnu', objet: { id: articleId } };
     const block = orderBlockOf(article);
-    if (block === 'sans-prix') return { motif: 'orderRefused', raison: outOfTradeReason(article.label) };
+    if (block === 'sans-prix' || block === 'hors-commerce') return { motif: 'orderRefused', raison: outOfTradeReason(article.label) };
     if (block === 'stock-ordinaire' && isTradable(article.availability)) return { motif: 'orderInShops', objet: dataLabel(article.label), disponibilite: article.availability };
     const manque = refusDesComposants(h, articleId, composantsACommander(article), cat);
     if (manque) return manque;
@@ -1658,7 +1662,7 @@ export const objetsAuNoir = (aComposer: ReturnType<typeof objetAComposer>, cat: 
 export function objetCompose(h: Combatant, ouvrage: string, atouts: readonly IdDeQualiteDArtisanat[], cat: Catalogue): ObjetCompose | undefined {
   const t = findTrappingEnVente(ouvrage, cat);
   const facteur = t && facteurDePrixALaNaissance(t, h.size, cat);
-  const prix = t && craftSpecOf(t, facteur) && prixDeLaFiche({ price: t.price, qualities: [...(t.qualities ?? []), ...atouts.map((id) => ({ id }))] }, facteur, cat);
+  const prix = t && craftSpecOf(t, facteur, cat) && prixDeLaFiche({ price: t.price, qualities: [...(t.qualities ?? []), ...atouts.map((id) => ({ id }))] }, facteur, cat);
   return prix ? { id: ouvrage, atouts: atouts.flatMap((id) => qualitesDArtisanat(cat).atouts.filter((a) => a === id)), prix: Math.round(toBrass(prix) / PA_PER_CO) } : undefined;
 }
 

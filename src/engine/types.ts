@@ -15,13 +15,14 @@ import type { CritTestNode } from '../data/criticals';
 import type { ReachId, ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme } from './items';
 import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete';
-import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { ArmourBypass, ParadeDeCorruption, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type {
   CibleEtendue,
   EssaiDArmure,
   ModeDeTouche,
+  EffetDurableId,
   NatureDeMention,
   PreparationId,
 } from '../data/schemas/grammaire/valeurs';
@@ -426,6 +427,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   sizeless?: boolean;
   /** Guide de Frenchy, chap. 26, lignes 827, 832 ; Guide de Frenchy, chap. 51, lignes 350, 354 */
   sansSpecialisation?: true;
+  /** La valeur imprimée du Test d'attaque de cette arme (`TraitInstance.profilDArme.valeur`). TOS 15 l.57, l.157-159 */
+  valeurDeTest?: number;
   /** Uid de l'objet PORTÉ dont l'arme est DÉRIVÉE (`TrappingData.derivedWeapon`, prothèse-arme : Crochet),
    *  posé par `recomputeLoadout` : une arme dérivée n'est pas une arme tenue que l'on lâche. */
   derivedFromItem?: string;
@@ -480,6 +483,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   degagement?: number;
   /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
   chambered?: number;
+  /** L'Atout au choix du chargeur entamé (`WeaponLoadState`). */
+  atoutEntame?: string;
 }
 
 /** Enchantement d'ARME (op `augmentWeapon` — B. de Droiture, Marteau ardent, Épée de justice ;
@@ -706,11 +711,13 @@ export interface LigneDeDR extends Omit<ModLine, 'value'> {
 /** UNE source d'Avantage ou de Désavantage d'un Test, sans montant : le pendant de `ModLine` que la porte des jets
  *  compte (`avantageDuTest`). `cause` dit qui la pose, la règle et sa rangée (`regles/<règle>/<rangée>`) ou l'entrée
  *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 ; `unites` CRB 021 l.680 ; `sansMalus`,
- *  et ce qu'elle lève de la cible qui la reçoit (`leve`, négatif ou nul), CRB 021 l.652 */
+ *  et ce qu'elle lève de la cible qui la reçoit (`leve`, négatif ou nul), CRB 021 l.652 ;
+ *  `apport`, les DR qu'elle ajoute à la cible, HEPG 48 l.29 */
 export interface LigneDeSource extends Omit<ModLine, 'value'> {
-  sens: SensDuJeton | 'unites' | 'sansMalus';
+  sens: SensDuJeton | 'unites' | 'sansMalus' | 'apport';
   cause: string;
   leve?: { valeur: number; dr: number };
+  apport?: number;
 }
 
 /** Un modificateur de Test, de valeur, de DR ou de source selon la rangée qui l'émet. */
@@ -728,8 +735,8 @@ export function montantDe(l: LigneDeModificateur): number {
 }
 
 /** Le montant d'une ligne tel qu'il s'affiche : signé, suivi de « DR » dans la colonne du DR, le sens d'une source. */
-export function montantAffiche(l: Pick<LigneDeDR, 'dr'> | Pick<ModLine, 'value'> | Pick<LigneDeSource, 'sens'>): string {
-  if ('sens' in l) return t(`ecran.jet.${l.sens}`);
+export function montantAffiche(l: Pick<LigneDeDR, 'dr'> | Pick<ModLine, 'value'> | Pick<LigneDeSource, 'sens' | 'apport'>): string {
+  if ('sens' in l) return l.sens === 'apport' ? t('difficulty.montantDR', { mod: avecSigne(l.apport ?? 0) }) : t(`ecran.jet.${l.sens}`);
   if ('dr' in l) return t('difficulty.montantDR', { mod: avecSigne(l.dr) });
   if ('value' in l) return avecSigne(l.value);
   const jamais: never = l;
@@ -782,6 +789,8 @@ export interface EffectSource {
   id: string;
   /** La préparation de l'objet qui l'a produit, absente pour son usage par défaut (`UsageDeConsommable`). MSRC 04 l.77-93 */
   preparation?: PreparationId;
+  /** L'uid de l'exemplaire porteur de l'effet déclenché (`sourceDeFiche`, `noyau/triggeredEffects.ts`). */
+  exemplaire?: string;
 }
 
 /**
@@ -840,6 +849,8 @@ export interface ActiveEffect {
    *  `easeSteps` — VDM 05 Bouclier en acier doré : « réduit de 2 crans une Influence corruptrice »).
    *  Sommés par `corruptionEaseSteps`, consommés à la POSE de toute exposition. */
   corruptionEase?: number;
+  /** La parade des gains de Corruption (op `corruptionExposure.parade`), lue par `paradeDeLaCorruption`. HEPG 48 l.33 */
+  corruptionParade?: ParadeDeCorruption;
   /** Ops RÉCURRENTES re-jouées à CHAQUE fin de Round tant que l'effet dure (op `perRound` — sorts
    *  multi-Rounds : 1 État X par Round, 1 Ration par Round de « Récolte de Rhya », etc.). `endOfRound`
    *  les ré-applique via `applyOps`, sans le lanceur, avec l'`origineDuCoup` et le `drDIncantation` de l'effet. La durée (donc le nombre de répétitions) suit `duration`, qui
@@ -946,6 +957,10 @@ export interface ActiveEffect {
   competencesDeRelance?: string[];
   /** La relance gratuite (`freeReroll`) ne vaut qu'après un échec. LDB 41 l.64 ; CRB 066 l.101 */
   relanceSurEchecSeulement?: true;
+  /** La relance gratuite (`freeReroll`) ne vaut qu'au Test qui résiste à l'un de ces Traits Psychologiques (ids). HEPG 09 l.158 */
+  psychologiesDeRelance?: string[];
+  /** La relance gratuite (`freeReroll`) sert une fois par Test tant que l'effet dure, sans le consommer. HEPG 09 l.158 */
+  relanceAVolonte?: true;
   /** La relance gratuite (`freeReroll`) garde le pire de deux dés, sans que rien ne le montre. LDB 23 l.118 ; CRB 048 l.90 */
   relanceTrompeuse?: true;
   /** Les dés que le porteur lance deux fois pour garder l'un tant que l'effet dure (op `critTwice`), lus par
@@ -1030,8 +1045,8 @@ export interface ActiveEffect {
    *  `dailyFoodUpkeep` saute la consommation de ration et l'aggravation tant que l'effet dure. */
   noHunger?: boolean;
   /** « Vous êtes mon meilleur ami ! » (Ivresse 3-4, LDB 09 l.480) : ignore Préjugés et Animosités
-   *  existants tant que l'effet dure. */
-  ignoreAnimosity?: boolean;
+   *  existants tant que l'effet dure ; une liste nomme d'autres psychologies. HEPG 09 l.154-160 */
+  ignoreAnimosity?: true | string[];
   /** L'effet d'ivresse (`effectId` `ivresse`, op `intoxicate`) : les Tests d'alcool ratés (`echecs`, LDB 09 l.475) et la
    *  rangée du Tableau d'Ivresse tirée (`rangee`), dont les ops vivent sous la même échéance ; les échecs qu'une boisson à
    *  particularité compte en plus ou en moins à une Caractéristique (`ecarts`), et les Qualités de ces boissons bues
@@ -1142,6 +1157,8 @@ export interface ActiveEffect {
   /** Points de Destin ACCORDÉS temporairement par un Sort (op `gainResource` — Troisième Signe d'Amul) :
    *  retirés à l'expiration s'ils n'ont pas été dépensés (cf. `grantedFortune`). */
   grantedFate?: number;
+  /** Points de Détermination accordés de même. HEPG 49 l.45 */
+  grantedDetermination?: number;
   /** Lumière émise par un SORT pendant sa durée (op `light` — Lumière, LDB 241) : `radiusM` = le rayon
    *  en MÈTRES, recopié de l'op, lu par `combatantLights` (vision) au MÊME point que la lumière d'un
    *  objet porté — c'est là qu'il devient des cases (`rayonEnCases`). `tone` (#1245, L4) : id
@@ -1325,6 +1342,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   degagement?: number;
   /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
   chambered?: number;
+  /** L'Atout au choix du chargeur entamé (`WeaponLoadState`). */
+  atoutEntame?: string;
   /** `id` du trapping de catalogue dont l'objet dérive (`TrappingData.id`) — réf STABLE posée par
    *  `itemFromTrappingById`. ABSENT = objet CUSTOM (hors-base : `customTrapping`).
    *  Source de re-dérivation (arme dérivée de prothèse, prix de revente, réparation) — ≠ name-match. */
@@ -1383,6 +1402,10 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Les heures de jeu d'où court la recharge de chaque pouvoir usé de CET exemplaire (`decharger`, `engine/recharge.ts`).
    *  ADE II 04 l.465-468, l.481 */
   usagesDePouvoir?: Record<string, number[]>;
+  /** Les doses prises sur l'unité entamée de CET exemplaire (`TrappingData.doses`). HEPG 09 l.152 */
+  dosesPrises?: number;
+  /** Les effets durables que porte CET exemplaire (`effetDurable.objet`). TOS 20 l.9 */
+  effetsDurables?: EffetDurableId[];
   /** Le grief que porte CET objet pris à un site (`GriefDeLObjet`) : posé à la fouille (`resoudreLaFouille`), effacé par le
    *  transfert qui le rend à sa puissance lésée (`patchDuTransfert`). Lustria 85 l.23-51 ; MyEdO/game#6501 */
   grief?: GriefDeLObjet;
@@ -2100,6 +2123,9 @@ export interface Combatant {
   /** Par objet (clé de Dose, `cleDeDose`) à Dose datée, la marque de la période où sa dernière dose fut prise : jour de jeu,
    *  ou compte des Blessures Critiques subies (`prendreLaDose`). LDB 72 l.22, l.28 */
   marquesDeDose?: Record<string, number>;
+  /** Par objet (clé de Dose, `cleDeDose`) dont les effets deviennent permanents (`TrappingData.permanentAuNiemeUsage`), le
+   *  nombre de ses usages. TOS 21 l.23 */
+  usagesComptes?: Record<string, number>;
   /** Par objet (id du catalogue) à Dose `comptee`, le nombre de doses prises dans la journée (`prendreLaDose`), vidé à
    *  l'entretien du jour. MSRC 04 l.148, l.171, l.241 */
   dosesDuJour?: Record<string, number>;
@@ -2338,10 +2364,10 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `tempeteEnMer` CRB 021 l.562 ; `dechiffrage`, `detailsPrecis` LDB 67 l.7, CRB 091 l.21 ; `equipage` MDG 09 l.54 ;
  *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
- *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid` RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
+ *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid`, `chaleur` (`ExposureKind`) SWC 06 l.81, l.107, RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
  *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
-  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'intrigue' | 'oppose' | 'mendicite' | 'tourbillonADeuxArmes' | Amateur;
+  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'oppose' | 'mendicite' | 'tourbillonADeuxArmes' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

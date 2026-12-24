@@ -8,6 +8,7 @@ import {
   regleDElanJoue,
 } from './elan';
 import { degatsDeLEtatIgnores, retraitsDifferes, traitCapability } from './traits/dispatch';
+import { etatEcarteParLArmure } from './typesDeDegats';
 import { suffocationTick } from './suffocation';
 import { plaiesOuvertesActives } from './plaiesOuvertes';
 import { regimeDesBlessures } from './regimeDesBlessures';
@@ -107,7 +108,7 @@ import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, gra
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
-import { rapprocherDesMutations, recomputeLoadout, type TrappingResolver } from './items';
+import { effetChangeLesArmes, rapprocherDesMutations, recomputeLoadout, type TrappingResolver } from './items';
 import { changerLesAfflictions, isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
 import { hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
@@ -237,6 +238,18 @@ export function setConditionGainedHook(fn: ReactionALEtat | undefined): Reaction
   return precedent;
 }
 
+/** La réaction à l'entrée dans un état psychologique, posée par `poserLaReactionPsychologique`. HEPG 49 l.45 */
+export type ReactionPsychologique = (c: Combatant, type: string) => void;
+let onEtatPsychologique: ReactionPsychologique | undefined;
+/** Pose la réaction et REND la précédente, au patron de `setConditionGainedHook`. */
+export function poserLaReactionPsychologique(fn: ReactionPsychologique | undefined): ReactionPsychologique | undefined {
+  const precedente = onEtatPsychologique;
+  onEtatPsychologique = fn;
+  return precedente;
+}
+/** Dit au noyau que l'état psychologique `type` de `c`, inactif jusque-là, vient de l'emporter (op `beginPsych`). */
+export const annoncerLEtatPsychologique: ReactionPsychologique = (c, type) => onEtatPsychologique?.(c, type);
+
 /** Le pendant de `onConditionGained` pour les Blessures, au nombre de `perdues`, que `c` perd par `loseWounds`.
  *  LDB 46 l.144 ; LDB 85 l.310 ; CRB 070 l.65 ; CRB 115 l.74 */
 let onWoundsLost: ((c: Combatant, perdues: number) => void) | undefined;
@@ -247,14 +260,16 @@ export function setWoundsLostHook(fn: typeof onWoundsLost): typeof onWoundsLost 
   return precedent;
 }
 
-/** Joue `fn` sans les hooks `onConditionGained` et `onWoundsLost` : une prévision sur une copie ne déclenche aucune réaction. */
+/** Joue `fn` sans les hooks `onConditionGained`, `onEtatPsychologique` et `onWoundsLost` : une prévision sur une copie ne déclenche aucune réaction. */
 export function sansReactionAuxEtats<T>(fn: () => T): T {
   const precedent = setConditionGainedHook(undefined);
+  const psychologique = poserLaReactionPsychologique(undefined);
   const precedentDesPertes = setWoundsLostHook(undefined);
   try {
     return fn();
   } finally {
     setConditionGainedHook(precedent);
+    poserLaReactionPsychologique(psychologique);
     setWoundsLostHook(precedentDesPertes);
   }
 }
@@ -890,9 +905,9 @@ export const suiteDUnMalMagique = (c: Combatant, entite: EffectSource | undefine
   entite?.kind === 'maladie' || entite?.kind === 'symptome' || (entite?.kind === 'etat' && etatReserveALaMagie(c, entite.id, cat));
 
 /** `c` est-il immunisé à l'État `id` : une op `conditionWard` de ses passifs (`passiveMods`), d'un de ses Traits, inhérent
- *  compris (`passiveMods` ne lit que ceux appliqués en direct), ou d'un objet qu'il possède, porté ou non. EERC 008 l.41 ; ZI 13 l.572, l.686 ; AA 06 l.519 */
+ *  compris (`passiveMods` ne lit que ceux appliqués en direct), ou d'un objet qu'il possède, porté ou non, ou une armure complète qui résiste à son Type (`etatEcarteParLArmure`). HEPG 09 l.80 ; EERC 008 l.41 ; ZI 13 l.572, l.686 ; AA 06 l.519 */
 export function immuniseALEtat(c: Combatant, id: string, cat: Catalogue): boolean {
-  return [
+  return etatEcarteParLArmure(c, id, undefined, cat) || [
     ...passiveMods(c, cat).map((m) => m.op),
     ...(c.traits ?? []).flatMap((tr) => entreeDe('traits', tr.id, cat)?.passive ?? []),
     ...(c.items ?? []).flatMap((it) => it.passive ?? []),
@@ -1282,9 +1297,8 @@ export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | '
  *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
 export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: JugeDesConditions, cat: Catalogue): LigneDeSource[] {
   const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
-  const mods = passifsAvecLesTraits(c, cat);
   const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
-    ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),
+    ...passifsAvecLesTraits(c, cat).flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),
     ...effectiveTalents(c, cat)
       .flatMap((t) => {
         const donne = entreeDe('talents', t.talentId, cat)?.test?.matches
@@ -1661,7 +1675,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   });
   const sequellesLevees = leverLesSequellesPassageres(c, removed);
   if (c.items?.length && (sequellesLevees || removed.some((e) => e.indiceMod))) recomputeLoadout(c, cat);
-  const rendus = dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
+  const rendus = dropExpiredGrantedResources(c, removed, cat); // Chance/Destin accordés (gainResource) non dépensés
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
   if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), recueil, cat); // mutation TEMPORISÉE (op rollMutation) détachée
   changerLesAfflictions(c, removed.flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'psychDevient' ? [{ de: o.vers.id, vers: o.de.id }] : []))), cat); // RM 48 l.19
@@ -1725,7 +1739,7 @@ export function reposerLesEffetsActifs(c: Combatant, effets: readonly ActiveEffe
     if (e.grantedPsychTrait) grantPsychTrait(c, e.grantedPsychTrait.type, e.grantedPsychTrait.cible, e.grantedPsychTrait.src);
     for (const pt of e.suppressedPsych ?? []) c.psychTraits = sansLeTraitPsy(c.psychTraits ?? [], pt) ?? c.psychTraits;
   }
-  if (effets.some((e) => e.naturalWeapon || (e.indiceMod && c.items?.length))) recomputeLoadout(c, cat);
+  if (effets.some((e) => effetChangeLesArmes(e, cat) || (e.indiceMod && c.items?.length))) recomputeLoadout(c, cat);
   c.wounds = blessuresReconciliees(c, cat);
 }
 

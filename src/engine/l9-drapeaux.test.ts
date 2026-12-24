@@ -220,6 +220,13 @@ describe('Putréfaction : le cuir porté perd 1 PA à une Localisation', () => {
     expect(lines.map((e) => e.sorte), 'le fait est la seule voix de l’usure').toEqual(['fait']);
     expect(faitsDe(lines)).toEqual([{ genre: 'objet', cible: c.id, camp: campOf(c), objet: { armure: 'corps' }, valeur: -1, issue: 'usee' }]);
   });
+  it('un objet nommé s’use, de toute matière, et lui seul (TOS 20 l.9)', () => {
+    const c = mk({ items: [leather(), leather({ uid: 'a2', trappingId: 'heaume-elfe-noir', subType: 'plate', locs: ['tete'] } as Partial<ItemInstance>)] });
+    const op = { op: 'damageArmour', objet: { id: 'heaume-elfe-noir' } } as const;
+    applyOps(c, [op, op], { auteurId: null, idNeuf: idsDeTest, label: 'Usure' });
+    expect(c.items!.map((i) => i.usure)).toEqual([undefined, { tete: 1 }]);
+    expect(opSansObjet(c, op, {})).toEqual({ op: 'damageArmour' });
+  });
   it('sans cuir porté : l’op est sans objet, `applyOps` la tait et n’endommage rien', () => {
     const c = mk();
     expect(opSansObjet(c, { op: 'damageArmour', material: 'cuir' }, {})).toEqual({ op: 'damageArmour' });

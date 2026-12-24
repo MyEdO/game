@@ -1,6 +1,6 @@
 /**
  * Les frappes et le déplacement qu'accorde une manœuvre : qui frappe qui, dans quel ordre, avec quelle défense, et ce qui
- * les suit. Fixtures déclarées au seam des datasets. HEP 30 ; SWC 05 ; TOS 29 ; #7491
+ * les suit. Fixtures déclarées au seam des datasets. HEPG 30 ; SWC 05 ; TOS 29 ; #7491
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -126,7 +126,7 @@ function jouerLEtape(d100: number, choix?: string): void {
 }
 const aFaire = (): [string, string | undefined] | undefined => { const e = etapeEnCours(); return e && [e.jet === 'defense' ? 'defense' : e.kind, e.actorId]; };
 
-describe('une frappe contre chaque adversaire Engagé (HEP 30)', () => {
+describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
   it('trois Engagés sont frappés l’un après l’autre, trois fois la Nuée ; l’Action se paie une fois', () => {
     const [H, A, N, B] = [de('H', 'heros', 5, 5), de('A', 'ennemi', 6, 5), de('N', 'ennemi', 5, 6), de('B', 'ennemi', 4, 5)];
     N.traits = [{ id: 'nuee' }]; N.swarm = true;
@@ -172,7 +172,7 @@ describe('une frappe contre chaque adversaire Engagé (HEP 30)', () => {
   });
 });
 
-describe('le coup imparable de l’auteur (HEP 30)', () => {
+describe('le coup imparable de l’auteur (HEPG 30)', () => {
   /** H danse à `danse` sur E, qui esquive à `esquive` : les Blessures perdues. */
   const danser = (danse: number, esquive: number): number => {
     const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
@@ -292,7 +292,7 @@ it.each([['du même effet', M.chocMele], ['d’un effet d’avant', M.chocSuivi]
   expect([passes(), etats(E)]).toEqual([[['H', 'E']], ['assourdi']]);
 });
 
-describe('le déplacement qu’accorde une figure (HEP 30)', () => {
+describe('le déplacement qu’accorde une figure (HEPG 30)', () => {
   /** Un mur sur toute la colonne 3, ouvert à sa seule dernière case. */
   const murer = (): void => {
     const scene = g().scene!;

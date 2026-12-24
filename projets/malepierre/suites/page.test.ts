@@ -788,6 +788,7 @@ describe('la bande tuée jusqu’au dernier en bataille (MyEdO/game#6891)', () =
     for (const h of o.partie.etat().party) h.fate = 0;
     const { entree, terminer } = gestion.bataille.ouvrir(o);
     jouerLeCombat(o, [entree]);
+    for (const h of o.partie.etat().party) h.fate = 0;
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([MORT_DU_GROUPE]) });
     expect(o.partie.etat().partyWiped, 'témoin : rien n’a encore constaté la bande').toBeFalsy();
     terminer(() => {});

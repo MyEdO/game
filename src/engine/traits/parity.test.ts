@@ -18,6 +18,7 @@ import type { TraitInstance } from '../statEntry';
 
 // Traits dont la mécanique vit AILLEURS que dans les helpers de `dispatch` (la raison est documentée).
 const COUVERT_AILLEURS = new Map<string, string>([
+  ['harmonise-a-la-magie', 'SWC 06 l.79 : ses effets sont rangés avec les Vents tourbillonnants, que tire `tirerLesVents`'],
   // Marques d'un Round posées par `grantTrait`, lues par la Condition `has` de l'ouverture et du DR des Dons (TOS 29 l.9).
   ['sang-verse-pour-khaine', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
   ['mise-a-mort-pour-khaine', 'ouverture ou DR d’un Don de Khaine (`ouverte`, `bonusSL`)'],
@@ -81,6 +82,8 @@ const COUVERT_AILLEURS = new Map<string, string>([
   // Reconstitution différée — op `scheduleRespawn` du Flow `onSlain` : programme la ré-invocation à
   // gameTime + d10 j (file scheduledEffects, horloge) ; fireScheduledEffects → applySummon ; précautions = cancelFlag.
   ['gardien-eternel', 'reconstitution d10 j si tué (op scheduleRespawn onDeath → crochet onReconstitution, d10 à la porte → fireScheduledEffects/applySummon ; précautions = cancelFlag), #19'],
+  ['renaissance-du-phenix', 'SWC 83 — `effects` AUTHORÉ (onDeath → Test de Langue (Magick) au DR 2 → op `scheduleRespawn` à `delayRounds` 2d10 et `blessures` 1d10 + 1d10 par DR)'],
+  ['foulee-montagnes-marecages', 'TOS 47 — `passive` : deux `skillDRBonus` bornés aux `milieux` montagne et marais, lus au site du combat'],
   ['trepas-dangereux', 'EERC 63 — `effects` AUTHORÉ (onDeath, 3 m autour du porteur → Test d’Esquive → op `wounds` 2d10, BE et PA déduits, minimum 1, fireTriggers)'],
   ['coeur-cloue', 'FOB 15 — `effects` AUTHORÉ (onCritSubi au corps → op `banish`)'],
   ['neant', 'RM 06 — `passive` (op `castPenalty` bloquante), `capabilities.spellImmunity`, aura (op `castingNumberMod`)'],
@@ -209,6 +212,8 @@ const DISPATCH = new Set<string>([
   'toile', 'vision-nocturne', 'vol',
   // Gabarits de Troll (TT 10 l.153, l.167, l.181, l.227) : `effects` (onHit conféré, onCombatStart/onTurnEnd) et `passive` (`jetDeTraitDivise`).
   'vomi-corrupteur', 'regeneration-pourrie', 'pas-une-butte', 'sage-des-eaux',
+  // `wardSaveLostToEngaged`, lu par `seuilsDeSauvegarde`. TOS 17 l.35
+  'proie-du-prince-noir',
   // Bestiaire non officiel, formes d'`intelligent` et `toile` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
   'studieux-bno', 'enflammee',
   // Atouts de STRUCTURE de siège (ADE II 8) : capabilities `structResistant`/`structImpenetrable`
@@ -222,6 +227,11 @@ const DISPATCH = new Set<string>([
   // exemption dissipation STRUCTURELLE), `grantCareerTalent` ×10 (achats hors-Carrière au tarif normal
   // — `talentEffects.careerTalentAdditions`, étendu aux Traits).
   'marque-de-khorne',
+  // HEPG 49 l.23 : `capabilities.frenzyCapable` et `charMod` passifs.
+  'aeskhaine',
+  // Bêtes d'Ulthuan (SWC 06 l.79-111 ; TOS 15 l.251) : `testMod` sous contexte d'Exposition, manœuvre et `effects`,
+  // capacités `monture` et `tetesMultiples`.
+  'vulnerable-au-froid', 'vulnerable-a-la-chaleur', 'sillage-de-feu', 'aura-de-gel', 'porteur-sans-dressage', 'tetes-multiples',
   // Marque de Tzeentch (EDOC 13 l.522-524) : `capabilities.psychType:'animosite'`+`psychCible:'nurgle'`
   // (Animosité fixe, parsePsychTraits — la réciproque Nurgle→porteur est le MÊME canal `targetedTrigger`,
   // posée côté statblocs Nurgle) + `grantGroups:['tzeentch']` + `passive` : `grantTalent` (Savoir-vivre

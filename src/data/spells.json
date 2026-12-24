@@ -9486,7 +9486,10 @@
                       }
                     },
                     "ignoreTB": false,
-                    "ignoreAP": true
+                    "ignoreAP": true,
+                    "typeDeDegats": {
+                      "id": "feu"
+                    }
                   },
                   {
                     "op": "condition",
@@ -10056,7 +10059,10 @@
                       "bonusOf": "force-mentale"
                     },
                     "ignoreTB": false,
-                    "ignoreAP": false
+                    "ignoreAP": false,
+                    "typeDeDegats": {
+                      "id": "feu"
+                    }
                   },
                   {
                     "op": "condition",
@@ -24193,6 +24199,9 @@
                   "perSL": {
                     "every": 1,
                     "amount": 1
+                  },
+                  "typeDeDegats": {
+                    "id": "feu"
                   }
                 },
                 {
@@ -24280,6 +24289,9 @@
                     "n": 1,
                     "sides": 10
                   }
+                },
+                "typeDeDegats": {
+                  "id": "feu"
                 }
               },
               {
@@ -24315,7 +24327,10 @@
                   "chaos"
                 ],
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "typeDeDegats": {
+                  "id": "feu"
+                }
               }
             ]
           }
@@ -37068,7 +37083,10 @@
                   "amount": 1
                 },
                 "ignoreTB": false,
-                "ignoreAP": false
+                "ignoreAP": false,
+                "typeDeDegats": {
+                  "id": "feu"
+                }
               }
             ]
           }
@@ -37160,7 +37178,10 @@
                       "de": "incantation"
                     },
                     "ignoreTB": false,
-                    "ignoreAP": false
+                    "ignoreAP": false,
+                    "typeDeDegats": {
+                      "id": "feu"
+                    }
                   }
                 ]
               }
@@ -37275,7 +37296,10 @@
                 "op": "wounds",
                 "amount": 6,
                 "ignoreTB": false,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "typeDeDegats": {
+                  "id": "feu"
+                }
               }
             ]
           }
@@ -38244,7 +38268,10 @@
                             "de": "incantation"
                           },
                           "ignoreTB": false,
-                          "ignoreAP": true
+                          "ignoreAP": true,
+                          "typeDeDegats": {
+                            "id": "feu"
+                          }
                         }
                       ]
                     },

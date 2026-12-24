@@ -29,7 +29,7 @@ export interface PartieDuPorteur {
 function lectureDuJet(c: Combatant, { teste }: Pick<JetDUneFiche, 'teste'>, combat: boolean, cat: Catalogue) {
   const carac = effectiveSkillCharKey(c, teste, undefined, cat);
   const atteintes = c.traumas?.some((t) => t.crb) || effetsAgissants(c).some((e) => e.testModHand && e.testModDR);
-  return { carac, sequelles: atteintes ? sequellesDuTest(c, entreeDe('skills', teste.skill?.id, cat), carac, combat) : undefined };
+  return { carac, sequelles: atteintes ? sequellesDuTest(c, entreeDe('skills', teste.skill?.id, cat), carac, combat, cat) : undefined };
 }
 
 /** Les DR qu'un porteur ajoute à son jet, chacun nommé : à toute issue, et à la seule réussite. LDB 10 l.19 */

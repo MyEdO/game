@@ -25,7 +25,15 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 93,
+        "note": "HEPG 44 l.51",
+        "quote": "Asuryan, the Creator"
+      }
+    ]
   },
   {
     "id": "atharti",
@@ -53,7 +61,15 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 96,
+        "note": "HEPG 44 l.127-129",
+        "quote": "Atharti, Lady of Desire"
+      }
+    ]
   },
   {
     "id": "bogenauer",
@@ -445,7 +461,15 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 94,
+        "note": "HEPG 44 l.73",
+        "quote": "Hoeth, Lord of Wisdom"
+      }
+    ]
   },
   {
     "id": "hyacinthe",
@@ -501,7 +525,15 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 93,
+        "note": "HEPG 44 l.61",
+        "quote": "Isha, the Mother"
+      }
+    ]
   },
   {
     "id": "josias",
@@ -583,7 +615,15 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 95,
+        "note": "HEPG 44 l.103-105",
+        "quote": "Khaine, the Bloody-handed"
+      }
+    ]
   },
   {
     "id": "khorne",
@@ -641,7 +681,15 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 94,
+        "note": "HEPG 44 l.69",
+        "quote": "Kurnous, the Hunter"
+      }
+    ]
   },
   {
     "id": "mabyn",
@@ -789,7 +837,15 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 94,
+        "note": "HEPG 44 l.85",
+        "quote": "Mathlann, Lord of the Deeps"
+      }
+    ]
   },
   {
     "id": "morai-heg",
@@ -817,7 +873,15 @@
     "source": {
       "book": "livre-de-base",
       "page": 216
-    }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 96,
+        "note": "HEPG 44 l.119",
+        "quote": "Morai-Heg, the Crone"
+      }
+    ]
   },
   {
     "id": "morr",
@@ -2849,6 +2913,435 @@
       "book": "guide-des-nains",
       "page": 141,
       "note": "DPG 39 l.187-211"
+    }
+  },
+  {
+    "id": "vaul",
+    "type": "gods",
+    "label": "Vaul",
+    "title": "L’Artisan",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vaul-the-maker",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "cb0aa57074daf04b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 93,
+      "note": "HEPG 44 l.55-57"
+    }
+  },
+  {
+    "id": "lileath",
+    "type": "gods",
+    "label": "Lileath",
+    "title": "La Vierge",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lileath-the-maiden",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8eff51940a538511"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 94,
+      "note": "HEPG 44 l.77"
+    }
+  },
+  {
+    "id": "loec",
+    "type": "gods",
+    "label": "Loec",
+    "title": "Le Danseur des Ombres",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "loec-the-shadow-dancer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2e79e4a6f02de783"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 94,
+      "note": "HEPG 44 l.81"
+    }
+  },
+  {
+    "id": "ereth-khial",
+    "type": "gods",
+    "label": "Ereth Khial",
+    "title": "La Reine Pâle",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ereth-khial-the-pale-queen",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a7253f9b2a2e1aee"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 95,
+      "note": "HEPG 44 l.109-111"
+    }
+  },
+  {
+    "id": "anath-raema",
+    "type": "gods",
+    "label": "Anath Raema",
+    "title": "Déesse de la chasse sauvage",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "anath-raema-the-savage-huntress",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a165a113eb234e92"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 96,
+      "note": "HEPG 44 l.115"
+    },
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 46,
+        "note": "TOS 15 l.137-141",
+        "quote": "Anath Raema is the sister of Khaine"
+      }
+    ]
+  },
+  {
+    "id": "hekarti",
+    "type": "gods",
+    "label": "Hekarti",
+    "title": "La Maîtresse de la Magie",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hekarti-mistress-of-magic",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "15eaef7f52035e6c"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 96,
+      "note": "HEPG 44 l.123"
+    },
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 55,
+        "note": "TOS 17 l.301-305",
+        "quote": "Hekarti is the goddess of Conjurations"
+      }
+    ]
+  },
+  {
+    "id": "ladrielle",
+    "type": "gods",
+    "label": "Ladrielle",
+    "title": "La Dame des Brumes",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ladrielle-lady-of-mists",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9257c4b740858994"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 96,
+      "note": "HEPG 44 l.133"
+    },
+    "alsoIn": [
+      {
+        "book": "temple-of-spite",
+        "page": 94,
+        "note": "TOS 34 l.85-87",
+        "quote": "Ladrielle is the protectress"
+      }
+    ]
+  },
+  {
+    "id": "drakira",
+    "type": "gods",
+    "label": "Drakira",
+    "title": "La Reine de la Vengeance",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drakira-queen-of-vengeance",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "56dcb75db9c40194"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 96,
+      "note": "HEPG 44 l.137-139"
+    }
+  },
+  {
+    "id": "nethu",
+    "type": "gods",
+    "label": "Nethu",
+    "title": "Le Gardien de la Dernière Porte",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nethu-keeper-of-the-last-door",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bbc51ed4eb1d097d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 97,
+      "note": "HEPG 44 l.147"
+    }
+  },
+  {
+    "id": "eldrazor",
+    "type": "gods",
+    "label": "Eldrazor",
+    "title": "Le Seigneur des Lames",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "eldrazor-lord-of-blades",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d26f67005e258d83"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 97,
+      "note": "HEPG 44 l.151"
+    }
+  },
+  {
+    "id": "ellinill",
+    "type": "gods",
+    "label": "Ellinill",
+    "title": "Le Seigneur de la Destruction",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ellinill-lord-of-destruction",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "3ea8c2b7895844bc"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 97,
+      "note": "HEPG 44 l.155-159"
+    }
+  },
+  {
+    "id": "estreuth",
+    "type": "gods",
+    "label": "Estreuth",
+    "title": "Le Héraut de la Famine et de la Sécheresse",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "estreuth-the-herald-of-famine-and-drought",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7a005c65351f2aca"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 97,
+      "note": "HEPG 44 l.163"
+    }
+  },
+  {
+    "id": "addaioth",
+    "type": "gods",
+    "label": "Addaioth",
+    "title": "Le Porteur du Courroux et du Feu",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "addaioth-bringer-of-wrath-and-fire",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "54b5344ed8273bdd"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 97,
+      "note": "HEPG 44 l.167"
+    }
+  },
+  {
+    "id": "hukon",
+    "type": "gods",
+    "label": "Hukon",
+    "title": "Le Fracasseur",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "44",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hukon-the-sunderer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e6fae8b4fc714f5d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 97,
+      "note": "HEPG 44 l.171"
+    }
+  },
+  {
+    "id": "amecs",
+    "type": "gods",
+    "label": "Amecs",
+    "title": "Protecteur de la prospérité",
+    "blessings": [],
+    "miracles": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sea-elf-characters",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "ed61f3d2d9521b49"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 56,
+      "note": "HEPG 23 l.15"
     }
   }
 ]

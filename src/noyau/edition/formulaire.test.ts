@@ -236,10 +236,10 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect(champ(formulaire, z, 'onCross', 0, 'amount')).toMatchObject({ kind: 'number' });
   });
 
-  it('conserve les deux formes des opérations de jauge et de tirage sur table', () => {
-    for (const noeud of [OP_DEFS.jauge, OP_DEFS.rollTable]) {
+  it('conserve les formes des opérations de jauge et de tirage sur table', () => {
+    for (const [noeud, formes] of [[OP_DEFS.jauge, 3], [OP_DEFS.rollTable, 2]] as const) {
       const variantes = unionDuNoeud(noeud)?.variantes;
-      expect(variantes).toHaveLength(2);
+      expect(variantes).toHaveLength(formes);
       expect(variantes?.every((v) => v.libelle && v.noeud !== undefined)).toBe(true);
     }
   });

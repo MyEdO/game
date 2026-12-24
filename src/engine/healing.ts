@@ -460,15 +460,17 @@ export function applyHealWounds(
 }
 
 /** Ce que le Test de soin de l'acte `acte` fait hors du gain de Blessures : les pions retirés de l'État qu'il nomme, la plaie
- *  pansée, et la suite d'un échec, commune à tout acte. LDB 09 l.261-263, l.528 ; AA 07 l.9 ; CRB 038 l.19-27 ; CRB 042 l.57 */
+ *  pansée, et la suite d'un échec, commune à tout acte. LDB 09 l.261-263, l.528 ; AA 07 l.9 ; CRB 038 l.19-27 ; CRB 042 l.57 ; TOS 19 l.60 */
 export function resolveSoinDEtat(target: Combatant, acte: HealMode, sl: number, success: boolean, p: ParametresDeSoin, cat: Catalogue, intBonus: number, ouvrir: OuvreurDeTemps, jour: number, deMaladresse?: number, perdre?: HealWoundsOptions['perdre']): EntreeDuJournal[] {
   const log: Applique = [];
   const retrait = retraitParSoins(acte, cat);
   if (retrait) {
     const pions = stacks(target, acte, cat);
+    const retires = pions > 0 ? pionsRetiresParSoins(retrait, sl, pions, success, p, cat, intBonus) : 0;
     log.push(...(pions > 0
-      ? retirerLEtat(target, acte, pionsRetiresParSoins(retrait, sl, pions, success, p, cat, intBonus), cat)
+      ? retirerLEtat(target, acte, retires, cat)
       : [entreeDeSansObjet(nomDe(target), { op: 'removeCondition', etat: acte })]));
+    if (retires > 0 && retrait.blessures) applyHealWounds(target, -retires * retrait.blessures, log, { perdre }, cat);
   }
   if (p.bandages || success) log.push(...panserLaPlaie(target));
   if (success) return log;

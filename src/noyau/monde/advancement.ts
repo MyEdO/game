@@ -38,7 +38,7 @@ import {
 } from '../../engine/talentEffects';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
-import { entreesDeNiveau, premierNiveau, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
+import { entreesDeNiveau, niveauDuPorteur, premierNiveau, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -354,7 +354,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   const gmJump = regleDeProgression(hero, 'progression-saut-de-niveau', cat);
   const targets: CareerTarget[] = [];
   const tenue = (l: NiveauDeCarriere) => levels.find((x) => x.level === l.level)?.id === l.id;
-  for (const l of [...entreesDeNiveau(career, cat)].sort((a, b) => a.level - b.level || Number(tenue(b)) - Number(tenue(a)))) {
+  for (const l of entreesDeNiveau(career, cat).map((n) => niveauDuPorteur(n, hero, cat)).sort((a, b) => a.level - b.level || Number(tenue(b)) - Number(tenue(a)))) {
     if (l.id === cur?.id || niveauFerme(hero, l, cat)) continue;
     if (!gmJump && l.level > careerLevel + 1) continue; // pas de saut de niveau sans l'accord du MJ
     const alternatif = l.alternatifA ? l.id : undefined;
@@ -400,7 +400,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
  *  rang, son nom, son Statut, et si c'est un `alternatif`. #7492 */
 export function niveauxDeLaCarriere(hero: Combatant, career: string, cat: Catalogue) {
   const sex = sexeDuPorteur(hero, cat);
-  return entreesDeNiveau(career, cat).filter((l) => !l.alternatifA || !niveauFerme(hero, l, cat)).map((l) => ({ id: l.id, level: l.level, alternatif: l.alternatifA !== undefined, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.status) }));
+  return entreesDeNiveau(career, cat).filter((l) => !l.alternatifA || !niveauFerme(hero, l, cat)).map((n) => niveauDuPorteur(n, hero, cat)).map((l) => ({ id: l.id, level: l.level, alternatif: l.alternatifA !== undefined, label: displayLabelForSex(sex, l.label, l.labelF), statut: libelleDuStatut(l.status) }));
 }
 
 /** Le changement du héros vers le niveau `level` de la carrière `career`, à l'entrée `alternatif` s'il est donné : son coût (`validateCareerChange`), son geste

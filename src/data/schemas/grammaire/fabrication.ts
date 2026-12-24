@@ -20,19 +20,24 @@ const composantSchema = nommerChamps(z.strictObject({
 });
 
 /** Une matière que l'artisan emploie à l'ouvrage : elle se paie en pièces d'une des créatures, une unité par point
- *  d'Encombrement de l'objet à créer. ZI 13 l.763-773, l.808-818, l.855 */
+ *  d'Encombrement de l'objet à créer, ou d'un exemplaire de l'objet dont elle se tire ; `dr` pèse sur chaque Test de
+ *  l'ouvrage. ZI 13 l.763-773, l.808-818, l.855 ; HEPG 09 l.186 */
 export const matiereDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   type: genreDArmeSchema.optional(),
   groupes: refs('weaponGroup', { min: 1 }).optional(),
   matiere: matiereDArmureSchema.optional(),
-  creatures: refs('creature', { min: 1 }),
+  creatures: refs('creature', { min: 1 }).optional(),
+  objet: ref('trapping').optional(),
   prixParEnc: moneySchema.optional(),
-}).refine((m) => m.type !== undefined || m.groupes !== undefined, { message: 'Une matière nomme le type ou les Groupes de l’objet qu’elle fait.' }), {
+  dr: z.number().int().optional(),
+}).refine((m) => (m.creatures === undefined) !== (m.objet === undefined), { message: 'Une matière se tire de créatures (« creatures ») OU d’un objet (« objet ») — exactement un des deux.' }).refine((m) => m.type !== undefined || m.groupes !== undefined, { message: 'Une matière nomme le type ou les Groupes de l’objet qu’elle fait.' }), {
   type: { label: 'Type d’arme' },
   groupes: { label: 'Groupes de l’objet' },
   matiere: { label: 'Matière de l’arme', hint: 'Seule une arme de cette matière la reçoit' },
   creatures: { label: 'Créatures', inverseCodex: true, hint: 'La pièce d’une seule d’entre elles, ou d’une créature de leur genre, suffit' },
+  objet: { label: 'Objet débité', inverseCodex: true, hint: 'L’objet dont la matière se tire, un exemplaire par ouvrage' },
   prixParEnc: { label: 'Prix par point d’Encombrement', hint: 'S’ajoute au prix de l’objet' },
+  dr: { label: 'DR de l’ouvrage', hint: 'S’ajoute à chaque Test de l’artisan' },
 }), { raison: 'la matière qu’un artisan emploie à un ouvrage : seule une Qualité la déclare', ticket: 738 });
 
 export const fabricationSchema = nommerChamps(z.strictObject({

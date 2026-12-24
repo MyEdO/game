@@ -67,11 +67,12 @@ import { t } from '../i18n';
 import { nomDe } from './nom';
 import { modulationDeLaFiche } from './apportsDeLaFiche';
 import {
-  drDesEffetsDansLaCible,
   skillDRBonusLines,
   offTerrainTestDRLines,
+  type GameOp,
   type OpPassive,
   charDRBonusOf,
+  drDesEffetsDansLaCible,
 } from './ops';
 import {
   slBonus,
@@ -112,14 +113,15 @@ import { castingNumberScopeMatches, effectiveCastingNumber } from './castingNumb
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
 import { bypassedAP, sourceDuTraitA, type ArmourBypass } from './armourBypass';
 import {
+  itemLabel,
+  paParMatiereA,
+  sertAuPorteur,
+  wornArmourPoints,
+  type GabaritDObjet,
   canauxDuDomaine,
   estLieAUnDomaine,
   isWearable,
-  itemLabel,
-  paParMatiereA,
   sertLeDomaine,
-  wornArmourPoints,
-  type GabaritDObjet,
 } from './items';
 import { isHeld } from './weaponLoad';
 import { hitLocationByShape } from './localisationDuCoup';
@@ -160,7 +162,7 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
 import { drContreLesProjectilesMagiques } from './pieceDArmure';
-import { degatsAttenues, typesDuSort } from './typesDeDegats';
+import { degatsAttenues, paContreLesTypes, typesDuSort } from './typesDeDegats';
 import { niveauxAuDR } from './talentsPossedes';
 import {
   arcaneDomainsOf,
@@ -1323,13 +1325,33 @@ function jugeDeLIncantation(
 }
 
 // ── Résistance à la Magie : le DR du Sort CONTRE une cible ────────────────────────────────────────
+/** Ce qu'une Résistance à la Magie lit du Sort qu'elle affaiblit : son Domaine au lancement et sa famille. */
+export interface SortSubi { domainId?: { id: string }; family?: SpellLike['family'] }
+
+type OpDeResistance = Extract<GameOp, { op: 'incomingSpellDRMod' }>;
+
+/** Les `domaines` et `familles` d'`incomingSpellDRMod` couvrent-ils le Sort subi ? Sans eux, tout Sort. HEPG 09 l.184 */
+function viseLeSort({ domaines, familles }: OpDeResistance, sort: SortSubi | undefined): boolean {
+  if (!domaines && !familles) return true;
+  return !!domaines?.some((id) => id === sort?.domainId?.id) || (sort?.family !== undefined && !!familles?.some((f) => f === sort.family));
+}
+
+/** L'op affaiblit-elle le Sort `sort` contre sa cible, plutôt qu'à son Test (`auTest`) ? */
+const affaiblitContreLaCible = (op: OpDeResistance, sort: SortSubi | undefined): boolean => !op.auTest && viseLeSort(op, sort);
+
+/** Le modificateur de DR le plus fort parmi les objets qui servent `c`. HEPG 09 l.184 */
+function objetSpellDRMod(c: Combatant, cat: Catalogue, sort: SortSubi | undefined): number {
+  return (c.items ?? []).filter((it) => sertAuPorteur(c, it, cat)).flatMap((it) => it.passive ?? []).reduce((fort, op) =>
+    (op.op === 'incomingSpellDRMod' && affaiblitContreLaCible(op, sort) ? Math.min(fort, valeurSansTirage(op.amount, c, cat)) : fort), 0);
+}
+
 /** Σ des modificateurs de DR portés par les TRAITS de `c` (op passive `incomingSpellDRMod`, lue PAR ID
  *  comme `skillDRBonus`) — `amount` × Indice du trait (`LDB 85 l.302`). Négatif = réduction. PUR. */
-export function traitSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+export function traitSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): number {
   let n = 0;
   for (const t of c.traits ?? []) {
     for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) {
-      if (op.op === 'incomingSpellDRMod' && !op.auTest) n += valeurSansTirage(op.amount, c, cat) * Math.max(1, t.value ?? 1);
+      if (op.op === 'incomingSpellDRMod' && affaiblitContreLaCible(op, sort)) n += valeurSansTirage(op.amount, c, cat) * Math.max(1, t.value ?? 1);
     }
   }
   return n;
@@ -1337,17 +1359,17 @@ export function traitSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProces
 
 /** Σ des modificateurs de DR portés par les TALENTS de `c` — collecteur canonique `talentPassiveMods`
  *  (op répétée par niveau, `LDB 10 l.1026` : « réduit de 2 par point »). Négatif = réduction. PUR. */
-export function talentSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+export function talentSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): number {
   let n = 0;
-  for (const m of talentPassiveMods(c, cat)) if (m.op.op === 'incomingSpellDRMod' && !m.op.auTest) n += valeurSansTirage(m.op.amount, c, cat);
+  for (const m of talentPassiveMods(c, cat)) if (m.op.op === 'incomingSpellDRMod' && affaiblitContreLaCible(m.op, sort)) n += valeurSansTirage(m.op.amount, c, cat);
   return n;
 }
 
 /** Modificateur de DR du TALENT le plus fort parmi `targets` — « le plus haut score du Talent Résistance
  *  à la Magie dans la zone de sa cible » (`LDB 10 l.1026`) : UN seul modificateur pour tout le lancement,
  *  jamais un par cible. Le TRAIT, lui, reste per-cible (`LDB 85 l.302` ne parle que de la créature). */
-export function zoneTalentSpellDRMod(targets: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): number {
-  return targets.reduce((best, t) => Math.min(best, talentSpellDRMod(t, cat)), 0);
+export function zoneTalentSpellDRMod(targets: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): number {
+  return targets.reduce((best, t) => Math.min(best, talentSpellDRMod(t, cat, sort)), 0);
 }
 
 /** Ce que la Résistance à la Magie de `cibles` ôte au Test qui lance `sort` sur elles : la plus forte seule (op passive
@@ -1357,7 +1379,7 @@ export const resistanceAuTest = (cibles: readonly Combatant[], sort: SpellLike, 
 /** La ligne de DR de `resistanceAuTest` au nom de ce qui la porte, `undefined` quand rien ne résiste. */
 export function ligneDeResistance(cibles: readonly Combatant[], sort: SpellLike, cat: Catalogue = catalogueDuProcessus()): LigneDeDR | undefined {
   if (castInfoIsPrayer(sort)) return undefined;
-  const lignes = cibles.flatMap((c) => passifsAvecLesTraits(c, cat).flatMap(({ op, src }) => (op.op === 'incomingSpellDRMod' && op.auTest
+  const lignes = cibles.flatMap((c) => passifsAvecLesTraits(c, cat).flatMap(({ op, src }) => (op.op === 'incomingSpellDRMod' && op.auTest && viseLeSort(op, sort)
     ? [{ label: t('incantation.dr.resistance'), dr: valeurSansTirage(op.amount, c, cat), famille: 'circonstance' as const, ref: src }] : [])));
   return maxBy(lignes, (l) => -l.dr)?.item;
 }
@@ -1379,34 +1401,34 @@ export function sousLaResistance<R extends { sl: number; niRequired?: number; re
   };
 }
 
-/** Modificateur de DR d'un Sort CONTRE `target` : le TRAIT de la cible et le TALENT de la zone
+/** Modificateur de DR d'un Sort CONTRE `target` : le TRAIT de la cible, l'OBJET qui la sert et le TALENT de la zone
  *  (`zoneTalentMod`, défaut = celui de la cible seule).
  *  Cumul TRAIT↔TALENT : le plus FORT seul (arbitrage utilisateur 2026-08-03, verbatim au ticket
  *  #1040 ; lecture littérale du Talent — `LDB 10 l.1026` ; divergence d'origine #1007) ;
  *  entre talents : le plus haut seul (même passage). PUR. */
-export function spellDRModFor(target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.min(traitSpellDRMod(target, cat), zoneTalentMod ?? talentSpellDRMod(target, cat));
+export function spellDRModFor(target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): number {
+  return Math.min(traitSpellDRMod(target, cat, sort), objetSpellDRMod(target, cat, sort), zoneTalentMod ?? talentSpellDRMod(target, cat, sort));
 }
 
 /** DR d'un Sort tel que le subit `target` : `max(0, sl + spellDRModFor(target))`. SITE UNIQUE de la
  *  réduction — Dégâts du Projectile, `ctx.issue` des Flows, zone posée, invocation, téléportation. PUR. */
-export function spellSLFor(sl: number, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.max(0, sl + spellDRModFor(target, zoneTalentMod, cat));
+export function spellSLFor(sl: number, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): number {
+  return Math.max(0, sl + spellDRModFor(target, zoneTalentMod, cat, sort));
 }
 
 /** Le Sort atteint-il encore son NI CONTRE `target` une fois son DR réduit ? Composition de deux
  *  passages : `LDB 46 l.24` (« Si votre DR est égal ou supérieur au NI du Sort, il est lancé ») et
  *  `LDB 85 l.302` (« Le DR de tous les Sorts l'affectant est réduit du nombre indiqué »). Une cible
  *  SANS réduction n'est jamais regatée (le `cast` du jet fait foi, « Puissance totale » comprise). PUR. */
-export function spellLandsOn(cr: Pick<CastResult, 'cast' | 'sl' | 'niRequired' | 'resistance'>, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return cr.cast && sousLeNi(cr, target, zoneTalentMod, cat) === null;
+export function spellLandsOn(cr: Pick<CastResult, 'cast' | 'sl' | 'niRequired' | 'resistance'>, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): boolean {
+  return cr.cast && sousLeNi(cr, target, zoneTalentMod, cat, sort) === null;
 }
 
 /** Le DR réduit et le NI du Sort `cr` quand la Résistance à la Magie de `target` le fait retomber sous son NI ; `null` s'il
  *  l'atteint encore, ou sans réduction, ou sans NI. LDB 46 l.24 ; LDB 85 l.302 */
-export function sousLeNi(cr: Pick<CastResult, 'sl' | 'niRequired' | 'resistance'>, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { dr: number; ni: number } | null {
-  if (cr.niRequired == null || (!cr.resistance && spellDRModFor(target, zoneTalentMod, cat) === 0)) return null;
-  const dr = spellSLFor(cr.sl, target, zoneTalentMod, cat);
+export function sousLeNi(cr: Pick<CastResult, 'sl' | 'niRequired' | 'resistance'>, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): { dr: number; ni: number } | null {
+  if (cr.niRequired == null || (!cr.resistance && spellDRModFor(target, zoneTalentMod, cat, sort) === 0)) return null;
+  const dr = spellSLFor(cr.sl, target, zoneTalentMod, cat, sort);
   return dr >= cr.niRequired ? null : { dr, ni: cr.niRequired };
 }
 
@@ -1419,22 +1441,24 @@ export interface PorteeDuSort {
   resistance?: number;
   zoneTalentMod: number;
   cibles: readonly string[];
+  /** Le Sort, au Domaine où il est lancé. HEPG 09 l.184 */
+  subi: SortSubi;
 }
 
 /** Le modificateur de Résistance à la Magie du Talent que `target` oppose au Sort `p` : celui de la zone pour une cible du
  *  lancement, le sien sinon. LDB 10 l.1026 */
 export function modDeZoneContre(p: PorteeDuSort, target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return p.cibles.includes(target.id) ? p.zoneTalentMod : talentSpellDRMod(target, cat);
+  return p.cibles.includes(target.id) ? p.zoneTalentMod : talentSpellDRMod(target, cat, p.subi);
 }
 
 /** DR du Sort `p` tel que le subit `target` (`spellSLFor`). LDB 85 l.302 ; LDB 10 l.1026 */
 export function drDuSortContre(p: PorteeDuSort, target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return spellSLFor(p.sl, target, modDeZoneContre(p, target, cat), cat);
+  return spellSLFor(p.sl, target, modDeZoneContre(p, target, cat), cat, p.subi);
 }
 
 /** Le sous-NI du Sort `p` contre `target` (`sousLeNi`, Talent de la zone pour une cible du lancement). LDB 46 l.24 ; LDB 85 l.302 ; LDB 10 l.1026 */
 export function sousLeNiContre(p: PorteeDuSort, target: Combatant, cat: Catalogue = catalogueDuProcessus()): { dr: number; ni: number } | null {
-  return sousLeNi(p, target, modDeZoneContre(p, target, cat), cat);
+  return sousLeNi(p, target, modDeZoneContre(p, target, cat), cat, p.subi);
 }
 
 /** Issue d'un Contre-sort (Dissipation, LDB 46 l.156). */
@@ -1648,8 +1672,9 @@ export function evaluateMissile(
 ): MissileResult {
   // Résistance à la Magie de la cible (`LDB 85 l.302` / `LDB 10 l.1026`) : le DR du Sort CONTRE ELLE.
   // Sous l'arbitrage NI (#1007), un DR réduit qui retombe sous le NI ne lance rien sur cette cible.
-  const sl = spellSLFor(cr.sl, target, cr.zoneSpellDRMod, cat);
-  if (!spellLandsOn(cr, target, cr.zoneSpellDRMod, cat)) {
+  const subi = auDomaineDuLancement(caster, spell, cat);
+  const sl = spellSLFor(cr.sl, target, cr.zoneSpellDRMod, cat, subi);
+  if (!spellLandsOn(cr, target, cr.zoneSpellDRMod, cat, subi)) {
     return { ...cr, hit: false, defenderDefeated: false, issue: undefined };
   }
   // Localisation : le jet d'Incantation inversé (LDB 46), SAUF Coup Critique → 1d100 frais (`locOverride`,
@@ -1663,9 +1688,9 @@ export function evaluateMissile(
   const damage = degatsDuProjectile(caster, spellDmg?.damage ?? 0, sl, overcastDamageSteps, overcastSourceOf(spell), cat) + dom.bonusDamage;
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).
   const tb = spellDmg?.ignoreBE ? 0 : bonus(effectiveChar(target, 'endurance', cat));
+  const types = typesDuSort(spell.id, subi.domainId?.id, cat);
   const paDuSort = bypassedAP(target, loc, spellDmg?.bypass, totalAP, cat);
-  const ap = Math.max(0, totalAP - Math.max(dom.apIgnored, paDuSort));
-  const types = typesDuSort(spell.id, auDomaineDuLancement(caster, spell, cat).domainId?.id, cat);
+  const ap = paContreLesTypes(target, loc, { bruts: totalAP, restants: Math.max(0, totalAP - Math.max(dom.apIgnored, paDuSort)) }, types, cat); // HEPG 09 l.82-85
   const woundsLost = blessuresInfligeesPar(caster, target, Math.max(1, degatsAttenues(target, loc, types, damage, cat) - reductionDesDegats(target, cat) - (tb + ap)), cat);
   const defeated = target.wounds.current - woundsLost <= 0;
   const touche: ToucheDuCoup = {

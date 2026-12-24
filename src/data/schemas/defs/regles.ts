@@ -18,6 +18,7 @@ import { composantSchema, perteDeFocalisationSchema, sansMalepierreSchema } from
 import { desarconnementSchema } from '../grammaire/desarconnement';
 import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema } from '../grammaire/enSelle';
 import { integriteSchema } from '../grammaire/integrite';
+import { faveurDuPacteSchema } from '../grammaire/pacte';
 import { passageSchema } from '../grammaire/passage';
 import { tenebresSchema } from '../grammaire/tenebres';
 import { gainDActeReconnuSchema } from '../grammaire/motivation';
@@ -262,6 +263,8 @@ const doc = document(
     epreuvesDePoursuite: epreuvesDePoursuiteSchema.optional(),
     /** LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
     gains: gainsDeCorruptionSchema.optional(),
+    /** HEPG 48 l.29 */
+    faveurDuPacte: faveurDuPacteSchema.optional(),
     /** CRB 035 l.9 */
     allure: enumNomme({ course: 'Course' }).optional(),
     /** CRB 036 l.161 */
@@ -336,6 +339,7 @@ const doc = document(
     tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
     passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
+    faveurDuPacte: { label: 'Faveur du Sombre Pacte', hint: 'Ce qu’un Sombre Pacte sur ces Compétences donne et coûte aux personnages de ces Groupes' },
     contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },
     contactPar: { label: 'Contact par', hint: 'Les autres Compétences avec lesquelles toucher la cible d’un Sort' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },

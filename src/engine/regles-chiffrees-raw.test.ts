@@ -370,7 +370,7 @@ describe('valeurs chiffrées des entités — la donnée porte le nombre du livr
     expect(findTraitById('parasite')?.passive).toContainEqual({ op: 'incomingAttackMod', mode: 'melee', amount: -10 });
   });
   it('Salve : −10 par tir suivant (AA 10 l.262) ; Arme d’équipe : −10 par Défaut redoublé (MDG 12 l.460)', () => {
-    expect(findQualityById('salve')?.capabilities?.salvo).toBe(-10);
+    expect(findQualityById('salve')?.capabilities?.salvo).toEqual({ parTirSuivant: -10 });
     expect(findQualityById('arme-d-equipe')?.capabilities?.crewedTeam).toBe(-10);
   });
   it('Maniement de deux armes : −10 aux défenses après la double frappe (LDB 10 l.773)', () => {

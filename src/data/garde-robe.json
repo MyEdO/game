@@ -1634,6 +1634,19 @@
     "sommet": -10
   },
   {
+    "id": "elfe-noir",
+    "type": "garde-robe",
+    "label": "Tête d’elfe noir",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 42,
+      "note": "TOS 13 l.7 ; sans illustration, d’après la description : peau blême, cheveux noirs tirés en queue haute"
+    },
+    "kind": "tete",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-20 -30 40 40\"><path d=\"M-1.4,-8.4C-2.6,-11.4 -1.2,-14 1.8,-14.4C5.8,-14.6 9,-11.6 9.8,-6.8C10.6,-1.8 10,3.4 11.2,8.4C8.4,5.2 7.8,.4 7.4,-4C7,-8 5.2,-10.4 2.6,-10.6C1.4,-10.4 1.4,-9.4 1.8,-8.4Z\" fill=\"var(--cheveux, none)\" stroke=\"var(--cheveux-ombre, none)\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-6.2,6.4C-7.6,2 -7.6,-5.4 -4.8,-8.4C-2,-10.2 3,-10.2 5.2,-8.4C7.8,-5.4 7.8,2 6.6,6.4L5,3.4C5.6,.4 5.4,-2.4 5,-4H-5C-5.4,-2.4 -5.6,.4 -4.8,3.4Z\" fill=\"var(--cheveux, none)\" stroke=\"var(--cheveux-ombre, none)\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-6.2,6.4C-7,3 -6.9,-1 -6.2,-4.4C-5.9,-.6 -5.5,1.8 -4.8,3.4Z\" fill=\"var(--cheveux-ombre, none)\"/><path d=\"M-5,-.2C-7.6,-3.6 -9.8,-7.6 -10.6,-10.8C-8,-8.6 -5.8,-5.6 -4.8,-3.2ZM5.2,-.2C7.8,-3.6 10,-7.6 10.8,-10.8C8.2,-8.6 6,-5.6 5,-3.2Z\" fill=\"var(--peau, #e8c4a8)\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-5.2,-2.4C-5.4,3 -2.6,7.4 .2,9.2C3,7.4 5.6,3 5.4,-2.4C5.4,-9.6 -5.2,-9.6 -5.2,-2.4Z\" fill=\"var(--peau, #e8c4a8)\"/><path d=\"M-5.2,-2.4C-5.4,3 -2.6,7.4 .2,9.2C-1.6,6 -3.2,1 -3,-6.9C-4.4,-5.9 -5.2,-4.3 -5.2,-2.4Z\" fill=\"var(--peau-ombre, #a28976)\"/><path d=\"M-5.2,-2.4C-5.4,3 -2.6,7.4 .2,9.2C3,7.4 5.6,3 5.4,-2.4C5.4,-9.6 -5.2,-9.6 -5.2,-2.4Z\" fill=\"none\" stroke=\"#15100c\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-4,-.2Q-2.5,-1.3 -1,.5Q-2.6,1 -4,-.2Z\" fill=\"var(--yeux, #3fa39a)\" stroke=\"#15100c\" stroke-width=\".4\" stroke-linejoin=\"round\"/><path d=\"M1.6,.5Q3.1,-1.3 4.6,-.2Q3.2,1 1.6,.5Z\" fill=\"var(--yeux, #3fa39a)\" stroke=\"#15100c\" stroke-width=\".4\" stroke-linejoin=\"round\"/><circle cx=\"-2.4\" cy=\"0\" r=\"0.42\" fill=\"#15100c\"/><circle cx=\"3.2\" cy=\"0\" r=\"0.42\" fill=\"#15100c\"/><path d=\"M-4.3,-1.8L-1.3,-1.1M1.9,-1.1L4.9,-1.8\" stroke=\"#15100c\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" stroke-opacity=\"0.8\"/><path d=\"M.6,.7L1,3.3l-1,.3\" stroke=\"var(--peau-ombre, #a28976)\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M-.8,5.8q1.2,.5 2.4,0\" stroke=\"#8a4632\" stroke-width=\"0.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M3.4,2.4Q4.4,4.4 2.6,6.6Q4.8,4.8 4.9,2.2Z\" fill=\"var(--peau-ombre, #a28976)\"/><path d=\"M-5.5,-1.4C-6.8,-7 -3.2,-9.8 .3,-9.2C3.8,-9.8 7,-7 5.7,-1.4C5.2,-5 3.2,-7 .3,-4.6C-2.6,-7 -5,-5 -5.5,-1.4Z\" fill=\"var(--cheveux, none)\" stroke=\"var(--cheveux-ombre, none)\" stroke-width=\".8\" stroke-linejoin=\"round\"/><path d=\"M-1.6,-8.2Q.2,-9.4 2,-8.2\" stroke=\"var(--cheveux-ombre, none)\" stroke-width=\"1.2\" stroke-linecap=\"round\" fill=\"none\"/></svg>",
+    "sommet": -15
+  },
+  {
     "id": "demon",
     "type": "garde-robe",
     "label": "Tête de démon",
