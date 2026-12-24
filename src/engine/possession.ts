@@ -139,6 +139,10 @@ export function idsDesTraitsGagnes(poses: TraitsDesignes, appris: readonly strin
   return [...new Set([...appris, ...conferes])].filter((id) => !portes.has(id));
 }
 
+/** Les Traits Dressé parmi `ids`. LDB 85 l.100-118 ; AA 09 l.67-84 */
+export const traitsDeDressage = (ids: readonly string[], catalogue: Catalogue): string[] =>
+  ids.filter((id) => entreeDe('traits', id, catalogue)?.disciplineDeDressage);
+
 /** Profil d'une bête-possession tel que le spawn le projette (`creatureToCombatant`, `statblockToCombatant`) : traits
  *  innés, appris et conférés (`idsDesTraitsGagnes`), Taille du profil (`livingSize`, `tailleDuProfil`), id de la fiche du bestiaire. PUR. */
 export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Catalogue = catalogueDuProcessus()): { traits: TraitsDesignes; size: SizeCategory; creatureId?: string; dompteurId?: string } {

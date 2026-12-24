@@ -135,6 +135,7 @@ import { echoppesAchetables, echoppesDuLieu, refusDuService, type Echoppe } from
 import { coutDesMateriaux, facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments, type EtatDuMarche } from './opsDIntermede';
 import { ajouterLaPossession } from './possessionsFlow';
 import type { PossessionInput } from '../engine/possession';
+import { traitsDeDressage } from '../engine/possession';
 import { resoudreLeDressage } from './dressageDInterlude';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
@@ -1936,8 +1937,7 @@ const beteDeLArticle = (id: IdDArticle, cat: Catalogue) => {
 /** Les Traits Dressé de la bête `id` du rayon : ceux de sa fiche, et ceux que la vente lui a appris (`purchase.dresse`). AA 09 l.67 */
 function dressagesDe(id: IdDArticle, cat: Catalogue): { id: string }[] {
   const { traits, purchase } = beteDeLArticle(id, cat);
-  return [...new Set([...(traits ?? []).map((x) => x.id), ...(purchase?.dresse ?? [])])]
-    .filter((x) => entreeDe('traits', x, cat)?.disciplineDeDressage).map((x) => ({ id: x }));
+  return traitsDeDressage([...new Set([...(traits ?? []).map((x) => x.id), ...(purchase?.dresse ?? [])])], cat).map((id) => ({ id }));
 }
 
 /** Les Traits Dressé que le groupe a reconnus à la bête `id` de l'échoppe `m` ; `null` : personne ne les a jugés. AA 09 l.67 */

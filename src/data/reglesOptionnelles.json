@@ -725,6 +725,20 @@
     "hint": "La monture dont le cavalier vient de tomber le remarque et reste, ou s’éloigne du combat."
   },
   {
+    "id": "combat-localisation-quadrupedes",
+    "type": "reglesOptionnelles",
+    "label": "Localisation des coups sur un quadrupède",
+    "ref": "AA 09 l.94",
+    "source": {
+      "book": "aux-armes",
+      "page": 107
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un coup porté à un animal à quatre pattes se lit sur son propre tableau : Tête 01-16, Corps 17-56, pattes au-delà. Sinon, sur celui de l’humanoïde."
+  },
+  {
     "id": "encercle-seuil-espace-clos",
     "type": "reglesOptionnelles",
     "label": "Seuil de l’Encerclé en espace clos",

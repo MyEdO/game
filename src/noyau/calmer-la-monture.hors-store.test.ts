@@ -149,8 +149,9 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 09 l.61-63)', (coeur,
   });
 
   if (coeur === '4e') describe('le joueur finit son tour en selle d’une monture Brisée (l.63)', () => {
-    it('elle emporte le couple loin de l’adversaire, avant que le tour ne passe', () => {
+    it.each([0, 1])('elle emporte le couple loin de l’adversaire, avant que le tour ne passe (cavalier Brisé : %i)', (briseDuCavalier) => {
       selle('heros', 3);
+      if (briseDuCavalier) poserLEtat(cavalier, COND.brise, briseDuCavalier, cat);
       const { scene } = banc.getState();
       const depart = distanceEntre(echelleDe(scene), cavalier.pos!, adversaire.pos!);
       banc.getState().terminerLeTour();

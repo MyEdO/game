@@ -5099,6 +5099,8 @@ Beaucoup de montures infligent Peur ou Terreur (par leur taille) mais peuvent au
 - **Identifier le dressage** : un Test de **Dressage Intermédiaire (+0)** indique quel type de dressage l'animal a reçu, et donc quels Traits Dressé il possède (ou non). La Difficulté augmente si la monture a été droguée ou influencée d'une autre manière.
 - **Apprendre** : ceux qui possèdent la Compétence **Dressage** peuvent utiliser l'**Activité** correspondante pour apprendre de nouvelles compétences à une monture, ce qui lui confère de nouveaux **Traits Dressé**. La plupart des montures doivent au minimum posséder **Dressé (Monture)**.
 
+> Aucun effet du jeu ne drogue une bête : la Difficulté du Test reste Intermédiaire.
+
 **Sources RAW** :
 - `AA 09 l.65-72` — Dressage : identification par Dressage Intermédiaire (+0) (Difficulté ↑ si droguée/influencée) ; apprentissage via l'Activité Dressage → nouveaux Traits Dressé.
 
@@ -5145,7 +5147,9 @@ Pour déterminer la Localisation des Dégâts sur un animal à quatre pattes :
 | 79-89 | Patte arrière gauche |
 | 90-00 | Patte arrière droite |
 
-*Réf : `AA 09 l.97-103`.*
+*Réf : `AA 09 l.94-106`.*
+
+> Le livre l'offre (« Si nécessaire, vous pouvez utiliser le tableau ») : règle optionnelle `combat-localisation-quadrupedes`, active par défaut ; coupée, le quadrupède lit le tableau humanoïde (`LDB 76 l.17`).
 
 **Sources RAW** :
 - `AA 09 l.92-106` — Localisation des Dégâts sur les Quadrupèdes (table verbatim).
@@ -5193,6 +5197,8 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 *Réf : `AA 09 l.176-188`.*
 
 > Note RAW (acquisition, contexte) : un demigriffon sauvage doit être affronté et dompté ; si le cavalier monte sur son dos et **y reste un jour et une nuit** malgré les efforts de la bête, l'animal cède et gagne le Trait **Dressé (Dompté)**, mais n'autorise que la personne qui l'a dompté à le monter. Entretien : **viande fraîche valant 2 Couronnes d'or par semaine** ; selle/harnais sur mesure au **double du prix** d'un cheval (`AA 09 l.157`, `AA 09 l.167`).
+
+> Valeurs maison (#6388) : le livre ne chiffre pas ce que coûtent le jour et la nuit passés sur le dos de la bête (`AA 09 l.157`) ; le domptage se joue par l'Activité **Dressage**, qui apprend Dressé (Dompté) à la bête possédée. La chasse « au moins une fois par mois » (`AA 09 l.165`) n'a pas de conséquence écrite et n'en a pas en jeu.
 
 **Sources RAW** :
 - `AA 09 l.157+167` — Acquisition/entretien du demigriffon : dompté en restant 1 jour + 1 nuit → Dressé (Dompté), monté seulement par le dompteur ; 2 CO de viande/semaine ; selle au double du prix.

@@ -60,7 +60,7 @@ export function isControlledMount(c: Combatant, cat: Catalogue): boolean {
 /** La fiche de l'Action dirigée, et la clé d'imputation (`freeAttacksThisRound`) de l'Action de la monture. */
 export const DIRIGER = 'diriger-la-monture';
 
-/** `monture` a-t-elle déjà joué son Action de ce Round, à son tour (`markActed`) ou dirigée par son cavalier ? AA 09 l.27 */
+/** `monture` a-t-elle déjà joué son Action de ce Round, à son tour (`advanceTurn`) ou dirigée par son cavalier ? AA 09 l.27 */
 export const actionDeLaMonturePrise = (monture: Combatant): boolean => !!monture.freeAttacksThisRound?.[DIRIGER];
 
 /** L'Action de ce Round de `monture` est prise. AA 09 l.27 */

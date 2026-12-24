@@ -1,6 +1,7 @@
 import { hitLocationByShape } from './localisationDuCoup';
 import { elanFixe } from './elan.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
@@ -357,9 +358,15 @@ describe('Localisation', () => {
 });
 
 describe('Localisation par forme du corps (LDB « Point d’Impact des Créatures » p.312)', () => {
-  it('humanoïde / quadrupède / oiseau partagent le tableau humanoïde (mêmes cases)', () => {
+  it('le quadrupède a son tableau, ou celui de l’humanoïde sans sa règle optionnelle (AA 09 l.92-106)', () => {
+    const bornes = [1, 16, 17, 56, 57, 67, 68, 78, 79, 89, 90, 100];
+    expect(bornes.map((r) => hitLocationByShape(r, 'quadrupede'))).toEqual(['tete', 'tete', 'corps', 'corps', 'brasG', 'brasG', 'brasD', 'brasD', 'jambeG', 'jambeG', 'jambeD', 'jambeD']);
+    const cat = catalogueDuProcessus();
+    const sans = composer(bibliothequeDe(cat), { ...cat.composition, regles: { ...cat.composition.regles, 'combat-localisation-quadrupedes': false } });
+    expect(bornes.map((r) => hitLocationByShape(r, 'quadrupede', sans))).toEqual(bornes.map((r) => hitLocation(r)));
+  });
+  it('humanoïde / oiseau partagent le tableau humanoïde (mêmes cases)', () => {
     for (const r of [5, 18, 32, 60, 85, 95]) {
-      expect(hitLocationByShape(r, 'quadrupede')).toBe(hitLocation(r));
       expect(hitLocationByShape(r, 'oiseau')).toBe(hitLocation(r));
       expect(hitLocationByShape(r)).toBe(hitLocation(r)); // défaut humanoïde
     }

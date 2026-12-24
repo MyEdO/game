@@ -812,6 +812,7 @@ import {
   desengagerLeCouple,
   montureNonDressee,
   actionDeLaMonturePrise,
+  isControlledMount,
   ciblesDeLaMonture,
   ciblesDirigees,
   courtSansAction,
@@ -2720,11 +2721,12 @@ function briseFleeFilter(scene: Scene, battle: BattleState, active: Combatant, r
   });
 }
 
-/** Où la monture Brisée de `cavalier`, qui partage son tour (`doitFuir`), l'emporte avec le Mouvement qui lui reste : hors de vue de
+/** Où la monture Brisée de `cavalier`, qui partage son tour (`isControlledMount`), l'emporte avec le Mouvement qui lui reste : hors de vue de
  *  l'adversaire si elle le peut, sinon au plus loin de lui, Engagée ou non ; aucune case quand rien ne vaut mieux que la sienne. AA 09 l.63 */
 export function caseDeLaMontureEmportee(get: Get<JeuAvecCatalogue>, cavalier: Combatant): Pt | undefined {
   const { battle, scene } = get(), cat = catalogueDu(get());
-  if (!battle || !scene || !cavalier.pos || isActionLocked(cavalier, cat) || !doitFuir(battle, cavalier, cat)) return undefined;
+  const monture = battle && mountOf(battle, cavalier);
+  if (!battle || !scene || !cavalier.pos || !monture || !isControlledMount(monture, cat) || !isActionLocked(monture, cat)) return undefined;
   const foes = battle.combatants.filter((c) => campOf(c) !== campOf(cavalier) && !isOutOfAction(c, cat) && c.pos);
   const vue = (p: Pt): boolean => tileSeenByFoe(scene, foes, p, smokeOf(battle), cat);
   const distance = (p: Pt): number => Math.min(...foes.map((e) => distanceEntre(echelleDe(scene), p, e.pos!)));
@@ -10489,6 +10491,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   // Seconde porte d'irrévocabilité du déplacement (la première étant l'Action prise, `markActed`) :
   // passer la main fige ce qui a été parcouru → les approches en attente sont dues (LDB 21 l.27).
   sealApproachMoves(get, set, prevActive);
+  if ((prevActive?.riderId || prevActive?.mountable) && battle.acted) prendreLActionDeLaMonture(prevActive); // AA 09 l.27
   if (prevActive?.chargedThisTurn) prevActive.chargedThisTurn = false;
   if (prevActive?.chargeAvecAvantage) prevActive.chargeAvecAvantage = false;
   if (prevActive?.freeAttacksThisTurn) prevActive.freeAttacksThisTurn = undefined; // `Combatant.freeAttacksThisTurn`
@@ -11354,9 +11357,7 @@ export function markActed(get: Get, set: SetFn): BattleState {
   const vivant = garanti(get().battle, 'battle', 'markActed');
   sealApproachMoves(get, set, inBattleId(vivant, vivant.order[vivant.turn]));
   const scelle = garanti(get().battle, 'battle', 'markActed');
-  const actif = activeCombatant(scelle);
-  gacherLaVisee(actif);
-  if (actif?.riderId) prendreLActionDeLaMonture(actif); // AA 09 l.27
+  gacherLaVisee(activeCombatant(scelle));
   return { ...scelle, acted: true }; // RE-LU après le scellement : ce qu'il a écrit ne se réverte pas
 }
 

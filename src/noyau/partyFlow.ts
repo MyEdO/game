@@ -61,7 +61,7 @@ import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
 import { entretienDeLObjet, occupantDeLObjet } from '../engine/magieDesObjets';
 import type { Possession } from '../engine/possession';
-import { possessionLabel } from '../engine/possession';
+import { possessionLabel, profilDeLaBete, traitsDeDressage } from '../engine/possession';
 import {
   resolveCarrier,
   porteurLocalise,
@@ -1552,7 +1552,9 @@ function patchDuRenvoi(
       ? s.possessions.map((p) => {
         const partant = places.find((place) => place.heros.id === p.ownerId)?.heros;
         // AA 09 l.157
-        const dompteurId = partant && p.nature === 'bete' && 'id' in p.ref && entreeDe('creatures', p.ref.id, s.catalogue)?.dompteurSeul ? p.dompteurId ?? partant.id : undefined;
+        const fidele = p.nature === 'bete' && 'id' in p.ref && entreeDe('creatures', p.ref.id, s.catalogue)?.dompteurSeul
+          && traitsDeDressage(profilDeLaBete(p, s.catalogue).traits.map((x) => x.id), s.catalogue).length > 0;
+        const dompteurId = partant && fidele ? p.dompteurId ?? partant.id : undefined;
         return partant ? { ...p, ...(dompteurId ? { dompteurId } : {}), ownerId: doyen.id, items: p.items.map((i) => quitterSonPorteur(i, partant, s.catalogue)) } : p;
       })
       : s.possessions,
