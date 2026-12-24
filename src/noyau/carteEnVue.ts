@@ -54,6 +54,7 @@ import { distanceDeRoute, prixParPassager, travelModeIcon, travelModeLabels, veh
 import { rule } from '../engine/policy';
 import { chebyshev } from '../engine/grid';
 import { fenetreDuJeu } from './combatAuto';
+import { couperLaTrace } from '../lib/couperLaTrace';
 import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -170,6 +171,18 @@ export interface PlanMisEnPage extends PlanDeLaCarte {
  *  celui qu'elle vise (`vers`), chacun l'id d'un lieu ou du symbole de sa ville (`LieuDuPlan.ville`), ses minutes de jeu de départ et d'arrivée, et la part de la route faite à l'heure de la
  *  partie (0..1). */
 export interface MarcheDuPlan { route: IdDeRoute; de: string; vers: string; depart: number; arrivee: number; part: number }
+
+/** Le trajet de `de` à `vers`, deux lieux du plan `plan`, par la route `route`, coupé à la part `part` de sa longueur
+ *  (`couperLaTrace`) : le tracé de sa route sur le plan, lu de `de` à `vers`, ou la droite de l'un à l'autre hors des
+ *  routes du plan. PUR. MyEdO/game#7308 */
+export function couperLeTrajet(plan: Pick<PlanDeLaCarte, 'routes'> & { lieux: readonly Pick<LieuDuPlan, 'id' | 'x' | 'y'>[]; cadre: { w: number; h: number } }, { route, de, vers }: Pick<MarcheDuPlan, 'de' | 'vers'> & { route: string }, part: number): ReturnType<typeof couperLaTrace> {
+  const bout = (id: string) => {
+    const { x, y } = garanti(plan.lieux.find((l) => l.id === id), id, 'lieu du plan');
+    return { x, y };
+  };
+  const trace = plan.routes.flatMap((r) => (r.route !== route ? [] : r.de === de && r.vers === vers ? [r.trace] : r.de === vers && r.vers === de ? [[...r.trace].reverse()] : []))[0];
+  return couperLaTrace(trace ?? [bout(de), bout(vers)], part, plan.cadre.w, plan.cadre.h);
+}
 
 /** Un membre d'une compagnie : son id, son nom et le nom de sa carrière (`null` sans carrière). */
 export interface MembreDuPlan { id: string; nom: string; carriere: string | null }
@@ -873,11 +886,12 @@ export function mondeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): PlanMisEnPage
 }
 
 /** Un endroit de la carte : un lieu, ou la route entre deux lieux. */
-export type EndroitDeLaCarte = { lieu: string } | { entre: readonly [string, string] };
+export type EndroitDeLaCarte = { lieu: string } | { entre: readonly [string, string]; route: string };
 
 /** Où l'endroit `ou` se montre au plan `plan` de la carte de `s` (`mondeEnVue`) : chaque lieu par son nœud du cadre
- *  (`noeudsDuCadre`), une route entre deux lieux du même symbole à ce symbole ; `null` : hors du plan. PUR. */
-export function endroitAuPlan(s: Jeu, plan: Pick<PlanMisEnPage, 'lieux'>, ou: EndroitDeLaCarte): EndroitDeLaCarte | null {
+ *  (`noeudsDuCadre`), une route par les deux bouts de son trait (`PlanMisEnPage.routes`), une route entre deux lieux du même
+ *  symbole à ce symbole ; `null` : hors du plan. PUR. */
+export function endroitAuPlan(s: Jeu, plan: Pick<PlanMisEnPage, 'lieux' | 'routes'>, ou: EndroitDeLaCarte): EndroitDeLaCarte | null {
   if (!s.worldMap) return null;
   const noeuds = noeudsDuCadre(s.worldMap, cadreMontre(s, s.worldMap));
   const auPlan = (id: string) => {
@@ -888,9 +902,11 @@ export function endroitAuPlan(s: Jeu, plan: Pick<PlanMisEnPage, 'lieux'>, ou: En
     const lieu = auPlan(ou.lieu);
     return lieu === null ? null : { lieu };
   }
+  const trait = plan.routes.find((r) => r.route === ou.route);
+  if (trait) return { entre: [trait.de, trait.vers], route: ou.route };
   const [a, b] = ou.entre.map(auPlan);
   if (a === null || b === null) return null;
-  return a === b ? { lieu: a } : { entre: [a, b] };
+  return a === b ? { lieu: a } : { entre: [a, b], route: ou.route };
 }
 
 /** La carte du monde qui tient la main (`fenetreDuJeu`), son plan (`mondeEnVue`), et les trajets qui partent du lieu

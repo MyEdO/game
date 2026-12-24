@@ -73,12 +73,12 @@ const GENRES_DE_LA_VIE_MATERIELLE: ReadonlySet<FaitApplique['genre']> = new Set(
 /** L'entrée `e` du journal d'un tour va-t-elle à la chronique : un fait du tour, ou un fait de la vie matérielle. */
 export const dansLaChronique = (e: EntreeDuJournal): boolean => e.sorte === 'tour' || (e.sorte === 'fait' && GENRES_DE_LA_VIE_MATERIELLE.has(e.fait.genre));
 
-/** Où se tient la rencontre `r` de la partie `o` : son lieu, ou les deux bouts de sa route, et son nom. */
+/** Où se tient la rencontre `r` de la partie `o` : son lieu, ou sa route et ses deux bouts, et son nom. */
 export function endroitDeLaRencontre(o: PartieAuGroupe, r: RencontreJouee): { ou: EndroitDeLaCarte; nom: string } {
   const carte = o.partie.etat().worldMap!;
   if ('lieu' in r) return { ou: { lieu: r.lieu.lieu }, nom: placeById(carte, r.lieu.lieu)!.label };
   const route = carte.routes.find((x) => x.id === r.route)!;
-  return { ou: { entre: [route.a.id, route.b.id] }, nom: nomDeLaRoute(carte, route) };
+  return { ou: { entre: [route.a.id, route.b.id], route: route.id }, nom: nomDeLaRoute(carte, route) };
 }
 
 /** Celles des rencontres `rencontres` de la partie `o` que montre le plan `monde` de sa carte, chacune où il la montre

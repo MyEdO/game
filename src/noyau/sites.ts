@@ -26,7 +26,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { appliquerIssueActivite } from './activityIssue';
 import type { TableStepDef } from './cascade';
-import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE } from './combatEffects';
 import { drDeReussiteDuTest } from './rollFlowSpecs';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
@@ -116,7 +116,7 @@ function refusDeLaFouilleEnCours({ pendingCascade: c }: Pick<Jeu, 'pendingCascad
  *  (`refusDeLaFouilleEnCours`) ; `null` : il change. PUR. */
 const refusDeChangerDeSite = (s: Jeu): RaisonDuRefus | null => (poursuivants(s).length ? { motif: 'poursuivantsASemer' } : refusDeLaFouilleEnCours(s));
 
-type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'detenus' | 'battle' | 'possessions' | 'sitesVisites'> & EtatDuLieuDuGroupe;
+type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'detenus' | 'battle' | 'possessions' | 'sitesVisites' | 'tourDeCampagne' | 'gameTime'> & Partial<CatalogueDeLaPartie> & EtatDuLieuDuGroupe;
 
 /** Le site du lieu `ici`, par défaut celui du groupe (`lieuDuGroupe`) : sa rangée, connue par l'auteur (`MapPlace.site`)
  *  ou découverte au cours d'une visite antérieure du groupe ou d'une compagnie (`sitesVisites`), sa piste et ses fouilles
@@ -203,7 +203,17 @@ function defenses(etat: EtatDuSite, rangee: RangeeDeSite): ActivityDef[] {
   return defs.filter((d) => d.defense === (Number.isFinite(vague) ? vague : Math.max(...rangs)));
 }
 
-/** Refus de la fouille `fouille` par le héros `heros` : hors de tout site, fouille que la rangée n'offre pas, fouille
+/** La semaine que le tour de campagne laisse au groupe sur un site est-elle passée, à compter de la minute où sa visite a
+ *  commencé (`TourDeCampagne.rencontres`), sinon du début du tour : la borne de la compagnie de l'IA (`jourDeVisite`) ;
+ *  jamais hors du tour. PUR. Valeur maison, `sites.json`. MyEdO/game#7024 */
+function semaineDeVisitePassee(s: EtatDeFouille): boolean {
+  if (!s.tourDeCampagne) return false;
+  const { rencontres, debut } = s.tourDeCampagne;
+  const depuis = rencontres.flatMap((r) => ('visite' in r && r.visite === s.compagnieDuGroupe ? [r.minute] : []))[0] ?? debut;
+  return s.gameTime - depuis >= joursParSemaine(catalogueDu(s)) * MINUTES_PER_DAY;
+}
+
+/** Refus de la fouille `fouille` par le héros `heros` : la semaine de sa visite passée (`semaineDeVisitePassee`), hors de tout site, fouille que la rangée n'offre pas, fouille
  *  de piste hors piste (Lustria 84 l.44), fouille close (#5274 A11), héros hors du groupe, mort ou absent de la
  *  scène ; `null` : il fouille. PUR. */
 export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: string): RaisonDuRefus | null {
@@ -219,6 +229,7 @@ export function refusDeFouillerLeSite(s: EtatDeFouille, heros: string, fouille: 
     if (!def || def.poursuite || !rangee.fouilles.some((id) => id === fouille)) return { motif: 'fouilleAbsente', rangee: dataLabel(rangee.label) };
     if (rangee.surPiste && !etat.surPiste) return { motif: 'horsPiste' };
     if (etat.closes.includes(fouille)) return { motif: 'fouilleClose' };
+    if (semaineDeVisitePassee(s)) return { motif: 'semaineDeVisitePassee' };
     const gardes = defenses(etat, rangee);
     if ((gardes.length || def.defense) && !gardes.some((d) => d.id === fouille)) return { motif: 'defensesAFranchir' };
   }
@@ -283,7 +294,7 @@ function repondreALaPoursuite(get: Get, set: Set, def: ActivityDef): void {
 /** Applique au héros l'issue de sa fouille (`appliquerIssueActivite`) et retouche ses voyageurs (`touchActors`), fait
  *  passer le jour au site (`apresLeJour`), dit une fois chaque conséquence qu'un objet reçu déclenche (`consequences` de
  *  l'objet) et pose le grief de chaque prise (`poserLesGriefs`) (Lustria 85 l.23-51 ; #5274 A3 ; MyEdO/game#6501). Une
- *  poursuite résolue, réussie ou non, répond aux griefs (`repondreALaPoursuite`). Les voyageurs sont ceux du héros (`porteurDuFlow`) : le groupe, dont le site ouvert passe le jour ; ou une compagnie de
+ *  poursuite résolue, réussie ou non, répond aux griefs (`repondreALaPoursuite`). Les voyageurs sont ceux du héros (`porteurDuFlow`) : le groupe, dont le site ouvert passe le jour, la défense manquée comprise ; ou une compagnie de
  *  l'IA en visite (`visite`), dont la défense franchie mène à une fouille (`tenterAuSite`), la défense manquée et la
  *  fouille jetée au jour suivant (`jourDeVisite`), et l'Activité sans jet (`estJete`) finit la visite
  *  (`finirLaVisite`) (MyEdO/game#7014, MyEdO/game#7129). Rend ce qu'elle a appliqué, déjà dit au journal avant la
@@ -316,7 +327,10 @@ function resoudreLaFouille(
     const declenchees = [...new Set([...prises].flatMap((id) => findTrappingById(id)?.consequences ?? []))];
     dit = [...applique, ...declenchees.map((id) => entreeDeDonnee({ category: 'regles', id }))];
   }
-  if (voyageurs === 'groupe') return { applique: dit };
+  if (voyageurs === 'groupe') {
+    if (def.defense && estJete(roll) && !roll.success) confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: MINUTES_PER_DAY }]);
+    return { applique: dit };
+  }
   if (!estJete(roll)) {
     finirLaVisite(set, voyageurs.compagnie, site);
     return { applique: dit };
@@ -456,10 +470,12 @@ const placeDeLaGarde = (scene: Scene | null | undefined) =>
 const engagesDuGroupe = (s: Jeu & Partial<CatalogueDeLaPartie>) => s.party.filter((h) => !isOutOfAction(h, catalogueDu(s)));
 
 /** Refus d'affronter la garde ou les poursuivants de l'Activité `fouille` : elle ne tient pas le groupe en respect, n'a pas
- *  d'adversaires, le site pas de lieu ou la scène pas de place pour eux ; une fouille en cours ; aucun héros debout ; `null` : le combat
+ *  d'adversaires, le site pas de lieu ou la scène pas de place pour eux ; la semaine passée (`semaineDeVisitePassee`), sauf
+ *  pour des poursuivants ; une fouille en cours ; aucun héros debout ; `null` : le combat
  *  s'engage. PUR. MyEdO/game#7442 */
 function refusDAffronterLaGarde(s: Jeu & Partial<CatalogueDeLaPartie>, fouille: string): RaisonDuRefus | null {
   if (!gardeEnScene(s).some((d) => d.id === fouille && d.adversaires && (d.poursuite || s.site?.lieu)) || !placeDeLaGarde(sceneDuLieu(s))) return { motif: 'sansGarde' };
+  if (!poursuivants(s).length && semaineDeVisitePassee(s)) return { motif: 'semaineDeVisitePassee' };
   return refusDeLaFouilleEnCours(s) ?? (engagesDuGroupe(s).length ? null : { motif: 'aucunCombattant' });
 }
 

@@ -18,7 +18,7 @@ import {
   bornerLaVue, dessinerLaCarte, dessinerLeSol, styleDeLaTeinte, viewBoxDeLaVue, VUE_D_ENSEMBLE, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
 } from './carte';
 import {
-  dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, pointDeLaRencontre,
+  dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie,
   type CompagnieAMontrer, type RencontreAMarquer,
 } from './compagnies';
 import { contracter } from '../../src/i18n';
@@ -30,7 +30,7 @@ import { reconnaitreLesGestes } from '../kit/gestes';
 import { cadre, croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
 import { defilerAuPied, ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
-import { piedsDesPions, pointDeLaCompagnie, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
+import { piedsDesPions, pointDeLaCompagnie, pointDeLEndroit, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { deElide, enTete } from '../../src/i18n';
 
@@ -132,7 +132,7 @@ function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: TeinteDesFactio
     return `<circle class="compagnie"${styleDeLaTeinte(teinte(c.faction))} cx="${p.x * L}" cy="${p.y * H}" r="${r * 0.42}"/>`;
   }).join('');
   const rencontres = m.rencontres.map((x) => {
-    const p = pointDeLaRencontre(monde, x);
+    const p = pointDeLEndroit(monde, x.ou);
     return `<circle class="rencontre" cx="${p.x * L}" cy="${p.y * H}" r="${r * 0.5}"/>`;
   }).join('');
   const [vx, vy, vl, vh] = boite(viewBoxDeLaVue(monde, vue));

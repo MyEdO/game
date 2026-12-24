@@ -626,7 +626,7 @@ const tourDeCampagneSchema = z.strictObject({
   rencontres: z.array(z.union([
     z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
     z.strictObject({ route: z.string(), minute: z.number(), camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
-    z.strictObject({ visite: z.string(), lieu: refDeLieuEtatSchema, fait: z.int().nonnegative() }),
+    z.strictObject({ visite: z.string(), lieu: refDeLieuEtatSchema, minute: z.number(), fait: z.int().nonnegative() }),
   ])),
 }).nullable();
 

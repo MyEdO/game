@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
@@ -15,7 +15,7 @@ import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { refusDeDepart } from './travelFlow';
-import { siteDuLieuEnVue, siteEnVue } from './sites';
+import { refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue } from './sites';
 import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, REGLE_DU_SITE, poserLaTableDesSites } from './sites.testkit';
 
 poserLaTableDesSites();
@@ -139,6 +139,29 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.or]);
     expect(b.getState().site?.closes).toEqual([]);
     expect(donnees(b).filter((d) => d === `regles:${CONSEQUENCES.or}`)).toHaveLength(2);
+  });
+
+  it('la défense manquée coûte sa journée, sans libérer la voie', () => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.vivante);
+    const debut = b.getState().gameTime;
+    b.actions.fouillerLeSite(HEROS, FOUILLES.defense);
+    poser(b, 99);
+    expect(b.getState().gameTime - debut).toBe(MINUTES_PER_DAY);
+    expect(b.getState().site?.voieLibre).toBeUndefined();
+  });
+
+  it('la visite du tour dure une semaine : passée, le site ne se fouille plus ; hors du tour, il reste ouvert', () => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.vivante);
+    const s = b.getState();
+    const semaine = joursParSemaine(s.catalogue) * MINUTES_PER_DAY;
+    const refus = (tourDeCampagne: unknown) => refusDeFouillerLeSite({ ...s, tourDeCampagne: tourDeCampagne as never }, HEROS, FOUILLES.defense);
+    const visite = (ecoulees: number) => refus({ debut: s.gameTime - 2 * semaine, rencontres: [{ visite: s.compagnieDuGroupe, lieu: { lieu: 'ruines' }, minute: s.gameTime - ecoulees, fait: 0 }] });
+    expect([visite(semaine - 1), visite(semaine)], 'depuis le début de la visite').toEqual([null, { motif: 'semaineDeVisitePassee' }]);
+    const deSonChef = (ecoulees: number) => refus({ debut: s.gameTime - ecoulees, rencontres: [] });
+    expect([deSonChef(semaine - 1), deSonChef(semaine)], 'le groupe venu de lui-même, depuis le début du tour').toEqual([null, { motif: 'semaineDeVisitePassee' }]);
+    expect(refus(null), 'hors du tour').toBeNull();
   });
 
   it('de piste : refusée hors piste, offerte au groupe entré sur la piste, sa trouvaille d’argent la close', () => {

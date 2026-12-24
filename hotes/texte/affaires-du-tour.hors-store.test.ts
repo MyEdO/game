@@ -7,7 +7,7 @@
  * Lustria 84 l.9-51 ; Lustria 85 l.27.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { fermerLaTable, table, verbe } from './hote.testkit';
+import { fermerLaTable, fermerLesFenetres, table, verbe } from './hote.testkit';
 import {
   fermerLaPartie,
   jouerUnGeste,
@@ -20,9 +20,6 @@ import {
 } from './partieTexte';
 import { RENDRE_LA_VISITE } from './outils';
 import { catalogueDeLaPartie, type ContenuDUnJeu } from '../../src/hote/contenu';
-import { choisirSansJoueur } from '../../src/hote/rencontre';
-import { fenetreADessiner } from '../../src/hote/gestes';
-import { appelDuGeste } from '../../src/hote/elements';
 import type { Geste } from '../../src/hote/geste';
 import type { JeuOuvert } from '../../src/hote/partie';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
@@ -33,7 +30,7 @@ import { jeuAccompagne, poserLeBancDeLExpedition } from '../../src/bancDeLExpedi
 import { CONQUERANTS, sceneDu } from '../../src/noyau/tourDeCampagne.testkit';
 import { COMPTOIR, FOUILLES, RANGEES, RUINES, carteAuSite } from '../../src/noyau/sites.testkit';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../../src/engine/factionsDeTest.testkit';
-import { campagneDuPaquet, fenetreDuJeu } from '../../src/noyau';
+import { campagneDuPaquet } from '../../src/noyau';
 import { activeCombatant } from '../../src/noyau/combatFlow';
 import { heros } from '../../src/noyau/herosDeRencontre.testkit';
 import { placesOffertes } from '../../src/noyau/creation/engagement';
@@ -78,20 +75,6 @@ const CONTENU = { ...contenuDuCommun, scenarios: SCENARIOS, campagnes: [CAMPAGNE
 const CATALOGUE = catalogueDeLaPartie(CONTENU.scenarios);
 
 const geste = (type: string, ...args: unknown[]): Geste => ({ type, args });
-
-/** Joue sur `r` le geste attendu de chaque fenêtre, ou son choix sans joueur, ou son premier geste ouvert, jusqu'au repos. */
-function fermerLesFenetres(r: PartieRejouee): void {
-  for (;;) {
-    const e = r.partie.etat();
-    const tenue = fenetreDuJeu(e);
-    if (!tenue) return;
-    const gestes = fenetreADessiner(e)?.gestes ?? [];
-    const attendu = gestes.find((g) => g.attendu);
-    const suite = attendu ? appelDuGeste(attendu) : choisirSansJoueur(tenue, e) ?? gestes.filter((g) => g.ouvert && !g.reglage && !g.aChoisir).map(appelDuGeste)[0];
-    if (!suite) throw new Error(`la fenêtre ${tenue.cle} n’offre aucun geste`);
-    jouerUnGeste(r, suite as Geste);
-  }
-}
 
 /** La partie neuve du scénario `sc`, à la cadence `cadence` : `r1` mis en réserve, détaché auprès des Employeurs s'il
  *  `accompagne`, renvoyé sinon. */

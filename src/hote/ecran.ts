@@ -10,6 +10,7 @@
  * aucun id.
  */
 import {
+  couperLeTrajet,
   ACTIONS,
   CHAR_LABELS,
   fragmentDeRecuperation,
@@ -168,7 +169,7 @@ import {
   marqueAuNiveau,
   ordreEnVue,
   piedsDesPions,
-  pointDuLieuDuPlan,
+  resteDuTrajet,
   teintesDesFactions,
   teinteDeLEcu,
   type Projection,
@@ -817,7 +818,7 @@ const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMi
 };
 
 /** Le pion de chaque compagnie du plan mis en page `plan` (`piedsDesPions`, les noms au corps que le plan leur donne) :
- *  sa teinte, son effectif, son emblème, sa pointe à chaque niveau et le lieu qu'elle vise en marche. */
+ *  sa teinte, son effectif, son emblème, sa pointe à chaque niveau et le tracé qui lui reste en marche. */
 const pionsDuPlan = (plan: PlanMisEnPage): PionDuPlan[] => {
   const teinte = teintesDesFactions(plan);
   const pieds = plan.niveaux.map((_, n) => piedsDesPions(plan, n, 1));
@@ -827,7 +828,7 @@ const pionsDuPlan = (plan: PlanMisEnPage): PionDuPlan[] => {
     ...(c.faction?.embleme && { embleme: c.faction.embleme }),
     largeur: plan.symbole * LARGEUR_DU_PION,
     auNiveau: pieds.map((p) => auPlan(garanti(p.get(c.id), c.id, 'pion de compagnie'))),
-    vers: 'marche' in c.ou ? pointDuLieuDuPlan(plan, c.ou.marche.vers) : null,
+    reste: [...resteDuTrajet(plan, c)],
   }));
 };
 
@@ -1456,11 +1457,11 @@ function carteDuVoyage(v: Voyage): Plan {
   const lieux = v.carte.lieux.map((l) => pointDuLieu(v.carte, l, `lieu/${l.id}`, nom(l.id), l.id === v.arrivee ? 'reussite' : 'neutre', []));
   const routes = v.carte.routes.filter((r) => r.route !== v.route).map((r) => ({ id: r.route, de: `lieu/${r.de}`, vers: `lieu/${r.vers}`, trace: r.trace, ton: 'neutre' as const }));
   if (!de || !vers) return { type: 'plan', id: 'voyage/carte', points: lieux, traits: routes, ...miseEnPageDeLaCarte(v.carte), symbole: v.carte.symbole, decor: v.carte.decor, esquisse: null, surligne: null };
-  const ici = { x: de.x + (vers.x - de.x) * part, y: de.y + (vers.y - de.y) * part };
+  const { fait, reste } = couperLeTrajet(v.carte, { route: v.route, de: v.depart, vers: v.arrivee }, part);
   return {
     type: 'plan', id: 'voyage/carte',
-    points: [...lieux, { type: 'point', id: 'ici', nom: '', ...ici, ton: 'alerte', elements: [] }],
-    traits: [...routes, { id: 'reste', de: 'ici', vers: `lieu/${v.arrivee}`, trace: [ici, { x: vers.x, y: vers.y }], ton: 'neutre' }, { id: 'fait', de: `lieu/${v.depart}`, vers: 'ici', trace: [{ x: de.x, y: de.y }, ici], ton: 'alerte' }],
+    points: [...lieux, { type: 'point', id: 'ici', nom: '', ...reste[0], ton: 'alerte', elements: [] }],
+    traits: [...routes, { id: 'reste', de: 'ici', vers: `lieu/${v.arrivee}`, trace: reste, ton: 'neutre' }, { id: 'fait', de: `lieu/${v.depart}`, vers: 'ici', trace: fait, ton: 'alerte' }],
     ...miseEnPageDeLaCarte(v.carte),
     symbole: v.carte.symbole,
     decor: v.carte.decor,

@@ -104,10 +104,10 @@ describe('la carte du monde : chaque ville en un seul symbole, d’où partent s
 
   it('un endroit s’y montre à son nœud : le lieu d’une ville et la route entre deux de ses lieux à son symbole, la route d’une ville à l’autre entre elles ; hors du cadre montré, nulle part', () => {
     const monde = auCadre(null);
-    expect([{ lieu: 'bourg' }, { lieu: 'palais' }, { entre: ['palais', 'docks'] as const }, { entre: ['bourg', 'docks'] as const }].map((ou) => endroitAuPlan(g(), monde, ou)))
-      .toEqual([{ lieu: 'bourg' }, { lieu: 'altdorf' }, { lieu: 'altdorf' }, { entre: ['bourg', 'altdorf'] }]);
+    expect([{ lieu: 'bourg' }, { lieu: 'palais' }, { entre: ['palais', 'docks'] as const, route: 'palais-docks' }, { entre: ['bourg', 'docks'] as const, route: 'bourg-docks' }].map((ou) => endroitAuPlan(g(), monde, ou)))
+      .toEqual([{ lieu: 'bourg' }, { lieu: 'altdorf' }, { lieu: 'altdorf' }, { entre: ['bourg', 'altdorf'], route: 'bourg-docks' }]);
     const altdorf = auCadre('altdorf');
-    expect([{ lieu: 'palais' }, { lieu: 'marche' }, { entre: ['marche', 'bourg'] as const }].map((ou) => endroitAuPlan(g(), altdorf, ou))).toEqual([{ lieu: 'palais' }, null, null]);
+    expect([{ lieu: 'palais' }, { lieu: 'marche' }, { entre: ['marche', 'bourg'] as const, route: 'marche-bourg' }].map((ou) => endroitAuPlan(g(), altdorf, ou))).toEqual([{ lieu: 'palais' }, null, null]);
   });
 
   it('montrée sur la carte du monde, elle ne montre aucune ville', () => {

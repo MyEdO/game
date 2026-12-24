@@ -835,6 +835,7 @@ export {
   type CarteEnVue,
   type CompagnieDuPlan,
   type EndroitDeLaCarte,
+  couperLeTrajet,
   type Etiquette,
   type LieuDuPlan,
   type LieuMisEnPage,

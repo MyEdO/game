@@ -14818,7 +14818,7 @@
       "page": 208,
       "note": "Lustria 84 l.46"
     },
-    "maison": "Lustria 84 l.46 — Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. Attaquée, la patrouille a déjà ses renforts à ses côtés.",
+    "maison": "Lustria 84 l.46 — Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. Attaquée, la patrouille a déjà ses renforts à ses côtés.",
     "tests": [
       {
         "skill": {
@@ -14837,7 +14837,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site."
+        "effet": "le héros reçoit un état Exténué, la journée est perdue, et les défenseurs tiennent toujours le site."
       }
     ],
     "stakeForm": "descripteur",
@@ -14868,7 +14868,7 @@
       "page": 208,
       "note": "Lustria 84 l.47"
     },
-    "maison": "Lustria 84 l.47 — La garnison est un nid de Skavens. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. L’effectif de la garnison est un arbitrage de jeu.",
+    "maison": "Lustria 84 l.47 — La garnison est un nid de Skavens. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. L’effectif de la garnison est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -14887,7 +14887,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site."
+        "effet": "le héros reçoit un état Exténué, la journée est perdue, et les défenseurs tiennent toujours le site."
       }
     ],
     "stakeForm": "descripteur",
@@ -14918,7 +14918,7 @@
       "page": 208,
       "note": "Lustria 84 l.48"
     },
-    "maison": "Lustria 84 l.48 — Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. Le nombre des tirailleurs est un arbitrage de jeu.",
+    "maison": "Lustria 84 l.48 — Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. Le nombre des tirailleurs est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -14937,7 +14937,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site."
+        "effet": "le héros reçoit un état Exténué, la journée est perdue, et les défenseurs tiennent toujours le site."
       }
     ],
     "stakeForm": "descripteur",
@@ -14968,7 +14968,7 @@
       "page": 208,
       "note": "Lustria 84 l.49"
     },
-    "maison": "Lustria 84 l.49 — Le site est le repaire d’une meute, que le héros éloigne pour permettre la fouille. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. La meute est la première de la section des Monstres (Lustria 78 l.176), son effectif est un arbitrage de jeu.",
+    "maison": "Lustria 84 l.49 — Le site est le repaire d’une meute, que le héros éloigne pour permettre la fouille. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. La meute est la première de la section des Monstres (Lustria 78 l.176), son effectif est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -14987,7 +14987,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site."
+        "effet": "le héros reçoit un état Exténué, la journée est perdue, et les défenseurs tiennent toujours le site."
       }
     ],
     "stakeForm": "descripteur",
@@ -15014,7 +15014,7 @@
       "page": 208,
       "note": "Lustria 84 l.50"
     },
-    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu.",
+    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu.",
     "tests": [
       {
         "skill": {
@@ -15033,7 +15033,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site."
+        "effet": "le héros reçoit un état Exténué, la journée est perdue, et les défenseurs tiennent toujours le site."
       }
     ],
     "stakeForm": "descripteur",
@@ -15060,7 +15060,7 @@
       "page": 208,
       "note": "Lustria 84 l.50"
     },
-    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. L’effectif de la vague est un arbitrage de jeu.",
+    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. L’effectif de la vague est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -15079,7 +15079,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site."
+        "effet": "le héros reçoit un état Exténué, la journée est perdue, et les défenseurs tiennent toujours le site."
       }
     ],
     "stakeForm": "descripteur",
@@ -15106,7 +15106,7 @@
       "page": 208,
       "note": "Lustria 84 l.50"
     },
-    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. L’effectif de la vague est un arbitrage de jeu.",
+    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. L’effectif de la vague est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -15125,7 +15125,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site."
+        "effet": "le héros reçoit un état Exténué, la journée est perdue, et les défenseurs tiennent toujours le site."
       }
     ],
     "stakeForm": "descripteur",
@@ -15152,7 +15152,7 @@
       "page": 208,
       "note": "Lustria 84 l.50"
     },
-    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. L’effectif de la vague est un arbitrage de jeu.",
+    "maison": "Lustria 84 l.50 — Chaque journée de fouille attire la vague suivante, les stégadons restent ensuite sur place. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. L’effectif de la vague est un arbitrage de jeu.",
     "tests": [
       {
         "skill": {
@@ -15171,7 +15171,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site."
+        "effet": "le héros reçoit un état Exténué, la journée est perdue, et les défenseurs tiennent toujours le site."
       }
     ],
     "stakeForm": "descripteur",
@@ -15198,7 +15198,7 @@
       "page": 208,
       "note": "Lustria 84 l.51"
     },
-    "maison": "Lustria 84 l.51 — Une nouvelle infiltration est requise pour chaque prise. Le Test, sa difficulté et l’épuisement en cas d’échec sont des arbitrages de jeu. La ville ne se prend pas par la force (Lustria 84 l.32) : pas d’adversaires à combattre.",
+    "maison": "Lustria 84 l.51 — Une nouvelle infiltration est requise pour chaque prise. Le Test, sa difficulté, l’épuisement et la journée perdue en cas d’échec sont des arbitrages de jeu. La ville ne se prend pas par la force (Lustria 84 l.32) : pas d’adversaires à combattre.",
     "tests": [
       {
         "skill": {
@@ -15217,7 +15217,7 @@
       {
         "genre": "echec",
         "titre": "Échec",
-        "effet": "le héros reçoit un état Exténué, et les défenseurs tiennent toujours le site."
+        "effet": "le héros reçoit un état Exténué, la journée est perdue, et les défenseurs tiennent toujours le site."
       }
     ],
     "stakeForm": "descripteur",

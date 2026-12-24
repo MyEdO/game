@@ -3561,6 +3561,7 @@ export const fr = {
   'refus.fouilleAbsente': 'La rangée {rangee} n’offre pas cette fouille.',
   'refus.horsPiste': 'Cette fouille n’est offerte qu’au groupe entré sur la piste d’une autre expédition.',
   'refus.fouilleClose': 'Cette fouille a déjà livré sa trouvaille.',
+  'refus.semaineDeVisitePassee': 'La semaine de la visite est passée : la compagnie repart.',
   'refus.defensesAFranchir': 'Franchissez les défenses du site avant de fouiller.',
   'refus.personneAuPoste': 'Personne du groupe ne sait tenir ce poste.',
   'refus.sansGarde': 'Personne à combattre ici.',

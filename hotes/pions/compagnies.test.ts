@@ -3,9 +3,9 @@
  *  marche, les compagnies d'un même lieu côte à côte ; la teinte de chaque faction ; le trajet qui reste, fléché ; les
  *  rencontres marquées ; tout à la taille du niveau. */
 import { describe, expect, it } from 'vitest';
-import { dessinerLesCompagnies, pointDeLaRencontre, type MarquesDesCompagnies } from './compagnies';
+import { dessinerLesCompagnies, type MarquesDesCompagnies } from './compagnies';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
-import { piedsDesPions } from '../../src/hote/projection';
+import { piedsDesPions, pointDeLEndroit } from '../../src/hote/projection';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
 const [LANCIERS, GARDE, COLONNE] = MONDE.compagnies;
@@ -15,7 +15,7 @@ const MARQUES: MarquesDesCompagnies = {
   apercu: (c) => ({ nom: c.nom }), choisie: null, emblemes: MOTIFS.emblemes,
   rencontres: [
     { ou: { lieu: 'gue' }, apercu: { nom: 'Rencontre au gué' }, attrs: 'data-revoir="0"' },
-    { ou: { entre: ['gue', 'tour'] }, apercu: { nom: 'Rencontre en chemin' }, attrs: 'data-revoir="1"' },
+    { ou: { entre: ['gue', 'tour'], route: 'gue-tour' }, apercu: { nom: 'Rencontre en chemin' }, attrs: 'data-revoir="1"' },
   ],
 };
 /** Le calque dessiné au niveau `niveau`, aux marques `m`, dans un `<svg>` du document. */
@@ -38,9 +38,9 @@ describe('le calque des compagnies (`dessinerLesCompagnies`)', () => {
   it('le trajet qui reste à la compagnie en marche, de son pion au lieu visé, fléché ; aucun pour une compagnie à son lieu', () => {
     const trajets = [...calque(0).querySelectorAll<SVGGElement>('.trajets > .trajet')];
     expect(trajets.map((g) => g.dataset.trajet)).toEqual(['colonne']);
-    const trait = trajets[0].querySelector('line:not(.sous-trait)')!;
+    const trait = trajets[0].querySelector('polyline:not(.sous-trait)')!;
     const pied = piedsDesPions(MONDE, 0, 1).get('colonne')!;
-    expect(['x1', 'y1', 'x2', 'y2'].map((a) => Number(trait.getAttribute(a)))).toEqual(proches([pied.x, pied.y, 50, 32]));
+    expect(trait.getAttribute('points')!.split(/[ ,]/).map(Number)).toEqual(proches([pied.x, pied.y, 50, 32]));
     expect(trajets[0].querySelector('path')).not.toBeNull();
   });
 
@@ -51,7 +51,7 @@ describe('le calque des compagnies (`dessinerLesCompagnies`)', () => {
   });
 
   it('chaque rencontre à son lieu ou au milieu de sa route, son geste et son aperçu portés', () => {
-    expect(MARQUES.rencontres.map((r) => pointDeLaRencontre(MONDE, r))).toEqual([{ x: 0.5, y: 0.5 }, { x: expect.closeTo(0.65, 9), y: expect.closeTo(0.35, 9) }]);
+    expect(MARQUES.rencontres.map((r) => pointDeLEndroit(MONDE, r.ou))).toEqual([{ x: 0.5, y: 0.5 }, { x: expect.closeTo(0.65, 9), y: expect.closeTo(0.35, 9) }]);
     const marques = [...calque(0).querySelectorAll<SVGGElement>('.rencontres > .rencontre')];
     expect(marques.map((g) => [g.dataset.revoir, JSON.parse(g.dataset.apercu!).nom, Number(g.querySelector('circle')!.getAttribute('cx'))]))
       .toEqual([['0', 'Rencontre au gué', 50], ['1', 'Rencontre en chemin', expect.closeTo(65, 9)]]);

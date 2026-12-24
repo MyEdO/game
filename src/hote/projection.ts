@@ -189,6 +189,8 @@ import {
   fabriqueLocale,
   type RaisonDuRefus,
   lanceurDeLaCorde,
+  couperLeTrajet,
+  type EndroitDeLaCarte,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -244,13 +246,22 @@ export const pointDuLieuDuPlan = (monde: Pick<PlanMisEnPage, 'lieux'>, id: strin
 };
 
 /** Le point de la compagnie `c` du plan `monde`, en fractions du plan : son lieu, ou le point de sa marche, à la part
- *  faite de sa route en ligne droite d'un lieu à l'autre. PUR. */
-export function pointDeLaCompagnie(monde: Pick<PlanMisEnPage, 'lieux'>, c: CompagnieDuPlan): { x: number; y: number } {
-  if ('lieu' in c.ou) return pointDuLieuDuPlan(monde, c.ou.lieu);
-  const { de, vers, part } = c.ou.marche;
-  const a = pointDuLieuDuPlan(monde, de);
-  const b = pointDuLieuDuPlan(monde, vers);
-  return { x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part };
+ *  faite du tracé de sa route (`couperLeTrajet`). PUR. MyEdO/game#7308 */
+export function pointDeLaCompagnie(monde: Pick<PlanMisEnPage, 'lieux' | 'routes' | 'cadre'>, c: CompagnieDuPlan): { x: number; y: number } {
+  return 'lieu' in c.ou ? pointDuLieuDuPlan(monde, c.ou.lieu) : couperLeTrajet(monde, c.ou.marche, c.ou.marche.part).reste[0];
+}
+
+/** Les sommets qui restent à la compagnie `c` du plan `monde` devant elle, jusqu'au lieu qu'elle vise, en fractions du
+ *  plan ; aucun quand elle se tient à un lieu. PUR. MyEdO/game#7308 */
+export const resteDuTrajet = (monde: Pick<PlanMisEnPage, 'lieux' | 'routes' | 'cadre'>, c: CompagnieDuPlan): readonly { x: number; y: number }[] =>
+  ('lieu' in c.ou ? [] : couperLeTrajet(monde, c.ou.marche, c.ou.marche.part).reste.slice(1));
+
+/** Le point de l'endroit `ou` du plan `monde`, en fractions du plan : son lieu, ou le milieu du tracé de sa route. PUR.
+ *  MyEdO/game#7308 */
+export function pointDeLEndroit(monde: Pick<PlanMisEnPage, 'lieux' | 'routes' | 'cadre'>, ou: EndroitDeLaCarte): { x: number; y: number } {
+  if ('lieu' in ou) return pointDuLieuDuPlan(monde, ou.lieu);
+  const { route, entre: [de, vers] } = ou;
+  return couperLeTrajet(monde, { route, de, vers }, 0.5).reste[0];
 }
 
 /** La largeur d'un pion de compagnie, en symboles de lieu. */

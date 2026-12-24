@@ -353,23 +353,27 @@ func _armes(p: Dictionary) -> Dictionary:
 	return rects
 
 
-## Le pion de chaque compagnie au niveau montré : d'abord le trajet qui reste à chaque compagnie en marche, de son pied
-## au lieu qu'elle vise, en tirets à sa teinte sur un sous-trait de parchemin, fléché ; puis chaque écu à sa teinte,
+## Le pion de chaque compagnie au niveau montré : d'abord le trajet qui reste à chaque compagnie en marche, de son pied,
+## par chaque sommet de sa route (`reste`), au lieu qu'elle vise, en tirets à sa teinte sur un sous-trait de parchemin, fléché ; puis chaque écu à sa teinte,
 ## marqué de son effectif, sous l'emblème de sa faction sur son disque quand elle en a un, aux proportions du pion
 ## (`heraldique.pion` du catalogue).
 func _dessiner_les_pions() -> void:
 	var police := NOMS.get_font(&"font", &"Pion")
 	var forme: Dictionary = _famille().heraldique.pion
 	for pion in pions:
-		if pion.vers == null:
+		if pion.reste.is_empty():
 			continue
 		var l := _largeur_du_pion(pion)
-		var pied := _pied(pion)
-		var vers := _au_plan(float(pion.vers.x), float(pion.vers.y))
+		var sommets := PackedVector2Array([_pied(pion)])
+		for q in pion.reste:
+			sommets.append(_au_plan(float(q.x), float(q.y)))
 		var teinte := _teinte(pion.teinte)
-		draw_line(pied, vers, Color(_teinte("carte-parchemin"), 0.75), 6.0, true)
-		draw_dashed_line(pied, vers, teinte, 3.0, MiseEnPage.tiret_du_trajet(l), true, true)
-		var pointe := PackedVector2Array([vers, MiseEnPage.aile_de_la_fleche(vers, pied.x, pied.y, l, 1.0), MiseEnPage.aile_de_la_fleche(vers, pied.x, pied.y, l, -1.0)])
+		draw_polyline(sommets, Color(_teinte("carte-parchemin"), 0.75), 6.0, true)
+		for i in sommets.size() - 1:
+			draw_dashed_line(sommets[i], sommets[i + 1], teinte, 3.0, MiseEnPage.tiret_du_trajet(l), true, true)
+		var vers := sommets[-1]
+		var de := sommets[-2]
+		var pointe := PackedVector2Array([vers, MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, 1.0), MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, -1.0)])
 		draw_colored_polygon(pointe, teinte)
 	for pion in pions:
 		var l := _largeur_du_pion(pion)
