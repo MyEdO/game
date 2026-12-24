@@ -2009,71 +2009,6 @@
       "catalogue": "divers"
     },
     {
-      "book": "guide-des-nains",
-      "ch": 17,
-      "catalogue": "divers"
-    },
-    {
-      "book": "guide-des-nains",
-      "ch": 19,
-      "catalogue": "carrieres"
-    },
-    {
-      "book": "guide-des-nains",
-      "ch": 20,
-      "catalogue": "carrieres"
-    },
-    {
-      "book": "guide-des-nains",
-      "ch": 21,
-      "catalogue": "divers"
-    },
-    {
-      "book": "guide-des-nains",
-      "ch": 24,
-      "catalogue": "equipement"
-    },
-    {
-      "book": "guide-des-nains",
-      "ch": 25,
-      "catalogue": "equipement"
-    },
-    {
-      "book": "guide-des-nains",
-      "ch": 26,
-      "catalogue": "equipement"
-    },
-    {
-      "book": "guide-des-nains",
-      "ch": 27,
-      "catalogue": "equipement"
-    },
-    {
-      "book": "guide-des-nains",
-      "ch": 28,
-      "catalogue": "equipement"
-    },
-    {
-      "book": "guide-des-nains",
-      "ch": 29,
-      "catalogue": "equipement"
-    },
-    {
-      "book": "guide-des-nains",
-      "ch": 30,
-      "catalogue": "equipement"
-    },
-    {
-      "book": "guide-des-nains",
-      "ch": 36,
-      "catalogue": "divin"
-    },
-    {
-      "book": "guide-des-nains",
-      "ch": 39,
-      "catalogue": "divin"
-    },
-    {
       "book": "reikland-miscellanea",
       "ch": 48,
       "catalogue": "sorts"
@@ -2450,6 +2385,71 @@
       "book": "deft-steps-light-fingers",
       "ch": 132,
       "catalogue": "carrieres"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 17,
+      "catalogue": "divers"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 19,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 20,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 21,
+      "catalogue": "divers"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 24,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 25,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 26,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 27,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 28,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 29,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 30,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 36,
+      "catalogue": "divin"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 39,
+      "catalogue": "divin"
     },
     {
       "book": "night-parade",
