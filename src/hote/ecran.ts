@@ -39,6 +39,9 @@ import {
   objetDuNarratif,
   unitesDeLObjet,
   emplacementsRapides,
+  garnituresDe,
+  cleEntree,
+  RANGS_RAPIDES,
   etatDeLaBarre,
   batailleEnVue,
   intentionDeRenvoi,
@@ -2106,6 +2109,42 @@ function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }): (Bouto
       ...(r.sort ? ficheDuSort(r.sort, actionDeLOffre(r.entree.actionId).coutAction, cat) : { detail: r.label }),
     }
     : { ...ligne(`rapide/${i}`, t('ecran.rapide.libre')), touche: toucheDuRang(i) }));
+}
+
+/** La garniture de l'emplacement rapide `id` (celui de sa case, `rapidesDuCombat`) d'une barre ouverte, que l'hôte ouvre sur
+ *  lui : ce que la case tait (son refus, sinon son détail), le bouton qui la vide si elle est pleine, puis tout ce que
+ *  l'actif peut y ranger (`garnituresDe`), les modèles d'abord, groupés par leur action, puis les actions par leur part de
+ *  l'économie du tour ; pressé, ce qui l'occupe ; détaillé, ce qu'une autre case porte déjà. `null` hors de la barre
+ *  ouverte. MyEdO/game#7778 */
+export function garnitureDuRapide(etat: Jeu & { readonly catalogue?: Catalogue }, id: string): Entite | null {
+  const barre = etatDeLaBarre(etat);
+  const cases = rapidesDuCombat(etat);
+  const k = cases.findIndex((e) => e.id === id);
+  if (barre.forme !== 'ouverte' || k < 0) return null;
+  const occupant = cases[k];
+  const rang = RANGS_RAPIDES[k];
+  const rangs = emplacementsRapides(etat, barre.active).map((r) => r && cleEntree(r.entree));
+  const poser = (nom: string, libelle: string, garniture: string | null): Pick<Bouton, 'type' | 'id' | 'libelle' | 'jeu' | 'focus' | 'touche' | 'refus'> => ({
+    type: 'bouton', id: `${id}/${nom}`, libelle, jeu: { type: NOM_DE_VERBE.garnirLEmplacement, args: [barre.active.id, rang, garniture] }, focus: false, touche: null, refus: null,
+  });
+  const groupes = new Map<string, Choix>();
+  const [modeles, uniques] = [false, true].map((unique) => garnituresDe(etat, barre.active).filter((g) => (g.entree.cle === g.entree.actionId) === unique).map((g) => ({ ...g, unique })));
+  for (const { unique, ...g } of [...modeles, ...uniques]) {
+    const cle = unique ? `economie/${g.def.coutAction}` : g.def.id;
+    const groupe = groupes.get(cle) ?? { type: 'liste', id: `${id}/${cle}`, ton: 'neutre', libelle: unique ? t(`ecran.economie.${g.def.coutAction}`) : nomDePastille(g.def.id), focus: false, refus: null, valeurs: [] };
+    const autre = rangs.indexOf(g.id);
+    groupe.valeurs.push({ ...poser(g.id, g.label, g.id), presse: autre === k, detail: autre < 0 || autre === k ? null : t('ecran.rapide.echange', { n: autre + 1 }), icone: g.def.icon });
+    groupes.set(cle, groupe);
+  }
+  return {
+    type: 'entite', id, ton: 'neutre', nom: t('ecran.rapide.titre', { n: k + 1 }),
+    elements: [
+      ...(occupant.type === 'bouton'
+        ? [ligne(`${id}/occupant`, [occupant.detail, occupant.refus].filter(Boolean).join('\n')), { ...poser('vider', t('ecran.rapide.vider'), null), presse: false, detail: null }]
+        : [ligne(`${id}/occupant`, t('ecran.rapide.changer'))]),
+      ...groupes.values(),
+    ],
+  };
 }
 
 /** Les premiers à jouer du round suivant que la colonne de l'ordre montre en tête : de la mise en page. */

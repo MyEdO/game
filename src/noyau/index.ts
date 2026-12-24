@@ -324,7 +324,8 @@ export {
 } from '../engine/policy';
 export { valeurConforme } from '../data/schemas/grammaire/formeDeControle';
 export { actionGate, offreArmee, offresDeLActif, offresParPorteur, etatDeLaBarre, type EtatDeLaBarre, type ActionCtx, type Offre } from './actionRegistry';
-export { emplacementsRapides } from './emplacementsRapides';
+export { cleEntree, RANGS_RAPIDES } from './dispositionConsole';
+export { emplacementsRapides, garnituresDe } from './emplacementsRapides';
 export { ACTIONS } from '../data/index';
 export { DESSINS_DES_PARTS } from '../data/schemas/defs/actions';
 export { CADRE_DES_ICONES, ICON_DEFS, type IconId } from '../data/schemas/icons';

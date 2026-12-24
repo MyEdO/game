@@ -52,6 +52,7 @@ import { preemptShooterIds } from './targeting';
 import { BENCHED, chansonsDuChanteur, choixDePaieOuverts } from './shipCrew';
 import { creaturesADepecer, entityPickables } from './combatEffects';
 import { activeCombatant } from './combatFlow';
+import { garnituresDe } from './emplacementsRapides';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
@@ -292,6 +293,9 @@ export type IdDeCompetence = string;
 export type IdDeManoeuvre = string;
 /** Une attaque que le combattant actif peut armer (`availableAttacks`, `combatManeuvers.ts`), par son `id`. */
 export type IdDAttaque = string;
+/** Ce que le combattant actif peut ranger dans un emplacement rapide (`garnituresDe`, `emplacementsRapides.ts`), par la clé de
+ *  son entrée. */
+export type IdDeGarniture = string;
 /** Un objet que le décor d'une entité de la scène courante donne à ramasser, par sa clé (`entityPickables`,
  *  `combatEffects.ts`). */
 export type IdDObjetRamassable = string;
@@ -399,6 +403,10 @@ const lignesDuButin = (s: Jeu) => [...(s.pendingLoot?.gear ?? []), ...(s.pending
 const lesAttaques = (s: Jeu) => {
   const actif = s.battle ? activeCombatant(s.battle) : undefined;
   return actif && s.battle ? availableAttacks(s.scene, actif, s.battle) : [];
+};
+const lesGarnitures = (s: JeuDesDesignations) => {
+  const actif = s.battle ? activeCombatant(s.battle) : undefined;
+  return actif ? garnituresDe(s, actif) : [];
 };
 const lesRamassables = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);
@@ -711,6 +719,7 @@ export const DESIGNATIONS = {
   IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(herosDeLInterlude(s))]), nom: (s) => parLabel([...lesCombattants(s), ...herosDeLInterlude(s)]) },
   IdDeCompetence: { mot: 'id de Compétence', ...designationDeCollection('skills') },
   IdDeManoeuvre: { mot: 'id de Manœuvre', ...designationDeCollection('maneuvers') },
+  IdDeGarniture: { mot: 'id de garniture', lire: (s) => ids(lesGarnitures(s)), nom: (s) => parLabel(lesGarnitures(s)) },
   IdDAttaque: { mot: 'id d’attaque', lire: (s) => ids(lesAttaques(s)), nom: (s) => parLabel(lesAttaques(s)) },
   IdDObjetRamassable: {
     mot: 'id d’objet à ramasser',

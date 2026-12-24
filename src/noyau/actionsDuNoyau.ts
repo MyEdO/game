@@ -1,5 +1,5 @@
 import type { RaisonDuRefus } from '../engine/journal';
-import type { CharKey, Difficulty, Main } from '../engine/types';
+import type { CharKey, Difficulty, Main, RangRapide } from '../engine/types';
 import type { GenreDeDepot } from '../engine/activities';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
@@ -46,6 +46,7 @@ import type {
   IdDeDepot,
   IdDeSort,
   IdDePanoplie,
+  IdDeGarniture,
   IdDeCondition,
   IdDeFaveur,
   IdDActivite,
@@ -233,6 +234,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ramasserLObjet: (entityId: IdDEntiteDeScene, key: IdDObjetRamassable, heroId?: IdDeHeros) => void;
   /** Prend le set d'armes `loadoutId` de `heroId`, Action gratuite (LDB 13 l.106), 1×/tour en combat. */
   prendreLaPanoplie: (heroId: IdDeHeros, loadoutId: IdDePanoplie) => void;
+  /** Range `garniture` dans l'emplacement rapide `rang` de l'actif `combattantId`, ou le vide (`null`) ; une garniture déjà
+   *  rangée échange sa case avec celle qu'elle prend. MyEdO/game#7778 */
+  garnirLEmplacement: (combattantId: IdDeCombattant, rang: RangRapide, garniture: IdDeGarniture | null) => void;
   /** Dépense un Point de Détermination de `combattantId` pour l'une de ses options, l'État `etat` pour le
    *  retrait (LDB 17 l.59-61). */
   depenserLaDetermination: (combattantId: IdDeCombattant, option: OptionDeDetermination, etat?: IdDeCondition) => void;

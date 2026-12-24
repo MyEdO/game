@@ -785,6 +785,10 @@ export const fr = {
   'ecran.economie.gratuit': 'Gratuit',
   'ecran.economie.aucun': 'Tour',
   'ecran.rapide.libre': 'Libre',
+  'ecran.rapide.titre': 'Emplacement {n}',
+  'ecran.rapide.vider': 'Vider la case',
+  'ecran.rapide.echange': 'Déjà en {n} : les deux cases s’échangent',
+  'ecran.rapide.changer': 'Une case pleine se change d’un appui long ou d’un clic droit.',
   // Le nom court de la pastille d'une offre par candidat (`offresDuCombat`, `src/hote/ecran.ts`), par id d'action.
   'ecran.offre.rechargement': 'Recharger',
   'ecran.offre.munition': 'Munition',

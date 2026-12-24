@@ -353,7 +353,7 @@ describe('Sort lu au grimoire (LDB 46 l.132 ; LDB 47 l.21 ; VDM 12 l.650)', () =
 
   it('les emplacements rapides ne se garnissent pas d’un Sort lu au grimoire', () => {
     const w = materialiserLaBarre({ ...lectrice(), barre: undefined }, () => undefined);
-    const cles = Object.values(w.barre?.capacites ?? {}).map((e) => e?.cle);
+    const cles = Object.values(w.barre?.rangs ?? {}).map((e) => e?.cle);
     expect(cles).toContain(`sort-${PETIT.id}`);
     expect(cles).not.toContain(`sort-${GRAND.id}`);
   });

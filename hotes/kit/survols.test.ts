@@ -102,6 +102,17 @@ describe('les survols du kit', () => {
       expect([clics.mock.calls.length, apercu.hidden]).toEqual([2, true]);
     });
 
+    it('un appui long rend le clic droit de ce qui s’ouvre ainsi (`data-menu`), sans jouer son geste (MyEdO/game#7778)', () => {
+      const { cible, clics } = poser('<div data-menu="rapide/0"><button data-bulle="Fléchette">1</button></div>');
+      const ouvertures = vi.fn();
+      cible.addEventListener('contextmenu', ouvertures);
+      const bouton = cible.querySelector('button')!;
+      toucher(bouton);
+      expect([clics.mock.calls.length, ouvertures.mock.calls.length]).toEqual([1, 0]);
+      toucher(bouton, 500);
+      expect([clics.mock.calls.length, ouvertures.mock.calls.length]).toEqual([1, 1]);
+    });
+
     it('un appui long sur un geste qui n’a rien à montrer le joue ; un doigt qui glisse ne montre rien', () => {
       const { cible, clics } = poser('<button>Continuer</button>');
       toucher(cible, 500);
