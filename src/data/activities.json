@@ -990,15 +990,48 @@
     "when": {
       "kind": "not",
       "of": {
-        "kind": "effetDurable",
-        "id": "camp-menace"
+        "kind": "any",
+        "of": [
+          {
+            "kind": "effetDurable",
+            "id": "camp-menace"
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "effetDurable",
+                "id": "reputation-entachee"
+              },
+              {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "courtisans"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "refus": {
-      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "cas": [
+        {
+          "when": {
+            "kind": "effetDurable",
+            "id": "camp-menace"
+          },
+          "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+          "adapteDe": {
+            "book": "deft-steps-light-fingers",
+            "page": 100
+          }
+        }
+      ],
+      "texte": "Une intrigue éventée vous a coûté le respect de vos pairs : redorez votre réputation avant de reprendre vos Revenus.",
       "adapteDe": {
-        "book": "deft-steps-light-fingers",
-        "page": 100
+        "book": "guide-des-hauts-elfes",
+        "page": 125
       }
     }
   },
@@ -1062,15 +1095,48 @@
     "when": {
       "kind": "not",
       "of": {
-        "kind": "effetDurable",
-        "id": "camp-menace"
+        "kind": "any",
+        "of": [
+          {
+            "kind": "effetDurable",
+            "id": "camp-menace"
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "effetDurable",
+                "id": "reputation-entachee"
+              },
+              {
+                "kind": "classeDeCarriere",
+                "classes": [
+                  "courtisans"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "refus": {
-      "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+      "cas": [
+        {
+          "when": {
+            "kind": "effetDurable",
+            "id": "camp-menace"
+          },
+          "texte": "Une troupe rôde près de votre camp : levez-le avant de reprendre vos brigandages.",
+          "adapteDe": {
+            "book": "deft-steps-light-fingers",
+            "page": 100
+          }
+        }
+      ],
+      "texte": "Une intrigue éventée vous a coûté le respect de vos pairs : redorez votre réputation avant de reprendre vos Revenus.",
       "adapteDe": {
-        "book": "deft-steps-light-fingers",
-        "page": 100
+        "book": "guide-des-hauts-elfes",
+        "page": 125
       }
     }
   },
@@ -2818,6 +2884,7 @@
       "page": 143
     },
     "sceneKind": "combat",
+    "contre": "troupe",
     "rounds": 2,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -2866,6 +2933,7 @@
       "page": 155
     },
     "sceneKind": "combat",
+    "contre": "troupe",
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3057,6 +3125,7 @@
       "page": 173
     },
     "sceneKind": "combat",
+    "contre": "troupe",
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3308,6 +3377,7 @@
       "page": 137
     },
     "sceneKind": "combat",
+    "contre": "troupe",
     "rounds": 2,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3356,6 +3426,7 @@
       "page": 223
     },
     "sceneKind": "combat",
+    "contre": "chef",
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "08",
@@ -4008,22 +4079,43 @@
         "kind": "expertConnu"
       },
       "alors": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "heros",
-          "ops": [
-            {
-              "op": "freeReroll",
-              "competences": [
-                "savoir"
-              ],
-              "pourLaProchaineAventure": "jusquALaFin"
-            },
-            {
-              "op": "expertTrouve"
-            }
-          ]
+        "kind": "si",
+        "condition": {
+          "kind": "expertConnu",
+          "trompeur": true
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "freeReroll",
+                "competences": [
+                  "savoir"
+                ],
+                "trompeuse": true,
+                "pourLaProchaineAventure": "jusquALaFin"
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "freeReroll",
+                "competences": [
+                  "savoir"
+                ],
+                "pourLaProchaineAventure": "jusquALaFin"
+              }
+            ]
+          }
         }
       },
       "sinon": {
@@ -4057,7 +4149,8 @@
               },
               "label": "Taille du lieu"
             }
-          ]
+          ],
+          "secret": true
         },
         "reussite": {
           "kind": "effet",
@@ -4079,8 +4172,25 @@
           }
         },
         "echec": {
-          "kind": "sequence",
-          "etapes": []
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "freeReroll",
+                "competences": [
+                  "savoir"
+                ],
+                "trompeuse": true,
+                "pourLaProchaineAventure": "jusquALaFin"
+              },
+              {
+                "op": "expertTrouve",
+                "trompeur": true
+              }
+            ]
+          }
         }
       }
     },
@@ -4088,12 +4198,17 @@
       "activites": 1
     },
     "consultationLibre": true,
-    "maison": "Consulter un expert (LDB 23 l.118-124) : un échec ne donne ni expert ni conseil (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés », l.118) ; l’expert trouvé s’entretient avec le héros sans autre Test ni Faveur (« En fonction de ce que vous souhaitez savoir », l.120) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.124) jusqu’à la fin de la prochaine aventure.",
+    "maison": "Consulter un expert (LDB 23 l.118-126) : le Test se tire caché et les deux issues se présentent de même (« vous ne saurez jamais si vous avez trouvé la perle rare », l.118) ; à l’échec, seule la relance trompe, le pire de deux dés (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés »), et le beau parleur ouvre comme un vrai les Activités qui exigent un expert. Consulté de nouveau, il trompe encore, sans que rien le dise. Qui l’on trouve se tire sur la table des experts, à la taille du lieu. L’expert trouvé s’entretient avec le héros sans autre Test ni Faveur (« En fonction de ce que vous souhaitez savoir », l.120) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.124) jusqu’à la fin de la prochaine aventure.",
     "stake": [
       {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure."
+        "genre": "regle",
+        "titre": "Test caché",
+        "effet": "le Test se jette sans que tu en voies le dé ni l’issue."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert",
+        "effet": "tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
       },
       {
         "genre": "regle",
@@ -4102,6 +4217,183 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "chercher-un-autre-expert",
+    "type": "activities",
+    "label": "Chercher un autre expert",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consulter-un-expert",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "bfd66035e0e787ac"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.110-126"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "when": {
+      "kind": "expertConnu"
+    },
+    "refus": {
+      "texte": "Il faut déjà connaître un expert pour en chercher un autre.",
+      "adapteDe": {
+        "book": "livre-de-base",
+        "page": 197
+      }
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire",
+        "modificateurs": [
+          {
+            "when": {
+              "kind": "regle",
+              "regle": {
+                "id": "ragot-selon-la-taille"
+              },
+              "valeur": true
+            },
+            "mod": {
+              "times": {
+                "of": {
+                  "sum": [
+                    {
+                      "tailleDuLieu": true
+                    },
+                    -2
+                  ]
+                },
+                "factor": 10
+              }
+            },
+            "label": "Taille du lieu"
+          }
+        ],
+        "secret": true
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "freeReroll",
+              "competences": [
+                "savoir"
+              ],
+              "pourLaProchaineAventure": "jusquALaFin"
+            },
+            {
+              "op": "expertTrouve"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "freeReroll",
+              "competences": [
+                "savoir"
+              ],
+              "trompeuse": true,
+              "pourLaProchaineAventure": "jusquALaFin"
+            },
+            {
+              "op": "expertTrouve",
+              "trompeur": true
+            }
+          ]
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "maison": "Chercher un autre expert (LDB 23 l.118-126) : le livre ne dit pas comment changer d’expert. La recherche se mène au même Test et au même temps que la première, et le héros n’en connaît qu’un, le dernier. Le Test caché, le beau parleur et le tirage de l’expert sont ceux de « Consulter un expert ».",
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "Test caché",
+        "effet": "le Test se jette sans que tu en voies le dé ni l’issue."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert",
+        "effet": "tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert précédent",
+        "effet": "le nouveau prend sa place."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "engager-votre-expert",
+    "type": "activities",
+    "label": "Engager votre expert",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "75",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mercenaires",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7e0707ba366426dd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 309,
+      "note": "LDB 75 l.5-7"
+    },
+    "icon": "interface/ajouter",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "engagerAGages",
+        "personne": "expert"
+      }
+    },
+    "temps": {
+      "activites": 0
+    },
+    "maison": "Engager votre expert (LDB 75 l.5-7 : « Vous pouvez engager n’importe quelle Carrière avec l’accord du MJ ») : l’accord est acquis pour l’expert que le héros connaît, sans dépenser d’Activité. Il entre au groupe à ses gages de la semaine, la première d’avance."
   },
   {
     "id": "consulter-un-expert-5e",
@@ -4142,22 +4434,43 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "freeReroll",
-                  "competences": [
-                    "savoir"
-                  ],
-                  "pourLaProchaineAventure": "jusquALaFin"
-                },
-                {
-                  "op": "expertTrouve"
-                }
-              ]
+            "kind": "si",
+            "condition": {
+              "kind": "expertConnu",
+              "trompeur": true
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "freeReroll",
+                    "competences": [
+                      "savoir"
+                    ],
+                    "trompeuse": true,
+                    "pourLaProchaineAventure": "jusquALaFin"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "freeReroll",
+                    "competences": [
+                      "savoir"
+                    ],
+                    "pourLaProchaineAventure": "jusquALaFin"
+                  }
+                ]
+              }
             }
           },
           {
@@ -4206,7 +4519,8 @@
               },
               "label": "Taille du lieu"
             }
-          ]
+          ],
+          "secret": true
         },
         "reussite": {
           "kind": "sequence",
@@ -4247,19 +4561,59 @@
         },
         "echec": {
           "kind": "sequence",
-          "etapes": []
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "freeReroll",
+                    "competences": [
+                      "savoir"
+                    ],
+                    "trompeuse": true,
+                    "pourLaProchaineAventure": "jusquALaFin"
+                  },
+                  {
+                    "op": "expertTrouve",
+                    "trompeur": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "grantFavor",
+                "level": "mineure",
+                "owedTo": "l’expert consulté",
+                "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
+                "adapteDe": {
+                  "book": "core-rulebook-5e",
+                  "page": 197
+                }
+              }
+            }
+          ]
         }
       }
     },
     "temps": {
       "activites": 1
     },
-    "maison": "Consulter un expert (CRB 048 l.86-96) : un échec ne donne ni expert ni conseil (« the quality of their advice is up to the GM », l.90) ; l'expert trouvé demande une Faveur Mineure à chaque consultation (« The GM determines what, if anything, the expert demands », l.92) ; la consultation donne à la fois le contact et l'Expert Reroll, valable sur un Test de Savoir (le « Test directly related to the knowledge », l.96) jusqu'à la fin de la prochaine aventure.",
+    "maison": "Consulter un expert (CRB 048 l.86-96) : le Test se tire caché et les deux issues se présentent de même, car l’échec donne « the loudest self-proclaimed authority in the area » (l.90) ; seule sa relance trompe, le pire de deux dés (« the quality of their advice is up to the GM »), et il ouvre comme un vrai les Activités qui exigent un expert. Consulté de nouveau, il trompe encore, sans que rien le dise. Qui l’on trouve se tire sur la table des experts, à la taille du lieu. L’expert trouvé demande une Faveur Mineure à chaque consultation (« The GM determines what, if anything, the expert demands », l.92) ; la consultation donne à la fois le contact et l’Expert Reroll, valable sur un Test de Savoir (le « Test directly related to the knowledge », l.96) jusqu’à la fin de la prochaine aventure.",
     "stake": [
       {
-        "genre": "reussite",
-        "titre": "Réussite",
-        "effet": "tu connais un expert, tu lui dois une Faveur Mineure, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure."
+        "genre": "regle",
+        "titre": "Test caché",
+        "effet": "le Test se jette sans que tu en voies le dé ni l’issue."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert",
+        "effet": "tu connais un expert, tu lui dois une Faveur Mineure, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
       },
       {
         "genre": "regle",
@@ -4268,6 +4622,219 @@
       }
     ],
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "chercher-un-autre-expert-5e",
+    "type": "activities",
+    "label": "Chercher un autre expert",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consult-an-expert",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "72774f5188e93a70"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 197,
+      "note": "CRB 048 l.86-96"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "when": {
+      "kind": "expertConnu"
+    },
+    "refus": {
+      "texte": "Il faut déjà connaître un expert pour en chercher un autre.",
+      "adapteDe": {
+        "book": "core-rulebook-5e",
+        "page": 197
+      }
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire",
+        "modificateurs": [
+          {
+            "when": {
+              "kind": "regle",
+              "regle": {
+                "id": "ragot-selon-la-taille"
+              },
+              "valeur": true
+            },
+            "mod": {
+              "times": {
+                "of": {
+                  "sum": [
+                    {
+                      "tailleDuLieu": true
+                    },
+                    -2
+                  ]
+                },
+                "factor": 10
+              }
+            },
+            "label": "Taille du lieu"
+          }
+        ],
+        "secret": true
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "freeReroll",
+                  "competences": [
+                    "savoir"
+                  ],
+                  "pourLaProchaineAventure": "jusquALaFin"
+                },
+                {
+                  "op": "expertTrouve"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "grantFavor",
+              "level": "mineure",
+              "owedTo": "l’expert consulté",
+              "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
+              "adapteDe": {
+                "book": "core-rulebook-5e",
+                "page": 197
+              }
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "freeReroll",
+                  "competences": [
+                    "savoir"
+                  ],
+                  "trompeuse": true,
+                  "pourLaProchaineAventure": "jusquALaFin"
+                },
+                {
+                  "op": "expertTrouve",
+                  "trompeur": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "grantFavor",
+              "level": "mineure",
+              "owedTo": "l’expert consulté",
+              "desc": "Un expert donne rarement son temps : tu lui dois une Faveur.",
+              "adapteDe": {
+                "book": "core-rulebook-5e",
+                "page": 197
+              }
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "maison": "Chercher un autre expert (CRB 048 l.86-96) : le livre ne dit pas comment changer d’expert. La recherche se mène au même Test et au même temps que la première, et le héros n’en connaît qu’un, le dernier. Le Test caché, le beau parleur et le tirage de l’expert sont ceux de « Consulter un expert ».",
+    "stake": [
+      {
+        "genre": "regle",
+        "titre": "Test caché",
+        "effet": "le Test se jette sans que tu en voies le dé ni l’issue."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert",
+        "effet": "tu connais un expert, tu lui dois une Faveur Mineure, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Un beau parleur se présente de même, et tu ne sauras jamais lequel tu as trouvé."
+      },
+      {
+        "genre": "regle",
+        "titre": "L’expert précédent",
+        "effet": "le nouveau prend sa place."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "engager-votre-expert-5e",
+    "type": "activities",
+    "label": "Engager votre expert",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "101",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hirelings",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "21f506448f2fa309"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 317,
+      "note": "CRB 101 l.5, l.13"
+    },
+    "icon": "interface/ajouter",
+    "contexts": [
+      "interlude"
+    ],
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "engagerAGages",
+        "personne": "expert"
+      }
+    },
+    "temps": {
+      "activites": 0
+    },
+    "maison": "Engager votre expert (CRB 101 l.5-13 : « You can hire any Career with GM permission ») : l’accord est acquis pour l’expert que le héros connaît, sans dépenser d’Activité. Il entre au groupe à ses gages de la semaine, la première d’avance."
   },
   {
     "id": "passer-commande",
@@ -6180,7 +6747,7 @@
                           "table": {
                             "id": "vdm-catastrophes-de-brassage"
                           },
-                          "addNegativeSL": true
+                          "drAjoute": "negatif"
                         }
                       ]
                     }
@@ -6235,7 +6802,7 @@
                           "table": {
                             "id": "vdm-catastrophes-de-brassage"
                           },
-                          "addNegativeSL": true
+                          "drAjoute": "negatif"
                         }
                       ]
                     }
@@ -6614,7 +7181,7 @@
                     "table": {
                       "id": "vdm-catastrophes-de-brassage"
                     },
-                    "addNegativeSL": true
+                    "drAjoute": "negatif"
                   }
                 ]
               }
@@ -6713,7 +7280,7 @@
                       "id": "vdm-catastrophes-de-brassage"
                     },
                     "mod": 3,
-                    "addNegativeSL": true
+                    "drAjoute": "negatif"
                   }
                 ]
               }
@@ -8470,6 +9037,337 @@
         "genre": "echec",
         "titre": "Échec",
         "effet": "la rumeur produit l’effet inverse, d’un Standing tous les 2 DR négatifs ; à −4 DR ou pire, ta réputation de colporteur te vaut −10 en Charme et en Ragot à la prochaine aventure."
+      }
+    ],
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "intrigue-observer",
+    "type": "activities",
+    "label": "Intrigue : observer la cible",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intrigue-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c9de4f69db3d0b26"
+        },
+        {
+          "kind": "blocs",
+          "sec": "common-forms-of-leverage",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7c51aaa9071bff08"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 123,
+      "note": "HEPG 51 l.170-172"
+    },
+    "icon": "interface/oeil",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "place"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "intriguer",
+        "acte": {
+          "id": "observer"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
+    "id": "intrigue-se-renseigner",
+    "type": "activities",
+    "label": "Intrigue : se renseigner sur la cible",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intrigue-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c9de4f69db3d0b26"
+        },
+        {
+          "kind": "blocs",
+          "sec": "common-forms-of-leverage",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7c51aaa9071bff08"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 123,
+      "note": "HEPG 51 l.170-172"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "intriguer",
+        "acte": {
+          "id": "se-renseigner"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
+    "id": "intrigue-persuader",
+    "type": "activities",
+    "label": "Intrigue : persuader la cible",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "51",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intrigue-endeavour",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "step-4-the-persuasion-test",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "9f2145363eed1ead"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 123,
+      "note": "HEPG 51 l.170-172"
+    },
+    "icon": "journal/dialogue",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "demeure"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "intriguer",
+        "acte": {
+          "id": "persuader"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    }
+  },
+  {
+    "id": "calomnier",
+    "type": "activities",
+    "label": "Calomnier la cible d’une intrigue",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cast-aspersions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "db6dcae027381823"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 91,
+      "note": "SWC 07 l.169-177"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "taverne"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "intriguer",
+        "acte": {
+          "id": "calomnier"
+        }
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "maison": "La calomnie vise la cible d’une intrigue ouverte. Son Test reste Accessible : ni agents de la cible pour s’y opposer (SWC 07 l.173), ni rumeur extravagante à Difficulté relevée (SWC 07 l.175)."
+  },
+  {
+    "id": "redorer-sa-reputation",
+    "type": "activities",
+    "label": "Redorer sa réputation",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "repair-reputation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "291567a3c88ac334"
+        },
+        {
+          "kind": "blocs",
+          "sec": "repair-reputation",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "0afda84a0c59a16d"
+        }
+      ]
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 91,
+      "note": "SWC 07 l.179-189"
+    },
+    "icon": "caracteristique/soc",
+    "contexts": [
+      "interlude"
+    ],
+    "service": {
+      "id": "demeure"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "charme"
+        },
+        "ou": [
+          {
+            "skill": {
+              "id": "intimidation"
+            }
+          },
+          {
+            "skill": {
+              "id": "commandement"
+            }
+          },
+          {
+            "skill": {
+              "id": "subornation"
+            }
+          }
+        ],
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "leverLEffetDurable",
+              "effet": "reputation-entachee"
+            },
+            {
+              "op": "effetDurable",
+              "effet": "reputation-redoree",
+              "durationHours": 24
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "effetDurable",
+          "id": "reputation-entachee"
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "effetDurable",
+            "id": "reputation-redoree"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "cas": [
+        {
+          "when": {
+            "kind": "effetDurable",
+            "id": "reputation-redoree"
+          },
+          "texte": "Vous avez déjà redoré votre réputation : attendez le prochain interlude.",
+          "adapteDe": {
+            "book": "sea-wardens-of-cothique",
+            "page": 91
+          }
+        }
+      ],
+      "texte": "Votre réputation n’est pas entachée : rien n’est à redorer.",
+      "adapteDe": {
+        "book": "sea-wardens-of-cothique",
+        "page": 91
+      }
+    },
+    "maison": "Le héros choisit entre les quatre Compétences que le livre nomme ; la Compétence de revenu de sa carrière, laissée au jugement du MJ (SWC 07 l.185), n’est pas offerte. La réussite lève la réputation entachée, sans donner de bonne réputation à faire valoir. Une seule réussite par interlude (SWC 07 l.189) : la marque qu’elle laisse dure vingt-quatre heures, plus que ses Activités, moins que son repos de clôture. Redorer la réputation d’autrui (SWC 07 l.187) n’est pas joué.",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "ta réputation n’est plus entachée : tes intrigues ne perdent plus de DR, et un Courtisan retrouve ses Revenus."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "elle le reste ; une autre Activité permet de réessayer."
       }
     ],
     "stakeForm": "descripteur"
@@ -10671,6 +11569,352 @@
     }
   },
   {
+    "id": "debaucher-chez-un-concurrent",
+    "type": "activities",
+    "label": "Débaucher chez un concurrent",
+    "icon": "marchand/pieces",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "14-16-new-competition",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "45f5ca9b19031f8c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 9,
+      "note": "ADE3 09 l.31"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "charme"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "rivalite",
+              "geste": "debaucher"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un de ses employés par DR, au moins un, rejoint votre Entreprise."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "ses gens lui restent fidèles."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "gereUneEntreprise",
+      "rival": "peuple"
+    },
+    "refus": {
+      "texte": "Aucun concurrent de votre Entreprise n’a d’employé à débaucher en ville.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 9
+      }
+    },
+    "maison": "Le livre laisse ouverte la lutte contre l’affaire rivale (ADE3 09 l.31) : un de ses gens par DR passe à l’Entreprise, et le concurrent perd les niveaux dont il n’a plus les gens."
+  },
+  {
+    "id": "intimider-un-concurrent",
+    "type": "activities",
+    "label": "Intimider un concurrent",
+    "icon": "objet/dague",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "14-16-new-competition",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "45f5ca9b19031f8c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 9,
+      "note": "ADE3 09 l.31"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "intimidation"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "rivalite",
+              "geste": "menacer"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "chaque DR fait fuir un dixième de ses employés, au moins un ; s’il n’en a plus, il perd un niveau, et ferme au dernier."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "il tient bon."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "gereUneEntreprise",
+      "rival": "ouvert"
+    },
+    "refus": {
+      "texte": "Votre Entreprise n’a pas de concurrent en ville.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 9
+      }
+    },
+    "maison": "Le livre laisse ouverte la lutte contre l’affaire rivale (ADE3 09 l.31) : le Test et sa mesure sont une valeur maison, le concurrent perd les niveaux dont il n’a plus les gens et ferme au dernier."
+  },
+  {
+    "id": "envoyer-ses-gros-bras",
+    "type": "activities",
+    "label": "Envoyer ses gros bras chez un concurrent",
+    "icon": "melee/empoignade",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "14-16-new-competition",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "45f5ca9b19031f8c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 9,
+      "note": "ADE3 09 l.31 ; DSLF 060 l.49 ; DSLF 091 l.39-45"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "commandement"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rivalite",
+                  "geste": "frapper"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "grave"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "gang"
+                  },
+                  "marques": [
+                    "gros-bras"
+                  ],
+                  "n": 1
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "grave",
+                  "flagrant": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "chaque DR chasse un cinquième de ses employés, au moins un ; s’il n’en a plus, il perd un niveau, et ferme au dernier. Vous répondez d’un délit Grave que le Guet peut avoir vu."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un gros bras n’en revient pas, et le délit est commis au grand jour : une patrouille proche vous prend sans Test."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "gereUneEntreprise",
+          "rival": "ouvert"
+        },
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "gang"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "marque": {
+            "id": "gros-bras"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il vous faut un gang, des gros bras et un concurrent de votre Entreprise dans cette ville.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 9
+      }
+    },
+    "maison": "Le livre laisse ouverte la lutte contre l’affaire rivale (ADE3 09 l.31) : le Test, sa mesure et l’homme perdu sont des valeurs maison. Un passage à tabac en bande vaut un délit Grave, celui du même coup au tour de campagne ; le chef qui l’ordonne en répond."
+  },
+  {
     "id": "fonder-un-gang",
     "type": "activities",
     "label": "Fonder un gang",
@@ -11588,266 +12832,81 @@
             "id": "oui",
             "label": "Oui",
             "flow": {
-              "kind": "si",
-              "condition": {
-                "kind": "etablissements",
-                "sortes": [
-                  "gang"
-                ],
-                "min": 1,
-                "duHeros": true,
-                "marque": {
-                  "id": "gros-bras-perdus"
-                }
-              },
-              "alors": {
-                "kind": "sequence",
-                "etapes": [
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
                   {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "effetsDeclenches",
-                          "effet": "gros-bras",
-                          "pourLaProchaineAventure": "pendant",
-                          "effects": [
-                            {
-                              "trigger": "onCombatStart",
-                              "on": "soi",
-                              "flow": {
-                                "kind": "si",
-                                "condition": {
-                                  "kind": "etablissements",
-                                  "sortes": [
-                                    "gang"
-                                  ],
-                                  "min": 1,
-                                  "duHeros": true
-                                },
-                                "alors": {
-                                  "kind": "choix",
-                                  "invite": "Appeler les gros bras de votre gang ?",
-                                  "options": [
-                                    {
-                                      "id": "oui",
-                                      "label": "Oui",
-                                      "flow": {
-                                        "kind": "sequence",
-                                        "etapes": [
-                                          {
-                                            "kind": "si",
-                                            "condition": {
-                                              "kind": "etablissements",
-                                              "sortes": [
-                                                "gang"
-                                              ],
-                                              "min": 1,
-                                              "duHeros": true,
-                                              "niveau": 4,
-                                              "pour": {
-                                                "id": "organiser-le-crime"
-                                              }
-                                            },
-                                            "alors": {
-                                              "kind": "effet",
-                                              "effet": {
-                                                "type": "ops",
-                                                "on": "target",
-                                                "ops": [
-                                                  {
-                                                    "op": "summon",
-                                                    "creature": {
-                                                      "id": "racketteur-dslf"
-                                                    },
-                                                    "count": {
-                                                      "dice": {
-                                                        "n": 4,
-                                                        "sides": 10,
-                                                        "plus": -2
-                                                      }
-                                                    }
-                                                  }
-                                                ]
-                                              }
-                                            },
-                                            "sinon": {
-                                              "kind": "si",
-                                              "condition": {
-                                                "kind": "etablissements",
-                                                "sortes": [
-                                                  "gang"
-                                                ],
-                                                "min": 1,
-                                                "duHeros": true,
-                                                "niveau": 3,
-                                                "pour": {
-                                                  "id": "organiser-le-crime"
-                                                }
-                                              },
-                                              "alors": {
-                                                "kind": "effet",
-                                                "effet": {
-                                                  "type": "ops",
-                                                  "on": "target",
-                                                  "ops": [
-                                                    {
-                                                      "op": "summon",
-                                                      "creature": {
-                                                        "id": "racketteur-dslf"
-                                                      },
-                                                      "count": {
-                                                        "dice": {
-                                                          "n": 2,
-                                                          "sides": 10,
-                                                          "plus": -2
-                                                        }
-                                                      }
-                                                    }
-                                                  ]
-                                                }
-                                              },
-                                              "sinon": {
-                                                "kind": "si",
-                                                "condition": {
-                                                  "kind": "etablissements",
-                                                  "sortes": [
-                                                    "gang"
-                                                  ],
-                                                  "min": 1,
-                                                  "duHeros": true,
-                                                  "niveau": 2,
-                                                  "pour": {
-                                                    "id": "organiser-le-crime"
-                                                  }
-                                                },
-                                                "alors": {
-                                                  "kind": "effet",
-                                                  "effet": {
-                                                    "type": "ops",
-                                                    "on": "target",
-                                                    "ops": [
-                                                      {
-                                                        "op": "summon",
-                                                        "creature": {
-                                                          "id": "racketteur-dslf"
-                                                        },
-                                                        "count": {
-                                                          "dice": {
-                                                            "n": 1,
-                                                            "sides": 10,
-                                                            "plus": -2
-                                                          }
-                                                        }
-                                                      }
-                                                    ]
-                                                  }
-                                                },
-                                                "sinon": {
-                                                  "kind": "effet",
-                                                  "effet": {
-                                                    "type": "ops",
-                                                    "on": "target",
-                                                    "ops": [
-                                                      {
-                                                        "op": "summon",
-                                                        "creature": {
-                                                          "id": "racketteur-dslf"
-                                                        },
-                                                        "count": 0
-                                                      }
-                                                    ]
-                                                  }
-                                                }
-                                              }
-                                            }
-                                          },
-                                          {
-                                            "kind": "effet",
-                                            "effet": {
-                                              "type": "ops",
-                                              "on": "target",
-                                              "ops": [
-                                                {
-                                                  "op": "leverLEffetDurable",
-                                                  "effet": "gros-bras"
-                                                }
-                                              ]
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "id": "non",
-                                      "label": "Non"
-                                    }
-                                  ]
-                                }
-                              }
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "demarquer",
-                          "sorte": {
-                            "id": "gang"
+                    "op": "effetsDeclenches",
+                    "effet": "gros-bras",
+                    "pourLaProchaineAventure": "pendant",
+                    "effects": [
+                      {
+                        "trigger": "onCombatStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "gang"
+                            ],
+                            "min": 1,
+                            "duHeros": true
                           },
-                          "marques": [
-                            "gros-bras-perdus"
-                          ]
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              "sinon": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "effetsDeclenches",
-                      "effet": "gros-bras",
-                      "pourLaProchaineAventure": "pendant",
-                      "effects": [
-                        {
-                          "trigger": "onCombatStart",
-                          "on": "soi",
-                          "flow": {
-                            "kind": "si",
-                            "condition": {
-                              "kind": "etablissements",
-                              "sortes": [
-                                "gang"
-                              ],
-                              "min": 1,
-                              "duHeros": true
-                            },
-                            "alors": {
-                              "kind": "choix",
-                              "invite": "Appeler les gros bras de votre gang ?",
-                              "options": [
-                                {
-                                  "id": "oui",
-                                  "label": "Oui",
-                                  "flow": {
-                                    "kind": "sequence",
-                                    "etapes": [
-                                      {
+                          "alors": {
+                            "kind": "choix",
+                            "invite": "Appeler les gros bras de votre gang ?",
+                            "options": [
+                              {
+                                "id": "oui",
+                                "label": "Oui",
+                                "flow": {
+                                  "kind": "sequence",
+                                  "etapes": [
+                                    {
+                                      "kind": "si",
+                                      "condition": {
+                                        "kind": "etablissements",
+                                        "sortes": [
+                                          "gang"
+                                        ],
+                                        "min": 1,
+                                        "duHeros": true,
+                                        "niveau": 4,
+                                        "pour": {
+                                          "id": "organiser-le-crime"
+                                        }
+                                      },
+                                      "alors": {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "summon",
+                                              "creature": {
+                                                "id": "racketteur-dslf"
+                                              },
+                                              "count": {
+                                                "dice": {
+                                                  "n": 4,
+                                                  "sides": 10
+                                                }
+                                              },
+                                              "poste": {
+                                                "sorte": {
+                                                  "id": "gang"
+                                                },
+                                                "id": "gros-bras"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "sinon": {
                                         "kind": "si",
                                         "condition": {
                                           "kind": "etablissements",
@@ -11856,7 +12915,7 @@
                                           ],
                                           "min": 1,
                                           "duHeros": true,
-                                          "niveau": 4,
+                                          "niveau": 3,
                                           "pour": {
                                             "id": "organiser-le-crime"
                                           }
@@ -11874,9 +12933,15 @@
                                                 },
                                                 "count": {
                                                   "dice": {
-                                                    "n": 4,
+                                                    "n": 2,
                                                     "sides": 10
                                                   }
+                                                },
+                                                "poste": {
+                                                  "sorte": {
+                                                    "id": "gang"
+                                                  },
+                                                  "id": "gros-bras"
                                                 }
                                               }
                                             ]
@@ -11891,7 +12956,7 @@
                                             ],
                                             "min": 1,
                                             "duHeros": true,
-                                            "niveau": 3,
+                                            "niveau": 2,
                                             "pour": {
                                               "id": "organiser-le-crime"
                                             }
@@ -11909,96 +12974,72 @@
                                                   },
                                                   "count": {
                                                     "dice": {
-                                                      "n": 2,
+                                                      "n": 1,
                                                       "sides": 10
                                                     }
+                                                  },
+                                                  "poste": {
+                                                    "sorte": {
+                                                      "id": "gang"
+                                                    },
+                                                    "id": "gros-bras"
                                                   }
                                                 }
                                               ]
                                             }
                                           },
                                           "sinon": {
-                                            "kind": "si",
-                                            "condition": {
-                                              "kind": "etablissements",
-                                              "sortes": [
-                                                "gang"
-                                              ],
-                                              "min": 1,
-                                              "duHeros": true,
-                                              "niveau": 2,
-                                              "pour": {
-                                                "id": "organiser-le-crime"
-                                              }
-                                            },
-                                            "alors": {
-                                              "kind": "effet",
-                                              "effet": {
-                                                "type": "ops",
-                                                "on": "target",
-                                                "ops": [
-                                                  {
-                                                    "op": "summon",
-                                                    "creature": {
-                                                      "id": "racketteur-dslf"
+                                            "kind": "effet",
+                                            "effet": {
+                                              "type": "ops",
+                                              "on": "target",
+                                              "ops": [
+                                                {
+                                                  "op": "summon",
+                                                  "creature": {
+                                                    "id": "racketteur-dslf"
+                                                  },
+                                                  "count": 2,
+                                                  "poste": {
+                                                    "sorte": {
+                                                      "id": "gang"
                                                     },
-                                                    "count": {
-                                                      "dice": {
-                                                        "n": 1,
-                                                        "sides": 10
-                                                      }
-                                                    }
+                                                    "id": "gros-bras"
                                                   }
-                                                ]
-                                              }
-                                            },
-                                            "sinon": {
-                                              "kind": "effet",
-                                              "effet": {
-                                                "type": "ops",
-                                                "on": "target",
-                                                "ops": [
-                                                  {
-                                                    "op": "summon",
-                                                    "creature": {
-                                                      "id": "racketteur-dslf"
-                                                    },
-                                                    "count": 2
-                                                  }
-                                                ]
-                                              }
+                                                }
+                                              ]
                                             }
                                           }
                                         }
-                                      },
-                                      {
-                                        "kind": "effet",
-                                        "effet": {
-                                          "type": "ops",
-                                          "on": "target",
-                                          "ops": [
-                                            {
-                                              "op": "leverLEffetDurable",
-                                              "effet": "gros-bras"
-                                            }
-                                          ]
-                                        }
                                       }
-                                    ]
-                                  }
-                                },
-                                {
-                                  "id": "non",
-                                  "label": "Non"
+                                    },
+                                    {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "leverLEffetDurable",
+                                            "effet": "gros-bras"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "id": "non",
+                                "label": "Non"
+                              }
+                            ]
                           }
                         }
-                      ]
-                    }
-                  ]
-                }
+                      }
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -12928,7 +13969,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "le gang est tenu ; au choix, ses gros bras prêts à être appelés une fois en ville (2, 1d10, 2d10 ou 4d10 selon son niveau), ou ses ressources au début de la prochaine aventure (2 ou 4 pistoles, 1 ou 4 couronnes)."
+        "effet": "le gang est tenu ; au choix, ses gros bras prêts à être appelés une fois en ville (2, 1d10, 2d10 ou 4d10 selon son niveau, moins un par homme perdu depuis le dernier appel), ou ses ressources au début de la prochaine aventure (2 ou 4 pistoles, 1 ou 4 couronnes)."
       },
       {
         "genre": "echec",
@@ -14425,6 +15466,238 @@
     "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de méditation. Le joueur choisit l’espèce, que le livre laisse au meneur. L’animal venu suit le héros, sans être dompté."
   },
   {
+    "id": "trouver-de-l-eau",
+    "type": "activities",
+    "label": "Trouver de l’eau",
+    "icon": "objet/tonneau",
+    "contexts": [
+      "voyage"
+    ],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 55,
+      "note": "LSS 36 l.11-15"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "onSuccess": [
+      {
+        "op": "vivresAssures",
+        "eauSeule": true,
+        "durationDays": {
+          "sum": [
+            1,
+            {
+              "sl": true
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "LSS 36 l.15 abreuve « a number of companions » sans dire combien : tout le groupe.",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le groupe a de l’eau pour 1 jour, +1 par DR."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "find-water",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8e892f5c523bb0ff"
+        }
+      ]
+    }
+  },
+  {
+    "id": "monter-camp-sous-terre",
+    "type": "activities",
+    "label": "Monter un camp sous terre",
+    "icon": "journal/soin",
+    "contexts": [
+      "voyage"
+    ],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 55,
+      "note": "LSS 36 l.23-27"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "guerison"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "weatherMod": {
+      "tunnel-patrouille": 10
+    },
+    "stageOutcome": "campCare",
+    "camp": {
+      "drOffert": 1,
+      "soinPar": {
+        "id": "guerison"
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "retirer 1 État Exténué, +1 par DR, à soi ou à un allié ; réussi à la Guérison, rendre plutôt des Blessures."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "make-camp",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a87b039b1df081e6"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cartographier-sous-terre",
+    "type": "activities",
+    "label": "Cartographier la route sous terre",
+    "icon": "navigation/campagne",
+    "contexts": [
+      "voyage"
+    ],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 55,
+      "note": "LSS 36 l.29-33"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "cartographe"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "art",
+          "spec": "dessin"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "extended": {
+      "reussiteParEtape": true,
+      "acheve": [
+        {
+          "op": "giveTrapping",
+          "objet": {
+            "id": "carte"
+          }
+        }
+      ]
+    },
+    "failExtenue": true,
+    "stageOutcome": "mapMade",
+    "maison": "LSS 36 l.33 : la carte griffonnée en route se vend 1 CO ; l’embellir pour 3 CO ou plus n’est pas joué.",
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test à chaque Étape",
+        "effet": "la carte s’achève quand le Test est réussi à chaque Étape du trajet."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "map-the-route",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5a9e7ec59586ca84"
+        }
+      ]
+    }
+  },
+  {
+    "id": "recuperer-sous-terre",
+    "type": "activities",
+    "label": "Récupérer sous terre",
+    "icon": "navigation/repos",
+    "contexts": [
+      "voyage"
+    ],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 55,
+      "note": "LSS 36 l.35-39"
+    },
+    "unavailableIfExtenue": true,
+    "stageOutcome": "countsAsRest",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recuperate",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "86bfb37f292d86f2"
+        }
+      ]
+    }
+  },
+  {
     "id": "reparer-une-armure",
     "type": "activities",
     "label": "Réparer une armure",
@@ -14762,6 +16035,66 @@
         "page": 61
       }
     }
+  },
+  {
+    "id": "jurer-un-serment",
+    "type": "activities",
+    "label": "Jurer un serment",
+    "icon": "foi/priere",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "swear-oath",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "68eed5f57277c00e"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 67,
+      "note": "LSS 42 l.112-120"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "accorderUneAmbition",
+            "sortes": [
+              "rancune-de-groupe",
+              "rancune-de-groupe-de-sang"
+            ]
+          }
+        ]
+      }
+    },
+    "enCommun": true,
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "race",
+      "id": "nain"
+    },
+    "refus": {
+      "texte": "Seul un Nain peut jurer ce serment.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 67
+      }
+    },
+    "maison": "Swear Oath (LSS 42 l.112-120) : le serment lie tous les Nains du groupe, les seuls à qui l’Activité s’offre. Le PNJ à qui il est juré, ou le mort, tient dans la Rancune que la campagne propose."
   },
   {
     "id": "prononcer-le-serment-de-tueur",

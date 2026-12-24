@@ -40,6 +40,7 @@ const CAT = catalogueDeTest({
   'structures.json': [
     structureDeTest('porte', 'porte'), structureDeTest('solide-porte-en-bois', 'porte'),
     structureDeTest('mur-a-ossature-en-bois', 'mur'), structureDeTest('mur-en-bois', 'mur'),
+    { ...structureDeTest('cloture-en-clayonnage', 'mur'), occulte: false },
   ],
   'structureAppearance.json': ['mur', 'auberge-relais-imperiale'].map((id) => ({
     id, type: 'structureAppearance', label: id, kit: 'colombage', face: '#665544', post: '#554433',
@@ -72,7 +73,7 @@ const CAT = catalogueDeTest({
   ],
   'vehicles.json': [{
     id: 'diligence', type: 'vehicles', label: 'Diligence de test', icon: 'voyage/diligence', source,
-    hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule', propulsion: 'terrestre', footprint: 2 },
+    hull: { char: { endurance: 40, B: 50 }, bodyShape: 'vehicule', footprint: 2 }, voies: [{ voie: { id: 'terrestre' } }],
   }],
   'apparences.json': [
     { id: 'epee', type: 'apparences', label: 'Épée' },

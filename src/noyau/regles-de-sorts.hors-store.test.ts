@@ -10,9 +10,11 @@ import { retirerLEtat, stacks } from '../engine/conditions';
 import { dissipateSpell } from '../engine/dispel';
 import { makeRNG } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
+import { chebyshev } from '../engine/grid';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { mainsNuesSiDesarme } from '../engine/items';
-import { applyOps, type GameOp } from '../engine/ops';
+import type { GameOp } from '../engine/ops';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { fearSourceFor } from '../engine/psychology';
 import { campOf } from '../engine/relations';
 import { skillBaseValue } from '../engine/skills';
@@ -21,14 +23,15 @@ import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { catalogueDuJeu5e } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { applyCriticalToTarget, castCommitZone, checkBattleOver, crochetDePoussee, crochetDuCavalier, defenseEnCours, resolveCritSeverity } from './combatFlow';
+import { applyCriticalToTarget, castCommitZone, checkBattleOver, crochetDePoussee, crochetDuCavalier, defenseEnCours, finalizeBattle, resolveCritSeverity } from './combatFlow';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { runCombatHooks } from './combatHooks';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { betesHorsRencontre } from './monde/combatants';
 import { barrierTilesFor, zoneCovers } from './monde/zones';
 import { placerLeCouple } from './monde/spawn';
 import { structureIsDown, type Scene } from './monde/scene';
-import { auCombat, CAT, incanter, prendre, repondre, sort, valider } from './optionsDeSurincantation.testkit';
+import { auCombat, CAT, incanter, prendre, prendreLaForme, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 
 type Combat = ReturnType<typeof auCombat>;
 const finDuRound = ({ banc }: Combat) => runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} });
@@ -137,6 +140,7 @@ describe('Malédiction du Destin', () => {
     const ouvrir = (scene = (s: Scene) => s) => {
       const combat = auCombat({ id: 'c', x: 5 });
       combat.banc.recomposer(catalogue);
+      combat.qui('l').skills.push({ id: 'focalisation', spec: 'cieux', characteristic: 'force-mentale', advances: 1 }); // CRB 070 l.57-59
       combat.banc.setState({ scene: scene(combat.banc.getState().scene!) });
       return combat;
     };
@@ -196,8 +200,8 @@ describe('Transformation de Kadon', () => {
   it('le profil du monstre remplace le sien, Intelligence et Force Mentale exceptées', () => {
     const combat = auCombat({ id: 'c', x: 9 });
     incanter(combat, 'transformation-de-kadon');
+    prendreLaForme(combat.banc, 'grand-aigle');
     valider(combat.banc);
-    repondre(combat.banc, 'grand-aigle');
     const l = combat.qui('l'), { char } = entreeDe('creatures', 'grand-aigle', CAT)!;
     expect((['capacite-de-combat', 'initiative', 'sociabilite', 'intelligence', 'force-mentale'] as const).map((k) => effectiveChar(l, k, CAT)))
       .toEqual([char['capacite-de-combat'], char.initiative, char.sociabilite, 40, 30]);
@@ -228,8 +232,13 @@ describe('Appel fissurant', () => {
 });
 
 describe('Bête indomptée', () => {
-  /** Les ops de la rangée `de` du d10 des actions de la cible, ou de celui de l'animal. */
-  const rangee = (de: number, cible: 'humain' | 'animal' = 'humain') => {
+  /** Les ops que subit l'animal. */
+  const opsDeLAnimal = () => {
+    const issue = (sort('bete-indomptee').effects as Extract<Flow, { kind: 'sequence' }>).etapes[0] as Extract<Flow, { kind: 'si' }>;
+    return (issue.sinon as unknown as { effet: { ops: GameOp[] } }).effet.ops;
+  };
+  /** Les ops de la rangée `de` du d10 des actions de la cible. */
+  const rangee = (de: number) => {
     let trouvee: GameOp[] = [];
     const voir = (n: unknown): void => {
       if (Array.isArray(n)) return n.forEach(voir);
@@ -238,12 +247,11 @@ describe('Bête indomptée', () => {
       if (typeof o.min === 'number' && o.min <= de && de <= o.max!) trouvee = o.ops!;
       Object.values(n).forEach(voir);
     };
-    const issue = (sort('bete-indomptee').effects as Extract<Flow, { kind: 'sequence' }>).etapes[0] as Extract<Flow, { kind: 'si' }>;
-    voir(cible === 'humain' ? (issue.alors as Extract<Flow, { kind: 'choix' }>).options[0] : issue.sinon);
+    voir(sort('bete-indomptee').effects);
     return trouvee;
   };
   const jouer = (combat: Combat, ops: GameOp[]) => {
-    applyOps(combat.qui('c'), ops, { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null, catalogue: CAT, label: 'Bête indomptée', caster: combat.qui('l'), sourceSpellId: 'bete-indomptee', sourceSpell: { spellId: 'bete-indomptee', casterId: 'l', ni: 4, label: 'Bête indomptée' }, source: { kind: 'sort', id: 'bete-indomptee' }, ...crochetDePoussee(combat.banc.getState, combat.banc.setState), ...crochetDuCavalier(combat.banc.getState, combat.banc.setState) } as never);
+    opsAuxDes(combat.qui('c'), ops, { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, label: 'Bête indomptée', caster: combat.qui('l'), sourceSpellId: 'bete-indomptee', sourceSpell: { spellId: 'bete-indomptee', casterId: 'l', ni: 4, label: 'Bête indomptée' }, source: { kind: 'sort', id: 'bete-indomptee' }, ...crochetDePoussee(combat.banc.getState, combat.banc.setState), ...crochetDuCavalier(combat.banc.getState, combat.banc.setState) } as never, makeRNG(1));
     return combat;
   };
   const subir = (de: number, ...autres: Parameters<typeof auCombat>) => jouer(auCombat({ id: 'c', x: 10 }, ...autres), rangee(de));
@@ -252,7 +260,7 @@ describe('Bête indomptée', () => {
     expect([!!c.loseNextAction, !!c.loseNextMovement]).toEqual([true, false]);
   });
   it('Paniquée : elle court quelque part ; Amicale : vers le plus proche', () => {
-    const loinDe = (c: Combatant, x: number, y: number) => Math.max(Math.abs(c.pos!.x - x), Math.abs(c.pos!.y - y));
+    const loinDe = (c: Combatant, x: number, y: number) => chebyshev(c.pos!, { x, y });
     expect(loinDe(subir(4).qui('c'), 10, 4)).toBeGreaterThan(0);
     expect(subir(7, { id: 'v', x: 16 }).qui('c').pos).toMatchObject({ x: 14, y: 4 });
   });
@@ -262,15 +270,29 @@ describe('Bête indomptée', () => {
     mainsNuesSiDesarme(combat.qui('c').weapons, false, CAT);
     expect(defenseEnCours(jouer(combat, versElle).banc.getState())).toBe(true);
   });
-  it.each([[3, 'elle fuit'], [8, 'elle passe à l’adversaire, son cavalier jeté à bas']])('animal, au %i : %s, jusqu’à dissipation', (de) => {
+  it('l’animal, son cavalier en selle, s’enfuit jusqu’à dissipation', () => {
     const combat = auCombat({ id: 'c', x: 10 }, { id: 'v', x: 10 });
     combat.qui('c').riderId = 'v';
     combat.qui('v').mountId = 'c';
-    jouer(combat, rangee(de, 'animal'));
-    const etat = () => [stacks(combat.qui('c'), 'brise') > 0, campOf(combat.qui('c'))];
-    expect([...etat(), combat.qui('v').mountId]).toEqual(de === 3 ? [true, 'hostile', 'c'] : [false, 'groupe', undefined]);
+    jouer(combat, opsDeLAnimal().filter((op) => op.op !== 'auCavalier'));
+    expect([stacks(combat.qui('c'), 'brise'), campOf(combat.qui('c')), combat.qui('v').mountId]).toEqual([1, 'hostile', 'c']);
     dissipateSpell([combat.qui('c')], 'bete-indomptee', 'l', [], CAT);
-    expect(etat()).toEqual([false, 'hostile']);
+    expect(stacks(combat.qui('c'), 'brise')).toBe(0);
+  });
+  it.each([[false, true, 0], [true, false, 1]])('dissipée avant la fin de la rencontre : %s ; perdue : %s', (dissipee, perdue, restantes) => {
+    const combat = auCombat({ id: 'c', x: 10, kind: 'heros' });
+    const { getState, setState } = combat.banc;
+    setState({
+      possessions: [{ uid: 'c', nature: 'bete', ownerId: 'l', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'mule' } }],
+      party: getState().party.filter((h) => h.id !== 'c'),
+    });
+    jouer(combat, opsDeLAnimal());
+    if (dissipee) dissipateSpell([combat.qui('c')], 'bete-indomptee', 'l', [], CAT);
+    finalizeBattle(getState, setState);
+    setState({ battle: null });
+    expect(getState().possessions.map((p) => !!p.destroyed)).toEqual([perdue]);
+    const hors = betesHorsRencontre(getState());
+    expect([hors.length, hors.some((c) => stacks(c, 'brise') > 0)]).toEqual([restantes, false]);
   });
   it('Enragée : Peur (1) à tous, sauf au Talent Magie des Arcanes (Bête)', () => {
     const combat = subir(10);
@@ -284,8 +306,7 @@ describe('Bête indomptée', () => {
     combat.qui('c').riderId = 'v';
     combat.qui('v').mountId = 'c';
     combat.qui('v').characteristics.agilite = 1;
-    const sinon = (sort('bete-indomptee').effects as Extract<Flow, { kind: 'sequence' }>).etapes[0] as Extract<Flow, { kind: 'si' }>;
-    const [op] = (sinon.sinon as unknown as { effet: { ops: Extract<GameOp, { op: 'auCavalier' }>[] } }).effet.ops;
+    const [op] = opsDeLAnimal() as Extract<GameOp, { op: 'auCavalier' }>[];
     crochetDuCavalier(combat.banc.getState, combat.banc.setState).onCavalier(op, combat.qui('c'), { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: 'l', catalogue: CAT, label: 'Bête indomptée', source: { kind: 'sort', id: 'bete-indomptee' } } as never);
     jeterTout(combat, 99);
     expect([combat.qui('v').mountId, combat.qui('c').riderId]).toEqual([undefined, undefined]);

@@ -3,7 +3,7 @@
  * se tient, et la personne qui y reçoit. L'hôte qui dessine la scène les place (`data-ancre="scene"`, `data-sur`). Chaînes HTML que dessine
  * `scene.css`. MyEdO/game#7160
  */
-import { cartouche } from './figures';
+import { cartouche, NOM_LONG } from './figures';
 import { CADRES, place } from './ecran';
 import { cadre, esc, medaillon, type DessinDIcone } from './kit';
 import { auxSeparateurs } from './listes';
@@ -37,4 +37,4 @@ export const marqueDeScene = (icone: DessinDIcone, attrs: string): string =>
  *  `attrs`, ceux du cadre, qui le nomment et le placent. */
 export const hote = ({ icone, nom: nomme, sous, marque, cle, corps = '', liste = false, pied = '', pointe = 60, classe = '', attrs = '' }: { icone: DessinDIcone; nom: string; sous?: string | string[]; marque?: string; cle: string; corps?: string; liste?: boolean; pied?: string; pointe?: number; classe?: string; attrs?: string }): string =>
   cadre(`
-  ${cartouche({ icone, nom: nomme, sous, marque, cle })}${corps ? defile(corps, { liste, cle }) : ''}${pied}`, { fond: 'bois', classe: `hote ${classe}`, tete: `<i class="pointe" style="left:${pointe}px;bottom:-8px"></i>`, attrs });
+  ${cartouche({ icone, nom: nomme, sous, marque, cle })}${corps ? defile(corps, { liste, cle }) : ''}${pied}`, { fond: 'bois', classe: `hote${nomme.length > NOM_LONG ? ' long' : ''} ${classe}`, tete: `<i class="pointe" style="left:${pointe}px;bottom:-8px"></i>`, attrs });

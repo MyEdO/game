@@ -19,10 +19,8 @@ import { armourCastDRPenalty, knowsCastingSkill, castingValue, incantationArcane
 import { armourPhysiqueAt, sourcesDArmureA } from '../../engine/armourBypass';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { domainMissileMods } from '../../engine/domainAttributes';
-import { makeRNG } from '../../engine/dice';
 import { deFixe } from '../../engine/dice.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { applyOps } from '../../engine/ops';
 import { tickDurations } from '../../engine/conditions';
 import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { woundsFromHit } from '../../engine/woundsCalc';
@@ -46,6 +44,7 @@ import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { porteLesDetails } from '../../data/schemas/catalogue/creation';
+import { opsAuxDes } from '../../engine/opsAuxDes.testkit';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -206,11 +205,10 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
   });
 
   it('VDM 02 l.169 : les 6 PA du Chaos pénalisent l’incantation sauf avec Magie du Chaos', () => {
-    const vdm = catalogueDeTest({ ...documents, regles: { 'magie-vdm-incantation': true } });
-    const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, undefined, vdm);
-    expect(armourCastDRPenalty(c, undefined, vdm)).toBe(6);
+    const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, undefined, cat);
+    expect(armourCastDRPenalty(c, undefined, cat)).toBe(6);
     c.talents.push({ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 });
-    expect(armourCastDRPenalty(c, undefined, vdm)).toBe(0);
+    expect(armourCastDRPenalty(c, undefined, cat)).toBe(0);
   });
 
   it.each([
@@ -1105,7 +1103,7 @@ describe('spawnEnemy — le PNJ créé façon PJ (`heros`) et les mutations choi
     const choisie = spawnEnemy({ statblock: sb([]) }, 'choisie', at, { mutations: ['griffes'] }, cat);
     expect([choisie.items ?? [], deMutation(choisie)]).toEqual([[], ['griffes']]);
     const gagnee = spawnEnemy({ statblock: sb([]) }, 'gagnee', at, undefined, cat);
-    attacherLaMutation(gagnee, mutationById('griffes', cat)!, makeRNG(1), [], cat);
+    attacherLaMutation(gagnee, mutationById('griffes', cat)!, [], [], cat);
     expect([gagnee.items ?? [], deMutation(gagnee)]).toEqual([[], ['griffes']]);
   });
 
@@ -1121,7 +1119,7 @@ describe('spawnEnemy — le PNJ créé façon PJ (`heros`) et les mutations choi
     const horreur = ficheDEntite(entite({ id: 'horreur', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'horreur-rose' } }), sansPreset, undefined, cat);
     for (const c of [horreur, ficheDEntite(herboriste(), sansPreset, undefined, cat)]) {
       const avant = etat(c);
-      applyOps(c, [{ op: 'rollMutation', table: { id: 'physique' } }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(83), defaultDurationRounds: 1 });
+      opsAuxDes(c, [{ op: 'rollMutation', table: { id: 'physique' } }], { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 1 }, deFixe(83));
       expect(mutations(c)).toEqual(['cornes-asymetriques']);
       expect(c.weapons.map((w) => w.label)).toContain('Cornes');
       tickDurations(c, cat);

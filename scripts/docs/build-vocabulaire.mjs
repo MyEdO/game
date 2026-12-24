@@ -44,38 +44,42 @@ function rendu() {
   // ---------------------------------------------------------------------------
   const CONCEPTS = [
     ['Bêtes possédées : incidents, séquelles de monte, naissance, lien', /^(?:incidentDeBete|sequelleDeMonte|lierLaBete|naitreLeFamilier|desapprendreLeTrait)\b/i],
+    ['Combat monté : tomber de selle, s\'y tenir, quitter la rencontre, ralentir la Charge', /^(?:desarconner|tenirEnSelle|quitterLaRencontre|ralentirLaCharge)\b/i],
+    ['Ambitions : en recevoir une, l\'accomplir', /\bAmbition\b/i],
     ['Armure, Points d\'Armure, protection', /\bPA\b|armure|bouclier|d[ôo]me|prot[ée]ction|prot[ée]g/i],
     ['Armes : enchanter, altérer, invoquer, désarmer', /\barmes?\b|d'arme|lame|d[ée]sarm|\bl[âa]che l'objet|atout\/d[ée]faut|passif d'arme/i],
-    ['Attaquer : touche, attaque gratuite, mot-clé d\'attaque', /attaqu|\btouche\b|frapp|riposte|\bcharge\b|assaut|mot-cl[ée]/i],
+    ['Attaquer : touche, attaque gratuite, mot-clé d\'attaque', /^sansDefense\b|attaqu|\btouche\b|frapp|riposte|\bcharge\b|assaut|mot-cl[ée]/i],
     ['Avantage', /avantage/i],
-    ['Blessures, dégâts, Coups Critiques', /blessur|d[ée]g[âa]ts?\b|critiques?\b|h[ée]morrag|\bamput(?:er|ations?)\b|\bPB\b/i],
+    ['Blessures, dégâts, Coups Critiques', /blessur|d[ée]g[âa]ts?\b|critiques?\b|h[ée]morrag|\bamput(?:er|ations?)\b|\bPB\b|^fracturer\b|^premierCoupAmorti\b/i],
     ['Caractéristiques et attributs (max de Blessures, Chance…)', /caract[ée]ristique|attribut secondaire|bonus de force/i],
     ['Compagnies : position sur la carte et faction', /compagnie/i],
     ['Compétences, Talents, Carrières : octroyer, modifier', /^px\b|comp[ée]tence|talent|carri[èe]re/i],
     ['Composition : séquence d\'ops, palier, tableau, récurrence', /tableau|\btable\b|paliers?\b|jet [àa] paliers|r[ée]current|tirage sur|^parChance\b/i],
     ['Contacts d\'un héros', /^(?:etablirUnContact|contactEvolue|contact)\b/i],
-    ['Corruption, Chaos, mutation, Péché', /corruption|chaos|\bmutations?\b|p[ée]ch[ée]|damnation|d[ée]moniaque/i],
+    ['Corruption, Chaos, mutation, Péché', /corruption|corruptrice|chaos|\bmutations?\b|p[ée]ch[ée]|damnation|d[ée]moniaque/i],
     ['Durée, horloge, effet différé, expiration', /dur[ée]e|temporis|diff[ée]r[ée]e?s?\b|[ée]ch[ée]ance|horloge|expiration|multi-rounds|^(?:leverL)?effetDurable\b|^(?:fermerLeR|r)achat\b/i],
     ['Empoignade, entrave, immobilisation', /empoign|emp[êe]tr|entrav|immobilis|grapple|escapeStrength|entangle|^tailleEnForceOpposee\b/i],
     ['États (LDB 16) : poser, retirer, ignorer une pénalité d\'État', /[ÉéEe]tats?\b|condition|^sentinelle\b/i],
     ['Factions : tenue d\'un lieu, présence, attitude', /faction|\btenant\b|attitude/i],
     ['Fret, ravitaillement et état d\'un lieu : structures, ruine, blocus, jungle', /\bfret\b|ravitaillement|vivres|structures?\b|ruine|blocus|jungle|d[ée]fricher/i],
     ['Faim, provisions, alcool, ivresse', /\bfaim\b|\bnourrir\b|manger|\bboire\b|provision|fourrage|\brations?\b|alcool|ivresse|boisson/i],
-    ['Intermède : activités, événements et marchés', /^(?:ecouler|dette|identiteDEmprunt|rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|activitesDIntermede|reparerUnObjet|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|retarderLOuvrage|recommencerLOuvrage|commanderUnOuvrage|expertTrouve|expertConnu|ambitionDePlus|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|adherer|quotaAcquitte)\b/i],
+    ['Hommes d\'un lieu : garde, postes, refus de servir', /^refusDeServir\b/i],
+    ['Intermède : activités, événements et marchés', /^(?:ecouler|dette|identiteDEmprunt|rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|activitesDIntermede|plafondDActivites|reparerUnObjet|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|retarderLOuvrage|recommencerLOuvrage|commanderUnOuvrage|expertTrouve|expertConnu|ambitionDePlus|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|mettreAuTravail|rivalite|adherer|quotaAcquitte)\b/i],
     ['Justice : délit, casier, mandat, piste, confiscation, geôle', /^(?:delit|delitSolde|horsLaLoi|confisquer|emprisonner|liberer|renforcerLeGuet|mandat|pister|lotsIllicites)\b/i],
     ['Jauges nommées : variation, facteur, palier', /\bjauge\b/i],
+    ['Lieu fragile : Intégrité, éboulement, effondrement', /^perilDuLieu\b/i],
     ['Lumière, vision, brouillard de guerre', /lumi[èe]re|\bvision\b|brouillard/i],
-    ['Magie, incantation, prière, miracle, contrecoup', /incantation|magi|\bsorts?\b|pri[èe]re|focalisation|imparfaite|mirac|b[ée]n[ée]diction|aethyr|sorci[èe]re|^(?:tirageDeDivinite|sansVoix)\b/i],
+    ['Magie, incantation, prière, miracle, contrecoup', /incantation|magi|\bsorts?\b|pri[èe]re|focalisation|imparfaite|mirac|b[ée]n[ée]diction|aethyr|sorci[èe]re|^(?:tirageDeDivinite|sansVoix|consacrerLeCorps)\b/i],
     ['Maladies : exposer, contracter, guérir, symptômes', /maladies?\b|sympt[ôo]me|infect/i],
     ['Mort, retrait du jeu, bannissement', /\bmort\b|mourr|banni|retrait du jeu|[àa] la mort/i],
     ['Monnaie, bourse, argent', /monnaie|bourse|sous? de cuivre|pistole|couronne d'or/i],
-    ['Mouvement, allonge, terrain', /mouvement|\bterrain\b|\bfuite\b|\bforbidFlee\b/i],
+    ['Mouvement, allonge, terrain', /mouvement|\bterrain\b|\bfuite\b|\bforbidFlee\b|^esquiveInterdite\b/i],
     ['Narration de campagne', /narrati/i],
     ['Navire, coque, équipage, poste d\'artillerie', /navire|coque|[ée]quipage|pi[èe]ce d'artillerie|\bcommandant\b|\bposte\b|\bmer\b|\bcargaison\b|\btransport\b|\bport\b|\bescale\b|\bmanann\b/i],
     ['Objets, possessions, inventaire', /\bobjets?\b|possession|inventaire|cr[ée]e un objet/i],
     ['Position, zone, poussée, téléportation, rebond', /\bzone\b|pouss[ée]e|t[ée]l[ée]portation|attaques en cha[îi]ne|positionnel|sur la grille/i],
     ['Psychologie : Peur, Terreur, Frénésie, Animosité, Obsession', /psycholog|fr[ée]n[ée]s|\bpeur\b|terreur|animosit|pr[ée]jug|obsession|psy\b|\bcommand[ée] par\b/i],
-    ['Ressources : Chance, Destin, Résilience, Détermination', /points? de chance|\bdestin\b|r[ée]silience|d[ée]termination|relancer le prochain|^chanceInterdite\b/i],
+    ['Ressources : Chance, Destin, Résilience, Détermination', /(?:points?|regain) de chance|chance d[ée]pens[ée]e|\bdestin\b|r[ée]silience|d[ée]termination|relancer le prochain|^(?:chanceInterdite|reserveFermee)\b/i],
     ['Sens et organes : vue, ouïe, cécité, surdité', /organe|\bvue\b|ou[ïi]e|c[ée]cit|surdit|sensoriel/i],
     ['Soin, guérison, régénération, aide médicale', /\bsoins?\b|soign|gu[ée]ri|convalescence|blessures rendues|aide m[ée]dicale/i],
     ['Statut social, Réputation, Standing', /standing|r[ée]putation|statut/i],
@@ -85,7 +89,7 @@ function rendu() {
     ['Voyage par Étapes : nombre d’Étapes, Activités de voyage, embuscade de la route, monture en fuite, jour de retard', /[ée]tapes du trajet|activit[ée] de voyage|embuscade de la route|monture (?:en fuite|retrouv[ée]e|perdue)|exposition \(voyage\)|jour de retard/i],
     ['Transformation, métamorphose, forme alternative', /m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
     ['Tour de jeu : gagner ou perdre son Action, son Mouvement', /^actionSupplementaire\b|perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
-    ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation/i],
+    ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation|^detourneDuLanceur\b/i],
   ]
 
   // ---------------------------------------------------------------------------
@@ -189,7 +193,7 @@ function rendu() {
       try { parsed = JSON.parse(readFileSync(f, 'utf8')) } catch { continue }
       walkJson(parsed, null, f, 0)
     }
-    // Données MANUSCRITES déclarées dans le code (criticals, shipCriticals, defs/…) : pas d'`id` remontable
+    // Données MANUSCRITES déclarées dans le code (criticals, defs/…) : pas d'`id` remontable
     // sans typage — le fichier suffit à prouver l'usage.
     for (const f of fichiersSources(DATA_ROOT, EXTENSIONS_DE_SCRIPT).filter((f) => f !== MECA_SRC)) {
       const text = readFileSync(f, 'utf8')

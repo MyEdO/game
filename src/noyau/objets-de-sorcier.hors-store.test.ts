@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { drDuPorteur } from '../engine/apportsDeLaFiche';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ACTIVITE_NI_MODS } from '../engine/grimoire';
 import { contexteDeNaissanceDObjet, inventaireDesDotations, itemFromTrappingById, itemFromTrappingRef, recomputeLoadout } from '../engine/items';
@@ -77,8 +78,8 @@ const sorcier = (id: string, domaines: readonly string[], items: ItemInstance[] 
 });
 const robe = (spec?: string, equipped = true, cat = CAT, id = ROBE): ItemInstance => ({ ...garanti(itemFromTrappingRef({ id: id as never, ...(spec ? { spec } : {}) }, idsDeTest, undefined, undefined, cat), id, 'objet'), equipped, uid: 'robe' });
 
-/** Les DR de la robe aux lignes d'un Test de magie : ce qu'elle compte en toute issue, et sur une réussite. */
-const dr = (c: Combatant, kind: CastTestKind, sort = SORT_A, cat = CAT) => (['toujours', 'reussite'] as const).map((part) =>
+/** Les DR de la robe aux lignes d'un Test de magie, comptés à toute issue : ceux du Test, et ceux du porteur. */
+const dr = (c: Combatant, kind: CastTestKind, sort = SORT_A, cat = CAT) => (['toujours', 'porteur'] as const).map((part) =>
   lignesDuTestDeMagie(c, kind, part, { spell: sort, env: {} }, cat).filter((l) => l.ref?.id === ROBE || l.ref?.id === BATON).map((l) => l.dr));
 
 describe('le DR d’une robe selon son Domaine (VDM 12 l.11, l.23)', () => {
@@ -114,8 +115,12 @@ describe('le DR d’une robe selon son Domaine (VDM 12 l.11, l.23)', () => {
   });
 
   it('en 5e, le bonus est borné au Domaine de la robe, sans malus (CRB 099 l.9-11)', () => {
-    const lus = [A, B].flatMap((d) => (['focalisation', 'incantation'] as const).map((k) => dr(sorcier('s', [A], [robe(d, true, CAT5)]), k, SORT_A, CAT5)));
-    expect(lus).toEqual([[[], [2]], [[], []], [[], []], [[], []]]);
+    const lus = [A, B].flatMap((d) => (['focalisation', 'langue'] as const).map((id) => {
+      const c = sorcier('s', [A], [robe(d, true, CAT5)]);
+      const { toute } = drDuPorteur(c, { teste: { skill: { id } }, domaine: A }, false, {}, CAT5);
+      return [toute.filter((l) => l.ref?.id === ROBE).map((l) => l.dr), dr(c, id === 'langue' ? 'incantation' : 'focalisation', SORT_A, CAT5)];
+    }));
+    expect(lus).toEqual([[[2], [[], []]], [[], [[], []]], [[], [[], []]], [[], [[], []]]]);
   });
 
   it('un bâton d’un autre Domaine, tenu, ne coûte rien (VDM 12 l.23, l.48)', () => {

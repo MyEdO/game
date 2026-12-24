@@ -10,20 +10,26 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
 import { catalogStakeSchema, deplacementDuVortexSchema, executeesDe, mecaniqueDe, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from '../grammaire/mecanique';
-import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe } from '../../../engine/ops';
+import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe, type GameOp } from '../../../engine/ops';
 import { flowPorteUneOp, type Flow } from '../../../engine/flowCore';
 import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
 import { dir8Schema, ecartsDeCouverture, enumNomme, maisonSchema, obstacleDePoursuiteSchema, plageOuverteSchema } from '../grammaire/valeurs';
 import { estUneFaute, ref, refs } from '../grammaire/ref';
 import { META_PROSE, champsProse, proseAdressable } from '../grammaire/prose';
 import { evenementEnGeoleSchema } from '../grammaire/geole';
-import { conditionCondCtxSchema, remplacementDeTableSchema } from '../grammaire/campagne';
+import { conscienceSchema } from '../grammaire/conscience';
+import {
+  conditionCondCtxSchema,
+  remplacementDeTableSchema,
+  tirageDuGroupeSchema,
+} from '../grammaire/campagne';
 
 export const file = 'tables.json';
 export const famille = 'entite';
 
-/** La poussée d'une rangée se joue sur la grille du combat (`crochetDePoussee`), tirée d'un conteneur qui l'admet (`tablesJoueesSans`). #5698 */
-const opsDeRangee = executeesDe(mecaniqueDe({ 'grantTrait.choix': 'admis', ...REGIMES_DU_MONDE, poussees: 'admis' }).gameOp);
+/** La poussée et l'invocation d'une rangée se jouent en combat (`crochetDePoussee`, `crochetsDInvocation`), tirées d'un conteneur
+ *  qui les admet (`tablesJoueesSans`). #5698 ; RM 48 l.437 */
+const opsDeRangee = executeesDe(mecaniqueDe({ 'grantTrait.choix': 'admis', 'grantPsychTrait.envers': 'admis', ...REGIMES_DU_MONDE, poussees: 'admis', opsDuWalkerDeCombat: 'admis' }).gameOp);
 
 /** La conséquence d'une rangée d'une table de RENCONTRE (`nature: 'rencontre'`), une scène du groupe : la famille de scène.
  *  Celle de toute autre table se restreint à la famille du monde (`conseqDuMonde`, `formeDeLaNature`). */
@@ -39,16 +45,17 @@ export const mouvementDeVortexSchema = z.union([dir8Schema, enumNomme({ immobile
  *  MÉCANIQUE en grammaire (`Flow`, Test et choix compris) de la famille `conseq`, comme la rangée d'événement de mer
  *  (`sea-events.json`), jouée par `runFlow` sous le porteur que nomme le site qui tire la rangée (`jouerLaRangee`),
  *  `pourTous`, une fois l'intermède pour chacun de ses participants (`finishInterludeEvent`, LSS 41 l.41) ;
+ *  `conscience`, ce que la rangée change au travail de l'employé qui la tire (`conscienceSchema`) ;
  *  `maison`, la raison des valeurs que ses ops et sa conséquence posent là où le livre laisse la main au MJ (AGENTS.md
  *  règle 7). */
 function rangeeDeConsequence<C extends z.ZodType>(conseq: C) {
-  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), obstacle: obstacleDePoursuiteSchema.optional(), enGeole: evenementEnGeoleSchema.optional(), pourTous: z.literal(true).optional(), mouvement: mouvementDeVortexSchema.optional(), maison: maisonSchema.optional() };
+  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), obstacle: obstacleDePoursuiteSchema.optional(), enGeole: evenementEnGeoleSchema.optional(), pourTous: z.literal(true).optional(), mouvement: mouvementDeVortexSchema.optional(), conscience: conscienceSchema.optional(), maison: maisonSchema.optional() };
   const rangeeAdressee = proseAdressable(z.strictObject(champsDeRangee), { type: 'tables', exigeProse: false, porteurs: ['descRef'] }) as unknown as
     z.ZodObject<typeof champsDeRangee & ReturnType<typeof champsProse>, z.core.$strict>;
   return nommerChamps(rangeeAdressee.refine(({ ops }) => ops.length === 1 || !ops.some((op) => op.op === 'grantTrait' && op.choix), {
     path: ['ops'],
     message: 'L’octroi d’un Trait avec un choix est la seule opération de sa rangée.',
-  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, obstacle: { label: 'Obstacle de poursuite' }, enGeole: { label: 'En prison' }, pourTous: { label: 'Conséquence pour tous' }, mouvement: { label: 'Mouvement du vortex' }, maison: { label: 'Arbitrage maison' } });
+  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, obstacle: { label: 'Obstacle de poursuite' }, enGeole: { label: 'En prison' }, pourTous: { label: 'Conséquence pour tous' }, mouvement: { label: 'Mouvement du vortex' }, conscience: { label: 'Conscience professionnelle' }, maison: { label: 'Arbitrage maison' } });
 }
 
 /** La rangée d'une table de `tables.json` : sa conséquence dans la famille de scène, restreinte hors rencontre (`formeDeLaNature`). */
@@ -71,11 +78,33 @@ const sansOpDuGroupeAuxTablesRegionales = (entree: z.ZodType<unknown>) => entree
   });
 });
 
+/** Les champs d'une rangée d'une table d'accueil : sa plage, son nom, et ses Traits. GMB 33 l.27-31 */
+const CHAMPS_DE_L_ACCUEIL: ReadonlySet<string> = new Set(['id', 'label', 'min', 'max', 'ops', 'maison', 'desc', 'descRef']);
+
+/** Une table d'ACCUEIL (`nature: 'accueil'`) se lit par une valeur et ne porte que des Traits psychologiques envers le
+ *  porteur de l'effet, le visiteur ; hors d'elle, aucune rangée n'en porte. GMB 33 l.27-31 ; #7489 */
+const formeDeLAccueil = (entree: z.ZodType<unknown>) => entree.superRefine((valeur, ctx) => {
+  const table = valeur as { kind: string; nature?: string; borneHauteOuverte?: boolean; entries: readonly { ops: readonly GameOp[] }[] };
+  const accueil = table.nature === 'accueil';
+  if (accueil && table.kind !== 'parValeur') ctx.addIssue({ code: 'custom', path: ['kind'], message: 'Une table d’accueil se lit par une valeur : l’écart du visiteur.' });
+  if (accueil && !table.borneHauteOuverte) ctx.addIssue({ code: 'custom', path: ['borneHauteOuverte'], message: 'Une table d’accueil a sa dernière rangée ouverte : tout écart y a la sienne.' });
+  table.entries.forEach((r, i) => {
+    r.ops.forEach((o, j) => {
+      const envers = o.op === 'grantPsychTrait' ? o.envers : undefined;
+      if (accueil && envers !== 'porteur') ctx.addIssue({ code: 'custom', path: ['entries', i, 'ops', j], message: 'Une rangée d’accueil ne porte que des Traits psychologiques envers le porteur de l’effet (« grantPsychTrait », « envers » : « porteur »).' });
+      if (!accueil && envers !== undefined) ctx.addIssue({ code: 'custom', path: ['entries', i, 'ops', j, 'envers'], message: '« envers » n’appartient, dans une table, qu’à une table d’accueil (nature « accueil »).' });
+    });
+    if (accueil) for (const champ of Object.keys(r)) {
+      if (!CHAMPS_DE_L_ACCUEIL.has(champ)) ctx.addIssue({ code: 'custom', path: ['entries', i, champ], message: `« ${champ} » ne se joue pas dans une table d’accueil.` });
+    }
+  });
+});
+
 /** La nature d'une table (`nature`) : `rencontre`, une table de rencontre de voyage, ouvre son lieu (`lieu`) et sa catégorie
- *  (`categorie`), et la famille de scène de ses conséquences ; sans nature, ni l'un ni l'autre, et la famille du monde.
+ *  (`categorie`), et la famille de scène de ses conséquences ; toute autre, ni l'un ni l'autre, et la famille du monde.
  *  EDOC 08 l.182-233 ; LDB 51 l.208 ; CRB 076 l.183 ; Lustria 83 l.108, l.131 */
 const formeDeLaNature = (entree: z.ZodType<unknown>) => entree.superRefine((valeur, ctx) => {
-  const table = valeur as { nature?: 'rencontre'; lieu?: unknown; categorie?: unknown; entries: readonly { consequence?: unknown }[] };
+  const table = valeur as { nature?: string; lieu?: unknown; categorie?: unknown; entries: readonly { consequence?: unknown }[] };
   if (table.nature === 'rencontre') return;
   for (const champ of ['lieu', 'categorie'] as const) {
     if (table[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `« ${champ} » n’appartient qu’à une table de rencontre (nature « rencontre »).` });
@@ -87,8 +116,9 @@ const formeDeLaNature = (entree: z.ZodType<unknown>) => entree.superRefine((vale
   });
 });
 
-const couverture = couvertureDeclareeDuDe<TableTiree & { borneHauteOuverte?: boolean }>(
-  file, (table) => table.borneHauteOuverte ? 'ouverte' : 'fermee',
+const couverture = couvertureDeclareeDuDe<TableTiree & { borneHauteOuverte?: boolean; borneBasseOuverte?: boolean; tirageDuGroupe?: { modDesAmbitions?: { borne: number } } }>(
+  file, (table) => table.borneHauteOuverte ? 'ouverte' : 'fermee', 'de', (table) => table.borneBasseOuverte ? 'ouverte' : 'fermee',
+  (table) => table.tirageDuGroupe?.modDesAmbitions?.borne ?? 0,
 );
 
 /** Une table lue par une valeur de l'état (`kind: 'parValeur'`) couvre de 1 à sa dernière bande, ouverte quand elle le
@@ -108,25 +138,31 @@ const doc = document(
   // La table qu'elle remplace (`remplace`), quand sa Condition est vraie au lieu du groupe (`tableDuHeros`). Lustria 87 l.7 ; Lustria 86 l.5
   // La table qu'un héros peut tirer à la place (`auChoix`), quand sa Condition est vraie pour lui (`tablesOffertes`). ADE3 09 l.5
   // La nature `rencontre`, son lieu et sa catégorie (`formeDeLaNature`). EDOC 08 l.186 ; CRB 076 l.183 ; Lustria 83 l.131
+  // La nature `accueil` (`formeDeLAccueil`). GMB 33 l.27-31
   {
     kind: enumNomme({ tiree: 'Tirée au dé', parValeur: 'Lue par une valeur' }),
-    borneHauteOuverte: z.boolean().optional(), enjeu: catalogStakeSchema.optional(),
+    borneHauteOuverte: z.boolean().optional(), borneBasseOuverte: z.boolean().optional(), enjeu: catalogStakeSchema.optional(),
     remplace: remplacementDeTableSchema(refs('table', { min: 1, sousListe: 'tiree' }), conditionCondCtxSchema).optional(),
     auChoix: remplacementDeTableSchema(refs('table', { min: 1, sousListe: 'tiree' }), conditionCondCtxSchema).optional(),
-    /** Le trait du lieu du héros visé qui s'ajoute au dé du `tirageCommun`, le total borné aux rangées. DSLF 084 l.13-22 */
-    modDuLieu: enumNomme({ presenceDuGuet: 'La présence du Guet' }).optional(),
-    nature: enumNomme({ rencontre: 'Rencontre de voyage' }).optional(),
+    /** Le trait du lieu du héros visé qui s'ajoute au dé du `tirageCommun` ou de l'`expertTrouve`, le total borné aux rangées.
+     *  DSLF 084 l.13-22 ; LDB 23 l.118 */
+    modDuLieu: enumNomme({ presenceDuGuet: 'La présence du Guet', taille: 'La taille du lieu' }).optional(),
+    /** La table que le groupe tire une fois l'interlude, après les Événements de ses héros, quand `quand` est vrai au lieu du groupe ;
+     *  son dé, au solde des Ambitions de `modDesAmbitions.sortes` depuis le dernier interlude, dans sa `borne`. LSS 48 l.39-48 */
+    tirageDuGroupe: tirageDuGroupeSchema.optional(),
+    nature: enumNomme({ rencontre: 'Rencontre de voyage', accueil: 'Accueil selon le Statut' }).optional(),
     lieu: ref('milieu').optional(),
     categorie: enumNomme({ positives: 'Positives', fortuites: 'Fortuites', dangereuses: 'Dangereuses' }).optional(),
     deplacement: deplacementDuVortexSchema.optional(),
   },
   {
     kind: { label: 'Sorte', hint: 'Tirée au dé, qu’elle porte, ou lue par une valeur de la partie (un compteur), sans dé' },
-    borneHauteOuverte: { label: 'Borne haute ouverte' }, enjeu: { label: 'Enjeu du tirage', hint: 'Ce que le tirage de la table met en jeu, et la règle où il renvoie' },
+    borneHauteOuverte: { label: 'Borne haute ouverte' }, borneBasseOuverte: { label: 'Borne basse ouverte', hint: 'Un modificateur peut porter le total sous le dé' }, enjeu: { label: 'Enjeu du tirage', hint: 'Ce que le tirage de la table met en jeu, et la règle où il renvoie' },
     remplace: { label: 'Remplace', hint: 'Les tables d’intermède qu’elle remplace pour un héros, quand la condition est vraie au lieu du groupe' },
     auChoix: { label: 'Au choix', hint: 'Les tables d’intermède à la place desquelles un héros peut la tirer, quand la condition est vraie pour lui' },
     modDuLieu: { label: 'Modificateur du lieu', hint: 'Le trait du lieu où se tient le héros visé, ajouté au dé' },
-    nature: { label: 'Nature de la table', hint: 'Rencontre de voyage : une scène du groupe, tirée par une Étape ou un jour de trajet' },
+    tirageDuGroupe: { label: 'Tirage du groupe', hint: 'Tirée une fois l’intermède par le groupe, après les Événements des héros' },
+    nature: { label: 'Nature de la table', hint: 'Rencontre de voyage : une scène du groupe, tirée par une Étape ou un jour de trajet ; accueil : les Traits des gens d’un établissement envers un visiteur, selon l’écart des Statuts' },
     lieu: { label: 'Lieu', hint: 'Le milieu où la rencontre se tire ; vide, en tout lieu' },
     categorie: { label: 'Catégorie de rencontre', hint: 'La catégorie que tirent les Activités de l’Étape ; vide, tirée à chaque Étape' },
     deplacement: { label: 'Déplacement du vortex', hint: 'La distance de chaque déplacement et le Test qui en choisit la direction au lancement' },
@@ -139,9 +175,9 @@ const doc = document(
   {
     rangee,
     deDeTirage: true,
-    espace: { discriminant: 'kind', chargeParDiscriminant: { tiree: ['die'], parValeur: [] }, requisesParDiscriminant: { tiree: ['die'] } },
+    espace: { discriminant: ['kind', 'nature'], champDeCharge: 'kind', chargeParDiscriminant: { tiree: ['die'], parValeur: [] }, requisesParDiscriminant: { tiree: ['die'] } },
     // VDM 12 l.435.
-    affinerEntree: (entree) => formeDeLaNature(sansOpDuGroupeAuxTablesRegionales(couvertureParValeur(couverture(entree)))),
+    affinerEntree: (entree) => formeDeLAccueil(formeDeLaNature(sansOpDuGroupeAuxTablesRegionales(couvertureParValeur(couverture(entree))))),
   },
 );
 

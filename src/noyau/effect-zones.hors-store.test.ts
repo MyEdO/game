@@ -1,7 +1,7 @@
 /**
  * Zones d'effet AUTHORÉES (pièges/hasards posés dans l'éditeur). Réutilisent le runtime des zones de
  * Sort : `sceneZonesToBattle` convertit `Scene.effectZones` → `BattleZone` PERMANENTES (pas de TTL),
- * appliquées par `crossZones` (traversée) / `zonesRoundTick` (stationnement). `lancerLeCombat` les sème.
+ * appliquées par `priseDeLaTraversee` (traversée) / `prisesDuRound` (stationnement). `lancerLeCombat` les sème.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
@@ -14,13 +14,20 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Scene } from './monde/scene';
 import {
-  zoneAreaTiles, sceneZonesToBattle, decayZones, crossZones, barrierTilesFor, type BattleZone,
+  zoneAreaTiles,
+  sceneZonesToBattle,
+  decayZones,
+  barrierTilesFor,
+  type BattleZone,
 } from './monde/zones';
 import { occupied } from './monde/combatGeometry';
 import type { BattleState } from './etat';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { finDeRoundDesZones } from './monde/zones.testkit';
+import {
+  passerUnRoundDansLesZones,
+  traverserLesZones,
+} from './monde/zones.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -89,12 +96,12 @@ describe('runtime : un piège authoré frappe via le runtime des zones de Sort',
   ]);
   it('stationner dedans (perRound) : 8 − BE 3 = 5 Blessures', () => {
     const victim = mk({ id: 'v', pos: { x: 5, y: 5 } });
-    finDeRoundDesZones([trap as BattleZone], [victim], rng, idsDeTest);
+    passerUnRoundDansLesZones([trap as BattleZone], [victim], rng);
     expect(victim.wounds.current).toBe(7);
   });
   it('traverser (onCross) : Dégâts + État Empoisonné', () => {
     const victim = mk({ id: 'v2', pos: { x: 3, y: 5 } });
-    crossZones([trap as BattleZone], victim, [{ x: 4, y: 5 }, { x: 5, y: 5 }, { x: 6, y: 5 }], () => undefined, rng, idsDeTest);
+    traverserLesZones([trap as BattleZone], victim, [{ x: 4, y: 5 }, { x: 5, y: 5 }, { x: 6, y: 5 }], () => undefined, rng);
     expect(victim.wounds.current).toBe(7);
     expect(victim.conditions.some((c) => c.id === 'empoisonne')).toBe(true);
   });

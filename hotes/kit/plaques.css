@@ -62,6 +62,12 @@ button.plaque:is(.armee,[aria-pressed=true]):hover:not(:disabled)>div{color:var(
 .cartes.liste>.carte :is(.n,.c){-webkit-line-clamp:1}
 .cartes.liste>.carte.deux-lignes{height:44px}
 .cartes.liste>.carte.deux-lignes .c{-webkit-line-clamp:2}
+/* des cartes au long texte : chacune de la hauteur du sien, que rien ne coupe, son nom au-dessus */
+.cartes.liste.longues{padding:2px}
+.cartes.liste.longues>.carte{height:auto;min-height:38px}
+.cartes.liste.longues>.carte>div{padding-block:6px}
+.cartes.liste.longues>.carte .qui{display:block}
+.cartes.liste.longues>.carte .c{-webkit-line-clamp:none}
 /* la carte courte, à la hauteur d'une bande : son nom à gauche et la valeur qui décide à droite, sur une ligne */
 .plaque.carte.courte{height:26px}
 .plaque.carte.courte>div{gap:6px;padding:0 8px}
@@ -86,3 +92,8 @@ button.plaque:is(.armee,[aria-pressed=true]):hover:not(:disabled)>div{color:var(
 .plaque.carte.retrait.fermee .portrait>div{filter:saturate(.7) brightness(.82)}
 /* la carte funeste : son nom au sang */
 .plaque.carte.funeste .n{color:var(--braise-3)}
+/* sur une colonne, la plaque d'un panneau tient dans sa largeur, son libellé à la ligne */
+@media (max-width:899px){
+  .colonne-de-panneau .plaque:not(.carte){max-width:100%;height:auto}
+  .colonne-de-panneau .plaque:not(.carte)>div{white-space:normal;min-height:24px}
+}

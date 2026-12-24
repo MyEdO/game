@@ -9,7 +9,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermetureDuJet } from '../engine/journal';
 import type { ReglageDu } from './reglagesDuJet';
 import type { PendingCast, SortJoue } from './pendings';
-import { effectiveSpellOf } from './combatFlow';
+import { effectiveSpellOf, surincantationFermee } from './combatFlow';
 import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { choixDuLancement } from '../engine/spellRange';
@@ -20,7 +20,7 @@ import { castInfoIsPrayer, incantationCritique, issueDuJetDIncantation } from '.
 import { objetChargeDe } from '../engine/consumables';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { spellEffectOps, type Condition } from '../engine/flowCore';
-import { conjureFormOptions } from '../engine/conjuredWeapons';
+import { formesAuChoix, type FormeAuChoix } from '../engine/formesAuChoix';
 import { optionsDuLancement, type GroupeDuLancement } from '../engine/optionsDuLancement';
 import { spellHasOvercastTableRoll } from '../engine/overcast';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -57,10 +57,16 @@ const CAMPS_AU_CHOIX = [
   },
 ] satisfies readonly { id: 'allies' | 'ennemis'; affects: Condition }[];
 
-/** Camps proposés pour une Zone d'Effet. */
+/** RM 48 l.19 */
+const LANCEUR_AU_CHOIX = [
+  { id: 'sansLanceur', affects: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'soi' } } },
+  { id: 'tous', affects: undefined },
+] satisfies readonly { id: 'sansLanceur' | 'tous'; affects: Condition | undefined }[];
+
+/** Les choix de cibles que propose une Zone d'Effet (`choixDeCibles`). */
 export function choixDeCiblesDuSort(cible: SpellData['target']) {
   if (cible?.kind !== 'area' || !cible.choixDeCibles) return [];
-  return CAMPS_AU_CHOIX.map(({ id, affects }) => ({ id, label: t(`incantation.choixDeCibles.${id}`), affects }));
+  return (cible.choixDeCibles === 'camp' ? CAMPS_AU_CHOIX : LANCEUR_AU_CHOIX).map(({ id, affects }) => ({ id, label: t(`incantation.choixDeCibles.${id}`), affects }));
 }
 
 /** Options désignables de l'incantation en combat. */
@@ -126,7 +132,15 @@ export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaP
   const cat = catalogueDu(s);
   const sort = sortARegler(s.pendingCast, cat);
   const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
-  return sort && sort.inscription === undefined && lanceur ? optionsDuLancement(lanceur, sort, cat) : [];
+  return s.pendingCast && sort && sort.inscription === undefined && lanceur && !surincantationFermee(s.pendingCast, cat) ? optionsDuLancement(lanceur, sort, cat, s.pendingCast.formeChoisie) : [];
+}
+
+/** Les formes que le sort en attente laisse au choix de son lanceur (`formesAuChoix`). LDB 47 l.321 ; LDB 48 l.23 */
+export function formesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): FormeAuChoix[] {
+  const cat = catalogueDu(s);
+  const sort = s.pendingCast && entreeDe('spells', s.pendingCast.spellId, cat);
+  const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
+  return sort && lanceur ? formesAuChoix(sort, lanceur, cat) : [];
 }
 
 /** Les réglages de l'incantation qu'une offre ferme. */
@@ -150,9 +164,9 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
   const ops = spellEffectOps(effectiveSpellOf(pc, lanceur, cat)?.effects);
   const offert = {
     // LDB 46 l.26-32
-    effetCritique: () => !!jet && incantationCritique(jet, sort),
+    effetCritique: () => !!jet && incantationCritique(jet, sort, cat),
     // LDB 47
-    formeConjuree: () => ops.some((o) => o.op === 'grantWeapon' && o.chooseForm) && conjureFormOptions(lanceur, cat).length > 0,
+    formeConjuree: () => formesEnAttente(s).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,
     // VDM 09 l.311
     effetAuChoix: () => optionsDuSortEnAttente(s).length > 1,

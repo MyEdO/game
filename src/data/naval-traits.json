@@ -752,6 +752,14 @@
     "label": "Propulsion à vapeur",
     "icon": "feu/flamme",
     "kind": "amelioration",
+    "apporte": {
+      "propulsion": {
+        "id": "vapeur"
+      },
+      "m": {
+        "maritime": 4
+      }
+    },
     "install": {
       "installation": {
         "bands": [
@@ -1170,7 +1178,9 @@
       }
     ],
     "install": {
-      "milieu": "fluvial",
+      "voie": {
+        "id": "fluvial"
+      },
       "installation": {
         "per": "10m",
         "bands": [

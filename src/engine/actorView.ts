@@ -32,6 +32,7 @@ import { possesses, skillBaseValue } from './skills';
 import { sourcesDArmureA } from './armourBypass';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
+import { weaponIdentity } from './items';
 import { effetsAgissants } from './suspension';
 
 /** Pose le champ `cle` de la vue en PARESSEUX : `calcul` ne tourne qu'au premier accès, puis se mémoïse.
@@ -61,6 +62,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     cranDeTaille: cranDeTaille(c.size, cat),
     advantage: elanDe(c), camp: campOf(c),
     groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c.traits, cat),
+    armes: c.weapons.map(weaponIdentity),
     conditions: Object.fromEntries((c.conditions ?? []).map((x) => [x.id, x.value ?? 1])), capabilities: aggregateCapabilities(c, cat),
     ...(sortsDesEtats.length ? { sortsDesEtats: Object.fromEntries(sortsDesEtats) } : {}),
     ...(chaosDomain ? { chaosDomain } : {}),
@@ -70,6 +72,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     navire: estNavire(c, cat),
     personnageJoueur: estUnHeros(c),
     horsDeSonTerrain: c.offTerrain === true,
+    ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),
   };
   paresseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
@@ -86,8 +89,10 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
   paresseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
   paresseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
-  paresseux(vue, 'destin', () => c.fate ?? 0);
+  vue.blessuresCritiques = c.criticalWounds ?? 0;
+  if (c.initiative !== undefined) vue.initiativeDeCombat = c.initiative;
   if (c.details?.age !== undefined) vue.age = c.details.age;
+  if (c.fate !== undefined) vue.destin = c.fate;
   if (c.career) vue.statut = (devant) => actorStatus(c, cat, devant);
   return vue;
 }

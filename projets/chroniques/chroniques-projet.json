@@ -4,7 +4,7 @@
  "label": "Chroniques",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584",
+ "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 10 l.500), Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -88423,8 +88423,47 @@
      }
     ],
     "presenceDuGuet": 1,
+    "guet": {
+     "complet": 1000
+    },
     "controle": {
      "id": "controle-des-cargaisons"
+    },
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat-mercenaire-aguerri",
+       "nombre": 1800
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 1000
+      }
+     ],
+     "milice": [
+      {
+       "id": "garde-du-village",
+       "nombre": 26000
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -88600,15 +88639,28 @@
     "presences": [
      "armee-reguliere-du-reikland"
     ],
-    "compagnies": [
-     {
-      "label": "Garnison de la Tour noire",
-      "profil": "garnison",
-      "faction": {
-       "id": "armee-reguliere-du-reikland"
-      }
+    "tenant": {
+     "faction": {
+      "id": "royaumes-nains"
      }
-    ]
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "nain",
+       "nombre": 50
+      },
+      {
+       "id": "soldat",
+       "nombre": 50
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "nain"
+     }
+    }
    },
    {
     "id": "eilhart",
@@ -88655,7 +88707,46 @@
       "label": "Tableau d’annonces"
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 20
+    },
+    "tenant": {
+     "faction": {
+      "id": "maison-hardenburg"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 25
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 20
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 125
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    }
    },
    {
     "id": "wheburg",
@@ -88705,16 +88796,25 @@
     "presences": [
      "armee-reguliere-du-reikland"
     ],
-    "compagnies": [
-     {
-      "label": "Garnison de Wheburg",
-      "profil": "garnison",
-      "faction": {
-       "id": "armee-reguliere-du-reikland"
-      }
+    "presenceDuGuet": 0,
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
      }
-    ],
-    "presenceDuGuet": 0
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 50
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     }
+    }
    },
    {
     "id": "helmgart",
@@ -88767,16 +88867,25 @@
     "presences": [
      "armee-reguliere-du-reikland"
     ],
-    "compagnies": [
-     {
-      "label": "Garnison de Helmgart",
-      "profil": "garnison",
-      "faction": {
-       "id": "armee-reguliere-du-reikland"
-      }
+    "presenceDuGuet": 0,
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
      }
-    ],
-    "presenceDuGuet": 0
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 1000
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
+    }
    },
    {
     "id": "bogenhafen",
@@ -88838,7 +88947,38 @@
       }
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 70
+    },
+    "tenant": {
+     "faction": {
+      "id": "maison-saponatheim"
+     }
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 70
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 500
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Reiner Goertrin"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    }
    },
    {
     "id": "tahme",
@@ -88994,7 +89134,46 @@
       "label": "Tableau d’annonces"
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 20
+    },
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 25
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 20
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 100
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    }
    },
    {
     "id": "auerswald",
@@ -89053,7 +89232,47 @@
       "label": "Tableau d’annonces"
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 35
+    },
+    "tenant": {
+     "faction": {
+      "id": "maison-wallenstein"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 50
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 35
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 400
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Holst Belbmann"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    }
    },
    {
     "id": "ubersreik",
@@ -89153,7 +89372,48 @@
       }
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 50
+    },
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 40
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 50
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 500
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier",
+      "nom": "Erwin Blucher"
+     },
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Andréa Pfeffer"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    }
    },
    {
     "id": "stimmigen",
@@ -89274,7 +89534,46 @@
       }
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 60
+    },
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 20
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 60
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 150
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    }
    },
    {
     "id": "kemperbad",
@@ -89349,7 +89648,46 @@
       }
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 65
+    },
+    "tenant": {
+     "faction": {
+      "id": "conseil-de-kemperbad"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 20
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 65
+      }
+     ],
+     "milice": [
+      {
+       "id": "garde-du-village",
+       "nombre": 500
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
+    }
    },
    {
     "id": "nuln",
@@ -90489,7 +90827,38 @@
       }
      }
     ],
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "guet": {
+     "complet": 3
+    },
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 3
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 25
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     },
+     "milice": {
+      "id": "officier",
+      "nom": "Theocritus von Hayek"
+     }
+    }
    },
    {
     "id": "mackenstein",
@@ -90709,23 +91078,29 @@
     "presences": [
      "armee-reguliere-du-reikland"
     ],
-    "compagnies": [
-     {
-      "label": "Premier régiment de Saponatheim",
-      "profil": "garnison",
-      "faction": {
-       "id": "armee-reguliere-du-reikland"
-      }
-     },
-     {
-      "label": "Second régiment de Saponatheim",
-      "profil": "garnison",
-      "faction": {
-       "id": "armee-reguliere-du-reikland"
-      }
+    "presenceDuGuet": -1,
+    "tenant": {
+     "faction": {
+      "id": "maison-saponatheim"
      }
-    ],
-    "presenceDuGuet": -1
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat-mercenaire-aguerri",
+       "nombre": 50
+      },
+      {
+       "id": "soldat",
+       "nombre": 100
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
+    }
    },
    {
     "id": "chateau-drachenfels",
@@ -90791,7 +91166,25 @@
       "label": "Tableau d’annonces"
      }
     ],
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "tenant": {
+     "faction": {
+      "id": "armee-reguliere-du-reikland"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "jeune-recrue-soldats-mercenaires",
+       "nombre": 200
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
+    }
    },
    {
     "id": "chateau-wittgenstein",
@@ -91076,6 +91469,28 @@
      "faction": {
       "id": "royaumes-nains"
      }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "nain",
+       "nombre": 180
+      }
+     ],
+     "milice": [
+      {
+       "id": "nain",
+       "nombre": 2800
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "nain"
+     },
+     "milice": {
+      "id": "nain"
+     }
     }
    },
    {
@@ -91132,6 +91547,28 @@
     "tenant": {
      "faction": {
       "id": "royaumes-nains"
+     }
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "nain",
+       "nombre": 200
+      }
+     ],
+     "milice": [
+      {
+       "id": "nain",
+       "nombre": 3200
+      }
+     ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "nain"
+     },
+     "milice": {
+      "id": "nain"
      }
     }
    },
@@ -91853,7 +92290,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -91878,7 +92317,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -91903,7 +92344,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -91928,7 +92371,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -91953,7 +92398,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -91978,7 +92425,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92003,7 +92452,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92028,7 +92479,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92053,7 +92506,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92078,7 +92533,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92103,7 +92560,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92128,7 +92587,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92153,7 +92614,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92178,7 +92641,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92203,7 +92668,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92228,7 +92695,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92253,7 +92722,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92278,7 +92749,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92303,7 +92776,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92328,7 +92803,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92353,7 +92830,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92378,7 +92857,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92403,7 +92884,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92428,7 +92911,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92453,7 +92938,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92478,7 +92965,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92503,7 +92992,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92528,7 +93019,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92553,7 +93046,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92578,7 +93073,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92603,7 +93100,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92628,7 +93127,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92653,7 +93154,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92678,7 +93181,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92703,7 +93208,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92728,7 +93235,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92753,7 +93262,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92778,7 +93289,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92803,7 +93316,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92828,7 +93343,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92853,7 +93370,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
@@ -92878,7 +93397,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92903,7 +93424,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
@@ -92928,7 +93451,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"

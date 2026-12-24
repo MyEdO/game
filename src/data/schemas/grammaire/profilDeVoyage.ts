@@ -3,12 +3,13 @@
  * `ajoute` une quantité au nombre d'Étapes ou `divise` le total (arrondi inférieur, maison), dans l'ordre du profil
  * (`stageCount`). EDOC 08 l.25 ; Lustria 83 l.15
  *
- * Structures du domaine (`structureDuDomaine`) : le modificateur et ses deux effets, que seul le profil de voyage compose.
+ * Structures du domaine (`structureDuDomaine`) : le modificateur, ses deux effets et le dé de rencontre, que seul le
+ * profil de voyage compose.
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { conditionAuxKinds } from './campagne';
-import { formuleSansActeurSchema } from './valeurs';
+import { deDeTirageSchema, formuleSansActeurSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
 import type { Condition } from '../../../engine/flowCore';
 
@@ -26,3 +27,10 @@ export const modificateurDEtapesSchema = structureDuDomaine(nommerChamps(z.stric
     structureDuDomaine(nommerChamps(z.strictObject({ divise: z.int().positive() }), { divise: { label: 'diviseur' } }), DU_PROFIL),
   ]),
 }), { quand: { label: 'quand' }, effet: { label: 'effet' } }), DU_PROFIL);
+
+/** Le dé qui décide de la rencontre d'une Étape, qui en tire une au `seuil` et au-delà. LSS 37 l.5 */
+export const cadenceDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  die: deDeTirageSchema,
+  seuil: z.number().int().min(1),
+}).refine(({ die, seuil }) => seuil <= die.n * die.sides, { path: ['seuil'], message: 'le seuil dépasse la plus haute face du dé : aucune Étape ne tirerait de rencontre.' }),
+{ die: { label: 'dé' }, seuil: { label: 'rencontre à partir de' } }), DU_PROFIL);

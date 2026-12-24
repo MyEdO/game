@@ -18,7 +18,7 @@ import type { Money } from '../engine/money';
 import { ACTIVITIES, offertASonEdition } from '../data';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, jetSansEffet } from './cascade.testkit';
-import { confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { tableDIntermede, evenementDuJet, refusDeLActivite } from './verdictsDInterlude';
 
@@ -172,7 +172,7 @@ describe('l’expert connu : sans Activité au LDB, pour son Endeavour au CRB (L
 
   it('héros 4e qui connaît son expert : la consultation ne coûte aucune Activité ; héros 5e : une', () => {
     for (const [edition, cout] of [['4e', 0], ['5e', 1]] as const) {
-      const { banc } = intermede([{ ...heros('A', undefined, edition), expertConnu: true }], {}, 2);
+      const { banc } = intermede([{ ...heros('A', undefined, edition), expertConnu: expertDeTest() }], {}, 2);
       pratiquer(banc.getState, 'A', consulter(edition).id);
       expect(2 - banc.getState().interlude!.perHero.A.left, edition).toBe(cout);
     }

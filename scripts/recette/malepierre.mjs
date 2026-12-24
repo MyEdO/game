@@ -63,13 +63,13 @@ async function largeurDeLaVue(page, commande) {
 }
 
 async function fondation(page, clic) {
-  const membres = '.vue [data-entite][data-id^="heros/"]'
+  const membres = '.vue [data-element="entite"][data-id^="heros/"]'
   await largeurDeLaVue(page, '[data-geste="bataille"]')
-  await largeurDeLaVue(page, '.choix-du-chef [data-geste="composer"]')
+  await largeurDeLaVue(page, '.affiche-de-campagne [data-geste="composer"]')
   await clic('[data-geste="composer"]')
   assert.equal(await page.locator(membres).count(), MEMBRES_POUR_LIVRER)
   await page.setViewportSize({ width: 320, height: 568 })
-  await page.locator('.fondation [data-geste="bataille"]').click({ trial: true })
+  await page.locator('.affiche-de-campagne [data-geste="bataille"]').click({ trial: true })
   assert.equal(await page.locator('.pause').isVisible(), false)
   await clic('.vue [data-geste="menu"]')
   await clic('.pause [data-id="sauvegardes"]')
@@ -187,7 +187,25 @@ async function interlude(page, clic) {
     assert.equal(await page.locator('.interlude .lieu').evaluate((el) => el.scrollWidth - el.clientWidth), 0, 'débordement du lieu à ' + width)
   }
   await clic(avancer)
+  await page.getByText('perdues à la clôture').waitFor()
+  await clic(avancer)
   await page.locator('.etapes [data-geste="interlude"]').waitFor()
+}
+
+/** Au tour d'un héros, à la souris : la première case atteignable que le pointeur touche se presse, et l'actif y marche. */
+async function marcherALaSouris(page) {
+  const point = await page.evaluate(() => {
+    for (const c of document.querySelectorAll('.plateau .case.jouable[data-jeu]')) {
+      const r = c.getBoundingClientRect(), [x, y] = [r.x + r.width / 2, r.y + r.height / 2]
+      if (document.elementFromPoint(x, y) === c) return { x, y }
+    }
+    return null
+  })
+  assert.ok(point, 'aucune case atteignable sous le pointeur')
+  const ou = () => page.locator('.pion.actif').first().getAttribute('style')
+  const avant = await ou()
+  await page.mouse.click(point.x, point.y)
+  await page.waitForFunction((style) => document.querySelector('.pion.actif')?.getAttribute('style') !== style, avant)
 }
 
 // Le groupe laisse venir les adversaires jusqu'au premier jet de défense.
@@ -220,11 +238,18 @@ async function defenseEnPaysage(page, clic) {
   const jet = page.locator('.main #jet:has([data-element="jet"][data-id="defense/jet"])')
   // Un round commence par un choix collectif avant les tours individuels.
   const suite = page.locator(GESTE_ARME + ':enabled, .main [data-id="fin-de-tour"]:enabled').first()
+  let marche = false
   for (let n = 0; n < 60; n++) {
     await suite.waitFor()
     if (await jet.count()) break
+    if (!marche && await page.locator('.main [data-id="fin-de-tour"]:enabled').count()) {
+      await marcherALaSouris(page)
+      marche = true
+      await suite.waitFor()
+    }
     await suite.click()
   }
+  assert.ok(marche, 'aucun héros n’a pu marcher')
   await jet.waitFor()
   await page.setViewportSize({ width: 667, height: 320 })
   const geste = jet.locator('[data-zone="fenetre.gestes"] .plaque.armee:enabled').first()
@@ -235,7 +260,7 @@ async function defenseEnPaysage(page, clic) {
 }
 
 try {
-  await partie(1, (o) => leverLesCandidats(o, 9), fondation)
+  await partie(2, (o) => leverLesCandidats(o, 9), fondation)
   console.log('Fondation, sauvegarde manuelle, reprise, combat et retour à la bande vérifiés.')
   await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), echoppeALaSouris)
   console.log('Échoppes du bourg et répartition à la souris vérifiées.')

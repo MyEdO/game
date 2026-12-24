@@ -2,6 +2,7 @@ import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import type { PendingCleave } from './pendings';
 import { canTakeAction } from '../engine/conditions';
+import { casesParcourues } from './mount';
 import { passiveMods } from '../engine/trauma';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -10,7 +11,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 // (`actionRegistry`), franchie par la plaque de sortie de la console COMME par la touche ; l'armement
 // vit dans le combat (`battle.endTurnArmed`), donc il est répliqué et il se LIT à l'écran.
 /**
- * EMPREINTE de l'économie du tour EN COURS : Round, rang du tour, Mouvement dépensé, Action prise, Actions de plus prises.
+ * EMPREINTE de l'économie du tour EN COURS : Round, rang du tour, cases parcourues, Action prise, Actions de plus prises.
  * Support de l'armement du garde-fou de fin de tour (ci-dessous) : tout geste qui touche à l'économie
  * (un pas, l'Action, l'annulation d'un déplacement, le passage au combattant suivant) change
  * l'empreinte — l'armement devient caduc PAR CONSTRUCTION, sans remise à zéro dispersée à chaque site.
@@ -18,7 +19,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
  * déjà vue et désarme donc explicitement (`combatSlice.ts`, `endTurnArmed: undefined`).
  */
 export function turnEconomyStamp(b: BattleState): string {
-  return `${b.round}|${b.turn}|${b.movementUsed}|${b.acted ? 1 : 0}|${b.actionsDePlus ?? 0}`;
+  return `${b.round}|${b.turn}|${casesParcourues(b)}|${b.acted ? 1 : 0}|${b.actionsDePlus ?? 0}`;
 }
 
 /** L'Action est-elle PRISE pour le tour ? — `battle.acted`, sauf sous une chaîne de balayage qui porte

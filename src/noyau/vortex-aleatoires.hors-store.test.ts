@@ -6,9 +6,8 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
-import { advanceTurn, applyCast, castZoneSpell, crochetDePoussee, runEnemyAI, toucherLesCouverts } from './combatFlow';
-import { applyZoneCrossings, displaceSmaller } from './combatPlacement';
-import { runHitModifiers } from './combat/hitModifiers';
+import { advanceTurn, applyCast, castZoneSpell, crochetDePoussee, poserLeRecul, runEnemyAI, toucherLesCouverts } from './combatFlow';
+import { applyZoneCrossings, displaceSmaller, reculPerturbant } from './combatPlacement';
 import { fireRoundStartTriggers } from './combat/roundHooks';
 import { catalogueDuDestin } from './destin.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -71,6 +70,11 @@ function lancer(banc: Banc, sort: string, drDOption = 0, effet?: string): void {
   expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
   if (drDOption) jeu().jetRegler('incantation', 'surincantationOption', drDOption);
   jeu().jetValider('incantation');
+  const suite = jeu().pendingCascade;
+  if (suite?.participants[suite.cursor].kind === 'dureeDuSort') { // VDM 05 l.302
+    avanceEtapeCascade(jeu);
+    jeu().jetValider('incantation');
+  }
 }
 
 /** Les dés du vortex : son Test (05 réussi, 95 raté), le Tableau de mouvements, les mètres ; les autres sont lancés, Test raté. */
@@ -632,13 +636,9 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.491 ; VDM 09 l.
   });
 
   it('au recul d’une arme Perturbante, il est touché (LDB 62 l.272-274)', () => {
-    const { banc, lu } = pose(CENDRE, 0, ennemi('recule', 18, 14, { wounds: blessuresDeBase(60) }), { ...heros('frappeur', 18, 15), modeDeTouche: 'repousse' } as Combatant, ennemi('loin', 2, 22));
-    runHitModifiers({
-      get: banc.getState, set: banc.setState, attacker: lu('frappeur'), target: lu('recule'), attaque: 'melee', differe: false,
-      weapon: { id: 'fleau', label: 'Fléau', type: 'melee', damage: 0, qualities: [{ id: 'perturbante' }] } as never,
-      res: { hit: true, attackerRoll: 1, netSL: 6, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 3, damage: 3, issue: { id: 'touche' } } as never,
-      encaisse: () => {}, ouvrirSauvegarde: () => {}, ouvrirAbsorption: () => {}, ouvrirLeDestin: () => {},
-    });
+    const { banc, lu } = pose(CENDRE, 0, ennemi('recule', 18, 14, { wounds: blessuresDeBase(60) }), heros('frappeur', 18, 15), ennemi('loin', 2, 22));
+    const recul = reculPerturbant(banc.getState(), lu('frappeur'), lu('recule'), 6, banc.getState().catalogue);
+    poserLeRecul(banc.getState, banc.setState, lu('recule'), recul!, 'repousse');
     expect(lu('recule').pos).toMatchObject({ x: 18, y: 11 });
     expect(perdu(lu('recule'))).toBe(6);
   });
@@ -764,7 +764,7 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.30
     expect(lu('statufie').activeEffects?.some((e) => e.noBreath)).toBe(true);
     expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
     lu('statufie').loseNextAction = lu('statufie').loseNextMovement = undefined;
-    fireRoundStartTriggers(banc.getState, banc.setState, banc.getState().battle!, () => {});
+    fireRoundStartTriggers(banc.getState, banc.setState, () => {});
     expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
   });
 

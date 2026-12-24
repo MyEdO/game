@@ -155,7 +155,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
         banc.getState().jetLancer('incantation');
         vi.restoreAllMocks();
         const avant = banc.getState().pendingCast!.result!;
-        applyCounterspellOutcome(banc.getState, banc.setState, contre, { dispelled: false, casterNetSL: avant.sl - 2, counter: {} as never, log: entreeDeRefus({ motif: 'horsDesPlaces' }) });
+        applyCounterspellOutcome(banc.getState, banc.setState, contre, { dispelled: false, drDuSort: avant.sl - 2, counter: {} as never, log: entreeDeRefus({ motif: 'horsDesPlaces' }) });
         return [avant.sl, banc.getState().pendingCast!.result!.sl];
       };
       const [[a, b], [c, d]] = [apres(null), apres(vent('violente-tempete'))];

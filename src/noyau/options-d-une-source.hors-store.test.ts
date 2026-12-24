@@ -25,7 +25,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { meilleureOption } from './monde/aiSpellValue';
 import { optionsAdmises } from './combat/flowEval';
-import { optionsDuSortEnAttente } from './reglagesDIncantation';
+import { formesEnAttente, optionsDuSortEnAttente } from './reglagesDIncantation';
 
 const CAT = catalogueDuProcessus();
 const sort = (id: string) => entreeDe('spells', id, CAT)!;
@@ -43,9 +43,9 @@ function auCombat(cibleEn: Partial<Combatant> = {}) {
   banc.setState({ mode: 'battle', scene: { ...emptyScene('source'), metresPerTile: 2 }, battle, party: [lanceur, cible].filter((c) => c.kind === 'heros'), net: { ...banc.getState().net, gmSeat: 0 } });
   const qui = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   const etape = () => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]; };
-  const jouer = (id: string, sur: string, option?: string, drDOption = 0) => {
+  const jouer = (id: string, sur: string, option?: string, drDOption = 0, formeChoisie?: string) => {
     const spell = effectiveSpellOf({ spellId: id, ...(option ? { effetAuChoix: option } : {}) }, qui('l'), CAT)!;
-    runCombatFlow({ get: banc.getState, set: banc.setState, target: qui(sur), caster: qui('l'), label: spell.label, opsCtx: { defaultDurationRounds: 4, drDOption, drDIncantation: drDOption, source: { kind: 'sort', id }, sourceSpellId: id } }, spell.effects as Flow);
+    runCombatFlow({ get: banc.getState, set: banc.setState, target: qui(sur), caster: qui('l'), label: spell.label, opsCtx: { defaultDurationRounds: 4, drDOption, drDIncantation: drDOption, ...(formeChoisie ? { formeChoisie } : {}), source: { kind: 'sort', id }, sourceSpellId: id } }, spell.effects as Flow);
   };
   const lancer = (id: string, sur = 'l') => {
     banc.setState({ pendingCast: null });
@@ -66,21 +66,28 @@ const armer = (...qualities: ItemInstance['qualities']): Partial<Combatant> => {
 
 describe('Le choix se fait au lancer, une fois', () => {
   it('Forme bestiale : une forme par Bête du Reikland, et le lanceur prend celle qu’il retient', () => {
-    const { lancer, jouer, qui } = auCombat();
-    const formes = lancer('forme-bestiale');
-    expect(formes.map((o) => o.id)).toEqual(['araignee-geante', 'cheval', 'chien', 'loup', 'ours', 'pigeon', 'rat-geant', 'sanglier', 'serpent'].map((id) => `forme/${id}`));
-    expect(formes[3].label).toBe('Forme : Loup');
-    jouer('forme-bestiale', 'l', 'forme/loup');
+    const { banc, lancer, jouer, qui } = auCombat();
+    lancer('forme-bestiale');
+    expect(formesEnAttente(banc.getState()).map((f) => f.id).sort()).toEqual(['araignee-geante', 'cheval', 'chien', 'loup', 'ours', 'pigeon', 'rat-geant', 'sanglier', 'serpent']);
+    jouer('forme-bestiale', 'l', undefined, 0, 'loup');
     expect(effectiveChar(qui('l'), 'force', CAT)).toBe(entreeDe('creatures', 'loup', CAT)!.char.force);
   });
 
-  it('Forme bestiale : le réglage de la fenêtre retient l’option déployée et refuse une forme qu’il n’offre pas', () => {
+  it('Forme bestiale : le réglage de la fenêtre retient la forme et refuse celle qu’il n’offre pas', () => {
     const { banc, lancer } = auCombat();
     lancer('forme-bestiale');
-    banc.getState().jetRegler('incantation', 'effetAuChoix', 'forme/cheval');
-    expect(banc.getState().pendingCast?.effetAuChoix).toBe('forme/cheval');
-    banc.getState().jetRegler('incantation', 'effetAuChoix', 'forme/griffon');
-    expect(banc.getState().pendingCast?.effetAuChoix).toBe('forme/cheval');
+    banc.getState().jetRegler('incantation', 'formeConjuree', 'cheval');
+    expect(banc.getState().pendingCast?.formeChoisie).toBe('cheval');
+    banc.getState().jetRegler('incantation', 'formeConjuree', 'griffon');
+    expect(banc.getState().pendingCast?.formeChoisie).toBe('cheval');
+  });
+
+  it('Transformation de Kadon : l’une des bêtes citées pour le lanceur', () => {
+    const { banc, lancer, jouer, qui } = auCombat();
+    lancer('transformation-de-kadon');
+    expect(formesEnAttente(banc.getState())).toHaveLength(5);
+    jouer('transformation-de-kadon', 'l', undefined, 0, 'griffon');
+    expect(effectiveChar(qui('l'), 'force', CAT)).toBe(entreeDe('creatures', 'griffon', CAT)!.char.force);
   });
 
   it('Méthode essai-erreur : les Compétences de base et celles de la cible ; à +2 DR, la relance de la retenue', () => {
@@ -146,14 +153,6 @@ describe('Le choix se fait par cible', () => {
     expect(effectiveChar(qui('l'), 'agilite', CAT)).toBe(avant + 10);
   });
 
-  it('Transformation de Kadon : l’une des bêtes citées pour le lanceur', () => {
-    const { jouer, choisir, etape, qui } = auCombat();
-    jouer('transformation-de-kadon', 'l');
-    expect(etape()?.options).toHaveLength(5);
-    choisir('griffon');
-    expect(effectiveChar(qui('l'), 'force', CAT)).toBe(entreeDe('creatures', 'griffon', CAT)!.char.force);
-  });
-
   it.each([['rapide', 'rapide'], ['peur', 'peur']])('Allié de Wyssan : le Trait %s', (cle, trait) => {
     const { jouer, choisir, etape, qui } = auCombat(BESTIAL);
     jouer('allie-de-wyssan', 'c');
@@ -210,18 +209,18 @@ describe('La grammaire et l’IA', () => {
   const effet = (op: object): object => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
   const choix = (...options: object[]): object => ({ kind: 'choix', invite: 'Choisir', options });
   const refus = (schema: Parameters<typeof parserSousCatalogue>[0], v: object): string[] => parserSousCatalogue(schema, v, CAT).error?.issues.map((i) => i.message) ?? [];
-  const FORMES = { de: 'creatures', book: 'livre-de-base', ch: '78' };
-  const MORPHE = effet({ op: 'polymorph', creature: { id: '$arg' } });
+  const ATOUTS = { de: 'atouts', subType: 'objet' };
+  const ENCHANTE = effet({ op: 'augmentWeapon', addQualities: ['$arg'] });
 
   it('une seule option suffit si elle a une source ; un Défaut ne peut pas être la dernière', () => {
-    expect(refus(flowSchema, choix({ id: 'a', label: 'A', parmi: FORMES, flow: MORPHE }))).toEqual([]);
+    expect(refus(flowSchema, choix({ id: 'a', label: 'A', parmi: ATOUTS, flow: ENCHANTE }))).toEqual([]);
     expect(refus(flowSchema, choix({ id: 'a', label: 'A' }))).toHaveLength(1);
     expect(refus(flowSchema, choix({ id: 'a', label: 'A' }, { id: 'b', label: 'B', parmi: { de: 'defauts', subType: 'arme' } }))).toHaveLength(1);
   });
 
   it('un Sort n’écrit une valeur au choix que sous une source', () => {
-    expect(refus(effetsDeSortSchema, choix({ id: 'a', label: 'A', parmi: FORMES, flow: MORPHE }))).toEqual([]);
-    expect(refus(effetsDeSortSchema, MORPHE)).toHaveLength(1);
+    expect(refus(effetsDeSortSchema, choix({ id: 'a', label: 'A', parmi: ATOUTS, flow: ENCHANTE }))).toEqual([]);
+    expect(refus(effetsDeSortSchema, ENCHANTE)).toHaveLength(1);
     expect(refus(effetsDeSortSchema, effet({ op: 'grantTalent', talent: { id: 'sans-peur', choix: true } }))).toHaveLength(1);
     const siTalent = { kind: 'si', condition: { kind: 'has', who: 'caster', what: 'talent', ref: { id: 'bon-marcheur', choix: true } }, alors: effet({ op: 'moveMod', mod: 1 }) };
     expect(refus(effetsDeSortSchema, siTalent)).toHaveLength(1);
@@ -236,14 +235,14 @@ describe('La grammaire et l’IA', () => {
 
   it('l’IA prend la meilleure entrée de la source', () => {
     const { qui } = auCombat(armer());
-    const e = sort('forme-bestiale').effects;
+    const e = sort('forge-de-chamon').effects;
     const options = optionsAdmises(e?.kind === 'choix' ? e.options : [], qui('l'), qui('l'), CAT);
     expect(options.map((o) => o.id)).toContain(meilleureOption(qui('l'), options, (o) => o.flow, [qui('l')], { refEnemy: null, horizon: 3, catalogue: CAT }).id);
   });
 
   it('le Codex dit la source « au choix », jamais son gabarit', () => {
     for (const s of collectionDuCatalogue('spells', CAT)) expect(JSON.stringify(spellFlowSection(s.effects as Flow, [])) ?? '', s.id).not.toContain('$arg');
-    expect(JSON.stringify(spellFlowSection(sort('forme-bestiale').effects as Flow, []))).toContain('Forme : au choix');
+    expect(JSON.stringify(spellFlowSection(sort('traversee-rapide').effects as Flow, []))).toContain('Terrain : au choix');
   });
 
   it('une feuille de scène sans `on` vise le groupe, et le refus nomme les cibles du vocabulaire', () => {

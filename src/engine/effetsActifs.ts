@@ -13,6 +13,9 @@ export const EFFET_DU_RABAIS_D_INTERMEDE = 'rabais-d-intermede';
 /** L'adversaire battu par un Battement. CRB 021 l.63 */
 export const EFFET_BATTU = 'battue';
 
+/** L'animal que Bête indomptée fait fuir. VDM 11 l.267 */
+export const EFFET_BETE_EN_FUITE = 'bete-en-fuite';
+
 /** L'adversaire distrait par un Distraire. LDB 10 l.364 ; CRB 021 l.199 */
 export const EFFET_DISTRAIT = 'distrait';
 

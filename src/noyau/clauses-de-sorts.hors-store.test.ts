@@ -5,11 +5,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { echoirLesEffets, echuAHorloge } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
 import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
-import { amputationCombatPenalty, consolidateAmputations, traumaDodgePenalty } from '../engine/trauma';
+import { amputationCombatPenalty, consolidateAmputations, skillModSum } from '../engine/trauma';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { spellActionValue } from './monde/aiSpellValue';
@@ -80,7 +79,7 @@ function fletrir(effet: string) {
 }
 const mesure = (c: Combatant) => ({
   main: amputationCombatPenalty(c, arme('main')), secondaire: amputationCombatPenalty(c, arme('secondaire')), deuxMains: amputationCombatPenalty(c, arme('main', 2)),
-  esquive: traumaDodgePenalty(c, CAT), mouvement: effectiveMovement(c),
+  esquive: skillModSum(c, { id: 'esquive' }, undefined, CAT), mouvement: effectiveMovement(c),
 });
 const INDEMNE = mesure(pose('c', 'ennemi', 3));
 const DEMI = { ...INDEMNE, esquive: -20, mouvement: Math.floor(INDEMNE.mouvement / 2) };
@@ -104,8 +103,8 @@ describe('Membre flétri', () => {
     expect([mesure(c), c.traumas]).toEqual([INDEMNE, []]);
   });
 
-  const engourdir = (c: Combatant, loc: HitLocation, minutes: number, op: Partial<GameOp> = { temporary: true } as Partial<GameOp>) =>
-    applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc, ...op } as GameOp], { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null, catalogue: CAT, defaultUntilTime: minutes });
+  const engourdir = (c: Combatant, loc: HitLocation, minutes: number, op: Partial<GameOp> = { passagere: true } as Partial<GameOp>) =>
+    applyOps(c, [{ op: 'amputer', sequels: ['main-bras-ampute'], loc, ...op } as GameOp], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, defaultUntilTime: minutes });
 
   it('deux lancers sur le même bras ne se cumulent pas, et le dernier échu rend le membre', () => {
     const c = pose('c', 'ennemi', 1);
@@ -130,7 +129,7 @@ describe('Membre flétri', () => {
   it('une jambe engourdie ne coûte aucune Caractéristique de base au Livre de base 5e', () => {
     const c = pose('c', 'ennemi', 1);
     const avant = structuredClone(c.characteristics);
-    applyOps(c, [{ op: 'amputer', sequels: ['membre-inferieur-ampute'], loc: 'jambeG', temporary: true }], { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null, catalogue: CAT, critiqueId: 'k', defaultUntilTime: 5 });
+    applyOps(c, [{ op: 'amputer', sequels: ['membre-inferieur-ampute'], loc: 'jambeG', passagere: true }], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, critiqueId: 'k', defaultUntilTime: 5 });
     expect(c.traumas?.[0]).toMatchObject({ crb: true, atteinte: 'pied' });
     consolidateAmputations(c, CAT);
     expect(c.characteristics).toEqual(avant);

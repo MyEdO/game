@@ -8,15 +8,13 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { distanceEntre } from '../../engine/grid';
 import { echelleDe } from '../../geometry/grid';
 import type { RaisonDuRefus } from '../../engine/journal';
-import { nomDe } from '../../engine/nom';
 import { isFrenzied } from '../../engine/psychology';
 import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
-import { refusDuMouvement } from '../mount';
 import { memeNiveau } from '../monde/espaceDeLaScene';
 import { footprintN, footprintTiles, porteeDuContact } from '../monde/footprint';
 import { isMerScene, rectJouable, type Scene } from '../monde/scene';
-import { refusDeFuirSousEffet, refusDeLaMontureEmportee, refusDuBinome } from '../refusDuTour';
+import { refusDeFuirSousEffet, refusDeMarcher, refusDuBinome } from '../refusDuTour';
 import { adversairesEngages } from './surnombre';
 
 /** Le plateau se quitte-t-il à pied ? La mer n'a pas d'issue. */
@@ -45,6 +43,5 @@ export function refusDeQuitterLeCombat({ scene, battle, active }: { scene: Scene
   if (battle.occasion?.proie === active.id || (battle.accules?.ids.includes(active.id) && battle.round <= battle.accules.jusqua)) return { motif: 'accule' };
   if (adversairesEngages({ battle, active }, cat).length) return { motif: 'alreadyEngaged' };
   if (!plateauAQuitter(scene) || !surUneIssue(scene, active, cat)) return { motif: 'horsDIssue' };
-  const mouvement = refusDuMouvement(battle, active, echelleDe(scene));
-  return refusDeFuirSousEffet(active) ?? refusDuBinome(scene, battle, active, cat) ?? refusDeLaMontureEmportee(battle, active, cat) ?? (mouvement && { motif: mouvement, qui: nomDe(active) });
+  return refusDeFuirSousEffet(active) ?? refusDuBinome(scene, battle, active, cat) ?? refusDeMarcher(scene, battle, active, cat);
 }

@@ -4,7 +4,7 @@
  */
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
-import type { DescRef } from '../grammaire/valeurs';
+import type { DescRef, SourceRef } from '../grammaire/valeurs';
 import { jugerSousCatalogue } from './references';
 import { bibliothequeDe, composer, type Catalogue, type Composition } from './catalogue';
 
@@ -40,6 +40,26 @@ export const AUX_ARMES_DE_TEST = {
   'books.json': [{ id: 'aux-armes', type: 'books', label: 'Supplément de test', abbr: 'AA', language: null, folder: null }],
 } satisfies LivreDeTest;
 
+const SOURCE_DE_NAVIRE = { book: 'mer-des-griffes', page: 1 } as const;
+const decorDeVoie = { relief: [], avant: [] };
+
+/** Les propulsions, les voies et leurs tables de coque que lit tout navire ou véhicule d'un catalogue privé. */
+export const NAVIGATION_DE_TEST = {
+  'propulsions.json': [
+    { id: 'voile', type: 'propulsions', label: 'Voile', source: SOURCE_DE_NAVIRE, competence: { id: 'voile' }, vent: 'voiles', colonne: 'voile', localisations: ['greement'], forcerLeRythme: [{ bonusM: 1, difficulty: 'tresDifficile' }], periodeDeTravail: 8 },
+    { id: 'avirons', type: 'propulsions', label: 'Avirons', source: SOURCE_DE_NAVIRE, competence: { id: 'ramer' }, vent: 'autres', colonne: 'avirons', localisations: ['avirons'], forcerLeRythme: [{ bonusM: 1, difficulty: 'difficile' }, { bonusM: 2, difficulty: 'tresDifficile' }], periodeDeTravail: 2 },
+  ],
+  'tables-de-coque.json': [
+    { id: 'navire', type: 'tables-de-coque', label: 'Navire', source: SOURCE_DE_NAVIRE, critiqueAZero: 'toutCoup' },
+    { id: 'navire-fluvial', type: 'tables-de-coque', label: 'Navire fluvial', source: SOURCE_DE_NAVIRE, critiqueAZero: 'toutCoup' },
+  ],
+  'voies-de-deplacement.json': [
+    { id: 'terrestre', type: 'voies-de-deplacement', label: 'Terrestre', source: SOURCE_DE_NAVIRE, procedure: 'route', decor: decorDeVoie },
+    { id: 'fluvial', type: 'voies-de-deplacement', label: 'Fluviale', source: SOURCE_DE_NAVIRE, procedure: 'fleuve', tableDeCoque: { id: 'navire-fluvial' }, decor: { ...decorDeVoie, equipage: 'barge' } },
+    { id: 'maritime', type: 'voies-de-deplacement', label: 'Maritime', source: SOURCE_DE_NAVIRE, procedure: 'mer', tableDeCoque: { id: 'navire' }, decor: { ...decorDeVoie, equipage: 'navire' } },
+  ],
+} satisfies LivreDeTest;
+
 /** Les règles optionnelles que tout jet, tout dégât et toute vue lisent (`rule`, `regle`) : un livre dont la suite joue un
  *  flux les déclare. */
 export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
@@ -67,6 +87,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Combat', kind: 'flag', default: false, coeur: '5e' },
   { type: 'reglesOptionnelles', id: 'combat-aa-avantage-groupe', label: 'Avantage de groupe (Aux Armes)', ref: 'AA 11 l.3-100',
     group: 'Combat', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'couvert-silhouette-seuil', label: 'Seuil du couvert par la silhouette', ref: 'LDB 14 l.72-86',
+    group: 'Combat', kind: 'param', default: 5, min: 1, max: 9 },
   { type: 'reglesOptionnelles', id: 'eclairage-seuil-de-vue', label: 'Seuil d’éclairement de la vue', ref: 'LDB 74 l.58',
     group: 'Combat', kind: 'param', default: 0.18, min: 0, max: 1 },
   { type: 'reglesOptionnelles', id: 'eclairage-seuil-pleine-lumiere', label: 'Seuil de pleine lumière', ref: 'CRB 036 l.160',
@@ -103,6 +125,48 @@ export const REGLES_DE_FAIM_ET_SOIF: NonNullable<LivreDeTest['regles.json']> = [
     penaliteDEchec: 'caracteristiques', chuteSansCritique: false, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', valeur: -10, famille: 'jet' }],
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 }, penaliteDEchec: 'desavantage', chuteSansCritique: true,
       rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', dr: -1, famille: 'jet' }] }] },
+];
+
+const PALIERS_DE_SURINCANTATION = [[1, 1, 1, 2, 1, 1], [2, 1, 2, 2, 1, 2], [3, 1, 3, 2, 2, 2], [5, 2, 4, 3, 2, 2], [8, 2, 5, 3, 2, 3], [13, 2, 6, 3, 2, 3]] as const;
+const tableDeSurincantation = (id: string, source: SourceRef, dernierPalier: number): NonNullable<LivreDeTest['surincantation.json']>[number] => ({
+  id, type: 'surincantation', label: `Table ${id}`, source,
+  entries: [...PALIERS_DE_SURINCANTATION, [dernierPalier, 3, 7, 4, 3, 3]].map(([seuil, targets, damage, range, zone, duration]) =>
+    ({ id: `dr-${seuil}`, label: `${seuil} DR`, seuil, targets, damage, range, zone, duration })),
+});
+
+/** Les tables de Surincantation que nomme `REGLES_DE_MAGIE`. VDM 02 l.205-215 ; CRB 070 l.81-91 */
+export const TABLES_DE_SURINCANTATION: NonNullable<LivreDeTest['surincantation.json']> = [
+  tableDeSurincantation('surincantation', { book: 'vents-de-la-magie', page: 23 }, 21),
+  tableDeSurincantation('surincantation-crb', { book: 'core-rulebook-5e', page: 236 }, 18),
+];
+
+const AU_GRIMOIRE = { source: { book: 'vents-de-la-magie', page: 164 }, desc: 'NI de fixture.' } as const;
+const SOUS_VDM = { rule: 'magie-vdm-incantation' } as const;
+const DE_VDM = { book: 'vents-de-la-magie', page: 20 } as const;
+const DU_CRB = { book: 'core-rulebook-5e', page: 235 } as const;
+
+/** L'incantation, la Surincantation, la Focalisation et la dissipation que lit tout lancer
+ *  (`politiqueDIncantation`, `overcast.ts`) : un livre dont la suite incante les déclare, avec `TABLES_DE_SURINCANTATION`.
+ *  LDB 46-47 ; VDM 02 ; CRB 070 */
+export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
+  { id: 'incantation', type: 'regles', label: "Test d'Incantation", desc: 'Incantation de fixture.', source: { book: 'livre-de-base', page: 234 },
+    puissanceTotale: 'lance', forceIneluctableExigeLeNi: true, magieMineureSimple: false, composant: { partDuNi: 1 }, malepierreEpuisable: false,
+    drApresContreSort: 'net', grimoireSurincante: true, influenceCorruptrice: 'unitesA8',
+    niDuGrimoire: [{ ...AU_GRIMOIRE, multiply: 2, scope: { kinds: ['sort'] } }, { ...AU_GRIMOIRE, multiply: 4, scope: { kinds: ['rituel'] } }],
+    variants: [
+      { when: SOUS_VDM, source: DE_VDM, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, malepierreEpuisable: true, influenceCorruptrice: 'testRate' },
+      { when: { coeur: '5e' }, source: DU_CRB, puissanceTotale: 'lanceEtDizaines', forceIneluctableExigeLeNi: false, magieMineureSimple: true, composant: { prixSansNi: 10, partDuNi: 0.5 },
+        malepierreEpuisable: true, drApresContreSort: 'incantation', niDuGrimoire: [], grimoireSurincante: false, influenceCorruptrice: 'tableRelevee' },
+    ] },
+  { id: 'surincantation', type: 'regles', label: 'Surincantation', desc: 'Surincantation de fixture.', source: { book: 'livre-de-base', page: 238 },
+    variants: [
+      { when: SOUS_VDM, source: DE_VDM, table: { id: 'surincantation' } },
+      { when: { coeur: '5e' }, source: DU_CRB, table: { id: 'surincantation-crb' }, plafond: { sum: [{ bonusOf: 'intelligence' }, { bonusOf: 'force-mentale' }] } },
+    ] },
+  { id: 'focalisation-etendue', type: 'regles', label: 'Focalisation', desc: 'Focalisation de fixture.', source: { book: 'livre-de-base', page: 237 }, reserve: 'parSort',
+    variants: [{ when: SOUS_VDM, source: DE_VDM, reserve: 'parVentAuNi' }, { when: { coeur: '5e' }, source: DU_CRB, reserve: 'parVentAuDr', perteDeFocalisation: { de: { n: 1, sides: 10 }, modParDR: 10 } }] },
+  { id: 'dissipation', type: 'regles', label: 'Dissipation', desc: 'Dissipation de fixture.', source: { book: 'livre-de-base', page: 237 }, drDeSonPropreSort: 0,
+    variants: [{ when: SOUS_VDM, source: DE_VDM, drDeSonPropreSort: 1 }, { when: { coeur: '5e' }, source: DU_CRB, drDeSonPropreSort: 1 }] },
 ];
 
 /** Portée qu'aucun objet n'ouvre (`ouvrirPortees`) : sa feuille admet un id absent du registre sans le juger. */

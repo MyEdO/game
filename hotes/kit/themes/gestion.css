@@ -4,22 +4,11 @@ main[data-theme="gestion"] .gestes { display: flex; flex-wrap: wrap; gap: 8px; }
 main[data-theme="gestion"] .refus { flex-basis: 100%; }
 main[data-theme="gestion"] .vue { position: relative; display: grid; gap: 12px; padding-top: 28px; }
 
-/* À la fondation, le registre reste à gauche, la bande et le départ à droite. */
 main[data-theme="gestion"] .vue:has(> .coin-de-partie) { grid-template-columns: minmax(0, 1fr); row-gap: 34px; }
 /* le rond du menu de la partie au coin haut droit de la page, hors de ses cadres, dans la marge que sa page lui réserve */
 main[data-theme="gestion"] :is(.vue, .navigation-colonie):has(> .coin-de-partie) { padding-top: 44px; }
 :is(.vue, .navigation-colonie) > .coin-de-partie { top: -16px; right: 0; }
 :is(.vue, .navigation-colonie) > .onglets { left: 0; top: -14px; }
-.fondation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 34px 22px; align-items: start; }
-.choix-du-chef { display: grid; justify-items: start; gap: 8px; padding: 8px; }
-.choix-du-chef .glose { margin: 0 0 14px; }
-.fondation .de-titre { grid-column: 1 / -1; }
-.fondation .recrutement { grid-row: span 2; }
-/* personne à recruter : le groupe tient toute la largeur */
-.fondation:not(:has(> .recrutement)) > :is(.effectif, .action-de-coin) { grid-column: 1 / -1; }
-.fondation .action-de-coin { position: static; width: auto; justify-self: end; align-self: end; }
-.fondation :is(.recrutement, .effectif) > .fond { overflow-y: auto; max-height: max(300px, calc(100dvh - 230px)); }
-.fondation .effectif > .fond { max-height: max(210px, calc(100dvh - 320px)); }
 .cartes-du-groupe, .vue .ecran-de-la-bande .bande { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
 .cartes-du-groupe .plaque.carte { min-width: 0; max-width: none; width: 100%; }
 .cartes-du-groupe [data-entite] { display: grid; gap: 4px; justify-items: start; min-width: 0; }
@@ -37,26 +26,29 @@ main[data-theme="gestion"] :is(.vue, .navigation-colonie):has(> .coin-de-partie)
 .comptes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .comptes { justify-content: space-between; }
 .renforts { display: flex; justify-content: end; }
-.vue :is(.effectif, .recrutement) .rang { flex-wrap: wrap; row-gap: 6px; margin-block: 10px; padding-block: 6px; border-bottom: 1px solid var(--trait-encre); }
-.vue :is(.effectif, .recrutement) .rang > .qui { flex: 1 1 160px; }
-.vue :is(.compagnie, .fondation) .plaque:not(.carte, .petite) { max-width: 100%; height: auto; }
-.vue :is(.compagnie, .fondation) .plaque:not(.carte, .petite) > div { min-height: inherit; white-space: normal; }
+.vue .effectif .rang { flex-wrap: wrap; row-gap: 6px; margin-block: 10px; padding-block: 6px; border-bottom: 1px solid var(--trait-encre); }
+.vue .effectif .rang > .qui { flex: 1 1 160px; }
+.vue .compagnie .plaque:not(.carte, .petite) { max-width: 100%; height: auto; }
+.vue .compagnie .plaque:not(.carte, .petite) > div { min-height: inherit; white-space: normal; }
 .vue .etapes .gestes { margin-block: 6px 12px; }
 .vue > .cadre [data-zone="journal.lignes"] > .defile { max-height: 228px; }
 /* sur un grand écran, la colonne suit la largeur ; la bande se lit sur deux rangs de front */
 @media (min-width: 1500px) {
-  main[data-theme="gestion"] { max-width: min(82vw, 1720px); }
+  main[data-theme="gestion"] { max-width: 90vw; }
+  main[data-theme="gestion"] > :is(.vue:not(:has(.ecran-plein)), .navigation-colonie, .tableau-colonie) { zoom: var(--grandeur); }
   .vue > .compagnie { grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr); }
   .vue .effectif [data-zone="groupe.heros"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+  /* les gestes d'un membre se rangent ensemble, sous lui */
+  .vue .effectif .rang > .qui { flex-basis: calc(100% - 80px); }
 }
+/* la page grandit avec l'écran, comme la scène fixe (`echelleDeLaScene`) */
+@media (min-width: 1500px) { main[data-theme="gestion"] { --grandeur: 1.2; } }
+@media (min-width: 1800px) { main[data-theme="gestion"] { --grandeur: 1.4; } }
+@media (min-width: 2400px) { main[data-theme="gestion"] { --grandeur: 1.9; } }
 @media (max-width: 899px) {
-  .fondation, .vue > .compagnie { grid-template-columns: minmax(0, 1fr); }
-  .fondation .recrutement { grid-row: auto; }
-  .fondation .effectif:has(.choix-du-chef) { grid-row: 2; }
-  .fondation .effectif:has(.choix-du-chef) > .fond { max-height: none; }
-  .fondation .action-de-coin:has(button:enabled) { position: sticky; bottom: 12px; z-index: 1; }
-  :is(.fondation, .navigation-colonie) .de-titre .n { font-size: clamp(20px, 6.5vw, 29px); line-height: 36px; }
-  :is(.fondation, .navigation-colonie) .de-titre .cartouche .sous-titre { white-space: normal; }
+  .vue > .compagnie { grid-template-columns: minmax(0, 1fr); }
+  .navigation-colonie .de-titre .n { font-size: clamp(20px, 6.5vw, 29px); line-height: 36px; }
+  .navigation-colonie .de-titre .cartouche .sous-titre { white-space: normal; }
   .compagnie .etapes { grid-row: 1; }
   :is(.vue, .navigation-colonie) > .onglets { gap: 2px; }
 

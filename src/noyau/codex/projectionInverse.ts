@@ -120,7 +120,8 @@ export function projeterInversesCodex(schema: z.ZodType, entrees: readonly unkno
     const cible: Cible = { type: type as TypeEntite, id };
     if (publication !== true) {
       if ('operations' in publication) {
-        if (parCle || path.length !== 5 || typeof element !== 'number' || typeof charge !== 'string' || cle !== 'id') continue;
+        const [suite, reste] = typeof cle === 'number' ? [path[5], 6] : [cle, 5];
+        if (parCle || path.length !== reste || typeof element !== 'number' || typeof charge !== 'string' || suite !== 'id') continue;
         const op = auChemin(donnees, [rang, champ, element, 'op']);
         if (typeof op !== 'string' || publication.operations[op] !== type) continue;
       } else {

@@ -17,6 +17,7 @@ import { runCombatHooks } from './combatHooks';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { applyZoneCrossings } from './combatPlacement';
 import type { BattleState } from './etat';
+import { castCommitZone, castZoneSpell } from './combatFlow';
 import type { CascadeStep } from './pendings';
 import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
@@ -154,7 +155,7 @@ describe('Les effets de Round d’un Sort', () => {
     const banc = ouvrirLeCombat();
     incanter(banc, A_CHAQUE_ROUND);
     expect(stacks(vivant(banc, 'cible'), 'extenue')).toBe(0);
-    for (const round of [1, 2, 3]) { finDeRound(banc); expect(stacks(vivant(banc, 'cible'), 'extenue')).toBe(round); }
+    for (const round of [1, 2, 3]) { finDeRound(banc); draineCascade(banc.getState); expect(stacks(vivant(banc, 'cible'), 'extenue')).toBe(round); }
     dissipateSpell(banc.getState().battle!.combatants, A_CHAQUE_ROUND.id, 'lanceur', [], banc.getState().catalogue);
     finDeRound(banc);
     expect(stacks(vivant(banc, 'cible'), 'extenue')).toBe(3);
@@ -166,7 +167,10 @@ describe('Les Dégâts nés du DR du lancer', () => {
 
   it('la traversée du mur : Dégâts du Sort, Bonus de Force Mentale et DR, réduits par le Bonus d’Endurance', () => {
     const banc = ouvrirLeCombat();
-    incanter(banc, MUR);
+    castZoneSpell(banc.getState, banc.setState, vivant(banc, 'lanceur'), MUR.id);
+    banc.getState().jetLancer('incantation');
+    banc.getState().jetImposerLeResultat('incantation', JET);
+    castCommitZone(banc.getState, banc.setState, { x: 5, y: 4 });
     const [mur] = banc.getState().battle!.zones!;
     expect(perte(banc, 'voisin', () => applyZoneCrossings(banc.getState, banc.setState, vivant(banc, 'voisin'), mur.tiles))).toBe(2 * BFM + DR - BE);
   });

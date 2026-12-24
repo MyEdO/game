@@ -11,6 +11,7 @@ import {
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
   formatMoney,
+  spellMoney,
   gardeRobe,
   heureImperiale,
   jourImperial,
@@ -31,11 +32,13 @@ import type {
   GesteDuBrouillon,
   IdDeCouche,
   LieuDuPlan,
+  Money,
   PageDeCreation,
   PlanMisEnPage,
   RouteDuPlan,
   SessionDuCompendium,
 } from '../noyau/index';
+import { sensDeLaDate } from './ficheDePnj';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
@@ -75,6 +78,8 @@ export interface Ligne {
   joueur?: ChampDuKit<JoueurDuSalon>;
   /** ce qu'elle désigne, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** l'entrée du catalogue qu'elle nomme, montrée au survol. */
+  apercu?: ChampDuKit<Apercu>;
 }
 
 /** Un joueur à la table en ligne : son nom, ce qu'il y est (`qualite`), s'il est l'hôte, s'il est celui qui regarde, s'il se reconnecte, les héros
@@ -109,6 +114,8 @@ export interface Puce {
   page?: Entite;
   /** l'entrée du catalogue qu'elle nomme, montrée au survol ; absent : elle n'en nomme aucune. */
   apercu?: ChampDuKit<Apercu>;
+  /** la rubrique et la valeur que le kit dessine à la place des siennes, en toutes lettres (`Bouton.couple`). */
+  couple?: ChampDuKit<{ rubrique: string; valeur: string }>;
   /** ce que `valeur` change, avant et après (le prix marchandé). */
   prix?: ChampDuKit<{ de: string; vers: string }>;
   /** l'offre qu'elle dit est prise. */
@@ -124,8 +131,9 @@ export interface Jauge {
   type: 'jauge'; id: string; ton: Ton; libelle: string; courant: number; max: number; texte: string;
   /** la charge d'une cale ou d'un porteur : ce que l'achat ou l'avitaillement en composition y ajoute. */
   ajout?: ChampDuKit<number>;
-  /** la Distance d'une poursuite : ce que l'autre camp y est (`role`) et qui il est, ce qui la clôt à zéro et au maximum. */
-  course?: ChampDuKit<{ role: string; nom: string; issues: readonly [aZero: string, auMax: string] }>;
+  /** la Distance d'une poursuite : ce que l'autre camp y est (`role`) et qui il est, ce qui la clôt à zéro et au maximum ;
+   *  `horsManche`, le jet en cours n'est pas celui qui la joue. */
+  course?: ChampDuKit<{ role: string; nom: string; issues: readonly [aZero: string, auMax: string]; horsManche?: true }>;
 }
 
 /** Un champ que le kit rend et que Godot ne rend pas : sa recette n'en exige aucun texte (`Noyau.CHAMPS_DU_KIT`,
@@ -145,6 +153,8 @@ export interface Jet {
   marchandage?: true;
   /** Activité du voyage motivant ce test, lorsque la rangée la précise. */
   poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> };
+  /** ce que son étape résolvait, au bilan d'une suite de Tests (`LigneDeJet.objet`). Le kit le rend, Godot non (`ChampDuKit`). */
+  objet?: ChampDuKit<string>;
   /** `jet`. */
   type: 'jet';
   /** stable dans sa zone. */
@@ -344,7 +354,7 @@ export interface Choix {
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle
  *  est refusée. */
-export interface Valeur { libelle: string; valeur: unknown; presse: boolean; refus: string | null }
+export interface Valeur { libelle: string; valeur: unknown; presse: boolean; refus: string | null; detail?: string }
 
 /** Une saisie d'un formulaire : sa position parmi les arguments du verbe (`nom`), et son contrôle. `fixe` : posée par
  *  la fenêtre, jamais saisie ; `saisieChoix` : `attente`, ce qui ferme le formulaire tant qu'aucune de ses valeurs
@@ -484,6 +494,8 @@ export interface Plan {
   decor: DecorDuPlan;
   esquisse: EsquisseDuPlan | null;
   surligne: string | null;
+  /** Le navire qui suit ce trajet (`bord/navire`), sous un jet où son bord ne s'ouvre pas. Le kit le rend, Godot non (`ChampDuKit`). */
+  navire?: ChampDuKit<Entite>;
 }
 
 /** Le contour d'une zone ou le tracé du décor, ou le contour d'une région, qui s'esquisse à l'outil de l'éditeur `outil`
@@ -559,11 +571,14 @@ export const ligne = (id: string, texte: string, ton: Ton = 'neutre', detail: st
  *  (`heure`). */
 export function instantDeJeu(id: string, lieu: string, minutes: number, cat: Catalogue): Entite {
   const d = toDate(minutes, cat);
-  return entite(id, lieu, [ligne('date', jourImperial(d)), ligne('heure', heureImperiale(d))]);
+  return entite(id, lieu, [{ ...ligne('date', jourImperial(d)), ...sensDeLaDate(d, cat) }, ligne('heure', heureImperiale(d))]);
 }
 
 /** Une puce : son libellé, sa valeur, ce qu'elle tait. */
 export const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null, ton: Ton = 'neutre'): Puce => ({ type: 'puce', id, ton, libelle, valeur, detail, jeu: null });
+
+/** La bourse `libelle` qui contient `montant`, épelé au survol (`spellMoney`). LDB 57 l.25-33 */
+export const puceDeBourse = (montant: Money, libelle = t('ecran.bourse')): Puce => ({ ...puce('bourse', libelle, formatMoney(montant)), apercu: { nom: libelle, faits: spellMoney(montant) } });
 
 /** Un nom dit avec ce qu'il coûte (`null` : rien), en PX ou en prix. */
 export const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>
@@ -607,7 +622,7 @@ const canoniqueDeLObjet = memoByRef((valeur: object): string => jsonCanonique(va
 const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste): Bouton[] =>
   (a.valeurs ?? []).map((v): Bouton => ({
     type: 'bouton', id: `${g.cle}/${typeof v.valeur === 'object' && v.valeur !== null ? canoniqueDeLObjet(v.valeur) : jsonCanonique(v.valeur)}`, libelle: v.libelle, jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
-    presse: estPressee(a, v.valeur), focus: false, detail: null, touche: null, refus: v.refus ?? g.raison,
+    presse: estPressee(a, v.valeur), focus: false, detail: v.detail ?? null, touche: null, refus: v.refus ?? g.raison,
   }));
 
 /** Le geste `g` n'a qu'un oui à dire : sa valeur porte alors son nom, sans libellé au-dessus. */

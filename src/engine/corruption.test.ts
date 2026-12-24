@@ -11,16 +11,16 @@ import {
   detachMutation, mutationArmourBonus, recoitLaCorruption,
 } from './corruption';
 import { catalogueDeTest, MAINS_NUES_DE_TEST, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { mutationById, natureDeMutationDe, rollMutation } from '../data/schemas/catalogue/mutations';
-import { passiveSkillSum, passiveTestMod } from './trauma';
+import { mutationById, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
+import { skillModSum, passiveTestMod } from './trauma';
 import { effectiveChar } from './characteristics';
 import { testValue } from './skills';
 import { effectiveMovement } from './encumbrance';
-import { desDuTest } from './dice.testkit';
 import { groupesDe } from './groups';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
 import { attacherLaMutation } from './items';
 import { faitsDe, type Applique } from './faits';
+import { ciblesAuxDes, mutationAuxDes } from './mutationsDeTest.testkit';
 
 type TableDeNature = NonNullable<LivreDeTest['mutation-nature.json']>[number];
 type Race = TableDeNature['race'];
@@ -192,7 +192,7 @@ describe('mutationKindFor — le tableau corps ou esprit de la race de l’espè
 describe('effets de mutation lus à la volée', () => {
   it('charMods permanents → effectiveChar (base, cumulable avec un buff magique)', () => {
     const c = hero();
-    attacherLaMutation(c, { type: 'mutations', id: 'corpulent', label: 'Corpulent', desc: '', kind: 'physique', roll: 8, passive: [{ op: 'charMod', characteristic: 'force', mod: 5 }, { op: 'charMod', characteristic: 'endurance', mod: 5 }, { op: 'moveMod', mod: -1 }] }, desDuTest, [], cat);
+    attacherLaMutation(c, { type: 'mutations', id: 'corpulent', label: 'Corpulent', desc: '', kind: 'physique', roll: 8, passive: [{ op: 'charMod', characteristic: 'force', mod: 5 }, { op: 'charMod', characteristic: 'endurance', mod: 5 }, { op: 'moveMod', mod: -1 }] }, [], [], cat);
     expect(effectiveChar(c, 'force', cat)).toBe(35);
     c.activeEffects = [{ label: 'Puissance', characteristic: 'force', bonus: 10, duration: { scale: 'rounds', left: 3 } }];
     expect(effectiveChar(c, 'force', cat)).toBe(45); // base mutée 35 + buff 10 (pas d'écrasement)
@@ -200,28 +200,28 @@ describe('effets de mutation lus à la volée', () => {
   });
   it('movement → effectiveMovement', () => {
     const c = hero();
-    attacherLaMutation(c, { type: 'mutations', id: 'court-sur-pattes', label: 'Court sur pattes', desc: '', kind: 'physique', roll: 73, passive: [{ op: 'moveMod', mod: -1 }] }, desDuTest, [], cat);
+    attacherLaMutation(c, { type: 'mutations', id: 'court-sur-pattes', label: 'Court sur pattes', desc: '', kind: 'physique', roll: 73, passive: [{ op: 'moveMod', mod: -1 }] }, [], [], cat);
     expect(effectiveMovement(c)).toBe(3);
   });
   it('PA naturels apAll + apLocations', () => {
     const c = hero();
-    attacherLaMutation(c, { type: 'mutations', id: 'ecailles-epineuses', label: 'Écailles épineuses', desc: '', kind: 'physique', roll: 78, passive: [{ op: 'ap', amount: 1 }] }, desDuTest, [], cat);
-    attacherLaMutation(c, { type: 'mutations', id: 'cornes-asymetriques', label: 'Cornes asymétriques', desc: '', kind: 'physique', roll: 83, passive: [{ op: 'ap', loc: 'tete', amount: 1 }] }, desDuTest, [], cat);
+    attacherLaMutation(c, { type: 'mutations', id: 'ecailles-epineuses', label: 'Écailles épineuses', desc: '', kind: 'physique', roll: 78, passive: [{ op: 'ap', amount: 1 }] }, [], [], cat);
+    attacherLaMutation(c, { type: 'mutations', id: 'cornes-asymetriques', label: 'Cornes asymétriques', desc: '', kind: 'physique', roll: 83, passive: [{ op: 'ap', loc: 'tete', amount: 1 }] }, [], [], cat);
     expect(mutationArmourBonus(c, 'tete')).toBe(2);
     expect(mutationArmourBonus(c, 'corps')).toBe(1);
   });
   it('mods de Tests : compétence nommée + Tests d\'une caractéristique (testValue)', () => {
     const c = hero({ skills: [{ id: 'pistage', advances: 5 } as never, { id: 'charme', advances: 0 } as never] });
-    attacherLaMutation(c, { type: 'mutations', id: 'groin-poilu', label: 'Groin poilu', desc: '', kind: 'physique', roll: 93, passive: [{ op: 'skillMod', skill: { id: 'pistage' }, mod: 10 }] }, desDuTest, [], cat);
-    attacherLaMutation(c, { type: 'mutations', id: 'visage-inverse', label: 'Visage inversé', desc: '', kind: 'physique', roll: 53, passive: [{ op: 'testMod', amount: -20, characteristic: 'sociabilite' }] }, desDuTest, [], cat);
-    expect(passiveSkillSum(c, { id: 'pistage' })).toBe(10); // compétence nommée → collecteur passif (Σ, intrinsèque)
+    attacherLaMutation(c, { type: 'mutations', id: 'groin-poilu', label: 'Groin poilu', desc: '', kind: 'physique', roll: 93, passive: [{ op: 'skillMod', skill: { id: 'pistage' }, mod: 10 }] }, [], [], cat);
+    attacherLaMutation(c, { type: 'mutations', id: 'visage-inverse', label: 'Visage inversé', desc: '', kind: 'physique', roll: 53, passive: [{ op: 'testMod', amount: -20, characteristic: 'sociabilite' }] }, [], [], cat);
+    expect(skillModSum(c, { id: 'pistage' })).toBe(10); // compétence nommée → collecteur passif (Σ, intrinsèque)
     expect(passiveTestMod(c, 'sociabilite')).toBe(-20); // Tests char-qualifiés (Visage inversé) → collecteur passif
     expect(testValue(c, { skill: { id: 'charme' } }, undefined, cat)).toBe(30 - 20); // Soc 30, Tests de Sociabilité −20 (bout en bout)
   });
   it('attacherLaMutation pousse les Traits dérivés (créature + psychologie)', () => {
     const c = hero();
-    attacherLaMutation(c, { type: 'mutations', id: 'tentacule-epais', label: 'Tentacule épais', desc: '', kind: 'physique', roll: 38, passive: [{ op: 'grantTrait', trait: { id: 'tentacules' } }] }, desDuTest, [], cat);
-    attacherLaMutation(c, mutationById('colere-du-test', cat)!, desDuTest, [], cat);
+    attacherLaMutation(c, { type: 'mutations', id: 'tentacule-epais', label: 'Tentacule épais', desc: '', kind: 'physique', roll: 38, passive: [{ op: 'grantTrait', trait: { id: 'tentacules' } }] }, [], [], cat);
+    attacherLaMutation(c, mutationById('colere-du-test', cat)!, [], [], cat);
     // L'instance accordée porte SA provenance (`TraitInstance.src`) : c'est ce registre que le
     // `removeTrait` d'une mutation interroge pour ne retirer que le sien.
     expect(c.traits?.filter((t) => t.id === 'tentacules')).toEqual([
@@ -233,8 +233,8 @@ describe('effets de mutation lus à la volée', () => {
 
 describe('rollMutation — tables du catalogue de test', () => {
   it('déterministe au seed, borné aux tables', () => {
-    const a = rollMutation('physique-du-test', makeRNG(5), undefined, cat);
-    const b = rollMutation('physique-du-test', makeRNG(5), undefined, cat);
+    const a = mutationAuxDes('physique-du-test', makeRNG(5), cat);
+    const b = mutationAuxDes('physique-du-test', makeRNG(5), cat);
     expect(a).toEqual(b);
     expect(a.roll).toBeGreaterThanOrEqual(1);
     expect(a.roll).toBeLessThanOrEqual(100);
@@ -243,8 +243,8 @@ describe('rollMutation — tables du catalogue de test', () => {
   });
   it('chaque jet d100 trouve une entrée dans les deux tables', () => {
     for (let seed = 1; seed <= 40; seed++) {
-      expect(rollMutation('physique-du-test', makeRNG(seed), undefined, cat).label).toBeTruthy();
-      expect(rollMutation('mentale-du-test', makeRNG(seed), undefined, cat).label).toBeTruthy();
+      expect(mutationAuxDes('physique-du-test', makeRNG(seed), cat).label).toBeTruthy();
+      expect(mutationAuxDes('mentale-du-test', makeRNG(seed), cat).label).toBeTruthy();
     }
   });
 });
@@ -253,21 +253,21 @@ describe('Talent octroyé par une mutation — acquisition bornée par le Maxi (
   it('Crête sur la tête attachée deux fois sous un Maxi de 1 ne dépasse pas le Maxi', () => {
     const crete = mutationById('crete-du-test', cat)!;
     const c = hero({ characteristics: { ...hero().characteristics, sociabilite: 15 } });
-    attacherLaMutation(c, crete, desDuTest, [], cat);
-    attacherLaMutation(c, crete, desDuTest, [], cat);
+    attacherLaMutation(c, crete, [], [], cat);
+    attacherLaMutation(c, crete, [], [], cat);
     expect(c.talents).toEqual([{ talentId: 'attirant', spec: 'mutants-et-hommes-betes', times: 1 }]);
   });
   it('le détachement rend l’instance acquise par l’attache', () => {
     const crete = mutationById('crete-du-test', cat)!;
     const c = hero();
-    attacherLaMutation(c, crete, desDuTest, [], cat);
+    attacherLaMutation(c, crete, [], [], cat);
     detachMutation(c, crete);
     expect(c.talents).toEqual([]);
   });
   it('au Maxi, l’attache n’acquiert rien et le détachement ne retire rien', () => {
     const bicephale = mutationById('bicephale-du-test', cat)!;
     const c = hero({ talents: [{ talentId: 'ambidextre', times: 2 }] });
-    attacherLaMutation(c, bicephale, desDuTest, [], cat);
+    attacherLaMutation(c, bicephale, [], [], cat);
     expect(c.talents).toEqual([{ talentId: 'ambidextre', times: 2 }]);
     detachMutation(c, bicephale);
     expect(c.talents).toEqual([{ talentId: 'ambidextre', times: 2 }]);
@@ -278,7 +278,7 @@ describe('Groupe des Mutants lu en direct sur les mutations portées (EDOC 12 l.
   it('l’attache fait un Mutant, le détachement le défait', () => {
     const crete = mutationById('crete-du-test', cat)!;
     const c = hero({ groups: ['humain'] });
-    attacherLaMutation(c, crete, desDuTest, [], cat);
+    attacherLaMutation(c, crete, [], [], cat);
     expect(groupesDe(c, cat)).toContain('mutants');
     detachMutation(c, crete);
     expect(groupesDe(c, cat)).not.toContain('mutants');
@@ -289,7 +289,7 @@ describe('détachement PAR PROVENANCE (#1853)', () => {
   it('Haine sporadique : la Haine à Cible TIRÉE part avec la mutation (EDOC 12 l.217)', () => {
     const haine = mutationById('haine-du-test', cat)!;
     const c = hero({ traits: [] });
-    attacherLaMutation(c, haine, makeRNG(7), [], cat);
+    attacherLaMutation(c, haine, ciblesAuxDes(haine, makeRNG(7), cat), [], cat);
     expect(c.traits?.filter((t) => t.id === 'haine' && t.src?.id === 'haine-du-test')).toHaveLength(1);
     detachMutation(c, haine);
     expect(c.traits?.some((t) => t.id === 'haine')).toBe(false);
@@ -297,7 +297,7 @@ describe('détachement PAR PROVENANCE (#1853)', () => {
   it('Colère impie : le Trait psy porte sa provenance, la Frénésie NATIVE survit au détachement', () => {
     const colere = mutationById('colere-du-test', cat)!;
     const c = hero({ psychTraits: [{ type: 'frenesie' }] });
-    attacherLaMutation(c, colere, desDuTest, [], cat);
+    attacherLaMutation(c, colere, [], [], cat);
     expect(c.psychTraits).toEqual([{ type: 'frenesie' }, { type: 'frenesie', src: { kind: 'mutation', id: 'colere-du-test' } }]);
     detachMutation(c, colere);
     expect(c.psychTraits).toEqual([{ type: 'frenesie' }]);
@@ -305,10 +305,10 @@ describe('détachement PAR PROVENANCE (#1853)', () => {
   it('deux instances de la même mutation : en détacher une laisse le trait de l’autre', () => {
     const tentacule = mutationById('tentacule-du-test', cat)!;
     const c = hero({ traits: [] });
-    attacherLaMutation(c, { ...tentacule, roll: 1 }, desDuTest, [], cat);
+    attacherLaMutation(c, { ...tentacule, roll: 1 }, [], [], cat);
     const uid = c.traits?.find((t) => t.id === 'tentacules')?.uid;
     expect(uid).toEqual(expect.any(String));
-    attacherLaMutation(c, { ...tentacule, roll: 2 }, desDuTest, [], cat);
+    attacherLaMutation(c, { ...tentacule, roll: 2 }, [], [], cat);
     detachMutation(c, { ...tentacule, roll: 2 });
     expect(c.traits?.filter((t) => t.id === 'tentacules')).toEqual([
       expect.objectContaining({ uid, src: { kind: 'mutation', id: tentacule.id } }),
@@ -322,7 +322,7 @@ describe('plancher d’un charMod, figé à l’attache (EDO 11 l.190 ; #1853)',
 
   it('Int 30 : l’instance porte le delta résolu, sans plancher ; le catalogue reste intact', () => {
     const c = hero();
-    attacherLaMutation(c, cretin(), desDuTest, [], cat);
+    attacherLaMutation(c, cretin(), [], [], cat);
     expect(effectiveChar(c, 'intelligence', cat)).toBe(10);
     expect(charModsInt(c)).toEqual([{ op: 'charMod', characteristic: 'intelligence', mod: -20 }]);
     expect(cretin().passive).toContainEqual({ op: 'charMod', characteristic: 'intelligence', mod: -40, min: 10 });
@@ -330,7 +330,7 @@ describe('plancher d’un charMod, figé à l’attache (EDO 11 l.190 ; #1853)',
 
   it('une Augmentation POSTÉRIEURE s’ajoute au delta figé : 10 + 5 = 15', () => {
     const c = hero();
-    attacherLaMutation(c, cretin(), desDuTest, [], cat);
+    attacherLaMutation(c, cretin(), [], [], cat);
     c.characteristics.intelligence += 5;
     expect(effectiveChar(c, 'intelligence', cat)).toBe(15);
   });
@@ -338,7 +338,7 @@ describe('plancher d’un charMod, figé à l’attache (EDO 11 l.190 ; #1853)',
   it('sous le plancher, ou dessus, le delta est nul — jamais positif', () => {
     for (const v of [6, 10]) {
       const c = hero({ characteristics: { ...hero().characteristics, intelligence: v } });
-      attacherLaMutation(c, cretin(), desDuTest, [], cat);
+      attacherLaMutation(c, cretin(), [], [], cat);
       expect(effectiveChar(c, 'intelligence', cat), `Int ${v}`).toBe(v);
       expect(charModsInt(c), `Int ${v}`).toEqual([{ op: 'charMod', characteristic: 'intelligence', mod: 0 }]);
     }
@@ -346,15 +346,15 @@ describe('plancher d’un charMod, figé à l’attache (EDO 11 l.190 ; #1853)',
 
   it('au-dessus de plancher + perte, la perte entière : Int 60 → 20', () => {
     const c = hero({ characteristics: { ...hero().characteristics, intelligence: 60 } });
-    attacherLaMutation(c, cretin(), desDuTest, [], cat);
+    attacherLaMutation(c, cretin(), [], [], cat);
     expect(effectiveChar(c, 'intelligence', cat)).toBe(20);
   });
 
   it('la référence est la base PERMANENTE : un charMod permanent compte, un sort temporaire non', () => {
     const c = hero();
-    attacherLaMutation(c, { type: 'mutations', id: 'esprit-vif', label: 'Esprit vif', desc: '', kind: 'mentale', roll: 1, passive: [{ op: 'charMod', characteristic: 'intelligence', mod: 5 }] }, desDuTest, [], cat);
+    attacherLaMutation(c, { type: 'mutations', id: 'esprit-vif', label: 'Esprit vif', desc: '', kind: 'mentale', roll: 1, passive: [{ op: 'charMod', characteristic: 'intelligence', mod: 5 }] }, [], [], cat);
     c.activeEffects = [{ label: 'Sagesse', characteristic: 'intelligence', bonus: 20, duration: { scale: 'rounds', left: 3 } }];
-    attacherLaMutation(c, cretin(), desDuTest, [], cat);
+    attacherLaMutation(c, cretin(), [], [], cat);
     expect(effectiveChar(c, 'intelligence', cat)).toBe(10 + 20);
     c.activeEffects = [];
     expect(effectiveChar(c, 'intelligence', cat)).toBe(10);
@@ -362,11 +362,11 @@ describe('plancher d’un charMod, figé à l’attache (EDO 11 l.190 ; #1853)',
 
   it('attacher, détacher, ré-attacher : retour exact à la base', () => {
     const c = hero();
-    attacherLaMutation(c, cretin(), desDuTest, [], cat);
+    attacherLaMutation(c, cretin(), [], [], cat);
     detachMutation(c, cretin());
     expect(effectiveChar(c, 'intelligence', cat)).toBe(30);
     expect(c.mutations).toEqual([]);
-    attacherLaMutation(c, cretin(), desDuTest, [], cat);
+    attacherLaMutation(c, cretin(), [], [], cat);
     expect(effectiveChar(c, 'intelligence', cat)).toBe(10);
   });
 });
@@ -376,7 +376,7 @@ describe('`attacherLaMutation` dit la mutation acquise, puis ce que son rapproch
   it('le fait `mutation`, puis la perte de Blessures qu’impose l’Endurance retirée', () => {
     const c = hero();
     const a: Applique = [];
-    attacherLaMutation(c, { type: 'mutations', id: 'chair-flasque', label: 'Chair flasque', desc: '', kind: 'physique', roll: 8, passive: [{ op: 'charMod', characteristic: 'endurance', mod: -20 }] }, desDuTest, a, cat);
+    attacherLaMutation(c, { type: 'mutations', id: 'chair-flasque', label: 'Chair flasque', desc: '', kind: 'physique', roll: 8, passive: [{ op: 'charMod', characteristic: 'endurance', mod: -20 }] }, [], a, cat);
     expect(faitsDe(a).map((f) => f.genre)).toEqual(['mutation', 'blessures']);
     expect(faitsDe(a)[0]).toEqual({ genre: 'mutation', cible: 'h', camp: 'groupe', id: 'chair-flasque', valeur: 1 });
   });

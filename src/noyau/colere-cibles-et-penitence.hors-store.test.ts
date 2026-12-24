@@ -27,7 +27,6 @@ import { findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import { miscastRowSource } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
-import { applyOps } from '../engine/ops';
 import { prayerForActionBy } from '../engine/magic';
 import { hasCondition, tickDurations } from '../engine/conditions';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
@@ -36,6 +35,7 @@ import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 const MAINTENANT = 8 * 60;
 const GUERISON = 'benediction-de-guerison';
@@ -174,7 +174,7 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
     banc.setState(patch);
     const m = tirerAuDe('colere', 56, undefined, { peche: 2 }); // 56 + 2 × 10 = 76
     expect(m.tirage.rangee.id).toBe('colere-vous-avez-peche-contre-moi');
-    applyOps(H, m.ops, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([de]), now: MAINTENANT, source: miscastRowSource(m.tirage.rangee.id) });
+    opsAuxDes(H, m.ops, { auteurId: null, idNeuf: idsDeTest, now: MAINTENANT, source: miscastRowSource(m.tirage.rangee.id) }, desEnSuite([de]));
     return { H, E };
   }
   const gate = (H: Combatant, id: string, spellId?: string) =>

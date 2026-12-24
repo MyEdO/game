@@ -28,14 +28,18 @@ export const spellRangeSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
   nommerChamps(z.strictObject({ kind: z.literal('touch') }), { kind: { label: 'Type' } }, { label: 'Contact' }),
   nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unit: z.enum(['m', 'km']) }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unit: { label: 'Unité' } }, { label: 'Distance' }),
-  nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
+  nommerChamps(z.strictObject({
+    kind: z.literal('special'), text: z.string(),
+    /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
+    surUnObjet: z.literal(true).optional(),
+  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
 ]);
 
 /** Cible d'un Sort (`SpellTarget` en dérive, `engine/spellRange.ts`). `maison` : valeur maison ÉDITABLE portant sa
  *  justification, quand le RAW laisse un point ouvert — AGENTS.md règle 7. */
 export const spellTargetSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
-  nommerChamps(z.strictObject({ kind: z.literal('count'), n: formuleSansTirageSchema }), { kind: { label: 'Type' }, n: { label: 'Nombre' } }, { label: 'Cibles' }),
+  nommerChamps(z.strictObject({ kind: z.literal('count'), n: formuleSansTirageSchema, maximum: z.literal(true).optional(), morts: z.literal(true).optional() }), { kind: { label: 'Type' }, n: { label: 'Nombre' }, morts: { label: 'Vise aussi un cadavre' }, maximum: { label: 'Maximum', hint: 'La Surincantation n’ajoute aucune cible' } }, { label: 'Cibles' }),
   nommerChamps(z.strictObject({
     kind: z.literal('area'),
     /** La dimension que `meters` nomme, celle que la Cible du sort chiffre et que l'axe Zone de Surincantation multiplie
@@ -48,7 +52,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     anchor: z.literal('target').optional(),
     excludesCaster: z.boolean().optional(),
     affects: conditionSchema.optional(),
-    choixDeCibles: z.literal(true).optional(),
+    /** Cibles que désigne le lanceur : un camp, ou tous avec ou sans lui. VDM 09 l.346-354 ; RM 48 l.19 */
+    choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non' }).optional(),
     /** Joué sur chaque structure, mur ou porte que la Zone d'Effet franchit. LRCC 23 l.195-197 */
     structures: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
     maison: maisonSchema.optional(),
@@ -69,11 +74,15 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     anchor: { label: 'Ancre sur la cible' },
     excludesCaster: { label: 'Lanceur exclu' },
     affects: { label: 'Cibles affectées' },
-    choixDeCibles: { label: 'Choix du camp' },
+    choixDeCibles: { label: 'Choix des cibles' },
     structures: { label: 'Effets sur les structures franchies' },
     maison: { label: 'Arbitrage maison' },
   }, { label: 'Zone' }),
-  nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
+  nommerChamps(z.strictObject({
+    kind: z.literal('special'), text: z.string(),
+    /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
+    surUnObjet: z.literal(true).optional(),
+  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
   /** VDM 02 l.336 */
   nommerChamps(z.strictObject({ kind: z.literal('bete'), traits: refs('trait', { min: 1 }), text: z.string() }), {
     kind: { label: 'Type' }, traits: { label: 'Traits admis' }, text: { label: 'Texte' },
@@ -158,6 +167,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   poussees: 'admis',
   teleportations: 'admis',
   rebonds: 'admis',
+  jeteurDuTest: 'admis',
   dureeDeLaSource: 'admis',
   repartitions: 'admis',
 }).flow
@@ -179,7 +189,7 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
 }).superRefine((v, ctx) => {
   if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Portée, la Cible, la Durée ou les Dégâts que l’option change, ou retirer « sort ».' });
   if (v.target?.kind === 'area' && v.target.choixDeCibles)
-    ctx.addIssue({ code: 'custom', path: ['target', 'choixDeCibles'], message: 'le camp visé se choisit au lancement, avant toute option : retirer « choixDeCibles » de la Cible de l’option.' });
+    ctx.addIssue({ code: 'custom', path: ['target', 'choixDeCibles'], message: 'les cibles se choisissent au lancement, avant toute option : retirer « choixDeCibles » de la Cible de l’option.' });
 }), {
   range: { label: 'Portée' },
   target: { label: 'Cible' },

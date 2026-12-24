@@ -44,3 +44,8 @@ export function livrerBataille(o: PartieAuGroupe, adversaire: AdversaireDuCombat
  *  du groupe. */
 export const solderLaBataille = (o: PartieAuGroupe, chefAdverse: string): ResultatDeLAppel =>
   o.partie.jouerLeFlowDeScene({ flow: pxDuSolde(chefAdverse), label: t('malepierre.solde') });
+
+/** La minute qui suit une bataille sans survivant, ses morts au groupe : l'horloge y constate la bande anéantie
+ *  (`checkPartyWiped`). MyEdO/game#6891 */
+export const constaterLaBandeAneantie = (o: PartieAuGroupe): ResultatDeLAppel =>
+  o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([]), minutes: 1 });

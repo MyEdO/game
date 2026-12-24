@@ -4,7 +4,6 @@ import { hasCondition } from './conditions';
 import type { Combatant } from './types';
 import { CHUTE_DE_TEST } from './chute.testkit';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import type { Coeur } from './modeleDeProgression';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -16,7 +15,7 @@ const catalogue = (coeur: Coeur) => catalogueDeTest({
   coeur,
 });
 const tombant = (endurance: number): Combatant => combattantDeTest({ id: 'c', characteristics: { endurance }, armour: { tete: 0, brasG: 0, brasD: 0, corps: 5, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(40) });
-const ctx = (coeur: Coeur): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: catalogue(coeur) });
+const ctx = (coeur: Coeur): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, catalogue: catalogue(coeur) });
 
 /** Joue une chute de `metres` ; rend la perte, l'État posé et les Tests que la règle impose. `de` : le dé de Dégâts posé. */
 function tomber(coeur: Coeur, endurance: number, metres: number, de?: number) {

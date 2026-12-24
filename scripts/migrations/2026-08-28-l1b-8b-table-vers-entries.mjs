@@ -1,5 +1,5 @@
 /**
- * Migration #1467 L1b V-FLIP-TABLE — UNIFICATION DE LA CHARGE : les 6 documents uniques qui
+ * Migration #1467 L1b V-FLIP-TABLE — UNIFICATION DE LA CHARGE : les 5 documents uniques qui
  * nommaient leur charge utile `table` la nomment `entries`, comme les 8 documents frères de la
  * même vague (`artillery-misfire`, `incidents-monture`, `montures`, `problemes-vehicule`,
  * `structure-criticals`) et comme la famille `record` de la fabrique.
@@ -8,7 +8,7 @@
  * (`rencontres-edoc`, `river-criticals`, `ship-criticals` gardent leurs noms de Localisation /
  * catégorie : ce sont des champs distincts, pas une charge unique).
  *
- * ENTRÉES : les 6 `src/data/*.json` nommés dans `FICHIERS` (les seules données lues et écrites).
+ * ENTRÉES : les 5 `src/data/*.json` nommés dans `FICHIERS` (les seules données lues et écrites).
  *
  * IDEMPOTENT : un document portant déjà `entries` et plus de `table` est reconnu migré (exit 0).
  * FAIL-FAST : `table` ET `entries` présents ensemble, `table` non-tableau, ni l'un ni l'autre →
@@ -28,7 +28,6 @@ const FICHIERS = [
   'drunkenness.json',
   'naval-progression.json',
   'obsessions.json',
-  'surincantation.json',
   'vents-tourbillonnants.json',
 ];
 

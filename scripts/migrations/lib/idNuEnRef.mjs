@@ -125,9 +125,9 @@ export function migrerLesIdsNus({ racine, lot, porteurs, catalogues, parPorteur,
           const ou = `${rel} › ${entree.id} › ${cheminDeCle.join('.')}`;
           const v = auChemin(entree, cheminDeCle);
           if (v === null) continue;
-          if (estObjet(v) && Object.keys(v).length === 1 && typeof v.id === 'string') continue;
+          if (estObjet(v) && Object.keys(v).length === 1 && (typeof v.id === 'string' || v.choix === true)) continue;
           if (typeof v !== 'string') {
-            fautes.push(`${ou} : ni chaîne ni \`{ id }\` (${JSON.stringify(v)})`);
+            fautes.push(`${ou} : ni chaîne, ni \`{ id }\`, ni \`{ choix: true }\` (${JSON.stringify(v)})`);
             continue;
           }
           if (cible.vers) {

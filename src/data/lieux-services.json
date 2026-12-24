@@ -1135,7 +1135,13 @@
           "book": "archives-de-l-empire-3",
           "page": 12,
           "note": "ADE3 10 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "coursiers",
+            "nombre": 2
+          }
+        ]
       },
       {
         "cout": {
@@ -1158,7 +1164,17 @@
           "book": "archives-de-l-empire-3",
           "page": 12,
           "note": "ADE3 10 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "coursiers",
+            "nombre": 2
+          },
+          {
+            "id": "employes-du-depot",
+            "nombre": 2
+          }
+        ]
       },
       {
         "cout": {
@@ -1194,7 +1210,17 @@
           "book": "archives-de-l-empire-3",
           "page": 12,
           "note": "ADE3 10 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "coursiers",
+            "nombre": 8
+          },
+          {
+            "id": "employes-du-depot",
+            "nombre": 2
+          }
+        ]
       }
     ],
     "creanciers": [
@@ -1278,7 +1304,24 @@
           }
         ]
       }
-    ]
+    ],
+    "marques": [
+      {
+        "id": "coursiers",
+        "label": "Coursiers",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "employes-du-depot",
+        "label": "Employés du dépôt",
+        "poste": {
+          "conscience": true
+        }
+      }
+    ],
+    "maison": "Personnel (ADE3 10 l.23-27) : le livre laisse au quatrième niveau le nombre de coursiers, six de plus."
   },
   {
     "id": "entreprise-atelier",
@@ -1373,6 +1416,25 @@
           "book": "archives-de-l-empire-3",
           "page": 13,
           "note": "ADE3 11 l.21 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        },
+        "personnel": [
+          {
+            "id": "apprentis",
+            "nombre": 1,
+            "parInvestisseur": true
+          }
+        ],
+        "apporte": {
+          "assistance": {
+            "poste": "apprentis",
+            "tests": [
+              {
+                "skill": {
+                  "id": "metier"
+                }
+              }
+            ]
+          }
         }
       },
       {
@@ -1390,6 +1452,26 @@
           "book": "archives-de-l-empire-3",
           "page": 14,
           "note": "ADE3 11 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
+        },
+        "personnel": [
+          {
+            "id": "artisans",
+            "nombre": 1,
+            "parInvestisseur": true
+          }
+        ],
+        "apporte": {
+          "assistance": {
+            "poste": "artisans",
+            "tests": [
+              {
+                "skill": {
+                  "id": "metier"
+                }
+              }
+            ],
+            "bonus": 20
+          }
         }
       },
       {
@@ -1426,7 +1508,18 @@
           "book": "archives-de-l-empire-3",
           "page": 14,
           "note": "ADE3 11 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "artisans",
+            "nombre": 1,
+            "parInvestisseur": true
+          },
+          {
+            "id": "apprentis",
+            "nombre": 6
+          }
+        ]
       }
     ],
     "creanciers": [
@@ -1533,7 +1626,25 @@
           }
         }
       }
-    ]
+    ],
+    "marques": [
+      {
+        "id": "apprentis",
+        "label": "Apprentis",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "artisans",
+        "label": "Artisans",
+        "poste": {
+          "conscience": true,
+          "promu": "apprentis"
+        }
+      }
+    ],
+    "maison": "Personnel (ADE3 11 l.21-25) : le livre laisse au quatrième niveau le nombre des nouveaux apprentis, six. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs."
   },
   {
     "id": "entreprise-bande",
@@ -1653,6 +1764,27 @@
           "releveAuChoix": {
             "tier": "argent",
             "standing": 2
+          },
+          "assistance": {
+            "poste": "recrues",
+            "aidants": 1,
+            "tests": [
+              {
+                "skill": {
+                  "id": "discretion"
+                }
+              },
+              {
+                "skill": {
+                  "id": "intimidation"
+                }
+              },
+              {
+                "skill": {
+                  "id": "charme"
+                }
+              }
+            ]
           }
         },
         "credit": {
@@ -1663,7 +1795,13 @@
           "book": "archives-de-l-empire-3",
           "page": 15,
           "note": "ADE3 12 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "recrues",
+            "nombre": 12
+          }
+        ]
       },
       {
         "cout": {
@@ -1676,6 +1814,27 @@
           "releveAuChoix": {
             "tier": "argent",
             "standing": 4
+          },
+          "assistance": {
+            "poste": "membres",
+            "aidants": 1,
+            "tests": [
+              {
+                "skill": {
+                  "id": "discretion"
+                }
+              },
+              {
+                "skill": {
+                  "id": "intimidation"
+                }
+              },
+              {
+                "skill": {
+                  "id": "charme"
+                }
+              }
+            ]
           }
         },
         "credit": {
@@ -1686,7 +1845,17 @@
           "book": "archives-de-l-empire-3",
           "page": 15,
           "note": "ADE3 12 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 12 l.25 ; ADE3 06 l.40, l.46"
-        }
+        },
+        "personnel": [
+          {
+            "id": "membres",
+            "nombre": 12
+          },
+          {
+            "id": "recrues",
+            "nombre": 12
+          }
+        ]
       },
       {
         "cout": {
@@ -1722,7 +1891,25 @@
           "book": "archives-de-l-empire-3",
           "page": 16,
           "note": "ADE3 12 l.31 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "membres",
+            "nombre": 12
+          },
+          {
+            "id": "recrues",
+            "nombre": 12
+          },
+          {
+            "id": "chefs",
+            "nombre": 3
+          },
+          {
+            "id": "informateurs",
+            "nombre": 5
+          }
+        ]
       }
     ],
     "creanciers": [
@@ -1761,20 +1948,65 @@
               "id": "oui",
               "label": "Oui",
               "flow": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "extenue"
-                      },
-                      "pourLaProchaineAventure": "pendant"
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "pourLaProchaineAventure": "pendant"
+                        },
+                        {
+                          "op": "testMod",
+                          "amount": 20,
+                          "groupes": [
+                            "criminel"
+                          ],
+                          "pourLaProchaineAventure": "jusquALaFin"
+                        }
+                      ]
                     }
-                  ]
-                }
+                  },
+                  {
+                    "kind": "choix",
+                    "invite": "Porter la guerre jusqu’à son repaire ? Sinon, le conflit s’arrête là.",
+                    "options": [
+                      {
+                        "id": "oui",
+                        "label": "Oui",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "rivalite",
+                                "geste": "ouvrir"
+                              },
+                              {
+                                "op": "suiteDEvenement",
+                                "rangee": "entreprise-rival-debauche",
+                                "quand": "chaqueInterlude"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "non",
+                        "label": "Non"
+                      }
+                    ]
+                  }
+                ]
               }
             },
             {
@@ -1796,7 +2028,8 @@
               }
             }
           ]
-        }
+        },
+        "maison": "Le bonus de +20 aux interactions avec les criminels n’a pas de terme (ADE3 12 l.35) : il dure jusqu’à la fin de la prochaine aventure, envers tout criminel, d’ici ou d’ailleurs. Porter la guerre, second règlement du conflit (ADE3 12 l.59), installe la bande rivale en ville, un concurrent comme un autre."
       },
       {
         "id": "bande-gros-coup",
@@ -1836,7 +2069,32 @@
           }
         ]
       }
-    ]
+    ],
+    "marques": [
+      {
+        "id": "recrues",
+        "label": "Recrues",
+        "poste": {}
+      },
+      {
+        "id": "membres",
+        "label": "Membres du gang",
+        "poste": {
+          "promu": "recrues"
+        }
+      },
+      {
+        "id": "chefs",
+        "label": "Chefs subalternes",
+        "poste": {}
+      },
+      {
+        "id": "informateurs",
+        "label": "Informateurs",
+        "poste": {}
+      }
+    ],
+    "maison": "Personnel (ADE3 12 l.21-31) : douze recrues, autant de membres, trois chefs subalternes et cinq informateurs, dont le livre ne dit pas le nombre ; un seul aide à la fois (« if the circumstances are right »), aux Tests des Sources du gang, hors Corps à corps. Aucun ne tire de Conscience professionnelle : ce ne sont pas des salariés. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs."
   },
   {
     "id": "entreprise-temple",
@@ -1975,7 +2233,13 @@
           "book": "archives-de-l-empire-3",
           "page": 17,
           "note": "ADE3 13 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 13 l.23 ; ADE3 06 l.40, l.46"
-        }
+        },
+        "personnel": [
+          {
+            "id": "pretres",
+            "nombre": 5
+          }
+        ]
       },
       {
         "cout": {
@@ -2083,7 +2347,22 @@
         },
         "ops": []
       }
-    ]
+    ],
+    "marques": [
+      {
+        "id": "serviteurs",
+        "label": "Serviteurs",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "pretres",
+        "label": "Prêtres subalternes",
+        "poste": {}
+      }
+    ],
+    "maison": "Personnel (ADE3 13 l.23) : cinq prêtres pour « a handful ». Seul le serviteur embauché par un Événement tire une Conscience professionnelle."
   },
   {
     "id": "entreprise-ordre",
@@ -2196,7 +2475,13 @@
           "book": "archives-de-l-empire-3",
           "page": 19,
           "note": "ADE3 14 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "chevaliers",
+            "nombre": 3
+          }
+        ]
       },
       {
         "cout": {
@@ -2209,6 +2494,27 @@
           "releveAuChoix": {
             "tier": "or",
             "standing": 2
+          },
+          "assistance": {
+            "poste": "chevaliers",
+            "aidants": 1,
+            "tests": [
+              {
+                "skill": {
+                  "id": "evaluation"
+                }
+              },
+              {
+                "skill": {
+                  "id": "charme"
+                }
+              },
+              {
+                "skill": {
+                  "id": "commandement"
+                }
+              }
+            ]
           }
         },
         "credit": {
@@ -2219,7 +2525,13 @@
           "book": "archives-de-l-empire-3",
           "page": 19,
           "note": "ADE3 14 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "chevaliers",
+            "nombre": 9
+          }
+        ]
       },
       {
         "cout": {
@@ -2242,7 +2554,13 @@
           "book": "archives-de-l-empire-3",
           "page": 19,
           "note": "ADE3 14 l.29 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "chevaliers",
+            "nombre": 21
+          }
+        ]
       }
     ],
     "creanciers": [
@@ -2272,7 +2590,19 @@
             }
           ]
         },
-        "ops": []
+        "ops": [
+          {
+            "op": "demarquer",
+            "sorte": {
+              "id": "entreprise-ordre"
+            },
+            "marques": [
+              "chevaliers"
+            ],
+            "n": 1
+          }
+        ],
+        "maison": "Le chevalier ne revient pas ; un autre prend sa place à la clôture de l’interlude. Ses exploits à l’étranger ne servent pas l’Ordre : le livre ne leur donne aucun effet (ADE3 14 l.33)."
       },
       {
         "id": "ordre-tournoi",
@@ -2316,7 +2646,22 @@
           }
         ]
       }
-    ]
+    ],
+    "marques": [
+      {
+        "id": "serviteurs",
+        "label": "Serviteurs",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "chevaliers",
+        "label": "Chevaliers",
+        "poste": {}
+      }
+    ],
+    "maison": "Personnel (ADE3 14 l.23-29) : les suites des chevaliers ne se comptent pas ; l’Assistance du seul chevalier qui garde la maison vaut aux Tests des Sources de l’Ordre, hors Corps à corps. Seul le serviteur embauché par un Événement tire une Conscience professionnelle. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs."
   },
   {
     "id": "entreprise-taverne",
@@ -2417,7 +2762,21 @@
           "book": "archives-de-l-empire-3",
           "page": 21,
           "note": "ADE3 15 l.21 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "serveurs",
+            "nombre": 2
+          },
+          {
+            "id": "videur",
+            "nombre": 1
+          },
+          {
+            "id": "palefrenier",
+            "nombre": 1
+          }
+        ]
       },
       {
         "cout": {
@@ -2476,7 +2835,25 @@
           "book": "archives-de-l-empire-3",
           "page": 21,
           "note": "ADE3 15 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "serveurs",
+            "nombre": 2
+          },
+          {
+            "id": "videur",
+            "nombre": 1
+          },
+          {
+            "id": "palefrenier",
+            "nombre": 1
+          },
+          {
+            "id": "cocher",
+            "nombre": 1
+          }
+        ]
       }
     ],
     "creanciers": [
@@ -2541,6 +2918,36 @@
             "investisseurs": true
           }
         ]
+      }
+    ],
+    "marques": [
+      {
+        "id": "serveurs",
+        "label": "Serveurs",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "videur",
+        "label": "Videur",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "palefrenier",
+        "label": "Palefrenier",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "cocher",
+        "label": "Cocher",
+        "poste": {
+          "conscience": true
+        }
       }
     ]
   },
@@ -2627,7 +3034,13 @@
           "book": "archives-de-l-empire-3",
           "page": 23,
           "note": "ADE3 16 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 16 l.21 ; ADE3 06 l.40, l.46"
-        }
+        },
+        "personnel": [
+          {
+            "id": "commis",
+            "nombre": 2
+          }
+        ]
       },
       {
         "cout": {
@@ -2650,7 +3063,13 @@
           "book": "archives-de-l-empire-3",
           "page": 23,
           "note": "ADE3 16 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "commis",
+            "nombre": 7
+          }
+        ]
       },
       {
         "cout": {
@@ -2686,7 +3105,17 @@
           "book": "archives-de-l-empire-3",
           "page": 23,
           "note": "ADE3 16 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "commis",
+            "nombre": 7
+          },
+          {
+            "id": "gardes",
+            "nombre": 5
+          }
+        ]
       }
     ],
     "creanciers": [
@@ -2754,7 +3183,24 @@
           }
         ]
       }
-    ]
+    ],
+    "marques": [
+      {
+        "id": "commis",
+        "label": "Commis",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "gardes",
+        "label": "Gardes",
+        "poste": {
+          "conscience": true
+        }
+      }
+    ],
+    "maison": "Personnel (ADE3 16 l.21-27) : cinq commis de plus pour « another handful », cinq gardes pour l’équipe du quatrième niveau."
   },
   {
     "id": "entreprise-domaine",
@@ -2842,7 +3288,23 @@
                 "standing": 2
               }
             }
-          ]
+          ],
+          "assistance": {
+            "poste": "voisins",
+            "aidants": 1,
+            "tests": [
+              {
+                "skill": {
+                  "id": "resistance"
+                }
+              },
+              {
+                "skill": {
+                  "id": "perception"
+                }
+              }
+            ]
+          }
         },
         "credit": {
           "minimum": 1200,
@@ -2852,7 +3314,13 @@
           "book": "archives-de-l-empire-3",
           "page": 25,
           "note": "ADE3 17 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7 ; ADE3 17 l.21 ; ADE3 06 l.40, l.46"
-        }
+        },
+        "personnel": [
+          {
+            "id": "voisins",
+            "nombre": 5
+          }
+        ]
       },
       {
         "cout": {
@@ -2888,7 +3356,17 @@
           "book": "archives-de-l-empire-3",
           "page": 25,
           "note": "ADE3 17 l.27 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "voisins",
+            "nombre": 5
+          },
+          {
+            "id": "serfs",
+            "nombre": 200
+          }
+        ]
       },
       {
         "cout": {
@@ -3012,7 +3490,27 @@
           }
         ]
       }
-    ]
+    ],
+    "marques": [
+      {
+        "id": "serviteurs",
+        "label": "Serviteurs",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "voisins",
+        "label": "Voisins du domaine",
+        "poste": {}
+      },
+      {
+        "id": "serfs",
+        "label": "Serfs",
+        "poste": {}
+      }
+    ],
+    "maison": "Personnel (ADE3 17 l.21-27) : cinq voisins, dont le livre ne dit pas le nombre ; un seul aide à la fois (« begrudging »), aux Tests des premières Sources du Domaine. Seul le serviteur embauché par un Événement tire une Conscience professionnelle. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs."
   },
   {
     "id": "entreprise-troupe",
@@ -3024,6 +3522,7 @@
       "page": 27,
       "note": "ADE3 18 l.5-31"
     },
+    "maison": "Personnel (ADE3 18 l.21) : l’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs, aux Tests de son art.",
     "niveaux": [
       {
         "cout": {
@@ -3122,6 +3621,26 @@
           "releveAuChoix": {
             "tier": "argent",
             "standing": 3
+          },
+          "assistance": {
+            "poste": "artistes",
+            "tests": [
+              {
+                "skill": {
+                  "id": "divertissement"
+                }
+              },
+              {
+                "skill": {
+                  "id": "representation"
+                }
+              },
+              {
+                "skill": {
+                  "id": "musicien"
+                }
+              }
+            ]
           }
         },
         "credit": {
@@ -3132,7 +3651,13 @@
           "book": "archives-de-l-empire-3",
           "page": 27,
           "note": "ADE3 18 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "artistes",
+            "nombre": 5
+          }
+        ]
       },
       {
         "cout": {
@@ -3168,7 +3693,17 @@
           "book": "archives-de-l-empire-3",
           "page": 27,
           "note": "ADE3 18 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "artistes",
+            "nombre": 5
+          },
+          {
+            "id": "doublures",
+            "nombre": 5
+          }
+        ]
       },
       {
         "cout": {
@@ -3275,6 +3810,22 @@
             }
           }
         ]
+      }
+    ],
+    "marques": [
+      {
+        "id": "artistes",
+        "label": "Artistes",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "doublures",
+        "label": "Doublures",
+        "poste": {
+          "conscience": true
+        }
       }
     ]
   },
@@ -3391,6 +3942,16 @@
           "releveAuChoix": {
             "tier": "argent",
             "standing": 2
+          },
+          "assistance": {
+            "poste": "commis",
+            "tests": [
+              {
+                "skill": {
+                  "id": "recherche"
+                }
+              }
+            ]
           }
         },
         "credit": {
@@ -3401,7 +3962,13 @@
           "book": "archives-de-l-empire-3",
           "page": 29,
           "note": "ADE3 19 l.21 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "commis",
+            "nombre": 3
+          }
+        ]
       },
       {
         "cout": {
@@ -3442,7 +4009,17 @@
           "book": "archives-de-l-empire-3",
           "page": 29,
           "note": "ADE3 19 l.23 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "commis",
+            "nombre": 3
+          },
+          {
+            "id": "informateurs",
+            "nombre": 5
+          }
+        ]
       },
       {
         "cout": {
@@ -3484,7 +4061,21 @@
           "book": "archives-de-l-empire-3",
           "page": 29,
           "note": "ADE3 19 l.25 ; ADE3 06 l.24 ; ADE3 08 l.7"
-        }
+        },
+        "personnel": [
+          {
+            "id": "commis",
+            "nombre": 3
+          },
+          {
+            "id": "informateurs",
+            "nombre": 5
+          },
+          {
+            "id": "ecrivains",
+            "nombre": 12
+          }
+        ]
       }
     ],
     "creanciers": [
@@ -3634,7 +4225,31 @@
           }
         }
       }
-    ]
+    ],
+    "marques": [
+      {
+        "id": "commis",
+        "label": "Commis",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "informateurs",
+        "label": "Informateurs",
+        "poste": {
+          "conscience": true
+        }
+      },
+      {
+        "id": "ecrivains",
+        "label": "Écrivains",
+        "poste": {
+          "conscience": true
+        }
+      }
+    ],
+    "maison": "Personnel (ADE3 19 l.21-25) : cinq informateurs pour le réseau, dont le livre ne dit pas le nombre. L’Assistance se donne dans la ville de l’établissement, à chacun de ses investisseurs."
   },
   {
     "id": "gang",
@@ -3646,6 +4261,7 @@
       "page": 58,
       "note": "DSLF 058 l.5-7 ; DSLF 059 l.5, l.15-21, l.47-50 ; DSLF 060 l.5-55 ; DSLF 061 l.11 ; DSLF 066 l.19-21, l.32-35"
     },
+    "maison": "Le livre ne compte pas les hommes d’un gang, il tire ceux qui répondent (DSLF 059 l.33). Chaque niveau en a autant que ce dé peut en donner, 2, 10, 20 ou 40, et de quoi envoyer en ville une équipe de deux hommes par niveau en gardant autant d’hommes au repaire. Un homme qui manque ne répond pas à l’appel ; la clôture d’un interlude où le chef a organisé le crime le remplace pour l’interlude suivant, et le nouveau ne répond qu’après le prochain appel (DSLF 060 l.49).",
     "niveaux": [
       {
         "cout": {
@@ -3660,6 +4276,12 @@
           "racketteur"
         ],
         "avocat": "modere",
+        "personnel": [
+          {
+            "id": "gros-bras",
+            "nombre": 4
+          }
+        ],
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -3681,6 +4303,12 @@
           "racketteur"
         ],
         "avocat": "modere",
+        "personnel": [
+          {
+            "id": "gros-bras",
+            "nombre": 14
+          }
+        ],
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -3703,6 +4331,12 @@
           "racketteur"
         ],
         "avocat": "grave",
+        "personnel": [
+          {
+            "id": "gros-bras",
+            "nombre": 26
+          }
+        ],
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -3726,6 +4360,12 @@
           "planque"
         ],
         "avocat": "odieux",
+        "personnel": [
+          {
+            "id": "gros-bras",
+            "nombre": 48
+          }
+        ],
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -3743,6 +4383,11 @@
       }
     },
     "marques": [
+      {
+        "id": "gros-bras",
+        "label": "Gros bras",
+        "poste": {}
+      },
       {
         "id": "guet-corrompu",
         "label": "Guet corrompu",
@@ -3887,10 +4532,6 @@
         ]
       },
       {
-        "id": "gros-bras-perdus",
-        "label": "Gros bras perdus"
-      },
-      {
         "id": "guerre",
         "label": "Guerre des gangs",
         "interdit": [
@@ -3955,7 +4596,7 @@
       "page": 101,
       "note": "DSLF 099 l.43-51 ; DSLF 100 l.5-9"
     },
-    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467).",
+    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467). Une bande compte quatre hommes, pour en envoyer deux sur les routes et en garder deux, le moins qui fasse une bande ; un fief en compte huit (DSLF 099 l.43 ; DSLF 100 l.5 ; MyEdO/game#7728).",
     "niveaux": [
       {
         "cout": {
@@ -3964,6 +4605,12 @@
           },
           "payeur": "heros"
         },
+        "personnel": [
+          {
+            "id": "hors-la-loi",
+            "nombre": 4
+          }
+        ],
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 101,
@@ -3977,6 +4624,12 @@
           },
           "payeur": "heros"
         },
+        "personnel": [
+          {
+            "id": "hors-la-loi",
+            "nombre": 8
+          }
+        ],
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 102,
@@ -3994,6 +4647,11 @@
       "lever-le-camp"
     ],
     "marques": [
+      {
+        "id": "hors-la-loi",
+        "label": "Hors-la-loi",
+        "poste": {}
+      },
       {
         "id": "homme-perdu",
         "label": "Lieutenant perdu",
@@ -4159,7 +4817,7 @@
         }
       }
     },
-    "maison": "Établissement de la mine (Salzenmund 65 l.25-95) : la licence coûte 20 CO. Tout mineur embauché coûte la première semaine de 3 CO (l.76), moitié à l’embauche, moitié en salaire. Un employé dont le salaire ne peut être payé s’en va, les mineurs tous ensemble. Un Événement se tire par mois écoulé, à l’interlude (l.95) ; pendant un procès, aucun autre ne se tire. Chaque mineur embauché tire sa Conscience professionnelle (AA 09 l.454-471), sous la règle optionnelle de ce nom : le double les Marktags et les Festags, 2 jours sur 8, vaut 1 CO 17/6 par semaine ; un contremaître rend tout mineur productif (Salzenmund 65 l.77), quels que soient ses gages. Un ordre de Commandement tient jusqu’à la clôture de l’interlude.",
+    "maison": "Établissement de la mine (Salzenmund 65 l.25-95) : la licence coûte 20 CO. Tout mineur embauché coûte la première semaine de 3 CO (l.76), moitié à l’embauche, moitié en salaire. Un employé dont le salaire ne peut être payé s’en va, les mineurs tous ensemble. Un Événement se tire par mois écoulé, à l’interlude (l.95) ; pendant un procès, aucun autre ne se tire. Chaque mineur embauché tire sa Conscience professionnelle (AA 09 l.454-471), sous la règle optionnelle de ce nom, que seul le MJ connaît : le double les Marktags et les Festags, 2 jours sur 8, vaut 1 CO 17/6 par semaine ; un contremaître rend tout mineur productif (Salzenmund 65 l.77), quels que soient ses gages et sa propre Conscience. Un ordre de Commandement tient jusqu’à la clôture de l’interlude. L’œil du patron, qui dirige la mine, tient les gens que la sienne rend oisifs ; l’alchimiste oisif n’enrichit aucun minerai, l’ingénieur évite l’entretien dès qu’il est employé.",
     "offres": [
       {
         "id": "diriger",
@@ -4281,52 +4939,21 @@
         "id": "embaucher-un-mineur",
         "label": "Embaucher un mineur",
         "flow": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "marquer",
-                    "sorte": {
-                      "id": "mine"
-                    },
-                    "marque": "mineurs",
-                    "compte": 1
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "si",
-              "condition": {
-                "kind": "regle",
-                "regle": {
-                  "id": "conscience-des-mineurs"
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
                 },
-                "valeur": true
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "conscience-des-mineurs"
-                      },
-                      "cible": "heros"
-                    }
-                  ]
-                }
+                "marque": "mineurs",
+                "compte": 1
               }
-            }
-          ]
+            ]
+          }
         },
         "temps": {
           "minutes": 60
@@ -4342,80 +4969,21 @@
         "id": "embaucher-cinq-mineurs",
         "label": "Embaucher cinq mineurs",
         "flow": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "marquer",
-                    "sorte": {
-                      "id": "mine"
-                    },
-                    "marque": "mineurs",
-                    "compte": 5
-                  }
-                ]
-              }
-            },
-            {
-              "kind": "si",
-              "condition": {
-                "kind": "regle",
-                "regle": {
-                  "id": "conscience-des-mineurs"
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "marquer",
+                "sorte": {
+                  "id": "mine"
                 },
-                "valeur": true
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "conscience-des-mineurs"
-                      },
-                      "cible": "heros"
-                    },
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "conscience-des-mineurs"
-                      },
-                      "cible": "heros"
-                    },
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "conscience-des-mineurs"
-                      },
-                      "cible": "heros"
-                    },
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "conscience-des-mineurs"
-                      },
-                      "cible": "heros"
-                    },
-                    {
-                      "op": "tirageCommun",
-                      "table": {
-                        "id": "conscience-des-mineurs"
-                      },
-                      "cible": "heros"
-                    }
-                  ]
-                }
+                "marque": "mineurs",
+                "compte": 5
               }
-            }
-          ]
+            ]
+          }
         },
         "temps": {
           "minutes": 60
@@ -5048,10 +5616,6 @@
                   },
                   "marques": [
                     "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller",
                     "contremaitre",
                     "ingenieur",
                     "alchimiste",
@@ -5084,10 +5648,6 @@
                   },
                   "marques": [
                     "mineurs",
-                    "mineurs-aux-jours-chomes",
-                    "mineurs-exigeants",
-                    "mineurs-tire-au-flanc",
-                    "mineurs-a-surveiller",
                     "contremaitre",
                     "ingenieur",
                     "alchimiste",
@@ -5156,91 +5716,6 @@
         }
       },
       {
-        "id": "mettre-au-travail",
-        "label": "Mettre les tire-au-flanc au travail",
-        "flow": {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "commandement"
-            },
-            "difficulty": "difficile"
-          },
-          "reussite": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "marquer",
-                  "sorte": {
-                    "id": "mine"
-                  },
-                  "marque": "mis-au-travail"
-                }
-              ]
-            }
-          },
-          "echec": {
-            "kind": "sequence",
-            "etapes": []
-          }
-        },
-        "temps": {
-          "minutes": 60
-        },
-        "when": {
-          "kind": "all",
-          "of": [
-            {
-              "kind": "etablissements",
-              "sortes": [
-                "mine"
-              ],
-              "min": 1,
-              "duHeros": true,
-              "marque": {
-                "id": "mineurs-tire-au-flanc"
-              }
-            },
-            {
-              "kind": "not",
-              "of": {
-                "kind": "any",
-                "of": [
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "contremaitre"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "mis-au-travail"
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        "refus": {
-          "texte": "Personne n’est à remettre au travail."
-        }
-      },
-      {
         "id": "congedier-les-improductifs",
         "label": "Congédier les mineurs improductifs",
         "flow": {
@@ -5255,9 +5730,10 @@
                   "id": "mine"
                 },
                 "marques": [
-                  "mineurs-tire-au-flanc",
-                  "mineurs-a-surveiller"
-                ]
+                  "mineurs"
+                ],
+                "oisifs": true,
+                "renvoi": true
               }
             ]
           }
@@ -5266,34 +5742,18 @@
           "minutes": 60
         },
         "when": {
-          "kind": "any",
-          "of": [
-            {
-              "kind": "etablissements",
-              "sortes": [
-                "mine"
-              ],
-              "min": 1,
-              "duHeros": true,
-              "marque": {
-                "id": "mineurs-tire-au-flanc"
-              }
-            },
-            {
-              "kind": "etablissements",
-              "sortes": [
-                "mine"
-              ],
-              "min": 1,
-              "duHeros": true,
-              "marque": {
-                "id": "mineurs-a-surveiller"
-              }
-            }
-          ]
+          "kind": "etablissements",
+          "sortes": [
+            "mine"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "marque": {
+            "id": "mineurs"
+          }
         },
         "refus": {
-          "texte": "Aucun mineur ne rechigne au travail."
+          "texte": "Vous n’employez aucun mineur."
         }
       },
       {
@@ -5311,12 +5771,9 @@
                   "id": "mine"
                 },
                 "marques": [
-                  "mineurs",
-                  "mineurs-aux-jours-chomes",
-                  "mineurs-exigeants",
-                  "mineurs-tire-au-flanc",
-                  "mineurs-a-surveiller"
-                ]
+                  "mineurs"
+                ],
+                "renvoi": true
               }
             ]
           }
@@ -5325,64 +5782,15 @@
           "minutes": 60
         },
         "when": {
-          "kind": "any",
-          "of": [
-            {
-              "kind": "etablissements",
-              "sortes": [
-                "mine"
-              ],
-              "min": 1,
-              "duHeros": true,
-              "marque": {
-                "id": "mineurs"
-              }
-            },
-            {
-              "kind": "etablissements",
-              "sortes": [
-                "mine"
-              ],
-              "min": 1,
-              "duHeros": true,
-              "marque": {
-                "id": "mineurs-aux-jours-chomes"
-              }
-            },
-            {
-              "kind": "etablissements",
-              "sortes": [
-                "mine"
-              ],
-              "min": 1,
-              "duHeros": true,
-              "marque": {
-                "id": "mineurs-exigeants"
-              }
-            },
-            {
-              "kind": "etablissements",
-              "sortes": [
-                "mine"
-              ],
-              "min": 1,
-              "duHeros": true,
-              "marque": {
-                "id": "mineurs-tire-au-flanc"
-              }
-            },
-            {
-              "kind": "etablissements",
-              "sortes": [
-                "mine"
-              ],
-              "min": 1,
-              "duHeros": true,
-              "marque": {
-                "id": "mineurs-a-surveiller"
-              }
-            }
-          ]
+          "kind": "etablissements",
+          "sortes": [
+            "mine"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "marque": {
+            "id": "mineurs"
+          }
         },
         "refus": {
           "texte": "Vous n’employez aucun mineur."
@@ -5427,7 +5835,8 @@
                             },
                             "marques": [
                               "contremaitre"
-                            ]
+                            ],
+                            "renvoi": true
                           }
                         ]
                       }
@@ -5473,7 +5882,8 @@
                             },
                             "marques": [
                               "ingenieur"
-                            ]
+                            ],
+                            "renvoi": true
                           }
                         ]
                       }
@@ -5519,7 +5929,8 @@
                             },
                             "marques": [
                               "alchimiste"
-                            ]
+                            ],
+                            "renvoi": true
                           }
                         ]
                       }
@@ -5565,7 +5976,8 @@
                             },
                             "marques": [
                               "avocat"
-                            ]
+                            ],
+                            "renvoi": true
                           }
                         ]
                       }
@@ -5759,574 +6171,13 @@
               }
             }
           }
-        ]
-      },
-      {
-        "id": "mineurs-aux-jours-chomes",
-        "label": "Mineurs payés double les Marktags et les Festags",
-        "occupe": true,
-        "exploitation": [
-          {
-            "id": "minerai",
-            "tousLes": {
-              "semaines": 1
-            },
-            "montant": {
-              "sign": 1,
-              "dice": {
-                "n": 1,
-                "sides": 10,
-                "fois": 240,
-                "plus": -240
-              }
-            },
-            "when": {
-              "kind": "not",
-              "of": {
-                "kind": "any",
-                "of": [
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "chomage"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "deblaiement"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "proces"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "greve"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "salaire",
-            "tousLes": {
-              "semaines": 1
-            },
-            "montant": -450,
-            "depart": true,
-            "when": {
-              "kind": "not",
-              "of": {
-                "kind": "any",
-                "of": [
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "chomage"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "proces"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "greve"
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      },
-      {
-        "id": "mineurs-exigeants",
-        "label": "Mineurs payés 10 % de plus",
-        "occupe": true,
-        "exploitation": [
-          {
-            "id": "minerai",
-            "tousLes": {
-              "semaines": 1
-            },
-            "montant": {
-              "sign": 1,
-              "dice": {
-                "n": 1,
-                "sides": 10,
-                "fois": 240,
-                "plus": -240
-              }
-            },
-            "when": {
-              "kind": "not",
-              "of": {
-                "kind": "any",
-                "of": [
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "chomage"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "deblaiement"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "proces"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "greve"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "id": "salaire",
-            "tousLes": {
-              "semaines": 1
-            },
-            "montant": -396,
-            "depart": true,
-            "when": {
-              "kind": "not",
-              "of": {
-                "kind": "any",
-                "of": [
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "chomage"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "proces"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "greve"
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      },
-      {
-        "id": "mineurs-tire-au-flanc",
-        "label": "Mineurs tire-au-flanc",
-        "occupe": true,
-        "exploitation": [
-          {
-            "id": "minerai",
-            "tousLes": {
-              "semaines": 1
-            },
-            "montant": {
-              "sign": 1,
-              "dice": {
-                "n": 1,
-                "sides": 10,
-                "fois": 240,
-                "plus": -240
-              }
-            },
-            "when": {
-              "kind": "all",
-              "of": [
-                {
-                  "kind": "not",
-                  "of": {
-                    "kind": "any",
-                    "of": [
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "chomage"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "deblaiement"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "proces"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "greve"
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "any",
-                  "of": [
-                    {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "mine"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "marque": {
-                        "id": "contremaitre"
-                      }
-                    },
-                    {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "mine"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "marque": {
-                        "id": "mis-au-travail"
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "salaire",
-            "tousLes": {
-              "semaines": 1
-            },
-            "montant": -360,
-            "depart": true,
-            "when": {
-              "kind": "not",
-              "of": {
-                "kind": "any",
-                "of": [
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "chomage"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "proces"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "greve"
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      },
-      {
-        "id": "mineurs-a-surveiller",
-        "label": "Mineurs à surveiller",
-        "occupe": true,
-        "exploitation": [
-          {
-            "id": "minerai",
-            "tousLes": {
-              "semaines": 1
-            },
-            "montant": {
-              "sign": 1,
-              "dice": {
-                "n": 1,
-                "sides": 10,
-                "fois": 240,
-                "plus": -240
-              }
-            },
-            "when": {
-              "kind": "all",
-              "of": [
-                {
-                  "kind": "not",
-                  "of": {
-                    "kind": "any",
-                    "of": [
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "chomage"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "deblaiement"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "proces"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "greve"
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "any",
-                  "of": [
-                    {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "mine"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "marque": {
-                        "id": "contremaitre"
-                      }
-                    },
-                    {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "mine"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "marque": {
-                        "id": "gestion"
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "salaire",
-            "tousLes": {
-              "semaines": 1
-            },
-            "montant": -360,
-            "depart": true,
-            "when": {
-              "kind": "not",
-              "of": {
-                "kind": "any",
-                "of": [
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "chomage"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "proces"
-                    }
-                  },
-                  {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "mine"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "greve"
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      },
-      {
-        "id": "mis-au-travail",
-        "label": "Tire-au-flanc mis au travail",
-        "duree": {
-          "borne": "cloture",
-          "n": 1
-        },
-        "tantQue": [
-          "mineurs-tire-au-flanc"
-        ]
+        ],
+        "poste": {
+          "conscience": true,
+          "presence": [
+            "gestion"
+          ]
+        }
       },
       {
         "id": "a-la-tache",
@@ -6418,7 +6269,13 @@
             "montant": -2880,
             "depart": true
           }
-        ]
+        ],
+        "poste": {
+          "conscience": true,
+          "tient": [
+            "mineurs"
+          ]
+        }
       },
       {
         "id": "ingenieur",
@@ -6432,7 +6289,13 @@
             "montant": -1440,
             "depart": true
           }
-        ]
+        ],
+        "poste": {
+          "conscience": true,
+          "presence": [
+            "gestion"
+          ]
+        }
       },
       {
         "id": "alchimiste",
@@ -6445,9 +6308,7 @@
             },
             "montant": 120,
             "par": [
-              "mineurs",
-              "mineurs-aux-jours-chomes",
-              "mineurs-exigeants"
+              "mineurs"
             ],
             "when": {
               "kind": "not",
@@ -6503,194 +6364,6 @@
             }
           },
           {
-            "id": "surplus-tire-au-flanc",
-            "tousLes": {
-              "semaines": 1
-            },
-            "montant": 120,
-            "par": [
-              "mineurs-tire-au-flanc"
-            ],
-            "when": {
-              "kind": "all",
-              "of": [
-                {
-                  "kind": "not",
-                  "of": {
-                    "kind": "any",
-                    "of": [
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "chomage"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "deblaiement"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "proces"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "greve"
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "any",
-                  "of": [
-                    {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "mine"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "marque": {
-                        "id": "contremaitre"
-                      }
-                    },
-                    {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "mine"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "marque": {
-                        "id": "mis-au-travail"
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "surplus-a-surveiller",
-            "tousLes": {
-              "semaines": 1
-            },
-            "montant": 120,
-            "par": [
-              "mineurs-a-surveiller"
-            ],
-            "when": {
-              "kind": "all",
-              "of": [
-                {
-                  "kind": "not",
-                  "of": {
-                    "kind": "any",
-                    "of": [
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "chomage"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "deblaiement"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "proces"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "greve"
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "any",
-                  "of": [
-                    {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "mine"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "marque": {
-                        "id": "contremaitre"
-                      }
-                    },
-                    {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "mine"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "marque": {
-                        "id": "gestion"
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
             "id": "salaire",
             "tousLes": {
               "semaines": 1
@@ -6698,7 +6371,13 @@
             "montant": -1440,
             "depart": true
           }
-        ]
+        ],
+        "poste": {
+          "conscience": true,
+          "presence": [
+            "gestion"
+          ]
+        }
       },
       {
         "id": "avocat",
@@ -6712,7 +6391,13 @@
             "montant": -864,
             "depart": true
           }
-        ]
+        ],
+        "poste": {
+          "conscience": true,
+          "presence": [
+            "gestion"
+          ]
+        }
       },
       {
         "id": "soufflets",
@@ -6756,9 +6441,7 @@
             },
             "montant": 120,
             "par": [
-              "mineurs",
-              "mineurs-aux-jours-chomes",
-              "mineurs-exigeants"
+              "mineurs"
             ],
             "when": {
               "kind": "not",
@@ -6811,194 +6494,6 @@
                   }
                 ]
               }
-            }
-          },
-          {
-            "id": "surplus-tire-au-flanc",
-            "tousLes": {
-              "semaines": 1
-            },
-            "montant": 120,
-            "par": [
-              "mineurs-tire-au-flanc"
-            ],
-            "when": {
-              "kind": "all",
-              "of": [
-                {
-                  "kind": "not",
-                  "of": {
-                    "kind": "any",
-                    "of": [
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "chomage"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "deblaiement"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "proces"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "greve"
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "any",
-                  "of": [
-                    {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "mine"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "marque": {
-                        "id": "contremaitre"
-                      }
-                    },
-                    {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "mine"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "marque": {
-                        "id": "mis-au-travail"
-                      }
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "surplus-a-surveiller",
-            "tousLes": {
-              "semaines": 1
-            },
-            "montant": 120,
-            "par": [
-              "mineurs-a-surveiller"
-            ],
-            "when": {
-              "kind": "all",
-              "of": [
-                {
-                  "kind": "not",
-                  "of": {
-                    "kind": "any",
-                    "of": [
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "chomage"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "deblaiement"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "proces"
-                        }
-                      },
-                      {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "mine"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "marque": {
-                          "id": "greve"
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "kind": "any",
-                  "of": [
-                    {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "mine"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "marque": {
-                        "id": "contremaitre"
-                      }
-                    },
-                    {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "mine"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "marque": {
-                        "id": "gestion"
-                      }
-                    }
-                  ]
-                }
-              ]
             }
           },
           {
@@ -7110,11 +6605,7 @@
             },
             "montant": 240,
             "par": [
-              "mineurs",
-              "mineurs-aux-jours-chomes",
-              "mineurs-exigeants",
-              "mineurs-tire-au-flanc",
-              "mineurs-a-surveiller"
+              "mineurs"
             ]
           }
         ]
@@ -7152,22 +6643,14 @@
         "id": "greve",
         "label": "Grève",
         "tantQue": [
-          "mineurs",
-          "mineurs-aux-jours-chomes",
-          "mineurs-exigeants",
-          "mineurs-tire-au-flanc",
-          "mineurs-a-surveiller"
+          "mineurs"
         ]
       },
       {
         "id": "augmentation",
         "label": "Mineurs augmentés",
         "tantQue": [
-          "mineurs",
-          "mineurs-aux-jours-chomes",
-          "mineurs-exigeants",
-          "mineurs-tire-au-flanc",
-          "mineurs-a-surveiller"
+          "mineurs"
         ],
         "exploitation": [
           {
@@ -7177,11 +6660,7 @@
             },
             "montant": -6,
             "par": [
-              "mineurs",
-              "mineurs-aux-jours-chomes",
-              "mineurs-exigeants",
-              "mineurs-tire-au-flanc",
-              "mineurs-a-surveiller"
+              "mineurs"
             ],
             "when": {
               "kind": "not",
@@ -7232,10 +6711,6 @@
         "label": "Un voleur dans le personnel",
         "tantQue": [
           "mineurs",
-          "mineurs-aux-jours-chomes",
-          "mineurs-exigeants",
-          "mineurs-tire-au-flanc",
-          "mineurs-a-surveiller",
           "contremaitre",
           "ingenieur",
           "alchimiste",
@@ -7315,10 +6790,6 @@
         "label": "Vol récent",
         "tantQue": [
           "mineurs",
-          "mineurs-aux-jours-chomes",
-          "mineurs-exigeants",
-          "mineurs-tire-au-flanc",
-          "mineurs-a-surveiller",
           "contremaitre",
           "ingenieur",
           "alchimiste",

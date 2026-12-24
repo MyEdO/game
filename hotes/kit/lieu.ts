@@ -11,7 +11,7 @@ import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from 
 import { rang } from './figures';
 import type { Gabarit } from './gabarits';
 import { rangDePas, sceau } from './marques';
-import { cadre, coins, esc, medaillon, retour, rond } from './kit';
+import { apercuDe, cadre, coins, esc, gesteEnRond, medaillon, retour, rond, type GesteEnRond } from './kit';
 import { auxSeparateurs, separateur } from './listes';
 import { nom, sousTitre, titre } from './textes';
 import type { DomaineEnVue } from '../../src/hote/domaines';
@@ -33,7 +33,7 @@ export interface ChoixDuLieu { membre?: string; service?: string; colonie?: Doma
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 
 /** Ce que le kit écrit lui-même à l'interlude. */
-const MOTS = { attend: 'À envoyer en ville', activites: 'Activités', px: 'PX', modifier: 'Modifier' };
+const MOTS = { attend: 'À envoyer en ville', activites: 'Activités', px: 'PX', modifier: 'Modifier', perdues: 'Il reste des Activités, perdues à la clôture', clore: 'Cliquez encore pour clore' };
 
 /** L'élément `id` de type `type` parmi `es`. */
 const parmi = <T extends Element['type']>(es: readonly Element[], type: T, id: string) =>
@@ -77,8 +77,9 @@ const enMedaillons = (as: readonly Bouton[], d: DessinsDeLHote) => {
 const enRangs = (as: readonly Bouton[], d: DessinsDeLHote) =>
   as.map((b) => `<button type="button" class="activite" ${aMener(b)}>${activite(d, b.dessin ?? SANS_LIEU.icone, b.libelle, b.apercu?.faits, undefined)}</button>`).join('');
 
-/** La sélection est locale à la page. Les choix d'une Activité viennent de la partie, même après rechargement. */
-export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, avis = ''): string {
+/** La sélection est locale à la page. Les choix d'une Activité viennent de la partie, même après rechargement. `sortie`, ce
+ *  qui quitte la partie, au coin de l'écran ; `jet`, la fenêtre qui tient la main, prend le bas de la scène. */
+export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, { avis = '', sortie, jet = '' }: { avis?: string; sortie?: GesteEnRond; jet?: string } = {}): string {
   const [gauche, plan, droite, note] = LIEU.cadres;
   const elements = (es: readonly Element[]) => dessinerLesElements([...es], d);
   const corps = z[droite.zones[0]] ?? [];
@@ -119,6 +120,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
 
   // Les Activités restantes : un rang par héros, l'Événement de sa période, ses losanges.
   const restantes = (m: Entite): Jauge | undefined => parmi(m.elements, 'jauge', 'restantes');
+  const aEnvoyer = (m: Entite) => m.elements.some((x) => x.id === 'activite') && restantes(m)?.courant !== 0;
   const rangs = membres.map((m) => {
     const r = restantes(m);
     const e: Puce | undefined = parmi(m.elements, 'puce', 'evenement');
@@ -145,7 +147,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
     return tout.length === 1 && 'libelle' in seule ? seule.libelle : `${tout.length} ${MOTS.activites}`;
   };
   const envoyes = (e: Enseigne) => membres.filter((m) => composee(m) && lieuDe(composee(m)?.lieu).id === e.lieu.id && !(m === actif && e === ouverte)).map((m) => portrait(m, 'menu')).join('')
-    + (actif && e === ouverte && e.activites.length ? `<div class="fantome">${portrait(actif, 'menu')}</div>` : '');
+    + (actif && e === ouverte && e.activites.length && aEnvoyer(actif) ? `<div class="fantome">${portrait(actif, 'menu')}</div>` : '');
   const enseigne = (e: Enseigne): string => {
     const { x, y } = ancreDe(e);
     return `<button type="button" class="enseigne bois${x < PLAN.largeur / 4 ? ' gauche' : x > (3 * PLAN.largeur) / 4 ? ' droite' : ''}" data-service="${esc(e.lieu.id)}" aria-pressed="${e === ouverte}" style="left:${part(x, PLAN.largeur)};top:${part(y, PLAN.hauteur)}">${
@@ -158,7 +160,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
     { fond: 'parchemin', attrs: `id="carte" data-piece="${plan.role}" ${place(CADRES[plan.role])} data-extension="xy"` });
 
   // Le lieu ouvert : son nom, qui s'y rend, son hôte, l'Activité prise en entier, les autres, ses gestes, l'envoi au pied.
-  const puce = (id: string) => esc((actif && parmi(actif.elements, 'puce', id)?.valeur) ?? '');
+  const puce = (id: string) => { const p = actif && parmi(actif.elements, 'puce', id); return p?.valeur ? `<span${apercuDe(p.apercu)}>${esc(p.valeur)}</span>` : ''; };
   const visiteur = actif && puce('px') ? sousTitre({ texte: [esc(actif.nom), `${puce('px')} ${MOTS.px}`, puce('bourse')].join(separateur()) }) : '';
   const panneau = (e: Enseigne): string => {
     const { hote, sous } = e.lieu;
@@ -189,18 +191,20 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
     const m = membres.find((x) => idAuGroupe(x) === h.id), menee = composee(m);
     if (!m) return { choisi: false };
     if (m !== actif) return { choisi: false, attrs: choix(m), ...(menee ? { dit: { icone: d.icone(icone(menee)), texte: esc(menee.nom) } } : {}) };
-    return { choisi: true, ...(m.elements.some((x) => x.id === 'activite') ? { attend: ouverte?.lieu.attend ?? MOTS.attend } : {}) };
+    return { choisi: true, ...(aEnvoyer(m) ? { attend: ouverte?.lieu.attend ?? MOTS.attend } : {}) };
   });
 
   const fenetre = z[LIEU.titre.zone]?.[0]?.texte ?? '';
+  const oisifs = membres.filter(aEnvoyer).map((m) => esc(m.nom));
+  const perdues = oisifs.length ? ` data-confirme="${MOTS.perdues} : ${oisifs.join(', ')}. ${MOTS.clore}."` : '';
   const fin = (z[LIEU.geste] ?? []).map((b) => b.type === 'bouton'
-    ? retour(esc(b.libelle), d.icone('temps/heure'), `data-piece="retour" ${place(CADRES.retour)} ${gesteDuBouton(b)}${b.refus ? ` disabled data-bulle="${esc(b.refus)}"` : ''}`)
+    ? retour(esc(b.libelle), d.icone('temps/heure'), `data-piece="retour" ${place(CADRES.retour)} ${gesteDuBouton(b)}${perdues}${b.refus ? ` disabled data-bulle="${esc(b.refus)}"` : ''}`)
     : elements([b])).join('');
   const cadres = cartoucheAuTitre({ icone: d.icone(LIEU.titre.icone), nom: esc(fenetre), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"', sous: ligne('semaines') })
     + suite
     + (nouvelles ? `<div id="avis" class="nouvelles" data-piece="${note.role}" ${place(CADRES[note.role])}>${nouvelles}</div>` : '')
     + ville + (ouverte ? panneau(ouverte) : '')
-    + (journal ? coins(rond(d.icone(JOURNAL.icone), JOURNAL.nom, `data-service="${JOURNAL.id}" aria-pressed="${ouverte === journal}"`, 'grand', { arme: ouverte === journal }), place(CADRES.coins)) : '')
-    + (groupe.length ? bandeau : '') + `<div data-zone="${LIEU.geste}">${fin}</div>`;
+    + ((journal || sortie) && !jet ? coins((journal ? rond(d.icone(JOURNAL.icone), JOURNAL.nom, `data-service="${JOURNAL.id}" aria-pressed="${ouverte === journal}"`, 'grand', { arme: ouverte === journal }) : '') + (sortie ? gesteEnRond(sortie) : ''), place(CADRES.coins)) : '')
+    + (jet || (groupe.length ? bandeau : '') + `<div data-zone="${LIEU.geste}">${fin}</div>`);
   return `<div class="interlude">${ecran({ nom: fenetre, classe: LIEU.classe, cadres })}</div>`;
 }

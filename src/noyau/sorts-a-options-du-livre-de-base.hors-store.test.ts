@@ -10,15 +10,13 @@ import { stacks } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
 import { castInfo, castPenaltyLine, castPenaltyMod, castingValue, focalisationValue, priereFeraitPecher, type CastResult } from '../engine/magic';
 import { liveMorphRef } from '../engine/polymorph';
-import { cleDuTrait } from '../engine/statEntry';
 import { tailleCourante } from '../engine/size';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
-import type { Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { aiOvercastPlan, castCommitZone } from './combatFlow';
-import { fenetreDIncantation } from './fenetreDIncantation';
+import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';
 import {
   auCombat,
@@ -34,6 +32,7 @@ import {
   plan,
   pose,
   prendre,
+  prendreLaForme,
   repondre,
   sort,
   valider,
@@ -43,9 +42,12 @@ import {
 /** Une maladie contractée et déclarée, neuve à chaque appel. */
 const malade = (): Partial<Combatant> => ({ diseases: [contractDisease('fievre-du-rongeur', { incubation: 0 })!] });
 
+/** Les Traits facultatifs imprimés de la créature `id`, en options. */
+const FACULTATIFS = (id: string) => entreeDe('creatures', id, CAT)!.optionals.flatMap((o) => ('id' in o ? [[o.id, o.arg].filter(Boolean).join('-')] : []));
+
 describe('La fenêtre offre les options du texte, et leur prix', () => {
   it.each<[string, [string, number, number?][]]>([
-    ['forme-bestiale', [['facultatif', 2]]],
+    ['forme-bestiale', FACULTATIFS('ours').map((o) => [o, 2, 1])],
     ['couronne-de-flammes', [['peur', 2], ['seigneur-de-guerre', 2]]],
     ['l-appel-de-vanhel', [['cibles', 2]]],
     ['aneantir-les-morts-vivants', [['zone', 2]]],
@@ -79,19 +81,17 @@ describe('Chaque prise joue la clause', () => {
   });
 
   describe('Forme bestiale', () => {
-    const facultatif = (pose: object) => `facultatif/${cleDuTrait(pose)}`;
-    const enLoup = (...reponses: string[]) => {
+    const enForme = (forme: string, ...traits: string[]) => {
       const { banc, qui } = auCombat({ id: 'c', x: 12 });
-      jeter({ banc, qui }, 'forme-bestiale', 'l', 'forme/loup');
-      prendre(banc, 'forme-bestiale', ...reponses.map(() => 'facultatif'));
-      valider(banc);
-      repondre(banc, ...reponses);
+      jeter({ banc, qui }, 'forme-bestiale');
+      prendreLaForme(banc, forme);
+      prendre(banc, 'forme-bestiale', ...traits);
       return { banc, qui };
     };
-    const offre = (banc: Banc) => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]?.options?.map((o) => o.key) ?? []; };
 
     it('chaque prise ajoute un Trait facultatif de la forme, et finit avec elle', () => {
-      const { qui } = enLoup(facultatif({ id: 'frenesie' }), facultatif({ id: 'taille', arg: 'grande' }));
+      const { banc, qui } = enForme('loup', 'frenesie', 'taille-grande');
+      valider(banc);
       expect(liveMorphRef(qui('l'))).toBe('loup');
       expect(qui('l').traits!.map((t) => t.id)).toEqual(expect.arrayContaining(['foulee', 'pisteur', 'frenesie', 'taille']));
       expect(tailleCourante(qui('l'))).toBe('grande');
@@ -100,15 +100,13 @@ describe('Chaque prise joue la clause', () => {
       expect(new Set(effets.map((e) => JSON.stringify(e.duration))).size, 'une seule échéance').toBe(1);
     });
 
-    it('la forme prise offre ses Traits facultatifs, jamais deux fois le même, ou aucun', () => {
-      const { banc, qui } = auCombat({ id: 'c', x: 12 });
-      jeter({ banc, qui }, 'forme-bestiale', 'l', 'forme/pigeon');
-      prendre(banc, 'forme-bestiale', 'facultatif', 'facultatif');
-      valider(banc);
-      const pigeon = entreeDe('creatures', 'pigeon', CAT)!.optionals.map(facultatif);
-      expect(offre(banc)).toEqual([...pigeon, 'aucun']);
-      repondre(banc, pigeon[0]);
-      expect(offre(banc)).toEqual([...pigeon.slice(1), 'aucun']);
+    it('la forme prise offre ses Traits facultatifs, jamais deux fois le même', () => {
+      const { banc } = enForme('pigeon');
+      const offertes = fenetreDIncantation(banc.getState())!.options!.options.map((o) => o.valeur);
+      expect(offertes).toEqual(FACULTATIFS('pigeon').map((o) => [`spells:forme-bestiale:${o}`]));
+      const [premier] = FACULTATIFS('pigeon');
+      const deux = [premier, premier].map((o) => `spells:forme-bestiale:${o}` as const);
+      expect(refusDesOptionsDeSurincantation(banc.getState(), deux)).toMatchObject({ motif: 'choixHorsBornes' });
     });
   });
 

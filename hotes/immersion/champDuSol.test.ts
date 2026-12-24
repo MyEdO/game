@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { champDuSol, type SolTrace } from './champDuSol';
+
+const rectangle = (x0: number, z0: number, x1: number, z1: number) => [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }];
+const NUS = { ville: 'pave', cour: 'terre', campagne: 'herbe' };
+/** Le champ lu au point (`x`, `z`) : distance au mur, usure, terrain. */
+function champ(contours: ReturnType<typeof rectangle>[], sols: SolTrace[] = []) {
+  const c = champDuSol(contours, sols, NUS);
+  return (x: number, z: number) => {
+    const [i, j] = [x - c.x, z - c.z].map((v) => Math.floor(v / c.largeurM * c.cote)), k = j * c.cote + i;
+    return { mur: c.distances[k], bord: c.bords[k], usure: c.usures[k], terrain: c.terrains[c.rangs[k]] };
+  };
+}
+
+describe('champDuSol', () => {
+  it('mesure la distance au mur le plus proche, nulle dans une maison, d’un pas de texel près', () => {
+    const lire = champ([rectangle(0, 0, 10, 10), rectangle(16, 0, 26, 10)]);
+    expect([[5, 5], [13, 5], [12, 5], [5, 13], [33, 5], [5, 25]].map(([x, z]) => lire(x, z).mur)).toEqual([0, 3, 2, 3, 7, 15].map((d) => expect.closeTo(d, 0)));
+  });
+
+  it('étend le terrain de la ville aux abords des murs, la campagne au-delà', () => {
+    const lire = champ([rectangle(0, 0, 10, 10)]);
+    expect([[-5, 5], [22, 5], [-20, 5]].map(([x, z]) => lire(x, z).terrain)).toEqual(['pave', 'pave', 'herbe']);
+  });
+
+  it('laisse à la terre du lieu une cour close et le passage étroit qui y mène, pas une rue ni une cour ouverte', () => {
+    const cour = (porte: number) => champ([rectangle(0, 0, 30, 5), rectangle(0, 5, 5, 25), rectangle(25, 5, 30, 25), rectangle(0, 25, 15 - porte / 2, 30), rectangle(15 + porte / 2, 25, 30, 30)]);
+    const terrains = (porte: number) => [[15, 15], [15, 27], [15, 34], [-2, 15]].map(([x, z]) => cour(porte)(x, z).terrain);
+    expect(terrains(1.5)).toEqual(['terre', 'terre', 'pave', 'pave']);
+    expect(terrains(5)).toEqual(['pave', 'pave', 'pave', 'pave']);
+  });
+
+  it('pose les sols tracés l’un sur l’autre, chacun à son usure', () => {
+    const lire = champ([rectangle(0, 0, 10, 10)], [
+      { terrain: 'boue', usure: 1, contour: rectangle(12, -20, 32, 20) }, { terrain: 'dalle', usure: 0.1, contour: rectangle(20, -5, 26, 5) },
+    ]);
+    expect([[14, 0], [23, 0], [30, 15], [-3, 0]].map(([x, z]) => lire(x, z)).map(({ terrain, usure }) => [terrain, expect.closeTo(usure, 5)])).toEqual([['boue', 1], ['dalle', 0.1], ['boue', 1], ['pave', 0.5]]);
+  });
+
+  it('mesure de part et d’autre la distance à la limite d’un sol, qu’un autre recouvre avec elle', () => {
+    const lire = champ([rectangle(0, 0, 10, 10)], [
+      { terrain: 'boue', usure: 1, contour: rectangle(12, -20, 32, 20) }, { terrain: 'dalle', usure: 0.1, contour: rectangle(10, 0, 20, 5) },
+    ]);
+    for (const [x, z, attendu] of [[20.5, 2, 0.5], [19.5, 2, 0.5], [26, 10, 1], [12, 2.5, 1], [-20, 0, 0.15]]) expect(Math.abs(lire(x, z).bord - attendu), `en ${x}, ${z}`).toBeLessThan(0.2);
+  });
+
+  it('une ville entière tient dans son relevé, texels comptés', () => {
+    const c = champDuSol([rectangle(-900, -300, 1100, 200)], [], NUS);
+    expect([c.cote, c.x < -900, c.x + c.largeurM > 1100, c.z < -300, c.z + c.largeurM > 200]).toEqual([2048, true, true, true, true]);
+  });
+});

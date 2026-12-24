@@ -6,6 +6,7 @@ import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_hero
 import { campagnes } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
 import { ouvrirDialogue } from '../../../src/noyau/dialogue';
 import { texteRedige } from '../../../src/hote/journal.testkit';
@@ -25,6 +26,7 @@ const offrir = (reponse: string): void => {
   const dialogue = get().scene!.dialogues.find((d) => d.id === 'dlg-aldo')!;
   banc.setState({ dialogue: ouvrirDialogue(get(), dialogue) });
   get().fenetreChoisir('dialogue', 'reponse', reponse);
+  draineCascade(get);
 };
 const score = () => get().vessel!.jauges?.['humeur-de-manann']?.score ?? 0;
 

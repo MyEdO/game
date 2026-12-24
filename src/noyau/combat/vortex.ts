@@ -33,7 +33,8 @@ import { touchActors } from '../combatOrParty';
 import { designeGaranti } from '../ligneDeJet';
 import { pushStep } from '../cascade';
 import { tenuParUnHumain } from '../sieges';
-import { openSequence, pousseSi, pushChoice, pushDie, pushMono, rollSansPilote, surfaceOf, tableStep } from '../rollSeam';
+import { openSequence, pousseSi, pushChoice, pushDie, pushMono, surfaceOf, tableStep } from '../rollSeam';
+import { rollSansPilote } from '../testSansFenetre';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep, EtapeDeVortex } from '../pendings';
@@ -120,9 +121,10 @@ function lancerVers(get: Get, set: SetFn, id: string, cap: Dir8): EntreeDuJourna
     return [];
   }
   const teste = designeGaranti(test, id);
-  const jet = rollSansPilote(get, lanceur, teste, testValue(lanceur, test, undefined, cat), difficulty, battleRng(), 0, getTestPolicy(cat));
-  suivreLaTrajectoire(get, set, { zoneId: id, cap }, jet.success);
-  return [{ sorte: 'jet', camp: campDuJet(nomDe(lanceur), { teste, difficulte: difficulty }, jet), reussi: jet.success }];
+  return rollSansPilote(get, lanceur, teste, testValue(lanceur, test, undefined, cat), difficulty, battleRng(), (jet) => {
+    suivreLaTrajectoire(get, set, { zoneId: id, cap }, jet.success);
+    return [{ sorte: 'jet', camp: campDuJet(nomDe(lanceur), { teste, difficulte: difficulty }, jet), reussi: jet.success }];
+  }, 0, getTestPolicy(cat));
 }
 
 /** Le Test réussi garde le cap choisi ; raté, le Tableau de mouvements le tire. VDM 02 l.81 */

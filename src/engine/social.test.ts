@@ -1,6 +1,6 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { decalerLeStatut, tirerLaReactionAuStatut } from './social';
+import { decalerLeStatut, ecartDAccueil, tirerLaReactionAuStatut } from './social';
 import { modificateursDeStatut } from './skills';
 import { auStatut } from './auStatut.testkit';
 import { montantAffiche, type Combatant } from './types';
@@ -8,7 +8,7 @@ import type { Status } from './money';
 import type { MondeEnLecture } from './factions';
 import { createHero } from './character';
 import { applyOps } from './ops';
-import { desDuTest, deSelonLaPlage, desEnSuite } from './dice.testkit';
+import { deSelonLaPlage, desEnSuite } from './dice.testkit';
 import { conditionCtx, evalCondition } from './flowCore';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -196,7 +196,7 @@ describe('Statut EFFECTIF — le Standing temporaire de Réputation compte penda
     const cond = { kind: 'status' as const, atLeast: { tier: 'argent' as const, standing: 2 } };
     const ctx = () => conditionCtx({ flags: {}, gameTime: 0, party: [h] });
     expect(evalCondition(cond, ctx(), sansOption), 'témoin : Argent 1 de carrière').toBe(false);
-    applyOps(h, [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Réputation', catalogue: sansOption });
+    applyOps(h, [{ op: 'statusMod', amount: 1, pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Réputation', catalogue: sansOption });
     expect(evalCondition(cond, ctx(), sansOption)).toBe(true);
   });
 });
@@ -233,5 +233,13 @@ describe('une identité d’emprunt au Test social : la ligne la plus favorable 
     const face = S('or', 1);
     expect([[], [S('argent', 1)], [S('or', 1)]].map((emprunts) => sous('charme', S('bronze', 1), emprunts, face, crb).length)).toEqual([1, 1, 0]);
     expect(modificateursDeStatut(auStatut(S('bronze', 1), crb), { skill: { id: 'charme' }, vsStatus: face, roundDeCombat: false, reaction: undefined }, crb, [S('argent', 1)]).modsDR.map((l) => l.dr)).toEqual([-1]);
+  });
+});
+
+describe('ecartDAccueil : les crans d’un visiteur au lieu (GMB 33 l.23-25, l.39-43 ; #7489)', () => {
+  it.each([
+    ['or', 'or', 0], ['argent', 'or', 1], ['bronze', 'or', 2], ['or', 'argent', 1], ['or', 'bronze', 2], ['argent', 'argent', 0],
+  ] as const)('%s chez des gens d’%s : %i, un de plus sans leur étiquette', (visiteur, lieu, crans) => {
+    for (const standing of [1, 5]) expect([ecartDAccueil(S(visiteur, standing), lieu, false), ecartDAccueil(S(visiteur, standing), lieu, true)]).toEqual([crans, crans + 1]);
   });
 });

@@ -45,10 +45,11 @@ const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche'][
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
 /** Un profil des compagnies, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée de 30 km,
- *  huit heures de marche par jour, et un repli sous la moitié de son effectif. Valeur d'adaptation MyEdO/game#7011 */
+ *  huit heures de marche par jour, un repli sous la moitié de son effectif, et deux hommes pour trois en face au moins pour
+ *  attaquer. Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7672 */
 const profil = (buts: NonNullable<Profils[string]['ordres']>['buts'], liste: readonly Recrue[]): Profils[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2 },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3 },
 });
 
 /** Les compagnies que lève la cité-temple pour reprendre ce qu'on lui a pris : la bande de six Saurus et six Skinks

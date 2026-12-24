@@ -5,7 +5,6 @@
  */
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
 import { castCommitZone } from './combatFlow';
@@ -61,7 +60,7 @@ describe('Le journal dit la quantité obtenue', () => {
   it('Crevasse et Escalier s’arrêtent au maximum du livre : 10 et 200 mètres', () => {
     const { effects } = sort('crevasse-lumiere') as unknown as { effects: { etapes: [{ effet: { ops: GameOp[] } }] } };
     const l = combattantDeTest({ id: 'l' });
-    const profondeur = (drDOption: number) => recits(applyOps(l, effects.etapes[0].effet.ops, { rng: makeRNG(1), idNeuf: idsDeTest, caster: l, auteurId: 'l', drDOption })).find((d) => d.texte.includes('augmenter'))!.nombre;
+    const profondeur = (drDOption: number) => recits(applyOps(l, effects.etapes[0].effet.ops, { idNeuf: idsDeTest, caster: l, auteurId: 'l', drDOption })).find((d) => d.texte.includes('augmenter'))!.nombre;
     expect([profondeur(12), profondeur(14), profondeur(16)]).toEqual([9, 10, 10]);
     expect(nombres('escalier-en-colimacon', 'dont la hauteur', { dr: 4, fm: 80 })).toEqual([200]);
   });
@@ -79,7 +78,7 @@ describe('Le journal dit la quantité obtenue', () => {
     const { effects } = sort('feu-spirituel') as unknown as { effects: { etapes: [{ echec: { effet: { ops: GameOp[] } } }] } };
     const gagnee = (drDOption: number) => {
       const cible = combattantDeTest({ id: 'c', kind: 'heros' });
-      applyOps(cible, effects.etapes[0].echec.effet.ops, { rng: makeRNG(1), idNeuf: idsDeTest, caster: combattantDeTest({ id: 'l' }), auteurId: 'l', drDOption });
+      applyOps(cible, effects.etapes[0].echec.effet.ops, { idNeuf: idsDeTest, caster: combattantDeTest({ id: 'l' }), auteurId: 'l', drDOption });
       return cible.corruption;
     };
     expect([gagnee(0), gagnee(2), gagnee(6)]).toEqual([1, 2, 4]);

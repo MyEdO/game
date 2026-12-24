@@ -10,10 +10,11 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { applyOps } from './ops';
+import { opsAuxDes } from './opsAuxDes.testkit';
+import { makeRNG, rollDice, type DiceSpec } from './dice';
 import { contexteDeNaissanceDObjet, itemFromGive } from './items';
 import type { TrappingData } from '../data';
 import { resoudreLeChoixDOp } from './opAChoix';
-import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import {
   CAT_DE_SORTS as CAT, SORT_LISTE_PAR_LE_FEU, SORT_MINEUR_PROPRE, SORT_SANS_DOMAINE, TALENT_MINEUR, dieuDeTest, sortDeTest as sp,
@@ -89,6 +90,15 @@ describe('ce qu’ouvre Magie des Arcanes (LDB 47 l.309 ; LRCC 23 l.105) — MyE
 });
 
 describe('coûts de mémorisation (Talents LDB 10)', () => {
+  it('un passif `remiseEnPx` à `sorts` rabat le prix, arrondi au supérieur ; sans `sorts`, le prix reste (HEPG 19 l.23)', () => {
+    const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }], spells: ['alerte', 'bruits', 'choc'] });
+    const prix = (op: { sorts: true } | { talents: ['affable'] }, pct = 50) => {
+      const h = structuredClone(c);
+      h.activeEffects = [{ label: 'remise', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'remiseEnPx', pct, ...op }] }];
+      return spellCost(h, sp('flechette'), CAT);
+    };
+    expect([spellCost(c, sp('flechette'), CAT), prix({ sorts: true }), prix({ sorts: true }, 33), prix({ talents: ['affable'] })]).toEqual([50, 25, 34, 50]);
+  });
   it('Magie mineure : BFM sorts INCLUS au Talent (0 PX, l.587), puis bandes inclusives ×50', () => {
     const c = hero({ talents: [{ talentId: TALENT_MINEUR, times: 1 }] }); // FM 35 → BFM 3
     expect(spellCost(c, sp('flechette'), CAT)).toBe(0); // « vous mémorisez… BFM Sorts » au Talent
@@ -202,7 +212,7 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
       items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: LISIBLES, qualities: [], enc: 0, equipped: false }],
     });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(true);
-    applyOps(c, [resoudreLeChoixDOp({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
+    applyOps(c, [resoudreLeChoixDOp({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(false);
   });
 });
@@ -245,9 +255,14 @@ describe('le contenu d’un grimoire (VDM 12 l.645-653 ; VDM 02 l.23, l.367-369)
     expect(auteur.items![0].sortsEcrits).toEqual(['alerte']);
   });
 
+  const auDe = (graine: number) => {
+    const rng = makeRNG(graine);
+    return (_champ: string, de: DiceSpec) => rollDice(de, rng);
+  };
+
   it('un livre trouvé contient quatre Sorts d’un Domaine, ou un Rituel, au dé', () => {
-    expect(ecrireLeGrimoire(livreVierge(), makeRNG(5), avec(100)).sortsEcrits).toEqual([RITUEL.id]);
-    const ecrits = ecrireLeGrimoire(livreVierge(), makeRNG(5), avec(0)).sortsEcrits!;
+    expect(ecrireLeGrimoire(livreVierge(), auDe(5), avec(100)).sortsEcrits).toEqual([RITUEL.id]);
+    const ecrits = ecrireLeGrimoire(livreVierge(), auDe(5), avec(0)).sortsEcrits!;
     expect(new Set(ecrits).size).toBe(4);
     expect(ecrits).not.toContain(RITUEL.id);
   });
@@ -258,10 +273,10 @@ describe('le contenu d’un grimoire (VDM 12 l.645-653 ; VDM 02 l.23, l.367-369)
     const naitre = (sortsEcrits?: string[]) =>
       itemFromGive({ trappingId: 'livre-de-test', ...(sortsEcrits ? { sortsEcrits } : {}) }, idsDeTest, undefined, () => fiche, contexteDeNaissanceDObjet(hero(), cat), cat);
     expect(naitre().sortsEcrits).toBeUndefined();
-    expect(ecrireLeGrimoire(naitre(), makeRNG(1), cat).sortsEcrits).toEqual([RITUEL.id]);
-    expect(ecrireLeGrimoire(naitre(['cauteriser']), makeRNG(1), cat).sortsEcrits).toEqual(['cauteriser']);
+    expect(ecrireLeGrimoire(naitre(), auDe(1), cat).sortsEcrits).toEqual([RITUEL.id]);
+    expect(ecrireLeGrimoire(naitre(['cauteriser']), auDe(1), cat).sortsEcrits).toEqual(['cauteriser']);
     const c = hero();
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'livre-de-test' } as never }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), resolveTrapping: (id) => (id === fiche.id ? fiche : entreeDe('trappings', id, cat)), catalogue: cat });
+    opsAuxDes(c, [{ op: 'giveTrapping', objet: { id: 'livre-de-test' } as never }], { auteurId: null, idNeuf: idsDeTest, resolveTrapping: (id) => (id === fiche.id ? fiche : entreeDe('trappings', id, cat)), catalogue: cat }, makeRNG(1));
     expect(c.items![c.items!.length - 1].sortsEcrits).toEqual([RITUEL.id]);
   });
 });

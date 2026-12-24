@@ -18,7 +18,6 @@ import { campGain } from './combat/advantagePool';
 import { avantageDuTest } from '../engine/reverseToken';
 import { applyOps } from '../engine/ops';
 import { cibleDuTest } from '../engine/tests';
-import { desDuTest } from '../engine/dice.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { setEngaged } from '../engine/engagement';
@@ -90,7 +89,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       apprendre(vif(H), DISTRAIRE);
       poserLElan(vif(E), 1);
       const RAGOT = { skill: { id: 'ragot' } } as const;
-      applyOps(vif(E), [{ op: 'grantReverseToken', skill: { id: 'ragot' }, sens: 'avantage', illimite: true }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: DISTRAIRE_5E, label: 'Source' });
+      applyOps(vif(E), [{ op: 'grantReverseToken', skill: { id: 'ragot' }, sens: 'avantage', illimite: true }], { auteurId: null, idNeuf: idsDeTest, catalogue: DISTRAIRE_5E, label: 'Source' });
       expect(avantageDuTest(vif(E), RAGOT, 71, cibleDuTest(50), DISTRAIRE_5E), 'témoin : le Test de E a l’Advantage').not.toBeNull();
       distraire(E, true);
       expect(distrait(E)?.duration, 'jusqu’à la fin du prochain Turn de H').toEqual({ scale: 'tours', par: H.id, left: 2 });
@@ -220,7 +219,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DUEL_5E);
       apprendre(vif(H), FEINTE);
       poserLElan(vif(H), 1);
-      applyOps(vif(H), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: E.id, cause: { id: 'intimider' }, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: DUEL_5E });
+      applyOps(vif(H), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: E.id, cause: { id: 'intimider' }, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: DUEL_5E });
       attaquer(H, E);
       banc.getState().jetRegler('attaque', 'feinte', true);
       imposerLesD100(1, 99);

@@ -7,7 +7,6 @@ import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, formulaExpectation, type Formula, type GameOp } from './ops';
 import { combattantDeTest, profilDeTest } from './combattantDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { faitsDe } from './faits';
 import { evalCondition } from './flowCore';
 import { conditionSchema } from '../data/schemas/grammaire/mecanique';
@@ -21,7 +20,7 @@ const cat = catalogueDeTest({
     id, type: 'etats', label: id, source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#ffffff',
   })),
 });
-const jouer = (c: Combatant, op: GameOp, sl: number) => faitsDe(applyOps(c, [op], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Fixture', issue: issueDeMarge(sl) }));
+const jouer = (c: Combatant, op: GameOp, sl: number) => faitsDe(applyOps(c, [op], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Fixture', issue: issueDeMarge(sl) }));
 const pions = (c: Combatant, id: string) => c.conditions.find((x) => x.id === id)?.value ?? 0;
 
 describe('plancher de l’op `condition` : une valeur ≤ 0 ne pose rien', () => {

@@ -1,12 +1,14 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { applyCriticalToTarget } from './combatFlow';
-import { resolveCritique } from '../engine/critical';
+import { resolveCritique, type CriticalResolved } from '../engine/critical';
+import { ouvrirLeBanc } from './banc.testkit';
+import { draineEtapes } from './cascade.testkit';
 import { inDeathCondition } from '../engine/conditions';
 import { setRule, resetRule } from '../engine/policy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cannotWieldTwoHanded } from '../engine/trauma';
 import { seedBattleRng } from './battleRng';
-import type { Combatant } from '../engine/types';
+import type { Combatant, HitLocation } from '../engine/types';
 import { recomputeLoadout } from '../engine/items';
 import type { RNG } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
@@ -30,6 +32,14 @@ const noop = () => {};
 /** Lecture d'état minimale : hors bataille, horloge à 0 (les tests qui la sollicitent fournissent la leur). */
 const etatStub = () => ({ battle: undefined, party: [], suspendedCascades: [], gameTime: 0, catalogue: catalogueDuProcessus() });
 const getStub = etatStub as never;
+
+/** Applique `crit` à `cible`, seule héroïne d'une partie à l'heure `gameTime`, tous ses dés joués ; rend la blessée. */
+function subirEnPartie(cible: Combatant, loc: HitLocation, crit: CriticalResolved, gameTime = 0): Combatant {
+  const banc = ouvrirLeBanc({ etat: { party: [cible], gameTime } });
+  applyCriticalToTarget(cible, loc, 0, [], banc.setState, { prerolled: crit, get: banc.getState });
+  draineEtapes(banc.getState);
+  return banc.getState().party[0];
+}
 
 describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)', () => {
   afterEach(() => resetRule('combat-aa-blessures'));
@@ -69,12 +79,12 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
   it("#125 — « Choc au bras » (l.113) appliqué de bout en bout : main inutilisable N Rounds → cannotWieldTwoHanded VRAI, PAS permanent", () => {
     seedBattleRng(3);
     setRule('combat-aa-blessures', 'aa');
-    const target = mk();
+    const target = mk({ kind: 'heros' });
     const crit = resolveCritique('aa', target, 'brasG', seq(15), { overkill: 0 }); // 11-20 → Choc au bras
     expect(target.activeEffects ?? []).toHaveLength(0); // rien avant application (l'ops n'est encore que DONNÉE)
-    applyCriticalToTarget(target, 'brasG', 0, [], noop, { prerolled: crit, get: getStub });
-    expect(cannotWieldTwoHanded(target)).toBe(true); // effet RÉEL, pas du texte arbitré
-    const eff = target.activeEffects?.find((e) => e.passive?.some((op) => op.op === 'maxWeaponHands'));
+    const blessee = subirEnPartie(target, 'brasG', crit);
+    expect(cannotWieldTwoHanded(blessee)).toBe(true); // effet RÉEL, pas du texte arbitré
+    const eff = blessee.activeEffects?.find((e) => e.passive?.some((op) => op.op === 'maxWeaponHands'));
     expect(eff?.duration.scale).toBe('rounds'); // TEMPORAIRE (≠ séquelle permanente 'permanent')
     if (eff?.duration.scale === 'rounds') expect(eff.duration.left).toBeGreaterThanOrEqual(1);
   });
@@ -94,17 +104,15 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
   it("#153 — Critique posant un effet d'HORLOGE (« Commotion cérébrale », Exténué 1d10 jours) : l'échéance est calculée depuis la VRAIE horloge de jeu, pas 0", () => {
     seedBattleRng(1);
     setRule('combat-aa-blessures', 'aa');
-    const target = mk();
+    const target = mk({ kind: 'heros' });
     const crit = resolveCritique('aa', target, 'tete', seq(78), { overkill: 0 }); // 76-80 → Commotion cérébrale
     expect(crit.label).toBe('Commotion cérébrale');
     const NOW = 5000; // horloge de jeu à un instant NON NUL (mid-partie) — le bug : ctx.now absent → 0
-    const get = (() => ({ ...etatStub(), gameTime: NOW })) as never;
-    applyCriticalToTarget(target, 'tete', 0, [], noop, { prerolled: crit, get });
-    const extenue = target.conditions.find((c) => c.id === 'extenue');
+    const extenue = subirEnPartie(target, 'tete', crit, NOW).conditions.find((c) => c.id === 'extenue');
     expect(extenue).toBeTruthy();
     // Durée = 1d10 jours (24-240h) → échéance toujours strictement postérieure à l'instant de pose,
     // JAMAIS antérieure à NOW (ce que produirait `ctx.now` resté à 0/undefined).
-    expect(extenue!.untilTime).toBeGreaterThan(NOW);
+    expect(extenue!.pionsLies?.[0].jusquA).toBeGreaterThan(NOW);
   });
 
   // #153 — `applyCriticalToTarget` passe `location: loc` à `applyOps` : l'op `disarm` (« Vous

@@ -1,13 +1,13 @@
-/** Un motif de zone, une voie d'eau ne désignent qu'un milieu (MyEdO/game#7466). */
+/** Un motif, une voie d'eau ne désignent qu'un milieu (MyEdO/game#7466). */
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, NAVIGATION_DE_TEST } from '../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
 import { schema } from './milieux';
 
 const LIVRE = 'livre-des-milieux-de-test';
-const CAT = catalogueDeTest({ 'books.json': [{ id: LIVRE, type: 'books', label: 'Livre des milieux de test', abbr: 'LMI', language: null, folder: null }] });
+const CAT = catalogueDeTest({ ...NAVIGATION_DE_TEST, 'books.json': [{ id: LIVRE, type: 'books', label: 'Livre des milieux de test', abbr: 'LMI', language: null, folder: null }] });
 
-const milieu = (id: string, motif?: string, voie?: string) => ({ type: 'milieux', id, label: id, source: { book: LIVRE, page: 1 }, ...(motif && { motif }), ...(voie && { voie }) });
+const milieu = (id: string, motif?: string, voie?: string) => ({ type: 'milieux', id, label: id, source: { book: LIVRE, page: 1 }, ...(motif && { motif }), ...(voie && { voie: { id: voie } }) });
 const fautes = (...milieux: object[]) => (parserSousCatalogue(schema, milieux, CAT).error?.issues ?? []).map((i) => i.path.join('.'));
 
 describe('le motif d’un milieu (`milieux.json`)', () => {
@@ -21,7 +21,7 @@ describe('le motif d’un milieu (`milieux.json`)', () => {
     expect(fautes(milieu('a', undefined, 'fluvial'), milieu('b', 'eau/mer', 'maritime'), milieu('c'))).toEqual([]);
   });
 
-  it('un motif qui ne couvre pas de zone est refusé', () => {
-    expect(fautes(milieu('a', 'eau/riviere'))).toEqual(['0.motif']);
+  it('un motif posé seul est refusé ; un motif tracé exige sa portée', () => {
+    expect([fautes(milieu('a', 'lieu/tour')), fautes(milieu('a', 'eau/riviere')), fautes({ ...milieu('a', 'eau/riviere'), portee: 5 })]).toEqual([['0.motif'], ['0.portee'], []]);
   });
 });

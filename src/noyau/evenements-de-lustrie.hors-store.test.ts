@@ -296,7 +296,7 @@ describe('la ruine annoncée (Lustria 87 l.15)', () => {
 
 describe('le blocus (Lustria 87 l.75)', () => {
   const portDe = (banc: Banc) => servicesDuLieu(banc.getState()).find((svc) => svc.kind === sorte(PORT))!;
-  const ROUTE = { id: 'mer', a: { id: ICI }, b: { id: AILLEURS }, km: 10, modes: ['mer'], sea: true } as never;
+  const ROUTE = { id: 'mer', a: { id: ICI }, b: { id: AILLEURS }, km: 10, modes: ['mer'], voie: { id: 'maritime' } } as never;
 
   it('refuse l’appareillage et l’export depuis le lieu, jusqu’à l’interlude suivant qui le lève', () => {
     const banc = monter({ services: etablissements(PORT, 1) });

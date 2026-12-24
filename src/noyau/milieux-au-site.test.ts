@@ -9,13 +9,13 @@ import { describe, expect, it } from 'vitest';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { carteEcrite, enVille, type WorldMap } from './worldMap';
 import { decorSchema, type ZoneDeCarte } from '../data/schemas/grammaire/decor';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE, QUARTIER, VILLE } from '../engine/milieuxDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const MOTIFS: Record<string, string> = { [CONIFERES]: 'vegetation/sapin', [FORET]: 'vegetation/feuillu', [QUARTIER]: 'eau/mer' };
-const CAT = catalogueDeTest({ 'milieux.json': LIVRE_DES_MILIEUX['milieux.json'].map((m) => ({ ...m, ...(MOTIFS[m.id] && { motif: MOTIFS[m.id] }), ...(m.id === VILLE && { voie: 'fluvial' }), ...(m.id === QUARTIER && { voie: 'maritime' }) })) } as never); // motifs posés sur les milieux de la fixture
+const CAT = catalogueDeTest({ ...NAVIGATION_DE_TEST, 'milieux.json': LIVRE_DES_MILIEUX['milieux.json'].map((m) => ({ ...m, ...(MOTIFS[m.id] && { motif: MOTIFS[m.id] }), ...(m.id === VILLE && { voie: { id: 'fluvial' } }), ...(m.id === QUARTIER && { voie: { id: 'maritime' } }) })) } as never); // motifs posés sur les milieux de la fixture
 
 const maison = { maison: 'fixture' };
 const zone = (id: string, motif: ZoneDeCarte['motif'], [x0, x1]: [number, number], [y0, y1]: [number, number] = [0, 40], milieu?: typeof FORET) => ({
@@ -92,23 +92,54 @@ describe('les milieux d’une route (`milieuxAuSite`)', () => {
   it('une route de mer se lit par la mer, pas à travers la côte', () => {
     const cotiere = carteEcrite({
       id: 'carte', label: 'Carte', places: [lieu('port', 10, undefined, 50), lieu('anse', 90, undefined, 50)],
-      routes: [route('cabotage', 'port', 'anse', { sea: true, modes: ['navire'] }), route('corniche', 'port', 'anse')],
+      routes: [route('cabotage', 'port', 'anse', { voie: { id: 'maritime' }, modes: ['navire'] }), route('corniche', 'port', 'anse')],
       decor: { poses: [], traces: [], zones: [zone('mer', 'eau/mer', [0, 100], [20, 100]), zone('cap', 'vegetation/feuillu', [40, 60], [0, 60])] },
     });
     expect([surLaRoute('cabotage', cotiere), surLaRoute('corniche', cotiere)]).toEqual([[QUARTIER], [QUARTIER, FORET]]);
   });
 });
 
-describe('l’eau d’une route (`MapRoute.river`, `MapRoute.sea`)', () => {
+describe('l’eau d’une route (`MapRoute.voie`)', () => {
   it('la route et ses deux bouts portent le milieu de sa voie, en plus de leur terre déclarée ou dessinée ; une route de terre, aucun', () => {
     const [bois, rive] = [{ id: 'bois', label: 'Bois', milieux: [FORET], provenanceDesMilieux: maison }, { region: { id: 'bois' } }];
     const c = carteEcrite({
       id: 'carte', label: 'Carte', regions: [bois], places: [lieu('amont', 5, 'bois'), lieu('aval', 15), lieu('port', 90)],
-      routes: [route('descente', 'amont', 'aval', { river: true, ...rive }), route('chemin', 'amont', 'aval', rive), route('cabotage', 'aval', 'port', { sea: true })],
+      routes: [route('descente', 'amont', 'aval', { voie: { id: 'fluvial' }, ...rive }), route('chemin', 'amont', 'aval', rive), route('cabotage', 'aval', 'port', { voie: { id: 'maritime' } })],
       decor: { poses: [], traces: [], zones: [zone('pins', 'vegetation/sapin', [10, 30])] },
     });
     expect([surLaRoute('descente', c), surLaRoute('chemin', c), auLieu('amont', c)]).toEqual([[FORET, VILLE], [FORET], [FORET, VILLE]]);
     expect([auLieu('port', c), new Set(auLieu('aval', c))]).toEqual([[QUARTIER], new Set([CONIFERES, VILLE, QUARTIER])]);
+  });
+});
+
+describe('l’eau dessinée à portée d’un lieu ou d’une route (`portee`) — LDB 10 l.915', () => {
+  const EAUX: Record<string, object> = { [VILLE]: { motif: 'eau/riviere', portee: 5 }, [QUARTIER]: { motif: 'eau/lac', portee: 5 }, [PRAIRIE]: { motif: 'eau/marais' } };
+  const cat = catalogueDeTest({ 'milieux.json': LIVRE_DES_MILIEUX['milieux.json'].map((m) => ({ ...m, ...EAUX[m.id] })) } as never);
+  /** Une unité du cadre vaut `km` : une rivière à x = 14, un lac de x = 60 à 80, un marais de x = 95 à 100. */
+  const riveraine = (km = 1) => carteEcrite({
+    id: 'carte', label: 'Carte', regions: [{ id: 'bois', label: 'Bois', milieux: [FORET], provenanceDesMilieux: maison }],
+    places: [lieu('gue', 10, undefined, 0), lieu('loin', 20, undefined, 0), lieu('lande', 40, undefined, 0), lieu('barque', 70, undefined, 20), lieu('rive', 84, undefined, 0), lieu('ponton', 57, undefined, 30), lieu('tourbe', 94, undefined, 0), lieu('hutte', 10, 'bois', 0)],
+    routes: [route('bac', 'gue', 'loin', { km: 10 * km }), route('chemin', 'loin', 'lande', { km: 20 * km }), route('piste', 'rive', 'tourbe', { km: 10 * km }), route('detour', 'lande', 'rive', { km: 9000 })],
+    decor: { poses: [], zones: [zone('etang', 'eau/lac', [60, 80]), zone('tourbiere', 'eau/marais', [95, 100])], traces: [{ id: 'cours', motif: 'eau/riviere', points: [{ x: 14, y: 0 }, { x: 14, y: 100 }] }] },
+  });
+  const eaux = (c: WorldMap, ...ids: string[]) => ids.map((id) => milieuxAuSite(c, { lieu: lieuDeTest(id) }, cat));
+
+  it('le lieu à portée du tracé ou du bord de la zone, ou dans elle, à l’échelle de ses routes ; le motif sans portée, sur place seulement', () => {
+    expect(eaux(riveraine(), 'gue', 'loin', 'lande', 'barque', 'rive', 'tourbe')).toEqual([[VILLE], [], [], [QUARTIER], [QUARTIER], []]);
+    expect(eaux(riveraine(2), 'gue', 'loin', 'lande', 'barque', 'rive', 'tourbe')).toEqual([[], [], [], [QUARTIER], [], []]);
+  });
+
+  it('la route qui franchit l’eau ou la longe à portée, pas celle qui en reste loin', () => {
+    expect(['bac', 'chemin', 'piste', 'detour'].map((id) => milieuxAuSite(riveraine(), { route: id }, cat))).toEqual([[VILLE], [], [QUARTIER], [QUARTIER]]);
+    expect(milieuxAuSite(riveraine(3), { route: 'bac' }, cat)).toEqual([VILLE]);
+  });
+
+  it('le contour d’une zone se ferme sur son premier sommet', () => {
+    expect(eaux(riveraine(), 'ponton')).toEqual([[QUARTIER]]);
+  });
+
+  it('s’ajoute aux milieux que déclare la région', () => {
+    expect(eaux(riveraine(), 'hutte')).toEqual([[FORET, VILLE]]);
   });
 });
 

@@ -6,8 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import { faitsDe, type OpAppliquee } from './faits';
 import { MATRICE_DES_OPS_POSEES, jouerLeCas, porteurDeLaMatrice } from './opsAppliquees.testkit';
-import { applyOps, type GameOp } from './ops';
+import { type GameOp } from './ops';
 import { desEnSuite } from './dice.testkit';
+import { opsAuxDes } from './opsAuxDes.testkit';
 
 /** La forme de l'op appliquée : elle admet l'op posée, montants résolus, et refuse ce que la pose a consommé. */
 const temoinsDeLOpAppliquee: OpAppliquee[] = [
@@ -38,7 +39,7 @@ describe('le fait `effet` porte l’op appliquée', () => {
       { op: 'charMod', characteristic: 'agilite', mod: -10, durationRounds: 2 },
       { op: 'charMod', characteristic: 'dexterite', mod: -10, durationRounds: 5 },
     ];
-    const sortie = applyOps(porteur, ops, { rng: desEnSuite([1], { boucle: true }), idNeuf: () => 'neuf', auteurId: null, label: 'Écorce' });
+    const sortie = opsAuxDes(porteur, ops, { idNeuf: () => 'neuf', auteurId: null, label: 'Écorce' }, desEnSuite([1], { boucle: true }));
     expect(faitsDe(sortie)).toEqual([
       { genre: 'effet', cible: porteur.id, camp: 'groupe', op: { op: 'charMod', characteristic: 'agilite', mod: -10 }, valeur: 1, duree: { rounds: 2 } },
       { genre: 'effet', cible: porteur.id, camp: 'groupe', op: { op: 'charMod', characteristic: 'dexterite', mod: -10 }, valeur: 1, duree: { rounds: 5 } },

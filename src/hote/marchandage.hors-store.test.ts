@@ -93,7 +93,7 @@ for (const port of [false, true]) for (const achat of [false, true]) {
   });
 }
 
-it('vente au port : à 6 DR de défaite, le Négociateur adverse retranche les 30 % annoncés', () => {
+it('vente au port : à 7 DR de défaite, seuil de 6, le Négociateur adverse retranche les 30 % annoncés', () => {
   const banc = ouvrirLeBanc();
   const get = banc.getState;
   auPortDeTest(get, banc.setState, [marchand(45)]);
@@ -104,7 +104,7 @@ it('vente au port : à 6 DR de défaite, le Négociateur adverse retranche les 3
   const avant = lire(get());
   expect(avant.lignes.find(l => l.enjeu?.seuil)?.enjeu).toMatchObject({ seuil: 6, pourcent: -30 });
   expect(avant.jets[1]).toMatchObject({ cible: null, verdict: null, dr: null });
-  poserLeDeDuMarchandeur(get, deDuMarchandeur(etape, -6, { groupe: Number(etape.meta?.drDuVendeur ?? 0) }));
+  poserLeDeDuMarchandeur(get, deDuMarchandeur(etape, -7, { groupe: Number(etape.meta?.drDuVendeur ?? 0) }));
   const apres = lire(get());
   expect(apres.lignes.find(l => l.id.endsWith('/issue'))?.texte).toBe('Marchandage perdu');
   expect(apres.lignes.filter(l => l.prix)).toHaveLength(1);

@@ -44,6 +44,7 @@ import { walkConditionLeaves } from '../../../engine/flowCore';
 import type { GameOp } from '../../../engine/ops';
 import { recordDIds, ref, refOuSpec, refs } from '../grammaire/ref';
 import { voieDeGroupeSchema } from '../grammaire/dressage';
+import { campDEtapeSchema } from '../grammaire/campDEtape';
 import type { SLTier } from '../../../engine/tests';
 import type { ConditionCondCtx } from '../grammaire/campagne';
 
@@ -56,7 +57,7 @@ export type TestDOption = TestFixe & (
 const designeSaVoie = (t: TestFixe): t is TestDOption => (t.skill === undefined) !== (t.characteristic === undefined);
 
 /** Les champs propres à l'entrée d'offre. */
-const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix', 'armeAuChoix'] as const;
+const CHAMPS_D_OFFRE = ['flow', 'temps', 'prix', 'armeAuChoix', 'enCommun'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
 const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
@@ -181,9 +182,12 @@ const doc = document(
     combined: z.boolean().optional(),
     // ── ActivityDef propre ──
     freeSkill: z.array(refOuSpec('skill')).min(1).optional(),
-    /** Test ÉTENDU (LDB 12 l.170-185) : les DR requis par Étape, et ce que l'achèvement applique à l'auteur du jet qui
-     *  atteint la cible. EDOC 08 l.161 */
-    extended: nommerChamps(z.strictObject({ drPerStage: z.number(), acheve: executeesDe().optional() }), { drPerStage: { label: "DR par étape" }, acheve: { label: "à l’achèvement" } }).optional(),
+    /** Test ÉTENDU (LDB 12 l.170-185) : les DR requis par Étape, ou une réussite à chacune (`reussiteParEtape`), et ce que
+     *  l'achèvement applique à l'auteur du jet qui atteint la cible. EDOC 08 l.161 ; LSS 36 l.31 */
+    extended: nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(), acheve: executeesDe().optional() })
+      .refine((e) => (e.drPerStage === undefined) !== (e.reussiteParEtape === undefined), { error: 'Un Test étendu d’Étape compte ses DR ou une réussite par Étape, l’un des deux.' }),
+    { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, acheve: { label: "à l’achèvement" } }).optional(),
+    camp: campDEtapeSchema.optional(),
     failExtenue: z.boolean().optional(),
     weatherMod: recordDIds('weatherCondition', z.number()).optional(),
     resolver: activityResolverSchema.optional(),
@@ -208,6 +212,9 @@ const doc = document(
     expert: enumNomme({ requis: 'l’exige', pourAvancee: 'l’exige pour une Compétence avancée' }).optional(),
     /** L'expert connu (`Combatant.expertConnu`) se consulte sans dépenser d'Activité. LDB 23 l.126 */
     consultationLibre: z.literal(true).optional(),
+    /** L'Activité à `flow` ne le joue qu'avec le dernier des héros du groupe à qui elle est ouverte à la prendre cet interlude.
+     *  LSS 42 l.116 */
+    enCommun: z.literal(true).optional(),
     /** Les inventions que l'Activité planifie, par Trapping produite : ses composants. CRB 048 l.161-165 */
     recettes: recordDIds('trapping', refs('trapping', { min: 2 })).optional(),
     /** Difficulté imposée de l'Artisanat qui construit une invention planifiée. CRB 048 l.169 */
@@ -233,6 +240,7 @@ const doc = document(
     }), { gap: { label: "écart" }, roundTo: { label: "arrondi" } }).optional(),
     sceneKind: sceneKindSchema.optional(),
     rounds: z.number().optional(),
+    contre: enumNomme({ troupe: 'La troupe', chef: 'Le chef' }).optional(),
     /** ADE3 24 l.26-30 */
     coeur: coeurSchema.optional(),
     /** Lustria 84 l.44 */
@@ -293,7 +301,8 @@ const doc = document(
       label: 'Compétence libre',
       hint: 'Compétences parmi lesquelles le joueur choisit celle pratiquée ; une Compétence sans Spécialisation les couvre toutes',
     },
-    extended: { label: 'Test étendu', hint: 'DR requis = un montant par Étape' },
+    extended: { label: 'Test étendu', hint: 'DR requis = un montant par Étape, ou une réussite à chaque Étape' },
+    camp: { label: 'Camp', hint: 'Les DR que le camp réussi offre en plus des siens, et la Compétence dont le succès soigne ; absent, chaque DR retire un Exténué ou soigne' },
     failExtenue: { label: 'Échec inflige Exténué' },
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
     resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
@@ -314,6 +323,7 @@ const doc = document(
     statut: { label: 'Statut compté', hint: 'Le Statut que le héros compte pour ses gains, quand il passe le sien ou s’impose' },
     expert: { label: 'Expert', hint: 'L’expert que le héros doit connaître pour pratiquer l’Activité' },
     consultationLibre: { label: 'Consultation libre', hint: 'L’expert connu se consulte sans dépenser d’Activité' },
+    enCommun: { label: 'Prise en commun', hint: 'Elle n’a d’effet qu’une fois prise par tous les héros du groupe à qui elle est ouverte, pendant le même interlude' },
     recettes: { label: 'Recettes d’invention', hint: 'Par Trapping produite, ses composants' },
     difficulteDeConstruction: { label: 'Difficulté de la Construction', hint: 'Difficulté imposée de l’Artisanat qui construit une invention planifiée' },
     materiauxDeConstruction: { label: 'Matériaux de la Construction', hint: 'Multiple du prix cumulé des composants, payé par l’Artisanat' },
@@ -339,6 +349,7 @@ const doc = document(
       hint: 'Nature de la Scène de Round (test/combat/menace/tenue de position/rassemblement)',
     },
     rounds: { label: 'Durée en Rounds', hint: 'Durée indicative de la Scène' },
+    contre: { label: 'Contre', hint: 'Qui la Scène de combat oppose au groupe dans l’armée adverse : ses simples soldats, ou son chef' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de règles sous lequel l’Activité est offerte, quand son livre ne le dit pas ; vide = celui de son livre' },
     defense: { label: 'Vague de défense du site', hint: 'À franchir avant la fouille. Les options de même rang sont des alternatives.' },
     poursuite: { label: 'Poursuite après un pillage' },

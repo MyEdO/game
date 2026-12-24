@@ -23,8 +23,8 @@ export interface FaceDeBati {
   uv: UvDeBati[];
 }
 
-/** L'usure d'une façade ou d'un toit, de 0 à 1, sous l'égout `h` (m). */
-export interface UsureDuBati { suie: number; mousse: number; h: number }
+/** L'usure d'une façade ou d'un toit, de 0 à 1, de son pied (zéro à défaut) à l'égout, `h` mètres plus haut. */
+export interface UsureDuBati { suie: number; mousse: number; h: number; pied?: number }
 
 /** Une pièce : son origine (emprise, côté ou aucun, rôle), la primitive qui l'a émise, sa forme, la tranche de 56 m de
  *  sa `base` et ses faces ; `versant`, une pièce du toit sous laquelle la masse de l'emprise s'étend (`massesDe`). */
@@ -41,25 +41,35 @@ export interface PieceDeBati {
   seuil?: { centre: PointDeBati; largeur: number; hauteur: number; naissance?: number; maconnerie?: true; deuxVantaux?: true; teinte?: number; modele?: ModeleDePortail; ouverteAuDepart?: true };
   vantail?: true;
   ornement?: true;
+  /** Une pièce du dedans d'une maison. */
+  dedans?: true;
 }
 
-/** La géométrie d'une tranche et d'une matière, positions relatives à l'origine du relevé (`Scene.origineDuReleve`). */
+/** D'où se voit un lot : de partout, de près, ou de la maison même et de ses abords. */
+export type PorteeDeLot = 'loin' | 'pres' | 'dedans';
+
+/** La géométrie d'une tranche, d'une portée et d'une matière, positions relatives à l'origine du relevé (`Scene.origineDuReleve`). */
 export interface LotDeBati {
   tranche: number;
+  portee: PorteeDeLot;
   mat: string;
   positions: Float32Array;
-  normales: Float32Array;
-  couleurs: Float32Array;
+  /** Par sommet, trois canaux de −127 à 127, puis zéro. */
+  normales: Int8Array;
+  /** Par sommet, trois canaux linéaires sur 65 535. */
+  couleurs: Uint16Array;
   uv: Float32Array;
   /** Par sommet, la suie et la mousse sur 255 ; absente d'un lot sans usure. */
   usures?: Uint8Array;
-  indices: Uint32Array;
+  indices: Uint16Array | Uint32Array;
 }
 
 export interface AtelierDeBati {
   /** Les émissions qui suivent appartiennent à `emprise`, à son côté `cote` (ou à aucun), au rôle `role`, et sont des
    *  versants si `versant`. */
   rattacher(emprise: string, cote: number | null, role: RoleDePiece, versant?: true): void;
+  /** Ce qu'émet `poser` tient à l'emprise sans être de son mur : aucune baie ne le perce. */
+  horsDuMur(poser: () => void): void;
   base(x: number, z: number, a?: number): void;
   pt(x: number, y: number, z: number): PointDeBati;
   marquerSeuil(x: number, z: number, largeur: number, hauteur: number, debut?: number, profil?: { naissance: number } | { maconnerie: true } | { deuxVantaux: true; teinte: number; modele?: ModeleDePortail; ouverteAuDepart?: true }): void;
@@ -199,6 +209,7 @@ export function atelierDeBati(): AtelierDeBati {
 
   return {
     rattacher(e, k, r, v) { emprise = e; cote = k; role = r; versant = v; },
+    horsDuMur(poser) { const c = cote; cote = null; poser(); cote = c; },
     base, pt, face, box, cyl, panel, rod, hoop,
     marquerSeuil(x, z, largeur, hauteur, debut = pieces.length - 1, profil) {
       const seuil = { centre: pt(x, 0, z), largeur, hauteur, ...profil };
@@ -209,31 +220,62 @@ export function atelierDeBati(): AtelierDeBati {
 }
 
 /** Les triangles d'une face, en rangs de ses sommets : `face` de `city.js` jusqu'à 4 sommets, `trianglesDuPolygone` au-delà. */
-function trianglesDeLaFace(pts: readonly PointDeBati[]): [number, number, number][] {
+export function trianglesDeLaFace(pts: readonly PointDeBati[]): [number, number, number][] {
   if (pts.length === 3) return [[0, 1, 2]];
   if (pts.length === 4) return [[0, 1, 2], [0, 2, 3]];
   const poly: Vec3[] = pts.map(([x, y, z]) => ({ x, y, z }));
   return trianglesDuPolygone(poly).map((tri) => tri.map((q) => poly.indexOf(q)) as [number, number, number]);
 }
 
-/** Les lots des pièces, par tranche et matière dans l'ordre d'émission. */
-export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: number }): LotDeBati[] {
-  type Usee = { f: FaceDeBati; usure?: UsureDuBati };
-  const lots: { tranche: number; mat: string; faces: Usee[] }[] = [];
-  const parTranche = new Map<number, Map<string, Usee[]>>();
-  for (const p of pieces) for (const f of p.faces) {
-    let parMatiere = parTranche.get(p.tranche);
-    if (!parMatiere) parTranche.set(p.tranche, (parMatiere = new Map()));
-    let faces = parMatiere.get(f.mat);
-    if (!faces) {
-      parMatiere.set(f.mat, (faces = []));
-      lots.push({ tranche: p.tranche, mat: f.mat, faces });
-    }
-    faces.push({ f, usure: p.usure });
+/** Le rang des sommets d'un lot, sur deux octets tant qu'ils y tiennent. */
+const rangs = (sommets: number, combien: number) => sommets > 65536 ? new Uint32Array(combien) : new Uint16Array(combien);
+
+/** Le tour (m) d'une pièce sous lequel elle ne se voit que de près : une baguette, un petit-bois, une ferrure. */
+const TOUR_DU_FIN_M = 0.42;
+/** La plus grande dimension (m) sous laquelle une pièce ne se voit que de près. */
+const LONGUEUR_DU_FIN_M = 0.45;
+/** La surface (m²) sous laquelle une pièce pleine ne se voit que de près : un appui, un linteau de fenêtre. */
+const SURFACE_DU_FIN_M2 = 0.7;
+
+/** D'où se voit une pièce posée dans la ville, à son tour, à sa longueur et à sa surface. */
+export function porteeDe({ dedans, faces, forme }: PieceDeBati): PorteeDeLot {
+  if (dedans) return 'dedans';
+  let aire = 0;
+  const [bas, haut] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
+  for (const { pts } of faces) {
+    for (const q of pts) for (let i = 0; i < 3; i++) { bas[i] = Math.min(bas[i], q[i]); haut[i] = Math.max(haut[i], q[i]); }
+    for (let i = 2; i < pts.length; i++) aire += aireDuTriangle(pts[0], pts[i - 1], pts[i]);
   }
-  return lots.map(({ tranche, mat, faces }) => {
+  const longueur = Math.hypot(haut[0] - bas[0], haut[1] - bas[1], haut[2] - bas[2]);
+  const fine = longueur < LONGUEUR_DU_FIN_M || (faces.length > 1 && aire < TOUR_DU_FIN_M * longueur) || (forme === 'convexe' && aire < SURFACE_DU_FIN_M2);
+  return fine ? 'pres' : 'loin';
+}
+const aireDuTriangle = ([ax, ay, az]: PointDeBati, [bx, by, bz]: PointDeBati, [cx, cy, cz]: PointDeBati) => {
+  const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
+  return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
+};
+
+/** Les lots des pièces, par tranche, portée et matière dans l'ordre d'émission. */
+export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: number }, porteeDUne: (p: PieceDeBati) => PorteeDeLot = () => 'loin'): LotDeBati[] {
+  type Usee = { f: FaceDeBati; usure?: UsureDuBati };
+  const lots: { tranche: number; portee: PorteeDeLot; mat: string; faces: Usee[] }[] = [];
+  const parCle = new Map<string, Map<string, Usee[]>>();
+  for (const p of pieces) {
+    const portee = porteeDUne(p), cle = `${p.tranche}|${portee}`;
+    let parMatiere = parCle.get(cle);
+    if (!parMatiere) parCle.set(cle, (parMatiere = new Map()));
+    for (const f of p.faces) {
+      let faces = parMatiere.get(f.mat);
+      if (!faces) {
+        parMatiere.set(f.mat, (faces = []));
+        lots.push({ tranche: p.tranche, portee, mat: f.mat, faces });
+      }
+      faces.push({ f, usure: p.usure });
+    }
+  }
+  return lots.map(({ tranche, portee, mat, faces }) => {
     const sommets = faces.reduce((n, { f }) => n + f.pts.length, 0);
-    const positions = new Float32Array(sommets * 3), couleurs = new Float32Array(sommets * 3), uv = new Float32Array(sommets * 2);
+    const positions = new Float32Array(sommets * 3), couleurs = new Uint16Array(sommets * 3), uv = new Float32Array(sommets * 2);
     const usures = faces.some((x) => x.usure) ? new Uint8Array(sommets * 2) : undefined;
     const indices: number[] = [];
     const auSol = mat === 'street';
@@ -244,12 +286,12 @@ export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: n
         positions[j] = x - origine.x;
         positions[j + 1] = y;
         positions[j + 2] = z - origine.z;
-        couleurs[j] = r;
-        couleurs[j + 1] = v;
-        couleurs[j + 2] = b;
+        couleurs[j] = Math.round(65535 * r);
+        couleurs[j + 1] = Math.round(65535 * v);
+        couleurs[j + 2] = Math.round(65535 * b);
         if (usures && usure) {
           // la suie s'épaissit du pied à l'égout
-          usures[k] = Math.round(255 * usure.suie * (0.3 + 0.7 * Math.min(1, Math.max(0, y / usure.h))));
+          usures[k] = Math.round(255 * usure.suie * (0.3 + 0.7 * Math.min(1, Math.max(0, (y - (usure.pied ?? 0)) / usure.h))));
           usures[k + 1] = Math.round(255 * usure.mousse);
         }
         uv[k] = auSol ? x - origine.x : f.uv[i][0];
@@ -258,13 +300,46 @@ export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: n
       for (const tri of trianglesDeLaFace(f.pts)) indices.push(n + tri[0], n + tri[1], n + tri[2]);
       n += f.pts.length;
     }
-    const idx = Uint32Array.from(indices);
-    return { tranche, mat, positions, normales: normales(positions, idx), couleurs, uv, ...(usures && { usures }), indices: idx };
+    const idx = rangs(sommets, indices.length);
+    idx.set(indices);
+    return { tranche, portee, mat, positions, normales: normales(positions, idx), couleurs, uv, ...(usures && { usures }), indices: idx };
   });
 }
 
-/** `normals` de `maconnerie.js` : produit vectoriel et accumulation en float32, normalisés. */
-function normales(p: Float32Array, idx: Uint32Array): Float32Array {
+/** Les `lots`, ceux d'une même tranche, d'une même portée et d'une même matière réunis. */
+export function fondreLesLots(lots: readonly LotDeBati[]): LotDeBati[] {
+  const memes = new Map<string, LotDeBati[]>();
+  for (const l of lots) {
+    const cle = `${l.tranche}|${l.portee}|${l.mat}`, groupe = memes.get(cle);
+    if (groupe) groupe.push(l);
+    else memes.set(cle, [l]);
+  }
+  return Array.from(memes.values(), (groupe) => {
+    if (groupe.length === 1) return groupe[0];
+    const sommets = groupe.reduce((n, l) => n + l.positions.length / 3, 0);
+    const suite = <T extends Float32Array | Int8Array | Uint16Array>(reunis: T, champ: (l: LotDeBati) => T) => {
+      let n = 0;
+      for (const l of groupe) { reunis.set(champ(l), n); n += champ(l).length; }
+      return reunis;
+    };
+    const usures = groupe.some((l) => l.usures) ? new Uint8Array(sommets * 2) : undefined;
+    const indices = rangs(sommets, groupe.reduce((n, l) => n + l.indices.length, 0));
+    let n = 0, k = 0;
+    for (const l of groupe) {
+      if (l.usures) usures!.set(l.usures, n * 2);
+      for (const i of l.indices) indices[k++] = n + i;
+      n += l.positions.length / 3;
+    }
+    const { tranche, portee, mat } = groupe[0];
+    return {
+      tranche, portee, mat, positions: suite(new Float32Array(sommets * 3), (l) => l.positions), normales: suite(new Int8Array(sommets * 4), (l) => l.normales),
+      couleurs: suite(new Uint16Array(sommets * 3), (l) => l.couleurs), uv: suite(new Float32Array(sommets * 2), (l) => l.uv), ...(usures && { usures }), indices,
+    };
+  });
+}
+
+/** `normals` de `maconnerie.js` : produit vectoriel et accumulation en float32, normalisés sur un octet. */
+function normales(p: Float32Array, idx: Uint16Array | Uint32Array): Int8Array {
   const n = new Float32Array(p.length);
   for (let j = 0; j < idx.length; j += 3) {
     const a = 3 * idx[j], b = 3 * idx[j + 1], c = 3 * idx[j + 2];
@@ -281,11 +356,12 @@ function normales(p: Float32Array, idx: Uint32Array): Float32Array {
     n[c + 1] += y;
     n[c + 2] += z;
   }
-  for (let j = 0; j < n.length; j += 3) {
-    const scale = 1 / (Math.sqrt(n[j] * n[j] + n[j + 1] * n[j + 1] + n[j + 2] * n[j + 2]) || 1);
-    n[j] *= scale;
-    n[j + 1] *= scale;
-    n[j + 2] *= scale;
+  const octets = new Int8Array((n.length / 3) * 4);
+  for (let j = 0, k = 0; j < n.length; j += 3, k += 4) {
+    const scale = 127 / (Math.sqrt(n[j] * n[j] + n[j + 1] * n[j + 1] + n[j + 2] * n[j + 2]) || 1);
+    octets[k] = Math.round(n[j] * scale);
+    octets[k + 1] = Math.round(n[j + 1] * scale);
+    octets[k + 2] = Math.round(n[j + 2] * scale);
   }
-  return n;
+  return octets;
 }

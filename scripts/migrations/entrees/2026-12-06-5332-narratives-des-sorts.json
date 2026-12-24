@@ -858,97 +858,6 @@
     }
   },
   {
-    "id": "forme-bestiale",
-    "avant": "f82992b32b56c2b0",
-    "apres": {
-      "effects": {
-        "kind": "choix",
-        "invite": "Quelle forme prendre ?",
-        "options": [
-          {
-            "id": "forme",
-            "label": "Forme",
-            "parmi": {
-              "de": "creatures",
-              "book": "livre-de-base",
-              "ch": "78"
-            },
-            "flow": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "sansVoix"
-                  },
-                  {
-                    "op": "polymorph",
-                    "creature": {
-                      "id": "$arg"
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      },
-      "variants": [
-        {
-          "when": {
-            "rule": "magie-vdm-incantation"
-          },
-          "desc": "Vous imprégnez vos os et votre chair de *Ghur*, transformant votre corps en celui d'une créature. Quand vous incantez, choisissez une nouvelle forme parmi les **Bêtes du Reikland**  présentées dans le Bestiaire (**WFJDR**, page 314). Vous gagnez tous les Traits standards de la créature sauf *Bestial*. De plus, remplacez votre Mouvement, Force, Endurance, Agilité et Dextérité par celles de la créature, puis recalculez vos Points de Blessure. Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature.\n\nSous *Forme bestiale*, vous ressemblez à la version normale de la créature, avec des reflets brun et ambre. Vous ne pouvez pas parler, ce qui signifie que vous ne pouvez pas lancer de Sorts ou tenter de les dissiper. Lorsque le Sort s'achève et que vous reprenez votre vraie forme, les Points de Blessure éventuellement perdus le demeurent, avec un minimum de 0.",
-          "duration": {
-            "kind": "clock",
-            "value": {
-              "charOf": "force-mentale"
-            },
-            "unit": "minutes"
-          },
-          "source": {
-            "book": "vents-de-la-magie",
-            "page": 147
-          },
-          "effects": {
-            "kind": "choix",
-            "invite": "Quelle forme prendre ?",
-            "options": [
-              {
-                "id": "forme",
-                "label": "Forme",
-                "parmi": {
-                  "de": "creatures",
-                  "book": "livre-de-base",
-                  "ch": "78"
-                },
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "sansVoix"
-                      },
-                      {
-                        "op": "polymorph",
-                        "creature": {
-                          "id": "$arg"
-                        }
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
-          }
-        }
-      ]
-    }
-  },
-  {
     "id": "incarnation-de-wyssan",
     "avant": "785737278d4d062a",
     "apres": {
@@ -1047,7 +956,7 @@
                 },
                 {
                   "op": "narrative",
-                  "text": "La lance d'Ambre : Elle frappe la première créature sur la trajectoire, ignorant les PA des armures faites de cuir et de fourrure. Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
+                  "text": "La lance d'Ambre : Si la cible subit des Blessures, elle inflige aussi +1 État Hémorragique, après quoi la lance continue sa route, frappant chaque cible de la même façon, mais avec -1 Dégât à chaque fois."
                 }
               ]
             }
@@ -1323,6 +1232,92 @@
               }
             ]
           }
+        },
+        {
+          "when": {
+            "coeur": "5e"
+          },
+          "descRef": {
+            "book": "core-rulebook-5e",
+            "ch": "071",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "amber-talons",
+                "secOcc": 1,
+                "b0": 2,
+                "b1": 2,
+                "sum": "307db54317740358"
+              }
+            ]
+          },
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 245,
+            "note": "CRB 071 l.13"
+          },
+          "effects": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "grantWeapon",
+                      "label": "Amber Talons",
+                      "damage": 4,
+                      "plusBF": true,
+                      "subType": {
+                        "id": "bagarre"
+                      },
+                      "qualities": [
+                        "magique"
+                      ],
+                      "onHitEffects": [
+                        {
+                          "trigger": "onHit",
+                          "on": "victime",
+                          "flow": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "woundsDealt",
+                              "op": ">",
+                              "value": 0
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "hemorragique"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "grantTalent",
+                      "talent": {
+                        "id": "grimpeur"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "cn": 3
         }
       ]
     }
@@ -1413,32 +1408,6 @@
                   "op": "condition",
                   "id": {
                     "id": "a-terre"
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "zone",
-                  "shape": "disc",
-                  "chute": {
-                    "apres": 1,
-                    "test": {
-                      "skill": {
-                        "id": "perception"
-                      },
-                      "difficulty": "accessible"
-                    },
-                    "metresParDR": {
-                      "bonusOf": "initiative"
-                    },
-                    "maison": "Un lanceur hors de combat ne fait pas le Test : la comète tombe au point choisi."
                   }
                 }
               ]
@@ -1777,10 +1746,6 @@
                   "id": {
                     "id": "a-terre"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Grands feux d'U'Zhul : Quiconque situé dans la Zone d'Effet autour de cette cible subit +5 Dégâts qui ignorent les PA, et doit réussir un Test d'Esquive ou gagner également un État En flammes."
                 }
               ]
             }
@@ -1904,12 +1869,50 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "trigger": "onAttackResolved",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "all",
+                          "of": [
+                            {
+                              "kind": "maladresse"
+                            },
+                            {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "target",
+                                "what": "talent",
+                                "ref": {
+                                  "id": "magie-des-arcanes",
+                                  "spec": "feu"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "en-flammes"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
                     }
                   ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "L'Épée ardente de Rhuin : Si les porteurs ne possèdent pas le Talent Magie des Arcanes (Feu), et obtiennent une maladresse lors d'une attaque avec l'Épée ardente, ils gagnent +1 État En flammes."
                 }
               ]
             }
@@ -2690,136 +2693,6 @@
     }
   },
   {
-    "id": "lumiere-de-guerison",
-    "avant": "5509ddfb03aa5172",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "heal",
-                  "amount": {
-                    "bonusOf": "intelligence"
-                  }
-                },
-                {
-                  "op": "heal",
-                  "amount": {
-                    "bonusOf": "force-mentale"
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "difficile"
-            },
-            "reussite": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "corruption",
-                    "amount": -1
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Lumière de guérison : Si la cible réussit un Test de Résistance Difficile (-20), elle perd également 1 Point de Corruption gagné dans l'heure précédente."
-                  }
-                ]
-              }
-            },
-            "echec": {
-              "kind": "sequence",
-              "etapes": []
-            }
-          }
-        ]
-      },
-      "variants": [
-        {
-          "when": {
-            "rule": "magie-vdm-incantation"
-          },
-          "desc": "Votre cible brille d'une vive lueur purifiante évoquant celle d'un feu de camp. Elle récupère un nombre de Blessures égales à votre Bonus d'Intelligence + votre Bonus de Force Mentale. Si la cible réussit un Test de **Résistance Très Difficile (−30)**, elle perd également 1 Point de Corruption obtenu au cours de la dernière heure.",
-          "effects": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "heal",
-                      "amount": {
-                        "bonusOf": "intelligence"
-                      }
-                    },
-                    {
-                      "op": "heal",
-                      "amount": {
-                        "bonusOf": "force-mentale"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "test",
-                "test": {
-                  "skill": {
-                    "id": "resistance"
-                  },
-                  "difficulty": "tresDifficile"
-                },
-                "reussite": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "corruption",
-                        "amount": -1
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "Lumière de guérison : Si la cible réussit un Test de **Résistance Très Difficile (−30)**, elle perd également 1 Point de Corruption obtenu au cours de la dernière heure."
-                      }
-                    ]
-                  }
-                },
-                "echec": {
-                  "kind": "sequence",
-                  "etapes": []
-                }
-              }
-            ]
-          },
-          "source": {
-            "book": "vents-de-la-magie",
-            "page": 65
-          }
-        }
-      ]
-    }
-  },
-  {
     "id": "arme-enchantee",
     "avant": "3fca2e54729c0266",
     "apres": {
@@ -2864,7 +2737,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Creuset de Chamon : S'il est tenu, l'objet est lâché. S'il est porté, le porteur subit une frappe équivalente à celle d'un Projectile magique, avec un nombre de Dégâts égal à votre Bonus de Force Mentale qui ignore le Bonus d'Endurance. Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
+                  "text": "Creuset de Chamon : Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
                 }
               ]
             }
@@ -3136,30 +3009,6 @@
     }
   },
   {
-    "id": "mort-rapide",
-    "avant": "f133cbc9322fb969",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Mort rapide : Si vous touchez avec succès une cible avec 0 Blessure et au moins 2 Blessures Critiques, elle décède rapidement. De plus, la cible ne peut pas être ranimée en mort-vivant."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "sanctifier",
     "avant": "6b13880bf8b671b1",
     "apres": {
@@ -3201,10 +3050,6 @@
                   "id": {
                     "id": "brise"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Vortex d'âmes : Contre des cibles possédant le Trait de créature Mort-vivant, Vortex d'âmes est un Projectile magique avec Dégâts +10 qui ignore le Bonus d'Endurance et les PA."
                 }
               ]
             }
@@ -3262,7 +3107,7 @@
                       "value": 1
                     }
                   ],
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }
@@ -3322,6 +3167,62 @@
               }
             ]
           }
+        },
+        {
+          "when": {
+            "coeur": "5e"
+          },
+          "descRef": {
+            "book": "core-rulebook-5e",
+            "ch": "071",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "illusion",
+                "secOcc": 1,
+                "b0": 2,
+                "b1": 2,
+                "sum": "d0f166ef775b23dc"
+              }
+            ]
+          },
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 254,
+            "note": "CRB 071 l.527"
+          },
+          "effects": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "You automatically fool anyone without the *Second Sight* Talent. Those with that Talent must win an **Opposed Difficult (-1 SL) Intuition** Test against the Casting Test to notice the illusion."
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "target": {
+            "kind": "area",
+            "span": "diameter",
+            "meters": {
+              "bonusOf": "intelligence"
+            }
+          },
+          "duration": {
+            "kind": "clock",
+            "value": {
+              "charOf": "intelligence"
+            },
+            "unit": "minutes"
+          }
         }
       ]
     }
@@ -3370,6 +3271,48 @@
                     {
                       "op": "narrative",
                       "text": "Jumeau maléfique : Votre apparence trompe quiconque ne possède pas le Talent *Seconde vue*, bien que certains puissent la remarquer si votre comportement n'est pas adapté. Ceux possédant ce Talent doivent réussir un Test d'**Intuition Complexe (−10)** pour remarquer le subterfuge."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "coeur": "5e"
+          },
+          "descRef": {
+            "book": "core-rulebook-5e",
+            "ch": "071",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "doppelganger",
+                "secOcc": 1,
+                "b0": 2,
+                "b1": 2,
+                "sum": "d48bf88497a6fb7b"
+              }
+            ]
+          },
+          "source": {
+            "book": "core-rulebook-5e",
+            "page": 254,
+            "note": "CRB 071 l.519"
+          },
+          "effects": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "Those with Second Sight must win an **Opposed Difficult (-1 SL) Intuition** Test against the Casting Test to notice the disguise."
                     }
                   ]
                 }
@@ -3522,45 +3465,6 @@
     }
   },
   {
-    "id": "portail-d-ombre",
-    "avant": "c27a081ad3af6a6c",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Portail d'Ombre : Tous les ennemis Engagés avec vous au moment de votre disparition ou réapparition gagnent l'État Surpris."
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "teleport",
-                  "meters": {
-                    "charOf": "force-mentale"
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "configuration-du-terrain",
     "avant": "138353adb640a573",
     "apres": {
@@ -3606,61 +3510,6 @@
           }
         ]
       }
-    }
-  },
-  {
-    "id": "eau-de-la-terre",
-    "avant": "52827648ce84bc89",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "teleport",
-                  "meters": {
-                    "charOf": "force-mentale"
-                  },
-                  "perSL": {
-                    "every": 2,
-                    "formule": {
-                      "charOf": "force-mentale"
-                    },
-                    "de": "option"
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Eau de la terre : Vous apparaissez au début du prochain Round à n'importe quel endroit situé à une distance en mètres égale à votre Force Mentale, faisant violemment irruption de la terre."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Eau de la terre : Tous les ennemis que vous avez *Engagés* lors de votre apparition gagnent l'État *Surpris*."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Eau de la terre : Ce Sort ne vous permettra pas de vous déplacer à travers la pierre, mais vous permettra de vous déplacer à travers l'eau."
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "desc": "En lançant ce Sort, vous disparaissez immédiatement dans le sol, dans un torrent sauvage de *Ghyran*. Vous apparaissez au début du prochain Round à n'importe quel endroit situé à une distance en mètres égale à votre Force Mentale, faisant violemment irruption de la terre. Pour chaque +2 DR, vous pouvez augmenter la distance parcourue d'un nombre de mètres égal à votre Force Mentale. Tous les ennemis que vous avez *Engagés* lors de votre apparition gagnent l'État *Surpris*. Ce Sort ne vous permettra pas de vous déplacer à travers la pierre, mais vous permettra de vous déplacer à travers l'eau."
     }
   },
   {
@@ -4323,7 +4172,7 @@
                             "id": "nuee"
                           }
                         ],
-                        "allyOfCaster": true
+                        "camp": "lanceur"
                       }
                     ]
                   }
@@ -4349,7 +4198,7 @@
                             "id": "nuee"
                           }
                         ],
-                        "allyOfCaster": true
+                        "camp": "lanceur"
                       }
                     ]
                   }
@@ -4375,7 +4224,7 @@
                             "id": "nuee"
                           }
                         ],
-                        "allyOfCaster": true
+                        "camp": "lanceur"
                       }
                     ]
                   }
@@ -4724,7 +4573,7 @@
                     "id": "sanguinaire-de-khorne"
                   },
                   "count": 1,
-                  "allyOfCaster": true,
+                  "camp": "lanceur",
                   "despawnIfCasterDown": true
                 }
               ]
@@ -4900,82 +4749,6 @@
           }
         ]
       }
-    }
-  },
-  {
-    "id": "reanimation",
-    "avant": "a97c4a84c96002b7",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "summon",
-                  "creature": {
-                    "id": "zombie"
-                  },
-                  "count": {
-                    "bonusOf": "force-mentale"
-                  },
-                  "countPerSL": {
-                    "every": 1,
-                    "amount": 1
-                  },
-                  "allyOfCaster": true,
-                  "despawnIfCasterDown": true,
-                  "etats": [
-                    "a-terre"
-                  ]
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "maison": "Valeur maison : les corps réanimés le sont en zombies, la première des deux formes que le texte offre (zombies ou squelettes) (LDB 50 l.94), #5332."
-    }
-  },
-  {
-    "id": "relever-les-morts",
-    "avant": "cfca60d5d8587d57",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "summon",
-                  "creature": {
-                    "id": "squelette"
-                  },
-                  "count": 1,
-                  "countPerSL": {
-                    "every": 1,
-                    "amount": 1
-                  },
-                  "allyOfCaster": true,
-                  "despawnIfCasterDown": true,
-                  "etats": [
-                    "a-terre"
-                  ]
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "desc": "Vous focalisez un important flux de *Dhar* directement vers le sol, faisant se rassembler et sortir de vieux os. DR+1 Squelettes sortiront ainsi du sol dans la zone d'effet que vous aurez choisie avant la fin du Round. Ils entrent tous en jeu avec l'État *À Terre*. Ces morts-vivants sont sous votre contrôle et sont capables d'exécuter les ordres simples que vous leur donnerez. Si vous êtes tué où que vous subissez l'État *Inconscient*, le Sort s'achève et les morts-vivants s'écroulent. Pour chaque DR+2 que vous obtenez, vous pouvez invoquer DR Squelettes supplémentaires."
     }
   },
   {
@@ -5806,41 +5579,6 @@
     }
   },
   {
-    "id": "transformation-de-tzeentch",
-    "avant": "f3faade18481f4d2",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "a-terre"
-                  },
-                  "carried": true
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transformation de Tzeentch : Les Cibles affectées gagnent l'État *À Terre* et sont considérées comme impuissantes pour toute la durée du Sort."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transformation de Tzeentch : Lorsque la Transformation de Tzeentch prend fin, la Cible doit faire un Test de **Résistance Intermédiaire (+0),** auquel vous opposez votre Compétence Langue (Magick). Si elle perd, elle gagne +1 Point de Corruption, +1 Point supplémentaire pour chaque DR d'écart."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "encalmine",
     "avant": "95d206f44e0dddc0",
     "apres": {
@@ -6049,51 +5787,6 @@
     }
   },
   {
-    "id": "aneantir-les-morts-vivants",
-    "avant": "c5317ad7e38c71e3",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "ignoreTB": true,
-                  "ignoreAP": true,
-                  "amount": {
-                    "dice": {
-                      "n": 1,
-                      "sides": 10
-                    }
-                  },
-                  "onlyGroups": [
-                    "mort-vivant"
-                  ]
-                },
-                {
-                  "op": "narrative",
-                  "text": "Anéantir les morts-vivants : Tout mort-vivant détruit par ce Miracle ne peut jamais être relevé par Nécromancie dans des conditions normales."
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "target": {
-        "kind": "area",
-        "span": "radius",
-        "meters": {
-          "bonusOf": "sociabilite"
-        }
-      }
-    }
-  },
-  {
     "id": "condamne",
     "avant": "782d8469469c90e4",
     "apres": {
@@ -6109,134 +5802,6 @@
                 {
                   "op": "narrative",
                   "text": "Condamné : Ce Miracle ne peut être pratiqué qu'une seule fois par Personnage, après quoi le Talent Destinée peut être acheté par des PX comme s'il faisait partie de la Carrière de la cible."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "main-de-morr",
-    "avant": "8babf831fdb1557e",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "compare",
-              "subject": {
-                "who": "target",
-                "field": "woundsCurrent"
-              },
-              "op": "==",
-              "value": 0
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "inconscient"
-                    },
-                    "durationHours": {
-                      "bonusOf": "sociabilite"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Main de Morr : la cible gagne l'État Inconscient et ne se dégradera pas jusqu'à la fin du Miracle, repoussant la maladie, ignorant les Blessures Critiques, les poisons ou autre."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Main de Morr : Le Miracle prend fin si une guérison appropriée est apportée, ou si vous pratiquez les rites funéraires. Si vous le faites, ce qui prend environ une minute, l'âme de la cible passera par le Portail vers la mort, et le cadavre ne pourra jamais être utilisé par la Nécromancie."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "rites-funeraires",
-    "avant": "392842c5ea3b5ea4",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "all",
-              "of": [
-                {
-                  "kind": "relation",
-                  "who": "target",
-                  "is": "adversaire"
-                },
-                {
-                  "kind": "any",
-                  "of": [
-                    {
-                      "kind": "has",
-                      "who": "target",
-                      "what": "trait",
-                      "ref": {
-                        "id": "mort-vivant"
-                      }
-                    },
-                    {
-                      "kind": "has",
-                      "who": "target",
-                      "what": "trait",
-                      "ref": {
-                        "id": "fabrique"
-                      }
-                    }
-                  ]
-                }
-              ]
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "kill"
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Rites funéraires : Ce Miracle assure que l'âme soit envoyée par le Portail vers le Royaume de Morr, et garantit que le cadavre ne puisse pas être ciblé par les Sorts de Nécromancie."
                 }
               ]
             }
@@ -7549,7 +7114,7 @@
                     "id": "loup"
                   },
                   "count": 1,
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }
@@ -7657,7 +7222,7 @@
                     }
                   ],
                   "size": "grande",
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }
@@ -9893,17 +9458,11 @@
                     "duree": {
                       "kind": "clock",
                       "value": {
-                        "times": {
-                          "of": {
-                            "charOf": "force-mentale"
-                          },
-                          "factor": {
-                            "dice": {
-                              "n": 1,
-                              "sides": 10
-                            }
-                          }
-                        }
+                        "charOf": "force-mentale"
+                      },
+                      "de": {
+                        "n": 1,
+                        "sides": 10
                       },
                       "unit": "minutes"
                     }
@@ -10998,31 +10557,7 @@
         "meters": {
           "bonusOf": "force-mentale"
         }
-      },
-      "surincantation": [
-        {
-          "options": [
-            {
-              "id": "sans-trace",
-              "label": "Votre groupe progresse sans laisser de trace",
-              "dr": 4,
-              "effects": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "caster",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "La Voie de Paranoth : votre groupe peut progresser sans laisser de trace, rendant impossible le suivi de vos déplacements."
-                    }
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      ]
+      }
     }
   },
   {
@@ -11649,7 +11184,7 @@
   },
   {
     "id": "que-soufflent-les-quatre-vents",
-    "avant": "cb576afc109f0d1d",
+    "avant": "8eda9472efbeb0bb",
     "apres": {
       "effects": {
         "kind": "sequence",
@@ -11731,14 +11266,6 @@
             ]
           }
         ]
-      },
-      "target": {
-        "kind": "area",
-        "span": "diameter",
-        "meters": {
-          "bonusOf": "force-mentale"
-        },
-        "maison": "Chaque groupe est la Zone d’Effet centrée sur un ennemi à portée, et touche tous ceux qu’elle couvre. Une cible que deux groupes couvrent n’est touchée qu’une fois."
       }
     }
   },
@@ -12982,7 +12509,7 @@
                           "every": 1,
                           "amount": 1
                         },
-                        "allyOfCaster": false
+                        "camp": "adverse"
                       },
                       {
                         "op": "narrative",
@@ -13527,7 +13054,7 @@
                       "main-bras-ampute"
                     ],
                     "loc": "brasG",
-                    "temporary": true
+                    "passagere": true
                   }
                 ]
               }
@@ -13548,7 +13075,7 @@
                       "main-bras-ampute"
                     ],
                     "loc": "brasD",
-                    "temporary": true
+                    "passagere": true
                   }
                 ]
               }
@@ -13569,7 +13096,7 @@
                       "membre-inferieur-ampute"
                     ],
                     "loc": "jambeG",
-                    "temporary": true
+                    "passagere": true
                   }
                 ]
               }
@@ -13590,7 +13117,7 @@
                       "membre-inferieur-ampute"
                     ],
                     "loc": "jambeD",
-                    "temporary": true
+                    "passagere": true
                   }
                 ]
               }
@@ -14593,7 +14120,7 @@
                     "id": "sanglier"
                   },
                   "count": 1,
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 },
                 {
                   "op": "narrative",
@@ -14652,7 +14179,7 @@
                           },
                           {
                             "op": "effetsDeclenches",
-                            "jusquADissipation": true,
+                            "sansEcheance": true,
                             "effects": [
                               {
                                 "trigger": "onRoundStart",
@@ -14795,54 +14322,15 @@
                           }
                         },
                         {
-                          "op": "rollTable",
-                          "die": {
-                            "n": 1,
-                            "sides": 10
-                          },
-                          "entries": [
+                          "op": "effetDurable",
+                          "effet": "bete-en-fuite",
+                          "passive": [
                             {
-                              "min": 1,
-                              "max": 5,
-                              "ops": [
-                                {
-                                  "op": "effetDurable",
-                                  "effet": "bete-en-fuite",
-                                  "passive": [
-                                    {
-                                      "op": "condition",
-                                      "id": {
-                                        "id": "brise"
-                                      },
-                                      "value": 1
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "min": 6,
-                              "max": 10,
-                              "ops": [
-                                {
-                                  "op": "auCavalier",
-                                  "flow": {
-                                    "kind": "effet",
-                                    "effet": {
-                                      "type": "ops",
-                                      "on": "target",
-                                      "ops": [
-                                        {
-                                          "op": "desarconner"
-                                        }
-                                      ]
-                                    }
-                                  }
-                                },
-                                {
-                                  "op": "changerDeCamp"
-                                }
-                              ]
+                              "op": "condition",
+                              "id": {
+                                "id": "brise"
+                              },
+                              "value": 1
                             }
                           ]
                         },
@@ -14898,54 +14386,15 @@
                     }
                   },
                   {
-                    "op": "rollTable",
-                    "die": {
-                      "n": 1,
-                      "sides": 10
-                    },
-                    "entries": [
+                    "op": "effetDurable",
+                    "effet": "bete-en-fuite",
+                    "passive": [
                       {
-                        "min": 1,
-                        "max": 5,
-                        "ops": [
-                          {
-                            "op": "effetDurable",
-                            "effet": "bete-en-fuite",
-                            "passive": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "brise"
-                                },
-                                "value": 1
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "min": 6,
-                        "max": 10,
-                        "ops": [
-                          {
-                            "op": "auCavalier",
-                            "flow": {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "target",
-                                "ops": [
-                                  {
-                                    "op": "desarconner"
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          {
-                            "op": "changerDeCamp"
-                          }
-                        ]
+                        "op": "condition",
+                        "id": {
+                          "id": "brise"
+                        },
+                        "value": 1
                       }
                     ]
                   },
@@ -15262,257 +14711,6 @@
         ]
       },
       "maison": "Valeur maison : seule une cible adversaire du lanceur tente le Test de Calme Difficile (−20) pour résister ; le lanceur et ses alliés sont des cibles volontaires (VDM 11 l.446-448), #5332."
-    }
-  },
-  {
-    "id": "transformation-de-kadon",
-    "avant": "ba80bec21b7c4376",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "any",
-              "of": [
-                {
-                  "kind": "has",
-                  "who": "caster",
-                  "what": "group",
-                  "ref": {
-                    "id": "homme-bete"
-                  }
-                },
-                {
-                  "kind": "has",
-                  "who": "caster",
-                  "what": "group",
-                  "ref": {
-                    "id": "sorciers-dissidents"
-                  }
-                },
-                {
-                  "kind": "has",
-                  "who": "caster",
-                  "what": "group",
-                  "ref": {
-                    "id": "chaos"
-                  }
-                }
-              ]
-            },
-            "alors": {
-              "kind": "choix",
-              "invite": "En quelle bête monstrueuse ?",
-              "options": [
-                {
-                  "id": "manticore",
-                  "label": "Manticore",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "polymorph",
-                          "creature": {
-                            "id": "manticore"
-                          },
-                          "entiere": true
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "id": "hydre",
-                  "label": "Hydre",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "polymorph",
-                          "creature": {
-                            "id": "hydre"
-                          },
-                          "entiere": true
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "id": "jabberslythe",
-                  "label": "Jabberslythe",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "polymorph",
-                          "creature": {
-                            "id": "jabberslythe"
-                          },
-                          "entiere": true
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "id": "vouivre",
-                  "label": "Vouivre",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "polymorph",
-                          "creature": {
-                            "id": "vouivre"
-                          },
-                          "entiere": true
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            },
-            "sinon": {
-              "kind": "choix",
-              "invite": "En quelle bête monstrueuse ?",
-              "options": [
-                {
-                  "id": "demigriffon",
-                  "label": "Demigriffon",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "polymorph",
-                          "creature": {
-                            "id": "demigriffon"
-                          },
-                          "entiere": true
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "id": "dragon",
-                  "label": "Dragon",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "polymorph",
-                          "creature": {
-                            "id": "dragon"
-                          },
-                          "entiere": true
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "id": "hyppogriffe",
-                  "label": "Hippogriffe",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "polymorph",
-                          "creature": {
-                            "id": "hyppogriffe"
-                          },
-                          "entiere": true
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "id": "grand-aigle",
-                  "label": "Grand aigle",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "polymorph",
-                          "creature": {
-                            "id": "grand-aigle"
-                          },
-                          "entiere": true
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "id": "griffon",
-                  "label": "Griffon",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "polymorph",
-                          "creature": {
-                            "id": "griffon"
-                          },
-                          "entiere": true
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "castPenalty",
-                  "skill": {
-                    "id": "langue"
-                  },
-                  "blocked": true
-                }
-              ]
-            }
-          }
-        ]
-      }
     }
   },
   {
@@ -16050,7 +15248,7 @@
                 {
                   "op": "effetsDeclenches",
                   "effet": "bourbier-d-abattement",
-                  "jusquADissipation": true,
+                  "sansEcheance": true,
                   "effects": [
                     {
                       "trigger": "onRoundEnd",

@@ -7,6 +7,7 @@
  * Aucune scène n'est codée « en dur » : la campagne est de la donnée.
  */
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
+import type { IntegriteDuLieu } from '../../data/schemas/grammaire/integrite';
 import type {
   QualiteDeRepos,
   RectDeCases,
@@ -17,6 +18,7 @@ import type {
 import type { couchagesDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { MagicEnvironment } from '../../engine/magicEnvironment';
+import type { provenanceDeValeurSchema } from '../../data/schemas/grammaire/route';
 import type { Offre } from '../../data/schemas/grammaire/offre';
 import type { Id } from '../../data/schemas/grammaire/ref';
 // Les FORMES de la scène : le schéma zod (`data/schemas/grammaire/arete.ts`) les DÉCLARE — champs,
@@ -64,7 +66,7 @@ export type EntityKind = z.infer<typeof entityKindSchema>;
 /** Statbloc personnalisé (PNJ/bête custom d'éditeur) — moteur pur, `engine/statblock.ts` (#614) :
  *  `LivingRef` (`engine/possession.ts`) porte la même dualité bestiaire|custom que ce type. */
 import type { CustomStatblock } from '../../engine/statblock';
-import { chebyshev } from '../../engine/grid';
+import { chebyshev, pasDuTrajet } from '../../engine/grid';
 import type { PorteDuBati } from './bati/portesDuBati';
 import type { SeatAssignments } from './seating';
 
@@ -108,6 +110,9 @@ export interface SceneEntity {
   veilleLesMalades?: true;
   /** PERSONNAGE : la faction dont il est membre (`factions.json`), recopiée sur son combattant (`Combatant.faction`). */
   faction?: { id: Id<'faction'> };
+  /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans ses `crewIds`, posée sur son combattant
+   *  (`Combatant.station`). #7491 */
+  station?: { id: Id<'station'> };
   /** PERSONNAGE : PNJ important, recopié sur son combattant (`Combatant.important`). LDB 18 l.46 */
   important?: true;
   /** Profil personnalisé (sinon on utilise le corps). */
@@ -353,10 +358,15 @@ export interface Scene {
   lisiere?: { id: Id<'lisiere'> };
   /** Son environnement (`environnementDeSceneSchema`) ; absent = non spécifié. */
   environment?: EnvironnementDeScene;
+  /** Ses milieux, à la place de ceux de son lieu sur la carte (`milieuxDuPorteur`). CRB 115 l.292 */
+  milieux?: Id<'milieu'>[];
+  provenanceDesMilieux?: z.infer<typeof provenanceDeValeurSchema>;
   /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
   weather?: { id: Id<'weatherCondition'> };
   /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */
   visibilite?: { id: string };
+  /** Son Intégrité (LSS 38 l.80-94), absente = rien n'y tombe ; lue par `lieuFragile`. */
+  integrite?: IntegriteDuLieu;
   /** Son état magique (VDM 14 l.7-24 ; EER 084 l.7), absent = aucun ; lu par `magieDuLieu`. */
   magie?: MagicEnvironment;
   /** Niveau de lumière ambiante (brouillard de guerre) : `id` d'un `lightLevels` (jour/nuit/ténèbres…)
@@ -423,6 +433,12 @@ export interface Scene {
   batiments?: Batiment[];
   /** Le lit du fleuve, au plan relevé (`origineDuReleve`). */
   fleuve?: z.output<typeof sceneSchema.shape.fleuve>;
+  /** Ce que lève `altitudeDeLaScene` : les courbes de niveau du terrain, ses terrasses et ses montées. */
+  courbesDeNiveau?: z.output<typeof sceneSchema.shape.courbesDeNiveau>;
+  terrasses?: z.output<typeof sceneSchema.shape.terrasses>;
+  montees?: z.output<typeof sceneSchema.shape.montees>;
+  /** Les sols tracés entre les maisons, chacun couvrant ceux qui le précèdent. */
+  sols?: z.output<typeof sceneSchema.shape.sols>;
   /** Quais et pontons libres du fleuve, au plan relevé (`origineDuReleve`). */
   quais?: z.output<typeof sceneSchema.shape.quais>;
   pontons?: z.output<typeof sceneSchema.shape.pontons>;
@@ -1119,7 +1135,7 @@ export function areteSepareLeCoupEntre(scene: Scene, ax: number, ay: number, bx:
  *  (« pas à travers les murs ») et le contact (`distanceDeContact`). Le test PAR ARÊTE est injectable
  *  (`edgeBlocks`) : le défaut interroge l'OPACITÉ de l'arête (`areteOcculte` sur l'index d'arêtes
  *  `noyau/monde/wallIndex`, O(1) par pas) — jamais sa franchissabilité : une Ligne de Vue n'a pas à savoir si
- *  l'on PASSE, et une herse à barreaux se regarde à travers sans s'ouvrir. La vision injecte un prédicat dont
+ *  l'on PASSE, et une herse à barreaux se regarde à travers sans s'ouvrir. La grille d'opacité (`regardSurLaGrille`) injecte un prédicat dont
  *  le verdict est déjà CUIT (arêtes de l'`Occ`, cuites en tableau dans la grille, même verdict). Les diagonales ne croisent pas d'arête
  *  cardinale. */
 export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks: ((ax: number, ay: number, bx: number, by: number) => boolean) | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -1131,8 +1147,8 @@ export function wallOnSight(scene: Scene, from: Pt, to: Pt, z = 0, edgeBlocks: (
   const steps = chebyshev(to, from);
   let ax = from.x, ay = from.y;
   for (let i = 1; i <= steps; i++) {
-    const bx = Math.round(from.x + ((to.x - from.x) * i) / steps);
-    const by = Math.round(from.y + ((to.y - from.y) * i) / steps);
+    const bx = pasDuTrajet(from.x, to.x, i, steps);
+    const by = pasDuTrajet(from.y, to.y, i, steps);
     const px = ax, py = ay;
     ax = bx; ay = by;
     if (px !== bx && py !== by) {

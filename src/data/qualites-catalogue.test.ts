@@ -20,7 +20,7 @@ describe('mécaniques déclarées dans le catalogue des qualités', () => {
     expect(choix?.kind).toBe('choix');
     if (choix?.kind !== 'choix') throw new Error('nœud de choix absent');
     const [prise] = choix.options;
-    expect(prise.coutEnAvantage).toBe('$indice');
+    expect(prise.cout).toEqual({ en: 'avantage', points: '$indice' });
     const sup = prise.flow?.kind === 'effet' && prise.flow.effet.type === 'ops' ? prise.flow.effet.ops : undefined;
     expect(sup?.[0]).toMatchObject({ op: 'condition', id: { id: 'hemorragique' } });
     expect(findQualityById('taillade')?.capabilities).toBeUndefined();
@@ -33,7 +33,7 @@ describe('mécaniques déclarées dans le catalogue des qualités', () => {
     expect(choice?.kind).toBe('choix');
     if (choice?.kind !== 'choix') throw new Error('flow doit être un choice');
     const [prise] = choice.options;
-    expect(prise.coutEnAvantage).toBe(2);
+    expect(prise.cout).toEqual({ en: 'avantage', points: 2 });
     const test = prise.flow;
     expect(test?.kind).toBe('test');
     if (test?.kind !== 'test') throw new Error('yes doit être un test');
@@ -134,7 +134,7 @@ describe('Indice d’un Atout — il atteint le COÛT du choix et le libellé IM
     expect(flow?.kind).toBe('sequence');
     const choix = flow?.kind === 'sequence' ? flow.etapes.find((f) => f.kind === 'choix') : undefined;
     expect(choix, 'le nœud `choice` de Taillade a disparu : le coût en Avantages n’est plus offert').toBeDefined();
-    expect(choix?.kind === 'choix' ? choix.options[0].coutEnAvantage : null).toBe('$indice');
+    expect(choix?.kind === 'choix' ? choix.options[0].cout : null).toEqual({ en: 'avantage', points: '$indice' });
   });
 });
 

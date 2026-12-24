@@ -24,13 +24,13 @@ import {
   type OptionDeChoix,
 } from '../../engine/flowCore';
 import { deployerLesOptions } from '../../engine/optionsDuChoix';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
+import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 
 
 /** SOURCE UNIQUE du `ConditionCtx` de combat : vues des acteurs + l'`OpsCtx` de la touche/du Round (géométrie
  *  d'arène, issue/location/woundsDealt, verdict de Cible en vue…). `target` = le combattant visé ou qui jette
- *  (absent hors cible) ; `caster` = le porteur (`ctx.caster`). Toute clé d'`OpsCtx` lue par une Condition
+ *  (absent hors cible) ; `caster` = le porteur (`ctx.caster`) ; `victime` = l'autre combattant de l'événement. Toute clé d'`OpsCtx` lue par une Condition
  *  passe ICI, pour toutes les voies (cascade, inline, nœud `si` de `runCombatFlow`). `monde` : la vue du monde que lisent
  *  les Conditions de campagne, dérivée à la première qui la lit. */
 export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, monde?: () => ConditionCtx['monde']): ConditionCtx {
@@ -43,7 +43,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
     source: ctx.source, causeDeLEvenement: ctx.causeDeLEvenement,
     alliesAuContact: ctx.alliesAuContact,
     cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
-    target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat),
+    target: vueDeLaCible(buildActorView(c, cat), ctx.blessuresRecues), caster: buildActorView(ctx.caster, cat), victime: buildActorView(ctx.victime, cat),
     get monde() { return monde?.(); },
   };
 }
@@ -51,6 +51,12 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
 /** Les options d'un `choix` de sort sur sa cible (`deployerLesOptions`), dont la Condition `quand` tient sur elle et son lanceur. */
 export const optionsAdmises = <E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant | undefined, cat: Catalogue): OptionDeChoix<E>[] =>
   deployerLesOptions(options, cible, cat).filter((o) => !o.quand || evalCondition(o.quand, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }), cat));
+
+/** Le Projectile magique du Sort frappe-t-il `cible`, ou n'en reçoit-elle que les effets (`missileContre`) ? LDB 48 l.582 ;
+ *  CRB 071 l.127 */
+export function projectileFrappe(caster: Combatant, spell: Pick<EntreeDuDataset<'spells'>, 'missileContre'>, cible: Combatant, now: number | undefined, cat: Catalogue): boolean {
+  return !spell.missileContre || evalCondition(spell.missileContre, combatConditionCtx(cible, { caster, now, catalogue: cat }), cat);
+}
 
 /** La vue de la cible, avec les Blessures qu'elle reçoit de la touche courante. LDB 51 l.17
  *  La copie reprend les DESCRIPTEURS de la vue : ses champs paresseux (`buildActorView`) ne se calculent pas à la copie. */
@@ -79,7 +85,7 @@ function vueDeLaCible(vue: ActorView | undefined, blessuresRecues: number | unde
 export function runPureFlowLines(target: Combatant, caster: Combatant | undefined, flow: Flow, ctx: OpsCtx, monde?: () => ConditionCtx['monde']): EntreeDuJournal[] {
   const catalogue = catalogueDu(ctx);
   const contexte = ctx.catalogue == null ? { ...ctx, catalogue } : ctx;
-  if (flowHasOpADe(flow, catalogue)) throw new Error('runPureFlowLines: une op à DÉ ouvre sa magnitude à la porte — utiliser applyLeafOps/runCombatFlow.');
+  if (flowHasOpADe(flow)) throw new Error('runPureFlowLines: une op à DÉ ouvre sa magnitude à la porte — utiliser applyLeafOps/runCombatFlow.');
   const lines: EntreeDuJournal[] = [];
   return executerFlow<Effect, EntreeDuJournal[]>(flow, {
     // Condition `compare` : `target` = la cible du sous-Flow, `caster` = le lanceur/porteur.

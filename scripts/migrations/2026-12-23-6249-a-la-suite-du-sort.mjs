@@ -70,7 +70,7 @@ const APRES = {
   'bourbier-d-abattement': {
     effects: suite(ops(
       etat('empetre', { valuePerSL: { every: 2, amount: 1, de: 'option' }, escapeStrength: { charOf: 'intelligence' } }),
-      { op: 'effetsDeclenches', effet: 'bourbier-d-abattement', jusquADissipation: true, effects: [
+      { op: 'effetsDeclenches', effet: 'bourbier-d-abattement', sansEcheance: true, effects: [
         { trigger: 'onRoundEnd', on: 'soi', flow: test({ skill: { id: 'calme' }, difficulty: 'accessible', gate: sousLEtat('empetre') }, ops(etat('extenue'))) },
         { trigger: 'onRoundEnd', on: 'soi', flow: si({ kind: 'not', of: sousLEtat('empetre') }, ops({ op: 'leverLEffetDurable', effet: 'bourbier-d-abattement' })) },
       ] },

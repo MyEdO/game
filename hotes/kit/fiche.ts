@@ -183,6 +183,8 @@ const contactDu = (b: Bouton, d: DessinsDeLHote) => {
   const dits = absence ? [`${absence.libelle} ${absence.valeur ?? ''}`] : ['service', 'relation'].map((id) => puceDe(els, id)?.valeur ?? '');
   return relationDu(b, d, b.libelle, dits);
 };
+/** L'expert que connaît le porteur : son nom et son métier. */
+const expertDu = (b: Bouton, d: DessinsDeLHote) => relationDu(b, d, b.libelle, [puceDe(b.page?.elements ?? [], 'metier')?.valeur ?? '']);
 /** Un bien (`bien/`) : son nom, sa nature et son lieu sous lui, ses Blessures, ses autres faits au survol ; son premier
  *  bouton ouvre son dossier, à la presse de la ligne, les autres sont des plaques à son bout. */
 const bienDu = (e: Entite) => {
@@ -199,7 +201,7 @@ const bienDu = (e: Entite) => {
 };
 /** Un geste de la chose ouverte en plaque : un bouton, armé quand il a le focus ; une liste, vers sa première valeur. */
 const gesteDObjet = (e: Element) => {
-  if (e.type === 'bouton') return plaque(esc(e.libelle), gesteOuRefus(e), { armee: e.focus, fermee: e.refus !== null, taille: 'petite' });
+  if (e.type === 'bouton') return plaque(esc(e.libelle), gesteOuRefus(e), { armee: e.focus || e.presse, fermee: e.refus !== null, taille: 'petite' });
   if (e.type !== 'choix' && e.type !== 'liste') return '';
   const [vers] = e.valeurs;
   return plaque(esc(e.libelle), vers ? gesteOuRefus(vers) : '', { fermee: e.refus !== null || !vers, prix: vers ? esc(vers.libelle) : '', taille: 'petite' });
@@ -299,7 +301,7 @@ const armureDu = (e: Entite) => {
 };
 
 /** La page des possessions ouverte : l'armure portée par localisation (`armure`), sous elle la liste qui défile, ce
- *  qui est porté (`porte`), en vrac ou rangé (`vrac`), les biens (`bienDu`), les Faveurs dues (`faveurs`), les Contacts (`contacts`),
+ *  qui est porté (`porte`), en vrac ou rangé (`vrac`), les biens (`bienDu`), les Faveurs dues (`faveurs`), les Contacts (`contacts`), l'expert (`experts`),
  *  puis tout autre élément de la section (`elements`), une mention sous son titre, sans que nul ne se perde ; en tête de la colonne du volet,
  *  les panoplies (`panoplies`) l'une sous l'autre, ce à quoi elles servent au survol de leur titre, et le geste qui en
  *  crée une. */
@@ -319,6 +321,7 @@ function pageDesPossessions(page: Entite, d: DessinsDeLHote, elements: readonly 
           ${biens.length ? groupe('biens', MOTS.biens, biens.map(bienDu).join('')) : ''}
           ${lignes(entiteDe(page.elements, 'faveurs'), faveurDu)}
           ${lignes(entiteDe(page.elements, 'contacts'), contactDu)}
+          ${lignes(entiteDe(page.elements, 'experts'), expertDu)}
           ${autres.map((e) => (e.type === 'puce' ? groupe(e.id, e.libelle, glose({ texte: esc(e.valeur ?? '') })) : dessinerLesElements([e], d))).join('')}`, { classe: 'liste', liste: true })}</div>`,
     tete: panoplies ? `<div class="tenue"><div class="aide"${apercuDe({ nom: esc(panoplies.nom), texte: MOTS.aide })}>${rubrique({ texte: esc(panoplies.nom), note: MOTS.panoplies })}</div>
           <div class="sets">${sets.map((s) => setDu(s, d)).join('')}<div class="set neuf"${creer ? ` ${gesteDuBouton(creer)} data-bulle="${esc(creer.libelle)}"` : ''}>${picto(d.icone('interface/ajouter'), 16, '', 1.8)}</div></div></div>` : '',

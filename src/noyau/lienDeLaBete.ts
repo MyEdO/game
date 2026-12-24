@@ -162,7 +162,7 @@ function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
   }
   const maitre = structuredClone(maitreDe(get(), bete));
   const faits = applyOps(maitre, [{ op: 'gainResource', resource: don.de, amount: -1 }], {
-    idNeuf: forgerUnId, rng: battleRng(), auteurId: null, catalogue, source: { kind: 'creature', id: ficheDe(bete) },
+    idNeuf: forgerUnId, auteurId: null, catalogue, source: { kind: 'creature', id: ficheDe(bete) },
   });
   set((s) => ecrireActeur(s, maitre.id, () => maitre));
   proposerUnPoint(get, set, bete, { ...naissance, recus: { ...naissance.recus, [don.vers]: (naissance.recus?.[don.vers] ?? 0) + 1 } });

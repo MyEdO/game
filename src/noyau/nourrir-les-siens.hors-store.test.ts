@@ -33,11 +33,11 @@ import { heuresDuJour } from './voyageursDuTrajet';
 import type { Jeu } from './etat';
 import type { TrajetDuTour } from './tourDeCampagne';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { talentTestSLBonus } from '../engine/magic';
 import { evalCondition } from '../engine/flowCore';
 import { defricheurs, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { REGLAGE } from './tourDeCampagne.testkit';
 import { RANGEES, carteAuSite } from './sites.testkit';
+import { talentTestSLBonus } from '../engine/drDuPorteur.testkit';
 
 const source = { book: 'livre-de-base', page: 142 };
 const ARC = 'arc-de-fixture';
@@ -56,7 +56,7 @@ const talent = (id: string, op: object) => ({
 const catalogue = (coeur: Coeur, regles: Composition['regles'] = {}) => catalogueAvec({
   'milieux.json': [
     ...LIVRE_DES_MILIEUX['milieux.json'],
-    { type: 'milieux', id: RIVIERE, label: 'Rivière', source, voie: 'fluvial' }, { type: 'milieux', id: MER, label: 'Mer', source, voie: 'maritime' },
+    { type: 'milieux', id: RIVIERE, label: 'Rivière', source, voie: { id: 'fluvial' } }, { type: 'milieux', id: MER, label: 'Mer', source, voie: { id: 'maritime' } },
   ],
   'trappings.json': [objet(ARC), objet(CANNE)],
   'talents.json': [talent(CHASSEUR, { milieux: [FORET], outils: [ARC], enRoute: true }), talent(PECHEUR, { milieux: [PRAIRIE, RIVIERE, MER], outils: [CANNE] })],
@@ -74,9 +74,9 @@ const CARTE = carteEcrite({
   ],
   places: [lieu('camp', 0, 'sylve'), lieu('etang', 10, 'pres'), lieu('ponton', 20, 'lisiere'), lieu('jetee', 30, 'lisiere'), lieu('amont', 40, 'sylve'), lieu('aval', 50, 'sylve')],
   routes: [
-    route('court', 'camp', 'etang', 'sylve', { km: 12 }), route('long', 'camp', 'etang', 'sylve', { km: 32 }), route('ruisseau', 'etang', 'ponton', 'lisiere', { km: 12, river: true, modes: ['pied', 'barge-fluviale'] }),
-    route('pre-court', 'camp', 'etang', 'pres', { km: 12 }), route('nocturne', 'camp', 'etang', 'sylve', { km: 24 }), route('fleuve', 'amont', 'aval', 'sylve', { km: 5, river: true, modes: ['barge-fluviale'] }),
-    route('chenal', 'ponton', 'jetee', 'lisiere', { sea: true, modes: ['mer'] }),
+    route('court', 'camp', 'etang', 'sylve', { km: 12 }), route('long', 'camp', 'etang', 'sylve', { km: 32 }), route('ruisseau', 'etang', 'ponton', 'lisiere', { km: 12, voie: { id: 'fluvial' }, modes: ['pied', 'barge-fluviale'] }),
+    route('pre-court', 'camp', 'etang', 'pres', { km: 12 }), route('nocturne', 'camp', 'etang', 'sylve', { km: 24 }), route('fleuve', 'amont', 'aval', 'sylve', { km: 5, voie: { id: 'fluvial' }, modes: ['barge-fluviale'] }),
+    route('chenal', 'ponton', 'jetee', 'lisiere', { voie: { id: 'maritime' }, modes: ['mer'] }),
     route('sentier', 'camp', 'etang', 'sylve'), route('gue', 'camp', 'etang', 'pres'), route('faubourg', 'camp', 'etang', 'lisiere')],
 });
 const TRAJET = { fromPlaceId: lieuDeTest('camp'), toPlaceId: lieuDeTest('etang'), mode: 'pied', hoursPerDay: 6, km: 200, kmDone: 10, interrupted: false } as const;
@@ -328,13 +328,31 @@ describe('les deux Talents livrés, au catalogue livré', () => {
   const carte = carteEcrite({
     id: 'livree', label: 'Livrée', regions: [terre('bois', 'foret-temperee'), terre('cimes', 'montagne')] as never,
     places: [lieu('camp', 0, 'bois'), lieu('etang', 10, 'cimes')],
-    routes: [route('bois', 'camp', 'etang', 'bois'), route('cimes', 'camp', 'etang', 'cimes'), route('fleuve', 'camp', 'etang', 'cimes', { river: true }), route('large', 'camp', 'etang', 'cimes', { sea: true })],
+    routes: [route('bois', 'camp', 'etang', 'bois'), route('cimes', 'camp', 'etang', 'cimes'), route('fleuve', 'camp', 'etang', 'cimes', { voie: { id: 'fluvial' } }), route('large', 'camp', 'etang', 'cimes', { voie: { id: 'maritime' } })],
   });
   const suivants = ['a', 'b', 'c'].map((id) => combattantDeTest({ id, label: id, kind: 'heros' }));
 
   it.each([['oeil-du-chasseur', 'arc', [3, 0, 0, 0]], ['pecheur', 'canne-a-peche', [0, 0, 3, 3]]] as const)('%s nourrit son porteur et un des siens par niveau, sur ses routes', (talentId, outil, attendus) => {
     const groupe = [livre(talentId, outil), ...suivants];
     expect(['bois', 'cimes', 'fleuve', 'large'].map((id) => nourrisAuSite(carte, [{ route: id }], groupe, { marcheForcee: false }, cat).size)).toEqual(attendus);
+  });
+
+  it.each(['eau/lac', 'eau/riviere'] as const)('pecheur nourrit les siens au bord de l’eau que la carte dessine (%s, LDB 10 l.915)', (motif) => {
+    const points = [{ x: 10, y: 0 }, { x: 12, y: 0 }, { x: 12, y: 40 }];
+    const dessinee = { ...carte, decor: { poses: [], zones: motif === 'eau/lac' ? [{ id: 'eau', motif, contour: points, graine: 1 }] : [], traces: motif === 'eau/riviere' ? [{ id: 'eau', motif, points }] : [] } };
+    const nourris = (c: typeof carte, id: string) => nourrisAuSite(c, [{ lieu: lieuDeTest(id) }], [livre('pecheur', 'canne-a-peche'), ...suivants], { marcheForcee: false, partout: true }, cat).size;
+    const seche = { ...dessinee, routes: carte.routes.filter((r) => !r.voie) };
+    expect([nourris(seche, 'etang'), nourris(seche, 'camp'), nourris({ ...seche, decor: undefined }, 'etang')]).toEqual([3, 0, 0]);
+  });
+
+  it('oeil-du-chasseur nourrit les siens en forêt au bord d’un lac : l’eau n’est pas une terre sans gibier (LDB 10 l.864)', () => {
+    const zone = (id: string, motif: 'eau/lac' | 'vegetation/feuillu', x: number) => ({ id, motif, graine: 1, contour: [{ x: 0, y: 0 }, { x, y: 0 }, { x, y: 90 }, { x: 0, y: 90 }] });
+    const boisee = (...zones: ReturnType<typeof zone>[]) => carteEcrite({
+      id: 'boisee', label: 'Boisée', places: ['camp', 'etang'].map((id, i) => ({ id, label: id, pos: { x: 10 * i, y: 0 }, scene: { id } })),
+      routes: [{ id: 'sente', a: { id: 'camp' }, b: { id: 'etang' }, km: 20, modes: ['pied'] }], decor: { poses: [], traces: [], zones },
+    });
+    const nourris = (c: typeof carte) => nourrisAuSite(c, [{ route: 'sente' }], [livre('oeil-du-chasseur', 'arc'), ...suivants], { marcheForcee: false, partout: true }, cat).size;
+    expect([nourris(boisee(zone('bois', 'vegetation/feuillu', 50), zone('lac', 'eau/lac', 5))), nourris(boisee(zone('lac', 'eau/lac', 50)))]).toEqual([3, 0]);
   });
 
   it.each([

@@ -1,4 +1,4 @@
-/** La compagnie entre deux batailles : ses onglets, puis son campement, où l'on range ses membres et choisit ce que l'on
+/** La compagnie entre deux batailles : son campement, où l'on range ses membres et choisit ce que l'on
  *  joue, ou la bande et ce qu'elle a gardé des combats. MyEdO/game#5205, MyEdO/game#7160 */
 import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite } from '../../src/hote/elements';
@@ -6,7 +6,7 @@ import { bouton, dessinerLesElements, gesteDuBouton, journalAuPied, rangDeLEntit
 import { mesureDe } from './fiche';
 import { rang } from './figures';
 import type { Gabarit } from './gabarits';
-import { cadre, esc, onglets } from './kit';
+import { cadre, esc } from './kit';
 import { mention } from './listes';
 import { panneaux } from './panneaux';
 import { segments } from './saisies';
@@ -26,22 +26,20 @@ export const CAMPEMENT = {
 /** La bande en table : sa composition. */
 export const BANDE = { cadres: [{ role: 'registre', ruban: 'La bande', zones: ['groupe.heros'] }], socle: [] } as const satisfies Gabarit;
 
-/** Ce que la page de la compagnie pose à ses deux écrans : ses `onglets` et l'`onglet` ouvert, le geste qui recrute
+/** Ce que la page de la compagnie pose à ses deux écrans : le geste qui recrute
  *  (`ouvrir`) ; au campement, la `bataille` à livrer, le rang de chaque membre
  *  (`formation`, dépliée si `deployee`) et les `gestes` de la halte. */
 export interface TenueDuCampement {
-  onglets: readonly (readonly [id: string, titre: string])[]; onglet: string; ouvrir: Bouton;
-  bataille: GesteDePage; formation: readonly { nom: string; rang: Choix }[]; deployee: boolean; gestes: readonly GesteDePage[];
+  ouvrir: Bouton; bataille: GesteDePage; formation: readonly { nom: string; rang: Choix }[]; deployee: boolean; gestes: readonly GesteDePage[];
 }
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 type DuType<T extends Element['type']> = Extract<Element, { type: T }>;
 const elementsDe = <T extends Element['type']>(e: Entite, type: T) => e.elements.filter((x): x is DuType<T> => x.type === type);
 
-const auxOnglets = (t: TenueDuCampement) => onglets(t.onglets.map(([id, titre]) => [id, esc(titre)]), t.onglet);
 const renforts = (t: TenueDuCampement, d: DessinsDeLHote) => `<div class="renforts">${bouton(t.ouvrir, d)}</div>`;
 
-/** Le campement sur ses zones `z`, à ce que la page tient (`t`), l'`avis` sous ses onglets. */
+/** Le campement sur ses zones `z`, à ce que la page tient (`t`), l'`avis` en tête. */
 export function campement(z: Zones, d: DessinsDeLHote, t: TenueDuCampement, avis = ''): string {
   const [, bande, bataille, halte, journal] = CAMPEMENT.cadres;
   const comptes = (z['groupe.titre'] ?? []).map((e) => dessinerLesElements(e.elements.filter((x) => x.type !== 'ligne'), d)).join('');
@@ -50,7 +48,7 @@ export function campement(z: Zones, d: DessinsDeLHote, t: TenueDuCampement, avis
     r.valeurs.map((b, i) => [String(i), esc(b.libelle), b.refus]), String(r.valeurs.findIndex((b) => b.presse)), (cle) => gesteDuBouton(r.valeurs[Number(cle)]))}</div>`).join('');
   const formation = rangs ? `<details class="formation"${t.deployee ? ' open' : ''}><summary>${esc(t.formation[0].rang.libelle)}</summary>${rangs}</details>` : '';
   const surPlace = z['exploration.gestes'] ?? [], lignes = z['journal.lignes'] ?? [];
-  return auxOnglets(t) + avis
+  return avis
     + panneaux({ ...z, 'journal.titre': [], 'journal.lignes': [], 'exploration.gestes': [], 'groupe.heros': [], 'groupe.gestes': [] }, d)
     + `<div class="compagnie">${cadre(`<div class="comptes">${comptes}</div><div data-zone="groupe.heros">${membres}</div>${renforts(t, d)}`, { classe: 'effectif', ruban: bande.ruban, fond: 'parchemin' })}<div class="etapes">${
       cadre(`<div class="preparation">${formation}${t.bataille.refus ? glose({ texte: esc(t.bataille.refus), variante: 'avertissement' }) : ''}${bouton(t.bataille, d, 'appel')}</div>`, { fond: 'bois', ruban: bataille.ruban })}${
@@ -70,9 +68,9 @@ function membre(e: Entite, d: DessinsDeLHote): string {
   })}</li>`;
 }
 
-/** La bande sur ses membres (`groupe.heros` de `z`), à ce que la page tient (`t`), l'`avis` sous ses onglets. */
+/** La bande sur ses membres (`groupe.heros` de `z`), à ce que la page tient (`t`), l'`avis` en tête. */
 export function bande(z: Zones, d: DessinsDeLHote, t: TenueDuCampement, avis = ''): string {
   const membres = z['groupe.heros'] ?? [];
-  return auxOnglets(t) + avis + cadre(`${rubrique({ texte: 'Composition', note: `${membres.length} membre${membres.length > 1 ? 's' : ''}` })}<ol class="bande">${membres.map((e) => membre(e, d)).join('')}</ol>`,
+  return avis + cadre(`${rubrique({ texte: 'Composition', note: `${membres.length} membre${membres.length > 1 ? 's' : ''}` })}<ol class="bande">${membres.map((e) => membre(e, d)).join('')}</ol>`,
     { fond: 'parchemin', ruban: BANDE.cadres[0].ruban, classe: 'ecran-de-la-bande' }) + renforts(t, d);
 }

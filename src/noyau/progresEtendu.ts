@@ -14,21 +14,35 @@ import {
   extendedTestStep,
   extendedTestSteps,
   isDoubleRoll,
+  issueModulee,
   type Cible,
+  type ModulationDuJet,
   estJete,
 } from '../engine/tests';
 import { garanti } from '../lib/garanti';
+import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import {
-  critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, estimateurDuDe, focalisationPour, focalisationTestee, focalisationValue, focusCriticalDR,
-  consumeMalepierre, drDuJetDeFocalisation, withCastTestDRMods, niSansFocalisation,
-  type CastTestModsContext, type FocusResult, type SpellLike,
+  critiqueEtMaladresseDeFocalisation,
+  dispelOwnSpellDR,
+  focalisationPour,
+  focalisationTestee,
+  focalisationValue,
+  focusCriticalDR,
+  consumeMalepierre,
+  drDuJetDeFocalisation,
+  withCastTestDRMods,
+  niSansFocalisation,
+  type CastTestModsContext,
+  type FocusResult,
+  type SpellLike,
 } from '../engine/magic';
 import { auDomaineDuLancement } from '../engine/grimoire';
 import { cibleSoutenue } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../engine/testPolicy';
+import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../engine/types';
 import { drDesEffets } from '../engine/conditions';
 
@@ -104,31 +118,39 @@ export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogue
 }
 
 /** Progrès d'une Focalisation de `sort` par `lanceur` après son jet `res`, depuis la réserve du lanceur qui sert CE Sort
- *  (`focalisationPour`), vers son NI `ni` : une réussite cumule son `dr`, un échec son DR brut. Lu par l'applier de la
- *  Focalisation (`combatFlow.ts`). LDB 46 l.130 ; VDM 02 l.131 ; LDB 12 l.170-185 */
+ *  (`focalisationPour`), vers son NI `ni` : une réussite cumule son `dr`, un échec son DR brut ; une réserve ajoutée au DR
+ *  du Test (`parVentAuDr`) n'est pas un Test étendu, l'échec la laisse. Lu par l'applier de la Focalisation (`combatFlow.ts`).
+ *  LDB 46 l.130 ; VDM 02 l.131 ; LDB 12 l.170-185 ; CRB 070 l.59, l.63 */
 export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 'success' | 'dr' | 'sl' | 'roll'>, lanceur: Combatant, ni: number, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestStep> {
   const prev = lanceur.focus && focalisationPour(lanceur, sort, cat) ? lanceur.focus.dr : 0;
+  if (politiqueDIncantation('reserve', cat) === 'parVentAuDr') {
+    const sl = res.success ? res.dr : 0;
+    return { total: prev + sl, done: prev + sl >= ni, repart: false, echoue: false, sl };
+  }
   return extendedTestStep(prev, { success: res.success, sl: res.success ? res.dr : res.sl ?? 0, isDouble: isDoubleRoll(res.roll) }, ni, getTestPolicy(cat));
 }
 
 /** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `sort`, sous le contexte `ctx` du
- *  jet, son Soutien (`soutien`) compris : les cent dés de chaque Round (`estimateurDuDe`), depuis chaque réserve atteinte, au pas que le jeu joue (`drDuJetDeFocalisation`,
+ *  jet, son Soutien (`soutien`) compris : les cent dés de chaque Round (`issueModulee`), depuis chaque réserve atteinte, au pas que le jeu joue (`drDuJetDeFocalisation`,
  *  `progresDeFocalisation`, puis `focusCriticalDR` sur un Critique), la malepierre portée consommée Round par Round
  *  (`consumeMalepierre`). `null` sans Compétence Focalisation, ou quand une réserve atteinte ne mène jamais au NI.
- *  LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145, l.163-165 */
+ *  `modulation` : comme `castLandProbability`. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145, l.163-165 */
 export function roundsDeFocalisationAttendus(
   lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell'>, cat: Catalogue = catalogueDuProcessus(),
+  modulation?: ModulationDuJet | null,
 ): number | null {
   const skill = focalisationTestee(lanceur, sort, cat);
   if (!skill) return null;
-  const cible = cibleSoutenue(cibleDuTest(focalisationValue(lanceur, skill, cat), ctx.difficulty, (ctx.extraMod ?? 0) + (ctx.soutien?.bonus ?? 0), getTestPolicy(cat), sommeDesModificateursDR(drDesEffets(lanceur, {}, cat))), ctx.soutien);
+  const policy = getTestPolicy(cat);
+  const cible = cibleSoutenue(cibleDuTest(focalisationValue(lanceur, skill, cat), ctx.difficulty, (ctx.extraMod ?? 0) + (ctx.soutien?.bonus ?? 0), policy, sommeDesModificateursDR(drDesEffets(lanceur, {}, cat))), ctx.soutien);
+  const recue = modulation === undefined ? modulationDeLaFiche(lanceur, { teste: { skill }, composeSonDR: true }, cible, cat) : modulation;
+  if (!recue) return null;
   const ni = garanti(niSansFocalisation(sort, lanceur, ctx.env, cat, ctx.niMods), sort.id, 'NI du Sort focalisé');
   const atSea = !!ctx.sea?.atSea;
   // Les cent dés, groupés par ce que le pas en lit.
   const issues = new Map<string, { jet: { success: boolean; sl: number; roll: number }; critique: boolean; poids: number }>();
-  const estimer = estimateurDuDe(lanceur, { teste: { skill } }, cible, cat);
   for (let roll = 1; roll <= 100; roll++) {
-    const adj = withCastTestDRMods(lanceur, 'focalisation', estimer(roll), { ...ctx, spell: sort }, cat);
+    const adj = withCastTestDRMods(lanceur, 'focalisation', issueModulee(roll, cible, recue, undefined, policy, cat), { ...ctx, spell: sort }, cat);
     const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auDomaineDuLancement(lanceur, sort, cat), atSea, cat);
     const cle = [adj.success, adj.sl, adj.isDouble, isCritical].join();
     const issue = issues.get(cle) ?? { jet: { success: adj.success, sl: adj.sl, roll }, critique: isCritical, poids: 0 };
@@ -144,8 +166,6 @@ export function roundsDeFocalisationAttendus(
     return { res: { ...jet, dr }, critique, poids, items: apres.items, etage: malepierre(apres.items) };
   });
   // La chaîne des réserves atteintes : `vers[i]` = la chance de passer de la réserve `i` à chaque autre sous le NI.
-  // Au `fond`, loin sous 0 (CRB 076 l.113), un Critique seul remonte : la durée y a sa valeur limite.
-  const fond = -30;
   const depart = malepierre(lanceur.items);
   const porteurs = [{ c: lanceur, etage: depart }];
   const pas = new Map([[depart, pasDeLEtage(lanceur.items)]]);
@@ -158,9 +178,8 @@ export function roundsDeFocalisationAttendus(
       const { total } = progresDeFocalisation(sort, issue.res, c, ni, cat);
       const dr = issue.critique ? focusCriticalDR(lanceur, total, ni, cat) : total;
       if (dr >= ni) continue;
-      const reserve = c.focus?.dr === fond && !issue.critique ? fond : Math.max(dr, fond);
-      const cle = `${issue.etage}|${reserve}`;
-      const rang = rangs.get(cle) ?? porteurs.push({ c: { ...lanceur, items: issue.items, focus: { spell: sort.id, dr: reserve } }, etage: issue.etage }) - 1;
+      const cle = `${issue.etage}|${dr}`;
+      const rang = rangs.get(cle) ?? porteurs.push({ c: { ...lanceur, items: issue.items, focus: { spell: sort.id, dr } }, etage: issue.etage }) - 1;
       rangs.set(cle, rang);
       if (!pas.has(issue.etage)) pas.set(issue.etage, pasDeLEtage(issue.items));
       chances.set(rang, (chances.get(rang) ?? 0) + issue.poids);

@@ -3,6 +3,7 @@
  * Test, une seule fois par source ; la bête la subit comme un humain et la garde. Joué par la porte d'une feuille
  * (`applyLeafOps`) et par la fin de rencontre (`openCombatEndCascade`). ADE3 70 l.47
  */
+import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { mutationById, mutationTableRows, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
@@ -61,7 +62,7 @@ const corps = (uid: string) => (g().possessions.find((p) => p.uid === uid) as Be
 const MALEPIERRE: EffectSource = { kind: 'objet', id: 'malepierre-brute' } as EffectSource;
 const exposer = (id: string, { source = MALEPIERRE, level = 'moderee' }: { source?: EffectSource; level?: SourceDExposition['niveau'] } = {}) =>
   applyLeafOps(banc.getState, banc.setState, porteur(id), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level, nature: 'spirituelle', difficulty: 'difficile' }] },
-    { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, source });
+    { idNeuf: idsDeTest, auteurId: null, source });
 /** Les Tests en attente, la fenêtre ouverte d'abord. */
 const fenetres = () => [...(g().pendingCorruption ? [g().pendingCorruption!] : []), ...g().corruptionQueue];
 const tests = () => fenetres().map((p) => p.heroId).sort();
@@ -179,7 +180,7 @@ describe('la bête subit la Corruption comme un humain (ADE3 70 l.47)', () => {
   it('son Test s’ouvre au siège de son maître, sa fenêtre et son jet le nomment', () => {
     poser(familier('pos-a', maitre.id));
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [maitre.id]: 1 }, slots: [0, 1, 0, 0] } });
-    applyLeafOps(banc.getState, banc.setState, porteur('pos-a'), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] }, { idNeuf: idsDeTest, rng: desDuTest, auteurId: null });
+    applyLeafOps(banc.getState, banc.setState, porteur('pos-a'), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] }, { idNeuf: idsDeTest, auteurId: null });
     expect(g().pendingCorruption?.heroId).toBe('pos-a');
     expect(modalOwnerOf(g())).toBe('pos-a');
     expect(fenetreDeCorruption(g())?.nature?.options.length).toBeGreaterThan(0);
@@ -211,7 +212,7 @@ describe('la bête subit la Corruption comme un humain (ADE3 70 l.47)', () => {
     for (const m of accordent) {
       const nee = familier('pos-a', maitre.id);
       const c = projeterLaBete(nee, undefined, cat());
-      attacherLaMutation(c, m, desDuTest, [], cat());
+      attacherLaMutation(c, m, ciblesAuxDes(m, desDuTest, cat()), [], cat());
       const mutee = ecrireLeCorpsDeLaBete(nee, c);
       const reprise = projeterLaBete(mutee, undefined, cat());
       const etat = (x: Combatant) => ({ traits: x.traits, psy: x.psychTraits, armes: x.weapons.map((w) => w.label), armure: x.armour, mutations: x.mutations });
@@ -222,7 +223,7 @@ describe('la bête subit la Corruption comme un humain (ADE3 70 l.47)', () => {
     }
     const nee = familier('pos-a', maitre.id);
     const c = projeterLaBete(nee, undefined, cat());
-    attacherLaMutation(c, accordent[0], desDuTest, [], cat());
+    attacherLaMutation(c, accordent[0], ciblesAuxDes(accordent[0], desDuTest, cat()), [], cat());
     const mutee = ecrireLeCorpsDeLaBete(nee, c);
     poser(mutee);
     chargerSurLeBanc(banc, sauverLeBanc(banc));

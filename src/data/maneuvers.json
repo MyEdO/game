@@ -39,7 +39,22 @@
     "stakeForm": "descripteur",
     "rendu": {
       "id": "morsure"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.27"
+        },
+        "subType": {
+          "id": "bagarre"
+        }
+      }
+    ]
   },
   {
     "id": "caudale",
@@ -108,7 +123,22 @@
     "stakeForm": "descripteur",
     "rendu": {
       "id": "caudale"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.312"
+        },
+        "subType": {
+          "id": "bagarre"
+        }
+      }
+    ]
   },
   {
     "id": "cornes",
@@ -129,7 +159,22 @@
     "stakeForm": "descripteur",
     "rendu": {
       "id": "cornes"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.130"
+        },
+        "subType": {
+          "id": "bagarre"
+        }
+      }
+    ]
   },
   {
     "id": "tentacules",
@@ -182,7 +227,22 @@
     "stakeForm": "descripteur",
     "rendu": {
       "id": "tentacules"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.316"
+        },
+        "subType": {
+          "id": "bagarre"
+        }
+      }
+    ]
   },
   {
     "id": "langue-prehensile",
@@ -221,7 +281,8 @@
                       "indiceOf": true
                     },
                     "ignoreTB": false,
-                    "ignoreAP": false
+                    "ignoreAP": false,
+                    "min": 1
                   }
                 ]
               }
@@ -287,7 +348,8 @@
                           "bonusOf": "force"
                         },
                         "ignoreTB": false,
-                        "ignoreAP": false
+                        "ignoreAP": false,
+                        "min": 1
                       }
                     ]
                   }
@@ -379,7 +441,10 @@
           "page": 357,
           "note": "CRB 115 l.58"
         },
-        "coutEnAvantage": 1
+        "coutEnAvantage": 1,
+        "subType": {
+          "id": "bagarre"
+        }
       }
     ]
   },
@@ -577,6 +642,8 @@
     "blast": {
       "bonusOf": "force"
     },
+    "rayonDeLaCible": true,
+    "trajet": true,
     "magic": true,
     "source": {
       "book": "livre-de-base",
@@ -598,7 +665,8 @@
                   "indiceOf": true
                 },
                 "ignoreTB": false,
-                "ignoreAP": false
+                "ignoreAP": false,
+                "min": 1
               }
             ]
           }
@@ -620,7 +688,9 @@
           "page": 357,
           "note": "CRB 115 l.41"
         },
-        "coutEnAvantage": 0
+        "coutEnAvantage": 0,
+        "trajet": null,
+        "rayonDeLaCible": null
       }
     ]
   },
@@ -632,6 +702,7 @@
     "activation": "free",
     "coutEnAvantage": 3,
     "stat": "capacite-de-tir",
+    "difficulty": "facile",
     "defense": "esquive",
     "ciblage": "zone",
     "range": {
@@ -664,7 +735,8 @@
                       ]
                     },
                     "ignoreTB": false,
-                    "ignoreAP": false
+                    "ignoreAP": false,
+                    "min": 1
                   }
                 ]
               }
@@ -720,7 +792,17 @@
           "note": "CRB 115 l.374"
         },
         "activation": "action",
-        "coutEnAvantage": 0
+        "coutEnAvantage": 0,
+        "mouvement": "entier",
+        "delaiHeures": 12,
+        "ouverte": {
+          "kind": "engaged"
+        },
+        "ciblage": "toutAutour",
+        "range": {
+          "plus": 2
+        },
+        "blast": null
       }
     ]
   },
@@ -741,6 +823,8 @@
     "blast": {
       "bonusOf": "force"
     },
+    "rayonDeLaCible": true,
+    "trajet": true,
     "magic": true,
     "source": {
       "book": "tribes-and-tribulations",
@@ -770,7 +854,8 @@
                   ]
                 },
                 "ignoreTB": false,
-                "ignoreAP": false
+                "ignoreAP": false,
+                "min": 1
               }
             ]
           }
@@ -969,7 +1054,9 @@
               ]
             }
           }
-        ]
+        ],
+        "localisationDuCritique": "tete",
+        "stake": "Le hurlement inflige 1d10 Blessures ignorant le Bonus d’Endurance et les PA, tout Critique frappant la Tête, puis 3 États Assourdi ; un Test de Calme Accessible raté y ajoute 1 État Brisé."
       }
     ]
   },
@@ -985,7 +1072,7 @@
       "charOf": "initiative"
     },
     "cibleVivante": true,
-    "defense": "auto",
+    "defense": "resist",
     "effects": [
       {
         "trigger": "onHit",
@@ -1102,7 +1189,7 @@
     "id": "forme-hybride-ulric",
     "type": "maneuvers",
     "label": "Prendre forme hybride",
-    "kind": "hurlement",
+    "kind": "technique",
     "activation": "action",
     "coutEnAvantage": 0,
     "ciblage": "soi",
@@ -1253,7 +1340,7 @@
     "id": "forme-humaine-ulric",
     "type": "maneuvers",
     "label": "Reprendre forme humaine",
-    "kind": "hurlement",
+    "kind": "technique",
     "activation": "action",
     "coutEnAvantage": 0,
     "ciblage": "soi",
@@ -1293,7 +1380,7 @@
     "id": "rage-haine",
     "type": "maneuvers",
     "label": "Rage : Haine",
-    "kind": "hurlement",
+    "kind": "technique",
     "activation": "free",
     "coutEnAvantage": 1,
     "ciblage": "soi",
@@ -1337,7 +1424,7 @@
     "id": "rage-frenesie",
     "type": "maneuvers",
     "label": "Rage : Frénésie",
-    "kind": "hurlement",
+    "kind": "technique",
     "activation": "free",
     "coutEnAvantage": 3,
     "ciblage": "soi",
@@ -1493,7 +1580,7 @@
                       "sides": 10
                     }
                   },
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }

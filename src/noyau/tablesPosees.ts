@@ -24,9 +24,10 @@ import type { PolitiqueDeGarde } from './rollSeam';
 import type { SequenceDef, SequenceFamilies } from './sequenceContract';
 import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffectFn, SequenceThrowFn } from './sequenceCore';
 import type { PerilInterruptHandler } from './authorPerils';
-import type { EtalGenerateur, CibleDEtal } from './etalLotFlow';
+import type { CibleDEtal, EntreeDEtal } from './etalLotFlow';
 import type * as sites from './sites';
 import type * as engendrer from './engendrer';
+import type * as intrigueFlow from './intrigueFlow';
 import type * as ecritureDeParchemin from './ecritureDeParchemin';
 import type * as gesteDArete from './gesteDArete';
 import type * as partyFlow from './partyFlow';
@@ -37,11 +38,11 @@ import type * as initiativeDeCombat from './combat/initiativeDeCombat';
 import type * as triggeredTest from './combat/triggeredTest';
 import type * as turnHooks from './combat/turnHooks';
 import type * as vortex from './combat/vortex';
-import type * as chute from './combat/chute';
 import type * as combatEffects from './combatEffects';
 import type * as combatFlow from './combatFlow';
 import type * as critiqueDeNavire from './critiqueDeNavire';
 import type * as ventVariable from './ventVariable';
+import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as medicFlow from './medicFlow';
 import type * as combatManeuvers from './combatManeuvers';
@@ -62,6 +63,7 @@ import type * as portFlow from './portFlow';
 import type * as pursuitFlow from './pursuitFlow';
 import type * as poursuiteDuCombat from './poursuiteDuCombat';
 import type * as poursuiteComplexe from './poursuiteComplexe';
+import type * as poursuiteDuDesengage from './poursuiteDuDesengage';
 import type * as poursuiteParObstacles from './poursuiteParObstacles';
 import type * as restFlow from './restFlow';
 import type * as rituelFlow from './rituelFlow';
@@ -75,13 +77,19 @@ import type * as shipwreck from './shipwreck';
 import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
+import type * as conscience from './conscience';
+import type * as personnel from './personnel';
 import type * as gages from './gages';
+import type * as gainDesRevenus from './gainDesRevenus';
+import type * as rumeursDeCommerce from './rumeursDeCommerce';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
+import type * as integrite from './integrite';
 import type * as travelFlow from './travelFlow';
 import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
 import type * as rencontresDeVoyage from './rencontresDeVoyage';
+import type * as chargeDeChoc from './combat/chargeDeChoc';
 import type * as contactDuSort from './contactDuSort';
 import type * as creationEnCours from './creation/creationEnCours';
 
@@ -104,29 +112,24 @@ export interface Departage {
   lu?: (cote: SequenceTieSide) => number;
 }
 
-/** Le générateur d'un étal, et ce qui le suit une fois posé. */
-export interface EntreeDEtal {
-  gen: EtalGenerateur;
-  apres?: (get: Get, set: Set) => void;
-}
-
 /** Les clés de CODE d'une table fermée : l'union des listes `as const` que ses modules déclarent, chacun
  *  sa part de table TOTALE sur sa liste (`PartDeTable`). Un producteur de production est typé par elle ;
  *  le lecteur du socle reste ouvert (`TablesDuJeu`), ce qu'une fixture de test nomme y entre. */
 export type GenreDEtape =
   | (typeof sites.GENRES_D_ETAPE)[number]
   | (typeof engendrer.GENRES_D_ETAPE)[number]
+  | (typeof intrigueFlow.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
   | (typeof roundHooks.GENRES_D_ETAPE)[number]
   | (typeof initiativeDeCombat.GENRES_D_ETAPE)[number]
   | (typeof triggeredTest.GENRES_D_ETAPE)[number]
   | (typeof turnHooks.GENRES_D_ETAPE)[number]
   | (typeof vortex.GENRES_D_ETAPE)[number]
-  | (typeof chute.GENRES_D_ETAPE)[number]
   | (typeof combatEffects.GENRES_D_ETAPE)[number]
   | (typeof combatFlow.GENRES_D_ETAPE)[number]
   | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
   | (typeof ventVariable.GENRES_D_ETAPE)[number]
+  | (typeof jaugesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
@@ -137,6 +140,7 @@ export type GenreDEtape =
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
   | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
   | (typeof paieDesAmbitions.GENRES_D_ETAPE)[number]
+  | (typeof personnel.GENRES_D_ETAPE)[number]
   | (typeof landMarketFlow.GENRES_D_ETAPE)[number]
   | (typeof lienDeLaBete.GENRES_D_ETAPE)[number]
   | (typeof lieuFlow.GENRES_D_ETAPE)[number]
@@ -146,6 +150,7 @@ export type GenreDEtape =
   | (typeof pursuitFlow.GENRES_D_ETAPE)[number]
   | (typeof poursuiteDuCombat.GENRES_D_ETAPE)[number]
   | (typeof poursuiteComplexe.GENRES_D_ETAPE)[number]
+  | (typeof poursuiteDuDesengage.GENRES_D_ETAPE)[number]
   | (typeof poursuiteParObstacles.GENRES_D_ETAPE)[number]
   | (typeof restFlow.GENRES_D_ETAPE)[number]
   | (typeof rituelFlow.GENRES_D_ETAPE)[number]
@@ -157,14 +162,19 @@ export type GenreDEtape =
   | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]
+  | (typeof conscience.GENRES_D_ETAPE)[number]
   | (typeof gages.GENRES_D_ETAPE)[number]
+  | (typeof gainDesRevenus.GENRES_D_ETAPE)[number]
+  | (typeof rumeursDeCommerce.GENRES_D_ETAPE)[number]
   | (typeof travailDesCompagnies.GENRES_D_ETAPE)[number]
   | (typeof deroute.GENRES_D_ETAPE)[number]
+  | (typeof integrite.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
   | (typeof rencontresDeVoyage.GENRES_D_ETAPE)[number]
   | (typeof creationEnCours.GENRES_D_ETAPE)[number]
+  | (typeof chargeDeChoc.GENRES_D_ETAPE)[number]
   | (typeof contactDuSort.GENRES_D_ETAPE)[number]
   | (typeof gesteDArete.GENRES_D_ETAPE)[number]
   | (typeof partyFlow.GENRES_D_ETAPE)[number]
@@ -263,7 +273,7 @@ export interface TablesDuJeu {
   readonly lancers: Readonly<Record<string, SequenceThrowFn>>;
   /** Protocole de reprise d'un péril d'auteur interrompant, par id. */
   readonly interruptionsDePeril: Readonly<Record<string, PerilInterruptHandler>>;
-  readonly generateursDEtal: { readonly [K in CibleDEtal]: EntreeDEtal };
+  readonly generateursDEtal: { readonly [K in CibleDEtal]: EntreeDEtal<K> };
 }
 
 /** La part des tables qu'un module déclare. */

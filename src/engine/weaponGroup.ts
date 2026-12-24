@@ -58,6 +58,13 @@ const groupesDesDefensives = memoParIdentite((cat: Catalogue): readonly string[]
 export const opposeSansMainSecondaire = (groupe: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !!groupe && porteLeMarqueur('weaponGroup', 'opposeSansMainSecondaire', groupe, cat);
 
+/** Une Compétence de combat sans Spécialisation vaut-elle pour le Groupe `groupe` sous `cat`
+ *  (`GroupeDArme.couvertSansSpecialisation`) ? CRB 115 l.260 */
+export function couvertSansSpecialisation(groupe: string, cat: Catalogue): boolean {
+  const g = entreeDe('weaponGroups', groupe, cat);
+  return g?.kind === 'weapon' && g.couvertSansSpecialisation === true;
+}
+
 /** Maniement alternatif (`Weapon.manieAussi`, `GroupeDArme.manieAussi`) retenu pour `weapon` tenue par `c`,
  *  ou `undefined` quand le Groupe de l'arme l'emporte. Déclarés : ceux de l'arme, de son Groupe, et ceux des
  *  Groupes `manieLesDefensives` pour une arme Défensive à une main d'un autre Groupe. Ouverts : les maniements

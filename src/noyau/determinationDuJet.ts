@@ -5,7 +5,7 @@
  * qu'il fonde, et l'offre du verbe dans la fenêtre du jet (`fenetreDeDetermination`, lecteur PUR comme `fenetreDuButin`,
  * `reglages.ts`).
  */
-import { choixDu } from './choixDeFlow';
+import { choixDu } from './noeudDeChoix';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';

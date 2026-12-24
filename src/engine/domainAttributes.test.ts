@@ -4,14 +4,14 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import type { Combatant, ItemInstance } from './types';
+import { sommeDesModificateursDR, type Combatant, type ItemInstance } from './types';
 import type { RNG } from './dice';
 import {
   hasArcaneTalent,
   metalAPAt,
   domainMissileMods,
   domainOnHitEffects,
-  domainCasterOps,
+  flowDuDomaine,
   domainSeaFocalisationDR,
   domainSeaFocalisationDoubled,
   domainSeaFocusCritMiscastMajeure,
@@ -26,16 +26,19 @@ import {
 } from './magic';
 import { resolveFocus } from './focalisation.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { evaluateMissile } from './magic';
 import { hasCondition, stacks } from './conditions';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
 import { applyTriggeredEffects } from '../noyau/triggeredEffects';
 import type { Get } from '../noyau/flowTypes';
-import { desDuTest, desEnSuite } from './dice.testkit';
+import { aucunDe, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { charDRBonusOf } from './ops';
+import { opsAuxDes } from './opsAuxDes.testkit';
+import { lierLesTirages } from './flowCore';
+import { valeurAuxDes } from './formule';
 import type { Applique } from './faits';
 
 type DomaineDeTest = NonNullable<LivreDeTest['domains.json']>[number];
@@ -131,9 +134,9 @@ const CATALOGUE = catalogueDeTest({
 
 /** Applique les riders onHit AUTHORÉS d'un Domaine à `target` (gating par les Conditions Flow, contre
  *  les vues d'acteur du lanceur/cible). `caster` adverse = camp ≠ (hero vs enemy). `domainId` = id STABLE. */
-const applyDomain = (caster: Combatant, target: Combatant, domainId: string, rng: RNG = seq([])): Applique => {
+const applyDomain = (caster: Combatant, target: Combatant, domainId: string): Applique => {
   const lines: Applique = [];
-  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }));
+  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CATALOGUE }));
   return lines;
 };
 
@@ -298,7 +301,7 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
       'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, footprintSide: parTaille },
     });
     const get = (() => ({ battle: { combatants: all }, catalogue: cat })) as unknown as Get;
-    applyTriggeredEffects(get, caster, domainOnHitEffects({ domainId: { id: 'cieux' } }, cat), 'onHit', { rng: desDuTest, victim });
+    applyTriggeredEffects(get, caster, domainOnHitEffects({ domainId: { id: 'cieux' } }, cat), 'onHit', { victim });
 
     expect(nearMail.wounds.current).toBe(10);   // 12 − 2 : métal percé
     expect(nearLeather.wounds.current).toBe(12); // armure non-métal intacte
@@ -381,19 +384,13 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
 });
 
 describe('Bete — Peur 1 pour 1d10 Rounds apres un Sort de la Bete reussi (LDB 48 l.9)', () => {
-  it('pose le Trait peur (value 1) + activeEffect (scale rounds, left = de tire) via applyOps', () => {
-    const w = mk({ id: 'w', traits: [] });
-    const lines = domainCasterOps(w, { domainId: { id: 'bete' } }, seq([7]), idsDeTest, CATALOGUE);
-    expect(w.traits).toContainEqual({ id: 'peur', value: 1, src: { kind: 'domaine', id: 'bete' } });
-    expect(w.activeEffects?.[0]).toMatchObject({
-      grantedTrait: { id: 'peur', value: 1 },
-      duration: { scale: 'rounds', left: 7 },
-    });
-    expect(lines.length).toBeGreaterThan(0);
+  it('le Flow du Domaine pose le Trait Peur 1 au nom du Domaine, sa durée à un dé de la porte', () => {
+    const { flow, source } = flowDuDomaine({ domainId: { id: 'bete' } }, CATALOGUE)!;
+    expect(source).toEqual({ kind: 'domaine', id: 'bete' });
+    expect(flow).toMatchObject({ kind: 'effet', effet: { on: 'target', ops: [{ op: 'grantTrait', trait: { id: 'peur', value: 1 }, durationRounds: { dice: { n: 1, sides: 10 } } }] } });
   });
-  it('aucun effet pour un Domaine sans casterOps', () => {
-    const w = mk({ id: 'w' });
-    expect(domainCasterOps(w, { domainId: { id: 'feu' } }, seq([7]), idsDeTest, CATALOGUE)).toEqual([]);
+  it('aucun Flow pour un Domaine sans casterOps', () => {
+    expect(flowDuDomaine({ domainId: { id: 'feu' } }, CATALOGUE)).toBeNull();
   });
 });
 
@@ -487,6 +484,7 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
 
 describe('Ruine — +1 DR aux Tests d’Initiative et d’Agilité pendant 1d10 Rounds, un seul jet (LRCC 23 l.183) — MyEdO/game#5888', () => {
   const RUINE = catalogueDeTest({
+    'reglesOptionnelles.json': REGLES_DES_FLUX,
     'domains.json': [{
       id: 'ruine', type: 'domains', label: 'Domaine de la Ruine de test',
       casterOps: [
@@ -497,9 +495,12 @@ describe('Ruine — +1 DR aux Tests d’Initiative et d’Agilité pendant 1d10 
   });
   it('les deux bonus tiennent la même durée, tirée une fois', () => {
     const w = mk({ id: 'w' });
-    domainCasterOps(w, { domainId: { id: 'ruine' } }, seq([4, 9]), idsDeTest, RUINE);
-    expect(charDRBonusOf(w, 'initiative', RUINE)).toBe(1);
-    expect(charDRBonusOf(w, 'agilite', RUINE)).toBe(1);
+    const { flow } = flowDuDomaine({ domainId: { id: 'ruine' } }, RUINE)!;
+    const lie = lierLesTirages(flow, (de) => valeurAuxDes(de, w, () => 4, RUINE));
+    if (lie.kind !== 'effet') throw new Error('feuille attendue');
+    opsAuxDes(w, lie.effet.ops, { idNeuf: idsDeTest, auteurId: null, catalogue: RUINE }, aucunDe);
+    expect(sommeDesModificateursDR(charDRBonusOf(w, 'initiative', RUINE))).toBe(1);
+    expect(sommeDesModificateursDR(charDRBonusOf(w, 'agilite', RUINE))).toBe(1);
     expect(w.activeEffects?.map((e) => e.duration)).toEqual([{ scale: 'rounds', left: 4 }, { scale: 'rounds', left: 4 }]);
   });
 });
