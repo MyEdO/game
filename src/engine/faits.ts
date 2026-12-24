@@ -8,6 +8,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { EssaiDArmure } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { GenreDeDepot } from './activities';
@@ -132,13 +133,17 @@ export interface FaitDeTrainDeVie extends FaitSurUneCible {
   valeur: number;
 }
 
-/** Les gages d'un membre engagé à gages, ou la solde de l'équipage d'un navire : payés, ou impayés (et le membre part
- *  s'il est `depart`). LDB 75 l.5 ; MDG 14 l.143 ; MyEdO/game#5222 */
+/** Pourquoi un employé quitte sa compagnie : impayé, ou sa Conscience professionnelle, escroc ou attaché à sa région.
+ *  LDB 75 l.5 ; AA 09 l.461, l.465 */
+export type CauseDuDepart = 'impaye' | 'escroc' | 'voyage';
+
+/** Les gages d'un membre engagé à gages, ou la solde de l'équipage d'un navire : payés, ou impayés, ou le départ du membre
+ *  (`depart`). LDB 75 l.5 ; MDG 14 l.143 ; MyEdO/game#5222 */
 export interface FaitDeGages extends FaitSurUneCible {
   genre: 'gages';
   /** Ce qui a été payé, en sous de cuivre ; 0 quand rien ne l'est. */
   valeur: number;
-  depart?: true;
+  depart?: CauseDuDepart;
 }
 
 /** La note d'un membre de la réserve logé à un établissement payant : son couchage ou sa pitance payés de sa bourse, ou
@@ -205,9 +210,9 @@ export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
   /** Une jauge du catalogue (`jauges`), ou les Salissures et le sabotage par leur clé. */
   jauge: Designe | 'salissures' | 'sabotage';
-  /** Variation signée réelle ; jamais 0 (la borne se dit par `entreeSansObjet`). */
+  /** Variation signée du fait, jamais 0 : celle d'un facteur au recalcul est la sienne, avant les bornes de la jauge. */
   valeur: number;
-  /** La jauge après le fait. */
+  /** La jauge après le fait, bornée. */
   total: number;
   /** Le facteur de la jauge qui a joué. */
   facteur?: Designe;
@@ -314,7 +319,7 @@ type Appliquee<O> = O extends { op: 'constructeurDEscale' } ? O : Resolue<Omit<O
 export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Appliquee<O> : never) : never;
 
 /** Les ops dont un effet posé se consomme ou se lève (`FaitDEffet` à `valeur` −1). */
-export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'loseTurn' | 'commission' }>;
+export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'loseTurn' | 'commission' }>;
 
 /** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
  *  source de son lot (`sourceDuLot`) ; ou un effet actif qui prend fin (−1) ou est prolongé (0), nommé dans le fait. */
@@ -367,9 +372,9 @@ export interface FaitDePrix extends FaitSurUneCible {
 }
 
 /** Ce qu'un fait a fait d'un objet : `usee` (un point perdu), `brisee` (inutilisable), `lachee` (tombée des mains),
- *  `perdue` (pièce montée passée par-dessus bord), `intacte` (Incassable), `epargnee` (premier Dégât du jour ignoré, ADE II 04 l.349), `sauvee` (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée
- *  sans dé). */
-export type IssueDObjet = 'usee' | 'brisee' | 'lachee' | 'perdue' | 'intacte' | 'epargnee' | 'sauvee' | 'imperdable';
+ *  `bloquee` et `debloquee` (son mécanisme ne s'ouvre plus, ou de nouveau), `perdue` (pièce montée passée par-dessus bord), `intacte` (Incassable),
+ *  `epargnee` (premier Dégât du jour ignoré, ADE II 04 l.349), `sauvee` (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé). */
+export type IssueDObjet = 'usee' | 'brisee' | 'lachee' | 'perdue' | 'intacte' | 'epargnee' | 'sauvee' | 'imperdable' | 'bloquee' | 'debloquee';
 
 /** L'objet tenu (arme, outil) d'un fait d'objet : son id stable et son libellé à la naissance du fait (`objetTenu`). */
 export interface ObjetTenu {
@@ -377,7 +382,8 @@ export interface ObjetTenu {
   nom: PlayerText;
 }
 
-/** Ce qu'un héros apprend d'un objet. ADE II 04 l.43-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41 */
+/** Ce qu'un héros apprend d'un objet. ADE II 04 l.43-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41 ;
+ *  ADE3 22 l.13-33 */
 export type ConnaissanceDObjet =
   /** Objet révélé ; `magie` : `magicKnown` posé avec lui. */
   | { issue: 'identifiee'; valeur: 1; magie?: true }
@@ -387,7 +393,9 @@ export type ConnaissanceDObjet =
   | { issue: 'magique'; valeur: 1 }
   | { issue: 'sansAura'; valeur: 0 }
   /** `soupcons` : les Particularités (`qualities.json`) ajoutées à `suspectedQualities`. ADE II 04 l.50-52 */
-  | { issue: 'meprise'; valeur: 0; soupcons?: readonly [{ id: string }, ...{ id: string }[]] };
+  | { issue: 'meprise'; valeur: 0; soupcons?: readonly [{ id: string }, ...{ id: string }[]] }
+  /** L'armure faite pour un autre qu'il a essayée. ADE3 22 l.13-33 */
+  | { issue: EssaiDArmure; valeur: 0 };
 
 /** Ce qu'un fait a fait d'une pièce d'armure à une Localisation, ou d'un objet tenu ; ou ce que sa cible en apprend.
  *  LDB 63 l.19, l.21, l.64 ; LDB 62 l.135, l.280 ; LDB 60 l.30, l.50 ; ADE II 04 l.45-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ;
@@ -397,8 +405,13 @@ export type FaitDObjet = FaitSurUneCible & { genre: 'objet' } & (
    *  l'objet brisé ou perdu ; 0 sinon. */
   | { objet: { armure: HitLocation }; forme?: BodyShape; issue: 'usee' | 'brisee' | 'epargnee'; valeur: -1 | 0 }
   | { objet: ObjetTenu; issue: IssueDObjet; valeur: -1 | 0 }
-  /** L'objet remis en état chez un artisan. */
-  | { objet: ObjetTenu; issue: 'reparee'; valeur: 1 }
+  /** La pièce d'uid `objet.uid` qu'un dé menace d'un PA perdu à `lieu`. ADE3 27 l.21 */
+  | { objet: ObjetTenu & { uid: string }; lieu: HitLocation; issue: 'menacee'; valeur: 0 }
+  /** L'objet remis en état chez un artisan ; `pa`, les PA que sa cible lui a rendus elle-même. ADE3 24 l.11-24 */
+  | { objet: ObjetTenu; issue: 'reparee'; valeur: 1; pa?: number }
+  /** L'armure ajustée à la cible chez un artisan ; `pa`, les PA d'ouvrage que la cible a faits elle-même, `reste`, ceux qui
+   *  restent à faire, et `pour`, le compagnon à qui elle l'ajuste. ADE3 22 l.27 */
+  | { objet: ObjetTenu; issue: 'ajustee'; valeur: 1; pa?: number; reste?: number; pour?: PlayerText }
   /** Ce que la cible apprend de l'objet. */
   | ({ objet: ObjetTenu } & ConnaissanceDObjet));
 
@@ -459,7 +472,7 @@ export interface FicheDeSequelle {
 }
 
 /** La séquelle d'un critique sans fiche de Traumatisme, par son libellé en donnée : membre désactivé, plaie qui se
- *  rouvre (`criticals.json`). LDB 18 l.101, l.120, l.179 */
+ *  rouvre (`criticals.json`). LDB 18 l.114, l.120, l.179 */
 export interface MarqueDeCritique {
   marque: string;
 }
@@ -560,6 +573,8 @@ export type FaitDIvresse = FaitSurUneCible & { genre: 'ivresse' } & (
     valeur: 1;
     /** Les Tests ratés après le fait. */
     total: number;
+    /** Le malus d'ivresse de chaque Caractéristique après le fait. */
+    malus: Partial<Record<CharKey, number>>;
     /** Id de la rangée du Tableau d'Ivresse tirée au seuil (`drunkenness.json`). */
     ivre?: string;
   }
@@ -618,14 +633,20 @@ export function gainsSommes(faits: readonly FaitApplique[]): (FaitDePossession |
 }
 
 /** Le fait d'objet `issue` sur la pièce d'armure à la Localisation `objet.armure` de `cible`, ou sur son objet tenu
- *  `objet` ; une pièce d'armure ne se lâche pas. */
+ *  `objet`, à qui elle a rendu `pa` PA ; une pièce d'armure ne se lâche pas. */
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation }, issue: 'usee' | 'brisee' | 'epargnee'): FaitDObjet;
-export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet | 'reparee'): FaitDObjet;
-export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation } | ObjetTenu, issue: IssueDObjet | 'reparee'): FaitDObjet {
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet): FaitDObjet;
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: 'reparee', pa?: number): FaitDObjet;
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: 'ajustee', pa?: number, suite?: { reste?: number; pour?: PlayerText }): FaitDObjet;
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation } | ObjetTenu, issue: IssueDObjet | 'reparee' | 'ajustee', pa?: number, suite: { reste?: number; pour?: PlayerText } = {}): FaitDObjet {
   const forme = 'armure' in objet && cible.bodyShape ? { forme: cible.bodyShape } : {};
-  const valeur = issue === 'reparee' ? 1 : issue === 'usee' || issue === 'brisee' || issue === 'perdue' ? -1 : 0;
-  return { genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...forme, valeur, issue } as FaitDObjet;
+  const valeur = issue === 'reparee' || issue === 'ajustee' ? 1 : issue === 'usee' || issue === 'brisee' || issue === 'perdue' ? -1 : 0;
+  return { genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...forme, valeur, issue, ...(pa === undefined ? {} : { pa }), ...suite } as FaitDObjet;
 }
+
+/** Le fait de la pièce d'armure `objet` de `cible` qu'un dé menace à `lieu`. ADE3 27 l.21 */
+export const faitDePieceMenacee = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetTenu & { uid: string }, lieu: HitLocation): FaitDObjet =>
+  ({ genre: 'objet', cible: cible.id, camp: campOf(cible), objet, lieu, issue: 'menacee', valeur: 0 });
 
 /** Le fait d'objet de ce que `cible` apprend de `objet`. */
 export const faitDeConnaissance = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetTenu, appris: ConnaissanceDObjet): FaitDObjet =>
@@ -663,8 +684,8 @@ export const faitDAcquis = (cible: Pick<Combatant, 'id' | 'kind'>, acquis: Acqui
 export const faitDeChute = (cible: Pick<Combatant, 'id' | 'kind'>, metres: number, table?: { id: string }): FaitDeChute =>
   ({ genre: 'chute', cible: cible.id, camp: campOf(cible), valeur: metres, ...(table ? { table } : {}) });
 
-/** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ impayé. */
-export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: true): FaitDeGages =>
+/** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ `depart`. */
+export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: CauseDuDepart): FaitDeGages =>
   ({ genre: 'gages', cible: cible.id, camp: campOf(cible), valeur, ...(depart ? { depart } : {}) });
 
 /** Le fait de jauge `jauge` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sous le `facteur` qui a joué et

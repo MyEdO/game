@@ -122,7 +122,7 @@ Le noyau ci-dessus, et son producteur réel, l'IA :
 - J4. Présence : grande ville (Altdorf, Nuln) +1, bourgade −1 ; à l'échelle du quartier, quartier riche (Richesse 4 et
   plus) ou marché +1, geôle au lieu +1, quartier pauvre −1, lieu tenu par une faction à `delits` −3. Le poste d'une ville
   entière n'est pas en vue de chaque délit : il ne compte pas. L'heure ne compte pas pour un acte de fin de tour.
-- J5. Le dernier héros vivant du groupe n'est jamais emprisonné : la partie a toujours un groupe.
+- J5. Le dernier héros vivant du groupe n'est jamais emprisonné : la partie a toujours un groupe. Amendé le 2026-12-23 (MyEdO/game#7658) : seulement sans tour de campagne ; avec lui, il est pris, et la partie continue.
 - J6. Fuir : Athlétisme opposé à celui du Guet, avant toute subornation. Une patrouille compte un sergent et deux à cinq
   hommes (084 l.45) : trois d'entre eux soutiennent celui qui jette (+30), en Perception comme en Athlétisme, la limite de
   son Bonus (LDB 12 l.187-200).

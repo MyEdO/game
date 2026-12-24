@@ -26,7 +26,7 @@ import { applyAttackResult } from './combatFlow';
 import { sourcesPsyEnVue } from './monde/porteurs';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { AttackResult } from '../engine/combat';
-import { seedBattleRng, battleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -58,7 +58,7 @@ function setup() {
 const live = (id: string): Combatant => banc.getState().battle!.combatants.find((x) => x.id === id)!;
 const visant = (type: 'haine' | 'animosite' | 'prejuge', cibleId: string): PsychAffliction =>
   ({ type, cible: ciblePsy.individu(cibleId), active: true });
-const finDeRound = (c: Combatant) => fireTriggers(banc.getState, live(c.id), 'onRoundEnd', { rng: battleRng(), set: banc.setState });
+const finDeRound = (c: Combatant) => fireTriggers(banc.getState, live(c.id), 'onRoundEnd', { set: banc.setState });
 const etat = (c: Combatant, type: string, cibleId?: string) =>
   (live(c.id).psychState ?? []).find((p) => p.type === type && (cibleId === undefined || p.cible === ciblePsy.individu(cibleId)));
 
@@ -221,7 +221,7 @@ describe('Famille défense, telle qu’avant #1463 : fin à la chute (LDB 21 l.7
     const b = banc.getState().battle!;
     const declenche = targetedTrigger(live(H.id), sourcesPsyEnVue(b, banc.getState().scene!, voileDuLieu(banc.getState()), live(H.id), (v) => !isOutOfAction(v), objetDuNarratif(banc.getState().campaignNarratif)));
     expect(declenche).toMatchObject({ type: 'camaraderie', sourceId: A.id });
-    applyOps(live(H.id), psychBranchOps({ kind: declenche!.type, cible: declenche!.cible, sourceId: declenche!.sourceId, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest, rng: battleRng() });
+    applyOps(live(H.id), psychBranchOps({ kind: declenche!.type, cible: declenche!.cible, sourceId: declenche!.sourceId, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest });
     expect(isAfflictionActive(etat(H, 'camaraderie')!)).toBe(true);
 
     applyAttackResult(banc.getState, banc.setState, live(menace.id), live(A.id), hache, coupMortel(live(A.id).wounds.current + 30));
@@ -271,7 +271,7 @@ describe('Frénésie entrée déjà Sonné : finie au début du Tour (LDB 21 l.3
     const { H } = setup();
     poserLEtat(live(H.id), COND.sonne, 1, catalogueDuProcessus());
     live(H.id).psychState = [{ type: 'frenesie' }];
-    fireTriggers(banc.getState, live(H.id), 'onTurnStart', { rng: battleRng(), set: banc.setState });
+    fireTriggers(banc.getState, live(H.id), 'onTurnStart', { set: banc.setState });
     expect(etat(H, 'frenesie')).toBeUndefined();
     expect(hasCondition(live(H.id), COND.extenue)).toBe(true);
   });

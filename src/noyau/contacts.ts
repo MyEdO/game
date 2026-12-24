@@ -11,6 +11,7 @@ import type { OpDesContacts } from '../engine/faitsDOp';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
 import { contactAuxCrans, contactPresent, memeContact, relationDuJet, serviceDuJet, trimestreEchu, type Contact, type RefDeContact } from '../engine/contacts';
+import { presenceDuGuet } from '../engine/effectifs';
 import { memeVille, type MondeEnLecture } from '../engine/factions';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { valeurAuxDes } from '../engine/formule';
@@ -89,10 +90,10 @@ function etablir(get: Get, set: SetFn, heroId: string, sortes: readonly string[]
 }
 
 /** Le lieu où s'établit le Contact `c` de `hero` qui quitte sa ville : le plus proche par les routes où le Guet veille
- *  (`MapPlace.presenceDuGuet`), hors de sa ville et de celles où `hero` en a un de sa sorte ; `undefined` : aucun.
+ *  (`presenceDuGuet`), hors de sa ville et de celles où `hero` en a un de sa sorte ; `undefined` : aucun.
  *  DSLF 053 l.27 */
 const autreVille = (s: Jeu, monde: MondeEnLecture, hero: Pick<Combatant, 'contacts'>, c: RefDeContact): IdDeLieu | undefined =>
-  s.worldMap ? lieuxParDistance(s.worldMap, c.lieu).find((id) => s.worldMap?.places.some((p) => p.id === id && p.presenceDuGuet !== undefined) && !contactsEnVille(monde, hero, [c.sorte], id).length) : undefined;
+  s.worldMap ? lieuxParDistance(s.worldMap, c.lieu).find((id) => s.worldMap?.places.some((p) => p.id === id && presenceDuGuet(p) !== undefined) && !contactsEnVille(monde, hero, [c.sorte], id).length) : undefined;
 
 /** Donne au héros `heroId` les Contacts que ses mentions nomment (`MentionDuPorteur.contact`), chacun une fois : le premier
  *  d'une sorte là où il se tient, chaque autre dans la ville gardée la plus proche où il n'en a pas (`autreVille`), ou leur

@@ -9,7 +9,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { applyOps } from '../engine/ops';
-import { deFixe } from '../engine/dice.testkit';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
 import { offresDeLActif } from './actionRegistry';
 
@@ -42,7 +41,7 @@ function preparer(): Combatant {
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   H.wounds = blessuresDeBase(200, 200, H);
   H.resolve = 1;
-  applyOps(H, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: DUREE }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), source: { kind: 'sort', id: 'effet-de-fixture' } });
+  applyOps(H, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: DUREE }], { auteurId: null, idNeuf: idsDeTest, source: { kind: 'sort', id: 'effet-de-fixture' } });
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id) }, pendingCascade: null, pendingLogQueue: [] });
   return H;
 }

@@ -10,7 +10,6 @@ import { testStatePenalty } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { applyOps, type GameOp } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { testScene } from '../scenes/test-fixture';
@@ -18,7 +17,7 @@ import { offresDeLActif } from './actionRegistry';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { gestesDeRachat } from './combatSlice';
-import { donnerUnTourNeuf, heroFaceAUnEnnemi } from './combatDeTest.testkit';
+import { combatReduit, donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { humanizeRefus } from './codex/refus';
 import { formatImperial } from '../engine/clock';
 import { touchActors } from './combatOrParty';
@@ -128,7 +127,7 @@ describe('le Test pour s’en remettre, hors combat (MSRC 04 l.211)', () => {
   it('une seconde dose ne rouvre pas le rachat, et la fin de l’effet emporte sa fermeture', () => {
     const banc = demange();
     seRemettre(banc, 90);
-    applyOps(h(banc), DEMANGE, { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: banc.getState().gameTime, defaultUntilTime: banc.getState().gameTime + 60, label: LIBELLE, source: { kind: 'objet', id: GALE }, catalogue: CAT });
+    applyOps(h(banc), DEMANGE, { idNeuf: idsDeTest, auteurId: null, now: banc.getState().gameTime, defaultUntilTime: banc.getState().gameTime + 60, label: LIBELLE, source: { kind: 'objet', id: GALE }, catalogue: CAT });
     expect(offreDe(banc)?.refus).toMatchObject({ motif: 'rachatFerme' });
     banc.getState().avancerLeTemps(60);
     expect([gestesDeRachat(banc.getState(), 'h'), h(banc).activeEffects ?? []]).toEqual([[], []]);
@@ -198,8 +197,8 @@ describe('le Test pour s’en remettre, hors combat (MSRC 04 l.211)', () => {
 describe('le Test pour s’en remettre, en combat', () => {
   const enCombat = () => {
     const banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'manuel', desFixes: true });
-    const { H } = heroFaceAUnEnnemi(banc, testScene());
-    applyOps(H, DEMANGE, { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: banc.getState().gameTime, defaultUntilTime: banc.getState().gameTime + 45, label: LIBELLE, source: { kind: 'objet', id: GALE }, catalogue: CAT });
+    const { H: [H] } = combatReduit(banc, testScene(), [heroDuDuel()], 1);
+    applyOps(H, DEMANGE, { idNeuf: idsDeTest, auteurId: null, now: banc.getState().gameTime, defaultUntilTime: banc.getState().gameTime + 45, label: LIBELLE, source: { kind: 'objet', id: GALE }, catalogue: CAT });
     H.characteristics['force-mentale'] = 80;
     banc.setState(touchActors(banc.getState()));
     const vif = () => banc.getState().battle!.combatants.find((c) => c.id === H.id)!;

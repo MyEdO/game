@@ -93,6 +93,18 @@ describe('le jour d’une visite de site (Lustria 84 l.50 ; MyEdO/game#7129)', (
     expect(difficultesDesJets(compagnie).slice(0, 3), 'la compagnie : la vague suivante après sa première fouille').toEqual([VAGUES[0].difficulte, FOUILLE, VAGUES[1].difficulte]);
   });
 
+  it('une vague vaincue ne revient pas : la voie est libre à son tour, la suivante appelée après la fouille ; toutes vaincues, le site n’a plus de garde (MyEdO/game#7672)', () => {
+    const [premiere, toutes] = [[VAGUES[0].id], VAGUES.map((v) => v.id)].map((vaincues) => {
+      const b = bancDeLaCompagnie(2);
+      b.setState({ sitesVisites: { [RUINES]: { lieu: RUINES, rangee: RUINEE, surPiste: false, closes: [], vaincues } } } as never);
+      visiterLeSite(b.getState, b.setState as never, 'c-ia');
+      expect(b.getState().sitesVisites[RUINES]).toEqual({ lieu: RUINES, rangee: RUINEE, surPiste: false, closes: [], vaincues });
+      return difficultesDesJets(b);
+    });
+    expect(premiere.slice(0, 2)).toEqual([FOUILLE, VAGUES[1].difficulte]);
+    expect(new Set(toutes)).toEqual(new Set([FOUILLE]));
+  });
+
   it('la compagnie fouille jour après jour, sa vague monte, et la défense manquée coûte son jour : elle se retente le lendemain (MyEdO/game#7616)', () => {
     const b = bancDeLaCompagnie(2);
     visiterLeSite(b.getState, b.setState as never, 'c-ia');

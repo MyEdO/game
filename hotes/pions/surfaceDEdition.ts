@@ -8,7 +8,7 @@ import { rondsDuZoom } from '../kit/kit';
 /** Le cadre du plan en pixels d'écran, après l'ancrage du lieu. */
 export function planDeLEditeur() {
   const { innerWidth: w, innerHeight: h } = window;
-  if (w < 900 || h === 0) return { x: 0, y: 0, largeur: Math.max(1, w), hauteur: Math.max(1, h * 0.48) };
+  if (w < 900 || h === 0) return { x: 0, y: h * 0.15, largeur: Math.max(1, w), hauteur: Math.max(1, h * 0.55) };
   const k = echelleDeLaScene(720);
   const [x, y, l, hauteur] = ancrerLeCadre(CADRES.plan, w / k, h / k, true);
   return { x: x * k, y: y * k, largeur: l * k, hauteur: hauteur * k };
@@ -81,8 +81,9 @@ export function brancherLePointeur(champ: HTMLElement, pointDe: (ev: MouseEvent)
 }
 
 /** Le champ sous les ronds est déplacé avec la molette enfoncée.
- *  La molette zoome sous le pointeur et les ronds autour du centre du plan. */
-export function monterLeZoom(surface: HTMLElement, champ: HTMLElement, dessins: DessinsDeLHote, bornes: { loin: number; pres: number }, poser: (k: number) => void) {
+ *  La molette zoome sous le pointeur et les ronds autour du centre du plan. Avec `tient`, il se glisse de tout bouton et du
+ *  doigt, sauf quand elle dit une chose prise. */
+export function monterLeZoom(surface: HTMLElement, champ: HTMLElement, dessins: DessinsDeLHote, bornes: { loin: number; pres: number }, poser: (k: number) => void, tient?: () => boolean) {
   const ronds = { zoomAvant: dessins.icone('interface/zoom-avant'), zoomArriere: dessins.icone('interface/zoom-arriere') };
   surface.insertAdjacentHTML('beforeend', rondsDuZoom(ronds));
   const zoom = zoomDuChamp(champ, { bornes, poser, ronds });
@@ -109,8 +110,9 @@ export function monterLeZoom(surface: HTMLElement, champ: HTMLElement, dessins: 
     if (ev.button === 1) ev.preventDefault();
   });
   reconnaitreLesGestes(champ, {
-    boutons: [1],
+    ...(tient ? {} : { boutons: [1] }),
     glisser(dx, dy) {
+      if (tient?.()) return;
       champ.scrollLeft -= dx;
       champ.scrollTop -= dy;
     },

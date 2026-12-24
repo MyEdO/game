@@ -3,22 +3,23 @@
  * sur son trajet (`TourDeCampagne.trajets`) ; leur effectif, l'état de leurs Étapes, lu et écrit par une seule paire keyée
  * par eux, et leur nom au `meta` d'une étape de la chaîne d'Étape. EDOC 08 l.9 ; Lustria 83 l.9
  */
-import { abriTrouve, activitesDEtape, stageAssignmentFromRoles } from '../engine/activities';
+import { abriTrouve, activitesDeVoyage, stageAssignmentFromRoles } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { isOutOfAction } from '../engine/conditions';
+import type { PassiveMod } from '../engine/ops';
 import { aCourtDeVivres, etapesAssurees } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
-import { temperatureDef, weatherCondition } from '../engine/travelStages';
+import { temperatureDef, weatherCondition, weatherRef, type Weather } from '../engine/travelStages';
 import type { Combatant, ContexteDeTest, ReverseQuery } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
+import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, type MapRoute } from './worldMap';
 import { betesHorsRencontre } from './monde/combatants';
 import type { EtatDeJeu, Jeu } from './etat';
-import { etapeResumee, profilDeVoyageDeLaRoute, type MapRoute } from './worldMap';
 import type { TrajetDuTour } from './tourDeCampagne';
 import type { PatchDeFlux, Set } from './flowTypes';
 import type { CascadeStepMeta } from './pendings';
@@ -76,6 +77,26 @@ export const requeteDuTesteur = (s: EtatDeJeu & Partial<CatalogueDeLaPartie>, he
   allies: () => alliesDuTesteur(s, heroId), ...(suitUneRencontre(s, heroId, contexte) ? { suiteDeRencontre: true } : {}),
 });
 
+/** Les passifs que leur voyage projette sur chaque voyageur, par id : ceux du profil de voyage de sa route du départ à
+ *  l'arrivée, ou du lieu à explorer où il se tient (`profilDeVoyageIci`), et ceux du temps de l'Étape ouverte jusqu'à la
+ *  suivante, le groupe et chaque compagnie au tour. LSS 35 l.55 ; LSS 36 l.9 ; Lustria 83 l.66 */
+export function passifsDuVoyage(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
+  const cat = catalogueDu(s);
+  const parHeros = new Map<string, PassiveMod[]>();
+  const suivis: VoyageursDuTrajet[] = s.tourDeCampagne ? s.compagnies.map(({ id }) => ({ compagnie: id })) : ['groupe'];
+  for (const voyageurs of suivis) {
+    const trajet = trajetDEtape(s, voyageurs);
+    const profil = profilDeVoyageIci(s, cat, voyageurs === 'groupe' ? undefined : voyageurs.compagnie);
+    const temps = trajet?.etapes && trajet.stage ? weatherCondition(trajet.stage.weather, cat) : undefined;
+    const passifs: PassiveMod[] = [
+      ...(profil?.passive ?? []).map((op) => ({ op, src: { category: 'profilsDeVoyage', id: profil!.id } as const, label: profil!.label })),
+      ...(temps ? (temps.passive ?? []).map((op) => ({ op, src: weatherRef(temps.id as Weather), label: temps.label })) : []),
+    ];
+    if (passifs.length) for (const h of effectifDesVoyageurs(s, voyageurs)) parHeros.set(h.id, structuredClone(passifs));
+  }
+  return parHeros;
+}
+
 /** Le patch qui passe l'état des Étapes des `voyageurs` par `changer`, sur `travelPlan` ou sur leur `TrajetDuTour`. */
 function avecLEtatDEtape(s: Jeu, voyageurs: VoyageursDuTrajet, changer: (e: EtatDEtape) => EtatDEtape): PatchDeFlux {
   if (voyageurs === 'groupe') {
@@ -125,14 +146,24 @@ export function minuteDeMarche(heures: number, H: number): number {
   return jours * MINUTES_PER_DAY + Math.round((heures - jours * H) * 60);
 }
 
-/** Change de `n` le nombre d'Étapes du trajet des `voyageurs`, au minimum 1. Au tour de campagne, ses heures de marche
- *  suivent dans le même rapport, son rang d'Étape gardé, et son arrivée avec elles. EDOC 08 l.27 ; Lustria 83 l.17, l.122, l.127 */
+/** Le trajet des `voyageurs` dure-t-il ce que durent ses Étapes, leur nombre changé en route : au tour de campagne, ou sous
+ *  un profil de voyage qui donne sa durée à l'Étape (`joursParEtape`). LSS 34 l.7 */
+export const dureParSesEtapes = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): boolean =>
+  voyageurs !== 'groupe' || (!!s.travelPlan && profilDeVoyageDeLaRoute(s.worldMap, s.travelPlan.routeId, catalogueDu(s)).joursParEtape !== undefined);
+
+/** Change de `n` le nombre d'Étapes du trajet des `voyageurs`, au minimum 1. Quand le trajet dure ce que durent ses Étapes
+ *  (`dureParSesEtapes`), son rang d'Étape est gardé : au tour de campagne, ses heures de marche suivent dans le même
+ *  rapport, et son arrivée avec elles ; hors tour, ses km parcourus.
+ *  EDOC 08 l.27 ; Lustria 83 l.17, l.122, l.127 ; LSS 37 l.18, l.22, l.25, l.27 */
 export function changerLesEtapes(set: Set, voyageurs: VoyageursDuTrajet, n: number): void {
   set((s: Jeu) => {
     const etapes = garanti(trajetDEtape(s, voyageurs)?.etapes, 'etapes', 'Étapes du trajet');
     const apres = Math.max(1, etapes + n);
     const compte = avecLEtatDEtape(s, voyageurs, (e) => ({ ...e, etapes: apres }));
-    if (voyageurs === 'groupe') return compte;
+    if (voyageurs === 'groupe') {
+      const plan = garanti(compte.travelPlan ?? undefined, 'travelPlan', 'trajet en cours');
+      return dureParSesEtapes(s, voyageurs) ? { travelPlan: { ...plan, kmDone: Math.min(plan.km, (plan.kmDone * etapes) / apres) } } : compte;
+    }
     const tour = garanti(compte.tourDeCampagne ?? undefined, voyageurs.compagnie, 'tour de campagne');
     const tr = garanti(tour.trajets[voyageurs.compagnie], voyageurs.compagnie, 'trajet de la compagnie');
     const heures = (tr.heures * apres) / etapes;
@@ -164,13 +195,13 @@ export function joursANourrir(s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPa
 }
 
 /** Le poste de chaque marcheur des `voyageurs` sur la route `route`, dont il reste `aNourrir` jours à nourrir (`joursANourrir`), parmi les Activités de son
- *  profil (`stageAssignmentFromRoles`, `activitesDEtape`), ceux que leurs vivres n'y portent pas à nourrir
+ *  profil (`stageAssignmentFromRoles`, `activitesDeVoyage`), ceux que leurs vivres n'y portent pas à nourrir
  *  (`aCourtDeVivres`), hors d'une route à auberges. EDOC 08 l.131 ; LDB 51 l.195 ; MyEdO/game#7616 */
 export function postesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, aNourrir: number): EtatDEtape['postes'] {
   const cat = catalogueDu(s);
   const marcheurs = marcheursDe(s, voyageurs);
   const auberges = s.worldMap?.routes.find((r) => r.id === route)?.inns;
-  return stageAssignmentFromRoles(marcheurs, activitesDEtape(profilDeVoyageDeLaRoute(s.worldMap, route, cat), undefined, cat), cat, auberges ? 0 : aCourtDeVivres(marcheurs, aNourrir, cat).length);
+  return stageAssignmentFromRoles(marcheurs, activitesDeVoyage([profilDeVoyageDeLaRoute(s.worldMap, route, cat)], cat), cat, auberges ? 0 : aCourtDeVivres(marcheurs, aNourrir, cat).length);
 }
 
 /** L'état initial des `etapes` Étapes, en `jours` jours, du trajet des `voyageurs` sur la route `route` : aucune ouverte, le

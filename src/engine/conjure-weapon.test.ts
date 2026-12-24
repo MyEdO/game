@@ -14,7 +14,6 @@ import { runPureFlowLines } from '../noyau/combat/flowEval';
 import { bonus } from './characteristics';
 import type { Combatant } from './types';
 import type { TriggeredEffect } from './flowCore';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { jugerSousCatalogue, parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -41,7 +40,7 @@ describe('grantWeapon — objet temporaire (Arme aethyrique, Dégâts = BFM)', (
   it('crée un OBJET `conjured` en inventaire, tenu en tête de c.weapons, Dégâts FIXES = BFM', () => {
     const c = mage(); // FM 45 → BFM 4
     applyOps(c, [{ op: 'grantWeapon', label: 'Arme aethyrique', damage: { bonusOf: 'force-mentale' }, qualities: ['magique'] }],
-      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Arme aethyrique', defaultDurationRounds: 4 });
+      { auteurId: null, idNeuf: idsDeTest, label: 'Arme aethyrique', defaultDurationRounds: 4 });
     expect(c.items?.some((it) => it.conjured && it.label === 'Arme aethyrique')).toBe(true); // objet réel
     expect(c.weapons[0].label).toBe('Arme aethyrique'); // arme directrice
     expect(c.weapons[0].qualities.some((q) => q.id === 'magique')).toBe(true);
@@ -63,7 +62,7 @@ describe('grantWeapon — objet temporaire (Arme aethyrique, Dégâts = BFM)', (
     const c = mage({ skills: [{ id: 'corps-a-corps', spec: 'escrime', advances: 10 }] as Combatant['skills'] });
     const opt = conjureFormOptions(c)[0]; // arme réelle d'Escrime issue de la base (Rapière…)
     applyOps(c, [{ op: 'grantWeapon', label: 'Arme aethyrique', damage: { bonusOf: 'force-mentale' }, qualities: ['magique'], chooseForm: true }],
-      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Arme aethyrique', defaultDurationRounds: 4, conjureForm: opt });
+      { auteurId: null, idNeuf: idsDeTest, label: 'Arme aethyrique', defaultDurationRounds: 4, conjureForm: opt });
     expect(c.weapons[0].subType?.toLowerCase()).toBe('escrime'); // Groupe = la Spé choisie (profil réel)
     expect(c.weapons[0].label).toContain('Arme aethyrique');
     expect(damageString(c.weapons[0].damage)).toBe('+4'); // Dégâts toujours = BFM (le gabarit ne donne que le profil)
@@ -72,13 +71,13 @@ describe('grantWeapon — objet temporaire (Arme aethyrique, Dégâts = BFM)', (
   it('vit dans un SET dédié actif, retiré à l’expiration (set + objet + restauration)', () => {
     const c = mage();
     applyOps(c, [{ op: 'grantWeapon', label: 'Arme aethyrique', damage: { bonusOf: 'force-mentale' }, qualities: ['magique'] }],
-      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Arme aethyrique', defaultDurationRounds: 1 });
+      { auteurId: null, idNeuf: idsDeTest, label: 'Arme aethyrique', defaultDurationRounds: 1 });
     const conjuredUid = c.items?.find((it) => it.conjured)?.uid; // le SET dédié tient l'arme invoquée
     const conjuredSet = (c.loadouts ?? []).find((l) => l.main === conjuredUid);
     expect(conjuredSet).toBeTruthy(); // SET dédié créé…
     expect(c.activeLoadoutId).toBe(conjuredSet!.id); // …et actif
     expect(c.weapons.some((w) => w.label === 'Arme aethyrique')).toBe(true);
-    endOfRound(c, desDuTest, idsDeTest); // 1 Round → expire
+    endOfRound(c, idsDeTest); // 1 Round → expire
     expect(c.items?.some((it) => it.conjured)).toBeFalsy(); // objet retiré
     expect((c.loadouts ?? []).some((l) => l.id === conjuredSet!.id)).toBe(false); // set retiré
     expect(c.activeLoadoutId).not.toBe(conjuredSet!.id); // set d'origine réactivé
@@ -92,14 +91,14 @@ describe('grantNaturalWeapon — armes naturelles accordées (Dent et griffe)', 
     applyOps(c, [
       { op: 'grantNaturalWeapon', label: 'Morsure', damage: 3, qualities: ['magique'] },
       { op: 'grantNaturalWeapon', label: 'Griffe', damage: 4, qualities: ['magique'] },
-    ], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Dent et griffe', defaultDurationRounds: 1 });
+    ], { auteurId: null, idNeuf: idsDeTest, label: 'Dent et griffe', defaultDurationRounds: 1 });
     const bite = c.weapons.find((w) => w.label === 'Morsure');
     const claw = c.weapons.find((w) => w.label === 'Griffe');
     expect(damageString(bite!.damage)).toBe('+BF+3');
     expect(damageString(claw!.damage)).toBe('+BF+4');
     expect(bite?.qualities.some((q) => q.id === 'magique')).toBe(true);
     expect(c.weapons.some((w) => w.label === 'Mains nues')).toBe(true); // ADDITIONNELLE (mains nues conservées)
-    endOfRound(c, desDuTest, idsDeTest); // 1 Round → expire
+    endOfRound(c, idsDeTest); // 1 Round → expire
     expect(c.weapons.some((w) => w.label === 'Morsure' || w.label === 'Griffe')).toBe(false);
   });
 });
@@ -108,7 +107,7 @@ describe('grantWeapon — référence de forme emboîtée', () => {
   it.each([['arme-simple', 'base'], ['serpe-de-guerre', 'armes-d-hast']])('la référence %s devient la forme de l’objet et de son arme', (id, groupe) => {
     const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse({ op: 'grantWeapon', label: 'Arme de forme fixe', damage: 3, form: { id }, subType: { id: groupe } }));
     const c = mage();
-    applyOps(c, [op], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [op], { auteurId: null, idNeuf: idsDeTest });
     const racine = findTrappingById(id)!.shape;
     expect(c.items?.find((i) => i.conjured)?.shape).toEqual(racine);
     expect(c.weapons[0].shape).toEqual(racine);
@@ -145,7 +144,7 @@ describe('grantWeapon — variantes de domaine (stats fixes du Sort)', () => {
   it('Faux de Shyish : Armes d’hast à 2 mains, Dégâts = BFM+3', () => {
     const c = mage(); // BFM 4
     applyOps(c, [{ op: 'grantWeapon', label: 'Faux de Shyish', damage: { bonusOf: 'force-mentale' }, damagePlus: 3, subType: { id: 'armes-d-hast' }, reach: 'Longue', hands: 2, qualities: ['magique'] }],
-      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'La Faux de Shyish', defaultDurationRounds: 4 });
+      { auteurId: null, idNeuf: idsDeTest, label: 'La Faux de Shyish', defaultDurationRounds: 4 });
     expect(c.weapons[0].label).toBe('Faux de Shyish');
     expect(c.weapons[0].hands).toBe(2);
     expect(c.weapons[0].subType).toBe('armes-d-hast'); // id de Groupe
@@ -155,13 +154,13 @@ describe('grantWeapon — variantes de domaine (stats fixes du Sort)', () => {
   it('Épée ardente de Rhuin : Dégâts +6, Percutante + En flammes à la touche', () => {
     const c = mage();
     applyOps(c, [{ op: 'grantWeapon', label: 'Épée ardente de Rhuin', damage: 6, subType: { id: 'base' }, reach: 'Moyenne', hands: 1, qualities: ['magique', 'percutante'], onHitEffects: [onHitFlow([{ op: 'condition', id: { id: 'en-flammes' } }])] }],
-      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: "L'Épée ardente de Rhuin", defaultDurationRounds: 4 });
+      { auteurId: null, idNeuf: idsDeTest, label: "L'Épée ardente de Rhuin", defaultDurationRounds: 4 });
     expect(damageString(c.weapons[0].damage)).toBe('+6');
     expect(c.weapons[0].qualities.map((q) => q.id)).toEqual(expect.arrayContaining(['magique', 'percutante']));
     // L'onHit de l'arme invoquée est replié sur l'arme active (weapon.onHitEffects), appliqué par le dispatcher.
     const eff = c.weapons[0].onHitEffects![0];
     const victim = mage();
-    runPureFlowLines(victim, c, eff.flow, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    runPureFlowLines(victim, c, eff.flow, { auteurId: null, idNeuf: idsDeTest });
     expect(victim.conditions.some((x) => x.id === 'en-flammes')).toBe(true);
   });
 });

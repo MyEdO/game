@@ -20,7 +20,6 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catal
 import { engage } from './creation/engagement.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
-import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { initialNet, type Jeu } from './etat';
 import { betesALEntretien, betesHorsRencontre } from './monde/combatants';
@@ -85,7 +84,7 @@ const EFFROI = {
 poserLeBancDeLExpedition({
   ...LIVRE_DE_LA_BETE,
   'profils-de-voyage.json': Object.entries({ [AU_TIRAGE]: [MAL], [AU_CHOIX]: [MAL, CALME], [AU_DETOUR]: [DETOUR], [AUX_VIVRES]: [VIVRES], [AU_JOUR]: [CALME], [AU_RESUME]: [CALME] }).map(([id, tablesDEtape]) => ({
-    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, modificateurs: [], tablesDEtape, ...(id === AU_RESUME ? { journeesResumees: true } : {}),
+    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, kmParEtape: 50, modificateurs: [], tablesDEtape, ...(id === AU_RESUME ? { journeesResumees: true } : {}),
   })),
   'tables.json': [
     tableDEtape(MAL, [{ op: 'tirageCommun', table: { id: MAUX } }]),
@@ -102,9 +101,6 @@ poserLeBancDeLExpedition({
   const meteo = documents['weather.json'] as { seasons: readonly object[]; conditions: readonly { id: string }[] };
   return { ...documents, 'weather.json': { ...meteo, conditions: meteo.conditions.map((c) => (c.id === 'pluie' ? { ...c, consequence: EFFROI } : c)), seasons: meteo.seasons.map((saison) => ({ ...saison, froide: true, entries: [{ min: 1, max: null, weather: { id: 'pluie' } }] })) } };
 } });
-
-// Les profils de fixture offrent chaque Activité de voyage.
-poserLeDataset('activities', (activites) => activites.map(({ profils: _profils, ...activite }) => activite));
 
 /** Le catalogue de la partie `o`. */
 const cat = (o: PartieAuGroupe) => catalogueDu(o.partie.etat() as Jeu & CatalogueDeLaPartie);

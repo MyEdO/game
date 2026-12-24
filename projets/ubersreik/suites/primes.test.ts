@@ -184,18 +184,20 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       const chasseurs = compagnieDe(o, 'chasseurs-de-primes').id;
       const vues = new Set<string>();
       const actes: string[] = [];
-      const pris: string[] = [];
+      const pris = new Set<string>();
       const soldes: number[] = [];
-      for (let jour = 0; jour < 30 && (!actes.includes('pris') || !soldes.length); jour++) {
+      for (let jour = 0; jour < 30 && !soldes.length; jour++) {
         jouerLeTour(o);
         for (const c of recherchesDe(o)) for (const m of c.reserve) vues.add(m.heros.id);
         const caches = new Set(recherchesDe(o).filter((c) => c.cachee).map((c) => c.id));
         expect(o.partie.etat().faitsDuTour.filter(({ fait }) => 'compagnie' in fait && caches.has(fait.compagnie.id as never)).map(({ fait }) => fait.genre), 'rien ne se dit d’un recherché caché').toEqual([]);
         const { numero } = o.partie.etat().tourDeCampagne!;
-        const chasses = o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'chasse' && fait.numero === numero - 1 && fait.chasseur.id === chasseurs && vues.has(fait.cible.id) ? [fait] : []));
-        actes.push(...chasses.map((f) => f.issue));
-        pris.push(...chasses.flatMap((f) => (f.issue === 'pris' ? [f.cible.id] : [])));
-        soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && pris.some((id) => fait.objectif.id.endsWith(`-${id}`)) && fait.paye > 0 ? [fait.paye] : [])));
+        for (const { fait } of o.partie.etat().faitsDuTour) {
+          if (fait.genre !== 'chasse' || fait.numero !== numero - 1 || fait.chasseur.id !== chasseurs || !vues.has(fait.cible.id)) continue;
+          actes.push(fait.issue);
+          if (fait.issue === 'pris') pris.add(`mandat-marktplatz-${fait.cible.id}`);
+        }
+        soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && fait.paye > 0 && pris.has(fait.objectif.id) ? [fait.paye] : [])));
       }
       expect(actes.filter((a) => a !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       expect(soldes, 'la prime du pris, une seule fois').toHaveLength(1);

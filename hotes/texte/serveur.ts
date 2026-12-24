@@ -178,7 +178,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
       case 'cases':
         return rendu(rendreLesCases(casesAtteignables(etat), depuis));
       case 'journal':
-        return rendu(rendreLeJournal(r.journal, depuis, e.ligne ?? 0));
+        return rendu(rendreLeJournal(etat, r.journal, depuis, e.ligne ?? 0));
       case 'carnet':
         return rendu(rendreLeCarnet(etat, depuis));
       case 'offres': {
@@ -233,7 +233,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
       ? [`${appliques.length === total ? '' : `${appliques.length}/${total} `}appliqué${appliques.length > 1 ? 's' : ''} : ${appliques.join(' · ')}${jetons ? ` · ${jetons} jeton${jetons > 1 ? 's' : ''} repris` : ''}${leves.length ? ` · levé : ${leves.join(', ')}` : ''}${refusNeuf}`]
       : [];
     const refuse = refus ? replier(`geste ${appliques.length + 1}/${total} refusé, rien de lui ne s’écrit : erreur ${refus.categorie} : ${refus.message}`) : [];
-    return { texte: rendreLaSuite([...issue, ...refuse], lignes, rendreLaVue(p)).join('\n'), erreur: refus?.categorie ?? null };
+    return { texte: rendreLaSuite(etat, [...issue, ...refuse], lignes, rendreLaVue(p)).join('\n'), erreur: refus?.categorie ?? null };
   }
 
   /** Un appel d'outil : son rendu, ou l'erreur structurée qui le refuse. Une faute interne ferme la partie, que l'appel

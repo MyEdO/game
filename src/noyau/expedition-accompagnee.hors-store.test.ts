@@ -329,6 +329,9 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         expect([e.battle, e.scene?.id, e.site?.voieLibre, refusDeFouillerLeSite(e, 'r1', FOUILLES.aTest)]).toEqual([null, `scene-${RUINES}`, true, null]);
         envoyerAuSiege(d, 'affronterLaGarde', FOUILLES.defense);
         expect([d.partie.etat().refus?.raison, d.partie.etat().battle], 'plus personne à combattre').toEqual([{ motif: 'sansGarde' }, null]);
+        for (const verbe of ['quitterLeSite', 'entrerAuSite']) expect(envoyerAuSiege(d, verbe).issue).toBe('appliquee');
+        const retour = d.partie.etat();
+        expect([retour.sitesVisites[RUINES].vaincues, retour.site?.voieLibre, refusDeFouillerLeSite(retour, 'r1', FOUILLES.aTest), siteEnVue(retour)!.fouilles.some((f) => f.activite === FOUILLES.defense)], 'à la visite suivante, les vaincus manquent (MyEdO/game#7672)').toEqual([[FOUILLES.defense], undefined, null, false]);
         return null;
       });
       derivee.partie.fermer();

@@ -1,6 +1,6 @@
 /**
  * LA VILLE TRACÉE (MyEdO/game#7142) : la scène qui la porte et ses secteurs, chacun avec ses emprises, ses bâtiments, ses quais, ses
- * pontons et ses décors, dans les formes de la scène. Structures du domaine (`structureDuDomaine`) : le document d'une
+ * pontons, ce qu'on trace de son terrain et ses décors, dans les formes de la scène. Structures du domaine (`structureDuDomaine`) : le document d'une
  * ville (`defs-scenes/ville.ts`) seul les compose.
  */
 import { z } from 'zod';
@@ -10,6 +10,7 @@ import { listeCle, ouvrirPortees } from './collection-cle';
 import { decorsPosesSchema } from './entiteDeScene';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
+import { champsDuTerrain, LIBELLES_DU_TERRAIN } from './terrain';
 import { ambianceSchema, cell2Schema, tailleDeGrilleSchema } from './valeurs';
 
 const DE_LA_VILLE = { raison: 'la scène d’une ville et ses secteurs, que seul le document d’une ville compose', ticket: 7142 } as const;
@@ -49,6 +50,7 @@ export const secteursDeVilleSchema = listeCle(structureDuDomaine(nommerChamps(ou
   batiments: listeCle(batimentSchema, 'id').optional(),
   quais: listeCle(quaiSchema, 'id').optional(),
   pontons: listeCle(pontonLibreSchema, 'id').optional(),
+  ...champsDuTerrain,
   decors: decorsPosesSchema,
 }), PORTEES_DES_BATIMENTS), {
   id: { label: 'identifiant', texte: { regime: 'technique' } },
@@ -56,5 +58,6 @@ export const secteursDeVilleSchema = listeCle(structureDuDomaine(nommerChamps(ou
   batiments: { label: 'bâtiments habités' },
   quais: { label: 'quais' },
   pontons: { label: 'pontons' },
+  ...LIBELLES_DU_TERRAIN,
   decors: { label: 'décors' },
 }), DE_LA_VILLE), 'id');

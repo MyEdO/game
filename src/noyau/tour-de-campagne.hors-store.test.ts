@@ -28,7 +28,6 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { BELLIGERANTE, factionDeTest, FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
-import { saisonDuProfil } from '../engine/travelStages';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -67,7 +66,7 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import { skillCharacteristicById } from '../engine/character';
 import type { EntreeDuJournal, FaitDuTour, RaisonDuRefus } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
-import { profilDeVoyageDeLaRoute, type CompagnieDeDepart, type WorldMap } from './worldMap';
+import { profilDeVoyageDeLaRoute, saisonDeLaRoute, type CompagnieDeDepart, type WorldMap } from './worldMap';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { Scene } from './monde/scene';
 import {
@@ -92,6 +91,7 @@ import {
   D,
   E,
   ENTREES,
+  REGLES,
   JEU,
   JEU_D_UN_JOUR,
   LIEUX,
@@ -420,6 +420,23 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
+  it('Conscience professionnelle allumée, chaque recrue de départ tire la sienne, le chef et la créature exceptés, et l’effectif est complet (AA 09 l.450-471)', () => {
+    const recrue = CONQUERANTS.recrues[0];
+    const bande = { ...CONQUERANTS, effectif: 12, recrues: [...Array.from({ length: 11 }, () => recrue), { fiche: { ref: 'gor' as never } }] };
+    const o = lancerSur(carteDeDepart('bande'), jeuAuxProfils({ bande }), { 'conscience-professionnelle': true });
+    try {
+      const s = o.partie.etat();
+      const bandes = s.compagnies.filter((c) => c.pilotage).map(({ id }) => effectifDeLaCompagnie(s, id));
+      expect(bandes.map((b) => b.length)).toEqual([12, 12, 12]);
+      for (const [chef, ...suite] of bandes) {
+        expect(chef.conscience).toBeUndefined();
+        expect(suite.map((h) => [h.career !== undefined, h.conscience !== undefined])).toEqual(suite.map((h) => [h.career !== undefined, h.career !== undefined]));
+      }
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('une partie neuve pose les compagnies de départ de sa carte, posées, ralliées, pilotées et nées à leur effectif, aux mêmes ids et aux mêmes recrues à même graine ; une save rouverte ne les recrée pas', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
     const lancer = () => ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carteDeDepart('recruteurs'), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
@@ -520,7 +537,7 @@ const carteDuChemin = (km: number): WorldMap => ({
 /** La partie lancée sur la carte `carte`, le groupe vide, sous les règles maison `regles`. */
 const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU, regles: Record<string, unknown> = {}) => {
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, regles } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, regles: { ...REGLES, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
 };
 
 /** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, le Mouvement de chaque membre nommé par `mouvements`
@@ -2889,7 +2906,8 @@ describe('les causes du tour (MyEdO/game#7008)', () => {
       expect(etat.journal.some((e) => e.sorte === 'tour' && e.fait.genre === 'ordre' && e.fait.numero === 1), 'l’ordre a quitté la fenêtre').toBe(false);
       expect(remonter(p, arrivee).map((f) => f.genre)).toEqual(['arrivee', 'depart', 'ordre']);
     };
-    for (let tour = 0; tour < 20 && o.partie.etat().lignesAuJournal - rangDeLOrdre(o) <= 100; tour++) jouerLeTourDeCampagne(o, JEU);
+    const ordreEnVue = () => o.partie.etat().journal.some((e) => e.sorte === 'tour' && e.fait.genre === 'ordre' && e.fait.numero === 1);
+    for (let tour = 0; tour < 100 && ordreEnVue(); tour++) jouerLeTourDeCampagne(o, JEU);
     horsFenetre(o);
     const archive = o.partie.etat().faitsDuTour;
     const r = rouvertAvec(o, (h) => h);
@@ -3076,7 +3094,7 @@ describe('un objectif en cours d’une compagnie de l’IA fixe son but (MyEdO/g
       const s = o.partie.etat();
       const profil = profilDeVoyageDeLaRoute(s.worldMap, 'route-3', s.catalogue);
       const profils = bibliothequeDe(s.catalogue)['profils-de-voyage.json'] as (typeof profil)[];
-      const estCourante = (id: string) => id === saisonDuProfil(s.gameTime, profil, s.catalogue).id;
+      const estCourante = (id: string) => id === saisonDeLaRoute(s, 'route-3', s.catalogue).id;
       const but = (saisonsPropices: typeof profil.saisons) => ordreDeLIA({
         ...s, catalogue: catalogueDeTest({ ...livreDe(s.catalogue), 'profils-de-voyage.json': profils.map((p) => (p.id === profil.id ? { ...p, saisonsPropices } : p)) }),
       }, ligue).motif?.but;

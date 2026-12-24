@@ -5,7 +5,7 @@
  * Carte, compagnies et profils DÉCLARÉS par la suite ; le poste et ses métiers se lisent au catalogue.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { activitesDEtape, travelActivitySpec, type ActivityDef } from '../engine/activities';
+import { activitesDeVoyage, travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { dayIndex, joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
@@ -55,7 +55,7 @@ const HEBERGEMENT = garanti(collectionDuCatalogue('lieuxServices', catalogueDuBa
 const CARTE: WorldMap = { ...carte(), places: carte().places.map((p) => (p.id === A ? { ...p, services: [{ id: etablissementDeTest('auberge'), label: 'Auberge', kind: { id: HEBERGEMENT } }] } : p)) } as never;
 
 /** Le premier poste de la première route qu'un métier tient. */
-const posteDeFixture = (cat: Catalogue): ActivityDef => garanti(activitesDEtape(profilDeVoyageDeLaRoute(CARTE, CARTE.routes[0].id, cat), undefined, cat)
+const posteDeFixture = (cat: Catalogue): ActivityDef => garanti(activitesDeVoyage([profilDeVoyageDeLaRoute(CARTE, CARTE.routes[0].id, cat)], cat)
   .find((d) => gagesOffertsAuPoste(d.id, cat).length > 0), 'poste', 'poste à métier');
 
 describe('au lieu et par l’affiche', () => {
@@ -142,7 +142,7 @@ describe('le groupe lit l’affiche d’une compagnie qui recrute', () => {
     const s = () => banc.getState();
     banc.setState({ worldMap: CARTE });
     s().recruterLeHeros(engage('g1'));
-    const def = garanti(activitesDEtape(profilDeVoyageDeLaRoute(CARTE, CARTE.routes[0].id, s().catalogue), undefined, s().catalogue)
+    const def = garanti(activitesDeVoyage([profilDeVoyageDeLaRoute(CARTE, CARTE.routes[0].id, s().catalogue)], s().catalogue)
       .find((d) => gagesOffertsAuPoste(d.id, s().catalogue).length > 0 && travelActivitySpec(s().party[0], d, {}, s().catalogue)?.refus), 'poste', 'poste à Compétence avancée');
     const poste = def.id;
     const gages = 10 * garanti(gagesOffertsAuPoste(poste, s().catalogue).pop(), poste, 'gages du poste');

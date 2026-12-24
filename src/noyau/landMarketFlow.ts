@@ -26,7 +26,7 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { natureAuLieu } from '../engine/contrebande';
 import type { TestDesigne } from '../engine/skills';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { ouvrirEtal } from './etalLotFlow';
+import { ouvrirEtal, rangerLEtal, type EtalPose, type EtatDeLEtal } from './etalLotFlow';
 import { confierLaSuite, sequenceEnAttente } from './combatEffects';
 import { controlerALEntree } from './controleDeCargaison';
 import { chainStep } from './enchainerEtape';
@@ -174,7 +174,7 @@ const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
 
 /** Le lieu de commerce terrestre où se tient la compagnie `compagnie`, celle du groupe par défaut (`lieuDuGroupe`), son profil à la
  *  Taille et à la Richesse en jeu du lieu (`marcheDuLieu`). */
-export function currentMarket(get: Get, compagnie: IdDeCompagnie = get().compagnieDuGroupe): { placeId: IdDeLieu; label: string; market: LandMarketProfile } | null {
+export function currentMarket(get: () => EtatDeLEtal, compagnie: IdDeCompagnie = get().compagnieDuGroupe): { placeId: IdDeLieu; label: string; market: LandMarketProfile } | null {
   const place = lieuDuGroupe(get(), compagnie);
   const market = place && marcheDuLieu(place, conditionCtxDe(get()));
   if (!market) return null;
@@ -190,7 +190,8 @@ export function ouvrirLeMarche(get: Get, set: Set, compagnie: IdDeCompagnie = ge
   const refus = refusDuMarche(get(), compagnie);
   if (refus) return void refuserGeste(get, set, refus);
   if (compagnie === get().compagnieDuGroupe && controlerALEntree(get, set, [{ verbe: 'ouvrirLeMarche' }])) return;
-  ouvrirEtal(get, set, 'land', `Halle — ${garanti(currentMarket(get, compagnie), 'marche', 'marché du lieu').label}`, compagnie);
+  const { placeId, label } = garanti(currentMarket(get, compagnie), 'marche', 'marché du lieu');
+  ouvrirEtal(get, set, 'land', placeId, `Halle — ${label}`, compagnie);
 }
 
 /** Refus de `ouvrirLeMarche` : le lieu où se tient la compagnie `compagnie` n'a pas de marché (`MapPlace.market`), ou ne commerce pas
@@ -216,13 +217,13 @@ function tirerLOffre(
 
 /** Le GÉNÉRATEUR de la halle : tout son aléa vient du `rng` reçu, et chaque dé DIT ce qu'il décide
  *  (`phase`) — c'est ce qui le rend posable dans la fenêtre de lot (#1426), sans rien changer d'autre. */
-function genererHalle(get: Get, set: Set, rng: RNG, phase: (label: string) => void, compagnie: IdDeCompagnie): void {
+function genererHalle(get: () => EtatDeLEtal, set: (pose: EtalPose) => void, rng: RNG, phase: (label: string) => void, compagnie: IdDeCompagnie): void {
   const cur = currentMarket(get, compagnie);
   if (!cur) return;
   const { catalogue: cat, gameTime } = get();
   const season = currentSeason(gameTime, cat);
   const { market } = cur;
-  phase('Marchand présent');
+  phase(`Présence d’un marchand (≤ ${availabilityPct(market, cat)})`);
   const find = rollFindMerchant(market, rng, cat);
   const offers: LandOffer[] = [];
   const addOffer = (cargoId: string) => {
@@ -315,7 +316,7 @@ function tirerLeStatut(s: Jeu, st: LandMarketState, rng: RNG, phase: (label: str
 
 /** Le GÉNÉRATEUR de l'étal du milieu : l'offre de contrebande de la recherche remplace la précédente parmi celles de la halle.
  *  Salzenmund 71 l.43, l.71-81 */
-function genererLeMilieu(get: Get, set: Set, rng: RNG, phase: (label: string) => void): void {
+function genererLeMilieu(get: () => EtatDeLEtal, set: (pose: EtalPose) => void, rng: RNG, phase: (label: string) => void): void {
   const s = get();
   const st = s.landMarket;
   if (!st) return;
@@ -865,8 +866,8 @@ export function jeterALaHalle(get: Get, set: Set, lotId: IdDeCargaison): void {
   ]);
 }
 
-export function sortiesDuMarcheTerrestre(_get: Get, set: Set) {
-  return { marcheDeTerre: () => set({ landMarket: null }) } satisfies Partial<SortiesDeFenetre>;
+export function sortiesDuMarcheTerrestre(get: Get, set: Set) {
+  return { marcheDeTerre: () => { const { landMarket } = get(); set({ landMarket: null, ...(landMarket && { etalsDuJour: rangerLEtal(get(), { cible: 'land', etal: { ...landMarket, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
 }
 
 export function creerActionsDuMarcheTerrestre(get: Get, set: Set) {
@@ -896,7 +897,7 @@ export const TABLES = {
       const lieu: IdDeLieu = garanti(step.meta?.lieu, step.id, 'lieu de la recherche');
       ecrireAuLieu(get, set, 'recherchesDuMilieu', lieu, () => dayIndex(get().gameTime));
       const st = get().landMarket;
-      if (step.result.success && st) chainStep(get, () => ouvrirEtal(get, set, 'milieu', t('lm.etalDuMilieu', { lieu: st.label })));
+      if (step.result.success && st) chainStep(get, () => ouvrirEtal(get, set, 'milieu', st.placeId, t('lm.etalDuMilieu', { lieu: st.label })));
       return {};
     },
     [MILIEU_GOSSIP_KIND]: (get, set, step, hero) => {

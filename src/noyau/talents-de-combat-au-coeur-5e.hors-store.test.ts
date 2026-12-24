@@ -217,7 +217,7 @@ describe('Catfall : la chute subie se rattrape (CRB 021 l.109)', () => {
       const { H } = duel();
       if (id) apprendre(vif(H), id);
       const { forgerUnId } = banc.getState();
-      applyLeafOps(banc.getState, banc.setState, vif(H), { type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres: 8 } }] }, { auteurId: null, idNeuf: forgerUnId, rng: battleRng() });
+      applyLeafOps(banc.getState, banc.setState, vif(H), { type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres: 8 } }] }, { auteurId: null, idNeuf: forgerUnId });
       return draineCascade(banc.getState, 30);
     };
     expect([genres(FELIN), genres(null)].map((g) => g.includes('chuteRattrapee'))).toEqual([true, false]);

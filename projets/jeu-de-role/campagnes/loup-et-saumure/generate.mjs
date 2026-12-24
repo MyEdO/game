@@ -411,6 +411,7 @@ scenes.push(scene({
   encounters: [
     {
       id: 'enc-cogue',
+      butinDesVaincus: true,
       // Surprise NAVALE → avantage de POSITION (couche Mer : pas d'État Surpris sur une coque) : si la vigie n'a
       // pas repéré la voile (Perception ratée → `noSurprise:false`), la Dent de Manann surgit plus PRÈS, bordée
       // déjà alignée (`applyNavalSurprisePosition`). Repérée → placement authoré (~150 m, aucun avantage).
@@ -589,6 +590,7 @@ scenes.push(scene({
   encounters: [
     {
       id: 'enc-olg',
+      butinDesVaincus: true,
       // Surprise navale = avantage de POSITION (couche Mer, cf. scène 1) : Perception ratée → le langskip surgit
       // plus près, bordée alignée ; repéré → ~150 m sans avantage.
       surprise: 'groupe',

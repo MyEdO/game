@@ -1879,7 +1879,7 @@
                   "n": 1,
                   "sides": 10
                 },
-                "addNegativeSL": true,
+                "drAjoute": "negatif",
                 "entries": [
                   {
                     "min": 1,

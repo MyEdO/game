@@ -164,8 +164,8 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde }));
     autre.querySelector('.lieux .lieu[data-lieu="cite"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const entrees = [...autre.querySelectorAll<SVGGElement>('.lieux .lieu[data-jeu]')].map((g) => [g.dataset.lieu, JSON.parse(g.dataset.jeu!)]);
-    const sortie = autre.querySelector<HTMLElement>('.gestes [data-jeu]')!;
-    expect([entrees, autre.querySelector('.panneau-de-la-carte'), JSON.parse(sortie.dataset.jeu!), sortie.textContent])
+    const sortie = autre.querySelector<HTMLElement>('.vues-de-la-carte [data-jeu]')!;
+    expect([entrees, autre.querySelector('.panneau-de-la-carte'), JSON.parse(sortie.dataset.jeu!), sortie.ariaLabel])
       .toEqual([[['cite', { type: 'changerDeCadre', args: ['cite'] }]], null, { type: 'changerDeCadre', args: [null] }, 'Sortir de La Tour']);
     autre.remove();
   });

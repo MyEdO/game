@@ -32,6 +32,7 @@ import type {
   IdDeSort,
   IdDeTireurRapide,
   IdDeTraitPsyPorte,
+  IdDeTravail,
   IdDObjet,
   IdDObjetDuCatalogue,
   IdDeSorteDEtablissement,
@@ -57,8 +58,8 @@ import type {
   IdDAffiche,
   IdDeCandidat,
   IdDePreparatif,
-  IdDeGroupe,
   IdDeSorteDeContact,
+  IdDeGroupe,
 } from './designations';
 import type { SensDuStatut } from '../engine/social';
 import type { RefusDeLaDette } from './entreprises';
@@ -152,8 +153,8 @@ export interface ChoixDesFenetres {
     marchander: ModeDeMarche;
     /** LDB 59 l.50 */
     chercher: true;
-    /** LDB 63 l.64, LDB 62 l.135 */
-    reparer: IdDObjet;
+    /** Le travail d'un artisan, par sa clé (`objetsAReparer`, `merchantFlow.ts`). LDB 63 l.64, LDB 62 l.135 ; ADE3 22 l.27 */
+    reparer: IdDeTravail;
     /** Un exemplaire du bien cédé, chez son porteur (LDB 59 l.64). */
     trocCeder: IdDObjet;
     trocRecevoir: IdDArticle;
@@ -198,7 +199,7 @@ export interface ChoixDesFenetres {
     /** LDB 23 l.95 */
     retirerLaQualite: IdDeQualiteDArtisanat;
     /** L'arme à maîtriser ou l'artefact à étudier. */
-    objet: IdDObjet;
+    objet: IdDObjet | IdDeTravail;
     /** Le sort à mémoriser. */
     sort: IdDeSort;
     /** ADE II 04 l.468 : le Groupe que vise l'artefact à créer. */

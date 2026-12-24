@@ -28,7 +28,7 @@ const HALTE = lieuDeTest('nuit-halte');
 const JOURS = 3;
 const REGION = regionDeTest('nuit-region');
 const TENACE = idDeFixtureSousCatalogue('profilDeVoyage', 'nuit-fatigue-tenace', undefined, catalogueDeTest({}));
-poserLeDataset('profilsDeVoyage', (profils) => [...profils, ...profils.filter((p) => p.parDefaut).map(({ parDefaut: _parDefaut, ...p }) => ({ ...p, id: TENACE, fatigueTenace: true as const }))]);
+poserLeDataset('profilsDeVoyage', (profils) => [...profils, ...profils.filter((p) => p.parDefaut).map(({ parDefaut: _parDefaut, ...p }) => ({ ...p, id: TENACE, passive: [{ op: 'etatTenace' as const, etat: { id: 'extenue' as const } }] }))]);
 /** La halte, seule sur la carte, à personne, sans route ni établissement. */
 const carte = (): WorldMap => ({
   id: 'carte-de-la-nuit', label: 'Carte de la nuit', routes: [],

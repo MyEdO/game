@@ -21,8 +21,14 @@ const lanceur = gabarits.find((g) => g.sorts)!;
 
 /** Un gabarit dont une option en requiert une autre. */
 const aOptions = gabarits.find((g) => g.options?.some((o) => o.requiert))!;
-/** Le profil du bestiaire auquel le gabarit `g` s'applique : le premier qu'il admet, sinon `libre`. */
-const profilDe = (g: (typeof gabarits)[number]): string => g.seulement?.[0] ?? libre.id;
+/** Le profil du bestiaire auquel le gabarit `g` s'applique : le premier qu'il nomme, le premier de Taille moyenne ou moindre qui
+ *  porte l'un des Traits qu'il admet (TNP 12 l.7), sinon `libre`. */
+const profilDe = (g: (typeof gabarits)[number]): string => g.seulement?.[0]
+  ?? (g.admet && profilsDuBestiaire().find((p) => {
+    const { traits } = entreeDe('creatures', p.id, cat)!;
+    return traits.some((x) => g.admet!.traits.some((a) => a === x.id)) && !traits.some((x) => x.id === 'taille')
+      && !fautesDeLEntite(personnageDuProfil(p.id, 'pnj-0'), cat).length;
+  })!.id) ?? libre.id;
 /** Le gabarit qu'un gabarit de type de Troll offre après lui (TT 10 l.111), et ce type. */
 const [requis, requerant] = gabarits.flatMap((g) => (g.requiert ? [[g.requiert, g.id] as const] : []))[0];
 
@@ -110,9 +116,8 @@ describe('gabarits de créature à l’atelier', () => {
     choisir(racine, 'choixDuGabarit', 'avec', { rang: rang(requerante.id) });
     const gardesAvant = gardes();
     choisir(racine, 'choixDuGabarit', 'sans', { rang: rang(premiere.id) });
-    presser(racine, 'garder');
-    expect(gardes(), 'l’entité en faute n’est pas gardée').toEqual(gardesAvant);
-    expect(racine.textContent).toContain('n’est pas gardé : ');
+    expect(gardes(), 'l’entité en faute n’est pas enregistrée').toEqual(gardesAvant);
+    expect(racine.textContent).toContain('Réglage non enregistré : ');
   });
 
   it('une option de monture ne s’offre qu’aux créatures de base qu’elle admet (TT 03 l.537-565)', () => {

@@ -1249,8 +1249,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 201
-          },
-          "desc": "Le NI du Sort *L'Épée ardente de Rhuin* est réduit de 2 quand il est lancé sur elles."
+          }
         }
       ]
     },
@@ -1347,8 +1346,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 205
-          },
-          "desc": "**Effets :** les Tests d'Incantation et de Focalisation du Domaine de la Bête ont un bonus qui peut aller jusqu'à +2 DR dans la Haute Loge et la caverne avoisinante. Dans cette dernière, les Sorts du Domaine de la Bête sont plus faciles à lancer. Le NI est alors réduit de moitié, arrondi à l'inférieur, et la Durée est doublée. De même, au moment de l'Attache, les Sorts *Forme bestiale* et *Incarnation de Wyssan* peuvent y être lancés sur d'autres cibles que le lanceur de sorts."
+          }
         }
       ]
     },
@@ -1379,8 +1377,7 @@
           "source": {
             "book": "vents-de-la-magie",
             "page": 207
-          },
-          "desc": "**Effets :** les sorciers qui manipulent le Domaine de la Vie trouvent qu'il est plus facile d'accomplir des rituels dans la région. Le NI des Rituels qui utilisent *Ghyran* est réduit de moitié, arrondi à l'inférieur."
+          }
         }
       ]
     },

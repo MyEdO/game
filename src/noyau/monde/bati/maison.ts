@@ -5,11 +5,13 @@
  */
 import type { Emprise, Scene } from '../scene';
 import earcut from 'earcut';
+import { encombrementDePorte } from '../../../data/schemas/grammaire/bati';
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { contourRecule } from '../../../geometry/contour';
 import { appliquer } from './angles';
 import { atelierDeBati, type AtelierDeBati, type PointDeBati } from './atelier';
 import { couvrirDePlanches } from './couverture';
+import { ornerLeFaitage } from './garnitures';
 import { girouette } from './girouette';
 import { couleur, F, lotDe, type NiveauDeFacade, type Plan, W } from './lot';
 import { baieDePignon } from './menuiserie';
@@ -23,7 +25,7 @@ function croixDeSaintAndre({ box, rod }: AtelierDeBati, { floors, story }: Maiso
   const bois = 0x4a3728, ep = 0.2, demi = ep / 2;
   const ouvertures = ajouts.flatMap((o) => {
     const [large, bas, haut] = o.type === 'fenetre' ? [o.w / 2 + 0.2, o.y - o.h / 2 - 0.2, o.y + o.h / 2 + 0.15]
-      : o.type === 'porteCintree' ? [o.r + 0.25, 0, o.naissance + o.r + 0.36]
+      : o.type === 'porteDeFacade' ? [encombrementDePorte(o).demi, 0, encombrementDePorte(o).haut]
       : o.type === 'portail' ? [o.largeur / 2 + 0.21, 0, o.hauteur + 0.21]
       : o.type === 'enseignePeinte' ? [o.w / 2 + 0.1, o.y, o.y + o.h] : [0, 0, 0];
     return large ? [{ g: longueur / 2 - o.x - large, d: longueur / 2 - o.x + large, bas, haut }] : [];
@@ -88,9 +90,9 @@ export function panDeBois(atelier: AtelierDeBati, maison: MaisonMarchande, longu
   for (const ajout of ajouts) {
     if (tranche && 'y' in ajout && (ajout.y < bas || ajout.y >= h)) continue;
     if (ajout.type === 'portail' && ajout.hauteur + 0.21 <= pied) continue;
-    if (ajout.type === 'porteCintree' && ajout.naissance + ajout.r + 0.36 <= pied) continue;
+    if (ajout.type === 'porteDeFacade' && encombrementDePorte(ajout).haut <= pied) continue;
     if (soubassementM !== undefined && ajout.type === 'enseignePeinte' && ajout.y + ajout.h <= pied) continue;
-    const demi = ajout.type === 'portail' ? ajout.largeur / 2 + 0.21 : ajout.type === 'porteCintree' ? ajout.r + 0.25
+    const demi = ajout.type === 'portail' ? ajout.largeur / 2 + 0.21 : ajout.type === 'porteDeFacade' ? encombrementDePorte(ajout).demi
       : ajout.type === 'enseignePeinte' ? ajout.w / 2 + 0.095 : 0;
     if (demi) reserves.push([longueur / 2 - ajout.x - demi, longueur / 2 - ajout.x + demi]);
   }
@@ -134,26 +136,33 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
   // sur les murs et les pignons ; les lucarnes de `finishRoof` ne suivent que `sansFenetres`
   const fenetresGenerees = !maison.sansFenetres && !maison.fenetresManuelles;
   const aveugles = new Set(emprise.cotesAveugles);
-  const portes = emprise.ajouts?.filter((p) => p.type === 'porteCintree' || p.type === 'portail') ?? [];
+  const portes = emprise.ajouts?.filter((p) => p.type === 'porteDeFacade' || p.type === 'portail') ?? [];
   const { face, box } = atelier;
 
   atelier.base(x, z, a);
   atelier.rattacher(emprise.id, null, 'masse');
   const lignes = comble.lignes();
   const faitages = maison.visExterieure ? [] : toiture.crest(x, z, a, lignes, color, maison.couverture);
+  if (maison.faitage) ornerLeFaitage(atelier, maison.faitage, faitages, i);
   if (maison.girouette) girouette(atelier, faitages, maison.girouette, a);
 
   // versants : triangles du contour par earcut, comme `ShapeUtils.triangulateShape` de three r180, coupés par le comble
   const indices: number[] = earcut(ring.flat());
   const tris = Array.from({ length: indices.length / 3 }, (_, k) => indices.slice(3 * k, 3 * k + 3));
 
+  // Un angle arrondi ou une tour est une suite de pans étroits : le fil de la matière court de l'un à l'autre.
+  const depart = (anneau: readonly Plan[], k: number) => {
+    let l = 0;
+    for (let i = 0; i < k; i++) l += Math.hypot(anneau[i + 1][0] - anneau[i][0], anneau[i + 1][1] - anneau[i][1]);
+    return l;
+  };
   if (maison.visExterieure) {
     for (let j = 0; j < ring.length; j++) {
       const [u, v] = ring[j], [U, V] = ring[(j + 1) % ring.length];
       const longueur = Math.hypot(U - u, V - v);
       atelier.rattacher(emprise.id, j, 'masse');
       for (const [bas, haut] of [[0, story], [story, h]]) {
-        face('stone', rock, [[u, bas, v], [U, bas, V], [U, haut, V], [u, haut, v]], longueur / 3, (haut - bas) / 3);
+        face('stone', rock, [[u, bas, v], [U, bas, V], [U, haut, V], [u, haut, v]], longueur / 3, (haut - bas) / 3, depart(ring, j) / 3 % 1);
       }
     }
     atelier.rattacher(emprise.id, null, 'masse', true);
@@ -218,6 +227,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
       atelier.base(x, z, a);
     }
     const count = Math.max(1, Math.round(len / (hovel ? 5.3 : store ? 7.2 : 8.6))), span = len / count;
+    const debut = depart(anneau, k);
     for (let j = 0; j < count; j++) {
       const point = (t: number, yy: number, off: number): PointDeBati => [
         u + ((U - u) * (j + t)) / count + ((V - v) * off) / len,
@@ -226,6 +236,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
       ];
       const strip = (mat: string, c: number, b: number, t: number, L: number, R: number, off: number, ...uv: [u?: number, v?: number, s?: number, t?: number]) => {
         if (maison.ossatureBois && off === 0 && mat !== 'facades') return;
+        if (uv[0] !== undefined) uv[2] ??= (debut / span + j + L) * uv[0] / (R - L) % 1;
         if (tranche) {
           const bas = Math.max(b, tranche.bas), haut = Math.min(t, tranche.haut);
           if (haut <= bas) return;
@@ -266,7 +277,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
         const demi = Math.min(0.47, span * 0.18);
         for (let f = 0; f < floors && span > 1.52; f++) {
           // Réserve du seuil de rue, des vantaux de chargement et des deux poteaux de streetFront.
-          if (f === 0 && (seuils.some((p) => Math.abs(milieu - p.x) < (p.type === 'portail' ? p.largeur / 2 : p.r) + demi + 0.5)
+          if (f === 0 && (seuils.some((p) => Math.abs(milieu - p.x) < p.largeur / 2 + demi + 0.5)
             || (!portes.length && Math.abs(milieu) < demi + 1))) continue;
           if (store && !small && !seuils.length && len >= 4.2) {
             if (f <= 1 && Math.abs(milieu) < 1.55 + demi) continue;

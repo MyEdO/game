@@ -6,7 +6,7 @@ import type { Bouton, Jeu } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { projeter, PROJECTION_SANS_BORNE } from '../../src/hote/projection';
-import { fenetreDuJeu, type ResultatDeLAppel } from '../../src/noyau';
+import { fenetreDuJeu, flowFromEffects, type ResultatDeLAppel } from '../../src/noyau';
 import { apres, cycle } from './cycle';
 import { ouvrir } from './partie';
 
@@ -86,4 +86,14 @@ export function premierePartie<T>(parcours: (o: PartieDeLHote) => T | false | un
     o.partie.fermer();
   }
   throw new Error(`Aucune graine de 1 à ${GRAINES} ne mène « ${parcours.name} » à son terme.`, { cause: refus });
+}
+
+/** Le départ aux Terres des cendres, d'un groupe déjà épuisé, s'arrête en route, un héros hors d'état de marcher. */
+export function immobilises(o: PartieDeLHote): boolean {
+  const { passer, choisir, agir } = pilote(o);
+  passer();
+  agir(o.partie.jouerLeFlowDeScene({ label: 'Veillée', flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 3 }] }]) }));
+  choisir('terres-des-cendres');
+  passer();
+  return cycle(o).objectif === 'Groupe immobilisé';
 }

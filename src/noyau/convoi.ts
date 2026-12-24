@@ -141,7 +141,7 @@ export function donsDeLaCargaison(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdD
   const dons: DonDeSac[] = [];
   for (const h of membres) {
     for (const it of ballotsDe(h, livraisons)) {
-      const enc = encombrementPorte(it, cat);
+      const enc = encombrementPorte(it, h, cat);
       const [vers, libre] = [...place].filter(([x]) => x !== h.id).reduce((a, b) => (b[1] > a[1] ? b : a), ['', 0]);
       if (place.get(h.id)! >= 0 || libre < enc) continue;
       dons.push({ uid: it.uid, vers });

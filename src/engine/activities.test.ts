@@ -303,12 +303,12 @@ describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
       mkRes({ actorId: 'f', success: true, sl: 2, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'j', success: true, sl: 0, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'k', success: false, sl: -1, stageOutcome: 'campCare' }),
-      mkRes({ actorId: 'm', success: true, sl: 0, stageOutcome: 'campCare', campAuChoix: { guerison: false } }),
+      mkRes({ actorId: 'm', success: true, sl: 0, stageOutcome: 'campCare', camp: { drOffert: 1, soigne: false } }), // Lustria 83 l.88 ; LSS 36 l.27
       mkRes({ actorId: 'g', roll: 90, success: false, sl: -1, stageOutcome: 'mapMade' }),
       mkRes({ actorId: 'i', roll: 10, success: true, sl: 2, stageOutcome: 'mapMade' }),
     ]);
     expect(agg.gates).toEqual(['suppressExposure']); // une seule porte, malgré l'échec de b
-    expect(agg.aRepartir).toEqual({ campCare: [{ actorId: 'e', sl: 3 }, { actorId: 'f', sl: 2 }, { actorId: 'm', sl: 0, campAuChoix: { guerison: false } }] });
+    expect(agg.aRepartir).toEqual({ campCare: [{ actorId: 'e', sl: 3 }, { actorId: 'f', sl: 2 }, { actorId: 'm', sl: 0, camp: { drOffert: 1, soigne: false } }] });
     expect(agg.etendus).toEqual({ mapMade: [{ actorId: 'g', activityId: 'x', success: false, sl: -1, roll: 90 }, { actorId: 'i', activityId: 'x', success: true, sl: 2, roll: 10 }] }); // Test étendu : chaque jet, dans l'ordre, avec son auteur (LDB 12 l.174)
   });
 
@@ -392,11 +392,11 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
 
   // Lustria 83 l.66-68 ; MyEdO/game#7616
   it('defaultTravelRole : où le repos laisse l’Exténué, un héros qui a plus de chances d’échouer que de réussir s’abstient', () => {
-    const role = (initiative: number, fatigueTenace: boolean) => {
+    const role = (initiative: number, tenace: boolean) => {
       const jungle = catalogueDeTest({
         ...livreDe(cat),
-        'profils-de-voyage.json': LIVRE_DES_PROFILS['profils-de-voyage.json'].map((p) => (p.id === JUNGLE && fatigueTenace ? { ...p, fatigueTenace: true as const } : p)),
-        'activities.json': livreDe(cat)['activities.json']!.filter((a) => a.id === 'guet').map((a) => ({ ...a, profils: [JUNGLE] })),
+        'profils-de-voyage.json': LIVRE_DES_PROFILS['profils-de-voyage.json'].map((p) => (p.id === JUNGLE ? { ...p, activites: [idDeFixtureSousCatalogue('activity', 'guet', undefined, vide)], ...(tenace ? { passive: [{ op: 'etatTenace' as const, etat: { id: 'extenue' as const } }] } : {}) } : p)),
+        'activities.json': livreDe(cat)['activities.json']!.filter((a) => a.id === 'guet'),
       });
       return defaultTravelRole(heros({ characteristics: { initiative } }), activitiesFor('voyage', jungle), jungle);
     };

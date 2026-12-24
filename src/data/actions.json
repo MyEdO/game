@@ -109,6 +109,29 @@
     "marqueVisuel": "mire"
   },
   {
+    "id": "visiere",
+    "type": "actions",
+    "label": "Ouvrir ou fermer la visière",
+    "icon": "objet/armure",
+    "surface": "situation",
+    "gate": [
+      "casque-a-visiere",
+      "action-libre-hors-frenesie"
+    ],
+    "run": "basculerLaVisiere",
+    "coutAction": "action",
+    "rule": {
+      "id": "visiere",
+      "type": "quality"
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36,
+      "note": "ADE3 25 l.34"
+    },
+    "rendu": null
+  },
+  {
     "id": "rechargement",
     "type": "actions",
     "label": "Recharger",
@@ -625,6 +648,26 @@
     "source": {
       "book": "livre-de-base",
       "page": 167
+    },
+    "rendu": null
+  },
+  {
+    "id": "mise-a-terre",
+    "type": "actions",
+    "label": "Se mettre à terre",
+    "icon": "etat/a-terre",
+    "surface": "situation",
+    "gate": "passage-a-ramper",
+    "run": "seMettreATerre",
+    "coutAction": "gratuit",
+    "rule": {
+      "id": "boyau",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.15, l.25"
     },
     "rendu": null
   },

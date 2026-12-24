@@ -4,14 +4,13 @@
  * et d'où il achète ce qui manque aux étals de son lieu (`emplettesDesPreparatifs`), puis part. Elle se lit et se joue
  * comme les compagnies de l'IA s'équipent (`tourDeCampagne.ts`).
  */
-import { activitesDEtape, refusCandidatActivite, type ActivityDef } from '../engine/activities';
+import { activitesDeVoyage, refusCandidatActivite, type ActivityDef } from '../engine/activities';
 import { catalogEntryOf } from '../engine/articles';
 import { refKey } from '../engine/careerSlots';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { RaisonDuRefus } from '../engine/journal';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { distanceDeRoute, type Distance, type TravelMode } from '../engine/travel';
-import { saisonDuProfil } from '../engine/travelStages';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -61,7 +60,7 @@ import { cheminVers, joursDuTour, refusDOrdonner, routesDepuis, type OrdreDeCamp
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { marcheursDe, postesDeLaRoute } from './voyageursDuTrajet';
-import { lieuDuGroupe, otherEnd, placeById, profilDeVoyageDeLaRoute, routesCliquables, type MapRoute } from './worldMap';
+import { lieuDuGroupe, otherEnd, placeById, profilDeVoyageDeLaRoute, routesCliquables, saisonDeLaRoute, type MapRoute } from './worldMap';
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :
  *  l'autre bout de la route ; `poste` : le poste à pourvoir qu'il y cherche, `gages` : ce que son affiche en offre, en sous de
@@ -246,7 +245,7 @@ function postesEnVue(s: EtatDuDepart, voyageurs: VoyageursDuTrajet, route: MapRo
   };
   return [
     ...guides.map((g) => ({ activite: null, qui: g ? [g.actor.label] : [], fauteDeVivres: false, recruter: null })),
-    ...activitesDEtape(profil, undefined, cat).flatMap(poste),
+    ...activitesDeVoyage([profil], cat).flatMap(poste),
     ...besoinsDuConvoi(s, s.compagnieDuGroupe, aFlot).map(({ def, requis, qui }) => ({
       activite: { id: def.id, nom: def.label }, qui: qui.map((h) => h.label), requis, fauteDeVivres: false, recruter: qui.length < requis && seRecrute(s, def.id) ? choix('poste', def.id) : null,
     })),
@@ -315,7 +314,7 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
   const etals = etalsDuLieu(s, s.compagnieDuGroupe);
   const manquants = previsions.preparatifs.filter((p) => p.present < p.requis);
   const profil = profilDeVoyageDeLaRoute(s.worldMap, route.id, cat);
-  const activites = new Map(activitesDEtape(profil, undefined, cat).map((def) => [def.id, def]));
+  const activites = new Map(activitesDeVoyage([profil], cat).map((def) => [def.id, def]));
   const enVue = (p: Preparatif): PreparatifEnVue => {
     const manque = p.present < p.requis;
     const def = p.activite === undefined ? undefined : garanti(activites.get(p.activite), p.activite, 'Activité de la route');
@@ -337,7 +336,7 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
   const { min, max, pas } = bornesDeLEpargne(s);
   return {
     vers: garanti(placeById(s.worldMap!, vers), vers, 'destination du départ').label,
-    profil: profil.label, saison: saisonDuProfil(s.gameTime, profil, cat).label,
+    profil: profil.label, saison: saisonDeLaRoute(s, route.id, cat).label,
     jours: previsions.jours, allerRetour: previsions.allerRetour, bouches,
     preparatifs: previsions.preparatifs.map(enVue),
     postes: postesEnVue(s, voyageurs, route, previsions.aNourrir, aFlot),

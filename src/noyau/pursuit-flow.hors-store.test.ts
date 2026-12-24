@@ -9,6 +9,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX } f
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { brancherLeCatalogue } from '../engine/policy';
+import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
@@ -117,7 +118,7 @@ describe('Poursuite terrestre (#95)', () => {
     const { chargeUtile } = poursuiteEnCours(banc.getState(), { foes: [{ label: fixtureText('Cavalier') }] });
     denouerLaPoursuite(banc.getState, banc.setState, {
       ...chargeUtile, fuyards: chargeUtile.fuyards.filter((f) => !laisses.some((l) => l.id === f.id)), abandonnes: [...laisses],
-      suite: { verbe: 'subirLeRattrapage', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] },
+      suite: { verbe: 'subirLeRattrapage', label: fixtureText('Rattrapage'), flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } } },
     }, issue);
     expect(banc.getState().party.filter((h, i) => h.wounds.current < avant[i]).map((h) => h.id)).toEqual(blesses);
   });
@@ -303,6 +304,8 @@ describe('Poursuite terrestre (#95)', () => {
     expect(p?.phase).toBe('choix-fuyards');
     const choix = banc.getState().pendingCascade!.participants[0];
     expect(choix.options?.map((o) => o.key)).toEqual(['laisser:alix', 'laisser:brun', 'affronter']);
+    expect(p!.distance, 'témoin : la Distance passée sous zéro').toBeLessThan(0);
+    expect(banc.getState().pendingCascade!.title, 'dite à zéro (MyEdO/game#7160)').toContain(t('pursuit.titreDistance', { distance: 0, evasion: p!.escapeAt }));
     // Voie « s'arrêter et les affronter » → rattrapage, poursuite close.
     banc.getState().jetRegler('cascade', 'choix', 'affronter', choix.id);
     banc.getState().jetValider('cascade');

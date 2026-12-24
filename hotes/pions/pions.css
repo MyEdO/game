@@ -37,7 +37,7 @@
 .combat-tete { position: absolute; z-index: 6; inset: max(12px, env(safe-area-inset-top,0px)) var(--bord) auto; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
 .combat-tete button { pointer-events: auto; }
 .annonce-du-coup { position: absolute; top: 16px; left: 50%; z-index: 3; }
-.coin-de-partie { position:absolute; right:8px; top:8px; z-index:12; }
+.coin-de-partie { position:absolute; right:8px; top:8px; z-index:12; display:flex; gap:10px; }
 .combat-tete .coin-de-partie { top: 0; right: 0; }
 .plateau-cadre { position: relative; flex: none; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); -webkit-mask-composite: source-in;
@@ -63,7 +63,7 @@
 .ville-du-combat { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .ville-du-combat + .champ-de-bataille .plateau-cadre { overflow: visible; -webkit-mask-image: none; mask-image: none; }
 /* ce qu'une ville 3D dit tant qu'elle se dresse : la visite (`pageDeCampagne.ts`), le combat (`dresserLeSol`) */
-.visite-de-campagne > [role], .combat-ecran > .avis-du-sol {
+.barre-de-la-visite > [role], .combat-ecran > .avis-du-sol {
   position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); pointer-events: none;
   width: max-content; max-width: 90%; padding: 6px 12px; background: var(--chene-nuit); text-align: center;
 }
@@ -103,7 +103,7 @@
   max-height: 100%; display: flex; flex-direction: column; align-items: center; pointer-events: none;
 }
 .combat-ecran > .main > * { pointer-events: auto; }
-.combat-ecran > .main:not(:has(.barre-du-tour, > .scene-fixe)):not(:empty) { max-height: 80%; overflow: auto; pointer-events: auto; }
+.combat-ecran > .main:not(:has(> .scene-fixe)):not(:empty) { max-height: 80%; overflow: auto; pointer-events: auto; }
 /* Le chrome du combat (`poserLeChrome`), les ronds du zoom et le tour de l'actif (`GABARITS.combat`), chacun dans sa
    scène fixe du kit (`ajusterLaScene`) au-dessus du plateau : seules leurs pièces prennent le pointeur. */
 .chrome-du-combat, .zoom-du-combat { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
@@ -114,9 +114,10 @@
 @media (min-width: 900px) { .zoom-du-combat > .scene-fixe > [data-rect] { position: absolute; } }
 @media (max-width: 899px) {
   /* les scènes dans le flux (`ecran.css`) : le chrome en haut, le tour au pied, chacun défile */
-  .chrome-du-combat { inset: 56px 0 auto; max-height: 38%; overflow-y: auto; pointer-events: auto; }
-  /* les ronds du zoom en rangée, au coin haut-gauche, sur le rang du menu */
-  .zoom-du-combat { inset: 0 auto auto 0; }
+  .chrome-du-combat { inset: 56px 0 auto; max-height: calc(48% - 108px); overflow-y: auto; pointer-events: auto; }
+  :is(.chrome-du-combat, .zoom-du-combat) > .scene-fixe { padding-bottom: 0; }
+  /* les ronds du zoom en rangée au bord droit du champ, juste au-dessus de la place du tour */
+  .zoom-du-combat { inset: auto 8px calc(52% + 4px) auto; }
   .zoom-du-combat .ronds-du-zoom { flex-direction: row; }
   .combat-ecran > :is(.main, .attente-du-tour):has(> .scene-fixe) { inset: auto 0 0; max-height: 52%; overflow-y: auto; pointer-events: auto; }
   /* les ferrures d'un cadre débordent son bord : la main leur laisse la place */
@@ -125,12 +126,15 @@
 /* le héros qui jette pendant le tour d'un autre, sa défense (`rattraper`) */
 .chrome-du-combat #ordre .au-jet .nom { color: var(--or-eclat); }
 .chrome-du-combat #ordre [data-jeu]:hover { filter: brightness(1.25); }
+/* sans hauteur, au rang du menu, à sa gauche */
+@media (max-width: 899px) and (max-height: 540px) { .zoom-du-combat { inset: 0 60px auto auto; } }
 @media (max-height: 540px) {
   .combat-ecran > .main:has(#jet) { max-height: calc(100% - 66px); overscroll-behavior: contain; }
 }
 .combat-ecran.recit-pose > :not(.combat-tete, .champ-de-bataille, .main, .ecran-plein, .pause),
 .combat-ecran.recit-pose .marques-d-etat { visibility: hidden; }
 .combat-ecran.recit-pose > .main { inset: 0; max-height: none; }
+.combat-ecran.recit-pose > .champ-de-bataille { filter: brightness(.4); }
 .pion.tire .figurine { animation: recul .3s ease-out; }
 @keyframes recul { 30% { transform: translateX(-4px); } }
 .pion.frappe .corps { animation: frappe .45s ease-out; }
@@ -198,7 +202,8 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 /* la carte figée d'une page (`carteDeLaPartie`, `colonie.ts`) : le plan à sa vue d'ensemble, aux proportions de sa `viewBox` */
 .carte-de-la-partie { position: relative; width: 100%; overflow: hidden; }
 .ronds-de-la-carte { position: absolute; display: flex; justify-content: flex-end; gap: 10px; }
-.ecran-de-la-carte .ronds-du-zoom { position: absolute; justify-content: flex-end; }
+.ecran-de-la-carte :is(.ronds-du-zoom, .vues-de-la-carte) { position: absolute; justify-content: flex-end; }
+.vues-de-la-carte { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .avertissement-de-la-carte { position: absolute; }
 .appel-de-la-carte { position: absolute; display: flex; }
 .appel-de-la-carte .plaque { width: 100%; }
@@ -222,111 +227,13 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .portrait-de-compagnie { display: grid; place-items: center; width: 44px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .carte-du-monde .rencontre circle, .pion-de-compagnie .anneau { animation: none; } }
 
-/* La fenêtre d'un jet hors du combat (`fenetreEnBandeau`). MyEdO/game#5209 */
-.barre-du-tour { position: relative; margin: auto; width: min(100%, 1090px); }
-
 /* Le tour sans main des pas animés (`.attente-du-tour`) cède sa place à la décision du joueur. */
 .combat-ecran > .attente-du-tour:empty,
 .combat-ecran > .main:empty:has(+ .attente-du-tour:not(:empty)) { display: none; }
 
-/* La fenêtre du bas du kit, dans la grille du plateau. Les longues listes d'options défilent
-   sans repousser le bouton qui résout le jet. */
-.fenetre-du-tour { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
-.fenetre-du-tour > [data-zone] { flex: 1 0 100%; text-align: center; }
-.fenetre-du-tour #jet { position: relative; inset: auto !important; min-width: 0; max-width: 100%; }
-.fenetre-du-tour #jet > .duel { height: 100%; padding: 0; }
-.fenetre-du-tour .duel > .place { overflow: auto; line-height: 1.15; font-size: 14px; }
-.fenetre-du-tour .duel [data-place="fenetre/centre"] { text-align: center; }
-.fenetre-du-tour .duel #suites > .place { inset: 0 !important; width: auto !important; display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 4px; overflow: auto; }
-.fenetre-du-tour [data-zone="fenetre.gestes"]:not(#suites) { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 4px; max-height: 100%; overflow: auto; }
-.fenetre-du-tour .duel .plaque { height: auto; min-width: 0; flex: 0 1 auto; max-width: 100%; }
-/* les plaques d'une même place se partagent sa rangée (`#jet .place>.plaque`, `jet.css`, en pose une seule) */
-.fenetre-du-tour .duel #suites > .place > .plaque { width: auto; flex: 1 1 auto; }
-.fenetre-du-tour .duel .plaque > div { white-space: normal; font-size: 13px; line-height: 1.1; padding: 3px 6px; }
-.fenetre-du-tour .enjeu-du-jet strong { font-variant:small-caps; color:var(--sang); margin-right:4px; }
-.fenetre-du-tour .enjeu-du-jet + .enjeu-du-jet { margin-top:5px; }
-.fenetre-du-tour .duel .glose { margin: 0; }
-.fenetre-du-tour .duel .plaque.armee { order: -1; }
-.fenetre-du-tour .camp-du-jet { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 8px; }
 .camp-du-jet .portrait { width: 74px; height: 92px; }
 .camp-du-jet .lecture-du-jet:first-child, .camp-du-jet .issue-du-jet { grid-column: 1 / -1; }
 .camp-du-jet :is(.nom-propre, .lecture-du-jet > .rub) { white-space: normal; }
 .camp-du-jet .des-du-jet { display: flex; gap: 4px; align-items: center; font-size: 18px; }
 .camp-du-jet .issue-du-jet { font-weight: bold; }
-.camp-du-jet[data-ton="echec"] .issue-du-jet { color: var(--sang); }
-.fenetre-du-tour .duel [data-place="fenetre/droite"] .camp-du-jet { direction: rtl; text-align: right; }
-.fenetre-du-tour .duel [data-place="fenetre/droite"] .camp-du-jet > * { direction: ltr; }
-.fenetre-du-tour .duel [data-place="fenetre/droite"] .des-du-jet { justify-content: flex-end; }
-@media (max-width: 1119px) {
-  .fenetre-du-tour { flex-direction: column; gap: 4px; }
-  .fenetre-du-tour > [data-zone] { flex-basis: auto; }
-  .fenetre-du-tour #jet { height: auto !important; }
-  .fenetre-du-tour #jet > .duel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 14px 8px 8px; }
-  .fenetre-du-tour #jet .place, .fenetre-du-tour #jet #suites { position: static !important; width: auto !important; height: auto !important; max-height: 180px; }
-  .fenetre-du-tour #jet .place:has(> .enjeu-du-jet) { padding-bottom: 3px; }
-  .fenetre-du-tour #jet #suites { grid-column: 1 / -1; overflow: auto; }
-}
-@media (max-width: 899px) {
-  .fenetre-du-tour #jet > .duel { grid-template-columns: minmax(0, 1fr); }
-  .fenetre-du-tour .camp-du-jet .portrait { width: 42px; height: 52px; }
-  .barre-du-tour .reglage-du-jet .segments button { min-height: 30px; }
-}
-.barre-du-tour .duel [data-zone="fenetre.reglages"] {
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:3px 6px; padding:3px;
-  position:relative; font:13px/1.1 "Fell SC",serif;
-}
-.barre-du-tour .reglage-du-jet {
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 5px;
-  max-width:100%; flex:1 1 auto;
-}
-/* des noms : jamais coupés dans un mot, à la ligne quand leur rangée ne les tient plus */
-.barre-du-tour .reglage-du-jet .segments { max-width:100%; min-width:0; flex-wrap:wrap; }
-.barre-du-tour .reglage-du-jet .segments button {
-  flex:1 1 80px; min-width:min-content; white-space:normal; letter-spacing:0; padding:3px 6px;
-}
-.barre-du-tour .reglage-du-jet .segments button:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
-.barre-du-tour .duel [data-place="fenetre/droite"] .seuil-du-jet { order:1; }
-.barre-du-tour .duel [data-place="fenetre/droite"] .sceau { order:-1; }
-/* Le jet simple réserve davantage de place aux conséquences. Les duels gardent deux camps égaux. */
-.fenetre-du-tour .motif-jet { font: bold 19px/1.1 "Fell",serif; }
-.fenetre-du-tour .verdict-jet { display:block; font: bold 22px/1.15 "Fell",serif; margin-top:5px; }
-/* l'issue tirée d'une table se lit, elle ne se proclame pas */
-.fenetre-du-tour .verdict-jet[data-ton="neutre"] { font: 16px/1.15 "Fell",serif; }
-.fenetre-du-tour .verdict-jet[data-ton="echec"] { color:var(--sang); }
-.fenetre-du-tour .verdict-jet[data-ton="reussite"], .fenetre-du-tour .enjeu-du-jet[data-genre="reussite"] strong { color:#284b2e; }
-.fenetre-du-tour .enjeu-du-jet { border-left:3px solid var(--trait-encre); padding-left:9px; font-size:15px; line-height:1.15; }
-.fenetre-du-tour .enjeu-du-jet[data-genre="reussite"] { border-color:#42643d; }
-.fenetre-du-tour .enjeu-du-jet:is([data-genre="echec"],[data-genre="echecCritique"]) { border-color:var(--sang); }
-.fenetre-du-tour .enjeu-du-jet strong::after { content:" —"; }
-.fenetre-du-tour .duel #suites .plaque.armee > div { font-size:16px; font-weight:bold; padding-inline:16px; }
-.fenetre-du-tour .duel #suites .plaque.armee { min-width:118px; }
-@media (min-width:1120px) {
-  /* hors du rôle `fenetre` (`fenetreAuRole`), où elle garde la hauteur de son rôle */
-  .fenetre-du-tour:not(.fenetre-au-role, .fenetre-au-role *) #jet:has(> .simple) { height:auto!important; margin-top:32px; }
-  .fenetre-du-tour:not(.fenetre-au-role, .fenetre-au-role *) #jet > .simple { min-height:162px; }
-  .fenetre-du-tour #jet > .simple {
-    display:grid; grid-template-columns:30fr 26fr 44fr; grid-template-rows:minmax(max-content,1fr) 42px;
-    padding:17px 18px 10px; gap:6px 12px;
-  }
-  .fenetre-au-role #jet > .simple { grid-template-rows:minmax(0,1fr) 42px; }
-  .fenetre-du-tour #jet > .simple > :is(.place,#suites) { position:static!important; width:auto!important; height:auto!important; min-width:0; }
-  .fenetre-du-tour #jet > .simple > .place { align-content:safe center; }
-  .fenetre-du-tour #jet > .simple > [data-place="fenetre/centre"] { grid-column:2; border-inline:1px solid var(--trait-encre); padding-inline:8px; }
-  .fenetre-du-tour #jet > .simple > [data-place="fenetre/droite"] { grid-column:3; }
-  .fenetre-du-tour #jet > .simple > #suites { position:relative!important; inset:auto!important; grid-column:1/-1; grid-row:2; }
-  .fenetre-du-tour .simple .portrait { width:62px; height:78px; }
-  .fenetre-du-tour .simple .issue-du-jet:empty { display:none; }
-}
-@media (min-width:1120px) {
-  .fenetre-du-tour #jet:has(> .simple):not(:has([data-place="fenetre/droite"], #suites .plaque:nth-child(4))) { width:660px!important; }
-  .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])) { grid-template-columns:1fr 1fr; }
-  .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])) > [data-place="fenetre/centre"] { border-right:0; }
-  .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/droite"])):has(.verdict-jet[data-ton="neutre"]) { grid-template-columns:1fr 2fr; }
-  .fenetre-du-tour #jet > .simple:not(:has([data-place="fenetre/centre"])) > [data-place="fenetre/gauche"] { grid-column:1/3; justify-self:center; }
-}
-
-/* Les enjeux se partagent la largeur disponible au centre du duel. */
-.fenetre-du-tour [data-zone="fenetre.corps"]:has(> [data-enjeu]) { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
-.fenetre-du-tour [data-zone="fenetre.corps"]:has(> [data-enjeu]) > :not([data-enjeu]) { flex-basis:100%; }
-.fenetre-du-tour [data-enjeu] .etiquette { white-space:normal; }
-.fenetre-du-tour [data-zone="fenetre.corps"] del { color:var(--sang); }
+.camp-du-jet[data-ton="echec"] .issue-du-jet { color: var(--encre-rouge); }

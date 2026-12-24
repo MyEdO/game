@@ -9,7 +9,6 @@ import { groupeVitrineDeScenario, idDuHerosDeScenario } from '../scenes/test-sce
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { runEnemyAI } from './combatFlow';
 import { applyOps } from '../engine/ops';
-import { deFixe } from '../engine/dice.testkit';
 import { itemFromTrappingById, loadoutSetSlot } from '../engine/items';
 
 const CAT = catalogueDuBanc();
@@ -67,7 +66,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     ael.items = [...(ael.items ?? []), arbalete];
     const setDeTir = ael.loadouts!.find((lo) => lo.id !== ael.activeLoadoutId)!;
     loadoutSetSlot(ael, setDeTir.id, 'main', arbalete.uid, CAT);
-    applyOps(ael, [{ op: 'maxWeaponHands', hands: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Bras blessé', rng: deFixe(1) });
+    applyOps(ael, [{ op: 'maxWeaponHands', hands: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Bras blessé' });
     expect(() => runEnemyAI(banc.getState, banc.setState, id)).not.toThrow();
     expect(weaponsOf(id)).toContain('melee');
     expect(weaponsOf(id)).not.toContain('distance');

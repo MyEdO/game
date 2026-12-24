@@ -12,6 +12,7 @@ import type { IdDeCompagnie } from './designations';
 import type { Get, Set } from './flowTypes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
+import type { OpDeLOccupant } from '../engine/ops';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Possession } from '../engine/possession';
 import type { AnnonceDEtape, CascadeApplier, CascadeTableFold, ExtendedTestOutcomeApplier, TableStepDef, TableStepFamily } from './cascade';
@@ -29,6 +30,8 @@ import type * as sites from './sites';
 import type * as engendrer from './engendrer';
 import type * as ecritureDeParchemin from './ecritureDeParchemin';
 import type * as gesteDArete from './gesteDArete';
+import type * as partyFlow from './partyFlow';
+import type * as usureDArmure from './usureDArmure';
 import type * as authorPerils from './authorPerils';
 import type * as roundHooks from './combat/roundHooks';
 import type * as initiativeDeCombat from './combat/initiativeDeCombat';
@@ -38,6 +41,7 @@ import type * as combatEffects from './combatEffects';
 import type * as combatFlow from './combatFlow';
 import type * as critiqueDeNavire from './critiqueDeNavire';
 import type * as ventVariable from './ventVariable';
+import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as medicFlow from './medicFlow';
 import type * as combatManeuvers from './combatManeuvers';
@@ -49,6 +53,7 @@ import type * as innFlow from './innFlow';
 import type * as interludeFlow from './interludeFlow';
 import type * as instructionDeDestinee from './instructionDeDestinee';
 import type * as landMarketFlow from './landMarketFlow';
+import type * as lienDeLaBete from './lienDeLaBete';
 import type * as lieuFlow from './lieuFlow';
 import type * as merchantFlow from './merchantFlow';
 import type * as massBattleFlow from './massBattleFlow';
@@ -59,7 +64,9 @@ import type * as poursuiteDuCombat from './poursuiteDuCombat';
 import type * as poursuiteComplexe from './poursuiteComplexe';
 import type * as poursuiteParObstacles from './poursuiteParObstacles';
 import type * as restFlow from './restFlow';
+import type * as rituelFlow from './rituelFlow';
 import type * as riverVoyageFlow from './riverVoyageFlow';
+import type * as reparationFlow from './reparationFlow';
 import type * as evasionFlow from './evasionFlow';
 import type * as seaActivities from './seaActivities';
 import type * as seaVoyageFlow from './seaVoyageFlow';
@@ -68,13 +75,17 @@ import type * as shipwreck from './shipwreck';
 import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
+import type * as conscience from './conscience';
+import type * as personnel from './personnel';
 import type * as gages from './gages';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
+import type * as integrite from './integrite';
 import type * as travelFlow from './travelFlow';
 import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
 import type * as rencontresDeVoyage from './rencontresDeVoyage';
+import type * as contactDuSort from './contactDuSort';
 import type * as creationEnCours from './creation/creationEnCours';
 
 /** La fonction qui JOUE un verbe de clôture (#1508). */
@@ -85,6 +96,9 @@ export type LanceurDeSort = (get: Get, set: Set, caster: Combatant, target: Comb
 
 /** Le lancer GARANTI de l'Effet `castSpell` `mode:'forcerLaReussite'` (#98) : rend ses lignes de journal. */
 export type LanceurGaranti = (get: Get, set: Set, caster: Combatant, target: Combatant, spellId: string) => EntreeDuJournal[];
+
+/** Joue une op de l'occupant des objets de `porteur` qui portent la Qualité `qualite`, à la minute `now` ; rend ses lignes de journal. ADE II 04 l.179 */
+export type JoueurDeLOccupant = (get: Get, set: Set, porteur: Combatant, op: OpDeLOccupant, qualite: string, now: number) => EntreeDuJournal[];
 
 /** Un départage d'égalité déclaré, et la valeur qu'il compare pour un camp quand il en lit une : `departage` la
  *  compare, l'hôte la dit. */
@@ -114,6 +128,7 @@ export type GenreDEtape =
   | (typeof combatFlow.GENRES_D_ETAPE)[number]
   | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
   | (typeof ventVariable.GENRES_D_ETAPE)[number]
+  | (typeof jaugesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
@@ -124,7 +139,9 @@ export type GenreDEtape =
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
   | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
   | (typeof paieDesAmbitions.GENRES_D_ETAPE)[number]
+  | (typeof personnel.GENRES_D_ETAPE)[number]
   | (typeof landMarketFlow.GENRES_D_ETAPE)[number]
+  | (typeof lienDeLaBete.GENRES_D_ETAPE)[number]
   | (typeof lieuFlow.GENRES_D_ETAPE)[number]
   | (typeof merchantFlow.GENRES_D_ETAPE)[number]
   | (typeof massBattleFlow.GENRES_D_ETAPE)[number]
@@ -134,6 +151,7 @@ export type GenreDEtape =
   | (typeof poursuiteComplexe.GENRES_D_ETAPE)[number]
   | (typeof poursuiteParObstacles.GENRES_D_ETAPE)[number]
   | (typeof restFlow.GENRES_D_ETAPE)[number]
+  | (typeof rituelFlow.GENRES_D_ETAPE)[number]
   | (typeof riverVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]
   | (typeof seaVoyageFlow.GENRES_D_ETAPE)[number]
@@ -142,15 +160,20 @@ export type GenreDEtape =
   | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]
+  | (typeof conscience.GENRES_D_ETAPE)[number]
   | (typeof gages.GENRES_D_ETAPE)[number]
   | (typeof travailDesCompagnies.GENRES_D_ETAPE)[number]
   | (typeof deroute.GENRES_D_ETAPE)[number]
+  | (typeof integrite.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
   | (typeof rencontresDeVoyage.GENRES_D_ETAPE)[number]
   | (typeof creationEnCours.GENRES_D_ETAPE)[number]
-  | (typeof gesteDArete.GENRES_D_ETAPE)[number];
+  | (typeof contactDuSort.GENRES_D_ETAPE)[number]
+  | (typeof gesteDArete.GENRES_D_ETAPE)[number]
+  | (typeof partyFlow.GENRES_D_ETAPE)[number]
+  | (typeof usureDArmure.GENRES_D_ETAPE)[number];
 /** Les genres d'étape SANS applier, que l'hôte ou le jet traite : l'union des `GENRES_HOTES` des
  *  modules, et les genres de révélation (`RevealEntry['kind']`, minteur `revealToStep`). */
 export type GenreHote =
@@ -166,7 +189,7 @@ type UnionDisjointe<A extends string, B extends string & ([A & B] extends [never
 /** Le genre d'une étape de cascade : à table (`GenreDEtape`), ou à l'hôte (`GenreHote`), jamais les deux. */
 export type GenreDeCascade = UnionDisjointe<GenreDEtape, GenreHote>;
 export type RegleDeSucces = (typeof seaVoyageFlow.REGLES_DE_SUCCES)[number];
-export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number];
+export type IssueDeTestEtendu = (typeof seaActivities.ISSUES_DE_TEST_ETENDU)[number] | (typeof reparationFlow.ISSUES_DE_TEST_ETENDU)[number] | (typeof ecritureDeParchemin.ISSUES_DE_TEST_ETENDU)[number] | (typeof evasionFlow.ISSUES_DE_TEST_ETENDU)[number];
 export type InterruptionDePeril =
   | (typeof seaVoyageFlow.INTERRUPTIONS_DE_PERIL)[number]
   | (typeof travelFlow.INTERRUPTIONS_DE_PERIL)[number];
@@ -232,6 +255,7 @@ export interface TablesDuJeu {
   readonly clotures: { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
   readonly lancerLeSort: LanceurDeSort;
   readonly lancerLeSortGaranti: LanceurGaranti;
+  readonly jouerLOccupant: JoueurDeLOccupant;
   /** La projection hors rencontre d'une bête possédée (`laBeteHorsRencontre`, `monde/spawn`), lue par `betesHorsRencontre`. #4804 */
   readonly projeterLaBeteHorsRencontre: (p: Possession & { nature: 'bete' }, cat?: Catalogue) => Combatant;
   /** Conséquence post-touche d'une manœuvre (LDB 85 l.213). */

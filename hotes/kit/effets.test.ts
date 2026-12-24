@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { calqueDEffets, densiteDeLEcran, PROJECTILES, TRAINEES, vignetteDuGeste, VISUELS, type Dessin } from './effets';
-import { MARQUES, poserLesMarques, type MarqueAPeindre } from './etats';
+import { ecarterLesNoms, MARQUES, poserLesMarques, type MarqueAPeindre } from './etats';
 import { toileEnregistree } from './toileEnregistree.testkit';
 
 /** Les appels de peinture du dessin `d` à `ms`. */
@@ -253,6 +253,21 @@ describe('les marques posées sur un porteur', () => {
     expect(appels.some((a) => a.startsWith('fill('))).toBe(true);
     expect(images).toHaveLength(0);
     expect(noms()).toHaveLength(2);
+  });
+
+  it('les noms de porteurs voisins ne se recouvrent pas : chaque pile passe au-dessus de celles qu’elle couperait, la plus basse et les isolées à leur place (MyEdO/game#7160)', () => {
+    ecran(true);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(80);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(14);
+    const montees = (...origines: [number, number][]) => {
+      const porteurs = origines.map((origine) => ({ hote: document.createElement('div'), origine, echelle: 0.5 }));
+      for (const p of porteurs) poserLesMarques(p.hote, [sonne], porteur);
+      ecarterLesNoms(porteurs);
+      return porteurs.map((p) => -parseFloat(p.hote.querySelector<HTMLElement>('.marques-d-etat')!.style.marginTop) + 0);
+    };
+    expect(montees([0, 0], [20, 2])).toEqual([10, 0]);
+    expect(montees([0, 0], [40, 2])).toEqual([0, 0]);
+    expect(montees([0, 100], [10, 95], [20, 90], [200, 95])).toEqual([0, 4, 8, 0]);
   });
 });
 

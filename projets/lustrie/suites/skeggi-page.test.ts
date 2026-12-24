@@ -3,24 +3,25 @@
  *  reprise à la tour d'Eriksson, l'écran du lieu ouvert, l'annonce ouverte au tableau en page du carnet, le tableau refermé par sa
  *  croix et rouvert, l'annonce prise par « Prendre », le lieu qui dit l'objectif inscrit au carnet et l'y ouvre, puis le carnet rouvert
  *  par sa pastille ; la route au tour, la compagnie rejointe et quittée. MyEdO/game#7024 ; MyEdO/game#7025 */
+import { texteDe } from '../../../src/lib/insecables.testkit';
 import { describe, expect, it } from 'vitest';
 import { formatJourImperial, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { formatMoney, fromBrass } from '../../../src/engine/money';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { t } from '../../../src/i18n';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
-import { entreeDe, PA_PER_CO, paquetDuJeu } from '../../../src/noyau';
+import { entreeDe, flowFromEffects, PA_PER_CO, paquetDuJeu } from '../../../src/noyau';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
-import { contenu } from '../skeggi';
+import { contenu, partie } from '../skeggi';
 import { demarrer } from '../skeggi-page';
-import { leGroupeALaTour, sauver } from './skeggi.testkit';
+import { leGroupeALaTour, leGroupeEnSceneALaTour, sauver } from './skeggi.testkit';
 
 const PAQUET = paquetDuJeu(contenu.campagnes[0]);
 const OFFRES = PAQUET.worldMap!.places.find((p) => p.id === 'tour-d-eriksson')!.services!.find((s) => s.id === 'tableau-de-la-place')!.offres!;
 
-/** Joue `jouer` sur la page de Skeggi où la partie joueur reprend à la tour d'Eriksson, l'écran du lieu ouvert, à son
- *  instant et sous son catalogue. */
-function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement | null; clic: (sel: string) => void } & Pick<ReturnType<ReturnType<typeof leGroupeALaTour>['partie']['etat']>, 'catalogue' | 'gameTime'>) => void): void {
+/** Joue `jouer` sur la page de Skeggi où la partie `x`, qu'elle ferme, reprend à la tour d'Eriksson, l'écran du lieu ouvert,
+ *  à son instant et sous son catalogue. */
+function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement | null; clic: (sel: string) => void } & Pick<ReturnType<ReturnType<typeof leGroupeALaTour>['partie']['etat']>, 'catalogue' | 'gameTime'>) => void, x = leGroupeALaTour()): void {
   const page = document.createElement('main');
   page.dataset.theme = 'campagne';
   document.body.append(page);
@@ -32,7 +33,6 @@ function aLaTour(jouer: (o: { page: HTMLElement; $: (sel: string) => HTMLElement
   };
   try {
     const stockage = stockageEnMemoire();
-    const x = leGroupeALaTour();
     const { catalogue, gameTime } = x.partie.etat();
     ecrireLaSauvegarde(stockage, { ...contenu, id: contenu.id + '-joueur' }, AUTO_SLOT, sauver(x));
     x.partie.fermer();
@@ -128,4 +128,21 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     clic('.carte-du-tour [data-jeu*="quitter"]');
     expect($('.lieu-ouvert [data-jeu*="rejoindre"]')!.closest('.rang')!.textContent).toBe(baie);
   }), 120000);
+
+  it('le seul héros vendu au sterk : sa carte dit où il est captif et son prix ; sa semaine d’interlude s’ouvre sur ses gestes de thrall (MyEdO/game#7658)', () => {
+    const x = leGroupeEnSceneALaTour();
+    const heroId = x.partie.etat().party[0].id;
+    x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId, ops: [{ op: 'delit', gravite: 'odieux' }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 }] }]) });
+    partie.jouerLeTour(x);
+    aLaTour(({ $, page, clic }) => {
+      expect(texteDe($(`[data-id="heros/${heroId}"]`))).toContain('Captif : Les thralls du sterk, La tour d’Eriksson, 10 CO pour sa liberté.');
+      expect($('.joueur-de-campagne [data-tour]:enabled'), 'le tour se joue sans lui').not.toBeNull();
+      clic('[data-interlude]');
+      const jet = () => ['jetValider', 'jetLancer'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel));
+      for (let sel = jet(); sel; sel = jet()) clic(sel);
+      const boutons = [...page.querySelectorAll<HTMLButtonElement>('.joueur-de-campagne .vue button')];
+      const ouvert = (nom: string) => boutons.find((b) => b.textContent!.startsWith(nom))?.disabled;
+      expect(['Évasion', 'Servir le sterk', 'Racheter sa liberté'].map(ouvert), 'sans bourse, le rachat est fermé').toEqual([false, false, true]);
+    }, x);
+  }, 120000);
 });

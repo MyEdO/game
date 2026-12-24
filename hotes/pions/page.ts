@@ -10,7 +10,8 @@ import { apparenceDuCombattant, combattantDeLEcran, dessinDuPaysage } from '../.
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
-import { stockageWeb } from '../../src/hote/stockageWeb';
+import { choixGarde, stockageWeb } from '../../src/hote/stockageWeb';
+import { quiComprime } from '../../src/lib/stockage';
 import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import { garanti } from '../../src/lib/garanti';
 import { ajusterLaScene } from '../kit/ecran';
@@ -18,6 +19,8 @@ import type { DessinsDeLHote } from '../kit/elements';
 import { defilerAuBesoin, defilerAuPied, montrerLesCochees, plierLesLignes } from '../kit/listes';
 import { portrait, poserLesTextures } from '../kit/kit';
 import { gloserAvec, installerLesSurvols } from '../kit/survols';
+import type { ReglageDePage } from '../kit/saisies';
+import { poserLeTheme, themePose, THEMES_DU_KIT, type ThemeDuKit } from '../kit/themes';
 import { texteDuLivre } from './bulles';
 import { pionDeCarriere } from '../../src/hote/galerieDesPions';
 import { buste, DEGRADES_DES_FIGURINES, figurine } from './figures';
@@ -62,8 +65,22 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   table: tableDuLivre,
 });
 
-/** Le stockage d'une page : le stockage local du navigateur, où persistent ses préférences (#6000). */
-export const STOCKAGE_DE_LA_PAGE = stockageWeb('localStorage');
+/** Le stockage d'une page : le stockage local du navigateur, où persistent ses préférences (#6000) et ses sauvegardes,
+ *  comprimées (`quiComprime`). */
+export const STOCKAGE_DE_LA_PAGE = quiComprime(stockageWeb('localStorage'));
+
+/** Le thème du kit que le joueur a choisi, le même pour toutes les pages du site, `defaut` s'il n'a rien choisi. */
+const themeGarde = (defaut: ThemeDuKit) => choixGarde('wfrp4.theme', Object.keys(THEMES_DU_KIT) as ThemeDuKit[], defaut);
+/** Le geste `data-a` qui choisit le thème, sa clé en `data-k`. */
+export const CHOISIR_LE_THEME = 'theme';
+/** Le thème posé à la page, en réglage que ses menus offrent. */
+export const reglageDuTheme = (): ReglageDePage => ({ nom: 'Thème', a: CHOISIR_LE_THEME, valeurs: Object.entries(THEMES_DU_KIT), tenue: themePose() });
+/** Pose le thème `cle` du réglage et le garde pour toutes les pages. */
+export function choisirLeTheme(cle: string): void {
+  const garde = themeGarde(themePose());
+  garde.choisir(cle as ThemeDuKit);
+  poserLeTheme(garde.lire());
+}
 
 /** Le sens des abréviations du livre que l'interface affiche, en bulle au survol. */
 const GLOSSAIRE: Record<string, string> = {
@@ -75,13 +92,14 @@ const GLOSSAIRE: Record<string, string> = {
 /** Pose sa bulle sur chaque abréviation du livre dans les textes d'une racine. */
 export const gloserLeLivre = gloserAvec(GLOSSAIRE);
 
-/** Pose les préférences que garde le stockage de la page (`chargerLesPreferences`) et les textures du kit
+/** Pose le thème choisi, `theme` par défaut (`themeGarde`), les préférences que garde le stockage de la page (`chargerLesPreferences`) et les textures du kit
  *  (`poserLesTextures`), installe les survols de la page (`installerLesSurvols`), le texte d'un aperçu rendu en texte du
  *  livre (`texteDuLivre`) ; rend ce qui pose une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur
  *  `hauteur` d'un gabarit (`ajusterLaScene`), puis ses abréviations du livre glosées (`gloserLeLivre`), ses lignes de liste
  *  pliées (`plierLesLignes`), ce qui ne défile qu'au besoin défilant s'il déborde (`defilerAuBesoin`), la ligne cochée de
  *  chaque liste défilante en vue (`montrerLesCochees`) et ce qui se lit de son pied à sa fin (`defilerAuPied`). */
-export function installerLaPage(): (racine: ParentNode, hauteur?: number) => void {
+export function installerLaPage(theme: ThemeDuKit = 'bois'): (racine: ParentNode, hauteur?: number) => void {
+  poserLeTheme(themeGarde(theme).lire());
   chargerLesPreferences(STOCKAGE_DE_LA_PAGE);
   poserLesTextures();
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);

@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "etal-de-primeurs"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "rayure",
+      "palette": "vet1",
+      "matiere": "prop--toile-orange"
+    },
+    {
+      "nom": "fond",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "osier",
+      "palette": "bois",
+      "matiere": "prop--osier"
+    },
+    {
+      "nom": "pomme",
+      "palette": "accent",
+      "matiere": "prop--chapeau-rouge"
+    },
+    {
+      "nom": "chou",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "oignon",
+      "palette": "cuir",
+      "matiere": "prop--croute"
+    },
+    {
+      "nom": "navet",
+      "palette": "corps",
+      "matiere": "prop--petale"
+    }
+  ],
+  "glb": {
+    "sha256": "cb55536fa6c754b94085d5eedff3271f14bff32f587ac373d84471ca97915aeb",
+    "octets": 400528
+  }
+}

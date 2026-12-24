@@ -10,7 +10,6 @@ import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { deFixe } from '../engine/dice.testkit';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
 import { stacks, releaseConditionLocks, tickDurations, removeActiveEffects, purgerLesEtats, retirerLEtat, projeterLesEtats } from '../engine/conditions';
 import { applyHealWounds } from '../engine/healing';
@@ -88,7 +87,7 @@ describe('retirerLEtat : son fait, puis la sortie au DERNIER pion', () => {
 
   it('l’op `removeCondition` (flux d’un État) : le retrait, puis la sortie', () => {
     const c = porteur([{ id: 'empoisonne', value: 1 }]);
-    const lignes = applyOps(c, [{ op: 'removeCondition', id: { id: 'empoisonne' }, value: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1) });
+    const lignes = applyOps(c, [{ op: 'removeCondition', id: { id: 'empoisonne' }, value: 1 }], { auteurId: null, idNeuf: idsDeTest });
     expect(portes(c)).toEqual({ assourdi: 1 });
     expect(lignes[lignes.length - 1]).toEqual(ligneDePose(c, 'assourdi'));
   });
@@ -119,7 +118,7 @@ describe('chaque voie de retrait traverse la même sortie', () => {
 
   it('pion porté qui tombe : l’État que portait l’effet retiré pose sa sortie', () => {
     const c = porteur([]);
-    applyOps(c, [{ op: 'condition', id: { id: 'empoisonne' }, value: 1, carried: true, durationRounds: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Venin' });
+    applyOps(c, [{ op: 'condition', id: { id: 'empoisonne' }, value: 1, carried: true, durationRounds: 3 }], { auteurId: null, idNeuf: idsDeTest, label: 'Venin' });
     expect(stacks(c, 'empoisonne')).toBe(1);
     const a = vide();
     removeActiveEffects(c, () => true, a);

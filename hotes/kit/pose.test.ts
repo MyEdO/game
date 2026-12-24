@@ -1,0 +1,335 @@
+// @vitest-environment jsdom
+// MyEdO/game#7507
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { VueDeLAtelier } from './atelier';
+import { menuDeGestes } from './ecran';
+import { monterLeGabarit } from './gabarits';
+import { plaque } from './kit';
+import { decorPose, poserLeDialogue, poserLEcran, poserLesCouches, poserLImpression, type OptionsDePose } from './pose';
+import { champ, installerLesListesAChoisir, listeAChoisir } from './saisies';
+
+const DESSINS = { icone: () => ({ trace: '' }) };
+const annonce = (texte: string) => monterLeGabarit('annonce', { titre: 'Annonce', texte, reponses: [] }, {
+  ...DESSINS, fond: () => '', paysage: () => '<i class="soir"></i>', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 },
+});
+let racine: HTMLElement;
+beforeEach(() => {
+  racine = document.createElement('main');
+  document.body.replaceChildren(racine);
+});
+afterEach(() => { vi.useRealTimers(); });
+
+interface Etat { gauche?: string; cleGauche?: string; droite?: string; cleDroite?: string; montre?: 'gauche' | 'droite'; tete?: VueDeLAtelier['gauche']['tete']; menu?: VueDeLAtelier['droite']['menu'] }
+const atelier = ({ gauche = '', cleGauche = 'liste', droite = '', cleDroite = 'greta', montre = 'gauche', tete, menu }: Etat = {}) => monterLeGabarit('atelier', {
+  titre: 'Atelier', lieux: [{ id: 'personnages', nom: 'Personnages', ouvert: true }], montre,
+  gauche: { tete, corps: { cle: cleGauche, html: gauche } }, droite: { menu, corps: { cle: cleDroite, html: droite } },
+}, DESSINS);
+const poser = (e: Etat, o?: OptionsDePose) => poserLEcran(racine, atelier(e), o);
+const zone = (nom: string) => racine.querySelector<HTMLElement>(`[data-zone-posee="atelier-${nom}"]`)!;
+const nomme = (a: string) => racine.querySelector<HTMLInputElement>(`[data-a="${a}"]`)!;
+const evenement = (cible: Element, type: string) => cible.dispatchEvent(new Event(type, { bubbles: true }));
+const souris = (cible: Element, type: string) => cible.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0 }));
+
+describe('la pose d’un écran', () => {
+  it('ne remplace que la zone dont la chaîne change', () => {
+    poser({ gauche: '<b>liste</b>', droite: '<p>Greta</p>' });
+    const [liste, plein] = [zone('gauche/corps').firstChild, racine.querySelector('.ecran-plein')];
+    const redessinees: ParentNode[] = [];
+    poser({ gauche: '<b>liste</b>', droite: '<p>Gretel</p>' }, { apres: (r) => redessinees.push(r) });
+    expect(zone('gauche/corps').firstChild).toBe(liste);
+    expect(racine.querySelector('.ecran-plein')).toBe(plein);
+    expect(zone('droite/corps').textContent).toBe('Gretel');
+    expect(redessinees).toEqual([zone('droite/corps')]);
+  });
+
+  it('un clic commencé sur ce qu’une frappe redessine n’est pas perdu : la pose attend qu’il finisse', () => {
+    vi.useFakeTimers();
+    const gauche = (valeur: string) => champ('Nom', 'data-a="nom"', { valeur }) + plaque('Tirer', 'data-a="tirer"');
+    poser({ gauche: gauche('Greta') });
+    const joues: string[] = [];
+    racine.addEventListener('change', () => poser({ gauche: gauche('Nora') }));
+    racine.addEventListener('click', (ev) => { joues.push((ev.target as Element).closest<HTMLElement>('[data-a]')!.dataset.a!); });
+    const bouton = nomme('tirer');
+    souris(bouton, 'mousedown');
+    evenement(nomme('nom'), 'change');
+    expect(nomme('tirer')).toBe(bouton);
+    souris(bouton, 'mouseup');
+    souris(bouton, 'click');
+    vi.runAllTimers();
+    expect(joues).toEqual(['tirer']);
+    expect(nomme('nom').value).toBe('Nora');
+  });
+
+  it('Tab quitte un champ, dont la frappe redessine tout : le focus arrive au champ suivant, dessiné après lui', () => {
+    vi.useFakeTimers();
+    const gauche = (nom: string) => champ('Nom', 'data-a="nom"', { valeur: nom }) + champ('Notes', 'data-a="notes"', { valeur: '' });
+    poser({ gauche: gauche('Greta') });
+    racine.addEventListener('change', () => poser({ gauche: gauche('Nora') }));
+    const notes = nomme('notes');
+    nomme('nom').focus();
+    nomme('nom').dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    nomme('nom').blur();
+    evenement(nomme('nom'), 'change');
+    notes.focus();
+    vi.runAllTimers();
+    expect([nomme('nom').value, notes.isConnected, document.activeElement]).toEqual(['Nora', true, notes]);
+  });
+
+  it('la pose du clic remplace celle qu’il retenait, et reprend ses zones forcées', () => {
+    vi.useFakeTimers();
+    const gauche = champ('Force', 'data-a="force"', { valeur: '30' });
+    poser({ gauche });
+    nomme('force').value = 'beaucoup';
+    souris(zone('droite/corps'), 'mousedown');
+    poser({ gauche, droite: 'ancienne' }, { forcer: ['atelier-gauche/corps'] });
+    expect(nomme('force').value).toBe('beaucoup');
+    souris(zone('droite/corps'), 'mouseup');
+    poser({ gauche, droite: 'neuve' });
+    vi.runAllTimers();
+    expect([nomme('force').value, zone('droite/corps').textContent]).toEqual(['30', 'neuve']);
+  });
+
+  it('une valeur refusée se redessine à la demande, alors que la chaîne est la même', () => {
+    const gauche = champ('Force', 'data-a="force"', { valeur: '30' });
+    poser({ gauche });
+    const force = nomme('force');
+    force.focus();
+    force.value = 'beaucoup';
+    evenement(force, 'input');
+    evenement(force, 'change');
+    poser({ gauche });
+    expect(nomme('force').value).toBe('beaucoup');
+    poser({ gauche }, { forcer: ['atelier-gauche/corps'] });
+    expect([nomme('force').value, document.activeElement]).toEqual(['30', nomme('force')]);
+  });
+
+  it('pendant la frappe, le champ reste en place avec son curseur ; ce qui l’entoure se redessine', () => {
+    const gauche = (lignes: string) => `<div class="barre">${champ('', 'data-a="recherche"')}</div><ul>${lignes}</ul>`;
+    poser({ gauche: gauche('<li>Greta</li><li>Nora</li>') });
+    const recherche = nomme('recherche');
+    recherche.focus();
+    recherche.value = 'gre';
+    recherche.setSelectionRange(1, 2);
+    evenement(recherche, 'input');
+    poser({ gauche: gauche('<li>Greta</li>') });
+    expect([nomme('recherche'), document.activeElement]).toEqual([recherche, recherche]);
+    expect([recherche.value, recherche.selectionStart, recherche.selectionEnd]).toEqual(['gre', 1, 2]);
+    expect(zone('gauche/corps').querySelectorAll('li')).toHaveLength(1);
+  });
+
+  it('une frappe dont le champ change de place le suit, et se remet à la page quand on le quitte', () => {
+    poser({ gauche: champ('Nom', 'data-a="nom"') });
+    nomme('nom').focus();
+    nomme('nom').value = 'Gre';
+    evenement(nomme('nom'), 'input');
+    poser({ gauche: `<section>${champ('Nom', 'data-a="nom"')}</section>` });
+    expect([nomme('nom').value, document.activeElement]).toEqual(['Gre', nomme('nom')]);
+    const remis: string[] = [];
+    racine.addEventListener('change', (ev) => remis.push((ev.target as HTMLInputElement).value));
+    nomme('nom').blur();
+    expect(remis).toEqual(['Gre']);
+  });
+
+  it('une pose demandée pendant une pose la suit : l’état le plus neuf reste à l’écran', () => {
+    poser({ droite: 'ancienne' });
+    poser({ gauche: 'liste', droite: 'moyenne' }, { apres: (r) => { if (r === zone('gauche/corps')) poser({ gauche: 'liste', droite: 'neuve' }); } });
+    expect(zone('droite/corps').textContent).toBe('neuve');
+  });
+
+  it('une liste déroulée le reste ; choisie, elle rend la valeur de la page', () => {
+    installerLesListesAChoisir();
+    const gauche = (la: string, autour = '') => `${autour}${listeAChoisir({ entrees: [{ cle: 'garde', nom: 'Garde' }, { cle: 'pretre', nom: 'Prêtre' }] }, la, 'data-a="metier"', { coche: { trace: '' } })}`;
+    poser({ gauche: gauche('') });
+    const filtre = racine.querySelector<HTMLInputElement>('[data-filtre]')!;
+    filtre.focus();
+    filtre.value = 'gar';
+    evenement(filtre, 'input');
+    poser({ gauche: gauche('', '<p>neuf</p>') });
+    expect([filtre.isConnected, filtre.value, racine.querySelector<HTMLElement>('.deroulant')!.hidden]).toEqual([true, 'gar', false]);
+    souris(racine.querySelector('.deroulant .entree')!, 'click');
+    poser({ gauche: gauche('') }, { forcer: ['atelier-gauche/corps'] });
+    expect(racine.querySelector<HTMLInputElement>('[data-filtre]')!.value).toBe('');
+  });
+
+  it('le focus reste au même geste ; si le geste a disparu, à sa zone', () => {
+    const bouton = (a: string, texte: string) => plaque(texte, `data-a="${a}" data-i="1"`);
+    poser({ gauche: bouton('ouvrir', 'Ouvrir') });
+    nomme('ouvrir').focus();
+    poser({ gauche: bouton('ouvrir', 'Ouvert') });
+    expect(document.activeElement).toBe(nomme('ouvrir'));
+    poser({ gauche: bouton('fermer', 'Fermer') });
+    expect(document.activeElement).toBe(zone('gauche/corps'));
+  });
+
+  it('un geste qui vide sa zone rend le focus au cadre montré', () => {
+    poser({ menu: { nom: 'Autres gestes', gestes: [] } });
+    racine.querySelector('summary')!.focus();
+    // jsdom ne dessine pas : une zone vide y est cachée comme `atelier.css` la cache.
+    HTMLElement.prototype.checkVisibility = function () { return this.childNodes.length > 0; };
+    poser({ gauche: '<p>Réglages</p>' });
+    Reflect.deleteProperty(HTMLElement.prototype, 'checkVisibility');
+    expect(document.activeElement).toBe(zone('gauche/corps'));
+  });
+
+  it('garde les `details` que l’utilisateur a ouverts, suit la page pour les autres', () => {
+    const gauche = (n: number, ouvert = '') => `<details data-section="reserve"><summary>Réserve ${n}</summary></details><details data-section="options"${ouvert}><summary>Options</summary></details>`;
+    poser({ gauche: gauche(1) });
+    racine.querySelector<HTMLDetailsElement>('[data-section="reserve"]')!.open = true;
+    poser({ gauche: gauche(2, ' open') });
+    expect([...zone('gauche/corps').querySelectorAll('details')].map((d) => d.open)).toEqual([true, true]);
+  });
+
+  it('garde le défilement d’un corps, et le remet au haut quand il montre autre chose', () => {
+    poser({ droite: '<p>Greta</p>' });
+    zone('droite/corps').scrollTop = 120;
+    poser({ droite: '<p>Greta, blessée</p>' });
+    expect(zone('droite/corps').scrollTop).toBe(120);
+    poser({ droite: '<p>Nora</p>', cleDroite: 'nora' });
+    expect([zone('droite/corps').scrollTop, zone('droite/corps').dataset.cle]).toEqual([0, 'nora']);
+  });
+
+  it('sur un écran étroit, l’écran revient où l’on lisait la liste, et part du haut d’une autre fiche', () => {
+    poser({ gauche: 'liste' });
+    const plein = racine.querySelector('.ecran-plein')!;
+    plein.scrollTop = 300;
+    poser({ gauche: 'liste', montre: 'droite' });
+    expect(plein.scrollTop).toBe(0);
+    plein.scrollTop = 80;
+    poser({ gauche: 'liste', montre: 'droite', droite: 'corrigée' });
+    expect(plein.scrollTop).toBe(80);
+    poser({ gauche: 'liste', montre: 'gauche' });
+    expect(plein.scrollTop).toBe(300);
+    poser({ gauche: 'liste', montre: 'droite', cleDroite: 'nora' });
+    expect(plein.scrollTop).toBe(0);
+    expect(racine.querySelector('.ecran-plein')).toBe(plein);
+  });
+
+  it('un gabarit sans zones se remplace entier, son défilement gardé ; une racine vidée se repose', () => {
+    poserLEcran(racine, annonce('Kurt'));
+    racine.querySelector('.fond')!.scrollTop = 40;
+    poserLEcran(racine, annonce('Wanda'));
+    expect([racine.querySelector('.fond')!.scrollTop, racine.textContent!.includes('Wanda')]).toEqual([40, true]);
+    racine.replaceChildren();
+    poserLEcran(racine, annonce('Wanda'));
+    expect(racine.textContent).toContain('Wanda');
+  });
+
+  it('`repartir` rend l’écran à son haut, et `apres` y cale ce que la page garde', () => {
+    poserLEcran(racine, annonce('Kurt'));
+    racine.querySelector('.fond')!.scrollTop = 40;
+    poserLEcran(racine, annonce('Wanda'), { repartir: true });
+    expect(racine.querySelector('.fond')!.scrollTop).toBe(0);
+    poserLEcran(racine, annonce('Greta'), { repartir: true, apres: () => { racine.querySelector('.fond')!.scrollTop = 25; } });
+    expect(racine.querySelector('.fond')!.scrollTop).toBe(25);
+  });
+
+  it('pose les ronds de la page au coin de la scène, à la suite de ceux qu’elle a', () => {
+    const rond = '<button data-geste="menu"></button>';
+    poserLEcran(racine, annonce('Kurt'), { coin: rond });
+    expect(racine.querySelectorAll('.scene-fixe > [data-primitive="coins"] > [data-geste="menu"]')).toHaveLength(1);
+    const seule = monterLeGabarit('enTeteDuGroupe', { texte: 'En route' }, { ...DESSINS, fond: () => '', paysage: () => '', portrait: () => '', motifs: { largeur: 1, hauteur: 1, dessins: {} }, decor: { largeur: 1, hauteur: 1 } });
+    poserLEcran(racine, seule, { coin: rond });
+    expect([racine.textContent, racine.querySelector('[data-geste]')], 'sans scène, aucun coin').toEqual(['En route', null]);
+  });
+
+  it('rend le décor de l’écran posé à celui qui le remplace', () => {
+    expect(decorPose(racine)).toBeUndefined();
+    poserLEcran(racine, annonce('Kurt'));
+    const decor = decorPose(racine)!;
+    racine.replaceChildren();
+    expect(decor()).toContain('<i class="soir"></i>');
+  });
+
+  it('n’accepte qu’un écran monté par un gabarit', () => {
+    // @ts-expect-error — une page ne pose pas son propre HTML
+    const libre = () => poserLEcran(racine, '<div></div>');
+    expect(libre).toBeTypeOf('function');
+  });
+
+  it('reprend son échelle quand un autre écran de la page a posé la sienne', () => {
+    Object.assign(window, { innerWidth: 1600, innerHeight: 900 });
+    poser({});
+    document.documentElement.style.setProperty('--echelle', '1.25');
+    poser({ gauche: 'liste' });
+    expect(document.documentElement.style.getPropertyValue('--echelle')).toBe('1');
+  });
+
+  it('suit la taille de la vue', () => {
+    Object.assign(window, { innerWidth: 1280, innerHeight: 720 });
+    poser({});
+    Object.assign(window, { innerWidth: 1600, innerHeight: 900 });
+    window.dispatchEvent(new Event('resize'));
+    expect(racine.querySelector<HTMLElement>('.scene-fixe')!.style.width).toBe('1600px');
+  });
+});
+
+describe('le menu ⋮', () => {
+  const ouvrir = () => {
+    poser({ menu: { nom: 'Autres gestes', gestes: [{ a: 'imprimer', libelle: 'Imprimer' }] } });
+    const menu = racine.querySelector<HTMLDetailsElement>('details')!;
+    menu.open = true;
+    return menu;
+  };
+  it('son bouton est nommé et ses gestes sous lui', () => {
+    document.body.innerHTML = menuDeGestes('Fichiers', plaque('Importer', ''));
+    expect([document.querySelector('summary')!.getAttribute('aria-label'), document.querySelectorAll('details > .cadre .plaque').length]).toEqual(['Fichiers', 1]);
+  });
+  it('se ferme au clic dehors et après un geste, qui se joue', () => {
+    const joues: string[] = [];
+    racine.addEventListener('click', (ev) => { const a = (ev.target as Element).closest<HTMLElement>('[data-a]')?.dataset.a; if (a) joues.push(a); });
+    const menu = ouvrir();
+    souris(zone('gauche/corps'), 'click');
+    expect(menu.open).toBe(false);
+    menu.open = true;
+    nomme('imprimer').focus();
+    souris(nomme('imprimer'), 'click');
+    expect([menu.open, joues, document.activeElement]).toEqual([false, ['imprimer'], menu.querySelector('summary')]);
+  });
+  it('se ferme par Échap, le focus à son bouton, sans fermer ce qui est derrière', () => {
+    const menu = ouvrir();
+    const derriere = vi.fn();
+    racine.addEventListener('keydown', derriere);
+    nomme('imprimer').focus();
+    nomme('imprimer').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect([menu.open, document.activeElement, derriere.mock.calls.length]).toEqual([false, menu.querySelector('summary'), 0]);
+  });
+});
+
+describe('les couches d’une page', () => {
+  it('se posent vides, dans leur ordre, cachées au besoin', () => {
+    const { vue, combat } = poserLesCouches(racine, { vue: { classes: 'vue' }, combat: { classes: 'combat', cachee: true } });
+    expect([...racine.children]).toEqual([vue, combat]);
+    expect([vue.hidden, combat.hidden, combat.className]).toEqual([false, true, 'combat']);
+  });
+
+  it('le dialogue prend le focus devant l’écran inerte, le garde redessiné, et le rend à ce qui l’a ouvert', () => {
+    const { vue, dialogues } = poserLesCouches(racine, { vue: { classes: 'vue' }, dialogues: { classes: 'dialogues' } });
+    poserLEcran(vue, atelier({ gauche: plaque('Supprimer', 'data-a="supprimer"') }));
+    nomme('supprimer').focus();
+    const troupe = (n: string) => ({ titre: 'Garder en troupe', fermer: 'data-a="fermer"', corps: champ('Nombre', 'data-a="nombre"', { valeur: n }) });
+    poserLeDialogue(dialogues, troupe('2'), vue);
+    expect([vue.inert, document.activeElement]).toEqual([true, nomme('fermer')]);
+    nomme('nombre').focus();
+    poserLeDialogue(dialogues, troupe('3'), vue);
+    expect([document.activeElement, nomme('nombre').value]).toEqual([nomme('nombre'), '3']);
+    poserLEcran(vue, atelier({ gauche: plaque('Supprimer !', 'data-a="supprimer"') }));
+    poserLeDialogue(dialogues, undefined, vue);
+    expect([vue.inert, dialogues.childElementCount, document.activeElement]).toEqual([false, 0, nomme('supprimer')]);
+  });
+
+  it('fermé alors que ce qui l’a ouvert a disparu, le dialogue rend le focus à l’écran', () => {
+    const { vue, dialogues } = poserLesCouches(racine, { vue: { classes: 'vue' }, dialogues: { classes: 'dialogues' } });
+    poserLEcran(vue, atelier({ gauche: plaque('Supprimer', 'data-a="supprimer"') }));
+    nomme('supprimer').focus();
+    poserLeDialogue(dialogues, { titre: 'Supprimer ?', fermer: 'data-a="fermer"', corps: '' }, vue);
+    poserLEcran(vue, atelier());
+    poserLeDialogue(dialogues, undefined, vue);
+    expect(document.activeElement).toBe(vue);
+  });
+
+  it('l’impression porte une fiche par article', () => {
+    const { impression } = poserLesCouches(racine, { impression: { classes: 'impression' } });
+    expect(poserLImpression(impression, ['<p>Greta</p>', '<p>Nora</p>']).map((a) => a.textContent)).toEqual(['Greta', 'Nora']);
+    expect(impression.querySelectorAll('article.fiche')).toHaveLength(2);
+  });
+});

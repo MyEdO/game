@@ -75,16 +75,16 @@ export function refLueSous<R extends RefASpecialisation>(dataset: 'skills' | 'ta
   return spec === ref.spec ? ref : { ...ref, spec };
 }
 
-/** Les Compétences imprimées `list` d'un profil sous `cat`, chacune lue par `refLueSous` : une spécialisation relue
- *  sous une autre fusionne avec l'instance qu'elle rejoint, à la valeur imprimée la plus haute. Q8 (#6163, 2026-12-07) */
-export function competencesLuesSous(list: readonly SkillRef[], cat: Catalogue): SkillRef[] {
+/** Les Compétences imprimées `list` d'un profil, ou offertes par une espèce, sous `cat`, chacune lue par `refLueSous` : une
+ *  spécialisation relue sous une autre fusionne avec l'instance qu'elle rejoint, à la valeur imprimée la plus haute. Q8 (#6163, 2026-12-07) */
+export function competencesLuesSous<R extends RefASpecialisation & Partial<Pick<SkillRef, 'value'>>>(list: readonly R[], cat: Catalogue): R[] {
   const lues = list.map((ref) => {
     const lue = refLueSous('skills', ref, cat);
     return { ref: lue, relue: lue.spec !== ref.spec };
   });
   const absorbee = ({ ref: d, relue }: (typeof lues)[number], i: number) => lues.some((x, j) => j !== i && (x.relue || relue)
     && x.ref.choix == null && d.choix == null && x.ref.id === d.id && memeSpecialisation(x.ref.spec, d.spec)
-    && (x.ref.value > d.value || (x.ref.value === d.value && j < i)));
+    && ((x.ref.value ?? 0) > (d.value ?? 0) || (x.ref.value === d.value && j < i)));
   return lues.filter((l, i) => !absorbee(l, i)).map((l) => l.ref);
 }
 

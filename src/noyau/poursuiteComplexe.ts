@@ -36,7 +36,6 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { battleRng } from './battleRng';
 import type { CascadeApplier } from './cascade';
 import { etapeDeRecuperation, issueDeLaRecuperation } from './combat/recover';
 import { applyLeafOps, MAIN_RENDUE } from './combatEffects';
@@ -48,7 +47,7 @@ import {
 import type { Get, Set } from './flowTypes';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
-import type { CascadeStep } from './pendings';
+import type { CascadeStep, Cloture, Suite } from './pendings';
 import { progresDeLEtape } from './progresEtendu';
 import {
   CONDUITE_D_ATTELAGE,
@@ -219,7 +218,7 @@ const milieux = (s: JeuLu, p: CampsDePoursuite): readonly string[] => milieuxDeL
 /** Joue `ops` sur `c`, et rend ce qu'elles disent ; un dé qu'elles demandent s'ouvre en étape (`applyLeafOps`). */
 function infliger(get: Get, set: Set, c: Combatant, ops: readonly GameOp[], label?: PlayerText): EntreeDuJournal[] {
   if (!ops.length) return [];
-  const lignes = applyLeafOps(get, set, c, { type: 'ops', ops: [...ops], ...(label ? { label } : {}) }, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: REGLE });
+  const lignes = applyLeafOps(get, set, c, { type: 'ops', ops: [...ops], ...(label ? { label } : {}) }, { idNeuf: get().forgerUnId, auteurId: null, source: REGLE });
   set(touchActors(get()));
   return lignes === MAIN_RENDUE ? [] : lignes;
 }
@@ -659,25 +658,29 @@ const poser = (get: Get, set: Set, rangee: string, position: number, passes: rea
 /** Les étapes à insérer, celles que la porte a montées. */
 const inserer = (...etapes: (BuiltCascadeStep | undefined)[]): BuiltCascadeStep[] => etapes.filter((e) => e !== undefined);
 
-/** Le véhicule du cocher `id` subit la rangée `rangee` avec ses occupants : brisé, il les laisse à pied ; endommagé, il est
- *  tenu au pas. EDOC 07 l.266-286 */
-function briserLeVehicule(get: Get, set: Set, id: string, rangee: string, avant: readonly EntreeDuJournal[]): EntreeDuJournal[] {
+/** Le véhicule du cocher `id` subit la rangée `rangee` avec ses occupants ; ses dés tombés, la poursuite en tient compte
+ *  (`suivreLAttelage`), puis `suite`. EDOC 07 l.266-286 */
+function briserLeVehicule(get: Get, set: Set, id: string, rangee: string, avant: readonly EntreeDuJournal[], suite: Suite) {
+  const bord = [id, ...(laCourse(get).attelage?.passagers ?? [])];
+  const applique = infligerLeProbleme(get, set, rangee, porteurs(get(), laCourse(get), bord.map((x) => ({ id: x }))), avant);
+  return { applique, suite: [{ verbe: 'suivreLAttelage', cocher: id }, ...suite] satisfies Suite };
+}
+
+/** Le véhicule de `cocher`, brisé, laisse ses occupants à pied ; endommagé, il est tenu au pas. EDOC 07 l.266-286 */
+function suivreLAttelage(get: Get, set: Set, { cocher: id }: Extract<Cloture, { verbe: 'suivreLAttelage' }>): void {
   const { passagers = [] } = laCourse(get).attelage ?? {};
-  const bord = [id, ...passagers];
-  const lignes = infligerLeProbleme(get, set, rangee, porteurs(get(), laCourse(get), bord.map((x) => ({ id: x }))), avant);
-  const plan = garanti(get().travelPlan, rangee, 'trajet du véhicule');
+  const plan = garanti(get().travelPlan, id, 'trajet du véhicule');
   const cat = catalogueDu(get());
   finirAPied(get, set);
   if (vehiculeHorsDUsage(plan, cat)) {
     changer(get, set, (p) => {
       const cle = p.fuyards.some((c) => c.id === id) ? 'fuyards' : 'poursuivants';
       return {
-        [cle]: [...p[cle], ...passagers.map((x) => ({ id: x }))], aPied: [...p.aPied, ...bord], attelage: undefined,
+        [cle]: [...p[cle], ...passagers.map((x) => ({ id: x }))], aPied: [...p.aPied, id, ...passagers], attelage: undefined,
         positions: { ...p.positions, ...tableTotale(passagers, () => p.positions[id]) },
       };
     });
   } else if (vehiculeAuPas(plan, cat)) changer(get, set, (p) => ({ auPas: [...p.auPas, id] }));
-  return lignes;
 }
 
 /** La chute que vaut la dernière rangée du tableau de progression : à pied, À Terre ; en selle ou du véhicule, de haut, et un
@@ -863,10 +866,10 @@ export const TABLES = {
       const reprise = aMaitriser ? monoStep({
         ...carte(get, 'courseControle', id, { subie }), id: `${step.id}-reprise`, label: t('step.reprendreControle'), ...testDe(get, h), test: CONDUITE_D_ATTELAGE, difficulty: DIFFICULTE_DE_REPRISE, stake: enjeu(cat),
       }, cat) : undefined;
-      return reprise ? { applique: dites, insert: [reprise] } : { applique: briserLeVehicule(get, set, id, subie, dites) };
+      return reprise ? { applique: dites, insert: [reprise] } : briserLeVehicule(get, set, id, subie, dites, step.meta?.apresSuite ?? []);
     },
     /** EDOC 07 l.284 */
-    courseControle: auTest((get, set, step, r, id) => (r.success ? {} : { applique: briserLeVehicule(get, set, id, String(step.meta?.subie), []) })),
+    courseControle: auTest((get, set, step, r, id) => (r.success ? {} : briserLeVehicule(get, set, id, String(step.meta?.subie), [], step.meta?.apresSuite ?? []))),
     /** AA 10 l.359-361 */
     coursePerception: auTest((get, _set, step, r, id) => {
       const p = laCourse(get);
@@ -1009,6 +1012,7 @@ export const TABLES = {
       return { applique: [entreeDeGeste({ id, nom: nomDe(h) }, { verbe: 'repasserAuPas' })] };
     }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: { suivreLAttelage },
   sequences: {
     [POURSUITE_COMPLEXE]: { manche, clore, ...FIN_DE_POURSUITE, denouer },
   },

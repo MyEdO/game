@@ -27,7 +27,20 @@ import { accesALaVisite, accesDuJoueur, filtrerLesDomaines, nomDeLaFiche, regist
 import { cliquerAuClavier, joue, lieuDesigne, pointsAuCadre } from '../kit/elements';
 import { carte, cartouche } from '../kit/figures';
 import { reconnaitreLesGestes } from '../kit/gestes';
-import { cadre, croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
+import {
+  cadre,
+  croix,
+  esc,
+  gesteEnRond,
+  jauge,
+  plaque,
+  reposerLesRondsDuZoom,
+  rond,
+  rondsDuZoom,
+  type Apercu,
+  type DessinDIcone,
+  type GesteEnRond,
+} from '../kit/kit';
 import { defilerAuPied, ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
 import { piedsDesPions, pointDeLaCompagnie, pointDeLEndroit, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
@@ -57,7 +70,9 @@ export interface EcranDeLaCarte {
   panneaux: readonly PanneauDeLaCarte[];
   appel: { libelle: string; attrs: string; icone: DessinDIcone; fermee: boolean };
   /** le geste qui quitte la carte, au bout des ronds ; absent : aucun. */
-  sortie?: { libelle: string; attrs: string; icone: DessinDIcone };
+  sortie?: GesteEnRond;
+  /** les autres vues que la page offre de ce que la carte montre, à côté du zoom. */
+  vues?: readonly GesteEnRond[];
   avertissement: string | null;
   socle?: string[];
   icones: { fermer: DessinDIcone; zoomAvant: DessinDIcone; zoomArriere: DessinDIcone; centrer: DessinDIcone };
@@ -141,11 +156,10 @@ function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: TeinteDesFactio
     + `<rect class="cadre-de-vue" x="${vx}" y="${vy}" width="${vl}" height="${vh}"/></svg>`;
 }
 
-/** Le geste qui sort du plan de la ville montrée par `monde` (`PlanMisEnPage.ville.sortie`, `data-jeu`) ; rien sur la
+/** Le geste qui sort du plan de la ville montrée par `monde` (`PlanMisEnPage.ville.sortie`, `data-jeu`) ; aucun sur la
  *  carte du monde. MyEdO/game#4277 */
-export const sortirDeLaVille = ({ ville }: Pick<MondeAMontrer, 'ville'>) => (ville
-  ? `<div class="gestes">${plaque(`Sortir ${esc(deElide(ville.nom))}`, joue({ type: ville.sortie.verbe, args: ville.sortie.args }), { taille: 'petite' })}</div>`
-  : '');
+export const sortieDeLaVille = ({ ville }: Pick<MondeAMontrer, 'ville'>): Omit<GesteEnRond, 'icone'> | null =>
+  ville && { libelle: `Sortir ${deElide(ville.nom)}`, attrs: joue({ type: ville.sortie.verbe, args: ville.sortie.args }) };
 /** Le geste qui centre la vue sur le choix du joueur. */
 const centrerLaVue = (m: EcranDeLaCarte) => `<div class="gestes">${plaque('Centrer la vue', 'data-centrer', { icone: m.icones.centrer, taille: 'petite' })}</div>`;
 
@@ -294,6 +308,12 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   const viserLeRegistre = () => hud.querySelector<HTMLElement>('.panneau-de-la-carte :is([data-registre], [data-recherche-domaine])')?.focus();
   /** Les ronds du zoom, à leur place, chacun fermé au cran de sa borne. */
   const zoom = () => rondsDuZoom(m.icones, { rapprocher: vue.niveau < m.monde.niveaux.length - 1, eloigner: vue.niveau > 0 }, place(PLACES_SUR_LA_SURFACE.zoom));
+  /** Les autres vues de la carte, en pile à côté du zoom : celles de la page, et la région d'où sort le plan d'une ville. */
+  const vues = () => {
+    const sortie = sortieDeLaVille(m.monde);
+    const gestes = [...(m.vues ?? []), ...(sortie ? [{ ...sortie, icone: dessinDeLIcone('expedition/cartographie') }] : [])];
+    return gestes.length ? `<div class="vues-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.vues)}>${gestes.map((g) => gesteEnRond(g, 'moyen')).join('')}</div>` : '';
+  };
   const poserLeHud = () => {
     const t = teinte();
     const liste = () => hud.querySelector<HTMLElement>('.panneau-a-gauche > .fond');
@@ -308,12 +328,13 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     }));
     hud.innerHTML = ecran({
       nom: m.titre.nom, classe: 'lieu',
-      cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}${sortirDeLaVille(m.monde)}</div>`
+      cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}</div>`
         + colonneDeGauche()
-        + `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}${m.sortie ? rond(m.sortie.icone, esc(m.sortie.libelle), m.sortie.attrs, 'grand') : ''}</div>`
+        + `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}${m.sortie ? gesteEnRond(m.sortie) : ''}</div>`
         + panneau()
         + cadreA(PLACES_SUR_LA_SURFACE.miniCarte, miniCarte(m, vue, t), { fond: 'bois', classe: 'mini-carte' })
         + zoom()
+        + vues()
         + `<div class="appel-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: !m.appel.fermee, fermee: m.appel.fermee, taille: 'appel' })}</div>`,
       socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
     });

@@ -58,6 +58,7 @@ import type { RestPlaces } from './restFlow';
 import { catalogueDu } from '../engine/catalogueDu';
 import { evalCondition, objetsQuiCouvrent, refusDAcces, type ConditionCtx } from '../engine/flowCore';
 import { trouveDans } from '../engine/milieux';
+import { saisonDuProfil, type SaisonDeMeteo } from '../engine/travelStages';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
@@ -69,10 +70,14 @@ import {
   richesseEcrite,
   tailleEcrite,
   type VueDuRavitaillement,
+  marqueDeLaSorte,
+  marquesActives,
+  tenuALOeuvre,
 } from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { ChefsDuLieu, EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 
 /** Le marché qu'un auteur pose sur un lieu : le profil du moteur sans sa Taille ni sa Richesse, que porte le lieu
  *  (`tailleEcrite`, `richesseEcrite`). */
@@ -159,6 +164,14 @@ export interface MapPlace extends ChampsDAmarrage {
   site?: z.output<typeof mapPlaceSchema>['site'];
   /** Ce que le lieu ajoute à la présence du Guet. DSLF 084 l.13-22 */
   presenceDuGuet?: number;
+  /** Le Guet compté du lieu : sa faction, et combien d'hommes le mettent au complet (`presenceDuGuet`). MyEdO/game#7672 */
+  guet?: z.output<typeof mapPlaceSchema>['guet'];
+  /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas comptés.
+   *  MSRC 13 l.276-282 ; MyEdO/game#7672 */
+  effectif?: EffectifDuLieu;
+  /** Le chef de départ de chaque poste du lieu (`chefDuPoste`, `noyau/garde.ts`) ; absent à un poste : il n'en a jamais.
+   *  MyEdO/game#7672 */
+  chefs?: ChefsDuLieu;
   /** La table du contrôle des cargaisons à l'entrée du lieu (`controleDeCargaison.ts`). Salzenmund 69 l.31 */
   controle?: z.output<typeof mapPlaceSchema>['controle'];
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour (`rapporterLeLieu`). MyEdO/game#7431 */
@@ -602,14 +615,21 @@ function profilDeVoyageOu(carte: WorldMap | null | undefined, ou: OuSurLaCarte, 
 export const profilDeVoyageDeLaRoute = (carte: WorldMap | null | undefined, route: string, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'profilsDeVoyage'> =>
   profilDeVoyageOu(carte, { route }, cat);
 
-/** Le repos laisse-t-il l'Exténué aux membres de la compagnie `compagnie` qui dorment où elle se tient : en route, ou à un
- *  lieu à explorer (`MapPlace.site`), sous un profil de voyage à fatigue tenace. Lustria 83 l.66 */
-export function fatigueTenaceDe(
+/** La saison d'Étape de la route `route` à l'horloge du jeu : celle de son profil de voyage, aux milieux de sa région
+ *  (`saisonDuProfil`, `milieuxDe`). EDOC 08 l.50 ; Lustria 83 l.21 ; LSS 35 l.13 */
+export function saisonDeLaRoute({ worldMap, gameTime }: Pick<EtatDeJeu, 'worldMap' | 'gameTime'>, route: string, cat: Catalogue): SaisonDeMeteo {
+  const milieux = milieuxDe(worldMap, regionDe(worldMap, { route }));
+  return saisonDuProfil(gameTime, profilDeVoyageDeLaRoute(worldMap, route, cat), (m) => trouveDans(milieux, [m], cat), cat);
+}
+
+/** Le profil de voyage où se tient la compagnie `compagnie` : en route, ou à un lieu à explorer (`MapPlace.site`) ; aucun
+ *  ailleurs. Lustria 83 l.66 ; LSS 36 l.9 */
+export function profilDeVoyageIci(
   s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne' | 'worldMap'>, cat: Catalogue, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
-): boolean {
+): EntreeDuDataset<'profilsDeVoyage'> | undefined {
   const ou = ouSeTient(s, compagnie);
-  if (!ou || ('lieu' in ou && !(s.worldMap && placeById(s.worldMap, ou.lieu)?.site))) return false;
-  return !!profilDeVoyageOu(s.worldMap, ou, cat).fatigueTenace;
+  if (!ou || ('lieu' in ou && !(s.worldMap && placeById(s.worldMap, ou.lieu)?.site))) return undefined;
+  return profilDeVoyageOu(s.worldMap, ou, cat);
 }
 
 /** La route `route` se marche-t-elle sans Étape (`MapRoute.etapes` à 0) : ni Météo, ni Activité, ni Rencontre d'Étape. */
@@ -629,6 +649,12 @@ export function merChaudeSurLaRoute(carte: WorldMap | null | undefined, route: s
  *  VDM 12 l.147 ; MSRC 04 l.17 */
 export function milieuxDe(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): readonly string[] {
   return lignee(carte, region).find((r) => r.milieux !== undefined)?.milieux ?? [];
+}
+
+/** La valeur des rencontres de la région `region` : celle de la région la plus interne de sa lignée qui en déclare,
+ *  `undefined` sans. MyEdO/game#7502 */
+export function valeurDesRencontresDe(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): number | undefined {
+  return lignee(carte, region).find((r) => r.valeurDesRencontres !== undefined)?.valeurDesRencontres;
 }
 
 /** `ou` est-il en ville sur la carte `carte` : les milieux de sa région (`regionDe`, `milieuxDe`) sont tous la ville ou
@@ -770,6 +796,27 @@ function offreQuiDeveloppe(place: MapPlace, service: PlaceService, sorte?: Pick<
     : [];
 }
 
+/** L'offre qui met au travail les gens de l'établissement `service` du lieu `place`, faite à qui le tient ou y investit tant
+ *  qu'un d'eux a tiré sa Conscience professionnelle sans qu'un poste le tienne (`tenuALOeuvre`) ni qu'on le leur ait
+ *  ordonné (`ordre`) : un Test de Commandement, à la Difficulté que fixe leur table, quoi qu'ils aient tiré. AA 09 l.467 */
+function offreQuiMetAuTravail(place: MapPlace, service: PlaceService, cat: Catalogue): Offre[] {
+  const libres = marquesActives(service).some((m) => m.conscience !== undefined && marqueDeLaSorte(service.kind.id, m.id, cat)?.poste?.conscience && !tenuALOeuvre(service, m.id, cat));
+  if (!libres || service.ordre || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return [];
+  const difficulty = findEffectTableById(CONSCIENCE_PROFESSIONNELLE, cat).entries.flatMap((r) => r.conscience?.bacle?.ordre ?? [])[0];
+  return difficulty
+    ? [{
+      id: OFFRE_QUI_MET_AU_TRAVAIL, temps: { minutes: 60 },
+      flow: {
+        kind: 'test', test: { skill: { id: 'commandement' }, difficulty },
+        reussite: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'mettreAuTravail', etablissement: { lieu: { id: place.id }, etablissement: { id: service.id } } }] } },
+        echec: { kind: 'sequence', etapes: [] },
+      },
+      when: { kind: 'any', of: [{ kind: 'etablissements', sortes: [service.kind.id], min: 1, duHeros: true }, { kind: 'gereUneEntreprise', sorte: { id: service.kind.id } }] },
+      refus: { texte: t('usable.mettre-au-travail.refus') },
+    }]
+    : [];
+}
+
 /** Le niveau suivant de l'établissement `service` parmi les `niveaux` de sa sorte ; `undefined` : il est au plus haut, ou
  *  sa sorte ne se développe pas. */
 export const niveauQuiSuit = (service: Pick<PlaceService, 'niveau'>, niveaux: readonly NiveauDEtablissement[] | undefined): NiveauDEtablissement | undefined =>
@@ -777,6 +824,8 @@ export const niveauQuiSuit = (service: Pick<PlaceService, 'niveau'>, niveaux: re
 
 /** L'offre qui développe un établissement (`offreQuiDeveloppe`). */
 export const OFFRE_QUI_DEVELOPPE = 'developper';
+/** L'offre qui met les gens d'un établissement au travail (`offreQuiMetAuTravail`). */
+export const OFFRE_QUI_MET_AU_TRAVAIL = 'mettre-au-travail';
 
 /**
  * API UNIQUE des SERVICES d'un lieu (#343) : compose en UNE liste le port (`place.port`), le marché
@@ -812,7 +861,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       hostLine: def?.hostLine,
       backdrop: def?.backdrop?.id,
       merchantArchetype: def?.merchantArchetype?.id,
-      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
+      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...offreQuiMetAuTravail(place, s, cat), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
@@ -991,7 +1040,9 @@ import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Identité de campagne pour la bibliothèque (#766) — PLATE à la racine du document depuis #1467

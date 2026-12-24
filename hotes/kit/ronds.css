@@ -60,6 +60,8 @@
 /* régler une quantité */
 .moins-plus{display:flex;align-items:center;gap:6px}
 .moins-plus .bouton-rond{box-shadow:0 1px 3px var(--ombre),0 0 0 1px var(--contour)}
+.moins-plus:has(>.bouton-rond.petit)>.chiffres{min-width:26px;text-align:center}
+@media (max-width:899px){.moins-plus>.bouton-rond.petit{width:40px;height:40px}}
 /* rapprocher et éloigner */
 .ronds-du-zoom{display:flex;flex-direction:column;align-items:center;gap:8px}
 /* le bouton rond : menu, petit, moyen, grand, maitre ; repos, survol, armé, fermé */
@@ -73,7 +75,7 @@
 .bouton-rond b{font-family:"Grenze Gotisch";font-weight:600;font-size:18px;color:var(--ivoire)}
 .bouton-rond:is(.survol,:hover:enabled),:is(.outil,.retour,.ouvrir):hover:enabled>.bouton-rond{box-shadow:0 4px 8px var(--ombre-forte),0 0 0 1px var(--contour),0 0 8px var(--halo)}
 .bouton-rond.arme{color:var(--encre);box-shadow:0 0 0 1px var(--contour),0 0 14px var(--halo-vif)}
-.bouton-rond.arme>div{background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 55%,var(--or-sombre))}
+.bouton-rond.arme>div{background:linear-gradient(180deg,var(--dorure-eclat),var(--dorure) 55%,var(--dorure-sombre))}
 .bouton-rond.ferme{color:var(--eteint);box-shadow:0 3px 6px var(--ombre),0 0 0 1px var(--noir)}
 .bouton-rond.ferme>div{background:radial-gradient(circle at 40% 30%,var(--fer-mat),var(--fer-sombre) 70%)}
 /* le bouton rond et les gestes qui le portent sont des `<button>`, sans bord ni police propres ; la règle d'une classe les

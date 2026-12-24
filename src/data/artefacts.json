@@ -86,13 +86,14 @@
       "page": 51,
       "note": "ADE II 04 l.31"
     },
+    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. La rareté qui fixe la Difficulté du Métier (ADE II 04 l.94) est celle du parchemin vierge, Commune (LDB 68 l.20). Un Sort de NI 0 compte pour un NI de 1 : son support et son travail ne sont pas gratuits.",
     "cout": {
       "base": "ni",
-      "facteur": 10
+      "facteur": 10,
+      "niMin": 1
     },
     "semaines": 1,
-    "availability": "commune",
-    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. La rareté qui fixe la Difficulté du Métier (ADE II 04 l.94) est celle du parchemin vierge, Commune (LDB 68 l.20)."
+    "availability": "commune"
   },
   {
     "id": "baguette",
@@ -103,14 +104,14 @@
       "page": 51,
       "note": "ADE II 04 l.32"
     },
+    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. Aucune baguette ne porte de Sort (ADE II 04 l.448-452), quand son coût en multiplie le NI (l.32) : le NI compté est 5, la moyenne du Tableau des parchemins (l.404-416). Une baguette est un bâton court (l.442) : la rareté qui fixe la Difficulté du Métier (l.94) est celle du bâton de combat, Commune (LDB 62 l.23).",
     "cout": {
       "base": "ni",
       "facteur": 50,
       "ni": 5
     },
     "semaines": 3,
-    "availability": "commune",
-    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. Aucune baguette ne porte de Sort (ADE II 04 l.448-452), quand son coût en multiplie le NI (l.32) : le NI compté est 5, la moyenne du Tableau des parchemins (l.404-416). Une baguette est un bâton court (l.442) : la rareté qui fixe la Difficulté du Métier (l.94) est celle du bâton de combat, Commune (LDB 62 l.23)."
+    "availability": "commune"
   },
   {
     "id": "baton",
@@ -121,9 +122,9 @@
       "page": 51,
       "note": "ADE II 04 l.33"
     },
+    "maison": "Le livre n’imprime aucun coût (ADE II 04 l.33) : celui de l’objet, 15 CO (VDM 12 l.42). La rareté qui fixe la Difficulté du Métier (ADE II 04 l.94) est celle du bâton de combat, Commune (LDB 62 l.23), sauf si l’édition en imprime une au bâton enchanté.",
     "semaines": 4,
-    "availability": "commune",
-    "maison": "Le livre n’imprime aucun coût (ADE II 04 l.33) : celui de l’objet, 15 CO (VDM 12 l.42). La rareté qui fixe la Difficulté du Métier (ADE II 04 l.94) est celle du bâton de combat, Commune (LDB 62 l.23), sauf si l’édition en imprime une au bâton enchanté."
+    "availability": "commune"
   },
   {
     "id": "anneau",
@@ -134,14 +135,15 @@
       "page": 51,
       "note": "ADE II 04 l.34"
     },
+    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. Un anneau sans Sort (ADE II 04 l.466, l.468) compte pour un NI de 5, la moyenne du Tableau des parchemins (l.404-416). La rareté qui fixe la Difficulté du Métier (l.94) est celle des Bijoux, Commune (LDB 65 l.10). Un Sort de NI 0 compte pour un NI de 1 : son support et son travail ne sont pas gratuits.",
     "cout": {
       "base": "ni",
       "facteur": 200,
-      "ni": 5
+      "ni": 5,
+      "niMin": 1
     },
     "semaines": 4,
-    "availability": "commune",
-    "maison": "Le livre ne dit pas la monnaie du coût : il se compte en couronnes, comme celui des armes. Un anneau sans Sort (ADE II 04 l.466, l.468) compte pour un NI de 5, la moyenne du Tableau des parchemins (l.404-416). La rareté qui fixe la Difficulté du Métier (l.94) est celle des Bijoux, Commune (LDB 65 l.10)."
+    "availability": "commune"
   },
   {
     "id": "talisman",
@@ -152,9 +154,14 @@
       "page": 51,
       "note": "ADE II 04 l.35"
     },
+    "maison": "Le livre n’imprime aucun coût et le dit « forcément très élevé » (ADE II 04 l.35, l.71) : celui de l’anneau, le plus cher du Tableau (l.34), à 1 000 CO. La rareté qui fixe la Difficulté du Métier (l.94) est celle de l’Amulette, Commune (LDB 65 l.9).",
+    "cout": {
+      "base": "ni",
+      "facteur": 200,
+      "ni": 5
+    },
     "semaines": 8,
-    "availability": "commune",
-    "maison": "Le livre n’imprime aucun coût (ADE II 04 l.35) : la création ne demande que ses matériaux, au plus bas prix. La rareté qui fixe la Difficulté du Métier (l.94) est celle de l’Amulette, Commune (LDB 65 l.9)."
+    "availability": "commune"
   },
   {
     "id": "objet-insolite",
@@ -164,6 +171,14 @@
       "book": "archives-de-l-empire-2",
       "page": 51,
       "note": "ADE II 04 l.36"
-    }
+    },
+    "maison": "Le livre n’imprime ni coût ni délai et dit le prix « forcément très élevé » (ADE II 04 l.36, l.71) : le coût de l’anneau, le plus cher du Tableau (l.34), à 1 000 CO, et le délai du talisman (l.35), 8 semaines. « Plus rares » que les autres artefacts (l.490), ils sont Rares pour la Difficulté du Métier (l.94).",
+    "cout": {
+      "base": "ni",
+      "facteur": 200,
+      "ni": 5
+    },
+    "semaines": 8,
+    "availability": "rare"
   }
 ]

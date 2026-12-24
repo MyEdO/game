@@ -26,7 +26,6 @@ import {
   weatherPowderUseless,
   weatherRanges,
   weatherRangedUseless,
-  weatherResistanceTest,
   weatherVisibiliteM,
   temperatureDef,
   weatherAttackLine,
@@ -208,7 +207,7 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () =>
     expect(weatherAttackLine('pluie', 'distance', cat)).toMatchObject({ value: -10 });
     expect(weatherPowderUseless('pluie', cat)).toBe(false);
     expect(weatherMovementWalkOnly('pluie', cat)).toBe(false);
-    expect(weatherResistanceTest('pluie', cat)).toBeUndefined();
+    expect(weatherCondition('pluie', cat).epreuve).toBeUndefined();
   });
   it('Pluie diluvienne : visibilité ~0, tir -20, poudre morte, Tests physiques -10, éclairs Nerveux', () => {
     const cat = catalogueDuProcessus();
@@ -226,16 +225,16 @@ describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () =>
     const cat = catalogueDuProcessus();
     expect(weatherVisibiliteM('neige', cat)).toBe(45);
     expect(weatherMovementWalkOnly('neige', cat)).toBe(true);
-    expect(weatherResistanceTest('neige', cat)).toMatchObject({ difficulty: 'accessible', onFail: 'extenue' });
-    expect(weatherResistanceTest('neige', cat)?.enjeu).toContain('Résistance Accessible (+20)'); // enjeu verbatim EDOC 8 l.86
+    expect(weatherCondition('neige', cat).epreuve).toMatchObject({ kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible', chacun: 'pourSoi' }, echec: { effet: { ops: [{ op: 'condition', id: { id: 'extenue' } }] } } });
+    expect(weatherCondition('neige', cat).enjeu).toContain('Résistance Accessible (+20)'); // enjeu verbatim EDOC 8 l.86
   });
   it('Blizzard : visibilité ~0, tir inutile, marche seule, Résistance Intermédiaire ou Exténué', () => {
     const cat = catalogueDuProcessus();
     expect(weatherVisibiliteM('blizzard', cat)).toBeLessThan(weatherVisibiliteM('neige', cat)!);
     expect(weatherRangedUseless('blizzard', cat)).toBe(true);
     expect(weatherMovementWalkOnly('blizzard', cat)).toBe(true);
-    expect(weatherResistanceTest('blizzard', cat)).toMatchObject({ difficulty: 'intermediaire', onFail: 'extenue' });
-    expect(weatherResistanceTest('blizzard', cat)?.enjeu).toContain('Résistance Intermédiaire (+0)'); // enjeu verbatim EDOC 8 l.127
+    expect(weatherCondition('blizzard', cat).epreuve).toMatchObject({ kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', chacun: 'pourSoi' }, echec: { effet: { ops: [{ op: 'condition', id: { id: 'extenue' } }] } } });
+    expect(weatherCondition('blizzard', cat).enjeu).toContain('Résistance Intermédiaire (+0)'); // enjeu verbatim EDOC 8 l.127
   });
   it('Temps sec / beau : aucun effet de combat/mouvement', () => {
     const cat = catalogueDuProcessus();

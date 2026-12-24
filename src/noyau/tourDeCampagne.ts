@@ -28,8 +28,8 @@ import {
   type OuDuFait,
   type RaisonDuRefus,
 } from '../engine/journal';
+import type { Abattu } from '../engine/abattus';
 import type { IssueDuGroupe } from '../engine/combat';
-import { saisonDuProfil } from '../engine/travelStages';
 import type { Possession } from '../engine/possession';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { SaveGame } from './persistance/save';
@@ -42,7 +42,7 @@ import { aCourtDeVivres, vivresAssuresParmi } from '../engine/provisions';
 import { attitudeEnvers, cranEntre, lieuDeLaFaction, memeTenant, noeudDe, noeudsDuLieu, tenantDe } from '../engine/factions';
 import { attitudeSchema, type Attitude } from '../data/schemas/grammaire/faction';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
-import { activitesDEtape, activityById, travelActivitySpec, type ActivityDef } from '../engine/activities';
+import { activitesDeVoyage, activityById, travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { maxBy } from '../engine/pick';
 import {
   ciblesDuGrief,
@@ -68,6 +68,7 @@ import {
   enLice,
   estUnLieuDeSaFaction,
   herosDeLaReserve,
+  hommesDebout,
   logesQuiRestent,
   membresDebout,
   videeParLaMort,
@@ -86,6 +87,7 @@ import {
   profilDeVoyageDeLaRoute,
   routesConnues,
   routesFrom,
+  saisonDeLaRoute,
   type MapRoute,
   designeLaRoute,
   designeLeLieu,
@@ -152,6 +154,7 @@ import { issueOpposee, jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
 import { refusDuMarche } from './landMarketFlow';
 import { lieuxDuNegoce, negocier, type FraisDeRoute } from './negoceDesCompagnies';
+import { laisserLesSedentaires } from './gages';
 import { contratsOuverts, lieuxDeLObjet, lieuxDesContrats, offresDesObjets } from './lieuFlow';
 import { emplettesDesPreparatifs, faireLesEmplettes, faireReparer } from './achatsALEtal';
 import { preparatifsDuTrajet, type Preparatif } from './preparatifs';
@@ -170,7 +173,7 @@ import { partagerLesSacs } from './partageDesSacs';
 import { besoinsDuConvoi, cargaisonDe, livraisonDe, placeDansLesSacs } from './convoi';
 import { creerLaCompagnie, laisserPartirLeHeros, objectifsEnCours, poserLOffrande, sorteDe, type OptionsDeCreationDeCompagnie } from './partyFlow';
 import { engagerLEffectifDeDepart, recompenserLaCompagnie } from './piloteDesCompagnies';
-import { delitsDe, impunite, lieuxAPatrouiller, jugerLeTour } from './justiceDuTour';
+import { delitsDe, delitsRecents, impunite, lieuxAPatrouiller, jugerLeTour } from './justiceDuTour';
 import { appliquerLesOpsDuTour, jouerLesOpsDuTour } from './opsDuTour';
 import { remettreALaCompagnie, reprendreLesDetenus, tableauLePlusProche } from './justiceFlow';
 import { chasserLeTour, jugerLaChasse, jugerLaTraque, remplirAuCombat } from './chasse';
@@ -189,24 +192,44 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { fluxDerive, makeRNG, tirerUn } from '../engine/dice';
 import { cleDuNoeud, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
-import { forceLEnceinte, machinesDe } from './monde/machinesDeSiege';
+import { forceLEnceinte, machinesDe, puissanceDesMachines } from './monde/machinesDeSiege';
+import { nombreDHommes, presenceDuGuet, troupesDe } from '../engine/effectifs';
+import {
+  comblerait,
+  engagerAuPlateau,
+  gardeDuLieu,
+  hommesAMobiliser,
+  hommesEnNombre,
+  mettreSurPied,
+  perdreDesHommes,
+  peutRejoindreSonLieu,
+  redeployerLesGuets,
+  rejoindreSonLieu,
+  rendreLaGarde,
+  rentrerAuLieu,
+  viderLePoste,
+} from './garde';
+import { pourvoirLesPostes, remplacerLesMorts } from './chefsDePoste';
+import { lignesDeLaSolde, retenirLaTroupe, solderLesTroupes } from './soldeDesTroupes';
 import { ajouterLaPossession } from './possessionsFlow';
 import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type IssueDeLaBataille } from '../engine/massBattle';
 import { buildActorView } from '../engine/actorView';
+import type { ActorView } from '../engine/flowCore';
 import { corruptionGain } from '../engine/corruption';
 import { fateSaveOrDie } from '../engine/fortune';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
-import { entreeDe, entreeOfferteDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
+import { placeDeLAdversaire, sceneAuxAdversaires } from './bandeDeRencontre';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 
-/** L'ordre d'une compagnie pour un tour : tenir son lieu, occupée par une offre qui prend le tour (`occupee`) ou libre d'en recevoir un autre, y travailler (`seMettreAuTravail`), guetter de ce lieu les voyageurs de la route `route` (`embuscadesDuTour`, DSLF 099 l.7), ou voyager par la route
+/** L'ordre d'une compagnie pour un tour : tenir son lieu, occupée par une offre qui prend le tour (`occupee`) ou libre d'en recevoir un autre, y travailler (`seMettreAuTravail`), en rejoindre les hommes et s'y dissoudre (`rejoindreSonLieu`, MyEdO/game#7672), guetter de ce lieu les voyageurs de la route `route` (`embuscadesDuTour`, DSLF 099 l.7), ou voyager par la route
  *  `route` vers le lieu `vers` au mode `mode`, à `heuresParJour` heures de route par jour (absent : la base de la carte,
  *  `baseHoursPerDay`). LDB 51 l.195 ; LDB 08 l.107 ; plan § 3.17, § 3.18 ; MyEdO/game#7147 ; MyEdO/game#7467 */
-export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'travailler' } | { verbe: 'embusquer'; route: IdDeRoute } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number };
+export type OrdreDeCampagne = { verbe: 'tenir'; occupee?: true } | { verbe: 'travailler' } | { verbe: 'rejoindre' } | { verbe: 'embusquer'; route: IdDeRoute } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number };
 
 /** La marche d'une compagnie, qui survit aux tours jusqu'à son arrivée (`arrivee`, minute de jeu), et l'état de ses
  *  Étapes sous la règle `voyage-etapes` (`EtatDEtape`, MyEdO/game#7127) : son mode (`mode`,
@@ -290,6 +313,7 @@ export const joursDuTour = (s: Pick<Jeu, 'reglageDuTour'> & CatalogueDeLaPartie)
 
 const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
 const TRAVAILLER: OrdreDeCampagne = { verbe: 'travailler' };
+const REJOINDRE: OrdreDeCampagne = { verbe: 'rejoindre' };
 /** L'ordre d'une compagnie dont une offre prend le tour (`offreDEtablissementSchema.prendLeTour`) : elle tient, et n'en
  *  reçoit plus d'autre ce tour. MyEdO/game#7467 */
 export const OCCUPER_LE_TOUR: OrdreDeCampagne = { verbe: 'tenir', occupee: true };
@@ -377,7 +401,7 @@ export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, prof
 
 /** Joue les ops du monde `ops`, sans référent ni héros visé. */
 const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =>
-  void jouerLesOpsDuMonde(get, set, ops, { rng: battleRng(), referent: () => undefined, heros: () => [] });
+  void jouerLesOpsDuMonde(get, set, ops, { referent: () => undefined, heros: () => [] });
 
 /** Pose au lieu `lieu` la compagnie `label` du profil `profil`, ralliée à la faction `faction`, et rend son id : numérotée
  *  quand une autre porte son nom (`numerote`, MyEdO/game#7576), créée sous son profil et selon `o` (`creerLaCompagnie`,
@@ -392,7 +416,7 @@ function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil
   const { compagnies } = get();
   const { id } = compagnies[compagnies.length - 1];
   jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } }, { op: 'changerDeFaction', compagnie: { id }, faction: { id: faction } }]);
-  if (transfuge === undefined) engagerLEffectifDeDepart(get, id, get().profilsDeCompagnie[profil]);
+  if (transfuge === undefined) engagerLEffectifDeDepart(get, set, id, get().profilsDeCompagnie[profil]);
   else remettreALaCompagnie(get, set, transfuge, id);
   const [chef] = effectifDeLaCompagnie(get(), id);
   if (chef) {
@@ -448,13 +472,14 @@ function hostileAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'facti
 
 /** Le lieu `lieu` est-il à prendre pour la faction `faction` : sans tenant (`tenantDe`), ou hostile à elle
  *  (`hostileAuLieu`), et aucune compagnie d'une autre faction avec qui elle ne se bat pas à ce lieu (`seBattent`) ne
- *  s'y tient pour le prendre (`preneusesAuLieu`) ; sans faction, tout lieu l'est. Lu par le but `conquerir`
- *  (`CANDIDATS`) et la prise sans combat (`prendreLesLieuxSansCombat`). MyEdO/game#5958, MyEdO/game#7014,
- *  MyEdO/game#6501, MyEdO/game#7191 */
+ *  s'y tient pour le prendre (`preneusesAuLieu`), ni aucune garde avec qui elle ne se bat pas ne le défend (`gardeDuLieu`) ;
+ *  sans faction, tout lieu l'est. Lu par le but `conquerir` (`CANDIDATS`) et la prise sans combat
+ *  (`prendreLesLieuxSansCombat`). MyEdO/game#5958, MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7191, MyEdO/game#7672 */
 function aPrendre(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean {
   if (faction === undefined) return true;
   const battent = seBattent(s);
-  return (tenantDe(s, { lieu }) === null || hostileAuLieu(s, faction, lieu))
+  const garde = gardeDuLieu(s, lieu);
+  return (tenantDe(s, { lieu }) === null || hostileAuLieu(s, faction, lieu)) && (!garde || battent({ faction }, garde, { lieu }))
     && preneusesAuLieu(s, lieu).every((c) => c.faction === undefined || c.faction === faction || battent({ faction }, c, { lieu }));
 }
 
@@ -533,14 +558,14 @@ function marchesAnnoncees(s: Jeu): Record<IdDeCompagnie, MarcheDuTour | undefine
 const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute): boolean =>
   !route.sea && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
 
-/** Les ordres que la compagnie `compagnie` peut recevoir : tenir, travailler, guetter chaque route ouverte de son lieu qui
+/** Les ordres que la compagnie `compagnie` peut recevoir : tenir, travailler, rejoindre les hommes de son lieu (`peutRejoindreSonLieu`), guetter chaque route ouverte de son lieu qui
  *  se guette (`seGuette`), et voyager par chaque route ouverte de son
  *  lieu (`routesOuvertes`) à chacun de ses modes (`modesDeLaCompagnie`), l'allure absente. */
 function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu === undefined) return [TENIR];
   const routes = routesOuvertes(s, compagnie, lieu);
-  return [TENIR, TRAVAILLER, ...routes.filter((r) => seGuette(s, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...routes.flatMap((r) => modesDeLaCompagnie(s, compagnie, r, lieu)
+  return [TENIR, TRAVAILLER, ...(peutRejoindreSonLieu(s, compagnieParId(s, compagnie)!) ? [REJOINDRE] : []), ...routes.filter((r) => seGuette(s, r)).map((r): OrdreDeCampagne => ({ verbe: 'embusquer', route: r.id })), ...routes.flatMap((r) => modesDeLaCompagnie(s, compagnie, r, lieu)
     .map((mode): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) }, mode })))];
 }
 
@@ -671,12 +696,16 @@ function refusDeResoudreLeTour(s: Jeu): RaisonDuRefus | null {
 export const gesteDeResoudreLeTour = (s: Jeu): GesteFermable =>
   ({ geste: { verbe: 'resoudreLeTour', args: [] }, refus: refusDeResoudreLeTour(s) });
 
-/** La force hostile de chaque lieu pour la compagnie `c` : les membres debout (`membresDebout`) des compagnies en lice
+/** Les hommes hostiles à une compagnie, lieu par lieu : ceux des compagnies, et ceux des gardes (`forcesHostiles`). */
+interface ForcesHostiles { readonly compagnies: ReadonlyMap<IdDeLieu, number>; readonly gardes: ReadonlyMap<IdDeLieu, number> }
+
+/** La force hostile de chaque lieu pour la compagnie `c`. `compagnies` : les membres debout (`membresDebout`) des compagnies en lice
  *  (`enLice`) qui se trouvent à ce lieu, ou y marchent (le bout de la route de leur trajet, `TrajetDuTour.vers`), et qui
  *  s'y battent avec elle (`seBattent`). Un lieu absent n'en a aucune. À un lieu qui en a une s'ajoutent les membres
  *  debout des compagnies en lice qui s'y trouvent ou y marchent, qui ne s'y battent pas avec `c`, et qui se rallient
- *  (`seRallie`) aux compagnies hostiles du lieu contre `c`. PUR. MyEdO/game#5956 ; MyEdO/game#7129 ; MyEdO/game#7191 */
-function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
+ *  (`seRallie`) aux compagnies hostiles du lieu contre `c`. `gardes` : les hommes de chaque lieu dont la garde (`gardeDuLieu`)
+ *  s'y battrait avec elle, qui n'en sortent pas. PUR. MyEdO/game#5956 ; MyEdO/game#7129 ; MyEdO/game#7191 ; MyEdO/game#7672 */
+function forcesHostiles(s: Jeu, c: Compagnie): ForcesHostiles {
   const battent = seBattent(s);
   const { trajets } = s.tourDeCampagne!;
   const lieux = (x: Compagnie) => new Set([x.position?.lieu, trajets[x.id]?.vers.lieu].filter((l): l is IdDeLieu => l !== undefined));
@@ -684,7 +713,7 @@ function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
   const forces = new Map<IdDeLieu, number>();
   const adverses = new Map<IdDeLieu, Compagnie[]>();
   for (const h of enJeu) {
-    const debout = membresDebout(s, h.id).length;
+    const debout = hommesDebout(s, h.id);
     for (const l of lieux(h)) {
       if (!battent(c, h, { lieu: l })) continue;
       forces.set(l, (forces.get(l) ?? 0) + debout);
@@ -694,10 +723,14 @@ function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
   for (const a of enJeu) {
     for (const l of lieux(a)) {
       const auLieu = (x: Compagnie, y: Compagnie) => battent(x, y, { lieu: l });
-      if (adverses.has(l) && !auLieu(c, a) && seRallie(s, auLieu)(a, adverses.get(l)!, [c])) forces.set(l, forces.get(l)! + membresDebout(s, a.id).length);
+      if (adverses.has(l) && !auLieu(c, a) && seRallie(s, auLieu)(a, adverses.get(l)!, [c])) forces.set(l, forces.get(l)! + hommesDebout(s, a.id));
     }
   }
-  return forces;
+  const gardes = new Map((s.worldMap?.places ?? []).flatMap(({ id: lieu }): [IdDeLieu, number][] => {
+    const garde = gardeDuLieu(s, lieu);
+    return garde && battent(c, garde, { lieu }) ? [[lieu, nombreDHommes(garde.effectif)]] : [];
+  }));
+  return { compagnies: forces, gardes };
 }
 
 /** La compagnie `id` porte-t-elle ce que l'offre `offre` du lieu `lieu` lui confie : l'Encombrement donné tient dans ses sacs
@@ -737,19 +770,19 @@ function contratAPrendre(s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu, c: Compag
  *  compagnie hostile, ceux d'un recherché qu'elle chasse (`lieuxDesChasses`), et, pour une faction de justice, ceux d'un délit récent (`lieuxAPatrouiller`) ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`) ; `commercer`, ceux dont un
  *  étal prend de ses prises (`acheteurDesPrises`) ; `servir`, ceux où un contrat l'attend (`lieuxDesContrats`, `contratAPrendre`), ou une
  *  offre qui donne un objet qu'elle cherche (`objetsCherches`, `offresDesObjets`) ;
- *  `sevir`, pour une faction à délits (`factions.delits`), ceux où le Guet se compte (`MapPlace.presenceDuGuet`) ; `detrousser`, son lieu, quand elle y a une route à guetter (`routeAGuetter`) ;
+ *  `sevir`, pour une faction à délits (`factions.delits`), ceux où le Guet veille (`presenceDuGuet`) ; `detrousser`, son lieu, quand elle y a une route à guetter (`routeAGuetter`) ;
  *  `replier`, son foyer, le lieu de la levée d'une réponse (`Compagnie.pilotage.grief`), les lieux de
  *  sa faction (`estUnLieuDeSaFaction`), et, à membres à refaire (`membresARefaire`), ceux où elle sera nourrie
  *  (`nourrieAuLieu`) que ne tient pas un hostile (`tenuParUnHostile`).
  *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7129,
  *  MyEdO/game#7216, MyEdO/game#7224, MyEdO/game#7312 */
-const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieux: readonly IdDeLieu[], forces: ReadonlyMap<IdDeLieu, number>, recours: boolean, tenus: readonly IdDeLieu[]) => IdDeLieu[]> = {
+const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieux: readonly IdDeLieu[], forces: ForcesHostiles, recours: boolean, tenus: readonly IdDeLieu[]) => IdDeLieu[]> = {
   conquerir: (s, c, lieux) => lieux.filter((l) => aPrendre(s, c.faction, l)),
-  defendre: (s, c, lieux, forces, recours, tenus) => lieux.filter((l) => tenus.includes(l) || ((recours || forces.has(l)) && aSaPlaceAuLieu(s, c, l))),
+  defendre: (s, c, lieux, forces, recours, tenus) => lieux.filter((l) => tenus.includes(l) || ((recours || forces.compagnies.has(l)) && aSaPlaceAuLieu(s, c, l))),
   chasser: (s, c, lieux, forces) => {
     const appels = lieuxAPatrouiller(s, c, lieux);
     const chasses = lieuxDesChasses(s, c.id);
-    return lieux.filter((l) => forces.has(l) || appels.has(l) || chasses.includes(l));
+    return lieux.filter((l) => forces.compagnies.has(l) || appels.has(l) || chasses.includes(l));
   },
   explorer: (s, _c, lieux) => lieux.filter((l) => siteAFouiller(s, garanti(placeById(s.worldMap!, l), l, 'lieu candidat'))),
   commercer: (s, c, lieux) => {
@@ -762,7 +795,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
     return lieux.filter((l) => (aContrats.includes(l) && contratAPrendre(s, l, c))
       || (cherches.some((o) => lieuxDeLObjet(s, o).includes(l)) && offresDesObjets(s, l, c.id, cherches).length > 0));
   },
-  sevir: (s, c, lieux) => (delitsDe(s, c) ? lieux.filter((l) => placeById(s.worldMap!, l)?.presenceDuGuet !== undefined) : []),
+  sevir: (s, c, lieux) => (delitsDe(s, c) ? lieux.filter((l) => presenceDuGuet(placeById(s.worldMap!, l)) !== undefined) : []),
   detrousser: (s, c, lieux) => lieux.filter((l) => l === c.position?.lieu && routeAGuetter(s, c) !== undefined),
   replier: (s, c, lieux) => {
     const aRefaire = membresARefaire(s, c.id).length > 0;
@@ -826,16 +859,22 @@ function conduiteDuQuand(s: Jeu, id: IdDeCompagnie, quand: ConditionCondCtx | un
  *  tour. MyEdO/game#7566 ; MyEdO/game#7632 */
 const ASSAILLANTS_PAR_DEFENSEUR = 2;
 
+/** Les compagnies `ids`, de `debout` hommes, ont-elles de quoi forcer une enceinte (`forceLEnceinte`). PUR. */
+const forceLEnceinteDe = (s: Jeu & CatalogueDeLaPartie, ids: readonly IdDeCompagnie[], debout: number): boolean =>
+  forceLEnceinte(machinesDesCompagnies(s, ids), debout, s.catalogue);
+
+/** Les machines de siège des compagnies `ids` (`machinesDe`). PUR. */
+const machinesDesCompagnies = (s: Jeu, ids: readonly IdDeCompagnie[]) => machinesDe(s.possessions, ids.flatMap((id) => effectifDeLaCompagnie(s, id)));
+
 /** Le rapport de forces de la compagnie `c` au lieu `lieu`, dans [0, 1] : ses membres debout (`membresDebout`) sur la
- *  force hostile du lieu (`forcesHostiles`), comptée `ASSAILLANTS_PAR_DEFENSEUR` fois à un lieu clos (`MapPlace.assaut`) où
+ *  force hostile du lieu (`forcesHostiles`), garde comprise, comptée `ASSAILLANTS_PAR_DEFENSEUR` fois à un lieu clos (`MapPlace.assaut`) où
  *  `c` n'a pas sa place (`aSaPlaceAuLieu`) et qu'elle n'a pas de quoi forcer (`forceLEnceinte`), borné à 1 ; 1 sans force
  *  hostile. Valeur maison du tour. PUR. MyEdO/game#5956 ; MyEdO/game#7566 ; MyEdO/game#7632 */
-const rapportDeForces = (s: Jeu & CatalogueDeLaPartie, c: Compagnie, forces: ReadonlyMap<IdDeLieu, number>, lieu: IdDeLieu): number => {
-  const adverse = forces.get(lieu) ?? 0;
+const rapportDeForces = (s: Jeu & CatalogueDeLaPartie, c: Compagnie, forces: ForcesHostiles, lieu: IdDeLieu): number => {
+  const adverse = (forces.compagnies.get(lieu) ?? 0) + (forces.gardes.get(lieu) ?? 0);
   if (adverse === 0) return 1;
-  const debout = membresDebout(s, c.id).length;
-  const clos = placeById(s.worldMap!, lieu)?.assaut !== undefined && !aSaPlaceAuLieu(s, c, lieu)
-    && !forceLEnceinte(machinesDe(s.possessions, effectifDeLaCompagnie(s, c.id)), debout, s.catalogue);
+  const debout = hommesDebout(s, c.id);
+  const clos = placeById(s.worldMap!, lieu)?.assaut !== undefined && !aSaPlaceAuLieu(s, c, lieu) && !forceLEnceinteDe(s, [c.id], debout);
   return Math.min(1, debout / (clos ? adverse * ASSAILLANTS_PAR_DEFENSEUR : adverse));
 };
 
@@ -843,7 +882,7 @@ const rapportDeForces = (s: Jeu & CatalogueDeLaPartie, c: Compagnie, forces: Rea
  *  profil de voyage à l'une de ses saisons propices (`saisonsPropices`), ou n'en compte pas. PUR. Lustria 83 l.21 */
 const enSaison = (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieu: IdDeLieu): boolean => c.position?.lieu === lieu || routesFrom(s.worldMap!, lieu).some((r) => {
   const profil = profilDeVoyageDeLaRoute(s.worldMap, r.id, s.catalogue);
-  return profil.saisonsPropices?.some((id) => id === saisonDuProfil(s.gameTime, profil, s.catalogue).id) ?? true;
+  return profil.saisonsPropices?.some((id) => id === saisonDeLaRoute(s, r.id, s.catalogue).id) ?? true;
 });
 
 /** La valeur d'un lieu candidat pour chaque but : `conquerir` et `chasser`, le rapport de forces (`rapportDeForces`) ;
@@ -851,10 +890,10 @@ const enSaison = (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieu: IdDeLieu): b
  *  `chasser` sans force hostile, 1 au lieu d'un recherché (`lieuxDesChasses`), sinon l'éveil du Guet (`lieuxAPatrouiller`) ; `explorer`, 1 en saison (`enSaison`), 0 sinon ; `commercer`, `servir`, `detrousser` et
  *  `replier`, 1 ; `sevir`, l'impunité du lieu (`impunite`). Valeurs maison du tour.
  *  MyEdO/game#5956, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7129 */
-const VALEURS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, forces: ReadonlyMap<IdDeLieu, number>, lieu: IdDeLieu) => number> = {
+const VALEURS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, forces: ForcesHostiles, lieu: IdDeLieu) => number> = {
   conquerir: rapportDeForces,
-  defendre: (_s, _c, forces, lieu) => (forces.has(lieu) ? 2 : 1),
-  chasser: (s, c, forces, lieu) => (forces.has(lieu) ? rapportDeForces(s, c, forces, lieu) : lieuxDesChasses(s, c.id).includes(lieu) ? 1
+  defendre: (_s, _c, forces, lieu) => (forces.compagnies.has(lieu) ? 2 : 1),
+  chasser: (s, c, forces, lieu) => (forces.compagnies.has(lieu) ? rapportDeForces(s, c, forces, lieu) : lieuxDesChasses(s, c.id).includes(lieu) ? 1
     : garanti(lieuxAPatrouiller(s, c, [lieu]).get(lieu), lieu, 'délit récent du lieu')),
   explorer: (s, c, _forces, lieu) => (enSaison(s, c, lieu) ? 1 : 0),
   commercer: () => 1,
@@ -950,7 +989,7 @@ function postesAPourvoir(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis
   const cat = s.catalogue;
   const aFouiller = motif.but === 'explorer' ? placeById(s.worldMap!, motif.cible.lieu) : undefined;
   const demandees = new Map([
-    ...cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour).flatMap(({ route }) => activitesDEtape(profilDeVoyageDeLaRoute(s.worldMap, route.id, cat), undefined, cat)),
+    ...cheminVers(s, id, depuis, motif.cible.lieu, ordres.heuresParJour).flatMap(({ route }) => activitesDeVoyage([profilDeVoyageDeLaRoute(s.worldMap, route.id, cat)], cat)),
     ...(aFouiller ? activitesDuSite(s, aFouiller) : []),
   ].map((def) => [def.id, def] as const));
   const debout = membresDebout(s, id);
@@ -1043,14 +1082,15 @@ function releveDesVivres(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depart
  *  refaire (`aRefaire`, `membresARefaire`), les poids sont `{ replier: 1 }`, et ses buts (`ordres.buts`) seulement sans
  *  refuge atteint. Vaincue à son lieu (`Compagnie.vaincue`), valeur maison du tour, plan § 3.13 étendu au lieu : son lieu
  *  sort de ses candidats, et elle se replie vers un refuge (`replier`), sinon vers l'abri le plus proche que ne tient pas
- *  un hostile (`tenuParUnHostile`), égalité par id, motif `replier`, sinon selon ses buts. Hors repli, ses buts sont
+ *  un hostile (`tenuParUnHostile`), égalité par id, motif `replier`, sinon selon ses buts. Hors repli, elle n'entre dans aucun lieu dont la garde la surpasse sous
+ *  `ordres.rapportMin`, et ses buts sont
  *  d'abord ceux des conduites de ses objectifs en cours (`objectifsEnCours`), d'auteur, `chasser` au lieu de leur recherché (`lieuxDeLaCible`), ou dérivée de leur Condition
  *  (`conduiteDuQuand`), au poids 1 chacun, les candidats d'un but restreints aux lieux que visent ses objectifs de ce but,
  *  si chacun en vise, ceux que visent ses objectifs au but `defendre` candidats de ce but sans place ni menace
  *  (`CANDIDATS`) ; sans motif de leur part, ceux de son profil
  *  (`ordres.buts`) ; sans motif d'eux non plus, le dernier `recours` de `defendre` à son poids de profil, ses places sans
  *  menace comprises (`CANDIDATS`). Un repli n'entre dans aucun lieu
- *  à compagnie hostile (`forcesHostiles`), ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
+ *  à compagnie hostile (`forcesHostiles`), de compagnie ou de garde, ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
  *  sa cible encore candidate de son but et autre que son lieu, il est son motif. Son expédition visitée
  *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. Levée pour un grief au
@@ -1136,16 +1176,16 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
     const [lieu] = lieux.filter((l) => !tenuParUnHostile(s, c!.faction, l)).sort((a, b) => distance.get(a)! - distance.get(b)!);
     return lieu === undefined ? undefined : { motif: { but: 'replier', cible: { lieu } } };
   };
-  const debout = membresDebout(s, id).length;
+  const debout = hommesDebout(s, id);
   const sousLeSeuil = ordres.seuilDeRepli !== undefined && debout < Math.ceil(profil!.effectif * ordres.seuilDeRepli);
   const aRefaire = membresARefaire(s, id).length > 0;
-  const aLAbri = chemins(new Set(forces.keys()));
-  const partout = chemins();
+  const aLAbri = chemins(new Set([...forces.compagnies.keys(), ...forces.gardes.keys()]));
+  const partout = chemins(new Set([...forces.gardes.keys()].filter((l) => rapportDeForces(s, c!, forces, l) < (ordres.rapportMin ?? 0))));
   const repli = (sousLeSeuil || c!.vaincue || aRefaire || visitee || rentre ? choisir(aLAbri, { replier: 1 }) : undefined) ?? (c!.vaincue || rentre ? abri(aLAbri) : undefined);
   if (!repli && rentre) return tenir();
   const [meilleur, par] = repli ? [repli, aLAbri]
     : [choisir(partout, butsDesObjectifs, visesDesObjectifs) ?? choisir(partout, ordres.buts) ?? choisir(partout, { defendre: ordres.buts.defendre }, undefined, true), partout];
-  if (!meilleur) return tenir();
+  if (!meilleur) return comblerait(s, c!) ? { ordre: REJOINDRE } : tenir();
   const { motif } = meilleur;
   const chemin = { ...par, quittes };
   const vivres = motif.cible.lieu === depart ? releveDesVivres(s, id, depart, chemin) : ravitaillement(s, id, depart, motif, chemin);
@@ -1153,7 +1193,7 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const pas = par.premierPas.get(vivres ?? motif.cible.lieu);
   const { heuresParJour } = ordres;
   if (!pas && motif.but === 'detrousser') return { ordre: { verbe: 'embusquer', route: garanti(routeAGuetter(s, c!), id, 'route à guetter') }, motif };
-  if (!pas) return tenir(motif);
+  if (!pas) return motif.but === 'defendre' && comblerait(s, c!) ? { ordre: REJOINDRE, motif } : tenir(motif);
   return { ordre: { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, mode: modeDeLIA(s, id, pas, depart, heuresParJour, aPied), ...(heuresParJour === undefined ? {} : { heuresParJour }) }, motif };
 }
 
@@ -1220,11 +1260,14 @@ function seRallie(s: Jeu & Partial<CatalogueDeLaPartie>, battent: (a: Compagnie,
 }
 
 /** Les rencontres de lieu du monde `s`, lieu par lieu dans l'ordre de `worldMap.places` : les compagnies présentes en
- *  lice (`enLice`) partagées en deux camps (`campsDe`) de celles qui s'y battent (`seBattent`). PUR. MyEdO/game#7191 */
+ *  lice (`enLice`), et la garde du lieu (`gardeDuLieu`), partagées en deux camps (`campsDe`) de celles qui s'y battent
+ *  (`seBattent`). PUR. MyEdO/game#7191 ; MyEdO/game#7672 */
 export function rencontresDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'>[] {
   const battent = seBattent(s);
   return (s.worldMap?.places ?? []).flatMap((p) => {
-    const camps = campsDe(s, s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c)), (a, b) => battent(a, b, { lieu: p.id }));
+    const presentes = s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c));
+    const garde = presentes.length ? gardeDuLieu(s, p.id) : undefined;
+    const camps = campsDe(s, garde ? [...presentes, garde] : presentes, (a, b) => battent(a, b, { lieu: p.id }));
     return camps ? [{ lieu: { lieu: p.id }, camps }] : [];
   });
 }
@@ -1250,7 +1293,7 @@ function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu: IdDeLi
     if (!camps) return [];
     const arrive = camps.map((camp) => camp.some((id) => arrivees.some((f) => f.compagnie.id === id && f.lieu.id === p.id)));
     if (!arrive[0] && !arrive[1]) return [];
-    const [debout0, debout1] = camps.map((camp) => camp.reduce((n, id) => n + membresDebout(s, id).length, 0));
+    const [debout0, debout1] = camps.map((camp) => camp.reduce((n, id) => n + hommesDebout(s, id), 0));
     const secondInitie = arrive[0] && arrive[1] ? debout1 > debout0 : arrive[1];
     return [{ lieu: p.id, camps: secondInitie ? [camps[1], camps[0]] : camps }];
   });
@@ -1670,9 +1713,14 @@ function revelerEtPartir(get: Get, set: Set): void {
     }
     if (ordre.verbe === 'travailler') seMettreAuTravail(get, set, id);
     else quitterLeTravail(get, set, id);
+    if (ordre.verbe === 'rejoindre') {
+      rejoindreLesHommes(get, set, id);
+      continue;
+    }
     const marche = marcheOrdonnee(s, id, ordre);
     if (ordre.verbe !== 'deplacer' || !marche) continue;
     const { passage, peages, etapes } = marche.devis;
+    laisserLesSedentaires(get, set, { compagnie: id });
     if (passage?.cost) payerLePassage(get, set, id, passage.cost);
     if (peages) payerLesPeages(get, set, peages, { compagnie: id });
     const { mode, arrivee, ...reste } = marcheDuTour(s, ordre, marche);
@@ -1680,7 +1728,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     deplacer(get, set, id, null);
     const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
     const faitDuDepart = journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s.worldMap, ordre.vers.lieu), mode: designeLeMode, arrivee, origine: faitDeLOrdre });
-    const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, marche.route.id, etapes, garanti(marche.devis.plan, marche.route.id, 'plan du trajet ordonné').days);
+    const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, reste.route, etapes, garanti(marche.devis.plan, reste.route, 'plan du trajet ordonné').days);
     avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { ...reste, mode, arrivee, faitDuDepart, ...etat } } }));
     if (motif?.but === 'explorer' && !compagnieParId(get(), id)?.pilotage?.expedition) partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre);
   }
@@ -1816,11 +1864,16 @@ function entrerAuLieu(get: Get, set: Set, id: IdDeCompagnie, vers: RefDeLieu, or
   }) }));
 }
 
-/** Révèle les rencontres `rencontres` du tour : chaque compagnie de leurs camps quitte le travail (`quitterLeTravail`),
+/** Révèle les rencontres `rencontres` du tour : la garde qu'une rencontre de lieu engage est mise sur pied (`mettreSurPied`), en
+ *  fiches contre un joueur (`rencontreAuxDesDuMonde`) si le plateau tient les deux camps (`engagerAuPlateau`) ; chaque compagnie de leurs camps quitte le travail (`quitterLeTravail`),
  *  puis chacune au journal, où elle se tient, à sa minute sur une route, et ses camps, puis toutes en attente (`TourDeCampagne.rencontres`), chacune au rang de son fait (`RencontreDuTour.fait`).
  *  Révélation UNIQUE du pas et de la clôture. */
 function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'> | Omit<Extract<RencontreDuTour, { route: IdDeRoute }>, 'fait'>)[]): void {
-  for (const r of rencontres) for (const id of r.camps.flat()) quitterLeTravail(get, set, id);
+  for (const r of rencontres) {
+    if ('lieu' in r) mettreSurPied(get, set, r.lieu.lieu, r.camps.flat());
+    if (!rencontreAuxDesDuMonde(get(), r.camps.flat())) engagerAuPlateau(get, set, r.camps);
+    for (const id of r.camps.flat()) quitterLeTravail(get, set, id);
+  }
   const s = get();
   const { numero } = s.tourDeCampagne!;
   const revelees = rencontres.map((r) => {
@@ -1849,7 +1902,7 @@ const REGLE_DU_BRAS_DE_FER = { kind: 'regle', id: 'bras-de-fer-en-ville' } as co
 const TESTS_DU_BRAS_DE_FER = ['initier', 'tenir-tete'] as const;
 
 /** Les bras de fer du tour (`brasDeFerDuMonde`) ouverts en une séquence à la porte des jets (`openSequence`), puis ce
- *  que rapporte chaque lieu (`rapporterLeLieu`), dans l'ordre de la carte, les chasses du tour (`chasserLeTour`), sa justice (`jugerLeTour`) et sa clôture
+ *  que rapporte chaque lieu (`rapporterLeLieu`), dans l'ordre de la carte, les chasses du tour (`chasserLeTour`), sa justice (`jugerLeTour`), la solde de ses troupes (`solderLesTroupes`) et sa clôture
  *  (`cloreLeTour`), qui leur sont confiés (`cloturer`), joués tout de suite sans eux : chacun deux étapes
  *  de Test de groupe (`monoStep`), l'initiateur puis l'autre camp, chacun jeté par les membres debout de son camp
  *  (`membresDebout`) au Test nommé de la règle (`testDeRegle`), que l'applier du bras de fer conclut à l'étape du second.
@@ -1872,6 +1925,7 @@ function cloreApresLesBrasDeFer(get: Get, set: Set): void {
     ...(s.worldMap?.places ?? []).flatMap((p) => (p.rapporte ? [{ verbe: 'rapporterLeLieu', lieu: p.id } as const] : [])),
     { verbe: 'chasserLeTour' },
     { verbe: 'jugerLeTour' },
+    { verbe: 'solderLesTroupes' },
     { verbe: 'cloreLeTour' },
   ]);
 }
@@ -1959,14 +2013,41 @@ function aRentre(s: Jeu, c: Compagnie): boolean {
   return grief !== undefined && lieu !== undefined && lieuxDuGrief(s, c) === undefined && (lieu === grief.site || estUnLieuDeSaFaction(s, c, lieu));
 }
 
+/** Retire la compagnie `c` de l'état, son trajet et les possessions de ses membres avec elle ; sa faction sans plus aucune
+ *  compagnie ni levée au réglage (`ReglageDuTour.levees`), chaque lieu dont le tenant la désigne (`tenantDeLaCompagnie`) et qui
+ *  ne compte plus d'homme en armes (`MapPlace.effectif`) perd son tenant ; ses établissements gardent le leur. Ses détenus
+ *  passent à une compagnie de la faction de `heritiere` (`reprendreLesDetenus`). MyEdO/game#7224 ; MyEdO/game#7672 */
+function retirerLaCompagnie(get: Get, set: Set, c: Compagnie, heritiere: Parameters<typeof reprendreLesDetenus>[1]): void {
+  const s = get();
+  const membres = new Set(idsDesMembres(c));
+  const eteinte = c.faction !== undefined && !s.reglageDuTour!.levees?.[c.faction] && !s.compagnies.some((x) => x.id !== c.id && x.faction === c.faction);
+  const liberes = eteinte ? (s.worldMap?.places ?? []).filter((p) => tenantDeLaCompagnie(s, tenantDe(s, { lieu: p.id }), c) && nombreDHommes(p.effectif) === 0).map((p) => [cleDuNoeud({ lieu: p.id }), null]) : [];
+  set((etat: Jeu) => ({
+    compagnies: etat.compagnies.filter((x) => x.id !== c.id), possessions: etat.possessions.filter((p) => !membres.has(p.ownerId)),
+    tenants: { ...etat.tenants, ...Object.fromEntries(liberes) },
+  }));
+  avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, c.id) }));
+  reprendreLesDetenus(set, heritiere);
+}
+
+/** La compagnie `id` rejoint les hommes de son lieu (`rejoindreSonLieu`), fait `garnison-rejointe` au journal, et quitte
+ *  l'état (`retirerLaCompagnie`), son logement clos (`quitterLeLogement`). MyEdO/game#7672 */
+function rejoindreLesHommes(get: Get, set: Set, id: IdDeCompagnie): void {
+  const s = get();
+  const c = compagnieParId(s, id)!;
+  quitterLeLogement(get, set, id);
+  const hommes = rejoindreSonLieu(get, set, c);
+  journaliser(get, { genre: 'garnison-rejointe', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), lieu: designeLeLieu(s.worldMap, c.position!.lieu), hommes });
+  retirerLaCompagnie(get, set, c, c);
+}
+
 /** La dissolution, avant la clôture du tour : chaque compagnie pilotée que la mort a vidée (`videeParLaMort`), ou
  *  née cachée (`LeveeDeFaction.cachee`) sans plus un membre recherché (`Casier.mandats`), ou sans plus un membre et qui ne tient rien (`tientAuMonde`) sous un réglage sans oubli (`ReglageDuTour.oubli`), à un lieu ou en marche, sinon rentrée (`rentree`), sinon que le jeu oublie (`oubliee`), où qu'elle soit, clôt son logement
  *  (`quitterLeLogement`) et sort de l'état, son trajet, son expédition et les possessions de ses membres avec elle. Vidée
  *  par la mort : fait `dissolution` au journal, où elle se tenait (son lieu, ou la route de son trajet), et, en
  *  expédition, fait `expedition-perdue` à l'origine de son départ. Rentrée : fait `reponse-rentree` à son lieu. Oubliée :
- *  fait `oubli`, ses membres vivants et où elle se tenait, sur la carte. Sa faction
- *  sans plus aucune compagnie ni levée au réglage (`ReglageDuTour.levees`), chaque lieu dont le tenant la désigne
- *  (`tenantDeLaCompagnie`) perd son tenant ; ses établissements gardent le leur. Ses détenus passent à une autre compagnie
+ *  fait `oubli`, ses membres vivants et où elle se tenait, sur la carte. Ses
+ *  hommes vivants venus de l'effectif d'un lieu y rentrent (`rentrerAuLieu`), et elle sort de l'état (`retirerLaCompagnie`). Ses détenus passent à une autre compagnie
  *  de sa faction, sans elle, ou d'une compagnie née cachée, quittent le jeu (`reprendreLesDetenus`) ; celle-ci sort sans un fait.
  *  MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7022, MyEdO/game#7129, MyEdO/game#7224, MyEdO/game#7467 */
 function dissoudreLesCompagnies(get: Get, set: Set): void {
@@ -1993,29 +2074,23 @@ function dissoudreLesCompagnies(get: Get, set: Set): void {
       journaliser(get, { genre: 'dissolution', numero, compagnie, ...designeOu(s, ou!) });
       if (expedition) journaliser(get, { genre: 'expedition-perdue', numero, compagnie, site: designeLeLieu(s.worldMap, expedition.site), origine: expedition.fait });
     }
-    const membres = new Set(idsDesMembres(c));
-    const eteinte = c.faction !== undefined && !s.reglageDuTour!.levees?.[c.faction] && !s.compagnies.some((x) => x.id !== id && x.faction === c.faction);
-    const liberes = eteinte ? (s.worldMap?.places ?? []).filter((p) => tenantDeLaCompagnie(s, tenantDe(s, { lieu: p.id }), c)).map((p) => [cleDuNoeud({ lieu: p.id }), null]) : [];
-    set((etat: Jeu) => ({
-      compagnies: etat.compagnies.filter((x) => x.id !== id), possessions: etat.possessions.filter((p) => !membres.has(p.ownerId)),
-      tenants: { ...etat.tenants, ...Object.fromEntries(liberes) },
-    }));
-    avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([x]) => x !== id)) }));
-    reprendreLesDetenus(set, neeCachee ? { id } : c);
+    rentrerAuLieu(get, set, c, trajet?.vers.lieu);
+    retirerLaCompagnie(get, set, c, neeCachee ? { id } : c);
   }
 }
 
 /** Le lieu où la faction `faction` lève une compagnie dans le monde `s` : parmi les lieux de la faction
  *  (`lieuDeLaFaction`) où ne se tient aucune compagnie en lice (`enLice`) avec qui elle s'y bat (`seBattent`), celui où
- *  elle compte le moins de compagnies, égalité par l'ordre de `worldMap.places` ; `undefined` sans tel lieu. PUR.
- *  MyEdO/game#5959, MyEdO/game#6501, MyEdO/game#7191 */
-function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>): IdDeLieu | undefined {
+ *  elle compte le moins de compagnies, égalité par l'ordre de `worldMap.places`, hors d'un lieu dont la garnison n'a pas
+ *  plus de `hommes` hommes à lui donner (`hommesAMobiliser`) ; `undefined` sans tel lieu. PUR.
+ *  MyEdO/game#5959, MyEdO/game#6501, MyEdO/game#7191, MyEdO/game#7672 */
+function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>, hommes: number): IdDeLieu | undefined {
   const monde = { worldMap: s.worldMap, tenants: s.tenants, attitudes: s.attitudes, cat: catalogueDu(s) };
   const battent = seBattent(s);
   let choisi: { lieu: IdDeLieu; siennes: number } | undefined;
   for (const { id: lieu } of s.worldMap?.places ?? []) {
     const presentes = s.compagnies.filter((c) => c.position?.lieu === lieu);
-    if (!lieuDeLaFaction(monde, faction, lieu) || presentes.some((c) => enLice(s, c) && battent({ faction }, c, { lieu }))) continue;
+    if (!lieuDeLaFaction(monde, faction, lieu) || hommesAMobiliser(s, { faction, position: { lieu } }) <= hommes || presentes.some((c) => enLice(s, c) && battent({ faction }, c, { lieu }))) continue;
     const siennes = presentes.filter((c) => c.faction === faction).length;
     if (!choisi || siennes < choisi.siennes) choisi = { lieu, siennes };
   }
@@ -2061,7 +2136,7 @@ function leverDesCompagnies(get: Get, set: Set, { faction, nombre, entour }: Omi
   const s = get();
   const levee = s.reglageDuTour?.levees?.[faction];
   if (nombre <= 0 || !levee || leveeAuPlafond(s, faction)) return;
-  const lieu = levee.cachee ? cachette(s, entour) : lieuDeLaLevee(s, faction);
+  const lieu = levee.cachee ? cachette(s, entour) : lieuDeLaLevee(s, faction, s.profilsDeCompagnie[levee.profil].effectif);
   const deserteur = levee.transfugeDe && transfuge(s, levee.transfugeDe);
   if (lieu === undefined || (levee.transfugeDe && deserteur === undefined)) return;
   const id = poserUneCompagnie(get, set, levee.label, levee.profil, faction, lieu, {}, deserteur);
@@ -2077,7 +2152,7 @@ function leverDesCompagnies(get: Get, set: Set, { faction, nombre, entour }: Omi
  *  au site de sa prise, qui poursuit une compagnie (`ciblesDuGrief` : qui le détient, qui l'a pris), mûr (`reponse-au-pillage-delai` jours après sa prise), dont
  *  aucune compagnie en lice (`enLice`) ne porte l'objet pour grief (`Compagnie.pilotage.grief`) et dont les réponses
  *  (`levees`) restent sous une, plus les relèves (`reponse-au-pillage-releves`) d'une activité à `releve`, fait lever à sa
- *  puissance lésée, au site de la prise (`poserUneCompagnie`), la compagnie que le réglage associe à son activité de
+ *  puissance lésée, au site de la prise (`poserUneCompagnie`) s'il a un homme à lui donner (`hommesAMobiliser`), la compagnie que le réglage associe à son activité de
  *  poursuite (`ReglageDuTour.reponses`), sans richesse de départ (`sansRichesseDeDepart`), qui porte l'objet pour grief,
  *  le site pour foyer ;
  *  une réponse de plus à chaque grief détenu de même poursuite, même site et même détenteur, et le fait `levee`, le grief
@@ -2096,7 +2171,7 @@ function leverLesReponses(get: Get, set: Set): void {
     const releves = def?.poursuite?.releve ? regleActive('reponse-au-pillage-releves', cat) ?? 0 : 0;
     if (!reponse || !def || lese === undefined || site === undefined || !ciblesDuGrief(s, g).length
       || s.gameTime < depuis + dureeEnJours(delai, cat) * MINUTES_PER_DAY || levees >= 1 + releves
-      || s.compagnies.some((c) => c.pilotage?.grief?.objet === uid && enLice(s, c))) continue;
+      || s.compagnies.some((c) => c.pilotage?.grief?.objet === uid && enLice(s, c)) || hommesAMobiliser(s, { faction: lese, position: { lieu: site } }) === 0) continue;
     const id = poserUneCompagnie(get, set, reponse.label, reponse.profil, lese, site, { sansRichesseDeDepart: true });
     const suivis = griefsDuMonde(get()).filter((x) => x.compagnie === g.compagnie && x.grief.poursuite === poursuite && x.grief.site === site);
     set(patchDesGriefs(get(), suivis, (x) => ({ ...x, levees: (x.levees ?? 0) + 1 }), cat));
@@ -2110,12 +2185,15 @@ function leverLesReponses(get: Get, set: Set): void {
 
 /** Étape 6, la clôture du tour : le groupe jugé anéanti s'il n'a plus un engagé vivant (`checkPartyWiped`, avant que ses
  *  morts ne se dissolvent), les compagnies libres datées (`daterLesCompagniesLibres`), celles que la mort a vidées,
- *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), puis les levées échues
+ *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), le Guet porté où l'on sévit (`redeployerLesGuets`), les chefs morts et les hommes morts remplacés (`pourvoirLesPostes`, `remplacerLesMorts`), puis les levées échues
  *  (`leveesEchues`, `leverDesCompagnies`) et le tour suivant (`passerAuTourSuivant`), chacun à la suite du précédent. */
 function cloreLeTour(get: Get, set: Set): void {
   if (get().party.every((h) => h.dead)) checkPartyWiped(get, set);
   daterLesCompagniesLibres(get, set);
   dissoudreLesCompagnies(get, set);
+  redeployerLesGuets(get, set, (lieu) => delitsRecents(get(), lieu));
+  pourvoirLesPostes(get, set);
+  remplacerLesMorts(get, set, get().tourDeCampagne!.debut);
   cloturer(get, set, undefined, [...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
 }
 
@@ -2129,7 +2207,7 @@ function passerAuTourSuivant(get: Get, set: Set): void {
 }
 
 /** Ce qu'une affaire jouée dans sa partie dérivée rend au monde (`rendreLaRencontre`) : où elle se tient et son tour, les
- *  possessions de ses membres et son journal ; pour une rencontre, son issue lue au camp du groupe, les compagnies de ses
+ *  possessions de ses membres, son journal et ceux qu'on y a abattus (`Jeu.abattus`, `Jeu.combatsRapportes`) ; pour une rencontre, son issue lue au camp du groupe, les compagnies de ses
  *  deux camps telles qu'elle les laisse et le groupe engagé (`party`) quand la compagnie du groupe en est, vide sinon
  *  (MyEdO/game#5221) ; pour une visite, ses membres vivants à l'entrée tels qu'elle les laisse (`party`) et le site tel
  *  qu'elle le laisse (`site`, MyEdO/game#7015). */
@@ -2138,6 +2216,8 @@ export type RapportDeRencontre = OuDeLaRencontre & {
   party: Combatant[];
   possessions: Possession[];
   journal: EntreeDuJournal[];
+  abattus: string[];
+  combatsRapportes: Abattu[][];
 } & ({ issue: IssueDuGroupe | 'impasse'; compagnies: Compagnie[]; enfuis: readonly string[] } | { site: EtatDuSite });
 
 /** Les compagnies de l'affaire `r` : celles de ses deux camps, ou la compagnie en visite. */
@@ -2183,7 +2263,7 @@ export function plateauDeLaRencontre(s: Jeu, r: RencontreDuTour): { scene: strin
  *  (`party`) quand elle est d'un camp, sinon vide, sans `party` et hors carte (MyEdO/game#5221, plan du lot B
  *  § « Rencontre du groupe (G3) ») ; pour une rencontre en chemin, ses compagnies toutes sur la route, qui en guette une comprise (`embuscadesDuTour`) ; pour une visite, la compagnie en visite devient celle du groupe, ses membres vivants
  *  le groupe engagé et ses morts sa réserve, la compagnie du groupe du monde vide et hors carte, sans site ouvert
- *  (MyEdO/game#7015) ; les possessions de leurs membres (`membresDe`), son tour réduit à cette affaire, et le tirage du
+ *  (MyEdO/game#7015) ; aucun détenu ni l'effet de son terme (MyEdO/game#7658), les possessions de leurs membres (`membresDe`), son tour réduit à cette affaire, et le tirage du
  *  flux dérivé du tour à son lieu, à sa route et à sa minute, ou à la visite de sa compagnie (`fluxDerive`). PUR. */
 export function partieDeLaRencontre(monde: SaveGame): SaveGame {
   const { data } = monde;
@@ -2207,8 +2287,9 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
     ...monde,
     sceneLabel: nomDuLieuDe(data, rencontre),
     data: {
-      ...data, scene: null, party, journal: [], compagnies, compagnieDuGroupe,
+      ...data, scene: null, party, journal: [], combatsRapportes: [], compagnies, compagnieDuGroupe,
       ...(visite === undefined ? {} : { site: null }),
+      detenus: [], scheduledEffects: data.scheduledEffects.filter((e) => e.detenu === undefined),
       possessions: data.possessions.filter((p) => membres.has(p.ownerId)),
       tourDeCampagne: { ...tour, ordres: deLaRencontre(tour.ordres), trajets: deLaRencontre(tour.trajets), rencontres: [rencontre] },
     },
@@ -2221,9 +2302,9 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
  *  est, les possessions de leurs membres (`membresDe`) et son journal (MyEdO/game#5221) ; d'une visite, sans issue, son
  *  lieu et son tour, le groupe engagé, ses possessions, son journal, et le site tel qu'elle le laisse : ouvert, sinon
  *  connu à son lieu (`siteIci`, `sitesVisites`) (MyEdO/game#7015). PUR. */
-export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party' | 'possessions' | 'journal' | 'site' | 'sitesVisites' | 'worldMap'>, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue']): Extract<RapportDeRencontre, { issue: unknown }>;
-export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party' | 'possessions' | 'journal' | 'site' | 'sitesVisites' | 'worldMap'>): RapportDeRencontre;
-export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party' | 'possessions' | 'journal' | 'site' | 'sitesVisites' | 'worldMap'>, issue?: Extract<RapportDeRencontre, { issue: unknown }>['issue']): RapportDeRencontre {
+export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party' | 'possessions' | 'journal' | 'abattus' | 'combatsRapportes' | 'site' | 'sitesVisites' | 'worldMap'>, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue']): Extract<RapportDeRencontre, { issue: unknown }>;
+export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party' | 'possessions' | 'journal' | 'abattus' | 'combatsRapportes' | 'site' | 'sitesVisites' | 'worldMap'>): RapportDeRencontre;
+export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'party' | 'possessions' | 'journal' | 'abattus' | 'combatsRapportes' | 'site' | 'sitesVisites' | 'worldMap'>, issue?: Extract<RapportDeRencontre, { issue: unknown }>['issue']): RapportDeRencontre {
   const tour = garanti(partie.tourDeCampagne, 'tourDeCampagne', 'tour de la partie dérivée');
   const rencontre = garanti(tour.rencontres[0], tour.numero, 'rencontre de la partie dérivée');
   if (issue === undefined) {
@@ -2233,7 +2314,7 @@ export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compa
     const membres = new Set(partie.party.map((h) => h.id));
     return {
       lieu, numero: tour.numero, site, party: [...partie.party],
-      possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), journal: [...partie.journal],
+      possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), journal: [...partie.journal], abattus: [...partie.abattus], combatsRapportes: [...partie.combatsRapportes],
     };
   }
   const ids = compagniesDe(garanti('visite' in rencontre ? undefined : rencontre, tour.numero, 'rencontre de la partie dérivée'));
@@ -2242,7 +2323,7 @@ export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compa
   return {
     ...ouDeLaRencontre(rencontre), numero: tour.numero, issue, compagnies, enfuis: ('camps' in rencontre ? rencontre.enfuis : undefined) ?? [],
     party: ids.includes(partie.compagnieDuGroupe) ? [...partie.party] : [],
-    possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), journal: [...partie.journal],
+    possessions: partie.possessions.filter((p) => membres.has(p.ownerId)), journal: [...partie.journal], abattus: [...partie.abattus], combatsRapportes: [...partie.combatsRapportes],
   };
 }
 
@@ -2310,19 +2391,21 @@ function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'facti
   jouerAuMonde(get, set, [{ op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } }]);
   const nom = entreeDe('factions', faction, catalogueDu(get()))?.label ?? faction;
   journaliser(get, { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: { id: faction, nom } });
+  if (!ref.etablissement) viderLePoste(get, set, ref.lieu, 'garnison');
   poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));
 }
 
 /** La prise sans combat, valeur maison du tour, plan § 3.12 : chaque lieu, dans l'ordre de `worldMap.places`, dont les
  *  compagnies qui s'y tiennent pour le prendre (`preneusesAuLieu`) sont d'une seule faction, aucun combat en suspens, et
- *  que cette faction peut prendre (`aPrendre`), passe à elle (`passerALaFaction`). MyEdO/game#7014 */
+ *  que cette faction peut prendre (`aPrendre`) et qu'aucune garde ne défend (`gardeDuLieu`), passe à elle
+ *  (`passerALaFaction`). MyEdO/game#7014 ; MyEdO/game#7672 */
 function prendreLesLieuxSansCombat(get: Get, set: Set): void {
   for (const p of get().worldMap?.places ?? []) {
     const s = get();
     const presentes = preneusesAuLieu(s, p.id);
     const factions = new Set(presentes.map((c) => c.faction));
     const [faction] = factions;
-    if (factions.size === 1 && faction !== undefined && aPrendre(s, faction, p.id)) passerALaFaction(get, set, { lieu: p.id }, faction, presentes.map((c) => c.id));
+    if (factions.size === 1 && faction !== undefined && aPrendre(s, faction, p.id) && !gardeDuLieu(s, p.id)) passerALaFaction(get, set, { lieu: p.id }, faction, presentes.map((c) => c.id));
   }
 }
 
@@ -2331,29 +2414,40 @@ const vainqueurEtVaincu = (r: Extract<RencontreDuTour, { camps: unknown }>, issu
   (issue === 'impasse' ? null : issue === 'victoire' ? r.camps : [r.camps[1], r.camps[0]] as const);
 
 /** La prise du lieu `lieu` d'une rencontre par le camp `vainqueur` sur le camp `vaincu` : si son tenant est une faction
- *  du camp vaincu, ou personne, la faction de la première compagnie du camp vainqueur devient son tenant (op
- *  `changerDeTenant`), fait `prise` au journal. Valeur maison du tour, plan § 3.8. */
+ *  du camp vaincu, ou personne, ou si sa garde (`Compagnie.garde`) est vaincue, la faction de la première compagnie du camp
+ *  vainqueur devient son tenant (op `changerDeTenant`), fait `prise` au journal ; rien tant qu'une garde le défend encore
+ *  (`gardeDuLieu`). Valeur maison du tour, plan § 3.8. */
 function prendreLeLieu(get: Get, set: Set, vainqueur: readonly IdDeCompagnie[], vaincu: readonly IdDeCompagnie[], lieu: RefDeLieu): void {
   const s = get();
   const faction = compagnieParId(s, vainqueur[0])?.faction;
   const tenant = tenantDe(s, lieu);
   const tenuParLeVaincu = tenant === null || vaincu.some((id) => {
-    const f = compagnieParId(s, id)?.faction;
-    return f !== undefined && memeTenant(tenant, { faction: { id: f } });
+    const { faction: f, garde } = garanti(compagnieParId(s, id), id, 'compagnie vaincue');
+    return garde || (f !== undefined && memeTenant(tenant, { faction: { id: f } }));
   });
-  if (faction !== undefined && tenuParLeVaincu) passerALaFaction(get, set, lieu, faction, vainqueur);
+  if (faction !== undefined && tenuParLeVaincu && !gardeDuLieu(s, lieu.lieu)) passerALaFaction(get, set, lieu, faction, vainqueur);
 }
 
 /** L'après de la rencontre de lieu `r` à l'issue `issue` : la prise du lieu (`prendreLeLieu`) ; chaque compagnie du camp
  *  vaincu qui garde un membre vivant y est vaincue (`Compagnie.vaincue`), hors de lice (`enLice`), et le quitte à
  *  son premier ordre à membre debout (`ordreDeLIA`), et chaque compagnie du camp vainqueur ne l'est plus ; une impasse ne fait rien de
- *  cela. Valeur maison du tour, plan § 3.13 étendu au lieu. MyEdO/game#6081 */
+ *  cela. Puis la garde du lieu quitte la partie (`rendreLaGarde`), sa garnison chassée au journal (fait `garnison-repliee`).
+ *  Valeur maison du tour, plan § 3.13 étendu au lieu. MyEdO/game#6081 ; MyEdO/game#7672 */
 function apresLaRencontreDeLieu(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unknown }> & { lieu: RefDeLieu }, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue']): void {
   const camps = vainqueurEtVaincu(r, issue);
-  if (!camps) return;
-  const [vainqueur, vaincu] = camps;
-  prendreLeLieu(get, set, vainqueur, vaincu, r.lieu);
-  vaincreAuLieu(get, set, vainqueur, vaincu);
+  if (camps) {
+    const [vainqueur, vaincu] = camps;
+    prendreLeLieu(get, set, vainqueur, vaincu, r.lieu);
+    vaincreAuLieu(get, set, vainqueur, vaincu);
+  }
+  const garde = r.camps.flat().find((id) => compagnieParId(get(), id)?.garde);
+  const chassee = garde === undefined ? undefined : rendreLaGarde(get, set, garde);
+  if (!chassee) return;
+  const { worldMap } = get();
+  journaliser(get, {
+    genre: 'garnison-repliee', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(worldMap, r.lieu.lieu), hommes: chassee.hommes,
+    ...(chassee.refuge === undefined ? {} : { refuge: designeLeLieu(worldMap, chassee.refuge) }),
+  });
 }
 
 /** Chaque compagnie de `vaincu` qui garde un membre vivant vaincue à son lieu (`Compagnie.vaincue`), hors de lice
@@ -2432,10 +2526,11 @@ const REGLE_DE_L_ESCARMOUCHE = { kind: 'regle', id: 'escarmouche-hors-scene' } a
 const ISSUE_DE_LA_BATAILLE = { allie: 'victoire', ennemi: 'defaite', egalite: 'impasse' } as const satisfies Record<IssueDeLaBataille, Extract<RapportDeRencontre, { issue: unknown }>['issue']>;
 
 /** Ce que l'issue de la rencontre `rencontre` lit du monde `s` d'avant elle : ses morts (`mortsDesCompagnies`) et la valeur
- *  de chaque camp (`valeurDeLaBande`). */
+ *  de chaque camp, ses membres (`valeurDeLaBande`) et ses hommes en nombre (`hommesEnNombre`). */
 const avantLaRencontre = (s: Jeu & Partial<CatalogueDeLaPartie>, { camps }: Extract<RencontreDuTour, { camps: unknown }>) => ({
   morts: mortsDesCompagnies(s),
-  valeurs: camps.map((camp) => valeurDeLaBande(camp.flatMap((id) => effectifDeLaCompagnie(s, id)), catalogueDu(s))),
+  valeurs: camps.map((camp) => hommesEnNombre(s, camp, catalogueDu(s)).reduce((px, { homme, nombre }) => px + nombre * valeurDeLaBande([homme], catalogueDu(s)),
+    valeurDeLaBande(camp.flatMap((id) => effectifDeLaCompagnie(s, id)), catalogueDu(s)))),
 });
 
 /** Le palier de victoire du réglage `r` que vaut à un camp de valeur `vainqueur` sa victoire sur un camp de valeur
@@ -2459,7 +2554,7 @@ function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { 
   journaliserLesMorts(get, avant.morts);
   if (gagnant !== null) {
     const palier = palierDeVictoire(get().reglageDuTour!, avant.valeurs[gagnant], avant.valeurs[1 - gagnant]);
-    if (palier) for (const id of rencontre.camps[gagnant]) recompenserLaCompagnie(get, set, id, palier.px);
+    if (palier) for (const id of rencontre.camps[gagnant].filter((c) => !compagnieParId(get(), c)?.garde)) recompenserLaCompagnie(get, set, id, palier.px);
   }
   const camps = vainqueurEtVaincu(rencontre, issue);
   if (camps) {
@@ -2477,36 +2572,171 @@ function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { 
   else ('lieu' in rencontre ? cloreApresLesBrasDeFer : reprendreLeTour)(get, set);
 }
 
+/** Les Rounds de bataille d'un siège. ADE II 08 l.124 */
+const ROUNDS_D_UN_SIEGE = 5;
+
+/** Le camp de la rencontre `r` qui donne l'assaut à l'enceinte de son lieu (`MapPlace.assaut`, `campAssaillant`), 0 ou 1 ;
+ *  `undefined` : ce n'est pas un siège. PUR. */
+function campDuSiege(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): 0 | 1 | undefined {
+  const assaillant = 'lieu' in r && placeById(s.worldMap!, r.lieu.lieu)?.assaut ? campAssaillant(s, r, r.lieu.lieu) : undefined;
+  return assaillant && (assaillant === 'groupe' ? 0 : 1);
+}
+
+/** La Puissance de départ des deux camps de la rencontre `r` (`puissancesDeDepart`), le camp 0 en allié : la vue de leurs
+ *  membres debout et de leurs hommes en nombre, et l'apport de leurs machines de guerre (`puissanceDesMachines`). À un
+ *  siège (`campDuSiege`) que l'assaillant n'a pas de quoi forcer (`forceLEnceinteDe`), chaque défenseur compte
+ *  `ASSAILLANTS_PAR_DEFENSEUR` fois. PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
+function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extract<RencontreDuTour, { camps: unknown }>): ReturnType<typeof puissancesDeDepart> {
+  const cat = catalogueDu(s);
+  const siege = campDuSiege(s, r);
+  const hommes = r.camps.map((camp) => camp.reduce((n, id) => n + hommesDebout(s, id), 0));
+  const tenue = siege !== undefined && !forceLEnceinte(machinesDesCompagnies(s, r.camps[siege]), hommes[siege], cat);
+  const vues = r.camps.map((camp, i) => {
+    const siennes = [
+      ...camp.flatMap((id) => membresDebout(s, id)).map((h) => buildActorView(h, cat)!),
+      ...hommesEnNombre(s, camp, cat).flatMap(({ homme, nombre }) => Array<ActorView>(nombre).fill(buildActorView(homme, cat)!)),
+    ];
+    return tenue && i !== siege ? Array.from({ length: ASSAILLANTS_PAR_DEFENSEUR }, () => siennes).flat() : siennes;
+  });
+  const [allie, ennemi] = r.camps.map((camp, i) => puissanceDesMachines(machinesDesCompagnies(s, camp), hommes[i], siege === i, cat));
+  return puissancesDeDepart(vues[0], vues[1], cat, { allie, ennemi });
+}
+
+/** Les Rounds de bataille de la rencontre `r` : ceux d'un siège (`campDuSiege`), un seul sinon. PUR. ADE II 08 l.124 */
+const roundsDeLaRencontre = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): number => (campDuSiege(s, r) === undefined ? 1 : ROUNDS_D_UN_SIEGE);
+
+/** Les hommes debout de chaque camp de la rencontre `r`. PUR. */
+const hommesParCamp = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): number[] => r.camps.map((camp) => camp.reduce((n, id) => n + hommesDebout(s, id), 0));
+
+/** Les pertes de chaque camp de la rencontre `rencontre`, dont la Puissance passe de `depart` à `finale` : la part perdue lui tue autant
+ *  de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l'autre camp : ses hommes en nombre
+ *  (`perdreDesHommes`, fait `pertes`) et ses membres au prorata, ceux-ci du dernier au premier par le Destin
+ *  (`fateSaveOrDie`, l'op `kill`), sauf ceux que tient un joueur (`tenuParUnHumain`). Rend ce que le Destin a appliqué, écrit
+ *  au journal. Le chef `abattu` à la bataille tombe d'abord, compté parmi les morts de son camp. Valeur maison. MyEdO/game#7672 */
+function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, puissances: readonly { depart: number; finale: number }[], abattu?: Combatant): Applique {
+  const a: Applique = [];
+  const cat = catalogueDu(get());
+  const debout = hommesParCamp(get(), rencontre);
+  const chefMort = abattu !== undefined && !fateSaveOrDie(abattu, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
+  rencontre.camps.forEach((camp, i) => {
+    const membres = camp.flatMap((id) => membresDebout(get(), id));
+    const { depart, finale } = puissances[i];
+    const tues = depart ? Math.min(debout[1 - i], Math.round((debout[i] * (depart - finale)) / depart)) : 0;
+    const autres = Math.max(0, tues - (i === 1 && chefMort ? 1 : 0));
+    const enFiches = debout[i] ? Math.min(membres.length, Math.round((autres * membres.length) / debout[i])) : 0;
+    for (const { compagnie, hommes: perdus } of perdreDesHommes(get, set, camp, autres - enFiches)) {
+      journaliser(get, { genre: 'pertes', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), compagnie), hommes: perdus });
+    }
+    for (const h of membres.slice(membres.length - enFiches).reverse()) if (!tenuParUnHumain(get(), h.id)) fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
+  });
+  set(touchActors(get()));
+  if (a.length) get().ecrireAuJournal(a);
+  return a;
+}
+
+/** Le groupe, tenu par un joueur, prend-il part à la rencontre `r` : sa compagnie est du camp 0, un de ses héros debout. PUR. */
+const leGroupeYPrendPart = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): boolean =>
+  r.camps[0].includes(s.compagnieDuGroupe) && !rencontreAuxDesDuMonde(s, [s.compagnieDuGroupe]) && membresDebout(s, s.compagnieDuGroupe).length > 0;
+
+/** L'id de la rencontre d'une Scène de combat d'une bataille du tour, selon qui elle oppose au groupe (`activities.contre`). */
+const RENCONTRE_CONTRE = { troupe: 'troupe-adverse', chef: 'chef-adverse' } as const;
+
+/** Le chef du camp adverse de la rencontre `r` : le premier debout de ses membres qui commande un poste (`MembreDeLaReserve.chef`),
+ *  sinon le premier debout né d'un profil du bestiaire ; `undefined` : aucun. PUR. ADE II 08 l.225 */
+function chefAdverse(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): { heros: Combatant; profil: string } | undefined {
+  const membres = r.camps[1].flatMap((id) => {
+    const debout = new Set(membresDebout(s, id).map((h) => h.id));
+    return (compagnieParId(s, id)?.reserve ?? []).flatMap(({ heros, chef }) => (heros.creatureId !== undefined && debout.has(heros.id) ? [{ heros, profil: heros.creatureId, chef }] : []));
+  });
+  return membres.find((m) => m.chef) ?? membres[0];
+}
+
+/** Le plateau des Scènes de combat de la rencontre `r` où le groupe joue sa bataille : celui de la rencontre
+ *  (`plateauDeLaRencontre`), où des soldats en nombre du camp adverse, autant que le groupe a de héros debout, et son chef, s'il en a un (`chefAdverse`), tiennent la place
+ *  de l'adversaire (`sceneAuxAdversaires`), chacun sa rencontre ; `undefined` : le groupe n'est dans aucune scène, le camp adverse n'a pas
+ *  d'hommes en nombre, ou ce plateau pas de place pour eux. Valeur maison. ADE II 08 l.137-145, l.225 ; MyEdO/game#7672 */
+function plateauDeLaBataille(s: Jeu & CatalogueDeLaPartie, r: Extract<RencontreDuTour, { camps: unknown }>, id: string): Scene | undefined {
+  const { scene, rencontre } = plateauDeLaRencontre(s, r);
+  const auteur = s.scene ? sceneAuteurDuRegistre(scene) : undefined;
+  const place = auteur?.encounters.filter((e) => e.id === rencontre).map((e) => placeDeLAdversaire(auteur, e))[0];
+  if (!auteur || !place) return undefined;
+  let reste = membresDebout(s, s.compagnieDuGroupe).length;
+  const adversaires = r.camps[1].flatMap((c) => troupesDe(compagnieParId(s, c)?.effectif)).flatMap((troupe) => {
+    const nombre = Math.min(reste, troupe.nombre);
+    reste -= nombre;
+    return nombre ? [{ id: troupe.id, nombre }] : [];
+  });
+  if (!adversaires.length) return undefined;
+  const chef = chefAdverse(s, r);
+  return sceneAuxAdversaires({ ...auteur, id, triggers: [], dialogues: [], startMessage: undefined }, place, [
+    { id: RENCONTRE_CONTRE.troupe, adversaires },
+    ...(chef ? [{ id: RENCONTRE_CONTRE.chef, adversaires: [{ id: chef.profil, nombre: 1 }] }] : []),
+  ], s.catalogue);
+}
+
+/** Ouvre la bataille où le groupe joue la première rencontre en attente, à la Puissance `puissances` de chaque camp : ses Rounds
+ *  (`roundsDeLaRencontre`), ses Scènes, celles de combat contre la troupe adverse et son chef (`plateauDeLaBataille`), la solde de ses troupes (`lignesDeLaSolde`), et sa
+ *  suite, la clôture `suivreLaBataille`. ADE II 08 l.114-124 ; MyEdO/game#7672 */
+function ouvrirLaBataille(get: Get, rencontre: Extract<RencontreDuTour, { camps: unknown }>, puissances: { allie: number; ennemi: number }): void {
+  const s = get();
+  const { morts, valeurs } = avantLaRencontre(s, rencontre);
+  const [nomDesAllies, nomDesEnnemis] = rencontre.camps.map((camp) => listeEt(camp.map((id) => designeLaCompagnie(s, id).nom)));
+  const retour = s.scene?.id;
+  const plateau = plateauDeLaBataille(s, rencontre, s.forgerUnId('scene'));
+  if (plateau) s.entrerDansLaScene(plateau);
+  s.amorcerLaBataille({
+    nomDesAllies, nomDesEnnemis, puissanceAlliee: puissances.allie, puissanceEnnemie: puissances.ennemi, plannedRounds: roundsDeLaRencontre(s, rencontre),
+    ...(plateau ? { sceneEncounters: Object.fromEntries(collectionDuCatalogue('activities', s.catalogue).flatMap(({ id, contre }) =>
+      (contre && plateau.encounters.some((e) => e.id === RENCONTRE_CONTRE[contre]) ? [[id, { id: RENCONTRE_CONTRE[contre] }]] : []))) } : {}),
+  }, { ...(plateau && retour !== undefined ? { retour } : {}), morts: [...morts], valeurs },
+  { allie: lignesDeLaSolde(s, rencontre.camps[0]), ennemi: lignesDeLaSolde(s, rencontre.camps[1]) });
+}
+
+/** Ouvre le Round de bataille `round` de la première rencontre en attente, `puissances` celle de chaque camp : le Test
+ *  spectaculaire de Puissance de chacun, sous la solde de ses troupes (`lignesDeLaSolde`), par la porte des jets (`openSequence`), que
+ *  l'applier de l'escarmouche conclut à l'étape du camp 1. ADE II 08 l.56, l.120-124 */
+function ouvrirLeRound(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, round: number, puissances: readonly [number, number]): void {
+  const s = get();
+  const cat = catalogueDu(s);
+  const stake = derivedStake(REGLE_DE_L_ESCARMOUCHE, cat);
+  const steps = ([0, 1] as const).map((camp) => garanti(monoStep({
+    id: `escarmouche-${rencontre.fait}-${round}-${camp}`, kind: 'escarmoucheDeRencontre',
+    label: dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom))), rollLabel: libelleDuTeste({ puissance: true }, cat),
+    difficulty: 'intermediaire', stake, monde: true, ligne: { valeur: puissances[camp], surLaCible: lignesDeLaSolde(s, rencontre.camps[camp]) }, teste: { puissance: true }, meta: { roundDeBataille: round },
+  }, cat), camp, 'Test de Puissance de l’escarmouche'));
+  openSequence(get, set, { title: t('mbf.testSpectaculaire'), purpose: 'test', steps });
+}
+
 /** La première affaire de la file de `get`, aux dés du monde (`rencontreAuxDesDuMonde`) : une visite se joue hors scène
  *  (`visiterLeSite`), retirée, puis la reprise du pas (`reprendreLeTour`), qui confie sa suite à la séquence qu'elle
- *  ouvre ou résume la suivante (MyEdO/game#7015, MyEdO/game#7201) ; une rencontre, sous un réglage qui les résume
- *  (`ReglageDuTour.rencontres`), se résout sans combat : la Puissance de départ de ses deux camps, de la vue de leurs
- *  membres debout (`puissancesDeDepart`), le camp 0 en allié ; l'issue déjà décidée, sans dé, à la plus haute
- *  (`suivreLIssue`) ; sinon un Round, le Test spectaculaire de Puissance de chaque camp à sa Puissance de départ, par la
- *  porte des jets (`openSequence`), que l'applier de l'escarmouche conclut à l'étape du camp 1. Rien sinon.
- *  ADE II 08 l.120-124 ; MyEdO/game#7010 */
+ *  ouvre ou résume la suivante (MyEdO/game#7015, MyEdO/game#7201). Une rencontre, sous un réglage qui les résume
+ *  (`ReglageDuTour.rencontres`), et sous tout réglage, un joueur la tenant ou non, quand un camp a des hommes en nombre
+ *  (`Compagnie.effectif`), se résout sans combat : la Puissance de départ de ses deux camps (`puissancesDeLaRencontre`) ; l'issue
+ *  déjà décidée, sans dé, à la plus haute (`suivreLIssue`) ; sinon la bataille que le groupe y joue s'il a de la Puissance (`leGroupeYPrendPart`,
+ *  `ouvrirLaBataille`), ou, sans lui, son premier Round (`ouvrirLeRound`). Rien sinon.
+ *  ADE II 08 l.120-124 ; MyEdO/game#7010 ; MyEdO/game#7672 */
 function resumerLaRencontre(get: Get, set: Set): void {
   const s = get();
   const rencontre = s.tourDeCampagne!.rencontres[0];
-  if (!rencontre || !rencontreAuxDesDuMonde(s)) return;
+  if (!rencontre) return;
   if ('visite' in rencontre) {
+    if (!rencontreAuxDesDuMonde(s)) return;
     avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
     visiterLeSite(get, set, rencontre.visite);
     return reprendreLeTour(get, set);
   }
-  if (s.reglageDuTour!.rencontres !== 'resumees') return;
-  const cat = catalogueDu(s);
-  const [allies, ennemis] = rencontre.camps.map((camp) => camp.flatMap((id) => membresDebout(s, id)).map((h) => buildActorView(h, cat)!));
-  const puissances = puissancesDeDepart(allies, ennemis, cat);
-  if (puissances.decided) return suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(puissances.allie, puissances.ennemi)], avantLaRencontre(s, rencontre), [], REGLE_DE_L_ESCARMOUCHE);
-  const stake = derivedStake(REGLE_DE_L_ESCARMOUCHE, cat);
-  const steps = ([0, 1] as const).map((camp) => garanti(monoStep({
-    id: `escarmouche-${rencontre.fait}-${camp}`, kind: 'escarmoucheDeRencontre',
-    label: dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom))), rollLabel: libelleDuTeste({ puissance: true }, cat),
-    difficulty: 'intermediaire', stake, monde: true, ligne: { valeur: camp === 0 ? puissances.allie : puissances.ennemi }, teste: { puissance: true },
-  }, cat), camp, 'Test de Puissance de l’escarmouche'));
-  openSequence(get, set, { title: t('mbf.testSpectaculaire'), purpose: 'test', steps });
+  const enNombre = compagniesDe(rencontre).some((id) => nombreDHommes(compagnieParId(s, id)?.effectif) > 0);
+  if (!enNombre && (s.reglageDuTour!.rencontres !== 'resumees' || !rencontreAuxDesDuMonde(s))) return;
+  const { allie, ennemi, decided } = puissancesDeLaRencontre(s, rencontre);
+  if (decided) return suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(allie, ennemi)], avantLaRencontre(s, rencontre), [], REGLE_DE_L_ESCARMOUCHE);
+  if (allie > 0 && leGroupeYPrendPart(s, rencontre)) return ouvrirLaBataille(get, rencontre, { allie, ennemi });
+  ouvrirLeRound(get, set, rencontre, 1, [allie, ennemi]);
 }
+
+/** Les abattus de la partie `s` et du rapport `rapport`, sans doublon, et les combats du rapport à la suite des siens.
+ *  DPG 22 l.53 */
+const avecLesAbattus = (s: Pick<Jeu, 'abattus' | 'combatsRapportes'>, rapport: Pick<RapportDeRencontre, 'abattus' | 'combatsRapportes'>): Pick<Jeu, 'abattus' | 'combatsRapportes'> =>
+  ({ abattus: [...new Set([...s.abattus, ...rapport.abattus])], combatsRapportes: [...s.combatsRapportes, ...rapport.combatsRapportes] });
 
 /** Rend au monde de `get` le rapport `rapport` de sa première affaire en attente, jouée dans sa partie dérivée. D'une
  *  visite (MyEdO/game#7015) : chaque héros de la réserve de sa compagnie remplacé par celui du rapport, à son logement et à
@@ -2514,7 +2744,7 @@ function resumerLaRencontre(get: Get, set: Set): void {
  *  (`marquerLesIdsPortes`), son journal ajouté, ses morts (`journaliserLesMorts`), la fin de la visite au site du rapport
  *  (`finirLaVisite`), la visite retirée, puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand
  *  aucune n'attend plus, la reprise du pas (`reprendreLeTour`). D'une rencontre : la réserve de ses compagnies (jamais
- *  leur position ni leur faction), le groupe engagé (`party`) quand la compagnie du groupe en est, et les possessions de
+ *  leur position ni leur faction), le groupe engagé (`party`) et ses abattus quand la compagnie du groupe en est, et les possessions de
  *  leurs membres (`membresDe`) remplacés, le compteur d'ids avancé, son journal ajouté, puis la suite de son issue
  *  (`suivreLIssue`). Rend le refus (`refusDeRendreLaRencontre`), sans rien écrire ; `null` : le rapport est rendu.
  *  MyEdO/game#5221 */
@@ -2529,6 +2759,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
     set((s: Jeu) => ({
       compagnies: avecLaReserve(s.compagnies, rencontre.visite, (reserve) => reserve.map((m) => ({ ...m, heros: rendus.get(m.heros.id) ?? m.heros }))),
       possessions: [...s.possessions.filter((p) => !rendus.has(p.ownerId)), ...rapport.possessions],
+      ...avecLesAbattus(s, rapport),
     }));
     get().marquerLesIdsPortes(rapport);
     if (rapport.journal.length) get().ecrireAuJournal(rapport.journal);
@@ -2546,7 +2777,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
   const avant = avantLaRencontre(get(), rencontre);
   set((s: Jeu) => ({
     compagnies: s.compagnies.map((c) => (rendues.has(c.id) ? { ...c, reserve: rendues.get(c.id)! } : c)),
-    ...(ids.includes(s.compagnieDuGroupe) ? { party: rapport.party } : {}),
+    ...(ids.includes(s.compagnieDuGroupe) ? { party: rapport.party, ...avecLesAbattus(s, rapport) } : {}),
     possessions: [...s.possessions.filter((p) => !membres.has(p.ownerId)), ...rapport.possessions],
   }));
   get().marquerLesIdsPortes(rapport);
@@ -2576,39 +2807,35 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer', 'traque', 'embuscade', 'opsDuTour'] as const;
+export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer', 'solde', 'traque', 'embuscade', 'opsDuTour'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
     /** Le Test de Puissance d'un camp de la première rencontre en attente, résumée (`resumerLaRencontre`) : à l'étape du
      *  camp 1, avec sa paire, l'étape qui la précède, chaque camp perd 10 + le DR de l'autre, 5 au moins
-     *  (`mightReduction`), de la Puissance de son Test (`base`) ; la part perdue tue autant de ses membres debout, arrondie
-     *  au plus proche, du dernier au premier, par le Destin (`fateSaveOrDie`, l'op `kill`) ; la Puissance restante la
-     *  plus haute l'emporte (`battleOutcome`), puis la suite de l'issue (`suivreLIssue`). ADE II 08 l.120, l.124 ;
-     *  MyEdO/game#7010 */
+     *  (`mightReduction`), de la Puissance de son Test (`base`), et ses hommes avec elle (`subirLesPertes`).
+     *  Où les deux camps gardent de la Puissance et des hommes, le Round suivant
+     *  (`ouvrirLeRound`), jusqu'au dernier (`roundsDeLaRencontre`) ; sinon la Puissance restante la plus haute l'emporte
+     *  (`battleOutcome`), puis la suite de l'issue (`suivreLIssue`). ADE II 08 l.120, l.124 ; MyEdO/game#7010 ; MyEdO/game#7672 */
     escarmoucheDeRencontre: (get, set, step, _hero, ctx) => {
       const rencontre = get().tourDeCampagne!.rencontres[0];
-      if ('visite' in rencontre || step.id !== `escarmouche-${rencontre.fait}-1`) return;
+      const round = garanti(step.meta?.roundDeBataille, step.id, 'Round de l’escarmouche');
+      if ('visite' in rencontre || step.id !== `escarmouche-${rencontre.fait}-${round}-1`) return;
       const paire = ctx.steps[ctx.index - 1];
       const tests = [paire, step].map((etape) => ({
         base: garanti(etape.base, etape.id, 'Puissance du Test de l’escarmouche'),
         dr: garanti(etape.result, etape.id, 'Test de Puissance de l’escarmouche résolu').sl,
       }));
-      const restantes = tests.map(({ base }, camp) => clampMight(base - mightReduction(tests[1 - camp].dr)));
+      const [allie, ennemi] = tests.map(({ base }, camp) => clampMight(base - mightReduction(tests[1 - camp].dr)));
       const avant = avantLaRencontre(get(), rencontre);
-      const a: Applique = [];
-      const cat = catalogueDu(get());
-      rencontre.camps.forEach((camp, i) => {
-        const debout = camp.flatMap((id) => membresDebout(get(), id));
-        const { base } = tests[i];
-        const tues = base ? Math.round((debout.length * (base - restantes[i])) / base) : 0;
-        for (const h of debout.slice(debout.length - tues).reverse()) fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
-      });
-      set(touchActors(get()));
-      if (a.length) get().ecrireAuJournal(a);
-      suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(restantes[0], restantes[1])], avant, [], REGLE_DE_L_ESCARMOUCHE);
-      return a.length ? { applique: a, dejaDites: true } : undefined;
+      const a = subirLesPertes(get, set, rencontre, [{ depart: tests[0].base, finale: allie }, { depart: tests[1].base, finale: ennemi }]);
+      const applique = a.length ? { applique: a, dejaDites: true as const } : undefined;
+      if (round < roundsDeLaRencontre(get(), rencontre) && allie > 0 && ennemi > 0 && hommesParCamp(get(), rencontre).every((n) => n > 0)) {
+        journaliserLesMorts(get, avant.morts);
+        ouvrirLeRound(get, set, rencontre, round + 1, [allie, ennemi]);
+      } else suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(allie, ennemi)], avant, [], REGLE_DE_L_ESCARMOUCHE);
+      return applique;
     },
     /** Le Test d'un camp d'un bras de fer (`cloreApresLesBrasDeFer`) : à l'étape du second camp, avec sa paire, l'étape
      *  du même lieu qui la précède, le Test opposé (`issueOpposee`), l'initiateur à l'attaque ; le camp perdant
@@ -2630,6 +2857,8 @@ export const TABLES = {
       });
       return undefined;
     },
+    /** Le Test qui retient la troupe impayée d'une compagnie (`retenirLaTroupe`). ADE II 08 l.56 ; MyEdO/game#7672 */
+    solde: (get, set, step) => retenirLaTroupe(get, set, step),
     /** Un acte d'une chasse du tour (`chasserLeTour`), son fuyard à un lieu voisin (`fuirAuLieuVoisin`). MyEdO/game#7467 */
     traque: (get, set, step, _hero, ctx) => jugerLaChasse(get, set, step, ctx, (id) => fuirAuLieuVoisin(get, set, id)),
     /** Un acte d'une embuscade du tour (`tomberDansLEmbuscade`), son combat une rencontre sur sa route. MyEdO/game#7467 */
@@ -2642,6 +2871,9 @@ export const TABLES = {
     /** La clôture du tour après ses bras de fer (`cloreApresLesBrasDeFer`) et sa justice (`jugerLeTour`) — verbe de
      *  CLÔTURE (#1508) : tant qu'une séquence attend, elle s'y confie. MyEdO/game#7191 ; MyEdO/game#7420 */
     cloreLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : cloreLeTour(get, set)),
+    /** La solde des troupes du tour (`noyau/soldeDesTroupes.ts`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, elle
+     *  s'y confie. MyEdO/game#7672 */
+    solderLesTroupes: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : solderLesTroupes(get, set, get().tourDeCampagne!.debut)),
     /** Des compagnies à lever, l'une après l'autre — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
     leverDesCompagnies: (get, set, levee) => leverDesCompagnies(get, set, levee),
     /** Le tour suivant après les levées du tour — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
@@ -2660,6 +2892,16 @@ export const TABLES = {
     rapporterLeLieu: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : rapporterLeLieu(get, set, fin.lieu)),
     /** Le pas du tour reprend APRÈS l'entretien de son temps — verbe de CLÔTURE (#1508). */
     reprendreLeTour: (get, set, { morts }) => reprendreLeTour(get, set, new Set(morts)),
+    /** L'issue de la bataille où le groupe a joué la première rencontre en attente (`ouvrirLaBataille`) : le groupe
+     *  rendu à sa scène, les pertes de chaque camp (`subirLesPertes`), puis la suite de son issue (`suivreLIssue`) — verbe de
+     *  CLÔTURE (#1508). ADE II 08 l.124 ; MyEdO/game#7672 */
+    suivreLaBataille: (get, set, { issue, puissances, generalAbattu, retour, morts, valeurs }) => {
+      const rencontre = get().tourDeCampagne!.rencontres[0];
+      if ('visite' in rencontre) return;
+      if (retour !== undefined) get().quitterLaScene(retour);
+      subirLesPertes(get, set, rencontre, [puissances.allie, puissances.ennemi], generalAbattu ? chefAdverse(get(), rencontre)?.heros : undefined);
+      suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[issue], { morts: new Set(morts), valeurs: [...valeurs] }, []);
+    },
     /** La fin d'un trajet du tour après la fin de sa dernière Étape — verbe de CLÔTURE (#1508) : tant qu'une séquence
      *  attend, elle s'y confie, comme `reprendreLeTour`. MyEdO/game#7127 */
     finirLeTrajet: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : finirLeTrajet(get, set, fin.compagnie)),

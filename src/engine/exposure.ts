@@ -147,7 +147,7 @@ export function quitterLAbriDeLEtape(c: Combatant): void {
  *  n'y compte. LDB 18 l.332 ; LDB 61 l.29 */
 export function heaviestPossession(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   return (c.items ?? []).reduce<{ it: ItemInstance; enc: number } | undefined>((best, it) => {
-    const enc = encombrementPorte(it, cat);
+    const enc = encombrementPorte(it, c, cat);
     return enc > 0 && (!best || enc > best.enc) ? { it, enc } : best;
   }, undefined)?.it;
 }

@@ -11,7 +11,11 @@ import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
-import { withBourseMoney } from '../engine/bourse';
+import { bourseBrass, withBourseMoney } from '../engine/bourse';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
+import { poserBattleRng } from './battleRng';
+import { draineCascade } from './cascade.testkit';
 import { ACTIVITIES } from '../data';
 import { learnableSpells } from '../engine/grimoire';
 import { spells } from '../data';
@@ -23,7 +27,6 @@ import type { Favor } from '../engine/favor';
 import type { PsychTrait } from '../engine/psychology';
 import { ciblePsy, identiteDeCiblage } from '../engine/psych/ciblage';
 import { applyOps } from '../engine/ops';
-import { makeRNG } from '../engine/dice';
 import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -37,6 +40,7 @@ const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers:
 /** Une armure qui se dit « inhabituelle » : la donnée le permet à tout objet, la maîtrise ne vise que les armes. */
 const ARMURE_INHABITUELLE = { uid: 'armure-1', trappingId: 'armure-etrange', label: 'Armure étrange', kind: 'armour', qualities: [], enc: 0, equipped: false, requiresMastery: true } as unknown as ItemInstance;
 const COUTEAU_DE_HARALD = { uid: 'arme-1', trappingId: 'couteau-de-harald', label: 'Couteau de Harald', kind: 'melee', qualities: [], enc: 0, equipped: false, requiresMastery: true } as unknown as ItemInstance;
+const FLAMME = 'passer-une-arme-a-la-flamme-eternelle';
 const AMULETTE = { uid: 'art-1', label: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as unknown as ItemInstance;
 
 interface Fiche { items?: ItemInstance[]; psychTraits?: PsychTrait[]; magie?: { talent: string; spec: string; sorts: string[] }; competences?: Combatant['skills'] }
@@ -152,6 +156,33 @@ describe('Catalogue — cible absente ou hors de sa liste', () => {
   });
 });
 
+describe('Catalogue — la Flamme éternelle (ADE II 04 l.291-297)', () => {
+  const HACHE = { ...COUTEAU_DE_HARALD, uid: 'hache', trappingId: 'arme-simple', label: 'Hache', requiresMastery: undefined } as ItemInstance;
+  it('l’arme choisie, et elle seule, reçoit la capacité du dé divisé par deux, pour 1d100 jours ; le temple prend 4 CO et une Activité', () => {
+    const { banc, heroId } = auLieu({ items: [HACHE, { ...HACHE, uid: 'autre' }] }, () => [], 'middenheim');
+    const avant = { bourse: bourseBrass(heros(banc, heroId)), left: banc.getState().interlude!.perHero[heroId].left };
+    poserBattleRng(deDeLaPartie(desEnSuite([16, 82])));
+    pratiquer(banc.getState, heroId, FLAMME, { itemUid: 'hache' });
+    draineCascade(banc.getState);
+    const { gameTime } = banc.getState();
+    const qualites = (uid: string) => heros(banc, heroId).items!.find((i) => i.uid === uid)!.qualities;
+    expect(qualites('hache')).toEqual([{ id: 'robuste-de-ghyran', jusquA: gameTime + 16 * MINUTES_PER_DAY }]);
+    expect(qualites('autre')).toEqual([]);
+    expect(avant.bourse - bourseBrass(heros(banc, heroId))).toBe(960);
+    expect(banc.getState().interlude!.perHero[heroId].left).toBe(avant.left - 1);
+  });
+
+  it('sans arme choisie, sans arme, sur une armure, ou hors de Middenheim : refusée et dite', () => {
+    const { banc, heroId } = auLieu({ items: [HACHE, ARMURE_INHABITUELLE] }, () => [], 'middenheim');
+    expect(refuse(banc, () => pratiquer(banc.getState, heroId, FLAMME))).toEqual({ journal: [], refus: { motif: 'choixAFaire', choix: 'arme' } });
+    expect(refuse(banc, () => pratiquer(banc.getState, heroId, FLAMME, { itemUid: 'armure-1' }))).toEqual({ journal: [], refus: { motif: 'choixFerme' } });
+    banc.setState({ party: banc.getState().party.map((h) => ({ ...h, items: h.items!.filter((i) => i.kind !== 'melee' && i.kind !== 'distance') })) });
+    expect(refuse(banc, () => pratiquer(banc.getState, heroId, FLAMME))).toEqual({ journal: [], refus: { motif: 'sansArme', qui: 'Vétéran' } });
+    const altdorf = auLieu({ items: [HACHE] });
+    expect(refuse(altdorf.banc, () => pratiquer(altdorf.banc.getState, altdorf.heroId, FLAMME, { itemUid: 'hache' })).refus).toBeTruthy();
+  });
+});
+
 describe('Catalogue — réussite sans objet', () => {
   it('Pénitence sans Point de Péché : refusée et dite', () => {
     const { banc, heroId } = auLieu({ competences: [{ id: 'priere', characteristic: 'sociabilite', advances: 5 }] as Combatant['skills'] });
@@ -197,7 +228,7 @@ describe('Convalescence — le Trait psychologique est une cible choisie (ADE II
     pratiquer(banc.getState, heroId, 'convalescence', { traitPsy: 'peur' });
     expect(banc.getState().pendingTest?.actorId, 'témoin : le héros qui pratique jette le Test').toBe(heroId);
     const h = heros(banc, heroId);
-    applyOps(h, [{ op: 'removePsychTrait', psychType: { id: 'peur' } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) }); // la Peur part entre l'ouverture et la confirmation
+    applyOps(h, [{ op: 'removePsychTrait', psychType: { id: 'peur' } }], { auteurId: null, idNeuf: idsDeTest }); // la Peur part entre l'ouverture et la confirmation
     banc.setState((s) => ({ party: [...s.party] }));
     confirmerLeTest(banc, true, 1);
     expect(heros(banc, heroId).psychTraits, 'la Frénésie, non choisie, reste').toEqual([{ type: 'frenesie' }]);

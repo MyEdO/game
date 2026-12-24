@@ -10,7 +10,6 @@ import { heroDuDuel, heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
 import { fireTriggers } from './triggeredEffects';
 import { collectRoundEndTestSteps } from './combat/triggeredTest';
-import { battleRng } from './battleRng';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { TIME_COST } from '../engine/timeCost';
@@ -42,7 +41,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const pions = (c: Combatant | undefined): number => c?.conditions.find((x) => x.id === TEMOIN)?.value ?? 0;
 const marquer = (c: Combatant, n: number): void => {
-  applyOps(c, [{ op: 'condition', id: { id: TEMOIN }, value: n }], { auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+  applyOps(c, [{ op: 'condition', id: { id: TEMOIN }, value: n }], { auteurId: null, idNeuf: banc.getState().forgerUnId });
 };
 
 describe('#6156 — `roundDeCombat` dans l’effet de fin de Round d’un État', () => {
@@ -60,7 +59,7 @@ describe('#6156 — `roundDeCombat` dans l’effet de fin de Round d’un État'
     draineCascade(banc.getState);
     expect(banc.getState().battle?.over, 'prémisse : le combat tourne').toBeNull();
     marquer(H, 3);
-    fireTriggers(banc.getState, H, 'onRoundEnd', { rng: battleRng(), set: banc.setState, deferInteractiveTest: true });
+    fireTriggers(banc.getState, H, 'onRoundEnd', { set: banc.setState, deferInteractiveTest: true });
     const apres = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(pions(apres), 'la branche hors combat ne joue pas').toBe(3);
     expect(collectRoundEndTestSteps(banc.getState, apres), 'le Test gardé s’ouvre en combat').toHaveLength(1);

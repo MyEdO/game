@@ -23,7 +23,7 @@ type Couche = 'halte-feu' | 'halte-toit' | 'lanterne-navire';
 const zones = (couche: Couche, ids: readonly string[] = ['a', 'b'], ...corps: Element[]): Parameters<typeof nuitDuPanneau>[0] => ({
   'fenetre.titre': [ligne('titre', 'La halte')], 'fenetre.etape': [],
   'fenetre.corps': [{ type: 'paysage', id: 'scene/paysage', paysage: [couche] }, ligne('repos/note', 'Prix du repas'), ...corps],
-  'fenetre.gestes': [partir, dormir], 'fenetre.reglages': [], 'groupe.heros': ids.map(heros), 'groupe.gestes': [],
+  'fenetre.gestes': [partir, dormir], 'fenetre.reglages': [], 'groupe.heros': ids.map(heros),
 });
 const montrer = (z: Parameters<typeof nuitDuPanneau>[0], disposition = 'repos', avis = '', tenue: TenueDeLaNuit = {}): HTMLElement => {
   const page = document.createElement('main');
