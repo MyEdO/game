@@ -16,7 +16,7 @@ import { combleHabitable, MARGE_SOUS_TOIT_M } from './bati/combleHabitable';
 import { coteDuPalier, type EscalierDuBati, HAUTEUR_RAMPE, longueurDeLaVis, sortieDe } from './bati/escaliersDuBati';
 import type { PorteDuBati } from './bati/portesDuBati';
 import { ENJAMBEE_M, espaceLibre, PIED_A_PLAT_M, pleinDe } from './batiment/espaceLibre';
-import { bande, boutsDeVolee, passagesDuPlan, type PlanDuBatiment, surLePlancher, type VoleeDuPlan } from './batiment/plan';
+import { bande, boutsDeVolee, HAUTEUR_DE_TETE_M, passagesDuPlan, type PlanDuBatiment, surLePlancher, type VoleeDuPlan } from './batiment/plan';
 import {
   auLargeDe,
   type CorpsPose,
@@ -56,6 +56,10 @@ const MARGE_DES_BORNES_M = 160;
 const PAS_DU_SOL_M = 0.25;
 /** Le côté (m) d'une cellule d'index. */
 const CELLULE_M = 16;
+/** Ce que les piles d'un pont débordent (m) de sa voie. */
+const PILE_M = 2;
+/** Une cote au-dessus de tout ouvrage. */
+const CIEL_M = 1e6;
 /** Ce qu'un corps garde (m) au-delà de son rayon devant une baie. */
 const RECUL_M = 0.24;
 /** Les points du pourtour d'un corps qui jugent du bord d'un ouvrage. */
@@ -120,6 +124,9 @@ function segmentsHeurtes(segments: readonly [Point, Point][], rayonM: number) {
 const boiteDuPlan = ({ planchers, volees }: PlanDuBatiment, marge = 0) =>
   boiteDe([...planchers.flatMap((c) => [c.contour, ...(c.tourelles ?? [])].flat()), ...volees.flatMap((v) => v.troncons.flatMap((t) => t.contour))], marge);
 
+const hauteurSurLOuvrage = (p: Point, { hauteur, rampe: r }: ReturnType<typeof batiDeLaScene>['solsFluviaux'][number]) =>
+  r ? hauteur + (r.hauteur - hauteur) * abscisseSurLeSegment(p, r.de, r.a) : hauteur;
+
 type Socle = ReturnType<typeof socleDeLaScene>;
 /** Ce qui ne dépend ni du corps ni des portes. */
 function socleDeLaScene(scene: Scene, cat: Catalogue) {
@@ -140,11 +147,28 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
     const p = fleuve[i - 1], q = fleuve[i], t = (x - p.x) / (q.x - p.x);
     return y > p.nord + (q.nord - p.nord) * t - marge && y < p.sud + (q.sud - p.sud) * t + marge;
   }
-  function ouvrageSous(p: Point) {
-    let ouvrage: typeof solsFluviaux[number] | undefined;
-    unOuvrage(p, p, (s) => dansLeContour(p, s.contour) && !!(ouvrage = s));
-    return ouvrage;
+  const terreEn = (p: Point) => { const c = enScene(p); return relief ? heightAt(scene, Math.round(c.x), Math.round(c.y)) : 0; };
+  /** La hauteur de l'ouvrage du fleuve sous `p`, le plus proche de la cote `depuis`, le plus bas sans elle. Un corps passe à terre
+   *  sous un tablier plus haut que lui. */
+  function ouvrageSous(p: Point, depuis = -Infinity): number | undefined {
+    let sous: number | undefined;
+    const retenir = (h: number) => { if (sous === undefined || (depuis === -Infinity ? h < sous : Math.abs(h - depuis) < Math.abs(sous - depuis))) sous = h; };
+    unOuvrage(p, p, (s) => {
+      if (dansLeContour(p, s.contour)) retenir(hauteurSurLOuvrage(p, s));
+      return false;
+    });
+    return sous;
   }
+  /** La cote du tablier où tient un pied à la cote `h`, si l'on passe dessous. */
+  function tablierAu(p: Point, h: number): number | undefined {
+    const ouvrage = ouvrageSous(p, h);
+    return ouvrage !== undefined && Math.abs(ouvrage - h) <= ENJAMBEE_M && ouvrage - terreEn(p) >= HAUTEUR_DE_TETE_M ? ouvrage : undefined;
+  }
+  /** Le plus haut ouvrage au-dessus d'une terre où l'on passe : le premier étage du dehors. */
+  const tablierSur = (p: Point) => dansLeLit(p, 0) ? undefined : tablierAu(p, ouvrageSous(p, CIEL_M) ?? 0);
+  const unPont = indexDeBoites(solsFluviaux.filter((s) => s.rampe).map((s) => [boiteDe(s.contour, PILE_M), s] as const), CELLULE_M);
+  /** Un pont porte-t-il là, ou ses piles ? */
+  const presDUnPont = (p: Point) => unPont(p, p, () => true);
   /** Le trajet s'approche-t-il d'un sol qui n'est pas la terre plate ? */
   const accidente = (de: Point, vers: Point, marge: number) => relief || unOuvrage(de, vers, () => true)
     || fleuve.some((q, i) => {
@@ -156,9 +180,10 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
    *  ouvrage du fleuve en prend la hauteur ; côté lit, le corps s'arrête à son rayon du bord. */
   function dehors(p: Point, rayonM: number, depuis?: number): number | null {
     if (p.x < bornes.x0 || p.y < bornes.y0 || p.x > bornes.x1 || p.y > bornes.y1) return null;
-    const ouvrage = ouvrageSous(p);
-    if (ouvrage ? POURTOUR.some(({ x, y }) => { const q = { x: p.x + rayonM * x, y: p.y + rayonM * y }; return dansLeLit(q, 0) && !ouvrageSous(q); }) : dansLeLit(p, rayonM)) return null;
-    const c = enScene(p), sol = ouvrage?.hauteur ?? (relief ? heightAt(scene, Math.round(c.x), Math.round(c.y)) : 0);
+    const ouvrage = ouvrageSous(p, depuis), terre = dansLeLit(p, rayonM) ? null : terreEn(p);
+    const surTerre = terre !== null && (ouvrage === undefined || (ouvrage - terre >= HAUTEUR_DE_TETE_M && Math.abs(terre - (depuis ?? terre)) <= Math.abs(ouvrage - (depuis ?? terre))));
+    if (!surTerre && (ouvrage === undefined || POURTOUR.some(({ x, y }) => { const q = { x: p.x + rayonM * x, y: p.y + rayonM * y }; return dansLeLit(q, 0) && ouvrageSous(q, ouvrage) === undefined; }))) return null;
+    const sol = surTerre ? terre : ouvrage!;
     return depuis === undefined || Math.abs(sol - depuis) <= FRANCHISSEMENT_MAX_M ? sol : null;
   }
 
@@ -188,7 +213,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
   /** La cote du sol sous un point de la scène, à son étage ; `null` s'il n'en a pas. */
   function coteDe({ x, y, z = 0 }: Pt): number | null {
     const p = enReleve({ x, y });
-    if (Number.isInteger(z)) return plancherAu(p, (c) => c.niveau === z)?.sol ?? (z ? null : dehors(p, RAYON_DE_L_OEIL_M));
+    if (Number.isInteger(z)) return plancherAu(p, (c) => c.niveau === z)?.sol ?? (z ? z === 1 ? tablierSur(p) ?? null : null : dehors(p, RAYON_DE_L_OEIL_M));
     let cote: number | null = null;
     uneVolee(p, p, (o) => {
       if (niveauDuPied(o) !== Math.floor(z) || !surLaVolee(p, o).length) return false;
@@ -200,7 +225,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
   /** Le point de la scène au pied posé en `p` (relevé) à la cote `h`. */
   function pointAu({ x, y, h }: Pied): Required<Pt> {
     const plan = enScene({ x, y }), plancher = plancherAu({ x, y }, (c) => Math.abs(c.sol - h) < PIED_A_PLAT_M && !c.trous.some((t) => dansLeContour({ x, y }, t)));
-    let z = plancher?.niveau ?? 0;
+    let z = plancher?.niveau ?? (Math.abs((tablierSur({ x, y }) ?? Infinity) - h) < PIED_A_PLAT_M ? 1 : 0);
     if (!plancher) uneVolee({ x, y }, { x, y }, (o) => {
       if (!surLaVolee({ x, y }, o).some((s) => Math.abs(s - h) < PIED_A_PLAT_M)) return false;
       z = niveauDuPied(o) + Math.min(1 - SUR_LA_VOLEE, Math.max(SUR_LA_VOLEE, (h - o.v.bas) / (o.v.haut - o.v.bas)));
@@ -222,8 +247,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       return false;
     });
     uneVolee(p, p, (o) => { cotes.push(...surLaVolee(p, o)); return false; });
-    const rez = dedans ? null : dehors(p, RAYON_DE_L_OEIL_M);
-    if (rez !== null) cotes.push(rez);
+    cotes.push(...[dedans ? null : dehors(p, RAYON_DE_L_OEIL_M), ouvrageSous(p, h)].filter((c) => c != null));
     const dessous = cotes.filter((c) => c < h + PIED_A_PLAT_M);
     return dessous.length ? Math.max(...dessous) : null;
   }
@@ -276,7 +300,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       ...auxCoins(bati.courtines),
       ...auxCoins([...marchesDesVis(bati.escaliers, EYE_H), ...soutenements].map(([a, b]) => bande(a, b, 0.01))),
       ...auxCoins(solsFluviaux.map((s) => s.contour)),
-      ...solsFluviaux.map(({ contour, hauteur }): SourceDEbauches => [boiteDe(contour), () => ebauchesDesCoins(contour, rayonM, hauteur, true)]),
+      ...solsFluviaux.map((s): SourceDEbauches => [boiteDe(s.contour), () => [...ebauchesDesCoins(s.contour, rayonM, s.hauteur, true), ...(s.rampe ? [s.rampe.de] : [])].map((p) => ({ ...p, h: hauteurSurLOuvrage(p, s) }))]),
       ...fleuve.map(({ x, nord, sud }): SourceDEbauches => {
         const rives = [{ x, y: nord - rayonM - 0.01 }, { x, y: sud + rayonM + 0.01 }];
         return [boiteDe(rives), () => rives];
@@ -309,7 +333,8 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
     const [bas, haut] = a.h <= b.h ? [a, b] : [b, a];
     const entre = (cote: number) => cote > bas.h + ENJAMBEE_M && cote < haut.h + PIED_A_PLAT_M;
     if (plancherAu(bas, (c) => entre(c.sol) && !c.trous.some((t) => dansLeContour(bas, t)))
-      || uneVolee(bas, bas, (o) => surLaVolee(bas, o).some(entre))) return true;
+      || uneVolee(bas, bas, (o) => surLaVolee(bas, o).some(entre))
+      || unOuvrage(bas, bas, (s) => dansLeContour(bas, s.contour) && entre(hauteurSurLOuvrage(bas, s)))) return true;
     const passeAuRez = encombres(0, EYE_H).passages((p) => ouverte(p.id));
     return [a.h, b.h].every((y) => unPlan(a, b, ({ planchers }) => planchers.some((c) => c.parois.some((paroi) =>
       paroi.nature !== 'gardeCorps' && paroi.bas < y + EYE_H && paroi.haut > y + ENJAMBEE_M
@@ -317,7 +342,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
       || (Math.abs(y) < ENJAMBEE_M && !passeAuRez(enScene(a), enScene(b), { murs: auPlan, decors: true })));
   }
   let regard: ReturnType<typeof regardDans> | undefined;
-  return { bati, reperes, bornes, regard: () => regard ??= regardDans(scene, cat, bati, vis), pieceA, accidente, dehors, combleDe, vis, meubles, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe, ouvertesDans, separe,
+  return { bati, reperes, bornes, regard: () => regard ??= regardDans(scene, cat, bati, vis), pieceA, accidente, dehors, combleDe, vis, meubles, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe, ouvertesDans, separe, tablierAu, presDUnPont,
     espaces: new WeakMap<ReadonlySet<string>, Espace>() };
 }
 
@@ -325,12 +350,12 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
 export interface CorpsEnPlace { p: Pt; rayonM: number }
 
 /** La marche d'un corps de rayon `rayonM`, haut de `oeilM`, les portes de `ouvertes` ouvertes. */
-function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, combleDe, vis, meubles, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe }: Socle, ouvertes: ReadonlySet<string>, rayonM: number, oeilM: number) {
+function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, combleDe, vis, meubles, coteDe, pointAu, solSous, auPlan, encombres, ebauchesDe, tablierAu, presDUnPont }: Socle, ouvertes: ReadonlySet<string>, rayonM: number, oeilM: number) {
   const { plans, conduits } = bati, { passages, surLesMurets } = encombres(rayonM, oeilM), passage = passages((p) => ouvertes.has(p.id));
   const passeAuRez = (de: Point, vers: Point, hors?: HorsDuTrajet) => passage(enScene(de), enScene(vers), hors) && !surLesMurets(de, vers);
   const libre = espaceLibre(plans, {
     rayonM, ouverte: (id) => ouvertes.has(id), obstacles: [...conduits, ...vis, ...meubles], comble: ({ emprise }) => combleDe(emprise!),
-    dehors: (p, y) => dehors(p, rayonM, y), passeAuRez: (de, vers) => passeAuRez(de, vers, { murs: auPlan }),
+    dehors: (p, y) => dehors(p, rayonM, y), tablier: tablierAu, passeAuRez: (de, vers, y) => tablierAu(vers, y) !== undefined || passeAuRez(de, vers, { murs: auPlan }),
   });
   const aPlat = (p: Point, h: number) => { const s = libre.sol(p, h); return s !== null && Math.abs(s - h) < PIED_A_PLAT_M; };
   /** Le corps va-t-il droit de `a` à `b`, sur un sol de même cote ? */
@@ -348,7 +373,7 @@ function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, com
   const monter = (a: Pied, b: Pied) => { const h = libre.aller(a, b, a.h); return h !== null && Math.abs(h - b.h) < PIED_A_PLAT_M; };
   let graphe: ReturnType<typeof grapheDesChemins> | undefined;
   const chemins = () => graphe ??= grapheDesChemins({
-    rayonM, monter,
+    rayonM, monter, enPente: (a, b) => presDUnPont(a) && presDUnPont(b),
     droit: (a, b) => Math.abs(a.h - b.h) < PIED_A_PLAT_M ? droit(a, b, a.h) : accidente(a, b, rayonM) && monter(a, b),
     tenir(p, h) {
       const cote = h ?? dehors(p, rayonM), sol = cote === null ? null : libre.sol(p, cote);
@@ -435,8 +460,8 @@ function marcheDe({ bati, reperes: { enScene, enReleve }, accidente, dehors, com
       const pas = libre.avancer(enReleve(de), enReleve(vers), y);
       return pas && { p: enScene(pas.p), y: pas.y };
     },
-    /** Un plan de bâtiment porte-t-il là, ou tout près ? */
-    dansUnPlan: (p: Point) => libre.touche(enReleve(p)),
+    /** Un plan de bâtiment ou un pont porte-t-il là, ou tout près ? */
+    dansUnPlan: (p: Point) => libre.touche(enReleve(p)) || presDUnPont(enReleve(p)),
     /** Hors des plans, au rez : le sol depuis la cote `depuis`, et ce qui laisse passer. */
     auRez: {
       sol: (p: Point, depuis?: number) => dehors(enReleve(p), rayonM, depuis),

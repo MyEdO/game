@@ -185,6 +185,32 @@ describe('le sol', () => {
   });
 });
 
+describe('un pont de pierre', () => {
+  // Un pont droit au sud, de 10 à 175 m, sur un fleuve de 60 à 125 m.
+  const pont = { id: 'pont', passerelle: [{ x: 60, z: 10 }, { x: 60, z: 175 }], largeurM: 15.4, hauteurM: 15.8, pont: true as const };
+  const scene = { ...villeDe([maison('dessous', [55, 52, 65, 56], [])]), fleuve: [{ x: -200, nord: 60, sud: 125 }, { x: 300, nord: 60, sud: 125 }], pontons: [pont] };
+  const { coteDe, pointA } = espace(scene), marche = espace(scene).pour(HOMME_M);
+
+  it('se franchit d’une rive à l’autre, par-dessus la maison qu’il couvre', () => {
+    expect(marche.cheminsDepuis(en(60, 6)).cout(en(60, 179))).toBeCloseTo(173, 6);
+    expect(coteDe(en(60, 92))).toBeCloseTo(15.8, 6);
+    // Sans pont, par le bout du fleuve.
+    expect(espace({ ...scene, pontons: [] }).pour(HOMME_M).cheminsDepuis(en(60, 6)).cout(en(60, 179))).toBeGreaterThan(500);
+  });
+
+  it('laisse passer sous sa première arche, sans monter ; ses parapets et sa culée arrêtent', () => {
+    const [ouest, est] = [en(50, 31), en(70, 31)];
+    expect([marche.trajet(ouest, est)?.z, marche.cheminsDepuis(ouest).cout(est)]).toEqual([0, 20]);
+    const dessus = en(60, 31, 1), cote = coteDe(dessus)!;
+    expect(cote).toBeGreaterThan(4);
+    expect([coteDe(en(60, 31)), pointA(en(60, 31), cote)]).toEqual([0, dessus]);
+    const bord = marche.glisser(dessus, est).p;
+    expect(M * bord.x).toBeLessThan(60 + 7.7 - HOMME_M);
+    expect(coteDe(bord)).toBeCloseTo(cote, 6);
+    expect(marche.trajet(en(50, 18), en(70, 18))).toBeNull();
+  });
+});
+
 it('lit le bâti déposé au lieu de le calculer', () => {
   const scene = villeDe([maison('m', [10, 10, 22, 20], [0])]), depose = { ...batiDeLaScene(villeDe([]), cat) };
   deposerLeBati(scene, cat, depose);
