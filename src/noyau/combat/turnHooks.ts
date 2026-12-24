@@ -50,7 +50,7 @@ import { modificateurDeDifficulte, type ActiveEffect, type Combatant, type Diffi
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
-import { effetsAgissants } from '../../engine/suspension';
+import { effetsAgissants, tempsSuspendu } from '../../engine/suspension';
 
 /** Effets « début de tour » authorés du combattant qui DEVIENT actif (`onTurnStart`), joués par l'ouverture de tour
  *  unique (`ouvrirLeTour`, combatFlow). Inerte tant qu'aucune donnée ne porte un effet `onTurnStart`.
@@ -133,7 +133,7 @@ const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
 export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'): BuiltCascadeStep | EntreeDuJournal[] | undefined {
   const catalogue = catalogueDu(get());
   if (c.wounds.current > 0 || !c.conditions.some((inst) => inst.id === COND.hemorragique && inst.value > 0)
-    || isOutOfAction(c, catalogue) || regimeDesBlessures(catalogue).regime !== regime) return undefined;
+    || isOutOfAction(c, catalogue) || tempsSuspendu(c) || regimeDesBlessures(catalogue).regime !== regime) return undefined;
   if (surfaceOf(get, c.id)) {
     const enjeu = regime === 'aa' ? 'combat-aa-hemorragie' : 'combat-crb-hemorragie';
     return monoStep({

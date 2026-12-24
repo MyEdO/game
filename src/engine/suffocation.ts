@@ -2,7 +2,7 @@
  * Noyade et Suffocation. LDB 18 l.344-346 ; MDG 16 l.19 ; LDB 41 ; LDB 13 l.13 ; #497
  */
 import { effectRef, type Combatant, type EffectSource } from './types';
-import { memeSource } from './suspension';
+import { memeSource, tempsSuspendu } from './suspension';
 import { hasActiveFlag } from './activeFlags';
 import { loseWounds, poserLEtat } from './conditions';
 import { entreeDeFait, type Applique } from './faits';
@@ -59,7 +59,7 @@ function perdreConnaissance(c: Combatant, a: Applique, be: number, cat: Catalogu
 /** `c` a-t-il un Round de suffocation à jouer (`suffocationTick`) : il suffoque sans `noBreath`, ou porte un décompte,
  *  un souffle retenu ou un arrosage à solder. LDB 18 l.344-346 ; MDG 16 l.19 */
 export function suffocationAuRound(c: Readonly<Combatant>, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (c.dead) return false;
+  if (c.dead || tempsSuspendu(c)) return false; // ADE3 47 l.57
   return !!c.wateredThisRound || c.suffocationCountdown != null || c.breathHoldSeconds != null
     || ((hasActiveFlag(c, 'suffocates') || offTerrainSuffocates(c, cat)) && !hasActiveFlag(c, 'noBreath'));
 }

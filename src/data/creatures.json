@@ -82814,7 +82814,8 @@
       "species": "ronce-de-sang"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "vegetal"
     ],
     "milieux": [
       "foret"
@@ -85264,7 +85265,8 @@
     },
     "grantGroups": [
       "monstres",
-      "farfadets-dryades-lemures-et-hommes-arbres"
+      "farfadets-dryades-lemures-et-hommes-arbres",
+      "vegetal"
     ],
     "milieux": [
       "foret"
@@ -88468,7 +88470,8 @@
     },
     "grantGroups": [
       "monstres",
-      "farfadets-dryades-lemures-et-hommes-arbres"
+      "farfadets-dryades-lemures-et-hommes-arbres",
+      "vegetal"
     ],
     "milieux": [
       "foret"
@@ -90483,7 +90486,8 @@
       "species": "ronce-de-sang"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "vegetal"
     ],
     "milieux": [
       "jungle"
@@ -90590,7 +90594,8 @@
       "species": "ronce-de-sang"
     },
     "grantGroups": [
-      "monstres"
+      "monstres",
+      "vegetal"
     ],
     "milieux": [
       "jungle"

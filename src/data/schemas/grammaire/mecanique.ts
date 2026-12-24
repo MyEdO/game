@@ -829,9 +829,12 @@ const metaDePosePsy = {
   active: { label: 'subi' },
 } as const;
 
+export const sourceDeLaPosePsy = enumNomme({ caster: 'le lanceur' });
+
 const posePsyExecutee = nommerChamps(z.strictObject({
   ...champsDePosePsy,
   cible: ciblePsyExecutee.optional(),
+  source: sourceDeLaPosePsy.optional(),
   sourceId: z.string().optional(),
   cause: ref('action').optional(),
   ...CHAMPS_D_ECHEANCE,
@@ -842,6 +845,7 @@ const posePsyExecutee = nommerChamps(z.strictObject({
 }), {
   ...metaDePosePsy,
   cible: { label: 'cible' },
+  source: { label: 'causé par' },
   sourceId: { label: 'source de l’état', texte: { regime: 'technique', usage: 'identifiant de la source à l’exécution' } },
   cause: { label: 'action qui l’a causé' },
   ...META_D_ECHEANCE,
@@ -1222,8 +1226,11 @@ const DECLARATIONS_D_OPS = {
   peurInspiree: nommerChamps(z.strictObject({
     op: z.literal('peurInspiree'),
     indice: z.number().int().positive(),
-    creatures: refs('creature', { min: 1 }),
-  }), { op: { label: "opération" }, indice: { label: "Indice" }, creatures: { label: "Créatures effrayées", hint: 'Une d’elles, ou une créature de leur genre', texte: { regime: 'technique' } } }),
+    creatures: refs('creature', { min: 1 }).optional(),
+    /** LDB 43 l.129 */
+    groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
+  }).refine((o) => !!o.creatures || !!o.groupes, { message: 'la Peur inspirée nomme ses créatures ou ses Groupes', path: ['creatures'] }),
+  { op: { label: "opération" }, indice: { label: "Indice" }, creatures: { label: "Créatures effrayées", hint: 'Une d’elles, ou une créature de leur genre', texte: { regime: 'technique' } }, groupes: { label: "Groupes effrayés", texte: { regime: 'technique' } } }),
   /** ZI 13 l.943 */
   tailleEnForceOpposee: nommerChamps(z.strictObject({
     op: z.literal('tailleEnForceOpposee'),
@@ -1242,7 +1249,9 @@ const DECLARATIONS_D_OPS = {
     quoi: listeSansCle(z.array(enumNomme({ invisible: 'les corps invisibles', illusion: 'les illusions', fumee: 'la fumée' })).min(1)),
     groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
     test: testDeReperageSchema.optional(),
-  }), { op: { label: "opération" }, quoi: { label: "voit à travers" }, groupes: { label: "seulement ces Groupes" }, test: { label: "au prix d’un Test" } }),
+  }), { op: { label: "opération" }, quoi: { label: "voit à travers" }, groupes: { label: "seulement ces Groupes", texte: { regime: 'technique' } }, test: { label: "au prix d’un Test" } }),
+  /** Lu par `tempsSuspendu` (`engine/suspension.ts`). LDB 42 l.94 ; ADE3 47 l.57 */
+  tempsSuspendu: nommerChamps(z.strictObject({ op: z.literal('tempsSuspendu') }), { op: { label: "opération" } }),
   /** VDM 08 l.259-272 */
   revele: nommerChamps(z.strictObject({ op: z.literal('revele') }), { op: { label: "opération" } }),
   teamCommander: nommerChamps(z.strictObject({
@@ -2234,6 +2243,8 @@ const DECLARATIONS_D_OPS = {
   beginPsych: nommerChamps(affinerAvecCatalogues(z.strictObject({
     ...champsDePosePsy,
     cible: ciblePsyDeGroupe.optional(),
+    /** VDM 08 l.315 ; VDM 10 l.556 */
+    source: sourceDeLaPosePsy.optional(),
   }), (lire) => {
     const ciblage = lireLesCiblesPsy(lire);
     const psy = lire.catalogueLu('psychology');
@@ -2244,7 +2255,7 @@ const DECLARATIONS_D_OPS = {
         ctx.addIssue({ code: 'custom', path: ['indice'], message: `« ${o.type.id} » se surmonte par un Test étendu vers son Indice : « indice » est requis.` });
       }
     };
-  }), { ...metaDePosePsy, cible: { label: 'Cible', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } } }),
+  }), { ...metaDePosePsy, cible: { label: 'Cible', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, source: { label: 'causé par' } }),
   /** Fin des états d'un TYPE, de ceux d'un type qu'une action d'une source a causés (`sourceId` et `cause`, posés à
    *  l'exécution), ou de l'INSTANCE dont l'effet porte l'op (`instance`, réservé à la famille de `defs/psychology.ts` :
    *  ailleurs aucune instance ne voyage dans le contexte). LDB 09 l.204, l.287 */
@@ -4871,6 +4882,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   immunitePsy: 'Immunité à un Trait Psychologique',
   peurInspiree: 'Peur inspirée à des créatures',
   tailleEnForceOpposee: 'Taille comptée aux Tests opposés de Force',
+  tempsSuspendu: 'Temps suspendu',
   inapercu: 'Inaperçu : invisible, ou pris pour autre chose',
   percer: 'Voit à travers l’invisible, l’illusion ou la fumée',
   revele: 'Démasqué : rien ne le cache plus',

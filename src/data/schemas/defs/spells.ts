@@ -202,7 +202,7 @@ const doc = document(
     bypass: { label: 'PA ignorés', hint: 'Les Points d’Armure de la cible que le projectile magique ignore : un nombre, ou une matière' },
     ignoreBE: { label: 'Ignore le Bonus d’Endurance', hint: 'Le projectile magique ignore le Bonus d’Endurance de la cible' },
     missileContre: { label: 'Projectile contre', hint: 'Les cibles que le projectile magique frappe ; les autres ne subissent que les effets du sort' },
-    voisins: { label: 'Autres cibles de la Zone', hint: 'La touche de projectile magique que subissent les autres cibles de la Zone d’Effet' },
+    voisins: { label: 'Autres cibles de la Zone', hint: 'Ce que subissent les autres cibles de la Zone d’Effet, à la place de la cible' },
     localisationAuChoix: { label: 'Localisation au choix', hint: 'Le lanceur choisit la Localisation touchée' },
     cibleObjet: { label: 'Objet visé', hint: 'Le sort détruit un objet que porte la cible ; tenu, il ne la frappe pas' },
     impactDiffere: { label: 'Impact différé', hint: 'Le projectile magique tombe à la fin d’un Round suivant, là où un Test le guide' },
@@ -266,7 +266,10 @@ const doc = document(
         if (uneFois && (ancre === 'point' || ancre === 'caster')) {
           ctx.addIssue({ code: 'custom', path: ['uneFois'], message: 'un sort à usage unique désigne sa cible : sans zone à un point ni au lanceur.' });
         }
-        const { missile, damagePerSL } = v as { missile?: boolean; damagePerSL?: z.output<typeof perSLSchema> };
+        const { missile, damagePerSL, voisins } = v as { missile?: boolean; damagePerSL?: z.output<typeof perSLSchema>; voisins?: z.output<typeof voisinsDuProjectileSchema> };
+        if (voisins?.damage !== undefined && !missile) {
+          ctx.addIssue({ code: 'custom', path: ['voisins', 'damage'], message: 'les Dégâts des autres cibles sont ceux d’un Projectile magique (« missile »).' });
+        }
         if (damagePerSL && (!missile || damagePerSL.de !== 'option')) {
           ctx.addIssue({ code: 'custom', path: ['damagePerSL'], message: 'des Dégâts par DR sont ceux de l’option (« de: option ») d’un Projectile magique (« missile »).' });
         }

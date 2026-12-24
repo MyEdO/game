@@ -2124,6 +2124,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Pose/mise à jour d'un état psychologique porté (collection `psychState`, ≠ `conditions`).
         // UPSERT par identité pour un Trait CIBLÉ, par (`type` + `sourceId` + `cause`) sinon (`rangDeLaPose`). #1816
         if (!psychologieOfferte(o.type.id, cat)) break;
+        if (o.source === 'caster') {
+          const lanceur = garanti(ctx.caster, o.op, 'lanceur');
+          if (lanceur.id === target.id) break;
+          o.sourceId = lanceur.id;
+        }
         const list = [...(target.psychState ?? [])];
         const type = o.type.id;
         const cible = o.cible === undefined ? undefined : cibleDeRef(o.cible);
@@ -3437,12 +3442,16 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'inapercu':
       case 'percer':
-      case 'revele': {
+      case 'revele':
+      case 'immunitePsy':
+      case 'peurInspiree':
+      case 'tempsSuspendu': {
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(o)], ...(source ? { source } : {}),
           ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}),
+          ...(o.op === 'tempsSuspendu' && ctx.now !== undefined ? { suspenduJusqua: ctx.now } : {}),
         });
         appliquer(o, duree);
         break;
@@ -3799,8 +3808,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'assistance':
       case 'echecDuSortHostile':
       case 'briseALaPlaceDeLArmure':
-      case 'immunitePsy':
-      case 'peurInspiree':
       case 'tailleEnForceOpposee':
       case 'incomingTestMod':
       case 'sentinelle':
@@ -3818,9 +3825,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `assistance` : passif d'aura, lu par `assistantsDe` (`engine/skills.ts`).
         // `echecDuSortHostile` : lu par `seuilsContreLeSort` (`noyau/combat/hitModifiers.ts`).
         // `briseALaPlaceDeLArmure` : lu par `subirLeDommage` (`engine/items.ts`).
-        // `peurInspiree` : lu par `fearSourceFor` ; `tailleEnForceOpposee` : par `issuesSelonLaTaille`.
-        // `immunitePsy` : lu par `psychImmuneToFrom` ; `incomingTestMod` : par
-        // `incomingTestLines` ; `sentinelle` : par `sentinelleQuiAlerte` (`noyau/combat/sentinelle.ts`).
+        // `tailleEnForceOpposee` : lu par `issuesSelonLaTaille` ; `incomingTestMod` : par `incomingTestLines` ; `sentinelle` : par `sentinelleQuiAlerte` (`noyau/combat/sentinelle.ts`).
         break;
       case 'spendAdvantage': {
         const avant = elanDe(target);

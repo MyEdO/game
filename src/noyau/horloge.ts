@@ -14,6 +14,7 @@ import type { Cloture } from './pendings';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { compteurDeSequence } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
+import { tempsSuspendu } from '../engine/suspension';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
 import { releaseSeatsOfDowned } from './combatFlow';
 import { type DeferredUpkeepTest, runDailyUpkeep } from './upkeep';
@@ -104,7 +105,7 @@ function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: E
     const jour = dayIndex(s.gameTime);
     // Un remède encore actif à minuit peut expirer avant l’arrivée, même en une journée.
     const minuit = (jour + 1) * MINUTES_PER_DAY;
-    const couper = !s.battle && s.gameTime + restantes > minuit && momentDeLaRecuperation(s.catalogue) === 'finDuJour';
+    const couper = !s.battle && s.gameTime + restantes > minuit && (momentDeLaRecuperation(s.catalogue) === 'finDuJour' || s.party.some(tempsSuspendu));
     const minutes = reprise?.minutes ?? (couper ? minuit - s.gameTime : restantes);
     if (!reprise) {
       restantes -= minutes;
@@ -180,7 +181,7 @@ function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: E
   // L'entretien du jour précède le prochain Test d'Exposition, même à heure égale.
   let fin = borne;
   for (const h of groupe) {
-    if (isWeatherWarded(h)) {
+    if (isWeatherWarded(h) || tempsSuspendu(h)) {
       delete h.attenteExposee;
       for (const e of h.activeEffects ?? []) {
         if (e.weatherImmune && e.duration.scale === 'clock' && e.duration.until > s.gameTime) fin = Math.min(fin, e.duration.until);

@@ -42,7 +42,7 @@ import { tablesPosees } from '../tablesPosees';
 import {
   canPushback,
 } from '../../engine/qualities/dispatch';
-import { COND, isOutOfAction, loseWounds, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
+import { isOutOfAction, loseWounds, isMagicallyAsleep } from '../../engine/conditions';
 import { entreeDeFait, type Applique } from '../../engine/faits';
 import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
 import { campOf } from '../../engine/relations';
@@ -68,7 +68,7 @@ import { actorIn } from '../monde/combatants';
 import type { FragmentDeTables } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { emitCombatEvent } from '../combatEvents';
+import { reveiller } from './reveil';
 import { effetsAgissants } from '../../engine/suspension';
 
 // ── Helpers propres aux sauvegardes ──
@@ -471,15 +471,11 @@ export const TABLES = {
       // LDB 47 l.277 ; LDB 16 l.113 ; MSRC 04 l.258 ; capacité `wakelessBite` (Trait `salive-analgesique`)
       id: 'wake-sleeper',
       order: 5,
-      toucher: ({ etat, attacker, target, res }) => {
+      toucher: ({ attacker, target, res }) => {
         if (!res.hit || !isMagicallyAsleep(target) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
         return {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { id: 'reveil' }] },
-          ecrire: ({ get, set }) => {
-            const lignes = retirerLEtat(target, COND.inconscient, 1, catalogueDu(etat));
-            emitCombatEvent('onReveilDuDormeur', { get, set, battle: get().battle, self: target, audience: [target], sink: (e) => lignes.push(e), triggerCtx: { victim: attacker } });
-            return lignes;
-          },
+          ecrire: ({ get, set }) => reveiller(get, set, target, { par: 'attaque', auteur: attacker }),
         };
       },
     },

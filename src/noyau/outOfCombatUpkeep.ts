@@ -47,6 +47,7 @@ import { TIME_COST } from '../engine/timeCost';
 import { instantDuRound } from './sortieDeLEtat';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Applique } from '../engine/faits';
+import { tempsSuspendu } from '../engine/suspension';
 
 interface EffetDEtatEnFinDeRound {
   effet: TriggeredEffect;
@@ -119,7 +120,7 @@ function faitPasserUnRound(c: Combatant, fin: number, cat: Catalogue): boolean {
 
 /** CRB 038 l.144. Le changement de scène ne vaut pas Aide médicale. */
 function escaladeHorsCombat(c: Combatant): boolean {
-  return !!c.traumas?.some((t) => escaladeEnCours(t, 'horsCombat'));
+  return !tempsSuspendu(c) && !!c.traumas?.some((t) => escaladeEnCours(t, 'horsCombat'));
 }
 
 function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly EntreeDuJournal[]): void {
@@ -140,6 +141,7 @@ function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
  *  jouant seul ; `Infinity` sans borne, ou pour un porteur que le Round passe. Patron : `pasDeLAttente`. #6400 ;
  *  LDB 18 l.15 ; LDB 16 l.115 ; CRB 038 l.9 */
 function roundsMuetsDevant(c: Readonly<Combatant>, fin: number, catalogue: Catalogue): number {
+  if (tempsSuspendu(c)) return faitPasserUnRound(c, fin, catalogue) ? 0 : Infinity; // ADE3 47 l.57
   const effets = effetsDEtatEnFinDeRound(c, catalogue);
   if (effets.some((e) => infligeDesDegats(e) || joueSansPeril(e)) || faitPasserUnRound(c, fin, catalogue) || c.roundsAvantMortParCritiques != null) return 0;
   if (c.wounds.current > 0) return Infinity;
@@ -221,7 +223,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       const neuf = !entretien;
       if (!entretien) {
         const effets = effetsDEtatEnFinDeRound(lu, get().catalogue);
-        const avecAgonie = lu.wounds.current <= 0 || lu.roundsAvantMortParCritiques != null || effets.some(infligeDesDegats);
+        const avecAgonie = !tempsSuspendu(lu) && (lu.wounds.current <= 0 || lu.roundsAvantMortParCritiques != null || effets.some(infligeDesDegats));
         if (!avecAgonie && !effets.some(joueSansPeril) && !faitPasserUnRound(lu, finDesRounds, get().catalogue)) continue;
         entretien = { avecAgonie };
       }
@@ -274,7 +276,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
           return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: [], perteDeSangTraitee: true, escaladeTraitee: true } }));
         }
       }
-      if (avecAgonie || c.roundsAvantMortParCritiques === 0) direLEntretien(get, set, c, traiterLAgonie(c, get().catalogue));
+      if (avecAgonie || (c.roundsAvantMortParCritiques === 0 && !tempsSuspendu(c))) direLEntretien(get, set, c, traiterLAgonie(c, get().catalogue));
       const avantLesOffres = comptePorteursDeSuite(get());
       direLEntretien(get, set, c, offrirLesProlongations(get, set, c, pendingPlusExtensions(c).filter((o) => prolongationDue(o, instant))));
       if (comptePorteursDeSuite(get()) > avantLesOffres) return rendreLaMain(get, set, enCours({ index: index + 1, entretien: undefined }));

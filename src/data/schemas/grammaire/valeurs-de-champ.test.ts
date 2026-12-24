@@ -590,6 +590,8 @@ const NOMMES = [
   'penurie|saturation',
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
   'carenage|evenementDeBord',
+  // `sourceDeLaPosePsy` : ce qui cause l'état psychologique qu'un effet pose. VDM 08 l.315 ; VDM 10 l.556
+  'caster',
   // `tirEnSelleSchema` : les côtés où tire un cavalier. AA 09 l.40
   'avant|main',
   'cavalier-surpris|cavalier-sonne|monture-surprise|monture-empetree',

@@ -336,7 +336,6 @@ import {
   runMultiplier,
   immuneToSpellDomain,
   traitALaCapacite,
-  traitCapability,
   D10_AU_MOINS,
   seuilAtteint,
   type SeuilDeSauvegarde,
@@ -684,6 +683,7 @@ import {
   armeTientUnPion,
   finDEffet, removeActiveEffects,
   drDesEffets,
+  inattaquable,
 } from '../engine/conditions';
 import {
   armeDesTentacules,
@@ -969,6 +969,8 @@ import {
   refreshAllDefendedPsych,
   sansPeurFace,
   sansPeurVs,
+  afflictionsDe,
+  type PsychAffliction,
   isPsychImmune,
   isFrenzied,
   clearPsychOf,
@@ -1172,6 +1174,7 @@ import {
   jouerLesFinsDEffet,
 } from './combat/triggeredTest';
 import { defaireLesCouples } from './combat/desarconnement';
+import { reveiller } from './combat/reveil';
 import { gardesQuiVoient, sentinelleQuiAlerte } from './combat/sentinelle';
 import { eviterLePremier } from '../engine/premierEvite';
 // Sauvegardes post-touche en registre `HitModifier` ordonné (noyau/combat/hitModifiers, module FEUILLE) : SITE UNIQUE
@@ -1356,7 +1359,7 @@ import {
 } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
-import { effetAgissant, effetsAgissants } from '../engine/suspension';
+import { effetAgissant, effetsAgissants, tempsSuspendu } from '../engine/suspension';
 import { mirrorPools } from '../engine/advantagePool';
 import { chancesDuJet, conditionsTenues, modulationDuJet, partieDuPorteur, soldeAttendu } from './soldeDuJet';
 
@@ -1770,9 +1773,7 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
   if (!battle) return;
   const { temps } = meteoDuLieu(get());
   if (!temps || !weatherLightningNervous(temps, get().catalogue)) return;
-  for (const c of battle.combatants) {
-    if (!isOutOfAction(c, get().catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => { const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [ev('etat', entree, c.id)]); }, triggerCtx: { startleCause: 'noise' } });
-  }
+  effrayerDuBruit(get, set, (entree, id) => { const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [ev('etat', entree, id)]); });
 }
 
 /** Les Vents Tourbillonnants tirés à l'ouverture du combat (grain `scene`), par le corps du grain `round` (`tirerLesVents`) ;
@@ -1833,7 +1834,7 @@ export function attackEnv(
   const s = get();
   const scene = s.scene!;
   const cat = catalogueDu(s);
-  if (!apercoit(attacker, target, cat, 'adversaire')) return { env: [], blocked: 'ligneDeVue', inMelee: [], crowd: [], cm: null };
+  if (tempsSuspendu(target) || !apercoit(attacker, target, cat, 'adversaire')) return { env: [], blocked: 'ligneDeVue', inMelee: [], crowd: [], cm: null };
   // Environnement composé sur le combat où l'attaquant est DÉJÀ à sa case d'attaque (Charge/rejoindre) ; hors
   // bataille (série d'attaques subies, `serieSubie`), aucune file de combat.
   const enBataille = s.battle && withAttackerAt(s.battle, attacker);
@@ -3207,8 +3208,8 @@ export function fearedSourcesTowards(get: Get, battle: BattleState, active: Comb
   const { pos } = active;
   if (!pos || isPsychImmune(active, undefined, get().catalogue)) return [];
   const { scene, campaignNarratif, catalogue: cat } = get();
-  return (active.psychState ?? []).flatMap((p) => {
-    if (!sousPeur(p) || p.sourceId === undefined) return [];
+  return peursDe(battle, active, cat).flatMap((p) => {
+    if (p.sourceId === undefined) return [];
     const src = sourcePsyAuCombat(battle, p.sourceId, cat);
     const ancre = src.ancre;
     if (!ancre?.pos || isOutOfAction(ancre, cat) || distanceEntre(echelleDe(scene), dest, ancre.pos) >= distanceEntre(echelleDe(scene), pos, ancre.pos)) return [];
@@ -5320,11 +5321,18 @@ function tomberOuSePoser(get: Get, set: SetFn, c: Combatant, metres: number): vo
   if (!peutSePoser(get(), c)) ouvrirChute(get, set, c, metres);
 }
 
+/** Qui déplace ou bouscule `c` le réveille (`reveiller`), au journal. LDB 47 l.277 */
+function reveillerAuContact(get: Get, set: SetFn, c: Combatant): void {
+  const lignes = reveiller(get, set, c, { par: 'contact' });
+  if (lignes.length) journaliser(get, set, lignes, 'etat', { actorId: c.id });
+}
+
 /** Pose `c` et l'autre corps de son couple (`placerLeCouple`) où sa projection `recul` (`pushAway`, `pullToward`) l'arrête,
  *  dégage les plus petits sous lui au pied d'une chute (`displaceSmaller`), leur fait traverser les zones de son chemin, puis
  *  fait tomber chacun (`tomberOuSePoser`) ; rend si le corps a bougé et si une étape attend. Un corps que la scène porte
  *  (`porteParLaScene`) ne bouge pas. LDB 14 l.179 ; LDB 15 l.80 ; LDB 85 l.373-374 ; CRB 021 l.109 */
 export function poserLeRecul(get: Get, set: SetFn, c: Combatant, recul: { dest: Pt; chemin: Pt[]; chute?: number }, allure?: 'repousse'): { bouge: boolean; attend: boolean } {
+  reveillerAuContact(get, set, c);
   const { battle, scene, catalogue: cat } = get();
   const corps = battle && corpsQuiRecule(battle.combatants, c);
   if (!battle || !scene || !corps?.pos) return { bouge: false, attend: false };
@@ -5485,11 +5493,13 @@ function maladresseIgnoree(get: Get, set: SetFn, porteur: Combatant): EntreeDuJo
   return entreeDeFait(porteur, { genre: 'effet', cible: porteur.id, camp: campOf(porteur), op: { op: 'maladresseIgnoree' }, valeur: -1 }, { libelle: dataLabel(src) });
 }
 
-/** Un bruit fort effraie chaque combattant en état : son `onStartled`, cause `noise`. LDB 85 l.249 ; CRB 115 l.274 */
+/** Un bruit fort effraie chaque combattant en état : son `onStartled`, cause `noise` ; il réveille les dormeurs (`reveiller`).
+ *  LDB 85 l.249 ; CRB 115 l.274 ; LDB 47 l.277 */
 function effrayerDuBruit(get: Get, set: SetFn, sink: (entree: EntreeDuJournal, id: string) => void): void {
   const { battle, catalogue } = get();
   for (const c of battle?.combatants ?? []) {
     if (!isOutOfAction(c, catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => sink(entree, c.id), triggerCtx: { startleCause: 'noise' } });
+    else for (const entree of reveiller(get, set, c, { par: 'bruit' })) sink(entree, c.id);
   }
 }
 
@@ -7933,7 +7943,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
     && (!s.battle || !target.pos || isOutOfAction(target, cat) || campOf(target) === 'neutre' || !effectivelyHostile(caster, target))) {
     return { reason: 'cible-invalide', refus: { motif: 'projectileSansCible', sort: { id: spell.id } } };
   }
-  if (spellIsOffensive(spell, cat) && campOf(target) !== campOf(caster) && (traitCapability(target.traits, 'inattaquable', cat) || !apercoit(caster, target, cat, 'adversaire'))) {
+  if (spellIsOffensive(spell, cat) && (tempsSuspendu(target) || campOf(target) !== campOf(caster)) && (inattaquable(target, cat) || !apercoit(caster, target, cat, 'adversaire'))) {
     return { reason: 'cible-invalide', refus: { motif: 'cibleInattaquable', qui: nomDe(target), sort: { id: spell.id } } };
   }
   if (target.dead && spell.domainId && target.corpsConsacre?.includes(spell.domainId.id)) {
@@ -9842,7 +9852,7 @@ export function applyCast(
   const impactPose = !!spell.impactDiffere && res.cast && !!extras?.pose?.cases; // CRB 071 l.237-239 ; LDB 48 l.147-149
   const centreDirect = centreDirectDeLaZone(spell, caster, ancre);
   // Un impact différé n'affecte personne avant sa chute (`faireTomberLImpact`). CRB 115 l.174 ; CRB 021 l.394
-  const voisins = missile && spell.voisins ? voisinsDeLaZone(get, caster, spell, centreDirect, targets, extras?.overcastZoneSteps ?? 0) : [];
+  const voisins = spell.voisins ? voisinsDeLaZone(get, caster, spell, centreDirect, targets, extras?.overcastZoneSteps ?? 0) : [];
   const resistance = sousLaResistance(res, impactPose ? [] : [...targets, ...voisins], spell, get().catalogue);
   if (resistance.res !== res) res = premiere ? evaluer(premiere, resistance.res) : resistance.res;
   const portee: PorteeDuSort = { sl: res.sl, niRequired: res.niRequired, resistance: res.resistance, zoneTalentMod: zoneTalentSpellDRMod(targets, get().catalogue), cibles: targets.map((t) => t.id) };
@@ -9940,17 +9950,23 @@ export function applyCast(
 
   /** Les effets `target` du sort sur `t`, sans touche : l'opposition résolue dans la modale y fait résister la cible qui l'a
    *  emportée, sinon les ops portent sur sa marge de DR. */
-  const appliquerSansTouche = (t: Combatant): void => {
+  const appliquerSansTouche = (t: Combatant, sort: SortJoue = spell): void => {
     const opp = extras?.opposedOutcome?.[t.id];
-    const atteinte = atteinteDuSort(get, caster, spell, t, { mres: res, zoneTalentMod: zoneMod(t), resiste: opp?.resisted, contactManque: contactManque(t), horsDePortee: horsDePortee(t) });
+    const atteinte = atteinteDuSort(get, caster, sort, t, { mres: res, zoneTalentMod: zoneMod(t), resiste: opp?.resisted, contactManque: contactManque(t), horsDePortee: horsDePortee(t) });
     logLines.push(...atteinte.lignes);
     if (!atteinte.atteint) return;
     logLines.push(...appliquerLeSortSurCible(get, set, caster, t, {
-      casterId: caster.id, targetId: t.id, spell: structuredClone(spell), roll: res.roll, sl: slFor(t), ...(opp ? { marge: opp.margin } : {}),
+      casterId: caster.id, targetId: t.id, spell: structuredClone(sort), roll: res.roll, sl: slFor(t), ...(opp ? { marge: opp.margin } : {}),
       duree: dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds), overcastDurationSteps, drDOption, ...(chosenTableRolls != null ? { chosenTableRolls } : {}),
       ...(extras?.formeChoisie ? { formeChoisie: extras.formeChoisie } : {}), ...(sourceSpell ? { sourceSpell } : {}),
-      critWound: effetCritique === 'critique', ...(critique ? { critique } : {}), // LDB 46 l.26-32
+      critWound: effetCritique === 'critique' && sort === spell, ...(critique ? { critique } : {}), // LDB 46 l.26-32
     }));
+  };
+  /** Les autres cibles de la Zone jouent leur propre touche. LDB 48 l.252 ; CRB 071 l.207 */
+  const toucherLesVoisins = (toucher: (t: Combatant, sort: SortJoue) => void): void => {
+    if (!res.cast || res.dispelled || !spell.voisins) return;
+    const sort = sortDesVoisins(spell, spell.voisins);
+    for (const t of voisins) toucher(t, sort);
   };
 
   if (impactPose) poserLImpact(get, caster, spell, garanti(extras?.pose, spell.id, 'point visé'), {
@@ -10000,13 +10016,11 @@ export function applyCast(
       logLines.push(...touche2.lignes);
     }
     if (res.cast && !impactPose) for (const t of targets) if (!frappees.includes(t)) appliquerSansTouche(t);
-    if (res.cast && !res.dispelled && spell.voisins) {
-      const sort = sortDesVoisins(spell, spell.voisins);
-      for (const t of voisins) {
-        const mres = evaluateMissile(caster, t, sort, res, undefined, overcastDamageSteps, get().catalogue);
-        logLines.push(...appliquerTouchePourCible(get, set, t, { ...toucheDe(t, mres), spell: structuredClone(sort), critWound: false }).lignes);
-      }
-    }
+    toucherLesVoisins((t, sort) => {
+      if (sort.damage === undefined) return appliquerSansTouche(t, sort);
+      const mres = evaluateMissile(caster, t, sort, res, undefined, overcastDamageSteps, get().catalogue);
+      logLines.push(...appliquerTouchePourCible(get, set, t, { ...toucheDe(t, mres), spell: structuredClone(sort), critWound: false }).lignes);
+    });
     if (res.cast && !res.dispelled) for (const t of targets) {
       const vise = contactManque(t) ? undefined : objets.get(t.id);
       const fait = vise ? detruireLObjetVise(t, vise, get().catalogue) : null;
@@ -10024,6 +10038,7 @@ export function applyCast(
       // Rounds — on n'en invente PAS. Surincantation « Durée » : ×(1+n) (LDB 47).
       const spec = spell;
       for (const t of targets) appliquerSansTouche(t);
+      toucherLesVoisins(appliquerSansTouche);
       // LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101
       if (spec.breathAttack && ancre) {
         if (battle && caster.pos) {
@@ -10151,9 +10166,13 @@ function occupants(get: Get, cases: readonly Pt[], sauf: readonly Combatant[] = 
   return (battle?.combatants ?? []).filter((c) => c.pos && !isOutOfAction(c, catalogue) && casesCouvrent(cases, c.pos) && !sauf.includes(c));
 }
 
-/** Les autres cibles de la Zone ancrée à la cible du Sort, tout camp. LDB 48 l.252 ; CRB 071 l.207 */
-const voisinsDeLaZone = (get: Get, caster: Combatant, spell: SortJoue, centre: Pt | undefined, frappees: readonly Combatant[], paliers: number): Combatant[] =>
-  occupants(get, poseDirecte(get, caster, spell, centre, paliers)?.cases ?? [], frappees);
+/** Les autres cibles de la Zone ancrée à la cible du Sort, tout camp, que ses `voisins` admettent (`parmi`). LDB 48 l.252 ;
+ *  CRB 071 l.207 */
+const voisinsDeLaZone = (get: Get, caster: Combatant, spell: SortJoue, centre: Pt | undefined, frappees: readonly Combatant[], paliers: number): Combatant[] => {
+  const { catalogue, gameTime: now } = get(), parmi = spell.voisins?.parmi;
+  return occupants(get, poseDirecte(get, caster, spell, centre, paliers)?.cases ?? [], frappees)
+    .filter((c) => !parmi || evalCondition(parmi, combatConditionCtx(c, { caster, now, catalogue }), catalogue));
+};
 
 /** Pose la zone de l'impact différé de `spell`, visible jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
 function poserLImpact(
@@ -10568,6 +10587,7 @@ export function crochetDImparfaite(get: Get, set: SetFn): Required<Pick<OpsCtx, 
 export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onPoussee'>> {
   return {
     onPoussee: (op, metres, cible, ctx) => {
+      reveillerAuContact(get, set, cible);
       const battle = get().battle;
       const scene = get().scene;
       const immobile = { parcourus: 0, heurte: null };
@@ -12640,7 +12660,7 @@ export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, from
     const pos = c.pos;
     if (c.id === mover.id || isOutOfAction(c, cat) || !pos) continue;
     if (distanceEntre(echelleDe(scene), arrivee, pos) >= distanceEntre(echelleDe(scene), fromPos, pos)) continue;
-    const peurs = (c.psychState ?? []).filter((p) => sousPeur(p) && (p.sourceId === mover.id
+    const peurs = peursDe(battle, c, cat).filter((p) => (p.sourceId === mover.id
       || (p.sourceId !== undefined && objets.has(p.sourceId) && scene !== null && losClear(scene, pos, arrivee, fumees, cat))));
     if (peurs.length) dues.push({ c, indice: indiceDePeur(peurs[0]), sourceIds: peurs.map((p) => p.sourceId!) });
   }
@@ -13248,12 +13268,21 @@ function immuniseALaPeurDe(battle: BattleState, c: Combatant, source: Combatant,
   return isPsychImmune(c, avantageDesEngages(battle, c), cat) || psychImmuneToFrom(c, sourceCombattant(source), PSY.peur, cat);
 }
 
+/** Les Peurs auxquelles `c` est sujet, hors celles d'un combattant dont il ignore la Peur (`psychImmuneToFrom`). LDB 21 l.25, l.41 ;
+ *  VDM 11 l.386 */
+function peursDe(battle: BattleState, c: Combatant, cat: Catalogue): PsychAffliction[] {
+  return (c.psychState ?? []).filter((p) => {
+    const source = p.sourceId === undefined ? undefined : battle.combatants.find((x) => x.id === p.sourceId);
+    return sousPeur(p) && !(source && psychImmuneToFrom(c, sourceCombattant(source), PSY.peur, cat));
+  });
+}
+
 /** Ce qu'une passe de Psychologie de combat lit de `c` : ses sources en vue (combattants en Ligne de Vue,
  *  étiquette de la scène) et ses sources neuves ; `null` s'il est immunisé (Belliqueux compris). Pur de lecture. */
 function lecturePsy(get: Get, c: Combatant): { battle: BattleState; sources: SourceEnVue[]; neuves: SourceNeuve[] } | null {
   const battle = get().battle;
   const scene = get().scene;
-  if (!battle || !scene || !c.pos || isPsychImmune(c, avantageDesEngages(battle, c), get().catalogue)) return null;
+  if (!battle || !scene || !c.pos || tempsSuspendu(c) || isPsychImmune(c, avantageDesEngages(battle, c), get().catalogue)) return null;
   const { campaignNarratif, catalogue: cat } = get();
   const sources = sourcesPsyEnVue(battle, scene, c, (v) => !isOutOfAction(v, cat), objetDuNarratif(campaignNarratif, cat), cat); // LDB 85 l.264-266
   const neuves = sources.flatMap((source): SourceNeuve[] => {
@@ -13292,9 +13321,9 @@ function autresSourcesDuTestUnique(get: Get, c: Combatant, cp: CombatPsychDecl):
   const l = lecturePsy(get, c);
   if (!l) return [];
   const posees = cp.kind === PSY.peur
-    ? (c.psychState ?? []).flatMap((p) => {
+    ? peursDe(l.battle, c, cat).flatMap((p) => {
       const indice = indiceDePeur(p);
-      return sousPeur(p) && indice !== undefined ? [{ sourceId: p.sourceId!, cause: p.cause, sourceName: nomDeLaSource(l, p.sourceId!, cat), indice }] : [];
+      return indice !== undefined ? [{ sourceId: p.sourceId!, cause: p.cause, sourceName: nomDeLaSource(l, p.sourceId!, cat), indice }] : [];
     })
     : [];
   const neuves = l.neuves.filter((n) => n.kind === cp.kind).map((n) => ({ sourceId: n.id, cause: undefined, sourceName: n.label, indice: n.indice }));
@@ -13326,7 +13355,7 @@ function groupesDesSources(l: { battle: BattleState; sources: readonly SourceEnV
 /** Re-tests des afflictions ciblées actives de `c` dus au `moment` du Round `round`, tant qu'un membre de
  *  leur Cible est en vue. LDB 21 l.19, l.39, l.48 */
 function retestsCibles(c: Combatant, sources: readonly SourceEnVue[], round: number, moment: 'roundStart' | 'roundEnd', cat: Catalogue): PsychDue[] {
-  return (c.psychState ?? []).flatMap((p): PsychDue[] => {
+  return afflictionsDe(c, cat).flatMap((p): PsychDue[] => {
     const cible = p.cible;
     if (!p.active || !cible || !estCibleType(p.type, cat) || p.lastTestRound === round) return [];
     if ((entreeDe('psychologies', p.type, cat)?.retestAt ?? 'roundStart') !== moment) return [];
@@ -13358,9 +13387,9 @@ export function collectRoundEndPsych(get: Get, c: Combatant, round: number): Psy
   return [
     ...unTestAuPlusHaut([
       ...l.neuves.filter((n) => n.kind === PSY.peur).map((n) => dueDeSource(c, n, get().catalogue)),
-      ...(c.psychState ?? []).flatMap((p): PsychDue[] => {
+      ...peursDe(l.battle, c, get().catalogue).flatMap((p): PsychDue[] => {
         const indice = indiceDePeur(p);
-        return sousPeur(p) && indice !== undefined && p.lastTestRound !== round ? [{
+        return indice !== undefined && p.lastTestRound !== round ? [{
           kind: PSY.peur, sourceId: p.sourceId!, ...(p.cause !== undefined ? { cause: p.cause } : {}), groupes: groupesDesSources(l, [p.sourceId!], get().catalogue), sourceName: nomDeLaSource(l, p.sourceId!, get().catalogue), indice, prevDR: p.calmeDR ?? 0, sansPeur: false,
         }] : [];
       }),

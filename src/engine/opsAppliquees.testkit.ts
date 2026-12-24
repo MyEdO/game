@@ -166,6 +166,9 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: () => unique({ op: 'aura', rangeChar: 'force-mentale', affects: 'ennemis', passive: [{ op: 'testMod', amount: -10 }] }),
   },
   { nom: 'inapercu', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'inapercu', forme: 'invisible' }], attendus: () => unique({ op: 'inapercu', forme: 'invisible' }, { rounds: 3 }) },
+  { nom: 'immunitePsy', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'immunitePsy', psych: ['peur'] }], attendus: () => unique({ op: 'immunitePsy', psych: ['peur'] }, { rounds: 3 }) },
+  { nom: 'peurInspiree', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'peurInspiree', indice: 1, groupes: ['peau-verte'] }], attendus: () => unique({ op: 'peurInspiree', indice: 1, groupes: ['peau-verte'] }, { rounds: 3 }) },
+  { nom: 'tempsSuspendu', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'tempsSuspendu' }], attendus: () => unique({ op: 'tempsSuspendu' }, { rounds: 3 }) },
   { nom: 'percer', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'percer', quoi: ['fumee'] }], attendus: () => unique({ op: 'percer', quoi: ['fumee'] }, { rounds: 3 }) },
   { nom: 'revele', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'revele' }], attendus: () => unique({ op: 'revele' }, { rounds: 3 }) },
   {
