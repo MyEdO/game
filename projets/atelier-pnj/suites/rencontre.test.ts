@@ -66,21 +66,18 @@ function toucher(racine: HTMLElement, nom: string, vers?: { x: number; y: number
  *  autre sans départ, où personne ne se pose. */
 const PLATEAU = { w: 8, h: 6 };
 const paquetDeTest = () => {
-  const scene = { ...emptyScene('plateau-de-l-atelier', PLATEAU.w, PLATEAU.h, cat), label: 'Plateau de l’atelier', entities: [{ id: 'depart', kind: 'heroStart' as const, pos: { x: 1, y: 3 } }], entryPoints: { adverse: { x: 7, y: 0 } }, encounters: [{ id: 'rencontre', adversaire: { id: 'adverse' } }] };
-  return [{ fichier: 'projets/de-test/paquet-projet.json', paquet: documentDeProjet({ type: 'projet', id: 'projet-de-test', label: 'Projet de test', icon: 'scenario/arene', versionContenu: 1, maison: 'fixture de test' }, [scene, { ...emptyScene('sans-depart', PLATEAU.w, PLATEAU.h, cat), label: 'Sans départ' }], { narratif: emptyNarratif() }) }];
+  /** La scène vide `id`, une tuile d'eau sur son herbe : un terrain, que la galerie offre (`monterLesPlateaux`). */
+  const terrain = (id: string) => {
+    const vide = emptyScene(id, PLATEAU.w, PLATEAU.h, cat);
+    return { ...vide, layers: vide.layers.map((l) => ({ ...l, tiles: l.tiles.map((t, i) => (i === 0 ? 'eau' : t)) })) };
+  };
+  const scene = { ...terrain('plateau-de-l-atelier'), label: 'Plateau de l’atelier', entities: [{ id: 'depart', kind: 'heroStart' as const, pos: { x: 1, y: 3 } }], entryPoints: { adverse: { x: 7, y: 0 } }, encounters: [{ id: 'rencontre', adversaire: { id: 'adverse' } }] };
+  return [{ fichier: 'projets/de-test/paquet-projet.json', paquet: documentDeProjet({ type: 'projet', id: 'projet-de-test', label: 'Projet de test', icon: 'scenario/arene', versionContenu: 1, maison: 'fixture de test' }, [scene, { ...terrain('sans-depart'), label: 'Sans départ' }], { narratif: emptyNarratif() }) }];
 };
-/** L'observateur du navigateur, réduit à ce que la page des plateaux en lit : chaque vue observée paraît aussitôt. */
-class ObservateurImmediat {
-  constructor(private readonly rappel: IntersectionObserverCallback) {}
-  observe(target: Element) { this.rappel([{ isIntersecting: true, target } as IntersectionObserverEntry], this as unknown as IntersectionObserver); }
-  unobserve() {}
-}
-
 describe('la page Rencontres', () => {
   poserLEcranDeJsdom();
   poserLePointeurDeJsdom();
   beforeAll(() => {
-    vi.stubGlobal('IntersectionObserver', ObservateurImmediat);
     vi.stubGlobal('fetch', async (url: string) => (url === 'paquets.json' ? new Response(JSON.stringify(paquetDeTest())) : new Response('', { status: 404 })));
   });
   afterAll(() => vi.unstubAllGlobals());

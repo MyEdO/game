@@ -373,8 +373,6 @@ export type AppareilEnVue = NonNullable<DetailRecipe['courses']> & { face: strin
 
 /** Le motif d'un terrain (`TerrainDef.motif`) : sa tuile par face qu'elle habille. */
 type MotifDeTerrain = NonNullable<Catalogue['terrains.json'][number]['motif']>;
-/** Une face qu'une tuile de motif habille : le dessus, le flanc, le sommet du flanc. */
-export type FaceDuMotif = keyof MotifDeTerrain;
 
 /** Une case montrée : sa couche `z`, son terrain, son sol (`solDuTerrain` : ses deux tons et s'il est bâti), sa hauteur
  *  d'affichage en mètres (`displayHeightAt`, le bloc plein d'un mur compris), 1 explorée ou 2 vue (`visionDuMonde`, au
