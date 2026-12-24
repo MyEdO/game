@@ -81,7 +81,7 @@ describe('le regard', () => {
       const e = maison(id, contour, [2]);
       return { ...e, batisseur: { ...e.batisseur!, floors: 3, story: 3.4, h: 10.2, ...plus } as typeof e.batisseur };
     };
-    const scene = bati([tour('ouest', [10, 10, 17, 17], { courtineVers: 'est' }), tour('est', [35, 10, 42, 17])]);
+    const scene = bati([tour('ouest', [10, 10, 17, 17], { courtines: [{ vers: 'est' }] }), tour('est', [35, 10, 42, 17])]);
     const ronde = en(26, 12.4, 2), pres = en(26, 4), rue = en(26, 1), derriere = en(26, 20);
     expect(vues(scene, ronde, rue, pres, derriere)).toEqual(['none', 'moyenne', 'cachée']);
     expect(vue(scene, rue, ronde)).toEqual({ blocked: false, cover: 'totale' });
