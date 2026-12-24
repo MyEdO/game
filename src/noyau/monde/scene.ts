@@ -110,6 +110,9 @@ export interface SceneEntity {
   veilleLesMalades?: true;
   /** PERSONNAGE : la faction dont il est membre (`factions.json`), recopiée sur son combattant (`Combatant.faction`). */
   faction?: { id: Id<'faction'> };
+  /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans ses `crewIds`, posée sur son combattant
+   *  (`Combatant.station`). #7491 */
+  station?: { id: Id<'station'> };
   /** PERSONNAGE : PNJ important, recopié sur son combattant (`Combatant.important`). LDB 18 l.46 */
   important?: true;
   /** Profil personnalisé (sinon on utilise le corps). */

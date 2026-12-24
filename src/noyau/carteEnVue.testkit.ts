@@ -32,9 +32,10 @@ export function fautesDuPlan(p: PlanMisEnPage): string[] {
   ];
 }
 
-/** Chaque nom montré du plan `p` au niveau d'indice `n` qui coupe le trait d'un tronçon d'une route (`coupeLeTrait`).
+/** Chaque nom de lieu montré du plan `p` au niveau d'indice `n`, hors celui d'une sortie, qui coupe le trait d'un tronçon d'une route (`coupeLeTrait`).
  *  MyEdO/game#5708, MyEdO/game#7300 */
 export function nomsSurLesRoutes(p: PlanMisEnPage, n: number): string[] {
   const { textes, traits } = boitesAuNiveau(p, n, 1);
-  return textes.flatMap((t) => p.routes.filter((_, j) => t.boites.some((b) => traits[j].some((tr) => coupeLeTrait(b, tr)))).map((r) => `z=${p.niveaux[n]} ${t.id} coupe la route ${r.route}`));
+  const sorties = new Set(p.lieux.flatMap((l) => (l.sortie ? [l.id] : [])));
+  return textes.filter((t) => !sorties.has(t.id)).flatMap((t) => p.routes.filter((_, j) => t.boites.some((b) => traits[j].some((tr) => coupeLeTrait(b, tr)))).map((r) => `z=${p.niveaux[n]} ${t.id} coupe la route ${r.route}`));
 }

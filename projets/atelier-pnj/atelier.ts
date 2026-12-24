@@ -377,8 +377,9 @@ export function selonLeBrouillon(ent: SceneEntity, avant: BrouillonSuivi, apres:
   }
   const [a, b] = [avant, apres].map((s) => ficheALaDivinite(s.brouillon, heros.carrieres, s.divinite));
   const designation = (x: { id: string; spec?: string }) => refKey(x.id, x.spec);
-  const { variante: tenue, ...reste } = heros;
-  const variante = JSON.stringify(a.variante) === JSON.stringify(b.variante) ? tenue : b.variante;
+  const { variante: _variante, options: _options, ...reste } = heros;
+  const suivie = <K extends 'variante' | 'options'>(cle: K) => (JSON.stringify(a[cle]) === JSON.stringify(b[cle]) ? heros : b)[cle];
+  const [variante, options] = [suivie('variante'), suivie('options')];
   const talents = decalees(heros.talents, a.talents, b.talents, designation, (x) => x.times ?? 1, ({ times: _t, ...x }, k) => (k > 1 ? { ...x, times: k } : x));
   const suivi = selonSonImportance({ ...ent, heros: {
     ...reste,
@@ -391,6 +392,7 @@ export function selonLeBrouillon(ent: SceneEntity, avant: BrouillonSuivi, apres:
     fate: decale(heros.fate, a.fate, b.fate),
     resilience: decale(heros.resilience, a.resilience, b.resilience),
     ...(variante ? { variante } : {}),
+    ...(options ? { options } : {}),
   } }, apres.brouillon);
   if (!fautesDuPersonnage(suivi).length) return suivi;
   const sansTalent: SceneEntity = { ...suivi, heros: { ...suivi.heros!, talents: [] } };
@@ -610,7 +612,7 @@ export interface ChoixDuGabarit { cle: string; libelle: string; valeurs: Choix[]
 export interface GabaritDuPersonnage { rang: number; id: string; libelle: string; choix: ChoixDuGabarit[] }
 
 /** Le nom de la désignation `d` de la Compétence (`skills`) ou du Talent (`talents`). */
-const libelleDeDesignation = (ds: 'skills' | 'talents', d: { id: string; spec?: string }): string =>
+const libelleDeDesignation = (ds: SorteSpecialisable, d: { id: string; spec?: string }): string =>
   `${libelleDe(ds, d.id)}${d.spec ? ` (${specialisationsDe(ds, d.id)?.find((c) => c.id === d.spec)?.label ?? d.spec})` : ''}`;
 
 /** Les gabarits que `ent` applique, chacun ses choix ouverts (`choixOuvertsDuGabarit`), ses dotations au choix et ses
@@ -902,13 +904,14 @@ export const sansLaCompetence = (ent: SceneEntity, ref: { id: string; spec?: str
 /** La Compétence ou le Talent `x` est-il celui que désigne `ref` ? */
 const memeRef = (x: { id: string; spec?: string }, ref: { id: string; spec?: string }) => x.id === ref.id && x.spec === ref.spec;
 
-const TYPE_DE_LA_SORTE = { skills: 'skill', talents: 'talent' } as const;
-/** La Compétence (`skills`) ou le Talent (`talents`) `id` prend-il une spécialisation hors de sa liste ? LDB 09 l.40 */
-export const specialisationLibre = (sorte: 'skills' | 'talents', id: string): boolean => entreeOuverte(TYPE_DE_LA_SORTE[sorte], id, catalogue());
+const TYPE_DE_LA_SORTE = { skills: 'skill', talents: 'talent', traits: 'trait' } as const;
+type SorteSpecialisable = keyof typeof TYPE_DE_LA_SORTE;
+/** L'entrée `id` de `sorte` prend-elle une spécialisation hors de sa liste ? LDB 09 l.40 */
+export const specialisationLibre = (sorte: SorteSpecialisable, id: string): boolean => entreeOuverte(TYPE_DE_LA_SORTE[sorte], id, catalogue());
 
-/** Les spécialisations connues de la Compétence (`skills`) ou du Talent (`talents`) `id`, `undefined` s'il n'en prend
+/** Les spécialisations connues de l'entrée `id` de `sorte`, `undefined` si elle n'en prend
  *  aucune. MyEdO/game#5815 */
-export function specialisationsDe(sorte: 'skills' | 'talents', id: string): Choix[] | undefined {
+export function specialisationsDe(sorte: SorteSpecialisable, id: string): Choix[] | undefined {
   const type = TYPE_DE_LA_SORTE[sorte];
   return estSpecialisable(type, id, catalogue()) ? choixDeLaSpec({ type, id }, catalogue()) : undefined;
 }
@@ -1028,16 +1031,16 @@ export function auxTalentsDeCarriere(ent: SceneEntity, sorte: TalentsDeCarriere)
 }
 
 /** Un Trait que l'auteur pose sur un profil du bestiaire (`combat.optionals`, LDB 76 l.45) : sa place dans la liste, son
- *  id et son nom, sa Précision et son Indice, s'il les a. MyEdO/game#5815 */
-export interface TraitDAuteur { rang: number; id: string; libelle: string; arg?: string; value?: string }
+ *  id et son nom, sa Précision et son Indice, s'il les a, et s'il en prend un. MyEdO/game#5815 */
+export interface TraitDAuteur { rang: number; id: string; libelle: string; arg?: string; value?: string; aIndice: boolean }
 
 /** Le libellé d'un Trait posé `t` : son nom, sa Précision, son Indice. */
 const libelleDuTrait = (t: { id: string; arg?: string; value?: unknown }): string =>
-  `${libelleDe('traits', t.id)}${t.arg ? ` (${t.arg})` : ''}${t.value !== undefined ? ` ${String(t.value)}` : ''}`;
+  `${libelleDeDesignation('traits', { id: t.id, spec: t.arg })}${t.value !== undefined ? ` ${String(t.value)}` : ''}`;
 
 /** Les Traits que l'auteur pose sur `ent` (`combat.optionals`), hors notes du Bestiaire. MyEdO/game#5815 */
 export const traitsDAuteur = (ent: SceneEntity): TraitDAuteur[] => (ent.combat?.optionals ?? []).flatMap((o, rang) =>
-  ('note' in o ? [] : [{ rang, id: o.id, libelle: libelleDe('traits', o.id), ...(o.arg ? { arg: o.arg } : {}), ...(o.value !== undefined ? { value: String(o.value) } : {}) }]));
+  ('note' in o ? [] : [{ rang, id: o.id, libelle: libelleDe('traits', o.id), ...(o.arg ? { arg: o.arg } : {}), ...(o.value !== undefined ? { value: String(o.value) } : {}), aIndice: o.value !== undefined || !!entreeDe('traits', o.id, catalogue())?.indice }]));
 
 /** `ent` aux options `optionals` (`combat.optionals`), retirées vides. */
 const auxOptions = (ent: SceneEntity, optionals: NonNullable<NonNullable<SceneEntity['combat']>['optionals']>): SceneEntity =>

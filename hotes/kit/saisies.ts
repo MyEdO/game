@@ -61,7 +61,7 @@ export interface Entree { cle: string; nom: string; precision?: string; attrs?: 
 export interface Branche { groupes?: Groupe[]; entrees?: Entree[] }
 export interface Groupe extends Branche { nom: string }
 /** Le texte qu'un filtre compare : en minuscules, sans accents ni ligatures. */
-export const pourLeFiltre = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('œ', 'oe').replaceAll('æ', 'ae');
+export const pourLeFiltre = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');
 const MOTS_DE_LIAISON: ReadonlySet<string> = new Set(['a', 'au', 'aux', 'd', 'de', 'des', 'du', 'en', 'et', 'l', 'la', 'le', 'les', 'un', 'une']);
 /** Les mots que cherche la saisie `s`, comme `pourLeFiltre` les lit : ses mots de liaison ne comptent que seuls. */
 export function motsDuFiltre(s: string): string[] {

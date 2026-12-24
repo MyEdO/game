@@ -168,6 +168,12 @@ export const RANGEES_DE_REGLE = {
  *  `engine/skills.ts`). LDB 08 l.57-83 ; CRB 028 l.78-82 */
 export const REGLE_DU_STATUT = 'statut' satisfies keyof typeof RANGEES_DE_REGLE;
 
+/** La table d'accueil de la règle : les Traits des gens d'un établissement envers un visiteur, par écart de Statut. GMB 33 l.23-29 */
+export const TABLE_D_ACCUEIL = 'accueil-selon-le-statut' satisfies IdsParEspace['tables.json'];
+
+/** Le Talent dont la spécialisation est l'étiquette d'un établissement (`PlaceService.savoirVivre`). GMB 33 l.23-25 */
+export const TALENT_D_ETIQUETTE = 'savoir-vivre' satisfies IdsParEspace['talents.json'];
+
 export type RegleChiffree = keyof typeof RANGEES_DE_REGLE;
 export type RangeeDe<R extends RegleChiffree> = (typeof RANGEES_DE_REGLE)[R][number];
 

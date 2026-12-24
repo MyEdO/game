@@ -151,6 +151,9 @@ const champs = {
   effects: effetsDeSortSchema.optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
+  editionExclusive: z.literal(true).optional(),
+  /** LDB 48 l.588 ; CRB 071 l.507 */
+  protection: z.literal(true).optional(),
 };
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
@@ -200,6 +203,8 @@ const doc = document(
     livreVO: { label: 'Livre VO', hint: 'Livre VO que le livre fan nomme pour ce sort' },
     effects: { label: 'Effets déclenchés' },
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
+    protection: { label: 'Sort de protection', hint: 'Sort qui garde des coups, des tirs ou de la magie : ce que lisent les attributs de Domaine' },
+    editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre ce Sort.' },
   },
   {
     codex: { keys: ['spells'] },

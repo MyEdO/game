@@ -439,9 +439,9 @@ function varierLesActivites(get: Get, set: Set, o: Extract<OpDIntermede, { op: '
   const lignes = (o.groupe ? Object.keys(perHero) : heroIds).flatMap((id): EntreeDuJournal[] => {
     const st = perHero[id];
     const heros = membreParId(get(), id);
-    const valeur = st && Math.max(-st.left, o.delta);
+    const valeur = st && Math.max(-st.left, Math.min(o.delta, Math.max(0, (st.plafond ?? Infinity) - st.granted)));
     if (!heros || !valeur) return [];
-    perHero[id] = { ...st, left: st.left + valeur };
+    perHero[id] = { ...st, left: st.left + valeur, ...(st.plafond !== undefined && valeur > 0 && { granted: st.granted + valeur }) };
     return [entreeDeFait(heros, { genre: 'activites', cible: id, camp: campOf(heros), valeur }, sourceDuLot({ label }))];
   });
   set((s) => (s.interlude ? { interlude: { ...s.interlude, perHero } } : {}));

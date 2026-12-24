@@ -39,6 +39,7 @@ import {
   type ResolvedPlaceService,
   type WorldMap,
 } from './worldMap';
+import { procedureDeLaVoie } from '../engine/coque';
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
 import { LIBELLES_DE_TAILLE } from '../data/schemas/defs-scenes/worldmap';
 import { villeDe, villesParentesDe } from '../data/schemas/grammaire/region';
@@ -270,12 +271,13 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
 /** Chaque trajet que la carte trace depuis le lieu `ici` (`routesCliquables`), dans l'ordre de ses routes, et ses modes, chacun refusé par la raison
  *  de son départ (`refusDeDepart`) ; sous un tour de campagne, l'ordre de la compagnie du groupe (`gesteDeMarcher`), et le guet de sa route (`gesteDeGuetter`). PUR. */
 export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap, ici: MapPlace): TrajetEnVue[] {
+  const cat = catalogueDu(s);
   const groupeMonte = !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions);
   return routesCliquables(map, ici.id, condCtx(() => s)).map(({ route }): TrajetEnVue => ({
     route: route.id,
     destination: otherEnd(route, ici.id),
     vers: garanti(placeById(map, otherEnd(route, ici.id)), route.id, 'destination du trajet').label,
-    distance: distanceDeRoute(route.km, route.sea),
+    distance: distanceDeRoute(route.km, enMer(route, cat)),
     auberges: !!route.inns,
     modes: modesDuTrajet(route.modes, groupeMonte).map((mode) => {
       const ordre = s.tourDeCampagne && gesteDeMarcher(s, s.compagnieDuGroupe, route, ici.id, mode);
@@ -405,7 +407,8 @@ export function boiteDeLaMarque(cote: number, { embleme, tenant }: { embleme: bo
  *  MyEdO/game#5708), ni au plus fort, où chaque lieu se nomme, aucun autre symbole,
  *  quand le symbole du lieu lui-même ne coupe ni ces noms ni ces symboles ; à chaque niveau, un coin qui ne coupe aucun
  *  autre symbole passe avant les autres. Sans un tel coin, au seul niveau le plus fort, le nom s'écarte de la marque
- *  d'une ligne de plus, puis passe sur une route plutôt que de manquer. Avant ce niveau, le lieu se montre en symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) ou en point, et son symbole n'y
+ *  d'une ligne de plus, puis passe sur une route plutôt que de manquer ; le nom d'une sortie, que rien d'autre ne dit, fait
+ *  de même dès le premier niveau, sa flèche fût-elle contre une autre. Avant ce niveau, le lieu se montre en symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) ou en point, et son symbole n'y
  *  arrête rien.
  *  Symboles et noms gardent leur taille à l'écran, leur taille au plan divisée par le zoom. Un nom en cartouche se pose dans son ruban, rembourré de `RUBAN` corps, et le
  *  coin se prend sur le bord du ruban. Masqué (`null`) quand aucun coin ne tient au niveau le plus fort. Le rang d'un
@@ -451,16 +454,18 @@ function placerLesEtiquettes(lieux: readonly NoeudDuPlan[], groupe: string | und
         ]),
       ];
     };
-    const libre = (b: Boite, n: number) => !posees[n].some((o) => coupe(o, b)) && !marques[n].some((o) => coupe(o, b));
+    const sansNom = (b: Boite, n: number) => !posees[n].some((o) => coupe(o, b));
+    const libre = (b: Boite, n: number) => sansNom(b, n) && !marques[n].some((o) => coupe(o, b));
     const tient = (b: Boite, n: number, egard: boolean, surLesRoutes: boolean) => {
       const ici = aLEchelle(c, b, niveaux[n]);
       const surUnSymbole = (egard || n === niveaux.length - 1) && symboles[n].some((o, j) => j !== i && coupe(o, ici));
-      return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && libre(symboles[n][i], n) && (surLesRoutes || !traits.some((t) => coupeLeTrait(ici, t)));
+      return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && (l.sortie ? sansNom : libre)(symboles[n][i], n) && (surLesRoutes || !traits.some((t) => coupeLeTrait(ici, t)));
     };
-    const dernier = niveaux.length - 1;
+    const enDernier = l.sortie ? 0 : niveaux.length - 1;
     const essais = (ecart: number, surLesRoutes: boolean, depuis: number) => niveaux.flatMap((_, k) => (k < depuis ? [] : [true, false].flatMap((egard) => coins(ecart).map((coin) => ({ k, egard, surLesRoutes, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: hNom + 2 * m } })))));
-    const ecartes = Array.from({ length: LIGNES_D_ECART }, (_, j) => essais(m + (j + 1) * hNom, false, dernier)).flat();
-    const pris = [...essais(m, false, 0), ...ecartes, ...essais(m, true, dernier)]
+    const ecartes = Array.from({ length: LIGNES_D_ECART }, (_, j) => essais(m + (j + 1) * hNom, false, enDernier)).flat();
+    const candidats = [...essais(m, false, 0), ...ecartes, ...essais(m, true, enDernier)];
+    const pris = (l.sortie ? candidats.sort((a, b) => a.k - b.k) : candidats)
       .find(({ k, egard, surLesRoutes, b }) => niveaux.every((_, n) => n < k || tient(b, n, egard, surLesRoutes)));
     if (!pris) continue;
     niveaux.forEach((z, n) => {
@@ -635,9 +640,12 @@ function ecarterAuBord(points: readonly { x: number; y: number }[]): { x: number
   return ecartes;
 }
 
-/** La clé de la sortie vers le lieu `lieu` d'une route qui sort du cadre : l'id du lieu ; d'une route de mer (`sea`),
+/** La route `route` se fait-elle par la mer (`procedureDeLaVoie`) ? */
+const enMer = (route: Pick<MapRoute, 'voie'>, cat: Catalogue) => procedureDeLaVoie(route.voie?.id, cat) === 'mer';
+
+/** La clé de la sortie vers le lieu `lieu` d'une route qui sort du cadre : l'id du lieu ; d'une route de mer (`mer`),
  *  suivi de `/mer`, pour qu'une piste et une route de mer vers le même lieu sortent chacune à son point. MyEdO/game#7300 */
-const idDeSortie = (lieu: string, sea: boolean | undefined) => (sea ? `${lieu}/mer` : lieu);
+const idDeSortie = (lieu: string, mer: boolean) => (mer ? `${lieu}/mer` : lieu);
 
 /** La carte `map` projetée au cadre `cadre` (`null` : la carte du monde ; sinon l'id d'une ville, `Region.plan`), sur les
  *  lieux et les routes `montres`, lue par la partie (`planDepuis`) et par l'éditeur. Chaque lieu montré s'y montre par
@@ -696,8 +704,8 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     const auBordDe = (p: MapPlace, n: string | undefined) => {
       if (!n || !ville || duCadre.has(p.id)) return undefined;
       const bord = auBord(ville, p);
-      const id = idDeSortie(p.id, r.sea);
-      if (bord) dehors.set(id, { id, p: { ...p, pos: r.sea && mer ? auBordEnMer(bord.pos, mer) : bord.pos }, sortie: { ...bord.sortie, lieu: p.id } });
+      const id = idDeSortie(p.id, enMer(r, cat));
+      if (bord) dehors.set(id, { id, p: { ...p, pos: enMer(r, cat) && mer ? auBordEnMer(bord.pos, mer) : bord.pos }, sortie: { ...bord.sortie, lieu: p.id } });
       return bord && id;
     };
     const [na, nb] = [auxNoeuds(a.id), auxNoeuds(b.id)];
@@ -744,14 +752,14 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
    *  mer sur un plan décoré, par la mer (`traceDansLaMer`), sinon ses deux bouts. */
   const traceDe = (r: MapRoute, de: string, vers: string) => {
     const [a, b] = [garanti(pos.get(de), r.id, 'bout de route'), garanti(pos.get(vers), r.id, 'bout de route')];
-    if (!r.sea || !decor) return [a, b];
+    if (!enMer(r, cat) || !decor) return [a, b];
     return [a, ...traceDansLaMer(decor, auCadre(a), auCadre(b)).slice(1, -1).map(enPosition), b];
   };
   return {
     noeuds: lesNoeuds,
     routes: routes.map(({ r, de, vers }) => ({ route: r.id, de: idAuPlan(de), vers: idAuPlan(vers), trace: traceDe(r, idAuPlan(de), idAuPlan(vers)) })),
     auPlan: (id: string, route?: IdDeRoute) =>
-      auxNoeuds(id) ?? (route === undefined ? [id, idDeSortie(id, true)] : [idDeSortie(id, map.routes.find((x) => x.id === route)?.sea)]).filter((k) => dehors.has(k)).map(idAuPlan)[0],
+      auxNoeuds(id) ?? (route === undefined ? [id, idDeSortie(id, true)] : map.routes.filter((x) => x.id === route).map((x) => idDeSortie(id, enMer(x, cat)))).filter((k) => dehors.has(k)).map(idAuPlan)[0],
     carte,
     decor: decorDuPlan(carte, cat, factionDuLieu),
     ville: montree,

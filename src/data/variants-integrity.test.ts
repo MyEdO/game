@@ -38,6 +38,7 @@ import * as symptomsDef from './schemas/defs/symptoms';
 import * as drunkennessDef from './schemas/defs/drunkenness';
 import * as oupsDef from './schemas/defs/oups';
 import * as domainsDef from './schemas/defs/domains';
+import * as godsDef from './schemas/defs/gods';
 import * as activitiesDef from './schemas/defs/activities';
 import * as breathTypesDef from './schemas/defs/breath-types';
 import * as sizesDef from './schemas/defs/sizes';
@@ -95,6 +96,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [drunkennessDef.file, [...drunkennessDef.cles]],
   [oupsDef.file, [...oupsDef.cles]],
   [domainsDef.file, [...domainsDef.cles]],
+  [godsDef.file, [...godsDef.cles]],
   [activitiesDef.file, [...activitiesDef.cles]],
   [breathTypesDef.file, [...breathTypesDef.cles]],
   [sizesDef.file, [...sizesDef.cles]],
@@ -323,6 +325,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [drunkennessDef.file, drunkennessDef.VARIANT_RESOLVED_FIELDS],
   [oupsDef.file, oupsDef.VARIANT_RESOLVED_FIELDS],
   [domainsDef.file, domainsDef.VARIANT_RESOLVED_FIELDS],
+  [godsDef.file, godsDef.VARIANT_RESOLVED_FIELDS],
   [activitiesDef.file, activitiesDef.VARIANT_RESOLVED_FIELDS],
   [breathTypesDef.file, breathTypesDef.VARIANT_RESOLVED_FIELDS],
   [sizesDef.file, sizesDef.VARIANT_RESOLVED_FIELDS],
@@ -492,7 +495,7 @@ const A_TRAITER_880 = [
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
   it('les datasets à Flow mécanique sont ceux que les defs déclarent (aucune liste de fichiers à la main)', () => {
-    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file, domainsDef.file]);
+    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file, domainsDef.file, godsDef.file]);
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {

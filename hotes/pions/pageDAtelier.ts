@@ -254,8 +254,8 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       .then(() => dire('Copié pour Word / Docs'), () => copier(texte, 'Copié en texte : la mise en forme est refusée par ce navigateur.', dire));
   }
 
-  /** Les créations laissées en route : le brouillon où elles s'ouvraient, et celui où elles en sont. */
-  const laissees = new Map<SorteDeCreation, Record<'depart' | 'brouillon', CreationAMener['brouillon']>>();
+  /** Les créations laissées en route : le brouillon où elles s'ouvraient, celui où elles en sont et leur panneau. */
+  const laissees = new Map<SorteDeCreation, Pick<CreationAMener, 'brouillon' | 'panneau'> & { depart: CreationAMener['brouillon'] }>();
   /** La création laissée de `sorte` : d'un personnage neuf, ou reprise du même personnage, `depart` inchangé. */
   function laisseeDe(sorte: SorteDeCreation, depart: CreationAMener['brouillon']) {
     const l = laissees.get(sorte);
@@ -265,17 +265,17 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
    *  sortant, le focus revient à son bouton. */
   function creer(sorte: SorteDeCreation, neuve = false): void {
     const { garder, ...creation } = projet.creation(sorte);
-    const { depart, brouillon } = (neuve ? undefined : laisseeDe(sorte, creation.brouillon)) ?? { depart: creation.brouillon, brouillon: creation.brouillon };
+    const { depart, ...laissee } = (neuve ? undefined : laisseeDe(sorte, creation.brouillon)) ?? { depart: creation.brouillon, brouillon: creation.brouillon };
     const refus = ouvrirLaCreation({
-      ...creation, brouillon,
-      sortir(rendu, fin) {
+      ...creation, ...laissee,
+      sortir(rendu, fin, panneau) {
         if (fin === 'engagee') {
           laissees.delete(sorte);
           garder(rendu);
           if (sorte !== 'reprise') vueOuverte = 'fiche';
         } else if (fin === 'intacte') projet.message('Création fermée : rien n’a changé.');
         else {
-          laissees.set(sorte, { depart, brouillon: rendu });
+          laissees.set(sorte, { depart, brouillon: rendu, panneau });
           projet.message('Création mise de côté : rouvrez-la, elle reprend où vous en étiez.');
         }
         vue.hidden = false;

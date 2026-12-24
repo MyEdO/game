@@ -27,5 +27,5 @@ const tableDeCibles = (table: TableDeCibles, cat: Catalogue) => garanti(TABLES_D
 /** Le dé de la table de Cibles `table`. */
 export const deDeCible = (table: TableDeCibles, cat: Catalogue): DeDeTable => tableDeCibles(table, cat).die;
 
-/** La Cible que la face `roll` désigne sur la table `table`. EDOC 12 l.217, l.241 ; ADE II 04 l.118-133 */
+/** La Cible que la face `roll` désigne sur la table `table`. EDOC 12 l.217, l.234 ; ADE II 04 l.118-133 */
 export const cibleTiree = (table: TableDeCibles, roll: number, cat: Catalogue): string => findTableEntry(tableDeCibles(table, cat).rows, roll).id;

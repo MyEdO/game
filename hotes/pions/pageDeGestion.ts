@@ -60,7 +60,7 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'gestion'; zones: ZonesDeLEcran; depart: DepartDeLaCompagnie }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: PagesDuLieu['sortie']; avis?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
+  | { type: 'panneau'; disposition?: string; garde?: true; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
   | ({ type: 'onglets'; pages: readonly { id: string; libelle: string; icone: string; ouvert: boolean }[]; campement: Omit<TenueDuCampement, 'deployee'> } & ({ bande: Entite[] } | { zones: ZonesDuPanneau }))
 );
 
@@ -414,7 +414,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       const haut = fiche && fichee?.porteur === fiche.porteur ? vue.querySelector('.ecran-plein')?.scrollTop ?? 0 : 0;
       const { ouverte } = fiche ?? {};
       return sansRonds(fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: auDossier ? fiche.presseeAuDossier : fiche.pressee, avis: message, coin: auCoin() })
-        : monterLeGabarit('parcours', { ...zones, ...(v.type === 'panneau' ? v.duJet : {}) }, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin: auCoin(), ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) }), () => {
+        : monterLeGabarit('parcours', { ...zones, ...(v.type === 'panneau' ? v.duJet : {}) }, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin: auCoin(), ...(v.type === 'panneau' ? { disposition: v.disposition, garde: v.garde } : {}) }), () => {
         // Sur une colonne, la fiche garde son défilement ; la chose qui vient de s'y ouvrir vient en vue.
         if (fiche && window.innerWidth < 900) {
           vue.querySelector('.ecran-plein')!.scrollTop = haut;

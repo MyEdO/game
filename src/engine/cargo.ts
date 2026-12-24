@@ -6,7 +6,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { rollDice, type RNG } from './dice';
+import type { LancerUnDe } from './dice';
 import { deDeLaTableTiree, findTableEntry } from './tables';
 import type { Season } from './travelStages';
 import type { PossessionLocation } from './possession';
@@ -79,10 +79,10 @@ export function tableDesCargaisons(
 }
 
 /** Cargaison ALÉATOIRE de la saison : au dé du document de la colonne (`tableDesCargaisons`), dont les rangées
- *  couvrent ce dé au parse (`defs/cargaisons-aleatoires.ts`). PUR (RNG injecté). MDG 15 l.404 ; MSRC 13 l.69 */
-export function rollSeasonalCargo(voie: Voie, saison: Season, rng: RNG, cat: Catalogue = catalogueDuProcessus()): CargoDef {
+ *  couvrent ce dé au parse (`defs/cargaisons-aleatoires.ts`). PUR. MDG 15 l.404 ; MSRC 13 l.69 */
+export function rollSeasonalCargo(voie: Voie, saison: Season, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): CargoDef {
   const table = tableDesCargaisons(voie, saison, cat);
-  const { id } = findTableEntry(table.entries, rollDice(deDeLaTableTiree(table), rng));
+  const { id } = findTableEntry(table.entries, lancer(deDeLaTableTiree(table)));
   return garanti(findCargoById(id, cat), id, 'marchandise du Tableau des cargaisons');
 }
 
@@ -95,8 +95,8 @@ export function prixParPointDEnc(prixDuLivre: number, voie: Voie, cat: Catalogue
 }
 
 /** MSRC 13 l.80-91 ; MDG 15 l.420-436 */
-export function cargoBasePrice(cargo: CargoDef, season: Season, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
-  return prixParPointDEnc('dice' in cargo.price ? rollDice(cargo.price.dice, rng) : cargo.price[season], cargo.voie, cat);
+export function cargoBasePrice(cargo: CargoDef, season: Season, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): number {
+  return prixParPointDEnc('dice' in cargo.price ? lancer(cargo.price.dice) : cargo.price[season], cargo.voie, cat);
 }
 
 /** Un LOT de cargaison en cale/soute (`basePriceGold` = prix de base NOTÉ à l'achat, CO par point d'Enc —

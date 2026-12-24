@@ -236,11 +236,11 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     presser(racine, 'traitFacultatif');
     const [pose] = ecrite(racine).combat!.optionals!;
     expect(ficheDuNoyau(ecrite(racine)).traits.length).toBeGreaterThan(0);
-    const standard = racine.querySelector<HTMLElement>('[data-a="traitStandard"]')!;
+    const standard = [...racine.querySelectorAll<HTMLElement>('[data-a="traitStandard"]')].find((b) => entreeDe('traits', b.dataset.k!, catalogue())?.indice)!;
     const id = standard.dataset.k!;
     standard.click();
     expect(ecrite(racine).combat!.optionals).toEqual([pose, { id }]);
-    saisir(racine.querySelectorAll<HTMLInputElement>('[data-a="champDuTrait"][data-champ="value"]')[1], '3');
+    saisir([...racine.querySelectorAll<HTMLInputElement>('[data-a="champDuTrait"][data-champ="value"]')].pop()!, '3');
     expect(ecrite(racine).combat!.optionals![1]).toEqual({ id, value: 3 });
     racine.querySelectorAll<HTMLElement>('[data-a="retirerTrait"]')[0].click();
     expect(ecrite(racine).combat!.optionals).toEqual([{ id, value: 3 }]);
@@ -251,9 +251,10 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     choisir(racine, 'profil', profilAuChoix);
     const [{ id }] = traitsAProposer(ecrite(racine)).aPreciser;
     presser(racine, 'traitStandard', id);
-    saisir(racine.querySelector<HTMLInputElement>('[data-a="champDuTrait"][data-champ="arg"]')!, 'Les nobles');
+    const [cible] = specialisationsDe('traits', id)!;
+    choisir(racine, 'champDuTrait', cible.id);
     const tenus = ficheDuNoyau(ecrite(racine)).traits.filter((x) => x.renvoi?.id === id).map((x) => x.libelle);
-    expect(tenus).toEqual([expect.stringContaining('Les nobles')]);
+    expect(tenus).toEqual([expect.stringContaining(cible.label)]);
     expect(traitsAProposer(ecrite(racine)).aPreciser).toEqual([]);
   });
 

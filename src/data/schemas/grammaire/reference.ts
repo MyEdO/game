@@ -77,6 +77,11 @@ const CAPACITES_DE_TRAIT = { plage: 'indice', parLocalisation: 'parLocalisation'
 type CapaciteDuTrait = keyof typeof CAPACITES_DE_TRAIT;
 const CHAMPS_A_CAPACITE = Object.keys(CAPACITES_DE_TRAIT) as CapaciteDuTrait[];
 
+/** Les Talents et les Compétences que l'entrée ferme à son porteur, et qui la lui ferment, dans les deux sens
+ *  (`incompatibiliteDe`, `engine/acquisitionTalents.ts`). CRB 021 l.394 ; CRB 115 l.174 */
+export const incompatibleSchema = z.array(nommerNoeud(refTypee(enumNomme({ talent: 'Talent', skill: 'Compétence' })), { label: 'Talent ou Compétence' })).min(1);
+export const metaDIncompatible = { label: 'Incompatible avec', hint: 'Talents et Compétences que son porteur ne peut acquérir, et dont le porteur ne peut acquérir celui-ci' } as const;
+
 /** LDB 09 l.200-202 ; CRB 020 l.61-65 */
 export const specialisationDeDressageSchema = specDe('skill', 'dressage');
 
@@ -191,17 +196,15 @@ export const gibierSchema = nommerChamps(z.strictObject({
 });
 
 /** Une pénalité de port d'armure à une Compétence, d'une pièce ou de son type d'armure : en pourcentage (`valeur`) ou
- *  en DR (`dr`), comptée par pièce, ou une fois par type porté (`parType`). LDB 63 l.12, l.92 ; CRB 087 l.15, l.85 */
+ *  en DR (`dr`). LDB 63 l.12, l.92 ; CRB 087 l.15, l.85 */
 export const penaliteDePortSchema = nommerChamps(
   z.strictObject({
     competence: ref('skill'),
     valeur: z.number().int().negative().optional(),
     dr: z.number().int().negative().optional(),
-    parType: z.literal(true).optional(),
   }).refine((p) => (p.valeur === undefined) !== (p.dr === undefined), { message: 'une pénalité de port porte une valeur ou un DR, un seul des deux' }),
   {
     competence: { label: 'Compétence' }, valeur: { label: 'Pénalité', hint: 'En pourcentage' }, dr: { label: 'Pénalité en DR' },
-    parType: { label: 'Par type d’armure', hint: 'Comptée une fois par type d’armure porté, quel que soit le nombre de pièces' },
   },
 );
 
@@ -575,11 +578,11 @@ export type DotationDeMention = z.infer<typeof dotationDeMentionSchema>;
 export const dotationDeTexteSchema = nommerNoeud(nommerChamps(z.strictObject({ text: z.string(), count: countSpecSchema.optional() }), { text: { label: "texte" }, count: { label: "nombre" } }), { label: 'ligne de texte' });
 
 /** Un objet de l'inventaire d'auteur d'un personnage de scène : vrai s'il le porte, ou son port, le nombre d'exemplaires
- *  qu'il en tient et la somme que l'objet tient (`ItemInstance.money`, celle de la Bourse) ; le nombre d'une munition
+ *  qu'il en tient, zéro pour celui de sa fiche que l'auteur lui retire, et la somme que l'objet tient (`ItemInstance.money`, celle de la Bourse) ; le nombre d'une munition
  *  compte ses unités. MyEdO/game#5816 */
 export const objetDAuteurSchema = z.union([
   nommerNoeud(z.boolean(), { nom: 'porté', label: 'porté seulement' }),
-  structureDuDomaine(nommerChamps(z.strictObject({ porte: z.literal(true).optional(), nombre: z.number().int().min(1).optional(), money: moneySchema.optional() }), {
+  structureDuDomaine(nommerChamps(z.strictObject({ porte: z.literal(true).optional(), nombre: z.number().int().nonnegative().optional(), money: moneySchema.optional() }), {
     porte: { label: 'porté' }, nombre: { label: 'nombre d’exemplaires' }, money: { label: 'somme tenue' },
   }, { label: 'avec nombre ou somme' }), { raison: 'l’objet tenu par un personnage de scène, dont seul l’inventaire d’auteur de l’entité porte le port, le nombre et la somme', ticket: 5816 }),
 ]);

@@ -131,7 +131,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
   const { genre, floors, story, h, rise, style, aile, gabarit } = maison;
   const military = genre === 'roc' || genre === 'bastion', dwarf = genre === 'dawi', villa = genre === 'villas',
     hovel = genre === 'taudis', store = genre === 'quais';
-  const masonry = military || dwarf || villa;
+  const masonry = military || dwarf || villa, appareil = villa ? 'ashlar' : 'stone';
   const small = floors === 1;
   const plaster = couleur(maison.enduit), rock = couleur(maison.pierre);
   // sur les murs et les pignons ; les lucarnes de `finishRoof` ne suivent que `sansFenetres`
@@ -183,7 +183,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
   };
   const sided = (o: Plan, debut: Point, fin: Point, thick: number, c: number) => {
     const { p: [u, v], y: y0 } = debut, { p: [U, V], y: y1 } = fin;
-    panneau(o, debut, fin, masonry ? (villa ? 'lime' : 'stone') : hovel || store ? 'oak' : 'lime', masonry ? rock : hovel || store ? 0x947357 : c);
+    panneau(o, debut, fin, masonry ? appareil : hovel || store ? 'oak' : 'lime', masonry ? rock : hovel || store ? 0x947357 : c);
     face('oak', W, [[u, y0 - thick, v], [U, y1 - thick, V], [U, y1 + 0.067, V], [u, y0 + 0.067, v]], Math.hypot(U - u, V - v) / 2, 0.12);
   };
   const boutsDeFaitage = lignes.filter((l) => l.sorte === 'faitage').flatMap((l) => [l.a, l.b]);
@@ -257,7 +257,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
       }
       if (gabarit && !gabarit.host) continue;
       if (!aveugle && (maison.sansFenetres || portail) && !store && !hovel) {
-        strip(masonry ? 'stone' : 'mortar', masonry ? rock : plaster, 0, h, 0, 1, 0, span / 3, h / 3);
+        strip(masonry ? appareil : 'mortar', masonry ? rock : plaster, 0, h, 0, 1, 0, span / 3, h / 3);
       } else if (gabarit && !aveugle && !maison.sansFenetres && !portail) {
         strip('fieldstone', rock, 0, 0.63, 0, 1, 0, span / 2, 0.32);
         strip('mortar', plaster, 0.63, h, 0, 1, 0, span / 3, (h - 0.63) / 3);
@@ -268,7 +268,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
           strip('ash', W, b + 0.04, b + 0.795, 0.5 - 0.027 / span, 0.5 + 0.027 / span, 0.05);
         }
       } else if (aveugle) {
-        strip(masonry ? 'stone' : 'mortar', masonry ? rock : plaster, 0, h, 0, 1, 0, span / 3, h / 3);
+        strip(masonry ? appareil : 'mortar', masonry ? rock : plaster, 0, h, 0, 1, 0, span / 3, h / 3);
       } else if (store || hovel) {
         const socle = store ? 0.57 : 0.74;
         strip('fieldstone', rock, 0, socle, 0, 1, 0, span / 2.63, socle / 2.63);
@@ -297,10 +297,10 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
           strip('fenetrePeinte', (i + f + k) % 3 ? 0xe7d2ab : 0x897a64, story * f + 1.13, story * f + 2.26, 0.5 - half + 0.068 / span, 0.5 + half - 0.068 / span, 0.041, 0.045, 0.068, 0.106, 0.918);
         }
       } else if (span < 2.87 || small) {
-        strip(masonry ? 'stone' : 'lime', masonry ? rock : plaster, 0, h, 0, 1, 0, span / 3, h / 3);
+        strip(masonry ? appareil : 'lime', masonry ? rock : plaster, 0, h, 0, 1, 0, span / 3, h / 3);
         if (span >= 2.41 && j === 0) strip('door', 0xad957f, 0, 2.4, 0.5 - 0.76 / span, 0.5 + 0.76 / span, 0.038);
       } else if (masonry) {
-        strip(villa ? 'lime' : 'stone', rock, 0, h, 0, 1, 0, span / 3.5, h / 3.5);
+        strip(appareil, rock, 0, h, 0, 1, 0, span / 3.5, h / 3.5);
         const bays = Math.max(1, Math.round(span / (military ? 3.67 : 2.87)));
         for (let f = 0; f < floors; f++) for (let m = 0; m < bays; m++) {
           const mid = (m + 0.5) / bays, door = f === 0 && m === Math.floor(bays / 2) && j === 0;
@@ -323,7 +323,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
     const dx = ((V - v) / len) * 0.065, dz = ((u - U) / len) * 0.065;
     if (!maison.ossatureBois && !aile && !aveugle) for (const H of floors === 1 ? [h - 0.1] : [story + (masonry || hovel || store ? 0 : 0.24), h - 0.1]) {
       if (tranche && (H < tranche.bas || H >= tranche.haut)) continue;
-      face(masonry ? 'brick' : 'oak', masonry ? 0xd4c4a9 : 0x805d43,
+      face(villa ? 'ashlar' : masonry ? 'brick' : 'oak', masonry ? 0xd4c4a9 : 0x805d43,
         [[u + dx, H - 0.085, v + dz], [U + dx, H - 0.085, V + dz], [U + dx, H + 0.098, V + dz], [u + dx, H + 0.098, v + dz]], len / 3, 0.09);
     }
   }

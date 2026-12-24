@@ -53,6 +53,7 @@ import {
   lisieres,
   profilsDeVoyage,
   generateurs,
+  methodesDIntrigue,
   plansDeCarriere,
   creatureTemplates,
   books,
@@ -71,6 +72,7 @@ import {
   pregens,
   oups,
   talentsAleatoires,
+  optionsDeCreation,
   carrieresAleatoires,
   especesAleatoires,
   cargaisonsAleatoires,
@@ -90,6 +92,7 @@ import {
   weatherTemperatures,
   symptoms,
   massBattleStructures,
+  massBattleTravaux,
   massBattleHazards,
   massBattleMightModifiers,
   massBattlePowerEstimate,
@@ -100,7 +103,7 @@ import {
   seaShanties,
   crewRoles,
   crewTestTypes,
-  shipStations,
+  stations,
   NAVAL_TRAITS,
   WATER_EXPOSURE,
   navalPorts,
@@ -133,6 +136,11 @@ import {
   contacts,
   motivations,
   sortesDAmbition,
+  propulsions,
+  voiesDeDeplacement,
+  localisationsDeCoque,
+  tablesDeCoque,
+  critiquesDeCoque,
 } from './index';
 // #157 : catalogues de CONTENU déjà chargés par un module dédié (`src/data/*.ts` ou `src/engine/*.ts`,
 // pas la façade `index.ts`) — importés DIRECTEMENT ici (même patron que `massBattle*` ci-dessus, qui
@@ -213,9 +221,7 @@ const crbCriticalsJambe = critiqueEntries('criticals-crb-jambe');
 
 type CleDeCollectionDeVoyage =
   | 'cargoes' | 'montures' | 'incidentsMonture' | 'problemesVehicule' | 'riverPerils'
-  | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage'
-  | 'shipCriticalsCargaison' | 'shipCriticalsGreement' | 'shipCriticalsCoque' | 'shipCriticalsAvirons' | 'shipCriticalsEquipements'
-  | 'riverCriticalsGreement' | 'riverCriticalsAvirons' | 'riverCriticalsGouvernail' | 'riverCriticalsCoque' | 'riverCriticalsSuperstructure';
+  | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage';
 
 function collectionVivanteDeVoyage<K extends CleDeCollectionDeVoyage>(cle: K): CollectionDuDataset[K] {
   const { fichier, chemin } = DATASET_DE_LA_CATEGORIE[cle];
@@ -233,7 +239,7 @@ const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, lisieres, profilsDeVoyage, generateurs, croissances, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
+  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, generateurs, croissances, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures, methodesDIntrigue,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -253,7 +259,7 @@ const ARRAYS = {
   lieuxServices,
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.
   actions: ACTIONS,
-  pregens, oups, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
+  pregens, oups, talentsAleatoires, optionsDeCreation, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, races,
   // Axes de forces/faiblesses (#409) — mécanique MAISON, éditable au Codex comme tout catalogue.
   axes: allAxes,
   // Apparences d'objet (#2948) : catalogue d'art, édité au fichier.
@@ -265,13 +271,13 @@ const ARRAYS = {
   // Presets de personnage entier (#3086) : édités au fichier.
   presetsDePersonnage,
   calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, weatherTemperatures, symptoms,
-  massBattleStructures, massBattleHazards, massBattleMightModifiers, massBattlePowerEstimate,
+  massBattleStructures, massBattleTravaux, massBattleHazards, massBattleMightModifiers, massBattlePowerEstimate,
   // #168 : catalogue UNIQUE des Activités (interlude/voyage/mer/bataille de masse) exposé au Codex —
   // MÊME référence d'array que le moteur (`ACTIVITIES`, singleton JSON) → l'édition
   // Codex (splice en place) reste visible en jeu. Fichier `activities.json` (défaut), racine = le tableau.
   activities: ACTIVITIES,
   // #157 : catalogues de CONTENU app-owned (façade `index.ts` ou module dédié), exposés au Codex.
-  vehicles, celestialHouses, groups, psychologies, seaShanties, crewRoles, crewTestTypes, shipStations, navalTraits: NAVAL_TRAITS,
+  vehicles, celestialHouses, groups, psychologies, seaShanties, crewRoles, crewTestTypes, stations, navalTraits: NAVAL_TRAITS,
   montures: MOUNT_PROFILES, incidentsMonture: collectionVivanteDeVoyage('incidentsMonture'), problemesVehicule: collectionVivanteDeVoyage('problemesVehicule'),
   tavernGames: TAVERN_GAMES, obsessions: OBSESSIONS, merchants: MERCHANT_ARCHETYPES,
   structureCriticals: STRUCTURE_CRITICALS, traumas: datasetDe<typeof traumasDef>(RACINES_VIVANTES['traumas.json'] as object),
@@ -284,18 +290,6 @@ const ARRAYS = {
   criticalsTete, criticalsBras, criticalsCorps, criticalsJambe,
   aaCriticalsTete, aaCriticalsBras, aaCriticalsCorps, aaCriticalsJambe,
   crbCriticalsTete, crbCriticalsBras, crbCriticalsCorps, crbCriticalsJambe,
-  // #157 (suite) : jeux de Critiques de coque — MDG 13 (navire) / MSRC 7 (fluvial) — nichés PAR
-  // Localisation dans LEUR fichier (même patron que `criticals.json` ci-dessus).
-  shipCriticalsCargaison: collectionVivanteDeVoyage('shipCriticalsCargaison'),
-  shipCriticalsGreement: collectionVivanteDeVoyage('shipCriticalsGreement'),
-  shipCriticalsCoque: collectionVivanteDeVoyage('shipCriticalsCoque'),
-  shipCriticalsAvirons: collectionVivanteDeVoyage('shipCriticalsAvirons'),
-  shipCriticalsEquipements: collectionVivanteDeVoyage('shipCriticalsEquipements'),
-  riverCriticalsGreement: collectionVivanteDeVoyage('riverCriticalsGreement'),
-  riverCriticalsAvirons: collectionVivanteDeVoyage('riverCriticalsAvirons'),
-  riverCriticalsGouvernail: collectionVivanteDeVoyage('riverCriticalsGouvernail'),
-  riverCriticalsCoque: collectionVivanteDeVoyage('riverCriticalsCoque'),
-  riverCriticalsSuperstructure: collectionVivanteDeVoyage('riverCriticalsSuperstructure'),
   // Longs voyages en mer (MDG 15) : Événements de bord/de port + paliers du Voyage rapide — 3 tableaux
   // frères NICHÉS dans `sea-events.json`.
   seaBoardEvents: BOARD_EVENTS, seaPortEvents: PORT_EVENTS, seaFastVoyage: FAST_VOYAGE_PALIERS,

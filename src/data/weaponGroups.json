@@ -733,8 +733,7 @@
             "competence": {
               "id": "discretion"
             },
-            "dr": -1,
-            "parType": true
+            "dr": -1
           }
         ]
       }
@@ -876,8 +875,7 @@
             "competence": {
               "id": "discretion"
             },
-            "dr": -1,
-            "parType": true
+            "dr": -1
           }
         ]
       }

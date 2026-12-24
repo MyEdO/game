@@ -165,7 +165,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     openBand(banc.getState, banc.setState, {
       id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: 'Scorbut', purpose: 'test',
       difficulty: 'intermediaire',
-      porteurs: [{ actor: h1, ligne: { test: { characteristic: 'endurance' } } }, { monde: true, ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
+      porteurs: [{ actor: h1, ligne: { test: { characteristic: 'endurance' } } }, { monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
     });
     const step = etapeCourante();
     expect(step.groupOwner, 'un héros et le monde : deux porteurs, bande de GROUPE').toBe(true);
@@ -182,7 +182,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     openBand(banc.getState, banc.setState, {
       id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: 'Scorbut', purpose: 'test',
       difficulty: 'intermediaire',
-      porteurs: [{ monde: true, ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
+      porteurs: [{ monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
     });
     const step = etapeCourante();
     expect(step.actorId).toBe(WORLD_STEP_OWNER);
@@ -298,7 +298,7 @@ describe('#4243 — la rangée de MONDE se JOUE comme toute rangée', () => {
     openBand(banc.getState, banc.setState, {
       id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: 'Scorbut', purpose: 'test',
       difficulty: 'intermediaire',
-      porteurs: [{ monde: true, ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
+      porteurs: [{ monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
     });
     expect(etapeCourante().participants![0].interactive, 'jour par jour : la rangée est à jouer').toBe(true);
     banc.getState().jetLancer('cascadeEnBande', WORLD_STEP_OWNER);

@@ -101,6 +101,7 @@ describe('créer pas à pas', () => {
     for (const sorte of ['pnj', 'pj', 'reprise']) {
       a.creer(sorte);
       if (sorte !== 'reprise') a.cliquer(a.$('.creation [data-jeu*=\'"geste":"espece"\']'));
+      a.aLaPage('career');
       a.abandonner();
       a.revenu(sorte);
       expect(a.dit()).toContain(sorte === 'reprise' ? 'Création fermée' : 'Création mise de côté');
@@ -109,6 +110,7 @@ describe('créer pas à pas', () => {
       if (sorte === 'reprise') continue;
       a.creer(sorte);
       expect(a.parties[a.parties.length - 1].partie.etat().creation!.brouillon.speciesId, 'reprise où elle en était').toBeTruthy();
+      expect(a.$('[data-piece="etapes"] .en-cours')!.dataset.id, 'à son étape').toBe('career');
       a.abandonner();
       expect(a.dit()).toContain('Création fermée');
       a.cliquer(a.$(`[data-a="recreer"][data-k="${sorte}"]`));

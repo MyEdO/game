@@ -187,10 +187,12 @@ async function interlude(page, clic) {
     assert.equal(await page.locator('.interlude .lieu').evaluate((el) => el.scrollWidth - el.clientWidth), 0, 'débordement du lieu à ' + width)
   }
   await clic(avancer)
+  await page.getByText('perdues à la clôture').waitFor()
+  await clic(avancer)
   await page.locator('.etapes [data-geste="interlude"]').waitFor()
 }
 
-/** Au tour d'un héros, à la souris : la première case atteignable que le pointeur touche se vise, puis l'actif y marche. */
+/** Au tour d'un héros, à la souris : la première case atteignable que le pointeur touche se presse, et l'actif y marche. */
 async function marcherALaSouris(page) {
   const point = await page.evaluate(() => {
     for (const c of document.querySelectorAll('.plateau .case.jouable[data-jeu]')) {
@@ -202,7 +204,6 @@ async function marcherALaSouris(page) {
   assert.ok(point, 'aucune case atteignable sous le pointeur')
   const ou = () => page.locator('.pion.actif').first().getAttribute('style')
   const avant = await ou()
-  await page.mouse.click(point.x, point.y)
   await page.mouse.click(point.x, point.y)
   await page.waitForFunction((style) => document.querySelector('.pion.actif')?.getAttribute('style') !== style, avant)
 }

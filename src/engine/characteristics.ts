@@ -238,10 +238,11 @@ function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; fact
 /** Facteur des Blessures que les Traits `traits` donnent : celui d'une Nuée, 1 sinon. LDB 85 l.253 */
 export const facteurDesBlessures = (traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): number => (isSwarm(traits, cat) ? 5 : 1);
 
-/** Maximum des Blessures (#1463) : `(derive + wounds.ecart) × facteur + plats` (`partsDesBlessures`). */
+/** Maximum des Blessures (#1463) : `(derive + wounds.ecart) × facteur + plats` (`partsDesBlessures`), entier : l'écart d'une
+ *  Nuée est une fraction de son facteur. */
 export function effectiveMaxWounds(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const { derive, facteur, plats } = partsDesBlessures(c, cat);
-  return (derive + c.wounds.ecart) * facteur + plats;
+  return Math.round((derive + c.wounds.ecart) * facteur) + plats;
 }
 
 /** Blessures d'une créature type de la Nuée `c` : son maximum hors du facteur de Nuée (`partsDesBlessures`). LDB 85 l.253 */

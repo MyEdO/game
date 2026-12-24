@@ -18,6 +18,7 @@ import {
   champDuClic,
   cleDeLaCase,
   clicDuCombattant,
+  motsDeLaCase,
   occupantsEnVue,
   projeter,
   PROJECTION_SANS_BORNE,
@@ -33,7 +34,7 @@ export const RANGS_A_JOUER = '[data-entite][data-id^="ordre/"]';
 export const idDuRang = (el: HTMLElement): string => el.dataset.id!.slice('ordre/'.length);
 
 /** Pose sur le plateau `plateau`, dans le `chrome` et dans la zone `main` de l'écran de combat la main du joueur sur la rencontre ouverte de `o`, sous le panneau `panneau` :
- *  chaque case atteignable (`jouable`) et chaque combattant désigné portant son jeu (`data-jeu`), les cibles marquées (`ciblable`),
+ *  chaque case atteignable (`jouable`) et chaque combattant désigné portant son jeu (`data-jeu`), la case ce qu'il en coûte d'y aller, les cibles marquées (`ciblable`),
  *  au plateau comme à leur rang de l'ordre du tour ; un héros qui n'est pas une cible laisse armée l'action qui en vise d'autres ;
  *  dans `.main` le récit de la fenêtre de fin du combat qui tient la main (`recitDeLaFenetre`), monté au gabarit du kit, ou
  *  sinon les zones de la main, dessinés par `dessins`, `refus` dit au-dessus, la valeur de clé `retenue` armée, l'onglet ou la liste que `pressee` nomme ouvert dans la barre (`tourDeCombat`), l'emplacement rapide `garnie` ouvert sur ce qu'on y range (`garnitureDuRapide`). Rend les
@@ -44,12 +45,12 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
   const champ = champDuClic(etat, projection);
   const designation = { projection, champ, occupants: occupantsEnVue(etat, projection) };
   const cibles = casesDesCiblesDe(etat, projection.combat);
-  const atteignables = new Map((champ ? casesAtteignables(etat) : []).map((c) => [cleDeLaCase(c.case.x, c.case.y, c.case.z ?? 0), c.case]));
+  const atteignables = new Map((champ ? casesAtteignables(etat) : []).map((c) => [cleDeLaCase(c.case.x, c.case.y, c.case.z ?? 0), c]));
   for (const el of plateau.querySelectorAll<SVGElement>('.case')) {
     const c = atteignables.get(el.dataset.cle!);
     el.classList.toggle('jouable', !!c);
-    if (c) el.dataset.jeu = JSON.stringify({ type: champ, args: [c] });
-    else delete el.dataset.jeu;
+    if (c) Object.assign(el.dataset, { jeu: JSON.stringify({ type: champ, args: [c.case, null, { confirm: true }] }), bulle: motsDeLaCase(c) });
+    else { delete el.dataset.jeu; delete el.dataset.bulle; }
   }
   const viseur = Object.keys(cibles).length > 0;
   for (const el of plateau.querySelectorAll<HTMLElement>('.pion')) {
@@ -84,6 +85,9 @@ export function poserLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTM
 export function retirerLaMain(plateau: HTMLElement, chrome: HTMLElement, main: HTMLElement): void {
   for (const el of [...plateau.querySelectorAll<HTMLElement | SVGElement>('[data-jeu]'), ...chrome.querySelectorAll<HTMLElement>(RANGS_A_JOUER)]) delete el.dataset.jeu;
   for (const el of plateau.querySelectorAll('.porte-du-tour')) el.remove();
-  for (const el of plateau.querySelectorAll('.jouable, .ciblable')) el.classList.remove('jouable', 'ciblable');
+  for (const el of plateau.querySelectorAll<HTMLElement | SVGElement>('.jouable, .ciblable')) {
+    el.classList.remove('jouable', 'ciblable');
+    delete el.dataset.bulle;
+  }
   main.innerHTML = '';
 }

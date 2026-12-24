@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { findNavalTrait, findVehicleById, vehicles } from './index';
+import { findNavalTrait, findVehicleById, vehicles, voiesDeDeplacement } from './index';
 import { schema as schemaDesVehicules } from './schemas/defs/vehicles';
 import { vehicleCombatant } from '../engine/vehicle';
 import { installCost, rigDuNavire } from '../engine/shipBuild';
-import { shipCritSet, shipCritSetIds } from './shipCriticals';
+import { critiquesDeLaTable } from './schemas/catalogue/shipCriticals';
+import { collectionDuCatalogue, entreeDe } from './schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -21,9 +23,9 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     for (const s of ships) {
       expect(s.hull?.char.endurance).toBeGreaterThan(0);
       expect(s.hull?.char.B).toBeGreaterThan(0);
-      expect(['fluvial', 'maritime']).toContain(s.hull?.propulsion);
+      expect(['fluvial', 'maritime']).toContain(s.voies[0].voie.id);
       expect(s.ship!.crew).toBeGreaterThan(0);
-      expect(s.ship!.sail || s.ship!.oars).toBeTruthy(); // au moins un mode de propulsion
+      expect(s.propulsions!.length).toBeGreaterThan(0);
     }
   });
 
@@ -42,16 +44,17 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     ['barge-fluviale', 20, 15, 8, 100],
     ['grande-barge', 30, 25, 6, 180],
     ['bateau-de-patrouille', 25, 20, 9, 420],
-  ] as const)('gabarits sourcés de %s', (id, lengthM, fluvialLengthM, fluvialMovement, fluvialEnc) => {
-    expect(findVehicleById(id)?.ship).toMatchObject({ lengthM, fluvialLengthM, fluvialMovement, fluvialEnc });
+  ] as const)('gabarits sourcés de %s', (id, lengthM, longueurFluviale, m, enc) => {
+    const bateau = findVehicleById(id)!;
+    expect([bateau.ship!.lengthM, bateau.enc, bateau.voies]).toEqual([lengthM, enc, expect.arrayContaining([{ voie: { id: 'fluvial' }, m, lengthM: longueurFluviale }])]);
   });
 
-  it.each([undefined, null, 0])('le schéma refuse un Mouvement fluvial de %s dans un gabarit déclaré', (fluvialMovement) => {
+  it.each([null, 0])('le schéma refuse à une voie un Mouvement de %s', (m) => {
     const barque = findVehicleById('barque-fluviale')!;
-    expect(parserSousCatalogue(schemaDesVehicules, [{ ...barque, ship: { ...barque.ship!, fluvialMovement } }], catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(schemaDesVehicules, [{ ...barque, voies: [{ voie: { id: 'fluvial' }, m }] }], catalogueDuProcessus()).success).toBe(false);
   });
 
-  it('le schéma accepte une coque maritime sans gabarit fluvial', () => {
+  it('le schéma accepte une coque maritime sans autre voie que la mer', () => {
     expect(parserSousCatalogue(schemaDesVehicules, [findVehicleById('cogue')], catalogueDuProcessus()).success).toBe(true);
   });
 
@@ -62,9 +65,9 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
 
   it('gréement dérivé de la propulsion (avirons/voile/mixte)', () => {
     const by = (id: string) => ships.find((s) => s.id === id)!;
-    expect(rigDuNavire(by('coracle').ship!)).toBe('avirons'); // avirons seuls
-    expect(rigDuNavire(by('caraque').ship!)).toBe('voile'); // voiles seules
-    expect(rigDuNavire(by('langskip').ship!)).toBe('mixte'); // voiles + avirons
+    expect(rigDuNavire(by('coracle'), catalogueDuProcessus())).toBe('avirons'); // avirons seuls
+    expect(rigDuNavire(by('caraque'), catalogueDuProcessus())).toBe('voile'); // voiles seules
+    expect(rigDuNavire(by('langskip'), catalogueDuProcessus())).toBe('mixte'); // voiles + avirons
   });
 
   it('valeurs verbatim (Caraque E55/B90, Croiseur B275)', () => {
@@ -76,8 +79,9 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
     const bt = ships.find((s) => s.id === 'bateau-tresor-cathayen')!;
     expect(bt.purchase!.price.gold).toBe(10000);
     expect(bt.hull!.char).toEqual({ endurance: 50, B: 400 });
-    expect(rigDuNavire(bt.ship!)).toBe('voile');
-    expect(bt.ship!).toMatchObject({ crew: 220, manoeuvre: 0, lengthM: 130, capacity: 4000, sail: { m: 9, crew: 200 } });
+    expect(rigDuNavire(bt, catalogueDuProcessus())).toBe('voile');
+    expect(bt.ship!).toMatchObject({ crew: 220, manoeuvre: 0, lengthM: 130, capacity: 4000 });
+    expect(bt.propulsions).toEqual([{ propulsion: { id: 'voile' }, m: 9, crew: 200, spec: expect.any(String) }]);
   });
 
   it("un navire devient un Combattant à coque, frappé via la localisation de son gréement", () => {
@@ -89,29 +93,34 @@ describe('Navires MDG (ch.12) — profils en donnée', () => {
   });
 });
 
-describe('Table de Localisation d’une COQUE — vocabulaire fermé, résolution fail-fast', () => {
-  const hulls = vehicles.filter((v) => v.hull);
+describe('Tables d’une COQUE — chaque voie cite la sienne, chaque localisation tirée a ses Critiques', () => {
+  const cat = catalogueDuProcessus();
+  const tables = collectionDuCatalogue('tablesDeCoque', cat);
+  /** Les localisations que `table` tire. */
+  const tirees = ({ tirage }: (typeof tables)[number]): string[] => (tirage
+    ? [...new Set(tirage.selon === 'aucun' ? tirage.entries.map((r) => r.localisation.id) : tirage.entries.flatMap((r) => [r.avirons.id, r.voile.id, r.mixte.id]))]
+    : []);
+  const frappeEquipage = (id: string) => entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage === true;
 
-  it('les coques ne portent qu’un id de table CONNU (absent = `navire` MDG 13, seule autre valeur `navire-fluvial` MSRC 7)', () => {
-    const distinct = [...new Set(hulls.map((v) => v.hull!.locationTable).filter((t) => t != null))];
-    expect(distinct).toEqual(['navire-fluvial']);
-  });
-});
-
-describe('Jeu de Critiques d’une COQUE — vocabulaire fermé, résolution fail-fast', () => {
-  const hulls = vehicles.filter((v) => v.hull);
-
-  it('les coques ne portent qu’un id de jeu CHARGÉ (absent = `ship-criticals` MDG 13, seule autre valeur `river-criticals`)', () => {
-    expect(shipCritSetIds()).toEqual(['ship-criticals', 'river-criticals']);
-    const distinct = [...new Set(hulls.map((v) => v.hull!.criticalTable).filter((t) => t != null))];
-    expect(distinct).toEqual(['river-criticals']);
-    for (const v of hulls) expect(() => shipCritSet(v.hull!.criticalTable), v.id).not.toThrow();
-    expect(shipCritSet(undefined).id).toBe('ship-criticals');
-    expect(shipCritSet('river-criticals').id).toBe('river-criticals');
+  it('chaque voie cite sa table (MDG 13 l.568-582, l.656 ; MSRC 07 l.48-94 ; EDOC 07 l.200)', () => {
+    expect(voiesDeDeplacement.map((v) => [v.id, v.tableDeCoque?.id])).toEqual([['terrestre', 'vehicule-a-quatre-roues'], ['fluvial', 'navire-fluvial'], ['maritime', 'navire']]);
   });
 
-  it('un id de jeu INCONNU LÈVE au lieu de retomber en silence sur les tables maritimes', () => {
-    expect(() => shipCritSet('critiques-fluviaux')).toThrow(/critiques-fluviaux/);
+  it('toute localisation d’un tirage a son document, l’Équipage aucun (MDG 13 l.584)', () => {
+    const sansDocument = tables.flatMap((table) => tirees(table).filter((l) => !critiquesDeLaTable(table.id, l, cat)).map((l) => [table.id, l, frappeEquipage(l)]));
+    expect(sansDocument).toEqual([['navire', 'equipage', true], ['navire-fluvial', 'equipage', true]]);
+  });
+
+  it('un véhicule sans propulsion à colonne ne cite pas une table lue selon la propulsion (MDG 13 l.573-582)', () => {
+    const { desc: _prose, ...diligence } = garanti(findVehicleById('diligence'), 'diligence', 'véhicule');
+    const sous = (table?: string) => parserSousCatalogue(schemaDesVehicules, [{ ...diligence, ...(table ? { tableDeCoque: { id: table } } : {}) }], cat);
+    expect(sous().success).toBe(true);
+    expect(sous('navire').error?.issues.map((i) => i.message)).toEqual([expect.stringContaining('aucune des siennes n\'a de colonne')]);
+  });
+
+  it('la localisation par défaut d’une table a son document (MDG 13 l.584 ; MSRC 07 l.70)', () => {
+    expect(tables.flatMap(({ id, parDefaut }) => (parDefaut ? [[id, critiquesDeLaTable(id, parDefaut.id, cat)?.document.id]] : [])))
+      .toEqual([['navire', 'navire-coque'], ['navire-fluvial', 'navire-fluvial-coque']]);
   });
 });
 

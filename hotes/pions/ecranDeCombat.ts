@@ -51,7 +51,7 @@ import {
   type Dessin,
   type Point,
 } from '../kit/effets';
-import { ecarterLesNoms, poserLesMarques } from '../kit/etats';
+import { ecarterLesNoms, poserLesMarques, voilerLesNomsCoupes } from '../kit/etats';
 import { glose } from '../kit/textes';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import {
@@ -441,16 +441,22 @@ function basDegage(champ: HTMLElement): number {
   return champ.clientHeight - (main && main.top > cadre.top ? cadre.bottom - main.top : barre?.height ?? 0);
 }
 
+/** La gauche du champ `champ` que l'ordre des tours couvre, quand il en tient la colonne. */
+function gaucheCouverte(champ: HTMLElement): number {
+  const cadre = champ.getBoundingClientRect(), ordre = scene?.querySelector<HTMLElement>('#ordre')?.getBoundingClientRect();
+  return ordre && ordre.width && ordre.width < cadre.width / 2 ? Math.max(0, ordre.right - cadre.left) : 0;
+}
+
 /** Amène les pieds `pieds` (`piedDe`) au milieu de ce que la main laisse voir du champ : l'ensemble s'il y tient, sinon le
  *  premier. */
 function amenerEnVue(pieds: readonly Point[], anime: boolean) {
   const champ = $('.champ-de-bataille'), cadre = $('.plateau-cadre');
   if (!champ.clientWidth) return;
-  const k = echelleDuCadre(), bas = basDegage(champ), { x, y } = plateau!.cadrage;
-  const { emprise: e } = ouvertureDuPlateau(pieds, { largeur: champ.clientWidth, hauteur: bas });
-  if (pieds.length > 1 && (e.largeur * k > champ.clientWidth || e.hauteur * k > bas)) return amenerEnVue([pieds[0]], anime);
+  const k = echelleDuCadre(), bas = basDegage(champ), couverte = gaucheCouverte(champ), largeur = champ.clientWidth - couverte, { x, y } = plateau!.cadrage;
+  const { emprise: e } = ouvertureDuPlateau(pieds, { largeur, hauteur: bas });
+  if (pieds.length > 1 && (e.largeur * k > largeur || e.hauteur * k > bas)) return amenerEnVue([pieds[0]], anime);
   champ.scrollTo({
-    left: cadre.offsetLeft + (e.x + e.largeur / 2 - x) * k - champ.clientWidth / 2,
+    left: cadre.offsetLeft + (e.x + e.largeur / 2 - x) * k - couverte - largeur / 2,
     top: cadre.offsetTop + (e.y + e.hauteur / 2 - y) * k - bas / 2,
     behavior: anime && !mouvementReduit() ? 'smooth' : 'auto',
   });
@@ -460,7 +466,7 @@ function amenerEnVue(pieds: readonly Point[], anime: boolean) {
 function enVue([px, py]: Point): boolean {
   const champ = $('.champ-de-bataille'), cadre = $('.plateau-cadre'), k = echelleDuCadre(), { x, y } = plateau!.cadrage;
   const gauche = cadre.offsetLeft + (px - x) * k - champ.scrollLeft, haut = cadre.offsetTop + (py - TETE / 2 - y) * k - champ.scrollTop;
-  return gauche >= 0 && gauche <= champ.clientWidth && haut >= 0 && haut <= basDegage(champ);
+  return gauche >= gaucheCouverte(champ) && gauche <= champ.clientWidth && haut >= 0 && haut <= basDegage(champ);
 }
 
 const pionActif = () => scene?.querySelector<HTMLElement>('.pion.actif') ?? null;
@@ -504,13 +510,17 @@ function tenirLaVue(ms: number) {
 
 /** Cadre le plateau `plateau` dans son cadre `cadrePlateau` au zoom `zoom` de son champ : à l'échelle de son ouverture
  *  dans le champ (`ouvertureDuPlateau`), fois le cran du joueur, et le champ défile jusqu'au milieu de l'emprise des
- *  pions. */
+ *  pions, dans la part que la main (`basDegage`) et l'ordre (`gaucheCouverte`) laissent voir ; quand elle n'y tient pas, jusqu'au milieu de celle du groupe. */
 function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, recul }: SolDuCombat, zoom: ReturnType<typeof zoomDuChamp>) {
-  const champ = cadrePlateau.parentElement!;
-  const { emprise, k: ouverture } = ouvertureDuPlateau([...cadrePlateau.querySelectorAll<HTMLElement>('.pions > .pion')].map(piedDe), { largeur: champ.clientWidth, hauteur: champ.clientHeight }, { loin: recul.ouverture / ECHELLE_DES_FIGURINES, pres: PLUS_PRES });
-  const k = zoom.cadrer(ouverture);
-  champ.scrollLeft = cadrePlateau.offsetLeft + (emprise.x + emprise.largeur / 2 - x) * k - champ.clientWidth / 2;
-  champ.scrollTop = cadrePlateau.offsetTop + (emprise.y + emprise.hauteur / 2 - y) * k - champ.clientHeight / 2;
+  const champ = cadrePlateau.parentElement!, gauche = gaucheCouverte(champ);
+  const entier = { largeur: champ.clientWidth - gauche, hauteur: champ.clientHeight }, vu = { ...entier, hauteur: basDegage(champ) }, bornes = { loin: recul.ouverture / ECHELLE_DES_FIGURINES, pres: PLUS_PRES };
+  const pieds = (pions: string) => [...cadrePlateau.querySelectorAll<HTMLElement>(`.pions > ${pions}`)].map(piedDe);
+  const tous = ouvertureDuPlateau(pieds('.pion'), entier, bornes), groupe = pieds('.pion.camp-heros');
+  const k = zoom.cadrer(tous.k);
+  const tient = tous.emprise.largeur * k <= vu.largeur && tous.emprise.hauteur * k <= vu.hauteur;
+  const { emprise } = tient || !groupe.length ? tous : ouvertureDuPlateau(groupe, vu, bornes);
+  champ.scrollLeft = cadrePlateau.offsetLeft + (emprise.x + emprise.largeur / 2 - x) * k - gauche - vu.largeur / 2;
+  champ.scrollTop = cadrePlateau.offsetTop + (emprise.y + emprise.hauteur / 2 - y) * k - vu.hauteur / 2;
 }
 
 /** L'échelle du plateau à l'écran. */
@@ -857,9 +867,9 @@ function viserLeSol(ev: MouseEvent | null) {
 const PRES_DU_POINT = 0.4;
 
 /** Suit au champ `champ` le curseur sur le sol du tour, une visée par image ; un toucher montre ce qu'il vise, le suivant au
- *  même point le joue. */
+ *  même point le joue. Sur un sol en cases, la case se dit au survol et le clic y marche ; le toucher, de même. */
 function suivreLeCurseur(champ: HTMLElement) {
-  let dernier: PointerEvent | null = null;
+  let dernier: PointerEvent | null = null, touchee: Element | null = null;
   const tactile = (ev: MouseEvent) => (ev as PointerEvent).pointerType === 'touch';
   const auSol = () => enCours?.scene === scene && !!enCours?.tour && !!plateau?.libre;
   champ.addEventListener('pointermove', (ev) => {
@@ -876,6 +886,13 @@ function suivreLeCurseur(champ: HTMLElement) {
     if (auSol() && !tactile(ev)) viserLeSol(null);
   });
   champ.addEventListener('click', (ev) => {
+    const laCase = (ev.target as Element).closest('.case.jouable[data-jeu]'), dejaTouchee = touchee;
+    touchee = laCase;
+    if (laCase && tactile(ev) && laCase !== dejaTouchee) {
+      ev.stopPropagation();
+      laCase.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      return;
+    }
     if (!auSol() || (ev.target as Element).closest('.plateau [data-jeu]')) return;
     const [avant, ici] = [enCours!.vise, pointSous(ev)];
     const montre = !!avant && Math.hypot(avant.x - ici.x, avant.y - ici.y) <= PRES_DU_POINT;
@@ -924,7 +941,8 @@ function rattraper() {
     }
     poserLesInsecables($('.main'));
     ajusterLaScene(HAUTEUR_DE_LA_SCENE);
-    suivreLaMain();
+    if ($('.plateau').querySelector('.pion.actif')) suivreLaMain();
+    else cadrerLePlateau($('.plateau-cadre'), plateau!, zoom!);
     return ajusterLeRecit();
   }
   retirerLEcran();
@@ -1330,14 +1348,16 @@ function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
 }
 
 /** Pose sur chaque pion `pions` du pas `p` ses marques durables, chacune nommée (`texteDeLaMarque`), à leur finesse
- *  (`finesseDesMarques`), les noms d'un pion écartés de ceux des autres (`ecarterLesNoms`) à la place où il va. */
+ *  (`finesseDesMarques`), les noms d'un pion écartés de ceux des autres (`ecarterLesNoms`) à la place où il va, voilés quand le champ les coupe
+ *  (`voilerLesNomsCoupes`). */
 function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[]) {
   for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDesMarques() });
   ecarterLesNoms(pions.map((q) => {
     const hote = figureDe(q.id)!;
     const echelle = Number(hote.style.getPropertyValue('--s'));
-    return { hote, echelle, origine: [Number(hote.dataset.px) - PIED_DU_PION[0] * echelle, Number(hote.dataset.py) - PIED_DU_PION[1] * echelle] };
+    return { hote, echelle, tete: piedEtTete(q).tete, origine: [Number(hote.dataset.px) - PIED_DU_PION[0] * echelle, Number(hote.dataset.py) - PIED_DU_PION[1] * echelle] };
   }));
+  voilerLesNomsCoupes($('.champ-de-bataille'));
 }
 
 /** L'actif du pas `p` et sa case. */

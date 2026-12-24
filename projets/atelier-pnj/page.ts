@@ -605,7 +605,10 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   function traits(): DonneesDuCatalogue<'traits'> | undefined {
     if (e.ent.heros) return undefined;
-    return [traitsDAuteur(e.ent), arbre(traitsDuCatalogue()), traitsAProposer(e.ent)];
+    return [traitsDAuteur(e.ent).map((x) => {
+      const specs = specialisationsDe('traits', x.id);
+      return specs ? { ...x, precisions: { options: arbre(specs), libre: specialisationLibre('traits', x.id) } } : x;
+    }), arbre(traitsDuCatalogue()), traitsAProposer(e.ent)];
   }
 
   function talentsDeCarriere(): DonneesDuCatalogue<'talentsDeCarriere'> | undefined {

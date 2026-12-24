@@ -95,13 +95,15 @@ export function talents(liste: Talent[], offre: Ajout): string {
 }
 
 const puces = (titre: string, liste: string[]) => (liste.length ? `<div class="niveau-de-carriere">${rubrique({ texte: esc(titre) })}<div class="puces">${liste.join('')}</div></div>` : '');
-interface Trait { rang: number; libelle: string; arg?: string; value?: string }
+/** Un Trait de l'auteur ; `precisions`, celles que son registre connaît ; `aIndice`, il prend un Indice. */
+interface Trait { rang: number; libelle: string; arg?: string; value?: string; aIndice: boolean; precisions?: { options: ListeDAtelier; libre: boolean } }
 interface Propositions { aPreciser: { id: string; label: string }[]; facultatifs: { libelle: string }[]; standard: { id: string; label: string }[] }
 export function traits(liste: Trait[], offerts: ListeDAtelier, { aPreciser, facultatifs, standard }: Propositions): string {
   const lignes = liste.map((x) => ligneDeListe({
     nom: esc(x.libelle), attrs: `data-rang="${x.rang}"`,
-    fin: `${champ('', `data-a="champDuTrait" data-champ="arg" aria-label="Précision ${esc(x.libelle)}"`, { valeur: x.arg ?? '', attente: 'Précision' })}${
-      champ('', `data-a="champDuTrait" data-champ="value" aria-label="Indice ${esc(x.libelle)}"`, { valeur: x.value ?? '', attente: 'Indice' })}${croix('data-a="retirerTrait"', x.libelle)}`,
+    fin: `${x.precisions ? listeAChoisir(x.precisions.options, x.arg ?? '', 'data-a="champDuTrait" data-champ="arg"', { coche: COCHE, attente: 'Précision', libre: x.precisions.libre })
+      : champ('', `data-a="champDuTrait" data-champ="arg" aria-label="Précision ${esc(x.libelle)}"`, { valeur: x.arg ?? '', attente: 'Précision' })}${
+      x.aIndice ? champ('', `data-a="champDuTrait" data-champ="value" aria-label="Indice ${esc(x.libelle)}"`, { valeur: x.value ?? '', attente: 'Indice' }) : ''}${croix('data-a="retirerTrait"', x.libelle)}`,
   })).join('');
   return section('traits-du-pnj', 'Traits ajoutés au profil', [
     lignes, choix('', 'data-a="ajouterTrait" data-codex="traits"', offerts, '', 'Ajouter : traits'),

@@ -26,7 +26,7 @@ describe('regles.json — prose non blanche', () => {
 });
 
 // LDB 18 l.53 ; CRB 038 l.39-53 ; CRB 038 l.72 ; AA 07 l.25-42
-describe('Tableau des Critiques au Codex', () => {
+describe('Blessures critiques au Codex', () => {
   const fiche = regles.find((r) => r.id === 'blessures-critiques')!;
   function lire(coeur: '4e' | '5e', choix: 'ldb' | 'aa', avecSupplement = true) {
     const cat = composer({

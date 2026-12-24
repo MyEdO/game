@@ -41,6 +41,9 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   campagnes (`groupe.campagnes`, `projets/jeu-de-role/contenu.ts`) et campagne publiée (`src/hote/bibliotheque.ts`).
 - État `roster` : onglet « Mes personnages » ; sous « Recruter » du personnage pointé, deux
   pastilles « Exporter » et « Supprimer » (`{roster:{exporter}}`, `{roster:{retirer}}`, `groupe.roster`, `src/hote/groupe.ts`).
+- État `gages` : onglet « À gages », les candidats d'une autre compagnie (`groupe.candidats`) ; chacun dit ses gages de la
+  semaine sous sa carrière, « Engager » à ce prix (`{type:'changerDeCompagnie'}`, `candidatsOfferts`). Dans tous les
+  états, le cartouche dit la bourse de la compagnie à la suite de ses places (`groupe.titre`).
 - État `coop` : la « Place libre » porte le choix de son siège
   (`affecterLEmplacementAuSiege(emplacement, siege)`, `siegesOfferts`, `src/noyau/sieges.ts` ; refus « Cet emplacement est déjà
   occupé. », « Ce siège n’est pas à la table. »), décidé par l'hôte seul.
