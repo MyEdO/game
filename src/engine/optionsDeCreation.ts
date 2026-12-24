@@ -23,7 +23,9 @@ import { tableOuverte } from './tables';
 import { maximaDesReserves, valeurDeLaReserve, varierLaReserve } from './talentEffects';
 import { CHAR_KEYS, type Combatant } from './types';
 
+/** Une option de la création de personnage. */
 export type OptionDeCreation = EntreeDuDataset<'optionsDeCreation'>;
+/** Une rangée d'une option de création : l'âge qu'elle exige et ce qu'elle donne. */
 export type RangeeDOption = OptionDeCreation['rangees'][number];
 type AgeDOption = NonNullable<RangeeDOption['age']> & { min: number; max: number };
 
