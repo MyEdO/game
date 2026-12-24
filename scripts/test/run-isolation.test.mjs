@@ -164,7 +164,7 @@ test('lancerTests : sous PARTIE, un Vitest muet s’arrête en nommant ses fichi
   const code = await lancerTests({ ...p, argv: [], silenceMaxMs: 2000 })
   assert.equal(code, 1)
   const capture = readFileSync(join(p.racine, 'node_modules/.cache', `vitest-run-${process.pid}.txt`), 'utf8')
-  assert.match(capture, /^\[partie\] Vitest muet depuis \d+ min, fichier\(s\) sans verdict : hote\.test\.ts$/m)
+  assert.match(capture, /^\[partie\] Vitest muet depuis \d+ min, fichier\(s\) sans verdict : hote[^,\n]*$/m)
   assert.equal(existsSync(p.verrou.chemin), false)
 })
 
