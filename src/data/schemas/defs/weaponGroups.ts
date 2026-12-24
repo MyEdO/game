@@ -113,7 +113,7 @@ const doc = document(
     dessousAdmis: { label: 'Couches admises dessous (armure)', hint: 'Seules couches qui se portent sous une pièce du type, sauf capacité « Se porte par-dessus » ; vide : toute couche inférieure' },
     seuil: { label: 'Palier de PA (armure)', hint: 'PA à partir desquels une armure de statbloc portée est de cette matière, et en prend la teinte — vide : jamais' },
     teinte: { label: 'Teinte (armure)', hint: 'Teinte d’objet que prend une pièce d’armure du Groupe, à défaut de la sienne' },
-    penalitesDePort: { label: 'Pénalités de port du type (armure)', hint: 'Pénalités que donne le port de toute pièce du type, en plus de celles de la pièce' },
+    penalitesDePort: { label: 'Pénalités de port du type (armure)', hint: 'Comptées une fois quel que soit le nombre de pièces du type, en plus de celles de chaque pièce' },
     reparation: { label: 'Réparation par un héros (armure)', hint: 'Ce qu’il faut à un héros pour réparer lui-même une pièce du type ; vide : aucun héros ne la répare' },
     essayage: { label: 'Table d’essayage (armure)', hint: 'Table que tire un héros qui essaie une pièce du type faite pour un autre ; vide : toute pièce va à tout porteur' },
     variantesPieces: { label: 'Variantes des pièces (armure)', hint: 'Apparence que prend une pièce de l’armure du Groupe, à défaut de celle que choisit sa tenue ou sa composition' },

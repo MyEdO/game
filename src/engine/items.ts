@@ -704,6 +704,7 @@ export function objetsDeLInventaire(
     const apparence = choix && !messageDApparenceDObjet(id, choix.id, resoudre, cat) ? choix : undefined;
     const gabarit = deciderALaNaissance(gabaritDuCatalogue(fiche), contexte, resoudre, apparence, cat);
     const { nombre, money } = typeof v === 'object' ? v : {};
+    if (nombre === 0) return [];
     const premier: ItemInstance = { ...instanceDuGabarit(gabarit, uid(id)), equipped: estPorte(v), ...(money ? { money: { ...money } } : {}) };
     if (premier.kind === 'ammo') return [nombre === undefined ? premier : { ...premier, qty: nombre }];
     const exemplaires = [premier];

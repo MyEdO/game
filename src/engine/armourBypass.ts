@@ -25,7 +25,7 @@ export interface SourceDArmure { pa: number; matiere: MatiereDArmure | undefined
 export function sourcesDArmureA(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): SourceDArmure[] {
   const pieces = piecesPorteesA(c, loc, cat).flatMap((i) => paParMatiereA(i, loc, cat).map((p): SourceDArmure => ({ ...p, portee: true })));
   const trait = sourceDuTraitA(c, loc, cat);
-  return trait ? [...pieces, trait] : pieces;
+  return trait?.pa ? [...pieces, trait] : pieces;
 }
 
 /** Les PA du bouclier qui compte pour `c` (`bouclierQuiCompte`), 0 sans lui. CRB 021 l.592 ; CRB 087 l.34 */

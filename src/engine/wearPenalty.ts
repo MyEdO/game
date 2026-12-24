@@ -48,35 +48,32 @@ function penalitesDeLaPiece(piece: GabaritDObjet, cat: Catalogue): readonly Pena
   return [...propres.filter((p) => !ouvertes.some((o) => o.competence.id === p.competence.id)), ...ouvertes];
 }
 
-/** Les pénalités de port en vigueur des armures ÉQUIPÉES de `c`, sous le cœur de `cat` : celles de chaque pièce et celles
- *  de son type, modulées par l'artisanat de la pièce. SOURCE UNIQUE : le collecteur passif et l'affichage des pièces.
- *  LDB 63 l.12, l.92 ; CRB 087 l.15, l.85 ; CRB 116 l.19 */
+/** Les pénalités de port en vigueur des armures ÉQUIPÉES de `c`, sous le cœur de `cat` : celles de chaque pièce, et une
+ *  fois celles de chaque type porté, au plus lourd de ses pièces ; l'artisanat de la pièce les module. SOURCE UNIQUE : le
+ *  collecteur passif et l'affichage des pièces. LDB 63 l.12, l.92 ; ADE3 23 l.16 ; CRB 087 l.15, l.85 ; CRB 116 l.19 */
 export function penalitesEnVigueur(c: PorteurDePieces, cat: Catalogue = catalogueDuProcessus()): PenaliteEnVigueur[] {
   const enDR = POLITIQUES_DU_COEUR[coeurDeLaPartie(cat)].echelle === 'dr';
-  const typesComptes = new Set<string>();
   const out: PenaliteEnVigueur[] = [];
+  const duType = new Map<string, PenaliteEnVigueur>();
   for (const piece of c.items ?? []) {
     if (!piece.equipped || piece.kind !== 'armor') continue;
     const caps = resolveQualities(piece, cat).flatMap((r) => r.caps ?? []);
     const modulations = caps.flatMap((c) => c.penalitesDePort ?? []);
     const levees = new Set<string>(caps.flatMap((c) => c.penalitesDePortLevees ?? []));
-    const comptees = [...penalitesDeLaPiece(piece, cat), ...penalitesDuType(piece, cat)].filter((p) => {
-      if (levees.has(p.competence.id)) return false; // ADE II 04 l.143
-      if (!p.parType) return true;
-      const cle = `${piece.subType}|${p.competence.id}`;
-      if (typesComptes.has(cle)) return false;
-      typesComptes.add(cle);
-      return true;
-    });
-    for (const p of comptees) {
+    const enVigueur = (penalites: readonly PenaliteDePort[]): PenaliteEnVigueur[] => penalites.flatMap((p) => {
+      if (levees.has(p.competence.id)) return []; // ADE II 04 l.143
       const unite = p.dr !== undefined || enDR ? 'dr' : 'pourcent';
-      const brut = p.dr ?? (enDR ? drDuPourcentage(p.valeur!) : p.valeur!);
-      const value = sousLArtisanat(brut, unite, modulations);
+      const value = sousLArtisanat(p.dr ?? (enDR ? drDuPourcentage(p.valeur!) : p.valeur!), unite, modulations);
       // La pièce portée nomme la ligne du jet ; une pièce sans fiche se nomme par son libellé.
-      if (value) out.push({ competence: p.competence, value, unite, label: piece.label, ...(piece.trappingId ? { src: { category: 'trappings', id: piece.trappingId } } : {}) });
+      return value ? [{ competence: p.competence, value, unite, label: piece.label, ...(piece.trappingId ? { src: { category: 'trappings', id: piece.trappingId } } : {}) }] : [];
+    });
+    out.push(...enVigueur(penalitesDeLaPiece(piece, cat)));
+    for (const p of enVigueur(penalitesDuType(piece, cat))) {
+      const cle = `${piece.subType}|${p.competence.id}`;
+      if (p.value < (duType.get(cle)?.value ?? 0)) duType.set(cle, p);
     }
   }
-  return out;
+  return [...out, ...duType.values()];
 }
 
 /** Pénalités de port → modificateurs passifs (kind `intrinseque`) pour le collecteur unifié : `skillMod` en pourcentage,

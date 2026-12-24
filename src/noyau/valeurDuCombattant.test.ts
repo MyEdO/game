@@ -225,12 +225,12 @@ describe('valeurDuCombattant — part par part', () => {
     expect(valeur({ traits: [{ id: BESTIAL }] })).toBe(0);
   });
 
-  it('Trait remplacé par un objet porté : l’objet se compte en couronnes, le Trait non', () => {
+  it('Trait remplacé par un objet porté : l’objet se compte en couronnes, le Trait non ; l’Armure garde ce que ses pièces lui laissent (#7798)', () => {
     expect(valeurDe({ ref: 'arme-nue-de-test' })).toBe((10 - 3) * 20);
     expect(valeurDe({ ref: 'arme-tenue-de-test' })).toBe(2);
     const plastron = { ...itemFromTrappingById(PLASTRON, idsDeTest, undefined, undefined, cat)!, equipped: true };
     expect(valeur({ traits: [{ id: 'armure', value: 3 }] })).toBe(3 * 30);
-    expect(valeur({ traits: [{ id: 'armure', value: 3 }], items: [plastron] })).toBe(5);
+    expect(valeur({ traits: [{ id: 'armure', value: 3 }], items: [plastron] })).toBe(5 + 3 * 30);
   });
 
   it('équipement : en couronnes', () => {

@@ -21,12 +21,16 @@ import {
   uidDArme,
   unarmedWeapon,
   weaponFromItem,
+  wornArmourPoints,
   type GabaritDObjet,
   type ProfilDArmePorte,
   type TrappingResolver,
 } from './items';
 import { armureDuTrait } from './armourBypass';
 import { itemCapability } from './capabilities';
+import { LOCALISATIONS_DE_COUP } from './localisations';
+import { paDeLaPiece } from './pieceDArmure';
+import { tableTotale } from '../lib/tableTotale';
 import type { WeaponDamageSpec } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -206,7 +210,7 @@ export function synchroniserArmesDuProfil(c: Combatant, traitsAvant: TraitList =
   c.weapons = armes;
 }
 
-/** LDB 85 l.31, l.39 ; #4135 ; #773 */
+/** LDB 85 l.31 ; #773 */
 export function traitsDevantLEquipement(
   traits: readonly TraitInstance[],
   objets: readonly GabaritDObjet[],
@@ -214,37 +218,36 @@ export function traitsDevantLEquipement(
   cat: Catalogue = catalogueDuProcessus(),
 ): TraitInstance[] {
   const tenus = new Set(objets.filter((o) => peutEtreTenu(o, cat)).map((o) => o.kind));
-  const armurePortee = objets.some((o) => o.equipped && o.kind === 'armor' && !itemCapability(o, 'armureDeMonture'));
   return traits.filter((t) => {
-    if (armurePortee && t.matiere !== 'peau' && armureDuTrait([t], cat)) return false;
     const w = weaponFromTrait(t, undefined, resolveTrapping, cat);
     return !(w && estUneVraieArme(w) && tenus.has(w.type));
   });
 }
 
-/** LDB 85 l.31-39 ; #773. Seuls les Traits que le profil imprime (`traitsImprimes`) se lient à sa dotation (#5766). */
+/** LDB 85 l.31-39 ; #773. Seuls les Traits que le profil imprime (`traitsImprimes`) se lient à sa dotation (#5766) ; ce que
+ *  l'auteur en retire (`retires`) emporte le Trait de son arme et les PA de sa pièce. #7800 */
 export function ajusterTraitsDuProfil(
   c: Combatant,
   profil: readonly ItemInstance[],
   autres: readonly ItemInstance[],
-  { armureDecriteParLeTrait, traitsImprimes }: { armureDecriteParLeTrait: boolean; traitsImprimes: TraitsDesignes },
+  { armureDecriteParLeTrait, traitsImprimes, retires = [] }: { armureDecriteParLeTrait: boolean; traitsImprimes: TraitsDesignes; retires?: readonly ItemInstance[] },
   cat: Catalogue = catalogueDuProcessus(),
 ): void {
   const traits = c.traits ?? [];
   const imprime = (t: TraitInstance): boolean => traitsImprimes.some((p) => p.id === t.id && p.arg === t.arg);
   const restent = new Set(autres.length ? traitsDevantLEquipement(traits, autres, undefined, cat) : traits);
-  const couvertes = new Set(profil.flatMap(localisationsDeLArmure));
-  if (couvertes.size) {
-    for (const i of autres) if (i.equipped) for (const lieu of localisationsDeLArmure(i)) couvertes.add(lieu);
-  }
+  const dotation = [...profil, ...retires];
+  const armuresDuProfil = dotation.filter((i) => localisationsDeLArmure(i).length);
+  const couvertes = new Set(autres.filter((i) => i.equipped).flatMap(localisationsDeLArmure));
   const armes = new Set<string>();
   const retenus = new Map<TraitInstance, TraitInstance>();
   for (const t of traits) {
-    const lie = !t.src && imprime(t) ? lierArmeDuProfil(t, profil, armes, cat) : undefined;
+    const lie = !t.src && imprime(t) ? lierArmeDuProfil(t, dotation, armes, cat) : undefined;
+    if (lie && retires.some((i) => i.uid === uidDeLArmeDuTrait(lie))) continue;
     let reste = lie ?? (restent.has(t) ? t : undefined);
     if (armureDuTrait([t], cat)) {
       if (armureDecriteParLeTrait) reste = t;
-      else if (t.matiere !== 'peau' && couvertes.size) reste = armureRestante(t, couvertes);
+      else if (t.matiere !== 'peau' && (armuresDuProfil.length || couvertes.size)) reste = armureRestante(t, armuresDuProfil, couvertes, cat);
     }
     if (reste) retenus.set(t, reste);
   }
@@ -280,10 +283,12 @@ function lierArmeDuProfil(t: TraitInstance, profil: readonly ItemInstance[], arm
   return { ...t, src: { kind: 'objet', id: `${PREFIXE_SOURCE_ARME_DE_FICHE}${objet.uid}` } };
 }
 
-/** LDB 85 l.37-39 ; #773. */
-function armureRestante(t: TraitInstance, couvertes: ReadonlySet<HitLocation>): TraitInstance | undefined {
-  if (!t.parLocalisation) return undefined;
-  const parLocalisation = { ...t.parLocalisation };
-  for (const lieu of couvertes) parLocalisation[lieu] = 0;
-  return Object.values(parLocalisation).some((pa) => pa > 0) ? { ...t, parLocalisation } : undefined;
+/** L'Indice imprimé moins les PA des pièces `duProfil` à chaque Localisation, maison, [entériné 2026-12-24] (#7798) ; 0
+ *  sous une pièce d'une autre origine (`couvertes`). LDB 85 l.39 ; #773 */
+function armureRestante(t: TraitInstance, duProfil: readonly ItemInstance[], couvertes: ReadonlySet<HitLocation>, cat: Catalogue): TraitInstance | undefined {
+  const { value, ...sansValeur } = t;
+  const portes = wornArmourPoints(duProfil.map((i) => ({ ...i, equipped: true })), (i) => paDeLaPiece(i, cat), cat);
+  const parLocalisation = tableTotale(LOCALISATIONS_DE_COUP, (loc) =>
+    (couvertes.has(loc) ? 0 : Math.max(0, (t.parLocalisation?.[loc] ?? value ?? 0) - portes[loc])));
+  return Object.values(parLocalisation).some((pa) => pa > 0) ? { ...sansValeur, parLocalisation } : undefined;
 }
