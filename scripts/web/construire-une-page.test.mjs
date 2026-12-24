@@ -70,6 +70,22 @@ test('la page sert la prose adressée de la donnée qu’elle tire, chaque adres
   }
 })
 
+test('toute page qui porte l’écran de combat porte les feuilles du menu qu’il ouvre', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
+  try {
+    for (const f of ['page.ts', 'facade.ts']) writeFileSync(join(racine, f), 'export const rien = true;\n')
+    for (const theme of ['edition', 'gestion', 'atelier', 'aventure']) {
+      const sortie = join(racine, theme)
+      await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: theme, theme })
+      const styles = readFileSync(join(sortie, 'pions.css'), 'utf8')
+      const portees = ['pions/pions.css', 'kit/ouverture.css', 'kit/options.css'].filter((f) => styles.includes(readFileSync(cheminDuDepot(`hotes/${f}`), 'utf8').trim()))
+      assert.equal(portees.length, 3, `${theme} : ${portees.join(', ')}`)
+    }
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
 test('le projet choisit un thème du kit sans fournir de chemin de feuille', () => {
   for (const theme of ['../page.css', 'constructor', '__proto__']) {
     assert.throws(() => construireUnePage({ theme }), /Thème de page inconnu/)

@@ -21,11 +21,13 @@ import {
   type JeuOuvert,
   type PartieOuverte,
 } from '../../src/hote/partie';
+import { replier } from '../../src/lib/ordre.mjs';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
   availableChars,
   bonusDe,
+  choixDeLArg,
   especesDuCorps,
   candidatsDuSlot,
   careerLabelFor,
@@ -748,7 +750,8 @@ export function physiqueEnUneLigne(d: Pick<CreatorDraft, 'age' | 'height' | 'eye
   return [d.age !== undefined && `${d.age} ans`, d.height !== undefined && `${d.height} cm`, yeux && `yeux ${yeux}`, cheveux && `cheveux ${cheveux}`].filter((x) => x).join(', ');
 }
 
-/** Le sous-titre d'office de l'encadré de `ent` : son espèce, son Niveau de carrière actuel (sa carrière accordée à son
+/** Le sous-titre d'office de l'encadré de `ent` : son espèce, ou son profil du bestiaire que son nom ne dit
+ *  pas, son Niveau de carrière actuel (sa carrière accordée à son
  *  sexe et son rang), ses carrières passées, puis le Statut de ce Niveau. MyEdO/game#5815 */
 export function sousTitreDOffice(ent: SceneEntity): string {
   const c = ficheEditee(ent, NARRATIF, catalogue());
@@ -757,8 +760,9 @@ export function sousTitreDOffice(ent: SceneEntity): string {
   const etapes = Object.entries(parcoursDuPersonnage(ent));
   const actuelle = etapes[etapes.length - 1] as [string, number] | undefined;
   const niveau = actuelle && levelsForCareer(actuelle[0], catalogue()).find((l) => l.level === actuelle[1]);
+  const profil = entreeDe('creatures', ent.creature?.id, catalogue())?.label;
   const tete = [
-    f?.espece?.libelle,
+    f?.espece?.libelle ?? (profil && !replier(ent.label ?? profil).includes(replier(profil)) ? profil : undefined),
     actuelle ? `${niveau?.label ?? carriere(actuelle[0])} (${carriere(actuelle[0])} ${actuelle[1]})` : f?.carriere?.libelle,
     ...etapes.slice(0, -1).map(([id]) => `ex-${carriere(id)}`),
   ].filter((x) => x).join(', ');
@@ -863,7 +867,7 @@ export function competencesDuPersonnage(ent: SceneEntity): CompetenceDuPersonnag
   const actuel = niveauActuel(ent);
   const deCarriere = new Set(actuel ? skillSlots(actuel.deCompetence, actuel.niveau, catalogue()).flatMap((s) => candidatsDuSlot(s, catalogue())) : []);
   const ecrites = competencesEcrites(ent);
-  return ficheDuCombattant(c, () => undefined)!.competences.map((x) => ({
+  return [...ficheDuCombattant(c, () => undefined)!.competences].sort((a, b) => a.libelle.localeCompare(b.libelle, 'fr')).map((x) => ({
     id: x.id, ...(x.spec ? { spec: x.spec } : {}), libelle: x.libelle, caracteristique: x.caracteristique, augm: x.avances, valeur: x.valeur,
     deCarriere: deCarriere.has(refKey(x.id, x.spec)) || deCarriere.has(x.id), deLAuteur: ecrites.some((e) => e.id === x.id && e.spec === x.spec),
   }));
@@ -1055,15 +1059,18 @@ export const sansLOption = (ent: SceneEntity, rang: number): SceneEntity => auxO
 /** `ent` qui porte de plus le Trait posé `pose`. MyEdO/game#5815 */
 export const avecLeTrait = (ent: SceneEntity, pose: TraitPose): SceneEntity => auxOptions(ent, [...(ent.combat?.optionals ?? []), pose]);
 
-/** Les Traits à proposer à `ent` en puces (LDB 76 l.11, l.35) : ses Traits facultatifs, que son profil du bestiaire
+/** Les Traits à proposer à `ent` en puces (LDB 76 l.11, l.35) : ceux dont son profil laisse le choix (`choixDeLArg`), à
+ *  poser sans Précision, que l'auteur saisit ; ses Traits facultatifs, que son profil du bestiaire
  *  imprime, hors ceux que sa fiche porte à l'identique (`facultatifsOfferts`), puis les Traits standard (drapeau
  *  `standard`), chacun dont il ne porte pas l'id. MyEdO/game#5815 ; MyEdO/game#6006 */
-export function traitsAProposer(ent: SceneEntity): { facultatifs: { pose: TraitPose; libelle: string }[]; standard: Choix[] } {
+export function traitsAProposer(ent: SceneEntity): { aPreciser: Choix[]; facultatifs: { pose: TraitPose; libelle: string }[]; standard: Choix[] } {
   const c = ficheEditee(ent, NARRATIF, catalogue());
   const portes = new Set((c?.traits ?? []).map((t) => t.id));
   const facultatifs = facultatifsOfferts(entreeDe('creatures', ent.creature?.id, catalogue())?.optionals ?? [], c?.traits ?? []).map((pose) => ({ pose, libelle: libelleDuTrait(pose) }));
   const standard = entreesDe('traits').filter((t) => entreeDe('traits', t.id, catalogue())?.standard && !portes.has(t.id)).map(({ id, label }) => ({ id, label }));
-  return { facultatifs, standard };
+  const poses = (id: string) => traitsDAuteur(ent).filter((t) => t.id === id).length;
+  const aPreciser = (c?.traits ?? []).filter((t) => poses(t.id) < choixDeLArg(t.arg)).map((t) => ({ id: t.id, label: libelleDuTrait(t) }));
+  return { aPreciser, facultatifs, standard };
 }
 
 /** L'objet d'auteur `id` de `ent` changé par `changer` (`InventaireDAuteur`), retiré s'il rend `undefined`. */
@@ -1126,9 +1133,13 @@ export function avecLaPossession(ent: SceneEntity, p: Pick<PossessionDuPersonnag
   return auxObjetsLibres(ent, [...(ent.objetsLibres ?? []), libre(p.texte!, 1)]);
 }
 
-/** `ent` sans la possession `p` que son auteur écrit. MyEdO/game#5816 */
-export const sansLaPossession = (ent: SceneEntity, p: Pick<PossessionDuPersonnage, 'id' | 'texte'>): SceneEntity =>
-  (p.id ? aLObjet(ent, p.id, () => undefined) : auxObjetsLibres(ent, (ent.objetsLibres ?? []).filter((l) => l.text !== p.texte)));
+/** `ent` sans la possession `p` : ce que son auteur en écrit, et l'objet que sa fiche tient sans lui, à zéro exemplaire.
+ *  MyEdO/game#5816, #7800 */
+export function sansLaPossession(ent: SceneEntity, { id, texte }: Pick<PossessionDuPersonnage, 'id' | 'texte'>): SceneEntity {
+  if (!id) return auxObjetsLibres(ent, (ent.objetsLibres ?? []).filter((l) => l.text !== texte));
+  const sans = aLObjet(ent, id, () => undefined);
+  return possessionsDuPersonnage(sans).some((x) => x.id === id) ? aLObjet(sans, id, () => ({ nombre: 0 })) : sans;
+}
 
 /** La bourse de `ent` : la somme que son auteur y écrit (`inventaire`, objet `BOURSE_TRAPPING_ID`), et celle de sa
  *  fiche (`bourseOf`). MyEdO/game#5816 */

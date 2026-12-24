@@ -97,6 +97,8 @@ export function refusDeCapaciteDeTrait(id: string, champ: CapaciteDuTrait, admet
 /** Joker d'un `arg` de Trait d'un statbloc RAW (« Animosité (un au choix) », « Peur (Au choix) ») : il
  *  désigne un choix, jamais une entrée du registre. */
 export const ARG_JOKER = /^(un |une |deux )?au choix$/i;
+/** Combien de Précisions l'`arg` d'un Trait laisse à choisir (`ARG_JOKER`). */
+export const choixDeLArg = (arg: string | undefined): 0 | 1 | 2 => (!ARG_JOKER.test(arg ?? '') ? 0 : /^deux /i.test(arg!) ? 2 : 1);
 
 /**
  * Refus de l'`arg` `arg` sur le Trait `id` quand `refusDeSpec` le refuse parce qu'il ne résout aucune entrée

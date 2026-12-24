@@ -131,6 +131,7 @@ function fiche(
   if (nom) c.label = nom;
   if (ent.faction) c.faction = ent.faction.id;
   if (ent.important) c.important = true; // LDB 18 l.46
+  if (ent.combat?.barre) c.barre = structuredClone(ent.combat.barre);
   const individu = individuDeRace(ent, cat);
   if (individu && porteLesDetails(cat)) {
     c.details = tirerLesDetails(individu.race, makeRNG(hashSeed(`details:${ent.id}`)), cat).details;

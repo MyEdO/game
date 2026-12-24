@@ -96,8 +96,8 @@ export function talents(liste: Talent[], offre: Ajout): string {
 
 const puces = (titre: string, liste: string[]) => (liste.length ? `<div class="niveau-de-carriere">${rubrique({ texte: esc(titre) })}<div class="puces">${liste.join('')}</div></div>` : '');
 interface Trait { rang: number; libelle: string; arg?: string; value?: string }
-interface Propositions { facultatifs: { libelle: string }[]; standard: { id: string; label: string }[] }
-export function traits(liste: Trait[], offerts: ListeDAtelier, { facultatifs, standard }: Propositions): string {
+interface Propositions { aPreciser: { id: string; label: string }[]; facultatifs: { libelle: string }[]; standard: { id: string; label: string }[] }
+export function traits(liste: Trait[], offerts: ListeDAtelier, { aPreciser, facultatifs, standard }: Propositions): string {
   const lignes = liste.map((x) => ligneDeListe({
     nom: esc(x.libelle), attrs: `data-rang="${x.rang}"`,
     fin: `${champ('', `data-a="champDuTrait" data-champ="arg" aria-label="Précision ${esc(x.libelle)}"`, { valeur: x.arg ?? '', attente: 'Précision' })}${
@@ -105,6 +105,7 @@ export function traits(liste: Trait[], offerts: ListeDAtelier, { facultatifs, st
   })).join('');
   return section('traits-du-pnj', 'Traits ajoutés au profil', [
     lignes, choix('', 'data-a="ajouterTrait" data-codex="traits"', offerts, '', 'Ajouter : traits'),
+    puces('À préciser', aPreciser.map((x) => proposition(x.label, `data-a="traitStandard" data-k="${esc(x.id)}"`))),
     puces('Facultatifs', facultatifs.map((x, i) => proposition(x.libelle, `data-a="traitFacultatif" data-i="${i}"`))),
     puces('Standard', standard.map((x) => proposition(x.label, `data-a="traitStandard" data-k="${esc(x.id)}"`))),
   ].join(''));

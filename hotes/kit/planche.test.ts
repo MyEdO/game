@@ -149,6 +149,7 @@ const OUTILS = new Set([
   'mesureDe',
   'monterLeGabarit',
   'montrerLesCochees',
+  'motsDuFiltre',
   'mouvementReduit',
   'nomDeLaFiche',
   'nuit',
