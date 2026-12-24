@@ -60,7 +60,7 @@ import { lierLesTirages, tiragesDuFlow, type Flow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant, Difficulty } from '../engine/types';
 import { itemFromTrappingById } from '../engine/items';
-import { metaDuPoste, nombreDInscrits, perdreUnMembreDuBord, posteDeLEtape, posteDuMembre, shipboardSouls } from './shipCrew';
+import { nombreDInscrits, perdreUnMembreDuBord, posteDuMembre, shipboardSouls } from './shipCrew';
 import { t } from '../i18n';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { applyOps, type GameOp } from '../engine/ops';
@@ -789,7 +789,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     perdus(15);
     set({ vessel: { ...get().vessel!, recueillisSansSolde: [{ roleId: 'vigie', count: 1, jusqua: 9 * MINUTES_PER_DAY }, { roleId: 'vigie', count: 2 }] } });
     const poste = posteDuMembre(get(), 0);
-    expect(posteDeLEtape(metaDuPoste(poste))).toEqual({ roleId: 'vigie', registre: 'recueillisSansSolde', jusqua: 9 * MINUTES_PER_DAY });
+    expect(poste).toEqual({ roleId: 'vigie', registre: 'recueillisSansSolde', jusqua: 9 * MINUTES_PER_DAY });
     perdreUnMembreDuBord(get, set, poste);
     expect(get().vessel!.recueillisSansSolde).toEqual([{ roleId: 'vigie', count: 2 }]);
   });

@@ -57,6 +57,14 @@ function desactiverLeMoralDeLaContagion(): void {
   banc.recomposer(catalogueDeTest({ ...bibliothequeDe(catalogue), regles: { ...catalogue.composition.regles, 'mer-moral-maladie-contagieuse-a-bord': false } }));
 }
 
+/** Un bord où le nombre des officiers ne fait rien au Moral, que juge sa propre suite (#7282). */
+function sansEncadrement(): void {
+  const { catalogue } = banc.getState();
+  const bibliotheque = bibliothequeDe(catalogue);
+  const moral = garanti(catalogue['crew-morale.json'], 'crew-morale.json', 'document du Moral');
+  banc.recomposer(catalogueDeTest({ ...bibliotheque, regles: banc.getState().catalogue.composition.regles, 'crew-morale.json': { ...moral, encadrement: { ...moral.encadrement, paliers: [{ min: null, max: null }] } } }));
+}
+
 /**
  * Navire de campagne PERSISTANT (MDG 14) : le Moral de l'équipage est recalculé une fois par SEMAINE
  * par l'entretien quotidien (`tickCampaignVesselWeek`), avec la même garde anti-double-comptage que les rations.
@@ -181,6 +189,30 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
   });
 });
 
+describe('#7282 — les officiers du bord et le Moral (MDG 14 l.143, l.154, l.169, l.179)', () => {
+  const [POUR_10, POUR_30, POUR_50] = ['un-officier-pour-10', 'moins-un-officier-pour-30', 'moins-un-officier-pour-50'];
+  const mousses = (count: number, ...autres: string[]) => [{ roleId: 'mousse', count }, ...autres.map((roleId) => ({ roleId, count: 1 }))];
+
+  it.each([
+    ['le héros en est un, de 10 mousses', true, mousses(10), [POUR_10]],
+    ['de 11, de 30 : ni assez ni trop peu', true, mousses(30), []],
+    ['de 31 à 50, moins d’un pour 30', true, mousses(50), [POUR_30]],
+    ['de 51, moins d’un pour 50, qui remplace le pour 30', true, mousses(51), [POUR_50]],
+    ['un navigateur, au profil d’officier, en est un second et n’est pas mené', true, mousses(20, 'navigateur'), [POUR_10]],
+    ['un cuisinier n’en est pas un', true, mousses(20, 'cuisinier'), []],
+    ['sans les héros, nul ne mène dix mousses', false, mousses(10), [POUR_50]],
+    ['sans les héros, un capitaine embauché les mène', false, mousses(10, 'capitaine'), [POUR_10]],
+    ['sans équipage à mener, rien', false, [], []],
+  ])('%s', (_cas, herosOfficiers, recueillisSansSolde, attendus) => {
+    const { catalogue } = banc.getState();
+    banc.recomposer(catalogueDeTest({ ...bibliothequeDe(catalogue), regles: { ...catalogue.composition.regles, 'mer-moral-heros-officiers': herosOfficiers } }));
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), recueillisSansSolde } });
+    banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
+    expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
+    expect(facteursJoues().filter((id) => [POUR_10, POUR_30, POUR_50].includes(id))).toEqual(attendus);
+  });
+});
+
 describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait rage au sein de l’équipage » (MDG 14 l.172)', () => {
   const MALADIE = 'maladie-fait-rage';
   const equipage = () => porteursABord(banc.getState, banc.setState).find((p) => p.id === WORLD_STEP_OWNER);
@@ -228,7 +260,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
 describe('Paie hebdomadaire de l’équipage salarié (MDG 14, #216) — couture à l’entretien, CADENCE AUTO', () => {
   // En cadence auto (Rapide/Auto), la paie se résout SEULE (régulière par défaut, #216) ;
   // en cadence manuelle un équipage salarié convoque le Conseil de bord (#229, ci-dessous).
-  beforeEach(() => setCadence('rapide'));
+  beforeEach(() => { setCadence('rapide'); sansEncadrement(); });
 
   /** Un navire de campagne (cogue, (É) voile 8) à un héros et `mousses` inscrits, sans bourse : sa semaine se règle. */
   const facteursDeLaSemaine = (mousses: number): string[] => {
@@ -317,6 +349,7 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 14, #216) — couture
 });
 
 describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modale', () => {
+  beforeEach(sansEncadrement);
   // Cadence manuelle par défaut (aucune surcharge) : un équipage salarié convoque le conseil au lieu de
   // prélever la solde en silence.
   const withCrew = (money: Money = { gold: 10, silver: 0, brass: 0 }) => {
@@ -370,6 +403,7 @@ describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modal
 });
 
 describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque semaine franchie se règle', () => {
+  beforeEach(sansEncadrement);
   // Un saut de N semaines règle N semaines, comme N sauts d'une semaine : même solde, mêmes recalculs.
   /** Un recalcul par semaine : la paie du mousse y joue son seul facteur de Moral. */
   const recalcs = () => faitsDuJournal().filter((f) => f.genre === 'jauge' && typeof f.jauge === 'object' && f.jauge.id === jaugeDuBord().id).length;

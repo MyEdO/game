@@ -223,7 +223,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
       if (o.gateesPct !== undefined) return gaterLesProvisions(get, set, coque, o.gateesPct, source, cat);
       if (o.rations !== undefined) return ajouterDesRations(get, set, joursTires(o.rations), o.vivre.id, source);
       if (o.eauTonneaux !== undefined) return ajouterDeLEau(get, set, joursTires(o.eauTonneaux), source);
-      return ajouterDesRations(get, set, joursTires(o.jours) * shipboardSouls(get()).crew, o.vivre.id, source);
+      return ajouterDesRations(get, set, joursTires(o.jours) * (shipboardSouls(get()).crew + shipboardSouls(get()).troupe), o.vivre.id, source);
     case 'equipage':
       return o.perdusPct !== undefined
         ? changerLEquipage(get, set, coque, -Math.round(shipboardSouls(get()).crew * o.perdusPct / 100), undefined, undefined, ctx.rng, sourceDuLot(ctx), cat)

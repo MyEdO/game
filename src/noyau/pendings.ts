@@ -72,7 +72,7 @@ import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';
 import type { ChoixDeNaissance, CreationDuFamilier } from '../engine/naissanceDuFamilier';
-import type { CampaignVessel, RegistreDuBord } from './etat';
+import type { CampaignVessel, PosteDuBord, RegistreDuBord } from './etat';
 import type { WindsRoll } from '../engine/windsOfMagic';
 import type {
   IdDActivite,
@@ -1940,6 +1940,7 @@ export interface CascadeStepMeta {
     | PendingHeal
     | PendingSurgery
     | PorteurDuFlow
+    | PosteDuBord
     | QueueDuCoup
     | Readonly<Record<string, number>>
     | import('../engine/contacts').RefDeContact
@@ -2121,10 +2122,8 @@ export interface CascadeStepMeta {
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];
-  /** Le poste du membre de l'équipage que vise l'étape (`shipCrew.metaDuPoste`, `shipCrew.posteDeLEtape`). */
-  roleDuMembre?: string;
-  registreDuMembre?: RegistreDuBord;
-  jusquaDuMembre?: number;
+  /** Le membre du bord sans fiche que vise l'étape (`shipCrew.posteDuMembre`). */
+  posteDuMembre?: PosteDuBord;
   /** SUITE confiée à cette étape (#2689, `combatEffects.confierLaSuite`), rejouée APRÈS sa conséquence
    *  à la DERNIÈRE étape de la grappe : si un maillon rouvre un dé, les maillons restants repartent avec
    *  lui. */

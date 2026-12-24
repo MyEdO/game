@@ -2212,6 +2212,17 @@
     "hint": "Au recalcul hebdomadaire du Moral, le facteur « La maladie fait rage au sein de l'équipage » (–2d10) compte quand au moins un Personnage vivant porte une maladie contagieuse déclarée (toux et éternuements), incubation exclue. Désactiver : ce facteur ne compte jamais de lui-même."
   },
   {
+    "id": "mer-moral-heros-officiers",
+    "type": "reglesOptionnelles",
+    "label": "Les Personnages comptent parmi les officiers du bord",
+    "ref": "MDG 14 l.143",
+    "maison": "MDG 14 l.143 laisse la question ouverte (« Les Personnages Joueurs peuvent être considérés comme des officiers en ce qui concerne le Moral s'ils ont tendance à soutenir le capitaine haut et fort et physiquement ») : défaut maison = chaque Personnage vivant du groupe en est un, le navire étant le leur.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "hint": "Au recalcul hebdomadaire du Moral, chaque Personnage vivant du groupe compte comme un officier, à côté des officiers embauchés : un pour 10 membres d'équipage au moins donne +1d10, moins d'un pour 30 donne –2d10, moins d'un pour 50 donne –3d10. Désactiver : seuls comptent les officiers embauchés."
+  },
+  {
     "id": "mer-moral-deplaisir-de-manann-au-tribut",
     "type": "reglesOptionnelles",
     "label": "Le tribut à Stromfels suscite le déplaisir de Manann",

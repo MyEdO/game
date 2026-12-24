@@ -899,7 +899,8 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
         faces = de.de!.spec.sides;
         avanceEtapeCascade(banc.getState, poseSurDeNonTombe(face));
         const etape = courante(banc);
-        const k = etape.actorId ? 'heros' : `${etape.meta?.roleDuMembre}@${etape.meta?.registreDuMembre ?? ''}`;
+        const poste = etape.meta?.posteDuMembre;
+        const k = etape.actorId ? 'heros' : poste && 'roleId' in poste ? `${poste.roleId}@${poste.registre}` : '?';
         n[k] = (n[k] ?? 0) + 1;
       }
       return n;
