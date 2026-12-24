@@ -66,7 +66,7 @@ export function zonesDesPrisonniers(etat: Partie, { choisi, service }: TenueAuCo
       ligne('sous', sousDuLieu(lieu)), ligne('services', t('ecran.prisonniers.prisonniers')),
       ligne('pied', auxSiens ? t('ecran.prisonniers.piedSiens', { gardien: siens.vu.gardien ?? siens.vu.lieu }) : t('ecran.prisonniers.piedCaptifs')),
     ]), SERVICES.captifs)],
-    'commerce.services': (Object.keys(SERVICES) as (keyof typeof SERVICES)[]).flatMap((id) => (services[id] ? [avecIcone({ ...entite(id, t(`ecran.prisonniers.service.${id}`), []), ...services[id] }, SERVICES[id])] : [])),
+    'commerce.services': (Object.entries(SERVICES) as [keyof typeof SERVICES, IconId][]).flatMap(([id, icone]) => (services[id] ? [avecIcone({ ...entite(id, t(`ecran.prisonniers.service.${id}`), []), ...services[id] }, icone)] : [])),
     'commerce.rumeur': [], 'commerce.main': [], 'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [],
     'fenetre.gestes': [quitterLeLieu(t('ecran.prisonniers.quitter'))],
   };

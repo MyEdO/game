@@ -4,7 +4,6 @@
  * qu'elle accorde à ses membres (`grantGroups`, `groupesDe`, MyEdO/game#5513), son emblème (`embleme`, MyEdO/game#5638) et sa
  * couleur d'affichage (`couleur`, MyEdO/game#5490).
  */
-import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { listeCle } from '../grammaire/collection-cle';
 import { accueilSchema, relationSchema } from '../grammaire/faction';
