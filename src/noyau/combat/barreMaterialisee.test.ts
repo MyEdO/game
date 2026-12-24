@@ -6,7 +6,7 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { fireTurnStartTriggers } from './turnHooks';
-import { retirerDeBarre } from '../dispositionConsole';
+import { poserDansBarre, RANGS_RAPIDES } from '../dispositionConsole';
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
@@ -26,13 +26,13 @@ const ouvrirSonTour = (c: Combatant): void => {
   fireTurnStartTriggers((() => ({ battle, pendingLogQueue: [] })) as never, (() => {}) as never, c);
 };
 
-const rangs = (c: Combatant) => Array.from({ length: 12 }, (_, i) => (c.barre?.capacites && i in c.barre.capacites ? c.barre.capacites[i]?.cle ?? null : 'libre'));
+const rangs = (c: Combatant) => RANGS_RAPIDES.map((r) => { const e = c.barre?.rangs[r]; return e === undefined ? 'libre' : e && e.cle; });
 
 describe('la barre matérialisée à l’ouverture du tour', () => {
   it('le cas canonique : quatre sorts, une potion portée, bue, un sort appris, rien ne glisse', () => {
     const c = lanceur(['flechette', 'alerte', 'bruits', 'choc']);
     ouvrirSonTour(c);
-    expect(c.barre?.capacites, 'les quatre sorts aux rangs 0 à 3, dans l’ordre de ses sorts').toEqual({
+    expect(c.barre?.rangs, 'les quatre sorts aux rangs 0 à 3, dans l’ordre de ses sorts').toEqual({
       0: { actionId: 'incantation', cle: 'sort-flechette' },
       1: { actionId: 'incantation', cle: 'sort-alerte' },
       2: { actionId: 'incantation', cle: 'sort-bruits' },
@@ -41,8 +41,8 @@ describe('la barre matérialisée à l’ouverture du tour', () => {
 
     c.items = [objet('it-1', 'potion-de-guerison'), objet('it-2', 'potion-de-guerison'), objet('it-3', undefined)];
     ouvrirSonTour(c);
-    expect(c.barre?.capacites?.[4], 'la potion au rang 4, une case par modèle').toEqual({ actionId: 'usage-objet', cle: 'q-objet-potion-de-guerison' });
-    expect(rangs(c).slice(5), 'rien d’autre ne s’écrit').toEqual(Array(7).fill('libre'));
+    expect(c.barre?.rangs[4], 'la potion au rang 4, une case par modèle').toEqual({ actionId: 'usage-objet', cle: 'q-objet-potion-de-guerison' });
+    expect(rangs(c)[5], 'rien d’autre ne s’écrit').toBe('libre');
     const avant = rangs(c);
 
     c.items = [];
@@ -51,7 +51,7 @@ describe('la barre matérialisée à l’ouverture du tour', () => {
 
     c.spells = [...c.spells!, 'conservation'];
     ouvrirSonTour(c);
-    expect(rangs(c).slice(0, 6), 'le sort appris au premier rang libre, jamais avant une case existante').toEqual([
+    expect(rangs(c), 'le sort appris au premier rang libre, jamais avant une case existante').toEqual([
       'sort-flechette', 'sort-alerte', 'sort-bruits', 'sort-choc', 'q-objet-potion-de-guerison', 'sort-conservation',
     ]);
   });
@@ -60,17 +60,35 @@ describe('la barre matérialisée à l’ouverture du tour', () => {
     const c = lanceur(['flechette', 'alerte', 'bruits', 'choc', 'conservation', 'amitie-animale', 'arme-aethyrique']);
     ouvrirSonTour(c);
     expect(rangs(c), 'six sorts aux six emplacements, le septième nulle part').toEqual([
-      'sort-flechette', 'sort-alerte', 'sort-bruits', 'sort-choc', 'sort-conservation', 'sort-amitie-animale', ...Array(6).fill('libre'),
+      'sort-flechette', 'sort-alerte', 'sort-bruits', 'sort-choc', 'sort-conservation', 'sort-amitie-animale',
     ]);
   });
 
   it('une case vidée par le joueur n’est pas re-remplie', () => {
     const c = lanceur(['flechette', 'alerte']);
     ouvrirSonTour(c);
-    Object.assign(c, retirerDeBarre(c, { zone: 'capacites', index: 0 }));
+    Object.assign(c, poserDansBarre(c, 0, null));
     c.spells = [...c.spells!, 'bruits'];
     ouvrirSonTour(c);
     expect(rangs(c).slice(0, 2), 'le rang vidé reste vide, sa voisine à son rang').toEqual([null, 'sort-alerte']);
     expect(rangs(c), 'le sort appris va à un rang libre').toContain('sort-bruits');
+    expect(rangs(c), 'le sort retiré ne revient à aucun rang').not.toContain('sort-flechette');
+  });
+
+  it('ranger une entrée déjà rangée échange les deux cases', () => {
+    const c = lanceur(['flechette', 'alerte']);
+    ouvrirSonTour(c);
+    const [flechette, alerte] = [c.barre!.rangs[0]!, c.barre!.rangs[1]!];
+    expect(poserDansBarre(c, 1, flechette).barre!.rangs, 'les deux cases pleines changent de place').toEqual({ 0: alerte, 1: flechette });
+    expect(poserDansBarre(c, 5, flechette).barre!.rangs, 'vers une case libre, l’ancienne se vide').toEqual({ 0: null, 1: alerte, 5: flechette });
+    expect(poserDansBarre(c, 0, flechette).barre!.rangs, 'à sa propre place, rien ne change').toEqual({ 0: flechette, 1: alerte });
+  });
+
+  it('un sort que le joueur a remplacé ne revient pas de lui-même', () => {
+    const c = lanceur(['flechette']);
+    ouvrirSonTour(c);
+    Object.assign(c, poserDansBarre(c, 0, { actionId: 'defensive', cle: 'defensive' }));
+    ouvrirSonTour(c);
+    expect(rangs(c)).toEqual(['defensive', ...Array(5).fill('libre')]);
   });
 });

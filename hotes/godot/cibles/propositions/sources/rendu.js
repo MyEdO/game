@@ -263,7 +263,7 @@
     bord: { ...VOYAGE, feuilles: [...VOYAGE.feuilles, '../../../../kit/bord.css'], tracer: peindreLeBord },
     mer: CHASSE,
     foret: CHASSE,
-    champ: { feuilles: [...LIEU.feuilles, '../../../../kit/bataille.css'], scripts: CHASSE.scripts, poser: poserAuKit },
+    champ: { feuilles: [...LIEU.feuilles, `../../../../kit/${etat.kit}.css`], scripts: CHASSE.scripts, poser: poserAuKit },
     ville: { feuilles: [...LIEU.feuilles, '../../../../kit/lieu.css'], scripts: [...LIEU.scripts, 'lieux-et-nuit/carte-de-la-ville.js'], poser: poserAuKit, tracer: () => nommerLaVille(document.querySelector('#carte svg')) },
     /* les soins entre héros, dans la salle qui recule derrière eux */
     salle: { ...EXPLORER, feuilles: [...EXPLORER.feuilles, '../../../../kit/soins.css'], poser: poserAuKit, tracer: () => sceneAuberge({ groupe: 'entree', sombre: RECULE }) },
