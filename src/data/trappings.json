@@ -43683,26 +43683,77 @@
         "difficulty": "intermediaire"
       },
       "reussite": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "ops": [
-            {
-              "op": "intoxicate",
-              "reussi": true
-            }
-          ]
+        "kind": "si",
+        "condition": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "elfe"
+          }
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "intoxicate",
+                "reussi": true,
+                "table": {
+                  "id": "ivresse-au-narinocha"
+                }
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "intoxicate",
+                "reussi": true
+              }
+            ]
+          }
         }
       },
       "echec": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "ops": [
-            {
-              "op": "intoxicate"
-            }
-          ]
+        "kind": "si",
+        "condition": {
+          "kind": "has",
+          "who": "target",
+          "what": "group",
+          "ref": {
+            "id": "elfe"
+          }
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "intoxicate",
+                "table": {
+                  "id": "ivresse-au-narinocha"
+                }
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "intoxicate"
+              }
+            ]
+          }
         }
       }
     }
@@ -43761,7 +43812,8 @@
     },
     "consumableDuration": {
       "days": 7
-    }
+    },
+    "doses": 10
   },
   {
     "id": "palliatif-viridescent",
@@ -43826,6 +43878,18 @@
                 "animosite",
                 "haine"
               ]
+            },
+            {
+              "op": "freeReroll",
+              "competences": [
+                "calme"
+              ],
+              "psychologies": [
+                "peur",
+                "terreur"
+              ],
+              "surEchecSeulement": true,
+              "aVolonte": true
             }
           ]
         }
@@ -44652,6 +44716,9 @@
               "sum": "74c62a25ca878a88"
             }
           ]
+        },
+        "capabilities": {
+          "irreparable": true
         }
       }
     ],
@@ -44663,39 +44730,21 @@
           "semaines": 1
         },
         "on": "soi",
+        "memeRange": true,
         "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "effetDurable",
-            "id": "cape-enduite"
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "leverLEffetDurable",
-                  "effet": "cape-enduite"
-                }
-              ]
-            }
-          },
-          "sinon": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "damageArmour",
-                  "objet": {
-                    "id": "cape-de-dragon-des-mers"
-                  }
-                }
-              ]
-            }
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "damageArmour",
+                "objet": {
+                  "id": "cape-de-dragon-des-mers"
+                },
+                "epargne": "cape-enduite"
+              }
+            ]
           }
         }
       }
@@ -44791,8 +44840,9 @@
             "all": true
           },
           {
-            "op": "narrative",
-            "text": "Exposition au froid : un Test de Résistance raté de moins compte."
+            "op": "echecDExposition",
+            "volet": "froid",
+            "retire": true
           }
         ]
       }
@@ -45489,7 +45539,7 @@
           },
           {
             "op": "narrative",
-            "text": "Odorat, goût et toucher perdus. Au dixième usage, tous ces effets sont permanents."
+            "text": "Odorat, goût et toucher perdus."
           }
         ]
       }
@@ -45533,13 +45583,17 @@
             "ops": [
               {
                 "op": "effetDurable",
-                "effet": "cape-enduite"
+                "effet": "cape-enduite",
+                "objet": {
+                  "id": "cape-de-dragon-des-mers"
+                }
               }
             ]
           }
         }
       }
-    ]
+    ],
+    "permanentAuNiemeUsage": 10
   },
   {
     "type": "trappings",

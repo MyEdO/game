@@ -124,6 +124,7 @@ export const REPORT_DE_COMBATTANT = {
   premiersDuJour: PERSISTE, // ADE II 04 l.485, l.503
   prieresDeRencontre: { sort: true, entree: {} }, // LDB 41 l.17
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
+  usagesComptes: PERSISTE, // TOS 21 l.23
   dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
   misHorsDeCombatPar: rencontre('auteur de la mise hors de combat, lu par le balayage de la rencontre'),

@@ -1139,6 +1139,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'sauvegarde'
   | 'scene'
   | 'scorbut'
+  | 'score'
   | 'seance'
   | 'second'
   | 'secondaire'

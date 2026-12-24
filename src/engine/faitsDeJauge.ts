@@ -40,7 +40,7 @@ export function jouerLOpDeJauge(porteur: Porteur, portees: JaugesPortees | undef
   const avant = etatDeLaJauge(portees, jauge, now);
   const avec = (etat: typeof avant): JaugesPortees => ({ ...portees, [jauge.id]: etat });
   if (!('facteur' in o) || o.facteur === undefined) {
-    const apres = varier(avant, jauge, totalSigne(o.delta, lancer));
+    const apres = varier(avant, jauge, 'score' in o && o.score !== undefined ? o.score - avant.score : totalSigne(o.delta, lancer));
     return { portees: avec(apres.etat), entrees: faitDuDeplacement(porteur, jauge, apres.delta, avant.score, apres.etat.score, {}, source) };
   }
   const facteur = facteurDeLaJauge(jauge, o.facteur.id);

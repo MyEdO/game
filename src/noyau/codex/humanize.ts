@@ -15,6 +15,7 @@
  * Il rend aussi la raison pour laquelle une op est restée sans objet (`humanizeSansObjet`) : une phrase nommée, sujet
  * compris, et non un fragment de logique authorée.
  */
+import { jaugeDuCatalogue, palierDeLaJauge } from '../../engine/jauges';
 import { INDICE_TEMPLATE } from '../../engine/indiceDeLInstance';
 import { dureeEnJours } from '../../engine/clock';
 import { avecSigne } from '../../lib/avecSigne';
@@ -868,10 +869,12 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'freeReroll': return (o.competences
       ? t(o.surEchecSeulement ? 'codex.op.relanceGratuite.surEchec.competence' : 'codex.op.relanceGratuite.competence', { noms: o.competences.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') })
       : t(o.surEchecSeulement ? 'codex.op.relanceGratuite.surEchec' : 'codex.op.relanceGratuite'))
+      + (o.psychologies ? t('codex.op.relanceGratuite.contre', { psychologies: o.psychologies.map((id) => refLabel('psychologies', { id }, undefined, cat)).join(', ') }) : '')
+      + (o.aVolonte ? t('codex.op.relanceGratuite.aVolonte') : '')
       + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'critTwice': return t('codex.op.critiqueDouble');
-    case 'damageArmour': return o.objet ? t('codex.op.armureEndommagee.objet', { objet: refLabel('trappings', o.objet, undefined, cat) }) : t('codex.op.armureEndommagee');
-    case 'echecDExposition': return t(o.volet === 'froid' ? 'codex.op.echecDExposition.froid' : 'codex.op.echecDExposition.chaleur');
+    case 'damageArmour': return o.objet ? t('codex.op.armureEndommagee.objet', { objet: refLabel('trappings', o.objet, undefined, cat) }) + (o.epargne ? t('codex.op.armureEndommagee.epargne', { effet: libelleDeValeur(effetDurableSchema, o.epargne) }) : '') : t('codex.op.armureEndommagee');
+    case 'echecDExposition': return o.retire ? t('codex.op.echecDExposition.retire', { volet: t(`step.${o.volet}`) }) : t(o.volet === 'froid' ? 'codex.op.echecDExposition.froid' : 'codex.op.echecDExposition.chaleur');
     case 'damageWornGear': return t('codex.op.equipementEndommage');
     case 'suppressPsych': return t('codex.op.suppressionDePsychologie');
     // LDB 43 l.145
@@ -1097,6 +1100,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'rabaisDIntermede': return t('codex.op.rabaisDIntermede');
     case 'effetDurable': {
       const effet = libelleDeValeur(effetDurableSchema, o.effet);
+      if (o.objet) return t('codex.op.effetDurable.objet', { effet, objet: refLabel('trappings', o.objet, undefined, cat) });
       const borne = o.jusquALaFinDuProchainTour || o.durationRounds != null || o.durationMinutes != null || o.durationHours != null;
       return t(borne ? 'codex.op.effetDurable.pendant' : 'codex.op.effetDurable', { effet }) + echeance(o, cat)
         + (o.finDeRencontre ? t('codex.op.effetDurable.finDeRencontre') : '')
@@ -1224,6 +1228,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'visionNocturne': return t('codex.op.visionNocturne', { portee: o.porteeM, extension: o.extensionM });
     case 'intoxicate': {
       const cause = t(o.ivre ? 'codex.op.ivresse.ivre' : o.reussi ? 'codex.op.ivresse.reussi' : 'codex.op.ivresse');
+      if (o.table) return t('codex.op.ivresse.table', { cause, table: refLabel('effectTables', o.table, undefined, cat) }) + (o.tantQuIvre?.length ? ` ; ${o.tantQuIvre.map((op) => humanizeOp(op, cat)).join(' ; ')}` : '');
       return o.tantQuIvre?.length ? t('codex.op.ivresse.effet', { cause, ops: o.tantQuIvre.map((op) => humanizeOp(op, cat)).join(' ; ') }) : cause;
     }
     case 'narrative': return o.nombre === undefined ? o.text : t('codex.op.nombreNarratif', { text: o.text, n: humanizeFormula(o.nombre, cat) });
@@ -1231,6 +1236,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const jauge = refLabel('jauges', o.jauge, undefined, cat);
       return 'facteur' in o && o.facteur !== undefined
         ? t('codex.op.jauge.facteur', { jauge, nom: libelleDuFacteur(o.jauge.id, o.facteur.id, cat) })
+        : 'score' in o && o.score !== undefined ? t('codex.op.jauge.score', { jauge, palier: palierDuScore(o.jauge.id, o.score, cat) })
         : t('codex.op.jauge', { jauge, delta: formatEffetSigne(o.delta) });
     }
     case 'shipCritical': return t('codex.op.critiqueDeNavire', {
@@ -1492,7 +1498,7 @@ const sourceNommee = (id: string, cat: Catalogue): string =>
 export function humanizeLevee(o: OpLevable, cat: Catalogue = catalogueDuProcessus()): string {
   switch (o.op) {
     case 'grantTrait': return t('codex.op.retraitDeTrait', { trait: traitLisible(o.trait, undefined, cat) });
-    case 'effetDurable': return t('codex.op.retraitDEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
+    case 'effetDurable': return o.objet ? t('codex.op.retraitDEffetDurable.objet', { effet: libelleDeValeur(effetDurableSchema, o.effet), objet: refLabel('trappings', o.objet, undefined, cat) }) : t('codex.op.retraitDEffetDurable', { effet: libelleDeValeur(effetDurableSchema, o.effet) });
     case 'maladresseIgnoree': return t('codex.op.retraitDeMaladresseIgnoree');
     case 'loseTurn': return t('codex.op.tourRendu', { quoi: quoiDuTourPerdu(o) });
     case 'commission': return t('codex.op.retraitDeCommission');
@@ -1562,6 +1568,8 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'augmentWeapon': return t('op.sansArmeAEnchanter', { name });
     case 'grantTalent': return t('op.talentAccorde.maximum', { name, talent: refLabel('talents', r.talent, undefined, cat) });
     case 'entrerEnCarriere': return t('op.carriereDejaSuivie', { name });
+    case 'effetDurable': return t('op.sansObjetAEnduire', { name, objet: refLabel('trappings', { id: r.objet }, undefined, cat) });
+    case 'echecDExposition': return t('op.sansEchecDExposition', { name, volet: t(`step.${r.volet}`) });
     case 'damageArmour': return t('op.sansArmureAUser', { name });
     case 'taillerLObjet': return t('op.sansArmureARajuster', { name });
     case 'suppressPsych': return t('op.sansPsychologieASuspendre', { name });
@@ -1643,3 +1651,7 @@ export function humanizeFlowSentence(f: Flow, etats: readonly EtatDeclare[], cat
 export function humanizeCastBonus(cb: { bonus: number; perCondition: string; radiusStat: CharKey }, cat: Catalogue = catalogueDuProcessus()): string {
   return t('codex.castBonus', { bonus: cb.bonus, etat: refLabel('etats', { id: cb.perCondition }, undefined, cat), car: CHAR_LABELS[cb.radiusStat] });
 }
+
+/** Le libellé du palier de la jauge `jauge` au score `score`, sinon ce score. */
+const palierDuScore = (jauge: string, score: number, cat: Catalogue): string =>
+  palierDeLaJauge(jaugeDuCatalogue(jauge, cat), score)?.label ?? String(score);

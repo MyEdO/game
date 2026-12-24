@@ -46219,5 +46219,224 @@
         "ops": []
       }
     ]
+  },
+  {
+    "id": "ivresse-au-narinocha",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Ivresse au narinocha",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 36,
+      "note": "HEPG 09 l.139-150"
+    },
+    "entries": [
+      {
+        "id": "mirage-rassurant",
+        "min": 1,
+        "max": 2,
+        "label": "Mirage rassurant",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "narinocha-wine",
+              "secOcc": 1,
+              "row": "1–2",
+              "col": "Effect of Narinocha",
+              "sum": "f5384aaf98a17bde"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "score": 1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "perception"
+            },
+            "bonus": -1
+          }
+        ]
+      },
+      {
+        "id": "illusion-inquietante",
+        "min": 3,
+        "max": 4,
+        "label": "Illusion inquiétante",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "narinocha-wine",
+              "secOcc": 1,
+              "row": "3–4",
+              "col": "Effect of Narinocha",
+              "sum": "b0d91abed6778ecb"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "score": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "perception"
+            },
+            "bonus": -1
+          }
+        ]
+      },
+      {
+        "id": "confusion-kaleidoscopique",
+        "min": 5,
+        "max": 6,
+        "label": "Confusion kaléidoscopique",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "narinocha-wine",
+              "secOcc": 1,
+              "row": "5–6",
+              "col": "Effect of Narinocha",
+              "sum": "fc35876e77063e21"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "perception"
+            },
+            "bonus": -4
+          }
+        ]
+      },
+      {
+        "id": "vision-des-annulii",
+        "min": 7,
+        "max": 8,
+        "label": "Vision des Annulii",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "narinocha-wine",
+              "secOcc": 1,
+              "row": "7–8",
+              "col": "Effect of Narinocha",
+              "sum": "0e55c4a1f22ababc"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "score": 0
+          }
+        ]
+      },
+      {
+        "id": "reve-d-avelorn",
+        "min": 9,
+        "max": 9,
+        "label": "Rêve bucolique d’Avelorn",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "narinocha-wine",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Effect of Narinocha",
+              "sum": "e180a54acab81e21"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "score": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "perception"
+            },
+            "bonus": -2
+          }
+        ]
+      },
+      {
+        "id": "cauchemar-de-mirai",
+        "min": 10,
+        "max": 10,
+        "label": "Cauchemar de Mirai",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "narinocha-wine",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Effect of Narinocha",
+              "sum": "ee84c866d98a4ea7"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "score": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "perception"
+            },
+            "bonus": -2
+          }
+        ]
+      }
+    ]
   }
 ]

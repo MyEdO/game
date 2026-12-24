@@ -168,6 +168,25 @@ export function prendreLaDose(c: PorteurDeDoses, cle: string, periode: PeriodeDe
   else c.marquesDeDose = { ...c.marquesDeDose, [cle]: marqueDeDose(periode, c, jour) };
 }
 
+/** Compte sur `c` un usage par défaut de l'objet de fiche `t`, de clé `cle` (`cleDeDose`), quand ses effets deviennent
+ *  permanents. TOS 21 l.23 */
+export function compterLUsage(c: Pick<Combatant, 'usagesComptes'>, cle: string, t: Pick<TrappingData, 'permanentAuNiemeUsage'> | undefined): void {
+  if (t?.permanentAuNiemeUsage) c.usagesComptes = { ...c.usagesComptes, [cle]: (c.usagesComptes?.[cle] ?? 0) + 1 };
+}
+
+/** L'usage de clé `cle` que `c` vient de prendre est-il de ceux dont les effets ne passent plus ? TOS 21 l.23 */
+export const usagePermanent = (c: Pick<Combatant, 'usagesComptes'>, cle: string, t: Pick<TrappingData, 'permanentAuNiemeUsage'> | undefined): boolean =>
+  t?.permanentAuNiemeUsage !== undefined && (c.usagesComptes?.[cle] ?? 0) >= t.permanentAuNiemeUsage;
+
+/** Prend une dose de `item` : son unité est-elle épuisée ? Sans `doses`, un usage l'épuise. HEPG 09 l.152 */
+export function epuiserUneDose(item: Pick<ItemInstance, 'trappingId' | 'dosesPrises'>, resolveTrapping: TrappingResolver): boolean {
+  const doses = ficheDObjetPorte(item, resolveTrapping)?.doses ?? 1;
+  const prises = (item.dosesPrises ?? 0) + 1;
+  if (prises < doses) item.dosesPrises = prises;
+  else delete item.dosesPrises;
+  return prises >= doses;
+}
+
 /** Flow jouable de l'usage `vise` (`usageDeLObjet`), issu de la fiche courante de l'objet et paramétré par sa spécialisation
  *  (`argumentDeLObjet`) : son sujet en argument, la Difficulté que ce sujet lui fixe (`sujetDeLObjet`). #2967 ; CRB 097 l.37 ;
  *  CRB 039 l.207-215 */

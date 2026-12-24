@@ -1019,7 +1019,10 @@ export function refusDArtisanat(
 /** Refus des `composants` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDesComposants`). ZI 13 l.761 */
 const refusDesComposants = (h: Combatant, ouvrage: string, composants: readonly ComposantEssentiel[], cat: Catalogue): RaisonDuRefus | null => {
   const lu = prisesDesComposants(h, composants, cat);
-  return 'manque' in lu ? { motif: 'composantManquant', qui: nomDe(h), objet: { id: ouvrage }, creatures: lu.manque.creatures, unites: lu.manque.unites } : null;
+  if (!('manque' in lu)) return null;
+  const { manque } = lu;
+  return manque.objet ? { motif: 'matiereManquante', qui: nomDe(h), objet: { id: ouvrage }, matiere: manque.objet }
+    : { motif: 'composantManquant', qui: nomDe(h), objet: { id: ouvrage }, creatures: manque.creatures, unites: manque.unites };
 };
 
 /** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 */

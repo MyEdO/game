@@ -21,6 +21,7 @@ import type {
   CibleEtendue,
   EssaiDArmure,
   ModeDeTouche,
+  EffetDurableId,
   NatureDeMention,
   PreparationId,
 } from '../data/schemas/grammaire/valeurs';
@@ -752,6 +753,8 @@ export interface EffectSource {
   id: string;
   /** La préparation de l'objet qui l'a produit, absente pour son usage par défaut (`UsageDeConsommable`). MSRC 04 l.77-93 */
   preparation?: PreparationId;
+  /** L'uid de l'exemplaire porteur de l'effet déclenché (`sourceDeFiche`, `noyau/triggeredEffects.ts`). */
+  exemplaire?: string;
 }
 
 /**
@@ -911,6 +914,10 @@ export interface ActiveEffect {
   competencesDeRelance?: string[];
   /** La relance gratuite (`freeReroll`) ne vaut qu'après un échec. LDB 41 l.64 ; CRB 066 l.101 */
   relanceSurEchecSeulement?: true;
+  /** La relance gratuite (`freeReroll`) ne vaut qu'au Test qui résiste à l'un de ces Traits Psychologiques (ids). HEPG 09 l.158 */
+  psychologiesDeRelance?: string[];
+  /** La relance gratuite (`freeReroll`) sert une fois par Test tant que l'effet dure, sans le consommer. HEPG 09 l.158 */
+  relanceAVolonte?: true;
   /** Les dés que le porteur lance deux fois pour garder l'un tant que l'effet dure (op `critTwice`), lus par
    *  `lanceDeuxFois`. LDB 41 l.170 */
   deuxJets?: GenreDeDeuxJets[];
@@ -1316,6 +1323,10 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Les heures de jeu d'où court la recharge de chaque pouvoir usé de CET exemplaire (`decharger`, `engine/recharge.ts`).
    *  ADE II 04 l.465-468, l.481 */
   usagesDePouvoir?: Record<string, number[]>;
+  /** Les doses prises sur l'unité entamée de CET exemplaire (`TrappingData.doses`). HEPG 09 l.152 */
+  dosesPrises?: number;
+  /** Les effets durables que porte CET exemplaire (`effetDurable.objet`). TOS 20 l.9 */
+  effetsDurables?: EffetDurableId[];
   /** Le grief que porte CET objet pris à un site (`GriefDeLObjet`) : posé à la fouille (`resoudreLaFouille`), effacé par le
    *  transfert qui le rend à sa puissance lésée (`patchDuTransfert`). Lustria 85 l.23-51 ; MyEdO/game#6501 */
   grief?: GriefDeLObjet;
@@ -2030,6 +2041,9 @@ export interface Combatant {
   /** Par objet (clé de Dose, `cleDeDose`) à Dose datée, la marque de la période où sa dernière dose fut prise : jour de jeu,
    *  ou compte des Blessures Critiques subies (`prendreLaDose`). LDB 72 l.22, l.28 */
   marquesDeDose?: Record<string, number>;
+  /** Par objet (clé de Dose, `cleDeDose`) dont les effets deviennent permanents (`TrappingData.permanentAuNiemeUsage`), le
+   *  nombre de ses usages. TOS 21 l.23 */
+  usagesComptes?: Record<string, number>;
   /** Par Prière (id de sort) réussie cette rencontre, les ids des cibles qu'elle a visées (`consignerLaPriere`), vidé à
    *  l'entrée en combat comme `soinRencontreUtilise`. LDB 41 l.17 ; #5056 */
   prieresDeRencontre?: Record<string, string[]>;

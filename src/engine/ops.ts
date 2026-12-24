@@ -184,6 +184,8 @@ import {
 import { acquerirTalent, refKey } from './careerSlots';
 import {
   contexteDeNaissanceDObjet,
+  exemplaireSansEffet,
+  leverDeLExemplaire,
   userLArmure,
   armureAUser,
   endommagerLEquipementPorte,
@@ -270,7 +272,7 @@ import {
   type SourceDuFait,
   entreeDeSansObjet,
 } from './journal';
-import { applyExposureFailure, exposureFailureRank, type ExposureKind } from './exposure';
+import { applyExposureFailure, echecsDExpositionPoses, exposureFailureRank, retirerUnEchecDExposition, type ExposureKind } from './exposure';
 import { blessuresDExposition, releverBlessuresDExposition } from './passifsDePrivation';
 import { usageDe, usageDePoison } from './consumables';
 import type { MotifDeRefusDeRecuperation } from './rest';
@@ -1510,6 +1512,10 @@ export type RaisonSansObjet =
   /** Le porteur n'a ni l'effet durable `effet`, ni rien que l'op puisse lever de l'objet `origine`. CRB 047 l.89 ; ZI 13 l.519 */
   | { op: 'leverLEffetDurable'; effet: Extract<GameOp, { op: 'leverLEffetDurable'; effet: unknown }>['effet'] }
   | { op: 'leverLEffetDurable'; origine: string }
+  /** Aucun exemplaire de `objet` où poser l'effet durable, ou tous le portent. TOS 20 l.9 */
+  | { op: 'effetDurable'; objet: string }
+  /** Aucun Test d'Exposition raté à retrancher. TOS 21 l.7 */
+  | { op: 'echecDExposition'; volet: ExposureKind }
   | { op: 'augmentWeapon' | 'damageArmour' | 'taillerLObjet' | 'suppressPsych' | 'deitySkillMod' }
   /** Talent au Maxi, que seul un octroi permanent rend bloquant. */
   | { op: 'grantTalent'; talent: Extract<GameOp, { op: 'grantTalent' }>['talent'] }
@@ -1739,7 +1745,9 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       const arme = armeAEnchanter(c, o, ctx.source, cat);
       return arme && (!o.auChoix || choixDeLaQualite(arme, o, cat).length) ? null : { op: 'augmentWeapon' };
     }
-    case 'damageArmour': return armureAUser(c, o, cat) ? null : { op: 'damageArmour' };
+    case 'effetDurable': return !o.objet || exemplaireSansEffet(c, o.objet.id, o.effet) ? null : { op: 'effetDurable', objet: o.objet.id };
+    case 'echecDExposition': return !o.retire || echecsDExpositionPoses(c, o.volet).length ? null : { op: 'echecDExposition', volet: o.volet };
+    case 'damageArmour': return armureAUser(c, o, cat, ctx.source?.exemplaire) ? null : { op: 'damageArmour' };
     case 'taillerLObjet': return !o.armures || armuresARajuster(c, o).length ? null : { op: 'taillerLObjet' };
     case 'suppressPsych':
       return c.psychTraits?.length || effectivePsychTraits(c, cat).length || isFrenzyCapable(c, cat) ? null : { op: 'suppressPsych' };
@@ -2650,6 +2658,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           freeReroll: true,
           ...(o.competences ? { competencesDeRelance: [...o.competences] } : {}),
           ...(o.surEchecSeulement ? { relanceSurEchecSeulement: true } : {}),
+          ...(o.psychologies ? { psychologiesDeRelance: [...o.psychologies] } : {}),
+          ...(o.aVolonte ? { relanceAVolonte: true } : {}),
         });
         appliquer(o, duree);
         break;
@@ -2665,14 +2675,21 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         break;
       }
-      case 'damageArmour':
-        endommager(target, userLArmure(target, o, cat)!); // `opSansObjet` : une armure à user
+      case 'damageArmour': {
+        const epargnee = o.objet && o.epargne && armureAUser(target, o, cat, source?.exemplaire)?.piece;
+        if (epargnee && o.epargne && leverDeLExemplaire(epargnee, o.epargne)) emettre(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.epargne, objet: o.objet }, valeur: -1 });
+        else endommager(target, userLArmure(target, o, cat, source?.exemplaire)!); // `opSansObjet` : une armure à user
         break;
+      }
       case 'damageWornGear': {
         for (const fait of endommagerLEquipementPorte(target, cat)) endommager(target, fait);
         break;
       }
       case 'echecDExposition': {
+        if (o.retire) {
+          sortie.push(...retirerUnEchecDExposition(target, o.volet, cat));
+          break;
+        }
         const declares = desDeclaresDe(o, target, ctx);
         const jet = declares.length ? lecteurDe(iOp, declares)('degats') : null;
         sortie.push(...applyExposureFailure(target, exposureFailureRank(target, o.volet), jet, o.volet, ctx.now ?? 0, cat).log);
@@ -3368,6 +3385,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       // CRB 047 l.89
       case 'effetDurable': {
+        if (o.objet) {
+          const it = garanti(exemplaireSansEffet(target, o.objet.id, o.effet), o.objet.id, 'exemplaire'); // `opSansObjet`
+          it.effetsDurables = [...(it.effetsDurables ?? []), o.effet];
+          appliquer({ op: 'effetDurable', effet: o.effet, objet: o.objet });
+          break;
+        }
         const duration = dureeDeclaree(o, ctx, sujets, { scale: 'permanent' });
         const memeFin = (d: Duration): boolean => d.scale === duration.scale && (d.scale !== 'tours' || (duration.scale === 'tours' && d.par === duration.par));
         const pose = (target.activeEffects ?? []).filter((e) => e.effectId === o.effet && memeFin(e.duration));

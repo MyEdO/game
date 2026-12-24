@@ -545,7 +545,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   },
   // LDB 18 l.330, l.334
   echecDExposition: (o, target): DeDeclare<ChampsDOp['echecDExposition']>[] => {
-    const de = deDExposition(exposureFailureRank(target, o.volet));
+    const de = o.retire ? undefined : deDExposition(exposureFailureRank(target, o.volet));
     return de ? [{ champ: 'degats' as const, spec: de, libelle: t(o.volet === 'froid' ? 'exp.labelFroid' : 'exp.labelChaleur') }] : [];
   },
   // CRB 047 l.69
@@ -589,6 +589,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const jauge = jaugeDuCatalogue(o.jauge.id, cat);
     if (!tientLaJauge(target, jauge, cat)) return [];
     const de = (spec: DiceSpec | undefined): DeDeclare<'jauge'>[] => (spec ? [{ champ: 'jauge', spec, libelle: dataLabel(jauge.label) }] : []);
+    if ('score' in o && o.score !== undefined) return [];
     if (!('facteur' in o) || o.facteur === undefined) return de(o.delta.dice.n ? o.delta.dice : undefined);
     const { id } = o.facteur;
     const dejaDit = jauge.uneFois && avant.some((v) => v.op === 'jauge' && v.jauge.id === jauge.id && 'facteur' in v && v.facteur?.id === id);
@@ -600,7 +601,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   intoxicate: (o, target, ctx, avant): DeDeclare<ChampsDOp['intoxicate']>[] => {
     const cat = catalogueDu(ctx);
     const verres = avant.filter((v) => v.op === 'intoxicate');
-    return tireLeTableau(target, o, ctx.issue?.sl, cat, verres) ? [{ champ: 'ivresse' as const, spec: deDuTableauDIvresse(cat), libelle: t('op.ivresse.de') }] : [];
+    return tireLeTableau(target, o, ctx.issue?.sl, cat, verres) ? [{ champ: 'ivresse' as const, spec: deDuTableauDIvresse(o, cat), libelle: t('op.ivresse.de') }] : [];
   },
   rollTable: (o, target, ctx, avant, rang) => {
     const cat = catalogueDu(ctx);

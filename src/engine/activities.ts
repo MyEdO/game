@@ -10,7 +10,6 @@ import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER
 import type { CharKey, Combatant, Difficulty, ItemInstance, SkillInstance, Availability } from './types';
 import type { Formula, GameOp } from './ops';
 import type { Prix } from '../data/schemas/grammaire/mecanique';
-import type { Id } from '../data/schemas/grammaire/ref';
 import { evalCondition, reecrireFlow, refusDAcces, walkConditionLeaves, walkFlow, type FlowTest } from './flowCore';
 import { classesDeCarriere } from './groups';
 import type { ModLine } from './combat';
@@ -71,7 +70,7 @@ import { pieceDUneDesCreatures, rareteDeLaPiece, type EtatDeRecolte } from './ha
 import type { FabriqueDId } from './fabriqueDId';
 import { contexteDeNaissanceDObjet, itemFromTrappingRef, prisesDesObjets, unitesDeLObjet } from './items';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
-import { craftAtoutCount, genreDArtefactDe, matieresEmployees, prixDeLaFiche } from './qualities/craftEconomy';
+import { craftAtoutCount, genreDArtefactDe, matieresEmployees, prixDeLaFiche, type OrigineDeLaMatiere } from './qualities/craftEconomy';
 import { catalogEntryOf, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
@@ -848,8 +847,8 @@ export function metiersDeLaPreparation(t: FormesDeLObjet | undefined, cat: Catal
   return voies.length ? voies : undefined;
 }
 
-/** Le composant essentiel d'un ouvrage, en pièces de créature, aux seuls états `etats` quand il en exige. ZI 13 l.447-466, l.761 */
-export type ComposantEssentiel = { creatures: Id<'creature'>[]; unites: number; etats?: readonly EtatDeRecolte[] };
+/** Le composant essentiel d'un ouvrage, en pièces de créature ou en exemplaires d'un objet (HEPG 09 l.186), aux seuls états `etats` quand il en exige. ZI 13 l.447-466, l.761 */
+export type ComposantEssentiel = OrigineDeLaMatiere & { unites: number; etats?: readonly EtatDeRecolte[] };
 
 /** Les composants que fournit qui commande l'ouvrage `t` ; une préparation s'achète toute faite. ZI 13 l.761 */
 export const composantsACommander = (t: Pick<TrappingData, 'fabrication' | 'preparation'>): ComposantEssentiel[] =>
@@ -871,7 +870,7 @@ export function composantsDeLOuvrage(t: ObjetDOuvrage & FormesDeLObjet & Pick<Tr
   const etats = formes.length ? ETATS_UTILISABLES.filter((e) => e !== 'perdu' && formes.some((f) => f.jours[e] !== undefined)) : ETATS_UTILISABLES;
   return [
     ...(t.fabrication?.composant ? [{ ...t.fabrication.composant, etats }] : []),
-    ...matieresDeLOuvrage(t, visees, cat).map(({ creatures, unites }) => ({ creatures, unites, etats: ETATS_UTILISABLES })),
+    ...matieresDeLOuvrage(t, visees, cat).map(({ prix: _prix, ...matiere }) => ({ ...matiere, etats: ETATS_UTILISABLES })),
   ];
 }
 
@@ -881,7 +880,7 @@ export function prisesDesComposants(h: Pick<Combatant, 'id' | 'items'>, composan
   const prises: Record<string, number> = {};
   for (const composant of composants) {
     const restants = (h.items ?? []).map((i) => ({ ...i, qty: unitesDeLObjet(i) - (prises[i.uid] ?? 0) }));
-    const lot = prisesDesObjets([{ id: h.id, items: restants }], (i) => i.qty !== 0 && !i.destroyed && pieceDUneDesCreatures(i, composant.creatures, cat) && (!i.recolte || !composant.etats || composant.etats.includes(i.recolte.etat)), composant.unites)[h.id] ?? {};
+    const lot = prisesDesObjets([{ id: h.id, items: restants }], (i) => i.qty !== 0 && !i.destroyed && (composant.objet ? i.trappingId === composant.objet.id : pieceDUneDesCreatures(i, composant.creatures, cat)) && (!i.recolte || !composant.etats || composant.etats.includes(i.recolte.etat)), composant.unites)[h.id] ?? {};
     if (Object.values(lot).reduce((n, m) => n + m, 0) < composant.unites) return { manque: composant };
     for (const [uid, m] of Object.entries(lot)) prises[uid] = (prises[uid] ?? 0) + m;
   }

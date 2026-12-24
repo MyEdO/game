@@ -110,6 +110,22 @@ export function exposureFailureRank(c: Combatant, kind: ExposureKind): number {
   return posed >= first ? 2 : 1;
 }
 
+/** Les effets du dernier Test d'Exposition de volet `kind` que `c` a raté, vides sans échec. CRB 037 l.57-59 ; LDB 18 l.330, l.334 */
+export function echecsDExpositionPoses(c: Combatant, kind: ExposureKind): ActiveEffect[] {
+  const effets = (c.activeEffects ?? []).filter((e) => e.effectId === EFFET_D_EXPOSITION[kind]);
+  if (effets.length && !effets[0].characteristic) return effets.slice(-1);
+  const premier = PREMIER_ECHEC[kind].length;
+  return effets.length > premier ? effets.slice(premier) : effets;
+}
+
+/** Retranche à `c` son dernier Test d'Exposition de volet `kind` raté ; les Blessures perdues le restent. TOS 21 l.7 */
+export function retirerUnEchecDExposition(c: Combatant, kind: ExposureKind, cat: Catalogue): Applique {
+  const portes: Applique = [];
+  const poses = echecsDExpositionPoses(c, kind);
+  const leves = removeActiveEffects(c, (e) => poses.includes(e), portes, cat);
+  return [...leves.slice(0, 1).map((e) => finDEffet(c, e)), ...portes];
+}
+
 /** Nombre de Tests d'une nuit dehors selon sévérité et abri : règles maison `exposition-tests-nuit-difficile` et
  *  `exposition-tests-nuit-extreme`. LDB 18 l.328 */
 export function exposureTestCount(severity: ExposureSeverity, sheltered: boolean, cat: Catalogue = catalogueDuProcessus()): number {
