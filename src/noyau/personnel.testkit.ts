@@ -12,6 +12,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
+import { tableTotale } from '../lib/tableTotale';
 
 export const [FORGE, CLAN] = ['forge-de-fixture', 'clan-de-fixture'];
 export const [PATRON, ASSOCIE] = ['patron', 'associe'];
@@ -58,7 +59,7 @@ export function monter({ catalogue = CATALOGUE, sorte = FORGE, niveau: n = 1, ma
   banc.setState((s) => ({
     worldMap: { id: 'w', label: 'W', routes: [], places: [{ ...lieu(VILLE), services: [{ id: BIEN, kind: { id: sorte }, niveau: n, ...(marques.length ? { marques } : {}) }] }, lieu(AILLEURS)] } as never,
     tenants: { [cleDuNoeud(REF)]: { heros: { id: PATRON } } } as never,
-    entreprises: { [cleDuNoeud(REF)]: { investi: Object.fromEntries(investisseurs.map((id) => [id, 100])), ...(dette ? { dette } : {}), ...(periode ? { periode } : {}) } } as never,
+    entreprises: { [cleDuNoeud(REF)]: { investi: tableTotale(investisseurs, () => 100), ...(dette ? { dette } : {}), ...(periode ? { periode } : {}) } } as never,
     ...avecLaPosition(s, { lieu: ici }),
   }));
   mettreLeMJ(banc);
