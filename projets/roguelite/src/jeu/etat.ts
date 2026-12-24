@@ -115,7 +115,7 @@ function placerUneRecrue(e: PartieDuRoguelite, p: Profil, compagnie?: string): H
 }
 
 /** Ajoute un profil à la compagnie du banc d'équilibrage. */
-export const recrue = (e: PartieDuRoguelite, p: Profil): Heros => placerUneRecrue(e, p);
+export const recrue = (e: PartieDuRoguelite, p: Profil): Heros => placerUneRecrue(e, p, e.etat.compagnieDuGroupe);
 
 /** Les candidats du relais, tirés en privilégiant les rôles encore absents des candidats. */
 export function renouvelerLesCandidats(e: PartieDuRoguelite): void {
