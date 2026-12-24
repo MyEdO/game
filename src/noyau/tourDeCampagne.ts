@@ -153,6 +153,7 @@ import {
   runFlow,
   sequenceEnAttente,
   montantAuSoldeDeLObjectif,
+  solderCeQuiSEnVa,
 } from './combatEffects';
 import { issueOpposee, jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
@@ -2048,13 +2049,14 @@ function aRentre(s: Jeu, c: Compagnie): boolean {
   return grief !== undefined && lieu !== undefined && lieuxDuGrief(s, c) === undefined && (lieu === grief.site || estUnLieuDeSaFaction(s, c, lieu));
 }
 
-/** Retire la compagnie `c` de l'état, son trajet, ses rumeurs et les possessions de ses membres avec elle ; sa faction sans plus aucune
+/** Retire la compagnie `c` de l'état, ce qu'elle et ses morts laissent soldé (`solderCeQuiSEnVa`), son trajet, ses rumeurs et les possessions de ses membres avec elle ; sa faction sans plus aucune
  *  compagnie ni levée au réglage (`ReglageDuTour.levees`), chaque lieu dont le tenant la désigne (`tenantDeLaCompagnie`) et qui
  *  ne compte plus d'homme en armes (`MapPlace.effectif`) perd son tenant ; ses établissements gardent le leur. Ses détenus
  *  passent à une compagnie de la faction de `heritiere` (`reprendreLesDetenus`). MyEdO/game#7224 ; MyEdO/game#7672 */
 function retirerLaCompagnie(get: Get, set: Set, c: Compagnie, heritiere: Parameters<typeof reprendreLesDetenus>[1]): void {
-  const s = get();
   const membres = new Set(idsDesMembres(c));
+  solderCeQuiSEnVa(get, set, c.id, membres);
+  const s = get();
   const eteinte = c.faction !== undefined && !s.reglageDuTour!.levees?.[c.faction] && !s.compagnies.some((x) => x.id !== c.id && x.faction === c.faction);
   const liberes = eteinte ? (s.worldMap?.places ?? []).filter((p) => tenantDeLaCompagnie(s, tenantDe(s, { lieu: p.id }), c) && nombreDHommes(p.effectif) === 0).map((p) => [cleDuNoeud({ lieu: p.id }), null]) : [];
   set((etat: Jeu) => ({

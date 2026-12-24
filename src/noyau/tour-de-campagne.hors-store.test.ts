@@ -2036,6 +2036,21 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
     }
   });
 
+  it('ce que portaient la compagnie dissoute et son mort échoue à la clôture, chacun dit par son nom (MyEdO/game#7128)', () => {
+    const o = lancerSur(carteDesRefuges());
+    const videe = poser(o, 'Ligue', 'l1', E, LIGUE);
+    const porte = (id: string, porteur: object) => ({ id, titre: id, text: id, porteur });
+    const r = tues(rouverteChangee(o, (data) => ({ ...data, objectives: [porte('du-mort', { heros: 'l1' }), porte('de-la-ligue', { compagnie: videe })] as never }), JEU), ['l1'], JEU);
+    try {
+      const nom = nomDe(membre(r, 'l1'));
+      auSiege(r, 'resoudreLeTour');
+      expect(r.partie.etat().compagnies.some((c) => c.id === videe), 'dissoute').toBe(false);
+      expect(faitsDuTour(r).flatMap((f) => (f.genre === 'objectif-echoue' ? [[f.objectif.id, f.porteur?.nom]] : []))).toEqual([['du-mort', nom], ['de-la-ligue', 'Ligue']]);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
   it('dissoute la dernière compagnie de sa faction, le lieu que tient sa faction perd son tenant, sauf si une levée du réglage la nomme ; l’établissement garde le sien (MyEdO/game#7129)', () => {
     const comptoir = { lieu: E, etablissement: AUBERGE_PAYANTE };
     const aLaLigue: WorldMap = {

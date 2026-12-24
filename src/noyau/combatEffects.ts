@@ -4382,6 +4382,14 @@ export const contexteDuPorteur = (s: Jeu, p: PorteurDObjectif | undefined): Cond
   return place && ccDuHeros(s, place);
 };
 
+/** Avant que la compagnie `compagnie` et ses membres `membres` sortent de l'état : ce que ses défunts laissent
+ *  (`transmettreDesDefunts`), puis les objectifs qu'elle ou eux portent, échoués (`solderLesObjectifs`), tant que l'état sait encore
+ *  les nommer. DPG 22 l.73 ; MyEdO/game#7128 */
+export function solderCeQuiSEnVa(get: Get, set: SetFn, compagnie: IdDeCompagnie, membres: ReadonlySet<string>): void {
+  transmettreDesDefunts(get, set);
+  solderLesObjectifs(get, set, get().objectives.filter(({ porteur }) => porteur && ('compagnie' in porteur ? porteur.compagnie === compagnie : membres.has(porteur.heros))), true);
+}
+
 /** Relit chaque objectif de la pile au contexte de son porteur (`contexteDuPorteur`), dans l'ordre : son `quand` vrai, il est atteint, à tenue
  *  (`Objective.tenue`) seulement vrai à chaque relecture depuis au moins ses `minutes` (`relireLaTenue`) ; son échéance passée, son
  *  porteur absent, sa chasse finie (`chasseEncore`), ou son intrigue démasquée, il échoue. La minute `tenue.depuis` se pose à la première relecture vraie et s'efface à une fausse,
