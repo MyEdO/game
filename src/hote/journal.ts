@@ -352,7 +352,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
               ? t('journal.jalon.voyage.depart.allure', { ...params, mode, allure: allureLabel(m.allure).toLowerCase() })
               : t('journal.jalon.voyage.depart', { ...params, mode });
           }
-          if (m.eaux === 'fleuve') return t('journal.jalon.voyage.depart.fleuve', { ...params, navire: m.navire.nom });
+          if (m.eaux !== 'mer') return t(`journal.jalon.voyage.depart.${m.eaux}`, { ...params, navire: m.navire.nom });
           return m.jours === undefined
             ? t('journal.jalon.voyage.depart.mer', { ...params, navire: m.navire.nom })
             : t('journal.jalon.voyage.depart.mer.rapide', { ...params, navire: m.navire.nom, jours: m.jours });
@@ -363,7 +363,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
         case 'arrivee': {
           const lieu = j.lieu.nom;
           if (j.eaux === 'mer') return j.jours === undefined ? t('journal.jalon.voyage.arrivee.mer', { lieu }) : t('journal.jalon.voyage.arrivee.mer.rapide', { lieu, jours: j.jours });
-          return t(j.eaux === 'fleuve' ? 'journal.jalon.voyage.arrivee.fleuve' : 'journal.jalon.voyage.arrivee', { lieu });
+          return t(j.eaux ? `journal.jalon.voyage.arrivee.${j.eaux}` : 'journal.jalon.voyage.arrivee', { lieu });
         }
         case 'naufrage': return t('journal.jalon.voyage.naufrage');
         default: { const jamais: never = j; return jamais; }

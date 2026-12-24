@@ -654,11 +654,15 @@ export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>, cat:
   return procedureDeLaVoie(premiereVoie(vessel.vehicleId, cat), cat) === 'fleuve';
 }
 
+/** Le navire s'arrête-t-il en tout lieu, sans Port : un bateau fluvial ou un aéronef. MSRC 7 l.109-111 ; DPG 29 l.21 */
+export const accosteEnToutLieu = (vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue): boolean =>
+  ['fleuve', 'air'].includes(procedureDeLaVoie(premiereVoie(vessel.vehicleId, cat), cat));
+
 /** Le quai du navire de campagne posé au lieu du groupe : son Port en fonction sous `ctx` (`portDuLieu`), ou tout lieu
- *  pour un bateau fluvial. MDG 15 l.319 ; MSRC 7 l.109-111 ; Lustria 86 l.30 */
+ *  pour qui s'en passe (`accosteEnToutLieu`). MDG 15 l.319 ; MSRC 7 l.109-111 ; Lustria 86 l.30 */
 export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): { escale?: IdDeLieu } {
   const lieu = lieuDuGroupe(s);
-  return lieu && (portDuLieu(lieu, ctx) || estBateauFluvial(vessel, cat)) ? { escale: lieu.id } : {};
+  return lieu && (portDuLieu(lieu, ctx) || accosteEnToutLieu(vessel, cat)) ? { escale: lieu.id } : {};
 }
 
 /** Catégorie d'un service résolu — routage du hub de lieu (#343). `port`/`marche`/`auberge` ont un

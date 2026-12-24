@@ -37,6 +37,7 @@ import * as travelFlow from './travelFlow';
 import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
+import { continueAirDayAfterCascade, continueAirDayAfterHealth } from './airVoyageFlow';
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc } from '../engine/types';
 import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, temoinSiSansJet } from './rollSeam';
 import { depenserLaChance } from './rollFlowFactory';
@@ -1017,6 +1018,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
     // Une journée que l'effet d'un péril a menée hors de sa scène est un voyage interrompu, dans tout milieu. #4115
     if (parqueeHorsDeSaScene(get(), done)) set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
     if (get().travelPlan?.river) continueRiverDayAfterCascade(get, set, done);
+    else if (get().travelPlan?.air) continueAirDayAfterCascade(get, set, done);
     else if (get().travelPlan?.sea) continueSeaDayAfterCascade(get, set);
     else travelFlow.continueTravelDayAfterCascade(get, set, done);
   }
@@ -1024,6 +1026,7 @@ export function dispatchCascadeDone(get: Get, set: Set, done: ReturnType<typeof 
   // jour (halte de nuit / arrivée), DIFFÉRÉE le temps du Test de Résistance — sinon le Repos et l'Exposition
   // se court-circuitent et la journée suivante ne se ré-arme jamais (patron du sibling `seaScorbut`).
   else if (done?.purpose === 'riverExposure') { continueRiverDayAfterExposure(get, set, done); handled = true; }
+  else if (done?.purpose === 'airHealth') { continueAirDayAfterHealth(get, set, done); handled = true; }
   else if (done?.purpose === 'sequence') { closeSequenceRound(get, set, done); handled = true; } // manche de SÉQUENCE close → le socle résout puis rouvre/dénoue (noyau/sequenceCore)
   // Entretien-survie maritime surfacé au MJ (#272 résiduel, seam #275) : la clôture enchaîne la phase suivante de la journée.
   else if (done?.purpose === 'seaScorbut') { continueSeaDayAfterScorbut(get, set, done.participants); handled = true; }
@@ -2338,7 +2341,7 @@ export function createCombatSlice(get: Get, set: Set) {
       });
       // #30
       const { vessel: vessel0, travelPlan } = get();
-      const surLeNavireDeCampagne = (!travelPlan?.sea && !travelPlan?.river) || estLeNavireDeCampagne(travelPlan.vehicle, vessel0);
+      const surLeNavireDeCampagne = (!travelPlan?.sea && !travelPlan?.river && !travelPlan?.air) || estLeNavireDeCampagne(travelPlan.vehicle, vessel0);
       const coquesDesignees = enemies.filter((_, i) => roster[i].m.navireDeCampagne);
       const coqueDeCampagne = coquesDesignees.length === 1 ? coquesDesignees[0] : undefined;
       if (surLeNavireDeCampagne && vessel0 && coqueDeCampagne?.kind === 'heros'

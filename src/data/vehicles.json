@@ -4986,6 +4986,468 @@
     "sommetDesVues": -207
   },
   {
+    "id": "gyrocoptere",
+    "type": "vehicles",
+    "label": "Gyrocoptère",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.31"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 109,
+        "quote": "the engine is primed with enough coal to last eight hours"
+      }
+    ],
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. #7421",
+    "purchase": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 40,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 20,
+        "crew": 1,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 5,
+      "capacity": 10,
+      "traits": []
+    }
+  },
+  {
+    "id": "gyrobombardier",
+    "type": "vehicles",
+    "label": "Gyrobombardier",
+    "icon": "voyage/roue",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.32"
+    },
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. #7421",
+    "purchase": {
+      "price": {
+        "gold": 350,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 60,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 15,
+        "crew": 1,
+        "carburant": {
+          "heures": 8
+        }
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        },
+        "nombre": 1
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 45,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "footprint": 1
+    },
+    "ship": {
+      "crew": 1,
+      "manoeuvre": 0,
+      "lengthM": 8,
+      "capacity": 20,
+      "traits": []
+    }
+  },
+  {
+    "id": "ballon-de-guerre",
+    "type": "vehicles",
+    "label": "Ballon de guerre",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.33"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 110,
+        "quote": "carries coal for a week's travel"
+      }
+    ],
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. #7421",
+    "purchase": {
+      "price": {
+        "gold": 800,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 100,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 4,
+        "crew": 2,
+        "carburant": {
+          "heures": 168
+        }
+      },
+      {
+        "propulsion": {
+          "id": "ailettes"
+        },
+        "m": 1,
+        "crew": 2
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 45,
+        "B": 15
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2
+    },
+    "ship": {
+      "crew": 2,
+      "manoeuvre": 0,
+      "lengthM": 15,
+      "capacity": 60,
+      "traits": []
+    }
+  },
+  {
+    "id": "dirigeable-petit",
+    "type": "vehicles",
+    "label": "Petit dirigeable",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.34"
+    },
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. #7421",
+    "purchase": {
+      "price": {
+        "gold": 1000,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 120,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 6,
+        "crew": 2,
+        "carburant": {
+          "heures": 6,
+          "cargaison": {
+            "cargaison": {
+              "id": "charbon"
+            },
+            "enc": 7
+          }
+        }
+      },
+      {
+        "propulsion": {
+          "id": "ailettes"
+        },
+        "m": 2,
+        "crew": 2
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 35,
+        "B": 15
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2
+    },
+    "ship": {
+      "crew": 2,
+      "manoeuvre": 0,
+      "lengthM": 15,
+      "capacity": 60,
+      "traits": [],
+      "savoirDuPilote": {
+        "competence": {
+          "id": "savoir",
+          "spec": "ingenierie"
+        },
+        "dr": -3
+      }
+    }
+  },
+  {
+    "id": "dirigeable-moyen",
+    "type": "vehicles",
+    "label": "Dirigeable moyen",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.35"
+    },
+    "alsoIn": [
+      {
+        "book": "empire-en-ruine",
+        "page": 37,
+        "quote": "Dirigeable nain moyen"
+      }
+    ],
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. #7421",
+    "purchase": {
+      "price": {
+        "gold": 2000,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 180,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 6,
+        "crew": 3,
+        "carburant": {
+          "heures": 6,
+          "cargaison": {
+            "cargaison": {
+              "id": "charbon"
+            },
+            "enc": 10
+          }
+        }
+      },
+      {
+        "propulsion": {
+          "id": "ailettes"
+        },
+        "m": 2,
+        "crew": 3
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 40,
+        "B": 20
+      },
+      "bodyShape": "vehicule",
+      "footprint": 3
+    },
+    "ship": {
+      "crew": 3,
+      "manoeuvre": 0,
+      "lengthM": 30,
+      "capacity": 120,
+      "traits": [],
+      "savoirDuPilote": {
+        "competence": {
+          "id": "savoir",
+          "spec": "ingenierie"
+        },
+        "dr": -3
+      }
+    }
+  },
+  {
+    "id": "dirigeable-grand",
+    "type": "vehicles",
+    "label": "Grand dirigeable",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.36"
+    },
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. #7421",
+    "purchase": {
+      "price": {
+        "gold": 5000,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "exotique"
+    },
+    "enc": 250,
+    "voies": [
+      {
+        "voie": {
+          "id": "aerien"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "turbine-aeronautique"
+        },
+        "m": 6,
+        "crew": 10,
+        "carburant": {
+          "heures": 6,
+          "cargaison": {
+            "cargaison": {
+              "id": "charbon"
+            },
+            "enc": 14
+          }
+        }
+      },
+      {
+        "propulsion": {
+          "id": "ailettes"
+        },
+        "m": 2,
+        "crew": 10
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 50,
+        "B": 30
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 10,
+      "manoeuvre": 0,
+      "lengthM": 45,
+      "capacity": 180,
+      "traits": [],
+      "savoirDuPilote": {
+        "competence": {
+          "id": "savoir",
+          "spec": "ingenierie"
+        },
+        "dr": -3
+      }
+    }
+  },
+  {
     "id": "vaisseau-fantome",
     "type": "vehicles",
     "label": "Vaisseau fantôme",

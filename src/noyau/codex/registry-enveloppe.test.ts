@@ -49,6 +49,7 @@ const DATASETS = listerDossier(DATA_DIR).filter((x) => x.endsWith('.json'));
 const CLES: Record<string, string> = {
   "arcanePhenomena": '886ec722aaecdd8b',
   "advancementCosts": '865800cac699c951',
+  "airNavigation": 'c36032d40e3c6576',
   "disponibilite": 'be7be9a901f0f010',
   "recolte": 'be7be9a901f0f010',
   "sizes": '8617635e65741ec9',
@@ -149,7 +150,7 @@ const CLES: Record<string, string> = {
   "structures": '3cfcbcc97343fd44',
   "terrains": 'bd7c3c3b82195184',
   "buildings": '7b343ef76a1171dd',
-  "vehicles": 'a5bf9e41c4b42245',
+  "vehicles": 'de1aa7f76f613e28',
   "celestialHouses": 'd8970b82531d0dd6',
   "groups": '95aff48bfd7137c0',
   "psychologies": '379df048977ddf91',
@@ -213,6 +214,7 @@ const CLES: Record<string, string> = {
 const FORME: Record<string, string> = {
   "arcanePhenomena": 'desc group id label meta sections source sub',
   "advancementCosts": 'id label meta source sub',
+  "airNavigation": 'id label meta sections source',
   "disponibilite": 'id label sections source',
   "recolte": 'id label sections source',
   "sizes": 'id label sections',
@@ -313,7 +315,7 @@ const FORME: Record<string, string> = {
   "structures": 'desc id label maison meta sections source sub',
   "terrains": 'id label maison meta sections source',
   "buildings": 'id label maison meta',
-  "vehicles": 'desc id label maison meta source',
+  "vehicles": 'desc id label maison meta sections source',
   "celestialHouses": 'desc id label source sub',
   "groups": 'id label maison source',
   "psychologies": 'desc id label sections source',
@@ -418,6 +420,8 @@ const PARTIELS: string[] = [
  *  rendu, tables nichées exposées autrement). Gelé au même titre que `PARTIELS` — le tableau,
  *  jamais son cardinal. */
 const ORPHELINS: string[] = [
+  // La navigation aérienne, exposée par sa fiche unique. EER 014
+  "air-navigation.json#0",
   // Les natures et les rumeurs de la contrebande (#7473), exposées par sa fiche unique.
   "contrebande.json#0",
   "contrebande.json#2",

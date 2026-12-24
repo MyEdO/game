@@ -2,6 +2,7 @@
  * Valeur d'une Compétence/Caractéristique pour les Tests « dans le monde »
  * (hors combat) : Caractéristique + Augmentations de la compétence.
  */
+import { competenceCouverte, specIsolee } from '../data/schemas/catalogue/ids';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import {
@@ -110,7 +111,7 @@ export function effectiveSkillCharKey(
 ): CharKey {
   const { skill: ref, characteristic: explicit } = sujet;
   if (explicit) return caracteristiqueSubstituee(c.traits, explicit, cat);
-  const sk = ref ? c.skills.find((s) => refCouvre(ref, s)) : undefined;
+  const sk = ref ? c.skills.find((s) => competenceCouverte(ref, s, cat)) : undefined;
   let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat, c.species) : undefined) ?? fallback;
   if (ref) ck = altCharKey(c, ref.id, ck, cat);
   return caracteristiqueSubstituee(c.traits, ck, cat);
@@ -137,7 +138,7 @@ function niveauAuTest(c: Combatant, sujet: SujetDuJet, contexte: Parameters<type
 export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat: Catalogue = catalogueDuProcessus()): { skill: RefDesignee; passif: PassiveMod } | undefined {
   const { skill, characteristic, psych } = sujet;
   const offertes = passiveMods(c, cat).flatMap((passif) => (passif.op.op === 'competenceALaPlace' && hasSkillAdvance(c, passif.op.skill, cat)
-    && passif.op.tests.some((x) => (x.psych === undefined || x.psych.id === psych) && (x.skill ? !!skill && refCouvre(x.skill, skill) : !skill && x.characteristic === characteristic))
+    && passif.op.tests.some((x) => (x.psych === undefined || x.psych.id === psych) && (x.skill ? !!skill && competenceCouverte(x.skill, skill, cat) : !skill && x.characteristic === characteristic))
     ? [{ skill: passif.op.skill, passif }] : []));
   if (!offertes.length) return undefined;
   const contexte = contexteDuNiveau(c, sujet, undefined, cat);
@@ -316,8 +317,8 @@ export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —
  *  ex. Projectiles (Poudre noire)) ? Par id STABLE. Sert aux modulateurs (ex. `easierIf`). */
-export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee): boolean {
-  return c.skills.some((s) => refCouvre(ref, s));
+export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return c.skills.some((s) => competenceCouverte(ref, s, cat));
 }
 
 /** Le personnage peut-il user de la Compétence : il la tient en propre (`tientEnPropre`), ou en emploie une autre à sa place
@@ -329,27 +330,29 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
 /** Le personnage POSSÈDE-t-il la Compétence (Base = toujours ; Avancée = au moins une Augmentation) ?
  *  LDB 09 l.25, LDB 09 l.30. `spec` cible une spécialisation précise (sinon la première instance de l'id,
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
- *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571. Une op `competenceDeBase` la rend de Base au
+ *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571 ; une Spécialisation isolée (`specIsolee`) ne s'ouvre
+ *  que par ses propres Augmentations et n'ouvre aucune sœur : DPG 21 l.31-33. Une op `competenceDeBase` la rend de Base au
  *  porteur : Lustria 86 l.82 ; CRB 115 l.11, l.280. Une Spécialisation de `specsDeBase` est de Base pour tous : LDB 09 l.312. */
 function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
-  const inst = c.skills?.find((s) => refCouvre(ref, s));
-  const aPart = (spec: string | undefined) => !!sd.specs?.find((x) => x.id === spec)?.aPart;
-  const soeurAugmentee = sd.specsSoeursDeBase === true && !aPart(ref.spec) && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0 && !aPart(s.spec));
-  return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || (inst?.advances ?? 0) > 0 || soeurAugmentee || competencesDeBase(c, ref, cat).length > 0;
+  const augmentee = (c.skills?.find((s) => competenceCouverte(ref, s, cat))?.advances ?? 0) > 0;
+  if (augmentee || competencesDeBase(c, ref, cat).length > 0) return true;
+  if (specIsolee(ref.id, ref.spec, cat)) return false;
+  const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => competenceCouverte({ id: ref.id }, s, cat) && (s.advances ?? 0) > 0);
+  return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || soeurAugmentee;
 }
 
 /** Les ops `competenceDeBase` du porteur, Trait ou effet, qui lui donnent la Compétence `ref`. Lustria 86 l.82 ;
  *  CRB 115 l.33, l.280, l.288 */
 export function competencesDeBase(c: Combatant, ref: RefDesignee, cat: Catalogue): Extract<GameOp, { op: 'competenceDeBase' }>[] {
-  return passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === 'competenceDeBase' && (refCouvre(op.skill, ref) || refCouvre(ref, op.skill)) ? [op] : []));
+  return passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === 'competenceDeBase' && (competenceCouverte(op.skill, ref, cat) || competenceCouverte(ref, op.skill, cat)) ? [op] : []));
 }
 
 /** Les Augmentations de `c` dans la Compétence `ref` : celles de la première instance qu'il porte, sinon les plus hautes que
  *  lui donne une op `competenceDeBase`. LDB 09 l.17 ; CRB 115 l.33, l.182 */
 export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue): number {
-  const inst = c.skills.find((s) => refCouvre(ref, s));
+  const inst = c.skills.find((s) => competenceCouverte(ref, s, cat));
   return inst ? inst.advances : Math.max(0, ...competencesDeBase(c, ref, cat).map((o) => o.augmentations ?? 0));
 }
 
@@ -376,7 +379,7 @@ export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): RefusNonTenta
 /** Le personnage a-t-il au moins `min` Augmentations, une par défaut, dans `ref` (spécialisation ciblée si `spec`) ?
  *  Prédicat d'éligibilité au SOUTIEN — LDB 12 l.195. Plus strict que `actorHasSkill` (simple présence). */
 export function hasSkillAdvance(c: Combatant, ref: RefDesignee, cat: Catalogue, min = 1): boolean {
-  return c.skills.some((s) => refCouvre(ref, s) && (s.advances ?? 0) >= min) || augmentationsDe(c, ref, cat) >= min;
+  return c.skills.some((s) => competenceCouverte(ref, s, cat) && (s.advances ?? 0) >= min) || augmentationsDe(c, ref, cat) >= min;
 }
 
 /** La Psychologie de `tester` à `aucunTestSocialEnvers` dont la Cible vise la source `envers` : il ne mène ni ne soutient

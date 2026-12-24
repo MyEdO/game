@@ -222,7 +222,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'bourseSousPlancher': return { plancher: formatMoney(r.plancher) };
     case 'venteAuLieuDAchat': case 'venteSansAcheteur':
       return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat), jour: formatJourImperial(r.jour * MINUTES_PER_DAY, cat) };
-    case 'bradageRefuse': case 'dumpRefused': case 'cargaisonIllicite': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
+    case 'bradageRefuse': case 'dumpRefused': case 'carburantHorsVente': case 'cargaisonIllicite': return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat) };
     case 'vivreHorsVente': return { vivre: refLabel('trappings', r.vivre, undefined, cat) };
     case 'upgradeIsTrait': case 'upgradeNoPrice': case 'upgradeEmbedded': case 'upgradeNeedsShipyard':
       return { amelioration: refLabel('navalTraits', r.amelioration, undefined, cat) };

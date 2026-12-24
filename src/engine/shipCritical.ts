@@ -144,15 +144,16 @@ export function voileImproviseeDuNavire(cles: readonly string[] | undefined, cat
 /** Ce que les Critiques d'un navire retirent à une propulsion ; `arret` : le nom de la première avarie qui l'arrête. */
 interface AvarieDePropulsion { bloque: boolean; arret: string | null; mMod: number; facteur: number; facteurDeVitesse: number }
 
-/** L'avarie de `propulsion` sous les Critiques `cles` : ceux qui frappent une de ses Localisations.
+/** Ceux des Critiques `cles` qui frappent une Localisation de `propulsion`. */
+const critiquesDeLaPropulsion = (propulsion: PropulsionDuNavire['propulsion'], cles: readonly string[] | undefined, cat: Catalogue): string[] =>
+  (cles ?? []).filter((cle) => propulsion.localisations.some((l) => l === entreeDuCritiqueDeNavire(cle, cat).localisation));
+
+/** L'avarie de `propulsion` sous les Critiques `cles` (`critiquesDeLaPropulsion`).
  *  MDG 13 l.710-718, l.751-756 */
 export function avarieDeLaPropulsion(
   propulsion: PropulsionDuNavire['propulsion'], cles: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): AvarieDePropulsion {
-  const siennes = (cles ?? []).filter((cle) => {
-    const { localisation } = entreeDuCritiqueDeNavire(cle, cat);
-    return propulsion.localisations.some((l) => l === localisation);
-  });
+  const siennes = critiquesDeLaPropulsion(propulsion, cles, cat);
   let mMod = 0;
   let facteur = 1;
   let arret: string | null = null;

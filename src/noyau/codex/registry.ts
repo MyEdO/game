@@ -51,6 +51,7 @@ import {
 import { file as fichierDisponibilite } from '../../data/schemas/defs/disponibilite';
 import { file as fichierRecolte } from '../../data/schemas/defs/recolte';
 import { file as fichierTailles } from '../../data/schemas/defs/sizes';
+import { file as fichierNavigationAerienne } from '../../data/schemas/defs/air-navigation';
 import { file as fichierNavigationFluviale } from '../../data/schemas/defs/river-navigation';
 import { file as fichierEmpoignade } from '../../data/schemas/defs/grapple';
 import { file as fichierEnjeux } from '../../data/schemas/defs/stakes';
@@ -138,6 +139,7 @@ import * as vents from '../../data/schemas/defs/vents-tourbillonnants';
 import * as surincantation from '../../data/schemas/defs/surincantation';
 import { file as fichierEvenementsMaritimes } from '../../data/schemas/defs/sea-events';
 import { isEchangeable } from '../../engine/cargo';
+import type { EffetDuVentEnVol } from '../../engine/airNavigation';
 import type { RiverWindEffect } from '../../engine/riverNavigation';
 import type { Formula } from '../../engine/ops';
 import { libelleDesPAIgnores } from '../../engine/armourBypass';
@@ -1676,6 +1678,42 @@ const CODEX_SPECS = {
     },
   },
 
+  airNavigation: {
+    label: 'codex.fiche.navigationAerienne', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'EER 014',
+    build: (_bibliotheque, cat) => {
+      const n = cat[fichierNavigationAerienne];
+      const fleuve = cat[fichierNavigationFluviale];
+      if (!n || !fleuve) return [];
+      const effet = (e: EffetDuVentEnVol): string => [
+        ...(e.pourcentage != null ? [tr('codex.riviere.vitesse', { pct: avecSigne(e.pourcentage) })] : []),
+        ...(e.louvoyage ? [tr('codex.air.louvoyer')] : []),
+        ...(e.tempete ? [tr('codex.air.tempete')] : []),
+      ].join(' · ') || '—';
+      const difficulte = (d: Difficulty) => libelleDeDifficulte(d, coeurDeLaPartie(cat));
+      return [{
+        id: 'airNavigation', label: tr('codex.fiche.navigationAerienne'), source: src(n.source, cat),
+        meta: facts(
+          fact(tr('codex.fiche.difficulteDeLouvoyer'), difficulte(n.louvoyage.difficulty)),
+          fact(tr('codex.air.decollageEtAtterrissage'), difficulte(n.decollageEtAtterrissage.difficulty)),
+          fact(tr('codex.air.tenirLAir'), difficulte(n.tenirLAir.difficulty)),
+          fact(tr('codex.air.guet'), difficulte(n.guet.difficulty)),
+        ),
+        sections: sections(
+          {
+            title: tr('codex.fiche.effetDuVentForceDirection'), layout: 'list',
+            rows: fleuve.windForces.entries.flatMap((f) => fleuve.windDirections.entries.map((d) => ({
+              t: 'kv', k: `${f.label} · ${d.label}`, v: effet(n.effets[f.id]?.[d.id] ?? {}),
+            } as CodexRow))),
+          },
+          {
+            title: tr('codex.fiche.surchargeDeLaCale'), layout: 'list',
+            rows: n.surcharge.paliers.map((p) => ({ t: 'kv', k: `≥ ${p.pctDepuis} %`, v: tr('codex.fiche.palierDeSurcharge', { label: p.label, mMod: avecSigne(p.mMod), drDeManoeuvre: avecSigne(p.drDeManoeuvre) }) } as CodexRow)),
+          },
+        ),
+      }];
+    },
+  },
+
   grapple: {
     label: 'codex.fiche.empoignadeMecanique', group: 'tables', sourceRef: 'LDB 14',
     build: (_bibliotheque, cat) => {
@@ -2951,7 +2989,21 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
         fact(tr('codex.fiche.endurance'), v.hull?.char.endurance), fact(tr('codex.fiche.blessures'), v.hull?.char.B),
         fact(tr('codex.fiche.effetDuCoupCritique'), v.hull?.critique && refLabelAuCatalogue('etats', v.hull.critique, undefined, cat)),
+        // EER 014 l.7
+        fact(tr('codex.vehicule.savoirDuPilote'), v.ship?.savoirDuPilote && tr('codex.vehicule.sansSavoir', {
+          dr: avecSigne(v.ship.savoirDuPilote.dr), competence: refLabelAuCatalogue('skills', v.ship.savoirDuPilote.competence, undefined, cat),
+        })),
       ),
+      // EER 014 l.43 ; DPG 29 l.52, l.66
+      sections: sections({
+        title: tr('codex.vehicule.carburant'), layout: 'list',
+        rows: (v.propulsions ?? []).flatMap(({ propulsion, carburant }) => (carburant ? [{
+          t: 'kv', k: refLabelAuCatalogue('propulsions', propulsion, undefined, cat),
+          v: carburant.cargaison
+            ? tr('codex.vehicule.cargaisonBrulee', { enc: carburant.cargaison.enc, cargaison: refLabelAuCatalogue('cargoes', carburant.cargaison.cargaison, undefined, cat), heures: carburant.heures })
+            : tr('codex.vehicule.reservoir', { heures: carburant.heures }),
+        } as CodexRow] : [])),
+      }),
     }, cat)),
   },
   celestialHouses: {

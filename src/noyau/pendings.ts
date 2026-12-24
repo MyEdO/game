@@ -2940,7 +2940,8 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  'riverExposure' (MSRC 16 : le dé d'Exposition hydrique de
    *  la descente fluviale et ses Tests, puis les Tests de Contraction, joués APRÈS le jour, avant la halte — la
    *  clôture enchaîne `continueRiverDayAfterExposure`, `riverVoyageFlow.ts`, pour DIFFÉRER la halte de nuit le
-   *  temps de ces Tests, cf. #344). 'upkeep' (entretien quotidien d'une AVANCE D'HORLOGE hors repos/voyage
+   *  temps de ces Tests, cf. #344) ; 'airHealth' : les Tests de santé d'un jour de vol, avant sa halte
+   *  (`continueAirDayAfterHealth`, `airVoyageFlow.ts`). 'upkeep' (entretien quotidien d'une AVANCE D'HORLOGE hors repos/voyage
    *  — Faim/Soif/maladie/convalescence/dessoûlage différés ; clôture sans suite propre, `dispatchCascadeDone`
    *  n'a qu'à vérifier l'anéantissement). 'interlude' (#942 L7 : les d100 d'Événement « Entre deux
    *  aventures » restés à poser, un par héros, puis le dénouement de GROUPE des bourses en étape
@@ -2951,7 +2952,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  reprendre une éventuelle séquence parquée) ;
    *  'seaHealth' : Contraction avant le pas d'horloge en mer, puis entretien avant le pas rapide suivant
    *  (`continuerLeTempsEnMer`). */
-  purpose: 'night' | 'travelDay' | 'test' | 'combat' | 'sequence' | 'seaScorbut' | 'seaExposure' | 'seaExhaustion' | 'seaHealth' | 'seaActivities' | 'riverExposure' | 'upkeep' | 'interlude' | 'affichage';
+  purpose: 'night' | 'travelDay' | 'test' | 'combat' | 'sequence' | 'seaScorbut' | 'seaExposure' | 'seaExhaustion' | 'seaHealth' | 'seaActivities' | 'riverExposure' | 'airHealth' | 'upkeep' | 'interlude' | 'affichage';
   /** HALTE de voyage : la finalisation REPREND la route (continueTravelAfterNight). */
   travelHalt?: boolean;
   /** Reprend le passage au combattant suivant à la clôture des Tests de fin de Tour. */

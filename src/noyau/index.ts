@@ -892,7 +892,11 @@ export { marchandEnVue, renvoiDeLArticle, type MarchandEnVue } from './marchandE
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
-export { escaleEnVue, type CompositionAQuai } from './escaleEnVue';
+export {
+  avitaillementEnVue,
+  escaleEnVue,
+  type CompositionAQuai,
+} from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
 export { libreAuTerme } from './justiceFlow';
 export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';

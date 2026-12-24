@@ -178,6 +178,7 @@ import type * as characteristicsDef from './schemas/defs/characteristics';
 import type * as seaWeatherDef from './schemas/defs/sea-weather';
 import type * as shipConstructionDef from './schemas/defs/ship-construction';
 import type * as riverNavigationDef from './schemas/defs/river-navigation';
+import type * as airNavigationDef from './schemas/defs/air-navigation';
 import type * as axesDef from './schemas/defs/axes';
 import type * as calendarMonthsDef from './schemas/defs/calendarMonths';
 import type * as calendarIntercalaryDef from './schemas/defs/calendarIntercalary';
@@ -348,6 +349,7 @@ import steamBreakdownJson from './steam-breakdown.json';
 import seaWeatherJson from './sea-weather.json';
 import shipConstructionJson from './ship-construction.json';
 import riverNavigationJson from './river-navigation.json';
+import airNavigationJson from './air-navigation.json';
 import seaCargoJson from './sea-cargo.json';
 import crewMoraleJson from './crew-morale.json';
 import landCargoJson from './land-cargo.json';
@@ -979,6 +981,8 @@ export const STEAM_BREAKDOWNS: SteamBreakdownEntry[] = rangeesDe<typeof steamBre
 
 /** MSRC 07 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);
+/** EER 014 l.7-45 */
+export const airNavigation = datasetDe<typeof airNavigationDef>(airNavigationJson);
 
 /** Règles de négoce (#3433) : MDG 15 maritime, MSRC 13 terrestre — lues par `engine/seaVoyage.ts`,
  *  `engine/landCargo.ts` et `engine/cargo.ts`. */

@@ -11,7 +11,7 @@ import { decisionDuGroupe, PAYSAGE_DU_SOIR } from './decision';
 import { decorDeLArrivee, type Enceinte } from './decorDeLArrivee';
 import { decorDuMarche } from './decorDuMarche';
 import { ditDuHeros, partsDesBourses } from './commerce';
-import { dessinDuTrajet, VIGNETTES, type EauDuTrajet } from './dessinsDuTrajet';
+import { dessinDuTrajet, VIGNETTES } from './dessinsDuTrajet';
 import { CADRES, auxPlaces, colonneAuxPlaces, ecran, fenetreAuRole, place } from './ecran';
 import { bouton, dessinerLesElements, gesteDuBouton, texteSurvole, type DessinsDeLHote } from './elements';
 import { choixDe, courantDe, de, estUneQuestion, estUnGeste, fenetreDuTest, fenetreHorsDuCombat, ligneDe, texteDe, textesDe, testeursDe } from './epreuve';
@@ -76,7 +76,7 @@ export function recitDeLaJournee(corps: Corps, avis = ''): string {
   const lignes = de(corps, 'ligne');
   const textes = lignes.filter((l) => /^evenement\/\d+\/texte$/.test(l.id));
   const dernier = textes[textes.length - 1];
-  const temps = lignes.filter((l) => l.id === 'mer/temps' || l.id.startsWith('fleuve/'));
+  const temps = lignes.filter((l) => l.id === 'mer/temps' || l.id.startsWith('fleuve/') || l.id.startsWith('air/'));
   const [sur, dits] = dernier ? [ligneDe(corps, dernier.id.replace(/\/texte$/, '')), [dernier]] : [undefined, temps];
   return recitDeLaScene({ sur: sur?.evenement?.titre ?? sur?.texte ?? MOTS.journee, textes: dits.map((l) => l.texte), avis });
 }
@@ -84,18 +84,15 @@ export function recitDeLaJournee(corps: Corps, avis = ''): string {
 /** Les points de la frise du trajet (`voyage/frise`), chacun sa part de la route. */
 const friseDe = (corps: Corps) => de(corps, 'plan').find((e) => e.id === 'voyage/frise');
 const pointsDe = (corps: Corps) => friseDe(corps)?.points ?? [];
-/** L'eau du trajet, par le relief de son paysage. */
-export const eauDe = (corps: Corps): EauDuTrajet => {
-  const couches = de(corps, 'paysage').find((e) => e.id === 'scene/paysage')?.paysage ?? [];
-  return couches.includes('relief-mer') ? 'mer' : couches.includes('relief-fleuve') ? 'fleuve-voie' : 'fleuve';
-};
+/** La procédure de la voie du trajet, que dit son paysage. */
+export const voieDe = (corps: Corps) => de(corps, 'paysage').find((e) => e.id === 'scene/paysage')?.voie;
 
 /** La carte du trajet à l'encre, sous le titre de sa route. */
 export function carteDuTrajet(corps: Corps): string {
   const points = pointsDe(corps), nomme = (id: string) => points.find((p) => p.id === id);
   const [depart, arrivee, ici] = [nomme('depart'), nomme('arrivee'), nomme('ici')];
   if (!depart || !arrivee) return '';
-  return cadre(dessinDuTrajet({ de: depart.nom, vers: arrivee.nom, part: ici?.x ?? 0, eau: eauDe(corps) }),
+  return cadre(dessinDuTrajet({ de: depart.nom, vers: arrivee.nom, part: ici?.x ?? 0, voie: voieDe(corps) ?? 'route' }),
     { fond: 'parchemin', ruban: esc(texteDe(corps, 'voyage/titre')), attrs: `id="trajet" data-piece="vignette" ${place(CADRES.vignette)}` });
 }
 
@@ -148,7 +145,7 @@ const cadenceDuVoyage = (c: Choix): string => `<div class="cadence"><span class=
   plaque(esc(v.libelle), `${gesteDuBouton(v)} aria-pressed="${v.presse}"`, { armee: v.presse, fermee: v.refus !== null, titre: esc(v.refus ?? ''), taille: 'petite' })).join('')}</div></div>`;
 
 /** Les ids que l'écran place ailleurs qu'à la suite du texte. */
-const PLACES_AILLEURS = ['scene/', 'voyage/', 'evenement/', 'bord/', 'mer/temps', 'fleuve/', 'vignette/', 'relache/', 'cascade/enjeu', 'conseil/solde', 'recit/issue', 'recit/route', 'recit/duree', 'sorte', 'consequence/', 'poursuite/', 'heros/'];
+const PLACES_AILLEURS = ['scene/', 'voyage/', 'evenement/', 'bord/', 'mer/temps', 'fleuve/', 'air/', 'vignette/', 'relache/', 'cascade/enjeu', 'conseil/solde', 'recit/issue', 'recit/route', 'recit/duree', 'sorte', 'consequence/', 'poursuite/', 'heros/'];
 /** Ce que le corps dit sans place à lui. */
 const resteDuCorps = (corps: Corps): Element[] => corps.filter((e) => e.type !== 'jet' && !PLACES_AILLEURS.some((p) => (p.endsWith('/') ? e.id.startsWith(p) : e.id === p)));
 
@@ -278,10 +275,10 @@ export function trajet(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', pos
   const aFaire = dessinerLesElements(gestes.filter((e) => !aChoisirAuCorps.includes(e)), d);
   const panneau = !arret && (etat || cadence || aFaire);
   const role = carte ? 'colonne-droite-basse' : 'colonne-droite';
-  const mer = course ? course.id === 'poursuite/mer' : eauDe(corps) === 'mer' || eauDe(corps) !== 'fleuve-voie' && corps.some((e) => e.id === 'bord/navire' || e.id === 'relache/port' || e.id.startsWith('conseil/'));
-  const couches = de(corps, 'paysage').find((e) => e.id === 'scene/paysage')?.paysage ?? FOND_SANS_SCENE[mer ? 'mer' : 'terre'];
+  const voie = voieDe(corps) ?? ((course ? course.id === 'poursuite/mer' : corps.some((e) => e.id === 'bord/navire' || e.id === 'relache/port' || e.id.startsWith('conseil/'))) ? 'mer' : 'route');
+  const couches = de(corps, 'paysage').find((e) => e.id === 'scene/paysage')?.paysage ?? FOND_SANS_SCENE[voie === 'mer' ? 'mer' : 'terre'];
   const fond = couches.filter((c) => !c.startsWith('equipage-pied') && !c.startsWith('lanterne-pied'));
-  return `<div class="trajet" data-voie="${mer ? 'mer' : eauDe(corps) === 'fleuve-voie' ? 'fleuve' : 'terre'}"${arret ? ' data-arret' : ''}>${ecran({
+  return `<div class="trajet" data-voie="${voie === 'route' ? 'terre' : voie}"${arret ? ' data-arret' : ''}>${ecran({
     nom: textesDe(z['fenetre.titre']), classe: TRAJET.classe, decor: decor || d.paysage(fond),
     cadres: [
       tempsDuJour(z, d),
@@ -314,10 +311,10 @@ export function trajetDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string
     const depart = bouts.length === 2 ? bouts.find((p) => p.nom !== arrivee.nom) : undefined;
     const jours = de(corps, 'entite').filter((e) => e.id.startsWith('recit/jour/'));
     const par = (voie: string) => jours.some((j) => j.elements.some((e) => e.id.startsWith(voie)));
-    const eau = par('mer/') ? 'mer' : par('fleuve/') ? 'fleuve-voie' : 'fleuve';
+    const voie = (['mer', 'fleuve', 'air'] as const).find((v) => par(`${v}/`)) ?? 'route';
     return escale({ ...z, 'fenetre.corps': [...jours, ...corps.filter((e) => e.id === 'recit/suite')] }, d, {
-      avis, decor: eau === 'fleuve' ? decorDeLArrivee(arrivee.id.slice('arrivee/'.length) as Enceinte) : decorDuMarche(true),
-      ...(plan ? { carte: { dessin: depart ? dessinDuTrajet({ de: depart.nom, vers: arrivee.nom, part: 1, eau }) : dessinerLesElements([plan], d), ruban: 'Trajet parcouru' } } : {}),
+      avis, decor: voie === 'mer' || voie === 'fleuve' ? decorDuMarche(true) : decorDeLArrivee(arrivee.id.slice('arrivee/'.length) as Enceinte),
+      ...(plan ? { carte: { dessin: depart ? dessinDuTrajet({ de: depart.nom, vers: arrivee.nom, part: 1, voie }) : dessinerLesElements([plan], d), ruban: 'Trajet parcouru' } } : {}),
     });
   }
   const sequence = disposition.split('/')[0];

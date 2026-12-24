@@ -38,7 +38,7 @@ import type { Combatant } from '../engine/types';
 import { surLeDRDuJeteur } from './combat/triggeredTest';
 import { caracDuCombattant, type Referent } from '../engine/formule';
 import { profilNavalDe } from '../engine/coque';
-import { cargoBasePrice, cargoTotalEnc, spoilCargoByEnc, spoilCargoByPct, valeurDeLaCargaison } from '../engine/cargo';
+import { cargoBasePrice, cargoTotalEnc, spoilCargoByEnc, spoilCargoByPct, valeurDeLaCargaison, type CargoLot } from '../engine/cargo';
 import {
   meteosActives,
   modificateursActifs,
@@ -216,10 +216,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
       }
       const enc = Math.max(0, Math.round(quantite(o.enc)));
       if (!enc) return [];
-      const { cargoId, basePriceGold } = tombe(cargaisonTrouvee(get(), ctx.des), o.op);
-      const cale = [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), cargoId, enc, basePriceGold }];
-      set({ vessel: { ...vessel, cargo: cale } });
-      return faitsDeCargaison(get(), vessel.uid, [{ cargoId, enc }], cargoTotalEnc(cale), source);
+      return embarquerLaCargaison(get, set, { ...tombe(cargaisonTrouvee(get(), ctx.des), o.op), enc }, source);
     }
     case 'provisions':
       if (o.gateesPct !== undefined) return gaterLesProvisions(get, set, coque, o.gateesPct, source, cat);
@@ -418,6 +415,14 @@ export function ajouterDesRations(get: Get, set: Set, n: number, vivre: Id<'trap
   const provisions = embarquerDesVivres(vessel.provisions, vivre, n, get().gameTime);
   set({ vessel: { ...vessel, provisions } });
   return faitsDesVivres(garanti(navireVise(get()), vessel.uid, 'coque du navire de campagne').coque, vessel.provisions, provisions, source, get().catalogue);
+}
+
+/** Embarque le lot `lot` à la cale, son fait dit sous `source`. MDG 15 l.319-331 */
+export function embarquerLaCargaison(get: Get, set: Set, lot: Omit<CargoLot, 'uid'>, source: SourceDuFait | undefined): EntreeDuJournal[] {
+  const vessel = garanti(get().vessel, 'cargo', 'navire de campagne de la coque visée');
+  const cale = [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), ...lot }];
+  set({ vessel: { ...vessel, cargo: cale } });
+  return faitsDeCargaison(get(), vessel.uid, [{ cargoId: lot.cargoId, enc: lot.enc }], cargoTotalEnc(cale), source);
 }
 
 /** Embarque `n` tonneaux d'eau douce, leur fait dit sous `source`. MDG 15 l.155 ; MDG 14 l.242 */
