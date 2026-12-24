@@ -244,7 +244,8 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     ).toEqual([]);
     const positions = paires.filter((p) => p.bornes.every((b) => bornesOuvertes.has(b))).map((p) => p.site).sort();
     expect(positions, 'les positions qui composent `plageOuverteSchema` ont changé : chacune se nomme ici.').toEqual(POSITIONS_OUVERTES);
-    const positionsAdmises = new Set(positions);
+    // Le chemin d'une donnée ne nomme pas la branche d'union que porte celui du schéma.
+    const positionsAdmises = new Set(positions.map((p) => p.replace(/\|[^.[]*$/, '')));
     expect(
       [...new Set(M.bandesOuvertes.map((s) => `${s.doc}::${s.chemin}`))].filter((site) => !positionsAdmises.has(site)),
       'une bande OUVERTE est portée à une position qui ne compose pas `plageOuverteSchema`.',

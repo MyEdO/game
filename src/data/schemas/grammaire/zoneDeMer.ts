@@ -8,7 +8,7 @@ import { maisonSchema, plageOuverteSchema, sourceRefSchema, tirageSchema } from 
 
 const ADMISSION = { raison: 'une zone de mer : seule la navigation maritime la compose', ticket: 7494 };
 
-const repere = plageOuverteSchema.extend({ label: z.string().min(1), source: sourceRefSchema });
+const repere = { ...plageOuverteSchema.shape, label: z.string().min(1), source: sourceRefSchema };
 const META_DU_REPERE = {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
   label: { label: 'Libellé' },
@@ -39,11 +39,11 @@ const modificateurSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** SWC 02 l.63-67 */
 const repereSchema = z.discriminatedUnion('outcome', [
-  structureDuDomaine(nommerChamps(repere.extend({ outcome: z.literal('avance'), diviseur: z.number().min(1) }), { ...META_DU_REPERE, diviseur: { label: 'Diviseur du trajet restant' } }), ADMISSION),
-  structureDuDomaine(nommerChamps(repere.extend({ outcome: z.literal('traverse') }), META_DU_REPERE), ADMISSION),
-  structureDuDomaine(nommerChamps(repere.extend({ outcome: z.literal('attente'), heures: tirageSchema }), { ...META_DU_REPERE, heures: { label: 'Heures d’attente avant un nouveau Test' } }), ADMISSION),
-  structureDuDomaine(nommerChamps(repere.extend({ outcome: z.literal('derive'), milles: tirageSchema }), { ...META_DU_REPERE, milles: { label: 'Milles d’écart à la sortie de la zone' } }), ADMISSION),
-  structureDuDomaine(nommerChamps(repere.extend({ outcome: z.literal('demi-tour') }), META_DU_REPERE), ADMISSION),
+  structureDuDomaine(nommerChamps(z.strictObject({ ...repere, outcome: z.literal('avance'), diviseur: z.number().min(1) }), { ...META_DU_REPERE, diviseur: { label: 'Diviseur du trajet restant' } }), ADMISSION),
+  structureDuDomaine(nommerChamps(z.strictObject({ ...repere, outcome: z.literal('traverse') }), META_DU_REPERE), ADMISSION),
+  structureDuDomaine(nommerChamps(z.strictObject({ ...repere, outcome: z.literal('attente'), heures: tirageSchema }), { ...META_DU_REPERE, heures: { label: 'Heures d’attente avant un nouveau Test' } }), ADMISSION),
+  structureDuDomaine(nommerChamps(z.strictObject({ ...repere, outcome: z.literal('derive'), milles: tirageSchema }), { ...META_DU_REPERE, milles: { label: 'Milles d’écart à la sortie de la zone' } }), ADMISSION),
+  structureDuDomaine(nommerChamps(z.strictObject({ ...repere, outcome: z.literal('demi-tour') }), META_DU_REPERE), ADMISSION),
 ]);
 
 /** Une zone de mer à sa propre table de Repères. SWC 02 l.35-67 */
