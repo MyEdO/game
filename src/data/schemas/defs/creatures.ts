@@ -9,7 +9,6 @@ import { document, exigerLesProvenances } from '../grammaire/document';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
   availabilitySchema,
-  baremeDEmbaucheSchema,
   harvestDangerSchema,
   harvestRaritySchema,
   entityAppearanceSchema,
@@ -18,6 +17,7 @@ import {
   profilChiffreSchema,
 } from '../grammaire/valeurs';
 import {
+  embaucheSchema,
   lireLaCapaciteDuTrait,
   optionalSwapSchema,
   possessionDeCreatureSchema,
@@ -112,8 +112,8 @@ const champs = {
       jeune: venteDeJeuneSchema.optional(),
       dresse: refs('trait').optional(),
     }), { price: { label: "prix" }, availability: { label: "disponibilité" }, jeune: { label: "vendue jeune" }, dresse: { label: "déjà dressée à la vente" } }).optional(),
-    /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302). */
-    embauche: baremeDEmbaucheSchema.optional(),
+    /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302 ; francs-tireurs, MyEdO/game#5215). */
+    embauche: embaucheSchema.optional(),
     /** LDB 85 l.112 */
     competenceDuCavalier: refOuSpec('skill').optional(),
     specialisationDeDressage: specialisationDeDressageSchema.optional(),

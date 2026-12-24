@@ -7,6 +7,9 @@
  * `deroute-seuil-premier-test`, `deroute-difficulte`, `deroute-seuil-fuite` ; sa coque au contact d'une coque adverse,
  * la bande est à l'abordage. MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 13 l.19 ; LDB 75 l.7
  */
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { francTireur } from '../engine/gages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { horsDeCombatParMortSubite, isOutOfAction, partiDebout, sortirDeLaRencontre } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
@@ -74,10 +77,13 @@ function releverLAbordage(get: Get, battle: BattleState): void {
 const etapeEnAttente = (s: Jeu, camp: Camp): boolean =>
   [s.pendingCascade, ...s.suspendedCascades].some((c) => c?.participants.slice(c.cursor).some((e) => e.kind === DEROUTE && e.meta?.bande === camp));
 
-/** Le chef de la bande parmi ses membres debout : le meneur pour le groupe, sinon le premier au meilleur Commandement. */
-export function chefDe(s: Jeu, camp: Camp, aptes: Combatant[]): Combatant | undefined {
+/** Le chef de la bande parmi ses membres debout, un franc-tireur seulement s'ils le sont tous (`francTireur`) : le meneur pour
+ *  le groupe, sinon le premier au meilleur Commandement. MyEdO/game#5215 */
+export function chefDe(s: Jeu & Partial<CatalogueDeLaPartie>, camp: Camp, aptes: Combatant[]): Combatant | undefined {
   const meneur = camp === 'groupe' ? meneurDuMonde(s) : undefined;
-  return aptes.find((c) => c.id === meneur?.id) ?? testeurDOffice({ membres: aptes, sansSoutien: true }, COMMANDEMENT, 'chef')?.actor;
+  const siens = aptes.filter((c) => !francTireur(c, catalogueDu(s)));
+  const membres = siens.length ? siens : aptes;
+  return membres.find((c) => c.id === meneur?.id) ?? testeurDOffice({ membres, sansSoutien: true }, COMMANDEMENT, 'chef')?.actor;
 }
 
 /** Chaque membre encore debout la quitte en fuyant, sauf l'immunisé à la Psychologie ; rend les faits du journal.

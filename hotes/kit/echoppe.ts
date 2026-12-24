@@ -56,6 +56,7 @@ export function echoppe(z: Zones, d: DessinsDeLHote, { choisi = '', avis = '', d
   const panier = groupes.find((e) => e.id === 'panier');
   const achats = panier ? articles(panier).filter((b) => b.id !== 'payer') : [];
   const payer = panier?.elements.find((e) => e.id === 'payer');
+  const cours = corps.flatMap((e) => (e.type === 'ligne' && e.id.startsWith('cours/') ? [glose({ texte: esc(e.texte) })] : [])).join('');
   const vendre = corps.find((e) => e.id === 'vendre');
   const lot = porteurs.flatMap(articles).filter((b) => b.presse);
   const reglages = z['fenetre.reglages'] ?? [];
@@ -78,6 +79,7 @@ export function echoppe(z: Zones, d: DessinsDeLHote, { choisi = '', avis = '', d
     + (services.length ? rubrique({ texte: 'Négocier' }) + services.map((e) => choisir(e.id, nomDuService(e))).join('') : '');
   const centre = service ? dessinerLesElements([service], d)
     : sujet ? titre({ texte: esc(sujet.nom) })
+      + (vente ? cours : '')
       + (articles(sujet).map((b) => article(b, d, vente ? 'vente' : 'achat')).join('')
         || glose({ texte: 'Aucun objet à proposer.', variante: 'vide' }))
       : glose({ texte: 'Aucun article disponible.', variante: 'vide' });

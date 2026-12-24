@@ -55,6 +55,7 @@ import {
   weaponSchema,
   type QualiteDObjetRef,
   gibierSchema,
+  valeurDeReventeSchema,
 } from '../grammaire/reference';
 import {
   affinerAvecCatalogues,
@@ -335,7 +336,7 @@ const doc = document(
     /** LDB 63 l.97 ; #4208 */
     remplace: refs('weaponGroup', { sousListe: 'armour' }).optional(),
     /** Lustria 85 l.7, l.15-21 */
-    valeurDeRevente: z.literal(true).optional(),
+    valeurDeRevente: valeurDeReventeSchema.optional(),
     /** Lustria 85 l.23-51 */
     consequences: refs('regle', { min: 1 }).optional(),
     /** VDM 12 l.147 ; MSRC 04 l.17, l.30-51 ; DSLF 124 l.30-39 */

@@ -319,7 +319,7 @@ describe('#3059 — Activités en mer : valider la semaine est une décision du 
 
   it('plafond de planque : la bourse du héros (7 CO)', () => {
     const hero = withBourseMoney(tousLesHerosDeScenario(idsDeTest)[0], { gold: 7, silver: 0, brass: 0 }, idsDeTest);
-    expect(plafondDePlanque({ party: [hero], pendingSeaActivities: null }, hero)).toBe(7);
+    expect(plafondDePlanque({ ...etatInitialDuJeu(), party: [hero] }, hero)).toBe(7);
   });
 });
 

@@ -374,18 +374,18 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     }
   }, 120_000);
 
-  it('sous la fouille du vainqueur, la garde combattue n’est pas une issue du tour : une seule victoire, une seule visite (MyEdO/game#5274)', () => {
-    const jeu = jeuAccompagne({ ...REGLAGE, fouille: 'apresVictoire' });
+  it('sous la fouille d’après bataille, la garde combattue n’est pas une issue du tour : une seule issue, une visite par camp (MyEdO/game#5274)', () => {
+    const jeu = jeuAccompagne({ ...REGLAGE, fouille: { vainqueur: 10 } });
     const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), jeu, {}, { scenes: [ruinesATenir()] });
     try {
       const c = defricheurs(o);
       jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: c }, vers: { lieu: { id: RUINES } } } as GameOp);
-      poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, 'explorateurs');
+      const l = poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, 'explorateurs');
       resoudreLeTour(o);
       const { numero, rencontres: [r] } = o.partie.etat().tourDeCampagne!;
       const rapport = rapportDeLaRencontre(o.partie.etat(), 'camps' in r && r.camps[0].includes(c) ? 'victoire' : 'defaite');
       expect(o.partie.rendreLaRencontre({ ...rapport, journal: [] }).issue).toBe('appliquee');
-      expect(o.partie.etat().tourDeCampagne!.rencontres.map((x) => 'visite' in x && x.visite), 'prémisse : la visite du vainqueur').toEqual([c]);
+      expect(o.partie.etat().tourDeCampagne!.rencontres.map((x) => 'visite' in x && x.visite), 'prémisse : la visite du vainqueur, puis celle du vaincu').toEqual([c, l]);
       const { derivee } = enScene(o, (d) => {
         const entree = envoyerAuSiege(d, 'entrerAuSite');
         expect(entree.issue).toBe('appliquee');

@@ -8,7 +8,7 @@
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDu } from '../engine/catalogueDu';
 import { semainesCompletes } from '../engine/clock';
-import { gagesHebdo } from '../engine/gages';
+import { contratDe, francTireur } from '../engine/gages';
 import { actorStatus } from '../engine/social';
 import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -18,6 +18,7 @@ import { t } from '../i18n';
 import { faitsDuMouvement, payerUnHerosDeLaCompagnie } from './bourseFlow';
 import { compagnieDeLaPlace, herosPlaces, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import type { CombatHook } from './combatHooks';
+import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
@@ -37,13 +38,18 @@ const vivantsAGages = (heros: readonly Combatant[]): Combatant[] => heros.filter
  *  LDB 75 l.5 */
 export function gagesDuGroupe(s: Parameters<typeof membresDeLaCompagnieDuGroupe>[0] & Partial<CatalogueDeLaPartie>): Money {
   const cat = catalogueDu(s);
-  return fromBrass(vivantsAGages(membresDeLaCompagnieDuGroupe(s)).reduce((somme, h) => somme + toBrass(gagesHebdo(actorStatus(h, cat), cat)), 0));
+  return fromBrass(vivantsAGages(membresDeLaCompagnieDuGroupe(s)).reduce((somme, h) => somme + toBrass(contratDe(h, actorStatus(h, cat), cat).semaine), 0));
 }
+
+/** Le franc-tireur `h` sans renouvellement (`FrancTireur`) est-il au terme de son service : sa compagnie s'est battue
+ *  depuis son engagement (fait `issue`, `engages`). PUR. MyEdO/game#5215 */
+const auTermeDeSonService = (s: Pick<JeuDuNoyau, 'faitsDuTour' | 'catalogue'>, h: Combatant): boolean =>
+  !!francTireur(h, s.catalogue)?.sansRenouvellement && s.faitsDuTour.some(({ fait }) => fait.genre === 'issue' && !!fait.engages?.some((e) => e.id === h.id));
 
 /** Règle les gages de chaque membre vivant à gages de chaque compagnie, pour les semaines franchies jusqu'au jour `jour`
  *  depuis la dernière payée, plus une semaine pour la semaine marquée dangereuse : sa compagnie les lui paie de la cotisation
  *  qui le paie (`payerUnHerosDeLaCompagnie`), chaque bourse débitée et la sienne créditée dites au journal, ou il part,
- *  impayé, sans succession. Le détaché impayé (`Combatant.gages`) ne part pas : il rentre à la compagnie d'où il est
+ *  impayé, sans succession, comme le franc-tireur au terme de son service (`auTermeDeSonService`). Le détaché impayé (`Combatant.gages`) ne part pas : il rentre à la compagnie d'où il est
  *  détaché (`transfererLeReserviste`), et si elle le refuse, il reste, ses semaines dues. Hors combat seulement : les
  *  semaines franchies en combat se règlent à l'entretien suivant. Rend les faits du journal.
  *  LDB 75 l.5, l.7 ; CRB 101 l.13 ; MyEdO/game#7018 (maison) */
@@ -56,8 +62,8 @@ export function reglerLesGages(get: Get, set: Set, jour: number): EntreeDuJourna
     const gages = place?.heros.gages;
     if (!place || !gages || place.heros.dead || semaine <= gages.payeeJusqua) continue;
     const semaines = semaine - gages.payeeJusqua + (gages.dangereuse ? 1 : 0);
-    const montant = fromBrass(toBrass(gagesHebdo(actorStatus(place.heros, get().catalogue), get().catalogue)) * semaines);
-    const debits = payerUnHerosDeLaCompagnie(get, set, compagnieDeLaPlace(get(), place), id, montant, 'gages');
+    const montant = fromBrass(toBrass(contratDe(place.heros, actorStatus(place.heros, get().catalogue), get().catalogue).semaine) * semaines);
+    const debits = auTermeDeSonService(get(), place.heros) ? null : payerUnHerosDeLaCompagnie(get, set, compagnieDeLaPlace(get(), place), id, montant, 'gages');
     if (!debits) {
       const origine = gages.detacheDe;
       if (origine === undefined) laisserPartirLeHeros(get, set, id);

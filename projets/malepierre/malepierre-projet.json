@@ -137628,6 +137628,190 @@
         "exclusif": true
        }
       ]
+     },
+     {
+      "id": "recherche",
+      "kind": {
+       "id": "place"
+      },
+      "label": "Le feu des colporteurs",
+      "offres": [
+       {
+        "id": "chercher-johann-le-surin",
+        "label": "Chercher Johann le Surin",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setFlag",
+            "flag": "recherche-a-brigandsburg"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 8,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "recherche-a-brigandsburg",
+              "value": false
+             }
+            }
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "ragot"
+            },
+            "difficulty": "difficile",
+            "label": "Trouver Johann",
+            "stake": {
+             "authored": "Johann le Surin, lanceur de couteaux et tueur à gages : dix semaines de ses gages en prime. L’échec coûte la journée, comme une recherche quand il sert déjà une bande."
+            }
+           },
+           "reussite": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "johann-le-surin",
+             "label": "Johann"
+            }
+           },
+           "echec": {
+            "kind": "sequence",
+            "etapes": []
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 1440
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "flag",
+           "expr": "!recherche-a-brigandsburg"
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "clan-eshin"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "culte-des-possedes"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "morts-vivants"
+            }
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Il refuse de servir votre faction, ou votre bande a déjà interrogé Brigandsburg cette semaine."
+        }
+       },
+       {
+        "id": "chercher-veskit",
+        "label": "Chercher Veskit",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setFlag",
+            "flag": "recherche-a-brigandsburg"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 8,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "recherche-a-brigandsburg",
+              "value": false
+             }
+            }
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "label": "Trouver Veskit",
+            "stake": {
+             "authored": "Veskit, exécuteur du clan Eshin : dix semaines de ses gages en prime. L’échec coûte la journée, comme une recherche quand il sert déjà une bande."
+            }
+           },
+           "reussite": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "veskit",
+             "label": "Veskit"
+            }
+           },
+           "echec": {
+            "kind": "sequence",
+            "etapes": []
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 1440
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "flag",
+           "expr": "!recherche-a-brigandsburg"
+          },
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "clan-eshin"
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Il ne sert que le clan Eshin, ou votre bande a déjà interrogé Brigandsburg cette semaine."
+        }
+       }
+      ]
      }
     ],
     "tenant": {
@@ -137675,6 +137859,199 @@
        "id": "apothicairerie"
       },
       "label": "L’herboristerie du Havre"
+     },
+     {
+      "id": "recherche",
+      "kind": {
+       "id": "place"
+      },
+      "label": "La veillée du Havre",
+      "offres": [
+       {
+        "id": "chercher-aenur",
+        "label": "Chercher Aenur, l’épée du crépuscule",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setFlag",
+            "flag": "recherche-au-havre"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 8,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "recherche-au-havre",
+              "value": false
+             }
+            }
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "label": "Trouver Aenur",
+            "stake": {
+             "authored": "Aenur, l’épée du crépuscule, une seule bataille : dix semaines de ses gages en prime. L’échec coûte la journée, comme une recherche quand il sert déjà une bande."
+            }
+           },
+           "reussite": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "aenur",
+             "label": "Aenur"
+            }
+           },
+           "echec": {
+            "kind": "sequence",
+            "etapes": []
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 1440
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "flag",
+           "expr": "!recherche-au-havre"
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "clan-eshin"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "culte-des-possedes"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "morts-vivants"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "peaux-vertes"
+            }
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Il refuse de servir votre faction, ou votre bande a déjà interrogé le Havre cette semaine."
+        }
+       },
+       {
+        "id": "chercher-bertha-bestraufrung",
+        "label": "Chercher Bertha Bestraufrung",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setFlag",
+            "flag": "recherche-au-havre"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 8,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "recherche-au-havre",
+              "value": false
+             }
+            }
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "label": "Trouver Bertha",
+            "stake": {
+             "authored": "Bertha Bestraufrung, matriarche des Sœurs de Sigmar, sans prime. L’échec coûte la journée, comme une recherche quand elle sert déjà une bande."
+            }
+           },
+           "reussite": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "bertha-bestraufrung",
+             "label": "Bertha"
+            }
+           },
+           "echec": {
+            "kind": "sequence",
+            "etapes": []
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 1440
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "flag",
+           "expr": "!recherche-au-havre"
+          },
+          {
+           "kind": "factionDuGroupe",
+           "faction": {
+            "id": "soeurs-de-sigmar"
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Elle ne se bat qu’avec les Sœurs de Sigmar, ou votre bande a déjà interrogé le Havre cette semaine."
+        }
+       }
+      ]
      }
     ],
     "tenant": {

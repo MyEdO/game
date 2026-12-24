@@ -1266,7 +1266,7 @@ function recitDuVoyage(etat: Jeu, p: Projection): Element[] {
 /** L'échoppe ouverte (`Projection.marchand`) : la bourse du groupe ; chaque famille de l'étal en entité, chaque article en
  *  bouton qui en met une unité au panier, son prix au libellé, pressé quand le panier en tient ; le panier, chaque ligne
  *  en bouton qui en ôte une unité, et le paiement de son total ; chaque héros et ses possessions, les pareilles en un bouton qui en
- *  met une au lot ou l'en retire, leur nombre et le gain d'une au libellé ; puis la vente du lot. Chaque objet a l'aperçu de son entrée. */
+ *  met une au lot ou l'en retire, leur nombre et le gain d'une au libellé ; le cours du prochain exemplaire vendu ; puis la vente du lot. Chaque objet a l'aperçu de son entrée. */
 function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): Element[] {
   const m = p.marchand;
   if (!m) return [];
@@ -1292,6 +1292,7 @@ function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection):
       type: 'entite', id: `vente/${h.id}`, ton: 'neutre', nom: h.nom,
       elements: h.possessions.map((o) => ({ ...boutonDeGeste(o.uid, o.nombre > 1 ? t('ecran.echoppe.pareilles', { nom: o.nom, qty: o.nombre, prix: formatMoney(o.gain) }) : avecCout(o.nom, { prix: o.gain }), o.basculer, humanizeRefus(o.refus, cat), o.auLot), apercu: apercu(o.nom, o.objet) })),
     })),
+    ...m.vente.cours.map((c) => ligne(`cours/${c.marche}`, t('ecran.echoppe.cours', { objet: c.objet, part: c.part }))),
     boutonDeGeste('vendre', t('ecran.echoppe.vendre', { total: formatMoney(m.vente.total) }), m.vente.vendre.geste, humanizeRefus(m.vente.vendre.refus, cat)),
   ];
 }

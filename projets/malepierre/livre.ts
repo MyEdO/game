@@ -1,7 +1,7 @@
 /** LE LIVRE DU PROJET MALEPIERRE (MyEdO/game#5215) : ce que la campagne ajoute à la base et ce qu'elle en change, la
- *  table des ruines et ses fouilles, les factions, les plans des recrues et le prix de la malepierre, tout en donnée (`Livre`, `src/data/schemas/catalogue/composition.ts`). */
+ *  table des ruines et ses fouilles, les factions, les francs-tireurs, les plans des recrues et le prix de la malepierre, tout en donnée (`Livre`, `src/data/schemas/catalogue/composition.ts`). */
 import type { JeuOuvert } from '../../src/hote/partie';
-import type { Id } from '../../src/noyau';
+import { findCreatureById, type Id } from '../../src/noyau';
 
 /** Un éclat de malepierre ramassé, et l'Exposition de la main qui le prend. LDB 19 l.51 ; CRB 043 l.35 */
 const ECLAT = { op: 'giveTrapping', objet: { id: 'malepierre-brute' } } as const;
@@ -9,7 +9,7 @@ const EXPOSITION = { op: 'corruptionExposure', level: 'moderee', nature: 'physiq
 /** `n` dés à dix faces de pistoles d'argent. */
 const bourse = (n: number) => ({ op: 'money', montant: { brass: { times: { of: { dice: { n, sides: 10 } }, factor: 12 } } } }) as const;
 
-/** Chaque rangée de la table des ruines : ses bornes au dé de cent, son nom et sa phrase, et la fouille qui la solde, son
+/** Chaque rangée de la table des ruines : ses bornes au dé de cent, la dernière ouverte au modificateur du vainqueur, son nom et sa phrase, et la fouille qui la solde, son
  *  Test, ses gains et leur texte. Le gros lot est l'éclat (DSLF 027 l.58), les lots courants la bourse et le joyau (Lustria 85
  *  l.31). Valeur d'adaptation MyEdO/game#5215 */
 const RUINES = [
@@ -19,7 +19,7 @@ const RUINES = [
   ['cave-muree', 61, 75, 'Cave murée', 'On a muré cette porte de l’intérieur.', 'ouvrir-la-cave', 'Ouvrir la cave', { skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, [bourse(5), { op: 'giveTrapping', objet: { id: 'ration' }, count: 10 }], '5d10 pistoles d’argent et dix jours de vivres.'],
   ['maison-noble', 76, 90, 'Maison noble', 'Les tapisseries pourrissent, les bijoux non.', 'fouiller-la-maison-noble', 'Fouiller la maison noble', { skill: { id: 'perception' }, difficulty: 'intermediaire' }, [{ op: 'giveTrapping', objet: { id: 'joyau' } }], 'Un joyau de 3 couronnes d’or.'],
   ['lueur-verte', 91, 97, 'Lueur verte', 'Quelque chose luit sous les gravats.', 'ramasser-l-eclat', 'Ramasser l’éclat', undefined, [ECLAT, EXPOSITION], 'Un éclat de malepierre et une Exposition modérée à la Corruption.'],
-  ['filon', 98, 100, 'Filon', 'La rue entière luit sous la suie.', 'vider-le-filon', 'Vider le filon', undefined, [{ ...ECLAT, count: 3 }, EXPOSITION], 'Trois éclats de malepierre et une Exposition modérée à la Corruption.'],
+  ['filon', 98, null, 'Filon', 'La rue entière luit sous la suie.', 'vider-le-filon', 'Vider le filon', undefined, [{ ...ECLAT, count: 3 }, EXPOSITION], 'Trois éclats de malepierre et une Exposition modérée à la Corruption.'],
 ] as const;
 
 /** Le Test d'une fouille et la valeur d'un éclat, aux livres. Lustria 84 l.44 ; DSLF 027 l.58 */
@@ -99,12 +99,62 @@ const hostilesA = (id: string) => [...IDS_DES_BANDES, ...MENACES]
 /** Ce que la campagne pose à la faction d'une bande : ses races, son effectif et ses relations. */
 const deLaBande = ({ id, especes, effectifMax }: (typeof BANDES)[number]) => ({ especes: [...especes], effectifMax, relations: hostilesA(id) });
 
+/** `n` couronnes d'or. */
+const couronnes = (n: number) => ({ gold: n, silver: 0, brass: 0 });
+/** Les factions hors la liste `servies`, celles qu'un franc-tireur refuse. */
+const toutesSauf = (...servies: Bande[]) => IDS_DES_BANDES.filter((id) => !servies.includes(id));
+/** Les bandes que servent le chevalier, l'éclaireur elfe et le tueur nain. */
+const HONORABLES = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'repurgateurs'] as const;
+
+/** Ce qu'un franc-tireur a de propre : sa solde en couronnes quand sa fiche n'a pas de carrière, ses sorts, son service d'une
+ *  seule bataille, son engagement sans prime. */
+type PropreAuFranc = { solde?: number; sorts?: readonly Id<'spell'>[]; sansRenouvellement?: true; sansPrime?: true };
+
+/** Les francs-tireurs : leur nom, le profil du bestiaire dont ils sont, les factions qu'ils refusent, puis ce
+ *  qui leur est propre (`PropreAuFranc`). Valeurs d'adaptation MyEdO/game#5215 */
+const FRANCS_TIREURS = [
+  ['gladiateur-a-louer', 'Gladiateur', 'humain', ['morts-vivants', 'clan-eshin'], {}],
+  ['ogre-a-louer', 'Ogre', 'ogre', ['clan-eshin'], { solde: 5 }],
+  ['halfling-a-louer', 'Archer halfling', 'halfling', ['clan-eshin', 'morts-vivants', 'culte-des-possedes', 'peaux-vertes'], {}],
+  ['mage-a-louer', 'Mage', 'humain', ['repurgateurs', 'soeurs-de-sigmar', 'peaux-vertes'], { sorts: ['choc', 'flechette'] }],
+  ['chevalier-solitaire', 'Chevalier solitaire', 'chevalier', toutesSauf(...HONORABLES), { solde: 6 }],
+  ['eclaireur-elfe', 'Éclaireur elfe', 'elfe-haut-et-sylvain', toutesSauf(...HONORABLES), {}],
+  ['tueur-de-trolls-a-louer', 'Tueur de trolls', 'nain', toutesSauf(...HONORABLES), {}],
+] as const;
+
+/** Les francs-tireurs célèbres, un seul de chacun au monde, dans la même forme. Valeurs d'adaptation MyEdO/game#5215 */
+const CELEBRES = [
+  ['aenur', 'Aenur, l’épée du crépuscule', 'elfe-haut-et-sylvain', ['clan-eshin', 'culte-des-possedes', 'morts-vivants', 'peaux-vertes'], { sansRenouvellement: true }],
+  ['johann-le-surin', 'Johann le Surin', 'tueur-a-gages', ['clan-eshin', 'culte-des-possedes', 'morts-vivants'], { solde: 6 }],
+  ['bertha-bestraufrung', 'Bertha Bestraufrung', 'humain', toutesSauf('soeurs-de-sigmar'), { sansPrime: true }],
+  ['veskit', 'Veskit', 'assassin', toutesSauf('clan-eshin'), { solde: 6 }],
+] as const;
+
+/** La prime d'un franc-tireur et d'un célèbre, en semaines de ses gages. Valeurs d'adaptation MyEdO/game#5215 */
+const SEMAINES_DE_PRIME = 4, SEMAINES_D_UN_CELEBRE = 10;
+
+/** La fiche d'un franc-tireur : le profil `base` du bestiaire sous son nom et son embauche, sans monture, à la prime de
+ *  `semaines` semaines de ses gages, sauf `sansPrime`. */
+const ficheDuFrancTireur = <I extends string>([id, label, base, refuse, { solde, sorts, sansRenouvellement, sansPrime }]: readonly [I, string, string, readonly string[], PropreAuFranc], semaines: number) => {
+  const { char, traits, optionals, skills, talents, trappings, spells, appearance, followsCharacterRules, grantGroups, title, folder, source } = findCreatureById(base)!;
+  return {
+    id, type: 'creatures', label, title, folder, char, traits, optionals, skills, talents, grantGroups, source,
+    maison: `Franc-tireur de la campagne de Mordheim, profil « ${base} », valeurs d’adaptation MyEdO/game#5215.`,
+    trappings: trappings.filter((x) => !('nature' in x)), spells: sorts ? [...sorts] : spells,
+    ...(appearance ? { appearance } : {}), ...(followsCharacterRules ? { followsCharacterRules } : {}),
+    embauche: {
+      ...(sansPrime ? {} : { semaines }), refuse: refuse as readonly Id<'faction'>[] as Id<'faction'>[], ...(solde ? { weekly: couronnes(solde) } : {}),
+      ...(sansRenouvellement ? { sansRenouvellement } : {}),
+    },
+  } as const;
+};
+
 /** La table des ruines, que tire la fouille de chaque quartier. MyEdO/game#5274 */
 const TABLE_DES_RUINES = 'ruines-de-mordheim';
 
 export const LIVRE = {
   'sites.json': [{
-    id: TABLE_DES_RUINES, type: 'sites', label: 'Ruines de Mordheim', maison: MAISON_DES_RUINES, die: { n: 1, sides: 100 },
+    id: TABLE_DES_RUINES, type: 'sites', label: 'Ruines de Mordheim', maison: MAISON_DES_RUINES, die: { n: 1, sides: 100 }, borneHauteOuverte: true,
     entries: RUINES.map(([id, min, max, label, desc, fouille]) => ({ id, min, max, label, desc, fouilles: [fouille] })),
   }],
   'activities.json': RUINES.map(([, , , , , id, label, test, onSuccess, effet]) => ({
@@ -119,15 +169,17 @@ export const LIVRE = {
       ...(bande ? deLaBande(bande) : id.startsWith('camp-') ? {} : { relations: hostilesA(id) }),
     } as const;
   }),
+  'creatures.json': [...FRANCS_TIREURS.map((x) => ficheDuFrancTireur(x, SEMAINES_DE_PRIME)), ...CELEBRES.map((x) => ({ ...ficheDuFrancTireur(x, SEMAINES_D_UN_CELEBRE), named: true as const }))],
   'plans-de-carriere.json': PLANS.map(([id, label, carac, equipement]) => ({
     id, type: 'plans-de-carriere', label, maison: `Plan de la recrue ${id} de la campagne de Mordheim, MyEdO/game#5215`, carriere: { id },
     talents: {}, competences: {}, caracteristiques: { 1: [carac] }, equipement: { 1: [...RATIONS, ...equipement.map((x) => ({ id: x }))] },
   } as const)),
 } as const;
 
-/** L'éclat de malepierre vaut 3 CO et se revend à sa valeur (DSLF 027 l.58) ; le raffiné, au même prix. Valeur
- *  d'adaptation MyEdO/game#5215 */
-const ECLAT_VENDU = { price: { gold: 3, silver: 0, brass: 0 }, valeurDeRevente: true } as const;
+/** L'éclat de malepierre vaut 3 CO (DSLF 027 l.58) ; le raffiné, au même prix. Brut ou raffiné, il se revend à un cours qui
+ *  baisse à chaque exemplaire de la semaine : le premier au prix listé, puis vers la moitié d'une revente ordinaire (LDB 59
+ *  l.54), et dessous. Valeur d'adaptation MyEdO/game#5215 */
+const ECLAT_VENDU = { price: { gold: 3, silver: 0, brass: 0 }, valeurDeRevente: { cours: { marche: 'malepierre', parts: [100, 60, 45, 40] } } };
 
 const MODIFICATIONS: NonNullable<JeuOuvert['composition']['modifications']> = {
   factions: { repurgateurs: deLaBande(REPURGATEURS) },

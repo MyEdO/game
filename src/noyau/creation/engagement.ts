@@ -27,7 +27,7 @@ import {
   type OptionsDeRecrutement,
 } from '../partyFlow';
 import { herosDeLaReserve, premiereCompagnieTenante, refusAutreLieu, refusDeLaTenue, sujetsDuTransfert } from '../compagnies';
-import { gagesHebdo } from '../../engine/gages';
+import { contratDe, francTireur } from '../../engine/gages';
 import { nomDe } from '../../engine/nom';
 import { buildHero, draftLevel, refusDuBrouillon, richesseDeDepart, type CreatorDraft } from './brouillon';
 import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
@@ -100,28 +100,28 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RaisonDuRefu
 }
 
 /** Le verdict de `h` dans `s` AVANT tout id forgé : l'id du héros qu'il bâtira quand il se connaît (pré-tiré, id de
- *  roster posé), absent pour un brouillon sans id ou une fiche, et son espèce de création, absente pour une fiche ; sinon la raison qui le refuse : son édition hors du cœur
+ *  roster posé), absent pour un brouillon sans id ou une fiche, son espèce de création, absente pour une fiche, et la créature d'une fiche ; sinon la raison qui le refuse : son édition hors du cœur
  *  de la partie (`refusDeLEdition`), dont l'offre jugerait ses étapes, puis (pré-tiré inconnu, fiche
  *  refusée (`refusDeLaFiche`), étape invalide,
  *  niveau absent de sa carrière, niveau et budget posés ensemble, budget refusé (`refusDuBudget`), plan de carrière
  *  inconnu ou d'une autre carrière, ou
  *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
  *  `refusDeDecisionDeGroupe`). MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
-export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined; espece: string | undefined } | { refus: RaisonDuRefus } {
+export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined; espece: string | undefined; creature?: string } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const refus = refusDeLEdition(editionDeLEngagement(h, cat), cat);
   return refus === null ? verdictDeLaForme(s, h, cat) : { refus };
 }
 
 /** Le verdict de `h` dans `s` sous `cat` propre à sa forme (`verdictDEngagement`). */
-function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>, h: HerosEngage, cat: Catalogue): { id: string | undefined; espece: string | undefined } | { refus: RaisonDuRefus } {
+function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'>, h: HerosEngage, cat: Catalogue): { id: string | undefined; espece: string | undefined; creature?: string } | { refus: RaisonDuRefus } {
   if ('pretire' in h) {
     const def = entreeDe('pregens', h.pretire, cat);
     return def ? { id: idDuPretire(def.id), espece: def.species.id } : { refus: { motif: 'pretireInconnu', id: String(h.pretire) } };
   }
   if ('fiche' in h) {
     const refus = refusDeLaFiche(h.fiche, cat);
-    return refus === null ? { id: undefined, espece: undefined } : { refus };
+    return refus === null ? { id: undefined, espece: undefined, creature: h.fiche.ref } : { refus };
   }
   const refus = refusDuBrouillon(h.brouillon, cat);
   if (refus) return { refus };
@@ -154,7 +154,8 @@ export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG
   }
   if ('fiche' in h) {
     const edition = editionDeLEngagement(h, cat);
-    return { ...spawnEnemy(h.fiche, idNeuf(GENRE_DU_HEROS), undefined, undefined, cat), kind: 'heros', ...(edition === '5e' ? { progression: edition } : {}) };
+    const ne = spawnEnemy(h.fiche, idNeuf(GENRE_DU_HEROS), undefined, undefined, cat);
+    return { ...ne, ...(francTireur(ne, cat) && { items: ne.items?.map((i) => ({ ...i, propreAuFranc: true as const })) }), kind: 'heros', ...(edition === '5e' ? { progression: edition } : {}) };
   }
   return herosDuBrouillon(h, idNeuf, cat);
 }
@@ -290,7 +291,7 @@ export function herosDuRosterOfferts(s: EtatDeLEntree, roster: readonly RosterEn
 }
 
 /** Un héros offert à gages à une compagnie, ou rappelé par celle d'où il est détaché : son nom, son espèce, sa carrière
- *  en cours, ses gages de la semaine (`gagesHebdo`), l'intention qui le fait passer à cette compagnie
+ *  en cours, ses gages de la semaine et la prime d'un franc-tireur (`contratDe`), absente d'un membre déjà à gages, l'intention qui le fait passer à cette compagnie
  *  (`changerDeCompagnie`) et le refus de ce passage, celui de la tenue (`sujetsDuTransfert`) puis le sien
  *  (`refusDeTransfererLeReserviste`), `null` s'il passe. MyEdO/game#5236 ; MyEdO/game#7018 */
 export interface CandidatOffert {
@@ -299,6 +300,7 @@ export interface CandidatOffert {
   espece: string | null;
   carriere: string | null;
   gages: Money;
+  prime: Money | undefined;
   engagement: Extract<Intention, { type: 'changerDeCompagnie' }>;
   refus: RaisonDuRefus | null;
 }
@@ -315,12 +317,14 @@ const compagniesAuLieuDuGroupe = (s: EtatDesOffres) =>
 function candidatOffert(s: EtatDesOffres, h: Combatant, compagnie: IdDeCompagnie): CandidatOffert {
   const cat = catalogueDu(s);
   const options: OptionsDeRecrutement = h.gages?.detacheDe === compagnie ? {} : { aGages: true };
+  const { semaine, prime } = contratDe(h, actorStatus(h, cat), cat);
   return {
     id: h.id,
     nom: nomDe(h),
     espece: entreeDe('species', h.species, cat)?.label ?? planDeLEspece(h.species, cat)?.label ?? null,
     carriere: h.career ? carriereDansLeCatalogue(h, cat) : null,
-    gages: gagesHebdo(actorStatus(h, cat), cat),
+    gages: semaine,
+    prime: h.gages ? undefined : prime,
     engagement: { type: 'changerDeCompagnie', args: [h.id, compagnie, options] },
     refus: refusDeLaTenue(premiereCompagnieTenante(s, sujetsDuTransfert(s, h.id, compagnie, options))) ?? refusDeTransfererLeReserviste(s, h.id, compagnie, options),
   };

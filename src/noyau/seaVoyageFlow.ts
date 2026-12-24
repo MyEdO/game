@@ -192,7 +192,15 @@ import {
 } from '../engine/crewMorale';
 import { mangerLaCale, noterLeRepas } from '../engine/provisions';
 import { toMoney, toBrass } from '../engine/money';
-import { conditionCtxDe, faitsDuMouvement, payFromGroup, mouvementDeLaBourseDuGroupe, totalDesBourses, refusDesPorteurs } from './bourseFlow';
+import {
+  conditionCtxDe,
+  faitsDuMouvement,
+  payFromGroup,
+  mouvementDeLaBourseDuGroupe,
+  porteursDeLaCotisation,
+  totalDesBourses,
+  refusDesPorteurs,
+} from './bourseFlow';
 import {
   avarieDeVoile,
   drDuCritiqueDeNavire,
@@ -2938,7 +2946,7 @@ function devisDeReparationFluviale(
   const tarif = accord?.tarif ?? (voie === 'constructeur' ? navigationFluviale(cat).permanentRepairGoldPerDamage : 0);
   const limite = Math.max(0, Math.min(missing, accord?.plafond ?? missing));
   const plafond = tarif > 0 && limite > 0
-    ? Math.min(limite, Math.floor(toBrass(totalDesBourses(s.party)) / toBrass(toMoney({ gold: tarif }))))
+    ? Math.min(limite, Math.floor(toBrass(totalDesBourses(porteursDeLaCotisation(s))) / toBrass(toMoney({ gold: tarif }))))
     : limite;
   const valeur = cale.constructeur;
   const porteur: PorteurDeReparation | null = voie === 'constructeur'

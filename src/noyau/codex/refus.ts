@@ -149,6 +149,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'planHorsCarriere': return { plan: refLabel('plansDeCarriere', r.plan, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
     case 'especeSansCarriere': return { espece: refLabel('especes', r.espece, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
     case 'especeRefusee': return { faction: refLabel('factions', r.faction, undefined, cat), espece: refLabel('especes', r.espece, undefined, cat) };
+    case 'francTireurRefuse': return { faction: refLabel('factions', r.faction, undefined, cat), nom: refLabel('creatures', r.creature, undefined, cat) };
     case 'aucuneEspeceAdmise': return { faction: refLabel('factions', r.faction, undefined, cat), carriere: careerLabelFor({ career: r.carriere.id }, cat) };
     case 'effectifComplet': return { faction: refLabel('factions', r.faction, undefined, cat), max: r.max };
     case 'aucuneEspece': return { carriere: careerLabelFor({ career: r.carriere.id }, cat) };

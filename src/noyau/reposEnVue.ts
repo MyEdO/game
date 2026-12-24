@@ -21,7 +21,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
-import { totalDesBourses } from './bourseFlow';
+import { porteursDeLaCotisation, totalDesBourses } from './bourseFlow';
 import { libelleDuChoix } from './libelles';
 import { nomDuLieu } from './worldMap';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
@@ -101,6 +101,6 @@ export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | 
         ],
       };
     }),
-    note: toBrass(cout) > 0 ? { cout, bourse: totalDesBourses(s.party), couverte: noteDAubergeCouverte(s, cat) } : null,
+    note: toBrass(cout) > 0 ? { cout, bourse: totalDesBourses(porteursDeLaCotisation(s)), couverte: noteDAubergeCouverte(s, cat) } : null,
   };
 }

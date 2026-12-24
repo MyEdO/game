@@ -6,6 +6,7 @@ import {
   effectifDeLaCompagnie,
   engagementDeLaRecrue,
   entreeDe,
+  estFrancTireur,
   fabriqueLocale,
   flowFromEffects,
   fxDuLieu,
@@ -80,14 +81,14 @@ interface ChefPret { engagement: HerosEngage; heros: Combatant }
 /** Combien de chefs prêts une compagnie sans membre se voit offrir. Valeur d'adaptation MyEdO/game#5215 */
 const CHEFS_PRETS = 3;
 
-/** Les chefs prêts de la compagnie du groupe de `o` : `CHEFS_PRETS` recrues de l'offre `recrues` de son lieu, un de chaque
+/** Les chefs prêts de la compagnie du groupe de `o` : `CHEFS_PRETS` recrues de l'offre `recrues` de son lieu, hors les francs-tireurs, un de chaque
  *  métier avant un second du même, chacun de la graine de la partie et de son rang ; aucun hors du lieu qui la porte.
  *  MyEdO/game#5215 */
 function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
   const s = o.partie.etat();
   const flow = lieuDuGroupe(s)?.services?.find((x) => x.id === recrues.etablissement)?.offres?.find((x) => x.id === recrues.offre)?.flow;
   const profil = flow?.kind === 'effet' && flow.effet.type === 'offrirDesRecrues' ? s.profilsDeCompagnie[flow.effet.profil] : undefined;
-  const liste = profil?.recrues ?? [];
+  const liste = (profil?.recrues ?? []).filter((r) => !estFrancTireur(r, s.catalogue));
   const metier = (r: (typeof liste)[number]) => ('fiche' in r ? r.fiche.ref : r.carriere);
   const premier = (r: (typeof liste)[number], i: number) => liste.findIndex((x) => metier(x) === metier(r)) === i;
   return [...liste.filter(premier), ...liste.filter((r, i) => !premier(r, i))].slice(0, CHEFS_PRETS).flatMap((r) => {

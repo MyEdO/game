@@ -576,6 +576,48 @@ describe('l’éditeur de carte par le pont, la rencontre (#3606 M4c)', () => {
     expect(erreurDe(appel('editer', supprimer.jeu))).toEqual(expect.objectContaining({ categorie: 'regle', message: supprimer.refus }));
   });
 
+  /** La rencontre `enc` d'une scène à deux zones, choisie : les gestes de son objectif, et l'objectif enregistré. */
+  function objectifOuvert() {
+    const zone = (id: string, x: number) => ({ id, label: id, area: { kind: 'rect', x, y: 1, w: 1, h: 1 } });
+    const scene = { ...emptyScene('buts', 6, 6), encounters: [{ id: 'enc' }], effectZones: [zone('puits', 1), zone('porche', 3)] };
+    const { appel } = table();
+    let e = editionDe(appel('editer', { ouvrir: paquetDeTest.id, projet: JSON.stringify({ ...paquetDeTest, scenes: [scene, ...paquetDeTest.scenes] }) }));
+    const presser = (b: Bouton) => { e = editionDe(appel('editer', b.jeu)); };
+    const options = (champ: string) => valeursDeLInspecteur(e, `valeur/victoryCondition/${champ}`);
+    const choisir = (champ: string, libelle: string) => presser(options(champ).find((b) => b.libelle === libelle)!);
+    const saisir = (champ: string, valeur: number) => {
+      const [porteur, chemin] = (inspecte(e, `valeur/victoryCondition/${champ}`) as Formulaire).champs.map((c) => (c.type === 'fixe' ? c.valeur : undefined));
+      e = editionDe(appel('editer', { type: 'valeur', args: [porteur, chemin, valeur] }));
+    };
+    const objectif = () => (JSON.parse(editionDe(appel('editer', boutonDe(e, 'enregistrer').jeu)).depot!.texte) as { scenes: Scene[] }).scenes[0].encounters[0].victoryCondition;
+
+    presser(boutonDe(e, 'logique/rencontre/enc'));
+    return { presser, options, choisir, saisir, objectif, dansLInspecteur: (champ: string) => boutonDe(e, `valeur/victoryCondition/${champ}`) };
+  }
+
+  it('chaque arrivée d’un objectif se saisit, son camp compris (MyEdO/game#5215)', () => {
+    const { presser, options, choisir, saisir, objectif, dansLInspecteur } = objectifOuvert();
+    choisir('type', 'Atteindre une zone');
+    for (let n = 0; n < 2; n++) presser(dansLInspecteur('arrivees/ajouter'));
+    choisir('arrivees/1/camp', 'ennemis');
+    saisir('arrivees/1/rect/x', 4);
+    saisir('arrivees/1/nombre', 2);
+    presser(options('arrivees/1/avecLObjet').find((b) => b.id.endsWith('/true'))!);
+    expect(objectif()).toEqual({ type: 'reachZone', arrivees: [
+      { camp: 'groupe', rect: { x: 0, y: 0, w: 1, h: 1 }, nombre: 1 }, { camp: 'ennemis', rect: { x: 4, y: 0, w: 1, h: 1 }, nombre: 2, avecLObjet: true },
+    ] });
+  });
+
+  it('les zones de la scène à tenir, le Round et le camp d’une égalité se saisissent (MyEdO/game#5215)', () => {
+    const { choisir, saisir, objectif } = objectifOuvert();
+    choisir('type', 'Tenir des zones');
+    choisir('zones/ajouter', 'porche');
+    choisir('zones/ajouter', 'puits');
+    saisir('auRound', 6);
+    choisir('egalite', 'ennemis');
+    expect(objectif()).toEqual({ type: 'tenirLesZones', zones: ['porche', 'puits'], auRound: 6, egalite: 'ennemis' });
+  });
+
   it('la cible d’un objectif « seuil de dommage » se choisit parmi les membres ; la monture chevauchée, parmi les seules montures', () => {
     const { presser, e } = ouverte();
     const choisie = presser(boutonDe(e, 'logique/rencontre/rencontre-de-l-editeur'));

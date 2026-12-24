@@ -335,6 +335,9 @@ const travailSchema = z.strictObject({
   semaine: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()),
 }).optional();
 
+/** Les ventes à cours d'une compagnie (`Compagnie.ventes`) à la frontière de la save. MyEdO/game#5215 */
+const ventesSchema = z.strictObject({ semaine: z.int().nonnegative(), nombres: z.record(z.string(), z.int().positive()) }).optional();
+
 /** Les routes finies d'une compagnie (`Compagnie.routesFinies`) à la frontière de la save. */
 const routesFiniesSchema = z.array(z.strictObject({ route: z.string(), jour: z.int().nonnegative(), heures: z.number().nonnegative().optional() })).optional();
 
@@ -707,7 +710,7 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
  *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
  *  (`reposDAubergeSchema`), le niveau d'un établissement que sa sorte ne déclare pas (`fauteDuNiveau`), son ravitaillement
  *  en plus autre que 1 ou sur une sorte dont le niveau n'en apporte pas (`fauteDuRavitaillementEnPlus`), une Bénédiction d'établissement fautive (`fauteDeLaBenediction`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
- *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), ses routes finies (`routesFiniesSchema`), le
+ *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), ses ventes (`ventesSchema`), ses routes finies (`routesFiniesSchema`), le
  *  motif gardé de son pilotage (`Compagnie.pilotage.motif`) par sa forme ou par une cible hors de cette carte, sa
  *  défaite (`Compagnie.vaincue`), sa cachette (`Compagnie.cachee`) ou sa marque de candidats (`Compagnie.candidats`) autre que `true` ou hors de toute position, ses drapeaux (`Compagnie.flags`) ou son attente (`Compagnie.enAttente`) hors de leur forme, un participant
  *  (`Compagnie.participant`) inconnu de la campagne, une faction d'une compagnie, d'un
@@ -770,7 +773,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   if (!data.scheduledEffects.every((effet) => participantSchema.optional().safeParse(effet.participant).success)) return true;
   if (!z.array(participantSchema).refine((ids) => new Set(ids).size === ids.length).safeParse(data.victoiresLues).success) return true;
   for (const compagnie of data.compagnies ?? []) {
-    if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success
+    if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success || !ventesSchema.safeParse(compagnie.ventes).success
       || !routesFiniesSchema.safeParse(compagnie.routesFinies).success) return true;
     if ([compagnie.vaincue, compagnie.cachee, compagnie.candidats].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;

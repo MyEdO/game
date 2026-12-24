@@ -11,6 +11,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { StatusTier } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { francTireur } from './gages';
 import type { RaisonDuRefus } from './journal';
 import type { Combatant } from './types';
 import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type VueDuRavitaillement } from './croissances';
@@ -292,13 +293,24 @@ export function admetLEspece(faction: string | undefined, espece: string | undef
   return admises === undefined || race === undefined || admises.includes(race);
 }
 
-/** Le refus de la faction `faction` d'une compagnie faite des membres `membres` : le premier d'une espèce qu'elle n'admet
- *  pas (`admetLEspece`), puis ses vivants au-delà de l'effectif maximal de la faction ; `null` : elle les admet.
- *  MyEdO/game#5215 */
-export function refusDeLaBande(faction: string | undefined, membres: readonly Pick<Combatant, 'species' | 'dead'>[], cat: Catalogue): RaisonDuRefus | null {
+/** Le refus du franc-tireur né de la créature `creature` de servir la faction `faction` ; `null` : il la sert, ou n'est pas un
+ *  franc-tireur (`francTireur`). MyEdO/game#5215 */
+export function refusDuFrancTireur(faction: string, creature: string | undefined, cat: Catalogue): RaisonDuRefus | null {
+  return francTireur({ creatureId: creature }, cat)?.refuse.some((f) => f === faction)
+    ? { motif: 'francTireurRefuse', faction: { id: faction }, creature: { id: creature! } }
+    : null;
+}
+
+/** Le refus de la faction `faction` d'une compagnie faite des membres `membres` : le premier franc-tireur qui ne la sert pas
+ *  (`refusDuFrancTireur`), le premier autre membre d'une espèce qu'elle n'admet pas (`admetLEspece`), puis ses vivants au-delà
+ *  de l'effectif maximal de la faction, les francs-tireurs hors du compte ; `null` : elle les admet. MyEdO/game#5215 */
+export function refusDeLaBande(faction: string | undefined, membres: readonly Pick<Combatant, 'species' | 'dead' | 'creatureId'>[], cat: Catalogue): RaisonDuRefus | null {
   if (faction === undefined) return null;
-  const etranger = membres.find((h) => !admetLEspece(faction, h.species, cat));
+  const refus = membres.map((h) => refusDuFrancTireur(faction, h.creatureId, cat)).find((r) => r !== null);
+  if (refus) return refus;
+  const siens = membres.filter((h) => !francTireur(h, cat));
+  const etranger = siens.find((h) => !admetLEspece(faction, h.species, cat));
   if (etranger) return { motif: 'especeRefusee', faction: { id: faction }, espece: { id: etranger.species! } };
   const max = entreeDe('factions', faction, cat)?.effectifMax;
-  return max !== undefined && membres.filter((h) => !h.dead).length > max ? { motif: 'effectifComplet', faction: { id: faction }, max } : null;
+  return max !== undefined && siens.filter((h) => !h.dead).length > max ? { motif: 'effectifComplet', faction: { id: faction }, max } : null;
 }

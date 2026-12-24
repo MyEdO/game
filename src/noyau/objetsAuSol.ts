@@ -5,6 +5,7 @@
  * et retire le décor par le funnel des retraits (`removeEntity`), qui retire l'entrée. Le décor survit au départ de la
  * scène comme toute entité changée en jeu (`SceneMutation.entitesChangees`) ; il s'offre à ramasser par `actionsDe`.
  */
+import { estIncessible } from '../engine/gages';
 import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { OpsCtx } from '../engine/ops';
@@ -46,7 +47,7 @@ export const nomDuPorteur = (c: Carrier, cat: Catalogue = catalogueDuProcessus()
 /** Pourquoi l'objet `uid` ne se pose pas au sol hors combat, `null` s'il se pose : en combat, l'inventaire de la fiche
  *  est fermé (`refusDInventaire`) ; personne ne le porte ; aucune scène ; son porteur n'est pas en scène : ni un héros engagé au
  *  groupe, ni une possession qui le suit (`porteurLocalise`, MyEdO/game#5251, MyEdO/game#5474) ; une arme
- *  conjurée, qui ne vit que le temps de son Sort, ne quitte pas son lanceur. */
+ *  conjurée, qui ne vit que le temps de son Sort, ne quitte pas son lanceur, ni l'équipement d'un franc-tireur le sien (`estIncessible`). */
 export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions' | 'scene'> & Partial<CatalogueDeLaPartie>, uid: string): RaisonDuRefus | null {
   const verrou = refusDInventaire(s);
   if (verrou) return verrou;
@@ -59,15 +60,17 @@ export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'd
   const engage = s.party.some((h) => h.id === (porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.ownerId));
   if (porteurLocalise(s, porteur).location?.kind !== 'avec' || !engage) return { motif: 'poserHorsDuGroupe', porteur: nomDuPorteur(porteur, cat), objet: dataLabel(itemLabel(objet, cat)) };
   if (objet.conjured) return { motif: 'poserConjure', objet: dataLabel(itemLabel(objet, cat)) };
+  if (porteur.kind === 'heros' && estIncessible(porteur.hero, objet, cat)) return { motif: 'objetIncessible', objet: dataLabel(itemLabel(objet, cat)) };
   return null;
 }
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol en combat, la barre ouverte à l'actif `actif`, `null` s'il se pose : il
- *  n'est pas à l'actif ; une arme conjurée. */
+ *  n'est pas à l'actif ; une arme conjurée ; l'équipement d'un franc-tireur (`estIncessible`). */
 function refusDePoserEnCombat(actif: Combatant, uid: string, cat: Catalogue): RaisonDuRefus | null {
   const objet = (actif.items ?? []).find((i) => i.uid === uid);
   if (!objet) return { motif: 'poserHorsDuTour', qui: nomDe(actif) };
   if (objet.conjured) return { motif: 'poserConjure', objet: dataLabel(itemLabel(objet, cat)) };
+  if (estIncessible(actif, objet, cat)) return { motif: 'objetIncessible', objet: dataLabel(itemLabel(objet, cat)) };
   return null;
 }
 

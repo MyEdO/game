@@ -715,7 +715,7 @@ export const victoryConditionSchema = z.discriminatedUnion('type', [
   variante('Survivre N Rounds', nommerChamps(z.strictObject({ type: z.literal('surviveRounds'), rounds: z.number().int().min(1) }), { type: { label: "type"  }, rounds: { label: "Rounds" } })),
   variante('Atteindre une zone', nommerChamps(z.strictObject({
     type: z.literal('reachZone'),
-    arrivees: listeCle(arriveeSchema, 'camp'),
+    arrivees: listeCle(arriveeSchema, { nom: 'camp de l’arrivée', de: (a) => a.camp }),
   }), { type: { label: "type"  }, arrivees: { label: "arrivées" } })),
   tenirLesZonesSchema,
   /** Sortie à seuil de dommage partiel (#215) — `targetId` parmi les membres de la rencontre, absent = chaque adversaire. */

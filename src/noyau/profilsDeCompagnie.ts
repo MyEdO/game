@@ -8,7 +8,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDuJeu, Livre, LivreVide } from '../data/schemas/catalogue/composition';
 import { versionDesDatasets } from '../data/versionDataset';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
-import { admetLEspece } from '../engine/factions';
+import { admetLEspece, refusDuFrancTireur } from '../engine/factions';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { refusDeLaFiche, refusDuBudget, type BudgetDEngagement, type FicheDeCreature } from './creation/engagement';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
@@ -59,13 +59,13 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */
 export type ProfilsDeCompagnie<L extends Livre = LivreVide> = Readonly<Record<IdDeProfil, ProfilDeCompagnie<L>>>;
 
-/** Ce qui refuse la recrue `r` sous `cat` : sa fiche refusée (`refusDeLaFiche`) ; carrière, espèce ou plan inconnus,
+/** Ce qui refuse la recrue `r` sous `cat` : sa fiche refusée (`refusDeLaFiche`) ou sa faction (`refusDuFrancTireur`) ; carrière, espèce ou plan inconnus,
  *  carrière qu'aucune espèce n'offre ou que son espèce n'offre pas sous la procédure de création du catalogue branché
  *  (`especesQuiOffrent`), sa carrière et celle de son plan lues sous l'édition de la partie (`carriereSousLEdition`), plan
  *  d'une autre carrière, budget refusé (`refusDuBudget`) ; pour la faction `faction` qui l'engage, son espèce ou toute
  *  espèce de sa carrière qu'elle n'admet pas (`especesQuiOffrent`) ; `null` si elle est admise. #1816 ; MyEdO/game#5215 */
 function jugerLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue, faction: Id<'faction'> | undefined): RaisonDuRefus | null {
-  if ('fiche' in r) return refusDeLaFiche(r.fiche, cat);
+  if ('fiche' in r) return refusDeLaFiche(r.fiche, cat) ?? (faction === undefined ? null : refusDuFrancTireur(faction, r.fiche.ref, cat));
   if (!entreeDe('careers', r.carriere, cat)) return { motif: 'carriereInconnue', id: r.carriere };
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return { motif: 'especeInconnue', id: r.espece };
   const carriere = carriereSousLEdition(r.carriere, cat) ?? r.carriere;

@@ -210,6 +210,7 @@ import {
   condCtx,
   conditionCtxDe,
   totalDesBourses,
+  membresDeLaCotisation,
   porteursDeLaCotisation,
   cotisationDeLaCompagnie,
   cotisationQuiPaieLeHeros,
@@ -1469,7 +1470,7 @@ function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp 
   const cotisation = porteurDuFlow(env.get(), env.porteurId);
   const { reste, lignes } = jouerLesOpsDuMonde(env.get, env.set, e.ops, {
     label: e.label ?? env.label, rng,
-    referent: (o) => (cotisation && porteursDeLaCotisation(env.get(), cotisation).find((h) => !h.dead)) ?? referentDeScene(env.get(), porteeDeLOpDuMonde(o))
+    referent: (o) => (cotisation && membresDeLaCotisation(env.get(), cotisation).find((h) => !h.dead)) ?? referentDeScene(env.get(), porteeDeLOpDuMonde(o))
       ?? (env.porteurId === undefined ? undefined : membreParId(env.get(), env.porteurId)),
     heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
     ...(cotisation !== undefined ? { cotisation } : {}),
@@ -2206,7 +2207,7 @@ export function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur:
  *  groupe ; absent : le groupe de la partie. MyEdO/game#7105, MyEdO/game#7312 */
 function effectifDuFlow(s: Jeu, porteurId: string | undefined): Combatant[] | undefined {
   const cotisation = porteurDuFlow(s, porteurId);
-  return cotisation && porteursDeLaCotisation(s, cotisation).filter((h) => !h.dead);
+  return cotisation && membresDeLaCotisation(s, cotisation).filter((h) => !h.dead);
 }
 
 /** Les cibles `on` d'un Effet du Flow porté par le héros `porteurId` : le groupe du Flow (`effectifDuFlow`), ou le héros
@@ -2339,7 +2340,7 @@ function ciblesDesOperations(s: Jeu, on: 'groupe' | 'porteurs' | 'heros', e: Eff
     return porteursDeLaCompagnie(s, place ? compagnieDeLaPlace(s, place) : s.compagnieDuGroupe).filter((c) => !c.dead);
   }
   if (e.portee === undefined || s.battle) return cibles(on, heroId);
-  const vivants = porteursDeLaCotisation(s, e.portee).filter((h) => !h.dead);
+  const vivants = membresDeLaCotisation(s, e.portee).filter((h) => !h.dead);
   if (on === 'groupe') return vivants;
   const id = heroId ?? vivants[0]?.id;
   return vivants.filter((h) => h.id === id);
@@ -3743,7 +3744,7 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
   for (const o of soldes) {
     const s = get();
     const beneficiaire = echoue ? undefined : o.porteur && 'heros' in o.porteur ? herosVivantDuPorteur(s, o)
-      : porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe)).find((h) => !h.dead);
+      : membresDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe)).find((h) => !h.dead);
     const du = beneficiaire ? o.montantAuSolde ?? 0 : 0;
     const paye = o.poseur === undefined ? du : Math.min(du, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisationQuiPaieLeHeros(s, o.poseur, beneficiaire?.id)))));
     if (beneficiaire && paye > 0) {
@@ -3763,7 +3764,7 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
     if (!o.auSolde) continue;
     const s = get();
     const heroId = o.porteur && 'heros' in o.porteur ? o.porteur.heros
-      : porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe))[0]?.id;
+      : membresDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe))[0]?.id;
     jouerFlowEntier(runFlow(get, set, o.auSolde, o.text, heroId === undefined ? undefined : { heroId }));
   }
 }

@@ -1,19 +1,21 @@
 /** La campagne de Mordheim sans écran (MyEdO/game#5215) : son ouverture au 6 Pflugzeit 2512, chaque lieu de sa carte, une
  *  semaine où l'IA mène les huit bandes, la garde des menaces, les camps sans bataille, la paie de la Fosse,
- *  l'attitude des Sœurs de Sigmar et des répurgateurs, la fouille du vainqueur, chaque fin et leur priorité, et la
+ *  l'attitude des Sœurs de Sigmar et des répurgateurs, la fouille de chaque camp, chaque fin et leur priorité, et la
  *  sauvegarde relue en plein tour. L'état de chaque cas est monté sur la sauvegarde d'une même campagne neuve. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { FaitDuTour, SaveGame } from '../../../src/noyau';
 import { exporterLaSauvegarde, lireSave, MINUTES_PER_DAY, toDate } from '../../../src/noyau';
+import { rollTableStep } from '../../../src/noyau/cascade';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
+import { makeRNG } from '../../../src/engine/dice';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { choisirSansJoueur } from '../../../src/hote/rencontre';
 import { jouerLeTourDeCampagne } from '../../../src/hote/tour';
-import { malepierre, sceneDuPaquet } from '../contenu';
+import { malepierre, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
 import { IDS_DES_BANDES, LIVRE } from '../livre';
 import { JEU } from '../partie';
 import { campagneSansJoueur, ouvrirLaCampagne, recharger, sauver } from './bandes.testkit';
@@ -171,18 +173,20 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     expect(paisible.partie.etat().attitudes).toMatchObject(envers('neutre'));
   }, 180_000);
 
-  it('une victoire paie le vainqueur, puis ouvre une fouille à la table des ruines', () => {
+  it('une victoire paie le vainqueur, puis ouvre une fouille à chaque camp à la table des ruines, dont le +10 du vainqueur ne sort pas', () => {
     // La première graine, mesurée de 1 à 8, où la bande bat la Bête.
     const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' }, { graine: 2 });
     const { rencontres, journal } = jouer(o);
     expect(rencontres.map((r) => 'lieu' in r && r.lieu.lieu)).toEqual(['marche']);
     expect(compagnie(o, BANDE).reserve.filter((m) => !m.heros.dead).map((m) => m.heros.xp), 'l’objectif principal, au premier palier').toEqual(expect.arrayContaining([50]));
     const rangees = journal.flatMap((e) => (e.sorte === 'donnee' && e.cible.category === 'rangeesDeSite' ? [e.cible.id] : []));
-    expect(rangees, 'la rangée que la fouille tire').toHaveLength(1);
-    expect(LIVRE['sites.json'][0].entries.map((r) => r.id)).toContain(rangees[0]);
+    expect(rangees, 'la rangée que tire la fouille de chaque camp').toHaveLength(2);
+    expect(LIVRE['sites.json'][0].entries.map((r) => r.id)).toEqual(expect.arrayContaining(rangees));
+    const mod = REGLAGE_DU_TOUR.fouille!.vainqueur;
+    expect(rollTableStep({ tableId: 'sites/ruines-de-mordheim', forcedRoll: 100, mod }, makeRNG(1), { get: o.partie.etat })).toMatchObject({ die: 100 + mod, id: 'filon' });
   }, 120_000);
 
-  it('sans victoire, aucun site ne se fouille', () => {
+  it('sans bataille, aucun site ne se fouille', () => {
     const { journal } = jouer(monde({ [BANDE]: 'pont' }));
     expect(journal.filter((e) => e.sorte === 'donnee')).toEqual([]);
   }, 120_000);

@@ -233,6 +233,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   baremeHorsFourchette: [{ poste: 'bonus', min: 25, max: 50 }],
   carriereInconnue: [{ id: 'absente' }],
   especeInconnue: [{ id: 'absente' }],
+  francTireurRefuse: [{ faction: { id: 'main-pourpre' }, creature: { id: 'ogre' } }],
   especeRefusee: [{ faction: { id: 'main-pourpre' }, espece: { id: 'halflings' } }],
   aucuneEspeceAdmise: [{ faction: { id: 'main-pourpre' }, carriere: { id: 'alchimiste' } }],
   effectifComplet: [{ faction: { id: 'main-pourpre' }, max: 12 }],

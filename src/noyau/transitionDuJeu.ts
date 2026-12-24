@@ -1,5 +1,6 @@
 /** Transition du jeu (#2817 D7) : ce que le propriétaire de l'état applique après CHAQUE écriture,
  *  par sa seule observation de l'état avant/après. */
+import { francTireur } from '../engine/gages';
 import { blessuresReconciliees } from '../engine/characteristics';
 import { combattantsReecrits } from './combattantsDeLEtat';
 import { releaseRecomposedRanks } from './monde/seating';
@@ -133,7 +134,7 @@ function payeurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'merchant'>
 /** `h` ne commande personne : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué ou Stupide.
  *  LDB 09 l.535 ; LDB 85 l.59, l.142, l.335 */
 const sansCommandement = (h: Combatant, cat: Catalogue): boolean =>
-  estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat) || isStupid(h.traits, cat);
+  francTireur(h, cat) !== undefined || estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat) || isStupid(h.traits, cat);
 
 /** LES HOMMES DE MAIN D'UN PATRON TOMBÉ, par la même observation que `meneurParti`, sur les héros placés
  *  (`placeDuHeros`) :

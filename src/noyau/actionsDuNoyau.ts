@@ -398,9 +398,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  coûte la maison `fouille-piece-minutes` une fois par geste (LDB 12 l.200). Refus DIT hors exploration,
    *  en dialogue, sans meneur debout, hors de toute pièce. */
   fouillerLaPiece: () => void;
-  /** Entre sur un site : à sa rangée `rangee`, sinon à celle que tire le dé de sa table, plus `modificateur` ; un lieu à
+  /** Entre sur un site : à sa rangée `rangee`, sinon à celle que tire le dé de sa table, plus `modificateur`, que la bataille du lieu impose (`ReglageDuTour.fouille`) ; un lieu à
    *  site impose sa rangée, sa table et sa piste, `table` et `surPiste` ne valent que hors de lui. Refusé et dit par
-   *  `refusDeChangerDeSite`, `refusSansVictoire` et `refusDEntrerAuSite` (`noyau/sites.ts`). Lustria 84 l.9-11, l.44 */
+   *  `refusDeChangerDeSite`, `fouilleDuGroupe` et `refusDEntrerAuSite` (`noyau/sites.ts`). Lustria 84 l.9-11, l.44 */
   entrerAuSite: (rangee?: IdDeRangeeDeSite, modificateur?: number, surPiste?: boolean, table?: IdDeTableDeSites) => void;
   /** Le groupe quitte le site où il se tient (#5274) ; refusé et dit hors de tout site et par
    *  `refusDeChangerDeSite` (`noyau/sites.ts`). */

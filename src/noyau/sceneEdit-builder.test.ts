@@ -151,6 +151,17 @@ describe('édition de scène — zone d’effet : presentation/id (#841 FU-B, le
     expect(liens(sansPiece)).toEqual([[], []]);
   });
 
+  it('renommer ou retirer une zone suit l’objectif de la rencontre qui la fait tenir (MyEdO/game#5215)', () => {
+    const { scene, id } = addEffectZone(emptyScene('scene-test', 6, 6, CAT), { x: 0, y: 0, w: 2, h: 2 });
+    const { scene: deux, id: autre } = addEffectZone(scene, { x: 3, y: 3, w: 2, h: 2 });
+    const tenue: Scene = { ...deux, encounters: [{ id: 'enc', victoryCondition: { type: 'tenirLesZones', zones: [id, autre], auRound: 6, egalite: 'ennemis' } }] };
+    const zones = (s: Scene) => { const vc = s.encounters[0].victoryCondition; return vc?.type === 'tenirLesZones' && vc.zones; };
+    const renommee = renameEffectZone(tenue, id, 'puits', CAT);
+    expect(zones(renommee)).toEqual(['puits', autre]);
+    expect(zones(deleteSel(renommee, { type: 'effectZone', id: 'puits' }, CAT))).toEqual([autre]);
+    expect(zones(tenue)).toEqual([id, autre]);
+  });
+
   it('renameEffectZone est un no-op si id absent, vide, identique ou en collision', () => {
     const { scene } = addEffectZone(emptyScene('scene-test', 6, 6, CAT), { x: 0, y: 0, w: 2, h: 2 });
     const oldId = scene.effectZones![0].id;

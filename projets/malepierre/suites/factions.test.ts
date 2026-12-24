@@ -7,10 +7,10 @@ import {
 } from '../../../src/noyau';
 import type { GameOp } from '../../../src/engine/ops';
 import { refusDeLaBande } from '../../../src/engine/factions';
+import { francTireur } from '../../../src/engine/gages';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { termeDUneBande } from '../../../src/noyau/chapitreRecap';
 import { PARTICIPANT_LOCAL } from '../../../src/noyau/participantsDeCampagne';
-import { initialNet } from '../../../src/noyau/etat';
 import { bandesDesJoueurs } from '../../../src/noyau/sieges';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -22,7 +22,7 @@ import { jouerLaRencontreDuMonde } from '../../../src/hote/tour';
 import { PROFILS, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande } from '../partie';
-import { ouvrirLaCampagne, sauver } from './bandes.testkit';
+import { ouvrirLaCampagne, ouvrirLaSession, sauver } from './bandes.testkit';
 
 const BANDES: readonly Bande[] = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
 /** Ce que la bande de chaque rangée pense de celle de chaque colonne, dans l'ordre de `BANDES` : `H` hostile, `n` neutre. */
@@ -49,10 +49,14 @@ describe('les relations et les troupes des huit bandes', () => {
     expect(BANDES.map((de) => BANDES.map((envers) => (de === envers ? '-' : faction(de).relations?.find((r) => r.faction.id === envers)?.attitude === 'hostile' ? 'H' : 'n')).join(''))).toEqual(MATRICE);
   });
 
-  it.each(BANDES)('« %s » : une liste d’un rang de moins que son effectif au plus, dont l’IA engage les sept premiers', (id) => {
+  it.each(BANDES)('« %s » : une liste d’un rang de moins que son effectif au plus, dont l’IA engage les sept premiers, puis ses francs-tireurs', (id) => {
     const { recrues } = PROFILS[`recrues-${id}`]!;
     expect(recrues.length).toBeLessThanOrEqual(faction(id).effectifMax! - 1);
-    expect(PROFILS[id]!.recrues).toEqual(recrues.slice(0, 7));
+    const engagees = PROFILS[id]!.recrues;
+    expect(engagees.slice(0, PROFILS[id]!.effectif)).toEqual(recrues.slice(0, 7));
+    const francs = engagees.slice(7);
+    expect(francs.length).toBeGreaterThan(0);
+    expect(francs.filter((r) => !('fiche' in r) || !francTireur({ creatureId: r.fiche.ref }, CATALOGUE))).toEqual([]);
   });
 });
 
@@ -192,7 +196,7 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
   });
 
   it('un recruteur neutre dont elle n’admet aucune recrue la renvoie, la raison dite', () => {
-    const REFUSES: Partial<Record<Bande, readonly string[]>> = { 'clan-eshin': ['bourg', 'coupe-gorges'], 'peaux-vertes': ['bourg', 'coupe-gorges'] };
+    const REFUSES: Partial<Record<Bande, readonly string[]>> = { 'clan-eshin': ['coupe-gorges'], 'peaux-vertes': ['bourg'] };
     for (const lieu of ['bourg', 'coupe-gorges']) {
       const o = rouvrir(menee);
       auLieu(o, lieu);
@@ -271,9 +275,8 @@ describe('deux bandes à des joueurs', () => {
     parties.push(o);
     const s = () => o.partie.etat();
     expect([s().scheduledEffects.length > 0, s().scheduledEffects.every((e) => e.participant === undefined)], 'les minuteries de l’ouverture sont à toute la partie').toEqual([true, true]);
-    s().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
     const bande = s().compagnies.find((c) => String(c.faction) === 'bande-de-mordheim')!.id;
-    o.partie.envoyer({ type: 'affecterLaCompagnieAuSiege', args: [bande, 1] });
+    ouvrirLaSession(o, bande);
     expect(bandesDesJoueurs(s()).map((b) => [b.siege, compagnieParId(s(), b.compagnie)!.faction])).toEqual([[0, 'clan-eshin'], [1, 'bande-de-mordheim']]);
     expect(compagnieParId(s(), bande)!.flags).toEqual(s().flags);
   }, 60_000);

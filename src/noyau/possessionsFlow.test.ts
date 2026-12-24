@@ -18,6 +18,7 @@ import {
 import { heroCombatMount, heroMount, partyFullyMounted } from '../engine/mountTravel';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { etatInitialDuJeu, initialNet, type BattleState, type SerieSubie } from './etat';
 import { renvoyerLeHeros } from './partyFlow';
 import { creditBourse } from './bourseFlow';
@@ -39,6 +40,7 @@ const initial = etatInitialDuJeu();
 /** Harnais MINIMAL (get/set) — même patron que `bourseFlow.test.ts`/`partyFlow.test.ts`. */
 function makeHarness(party: Combatant[], possessions: Possession[] = []): { get: Get; set: Set } {
   let state = {
+    catalogue: catalogueDuProcessus(),
     party,
     possessions,
     compagnieDuGroupe: initial.compagnieDuGroupe, detenus: initial.detenus,

@@ -43,7 +43,7 @@ import {
   type WorldMap,
 } from './worldMap';
 import { sceneDuRegistre } from './monde/registreDesScenes';
-import { conditionCtxDe, porteursDeLaCotisation } from './bourseFlow';
+import { conditionCtxDe, membresDeLaCotisation } from './bourseFlow';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { enFonction } from '../engine/croissances';
 import { tenantDe } from '../engine/factions';
@@ -379,7 +379,7 @@ export function refusDeLOffreDuService(s: Jeu & Partial<CatalogueDeLaPartie>, et
   const ferme = refusDuService(s, svc, compagnie);
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
-  const vivants = porteursDeLaCotisation(s, compagnie === undefined ? undefined : { compagnie }).filter((h) => !h.dead);
+  const vivants = membresDeLaCotisation(s, compagnie === undefined ? undefined : { compagnie }).filter((h) => !h.dead);
   const tenant = tenantDuBien(s, svc, compagnie);
   if (tenant !== undefined && !vivants.some((h) => h.id === tenant)) return { motif: 'tenantAbsent', qui: dataLabel(svc.label) };
   if (!vivants.length) return { motif: 'groupeVide' };
@@ -488,7 +488,7 @@ function conclureAuNegoce(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensD
 
 /** Les héros de la compagnie qui prend la prise `id`, qui peuvent la marchander. Lustria 86 l.52 */
 const marchandeursDe = (s: Jeu, id: IdentiteDeLaPrise): Combatant[] =>
-  porteursDeLaCotisation(s, id.compagnie === undefined ? undefined : { compagnie: id.compagnie });
+  membresDeLaCotisation(s, id.compagnie === undefined ? undefined : { compagnie: id.compagnie });
 
 /** L'étape de Marchandage dans le sens `sens`, sur la prise et l'opposition de `meta`, que le marchandeur `porteur` a
  *  choisie ; annulée, rien n'est acheté, et la vente se conclut au prix écrit (`etapeDeConclusion`). MDG 15 l.385 */

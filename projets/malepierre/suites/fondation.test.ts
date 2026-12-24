@@ -1,6 +1,7 @@
 /** La fondation d'une bande de Malepierre hors de toute scène (`ouvrirLaPartieJoueur`) : sans chef, aucune recrue ; ses
  *  chefs prêts ; ses recrues jusqu'à l'effectif de sa faction ; son chef renvoyé, elle se refonde. MyEdO/game#5215 */
 import { afterEach, describe, expect, it } from 'vitest';
+import { francTireur } from '../../../src/engine/gages';
 import { candidatsOfferts, compagnieParId, entreeDe, membresDeLaCompagnieDuGroupe, type Combatant } from '../../../src/noyau';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Jeu } from '../../../src/hote/elements';
@@ -48,6 +49,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const { joueur, etat, jouer, chef } = fonder(faction);
     const max = entreeDe('factions', faction, etat().catalogue)!.effectifMax!;
     expect(joueur.chefs()).toHaveLength(3);
+    expect(joueur.chefs().map((c) => francTireur(joueur.chef(c.id)!, etat().catalogue)), 'aucun franc-tireur ne mène').toEqual([undefined, undefined, undefined]);
     expect(compagnieParId(etat(), etat().compagnieDuGroupe)!.faction).toBe(faction);
     chef();
     expect(joueur.chefs(), 'un chef engagé, plus aucun ne s’offre').toEqual([]);

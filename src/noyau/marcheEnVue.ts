@@ -186,7 +186,7 @@ function marcheOuvert(s: Jeu, cle: FenetreDuMarche, cat: Catalogue): MarcheEnVue
     demande: marchandises('port' in local ? Object.keys(local.port.demande ?? {}) : local.market.demande ?? []),
     chanceDeMarchand: 'market' in local ? availabilityPct(local.market, cat) : null,
     porteurs: formule.porteurs(s, cat).map(enVue),
-    bourse: totalDesBourses(s.party),
+    bourse: totalDesBourses(porteursDeLaCotisation(s)),
     offres: formule.offres(s).map((o): OffreEnVue => ({
       id: o.cargoId, nom: o.label, ...iconeDe(o.cargoId), dispo: o.enc, prixParEnc: enCo(o.basePrice),
       qualite: o.vinEvalue ? { ...o.vinEvalue, nom: garanti(o.qualiteSecreteDuVin, o.cargoId, 'qualité secrète du vin').libelles[o.vinEvalue.rang] } : null,

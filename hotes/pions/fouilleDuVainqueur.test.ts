@@ -20,7 +20,7 @@ import { joueurDeCampagne } from './joueurDeCampagne';
 
 poserLeBancDeLExpedition({}, { gardes: false });
 
-const JEU = jeuDeLExpedition({ ...REGLAGE, fouille: 'apresVictoire' });
+const JEU = jeuDeLExpedition({ ...REGLAGE, fouille: { vainqueur: 10 } });
 const PROJET = { id: 'fouille-du-vainqueur', formatDuContenu: null, composition: JEU.composition };
 
 /** La sauvegarde du groupe d'un bretteur aux ruines, face à une ligueuse de l'IA à une Blessure. */

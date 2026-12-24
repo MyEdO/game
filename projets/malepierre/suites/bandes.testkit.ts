@@ -1,7 +1,7 @@
 /** Les bandes du projet malepierre levées par sa façade (`leverLaBande`, `leverLaBandeAdverse`) (MyEdO/game#5202,
  *  MyEdO/game#5203) : deux bandes hors carte, et sa campagne ouverte, gardée et relue comme sa page le fait, à un joueur ou
  *  dont l'IA mène toutes les bandes (MyEdO/game#5215). */
-import { entreeDe, flowFromEffects, type AdversaireDuCombat, type Jeu, type ResultatDeLAppel, type SaveGame } from '../../../src/noyau';
+import { entreeDe, flowFromEffects, initialNet, type AdversaireDuCombat, type Jeu, type ResultatDeLAppel, type SaveGame } from '../../../src/noyau';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import type { Bande } from '../livre';
 import { leverLaBande, leverLaBandeAdverse, ouvrir, partie } from '../partie';
@@ -17,6 +17,12 @@ export function ouvrirLaCampagne(graine: number, humaines: readonly Bande[]): Pa
 }
 export const sauver = (o: PartieDeLHote, date: string): SaveGame => partie.sauver(o, date);
 export const recharger = (save: SaveGame): PartieDeLHote => tenue(partie.recharger(save));
+
+/** Ouvre une session en ligne, l'hôte et son invité présents, la compagnie `bande` affectée au siège de l'invité. */
+export function ouvrirLaSession(o: PartieDeLHote, bande: AdversaireDuCombat['compagnie']): void {
+  o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
+  o.partie.envoyer({ type: 'affecterLaCompagnieAuSiege', args: [bande, 1] });
+}
 
 /** Ouvre un interlude d'une semaine pour la bande de `o`. MyEdO/game#5673 */
 export const ouvrirLInterlude = (o: PartieDeLHote): ResultatDeLAppel =>

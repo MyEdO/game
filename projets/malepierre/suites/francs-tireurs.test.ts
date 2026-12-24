@@ -1,0 +1,208 @@
+/** Les francs-tireurs de Mordheim (MyEdO/game#5215) : leurs fiches et leurs primes, ce que chaque faction en engage, la
+ *  recherche d'un personnage célèbre dans un camp (Test de Ragot, LDB 23 l.118 ; CRB 027 l.42), et l'IA qui les paie. */
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import {
+  candidatsOfferts, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave, MINUTES_PER_DAY, paquetDuJeu, placeDuHeros, toBrass, type SaveGame,
+} from '../../../src/noyau';
+import { minutesParSemaine } from '../../../src/engine/clock';
+import type { GameOp } from '../../../src/engine/ops';
+import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
+import { fromBrass } from '../../../src/engine/money';
+import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import type { Combatant } from '../../../src/engine/types';
+import { contratDe, francTireur } from '../../../src/engine/gages';
+import { actorStatus } from '../../../src/engine/social';
+import { refusDeLaRecrue } from '../../../src/noyau/profilsDeCompagnie';
+import { battleRng } from '../../../src/noyau/battleRng';
+import { draineCascade } from '../../../src/noyau/cascade.testkit';
+import { compagnieParId, effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
+import { composerLeJeu } from '../../../src/hote/catalogue';
+import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { auSiege } from '../../../src/hote/geste.testkit';
+import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
+import { malepierre, PROFILS } from '../contenu';
+import { IDS_DES_BANDES, type Bande } from '../livre';
+import { JEU, leverLaBande } from '../partie';
+import { ouvrirLaCampagne, ouvrirLaSession, recharger, sauver } from './bandes.testkit';
+
+const CATALOGUE = composerLeJeu(JEU.composition);
+/** Chaque franc-tireur, sa prime en semaines de ses gages et les bandes qui l'engagent. */
+const FRANCS = {
+  'gladiateur-a-louer': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'peaux-vertes']],
+  'ogre-a-louer': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'morts-vivants', 'peaux-vertes']],
+  'halfling-a-louer': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs']],
+  'mage-a-louer': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'culte-des-possedes', 'clan-eshin', 'morts-vivants']],
+  'chevalier-solitaire': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'repurgateurs']],
+  'eclaireur-elfe': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'repurgateurs']],
+  'tueur-de-trolls-a-louer': [4, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'repurgateurs']],
+  aenur: [10, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs']],
+  'johann-le-surin': [10, ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'peaux-vertes']],
+  'bertha-bestraufrung': [undefined, ['soeurs-de-sigmar']],
+  veskit: [10, ['clan-eshin']],
+} as const;
+
+const SEMAINE = minutesParSemaine(CATALOGUE);
+const ouvertes: PartieDeLHote[] = [];
+let base: SaveGame;
+beforeAll(() => {
+  const o = ouvrirLaCampagne(2, ['bande-de-mordheim']);
+  leverLaBande(o, 1);
+  jouerLesGestesAttendus(o, [], {}, () => null);
+  base = sauver(o, '2026-01-01T00:00:00.000Z');
+  o.partie.fermer();
+}, 60_000);
+afterEach(() => {
+  for (const o of ouvertes.splice(0)) o.partie.fermer();
+});
+const jouerLesOps = (o: PartieDeLHote, ops: GameOp[]) =>
+  expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops }]) }).issue).toBe('appliquee');
+/** La campagne posée au lieu `lieu`, le premier de sa bande riche, à son écran ; `tirages` dés jetés avant. */
+function auLieu(lieu: string, tirages = 0): PartieDeLHote {
+  const lue = lireSave(exporterLaSauvegarde(structuredClone(base)), null, CATALOGUE);
+  if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
+  const o = recharger(lue);
+  ouvertes.push(o);
+  jouerLesOps(o, [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu } } }] as GameOp[]);
+  enrichir(o.partie.etat().party[0]!, 400);
+  for (let i = 0; i < tirages; i++) battleRng().int(1, 100);
+  auSiege(o, 'ouvrirLeLieu');
+  return o;
+}
+/** Écrit `couronnes` à la bourse de `h`. */
+const enrichir = (h: Combatant, couronnes: number) => Object.assign(h, withBourseMoney(h, fromBrass(240 * couronnes), idsDeTest, CATALOGUE));
+/** Passe `minutes` minutes, l'entretien de chaque nuit joué. */
+const avancer = (o: PartieDeLHote, minutes: number) => {
+  o.partie.etat().avancerLeTemps(minutes);
+  draineCascade(o.partie.etat);
+  jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
+};
+const refusDeLaRecherche = (o: PartieDeLHote) => Object.fromEntries(lieuEnVue(o.partie.etat())!.services.find((s) => s.id === 'recherche')!.gestes.map((g) => [g.geste.args[1], g.refus && humanizeRefus(g.refus, catalogueDu(o.partie.etat()))]));
+/** Cherche `qui` au lieu où se tient la bande ; vrai s'il se présente. */
+function chercher(o: PartieDeLHote, qui: string): boolean {
+  auSiege(o, 'prendreLOffre', ['recherche', `chercher-${qui}`]);
+  jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, (s) => (fenetreDuJeu(s) ? null : true));
+  return candidatsOfferts(o.partie.etat()).some((c) => placeDuHeros(o.partie.etat(), c.id)!.heros.creatureId === qui);
+}
+
+describe('les fiches des francs-tireurs', () => {
+  it.each(Object.entries(FRANCS))('« %s » : sa prime, et les seules bandes qu’il sert', (ref, [semaines, servies]) => {
+    const engage = (f: Bande) => refusDeLaRecrue(recrue, CATALOGUE, f as never) === null;
+    const franc = francTireur({ creatureId: ref }, CATALOGUE)!;
+    expect(franc.semaines).toBe(semaines);
+    const recrue = { fiche: { ref } } as Parameters<typeof refusDeLaRecrue>[0];
+    expect(IDS_DES_BANDES.filter(engage)).toEqual(IDS_DES_BANDES.filter((f) => (servies as readonly string[]).includes(f)));
+  });
+
+  it('chacun se bâtit, sans monture, sa carrière et ses sorts en main, sa semaine sous l’Échelon Or', () => {
+    const o = auLieu('bourg');
+    for (const ref of Object.keys(FRANCS)) {
+      const recrue = Object.values(PROFILS).flatMap((p) => p.recrues).find((r) => 'fiche' in r && r.fiche.ref === ref) as { fiche: { ref: string } };
+      o.partie.envoyer({ type: 'recruterLeHeros', args: [recrue] } as never);
+    }
+    const s = o.partie.etat();
+    // Bertha et Veskit refusent la bande.
+    const venus = effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => h.creatureId && h.creatureId in FRANCS);
+    expect(venus.map((h) => [h.creatureId, h.career])).toEqual([
+      ['gladiateur-a-louer', 'gladiateur'], ['ogre-a-louer', undefined], ['halfling-a-louer', 'chasseur'], ['mage-a-louer', 'sorcier'], ['chevalier-solitaire', undefined],
+      ['eclaireur-elfe', 'eclaireur'], ['tueur-de-trolls-a-louer', 'tueur'], ['aenur', 'duelliste'], ['johann-le-surin', undefined],
+    ]);
+    expect(venus.find((h) => h.creatureId === 'mage-a-louer')!.spells).toEqual(['choc', 'flechette']);
+    expect(s.possessions.filter((p) => p.nature === 'bete')).toEqual([]);
+    for (const h of venus) {
+      const { semaine, prime } = contratDe(h, actorStatus(h, CATALOGUE), CATALOGUE);
+      expect(toBrass(semaine), h.creatureId).toBeLessThanOrEqual(6 * 240);
+      expect(toBrass(prime!), h.creatureId).toBe(FRANCS[h.creatureId as keyof typeof FRANCS][0]! * toBrass(semaine));
+    }
+  });
+});
+
+describe('la recherche d’un personnage célèbre', () => {
+  sousLaCadence('auto');
+
+  it('chaque recherche dure un jour, sous un Test de Ragot Intermédiaire, Difficile pour Johann', () => {
+    const offres = paquetDuJeu(malepierre).worldMap!.places.flatMap((p) => (p.services ?? []).filter((x) => x.id === 'recherche').flatMap((x) => x.offres!.map((f) => [p.id, f] as const)));
+    expect(offres.map(([lieu, f]) => [lieu, f.id, f.temps!.minutes, JSON.stringify(f.flow).match(/"id":"ragot"\},"difficulty":"(\w+)"/)?.[1]])).toEqual([
+      ['brigandsburg', 'chercher-johann-le-surin', MINUTES_PER_DAY, 'difficile'], ['brigandsburg', 'chercher-veskit', MINUTES_PER_DAY, 'intermediaire'],
+      ['havre', 'chercher-aenur', MINUTES_PER_DAY, 'intermediaire'], ['havre', 'chercher-bertha-bestraufrung', MINUTES_PER_DAY, 'intermediaire'],
+    ]);
+  });
+
+  /** Le Havre est-il interrogé cette semaine par la bande du groupe ? */
+  const faite = (o: PartieDeLHote) => o.partie.etat().flags['recherche-au-havre'] === true;
+  /** Un tour sans bataille, l'écran du lieu rouvert. */
+  const uneSemaine = (o: PartieDeLHote) => {
+    if (o.partie.etat().lieuOuvert) auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
+    avancer(o, SEMAINE);
+    avancer(o, 1);
+    if (!o.partie.etat().lieuOuvert) auSiege(o, 'ouvrirLeLieu');
+  };
+
+  // Les dés jetés avant la recherche, mesurés de 0 à 3 : le premier échec et la première réussite.
+  it.each([[0, false], [3, true]])('après %i dés, trouvé : %s ; la recherche ferme le camp pour la semaine', (tirages, trouve) => {
+    const o = auLieu('havre', tirages);
+    expect(refusDeLaRecherche(o)).toEqual({ 'chercher-aenur': null, 'chercher-bertha-bestraufrung': expect.stringContaining('Sœurs de Sigmar') });
+    expect(chercher(o, 'aenur')).toBe(trouve);
+    expect([faite(o), refusDeLaRecherche(o)['chercher-aenur']]).toEqual([true, expect.stringContaining('déjà')]);
+    if (trouve) {
+      const c = candidatsOfferts(o.partie.etat()).find((x) => x.nom.startsWith('Aenur'))!;
+      expect([toBrass(c.prime!), c.refus]).toEqual([10 * toBrass(c.gages), null]);
+      auSiege(o, c.engagement.type, [...c.engagement.args]);
+      expect(placeDuHeros(o.partie.etat(), c.id)!.heros.gages).toBeDefined();
+    }
+    uneSemaine(o);
+    expect([faite(o), refusDeLaRecherche(o)['chercher-aenur']], 'la semaine suivante').toEqual([false, null]);
+  }, 60_000);
+
+  it('trouvé et non payé, il reste à retrouver', () => {
+    const o = auLieu('havre', 3);
+    for (const h of o.partie.etat().party) enrichir(h, 1);
+    expect(chercher(o, 'aenur')).toBe(true);
+    expect(candidatsOfferts(o.partie.etat())[0]!.refus).toMatchObject({ motif: 'bourseInsuffisante' });
+    auSiege(o, 'ordonner', [o.partie.etat().compagnieDuGroupe, { verbe: 'tenir' }]);
+    auSiege(o, 'resoudreLeTour', []);
+    jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
+    uneSemaine(o);
+    expect([candidatsOfferts(o.partie.etat()), refusDeLaRecherche(o)['chercher-aenur']]).toEqual([[], null]);
+  }, 60_000);
+
+  it('la recherche de Marc ne ferme pas le Havre à la bande d’Anna, et se rouvre à la sienne', () => {
+    const o = ouvrirLaCampagne(2, ['bande-de-mordheim', 'mercenaires-de-marienburg']);
+    ouvertes.push(o);
+    leverLaBande(o, 1);
+    jouerLesGestesAttendus(o, [], {}, () => null);
+    const s = () => o.partie.etat();
+    const marc = s().compagnieDuGroupe, anna = s().compagnies.find((c) => (c.faction as string) === 'mercenaires-de-marienburg')!.id;
+    leverLaBande(o, 1, anna);
+    ouvrirLaSession(o, anna);
+    jouerLesOps(o, [marc, anna].map((id) => ({ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: 'havre' } } })) as GameOp[]);
+    auSiege(o, 'ouvrirLeLieu');
+    const chezAnna = () => compagnieParId(s(), anna)!.flags?.['recherche-au-havre'] === true;
+    chercher(o, 'aenur');
+    expect([s().compagnieDuGroupe, faite(o), chezAnna()]).toEqual([marc, true, false]);
+    uneSemaine(o);
+    expect([s().compagnieDuGroupe, faite(o), chezAnna()], 'la semaine suivante').toEqual([marc, false, false]);
+  }, 90_000);
+});
+
+describe('l’IA et les francs-tireurs', () => {
+  it('à l’effectif, elle engage le premier de sa liste à sa prime et à sa semaine, s’il est dans ses moyens, jamais un célèbre', () => {
+    for (const id of IDS_DES_BANDES) expect(PROFILS[id]!.recrues.filter((r) => 'fiche' in r && entreeDe('creatures', r.fiche.ref, CATALOGUE)?.named)).toEqual([]);
+    for (const [couronnes, attendus] of [[0, []], [200, ['eclaireur-elfe']]] as const) {
+      const o = auLieu('bourg');
+      const bande = o.partie.etat().compagnies.find((c) => (c.faction as string) === 'mercenaires-de-marienburg')!.id;
+      const membres = () => effectifDeLaCompagnie(o.partie.etat(), bande);
+      const francs = () => membres().filter((h) => francTireur(h, CATALOGUE));
+      expect(francs(), 'aucun à l’ouverture').toEqual([]);
+      membres().forEach((h, i) => enrichir(h, i ? 0 : couronnes));
+      auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
+      // L'entretien des nuits tient la main : le tour dû se joue à l'avance suivante (`tourJouable`).
+      avancer(o, SEMAINE);
+      avancer(o, 1);
+      expect(francs().map((h) => [h.creatureId, !!h.gages])).toEqual(attendus.map((id) => [id, true]));
+      if (couronnes) expect(toBrass(bourseOf(francs()[0]!)), 'la prime et la semaine').toBeGreaterThanOrEqual(5 * toBrass(contratDe(francs()[0]!, actorStatus(francs()[0]!, CATALOGUE), CATALOGUE).semaine));
+      o.partie.fermer();
+      ouvertes.pop();
+    }
+  }, 60_000);
+});

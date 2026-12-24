@@ -974,7 +974,7 @@ export {
 } from './persistance/elagage';
 export { refusDuProfil, type ProfilsDeCompagnie } from './profilsDeCompagnie';
 export { gagesDuGroupe } from './gages';
-export { engagementDeLaRecrue } from './piloteDesCompagnies';
+export { engagementDeLaRecrue, estFrancTireur } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export {
   gesteDeResoudreLeTour,
