@@ -210,7 +210,7 @@ export function campDuJet(j: Jet, d: DessinsDeLHote): string {
     ${j.combattant ? d.portrait(j.combattant) : ''}
     <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}
       <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${seuilDuJet(j)}</span>` : ''}${resultat}</div></div>
-    <div class="issue-du-jet">${esc([j.verdict, j.dr].filter(Boolean).join(' · '))}</div>
+    <div class="issue-du-jet">${esc([j.verdict === j.resultat ? null : j.verdict, j.dr].filter(Boolean).join(' · '))}</div>
   </div>`;
 }
 

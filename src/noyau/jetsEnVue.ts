@@ -711,6 +711,8 @@ export interface ConsequenceEnVue {
 /** L'identité de rangée est locale au jet. Un résultat masqué ne porte aucune valeur du dé. */
 export type LigneDeJet = DonneesDeLigne & {
   id: string;
+  /** Au bilan d'une cascade, ce que son étape résolvait, quand son Test ne le dit pas. */
+  objet?: string;
   etat: EtatDeLigneDeJet;
   reference: ReferenceDeJet | null;
   porteurHorsDeVue?: true;
@@ -720,7 +722,7 @@ export type LigneDeJet = DonneesDeLigne & {
 };
 /** Une ligne telle que son lecteur la pose, avant ce que le groupe en voit : une ligne masquée garde son Test jeté
  *  (`jete`), que le groupe ne voit pas encore. */
-type LigneLue = DonneesDeLigne & { id?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
+type LigneLue = DonneesDeLigne & { id?: string; objet?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
   /** La valeur bornée et les modificateurs de DR dont `cible` est le seuil, avant le jet. */
   annonce?: { target: number; drComptes: number } };
 
@@ -1316,7 +1318,9 @@ export function consequencesDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step
 function jetsDeLaCascade(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue): JetLuEnVue[] {
   const p = s.pendingCascade;
   if (!p) return [];
-  if (p.cursor >= p.participants.length) return p.participants.filter((st) => !st.jet).flatMap((st) => lireEtape(s, st, false, cat));
+  if (p.cursor >= p.participants.length) return p.participants.filter((st) => !st.jet).flatMap((st) => lireEtape(s, st, false, cat).map((j) => ({
+    ...j, lignes: j.lignes.map((l) => (l.genre === 'test' && st.label && st.label !== l.test ? { ...l, objet: st.label } : l)),
+  })));
   const cur = p.participants[p.cursor];
   if (!cur) return [];
   if (!cur.jet) return lireEtape(s, cur, true, cat);

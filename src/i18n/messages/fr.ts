@@ -8173,6 +8173,7 @@ export const fr = {
   'malepierre.candidats': 'Hommes de main à louer',
   'malepierre.refus.bataille': 'La bande doit aligner {n} membres en état de se battre pour livrer bataille.',
   'malepierre.refus.interlude': 'L’interlude se prend en halte : menez d’abord la bande au bourg.',
+  'malepierre.refus.bandeVide': 'La bande n’a plus personne : créez un membre pour la refonder.',
   'malepierre.refus.creationEnCours': 'Un membre se crée : engagez-le ou abandonnez sa création d’abord.',
   'malepierre.fonder.prete': 'Bande prête',
   'malepierre.fonder.desc': 'Il faut un chef et au moins {n} hommes de main. Créez le chef, puis engagez ses hommes dans la salle, ou prenez une bande prête.',

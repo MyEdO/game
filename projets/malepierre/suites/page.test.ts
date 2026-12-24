@@ -17,7 +17,7 @@ import type { Stockage } from '../../../src/lib/stockage';
 import type { Jeu, Puce } from '../../../src/hote/elements';
 import { jouerLeJeu, journalRelu, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import {
-  JEU, refusDuJeu, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre, sauver,
+  JEU, refusDuJeu, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, ouvrirLInterlude, refusDeLivrer, reprendre, sauver,
 } from '../partie';
 import { livrerBataille } from '../bataille';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
@@ -790,6 +790,26 @@ describe('la bande tuée jusqu’au dernier en bataille (MyEdO/game#6891)', () =
     expect([etat.party.map((h) => !!h.dead), fenetreDuJeu(etat)?.cle]).toEqual([Array(MEMBRES_POUR_LIVRER).fill(true), 'aneantissement']);
     o.partie.fermer();
   }, 60_000);
+});
+
+describe('le seul survivant d’une bataille, un homme de main Inconscient (#7160)', () => {
+  sousLaCadence('auto');
+
+  it('prend la tête de la bande : l’interlude ne le congédie pas, faute de paie, et s’ouvre sur lui', () => {
+    const o = ouvrir(12);
+    leverLaBande(o, MEMBRES_POUR_LIVRER);
+    const party = o.partie.etat().party;
+    const seul = party[party.length - 1].id;
+    expect(party[party.length - 1].gages).toBeDefined();
+    o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: seul, ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] }]) });
+    o.partie.renvoyerLesHeros(party.slice(0, -1).map((h) => h.id), 'compagnie');
+    expect(o.partie.etat().party.map((h) => [h.id, h.gages, h.patron])).toEqual([[seul, undefined, undefined]]);
+    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+    ouvrirLInterlude(o);
+    expect(o.partie.etat().interlude).toBeTruthy();
+    expect(o.partie.etat().party.map((h) => h.id)).toEqual([seul]);
+    o.partie.fermer();
+  });
 });
 
 describe('la bataille de la page malepierre jouée au clic dans l’écran de combat, en cadence manuel (#5209, #6036)', () => {

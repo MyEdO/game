@@ -14,7 +14,7 @@ import {
 
 /** Hommes de main à louer à l'ouverture, valeur d'adaptation. MyEdO/game#5201 § 7 */
 const CANDIDATS = 9;
-const sansMembre = (etat: Jeu) => (membresDeLaCompagnieDuGroupe(etat).some((h) => !h.dead) ? null : '');
+const sansMembre = (etat: Jeu) => (membresDeLaCompagnieDuGroupe(etat).some((h) => !h.dead) ? null : t('malepierre.refus.bandeVide'));
 
 /** La compagnie de Malepierre à la page de gestion. */
 export const gestion: GestionDeCompagnie = {

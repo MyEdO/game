@@ -153,6 +153,8 @@ export interface Jet {
   marchandage?: true;
   /** Activité du voyage motivant ce test, lorsque la rangée la précise. */
   poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> };
+  /** ce que son étape résolvait, au bilan d'une suite de Tests (`LigneDeJet.objet`). Le kit le rend, Godot non (`ChampDuKit`). */
+  objet?: ChampDuKit<string>;
   /** `jet`. */
   type: 'jet';
   /** stable dans sa zone. */

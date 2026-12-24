@@ -34,10 +34,17 @@ main[data-theme="gestion"] :is(.vue, .navigation-colonie):has(> .coin-de-partie)
 .vue > .cadre [data-zone="journal.lignes"] > .defile { max-height: 228px; }
 /* sur un grand écran, la colonne suit la largeur ; la bande se lit sur deux rangs de front */
 @media (min-width: 1500px) {
-  main[data-theme="gestion"] { max-width: min(82vw, 1720px); }
+  main[data-theme="gestion"] { max-width: 90vw; }
+  main[data-theme="gestion"] > :is(.vue:not(:has(.ecran-plein)), .navigation-colonie) { zoom: var(--grandeur); }
   .vue > .compagnie { grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr); }
   .vue .effectif [data-zone="groupe.heros"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+  /* les gestes d'un membre se rangent ensemble, sous lui */
+  .vue .effectif .rang > .qui { flex-basis: calc(100% - 80px); }
 }
+/* la page grandit avec l'écran, comme la scène fixe (`echelleDeLaScene`) */
+@media (min-width: 1500px) { :root { --grandeur: 1.2; } }
+@media (min-width: 1800px) { :root { --grandeur: 1.4; } }
+@media (min-width: 2400px) { :root { --grandeur: 1.9; } }
 @media (max-width: 899px) {
   .vue > .compagnie { grid-template-columns: minmax(0, 1fr); }
   .navigation-colonie .de-titre .n { font-size: clamp(20px, 6.5vw, 29px); line-height: 36px; }

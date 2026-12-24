@@ -1249,7 +1249,7 @@ function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[]) {
   ecarterLesNoms(pions.map((q) => {
     const hote = figureDe(q.id)!;
     const echelle = Number(hote.style.getPropertyValue('--s'));
-    return { hote, echelle, origine: [Number(hote.dataset.px) - PIED_DU_PION[0] * echelle, Number(hote.dataset.py) - PIED_DU_PION[1] * echelle] };
+    return { hote, echelle, tete: piedEtTete(q).tete, origine: [Number(hote.dataset.px) - PIED_DU_PION[0] * echelle, Number(hote.dataset.py) - PIED_DU_PION[1] * echelle] };
   }));
 }
 

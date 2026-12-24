@@ -130,6 +130,7 @@
 #verdict.tests .tete{display:flex;align-items:baseline;gap:12px}
 #verdict.tests table{margin-top:4px}
 #verdict.tests .lanceurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin-top:6px}
+#verdict.tests .lanceurs.divers{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
 #verdict.tests .lanceur{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border:1px solid rgba(60,40,20,.35);border-radius:3px;background:none;color:var(--encre);font:inherit;text-align:left}
 /* deux rangées tiennent sans défiler */
 #verdict.tests .lanceurs:has(>:nth-child(6)){gap:5px;margin-top:4px}
@@ -137,10 +138,10 @@
 #verdict.tests .lanceurs:has(>:nth-child(6)) i{line-height:12px}
 #verdict.tests .lanceur.courant{border:2px solid var(--laiton);background:rgba(255,240,190,.5);padding:0 5px}
 #verdict.tests .lanceur>span{display:flex;flex-direction:column;min-width:0}
+#verdict.tests .lanceur>span>span{line-height:16px}
 #verdict.tests .lanceur b{font-size:17px;line-height:20px}
 #verdict.tests .lanceur i{font:11.5px/14px "Fell SC";overflow-wrap:anywhere;overflow-x:clip}
 #verdict.tests .lanceur>span>b:empty{display:none}
-#verdict.tests .lanceur>span>span{white-space:nowrap}
 #verdict.tests tr.libelle-valeur>td:first-child{white-space:normal;line-height:19px}
 #verdict.tests .lanceur.courant :is(b,i){color:var(--encre-rouge)}
 #jet .place>:is(#critique,#verdict.tests){height:100%;display:flex;flex-direction:column}

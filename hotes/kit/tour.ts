@@ -443,6 +443,9 @@ const testeur = (j: Jet, d: DessinsDeLHote, cote: CoteDuCamp = ''): string => {
   });
 };
 
+/** `texte` est déjà parmi `dits`, au dé près qu'ils nomment (« Désertion (4d100) »). */
+const redit = (dits: readonly string[], texte: string): boolean => dits.some((x) => x === texte || x.startsWith(`${texte} (`));
+
 /** Le héros qui choisit ou subit sans seuil, dans l'ordre de ses éléments : son portrait ; son nom suivi de ses puces,
  *  ses lignes dessous, ce que son choix coûte (`cout`) en étiquette, chaque jauge en mesure sur son seuil ; puis son jet, ses deux d10, ou le dé qu'il tire (`tirage`), le sceau de chaque puce
  *  qui le suit, vide avant le dé, et les lignes de son issue. Menacé (`alerte`), il se lit en rouge. */
@@ -452,7 +455,7 @@ export function heros(e: Entite, d: DessinsDeLHote): string {
   const [avant, apres] = k < 0 ? [e.elements, []] : [e.elements.slice(0, k), e.elements.slice(jet ? k + 1 : k)];
   const visage = e.elements.find((x) => x.type === 'portrait');
   const marques = avant.map((x) => (x.type === 'puce' ? ` ${etiquette({ texte: esc(x.libelle) })}` : '')).join('');
-  const sous = avant.flatMap((x) => (x.type === 'ligne' && x.id !== 'cout' ? [esc(x.texte)] : [])).join(separateur());
+  const sous = avant.flatMap((x) => (x.type === 'ligne' && x.id !== 'cout' && !redit([e.nom], x.texte) ? [esc(x.texte)] : [])).join(separateur());
   const cout = avant.map((x) => (x.type === 'ligne' && x.id === 'cout' ? etiquette({ texte: esc(x.texte) }) : '')).join('');
   const mesures = avant.map((x) => (x.type === 'jauge'
     ? `<div class="points">${regle({ libelle: esc(x.libelle), valeur: esc(x.texte), variante: 'mesure', format: 'nombre', dessous: rangDePas({ pleins: x.courant, total: x.max, taille: 'petit', teinte: 'cire' }) })}</div>`
@@ -586,24 +589,27 @@ const jetEnLigne = (e: Jet, d: DessinsDeLHote): string => ligneDeListe({
 });
 
 /** Une bande de Tests au large : son nom et ce qui la joue (`sous`), une case par lanceur (une entité : son jet, sa fiche au
- *  clic), celui qui joue (`alerte`) en lumière : son portrait ou, sans visage, son nom, son seuil, ses DR ou ce qu'il attend ; qui, son poste, son
+ *  clic), celui qui joue (`alerte`) en lumière : son portrait ou, sans visage, son nom, son seuil, ses DR ou ce qu'il attend, ce que joue son Test (`objet`, sinon son poste et lui) quand la bande en mêle plusieurs ; qui, son poste, son
  *  Test et son dé au survol. Sous elles, ce que ses lignes disent et ce que décide chaque issue (`enjeu/<k>`). */
 const bande = (e: Entite, d: DessinsDeLHote): string => {
   const sous = e.elements.find((x) => x.type === 'ligne' && x.id === 'sous');
+  const jetDe = (l: Element) => (l.type === 'entite' ? l.elements.find((x) => x.type === 'jet') : undefined);
+  const teste = (j: Jet) => (j.objet ? [j.objet] : eprouve(j)).map(esc).join(separateur());
+  const divers = new Set(e.elements.flatMap((l) => { const j = jetDe(l); return j ? [teste(j)] : []; })).size > 1;
   const cases = e.elements.flatMap((l) => {
-    const j = l.type === 'entite' && l.elements.find((x) => x.type === 'jet');
+    const j = jetDe(l);
     if (l.type !== 'entite' || !j) return [];
     const fiche = l.elements.find((x): x is Bouton => x.type === 'bouton' && 'fiche' in x.jeu);
     const courant = l.ton === 'alerte', balise = fiche ? 'button' : 'div';
     const attend = j.dr ?? (j.resultat === null ? (courant ? MOTS.aLancer : MOTS.aVenir) : j.verdict ?? j.resultat);
     const visage = j.combattant ? d.portrait(j.combattant, 'menu') : l.nom ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'menu' }) : '';
     const seuil = `<b class="gothique">${esc(j.cible ?? '')}</b>`;
-    const dits = [l.nom, [eprouve(j).join(' · '), j.cible].filter(Boolean).join(' '), j.resultat && `dé ${j.resultat}`, j.verdict].flatMap((x) => (x ? [esc(x)] : [])).join(' · ');
-    return [`<${balise}${fiche ? ` type="button" ${gesteDuBouton(fiche)}` : ''} class="lanceur${courant ? ' courant' : ''}" data-ton="${j.ton}" data-bulle="${dits}">${visage}<span>${j.combattant ? `${seuil}<i>${esc(attend)}</i>` : `<span>${seuil} <i>${esc(attend)}</i></span><i>${esc(l.nom || j.libelle)}</i>`}</span></${balise}>`];
+    const dits = [l.nom, j.objet, [eprouve(j).join(' · '), j.cible].filter(Boolean).join(' '), j.resultat && `dé ${j.resultat}`, j.verdict].flatMap((x) => (x ? [esc(x)] : [])).join(' · ');
+    return [`<${balise}${fiche ? ` type="button" ${gesteDuBouton(fiche)}` : ''} class="lanceur${courant ? ' courant' : ''}" data-ton="${j.ton}" data-bulle="${dits}">${visage}<span>${j.combattant && !divers ? `${seuil}<i>${esc(attend)}</i>` : `<span>${seuil} <i>${esc(attend)}</i></span><i>${j.combattant ? teste(j) : esc(l.nom || j.libelle)}</i>`}</span></${balise}>`];
   });
   const lignes = e.elements.map((x) => (x.type === 'ligne' && x !== sous ? regle({ libelle: esc(x.texte), valeur: '', variante: 'tabulaire' })
     : x.type === 'puce' ? regle({ libelle: esc(x.libelle), valeur: esc(x.valeur ?? ''), variante: 'tabulaire' }) : ''));
-  return `<div id="verdict" class="tests"><div class="tete">${titreDuPanneau({ texte: esc(e.nom) })}${sous?.type === 'ligne' ? sousTitre({ texte: esc(sous.texte) }) : ''}</div>${defile(`<div class="lanceurs">${cases.join('')}</div><table>${lignes.join('')}</table>`)}</div>`;
+  return `<div id="verdict" class="tests"><div class="tete">${titreDuPanneau({ texte: esc(e.nom) })}${sous?.type === 'ligne' ? sousTitre({ texte: esc(sous.texte) }) : ''}</div>${defile(`<div class="lanceurs${divers ? ' divers' : ''}">${cases.join('')}</div><table>${lignes.join('')}</table>`)}</div>`;
 };
 
 /** Les autres rôles d'un Test d'équipage, chacun lancé à son tour : la règle qui les additionne en rubrique, puis
@@ -778,12 +784,12 @@ const CARTES_DE_LA_FENETRE = 3;
 function sansRedite(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>): Partial<ZonesDeLEcran & ZonesDeLaSuite> {
   const titre = (z['fenetre.titre'] ?? []).map((l) => l.texte).join(''), corps = z['fenetre.corps'] ?? [];
   const dits = [titre, ...corps.flatMap((e) => (e.type === 'jet' ? [...eprouve(e), ...[titre, e.poste?.nom].map((nom) => `${nom} (${e.libelle})`)] : []))].filter(Boolean);
-  const dit = (texte: string) => dits.some((x) => x === texte || x.startsWith(`${texte} (`));
-  const redit = (e: Element) => e.type === 'ligne' && dit(e.texte);
+  const dit = (texte: string) => redit(dits, texte);
+  const redite = (e: Element) => e.type === 'ligne' && dit(e.texte);
   const allege = (e: Element): Element => (e.type === 'entite' && e.id === 'enjeu' && dit(e.nom) ? { ...e, nom: '' } : e.type === 'jet' && e.poste?.nom === titre ? { ...e, poste: { ...e.poste, nom: '' } } : e);
   return {
-    ...z, ...(z['fenetre.etape'] ? { 'fenetre.etape': z['fenetre.etape'].filter((e) => !redit(e)) } : {}),
-    'fenetre.corps': corps.filter((e) => !redit(e)).map(allege),
+    ...z, ...(z['fenetre.etape'] ? { 'fenetre.etape': z['fenetre.etape'].filter((e) => !redite(e)) } : {}),
+    'fenetre.corps': corps.filter((e) => !redite(e)).map(allege),
   };
 }
 

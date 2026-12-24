@@ -217,7 +217,7 @@ function cartonDeLArret(a: Arret, z: Zones, avis: string, enTest: boolean, d: De
     [valeurs.length ? 'texte-du-choix' : 'texte']: defile(texte),
     ...(valeurs.length ? { [parts ? 'paies' : 'choix']: paies } : {}),
     parts: parts && cadre(bourse(parts), { fond: 'bois', ferre: false }),
-    [autres.length > 1 ? 'gestes' : 'geste']: gestes,
+    [autres.length > 1 ? 'gestes' : parts ? 'geste' : 'geste-centre']: gestes,
   }, 'cartonDeLArret')}${a.de ? `<span class="de">${d10(esc(a.de), 'grand')}</span>` : ''}`,
   { fond: 'parchemin', ruban: esc(a.ruban), attrs: `id="evenement" data-piece="carton" ${place(CADRES.carton)}` });
 }
