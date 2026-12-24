@@ -5,7 +5,7 @@
  *  - Opérations bancaires : LDB 23 l.164-176
  *  - Revenus : LDB 08 l.105-120 (`gainDeStatut`, `engine/money`)
  */
-import { RNG, rollDice } from './dice';
+import { totalDuDe, type LancerUnDe } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
 import type { CharKey, Combatant, Difficulty, ItemInstance, SkillInstance, Availability } from './types';
 import type { Formula, GameOp } from './ops';
@@ -1122,7 +1122,7 @@ export const objetsIntrouvables = (cat: Catalogue): { id: string; label: string;
 
 /** Revenus d'une semaine de travail par Statut, `pct` pour cent du tirage, arrondis à l'inférieur. LDB 08 l.105-120 ;
  *  CRB 048 l.145-153 */
-export function statusIncome(tier: StatusTier, standing: number, rng: RNG, pct = 100): Money {
+export function statusIncome(tier: StatusTier, standing: number, lancer: LancerUnDe, pct = 100): Money {
   const { de, unite } = gainDeStatut(tier, standing);
-  return fromBrass(Math.floor((toBrass(enPieces(unite, rollDice(de, rng))) * pct) / 100));
+  return fromBrass(Math.floor((toBrass(enPieces(unite, de.n ? lancer(de) : totalDuDe(de, 0))) * pct) / 100));
 }

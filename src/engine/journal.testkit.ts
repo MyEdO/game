@@ -72,6 +72,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'opposition': return `${campEnClair(e.attaquant)} ${campEnClair(e.defenseur)}`;
     case 'de': return [e.nom, e.libelle].filter((x) => x != null).join(' ');
     case 'dePose': return e.nom ?? '';
+    case 'lotDeDes': return e.libelle;
     case 'testDEquipage': return e.libelle;
     case 'coup': return 'cible' in e.issue ? `${e.issue.attaquant} ${e.issue.cible}` : e.issue.attaquant;
     case 'incantation': case 'focalisation': return e.lanceur;

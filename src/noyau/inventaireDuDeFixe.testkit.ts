@@ -157,7 +157,7 @@ export const FIXTURES: Partial<Record<FlowKey, Fixture>> = {
   // LOT DE DÉS d'un étal (#1426) : le seul verbe est la POSE. La rangée n'a ni cible ni réussite —
   // ce qu'on vérifie est le SEUL contrat qui existe ici : la valeur SAISIE est la valeur APPLIQUÉE.
   etalLot: {
-    state: { pendingEtalLot: { label: 'Halle', cible: 'land', participants: [{ id: 'de-1', label: 'Présence d’un marchand (≤ 90)', min: 1, max: 100, value: 88, interactive: true, result: null }] } },
+    state: { pendingEtalLot: { label: 'Halle', lot: { cible: 'land' }, participants: [{ id: 'de-1', label: 'Présence d’un marchand (≤ 90)', spec: { n: 1, sides: 100 }, value: 88, interactive: true, result: null }] } },
     pid: 'de-1',
     read: (s) => { const v = P<{ participants: { value: number }[] }>(s, 'pendingEtalLot').participants[0].value; return { roll: v, success: v <= T }; },
   },

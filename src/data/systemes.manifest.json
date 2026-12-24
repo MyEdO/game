@@ -170,7 +170,8 @@
       "src/engine/bargain.ts",
       "src/engine/cargo.ts",
       "src/engine/landCargo.ts",
-      "src/noyau/etalLotFlow.ts"
+      "src/noyau/etalLotFlow.ts",
+      "src/noyau/rumeursDeCommerce.ts"
     ],
     "etat": "complet",
     "ticket": null,

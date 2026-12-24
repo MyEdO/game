@@ -47,7 +47,7 @@ import { refusDuMarche } from './landMarketFlow';
 import { autrePortAuHasard, currentPort, refusDuPort } from './portFlow';
 import { openPortAt } from './seaVoyageFlow';
 import { quaiDuGroupe } from './worldMap';
-import { desEnSuite } from '../engine/dice.testkit';
+import { auxDes, deMin } from '../engine/dice.testkit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -477,7 +477,7 @@ describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.
   it('le Port vacant n’est ni une cible de Demande ni un quai ; son port se refuse sans lever', () => {
     const dePort = (banc: Banc) => {
       const s = banc.getState();
-      return [autrePortAuHasard(banc.getState, desEnSuite([0], { boucle: true, borne: true }))?.id ?? null, quaiDuGroupe(s, { vehicleId: COQUE }, conditionCtxDe(s), s.catalogue), refusDuPort(s)];
+      return [autrePortAuHasard(s, auxDes(deMin))?.id ?? null, quaiDuGroupe(s, { vehicleId: COQUE }, conditionCtxDe(s), s.catalogue), refusDuPort(s)];
     };
     expect([dePort(vacant()), dePort(enFonction())]).toEqual([[null, {}, { motif: 'sansPort' }], [ICI, { escale: ICI }, { motif: 'sansNavire' }]]);
   });

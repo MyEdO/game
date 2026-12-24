@@ -1,5 +1,5 @@
 import type { Combatant, HitLocation, ItemInstance } from './types';
-import type { DiceSpec } from './dice';
+import { totalDuDe, type DiceSpec, type LancerUnDe } from './dice';
 import { MINUTES_PER_DAY } from './clock';
 import type { Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize, postesDeLaFamille } from './coque';
@@ -731,6 +731,21 @@ export function poserLesDes(ops: readonly GameOp[], des: ReadonlyMap<string, num
     const valeur = des.get(cleDeDe(rang, champ));
     if (valeur !== undefined) poser(valeur);
   }));
+}
+
+/** Ce que rend `corps`, PUR, sur les dés `des` tombés pour l'op de rang 0 : son `rendu`, ou la demande du premier dé qui lui
+ *  manque, quand l'état du monde dit seul lesquels il faut. */
+export function surLesDesTombes<T>(
+  des: ReadonlyMap<string, number> | undefined, corps: (tirer: (champ: string, libelle: PlayerText) => LancerUnDe) => T,
+): { manque: DemandeDe } | { manque?: undefined; rendu: T } {
+  const manquants: DemandeDe[] = [];
+  const rendu = corps((champ, libelle) => (spec) => {
+    const cle = cleDeDe(0, champ);
+    const tombe = des?.get(cle);
+    if (tombe === undefined) manquants.push({ cle, spec, libelle });
+    return tombe ?? totalDuDe(spec, spec.n);
+  });
+  return manquants.length ? { manque: manquants[0] } : { rendu };
 }
 
 /** LES DÉS qu'une op du MONDE (sans cible `Combatant`, `noyau/opsDuMonde.ts`) déclare, PAR NOM : le pendant de

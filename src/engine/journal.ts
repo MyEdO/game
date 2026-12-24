@@ -808,7 +808,7 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  (`absent`), n'est pas en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
  *  tiré qu'elle annonce. `zone` : une zone de bataille posée ou dissipée. `geste` : un geste joué (`GesteJoue`). `jalon` : la
  *  phase qu'un flux ouvre, titre ou clôt (`JalonDeFlux`). `etapeDuSort` : une étape du déroulé d'un Sort
- *  (`EtapeDuSort`). `usageDeSeance` : l'usage de séance d'un Talent, pris par le porteur `nom`. CRB 021 l.514, l.652, l.740 ; `piste` : une piste que le groupe suit (`Piste`). */
+ *  (`EtapeDuSort`). `lotDeDes` : les dés du monde tombés ensemble à l'ouverture d'un étal ou d'une transaction, titrée `libelle`, chacun ce qu'il décide. `usageDeSeance` : l'usage de séance d'un Talent, pris par le porteur `nom`. CRB 021 l.514, l.652, l.740 ; `piste` : une piste que le groupe suit (`Piste`). */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
   | { sorte: 'donnee'; cible: CodexTarget; detail?: DetailDeDonnee }
@@ -816,6 +816,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'opposition'; attaquant: CampOppose; defenseur: CampOppose; vainqueur: VainqueurOppose }
   | { sorte: 'de'; nom: PlayerText | null; libelle?: PlayerText; roll: number; total: number; unite?: string; seuil?: SeuilDeSauvegarde }
   | { sorte: 'dePose'; nom: PlayerText | null; des: Pick<DiceSpec, 'n' | 'sides'>; chacunSous?: number; roll: number }
+  | { sorte: 'lotDeDes'; libelle: PlayerText; des: readonly { libelle: PlayerText; roll: number; total: number }[] }
   | { sorte: 'usageDeSeance'; nom: PlayerText; talent: RefDesignee }
   | { sorte: 'testDEquipage'; libelle: PlayerText; dr: number; reussi: boolean }
   | Coup

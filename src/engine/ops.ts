@@ -360,6 +360,7 @@ export {
   type OpABord,
   type OpDuTrajet,
   estOpDesContacts,
+  surLesDesTombes,
 } from './faitsDOp';
 
 // ---------------------------------------------------------------------------

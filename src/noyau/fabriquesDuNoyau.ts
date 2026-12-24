@@ -445,6 +445,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'curseur'
   | 'd'
   | 'dans'
+  | 'danseur'
   | 'de'
   | 'deblocage'
   | 'debout'

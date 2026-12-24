@@ -333,8 +333,8 @@ function rendu() {
   out += `**dette à cible zéro**, pas un registre d'équilibre.\n\n`
   out += `Un SITE = un appel **où le dé tombe** : une primitive de \`engine/dice\` IMPORTÉE dans ce fichier, un\n`
   out += `\`.int(\` de RNG, ou un export de \`src/engine\` derrière lequel le dé tombe (\`engineDiceRollers\` : corps\n`
-  out += `de l'export, helper module-local ou autre export du moteur qu'il appelle — \`rollStock\` → \`fullStock\` →\n`
-  out += `\`rollDice\`, \`tirerLesDetails\` → \`rollAge\` → \`roll\`). Le moteur n'est pas scanné : l'appel consommateur\n`
+  out += `de l'export, helper module-local ou autre export du moteur qu'il appelle —\n`
+  out += `\`tirerLesDetails\` → \`rollAge\` → \`roll\`). Le moteur n'est pas scanné : l'appel consommateur\n`
   out += `de l'export qui compose est le seul site où ce dé se voit (#3725).\n`
   out += `Périmètre : hors \`src/engine/**\` et hors \`ROLL_SEAM_CORE\`.\n\n`
   out += `| Fichier | Sites | Nature | Primitives / rouleurs appelés | Justification |\n|---|---|---|---|---|\n`

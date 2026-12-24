@@ -7,7 +7,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineEtapes, jetSansEffet } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, jetSansEffet, tomberLesDes } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -80,6 +80,7 @@ function revenusDeB(deA: number, carriereB: string, deB = DE.sansEffet): number 
   banc.actions.jetLancer('activite');
   banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 10, success: verdictFixe(true), sl: drFixe(1) } }));
   banc.actions.jetValider('activite');
+  tomberLesDes(banc.getState);
   return banc.getState().interlude!.perHero[b].revenueBrass;
 }
 

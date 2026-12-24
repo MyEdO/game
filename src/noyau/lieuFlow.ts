@@ -60,10 +60,10 @@ import { conclureLaPrise, nomDeLOffreVisee, offreAuNegoce, refusDeLOffre, type P
 import { OCCUPER_LE_TOUR, refusDOrdonner } from './tourDeCampagne';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
-import { rollMerchantOpposition, rollMerchantSkill } from '../engine/seaVoyage';
 import { fromBrass, type Money } from '../engine/money';
 import type { Applique } from '../engine/faits';
-import { battleRng } from './battleRng';
+import type { PlayerText } from '../i18n/playerText';
+import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import { ouvrirLEtape, testeurDOffice } from './rollSeam';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
@@ -78,6 +78,7 @@ import {
   porteurDuChoix,
   refusDuNegoce,
   sansMarchander,
+  opposantMaritime,
   sansMarchandeur,
   type IssueDuNegoce,
   type PrixAu,
@@ -419,7 +420,7 @@ export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: str
 
 /** L'identité de la prise d'une offre d'établissement, que l'étape de son Marchandage porte et que sa conclusion
  *  résout de nouveau (`priseDuService`). */
-interface IdentiteDeLaPrise { etablissement: string; offre: string; compagnie?: IdDeCompagnie }
+export interface IdentiteDeLaPrise { etablissement: string; offre: string; compagnie?: IdDeCompagnie }
 
 /** La prise de l'offre `id.offre` de l'établissement `id.etablissement` pour la compagnie `id.compagnie`, résolue sur
  *  l'état `s`, que `refusDeLOffreDuService` a laissée passer : l'offre, son Flow tourné vers l'établissement
@@ -518,28 +519,43 @@ export function devisMarchandeDuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, step
 }
 
 /** Prend l'offre d'établissement de la prise `id` : sans `negoce`, au prix écrit (`conclureLaPrise`) ; sans marchandeur
- *  parmi les héros de la compagnie qui la prend, au prix écrit, dit ; sinon l'opposition d'un marchand de MDG figée à
- *  l'ouverture, puis le choix du marchandeur, qui marchande ou prend au prix écrit (`etapeDAchat` à l'achat,
- *  `etapeDeConclusion` à la vente). Lustria 86 l.40, l.52 ; MDG 15 l.335, l.337, l.385 ; LDB 59 l.43 */
+ *  parmi les héros de la compagnie qui la prend, au prix écrit, dit ; sinon par les dés d'un marchand de MDG
+ *  (`genererLOffreDuLieu`). Lustria 86 l.40, l.52 */
 function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void {
   const prise = priseDuService(get(), id);
   const sens = prise.offre.negoce;
   if (!sens) return conclureLaPrise(get, set, prise, 0);
-  const cat = catalogueDu(get());
-  const best = testeurDOffice({ membres: marchandeursDe(get(), id), sansSoutien: true }, MARCHANDAGE, 'decideur', cat);
-  // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
-  const marchand = rollMerchantSkill(false, battleRng(), cat);
-  if (!best) {
+  if (!marchandeurDeLaPrise(get(), id)) {
     const applique = conclureAuNegoce(get, set, id, sens, sansMarchandeur());
     if (applique.length) get().ecrireAuJournal(applique);
     return;
   }
-  const opposition = { merchantNegotiator: marchand.negotiator, opposed: oppositionDuMarchand(rollMerchantOpposition(marchand.value, battleRng()), t(sens === 'achat' ? 'cargo.leMarchand' : 'cargo.lAcheteur')) };
-  const issue = sansMarchander(best.actor);
+  ouvrirLeLot(get, set, { cible: 'offreDuLieu', ...id }, libelleDuMarchand(sens));
+}
+
+const libelleDuMarchand = (sens: SensDuPrix): PlayerText => t(sens === 'achat' ? 'cargo.leMarchand' : 'cargo.lAcheteur');
+
+/** Le héros de la compagnie qui marchande la prise `id` ; `undefined` : personne ne le peut. */
+const marchandeurDeLaPrise = (s: EtatDeLEtal, id: IdentiteDeLaPrise): Combatant | undefined =>
+  testeurDOffice({ membres: marchandeursDe(s, id), sansSoutien: true }, MARCHANDAGE, 'decideur', s.catalogue)?.actor;
+
+/** Les dés du marchand de l'offre `id`, puis le choix du marchandeur, qui marchande ou prend au prix écrit (`etapeDAchat` à
+ *  l'achat, `etapeDeConclusion` à la vente). MDG 15 l.335, l.337, l.385 ; LDB 59 l.43 */
+function genererLOffreDuLieu(s: EtatDeLEtal, { etablissement, offre, compagnie }: IdentiteDeLaPrise, tirer: TirerAuLot): RenduDuLot {
+  const id: IdentiteDeLaPrise = { etablissement, offre, ...(compagnie === undefined ? {} : { compagnie }) };
+  const sens = garanti(priseDuService(s, id).offre.negoce, offre, 'offre qui se marchande');
+  const { label, jet, negociateur } = opposantMaritime(false, libelleDuMarchand(sens), tirer, s.catalogue);
+  return { poser: (get, set) => ouvrirLeNegoceDeLaPrise(get, set, id, sens, { merchantNegotiator: negociateur, opposed: oppositionDuMarchand(jet, label) }) };
+}
+
+function ouvrirLeNegoceDeLaPrise(get: Get, set: Set, id: IdentiteDeLaPrise, sens: SensDuPrix, opposition: CascadeStepMeta): void {
+  const prise = priseDuService(get(), id);
+  const marchandeur = garanti(marchandeurDeLaPrise(get(), id), id.offre, 'marchandeur de la prise');
+  const issue = sansMarchander(marchandeur);
   const decision = decisionDeLaPrise(get(), id, sens, issue);
   const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');
   ouvrirLEtape(get, set, sens === 'achat'
-    ? etapeDAchat(OFFRE_ACHAT_CHOIX, best.actor, { ...id, ...opposition }, plein)
+    ? etapeDAchat(OFFRE_ACHAT_CHOIX, marchandeur, { ...id, ...opposition }, plein)
     : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), prise.libelle);
 }
 
@@ -585,6 +601,7 @@ export const TABLES = {
     [OFFRE_ACHAT_MARCHANDAGE]: (s, step) => annonceDuMarchandage(s, step, 'achat'),
     [OFFRE_VENTE_MARCHANDAGE]: (s, step) => annonceDuMarchandage(s, step, 'vente'),
   } satisfies PartDeTable<'annonces', readonly [typeof OFFRE_ACHAT_MARCHANDAGE, typeof OFFRE_VENTE_MARCHANDAGE]>,
+  generateursDEtal: { offreDuLieu: { gen: genererLOffreDuLieu } },
 } satisfies FragmentDeTables;
 
 /** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie

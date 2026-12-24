@@ -82,7 +82,7 @@ import {
 import { TestOutcome } from '../engine/testOutcome';
 import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
-import { d100 } from '../engine/dice';
+import { d100, plageNaturelle } from '../engine/dice';
 import { seaMagicContext, touchActors } from './combatOrParty';
 import { magieDuLieu } from './magieDuLieu';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
@@ -1563,8 +1563,8 @@ export const FLOWS = paresseux({
     rolled: () => true,
     actor: () => undefined,
     die: {
-      read: (r) => ({ ...deDuJet({ roll: r.value, target: r.max }), max: r.max }),
-      write: (_s, _r, _a, _g, tr) => ({ value: Math.max(1, Math.min(tr.roll, tr.target)) } as unknown as Partial<EtalLotRow>),
+      read: (r) => { const plage = plageNaturelle(r.spec); return { ...deDuJet({ roll: r.value, target: plage.max }), max: plage.max, tirage: { des: { n: r.spec.n, sides: r.spec.sides }, plage } }; },
+      write: (_s, _r, _a, _g, tr) => ({ value: tr.roll }),
       teste: () => undefined, // un dé d'étal tombe, il ne teste rien
     },
     // La POSE passe par l'ACCESSEUR (`die.write` ci-dessus), jamais par ici : le socle réévalue le dé
@@ -1575,7 +1575,7 @@ export const FLOWS = paresseux({
     caps: { forcer: true },
     // Un dé de lot ne REUSSIT ni n’ECHOUE : il tombe. L’issue est scellée neutre sur sa valeur —
     // le socle exige une issue, le domaine n’en a pas à donner.
-    outcome: (r) => sealOutcome(true, 0, r.value, r.max),
+    outcome: (r) => sealOutcome(true, 0, r.value, plageNaturelle(r.spec).max),
   }),
 
   /**
