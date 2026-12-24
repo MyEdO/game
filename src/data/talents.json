@@ -57,7 +57,8 @@
     },
     "combat": {
       "reglesIgnorees": [
-        "esquive-montee"
+        "esquive-montee",
+        "tir-en-selle"
       ]
     },
     "variants": [
@@ -1110,85 +1111,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "littoral",
-        "label": "Littoral",
-        "milieux": [
-          "regions-cotieres"
-        ]
-      },
-      {
-        "id": "deserts",
-        "label": "Déserts",
-        "milieux": [
-          "desert"
-        ]
-      },
-      {
-        "id": "marecages",
-        "label": "Marécages",
-        "milieux": [
-          "marais"
-        ]
-      },
-      {
-        "id": "rocailleux",
-        "label": "Rocailleux",
-        "milieux": [
-          "montagne"
-        ]
-      },
-      {
-        "id": "toundra",
-        "label": "Toundra",
-        "milieux": [
-          "toundra"
-        ]
-      },
-      {
-        "id": "regions-boisees",
-        "label": "Régions boisées",
-        "milieux": [
-          "foret",
-          "jungle"
-        ]
-      },
-      {
-        "id": "montagnes",
-        "label": "Montagnes",
-        "source": {
-          "book": "archives-de-l-empire-2",
-          "page": 36,
-          "note": "ADE II 02 l.962"
-        },
-        "milieux": [
-          "montagne"
-        ]
-      },
-      {
-        "id": "plaine",
-        "label": "Plaine",
-        "source": {
-          "book": "guide-frenchy",
-          "page": 184
-        },
-        "pool": false,
-        "milieux": [
-          "prairie"
-        ]
-      },
-      {
-        "id": "rural",
-        "label": "Rural",
-        "source": {
-          "book": "ennemi-dans-l-ombre-compagnon",
-          "page": 114,
-          "note": "EDOC 16 l.493"
-        },
-        "pool": false
-      }
-    ],
+    "specsSource": "terrainsDElection",
     "source": {
       "book": "livre-de-base",
       "page": 133
@@ -1494,6 +1417,9 @@
       "book": "livre-de-base",
       "page": 134
     },
+    "combat": {
+      "dirigeSansAction": true
+    },
     "variants": [
       {
         "when": {
@@ -1531,7 +1457,8 @@
           "page": 140
         },
         "combat": {
-          "fearSizeAsMount": true
+          "fearSizeAsMount": true,
+          "dirigeSansAction": true
         }
       },
       {
@@ -1574,7 +1501,8 @@
               "id": "chevaucher"
             },
             "mouvement": 1
-          }
+          },
+          "dirigeSansAction": true
         }
       }
     ]
@@ -2291,7 +2219,9 @@
           "skill": {
             "id": "esquive"
           },
-          "manual": true
+          "when": {
+            "kind": "enEspaceClos"
+          }
         }
       ]
     },
@@ -5891,6 +5821,7 @@
         "test": null,
         "combat": {
           "fuiteSansBrise": true,
+          "moveDeFuite": true,
           "poursuite": {
             "role": "fleeing",
             "dr": 1
@@ -6336,7 +6267,8 @@
     "type": "talents",
     "label": "Identité secrète",
     "max": {
-      "bonusOf": "intelligence"
+      "bonusOf": "intelligence",
+      "parSpecialisation": 1
     },
     "test": {
       "raw": "Tests de Divertissement (Interprétation) pour appuyer vos identités secrètes",
@@ -6635,6 +6567,7 @@
           "note": "CRB 021 l.510"
         },
         "combat": {
+          "poursuitQuiSeDesengage": true,
           "poursuite": {
             "role": "pursuing",
             "dr": 1
@@ -10166,6 +10099,39 @@
         }
       }
     ]
+  },
+  {
+    "id": "rancune-ancestrale",
+    "type": "talents",
+    "label": "Rancune ancestrale",
+    "max": {
+      "bonusOf": "force-mentale",
+      "parSpecialisation": 1
+    },
+    "test": null,
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-willpower-bonus",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "dddc82e23c43ef49"
+        }
+      ]
+    },
+    "specsSource": "ciblesPsy",
+    "confereTrait": {
+      "id": "haine"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.39-49"
+    }
   },
   {
     "id": "rat-d-egout",
@@ -14146,9 +14112,7 @@
           "skill": {
             "id": "commandement"
           },
-          "when": {
-            "kind": "crewTest"
-          }
+          "contexte": "equipage"
         }
       ]
     },

@@ -43,15 +43,16 @@ describe('L11 — zones persistantes posées par les sorts', () => {
     return { caster, T };
   }
 
-  it('Mur de feu : mur perpendiculaire centré sur la cible, durée (BFM) Rounds, onCross armé', () => {
+  it('Mur de feu : mur perpendiculaire centré sur le point posé, durée (BFM) Rounds, onCross armé', () => {
     const { caster, T } = setup();
     const ok: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(12), isCritical: false, isFumble: false };
-    applyCast(banc.getState, banc.setState, caster, [T], findSpellById('mur-de-feu')!, ok, false, undefined, { drDOption: 6 });
+    banc.setState({ pendingCast: { casterId: caster.id, targetId: caster.id, spellId: 'mur-de-feu', missile: false, result: ok, overcast: { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 6 }, zone: { center: null, placing: true } } } as never);
+    castCommitZone(banc.getState, banc.setState, T.pos!);
     const wall = (banc.getState().battle!.zones ?? []).find((z) => z.label === 'Mur de feu')!;
     expect(wall).toBeTruthy();
     expect(wall.rounds).toBe(4); // (BFM 4) Rounds
     expect(wall.onCross?.some((o) => o.op === 'condition' && o.id.id === 'en-flammes')).toBe(true);
-    // axe O→E → mur VERTICAL passant par la cible ; longueur : BFM 4 m + 6 DR alloués / 2 × 4 m = 16 m → 8 cases
+    // axe O→E → mur VERTICAL passant par le point ; longueur : BFM 4 m + 6 DR alloués / 2 × 4 m = 16 m → 8 cases
     expect(wall.tiles.every((t) => t.x === 10)).toBe(true);
     expect(wall.tiles).toHaveLength(8);
     expect(wall.tiles.some((t) => t.y === 10)).toBe(true);

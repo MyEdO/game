@@ -3,7 +3,6 @@ import { findCreatureById, findTrappingById, traits } from '../data';
 import { setDataset } from '../data/overrides';
 import { creatureToCombatant, spawnEnemy, statblockToCombatant } from '../noyau/monde/spawn';
 import { removeActiveEffects } from './conditions';
-import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import {
   apparencesCandidates,
@@ -23,7 +22,7 @@ import type { Combatant } from './types';
 import { loadRegister, weaponLoaded } from './weaponLoad';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
 
-const contexte = () => ({ rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null, location: 'brasD' as const });
+const contexte = () => ({ idNeuf: idsDeTest, auteurId: null, location: 'brasD' as const });
 const relire = (c: Combatant): Combatant => JSON.parse(JSON.stringify(c)) as Combatant;
 
 describe('état des armes de Trait', () => {
@@ -120,6 +119,13 @@ describe('état des armes de Trait', () => {
     recomputeLoadout(retrouve);
     expect(retrouve.weapons.some((w) => w.trappingId === 'arbalete')).toBe(false);
     expect(laisserTomber(retrouve, arme, idsDeTest, [])).toBeUndefined();
+  });
+
+  it('les mains nues ne subissent aucun Dégât d’arme (LDB 14 l.155)', () => {
+    const c = statblockToCombatant({ type: 'statblock', label: 'Pugiliste', char: { force: 39, endurance: 32 } }, 'pugiliste', sourceDeLaGraine);
+    const mains = c.weapons.find((w) => w.builtinId === 'mains-nues')!;
+    expect(endommagerLArmeTenue(c, mains)).toBe('intacte');
+    expect(mains.damageTaken).toBeUndefined();
   });
 
   it('deux octrois de même source expirent chacun avec leur instance après relecture', () => {

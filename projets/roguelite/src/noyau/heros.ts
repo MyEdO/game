@@ -221,10 +221,14 @@ export const nomDeCarriere = (c: { career?: string } & PorteurDeSexe): string =>
 export function causesDEtat(c: Combatant, e: ConditionInstance): string[] {
   const src = e.derivedFrom?.src;
   const verrou = humanizeRefus(raisonVerrouEtat(e, c) ?? null);
+  const rounds = [e, ...(e.pionsLies ?? [])].flatMap((x) => (x.roundsLeft != null ? [x.roundsLeft] : []));
   return [
     ...(src ? [`Porté par : ${refLabel(src.category, { id: src.id })}.`] : []),
     ...(verrou ? [verrou] : []),
-    ...(e.roundsLeft != null ? [`Encore ${e.roundsLeft} Round${e.roundsLeft > 1 ? 's' : ''}.`] : []),
+    ...[...new Set(rounds)].map((r) => {
+      const n = e.roundsLeft != null ? e.value : rounds.filter((x) => x === r).length;
+      return `${n === e.value ? 'Encore' : `${n} sur ${e.value} pour encore`} ${r} Round${r > 1 ? 's' : ''}.`;
+    }),
     ...(c.activeEffects ?? []).filter((x) => x.opsPerRound?.some((o) => o.op === 'condition' && o.id.id === e.id))
       .map((x) => `Reposé à chaque fin de Round par ${x.label}${x.duration.scale === 'rounds' ? `, encore ${x.duration.left} Round${x.duration.left > 1 ? 's' : ''}` : ''}.`),
     ...(e.id === 'inconscient' && c.wounds.current <= 0 ? ['À 0 Blessure.'] : []),

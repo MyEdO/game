@@ -14,7 +14,6 @@ import { itemFromTrappingById, recomputeLoadout, seMetEnUsage, trappingDuCatalog
 import { applyOps, incomingAttackLines, incomingTestLines } from './ops';
 import { eviterLePremier } from './premierEvite';
 import { testValue } from './skills';
-import { desDuTest } from './dice.testkit';
 import { montantDe, type Combatant } from './types';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -84,7 +83,7 @@ it('se met en usage l’objet à passif ou à effet, pas les autres', () => {
 
 describe('ce que pose la boisson (ADE II 04 l.503)', () => {
   const MIDI = 3 * MINUTES_PER_DAY + 12 * 60;
-  const boire = (c: Combatant, op: Parameters<typeof applyOps>[1][number]) => applyOps(c, [op], { rng: desDuTest, idNeuf: idsDeTest, now: MIDI, catalogue: cat, auteurId: null });
+  const boire = (c: Combatant, op: Parameters<typeof applyOps>[1][number]) => applyOps(c, [op], { idNeuf: idsDeTest, now: MIDI, catalogue: cat, auteurId: null });
   it('la première Blessure critique du jour s’évite jusqu’à minuit, une fois', () => {
     const c = porteur();
     boire(c, { op: 'premierEvite', quoi: 'blessureCritique', periode: 'jour' });

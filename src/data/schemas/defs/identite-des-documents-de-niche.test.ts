@@ -15,7 +15,7 @@ const messages = (r: { success: boolean; error?: { issues: { message: string }[]
 describe('identité des documents de niche (#1667 B3a)', () => {
   it('les documents réels parsent', () => {
     const cat = catalogueDuProcessus();
-    expect(messages(parserSousCatalogue(schemaMiscast, cat['miscast.json'], cat))).toBe('');
+    expect(messages(parserSousCatalogue(schemaMiscast, versDisque(cat['miscast.json']), cat))).toBe('');
     expect(messages(parserSousCatalogue(schemaCritiques, versDisque(CRITIQUE_DOCS), catalogueDuProcessus()))).toBe('');
   });
 

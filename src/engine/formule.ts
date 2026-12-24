@@ -7,7 +7,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sizeGap, type SizeCategory } from './size';
 import { actorStatus } from './social';
-import { rollDice, type DiceSpec, type RNG } from './dice';
+import { formatDice, type DiceSpec } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
@@ -24,12 +24,12 @@ export type LectureDeCarac = (k: CharKey) => number;
 
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
- *  récompense (`bareme`), sa Corruption (`corruption`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`),
+ *  récompense (`bareme`), sa Corruption (`corruption`), ses doses du jour (`dosesDuJour`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`),
  *  ses crans de Taille sous une autre (`cransSousLaTaille`), son Standing (`standing`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites. `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
-  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; paPortes?: () => number; paDuBouclier?: () => number;
+  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; dosesDuJour?: (objet: string) => number; paPortes?: () => number; paDuBouclier?: () => number;
   cransSousLaTaille?: (taille: SizeCategory) => number; standing?: () => number;
   cible?: Referent;
 }
@@ -48,6 +48,7 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   misHorsDeCombat: (victime) => nombreDeMisHorsDeCombat([ref], victime),
   bareme: (t) => pxDuBareme(ref, t),
   corruption: () => ref.corruption ?? 0,
+  dosesDuJour: (objet) => ref.dosesDuJour?.[objet] ?? 0,
   paPortes: () => paPortes(ref, cat),
   paDuBouclier: () => paDuBouclier(ref, cat),
   cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, ref.size, cat)),
@@ -89,6 +90,7 @@ export function evaluer<J>(
   if ('valeurCargaison' in f) return ref.valeurCargaison?.(f.valeurCargaison) ?? 0;
   if ('bareme' in f) return ref.bareme?.(f) ?? 0;
   if ('corruption' in f) return ref.corruption?.() ?? 0;
+  if ('dosesDuJour' in f) return ref.dosesDuJour?.(f.dosesDuJour.id) ?? 0;
   if ('paPortes' in f) return ref.paPortes?.() ?? 0;
   if ('paDuBouclier' in f) return ref.paDuBouclier?.() ?? 0;
   if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
@@ -103,11 +105,16 @@ export function evaluer<J>(
   return jet(f as J);
 }
 
-/** Résout une formule contre son référent (`ref`) — RNG seedable pour les dés. `rolled` = valeur du
+/** Un dé resté dans une formule dont la porte a posé les dés (`poserLesDes`) n'est pas tombé : il lève. #7587 */
+function deNonTombe(spec: DiceSpec): never {
+  throw new Error(`#7587 — dé ${formatDice(spec)} non tombé : la porte l'ouvre avant (\`demandesDeDes\`).`);
+}
+
+/** Résout une formule sans dé, ou aux dés posés, contre son référent (`ref`). `rolled` = valeur du
  *  jet courant d'un `rollThreshold` (injectée par l'op ; 0 hors de ce contexte) ; `indice` = Indice
  *  de l'attaque naturelle d'une manœuvre (`{indiceOf}`, 0 hors contexte). */
 export function resolveFormula(
-  f: Formula, ref: Combatant | Referent, rng: RNG,
+  f: Formula, ref: Combatant | Referent,
   rolled: number | undefined = undefined,
   indice: number | undefined = undefined,
   stacks: number | undefined = undefined,
@@ -116,7 +123,7 @@ export function resolveFormula(
   drs: DrsDuCtx = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => rollDice(spec, rng), rolled, drs), indice, stacks, gap, woundsDealt, cat);
+  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, deNonTombe, rolled, drs), indice, stacks, gap, woundsDealt, cat);
 }
 
 /** Valeur d'une formule dont chaque terme `{dice}` vaut `de(spec, rang)`, `rang` comptant les termes de dés dans
@@ -205,3 +212,7 @@ export function slBonus(drs: DrsDuCtx, p?: PerSL): number {
   const compte = p.apresLePremier ? Math.max(0, magnitude - 1) : magnitude; // CRB 024 l.26-27 ; CRB 042 l.105
   return Math.floor(compte / Math.max(1, p.every)) * p.amount;
 }
+
+/** La plus petite des deux formules `a` et `b`. */
+export const auPlus = (a: Formula, b: Formula): Formula =>
+  ({ sum: [b, { times: { of: { minimum: 0, of: { sum: [b, { times: { of: a, factor: -1 } }] } }, factor: -1 } }] });

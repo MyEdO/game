@@ -77,7 +77,7 @@ describe('maison sans source — collections nominatives', () => {
       'primitives.manifest', 'props',
       'raceAppearance', 'raw.manifest', 'rendus',
       'semences-de-scene', 'structureAppearance',
-      'systemes.manifest', 'terrains',
+      'systemes.manifest',
     ]);
 
     const communes = Object.keys(SANS_LIVRE_DEFINITIF).filter((k) => k in SOURCE_EN_PROFONDEUR);

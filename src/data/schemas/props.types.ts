@@ -636,9 +636,9 @@ export function validatePropCatalog(entries: readonly PropData[], mpt: number): 
     // sort d'un demi-tour sans que rien ne le dise.
     if (prop.volume.capIdentite !== CAP_IDENTITE_PROP)
       errors.push(`${prop.id}: recette au repère « ${prop.volume.capIdentite} » (seul ${CAP_IDENTITE_PROP} est implémenté)`);
-    // COUVERT D'UN DÉCOR OPAQUE — un décor qui coupe la Ligne de Vue est lu par `tileBlocksSight`
-    // (`noyau/monde/lineOfSight.ts:tileBlocksSight`), qui rend « bloqué » ou force « totale » au contact AVANT que la
-    // classe de `cover` ne soit lue : toute autre classe déclarée sous `opaque` est une règle que le
+    // COUVERT D'UN DÉCOR OPAQUE — un décor qui coupe la Ligne de Vue est une masse de la grille
+    // (`noyau/monde/opacite.ts:grilleDesMasses`), que `regardSurLaGrille` rend « bloqué » ou « totale » au contact sans lire
+    // la classe de `cover` : toute autre classe déclarée sous `opaque` est une règle que le
     // moteur n'applique jamais. Le catalogue ne peut donc pas la porter.
     if (prop.opaque && prop.cover !== 'totale')
       errors.push(`${prop.id}: opaque avec cover ${prop.cover ? `« ${prop.cover} »` : 'absent'} — un décor opaque ne rend que « totale » (lineOfSight)`);

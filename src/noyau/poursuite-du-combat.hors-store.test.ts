@@ -22,7 +22,7 @@ import { engage } from './creation/engagement.testkit';
 import { inBattleId } from './monde/combatants';
 import { mouvementDeCourse, mouvementPar } from './coureurs';
 import { adversaireDeCourse } from './pursuit.testkit';
-import { distanceDeCombat } from './monde/footprint';
+import { distanceDeCombat } from './monde/lineOfSight';
 import type { CascadeStep } from './pendings';
 import { offrirDeRenoncerAuCoup } from './poursuiteDuCombat';
 import { courseEnPointsOf } from './poursuiteComplexe';

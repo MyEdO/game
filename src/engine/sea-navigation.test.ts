@@ -9,10 +9,11 @@ import {
 } from './seaNavigation';
 import { findTableEntry } from './tables';
 import type { Combatant, Difficulty } from './types';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { blessuresPayeesParLesPieces, piecesDeLaReparation, prixDeLaReparation } from './shipBuild';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { skillDRBonus } from './drDuPorteur.testkit';
 
 const source = { book: 'livre-de-navigation-du-temoin', page: 1 };
 const temoin = navigationDeTest(source, 8);
@@ -52,6 +53,7 @@ const fiche: NonNullable<LivreDeTest['sea-navigation.json']> = {
     lowMPenalty: [3, 2, 1].map((m) => ({ m, dr: m - 4, source })) },
 };
 const catalogueDeNavigation = (die = fiche.orientation.changementDeCap.die) => catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
   'sea-navigation.json': { ...fiche, orientation: { ...fiche.orientation, changementDeCap: { ...fiche.orientation.changementDeCap, die } } },
   'trappings.json': [{
     type: 'trappings', id: 'boussole', label: 'Boussole', accord: 'feminin', categorie: 'trapping', subType: { id: 'outils-et-necessaires' },
@@ -192,8 +194,7 @@ describe('Phares & clochers (MDG 13 l.333-351)', () => {
 });
 
 describe('Boussole — +1 DR aux Tests d’Orientation (MDG 14 l.275, passif d’objet)', () => {
-  it('un héros qui possède une boussole gagne +1 DR d’Orientation (skillDRBonus, NON gaté sur le port)', async () => {
-    const { skillDRBonus } = await import('./ops');
+  it('un héros qui possède une boussole gagne +1 DR d’Orientation (skillDRBonus, NON gaté sur le port)', () => {
     const c = {
       ...hull(30), id: 'nav2',
       items: [{ ...itemFromTrappingById('boussole', idsDeTest, undefined, undefined, cat)!, uid: 'u1' }],

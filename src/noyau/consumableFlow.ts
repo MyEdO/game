@@ -21,6 +21,7 @@ import {
   dureeDeLUsage,
   bakeConsumableFlow,
   pouvoirDeLObjet,
+  compterLaDose,
   prendreLaDose,
   usageBrutDe,
   usageConsommeLObjet,
@@ -61,7 +62,6 @@ import {
 } from './combatEffects';
 import { ouvrirLesContagions } from './combatFlow';
 import { touchActors } from './combatOrParty';
-import { battleRng } from './battleRng';
 import type { Get, Set as SetFn } from './flowTypes';
 import { actorIn } from './monde/combatants';
 
@@ -69,17 +69,18 @@ import { actorIn } from './monde/combatants';
  *  BUVEUR via `applyLeafOps` (durée bakée + `delayed` programmées), `si` évalués avec sa vue d'acteur,
  *  `test` gaté (`exceptGroups` du Bonnet de fou…) puis ouvert RESTREINT à lui (`actorId`), `choix` ouvert à lui.
  *  Les branches d'une décision ouverte sont reprises par `runFlow` : leurs
- *  feuilles BAKÉES (`on:'hero'` + untilTime) y retombent sur le handler `ops` (applyLeafOps). */
+ *  feuilles BAKÉES (`on:'hero'` + untilTime) y retombent sur le handler `ops` (applyLeafOps). Toute suite confiée garde le
+ *  buveur pour porteur (`PorteurDuFlow`) : ses `si` et ses Tests se jugent sur lui. */
 function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: Flow, label: string, source?: EffectSource, issue?: IssueDeTest): void {
   const fini: ArretDeFlow<void> = { arret: undefined };
   const duTest = issue === undefined ? {} : { issue };
   let hero = buveur;
+  const porteur = { heroId: buveur.id };
   executerFlow<Effect, void>(flow, {
     conditions: () => ({ ...drinkerCtx(get(), hero), ...duTest }),
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
       const lines = applyLeafOps(get, set, hero, node.effet, { idNeuf: get().forgerUnId,
-        rng: battleRng(),
         auteurId: null, ...duTest,
       });
       hero = apresLesOpsDuMonde(get, hero, node.effet.ops);
@@ -88,7 +89,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
       // dé en vol. Reprise par `runFlow` : les feuilles bakées y retombent sur `ops`.
       if (lines === MAIN_RENDUE) {
         const steps = reste().etapes;
-        if (steps.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: { kind: 'sequence', etapes: steps }, label, ...duTest }]);
+        if (steps.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: { kind: 'sequence', etapes: steps }, label, porteur, ...duTest }]);
         return fini;
       }
       set(touchActors(get()));
@@ -109,14 +110,13 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
       const ft = { ...withDerivedStake(node.test, source), noSupport: true };
       // Modale RESTREINTE au buveur. Elle tient la main : le reste de la pile est sa suite ; impossible (mort) ou
       // résolue aussitôt → continuation directe.
-      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id }), after, label, undefined, issue)) {
-        jouerFlowEntier(runFlow(get, set, after, label, undefined, issue));
+      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id }), after, label, porteur, issue)) {
+        jouerFlowEntier(runFlow(get, set, after, label, porteur, issue));
       }
       return fini;
     },
     choix: (node, reste) => {
       const after = reste();
-      const porteur = { heroId: hero.id };
       let ouverte = false;
       if (!ouvrirEtConfier(get, set, () => { ouverte = ouvrirLeChoixDuFlow(get, set, node, label, porteur, issue); }, after, label, porteur, issue)) {
         jouerFlowEntier(runFlow(get, set, ouverte || !node.non ? after : { kind: 'sequence', etapes: [node.non, after] }, label, porteur, issue));
@@ -127,10 +127,12 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
   });
 }
 
-/** Consigne sur `hero` la dose de `item` qu'il prend dans son usage `vise`, quand cet usage en porte une. LDB 72 l.22-30 */
+/** Consigne sur `hero` la dose de `item` qu'il prend dans son usage `vise`, quand cet usage en porte une. LDB 72 l.22-30 ;
+ *  MSRC 04 l.148, l.171, l.241 */
 export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: ItemInstance, vise?: UsageVise): void {
   const dose = doseDe(s, item, vise);
   if (dose) prendreLaDose(hero, dose.cle, dose.periode, dose.jour);
+  else if (item.trappingId && usageDeLObjet(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s), vise)?.usage.dose === 'comptee') compterLaDose(hero, item.trappingId);
 }
 
 /** PAIE l'usage de `item` `vise` par `hero`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`

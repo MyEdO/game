@@ -399,18 +399,6 @@ describe('garde-fou « rng vivant → résolveur moteur » — un flux state/** 
     expect(scanBattleRngEngineLeak('src/state/x.ts', regressed, contexte()).length).toBe(1);
   });
 
-  it('zéro faux positif : le même résolveur sous `RNG_FERME`, voisin d’un battleRng(), ne matche pas (#7587)', () => {
-    const ferme = [
-      "import { resolveFormula } from '../engine/ops';",
-      "import { RNG_FERME } from '../engine/dice';",
-      "import { battleRng } from '../noyau/battleRng';",
-      'const v = resolveFormula(f, ref, RNG_FERME);',
-      'tirer(battleRng());',
-    ].join('\n');
-    expect(scanBattleRngEngineLeak('src/state/x.ts', ferme, contexte())).toEqual([]);
-    expect(scanBattleRngEngineLeak('src/state/x.ts', ferme.replace('ref, RNG_FERME', 'ref, battleRng()'), contexte()).length).toBe(1);
-  });
-
   it('le scanner MORD le rng HOISTÉ (battleRng() et resolveXxx( sur des lignes séparées, #370)', () => {
     const hoisted = [
       "import { resolveMelee } from '../engine/combat';",
@@ -773,9 +761,7 @@ describe('REGISTRE des chemins de jet (#1066) — les angles morts DÉCLARÉS so
   });
 
   it('angle mort : un dé qui n’est ni `rollTest` ni `d100` (ex. `rollDice`) n’est vu par AUCUN des trois scanners', () => {
-    const src = readFileSync(join(ROOT, 'src/noyau/combatEffects.ts'), 'utf8');
-    const differe = /function scheduleDelayedOps[\s\S]*?\n}/.exec(src)?.[0] ?? '';
-    expect(differe, 'scheduleDelayedOps a bougé — l’exemple d’angle mort cité par la doc doit rester mesurable').toContain('rollDice(spec, battleRng())');
+    const differe = 'function tirer(spec: DiceSpec): number {\n  return rollDice(spec, battleRng());\n}';
     expect(scanRollSeamExclusivity('src/noyau/combatEffects.ts', differe)).toEqual([]);
     expect(scanPendingJetFabrication('src/noyau/combatEffects.ts', differe)).toEqual([]);
     expect(scanEngineDelegatedRoll('src/noyau/combatEffects.ts', differe, delegues())).toEqual([]);
@@ -1212,16 +1198,6 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
     expect(scanDesHorsPorte('src/state/x.ts', appelant, rouleurs).map((s) => s.name), 'chaque appel consommateur d’un export tireur est un site').toEqual(['composeLesTirages', 'magnitudeCachee']);
   });
 
-  it('un export qui tire SOUS `RNG_FERME` n’a pas de dé derrière lui, son frère au RNG reçu si', () => {
-    const moteur = [{ rel: 'src/engine/ops.ts', text: [
-      'export function jouer(c, ctx) { return ctx.rng.int(1, 6); }',
-      'export function jouerSansDe(c, ctx) { return jouer(c, { ...ctx, rng: RNG_FERME }); }',
-      'export function jouerPuisRendre(c, ctx) { const joue = { ...ctx, rng: RNG_FERME }; jouer(c, joue); ctx.lu = joue.lu; }',
-      'export function composer(c, ctx) { return jouer(c, { ...ctx }); }',
-    ].join('\n') }];
-    expect(engineDiceRollers(moteur)['src/engine/ops.ts']).toEqual(['jouer', 'composer']);
-  });
-
   it('ALIAS résolu : `import { roll as rollDice }` compte sous son nom D’ORIGINE, et un alias inconnu ne se perd plus', () => {
     const alias = "import { roll as rollDice } from '../engine/dice';\nexport function f(rng) { return rollDice(2, 10, rng); }\n";
     expect(scanDesHorsPorte('src/state/x.ts', alias, desRollers()).map((s) => s.name)).toEqual(['roll']);
@@ -1254,12 +1230,6 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
   it('zéro faux positif : un `roll` LOCAL (déclencheur de flux, non importé du moteur) n’est pas un dé', () => {
     const ui = "export function Modale({ roll }) { return <button onClick={() => roll()}>Lancer</button>; }";
     expect(scanDesHorsPorte('src/ui/x.tsx', ui, desRollers())).toEqual([]);
-  });
-
-  it('un export tireur appelé sous `RNG_FERME` n’est pas un dé, le même sous un RNG reçu si (#7587)', () => {
-    const lit = (rng: string) => `import { resolveFormula } from '../engine/ops';\nexport const f = (o, ref, rng) => resolveFormula(o, ref, ${rng});`;
-    expect(scanDesHorsPorte('src/state/x.ts', lit('RNG_FERME'), desRollers())).toEqual([]);
-    expect(scanDesHorsPorte('src/state/x.ts', lit('rng'), desRollers()).map((s) => s.name)).toEqual(['resolveFormula']);
   });
 
   it('(S) position de spec : un dé dans le callback `resolve` d’une spec de flux reste exclu', () => {

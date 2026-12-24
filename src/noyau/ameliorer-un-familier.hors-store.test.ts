@@ -10,7 +10,6 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { effectOpDeSceneSchema } from '../data/schemas/grammaire/mecanique';
 import { createHero } from '../engine/character';
-import { desDuTest } from '../engine/dice.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
@@ -64,7 +63,7 @@ function poser(fiches: readonly Fiche[], sues: object[] = [], autres: (ownerId: 
   banc.setState({ party: [{ ...maitre, aiControlled: true }], possessions: [] });
   for (const id of fiches) {
     applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id }, domaine: { id: 'feu' }, traits: [] } }] },
-      { idNeuf: idsDeTest, rng: desDuTest, auteurId: maitre.id });
+      { idNeuf: idsDeTest, auteurId: maitre.id });
   }
   banc.setState({ party: [maitre], possessions: [...betes().map((p) => ({ ...p, corps: { ...p.corps, skills: sues } }) as Bete), ...autres(maitre.id)] });
   banc.actions.ouvrirLInterlude(3);
@@ -382,7 +381,7 @@ describe('sous l’édition 5e, la progression du familier reste celle de la 4e'
     const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1, careerTalent: { id: 'magie-mineure' } }, cat());
     banc.setState({ party: [{ ...nu, aiControlled: true }], possessions: [] });
     applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domaine: { id: 'feu' }, traits: [] } }] },
-      { idNeuf: idsDeTest, rng: desDuTest, auteurId: nu.id });
+      { idNeuf: idsDeTest, auteurId: nu.id });
     const cles = familier().skills.map((s) => `${s.id}:${s.spec ?? ''}`);
     expect(cles.length).toBeGreaterThan(0);
     expect(new Set(cles).size).toBe(cles.length);

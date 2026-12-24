@@ -18,7 +18,6 @@ import { fireTriggers } from './triggeredEffects';
 import { areGrappling } from '../engine/grapple';
 import { clearEngagementOf, setEngaged } from '../engine/engagement';
 import { stacks } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -52,7 +51,7 @@ describe('Absorption (EDO 11 l.222) — engloutissement de fin de Round, data-dr
   it('(a) Avantage supérieur à TOUS + adversaire de Taille ≤ → absorbe : Empêtré ×BF, Empoigné, marqué Digéré', () => {
     const b = beast(2);
     const v = prey('v', 'moyenne'); // Moyenne (3) ≤ Grande (4)
-    fireTriggers(get(b, v), b, 'onRoundEnd', { rng: makeRNG(1) });
+    fireTriggers(get(b, v), b, 'onRoundEnd', {});
     expect(empetre(v)).toBe(4);          // BF de la créature (F 45 → 4)
     expect(areGrappling(b, v)).toBe(true); // « compte comme étant Empoigné » = lien grapplingWith
     expect(digere(v)).toBe(1);           // marqueur d'État Digéré posé
@@ -61,7 +60,7 @@ describe('Absorption (EDO 11 l.222) — engloutissement de fin de Round, data-dr
   it('(a) un adversaire de Taille SUPÉRIEURE n’est PAS absorbé', () => {
     const b = beast(2);
     const big = prey('big', 'enorme'); // Énorme (5) > Grande (4)
-    fireTriggers(get(b, big), b, 'onRoundEnd', { rng: makeRNG(1) });
+    fireTriggers(get(b, big), b, 'onRoundEnd', {});
     expect(empetre(big)).toBe(0);
     expect(areGrappling(b, big)).toBe(false);
     expect(digere(big)).toBe(0);
@@ -70,7 +69,7 @@ describe('Absorption (EDO 11 l.222) — engloutissement de fin de Round, data-dr
   it('(a) Avantage NON strictement supérieur (égalité) → aucune absorption', () => {
     const b = beast(1);
     const v = prey('v', 'moyenne', 1); // Avantage égal → avance = 0, pas « plus élevé »
-    fireTriggers(get(b, v), b, 'onRoundEnd', { rng: makeRNG(1) });
+    fireTriggers(get(b, v), b, 'onRoundEnd', {});
     expect(empetre(v)).toBe(0);
     expect(areGrappling(b, v)).toBe(false);
   });
@@ -83,7 +82,7 @@ describe('Absorption (EDO 11 l.222) — engloutissement de fin de Round, data-dr
       wounds: blessuresDeBase(20), armour: { tete: 5, brasG: 5, brasD: 5, corps: 5, jambeG: 5, jambeD: 5 },
       characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 35, endurance: 55, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 }, // BE 5
     }));
-    fireTriggers(get(b, v), b, 'onRoundEnd', { rng: makeRNG(1) });
+    fireTriggers(get(b, v), b, 'onRoundEnd', {});
     expect(v.wounds.current).toBe(16); // 20 − 4 (BF), PA 5 et BE 5 IGNORÉS
     expect(b.wounds.current).toBe(14); // 10 + 4, la créature guérit le même nombre
   });
@@ -94,7 +93,7 @@ describe('Absorption (EDO 11 l.222) — engloutissement de fin de Round, data-dr
       grapplingWith: ['beast'], conditions: [{ id: 'empetre', value: 4 }, { id: 'digere', value: 1 }],
       wounds: blessuresDeBase(20, 2), // 2 PB restants < BF 4
     });
-    fireTriggers(get(b, v), b, 'onRoundEnd', { rng: makeRNG(1) });
+    fireTriggers(get(b, v), b, 'onRoundEnd', {});
     expect(v.wounds.current).toBe(0);  // 2 − min(BF 4, 2) = 0
     expect(b.wounds.current).toBe(12); // 10 + 2 (le RÉEL), surtout PAS 10 + 4
   });
@@ -107,7 +106,7 @@ describe('Absorption (EDO 11 l.222) — engloutissement de fin de Round, data-dr
       characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 25, force: 35, endurance: 55, initiative: 30, agilite: 30, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 },
     }));
     // onWoundLoss émis sur la créature (cf. combatFlow) avec les PB réellement perdus ce coup = 7.
-    fireTriggers(get(b, v), b, 'onWoundLoss', { rng: makeRNG(1), woundsDealt: 7 });
+    fireTriggers(get(b, v), b, 'onWoundLoss', { woundsDealt: 7 });
     expect(v.wounds.current).toBe(13); // 20 − 7 (égal, PA & BE ignorés)
   });
 
@@ -115,12 +114,12 @@ describe('Absorption (EDO 11 l.222) — engloutissement de fin de Round, data-dr
     const b = beast(2);
     const near = prey('near', 'moyenne', 0, { pos: { x: 5, y: 6 } }); // dist 1
     const farr = prey('farr', 'moyenne', 0, { pos: { x: 5, y: 9 } }); // dist 4
-    fireTriggers(get(b, near, farr), b, 'onRoundEnd', { rng: makeRNG(1) });
+    fireTriggers(get(b, near, farr), b, 'onRoundEnd', {});
     expect(areGrappling(b, near)).toBe(true);
     expect(areGrappling(b, farr)).toBe(false);
     expect((b.grapplingWith ?? []).length).toBe(1); // capacité 1 : un seul happé ce Round
     // Round suivant : déjà un absorbé → capacité 0 → aucun nouvel engloutissement.
-    fireTriggers(get(b, near, farr), b, 'onRoundEnd', { rng: makeRNG(2) });
+    fireTriggers(get(b, near, farr), b, 'onRoundEnd', {});
     expect(areGrappling(b, farr)).toBe(false);
     expect((b.grapplingWith ?? []).length).toBe(1);
   });

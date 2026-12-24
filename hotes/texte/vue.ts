@@ -6,7 +6,7 @@
  */
 import {
   CHAR_KEYS, effectiveArmourAt, effectiveChar, effectiveMovement, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
-  LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
+  LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, placeById, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDIncantation, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
   catalogueDu, elanDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type EntreeDuJournal, type RaisonDuRefus,
@@ -31,9 +31,11 @@ import {
   type Projection,
   type ProprietaireDeLaFenetre,
 } from '../../src/hote/projection';
+import { refusDeRendreLaVisite } from '../../src/hote/tour';
+import type { IdDeLieu } from '../../src/lib/idDeLieu';
 import { avecSigne } from '../../src/lib/avecSigne';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
-import { appelEcrit } from './outils';
+import { appelEcrit, RENDRE_LA_VISITE } from './outils';
 
 /** Les bornes de chaque sortie (#2898, M2) : toute ligne tient en `largeur` caractères ; chaque commande a son nombre
  *  de lignes au plus, donc ses caractères au plus (`caracteresAuPlus`) ;
@@ -107,11 +109,13 @@ const BORNES_DE_LA_PROJECTION: BornesDeLaProjection = {
 interface SelectionTexte { libelle: string; choisies: string[]; options: { libelle: string; valeur: string[]; refus: RaisonDuRefus | null }[] }
 
 type FenetreTexte = NonNullable<Projection['fenetre']> & { choixNommes?: { key: string; label: string }[]; selection?: SelectionTexte };
-type ProjectionTexte = Projection & { fenetre: FenetreTexte | null };
+/** Une projection de l'hôte texte, et la visite du tour en cours : son site, et ce qui la retient (`refusDeRendreLaVisite`). */
+type ProjectionTexte = Projection & { fenetre: FenetreTexte | null; visite?: { nom: string; refus: string | null } | null };
 
-/** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, aux bornes de l'hôte texte. */
-export function projeter(etat: Jeu, pas: number, journal: number): ProjectionTexte {
-  const projection = projeterAuxBornes(etat, pas, journal, BORNES_DE_LA_PROJECTION);
+/** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, aux bornes de l'hôte texte, et la visite
+ *  du tour `visite` que la partie joue. */
+export function projeter(etat: Jeu, pas: number, journal: number, visite: IdDeLieu | null = null): ProjectionTexte {
+  const projection = { ...projeterAuxBornes(etat, pas, journal, BORNES_DE_LA_PROJECTION), visite: visite && { nom: placeById(etat.worldMap!, visite)!.label, refus: refusDeRendreLaVisite(etat, visite) } };
   const { fenetre } = projection;
   const selection = fenetre && (fenetreDesParticipants(etat)?.participants ?? fenetreDIncantation(etat)?.options);
   if (fenetre && selection) return { ...projection, fenetre: { ...fenetre, selection } };
@@ -285,6 +289,7 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
       const x = p.exploration;
       lignes.push(`groupe ${pos(x.groupe)}${x.etage === null ? '' : ` étage ${x.etage}`}${x.cap ? ` · cap ${x.cap}` : ''} : ${x.heros.map((h) => h.nom).join(', ')}`);
     }
+    if (p.visite) lignes.push(...replier(`visite du tour, ${p.visite.nom} : ${p.visite.refus ?? appelEcrit('jouer', { gestes: [{ verbe: RENDRE_LA_VISITE }] })}`));
     if (p.site) lignes.push(...lignesDuSite(p.site));
     const g = p.gestes;
     if (g && (p.exploration || g.liste.length)) {

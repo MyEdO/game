@@ -8,11 +8,9 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { createHero } from '../engine/character';
 import { talentDamageReduction } from '../engine/combatFeatures/dispatch';
 import { COND, poserLEtat, retirerLEtat } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { talentTestSLBonus } from '../engine/magic';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { applyOps } from '../engine/ops';
 import type { Possession } from '../engine/possession';
@@ -28,6 +26,7 @@ import { inBattleId, porteurParId } from './monde/combatants';
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { transitionDuJeu } from './transitionDuJeu';
+import { talentTestSLBonus } from '../engine/drDuPorteur.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 type Etat = ReturnType<Banc['getState']>;
@@ -193,7 +192,7 @@ describe('Talent déjà acquis, plusieurs familiers', () => {
   /** Donne aux bêtes en combat l'aura au maître de `talent`, par l'op `aura`. */
   const auraDe = (talent: string, ...uids: string[]) => {
     for (const uid of uids) {
-      applyOps(lu(uid), [{ op: 'aura', rangeMeters: 4, affects: 'maitre', passive: [{ op: 'grantTalent', talent: { id: talent } }] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Aura' });
+      applyOps(lu(uid), [{ op: 'aura', rangeMeters: 4, affects: 'maitre', passive: [{ op: 'grantTalent', talent: { id: talent } }] }], { auteurId: null, idNeuf: idsDeTest, label: 'Aura' });
     }
     banc.setState(touchActors(g()));
   };

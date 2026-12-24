@@ -12,12 +12,10 @@ import type { CreatureData } from '../data/schemas/creatures.types';
 import type { Combatant } from '../engine/types';
 import type { EffectTrigger } from '../engine/flowCore';
 import { ouvrirLeBanc } from './banc.testkit';
-import { battleRng } from './battleRng';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { etatDeTourNeuf } from './combatFlow';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
@@ -39,13 +37,13 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 })) as unknown as Combatant;
 
 const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
-const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
+const fire = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', {});
 /** Le déclencheur `trigger` joué par `c` au combat, tout d100 à 100, tout autre dé à `d10`. */
 function declencher(c: Combatant, trigger: EffectTrigger, d10 = 1): Combatant {
   const banc = ouvrirLeBanc();
   banc.setState({ battle: { ...etatDeTourNeuf(), combatants: [c], order: [c.id], baseOrder: [c.id], turn: 0, round: 1, log: [], over: null } });
   deDeCombat(100);
-  fireTriggers(banc.getState, reluDans(banc.getState, c), trigger, { rng: battleRng(), set: banc.setState });
+  fireTriggers(banc.getState, reluDans(banc.getState, c), trigger, { set: banc.setState });
   draineEtapes(banc.getState, 10, () => d10);
   return reluDans(banc.getState, c);
 }
@@ -203,7 +201,7 @@ describe('Un Trait vidé au 5e par sa variante : sans effet au 5e, le sien en 4e
     const c = porte === 'profil'
       ? creatureToCombatant({ ...FICHE, traits: trait } as never, 'e1', sourceDeLaGraine, undefined, undefined, cat)
       : creatureToCombatant(FICHE, 'e1', sourceDeLaGraine, undefined, { optionals: trait } as never, cat);
-    fireTriggers((() => ({ catalogue: cat, battle: { combatants: [c] } })) as never, c, 'onStartled', { rng: desDuTest });
+    fireTriggers((() => ({ catalogue: cat, battle: { combatants: [c] } })) as never, c, 'onStartled', {});
     return { porte: (c.traits ?? []).some((t) => t.id === VIDE), sonne: stacks(c, 'sonne'), force: effectiveChar(c, 'force', cat) };
   };
 

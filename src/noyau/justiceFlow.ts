@@ -10,7 +10,6 @@ import type { Compagnie, Detenu, Jeu, Peine } from './etat';
 import type { ScheduledEffect } from './pendings';
 import type { IdDeCompagnie } from './designations';
 import type { Combatant } from '../engine/types';
-import { RNG_FERME } from '../engine/dice';
 import type { OpDeLaJustice } from '../engine/faitsDOp';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Geole } from '../data/schemas/grammaire/justice';
@@ -149,7 +148,7 @@ function emprisonner(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'empr
   const { heros } = place;
   const ici = lieuDeLaPlace(s, place);
   if (!ici || (place.ou === 'groupe' && !s.tourDeCampagne && !s.party.some((h) => h.id !== heros.id && !h.dead))) return [];
-  const quantite = (f: Parameters<typeof resolveFormula>[0]) => Math.max(1, Math.round(resolveFormula(f, heros, RNG_FERME)));
+  const quantite = (f: Parameters<typeof resolveFormula>[0]) => Math.max(1, Math.round(resolveFormula(f, heros)));
   const peine: Peine = {
     geole: o.geole,
     ...(o.terme === undefined ? {} : 'jours' in o.terme

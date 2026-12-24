@@ -63,7 +63,7 @@ const corps = (uid: string) => (g().possessions.find((p) => p.uid === uid) as Be
 const MALEPIERRE: EffectSource = { kind: 'objet', id: 'malepierre-brute' } as EffectSource;
 const exposer = (id: string, { source = MALEPIERRE, level = 'moderee' }: { source?: EffectSource; level?: SourceDExposition['niveau'] } = {}) =>
   applyLeafOps(banc.getState, banc.setState, porteur(id), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level, nature: 'spirituelle', difficulty: 'difficile' }] },
-    { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, source });
+    { idNeuf: idsDeTest, auteurId: null, source });
 /** Les Tests en attente, la fenêtre ouverte d'abord. */
 const fenetres = () => [...(g().pendingCorruption ? [g().pendingCorruption!] : []), ...g().corruptionQueue];
 const tests = () => fenetres().map((p) => p.heroId).sort();
@@ -181,7 +181,7 @@ describe('la bête subit la Corruption comme un humain (ADE3 70 l.47)', () => {
   it('son Test s’ouvre au siège de son maître, sa fenêtre et son jet le nomment', () => {
     poser(familier('pos-a', maitre.id));
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [maitre.id]: 1 }, slots: [0, 1, 0, 0] } });
-    applyLeafOps(banc.getState, banc.setState, porteur('pos-a'), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] }, { idNeuf: idsDeTest, rng: desDuTest, auteurId: null });
+    applyLeafOps(banc.getState, banc.setState, porteur('pos-a'), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure' }] }, { idNeuf: idsDeTest, auteurId: null });
     expect(g().pendingCorruption?.heroId).toBe('pos-a');
     expect(modalOwnerOf(g())).toBe('pos-a');
     expect(fenetreDeCorruption(g())?.nature?.options.length).toBeGreaterThan(0);

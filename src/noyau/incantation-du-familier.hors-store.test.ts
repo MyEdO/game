@@ -7,7 +7,6 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { composerLeJeu } from '../hote/catalogue';
 import { createHero } from '../engine/character';
 import { arcaneDomainsOf, prixDuSort, talentOuvre, verdictApprentissage } from '../engine/grimoire';
-import { desDuTest } from '../engine/dice.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
@@ -45,7 +44,7 @@ function naitre(fiche: 'familier-de-sorts' | 'familier-de-pouvoir' | 'familier-d
   const maitre: Combatant = { ...nu, careerLevel: 4, xp: 500, spells: [ARMURE, 'cauteriser', 'creer-un-familier'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
   banc.setState({ battle: null, party: [{ ...maitre, aiControlled: true }], possessions: [] });
   applyLeafOps(g, banc.setState, g().party[0], { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: fiche }, domaine: { id: 'feu' }, traits: [] } }] },
-    { idNeuf: idsDeTest, rng: desDuTest, auteurId: maitre.id });
+    { idNeuf: idsDeTest, auteurId: maitre.id });
   banc.setState({ party: [maitre] });
   return { maitre: maitre.id, bete: possession().uid };
 }

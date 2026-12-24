@@ -17,7 +17,7 @@ test('chaque cible pure est ignorée par une ligne du bloc, et chaque ligne du b
   // Un MOTIF de `targets` se déplie par le RENDU de son générateur (`rendreDesarme`) : sur le disque, ses
   // cibles n'existent qu'après `docs:build`, que le job `docs-tests` de ci.yml ne joue pas.
   const aMotif = GENERATORS.filter((g) => g.targets.some((t) => t.includes('*')))
-  const rendues = aMotif.flatMap((g) => [...rendreDesarme(g.script).keys()])
+  const rendues = [...rendreDesarme(...aMotif.map((g) => g.script)).keys()]
   const cibles = [...new Set([...ciblesPures(ROOT), ...rendues.filter((c) => estCiblePure(c, GENERATORS))])]
   const par = motifsQuiIgnorent(ROOT, cibles)
   assert.deepEqual(cibles.filter((c) => !bloc.has(par.get(c))), [], 'cible(s) pure(s) hors du bloc de .gitignore')

@@ -215,20 +215,20 @@ function poserPour(poses: readonly TraitPose[], porteur: PorteurDeTraits, fourch
 }
 
 /**
- * La SEULE entrée d'un Trait posé (`TraitPose`) vers l'instance de jeu : chaque fourchette est rendue par
+ * L'entrée d'un Trait posé (`TraitPose`) de profil vers l'instance de jeu, un Trait accordé passant par `traitsSansTirage` : chaque fourchette est rendue par
  * `fourchette` pour le porteur, chaque Indice formulé lu sur son référent, puis la pose est résolue. `dejaPortes` = les Traits
- * que le porteur a déjà : le rang d'un homonyme part d'eux, et un Trait accordé ne retire pas la fourchette
- * de celui qu'il a déjà. `src` = la provenance d'un Trait ACCORDÉ (`resoudreTrait`).
+ * que le porteur a déjà : le rang d'un homonyme part d'eux.
  */
-export function traitsDuPorteur(poses: readonly TraitPose[], porteur: PorteurDeTraits, fourchette: Fourchette, dejaPortes: TraitsDesignes = [], { src }: { src?: EffectSource } = {}): TraitInstance[] {
-  return poserPour(poses, porteur, fourchette, porteur.id, dejaPortes).map((pose) => resoudreTrait(pose, { src }));
+export function traitsDuPorteur(poses: readonly TraitPose[], porteur: PorteurDeTraits, fourchette: Fourchette, dejaPortes: TraitsDesignes = []): TraitInstance[] {
+  return poserPour(poses, porteur, fourchette, porteur.id, dejaPortes).map((pose) => resoudreTrait(pose));
 }
 
-/** Les Traits posés `poses` tels que `porteur` les reçoit sans dé : une fourchette y est refusée. ADE II 04 l.482 */
-export function traitsSansTirage(poses: readonly TraitPose[], porteur: PorteurDeTraits, src: EffectSource, cat: Catalogue): TraitInstance[] {
+/** Les Traits posés `poses` tels que `porteur`, qui a déjà `dejaPortes`, les reçoit sans dé de la provenance `src` : une
+ *  fourchette y est refusée, comme au schéma (`refuserLaFourchette`). ADE II 04 l.482 */
+export function traitsSansTirage(poses: readonly TraitPose[], porteur: PorteurDeTraits, cat: Catalogue, { src, dejaPortes = [] }: { src?: EffectSource; dejaPortes?: TraitsDesignes } = {}): TraitInstance[] {
   return poserPour(poses, porteur, (_plage, ici) => {
-    throw new Error(`« ${ici} » : la fourchette d'un Trait conféré par « ${src.id} » se tire.`);
-  }, porteur.id, []).map((pose) => resoudreTrait(pose, { src }, cat));
+    throw new Error(`« ${ici} » : la fourchette d'un Trait accordé se tire.`);
+  }, porteur.id, dejaPortes).map((pose) => resoudreTrait(pose, { src }, cat));
 }
 
 /**
@@ -275,7 +275,7 @@ export const cleDuTrait = (t: unknown): string | undefined =>
   estObjet(t) && typeof t.id === 'string' ? JSON.stringify([t.id, t.arg ?? null, t.value ?? null, t.plage ?? null]) : undefined;
 
 /** La désignation d'un Trait : son id et son argument. */
-const designationDuTrait = (t: unknown): string | undefined =>
+export const designationDuTrait = (t: unknown): string | undefined =>
   estObjet(t) && typeof t.id === 'string' ? JSON.stringify([t.id, t.arg ?? null]) : undefined;
 
 /** Les Facultatifs d'`optionals` posables sur qui porte déjà `portes` : ni note, ni Trait qu'il porte à l'identique

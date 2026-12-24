@@ -24,7 +24,7 @@ import {
 } from '../engine/naissanceDuFamilier';
 import { damageString } from '../engine/items';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { appliquerLesOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
 import { idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
 import { SIZE_LABEL, sizeFromTraits, type SizeCategory } from '../engine/size';
 import { valeurDeLaReserve } from '../engine/talentEffects';
@@ -176,7 +176,7 @@ function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
     return [];
   }
   const maitre = structuredClone(maitreDe(get(), bete));
-  const faits = appliquerLesOps(maitre, [{ op: 'gainResource', resource: don.de, amount: -1 }], {
+  const faits = applyOps(maitre, [{ op: 'gainResource', resource: don.de, amount: -1 }], {
     idNeuf: forgerUnId, auteurId: null, catalogue, source: { kind: 'creature', id: ficheDe(bete) },
   });
   set((s) => ecrireActeur(s, maitre.id, () => maitre));

@@ -21,7 +21,6 @@ import { effectiveArmourAt } from '../../engine/characteristics';
 import { domainMissileMods } from '../../engine/domainAttributes';
 import { deFixe } from '../../engine/dice.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { applyOps } from '../../engine/ops';
 import { tickDurations } from '../../engine/conditions';
 import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { woundsFromHit } from '../../engine/woundsCalc';
@@ -47,6 +46,7 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { porteLesDetails } from '../../data/schemas/catalogue/creation';
 import { sourceAuxFaces, sourceDeLaGraine } from '../rollSeam';
 import { cleDeDe } from '../../engine/faitsDOp';
+import { opsAuxDes } from '../../engine/opsAuxDes.testkit';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -207,11 +207,10 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
   });
 
   it('VDM 02 l.169 : les 6 PA du Chaos pénalisent l’incantation sauf avec Magie du Chaos', () => {
-    const vdm = catalogueDeTest({ ...documents, regles: { 'magie-vdm-incantation': true } });
-    const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, sourceDeLaGraine, undefined, vdm);
-    expect(armourCastDRPenalty(c, undefined, vdm)).toBe(6);
+    const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, sourceDeLaGraine, undefined, cat);
+    expect(armourCastDRPenalty(c, undefined, cat)).toBe(6);
     c.talents.push({ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 });
-    expect(armourCastDRPenalty(c, undefined, vdm)).toBe(0);
+    expect(armourCastDRPenalty(c, undefined, cat)).toBe(0);
   });
 
   it.each([
@@ -1108,7 +1107,7 @@ describe('spawnEnemy — le PNJ créé façon PJ (`heros`) et les mutations choi
     const horreur = ficheDEntite(entite({ id: 'horreur', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: 'horreur-rose' } }), sansPreset, sourceDeLaGraine, undefined, cat);
     for (const c of [horreur, ficheDEntite(herboriste(), sansPreset, sourceDeLaGraine, undefined, cat)]) {
       const avant = etat(c);
-      applyOps(c, [{ op: 'rollMutation', table: { id: 'physique' } }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(83), defaultDurationRounds: 1 });
+      opsAuxDes(c, [{ op: 'rollMutation', table: { id: 'physique' } }], { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 1 }, deFixe(83));
       expect(mutations(c)).toEqual(['cornes-asymetriques']);
       expect(c.weapons.map((w) => w.label)).toContain('Cornes');
       tickDurations(c, cat);

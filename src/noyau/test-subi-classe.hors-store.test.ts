@@ -16,7 +16,7 @@ import type { Possession } from '../engine/possession';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { surUnBancHorsTest, type Banc } from './banc.testkit';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { routeTriggeredTest, bandeTriggeredTest, runCombatFlow, jouerLesFinsDEffet } from './combat/triggeredTest';
 import { journaliser } from './combatLog';
 import { combatConditionCtx } from './combat/flowEval';
@@ -37,6 +37,7 @@ import { makeRNG } from '../engine/dice';
 import { valeurAuxDes } from '../engine/formule';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { estOpDeLaBourseDuGroupe } from '../engine/faitsDOp';
 import { estOpDIntermede, type GameOp, type OpsCtx } from '../engine/ops';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import {
@@ -235,7 +236,7 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
   // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
-  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}) };
+  const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   if (!opsRetenues(ops, (o) => estOpDIntermede(o as unknown as GameOp)).next().done) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });
@@ -267,10 +268,11 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
 
 /** Joue le nœud par SA porte, l'issue IMPOSÉE quand la porte la rend (étape de bande) ; `branchesVides`
  *  neutralise les branches du nœud joué (témoin). */
-function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVides: boolean): Jouee {
+function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Jouee {
   const { opsCtx, poses } = preparerPorte(n);
   // Un Test d'équipage se jette par les marins, jamais par le sujet : hors de la classe (`ouvrirLeTestDEquipage`, `reparation-temporaire.hors-store.test.ts`).
   if (n.node.test.crewTestType) return { jouee: false, poses };
+  const sujet = get().party[2];
   switch (porteDe(n)) {
     case 'maladie': {
       // L'ENTRETIEN réel de la nuit : l'étape `maladie-test-quotidien` reçoit l'issue imposée par un dé POSÉ. Le témoin
@@ -297,10 +299,9 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
     case 'expiration': {
       // La fin d'un effet échu porteur du nœud, versée au journal comme la purge d'horloge (`purgeClockEffects`).
       const node = branchesVides ? { ...n.node, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } : n.node;
-      const porteur = get().party[2];
-      if (!resoudreFlowTest(node.test, { cc: combatConditionCtx(porteur, opsCtx), sujet: porteur }).joue) return { jouee: false, poses };
+      if (!resoudreFlowTest(node.test, { cc: combatConditionCtx(sujet, opsCtx), sujet }).joue) return { jouee: false, poses };
       const echu: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'permanent' }, flowAtExpiry: node as ActiveEffect['flowAtExpiry'], ...(n.source ? { source: n.source } : {}) };
-      journaliser(get, set, jouerLesFinsDEffet(get, set, porteur, [echu]), 'etat', { actorId: 'h3' });
+      journaliser(get, set, jouerLesFinsDEffet(get, set, sujet, [echu]), 'etat', { actorId: 'h3' });
       // La porte REND son étape de cascade (`testDeclenche`) : résultat injecté, comme pour une bande.
       const p = get().pendingCascade;
       const etape = p?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === 'h3' && !s.result);
@@ -375,13 +376,13 @@ const composerLAdhesion = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.nod
  *  avec des branches neutralisées : c'est le TÉMOIN auquel la course réelle se compare. */
 function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean }):
 { jouee: boolean; autresAvant: string; autres: string; etat: string; lignes: number; file: boolean } {
-  const sujet = decor();
+  decor();
   // INSTANTANÉ PRIS AVANT LA PORTE : la porte des bandes ne passe par AUCUNE modale (elle rend son
   // étape, jouée ici même) — un instantané pris après elle ne mesurerait plus rien pour ces nœuds-là.
   const autresAvant = lesAutres();
   const etatAvant = consequenceSurLeSujet();
   const jAvant = lignesDeJournal();
-  const { jouee, poses } = jouerParSaPorte(n, sujet, issue, !!opts?.branchesVides);
+  const { jouee, poses } = jouerParSaPorte(n, issue, !!opts?.branchesVides);
   if (!jouee) return { jouee: false, autresAvant, autres: autresAvant, etat: etatAvant, lignes: 0, file: false };
   tomberLesDes(get, poseLeMaximum);
   const pt = get().pendingTest;
@@ -431,7 +432,9 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
           // La NUIT (porte `maladie`) touche tout le groupe (repas, contagion) : le débord se mesure alors
           // contre la MÊME nuit à branche vide, pas contre l'avant.
           const autresTemoin = porteDe(n) === 'maladie' ? jouerUnSite(n, issue, { branchesVides: true }).autres : reel.autresAvant;
-          if (reel.autres !== autresTemoin) deborde.push(site);
+          // La bourse du groupe se partage par tête : son op nomme ses bénéficiaires.
+          const partage = opsDesBranches(issue ? n.node.reussite : n.node.echec).some(estOpDeLaBourseDuGroupe);
+          if (reel.autres !== autresTemoin && !partage) deborde.push(site);
           if (reel.file) deborde.push(`${site} — file de journal NON drainée`);
           // CONTRAT POSITIF, CALIBRÉ PAR SITE : une branche que l'ORACLE dit productive ICI doit produire
           // par la PORTE aussi — sur l'ÉTAT du sujet, ou en DISANT quelque chose. Le journal seul ne peut pas

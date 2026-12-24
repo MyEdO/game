@@ -22,7 +22,6 @@ import { initialNet } from './etat';
 import { intentAllowedFor, withActingSeat } from './netOwnership';
 import type { CascadeStep } from './pendings';
 import { applyOps } from '../engine/ops';
-import { makeRNG } from '../engine/dice';
 import { TIME_COST } from '../engine/timeCost';
 import { effectiveSpellOf, resoudreLeSortDeZone } from './combatFlow';
 import { fenetreDIncantation } from './fenetreDIncantation';
@@ -213,7 +212,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
     const { banc } = commencer();
     surLeTour(banc);
     const { catalogue, forgerUnId } = banc.getState();
-    applyOps(heros(banc), [{ op: 'castPenalty', skill: { id: 'focalisation' }, blocked: true, rounds: 3 }], { catalogue, auteurId: null, idNeuf: forgerUnId, rng: makeRNG(1), label: 'Vent tari' });
+    applyOps(heros(banc), [{ op: 'castPenalty', skill: { id: 'focalisation' }, blocked: true, rounds: 3 }], { catalogue, auteurId: null, idNeuf: forgerUnId, label: 'Vent tari' });
     jouer(banc, 'focaliser');
     surLeTour(banc);
     expect(offre(banc, 'focaliser').refus).toMatchObject({ motif: 'focusBlocked' });

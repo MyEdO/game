@@ -61,7 +61,7 @@ function ouvrir(): Banc {
   naitreDOffice(banc.getState);
   banc.setState({ possessions: [] });
   applyLeafOps(banc.getState, banc.setState, maitre, { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: COMBAT }, domaine: { id: 'feu' }, traits: [] } }] },
-    { idNeuf: idsDeTest, rng: desDuTest, auteurId: maitre.id });
+    { idNeuf: idsDeTest, auteurId: maitre.id });
   return banc;
 }
 const etape = (b: Banc): CascadeStep | undefined => { const p = b.getState().pendingCascade; return p?.participants[p.cursor]; };
@@ -298,7 +298,7 @@ describe('ses objets n’ont qu’une maison, son sac', () => {
 
   it('son armure abîmée en combat le reste au combat suivant, et une sauvegarde relue la garde', () => {
     const banc = enCombat();
-    applyOps(copie(banc), [{ op: 'damageWornGear' }], { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, catalogue: cat });
+    applyOps(copie(banc), [{ op: 'damageWornGear' }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat });
     const usee = Object.values(copie(banc).armour).reduce((n, pa) => n + pa, 0);
     const abimes = (items: ItemInstance[]) => items.filter((i) => i.usure || i.damageTaken).map((i) => [i.uid, i.usure, i.damageTaken]);
     const attendus = structuredClone(abimes(copie(banc).items!));

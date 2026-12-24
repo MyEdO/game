@@ -12,6 +12,7 @@ import type { RNG } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, type Jauge, type JaugesPortees } from './jauges';
 import { rollTest, easeDifficulty, ECHEC_SANS_JET, type JetDeTest } from './tests';
 import { meilleurTestDe, refusNePeutTenter } from './skills';
+import { findTableEntry, tableOuverte } from './tables';
 import type { RefusNonTentable } from './journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -40,6 +41,21 @@ const paie = (facteur: string, cat: Catalogue): Paie | undefined => paies(cat).f
 /** Les facteurs de Moral (ids) que suscite chaque constat du bord que retient `retenu`. MDG 14 l.156, l.160, l.166, l.171, l.172 */
 export const facteursDuConstat = (retenu: (fait: ConstatDuBord) => boolean, cat: Catalogue): string[] =>
   (cat['crew-morale.json']?.circonstances ?? []).filter((c) => retenu(c.fait)).map((c) => c.facteur.id);
+
+/** Les facteurs de Moral (ids) que suscite le nombre des officiers à bord : les membres d'équipage que mène chacun, parmi les
+ *  inscrits `inscrits`, les officiers comptés à part (`encadrement.officier`), les vivants de `personnages` parmi eux sous la règle maison
+ *  `mer-moral-heros-officiers` ; sans officier, nul n'en mène assez. Rien sans membre à mener. PUR. MDG 14 l.143, l.154, l.169, l.179 */
+export function facteursDeLEncadrement(inscrits: readonly CrewHire[], personnages: readonly Combatant[], cat: Catalogue): string[] {
+  const encadrement = cat['crew-morale.json']?.encadrement;
+  if (!encadrement) return [];
+  const compter = (officier: boolean) => inscrits.reduce((n, h) => n + ((entreeDe('crewRoles', h.roleId, cat)?.profil.id === encadrement.officier.id) === officier ? h.count : 0), 0);
+  const membres = compter(false);
+  if (!membres) return [];
+  const officiers = compter(true) + (regle('mer-moral-heros-officiers', cat) ? personnages.filter((p) => !p.dead).length : 0);
+  const chacun = Math.ceil(membres / officiers);
+  const { facteur } = findTableEntry(tableOuverte(encadrement.paliers), chacun);
+  return facteur ? [facteur.id] : [];
+}
 
 /** Un Personnage vivant de `personnages` porte-t-il une maladie contagieuse déclarée (`contagiousDiseases`), sous la règle
  *  maison `mer-moral-maladie-contagieuse-a-bord` ? MDG 14 l.143, l.172, l.208 */
@@ -322,7 +338,7 @@ export function resolveCrewTestByRoles(
     if (!role) throw new Error(`Test d'équipage : rôle inconnu « ${a.roleId} »`);
     const rv = crewRoleValue(a.crew, role, navigation, undefined, cat);
     return {
-      ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: { porteur: a.crew.id, teste: { skill: rv.used }, cadre: { equipage: true } } }),
+      ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: jetDuRole(a.crew, rv.used) }),
       modifier: crewRoleTestMods(a.crew, role, navigation, undefined, cat).reduce((s, m) => s + m.value, 0),
       essential: a.roleId === essentialRole,
       label: role.label,
@@ -334,3 +350,6 @@ export function resolveCrewTestByRoles(
   // MDG 14 l.55 · LDB 12 l.110
   return opts.understaffed ? { ...res, total: capToSuccesMinime(res.total) } : res;
 }
+
+/** Le jet de `crew` à son rôle, de Compétence `used`, au contexte du Test d'équipage. MDG 14 l.13 ; MDG 09 l.54 */
+export const jetDuRole = (crew: Combatant, used: RefDesignee) => ({ porteur: crew.id, teste: { skill: used }, contexte: 'equipage' }) as const satisfies JetDeTest;

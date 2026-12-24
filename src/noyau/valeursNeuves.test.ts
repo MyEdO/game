@@ -5,7 +5,7 @@ import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { formulaSinSchema } from '../data/schemas/grammaire/valeurs';
 import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effets';
 import { mapPlaceSchema, routePerilSchema, worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
-import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { AUX_ARMES_DE_TEST, catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { AFFAIRE, LIVRE_DU_GENERATEUR } from '../data/schemas/defs/generateurDeTest.testkit';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from '../data/schemas/catalogue/valeursNeuves';
@@ -29,6 +29,7 @@ const VIVRE = idDeFixtureSousCatalogue('trapping', OBJET_DE_L_ATELIER.id, undefi
 const PROFIL = idDeFixtureSousCatalogue('creature', PERSONNAGE_DE_SCENE, undefined, VIDE);
 const ROLE = idDeFixtureSousCatalogue('crewRole', 'matelot-de-l-atelier', undefined, VIDE);
 const TALENT = idDeFixtureSousCatalogue('talent', 'talent-de-l-atelier', undefined, VIDE);
+const MILIEU = idDeFixtureSousCatalogue('milieu', 'milieu-de-l-atelier', undefined, VIDE);
 const TALENT_SPEC = 'navigation-du-banc';
 const ENTREE_EN_MER = { id: 'journee-de-l-atelier', label: 'Journée de l’atelier', min: 1, max: 1, desc: 'Journée de test.', source };
 const EFFET_DU_VENT = { arriere: {}, lateral: {}, face: {} };
@@ -37,6 +38,7 @@ const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
   ...LIVRE_DU_PERSONNAGE,
   ...LIVRE_DES_SERVICES_DE_CARTE,
+  ...AUX_ARMES_DE_TEST,
   'activities.json': [{
     id: 'garde-de-l-atelier', type: 'activities', label: 'Garde de l’atelier', icon: 'navigation/activite', contexts: [],
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }],
@@ -70,6 +72,8 @@ const CAT = catalogueDeTest({
     id: TALENT, type: 'talents', label: 'Talent de l’atelier', max: 1, test: null,
     specs: [{ id: TALENT_SPEC, label: 'Navigation du banc' }], source,
   }],
+  'milieux.json': [{ id: MILIEU, type: 'milieux', label: 'Milieu de l’atelier', source }],
+  'terrains-d-election.json': [{ id: 'terrain-de-l-atelier', type: 'terrains-d-election', label: 'Terrain de l’atelier', milieux: [MILIEU], source }],
   'talents-aleatoires.json': [{
     id: 'talents-du-banc', type: 'talents-aleatoires', label: 'Talents du banc', die: DE, entries: [{ id: TALENT, min: 1, max: 1 }], source,
   }],
@@ -89,7 +93,7 @@ const CAT = catalogueDeTest({
     types: [{ id: 'test-du-banc', label: 'Test du banc', roles: [ROLE], essential: { id: ROLE }, source }],
   },
   'crew-morale.json': {
-    id: 'moral-de-l-atelier', type: 'crew-morale', label: 'Moral de l’atelier', jauge: { id: 'moral-d-equipage' }, paies: [], circonstances: [],
+    id: 'moral-de-l-atelier', type: 'crew-morale', label: 'Moral de l’atelier', jauge: { id: 'moral-d-equipage' }, paies: [], circonstances: [], encadrement: { officier: { id: PROFIL }, paliers: [{ min: null, max: null }] },
   },
   'stakes.json': [{
     id: 'test-etendu', type: 'stakes', label: 'Test étendu du banc', cascade: 'flux', form: 'descripteur', template: 'Achever le travail.', source,
@@ -152,6 +156,10 @@ const CAT = catalogueDeTest({
   }] as never,
   'cargoes.json': [{
     id: 'fret-de-l-atelier', type: 'cargoes', label: 'Fret de l’atelier', voie: 'mer', price: { dice: DE }, source,
+  }],
+  'spells.json': [{
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5,
+    range: null, target: null, duration: null, desc: 'Sort de test.', source,
   }],
   'maladies.json': [{
     id: 'maladie-de-l-atelier', type: 'maladies', label: 'Maladie de l’atelier', source,

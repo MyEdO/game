@@ -42,7 +42,6 @@ import { tableDIntermede, type evenementDuJet } from './verdictsDInterlude';
 import { applyOps } from '../engine/ops';
 import { COND, retirerLEtat } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
-import { battleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import { participantsDuJet } from './rollSeam';
 import { capterLeJournal } from '../hote/journal.testkit';
@@ -437,7 +436,7 @@ const constater = (banc: Banc) => {
 };
 /** `auteur` met `E` Inconscient, puis le balayage le constate. */
 const assomme = (banc: Banc, auteur: string, E: Combatant) => {
-  applyOps(E, [{ op: 'condition', id: { id: 'inconscient' } } as GameOp], { rng: battleRng(), idNeuf: banc.getState().forgerUnId, auteurId: auteur });
+  applyOps(E, [{ op: 'condition', id: { id: 'inconscient' } } as GameOp], { idNeuf: banc.getState().forgerUnId, auteurId: auteur });
   constater(banc);
 };
 

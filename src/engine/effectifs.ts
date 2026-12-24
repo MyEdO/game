@@ -4,12 +4,13 @@
  */
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import type { Season } from './travelStages';
 
 /** Le poste d'un homme de l'effectif d'un lieu. */
 export type PosteDuLieu = keyof EffectifDuLieu;
 /** Les postes d'un lieu, dans l'ordre où ils se lisent et se servent. */
-export const POSTES_DU_LIEU = ['garnison', 'milice'] as const satisfies readonly PosteDuLieu[];
+export const POSTES_DU_LIEU = ['garnison', 'guet', 'milice'] as const satisfies readonly PosteDuLieu[];
 /** Des hommes d'un même profil. */
 export type Troupe = NonNullable<EffectifDuLieu['garnison']>[number];
 /** Ce qu'est un homme dans l'effectif d'un lieu : son poste et son profil. */
@@ -56,5 +57,27 @@ export function apresLesPertes(e: EffectifDuLieu, pertes: number): EffectifDuLie
   return parts.reduce((apres, p) => avecLesHommes(apres, p, -(p.morts + (enPlus.has(p) ? 1 : 0))), e);
 }
 
-/** L'homme que lève la garnison de `e` : de la première troupe qui en a ; `undefined` : elle n'a plus personne. */
-export const hommeAMobiliser = (e: EffectifDuLieu): HommeDuLieu | undefined => troupesDe(e).find((t) => t.poste === 'garnison');
+/** Les hommes de l'effectif `avant` qui ne sont plus dans `apres`, où nul n'est entré. */
+export const manquantsEntre = (avant: EffectifDuLieu, apres: EffectifDuLieu): EffectifDuLieu =>
+  troupesDe(apres).reduce((x, { nombre, ...homme }) => avecLesHommes(x, homme, -nombre), avant);
+
+/** L'effectif `e` réduit à ses postes `postes`. */
+export const auxPostes = (e: EffectifDuLieu, postes: readonly PosteDuLieu[]): EffectifDuLieu =>
+  tableTotale(POSTES_DU_LIEU.filter((p) => e[p] !== undefined && postes.includes(p)), (p) => e[p]);
+
+/** Ce qu'une lecture du Guet lit d'un lieu. */
+export interface LieuAGuet {
+  readonly presenceDuGuet?: number;
+  readonly guet?: { readonly complet: number };
+  readonly effectif?: EffectifDuLieu;
+}
+
+/** Ce que le lieu `l` ajoute au dé de la présence du Guet : son trait écrit, et, où ses hommes sont comptés, un de plus à une
+ *  fois et demie du complet, un de moins sous le complet, deux de moins sous sa moitié ; `undefined` : aucun Guet n'y
+ *  veille, faute de trait ou d'un seul homme au poste. SEULE lecture du trait. DSLF 084 l.9, l.13-22 ; paliers maison */
+export function presenceDuGuet(l: LieuAGuet | undefined): number | undefined {
+  if (l?.presenceDuGuet === undefined || !l.guet) return l?.presenceDuGuet;
+  const part = nombreDHommes(l.effectif, 'guet') / l.guet.complet;
+  if (part === 0) return undefined;
+  return l.presenceDuGuet + (part >= 3 / 2 ? 1 : part >= 1 ? 0 : part >= 1 / 2 ? -1 : -2);
+}

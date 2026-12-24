@@ -6,7 +6,6 @@ import type { ActiveEffect, Combatant } from './types';
 import type { Applique } from './faits';
 import { blesseDeTest, combattantDeTest, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { livreDesPorteurs, PORTEURS_DU_CATALOGUE } from './porteursDuCatalogue.testkit';
-import { desDuTest } from './dice.testkit';
 import { blessuresPosees, blessuresReconciliees } from './characteristics';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -38,7 +37,7 @@ const cat = catalogueDeTest({
     { id: 'plus-dix-e-fm', type: 'traits', label: 'Plus dix en E et FM', source, passive: [{ op: 'charMod', characteristic: 'endurance', mod: 10 }, { op: 'charMod', characteristic: 'force-mentale', mod: 10 }] },
   ],
 });
-const ctx = (over: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat, ...over });
+const ctx = (over: Partial<OpsCtx> = {}): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, catalogue: cat, ...over });
 
 /** Profil à 30 partout : B = 3 + 2×3 + 3 = 12 ; blessé de 2. */
 const blesse = (): Combatant => blesseDeTest(10, { kind: 'heros' });
@@ -95,7 +94,7 @@ describe('`applyActiveEffect` et `removeActiveEffects`', () => {
     const c = blesse();
     applyActiveEffect(c, effet({ attrMods: { wounds: 3 }, duration: { scale: 'rounds', left: 1 } }), [], cat);
     expect(c.wounds.max).toBe(15);
-    endOfRound(c, desDuTest, idsDeTest, undefined, cat);
+    endOfRound(c, idsDeTest, undefined, cat);
     expect(c.wounds).toMatchObject({ max: 12, current: 10 });
   });
 });
@@ -165,7 +164,7 @@ describe('la part perdue sous 0 s’éteint dès que le courant remonte au-dessu
     applyActiveEffect(c, effet({ characteristic: 'endurance', bonus: -20, duration: { scale: 'rounds', left: 1 } }), [], cat);
     expect(c.wounds).toEqual({ current: 0, max: 8, ecart: 0, perduesSousZero: 3 });
     soigneEtFrappe(c);
-    endOfRound(c, desDuTest, idsDeTest, undefined, cat);
+    endOfRound(c, idsDeTest, undefined, cat);
     expect(c.wounds).toEqual({ current: 4, max: 12, ecart: 0 });
   });
 });

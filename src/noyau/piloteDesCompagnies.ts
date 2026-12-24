@@ -45,7 +45,7 @@ import { planDe } from './monde/planDuNiveau';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { hommesAMobiliser, mobiliser } from './garde';
+import { hommesAMobiliser, mobiliser, mobiliserLaTroupe } from './garde';
 
 /** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main. */
 const tourJouable = (s: Jeu): boolean => !s.battle && !s.merchant && !surfaceTientLaMain(s);
@@ -141,8 +141,9 @@ const vivantsDe = (s: Jeu, compagnie: IdDeCompagnie): Combatant[] => effectifDeL
 
 /** Engage à la compagnie de départ `compagnie`, à sa pose, toutes les recrues manquantes de son profil `p`
  *  (`recruesManquantes`), dans l'ordre du profil, chacune par `engagerLaRecrue` sous le marqueur `pose`
- *  (`poserLesCompagniesDeDepart`), tant que son lieu a des hommes à lui donner (`hommesAMobiliser`, `mobiliser`) ; une
- *  recrue que sa Conscience professionnelle fait partir aussitôt est remplacée, sans être un homme du lieu. MyEdO/game#5906 ;
+ *  (`poserLesCompagniesDeDepart`), tant que son lieu a des hommes à lui donner (`hommesAMobiliser`, `mobiliser`), puis
+ *  sa troupe en nombre (`mobiliserLaTroupe`) ; une recrue que sa Conscience professionnelle fait partir aussitôt est
+ *  remplacée, sans être un homme du lieu. MyEdO/game#5906 ;
  *  MyEdO/game#7672 ; AA 09 l.465 */
 export function engagerLEffectifDeDepart(get: Get, set: Set, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>): void {
   const graine = battleRng().graine();
@@ -158,6 +159,7 @@ export function engagerLEffectifDeDepart(get: Get, set: Set, compagnie: IdDeComp
   };
   for (const r of manquantes()) engager(r, 'pose');
   for (let n = 1; manquantes().some((r) => engager(r, `pose/${n}`)); n++);
+  if (p.troupe !== undefined) mobiliserLaTroupe(get, set, compagnie, p.troupe);
 }
 
 /** La compagnie `compagnie` lève-t-elle une recrue sur `s` : pas si la mort l'a vidée (`videeParLaMort`) ; une compagnie

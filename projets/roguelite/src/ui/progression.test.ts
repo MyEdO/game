@@ -91,6 +91,16 @@ describe('un seul écran de progression', () => {
     expect(apercuDe(bouton).texte.split('\n')).toContain(`Calme de ${avant} à ${apres} : +${ecart} % de chances`);
   });
 
+  it('l’aperçu d’un Talent qui donne l’Avantage sans bouger la valeur dit l’écart de chances seul (Menaçant 5e, Intimidation)', () => {
+    const { e, h } = salle();
+    h.c.career = 'hors-la-loi-5e';
+    h.c.careerLevel = 1;
+    const i = J.offresDeCarriere(e, h).talents.findIndex((t) => t.ref.id === 'menacant');
+    expect(i).toBeGreaterThanOrEqual(0);
+    const bouton = rendre(progressionDuHeros(e, h)).match(new RegExp(`<button[^>]*data-a="talent"[^>]*data-i="${i}"[^>]*>`))![0];
+    expect(apercuDe(bouton).texte).toMatch(/^Intimidation : \+\d+ % de chances$/m);
+  });
+
   it('sous la 4e, un Talent qui ne change aucune valeur de combat n’a pas d’aperçu sur sa plaque (Tireur de précision sans arme à distance)', () => {
     /** La plaque du Tireur de précision d'un Soldat qui ne l'a pas pris, à la première graine qui en tire un. */
     const plaque = (graine: number): { e: J.PartieDuRoguelite; h: J.Heros; bouton: string } => {

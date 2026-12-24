@@ -53,14 +53,14 @@ const augmentations = (points: number, x: Exigence | null, de: 'caracteristiques
   ({ points, objectif: x?.type === 'completion' ? x.points[de] : undefined, pas: PAS, achat });
 
 /** Ce qu'un avancement change en combat (`J.effetDeLAvancement`), une ligne par valeur qui bouge : chaque Test et l'écart
- *  de ses chances, le Bonus des Caractéristiques qui comptent en combat, les Blessures. */
+ *  de ses chances, qu'un Avantage fait bouger seul, le Bonus des Caractéristiques qui comptent en combat, les Blessures. */
 function lignesDeLEffet(e: J.PartieDuRoguelite, h: J.Heros, a: J.Avancement): string[] | null {
   const effet = J.effetDeLAvancement(e, h, a);
   if (!effet) return null;
   const bouge = (x: { avant: number; apres: number }) => x.avant !== x.apres;
   const ecart = (x: { avant: number; apres: number }) => avecSigne(x.apres - x.avant);
   return [
-    ...effet.tests.filter(bouge).map((t) => `${t.label} de ${t.avant} à ${t.apres}${bouge(t.chances) ? ` : ${ecart(t.chances)} % de chances${t.attaque ? ' de toucher' : ''}` : ''}`),
+    ...effet.tests.filter((t) => bouge(t) || bouge(t.chances)).map((t) => `${t.label}${bouge(t) ? ` de ${t.avant} à ${t.apres}` : ''}${bouge(t.chances) ? ` : ${ecart(t.chances)} % de chances${t.attaque ? ' de toucher' : ''}` : ''}`),
     ...effet.bonus.filter((b) => CARACS_A_BONUS.has(b.id) && bouge(b)).map((b) => `Bonus de ${libelleDeCarac(b.id).label} de ${b.avant} à ${b.apres}`),
     ...(bouge(effet.blessures) ? [`Blessures de ${effet.blessures.avant} à ${effet.blessures.apres}`] : []),
   ];

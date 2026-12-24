@@ -10,13 +10,6 @@ export interface RNG {
   int(min: number, max: number): number;
 }
 
-/** Le RNG d'une application qui ne tire aucun dé : tout tirage lève. #7587 */
-export const RNG_FERME: RNG = {
-  int(min, max) {
-    throw new Error(`#7587 — dé (${min} à ${max}) tiré hors de la porte des jets : son appelant doit l'ouvrir (ouvrirDesDOps).`);
-  },
-};
-
 /** Hash FNV-1a 32 bits → graine entière stable pour un id (variation déterministe rejouable :
  *  mutations/caractéristiques aléatoires au spawn LDB 77/85). PUR. */
 export function hashSeed(s: string): number {

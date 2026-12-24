@@ -13,7 +13,6 @@ import { BOURSE_TRAPPING_ID, withBourseMoney } from '../engine/bourse';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { applyOps } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { SORT_SANS_DOMAINE, sortDeTest } from '../engine/grimoireCatalogue.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -163,7 +162,7 @@ describe('le prix payé en objets (P1)', () => {
 describe('l’unité du compteur (P1)', () => {
   it('l’op `giveTrapping` d’un paquet compte ses unités, non ses instances', () => {
     const c = heros('h', 'Cobaye');
-    const entrees = applyOps(c, [{ op: 'giveTrapping', objet: { id: PAQUET }, count: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CAT });
+    const entrees = applyOps(c, [{ op: 'giveTrapping', objet: { id: PAQUET }, count: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: CAT });
     const unites = unitesDuTrapping([c], PAQUET);
     expect(unites, 'prémisse : un paquet de plusieurs unités').toBeGreaterThan(1);
     expect(possessions(entrees)).toEqual([{ cible: 'h', valeur: unites, objet: { trapping: PAQUET, nom: nomDe(PAQUET) } }]);
@@ -186,7 +185,7 @@ describe('les entrées dites par un fait (P2)', () => {
     const a = heros('a', 'Anna');
     set({ party: [a] });
     const parLEffet = possessions(ajoutees(() => applyEffects(get, set, [{ type: 'giveTrapping', objet: { id: OBJET }, heroId: 'a' }])));
-    const parLOp = possessions(applyOps(structuredClone(a), [{ op: 'giveTrapping', objet: { id: OBJET } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CAT }));
+    const parLOp = possessions(applyOps(structuredClone(a), [{ op: 'giveTrapping', objet: { id: OBJET } }], { auteurId: null, idNeuf: idsDeTest, catalogue: CAT }));
     expect(parLEffet).toEqual([{ cible: 'a', valeur: 1, objet: { trapping: OBJET, nom: nomDe(OBJET) } }]);
     expect(parLOp).toEqual(parLEffet);
   });
