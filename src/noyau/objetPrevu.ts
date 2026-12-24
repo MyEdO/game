@@ -10,6 +10,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { featuresOf } from '../engine/combatFeatures/talents';
 import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../engine/faits';
 import { battleRng } from './battleRng';
+import { ecrireLeGrimoire } from '../engine/grimoire';
 import { avecObjet, contexteDeNaissanceDObjet, itemFromTrappingById, unitesDeLObjet } from '../engine/items';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { toBrass, type Money } from '../engine/money';
@@ -30,6 +31,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { prixDAchat } from './merchantFlow';
 import { ecrireActeur } from './monde/combatants';
 import { refuserGeste } from './refusVisible';
+import { refusHorsDEtatDAgir } from './refusDuTour';
 
 /** Le Talent de `hero` qui porte `objetPrevu`, sa borne, et la Chance que coûte son prochain usage : 0 tant que la séance
  *  lui en laisse, `null` quand il n'en a plus. */
@@ -53,9 +55,11 @@ function prixDeLObjetPrevu(hero: Combatant, t: TrappingData, cat: Catalogue): Mo
 const tientDansLesPoches = (hero: Combatant, t: TrappingData, { borne }: Prevoyance, cat: Catalogue): boolean =>
   typeof t.enc === 'number' && t.enc <= borne.encMax && borne.disponibilites.some((d) => d === t.availability) && prixDeLObjetPrevu(hero, t, cat) !== null;
 
-/** Refus de tirer un objet, quel qu'il soit : sans le Talent, ou ses usages épuisés sans Chance qui les prolonge. */
+/** Refus de tirer un objet, quel qu'il soit : sans le Talent, hors d'état d'agir (`refusHorsDEtatDAgir`), ou ses usages épuisés sans Chance qui les prolonge. */
 function refusDeLaPrevoyance(hero: Combatant, p: Prevoyance | null, cat: Catalogue): RaisonDuRefus | null {
   if (!p) return { motif: 'objetPrevuSansTalent', qui: nomDe(hero) };
+  const horsDEtat = refusHorsDEtatDAgir(hero, cat);
+  if (horsDEtat) return horsDEtat;
   if (p.chance === 0) return null;
   return p.chance === null || chanceInterdite(hero, undefined, cat) || valeurDeLaReserve(hero, 'fortune') < p.chance ? { motif: 'objetPrevuEpuise', qui: nomDe(hero) } : null;
 }
@@ -103,7 +107,7 @@ function prendreDansSesPoches(get: Get, set: Set, membreId: string, trappingId: 
   if (refus) return void refuserGeste(get, set, refus);
   const { de, chance } = garanti(prevoyanceDe(hero, cat), membreId, 'Talent d’objet prévu');
   const prix = garanti(prixDeLObjetPrevu(hero, garanti(findTrappingEnVente(trappingId, cat), trappingId, 'objet prévu'), cat), trappingId, 'prix de l’objet prévu');
-  const objet = garanti(itemFromTrappingById(trappingId, etat.forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat, battleRng()), cat), trappingId, 'objet prévu');
+  const objet = ecrireLeGrimoire(garanti(itemFromTrappingById(trappingId, etat.forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat), trappingId, 'objet prévu'), battleRng(), cat);
   payWithAllocation(get, set, { debits: soloPayer(membreId, prix), motif: 'achat' });
   const dits: EntreeDuJournal[] = [];
   set((s) => ecrireActeur(s, membreId, (h) => {

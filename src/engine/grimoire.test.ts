@@ -7,11 +7,12 @@ import {
   domainSpellsKnown, domaineDuLancement, magieMineureOuverte, sortsDuGrimoire, ecrireLeGrimoire, ecrireLesGrimoires,
 } from './grimoire';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { applyOps } from './ops';
 import { contexteDeNaissanceDObjet, itemFromGive } from './items';
-import { resoudreLeChoixDuTrait } from './traitOctroye';
+import type { TrappingData } from '../data';
+import { resoudreLeChoixDOp } from './opAChoix';
 import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import {
@@ -201,7 +202,7 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
       items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: LISIBLES, qualities: [], enc: 0, equipped: false }],
     });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(true);
-    applyOps(c, [resoudreLeChoixDuTrait({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
+    applyOps(c, [resoudreLeChoixDOp({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(false);
   });
 });
@@ -215,6 +216,7 @@ describe('le contenu d’un grimoire (VDM 12 l.645-653 ; VDM 02 l.23, l.367-369)
       'reglesOptionnelles.json': [...livre['reglesOptionnelles.json']!, { type: 'reglesOptionnelles', id: 'grimoire-rituel-pourcent', label: 'Rituels', ref: 'VDM 12 l.645-653', group: 'Magie', kind: 'param', default: 10, min: 0, max: 100 }],
       'domains.json': livre['domains.json']!.map((d) => (d.id === 'feu' ? { ...d, wind: 'Aqshy' } : d)),
       'spells.json': [...livre['spells.json']!, RITUEL],
+      'trappings.json': [...(livre['trappings.json'] ?? []), MAINS_NUES_DE_TEST],
     } as never);
   };
   const livreVierge = (uid = 'g1', sortsEcrits?: string[]) => ({ uid, label: 'Grimoire de test', kind: 'misc' as const, capabilities: { isGrimoire: true as const }, qualities: [], enc: 0, equipped: false, ...(sortsEcrits ? { sortsEcrits } : {}) });
@@ -252,12 +254,15 @@ describe('le contenu d’un grimoire (VDM 12 l.645-653 ; VDM 02 l.23, l.367-369)
 
   it('l’objet né en jeu s’écrit au dé de sa naissance ; le contenu qu’écrit l’auteur prime', () => {
     const cat = avec(100);
-    const fiche = { id: 'livre-de-test', label: 'Livre de test', categorie: 'trapping', subType: null, enc: 1, qualities: [], capabilities: { isGrimoire: true } } as never;
-    const naitre = (sortsEcrits?: string[], tirage?: ReturnType<typeof makeRNG>) =>
-      itemFromGive({ trappingId: 'livre-de-test', ...(sortsEcrits ? { sortsEcrits } : {}) }, idsDeTest, undefined, () => fiche, contexteDeNaissanceDObjet(hero(), cat, tirage), cat).sortsEcrits;
-    expect(naitre(undefined, makeRNG(1))).toEqual([RITUEL.id]);
-    expect(naitre(['cauteriser'], makeRNG(1))).toEqual(['cauteriser']);
-    expect(naitre()).toBeUndefined();
+    const fiche = { id: 'livre-de-test', label: 'Livre de test', categorie: 'trapping', subType: null, enc: 1, qualities: [], capabilities: { isGrimoire: true } } as never as TrappingData;
+    const naitre = (sortsEcrits?: string[]) =>
+      itemFromGive({ trappingId: 'livre-de-test', ...(sortsEcrits ? { sortsEcrits } : {}) }, idsDeTest, undefined, () => fiche, contexteDeNaissanceDObjet(hero(), cat), cat);
+    expect(naitre().sortsEcrits).toBeUndefined();
+    expect(ecrireLeGrimoire(naitre(), makeRNG(1), cat).sortsEcrits).toEqual([RITUEL.id]);
+    expect(ecrireLeGrimoire(naitre(['cauteriser']), makeRNG(1), cat).sortsEcrits).toEqual(['cauteriser']);
+    const c = hero();
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'livre-de-test' } as never }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), resolveTrapping: (id) => (id === fiche.id ? fiche : entreeDe('trappings', id, cat)), catalogue: cat });
+    expect(c.items![c.items!.length - 1].sortsEcrits).toEqual([RITUEL.id]);
   });
 });
 

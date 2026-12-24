@@ -19,7 +19,7 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { COND, hasCondition, sortirDeLaRencontre, sourceDeLEtat, poserLEtat, retirerLEtat, projeterLesEtats } from '../engine/conditions';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { resolveWeaponArea } from './combatArea';
-import { applyManeuverEffects } from './combatManeuvers';
+import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { runCombatHooks } from './combatHooks';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
 import { createHero } from '../engine/character';
@@ -32,6 +32,10 @@ import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { drFixe } from '../engine/tests.testkit';
 import { finDeRoundDesZones, surLOccupant } from './monde/zones.testkit';
+import { findManeuverById } from '../data';
+import { garanti } from '../lib/garanti';
+import { bus, EVT } from './bus';
+import { t } from '../i18n';
 
 /** Un Trait témoin : chaque déclencheur pose son État marqueur sur son porteur. */
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
@@ -152,7 +156,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     E.wounds.current = 1;
     poserLEtat(E, COND.hemorragique, 1, cat(), { auteur: null });
     const arme = { label: 'Tromblon', type: 'distance', range: 20, damage: { flat: 8, plusBF: false }, qualities: [{ id: 'tir-de-zone', value: 3 }] } as never;
-    resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: E, weapon: arme, damage: 8, location: 'corps', distanceTiles: 0 }, () => () => [], battleRng());
+    resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: E, weapon: arme, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 0 }, () => () => [], battleRng());
     expectHorsDeCombatPar(E, H);
   });
 
@@ -184,11 +188,24 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     expectHorsDeCombatPar(T, E);
   });
 
-  it('la manœuvre (`applyManeuverEffects`) : l’auteur est l’attaquant', () => {
+  it('la manœuvre (`appliquerLaManoeuvreSurCible`) : l’auteur est l’attaquant', () => {
     const { H, E } = duel('ennemi');
     const manoeuvre = { id: 'manoeuvre-de-test', effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'inconscient' } }] } } }] } as never;
-    applyManeuverEffects(g, banc.setState, H, manoeuvre, E, 0, 0, battleRng());
+    appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: manoeuvre, indice: 0, margin: 0 });
     expectHorsDeCombatPar(E, H);
+  });
+
+  it('une manœuvre au dé de Blessures : la perte s’affiche et la chute à 0 se juge une fois le dé tombé', () => {
+    const { H, E } = duel('ennemi');
+    E.wounds = blessuresDeBase(E.wounds.current, 5, E);
+    const pertes: string[] = [];
+    const off = bus.on(EVT.ANIM_FLOAT, (d) => { if (d.kind === 'blessures') pertes.push(d.text); });
+    const etreinte = garanti(findManeuverById('etreinte-glaciale'), 'etreinte-glaciale', 'manœuvre');
+    appliquerLaManoeuvreSurCible(g, banc.setState, { attackerId: H.id, targetId: E.id, def: etreinte, indice: 0, margin: 2 });
+    expect([vivant(E).wounds.current, hasCondition(vivant(E), COND.aTerre, cat()), pertes]).toEqual([5, false, []]);
+    expect(draineCascade(g, 20, () => 4)[0]).toBe('operationsDe');
+    off();
+    expect([vivant(E).wounds.current, hasCondition(vivant(E), COND.aTerre, cat()), pertes]).toEqual([0, true, [t('fx.blessures', { n: 5 })]]);
   });
 
   it('la mort-auto d’un Inconscient (LDB 16 l.113) : la mise hors de combat reste à celui qui l’a mis Inconscient', () => {

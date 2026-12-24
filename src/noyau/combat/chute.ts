@@ -3,9 +3,9 @@
  * (`toucherLesCouverts`). Test, déplacement du point, direction tirée : une étape chacun, au siège du lanceur.
  * LDB 48 l.137 ; VDM 07 l.285
  */
-import { casesDansLaPortee } from '../../engine/grid';
+import { casesDansLaPortee, enUnites } from '../../engine/grid';
 import { DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, estContinue } from '../../geometry/grid';
 import { valeurSansTirage } from '../../engine/formule';
 import { isOutOfAction } from '../../engine/conditions';
 import { scatter } from '../../engine/scatter';
@@ -34,7 +34,20 @@ import type { CascadeStep, EtapeDeChute } from '../pendings';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { inBattleId } from '../monde/combatants';
 import type { Pt } from '../monde/path';
-import { aPasVers, balayes, clampZoneTiles, discTiles, entreeDeDeplacement, entreeDeZone, type BattleZone, type ChuteDeZone } from '../monde/zones';
+import { bornesDeLaScene } from '../monde/espaceDeLaScene';
+import {
+  aPasVers,
+  balayes,
+  clampZoneTiles,
+  discTiles,
+  entreeDeDeplacement,
+  entreeDeZone,
+  inMapBounds,
+  semisDeLaPart,
+  type BattleZone,
+  type ChuteDeZone,
+  type PartDeZone,
+} from '../monde/zones';
 import { meilleurPoint } from '../monde/vortex';
 import { changerLaZone } from './vortex';
 
@@ -51,13 +64,22 @@ function chuteDe(get: Get, id: string): { zone: ZoneQuiTombe; lanceur: Combatant
   return zone && lanceur ? { zone, lanceur } : undefined;
 }
 
-/** Les cases de la carte que couvre un disque de `rayon` cases en `centre`. */
-const casesDuPoint = (get: Get, centre: Pt, rayon: number): Pt[] => clampZoneTiles(discTiles(centre, rayon, centre.z), get().scene?.dimensions);
+/** Les parts de la carte que couvre un disque de `rayon` en `centre`. */
+const partsDuPoint = (get: Get, centre: Pt, rayon: number): PartDeZone[] =>
+  clampZoneTiles(discTiles(centre, rayon, centre.z, echelleDe(get().scene)), get().scene?.dimensions);
+
+/** Le pas dont le lanceur déplace le point, une case, ou un mètre sur une scène sans cases : en mètres et dans l'unité du
+ *  plan. LDB 15 l.12 ; LDB 48 l.137 */
+function pasDuPoint(get: Get): { metres: number; unites: number } {
+  const echelle = echelleDe(get().scene);
+  const metres = estContinue(echelle) ? 1 : echelle;
+  return { metres, unites: enUnites(metres, echelle, (n) => n) };
+}
 
 /** Pose la zone `zone`, qui attend sa chute `chute`. LDB 48 l.137 */
 export function poserLaChute(get: Get, set: SetFn, zone: BattleZone, chute: ChuteDeZone): EntreeDuJournal[] {
   const battle = garanti(get().battle, chute.lancer.spell.id, 'combat de la zone');
-  const neuve: ZoneQuiTombe = { ...zone, id: get().forgerUnId('zone'), tiles: casesDuPoint(get, chute.centre, chute.rayon), chute };
+  const neuve: ZoneQuiTombe = { ...zone, id: get().forgerUnId('zone'), tiles: partsDuPoint(get, chute.centre, chute.rayon), chute };
   set({ battle: { ...battle, zones: [...(battle.zones ?? []), neuve] } });
   return [entreeDeZone(neuve, 'posee')];
 }
@@ -112,44 +134,47 @@ function suivreLeTest(get: Get, set: SetFn, zoneId: string, sl: number): EntreeD
     }, revealPurpose('combat', false));
     return [];
   }
-  return deplacerAuPlus(get, set, zoneId, casesDansLaPortee(metresDuTest(get, c, sl), sceneMetresPerTile(get().scene)));
+  return deplacerAuPlus(get, set, zoneId, casesDansLaPortee(metresDuTest(get, c, sl), pasDuPoint(get).metres));
 }
 
-/** Les cases dont le point `centre` peut avancer vers `cap` sans quitter la carte, `cases` au plus. */
-function casesVers(get: Get, centre: Pt, cap: Dir8, cases: number): number {
+/** Le point à `n` pas (`pasDuPoint`) de `centre` vers `cap`. */
+const avancer = (get: Get, centre: Pt, cap: Dir8, n: number): Pt => aPasVers(centre, cap, n * pasDuPoint(get).unites, echelleDe(get().scene));
+
+/** Les pas dont le point `centre` peut avancer vers `cap` sans quitter la carte, `pas` au plus. */
+function pasVers(get: Get, centre: Pt, cap: Dir8, pas: number): number {
   let n = 0;
-  while (n < cases && clampZoneTiles([aPasVers(centre, cap, n + 1)], get().scene?.dimensions).length) n++;
+  while (n < pas && inMapBounds(get().scene?.dimensions, avancer(get, centre, cap, n + 1))) n++;
   return n;
 }
 
-/** Laisse le lanceur déplacer le point de `cases` cases au plus : le siège qui le tient à une étape, sinon au meilleur point
+/** Laisse le lanceur déplacer le point de `pas` pas au plus : le siège qui le tient à une étape, sinon au meilleur point
  *  (`meilleurPoint`) ; puis la zone tombe. LDB 48 l.137 */
-function deplacerAuPlus(get: Get, set: SetFn, zoneId: string, cases: number): EntreeDuJournal[] {
+function deplacerAuPlus(get: Get, set: SetFn, zoneId: string, pas: number): EntreeDuJournal[] {
   const c = chuteDe(get, zoneId);
   if (!c) return [];
   const { zone, lanceur } = c;
-  const { catalogue: cat, battle } = get();
+  const { catalogue: cat, battle, scene } = get();
   const { centre, rayon, lancer } = zone.chute;
-  const caps = DIR8_ORDER.filter((cap) => casesVers(get, centre, cap, cases) > 0);
+  const caps = DIR8_ORDER.filter((cap) => pasVers(get, centre, cap, pas) > 0);
   if (!caps.length) return tomber(get, set, zoneId);
   if (tenuParUnHumain(get(), lanceur.id)) {
     pushChoice(set, (i) => ({
       id: `chuteCap-${zoneId}-${i}`, kind: 'chuteCap', actorId: lanceur.id, icon: 'navigation/des', label: t('step.chute.cap', { sort: dataLabel(zone.label) }),
       options: [{ key: 'laisser', label: t('step.chute.cap.laisser') }, ...caps.map((cap) => ({ key: cap, label: dataLabel(libelleDeValeur(dir8Schema, cap)) }))],
-      defaultChoice: 'laisser', meta: { differeLaSuite: true, chuteDeZone: { zoneId, cases } },
+      defaultChoice: 'laisser', meta: { differeLaSuite: true, chuteDeZone: { zoneId, pas } },
     }));
     return [];
   }
-  const points = [centre, ...casesDuPoint(get, centre, cases)];
+  const points = [centre, ...partsDuPoint(get, centre, pas * pasDuPoint(get).unites).flatMap(semisDeLaPart).filter((p) => inMapBounds(scene?.dimensions, p))];
   const presents = (battle?.combatants ?? []).filter((x) => !isOutOfAction(x, cat));
-  const point = garanti(meilleurPoint(lanceur, lancer.spell, rayon, presents, points, { landProb: 1, refEnemy: null, horizon: 1, catalogue: cat }, cat), zoneId, 'point de chute');
+  const point = garanti(meilleurPoint(lanceur, lancer.spell, rayon, presents, points, scene, { landProb: 1, refEnemy: null, horizon: 1, catalogue: cat }, cat), zoneId, 'point de chute');
   deplacerLePoint(get, set, zone, { ...centre, x: point.x, y: point.y });
   return tomber(get, set, zoneId);
 }
 
 /** Porte en `centre` le point de la zone `zone`. */
 const deplacerLePoint = (get: Get, set: SetFn, zone: ZoneQuiTombe, centre: Pt): EntreeDuJournal[] =>
-  changerLaZone(get, set, zone, { ...zone, tiles: casesDuPoint(get, centre, zone.chute.rayon), chute: { ...zone.chute, centre } });
+  changerLaZone(get, set, zone, { ...zone, tiles: partsDuPoint(get, centre, zone.chute.rayon), chute: { ...zone.chute, centre } });
 
 /** Fait tomber la zone `zoneId` : retirée du combat, elle touche une fois chacun de ceux qu'elle couvre. LDB 48 l.137 ; VDM 07 l.285 */
 function tomber(get: Get, set: SetFn, zoneId: string): EntreeDuJournal[] {
@@ -157,8 +182,8 @@ function tomber(get: Get, set: SetFn, zoneId: string): EntreeDuJournal[] {
   if (!c) return [];
   const { zone, lanceur } = c;
   const { centre, rayon, lancer } = zone.chute;
-  const { battle, catalogue: cat } = get();
-  const couverts = balayes((battle?.combatants ?? []).filter((x) => !isOutOfAction(x, cat)), [centre], rayon, cat);
+  const { battle, catalogue: cat, scene } = get();
+  const couverts = balayes(scene, (battle?.combatants ?? []).filter((x) => !isOutOfAction(x, cat)), [centre], rayon, cat);
   changerLaZone(get, set, zone, null);
   bus.emit(EVT.ANIM_AOE, { de: lanceur.id, centre, tiles: zone.tiles, sort: lancer.spell.id });
   const lignes = [entreeDeZone(zone, 'tombee'), ...toucherLesCouverts(get, set, lanceur, lancer, couverts)];
@@ -167,7 +192,7 @@ function tomber(get: Get, set: SetFn, zoneId: string): EntreeDuJournal[] {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['chuteDeZone', 'chuteTest', 'chuteCap', 'chuteCases', 'chuteDirection'] as const;
+export const GENRES_D_ETAPE = ['chuteCap', 'chuteCases', 'chuteDeZone', 'chuteDirection', 'chuteTest'] as const;
 
 const etapeDe = (step: CascadeStep): EtapeDeChute => garanti(step.meta?.chuteDeZone, step.id, 'chute de l’étape');
 
@@ -177,24 +202,24 @@ export const TABLES = {
     chuteDeZone: (get, set, step) => ({ applique: commencer(get, set, etapeDe(step).zoneId) }),
     chuteTest: (get, set, step) => (step.result ? { applique: suivreLeTest(get, set, etapeDe(step).zoneId, step.result.sl) } : {}),
     chuteCap: (get, set, step) => {
-      const { zoneId, cases = 0 } = etapeDe(step);
+      const { zoneId, pas = 0 } = etapeDe(step);
       const c = chuteDe(get, zoneId);
       const cap = DIR8_ORDER.find((d) => d === step.chosen);
       if (!c || !cap) return { applique: tomber(get, set, zoneId) };
-      const max = casesVers(get, c.zone.chute.centre, cap, cases);
+      const max = pasVers(get, c.zone.chute.centre, cap, pas);
       pushStep(set, (i) => quantityStep({
         id: `chuteCases-${zoneId}-${i}`, kind: 'chuteCases', actorId: c.lanceur.id, icon: 'navigation/des', label: t('step.chute.cases', { sort: dataLabel(c.zone.label) }),
-        min: 1, max, value: max, unit: t('step.chute.cases.unite'), meta: { differeLaSuite: true, chuteDeZone: { zoneId, cases, cap } },
+        min: 1, max, value: max, unit: estContinue(echelleDe(get().scene)) ? 'm' : t('step.chute.cases.unite'), meta: { differeLaSuite: true, chuteDeZone: { zoneId, pas, cap } },
       }), revealPurpose('combat', false));
       return {};
     },
     chuteCases: (get, set, step) => {
-      const { zoneId, cases = 0, cap } = etapeDe(step);
+      const { zoneId, pas = 0, cap } = etapeDe(step);
       const c = chuteDe(get, zoneId);
       const n = step.amount ?? 0;
       if (!c || !cap) return {};
-      deplacerLePoint(get, set, c.zone, aPasVers(c.zone.chute.centre, cap, n));
-      return { applique: [entreeDeDeplacement(c.zone, cap, n * sceneMetresPerTile(get().scene)), ...deplacerAuPlus(get, set, zoneId, cases - n)] };
+      deplacerLePoint(get, set, c.zone, avancer(get, c.zone.chute.centre, cap, n));
+      return { applique: [entreeDeDeplacement(c.zone, cap, n * pasDuPoint(get).metres), ...deplacerAuPlus(get, set, zoneId, pas - n)] };
     },
     chuteDirection: (get, set, step) => {
       const { zoneId, metres = 0 } = etapeDe(step);
@@ -203,7 +228,7 @@ export const TABLES = {
       const { catalogue: cat, scene } = get();
       const { centre } = c.zone.chute;
       const direction = directionsQuiDecalent(cat)[step.de.result.total - 1];
-      const { x, y } = scatter(centre, centre, direction, metres, sceneMetresPerTile(scene), scene?.dimensions, cat);
+      const { x, y } = scatter(centre, centre, direction, metres, echelleDe(scene), scene ? bornesDeLaScene(scene, cat) : undefined, cat);
       deplacerLePoint(get, set, c.zone, { ...centre, x, y });
       return { applique: tomber(get, set, zoneId) };
     },

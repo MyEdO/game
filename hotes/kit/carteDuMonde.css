@@ -19,7 +19,7 @@
 /* la route d'ici au lieu choisi, ses deux bouts et sa longueur */
 .route-choisie{display:flex;align-items:flex-start;padding:14px 2px 0}
 .route-choisie .bout{flex:none;width:100px;text-align:center}
-.route-choisie i{display:block;width:11px;height:11px;margin:0 auto 5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--or-eclat),var(--or-moyen) 70%);box-shadow:0 0 0 1px var(--contour),0 1px 2px var(--noir)}
+.route-choisie i{display:block;width:11px;height:11px;margin:0 auto 5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--dorure-eclat),var(--dorure) 70%);box-shadow:0 0 0 1px var(--contour),0 1px 2px var(--noir)}
 .route-choisie .ici i{background:radial-gradient(circle at 38% 30%,var(--cire-clair),var(--cire) 60%)}
 .route-choisie .rubrique{display:block;font-size:10.5px;line-height:12.5px;color:var(--creme)}
 .route-choisie .troncon{flex:1;text-align:center;margin-top:-10px}

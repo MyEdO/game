@@ -12,6 +12,7 @@ import { catalogueDeTest, MAINS_NUES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest 
 import { ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { combattantDeTest, blessuresDeBase, distraitDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
@@ -53,11 +54,11 @@ const FORCE: Sort['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'targe
 const RIEN: Sort['effects'] = { kind: 'sequence', etapes: [] };
 const sort = (id: string, champs: Partial<Sort> = {}): Sort => ({
   id, type: 'spells', label: id, family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2,
-  range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
+  range: { kind: 'distance', value: 20, unit: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE, effects: FORCE, ...champs,
 });
 const projectile = (id: string, champs: Partial<Sort>): Sort =>
-  sort(id, { range: { kind: 'distance', value: 20, unit: 'm' }, duration: { kind: 'instant' }, missile: true, effects: RIEN, ...champs });
+  sort(id, { duration: { kind: 'instant' }, missile: true, effects: RIEN, ...champs });
 const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: 1, test: null, source: SOURCE, combat }) as never;
 const drapeau = (id: string, ref: string) => ({ type: 'reglesOptionnelles', id, label: id, ref, group: 'Magie', kind: 'flag', default: false }) as never;
 const enjeu = (id: string, cascade: 'combat' | 'flux') => ({ id, type: 'stakes', label: id, cascade, template: 'Enjeu de test.', form: 'descripteur', source: SOURCE }) as never;
@@ -70,8 +71,9 @@ const SOUFFLE = {
 };
 
 const CAT = catalogueDeTest({
+  'regles.json': LIVRE_DES_COMPETENCES['regles.json'],
   'reglesOptionnelles.json': [
-    ...REGLES_DES_FLUX, drapeau('magie-vdm-incantation', 'VDM 02 l.5-7'), drapeau('magie-sorcellerie', 'LDB 49 l.5'), drapeau('magie-vdm-environnementale', 'VDM 14 l.26'),
+    ...REGLES_DES_FLUX, drapeau('magie-vdm-incantation', 'VDM 02 l.5-7'), drapeau('magie-sorcellerie', 'LDB 49 l.5'), drapeau('magie-vdm-environnementale', 'VDM 14 l.26'), drapeau('magie-tenue-du-vent', 'LDB 46 l.150'),
     drapeau('combat-plafond-avantage-bi', 'LDB 14 l.197'),
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.198', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
     { type: 'reglesOptionnelles', id: 'priere-repetee-peche', label: 'Péché d’une Prière répétée', ref: 'LDB 41 l.17', maison: 'fixture', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3 }],
@@ -97,7 +99,7 @@ const CAT = catalogueDeTest({
   'spells.json': [
     sort(S),
     sort(S4, { cn: 4 }),
-    sort(SO, { opposed: { kind: 'resist', characteristic: 'force-mentale' } }),
+    sort(SO, { opposed: { characteristic: 'force-mentale' } }),
     projectile(SC, {
       damage: 4,
       effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } }] } }] },
@@ -142,8 +144,9 @@ function bancNeuf(): void { banc = ouvrirLeBanc({ catalogue: CAT, desFixes: true
 const D = (c: Combatant): Designe => ({ id: c.id, nom: nomDe(c) });
 const E = (etape: EtapeDuSort): EntreeDuJournal => entreeDEtapeDuSort(etape);
 const INC = (c: Combatant, sort: string, issue: IssueDeLIncantation): EntreeDuJournal => ({ sorte: 'incantation', lanceur: nomDe(c), sort: { id: sort }, issue });
-const EFF = (c: Combatant, sort = S, duree: { rounds: number } = { rounds: 3 }, kind: 'sort' | 'priere' = 'sort'): EntreeDuJournal =>
-  entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'charMod', characteristic: 'force', mod: 30 }, valeur: 1, duree }, sourceDuLot({ source: { kind, id: sort }, label: sortDe(sort).label }));
+/** L'effet que le lancer de `par`, à `dr` DR, pose sur `c`. */
+const EFF = (c: Combatant, par: Combatant, dr: number, sort = S, duree: { rounds: number } = { rounds: 3 }, kind: 'sort' | 'priere' = 'sort'): EntreeDuJournal =>
+  entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op: { op: 'charMod', characteristic: 'force', mod: 30 }, valeur: 1, duree }, sourceDuLot({ source: { kind, id: sort, lancer: { parId: par.id, dr } }, label: sortDe(sort).label }));
 const SO_ = (c: Combatant, raison: Extract<EntreeDuJournal, { sorte: 'sansObjet' }>['raison']): EntreeDuJournal => ({ sorte: 'sansObjet', nom: nomDe(c), raison });
 
 /** Le jet d'incantation figé. */
@@ -175,7 +178,7 @@ describe('effet d’Incantation Critique et Diction instinctive (LDB 46 l.28-32 
     expect(t).toEqual([
       INC(H, S, { id: 'lance', dr: 4, critique: 'ineluctable' }),
       SO_(H, { motif: 'imparfaiteAbsorbee', par: { kind: 'talent', id: DICTION } }),
-      EFF(relu(A.id)),
+      EFF(relu(A.id), H, 4),
     ]);
   });
 
@@ -187,7 +190,7 @@ describe('effet d’Incantation Critique et Diction instinctive (LDB 46 l.28-32 
     expect(t).toEqual([
       INC(H, S, { id: 'puissanceTotale' }),
       SO_(H, { motif: 'imparfaiteAbsorbee', par: { kind: 'talent', id: DICTION } }),
-      EFF(relu(A.id)),
+      EFF(relu(A.id), H, 0),
     ]);
   });
 });
@@ -201,7 +204,7 @@ describe('Résistance à la Magie et Sort sous son NI (LDB 85 l.302 ; LDB 46 l.2
     expect(t).toEqual([
       INC(H, S, { id: 'lance', dr: 4 }),
       E({ etape: 'resistanceALaMagie', cible: D(X), reduction: 2 }),
-      EFF(relu(X.id)),
+      EFF(relu(X.id), H, 2),
     ]);
   });
 
@@ -269,7 +272,7 @@ describe('Colère des dieux (LDB 40 l.36, l.46)', () => {
     combat([H, A, pion('e', 'ennemi', 8)]);
     const t = lancer(H, A, P, jet({ roll: 22, sl: 2 }));
     expect({ tranche: t, table: get().pendingCascade?.participants[0]?.table?.tableId }).toEqual({
-      tranche: [INC(H, P, { id: 'lance', dr: 2 }), EFF(relu(A.id), P, { rounds: 3 }, 'priere'), E({ etape: 'colere', lanceur: D(H), unites: 2, peche: 3 })],
+      tranche: [INC(H, P, { id: 'lance', dr: 2 }), EFF(relu(A.id), H, 2, P, { rounds: 3 }, 'priere'), E({ etape: 'colere', lanceur: D(H), unites: 2, peche: 3 })],
       table: 'miscast-colere',
     });
   });
@@ -302,7 +305,7 @@ describe('Vents convergents (LDB 46 l.123-125 ; LDB 14 l.219)', () => {
       tranche: [
         INC(A, SF, { id: 'lance', dr: 4 }),
         entreeDeFait(A, { genre: 'avantage', cible: A.id, camp: 'groupe', unite: 'avantage', valeur: 1, total: 1 }, { entite: { kind: 'domaine', id: FEU } }),
-        EFF(X, SF),
+        EFF(X, A, 4, SF),
       ],
       drapeau: true,
     });
@@ -310,7 +313,7 @@ describe('Vents convergents (LDB 46 l.123-125 ; LDB 14 l.219)', () => {
 
   it('C8b : sans gain, ni fait ni Avantage gagné ce Round', () => {
     const { tranche: t, A, X } = secondLancer({ activeEffects: [distraitDeTest()] });
-    expect({ tranche: t, drapeau: !!A.gainedAdvThisRound }).toEqual({ tranche: [INC(A, SF, { id: 'lance', dr: 4 }), EFF(X, SF)], drapeau: false });
+    expect({ tranche: t, drapeau: !!A.gainedAdvThisRound }).toEqual({ tranche: [INC(A, SF, { id: 'lance', dr: 4 }), EFF(X, A, 4, SF)], drapeau: false });
   });
 });
 
@@ -369,7 +372,7 @@ describe('lancer garanti d’un Effet d’auteur (#98)', () => {
     horsCombat([H, A]);
     const entrees = capterLesEntrees(banc);
     applyEffects(get, banc.setState, [{ type: 'castSpell', casterId: H.id, sort: { id: S }, targetId: A.id, mode: 'forcerLaReussite' }]);
-    expect(entrees).toEqual([EFF(relu(A.id)), INC(H, S, { id: 'lance', dr: 2, garanti: true })]);
+    expect(entrees).toEqual([EFF(relu(A.id), H, 2), INC(H, S, { id: 'lance', dr: 2, garanti: true })]);
   });
 });
 
@@ -379,7 +382,7 @@ describe('Surincantation en Durée (LDB 47 l.28-31)', () => {
     const A = pion('a', 'heros', 1);
     combat([H, A, pion('e', 'ennemi', 8)]);
     const t = lancer(H, A, S, jet({ sl: 4, niRequired: 2 }), { overcast: { range: 0, zone: 0, duration: 1, targets: 0, damage: 0, option: 0 } } as Partial<PendingCast>);
-    expect(t).toEqual([INC(H, S, { id: 'lance', dr: 4 }), EFF(relu(A.id), S, { rounds: 6 })]);
+    expect(t).toEqual([INC(H, S, { id: 'lance', dr: 4 }), EFF(relu(A.id), H, 4, S, { rounds: 6 })]);
   });
 });
 
@@ -422,7 +425,7 @@ describe('aura anti-Sort (LDB 43 l.139-145)', () => {
     const capte = capterLesEntrees(banc);
     banc.setState({ pendingCast: { casterId: H.id, targetId: X.id, spellId: S, missile: false, result: null } });
     const t = tranche(() => get().jetLancer('incantation'));
-    return { mods: fenetreDIncantation(get())!.ligne.mods, entrees: [...t, ...capte] };
+    return { mods: fenetreDIncantation(get())!.ligne!.mods, entrees: [...t, ...capte] };
   }
 
   it('C15 : l’aura est un modificateur nommé du jet, jamais une ligne', () => {

@@ -8,6 +8,7 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ACTIVITE_NI_MODS } from '../engine/grimoire';
 import { contexteDeNaissanceDObjet, inventaireDesDotations, itemFromTrappingById, itemFromTrappingRef, recomputeLoadout } from '../engine/items';
 import { castingNumberOf, lignesDuTestDeMagie, niSansFocalisation, type CastTestKind } from '../engine/magic';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -20,7 +21,6 @@ import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc } from '
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { niDuSortPour } from './fenetreDIncantation';
-import { openRitualFocus } from './interludeFlow';
 import type { MerchantState } from './merchantFlow';
 import { sortDeTest } from './sortDeTest.testkit';
 
@@ -62,8 +62,8 @@ const catalogueDeLaRobe = (fond: Catalogue): Catalogue => {
     } as Objet, {
       id: BATON, type: 'trappings', label: 'Bâton témoin', accord: 'masculin', categorie: 'melee', subType: { id: 'armes-d-hast' }, qualities: [], hands: 2,
       reach: 'Longue', damage: { plusBF: true, flat: 4 }, availability: 'commune', price: { gold: 0, silver: 0, brass: 12 }, enc: 1, specsSource: 'arcaneDomains',
-      niMods: [{ delta: -1, min: 0, ...(coeur === '5e' ? {} : { scope: { sansDomaine: true } }), source, desc: 'Texte.' }],
-      effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', domaines: [SOMBRE], flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } } }],
+      passive: [{ op: 'castingNumberMod', modificateur: { delta: -1, min: 0, scope: { domains: ['$arg'], ...(coeur === '5e' ? {} : { commun: true }) }, source } }],
+      effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [SOMBRE] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } } } }],
       source: { book: coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base', page: 1 },
     } as Objet],
   });
@@ -125,6 +125,66 @@ describe('le DR d’une robe selon son Domaine (VDM 12 l.11, l.23)', () => {
   });
 });
 
+describe('la tenue appropriée au Vent (LDB 46 l.150), règle optionnelle éteinte par défaut', () => {
+  const [VENT_A, VENT_B] = ['vent-a-de-la-tenue', 'vent-b-de-la-tenue'];
+  const [SORT_VA, SORT_VB] = [VENT_A, VENT_B].map((id) => sortDeTest(`sort-${id}`, { domainId: { id } as never }));
+  const sousLaRegle = (cat: Catalogue, active?: boolean): Catalogue => {
+    const livre = livreDe(cat);
+    const c = catalogueDeTest({
+      ...livre, coeur: cat.composition.coeur,
+      'domains.json': [...(livre['domains.json'] ?? []), domaine(VENT_A, { wind: 'Vent A' } as Partial<Domaine>), domaine(VENT_B, { wind: 'Vent B' } as Partial<Domaine>)],
+      'spells.json': [...(livre['spells.json'] ?? []), SORT_VA, SORT_VB] as never,
+    });
+    return active === undefined ? c : { ...c, composition: { ...c.composition, regles: { ...c.composition.regles, 'magie-tenue-du-vent': active } } };
+  };
+  const ETEINTE = sousLaRegle(CAT);
+  const ALLUMEE = sousLaRegle(CAT, true);
+  /** Les lignes « jet » de l'Incantation puis de la Focalisation : leur règle ou leur objet, et leur DR. */
+  const lignes = (c: Combatant, sort = SORT_VA, cat = ALLUMEE) => (['incantation', 'focalisation'] as const).map((kind) =>
+    lignesDuTestDeMagie(c, kind, 'toujours', { spell: sort, env: {} }, cat).map((l) => [l.label, l.dr]));
+  const TENUE = ['Tenue inappropriée au Vent : Vent A', -1];
+
+  it('éteinte par défaut : rien', () => {
+    expect(lignes(sorcier('s', [VENT_A]), SORT_VA, ETEINTE)).toEqual([[], []]);
+  });
+
+  it('allumée : −1 DR à l’Incantation et à la Focalisation sans la robe du Vent, rien sous elle ; rangée, elle ne vêt pas', () => {
+    expect(lignes(sorcier('s', [VENT_A]))).toEqual([[TENUE], [TENUE]]);
+    expect(lignes(sorcier('s', [VENT_A], [robe(VENT_A)]))).toEqual([[], []]);
+    expect(lignes(sorcier('s', [VENT_A], [robe(VENT_A, false)]))).toEqual([[TENUE], [TENUE]]);
+    expect(lignes(sorcier('s', [VENT_A], [robe(VENT_A, true, CAT, BATON)]))).toEqual([[TENUE], [TENUE]]);
+  });
+
+  it('la robe d’un autre Vent pratiqué : −1 ; d’un Domaine non pratiqué, le seul −1 de la robe (VDM 12 l.23)', () => {
+    expect(lignes(sorcier('s', [VENT_A, VENT_B], [robe(VENT_B)]))).toEqual([[TENUE], [TENUE]]);
+    expect(lignes(sorcier('s', [VENT_A, VENT_B], [robe(VENT_B)]), SORT_VB)).toEqual([[], []]);
+    const etrangere = lignes(sorcier('s', [VENT_A], [robe(VENT_B)]));
+    expect(etrangere.map((l) => l.map(([label, d]) => [String(label).includes('Robe témoin'), d]))).toEqual([[[true, -1]], [[true, -1]]]);
+  });
+
+  it('elle s’ajoute à l’armure', () => {
+    const plastron = { uid: 'p', id: 'p', kind: 'armor', label: 'Plastron', equipped: true, pa: 2, locs: ['corps'] } as unknown as ItemInstance;
+    expect(lignes(sorcier('s', [VENT_A], [plastron]))).toEqual([[['Armure', -2], TENUE], [['Armure', -2], TENUE]]);
+  });
+
+  it('ni la dissipation, ni une Prière, ni un Domaine sans Vent', () => {
+    const c = sorcier('s', [VENT_A]);
+    expect(lignesDuTestDeMagie(c, 'dissipation', 'toujours', { spell: SORT_VA, env: {} }, ALLUMEE)).toEqual([]);
+    expect(lignes(c, PRIERE)).toEqual([[], []]);
+    expect(lignes(sorcier('s', [SOMBRE]), SORT_SOMBRE)).toEqual([[], []]);
+  });
+
+  it('un Sort d’Arcane commun : le Vent du Domaine où il se lance', () => {
+    const commun = SORTS_A_NI.commun;
+    expect(lignes(sorcier('s', [VENT_A], [robe(VENT_A)]), commun)).toEqual([[], []]);
+    expect(lignes(sorcier('s', [VENT_A]), commun)).toEqual([[TENUE], [TENUE]]);
+  });
+
+  it('la règle ne s’offre pas en 5e (CRB 099 l.9-11)', () => {
+    expect(lignes(sorcier('s', [VENT_A]), SORT_VA, sousLaRegle(CAT5))).toEqual([[], []]);
+  });
+});
+
 /** `c`, le bâton lié à `spec` en main, ou rangé hors du set actif. */
 const auBaton = (domaines: readonly string[], spec?: string, tenu = true, cat = CAT, reste: ItemInstance[] = []): Combatant => {
   const baton = robe(spec, false, cat, BATON);
@@ -142,14 +202,14 @@ describe('le NI sous un bâton (VDM 12 l.48 ; CRB 099 l.9, l.20)', () => {
     expect(nis(auBaton([A], B))).toEqual({ ...IMPRIMES, autre: 2, commun: 2, rituelOuvert: 4 });
   });
 
-  it('en 5e : le seul Domaine associé, un Sort commun au Domaine où il se lance', () => {
-    expect(nis(auBaton([A], A, true, CAT5), CAT5)).toEqual({ ...IMPRIMES, associe: 2, commun: 2, rituel: 4 });
+  it('en 5e : le seul Domaine associé, un Sort commun ou un Rituel ouvert au Domaine où il se lance', () => {
+    expect(nis(auBaton([A], A, true, CAT5), CAT5)).toEqual({ ...IMPRIMES, associe: 2, commun: 2, rituel: 4, rituelOuvert: 4 });
     expect(nis(auBaton([A], B, true, CAT5), CAT5)).toEqual({ ...IMPRIMES, autre: 2 });
   });
 
-  it('ni rangé, ni sans Domaine', () => {
+  it('rangé, il ne vaut rien ; sans Domaine nommé, il vaut au Domaine de son porteur', () => {
     expect(nis(auBaton([A], A, false))).toEqual(IMPRIMES);
-    expect(nis(auBaton([A]))).toEqual(IMPRIMES);
+    expect(nis(auBaton([A]))).toEqual({ ...IMPRIMES, associe: 2, commun: 2, rituel: 4, rituelOuvert: 4 });
   });
 
   it('la cible de la Focalisation et le NI à dissiper le lisent, une seule fois', () => {
@@ -171,11 +231,7 @@ describe('le NI sous un bâton (VDM 12 l.48 ; CRB 099 l.9, l.20)', () => {
   });
 
   it('le Rituel d’intermède : la moitié du NI réduit (VDM 02 l.777)', () => {
-    const c = auBaton([A], A);
-    c.spells = [SORTS_A_NI.rituel.id];
-    c.skills = [...c.skills, { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }] as Combatant['skills'];
-    const b = ouvrirLeBanc({ catalogue: CAT, etat: { party: [c] } });
-    expect(openRitualFocus(b.getState, b.setState, c, SORTS_A_NI.rituel.id)?.drTarget).toBe(2);
+    expect(niSansFocalisation(SORTS_A_NI.rituel, auBaton([A], A), {}, CAT, ACTIVITE_NI_MODS)).toBe(2);
   });
 });
 
@@ -198,8 +254,8 @@ describe('le bâton qui attire Dhar (VDM 12 l.50)', () => {
     expect(expositions(auBaton([A], SOMBRE), 1), 'le bâton, non son porteur').toEqual(['s:mineure']);
   });
 
-  it('ni rangé, ni lié à un autre Domaine, ni sans Domaine', () => {
-    for (const c of [auBaton([SOMBRE], SOMBRE, false), auBaton([SOMBRE], A), auBaton([SOMBRE])]) expect(expositions(c, 1)).toEqual([]);
+  it('ni rangé, ni lié à un autre Domaine, ni celui d’un porteur sans Domaine sombre', () => {
+    for (const c of [auBaton([SOMBRE], SOMBRE, false), auBaton([SOMBRE], A), auBaton([A])]) expect(expositions(c, 1)).toEqual([]);
   });
 });
 

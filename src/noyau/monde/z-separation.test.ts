@@ -80,18 +80,18 @@ describe('z-blindness #807 — combatantsWithinRadius (aire/orchestrateur partag
   const center = { x: 5, y: 5 };
   it('POSITIF (défaut z-aware) — même étage, dans le rayon : inclus', () => {
     const c = mk('c', 6, 5, 0);
-    expect(combatantsWithinRadius(center, 2, [c])).toEqual([c]);
+    expect(combatantsWithinRadius(null, center, 2, [c])).toEqual([c]);
   });
   it("NÉGATIF (défaut z-aware) — même (x,y), autre étage : EXCLU (distance Infinity)", () => {
     const c = mk('c', 6, 5, 1);
-    expect(combatantsWithinRadius(center, 2, [c])).toEqual([]);
+    expect(combatantsWithinRadius(null, center, 2, [c])).toEqual([]);
   });
   it('NÉGATIF (dist=distanceDeCombat, empreinte) — même (x,y), étage supérieur réel : hors rayon', () => {
     const src = mk('src', 5, 5, 0, 0);
     const above = mk('above', 5, 5, 1, 4); // 2 cases de vertical
-    const withinFloor = combatantsWithinRadius(src.pos!, 1, [above], undefined, (_c, x) => distanceDeCombat(null, src, x));
+    const withinFloor = combatantsWithinRadius(null, src.pos!, 1, [above], undefined, (_c, x) => distanceDeCombat(null, src, x));
     expect(withinFloor).toEqual([]);
-    const withinRadius2 = combatantsWithinRadius(src.pos!, 2, [above], undefined, (_c, x) => distanceDeCombat(null, src, x));
+    const withinRadius2 = combatantsWithinRadius(null, src.pos!, 2, [above], undefined, (_c, x) => distanceDeCombat(null, src, x));
     expect(withinRadius2).toEqual([above]); // au rayon exact (2 cases), inclus — contrôle POSITIF de la formule
   });
 });
@@ -139,14 +139,14 @@ describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () 
 
   it('barrière (barrierTilesFor → occupied) — NÉGATIF : mover z0 non bloqué par la barrière z1 au même (x,y)', () => {
     const mover = mk('m', 0, 0, 0);
-    const battle = { combatants: [], zones: [zoneOnZ1] } as unknown as Parameters<typeof occupied>[0];
-    const blocked = occupied(battle, mover, CAT);
+    const battle = { combatants: [], zones: [zoneOnZ1] } as unknown as Parameters<typeof occupied>[1];
+    const blocked = occupied(null, battle, mover, CAT);
     expect(blocked.has('4,4')).toBe(false);
   });
   it('barrière (barrierTilesFor → occupied) — POSITIF : mover z1 bloqué par la barrière sur sa propre couche', () => {
     const mover = mk('m', 0, 0, 1);
-    const battle = { combatants: [], zones: [zoneOnZ1] } as unknown as Parameters<typeof occupied>[0];
-    const blocked = occupied(battle, mover, CAT);
+    const battle = { combatants: [], zones: [zoneOnZ1] } as unknown as Parameters<typeof occupied>[1];
+    const blocked = occupied(null, battle, mover, CAT);
     expect(blocked.has('4,4,1')).toBe(true);
   });
 
@@ -163,12 +163,12 @@ describe("z-blindness #807 — interaction (combatantAtTile, curseur/clic)", () 
   const etage = mk('etage', 4, 4, 1);
 
   it('POSITIF — un combattant au même (x,y,z) est trouvé', () => {
-    expect(combatantAtTile([sol, etage], 4, 4, 0)).toBe(sol);
-    expect(combatantAtTile([sol, etage], 4, 4, 1)).toBe(etage);
+    expect(combatantAtTile(null, [sol, etage], 4, 4, 0)).toBe(sol);
+    expect(combatantAtTile(null, [sol, etage], 4, 4, 1)).toBe(etage);
   });
   it("NÉGATIF — cliquer (x,y) sur une couche ne trouve PAS le combattant de l'autre couche", () => {
-    expect(combatantAtTile([etage], 4, 4, 0)).toBeUndefined();
-    expect(combatantAtTile([sol], 4, 4, 1)).toBeUndefined();
+    expect(combatantAtTile(null, [etage], 4, 4, 0)).toBeUndefined();
+    expect(combatantAtTile(null, [sol], 4, 4, 1)).toBeUndefined();
   });
 });
 

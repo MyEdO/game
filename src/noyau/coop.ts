@@ -8,11 +8,17 @@ import { OPTIONAL_RULES } from '../engine/policy';
 import { etatIdsConnus } from '../engine/conditions';
 import { hash32 } from '../lib/hash';
 import { tableTotale } from '../lib/tableTotale';
-import { etatInitialDuJeu, type EtatDeJeu } from './etat';
+import { etatInitialDuJeu, type BattleState, type EtatDeJeu } from './etat';
+import { activeCombatant, teleportationEnTete } from './combatFlow';
+import { mountOf } from './mount';
+import { preparerPoussee } from './pousseeDeCombat';
+import { moveEnv } from './monde/combatGeometry';
+import { fleeReachable, moveReachFor, PorteeLibre, type Pt } from './monde/path';
+import type { Scene } from './monde/scene';
 import { reposerPaquetDeCampagne } from './monde/registreDesScenes';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { snapshotSave, packHouseRules, unpackHouseRules } from './persistance/save';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -42,7 +48,26 @@ export function instantaneDeLaCoop(etat: EtatDeJeu & CatalogueDeLaPartie): Recor
     : null;
   data.pendingCampaign = stub;
   for (const k of LOCALES_AU_CLIENT) delete data[k];
+  if (etat.battle) data.battle = { ...data.battle as object, reachable: porteeEnvoyee(etat.battle.reachable) };
   return packHouseRules({ ...data, cadenceHote: cadence() }, etat.catalogue.composition.regles, coeurDeLaPartie(etat.catalogue));
+}
+
+/** La portée posée (`BattleState.reachable`) telle qu'elle part à l'invité : ses entrées, et au déplacement libre ce dont
+ *  sa condition se relit (`PorteeLibre`). */
+interface PorteeEnvoyee { entrees: [string, number][]; range?: number; fuiDevant?: Pt }
+const porteeEnvoyee = (portee: BattleState['reachable']): PorteeEnvoyee =>
+  ({ entrees: [...portee], ...(portee instanceof PorteeLibre && { range: portee.range, fuiDevant: portee.fuiDevant }) });
+
+/** La portée posée d'un invité, depuis celle qu'il reçoit : ses entrées ; au déplacement libre, celle de la
+ *  téléportation ou de la poussée en cours, d'une Fuite ou d'une marche, relue à son état. */
+function porteeRecue(battle: BattleState, { entrees, range, fuiDevant }: PorteeEnvoyee, scene: Scene | null, cat: Catalogue): BattleState['reachable'] {
+  const actif = activeCombatant(battle);
+  if (!entrees.length || !scene || scene.deplacement !== 'libre' || !actif?.pos) return new Map(entrees);
+  if (battle.action === 'teleportation') return teleportationEnTete(scene, battle, cat).reachable;
+  if (battle.action === 'poussee') return preparerPoussee(battle, scene, actif)?.reachable ?? new Map();
+  if (range === undefined) return new Map(entrees);
+  const corps = mountOf(battle, actif) ?? actif, env = moveEnv(scene, battle, corps, cat);
+  return fuiDevant ? fleeReachable(scene, actif.pos, fuiDevant, range, env, cat) : moveReachFor(corps, scene, actif.pos, range, env, cat);
 }
 
 /** Un instantané appliqué : l'état de jeu de l'invité, et ce que sa couture en tire pour son interface. */
@@ -67,6 +92,7 @@ export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDe
   const etat: EtatDeJeu = {
     ...etatInitialDuJeu(entrant.gameTime ?? mien.gameTime),
     ...entrant,
+    battle: entrant.battle ? { ...entrant.battle, reachable: porteeRecue(entrant.battle, entrant.battle.reachable as unknown as PorteeEnvoyee, entrant.scene ?? null, catalogueDu(mien)) } : null,
     cadenceHote: CADENCE_MODES.find((mode) => mode === cadenceHote) ?? CADENCE_DEFAULT,
     ...reposerPaquetDeCampagne(entrant.campaignDoc, catalogueDu(mien)),
     ...locales,

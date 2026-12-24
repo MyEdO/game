@@ -203,6 +203,7 @@ describe('Dressage d’un animal possédé (LDB 23 l.130 ; CRB 048 l.49)', () =>
     setState({ party: [palefrenier] });
     actions.fenetreChoisir('interlude', 'activite', ACTIVITE, h.id);
     const animal = () => reglageDuChoixDeFenetre(getState(), 'interlude', 'animal', h.id).valeurs;
+    expect(reglageDuChoixDeFenetre(getState(), 'interlude', 'animal', h.id).libelle).toBe('Animal');
     expect(animal()).toContainEqual(expect.objectContaining({ valeur: chien.uid, refus: expect.objectContaining({ motif: 'nonTentable', quoi: dressage('molosse') }) }));
     pratiquer(getState, h.id, ACTIVITE, cibles);
     expect(getState().pendingActivity).toBeNull();

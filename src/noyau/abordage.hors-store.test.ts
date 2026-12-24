@@ -313,6 +313,21 @@ describe('au combat, sur les deux barges (#6523)', () => {
       expect(bord(combattant('pirate').pos)).toBe('b');
       expect(banc.getState().pendingCascade?.participants.some((e) => e.kind === 'declaration-de-chute' || e.kind === 'chute-volontaire') ?? false, 'aucune chute ouverte').toBe(false);
     });
+
+    it.each([
+      { vue: 'en vue', de: { x: 7, y: 7 }, heros: { x: 6, y: 4 } },
+      { vue: 'en vue', de: { x: 7, y: 7 }, heros: { x: 7, y: 3 } },
+      { vue: 'en vue', de: { x: 7, y: 6 }, heros: { x: 7, y: 3 } },
+      { vue: 'hors de vue', de: { x: 7, y: 8 }, heros: { x: 7, y: 4 } },
+    ])('l’IA hostile du pont haut, en $de.x,$de.y, descend en escalade et frappe le héros $vue du pont bas, en $heros.x,$heros.y, le même tour (#6932)', ({ de, heros }) => {
+      const combattant = auCombat({ autres: [pirate({ ...de, z: PONT })], depart: { ...heros, z: 0 }, platBord: false, refDeA: NAVIRE_A_PORTE, refDeB: HAUTE });
+      donnerUnTourNeuf(banc, 'pirate');
+      runEnemyAI(banc.getState, banc.setState, 'pirate');
+      banc.jusquA((s) => s.pendingCascade != null);
+      const cible = banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+      expect([bord(combattant('pirate').pos), distanceDeContact(banc.getState().scene, combattant('pirate'), cible, CAT)]).toEqual(['a', 1]);
+      expect(banc.getState().pendingCascade?.participants[0].kind).toBe('jetDAttaque');
+    });
   });
 });
 

@@ -18,8 +18,8 @@ import type { BattleState } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { pointDeCase, type Pt, tileKey } from './monde/path';
 import { Scene } from './monde/scene';
-import { occupied, tientDebout } from './monde/combatGeometry';
-import { footprintN, footprintTiles } from './monde/footprint';
+import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/combatGeometry';
+import { footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
 import { inBattleId } from './monde/combatants';
 import { sortirDeLOrdre } from './combatFlow';
 import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
@@ -27,9 +27,10 @@ import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, type DrsDuCtx } from '../engine/formule';
-import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
+import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import { RNG } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
+import { echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
@@ -45,9 +46,13 @@ export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: Porteur
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
  *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
  *  depuis `center`), parmi les cases `dans` (clés `x,y,z`) quand elles sont données, hors de toute empreinte en bataille et
- *  des empreintes déjà rendues. Un lanceur posé sur un chemin de ronde `z>0` invoque sur SON étage, jamais au sol en contrebas. */
+ *  des empreintes déjà rendues. Au déplacement libre, `placesEnCercles`. Un lanceur posé sur un chemin de ronde `z>0` invoque sur SON étage, jamais au sol en contrebas. */
 export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, center: Pt, n: number, pose: Parameters<typeof footprintN>[0], cat: Catalogue, dans?: ReadonlySet<string>): Pt[] {
-  const blocked = occupied(battle, '__summon-placement__', cat); // un id ⇒ toutes les empreintes bloquent
+  if (scene.deplacement === 'libre') {
+    const corps = corpsEnPlace(scene, battle.combatants, () => true, cat);
+    return placesEnCercles(scene, center, Array.from({ length: n }, () => rayonDuCorps(pose, sceneMetresPerTile(scene), cat)), corps, cat);
+  }
+  const blocked = occupied(scene, battle, '__summon-placement__', cat); // un id ⇒ toutes les empreintes bloquent
   const z = center.z ?? 0;
   const cote = footprintN(pose, cat);
   const debout = tientDebout(scene, center, blocked, cat);
@@ -126,7 +131,8 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   };
   const premier = invoquer(0);
   const tiles = freeTilesNear(scene, battle, centre, count, premier, cat);
-  const placed: Combatant[] = [];
+  const venues: EntreeDuJournal[] = [];
+  const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
   tiles.forEach((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
     c.pos = pos;
@@ -138,12 +144,10 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
     };
     inscrireEnBataille(battle, c, caster.id);
-    placed.push(c);
+    venues.push(entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source), ...(summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source })));
   });
   set({ battle: { ...battle } });
-  if (!placed.length) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase' })];
-  const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
-  return placed.map((c) => entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source));
+  return venues.length ? venues : [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) })];
 }
 
 /**
@@ -154,7 +158,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
  */
 export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, round: number): EntreeDuJournal[] {
   const cat = get().catalogue;
-  const gone = battle.combatants.filter((c) => {
+  return retirerLesInvocations(get, set, battle, (c) => {
     if (!c.summon) return false;
     if (c.summon.expiresAtRound != null && round >= c.summon.expiresAtRound) return true;
     if (c.summon.despawnIfSummonerDown) {
@@ -163,6 +167,12 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
     }
     return false;
   });
+}
+
+/** Retire de `battle` les invocations que `partie` désigne et rend leurs sorties. LDB 46 l.93, l.160 */
+export function retirerLesInvocations(get: Get, set: SetFn, battle: BattleState, partie: (c: Combatant) => boolean): EntreeDuJournal[] {
+  const cat = get().catalogue;
+  const gone = battle.combatants.filter(partie);
   if (!gone.length) return [];
   const a: Applique = [];
   for (const c of gone) sortirDeLaRencontre(c, 'finDInvocation', null, a, cat);

@@ -294,14 +294,18 @@ const lanceurs = new WeakMap()
  * (`porteDesProjets.mjs`, #5037) qu'exige une image ou un lot DANS une zone gardée de CE dépôt, et sans laquelle une
  * image qui la contient l'exclut (`listerImage`, `lireEnLot`, `fichiersDuGrep`, `ecartsDuTravail`, `nonSuivisIgnoresDe`,
  * `fichiersIgnoresDe`, `fichiersSuivisIgnoresDe`, `etatDeLArbre`, `eolsDe`, `entreesDe`, `shasDuTravail`).
+ * `blobs` : `lireEnLot` retient le texte de chaque blob lu d'un arbre nommé par son id, et ne relance git que pour
+ * un blob neuf ; il lit d'avance, à l'ouverture d'un arbre, les chemins que `blobs` retient — pour qui lit les mêmes
+ * de commit en commit (`plageStock.mjs`).
  * @param {string} cwd
- * @param {{ env?: NodeJS.ProcessEnv | (() => NodeJS.ProcessEnv), spawn?: Function, attendre?: Function, enPanne?: (raison: string, vu: ReturnType<typeof indisponible>) => void, porte?: object }} [opts]
+ * @param {{ env?: NodeJS.ProcessEnv | (() => NodeJS.ProcessEnv), spawn?: Function, attendre?: Function, enPanne?: (raison: string, vu: ReturnType<typeof indisponible>) => void, porte?: object, blobs?: (chemin: string) => boolean }} [opts]
  * @returns {Depot}
  */
-export function depotDe(cwd, { env, spawn, attendre, enPanne, porte } = {}) {
+export function depotDe(cwd, { env, spawn, attendre, enPanne, porte, blobs } = {}) {
   /** @type {Depot} */
   const depot = Object.freeze({ cwd, [MARQUE_DEPOT]: /** @type {true} */ (true) })
-  lanceurs.set(depot, { cwd, env, spawn, attendre, enPanne, porte, racine: undefined, version: undefined, vide: undefined })
+  lanceurs.set(depot, { cwd, env, spawn, attendre, enPanne, porte, racine: undefined, version: undefined, vide: undefined,
+    ...(blobs ? { blobs, textes: new Map(), images: new Map() } : {}) })
   return depot
 }
 
@@ -1444,6 +1448,63 @@ export function fichiersDuGrep(depot, portee, motif, pathspecs) {
     .map((c) => c.slice(prefixe.length))
 }
 
+/** Un arbre nommé par son id : ce qu'il désigne ne change pas. */
+const ID_COMPLET = /^[0-9a-f]{40}([0-9a-f]{24})?$/
+/** Les images gardées par un dépôt à `blobs` : la plus ancienne sort. */
+const IMAGES_GARDEES = 16
+
+/** L'id de l'objet de chaque chemin de l'arbre `arbre` (`git ls-tree -r -t`), pour un dépôt à `blobs` (`depotDe`) et un
+ *  arbre nommé par son id, les textes des chemins que `blobs` retient lus en un lot ; `null` sinon, ou si git ne le rend pas.
+ *  @param {Depot} depot @param {string} arbre @returns {Map<string, string> | null} */
+function imageDesBlobs(depot, arbre) {
+  const { blobs, textes, images } = lanceurDe(depot)
+  if (!images || !ID_COMPLET.test(arbre)) return null
+  const gardee = images.get(arbre)
+  if (gardee) return gardee
+  const vu = interroger(depot, ['ls-tree', '-r', '-t', '-z', '--full-tree', arbre])
+  const sortie = vu.disponible ? sortieOuNull(vu) : null
+  if (sortie === null) return null
+  const image = new Map(sortie.split('\0').filter(Boolean).map((ligne) => {
+    const tab = ligne.indexOf('\t')
+    return [ligne.slice(tab + 1), ligne.slice(0, tab).split(' ')[2]]
+  }))
+  if (images.size >= IMAGES_GARDEES) images.delete(images.keys().next().value)
+  images.set(arbre, image)
+  const davance = new Set([...image].filter(([chemin, id]) => !textes.has(id) && blobs(chemin)).map(([, id]) => id))
+  if (davance.size) lireLesObjets(depot, [...davance], textes)
+  return image
+}
+
+/**
+ * Lit dans `textes` le texte de chaque objet de `noms` (`git cat-file --batch`), `null` s'il manque. `false` : le lot est
+ * une PANNE, confiée (`confier`).
+ * @param {Depot} depot @param {readonly string[]} noms @param {Map<string, string | null>} textes @returns {boolean}
+ * @throws {Error} sortie qui ne suit pas sa forme `<objet> <type> <taille>`.
+ */
+function lireLesObjets(depot, noms, textes) {
+  const vu = interroger(depot, ['cat-file', '--batch'], { entree: noms.map((nom) => `${nom}\n`).join('') })
+  if (!vu.disponible || vu.absent || vu.valeur.status !== 0) {
+    confier(depot, vu.disponible ? indisponible(`\`git cat-file --batch\` sans lot (${vu.absent ? 'objet absent' : `status ${vu.valeur.status}`})`, { diagnostic: vu.diagnostic ?? vu.valeur }) : vu)
+    return false
+  }
+  const sortie = Buffer.from(vu.valeur.stdout, 'utf8')
+  let p = 0
+  for (const nom of noms) {
+    const fin = sortie.indexOf(10, p)
+    const tete = fin < 0 ? '' : sortie.subarray(p, fin).toString('utf8')
+    if (tete.endsWith(' missing')) {
+      textes.set(nom, null)
+      p = fin + 1
+      continue
+    }
+    const taille = Number(tete.split(' ')[2])
+    if (!Number.isInteger(taille) || sortie[fin + 1 + taille] !== 10) throw new Error(`git cat-file --batch illisible à ${nom} : « ${tete} »`)
+    textes.set(nom, sortie.subarray(fin + 1, fin + 1 + taille).toString('utf8'))
+    p = fin + 2 + taille
+  }
+  return true
+}
+
 /**
  * Le texte de chaque chemin de `rels` dans l'image `arbre` (une ref ou `INDEX`), `null` s'il y est
  * absent — l'unique lecture PAR LOT des portes : un seul `git cat-file --batch`. Un `cat-file` qui ne
@@ -1463,26 +1524,12 @@ export function lireEnLot(depot, arbre, rels) {
   const fautifs = rels.filter((rel) => typeof rel !== 'string' || porteUnControle(rel))
   if (fautifs.length) throw new Error(`lireEnLot : un chemin tient sur une ligne du lot, sans caractère de contrôle — refusés : ${JSON.stringify(fautifs)}`)
   exigerLaPorteDuDepot(depot, 'lireEnLot', { rels })
-  const vu = interroger(depot, ['cat-file', '--batch'], { entree: rels.map((rel) => `${prefixe}${rel}\n`).join('') })
-  if (!vu.disponible || vu.absent || vu.valeur.status !== 0) {
-    confier(depot, vu.disponible ? indisponible(`\`git cat-file --batch\` sans lot (${vu.absent ? 'objet absent' : `status ${vu.valeur.status}`})`, { diagnostic: vu.diagnostic ?? vu.valeur }) : vu)
-    return new Map(rels.map((rel) => [rel, null]))
-  }
-  const sortie = Buffer.from(vu.valeur.stdout, 'utf8')
-  let p = 0
-  for (const rel of rels) {
-    const fin = sortie.indexOf(10, p)
-    const tete = fin < 0 ? '' : sortie.subarray(p, fin).toString('utf8')
-    if (tete.endsWith(' missing')) {
-      textes.set(rel, null)
-      p = fin + 1
-      continue
-    }
-    const taille = Number(tete.split(' ')[2])
-    if (!Number.isInteger(taille) || sortie[fin + 1 + taille] !== 10) throw new Error(`git cat-file --batch illisible à ${prefixe}${rel} : « ${tete} »`)
-    textes.set(rel, sortie.subarray(fin + 1, fin + 1 + taille).toString('utf8'))
-    p = fin + 2 + taille
-  }
+  const image = imageDesBlobs(depot, arbre)
+  const nomDe = image ? (rel) => image.get(rel) : (rel) => `${prefixe}${rel}`
+  const { textes: lus = new Map() } = image ? lanceurDe(depot) : {}
+  const noms = new Set(rels.map(nomDe).filter((nom) => nom !== undefined && !lus.has(nom)))
+  if (noms.size && !lireLesObjets(depot, [...noms], lus)) return new Map(rels.map((rel) => [rel, null]))
+  for (const rel of rels) textes.set(rel, lus.get(nomDe(rel)) ?? null)
   if (arbre !== INDEX && [...textes.values()].every((t) => t === null)) bornesDe(depot, 'lireEnLot', [arbre], 'tree')
   return textes
 }

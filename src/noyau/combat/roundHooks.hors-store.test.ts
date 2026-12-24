@@ -177,7 +177,7 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
   });
 });
 
-describe('Vents Tourbillonnants : le jet de Seconde vue de chaque porteur, un seul corps aux deux grains (LDB 46 l.179-190)', () => {
+describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un seul corps aux deux grains (LDB 46 l.179-190)', () => {
   const voyant = (id: string, initiative: number): Combatant => combatant({
     id, label: id.toUpperCase(), kind: 'heros', characteristics: { initiative },
     talents: [{ talentId: 'seconde-vue', times: 1 }], skills: [{ id: 'perception', characteristic: 'initiative', advances: 0 }],
@@ -190,27 +190,36 @@ describe('Vents Tourbillonnants : le jet de Seconde vue de chaque porteur, un se
   const des = () => poserBattleRng(deDeLaPartie(desEnSuite([3, 10, 90], { ensuite: 50 })));
   afterEach(() => seedBattleRng(1));
 
-  /** MUTATIONS : `c.kind !== 'heros' ||` remis au filtre de `tirerLesVents` ; `revealed.push(c.id)` ôté — rouge à chacune. */
-  it('un ennemi porteur du Talent fait son Test, et perçoit les Vents pour lui seul (LDB 46 l.181)', () => {
+  /** MUTATIONS : `c.kind !== 'heros' ||` remis au filtre de `tirerLesVents` ; `connusDe.add` ôté — rouge à chacune. */
+  it('un ennemi porteur du Talent fait son Test, et perçoit les Vents pour son seul camp (LDB 46 l.181)', () => {
     poserBattleRng(deDeLaPartie(desEnSuite([3, 99, 10], { ensuite: 50 })));
     const cadre = ctx([voyant('a', 10), { ...voyant('e', 50), kind: 'ennemi' }], catalogueDeRound({ 'vents-tourbillonnants': 'scene' }));
     windsOfMagicAtCombatStart(cadre.get, cadre.set);
-    expect(cadre.battle.windsOfMagic?.revealed).toEqual(['e']);
+    expect(cadre.battle.windsOfMagic?.connusDe).toEqual(['hostile']);
   });
 
   it('à l’ouverture : EXACTEMENT un jet par héros, réussi ou raté, et la force révélée ; le crochet de Round rend la même suite', () => {
     des();
     const [a, b] = [voyant('a', 50), voyant('b', 10)];
-    const ouverture = ctx([a, b], catalogueDeRound({ 'vents-tourbillonnants': 'scene' }));
-    windsOfMagicAtCombatStart(ouverture.get, ouverture.set);
+    const catalogue = catalogueDeRound({ 'vents-tourbillonnants': 'scene' });
+    banc.setState({ battle: ctx([a, b]).battle });
+    windsOfMagicAtCombatStart(() => ({ ...banc.getState(), catalogue }), banc.setState);
     const attendus = [jet(a, 10, 90, 8), jet(b, 90, 50, -4)];
-    expect([ouverture.battle.log.map((l) => l.entree), ouverture.battle.windsOfMagic?.revealed]).toEqual([attendus, ['a']]);
+    const ouvert = banc.getState().battle!;
+    expect([ouvert.log.map((l) => l.entree), ouvert.windsOfMagic?.connusDe]).toEqual([attendus, ['groupe']]);
 
     des();
     const dits: EntreeDuJournal[] = [];
     const round = ctx([voyant('a', 50), voyant('b', 10)], catalogueDeRound({ 'vents-tourbillonnants': 'round' }), dits);
     runCombatHooks('onRoundEnd', round);
-    expect([dits.filter((e) => e.sorte === 'jet'), round.battle.windsOfMagic?.revealed]).toEqual([attendus, ['a']]);
+    expect([dits.filter((e) => e.sorte === 'jet'), round.battle.windsOfMagic?.connusDe]).toEqual([attendus, ['groupe']]);
+  });
+
+  it('chaque camp ne les connaît que par ses propres voyants', () => {
+    des();
+    const adversaire = ctx([{ ...voyant('a', 50), kind: 'ennemi' }, voyant('b', 10)], catalogueDeRound({ 'vents-tourbillonnants': 'scene' }));
+    windsOfMagicAtCombatStart(adversaire.get, adversaire.set);
+    expect(adversaire.battle.windsOfMagic?.connusDe).toEqual(['hostile']);
   });
 });
 
@@ -317,7 +326,7 @@ it('passe au Test de Seconde Vue le catalogue du crochet des Vents', () => {
     TABLES.crochetsDeCombat.find(({ id }) => id === 'winds-of-magic-round')!.run(cadre);
     expect(espion).toHaveBeenCalledOnce();
     expect(espion.mock.calls[0][6]).toBe(catalogue);
-    expect(cadre.battle.windsOfMagic).toMatchObject({ mod: 47, revealed: ['h'] });
+    expect(cadre.battle.windsOfMagic).toMatchObject({ mod: 47, connusDe: ['groupe'] });
   } finally {
     espion.mockRestore();
   }

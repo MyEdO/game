@@ -432,7 +432,7 @@ La concentration est vitale pour focaliser. Si perturbé par quelque chose (brui
 Porter les couleurs appropriées au Vent manipulé aide à l'attirer. C'est pourquoi la majorité des Magisters portent la tenue de leur Ordre.
 
 **Pénalités :**
-- **Tenue inappropriée** : −1 DR à tous les Tests d'Incantation et de Focalisation.
+- **Tenue inappropriée** (« selon le MJ ») : −1 DR à tous les Tests d'Incantation et de Focalisation ; règle optionnelle `magie-tenue-du-vent`, éteinte par défaut, valeur maison : la tenue appropriée est une robe de sorcier liée au Domaine du Vent (`VDM 12 l.25`).
 - **Armure en métal** (chargée de *Chamon*, le vent doré) : −1 DR par PA de la localisation **la mieux protégée** du corps, pour chaque PA d'armure portée.
 - **Armure en cuir** (conserve des traces de *Ghur*, l'ambré) : même pénalité.
 
@@ -583,6 +583,8 @@ Pour les sorts nécessitant de **toucher la cible** en combat (ou si la cible ne
 1. Effectuer le Test d'Incantation.
 2. Puis effectuer un **Test opposé de Corps à corps (Bagarre)** (vs Corps à corps ou Esquive de la cible).
 3. Si le sort est un *Projectile magique*, le Test de Corps à corps (Bagarre) est utilisé pour déterminer la **Localisation** (à la place du Test de Langue Magick inversé).
+
+Le livre ne dit pas ce que devient l'allié consentant, la cible sans défense ni le contact manqué : lectures maison, au champ `maison` de la règle `sort-de-contact` (`src/data/regles.json`).
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagiesorts-de-contact-en-combat)
 
@@ -986,11 +988,21 @@ Nouveauté VDM : certains sorts portent *« Vortex aléatoire »* dans leur desc
 
 ## Sorts de Contact — bâton enchanté (ajout VDM)
 
-**Sources RAW :** `VDM 02 l.103`
+**Sources RAW :** `VDM 02 l.103`, `VDM 12 l.48`, `VDM 12 l.50`
 
 Ajout VDM aux [Sorts de Contact en Combat (LDB)](#sorts-de-contact-en-combat). Le socle reste : Test d'Incantation réussi, puis **Test opposé de Corps à corps (Bagarre)** contre Corps à corps ou Esquive (localisation d'un *Projectile magique* déterminée par ce test). VDM ajoute que certains objets magiques (ex. bâtons enchantés) permettent de profiter de leur **allonge** : on remplace alors le Test de Corps à corps (Bagarre) par un Test de **Corps à corps plus approprié** (ex. *Corps à corps (Arme d'hast)* pour un bâton enchanté). Ce test sert **uniquement** à toucher la cible avec l'objet — ce n'est **pas** une attaque infligeant des Dégâts en plus des effets du Sort.
 
 > **Verbatim** (l.103) : « Certains objets magiques, comme des bâtons enchantés, permettent à un lanceur de sorts de profiter de leur allonge quand ils lancent des Sorts de contact. »
+
+**NI :** un bâton enchanté **porté** réduit de 1 le NI des Sorts de son Domaine associé (minimum 0), et de tout Sort d'Arcane.
+
+> **Verbatim** (`VDM 12 l.48`) : « Tant qu'un lanceur de sorts porte un bâton enchanté, il réduit de 1 le NI des Sorts du Domaine associé, jusqu'à un minimum de 0. Ceci s'applique également à n'importe quel Sort d'Arcane qu'il lance. »
+
+**Bâton qui attire *Dhar* :** tant qu'il est porté, un Test contre la Corruption par jour, Exposition Mineure.
+
+> **Verbatim** (`VDM 12 l.50`) : « Autrement dit, les sorciers qui manipulent plus d'un vent doivent utiliser un bâton qui est propre à chaque vent, ou bien qui attire Dhar. Ce dernier est source d'Exposition Mineure à la Corruption (**WFJDR**, page 182) et tant que le lanceur de sorts le porte, il doit effectuer un Test contre la Corruption une fois par jour. »
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiesorts-de-contact-baton-enchante-ajout-vdm)
 
 **Voir aussi :** [Sorts de Contact en Combat](#sorts-de-contact-en-combat)
 
@@ -1272,6 +1284,8 @@ Liste des Rituels VDM (NI / Type / PX d'apprentissage lus dans chaque bloc de r�
 
 > **Verbatim NI variable** (l.718) : « **NI :** égal aux Points de Blessure de la Bête **Type :** Domaine de la Bête »
 > **Verbatim NI variable** (l.567) : « **NI :** Force Mentale de l'entité **Type :** Domaine de la Mort **PX d'apprentissage :** 400 »
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagierituels-liste-vdm)
 
 **Voir aussi :** [La Magie Rituelle (VDM)](#la-magie-rituelle-nouveau--vdm), [Créer un Fabriqué (VDM)](#créer-un-fabriqué--profil--traits-de-fabriqué-vdm), [Créer un familier (VDM)](#créer-un-familier--traits-de-familier-vdm)
 
@@ -1783,7 +1797,7 @@ Table de synthèse des modificateurs (Incantation / Focalisation / Saturation) e
 | Projectile magique (localisation inversée, dégâts) | LDB 46 l.99-101 | OK |
 | Composants (Majeure→Mineure, Mineure→annulée) | LDB 46 l.107-114 | OK |
 | Restrictions (parole, unicité, non-cumul, LoS) | LDB 46 l.116-121 | OK |
-| Sort de Contact en combat (Corps à corps Bagarre) | LDB 46 l.103-105 | Dette #2669 « Sort de contact (LDB 46 l.105) : Bagarre du lanceur absente, opposition inversée, Projectile localisé par l'Incantation » |
+| Sort de Contact en combat (Corps à corps Bagarre, Localisation du Projectile, bâton enchanté) | LDB 46 l.103-105 ; VDM 02 l.99-103 | OK — `engine/sortDeContact.ts`, `noyau/contactDuSort.ts` |
 | Attributs de Domaine — Bête (Peur 1 post-incantation) | LDB 48 l.7 | OK — `domainAfterCast` |
 | Attributs de Domaine — Cieux (bypass PA métal + AoE 2 m) | LDB 48 l.104-106 | OK — `domainMissileMods` / `domainOnHitEffects` |
 | Attributs de Domaine — Lumière (Aveuglé + frappe BInt vs Démons/Mort-vivants) | LDB 48 l.302 | OK — `domainOnHitEffects` |

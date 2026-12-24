@@ -113,7 +113,7 @@ describe('l’accueil de la colonie de Lustrie', () => {
 
   it('pendant une étape, les pages du comptoir sont les onglets de l’en-tête ; sur l’écran plein du lieu, le menu de la partie descend au coin de la scène et les porte', () => {
     document.body.innerHTML = '<main id="jeu" data-theme="gestion"></main>';
-    demarrer(document.querySelector<HTMLElement>('#jeu')!, stockageEnMemoire(), 7);
+    demarrer(document.querySelector<HTMLElement>('#jeu')!, stockageEnMemoire(), 8);
     quitterLAccueil(document);
     presser('[data-colonie="fonder"]');
     const onglets = () => [...document.querySelectorAll<HTMLElement>('.navigation-colonie > [data-primitive="onglets"] [data-a="onglet"]')].map((b) => b.dataset.k);

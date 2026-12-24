@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatDice, hashSeed, makeRNG, rollDice, totalDuDe, type DiceSpec } from './dice';
+import { formatDice, hashSeed, makeRNG, plageNaturelle, rollDice, totalDuDe, type DiceSpec } from './dice';
 
 describe('hashSeed', () => {
   it('est déterministe pour une même chaîne', () => {
@@ -21,6 +21,10 @@ describe('DiceSpec — multiplicateur `fois` (NADJ 15 l.112)', () => {
     expect(totalDuDe(taille, 1)).toBe(102.5);
     expect(totalDuDe(taille, 10)).toBe(125);
     expect(totalDuDe({ n: 3, sides: 10, plus: 130 }, 3)).toBe(133);
+  });
+  it('`plageNaturelle` borne les dés seuls, sans `fois` ni `plus`', () => {
+    expect(plageNaturelle({ n: 2, sides: 10 })).toEqual({ min: 2, max: 20 });
+    expect(plageNaturelle(taille)).toEqual({ min: 1, max: 10 });
   });
   it('`formatDice` écrit NdM(×F)(+P), `fois` compris', () => {
     expect(formatDice(taille)).toBe('1d10×2,5+100');

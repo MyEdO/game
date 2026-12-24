@@ -6,7 +6,7 @@
  *    différée (pendingCorruption kind 'seuil' — Lancer/Chance/Pacte ; repli auto-résolu +
  *    révélation pour les PNJ seuls) ; échec → MUTATION (−BFM Points, d100
  *    corps/esprit par espèce, tirage sur le Tableau physique/mentale) ; puis LIMITES (l.87)
- *    → damné, il quitte le groupe (`emporterLesDamnes`). Le slot est UNIQUE : les seuils dus EN RAFALE (une bande de fin
+ *    → damné, il quitte le groupe (`emporterLesSortants`), la bête son propriétaire. Le slot est UNIQUE : les seuils dus EN RAFALE (une bande de fin
  *    de combat qui fait déborder deux héros) prennent rang dans `corruptionQueue`, vidée un à un
  *    par `releaseCorruptionSlot` — jamais un Test roulé en silence faute de fenêtre libre.
  *  - « Je te renie ! » (LDB 17 l.67) : un HÉROS avec de la Résilience peut REFUSER la mutation
@@ -28,11 +28,14 @@ import { attacherLaMutation } from '../engine/items';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import {
   corruptionThresholdExceeded,
+  corruptionEaseSteps,
   corruptionGain,
+  easeExposure,
   recoitLaCorruption,
   mutationLimitExceeded,
   limitesDeMutation,
   tablesDeCiblesDe,
+  type ExposureLevel,
   type Mutation,
   type ChaosAlign,
   type SuiteDeCorruption,
@@ -40,6 +43,8 @@ import {
 import {
   mutationTableIds, mutationAt, mutationOfRow, mutationSubTableFor, mutationTableDie, mutationTablePlayerLabel, mutationTableRows,
 } from '../data/schemas/catalogue/mutations';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
@@ -54,19 +59,21 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { pushStep, type TableStepDef } from './cascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
-import { groupeEnJeu, inBattleId, porteurParId } from './monde/combatants';
+import { autresDuLien, groupeEnJeu, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { placeDuHeros } from './compagnies';
+import { detruireLaPossession } from './possessionsFlow';
 import type { ColonnesDeMutation, PendingCascade, PendingCorruption, PendingMutationStep } from './pendings';
 import { testValue } from '../engine/skills';
-import type { OpsCtx } from '../engine/ops';
+import type { OpsCtx, SourceDExposition } from '../engine/ops';
+import { partageLaCorruption } from '../engine/possession';
 import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { pushReveal } from './combatEffects';
 import { emitCombatEvent } from './combatEvents';
+import { jouerLeGainDeCorruption } from './triggeredEffects';
 import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
-import { membreParId } from './compagnies';
 import { tenuParUnHumain } from './sieges';
 import { gardeDeDeuxJets, plusHaut, tableStep, rollSansPilote, stepDetail, worldStep, type DeuxJets, type TableSpec } from './rollSeam';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
@@ -116,6 +123,40 @@ function poseCorruptionPending(get: Get, set: Set, pending: PendingCorruption): 
   else set({ pendingCorruption: pending });
 }
 
+/** Relève les fenêtres de Corruption en vol au début d'un coup sur `porteurId` ; le geste rendu, joué à sa fin, marque de
+ *  `avantLeCoup` celles de ce porteur posées depuis. LDB 17 l.32 */
+export function releverLesCorruptionsDuCoup(get: Get, set: Set, porteurId: string, avantLeCoup: Combatant): () => void {
+  const { pendingCorruption: tete, corruptionQueue: file } = get();
+  const marquer = (pc: PendingCorruption): PendingCorruption =>
+    pc.heroId !== porteurId || pc.avantLeCoup || pc === tete || file.includes(pc) ? pc : { ...pc, avantLeCoup };
+  return () => {
+    const { pendingCorruption, corruptionQueue } = get();
+    set({ pendingCorruption: pendingCorruption && marquer(pendingCorruption), corruptionQueue: corruptionQueue.map(marquer) });
+  };
+}
+
+/** Un coup neuf commence sur `porteurId` : les fenêtres de Corruption des coups d'avant lui sont acquises, leur marque
+ *  retirée, sauf celles d'un coup dont une étape attend encore (`critiquesSuspendus`). LDB 17 l.32 */
+export function acquerirLesCorruptions(get: Get, set: Set, porteurId: string): void {
+  const enSuspens = get().critiquesSuspendus.filter((c) => c.porteurId === porteurId).map((c) => JSON.stringify(c.avantLeCoup));
+  const acquise = (pc: PendingCorruption): PendingCorruption => {
+    if (pc.heroId !== porteurId || !pc.avantLeCoup || enSuspens.includes(JSON.stringify(pc.avantLeCoup))) return pc;
+    const { avantLeCoup: _, ...due } = pc;
+    return due;
+  };
+  const { pendingCorruption, corruptionQueue } = get();
+  set({ pendingCorruption: pendingCorruption && acquise(pendingCorruption), corruptionQueue: corruptionQueue.map(acquise) });
+}
+
+/** Les fenêtres de Corruption posées par le coup que `duCoup` reconnaît à sa marque tombent sans se jouer ; les autres
+ *  gardent leur ordre, la suivante prend le slot. LDB 17 l.32 */
+export function laisserTomberLesCorruptions(get: Get, set: Set, duCoup: (avantLeCoup: Combatant) => boolean): void {
+  const reste = (pc: PendingCorruption): boolean => !pc.avantLeCoup || !duCoup(pc.avantLeCoup);
+  const { pendingCorruption, corruptionQueue } = get();
+  set({ pendingCorruption: pendingCorruption && reste(pendingCorruption) ? pendingCorruption : null, corruptionQueue: corruptionQueue.filter(reste) });
+  releaseCorruptionSlot(get, set);
+}
+
 /**
  * LES CROCHETS DE CORRUPTION d'`applyOps` (`OpsCtx.onCorruption`, `OpsCtx.onCorruptionExposure`) — SOURCE UNIQUE,
  * installée aux portes qui tiennent l'état (`combatEffects.applyLeafOps`, `combatEffects.ctxRepris`, le contexte
@@ -123,26 +164,72 @@ function poseCorruptionPending(get: Get, set: Set, pending: PendingCorruption): 
  *
  * L'exposition d'un porteur éligible tenu par un siège humain ouvre la modale de Corruption
  * (file #1282) ; sans siège, le Test passe par la porte sans pilote et sa ligne de dé va au journal.
- * LDB 19 l.29 ; LDB 19 l.70
+ * L'exposition d'un maître ou de sa bête liée s'ouvre aussi chez l'autre (`liesParLaCorruption`), au niveau de la source ;
+ * chacun n'a que son propre abri (`exposerSousAbri`).
+ * LDB 19 l.29 ; LDB 19 l.70 ; ADE3 70 l.47
  */
 export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 'onCorruption' | 'onCorruptionExposure'>> {
   return {
     onCorruption: (cible, n, suite) => gainCorruption(get, set, cible, n, suite),
-    onCorruptionExposure: (cible, level, nature, difficulty) => {
+    onCorruptionExposure: (cible, source, nature, difficulty) => {
       const { catalogue: cat } = get();
       if (!recoitLaCorruption(cible, cat)) return [];
-      if (tenuParUnHumain(get(), cible.id)) {
-        poseCorruptionPending(get, set, expositionPending(cible.id, level, nature, difficulty, cat));
-        return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: level })];
-      }
-      const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
-      const tst = rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng());
-      return [
-        { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
-        ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl, cat)),
-      ];
+      const lies = liesParLaCorruption(get(), cible);
+      const dus = lies.length ? new Set(testsDusParLesLies(get, set, cible, lies, source)) : new Set([cible.id]);
+      return [cible, ...lies].filter((c) => dus.has(c.id)).flatMap((c) => exposerSousAbri(get, set, c, source.niveau, nature, difficulty));
     },
   };
+}
+
+/** L'Exposition de `c` au niveau `niveau` de la source, que son abri atténue (`corruptionEaseSteps`) : son Test, ou le fait
+ *  de sa protection quand l'abri l'annule. VDM 05 l.269 */
+function exposerSousAbri(get: Get, set: Set, c: Combatant, niveau: ExposureLevel, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined): EntreeDuJournal[] {
+  const level = easeExposure(niveau, corruptionEaseSteps(c));
+  if (level) return ouvrirLExposition(get, set, c, level, nature, difficulty);
+  return [entreeDeFait(c, { genre: 'corruption', cible: c.id, camp: campOf(c), valeur: 0, contre: 'protection' })];
+}
+
+/** Le Test d'Exposition de `cible` au niveau `level` : sa modale s'il est tenu par un siège humain, sinon joué par la porte
+ *  sans pilote. LDB 19 l.29 */
+function ouvrirLExposition(get: Get, set: Set, cible: Combatant, level: ExposureLevel, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined): EntreeDuJournal[] {
+  const { catalogue: cat } = get();
+  if (tenuParUnHumain(get(), cible.id)) {
+    poseCorruptionPending(get, set, expositionPending(cible.id, level, nature, difficulty, cat));
+    return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: level })];
+  }
+  const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
+  const tst = rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng());
+  return [
+    { sorte: 'jet', camp: campDuJet(nomDe(cible), { teste: { skill: test.skill }, difficulte: test.difficulty }, tst), reussi: tst.success },
+    ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl, cat)),
+  ];
+}
+
+/** Ceux qu'une Exposition de `c` expose aussi, vivants et qui reçoivent la Corruption : le propriétaire de la bête liée
+ *  `c`, ou les bêtes liées du héros `c` (`partageLaCorruption`), en combat comme hors combat, où qu'elles soient (distance
+ *  maison). Jamais les autres bêtes d'un même maître. ADE3 70 l.47 */
+export function liesParLaCorruption(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Combatant[] {
+  const cat = catalogueDu(s);
+  return autresDuLien(s, c, (p) => partageLaCorruption(p, cat)).filter((lie) => recoitLaCorruption(lie, cat));
+}
+
+/** Compte l'Exposition de `cible` à `source` et rend les ids, parmi elle et ses `lies`, qui lui doivent un Test : à une même
+ *  source au même instant (Round en combat, minute sinon), chacun en joue autant que l'a subie le plus exposé de son
+ *  lien. ADE3 70 l.47 */
+function testsDusParLesLies(get: Get, set: Set, cible: Combatant, lies: readonly Combatant[], source: SourceDExposition): string[] {
+  const { battle, gameTime, expositionsDesLies } = get();
+  const moment = battle ? `round:${battle.round}` : `minute:${gameTime}`;
+  const origine = JSON.stringify([source.entite?.kind ?? null, source.entite?.id ?? null, source.auteurId]);
+  const courantes = expositionsDesLies.filter((e) => e.moment === moment);
+  const compteDe = (porteurId: string) => courantes.find((e) => e.porteurId === porteurId && e.origine === origine) ?? { porteurId, origine, moment, subies: 0, tests: 0 };
+  const subies = compteDe(cible.id).subies + 1;
+  const dus = [cible.id, ...lies.map((c) => c.id)].filter((id) => compteDe(id).tests < subies);
+  const comptes = [cible.id, ...lies.map((c) => c.id)].map((id) => {
+    const compte = compteDe(id);
+    return { ...compte, subies: id === cible.id ? subies : compte.subies, tests: compte.tests + (dus.includes(id) ? 1 : 0) };
+  });
+  set({ expositionsDesLies: [...courantes.filter((e) => e.origine !== origine || !comptes.some((c) => c.porteurId === e.porteurId)), ...comptes] });
+  return dus;
 }
 
 /** DÉNOUEMENT d'un Test d'Exposition joué : les `gain` Points dus (`corruptionGain`), puis le seuil
@@ -163,10 +250,10 @@ export function gainDeLExposition(pc: PendingCorruption, cat: Catalogue): number
  *  reçoit pas (LDB 19 l.29, l.70), écarté sous la protection d'une Zone `noCorruption` (LDB 48 l.393), sinon `n` Points
  *  et le total qu'ils portent. La position se lit sur la file de combat, après le report compris (#4860). Lu par
  *  `gainCorruption` et par la fenêtre qui le prévoit. */
-export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle'>, hero: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): FaitDeCorruption | null {
+export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle' | 'scene'>, hero: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): FaitDeCorruption | null {
   if (!recoitLaCorruption(hero, cat)) return null;
   const pos = inBattleId(s.battle, hero.id)?.pos ?? hero.pos;
-  if (n > 0 && (s.battle?.zones ?? []).some((z) => z.noCorruption && zoneCovers(z, { ...hero, pos }, cat))) {
+  if (n > 0 && (s.battle?.zones ?? []).some((z) => z.noCorruption && zoneCovers(z, { ...hero, pos }, s.scene, cat))) {
     return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: 0, contre: 'protection' };
   }
   return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: n, total: (hero.corruption ?? 0) + n };
@@ -190,6 +277,7 @@ export function gainCorruption(get: Get, set: Set, hero: Combatant, n: number, s
   sortie.push(entreeDeFait(hero, fait));
   if ('contre' in fait) return sortie;
   hero.corruption = fait.total;
+  sortie.push(...jouerLeGainDeCorruption(get, set, hero, rng));
 
   // Seuil « Corrompu » (LDB 19 l.70) : à CHAQUE gain au-delà de BFM+BE (+ Âme pure), le Test de la fiche
   // `corrompu` ; succès = contenu « pour cette fois », échec = mutation.
@@ -445,10 +533,12 @@ function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles
   attacherLaMutation(hero, m, rng, lines, cat, cibles);
   emitCombatEvent('onMutation', { get, set, battle: get().battle, self: hero, sink: (entree) => lines.push(entree), triggerCtx: { rng, cause } });
 
-  // LDB 19 l.87-89
-  if (mutationLimitExceeded(hero, cat) && placeDuHeros(get(), hero.id)) {
+  // LDB 19 l.87-89 ; ADE3 70 l.47
+  const bete = possessionEnJeu(get(), hero.id);
+  if (mutationLimitExceeded(hero, cat) && (bete || placeDuHeros(get(), hero.id))) {
     hero.damned = true;
     sortirDeLaRencontre(hero, 'damnation', null, lines, cat);
+    if (bete) lines.push(...detruireLaPossession(get, set, bete.uid, { libelle: t('ecran.presence.damnation') }));
   }
   if (tenuParUnHumain(get(), hero.id))
     pushReveal(get, set, { kind: 'mutation', title: t('cor.revealTitle', { label: m.label }), dice: m.roll, lines: [...lines], subjectId: hero.id });
@@ -480,7 +570,7 @@ export function resolveRenounce(get: Get, set: Set, renounce: boolean): void {
 /**
  * REND le slot `pendingCorruption` au Test de SEUIL SUIVANT en attente (`corruptionQueue`, LDB 19 l.70).
  * Appelé à CHAQUE sortie des deux résolutions qui libèrent une fenêtre de Corruption
- * (`resolveCorruptionPending`, `resolveRenounce`) — jamais ailleurs : c'est la seule couture où la file
+ * (`resolveCorruptionPending`, `resolveRenounce`) et au coup évité (`laisserTomberLesCorruptions`) — jamais ailleurs : c'est la seule couture où la file
  * avance. Ne prend le slot que s'il est LIBRE et qu'aucun « Je te renie ! » n'attend une décision (deux
  * fenêtres de Corruption ouvertes en même temps se recouvriraient).
  */
@@ -522,11 +612,11 @@ export function resolveCorruptionPending(get: Get, set: Set, pc: PendingCorrupti
   set({ ...touchActors(get()) });
 }
 
-/** Cible désignée (`membreParId`) et éligible ou, sans désignation, premier membre éligible du groupe engagé (`groupeEnJeu`),
+/** Cible désignée (`porteurParId`) et éligible ou, sans désignation, premier membre éligible du groupe engagé (`groupeEnJeu`),
  *  `outOfRencontre` lu sur la file (`inBattleId`). #4860 */
 export function corruptionTarget(s: Jeu, heroId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   if (heroId) {
-    const actor = membreParId(s, heroId);
+    const actor = porteurParId(s, heroId);
     return actor && recoitLaCorruption(actor, cat) ? actor : undefined;
   }
   return groupeEnJeu(s).find((c) => !(inBattleId(s.battle, c.id) ?? c).outOfRencontre && recoitLaCorruption(c, cat));

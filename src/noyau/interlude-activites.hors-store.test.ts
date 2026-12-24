@@ -12,19 +12,19 @@ import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import { battleActivityById, peutTenterAction } from './massBattleFlow';
-import { pratiquer } from './interlude.testkit';
+import { outiller, pratiquer } from './interlude.testkit';
 
 /** Le refus « plus d'Activité » du héros de ce banc. */
 const PLUS_D_ACTIVITE = { motif: 'noActivityLeft', qui: 'Vétéran' };
 /** Le refus « tirage en attente » du héros de ce banc. */
 const TIRAGE_EN_ATTENTE = { motif: 'drawPending', qui: 'Vétéran' };
 
-/** Le héros du banc, riche et à Métier (l'Artisanat lui est ouvert). */
+/** Le héros du banc, riche, à Métier et outillé (l'Artisanat lui est ouvert). */
 function veteran() {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vétéran', seed: 1601 });
   h.xp = 2000;
   if (!h.skills.some((s) => s.id === 'metier')) h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 });
-  return withBourseMoney(h, { gold: 20, silver: 0, brass: 0 }, idsDeTest);
+  return withBourseMoney(outiller(h), { gold: 20, silver: 0, brass: 0 }, idsDeTest);
 }
 
 /** Ce qu'une aventure précédente a laissé : une planque, un investissement, une Faveur Mineure due. */

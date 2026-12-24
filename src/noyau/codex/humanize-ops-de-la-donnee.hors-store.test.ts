@@ -73,7 +73,7 @@ describe('humanizeOp — les ops de la donnée réelle', () => {
         const verbe = o.amount >= 0 ? 'gagne' : 'subit';
         expect(humanizeOp(o, CAT).startsWith(t(`codex.op.modificateurDeTestDeMaladie.${verbe}`, { mod: '' }).split(' ')[0]), JSON.stringify(o)).toBe(true);
       }
-      if (o.op === 'statusMod' && typeof o.amount === 'number') {
+      if (o.op === 'statusMod' && typeof o.amount === 'number' && !o.aComposer) {
         expect(humanizeOp(o, CAT).split(' ')[0], JSON.stringify(o)).toBe(o.amount < 0 ? 'perd' : 'gagne');
       }
     }

@@ -73,6 +73,26 @@ test('#2503 fermeture IDENTIQUE à celle du disque : le module qui tourne, sans 
   }
 })
 
+test('#5041 deux ères au même code de porte ont le même juge ; un code ou un verrou différent en charge un autre', async () => {
+  const porte = (suite, verrou) => ({
+    [PORTE_DE_PLAGE.module]: `export const refusDeLaPlage = () => []\nexport const reclassementsDeLaPlage = () => []\n${suite}`,
+    'package-lock.json': JSON.stringify({ packages: verrou }),
+  })
+  const depots = [porte('', {}), porte('', {}), porte('export const AUTRE = 1\n', {}), porte('', { 'node_modules/x': { version: '1.0.0' } })]
+    .map((fichiers, i) => instanceDeDepot({ fichiers: { ...fichiers, 'rang.txt': String(i) }, message: 'socle' }))
+  const { racine } = depots[2]
+  const vie = () => true
+  try {
+    const juges = []
+    for (const { racine: ou, sha } of depots) juges.push((await jugeDeLEre(depotDe(ou), sha, { ...PORTE_DE_PLAGE, racine, vie })).juge)
+    assert.ok(juges.every(Boolean))
+    assert.equal(juges[1], juges[0])
+    assert.equal(new Set(juges).size, 3)
+  } finally {
+    for (const { racine: ou } of depots) rmSync(ou, { recursive: true, force: true })
+  }
+})
+
 /** Une ère du tronc dont la fermeture de la porte diffère du disque : son chargement passe par les hooks. */
 const ERE_ANCIENNE = 'bf79a00ad07d45d1f15509461db7079fa81e4b30'
 

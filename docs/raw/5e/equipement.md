@@ -211,6 +211,8 @@ Lecture consignée à #6986 : le mot *each* compte une fois chaque type porté (
 
 > « The armour does not cover the entire Hit Location. If a strike's Hit Location number is even (see page 164), it ignores the *Partial* armour's AP. » — `CRB 087 l.48`
 
+Lecture de l'orchestrateur, révisable (#7547) : le numéro de Localisation est le dé qui l'a tirée, sur toute touche, celle d'une explosion ou d'un allié touché par erreur comprise ; une Localisation désignée par la règle n'a pas de numéro, et la pièce protège.
+
 La qualité *Shield* (`CRB 087 l.32-40`) relève de #6163.
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementarmour-qualities-et-armour-flaws)
@@ -275,7 +277,9 @@ Les bésicles (« Reading Lens ») donnent +2 SL aux Tests de déchiffrage et au
 
 La fausse jambe s'entraîne pour 50 PX (dernier point de *Movement*) puis 100 PX (*Dodge*) (`CRB 098 l.22`) ; le crochet rachète la pénalité à deux mains en SL (`CRB 098 l.26`), dont le rachat attend la perte de main du régime CRB (#7293).
 
-Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) ; les robes de sorcier donnent +1, +2 ou +3 SL aux Tests de Channelling (`CRB 099 l.22`).
+Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) ; les robes de sorcier donnent +1, +2 ou +3 SL aux Tests de Channelling (`CRB 099 l.22`). L'un et l'autre ne servent que le Domaine du collège qui les a faits (`CRB 099 l.9`), dont les Arcane Spells font partie pour qui le pratique (`CRB 070 l.397`).
+
+> « They are counted as Lore Spells in all ways, meaning they get the Lore Attributes of Lore Spells » — `CRB 070 l.397`
 
 Ces objets se lient au Domaine d’un Collège et ne servent que lui, sans malus pour un autre (`CRB 099 l.9-11`).
 

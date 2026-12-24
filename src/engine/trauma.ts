@@ -40,7 +40,8 @@ import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { porteeDuTestMod, type PorteeDuTest } from './conditions';
-import type { FlowTestNode } from './flowCore';
+import { opAvecLArgument, type FlowTestNode } from './flowCore';
+import { argumentDeLObjet } from './argumentDeLObjet';
 import { poserEnjeu } from './enjeuDuTest';
 import { isPainless, traitPassiveMods } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -54,14 +55,14 @@ import { diseasePassiveOps } from './passifsDeMaladie';
 import { sourceSuspended, effetsAgissants } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
-import { wornSocialMods, qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
+import { qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
 import type { GameOp, OpPassive, PairedSense, PassiveKind, PassiveMod } from './ops';
 import { resolveFormula, valeurSansTirage, type LectureDeCarac, type Referent } from './formule';
 import type { EntreeDe } from '../data/schemas/datasets';
 import type * as traumasDef from '../data/schemas/defs/traumas';
 import { t as tr } from '../i18n'; // alias : `t` est un identifiant local très fréquent ici (la séquelle courante)
-import { isHeld } from './weaponLoad';
 import type { EntreeDuJournal } from './journal';
+import { passifsDeFicheDesObjets, passifsDesQualitesPortees } from './passifsDObjet';
 import { entreeDeFait, type Applique, type EtapeDeConvalescence, type FicheDeSequelle, type PoseDeSequelle } from './faits';
 import { passifsDesJaugesDuPersonnage } from './jauges';
 import { campOf } from './relations';
@@ -129,6 +130,28 @@ export function poserLesSequelles(c: Combatant, neuves: readonly SequelleNeuve[]
   if (!tete) return [];
   const fiche = (t: SequelleNeuve & { traumaId: string }): FicheDeSequelle => ({ fiche: t.traumaId, unites: t.count ?? 1 });
   return [entreeDePose(c, [fiche(tete), ...reste.map(fiche)], tete.location)];
+}
+
+/** La séquelle `uid` n'est-elle portée par `c` que le temps d'un effet (`ActiveEffect.sequellesPretees`) ? */
+const estPretee = (c: Combatant, uid: string): boolean => (c.activeEffects ?? []).some((e) => e.sequellesPretees?.includes(uid));
+
+/** Porte `neuves` sur `c` le temps d'un effet, sans plaie ni perte de base : rend les uid que l'effet tient. Une séquelle déjà
+ *  prêtée à la même Localisation se partage ; une séquelle portée pour de bon n'est pas doublée. VDM 09 l.414 ; LDB 18 l.263 */
+export function preterLesSequelles(c: Combatant, neuves: readonly SequelleNeuve[]): string[] {
+  return neuves.flatMap((n) => {
+    const portee = c.traumas?.find((t) => t.traumaId === n.traumaId && t.location === n.location);
+    if (portee) return estPretee(c, portee.uid) ? [portee.uid] : [];
+    c.traumas = avecSequelles(c.traumas, [n]);
+    return [c.traumas[c.traumas.length - 1].uid];
+  });
+}
+
+/** Reprend à `c` les séquelles que prêtaient les effets `retires`, sauf celles qu'un effet restant prête encore ; vrai s'il en
+ *  reprend une. */
+export function reprendreLesSequellesPretees(c: Combatant, retires: readonly ActiveEffect[]): boolean {
+  const reprises = retires.flatMap((e) => e.sequellesPretees ?? []).filter((uid) => !estPretee(c, uid));
+  if (reprises.length) c.traumas = c.traumas?.filter((t) => !reprises.includes(t.uid));
+  return reprises.length > 0;
 }
 
 /** La fiche de la plaie chirurgicale d'une amputation. LDB 18 l.239 */
@@ -536,7 +559,7 @@ export function amputationCombatPenalty(c: Combatant, weapon: Weapon): number {
 // CRB 038 l.210+276+292+298. Le débit suit la perte anatomique et survit à la
 // pose d’une prothèse. La consolidation peut être relancée sans redébiter la base.
 function pertesPermanentes(c: Combatant, log: Applique, cat: Catalogue): void {
-  const traumas = c.traumas?.filter((t) => t.crb) ?? [];
+  const traumas = c.traumas?.filter((t) => t.crb && !estPretee(c, t.uid)) ?? [];
   const pieds = new Set<HitLocation>();
   for (const t of traumas) {
     if (t.atteinte !== 'pied' || pieds.has(t.location)) continue;
@@ -742,7 +765,7 @@ export function stampCriticalEscalation(
     });
   }
   if (esc.bleedOnReinjury) {
-    // Plaie « réouverte » (LDB 18 l.101/118/143/145/148/175 ; AA 07 l.119/147/149/152/175) : séquelle
+    // Plaie « réouverte » (LDB 18 l.114/118/143/145/148/175 ; AA 07 l.119/147/149/152/175) : séquelle
     // chirurgicale portant `bleedOnReinjury` à `location` — la Chirurgie la retire (`needsSurgery`), le
     // déclencheur `reinjuryBleed` la lit au point d'application des Dégâts localisés.
     const { label, amount, sur } = esc.bleedOnReinjury;
@@ -880,12 +903,13 @@ export function cannotWieldTwoHanded(c: Combatant, cat: Catalogue = catalogueDuP
   return pmods(c, 'maxWeaponHands', undefined, cat).some((o) => o.hands < 2);
 }
 
-/** La main `hand` est-elle PERDUE (amputation non compensée par une prothèse « tout », Merveille, LDB 73) ?
+/** La main `hand` est-elle PERDUE (corps sans main d'arme, `maxWeaponHands` à 0, VDM 02 l.528 ; ou amputation non
+ *  compensée par une prothèse « tout », Merveille, LDB 73) ?
  *  Son bras : `brasDeLaMain`. Une main perdue ne peut tenir ni arme ni
  *  bouclier → `recomputeLoadout` vide le slot de loadout correspondant. (Un Crochet fournit sa PROPRE arme à
  *  part, dérivée séparément.) */
-export function handAmputated(c: Combatant, hand: Main): boolean {
-  return !!partieDuBrasInutilisable(c, hand) || !!c.traumas?.some((t) => !t.crb && t.location === brasDeLaMain(hand)
+export function handAmputated(c: Combatant, hand: Main, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return pmods(c, 'maxWeaponHands', undefined, cat).some((o) => o.hands === 0) || !!partieDuBrasInutilisable(c, hand) || !!c.traumas?.some((t) => !t.crb && t.location === brasDeLaMain(hand)
     && !prosthesisCancels(c, t, 'all') && opsOfType(traumaOps(t), 'maxWeaponHands').some((o) => o.hands < 2));
 }
 
@@ -1109,6 +1133,12 @@ export function aPassifVisible(c: Combatant, cat: Catalogue = catalogueDuProcess
   return passiveMods(c, cat).some((m) => m.visible === true);
 }
 
+/** Les ops de PORTEUR des Qualités des objets portés ou tenus (`passifsDesQualitesPortees`). LDB 60 l.54 ;
+ *  CRB 084 l.47 ; ADE II 04 l.216 */
+function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
+  return passifsDesQualitesPortees(c, cat).flatMap(({ src, ops }) => ops.map((op): PassiveMod => ({ op, kind: 'intrinseque', src: { category: 'qualities', id: src.id } })));
+}
+
 /**
  * Collecteur UNIQUE des ops PASSIVES (`charMod`/`skillMod`/`moveScale`/`maxWeaponHands`/`senseLoss`) de TOUTES
  * les sources — POINT DE LECTURE pour effectiveChar/testValue/defenseValue/effectiveMovement/recomputeLoadout
@@ -1158,16 +1188,19 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // `label` : une mutation MAISON (hors `mutations.json`) n'a pas de fiche — elle se nomme par son
   // libellé propre plutôt que par son id brut (arbitrage hors-catalogue, cf. `passivePartLine`).
   for (const m of c.mutations ?? []) for (const op of m.passive ?? []) out.push({ op, kind: 'intrinseque', src: { category: 'mutations', id: m.id }, label: m.label });
-  // LDB 60 l.22, l.54, l.58 ; LDB 63 l.12, l.92
-  out.push(...wornSocialMods(c, cat));
+  out.push(...qualitesPorteesMods(c, cat));
+  // LDB 60 l.22, l.58 ; LDB 63 l.12, l.92
   out.push(...qualityWearMods(c, cat));
   out.push(...horsDeSaTailleMods(c, cat)); // ADE II 02 l.753
   // Objets PORTÉS (equipped) ou TENUS (arme du loadout actif `c.weapons`) : leur `passive: OpPassive[]`
   // (skillMod des Bésicles…) émis kind 'intrinseque' — comme les mutations. Les objets RANGÉS (inside) ne
   // comptent pas (ni equipped ni tenus). Lu par `passiveSkillSum` → `testValue`.
-  for (const it of c.items ?? []) {
-    if (!isHeld(c, it) || !it.trappingId) continue;
-    for (const op of it.passive ?? []) out.push({ op, kind: 'intrinseque', src: { category: 'trappings', id: it.trappingId }, label: it.label });
+  for (const { objet, src, ops } of passifsDeFicheDesObjets(c)) {
+    const instance = argumentDeLObjet(objet, entreeDe('trappings', src.id, cat), cat, c);
+    for (const gabarit of ops) {
+      const op = opAvecLArgument(gabarit, instance);
+      if (op) out.push({ op, kind: 'intrinseque', src: { category: 'trappings', id: src.id }, label: objet.label });
+    }
   }
   // Traits à modificateur de PROFIL appliqués en DIRECT (LDB 85 : Élite/Coriace/Brutal/Rapide… facultatifs,
   // statbloc d'éditeur, traits accordés) — leurs `PassiveMod` (vocab GameOp unifié, `TraitData.passive`) émis
@@ -1192,7 +1225,8 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // `src` (séquelles) ne sont pas suspendables : rien ne les nomme.
   // (#1695) Une fenêtre de Détermination NOMME l'État qu'elle écarte (LDB 17 l.61, « Retirez un État ») :
   // le mod interrogé porte son id quand c'est une op `condition`, et lui seul tombe.
-  return out.filter((m) => !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
+  const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
+  return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
 }
 
 /** Ops PASSIVES de type `op` collectées (kind aplati), filtrées par mode de combinaison quand il importe :
@@ -1212,9 +1246,11 @@ function pmods<K extends OpPassive['op']>(c: Combatant, op: K, additive: boolean
   return pmodsFull(c, op, additive, cat).map((m) => m.op as Extract<OpPassive, { op: K }>);
 }
 
-/** Le Mouvement est-il réduit de moitié (séquelle de jambe ou autre source `moveScale`) ? Lu par `effectiveMovement`. */
-export function traumaMovementHalved(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return pmods(c, 'moveScale', undefined, cat).length > 0;
+/** Les fractions du Mouvement de `c` que ses `moveScale` écrivent, sans cumul : la pire qui réduit, la meilleure qui augmente,
+ *  1 sans elle. LDB 46 l.119 ; LDB 18 l.220, l.285 ; Lustria 53 l.116 */
+export function echelleDeMouvement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { reduit: number; augmente: number } {
+  const fractions = pmods(c, 'moveScale', undefined, cat).map((o) => o.num / o.den);
+  return { reduit: Math.min(1, ...fractions), augmente: Math.max(1, ...fractions) };
 }
 
 
@@ -1251,16 +1287,16 @@ export function passiveMoveMod(c: Combatant, cat: Catalogue = catalogueDuProcess
   return pmods(c, 'moveMod', undefined, cat).reduce((s, o) => s + o.mod, 0);
 }
 
-/** Σ des `skillMod` ADDITIFS (mutation/qualité/port d'armure, kind `intrinseque`) s'appliquant au Test `skill`
- *  (`refCouvre` : la Spécialisation que le modificateur nomme). Lu par `testValue` ; distinct des pénalités de séquelles
+/** Σ des `skillMod` ADDITIFS (mutation/qualité/port d'armure, kind `intrinseque`) dont la Compétence couvre celle du
+ *  Test `skill` (`refCouvre`). Lu par `testValue` ; distinct des pénalités de séquelles
  *  (`traumaSkillPenalty`). */
-export function passiveSkillParts(c: Combatant, skill: RefDesignee | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+export function passiveSkillParts(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   if (!skill) return [];
   return pmodsFull(c, 'skillMod', true, cat).filter((m) => refCouvre((m.op as Extract<GameOp, { op: 'skillMod' }>).skill, skill));
 }
 
 /** Σ de `passiveSkillParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
-export function passiveSkillSum(c: Combatant, skill: RefDesignee | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+export function passiveSkillSum(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return passiveSkillParts(c, skill, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, 0);
 }
 
@@ -1280,20 +1316,15 @@ export function passiveTestMod(c: Combatant, charKey: CharKey, ctx: PorteeDuTest
 
 /** Les `testMod` GLOBAUX (sans `characteristic`) portés par les MALADIES actives (kind `maladie`), UN PAR
  *  symptôme émetteur — pénalité « −N à TOUS les Tests » (Crampes abdominales −20, MSRC 16 l.152) —, et par le corps ou
- *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.753). NON
+ *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.753), leur portée au Test restant à
+ *  juger (`etatScopeApplies`, conditions.ts). NON
  *  exprimable en `charMod` (qui fausserait les stats DÉRIVÉES — SB/BE/Mouvement/PB max). Additive et
  *  CUMULATIVE avec les États (LDB 16 l.13).
- *  SOURCE UNIQUE de la Σ (`passiveGlobalTestMod`) ET des lignes NOMMÉES du détail de jet
- *  (`combatTestPenaltyParts`, conditions.ts) : le `src` de chaque `PassiveMod` porte le symptôme. */
+ *  Lue par les lignes NOMMÉES du détail de jet (`globalTestLines`, conditions.ts) : le `src` de chaque `PassiveMod`
+ *  porte le symptôme. */
 export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   return passiveMods(c, cat)
     .filter((m) => (m.kind === 'maladie' || m.kind === 'intrinseque') && m.op.op === 'testMod' && !m.op.unite && m.op.characteristic == null);
-}
-
-/** Σ de `passiveGlobalTestParts`. Consommée par `testStatePenalty`/`combatTestPenalty` (conditions.ts),
- *  à côté des `testMod` GLOBAUX des effets actifs (modificateur de Sort). */
-export function passiveGlobalTestMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return passiveGlobalTestParts(c, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'testMod' }>).amount, 0);
 }
 
 /**

@@ -135,6 +135,9 @@ describe('Le choix se fait au lancer, une fois', () => {
 });
 
 describe('Le choix se fait par cible', () => {
+  // ISS 08 l.19
+  const BESTIAL = { traits: [{ id: 'bestial' }] } as Partial<Combatant>;
+
   it('Destruction de Démon Mineur : la Caractéristique retenue, au lanceur', () => {
     const { jouer, choisir, qui } = auCombat({ traits: [{ id: 'demoniaque' }], characteristics: { 'force-mentale': 20 } } as Partial<Combatant>);
     const avant = effectiveChar(qui('l'), 'agilite', CAT);
@@ -143,16 +146,16 @@ describe('Le choix se fait par cible', () => {
     expect(effectiveChar(qui('l'), 'agilite', CAT)).toBe(avant + 10);
   });
 
-  it('Transformation de Kadon : l’une des neuf bêtes citées', () => {
+  it('Transformation de Kadon : l’une des bêtes citées pour le lanceur', () => {
     const { jouer, choisir, etape, qui } = auCombat();
     jouer('transformation-de-kadon', 'l');
-    expect(etape()?.options).toHaveLength(9);
-    choisir('manticore');
-    expect(effectiveChar(qui('l'), 'force', CAT)).toBe(entreeDe('creatures', 'manticore', CAT)!.char.force);
+    expect(etape()?.options).toHaveLength(5);
+    choisir('griffon');
+    expect(effectiveChar(qui('l'), 'force', CAT)).toBe(entreeDe('creatures', 'griffon', CAT)!.char.force);
   });
 
   it.each([['rapide', 'rapide'], ['peur', 'peur']])('Allié de Wyssan : le Trait %s', (cle, trait) => {
-    const { jouer, choisir, etape, qui } = auCombat();
+    const { jouer, choisir, etape, qui } = auCombat(BESTIAL);
     jouer('allie-de-wyssan', 'c');
     expect(etape()?.options).toHaveLength(11);
     choisir(cle);
@@ -160,7 +163,7 @@ describe('Le choix se fait par cible', () => {
   });
 
   it('Allié de Wyssan : Morsure au Bonus de Force de la cible, +1', () => {
-    const { jouer, choisir, qui } = auCombat();
+    const { jouer, choisir, qui } = auCombat(BESTIAL);
     jouer('allie-de-wyssan', 'c');
     choisir('morsure');
     expect(qui('c').activeEffects?.flatMap((e) => e.naturalWeapon?.damage ?? [])).toEqual([expect.objectContaining({ plusBF: true, flat: 1 })]);
@@ -170,16 +173,6 @@ describe('Le choix se fait par cible', () => {
     const { jouer, etape } = auCombat();
     jouer('riche-pauvre-mendiant-voleur', 'c');
     expect(etape()?.options?.map((o) => o.key)).toEqual(['bourse-vide', 'bourse-pleine', 'tenue-pauvre', 'tenue-riche', 'objet-cache']);
-  });
-
-  it('Arme enchantée : à +3 DR, un Atout d’arme de plus ; sous +3 DR, aucune question', () => {
-    const { jouer, choisir, etape, qui } = auCombat(armer());
-    jouer('arme-enchantee', 'c', undefined, 2);
-    expect(etape()).toBeUndefined();
-    jouer('arme-enchantee', 'c', undefined, 3);
-    expect(etape()?.options?.map((o) => o.key)).not.toContain('defaut/lente');
-    choisir('atout/percutante');
-    expect(qui('c').weapons?.[0].qualities?.map((q) => q.id)).toEqual(expect.arrayContaining(['incassable', 'percutante']));
   });
 });
 
@@ -230,6 +223,9 @@ describe('La grammaire et l’IA', () => {
     expect(refus(effetsDeSortSchema, choix({ id: 'a', label: 'A', parmi: FORMES, flow: MORPHE }))).toEqual([]);
     expect(refus(effetsDeSortSchema, MORPHE)).toHaveLength(1);
     expect(refus(effetsDeSortSchema, effet({ op: 'grantTalent', talent: { id: 'sans-peur', choix: true } }))).toHaveLength(1);
+    const siTalent = { kind: 'si', condition: { kind: 'has', who: 'caster', what: 'talent', ref: { id: 'bon-marcheur', choix: true } }, alors: effet({ op: 'moveMod', mod: 1 }) };
+    expect(refus(effetsDeSortSchema, siTalent)).toHaveLength(1);
+    expect(refus(effetsDeSortSchema, choix({ id: 'a', label: 'A', parmi: { de: 'specialisations', talent: { id: 'bon-marcheur' } }, flow: siTalent }))).toEqual([]);
   });
 
   it('un prix a un montant, des objets, ou les deux', () => {

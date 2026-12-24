@@ -33,16 +33,16 @@ const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' };
 const RETICENT = 'Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.';
 const opsSur = (on, ops) => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
 const narratif = (text) => ({ op: 'narrative', text });
-const OPPOSITION_GARDEE = { kind: 'resist', characteristic: 'force-mentale', garde: ADVERSAIRE };
+const OPPOSITION_GARDEE = { characteristic: 'force-mentale', garde: ADVERSAIRE };
 
 const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, formule: 100, de: 'option' } }];
 const charmeDe = (mod) => opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod, durationHours: { bonusOf: 'force-mentale' } }]);
 
-/** Les bêtes citées, par id. VDM 11 l.461-462 */
-const BETES_DE_KADON = {
-  demigriffon: 'Demigriffon', dragon: 'Dragon', hyppogriffe: 'Hippogriffe', 'grand-aigle': 'Grand aigle', griffon: 'Griffon',
-  manticore: 'Manticore', hydre: 'Hydre', jabberslythe: 'Jabberslythe', vouivre: 'Vouivre',
-};
+/** Les bêtes citées, par id, selon le lanceur. VDM 11 l.461-462 */
+const BETES_D_AMBRE = { demigriffon: 'Demigriffon', dragon: 'Dragon', hyppogriffe: 'Hippogriffe', 'grand-aigle': 'Grand aigle', griffon: 'Griffon' };
+const BETES_DU_CHAOS = { manticore: 'Manticore', hydre: 'Hydre', jabberslythe: 'Jabberslythe', vouivre: 'Vouivre' };
+const formeParmi = (betes) => ({ kind: 'choix', invite: 'En quelle bête monstrueuse ?', options: Object.entries(betes)
+  .map(([id, label]) => ({ id, label, flow: opsSur('target', [{ op: 'polymorph', creature: { id } }]) })) });
 
 /** Champs que la migration réécrit, par Sort : la forme d'APRÈS. Tout autre champ reste tel quel. */
 const APRES = {
@@ -67,7 +67,7 @@ const APRES = {
       { op: 'ap', amount: 4 },
       { op: 'moveScale', num: 1, den: 2 },
       { op: 'noBreath' },
-      { op: 'muet' },
+      { op: 'sansVoix' },
     ])] },
   },
   'charme-changeant': {
@@ -78,19 +78,21 @@ const APRES = {
       options: [
         { id: 'charme', label: 'Augmenter son charme (+10 de Sociabilité)', flow: charmeDe(10) },
         { id: 'laideur', label: 'Réduire son charme (−10 de Sociabilité)', flow: charmeDe(-10) },
-        { id: 'mort', label: 'Elle semble être morte', flow: opsSur('target', [narratif('Charme changeant : La cible semble être morte, même avec un examen minutieux. Ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler.'), { op: 'muet' }]) },
+        { id: 'mort', label: 'Elle semble être morte', flow: opsSur('target', [narratif('Charme changeant : La cible semble être morte, même avec un examen minutieux. Ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler.'), { op: 'sansVoix' }]) },
         { id: 'meconnaissable', label: 'Elle devient méconnaissable', flow: opsSur('target', [narratif('Charme changeant : La cible devient méconnaissable pour les personnes qui la connaissaient. Si elle souhaite qu\'on la reconnaisse, les personnages ciblés peuvent lancer des Tests de **Force Mentale**.')]) },
       ],
     }] },
   },
   'transformation-de-kadon': {
-    maison: `${RETICENT} Type de la bête déterminé par le MJ : le lanceur choisit parmi les neuf que le livre cite.`,
+    maison: `${RETICENT} Type de la bête déterminé par le MJ : le lanceur choisit parmi celles que le livre cite pour lui, homme-bête, sorcier dissident et Chaos d’un côté, tout autre lanceur de l’autre.`,
     opposed: OPPOSITION_GARDEE,
-    effects: { kind: 'sequence', etapes: [{ kind: 'choix', invite: 'En quelle bête monstrueuse ?', options: Object.entries(BETES_DE_KADON)
-      .map(([id, label]) => ({ id, label, flow: opsSur('target', [{ op: 'polymorph', creature: { id } }]) })) }, opsSur('target', [
+    effects: { kind: 'sequence', etapes: [{
+      kind: 'si', condition: { kind: 'any', of: ['homme-bete', 'sorciers-dissidents', 'chaos'].map((id) => ({ kind: 'has', who: 'caster', what: 'group', ref: { id } })) },
+      alors: formeParmi(BETES_DU_CHAOS), sinon: formeParmi(BETES_D_AMBRE),
+    }, opsSur('target', [
       { op: 'castPenalty', skill: { id: 'langue' }, blocked: true },
-      narratif('Transformation de Kadon : Vous conservez vos scores d\'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre. Tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre. Lors de votre Test d\'Incantation, pour chaque +4 DR ou plus, vous pouvez :'),
-      narratif('Transformation de Kadon : Choisir 1 Trait de créature optionnel ;'),
+      narratif('Transformation de Kadon : Vous conservez vos scores d\'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre.'),
+      narratif('Transformation de Kadon : tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre.'),
     ])] },
   },
   'ailes-grises': {

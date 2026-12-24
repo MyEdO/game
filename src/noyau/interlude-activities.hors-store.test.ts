@@ -6,26 +6,17 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade, poseSurDeNonTombe, TESTE_DE_TEST } from './cascade.testkit';
+import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { makeRNG } from '../engine/dice';
 import { toBrass, fromBrass, priceToMoney, PA_PER_CO } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
-import { findTrappingById, findSpellById } from '../data';
-import { withCastTestDRMods } from '../engine/magic';
-import { seedBattleRng } from './battleRng';
-import type { PendingActivity } from './interludeFlow';
-import { openRitualFocus } from './interludeFlow';
-import { preJetDActivite } from './verdictsDInterlude';
-import { activityById } from '../engine/activities';
-import { evaluateTest, cibleDuTest } from '../engine/tests';
-import { modificateurDeDifficulte } from '../engine/types';
+import { findTrappingById } from '../data';
 import { setDesFixes } from '../engine/fixedDie';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
-import { pratiquer } from './interlude.testkit';
+import { outiller, pratiquer } from './interlude.testkit';
 import { depenserDesActivites, jouerLOpDIntermede } from './opsDIntermede';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { entreeDeCompte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -105,6 +96,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     // Activité […] vous permet d'effectuer un lancer pour votre Test étendu ».
     const h = hero();
     h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 });
+    outiller(h);
     const itl0 = banc.getState().interlude!;
     itl0.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl0, modificateurs: undefined } });
@@ -130,99 +122,6 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(after.left).toBe(2);
     const made = hero().items?.find((i) => i.label === 'Dague' && (i.qualities ?? []).some((q) => q.id === 'solide'));
     expect(made).toBeTruthy();
-  });
-
-  it('Rituel : `openRitualFocus` engage puis `appliquerLaFocalisation` cumule le DR jusqu’au NI réduit de moitié, puis clôt (VDM 02 l.777) — Activité `blocked` au catalogue (#879), mécanisme exercé DIRECTEMENT (openRitualFocus + jetLancer@activite/jetValider@activite, hors de la porte fermée au joueur)', () => {
-    const h = hero();
-    h.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 10 });
-    h.spells = ['graver-une-pierre-d-ogham']; // NI 50, aucun Domaine requis (`domains: []`)
-    const itl = banc.getState().interlude!;
-    itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
-    banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    const r = openRitualFocus(banc.getState, banc.setState, h, 'graver-une-pierre-d-ogham');
-    // Pré-jet du Rituel engagé : la voie de Focalisation que le geste poserait.
-    const focus = () => preJetDActivite(banc.getState(), h.id, activityById('accomplir-un-rituel')!)!;
-    expect(r).toBeDefined();
-    expect(r!.drTarget).toBe(25); // NI 50 réduit de moitié (arrondi sup.) en Activité
-    expect(r!.drBefore).toBe(0);
-    expect(hero().ritual).toEqual({ spellId: 'graver-une-pierre-d-ogham', drDone: 0, drTarget: 25 });
-    // `pendingActivity` reconstitué à la main (assemblage d'`openCatalogActivity`) : l'Activité est
-    // `blocked` au catalogue, le choix `interlude.activite` refuse.
-    banc.setState({
-      pendingActivity: {
-        teste: TESTE_DE_TEST, heroId: h.id, kind: 'catalog', activityId: 'accomplir-un-rituel',
-        skillLabel: 'Focalisation', skillValue: focus().value, difficulty: focus().difficulty, ligne: focus().ligne,
-        roll: null, target: 0, sl: 0, success: false,
-        ...r!, label: `Accomplir un Rituel — ${r!.label}`,
-      } as PendingActivity,
-    });
-    // Seed choisi pour que le PROCHAIN jet (`battleRng()`, consommé une fois par le Round) soit
-    // un échec net (marge ≥ 15) — preuve indépendante de l'aléa par défaut du fichier (seed 13).
-    const effTarget = focus().value + modificateurDeDifficulte('intermediaire', '4e');
-    let seed = 1;
-    while (makeRNG(seed).int(1, 100) - effTarget < 15) seed++;
-    seedBattleRng(seed);
-    banc.getState().jetLancer('activite'); // le jet réel (`lireDeDActivite`, rollFlowSpecs.ts)
-    const pa = banc.getState().pendingActivity!;
-    expect(pa.success).toBe(false);
-    // Un Round raté d'un Test étendu cumule son DR NÉGATIF (LDB 12 l.174) : le Rituel l'emporte au cumul.
-    const generic = evaluateTest(pa.roll!, cibleDuTest(effTarget));
-    expect(generic.sl).toBeLessThan(0);
-    // Le DR du Round est celui du Test, ses modificateurs propres compris (`withCastTestDRMods`). LDB 46 l.150
-    expect(pa.sl).toBe(withCastTestDRMods(hero(), 'focalisation', generic, { spell: findSpellById('graver-une-pierre-d-ogham')!, env: {} }).sl);
-    // Round partiel : force 10 DR (déterminisme du cumul testé côté moteur, comme l'Artisanat ci-dessus).
-    // ⚠ 10 puis 20 DR forcés ci-dessous EXERCENT le cumul (`extendedTestStep`) — ce ne sont PAS des DR
-    // représentatifs d'un Round réel (~1,39 DR de moyenne) : cette trajectoire de
-    // 2 Rounds n'est pas jouable en l'état (#879).
-    banc.setState({ pendingActivity: { ...pa, sl: drFixe(10), success: verdictFixe(true) } });
-    banc.getState().jetValider('activite');
-    expect(hero().ritual).toEqual({ spellId: 'graver-une-pierre-d-ogham', drDone: 10, drTarget: 25 });
-    expect(st().left).toBe(2);
-    // 2e Round, sans re-préciser `spellId` : reprend le Rituel engagé (`h.ritual`), achève (10+20 ≥ 25).
-    const r2 = openRitualFocus(banc.getState, banc.setState, h, undefined);
-    expect(r2).toBeDefined();
-    expect(r2!.drBefore).toBe(10);
-    banc.setState({
-      pendingActivity: {
-        teste: TESTE_DE_TEST, heroId: h.id, kind: 'catalog', activityId: 'accomplir-un-rituel',
-        skillLabel: 'Focalisation', skillValue: focus().value, difficulty: focus().difficulty, ligne: focus().ligne,
-        roll: null, target: 0, sl: 0, success: false,
-        ...r2!, label: `Accomplir un Rituel — ${r2!.label}`,
-      } as PendingActivity,
-    });
-    banc.getState().jetLancer('activite');
-    banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, sl: drFixe(20), success: verdictFixe(true) } });
-    banc.getState().jetValider('activite');
-    expect(hero().ritual).toBeUndefined();
-    expect(st().left).toBe(1);
-    const rituel = { sorte: 'etendu', test: 'rituel', porteur: nomDe(h), objet: findSpellById('graver-une-pierre-d-ogham')!.label, cible: 25 };
-    expect(banc.getState().journal.filter((e) => e.sorte === 'etendu'), 'chaque Round dit son cumul, l’achèvement compris (VDM 02 l.777)').toEqual([{ ...rituel, cumul: 10 }, { ...rituel, cumul: 30 }]);
-  });
-
-  it('Rituel au NI FORMULE (`cn: null`, #879 volet 2) : `openRitualFocus` refuse, non engageable en Activité', () => {
-    const h = hero();
-    h.spells = ['les-faux-croisees'];
-    const itl = banc.getState().interlude!;
-    itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
-    banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    const r = openRitualFocus(banc.getState, banc.setState, h, 'les-faux-croisees');
-    expect(r).toBeUndefined();
-    expect(banc.getState().refus?.raison).toEqual({ motif: 'rituelNoFormula', sort: { id: 'les-faux-croisees' } });
-    expect(st().left).toBe(3); // refus AVANT le jet — aucun créneau consommé
-    expect(hero().ritual).toBeUndefined();
-  });
-
-  it('Rituel : Activité `blocked` au catalogue (#879) — fermée au joueur, le choix de l’Activité la refuse', () => {
-    const h = hero();
-    h.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 10 });
-    h.spells = ['graver-une-pierre-d-ogham'];
-    const itl = banc.getState().interlude!;
-    itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
-    banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    pratiquer(banc.getState, h.id, 'accomplir-un-rituel', { spellId: 'graver-une-pierre-d-ogham' });
-    expect(banc.getState().pendingActivity).toBeNull();
-    expect(st().left).toBe(3); // porte fermée AVANT tout jet — aucun créneau consommé
-    expect(hero().ritual).toBeUndefined();
   });
 
   it('Banque : invest interdit à l’échelon Bronze ; la planque débite et consomme l’Activité', () => {
@@ -300,7 +199,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.getState().jetValider('activite');
     expect(hero().xp).toBe(200);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(moneyBefore - 5 * 12); // tuteur payé MÊME sur échec
-    expect(st().learnFails?.['chanceux']).toBe(1); // clé = id stable
+    expect(hero().echecsDApprentissage?.['chanceux']).toBe(1); // clé = id stable
     expect(banc.getState().journal.filter((e) => e.sorte === 'compte')).toEqual([
       entreeDeCompte({ flux: 'interlude', quoi: 'apprentissageRate', par: { id: h.id, nom: nomDe(h) }, talent: { id: 'chanceux' }, bonus: 10 }),
     ]);
@@ -430,7 +329,7 @@ describe('Activités d’interlude (LDB 23)', () => {
   });
 
   // Correction coordinateur (6) : « un jet = une modale » vaut HORS combat — le FM de palier 2 d'un héros
-  // s'ouvre en MODALE de jet scène (pendingTest), jamais inline. Ré-entrance tamponnée (noOwnTestFailed).
+  // s'ouvre en MODALE de jet scène (pendingTest), jamais inline. Ré-entrance tamponnée (issueTue).
   it('Crampes DR ≤ −4 : le sous-Test de FM (palier 2) d’un HÉROS ouvre une MODALE de jet, pas un jet inline', () => {
     const h = hero();
     h.characteristics['force-mentale'] = 40;
@@ -445,7 +344,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const pt = banc.getState().pendingTest;
     expect(pt).toBeTruthy(); // le FM s'ouvre en MODALE (openSkillTest), pas résolu inline
     expect(pt!.sujet?.skill?.id ?? pt!.sujet?.characteristic).toBe('force-mentale');
-    expect(pt!.noOwnTestFailed).toBe(true); // garde de ré-entrance portée par la modale
+    expect(pt!.issueTue).toBe(true); // garde de ré-entrance portée par la modale
     const h2 = banc.getState().party.find((c) => c.id === h.id)!;
     expect(h2.conditions.some((c) => c.id === 'sonne')).toBe(true); // palier 1 (Sonné) inline
     expect(h2.conditions.some((c) => c.id === 'a-terre')).toBe(false); // palier 2 DIFFÉRÉ en modale (pas encore résolu)
@@ -488,7 +387,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     get().jetValider('cascade');
 
     const crampes = etape();
-    expect(crampes).toMatchObject({ kind: 'testDeclenche', rollLabel: 'Force Mentale', meta: { noOwnTestFailed: true } });
+    expect(crampes).toMatchObject({ kind: 'testDeclenche', rollLabel: 'Force Mentale', meta: { issueTue: true } });
     get().jetLancer('cascade', crampes.id);
     get().jetImposerLeResultat('cascade', 1, crampes.id);
     get().jetValider('cascade');

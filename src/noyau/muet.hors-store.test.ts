@@ -1,5 +1,5 @@
 /**
- * QUI NE PEUT PAS PARLER (`muetPar`) ne lance, ne contre ni ne dissipe, et focalise. LDB 46 l.117, l.156, l.160 ;
+ * QUI NE PEUT PAS PARLER (`sansVoix`) ne lance, ne contre ni ne dissipe, et focalise. LDB 46 l.117, l.156, l.160 ;
  * LDB 40 l.17 ; LDB 48 l.25 ; LDB 18 l.344-346 ; MDG 07 l.250 ; ADE3 56 l.137 ; VDM 11 l.268-280
  */
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -9,7 +9,8 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { COND, projeterLesEtats, tickDurations } from '../engine/conditions';
 import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { castBlockedBy, muetPar } from '../engine/magic';
+import { castBlockedBy } from '../engine/magic';
+import { sansVoix } from '../engine/voix';
 import { dispellableSpellsOn, dissipateSpell } from '../engine/dispel';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
@@ -52,7 +53,7 @@ function pouvoirs(a: Combatant) {
 }
 const libre = { lancer: null, contre: true, offre: true, refusDeDissiper: null, focaliser: null };
 const muet = (par: string) => {
-  const refus = { motif: 'muet', qui: 'a', par };
+  const refus = { motif: 'incantationBloquee', qui: 'a', par };
   return { lancer: refus, contre: false, offre: false, refusDeDissiper: refus, focaliser: null };
 };
 
@@ -62,10 +63,10 @@ const opsDe = (n: unknown): GameOp[] => (Array.isArray(n) ? n.flatMap(opsDe)
 describe('la privation de parole', () => {
   it('un lanceur qui parle peut tout', () => expect(pouvoirs(enCombat({}))).toEqual(libre));
 
-  /** MUTATIONS : `muetPar` rend null (`magic.ts`) ; `!muetPar` retiré de `tenteLeContreSort` (`combatFlow.ts`), de
+  /** MUTATIONS : `sansVoix` rend null (`voix.ts`) ; `castBlockedBy(…, 'dissipation')` retiré de `tenteLeContreSort` (`combatFlow.ts`), de
    *  `sortsDissipables` (`actionRegistry.ts`), et son refus de `dissiperLeSort` (`combatSlice.ts`) — rouge à chacune. */
-  it('l’op `muet` : ni Incantation, ni Contre-sort, ni dissipation, mais la Focalisation', () => {
-    expect(pouvoirs(enCombat({ activeEffects: [effet({ passive: [{ op: 'muet' }] as never })] }))).toEqual(muet('Effet témoin'));
+  it('l’op `sansVoix` : ni Incantation, ni Contre-sort, ni dissipation, mais la Focalisation', () => {
+    expect(pouvoirs(enCombat({ activeEffects: [effet({ passive: [{ op: 'sansVoix' }] as never })] }))).toEqual(muet('Effet témoin'));
   });
 
   it('la suffocation rend muet, sauf qui n’a pas besoin de respirer', () => {
@@ -109,16 +110,16 @@ describe('la privation de parole', () => {
 
   it('de la Bête indomptée, Sort instantané, elle dure jusqu’à la dissipation (VDM 11 l.280)', () => {
     const c = lanceur('a', 'heros');
-    applyOps(c, opsDe(entreeDe('spells', 'bete-indomptee', cat())?.effects).filter((o) => o.op === 'muet'), { rng: desDuTest, idNeuf: idsDeTest, auteurId: 'e', now: 0, catalogue: cat(), label: 'Malédiction témoin', sourceSpell: { spellId: SORT.id, casterId: 'e', label: 'Malédiction témoin', ni: 2 } } as never);
-    expect([c.activeEffects?.[0].duration, muetPar(c, cat()), dispellableSpellsOn([c]).map((d) => d.spellId)]).toEqual([{ scale: 'permanent' }, 'Malédiction témoin', [SORT.id]]);
+    applyOps(c, opsDe(entreeDe('spells', 'bete-indomptee', cat())?.effects).filter((o) => o.op === 'sansVoix'), { rng: desDuTest, idNeuf: idsDeTest, auteurId: 'e', now: 0, catalogue: cat(), label: 'Malédiction témoin', sourceSpell: { spellId: SORT.id, casterId: 'e', label: 'Malédiction témoin', ni: 2 } } as never);
+    expect([c.activeEffects?.[0].duration, sansVoix(c, cat()), dispellableSpellsOn([c], [], () => undefined).map((d) => d.spellId)]).toEqual([{ scale: 'permanent' }, 'Malédiction témoin', [SORT.id]]);
     dissipateSpell([c], SORT.id, 'e', [] as never, cat());
-    expect(muetPar(c, cat())).toBeNull();
+    expect(sansVoix(c, cat())).toBeNull();
   });
 });
 
 describe('ce qui prive de parole dans la donnée', () => {
   it('chacun des Sorts dont la prose prive de parole le porte', () => {
-    const portent = collectionDuCatalogue('spells', cat()).filter((s) => opsDe(s.effects as Flow).some((o) => o.op === 'muet' || o.op === 'suffocate')).map((s) => s.id);
+    const portent = collectionDuCatalogue('spells', cat()).filter((s) => opsDe(s.effects as Flow).some((o) => o.op === 'sansVoix' || o.op === 'suffocate')).map((s) => s.id);
     expect(portent).toEqual(expect.arrayContaining(['forme-bestiale', 'langue-bestiale', 'incarnation-de-wyssan', 'chair-de-pierre', 'charme-changeant', 'ombres-etrangleuses', 'bete-indomptee']));
   });
 
@@ -128,12 +129,12 @@ describe('ce qui prive de parole dans la donnée', () => {
   });
 
   it('la langue amputée ; l’effet temporisé, à son terme, rend la parole', () => {
-    expect(muetPar(lanceur('a', 'heros', { traumas: avecSequelles([], [traumaById('langue-amputee', 'tete', cat())]) }), cat())).toBe('Langue amputée');
+    expect(sansVoix(lanceur('a', 'heros', { traumas: avecSequelles([], [traumaById('langue-amputee', 'tete', cat())]) }), cat())).toBe('Langue amputée');
     const c = lanceur('a', 'heros');
-    applyOps(c, [{ op: 'muet', durationRounds: 3 } as GameOp], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: cat(), label: 'Propos témoins' } as never);
-    expect([c.activeEffects?.[0].duration, muetPar(c, cat()) !== null]).toEqual([{ scale: 'rounds', left: 3 }, true]);
+    applyOps(c, [{ op: 'sansVoix', durationRounds: 3 } as GameOp], { rng: desDuTest, idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: cat(), label: 'Propos témoins' } as never);
+    expect([c.activeEffects?.[0].duration, sansVoix(c, cat()) !== null]).toEqual([{ scale: 'rounds', left: 3 }, true]);
     c.activeEffects = [];
     projeterLesEtats(c, [{ id: COND.enFlammes, value: 1 }]);
-    expect(muetPar(c, cat())).toBeNull();
+    expect(sansVoix(c, cat())).toBeNull();
   });
 });

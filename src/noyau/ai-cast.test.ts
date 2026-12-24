@@ -132,6 +132,12 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
       if (a.kind === 'incantationDeZone') expect([a.center.x, Math.sign(a.center.y - 5)]).toEqual([5, 1]);
     });
 
+    it('un lanceur Grand presque mort ne se croit pas sur sa propre ligne (LDB 47 l.28)', () => {
+      const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [], size: 'grande', wounds: { ...blessuresDeBase(60), current: 1 } });
+      const a = chooseEnemyAction(input(e, [mk('h1', 'heros', { x: 5, y: 7 }), mk('h2', 'heros', { x: 5, y: 8 })], { spells: [ligne] }));
+      expect(a).toMatchObject({ kind: 'incantationDeZone', spell: 'ligne' });
+    });
+
     it('héros hors de la longueur : aucune visée candidate', () => {
       const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
       const a = chooseEnemyAction(input(e, [mk('h1', 'heros', { x: 5, y: 10 }), mk('h2', 'heros', { x: 5, y: 11 })], { spells: [ligne] }));
@@ -361,7 +367,7 @@ describe('aiOvercastPlan — Bénédictions, Miracles et sorts non Projectile', 
     const choc = findSpellById('choc')!; // Contact, Cible 1, État Sonné
     const lanceur = pretre();
     const pool = [lanceur, pose('e1', 'ennemi', 1), pose('e2', 'ennemi', 1, 1), pose('a1', 'heros', 0, 1)];
-    expect(overcastTargetCandidates(null, pool, lanceur, 'e1', choc, 'arcane', 0).map((c) => c.id)).toEqual(['e2']);
+    expect(overcastTargetCandidates(null, pool, lanceur, 'e1', choc, 0).map((c) => c.id)).toEqual(['e2']);
     expect(aiOvercastPlan(null, lanceur, { targetId: 'e1' }, choc, jet(2), pool).extraTargetIds).toEqual(['e2']);
   });
 });

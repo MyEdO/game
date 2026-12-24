@@ -150,7 +150,7 @@ function queteDeSemaine(s: Etat): [string, string] {
   ];
   const or = vue.gaspille;
   const perte = or ? ' À la clôture, la compagnie perdra ' + formatMoney(or) + '.' : '';
-  const planque = vue.heros.find(({ depot }) => !depot.refus && depot.max >= depot.pas &&
+  const planque = vue.heros.find(({ depot }) => depot && !depot.refus && depot.max >= depot.pas &&
     depot.genres.some((g) => g.valeur === 'planque' && !g.refus));
   const actif = vue.heros.find((h) => h.restantes && h.pratiquer);
   if (actif?.pratiquer) return [

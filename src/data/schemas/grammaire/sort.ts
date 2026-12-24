@@ -8,10 +8,20 @@ import { enumNomme, formuleSansTirageSchema, maisonSchema, spellDurationSchema }
 import { conditionSchema, executeesDe, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
-import { ref } from './ref';
+import { ref, refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 import { choixDuLancement } from '../../../engine/spellRange';
-import { attendUnArgument, carriedFlows, isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
+import {
+  attendUnArgument,
+  carriedFlows,
+  conditionAttendUnArgument,
+  isEffectOp,
+  isFlowNode,
+  opsRetenues,
+  walkConditionLeaves,
+  walkFlow,
+  type Flow,
+} from '../../../engine/flowCore';
 
 /** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
 export const spellRangeSchema = z.discriminatedUnion('kind', [
@@ -61,6 +71,10 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     maison: { label: 'Arbitrage maison' },
   }, { label: 'Zone' }),
   nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),
+  /** VDM 02 l.336 */
+  nommerChamps(z.strictObject({ kind: z.literal('bete'), traits: refs('trait', { min: 1 }), text: z.string() }), {
+    kind: { label: 'Type' }, traits: { label: 'Traits admis' }, text: { label: 'Texte' },
+  }, { label: 'Bête du lanceur' }),
 ]);
 
 /** Le chemin `chemin` d'un nœud des effets `flow`, compté depuis l'option du choix fait au lancement qui le porte. VDM 07 l.465 */
@@ -92,16 +106,18 @@ function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.Refineme
   });
 }
 
-/** Un gabarit d'option (`avecLArgument`) ne se remplit que sous une option à source (`parmi`). */
+/** Un gabarit d'option (`avecLArgument`), d'op ou de Condition, ne se remplit que sous une option à source (`parmi`). */
 function refuserLeGabaritHorsDUneSource(flow: Flow<unknown>, ctx: z.RefinementCtx, chemin: readonly (string | number)[] = []): void {
+  const message = 'une valeur au choix se remplit sous une option « parmi ».';
   walkFlow(flow, (noeud, ici) => {
+    if (conditionAttendUnArgument(noeud)) ctx.addIssue({ code: 'custom', path: [...chemin, ...ici], message });
     if (noeud.kind === 'choix') {
       noeud.options.forEach((o, i) => { if (o.flow && !o.parmi) refuserLeGabaritHorsDUneSource(o.flow, ctx, [...chemin, ...ici, 'options', i, 'flow']); });
       return 'ignorer';
     }
     if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet)) return;
     noeud.effet.ops.forEach((o, i) => {
-      if (attendUnArgument(o)) ctx.addIssue({ code: 'custom', path: [...chemin, ...ici, 'effet', 'ops', i], message: 'une valeur au choix se remplit sous une option « parmi ».' });
+      if (attendUnArgument(o)) ctx.addIssue({ code: 'custom', path: [...chemin, ...ici, 'effet', 'ops', i], message });
     });
   });
 }

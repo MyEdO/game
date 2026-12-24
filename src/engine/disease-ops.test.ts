@@ -9,7 +9,7 @@ import { contractDisease } from './disease';
 import { MINUTES_PER_DAY } from './clock';
 import { stacks, syncDerivedConditions } from './conditions';
 import type { Combatant } from './types';
-import { deFixe, desDuTest } from './dice.testkit';
+import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
 
@@ -54,7 +54,7 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
     ...p,
   }) as Combatant);
 
-const sick = (name: string, days = 5) => contractDisease(name, deFixe(1), { incubation: 0, duration: days }, catalogue)!;
+const sick = (name: string, days = 5) => contractDisease(name, { incubation: 0, duration: days }, catalogue)!;
 
 describe('cureDisease — Amère catharsis (LDB 42)', () => {
   it('purge 1 + ⌊DR/2⌋ maladies (actives d’abord) et rend l’Exténué du malaise', () => {

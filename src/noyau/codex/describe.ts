@@ -13,7 +13,11 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
-import { flowFromEffects, walkFlow, type TriggeredEffect } from '../../engine/flowCore';
+import {
+  walkFlow,
+  type TriggeredEffect,
+  flowFromEffects,
+} from '../../engine/flowCore';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../../engine/spellRangeFormat';
@@ -69,7 +73,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
     case 'test': {
       const sujet = testSkillLabel(f.test, cat) ?? '';
       const oppose = f.test.opposed ? t('codex.tech.oppose', { attaquant: f.test.opposed.attackerLabel ?? f.test.opposed.attacker }) : '';
-      return t(f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
+      return t(f.test.interlocuteur ? 'codex.tech.jetDeLInterlocuteur' : f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
     }
     case 'choix': {
       return t('codex.tech.choix', { invite: f.invite, options: optionsDites(f.options).map((o) => {

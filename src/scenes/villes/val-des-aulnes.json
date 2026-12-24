@@ -11,6 +11,7 @@
    "w": 29,
    "h": 25
   },
+  "deplacement": "libre",
   "terrain": "pave-de-ville",
   "ambiance": "exterieur",
   "northDeg": 0,
@@ -165,12 +166,13 @@
      },
      "ajouts": [
       {
-       "type": "porteCintree",
+       "type": "porteDeFacade",
+       "modele": "cintree",
        "cote": 2,
        "x": 0,
        "z": 0.14,
-       "r": 1,
-       "naissance": 1.95,
+       "largeur": 2,
+       "hauteur": 2.95,
        "couleur": "#c8b698",
        "teinte": "#65442d"
       },
@@ -337,12 +339,13 @@
      },
      "ajouts": [
       {
-       "type": "porteCintree",
+       "type": "porteDeFacade",
+       "modele": "cintree",
        "cote": 1,
        "x": 0,
        "z": 0.14,
-       "r": 0.95,
-       "naissance": 1.9,
+       "largeur": 1.9,
+       "hauteur": 2.85,
        "couleur": "#d8bc8d",
        "teinte": "#63462f"
       }
@@ -612,12 +615,13 @@
      },
      "ajouts": [
       {
-       "type": "porteCintree",
+       "type": "porteDeFacade",
+       "modele": "cintree",
        "cote": 0,
        "x": 0,
        "z": 0.14,
-       "r": 0.9,
-       "naissance": 1.8,
+       "largeur": 1.8,
+       "hauteur": 2.7,
        "couleur": "#c6b8a0",
        "teinte": "#554535"
       }

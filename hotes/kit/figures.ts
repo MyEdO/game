@@ -1,6 +1,6 @@
 /**
  * Les figures du kit (#5220), une image et ses mots : le cartouche, le choix des règles à son bout, la carte illustrée, le rang d'un personnage, la carte
- * de choix, la bourse et la rangée des bourses. Chaînes HTML que dessine `kit.css`.
+ * de choix, la pièce de monnaie, la bourse et la rangée des bourses. Chaînes HTML que dessine `kit.css`.
  */
 import { apercuDe, cadre, medaillon, moinsPlus, plaque, type Apercu, type DessinDIcone, type Reglage } from './kit';
 import { disque } from './marques';
@@ -59,6 +59,9 @@ export interface Carte {
 }
 export const carte = ({ nom: nomme, sous, attrs, portrait = '', corps = '', marque = '', titre = '', bulle = '', apercu, armee = false, fermee = false, choisie = false, hors = false, retrait = false, courte = false, funeste = false }: Carte) =>
   `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} carte${armee ? ' armee' : ''}${choisie ? ' choisie' : ''}${hors ? ' hors' : ''}${retrait ? ' retrait' : ''}${courte ? ' courte' : ''}${funeste ? ' funeste' : ''}${corps ? ' a-corps' : ''}" ${attrs} aria-pressed="${choisie}"${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''}${apercuDe(apercu)} data-primitive="carte"><div>${portrait}<div class="qui"><div class="n gothique">${nomme}</div><div class="c" data-secondaire>${sous}</div>${corps ? `<div class="corps-de-carte">${corps}</div>` : ''}</div>${marque ? `<div class="marque-de-carte">${etiquette({ texte: marque })}</div>` : ''}${bulle}</div></button>`;
+
+/** Une pièce de monnaie : un disque teint de son métal, qui porte `texte` (un nombre, une abréviation). */
+export const monnaie = (metal: 'or' | 'argent' | 'cuivre', texte: string | number) => `<span class="monnaie ${metal}" data-primitive="monnaie">${texte}</span>`;
 
 /** La part d'un héros dans un paiement commun : son nom, sa part, son avoir ; `reglage`, son −/+ si qui regarde la règle. */
 export interface Part { nom: string; part: string; avoir: string; reglage?: Reglage }

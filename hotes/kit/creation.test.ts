@@ -185,16 +185,18 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([...detail.querySelectorAll('.prose')].map((p) => p.textContent)).toEqual(['Créez.', 'Outils.']);
   });
 
-  it('les Compétences de carrière : la spécialisation à trancher s’ouvre avec sa Compétence pressée, chaque valeur en pastille qui se joue, hors de la liste', () => {
-    const musicien = compteur('competence/6', 5, 10, entite('competence/6', 'Musicien (Tambour ou Fifre)', [puce('carac', 'Dex', '26'), puce('test', 'Test', '31'), ligne('note', 'Recrue')]));
-    const trancher = { ...choix('specialite/6', [bouton('specialite/6/0', 'Tambour'), bouton('specialite/6/1', 'Fifre')]), libelle: 'Spécialisation de Musicien' };
-    const z = { ...zones('chars', [compteur('competence/0', 0, 10, entite('competence/0', 'Calme', [puce('carac', 'FM', '30'), puce('test', 'Test', '30')])), musicien, trancher]) };
-    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.career', 'Carrière', { presse: true })] }];
-    expect(place(poser(z, 'competence/0'), 'corps')!.querySelectorAll('[data-id^="specialite/"]').length, 'hors de la liste').toBe(0);
-    const detail = poser(z, 'competence/6').querySelector<HTMLElement>('#detail')!;
-    expect([...detail.querySelectorAll('[data-primitive="rubrique"]')].map((r) => r.textContent)).toContain('Spécialisation de Musicien');
-    expect([...detail.querySelectorAll<HTMLElement>('.pills .etiquette')].map((e) => [e.textContent, e.dataset.id])).toEqual([['Tambour', 'specialite/6/0'], ['Fifre', 'specialite/6/1']]);
-  });
+  for (const type of ['choix', 'liste'] as const) {
+    it(`les Compétences de carrière : la spécialisation à trancher, en ${type}, s’ouvre avec sa Compétence pressée, chaque valeur en pastille qui se joue, hors de la liste`, () => {
+      const musicien = compteur('competence/6', 5, 10, entite('competence/6', 'Musicien (Tambour ou Fifre)', [puce('carac', 'Dex', '26'), puce('test', 'Test', '31'), ligne('note', 'Recrue')]));
+      const trancher = { ...choix('specialite/6', [bouton('specialite/6/0', 'Tambour'), bouton('specialite/6/1', 'Fifre')]), type, libelle: 'Spécialisation de Musicien' };
+      const z = { ...zones('chars', [compteur('competence/0', 0, 10, entite('competence/0', 'Calme', [puce('carac', 'FM', '30'), puce('test', 'Test', '30')])), musicien, trancher]) };
+      z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.career', 'Carrière', { presse: true })] }];
+      expect(place(poser(z, 'competence/0'), 'corps')!.querySelectorAll('[data-id^="specialite/"]').length, 'hors de la liste').toBe(0);
+      const detail = poser(z, 'competence/6').querySelector<HTMLElement>('#detail')!;
+      expect([...detail.querySelectorAll('[data-primitive="rubrique"]')].map((r) => r.textContent)).toContain('Spécialisation de Musicien');
+      expect([...detail.querySelectorAll<HTMLElement>('.pills .etiquette')].map((e) => [e.textContent, e.dataset.id])).toEqual([['Tambour', 'specialite/6/0'], ['Fifre', 'specialite/6/1']]);
+    });
+  }
 
   it('les Talents : les acquis cochés, le choix de la race, les tirés à leur jet (l’état, l’utilisation, la relance), le Talent de carrière ; au détail, le choisi et ses faits', () => {
     const talent = (nom: string, suite: Element[] = []) => entite('talent', nom, [ligne('note', 'Apprentie'), ...suite]);
@@ -335,7 +337,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([detail.querySelector('.objet-pris .cartouche')!.textContent, detail.querySelector('.objet-pris>.chiffres')!.textContent]).toEqual(['Pinceau (brosse)Outils', '4/–']);
   });
 
-  it('l’identité : le sexe en plaques, le tirage du nom et sa ligne écrite au champ du kit, jouée dès qu’elle est écrite, le physique à ses dés ; au détail, le héros, son espèce et son Niveau, ses traits, chaque ligne écrite et l’emblème de sa carrière', () => {
+  it('l’identité : le sexe en plaques, le tirage du nom et sa ligne écrite au champ du kit, jouée dès qu’elle est écrite, le physique à ses dés ; au détail, le héros, son espèce et son Niveau, ses traits, la Motivation à sa liste, chaque ligne écrite et l’emblème de sa carrière', () => {
     const ecrit = (id: string, libelle: string, valeur: string, focus = false): Formulaire => ({ type: 'formulaire', id, libelle, verbe: 'renommer', focus, refus: null,
       champs: [{ type: 'fixe', id: 'axe', nom: 'axe', optionnel: false, valeur: id }, { type: 'saisieTexte', id: 'nom', nom: 'valeur', optionnel: false, ton: 'neutre', libelle, valeur }] });
     const trait = (id: string, nom: string, valeur: string, de: string, n: string): Puce => ({ ...puce(id, nom, valeur), page: entite(id, nom, [puce('de', de, n)]) });
@@ -343,7 +345,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     const z = zones('details', [
       { ...choix('sexe', [bouton('sexe/0', 'Masculin'), bouton('sexe/1', 'Féminin', { presse: true })]), libelle: 'Sexe' },
       bouton('nom', 'Tirer un nom'), ecrit('nomDuHeros', 'Nom', 'Astrid <A>'), trait('age', 'Âge', '23', '1d10+15', '8'), trait('yeux', 'Yeux', 'Marron', '2d10', '16'),
-      ecrit('motivation', 'Motivation', 'Peindre', true),
+      { ...choix('motivation', [bouton('motivation/0', 'Curieux'), bouton('motivation/1', 'Rebelle', { presse: true })]), type: 'liste', libelle: 'Motivation' },
       { ...choix('choixYeux', [couleur('choixYeux/0', 'Bleu', '05–07', true), couleur('choixYeux/1', 'Marron', '15–17')]), libelle: 'Choisir la couleur des yeux' },
       { ...choix('choixSecondeCouleur', [bouton('choixSecondeCouleur/0', 'Une seule couleur', { presse: true }), couleur('choixSecondeCouleur/1', 'Bleu', '05–07')]), libelle: 'Seconde couleur des yeux' },
     ]);
@@ -367,8 +369,8 @@ describe('la création d’un héros au gabarit du kit', () => {
     const detail = page.querySelector<HTMLElement>('#detail')!;
     expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent]).toEqual(['Identité', 'Astrid <A>', 'Humains · Artiste Apprentie']);
     expect([...detail.querySelectorAll('.faits.quatre>.libelle-valeur')].map((f) => f.textContent)).toEqual(['Âge23', 'YeuxMarron']);
-    expect([...detail.querySelectorAll('.ligne-ecrite')].map((l) => [l.className, l.querySelector('.rub')!.textContent, l.querySelector('input')!.value, l.querySelector('.champ')!.className, l.querySelector('.valeur-saisie')!.textContent]))
-      .toEqual([['ligne-ecrite saisi', 'Motivation', 'Peindre', 'champ en-saisie', 'Peindre']]);
+    const motivation = detail.querySelector<HTMLElement>('.ligne-ecrite[data-id="motivation"]')!;
+    expect([motivation.querySelector('.rub')!.textContent, motivation.querySelector('input')!.value, JSON.parse(motivation.querySelector<HTMLElement>('.liste-a-choisir')!.dataset.arbre!).entrees.map((e: { nom: string }) => e.nom)]).toEqual(['Motivation', 'Rebelle', ['Curieux', 'Rebelle']]);
     expect([...detail.querySelector('.signature')!.children].map((e) => e.tagName === 'svg' ? 'svg' : e.className.split(' ')[0])).toEqual(['svg', 'sceau']);
   });
 

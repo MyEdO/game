@@ -3,18 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { dispellableSpellsOn } from '../engine/dispel';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
-import { advanceTurn, applyCast, castCommitZone, castZoneSpell } from './combatFlow';
+import { advanceTurn, applyCast, castCommitZone, castZoneSpell, sortsDissipables } from './combatFlow';
 import { netDuTest } from './contre-sort.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { etatInitialDuJeu, type BattleState } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { emptyScene, type Scene } from './monde/scene';
-import { sortsDesZones, type BattleZone } from './monde/zones';
+import type { BattleZone } from './monde/zones';
 import { lireSave, snapshotSave } from './persistance/save';
 
 const COMETE = 'comete-de-cassandora';
@@ -121,7 +120,7 @@ describe('Comète de Cassandora : l’attente', () => {
     lancer(banc);
     const { skills, spells } = magicien('rival', 'ennemi', 6, 10);
     Object.assign(lu(banc, 'rival'), { skills, spells });
-    const [cible] = dispellableSpellsOn(banc.getState().battle!.combatants, sortsDesZones(zones(banc)));
+    const [cible] = sortsDissipables(banc.getState());
     expect(cible).toMatchObject({ spellId: COMETE, casterId: 'lanceur', carriers: ['lanceur'] });
     banc.setState({ battle: { ...banc.getState().battle!, turn: 1, acted: false } });
     banc.getState().dissiperLeSort('rival', COMETE, 'lanceur');
@@ -207,10 +206,45 @@ describe('Comète de Cassandora : le point se déplace', () => {
     expect(perdu(banc, 'sud')).toBeGreaterThan(10);
   });
 
-  it('sans siège, le lanceur porte le point là où il prend le plus d’ennemis et le moins des siens', () => {
+  /** La Comète lancée sur une scène sans cases (2 m l'unité), son Test au DR `dr` : 4 m par DR, 1 unité de rayon. */
+  function sansCases(dr: number, direction: number | undefined, ...autres: Combatant[]) {
+    const banc = ouvrirLeCombat(...autres);
+    banc.setState({ scene: { ...banc.getState().scene!, deplacement: 'libre' } });
+    lancer(banc);
+    expect(zones(banc)[0].tiles).toEqual([{ x: 12, y: 10, forme: { kind: 'disque', rayon: 1 } }]);
+    finDuRound(banc, 2);
+    avanceJusquAuGenre(banc.getState, 'chuteTest', undefined, 10);
+    avanceEtapeCascade(banc.getState, des(auDR(dr), direction));
+    return banc;
+  }
+
+  it('sur une scène sans cases, il le déplace au mètre, en diagonale à la distance exacte (LDB 15 l.12 ; LDB 48 l.137)', () => {
+    const cote = 1.5 * Math.SQRT1_2; // 3 m, 1,5 unité, vers le NE
+    const banc = sansCases(1, undefined, ennemi('vise', 12, 10), ennemi('au-bout', 12 + cote, 10 - cote), ennemi('au-dela', 12 + 5 * cote, 10 - 5 * cote));
+    avanceEtapeCascade(banc.getState, undefined, vers('NE'));
+    const p = banc.getState().pendingCascade!;
+    expect(p.participants[p.cursor]).toMatchObject({ kind: 'chuteCases', quantity: { min: 1, max: 4, unit: 'm' } });
+    banc.getState().jetRegler('cascade', 'quantite', 3, p.participants[p.cursor].id);
+    avanceEtapeCascade(banc.getState);
+    const { centre } = zones(banc)[0].chute!;
+    expect([centre.x, centre.y]).toEqual([expect.closeTo(12 + cote), expect.closeTo(10 - cote)]);
+    avanceEtapeCascade(banc.getState, undefined, vers('laisser'));
+    expect(perdu(banc, 'au-bout')).toBeGreaterThan(10);
+    expect([perdu(banc, 'vise'), perdu(banc, 'au-dela')]).toEqual([0, 0]);
+  });
+
+  it('sur une scène sans cases, un DR négatif l’emporte de la distance exacte (LDB 15 l.12 ; LDB 14 l.144)', () => {
+    const banc = sansCases(-1, 5, ennemi('vise', 12, 10), ennemi('est', 14, 10));
+    avanceEtapeCascade(banc.getState, des(0, 5));
+    expect(zones(banc)).toHaveLength(0);
+    expect(perdu(banc, 'est')).toBeGreaterThan(10);
+    expect(perdu(banc, 'vise')).toBe(0);
+  });
+
+  it.each([undefined, 'libre' as const])('sans siège, le lanceur porte le point là où il prend le plus d’ennemis et le moins des siens (déplacement : %s)', (deplacement) => {
     const banc = ouvrirLeCombat(magicien('second', 'heros', 12, 14), magicien('troisieme', 'heros', 13, 14), ennemi('sorcier', 20, 10), ennemi('allie', 12, 10));
     Object.assign(lu(banc, 'sorcier'), { characteristics: magicien('m', 'ennemi', 0, 0).characteristics, spells: [COMETE] });
-    banc.setState({ net: { ...banc.getState().net, gmSeat: undefined } });
+    banc.setState({ scene: { ...banc.getState().scene!, ...(deplacement && { deplacement }) }, net: { ...banc.getState().net, gmSeat: undefined } });
     const sort = entreeDe('spells', COMETE, banc.getState().catalogue)!;
     applyCast(banc.getState, banc.setState, lu(banc, 'sorcier'), [], sort, { cast: true, roll: 13, target: 85, sl: 7, niRequired: 0, isCritical: false, isFumble: false } as never, false, undefined,
       { pose: { centre: { x: 12, y: 10 }, cases: [{ x: 12, y: 10 }] } } as never);

@@ -30,19 +30,16 @@ import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
-import { hasActiveFlag } from '../engine/activeFlags';
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { estSoignable, estUneOuverture, ouvertureDuSoin } from './soin';
 import { libelleDuSoin } from './jetsEnVue';
 import { garanti } from '../lib/garanti';
-import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
+import type { DispellableSpell } from '../engine/dispel';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
-import { overcastSourceOf } from '../engine/overcast';
 import { tileKey, type Pt } from './monde/path';
-import { sortsDesZones } from './monde/zones';
-import { sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { distanceDeCombat, distanceDeContact } from './monde/footprint';
 import { targetArc } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
@@ -88,6 +85,7 @@ import {
   etapeDeProtection,
   castZoneSpell,
   castSpell,
+  sortElu,
   spellSightOf,
   firedWeapon,
   armeDeLaGratuite,
@@ -103,6 +101,7 @@ import {
   teleportationEnTete,
   type AttackPreview,
   type AttackPlan,
+  sortsDissipables,
 } from './combatFlow';
 import {
   selectedAttackOption,
@@ -305,9 +304,7 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
 function castAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
   const cat = catalogueDu(s);
-  const sid = s.battle!.selectedSpellId;
-  if (!sid) return { kind: 'none' };
-  const spell = entreeDe('spells', sid, cat);
+  const spell = sortElu(s, active);
   if (!spell) return { kind: 'none' };
   const missile = isMagicMissile(spell);
   // Côté ciblable dérivé de l'EFFET du sort (spellAffinity), non du seul flag Projectile : un sort
@@ -535,13 +532,10 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
   return { kind: 'ok', line: 'solid', title: 'Soigner', skill: libelleDuSoin(ouverture.test, cat, null, ouverture.mode), base: 0, mod: 0, dmg: null };
 }
 
-/** Sorts permanents dissipables PORTÉS par un combattant donné (regroupés par (sort, lanceur) —
- *  `dispellableSpellsOn` les rend déjà groupés, `carriers` dit qui en porte les effets). PUR :
+/** Sorts dissipables (`sortsDissipables`) dont un combattant donné est un support (`carriers`). PUR :
  *  source unique du mode de ciblage ET du panneau-paramètre de la console. */
 export function dispellableOnCarrier(get: Get<Jeu>, carrierId: string): DispellableSpell[] {
-  const battle = get().battle;
-  if (!battle) return [];
-  return dispellableSpellsOn(battle.combatants, sortsDesZones(battle.zones)).filter((d) => d.carriers.includes(carrierId));
+  return !get().battle ? [] : sortsDissipables(get()).filter((d) => d.carriers.includes(carrierId));
 }
 
 /** Mode DISSIPATION (LDB 46 l.158-162) : la cible du clic est le PORTEUR du Sort, jamais un
@@ -560,7 +554,7 @@ function overcastAffordance(get: Get, _active: Combatant, target: Combatant): Ho
   const caster = actorIn(s, pc.casterId);
   const cat = catalogueDu(s);
   const spell = effectiveSpellOf(pc, caster, cat);
-  if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get), cat).some((c) => c.id === target.id)) return { kind: 'none' };
+  if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat).some((c) => c.id === target.id)) return { kind: 'none' };
   return { kind: 'ok', line: 'dashed', title: spell.label, skill: testSkillLabel(incantationArcane(), cat), base: 0, mod: 0, dmg: null };
 }
 
@@ -675,9 +669,9 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
   // LDB 41 l.142 : le Test de la cible bénie précède tout engagement, charge comprise ; son applier `protection` rejoue
   // ce clic, la garde franchie (`wardCleared`).
-  if (!opts?.wardCleared && hasActiveFlag(target, 'attackWardFM')) {
-    const etape = etapeDeProtection(get, active, target, opts?.intentionId ? { intentionId: opts.intentionId } : {});
-    if (etape) ouvrirLEtape(get, set, etape, t('fenetre.protection'));
+  const etape = opts?.wardCleared ? undefined : etapeDeProtection(get, active, target, opts?.intentionId ? { intentionId: opts.intentionId } : {});
+  if (etape) {
+    ouvrirLEtape(get, set, etape, t('fenetre.protection'));
     return;
   }
   // Avantage de la manœuvre dépensé UNE fois, à la frappe (après TOUS les portails — aperçu/monture/Peur/
@@ -685,7 +679,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   const mouvementAvant = get().battle!.movementUsed ?? 0;
   const avantageAvant = elanDe(active);
   if (!acheterUneAttaque(get, active, option.cost.advantage)) return; // AA 11 l.30-38 ; CRB 037 l.21
-  if (option.cost.movement) set({ battle: { ...get().battle!, movementUsed: mountMovement(get().battle!, active, sceneMetresPerTile(get().scene)) } }); // LDB 85 l.314
+  if (option.cost.movement) set({ battle: { ...get().battle!, movementUsed: mountMovement(get().battle!, active, echelleDe(get().scene)) } }); // LDB 85 l.314
   const mouvementPaye = (get().battle!.movementUsed ?? 0) - mouvementAvant;
   const avantagePaye = avantageAvant - elanDe(active);
   const coutPaye = avantagePaye || mouvementPaye ? { advantage: avantagePaye, movement: mouvementPaye } : undefined;
@@ -713,7 +707,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11) : charger À TRAVERS coûte
     journaliserLEscalade(get, active, approachPath);
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
-    set({ battle: { ...get().battle!, movementUsed: mountMovement(battle, active, sceneMetresPerTile(get().scene)), action: null, preview: null } });
+    set({ battle: { ...get().battle!, movementUsed: mountMovement(battle, active, echelleDe(get().scene)), action: null, preview: null } });
     const elanAvantCharge = spendableAdvantage(get().battle, active);
     const repondu = declarerLaCharge(get, set, active, target, plan.adv); // LDB 10 l.500
     const advGained = spendableAdvantage(get().battle, active) - elanAvantCharge;
@@ -748,7 +742,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       // sinon un héros mixte mêlée+distance ne pourrait jamais tirer une cible éloignée (LDB Armes l.297-298).
       const battleNow = get().battle!;
       const w = pickAttackWeapon(get().scene, battleNow, active, target, option.weaponUid);
-      if (w.type === 'melee' && distanceDeContact(get().scene, attackGeomOf(battleNow, active, w), combatGeomOf(battleNow, target), cat) > reachTiles(w, sceneMetresPerTile(get().scene))) {
+      if (w.type === 'melee' && distanceDeContact(get().scene, attackGeomOf(battleNow, active, w), combatGeomOf(battleNow, target), cat) > reachTiles(w, echelleDe(get().scene))) {
         refuserGesteDuSiege(get, set, { motif: 'meleeOutOfRange' }); // aucune arme à distance dispo → mêlée hors de portée
         return;
       }
@@ -779,9 +773,9 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
   if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
-  if (castZoneSpell(get, set, active, battle.selectedSpellId)) return;
+  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.
-  castSpell(get, set, active, target, battle.selectedSpellId);
+  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid);
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -819,7 +813,7 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
 function castCommitTile(get: Get, set: Set, active: Combatant, _pt: Pt): void {
   const battle = get().battle;
   if (battle && battle.action === 'incantation' && battle.selectedSpellId && !battle.acted && !get().pendingCast) {
-    castZoneSpell(get, set, active, battle.selectedSpellId);
+    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid);
   }
 }
 
@@ -891,7 +885,7 @@ const OVERCAST_MODE = {
     const cat = catalogueDu(s);
     const spell = pc && effectiveSpellOf(pc, caster ?? undefined, cat);
     if (!pc || !caster || !spell) return [];
-    return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, overcastSourceOf(spell), pc.overcast?.range ?? 0, spellSightOf(get), cat);
+    return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat);
   },
   commitCombatant: (get, _set, _active, id) => { get().jetRegler('incantation', 'ciblesSupplementaires', ciblesBasculees(get().pendingCast?.extraTargetIds, id)); },
 } satisfies TargetingMode;

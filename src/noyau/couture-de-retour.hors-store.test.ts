@@ -1,3 +1,4 @@
+import { maladieAuxDes } from '../engine/maladie.testkit';
 import { projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -11,11 +12,10 @@ import { emptyScene } from './monde/scene';
 import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import { applyEffects } from './combatEffects';
 import { finalizeBattle } from './combatFlow';
-import { inBattleId } from './monde/combatants';
+import { inBattleId, laBeteEnJeu } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { entrerEnCarriere } from './partyFlow';
 import { seedBattleRng, battleRng } from './battleRng';
-import { contractDisease } from '../engine/disease';
 import { d10 } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
 import { applyExposureFailure } from '../engine/exposure';
@@ -28,12 +28,17 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../../scripts/guards/lib/porteDesProjets.mjs';
 import { analyserCorpus, ast, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
 import type * as TS from 'typescript/ast';
+import { draineEtapes } from './cascade.testkit';
 import { sansDeclarationsDeMetadonnees } from '../../scripts/guards/lib/canonUnique.mjs';
 import { join, posix } from 'node:path';
 import { buildAdvancementView } from './monde/advancement';
 import { learnableSpells } from '../engine/grimoire';
 import { itemFromTrappingById } from '../engine/items';
 import { careers } from '../data';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { desDuTest } from '../engine/dice.testkit';
+import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
+import type { Possession } from '../engine/possession';
 
 // Coutures d'entrée et de retour d'un héros dans le combat (#2312).
 
@@ -82,7 +87,7 @@ describe('coutures du héros en combat (#2312)', () => {
       { type: 'inflictTrauma', trauma: { id: 'fracture-bras-mineure' }, location: 'brasD', heroId: id },
       { type: 'giveSin', amount: 1, heroId: id },
       { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
-      { type: 'mealParty' },
+      { type: 'ops', on: 'groupe', ops: [{ op: 'nourrir' }] },
       { type: 'restoreFortune' },
       effetDArgentDuGroupe({ gold: 1 }),
     ];
@@ -101,9 +106,10 @@ describe('coutures du héros en combat (#2312)', () => {
     const cat = catalogueDuBanc({ 'psycho-acquisition-optionnelle': true });
     banc.recomposer(cat);
     let id = combat(); seedBattleRng(4242); jouer({ type: 'inflictDisease', disease: 'vers-de-carie', heroId: id });
+    draineEtapes(banc.getState, 9);
     const nouvD = [cbt(id).diseases?.find((d) => d.id === 'vers-de-carie'), tirages()];
     combat(); seedBattleRng(4242);
-    expect(nouvD).toEqual([contractDisease('vers-de-carie', battleRng()), tirages()]);
+    expect(nouvD).toEqual([maladieAuxDes('vers-de-carie', battleRng()), tirages()]);
 
     for (const graine of [1, 2, 3, 5, 8]) {
       id = combat(); seedBattleRng(graine); jouer({ type: 'ambitionLost', heroId: id });
@@ -282,11 +288,25 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     return [...appelantsTransitifs(appels, ['depenserPx'])].filter((nom) => nom !== 'depenserPx' && fonctions.get(nom)?.exportee);
   };
 
-  /** Une dépense valide pour `c` (lu là où le jeu lit), hors du refus. */
+  const FAMILIER = 'pos-familier';
+  /** La bête du héros `ownerId`, née en Personnage, à 5 000 PX. */
+  const familier = (ownerId: string): Possession => {
+    const cat = banc.getState().catalogue;
+    const fiche = collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
+    const nue: Possession & { nature: 'bete' } = { uid: FAMILIER, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: fiche.id } };
+    const nee = naitreEnPersonnage(nue, choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), desDuTest, cat);
+    return { ...nee, corps: { ...nee.corps, xp: 5000 } };
+  };
+
+  const laBete = () => laBeteEnJeu(banc.getState(), banc.getState().possessions[0] as Possession & { nature: 'bete' });
+
+  /** Une dépense valide pour `c` (lu là où le jeu lit), ou pour sa bête, hors du refus. */
   const DEPENSES: Record<string, (c: Combatant) => void> = {
     acheterLaCaracteristique: (c) => banc.getState().acheterLaCaracteristique(c.id, 'capacite-de-combat'),
     acheterLaCompetence: (c) => { const sk = buildAdvancementView(banc.getState(), c).skills.find((x) => x.known)!; banc.getState().acheterLaCompetence(c.id, sk.skill); },
     acheterLeTalent: (c) => { const ta = buildAdvancementView(banc.getState(), c).talents.find((x) => x.talentId && !x.maxReached)!; banc.getState().acheterLeTalent(c.id, { id: ta.talentId!, spec: ta.spec }); },
+    acheterLeTrait: () => banc.getState().acheterLeTrait(FAMILIER, buildAdvancementView(banc.getState(), laBete()).traits[0].trait),
+    donnerDesPx: () => banc.getState().donnerDesPx(FAMILIER, 1),
     jouerAchatDeProgression: (c) => banc.getState().acheterLeSort(c.id, learnableSpells(c).find((x) => x.cost > 0)!.spell.id),
     entrainerLaProthese: (c) => banc.getState().entrainerLaProthese(c.items!.find((i) => i.trappingId === 'fausse-jambe')!.uid),
     changerDeCarriere: (c) => banc.getState().changerDeCarriere(c.id, careers.find((x) => x.id !== c.career)!.id, 1),
@@ -323,13 +343,13 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
   const sansCommentaire = (l: string) => l.replace(/\s*\/\/.*$/, '').trim();
 
   /** Classement TOTAL des écritures de `xp` (forme `.xp =`, `.xp -=`, `.xp +=` ou clé `xp: `) de `src` et `projets`.
-   *  `depense` : doit vivre dans un appel `depenserPx` ; `moteur` : la dépense pure du moteur, que seul un
-   *  flux passé à `depenserPx` importe (test suivant) ; `gain` : le seul crédit, dans le corps de `crediterLesPx` du noyau. Clé : `fichier | ligne sans commentaire`. */
+   *  `depense` : doit vivre dans un appel `depenserPx` ; `moteur` : la dépense pure, du moteur, que seul un
+   *  flux passé à `depenserPx` importe (test suivant), ou du résolveur d'achat ; `gain` : le seul crédit, dans le corps de `crediterLesPx` du noyau. Clé : `fichier | ligne sans commentaire`. */
   const ECRITURES_XP: Record<string, 'depense' | 'moteur' | 'gain' | 'creation' | 'fixture' | 'type' | 'lecture'> = {
     'src/data/schemas/defs/spells.ts | xp: z.number(),': 'type',
     'src/noyau/monde/advancement.ts | xp: number;': 'type',
     'src/noyau/pendings.ts | xp: Readonly<Record<string, number>>;': 'type',
-    'src/engine/persistence.ts | xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,': 'type',
+    'src/engine/persistence.ts | xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,': 'type',
     'src/noyau/combatFlow.ts | xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {': 'lecture',
     'src/engine/character.ts | xp: opts.xpBonus ?? 0,': 'creation',
     'src/engine/character.ts | xp: number;': 'type',
@@ -338,6 +358,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/data/schemas/defs/pregens.ts | xp: entier(0),': 'type',
     "src/data/schemas/defs/pregens.ts | xp: { label: 'Expérience actuelle' },": 'type',
     'src/engine/heroDeFiche.ts | xp: fiche.xp ?? 0,': 'creation',
+    'src/engine/naissanceDuFamilier.ts | xp: 0,': 'creation',
     'src/scenes/test-scenarios/_heros.ts | xp: 0,': 'fixture',
     'src/scenes/test-scenarios/magie.ts | sorc.xp = 300;': 'fixture',
     'src/scenes/test-scenarios/voyage.ts | aldric.xp = 300;': 'fixture',
@@ -347,7 +368,10 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/noyau/creation/ficheDuBrouillon.ts | const r = simulerAchatsDeProgression(etat, { ...c, xp: (c.xp ?? 0) + cout }, [{ verbe: \'changerDeCarriere\', args: [c.id, carriere, garanti(premierNiveau(carriere, cat), carriere, \'premier niveau de la carrière\').level] }]);': 'lecture',
     'src/noyau/monde/planDuNiveau.ts | let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };': 'creation',
     'src/noyau/monde/planDuNiveau.ts | export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });': 'lecture',
-    'src/noyau/partyFlow.ts | set((etat) => ecrireActeur(etat, [...gains.keys()], (c) => ({ ...c, xp: (c.xp ?? 0) + gains.get(c.id)!.n })));': 'gain',
+    'src/noyau/partyFlow.ts | return { ...c, xp: (c.xp ?? 0) + n, xpGagnes: (c.xpGagnes ?? 0) + Math.max(0, n) };': 'gain',
+    'src/noyau/partyFlow.ts | return { heros: { ...heros, xp: (heros.xp ?? 0) - offre.cost, traits: [...(heros.traits ?? []), { id: trait }] }, cout: offre.cost, trait };': 'moteur',
+    'src/noyau/partyFlow.ts | depenserPx(get, set, [maitre.id, possessionUid], (c) => ({ ...c, xp: (c.xp ?? 0) + (c.id === possessionUid ? montant : -montant) }), undefined);': 'depense',
+    'src/noyau/succession.ts | heros: destin || px ? { ...heros, ...(destin ? { fate: (heros.fate ?? 0) + destin } : {}), ...(px ? { xp: (heros.xp ?? 0) + px } : {}) } : heros,': 'creation',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
     'src/noyau/partyFlow.ts | if (!depenserPx(get, set, heroId, (h) => entre({ ...h, xp: (h.xp ?? 0) - cout }), source)) return [];': 'depense',
     'src/noyau/interludeFlow.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }), sourceDuTuteur);': 'depense',
@@ -376,7 +400,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     }
     expect(sites.filter((x) => !(x.cle in ECRITURES_XP)).map((x) => `${x.site} — ${x.cle}`)).toEqual([]);
     expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'depense' && !x.couture).map((x) => x.site)).toEqual([]);
-    expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'gain').map((x) => `${x.cle} @ ${x.fonction}`), 'un seul crédit de PX : `crediterLesPx`').toEqual(['src/noyau/partyFlow.ts | set((etat) => ecrireActeur(etat, [...gains.keys()], (c) => ({ ...c, xp: (c.xp ?? 0) + gains.get(c.id)!.n }))); @ crediterLesPx']);
+    expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'gain').map((x) => `${x.cle} @ ${x.fonction}`), 'un seul crédit de PX : `crediterLesPx`').toEqual(['src/noyau/partyFlow.ts | return { ...c, xp: (c.xp ?? 0) + n, xpGagnes: (c.xpGagnes ?? 0) + Math.max(0, n) }; @ crediterLesPx']);
     expect(Object.keys(ECRITURES_XP).filter((cle) => !sites.some((x) => x.cle === cle))).toEqual([]);
   });
 
@@ -426,14 +450,16 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
       banc.getState().lancerLaScene(testScene());
       banc.getState().lancerLeCombat('enc-mutants', undefined, { noSurprise: true });
       banc.abandonner();
-      const avant = structuredClone(cbt(h.id));
+      banc.setState({ possessions: [familier(h.id)] });
+      const lire = () => structuredClone([cbt(h.id), banc.getState().possessions]);
+      const avant = lire();
       depense(cbt(h.id));
-      expect(cbt(h.id)).toEqual(avant);
+      expect(lire()).toEqual(avant);
       expect(banc.getState().refus?.raison).toEqual({ motif: 'xpInCombat' });
 
-      banc.setState({ battle: null, party: [{ ...heros(), id: h.id }], journal: [] });
+      banc.setState({ battle: null, party: [{ ...heros(), id: h.id }], possessions: [familier(h.id)], journal: [] });
       depense(grp(h.id));
-      expect(grp(h.id).xp).toBeLessThan(5000);
+      expect(Math.min(grp(h.id).xp!, laBete().xp!)).toBeLessThan(5000);
     });
   }
 });

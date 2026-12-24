@@ -23,7 +23,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const heros = (id: string, x: number): Combatant => ({
-  ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, id, seed: 7, talentsRolled: false }),
+  ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, id, seed: 7 }),
   pos: { x, y: 5 },
 });
 

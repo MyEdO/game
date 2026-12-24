@@ -27,6 +27,7 @@ import { siegeDe, tenuParUnHumain } from './sieges';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import { decayZones, type BattleZone } from './monde/zones';
 import { emptyScene, structureIsDown, wallBetween, type Scene } from './monde/scene';
+import { rayonDuCorps } from './monde/footprint';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 
 const GLOBE = 'globe-dore-de-gehenna';
@@ -122,8 +123,25 @@ describe('Vortex aléatoires : la pose et le premier déplacement', () => {
     expect([perdu(lu('lanceur')), perdu(lu('oppose'))]).toEqual([6, 6]);
   });
 
-  it('hors de la carte, il disparaît', () => {
+  it('sur une scène sans cases, il avance de sa distance exacte et touche ce que sa bande couvre (LDB 15 l.12 ; VDM 02 l.80-81)', () => {
+    const cote = Math.SQRT1_2;
+    /** Le point à `avant` unités du lanceur vers le nord-est, à `ecart` de l'axe. */
+    const aLAxe = (avant: number, ecart: number) => [10 + (avant + ecart) * cote, 10 - (avant - ecart) * cote] as const;
+    const depart = 2 + rayonDuCorps({}, 2) / 2;
+    const entreDeuxPas = depart + 1.5;
+    const { banc, lu, vortex } = ouvrirLeCombat(ennemi('dedans', ...aLAxe(entreDeuxPas, 1.97)), ennemi('dehors', ...aLAxe(entreDeuxPas, 2.03)));
+    banc.setState({ scene: { ...banc.getState().scene!, deplacement: 'libre' } });
+    lancer(banc, CENDRE);
+    jouer(banc, des({ metres: 9 }), 'NE');
+    const { centre } = vortex()[0].vortex!;
+    expect(Math.hypot(centre.x - 10, centre.y - 10)).toBeCloseTo(depart + 4.5);
+    expect(centre.x - 10).toBeCloseTo(10 - centre.y);
+    expect([perdu(lu('dedans')), perdu(lu('dehors')), perdu(lu('lanceur'))]).toEqual([6, 0, 0]);
+  });
+
+  it.each([undefined, 'libre' as const])('hors de la carte, il disparaît (déplacement : %s)', (deplacement) => {
     const { banc, vortex } = ouvrirLeCombat(ennemi('loin', 2, 22));
+    banc.setState({ scene: { ...banc.getState().scene!, ...(deplacement ? { deplacement } : {}) } });
     lancer(banc, CENDRE);
     jouer(banc, des({ metres: 20 }), 'E');
     expect(vortex()).toHaveLength(1);
@@ -619,7 +637,7 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.491 ; VDM 09 l.
       get: banc.getState, set: banc.setState, attacker: lu('frappeur'), target: lu('recule'), attaque: 'melee', differe: false,
       weapon: { id: 'fleau', label: 'Fléau', type: 'melee', damage: 0, qualities: [{ id: 'perturbante' }] } as never,
       res: { hit: true, attackerRoll: 1, netSL: 6, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 3, damage: 3, issue: { id: 'touche' } } as never,
-      encaisse: () => {}, ouvrirSauvegarde: () => {}, ouvrirLeDestin: () => {},
+      encaisse: () => {}, ouvrirSauvegarde: () => {}, ouvrirAbsorption: () => {}, ouvrirLeDestin: () => {},
     });
     expect(lu('recule').pos).toMatchObject({ x: 18, y: 11 });
     expect(perdu(lu('recule'))).toBe(6);
@@ -657,6 +675,27 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.491 ; VDM 09 l.
     expect(displaceSmaller(banc.getState, banc.setState, lu('grand'))).toBe(true);
     expect(lu('petit').pos!.y).toBeLessThan(13);
     expect(perdu(lu('petit'))).toBe(6);
+  });
+
+  it('sur une scène sans cases, qui le traverse sans s’y arrêter est touché, un grand corps par son bord, et le cœur de même (LDB 15 l.12 ; VDM 09 l.303)', () => {
+    const endurant = { wounds: blessuresDeBase(90) };
+    const { banc, lu, vortex } = ouvrirLeCombat(ennemi('homme', 12, 22, endurant), ennemi('geant', 6, 22, { ...endurant, size: 'monstrueuse' } as never), ennemi('central', 2, 22, endurant));
+    banc.setState({ scene: { ...banc.getState().scene!, deplacement: 'libre' } });
+    lancer(banc, CENDRE, 4);
+    jouer(banc);
+    const { centre } = vortex()[0].vortex!;
+    expect(centre.x).toBeCloseTo(10 + 2 + rayonDuCorps({}, 2) / 2 + 5);
+    /** Longe le vortex d'ouest en est à `ecart` unités de son centre, sans point d'arrêt dedans. */
+    const longer = (id: string, ecart: number) => applyZoneCrossings(banc.getState, banc.setState, lu(id), [-5, 5].map((dx) => ({ x: centre.x + dx, y: centre.y + ecart })));
+    // Le nuage a 2 unités de rayon ; un corps monstrueux dépasse celui d'un homme de 0,92 unité.
+    for (const id of ['homme', 'geant']) longer(id, 2.95);
+    expect([perdu(lu('homme')), perdu(lu('geant'))]).toEqual([0, 0]);
+    for (const id of ['homme', 'geant']) longer(id, 2.9);
+    expect([perdu(lu('homme')), perdu(lu('geant'))]).toEqual([0, 6]);
+    longer('homme', 1.9);
+    longer('central', 0);
+    jouer(banc);
+    expect([perdu(lu('homme')), lu('homme').dead ?? false, lu('central').dead ?? false]).toEqual([6, false, true]);
   });
 
   it('la Tornade projette hors d’elle ou dans elle sans retoucher ce qu’elle vient de balayer (VDM 07 l.491)', () => {
@@ -706,7 +745,8 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.30
 
   it('les deux Sorts écrivent les mêmes clauses', () => {
     const [clauses, zone] = effetsDe(GLOBE).etapes;
-    expect(clauses).toEqual(effetsDe('contact-dore').etapes[0]);
+    const jouees = (flow: unknown) => JSON.parse(JSON.stringify(flow), (_cle, v) => (Array.isArray(v) ? v.filter((o) => o?.op !== 'narrative') : v));
+    expect(jouees(clauses)).toEqual(jouees(effetsDe('contact-dore').etapes[0]));
     expect(zone).toMatchObject({ kind: 'effet' });
   });
 

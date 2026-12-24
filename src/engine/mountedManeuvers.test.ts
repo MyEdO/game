@@ -97,7 +97,7 @@ describe('« ON NE S\'ARRÊTE PAS ! » — embarquement en mouvement (EDOC 07 l.
 
 describe('« TRAÎNÉ AU SOL » — pied pris dans l\'étrier (EDOC 07 l.176-182)', () => {
   it('Esquive réussie : le pied se dégage, rien à poser', () => {
-    const r = resolveDraggedByStirrup({ porteur: null, valeurEsquive: 40, allure: 'galop', mouvementMonture: 8, rng: script(20) });
+    const r = resolveDraggedByStirrup({ esquive: { success: true }, allure: 'galop', mouvementMonture: 8 });
     expect(r.piedPris).toBe(false);
     expect(r.etats).toEqual([]);
     expect(r.degatsParRound).toBe(0);
@@ -105,7 +105,7 @@ describe('« TRAÎNÉ AU SOL » — pied pris dans l\'étrier (EDOC 07 l.176-182
   });
 
   it('monture IMMOBILE : pied pris, aucun État ni Dégât, Test étendu ouvert', () => {
-    const r = resolveDraggedByStirrup({ porteur: null, valeurEsquive: 40, allure: 'immobile', mouvementMonture: 8, rng: script(70) });
+    const r = resolveDraggedByStirrup({ esquive: { success: false }, allure: 'immobile', mouvementMonture: 8 });
     expect(r.piedPris).toBe(true);
     expect(r.liberationOuverte).toBe(true);
     expect(r.etats).toEqual([]);
@@ -113,15 +113,15 @@ describe('« TRAÎNÉ AU SOL » — pied pris dans l\'étrier (EDOC 07 l.176-182
   });
 
   it('monture au PAS : À Terre + Empêtré, 1 Dégât par Round', () => {
-    const r = resolveDraggedByStirrup({ porteur: null, valeurEsquive: 40, allure: 'pas', mouvementMonture: 8, rng: script(70) });
+    const r = resolveDraggedByStirrup({ esquive: { success: false }, allure: 'pas', mouvementMonture: 8 });
     expect(r.etats).toEqual(['a-terre', 'empetre']);
     expect(r.degatsParRound).toBe(1);
     expect(r.liberationOuverte).toBe(false);
   });
 
   it('monture au TROT/GALOP : le Mouvement de la monture en Dégâts par Round', () => {
-    expect(resolveDraggedByStirrup({ porteur: null, valeurEsquive: 40, allure: 'trot', mouvementMonture: 8, rng: script(70) }).degatsParRound).toBe(8);
-    expect(resolveDraggedByStirrup({ porteur: null, valeurEsquive: 40, allure: 'galop', mouvementMonture: 6, rng: script(70) }).degatsParRound).toBe(6);
+    expect(resolveDraggedByStirrup({ esquive: { success: false }, allure: 'trot', mouvementMonture: 8 }).degatsParRound).toBe(8);
+    expect(resolveDraggedByStirrup({ esquive: { success: false }, allure: 'galop', mouvementMonture: 6 }).degatsParRound).toBe(6);
   });
 
   it('libération : Test ÉTENDU d\'Athlétisme à 3 DR (cumul `extendedTestStep`)', () => {

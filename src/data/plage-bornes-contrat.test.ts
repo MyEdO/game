@@ -73,7 +73,7 @@ type Site = { doc: string; chemin: string; cles: string[] };
 type BandeOuverte = { doc: string; chemin: string; adresse: readonly (string | number)[]; min: number | null };
 
 const POSITIONS_OUVERTES = [
-  'advancementCosts.json::[]', 'criticals.json::[].entries[]', 'jauges.json::[].paliers[]', 'lieux-services.json::[].evenements[]',
+  'advancementCosts.json::[]', 'criticals.json::[].entries[]', 'jauges.json::[].paliers[]', 'jauges.json::[].paliers[].parAge[]', 'lieux-services.json::[].evenements[]',
   'miscast.json::[].entries[]',
   'naval-progression.json::.entries[]', 'sea-cargo.json::.vente.prixDOffre[]', 'sea-events.json::.boardEvents.entries[]',
   'sea-events.json::.fastVoyage.entries[]', 'sea-navigation.json::.orientation.changementDeCap.entries[]',
@@ -211,10 +211,11 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     expect(M.paires['min,max'], 'la population à deux bornes a disparu : la sonde ne mesure plus rien.').toBeGreaterThan(0);
   });
 
-  it('A — ce qui reste encodé par la BORNE HAUTE SEULE est INVENTORIÉ : les rangs maximaux de `talents.json`, et rien d’autre', () => {
-    const RANGS_MAXIMAUX = ['talents.json[]', 'talents.json[].variants[]'];
+  it('A — ce qui reste encodé par la BORNE HAUTE SEULE est INVENTORIÉ : les nombres de prises de `talents.json` et des options de Surincantation, le plafond d’un nombre dit au récit, et rien d’autre', () => {
+    const RANGS_MAXIMAUX = ['talents.json[]', 'talents.json[].variants[]', 'spells.json[].surincantation[].options[]', 'spells.json[].effects.etapes[].effet.ops[]'];
     // Un RANG maximal n'est PAS une fourchette : `talents.json › max` est le nombre de fois qu'un
-    // Talent peut être pris (`null` = sans limite, `{bonusOf}` = un Bonus de Caractéristique).
+    // Talent peut être pris (`null` = sans limite, `{bonusOf}` = un Bonus de Caractéristique), celui
+    // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'un récit le plafond de son nombre.
     // Aucun d100 ne le traverse — il n'a pas de borne basse à porter.
     expect(
       [...new Set(M.borneHauteSeule.map((s) => `${s.doc}${s.chemin}`))].filter((c) => !RANGS_MAXIMAUX.includes(c)),

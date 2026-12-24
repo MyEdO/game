@@ -3110,7 +3110,8 @@
     "capabilities": {
       "spellcaster": true,
       "grantGroups": [
-        "magie"
+        "magie",
+        "lanceurs-de-sorts"
       ]
     },
     "valeur": {
@@ -6026,7 +6027,20 @@
     "id": "hurlement-de-la-bete-indomptable",
     "type": "traits",
     "label": "Hurlement de la Bête indomptable",
-    "desc": "le hurlement du prédateur sanglant effraie tous ceux qui l'entendent. Lors de son tour, le prédateur peut dépenser 1 Avantage pour effectuer une attaque gratuite de hurlement contre ses ennemis. Toute cible vivante qui se trouve à un nombre de mètres égal à l'Initiative de la créature (45) gagne immédiatement 3 États _Assourdi_. De plus, chaque cible doit effectuer un Test de **Calme Difficile (-10)**, et gagne 3 États _Brisé_ en cas d'échec. Un Personnage qui réussit ce test une fois est immunisé contre cette capacité jusqu'à la fin de la rencontre.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "predateur-sanglant",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "afe7bb96c8ddd647"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 115
@@ -6041,7 +6055,20 @@
     "id": "frisson-paralysant",
     "type": "traits",
     "label": "Frisson paralysant",
-    "desc": "en combat, les spectres n'infligent jamais de dégâts. À la place, ils font subir à leurs adversaires un frisson surnaturel qui les tétanise sous le choc. Lors d'un combat, si un spectre touche sa cible, il lui inflige 1 État _Sonné_ par DR.",
+    "descRef": {
+      "book": "middenheim",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spectre",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "c4cc04e3d5707f6e"
+        }
+      ]
+    },
     "source": {
       "book": "middenheim",
       "page": 117
@@ -8249,7 +8276,28 @@
           "sum": "9bcf98a1301e08fa"
         }
       ]
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "baratiner"
+          }
+        },
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "intrigant"
+          }
+        }
+      ]
+    },
+    "especes": [
+      "renards"
+    ]
   },
   {
     "id": "compagnon-divination",
@@ -8281,7 +8329,28 @@
           "sum": "f4d544bdaca5d2d2"
         }
       ]
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "visions-sacrees"
+          }
+        },
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "sixieme-sens"
+          }
+        }
+      ]
+    },
+    "especes": [
+      "hiboux"
+    ]
   },
   {
     "id": "compagnon-perception",
@@ -8313,7 +8382,28 @@
           "sum": "d9ddf978908a1aa3"
         }
       ]
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "oeil-du-chasseur"
+          }
+        },
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "discret"
+          }
+        }
+      ]
+    },
+    "especes": [
+      "hermines"
+    ]
   },
   {
     "id": "compagnon-resilience",
@@ -8345,7 +8435,28 @@
           "sum": "d2f3ae1e7affbb51"
         }
       ]
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "robuste"
+          }
+        },
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "perseverant"
+          }
+        }
+      ]
+    },
+    "especes": [
+      "blaireaux"
+    ]
   },
   {
     "id": "compagnon-discretion",
@@ -8377,7 +8488,28 @@
           "sum": "b55338963d596239"
         }
       ]
-    }
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "chat-de-gouttiere"
+          }
+        },
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "nomade"
+          }
+        }
+      ]
+    },
+    "especes": [
+      "chats"
+    ]
   },
   {
     "id": "compagnon-transformation",
@@ -8409,7 +8541,312 @@
           "sum": "7919056956315cd6"
         }
       ]
+    },
+    "aura": {
+      "rangeMeters": 4,
+      "affects": "maitre",
+      "passive": [
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "flairer-les-ennuis"
+          }
+        },
+        {
+          "op": "grantTalent",
+          "talent": {
+            "id": "maitre-en-deguisement"
+          }
+        }
+      ]
+    },
+    "especes": [
+      "corbeaux"
+    ]
+  },
+  {
+    "id": "familier-cree",
+    "type": "traits",
+    "label": "Familier créé",
+    "icon": "mecanique/invocation",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 187,
+      "note": "VDM 13 l.510, l.514, l.518, l.548-550, l.554, l.374, l.501"
+    },
+    "maison": "VDM 13 l.374 dit que le familier suit son maître ou « disparaîtra peu à peu de la réalité » sans donner de délai : son maître mort, il disparaît tout de suite, où qu’il soit et en plein combat aussi, sans être hérité ; il part avec un maître renvoyé. MyEdO/game#7465 Sous Empreint d’Aqshy, un feu sans magie, un miracle et une Bénédiction ne le brûlent pas : VDM 13 l.510 n’excepte que les sources magiques hors du Domaine du Feu.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-familiers-et-les-etats",
+          "secOcc": 1,
+          "b0": 2,
+          "finSec": "les-familiers-et-la-maladie",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "5c0c8f5e0543fb0f"
+        },
+        {
+          "kind": "blocs",
+          "sec": "degats-et-soins-des-familiers",
+          "secOcc": 1,
+          "b0": 1,
+          "finSec": "l-alimentation-des-familiers",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "abe2a82edfe4213b"
+        }
+      ]
+    },
+    "horsDeLaCreation": true,
+    "capabilities": {
+      "etatsDeSourceMagique": [
+        "empoisonne",
+        "extenue",
+        "hemorragique"
+      ],
+      "soinMagiqueSeul": true,
+      "sansSubsistance": true,
+      "lienAuMaitre": true,
+      "encombrementDouble": true,
+      "etatSansDegats": {
+        "etat": {
+          "id": "en-flammes"
+        },
+        "talent": {
+          "id": "empreint-d-aqshy"
+        },
+        "domaine": {
+          "id": "feu"
+        }
+      }
     }
+  },
+  {
+    "id": "sans-bras",
+    "type": "traits",
+    "label": "Sans bras",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 29,
+      "note": "VDM 02 l.515, l.528"
+    },
+    "maison": "VDM 02 l.528 n’écrit que « Sans bras | −10 ». Il ne tient en main ni arme, ni bouclier, ni objet, et frappe à mains nues, du corps ; ses autres Tests ne changent pas. MyEdO/game#7465",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "creer-un-familier",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "129e63e8aa9120c9"
+        }
+      ]
+    },
+    "horsDeLaCreation": true,
+    "passive": [
+      {
+        "op": "maxWeaponHands",
+        "hands": 0
+      }
+    ]
+  },
+  {
+    "id": "sans-odorat",
+    "type": "traits",
+    "label": "Sans odorat",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 29,
+      "note": "VDM 02 l.515, l.529"
+    },
+    "maison": "VDM 02 l.529 n’écrit que « Sans odorat | −5 ». Aucun Test du jeu ne demande l’odorat : le Trait n’a pas d’effet. MyEdO/game#7465",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "creer-un-familier",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "129e63e8aa9120c9"
+        }
+      ]
+    },
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "sans-parole",
+    "type": "traits",
+    "label": "Sans parole",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 29,
+      "note": "VDM 02 l.515, l.530"
+    },
+    "maison": "VDM 02 l.530 n’écrit que « Sans parole | −10 ». Il n’incante aucun Sort, « comme un Sort doit être prononcé » (LDB 46 l.117), rate tout Test de Langue comme qui a perdu la sienne (LDB 18 l.259), et n’en soutient aucun. MyEdO/game#7465",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "creer-un-familier",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "129e63e8aa9120c9"
+        }
+      ]
+    },
+    "horsDeLaCreation": true,
+    "passive": [
+      {
+        "op": "skillMod",
+        "skill": {
+          "id": "langue"
+        },
+        "mod": -100
+      },
+      {
+        "op": "castPenalty",
+        "skill": {
+          "id": "langue"
+        },
+        "blocked": true
+      }
+    ]
+  },
+  {
+    "id": "familier-lie",
+    "type": "traits",
+    "label": "Familier lié",
+    "icon": "mecanique/enchainement",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 81,
+      "note": "ADE3 70 l.47, l.49 ; Blessures ADE3 68 l.9, l.35"
+    },
+    "maison": "ADE3 70 l.47 ne donne aucune distance : le lien partage l’Exposition où que soient le maître et sa bête, laissée à un lieu comprise, et la mort de l’un éprouve l’autre de même. La bête liée ne se cède pas ; elle part avec un maître renvoyé. Son maître mort, celle qui ne dépense pas de Destin passe à l’héritier en bête ordinaire, sans ce Trait. Sans choix du joueur, son Trauma est une Phobie. Une maladie est une mort naturelle (EDO 05 l.97 : « ce décès de cause naturelle », d’un homme « terrassé par une maladie », l.54) : elle n’inflige pas de Trauma (ADE3 70 l.49), le Test de Calme et ses Blessures restent dus, des deux côtés du lien ; arbitrage d’ingénierie du 2026-12-22 ; MyEdO/game#7465",
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "70",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "corruption-death",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "61e029f8ff32eb2d"
+        }
+      ]
+    },
+    "horsDeLaCreation": true,
+    "effects": [
+      {
+        "trigger": "onDeath",
+        "on": "maitre",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "difficile",
+            "difficultyBy": [
+              {
+                "cond": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "group",
+                  "ref": {
+                    "id": "elfe"
+                  }
+                },
+                "difficulty": "intermediaire"
+              }
+            ]
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 2,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onMortDuMaitre",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "difficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 2,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "bonusWoundsBFM": true,
+      "corruptionPartagee": true,
+      "lienAuMaitre": true,
+      "lienDeVie": true
+    },
+    "rendu": null
   },
   {
     "id": "telepathie-animale",

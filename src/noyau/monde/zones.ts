@@ -11,10 +11,16 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { ChuteDeclaree, VortexDeclare } from '../../engine/spellRange';
 import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
 import type { LancerDuSort } from '../pendings';
-import { footprintChebyshev, footprintN, occupiesTile, type Corps } from './footprint';
+import { debordDuCorps, footprintChebyshev, footprintN, occupiesTile, rayonDuCorps, type Corps } from './footprint';
 import type { Pt } from './path';
+import { type Echelle, echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid';
+import { carreDeLEcart, cordeDuDisque, cordesDuContour } from '../../geometry/contour';
+import { bande, cotesDe, entrePoints } from './batiment/plan';
+import { coteDuPied, memeNiveau, type PiedPose } from './espaceDeLaScene';
+import { METRES_PER_LEVEL } from './relief';
+import type { Cordes, Voile } from './regard';
 import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
-import { chebyshev } from '../../engine/grid';
+import { chebyshev, porteeEnCases } from '../../engine/grid';
 import { isStructure, structureFaceCells } from '../../engine/structures';
 import type { Combatant, EffectSource, HitLocation } from '../../engine/types';
 import type { RNG } from '../../engine/dice';
@@ -23,7 +29,7 @@ import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique';
 import { quantiteParDR, type DrsDuCtx } from '../../engine/formule';
 import type { Flow, FlowTest } from '../../engine/flowCore';
 import type { TrappingResolver } from '../../engine/items';
-import { isDescriptiveZone, type ZoneArea, type SceneEffectZone } from './scene';
+import { isDescriptiveZone, type Scene, type ZoneArea, type SceneEffectZone } from './scene';
 import { isOutOfAction } from '../../engine/conditions';
 import { isProfane } from '../../engine/corruption';
 import { groupMatch, groupesDe } from '../../engine/groups';
@@ -34,13 +40,17 @@ import { nomDe } from '../../engine/nom';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
 
+/** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
+ *  ou au départ de sa ligne, qui va `vers` un point. */
+export type PartDeZone = PiedPose & { forme?: FormeDeZdE; vers?: Pt };
+
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
    *  de la zone la ou `label` est de l'AFFICHAGE (#598). Absent = zone creee au RUNTIME (op `zone`
    *  d'un sort), sauf un vortex et une chute, que leurs etapes designent : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
   id?: string;
   label: string;
-  tiles: Pt[];
+  tiles: PartDeZone[];
   /** Rounds restants (décrément à la frontière de Round, dissipation à 0). */
   rounds: number;
   /** Zone PERMANENTE (piège/hasard authoré dans la scène) : ignore le TTL — ne se dissipe jamais. */
@@ -87,7 +97,7 @@ export interface BattleZone {
   chute?: ChuteDeZone;
 }
 
-/** Une zone qui attend : son centre et son rayon en cases, le Round à la fin duquel elle tombe, la chute que son op déclare et le
+/** Une zone qui attend : son centre et son rayon dans l'unité du plan, le Round à la fin duquel elle tombe, la chute que son op déclare et le
  *  lancer qui touche ceux qu'elle couvre. LDB 48 l.137 ; VDM 07 l.285 */
 export interface ChuteDeZone {
   centre: Pt;
@@ -97,11 +107,7 @@ export interface ChuteDeZone {
   lancer: LancerDuSort;
 }
 
-/** L'identité dissipable des Sorts dont une des `zones` porte le lancer. LDB 46 l.160 */
-export const sortsDesZones = (zones: readonly BattleZone[] | undefined): NonNullable<LancerDuSort['sourceSpell']>[] =>
-  (zones ?? []).flatMap((z) => (z.vortex ?? z.chute)?.lancer.sourceSpell ?? []);
-
-/** Un vortex posé : son centre et son rayon en cases, le Round de son dernier déplacement, le mouvement que son op déclare et le
+/** Un vortex posé : son centre et son rayon dans l'unité du plan, le Round de son dernier déplacement, le mouvement que son op déclare et le
  *  lancer qui touche ce qu'il balaie ; `touches` : ceux que son dernier déplacement a touchés, absent tant qu'il n'en a fait
  *  aucun, et `touchesAuCoeur` ceux que son cœur a touchés ; `ephemere` : il disparaît après un déplacement. VDM 02 l.70-97 ; VDM 10 l.542 */
 export interface VortexDeZone {
@@ -115,34 +121,45 @@ export interface VortexDeZone {
   ephemere?: true;
 }
 
-/** La case à `n` pas de `depart` vers `cap`, à son étage. */
-export const aPasVers = (depart: Pt, cap: Dir8, n: number): Pt => ({ ...depart, x: depart.x + n * DIR8_DELTA[cap].gx, y: depart.y + n * DIR8_DELTA[cap].gy });
+/** Le point à `n` unités de `depart` vers `cap`, à son étage : des pas sur une grille, la distance réelle à une échelle continue. */
+export const aPasVers = (depart: Pt, cap: Dir8, n: number, echelle: Echelle): Pt => {
+  const { gx, gy } = DIR8_DELTA[cap];
+  const pas = estContinue(echelle) ? n / Math.hypot(gx, gy) : n;
+  return { ...ancreDePart(depart), x: depart.x + pas * gx, y: depart.y + pas * gy };
+};
 
-/** Le centre d'un vortex de `rayon` cases au contact du corps `lanceur`, vers `cap`, sans le couvrir. VDM 02 l.80 */
-export function centreAuContact(lanceur: Corps, rayon: number, cap: Dir8, cat: Catalogue): Pt {
+/** Le centre d'un vortex de `rayon` au contact du corps `lanceur`, vers `cap`, sans le couvrir. VDM 02 l.80 */
+export function centreAuContact(scene: Scene | null, lanceur: Corps, rayon: number, cap: Dir8, cat: Catalogue): Pt {
+  const echelle = echelleDe(scene);
+  if (estContinue(echelle)) return aPasVers(lanceur.pos, cap, rayon + porteeEnCases(rayonDuCorps(lanceur, sceneMetresPerTile(scene), cat), echelle), echelle);
   const cote = footprintN(lanceur, cat);
   let n = rayon + 1;
-  while (footprintChebyshev(aPasVers(lanceur.pos, cap, n), 1, lanceur.pos, cote) <= rayon) n++;
-  return aPasVers(lanceur.pos, cap, n);
+  while (footprintChebyshev(aPasVers(lanceur.pos, cap, n, echelle), 1, lanceur.pos, cote) <= rayon) n++;
+  return aPasVers(lanceur.pos, cap, n, echelle);
 }
 
-/** Les centres d'un vortex parti de `centre` qui avance de `cases` vers `cap`, départ et arrivée compris. */
-export const trajetDuVortex = (centre: Pt, cap: Dir8 | null, cases: number): Pt[] =>
-  Array.from({ length: (cap ? cases : 0) + 1 }, (_, n) => (cap ? aPasVers(centre, cap, n) : { ...centre }));
+/** Les centres d'un vortex parti de `centre` qui avance de `distance` vers `cap`, départ et arrivée compris. */
+export const trajetDuVortex = (centre: Pt, cap: Dir8 | null, distance: number, echelle: Echelle): Pt[] =>
+  Array.from({ length: (cap ? Math.ceil(distance) : 0) + 1 }, (_, n) => (cap ? aPasVers(centre, cap, Math.min(n, distance), echelle) : { ...centre }));
 
-/** Ceux de `presents` qu'un disque de `rayon` cases touche le long de `trajet`, une fois chacun, dans l'ordre où il les atteint.
- *  VDM 02 l.81 */
-export function balayes<C extends CorpsDeZone>(presents: readonly C[], trajet: readonly Pt[], rayon: number, cat: Catalogue): C[] {
-  const disques = trajet.map((p) => discTiles(p, rayon, p.z));
-  const rang = (c: C): number => disques.findIndex((cases) => casesCouvrent(cases, c, cat));
+/** Ceux de `presents` qu'un disque de `rayon` touche le long de `trajet`, une fois chacun, dans l'ordre où il les atteint ;
+ *  à une échelle continue, la bande qui mène d'un point du trajet au suivant comprise. VDM 02 l.81 */
+export function balayes<C extends CorpsDeZone>(scene: Scene | null, presents: readonly C[], trajet: readonly Pt[], rayon: number, cat: Catalogue): C[] {
+  const echelle = echelleDe(scene);
+  const pas = trajet.map((p, n): PartDeZone[] => {
+    const avant = trajet[n - 1];
+    return [...discTiles(p, rayon, p.z, echelle), ...(avant && estContinue(echelle)
+      ? [{ ...ancreDePart(avant), forme: { kind: 'ligne' as const, longueur: Math.hypot(p.x - avant.x, p.y - avant.y), largeur: 2 * rayon }, vers: p }] : [])];
+  });
+  const rang = (c: C): number => pas.findIndex((parts) => casesCouvrent(parts, c, scene, cat));
   return presents.map((c) => ({ c, n: rang(c) })).filter(({ n }) => n >= 0).sort((a, b) => a.n - b.n).map(({ c }) => c);
 }
 
 /** Ceux de `presents` que touche le cœur d'un vortex le long de `trajet` : les balayés, et les structures dont il longe ou
  *  franchit l'arête. VDM 09 l.301 */
-export function auCoeur(presents: readonly Combatant[], trajet: readonly Pt[], rayon: number, cat: Catalogue): Combatant[] {
+export function auCoeur(scene: Scene | null, presents: readonly Combatant[], trajet: readonly Pt[], rayon: number, cat: Catalogue): Combatant[] {
   const [structures, autres] = [presents.filter(isStructure), presents.filter((c) => !isStructure(c))];
-  return [...balayes(autres, trajet, rayon, cat), ...structures.filter((s) =>
+  return [...balayes(scene, autres, trajet, rayon, cat), ...structures.filter((s) =>
     trajet.some((p) => (p.z ?? 0) === (s.structureEdge?.z ?? 0) && structureFaceCells(s).some((f) => chebyshev(p, f) <= rayon)))];
 }
 
@@ -157,32 +174,98 @@ export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = c
   z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, z.domainId?.id, cat)
     ? { motif: 'immuniteAuDomaine', sort: z.source.id } : null;
 
-/** Ce dont l'appartenance d'un corps à une zone se lit : son ancre et son empreinte. */
+/** Ce dont l'appartenance d'un corps à une zone se lit : son ancre, et son empreinte ou son rayon. */
 type CorpsDeZone = Pick<Combatant, 'pos' | 'size' | 'footprint'>;
 
-/** `tiles` couvrent-elles une case au moins de l'empreinte de `c`, à son étage ? SEULE appartenance d'un corps à des cases.
- *  LDB 47 l.28 ; VDM 02 l.81 */
-export function casesCouvrent(tiles: readonly Pt[], c: CorpsDeZone, cat: Catalogue = catalogueDuProcessus()): boolean {
+/** `tiles` couvrent-elles le corps `c`, à son étage : une case au moins de son empreinte, ou, à une échelle continue, une
+ *  forme à son débord près (`debordDuCorps`), au même niveau de `scene` (`memeNiveau`) ? SEULE appartenance d'un corps à des
+ *  cases. LDB 47 l.28 ; VDM 02 l.81 */
+export function casesCouvrent(tiles: readonly PartDeZone[], c: CorpsDeZone, scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean {
   const { pos } = c;
   if (!pos) return false;
-  const cote = footprintN(c, cat);
-  return tiles.some((t) => (t.z ?? 0) === (pos.z ?? 0) && occupiesTile(pos, cote, t.x, t.y));
+  const cote = footprintN(c, cat), debord = debordDuCorps(scene, c, cat);
+  return tiles.some((t) => t.forme
+    ? dansLaForme(t, pos, debord) && memeNiveau(scene, t, pos, cat)
+    : (t.z ?? 0) === (pos.z ?? 0) && occupiesTile(pos, cote, t.x, t.y));
 }
 
-export const zoneCovers = (z: BattleZone, c: CorpsDeZone, cat: Catalogue = catalogueDuProcessus()): boolean => casesCouvrent(z.tiles, c, cat);
+export const zoneCovers = (z: Pick<BattleZone, 'tiles'>, c: CorpsDeZone, scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean => casesCouvrent(z.tiles, c, scene, cat);
 
-/** Le corps `c`, qui parcourt `path`, passe-t-il dans la zone `z` ? */
-export const zoneTraversee = (z: BattleZone, c: CorpsDeZone, path: readonly Pt[], cat: Catalogue): boolean =>
-  path.some((pos) => zoneCovers(z, { ...c, pos }, cat));
+/** Le corps `c`, qui parcourt `path`, passe-t-il dans la zone `z` : à l'un de ses points, ou par un trajet entre deux d'entre
+ *  eux qui en coupe une forme, à son débord près ? LDB 48 l.286 */
+export function zoneTraversee(z: Pick<BattleZone, 'tiles'>, c: CorpsDeZone, path: readonly PiedPose[], scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const debord = debordDuCorps(scene, c, cat);
+  return path.some((pos) => zoneCovers(z, { ...c, pos }, scene, cat)) || path.slice(1).some((b, i) => z.tiles.some((t) =>
+    t.forme && coupeLaPart(t, path[i], b, debord) && [path[i], b].some((p) => memeNiveau(scene, t, p, cat))));
+}
+
+/** Où s'ancre une part de forme exacte posée en `p`, à l'étage `z`. */
+export const ancreDePart = (p: PiedPose, z = p.z): PiedPose => ({ x: p.x, y: p.y, ...(z ? { z } : {}), ...(p.h !== undefined && { h: p.h }) });
+
+/** Le contour de la forme de la part `t`, un disque en `CAPS_D_UN_DISQUE` sommets ; aucun sans forme. */
+export function contourDeLaPart(t: PartDeZone): Pt[] {
+  if (t.forme?.kind === 'disque') {
+    const { rayon } = t.forme;
+    return Array.from({ length: CAPS_D_UN_DISQUE }, (_, i) => ({ x: t.x + rayon * Math.cos(2 * Math.PI * i / CAPS_D_UN_DISQUE), y: t.y + rayon * Math.sin(2 * Math.PI * i / CAPS_D_UN_DISQUE) }));
+  }
+  const l = t.vers ? Math.hypot(t.vers.x - t.x, t.vers.y - t.y) : 0;
+  return t.forme?.kind === 'ligne' && l ? bande(t, entrePoints(t, t.vers!, t.forme.longueur / l), t.forme.largeur / 2) : [];
+}
+const CAPS_D_UN_DISQUE = 64;
+
+/** Les points de la part `t` à une unité l'un de l'autre, depuis son ancre et le long de sa ligne ; elle-même sans forme. */
+export function semisDeLaPart(t: PartDeZone): PiedPose[] {
+  if (!t.forme) return [t];
+  const l = t.vers ? Math.hypot(t.vers.x - t.x, t.vers.y - t.y) : 0;
+  const u = t.vers && l ? { x: (t.vers.x - t.x) / l, y: (t.vers.y - t.y) / l } : { x: 1, y: 0 };
+  const n = Math.floor(t.forme.kind === 'disque' ? t.forme.rayon : Math.max(t.forme.longueur, t.forme.largeur));
+  const pas = Array.from({ length: 2 * n + 1 }, (_, i) => i - n);
+  return pas.flatMap((i) => pas.map((j) => ({ ...ancreDePart(t), x: t.x + u.x * i - u.y * j, y: t.y + u.y * i + u.x * j })))
+    .filter((p) => dansLaForme(t, p));
+}
+
+/** Où un segment du plan passe dans la part `t`. */
+function cordesDeLaPart(t: PartDeZone): Cordes {
+  if (t.forme?.kind === 'disque') { const { rayon } = t.forme; return (a, b) => cordeDuDisque(t, rayon, a, b); }
+  const contour = contourDeLaPart(t);
+  return (a, b) => (contour.length ? cordesDuContour(contour, a, b) : []);
+}
+
+/** Le trajet `a`–`b` passe-t-il dans la part `t`, ou à `marge` d'elle ? */
+function coupeLaPart(t: PartDeZone, a: Pt, b: Pt, marge: number): boolean {
+  if (t.forme?.kind === 'disque') return cordeDuDisque(t, t.forme.rayon + marge, a, b).length > 0;
+  return cordesDeLaPart(t)(a, b).length > 0
+    || (marge > 0 && cotesDe(contourDeLaPart(t)).some((cote) => carreDeLEcart({ a, b }, cote) <= marge ** 2));
+}
+
+/** De quoi voir la part `t` d'un œil qui n'y est pas : son milieu, et des points à `marge` hors de son bord. */
+export function abordsDeLaPart(t: PartDeZone, marge: number): PiedPose[] {
+  const { forme, vers } = t, ici = ancreDePart(t);
+  if (forme?.kind === 'disque') return [ici, ...Array.from({ length: 8 }, (_, i) => {
+    const r = forme.rayon + marge, a = i * Math.PI / 4;
+    return { ...ici, x: t.x + r * Math.cos(a), y: t.y + r * Math.sin(a) };
+  })];
+  const l = vers ? Math.hypot(vers.x - t.x, vers.y - t.y) : 0;
+  if (!forme || !vers || !l) return [ici];
+  const u = { x: (vers.x - t.x) / l, y: (vers.y - t.y) / l }, r = forme.largeur / 2 + marge;
+  return [0, 0.5, 1].flatMap((k) => [0, -r, r].map((e) => ({ ...ici, x: t.x + u.x * forme.longueur * k - u.y * e, y: t.y + u.y * forme.longueur * k + u.x * e })));
+}
+
+/** Les parts d'une fumée telles que le regard les rencontre (`Espace.regard`), sur la hauteur d'un étage. LDB 85 l.331 */
+export const voilesDe = (scene: Scene, parts: readonly PartDeZone[], cat: Catalogue): Voile[] => parts.map((t) => {
+  const bas = coteDuPied(scene, t, cat);
+  return { cordes: cordesDeLaPart(t), bas, haut: bas + METRES_PER_LEVEL };
+});
 
 /** Cases bloquant la Ligne de Vue (toutes zones opaques confondues). */
-export const losBlockingTiles = (zones: BattleZone[] | undefined): Pt[] =>
+export const losBlockingTiles = (zones: BattleZone[] | undefined): PartDeZone[] =>
   (zones ?? []).filter((z) => z.blocksLoS).flatMap((z) => z.tiles);
 
 /** Disque de Chebyshev de `radiusTiles` cases (`porteeEnCases` d'un rayon en mètres). `z` propagé
  *  sur chaque case (défaut absent/0, byte-identique sans lui) — un disque posé à l'étage `z` ne
- *  couvre pas les cases de même (x,y) au rez (`zoneCovers` compare `t.z ?? 0`). */
-export function discTiles(center: Pt, radiusTiles: number, z?: number): Pt[] {
+ *  couvre pas les cases de même (x,y) au rez (`zoneCovers` compare `t.z ?? 0`). À une échelle continue, le disque. */
+export function discTiles(center: PiedPose, radiusTiles: number, z?: number, echelle?: Echelle): PartDeZone[] {
+  if (estContinue(echelle)) return [{ ...ancreDePart(center, z), forme: { kind: 'disque', rayon: radiusTiles } }];
   const out: Pt[] = [];
   for (let dy = -radiusTiles; dy <= radiusTiles; dy++)
     for (let dx = -radiusTiles; dx <= radiusTiles; dx++)
@@ -190,28 +273,39 @@ export function discTiles(center: Pt, radiusTiles: number, z?: number): Pt[] {
   return out;
 }
 
-/** Marge des comparaisons flottantes de `dansLaLigne`. */
+/** Marge des comparaisons flottantes de `dansLaLigne` et de `dansLaForme`. */
 const EPSILON = 1e-9;
+
+/** Où tombe `c` sur l'axe d'`origine` vers `visee` : son avancée et son écart ; `null` sans axe. */
+function surLAxe(c: Pt, origine: Pt, visee: Pt): { projection: number; distanceALAxe: number } | null {
+  const vx = visee.x - origine.x, vy = visee.y - origine.y, norme = Math.hypot(vx, vy);
+  const dx = c.x - origine.x, dy = c.y - origine.y;
+  return norme ? { projection: (dx * vx + dy * vy) / norme, distanceALAxe: Math.abs(dx * vy - dy * vx) / norme } : null;
+}
+
+/** Le point `p` est-il dans la forme de `t`, bords compris, ou à `marge` d'elle ? La ligne commence devant son origine, et ne
+ *  prend pas qui s'y tient. */
+function dansLaForme(t: PartDeZone, p: Pt, marge = 0): boolean {
+  if (t.forme?.kind === 'disque') return Math.hypot(p.x - t.x, p.y - t.y) <= t.forme.rayon + marge + EPSILON;
+  const { forme } = t, axe = t.vers && surLAxe(p, t, t.vers);
+  if (!axe || !forme || Math.max(Math.abs(axe.projection), axe.distanceALAxe) <= EPSILON) return false;
+  return axe.projection + marge > EPSILON
+    && Math.hypot(Math.max(0, -axe.projection, axe.projection - forme.longueur), Math.max(0, axe.distanceALAxe - forme.largeur / 2)) <= marge + EPSILON;
+}
 
 /** La case `c` est-elle dans la ligne `ligne` partie d'`origine` vers `visee` ? Le centre de la case est à au plus une
  *  demi-largeur plus une demi-case de l'axe, devant l'origine, et à au plus `longueur` cases de Chebyshev d'elle : la
  *  bande n'a aucun trou et toute visée à portée est dans la ligne. LRCC 23 l.191, l.381 */
 export function dansLaLigne(c: Pt, origine: Pt, visee: Pt, ligne: Extract<FormeDeZdE, { kind: 'ligne' }>): boolean {
-  const vx = visee.x - origine.x;
-  const vy = visee.y - origine.y;
-  const norme = Math.hypot(vx, vy);
-  if (norme === 0) return false;
-  const dx = c.x - origine.x;
-  const dy = c.y - origine.y;
-  const projection = (dx * vx + dy * vy) / norme;
-  const distanceALAxe = Math.abs(dx * vy - dy * vx) / norme;
-  return distanceALAxe <= (ligne.largeur - 1) / 2 + 0.5 + EPSILON && projection > EPSILON && chebyshev(origine, c) <= ligne.longueur;
+  const axe = surLAxe(c, origine, visee);
+  return !!axe && axe.distanceALAxe <= (ligne.largeur - 1) / 2 + 0.5 + EPSILON && axe.projection > EPSILON && chebyshev(origine, c) <= ligne.longueur;
 }
 
 /** Cases de la ZdE `forme` : le disque centré sur `visee`, ou la ligne partie d'`origine` vers `visee`. `z` propagé sur
- *  chaque case, comme `discTiles`. */
-export function casesDeLaZdE(forme: FormeDeZdE, origine: Pt, visee: Pt, z?: number): Pt[] {
-  if (forme.kind === 'disque') return discTiles(visee, forme.rayon, z);
+ *  chaque case, comme `discTiles`. À une échelle continue, la forme même. */
+export function casesDeLaZdE(forme: FormeDeZdE, origine: PiedPose, visee: PiedPose, z?: number, echelle?: Echelle): PartDeZone[] {
+  if (forme.kind === 'disque') return discTiles(visee, forme.rayon, z, echelle);
+  if (estContinue(echelle)) return [{ ...ancreDePart(origine, z), forme, vers: { x: visee.x, y: visee.y } }];
   const out: Pt[] = [];
   for (let dy = -forme.longueur; dy <= forme.longueur; dy++)
     for (let dx = -forme.longueur; dx <= forme.longueur; dx++) {
@@ -220,6 +314,10 @@ export function casesDeLaZdE(forme: FormeDeZdE, origine: Pt, visee: Pt, z?: numb
     }
   return out;
 }
+
+/** Le corps `c` se tient-il au départ `origine` de la ligne `forme`, qui commence devant lui ? LDB 47 l.28 */
+export const auDepartDeLaLigne = (forme: FormeDeZdE, origine: Pt, c: CorpsDeZone): boolean =>
+  forme.kind === 'ligne' && c.pos?.x === origine.x && c.pos.y === origine.y;
 
 /** Dimensions de la carte (`Scene.dimensions`) — porteuses de la BORNE des zones. */
 export type MapDims = { w: number; h: number };
@@ -232,9 +330,10 @@ export const inMapBounds = (dims: MapDims | undefined, p: Pt): boolean =>
 /** INVARIANT d'ÉCRITURE de `battle.zones[].tiles` : une zone ne stocke QUE des cases de la carte.
  *  Toute géométrie de pose (`discTiles`/`wallTiles`/`smokeZone`) est non bornée par construction —
  *  un disque posé au coin déborde en coordonnées négatives, et les lecteurs (surbrillances, LdV,
- *  barrières) propagent alors des cases hors carte. Se pose au SITE D'ÉCRITURE, jamais chez les lecteurs. */
-export const clampZoneTiles = (tiles: Pt[], dims: MapDims | undefined): Pt[] =>
-  tiles.filter((t) => inMapBounds(dims, t));
+ *  barrières) propagent alors des cases hors carte. Se pose au SITE D'ÉCRITURE, jamais chez les lecteurs. Une forme exacte
+ *  reste entière. */
+export const clampZoneTiles = (tiles: PartDeZone[], dims: MapDims | undefined): PartDeZone[] =>
+  tiles.filter((t) => t.forme || inMapBounds(dims, t));
 
 /** Cases couvertes par une aire authorée (rectangle plein ou disque de Chebyshev) — `z` propagé sur
  *  chaque case (défaut 0, cf. `SceneEffectZone.z`, #782/#799) : une zone d'étage 1 ne couvre pas les
@@ -283,8 +382,8 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
  *  une barrière sans `blockGroups` bloque tout le monde ; sinon seulement les Groupes correspondants
  *  (groupMatch), lus en direct par `groupesDe` ; un mover inconnu est bloqué par prudence quand un
  *  filtre existe. Injecté dans `occupied()` → respecté par TOUT déplacement. */
-export function barrierTilesFor(zones: BattleZone[] | undefined, mover: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): Pt[] {
-  const out: Pt[] = [];
+export function barrierTilesFor(zones: BattleZone[] | undefined, mover: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): PartDeZone[] {
+  const out: PartDeZone[] = [];
   for (const z of zones ?? []) {
     if (!z.barrier) continue;
     if (z.gate && (!mover || !zoneTargets(z, mover, cat))) continue;
@@ -295,11 +394,20 @@ export function barrierTilesFor(zones: BattleZone[] | undefined, mover: Combatan
   return out;
 }
 
+/** L'épaisseur (m) d'un mur de zone. LDB 48 l.286 */
+const EPAISSEUR_D_UN_MUR_M = 1;
+
 /** Cases d'un MUR (Mur de feu, LDB 47 : « épais de 1 mètre ») : segment PERPENDICULAIRE à l'axe
  *  lanceur→centre, centré sur `center`, de `lengthTiles` cases (épaisseur 1 case). Lanceur sur
  *  le centre (axe nul) : mur horizontal par défaut. `z` propagé sur chaque case (défaut absent/0,
- *  byte-identique sans lui) — même patron que `discTiles`/`zoneAreaTiles`. */
-export function wallTiles(from: Pt, center: Pt, lengthTiles: number, z?: number): Pt[] {
+ *  byte-identique sans lui) — même patron que `discTiles`/`zoneAreaTiles`. À une échelle continue, la bande d'un mètre
+ *  d'épaisseur, droite au plus juste sur l'axe. LDB 48 l.286 */
+export function wallTiles(from: PiedPose, center: PiedPose, lengthTiles: number, z?: number, echelle?: Echelle): PartDeZone[] {
+  if (estContinue(echelle)) {
+    const dx = center.x - from.x, dy = center.y - from.y, l = Math.hypot(dx, dy), u = l ? { x: -dy / l, y: dx / l } : { x: 1, y: 0 };
+    const bout = (s: number) => ({ x: center.x + s * u.x * lengthTiles / 2, y: center.y + s * u.y * lengthTiles / 2 });
+    return [{ ...ancreDePart({ ...center, ...bout(-1) }, z), forme: { kind: 'ligne', longueur: lengthTiles, largeur: porteeEnCases(EPAISSEUR_D_UN_MUR_M, echelle) }, vers: bout(1) }];
+  }
   const ax = Math.sign(center.x - from.x);
   const ay = Math.sign(center.y - from.y);
   const perp = ax === 0 && ay === 0 ? { x: 1, y: 0 } : { x: -ay, y: ax };
@@ -338,7 +446,7 @@ export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[
   ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, vise, zoneTalentSpellDRMod(presents, cat), cat) }),
 });
 
-/** Traversée : applique l'`onCross` de chaque zone où le corps passe le long du CHEMIN (`zoneTraversee`) —
+/** Traversée : applique l'`onCross` de chaque zone où `corps`, `mover` à défaut, passe le long du CHEMIN (`zoneTraversee`) —
  *  UNE application par zone et par déplacement (« quiconque traverse le mur »). Zones GATÉES par
  *  un `crossTest` (Forêt d'épines) sont SAUTÉES ici (fonction PURE, sans accès get/set) — résolues
  *  cadence-aware par `applyZoneCrossings` (combatPlacement.ts), seule couture qui les traite. */
@@ -351,13 +459,15 @@ export function crossZones(
   idNeuf: FabriqueDId,
   resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
+  scene: Scene | null = null,
   now?: number,
+  corps: CorpsDeZone = mover,
 ): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   if (mover.dead || isOutOfAction(mover)) return lines;
   for (const z of zones ?? []) {
     if (!z.onCross?.length || z.crossTest) continue;
-    if (!zoneTraversee(z, mover, path, cat)) continue;
+    if (!zoneTraversee(z, corps, path, scene, cat)) continue;
     const sansEffet = zoneSansEffetSur(z, mover, cat);
     if (sansEffet) { lines.push(entreeDeSansObjet(nomDe(mover), sansEffet)); continue; }
     lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, ...ctxDuPoseur(z, mover, [mover], cat), resolveTrapping, catalogue: cat, now }));
@@ -372,6 +482,7 @@ export function zonesRoundTick(
   combatants: Combatant[],
   jouer: (occupant: Combatant, flow: Flow, ctx: Pick<OpsCtx, 'caster' | 'auteurId' | 'label' | 'source' | 'drDIncantation' | 'location'>) => EntreeDuJournal[],
   cat: Catalogue = catalogueDuProcessus(),
+  scene: Scene | null = null,
 ): { entree: EntreeDuJournal; combatant: Combatant }[] {
   const out: { entree: EntreeDuJournal; combatant: Combatant }[] = [];
   for (const z of zones ?? []) {
@@ -379,7 +490,7 @@ export function zonesRoundTick(
     if (!perRound) continue;
     const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
     const occupants = combatants.filter((c) =>
-      !c.dead && !isOutOfAction(c) && zoneCovers(z, c, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
+      !c.dead && !isOutOfAction(c) && zoneCovers(z, c, scene, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
     const contextes = occupants.map((c) => ({ ...(caster ? { caster } : {}), auteurId: z.casterId ?? null, ...ctxDuPoseur(z, c, occupants, cat) }));
     occupants.forEach((combatant, i) => {
       for (const entree of jouer(combatant, perRound, contextes[i])) out.push({ entree, combatant });

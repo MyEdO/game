@@ -76,7 +76,7 @@ function lancer(a: Combatant, e: Combatant, arme: Weapon, touche: boolean, poser
   let arrivee: { x: number; y: number } | undefined;
   const off = bus.on(EVT.ANIM_FLOAT, (d) => { if (d.text === tr('cf.dispersionFlottante')) arrivee = d.pos; });
   try {
-    const res = touche ? resolveRanged(findTrappingById, a, e, arme, deMin, 6, undefined, [], undefined, 1) : RATE;
+    const res = touche ? resolveRanged(findTrappingById, a, e, arme, deMin, 6, undefined, [], undefined, 1, undefined, undefined, undefined, false) : RATE;
     if (touche) expect(res.hit).toBe(true);
     applyAttackResult(banc.getState, banc.setState, a, e, arme, res);
     draineCascade(banc.getState, 20, poser);
@@ -223,7 +223,7 @@ describe('l’arme conjurée lancée met fin à son Sort sur chaque porteur, cha
     const l0 = banc.getState().battle!.log.length;
     lancer(a, e, arme, true);
     const fins = banc.getState().battle!.log.slice(l0).filter((x) => estUneFinDEffet(x.entree));
-    expect(fins.map((x) => [x.actorId, x.entree])).toEqual([['h1', FIN(a, ARME_CONJUREE.label, SRC)], ['b1', FIN(b, ARME_CONJUREE.label, SRC)]]);
+    expect(fins.map((x) => [x.actorId, x.entree])).toEqual([['h1', FIN(a, ARME_CONJUREE.label, { ...SRC, lancer: { parId: a.id, dr: 5 } })], ['b1', FIN(b, ARME_CONJUREE.label, SRC)]]);
   });
 });
 
