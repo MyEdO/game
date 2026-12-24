@@ -930,8 +930,7 @@
     "blessings": [],
     "miracles": [],
     "chaosSpells": [
-      "flot-de-corruption",
-      "festering-inflammation"
+      "flot-de-corruption"
     ],
     "descRef": {
       "book": "livre-de-base",
@@ -960,6 +959,10 @@
         "when": {
           "coeur": "5e"
         },
+        "chaosSpells": [
+          "flot-de-corruption",
+          "festering-inflammation"
+        ],
         "effects": [
           {
             "trigger": "onHit",
