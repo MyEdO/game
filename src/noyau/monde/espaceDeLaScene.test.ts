@@ -92,7 +92,7 @@ describe('les tours à vis', () => {
     const e = maison(id, contour, [2]);
     return { ...e, batisseur: { ...e.batisseur!, floors: 3, story: 3.4, h: 10.2, ...plus } as Emprise['batisseur'] };
   };
-  const enceinte = villeDe([tour('ouest', [10, 10, 17, 17], { courtineVers: 'est' }), tour('est', [35, 10, 42, 17])]);
+  const enceinte = villeDe([tour('ouest', [10, 10, 17, 17], { courtines: [{ vers: 'est' }] }), tour('est', [35, 10, 42, 17])]);
   const rue = en(13.5, 20), tablier = en(26, 13.5, 2);
   /** De palier à palier, vis de rayon 1,12 : foulée à 0,683, arc au sol de 3,254, deux quarts de palier de 0,519 + 0,857. */
   const VIS_M = 6.006;
@@ -108,6 +108,8 @@ describe('les tours à vis', () => {
     expect(e.pieceA(tablier)).toEqual({ batiment: 'ouest', niveau: 2, piece: undefined });
     expect(chemins.vers(en(38.5, 13))!.map((p) => p.z)).toEqual(expect.arrayContaining([0, 1, 2]));
     expect(espace(enceinte, () => false).pour(HOMME_M).cheminsDepuis(rue).vers(tablier)).toBeNull();
+    const fermee = villeDe([tour('ouest', [10, 10, 17, 17], { courtines: [{ vers: 'est', sansRonde: true }] }), tour('est', [35, 10, 42, 17])]);
+    expect(espace(fermee, () => true).pour(HOMME_M).cheminsDepuis(rue).vers(tablier), 'une courtine sans ronde').toBeNull();
   });
 
   it('arrête le corps au parapet de la ronde et aux murs de la tour', () => {

@@ -2,9 +2,9 @@
 
 ## **Cockatrice**
 
-Difforme et repoussante, la cockatrice est la plus infâme des aberrations : une créature qui aurait jadis été « bénie » par les Puissances de la Ruine,
 
-abandonnée depuis longtemps et parfaitement misérable, mais toujours extrêmement dangereuse. Les chevaliers de Bretonnie considèrent que rare sont les créatures aussi capables de mettre à l'épreuve un guerrier. Lorsqu'ils chassent ces bêtes, les plus sages d'entre eux portent des casques qui les rendent presque aveugles, car ceux qui croisent le regard maudit d'une cockatrice sont aussitôt transformés en pierre.
+
+Difforme et repoussante, la cockatrice est la plus infâme des aberrations : une créature qui aurait jadis été « bénie » par les Puissances de la Ruine, abandonnée depuis longtemps et parfaitement misérable, mais toujours extrêmement dangereuse. Les chevaliers de Bretonnie considèrent que rare sont les créatures aussi capables de mettre à l'épreuve un guerrier. Lorsqu'ils chassent ces bêtes, les plus sages d'entre eux portent des casques qui les rendent presque aveugles, car ceux qui croisent le regard maudit d'une cockatrice sont aussitôt transformés en pierre.
 
 Une cockatrice ressemble à un grand oiseau difforme, avec un bec à crocs dentelés, ce qui est peu commun chez les rapaces. Leur corps est couvert de plumes et de fourrure, mais de manière inégale et désordonnée. On y trouve fréquemment des zones nues et des couleurs aberrantes qui n'existent pas dans la nature. Elles ont une queue semblable à un serpent, recouverte d'écailles et au bout de laquelle se trouvent des serres griffues et acérées comme celles qui ornent leurs pattes. Du moins, c'est à cela que ressemble le spécimen empaillé et présenté au Musée des Triomphes, dans les environs de Montfort. La conservatrice m'a assuré qu'il s'agissait d'une authentique représentante de cette répugnante espèce, et je n'ai pas douté de sa sincérité. Elle a également souligné que les chevaliers avaient remarqué le « sifflement » résonnant qui émanait de la bête au combat. Ce son était suffisamment distinct pour permettre aux chevaliers qui se privent de leur vue de viser leur proie.
 
@@ -33,6 +33,6 @@ Les cendres d'une cockatrice brûlée sont particulièrement prisées des alchim
 
 **Facultatifs :** Effrayé (Belettes), Infecté, Souffle
 
-**65**
+
 
 <span id="page-68-0" data-folio="66"></span>

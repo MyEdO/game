@@ -27,21 +27,9 @@
     },
     {
       "fichier": "Source/WH - V4 - Le zoo imperial/01 - TROIS EXPEDITIONS.md",
-      "ref": "ZI 1 folio 11",
-      "occurrence": 1,
-      "pdfChars": 1277
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/01 - TROIS EXPEDITIONS.md",
       "ref": "ZI 1 folio 9",
       "occurrence": 1,
       "pdfChars": 809
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/02 - Griffon.md",
-      "ref": "ZI 2 folio 21",
-      "occurrence": 1,
-      "pdfChars": 810
     },
     {
       "fichier": "Source/WH - V4 - Le zoo imperial/04 - L'abominable Halagrundsor.md",
@@ -62,24 +50,6 @@
       "pdfChars": 835
     },
     {
-      "fichier": "Source/WH - V4 - Le zoo imperial/05 - Amibe.md",
-      "ref": "ZI 5 folio 53",
-      "occurrence": 1,
-      "pdfChars": 894
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/05 - Amibe.md",
-      "ref": "ZI 5 folio 57",
-      "occurrence": 1,
-      "pdfChars": 263
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/05 - Amibe.md",
-      "ref": "ZI 5 folio 62",
-      "occurrence": 1,
-      "pdfChars": 2137
-    },
-    {
       "fichier": "Source/WH - V4 - Le zoo imperial/07 - Chimere.md",
       "ref": "ZI 7 folio 72",
       "occurrence": 1,
@@ -90,24 +60,6 @@
       "ref": "ZI 7 folio 73",
       "occurrence": 1,
       "pdfChars": 608
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/10 - Macareux a bec tranchant.md",
-      "ref": "ZI 10 folio 81",
-      "occurrence": 1,
-      "pdfChars": 415
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/13 - Sirene.md",
-      "ref": "ZI 13 folio 87",
-      "occurrence": 1,
-      "pdfChars": 1000
-    },
-    {
-      "fichier": "Source/WH - V4 - Le zoo imperial/13 - Sirene.md",
-      "ref": "ZI 13 folio 89",
-      "occurrence": 1,
-      "pdfChars": 1184
     },
     {
       "fichier": "Source/WH - V4 - Le zoo imperial/13 - Sirene.md",
