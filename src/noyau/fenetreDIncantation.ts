@@ -27,6 +27,7 @@ import { magieDuLieu } from './magieDuLieu';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import {
   capaciteDeCibles,
+  ciblesDeLIncantation,
   castOvercastAxes,
   contreSortAttendu,
   effectiveSpellOf,
@@ -453,7 +454,8 @@ function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLance
   const pc = s.pendingCast;
   const res = pc?.result;
   if (!pc || !res) return null;
-  const primaire = s.pendingCastOpposition?.participants.find((p) => p.id === pc.targetId);
+  const effectif = effectiveSpellOf(pc, actorIn(s, pc.casterId), catalogueDu(s));
+  const primaire = effectif && s.pendingCastOpposition?.participants.find((p) => p.id === ciblesDeLIncantation(s, pc, effectif)[0]?.id);
   const annule = res.cast && (
     contreSortAttendu(s, pc).length > 0
     || (!!primaire && (!primaire.result || primaire.result.resisted)));

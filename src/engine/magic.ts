@@ -101,6 +101,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   entreeDe,
   regle,
+  regleActive,
   type Catalogue,
   type EntreeDuDataset,
   coeurDeLaPartie,
@@ -875,6 +876,19 @@ export interface CastTestModsContext {
   niMods?: readonly CastingNumberMod[];
 }
 
+/** Les robes de sorcier que porte `c`, chacune avec le Domaine auquel elle est liée. VDM 12 l.23-25 */
+const robesPortees = (c: Combatant, cat: Catalogue): { robe: ItemInstance; domaine: string }[] => (c.items ?? []).flatMap((robe) => {
+  const domaine = domaineDeLObjet(robe, cat);
+  return domaine !== undefined && isWearable(robe, cat) && isHeld(c, robe) ? [{ robe, domaine }] : [];
+});
+
+/** `c`, sans la robe du Domaine de `spell`, n'est pas vêtu de façon appropriée au Vent qu'il attire (règle `magie-tenue-du-vent`) ;
+ *  un Domaine sans Vent n'attend aucune tenue. LDB 46 l.150 ; VDM 12 l.25 */
+function sansLaTenueDuVent(c: Combatant, spell: SpellLike, cat: Catalogue): boolean {
+  const d = spell.domainId && entreeDe('domains', spell.domainId.id, cat);
+  return !!d?.arcane && !!d.wind && regleActive('magie-tenue-du-vent', cat) === true && !robesPortees(c, cat).some((r) => r.domaine === d.id);
+}
+
 /** La robe que porte `c`, Sorcier de Collège, de village ou dissident (un Domaine arcanique qui n'est ni sombre ni celui
  *  d'un peuple), liée à un Domaine qu'il ne pratique pas ; `undefined` sans elle, et en 5e. VDM 12 l.23 ; CRB 099 l.11 */
 function robeDUnAutreDomaine(c: Combatant, cat: Catalogue): ItemInstance | undefined {
@@ -884,14 +898,12 @@ function robeDUnAutreDomaine(c: Combatant, cat: Catalogue): ItemInstance | undef
     const d = entreeDe('domains', id, cat);
     return !!d?.arcane && !d.dark && !d.onlyGroups;
   });
-  return vise ? c.items?.find((it) => {
-    const domaine = domaineDeLObjet(it, cat);
-    return domaine !== undefined && !pratiques.includes(domaine) && isWearable(it, cat) && isHeld(c, it);
-  }) : undefined;
+  return vise ? robesPortees(c, cat).find((r) => !pratiques.includes(r.domaine))?.robe : undefined;
 }
 
 /** Les lignes de DR propres à un Test de la famille Incantation, SOURCE UNIQUE de ce que le moteur compte et de ce que
- *  l'écran montre. `toujours` : armure, robe d'un autre Domaine (`robeDUnAutreDomaine`), mer, vent du Domaine et part du lieu sans condition ; `reussite` : Talents
+ *  l'écran montre. `toujours` : armure, robe d'un autre Domaine (`robeDUnAutreDomaine`) ou, sans elle, tenue inappropriée au Vent
+ *  (`sansLaTenueDuVent`), mer, vent du Domaine et part du lieu sans condition ; `reussite` : Talents
  *  (`castTestTalentDR`) et part du lieu qui demande une réussite. LDB 46 l.22-24, l.130, l.150, l.156 ; LDB 10 l.19 ;
  *  LDB 40 l.13 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 12 l.23 ; VDM 14 l.26, l.160, l.167, l.249 ; EER 084 l.7-423 */
 export function lignesDuTestDeMagie(
@@ -916,6 +928,7 @@ export function lignesDuTestDeMagie(
   return [
     ...(armure ? [{ label: t('incantation.dr.armure'), dr: -armure, famille: 'jet' as const, ref: RULE_REF['repousser-les-vents'] }] : []),
     ...(robe ? [{ label: t('incantation.dr.robe', { robe: itemLabel(robe, cat) }), dr: -1, famille: 'jet' as const, ref: { category: 'trappings', id: robe.trappingId! } }] : []),
+    ...(spell && !robe && sansLaTenueDuVent(caster, spell, cat) ? [{ label: t('incantation.dr.tenue', { vent: nomDuVent }), dr: -1, famille: 'jet' as const, ref: RULE_REF['repousser-les-vents'] }] : []),
     ...(mer ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, famille: 'circonstance' as const, ref: domaine }] : []),
     ...(vent ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, famille: 'circonstance' as const, ref: domaine }] : []),
     ...lieu,

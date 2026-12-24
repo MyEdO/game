@@ -6996,8 +6996,8 @@ export function contreSortAttendu(s: JeuAvecCatalogue, pc: PendingCast): Combata
   const cat = catalogueDu(s);
   if (!pc.result || pc.counterspellRouted || !battle) return [];
   const caster = inBattleId(battle, pc.casterId);
-  const target = inBattleId(battle, pc.targetId);
   const spell = effectiveSpellOf(pc, caster, cat);
+  const target = spell && ciblesDeLIncantation(s, pc, spell)[0];
   if (!caster || !target || !spell) return [];
   if (!isDispellableCast(pc, spell, cat)) return [];
   return counterspellCandidates(battle, scene, caster, zoneNonPosee(pc) ? caster : target, cat);
@@ -7133,12 +7133,18 @@ function testDOppositionDeSort(spellId: string, opposed: NonNullable<SpellData['
   return opposed.skill ? { skill: opposed.skill } : { characteristic: garanti(opposed.characteristic, spellId, 'opposition de sort') };
 }
 
-/** Cibles SUPPLÉMENTAIRES d'une incantation figée (Surincantation, LDB 47 l.28-31), tenues dans leur capacité par leurs
- *  poseurs (`capaciteDeCibles`). SOURCE UNIQUE de l'application et de l'étape d'opposition. */
-export function castExtraTargets(get: Get, pc: PendingCast): Combatant[] {
-  return (pc.extraTargetIds ?? [])
-    .map((id) => actorIn(get(), id))
-    .filter((x): x is Combatant => !!x);
+/** Une option prise tourne-t-elle vers autrui un Sort qui ne vise que son lanceur ? Ses cibles se désignent alors toutes après
+ *  le jet. VDM 11 l.467 */
+const viseAutrui = (spell: SortJoue): boolean =>
+  spell.initiales?.target?.kind === 'self' && spell.target?.kind !== 'self' && spell.target?.kind !== 'area';
+
+/** Les cibles d'une incantation figée, la principale en tête : `pc.targetId` puis les supplémentaires (LDB 47 l.28-31), ou les
+ *  seules désignées d'un Sort tourné vers autrui (`viseAutrui`), tenues dans leur capacité par leurs poseurs
+ *  (`capaciteDeCibles`). SOURCE UNIQUE de l'application, de l'opposition, du Contre-sort et de l'issue montrée. */
+export function ciblesDeLIncantation(s: JeuAvecCatalogue, pc: PendingCast, spell: SortJoue): Combatant[] {
+  const designees = pc.extraTargetIds ?? [];
+  const ids = designees.length && viseAutrui(spell) ? designees : [pc.targetId, ...designees];
+  return ids.map((id) => actorIn(s, id)).filter((x): x is Combatant => !!x);
 }
 
 /** Étape « Test opposé de la/des cible(s) » d'une incantation figée (`SpellSpec.opposed`) : ouvre le
@@ -7156,10 +7162,10 @@ export function openCastOppositionStep(get: Get, set: SetFn): boolean {
   if (get().pendingCastOpposition) return true;
   if (zoneNonPosee(pc)) return false;
   const caster = actorIn(get(), pc.casterId);
-  const target = actorIn(get(), pc.targetId);
   const spell = effectiveSpellOf(pc, caster, get().catalogue);
-  if (!caster || !target || !spell) return false;
-  return openCastOpposition(get, set, pc, [target, ...castExtraTargets(get, pc)]);
+  const cibles = spell ? ciblesDeLIncantation(get(), pc, spell) : [];
+  if (!caster || !cibles.length) return false;
+  return openCastOpposition(get, set, pc, cibles);
 }
 
 /** Aucun pas de Surincantation : la forme initiale d'une ZdE. */
@@ -7538,12 +7544,12 @@ export function overcastReset(): Partial<PendingCast> {
   return { overcast: undefined, optionsDeSurincantation: undefined, extraTargetIds: undefined, chosenTableRolls: undefined };
 }
 
-/** Les cibles au-delà de la première : celles de la Cible de `spell` sous ses options, et celles que `pas` pas de Cible ouvrent.
- *  LDB 47 l.15-17 */
+/** Les cibles à désigner après le jet : celles de la Cible de `spell` sous ses options, sans la première, visée avant le jet, sauf
+ *  Sort tourné vers autrui (`viseAutrui`), et celles que `pas` pas de Cible ouvrent. LDB 47 l.15-17 */
 export function capaciteDeCibles(spell: SortJoue, pas: number, caster: Combatant, cat: Catalogue): number {
   const imprimee = spellTargetCount(spell, caster, cat);
   const sousOptions = spellTargetCount({ target: spell.target }, caster, cat);
-  return extraTargetCapacity(overcastSourceOf(spell), pas, imprimee, cat) + sousOptions - 1;
+  return extraTargetCapacity(overcastSourceOf(spell), pas, imprimee, cat) + sousOptions - (viseAutrui(spell) ? 0 : 1);
 }
 
 /** L'allocation de `pc` après un geste, ramenée à ce que son Sort permet : un axe fermé ou un cran perdu rend ses DR, les
@@ -7591,7 +7597,7 @@ export function surincantationDuMoteur(
  *  capacité (`capaciteDeCibles`). Les options à prix fixe passent d'abord : tant qu'une option ouverte, payable et sous son maximum (`prisesAuPlus`) gagne en
  *  valeur (`spellActionValue`, `valeurNetteDeZone`, prix déduit), celle qui gagne le plus par DR, jamais une dont le prix, au
  *  pire de ses dés, met le lanceur à 0 Blessure. L'échelle à prix ne se paie que d'un gain qui passe ce prix. Cibles
- *  retenues : de valeur positive, hors celles que la Prière ferait pécher (`priereFeraitPecher`), au plus proche. Le
+ *  retenues : de valeur positive, hors les adversaires d'un Sort tourné vers autrui (`viseAutrui`) et celles que la Prière ferait pécher (`priereFeraitPecher`), au plus proche. Le
  *  partage Portée/Cible couvre le plus de cibles au moins de pas ; le reliquat va au plus haut cran payable de l'option du Sort (`cransDOption`), puis aux Dégâts, sinon
  *  à la Durée. Rend le patch du pendingCast ({} si rien). LDB 47 l.13-17, l.28 ; LDB 41 l.21-27 ; LDB 42 l.9-13 ; VDM 02 l.198 ; #885 */
 export function aiOvercastPlan(
@@ -7609,7 +7615,7 @@ export function aiOvercastPlan(
   const surplus = castOvercastSurplus(res, critChoice, cat);
   const evalCtx = { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat };
   const retenues = (sort: SortJoue, r: number, capacite: number): Combatant[] => (capacite <= 0 ? [] : overcastTargetCandidates(scene, pool, caster, pc.targetId, sort, source, r, sight, cat)
-    .filter((t) => spellActionValue(caster, sort, { kind: 'unit', subject: t }, evalCtx) > 0 && !priereFeraitPecher(caster, sort.id, t.id, cat))
+    .filter((t) => !(viseAutrui(sort) && effectivelyHostile(caster, t)) && spellActionValue(caster, sort, { kind: 'unit', subject: t }, evalCtx) > 0 && !priereFeraitPecher(caster, sort.id, t.id, cat))
     // Hors combat, sans position, l'écart est NaN : 0 garde l'ordre du groupe.
     .sort((a, b) => distanceDeCombat(scene, caster, a, cat) - distanceDeCombat(scene, caster, b, cat) || 0)
     .slice(0, capacite));
@@ -7631,7 +7637,7 @@ export function aiOvercastPlan(
       const couverts = occupantsVises(pool, caster, sort, casesDeLaZdE(forme, caster.pos, centre, centre.z), pc.choixDeCibles, { sl: res.sl }, cat);
       return valeurNetteDeZone(caster, sort, couverts.filter((c) => effectivelyHostile(caster, c)), couverts.filter((c) => !effectivelyHostile(caster, c)), ctx);
     }
-    return [...(cible ? [cible] : []), ...extras]
+    return [...(cible && !(extras.length && viseAutrui(sort)) ? [cible] : []), ...extras]
       .reduce((n, c) => n + spellActionValue(caster, sort, c.id === caster.id ? { kind: 'self' } : { kind: 'unit', subject: c }, ctx), 0);
   };
   const coutDe = (dus: readonly GroupeDuLancement[]): number => dus.reduce((n, g) => n + harmOfOps(caster, caster, g.prix ?? [], cat), 0);
@@ -7680,7 +7686,8 @@ export function aiOvercastPlan(
 
 /** Cibles SUPPLÉMENTAIRES proposables pour la Surincantation « Cible », hors cible principale, à portée quand les
  *  positions existent, en état d'être ciblées : un sort offensif (`spellIsOffensive`) vise un adversaire encore en
- *  combat, un sort bénéfique un allié de la cible principale non mort ni évacué. LDB 47 l.28-31 ; LDB 18 l.42-46 */
+ *  combat, un sort bénéfique un allié de la cible principale non mort ni évacué ; tourné vers autrui (`viseAutrui`), les deux camps.
+ *  LDB 47 l.28-31 ; LDB 18 l.42-46 ; VDM 11 l.467 */
 export function overcastTargetCandidates(
   scene: Scene | null,
   pool: readonly Combatant[],
@@ -7698,7 +7705,8 @@ export function overcastTargetCandidates(
   const camp = campOf(offensif ? caster : (pool.find((m) => m.id === targetId) ?? caster));
   return pool.filter((m) => {
     if (m.id === targetId) return false;
-    if (offensif ? campOf(m) === camp || isOutOfAction(m, cat) : campOf(m) !== camp || m.dead || m.outOfRencontre) return false;
+    if (viseAutrui(spell) ? m.dead || m.outOfRencontre
+      : offensif ? campOf(m) === camp || isOutOfAction(m, cat) : campOf(m) !== camp || m.dead || m.outOfRencontre) return false;
     return aPorteeEnVue(scene, caster, m, range, sight, cat);
   });
 }

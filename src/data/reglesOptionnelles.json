@@ -1615,6 +1615,18 @@
     "hint": "Points de Péché du lanceur pour chaque cible qu’une même Prière réussie a déjà visée dans la rencontre. À 0, la répétition est sans conséquence."
   },
   {
+    "id": "magie-tenue-du-vent",
+    "type": "reglesOptionnelles",
+    "label": "Tenue appropriée au Vent (maison)",
+    "ref": "LDB 46 l.150",
+    "maison": "Le livre laisse au MJ de dire si la tenue convient au Vent (LDB 46 l.150). Est vêtu de façon appropriée qui porte une robe de sorcier liée au Domaine de ce Vent (VDM 12 l.25). Les Domaines sans Vent et la Magie mineure n’en demandent aucune. Le malus ne se cumule pas avec celui de la robe d’un Domaine non pratiqué (VDM 12 l.23), dont la cause est la même. Désactivée par défaut : les Sorciers débutants et la plupart des lanceurs du bestiaire n’ont pas de robe. Valeur maison révisable.",
+    "group": "Magie",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Activée, un lanceur qui ne porte pas de robe de sorcier liée au Vent qu’il attire subit −1 DR à ses Tests d’Incantation et de Focalisation, en plus du malus d’armure. Désactivée par défaut."
+  },
+  {
     "id": "magie-sorcellerie",
     "type": "reglesOptionnelles",
     "label": "Sorcellerie",

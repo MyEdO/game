@@ -286,7 +286,7 @@ export function opValue(op: GameOp, caster: Combatant, subject: Combatant, ctx: 
     case 'skillMod':
       return op.mod > 0 ? marginalBuff(subject, op, ctx, cat) : Math.abs(op.mod) / 10;
     case 'augmentWeapon': case 'grantWeapon': case 'grantNaturalWeapon':
-    case 'gainAdvantage': case 'topUpAdvantage': case 'grantFreeAttack':
+    case 'gainAdvantage': case 'topUpAdvantage': case 'grantFreeAttack': case 'polymorph':
       return marginalBuff(subject, op, ctx, cat);
     // CONTRÔLE hostile.
     case 'condition':

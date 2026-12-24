@@ -100,7 +100,7 @@ import {
   pousserLeContreSort,
   openCastOppositionStep,
   capaciteDeCibles,
-  castExtraTargets,
+  ciblesDeLIncantation,
   surincantationRejugee,
   applySurprise,
   sortirDeLOrdre,
@@ -3207,11 +3207,11 @@ export function cloturesDuCombat(get: Get, set: Set) {
         return;
       }
       const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
-      const target = garanti(actorIn(get(), pc.targetId), pc.targetId, 'cible du sort');
       const spell = garanti(effectiveSpellOf(pc, caster, get().catalogue), pc.spellId, 'sort'); // NI ×2 si lecture au grimoire (LDB 47 l.21)
       // Surincantation : cibles supplémentaires + multiplicateur de durée (LDB 47 l.28-31).
       // ZdE : TOUTES les cibles de la zone sont visées (pas de budget de Surincantation).
-      const extras = castExtraTargets(get, pc);
+      const cibles = ciblesDeLIncantation(get(), pc, spell);
+      garanti(cibles[0], pc.targetId, 'cible du sort');
       // OPPOSITION (`spec.opposed`) : un Sort réussi dont la/les cible(s) opposent leur Test (FM/Int) voit
       // son application DIFFÉRÉE — on ouvre d'abord le multijet d'opposition DANS la modale (GARDE pendingCast).
       // `jetValider('opposition')` repose `opposedOutcome` puis revalide l'incantation (ce bloc est alors sauté).
@@ -3220,7 +3220,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // (Critique, Imparfaite, Colère) suit l'hôte dans sa séquence.
       const ocDur = overcastDurationParts(overcastSourceOf(spell), pc.overcast?.duration ?? 0, get().catalogue);
       sortirDeLHote(get, set, { pendingCast: null }, () => {
-        applyCast(get, set, caster, [target, ...extras], spell, lance, pc.missile, pc.critChoice, {
+        applyCast(get, set, caster, cibles, spell, lance, pc.missile, pc.critChoice, {
           durationMult: ocDur.mult,
           durationBonusRounds: ocDur.bonusRounds,
           overcastDurationSteps: pc.overcast?.duration ?? 0,

@@ -71,7 +71,7 @@ const SOUFFLE = {
 
 const CAT = catalogueDeTest({
   'reglesOptionnelles.json': [
-    ...REGLES_DES_FLUX, drapeau('magie-vdm-incantation', 'VDM 02 l.5-7'), drapeau('magie-sorcellerie', 'LDB 49 l.5'), drapeau('magie-vdm-environnementale', 'VDM 14 l.26'),
+    ...REGLES_DES_FLUX, drapeau('magie-vdm-incantation', 'VDM 02 l.5-7'), drapeau('magie-sorcellerie', 'LDB 49 l.5'), drapeau('magie-vdm-environnementale', 'VDM 14 l.26'), drapeau('magie-tenue-du-vent', 'LDB 46 l.150'),
     drapeau('combat-plafond-avantage-bi', 'LDB 14 l.197'),
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.198', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
     { type: 'reglesOptionnelles', id: 'priere-repetee-peche', label: 'Péché d’une Prière répétée', ref: 'LDB 41 l.17', maison: 'fixture', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3 }],

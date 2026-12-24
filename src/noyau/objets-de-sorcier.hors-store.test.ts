@@ -125,6 +125,66 @@ describe('le DR d’une robe selon son Domaine (VDM 12 l.11, l.23)', () => {
   });
 });
 
+describe('la tenue appropriée au Vent (LDB 46 l.150), règle optionnelle éteinte par défaut', () => {
+  const [VENT_A, VENT_B] = ['vent-a-de-la-tenue', 'vent-b-de-la-tenue'];
+  const [SORT_VA, SORT_VB] = [VENT_A, VENT_B].map((id) => sortDeTest(`sort-${id}`, { domainId: { id } as never }));
+  const sousLaRegle = (cat: Catalogue, active?: boolean): Catalogue => {
+    const livre = livreDe(cat);
+    const c = catalogueDeTest({
+      ...livre, coeur: cat.composition.coeur,
+      'domains.json': [...(livre['domains.json'] ?? []), domaine(VENT_A, { wind: 'Vent A' } as Partial<Domaine>), domaine(VENT_B, { wind: 'Vent B' } as Partial<Domaine>)],
+      'spells.json': [...(livre['spells.json'] ?? []), SORT_VA, SORT_VB] as never,
+    });
+    return active === undefined ? c : { ...c, composition: { ...c.composition, regles: { ...c.composition.regles, 'magie-tenue-du-vent': active } } };
+  };
+  const ETEINTE = sousLaRegle(CAT);
+  const ALLUMEE = sousLaRegle(CAT, true);
+  /** Les lignes « jet » de l'Incantation puis de la Focalisation : leur règle ou leur objet, et leur DR. */
+  const lignes = (c: Combatant, sort = SORT_VA, cat = ALLUMEE) => (['incantation', 'focalisation'] as const).map((kind) =>
+    lignesDuTestDeMagie(c, kind, 'toujours', { spell: sort, env: {} }, cat).map((l) => [l.label, l.dr]));
+  const TENUE = ['Tenue inappropriée au Vent : Vent A', -1];
+
+  it('éteinte par défaut : rien', () => {
+    expect(lignes(sorcier('s', [VENT_A]), SORT_VA, ETEINTE)).toEqual([[], []]);
+  });
+
+  it('allumée : −1 DR à l’Incantation et à la Focalisation sans la robe du Vent, rien sous elle ; rangée, elle ne vêt pas', () => {
+    expect(lignes(sorcier('s', [VENT_A]))).toEqual([[TENUE], [TENUE]]);
+    expect(lignes(sorcier('s', [VENT_A], [robe(VENT_A)]))).toEqual([[], []]);
+    expect(lignes(sorcier('s', [VENT_A], [robe(VENT_A, false)]))).toEqual([[TENUE], [TENUE]]);
+    expect(lignes(sorcier('s', [VENT_A], [robe(VENT_A, true, CAT, BATON)]))).toEqual([[TENUE], [TENUE]]);
+  });
+
+  it('la robe d’un autre Vent pratiqué : −1 ; d’un Domaine non pratiqué, le seul −1 de la robe (VDM 12 l.23)', () => {
+    expect(lignes(sorcier('s', [VENT_A, VENT_B], [robe(VENT_B)]))).toEqual([[TENUE], [TENUE]]);
+    expect(lignes(sorcier('s', [VENT_A, VENT_B], [robe(VENT_B)]), SORT_VB)).toEqual([[], []]);
+    const etrangere = lignes(sorcier('s', [VENT_A], [robe(VENT_B)]));
+    expect(etrangere.map((l) => l.map(([label, d]) => [String(label).includes('Robe témoin'), d]))).toEqual([[[true, -1]], [[true, -1]]]);
+  });
+
+  it('elle s’ajoute à l’armure', () => {
+    const plastron = { uid: 'p', id: 'p', kind: 'armor', label: 'Plastron', equipped: true, pa: 2, locs: ['corps'] } as unknown as ItemInstance;
+    expect(lignes(sorcier('s', [VENT_A], [plastron]))).toEqual([[['Armure', -2], TENUE], [['Armure', -2], TENUE]]);
+  });
+
+  it('ni la dissipation, ni une Prière, ni un Domaine sans Vent', () => {
+    const c = sorcier('s', [VENT_A]);
+    expect(lignesDuTestDeMagie(c, 'dissipation', 'toujours', { spell: SORT_VA, env: {} }, ALLUMEE)).toEqual([]);
+    expect(lignes(c, PRIERE)).toEqual([[], []]);
+    expect(lignes(sorcier('s', [SOMBRE]), SORT_SOMBRE)).toEqual([[], []]);
+  });
+
+  it('un Sort d’Arcane commun : le Vent du Domaine où il se lance', () => {
+    const commun = SORTS_A_NI.commun;
+    expect(lignes(sorcier('s', [VENT_A], [robe(VENT_A)]), commun)).toEqual([[], []]);
+    expect(lignes(sorcier('s', [VENT_A]), commun)).toEqual([[TENUE], [TENUE]]);
+  });
+
+  it('la règle ne s’offre pas en 5e (CRB 099 l.9-11)', () => {
+    expect(lignes(sorcier('s', [VENT_A]), SORT_VA, sousLaRegle(CAT5))).toEqual([[], []]);
+  });
+});
+
 /** `c`, le bâton lié à `spec` en main, ou rangé hors du set actif. */
 const auBaton = (domaines: readonly string[], spec?: string, tenu = true, cat = CAT, reste: ItemInstance[] = []): Combatant => {
   const baton = robe(spec, false, cat, BATON);

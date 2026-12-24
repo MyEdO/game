@@ -35166,12 +35166,10 @@
     "subType": "Bête",
     "cn": 14,
     "range": {
-      "kind": "special",
-      "text": "Vous ou Contact"
+      "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "Vous ou 1 (maximum)"
+      "kind": "self"
     },
     "duration": {
       "kind": "rounds",
@@ -35464,16 +35462,49 @@
             "dr": 4,
             "chaque": true,
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Transformation de Kadon : Choisir 1 Trait de créature optionnel ;"
+              "kind": "choix",
+              "invite": "Quel Trait de créature optionnel choisir ?",
+              "options": [
+                {
+                  "id": "facultatif",
+                  "label": "Trait optionnel",
+                  "parmi": {
+                    "de": "traitsFacultatifs"
+                  },
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "$arg"
+                          }
+                        }
+                      ]
+                    }
                   }
-                ]
+                },
+                {
+                  "id": "aucun",
+                  "label": "Aucun autre"
+                }
+              ]
+            }
+          },
+          {
+            "id": "autrui",
+            "label": "Lancer la transformation sur quelqu'un d'autre",
+            "dr": 4,
+            "sort": {
+              "range": {
+                "kind": "touch"
+              },
+              "target": {
+                "kind": "special",
+                "text": "1 (maximum)"
               }
             }
           }

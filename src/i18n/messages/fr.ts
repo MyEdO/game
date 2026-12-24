@@ -3500,6 +3500,7 @@ export const fr = {
   'incantation.titrePriere': 'Prière',
   'incantation.dr.armure': 'Armure',
   'incantation.dr.robe': '{robe} : Domaine non pratiqué',
+  'incantation.dr.tenue': 'Tenue inappropriée au Vent : {vent}',
   'incantation.dr.mer': '{vent} en mer',
   'incantation.dr.vent': 'Vent : {vent}',
   'incantation.dr.saturation': 'Saturation : {palier}',
