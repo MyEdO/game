@@ -44,7 +44,7 @@ import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { distanceDeCombat, distanceDeContact } from './monde/footprint';
 import { targetArc } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
-import { bearingPostes } from './monde/shipBattery';
+import { bearingPostes, piecesDuBord } from './monde/shipBattery';
 import { serveTargetPoste, isPosteManned } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { spellOps, spellOpsVisees, walkFlow } from '../engine/flowCore';
@@ -295,6 +295,8 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { re
   const maxRange = Math.max(...postes.map((p) => effectiveRange(p.item.range, gbf) ?? 0)); // mètres — la plus longue pièce du bord
   if (maxRange && rangeBandId(distanceDeCombat(s.scene, ship, target, cat), maxRange, mpt, cat) == null)
     return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
+  // MDG 14 l.39
+  if (!piecesDuBord(s.scene, s.battle, ship, side, cat).length) return { reason: 'arc', refus: { motif: 'bordeeSansServant', navire: nomDe(ship) } };
   return null;
 }
 
@@ -785,7 +787,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
 
 /** Le sort `spell` que `active` lancerait sur `cibles` attend-il la porte d'infraction ? LDB 40 l.25-31 */
 const incantationRetenue = (get: Get, set: Set, active: Combatant, spell: EntreeDuDataset<'spells'>, cibles: readonly Combatant[], geste: GesteRetenu): boolean =>
-  !franchirLaPorte(get, set, active, faitsDuSort(active, cibles, spell, get().catalogue), geste);
+  !franchirLaPorte(get, set, active, faitsDuSort(active, cibles, spell, get().catalogue, 'aChoisir'), geste);
 
 /** Ceux que `spell`, lancé d'un clic sur `cible`, viserait : elle, ceux du Souffle qu'il délivre, ou les occupants de la zone ancrée au lanceur ; personne
  *  encore pour la zone d'un point, que sa pose juge (`castCommitZone`). LDB 47 l.28 */

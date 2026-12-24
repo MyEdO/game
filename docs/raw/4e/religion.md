@@ -414,7 +414,7 @@ Les commandements sont les préceptes spécifiques à chaque culte dont la viola
 | « Pensez à vos actes » (0 DR plafonné) | `src/engine/magic.ts` | `prayerMaxZeroDR(c)` |
 | Prières au choix (Vieille Foi) : quota par Talent, prix | `src/engine/sortsDuPnj.ts`, `src/engine/grimoire.ts` | `choixDeSorts()`, `spellCost()` ; quota au `prieresAuChoix` du dieu |
 | Commandements reconnus, culte du prêtre, infractions d'un geste | `src/engine/magic.ts` | `commandementsDe()`, `culteDe()`, `infractionsDuGeste()` |
-| Avertissement avant l'infraction (renoncer, persister) | `src/noyau/infraction.ts` | `franchirLaPorte()`, seule à délivrer le `LaissezPasser` que tout coup et toute arme prise en main exigent |
+| Avertissement avant l'infraction (renoncer, persister) | `src/noyau/infraction.ts` | `franchirLaPorte()`, `franchirLaConscience()`, `sansChoix()` : seul module à délivrer le `LaissezPasser` que tout coup et toute arme prise en main exigent |
 | Péché à l'acte accompli | `src/noyau/triggeredEffects.ts` | `jouerLAgression()`, `jouerLePort()`, `jouerLActivite()`, `jouerLAugmentation()` |
 | Talent Prière (+1 DR / acquisition) | `src/engine/magic.ts` | `castTestTalentDR(c, 'Prière')` |
 | Table Colère des dieux (d100 + +10/Péché) | `src/engine/miscast.ts` | `rollMiscast('colere', sinPoints, domainId, pose, cat)` |
@@ -467,4 +467,4 @@ SEULE RÉSERVE (non bloquante, à laisser tel quel) : dans le « Voir aussi » d
 - Commandements de chaque culte — ch. 26-39 (un fichier par culte ou catalogue unique).
 
 **Écarts code identifiés** :
-- Toutes les rangées de la Colère se jouent. Hors combat, les créatures de 88 et de 141-145 ouvrent leur combat dans la scène où se tient le groupe ; en route, en intermède ou à l'écran d'un lieu, ou sans place pour la créature, combat compris, l'appel reste sur le prêtre jusqu'à la prochaine scène du groupe où elle tient, et ne se perd qu'à sa mort (valeur maison des deux rangées, `src/data/miscast.json` ; `ouvrirLInvocation`, `src/noyau/summonFlow.ts`).
+- Toutes les rangées de la Colère se jouent. Hors combat, les créatures de 88 et de 141-145 ouvrent leur combat dans la scène où se tient le groupe ; en route, en intermède ou à l'écran d'un lieu, ou sans place pour la créature, combat compris, l'appel reste sur le prêtre jusqu'à la prochaine scène du groupe où elle tient, et ne se perd qu'avec lui, mort ou sorti de la partie (valeur maison des deux rangées, `src/data/miscast.json` ; `ouvrirLInvocation`, `src/noyau/summonFlow.ts`).

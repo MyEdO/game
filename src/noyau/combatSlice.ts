@@ -28,7 +28,7 @@ import {
   type EtatDeLaBarre,
 } from './actionRegistry';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { FaitAccompli, LaissezPasser } from '../engine/actesReconnus';
+import { portDe, type FaitAccompli, type LaissezPasser } from '../engine/actesReconnus';
 import type { AttaqueJetee, SuiteDeCoup, PendingCascade, PendingAttack, EnchainementDuCoup } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu, issueDOppose } from './pendings';
 import { SceneEntity, porteMasquee, structureIsDown } from './monde/scene';
@@ -179,7 +179,7 @@ import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSour
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import { agressionDe, enfreint, faitsDuSort, franchirLaConscience, franchirLaPorte, portDe } from './infraction';
+import { agressionDe, enfreint, faitsDuSort, franchirLaConscience, franchirLaPorte } from './infraction';
 import type { GesteFermable } from './actionsDuNoyau';
 import { refuseSi } from './verrousDeFiche';
 import { lacherLeBouclierDuBinome, ramasserDuSol, ramasserHorsCombat } from './objetsAuSol';
@@ -352,8 +352,8 @@ import { idDeLaStructure, isInanimate, structureCombatant } from '../engine/stru
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat } from './planDeNavire';
 import { facingToward, type Dir8 } from '../geometry/dir8';
-import { bearingPostes, mostArmedSide } from './monde/shipBattery';
-import { piecesServies, resolveVolley } from '../engine/volley';
+import { bearingPostes, mostArmedSide, piecesDuBord } from './monde/shipBattery';
+import { resolveVolley } from '../engine/volley';
 import type { ShipManeuverParticipant } from './pendings';
 import { estNavire, isVehicle, milieuDeLaCoque } from '../engine/coque';
 import { estAmarree, poserLesGrappins } from './grappins';
@@ -653,8 +653,7 @@ function chefDeBatterie(get: Get, ship: Combatant, battle: BattleState): Combata
 /** Le laissez-passer de la bordée de `ship` sur `target` : `franchir` juge chaque servant qui tire une pièce du bord `side`
  *  sur ceux que son coup atteint ; `null` dès qu'un seul est retenu, ou sans pièce servie. LDB 40 l.25-31 ; MDG 14 l.39, l.128 */
 function franchirLaBordee(get: Get, ship: Combatant, target: Combatant, side: FireArc, franchir: (tireur: Combatant, faits: FaitAccompli[]) => LaissezPasser | null): LaissezPasser | null {
-  const equipage = (ship.crewIds ?? []).flatMap((id) => inBattleId(get().battle, id) ?? []);
-  const pieces = piecesServies(ship, bearingPostes(ship, side), equipage, isMerScene(get().scene), get().catalogue);
+  const pieces = piecesDuBord(get().scene, get().battle, ship, side, get().catalogue);
   let passe: LaissezPasser | null = null;
   for (const tireur of new Set(pieces.map((p) => p.tireur))) {
     const atteints = new Set(pieces.filter((p) => p.tireur === tireur).flatMap((p) => atteintsDuCoup(get, tireur, target, p.weapon)));
@@ -1526,7 +1525,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const passe = franchirLaBordee(get, ship, target, side, (tireur, faits) => franchirLaPorte(get, set, tireur, faits, { verbe: 'ouvrirLaBordee', args: [shipId, targetId] }));
       if (!passe) return;
       const opened = openCrewTestPending(get, ship, 'batterie'); // Artilleurs (UN jet/poste)
-      if (!opened) return; // aucun Artilleur apte → pas de bordée
+      if (!opened) return void refuserGeste(get, set, { motif: 'bordeeSansServant', navire: nomDe(ship) }); // MDG 14 l.39
       const modsDR = visibiliteDeLaBordee(get, ship, target);
       const extraDR = (opened.extraDR ?? 0) + sommeDesModificateursDR(modsDR);
       set({
@@ -2451,7 +2450,7 @@ export function createCombatSlice(get: Get, set: Set) {
         return;
       }
       const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId)!;
-      if (!franchirLaPorte(get, set, lanceur, faitsDuSort(lanceur, [cible], spell, get().catalogue), { verbe: 'incanterLeSort', args: [lanceurId, spellId, cible.id, ...(supportUid === undefined ? [] : [supportUid])] })) return;
+      if (!franchirLaPorte(get, set, lanceur, faitsDuSort(lanceur, [cible], spell, get().catalogue, 'aChoisir'), { verbe: 'incanterLeSort', args: [lanceurId, spellId, cible.id, ...(supportUid === undefined ? [] : [supportUid])] })) return;
       castSpell(get, set, lanceur, cible, spellId, supportUid); // pose `pendingCast` (missile:false)
     },
 

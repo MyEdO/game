@@ -54,6 +54,15 @@ describe('bordée — la portée se juge aux BANDES, jamais à la Portée moyenn
     banc.setState({ battle: { combatants: [firingShip(), gunnerPJ(), cible], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never, party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, refus: null, scene: null as never });
   };
 
+  it.each([['nul à bord', [], []], ['l’équipage loin des pièces', ['gunner'], []]])('%s ne sert les pièces du bord : le refus se dit, aucun Test ne s’ouvre (MDG 14 l.39)', (_cas, crewIds, servants) => {
+    monter(enemyHull());
+    const navire = { ...firingShip(), crewIds, postes: [{ ...battPoste(), crewIds: servants }] };
+    const { battle } = banc.getState();
+    banc.setState({ battle: { ...battle!, combatants: battle!.combatants.map((c) => (c.id === 'ship' ? navire : c)) } });
+    banc.getState().ouvrirLaBordee('ship', 'target');
+    expect([banc.getState().pendingShipBattery, banc.getState().refus?.raison]).toMatchObject([null, { motif: 'bordeeSansServant' }]);
+  });
+
   it('120 m (bande LONGUE) : le tir PART — la bande porte son malus, elle ne refuse pas', () => {
     monter(enemyHull({ x: 5 + 60, y: 5 })); // 60 cases × 2 m = 120 m
     expect(rangeBandName(60, canon, sceneMetresPerTile(banc.getState().scene)), 'témoin : 120 m avec Portée 75 est bien la bande Longue').toBe('Longue');

@@ -44,6 +44,7 @@ import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
 import { franchirLesCoutures } from './cascade';
 import { jouerLesAppelsEnAttente } from './summonFlow';
+import { battleRng } from './battleRng';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
@@ -303,7 +304,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       if (!englobant) {
         if (detientLAutoriteDuJeu(get())) franchirLesCoutures(get, set);
         constaterLesMisesHorsDeCombat(get, set);
-        jouerLesAppelsEnAttente(get, set);
+        jouerLesAppelsEnAttente(get, set, battleRng());
         relireLesConditionsDEtat(get, set);
         rattraperLesInstructionsDeDestinee(get(), set);
       }

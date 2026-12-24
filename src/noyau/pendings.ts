@@ -1313,8 +1313,8 @@ export interface PendingCast {
    *  le moteur pour un lanceur qu'il conduit (`jetLancer('incantation')`) — les gardes ne lisent QUE ce champ. */
   critChoice?: CritChoice;
   /** Forme choisie pour une arme invoquée à forme libre (Arme aethyrique, op `grantWeapon` +
-   *  `chooseForm`) — le lanceur sélectionne la Compétence de Corps à corps/profil d'arme. Défaut
-   *  (absent) : sa meilleure Spé de Corps à corps. */
+   *  `chooseForm`) — le lanceur sélectionne la Compétence de Corps à corps/profil d'arme. Posée à
+   *  l'ouverture du lancement (`formeParDefaut`) ; absente d'un Sort sans forme au choix. */
   conjureForm?: ConjureForm;
   /** Option de ciblage retenue pour toute la Zone d'Effet. */
   choixDeCibles?: IdDeChoixDeCibles;

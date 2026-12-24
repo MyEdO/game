@@ -109,3 +109,6 @@ export function acteDejaPaye(c: Pick<Combatant, 'actesReconnus'>, { cle, uneFois
   const paye = c.actesReconnus?.[cle];
   return paye !== undefined && !periodeEcoulee(paye, now, uneFoisPar, cat);
 }
+
+/** Prendre `objets` en main ou les mettre en usage. */
+export const portDe = (objets: FaitAccompli['objets']): FaitAccompli => ({ trigger: 'onPort', objets });

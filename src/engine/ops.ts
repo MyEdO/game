@@ -230,7 +230,7 @@ import { cibleDeRef, ciblePsy, enversDeLaCible, estCibleType, identiteDeCiblage,
 import { traitOctroye, traitsPsyAuChoix } from './psych/opsPsy';
 import { hasActiveFlag } from './activeFlags';
 import { norm } from '../lib/normalize';
-import { ConjureForm, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
+import { ConjureForm, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
 import { polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, type Duration } from './duration';
 import { fermerLeRachat } from './rachat';
@@ -906,7 +906,7 @@ export interface OpsCtx {
    *  `deitySkillMod` ; absente, le culte du lanceur (`priestCult`). LDB 40 l.64 ; Lustria 86 l.82 ; #6733 */
   divinite?: string;
   /** Forme choisie par le lanceur pour une arme invoquée à forme libre (op `grantWeapon` +
-   *  `chooseForm`) — fixe Groupe/allonge/mains. Défaut (absent) : la 1ʳᵉ forme proposée. */
+   *  `chooseForm`) — fixe Groupe/allonge/mains. Posée par le lancement (`formeParDefaut`) ; absente d'un Sort sans forme au choix. */
   conjureForm?: ConjureForm;
   /** EXPOSITION corruptrice (op `corruptionExposure`) de `cible`, au niveau déjà atténué — fourni par
    *  `noyau/corruptionFlow.crochetsDeCorruption`. Sans crochet, l'op dit le Test dû (jalon `corruption`) sans le jouer. */
@@ -2943,7 +2943,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // #2967
         const appliquee = o.range !== undefined ? { ...o, damage: flat, range: Math.max(0, formuleDuCtx(o.range, sujets, ctx)) } : { ...o, damage: flat };
         const { range } = appliquee;
-        const form = 'chooseForm' in o && o.chooseForm ? (ctx.conjureForm ?? conjureFormOptions(ref, cat)[0]) : null;
+        const form = 'chooseForm' in o && o.chooseForm ? garanti(ctx.conjureForm, o.op, 'forme de l’arme invoquée') : null;
         const item = weaponItem(specDArmeInvoquee(resoudreTrapping, o, flat, range, source, form, `conjure-${ctx.idNeuf('it')}`, cat));
         // SET d'armes DÉDIÉ rendu actif (réutilise les loadouts) — le joueur peut rebasculer sur ses
         // armes ; à l'expiration, le set d'origine est restauré (engine/conjuredWeapons).

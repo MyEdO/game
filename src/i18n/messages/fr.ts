@@ -3006,6 +3006,7 @@ export const fr = {
   'refus.binomeAuBouclier.couvert': 'couvert par {bouclier} d’un allié : il doit le poser au sol d’abord',
   'refus.bordeeNoArc': 'Aucune pièce de {navire} ne porte sur ce bord ({cote}).',
   'refus.bordeeHorsPortee': 'Cible hors de portée des pièces de {navire}.',
+  'refus.bordeeSansServant': 'Nul à bord de {navire} ne peut servir les pièces de ce bord.',
   'refus.defenseNonGagnee.riposte': 'Défense non gagnée : pas de Riposte.',
   'refus.defenseNonGagnee.degats': 'Défense non gagnée : pas de Dégâts.',
   'refus.defenseNonGagnee.repousser': 'Défense non gagnée : pas de poussée.',

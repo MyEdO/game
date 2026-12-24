@@ -385,7 +385,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
       : null,
     // LDB 47
     forme: montre('formeConjuree')
-      ? choix('formeConjuree', pc.conjureForm?.weapon ?? formes[0]?.weapon ?? null, formes.map((f) => ({
+      ? choix('formeConjuree', pc.conjureForm?.weapon ?? null, formes.map((f) => ({
           valeur: f.weapon,
           libelle: t('incantation.forme', {
             arme: entreeDe('trappings', f.weapon, cat)?.label ?? f.weapon,

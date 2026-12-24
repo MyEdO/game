@@ -56,9 +56,10 @@ import {
 } from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
-import { resolveFormula, skillDRBonusLines, offTerrainTestDRLines, type OpPassive } from './ops';
+import { conjureFormOptions, type ConjureForm } from './conjuredWeapons';
+import { resolveFormula, skillDRBonusLines, offTerrainTestDRLines, type GameOp, type OpPassive } from './ops';
 import { valeurSansTirage } from './formule';
-import { acteVise, acteDejaPaye, cleDuGesteFerme, type FaitAccompli } from './actesReconnus';
+import { acteVise, acteDejaPaye, cleDuGesteFerme, portDe, type FaitAccompli } from './actesReconnus';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
 import type { SpellRange, SpellTarget } from './spellRange';
@@ -1777,4 +1778,19 @@ export function consumeMalepierre(c: Combatant, drConsumed: number | undefined, 
   if (!it) return;
   const before = it.niReserve ?? it.niPerGram ?? 0;
   it.niReserve = malepierreCharge(before, drConsumed, it.niConsumedPerDR ?? 1);
+}
+
+/** `fait` trahirait-il un commandement du dieu de `c`, ou d'un dieu qui le garde ? LDB 40 l.25-31 ; LDB 41 l.76 */
+export const reprouve = (c: Combatant, fait: FaitAccompli, cat: Catalogue): boolean =>
+  [culteDe(c, cat), ...gardesDesCommandements(c).map(({ dieu }) => dieu)].some((dieu) => commandementsTrahis(c, dieu, fait, cat).length > 0);
+
+/** Le port de l'arme à la forme `forme`, tel que les commandements le jugent. */
+export const portDeLaForme = ({ weapon, group }: ConjureForm): FaitAccompli => portDe([{ trappingId: weapon, subType: group }]);
+
+/** La forme que `ops`, joués par `lanceur`, donnent à l'arme qu'ils invoquent tant qu'il n'en règle pas une autre : la première que
+ *  ni son dieu ni une garde ne réprouve, sinon la première ; aucune quand ils n'en laissent pas choisir. LDB 47 l.321 ; LDB 40 l.25-31 */
+export function formeParDefaut(lanceur: Combatant, ops: readonly GameOp[], cat: Catalogue): { conjureForm?: ConjureForm } {
+  if (!ops.some((o) => o.op === 'grantWeapon' && 'chooseForm' in o && o.chooseForm)) return {};
+  const formes = conjureFormOptions(lanceur, cat);
+  return { conjureForm: formes.find((f) => !reprouve(lanceur, portDeLaForme(f), cat)) ?? formes[0] };
 }

@@ -10,11 +10,21 @@ import {
   cleDuConsentement,
   gesteAccompliEnConscience,
   oublierLesGestesEnConscience,
+  portDe,
   type FaitAccompli,
   type LaissezPasser,
   type SansChoix,
 } from '../engine/actesReconnus';
-import { commandementsTrahis, culteDe, gardesDesCommandements, gesteFerme, infractionsDuGeste, type CommandementReconnu } from '../engine/magic';
+import {
+  commandementsTrahis,
+  culteDe,
+  gardesDesCommandements,
+  gesteFerme,
+  infractionsDuGeste,
+  portDeLaForme,
+  reprouve,
+  type CommandementReconnu,
+} from '../engine/magic';
 import { cadenceAuto } from '../engine/cadence';
 import { conjureFormOptions, type ConjureForm } from '../engine/conjuredWeapons';
 import { nomDe } from '../engine/nom';
@@ -195,27 +205,21 @@ export function sortSEnPrendA(lanceur: Combatant, cible: Combatant, spell: Entre
 }
 
 /** Ce que `spell`, lancé par `lanceur` sur `cibles`, accomplirait : s'en prendre à celles qu'il attaque (`sortSEnPrendA`), et
- *  prendre l'arme qu'il se donne (`grantWeapon`), à la forme `choisie` ; tant qu'il a le choix, seulement si toutes celles
- *  qui lui sont offertes sont réprouvées. LDB 40 l.25-31 ; LDB 41 l.76 */
-export function faitsDuSort(lanceur: Combatant, cibles: readonly Combatant[], spell: EntreeDuDataset<'spells'>, cat: Catalogue, choisie?: ConjureForm): FaitAccompli[] {
+ *  prendre l'arme qu'il se donne (`grantWeapon`), à la forme `forme` ; `aChoisir`, seulement si toutes celles qui lui sont
+ *  offertes sont réprouvées. LDB 40 l.25-31 ; LDB 41 l.76 */
+export function faitsDuSort(lanceur: Combatant, cibles: readonly Combatant[], spell: EntreeDuDataset<'spells'>, cat: Catalogue, forme: ConjureForm | undefined | 'aChoisir'): FaitAccompli[] {
   const ops = [...(cibles.some((c) => c.id === lanceur.id) ? spellOpsVisees(spell.effects, 'target') : []), ...spellOpsVisees(spell.effects, 'caster')];
   return [
     ...cibles.filter((c) => sortSEnPrendA(lanceur, c, spell, cat)).map(agressionDe),
     ...ops.flatMap((o) => {
       if (o.op !== 'grantWeapon') return [];
       if (!('chooseForm' in o && o.chooseForm)) return [portDe([{ trappingId: o.form?.id, subType: o.subType?.id }])];
-      const [premiere, ...autres] = (choisie ? [choisie] : conjureFormOptions(lanceur, cat)).map(({ weapon, group }) => portDe([{ trappingId: weapon, subType: group }]));
-      return premiere && autres.every((port) => reprouve(lanceur, port, cat)) ? [premiere] : [];
+      if (forme !== 'aChoisir') return [portDeLaForme(garanti(forme, spell.id, 'forme de l’arme invoquée'))];
+      const ports = conjureFormOptions(lanceur, cat).map(portDeLaForme);
+      return ports.every((port) => reprouve(lanceur, port, cat)) ? ports.slice(0, 1) : [];
     }),
   ];
 }
-
-/** `fait` trahirait-il un commandement du dieu de `c`, ou d'un dieu qui le garde ? LDB 40 l.25-31 ; LDB 41 l.76 */
-const reprouve = (c: Combatant, fait: FaitAccompli, cat: Catalogue): boolean =>
-  [culteDe(c, cat), ...gardesDesCommandements(c).map(({ dieu }) => dieu)].some((dieu) => commandementsTrahis(c, dieu, fait, cat).length > 0);
-
-/** Prendre `objets` en main ou les mettre en usage. */
-export const portDe = (objets: FaitAccompli['objets']): FaitAccompli => ({ trigger: 'onPort', objets });
 
 /** S'en prendre à `victime`. */
 export const agressionDe = (victime: Combatant): FaitAccompli => ({ trigger: 'onAgression', victime });

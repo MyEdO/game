@@ -287,14 +287,13 @@ import {
   jouerLePort,
   type TriggerCtx,
 } from './triggeredEffects';
-import type { FaitAccompli, LaissezPasser } from '../engine/actesReconnus';
+import { portDe, type FaitAccompli, type LaissezPasser } from '../engine/actesReconnus';
 import {
   agressionDe,
   choixAverti,
   consentir,
   enfreint,
   faitsDuSort,
-  portDe,
   rejouer,
   franchirLaConscience,
   franchirLaPorte,
@@ -419,6 +418,7 @@ import {
   diviniteDeLaPriere,
   castOvercastSurplus,
   testDuLancement,
+  formeParDefaut,
 } from '../engine/magic';
 import {
   type OvercastAxis,
@@ -7574,7 +7574,7 @@ export function castSpell(
   set({
     pendingCast: {
       casterId: caster.id, targetId: target.id, spellId: spell.id, missile: toucheParLIncantation(sortAuSupport(get(), caster, spell, supportUid)),
-      result: null, ...poseDuSupport(get(), caster, spell, supportUid),
+      result: null, ...poseDuSupport(get(), caster, spell, supportUid), ...formeParDefaut(caster, spellEffectOps(spell.effects), get().catalogue),
     },
   });
   lancerSansTest(get, set);
@@ -7814,7 +7814,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
   set({
     pendingCast: {
       casterId: caster.id, targetId: caster.id, spellId: spell.id, missile: toucheParLIncantation(spell),
-      result: null, ...poseDuSupport(get(), caster, spell, supportUid),
+      result: null, ...poseDuSupport(get(), caster, spell, supportUid), ...formeParDefaut(caster, spellEffectOps(spell.effects), get().catalogue),
       zone: { center: null },
     },
   });
@@ -8658,16 +8658,17 @@ function filtreHorsPoseDuSort(spell: SortJoue) {
 export function jouerLeSortLance(get: Get, set: SetFn, caster: Combatant, target: Combatant, lu: SpellData, sl: number): EntreeDuJournal[] {
   const spell = choixDuLanceur(lu);
   const sourceSpell = sourceDissipableDe(get(), spell, caster, get().catalogue);
+  const forme = formeParDefaut(caster, spellEffectOps(spell.effects), get().catalogue);
   const affects = filtreHorsPoseDuSort(spell);
   const cibleAdmise = !affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, issue: issueDeMarge(sl) }));
   const centreDirect = centreDirectDeLaZone(spell, caster, target);
   const lignes = cibleAdmise
     ? runCastFlow(get, set, target, caster, spellFlowFor(spell.effects, 'target'),
-      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell }))
+      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell, ...forme }))
     : [];
   if (spellOps(spell.effects, 'caster').length) {
     lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'),
-      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell })));
+      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell, ...forme })));
   }
   poserLaZoneDuSort(get, caster, spell, target, centreDirect, { paliers: 0, drs: { issue: issueDeMarge(sl), drDIncantation: sl, drDOption: 0 }, rounds: dureeDuLancer(get, caster, spell, sl).defaultDurationRounds ?? 1 }, lignes);
   return lignes;
@@ -11239,7 +11240,7 @@ function intimidationVoulue(get: Get, enemy: Combatant, cible: Combatant): boole
 function incantationRetenueParLaConscience(get: Get, set: SetFn, acteur: Combatant, cible: Combatant, spellId: string): boolean {
   const cat = get().catalogue;
   const spell = entreeDe('spells', spellId, cat);
-  return !!spell && !franchirLaConscience(get, set, acteur, faitsDuSort(acteur, visesDuClic(get(), acteur, spell, cible), spell, cat));
+  return !!spell && !franchirLaConscience(get, set, acteur, faitsDuSort(acteur, visesDuClic(get(), acteur, spell, cible), spell, cat, 'aChoisir'));
 }
 
 /** Le sort de ZONE d'un tour d'IA (ZdE, LDB 47 l.28), au centre décidé par l'IA pure. */

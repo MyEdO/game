@@ -43,7 +43,6 @@ import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus } from '../engine/formule';
 import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { RNG } from '../engine/dice';
-import { battleRng } from './battleRng';
 import { chebyshev, distanceEntre, porteeEnCases } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
@@ -266,7 +265,7 @@ function jouerLAppel(get: Get, set: SetFn, casterId: string, appel: Appel, rng: 
 
 /** Joue les appels qu'attendent les héros du groupe dès qu'il se tient dans une scène et que rien ne tient la main, à la fin de
  *  chaque appel de la partie (`partie.ts`), sauf ceux que cette scène a déjà laissés sans place. LDB 40 l.76, l.87 */
-export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
+export function jouerLesAppelsEnAttente(get: Get, set: SetFn, rng: RNG): void {
   const s = get();
   const scene = sceneDuGroupe(s);
   const jouable = (a: Appel): boolean => a.sansPlace !== scene?.id;
@@ -276,7 +275,7 @@ export function jouerLesAppelsEnAttente(get: Get, set: SetFn): void {
     const restent = appelsEnAttente.filter((a) => !jouable(a));
     return { ...h, ...(restent.length ? { appelsEnAttente: restent } : {}) };
   }));
-  for (const h of appeles) for (const appel of h.appelsEnAttente!.filter(jouable)) jouerLAppel(get, set, h.id, appel, battleRng(), true);
+  for (const h of appeles) for (const appel of h.appelsEnAttente!.filter(jouable)) jouerLAppel(get, set, h.id, appel, rng, true);
 }
 
 /** Ouvre, dans la scène du groupe, le combat des créatures hostiles que `summon` appelle autour de lui : leur rencontre

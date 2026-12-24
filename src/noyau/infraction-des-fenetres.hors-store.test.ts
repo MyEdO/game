@@ -3,8 +3,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { applyAttackResult, poursuivreLaFuite, resumeCleaveChain, runEnemyAI } from './combatFlow';
+import { applyAttackResult, castSpell, jouerLeSortLance, poursuivreLaFuite, resumeCleaveChain, runEnemyAI } from './combatFlow';
 import { deDeCombat } from './ouvertureDuTour.testkit';
+import { fenetreDIncantation } from './fenetreDIncantation';
 import { enfreint, faitsDuSort } from './infraction';
 import { spendableAdvantage } from './combat/advantagePool';
 import { buildScene } from './mapSpec';
@@ -265,7 +266,7 @@ describe('l’arme saisie au vol (LDB 10 l.308 ; LDB 31 l.39)', () => {
 it('le sort qui se donne une arme la prend en main (LDB 31 l.39 ; LDB 41 l.76)', () => {
   const [mage, autre] = [tenuPar('shallya', 'pretre'), nain()];
   const sort = (id: string, cat: Catalogue) => entreeDe('spells', id, cat)!;
-  const trahit = (id: string, cible: Combatant) => enfreint(mage, faitsDuSort(mage, [cible], sort(id, CAT), CAT), 0, CAT);
+  const trahit = (id: string, cible: Combatant) => enfreint(mage, faitsDuSort(mage, [cible], sort(id, CAT), CAT, 'aChoisir'), 0, CAT);
   expect([trahit('arme-aethyrique', mage), trahit('la-faux-de-shyish', mage), trahit('l-epee-ardente-de-rhuin', autre), trahit('lumiere', mage)]).toEqual([true, true, false, false]);
 });
 
@@ -273,11 +274,12 @@ it('le sort qui se donne une arme la prend en main (LDB 31 l.39 ; LDB 41 l.76)',
 const glacis = () => banc.setState({ facing: {}, lightLevel: 1, scene: buildScene({ id: 'glacis', label: 'Glacis', size: [20, 20], terrain: 'herbe', heroStart: [3, 9], ambientLight: 'jour' }) } as never);
 
 describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l.39 ; LDB 40 l.25-31)', () => {
-  const competences = (groupe?: string) => [
-    { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }, ...(groupe ? [{ id: 'corps-a-corps', spec: groupe, characteristic: 'capacite-de-combat', advances: 10 }] : []),
+  const competences = (groupes: string[]) => [
+    { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 },
+    ...groupes.map((spec, i) => ({ id: 'corps-a-corps', spec, characteristic: 'capacite-de-combat', advances: 10 - i })),
   ] as never;
-  const mage = (dieu: string, groupe?: string) => tenuPar(dieu, 'pretre', {
-    weapons: [], items: [], loadouts: [{ id: 'set-h' }], activeLoadoutId: 'set-h', spells: ['arme-aethyrique'], talents: [talent('magie-des-arcanes', 'lumiere')] as never, skills: competences(groupe),
+  const mage = (dieu: string, ...groupes: string[]) => tenuPar(dieu, 'pretre', {
+    weapons: [], items: [], loadouts: [{ id: 'set-h' }], activeLoadoutId: 'set-h', spells: ['arme-aethyrique'], talents: [talent('magie-des-arcanes', 'lumiere')] as never, skills: competences(groupes),
   } as never);
   const lanceur = () => (g().battle ? vif() : g().party.find((c) => c.id === 'h')!);
   const etat = () => [lanceur().weapons.length, lanceur().sinPoints ?? 0, lanceur().infractionsConsenties?.length ?? 0];
@@ -323,6 +325,45 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
     g().cliquerLeCombattant('h', { confirm: true });
     expect(kinds()).not.toContain('infraction');
     expect([incanter('persister', forme), etat()]).toEqual([portes, [1, peche, 0]]);
+  });
+
+  describe('sans toucher au réglage, l’écran, la porte et la main ont la même forme (LDB 47 l.321)', () => {
+    const tenue = () => lanceur().weapons[0]?.label;
+    /** L'arme que la fenêtre montre choisie, et celles qu'elle offre. */
+    const montree = () => { const { choisie, options } = fenetreDIncantation(g())!.forme!; return { choisie, offertes: options.map((o) => o.valeur) }; };
+
+    it.each([['en combat', true], ['hors combat', false]])('deux spécialités, une forme permise : elle se pose d’office, sans porte ni Péché, %s', (_nom, enCombat) => {
+      const h = mage('shallya', 'base', 'armes-d-hast');
+      if (enCombat) bataille(h, nain({ pos: { x: 20, y: 20 } })); else horsCombat(h);
+      deDeCombat(5);
+      g().incanterLeSort('h', 'arme-aethyrique');
+      if (enCombat) g().cliquerLeCombattant('h', { confirm: true });
+      const { choisie, offertes } = montree();
+      expect([offertes[0], choisie]).toEqual(['arme-simple', 'baton-de-combat']);
+      expect([incanter('persister'), etat(), tenue()]).toEqual([0, [1, 0, 0], expect.stringContaining('Bâton de combat')]);
+    });
+
+    it('la première forme offerte, réprouvée, prise au réglage : la porte parle, le Péché tombe', () => {
+      bataille(mage('shallya', 'base', 'armes-d-hast'), nain({ pos: { x: 20, y: 20 } }));
+      deDeCombat(5);
+      g().incanterLeSort('h', 'arme-aethyrique');
+      g().cliquerLeCombattant('h', { confirm: true });
+      expect([incanter('persister', 'arme-simple'), etat(), tenue()]).toEqual([1, [1, 2, 0], expect.stringContaining('Arme simple')]);
+    });
+
+    it.each([[['base', 'armes-d-hast'], 'Bâton de combat'], [['base'], 'Arme simple']])('le lanceur de l’IA prend une forme permise s’il en a une : %j', (groupes, nom) => {
+      const h = mage('shallya', ...groupes);
+      bataille({ ...h, kind: 'ennemi' }, combattant({ id: 'heros', pos: { x: 20, y: 20 } }));
+      deDeCombat(5);
+      castSpell(banc.getState, banc.setState, vif(), vif(), 'arme-aethyrique');
+      expect([incanter('persister'), tenue()]).toEqual([0, expect.stringContaining(nom)]);
+    });
+
+    it('le Sort joué sans fenêtre donne la même forme', () => {
+      bataille(mage('shallya', 'base', 'armes-d-hast'), nain({ pos: { x: 20, y: 20 } }));
+      jouerLeSortLance(banc.getState, banc.setState, vif(), vif(), entreeDe('spells', 'arme-aethyrique', CAT)!, 3);
+      expect(tenue()).toContain('Bâton de combat');
+    });
   });
 });
 

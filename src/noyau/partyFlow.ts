@@ -76,10 +76,10 @@ import {
 import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import type { LaissezPasser } from '../engine/actesReconnus';
+import { portDe, type LaissezPasser } from '../engine/actesReconnus';
 import { objetsPrisEnMain } from './combatFlow';
 import type { GesteRetenu } from './pendings';
-import { franchirLaPorte, portDe, retirerLesConsentements } from './infraction';
+import { franchirLaPorte, retirerLesConsentements } from './infraction';
 import { accomplirLActe, jouerLAugmentation, jouerLePort } from './triggeredEffects';
 import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refuseSi } from './verrousDeFiche';
