@@ -81,7 +81,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'kill': case 'sansDefense':
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
     case 'blessureCritique': case 'fracturer': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
-    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents': case 'frappeEnDernier':
+    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'frappeEnDernier':
     case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
     case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
     case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'detourneDuLanceur':

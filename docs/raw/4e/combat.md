@@ -5007,6 +5007,11 @@ C'est une **extension de la règle de Maladresse** : la Maladresse standard d'un
 ### Qu'est-ce qui compte comme une monture
 Une monture est un animal possédant **au moins le Trait Dressé (Monture)**. Une créature intelligente sans ce Trait peut éventuellement se laisser chevaucher, mais aura du mal à comprendre où le cavalier veut la diriger.
 
+**Sources RAW** :
+- `AA 09 l.17-23` — Cadre : règles étendues s'ajoutent à WFJDR p.163 ; monture = animal possédant au moins Dressé (Monture).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatqu-est-ce-qui-compte-comme-une-monture)
+
 ### Soin aux Animaux (entretien en campagne)
 Tout le monde, ou presque, sait monter un cheval : **Chevaucher est une Compétence de Base** (jouable sans Augmentation). En revanche, entretenir selle/harnais, nourrir, étriller et harnacher pour le labeur ou le combat exige la Compétence **Soin aux animaux** :
 
@@ -5015,6 +5020,11 @@ Tout le monde, ou presque, sait monter un cheval : **Chevaucher est une Compéte
 - Capacité de prise en charge : une seule personne peut s'occuper de **six animaux** dans de mauvaises conditions, ou **douze** avec une écurie bien approvisionnée.
 - **Soins négligés** : pour chaque jour où des soins nécessaires sont négligés, la monture effectue un Test de **Résistance Intermédiaire (+0)**. En cas d'Échec, premier Échec = État *Exténué* ; avec le temps, problèmes plus graves (maladie, perte d'un fer, parasites — le premier et le dernier cas potentiellement transmissibles au cavalier), voire fuite de la bête.
 
+**Sources RAW** :
+- `AA 09 l.9-15` — Soin aux Animaux en campagne : Chevaucher = Compétence de Base ; entretien = Soin aux animaux ; 1 Augmentation suffit ; Tests Accessible (+20)/Intermédiaire (+0) par jour ; 6 / 12 animaux par soignant ; soins négligés → Résistance Intermédiaire (+0), 1er Échec = *Exténué*.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatsoin-aux-animaux-entretien-en-campagne)
+
 ### Le Mouvement et l'Initiative monté
 Une monture possède **à la fois un Mouvement et une Action** (c'est un combattant à part).
 
@@ -5022,17 +5032,34 @@ Une monture possède **à la fois un Mouvement et une Action** (c'est un combatt
 - Un cavalier peut **dépenser une Action** pour diriger l'Action de sa monture (ex. éperonner pour qu'elle effectue l'Action Course). Si l'animal n'est pas dressé, cela peut nécessiter un Test (Trait Nerveux).
 - **Talent Cavalier émérite** : permet de diriger l'Action d'une monture **sans Test et sans dépenser d'Action**.
 
+**Sources RAW** :
+- `AA 09 l.26-30` — Mouvement & Initiative monté : monture a Mouvement + Action ; cavalier dépense son Mouvement/Action pour diriger ; cavalier emprunte le M de la monture ; Cavalier émérite = diriger l'Action sans Test ni Action.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatle-mouvement-et-l-initiative-monte)
+
 ### Attaquer et se défendre monté
 - **Bonus d'attaque monté** : toute attaque au corps à corps portée par un cavalier sur une **cible plus petite que sa monture** gagne **+20 pour toucher**.
 - **Pénalité de ciblage du cavalier** : quand on fait un jet pour toucher un personnage monté, on choisit de viser le **cavalier** ou la **monture**. Au corps à corps, viser le **cavalier** d'un animal d'une catégorie de **Taille supérieure** à la sienne donne **−10** au Test de Corps à corps. Cette pénalité est **ignorée** si l'on chevauche soi-même une monture de taille similaire, **ou** si l'arme possède au minimum une **Allonge Longue**.
 - **Charge** : en Chargeant, on peut utiliser **la Force et la Taille de la monture** pour calculer les Dégâts des attaques de corps à corps.
 - **Esquive montée** : en chevauchant, **−20 à la Compétence Esquive**, sauf Talent **Acrobaties équestres** (qui annule cette pénalité).
 
+**Sources RAW** :
+- `AA 09 l.33-39` — Attaquer/se défendre : +20 CC sur cible plus petite que la monture ; −10 pour viser le cavalier d'une monture de Taille supérieure (ignoré si même Taille de monture ou Allonge Longue+) ; Charge avec F+Taille de la monture ; −20 Esquive monté (sauf Acrobaties équestres).
+
+> « Toute attaque au corps à corps portée par un cavalier sur une cible plus petite que sa monture gagne un bonus de +20 pour toucher. » — `AA 09 l.34`
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatattaquer-et-se-defendre-monte)
+
 ### Restrictions de tir depuis une monture
 À cheval, avec une arme à distance :
 - **Arme à deux mains** : on ne peut tirer que **vers l'avant**.
 - **Arme à une main** : on peut tirer **vers l'avant**, ou **vers le côté duquel on la tient**.
 - Le Talent **Acrobaties équestres** annule ces restrictions (tir dans **toutes les directions**).
+
+**Sources RAW** :
+- `AA 09 l.40` — Restrictions de tir : 2 mains = avant ; 1 main = avant ou côté tenu ; Acrobaties équestres lève tout.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatrestrictions-de-tir-depuis-une-monture)
 
 ### Les Actions de la monture (Nerveux / Dressé Guerre)
 Une monture **dressée pour la guerre et sans le Trait Nerveux** est un combattant à part entière : elle peut utiliser **sa propre Action** pour attaquer les cibles Engagées. Un animal **sans Dressé (Guerre)** est trop occupé à suivre les ordres du cavalier pour agir sans guidage explicite. La cible des attaques de la monture dépend de ses Traits de créature ; le MJ est invité à être généreux, mais un accident reste possible.
@@ -5044,24 +5071,56 @@ Une monture **dressée pour la guerre et sans le Trait Nerveux** est un combatta
 
 *Réf : `AA 09 l.50-54`.*
 
+**Sources RAW** :
+- `AA 09 l.42-54` — Actions de la monture + tableau Nerveux / Dressé (Guerre) (verbatim ci-dessus).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatles-actions-de-la-monture-nerveux-dresse-guerre)
+
 ### Montures et Avantages partagés
 - Un animal chevauché **sans Dressé (Guerre)** ne peut **pas bénéficier d'un Avantage**.
 - **Avec Dressé (Guerre)** *et* un cavalier ayant au moins **une Augmentation dans la Compétence Chevaucher appropriée** : on **combine leurs réserves d'Avantages**. Si le cavalier ou la monture subit un événement néfaste (ex. une blessure) qui ferait normalement **perdre** l'Avantage, la réserve combinée est **réduite de moitié** à la place.
+
+**Sources RAW** :
+- `AA 09 l.56-59` — Avantages partagés : sans Dressé (Guerre), pas d'Avantage ; avec Dressé (Guerre) + 1 Augmentation Chevaucher, réserves combinées, événement néfaste = réserve réduite de moitié au lieu de perte.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatmontures-et-avantages-partages)
 
 ### Peur / Terreur monté et État Brisé
 Beaucoup de montures infligent Peur ou Terreur (par leur taille) mais peuvent aussi les subir. Si une monture reçoit un ou plusieurs États *Brisé*, elle fuit l'ennemi à toute vitesse.
 - Pendant son **propre tour**, le cavalier peut faire un Test de **Chevaucher Intermédiaire (+0)** pour la calmer : un Succès retire **un État *Brisé***, **+1 par DR supplémentaire**.
 - Comme toute créature, la monture qui subit un État *Brisé* effectue **un Test de Calme à son tour** pour tenter de retirer l'État.
 
+**Sources RAW** :
+- `AA 09 l.61-63` — Peur/Terreur monté & Brisé : Chevaucher Intermédiaire (+0) pour calmer (−1 *Brisé*, +1/DR) ; Test de Calme de la monture à son tour.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatpeur-terreur-monte-et-etat-brise)
+
 ### Le Dressage — identification et apprentissage
 - **Identifier le dressage** : un Test de **Dressage Intermédiaire (+0)** indique quel type de dressage l'animal a reçu, et donc quels Traits Dressé il possède (ou non). La Difficulté augmente si la monture a été droguée ou influencée d'une autre manière.
 - **Apprendre** : ceux qui possèdent la Compétence **Dressage** peuvent utiliser l'**Activité** correspondante pour apprendre de nouvelles compétences à une monture, ce qui lui confère de nouveaux **Traits Dressé**. La plupart des montures doivent au minimum posséder **Dressé (Monture)**.
 
+> Aucun effet du jeu ne drogue une bête : la Difficulté du Test reste Intermédiaire.
+
+**Sources RAW** :
+- `AA 09 l.65-72` — Dressage : identification par Dressage Intermédiaire (+0) (Difficulté ↑ si droguée/influencée) ; apprentissage via l'Activité Dressage → nouveaux Traits Dressé.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatle-dressage-identification-et-apprentissage)
+
 ### Trait Dressé (Guerre)
 L'animal dressé pour la guerre gagne **+10 CC** et **ignore le Trait Nerveux pour les bruits forts** (fracas d'une bataille, explosion d'un coup de feu). Une monture Nerveuse dépourvue de ce Trait ne devient généralement pas *Brisée* parce qu'un unique bandit lui crie dessus. Si la monture doit être chevauchée au combat à proximité de plus de quatre ou cinq autres combattants montés, Dressé (Guerre) devient quasiment indispensable.
 
+**Sources RAW** :
+- `AA 09 l.75-76` — Trait Dressé (Guerre) : +10 CC + ignore Nerveux pour les bruits forts.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattrait-dresse-guerre)
+
 ### Trait Dressé (Magie)
 La monture est habituée au fonctionnement contre nature de la magie et **ignore le Trait Nerveux pour tout ce qui concerne la magie** (nécessaire à la plupart des chevaux utilisés par les Sorciers).
+
+**Sources RAW** :
+- `AA 09 l.79-80` — Trait Dressé (Magie) : ignore Nerveux pour tout ce qui concerne la magie.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattrait-dresse-magie)
 
 ### Nouveau Trait : Dressé (Cavalerie de Choc)
 Ce Trait **ne peut être pris que par un animal possédant déjà Dressé (Guerre)**. La monture a été dressée pour **ignorer le péril de charger en bon ordre au milieu d'une unité ennemie bien armée** et foncer droit sur une masse d'ennemis.
@@ -5070,6 +5129,11 @@ Ce Trait **ne peut être pris que par un animal possédant déjà Dressé (Guerr
 - **Passer outre (Charge traversante)** : en effectuant une Charge, un cavalier monté sur une telle bête peut **passer outre les créatures plus petites** pendant son Mouvement pour atteindre sa cible. Chaque créature ainsi renversée doit **réussir un Test d'Esquive Intermédiaire (+0)** sous peine de subir **4 + Bonus de Force de la monture** Dégâts.
 - **Coût de mouvement** : toute créature qui subit des Dégâts de cette manière **réduit le Mouvement restant de la monture de 2 mètres**. Une créature de Taille **supérieure ou égale** à celle de la monture **arrête sa progression**.
 - **Résolution** : dans les deux cas, une fois la Charge terminée, toute créature ennemie à portée d'Allonge d'une attaque au corps à corps est considérée comme **Engagée** normalement, et la Charge est résolue comme si l'une de ces créatures en avait été la cible.
+
+**Sources RAW** :
+- `AA 09 l.83-90` — Nouveau Trait Dressé (Cavalerie de Choc) : prérequis Dressé (Guerre) ; riposte à la charge (renoncer à l'esquive pour une attaque, Charge poursuivie sauf si monture tuée/incapacitée) ; Charge traversante : passer outre les plus petits, Esquive Intermédiaire (+0) ou 4 + BF de la monture Dégâts, −2 m de Mouvement par créature blessée, Taille ≥ arrête la progression, résolution finale Engagement normal.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatnouveau-trait-dresse-cavalerie-de-choc)
 
 ### Table de Localisation des Dégâts sur les Quadrupèdes
 Pour déterminer la Localisation des Dégâts sur un animal à quatre pattes :
@@ -5083,12 +5147,26 @@ Pour déterminer la Localisation des Dégâts sur un animal à quatre pattes :
 | 79-89 | Patte arrière gauche |
 | 90-00 | Patte arrière droite |
 
-*Réf : `AA 09 l.97-103`.*
+*Réf : `AA 09 l.94-106`.*
+
+> Le livre l'offre (« Si nécessaire, vous pouvez utiliser le tableau ») : règle optionnelle `combat-localisation-quadrupedes`, active par défaut ; coupée, le quadrupède lit le tableau humanoïde (`LDB 76 l.17`).
+
+**Sources RAW** :
+- `AA 09 l.92-106` — Localisation des Dégâts sur les Quadrupèdes (table verbatim).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattable-de-localisation-des-degats-sur-les-quadrupedes)
 
 ### Tomber d'une monture
 Dans la plupart des cas, tomber d'une monture est traité comme une **chute de 2 mètres** (LDB 15 p.166) et inflige **1d10+6 Dégâts**, réduits par le **Bonus d'Endurance** du cavalier **mais pas par les Points d'Armure**. Si la monture est de **Taille Grande ou supérieure**, on **augmente la hauteur de la chute de 1 mètre par catégorie de Taille**.
 
 Le MJ peut autoriser l'animal à un Test de **Perception Accessible (+20)** pour remarquer que son cavalier est tombé ; le MJ décide ensuite du comportement de la bête (généralement elle s'arrête quelques minutes plus tard, ou moins si elle repère un bon endroit où brouter).
+
+**Sources RAW** :
+- `AA 09 l.112-116` — Tomber d'une monture : chute de 2 m (1d10+6, réduit par BE mais pas PA), +1 m par catégorie de Taille au-delà de Grande ; Perception Accessible (+20) pour que la bête remarque la chute.
+
+> « tomber d'une monture est considéré comme une chute de 2 mètres […] et inflige 1d10+6 Dégâts, réduits par le Bonus d'Endurance du cavalier, mais pas par les Points d'Armure. » — `AA 09 l.114`
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattomber-d-une-monture)
 
 ### États d'un personnage monté — règles spéciales
 Les États d'un personnage monté doivent prendre en compte la monture **et** le cavalier.
@@ -5099,6 +5177,11 @@ Les États d'un personnage monté doivent prendre en compte la monture **et** le
 - **Monture Surprise** : si la **monture** subit *Surprise*, le cavalier doit réussir un **Chevaucher Facile (+40)** pour rester en selle — **mais seulement si l'animal possède le Trait Nerveux**.
 - **Empêtré (cavalier)** : devenir *Empêtré* en chevauchant n'a pas d'effet supplémentaire en soi. Mais si l'on est retenu par la cause de l'État (lasso, fouet), on peut faire un Test de **Chevaucher Intermédiaire (+0)** : un Succès permet de s'accrocher de toutes ses forces, et l'on résout alors le **Test opposé de Force comme si sa Taille était celle de la monture** (LDB 85 p.342 — pour les Tests opposés de Force, plus on est grand mieux c'est).
 - **Empêtré (monture)** : si la **monture** est *Empêtrée* mais pas le cavalier, elle effectue un Test opposé normalement ; cependant, si elle est **Nerveuse**, le cavalier doit réussir un **Chevaucher Intermédiaire (+0)** sous peine d'être désarçonné parce qu'elle se débat.
+
+**Sources RAW** :
+- `AA 09 l.119-136` — États d'une personne montée : Mort/Inconscient/À Terre (chute auto) ; Surpris (Chevaucher Facile +40) ; Sonné (Chevaucher Intermédiaire +0) ; Monture Surprise (Facile +40, seulement si Nerveuse) ; Empêtré cavalier/monture (Tests Chevaucher Intermédiaire +0, Force à la Taille de la monture).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatetats-d-un-personnage-monte-regles-speciales)
 
 ### Profil — Monture Demigriffon (adulte dressé)
 Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen ; une créature qui a servi de monture et connu les réalités de la guerre possède le profil suivant :
@@ -5115,27 +5198,11 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 
 > Note RAW (acquisition, contexte) : un demigriffon sauvage doit être affronté et dompté ; si le cavalier monte sur son dos et **y reste un jour et une nuit** malgré les efforts de la bête, l'animal cède et gagne le Trait **Dressé (Dompté)**, mais n'autorise que la personne qui l'a dompté à le monter. Entretien : **viande fraîche valant 2 Couronnes d'or par semaine** ; selle/harnais sur mesure au **double du prix** d'un cheval (`AA 09 l.157`, `AA 09 l.167`).
 
+> Valeurs maison (#6388) : le livre ne chiffre pas ce que coûtent le jour et la nuit passés sur le dos de la bête (`AA 09 l.157`) ; le domptage se joue par l'Activité **Dressage**, qui apprend Dressé (Dompté) à la bête possédée. La chasse « au moins une fois par mois » (`AA 09 l.165`) n'a pas de conséquence écrite et n'en a pas en jeu.
+
 **Sources RAW** :
-- `AA 09 l.9-15` — Soin aux Animaux en campagne : Chevaucher = Compétence de Base ; entretien = Soin aux animaux ; 1 Augmentation suffit ; Tests Accessible (+20)/Intermédiaire (+0) par jour ; 6 / 12 animaux par soignant ; soins négligés → Résistance Intermédiaire (+0), 1er Échec = *Exténué*.
-- `AA 09 l.17-23` — Cadre : règles étendues s'ajoutent à WFJDR p.163 ; monture = animal possédant au moins Dressé (Monture).
-- `AA 09 l.26-30` — Mouvement & Initiative monté : monture a Mouvement + Action ; cavalier dépense son Mouvement/Action pour diriger ; cavalier emprunte le M de la monture ; Cavalier émérite = diriger l'Action sans Test ni Action.
-- `AA 09 l.33-40` — Attaquer/se défendre : +20 CC sur cible plus petite que la monture ; −10 pour viser le cavalier d'une monture de Taille supérieure (ignoré si même Taille de monture ou Allonge Longue+) ; Charge avec F+Taille de la monture ; −20 Esquive monté (sauf Acrobaties équestres) ; restrictions de tir (2 mains = avant ; 1 main = avant ou côté tenu ; Acrobaties équestres lève tout).
-- `AA 09 l.42-54` — Actions de la monture + tableau Nerveux / Dressé (Guerre) (verbatim ci-dessus).
-- `AA 09 l.56-59` — Avantages partagés : sans Dressé (Guerre), pas d'Avantage ; avec Dressé (Guerre) + 1 Augmentation Chevaucher, réserves combinées, événement néfaste = réserve réduite de moitié au lieu de perte.
-- `AA 09 l.61-63` — Peur/Terreur monté & Brisé : Chevaucher Intermédiaire (+0) pour calmer (−1 *Brisé*, +1/DR) ; Test de Calme de la monture à son tour.
-- `AA 09 l.65-72` — Dressage : identification par Dressage Intermédiaire (+0) (Difficulté ↑ si droguée/influencée) ; apprentissage via l'Activité Dressage → nouveaux Traits Dressé.
-- `AA 09 l.75-76` — Trait Dressé (Guerre) : +10 CC + ignore Nerveux pour les bruits forts.
-- `AA 09 l.79-80` — Trait Dressé (Magie) : ignore Nerveux pour tout ce qui concerne la magie.
-- `AA 09 l.83-90` — Nouveau Trait Dressé (Cavalerie de Choc) : prérequis Dressé (Guerre) ; riposte à la charge (renoncer à l'esquive pour une attaque, Charge poursuivie sauf si monture tuée/incapacitée).
-- `AA 09 l.92-106` — Localisation des Dégâts sur les Quadrupèdes (table verbatim) + Charge traversante : passer outre les plus petits, Esquive Intermédiaire (+0) ou 4 + BF de la monture Dégâts, −2 m de Mouvement par créature renversée, Taille ≥ arrête la progression, résolution finale Engagement normal.
-- `AA 09 l.112-116` — Tomber d'une monture : chute de 2 m (1d10+6, réduit par BE mais pas PA), +1 m par catégorie de Taille au-delà de Grande ; Perception Accessible (+20) pour que la bête remarque la chute.
-- `AA 09 l.119-136` — États d'une personne montée : Mort/Inconscient/À Terre (chute auto) ; Surpris (Chevaucher Facile +40) ; Sonné (Chevaucher Intermédiaire +0) ; Monture Surprise (Facile +40, seulement si Nerveuse) ; Empêtré cavalier/monture (Tests Chevaucher Intermédiaire +0, Force à la Taille de la monture).
 - `AA 09 l.157+167` — Acquisition/entretien du demigriffon : dompté en restant 1 jour + 1 nuit → Dressé (Dompté), monté seulement par le dompteur ; 2 CO de viande/semaine ; selle au double du prix.
 - `AA 09 l.176-188` — Profil Monture Demigriffon adulte dressé (statbloc verbatim ci-dessus).
-
-> « Toute attaque au corps à corps portée par un cavalier sur une cible plus petite que sa monture gagne un bonus de +20 pour toucher. » — `AA 09 l.34`
-
-> « tomber d'une monture est considéré comme une chute de 2 mètres […] et inflige 1d10+6 Dégâts, réduits par le Bonus d'Endurance du cavalier, mais pas par les Points d'Armure. » — `AA 09 l.114`
 
 **Voir aussi** : LDB — Combat monté (règles de base WFJDR p.163) ; LDB 85 — Trait Piétinement / Foulée ; LDB 15 — Mouvement, Course, Chute ; LDB 16 — États (Brisé, Surpris, Sonné, À Terre, Empêtré, Exténué) ; LDB 21 — Peur, Terreur, Calme ; Trait Nerveux ; Talents Cavalier émérite / Acrobaties équestres ; Compétences Chevaucher, Soin aux animaux, Dressage.
 

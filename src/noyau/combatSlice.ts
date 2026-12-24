@@ -16,7 +16,7 @@ import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau
 import { catalogueDu } from '../engine/catalogueDu';
 import { tickCombatAuto } from './combatAuto';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
-import { pointeurDeplace, type Jeu, type BattleState, type ShootingStanceKey } from './etat';
+import { type Jeu, type BattleState, type ShootingStanceKey } from './etat';
 import {
   ACTION_GATES,
   actionGate,
@@ -108,6 +108,7 @@ import {
   capaciteDeCibles,
   surincantationRejugee,
   applySurprise,
+  rentrerDansLOrdre,
   sortirDeLOrdre,
   resolveMovement,
   retenuParLaPeur,
@@ -130,6 +131,7 @@ import {
   coupPrincipal,
   tenirLaPanoplie,
   refusDuSupport,
+  caseDeLaMontureEmportee,
 } from './combatFlow';
 import {
   auContactEligible,
@@ -159,7 +161,6 @@ import {
   tilesBetween,
   distanceDeCombat,
 } from './monde/lineOfSight';
-import { testDuCavalier } from '../engine/movement';
 import { passageARamper, prendreLesPostures, seMettreATerreAuPassage } from './monde/passages';
 import type { SautDuTour } from './saut';
 import {
@@ -171,10 +172,11 @@ import {
   seChevauchent,
 } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
+import { runCombatFlow } from './combat/triggeredTest';
 import { campOf } from '../engine/relations';
 import { actionDePlusOfferte, endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
-import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { EMPTY_FLOW, flowEffects } from '../engine/flowCore';
+import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
+import { EMPTY_FLOW, flowEffects, flowFromEffects, testFlow } from '../engine/flowCore';
 import { champAttendSaFenetre, zoneNonPosee } from './targetingHolder';
 import { sourcesDesGratuitesDArme, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
 import {
@@ -188,7 +190,14 @@ import {
   mountOf,
   mountablesNear,
   isControlledMount,
-  insertByInitiative,
+  chevaucher,
+  ciblesDirigees,
+  DIRIGER,
+  dirigeLibrement,
+  montureNonDressee,
+  prendreLActionDeLaMonture,
+  horsDuTirEnSelle,
+  testDuCavalier,
 } from './mount';
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
@@ -357,7 +366,7 @@ import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/ship
 import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleValue } from '../engine/crewMorale';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { acquerirLeTrait } from './cibleAcquise';
-import { combatStakeRef} from '../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef, derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import {
   actionDuVerbe,
   coeurDeLaPartie,
@@ -806,7 +815,7 @@ function jouerLeSaut(get: Get, set: Set, c: Combatant, { arrivee, cases, plan, p
   set({ battle: { ...b, ...depenserLeMouvement(b, c, cases, get().catalogue, fuit), moveSnapshot: null, action: null, reachable: new Map(), preview: null } });
   bus.emit(EVT.SCENE_DIRTY);
   const { test, reussite, echec } = plan.flow;
-  openSkillTest(get, set, testDuCavalier(c, test), combatConditionCtx(c, {}), reussite, echec, { actorId: c.id });
+  openSkillTest(get, set, testDuCavalier(b, c, test, get().catalogue), combatConditionCtx(c, {}), reussite, echec, { actorId: c.id });
 }
 
 /** Ce qu'un clic-sol REFUSÉ dit au joueur, par raison du résolveur (`resolveMovement`). Les raisons
@@ -1214,6 +1223,20 @@ function separerLesCorps(scene: Scene, zones: BattleState['zones'], deja: readon
 
 /** Actions de combat du store, spreadées EN TÊTE du `create`. */
 export function createCombatSlice(get: Get, set: Set) {
+  /** La monture Brisée de l'actif part avec lui (`caseDeLaMontureEmportee`), Désengagée d'abord : libre, elle repart aussitôt ; sinon le
+   *  joueur tranche. Faux quand rien n'a bougé. AA 09 l.63 ; LDB 15 l.43-49 */
+  const laMontureLEmporte = (id: string): boolean => {
+    const { battle } = get();
+    const cavalier = inBattleId(battle, id);
+    const but = cavalier && caseDeLaMontureEmportee(get, cavalier);
+    if (!battle || !but) return false;
+    const engage = () => adversairesEngages({ active: cavalier, battle }, get().catalogue).length > 0;
+    const etaitEngage = engage();
+    set({ battle: { ...battle, action: null } });
+    get().cliquerLaCaseDuCombat(but, { confirm: true });
+    if (get().pendingDisengage || get().battle?.movementUsed !== battle.movementUsed) return true;
+    return etaitEngage && !engage() && laMontureLEmporte(id);
+  };
   /** Dissout l'INTENTION LOCALE armée et dit s'il y en avait une (spec zone 4) : le clic du champ qui
    *  la consomme reste, lui, le geste par défaut. */
   const consumeIntent = (): boolean => {
@@ -1253,17 +1276,50 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !active.mountId) return;
       const mount = mountOf(battle, active);
-      const wasControlled = !!mount && isControlledMount(mount, get().catalogue);
       const lien: Applique = [];
       dismount(battle, scene, active, lien);
-      // Monture sans tour propre (`isControlledMount`) : réintègre l'ordre à son rang d'Initiative.
-      const orderPatch: Partial<BattleState> = {};
-      if (wasControlled && mount) {
-        orderPatch.order = insertByInitiative(battle.order, battle.combatants, mount.id);
-        orderPatch.baseOrder = insertByInitiative(battle.baseOrder ?? battle.order, battle.combatants, mount.id);
-        Object.assign(orderPatch, pointeurDeplace(battle, active.id, orderPatch.order.indexOf(active.id))); // garder le pointeur sur le cavalier qui descend
-      }
-      set({ battle: { ...battle, ...orderPatch, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), get().catalogue), action: null, reachable: new Map(), log: prolonger(get(), battle.log, lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))) } });
+      if (mount) rentrerDansLOrdre(battle, mount.id);
+      set({ battle: { ...battle, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), get().catalogue), action: null, reachable: new Map(), log: prolonger(get(), battle.log, lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
+    // AA 09 l.63
+    calmerLaMonture: (etat: string) => {
+      const barre = barreDuGeste(get());
+      if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+      const { active, battle } = barre;
+      const cat = get().catalogue;
+      if (refuseParSonEntree(get, set, 'calmer-la-monture', active, battle)) return;
+      const monture = garanti(mountOf(battle, active), active.id, 'monture à calmer');
+      const { aLaReussite, perSL } = garanti(entreeDe('regles', 'calmer-la-monture', cat)?.calmeDeLaMonture, 'calmer-la-monture', 'calme de la monture');
+      set({ battle: { ...markActed(get, set), action: null } });
+      journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'calmer-la-monture' } })] });
+      openSkillTest(get, set, { ...testDeRegle('calmer-la-monture', 'calmer', cat), skill: chevaucher(monture, cat), stake: derivedStake({ kind: 'regle', id: 'calmer-la-monture' }, cat) },
+        combatConditionCtx(active, {}), { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: monture.id, ops: [{ op: 'removeCondition', id: { id: etat }, value: aLaReussite, valuePerSL: perSL }] } }, EMPTY_FLOW, { actorId: active.id });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
+    // AA 09 l.27-30, l.44-53
+    dirigerLaMonture: (cibleId: string) => {
+      const barre = barreDuGeste(get());
+      if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+      const { active, battle } = barre;
+      const cat = get().catalogue;
+      const monture = mountOf(battle, active);
+      const libre = !!monture && dirigeLibrement(active, monture, cat);
+      const entree = libre ? 'diriger-la-monture-gratuite' : 'diriger-la-monture';
+      if (refuseParSonEntree(get, set, entree, active, battle)) return;
+      if (!monture || !ciblesDirigees(get().scene, battle, active, cat).some((c) => c.id === cibleId)) return;
+      prendreLActionDeLaMonture(monture);
+      set({ battle: { ...(libre ? battle : markActed(get, set)), action: null } });
+      const sansTest = libre || !montureNonDressee(monture, cat);
+      if (sansTest) journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: entree } })] });
+      const attaque = flowFromEffects<Effect>([{ type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] }]);
+      runCombatFlow({
+        get, set, target: active, caster: monture, label: refLabel('regles', { id: DIRIGER }, undefined, cat), ...(sansTest ? {} : { opsCtx: { source: { kind: 'regle' as const, id: DIRIGER } } }),
+        freeAttack: { targetId: cibleId, cap: (monture.freeAttacksThisRound?.[DIRIGER] ?? 0) + 1, key: DIRIGER },
+      }, sansTest ? attaque
+        : testFlow<Effect>({ ...testDeRegle(DIRIGER, 'diriger', cat), skill: chevaucher(monture, cat) }, attaque, EMPTY_FLOW));
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -1852,6 +1908,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const s = get();
       const b = s.battle;
       const active = b ? activeCombatant(b) : undefined;
+      if (active && laMontureLEmporte(active.id)) return;
       if (b && active && wastesAction(active, b, s.pendingCleave, catalogueDu(s)) && !endTurnArmed(b)) { s.armerLaFinDuTour(); return; }
       advanceTurn(get, set);
     },
@@ -1888,6 +1945,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (weapon.type !== 'distance') return void refuserGeste(get, set, { motif: 'tirArmeDeMelee', arme: dataLabel(weapon.label) });
       if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'cibleHorsDePortee' });
       if (blocked) return void refuserGeste(get, set, { motif: 'ligneDeVueMasquee' });
+      if (horsDuTirEnSelle(get(), battle, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'horsDuTirEnSelle', arme: dataLabel(weapon.label) }); // AA 09 l.40
       // Le tir se résout par la modale de jet NORMALE (jetLancer('attaque')/jetValider('attaque')) ; le tireur n'est PAS actif.
       // `pendingAttack.interrupt` → jetValider('attaque') applique le tir sans avancer le tour + épuise son tour normal.
       // La modale d'attaque est rendue par la CASCADE (CascadeModal → useAttackJetProps), comme TOUTE attaque :

@@ -252,6 +252,18 @@ type TestsDuCoeur = { [R in RegleATest]?: Record<(typeof TESTS_DE_REGLE)[R][numb
 const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'desengagement'>> = {
   course: { courir: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.41' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.82' } },
+  'tomber-d-une-monture': {
+    'cavalier-surpris': { skill: 'chevaucher', difficulty: 'facile', ref: 'AA 09 l.128' },
+    'cavalier-sonne': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.128' },
+    'monture-surprise': { skill: 'chevaucher', difficulty: 'facile', ref: 'AA 09 l.130' },
+    'monture-empetree': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.136' },
+    's-accrocher': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.134' },
+    'remarquer-la-chute': { skill: 'perception', difficulty: 'accessible', ref: 'AA 09 l.116' },
+  },
+  'juger-le-dressage': { juger: { skill: 'dressage', difficulty: 'intermediaire', ref: 'AA 09 l.67' } },
+  'diriger-la-monture': { diriger: { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.30' } },
+  'calmer-la-monture': { calmer: { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.63' } },
+  'cavalerie-de-choc': { esquiver: { skill: 'esquive', difficulty: 'intermediaire', ref: 'AA 09 l.86' } },
   saut: {
     'avec-elan': { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.76' },
     'sans-elan': { skill: 'athletisme', difficulty: 'intermediaire', ref: 'LDB 15 l.76' },

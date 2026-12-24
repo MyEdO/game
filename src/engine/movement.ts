@@ -4,8 +4,7 @@
 import { RNG } from './dice';
 import { effectiveChar } from './characteristics';
 import type { MitigationDesBlessures } from './faits';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type EffectSource } from './types';
 import { easeDifficulty, rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type JetPose } from './tests';
 import { effectiveMovement } from './encumbrance';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, enUnites } from './grid';
@@ -17,6 +16,7 @@ import { garanti } from '../lib/garanti';
 import { issueDeMarge } from './issueDeTest';
 import { slBonus } from './formule';
 import { hasLeap } from './traits/dispatch';
+import { sizeGap, type SizeCategory } from './size';
 
 /**
  * Le plus PETIT Mouvement effectif (`effectiveMovement`) des membres fournis ; liste vide → 0, plancher
@@ -25,12 +25,6 @@ import { hasLeap } from './traits/dispatch';
  */
 export function slowestMovement(membres: readonly Combatant[], mouvementDe: (c: Combatant) => number = effectiveMovement): number {
   return membres.length ? Math.max(0, Math.min(...membres.map((c) => mouvementDe(c)))) : 0;
-}
-
-/** Le Test de fiche que jette un cavalier, sur la seule voie de Chevaucher : celui de la Course (`etapeDeCourse`) et du saut
- *  (`jouerLeSaut`, `noyau/combatSlice.ts`). LDB 14 l.179 ; CRB 036 l.239 */
-export function testDuCavalier<T extends { readonly skill?: RefDesignee; readonly ou?: unknown }>(actor: Pick<Combatant, 'mountId'>, test: T): T {
-  return actor.mountId ? { ...test, skill: { id: 'chevaucher' }, ou: undefined } : test;
 }
 
 /** Les mètres d'un point de Mouvement en un tour, à chaque allure de la table. LDB 15 l.18-31 ; CRB 035 l.11-25 */
@@ -142,6 +136,15 @@ export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueD
 
 /** La règle des Dégâts de chute du cœur de `cat` (fiche `chute`). LDB 15 l.80, l.84 ; CRB 037 l.45 */
 export const degatsDeChute = (cat: Catalogue) => garanti(entreeDe('regles', 'chute', cat)?.degatsDeChute, 'chute', 'Dégâts de chute');
+
+/** La hauteur dont tombe le cavalier d'une monture de Taille `taille`, en mètres. AA 09 l.114 */
+export function hauteurDeSelle(taille: SizeCategory | undefined, cat: Catalogue): number {
+  const { metres, auDelaDe, metresParCran } = garanti(entreeDe('regles', 'tomber-d-une-monture', cat)?.desarconnement, 'tomber-d-une-monture', 'hauteur de la chute');
+  return metres + metresParCran * Math.max(0, sizeGap(taille, auDelaDe, cat));
+}
+
+/** Ce que pose une chute (`applyFall`), Test ou op, dit cette règle pour source. LDB 15 l.80 ; CRB 037 l.45 */
+export const SOURCE_DE_CHUTE: EffectSource = { kind: 'regle', id: 'chute' };
 
 /** Tolérance flottante d'une hauteur mesurée, en mètres. */
 const EPSILON_M = 1e-9;

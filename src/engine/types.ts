@@ -529,6 +529,8 @@ export interface ConditionInstance {
   /** Auteur de la dernière pose qui en nomme un (`sourceDeLEtat`) ; un État qui s'oppose à sa source le porte par pion
    *  (`Entrave.sourceId`). #5347 */
   sourceId?: string;
+  /** Le cavalier que cet État retient s'est accroché à sa monture (`corpsQuiForce`). AA 09 l.134 */
+  tenuEnSelle?: true;
   /** Durée en Rounds d'un État non cumulable, décrémentée en fin de Round : l'État se dissipe à 0. Une pose de plus garde la
    *  durée la plus longue (`garderLaPlusLongue`) ; un État cumulable porte la sienne par pion (`pionsLies`). LDB 16 l.115 */
   roundsLeft?: number;

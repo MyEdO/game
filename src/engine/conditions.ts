@@ -199,8 +199,8 @@ export function conditionSeverity(id: string, cat: Catalogue): number {
 }
 
 /** Ce que la pose d'un État fait au porteur : `elanEnJeu`, l'élan qu'il avait et que la pose lui fait perdre, elle-même
- *  ou par l'effet qui la lit (`laPerteDElanRevientALEffet`). CRB 042 l.7 ; CRB 021 l.518 */
-export interface FaitsDeLaPose { elanEnJeu: boolean }
+ *  ou par l'effet qui la lit (`laPerteDElanRevientALEffet`) ; `source`, ce qui pose. CRB 042 l.7 ; CRB 021 l.518 */
+export interface FaitsDeLaPose { elanEnJeu: boolean; source?: EffectSource }
 
 /** `c` porte-t-il un Talent dont un effet au gain d'un État lit la Condition `elanEnJeu` : la perte d'élan de la pose
  *  revient à cet effet. CRB 021 l.518 */
@@ -254,6 +254,11 @@ const UN_PAR_DR: PerSL = { every: 1, amount: 1 };
 export function resserrerLEtreinte(c: Combatant, etat: string, force: number): void {
   for (const pion of inscriptible(c).conditions.find((x) => x.id === etat)?.pionsLies ?? [])
     if (pion.entrave) pion.entrave = { ...pion.entrave, escapeStrength: (pion.entrave.escapeStrength ?? 0) + force };
+}
+
+/** Le cavalier `c`, que l'État `etat` retient, s'est accroché à sa monture. AA 09 l.134 */
+export function tenirEnSelle(c: Combatant, etat: string): void {
+  for (const e of inscriptible(c).conditions) if (e.id === etat) e.tenuEnSelle = true;
 }
 
 /** Pions retirés par un Test réussi au DR `dr`, un plus l'échelle `parDR` (`slBonus`), bornés aux `stacks` présents ; aucun sur
@@ -374,6 +379,7 @@ function poserEtatSansBascule(
   const gagne = faitsDesPoses(c, [id], () => poserLesPions(c, id, pions, sourceId, pose, duree, cat, suites)).length > 0;
   const faits: FaitsDeLaPose = {
     elanEnJeu: elanAvant && (aLaPose || (gagne && entreeDe('etats', id, cat)?.condition === true && regleDElanJoue('conditionGagnee', cat))),
+    ...(pose.source && { source: pose.source }),
   };
   const perteAuGain = faits.elanEnJeu && !aLaPose && !laPerteDElanRevientALEffet(c, cat) ? perdreLElan(c, 'tout', 'conditionGagnee', cat) : null; // CRB 042 l.7
   // EDOC 08 l.176

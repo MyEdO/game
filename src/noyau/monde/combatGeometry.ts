@@ -117,6 +117,29 @@ export function seChevauchent(scene: Scene, a: Combatant, b: Combatant, cat: Cat
   return distanceEntre(echelleDe(scene), a.pos, b.pos) * mpt < rayonDuCorps(a, mpt, cat) + rayonDuCorps(b, mpt, cat) - EN_DECA_M;
 }
 
+/** Le pas d'un chemin continu, en mètres (`enPas`). */
+const PAS_CONTINU_M = 0.25;
+
+/** `chemin` pas à pas : ses cases sur une grille ; au déplacement libre, ses segments découpés tous les `PAS_CONTINU_M`. */
+export function enPas(scene: Scene, chemin: readonly Pt[]): Pt[] {
+  if (scene.deplacement !== 'libre') return [...chemin];
+  const echelle = echelleDe(scene), pas = PAS_CONTINU_M / sceneMetresPerTile(scene);
+  return chemin.flatMap((p, i) => {
+    if (!i) return [p];
+    const de = chemin[i - 1], n = Math.max(1, Math.ceil(distanceEntre(echelle, de, p) / pas));
+    return Array.from({ length: n }, (_, k) => (k === n - 1 ? p : { ...de, x: de.x + (p.x - de.x) * (k + 1) / n, y: de.y + (p.y - de.y) * (k + 1) / n }));
+  });
+}
+
+/** Le premier pas de `chemin` où le corps de `mover` chevauche l'un de `corps`, et ce corps. */
+export function premierHeurt(scene: Scene, mover: Combatant, chemin: readonly Pt[], corps: readonly Combatant[], cat: Catalogue): { pas: number; corps: Combatant } | undefined {
+  for (let pas = 1; pas < chemin.length; pas++) {
+    const heurte = corps.find((c) => seChevauchent(scene, { ...mover, pos: chemin[pas] }, c, cat));
+    if (heurte) return { pas, corps: heurte };
+  }
+  return undefined;
+}
+
 /** Le camp de `active` à son contact (`auContact`), lui compris. LDB 15 l.12. */
 export function campAuContact(scene: Scene | null, battle: BattleState, active: Combatant): Combatant[] {
   return battle.combatants.filter((c) => campOf(c) === campOf(active) && (c.id === active.id || auContact(scene, active, c)));

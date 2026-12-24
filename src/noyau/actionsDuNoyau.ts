@@ -162,6 +162,10 @@ export interface VerbesDeLaBarre {
    *  plus proche. */
   monterEnSelle: (mountId?: IdDeCombattant) => void;
   mettrePiedATerre: () => void;
+  /** Tente de retirer l'État `etat` (`rule` de l'entrée) à sa monture. AA 09 l.63 */
+  calmerLaMonture: (etat: IdDeCondition) => void;
+  /** Le cavalier actif fait attaquer sa monture. AA 09 l.27-30 */
+  dirigerLaMonture: (cibleId: IdDeCombattant) => void;
   /** « Servir cette pièce » (MDG 12) : le héros actif sert le poste servable `posteUid` (chef s'il est libre, renfort
    *  sinon) ; omis, le 1ᵉʳ servable. Action gratuite (LDB 13 l.106, #3595). KIND-AGNOSTIQUE. */
   servirLePoste: (posteUid?: IdDePoste) => void;

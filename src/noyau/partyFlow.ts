@@ -62,7 +62,15 @@ import { attendUnPoison, estUnPoison } from '../engine/consumables';
 import { bouclierSangle, maniementAvecSangle, peutSeSangler } from '../engine/qualities/dispatch';
 import { entretienDeLObjet, occupantDeLObjet } from '../engine/magieDesObjets';
 import type { Possession } from '../engine/possession';
-import { estLieeAuMaitre, estNeeEnPersonnage, partageLaVie, possessionLabel, sansLeLienDeVie } from '../engine/possession';
+import {
+  possessionLabel,
+  profilDeLaBete,
+  traitsDeDressage,
+  estLieeAuMaitre,
+  estNeeEnPersonnage,
+  partageLaVie,
+  sansLeLienDeVie,
+} from '../engine/possession';
 import {
   resolveCarrier,
   porteurLocalise,
@@ -1689,7 +1697,10 @@ function patchDuRenvoi(
           if (!partant) return [p];
           if (estLieeAuMaitre(p, s.catalogue) && !(partant.dead && partageLaVie(p, s.catalogue))) return [];
           const leguee = estLieeAuMaitre(p, s.catalogue) ? sansLeLienDeVie(p, s.catalogue) : p;
-          return [{ ...leguee, ownerId: doyen.id, items: p.items.map((i) => quitterSonPorteur(i, partant, s.catalogue)) }];
+          // AA 09 l.157
+          const fidele = p.nature === 'bete' && 'id' in p.ref && entreeDe('creatures', p.ref.id, s.catalogue)?.dompteurSeul
+            && traitsDeDressage(profilDeLaBete(p, s.catalogue).traits.map((x) => x.id), s.catalogue).length > 0;
+          return [{ ...leguee, ...(fidele ? { dompteurId: p.dompteurId ?? partant.id } : {}), ownerId: doyen.id, items: p.items.map((i) => quitterSonPorteur(i, partant, s.catalogue)) }];
         })
       : s.possessions,
   };

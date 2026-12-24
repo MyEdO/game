@@ -3064,6 +3064,196 @@
     ]
   },
   {
+    "id": "tomber-d-une-monture",
+    "type": "regles",
+    "label": "Tomber d’une monture",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tomber-d-une-monture",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "empetre",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "0dbcaf0999ccabce"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 108,
+      "note": "AA 09 l.112-136"
+    },
+    "tests": [
+      {
+        "id": "cavalier-surpris",
+        "label": "Rester en selle, Surpris",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.128"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "facile"
+        }
+      },
+      {
+        "id": "cavalier-sonne",
+        "label": "Rester en selle, Sonné",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.128"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "monture-surprise",
+        "label": "Rester en selle, la monture Surprise",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.130"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "facile"
+        }
+      },
+      {
+        "id": "monture-empetree",
+        "label": "Rester en selle, la monture Empêtrée",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.136"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "s-accrocher",
+        "label": "S’accrocher à sa monture",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.134"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "remarquer-la-chute",
+        "label": "Remarquer la chute de son cavalier",
+        "source": {
+          "book": "aux-armes",
+          "page": 108,
+          "note": "AA 09 l.116"
+        },
+        "test": {
+          "skill": {
+            "id": "perception"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ],
+    "desarconnement": {
+      "metres": 2,
+      "auDelaDe": "moyenne",
+      "metresParCran": 1,
+      "causes": [
+        {
+          "subiPar": "cavalier",
+          "etat": {
+            "id": "inconscient"
+          }
+        },
+        {
+          "subiPar": "cavalier",
+          "etat": {
+            "id": "a-terre"
+          }
+        },
+        {
+          "subiPar": "monture",
+          "etat": {
+            "id": "inconscient"
+          }
+        },
+        {
+          "subiPar": "monture",
+          "etat": {
+            "id": "a-terre"
+          }
+        },
+        {
+          "subiPar": "cavalier",
+          "etat": {
+            "id": "surpris"
+          },
+          "test": "cavalier-surpris"
+        },
+        {
+          "subiPar": "cavalier",
+          "etat": {
+            "id": "sonne"
+          },
+          "test": "cavalier-sonne"
+        },
+        {
+          "subiPar": "monture",
+          "etat": {
+            "id": "surpris"
+          },
+          "test": "monture-surprise",
+          "montureAuTrait": {
+            "id": "nerveux"
+          }
+        },
+        {
+          "subiPar": "monture",
+          "etat": {
+            "id": "empetre"
+          },
+          "test": "monture-empetree",
+          "montureAuTrait": {
+            "id": "nerveux"
+          },
+          "saufPartage": true
+        }
+      ],
+      "accroche": {
+        "etat": {
+          "id": "empetre"
+        },
+        "test": "s-accrocher"
+      }
+    }
+  },
+  {
     "id": "rechargement",
     "type": "regles",
     "label": "Rechargement",
@@ -3180,6 +3370,282 @@
         ]
       }
     ]
+  },
+  {
+    "id": "tir-en-selle",
+    "type": "regles",
+    "label": "Tir en selle",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "attaquer-et-se-defendre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "681ee90581ea3ed2"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.40"
+    },
+    "tirEnSelle": {
+      "uneMain": [
+        "avant",
+        "main"
+      ],
+      "deuxMains": [
+        "avant"
+      ]
+    }
+  },
+  {
+    "id": "avantages-de-la-monture",
+    "type": "regles",
+    "label": "Les montures et les Avantages",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-actions-de-la-monture",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 6,
+          "sum": "849e4b3138052448"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.56-59"
+    },
+    "elanEnSelle": {
+      "augmentations": 1
+    }
+  },
+  {
+    "id": "diriger-la-monture",
+    "type": "regles",
+    "label": "Diriger l’Action de sa monture",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-mouvement-et-l-initiative",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "58327acf1ecf7830"
+        },
+        {
+          "kind": "blocs",
+          "sec": "les-actions-de-la-monture",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d882ddb82ad96b65"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.30-53"
+    },
+    "tests": [
+      {
+        "id": "diriger",
+        "label": "Diriger l’Action de sa monture",
+        "source": {
+          "book": "aux-armes",
+          "page": 106,
+          "note": "AA 09 l.30"
+        },
+        "maison": "Le livre ne chiffre pas ce Test : Intermédiaire (+0), comme celui qui calme la monture (AA 09 l.63). Il se fait sur une monture sans Dressé (Guerre), que le livre dit incapable d’attaquer sans être guidée.",
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "montureNonDresseeSansTour": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "montureNonDresseeSansTour": false
+      }
+    ]
+  },
+  {
+    "id": "juger-le-dressage",
+    "type": "regles",
+    "label": "Juger le dressage d’une bête",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-dressage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8825a291375d9cba"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.67"
+    },
+    "tests": [
+      {
+        "id": "juger",
+        "label": "Juger le dressage d’une bête",
+        "source": {
+          "book": "aux-armes",
+          "page": 106,
+          "note": "AA 09 l.67"
+        },
+        "test": {
+          "skill": {
+            "id": "dressage"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
+    "id": "calmer-la-monture",
+    "type": "regles",
+    "label": "Calmer sa monture",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "peur-et-terreur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5f68403d853339ec"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 106,
+      "note": "AA 09 l.61-63"
+    },
+    "tests": [
+      {
+        "id": "calmer",
+        "label": "Calmer sa monture",
+        "source": {
+          "book": "aux-armes",
+          "page": 106,
+          "note": "AA 09 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "chevaucher"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "calmeDeLaMonture": {
+      "aLaReussite": 1,
+      "perSL": {
+        "every": 1,
+        "amount": 1
+      }
+    },
+    "maison": "Au cœur 5e, le DR « supplémentaire » d’Aux Armes suit la récupération de Broken : « one more for each SL after the first » (CRB 042 l.69).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "calmeDeLaMonture": {
+          "aLaReussite": 1,
+          "perSL": {
+            "every": 1,
+            "amount": 1,
+            "apresLePremier": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "cavalerie-de-choc",
+    "type": "regles",
+    "label": "Charge de cavalerie de choc",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-dresse-cavalerie-de-choc",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "6f71e0c29968761f"
+        }
+      ]
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 107,
+      "note": "AA 09 l.86-90"
+    },
+    "tests": [
+      {
+        "id": "esquiver",
+        "label": "Esquiver la Charge",
+        "source": {
+          "book": "aux-armes",
+          "page": 107,
+          "note": "AA 09 l.86"
+        },
+        "test": {
+          "skill": {
+            "id": "esquive"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "renversement": {
+      "degats": {
+        "sum": [
+          4,
+          {
+            "bonusOf": "force"
+          }
+        ]
+      },
+      "ralentissement": 2
+    }
   },
   {
     "id": "equipe-incomplete-machine-de-guerre",

@@ -4,28 +4,33 @@
  * la position et l'empreinte de la MONTURE (souvent Grande → 2×2). Module-feuille pur (aucun import de
  * combatFlow) : mute les combattants, l'appelant (store) re-set la bataille + émet SCENE_DIRTY.
  */
-import type { EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { Combatant, Weapon } from '../engine/types';
 import { armeTientUnPion, conditionGating, isOutOfAction } from '../engine/conditions';
+import { combinerLElan, partenaireDElan, priveDElan, quitterLaReserve, type ElanEnSelle } from '../engine/elan';
+import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
+import { hasSkillAdvance, possesses } from '../engine/skills';
 import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { sizeGap, type SizeCategory } from '../engine/size';
-import { fearSizeAsMount, fleeMovementBonus, reglesIgnorees, runMovementBonus, verseUnMoveDeFuite } from '../engine/combatFeatures/dispatch';
+import { dirigeSansAction, fearSizeAsMount, fleeMovementBonus, reglesIgnorees, runMovementBonus, verseUnMoveDeFuite } from '../engine/combatFeatures/dispatch';
 import type { AttackOptions } from '../engine/combat';
 import type { LigneDeModificateur, LigneDeSource } from '../engine/types';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
 import { ligneDeRegle, rangeeDeRegle } from '../engine/reglesChiffrees';
-import { disengageFrom, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
-import { Scene, isWalkable } from './monde/scene';
+import { cibleDeMeleeOuverte, disengageFrom, isEngagedWith, reachTiles, meleeReachTiles, meleeReachRank } from '../engine/engagement';
+import { Scene, heightAt, isWalkable } from './monde/scene';
+import { gradeBetween } from './monde/relief';
 import { gacherLaVisee } from './visee';
 import { echelleDe, estContinue, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { auContact, EN_DECA_M, occupiesTile, footprintN, distanceDeContact, rayonDuCorps } from './monde/footprint';
-import { corpsEnPlace, placesEnCercles } from './monde/combatGeometry';
+import { corpsEnPlace, isFlankOrRear, placesEnCercles } from './monde/combatGeometry';
+import { capEnCombat } from './planDeNavire';
+import { directionVers, rotateDir8 } from '../geometry/dir8';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { placeCombatant } from './monde/spawn';
 import { accepteUnCavalier, hasNoRun, isSkittishMount, multiplicateurDeFoulee, runMultiplier } from '../engine/traits/dispatch';
 import { meleeWarMachineHullOf } from './siegePush';
@@ -42,6 +47,9 @@ import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
 import { equipConflicts, reachRankOf, recomputeLoadout } from '../engine/items';
 import { nomDe } from '../engine/nom';
+import { profilDeLaBete, type Possession } from '../engine/possession';
+import { profilDuPorteur } from '../engine/statblock';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Ce combattant chevauche-t-il une monture (= cavalier) ? */
 export const isRider = (c: Combatant): boolean => !!c.mountId;
@@ -49,9 +57,53 @@ export const isRider = (c: Combatant): boolean => !!c.mountId;
 export const isMount = (c: Combatant): boolean => !!c.riderId;
 
 /** Monture CHEVAUCHÉE sans tour d'initiative propre tant qu'elle est montée (exclue de `battle.order`) : celle dont un
- *  Trait porte `skittishMount` sous `cat`. LDB 14 l.182 ; CRB 115 l.274 */
+ *  Trait porte `skittishMount` sous `cat`, ou, si `montureNonDresseeSansTour` de la fiche `diriger-la-monture` le dit,
+ *  celle qu'aucun dressage ne fait `montureDeGuerre`. LDB 14 l.182 ; AA 09 l.44-46 ; CRB 115 l.274 */
 export function isControlledMount(c: Combatant, cat: Catalogue): boolean {
-  return !!c.riderId && isSkittishMount(c.traits, cat);
+  return !!c.riderId && (isSkittishMount(c.traits, cat) || (!!entreeDe('regles', DIRIGER, cat)?.montureNonDresseeSansTour && montureNonDressee(c, cat)));
+}
+
+/** La fiche de l'Action dirigée, et la clé d'imputation (`freeAttacksThisRound`) de l'Action de la monture. */
+export const DIRIGER = 'diriger-la-monture';
+
+/** `monture` a-t-elle déjà joué son Action de ce Round, à son tour (`advanceTurn`) ou dirigée par son cavalier ? AA 09 l.27 */
+export const actionDeLaMonturePrise = (monture: Combatant): boolean => !!monture.freeAttacksThisRound?.[DIRIGER];
+
+/** L'Action de ce Round de `monture` est prise. AA 09 l.27 */
+export function prendreLActionDeLaMonture(monture: Combatant): void {
+  monture.freeAttacksThisRound = { ...monture.freeAttacksThisRound, [DIRIGER]: (monture.freeAttacksThisRound?.[DIRIGER] ?? 0) + 1 };
+}
+
+/** `cavalier` dirige-t-il `monture` sans Test ni Action : le Talent (`dirigeSansAction`), et la Compétence Chevaucher de cette
+ *  monture (`chevaucher`). AA 09 l.30 ; LDB 10 l.154 ; CRB 021 l.538 */
+export const dirigeLibrement = (cavalier: Combatant, monture: Combatant, cat: Catalogue): boolean =>
+  dirigeSansAction(cavalier, cat) && possesses(cavalier, chevaucher(monture, cat), cat);
+
+/** `c` lance-t-il sa monture à la Course sans y mettre son Action (`dirigeLibrement`) ? AA 09 l.30 */
+export function courtSansAction(battle: BattleState, c: Combatant, cat: Catalogue): boolean {
+  const monture = mountOf(battle, c);
+  return !!monture && dirigeLibrement(c, monture, cat);
+}
+
+/** Les adversaires que `monture` peut frapper à son Allonge, moins `exclus`. Dressée pour la guerre, ou de tour
+ *  propre (`isControlledMount`), tous ; sinon ceux qui se sont Engagés avec elle, à défaut tous, à défaut aucun si elle est
+ *  Nerveuse. AA 09 l.44-53 ; LDB 13 l.169-171 */
+export function ciblesDeLaMonture(scene: Scene | null, battle: BattleState, monture: Combatant, cat: Catalogue, exclus: readonly string[] = []): Combatant[] {
+  const allonge = meleeReachTiles(monture.weapons, echelleDe(scene));
+  const aPortee = battle.combatants.filter((c) => campOf(c) !== campOf(monture) && !isOutOfAction(c, cat) && !!c.pos && !exclus.includes(c.id)
+    && cibleDeMeleeOuverte(monture, c, battle.combatants, cat) && distanceDeContact(scene, monture, c, cat) <= allonge);
+  if (!montureNonDressee(monture, cat) || !isControlledMount(monture, cat)) return aPortee;
+  const assaillants = aPortee.filter((c) => isEngagedWith(monture, c, cat));
+  return assaillants.length || isSkittishMount(monture.traits, cat) ? assaillants : aPortee;
+}
+
+/** Les cibles parmi lesquelles `cavalier` dirige sa monture : toutes celles d'une monture dressée pour la guerre ; d'une autre, la
+ *  seule qu'elle prend. AA 09 l.48-53 */
+export function ciblesDirigees(scene: Scene | null, battle: BattleState, cavalier: Combatant, cat: Catalogue): Combatant[] {
+  const monture = mountOf(battle, cavalier);
+  if (!monture) return [];
+  const cibles = ciblesDeLaMonture(scene, battle, monture, cat);
+  return montureNonDressee(monture, cat) ? cibles.slice(0, 1) : cibles;
 }
 
 /** Réinsère `id` dans une liste d'ordre triée par Initiative DÉCROISSANTE (descente d'une monture sans tour
@@ -196,6 +248,20 @@ export function riderFearSize(battle: BattleState, self: Combatant): SizeCategor
   return mountOf(battle, self)?.size;
 }
 
+/** Le Test que fait le cavalier de `monture` : Chevaucher, à la Spécialisation de cette monture quand son profil en porte une que
+ *  la Compétence connaît. LDB 14 l.179 ; LDB 09 l.112 ; AA 09 l.59 */
+export function chevaucher(monture: Combatant | undefined, cat: Catalogue): RefDesignee {
+  const spec = profilDuPorteur(monture?.porteurDeFiche, cat)?.specialisationDeDressage;
+  return { id: 'chevaucher', ...(spec && entreeDe('skills', 'chevaucher', cat)?.specs?.some((s) => s.id === spec) ? { spec } : {}) };
+}
+
+/** Le Test de fiche que jette `c` dans `battle`, sur la seule voie de Chevaucher en selle (`chevaucher`) : la Course, le saut et la
+ *  poursuite. LDB 14 l.179 ; CRB 036 l.239 */
+export function testDuCavalier<T extends { readonly skill?: RefDesignee; readonly ou?: unknown }>(battle: BattleState, c: Combatant, test: T, cat: Catalogue): T {
+  const monture = mountOf(battle, c);
+  return monture ? { ...test, skill: chevaucher(monture, cat), ou: undefined } : test;
+}
+
 /** Le cavalier porté par `mount` (ou undefined). */
 export const riderOf = (battle: BattleState, mount: Combatant): Combatant | undefined =>
   mount.riderId ? inBattleId(battle, mount.riderId) : undefined;
@@ -226,10 +292,11 @@ export function canMount(scene: Scene | null, rider: Combatant, mount: Combatant
 
 /** `rider` enfourche `mount` : appairage + le cavalier monte SUR la monture (partage sa position) ; le lien posé, émis dans
  *  `a`. LDB 14 l.179 */
-export function mountUp(rider: Combatant, mount: Combatant, a: Applique): void {
+export function mountUp(rider: Combatant, mount: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   rider.mountId = mount.id;
   mount.riderId = rider.id;
   if (mount.pos) rider.pos = { ...mount.pos };
+  if (!groupAdvantage(cat) || priveDElan(mount)) combinerLElan(rider, mount, cat);
   a.push(entreeDeFait(rider, { genre: 'monture', cible: rider.id, camp: campOf(rider), monture: { id: mount.id, nom: nomDe(mount) }, valeur: 1 }));
 }
 
@@ -247,7 +314,7 @@ export function harnacher(rider: Combatant, mount: Combatant): void {
 
 /** Case libre la plus proche pour reposer un cavalier À PIED (1×1) autour de la monture, sur l'ÉTAGE
  *  de la monture (z-aware, #802) : une monture démontée en pleine muraille (`pos.z>0`) rend son
- *  cavalier au chemin de ronde, jamais téléporté au sol en contrebas. Au déplacement libre, `placesEnCercles`. */
+ *  cavalier au chemin de ronde, jamais téléporté au sol en contrebas, d'abord là où aucune falaise ne l'en sépare (`gradeBetween`). Au déplacement libre, `placesEnCercles`. */
 function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, rider: Combatant): Pt | undefined {
   const p = mount.pos;
   if (!p) return undefined;
@@ -256,12 +323,16 @@ function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, ri
   const n = footprintN(mount);
   const occupied = (x: number, y: number): boolean =>
     battle.combatants.some((c) => c.id !== rider.id && c.id !== mount.id && !isOutOfAction(c) && c.pos && (c.pos.z ?? 0) === z && occupiesTile(c.pos, footprintN(c), x, y));
+  const pied = heightAt(scene, p.x, p.y, z);
+  /** Au-delà de toute distance de la fenêtre balayée. */
+  const FALAISE = 100;
   let best: Pt | undefined;
   let bestD = Infinity;
   for (let y = p.y - 3; y <= p.y + n + 2; y++)
     for (let x = p.x - 3; x <= p.x + n + 2; x++) {
       if (occupiesTile(p, footprintN(mount), x, y) || !isWalkable(scene, x, y, z) || occupied(x, y)) continue;
-      const d = Math.max(tileToFootprint(mount, x, y), 0);
+      const ecart = tileToFootprint(mount, x, y);
+      const d = ecart > 0 && gradeBetween(pied, heightAt(scene, x, y, z)) === 'cliff' ? FALAISE + ecart : ecart;
       if (d > 0 && d < bestD) { bestD = d; best = { x, y, ...(z ? { z } : {}) }; }
     }
   return best;
@@ -271,9 +342,12 @@ function nearestFreeFoot(battle: BattleState, scene: Scene, mount: Combatant, ri
  *  dans `a`. */
 export function dismount(battle: BattleState, scene: Scene, rider: Combatant, a: Applique): boolean {
   const mount = mountOf(battle, rider);
+  const partage = partenaireDElan(rider);
   rider.mountId = undefined;
   if (mount) {
     mount.riderId = undefined;
+    if (battle.advantagePools && groupAdvantage()) mirrorPools(battle.advantagePools, battle.combatants);
+    else if (partage) quitterLaReserve(mount);
     const free = nearestFreeFoot(battle, scene, mount, rider);
     if (free) placeCombatant(rider, scene, free);
     a.push(entreeDeFait(rider, { genre: 'monture', cible: rider.id, camp: campOf(rider), monture: { id: mount.id, nom: nomDe(mount) }, valeur: -1 }));
@@ -281,22 +355,11 @@ export function dismount(battle: BattleState, scene: Scene, rider: Combatant, a:
   return true;
 }
 
-/** Mort/retrait de la monture : son cavalier descend (`dismount`), émis dans `a`. LDB 14 l.182 ; AA 09 l.124 ; #6388 */
-export function handleMountDeath(battle: BattleState, scene: Scene, mount: Combatant, a: Applique): Combatant | undefined {
-  const rider = riderOf(battle, mount);
-  if (rider) dismount(battle, scene, rider, a);
-  return rider;
-}
-
-/** Balayage post-résolution : toute monture mise hors de combat désarçonne son cavalier (à pied). Rend les faits des
- *  désarçonnements (vide si rien). Appelé depuis checkBattleOver, donc déclenché quelle que soit la cause de mise hors
- *  de combat (touche, sort de zone, mort lente, Nuée). */
-export function sweepDismountDeaths(battle: BattleState, scene: Scene): EntreeDuJournal[] {
-  const a: Applique = [];
-  for (const mount of battle.combatants) {
-    if (mount.riderId && isOutOfAction(mount)) handleMountDeath(battle, scene, mount, a);
-  }
-  return a;
+/** Le corps qui compte à un Test opposé de Force : `c`, à la Taille de sa monture quand il s'y est accroché
+ *  (`ConditionInstance.tenuEnSelle`). AA 09 l.134 */
+export function corpsQuiForce(battle: BattleState | null | undefined, c: Combatant): Combatant {
+  const monture = battle && c.conditions.some((e) => e.tenuEnSelle) ? mountOf(battle, c) : undefined;
+  return monture ? { ...c, size: monture.size } : c;
 }
 
 // ── Combat monté : Mouvement & modificateurs de combat (LDB 14 l.179-184) ──────────────────────────
@@ -469,6 +532,11 @@ export function refusDuMouvement(battle: BattleState, c: Combatant, echelle: Ech
   return movementRemaining(battle, c, echelle, cat, true) > 0 ? null : 'mouvementEpuise';
 }
 
+/** Le cavalier `c` peut-il encore tourner sa monture ? À son tour, tant qu'il lui reste du Mouvement qu'il n'a pas cédé
+ *  (`immobile`). AA 09 l.27, l.40 */
+export const peutTournerSaMonture = (battle: BattleState, c: Combatant, echelle: Echelle, immobile: boolean, cat: Catalogue): boolean =>
+  !immobile && battle.order[battle.turn] === c.id && refusDuMouvement(battle, c, echelle, cat) === null;
+
 /** Les lignes de Combat monté de l'attaque de `attacker` sur `target` avec `weapon`, sur le canal de l'arme : la cible plus
  *  petite que la monture du cavalier, bornée au Groupe `armeDuGroupe` de sa rangée ; le cavalier ciblé par plus petit que
  *  sa monture, sauf l'arme d'Allonge `exempteDesLAllonge` ou plus longue. LDB 14 l.180-181 ; CRB 036 l.240-241 */
@@ -501,8 +569,32 @@ export function mountedDodgeMods(defender: Combatant, cat: Catalogue): LigneDeMo
   return l ? [l] : [];
 }
 
+/** Le cavalier `tireur` à l'arme `arme` tire-t-il hors des côtés que sa monture lui laisse (`tirEnSelle`), au cap de celle-ci ?
+ *  Faux à pied, sans cap, et à qui ignore la règle. AA 09 l.40 */
+export function horsDuTirEnSelle(etat: Parameters<typeof capEnCombat>[0], battle: BattleState, tireur: Combatant, cible: Combatant, arme: Weapon, cat: Catalogue): boolean {
+  const monture = mountOf(battle, tireur);
+  const cotes = entreeDe('regles', 'tir-en-selle', cat)?.tirEnSelle?.[arme.hands === 2 ? 'deuxMains' : 'uneMain'];
+  const cap = monture && capEnCombat(etat, monture.id);
+  if (!cotes || !cap || !tireur.pos || !cible.pos || reglesIgnorees(tireur, arme, cat).has('tir-en-selle')) return false;
+  const vers = directionVers(tireur.pos, cible.pos, echelleDe(etat.scene as Scene | null));
+  return cotes.every((c) => isFlankOrRear(c === 'avant' ? cap : rotateDir8(cap, arme.hand === 'secondaire' ? -2 : 2), vers));
+}
+
 /** `monture` n'a pas la capacité `montureDeGuerre`. CRB 032 l.55 ; CRB 115 l.354 */
 export const montureNonDressee = (monture: Combatant, cat: Catalogue): boolean => !hasCapability(monture, 'montureDeGuerre', cat);
+
+/** Ce que la selle fait de l'élan de `c` dans `battle` (`elanEnSelle`, `src/engine/elan.ts`), d'après la fiche `avantages-de-la-monture` ;
+ *  `undefined` à pied, et au couple qui garde deux réserves. AA 09 l.56-59 */
+export function elanEnSelle(battle: BattleState | null | undefined, c: Combatant, cat: Catalogue): ElanEnSelle | undefined {
+  const regle = battle && entreeDe('regles', 'avantages-de-la-monture', cat)?.elanEnSelle;
+  if (!regle) return undefined;
+  const autre = c.riderId ? riderOf(battle, c) : mountOf(battle, c);
+  if (!autre) return undefined;
+  const [monture, cavalier] = c.riderId ? [c, autre] : [autre, c];
+  if (montureNonDressee(monture, cat)) return c === monture ? 'prive' : undefined;
+  if (!hasSkillAdvance(cavalier, chevaucher(monture, cat), cat, regle.augmentations)) return undefined;
+  return { partage: true, ...(inBattleId(battle, c.id) === c ? { autre } : {}) };
+}
 
 /** Les sources du Test que fait `c` parmi les combattants d'une bataille, monture chevauchée ou cavalier, quand cette monture n'a pas la
  *  capacité `montureDeGuerre` : la rangée `monture-non-dressee` de `combat-monte` en vigueur sous `cat` ; aucune hors
@@ -517,6 +609,10 @@ export function sourcesDeMonture(combattants: readonly Combatant[] | undefined, 
   return l ? [l] : [];
 }
 
+/** La monture `p`, une possession en jeu ou aucune, est à `rider` et l'accepte (`accepteUnCavalier`). AA 09 l.157 ; #4804 */
+const accepteSonMaitre = (p: Possession | undefined, rider: Combatant): boolean =>
+  p?.nature !== 'bete' || (p.ownerId === rider.id && accepteUnCavalier(profilDeLaBete(p), rider));
+
 /** Montures LIBRES que `rider` (à pied) peut enfourcher, de la plus proche à la plus lointaine :
  *  marquées `mountable`, du MÊME camp (on n'enfourche pas la monture d'un ennemi), sans cavalier, à une
  *  case de leur empreinte (LDB 14) ; une possession en jeu (`possessionEnJeu`) ne s'offre qu'à son propriétaire (#4804).
@@ -524,7 +620,7 @@ export function sourcesDeMonture(combattants: readonly Combatant[] | undefined, 
  *  celle qu'on a désignée. */
 export function mountablesNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant[] {
   return battle.combatants
-    .filter((m) => m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m) && (possessionEnJeu(s, m.id)?.ownerId ?? rider.id) === rider.id)
+    .filter((m) => m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m) && accepteSonMaitre(possessionEnJeu(s, m.id), rider))
     .map((m) => ({ m, d: m.pos && rider.pos ? distanceEntre(echelleDe(scene), m.pos, rider.pos) : Infinity }))
     .sort((a, b) => a.d - b.d)
     .map((x) => x.m);

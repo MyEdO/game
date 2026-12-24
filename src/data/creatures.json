@@ -2245,6 +2245,7 @@
         }
       ]
     },
+    "dompteurSeul": true,
     "specialisationDeDressage": "demigriffon",
     "source": {
       "book": "livre-de-base",
@@ -2273,6 +2274,18 @@
     "harvest": {
       "rarity": "rare",
       "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.350)."
+    },
+    "pitance": {
+      "parSemaine": {
+        "gold": 2,
+        "silver": 0,
+        "brass": 0
+      },
+      "source": {
+        "book": "aux-armes",
+        "page": 109,
+        "note": "AA 09 l.167"
+      }
     }
   },
   {
@@ -7407,6 +7420,9 @@
         "id": "dresse-guerre"
       },
       {
+        "id": "dresse-magie"
+      },
+      {
         "id": "dresse-monture"
       },
       {
@@ -7440,6 +7456,7 @@
     ],
     "spells": [],
     "desc": "Au sein de certains ordres de chevalerie, des chevaliers du cercle intérieur sont assez courageux pour monter des demigriffons au combat. Ils doivent prouver qu'ils sont dignes de cette monture en s'aventurant dans la forêt et en capturant eux-mêmes l'une de ces bêtes terrifiantes. Même s'il est dressé, un demigriffon reste un animal capricieux et féroce. À la bataille, il frappe rapidement avec ses serres et son bec tandis que son cavalier porte des coups d'estoc à l'ennemi avec une hallebarde de cavalerie.\n\nLe demigriffon décrit dans le Livre de Base est un jeune spécimen : celui-ci a passé un certain temps à servir de monture et a connu les réalités de la guerre.",
+    "dompteurSeul": true,
     "specialisationDeDressage": "demigriffon",
     "source": {
       "book": "aux-armes",

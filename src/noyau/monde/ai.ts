@@ -208,6 +208,8 @@ export interface EnemyTurnInput {
   /** Combattants en action de tout `kind` que vise une Cible à pulsion d'attaque de l'ennemi (`ciblesDePulsion`,
    *  `engine/psychology.ts`) : ils rejoignent ses viviers de cible. ABSENT = aucun. #3045 */
   ciblesDePulsion?: Combatant[];
+  /** Un État de l'acteur, ou de la monture qui partage son tour, lui impose de fuir (`doitFuir`). LDB 16 l.52 ; AA 09 l.63 */
+  doitFuir?: true;
   scene: Scene;
   /** Contraintes de déplacement de la géométrie porteuse, celles du geste du joueur (`moveEnv`, la monture d'un
    *  cavalier, LDB 14 l.179) : transit, empreinte (LDB 15 l.12), arrêt interdit (LDB 85 l.373-374), nage, Grimpant
@@ -1015,7 +1017,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Verrouillage d'Action data-driven (`restrictsAction`, ex. Brisé LDB 16 l.52) : Mouvement + Action doivent
   // servir à fuir/se cacher, Engagé compris (son geste passe alors par le Désengagement, LDB 15 l.43-61). AVANT de
   // fuir, l'IA tente de se RESSAISIR par la Détermination. PLUS de nom d'État en dur.
-  if (isActionLocked(enemy, cat)) {
+  if (isActionLocked(enemy, cat) || input.doitFuir) {
     const spend = planProactiveSpend();
     if (spend) return forced(spend);
     return forced(fleeMove(true)); // fuir hors de vue (cachette prioritaire)

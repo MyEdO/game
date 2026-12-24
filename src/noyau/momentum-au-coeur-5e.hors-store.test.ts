@@ -114,7 +114,7 @@ describe('Momentum au cœur 5e', () => {
   });
 
   it.each<RegleDElan>(['opposeDeMeleePerdu', 'finDeRound', 'surnombre'])('la règle de perte du LDB « %s » ne joue pas (#1816)', (regle) => {
-    expect(elanApresPerte(1, 'tout', regle, CAT_5E)).toBe(1);
+    expect(elanApresPerte(1, 'tout', regle, undefined, CAT_5E)).toBe(1);
   });
 });
 
