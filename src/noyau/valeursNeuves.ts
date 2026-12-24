@@ -8,7 +8,7 @@
 import type { Formula } from '../engine/ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { noeudTestNeuf } from '../data/valeursNeuves';
+import { noeudTestNeuf, testANommer } from '../data/valeursNeuves';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
 import {
@@ -284,7 +284,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, severity: 'grave' };
     case 'attenuateSymptom': return { op: 'attenuateSymptom', disease: { id: '' }, symptom: { id: '' } };
     case 'grantSymptom': return { op: 'grantSymptom', symptom: { id: '' } };
-    case 'testDAgir': return { op: 'testDAgir', tests: [{ characteristic: 'force-mentale', difficulty: 'intermediaire' }], echec: 'action' };
+    case 'testDAgir': return { op: 'testDAgir', tests: [testANommer()], echec: 'action' };
     case 'delayed': return { op: 'delayed', afterHours: 1, ops: [] };
     case 'preventInfection': return { op: 'preventInfection' };
     case 'convalescenceAbregee': return { op: 'convalescenceAbregee', lesions: ['fracture'], jours: 1 };

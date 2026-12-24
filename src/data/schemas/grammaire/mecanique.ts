@@ -1242,7 +1242,7 @@ const DECLARATIONS_D_OPS = {
     quoi: listeSansCle(z.array(enumNomme({ invisible: 'les corps invisibles', illusion: 'les illusions', fumee: 'la fumée' })).min(1)),
     groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
     test: testDeReperageSchema.optional(),
-  }), { op: { label: "opération" }, quoi: { label: "voit à travers" }, groupes: { label: "seulement ces Groupes" }, test: { label: "au prix d’un Test" } }),
+  }), { op: { label: "opération" }, quoi: { label: "voit à travers" }, groupes: { label: "seulement ces Groupes", texte: { regime: "technique" } }, test: { label: "au prix d’un Test" } }),
   /** VDM 08 l.259-272 */
   revele: nommerChamps(z.strictObject({ op: z.literal('revele') }), { op: { label: "opération" } }),
   teamCommander: nommerChamps(z.strictObject({

@@ -31,12 +31,12 @@ import { cibleDegagee, makeLosMemo } from '../monde/lineOfSight';
 import { reperagesOuverts } from '../../engine/perception';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { applyOps } from '../../engine/ops';
-import { auDRRequis } from '../../engine/tests';
-import { conditionsTenues } from '../soldeDuJet';
+import { auDRRequis, cibleDuTest } from '../../engine/tests';
+import { chancesDuJet, conditionsTenues } from '../soldeDuJet';
 import { rollFrozenOpposedAttacker } from './triggeredTest';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { coeurDeLaPartie, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
@@ -46,7 +46,7 @@ import { fireTriggers } from '../triggeredEffects';
 import { checkFocusInterruption, eprouverLaGardeDeLaReserve } from '../combatFlow';
 import { focalisationRompueParLeTour, reserveAGarder } from '../../engine/magic';
 import { t } from '../../i18n';
-import { modificateurDeDifficulte, type ActiveEffect, type Combatant, type Difficulty } from '../../engine/types';
+import { type ActiveEffect, type Combatant, type Difficulty } from '../../engine/types';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
@@ -287,7 +287,10 @@ function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascade
     ...(enVue ? ouverts.flatMap(({ effet, tests }) => tests.map(({ skill, characteristic, difficulty, contre }) => ({ test: { skill, characteristic }, difficulty, contre, effet }))) : []),
     ...(duSouvenir ? [{ test: { characteristic: 'intelligence' as const }, difficulty: duSouvenir, effet: ouverts[0].effet, surprend: true as const }] : []),
   ];
-  const chance = (v: (typeof voies)[number]) => testValue(c, designeGaranti(v.test, c.id), undefined, cat) + modificateurDeDifficulte(v.difficulty, coeurDeLaPartie(cat));
+  const chance = ({ test, difficulty }: (typeof voies)[number]) => {
+    const teste = designeGaranti(test, c.id);
+    return chancesDuJet(etat, { porteur: c.id, teste }, cibleDuTest(testValue(c, teste, undefined, cat), difficulty, 0, getTestPolicy(cat)));
+  };
   const voie = voies.reduce<(typeof voies)[number] | undefined>((m, v) => (m && chance(m) >= chance(v) ? m : v), undefined);
   if (!voie) return undefined;
   const teste = designeGaranti(voie.test, c.id);

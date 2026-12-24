@@ -13,7 +13,16 @@ import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE } from './combatDeTest.testkit';
-import { attackEnv, buildAiInput, castOutOfSightTargetIds, castTargetBlock, computeMoveReach, defenseEnv, lancerLAttaque, maybeOpenDefense } from './combatFlow';
+import {
+  attackEnv,
+  buildAiInput,
+  castOutOfSightTargetIds,
+  castTargetBlock,
+  computeMoveReach,
+  defenseEnv,
+  lancerLAttaque,
+  maybeOpenDefense,
+} from './combatFlow';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { faitsDuLieu } from './faitsDuLieu';
 import { adversairesDe, decisionNotee } from './monde/ai';

@@ -182,7 +182,17 @@ import { actionDePlusOfferte, endTurnArmed, turnEconomyStamp, wastesAction } fro
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW, flowEffects, flowFromEffects, testFlow } from '../engine/flowCore';
 import { champAttendSaFenetre, zoneNonPosee } from './targetingHolder';
-import { cibleImposee, sourcesDesGratuitesDArme, refusActionDepensee, refusDAttaquer, refusDeCourse, refusDuMouvementImpose, refusHorsDEtatDAgir, refusHorsDeLaCibleImposee, refusSetDejaChange } from './refusDuTour';
+import {
+  cibleImposee,
+  sourcesDesGratuitesDArme,
+  refusActionDepensee,
+  refusDAttaquer,
+  refusDeCourse,
+  refusDuMouvementImpose,
+  refusHorsDEtatDAgir,
+  refusHorsDeLaCibleImposee,
+  refusSetDejaChange,
+} from './refusDuTour';
 import {
   mountUp,
   harnacher,

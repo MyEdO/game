@@ -20,7 +20,16 @@ import { ACTION_GATES } from './actionRegistry';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
-import { accorderLAttaqueGratuite, applyCast, buildAiInput, checkBattleOver, computeMoveReach, maybeRunEnemyTurn, refusDIncanter, resolveMovement } from './combatFlow';
+import {
+  accorderLAttaqueGratuite,
+  applyCast,
+  buildAiInput,
+  checkBattleOver,
+  computeMoveReach,
+  maybeRunEnemyTurn,
+  refusDIncanter,
+  resolveMovement,
+} from './combatFlow';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { refusDuPrixDeLEmpoignade } from './combatManeuvers';
 import { initialNet } from './etat';
