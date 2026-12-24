@@ -108,6 +108,7 @@ import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
 import { appliquerLesOps } from '../engine/ops';
+import { traitCapability } from '../engine/traits/dispatch';
 import { fireWakeTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
@@ -121,14 +122,17 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { touchActors } from './combatOrParty';
 import { nightBands } from './nightBands';
 import {
+  apresLeReport,
   avecLaBataille,
   inBattleId,
   betesHorsRencontre,
   betesALEntretien,
   ecrireActeur,
-  estMembreHorsGroupe,
+  ecrireLePorteur,
+  laBeteEnJeu,
   porteurParId,
   possessionsDesBetesTouchees,
+  estMembreHorsGroupe,
 } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
@@ -267,7 +271,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   // CRB 037 l.57-59 ; #6164 c.7652158286. La protection peut elle-même expirer dans le lot.
   if (h.activeEffects?.some(perilDExposition)) {
     const { scene, party, battle } = get();
-    const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id);
+    const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id) || betesALEntretien(get()).some((b) => b.id === h.id);
     const { temps } = meteoDuLieu(get());
     if (isWeatherWarded(h) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
       abri.push(...mettreALAbri(h, cat));
@@ -279,7 +283,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   const { echus, geles } = echoirLesEffets(h, echuAHorloge(a), porte, cat);
   for (const e of echus) {
     if (perilDExposition(e)) {
-      if (!h.dead) fateSaveOrDie(h, { genre: 'effet', source: e.source }, null, !!inBattleId(get().battle, h.id), lignes, cat);
+      if (!h.dead) fateSaveOrDie(h, { genre: 'effet', source: e.source }, null, !apresLeReport(get()) && !!inBattleId(get().battle, h.id), lignes, cat);
     } else lignes.push(finDEffet(h, e));
   }
   lignes.push(...jouerLesFinsDEffet(get, set, h, echus), ...porte);
@@ -379,7 +383,7 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
   return lignes;
 }
 
-/** Purge, sur chaque héros placé (`herosPlaces`), les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
+/** Purge, sur chaque héros placé (`herosPlaces`) et chaque bête possédée, où qu'elle soit, les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
  *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
@@ -390,7 +394,8 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
     || Object.keys(get().guetRenforce).length) {
     set({ modificateursDuMarcheDIntermede: [], ravitaillementEchange: {}, blocus: {}, guetRenforce: {} });
   }
-  for (const h of herosPlaces(get())) {
+  const betes = get().possessions.flatMap((p) => (p.nature === 'bete' && !p.destroyed ? [laBeteEnJeu(get(), p)] : []));
+  for (const h of [...herosPlaces(get()), ...betes]) {
     const porte: Applique = [];
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte, cat);
     const contrecoups = (h.castPenalties ?? []).filter((p) => p.aventure);
@@ -398,7 +403,11 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
     for (const e of [...fx, ...contrecoups]) expiredLog.push(finDEffet(h, e));
     expiredLog.push(...porte);
   }
-  if (expiredLog.length) { set(touchActors(get())); get().ecrireAuJournal(expiredLog); }
+  if (expiredLog.length) {
+    set(touchActors(get()));
+    set((s) => ecrireLePorteur(s, betes.map((b) => b.id), (c) => c));
+    get().ecrireAuJournal(expiredLog);
+  }
   return expiredLog;
 }
 
@@ -561,14 +570,14 @@ export const testDeLaBeteNegligee = () => ({ kind: 'animal-neglige', label: t('s
 
 /** Les bêtes-animaux vivantes qui suivent le groupe (`betesHorsRencontre`, `estUnAnimal`), réparties entre ses soigneurs
  *  (`peutTenter` Soin aux animaux), au plus `animaux-par-soigneur` chacun : ses propres bêtes d'abord, puis les autres
- *  dans l'ordre du registre des possessions. Rend ce que couvre chaque soigneur et les bêtes négligées. LDB 09 l.523 ;
- *  AA 09 l.15 */
+ *  dans l'ordre du registre des possessions. Rend ce que couvre chaque soigneur et les bêtes négligées ; une bête
+ *  `sansSubsistance` ne se garde ni ne se néglige. LDB 09 l.523 ; AA 09 l.15 ; VDM 13 l.554 */
 function soinsDesBetes(get: Get, party: readonly Combatant[], cat: Catalogue): { soins: Map<Combatant, Combatant[]>; negligees: Combatant[] } {
   const etat = get();
   const proprietaire = new Map(etat.possessions.map((p) => [p.uid, p.ownerId]));
   const capacite = regle('animaux-par-soigneur', cat);
   const soins = new Map(party.filter((h) => !h.dead && peutTenter(h, { skill: { id: SOIN_AUX_ANIMAUX } }, cat)).map((h) => [h, [] as Combatant[]]));
-  let negligees = betesHorsRencontre(etat).filter((b) => !b.dead && estUnAnimal(b));
+  let negligees = betesHorsRencontre(etat).filter((b) => !b.dead && estUnAnimal(b) && !traitCapability(b.traits, 'sansSubsistance', cat));
   for (const siennes of [true, false]) {
     for (const [soigneur, couvertes] of soins) {
       const prises = negligees.filter((b) => !siennes || proprietaire.get(b.id) === soigneur.id).slice(0, capacite - couvertes.length);
@@ -665,6 +674,7 @@ export function runDailyUpkeep(
   if (!entretienDu && today <= derniereAube) return [];
   // CRB 038 l.13, #6164 c.7655114408. La clôture est commune aux deux régimes de blessures.
   const quotidien = momentDeLaRecuperation(cat) === 'finDuJour';
+  const bataille = apresLeReport(etat) ? null : etat.battle;
   const recuperations = new Set<string>();
   /** L'Étape en cours est-elle celle de `id` ? */
   const enEtape = (id: string): boolean => !!trajetDEtape(get(), voyageursDuHeros(get(), id))?.stage?.livingIds.includes(id);
@@ -685,7 +695,7 @@ export function runDailyUpkeep(
   const entretienDesPlaies = (h: Combatant, d: number, defer: UpkeepDeferTest): void => {
     if (plaiesVues.has(h.id)) return;
     plaiesVues.add(h.id);
-    cloreLesPlaiesDuJour(inBattleId(etat.battle, h.id) ?? h, d, today, defer, cat);
+    cloreLesPlaiesDuJour(inBattleId(bataille, h.id) ?? h, d, today, defer, cat);
   };
   const reserve = reserveSoumiseALEntretien(etat);
   const idsDeLaReserveDuGroupe = new Set(reserveDuGroupe(etat).map(({ heros }) => heros.id));
@@ -826,7 +836,7 @@ export function runDailyUpkeep(
         }
         return !traitement?.soinAuRepos || auRepos;
       };
-      const vivant = (membre: Combatant): Combatant => (quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre);
+      const vivant = (membre: Combatant): Combatant => (quotidien ? inBattleId(bataille, membre.id) ?? membre : membre);
       const tables = new Map<IdDeCompagnie, { membres: Combatant[]; bouches: Combatant[] }>();
       const attabler = (h: Combatant, aNourrir: boolean): void => {
         const compagnie = garanti(compagnieParHeros.get(h.id), h.id, 'compagnie du héros');
@@ -886,7 +896,7 @@ export function runDailyUpkeep(
         const defer = differe(get, set, b, d, opts.onDeferTest, cat);
         entretienDesPlaies(b, d, defer);
         recuperer(b, d, defer, opts.reposDepuis);
-        if (etat.battle) continue;
+        if (bataille) continue;
         const peutDeclarer = incubation ? (maladieId: string) => incubation(b.id, maladieId) : undefined;
         const lignes = journeeDuCorps(b, d, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)) || soignees.has(b.id), peutDeclarer, cat);
         lines.push(...lignesDEntretien(lignes, b.id));
@@ -894,7 +904,7 @@ export function runDailyUpkeep(
       set({ possessions: possessionsDesBetesTouchees(get()) });
       lines.push(...harmoniserLesBetes(get, set));
       for (const { entree, heros, lieu: borne, services } of reserveDuJour) {
-        const h = quotidien ? inBattleId(etat.battle, heros.id) ?? heros : heros;
+        const h = quotidien ? inBattleId(bataille, heros.id) ?? heros : heros;
         if (h.dead) continue;
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const service = borne ? services.get(borne) : undefined;
@@ -933,7 +943,7 @@ export function runDailyUpkeep(
       dormeurs.push(heros);
     }
     if (groupeDortAuMonde && d > nuitDuGroupe) {
-      if (party.some((membre) => inBattleId(etat.battle, membre.id))) nuitsManquees++;
+      if (party.some((membre) => inBattleId(bataille, membre.id))) nuitsManquees++;
       else {
         for (const h of party) {
           if (h.dead) continue;
@@ -957,7 +967,7 @@ export function runDailyUpkeep(
     const missed = groupeDortAuMonde ? nuitsManquees : Math.max(0, today - Math.max(last, get().lastNightDay));
     if (missed > 0) {
       for (const membre of party) {
-        const h = quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre;
+        const h = quotidien ? inBattleId(bataille, membre.id) ?? membre : membre;
         if (h.dead) continue;
         const applique = appliquerLesOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
           idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'regleOptionnelle', id: privation },
@@ -985,7 +995,7 @@ export function runDailyUpkeep(
     ...gardees.map(({ sceneId, fiche }) => ({ gardee: fiche, porteurDe: (c: Combatant) => hebergerLePnjGarde(get, set, sceneId, c) })),
   ];
   for (const { gardee, porteurDe } of gardes) {
-    const fiche = quotidien ? inBattleId(etat.battle, gardee.id) ?? gardee : gardee;
+    const fiche = quotidien ? inBattleId(bataille, gardee.id) ?? gardee : gardee;
     if (fiche.dead) continue;
     for (let d = last + 1; d <= today; d++) {
       const defer: UpkeepDeferTest = (spec) => {

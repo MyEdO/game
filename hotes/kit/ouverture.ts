@@ -12,7 +12,7 @@ import type { ZonesDeLaPause } from '../../src/hote/sauvegardes';
 import { CADRES, auxPlaces, ecran, place } from './ecran';
 import { bouton, gesteDuBouton, type DessinsDeLHote, type GesteDePage } from './elements';
 import type { Gabarit } from './gabarits';
-import { coins, esc, outil, plaque, rond } from './kit';
+import { coins, esc, gesteEnRond, outil, plaque, rond, type GesteEnRond } from './kit';
 import { filet, separateur } from './listes';
 import { releve } from './textes';
 
@@ -45,9 +45,9 @@ export const ACCUEIL = {
 export const OUVRIR_LE_MENU = 'menu';
 
 /** Le rond qui ouvre le menu de la partie (`partie.menu` : son nom, son dessin), au coin de la page : le geste local
- *  `OUVRIR_LE_MENU`. */
-export const rondDuMenu = (z: Partial<Pick<ZonesDeLEcran, 'partie.menu'>>, d: Pick<DessinsDeLHote, 'icone'>): string =>
-  (z['partie.menu'] ?? []).map((m) => `<div class="coin-de-partie">${rond(d.icone(m.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone), esc(m.nom), `data-geste="${OUVRIR_LE_MENU}"`)}</div>`).join('');
+ *  `OUVRIR_LE_MENU` ; à sa gauche, les `pages` que l'écran ouvre. */
+export const rondDuMenu = (z: Partial<Pick<ZonesDeLEcran, 'partie.menu'>>, d: Pick<DessinsDeLHote, 'icone'>, pages: readonly GesteEnRond[] = []): string =>
+  (z['partie.menu'] ?? []).map((m) => `<div class="coin-de-partie">${pages.map((g) => gesteEnRond(g)).join('')}${rond(d.icone(m.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone), esc(m.nom), `data-geste="${OUVRIR_LE_MENU}"`)}</div>`).join('');
 
 /** Le grand titre libre, chaque part à sa place (`titre-libre/*`) : son sur-titre, son nom en gothique dorée, le filet,
  *  ce qui le suit ; sous le cadre, la toile et le corps ; `attrs`, ceux du cadre, qui le nomment. */

@@ -23,6 +23,7 @@ import { cadreDe } from '../../../src/noyau/worldMap';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { catalogueDu } from '../../../src/engine/catalogueDu';
 import { createHero } from '../../../src/engine/character';
+import { nombreDHommes } from '../../../src/engine/effectifs';
 import { minCargoEnc } from '../../../src/engine/landCargo';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { toBrass } from '../../../src/engine/money';
@@ -58,12 +59,12 @@ describe('la carte du duché', () => {
     page.dataset.theme = 'campagne';
     document.body.append(page);
     const lieux = () => new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!));
-    const sortie = () => page.querySelector<HTMLElement>('.gestes [data-jeu]');
+    const sortie = () => page.querySelector<HTMLElement>('.vues-de-la-carte [data-jeu]');
     try {
       demarrer(page, stockageEnMemoire());
       page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
       const voisins = CARTE.routes.flatMap((r) => [[r.a.id, r.b.id], [r.b.id, r.a.id]]).filter(([a, b]) => DE_LA_VILLE.some((p) => p.id === a) && DU_DUCHE.some((p) => p.id === b)).map(([, b]) => b);
-      expect([lieux(), sortie()?.textContent], 'la ville et les bouts des routes qui en sortent').toEqual([new Set([...DE_LA_VILLE.map((p) => p.id), ...voisins]), 'Sortir d’Ubersreik']);
+      expect([lieux(), sortie()?.ariaLabel], 'la ville et les bouts des routes qui en sortent').toEqual([new Set([...DE_LA_VILLE.map((p) => p.id), ...voisins]), 'Sortir d’Ubersreik']);
       sortie()!.click();
       expect([lieux(), sortie()], 'le duché').toEqual([new Set([...DU_DUCHE.map((p) => p.id), VILLE.id]), null]);
     } finally {
@@ -182,13 +183,22 @@ describe('les vies du duché', () => {
     }
   }, 120_000);
 
-  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, à la graine 23 757, avec ses machines ou sans. */
+  it('chaque fief compte les hommes de sa garnison, au nombre du livre (BI, « La province d’Ubersreik », table des garnisons), et aucune compagnie de départ n’en est une (MyEdO/game#7672)', () => {
+    const garnison = (id: string) => nombreDHommes(CARTE.places.find((p) => p.id === id)!.effectif, 'garnison');
+    expect(['bastion', 'neufaljung', 'graustadt', 'graumarkschlosse', 'karstadt', 'tour-hohewacht', 'aschaffen', 'schluesselschloss', 'manoir-steirlich', 'hugeldal'].map(garnison))
+      .toEqual([1000, 1000, 1000, 400, 300, 200, 150, 150, 150, 50]);
+    expect(CARTE.places.flatMap((p) => p.compagnies ?? []).map((c) => c.profil)).not.toEqual(expect.arrayContaining([expect.stringMatching(/troupe/)]));
+  });
+
+  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine 2, avec ses machines ou sans. */
   const assautDeLaTour = (assaillante: string, avecSesMachines = true) => jouerUnAssaut(partie, {
     lieu: lieuDeTest('tour-hohewacht'),
-    graine: 23_757,
+    graine: 2,
     camps: ({ data }) => {
+      const defenseurs = data.compagnies!.find((c) => c.position?.lieu === 'graustadt')!;
+      Object.assign(defenseurs, { faction: 'maison-schadelfaust', reserve: defenseurs.reserve.slice(-6) });
       if (!avecSesMachines) data.possessions = data.possessions!.filter((p) => p.nature !== 'engin');
-      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [data.compagnies!.find((c) => c.position?.lieu === 'tour-hohewacht')!]];
+      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [defenseurs]];
     },
   });
 

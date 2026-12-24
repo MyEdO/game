@@ -1883,6 +1883,25 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
       expect(coque().critEntriesSuffered).toEqual(['coque-fluvial']);
     });
 
+    it('arrivé la commande brisée, il repart à la dérive tant qu’elle n’est pas réparée ; réparée, il repart libre (MSRC 07 l.78-82)', () => {
+      subir('greement');
+      const repartir = () => { set({ travelPlan: null }); embarquer(); };
+      const etats = () => coque().conditions.map((e) => e.id);
+      repartir();
+      expect(etats()).toEqual(['derive']);
+      expect(voyageShip(get, 'fluvial')!.hull.conditions.map((e) => e.id)).toEqual(['derive']);
+      jouer('fleuveReparationDeCommande', reussi);
+      repartir();
+      expect(etats()).toEqual([]);
+    });
+
+    it('le gouvernail brisé l’est encore au départ suivant (MSRC 07 l.86)', () => {
+      subir('gouvernail');
+      set({ travelPlan: null });
+      embarquer();
+      expect(coque().conditions.map((e) => e.id)).toEqual(['gouvernail-brise']);
+    });
+
     it('la superstructure ne laisse pas d’avarie : rien au registre, aucune réparation à payer au port (MSRC 07 l.92-94)', () => {
       expect(ouvrirLesCritiques(get, set, { coqueId: coque().id, file: [{ id: 'superstructure' }] }).filter((e) => e.sorte === 'critiqueDeNavire')).toHaveLength(1);
       set({ pendingCascade: null });

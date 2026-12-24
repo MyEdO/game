@@ -122,8 +122,7 @@ interface SansFourchette {
 }
 
 /** Trait posé dont la fourchette est tirée et l'Indice évalué : ce que `resoudreTrait` résout. Une `TraitPose`
- *  n'y passe que par `traitsDuPorteur`, par la lecture d'un objet tenu (`traitsPortes`), ou quand sa forme littérale n'a ni
- *  fourchette ni formule. */
+ *  n'y passe que par `traitsDuPorteur`, ou quand sa forme littérale n'a ni fourchette ni formule. */
 export type PoseTiree = Omit<TraitPose, 'plage' | 'value' | 'confere'> & SansFourchette & { value?: number; confere?: readonly PoseTiree[] };
 
 /**
@@ -276,7 +275,7 @@ export const cleDuTrait = (t: unknown): string | undefined =>
   estObjet(t) && typeof t.id === 'string' ? JSON.stringify([t.id, t.arg ?? null, t.value ?? null, t.plage ?? null]) : undefined;
 
 /** La désignation d'un Trait : son id et son argument. */
-const designationDuTrait = (t: unknown): string | undefined =>
+export const designationDuTrait = (t: unknown): string | undefined =>
   estObjet(t) && typeof t.id === 'string' ? JSON.stringify([t.id, t.arg ?? null]) : undefined;
 
 /** Les Facultatifs d'`optionals` posables sur qui porte déjà `portes` : ni note, ni Trait qu'il porte à l'identique

@@ -332,7 +332,7 @@ const V8C3: Site[] = [
  * (`medic.*`), `riverVoyageFlow`,
  * `seaActivities` (`sact.*`), `portFlow` (`port.*`), `partyFlow` (`pf.*`). DEUX oracles portent le
  * texte CORRIGÉ, pas celui d'avant : la LOCALISATION de Critique de navire et la CARRIÈRE d'arrivée
- * étaient rendues en ID brut (« Critique navire (greement) », « carrière → chasseur-de-primes ») —
+ * étaient rendues en ID brut (« Critique de véhicule (greement) », « carrière → chasseur-de-primes ») —
  * la parité avec un bug n'est pas un abri (précédent V8c₂/V8c₃). */
 
 
@@ -493,7 +493,7 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
    * greement »). Ce ne sont pas des fautes de frappe : c'est un id qui traverse la couche d'affichage.
    *
    * V8c₄ l'étend de DEUX ids de plus, vus fuir sur d'autres surfaces : `greement` à nouveau (mais par
-   * `engine/shipCritical.ts` cette fois — « Critique navire (greement) », un SECOND site pour le MÊME
+   * `engine/shipCritical.ts` cette fois — « Critique de véhicule (greement) », un SECOND site pour le MÊME
    * id, ce que la sonde déjà en place n'empêchait pas puisqu'elle ne lit que les oracles) et l'id de
    * CARRIÈRE (« carrière → chasseur-de-primes », `noyau/partyFlow.ts`).
    *
@@ -519,9 +519,9 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(IDS_INTERDITS.test('Sigrid : la durée de « peste-noire » est réduite de 2 jours (reste 5 j).')).toBe(true);
     expect(IDS_INTERDITS.test('la déchirure (Jambe gauche) entre en rémission partielle (−10).')).toBe(false);
     // #1318 V8c₄ — les deux ids que CE lot a vus fuir, avant / après.
-    expect(IDS_INTERDITS.test('Critique navire (greement) : Voilure déchirée.')).toBe(true);
+    expect(IDS_INTERDITS.test('Critique de véhicule (greement) : Voilure déchirée.')).toBe(true);
     expect(IDS_INTERDITS.test('Sigrid : carrière → chasseur-de-primes (niv. 2, −100 PX).')).toBe(true);
-    expect(IDS_INTERDITS.test('Critique navire (gréement) : Voilure déchirée.')).toBe(false);
+    expect(IDS_INTERDITS.test('Critique de véhicule (gréement) : Voilure déchirée.')).toBe(false);
     expect(IDS_INTERDITS.test('Sigrid : carrière → Chasseur de primes (niv. 2, −100 PX).')).toBe(false);
   });
 });

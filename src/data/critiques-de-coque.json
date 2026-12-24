@@ -41,6 +41,7 @@
             "value": 1
           }
         ],
+        "sansAvarie": true,
         "note": "La Localisation Cargaison subit un État En flammes."
       },
       {
@@ -79,6 +80,7 @@
             "sides": 10
           }
         },
+        "sansAvarie": true,
         "note": "Un incendie éclate dans la réserve de poudre noire et de munitions du navire. La Localisation Cargaison subit trois États En flammes et le bateau subit 1d10 Critiques sur la Coque. Si le vaisseau n'a pas besoin de dépôt de munitions et ne transporte pas de réserve de poudre noire, un énorme incendie éclate à la place. La Localisation Cargaison subit trois États En flammes."
       }
     ]
@@ -537,6 +539,15 @@
         "max": 4,
         "id": "dommages-sous-la-ligne-de-flottaison",
         "label": "Dommages sous la ligne de flottaison",
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "testType": {
+              "id": "manoeuvre"
+            },
+            "bonus": -1
+          }
+        ],
         "note": "La coque reste étanche, mais les Dégâts causent des irrégularités dans sa structure qui réduisent le score de Man du vaisseau de –1 DR. Réparation : le bateau va devoir être amené en cale sèche ou à un quai sec, puis il faudra réussir un Test étendu de Métier (Charpentier) Facile (+40) pour un total de 20 DR afin de reboucher la coque."
       },
       {
@@ -544,6 +555,15 @@
         "max": 5,
         "id": "gouvernail-endommage",
         "label": "Gouvernail endommagé",
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "testType": {
+              "id": "manoeuvre"
+            },
+            "bonus": -1
+          }
+        ],
         "shrapnel": 1,
         "note": "Le gouvernail est tordu et fissuré. La Caractéristique Man du navire est réduite de 1. Éclats 1. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 10 DR.",
         "crewHit": {
@@ -655,6 +675,15 @@
         "max": 7,
         "id": "gouvernail-brise",
         "label": "Gouvernail brisé",
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "testType": {
+              "id": "manoeuvre"
+            },
+            "bonus": -3
+          }
+        ],
         "shrapnel": 3,
         "note": "Le gouvernail est détruit. La Caractéristique Man du navire est réduite de 3. Éclats 3. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test d'équipage étendu d'Entretien Difficile (–20) pour un total de 80 DR afin d'installer un gouvernail improvisé. Même avec ce bricolage en place, la Caractéristique Man du navire reste réduite de 1. Une réparation totale ne peut être effectuée qu'en atteignant la terre ferme et en remettant totalement en état le vaisseau.",
         "crewHit": {
@@ -1295,6 +1324,201 @@
         },
         "sansAvarie": true,
         "note": "Si le bateau dispose d'une cale, et que cette dernière est touchée, tous les Personnages qui s'y trouvent doivent faire un Test d'**Initiative** ou subir +5 Dégâts à cause des éclats d'échardes. À part ça, le bateau n'est pas affecté."
+      }
+    ]
+  },
+  {
+    "id": "vehicule-harnachement",
+    "type": "critiques-de-coque",
+    "label": "Critiques de véhicule — Harnachement",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 29,
+      "note": "EDOC 07 l.336-338"
+    },
+    "localisation": {
+      "id": "harnachement"
+    },
+    "tables": [
+      "vehicule-a-quatre-roues",
+      "vehicule-a-deux-roues"
+    ],
+    "entries": [
+      {
+        "id": "harnachement-rompu",
+        "label": "Harnachement",
+        "note": "Les brancards sont brisés, les brides coupées, ou les bêtes sont séparées du véhicule d'une autre manière. Traitez cela comme un Problème de véhicule Incontrôlable."
+      }
+    ]
+  },
+  {
+    "id": "vehicule-roues",
+    "type": "critiques-de-coque",
+    "label": "Critiques de véhicule — Roues",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.341-343"
+    },
+    "localisation": {
+      "id": "roues"
+    },
+    "tables": [
+      "vehicule-a-quatre-roues"
+    ],
+    "entries": [
+      {
+        "id": "roue-cassee",
+        "label": "Roues",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-hors-d-usage"
+            },
+            "value": 1
+          }
+        ],
+        "note": "Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route."
+      }
+    ]
+  },
+  {
+    "id": "vehicule-a-deux-roues-roues",
+    "type": "critiques-de-coque",
+    "label": "Critiques de véhicule à deux roues — Roues",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.341-343"
+    },
+    "localisation": {
+      "id": "roues"
+    },
+    "tables": [
+      "vehicule-a-deux-roues"
+    ],
+    "entries": [
+      {
+        "id": "vehicule-renverse",
+        "label": "Roues",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-hors-d-usage"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "tous"
+          },
+          "ops": [
+            {
+              "op": "fall",
+              "hauteur": {
+                "metres": 1
+              }
+            }
+          ]
+        },
+        "note": "Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route. Un véhicule à deux roues se renverse, se débarrasse de son chargement et projette ses passagers au sol dans une chute d'1 mètre."
+      }
+    ]
+  },
+  {
+    "id": "vehicule-chargement",
+    "type": "critiques-de-coque",
+    "label": "Critiques de véhicule — Sièges/chargement",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.345-347"
+    },
+    "maison": "La moitié des Dégâts s'arrondit à l'inférieur : le livre ne le dit pas (EDOC 07 l.347), la règle voisine arrondit ainsi la moitié des PX (LDB 75 l.11). #7491",
+    "localisation": {
+      "id": "chargement"
+    },
+    "tables": [
+      "vehicule-a-quatre-roues",
+      "vehicule-a-deux-roues"
+    ],
+    "entries": [
+      {
+        "id": "siege-ou-chargement-troue",
+        "label": "Sièges/chargement",
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "un"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "parTranche": 2,
+                "of": {
+                  "degatsDuCoup": true
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "note": "L'attaque touche l'endroit où les gens sont assis ou bien là où les marchandises sont stockées, occasionnant un trou important dans le véhicule. La moitié des Dégâts de l'attaque est également infligée à un élément aléatoire du chargement ou à un passager à l'intérieur du véhicule."
+      }
+    ]
+  },
+  {
+    "id": "chaise-chargement",
+    "type": "critiques-de-coque",
+    "label": "Critiques de chaise ou de litière — Sièges/chargement",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.345-347"
+    },
+    "maison": "La moitié des Dégâts s'arrondit à l'inférieur : le livre ne le dit pas (EDOC 07 l.347), la règle voisine arrondit ainsi la moitié des PX (LDB 75 l.11). #7491",
+    "localisation": {
+      "id": "chargement"
+    },
+    "tables": [
+      "chaise-et-litieres"
+    ],
+    "entries": [
+      {
+        "id": "brancard-brise",
+        "label": "Sièges/chargement",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-hors-d-usage"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "un"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "parTranche": 2,
+                "of": {
+                  "degatsDuCoup": true
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "note": "L'attaque touche l'endroit où les gens sont assis ou bien là où les marchandises sont stockées, occasionnant un trou important dans le véhicule. La moitié des Dégâts de l'attaque est également infligée à un élément aléatoire du chargement ou à un passager à l'intérieur du véhicule. Une chaise ou une litière a l'un de ses brancards brisé, tombe au sol et demeure immobilisée."
       }
     ]
   }

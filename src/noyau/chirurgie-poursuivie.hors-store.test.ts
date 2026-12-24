@@ -1,12 +1,13 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { t } from '../i18n';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { traumaAvecConvalescence, avecSequelles, dechirureFractureFicheId } from '../engine/trauma';
+import { avecSequelles, dechirureFractureFicheId } from '../engine/trauma';
+import { traumaAuxDes } from '../engine/trauma.testkit';
 import { COND, hasCondition, inDeathCondition, raisonVerrouEtat, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { raisonDeModeDeSoin } from '../engine/healing';
 import { TIME_COST } from '../engine/timeCost';
@@ -43,7 +44,7 @@ const chirurgien = () => heros({ id: 'doc', label: 'Doc', skills: [{ id: 'gueris
 /** Patient à `pb` PB, BE 3, une Fracture (Majeure) à la jambe gauche à opérer. */
 const patient = (pb: number, p: Partial<Combatant> = {}) => heros({
   id: 'p', label: 'Patient', wounds: blessuresDeBase(12, pb),
-  traumas: avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('fracture', 'majeur', 'jambeG'), { be: 3, d10: 5 }, 'jambeG', s().catalogue)]), ...p,
+  traumas: avecSequelles([], [traumaAuxDes(dechirureFractureFicheId('fracture', 'majeur', 'jambeG'), { be: 3, d10: 5 }, 'jambeG', s().catalogue)]), ...p,
 });
 
 let banc: Banc;
@@ -74,6 +75,7 @@ function passe(jet: number): void {
   s().jetLancer('chirurgie');
   s().jetImposerLeResultat('chirurgie', jet);
   s().jetValider('chirurgie');
+  if (s().pendingCascade?.participants[s().pendingCascade!.cursor]?.kind === 'blessuresDeChirurgie') avanceEtapeCascade(s);
 }
 
 /** L'opération reste armée sans passe posée : le brouillon de l'infirmerie en offre la reprise. */
@@ -176,6 +178,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     s().jetImposerLeResultat('chirurgie', 85);
     projeterLesEtats(leChirurgien(), [...leChirurgien().conditions, { id: 'inconscient', value: 1 }]);
     s().jetValider('chirurgie');
+    expect(avanceEtapeCascade(s)).toBe('blessuresDeChirurgie');
     expect(s().medic?.surgery).toBeUndefined();
     expect(s().pendingSurgery).toBeNull();
   });

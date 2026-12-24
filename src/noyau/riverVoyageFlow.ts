@@ -43,8 +43,8 @@ import {
   VOIE_D_EAU,
   aCoule,
   cloreLeNaufrage,
-  synchroniserAvariesDuNavire,
   persistHullWounds,
+  synchroniserAvariesDuNavire,
 } from './seaVoyageFlow';
 import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';

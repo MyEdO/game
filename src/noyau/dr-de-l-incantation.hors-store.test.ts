@@ -14,11 +14,11 @@ import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import {
   castLandProbability,
-  castTestDRModsSurReussite,
+  castTestDRModsInconditionnels,
   lignesDuTestDeMagie,
   resolveCasting,
-  resolveFocus,
 } from '../engine/magic';
+import { resolveFocus } from '../engine/focalisation.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { applyOps, type GameOp } from '../engine/ops';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -128,12 +128,12 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
       expect(sous(horsIncantation)((c) => incanter(c, FEU, 12).sl), 'hors Incantation : Sort').toBe(0);
       expect(sous(horsIncantation)((c) => garanti(focaliser(c, FEU, 12).sl, FEU, 'DR')), 'hors Incantation : Focalisation').toBe(-AILLEURS);
     });
-    it('un bonus de Domaine pour la prochaine aventure suit le Domaine du lancement d’un Sort commun', () => {
+    it('un bonus de Domaine pour la prochaine aventure suit le Domaine du lancement d’un Sort commun, à toute issue (CRB 046 l.17)', () => {
       const c = poser(mage([]));
-      const nu = castTestDRModsSurReussite(c, 'incantation', { spell: sort(COMMUN), env: {} }, cat);
+      const nu = castTestDRModsInconditionnels(c, 'incantation', { spell: sort(COMMUN), env: {} }, cat);
       applyOps(c, [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'feu' }, bonus: 1, pourLaProchaineAventure: 'pendant' }],
         { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Augures', catalogue: cat });
-      expect(castTestDRModsSurReussite(c, 'incantation', { spell: sort(COMMUN), env: {} }, cat) - nu).toBe(1);
+      expect(castTestDRModsInconditionnels(c, 'incantation', { spell: sort(COMMUN), env: {} }, cat) - nu).toBe(1);
     });
   });
 

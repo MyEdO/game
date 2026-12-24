@@ -11,7 +11,7 @@ import { actorStatus } from './social';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
-import type { Formula, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeJet, TermeLie } from './ops';
+import type { Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
 
 /** Le champ du contexte où se lit chaque DR du lancer qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
 export const CHAMP_DU_DR = { incantation: 'drDIncantation', option: 'drDOption' } as const satisfies Record<Exclude<NonNullable<PerSL['de']>, 'auteur'>, keyof OpsCtx>;
@@ -27,11 +27,13 @@ export type LectureDeCarac = (k: CharKey) => number;
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
  *  récompense (`bareme`), sa Corruption (`corruption`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`), son Mouvement (`mouvement`),
  *  ses crans de Taille sous une autre (`cransSousLaTaille`), son Standing (`standing`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
- *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites. `cible` est le référent de la cible de l'op (`surLaCible`). */
+ *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites ; pour une op, les Dégâts du coup
+ *  qui la cause (`degatsDuCoup`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
   bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; paPortes?: () => number; paDuBouclier?: () => number; mouvement?: () => number;
   cransSousLaTaille?: (taille: SizeCategory) => number; standing?: () => number;
+  degatsDuCoup?: () => number;
   cible?: Referent;
 }
 
@@ -85,6 +87,7 @@ export function evaluer<J>(
   if ('stacks' in f) return stacks ?? 0;
   if ('engagedAdvantageGap' in f) return gap ?? 0;
   if ('woundsDealt' in f) return woundsDealt ?? 0;
+  if ('degatsDuCoup' in f) return ref.degatsDuCoup?.() ?? 0;
   if ('blessuresMax' in f) return ref.blessuresMax?.() ?? 0;
   if ('misHorsDeCombat' in f) return ref.misHorsDeCombat?.(f.victime) ?? 0;
   if ('tailleDuNavire' in f) return ref.tailleDuNavire?.() ?? 0;
@@ -137,9 +140,12 @@ export function valeurAuxDes(
   return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => de(spec, rang++), undefined, drs), indice, stacks, gap, woundsDealt, cat);
 }
 
+/** Le DR que lit le terme `t`, 0 hors d'un Test. */
+const valeurDuDR = (t: Extract<TermeDeJet, { sl: unknown }>, drs: DrsDuCtx): number => drLu(drs, t.sl === true ? undefined : t.sl) ?? 0;
+
 /** Le terme de jet `t`, son dé résolu par `de`. */
 const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, drs: DrsDuCtx = {}): number =>
-  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? drLu(drs, t.sl === true ? undefined : t.sl) ?? 0 : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
+  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? valeurDuDR(t, drs) : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
 
 /** Le DR que lit un terme `{ sl }`, une échelle ou un palier : celui du Test courant, ou celui que nomme `de`. LRCC 23 l.235 ;
  *  LDB 47 l.17 */
@@ -173,6 +179,11 @@ export function valeurNonLiee(t: TermeLie): never {
 /** Valeur d'une quantité lue avant tout jet, contre son référent : aucun RNG, aucun terme de jet. */
 export function valeurSansTirage(f: FormuleSansTirage, ref: Combatant | LectureDeCarac | Referent, cat: Catalogue = catalogueDuProcessus()): number {
   return evaluer<never>(f, referentDe(ref, cat), (t) => t, undefined, undefined, undefined, undefined, cat);
+}
+
+/** Valeur d'une quantité lue une fois le Test joué (`FormuleAuDR`), aux DR `drs` : aucun RNG. */
+export function valeurAuDR(f: FormuleAuDR, ref: Combatant | Referent, drs: DrsDuCtx, cat: Catalogue = catalogueDuProcessus()): number {
+  return evaluer<TermeDeDR>(f, referentDe(ref, cat), (t) => valeurDuDR(t, drs), undefined, undefined, undefined, undefined, cat);
 }
 
 /** Un terme lu sur un acteur évalué dans une quantité sans acteur : anomalie de grammaire, jamais un 0 muet. MyEdO/game#6498 */

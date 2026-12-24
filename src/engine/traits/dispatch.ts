@@ -58,6 +58,12 @@ export function traitLisible(
   }, cat);
 }
 
+/** Le Trait `id` ne déclare-t-il aucune mécanique : ne porte-t-il que son texte ? */
+export const sansEffetEnJeu = (id: string, cat: Catalogue = catalogueDuProcessus()): boolean => {
+  const entree = entreeDe('traits', id, cat);
+  return !!entree && (['passive', 'effects', 'grantsManeuvers', 'capabilities', 'aura'] as const).every((champ) => entree[champ] === undefined);
+};
+
 /** Le rendu d'un Trait posé, son `arg` lu par `lireArg`. */
 function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | undefined, arg: string) => string, cat: Catalogue): string {
   const td = entreeDe('traits', t.id, cat);

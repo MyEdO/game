@@ -74,8 +74,11 @@ import {
   shipMoraleScore,
   varierLaJaugeDuNavire,
   drPlatsDEquipage,
+  constatDeLaRelache,
+  noterLeConstat,
   applyVesselCrewLoss,
-  desDeLaDesertion, deserter,
+  desDeLaDesertion,
+  deserter,
   shipboardSouls,
   shipUndercrew,
   engagerLesRecueillis,
@@ -185,7 +188,6 @@ import {
   crewRoleValue,
   crewTestModParts,
   estCompetenceDePropulsion,
-  crewTalentDR,
   UNDERCREW_DR,
   capToSuccesMinime,
   crewTestSuccess,
@@ -207,6 +209,7 @@ import {
   type PropulsionEnVigueur,
   reparationDeVoile,
   voileImproviseeDuNavire,
+  marquerLaVoileImprovisee,
 } from '../engine/shipCritical';
 import { issueDeLEtape } from './combat/triggeredTest';
 import {
@@ -527,7 +530,7 @@ const REPARATION_TEMPORAIRE = 'reparation-temporaire';
 
 export const VOIE_D_EAU = 'voie-d-eau';
 
-/** Les pions de chaque État que posent les `critiques`. MDG 13 l.670-676, l.740-744 */
+/** Les pions de chaque État que posent les `critiques`. MDG 13 l.670-676, l.740-744 ; MSRC 07 l.72-94 */
 function etatsDesCritiques(critiques: readonly string[] | undefined, cat: Catalogue): ReadonlyMap<string, number> {
   const pionsParEtat = new Map<string, number>();
   for (const critique of critiques ?? []) {
@@ -697,6 +700,11 @@ export function refusDuDepartEnMer(get: Get<Jeu & Partial<CatalogueDeLaPartie>>,
   return refusDAppareiller(ship.vessel, chargeDuNavireDeCampagne(get(), cat), voie, cat);
 }
 
+/** Le nom de l'avarie qui immobilise la coque `hull`, aucune propulsion ne la mouvant ; `null` : elle avance.
+ *  MDG 13 l.715-718, l.751-756 */
+export const avarieImmobilisante = (get: () => Pick<Jeu, 'travelPlan' | 'vessel'> & CatalogueDeLaPartie, hull: Combatant): string | null =>
+  propulsionEnJeu(get, hull).avarie.arret;
+
 /** Le M du jour de la propulsion en vigueur (`propulsionEnJeu`), au vent et aux modificateurs du navire ; `null` : elle ne
  *  meut pas sous ce vent. MDG 13 l.262-298, l.710-718, l.751-756 ; MDG 12 l.70-75, l.246-264, l.293 */
 function effectiveSeaM(get: Get): { m: number | null; propulsion: PropulsionEnVigueur; affaler: boolean } {
@@ -758,7 +766,6 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   // Le flux propriétaire (naval) RÉSOUT la présentation (rôle tenu) et DÉCLARE le jet de chaque
   // contributeur au MONTEUR CANONIQUE (`rollStep`) — le séquenceur/modale génériques n'y liront QUE
   // des champs neutres (`BatchParticipant`), base NUE et composantes NOMMÉES comprises.
-  // `bonusSlOnSuccess` = +DR de Talent baké (Commandant émérite, MDG 09 l.54).
   const participants: BatchParticipant[] = contributors.map((a) => {
     const role = entreeDe('crewRoles', a.roleId, catalogue);
     const rv = role ? crewRoleValue(a.crew, role, navigation, opts.sense, catalogue) : undefined;
@@ -771,7 +778,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
       interactive: true,
       essential: a.roleId === essentialRoleId,
       difficulty,
-      bonusSlOnSuccess: role ? crewTalentDR(a.crew, role, navigation, catalogue) : 0,
+      cadreDuTest: { equipage: true }, // MDG 09 l.54
       ...(modificateurDR ? { meta: { modificateurDR } } : {}),
       result: null,
       // La Compétence RÉELLEMENT tenue par le rôle (`crewRoleValue().used`) est celle qui se décompose ;
@@ -1175,27 +1182,30 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
       out.push(etapeDEquipageOuDuMonde(get, 'perception', 'equipage-embuscade', opts));
     }
   }
-  // 4. Signal du port d'arrivée à portée (dernier jour de mer) → Test de Perception : lumière du phare
-  //    (MDG 13 l.337), son du clocher (MDG 13 l.351).
-  const signal = signalDuPortDArrivee(get);
-  const milesLeft = Math.max(1, plan.km - plan.kmDone - sea.milesToday);
-  const clocher = signal === 'clocher';
-  const spot = signal ? lighthouseSpotDifficulty(milesLeft, clocher, get().catalogue) : null;
-  if (spot) {
-    const st = buildVoyageCrewStep(get, 'perception', 'equipage-phare', {
-      difficulty: spot,
-      ...(clocher ? { sense: 'ouie' } : { sense: 'vue', distanceVueM: milesLeft * METRES_PAR_MILLE_MARIN }),
-    }); // MDG 13 l.337-351
-    pousseSi(out, st);
+  // MDG 13 l.311
+  if (faitRoute(sea)) {
+    // 4. Signal du port d'arrivée à portée (dernier jour de mer) → Test de Perception : lumière du phare
+    //    (MDG 13 l.337), son du clocher (MDG 13 l.351).
+    const signal = signalDuPortDArrivee(get);
+    const milesLeft = Math.max(1, plan.km - plan.kmDone - sea.milesToday);
+    const clocher = signal === 'clocher';
+    const spot = signal ? lighthouseSpotDifficulty(milesLeft, clocher, get().catalogue) : null;
+    if (spot) {
+      const st = buildVoyageCrewStep(get, 'perception', 'equipage-phare', {
+        difficulty: spot,
+        ...(clocher ? { sense: 'ouie' } : { sense: 'vue', distanceVueM: milesLeft * METRES_PAR_MILLE_MARIN }),
+      }); // MDG 13 l.337-351
+      pousseSi(out, st);
+    }
+    // 5. Orientation quotidienne (MDG 13 l.311), + Carte marine (+DR, MDG 15 l.290).
+    const carte = { id: 'carte-marine' } as const;
+    const aLaCarte = evalCondition({ kind: 'hasItem', objet: carte, duTrajet: true }, conditionCtxDe(get()), get().catalogue);
+    const orientStep = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
+      distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.309-311
+      ...(aLaCarte ? { surLeDR: [{ label: refLabelDuCatalogue('trappings', carte, undefined, get().catalogue), famille: 'jet', dr: regle('mer-carte-orientation-dr', get().catalogue), ref: { category: 'trappings', id: carte.id } }] } : {}),
+    });
+    pousseSi(out, orientStep);
   }
-  // 5. Orientation quotidienne (« un Test par jour de voyage », ch.13 l.311), + Carte marine (+DR, MDG 15 l.290).
-  const carte = { id: 'carte-marine' } as const;
-  const aLaCarte = evalCondition({ kind: 'hasItem', objet: carte, duTrajet: true }, conditionCtxDe(get()), get().catalogue);
-  const orientStep = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
-    distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.309-311
-    ...(aLaCarte ? { surLeDR: [{ label: refLabelDuCatalogue('trappings', carte, undefined, get().catalogue), famille: 'jet', dr: regle('mer-carte-orientation-dr', get().catalogue), ref: { category: 'trappings', id: carte.id } }] } : {}),
-  });
-  pousseSi(out, orientStep);
   // 7. Infestation de la cale : Test étendu d'EXTERMINATION (MDG 14 l.98-104), à la difficulté de l'op `infestation`.
   const infestation = get().vessel?.infestation;
   if (infestation) {
@@ -1246,13 +1256,20 @@ function phaseDeProgressionDuJour(): BuiltCascadeStep {
   });
 }
 
+/** Le navire a-t-il voyagé ce jour : ni échoué, ni immobilisé par une avarie, ni à l'ancre. MDG 13 l.311 */
+const faitRoute = ({ causeDuJour }: SeaVoyageState): boolean =>
+  !causeDuJour || !(causeDuJour.cause === 'echoue' || causeDuJour.cause === 'avaries' || ('ancre' in causeDuJour && causeDuJour.ancre));
+
 /** MDG 13 l.692, l.718 ; MDG 14 l.116-124 */
 function proposerLaVoileImprovisee(get: Get): BuiltCascadeStep | undefined {
-  const { vessel, party, catalogue } = get();
+  const { vessel, party, travelPlan, catalogue } = get();
   const critiques = vessel?.criticals ?? [];
   if (voileImproviseeDuNavire(critiques, catalogue)) return undefined;
   const index = critiques.findIndex((cle) => reparationDeVoile(cle, catalogue) !== undefined);
   if (index < 0) return undefined;
+  const voilure = garanti(reparationDeVoile(critiques[index], catalogue), critiques[index], 'voile improvisée de l’avarie');
+  const encoreArrete = propulsionAvarieeDuNavire(vessel?.vehicleId, vessel?.upgrades, voieEnVigueur(garanti(travelPlan?.vehicle, 'merEntretienCritique', 'coque de trajet'), travelPlan, catalogue),
+    { critEntriesSuffered: critiques.map((cle) => (reparationDeVoile(cle, catalogue) ? marquerLaVoileImprovisee(cle) : cle)), conditions: vessel?.conditions ?? [] }, undefined, catalogue)?.avarie.arret;
   const hero = equipageApte(party)[0];
   const activite = activitiesFor('mer', catalogue).find((def) => def.resolver === 'shipMaintenance');
   if (!hero || !activite) return undefined;
@@ -1261,8 +1278,8 @@ function proposerLaVoileImprovisee(get: Get): BuiltCascadeStep | undefined {
     kind: 'merEntretienCritique',
     label: t('sact.entretienVoileImprovisee'), icon: 'voyage/reparer', actorId: hero.id,
     options: [
-      { key: 'terminer', label: t('sact.entretienTerminer') },
-      { key: 'poursuivre', label: t('sact.entretienVoileImprovisee') },
+      { key: 'terminer', label: t('sv.resterSurPlace'), detail: t('sv.detailResterSurPlace') },
+      { key: 'poursuivre', label: t('sact.entretienVoileImprovisee'), detail: encoreArrete ? t('sv.detailVoileSansEffet', { cible: voilure.dr, avarie: encoreArrete }) : t('sv.detailVoileImprovisee', { cible: voilure.dr, pct: voilure.facteur * 100 }) },
     ],
     meta: {
       activityId: activite.id, equipageVoileImprovisee: true, repriseProgression: true, herosEntretien: hero.id,
@@ -3267,6 +3284,8 @@ function trancherLaRelache(get: Get, set: Set, allow: boolean): void {
   const p = garanti(get().pendingShoreLeave, String(allow), 'relâche à terre');
   set({ pendingShoreLeave: null });
   log(get, set, [entreeDeGeste(null, { verbe: 'accorderLaRelache', accordee: allow })]);
+  const vessel = get().vessel;
+  if (vessel) set({ vessel: noterLeConstat(vessel, constatDeLaRelache(allow), get().catalogue) });
   // MDG 14 l.187-202
   const des = allow ? desDeLaDesertion(get) : undefined;
   if (des) {

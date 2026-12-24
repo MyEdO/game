@@ -1,3 +1,4 @@
+import { SANS_ISSUE } from './journal.testkit';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { Characteristics, Combatant, ItemInstance } from './types';
@@ -132,7 +133,7 @@ describe('forcedMarchTest (LDB 51 l.195 : Test de Résistance ou Exténué, +1 s
   const extenueDe = (c: Combatant, n: number) => (n ? [{ sorte: 'fait', fait: { genre: 'etat', cible: c.id, id: 'extenue', valeur: n } }] : []);
   it('échec non surchargé : son jet, puis le fait de +1 Exténué', () => {
     const c = hero({ endurance: 1 }); // Résistance ≈ 1 ; jet 53 (seed 6) → échec hors bande auto 01-05
-    const r = forcedMarchTest(c, makeRNG(6))!;
+    const r = forcedMarchTest(c, makeRNG(6), SANS_ISSUE)!;
     expect(r.entree).toEqual(expect.objectContaining({ sorte: 'jet', reussi: false, contexte: { id: 'marcheForcee' } }));
     expect(r.applique).toMatchObject(extenueDe(c, 1));
     expect(stacks(c, 'extenue')).toBe(1);
@@ -140,13 +141,13 @@ describe('forcedMarchTest (LDB 51 l.195 : Test de Résistance ou Exténué, +1 s
   });
   it('échec surchargé : le fait de +2 Exténué', () => {
     const c = hero({ endurance: 1, enc: 8 });
-    const r = forcedMarchTest(c, makeRNG(6))!; // jet 53 → échec
+    const r = forcedMarchTest(c, makeRNG(6), SANS_ISSUE)!; // jet 53 → échec
     expect(r.applique).toMatchObject(extenueDe(c, 2));
     expect(stacks(c, 'extenue')).toBe(2);
   });
   it('réussite : aucun fait', () => {
     const c = hero({ endurance: 100 });
-    const r = forcedMarchTest(c, makeRNG(7))!;
+    const r = forcedMarchTest(c, makeRNG(7), SANS_ISSUE)!;
     expect(r.applique).toEqual([]);
     expect(stacks(c, 'extenue')).toBe(0);
   });

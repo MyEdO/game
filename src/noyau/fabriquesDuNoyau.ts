@@ -76,6 +76,7 @@ import { creerActionsDuReseau } from './reseau';
 import { creerActionsDuContenuDuProjet } from './contenuDuProjet';
 import { creerActionsDAvanceeDHorloge, creerActionsDHorloge } from './horloge';
 import { creerActionsDuTourDeCampagne } from './tourDeCampagne';
+import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesSites } from './sites';
 import { creerFabriqueDIds } from './idsDuMonde';
 import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './travelFlow';
@@ -151,7 +152,7 @@ import type { sequenceCumulsDeLaManche } from './sequenceCore';
 type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aider' | 'annuler' | 'approvisionner'
   | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher'
   | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
-  | 'dissiper' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
+  | 'dissiper' | 'donner' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
   | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
   | 'incanter' | 'installer' | 'intimider' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'liberer' | 'manoeuvrer' | 'marchander' | 'marquer'
   | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
@@ -234,6 +235,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'allie'
   | 'allies'
   | 'alors'
+  | 'alternative'
   | 'ambition'
   | 'amende'
   | 'amis'
@@ -261,6 +263,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'article'
   | 'aspersion'
   | 'asphyxie'
+  | 'assistance'
   | 'associe'
   | 'assures'
   | 'astrologie'
@@ -405,6 +408,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'connecte'
   | 'connexion'
   | 'connu'
+  | 'conscience'
   | 'conseil'
   | 'constructeur'
   | 'contact'
@@ -480,6 +484,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'deroute'
   | 'derriere'
   | 'des'
+  | 'desapprendre'
   | 'desarmement'
   | 'desavantage'
   | 'desengagement'
@@ -530,6 +535,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'eau'
   | 'ecart'
   | 'echap'
+  | 'echeance'
   | 'echec'
   | 'echelle'
   | 'echelon'
@@ -608,6 +614,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'evolution'
   | 'exact'
   | 'exclusion'
+  | 'executant'
   | 'expedition'
   | 'expert'
   | 'exploitation'
@@ -622,6 +629,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'facultatifs'
   | 'faillite'
   | 'faim'
+  | 'familier'
   | 'fatigue'
   | 'faveur'
   | 'feinte'
@@ -661,6 +669,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'gagne'
   | 'gain'
   | 'galop'
+  | 'garnison'
   | 'gatees'
   | 'gates'
   | 'gauche'
@@ -762,6 +771,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'liberation'
   | 'liberer'
   | 'liee'
+  | 'lier'
   | 'lieu'
   | 'lieux'
   | 'ligne'
@@ -816,6 +826,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'metal'
   | 'meteo'
   | 'metier'
+  | 'milice'
   | 'milieu'
   | 'mineure'
   | 'mise'
@@ -841,6 +852,8 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'munition'
   | 'mur'
   | 'mutation'
+  | 'naissance'
+  | 'naitre'
   | 'narratif'
   | 'natation'
   | 'nature'
@@ -883,6 +896,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'optionnelle'
   | 'options'
   | 'or'
+  | 'ordre'
   | 'orientation'
   | 'oter'
   | 'ou'
@@ -1036,6 +1050,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'reapparition'
   | 'reassigne'
   | 'recentrer'
+  | 'receptacle'
   | 'recevoir'
   | 'recharge'
   | 'rechargement'
@@ -1107,6 +1122,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'rien'
   | 'riposte'
   | 'risque'
+  | 'rituel'
   | 'role'
   | 'roulade'
   | 'round'
@@ -1193,6 +1209,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'surplus'
   | 'survie'
   | 'survitesse'
+  | 'survivante'
   | 'survivre'
   | 'suspendre'
   | 'suspendu'
@@ -1240,6 +1257,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'trace'
   | 'train'
   | 'trait'
+  | 'traits'
   | 'trajet'
   | 'transformation'
   | 'traque'
@@ -1532,6 +1550,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerFabriqueDIds(get, set),
     ...creerActionsDHorloge(get, set),
     ...creerActionsDuTourDeCampagne(get, set),
+    ...creerActionsDeLaGarde(get, set),
     ...creerActionsDesSites(get, set),
     ...creerActionsDuVoyage(get, set),
     ...creerActionsDuLieu(get, set),

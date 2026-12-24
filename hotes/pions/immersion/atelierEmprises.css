@@ -126,6 +126,7 @@
 .atelier-emprises .ae-pose { stroke: #a7fa9c; stroke-width: 7px; }
 .atelier-emprises .ae-refus { stroke: #ff7868; stroke-width: 7px; }
 .atelier-emprises .ae-tour-active { fill: none; stroke: var(--ae-bleu); stroke-width: 2px; }
+.atelier-emprises .ae-courbe { fill: none; stroke: #ffce80; stroke-width: 2px; }
 .atelier-emprises .ae-trace-vis { fill: none; stroke: #b7ee99; stroke-width: 3px; stroke-dasharray: 7 3; }
 .atelier-emprises .ae-reference { stroke: #f68876; stroke-width: 3.5px; stroke-dasharray: 8 3; }
 .atelier-emprises .ae-guide { stroke: #fffaca; stroke-width: 2px; stroke-dasharray: 7 3; }

@@ -316,6 +316,9 @@ export function worldSeat(s: Pick<Jeu, 'net'>): number {
   return s.net.gmSeat ?? 0;
 }
 
+/** Le siège local tient-il le rôle MJ ? */
+export const estLeMJ = ({ net }: Pick<Jeu, 'net'>): boolean => net.gmSeat !== undefined && net.gmSeat === net.mySeat;
+
 /**
  * LE PORTEUR EST-IL CONDUIT PAR LE SIÈGE DU MONDE ? (#1479) — les deux routes que `seatOwns`
  * distingue depuis toujours, NOMMÉES : un porteur de l'ENVIRONNEMENT (sentinelle `WORLD_STEP_OWNER` :

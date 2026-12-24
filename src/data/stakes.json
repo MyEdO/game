@@ -2811,6 +2811,23 @@
     }
   },
   {
+    "id": "travail-bacle",
+    "type": "stakes",
+    "label": "Travail bâclé",
+    "cascade": "combat",
+    "template": "Échec : l’employé bâcle son travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "commandement",
+      "type": "skill"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 116,
+      "note": "AA 09 l.467"
+    }
+  },
+  {
     "id": "combat-deroute",
     "type": "stakes",
     "label": "Déroute",
@@ -3149,9 +3166,9 @@
   {
     "id": "navire-localisation",
     "type": "stakes",
-    "label": "Localisation d’un Critique de navire",
+    "label": "Localisation d’un Critique de véhicule",
     "cascade": "combat",
-    "template": "Un d100 tire la Localisation du navire que le Critique endommage, dans la colonne de son gréement.",
+    "template": "Un d100 tire la Localisation du véhicule que le Critique endommage.",
     "form": "descripteur",
     "rule": {
       "id": "critiques-de-bateau",
@@ -3166,9 +3183,9 @@
   {
     "id": "navire-critique",
     "type": "stakes",
-    "label": "Critique de navire",
+    "label": "Critique de véhicule",
     "cascade": "combat",
-    "template": "Un d10 sur le tableau des Critiques de la Localisation : la ligne tirée dit l’avarie du navire et ce qu’elle fait subir à son équipage.",
+    "template": "Un dé sur le tableau des Critiques de la Localisation : la ligne tirée dit l’avarie du véhicule et ce qu’elle fait subir à ceux qu’il porte.",
     "form": "descripteur",
     "rule": {
       "id": "critiques-de-bateau",
