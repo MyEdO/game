@@ -13,7 +13,8 @@ import { porteurParId } from './monde/combatants';
 import { avantageDiffere, coupDApresLElan, spendableAdvantage } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
 import { defenseSubOf, parryWeaponOf } from './rollFlowSpecs';
-import { ligneDeDefense, faitsAuJet } from './combatFlow';
+import { faitsAuJet } from './combatFlow';
+import { ligneDeDefense } from './defense';
 import { difficultyText } from './difficultyText';
 import { DEFENSE_LABEL, coupAApplique, coupAuJet, defenseRenoncable, type DefenseMode } from '../engine/combat';
 import { combatSubstitute } from '../engine/skillCombatApps';
@@ -95,7 +96,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   // Le jet du mode `mode`, sa Compétence sociale posée comme le réglage `defense.reaction` la pose.
   const ligneDu = (mode: DefenseMode) => ligneDeDefense(defenseur, {
     mode, parryWeapon: parade, vsWeapon: pd.weapon, defenseEnv: pd.defenseEnv,
-    socialBase: defenseSubOf(defenseur, mode === pd.mode ? pd : { ...pd, mode, substituteSkillId: social?.skillId }, cat)?.base,
+    sub: defenseSubOf(defenseur, mode === pd.mode ? pd : { ...pd, mode, substituteSkillId: social?.skillId }, cat),
   }, cat);
   const reactions: ChoixDeReaction['options'] = [
     ...(['parade', 'esquive'] as const).filter(ouvert).map((m) => ({ valeur: m, libelle: DEFENSE_LABEL[m], cible: seuilDeReussite(ligneDu(m), undefined, cat) })),

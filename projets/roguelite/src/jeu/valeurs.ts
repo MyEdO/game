@@ -438,9 +438,9 @@ export const ARMES_DE_LA_FORGE: Readonly<Record<GroupeDeLaForge, readonly string
 };
 /** Les Groupes que la forge propose à tout héros, sans Compétence qui les couvre. Arbitrage du 2026-11-23, MyEdO/game#4947. */
 export const GROUPES_SANS_COMPETENCE: ReadonlySet<GroupeDeLaForge> = new Set<GroupeDeLaForge>(['arbalete']);
-/** Les armes hors Boucliers tenues dans la main secondaire : celles de ces Groupes à une main, et ces armes-ci ; les
- *  autres vont dans la main principale, ou au set de tir. */
-export const MAIN_SECONDAIRE = { groupes: new Set(['parade']), armes: new Set(['dague']) };
+/** Les armes tenues dans la main secondaire en plus des Boucliers et des armes à une main dont le Groupe oppose sans malus
+ *  de main secondaire (`articleDuCatalogue`) ; les autres vont dans la main principale, ou au set de tir. */
+export const ARMES_DE_MAIN_SECONDAIRE: ReadonlySet<string> = new Set(['dague']);
 /** La munition qu'une arme à distance reçoit quand sa fiche n'en nomme aucune, par famille (`ammoFamily`). */
 export const MUNITION_DE_FAMILLE: Readonly<Record<string, string>> = { arc: 'fleche', arbalete: 'carreau', fronde: 'projectile-de-pierre', 'poudre-ingenierie': 'balle-et-poudre' };
 /** La munition de chaque arme à distance du catalogue, `null` pour celle qui s'utilise seule (`munitionsDesArmes`). */

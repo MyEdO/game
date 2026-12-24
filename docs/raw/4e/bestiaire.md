@@ -639,7 +639,8 @@ Les chapitres `LDB 77-83`, `ZI`, `EDO`, `MSR/MSRC`, `PDT`, `NADJ`, `ADE I/II` co
 - `src/engine/creatureAttacks.ts` — `LDB 85 traits` (grantsManeuvers par id).
 - `src/engine/creatureEquip.ts` — `LDB 85 l.405` (Tentacules, compte/attaques gratuites).
 - `src/engine/combat.ts` — `LDB 85 l.253` (Nuée : ignore les règles de Taille), `l.360-362` (Atouts, multiplicateur de Dégâts, Frappe Mortelle par Taille), `l.366` (+10 au plus petit), `l.387` (Piétinement).
-- `src/noyau/combatFlow.ts` — `LDB 85 l.373-374` (désengagement gratuit, `startDisengage`), `LDB 85 l.386-387` (Piétinement, `armeDeLaGratuite`), `LDB 85 l.253`, `l.370` (pénalité de Parade, hors Nuée, `defenseEnv`).
+- `src/noyau/combatFlow.ts` — `LDB 85 l.373-374` (désengagement gratuit, `startDisengage`), `LDB 85 l.386-387` (Piétinement, `armeDeLaGratuite`).
+- `src/noyau/defense.ts` — `LDB 85 l.253`, `l.370` (pénalité de Parade, hors Nuée, `defenseEnv`).
 - `src/engine/psychology.ts` l.119-130 — `LDB 85 l.382-383` (Peur/Terreur par Taille).
 - `src/noyau/aim-bigger.test.ts` — `LDB 76 l.40` (localisation gratuite ≥ 2 cat).
 

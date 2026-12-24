@@ -33,7 +33,6 @@ import { reagirSansFenetre } from './testSansFenetre';
 import { reactionDe } from './combatManeuvers';
 import { resoudreOppositionDeCascade } from './cascade';
 import { defenseSurfaced } from './netOwnership';
-import { conditionsTenues } from './soldeDuJet';
 import { touchActors } from './combatOrParty';
 import { inBattleId } from './monde/combatants';
 import { battleRng } from './battleRng';
@@ -135,14 +134,15 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, cibles: readonly C
   const cat = get().catalogue;
   const { attacker, weapon } = hit;
   const adverse = { aT: attaque, attackerName: nomDe(attacker), attackerLabel: dataLabel(weapon.label) };
-  const reactions = cibles.map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat) }));
-  const tenues = reactions.flatMap(({ cible, reaction }) => (reaction && defenseSurfaced(get(), cible) ? [{ cible, test: reaction.teste }] : []));
+  const reactions = cibles.map((cible) => ({ cible, reaction: reactionDe(get(), attacker, cible, 'esquive') }));
+  const tenues = reactions.flatMap(({ cible, reaction }) => (reaction && defenseSurfaced(get(), cible) ? [{ cible, reaction }] : []));
   if (tenues.length) {
-    const whenHolds = conditionsTenues(get());
     pushBand(get, set, (index) => ({
       id: `esquiveDuJet-${attacker.id}-${index}`, kind: 'esquiveDuJet', label: adverse.attackerLabel,
-      stake: combatStakeRef('esquive-du-jet', {}, cat), difficulty: 'intermediaire',
-      porteurs: tenues.map(({ cible, test }) => ({ actor: cible, ligne: { test, whenHolds, combat: { kind: 'test' } } })),
+      stake: combatStakeRef('esquive-du-jet', {}, cat),
+      rows: tenues.map(({ cible, reaction }) => ({
+        id: cible.id, result: null, label: reaction.libelle, teste: reaction.teste, enDefense: true, ...reaction.ligne,
+      })),
       meta: {
         opposed: { ...adverse, attackerId: attacker.id },
         esquiveDuJet: { attaquantId: attacker.id, arme: structuredClone(weapon), jet: hit.jet, location: hit.location, qualite, ...(hit.margin != null ? { margin: hit.margin } : {}) },

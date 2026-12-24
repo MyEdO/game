@@ -55,5 +55,62 @@
     "book": "livre-de-base",
     "page": 163,
     "note": "Empoignade, LDB 14 l.159-169"
-  }
+  },
+  "variants": [
+    {
+      "when": {
+        "coeur": "5e"
+      },
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 167,
+        "note": "Grappling, CRB 036 l.223-229"
+      },
+      "win": {
+        "degats": [
+          {
+            "op": "wounds",
+            "amount": {
+              "bonusOf": "force"
+            },
+            "perSL": {
+              "every": 1,
+              "amount": 1
+            },
+            "ignoreTB": false,
+            "ignoreAP": true,
+            "weaponHit": true
+          }
+        ],
+        "empetrer": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empetre"
+            },
+            "value": 1,
+            "valuePerSL": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+            }
+          }
+        ],
+        "liberer": [
+          {
+            "op": "removeCondition",
+            "id": {
+              "id": "empetre"
+            },
+            "value": 1,
+            "valuePerSL": {
+              "every": 1,
+              "amount": 1,
+              "apresLePremier": true
+            }
+          }
+        ]
+      }
+    }
+  ]
 }

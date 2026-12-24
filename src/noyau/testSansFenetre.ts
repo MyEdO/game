@@ -5,6 +5,7 @@ import type { EntreeDuJournal, IssueSansFenetre } from '../engine/journal';
 import type { RNG } from '../engine/dice';
 import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
 import {
+  cibleDe,
   jeterLeTest,
   resolveOpposed,
   rollTest,
@@ -19,6 +20,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { battleRng } from './battleRng';
 import { catalogueDu } from '../engine/catalogueDu';
+import { malusDeLaLigne, type RollLineParts } from './ligneDeJet';
 import { refusePorte, surfaceOf } from './rollSeam';
 import { jouerLIssueDuTest } from './triggeredEffects';
 
@@ -50,15 +52,19 @@ export function rollSansPilote(
   return [...entrees, ...issueSansFenetre(get)(actor, teste, jet)];
 }
 
+/** Ce qu'une réaction teste, et la ligne montée de son jet, dont la base départage un Test opposé. LDB 12 l.160 */
+export interface ReactionALaLigne { teste: TestDesigne; ligne: RollLineParts }
+
 /** La réaction de `defenseur` contre le jet figé `aT` : `denouer` joue ce que l'opposition décide, puis
  *  l'issue de la réaction se joue, une égalité n'en ayant pas. Rend les entrées, dans cet ordre. LDB 12 l.160 */
 export function reagirSansFenetre(
-  get: Get, set: SetFn, defenseur: Combatant, { teste, valeur, base }: { teste: TestDesigne; valeur: number; base: number }, aT: TestResult, rng: RNG,
+  get: Get, set: SetFn, defenseur: Combatant, { teste, ligne }: ReactionALaLigne, aT: TestResult, rng: RNG,
   denouer: (jet: TestResult, opposition: OpposedResult) => EntreeDuJournal[],
 ): EntreeDuJournal[] {
   const cat = catalogueDu(get());
-  const porte: JetDeTest = { porteur: defenseur.id, teste };
-  const jet = { ...rollTest(porte, valeur, 'intermediaire', rng, 0, getTestPolicy(cat), cat), base };
+  const malus = malusDeLaLigne(ligne, cat);
+  const porte: JetDeTest = { porteur: defenseur.id, teste, enDefense: true, ...(malus ? { malus } : {}) };
+  const jet = jeterLeTest(porte, cibleDe(ligne), rng, ligne.base, getTestPolicy(cat), cat);
   const opposition = resolveOpposed(aT, jet);
   const entrees = denouer(jet, opposition);
   if (opposition.winner === 'egalite') return entrees;

@@ -1310,6 +1310,8 @@ export interface RollParticipant extends PendingBase {
   psych?: string;
   /** Le Domaine où CE jet lance ou focalise un Sort (`JetDeTest.domaine`). */
   domaine?: string;
+  /** CE jet défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
+  enDefense?: true;
 }
 
 /** Le pending d'un flux multi (parallèle ou séquentiel) porte SES slots. Le câblage vit dans

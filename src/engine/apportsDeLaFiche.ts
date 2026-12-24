@@ -77,7 +77,7 @@ export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, 
   const lecture = lectureDuJet(c, jet, cible.combat, cat);
   const { sequelles } = lecture;
   const sources = [...monture, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat)];
-  const q: ReverseQuery = { ...teste, ...interlude, ...(elanEngage ? { elanEngage } : {}) };
+  const q: ReverseQuery = { ...teste, ...(contexte ? { contexte } : {}), ...(psych ? { psych } : {}), ...interlude, ...(elanEngage ? { elanEngage } : {}) };
   const { toute, reussite } = drDuPorteur(c, jet, cible.combat, partie, cat, lecture);
   const plafond = plafondDeDR(c, teste.skill, cat);
   const sourcee = sources.reduce(avecSource, cible);

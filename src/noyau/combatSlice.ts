@@ -4,6 +4,8 @@
  * Round, Destin, magie de combat. Le propriétaire de l'état l'étale parmi ses actions.
  */
 import { jouerLeLancer } from './contactDuSort';
+import { competencesDeDefense, defenseEnv } from './defense';
+import { refKey } from '../engine/careerSlots';
 import { accorderLaStation, descendreDuBord, prendreStation, stationLibre, stationsAPrendre } from './stationABord';
 import { accueilDuGroupe } from './accueil';
 import type { IdDIntimidation } from './designations';
@@ -130,7 +132,6 @@ import {
   windsOfMagicAtCombatStart,
   releaseSeatsOfCombatants,
   payerLeTirRapide,
-  defenseEnv,
   coupDeFrenesie,
   coupPrincipal,
   tenirLaPanoplie,
@@ -139,7 +140,7 @@ import {
   startVisee,
 } from './combatFlow';
 import {
-  auContactEligible,
+  refusAuContact,
   refusDEmpoignade,
   avantageDebite,
   availableAttacks,
@@ -389,7 +390,6 @@ import {
   collectionDuCatalogue,
   depenseOfferteDe,
   entreeDe,
-  regle,
   type Catalogue,
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
@@ -1387,7 +1387,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const refus = refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, get().catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       const foe = inBattleId(battle, targetId);
-      if (!foe || !auContactEligible(active, foe)) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
+      if (!foe) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
+      const refusDuContact = refusAuContact(active, foe, get().catalogue);
+      if (refusDuContact) return void refuserGesteDuSiege(get, set, refusDuContact);
       startAuContact(get, set, active, foe);
     },
     // LDB 14 l.161 ; LDB 85 l.405
@@ -2022,14 +2024,14 @@ export function createCombatSlice(get: Get, set: Set) {
       maybeRunEnemyTurn(get, set);
     },
 
-    prendreLaDefensive: () => {
-      if (!regle('combat-sur-la-defensive', get().catalogue)) return; // règle optionnelle : Action « Sur la Défensive » désactivée (LDB 13 l.118)
-      const battle = get().battle;
+    prendreLaDefensive: (competence?: string) => {
+      const { battle, catalogue: cat } = get();
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
-      if (!active) return;
-      if (!canTakeAction(active, get().catalogue)) return; // Sonné : pas d'Action (LDB 16 l.125)
-      active.defensiveStance = true;
+      if (!active || !canTakeAction(active, cat)) return; // LDB 16 l.125
+      const choisie = competencesDeDefense(battle, active, cat).find((r) => refKey(r.id, r.spec) === competence);
+      if (!choisie) return;
+      active.defensiveStance = choisie;
       set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('defensive', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'defensive' } })]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },

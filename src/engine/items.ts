@@ -1066,7 +1066,7 @@ export interface ContexteDeManiement { mounted?: boolean; maniement?: ManiementR
 
 /** Mains qu'occupe une arme : une à un porteur monté pour une arme à deux mains d'un Groupe `uneMainMonte`, celles du
  *  maniement retenu, sinon sa latéralité typée (`hands`, née de `TrappingData.hands` sur l'instance), sinon son Groupe
- *  (`groupeDeLArme`) « Deux-mains » pour une arme sans `hands` (statbloc, arme synthétique). LDB 62 ; LDB 62 l.143 ;
+ *  (`groupeDeLArme`, marqueur `deuxMains`) pour une arme sans `hands` (statbloc, arme synthétique). LDB 62 ; LDB 62 l.143 ;
  *  CRB 086 l.23 ; AA 08 l.343 */
 export function weaponHands(
   it: Pick<Weapon, 'hands' | 'subType' | 'weaponGroup'>, ctx: ContexteDeManiement | undefined, cat: Catalogue,
@@ -1075,7 +1075,7 @@ export function weaponHands(
   if (ctx?.mounted && it.hands === 2 && !!groupe && porteLeMarqueur('weaponGroup', 'uneMainMonte', groupe, cat)) return 1;
   if (ctx?.maniement?.mains) return ctx.maniement.mains; // AA 08 l.343
   if (it.hands === 1 || it.hands === 2) return it.hands;
-  return groupe === 'deux-mains' ? 2 : 1;
+  return !!groupe && porteLeMarqueur('weaponGroup', 'deuxMains', groupe, cat) ? 2 : 1;
 }
 
 /** Arme portée par `c` : ses mains (`hands`), ses Groupes (`manieAussi`, `weaponGroup`, `subType`), ses Atouts et
@@ -1553,12 +1553,10 @@ export function activeLoadout(c: Combatant): WeaponLoadout | null {
   return c.loadouts.find((l) => l.id === c.activeLoadoutId) ?? c.loadouts[0];
 }
 
-/** Résolution ALTERNATIVE d'attaque DÉRIVÉE (ADE II 8 l.233 : « Toutes les machines de guerre...
- *  utilisent... Projectiles [Machine de guerre], à l'exception du bélier, qui utilise Force ») — la SEULE
- *  arme de MÊLÉE du Groupe `machine-de-guerre` est le bélier : aucun id en dur, dérivé du Groupe + du type
- *  (comme le décompte d'équipage dérive du Groupe). Lu par `combatValue` (`Weapon.resolveChar`). */
-function warMachineResolveChar(it: Pick<ItemInstance, 'kind' | 'weaponGroup'>): 'force' | undefined {
-  return it.weaponGroup === 'machine-de-guerre' && it.kind === 'melee' ? 'force' : undefined;
+/** Caractéristique qui remplace la Compétence pour manier `it` : la Force, à une arme de mêlée d'un Groupe
+ *  `meleeParLaForce`. Lu par `combatValue` (`Weapon.resolveChar`). ADE II 08 l.233 */
+function warMachineResolveChar(it: Pick<ItemInstance, 'kind' | 'weaponGroup'>, cat: Catalogue): 'force' | undefined {
+  return it.kind === 'melee' && !!it.weaponGroup && porteLeMarqueur('weaponGroup', 'meleeParLaForce', it.weaponGroup, cat) ? 'force' : undefined;
 }
 
 /** Machine de guerre nécessitant une ÉQUIPE (ADE II 8 l.233, Qualité `equipe` ; Groupe d'engins de siège) :
@@ -1682,7 +1680,7 @@ function projeterLArmeDeLObjet(
     qualities: it.qualities, subType: it.subType, weaponGroup: it.weaponGroup, defaultAmmo: it.defaultAmmo,
     reload: qualityIndice(it, 'recharge', cat) ?? 0, damageTaken: it.damageTaken,
     ...(it.teinte ? { teinte: it.teinte } : {}), apparence: it.apparence, hands: weaponHands(it, ctx, cat), hand, uid,
-    mountSide: it.mountSide, resolveChar: warMachineResolveChar(it),
+    mountSide: it.mountSide, resolveChar: warMachineResolveChar(it, cat),
   });
   return applyEnchants(appliquerProfilDuTrait(arme, profil, cat), it.enchants ?? []);
 }
@@ -2721,16 +2719,16 @@ export function armuresSousLesRegles(items: ItemInstance[], cat: Catalogue = cat
 /** Famille générique de munitions. LDB 14 l.142 ; LDB 62 l.74-76, l.99, l.101, l.106-131. */
 export function ammoFamily(subType: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string {
   const s = subType ?? ''; // `subType` = id de Groupe
-  if (groupeLance(s, cat) || s === 'entraves') return '';
+  if (groupeLance(s, cat) || porteLeMarqueur('weaponGroup', 'sansMunition', s, cat)) return '';
   if (groupeAPoudre(s, cat)) return 'poudre-ingenierie';
   // AA 10 l.150 ; MDG 12 l.410-424
-  if (groupeDeSiege(s, cat) || s === 'munition-de-siege') return 'artillerie';
+  if (groupeDeSiege(s, cat) || porteLeMarqueur('weaponGroup', 'munitionDeSiege', s, cat)) return 'artillerie';
   return s;
 }
 
 /** Libellé JOUEUR de la munition attendue par une arme à distance (hint d'achat/chargement quand le
  *  carquois du tireur ET le coffre du poste sont vides) : la munition REPRÉSENTATIVE de l'ARME
- *  (`defaultAmmo`, résolu par id) si connue, sinon celle de la famille générique (`ammoFamily`) —
+ *  (`defaultAmmo`, résolu par id) si connue, sinon celle de son Groupe (`GroupeDArme.nomDesMunitions`), sinon celle de la famille générique (`ammoFamily`) —
  *  `armes-de-siege` seul ne discrimine pas pierrier/canon/baliste/mortier (MDG 12 l.410-424), d'où le
  *  besoin du `defaultAmmo` par arme. Affichage FR pur (aide de saisie), jamais un id de logique. */
 export function ammoFamilyLabel(
@@ -2743,13 +2741,12 @@ export function ammoFamilyLabel(
     const label = resolveTrapping(defaultAmmo)?.label;
     if (label) return dataLabel(label);
   }
+  const groupe = entreeDe('weaponGroups', subType, cat);
+  if (groupe?.kind === 'weapon' && groupe.nomDesMunitions) return dataLabel(groupe.nomDesMunitions);
   let cle: MsgKey;
   switch (ammoFamily(subType, cat)) {
     case 'artillerie': cle = 'ammo.artillerie'; break;
     case 'poudre-ingenierie': cle = 'ammo.poudreIngenierie'; break;
-    case 'arc': cle = 'ammo.arc'; break;
-    case 'arbalete': cle = 'ammo.arbalete'; break;
-    case 'fronde': cle = 'ammo.fronde'; break;
     default: cle = 'ammo.generic';
   }
   // eslint-disable-next-line murs/marques -- #6853 : minteur de `NomDeDonnee` — le libellé de la famille de munition.

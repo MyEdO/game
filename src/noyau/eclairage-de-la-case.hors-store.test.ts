@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { attackEnv, defenseEnv, maybeOpenDefense, openAttackCascade, previewDefense, resolveAttack } from './combatFlow';
+import { attackEnv, maybeOpenDefense, openAttackCascade, previewDefense, resolveAttack } from './combatFlow';
+import { defenseEnv } from './defense';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { jetsEnVue } from './index';

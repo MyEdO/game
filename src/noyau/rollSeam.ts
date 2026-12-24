@@ -650,6 +650,7 @@ export interface LigneDuGroupe {
   modificateurs?: SujetContextualise['modificateurs'];
   contexte?: ContexteDeTest;
   menace?: MenaceId;
+  enDefense?: true;
   monde?: SujetContextualise['monde'];
   vsGroups?: SujetContextualise['vsGroups'];
   vsStatus?: SujetContextualise['vsStatus'];
@@ -711,7 +712,7 @@ export function candidatsDuTest(
     const surLeDR = surLeDRDe(actor);
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsStatus: ligne.vsStatus, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, enDefense: ligne.enDefense, vsGroups: ligne.vsGroups, vsStatus: ligne.vsStatus, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -1367,6 +1368,8 @@ interface MonoBase {
   contexte?: ContexteDeTest;
   /** Le Domaine du Sort lancé ou focalisé (`CascadeStepCore.domaine`). */
   domaine?: string;
+  /** Le Test défend son porteur (`CascadeStepCore.enDefense`). CRB 036 l.175 */
+  enDefense?: true;
   /** Le DR exigé du Test (`CascadeStepCore.requireSL`). */
   requireSL?: number;
   /** Le cadre du Test (`RollParticipant.cadreDuTest`). */
@@ -1493,6 +1496,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     ...(menace ? { menace } : {}),
     ...(contexte ? { contexte } : {}),
     ...(spec.domaine ? { domaine: spec.domaine } : {}),
+    ...(spec.enDefense ? { enDefense: true } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),
     ...(spec.extendedDrTarget != null ? { extendedDrTarget: spec.extendedDrTarget } : {}),
@@ -1694,7 +1698,9 @@ export type GardeImposee = (get: Get, etape: unknown, jets: readonly [{ roll: nu
 export const plusHaut = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 => (b.roll > a.roll ? 1 : 0);
 
 /** Le dé naturel le plus bas, le premier à égalité. CRB 086 l.304 */
-export const plusBas = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 => (b.roll < a.roll ? 1 : 0);
+export function plusBas(_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 {
+  return b.roll < a.roll ? 1 : 0;
+}
 
 /**
  * CONSTRUCTEUR de l'étape de GARDE (#6002) : l'étape à table ou à dé nu `etape` est DOUBLÉE. Ses deux jets sont tirés AU

@@ -5,7 +5,7 @@ import { areGrappling, setGrapple, clearGrapple, grappleTierMod, grappleEnvMod, 
 import { combineMods } from './combat';
 import { applyOps } from './ops';
 import { reglesDEmpoignade } from '../data/schemas/catalogue/documentsDeCombat';
-import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { verser, type Combatant, type ModLine, type ModificateursDuTest } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
@@ -18,9 +18,10 @@ import { issueDeMarge } from './issueDeTest';
 //           qui a l'Avantage le plus IMPORTANT. »
 
 const source = { book: 'livre-de-base', page: 163 };
+const DU_CRB = { book: 'core-rulebook-5e', page: 167 };
 /** Les rangées de tiers, la procédure d'Empoignade, l'État qu'elle pose et les plafonds des circonstances que la
  *  suite lit, déclarés. LDB 14 l.95, l.159-169 */
-const cat = catalogueDeTest({
+const LIVRE: LivreDeTest = {
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
     { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
@@ -34,6 +35,7 @@ const cat = catalogueDeTest({
       { id: 'avantage-le-plus-faible', label: 'Cible au plus faible Avantage', valeur: 25, famille: 'circonstance' },
       { id: 'avantage-le-plus-fort', label: 'Cible au plus fort Avantage', valeur: 15, famille: 'circonstance' },
     ],
+    variants: [{ when: { coeur: '5e' }, source: DU_CRB, rangees: [] }],
   }],
   'grapple.json': {
     id: 'grapple', type: 'grapple', label: 'Empoignade', source,
@@ -43,9 +45,16 @@ const cat = catalogueDeTest({
       empetrer: [{ op: 'condition', id: { id: 'empetre' }, value: 1 }],
       liberer: [{ op: 'removeCondition', id: { id: 'empetre' }, value: 1, valuePerSL: { every: 1, amount: 1 } }],
     },
+    variants: [{ when: { coeur: '5e' }, source: DU_CRB, win: {
+      degats: [{ op: 'wounds', amount: { bonusOf: 'force' }, perSL: { every: 1, amount: 1 }, ignoreTB: false, ignoreAP: true }],
+      empetrer: [{ op: 'condition', id: { id: 'empetre' }, value: 1, valuePerSL: { every: 1, amount: 1, apresLePremier: true } }],
+      liberer: [{ op: 'removeCondition', id: { id: 'empetre' }, value: 1, valuePerSL: { every: 1, amount: 1, apresLePremier: true } }],
+    } }],
   },
   'etats.json': [{ id: 'empetre', type: 'etats', label: 'Empêtré', marqueCouleur: '#7a6a40', source: { book: 'livre-de-base', page: 168 } }],
-});
+};
+const cat = catalogueDeTest(LIVRE);
+const cat5e = catalogueDeTest({ ...LIVRE, coeur: '5e' });
 const EMPOIGNADE = reglesDEmpoignade(cat);
 
 const C = (id: string, p?: Partial<Combatant>): Combatant => (blessuresSurLeProfil({
@@ -157,6 +166,27 @@ describe('Empoignade — option Dégâts en DONNÉE (`win.degats` déclaré) : B
     const da = armoured.wounds.current; applyOps(armoured, EMPOIGNADE.win.degats, { auteurId: actor.id, idNeuf: idsDeTest, catalogue: cat, caster: actor, issue: issueDeMarge(3) });
     expect(dn - naked.wounds.current).toBe(da - armoured.wounds.current); // PA ignorés → même perte
     expect(da - armoured.wounds.current).toBe(5);
+  });
+});
+
+describe('Empoignade sous chaque cœur (LDB 14 l.165-169 ; CRB 036 l.223-229)', () => {
+  it.each([['4e', cat, [1, 1, 1], [1, 2, 4]], ['5e', cat5e, [1, 1, 3], [1, 1, 3]]] as const)('au cœur %s, les *Empêtré* posés et retirés à +0, +1 et +3 DR', (_coeur, catalogue, poses, retires) => {
+    const { win } = reglesDEmpoignade(catalogue);
+    const empetres = (c: Combatant): number => c.conditions.find((x) => x.id === 'empetre')?.value ?? 0;
+    const jouer = (ops: typeof win.empetrer, marge: number, avant: number): number => {
+      const cible = C('cible', { conditions: avant ? [{ id: 'empetre', value: avant }] : [] });
+      applyOps(cible, ops, { auteurId: 'lutteur', idNeuf: idsDeTest, catalogue, caster: C('lutteur'), issue: issueDeMarge(marge) });
+      return Math.abs(empetres(cible) - avant);
+    };
+    expect([0, 1, 3].map((marge) => jouer(win.empetrer, marge, 0))).toEqual(poses);
+    expect([0, 1, 3].map((marge) => jouer(win.liberer, marge, 6))).toEqual(retires);
+  });
+
+  it('au cœur 5e, un tiers ne reçoit rien contre un combattant en lutte', () => {
+    const [tiers, faible, fort] = [C('tiers'), C('faible'), C('fort', { advantage: elanFixe(3) })];
+    setGrapple(faible, fort);
+    expect(grappleTierMod(tiers, faible, fort, cat)).not.toBeNull();
+    expect(grappleTierMod(tiers, faible, fort, cat5e)).toBeNull();
   });
 });
 

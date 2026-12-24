@@ -6271,9 +6271,6 @@ export const fr = {
   // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.110-123, MDG 12 l.410-424).
   'ammo.artillerie': 'Boulet et poudre',
   'ammo.poudreIngenierie': 'Balles et poudre',
-  'ammo.arc': 'Flèches',
-  'ammo.arbalete': 'Carreaux',
-  'ammo.fronde': 'Billes',
   'ammo.generic': 'munitions',
 
   // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 57 l.11/13). Le

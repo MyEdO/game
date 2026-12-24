@@ -48,6 +48,10 @@ const CAT = catalogueDeTest({
     availability: null, qualities: [], price: null, source: SOURCE, unarmed: true,
     damage: { plusBF: true, flat: 0 },
   }],
+  'weaponGroups.json': [
+    { id: 'deux-mains', type: 'weaponGroups', label: 'Deux-mains', icon: 'objet/arme', kind: 'weapon', combat: 'melee', deuxMains: true, source: SOURCE },
+    { id: 'machine-de-guerre', type: 'weaponGroups', label: 'Machine de guerre', icon: 'objet/canon', kind: 'weapon', combat: 'distance', meleeParLaForce: true, source: SOURCE },
+  ],
   'qualities.json': [
     {
       id: 'leger', type: 'qualities', label: 'Léger', polarite: 'atout', subType: 'objet',

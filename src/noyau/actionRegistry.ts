@@ -30,6 +30,7 @@ import type {
   IdDAttaque,
   IdDeCombattant,
   IdDeCompetence,
+  IdDeCompetenceDeDefense,
   IdDeCondition,
   IdDeManoeuvre,
   IdDEntiteDeScene,
@@ -43,6 +44,10 @@ import type {
   IdDUsage,
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
+import { cleDeLaMeilleureDefense, competencesDeDefense } from './defense';
+import { refKey } from '../engine/careerSlots';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { entityPickables } from './combatEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
@@ -641,6 +646,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     const sp = crewPosteOf(ctx.active.id, ctx.battle.combatants);
     return sp ? [sp] : [];
   },
+  /** Les Compétences dont l'actif peut se défendre (`competencesDeDefense`). LDB 13 l.108-110 ; CRB 034 l.43-45 */
+  'competences-de-defense': (ctx) => competencesDeDefense(ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   'cibles-soin': (ctx) => {
     const s = { ...ctx.state, battle: ctx.battle, catalogue: catalogueDuSelecteur(ctx) };
     return campAuContact(ctx.scene, ctx.battle, ctx.active).filter((c) => estUneOuverture(ouvertureDuSoin(s, ctx.active, c)));
@@ -852,6 +859,12 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const { skillId } = c as { skillId: IdDeCompetence };
     return { porteurId: skillId, args: { skillId }, label: entreeDe('skills', skillId, cat)?.label };
   }),
+  /** Une Compétence dont l'actif se défend (`prendreLaDefensive`), par sa clé. */
+  'competences-de-defense': declarerPorteur(['competenceDeDefense'], (c, cat) => {
+    const ref = c as RefDesignee;
+    const cle = refKey(ref.id, ref.spec);
+    return { porteurId: cle, args: { competenceDeDefense: cle }, label: refLabel('skills', ref, undefined, cat) };
+  }),
   /** Une manœuvre sur soi (`manoeuvrerSurSoi`). */
   'manoeuvres-sur-soi': porteurDeManoeuvreSurSoi,
   'manoeuvres-sur-soi-gratuites': porteurDeManoeuvreSurSoi,
@@ -920,6 +933,7 @@ export interface ContexteDOffre {
   /** Le PORTEUR du Sort à dissiper (`dissiperLeSort`). */
   casterId?: IdDeCombattant;
   skillId?: IdDeCompetence;
+  competenceDeDefense?: IdDeCompetenceDeDefense;
   itemUid?: IdDObjet;
   usage?: IdDUsage;
   loadoutId?: IdDePanoplie;
@@ -1009,7 +1023,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   basculerLeModeDeTouche: { args: [{ entree: (def) => def.modeDeTouche }] },
   basculerLaPosture: { args: [{ entree: (def) => def.stance }] },
   aspergerDEau: { args: [{ cle: 'targetId', defaut: (ctx) => waterSprayCandidates(ctx.active, campAuContact(ctx.scene, ctx.battle, ctx.active), catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
-  prendreLaDefensive: {},
+  prendreLaDefensive: { args: [{ cle: 'competenceDeDefense', defaut: (ctx) => cleDeLaMeilleureDefense(ctx.active, catalogueDuSelecteur(ctx)), omissible: true }] },
   prendreLActionDePlus: {},
   rompreLEngagement: {},
   quitterLeCombat: {},

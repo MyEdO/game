@@ -568,6 +568,15 @@ export function probabiliteDeReussite(
   return reussis / 100;
 }
 
+/** Le DR moyen des cent jets contre `cible`, chacun modulé (`issueModulee`) : ce que vaut un Test opposé, que le DR décide.
+ *  LDB 12 l.160 ; CRB 024 l.50-63 */
+export function drMoyen(cible: Cible, modulation: ModulationDuJet, cat: Catalogue): number {
+  const policy = getTestPolicy(cat);
+  let somme = 0;
+  for (let r = 1; r <= 100; r++) somme += issueModulee(r, cible, modulation, undefined, policy, cat).sl;
+  return somme / 100;
+}
+
 /** La `Cible` que mesure `t`, ses modificateurs de DR au total `dr`. */
 const cibleMesureeAu = (t: CibleMesuree, dr: number, reussite?: number): Cible => fabriquerCible({
   valeur: t.target - (t.clamped ?? 0), dr, reussite, combat: t.combat === true, sources: t.sources ?? [], ...(t.plafondDR !== undefined ? { plafondDR: t.plafondDR } : {}),

@@ -108,6 +108,7 @@
     "label": "Deux-mains",
     "icon": "objet/arme",
     "kind": "weapon",
+    "deuxMains": true,
     "combat": "melee",
     "rendu": {
       "id": "arme-blanche"
@@ -256,6 +257,7 @@
     "label": "Arbalète",
     "icon": "objet/arbalete",
     "kind": "weapon",
+    "nomDesMunitions": "Carreaux",
     "combat": "distance",
     "rendu": {
       "id": "arbalete"
@@ -290,6 +292,7 @@
     "label": "Arc",
     "icon": "action/tirer",
     "kind": "weapon",
+    "nomDesMunitions": "Flèches",
     "combat": "distance",
     "rendu": {
       "id": "arc"
@@ -306,6 +309,7 @@
     "label": "Entraves",
     "icon": "nautique/cordage",
     "kind": "weapon",
+    "sansMunition": true,
     "combat": "distance",
     "rendu": {
       "id": "entraves"
@@ -337,6 +341,7 @@
     "label": "Explosifs",
     "icon": "feu/explosif",
     "kind": "weapon",
+    "explosive": true,
     "combat": "distance",
     "rendu": {
       "id": "explosifs"
@@ -377,6 +382,7 @@
     "label": "Fronde",
     "icon": "action/tirer",
     "kind": "weapon",
+    "nomDesMunitions": "Billes",
     "combat": "distance",
     "rendu": {
       "id": "fronde"
@@ -1300,6 +1306,7 @@
     "label": "Munitions de siège",
     "icon": "objet/munition",
     "kind": "weapon",
+    "munitionDeSiege": true,
     "source": {
       "book": "aux-armes",
       "page": 124,
@@ -1312,6 +1319,7 @@
     "label": "Machine de guerre",
     "icon": "objet/canon",
     "kind": "weapon",
+    "meleeParLaForce": true,
     "combat": "distance",
     "source": {
       "book": "archives-de-l-empire-2",

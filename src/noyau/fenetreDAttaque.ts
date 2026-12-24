@@ -11,17 +11,17 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { attackModesFor } from '../engine/combatFeatures/dispatch';
-import { FLOWS, parryWeaponOf, refusDAnnulerLAttaque } from './rollFlowSpecs';
+import { FLOWS, refusDAnnulerLAttaque } from './rollFlowSpecs';
 import { composeRollLabel, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
-import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
+import { echelleDe } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
-  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, tourbillonOffert, defenseEnv, refusDeLApercu,
+  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, tourbillonOffert, refusDeLApercu,
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
-import { bouclierDuBinomeEnJeu } from './combat/surnombre';
+import { contexteEnMelee, defenseAuTir } from './defense';
 import { avantageDiffere, coupDApresLElan } from './combat/advantagePool';
 import type { FaitApplique } from '../engine/faits';
 import {
@@ -38,7 +38,6 @@ import type { RollBreakdown } from '../engine/combat';
 import type { CibleMesuree } from '../engine/tests';
 import {
   crowdMod,
-  bestRangedDefense,
   locationLabel,
   peutRetenirSesCoups,
   attackTestOf,
@@ -203,15 +202,9 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
  *  comprises), `sub` la Compétence qu'une feinte lui impose ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 */
 export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): ReturnType<typeof previewDefense> | undefined {
   const cat = catalogueDu(s);
-  const auTir = arme.type === 'distance'
-    ? bestRangedDefense(objetDuNarratif(s.campaignNarratif, cat), attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
-      true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
-    : undefined;
-  if (arme.type === 'distance' ? !auTir : isInanimate(cible)) return undefined;
-  return previewDefense(cible, {
-    ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(sub && { sub }),
-    defenseEnv: defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat)),
-  }, cat);
+  if (arme.type !== 'distance') return isInanimate(cible) ? undefined : previewDefense(cible, { ...contexteEnMelee(s, cible, attaquant, arme), ...(sub && { sub }) }, cat);
+  const { meilleure, lignes } = defenseAuTir(s, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat));
+  return meilleure && previewDefense(cible, { mode: meilleure.mode, parryWeapon: meilleure.parryWeapon, vsWeapon: arme, defenseEnv: lignes }, cat);
 }
 
 /** La fenêtre d'attaque ouverte (`pendingAttack`), `null` sans attaque en attente. PUR. */

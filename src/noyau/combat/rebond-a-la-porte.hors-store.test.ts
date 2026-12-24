@@ -13,7 +13,8 @@
  */
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { BattleState } from '../etat';
 import { applyCast } from '../combatFlow';
 import { evaluateMissile, type CastResult } from '../../engine/magic';
@@ -213,5 +214,23 @@ describe('LDB 85 l.302 / LDB 10 l.1026 — « infligeant de nouveau les MÊMES D
       return c2.wounds.current;
     };
     expect(jouer(true), 'la touche cuite par la fenêtre ne contamine pas le maillon').toBe(jouer(false));
+  });
+});
+
+describe.each(['4e', '5e'] as const)('la cible du rebond, cœur %s (LDB 47 l.340 ; CRB 070 l.467)', (coeur) => {
+  it('la plus proche de la précédente, de tout camp ; à distance égale, la première dans l’ordre du combat', () => {
+    const premier = (ordre: readonly string[]): string => {
+      const catalogue = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc();
+      banc = ouvrirLeBanc({ catalogue });
+      const mage = mk('heros', 'mage', { pos: { x: 0, y: 0 } });
+      const c1 = mourant('c1', 5);
+      const voisins = { loin: mk('ennemi', 'loin', { pos: { x: 7, y: 0 } }), allie: mk('heros', 'allie', { pos: { x: 4, y: 0 } }), ennemi: mk('ennemi', 'ennemi', { pos: { x: 6, y: 0 } }) };
+      setBattle([mage, c1, ...ordre.map((id) => voisins[id as keyof typeof voisins])]);
+      const sort = entreeDe('spells', 'attaques-en-chaine', catalogue)!;
+      applyCast(banc.getState, banc.setState, mage, [c1], sort, evaluateMissile(mage, c1, sort, cr(4), undefined, undefined, catalogue), true);
+      draineCascade(banc.getState);
+      return rebonds()[0];
+    };
+    expect([premier(['loin', 'allie', 'ennemi']), premier(['loin', 'ennemi', 'allie'])]).toEqual(['allie', 'ennemi']);
   });
 });

@@ -214,7 +214,7 @@ describe('Sur la défensive (+20 en défense, LDB Combat l.118)', () => {
     // le défenseur passe de DR 0 (cible 40) à DR 2 (cible 60) sur le même dé, et dépasse l'attaquant.
     const atk = mk(50);
     const open = mk(40); // Parade = CC 40
-    const guard = mk(40, { defensiveStance: true }); // +20 → 60
+    const guard = mk(40, { defensiveStance: { id: 'corps-a-corps' } }); // +20 → 60
     expect(resolveMelee(atk, open, atk.weapons[0], rngOf(40), { defense: 'parade' }).hit).toBe(true);
     expect(resolveMelee(atk, guard, atk.weapons[0], rngOf(40), { defense: 'parade' }).hit).toBe(false);
   });

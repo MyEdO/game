@@ -427,7 +427,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   /** Caractéristique de résolution ALTERNATIVE du Test d'attaque, à la place de CC (mêlée)/CT (distance)
    *  par défaut (ADE II 8 l.233 : « Toutes les machines de guerre... utilisent... Projectiles [Machine
    *  de guerre], à l'exception du bélier, qui utilise Force »). DÉRIVÉ (jamais un id en dur) de la SEULE arme
-   *  de mêlée du Groupe `machine-de-guerre` (`warMachineResolveChar`, engine/items.ts) — absent = résolution
+   *  de mêlée d'un Groupe `meleeParLaForce` (`warMachineResolveChar`, engine/items.ts) — absent = résolution
    *  normale par `kind` (`combatValue`). Runtime-only : aucun champ JSON correspondant (schéma figé). */
   resolveChar?: CharKey;
   /** Machine de guerre ADE II tirée en Équipe INCOMPLÈTE (ch.08 l.233) — 3ᵉ courbe de sous-effectif,
@@ -2204,8 +2204,8 @@ export interface Combatant {
   /** Ripostes jouées ce Round, plafonnées par `ContreSurDefense.plafond` (LDB 10 l.1037). Purgé au
    *  franchissement de Round. */
   ripostesThisRound?: number;
-  /** « Sur la défensive » : +20 à tous les Tests de défense jusqu'au début du prochain tour (LDB Combat l.118). */
-  defensiveStance?: boolean;
+  /** La Compétence choisie « Sur la défensive » (`ligneDeLaPosture`). LDB 13 l.108-110 ; CRB 034 l.43-45 */
+  defensiveStance?: RefDesignee;
   /** Maniement de deux armes (LDB 10 l.767-773) : pénalité à TOUTES ses défenses jusqu'au début de son
    *  prochain Tour, lue sur la capacité du talent (`CombatFeature.dualStrikeDefense`). */
   dualStrikeDefensePenalty?: number;
@@ -2336,10 +2336,10 @@ export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesE
   | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'intrigue' | 'oppose' | 'mendicite' | 'reparation' | 'tourbillonADeuxArmes' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
- *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
+ *  `characteristic`, ou jeton « tout Test »), Caractéristique, contexte et Trait Psychologique résisté (`psych`). `horsAventure` : Test joué entre deux
  *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `sort` : le sort dont c'est
  *  le Test de lancement. */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string; sort?: string;
+export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; psych?: string; horsAventure?: true; activite?: string; sort?: string;
   /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé. CRB 115 l.58 */
   elanEngage?: number }
 

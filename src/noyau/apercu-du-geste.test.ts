@@ -8,7 +8,8 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { previewAttack, withAttackerAt, difficultyOf } from './combatFlow';
+import { previewAttack, difficultyOf } from './combatFlow';
+import { withAttackerAt } from './defense';
 import { difficultyShownText } from './difficultyText';
 import { apercuDuGeste, apercuDuPreview } from './targetingModes';
 import { hoverTargeting } from './targeting';

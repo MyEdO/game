@@ -24,6 +24,7 @@ import {
   chargeLArme,
   isOffHandEligible,
   isShieldTrapping,
+  opposeSansMainSecondaire,
   reachRankOf,
   profilDArmeDuGabarit,
   encumbrancePenalties,
@@ -100,16 +101,16 @@ export const tenableEnMainSecondaire = (it: ItemInstance): boolean => isOffHandE
 export const nomDeGroupe = (id: string): string => weaponGroups.find((g) => g.id === id)?.label ?? id;
 
 /** Ce que le catalogue dit d'un objet : libellé, catégorie, Groupe, Encombrement, et pour une arme ses Dégâts, ses
- *  mains, son allonge ou sa portée et si c'est un Bouclier (LDB 62 l.33-35), pour une armure ses PA et les zones qu'elle
+ *  mains, son allonge ou sa portée, si c'est un Bouclier (LDB 62 l.33-35) et si son Groupe oppose sans malus de main secondaire (LDB 62 l.151), pour une armure ses PA et les zones qu'elle
  *  couvre, et ses qualités. Son prix se lit au marchand (`prixDAchat`). */
-export interface ArticleDuCatalogue { label: string; categorie?: string; groupe?: string; enc: number; degats?: string; mains?: number; allonge?: string; portee?: number; bouclier?: true; pa?: number; zones?: string; qualites: Qualite[] }
+export interface ArticleDuCatalogue { label: string; categorie?: string; groupe?: string; enc: number; degats?: string; mains?: number; allonge?: string; portee?: number; bouclier?: true; opposeSansMainSecondaire?: true; pa?: number; zones?: string; qualites: Qualite[] }
 export function articleDuCatalogue(id: string): ArticleDuCatalogue {
   const t = findTrappingById(id);
   return {
     label: t?.label ?? id, ...(t ? { categorie: t.categorie } : {}), ...(t?.subType ? { groupe: t.subType.id } : {}), enc: Number(t?.enc ?? 0),
     ...(t?.damage ? { degats: damageString(t.damage) } : {}),
     ...(t?.hands ? { mains: Number(t.hands) } : {}), ...(t?.reach ? { allonge: String(t.reach) } : {}), ...(typeof t?.range === 'number' ? { portee: t.range } : {}),
-    ...(isShieldTrapping(id) ? { bouclier: true as const } : {}), ...(t?.pa ? { pa: Number(t.pa) } : {}), ...(t?.loc ? { zones: String(t.loc) } : {}),
+    ...(isShieldTrapping(id) ? { bouclier: true as const } : {}), ...(opposeSansMainSecondaire(t?.subType?.id) ? { opposeSansMainSecondaire: true as const } : {}), ...(t?.pa ? { pa: Number(t.pa) } : {}), ...(t?.loc ? { zones: String(t.loc) } : {}),
     qualites: qualitesDites((t?.qualities ?? []) as { id: string; value?: number }[]),
   };
 }

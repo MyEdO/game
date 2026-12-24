@@ -265,7 +265,7 @@ describe('#3058 — la charge du héros en Auto-combat sur un porteur de Frappe 
     passerEnManuel();
     reglerLaPartie('combat-sur-la-defensive', true);
     try {
-      g().prendreLaDefensive(); // une Action hors attaque : aucune frappe pilotée ne devance la suite (LDB 13 l.118)
+      g().prendreLaDefensive(); // une Action hors attaque : aucune frappe pilotée ne devance la suite (LDB 13 l.108-110)
     } finally { retablirLaPartie('combat-sur-la-defensive'); }
     remettreLAutoCombat();
     ouvrirUneFenetreNeutre('h');

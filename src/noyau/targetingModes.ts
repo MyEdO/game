@@ -117,7 +117,7 @@ import {
 import {
   selectedAttackOption,
   freeAttackTargetOk,
-  auContactEligible,
+  refusAuContact,
   refusDEmpoignade,
   etapeDeManoeuvre,
   testDeLAttaquant,
@@ -513,7 +513,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   if (option.targeting === 'zone') // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
     return { kind: 'ok', line: 'dashed', title: option.label, ...testDeLaManoeuvre(active, option, cat), base: 0, mod: 0, dmg: null };
   if (option.targeting === 'aucontact') // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps, pas une frappe
-    return auContactEligible(active, target)
+    return !refusAuContact(active, target, cat)
       ? { kind: 'ok', line: 'dashed', title: 'Au contact', skill: 'Corps à corps', base: 0, mod: 0, dmg: null }
       : { kind: 'none' };
   if (option.targeting === 'grapple') // Empoignade (LDB 14 l.161) : Test opposé de Force, pas une frappe ; par la gratuite du Tentacule qui tient la cible (LDB 85 l.405)

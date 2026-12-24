@@ -5,6 +5,7 @@ import {
   panoplie, partir, provisionsEnVente, provisionsPortees, recrue, utiliserUneProvision, voieDe,
   ARMES_DE_LA_FORGE, ECHELLE_DES_PRIX, MUNITIONS, PROFILS, type Coeur, type Heros, type PartieDuRoguelite,
 } from './index';
+import { article } from './boutiques';
 import { partieNeuve } from './salles.testkit';
 import {
   articleDuCatalogue,
@@ -44,6 +45,11 @@ describe('la sélection de la forge', () => {
     }
     const disponibilites = new Set(Object.values(ARMES_DE_LA_FORGE).flat().map((id) => DISPONIBILITE.get(id)));
     expect([...disponibilites].sort()).toEqual([...OUVERTES[3]].sort());
+  });
+
+  it('une arme à une main dont le Groupe oppose sans malus de main secondaire s’y tient, une autre non (LDB 62 l.151)', () => {
+    const tenue = (id: string) => article(id).tenue;
+    expect([tenue('main-gauche'), tenue('filet-leste'), tenue('arme-simple')]).toEqual(['secondaire', 'main', 'main']);
   });
 
   it('chaque palier ouvre une Disponibilité de plus de la sélection, dans les Groupes du héros', () => {

@@ -54,6 +54,7 @@ import { preemptShooterIds } from './targeting';
 import { BENCHED, chansonsDuChanteur, choixDePaieOuverts } from './shipCrew';
 import { creaturesADepecer, entityPickables } from './combatEffects';
 import { activeCombatant } from './combatFlow';
+import { competencesDeDefense } from './defense';
 import { garnituresDe } from './emplacementsRapides';
 import { fenetreDAttaque, lieuxVisables, LOCALISATIONS_A_L_ECRAN } from './fenetreDAttaque';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -254,6 +255,8 @@ export type IdDeCompetenceOuDeTalent = string;
 /** Une Compétence ou une Caractéristique qu'un porteur d'avancement peut s'entraîner à acquérir (`entrainementOptions`), par sa
  *  clé (`cleDEntrainement`). */
 export type IdDEntrainement = string;
+/** Une Compétence dont l'actif se défend « Sur la défensive » (`competencesDeDefense`), par sa clé (`refKey`). */
+export type IdDeCompetenceDeDefense = string;
 /** La clé d'un Talent à apprendre hors carrière et de sa spécialisation (`cleDuTalentAApprendre`). LDB 23 l.68 */
 export type IdDeTalentAApprendre = string;
 /** Un travail sur un objet porté : le réparer, ou l'ajuster à son porteur, par sa clé (`cleDuTravail`, `engine/repair.ts`).
@@ -754,6 +757,17 @@ export const DESIGNATIONS = {
   IdDeTraitNaval: { mot: 'id de trait naval', ...designationDeCollection('navalTraits') },
   IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(herosDeLInterlude(s))]), nom: (s) => parLabel([...lesCombattants(s), ...herosDeLInterlude(s)]) },
   IdDeCompetence: { mot: 'id de Compétence', ...designationDeCollection('skills') },
+  IdDeCompetenceDeDefense: {
+    mot: 'clé de Compétence de défense',
+    lire: (s) => {
+      const actif = s.battle && activeCombatant(s.battle);
+      return s.battle && actif ? competencesDeDefense(s.battle, actif, catalogueDu(s)).map((r) => refKey(r.id, r.spec)) : [];
+    },
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return (cle) => refLabel('skills', parseRefKey(cle), undefined, cat);
+    },
+  },
   IdDeManoeuvre: { mot: 'id de Manœuvre', ...designationDeCollection('maneuvers') },
   IdDeGarniture: { mot: 'id de garniture', lire: (s) => ids(lesGarnitures(s)), nom: (s) => parLabel(lesGarnitures(s)) },
   IdDAttaque: { mot: 'id d’attaque', lire: (s) => ids(lesAttaques(s)), nom: (s) => parLabel(lesAttaques(s)) },

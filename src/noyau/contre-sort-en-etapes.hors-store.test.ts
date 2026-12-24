@@ -154,6 +154,16 @@ describe('#6586 — Contre-sort en étapes : le cas canonique', () => {
     expect(derniereEntree()).toMatchObject({ kind: 'sort', actorId: 'ilyanwe', targetId: 'chamane' });
   });
 
+  it('la posture défensive tenue sur Langue (Magick) compte à la rangée, une autre Compétence non (LDB 13 l.108-110 ; LDB 46 l.156)', () => {
+    const cible = (defensiveStance?: Combatant['defensiveStance']): number => {
+      ouvrir({ ...lanceur('ilyanwe', 'heros', 40, 10), ...(defensiveStance ? { defensiveStance } : {}) }, { roll: 50, target: 50, sl: 0 });
+      declarer('solo');
+      return bandeDuContreSort().participants![0].target!;
+    };
+    const [sans, esquive, langue] = [cible(), cible({ id: 'esquive' }), cible({ id: 'langue', spec: 'magick' })];
+    expect([esquive - sans, langue - sans]).toEqual([0, 20]);
+  });
+
   it('« Contrer seul » qui échoue : l’incantation prend le DR du Test opposé', () => {
     ouvrir(lanceur('ilyanwe', 'heros', 10, 1), { roll: 10, target: 60, sl: 5 });
     declarer('solo');

@@ -101,15 +101,11 @@ import {
   clearApproachMoves,
   overcastReset,
   surincantationDuMoteur,
-  defenseEnv,
   previewAttack,
   previewCast,
-  ligneDeDefense,
   attaqueGratuite,
 } from './combatFlow';
-import {
-  bestDefenseMode,
-} from './combatManeuvers';
+import { bestDefenseMode, defenseEnv, ligneDeDefense } from './defense';
 import { bus, EVT } from './bus';
 import { campSpend, rendreLAttaqueAchetee } from './combat/advantagePool';
 import { vientDeFace } from './planDeNavire';
@@ -283,7 +279,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Pick<Jeu, '
     // Mode et arme de parade viennent du jet du DÉFENSEUR (figés dans son détail), les lignes de contexte de la
     // défense de la résolution (`defenseEnv`) — jamais un défaut forgé.
     // LDB 18 l.30 ; AA 07 l.59
-    const mode = dd.mode ?? bestDefenseMode(target, cat);
+    const mode = dd.mode ?? bestDefenseMode(target, cat, { parryWeapon: r.parryWeapon, vsWeapon: weapon, defenseEnv: p.defenseEnv });
     // La substitution sociale vient du jet de défense figé. LDB 09 l.207, l.287
     const sub = dd.substituteSkillId ? { base: dd.base, label: dd.label, skillId: dd.substituteSkillId } : undefined;
     const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
@@ -1128,7 +1124,7 @@ export const FLOWS = paresseux({
     malus: (s, p, actor) => {
       const cat = catalogueDu(s);
       return actor && malusDeLaLigneDeCombat(ligneDeDefense(actor, {
-        mode: p.mode, parryWeapon: parryWeaponOf(actor, p, cat), vsWeapon: p.weapon, defenseEnv: p.defenseEnv, socialBase: defenseSubOf(actor, p, cat)?.base,
+        mode: p.mode, parryWeapon: parryWeaponOf(actor, p, cat), vsWeapon: p.weapon, defenseEnv: p.defenseEnv, sub: defenseSubOf(actor, p, cat),
       }, cat), cat);
     },
     rolled: (p) => !!p.result,
@@ -1345,22 +1341,22 @@ export const FLOWS = paresseux({
       if (!actor || !pcCast || !pco) return null;
       const castT = castTestOf(pcCast, catalogueDu(s)); // l'incantation figée = l'« attaquant » de l'opposition
       const jet: JetDeTest = { porteur: actor.id, teste: pco.test, enDefense: true, ...contexteDuJet(pco) };
-      const oppVal = testValue(actor, pco.test, undefined, catalogueDu(s));
+      const cible = cibleDe(part.ligne);
       // LDB 09 l.17 ; LDB 12 l.160.
       const oppBase = skillBaseValue(actor, sujetEmploye(actor, pco.test, catalogueDu(s)), catalogueDu(s));
       if (forced?.decidee) {
         // L'issue décidée d'office tranche l'opposition : la cible résiste, ou non. LDB 10 l.1016-1020 ; CRB 021 l.514
-        const oppose = deciderLeTest(jet, cibleDuTest(oppVal), forced.decidee, oppBase);
+        const oppose = deciderLeTest(jet, cible, forced.decidee, oppBase);
         return { result: { oppose, resisted: oppose.success, margin: Math.max(0, castT.sl - oppose.sl) } };
       }
       if (forced) {
         // Résilience « Je ne faillirai pas ! » : la cible force sa réussite → résiste (l'emporte).
         const cur = part.result;
         const roll = cur ? cur.oppose.roll : 1; // 01 = jet propre garanti (LDB 17 l.68)
-        const oppose = forcedTR(jet, roll, cibleDuTest(oppVal), { plancher: Math.max(cur?.oppose.sl ?? 1, castT.sl + 1, 1) }, oppBase);
+        const oppose = forcedTR(jet, roll, cible, { plancher: Math.max(cur?.oppose.sl ?? 1, castT.sl + 1, 1) }, oppBase);
         return { result: { oppose, resisted: true, margin: Math.max(0, castT.sl - oppose.sl) } };
       }
-      const oppose = { ...rollTest(jet, oppVal, 'intermediaire', battleRng()), base: oppBase };
+      const oppose = jeterLeTest(jet, cible, battleRng(), oppBase, undefined, catalogueDu(s));
       const o = resolveOpposed(castT, oppose);
       return { result: { oppose, resisted: o.winner !== 'attaquant', margin: Math.max(0, castT.sl - oppose.sl) } };
     },

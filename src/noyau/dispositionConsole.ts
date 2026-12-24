@@ -38,12 +38,13 @@ export function poserDansBarre(c: Combatant, rang: RangRapide, entree: EntreeBar
   };
 }
 
-/** Les préfixes de clé d'un sort, d'un modèle d'objet, d'un modèle de parchemin, d'une Compétence, d'une attaque de
+/** Les préfixes de clé d'un sort, d'un modèle d'objet, d'un modèle de parchemin, d'une Compétence, d'une Compétence de défense, d'une attaque de
  *  trait et d'une manœuvre sur soi (`EntreeBarre.cle`). */
 export const CLE_DE_SORT = 'sort-';
 export const CLE_D_OBJET = 'q-objet-';
 export const CLE_DE_PARCHEMIN = 'q-parchemin-';
 export const CLE_DE_COMPETENCE = 'avantage-';
+export const CLE_DE_DEFENSE = 'defense-';
 export const CLE_D_ATTAQUE = 'attaque-';
 export const CLE_DE_MANOEUVRE = 'soi-';
 

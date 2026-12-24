@@ -6,7 +6,8 @@
 import { etapeDuGenre } from './cargaison.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { COND } from '../engine/conditions';
@@ -16,7 +17,9 @@ import { nomEnVue } from './visionDuGroupe';
 let banc: Banc;
 const g = () => banc.getState();
 const refus = () => g().refus?.raison;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+/** Le livre du banc, le Corps à corps au contact offert (`combat-longueur-arme`). LDB 62 l.176 */
+const CATALOGUE = catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles: { 'combat-longueur-arme': true } });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 const langue = { id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 20 };
 const lance: Weapon = { label: 'Pertuisane', type: 'melee', reach: 'Longue', damage: { plusBF: true, flat: 5 }, qualities: [] };

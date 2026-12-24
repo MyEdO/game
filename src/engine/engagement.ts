@@ -37,7 +37,7 @@ export function armePlusLongue(longue: Weapon | null | undefined, courte: Weapon
   return a !== null && b !== null && a > b;
 }
 
-/** L'arme est-elle plus longue que Courte ? Lu par l'éligibilité de l'action (`auContactEligible`) et la transformation
+/** L'arme est-elle plus longue que Courte ? Lu par l'éligibilité de l'action (`refusAuContact`) et la transformation
  *  du profil d'arme (`effectiveWeapon`) ; faux pour un rang `null`. LDB 62 l.176 */
 export function longerThanShort(weapon: Weapon | null | undefined): boolean {
   const r = meleeReachRank(weapon ?? undefined);

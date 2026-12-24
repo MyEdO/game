@@ -505,7 +505,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   TerrainDef: ['bordDuMonde', 'coqueDeNavire'],
   TraitData: ['difficulte', 'grantSpecGroups', 'provenanceDeLaValeur', 'specsOpen'],
   TrappingData: ['container', 'service'],
-  WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege', 'uneMainMonte'],
+  WeaponGroupData: ['deuxMains', 'explosive', 'lancee', 'manieLesDefensives', 'meleeParLaForce', 'munitionDeSiege', 'opposeSansMainSecondaire', 'poudre', 'sansMunition', 'siege', 'uneMainMonte'],
 };
 
 /** Raison d'un zéro LU hors du type de l'entrée, mesurée par la jointure (lecture reliée au dataset sous
@@ -535,10 +535,15 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'TerrainDef.bordDuMonde': 'lu par clé dynamique : rôle de terrain (`ROLES_DES_TERRAINS`, `porteurDuRole` et `electifsDuCatalogue`, `src/noyau/monde/terrain/index.ts`)',
   'TerrainDef.coqueDeNavire': 'lu par clé dynamique : rôle de terrain (`ROLES_DES_TERRAINS`, `porteurDuRole` et `electifsDuCatalogue`, `src/noyau/monde/terrain/index.ts`)',
   'TrappingData.service':'lu par clé dynamique : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`)',
+  'WeaponGroupData.deuxMains': 'lu par clé dynamique : marqueur `deuxMains` (`porteLeMarqueur`, `weaponHands`, `src/engine/items.ts`)',
+  'WeaponGroupData.explosive': 'lu par clé dynamique : marqueur `explosive` (`porteLeMarqueur`, `armeAPoudre`, `src/engine/oups.ts`)',
   'WeaponGroupData.lancee': 'lu par clé dynamique : marqueur `lancee` (`porteLeMarqueur`, `groupeLance`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.manieLesDefensives': 'lu par clé dynamique : marqueur `manieLesDefensives` (`porteLeMarqueur`, `maniementRetenu`, `src/engine/weaponGroup.ts`)',
+  'WeaponGroupData.meleeParLaForce': 'lu par clé dynamique : marqueur `meleeParLaForce` (`porteLeMarqueur`, `warMachineResolveChar`, `src/engine/items.ts`)',
+  'WeaponGroupData.munitionDeSiege': 'lu par clé dynamique : marqueur `munitionDeSiege` (`porteLeMarqueur`, `ammoFamily`, `src/engine/items.ts`)',
   'WeaponGroupData.opposeSansMainSecondaire': 'lu par clé dynamique : marqueur `opposeSansMainSecondaire` (`porteLeMarqueur`, `opposeSansMainSecondaire`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.poudre': 'lu par clé dynamique : marqueur `poudre` (`porteLeMarqueur`, `groupeAPoudre`, `src/engine/weaponGroup.ts`)',
+  'WeaponGroupData.sansMunition': 'lu par clé dynamique : marqueur `sansMunition` (`porteLeMarqueur`, `ammoFamily`, `src/engine/items.ts`)',
   'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/schemas/catalogue/objets.ts`)',
   'WeaponGroupData.uneMainMonte': 'lu par clé dynamique : marqueur `uneMainMonte` (`porteLeMarqueur`, `weaponHands`, `src/engine/items.ts`)',
 };

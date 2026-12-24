@@ -237,12 +237,10 @@ describe('la table des modificateurs d’attaque en mêlée, au cœur 5e (CRB 03
 describe('les rangées en vigueur au cœur 5e (CRB 116 l.3-19)', () => {
   const enVigueur = (id: RegleChiffree) => rangeesEnVigueur(entreeDe('regles', id, CAT_5E)!, CAT_5E);
 
-  it('une fiche du LDB sans variante n’a aucune rangée, au moteur comme au Codex', () => {
-    expect(entreeDe('regles', 'sur-la-defensive', CAT_5E)?.variants).toBeUndefined();
-    expect(enVigueur('sur-la-defensive')).toEqual([]);
+  it('« Sur la défensive » compte +2 DR, au moteur comme au Codex (CRB 034 l.43)', () => {
+    expect(enVigueur('sur-la-defensive').map((r) => [r.id, r.echelle, r.mod])).toEqual([['sur-la-defensive', 'dr', 2]]);
     const fiche = codexLookupById('regles', 'sur-la-defensive', BIBLIOTHEQUE, CAT_5E);
-    expect(fiche?.id).toBe('sur-la-defensive');
-    expect(fiche!.sections ?? []).toEqual([]);
+    expect(fiche?.sections?.[0]?.rows).toEqual([{ t: 'kv', k: enVigueur('sur-la-defensive')[0].rangee.label, v: t('difficulty.montantDR', { mod: '+2' }) }]);
   });
 
   it('une fiche de supplément se lit au DR par l’Appendice I (CRB 116 l.17-19)', () => {

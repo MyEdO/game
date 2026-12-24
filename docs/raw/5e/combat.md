@@ -1090,6 +1090,10 @@ Le livre dit ce que fait celui qui **commence son Turn** en lutte (`CRB 036 l.22
 
 L'option de dégâts lit la localisation « using your Strength Test roll » (`CRB 036 l.227`) sans dire si ce jet s'inverse comme à l'étape 2 de l'attaque (`CRB 036 l.19`). Silence RAW, non tranché ici.
 
+### Silence RAW — le tiers qui frappe un combattant en lutte
+
+Le CRB ne donne aucun modificateur à qui attaque un combattant en lutte sans l'être lui-même : le +20 / +10 selon l'Avantage des lutteurs est une règle du 4e (fiche `4e/combat.md`), sans équivalent au Grappling (`CRB 036 l.223-229`). Au 5e, seuls comptent les effets d'*Entangled* (`CRB 042 l.75-89`).
+
 **Sources RAW** :
 - `CRB 036 l.221` — Melee (Brawling) traité comme tout Test de combat, plus l'option de lutte
 - `CRB 036 l.225` — **Grappling** : déclaration avant le jet ; victoire → lutte et *Entangled* ; début de Turn en lutte → Opposed Strength Test en Action

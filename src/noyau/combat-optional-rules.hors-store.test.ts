@@ -54,14 +54,14 @@ function setBattle(combatants: Combatant[]): BattleState {
   return battle;
 }
 
-// ── Règle 1 : « Sur la Défensive » (combat-sur-la-defensive, LDB 13 l.118) ──
-describe('combat-sur-la-defensive — Action « Sur la Défensive » (LDB 13 l.118)', () => {
-  it('défaut (true) : prendreLaDefensive pose defensiveStance et consomme l’Action', () => {
+// ── Règle 1 : « Sur la Défensive » (combat-sur-la-defensive, LDB 13 l.108-110) ──
+describe('combat-sur-la-defensive — Action « Sur la Défensive » (LDB 13 l.108-110)', () => {
+  it('défaut (true) : prendreLaDefensive tient la Compétence de la meilleure défense et consomme l’Action', () => {
     const h = hero({});
     setBattle([h, enemy({})]);
     banc.getState().prendreLaDefensive();
     const st = banc.getState().battle!;
-    expect(st.combatants.find((c) => c.id === 'h1')!.defensiveStance).toBe(true);
+    expect(st.combatants.find((c) => c.id === 'h1')!.defensiveStance).toEqual({ id: 'corps-a-corps' });
     expect(st.acted).toBe(true);
   });
 

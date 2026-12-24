@@ -7,6 +7,7 @@ import { garanti } from '../lib/garanti';
 import { isDoubleRoll } from './tests';
 import { Combatant, Weapon } from './types';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
+import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { groupeAPoudre } from './weaponGroup';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -62,7 +63,7 @@ export function isFumble(roll: number, success: boolean, fingersLost = 0): boole
 /** LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.178 ; AA 10 l.150, l.165 ; #4345 */
 export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
   const groupe = groupeDeLArme(w, cat);
-  return groupeAPoudre(groupe, cat) || groupe === 'explosifs' || resolveQualities(w, cat).some((r) => r.caps?.firearm);
+  return groupeAPoudre(groupe, cat) || (!!groupe && porteLeMarqueur('weaponGroup', 'explosive', groupe, cat)) || resolveQualities(w, cat).some((r) => r.caps?.firearm);
 }
 
 /** Ce qui cause l'Incident de Tir de l'arme selon ses qualités ; chaque tir l'emporte. ADE I 08 l.99 */

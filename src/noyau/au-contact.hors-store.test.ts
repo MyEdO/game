@@ -12,7 +12,7 @@ import { engage, setContact, areInContact } from '../engine/engagement';
 import type { Combatant, Weapon } from '../engine/types';
 import { emptyScene } from './monde/scene';
 import { firedWeapon } from './combatFlow';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks, refusAuContact } from './combatManeuvers';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 
@@ -71,6 +71,17 @@ describe('Au contact : l’option (LDB 62 l.176)', () => {
     banc.recomposer(catalogueAuContact(false));
     duel();
     expect(availableAttacks(banc.getState().scene, vif('h'), banc.getState().battle!, banc.getState().catalogue).some((o) => o.id === 'aucontact')).toBe(false);
+  });
+
+  it('règle OFF : le geste joué quand même est refusé en le disant, sans jet ni Action prise ; règle ON, il s’ouvre', () => {
+    for (const actif of [false, true]) {
+      banc.recomposer(catalogueAuContact(actif));
+      duel();
+      expect(refusAuContact(vif('h'), vif('e'), banc.getState().catalogue)?.motif).toBe(actif ? undefined : 'regleEteinte');
+      imposerLesD100(37);
+      banc.getState().ouvrirLAuContact('e');
+      expect([etape('auContact')?.actorId, banc.getState().battle!.acted]).toEqual([actif ? 'h' : undefined, false]);
+    }
   });
 });
 

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { attackEnv, defenseEnv, maybeOpenDefense, previewAttack, previewDefense, resolveAttack } from './combatFlow';
+import { attackEnv, maybeOpenDefense, previewAttack, previewDefense, resolveAttack } from './combatFlow';
+import { defenseEnv } from './defense';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { runFlow } from './combatEffects';
 import { lireLePorteur } from './soldeDuJet';

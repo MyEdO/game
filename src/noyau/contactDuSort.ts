@@ -43,14 +43,12 @@ import {
   armeDeLaParade,
   attackEnv,
   castExtraTargets,
-  defenseEnv,
   departagerLElan,
   ecrireLaMaladresse,
   effectiveSpellOf,
-  ligneDeDefense,
   testMaladroit,
 } from './combatFlow';
-import { bestDefenseMode } from './combatManeuvers';
+import { bestDefenseMode, contexteEnMelee, ligneDeDefense } from './defense';
 import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
@@ -130,17 +128,16 @@ function contactDu(get: Get, pc: PendingCast, lanceur: Combatant, cible: Combata
     ...etape(index, { actor: lanceur }, teste, opposed), montee, ...(sujet.contexte ? { contexte: sujet.contexte } : {}),
   });
   if (genre === 'simple') return duLanceur();
-  const mode = bestDefenseMode(cible, cat);
-  const parryWeapon = defaultParryWeapon(cible, cat);
-  const vsWeapon = arme ?? unarmedWeapon(undefined, cat);
-  const defense = designeGaranti(defenseTestOf(cible, mode, parryWeapon, undefined, cat), 'défense contre le contact');
-  const enDefense = ligneDeDefense(cible, { mode, parryWeapon, vsWeapon, defenseEnv: defenseEnv(get(), cible, lanceur, parryWeapon) }, cat);
+  const contre = contexteEnMelee(get(), cible, lanceur, arme ?? unarmedWeapon(undefined, cat));
+  const mode = bestDefenseMode(cible, cat, contre);
+  const defense = designeGaranti(defenseTestOf(cible, mode, contre.parryWeapon, undefined, cat), 'défense contre le contact');
+  const enDefense = ligneDeDefense(cible, { ...contre, mode }, cat);
   if (tenuParUnHumain(get(), lanceur.id) || !tenuParUnHumain(get(), cible.id)) return duLanceur({
-    aT: figerLeJet(cible, defense, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
+    aT: figerLeJet(cible, { ...defense, enDefense: true }, enDefense, cat), attackerId: cible.id, attackerName: nomDe(cible), test: defense, difficulty, defenderMustWin: true,
   });
   const aT = figerLeJet(lanceur, sujet, montee, cat);
   return (index) => ({
-    ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty }), montee: enDefense,
+    ...etape(index, { actor: cible }, defense, { aT, attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty }), enDefense: true, montee: enDefense,
   });
 }
 

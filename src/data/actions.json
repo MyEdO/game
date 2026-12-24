@@ -450,6 +450,7 @@
     "surface": "action",
     "gate": "action-libre-hors-frenesie-fantassin",
     "run": "prendreLaDefensive",
+    "candidates": "competences-de-defense",
     "coutAction": "action",
     "rule": {
       "id": "sur-la-defensive",

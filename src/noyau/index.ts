@@ -445,7 +445,7 @@ export {
   penaliteDeMainSecondaire,
   weaponSkillId,
 } from '../engine/combat';
-export { armeDefensiveAUneMain } from '../engine/weaponGroup';
+export { armeDefensiveAUneMain, opposeSansMainSecondaire } from '../engine/weaponGroup';
 export { zoneEnPose } from './targetingHolder';
 export { solDuTour, validTargets, type CheminVise, type SolDuTour, type ZoneVisee } from './targeting';
 export { freeActFirst } from './turnEconomy';

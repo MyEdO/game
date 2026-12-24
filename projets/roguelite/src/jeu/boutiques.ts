@@ -44,11 +44,11 @@ import {
 
 import {
   ARMES_DE_LA_FORGE,
+  ARMES_DE_MAIN_SECONDAIRE,
   ARMURES_DE_LA_FORGE,
   ECHELLE_DES_PRIX,
   GROUPE_DES_REMEDES,
   GROUPES_SANS_COMPETENCE,
-  MAIN_SECONDAIRE,
   MUNITIONS,
   REMEDES_DE_L_HOSPICE,
   VIVRES_DU_DEPART,
@@ -68,7 +68,7 @@ const prixAuHameau = (id: string): Money => prixDAchat(id, ECHELLE_DES_PRIX)!;
 /** Où se tient une arme : une main du set de mêlée, ou le set de tir (une arme à distance). */
 export type Tenue = 'main' | 'secondaire' | 'tir';
 const enMainSecondaire = (a: ArticleDuCatalogue, id: string): boolean =>
-  !!a.bouclier || MAIN_SECONDAIRE.armes.has(id) || (MAIN_SECONDAIRE.groupes.has(a.groupe ?? '') && (a.mains ?? 1) === 1);
+  !!a.bouclier || ARMES_DE_MAIN_SECONDAIRE.has(id) || (a.opposeSansMainSecondaire === true && (a.mains ?? 1) === 1);
 const tenueDe = (a: ArticleDuCatalogue, id: string): Tenue => (enMainSecondaire(a, id) ? 'secondaire' : a.categorie === 'distance' ? 'tir' : 'main');
 /** Un objet en vente : ce que le catalogue en dit, son prix au hameau (`prixAuHameau`), et où il se tient (arme). */
 export interface Article extends ArticleDuCatalogue { id: string; prix: Money; tenue: Tenue }

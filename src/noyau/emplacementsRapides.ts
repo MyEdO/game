@@ -8,10 +8,11 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
+import { parseRefKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
 import { ACTION_PORTEURS, offreArmee, offreDeId, offresDeLActif, type Offre } from './actionRegistry';
 import {
-  cleEntree, CLE_D_ATTAQUE, CLE_DE_COMPETENCE, CLE_DE_MANOEUVRE, CLE_DE_PARCHEMIN, CLE_DE_SORT, CLE_D_OBJET, modeleDeParchemin, parcheminDuModele, RANGS_RAPIDES,
+  cleEntree, CLE_D_ATTAQUE, CLE_DE_COMPETENCE, CLE_DE_DEFENSE, CLE_DE_MANOEUVRE, CLE_DE_PARCHEMIN, CLE_DE_SORT, CLE_D_OBJET, modeleDeParchemin, parcheminDuModele, RANGS_RAPIDES,
 } from './dispositionConsole';
 import type { IconId } from '../data/schemas/icons';
 import type { SelecteurDAction } from '../data/schemas/defs/actions';
@@ -74,6 +75,7 @@ const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
     possede: true,
   },
   'competences-avantage': { prefixe: CLE_DE_COMPETENCE, libelle: (id, _resolveTrapping, cat) => entreeDe('skills', id, cat)?.label, deLOffre: (o) => o.args.skillId, possede: false },
+  'competences-de-defense': { prefixe: CLE_DE_DEFENSE, libelle: (id, _resolveTrapping, cat) => refLabel('skills', parseRefKey(id), undefined, cat), deLOffre: (o) => o.args.competenceDeDefense, possede: false },
   'attaques-de-trait': { prefixe: CLE_D_ATTAQUE, libelle: () => undefined, deLOffre: (o) => o.args.attackId, possede: false },
   'manoeuvres-sur-soi': MANOEUVRE,
   'manoeuvres-sur-soi-gratuites': MANOEUVRE,
