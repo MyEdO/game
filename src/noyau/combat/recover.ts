@@ -12,7 +12,7 @@ import { designeGaranti } from '../ligneDeJet';
 import { issuesSelonLaTaille } from '../../engine/combat';
 import { isOutOfAction, projeterLesEtats, recoveredStacks, sourceDeLEtat, stacks } from '../../engine/conditions';
 import { issueDeMarge } from '../../engine/issueDeTest';
-import { appliquerLesOps, type GameOp } from '../../engine/ops';
+import { applyOps, type GameOp } from '../../engine/ops';
 import type { Applique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { PlayerText } from '../../i18n/playerText';
@@ -115,7 +115,7 @@ export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: stri
     ...(retires > 0 ? [{ op: 'removeCondition' as const, id: { id: etat }, value: retires }] : []),
     ...(!tentative.success && tentative.entangleOnFail ? [{ op: 'condition' as const, id: { id: etat }, value: 1 }] : []),
   ];
-  return ops.length ? appliquerLesOps(porteur, ops, {
+  return ops.length ? applyOps(porteur, ops, {
     idNeuf: forgerUnId, caster: porteur, auteurId: sourceDeLEtat(porteur, etat), catalogue, source: geste, now: get().gameTime,
     ...(tentative.success ? { issue: issueDeMarge(Math.max(0, tentative.netSL)) } : {}),
   }) : [];
@@ -128,7 +128,7 @@ function reunirLesDR(get: Get, porteur: Combatant, etat: string, step: CascadeSt
   const avant = porteur.conditions.find((x) => x.id === etat)?.drCumule ?? 0;
   const { total, done, echoue } = progresDeLEtape(step.result, avant, cible, catalogue);
   if (done) {
-    return appliquerLesOps(porteur, [{ op: 'removeCondition', id: { id: etat }, all: true }], {
+    return applyOps(porteur, [{ op: 'removeCondition', id: { id: etat }, all: true }], {
       idNeuf: forgerUnId, auteurId: null, catalogue, source: step.meta?.source, now: get().gameTime, issue: issueDeMarge(Math.max(0, step.result.sl)),
     });
   }

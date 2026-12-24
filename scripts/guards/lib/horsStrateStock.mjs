@@ -262,7 +262,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#water-exposure', ref: '.modifiers[].auto|{kind=woundsLost,op=>=,value}', occurrence: 1 },
   { fichier: 'src/data#water-exposure', ref: '.modifiers[].auto|{kind=woundsRemaining,op=<=,value}', occurrence: 1 },
   { fichier: 'src/data#weather', ref: '.conditions[]', occurrence: 1 },
-  { fichier: 'src/data#weather', ref: '.conditions[].resistanceTest', occurrence: 1 },
   { fichier: 'src/data#weather', ref: '.seasons[]', occurrence: 1 },
   { fichier: 'src/data#weather', ref: '.seasons[].entries[]', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.narratif', occurrence: 1 },

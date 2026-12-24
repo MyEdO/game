@@ -7,7 +7,6 @@ import { sousLeBanc } from './save.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { tickDurations } from '../../engine/conditions';
-import { makeRNG } from '../../engine/dice';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { damageArmour, emptyArmour, estUneVraieArme, itemFromTrappingById, lacherLArme, recomputeLoadout } from '../../engine/items';
 import { applyOps } from '../../engine/ops';
@@ -102,7 +101,7 @@ describe('lireSave — format courant', () => {
     expect(adverse.items ?? []).toEqual([]);
 
     applyOps(porteur, [{ op: 'grantTrait', trait: { id: 'armure', value: 2, matiere: 'peau' }, durationRounds: 1 }], { auteurId: null,
-      idNeuf: idsDeTest, rng: makeRNG(1), source: { kind: 'trait', id: 'metamorphose' },
+      idNeuf: idsDeTest, source: { kind: 'trait', id: 'metamorphose' },
     });
     expect(damageArmour(porteur, 'corps')).toMatchObject({ genre: 'objet', valeur: -1, issue: 'usee' });
     lacherLArme(adverse, arme);

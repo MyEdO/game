@@ -21,11 +21,18 @@ import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enj
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import type { CodexTarget } from './ruleRefs';
-import { traumaAvecConvalescence, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
+import {
+  opsDuPorteur,
+  traumaAvecConvalescence,
+  stampCriticalEscalation,
+  fireCritTriggers,
+  type SequelleNeuve,
+} from './trauma';
 import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from './flowCore';
 import type * as criticalsDef from '../data/schemas/defs/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
-import { type GameOp } from './ops';
+import { auPlus } from './formule';
+import { type Formula, type GameOp } from './ops';
 import { isStructure, isEngin, isInanimate } from './structures';
 import { isVehicle, type CoqueEnVoie } from './coque';
 import { tableDeLaCoque } from './shipBuild';
@@ -171,6 +178,11 @@ export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>
   aa: { severite: severiteParBlessure, perteHorsCoup: false, aZero: 'aTerreEtDecompte' },
   crb: { severite: severiteParBlessure, perteHorsCoup: true, aZero: 'critiquesSeules' },
 };
+
+/** Ce que `target` ajoute au jet du tableau du `jeu` : sa part de régime, et ce que ses effets aggravent (`severiteSubie`).
+ *  RM 48 l.183, l.381 */
+export const severiteDuPorteur = (jeu: JeuDeCritique, target: Combatant, overkill: number, cat: Catalogue): number =>
+  opsDuPorteur(target, 'severiteSubie', cat).reduce((n, o) => n + o.amount, REGIMES_DE_CRITIQUE[jeu].severite(target, overkill, cat));
 
 /** LDB 41 l.170 ; AA 06 l.556 */
 export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcessus()): JeuDeCritique {
@@ -410,13 +422,12 @@ export function resolveCritique(
   cat: Catalogue = catalogueDuProcessus(),
 ): CriticalResolved {
   const { overkill = 0, severite = 0, forcedRoll, modeDeTouche, entree } = options;
-  const regime = REGIMES_DE_CRITIQUE[jeu];
   const be = bonus(effectiveChar(target, 'endurance', cat));
   const table = critTableKeyFor(location);
   const rangees = critTableRows(jeu, table, cat);
   const nommee = modeDeTouche ? rangeeDuMode(jeu, table, modeDeTouche, cat) : entree && garanti(rangees.find((r) => r.id === entree), entree, 'rangée nommée du tableau des Critiques');
   const raw = nommee ? undefined : forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
-  const roll = nommee ? nommee.min : Math.max(1, (raw ?? 0) + regime.severite(target, overkill, cat) + severite);
+  const roll = nommee ? nommee.min : Math.max(1, (raw ?? 0) + severiteDuPorteur(jeu, target, overkill, cat) + severite);
   const entry = structuredClone(nommee || findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097
   const membreAleatoire = entry.membreAleatoire && brasPresents(target, cat).length ? entry.membreAleatoire : undefined;
   // Sans membre possible, la colonne des PB reste due. CRB 038 l.72+160
@@ -463,3 +474,27 @@ export function resolveCritique(
 }
 
 export { critTableKeyFor };
+
+/** Les ops d'une Blessure critique illusoire, sous le Sort de `rounds` Rounds qui la donne : elles ne durent pas plus que lui.
+ *  Ses États et ses membres perdus sont portés par l'effet du Sort et ne laissent pas de suite ; rien n'y blesse ni n'y rend
+ *  malade, et sans Hémorragique (`sauf`) aucune main n'est ensanglantée. RM 48 l.403-405 ; AA 07 l.117 */
+export function opsIllusoires(ops: readonly GameOp[], sauf: readonly { id: string }[], rounds: number | undefined): GameOp[] {
+  return ops.flatMap((o): GameOp[] => {
+    if (o.op === 'wounds' || o.op === 'contractDisease' || o.op === 'handGate') return [];
+    if (o.op === 'condition') {
+      if (sauf.some((e) => e.id === o.id.id)) return [];
+      const { id, value, valuePerSL, durationRounds } = o;
+      return [{ op: 'condition', id, ...(value === undefined ? {} : { value }), ...(valuePerSL ? { valuePerSL } : {}), ...dureeDuSort(durationRounds, rounds), carried: true, sansSuite: true }];
+    }
+    if (o.op === 'amputer') return [{ ...o, passagere: true }];
+    if (!('durationRounds' in o || 'durationHours' in o || 'durationMinutes' in o || 'durationDays' in o || 'durationWeeks' in o)) return [o];
+    const bornee: { [cle: string]: unknown; op: GameOp['op'] } = { ...o, ...dureeDuSort('durationRounds' in o ? o.durationRounds : undefined, rounds) };
+    for (const horloge of ['durationHours', 'durationMinutes', 'durationDays', 'durationWeeks']) delete bornee[horloge];
+    if (!('durationRounds' in o)) delete bornee.durationRounds;
+    return [bornee as GameOp];
+  });
+}
+
+/** Les Rounds `propres` d'une op, au plus ceux du Sort ; sans les siens, elle prend ceux de son contexte. RM 48 l.405 */
+const dureeDuSort = (propres: Formula | undefined, rounds: number | undefined): { durationRounds?: Formula } =>
+  propres === undefined ? {} : rounds === undefined ? { durationRounds: propres } : { durationRounds: auPlus(propres, rounds) };

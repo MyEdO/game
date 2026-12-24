@@ -24,7 +24,6 @@ import {
 import { ARG_TEMPLATE } from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
-import { desDuTest } from '../../../engine/dice.testkit';
 import { conditionIds } from '../../index';
 import { validateDataset } from '../validate';
 import type { Catalogue } from '../catalogue/catalogue';
@@ -114,7 +113,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(() => applyOps(
       blessuresSurLeProfil({ id: 'c', label: 'Cobaye', kind: 'heros', characteristics: {}, wounds: blessuresDeBase(5), advantage: elanFixe(0), conditions: [], movement: 4, weapons: [], armour: {}, skills: [], talents: [] }) as unknown as Combatant,
       [{ op: 'condition', id: { id: 'inconscient' }, perRound: true, durationHours: 1 }],
-      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest },
+      { auteurId: null, idNeuf: idsDeTest },
     ), 'le PARSE et l’APPLICATION disent le même refus').toThrow(messageRecurrenceHorloge('inconscient'));
   });
 

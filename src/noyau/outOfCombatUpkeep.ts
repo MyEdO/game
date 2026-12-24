@@ -257,7 +257,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
-        const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, instant);
+        const fin = endOfRound(c, forgerUnId, resolveTrapping, catalogue, instant);
         // CRB 042 l.73. Le Round compté depuis la pose peut faire échoir une perte périodique.
         if (!entretien.avecAgonie && subitDesDegats(c, effetsDEtatEnFinDeRound(c, catalogue))) entretien = { ...entretien, avecAgonie: true };
         direLEntretien(get, set, c, [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)]);
@@ -269,7 +269,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
         .filter((e) => avecAgonie || joueSansPeril(e, get().catalogue));
       for (const [position, { effet, stacks, condition }] of effets.entries()) {
         const avant = comptePorteursDeSuite(get());
-        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks, ...(condition ? { pertesDeFinDeRound: true } : {}) });
+        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, stacks, ...(condition ? { pertesDeFinDeRound: true } : {}) });
         direLEntretien(get, set, c, lignes);
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1) } }));
       }

@@ -16,7 +16,6 @@ import { texteRedige } from '../hote/journal.testkit';
 import { campDuJet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { applyOps } from '../engine/ops';
-import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { jouerPourLIA } from './cascade';
@@ -152,7 +151,7 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
 describe('Battement : le Test de son étape s’inverse sur un jeton de Corps à corps (LDB 10 l.103 ; LDB 12 l.42)', () => {
   const herosAuJeton = (skillId: string): Combatant => {
     const h = heros();
-    applyOps(h, [{ op: 'grantReverseToken', skill: { id: skillId } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Source' });
+    applyOps(h, [{ op: 'grantReverseToken', skill: { id: skillId } }], { auteurId: null, idNeuf: idsDeTest, label: 'Source' });
     return h;
   };
   /** Le Battement ouvert par le geste contre `e`, son dé 64 posé ; l'inversion offerte ? */

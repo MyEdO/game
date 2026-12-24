@@ -39,12 +39,12 @@ import {
   opSansObjet,
   type GameOp,
   type OpsCtx,
-  appliquerLesOps,
   demandesDeDes,
+  applyOps,
 } from '../../engine/ops';
 import { slBonus, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { memoParIdentite } from '../../lib/memoParIdentite';
-import { RNG_FERME, totalDuDe, type DiceSpec } from '../../engine/dice';
+import { totalDuDe, type DiceSpec } from '../../engine/dice';
 import {
   probabiliteDeReussite,
   cibleDuJetDeCombat,
@@ -287,10 +287,10 @@ export function cloneSousLesOps(
   const clone = structuredClone(c);
   const des = new Map<string, number>();
   const ctx = { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, source, catalogue: cat, onTempsDeMaladie: () => {}, ...drs, des };
-  for (let demandes = demandesDeDes(ops, clone, { ...ctx, rng: RNG_FERME }); demandes.length; demandes = demandesDeDes(ops, clone, { ...ctx, rng: RNG_FERME }).filter((d) => !des.has(d.cle))) {
+  for (let demandes = demandesDeDes(ops, clone, { ...ctx }); demandes.length; demandes = demandesDeDes(ops, clone, { ...ctx }).filter((d) => !des.has(d.cle))) {
     for (const { cle, spec } of demandes) des.set(cle, totalDuDe(spec, naturel(spec)));
   }
-  appliquerLesOps(clone, [...ops], ctx);
+  applyOps(clone, [...ops], ctx);
   return clone;
 }
 
@@ -358,7 +358,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return entreeDe('etats', op.id.id, cat)?.aiThreat ?? 1;
     case 'testMod':
       return op.amount < 0 ? Math.abs(op.amount) / 10 : 0;
-    case 'blessureCritique':
+    case 'blessureCritique': case 'fracturer':
       return 4;
     case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
@@ -371,9 +371,9 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return Math.abs(finite(formulaExpectation(op.amount, caster, cat, subject), 0));
     case 'gainResource':
       return 3 * Math.abs(op.amount);
-    // INVOCATION — un démon « hors de contrôle » (allyOfCaster=false) ne vaut rien pour le lanceur.
+    // INVOCATION — un démon « hors de contrôle » (camp autre que le sien) ne vaut rien pour le lanceur.
     case 'summon':
-      return op.allyOfCaster === false ? 0 : summonValue(op, caster, ctx, cat);
+      return (op.camp ?? 'lanceur') !== 'lanceur' ? 0 : summonValue(op, caster, ctx, cat);
     // FORME DE COMBAT alternative (lycanthrope — op `transform`) : bénéfice = amélioration RÉELLE d'EV
     // d'attaque de la forme (charMod, delta du clone transformé) × horizon + ~2 par Trait hybride accordé
     // (attaque/Peur/armure). Le coût de 2 Actions est absorbé (buff PERSISTANT sur tout le combat) ; le gate

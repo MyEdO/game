@@ -11,7 +11,7 @@
  * dont un Trait naval la donne (`requiresTrait`) : `stationOuverte`, `src/engine/shipCritical.ts`.
  */
 import { document } from '../grammaire/document';
-import { passifsDe } from '../grammaire/mecanique';
+import { passifsDe, refuserLesDes } from '../grammaire/mecanique';
 import { ref } from '../grammaire/ref';
 import { deckCoverSchema } from '../grammaire/valeurs';
 
@@ -38,7 +38,7 @@ const doc = document(
     codex: { keys: ['stations'] },
     edit: { dataset: 'stations' },
   },
-  { exiges: ['desc'] },
+  { exiges: ['desc'], affinerEntree: (entree) => entree.superRefine((v, ctx) => refuserLesDes((v as { passive?: unknown[] }).passive, ctx, 'passive')) },
 );
 
 export const schema = doc.schema;

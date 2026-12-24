@@ -10,7 +10,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { makeRNG } from '../engine/dice';
 import type { ConditionInstance, Combatant } from '../engine/types';
 import type { GameOp } from '../engine/ops';
 import { projeterLesEtats } from '../engine/conditions';
@@ -99,7 +98,7 @@ const vaisseau = (over: Partial<CampaignVessel> = {}): CampaignVessel => ({ uid:
 const pion = (id: string, over: Partial<ConditionInstance> = {}): ConditionInstance => ({ id, value: 1, ...over });
 /** Pose un État par l'op d'auteur, sur la coque visée par le jeu. */
 const poser = (id: string, op: object = {}) =>
-  appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'condition', id: { id }, value: 1, ...op } as GameOp] }, { idNeuf: get().forgerUnId, rng: makeRNG(1), auteurId: null, now: get().gameTime });
+  appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'condition', id: { id }, value: 1, ...op } as GameOp] }, { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime });
 const ids = (c: Pick<CampaignVessel, 'conditions'> | undefined) => (c?.conditions ?? []).map((e) => e.id);
 const appareiller = () => set({ travelPlan: planEnMer(get, MER.id, lieuDeTest('A'), lieuDeTest('B'), MER)! });
 const coque = (): Combatant => garanti(get().travelPlan?.vehicle, 'trajet', 'coque du trajet');

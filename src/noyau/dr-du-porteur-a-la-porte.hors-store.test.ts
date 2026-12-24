@@ -162,7 +162,7 @@ describe('chaque jet d’un coup, au 4e', () => {
       engager(a, d);
       const acteur = g().battle!.combatants[0];
       const ops = g().catalogue['sea-shanties.json'].find((s: { id: string }) => s.id === 'jacques-bret-a-rencontre-notre-acier')!.crewOps as GameOp[];
-      if (!nu) applyOps(acteur, ops, { rng: deFixe(1), idNeuf: idsDeTest, auteurId: null });
+      if (!nu) applyOps(acteur, ops, { idNeuf: idsDeTest, auteurId: null });
       return resolveMelee(acteur, d, unarmedWeapon(), deFixe(de), { defense: 'aucune' }).attackerDetail!.sl;
     };
     expect([23, 78].map((de) => chanson(false, de) - chanson(true, de))).toEqual([1, 0]);
@@ -191,7 +191,7 @@ it.each([23, 78])('le Tonifiant de lucidité compte à l’Incantation, Intellig
   const dr = (bu: boolean) => {
     const mage = combattantDeTest({ id: 'M', label: 'M', kind: 'heros', characteristics: { intelligence: 40 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] });
     banc.setState({ party: [mage] });
-    if (bu) applyOps(g().party[0], ops, { rng: deFixe(1), idNeuf: idsDeTest, auteurId: null });
+    if (bu) applyOps(g().party[0], ops, { idNeuf: idsDeTest, auteurId: null });
     return resolveCasting(g().party[0], entreeDe('spells', 'flechette', cat)!, deFixe(de), 'intermediaire', 0, {}, undefined, {}, undefined, cat).sl;
   };
   expect(dr(true) - dr(false)).toBe(1);

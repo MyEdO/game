@@ -14,7 +14,6 @@ const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocatio
 import type { Combatant } from './types';
 import { applyOps, type GameOp } from './ops';
 import { idsDeTest } from './idsDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
@@ -72,7 +71,7 @@ describe('persistence — carryOverState', () => {
   });
   it('purge les effets bornés à la rencontre et ceux comptés en Turns, et garde l’effet d’un sort à durée en Rounds (LDB 10 l.364 ; CRB 021 l.63 ; CRB 021 l.199)', () => {
     const c = baseCombatant({ activeEffects: [] });
-    const poser = (ops: GameOp[], defaultDurationRounds?: number) => applyOps(c, ops, { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, rng: desDuTest, defaultDurationRounds });
+    const poser = (ops: GameOp[], defaultDurationRounds?: number) => applyOps(c, ops, { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, defaultDurationRounds });
     poser([{ op: 'effetDurable', effet: 'distrait', durationRounds: 2, finDeRencontre: true }]);
     poser([{ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true }]);
     poser([{ op: 'ap', amount: 1, jusquALaFinDuProchainTour: true }]);
@@ -82,8 +81,8 @@ describe('persistence — carryOverState', () => {
   });
   it('dit la fin des effets que la fin de la rencontre retire (CRB 021 l.63 ; #6994)', () => {
     const c = baseCombatant({ activeEffects: [] });
-    applyOps(c, [{ op: 'ap', amount: 1, jusquALaFinDuProchainTour: true }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, rng: desDuTest, label: 'Garde' });
-    applyOps(c, [{ op: 'ap', amount: 2 }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, rng: desDuTest, label: 'Armure de sort', defaultDurationRounds: 3 });
+    applyOps(c, [{ op: 'ap', amount: 1, jusquALaFinDuProchainTour: true }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, label: 'Garde' });
+    applyOps(c, [{ op: 'ap', amount: 2 }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, label: 'Armure de sort', defaultDurationRounds: 3 });
     const a: Applique = [];
     carryOverState(c, a, cat);
     expect(a).toEqual([finDEffet(c, { label: 'Garde' })]);

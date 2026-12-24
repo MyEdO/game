@@ -12,15 +12,13 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 import { findTableEntry } from '../engine/tables';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
-import { makeRNG } from '../engine/dice';
-import { desDuTest } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { EntreeDuJournal } from '../engine/journal';
 
 // Stub `get` (hors combat), comme outOfCombatUpkeep — les États navals tickent par le pipeline data-driven.
 const GET = (() => ({ battle: undefined })) as never;
-const tick = (c: any) => fireConditionEffects(GET, c, 'onRoundEnd', { rng: makeRNG(1) });
+const tick = (c: any) => fireConditionEffects(GET, c, 'onRoundEnd', {});
 
 /** La Localisation que le d100 `de` tire sur le navire `vehicleId`, dans la table `table`. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
 const localisation = (vehicleId: string, de: number, table = 'navire') => {
@@ -49,7 +47,7 @@ describe('Modèle naval — chaîne complète rig → localisation → Critique 
     expect(crit.ops).toEqual([{ op: 'condition', id: { id: 'voie-d-eau' }, value: 4 }]);
 
     // 3) L'appelant applique l'effet (langue unique) → l'État NAVAL data-driven se pose sur le navire.
-    applyOps(ship, crit.ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(ship, crit.ops, { auteurId: null, idNeuf: idsDeTest });
     expect(stacks(ship, 'voie-d-eau')).toBe(4);
 
     // 4) Chaque Round (endOfRound commun), l'Indice grossit le cumul d'Inondation ; aux seuils relatifs à

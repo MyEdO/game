@@ -101,10 +101,19 @@ export function effectiveSkillCharKey(
   return caracteristiqueSubstituee(c.traits, ck, cat);
 }
 
+/** Le contexte où se juge la portée d'un État ou d'un effet sur le Test `sujet` de `c`, hors combat : lu par la valeur, ses
+ *  composantes et ce que le combat en retire (`testStatePenalty`). LDB 16 l.13, l.105 ; DSLF 060 l.49 */
+export const contexteDesEtats = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue): Omit<EtatTestCtx, 'skill'> =>
+  ({ ...porteeDuSujet(sujet), sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) });
+
+/** Le contexte où se jugent les modificateurs de la Caractéristique testée : celui des États, et si le Test est de déplacement. */
+const contexteDuNiveau = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue) =>
+  ({ ...contexteDesEtats(c, sujet, sense, cat), movement: isMovementSkill(sujet.skill?.id, cat) });
+
 /** Le niveau de `c` au `sujet` : sa valeur nue (`skillBaseValue`) et les modificateurs de Test de sa Caractéristique. */
-function niveauAuTest(c: Combatant, sujet: SujetDuJet, movement: boolean, cat: Catalogue): number {
+function niveauAuTest(c: Combatant, sujet: SujetDuJet, contexte: Parameters<typeof activeCharTestMod>[2], cat: Catalogue): number {
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
-  return skillBaseValue(c, sujet, cat) + passiveTestMod(c, ck, cat) + activeCharTestMod(c, ck, { movement });
+  return skillBaseValue(c, sujet, cat) + passiveTestMod(c, ck, cat) + activeCharTestMod(c, ck, contexte, cat);
 }
 
 /** La Compétence que `c` emploie à la place de celle, ou de la Caractéristique, du `sujet` (op passive `competenceALaPlace`) :
@@ -116,9 +125,9 @@ export function competenceEmployee(c: Combatant, sujet: SujetContextualise, cat:
     && passif.op.tests.some((x) => (x.psych === undefined || x.psych.id === psych) && (x.skill ? !!skill && refCouvre(x.skill, skill) : !skill && x.characteristic === characteristic))
     ? [{ skill: passif.op.skill, passif }] : []));
   if (!offertes.length) return undefined;
-  const movement = isMovementSkill(skill?.id, cat);
-  const meilleure = maxBy(offertes, (o) => niveauAuTest(c, { skill: o.skill }, movement, cat));
-  return meilleure && ((skill && !tientEnPropre(c, skill, cat)) || meilleure.value > niveauAuTest(c, sujet, movement, cat)) ? meilleure.item : undefined;
+  const contexte = contexteDuNiveau(c, sujet, undefined, cat);
+  const meilleure = maxBy(offertes, (o) => niveauAuTest(c, { skill: o.skill }, contexte, cat));
+  return meilleure && ((skill && !tientEnPropre(c, skill, cat)) || meilleure.value > niveauAuTest(c, sujet, contexte, cat)) ? meilleure.item : undefined;
 }
 
 /** Ce que `c` teste vraiment au `sujet` : la Compétence qu'il emploie à sa place (`competenceEmployee`), sinon lui-même. */
@@ -145,8 +154,9 @@ export function testValue(
   // plusieurs avec des avances différentes — sinon (spec absent) la première instance de l'id suffit.
   const skill = ref?.id;
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
-  const niveau = niveauAuTest(c, sujetEmploye(c, sujet, cat), isMovementSkill(skill, cat), cat);
-  const states = testStatePenalty(c, skill, { ...porteeDuSujet(sujet), sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) }, cat);
+  const contexte = contexteDuNiveau(c, sujet, sense, cat);
+  const niveau = niveauAuTest(c, sujetEmploye(c, sujet, cat), contexte, cat);
+  const states = testStatePenalty(c, skill, contexte, cat);
   const traumaSkill = traumaSkillPenalty(c, skill, sense, cat); // LDB 18 l.200-202, l.259, l.277
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure). Les mods de Test char-qualifiés
@@ -198,9 +208,9 @@ export const cleDuTeste = (teste: TestDesigne): string => (teste.skill ? refKey(
 export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { characteristic: cle } : { skill: parseRefKey(cle) });
 
 /** Ce que les États et les effets lisent d'un Test, hors de ce qui le teste : la maladie et le Trait auxquels il résiste,
- *  son contexte, le Domaine d'une incantation, et l'autre partie. LDB 16 l.13 ; LDB 09 l.126 ; HEPG 16 l.42 */
-type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine'>;
-export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, psychGroups, domaine }: PorteeDuSujet): PorteeDuSujet => ({ disease, contexte, psych, vsGroups, psychGroups, domaine });
+ *  son contexte, le Domaine d'une incantation, la menace qu'il écarte, et l'autre partie. LDB 16 l.13 ; LDB 09 l.126 ; HEPG 16 l.42 */
+type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
+export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, psychGroups, domaine, menace }: PorteeDuSujet): PorteeDuSujet => ({ disease, contexte, psych, vsGroups, psychGroups, domaine, menace });
 
 export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'menace' | 'vsStatus'> & Pick<ConditionCtx, 'monde'>;
 
@@ -233,7 +243,8 @@ export function testValueParts(
   const employee = competenceEmployee(c, sujet, cat);
   const ck = effectiveSkillCharKey(c, employee ?? sujet, undefined, cat);
   const out: ModLine[] = [];
-  out.push(...testStatePenaltyParts(c, skill, { ...porteeDuSujet(sujet), sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) }, cat)); // LDB 16 l.13, l.105
+  const contexte = contexteDuNiveau(c, sujet, sense, cat);
+  out.push(...testStatePenaltyParts(c, skill, contexte, cat)); // LDB 16 l.13, l.105
   if (employee) out.push({
     ...passivePartLine(employee.passif, skillBaseValue(c, { skill: employee.skill }, cat) - skillBaseValue(c, sujet, cat), cat),
     label: t('sk.aLaPlace', { competence: refLabel('skills', employee.skill, undefined, cat) }),
@@ -241,7 +252,7 @@ export function testValueParts(
   for (const m of traumaSkillPenaltyParts(c, skill, sense, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveSkillParts(c, ref, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
   for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
-  out.push(...activeCharTestModParts(c, ck, { movement: isMovementSkill(skill, cat) }));
+  out.push(...activeCharTestModParts(c, ck, contexte, cat));
   // Outil manquant (LDB 09 l.168) : c'est la DONNÉE de la Compétence qui déclare l'outil requis
   // (`SkillData.tool` — `capability`/`withoutMod`, sans libellé d'affichage), donc le renvoi Codex est
   // la fiche de la Compétence elle-même, qui porte la règle.
@@ -288,7 +299,7 @@ export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue =
  *  intrinsèques + Encombrement/Traumatisme, SANS la pénalité d'État (réappliquée en version combat par
  *  l'appelant). Utilisée par les Tests de RÉCUPÉRATION d'États (Empoisonné… : −10 d'État compté une fois). */
 export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, { ...porteeDuSujet(sujet), sense, characteristic: sujet.characteristic }, cat);
+  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, contexteDesEtats(c, sujet, sense, cat), cat);
 }
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —
@@ -591,11 +602,12 @@ export function testValueSplit(
 }
 
 /** Le Soutien de chacun de ceux dont l'aura soutient `meneur` sur `sujet` (op `assistance` de ses `passifsProjetes`), le plus fort
- *  de ses auras, celui de tout aidant sans `bonus`. ADE3 71 l.11 ; VDM 13 l.493 */
-function assistances(meneur: Combatant, { skill }: SujetDuJet): Map<string, number> {
+ *  de ses auras, celui de tout aidant sans `bonus` ; des seuls `employes` hors du jeu (`horsJeu`) au besoin. ADE3 71 l.11 ;
+ *  VDM 13 l.493 ; ADE3 11 l.21 */
+function assistances(meneur: Combatant, { skill }: SujetDuJet, employes = false): Map<string, number> {
   const out = new Map<string, number>();
-  for (const { op, de } of meneur.passifsProjetes ?? []) {
-    if (!skill || de === undefined || op.op !== 'assistance' || !op.tests.some((t) => refCouvre(t.skill, skill))) continue;
+  for (const { op, de, horsJeu } of meneur.passifsProjetes ?? []) {
+    if (!skill || de === undefined || (employes && !horsJeu) || op.op !== 'assistance' || !op.tests.some((t) => refCouvre(t.skill, skill))) continue;
     out.set(de, Math.max(out.get(de) ?? 0, op.bonus ?? assistBonus(1, 1)));
   }
   return out;
@@ -603,6 +615,9 @@ function assistances(meneur: Combatant, { skill }: SujetDuJet): Map<string, numb
 
 /** Les ids de ceux dont l'aura soutient `meneur` sur `sujet` (`assistances`), chacun une fois. ADE3 71 l.11 */
 export const assistantsDe = (meneur: Combatant, sujet: SujetDuJet): string[] => [...assistances(meneur, sujet).keys()];
+
+/** Les ids de ceux d'entre eux que le jeu ne porte pas : les employés de son Entreprise. ADE3 11 l.21 */
+export const employesQuiAssistent = (meneur: Combatant, sujet: SujetDuJet): string[] => [...assistances(meneur, sujet, true).keys()];
 
 /** L'aura d'`aidant` soutient-elle `meneur` sur `sujet` (`assistantsDe`) ? Il soutient alors sans Augmentation
  *  (`aidantsEligibles`), sans être adjacent (`adjacentAuMeneur`), et quelle que soit sa valeur (`candidatsDuGroupe`).
@@ -630,16 +645,17 @@ export function aidantsEligibles(
 }
 
 /** Le Soutien que les aidants `aidants` (ids, dans l'ordre du groupe) donnent à `leader` sur `sujet` : la source de la
- *  rangée `aide` de `soutien` quand elle est en vigueur, que tous donnent ensemble ; sinon le bonus des premiers sous le
- *  plafond (`ids.length === count`), chacun le sien (`assistances`). LDB 12 l.198 ; CRB 024 l.144-146 ; VDM 13 l.493 */
+ *  rangée `aide` de `soutien` quand elle est en vigueur, que tous donnent ensemble ; sinon le bonus des plus forts sous
+ *  le plafond (`ids.length === count`), chacun le sien (`assistances`). LDB 12 l.198 ; CRB 024 l.144-146 ; VDM 13 l.493 */
 export function soutienDe(leader: Combatant, sujet: SujetDuJet, aidants: readonly string[], cat: Catalogue = catalogueDuProcessus()): SupportDetail {
   const aide = ligneDeRegle('soutien', 'aide', undefined, cat);
   if (aide && !('sens' in aide)) throw new Error('Règle « soutien » : la rangée « aide » en vigueur n’est pas une source d’Avantage.');
   if (aide) return { count: aidants.length, bonus: 0, ids: [...aidants], ...(aidants.length ? { avantage: [aide] as const } : {}) };
   const un = assistBonus(1, 1);
-  const ids = aidants.slice(0, assistBonus(aidants.length, bonusDe(leader, effectiveSkillCharKey(leader, sujetEmploye(leader, sujet, cat), undefined, cat), undefined, cat)) / un);
   const siens = assistances(leader, sujet);
-  return { count: ids.length, bonus: ids.reduce((n, id) => n + (siens.get(id) ?? un), 0), ids };
+  const bonusDeLAidant = (id: string) => siens.get(id) ?? un;
+  const ids = [...aidants].sort((a, b) => bonusDeLAidant(b) - bonusDeLAidant(a)).slice(0, assistBonus(aidants.length, bonusDe(leader, effectiveSkillCharKey(leader, sujetEmploye(leader, sujet, cat), undefined, cat), undefined, cat)) / un);
+  return { count: ids.length, bonus: ids.reduce((n, id) => n + bonusDeLAidant(id), 0), ids };
 }
 
 /** Le cran d'un Soutien, l'indice de la ligne qu'il monte : le nombre d'aidants qui comptent, un seul pour une aide
@@ -647,7 +663,8 @@ export function soutienDe(leader: Combatant, sujet: SujetDuJet, aidants: readonl
 export const cranDuSoutien = (support: SupportDetail): number => (support.avantage ? 1 : support.count);
 
 /** Qui peut aider, et à quelles conditions, dans un Test de groupe : `soutiens` du jeteur sur sa voie (défaut : les
- *  membres et, sans `eligible`, ceux dont l'aura l'assiste, `assistantsDe`), `eligible` juge un aidant pour un jeteur sur
+ *  membres et, sans `eligible`, ceux dont l'aura l'assiste, `assistantsDe` ; les employés de son Entreprise l'assistent
+ *  toujours, `employesQuiAssistent`), `eligible` juge un aidant pour un jeteur sur
  *  sa voie (LDB 12 l.196) ; `sansSoutien` : LDB 12 l.197. `extraMod` entre dans la valeur de chaque membre. */
 export interface OptionsDuGroupe {
   soutiens?: (jeteur: Combatant, sujet: SujetDuJet) => readonly Combatant[];
