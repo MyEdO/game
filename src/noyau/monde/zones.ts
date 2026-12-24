@@ -8,7 +8,7 @@
  * (apparition — exempte d'onCross).
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import type { VortexDeclare } from '../../engine/spellRange';
+import type { ChuteDeclaree, VortexDeclare } from '../../engine/spellRange';
 import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
 import type { LancerDuSort } from '../pendings';
 import { footprintChebyshev, footprintN, occupiesTile, type Corps } from './footprint';
@@ -37,7 +37,7 @@ import { sourceDuLot } from '../../engine/faits';
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
    *  de la zone la ou `label` est de l'AFFICHAGE (#598). Absent = zone creee au RUNTIME (op `zone`
-   *  d'un sort), sauf un vortex, que ses etapes designent : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
+   *  d'un sort), sauf un vortex et une chute, que leurs etapes designent : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
   id?: string;
   label: string;
   tiles: Pt[];
@@ -83,7 +83,23 @@ export interface BattleZone {
   rendu?: { id: string };
   /** Ce qui déplace la zone et ce qu'elle fait à ce qu'elle balaie. VDM 02 l.70-97 */
   vortex?: VortexDeZone;
+  /** Ce qui la fait tomber et ce qu'elle fait alors à ce qu'elle couvre. LDB 48 l.137 ; VDM 07 l.285 */
+  chute?: ChuteDeZone;
 }
+
+/** Une zone qui attend : son centre et son rayon en cases, le Round à la fin duquel elle tombe, la chute que son op déclare et le
+ *  lancer qui touche ceux qu'elle couvre. LDB 48 l.137 ; VDM 07 l.285 */
+export interface ChuteDeZone {
+  centre: Pt;
+  rayon: number;
+  auRound: number;
+  declaree: ChuteDeclaree;
+  lancer: LancerDuSort;
+}
+
+/** L'identité dissipable des Sorts dont une des `zones` porte le lancer. LDB 46 l.160 */
+export const sortsDesZones = (zones: readonly BattleZone[] | undefined): NonNullable<LancerDuSort['sourceSpell']>[] =>
+  (zones ?? []).flatMap((z) => (z.vortex ?? z.chute)?.lancer.sourceSpell ?? []);
 
 /** Un vortex posé : son centre et son rayon en cases, le Round de son dernier déplacement, le mouvement que son op déclare et le
  *  lancer qui touche ce qu'il balaie ; `touches` : ceux que son dernier déplacement a touchés, absent tant qu'il n'en a fait
@@ -100,7 +116,7 @@ export interface VortexDeZone {
 }
 
 /** La case à `n` pas de `depart` vers `cap`, à son étage. */
-const aPasVers = (depart: Pt, cap: Dir8, n: number): Pt => ({ ...depart, x: depart.x + n * DIR8_DELTA[cap].gx, y: depart.y + n * DIR8_DELTA[cap].gy });
+export const aPasVers = (depart: Pt, cap: Dir8, n: number): Pt => ({ ...depart, x: depart.x + n * DIR8_DELTA[cap].gx, y: depart.y + n * DIR8_DELTA[cap].gy });
 
 /** Le centre d'un vortex de `rayon` cases au contact du corps `lanceur`, vers `cap`, sans le couvrir. VDM 02 l.80 */
 export function centreAuContact(lanceur: Corps, rayon: number, cap: Dir8, cat: Catalogue): Pt {
@@ -297,13 +313,13 @@ export function wallTiles(from: Pt, center: Pt, lengthTiles: number, z?: number)
   return out;
 }
 
-/** L'entrée du journal du déplacement de la zone `z`, de `metres` vers `cap`, `null` sur place. VDM 02 l.81-97 */
+/** L'entrée du journal du déplacement de la zone `z`, de `metres` vers `cap`, `null` sur place. VDM 02 l.81-97 ; LDB 48 l.137 */
 export const entreeDeDeplacement = (z: BattleZone, cap: Dir8 | null, metres: number): EntreeDuJournal =>
   ({ sorte: 'zone', zone: sourceDuLot(z), issue: 'deplacee', deplacement: cap && { cap, metres } });
 
-/** L'entrée du journal de la zone `z` posée ou dissipée. */
-export const entreeDeZone = (z: BattleZone, issue: 'posee' | 'dissipee'): EntreeDuJournal =>
-  issue === 'dissipee'
+/** L'entrée du journal de la zone `z` posée, dissipée ou tombée. */
+export const entreeDeZone = (z: BattleZone, issue: 'posee' | 'dissipee' | 'tombee'): EntreeDuJournal =>
+  issue !== 'posee'
     ? { sorte: 'zone', zone: sourceDuLot(z), issue }
     : { sorte: 'zone', zone: sourceDuLot(z), issue, rounds: z.rounds, ...(z.blocksLoS ? { bloqueLaVue: true } : {}) };
 

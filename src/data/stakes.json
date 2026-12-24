@@ -3173,6 +3173,20 @@
     }
   },
   {
+    "id": "comete-point-cible",
+    "type": "stakes",
+    "label": "Point cible de la comète",
+    "cascade": "combat",
+    "template": "Pour chaque DR positif, vous pouvez déplacer le point cible de votre Bonus d’Initiative en mètres. Pour chaque DR négatif, il part d’autant dans une direction aléatoire.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 247,
+      "note": "LDB 48 l.137"
+    }
+  },
+  {
     "id": "vdm-projection-du-vortex",
     "type": "stakes",
     "label": "Projection du vortex",

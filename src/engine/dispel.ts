@@ -7,7 +7,8 @@
  * Le CUMUL du DR → NI est porté par `extendedTestStep` (engine/tests, mutualisé), le bonus de coopération
  * par `assistedTest`. Ici : ÉNUMÉRER les sorts permanents actifs (effets marqués `ActiveEffect.spell` à
  * l'incantation, cf. Stage 1) et les RETIRER proprement à la dissipation (réversion des octrois via
- * `removeActiveEffects`) en rendant ce qui part, dont le noyau joue la fin (`flowAtExpiry`). NB : ne couvre que les imprints portés par `ActiveEffect` (buffs/débuffs, traits
+ * `removeActiveEffects`) en rendant ce qui part, dont le noyau joue la fin (`flowAtExpiry`) ; une zone qui porte son lancer se
+ * retire au noyau (`changerLaZone`). NB : ne couvre que les imprints portés par `ActiveEffect` (buffs/débuffs, traits
  * octroyés, armes invoquées, ops `perRound`, États PORTÉS `passive`/`carried` — #1695, LDB 48 l.495 : ils
  * partent avec l'effet, par la réconciliation que `removeActiveEffects` clôt) — un État pur à durée
  * (`Condition.roundsLeft`) n'est pas marqué.
@@ -29,21 +30,18 @@ export interface DispellableSpell {
 }
 
 /** Énumère les Sorts permanents actifs sur un ensemble de combattants (effets durables marqués à
- *  l'incantation), REGROUPÉS par (sort, lanceur) — un même sort sur plusieurs cibles = UNE entrée. */
-export function dispellableSpellsOn(combatants: Combatant[]): DispellableSpell[] {
+ *  l'incantation), REGROUPÉS par (sort, lanceur) — un même sort sur plusieurs cibles = UNE entrée. `poses` : l'identité
+ *  de ceux dont une zone de combat porte le lancer, que leur lanceur porte. LDB 46 l.160 */
+export function dispellableSpellsOn(combatants: Combatant[], poses: readonly NonNullable<ActiveEffect['spell']>[] = []): DispellableSpell[] {
   const byKey = new Map<string, DispellableSpell>();
-  for (const c of combatants) {
-    for (const e of c.activeEffects ?? []) {
-      if (!e.spell) continue;
-      const key = `${e.spell.spellId}@${e.spell.casterId}`;
-      let d = byKey.get(key);
-      if (!d) {
-        d = { spellId: e.spell.spellId, casterId: e.spell.casterId, label: e.spell.label, ni: e.spell.ni, carriers: [] };
-        byKey.set(key, d);
-      }
-      if (!d.carriers.includes(c.id)) d.carriers.push(c.id);
-    }
-  }
+  const porter = ({ spellId, casterId, label, ni }: NonNullable<ActiveEffect['spell']>, porteurId: string): void => {
+    const key = `${spellId}@${casterId}`;
+    const d = byKey.get(key) ?? { spellId, casterId, label, ni, carriers: [] };
+    byKey.set(key, d);
+    if (!d.carriers.includes(porteurId)) d.carriers.push(porteurId);
+  };
+  for (const c of combatants) for (const e of c.activeEffects ?? []) if (e.spell) porter(e.spell, c.id);
+  for (const s of poses) porter(s, s.casterId);
   return [...byKey.values()];
 }
 

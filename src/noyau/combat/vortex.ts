@@ -69,9 +69,9 @@ function vortexDe(get: Get, id: string): { zone: ZoneVortex; lanceur: Combatant 
   return zone && lanceur ? { zone, lanceur } : undefined;
 }
 
-/** Remplace le vortex `zone`, ou le retire et le dit quand `suivante` est `null`. */
-function changer(get: Get, set: SetFn, zone: ZoneVortex, suivante: ZoneVortex | null): EntreeDuJournal[] {
-  const battle = garanti(get().battle, zone.id, 'combat du vortex');
+/** Remplace la zone `zone` du combat, ou la retire et le dit quand `suivante` est `null`. */
+export function changerLaZone(get: Get, set: SetFn, zone: BattleZone & { id: string }, suivante: BattleZone | null): EntreeDuJournal[] {
+  const battle = garanti(get().battle, zone.id, 'combat de la zone');
   set({ battle: { ...battle, zones: (battle.zones ?? []).flatMap((z) => (z.id !== zone.id ? [z] : suivante ? [suivante] : [])) } });
   return suivante ? [] : [entreeDeZone(zone, 'dissipee')];
 }
@@ -102,11 +102,11 @@ export function invoquerLesVortex(get: Get, set: SetFn, lanceur: Combatant, zone
 /** Pose le vortex `id` au contact de son lanceur vers `cap`, puis joue le Test de sa trajectoire. VDM 02 l.80 */
 function lancerVers(get: Get, set: SetFn, id: string, cap: Dir8): EntreeDuJournal[] {
   const v = vortexDe(get, id);
-  if (!v?.lanceur.pos) return v ? changer(get, set, v.zone, null) : [];
+  if (!v?.lanceur.pos) return v ? changerLaZone(get, set, v.zone, null) : [];
   const { zone, lanceur } = v;
   const { catalogue: cat, scene } = get();
   const centre = centreAuContact({ ...lanceur, pos: v.lanceur.pos }, zone.vortex.rayon, cap, cat);
-  changer(get, set, zone, { ...zone, tiles: clampZoneTiles(discTiles(centre, zone.vortex.rayon, centre.z), scene?.dimensions), vortex: { ...zone.vortex, centre } });
+  changerLaZone(get, set, zone, { ...zone, tiles: clampZoneTiles(discTiles(centre, zone.vortex.rayon, centre.z), scene?.dimensions), vortex: { ...zone.vortex, centre } });
   const test = deplacementDuVortex(zone.vortex.mouvement.mouvements, cat).trajectoire;
   const difficulty = test.difficulty ?? 'intermediaire';
   if (surfaceOf(get, lanceur.id)) {
@@ -201,7 +201,7 @@ function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres
   const obstacles = scene && mouvement.coeur ? obstaclesNus(scene, cat) : [];
   const { couverts, coeur } = prisLeLongDe(get, zone, lanceur, combatants.filter((c) => !isOutOfAction(c, cat)), trajet, obstacles);
   const arrivee: ZoneVortex = { ...zone, tiles, vortex: { ...zone.vortex, centre, deplaceAu: round, touches: couverts.map((c) => c.id), ...(coeur ? { touchesAuCoeur: coeur.cibles.map((c) => c.id) } : {}) } };
-  const lignes = [entreeDeDeplacement(zone, cap, metres), ...changer(get, set, zone, tiles.length && !ephemere ? arrivee : null)];
+  const lignes = [entreeDeDeplacement(zone, cap, metres), ...changerLaZone(get, set, zone, tiles.length && !ephemere ? arrivee : null)];
   bus.emit(EVT.ANIM_AOE, { de: lanceur.id, centre, tiles: surLaCarte(rayon), sort: lancer.spell.id });
   lignes.push(...toucherLesCouverts(get, set, lanceur, lancer, couverts, coeur));
   for (const o of obstacles.filter((x) => x.effondree)) collapseStructure(get, set, o);
@@ -235,7 +235,7 @@ export function ouvrirLeDeplacementDesVortex(get: Get, set: SetFn, parId?: strin
   if (!battle || battle.over) return false;
   const steps: BuiltCascadeStep[] = [];
   for (const z of battle.zones?.filter(estVortex) ?? []) {
-    if (!vortexDe(get, z.id)) { get().ecrireAuJournal(changer(get, set, z, null)); continue; }
+    if (!vortexDe(get, z.id)) { get().ecrireAuJournal(changerLaZone(get, set, z, null)); continue; }
     if (z.vortex.deplaceAu === battle.round || (parId !== undefined && z.casterId !== parId)) continue;
     pousseSi(steps, etapeDeDirection(get, z));
   }
@@ -266,7 +266,7 @@ export const TABLES = {
       if (!v || !step.table?.result) return {};
       const { id } = step.table.result;
       const mouvement = garanti(findEffectTableById(step.table.tableId, get().catalogue).entries.find((r) => r.id === id)?.mouvement, id, 'mouvement du vortex');
-      if (mouvement === 'disparition') return { applique: changer(get, set, v.zone, null) };
+      if (mouvement === 'disparition') return { applique: changerLaZone(get, set, v.zone, null) };
       if (mouvement === 'immobile') return { applique: deplacer(get, set, zoneId, null, 0) };
       ouvrirLaDistance(get, set, zoneId, mouvement);
       return {};

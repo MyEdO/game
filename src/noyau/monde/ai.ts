@@ -74,7 +74,7 @@ import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
 import { casesCouvrent, casesDeLaZdE } from './zones';
 import { meilleurePose } from './vortex';
-import { toucheApresSaPose } from '../../engine/spellRange';
+import { ancreDeLaZdE, toucheApresSaPose } from '../../engine/spellRange';
 import { determinationDe } from '../../engine/talentEffects';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
@@ -1141,7 +1141,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
         const sansCible = ctx(null);
         if (sansCible.landProb <= 0) continue;
         const forme = sp.shape.area;
-        if (forme.kind === 'disque' && toucheApresSaPose(sp.data.effects)) {
+        if (forme.kind === 'disque' && ancreDeLaZdE(sp.data) === 'caster' && toucheApresSaPose(sp.data.effects)) {
           // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.80-81 ; VDM 07 l.465
           const presents = [enemy, ...squad, ...shootableHeroes].filter((c) => c.pos);
           const { valeur } = meilleurePose({ ...enemy, pos }, sp.data, forme.rayon, presents, (c) => (sp.range == null || chebyshev(pos, c.pos!) <= sp.range) && losAt(c.pos!), mpt, sansCible, cat);

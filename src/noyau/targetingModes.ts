@@ -41,6 +41,7 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { isInanimate, isStructure, structureImmune } from '../engine/structures';
 import { overcastSourceOf } from '../engine/overcast';
 import { tileKey, type Pt } from './monde/path';
+import { sortsDesZones } from './monde/zones';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { distanceDeCombat, distanceDeContact } from './monde/footprint';
 import { targetArc } from './monde/fireArc';
@@ -540,7 +541,7 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
 export function dispellableOnCarrier(get: Get<Jeu>, carrierId: string): DispellableSpell[] {
   const battle = get().battle;
   if (!battle) return [];
-  return dispellableSpellsOn(battle.combatants).filter((d) => d.carriers.includes(carrierId));
+  return dispellableSpellsOn(battle.combatants, sortsDesZones(battle.zones)).filter((d) => d.carriers.includes(carrierId));
 }
 
 /** Mode DISSIPATION (LDB 46 l.158-162) : la cible du clic est le PORTEUR du Sort, jamais un

@@ -81,6 +81,7 @@ import { cibleDeRef, libelleDePsy } from '../../engine/psych/ciblage';
 import { libelleDuTraitOctroye } from '../../engine/psych/opsPsy';
 import { formatMoney, fromBrass, libelleDEchelon, libelleDuStatut, toMoney } from '../../engine/money';
 import { formatDice, formatEffetSigne } from '../../engine/dice';
+import { formatSpellDuration } from '../../engine/spellRangeFormat';
 import { axesImposes, seaWeatherLabel } from '../../engine/seaWeather';
 import { shipLocationLabel } from '../../engine/shipCritical';
 import { findSeaHazard, findWhirlpool } from '../../engine/seaPerils';
@@ -983,11 +984,15 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'charDamage': return t('codex.op.degatsDeCaracteristique', { n: humanizeFormula(o.amount, cat), car: CHAR_LABELS[o.characteristic] });
     case 'summon': return `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: refLabel('creatures', { id: o.creature.id }, undefined, cat) })}${o.allyOfCaster === false ? t('codex.op.invocation.hostile') : ''}`;
     case 'scheduleRespawn': return t('codex.op.reapparition', { nom: refLabel('creatures', { id: o.creature.id }, undefined, cat), n: humanizeFormula(o.delayDays, cat) });
-    case 'zone': return o.vortex
+    case 'zone': return o.chute
+      ? t('codex.op.zone.chute', {
+        n: o.chute.apres, test: testSkillLabel(o.chute.test, cat) ?? t('codex.flow.unTest'), difficulte: libelleDeDifficulte(o.chute.test.difficulty ?? 'intermediaire', coeurDeLaPartie(cat)), metres: humanizeFormula(o.chute.metresParDR, cat),
+      })
+      : o.vortex
       ? t(o.vortex.nombre ? 'codex.op.zone.vortex.nombre' : 'codex.op.zone.vortex', {
         n: o.vortex.nombre ?? 1, des: formatDice(deplacementDuVortex(o.vortex.mouvements, cat).distance), test: testSkillLabel(deplacementDuVortex(o.vortex.mouvements, cat).trajectoire, cat) ?? t('codex.flow.unTest'),
         petits: o.vortex.petits ? t('codex.op.zone.vortex.supplement', { n: quantiteParDRDite(o.vortex.petits.nombre, cat), max: o.vortex.petits.max, metres: o.vortex.petits.jusquA, degats: o.vortex.petits.degats }) : '',
-      })
+      }) + (o.vortex.duree ? t('codex.op.zone.vortex.duree', { duree: formatSpellDuration(o.vortex.duree) }) : '')
       : t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.lengthMeters : o.radiusMeters) ?? 2, cat), parDR: metresParDR(o.lengthPerSL, cat) });
     case 'polymorph': return t('codex.op.polymorphie', { nom: refLabel('creatures', { id: o.creature.id }, undefined, cat) });
     case 'transform': return t('codex.op.transformation', { nom: refLabel('creatures', { id: o.creature?.id ?? o.tag }, undefined, cat) });

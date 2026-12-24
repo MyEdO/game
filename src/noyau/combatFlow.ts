@@ -620,7 +620,18 @@ function gardeDuCritique(c: Combatant | undefined | null, arme: Weapon | undefin
   return auChoix ? 'auChoix' : 'auPlusBas';
 }
 import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironmentBonus, domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
-import { decayZones, discTiles, entreeDeZone, wallTiles, clampZoneTiles, resolveZoneMeters, casesDeLaZdE, casesCouvrent, type BattleZone } from './monde/zones';
+import {
+  decayZones,
+  discTiles,
+  entreeDeZone,
+  wallTiles,
+  clampZoneTiles,
+  resolveZoneMeters,
+  casesDeLaZdE,
+  casesCouvrent,
+  sortsDesZones,
+  type BattleZone,
+} from './monde/zones';
 import { carryOverState, entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
 import { auteurDeLaCause, constaterDeces, sortDeLaCause } from '../engine/fortune';
 import {
@@ -881,9 +892,10 @@ import {
 import { spellIsOffensive } from '../engine/polariteDesOps';
 import { chargeReach, testDuCavalier } from '../engine/movement';
 import { deMax, type DiceSpec, type RNG } from '../engine/dice';
-import { ancreDeLaZdE, choixDuLancement, groupesDuSort, toucheApresSaPose, vortexDuSort } from '../engine/spellRange';
+import { ancreDeLaZdE, choixDuLancement, chuteDuSort, groupesDuSort, toucheApresSaPose, vortexDuSort } from '../engine/spellRange';
 import { meilleurePose } from './monde/vortex';
-import { invoquerLesVortex, ouvrirLeDeplacementDesVortex } from './combat/vortex';
+import { changerLaZone, invoquerLesVortex, ouvrirLeDeplacementDesVortex } from './combat/vortex';
+import { ouvrirLesChutes, poserLaChute } from './combat/chute';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { peserLesBandes } from './deroute';
@@ -8033,7 +8045,7 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
   if (apresSaPose) poserApresLeLancer(get, set, caster, {
     casterId: caster.id, spell, res: { cast: true, roll: 0, target: 0, sl, niRequired: sl } as CastResult, critWound: false,
     duree: dureeDuLancer(get, caster, spell, sl), overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0, ...(sourceSpell ? { sourceSpell } : {}),
-  }, SANS_PALIER, lignes);
+  }, SANS_PALIER, target.pos, lignes);
   else poserLaZoneDuSort(get, caster, spell, target, centreDirect, { paliers: 0, drs: { issue: issueDeMarge(sl), drDIncantation: sl, drDOption: 0 }, rounds: dureeDuLancer(get, caster, spell, sl).defaultDurationRounds ?? 1 }, lignes);
   lignes.push(entreeDIncantation(caster, spell, { id: 'lance', dr: sl, garanti: true }));
   return lignes;
@@ -8541,7 +8553,7 @@ export function applyCast(
   const poserLaZone = (): void => {
     if (!res.cast || res.dispelled) return;
     if (toucheApresSaPose(spell.effects)) {
-      poserApresLeLancer(get, set, caster, lancer(), { zone: extras?.overcastZoneSteps ?? 0, range: extras?.overcastRangeSteps ?? 0 }, logLines);
+      poserApresLeLancer(get, set, caster, lancer(), { zone: extras?.overcastZoneSteps ?? 0, range: extras?.overcastRangeSteps ?? 0 }, extras?.pose?.centre ?? ancre?.pos, logLines);
       return;
     }
     poserLaZoneDuSort(get, caster, spell, ancre, centreDirect, {
@@ -8748,9 +8760,11 @@ function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op: 'zone'
   };
 }
 
-/** Pose ce que touche le lancer `lancer` après le Sort : ses vortex, ou les groupes que le lanceur désigne. VDM 02 l.80 ; VDM 07 l.465 */
-function poserApresLeLancer(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: { zone: number; range: number }, logLines: EntreeDuJournal[]): void {
+/** Pose ce que touche le lancer `lancer` après le Sort : ses vortex, sa chute au point `centre`, ou les groupes que le lanceur
+ *  désigne. VDM 02 l.80 ; VDM 07 l.465 ; LDB 48 l.137 */
+function poserApresLeLancer(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: { zone: number; range: number }, centre: Pt | undefined, logLines: EntreeDuJournal[]): void {
   if (vortexDuSort(lancer.spell.effects)) poserLesVortex(get, set, caster, lancer, paliers.zone, logLines);
+  else if (chuteDuSort(lancer.spell.effects)) faireAttendreLaChute(get, set, caster, lancer, paliers.zone, centre, logLines);
   else designerLesGroupes(get, set, caster, lancer, paliers, logLines);
 }
 
@@ -8775,20 +8789,41 @@ function designerLesGroupes(get: Get, set: SetFn, caster: Combatant, lancer: Lan
   logLines.push(...drainPendingLog(get, set).map((e) => e.entree));
 }
 
+/** L'op `zone` du lancer `lancer` et la forme de sa Zone d'Effet, surincantée de `paliers` pas. */
+function zoneDuLancer(get: Get, caster: Combatant, { spell }: LancerDuSort, paliers: number): { pz: Extract<GameOp, { op: 'zone' }> | undefined; forme: FormeDeZdE | null } {
+  return {
+    pz: structuredClone(spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone')), // #2097
+    forme: formeDeLaZdE(spell, caster, { zone: paliers, range: 0 }, sceneMetresPerTile(get().scene), get().catalogue),
+  };
+}
+
+/** Pose au point `centre` la zone du lancer `lancer` qui attend sa chute (op `zone` à `chute`, `poserLaChute`). LDB 48 l.137 */
+function faireAttendreLaChute(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: number, centre: Pt | undefined, logLines: EntreeDuJournal[]): void {
+  const { spell, res } = lancer;
+  const { battle } = get();
+  const { pz, forme } = zoneDuLancer(get, caster, lancer, paliers);
+  if (!battle || !centre || !pz?.chute || forme?.kind !== 'disque') {
+    logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansPlace' }));
+    return;
+  }
+  const zone = zoneDeLOp(get, caster, pz, spell.label, [], pz.chute.apres + 1, { drDIncantation: res.sl, drDOption: lancer.drDOption }, sourceDuLancer(caster.id, spell, res.sl));
+  logLines.push(...poserLaChute(get, set, zone, { centre: { ...centre }, rayon: forme.rayon, auRound: battle.round + pz.chute.apres, declaree: pz.chute, lancer: structuredClone(lancer) })); // #2097
+}
+
 /** Invoque les vortex du lancer `lancer` (op `zone` à `vortex`), au rayon de sa Zone d'Effet surincantée de `paliers` pas : au
  *  contact du lanceur, à la direction qu'il choisit (`invoquerLesVortex`). VDM 02 l.80 */
 function poserLesVortex(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, paliers: number, logLines: EntreeDuJournal[]): void {
   const { spell, res } = lancer;
-  const { catalogue: cat, battle, scene } = get();
-  const pz = structuredClone(spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone')); // #2097
-  const forme = formeDeLaZdE(spell, caster, { zone: paliers, range: 0 }, sceneMetresPerTile(scene), cat);
+  const { battle } = get();
+  const { pz, forme } = zoneDuLancer(get, caster, lancer, paliers);
   if (!battle || !caster.pos || !pz?.vortex || forme?.kind !== 'disque') {
     logLines.push(entreeDeSansObjet(dataLabel(spell.label), { motif: 'zoneSansPlace' }));
     return;
   }
   const zone = zoneDeLOp(get, caster, pz, spell.label, [], lancer.duree.defaultDurationRounds ?? 1, { drDIncantation: res.sl, drDOption: lancer.drDOption }, sourceDuLancer(caster.id, spell, res.sl));
   logLines.push(...invoquerLesVortex(get, set, caster, zone, {
-    centre: { ...caster.pos }, rayon: forme.rayon, deplaceAu: battle.round, mouvement: pz.vortex, lancer: structuredClone(lancer), // #2097
+    centre: { ...caster.pos }, rayon: forme.rayon, deplaceAu: battle.round, mouvement: pz.vortex,
+    lancer: structuredClone(pz.vortex.duree ? { ...lancer, duree: dureeDuLancer(get, caster, { ...spell, duration: pz.vortex.duree }, res.sl) } : lancer), // #2097
     ...(spell.duration?.kind === 'instant' ? { ephemere: true } : {}),
   }));
 }
@@ -8891,7 +8926,7 @@ const distancesDuDesarmement = (): number[] =>
   Array.from({ length: DISTANCE_DU_DESARMEMENT.n * (DISTANCE_DU_DESARMEMENT.sides - 1) + 1 }, (_, i) => DISTANCE_DU_DESARMEMENT.n + i);
 
 /** Les directions du diagramme de Dispersion qui décalent l'objet (`rangeeADistance`), par leur dé. LDB 14 l.144-151 */
-const directionsQuiDecalent = (cat: Catalogue): number[] =>
+export const directionsQuiDecalent = (cat: Catalogue): number[] =>
   Array.from({ length: facesDuDe(deDeDispersion(cat)) }, (_, i) => i + 1).filter((n) => rangeeADistance(rangeeDeDispersion(n, cat)));
 
 /** La direction qui éloigne le plus de `porteur` l'arme que `attaquant` fait voler à `distancePosee` pieds, la première du
@@ -10103,7 +10138,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
     if (turn >= battle.order.length) {
       // Les vortex dont le lanceur n'a pas eu de tour ce Round. VDM 02 l.83
       battle.turn = battle.order.length - 1;
-      if (ouvrirLeDeplacementDesVortex(get, set)) return;
+      if (ouvrirLeDeplacementDesVortex(get, set) || ouvrirLesChutes(get, set)) return; // LDB 48 l.137
       // Franchissement de Round : upkeep (dégâts périodiques + 0 PB→Inconscient), puis la résolution
       // (morts lentes avec sauvetage par Destin) est déléguée à resolveRoundBoundary — résumable,
       // car elle peut suspendre (pendingFateSave / pendingRoundStart).
@@ -11075,6 +11110,7 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
     const retraits = dissipateSpell(tous, sort.spellId, sort.spellCasterId, portes);
     lignes.push(...portes, { sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni });
     for (const { porteur, echus } of retraits) lignes.push(...jouerLesFinsDEffet(get, set, porteur, echus));
+    for (const z of b?.zones ?? []) if (z.id !== undefined && sortsDesZones([z]).some((s) => s.spellId === sort.spellId && s.casterId === sort.spellCasterId)) lignes.push(...changerLaZone(get, set, { ...z, id: z.id }, null));
   } else if (echoue) lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: 0, cible: sort.ni, echoue: true });
   else lignes.push({ sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni });
   set(touchActors(get()));
@@ -12092,7 +12128,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       const forme = garanti(chosenAoe && typeof chosenAoe.shape === 'object' ? chosenAoe.shape.area : undefined, action.spell, 'forme de la Zone d’Effet');
       const aoeSp = resolveSpell(action.spell, get().catalogue);
       const center = aoeSp && ancreDeLaZdE(aoeSp) === 'caster' ? enemy.pos ?? action.center : action.center;
-      const pose = aoeSp && toucheApresSaPose(aoeSp.effects) ? poseAttendue(get(), enemy, aoeSp) : undefined;
+      const pose = aoeSp && ancreDeLaZdE(aoeSp) === 'caster' && toucheApresSaPose(aoeSp.effects) ? poseAttendue(get(), enemy, aoeSp) : undefined;
       set({ actorAoe: { casterId: enemy.id, cases: pose ? clampZoneTiles(pose.cases, scene?.dimensions) : casesDeLaZdE(forme, enemy.pos ?? center, center, center.z) } });
       bus.emit(EVT.SCENE_DIRTY);
       armerLaSuite(get, set, enemy, { kind: 'zone', spellId: action.spell, centre: center }, TEMPO.aimTelegraph);

@@ -987,6 +987,10 @@ export interface LancerDuSort extends Pick<SortSurLaCible, 'casterId' | 'spell' 
 /** L'étape d'un vortex : la zone qui se déplace, et le cap déjà choisi ou tiré. VDM 02 l.80-97 */
 export interface EtapeDeVortex { zoneId: string; cap?: Dir8 }
 
+/** L'étape d'une chute : la zone qui tombe, les cases dont le lanceur déplace encore son point, les mètres dont une direction
+ *  tirée l'emporte, et le cap choisi. LDB 48 l.137 */
+export interface EtapeDeChute { zoneId: string; cases?: number; metres?: number; cap?: Dir8 }
+
 /** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
  *  contre la cible, sa marge, et le Destin de la cible déjà décidé à sa fenêtre. LDB 85 ; CRB 025 l.25 ; #6166 */
 export interface ToucheDeManoeuvre {
@@ -1753,7 +1757,7 @@ export interface CascadeStepMeta {
     | PendingHeal | PendingSurgery
     | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('../engine/rest').JourneeVecue | import('./recolte').EtatDeRecolte | import('./recolte').Chasse | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./choixDeFlow').OptionPortee[]
-    | IssueDeTest | [import('../engine/flowCore').TriggeredEffect] | DispersionDifferee | EtapeDeVortex | DesarmementEnSuspens | CoupALocaliser | CritiqueSansTouche | import('./critiqueDeNavire').FileDeCritiques | SouffleDeSort | CoupRetenu | TraumaInflige | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
+    | IssueDeTest | [import('../engine/flowCore').TriggeredEffect] | DispersionDifferee | EtapeDeVortex | EtapeDeChute | DesarmementEnSuspens | CoupALocaliser | CritiqueSansTouche | import('./critiqueDeNavire').FileDeCritiques | SouffleDeSort | CoupRetenu | TraumaInflige | readonly DeclarationDeContreSort[] | ChuteVolontaire | PorteurDuFlow | import('../data/schemas/grammaire/lieu').RefDeLieu | import('./chasse').ActeDeTraque | import('./embuscade').ActeDEmbuscade | import('../engine/contacts').RefDeContact | Readonly<Record<string, number>> | undefined;
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
   severite?: number;
   /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
@@ -1786,6 +1790,7 @@ export interface CascadeStepMeta {
   dispersion?: DispersionDifferee;
   /** VDM 02 l.80-97 */
   vortex?: EtapeDeVortex;
+  chuteDeZone?: EtapeDeChute;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
   /** LDB 18 l.53 ; AA 07 l.32 */

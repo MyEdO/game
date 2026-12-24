@@ -39,6 +39,10 @@ export function meilleurCap(
   return { cap: mieux.item, valeur: mieux.value, cases: trajet(mieux.item, mieux.item).flatMap((c) => discTiles(c, rayon, c.z)) };
 }
 
+/** Celui des `points` où le Sort `spell`, de `rayon` cases, vaut le plus pour `caster`, le premier à égalité. LDB 48 l.137 */
+export const meilleurPoint = (caster: Combatant, spell: SpellData, rayon: number, presents: readonly Combatant[], points: readonly Pt[], ctx: SpellEvalCtx, cat: Catalogue): Pt | undefined =>
+  maxBy(points, (p) => nette(caster, spell, balayes(presents, [p], rayon, cat), ctx))?.item;
+
 /** Un groupe désignable : son centre, et ceux que la Zone d'Effet couvre autour de lui. VDM 07 l.465 */
 interface Groupe { centre: Combatant; couverts: readonly Combatant[] }
 

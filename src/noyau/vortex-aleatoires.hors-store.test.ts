@@ -728,6 +728,18 @@ describe('Globe doré de Gehenna : impacté comme par Contact doré (VDM 05 l.30
     expect([!!lu('statufie').loseNextAction, !!lu('statufie').loseNextMovement]).toEqual([true, true]);
   });
 
+  it('la statue dure les minutes de Contact doré, au-delà du Globe dissipé (VDM 05 l.302, l.387)', () => {
+    const { banc, lu, vortex } = sousLeGlobe(95);
+    const durees = (lu('statufie').activeEffects ?? []).map((e) => e.duration);
+    expect(vortex()[0].rounds).toBe(4);
+    expect(new Set(durees.map((d) => JSON.stringify(d))).size).toBe(1);
+    const minutes = durees[0].scale === 'clock' ? durees[0].until - banc.getState().gameTime : 0;
+    expect([minutes >= 40, minutes <= 400, minutes % 40]).toEqual([true, true, 0]); // Force Mentale 40 × 1d10
+    for (let i = 0; i < 4; i++) { auRound(banc, 2 + i); banc.setState({ battle: { ...banc.getState().battle!, zones: decayZones(vortex()).zones } }); }
+    expect(vortex()).toHaveLength(0);
+    expect(lu('statufie').activeEffects?.some((e) => e.noBreath)).toBe(true);
+  });
+
   it('Test réussi : rien', () => {
     const { lu, etats } = sousLeGlobe(1);
     expect([etats(), lu('statufie').activeEffects ?? [], lu('statufie').loseNextAction]).toEqual([[], [], undefined]);

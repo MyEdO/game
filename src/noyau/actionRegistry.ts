@@ -23,6 +23,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { BattleState, Jeu } from './etat';
 import { type Scene } from './monde/scene';
+import { sortsDesZones } from './monde/zones';
 import { sceneMetresPerTile } from '../geometry/grid';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
@@ -545,7 +546,7 @@ function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'catalogue'
  *  l'interdit (`castBlockedBy`). LDB 46 l.158-162 ; ADE3 56 l.137 */
 function sortsDissipables(ctx: ActionSelectorCtx): DispellableSpell[] {
   const cat = catalogueDuSelecteur(ctx);
-  return knowsCastingSkill(ctx.active, incantationArcane().skill, cat) && !muetPar(ctx.active, cat) && !castBlockedBy(ctx.active, 'dissipation', cat) ? dispellableSpellsOn(ctx.battle.combatants) : [];
+  return knowsCastingSkill(ctx.active, incantationArcane().skill, cat) && !muetPar(ctx.active, cat) && !castBlockedBy(ctx.active, 'dissipation', cat) ? dispellableSpellsOn(ctx.battle.combatants, sortsDesZones(ctx.battle.zones)) : [];
 }
 
 /** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */

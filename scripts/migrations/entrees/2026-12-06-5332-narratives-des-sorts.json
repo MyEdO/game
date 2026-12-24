@@ -1314,10 +1314,32 @@
                   "id": {
                     "id": "a-terre"
                   }
-                },
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Comète de Cassandora : À la fin du prochain Round, effectuez un Test de Perception Accessible (+20). Pour chaque +DR que vous obtenez, vous pouvez déplacer le point cible d'un nombre de mètres égal à votre Bonus d'Initiative."
+                  "op": "zone",
+                  "shape": "disc",
+                  "chute": {
+                    "apres": 1,
+                    "test": {
+                      "skill": {
+                        "id": "perception"
+                      },
+                      "difficulty": "accessible"
+                    },
+                    "metresParDR": {
+                      "bonusOf": "initiative"
+                    },
+                    "maison": "Un lanceur hors de combat ne fait pas le Test : la comète tombe au point choisi."
+                  }
                 }
               ]
             }
@@ -9601,6 +9623,23 @@
                   "vortex": {
                     "mouvements": {
                       "id": "vdm-mouvements-du-vortex"
+                    },
+                    "duree": {
+                      "kind": "clock",
+                      "value": {
+                        "times": {
+                          "of": {
+                            "charOf": "force-mentale"
+                          },
+                          "factor": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          }
+                        }
+                      },
+                      "unit": "minutes"
                     }
                   }
                 }
