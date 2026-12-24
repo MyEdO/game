@@ -839,15 +839,17 @@ const montantDeLEntrepriseSchema = nommerChamps(z.strictObject({
 }), { deLEntreprise: { label: 'lu sur l’Entreprise du payeur' } });
 /** Le prix d'un nœud `choix` : son montant peut définir la valeur liée tirée au départ du Flow (`formuleLieeSchema`), ou se
  *  lire sur l'Entreprise du héros qui le paie (`deLEntreprise`, payeur `heros`) ; un montant refusé l'est par le message
- *  de la forme que sa clé désigne. MDG 15 l.245-247 ; MyEdO/game#5489 ;
- *  ADE3 09 l.39 */
+ *  de la forme que sa clé désigne. `potDeVin` : son payeur le négocie
+ *  (`potDeVinNegocie`), et la `rangee` d'intégrité du corrompu le multiplie à la gravité de son délit (`foisLeRevenu`, `defs/tables.ts`). MDG 15 l.245-247 ; MyEdO/game#5489 ;
+ *  ADE3 09 l.39 ; LDB 11 l.63 ; DSLF 096 l.13-18 */
 export const prixDuChoixSchema = nommerChamps(z.strictObject({
   montant: z.union([nommerChamps(z.strictObject({ brass: formuleLieeSchema }), metaDuMontant), montantDeLEntrepriseSchema], {
     error: (iss) => (iss as { errors?: readonly (readonly { message: string }[])[] }).errors?.[estObjet(iss.input) && 'deLEntreprise' in iss.input ? 1 : 0]?.[0]?.message,
   }),
   objets: objetsDuPrixSchema.optional(),
   payeur: payeurSchema,
-}).refine((p) => !('deLEntreprise' in p.montant) || p.payeur === 'heros', { path: ['payeur'], message: 'Un montant lu sur l’Entreprise exige le payeur `heros`.' }), metaDesChampsDuPrix);
+  potDeVin: z.union([z.literal(true), nommerChamps(z.strictObject({ rangee: z.string().min(1) }), { rangee: { label: 'intégrité du corrompu', texte: { regime: 'technique' } } })]).optional(),
+}).refine((p) => !('deLEntreprise' in p.montant) || p.payeur === 'heros', { path: ['payeur'], message: 'Un montant lu sur l’Entreprise exige le payeur `heros`.' }), { ...metaDesChampsDuPrix, potDeVin: { label: 'pot-de-vin, que le Suborneur négocie' } });
 /** Le prix d'une Activité : sans tirage, ou lu sur l'établissement du héros qui la prend. DSLF 059 l.13 ; DSLF 060 l.11 */
 export const prixDActiviteSchema = z.union([
   nommerNoeud(prixSchema, { label: 'Un montant' }),

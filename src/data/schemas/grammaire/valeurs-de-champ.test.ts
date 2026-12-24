@@ -370,9 +370,9 @@ const NOMMES = [
   'presenceDuGuet',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|contact|froid',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|contact|froid|mensonge|foule|potDeVin',
   // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
-  'avantage|unites|dispense',
+  'avantage|unites|dispense|sansOpposition',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
   'humanoide|quadrupede|oiseau|serpent|araignee',
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 12 l.60-62).

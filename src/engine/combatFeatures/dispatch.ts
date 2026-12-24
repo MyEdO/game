@@ -435,6 +435,14 @@ export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProces
   return featuresOf(c, cat).some(({ def }) => def.bargainBonus);
 }
 
+/** Orateur : ce que multiplie du nombre de ses auditeurs qui parle en public. LDB 10 l.866-884 */
+export const multiplicateurDAuditoire = (c: Combatant, cat: Catalogue): number =>
+  Math.max(1, ...featuresOf(c, cat).flatMap(({ def, ctx }) => (def.auditoire ? [def.auditoire[ctx.level - 1] ?? Infinity] : [])));
+
+/** Suborneur : la part d'un pot-de-vin que paie `c`, en pour cent. LDB 11 l.63 */
+export const partDuPotDeVin = (c: Combatant, cat: Catalogue): number =>
+  Math.min(100, ...featuresOf(c, cat).flatMap(({ def: { partDuPotDeVin: p }, ctx }) => (p ? [p[Math.min(ctx.level, p.length) - 1]] : [])));
+
 /** Inversion d'un Test RATÉ de la Compétence `q.skill` (Sociable → Ragot, Pharmacologie →
  *  Métier (Apothicaire)…), dans le contexte que le Talent déclare (Pilote, Pansement de fortune) : renvoie le plafond de DR éventuel (`capDR`), `null` si aucun talent ne
  *  s'applique. Réf STRUCTURÉE par id. LDB 10. */

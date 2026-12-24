@@ -1214,8 +1214,8 @@ export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds:
     ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),
     ...effectiveTalents(c, cat)
       .flatMap((t) => {
-        const donne = entreeDe('talents', t.talentId, cat)?.test?.matches.find((m) => m.donne && m.donne !== 'dispense' && matchApplies(m, c, t, sujet, whenHolds))?.donne;
-        return donne && donne !== 'dispense' ? [{ ref: { category: 'talents' as const, id: t.talentId }, sens: donne }] : [];
+        const donne = entreeDe('talents', t.talentId, cat)?.test?.matches.filter((m) => matchApplies(m, c, t, sujet, whenHolds)).map((m) => m.donne).find((d) => d === 'avantage' || d === 'unites');
+        return donne ? [{ ref: { category: 'talents' as const, id: t.talentId }, sens: donne }] : [];
       }),
   ];
   return sources.map(({ ref, sens }) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref, sens, cause: `${ref.category}/${ref.id}` }));

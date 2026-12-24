@@ -45,6 +45,12 @@ it('à Kemperbad, sans siège le groupe lit et brigue ; élu, il vote et propose
   presser('[data-piece=page] [data-jeu*="proposerUneAffaire"]:enabled');
   presser('[data-commerce-service=affaires]');
   expect(reprise.querySelectorAll('[data-commerce-choisi^="affaire/"]').length).toBe(2);
+  presser('[data-commerce-service=voix]');
+  expect(reprise.querySelector('[data-place="page/corps-sans-pied"]'), 'les cinq façons tiennent dans la page').toBeTruthy();
+  presser('[data-commerce-voie=charme]');
+  presser('[data-piece=page] [data-jeu*="peserSurUneVoix"]:enabled');
+  for (const geste of ['jetLancer', 'jetValider']) presser(`[data-jeu*="${geste}"]:enabled`);
+  expect(lu('[data-piece=page]'), 'le jet clos, le conseil se retrouve à ses voix').toContain('Convaincre');
   presser('[data-piece=retour]');
   expect(reprise.querySelector('.lieu-ouvert')).toBeTruthy();
 }, 60000);

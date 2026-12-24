@@ -39,9 +39,12 @@ export const pourvoiDuSiegeSchema = nommerNoeud(enumNomme({
   rotation: 'à tour de rôle',
 }), { nom: 'manière de pourvoir' });
 
+/** La voix du seigneur d'un lieu, qu'aucun siège ne porte. EERC 100 l.63 */
+export const SEIGNEUR = 'seigneur';
+
 /** Un siège : qui le tient, au nom de quoi, ce que pèse sa voix. EDO 10 l.27-34 ; PDT 05 l.122-134 */
 export const siegeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  id: z.string().min(1).refine((id) => id !== 'seigneur', { error: '« seigneur » désigne la voix du seigneur du lieu.' }),
+  id: z.string().min(1).regex(new RegExp(`^(?!${SEIGNEUR}$)`), { error: '« seigneur » désigne la voix du seigneur du lieu.' }),
   label: z.string().min(1),
   corps: z.string().min(1).optional(),
   poids: z.number().int().min(1).optional(),

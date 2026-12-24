@@ -3,6 +3,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { abattusParLeGroupe } from '../engine/abattus';
 import { catalogueDu } from '../engine/catalogueDu';
+import { foisLeRevenu, potDeVinNegocie } from '../engine/persuasion';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -161,9 +162,10 @@ export interface PrixResolu { montant: Money; objets: readonly ObjetsDuPrix[]; f
  *  héros (`referentDuHeros`), sinon contre le référent de scène de sa cotisation (`referentDeScene`) ; une valeur liée encore là lève
  *  (`valeurLiee`) ; ses objets, regroupés par objet, et son fret. Sans héros qui le paie, son montant est nul et son refus le dit
  *  (`refusDuPrix`) ; un montant de l'Entreprise du héros qui paie, ou de
- *  l'établissement d'une `sorte` qu'il tient, se lit sur lui (`montantDeLEtablissement`).
- *  MyEdO/game#5468 ; ADE3 09 l.39 ; ADE3 10 l.31 ; DSLF 060 l.15 */
-export function resoudreLePrix(s: Jeu, prix: PrixDuChoix, payeurId: string | undefined): PrixResolu {
+ *  l'établissement d'une `sorte` qu'il tient, se lit sur lui (`montantDeLEtablissement`) ; un pot-de-vin, tel que le négocie le meilleur Suborneur de qui paie, multiplié
+ *  à la gravité de son délit par l'intégrité du corrompu (`foisLeRevenu`).
+ *  MyEdO/game#5468 ; ADE3 09 l.39 ; ADE3 10 l.31 ; DSLF 060 l.15 ; LDB 11 l.63 ; DSLF 096 l.13-18 */
+export function resoudreLePrix(s: Jeu & Partial<CatalogueDeLaPartie>, prix: PrixDuChoix, payeurId: string | undefined): PrixResolu {
   const cotisation = cotisationDuPrix(s, prix.payeur, payeurId);
   const referent = typeof cotisation === 'object'
     ? porteursDeLaCotisation(s, cotisation).slice(0, 1).map((h) => referentDuHeros(s, h))[0]
@@ -175,7 +177,10 @@ export function resoudreLePrix(s: Jeu, prix: PrixDuChoix, payeurId: string | und
   const brass = !referent ? 0
     : 'deLEntreprise' in prix.montant ? montantLu(prix.montant.deLEntreprise)
       : valeurLiee(prix.montant.brass, referent);
-  const montant = referent ? fromBrass(Math.max(0, Math.round(brass))) : ZERO_MONEY;
+  const cat = catalogueDu(s);
+  const fois = typeof prix.potDeVin === 'object' ? foisLeRevenu(prix.potDeVin.rangee, (payeurId === undefined ? undefined : placeDuHeros(s, payeurId)?.heros.casier?.gravite) ?? 'mineur', cat) : 1;
+  const du = Math.max(0, Math.round(brass)) * fois;
+  const montant = referent ? fromBrass(prix.potDeVin ? Math.min(du, ...porteursDeLaCotisation(s, cotisation).map((c) => potDeVinNegocie(du, c, cat))) : du) : ZERO_MONEY;
   const objets = new Map<string, number>();
   const fret: FretDuPrix[] = [];
   for (const o of prix.objets ?? []) {
@@ -187,7 +192,7 @@ export function resoudreLePrix(s: Jeu, prix: PrixDuChoix, payeurId: string | und
 
 /** Un prix hors d'un nœud `choix` (action, réponse, flow de scène) : le héros qui paie un prix `heros` est son preneur
  *  `preneurId` quand il est donné, sinon le meneur du monde (`meneurDuMonde`). MyEdO/game#5468 */
-export const prixHorsChoix = (s: Jeu, prix: Prix, preneurId?: string): PrixResolu => resoudreLePrix(s, prix, preneurId ?? meneurDuMonde(s)?.id);
+export const prixHorsChoix = (s: Jeu & Partial<CatalogueDeLaPartie>, prix: Prix, preneurId?: string): PrixResolu => resoudreLePrix(s, prix, preneurId ?? meneurDuMonde(s)?.id);
 
 /** Pourquoi le prix résolu ne se paie pas : son montant (`refusDuMontant`), puis le premier de ses objets que les
  *  inventaires de ses porteurs ne couvrent pas (`refusDesObjets`), puis son fret que le lieu du groupe ne tient pas

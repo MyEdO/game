@@ -1,6 +1,8 @@
 # Qui gouverne une ville
 
-Ticket : #7769. Sources : EERC 100, 102-108 (Diesdorf) ; PDT 05 l.54, l.72, l.122-140 (Middenheim) ; MSR 04 l.303-307 et EDOC 05
+Ticket: #7769
+
+Sources : EERC 100, 102-108 (Diesdorf) ; PDT 05 l.54, l.72, l.122-140 (Middenheim) ; MSR 04 l.303-307 et EDOC 05
 l.106-114, l.238-240 (Kemperbad, chartes, impôts) ; EDO 10 l.23-39 (Bögenhafen) ; *Livre d'Ubersreik* 01 l.196-221, 03 l.65, l.135, 04 l.51, l.106, l.334 ; DSLF 083 ; CRB 079.
 Jugé par un juge neuf le 2026-12-24, amendé sur ses neuf points, puis à l'écriture des lots 1 à 4.
 

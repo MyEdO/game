@@ -55,7 +55,16 @@ import {
 } from './pendings';
 import { entiteInterlocutrice, ouvrirDialogue } from './dialogue';
 import { revealToStep } from './revealStep';
-import { Combatant, estLigneDeDR, type Difficulty, type DiseaseExposure, type EffectSource, type LigneDeModificateur, type ModLine } from '../engine/types';
+import {
+  Combatant,
+  estLigneDeDR,
+  type Difficulty,
+  type DiseaseExposure,
+  type EffectSource,
+  type LigneDeModificateur,
+  type ModificateursDuTest,
+  type ModLine,
+} from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import {
@@ -147,6 +156,7 @@ import {
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { constaterDeces, restoreFortune } from '../engine/fortune';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
+import { talentQuiDispense } from '../engine/talentsPossedes';
 import { acquisitionPsychoActive, CALME, calmeDAcquisition, traitsPsyPossedes, type PsychTrait } from '../engine/psychology';
 import { faitDuTraitCible, ouvrirLeTrauma } from './cibleAcquise';
 import type { FabriqueDId } from '../engine/fabriqueDId';
@@ -1865,9 +1875,19 @@ export function messageOpHorsDeSaCible(e: Omit<EffectOp, 'type' | 'ops'> & { ops
   return messageOpDesHerosHorsDesHeros(e);
 }
 
-// LDB 08 l.40-46
-const reactionAuStatutActive = (spec: FlowTest, cat: Catalogue): boolean =>
+/** Le Test `spec` tire-t-il une Réaction au Statut. LDB 08 l.40-46 */
+const reactionAuStatutActive = (spec: Pick<FlowTest, 'skill' | 'vsStatus'>, cat: Catalogue): boolean =>
   seMesureAuStatut(spec, cat) && regleActive('social-reaction-au-statut', cat) === true;
+
+/** La Réaction au Statut du Test `spec`, tirée s'il en tire une. */
+export const reactionDuTest = (spec: Pick<FlowTest, 'skill' | 'vsStatus'>, cat: Catalogue): IssueDeReaction | undefined =>
+  reactionAuStatutActive(spec, cat) ? tirerLaReactionAuStatut(battleRng(), cat) : undefined;
+
+/** Les lignes que l'écart des Statuts pose au Test `test` de `acteur`, qui se tient en `ou`, sous la Réaction `reaction`.
+ *  LDB 08 l.57-83 ; LDB 10 l.570 ; CRB 028 l.78-82 */
+export const lignesDuStatut = (s: Pick<EtatDeJeu, 'worldMap' | 'battle'>, ou: Parameters<typeof regionDe>[1], acteur: Combatant,
+  test: Omit<Parameters<typeof modificateursDeStatut>[1], 'roundDeCombat'>, cat: Catalogue): ModificateursDuTest =>
+  modificateursDeStatut(acteur, { ...test, roundDeCombat: !!s.battle }, cat, identitesDEmprunt(acteur, lignee(s.worldMap, regionDe(s.worldMap, ou)).map((r) => r.id), cat));
 
 /** Une voie d'un Test de flux : le sujet complet de son jet, et sa Difficulté propre s'il en a une. */
 type VoieDeFlux = SujetDuJet & Pick<FlowTest, 'difficulty'>;
@@ -1897,10 +1917,7 @@ function preparerLeTestDeScene(
   const imposed = options?.impose;
   if (imposed?.dead) return undefined;
   const groupes = isSocialTest(spec, cat) && spec.vsGroups?.length ? spec.vsGroups : undefined;
-  // LDB 10 l.570
-  const ici = lignee(s.worldMap, regionDe(s.worldMap, ouSeTient(s))).map((r) => r.id);
-  const faceAuStatut = { ...spec, monde: cc.monde, roundDeCombat: !!s.battle, reaction: options?.reaction };
-  const duStatut = (acteur: Combatant) => modificateursDeStatut(acteur, faceAuStatut, cat, identitesDEmprunt(acteur, ici, cat));
+  const duStatut = (acteur: Combatant) => lignesDuStatut(s, ouSeTient(s), acteur, { ...spec, monde: cc.monde, reaction: options?.reaction }, cat);
   // LDB 21 ; LDB 08 ; CRB 041 l.17 ; CRB 115 l.15
   const sociauxPsy = (acteur: Combatant) => (groupes ? modificateursSociauxPsy(acteur, groupes, cat) : { mods: [], modsDR: [], sources: [] });
   const lignesPsy = (acteur: Combatant) => sociauxPsy(acteur).mods;
@@ -2010,7 +2027,7 @@ export function openSkillTest(
   },
 ): boolean {
   const cat = get().catalogue;
-  const reaction = reactionAuStatutActive(spec, cat) ? tirerLaReactionAuStatut(battleRng(), cat) : undefined;
+  const reaction = reactionDuTest(spec, cat);
   // MSRC 15 l.149-159.
   const capricieux = isSocialTest(spec, cat) && spec.vsCapricieux ? tirerLeCapricieux(battleRng(), cat) : undefined;
   const capriciousRoll = capricieux?.roll;
@@ -2179,6 +2196,12 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
       if (seul !== undefined && parmi && !parmi.includes(seul)) return after;
       // LDB 09 l.30 ; CRB 020 l.17
       if (porteurEnJeu && !saitTenter(porteurEnJeu, node.test, cc)) return { kind: 'sequence', etapes: [node.echec, after] };
+      const teneurs = porteurEnJeu ? [porteurEnJeu] : (porteur === undefined ? get().party : groupeDuFlow()).filter((h) => !h.dead && (!parmi || parmi.includes(h.id)));
+      const dispense = dispenseDuFlow(get(), teneurs, node.test, cc);
+      if (dispense) {
+        get().ecrireAuJournal([dispense]);
+        return { kind: 'sequence', etapes: [node.reussite, after] };
+      }
       const qui = { ...(seul !== undefined ? { actorId: seul } : parmi ? { parmi } : {}), ...(porteur !== undefined ? { porteur } : {}) };
       return ouvrir(() => openSkillTest(get, set, node.test, cc, node.reussite, node.echec, qui), after, after);
     },
@@ -2405,6 +2428,16 @@ function testeursAdmis(heros: readonly Combatant[], test: FlowTest, cc: Conditio
   if (!test.gate && !test.testeur) return undefined;
   return heros.filter((h) => !h.dead && (!test.testeur || h.id === test.testeur)
     && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h, cat), catalogue: cat }).joue).map((h) => h.id);
+}
+
+/** Ce que le journal dit du premier de `heros` qu'un Talent dispense du Test `test` (`talentQuiDispense`) ; `undefined` : il se jette. CRB 021 l.93 */
+function dispenseDuFlow(s: EtatDeJeu & CatalogueDeLaPartie, heros: readonly Combatant[], test: FlowTest, cc: ConditionCtx): EntreeDuJournal | undefined {
+  for (const h of heros) {
+    const { sujet, difficulty } = resoudreFlowTest(test, { cc: ccDuTesteur(cc, h, s.catalogue), sujet: h, catalogue: s.catalogue });
+    const talent = talentQuiDispense(h, { ...sujet, contexte: test.contexte }, difficulty, conditionsTenues(s), s.catalogue);
+    if (talent) return entreeDeSansObjet(nomDe(h), { motif: 'dispenseDuTest', talent });
+  }
+  return undefined;
 }
 
 /** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.197 */

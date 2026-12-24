@@ -276,7 +276,10 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
   'peser-sur-un-conseil': {
     charme: { skill: 'charme', difficulty: 'accessible', ref: 'EERC 100 l.63' },
     intimidation: { skill: 'intimidation', difficulty: 'accessible', ref: 'EERC 100 l.63' },
+    subornation: { skill: 'subornation', difficulty: 'intermediaire', ref: 'LDB 09 l.541 ; LDB 12 l.148' },
+    mensonge: { skill: 'charme', difficulty: 'intermediaire', ref: 'CRB 028 l.38 ; LDB 12 l.166' },
   },
+  'parler-en-public': { conseil: { skill: 'charme', difficulty: 'accessible', ref: 'LDB 09 l.91-93 ; EERC 100 l.63' } },
   'chasse-a-l-homme': {
     sommer: { skill: 'intimidation', difficulty: 'tresDifficile', ref: 'DSLF 104 l.19' },
     'sommer-sous-termes-favorables': { skill: 'intimidation', difficulty: 'intermediaire', ref: 'DSLF 104 l.19' },

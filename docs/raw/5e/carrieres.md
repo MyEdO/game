@@ -14,6 +14,7 @@ Cette fiche couvre l'**anatomie d'une carrière** en 5e (niveaux, *Advance Schem
 - [Index des carrières du livre de base](#index-des-carrières-du-livre-de-base)
 - [Dotations des carrières absentes de la v4](#dotations-des-carrières-absentes-de-la-v4)
 - [Statut et Tests sociaux](#statut-et-tests-sociaux)
+- [Tests sociaux courants](#tests-sociaux-courants)
 
 ---
 
@@ -164,3 +165,25 @@ Lectures maison, révisables à la revue du module :
 **Preuve d’implémentation :** CRB 028 l.78
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecarrieresstatut-et-tests-sociaux)
+
+---
+
+## Tests sociaux courants
+
+Table **COMMON SOCIAL TESTS** (`CRB 028 l.27-41`), ce qu'elle dit de qui pèse sur un conseil :
+
+| Action | Test | Source |
+|---|---|---|
+| *Convince someone to do what you want* | *Charm* opposé au *Cool* de la cible ; *Intimidate* obtient à court terme, et laisse un problème à long terme | `CRB 028 l.34` |
+| *Inspire a crowd* | *Charm* opposé au plus bas *Cool* de ceux qui écoutent | `CRB 028 l.36` |
+| *Lying* | *Cool*, *Charm* ou *Entertain (Acting)* opposé à l'*Intuition* de qui écoute | `CRB 028 l.38` |
+
+Talents : *Cat-tongued* a l'*Advantage* au *Charm* pour mentir (`CRB 021 l.113`), *Public Speaker* au *Charm* devant un groupe (`CRB 021 l.490`).
+
+Le Talent *Briber* dit, sans Test, qui s'achète et à quel prix (`CRB 021 l.93`).
+
+Lectures maison, révisables à la revue du module : au conseil, la Difficulté Accessible (+20) que la campagne pose à ce Test (`EERC 100 l.63`) tient lieu du *Cool* opposé au *Charm* ; le mensonge se joue au Charme ; un notable vaut 45 en Intuition et en Calme ; le livre ne dit pas combien écoutent, et le discours gagne le nombre de personnes du livre de base 4e.
+
+**Preuve d’implémentation :** CRB 028 l.36
+
+**Implémente :** [État calculé](../implemente.generated.md#5ecarrierestests-sociaux-courants)

@@ -613,8 +613,8 @@ export interface DeliberationEnCours { readonly echeance: number; readonly dites
 
 /** Une ville gouvernée telle que la partie l'a changée (`noyau/villes.ts`) : sa caisse, en sous de cuivre ; son impôt, absent :
  *  ordinaire ; `rues`, absent : tenues ; `corvee` : son conseil a mis la milice aux travaux ; ses affaires en cours, par id, et la minute où chacune a été
- *  tranchée ; ses élections, par siège, et leur candidat ; les héros qui y siègent, par siège ; les tentatives faites sur chaque voix ; la
- *  minute de la dernière proposition d'un élu. MyEdO/game#7769 */
+ *  tranchée ; ses élections, par siège, et leur candidat ; les héros qui y siègent, par siège ; les tentatives faites sur chaque voix ;
+ *  les voix qu'un corrupteur a percées, leur rangée d'intégrité et leur revenu tiré, en sous de cuivre ; la minute de la dernière proposition d'un élu. MyEdO/game#7769 */
 export interface EtatDeVille {
   readonly caisse: number;
   readonly impot?: import('../engine/gouvernement').NiveauDImpot;
@@ -625,6 +625,7 @@ export interface EtatDeVille {
   readonly scrutins?: Readonly<Record<string, DeliberationEnCours & { readonly candidat: { readonly id: string } }>>;
   readonly tenus?: Readonly<Record<string, readonly { readonly id: string }[]>>;
   readonly tentatives?: Readonly<Record<string, number>>;
+  readonly percees?: Readonly<Record<string, { readonly integrite: string; readonly revenu?: number }>>;
   readonly proposition?: number;
 }
 

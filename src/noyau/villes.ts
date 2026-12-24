@@ -9,7 +9,7 @@ import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { MapPlace } from './worldMap';
-import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
+import { SEIGNEUR, type Gouvernement } from '../data/schemas/grammaire/gouvernement';
 import { entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { daysPerYear, joursParSemaine } from '../engine/clock';
@@ -31,9 +31,6 @@ import { tenantEnPersonne } from './garde';
 
 export type Affaire = EntreeDuDataset<'affairesDeVille'>;
 export type VilleEnJeu = Jeu & Partial<CatalogueDeLaPartie>;
-
-/** La voix du seigneur d'un lieu, parmi celles de ses sièges. */
-export const SEIGNEUR = 'seigneur';
 
 /** Les semaines de recettes que tient en caisse une ville sans état en partie. Valeur maison. */
 const SEMAINES_D_AVANCE = 8;

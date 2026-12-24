@@ -3078,7 +3078,7 @@
       "page": 87,
       "note": "EERC 100 l.63"
     },
-    "maison": "Un héros gagne une voix du conseil d’une ville, ou celle de son seigneur, par un Test réussi : elle soutient alors l’issue qu’il défend. Chaque tentative rend la suivante plus dure d’un cran ; à la quatrième, la voix est hostile et n’écoute plus. Elle oublie une tentative par tour de campagne.",
+    "maison": "Un héros gagne une voix du conseil d’une ville, ou celle de son seigneur, par un Test réussi : elle soutient alors l’issue qu’il défend. Un siège à plusieurs vote d’un bloc, et qui parle pour lui l’engage en tête-à-tête. Chaque Test de Charme ou d’Intimidation, réussi ou non, rend le suivant plus dur d’un cran ; à la quatrième tentative, la voix est hostile et n’écoute plus. Elle oublie une tentative par tour de campagne. L’écart de Statut avec elle compte (LDB 08 l.57-73). La Difficulté du conseil (EERC 100 l.63) tient lieu, aux deux éditions, du Calme que CRB 028 l.34 oppose au Charme. Un pot-de-vin versé et un mensonge cru ne durcissent rien ; un mensonge démasqué rend la voix hostile aussitôt ; une voix hostile ne prend plus que l’argent d’un prix qu’elle a déjà dit.",
     "tests": [
       {
         "id": "charme",
@@ -3109,6 +3109,124 @@
           },
           "difficulty": "accessible"
         }
+      },
+      {
+        "id": "subornation",
+        "label": "Soudoyer une voix",
+        "source": {
+          "book": "livre-de-base",
+          "page": 130,
+          "note": "LDB 09 l.541"
+        },
+        "maison": "Le livre ne nomme pas de Difficulté : Intermédiaire (+0), un Test que le MJ ne modifie pas (LDB 12 l.9, l.148). Réussi, il perce l’intégrité de la voix ; à +1 DR, son prix aussi, d’un Échelon Argent 3 pour un conseiller, Or 3 pour un seigneur (DSLF 096 l.7-26). Le revenu tiré est celui de cette voix pour de bon. Un siège à plusieurs s’achète au prix de la majorité des siens. L’enjeu est modéré, ou grave quand il dessert ce dont elle se soucie. À −1 DR ou moins, elle comprend : c’est une tentative de plus.",
+        "test": {
+          "skill": {
+            "id": "subornation"
+          },
+          "difficulty": "intermediaire",
+          "contexte": "potDeVin"
+        }
+      },
+      {
+        "id": "mensonge",
+        "label": "Mentir à une voix",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 140,
+          "note": "CRB 028 l.38"
+        },
+        "maison": "Le Test opposé Intermédiaire (+0), défaut que le livre pose aux Tests opposés (LDB 12 l.166), contre l’Intuition d’un notable, 45. Manqué, le héros est démasqué : la voix est hostile.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "intermediaire",
+          "contexte": "mensonge",
+          "opposed": {
+            "attacker": "initiative",
+            "attackerSkill": "intuition",
+            "defenderMustWin": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "parler-en-public",
+    "type": "regles",
+    "label": "Parler en public",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "parler-en-public",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "27a0638f5c2b69a8"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 119,
+      "note": "LDB 09 l.91-93"
+    },
+    "tests": [
+      {
+        "id": "conseil",
+        "label": "Parler devant tout le conseil",
+        "source": {
+          "book": "livre-de-base",
+          "page": 119,
+          "note": "LDB 09 l.91-93"
+        },
+        "maison": "La Difficulté est celle qu’un conseil oppose à qui pèse sur lui (EERC 100 l.63), durcie comme à la voix qui a essuyé le moins de tentatives. Les voix les moins lasses cèdent d’abord, puis celles que l’issue contrarie le moins : elles n’ont pas de Force Mentale. Un siège à plusieurs suit d’un bloc quand la majorité des siens est gagnée. Une salle où une voix défend une autre issue s’oppose, à 35. Le Statut le plus haut de la salle compte. Un Échec Stupéfiant rend hostiles toutes les voix qui écoutaient.",
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "accessible",
+          "contexte": "foule",
+          "opposed": {
+            "attacker": "force-mentale",
+            "defenderMustWin": true
+          }
+        },
+        "siReticente": true
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "tests": [
+          {
+            "id": "conseil",
+            "label": "Parler devant tout le conseil",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 140,
+              "note": "CRB 028 l.36"
+            },
+            "maison": "La Difficulté est celle qu’un conseil oppose à qui pèse sur lui (EERC 100 l.63), durcie comme à la voix qui a essuyé le moins de tentatives. Les voix les moins lasses cèdent d’abord, puis celles que l’issue contrarie le moins : elles n’ont pas de Force Mentale. Un siège à plusieurs suit d’un bloc quand la majorité des siens est gagnée. Le livre ne dit pas combien écoutent : Bonus de Sociabilité et DR, comme LDB 09 l.91. Le Calme le plus bas de la salle est celui d’un notable, 45. Le Statut le plus haut de la salle compte. Un Échec Stupéfiant rend hostiles toutes les voix qui écoutaient.",
+            "test": {
+              "skill": {
+                "id": "charme"
+              },
+              "difficulty": "accessible",
+              "contexte": "foule",
+              "opposed": {
+                "attacker": "force-mentale",
+                "attackerSkill": "calme",
+                "defenderMustWin": true
+              }
+            }
+          }
+        ]
       }
     ]
   },

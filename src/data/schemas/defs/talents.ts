@@ -40,15 +40,16 @@ const DECLENCHEURS_DE_L_ELAN_EN_JEU: readonly string[] = ['onGainCondition', 'on
 export const file = 'talents.json';
 export const famille = 'entite';
 
-/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 */
+/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; LDB 10 l.796 */
 export const donneDuTalentSchema = enumNomme({
   avantage: 'l’Avantage',
   unites: 'le DR ou le dé des unités, au mieux',
   dispense: 'la dispense du Test',
+  sansOpposition: 'un Test que nul n’oppose',
 });
 
-/** Les contextes dont le flux lit la dispense (`talentQuiDispense`). CRB 021 l.530, l.562 */
-const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer'] as const satisfies readonly ContexteDeTest[];
+/** Les contextes dont le flux lit la dispense (`talentQuiDispense`). CRB 021 l.93, l.530, l.562 */
+const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer', 'potDeVin'] as const satisfies readonly ContexteDeTest[];
 
 /** LDB 10 l.636-644 */
 const testMatchSchema = nommerChamps(z.strictObject({

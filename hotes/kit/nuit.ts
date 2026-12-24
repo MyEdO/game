@@ -203,7 +203,7 @@ function partie(z: Zones, tenue: TenueDeLaNuit, avis: string, d: DessinsDeLHote)
     corps: `${avis}${bilan ? glose({ texte: esc(bilan.texte) }) : ''}${regle ? `<p>${esc(regle.texte)}</p>` : ''}
     ${f?.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}${autres}${aLaTable && filet() + aLaTable}
     ${objet && objet.libelle ? `<div class="au-jeu rubrique">${auxSeparateurs(objet.libelle)}</div>` : ''}${reglages.map(saisie).join('')}`,
-    ...(mise ? { pied: `<div class="enjeu">${nombre(mise, d, true)}<div class="compte">${puces.length ? `<table>${puces.map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), variante: 'tabulaire', format: 'nombre' })).join('')}</table>` : ''}${comptes.map((c) => nombre(c, d, false)).join('')}</div></div>` } : {}),
+    pied: mise ? `<div class="enjeu">${nombre(mise, d, true)}<div class="compte">${puces.length ? `<table>${puces.map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), variante: 'tabulaire', format: 'nombre' })).join('')}</table>` : ''}${comptes.map((c) => nombre(c, d, false)).join('')}</div></div>` : '',
     ...(f ? { geste: plaqueDuFormulaire(f, { armee: true, icone: d.icone('navigation/des') }) } : {}),
   });
   const contenu = f

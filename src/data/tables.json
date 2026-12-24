@@ -19278,7 +19278,7 @@
                 {
                   "op": "tirageCommun",
                   "table": {
-                    "id": "integrite-du-guet"
+                    "id": "integrite"
                   },
                   "cible": "heros"
                 }
@@ -19874,7 +19874,8 @@
                 }
               }
             },
-            "payeur": "heros"
+            "payeur": "heros",
+            "potDeVin": true
           },
           "oui": {
             "kind": "test",
@@ -20031,11 +20032,11 @@
     ]
   },
   {
-    "id": "integrite-du-guet",
+    "id": "integrite",
     "type": "tables",
     "kind": "tiree",
-    "label": "L’intégrité du Guet",
-    "maison": "La table du livre pour un homme du Guet d’Échelon Argent 1 : il refuse, ou son prix se multiplie selon la gravité du délit.",
+    "label": "L’intégrité",
+    "maison": "Un homme du Guet y est tiré à l’Échelon Argent 1. Devant un délit, qui refuse mène à la sanction ; payé, le délit n’a jamais existé.",
     "source": {
       "book": "deft-steps-light-fingers",
       "page": 98,
@@ -20047,7 +20048,7 @@
     },
     "entries": [
       {
-        "id": "guet-incorruptible",
+        "id": "incorruptible",
         "min": 1,
         "max": 2,
         "label": "Incorruptible",
@@ -20070,11 +20071,16 @@
         }
       },
       {
-        "id": "guet-pliable",
+        "id": "pliable",
         "min": 3,
         "max": 8,
         "label": "Pliable",
         "ops": [],
+        "foisLeRevenu": {
+          "mineur": 1,
+          "modere": 3,
+          "grave": 5
+        },
         "consequence": {
           "kind": "si",
           "condition": {
@@ -20098,12 +20104,44 @@
             }
           },
           "sinon": {
-            "kind": "si",
-            "condition": {
-              "kind": "casier",
-              "gravite": "grave"
+            "kind": "choix",
+            "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
+            "prix": {
+              "montant": {
+                "brass": {
+                  "tire": "potDeVin",
+                  "de": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      "factor": 12
+                    }
+                  }
+                }
+              },
+              "payeur": "heros",
+              "potDeVin": {
+                "rangee": "pliable"
+              }
             },
-            "alors": {
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "delitSolde",
+                    "issue": "ignore"
+                  }
+                ]
+              }
+            },
+            "non": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
@@ -20112,168 +20150,28 @@
                   {
                     "op": "rangeeDeTable",
                     "table": {
-                      "id": "pot-de-vin"
+                      "id": "sanction-du-guet"
                     },
-                    "valeur": 5
+                    "valeur": 1
                   }
                 ]
-              }
-            },
-            "sinon": {
-              "kind": "si",
-              "condition": {
-                "kind": "casier",
-                "gravite": "modere"
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "rangeeDeTable",
-                      "table": {
-                        "id": "pot-de-vin"
-                      },
-                      "valeur": 3
-                    }
-                  ]
-                }
-              },
-              "sinon": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "rangeeDeTable",
-                      "table": {
-                        "id": "pot-de-vin"
-                      },
-                      "valeur": 1
-                    }
-                  ]
-                }
               }
             }
           }
         }
       },
       {
-        "id": "guet-venal",
+        "id": "venal",
         "min": 9,
         "max": 10,
         "label": "Vénal",
         "ops": [],
-        "consequence": {
-          "kind": "si",
-          "condition": {
-            "kind": "casier",
-            "gravite": "odieux"
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "rangeeDeTable",
-                  "table": {
-                    "id": "pot-de-vin"
-                  },
-                  "valeur": 6
-                }
-              ]
-            }
-          },
-          "sinon": {
-            "kind": "si",
-            "condition": {
-              "kind": "casier",
-              "gravite": "grave"
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "rangeeDeTable",
-                    "table": {
-                      "id": "pot-de-vin"
-                    },
-                    "valeur": 4
-                  }
-                ]
-              }
-            },
-            "sinon": {
-              "kind": "si",
-              "condition": {
-                "kind": "casier",
-                "gravite": "modere"
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "rangeeDeTable",
-                      "table": {
-                        "id": "pot-de-vin"
-                      },
-                      "valeur": 2
-                    }
-                  ]
-                }
-              },
-              "sinon": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "rangeeDeTable",
-                      "table": {
-                        "id": "pot-de-vin"
-                      },
-                      "valeur": 1
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    ]
-  },
-  {
-    "id": "pot-de-vin",
-    "type": "tables",
-    "kind": "parValeur",
-    "label": "Le pot-de-vin",
-    "maison": "Le prix d’un homme du Guet d’Échelon Argent 1, 1D10 pistoles, au multiplicateur que lui vaut son intégrité devant la gravité du délit. Payé, le délit n’a jamais existé.",
-    "source": {
-      "book": "deft-steps-light-fingers",
-      "page": 98,
-      "note": "DSLF 096 l.16-20"
-    },
-    "borneHauteOuverte": true,
-    "entries": [
-      {
-        "id": "pot-de-vin-1",
-        "min": 1,
-        "max": 1,
-        "label": "Pot-de-vin, le prix courant",
-        "ops": [],
+        "foisLeRevenu": {
+          "mineur": 1,
+          "modere": 2,
+          "grave": 4,
+          "odieux": 10
+        },
         "consequence": {
           "kind": "choix",
           "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
@@ -20294,302 +20192,10 @@
                 }
               }
             },
-            "payeur": "heros"
-          },
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "delitSolde",
-                  "issue": "ignore"
-                }
-              ]
+            "payeur": "heros",
+            "potDeVin": {
+              "rangee": "venal"
             }
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "rangeeDeTable",
-                  "table": {
-                    "id": "sanction-du-guet"
-                  },
-                  "valeur": 1
-                }
-              ]
-            }
-          }
-        }
-      },
-      {
-        "id": "pot-de-vin-2",
-        "min": 2,
-        "max": 2,
-        "label": "Pot-de-vin, le double",
-        "ops": [],
-        "consequence": {
-          "kind": "choix",
-          "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
-          "prix": {
-            "montant": {
-              "brass": {
-                "tire": "potDeVin",
-                "de": {
-                  "times": {
-                    "of": {
-                      "dice": {
-                        "n": 1,
-                        "sides": 10
-                      }
-                    },
-                    "factor": 24
-                  }
-                }
-              }
-            },
-            "payeur": "heros"
-          },
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "delitSolde",
-                  "issue": "ignore"
-                }
-              ]
-            }
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "rangeeDeTable",
-                  "table": {
-                    "id": "sanction-du-guet"
-                  },
-                  "valeur": 1
-                }
-              ]
-            }
-          }
-        }
-      },
-      {
-        "id": "pot-de-vin-3",
-        "min": 3,
-        "max": 3,
-        "label": "Pot-de-vin, le triple",
-        "ops": [],
-        "consequence": {
-          "kind": "choix",
-          "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
-          "prix": {
-            "montant": {
-              "brass": {
-                "tire": "potDeVin",
-                "de": {
-                  "times": {
-                    "of": {
-                      "dice": {
-                        "n": 1,
-                        "sides": 10
-                      }
-                    },
-                    "factor": 36
-                  }
-                }
-              }
-            },
-            "payeur": "heros"
-          },
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "delitSolde",
-                  "issue": "ignore"
-                }
-              ]
-            }
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "rangeeDeTable",
-                  "table": {
-                    "id": "sanction-du-guet"
-                  },
-                  "valeur": 1
-                }
-              ]
-            }
-          }
-        }
-      },
-      {
-        "id": "pot-de-vin-4",
-        "min": 4,
-        "max": 4,
-        "label": "Pot-de-vin, quatre fois le prix",
-        "ops": [],
-        "consequence": {
-          "kind": "choix",
-          "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
-          "prix": {
-            "montant": {
-              "brass": {
-                "tire": "potDeVin",
-                "de": {
-                  "times": {
-                    "of": {
-                      "dice": {
-                        "n": 1,
-                        "sides": 10
-                      }
-                    },
-                    "factor": 48
-                  }
-                }
-              }
-            },
-            "payeur": "heros"
-          },
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "delitSolde",
-                  "issue": "ignore"
-                }
-              ]
-            }
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "rangeeDeTable",
-                  "table": {
-                    "id": "sanction-du-guet"
-                  },
-                  "valeur": 1
-                }
-              ]
-            }
-          }
-        }
-      },
-      {
-        "id": "pot-de-vin-5",
-        "min": 5,
-        "max": 5,
-        "label": "Pot-de-vin, cinq fois le prix",
-        "ops": [],
-        "consequence": {
-          "kind": "choix",
-          "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
-          "prix": {
-            "montant": {
-              "brass": {
-                "tire": "potDeVin",
-                "de": {
-                  "times": {
-                    "of": {
-                      "dice": {
-                        "n": 1,
-                        "sides": 10
-                      }
-                    },
-                    "factor": 60
-                  }
-                }
-              }
-            },
-            "payeur": "heros"
-          },
-          "oui": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "delitSolde",
-                  "issue": "ignore"
-                }
-              ]
-            }
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "rangeeDeTable",
-                  "table": {
-                    "id": "sanction-du-guet"
-                  },
-                  "valeur": 1
-                }
-              ]
-            }
-          }
-        }
-      },
-      {
-        "id": "pot-de-vin-10",
-        "min": 6,
-        "max": null,
-        "label": "Pot-de-vin, dix fois le prix",
-        "ops": [],
-        "consequence": {
-          "kind": "choix",
-          "invite": "Glisser un pot-de-vin au Guet, plutôt que de répondre du délit ?",
-          "prix": {
-            "montant": {
-              "brass": {
-                "tire": "potDeVin",
-                "de": {
-                  "times": {
-                    "of": {
-                      "dice": {
-                        "n": 1,
-                        "sides": 10
-                      }
-                    },
-                    "factor": 120
-                  }
-                }
-              }
-            },
-            "payeur": "heros"
           },
           "oui": {
             "kind": "effet",
@@ -21351,7 +20957,8 @@
                         },
                         "difficulty": "complexe"
                       }
-                    ]
+                    ],
+                    "contexte": "potDeVin"
                   },
                   "reussite": {
                     "kind": "effet",
@@ -21362,7 +20969,7 @@
                         {
                           "op": "tirageCommun",
                           "table": {
-                            "id": "integrite-du-guet"
+                            "id": "integrite"
                           },
                           "cible": "heros"
                         }
@@ -26711,7 +26318,8 @@
                 }
               }
             },
-            "payeur": "heros"
+            "payeur": "heros",
+            "potDeVin": true
           },
           "oui": {
             "kind": "sequence",

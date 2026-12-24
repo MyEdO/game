@@ -143,7 +143,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   // dont un jet décide, les gestes à retenir avant de les jouer, et ce que le prochain dessin amène en vue sur une colonne.
   let negoce: { vue: Extract<Vue, { type: 'panneau' }>; auQuai: boolean; tenue: TenueAuCommerce; etal?: ZonesDuPanneau; aRetenir: ReadonlySet<string>; montrer?: string } | undefined;
   // Le lieu dont on commande les hommes, que sa plaque ouvre sur l'écran du lieu et que son retour ferme. MyEdO/game#7672
-  let pageDuLieu: PageDuLieu | undefined;
+  // La page du lieu ouverte, et ce qu'on y tient : elle se retrouve telle quelle après un jet.
+  let pageDuLieu: { nom: PageDuLieu; tenue: TenueAuCommerce } | undefined;
   let escale: Extract<Vue, { type: 'panneau' }> | undefined;
   let postes = false;
   let marin = '';
@@ -213,7 +214,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     }
     const auLieu = (ev.target as Element).closest<HTMLElement>('[data-page-du-lieu]')?.dataset.pageDuLieu as PageDuLieu | undefined;
     if (montree && auLieu) {
-      pageDuLieu = auLieu;
+      pageDuLieu = { nom: auLieu, tenue: {} };
       return afficher(montree);
     }
     const auVolet = (ev.target as Element).closest<HTMLElement>('[data-volet]')?.dataset.volet as VoletDuLieu | undefined;
@@ -373,14 +374,15 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     });
     const sansRonds = (ecran: EcranMonte, apres?: () => void): void => poser(ecran, apres, '');
     if (v.type === 'panneau') {
-      const tenue = negoce?.tenue ?? {};
-      if (!alEcranDuLieu(v, v.disposition ?? '')) pageDuLieu = undefined;
-      const duCommerce = pageDuLieu ? v.pagesDuLieu?.[pageDuLieu](tenue) : v.commerce?.(tenue);
+      const tenue = negoce?.tenue ?? pageDuLieu?.tenue ?? {};
+      if (!alEcranDuLieu(v, v.disposition ?? '') && !v.zones['fenetre.titre'].length) pageDuLieu = undefined;
+      if (pageDuLieu) pageDuLieu.tenue = tenue;
+      const duCommerce = pageDuLieu ? v.pagesDuLieu?.[pageDuLieu.nom](tenue) : v.commerce?.(tenue);
       const auMarche = !!duCommerce?.['commerce.services']?.length, auJet = !!duCommerce?.['fenetre.titre']?.length;
       const etal = v.disposition === 'marchand' ? v.zones : auJet && !auMarche ? negoce?.etal : undefined;
       if (duCommerce || etal) {
         const auQuai = v.disposition === 'port' || (auJet && !!negoce?.auQuai);
-        const z = { ...v.zones, 'journal.lignes': [], ...duCommerce }, o = { avis: message, decor: pageDuLieu ? DECORS_DU_LIEU[pageDuLieu](dessins) : decorDuMarche(auQuai) };
+        const z = { ...v.zones, 'journal.lignes': [], ...duCommerce }, o = { avis: message, decor: pageDuLieu ? DECORS_DU_LIEU[pageDuLieu.nom](dessins) : decorDuMarche(auQuai) };
         const montrer = auJet ? '[data-piece="fenetre"]' : negoce?.montrer;
         const haut = negoce ? vue.querySelector('.ecran-plein')?.scrollTop ?? 0 : 0;
         // Une liste garde son défilement tant que ce qui l'ouvre ne change pas.
