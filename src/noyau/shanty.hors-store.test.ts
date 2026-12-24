@@ -4,7 +4,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { applyOps, skillDRBonus, charDRBonusOf } from '../engine/ops';
+import { applyOps, charDRBonusOf } from '../engine/ops';
 import { testStatePenalty, poserLEtat } from '../engine/conditions';
 import { crewRoleValue, crewTestModOf, rollCrewRole } from '../engine/crewMorale';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -13,7 +13,7 @@ import { makeRNG } from '../engine/dice';
 import { deFixe } from '../engine/dice.testkit';
 import { rollBatchParticipant } from './cascade';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import { propulsionsDuNavire } from '../engine/shipBuild';
 
 import { jete } from '../engine/tests.testkit';
 import { sommeDesModificateursDR, type Combatant, type SkillInstance } from '../engine/types';
@@ -21,11 +21,12 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { FIN } from '../engine/journal.testkit';
 import { t } from '../i18n';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
 const catalogue = () => banc.getState().catalogue;
-const navigation = () => propulsionDuNavire('cogue', undefined, 'maritime', undefined, catalogue())!.competence;
+const navigation = () => propulsionsDuNavire('cogue', undefined, 'maritime', catalogue())[0].competence;
 
 /**
  * #34 — CHANSONS DE MARIN (MDG 09 l.32-40 Talent + l.218-248 liste) : vocabulaire GÉNÉRIQUE
@@ -209,11 +210,11 @@ describe('Commandant émérite (MDG 09 l.50-54) — +niveau DR aux Tests d’éq
     talents: [{ talentId: 'commandant-emerite', times }],
   });
 
-  it('le cadre `equipage` ouvre le Talent au Test, les DR d’effet de sa Compétence et de sa Caractéristique avec lui (MDG 09 l.54, l.232, l.236)', () => {
+  it('le contexte `equipage` ouvre le Talent au Test, les DR d’effet de sa Compétence et de sa Caractéristique avec lui (MDG 09 l.54, l.232, l.236)', () => {
     const porteur = Object.assign(cap(2), { activeEffects: [{ label: 'Chansons', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'commandement' }, bonus: 1 }, { characteristic: 'sociabilite', bonus: 3 }] }] });
     banc.setState({ party: [porteur as never] });
-    const jet = (cadreDuTest?: { equipage: true }) => rollBatchParticipant({ id: 'cap', teste: { skill: { id: 'commandement' } }, difficulty: 'intermediaire', base: 80, target: 80, result: null, cadreDuTest }, deFixe(30)).sl;
-    expect([jet({ equipage: true }), jet()]).toEqual([5 + 2 + 1 + 3, 5 + 1 + 3]);
+    const jet = (contexte?: 'equipage') => rollBatchParticipant({ id: 'cap', teste: { skill: { id: 'commandement' } }, difficulty: 'intermediaire', base: 80, target: 80, result: null, ...(contexte ? { contexte } : {}) }, deFixe(30)).sl;
+    expect([jet('equipage'), jet()]).toEqual([5 + 2 + 1 + 3, 5 + 1 + 3]);
   });
 
   /** Le jet au dé 1 du rôle `role` tenu par `c`, lu par la porte des jets de la partie. */

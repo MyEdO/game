@@ -36,11 +36,11 @@ function banc(depart: number, catalogue = cat) {
 }
 
 describe('Résistance en fin de journée', () => {
-  it.each([[true, false, 5], [true, true, 8], [false, false, 0], [false, true, 3]] as const)(
-    'succès %s, repos %s donne %i PB sans effacer les États de sommeil', (success, journeeDeRepos, gain) => {
+  it.each([[true, 0, 5], [true, 1, 8], [false, 0, 0], [false, 1, 3], [false, 2, 6]] as const)(
+    'succès %s, %i journée(s) de repos donnent %i PB sans effacer les États de sommeil', (success, journeesDeRepos, gain) => {
       const h = blesse();
       projeterLesEtats(h, [{ id: 'extenue', value: 1 }, { id: 'a-terre', value: 1 }]);
-      applyRecoveryDay(h, { success, sl: success ? 2 : -1 }, [], cat, { blessuresARecuperer: 10, journeeDeRepos });
+      applyRecoveryDay(h, { success, sl: success ? 2 : -1 }, [], cat, { blessuresARecuperer: 10, journeesDeRepos });
       expect(h.wounds.current).toBe(1 + gain);
       expect(h.conditions.map((c) => c.id)).toEqual(['extenue', 'a-terre']);
     },
@@ -63,7 +63,7 @@ describe('Résistance en fin de journée', () => {
     projeterLesEtats(h, [{ id: 'hemorragique', value: 2 }]);
     expect(needsRecoveryRoll(h, cat)).toBe(true);
     expect(needsRecoveryRoll(h, aa)).toBe(false);
-    applyRecoveryDay(h, { success: true, sl: 2 }, [], cat, { blessuresARecuperer: 1, journeeDeRepos: false });
+    applyRecoveryDay(h, { success: true, sl: 2 }, [], cat, { blessuresARecuperer: 1, journeesDeRepos: 0 });
     expect(h.wounds.current).toBe(2);
     expect(h.conditions.find((c) => c.id === 'hemorragique')?.value).toBe(1);
   });

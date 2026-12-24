@@ -52,5 +52,5 @@ export const comparerLInitiative = (a: Combatant, b: Combatant, cat: Catalogue):
  */
 export function combatOrder(all: Combatant[], merScale: boolean, cat: Catalogue): string[] {
   const ordered = [...all].sort((a, b) => comparerLInitiative(a, b, cat)).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c, cat));
-  return [...ordered.filter((c) => !strikesLast(c.weapons)), ...ordered.filter((c) => strikesLast(c.weapons))].map((c) => c.id);
+  return [...ordered.filter((c) => !strikesLast(c, cat)), ...ordered.filter((c) => strikesLast(c, cat))].map((c) => c.id);
 }

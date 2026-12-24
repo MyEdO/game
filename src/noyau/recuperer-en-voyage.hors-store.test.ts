@@ -16,7 +16,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { avecLesProfils } from '../engine/profilsDeVoyageDeTest.testkit';
-import { cloreLEtapeDeRepos, journeeDeRepos } from '../engine/rest';
+import { cloreLEtapeDeRepos, journeesDeRepos } from '../engine/rest';
 import type { Combatant } from '../engine/types';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -32,7 +32,7 @@ const cat = catalogueDuBanc();
 
 describe('l’Étape de repos couvre ses jours, de son ouverture à sa fin (EDOC 08 l.176)', () => {
   let h: Combatant;
-  const couverts = () => [JOUR - 1, JOUR, JOUR + 1, JOUR + 2].filter((jour) => journeeDeRepos(h, { jour }, cat)).map((j) => j - JOUR);
+  const couverts = () => [JOUR - 1, JOUR, JOUR + 1, JOUR + 2].filter((jour) => journeesDeRepos(h, { jour }, cat) > 0).map((j) => j - JOUR);
   beforeEach(() => { h = { ...blesseDeTest(1, { id: 'h', kind: 'heros' }), etapeDeRepos: { du: JOUR } }; });
 
   it('en cours, elle dure ; finie, elle garde son dernier jour', () => {
@@ -64,7 +64,7 @@ describe('l’Étape de repos couvre ses jours, de son ouverture à sa fin (EDOC
   it('sans Étape de repos, seul un repos déclaré avant l’aube du jour compte (LDB 18 l.296 ; CRB 038 l.13)', () => {
     delete h.etapeDeRepos;
     const aube = JOUR * MINUTES_PER_DAY + dawnMinute(cat);
-    expect([aube, aube + 1, undefined].map((reposDepuis) => journeeDeRepos(h, { jour: JOUR, reposDepuis }, cat))).toEqual([true, false, false]);
+    expect([aube, aube + 1, undefined].map((reposDepuis) => journeesDeRepos(h, { jour: JOUR, reposDepuis }, cat))).toEqual([1, 0, 0]);
   });
 });
 

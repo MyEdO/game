@@ -114,14 +114,14 @@ describe('enregistrerEntree — transaction d’une entrée éditée', () => {
     const tailles = datasetObject('sizes');
     const vueMoteur = sizeShipboardEnc(catalogueDuProcessus());
     const etatInitial = structuredClone(tailles);
-    expect(tailles.shipboardEnc).toBe(vueMoteur);
+    expect(tailles.shipboardEnc).toEqual(vueMoteur);
 
     const { shipboardEnc: _modificateurs, ...incomplet } = etatInitial;
     const refus = enregistrer('sizes', incomplet, 0);
     expect(refus.ok).toBe(false);
     expect(datasetObject('sizes')).toBe(tailles);
     expect(tailles).toEqual(etatInitial);
-    expect(tailles.shipboardEnc).toBe(vueMoteur);
+    expect(sizeShipboardEnc(catalogueDuProcessus())).toBe(vueMoteur);
 
     const minuscule = etatInitial.shipboardEnc.minuscule + 1;
     const valide = enregistrer('sizes', { ...etatInitial, shipboardEnc: { ...etatInitial.shipboardEnc, minuscule } }, 0);
@@ -130,12 +130,11 @@ describe('enregistrerEntree — transaction d’une entrée éditée', () => {
     expect(vueMoteur.minuscule).toBe(etatInitial.shipboardEnc.minuscule);
     valide.poserALaBaseVivante();
     try {
-      expect(tailles.shipboardEnc).toBe(vueMoteur);
-      expect(vueMoteur.minuscule).toBe(minuscule);
+      expect([sizeShipboardEnc(catalogueDuProcessus()).minuscule, vueMoteur.minuscule], 'le catalogue neuf la lit, celui d’avant garde la sienne').toEqual([minuscule, minuscule - 1]);
     } finally {
       resetData();
     }
-    expect(tailles.shipboardEnc).toBe(vueMoteur);
+    expect(sizeShipboardEnc(catalogueDuProcessus())).toEqual(vueMoteur);
     expect(tailles).toEqual(etatInitial);
   });
 

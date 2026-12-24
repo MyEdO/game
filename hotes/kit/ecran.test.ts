@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // MyEdO/game#5805
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ajusterLaScene, CADRES, cadreA, ecran, fenetreDuBas, place } from './ecran';
 
 const poser = (html: string) => {
@@ -51,6 +51,18 @@ describe('le gabarit d’écran du kit', () => {
     expect(page.querySelector('[role="dialog"]')).toBeNull();
     expect(page.querySelector<HTMLElement>('.lieu .croix button')!.dataset.a).toBe('fermer-panneau');
     expect(page.querySelector('.socle-compagnie .vide')!.textContent).toBe('Personne.');
+  });
+
+  it('le nom du cartouche se serre jusqu’à tenir sur sa ligne, puis reprend son corps quand un nom court le remplace (#7160)', () => {
+    const page = poser(ecran({ nom: 'Mer', classe: 'lieu', cadres: '<section class="cadre de-titre"><div class="n" style="font-size:31px">Activités de la semaine</div></section>' }));
+    const n = page.querySelector<HTMLElement>('.n')!;
+    vi.spyOn(n, 'clientWidth', 'get').mockReturnValue(280);
+    vi.spyOn(n, 'scrollWidth', 'get').mockImplementation(() => n.textContent!.length * parseFloat(n.style.fontSize || '31') / 2.3);
+    page.insertAdjacentHTML('beforeend', '<style>.n{font-size:31px}</style>');
+    const corps = () => { ajusterLaScene(720); return n.style.fontSize; };
+    expect(corps()).toBe('28px');
+    n.textContent = 'Le port';
+    expect(corps()).toBe('');
   });
 
   it('la scène se réduit à la hauteur de vue demandée et ancre ses cadres : le socle au bas de la vue', () => {

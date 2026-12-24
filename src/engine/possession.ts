@@ -64,6 +64,8 @@ export type Possession = PossessionCommon &
         learnedTraits?: string[]; // dresse-* appris (LDB 23 → LDB 85)
         valeursDesTraitsAppris?: Record<string, number>; // LDB 85 l.106 ; CRB 115 l.338
         jeune?: true; // ADE3 69 l.5-13
+        dompteurId?: string; // le maître qui l'a léguée, quand elle n'accepte que son dompteur (`dompteurSeul`). AA 09 l.157
+        pitanceJusquAu?: number; // le premier jour que la pitance payée ne couvre plus, AA 09 l.167
         harmonie?: { avec: string; jours: number }; // jours négatifs : ce qui reste de la semaine du dressage. ADE3 70 l.7
       }
     | {
@@ -144,15 +146,20 @@ export function idsDesTraitsGagnes(poses: TraitsDesignes, appris: readonly strin
   return [...new Set([...appris, ...conferes])].filter((id) => !portes.has(id));
 }
 
+/** Les Traits Dressé parmi `ids`. LDB 85 l.100-118 ; AA 09 l.67-84 */
+export const traitsDeDressage = (ids: readonly string[], catalogue: Catalogue): string[] =>
+  ids.filter((id) => entreeDe('traits', id, catalogue)?.disciplineDeDressage);
+
 /** Profil d'une bête-possession tel que le spawn le projette (`creatureToCombatant`, `statblockToCombatant`) : traits
  *  innés, appris et conférés (`idsDesTraitsGagnes`), Taille (`tailleDeLaBete`), id de la fiche du bestiaire. PUR. */
-export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Catalogue = catalogueDuProcessus()): { traits: TraitsDesignes; size: SizeCategory; creatureId?: string } {
+export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Catalogue = catalogueDuProcessus()): { traits: TraitsDesignes; size: SizeCategory; creatureId?: string; dompteurId?: string } {
   const profil = 'id' in p.ref ? entreeDe('creatures', p.ref.id, catalogue) : p.ref.custom;
   const innes = profil?.traits ?? [];
   return {
     traits: [...innes, ...idsDesTraitsGagnes(innes, p.learnedTraits ?? [], catalogue).map((id) => ({ id }))],
     size: tailleDeLaBete(p, catalogue),
     creatureId: 'id' in p.ref ? p.ref.id : undefined,
+    ...(p.dompteurId ? { dompteurId: p.dompteurId } : {}),
   };
 }
 

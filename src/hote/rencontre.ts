@@ -144,12 +144,12 @@ export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | nu
 }
 
 /** Le témoin de l'enlisement d'une rencontre : nourri de chaque état qu'elle traverse, il dit si elle s'est jouée
- *  `ROUNDS_D_ENLISEMENT` rounds sans avancée. Une avancée est un combattant à un nouveau plus bas de Blessures, à un
- *  nouveau plus haut de Blessures Critiques, mort ou sorti de la rencontre : aucune ne se défait, donc une rencontre qui
+ *  `ROUNDS_D_ENLISEMENT` rounds sans avancée. Une avancée est un combattant à un nouveau plus bas de Blessures ou de
+ *  Destin, à un nouveau plus haut de Blessures Critiques, mort ou sorti de la rencontre : aucune ne se défait, donc une rencontre qui
  *  se soigne ou se déplace à chaque round s'arrête aussi. Un round où un combattant en jeu est tenu par un État qui
  *  verrouille son Action (`isActionLocked`) ne compte pas : il s'en remet par ses Tests. LDB 16 l.52 ; MyEdO/game#6676 */
 function temoinDeLEnlisement(): (e: Jeu & Partial<CatalogueDeLaPartie>) => boolean {
-  const bornes = new Map<string, { blessures: number; critiques: number; hors: boolean }>();
+  const bornes = new Map<string, { blessures: number; critiques: number; destin: number; hors: boolean }>();
   let depuis = 0;
   return (e) => {
     const b = e.battle;
@@ -157,11 +157,11 @@ function temoinDeLEnlisement(): (e: Jeu & Partial<CatalogueDeLaPartie>) => boole
     const cat = catalogueDu(e);
     for (const c of b.combatants) {
       if (!isOutOfAction(c, cat) && !c.outOfRencontre && isActionLocked(c, cat)) depuis = b.round;
-      const lu = { blessures: c.wounds.current, critiques: c.criticalWounds ?? 0, hors: !!c.dead || !!c.outOfRencontre };
+      const lu = { blessures: c.wounds.current, critiques: c.criticalWounds ?? 0, destin: c.fate ?? 0, hors: !!c.dead || !!c.outOfRencontre };
       const borne = bornes.get(c.id);
-      if (borne && lu.blessures >= borne.blessures && lu.critiques <= borne.critiques && (borne.hors || !lu.hors)) continue;
+      if (borne && lu.blessures >= borne.blessures && lu.critiques <= borne.critiques && lu.destin >= borne.destin && (borne.hors || !lu.hors)) continue;
       depuis = b.round;
-      bornes.set(c.id, borne ? { blessures: Math.min(borne.blessures, lu.blessures), critiques: Math.max(borne.critiques, lu.critiques), hors: borne.hors || lu.hors } : lu);
+      bornes.set(c.id, borne ? { blessures: Math.min(borne.blessures, lu.blessures), critiques: Math.max(borne.critiques, lu.critiques), destin: Math.min(borne.destin, lu.destin), hors: borne.hors || lu.hors } : lu);
     }
     return b.round - depuis >= ROUNDS_D_ENLISEMENT;
   };

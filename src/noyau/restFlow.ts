@@ -41,11 +41,11 @@ import { COND, epuiserLesRoundsHorsCombat, hasCondition, poserLEtat } from '../e
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import {
-  journeeDeRepos,
   applyRecoveryDay,
   solderLaRecuperation,
   applyDiseaseEnd,
   nuitDuDormeur,
+  journeesDeRepos,
 } from '../engine/rest';
 import {
   expositionDue,
@@ -502,7 +502,7 @@ const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result
 export function etapeDeMarcheForcee(h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined {
   const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
   return monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: dataLabel(test.label), icon: 'voyage/a-pied',
-    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill } } }, cat);
+    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill, contexte: 'etat' } } }, cat);
 }
 
 /** Les Tests de marche forcée des marcheurs `ids` encore en vie du groupe. LDB 51 l.195 */
@@ -1336,7 +1336,7 @@ export const TABLES = {
       const sortie: Applique = [];
       const { catalogue } = get();
       const jour = {
-        journeeDeRepos: journeeDeRepos(hero, garanti(row.meta?.journee, row.id, 'journée de la récupération'), catalogue),
+        journeesDeRepos: journeesDeRepos(hero, garanti(row.meta?.journee, row.id, 'journée de la récupération'), catalogue),
         ...(momentDeLaRecuperation(catalogue) === 'finDuJour' ? { blessuresARecuperer: solderLaRecuperation(hero, Number(row.meta?.day ?? band.meta?.day)) } : {}),
       };
       applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie, catalogue, jour);
@@ -1398,7 +1398,7 @@ export const TABLES = {
         const resistance = monoStep({ id: `campement-resistance-${hero.id}`, kind: 'campement-resistance', actor: hero, label: t('step.campementResistance'),
           icon: 'repos/campement', rollLabel: SKILL_RESISTANCE(catalogue), difficulty: 'intermediaire',
           stake: stakeRef('nuit', 'abri-de-fortune', undefined, catalogue),
-          ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } },
+          ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance', contexte: 'etat' } },
           meta: { day: Number(band.meta?.day) } }, catalogue);
         if (resistance) insert.push(resistance);
       }

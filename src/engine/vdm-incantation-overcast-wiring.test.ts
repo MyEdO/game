@@ -1,13 +1,13 @@
 /**
  * Câblage de l'axe Dégâts de la Surincantation révisée (`VDM 02 l.198`, `magie-vdm-incantation`) :
- * le Projectile magique peut regagner en Dégâts le DR que `missileDamageSL` lui retire sous
+ * le Projectile magique peut regagner en Dégâts le DR que `degatsDuProjectile` lui retire sous
  * l'option. Chaque cas est mesuré OPTION OFF puis ON sur le MÊME appel — le volet OFF est la
  * garde de non-régression du Livre de base, le volet ON rougit si le point de lecture est
  * débranché.
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { evaluateMissile, missileDamageSL, type CastResult } from './magic';
+import { evaluateMissile, degatsDuProjectile, type CastResult } from './magic';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -18,11 +18,11 @@ const OFF = catalogueDeTest(LIVRE_D_INCANTATION);
 const ON = catalogueDeTest({
   ...LIVRE_D_INCANTATION,
   regles: { 'magie-vdm-incantation': true },
-  'surincantation.json': {
+  'surincantation.json': [{
     id: 'surincantation', type: 'surincantation', label: 'Surincantation témoin',
     source: { book: 'vents-de-la-magie', page: 23 },
     entries: [{ id: 'palier-temoin', label: 'Palier témoin', seuil: 3, targets: 1, damage: 7, range: 2, zone: 2, duration: 2 }],
-  },
+  }],
 });
 
 function mk(p: Partial<Combatant> = {}): Combatant {
@@ -41,22 +41,16 @@ const projectile = { label: 'Trait d’essai', type: 'Magie des Arcanes', missil
 
 const crit = (sl: number): CastResult => ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: true, isFumble: false });
 
-describe('missileDamageSL — axe Dégâts (`VDM 02 l.198/207-215`)', () => {
-  it('CÂBLAGE : le même appel ne rend pas le même DR ajouté selon l’option', () => {
-    expect(missileDamageSL(3, 0, 'arcane', OFF)).toBe(3);
-    expect(missileDamageSL(3, 0, 'arcane', ON)).toBe(0);
+describe('degatsDuProjectile — axe Dégâts (`VDM 02 l.198/207-215`)', () => {
+  const caster = mk(); // BFM 4
+  const degats = (dr: number, verses: number, cat: typeof OFF) => degatsDuProjectile(caster, 4, dr, verses, 'arcane', cat);
+
+  it('le DR s’ajoute sous le Livre de base, jamais sous la table (`LDB 46 l.101` ; `VDM 02 l.68`)', () => {
+    expect([degats(3, 0, OFF), degats(3, 0, ON)]).toEqual([4 + 4 + 3, 4 + 4]);
   });
 
-  it('option ON, 0 DR alloué à l’axe Dégâts : le nerf reste sec (aucune contrepartie)', () => {
-    expect(missileDamageSL(3, 0, 'arcane', ON)).toBe(0);
-  });
-
-  it('option ON, 3 DR alloués à l’axe Dégâts : +7 Dégâts selon le palier du catalogue', () => {
-    expect(missileDamageSL(3, 3, 'arcane', ON)).toBe(7);
-  });
-
-  it('option OFF : les DR alloués à l’axe Dégâts sont ignorés (aucun axe au Livre de base)', () => {
-    expect(missileDamageSL(3, 3, 'arcane', OFF)).toBe(3); // = Math.max(0, sl), pas de 2e composante
+  it('3 DR versés à l’axe Dégâts : +7 selon le palier témoin, sans effet sous le Livre de base', () => {
+    expect([degats(3, 3, ON), degats(3, 3, OFF)]).toEqual([4 + 4 + 7, 4 + 4 + 3]);
   });
 });
 
@@ -64,7 +58,7 @@ describe('evaluateMissile — le Projectile magique regagne ses Dégâts (`VDM 0
   const caster = mk({ id: 'w', label: 'Mage' }); // BFM 4
   const target = mk({ id: 't', kind: 'ennemi' }); // BE 3, aucune PA
 
-  it('option ON SANS allocation à l’axe Dégâts : le nerf de `missileDamageSL` reste sec', () => {
+  it('option ON SANS allocation à l’axe Dégâts : le DR ne s’ajoute pas', () => {
     const r = evaluateMissile(caster, target, projectile as never, crit(3), undefined, 0, ON);
     expect(r.damage).toBe(4 + 4); // Dégâts du Sort + BFM, DR non ajouté
   });

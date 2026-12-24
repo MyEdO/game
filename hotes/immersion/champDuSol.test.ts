@@ -8,7 +8,7 @@ function champ(contours: ReturnType<typeof rectangle>[], sols: SolTrace[] = []) 
   const c = champDuSol(contours, sols, NUS);
   return (x: number, z: number) => {
     const [i, j] = [x - c.x, z - c.z].map((v) => Math.floor(v / c.largeurM * c.cote)), k = j * c.cote + i;
-    return { mur: c.distances[k], usure: c.usures[k], terrain: c.terrains[c.rangs[k]] };
+    return { mur: c.distances[k], bord: c.bords[k], usure: c.usures[k], terrain: c.terrains[c.rangs[k]] };
   };
 }
 
@@ -35,6 +35,13 @@ describe('champDuSol', () => {
       { terrain: 'boue', usure: 1, contour: rectangle(12, -20, 32, 20) }, { terrain: 'dalle', usure: 0.1, contour: rectangle(20, -5, 26, 5) },
     ]);
     expect([[14, 0], [23, 0], [30, 15], [-3, 0]].map(([x, z]) => lire(x, z)).map(({ terrain, usure }) => [terrain, expect.closeTo(usure, 5)])).toEqual([['boue', 1], ['dalle', 0.1], ['boue', 1], ['pave', 0.5]]);
+  });
+
+  it('mesure de part et d’autre la distance à la limite d’un sol, qu’un autre recouvre avec elle', () => {
+    const lire = champ([rectangle(0, 0, 10, 10)], [
+      { terrain: 'boue', usure: 1, contour: rectangle(12, -20, 32, 20) }, { terrain: 'dalle', usure: 0.1, contour: rectangle(10, 0, 20, 5) },
+    ]);
+    for (const [x, z, attendu] of [[20.5, 2, 0.5], [19.5, 2, 0.5], [26, 10, 1], [12, 2.5, 1], [-20, 0, 0.15]]) expect(Math.abs(lire(x, z).bord - attendu), `en ${x}, ${z}`).toBeLessThan(0.2);
   });
 
   it('une ville entière tient dans son relevé, texels comptés', () => {

@@ -37,6 +37,7 @@ import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Combatant, CharKey, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
+import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import type { PairedSense } from '../engine/ops';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type {
@@ -68,7 +69,17 @@ import {
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
-import { contexteDuJet, type CadreDuTest, type VainqueurOppose, cibleBrute, evaluateTest, isDoubleRoll, type JetPose, type TestResult } from '../engine/tests';
+import {
+  contexteDuJet,
+  type CadreDuTest,
+  type VainqueurOppose,
+  cibleBrute,
+  evaluateTest,
+  isDoubleRoll,
+  type JetPose,
+  type TestResult,
+  sansCibleMesuree,
+} from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
 import {
@@ -165,7 +176,7 @@ type StakeRef = NonNullable<CascadeStep['stake']>;
  *  ici). L'écrêtage est RENDU, pas jeté : une base SOUTENUE peut franchir le plafond, et l'écart
  *  doit se NOMMER sur la ligne (« plafond 99 ») au lieu d'être avoué « autres » (#1117).
  *  `baseOverride` couvre une valeur que l'appelant a DÉJÀ résolue sans acteur à qui la demander (valeur
- *  de table d'un adversaire abstrait, `tavernFlow.combinedSecondTarget`) : un acteur désigné calcule
+ *  de table d'un adversaire abstrait, `tavernFlow.combinedSecondRead`) : un acteur désigné calcule
  *  TOUJOURS `testValue` ICI. */
 export function effectiveTarget(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   const value = baseOverride ?? (actor ? testValue(actor, test, test.sense, cat) : 0);
@@ -685,8 +696,14 @@ export function candidatsDuTest(
     }
     const chanceDuPropose = (jeu: NonNullable<ReturnType<typeof candidatsDuTest>>): number =>
       garanti(jeu.candidats.find((c) => c.id === jeu.acteur.id), jeu.acteur.id, 'proposé du Test').chance;
+    const reussiteDuPropose = ({ propose, acteur }: NonNullable<ReturnType<typeof candidatsDuTest>>): number => {
+      const cible = cibleDe(propose);
+      const jet = { teste: garanti(propose.teste, 'voie', 'sujet de la voie du Test'), ...contexteDuJet(ligne) };
+      const modulation = modulationDeLaFiche(acteur, jet, cible, cat, { whenHolds: ligne.whenHolds });
+      return modulation ? probabiliteDeReussite(cible, undefined, cat, modulation) : 0;
+    };
     const parChance = [...parVoie].sort(([, a], [, b]) => chanceDuPropose(b) - chanceDuPropose(a));
-    const retenue = maxBy(parChance, ([, jeu]) => probabiliteDeReussite(cibleDe(jeu.propose), undefined, cat))?.item;
+    const retenue = maxBy(parChance, ([, jeu]) => reussiteDuPropose(jeu))?.item;
     if (!retenue) return null;
     const [voie, jeu] = retenue;
     const voiesDuJeu = Object.fromEntries([...parVoie].map(([cle, j]) => [cle, { candidats: j.candidats, equipe: [j.propose.id, ...(j.propose.support?.ids ?? [])] }]));
@@ -702,7 +719,8 @@ export function candidatsDuTest(
     const declaree = voie.difficulty ?? ligne.difficulty;
     const difficulty = typeof declaree === 'function' ? declaree(actor) : declaree;
     const sources = [...(ligne.sources?.(actor) ?? []), ...(voie.sources ?? [])];
-    const surLeDR = ligne.surLeDR?.(actor) ?? [];
+    const surLeDRDe = (c: Combatant) => [...(ligne.surLeDR?.(c) ?? []), ...(voie.surLeDR?.(c) ?? [])];
+    const surLeDR = surLeDRDe(actor);
     const fondues = lignes(actor);
     const { test } = voie;
     const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsStatus: ligne.vsStatus, monde: ligne.monde };
@@ -723,7 +741,7 @@ export function candidatsDuTest(
         }),
         ...(surLaCible.length ? { surLaCible } : {}),
         ...(sources.length ? { sources } : {}),
-        ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
+        ...(surLeDR.length ? { surLeDR } : {}),
         ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
         whenHolds: ligne.whenHolds,
       }, cat);
@@ -744,9 +762,10 @@ export function candidatsDuTest(
     const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.filter((id) => !employes.includes(id)).map((id) => {
       const aidant = garanti([...(groupe.soutiens?.(actor, test) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
+      const sesDR = surLeDRDe(aidant);
       return { id, ...cibleMesuree(rollStep({
         actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}),
-        ...(surLaCible.length ? { surLaCible } : {}), ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
+        ...(surLaCible.length ? { surLaCible } : {}), ...(sesDR.length ? { surLeDR: sesDR } : {}),
       }, cat)) };
     }) : [];
     return {
@@ -839,7 +858,7 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
   base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true,
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true,
 } satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
@@ -849,7 +868,7 @@ const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.
 const soutienDuCandidat = (c: JetDuGroupe) => (c.aidants ? { aidants: c.aidants } : c.support ? { support: c.support } : {});
 
 /** `porteur` sans les champs de sa ligne. */
-const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(porteur).filter(([k]) => !CHAMPS_DE_LA_LIGNE.includes(k)));
+const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(sansCibleMesuree(porteur)).filter(([k]) => !CHAMPS_DE_LA_LIGNE.includes(k)));
 
 /** `porteur` (l'étape ou le pending qui porte le Test) avec la ligne du jet `c` à la place de la sienne. */
 export function avecLaLigneDe<T extends object>(porteur: T, c: JetDuGroupe): T {
@@ -1378,7 +1397,7 @@ interface MonoBase {
   stake: StakeRef | undefined;
   meta?: CascadeStepMeta;
   /** SECONDE LECTURE du MÊME dé (Test combiné, `LDB 12 l.202-208`) : la seconde valeur que ce jet
-   *  tranche, et son nom. Aucun second tirage — l'issue est ÉVALUÉE (`cascade.secondReadOf`). */
+   *  tranche, et son nom. Aucun second tirage — l'issue est celle que le dé a mesurée (`cascade.secondReadOf`). */
   second?: CascadeSecondRead;
   /** HYBRIDE jet + RÉVÉLATION (#1262 B5) : la charge riche qui met le jet en situation. */
   reveal?: RevealEntry;

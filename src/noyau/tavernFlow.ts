@@ -23,6 +23,7 @@
  *
  * Réservé aux tables qui activent l'option `jeux-de-taverne`.
  */
+import { accueilDuGroupe } from './accueil';
 import { avecSigne } from '../lib/avecSigne';
 import { libelleDeDifficulte, type Combatant, type Difficulty, type LigneDeSource } from '../engine/types';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -40,13 +41,10 @@ import {
   resolveOpposed,
   isDoubleRoll,
   evaluateTest,
-  evaluateCombinedTest,
   estJete,
   type TestResult,
   cibleBrute,
-  cibleDe,
   type JetPose,
-  type CibleMesuree,
   type CeQueTeste,
   type EchecSansJet,
 } from '../engine/tests';
@@ -205,7 +203,7 @@ export function tavernGameValue(hero: Combatant, game: TavernGame, cat: Catalogu
  *  SOURCE UNIQUE — sans elle, un site lirait `party` seul et le PNJ à fiche redeviendrait anonyme. */
 function tavernActor(get: Get<Jeu>, id: string | undefined): Combatant | undefined {
   if (!id) return undefined;
-  return acteurOuPnjDeScene(get(), id);
+  return acteurOuPnjDeScene(get(), id, accueilDuGroupe(get()));
 }
 
 /**
@@ -485,7 +483,7 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   const refusDuVisAVis = refusDAdversaire(s, game.id, challenger.id, opp.kind, opp.id, cat);
   if (refusDuVisAVis) return { refus: refusDuVisAVis };
   const opponentActor = opp.kind === 'heros' ? s.party.find((h) => h.id === opp.id && h.id !== challenger.id)
-    : opp.kind === 'pnj' ? ficheDuPnjDeScene(s, opp.id)
+    : opp.kind === 'pnj' ? ficheDuPnjDeScene(s, opp.id, accueilDuGroupe(s))
       : pnjAuProfil(opp.id, HABITUE, cat);
   if (!!game.team !== (opts.allyProfil !== undefined)) {
     return { refus: { motif: game.team ? 'equipeSansCoequipier' : 'coequipierHorsEquipe', jeu: { id: game.id } } };
@@ -555,18 +553,19 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
  * d'**Initiative** et de **Pari Accessible (+20)** ») — ce que la RANGÉE dit d'elle-même : la
  * Compétence/Caractéristique que le MÊME dé tranche aussi, sa valeur et sa cible. C'est la SEULE
  * source de la seconde ligne affichée ; le compte des échecs, lui, reste au réducteur de clôture
- * (`combinedClose`), qui juge sur la même primitive (`evaluateCombinedTest`). Absente quand le jeu ne
+ * (`combinedClose`), qui lit la même lecture (`TestResult.secondeLecture`). Absente quand le jeu ne
  * déclare aucun Test combiné.
  */
 function combinedSecondRead(game: TavernGame, acteur: Combatant | undefined, difficulty: Difficulty, nue: number, cat: Catalogue): CascadeSecondRead | undefined {
   const regles = game.combined;
   if (!regles) return undefined;
   const test = testDeSequence(regles.second);
+  const base = acteur ? testValue(acteur, test, undefined, cat) : nue;
   return {
     label: testSkillLabel(test, cat) ?? game.label,
     teste: test,
-    base: acteur ? testValue(acteur, test, undefined, cat) : nue,
-    ...combinedSecondTarget(regles, acteur, difficulty, nue, cat),
+    base,
+    ...effectiveTarget(acteur, test, difficulty, base, cat),
     difficulty,
   };
 }
@@ -1825,8 +1824,8 @@ function campsSansFiche(ctx: SequenceCloseCtx<TavernPayload>, manche: TavernGame
     if (manche !== camp && groupAdvantage()) return avant;
     const apres = manche === camp
       ? avantageDeCampSansFiche(avant, seq.parametres.rounds?.winner ?? [], plafondDElan(fiche, cat), fiche, cat)
-      : manche === 'egalite' ? elanApresPerte(avant, 1, 'finDeRound', cat) : elanApresPerte(avant, 'tout', 'opposeDeMeleePerdu', cat);
-    return rate(camp) ? elanApresPerte(apres, 'tout', 'meleeRate', cat) : apres;
+      : manche === 'egalite' ? elanApresPerte(avant, 1, 'finDeRound', fiche, cat) : elanApresPerte(avant, 'tout', 'opposeDeMeleePerdu', fiche, cat);
+    return rate(camp) ? elanApresPerte(apres, 'tout', 'meleeRate', fiche, cat) : apres;
   };
   return { ...p, advantage: { [CAMP_PLAYER]: lire(CAMP_PLAYER, undefined), [CAMP_OPPONENT]: lire(CAMP_OPPONENT, tavernActor(ctx.get, p.opponentId)) } };
 }
@@ -2431,12 +2430,12 @@ function sidesClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): Seq
  * l'alcool Intermédiaire (+0)**. »
  *
  * UN SEUL DÉ, DEUX LECTURES (`LDB 12 l.202-208`) : le jet du tour est celui de la première lecture
- * (le Test que la manche joue déjà) ; la seconde est ÉVALUÉE sur LE MÊME dé par la primitive du
- * moteur (`evaluateCombinedTest`) — aucun second tirage n'existe.
+ * (le Test que la manche joue déjà) ; la seconde se juge sur LE MÊME dé quand il tombe
+ * (`jeterLeCombine`) — aucun second tirage n'existe.
  *
  * CE QUE LA FENÊTRE MONTRE : SES DEUX cibles. La rangée porte sa seconde lecture (`second`,
- * `noyau/pendings.ts`) — annoncée AVANT le dé, tranchée après par le socle (`cascade.secondReadOf`,
- * même `evaluateCombinedTest` que la clôture) et rendue sous la ligne du jet. C'est une zone du
+ * `noyau/pendings.ts`) — annoncée AVANT le dé, tranchée avec lui (`cascade.secondReadOf`, la lecture même
+ * de la clôture) et rendue sous la ligne du jet. C'est une zone du
  * contrat d'affichage, pas un montage de taverne : tout jet à deux lectures en hérite.
  *
  * EFFACER UNE CHOUETTE est un GESTE DU JOUEUR : « chaque chouette est effacé lorsque le joueur boit
@@ -2541,14 +2540,6 @@ function combinedEraseRound(get: Get, seq: SequenceState<TavernPayload>, game: T
   return steps.length ? { title: t('tavern.cerevisTour', { jeu: game.label, n: etat.tour }), icon: 'navigation/des', steps } : undefined;
 }
 
-/** La SECONDE cible d'un camp : la valeur DÉCLARÉE (`combined.second`) montée par l'accesseur canon
- *  pour un porteur, ou la valeur de table pour un adversaire abstrait. */
-function combinedSecondTarget(regles: SequenceCombinedRules, acteur: Combatant | undefined, difficulty: Difficulty, nue: number, cat: Catalogue): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
-  const test = testDeSequence(regles.second);
-  const base = acteur ? testValue(acteur, test, undefined, cat) : nue;
-  return effectiveTarget(acteur, test, difficulty, base, cat);
-}
-
 function nombreDeToursCombines(regles: SequenceCombinedRules): number {
   return Math.max(1, Math.ceil(regles.tours ?? 1));
 }
@@ -2625,11 +2616,7 @@ function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): 
   for (const camp of CAMPS_DE_TAVERNE) {
     const jet = sides[camp];
     const acteur = camp === CAMP_PLAYER ? sides.acteurDuJoueur : sides.acteurDeLAdversaire;
-    const id = camp === CAMP_PLAYER ? p.challengerId : idAdverse(p);
-    const choix = p.choices?.[id] ?? p.choices?.[p.challengerId];
-    const difficulty = difficulteDuSiege(p, difficulteDeBase(game, choix), id);
-    const cible2 = combinedSecondTarget(regles, acteur, difficulty, p.opponentValue, get().catalogue);
-    if (evaluateCombinedTest(jet.roll, cibleBrute(jet), cibleDe(cible2)).b.success) continue;
+    if (garanti(jet.secondeLecture, game.id, 'seconde lecture du jet').success) continue;
     echecs[camp] += 1;
     log.push(entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'gorgee', joueur: acteur ? { id: acteur.id, nom: nomDe(acteur) } : { id: idAdverse(p), nom: p.opponentName } }));
     if (acteur) noterEcheance(camp, echecs[camp], regles.echecsParEcheance);

@@ -68,10 +68,10 @@ export const travelModeLabels = (cat: Catalogue = catalogueDuProcessus()): Recor
 /** Une distance exacte et son unité. */
 export interface Distance { valeur: number; unite: 'km' | 'milles' }
 
-/** Distance d'une route : une route `sea` (mode `'mer'`) porte ses MILLES dans le même champ `km`
+/** Distance d'une route : une route de procédure `mer` porte ses MILLES dans le même champ `km`
  *  (MDG 13/15 l.57-78, en-tête de `src/noyau/seaVoyageFlow.ts`). Source UNIQUE de l'unité. */
-export function distanceDeRoute(km: number, sea: boolean | undefined): Distance {
-  return { valeur: km, unite: sea ? 'milles' : 'km' };
+export function distanceDeRoute(km: number, enMer: boolean): Distance {
+  return { valeur: km, unite: enMer ? 'milles' : 'km' };
 }
 
 /** « <valeur arrondie> <unité traduite> », sous le kilomètre en mètres, à la cinquantaine : seule composition du texte

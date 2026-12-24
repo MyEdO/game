@@ -16,7 +16,7 @@
   /* les recrues que montre le kit, chacune debout sous son étiquette : [abscisse dans la vue, son buste, visée] */
   const recruesDebout = (zones) => [...document.querySelectorAll('.salle-des-recrues .recrue')].map((r) => {
     const { left } = r.getBoundingClientRect(), tete = r.querySelector('[data-recrue]');
-    return [left * W / document.documentElement.clientWidth, zones[tete.dataset.recrue.startsWith('roster/') ? 'groupe.roster' : 'groupe.pretires'].find((e) => e.id === tete.dataset.recrue).page.elements[0].combattant, tete.ariaPressed === 'true'];
+    return [left * W / document.documentElement.clientWidth, ['groupe.pretires', 'groupe.roster', 'groupe.candidats'].flatMap((z) => zones[z]).find((e) => e.id === tete.dataset.recrue).page.elements[0].combattant, tete.ariaPressed === 'true'];
   });
   const peindreLaSalleCommune = ({ zones }) => {
     const S = toile(), W = 1707;

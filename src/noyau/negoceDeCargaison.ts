@@ -12,10 +12,10 @@ import { entreeDeFait, faitDePrix, type Applique } from '../engine/faits';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { formatMoney, type Money } from '../engine/money';
-import { cibleDuTest, estJete, jeterLeDe, type TestResult, type VainqueurOppose } from '../engine/tests';
+import { avecSource, cibleDuTest, estJete, jeterLeDe, relireContre, type Cible, type TestResult, type VainqueurOppose } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { DE_CENT } from '../engine/dice';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type ModificateursDuTest } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -50,19 +50,19 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
  *  local, et son refus. MSRC 13 l.160 ; MDG 15 l.399 */
 export interface TermesDeBradage { pct: number | null; facteur: number; refus: RaisonDuRefus | null }
 
-/** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par le groupe,
- *  contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :
+/** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par les
+ *  `soutiens`, le groupe par défaut, contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :
  *  « Conclure », son défaut, ou « Refuser le marché » (`step.chosen`) ; avant le dé, elle s'annule (`annulable`).
  *  MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ; LDB 12 l.187-200 ; CRB 028 l.182 */
 export function etapeDeMarchandage(
   s: Jeu, marchandeurs: readonly Combatant[], kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
-  annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(),
+  annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(), soutiens: readonly Combatant[] = s.party,
 ): BuiltCascadeStep {
   return garanti(monoStep({
     id: `${kind}-${compteurDeSequence(s, 'test')}`,
     kind,
     label: composeRollLabel(undefined, actionLabel, MARCHANDAGE, cat),
-    groupe: { membres: marchandeurs, soutiens: () => s.party },
+    groupe: { membres: marchandeurs, soutiens: () => soutiens },
     test: MARCHANDAGE,
     difficulty: 'intermediaire',
     stake,
@@ -72,12 +72,22 @@ export function etapeDeMarchandage(
   }, cat), kind, 'étape de Marchandage');
 }
 
-/** Le jet de Marchandage de l'`opposant`, sans fiche, à sa valeur nue, son d100 au lot (`tirer`). LDB 59 l.43 ; LDB 12 l.160 */
-export function jetDeLOpposant(opposant: OpposantDeMarchandage, tirer: TirerAuLot, cat: Catalogue): TestResult {
-  const politique = getTestPolicy(cat);
-  const de = tirer({ id: 'opposition', label: t('cargo.de.opposition', { qui: opposant.label }), spec: DE_CENT, auMJ: true });
-  return { ...jeterLeDe({ porteur: null, teste: MARCHANDAGE }, de, cibleDuTest(opposant.valeur, 'intermediaire', 0, politique), undefined, politique, cat), base: opposant.valeur };
+/** La cible du Marchandage de l'opposant de valeur nue `valeur`, sous ce que ses Psychologies y pèsent (`envers`). LDB 21 l.19 */
+function cibleDeLOpposant(valeur: number, envers: ModificateursDuTest | undefined, cat: Catalogue): Cible {
+  const { mods = [], modsDR = [], sources = [] } = envers ?? {};
+  return sources.reduce(avecSource, cibleDuTest(valeur, 'intermediaire', mods.reduce((n, m) => n + m.value, 0), getTestPolicy(cat), sommeDesModificateursDR(modsDR)));
 }
+
+/** Le jet de Marchandage de l'`opposant`, sans fiche, à sa valeur nue, son d100 au lot (`tirer`), `envers` : ce que ses
+ *  Psychologies pèsent envers le marchandeur (`modificateursSociauxPsy`). LDB 59 l.43 ; LDB 12 l.160 ; LDB 21 l.19 */
+export function jetDeLOpposant(opposant: OpposantDeMarchandage, tirer: TirerAuLot, cat: Catalogue, envers?: ModificateursDuTest): TestResult {
+  const de = tirer({ id: 'opposition', label: t('cargo.de.opposition', { qui: opposant.label }), spec: DE_CENT, auMJ: true });
+  return { ...jeterLeDe({ porteur: null, teste: MARCHANDAGE }, de, cibleDeLOpposant(opposant.valeur, envers, cat), undefined, getTestPolicy(cat), cat), base: opposant.valeur };
+}
+
+/** Le jet `aT` de l'opposant de valeur nue `valeur` (`jetDeLOpposant`), son dé gardé, envers un autre négociateur. LDB 21 l.19 */
+export const oppositionEnvers = (aT: TestResult, valeur: number, envers: ModificateursDuTest, cat: Catalogue): TestResult =>
+  relireContre(aT, cibleDeLOpposant(valeur, envers, cat), valeur, cat);
 
 /** Le marchand d'un port ou d'un lieu, nommé `label` : ses dés de Marchandage au lot, son jet, et s'il est Négociateur.
  *  MDG 15 l.335, l.337 */

@@ -18,9 +18,7 @@ const cat = catalogueDeTest({ 'books.json': [livre], 'trappings.json': [vivres, 
 
 const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
   id: 'navigation-maritime-de-test', type: 'sea-navigation', label: 'Navigation maritime de test', source,
-  workPeriodHours: { voile: 1, avirons: 1, source },
   epuisement: { difficulty: 'intermediaire', forcedDifficulty: 'intermediaire', source },
-  forcerLeRythme: [],
   vitesseMax: {
     safeBonus: 4, source,
     table: [

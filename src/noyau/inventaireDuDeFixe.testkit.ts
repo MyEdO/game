@@ -9,7 +9,8 @@ import type { FlowKey } from './flowVerbs';
 import type { Combatant } from '../engine/types';
 import type { RollBreakdown } from '../engine/combat';
 import type { ShipManeuverParticipant } from './pendings';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import { propulsionsDuNavire } from '../engine/shipBuild';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
@@ -46,8 +47,8 @@ export interface Fixture {
   read: (s: object) => { roll: number | undefined; success: boolean | undefined };
 }
 const P = <T2,>(s: object, k: string): T2 => (s as Record<string, T2>)[k];
-/** Participant d'un Test d'équipage (jet à 3 champs) ; Compétence de Navigation par `propulsionDuNavire` (MDG 13 l.18-19). */
-const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', essential: false, interactive: true, cumul: false, navigation: propulsionDuNavire('cogue', undefined, 'maritime')!.competence, result: { roll: 88, target: T, sl: drFixe(-4) } });
+/** Participant d'un Test d'équipage (jet à 3 champs) ; Compétence de Navigation par `propulsionsDuNavire` (MDG 13 l.18-19). */
+const part3 = (id = 'H'): ShipManeuverParticipant => ({ id, roleId: 'mousse', essential: false, interactive: true, cumul: false, contexte: 'equipage', navigation: propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence, result: { roll: 88, target: T, sl: drFixe(-4) } });
 /** Jet à PLAT sur le pending. */
 const flatRead = (k: string) => (s: object) => ({ roll: P<{ roll: number }>(s, k).roll, success: P<{ success: boolean }>(s, k).success });
 /** Jet rangé sous `result`. */

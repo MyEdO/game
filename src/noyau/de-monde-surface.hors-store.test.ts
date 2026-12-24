@@ -34,6 +34,7 @@ import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { setCadence, resetCadence } from '../engine/cadence';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { seedBattleRng, battleRng } from './battleRng';
+import { lesDesA } from './battleRng.testkit';
 import { vendreALaHalle, ouvrirLeMarche } from './landMarketFlow';
 import { persistCarriersCargo } from './carriers';
 import { createHero, skillCharacteristicById } from '../engine/character';
@@ -756,7 +757,7 @@ const carteMer: WorldMap = {
     { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'monde-a' } },
     { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'monde-b' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
   ],
-  routes: [{ id: 'rmer', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'rmer', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
 };
 const scenePlate = (id: string): Scene => { const s = emptyScene('scene-test', 6, 6); s.id = id; s.label = id; return s; };
 
@@ -802,7 +803,6 @@ function prepareJourMaritime(seed: number): void {
   const plan = planEnMer(get, 'rmer', lieuDeTest('A'), lieuDeTest('B'), carteMer.routes[0], { cadence: 'jourParJour' })!;
   set({ vessel: { ...get().vessel!, daysToEvent: 1 }, travelPlan: plan });
 }
-const ouvreJourMaritime = (seed: number): void => { prepareJourMaritime(seed); runSeaDay(get, set); };
 
 /** L'étape SOUS LE CURSEUR (celle que la fenêtre montre), ou `undefined`. */
 const etapeCourante = (): CascadeStep | undefined => {
@@ -1001,8 +1001,12 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
   });
 
   it('(a) MER — même règle pour l’Événement de bord : tiré sans arrêt, raconté à la clôture du jour (#3534)', () => {
-    ouvreJourMaritime(4);
-    expect(draineJour(false), 'aucune table ne retient la journée').toBeUndefined();
+    prepareJourMaritime(4);
+    // d100 à 60 : « Navigation ordinaire », le seul événement de bord sans conséquence.
+    lesDesA(5, 60, () => {
+      runSeaDay(get, set);
+      expect(draineJour(false), 'aucune table ne retient la journée').toBeUndefined();
+    });
     // Le jour CLOS déplace ses events dans sa carte de récap (`travelPlan.evenements` se vide).
     expect(get().travelPlan!.log![0].events, 'l’événement de bord a été raconté').toHaveLength(1);
   });

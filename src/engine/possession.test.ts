@@ -44,8 +44,8 @@ const cat = catalogueDeTest({
   ],
   'montures.json': [{ id: 'profil-de-bat', type: 'montures', label: 'Profil de bât', creatureIds: [BAT], m: 4, e: 45, trot: false, encPortee: 14, source }],
   'vehicles.json': [
-    { id: CHARRETTE, type: 'vehicles', label: 'Charrette de test', enc: 10, chargement: 25, source },
-    { id: BARGE, type: 'vehicles', label: 'Barge de test', ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 300, oars: { m: 3, crew: 4 }, traits: [] }, source },
+    { id: CHARRETTE, type: 'vehicles', label: 'Charrette de test', enc: 10, chargement: 25, voies: [{ voie: { id: 'terrestre' } }], source },
+    { id: BARGE, type: 'vehicles', label: 'Barge de test', voies: [{ voie: { id: 'fluvial' } }], ship: { crew: 4, manoeuvre: 0, lengthM: 20, capacity: 300, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 4 }], source },
   ],
   'siege-engines.json': [{
     id: ENGIN, type: 'siege-engines', label: 'Engin de test', categorie: 'distance', subType: { id: idDeFixtureSousCatalogue('weaponGroup', 'groupe-de-siege', undefined, vide) },
@@ -320,6 +320,11 @@ describe('accepteUnCavalier — LDB 85 l.112 ; AA 09 l.23 ; arbitrages du 2026-1
     expect(accepteUnCavalier(monture('bete-petite', ['dresse-monture']), cavalier('petite'), cat)).toBe(true);
     expect(accepteUnCavalier(monture('monture-moyenne'), cavalier('grande'), cat)).toBe(false);
     expect(accepteUnCavalier(monture('monture-grande'), cavalier('grande'), cat)).toBe(true);
+  });
+  it('une monture léguée par son dompteur n’accepte que lui (AA 09 l.157)', () => {
+    const leguee = { ...monture('monture-moyenne'), dompteurId: 'dompteur' };
+    expect(accepteUnCavalier(leguee, { ...cavalier('moyenne'), id: 'heritier' }, cat)).toBe(false);
+    expect(accepteUnCavalier(leguee, { ...cavalier('moyenne'), id: 'dompteur' }, cat)).toBe(true);
   });
   it('une monture à `competenceDuCavalier` exige cette Spécialisation de Chevaucher, pas une autre', () => {
     const exigeante = monture('monture-exigeante', ['dresse-monture']);

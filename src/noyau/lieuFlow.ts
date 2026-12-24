@@ -267,15 +267,28 @@ export function offresDInterlude(s: EtatDesServices, compagnie?: IdDeCompagnie):
     etablissement.offres.filter((offre) => offre.when && exigeLInterlude(offre.when)).map((offre) => ({ etablissement, offre })));
 }
 
-/** Le Flow `flow` de l'offre de l'établissement `etablissement`, chaque effet `ouvrirLEtablissement` tourné vers lui, et vers
- *  la compagnie `compagnie` qui la prend quand elle est donnée ; chaque Test enjeué à la sorte de l'établissement. Immuable.
- *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 */
-export function avecLEtablissement(flow: Flow, etablissement: { id: string; kind: string }, cat: Catalogue, compagnie?: IdDeCompagnie): Flow {
+/** L'id du lieu dont la compagnie `compagnie`, celle du groupe par défaut, prend une offre. */
+const lieuDeLaPrise = (s: EtatDesServices, compagnie: IdDeCompagnie | undefined): IdDeLieu =>
+  garanti(lieuDuGroupe(s, compagnie), 'offre', 'lieu de l’établissement').id;
+
+/** Le Flow `flow` de l'offre de l'établissement `etablissement` du lieu `lieu`, chaque effet `ouvrirLEtablissement`,
+ *  `engagerAGages`, et `engendrer` à `relance` sans `lieu`, tourné vers lui, et les deux premiers vers la compagnie `compagnie`
+ *  qui la prend quand elle est donnée ; chaque Test enjeué à la sorte de l'établissement. Immuable.
+ *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 ; #5477 ; MyEdO/game#7489 */
+export function avecLEtablissement(flow: Flow, lieu: IdDeLieu, etablissement: { id: string; kind: string }, cat: Catalogue, compagnie?: IdDeCompagnie): Flow {
+  const id = idDEtablissementSchema.parse(etablissement.id);
+  const noeud = { lieu: { id: lieu }, etablissement: { id } };
+  const preneuse = compagnie === undefined ? {} : { compagnie: { id: compagnie } };
   const enjeu = combatStakeRef('offre-test', { entryId: etablissement.kind }, cat);
   return reecrireFlow(flow, (n) => {
     if (n.kind === 'test') return { ...n, test: poserEnjeu(n.test, enjeu) };
-    if (n.kind !== 'effet' || n.effet.type !== 'ouvrirLEtablissement') return n;
-    return { ...n, effet: { ...n.effet, etablissement: { id: idDEtablissementSchema.parse(etablissement.id) }, ...(compagnie === undefined ? {} : { compagnie: { id: compagnie } }) } };
+    if (n.kind !== 'effet') return n;
+    switch (n.effet.type) {
+      case 'ouvrirLEtablissement': return { ...n, effet: { ...n.effet, etablissement: { id }, ...preneuse } };
+      case 'engagerAGages': return { ...n, effet: { ...n.effet, lieu: noeud, ...preneuse } };
+      case 'engendrer': return n.effet.relance && !n.effet.lieu ? { ...n, effet: { ...n.effet, lieu: noeud } } : n;
+      default: return n;
+    }
   });
 }
 
@@ -393,7 +406,7 @@ export function refusDeLOffreDuService(s: Jeu & Partial<CatalogueDeLaPartie>, et
   if (tenant !== undefined && !vivants.some((h) => h.id === tenant)) return { motif: 'tenantAbsent', qui: dataLabel(svc.label) };
   const preneur = tenant !== undefined ? vivants.find((h) => h.id === tenant) : compagnie === undefined ? undefined : vivants[0];
   if (!offre || offreTenue(s, offre, preneur)) return { motif: 'offreAbsente', action: nomDeLOffreVisee(svc.offres, offreId) };
-  const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc, catalogueDu(s), compagnie), pct);
+  const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, lieuDeLaPrise(s, compagnie), svc, catalogueDu(s), compagnie), pct);
   return (offre.prendLeTour ? refusDOrdonner(s, compagnie ?? s.compagnieDuGroupe, OCCUPER_LE_TOUR) : null) ?? refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
 
@@ -430,7 +443,7 @@ function priseDuService(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdentiteDeLaP
   const offre = garanti(svc.offres.find((o) => o.id === id.offre), id.offre, 'offre de l’établissement');
   const tenant = tenantDuBien(s, svc, id.compagnie);
   return {
-    offre, flow: avecLEtablissement(offre.flow, svc, catalogueDu(s), id.compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [],
+    offre, flow: avecLEtablissement(offre.flow, lieuDeLaPrise(s, id.compagnie), svc, catalogueDu(s), id.compagnie), nom: svc.label, libelle: libelleDAction(offre), clotures: [],
     ...(id.compagnie === undefined ? {} : { compagnie: id.compagnie }), ...(tenant === undefined ? {} : { preneur: { heroId: tenant } }),
   };
 }

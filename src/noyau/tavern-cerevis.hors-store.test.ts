@@ -21,7 +21,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { bestForcedRoll, evaluateTest, cibleDuTest } from '../engine/tests';
+import { bestForcedRoll, evaluateTest, cibleDuTest, jetPose } from '../engine/tests';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
@@ -83,16 +83,17 @@ function partie(challengerId: string, etat?: Partial<TavernCombinedState>, marks
   };
 }
 
-/** Tour CLOS : une rangée par camp (cible POSÉE, dé POSÉ). Le dé d'un camp est le SEUL de son camp, la seconde lecture
- *  se fait dessus. */
+/** Tour CLOS : une rangée par camp (cible POSÉE, dé POSÉ). Le dé d'un camp est le SEUL de son camp, la seconde lecture,
+ *  à l'Initiative Accessible du camp, se fait dessus. NADJ 16 l.90 */
 function tour(actorId: string, mien: { roll: number; target: number; sl: number }, sien: { roll: number; sl: number }): MancheClose {
-  const rangee = (id: string, { roll, target, sl }: { roll: number; target: number; sl: number }): BatchParticipant => ({
+  const joueur = garanti(get().party.find((h) => h.id === actorId), actorId, 'joueur');
+  const rangee = (id: string, { roll, target, sl }: { roll: number; target: number; sl: number }, initiative: number): BatchParticipant => ({
     id, label: id, teste: TESTE_DE_TEST, difficulty: 'accessible', base: target, target, interactive: id !== HABITUE,
-    result: { roll, target, sl: drFixe(sl), success: evaluateTest(roll, cibleDuTest(target)).success },
+    result: { roll, target, sl: drFixe(sl), success: evaluateTest(roll, cibleDuTest(target)).success, secondeLecture: jetPose(evaluateTest(roll, cibleDuTest(initiative, 'accessible'))) },
   });
   const step: CascadeStep = {
     id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, label: fixtureText('Le Cerevis'),
-    participants: [rangee(actorId, mien), rangee(HABITUE, { ...sien, target: OPPONENT + 20 })],
+    participants: [rangee(actorId, mien, testValue(joueur, { characteristic: 'initiative' })), rangee(HABITUE, { ...sien, target: OPPONENT + 20 }, OPPONENT)],
     meta: { gameId: 'cerevis', opponentName: NOM_HABITUE, stakeBrass: 0, round: 2 },
   };
   return { participants: [step] };
