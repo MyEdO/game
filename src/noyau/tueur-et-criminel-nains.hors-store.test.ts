@@ -11,7 +11,9 @@ import { actorStatus } from '../engine/social';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { avecLaPosition } from './compagnies';
+import { prendreLeGain } from './gainDesRevenus';
 import { gestesDeLObjet } from './gestesDeLObjet';
+import { DEUX_JETS } from './rollSeam';
 import { deDuGain, gainAuTotal, revenusAPrendre } from './verdictsDInterlude';
 
 const cat = catalogueDuBanc();
@@ -89,6 +91,16 @@ describe('Le Talent Criminel (LDB 10 l.287-300 ; DPG 20 l.53)', () => {
     const enPlus = gain(criminel(1, 'nains', 1)) - gain(criminel(0, 'nains', 1));
     expect(enPlus).toBeGreaterThanOrEqual(2);
     expect(enPlus).toBeLessThanOrEqual(20);
+  });
+
+  it('ses dés tombent en une étape à part, que « tirer deux fois » ne double pas (Salzenmund 71 l.95)', () => {
+    const h = criminel(2, 'nains', 1);
+    const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h] } });
+    const { gain: duStatut, illegaux } = revenusAPrendre(banc.getState(), h, 100);
+    expect(illegaux.map((g) => [g.de.n, g.de.sides, g.unite])).toEqual([[4, 10, 'brass']]);
+    const etapes: { kind: string }[] = [];
+    prendreLeGain(banc.getState, banc.setState, h, { gain: { ...duStatut, de: { n: 1, sides: 10 } }, deuxFois: true, illegaux }, 'bourse', (e) => etapes.push(e));
+    expect(etapes.map((e) => e.kind)).toEqual([DEUX_JETS, 'gainDesRevenus']);
   });
 
   it('sous la règle, un Nain n’en tire rien au karak ; ailleurs, sans elle, ou pour un Humain, si', () => {

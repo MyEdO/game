@@ -101,13 +101,14 @@ describe('se tenir sur la pierre de serment (DPG 26 l.33-35)', () => {
         terreur: combatTestPenalty(c, { contexte: 'psych', psych: 'terreur' }, catalogue),
         peur: combatTestPenalty(c, { contexte: 'psych', psych: 'peur' }, catalogue),
         tenir: combatTestPenalty(c, { contexte: 'tenirSaPlace' }, catalogue),
+        brise: combatTestPenalty(c, { contexte: 'etatBrise' }, catalogue),
         nu: combatTestPenalty(c, {}, catalogue),
         esquive: defenseValue(c, 'esquive', undefined, undefined, catalogue),
       };
     };
     const avant = mesures();
     banc.actions.utiliserLObjet('pierre');
-    expect(mesures()).toEqual({ terreur: avant.terreur + 20, peur: avant.peur, tenir: avant.tenir + 20, nu: avant.nu, esquive: avant.esquive - 20 });
+    expect(mesures()).toEqual({ terreur: avant.terreur + 20, peur: avant.peur, tenir: avant.tenir + 20, brise: avant.brise + 20, nu: avant.nu, esquive: avant.esquive - 20 });
   });
 
   it('un Test dont l’échec rend Brisé ou repousse se joue au contexte de la pierre', () => {
