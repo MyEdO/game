@@ -4,8 +4,10 @@ import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 
 const { PI, sin, cos, max, round } = Math, DEUX = [-1, 1] as const;
 const OR = 0xc89849, OR_CLAIR = 0xe6c06e, OR_SOMBRE = 0x7a5122;
-/** L'emplacement d'un ouvrage : son centre, son nu, sa largeur, sa hauteur et la teinte de sa pierre. */
-export interface OuvrageDePierre { x: number; y: number; z: number; w: number; h: number; pierre: number }
+/** Où se pose un ouvrage : son centre, son nu, sa largeur et sa hauteur. */
+export interface PlaceAuMur { x: number; y: number; z: number; w: number; h: number }
+/** Un ouvrage et la teinte de sa pierre. */
+export interface OuvrageDePierre extends PlaceAuMur { pierre: number }
 type Coin = readonly [number, number];
 
 export function tailleDePierre({ box, cyl, face, rod, sculpture }: AtelierDeBati) {
@@ -27,7 +29,7 @@ export function tailleDePierre({ box, cyl, face, rod, sculpture }: AtelierDeBati
   }
 
   /** La comète à deux queues, l'étoile en bas, sur un nu `z`. */
-  function comete({ x, y, z, w, h }: Omit<OuvrageDePierre, 'pierre'>) {
+  function comete({ x, y, z, w, h }: PlaceAuMur) {
     const r = 0.2 * h, [cx, cy] = [x, y - h / 2 + r];
     sculpture(() => {
       for (const s of DEUX) {

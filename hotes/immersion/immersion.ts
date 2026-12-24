@@ -490,7 +490,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     const avecBattants = (passage: Passage): Passage => (de, vers, hors) => passage(de, vers, hors) && battantsLibres(vers);
     const libreAuRez = avecBattants((...trajet) => marche().auRez.passe(...trajet));
     const auSol = hauteurSous(plateau.oeilM);
-    const placeLibre = (p: VueDeLOeil['case']) => auSol(p.x, p.y, 0) !== null && libreAuRez(p, p);
+    const placeLibre = (p: VueDeLOeil['case']) => auSol(p.x, p.y, 0) !== null && marche().tient({ ...p, z: 0 }) && libreAuRez(p, p);
     const pauseDuDialogue = (pause: boolean) => {
       discussions = Math.max(0, discussions + (pause ? 1 : -1));
       oeil?.suspendre(!!survol || discussions > 0);
