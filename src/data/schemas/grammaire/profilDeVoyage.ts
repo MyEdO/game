@@ -8,7 +8,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { conditionAuxKinds } from './campagne';
+import { conditionAuxKinds } from './mecanique';
 import { deDeTirageSchema, formuleSansActeurSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
 import type { Condition } from '../../../engine/flowCore';

@@ -12,7 +12,7 @@ import { idDe, ref, refs } from './ref';
 import { LIEUX_DU_PROJET } from './route';
 import { structureDuDomaine } from './interne/domaine';
 import { marquerProduit } from './interne/produits';
-import { ciblePsyExecutee, conditionSchema } from './mecanique';
+import { ciblePsyExecutee, conditionAuxKinds } from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { champAdapteDe, proseNommee, refineAdapteDe, META_ADAPTE_DE } from './prose';
@@ -36,25 +36,6 @@ export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Con
   'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'lieuxTenus', 'membresVivants', 'abattu', 'faveurDue', 'gereUneEntreprise', 'regle',
   'all', 'any', 'not',
 ]);
-
-/** Kinds hors de l'ensemble `admis` rencontrés dans une `Condition` authored (récursif : `all`/`any`/`not`). */
-function kindsHors(cond: unknown, admis: ReadonlySet<Condition['kind']>, out: Set<string> = new Set()): Set<string> {
-  if (!cond || typeof cond !== 'object') return out;
-  const c = cond as { kind?: unknown; of?: unknown };
-  // La Condition arrive ICI encore NON VALIDÉE (`unknown`) : son `kind` est une chaîne quelconque.
-  if (typeof c.kind === 'string' && !(admis as ReadonlySet<string>).has(c.kind)) out.add(c.kind);
-  if (Array.isArray(c.of)) for (const sub of c.of) kindsHors(sub, admis, out);
-  else if (c.of) kindsHors(c.of, admis, out);
-  return out;
-}
-
-/** La `Condition` évaluée au contexte qui ne nourrit que les kinds `admis` : l'algèbre complète, tout autre kind REFUSÉ
- *  à l'authoring (`evalCondition` le rendrait FAUX en silence), son refus dit par `refus(kinds hors de l'ensemble)`. */
-export const conditionAuxKinds = (admis: ReadonlySet<Condition['kind']>, refus: (hors: readonly string[]) => string) =>
-  conditionSchema.superRefine((cond, ctx) => {
-    const hors = [...kindsHors(cond, admis)];
-    if (hors.length) ctx.addIssue({ code: 'custom', message: refus(hors) });
-  });
 
 /** `Condition` d'un `when` évalué au contexte HORS COMBAT (`condCtx`) — l'algèbre complète,
  *  restreinte aux kinds évaluables là : le `when` d'un lieu/trajet de carte, et celui de la CLÔTURE

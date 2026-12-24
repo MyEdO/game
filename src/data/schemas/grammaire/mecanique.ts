@@ -1387,7 +1387,7 @@ const DECLARATIONS_D_OPS = {
   /** LDB 47 l.340 ; CRB 070 l.467 */
   chain: nommerChamps(z.strictObject({
     op: z.literal('chain'),
-    si: z.lazy((): z.ZodType<Condition> => conditionSchema),
+    si: z.lazy(() => conditionSurLaVue('Rebond')),
     maxBounces: formuleSansTirageSchema,
     hopMeters: formuleSansTirageSchema,
     dansLaPortee: z.literal(true).optional(),
@@ -2899,6 +2899,14 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), sansEcheance: z.literal(true).optional(), ...champsDuModExecute }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, sansEcheance: { label: "jusqu’à ce qu’on les lève" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
   /** LRCC 23 l.411 */
   aura: marquerProduit(champsDAura(liens.passifs(), { op: z.literal('aura') }, { op: { label: "opération" } }), 'declarationsDOpsRecursives', 'aura'),
+  /** Passifs que le porteur ne tient que là où `si` est vraie. LRCC 23 l.429 ; LDB 48 l.595-603 ; VDM 08 l.259-272 */
+  tantQue: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('tantQue'),
+    si: z.lazy(() => conditionAuxKinds(KINDS_DU_LIEU, (hors) => `tantQue : la Condition « ${hors.join(' », « ')} » ne se juge pas sur le lieu du porteur. Admises : ${[...KINDS_DU_LIEU].join(', ')}.`)),
+    passive: liens.passifs(),
+  }).superRefine((v, ctx) => {
+    if ((v.passive as { op: string }[]).some((o) => o.op === 'tantQue')) ctx.addIssue({ code: 'custom', path: ['passive'], message: 'tantQue : deux Conditions se réunissent par `all`, jamais par un `tantQue` dans un autre.' });
+  }), { op: { label: "opération" }, si: { label: "tant que" }, passive: { label: "passifs" } }), 'declarationsDOpsRecursives', 'tantQue'),
   /** `tirageDeDivinite` — op du MONDE : un dieu tiré UNE fois parmi `dieux` (dé demandé à la porte, `DES_DUNE_OP_DU_MONDE`,
    *  `engine/faitsDOp.ts`), puis `ops` jouées sur chaque héros visé voué à ce dieu (`priestCult`). CRB 046 l.9 */
   tirageDeDivinite: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('tirageDeDivinite'), dieux: refs('god', { min: 1 }), ops: executeesDe(liens.opDesHerosVises()) }), { op: { label: "opération"  }, dieux: { label: "dieux tirables", texte: { regime: "technique" } }, ops: { label: "opérations des dévots" } }), 'declarationsDOpsRecursives', 'tirageDeDivinite'),
@@ -3161,11 +3169,11 @@ export const CHAMPS_RESERVES: readonly ChampReserve[] = champsDeclares<ChampRese
  *  du tour, dans les effets de Trait (`onTurnEnd`, budget du tour lu par `aBougeOuAgiCeTour`) ; `elanEnJeu` qu'au gain
  *  d'un État, dans les effets de Talent (`onGainCondition`, faits de la pose `FaitsDeLaPose`) ; `interlocuteur` et
  *  `ecartAvecLInterlocuteur` que dans les `modificateurs` d'un Test qui décrit son interlocuteur (`vsGroups`, `vsStatus`) et
- *  dans les rangées de la règle du Statut (`regles.json`) ; `astreVisible`, `objetIdentifie` et `respectDesExigences` qu'à
+ *  dans les rangées de la règle du Statut (`regles.json`) ; `objetIdentifie` et `respectDesExigences` qu'à
  *  la magie d'un objet (`conditionDeMagieSchema`) ; `enEspaceClos` que sur la ligne « Tests » d'un Talent, jugée pour son
  *  porteur (`matchApplies`, `conditionsTenues`).
  *  LDB 85 l.335 ; TT 10 l.181 ; CRB 021 l.518 ; LDB 08 l.57-83 ; ADE II 04 l.159-167 ; LDB 10 l.19 */
-export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'interlocuteur', 'ecartAvecLInterlocuteur', 'astreVisible', 'objetIdentifie', 'respectDesExigences', 'enEspaceClos'] as const;
+export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'interlocuteur', 'ecartAvecLInterlocuteur', 'objetIdentifie', 'respectDesExigences', 'enEspaceClos'] as const;
 
 /** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
 export function porteLaCondition(v: unknown, kind: ConditionReservee): boolean {
@@ -3311,6 +3319,29 @@ export const REGIMES_DE_SCENE = { ...REGIMES_DU_MONDE, opsDuNavire: 'admis', att
 export const REGIMES_DES_EFFETS_DECLENCHES = { 'testMod.groupesAdverses': 'admis', compagnonsTemoins: 'admis', zones: 'admis', opsDuWalkerDeCombat: 'admis', poussees: 'admis', attaquesGratuites: 'admis' } as const satisfies Regimes;
 
 export const OPS_NON_TYPEES: readonly string[] = [];
+
+/** Kinds hors de l'ensemble `admis` rencontrés dans une `Condition` authored (récursif : `all`/`any`/`not`). */
+function kindsHors(cond: unknown, admis: ReadonlySet<Condition['kind']>, out: Set<string> = new Set()): Set<string> {
+  if (!cond || typeof cond !== 'object') return out;
+  const c = cond as { kind?: unknown; of?: unknown };
+  // La Condition arrive ICI encore NON VALIDÉE (`unknown`) : son `kind` est une chaîne quelconque.
+  if (typeof c.kind === 'string' && !(admis as ReadonlySet<string>).has(c.kind)) out.add(c.kind);
+  if (Array.isArray(c.of)) for (const sub of c.of) kindsHors(sub, admis, out);
+  else if (c.of) kindsHors(c.of, admis, out);
+  return out;
+}
+
+/** La `Condition` évaluée au contexte qui ne nourrit que les kinds `admis` : l'algèbre complète, tout autre kind REFUSÉ
+ *  à l'authoring (`evalCondition` le rendrait FAUX en silence), son refus dit par `refus(kinds hors de l'ensemble)`. */
+export const conditionAuxKinds = <C = z.output<typeof conditionSchema>>(admis: ReadonlySet<Condition['kind']>, refus: (hors: readonly string[]) => string, base: z.ZodType<C> = conditionSchema as unknown as z.ZodType<C>) =>
+  base.superRefine((cond, ctx) => {
+    const hors = [...kindsHors(cond, admis)];
+    if (hors.length) ctx.addIssue({ code: 'custom', message: refus(hors) });
+  });
+
+/** Les Conditions du lieu où se tient un corps, que la projection des passifs juge à chaque transition
+ *  (`passifsProjetesSuivis`, `src/noyau/transitionDuJeu.ts`). */
+const KINDS_DU_LIEU: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['eclairage', 'terrain', 'pleinAir', 'milieu', 'astreVisible', 'all', 'any', 'not']);
 
 /** Familles de `Condition` que la VUE d'un acteur GARANTIT — elles ne lisent que `buildActorView`. Tout le reste
  *  (drapeaux de scène, horloge, bourse, inventaire de groupe, contexte de résolution d'une touche) en est absent. */
@@ -3526,12 +3557,11 @@ export const conditionAllieAuContactSchema = marquerProduit(nommerChamps(z.stric
 }), { kind: { label: 'type' }, tel: { label: 'tel que' } }, { typeNomme: 'ConditionAllieAuContact' }), 'conditionDe', 'condition.allieAuContact');
 export type ConditionAllieAuContact = Extract<Condition, { kind: 'allieAuContact' }>;
 
-/** Condition réservée `astreVisible` : l'astre, ou celui de l'argument de la Qualité, est visible du porteur. ADE II 04 l.167 */
+/** Condition `astreVisible` : l'astre, ou celui de l'argument de la Qualité, est dans le ciel et le porteur en plein air. ADE II 04 l.167 */
 export const conditionAstreVisibleSchema = marquerProduit(nommerChamps(z.strictObject({
   kind: z.literal('astreVisible'),
   astre: ref(ouReserve(idDe('astre', undefined, { nue: true }), ARG_TEMPLATE)),
 }), { kind: { label: 'type' }, astre: { label: 'astre' } }, { typeNomme: 'ConditionAstreVisible' }), 'conditionDe', 'condition.astreVisible');
-export type ConditionAstreVisible = z.output<typeof conditionAstreVisibleSchema>;
 
 /** Condition réservée `respectDesExigences` : le porteur respecte les exigences du dieu depuis `jours` jours. ADE II 04 l.159 */
 export const conditionRespectDesExigencesSchema = marquerProduit(nommerChamps(z.strictObject({
@@ -3616,13 +3646,19 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Avance d’Avantage (sur tous les engagés)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engagedAdvantageLead'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.engagedAdvantageLead')),
     variante('Ennemi en Ligne de Vue', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('foeInLoS') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.foeInLoS')),
     variante('Caché de l’ennemi (hors de vue)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hiddenFromFoes') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.hiddenFromFoes')),
-    // ADE II 04 l.367
-    variante('En pleine lumière', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('enPleineLumiere') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.enPleineLumiere')),
+    // ADE II 04 l.367 ; VDM 08 l.522-534
+    variante('Éclairage de la case', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('eclairage'), who: actorRefSchema, est: listeSansCle(z.array(enumNomme({ plein: 'la pleine lumière', penombre: 'la pénombre', noir: 'le noir' })).min(1)) }), { kind: { label: "type" }, who: { label: "acteur" }, est: { label: "éclairages" } }), 'conditionDe', 'condition.eclairage')),
+    // LDB 48 l.780-787
+    variante('Terrain sous le corps', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('terrain'), who: actorRefSchema, est: refs('terrain', { min: 1 }) }), { kind: { label: "type" }, who: { label: "acteur" }, est: { label: "terrains", texte: { regime: "technique" } } }), 'conditionDe', 'condition.terrain')),
+    // LDB 43 l.115
+    variante('En plein air', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('pleinAir') }), { kind: { label: "type" } }), 'conditionDe', 'condition.pleinAir')),
+    // VDM 15 l.330-334 ; VDM 12 l.147
+    variante('Milieu du site', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('milieu'), est: refs('milieu', { min: 1 }) }), { kind: { label: "type" }, est: { label: "milieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.milieu')),
     variante('En espace clos', reservee('enEspaceClos', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('enEspaceClos') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.enEspaceClos'))),
     variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.engaged')),
     variante('A bougé ou agi ce tour', reservee('aBougeOuAgi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('aBougeOuAgi') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.aBougeOuAgi'))),
     variante('Le Momentum en jeu à la pose de l’État', reservee('elanEnJeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('elanEnJeu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.elanEnJeu'))),
-    variante('Astre visible de l’objet', reservee('astreVisible', conditionAstreVisibleSchema)),
+    variante('Astre visible, en plein air', conditionAstreVisibleSchema),
     // CRB 071 l.507 ; CRB 074 l.11, l.39
     variante('Le Sort en jeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sortEnJeu'), est: enumNomme({ durable: 'À durée', protecteur: 'De protection' }) }), { kind: { label: "type" }, est: { label: "nature" } }), 'conditionDe', 'condition.sortEnJeu')),
     // ADE II 04 l.161
@@ -3764,7 +3800,9 @@ export const conditionSchema: z.ZodType<ConditionDans<never>> = conditionDe({});
 
 /** La Condition sous laquelle la magie d'un objet s'éveille (`qualities.json`, `magieSi`), jugée sur l'objet et son porteur
  *  par `synchroniserLaMagieDesObjets`. ADE II 04 l.159-167 */
-export const conditionDeMagieSchema = conditionDe({ 'condition.astreVisible': 'admis', 'condition.objetIdentifie': 'admis', 'condition.respectDesExigences': 'admis' });
+export const conditionDeMagieSchema = conditionAuxKinds(new Set<Condition['kind']>(['astreVisible', 'objetIdentifie', 'respectDesExigences', 'time', 'always', 'all', 'any', 'not']),
+  (hors) => `magie d'un objet : la Condition « ${hors.join(' », « ')} » lit un état que le jugement de l'objet ne porte pas (\`etatDeLaMagie\`, src/engine/magieDesObjets.ts).`,
+  conditionDe({ 'condition.objetIdentifie': 'admis', 'condition.respectDesExigences': 'admis' }));
 
 /** La capacité Chef de guerre d'un Talent, sous l'une de ses deux formes : un allié qu'il a commandé résiste à la
  *  Psychologie `resiste` par la valeur de Commandement du porteur, tant que le porteur vérifie `valideSi` (CRB 021 l.720) ;
@@ -3774,7 +3812,7 @@ export const chefDeGuerreSchema = z.discriminatedUnion('kind', [
   structureDuDomaine(variante('Psychologie résistée', nommerChamps(z.strictObject({
     kind: z.literal('resiste'),
     resiste: ref('psychology'),
-    valideSi: conditionSchema,
+    valideSi: conditionSurLaVue('Chef de guerre'),
   }), {
     kind: { label: 'type' },
     resiste: { label: 'Psychologie résistée' },
@@ -4556,6 +4594,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   ap: '+PA (Localisation ou toutes)',
   testMod: 'Modif. à tous les Tests',
   aura: 'Aura (passifs à portée du porteur)',
+  tantQue: 'Passifs tenus tant que le lieu, la lumière ou le terrain le permettent',
   skillDRBonus: '+DR à une Compétence',
   charDRBonus: '+DR aux Tests d’une Caractéristique',
   chanceInterdite: 'Chance interdite',

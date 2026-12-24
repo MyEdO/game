@@ -491,7 +491,10 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       ? (c.hostiles ? 'codex.c.cibleEnVue.hostile.non' : 'codex.c.cibleEnVue.non')
       : (c.hostiles ? 'codex.c.cibleEnVue.hostile' : 'codex.c.cibleEnVue'));
     case 'hiddenFromFoes': return t(neg ? 'codex.c.hiddenFromFoes.non' : 'codex.c.hiddenFromFoes');
-    case 'enPleineLumiere': return t(neg ? 'codex.c.enPleineLumiere.non' : 'codex.c.enPleineLumiere');
+    case 'eclairage': return t(neg ? 'codex.c.eclairage.non' : 'codex.c.eclairage', { qui: who(c.who), est: c.est.map((e) => t(`codex.c.eclairage.${e}`)).join(t('codex.ou')) });
+    case 'terrain': return t(neg ? 'codex.c.terrain.non' : 'codex.c.terrain', { qui: who(c.who), est: c.est.map((id) => refLabel('terrains', { id }, undefined, cat)).join(t('codex.ou')) });
+    case 'pleinAir': return t(neg ? 'codex.c.pleinAir.non' : 'codex.c.pleinAir');
+    case 'milieu': return t(neg ? 'codex.c.milieu.non' : 'codex.c.milieu', { est: c.est.map((id) => refLabel('milieux', { id }, undefined, cat)).join(t('codex.ou')) });
     case 'enEspaceClos': return t(neg ? 'codex.c.enEspaceClos.non' : 'codex.c.enEspaceClos');
     case 'engaged': return t(neg ? 'codex.c.engaged.non' : 'codex.c.engaged');
     case 'aBougeOuAgi': return t(neg ? 'codex.c.aBougeOuAgi.non' : 'codex.c.aBougeOuAgi');
@@ -1065,6 +1068,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       cumul: o.sourceUnique ? t('codex.op.aura.sourceUnique') : '',
       ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; '),
     }) + (o.cibleVivante ? t('codex.op.aura.cibles') : '');
+    case 'tantQue': return t('codex.op.tantQue', { ops: o.passive.map((op) => humanizeOp(op, cat)).join(' ; '), si: humanizeCondition(o.si, [], false, cat) });
     case 'changerDeTenant': return o.tenant === null ? t('codex.op.tenantRetire', { lieu: lieuEcrit(o.lieu) }) : t('codex.op.changerDeTenant', { lieu: lieuEcrit(o.lieu), tenant: tenantEcrit(o.tenant, (id) => id, cat) });
     case 'presenceDeFaction': return t(o.presente ? 'codex.op.presenceDeFaction' : 'codex.op.absenceDeFaction', { faction: factionEcrite(o.faction, cat), lieu: lieuEcrit(o.lieu) });
     case 'poserAttitude': return t('codex.op.poserAttitude', { faction: factionEcrite(o.faction, cat), ...relationEcrite(o.relation, cat) });

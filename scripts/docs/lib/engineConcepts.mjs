@@ -229,7 +229,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/timeCost.ts', 'Coût en temps'],
   ['src/engine/trainDeVie.ts', 'Train de vie : conserver les apparences'],
   ['src/engine/traitOctroye.ts', 'Trait octroyé : résolution (Indice formulé, Cible tirée)'],
-  ['src/engine/traitsDesObjets.ts', 'Traits conférés par les objets portés ou tenus'],
+  ['src/engine/traitsConferes.ts', 'Traits conférés par les objets portés ou tenus et par les passifs projetés'],
   ['src/engine/traits/dispatch.ts', 'Aiguillage des traits'],
   ['src/engine/traits/registry.ts', 'Registre des traits'],
   ['src/engine/traits/types.ts', 'Types de traits'],

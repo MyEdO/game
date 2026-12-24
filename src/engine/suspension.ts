@@ -18,6 +18,7 @@
 import { effectRef, type Combatant, type ActiveEffect } from './types';
 import type { Duration } from './duration';
 import type { CodexTarget } from './ruleRefs';
+import type { PassiveMod } from './ops';
 
 /** Deux identités Codex désignent-elles la MÊME entité ? (comparaison par ids STABLES). */
 export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefined): boolean {
@@ -41,6 +42,11 @@ export function sourceSuspended(c: { readonly activeEffects?: readonly EffetSusp
 export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes'>, traitId: string): boolean {
   return (c.passifsProjetes ?? []).some(({ op }) => op.op === 'traitSuspendu' && op.trait.id === traitId);
 }
+
+/** Les passifs que `c` tient sous Condition : ceux de chaque `tantQue` que la projection lui dit tenu (`passifsProjetes`,
+ *  `src/noyau/transitionDuJeu.ts`), chacun à la source du `tantQue`. */
+export const passifsSousCondition = (c: { readonly passifsProjetes?: readonly PassiveMod[] }): PassiveMod[] =>
+  (c.passifsProjetes ?? []).flatMap((m) => (m.op.op === 'tantQue' ? m.op.passive.map((op) => ({ ...m, op })) : []));
 
 /** Ce qu'un effet actif dit de sa source et de celle qu'il suspend. */
 export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | 'suppressedCondition' | 'source' | 'spell' | 'sourceSpellId'>>;

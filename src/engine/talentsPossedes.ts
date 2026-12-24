@@ -8,7 +8,7 @@ import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
 import { passifsDesObjetsPortes, type PassifsDObjet } from './passifsDObjet';
-import { sourceSuspended, effetsAgissants } from './suspension';
+import { sourceSuspended, effetsAgissants, passifsSousCondition } from './suspension';
 import type { SujetDuJet, TestVise } from '../data/schemas/grammaire/mecanique';
 import type { Condition } from './flowCore';
 import type { MenaceId } from './menace';
@@ -114,7 +114,7 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): Octro
 
 /** Talents EFFECTIFS d'un combattant : `c.talents` (structurel) + ceux OCTROYÉS par un Trait porté ou
  *  un objet porté ou tenu (`talentsOctroyes`, MDG 07 l.250 ; ADE II 04 l.228) + ceux
- *  octroyés par un effet ACTIF (`effectGrantedTalents`) + ceux d'une aura reçue (`passifsProjetes`, ADE3 71 l.15) + ceux qu'un
+ *  octroyés par un effet ACTIF (`effectGrantedTalents`) + ceux d'une aura reçue ou tenus sous Condition (`passifsProjetes`, ADE3 71 l.15) + ceux qu'un
  *  Talent acquis octroie (`talentGrantedTalents`), MOINS ceux qu'un effet actif SUSPEND (op
  *  `suppressTalents`, source `talents` suspendue : `sourceSuspended`, LDB 40 l.80, l.82) ou qu'un symptôme déclaré ou
  *  un objet porté suspend (`suppressTalents` passif, CRB 039 l.187 ; ZI 13 l.907) —
@@ -132,7 +132,7 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
   const own = c.talents ?? [];
   const granted: Octroi[] = [];
   const desObjets = passifsDesObjetsPortes(c, cat);
-  const parLesAuras = (c.passifsProjetes ?? []).flatMap(({ op }): Octroi[] => (op.op === 'grantTalent' ? [{ ...op.talent, ...(op.enPlus ? { enPlus: op.enPlus } : {}) }] : []));
+  const parLesAuras = [...(c.passifsProjetes ?? []), ...passifsSousCondition(c)].flatMap(({ op }): Octroi[] => (op.op === 'grantTalent' ? [{ ...op.talent, ...(op.enPlus ? { enPlus: op.enPlus } : {}) }] : []));
   const parUnPassif = talentsSuspendusParUnPassif(c, desObjets, cat);
   const suspendu = (id: string): boolean => sourceSuspended(c, { category: 'talents', id }) || parUnPassif.has(id);
   const parLesTalents = talentGrantedTalents(own.filter((t) => !suspendu(t.talentId)), cat);

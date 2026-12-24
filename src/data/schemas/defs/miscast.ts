@@ -6,7 +6,7 @@ import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture
 import { ref, refs } from '../grammaire/ref';
 import { META_PROSE, proseAdressable } from '../grammaire/prose';
 import { maisonSchema, plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
-import { conditionAuxKinds, graviteSchema, relanceSchema, remplacementDeTableSchema } from '../grammaire/campagne';
+import { graviteSchema, relanceSchema, remplacementDeTableSchema } from '../grammaire/campagne';
 import type { Condition } from '../../../engine/flowCore';
 import type { MiscastSeverity } from '../../../engine/miscast';
 import { cleDeTableDuDomaineSchema } from './domains';
@@ -19,6 +19,7 @@ import {
   portesSansDuree,
   testFixeSchema,
   porteurDeTestFixe,
+  conditionAuxKinds,
 } from '../grammaire/mecanique';
 
 export const file = 'miscast.json';

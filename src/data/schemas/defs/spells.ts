@@ -4,7 +4,7 @@ import { nommerChamps } from '../grammaire/meta';
  * (`src/engine/spellRange.ts`) et `SpellDuration` (`src/engine/spellDuration.ts`) ; ses formules sont
  * `Formula` (`src/engine/ops.ts`).
  * `effects` (`Flow<EffectOp>`) : MÊME algèbre que talents/etats (`engine/flowCore.ts`), PROMUE dans
- * `grammaire/mecanique.ts` (famille `mecaniqueDe`, `conditionSchema`) et `grammaire/valeurs.ts` (`formulaSchema`).
+ * `grammaire/mecanique.ts` (famille `mecaniqueDe`, `conditionSurLaVue`) et `grammaire/valeurs.ts` (`formulaSchema`).
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
@@ -14,13 +14,13 @@ import {
 } from '../grammaire/valeurs';
 import {
   armourBypassSchema,
-  conditionSchema,
   perSLSchema,
   portesSansDuree,
   sujetDuJetSchema,
   mecaniqueDe,
   objetsDuPrixSchema,
   REGIMES_DES_EFFETS_DECLENCHES,
+  conditionSurLaVue,
 } from '../grammaire/mecanique';
 import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../grammaire/projectile';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
@@ -127,7 +127,7 @@ const champs = {
   bypass: armourBypassSchema.optional(),
   ignoreBE: z.boolean().optional(),
   /** LDB 48 l.582 ; CRB 071 l.127 */
-  missileContre: conditionSchema.optional(),
+  missileContre: conditionSurLaVue('Cibles du projectile').optional(),
   /** LDB 48 l.252 ; CRB 071 l.207 */
   voisins: voisinsDuProjectileSchema.optional(),
   /** CRB 071 l.65 */
@@ -141,7 +141,7 @@ const champs = {
   opposed: nommerChamps(z.strictObject({
     ...sujetDuJetSchema.shape,
     /** Évaluée par cible, lanceur et cible : fermée, la cible ne s'oppose pas (`openCastOpposition`). #6035 */
-    garde: conditionSchema.optional(),
+    garde: conditionSurLaVue('Cibles qui s’opposent').optional(),
   }), { skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' }, garde: { label: 'Cibles qui s’opposent' } }).optional(),
   /** CRB 071 l.87 */
   contactALaMain: z.literal(true).optional(),

@@ -351,6 +351,15 @@
     "verrou": "src/noyau/monde/porteurs.test.ts"
   },
   {
+    "id": "faitsDuLieu",
+    "type": "primitives.manifest",
+    "label": "faitsDuLieu/circonstancesDuGroupe",
+    "fichier": "src/noyau/faitsDuLieu.ts",
+    "concept": "ce qu'un corps trouve là où il se tient, chaque fait calculé à la première Condition qui le lit : l'éclairage et le terrain de sa case, le plein air, les milieux du site, l'espace clos, l'adversaire en vue ou au plus près, l'Engagement ; passé en dernier à `combatConditionCtx` (`src/noyau/combat/flowEval.ts`), sans quoi `evalCondition` lève en nommant la Condition ; `circonstancesDuGroupe` rend l'heure et le plein air du groupe",
+    "perimetre": "tout contexte de Condition jugé sur un combattant au combat, dans un sort, un consommable, un Test ou la projection des passifs (`passifsProjetesSuivis`, op `tantQue`) ; la Condition d'une carte ou d'une scène, sans corps, n'en est pas",
+    "verrou": "src/noyau/faits-du-lieu.hors-store.test.ts"
+  },
+  {
     "id": "pointVise",
     "type": "primitives.manifest",
     "label": "pointVise/cibleDegagee/CibleVisee",

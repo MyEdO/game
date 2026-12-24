@@ -161,6 +161,10 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     nom: 'aura', ops: [{ op: 'aura', rangeChar: 'force-mentale', affects: 'ennemis', passive: [{ op: 'testMod', amount: -10 }] }],
     attendus: () => unique({ op: 'aura', rangeChar: 'force-mentale', affects: 'ennemis', passive: [{ op: 'testMod', amount: -10 }] }),
   },
+  {
+    nom: 'tantQue', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'tantQue', si: { kind: 'pleinAir' }, passive: [{ op: 'testMod', amount: 10 }] }],
+    attendus: () => unique({ op: 'tantQue', si: { kind: 'pleinAir' }, passive: [{ op: 'testMod', amount: 10 }] }, { rounds: 3 }),
+  },
   { nom: 'charDRBonus', ops: [{ op: 'charDRBonus', characteristic: 'force-mentale', bonus: { bonusOf: 'force-mentale' }, durationRounds: 2 }], attendus: () => unique({ op: 'charDRBonus', characteristic: 'force-mentale', bonus: 4 }, { rounds: 2 }) },
   { nom: 'chanceInterdite', ops: [{ op: 'chanceInterdite', characteristic: 'force-mentale', pourLaProchaineAventure: 'pendant' }], attendus: () => unique({ op: 'chanceInterdite', characteristic: 'force-mentale', pourLaProchaineAventure: 'pendant' }) },
   {

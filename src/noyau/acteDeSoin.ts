@@ -233,7 +233,7 @@ const plaiesDeLActe = (patient: Combatant, act: ActeOperatoire): Trauma[] =>
   (act === 'reeducation' ? recoverableTraumas(patient) : surgeryTraumas(patient));
 
 /** L'état où l'infirmerie trouve ses patients : la compagnie du groupe et les bêtes qui le suivent. */
-export type EtatDesPatients = EtatDeConsommation & Pick<Jeu, 'possessions' | 'detenus' | 'tourDeCampagne' | 'battle' | 'scene' | 'partyPos'>;
+export type EtatDesPatients = EtatDeConsommation & Pick<Jeu, 'possessions'>;
 
 /** Le patient `id` de l'infirmerie : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251), ou une bête qui suit le
  *  groupe (#6145). */
