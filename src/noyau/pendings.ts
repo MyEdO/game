@@ -1253,8 +1253,8 @@ export interface FleeToucheSlot extends RollParticipant {
 export type FleeSlot = FleeBackstabSlot | FleeToucheSlot;
 
 /** Une Charge de cavalerie de choc en cours (`combat/chargeDeChoc.ts`) : d'où le couple s'est élancé, ce qu'il lui reste de
- *  chemin et de Mouvement (`portee`, celui de l'élan), les créatures qu'il a passées, et celle qui lui répond, `riposte` si elle
- *  frappe avant d'encaisser. `offre` : l'attaque de l'approche et ce qu'elle a coûté. AA 09 l.86-90 */
+ *  chemin et de Mouvement (`portee`, celui de l'élan), les créatures qu'il a passées, et celle qui frappe avant d'encaisser
+ *  (`riposteDe`). `offre` : l'attaque de l'approche et ce qu'elle a coûté. AA 09 l.86-90 */
 export interface ChargeDeChoc {
   chargeurId: string;
   cibleId: string;
@@ -1264,7 +1264,7 @@ export interface ChargeDeChoc {
   budget: number;
   passees: string[];
   offre: Pick<PendingAttack, 'freeKind' | 'weaponUid' | 'coutPaye'> & { reach?: number; forceMelee?: boolean };
-  enCours?: { id: string; blessures: number; riposte?: true };
+  riposteDe?: string;
 }
 /** Une Fuite du CRB en cours : le fuyard, l'adversaire de référence de sa course (`PendingDisengage.foeId`), les
  *  frappeurs dont le créneau reste à jouer, dans l'ordre, et le nombre d'États Brisés à poser. JSON-sérialisable : elle

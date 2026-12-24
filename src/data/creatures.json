@@ -2241,6 +2241,7 @@
         }
       ]
     },
+    "dompteurSeul": true,
     "specialisationDeDressage": "demigriffon",
     "source": {
       "book": "livre-de-base",
@@ -7449,6 +7450,7 @@
     ],
     "spells": [],
     "desc": "Au sein de certains ordres de chevalerie, des chevaliers du cercle intérieur sont assez courageux pour monter des demigriffons au combat. Ils doivent prouver qu'ils sont dignes de cette monture en s'aventurant dans la forêt et en capturant eux-mêmes l'une de ces bêtes terrifiantes. Même s'il est dressé, un demigriffon reste un animal capricieux et féroce. À la bataille, il frappe rapidement avec ses serres et son bec tandis que son cavalier porte des coups d'estoc à l'ennemi avec une hallebarde de cavalerie.\n\nLe demigriffon décrit dans le Livre de Base est un jeune spécimen : celui-ci a passé un certain temps à servir de monture et a connu les réalités de la guerre.",
+    "dompteurSeul": true,
     "specialisationDeDressage": "demigriffon",
     "source": {
       "book": "aux-armes",

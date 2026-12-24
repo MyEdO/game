@@ -143,7 +143,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     expect(frappe).toMatchObject({ targetId: 'cible' });
   });
 
-  it('la créature blessée retire 2 mètres au Mouvement : la Charge s’arrête avant sa cible, Action gardée (l.88)', () => {
+  it('la créature blessée retire 2 mètres au Mouvement : la Charge s’arrête avant sa cible, l’Action dépensée (l.88 ; LDB 15 l.35)', () => {
     const id = charge({ cible: { x: 20, y: 8 } });
     const portee = porter(id, 5);
     vif('cible').pos = { x: DEPART.x + portee + 2, y: 8 };
@@ -151,8 +151,20 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     const { frappe } = charger();
     expect(frappe).toBeNull();
     expect(vif(id)).toMatchObject({ pos: { x: DEPART.x + portee - 1 }, chargedThisTurn: true });
-    expect(banc.getState().battle!.acted).toBe(false);
+    expect(banc.getState().battle!.acted).toBe(true);
     expect(banc.getState().battle!.movementUsed).toBeGreaterThan(0);
+  });
+
+  it('l’Esquive ratée ralentit même quand l’armure absorbe tous les Dégâts (l.86-88)', () => {
+    const id = charge({ cible: { x: 20, y: 8 } });
+    const portee = porter(id, 5);
+    vif('cible').pos = { x: DEPART.x + portee + 2, y: 8 };
+    rate('a');
+    vif('a').armour = { tete: 30, brasG: 30, brasD: 30, corps: 30, jambeG: 30, jambeD: 30 };
+    vif('a').characteristics.endurance = 300;
+    expect(charger().frappe).toBeNull();
+    expect(pertes('a')).toBe(0);
+    expect(vif(id).pos).toMatchObject({ x: DEPART.x + portee - 1 });
   });
 
   it('l’Esquive réussie laisse la même Charge atteindre sa cible', () => {
@@ -178,6 +190,8 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     const { etapes, frappe } = charger((e) => (e.kind === 'cibleDeLaCharge' ? 'c' : undefined));
     expect(etapes.find((e) => e.kind === 'cibleDeLaCharge')?.options?.map((o) => o.key)).toEqual(['b', 'c']);
     expect(frappe).toMatchObject({ targetId: 'c' });
+    const cavalier = banc.getState().party[0].id;
+    expect([...vif(cavalier).engagedWith!].sort(), 'toutes les créatures à l’Allonge').toEqual(['b', 'c']);
   });
 
   it('« Les écarter » passe sans Test ni ralentissement', () => {
@@ -203,6 +217,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     const id = charge({ passage: [{ id: 'a', x: 7, y: 8, taille: 'grande' }] });
     const plan = attackPlan(banc.getState, vif(id), vif('cible'));
     expect(plan.kind).toBe('bloque');
+    expect(attackPlan(banc.getState, vif(id), vif('a')).kind).not.toBe('bloque');
   });
 
   it('l’IA qui mène un tel couple renverse et frappe au bout, puis son tour s’achève', () => {

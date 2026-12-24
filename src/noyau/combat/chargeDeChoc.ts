@@ -1,13 +1,13 @@
 /**
  * La Charge d'un couple dont la monture porte la capacité `chargeDeChoc` : elle renverse les créatures plus petites sur son passage,
- * qui esquivent ou frappent, chacune de celles qu'elle blesse la ralentit, et elle frappe au bout. AA 09 l.86-90
+ * qui esquivent ou frappent, chacune de celles qu'elle renverse la ralentit, et elle frappe au bout. AA 09 l.86-90
  */
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { combatValue } from '../../engine/combat';
 import { canTakeAction, isOutOfAction } from '../../engine/conditions';
-import { chargeAdvantage } from '../../engine/engagement';
+import { chargeAdvantage, setEngaged } from '../../engine/engagement';
 import { EMPTY_FLOW, flowFromEffects, testFlow } from '../../engine/flowCore';
 import { casesDansLaPortee } from '../../engine/grid';
 import { nomDe } from '../../engine/nom';
@@ -26,10 +26,10 @@ import { libelleDeLEntite } from '../codex/humanize';
 import { drainPendingLog } from '../combatEffects';
 import { journaliser } from '../combatLog';
 import {
-  armerLaSuite, attackPlan, budgetDeCharge, declarerLaCharge, maybeRunEnemyTurn, noteApproachMove, porteursDuDeplacement, sealApproachMoves,
+  armerLaSuite, attackPlan, budgetDeCharge, declarerLaCharge, markActed, maybeRunEnemyTurn, noteApproachMove, porteursDuDeplacement,
 } from '../combatFlow';
 import type { AttackOption } from '../combatManeuvers';
-import type { BattleState } from '../etat';
+import { tourEnCoursDe, type BattleState } from '../etat';
 import type { Get, Set } from '../flowTypes';
 import { aAgiCeRound, inBattleId } from '../monde/combatants';
 import { enPas, moveEnv, premierHeurt } from '../monde/combatGeometry';
@@ -86,31 +86,36 @@ export function ouvrirLaChargeDeChoc(
   return true;
 }
 
+const verser = (get: Get, set: Set): void => { journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) }); };
+
 /** Le pas joué va au journal, et la Charge `charge` reprend quand rien ne tient plus la main, une fois glissés les corps de `glisses`
- *  (`armerLaSuite`). */
-function suivre(get: Get, set: Set, chargeur: Combatant, charge: ChargeDeChoc, glisses?: readonly string[]): void {
-  journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
-  armerLaSuite(get, set, chargeur, { kind: 'chargeDeChoc', charge }, 0, glisses);
+ *  (`armerLaSuite`). `pendant` : ce qui se joue avant sa reprise, et peut la ralentir (`ralentirLaCharge`). */
+function suivre(get: Get, set: Set, chargeur: Combatant, charge: ChargeDeChoc, glisses?: readonly string[], pendant?: () => void): void {
+  verser(get, set);
+  armerLaSuite(get, set, chargeur, { kind: 'chargeDeChoc', charge }, 0, glisses, pendant && (() => { pendant(); verser(get, set); }));
 }
 
-/** La Charge `c` avance d'un temps : la créature qui a répondu encaisse ou ralentit la monture, le couple va jusqu'à la suivante, qui
- *  répond, puis il frappe au bout. Le couple défait ou l'un des deux hors de combat, elle s'arrête. AA 09 l.86-90 */
+/** Une créature renversée ôte `ralentissement` au Mouvement qui reste à la Charge de `monture`. AA 09 l.88 */
+export function ralentirLaCharge(get: Get, monture: Combatant | undefined): void {
+  const { battle, scene, catalogue: cat } = get();
+  const geste = battle && monture?.riderId ? tourEnCoursDe(battle, monture.riderId)?.suite?.geste : undefined;
+  if (geste?.kind !== 'chargeDeChoc') return;
+  geste.charge = { ...geste.charge, budget: Math.max(0, geste.charge.budget - casesDansLaPortee(ficheDe(cat).ralentissement, echelleDe(scene))) };
+}
+
+/** La Charge `c` avance d'un temps : la créature qui a frappé encaisse, le couple va jusqu'à la suivante, qui répond, puis il frappe au bout. Le couple défait ou l'un des deux hors de combat, elle s'arrête. AA 09 l.86-90 */
 export function poursuivreLaChargeDeChoc(get: Get, set: Set, c: ChargeDeChoc): void {
   const { battle, scene, catalogue: cat } = get();
   const chargeur = inBattleId(battle, c.chargeurId);
   const monture = battle && chargeur && mountOf(battle, chargeur);
   if (!battle || !scene || battle.over || !chargeur?.pos) return;
   if (!monture || isOutOfAction(chargeur, cat) || isOutOfAction(monture, cat)) return frapper(get, set, c, chargeur, undefined);
-  const { enCours, ...libre } = c;
-  if (enCours) {
-    const victime = inBattleId(battle, enCours.id);
-    if (enCours.riposte && victime && !isOutOfAction(victime, cat)) {
-      const blessures = victime.wounds.current;
-      runCombatFlow({ get, set, target: victime, caster: monture, label: libelleDeLEntite(SOURCE, cat), opsCtx: { source: SOURCE } }, degatsDuRenversement(cat));
-      return suivre(get, set, chargeur, { ...libre, enCours: { id: victime.id, blessures } });
-    }
-    const blessee = !enCours.riposte && (victime?.wounds.current ?? 0) < enCours.blessures;
-    return poursuivreLaChargeDeChoc(get, set, { ...libre, budget: Math.max(0, c.budget - (blessee ? casesDansLaPortee(ficheDe(cat).ralentissement, echelleDe(scene)) : 0)) });
+  const { riposteDe, ...libre } = c;
+  const riposteuse = inBattleId(battle, riposteDe);
+  if (riposteuse && !isOutOfAction(riposteuse, cat)) {
+    return suivre(get, set, chargeur, libre, undefined, () => {
+      runCombatFlow({ get, set, target: riposteuse, caster: monture, label: libelleDeLEntite(SOURCE, cat), opsCtx: { source: SOURCE } }, renversement(cat));
+    });
   }
   const atteinte = moveReachFor(monture, scene, chargeur.pos, c.budget, moveEnv(scene, battle, monture, cat), cat);
   const cout = (p: Pt, i: number): number | undefined => (i ? atteinte.get(tileKey(p.x, p.y, p.z ?? 0)) : 0);
@@ -127,9 +132,9 @@ export function poursuivreLaChargeDeChoc(get: Get, set: Set, c: ChargeDeChoc): v
   else conclure(get, set, libre, chargeur);
 }
 
-/** Les Dégâts d'une créature renversée, lus sur la monture qui la renverse. AA 09 l.86 ; LDB 13 l.137-145 */
-const degatsDuRenversement = (cat: Catalogue): Flow =>
-  flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: ficheDe(cat).degats, ignoreTB: false, ignoreAP: false, localisationAuHasard: true }] }]);
+/** Les Dégâts d'une créature renversée, lus sur la monture qui la renverse et qu'elle ralentit. AA 09 l.86-88 ; LDB 13 l.137-145 */
+const renversement = (cat: Catalogue): Flow =>
+  flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: 'ralentirLaCharge' }, { op: 'wounds', amount: ficheDe(cat).degats, ignoreTB: false, ignoreAP: false, localisationAuHasard: true }] }]);
 
 /** L'arme en main dont `victime` peut frapper `corps`, à l'Allonge ; aucune si elle a déjà agi ce Round ou ne peut agir. AA 09 l.90 */
 const armeDeLaRiposte = (get: Get, victime: Combatant, corps: Combatant): Weapon | undefined => {
@@ -143,41 +148,42 @@ const armeDeLaRiposte = (get: Get, victime: Combatant, corps: Combatant): Weapon
  *  quand son arme vaut mieux que son Esquive, le corps le plus entamé. AA 09 l.86, l.90 */
 function renverser(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, monture: Combatant, victime: Combatant): void {
   const cat = get().catalogue;
-  const suite: ChargeDeChoc = { ...c, passees: [...c.passees, victime.id], enCours: { id: victime.id, blessures: victime.wounds.current } };
+  const suite: ChargeDeChoc = { ...c, passees: [...c.passees, victime.id] };
   const frappables = [monture, chargeur].flatMap((corps) => { const arme = armeDeLaRiposte(get, victime, corps); return arme ? [{ corps, arme }] : []; });
   if (frappables.length && tenuParUnHumain(get(), victime.id)) {
     return pushChoice(set, (index) => ({
       id: `reponseALaCharge-${victime.id}-${index}`, kind: 'reponseALaCharge', actorId: victime.id, icon: 'journal/charge',
       label: t('step.reponseALaCharge', { monture: nomDe(monture) }), stake: derivedStake(SOURCE, cat),
       options: [{ key: ESQUIVER, label: t('choix.esquiverLaCharge') }, ...frappables.map(({ corps }) => ({ key: corps.id, label: t('choix.frapperLaCharge', { cible: nomDe(corps) }) }))],
-      defaultChoice: ESQUIVER, meta: { chargeDeChoc: suite },
+      defaultChoice: ESQUIVER, meta: { chargeDeChoc: { ...suite, riposteDe: victime.id } },
     }));
   }
   const esquive = testValue(victime, { skill: testDeRegle(FICHE, 'esquiver', cat).skill }, undefined, cat);
   const mieux = frappables.filter(({ arme }) => combatValue(victime, 'melee', arme, cat) > esquive).map(({ corps }) => corps);
-  repondre(get, set, suite, chargeur, mieux.reduce<Combatant | undefined>((m, corps) => (m && m.wounds.current <= corps.wounds.current ? m : corps), undefined)?.id);
+  repondre(get, set, suite, chargeur, victime.id, mieux.reduce<Combatant | undefined>((m, corps) => (m && m.wounds.current <= corps.wounds.current ? m : corps), undefined)?.id);
 }
 
-/** La créature renversée par `c` frappe `cibleId`, puis encaisse si la Charge se poursuit ; sans cible, elle tente l'Esquive. AA 09 l.86, l.90 */
-function repondre(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, cibleId: string | undefined): void {
+/** La créature `victimeId`, renversée par `c`, frappe `cibleId`, puis encaisse si la Charge se poursuit ; sans cible, elle tente l'Esquive.
+ *  AA 09 l.86, l.90 */
+function repondre(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, victimeId: string | undefined, cibleId: string | undefined): void {
   const { battle, catalogue: cat } = get();
-  const enCours = garanti(c.enCours, c.chargeurId, 'créature renversée');
-  const victime = inBattleId(battle, enCours.id), monture = battle && mountOf(battle, chargeur);
+  const victime = inBattleId(battle, victimeId), monture = battle && mountOf(battle, chargeur);
   if (!victime || !monture) return suivre(get, set, chargeur, c);
   if (cibleId === undefined) {
-    routeTriggeredTest(get, set, victime, monture, testFlow<Effect>(testDeRegle(FICHE, 'esquiver', cat), EMPTY_FLOW, degatsDuRenversement(cat)),
-      { idNeuf: get().forgerUnId, rng: battleRng(), caster: monture, auteurId: monture.id, source: SOURCE });
-    return suivre(get, set, chargeur, c);
+    return suivre(get, set, chargeur, c, undefined, () => {
+      routeTriggeredTest(get, set, victime, monture, testFlow<Effect>(testDeRegle(FICHE, 'esquiver', cat), EMPTY_FLOW, renversement(cat)),
+        { idNeuf: get().forgerUnId, rng: battleRng(), caster: monture, auteurId: monture.id, source: SOURCE });
+    });
   }
   runCombatFlow({
     get, set, target: victime, caster: victime, label: libelleDeLEntite(SOURCE, cat), opsCtx: { source: SOURCE },
     freeAttack: { targetId: cibleId, cap: (victime.freeAttacksThisRound?.[FICHE] ?? 0) + 1, key: FICHE },
   }, flowFromEffects<Effect>([{ type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] }]));
-  suivre(get, set, chargeur, { ...c, enCours: { ...enCours, riposte: true } });
+  suivre(get, set, chargeur, { ...c, riposteDe: victime.id });
 }
 
-/** Le couple au bout de sa Charge : elle frappe la cible rejointe, sinon l'une des créatures adverses à l'Allonge, au choix du joueur.
- *  AA 09 l.88 */
+/** Le couple au bout de sa Charge : les créatures adverses à l'Allonge sont Engagées, et elle frappe la cible rejointe, sinon l'une
+ *  d'elles, au choix du joueur. AA 09 l.88 */
 function conclure(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant): void {
   const { battle, catalogue: cat } = get();
   const visee = inBattleId(battle, c.cibleId);
@@ -185,6 +191,7 @@ function conclure(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant): voi
     && attackPlan(get, chargeur, x, c.offre).kind === 'attaque');
   const cibles = c.chemin.length === 1 ? aLAllonge.filter((x) => x === visee) : aLAllonge;
   const preferee = cibles.find((x) => x === visee) ?? cibles[0];
+  for (const x of aLAllonge) setEngaged(chargeur, x);
   if (cibles.length < 2 || !preferee || !tenuParUnHumain(get(), chargeur.id)) return frapper(get, set, c, chargeur, preferee);
   pushChoice(set, (index) => ({
     id: `cibleDeLaCharge-${chargeur.id}-${index}`, kind: 'cibleDeLaCharge', actorId: chargeur.id, icon: 'action/attaquer', label: t('step.cibleDeLaCharge'),
@@ -192,14 +199,15 @@ function conclure(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant): voi
   }));
 }
 
-/** La Charge finie se déclare sur `cible` et frappe ; sans cible, son Mouvement est pris et rien ne frappe. AA 09 l.88 ; LDB 15 l.35-37 */
+/** La Charge finie se déclare sur `cible` et frappe ; sans cible, son Mouvement et l'Action qu'elle engageait sont pris. AA 09 l.88 ;
+ *  LDB 15 l.35-37 */
 function frapper(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, cible: Combatant | undefined): void {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return;
   noteApproachMove(chargeur, c.depart); // LDB 21 l.27
   if (!cible?.pos) {
     chargeur.chargedThisTurn = true;
-    sealApproachMoves(get, set, chargeur);
+    set({ battle: { ...markActed(get, set), action: null } });
     return maybeRunEnemyTurn(get, set);
   }
   const echelle = echelleDe(scene), { coutPaye, freeKind, weaponUid } = c.offre;
@@ -225,7 +233,7 @@ export const TABLES = {
     /** Écartées, les créatures du passage comptent toutes pour passées. LDB 85 l.373-374 */
     chargeDeChoc: (get, set, step) => reprendre(get, step, (c, chargeur, choix) =>
       suivre(get, set, chargeur, choix === 'renverser' ? c : { ...c, passees: (get().battle?.combatants ?? []).map((x) => x.id) })),
-    reponseALaCharge: (get, set, step) => reprendre(get, step, (c, chargeur, choix) => repondre(get, set, c, chargeur, choix === ESQUIVER ? undefined : choix)),
+    reponseALaCharge: (get, set, step) => reprendre(get, step, ({ riposteDe, ...c }, chargeur, choix) => repondre(get, set, c, chargeur, riposteDe, choix === ESQUIVER ? undefined : choix)),
     cibleDeLaCharge: (get, set, step) => reprendre(get, step, (c, chargeur, choix) => frapper(get, set, c, chargeur, inBattleId(get().battle, choix))),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

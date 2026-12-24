@@ -1018,6 +1018,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'rachat'
   | 'rachetee'
   | 'ragot'
+  | 'ralentir'
   | 'rallier'
   | 'ramassage'
   | 'rang'

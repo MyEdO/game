@@ -10,7 +10,7 @@ import { setEngaged } from '../engine/engagement';
 import { COND, poserLEtat } from '../engine/conditions';
 import { spawnEnemy } from './monde/spawn';
 import { draineCascade } from './cascade.testkit';
-import { runEnemyAI } from './combatFlow';
+import { markActed, runEnemyAI } from './combatFlow';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { offresDeLActif } from './actionRegistry';
 import { refusDeCourse } from './refusDuTour';
@@ -148,15 +148,25 @@ describe('la monture dirigée au cœur 4e', () => {
     expect(offres().some((o) => o.gate.ok)).toBe(false);
   });
 
-  it('la Course prend l’Action du cavalier, ou celle de la monture que dirige le cavalier émérite. AA 09 l.30', () => {
+  it('la Course prend l’Action de la monture, et celle du cavalier s’il n’est pas émérite. AA 09 l.30', () => {
     selle({ loin: true });
     courir();
     expect(banc.getState().battle!.acted).toBe(true);
+    expect(actionDeLaMonturePrise(monture)).toBe(true);
     selle({ loin: true, emerite: true });
     courir();
     expect(cavalier.pos).not.toEqual(CENTRE);
     expect(banc.getState().battle!.acted).toBe(false);
     expect(refusDeCourse(banc.getState().scene, banc.getState().battle!, cavalier, cat)?.motif).toBe('actionDeLaMonturePrise');
+  });
+
+  it.each([[true, 'actionDeLaMonturePrise'], [false, undefined]])('la monture qui a son tour court au tour du cavalier si elle n’a pas déjà agi (agi : %s). AA 09 l.30, l.44', (agit, motif) => {
+    selle({ loin: true, emerite: true, traits: [GUERRE], monteALOrdre: true });
+    banc.setState((s) => ({ battle: { ...s.battle!, order: [monture.id, cavalier.id, premier.id, second.id] } }));
+    if (agit) markActed(banc.getState, banc.setState);
+    banc.setState((s) => ({ battle: { ...s.battle!, turn: 1, acted: false } }));
+    relire();
+    expect(refusDeCourse(banc.getState().scene, banc.getState().battle!, cavalier, cat)?.motif).toBe(motif);
   });
 
   it('l’adversaire émérite fait attaquer sa monture en plus de sa propre attaque', () => {

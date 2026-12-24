@@ -390,17 +390,18 @@ export function isSkittishMount(traits: TraitList | undefined, cat: Catalogue = 
   return traitCapability(traits, 'skittishMount', cat);
 }
 
-/** `monture` accepte-t-elle `cavalier` ? LDB 85 l.112 ; AA 09 l.23 ; LDB 09 l.112 ; arbitrages du 2026-11-23 (Taille : #4804 ;
+/** `monture` accepte-t-elle `cavalier` ? LDB 85 l.112 ; AA 09 l.23, l.157 ; LDB 09 l.112 ; arbitrages du 2026-11-23 (Taille : #4804 ;
  *  Dressé (Monture) et `competenceDuCavalier` : #4816). */
 export function accepteUnCavalier(
-  monture: { readonly traits?: TraitsDesignes; readonly size?: SizeCategory; readonly creatureId?: string },
-  cavalier: Pick<Combatant, 'size' | 'skills'>,
+  monture: { readonly traits?: TraitsDesignes; readonly size?: SizeCategory; readonly creatureId?: string; readonly dompteurId?: string },
+  cavalier: Pick<Combatant, 'id' | 'size' | 'skills'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
   const exigee = entreeDe('creatures', monture.creatureId, cat)?.competenceDuCavalier;
   return traitCapability(monture.traits, 'monture', cat)
     && sizeGap(cavalier.size, monture.size, cat) <= 0
-    && (!exigee || actorHasSkill(cavalier, exigee));
+    && (!exigee || actorHasSkill(cavalier, exigee))
+    && (!monture.dompteurId || monture.dompteurId === cavalier.id);
 }
 
 // ── Mouvement & vision ────────────────────────────────────────────────────────────────────────────

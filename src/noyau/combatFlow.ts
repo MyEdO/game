@@ -2695,10 +2695,13 @@ export function computeMoveReach(get: Get<JeuAvecCatalogue>): Map<string, number
   if (!battle || !scene) return new Map();
   const tour = mobileDuTour(get(), battle);
   if ('refus' in tour) return new Map();
-  const active = tour.mobile;
-  const geom = mountOf(battle, active) ?? active;
-  const reach = moveReachFor(geom, scene, tour.case, movementRemaining(battle, active, echelleDe(scene)), moveEnv(scene, battle, geom, catalogueDu(get())), catalogueDu(get()));
-  return briseFleeFilter(scene, battle, active, reach, catalogueDu(get()));
+  return casesDuMouvement(scene, battle, tour.mobile, tour.case, catalogueDu(get()));
+}
+
+/** Où le Mouvement qui reste à `mobile` le mène depuis `depart`, sur la géométrie de sa monture, la fuite imposée comprise. */
+function casesDuMouvement(scene: Scene, battle: BattleState, mobile: Combatant, depart: Pt, cat: Catalogue): Map<string, number> {
+  const geom = mountOf(battle, mobile) ?? mobile;
+  return briseFleeFilter(scene, battle, mobile, moveReachFor(geom, scene, depart, movementRemaining(battle, mobile, echelleDe(scene)), moveEnv(scene, battle, geom, cat), cat), cat);
 }
 
 /** État qui verrouille l'Action et le Mouvement (`doitFuir`) : LDB 16 l.52. Cases hors de vue de tout
@@ -2715,6 +2718,20 @@ function briseFleeFilter(scene: Scene, battle: BattleState, active: Combatant, r
     const t = tileFromKey(k);
     return Math.min(...foes.map((e) => distanceEntre(echelleDe(scene), t, e.pos!))) >= distNow;
   });
+}
+
+/** Où la monture Brisée de `cavalier`, qui partage son tour (`doitFuir`), l'emporte avec le Mouvement qui lui reste : hors de vue de
+ *  l'adversaire si elle le peut, sinon au plus loin de lui, Engagée ou non ; aucune case quand rien ne vaut mieux que la sienne. AA 09 l.63 */
+export function caseDeLaMontureEmportee(get: Get<JeuAvecCatalogue>, cavalier: Combatant): Pt | undefined {
+  const { battle, scene } = get(), cat = catalogueDu(get());
+  if (!battle || !scene || !cavalier.pos || isActionLocked(cavalier, cat) || !doitFuir(battle, cavalier, cat)) return undefined;
+  const foes = battle.combatants.filter((c) => campOf(c) !== campOf(cavalier) && !isOutOfAction(c, cat) && c.pos);
+  const vue = (p: Pt): boolean => tileSeenByFoe(scene, foes, p, smokeOf(battle), cat);
+  const distance = (p: Pt): number => Math.min(...foes.map((e) => distanceEntre(echelleDe(scene), p, e.pos!)));
+  if (!foes.length || !vue(cavalier.pos)) return undefined;
+  const cases = [...casesDuMouvement(scene, battle, cavalier, cavalier.pos, cat).keys()].map(tileFromKey);
+  const loin = cases.reduce<Pt | undefined>((m, p) => (m && distance(m) >= distance(p) ? m : p), undefined);
+  return loin && (distance(loin) > distance(cavalier.pos) || !vue(loin)) ? loin : undefined;
 }
 
 /** Zone NOMINALE de Course (LDB 15 l.41) : le budget `budgetDeCourse` depuis la case courante — affichée dans une autre couleur ; un clic dedans demande le Test de
@@ -5097,7 +5114,8 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
     const t0 = battle.combatants
       .filter((f) => campOf(f) !== campOf(shooter) && !isOutOfAction(f, get().catalogue) && !!f.pos)
       .map((f) => ({ f, weapon: firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, f, undefined, battle.combatants, undefined, undefined, get().catalogue) }))
-      .filter((x) => x.weapon.type === 'distance' && inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, x.f, x.weapon, get().catalogue))
+      .filter((x) => x.weapon.type === 'distance' && inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, x.f, x.weapon, get().catalogue)
+        && !horsDuTirEnSelle(get(), battle, shooter, x.f, x.weapon, cat)) // AA 09 l.40
       .sort((a, b) => distanceDeCombat(get().scene, shooter, a.f, get().catalogue) - distanceDeCombat(get().scene, shooter, b.f, get().catalogue))
       .find((x) => cibleDegagee(scene, shooter.pos!, x.f, voit, get().catalogue))?.f;
     if (!t0) continue;
@@ -10800,11 +10818,11 @@ const tourPasse = (battle: BattleState, acteur: Combatant): boolean => activeCom
 
 /** SEUL armeur d'un geste différé du tour en cours (#3058, #3059), de l'IA ou du joueur : écrit la suite sous la clé
  *  du tour courant, numérotée par son armement, pose le réticule d'une frappe d'IA, et la joue après `delai`
- *  (sur-le-champ à 0 sans déplacement associé). Après un déplacement, la tenue minimale est celle d’`afterMove`.
+ *  (sur-le-champ à 0 sans déplacement associé), derrière `avant`, qui la trouve armée. Après un déplacement, la tenue minimale est celle d’`afterMove`.
  *  Seule autre écriture de la suite, sans minuteur : la `reprise` qu'une frappe pilotée remet
  *  PARQUÉE dans `jouerLaSuite`, que `maybeRunEnemyTurn` réarme par ici. Un « poursuivre » n'écrase jamais un autre geste en attente : il est refusé (`false`), sans
  *  rien écrire ni programmer, comme tout geste de l'IA dont l'acteur n'a plus la main (`tourPasse`). Le geste de l'IA d'un acteur hors de combat devient « poursuivre ». */
-export function armerLaSuite(get: Get, set: SetFn, acteur: Combatant, geste: GesteDeSuite, delai: number, apresDeplacement?: readonly string[]): boolean {
+export function armerLaSuite(get: Get, set: SetFn, acteur: Combatant, geste: GesteDeSuite, delai: number, apresDeplacement?: readonly string[], avant?: () => void): boolean {
   const s = get();
   if (!detientLAutoriteDuJeu(s) || !s.battle) return false;
   const battle = s.battle;
@@ -10828,6 +10846,7 @@ export function armerLaSuite(get: Get, set: SetFn, acteur: Combatant, geste: Ges
     bus.emit(EVT.SCENE_DIRTY);
   }
   const tenue = apresDeplacement ? Math.max(delai, beatHold(get, 'afterMove')) : delai;
+  avant?.();
   if (tenue > 0) programmer(() => jouerLaSuite(get, set, acteur.id, cle, n), tenue, apresDeplacement);
   else jouerLaSuite(get, set, acteur.id, cle, n);
   return true;
@@ -11335,7 +11354,9 @@ export function markActed(get: Get, set: SetFn): BattleState {
   const vivant = garanti(get().battle, 'battle', 'markActed');
   sealApproachMoves(get, set, inBattleId(vivant, vivant.order[vivant.turn]));
   const scelle = garanti(get().battle, 'battle', 'markActed');
-  gacherLaVisee(activeCombatant(scelle));
+  const actif = activeCombatant(scelle);
+  gacherLaVisee(actif);
+  if (actif?.riderId) prendreLActionDeLaMonture(actif); // AA 09 l.27
   return { ...scelle, acted: true }; // RE-LU après le scellement : ce qu'il a écrit ne se réverte pas
 }
 
@@ -11673,8 +11694,8 @@ export function etapeDeCourse(get: Get, active: Combatant, chemin: readonly Pt[]
 }
 
 /** Applique le Test de Course jeté `step` : le couple court `meta.chemin` jusqu'à son dernier point dans le budget du Tour
- *  de Course (`budgetDuTourDeCourse`, au DR du jet), et l'Action est prise, celle de la monture qu'il dirige librement
- *  (`courtSansAction`). LDB 15 l.41 ; AA 09 l.30 ; LDB 15 l.18-31 ; LDB 21 l.27 */
+ *  de Course (`budgetDuTourDeCourse`, au DR du jet), et l'Action est prise, celle de sa monture et la sienne, sauf s'il
+ *  la dirige librement (`courtSansAction`). LDB 15 l.41 ; AA 09 l.27-30 ; LDB 15 l.18-31 ; LDB 21 l.27 */
 function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const battle = garanti(get().battle, step.id, 'combat de la Course');
   const scene = garanti(get().scene, step.id, 'scène de la Course');
@@ -11702,9 +11723,9 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
     court = stop.x !== dest.x || stop.y !== dest.y;
   }
   const lignes = [entreeDeGeste({ id: c.id, nom: nomDe(c) }, { verbe: 'courir', cases: cost, ...echelleDuFait(scene), ...(court ? { court: true as const } : {}) })];
-  const dirigee = courtSansAction(battle, c, get().catalogue) ? mountOf(battle, c) : undefined;
-  if (dirigee) prendreLActionDeLaMonture(dirigee);
-  const b = dirigee ? battle : markActed(get, set);
+  const monture = mountOf(battle, c);
+  if (monture) prendreLActionDeLaMonture(monture);
+  const b = courtSansAction(battle, c, get().catalogue) ? battle : markActed(get, set);
   set({ battle: { ...b, action: null, runBudget, movementUsed: (battle.movementUsed ?? 0) + cost, reachable: new Map(), preview: null } });
   journaliser(get, set, lignes, 'deplacement', { actorId: c.id, entite: entiteDAction('course') });
   return lignes;

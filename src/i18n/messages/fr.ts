@@ -6648,6 +6648,7 @@ export const fr = {
   'codex.op.focalisationInterrompue': 'voit sa Focalisation interrompue',
   'codex.op.desarconner': 'tombe de sa monture',
   'codex.op.tenirEnSelle': 's’accroche à sa monture',
+  'codex.op.ralentirLaCharge': 'ralentit la Charge',
   'codex.op.quitterLaRencontre': 'quitte la rencontre',
   'codex.op.lameBrisee': "voit l'arme adverse arrachée",
   'codex.op.poussee': 'est repoussé {distance} m{parDR}{direction}{collision}',

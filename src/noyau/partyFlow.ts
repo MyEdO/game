@@ -1551,7 +1551,9 @@ function patchDuRenvoi(
     possessions: doyen
       ? s.possessions.map((p) => {
         const partant = places.find((place) => place.heros.id === p.ownerId)?.heros;
-        return partant ? { ...p, ownerId: doyen.id, items: p.items.map((i) => quitterSonPorteur(i, partant, s.catalogue)) } : p;
+        // AA 09 l.157
+        const dompteurId = partant && p.nature === 'bete' && 'id' in p.ref && entreeDe('creatures', p.ref.id, s.catalogue)?.dompteurSeul ? p.dompteurId ?? partant.id : undefined;
+        return partant ? { ...p, ...(dompteurId ? { dompteurId } : {}), ownerId: doyen.id, items: p.items.map((i) => quitterSonPorteur(i, partant, s.catalogue)) } : p;
       })
       : s.possessions,
   };

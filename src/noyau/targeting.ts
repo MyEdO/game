@@ -6,7 +6,7 @@
  * courant ; les corps d'affordance/candidats vivent dans `targetingModes.ts` (source unique).
  */
 import { Combatant } from '../engine/types';
-import { isActionLocked, isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/conditions';
 import { distanceDeCombat, EN_DECA_M } from './monde/footprint';
 import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
@@ -23,6 +23,7 @@ import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { attackPlan, computeRunReach, zoneSousLeCurseur, type JeuAvecCatalogue } from './combatFlow';
 import { porteesDuTour } from './localIntent';
 import { combatGeomOf, mountOf } from './mount';
+import { doitFuir } from './refusDuTour';
 import { campOf } from '../engine/relations';
 import { moveEnv } from './monde/combatGeometry';
 import { espaceDeLaScene, type CheminsLibres, type CorpsEnPlace, type MarcheDansLEspace } from './monde/espaceDeLaScene';
@@ -194,7 +195,7 @@ export function solDuTour(get: Get<JeuAvecCatalogue>, monTour: boolean): SolDuTo
   const atteints = chemins.portee();
   let courseNominale: ReadonlyMap<string, number> | undefined;
   /** Une zone que ne borne pas le seul Mouvement (`displayedReach`). */
-  const filtree = battle.reachable.size > 0 || isActionLocked(actif, cat);
+  const filtree = battle.reachable.size > 0 || doitFuir(battle, actif, cat);
 
   function solSous(p: { x: number; y: number }, coupe: Pt): Pt | null {
     for (const { p: n } of atteints) {

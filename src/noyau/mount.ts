@@ -35,12 +35,13 @@ import { meleeWarMachineHullOf } from './siegePush';
 import { structureImmune } from '../engine/structures';
 import { approcheUtile, type Pt } from './monde/path';
 import type { BattleState, Jeu } from './etat';
-import { aAgiCeRound, corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
+import { corpsDuCouple, inBattleId, possessionEnJeu } from './monde/combatants';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../engine/grid';
 import { distanceDeCourse } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
 import { equipConflicts, reachRankOf, recomputeLoadout } from '../engine/items';
 import { nomDe } from '../engine/nom';
+import { profilDeLaBete, type Possession } from '../engine/possession';
 import { profilDuPorteur } from '../engine/statblock';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 
@@ -59,10 +60,10 @@ export function isControlledMount(c: Combatant, cat: Catalogue): boolean {
 /** La fiche de l'Action dirigée, et la clé d'imputation (`freeAttacksThisRound`) de l'Action de la monture. */
 export const DIRIGER = 'diriger-la-monture';
 
-/** `monture` a-t-elle déjà joué, dirigée par son cavalier, son Action de ce Round ? AA 09 l.27 */
+/** `monture` a-t-elle déjà joué son Action de ce Round, à son tour (`markActed`) ou dirigée par son cavalier ? AA 09 l.27 */
 export const actionDeLaMonturePrise = (monture: Combatant): boolean => !!monture.freeAttacksThisRound?.[DIRIGER];
 
-/** L'Action de ce Round de `monture` est prise, sur l'ordre de son cavalier. AA 09 l.27 */
+/** L'Action de ce Round de `monture` est prise. AA 09 l.27 */
 export function prendreLActionDeLaMonture(monture: Combatant): void {
   monture.freeAttacksThisRound = { ...monture.freeAttacksThisRound, [DIRIGER]: (monture.freeAttacksThisRound?.[DIRIGER] ?? 0) + 1 };
 }
@@ -72,20 +73,20 @@ export function prendreLActionDeLaMonture(monture: Combatant): void {
 export const dirigeLibrement = (cavalier: Combatant, monture: Combatant, cat: Catalogue): boolean =>
   dirigeSansAction(cavalier, cat) && possesses(cavalier, chevaucher(monture, cat), cat);
 
-/** La Course de `c` est-elle l'Action de sa monture, que ce cavalier dirige librement (`dirigeLibrement`) et qui n'a pas encore
- *  agi ce Round ? AA 09 l.30 */
+/** `c` lance-t-il sa monture à la Course sans y mettre son Action (`dirigeLibrement`) ? AA 09 l.30 */
 export function courtSansAction(battle: BattleState, c: Combatant, cat: Catalogue): boolean {
   const monture = mountOf(battle, c);
-  return !!monture && !aAgiCeRound(battle, monture.id) && dirigeLibrement(c, monture, cat);
+  return !!monture && dirigeLibrement(c, monture, cat);
 }
 
-/** Les adversaires que `monture` peut frapper à son Allonge, moins `exclus`. Dressée pour la guerre, tous ; sinon ceux qui se
- *  sont Engagés avec elle, à défaut tous, à défaut aucun si elle est Nerveuse. AA 09 l.44-53 ; LDB 13 l.169-171 */
+/** Les adversaires que `monture` peut frapper à son Allonge, moins `exclus`. Dressée pour la guerre, ou de tour
+ *  propre (`isControlledMount`), tous ; sinon ceux qui se sont Engagés avec elle, à défaut tous, à défaut aucun si elle est
+ *  Nerveuse. AA 09 l.44-53 ; LDB 13 l.169-171 */
 export function ciblesDeLaMonture(scene: Scene | null, battle: BattleState, monture: Combatant, cat: Catalogue, exclus: readonly string[] = []): Combatant[] {
   const allonge = meleeReachTiles(monture.weapons, echelleDe(scene));
   const aPortee = battle.combatants.filter((c) => campOf(c) !== campOf(monture) && !isOutOfAction(c, cat) && !!c.pos && !exclus.includes(c.id)
     && cibleDeMeleeOuverte(monture, c, battle.combatants, cat) && distanceDeContact(scene, monture, c, cat) <= allonge);
-  if (!montureNonDressee(monture, cat)) return aPortee;
+  if (!montureNonDressee(monture, cat) || !isControlledMount(monture, cat)) return aPortee;
   const assaillants = aPortee.filter((c) => isEngagedWith(monture, c, cat));
   return assaillants.length || isSkittishMount(monture.traits, cat) ? assaillants : aPortee;
 }
@@ -475,6 +476,10 @@ export function sourcesDeMonture(s: Pick<Jeu, 'battle'>, c: Combatant, cat: Cata
   return l ? [l] : [];
 }
 
+/** La monture `p`, une possession en jeu ou aucune, est à `rider` et l'accepte (`accepteUnCavalier`). AA 09 l.157 ; #4804 */
+const accepteSonMaitre = (p: Possession | undefined, rider: Combatant): boolean =>
+  p?.nature !== 'bete' || (p.ownerId === rider.id && accepteUnCavalier(profilDeLaBete(p), rider));
+
 /** Montures LIBRES que `rider` (à pied) peut enfourcher, de la plus proche à la plus lointaine :
  *  marquées `mountable`, du MÊME camp (on n'enfourche pas la monture d'un ennemi), sans cavalier, à une
  *  case de leur empreinte (LDB 14) ; une possession en jeu (`possessionEnJeu`) ne s'offre qu'à son propriétaire (#4804).
@@ -482,7 +487,7 @@ export function sourcesDeMonture(s: Pick<Jeu, 'battle'>, c: Combatant, cat: Cata
  *  celle qu'on a désignée. */
 export function mountablesNear(s: Pick<Jeu, 'possessions'>, battle: BattleState, scene: Scene | null, rider: Combatant): Combatant[] {
   return battle.combatants
-    .filter((m) => m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m) && (possessionEnJeu(s, m.id)?.ownerId ?? rider.id) === rider.id)
+    .filter((m) => m.mountable && campOf(m) === campOf(rider) && canMount(scene, rider, m) && accepteSonMaitre(possessionEnJeu(s, m.id), rider))
     .map((m) => ({ m, d: m.pos && rider.pos ? distanceEntre(echelleDe(scene), m.pos, rider.pos) : Infinity }))
     .sort((a, b) => a.d - b.d)
     .map((x) => x.m);

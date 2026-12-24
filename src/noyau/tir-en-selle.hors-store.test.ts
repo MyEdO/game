@@ -10,7 +10,7 @@ import type { Dir8 } from '../geometry/dir8';
 import { DIR8_DELTA, DIR8_ORDER } from '../geometry/dir8';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { spawnEnemy } from './monde/spawn';
-import { applyAttackResult, attackEnv, buildAiInput, previewAttack, refusDeLApercu, resolveAttack } from './combatFlow';
+import { applyAttackResult, attackEnv, buildAiInput, previewAttack, refusDeLApercu, resolveAttack, runPreemptShots } from './combatFlow';
 import { mountMovement, mountUp } from './mount';
 import { echelleDe } from '../geometry/grid';
 import { seedBattleRng } from './battleRng';
@@ -132,5 +132,41 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 09 l.40)', (_coeur, cata
     expect(lignes('S')).toContainEqual(refDeRegle('tir-en-mouvement'));
     epuiser();
     expect([refuse('N'), refuse('S')]).toEqual([false, true]);
+  });
+
+  describe('le Tir rapide, hors de son tour (AA 09 l.40)', () => {
+    /** Le couple attend, et seuls restent les adversaires `restent`. */
+    const attendre = (kind: 'heros' | 'ennemi', restent: Dir8[]) => {
+      selle(kind, { ...arc, uid: 'arc', loaded: true } as Weapon);
+      cavalier.talents = [{ talentId: 'tir-rapide', times: 1 }];
+      banc.setState((s) => {
+        const combatants = s.battle!.combatants.filter((c) => c === cavalier || c === monture || restent.some((d) => c.id === `cible-${d}`));
+        const order = [...restent.map((d) => `cible-${d}`), cavalier.id, monture.id];
+        return { battle: { ...s.battle!, combatants, order, baseOrder: [...order], turn: -1 } };
+      });
+    };
+    const paye = () => banc.getState().battle!.combatants[0].loseNextAction;
+
+    it('l’adversaire monté ne le paie pas quand personne n’est du côté permis, et vise sinon qui l’est', () => {
+      attendre('ennemi', ['S']);
+      runPreemptShots(banc.getState, banc.setState);
+      expect(paye()).toBeUndefined();
+      attendre('ennemi', ['S', 'N']);
+      cible('N').pos = { x: CENTRE.x, y: CENTRE.y - 7 };
+      runPreemptShots(banc.getState, banc.setState);
+      expect(paye()).toBeTruthy();
+      const coups = banc.getState().battle!.log.filter((l) => l.actorId === cavalier.id && l.targetId).map((l) => l.targetId);
+      expect([...new Set(coups)]).toEqual(['cible-N']);
+    });
+
+    it('le joueur se voit refuser la cible hors des côtés permis', () => {
+      attendre('heros', ['S', 'N']);
+      banc.setState({ pendingRoundStart: {} as never });
+      banc.getState().declencherLeTirPreventif(cavalier.id, 'cible-S');
+      expect(banc.getState().pendingAttack).toBeNull();
+      expect(banc.getState().refus?.raison).toMatchObject({ motif: 'horsDuTirEnSelle' });
+      banc.getState().declencherLeTirPreventif(cavalier.id, 'cible-N');
+      expect(banc.getState().pendingAttack).toMatchObject({ targetId: 'cible-N', interrupt: true });
+    });
   });
 });

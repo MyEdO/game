@@ -140,6 +140,8 @@ const champs = {
     pitance: pitanceDeBeteSchema.optional(),
     /** LDB 85 l.112 */
     competenceDuCavalier: refOuSpec('skill').optional(),
+    /** AA 09 l.157 */
+    dompteurSeul: z.literal(true).optional(),
     specialisationDeDressage: specialisationDeDressageSchema.optional(),
     /** PX ajoutés à la valeur du profil (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). MyEdO/game#6552 */
     ajustement: z.number().int().optional(),
@@ -221,6 +223,7 @@ const doc = document(
       label: 'Compétence exigée du cavalier',
       hint: 'Monture belliqueuse : elle n’accepte qu’un cavalier qui possède cette Compétence',
     },
+    dompteurSeul: { label: 'N’accepte que son dompteur', hint: 'Léguée, elle refuse en selle son nouveau maître' },
   },
   {
     codex: { keys: ['creatures'] },

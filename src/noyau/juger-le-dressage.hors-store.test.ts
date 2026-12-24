@@ -9,6 +9,9 @@ import { ciblesDeDressage } from './dressageDInterlude';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
+import { itemFromTrappingById } from '../engine/items';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { troquer } from './marchand.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const DESTRIER = 'destrier-cheval-de-guerre-lourd', LEGER = 'cheval-de-guerre-leger';
@@ -62,6 +65,17 @@ describe('juger le dressage d’une bête avant de l’acheter (AA 09 l.67)', ()
     expect(article(LEGER).dressage!.juger.refus?.motif).toBe('evaluationARetenter');
     banc.setState((s) => ({ gameTime: s.gameTime + MINUTES_PER_DAY * Number(regle('marche-evaluation-delai-jours', s.catalogue)) }));
     expect(article(LEGER).dressage!.juger.refus).toBeNull();
+  });
+
+  it('un troc garde ce qui a été jugé', () => {
+    auMaquignon();
+    juger(LEGER, 1);
+    juger(DESTRIER, 100);
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, items: Array.from({ length: 30 }, () => itemFromTrappingById('hallebarde', idsDeTest)!) })) }));
+    troquer(banc.getState, { giveHeroId: 'h', giveArticle: 'hallebarde', getStockId: 'selle-et-harnais', getCount: 1 });
+    expect(banc.getState().party[0].items!.some((i) => i.trappingId === 'selle-et-harnais'), 'prémisse : le troc a eu lieu').toBe(true);
+    expect(article(LEGER).dressage!.reconnus).toContain('Dressé (Guerre)');
+    expect(article(DESTRIER).dressage!.juger.refus?.motif).toBe('evaluationARetenter');
   });
 
   it('personne ne le juge sans la Compétence Dressage de la bête', () => {

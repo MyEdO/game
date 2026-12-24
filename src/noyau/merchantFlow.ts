@@ -1483,7 +1483,7 @@ function troquerLesObjets(get: Get, set: Set): void {
     return {
       ...ecrireLesPorteurs(s, { [opts.giveHeroId]: () => structuredClone(preneur.items ?? []) }, cat),
       merchant: { ...s.merchant!, stock: newStock, troc: null },
-      merchantStocks: { ...s.merchantStocks, [eid]: { stock: newStock, rolledAt: persisted?.rolledAt ?? s.gameTime, echecs: persisted?.echecs } },
+      merchantStocks: { ...s.merchantStocks, [eid]: { ...persisted, stock: newStock, rolledAt: persisted?.rolledAt ?? s.gameTime } },
     };
   });
   get().ecrireAuJournal(faits);
@@ -1948,7 +1948,7 @@ export const dressagesReconnus = (s: Pick<Jeu, 'merchantStocks'>, m: MerchantSta
 function testDuDressage(id: IdDArticle, cat: Catalogue) {
   const spec = beteDeLArticle(id, cat).specialisationDeDressage;
   const test = testDeRegle('juger-le-dressage', 'juger', cat);
-  return { ...test, skill: { id: 'dressage' as const, ...(spec ? { spec } : {}) } };
+  return { ...test, skill: { ...garanti(test.skill, 'juger-le-dressage', 'Compétence du jugement'), ...(spec ? { spec } : {}) } };
 }
 
 /** Refus de juger le dressage de la bête `id` au rayon de `m` : reconnu, manqué trop récemment (règle maison

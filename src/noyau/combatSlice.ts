@@ -50,6 +50,7 @@ import {
   openAttackCascade,
   fermerLEnchainement,
   startDisengage,
+  caseDeLaMontureEmportee,
   sacrifierLAvantagePourPartir,
   completeFlee,
   fuirDevant,
@@ -169,6 +170,7 @@ import {
   dirigeLibrement,
   montureNonDressee,
   prendreLActionDeLaMonture,
+  horsDuTirEnSelle,
 } from './mount';
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
@@ -1134,6 +1136,20 @@ function separerLesCorps(scene: Scene, zones: BattleState['zones'], deja: readon
 
 /** Actions de combat du store, spreadées EN TÊTE du `create`. */
 export function createCombatSlice(get: Get, set: Set) {
+  /** La monture Brisée de l'actif part avec lui (`caseDeLaMontureEmportee`), Désengagée d'abord : libre, elle repart aussitôt ; sinon le
+   *  joueur tranche. Faux quand rien n'a bougé. AA 09 l.63 ; LDB 15 l.43-49 */
+  const laMontureLEmporte = (id: string): boolean => {
+    const { battle } = get();
+    const cavalier = inBattleId(battle, id);
+    const but = cavalier && caseDeLaMontureEmportee(get, cavalier);
+    if (!battle || !but) return false;
+    const engage = () => adversairesEngages({ active: cavalier, battle }, get().catalogue).length > 0;
+    const etaitEngage = engage();
+    set({ battle: { ...battle, action: null } });
+    get().cliquerLaCaseDuCombat(but, { confirm: true });
+    if (get().pendingDisengage || get().battle?.movementUsed !== battle.movementUsed) return true;
+    return etaitEngage && !engage() && laMontureLEmporte(id);
+  };
   /** Dissout l'INTENTION LOCALE armée et dit s'il y en avait une (spec zone 4) : le clic du champ qui
    *  la consomme reste, lui, le geste par défaut. */
   const consumeIntent = (): boolean => {
@@ -1805,6 +1821,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const s = get();
       const b = s.battle;
       const active = b ? activeCombatant(b) : undefined;
+      if (active && laMontureLEmporte(active.id)) return;
       if (b && active && wastesAction(active, b, s.pendingCleave, catalogueDu(s)) && !endTurnArmed(b)) { s.armerLaFinDuTour(); return; }
       advanceTurn(get, set);
     },
@@ -1841,6 +1858,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (weapon.type !== 'distance') return void refuserGeste(get, set, { motif: 'tirArmeDeMelee', arme: dataLabel(weapon.label) });
       if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'cibleHorsDePortee' });
       if (blocked) return void refuserGeste(get, set, { motif: 'ligneDeVueMasquee' });
+      if (horsDuTirEnSelle(get(), battle, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'horsDuTirEnSelle', arme: dataLabel(weapon.label) }); // AA 09 l.40
       // Le tir se résout par la modale de jet NORMALE (jetLancer('attaque')/jetValider('attaque')) ; le tireur n'est PAS actif.
       // `pendingAttack.interrupt` → jetValider('attaque') applique le tir sans avancer le tour + épuise son tour normal.
       // La modale d'attaque est rendue par la CASCADE (CascadeModal → useAttackJetProps), comme TOUTE attaque :
