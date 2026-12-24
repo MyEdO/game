@@ -2,6 +2,7 @@
  * Flux de combat (tour par tour) — module à part du store.
  * Fonctions (get,set) : combat, magie, IA, desengagement, effets. RNG via ./battleRng.
  */
+import { critiqueDUneTete } from '../engine/tetesMultiples';
 import { evacuerLesVehicules } from './stationABord';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitsPortes } from '../engine/talentsPossedes';
@@ -1653,9 +1654,9 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
 export function windsOfMagicAtCombatStart(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle || regle('vents-tourbillonnants', get().catalogue) === 'off') return;
-  const jets = tirerLesVents(battle, get().catalogue);
+  const jets = tirerLesVents(battle, get().catalogue, get().forgerUnId);
   journaliser(get, set, [], 'information', { extra: jets.map(({ entree, porteur }) => ev('information', entree, porteur.id)) });
-  for (const { porteur, issue } of jets) journaliser(get, set, jouerLIssueDuTest(get, porteur, { ...issue, rng: battleRng(), set }), 'etat', { actorId: porteur.id });
+  for (const { porteur, issue } of jets) if (issue) journaliser(get, set, jouerLIssueDuTest(get, porteur, { ...issue, rng: battleRng(), set }), 'etat', { actorId: porteur.id });
 }
 
 /**
@@ -3405,7 +3406,7 @@ export function applyCriticalToTarget(
     return 'aucune';
   }
   const severity = prerolled ? undefined : resolveCritSeverity(target, location, overkill, ctx?.critTwice, undefined, { get, choisit: ctx?.attackerId, severite: ctx?.severite, entree: ctx?.entree });
-  const crit = prerolled ?? severity!.crit;
+  const crit = critiqueDUneTete(target, prerolled ?? severity!.crit, cat);
   surLeCritique?.(crit);
   // AA 07 l.79
   const jeu = jeuDeCritique(!!ctx?.critTwice, cat);
@@ -7069,7 +7070,7 @@ export function fileDesGratuites({ scene, battle }: { scene: Scene | null; battl
   const idsDe = (k: AttackKind): string[] => [...new Set(atks.filter((a) => a.kind === k).map((a) => a.def.id))];
   const traits = atks
     .filter((a) => a.trigger === 'free' && MELEE_MANEUVER_KINDS.includes(a.kind))
-    .flatMap((a) => Array.from({ length: gratuitesRestantes(enemy, a) }, () => a.def.id));
+    .flatMap((a) => Array.from({ length: gratuitesRestantes(enemy, a, cat) }, () => a.def.id));
   return {
     zone: (['souffle', 'vomi', 'langue', 'hurlement'] as const).flatMap(idsDe),
     melee: [...(enemy.chargeAvecAvantage ? idsDe('cornes') : []), ...traits],
@@ -10666,10 +10667,10 @@ export function resumeSuspendedAI(get: Get, set: SetFn): void {
  *  (`advanceTurn`), la pause de début de Round (`enterRoundStartPause`), le premier Tour du Round après les
  *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette (`devtools.ts`). Le site y ajoute ce qui
  *  lui est propre (index du Tour, Mouvement/Action déjà perdus, état de Round). Une valeur neuve par appel (`reachable`). */
-export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 'selectedAttack' | 'selectedSpellId' | 'selectedSupportUid' | 'movementUsed' | 'movedPreAction' | 'acted' | 'balayagesDuTour'
+export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 'selectedAttack' | 'selectedSpellId' | 'selectedSupportUid' | 'movementUsed' | 'movedPreAction' | 'trajetDuTour' | 'acted' | 'balayagesDuTour'
   | 'reserveTenue' | 'engageAuDebutDuTour' | 'actionsDePlus' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'fearGate' | 'moveSnapshot' | 'rupture'> {
   return {
-    action: null, teleportes: undefined, selectedAttack: undefined, selectedSpellId: null, selectedSupportUid: undefined, movementUsed: 0, movedPreAction: false, acted: false, balayagesDuTour: undefined,
+    action: null, teleportes: undefined, selectedAttack: undefined, selectedSpellId: null, selectedSupportUid: undefined, movementUsed: 0, movedPreAction: false, trajetDuTour: undefined, acted: false, balayagesDuTour: undefined,
     reserveTenue: undefined, engageAuDebutDuTour: undefined, actionsDePlus: undefined,
     loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, fearGate: null, moveSnapshot: null, rupture: undefined,
   };
@@ -12577,7 +12578,7 @@ function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInp
   const battle = s.battle!;
   const cat = s.catalogue;
   const offertes = selfManeuversOf(traitsPortes(enemy, cat), cat)
-    .filter((def) => def.activation === 'free' && input.manoeuvresSurSoiOffertes.includes(def.id) && gratuitesRestantes(enemy, { def }) > 0);
+    .filter((def) => def.activation === 'free' && input.manoeuvresSurSoiOffertes.includes(def.id) && gratuitesRestantes(enemy, { def }, cat) > 0);
   if (!offertes.length) return undefined;
   const sB = frappeDeLAction(s.scene, battle, input, b, cat);
   const elan = spendableAdvantage(battle, enemy);

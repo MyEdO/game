@@ -216,6 +216,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/testPolicy.ts', 'Politique de test'],
   ['src/engine/politiqueDuCoeur.ts', 'Politique de test'],
   ['src/engine/tests.ts', 'Tests (jets de caractéristique)'],
+  ['src/engine/tetesMultiples.ts', 'Créatures à plusieurs têtes'],
   ['src/engine/timeCost.ts', 'Coût en temps'],
   ['src/engine/trainDeVie.ts', 'Train de vie : conserver les apparences'],
   ['src/engine/traitOctroye.ts', 'Trait octroyé : résolution (Indice formulé, Cible tirée)'],

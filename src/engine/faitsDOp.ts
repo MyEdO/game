@@ -19,6 +19,8 @@ import { mainDuBras } from './localisations';
 import { armeDeLaMain } from './items';
 import { groupesDe, groupMatch } from './groups';
 import { MAINS } from './types';
+import { exposureFailureRank } from './exposure';
+import { deDExposition } from './passifsDePrivation';
 
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
  *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
@@ -292,6 +294,7 @@ interface ChampsDOp {
   wounds: 'localisation';
   removeShipPoste: 'poste';
   disarm: 'main';
+  echecDExposition: 'degats';
 }
 
 /** Les temps d'une op `delayed`, le délai puis la durée de ce qu'elle pose, chacun en minutes par unité. */
@@ -401,6 +404,11 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   disarm: (_o, target, ctx): DeDeclare<ChampsDOp['disarm']>[] => {
     if (ctx.armeVisee || mainDuBras(ctx.location) || armeDeLaMain(target, 'main') === armeDeLaMain(target, 'secondaire')) return [];
     return [{ champ: 'main', spec: { n: 1, sides: MAINS.length }, libelle: t('op.desarmement.deMain') }];
+  },
+  // LDB 18 l.330, l.334
+  echecDExposition: (o, target): DeDeclare<ChampsDOp['echecDExposition']>[] => {
+    const de = deDExposition(exposureFailureRank(target, o.volet));
+    return de ? [{ champ: 'degats' as const, spec: de, libelle: t(o.volet === 'froid' ? 'exp.labelFroid' : 'exp.labelChaleur') }] : [];
   },
   // LDB 13 l.137-145
   wounds: (o): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }] : []),

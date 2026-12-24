@@ -64,7 +64,7 @@ import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { eviterLePremier } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
-import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
+import type { GameOp, PairedSense, PerSL, ResolveWindow, PassiveMod } from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -1144,16 +1144,21 @@ export function desavantageDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalog
 /** Le Test que jugent les sources d'Avantage du porteur : ce qu'il teste, et son contexte. */
 export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | 'characteristic'>;
 
+/** Les passifs de `c`, tous ses Traits compris, pour ce qui ne se cuit pas au profil : un Avantage, un DR.
+ *  CRB 115 l.62 ; SWC 06 l.81 */
+function passifsHorsProfil(c: Combatant, cat: Catalogue): PassiveMod[] {
+  const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
+  return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
+}
+
 /** Les sources d'Avantage que `c` porte au Test `sujet` : une par modificateur passif (`testMod { unite: 'avantage' }`),
  *  ceux de tous ses Traits compris, un Avantage ne se cuisant pas au profil, et une par Talent dont une ligne « Tests »
  *  donne l'Avantage ou le dé des unités (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend.
  *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
 export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: (cond: Condition) => boolean, cat: Catalogue): LigneDeSource[] {
   const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
-  const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
-  const mods = [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
   const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
-    ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),
+    ...passifsHorsProfil(c, cat).flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),
     ...effectiveTalents(c, cat)
       .flatMap((t) => {
         const donne = entreeDe('talents', t.talentId, cat)?.test?.matches.find((m) => m.donne && m.donne !== 'dispense' && matchApplies(m, c, t, sujet, whenHolds))?.donne;
@@ -1164,10 +1169,10 @@ export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds:
 }
 
 /** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
- *  porté, mutation, séquelle, maladie, passif projeté par un autre porteur) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie. Ils cumulent.
+ *  porté, Trait, mutation, séquelle, maladie, passif projeté par un autre porteur) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie. Ils cumulent.
  *  CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] {
-  return [...passiveMods(c, cat), ...(c.passifsProjetes ?? [])].flatMap((m) => {
+  return [...passifsHorsProfil(c, cat), ...(c.passifsProjetes ?? [])].flatMap((m) => {
     if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];

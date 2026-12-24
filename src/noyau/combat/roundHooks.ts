@@ -24,7 +24,10 @@ import {
   pendingPlusExtensions,
   resolvePlusExtension,
   type ProlongationEnAttente,
+  removeActiveEffects,
 } from '../../engine/conditions';
+import type { OpsCtx } from '../../engine/ops';
+import { findTableEntry } from '../../engine/tables';
 import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
@@ -38,11 +41,12 @@ import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
+import { runPureFlowLines } from './flowEval';
 import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { ouvrirLesTestsDuRound } from './turnHooks';
-import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { elanDe, perdreLElan } from '../../engine/elan';
@@ -102,9 +106,26 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, battle: BattleState
   }
 }
 
+/** Sur chaque porteur d'un Trait que la table des Vents nomme, lève les effets du tirage précédent et joue ceux de la rangée
+ *  de `roll`. SWC 06 l.69-79 */
+function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue, idNeuf: OpsCtx['idNeuf']): { entree: EntreeDuJournal; porteur: Combatant }[] {
+  const rangees = collectionDuCatalogue('ventsTourbillonnants', catalogue);
+  const tiree = findTableEntry(rangees, roll);
+  const nommes = new Set(rangees.flatMap((r) => (r.effets ?? []).map((e) => e.trait.id)));
+  return battle.combatants.flatMap((c) => [...nommes].filter((id) => c.traits?.some((tr) => tr.id === id)).flatMap((id) => {
+    const lignes: EntreeDuJournal[] = [];
+    removeActiveEffects(c, (e) => e.source?.kind === 'trait' && e.source.id === id, lignes, catalogue);
+    for (const { trait, ops } of tiree.effets ?? []) {
+      if (trait.id === id) lignes.push(...runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', ops } }, { idNeuf, rng: battleRng(), auteurId: c.id, catalogue, source: { kind: 'trait', id } }));
+    }
+    return lignes.map((entree) => ({ entree, porteur: c }));
+  }));
+}
+
 /** Tire la force des Vents Tourbillonnants de `battle`, puis le Test de Perception Facile de chaque combattant en
- *  action à Seconde vue, dont une réussite la dit à son camp ; rend le jet de chacun et son issue. LDB 46 l.179-190 */
-export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entree: EntreeDuJournal; porteur: Combatant; issue: IssueDuTest }[] {
+ *  action à Seconde vue, dont une réussite la dit à son camp, et joue sur les porteurs d'un Trait les effets de la rangée tirée ; rend le
+ *  jet, son issue et les effets de chacun. LDB 46 l.179-190 ; SWC 06 l.69-79 */
+export function tirerLesVents(battle: BattleState, catalogue: Catalogue, idNeuf: OpsCtx['idNeuf']): { entree: EntreeDuJournal; porteur: Combatant; issue?: IssueDuTest }[] {
   const { roll, mod } = rollWindsOfMagic(battleRng(), catalogue);
   const jets: ReturnType<typeof tirerLesVents> = [];
   const connusDe = new Set<Camp>();
@@ -116,6 +137,7 @@ export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entr
     jets.push({ entree: { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: PERCEPTION, difficulte: 'facile' }, res), reussi: res.success, contexte: { id: 'secondeVue' } }, porteur: c, issue: { reussi: res.success, sl: res.sl, jet } });
   }
   battle.windsOfMagic = { roll, mod, connusDe: [...connusDe] };
+  jets.push(...effetsDesVents(battle, roll, catalogue, idNeuf));
   return jets;
 }
 
@@ -348,11 +370,11 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 21,
       run: ({ get, set, battle, sink }) => {
-        const { catalogue } = get();
+        const { catalogue, forgerUnId } = get();
         if (regle('vents-tourbillonnants', catalogue) !== 'round') return;
-        for (const { entree, porteur, issue } of tirerLesVents(battle, catalogue)) {
+        for (const { entree, porteur, issue } of tirerLesVents(battle, catalogue, forgerUnId)) {
           sink(entree, porteur);
-          for (const e of jouerLIssueDuTest(get, porteur, { ...issue, rng: battleRng(), set })) sink(e, porteur);
+          if (issue) for (const e of jouerLIssueDuTest(get, porteur, { ...issue, rng: battleRng(), set })) sink(e, porteur);
         }
       },
     },

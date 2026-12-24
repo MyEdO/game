@@ -165,8 +165,8 @@ const raffineLaRecolte = (lire: LecturesDuRaffinement) => {
   };
 };
 
-/** Les champs qu'une variante de cœur republie : le prix d'achat d'une monture au CRB 094. #6981 */
-export const VARIANT_RESOLVED_FIELDS = ['purchase', 'alsoIn'] as const;
+/** Les champs qu'une variante republie : le prix d'achat d'une monture au CRB 094 (#6981), le profil qu'un autre livre imprime. SWC 06 ; TOS 15 */
+export const VARIANT_RESOLVED_FIELDS = ['purchase', 'alsoIn', 'char', 'traits', 'optionals', 'skills', 'talents', 'source', 'descRef'] as const;
 
 const doc = document(
   'creatures',
@@ -232,7 +232,9 @@ const doc = document(
       affinerAvecCatalogues(entree.refine((e): e is { appearance: { species: string } } => estObjet(e.appearance) && typeof e.appearance.species === 'string', {
         path: ['appearance', 'species'],
         error: (iss) => `${estObjet(iss.input) ? String(iss.input.id) : ''} : statbloc sans \`appearance.species\` — son espèce range son corps au plan de bestiaire (planDeBestiaire.json).`,
-      }).superRefine(sansTraitAussiFacultatif).superRefine(provenancesExigees), (lire) => {
+      }).superRefine(sansTraitAussiFacultatif).superRefine((e, ctx) => {
+        for (const v of Array.isArray(e.variants) ? e.variants.filter(estObjet) : []) sansTraitAussiFacultatif({ ...e, ...v }, ctx);
+      }).superRefine(provenancesExigees), (lire) => {
         const admetLaMatiere = lireLaCapaciteDuTrait(lire, 'matiere');
         const jugeLaRecolte = raffineLaRecolte(lire);
         return (e, ctx) => {

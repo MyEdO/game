@@ -6536,6 +6536,8 @@ export const fr = {
   'codex.op.relanceGratuite.surEchec.competence': 'peut relancer son prochain Test raté ({noms})',
   'codex.op.critiqueDouble': 'lance deux fois ses Blessures critiques et garde le meilleur',
   'codex.op.armureEndommagee': "voit une pièce d'armure en cuir perdre 1 PA",
+  'codex.op.echecDExposition.froid': 'subit un échec au Test d’Exposition au froid',
+  'codex.op.echecDExposition.chaleur': 'subit un échec au Test d’Exposition à la chaleur',
   'codex.op.equipementEndommage': 'voit chaque Armure et Arme portée subir 1 Dégât',
   'codex.op.suppressionDePsychologie': 'voit tous ses Traits psychologiques apaisés',
   'codex.op.protectionContreLesSorts': 'protège un rayon {rayon} m : les Sorts qui y ciblent quelque chose ou quelqu’un subissent {mod} aux Tests de Langue (Magick)',

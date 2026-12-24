@@ -347,7 +347,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return op.amount < 0 ? Math.abs(op.amount) / 10 : 0;
     case 'blessureCritique':
       return 4;
-    case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear':
+    case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear': case 'echecDExposition':
       return 2.5;
     case 'corruption':
       return recoitLaCorruption(subject, cat) && formulaExpectation(op.amount, caster, cat, subject) !== 0 ? MENACE_DE_LA_CORRUPTION : 0;

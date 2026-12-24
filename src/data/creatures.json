@@ -2989,7 +2989,141 @@
     "harvest": {
       "rarity": "rare",
       "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 13 l.385)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "char": {
+          "M": 6,
+          "capacite-de-combat": 45,
+          "capacite-de-tir": null,
+          "force": 55,
+          "endurance": 55,
+          "initiative": 15,
+          "agilite": 35,
+          "dexterite": null,
+          "intelligence": 15,
+          "force-mentale": 25,
+          "sociabilite": null,
+          "B": 68
+        },
+        "traits": [
+          {
+            "id": "armure",
+            "value": 2,
+            "matiere": "peau"
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "constricteur"
+          },
+          {
+            "id": "tetes-multiples",
+            "value": 5
+          },
+          {
+            "id": "limicole"
+          },
+          {
+            "id": "pisteur"
+          },
+          {
+            "id": "regeneration"
+          },
+          {
+            "id": "taille",
+            "arg": "enorme"
+          },
+          {
+            "id": "souffle",
+            "value": 8,
+            "arg": "feu",
+            "source": {
+              "book": "temple-of-spite",
+              "page": 47,
+              "note": "TOS 15 l.217"
+            },
+            "maison": "Feu ou poison au choix ; Feu par défaut, à l’Indice BF + 3 du Type (CRB 115 l.41-50)."
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "arme",
+            "value": 14,
+            "arg": "Serres",
+            "natural": true
+          },
+          {
+            "id": "morsure",
+            "value": 8
+          }
+        ],
+        "optionals": [
+          {
+            "id": "belliqueux"
+          },
+          {
+            "id": "territorial"
+          },
+          {
+            "id": "souffle",
+            "value": 7,
+            "arg": "poison",
+            "source": {
+              "book": "temple-of-spite",
+              "page": 47,
+              "note": "TOS 15 l.217"
+            },
+            "maison": "Second choix du livre, à l’Indice BE + 2 du Type (CRB 115 l.41-50)."
+          },
+          {
+            "id": "venin",
+            "arg": "difficile"
+          },
+          {
+            "id": "dresse-dompte"
+          },
+          {
+            "id": "dresse-guerre"
+          }
+        ],
+        "skills": [
+          {
+            "id": "discretion",
+            "spec": "rurale",
+            "value": 45
+          },
+          {
+            "id": "pistage",
+            "value": 25
+          }
+        ],
+        "source": {
+          "book": "temple-of-spite",
+          "page": 47,
+          "note": "TOS 15 l.203"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "war-hydras",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e60b33c7196f39b8"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "jabberslythe",
@@ -10955,7 +11089,17 @@
       },
       {
         "id": "cornes",
-        "value": 8
+        "value": 8,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "empaleuse"
+            },
+            {
+              "id": "perforante"
+            }
+          ]
+        }
       }
     ],
     "optionals": [
@@ -11002,7 +11146,93 @@
     ],
     "provenanceDesMilieux": {
       "maison": "L’espèce chassée outre-mer ; la rumeur de cavernes dans les montagnes (ZI 05 l.275) lue en montagne."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "char": {
+          "M": 8,
+          "capacite-de-combat": 45,
+          "capacite-de-tir": null,
+          "force": 45,
+          "endurance": 40,
+          "initiative": 25,
+          "agilite": 40,
+          "dexterite": null,
+          "intelligence": 15,
+          "force-mentale": 25,
+          "sociabilite": null,
+          "B": 28
+        },
+        "traits": [
+          {
+            "id": "belliqueux"
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "vol",
+            "value": 100
+          },
+          {
+            "id": "arme",
+            "value": 12,
+            "arg": "Sabots",
+            "natural": true,
+            "profilDArme": {
+              "qualites": [
+                {
+                  "id": "assommante"
+                }
+              ]
+            }
+          },
+          {
+            "id": "cornes",
+            "value": 8,
+            "profilDArme": {
+              "qualites": [
+                {
+                  "id": "empaleuse"
+                },
+                {
+                  "id": "perforante"
+                }
+              ]
+            }
+          }
+        ],
+        "optionals": [
+          {
+            "id": "dresse-dompte"
+          },
+          {
+            "id": "dresse-magie"
+          },
+          {
+            "id": "dresse-monture"
+          },
+          {
+            "id": "dresse-guerre"
+          }
+        ],
+        "source": {
+          "book": "temple-of-spite",
+          "page": 45,
+          "note": "TOS 15 l.47"
+        }
+      }
+    ]
   },
   {
     "id": "volee-de-noctecorbes",
@@ -11250,12 +11480,32 @@
         "id": "arme",
         "value": 10,
         "arg": "Serres",
-        "natural": true
+        "natural": true,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "rapide"
+            },
+            {
+              "id": "perforante"
+            }
+          ]
+        }
       },
       {
         "id": "morsure",
         "value": 9,
-        "arg": "Bec"
+        "arg": "Bec",
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "rapide"
+            },
+            {
+              "id": "perforante"
+            }
+          ]
+        }
       }
     ],
     "optionals": [
@@ -11305,7 +11555,69 @@
         "page": 63,
         "note": "ZI 05 l.354"
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "betes-d-ulthuan-swc",
+          "equals": true
+        },
+        "char": {
+          "M": 3,
+          "capacite-de-combat": 65,
+          "capacite-de-tir": null,
+          "force": 44,
+          "endurance": 43,
+          "initiative": 55,
+          "agilite": 52,
+          "dexterite": null,
+          "intelligence": 38,
+          "force-mentale": 43,
+          "sociabilite": 25,
+          "B": 32
+        },
+        "traits": [
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "nerveux"
+          },
+          {
+            "id": "territorial"
+          },
+          {
+            "id": "vol",
+            "value": 100
+          },
+          {
+            "id": "arme",
+            "value": 8,
+            "arg": "Serres",
+            "natural": true
+          },
+          {
+            "id": "morsure",
+            "value": 6,
+            "arg": "Bec"
+          }
+        ],
+        "optionals": [],
+        "skills": [],
+        "talents": [
+          {
+            "id": "sens-aiguise",
+            "spec": "vue"
+          }
+        ],
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 82,
+          "note": "SWC 06 l.29"
+        }
+      }
+    ]
   },
   {
     "id": "faucon-des-montagnes-grises",
@@ -13097,11 +13409,31 @@
         "id": "arme",
         "value": 10,
         "arg": "Griffes",
-        "natural": true
+        "natural": true,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "rapide"
+            },
+            {
+              "id": "perforante"
+            }
+          ]
+        }
       },
       {
         "id": "morsure",
-        "value": 9
+        "value": 9,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "rapide"
+            },
+            {
+              "id": "perforante"
+            }
+          ]
+        }
       }
     ],
     "optionals": [
@@ -13155,7 +13487,141 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Le Zoo impérial ne place pas le lion de Chrace ; rangé avec le chat sauvage (ZI 11 l.13)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "betes-d-ulthuan-swc",
+          "equals": true
+        },
+        "char": {
+          "M": 8,
+          "capacite-de-combat": 55,
+          "capacite-de-tir": null,
+          "force": 52,
+          "endurance": 48,
+          "initiative": 38,
+          "agilite": 42,
+          "dexterite": null,
+          "intelligence": 15,
+          "force-mentale": 50,
+          "sociabilite": null,
+          "B": 36
+        },
+        "traits": [
+          {
+            "id": "armure",
+            "value": 2
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "foulee"
+          },
+          {
+            "id": "furtif"
+          },
+          {
+            "id": "nerveux"
+          },
+          {
+            "id": "pisteur"
+          },
+          {
+            "id": "rage"
+          },
+          {
+            "id": "redoutable",
+            "value": 2
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "arme",
+            "value": 10,
+            "arg": "Griffes",
+            "natural": true,
+            "profilDArme": {
+              "qualites": [
+                {
+                  "id": "rapide"
+                },
+                {
+                  "id": "perforante"
+                }
+              ]
+            }
+          },
+          {
+            "id": "morsure",
+            "value": 9,
+            "profilDArme": {
+              "qualites": [
+                {
+                  "id": "rapide"
+                },
+                {
+                  "id": "perforante"
+                }
+              ]
+            }
+          }
+        ],
+        "optionals": [
+          {
+            "id": "champion"
+          },
+          {
+            "id": "frenesie"
+          },
+          {
+            "id": "taille",
+            "arg": "moyenne"
+          },
+          {
+            "id": "magique"
+          },
+          {
+            "id": "insensible-a-la-douleur"
+          },
+          {
+            "id": "territorial"
+          },
+          {
+            "id": "dresse-dompte"
+          },
+          {
+            "id": "dresse-trait"
+          },
+          {
+            "id": "dresse-garde"
+          },
+          {
+            "id": "dresse-magie"
+          },
+          {
+            "id": "dresse-monture"
+          },
+          {
+            "id": "dresse-cavalerie-de-choc"
+          },
+          {
+            "id": "dresse-guerre"
+          }
+        ],
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 81,
+          "note": "SWC 06 l.13"
+        }
+      }
+    ]
   },
   {
     "id": "griffon-zoo-imperial",
@@ -21588,7 +22054,122 @@
     "harvest": {
       "rarity": "exotique",
       "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "char": {
+          "M": 6,
+          "capacite-de-combat": 55,
+          "capacite-de-tir": null,
+          "force": 65,
+          "endurance": 55,
+          "initiative": 40,
+          "agilite": 15,
+          "dexterite": null,
+          "intelligence": 5,
+          "force-mentale": 25,
+          "sociabilite": null,
+          "B": 68
+        },
+        "traits": [
+          {
+            "id": "armure",
+            "value": 2,
+            "matiere": "peau"
+          },
+          {
+            "id": "amphibie"
+          },
+          {
+            "id": "belliqueux"
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "constricteur"
+          },
+          {
+            "id": "perturbant"
+          },
+          {
+            "id": "tetes-multiples",
+            "value": 5
+          },
+          {
+            "id": "pisteur"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "regeneration"
+          },
+          {
+            "id": "taille",
+            "arg": "enorme"
+          },
+          {
+            "id": "venin",
+            "arg": "difficile"
+          },
+          {
+            "id": "arme",
+            "value": 14,
+            "arg": "Griffes",
+            "natural": true
+          },
+          {
+            "id": "attaque-caudale",
+            "value": 8
+          },
+          {
+            "id": "morsure",
+            "value": 9
+          }
+        ],
+        "optionals": [
+          {
+            "id": "dresse-dompte"
+          },
+          {
+            "id": "dresse-guerre"
+          }
+        ],
+        "skills": [
+          {
+            "id": "natation",
+            "value": 75
+          },
+          {
+            "id": "pistage",
+            "value": 10
+          }
+        ],
+        "source": {
+          "book": "temple-of-spite",
+          "page": 46,
+          "note": "TOS 15 l.147"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "kharibdyss",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e8a258d15b96a27c"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "syrene-bleue",
@@ -83775,7 +84356,82 @@
     "harvest": {
       "rarity": "rare",
       "maison": "Bête ailée des montagnes, comme le Griffon (ZI 13 l.350)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "char": {
+          "M": 5,
+          "capacite-de-combat": 40,
+          "capacite-de-tir": null,
+          "force": 35,
+          "endurance": 30,
+          "initiative": 56,
+          "agilite": 52,
+          "dexterite": 35,
+          "intelligence": 20,
+          "force-mentale": 25,
+          "sociabilite": 10,
+          "B": 11
+        },
+        "traits": [
+          {
+            "id": "belliqueux"
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "vol",
+            "value": 60
+          },
+          {
+            "id": "affame"
+          },
+          {
+            "id": "infecte"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "nerveux"
+          },
+          {
+            "id": "taille",
+            "arg": "moyenne"
+          },
+          {
+            "id": "arme",
+            "value": 6,
+            "arg": "Griffes",
+            "natural": true
+          }
+        ],
+        "optionals": [],
+        "source": {
+          "book": "temple-of-spite",
+          "page": 48,
+          "note": "TOS 15 l.275"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "harpies",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 3,
+              "sum": "61d6dcc30c2a6296"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "bison",
@@ -101107,7 +101763,66 @@
     "harvest": {
       "rarity": "exotique",
       "maison": "Bête de Lustrie, qu’il faut rapporter d’outre-mer comme le Carnosaure (ZI 13 l.331)."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "betes-d-ulthuan-swc",
+          "equals": true
+        },
+        "char": {
+          "M": 3,
+          "capacite-de-combat": 45,
+          "capacite-de-tir": null,
+          "force": 40,
+          "endurance": 40,
+          "initiative": 50,
+          "agilite": 55,
+          "dexterite": null,
+          "intelligence": 15,
+          "force-mentale": 35,
+          "sociabilite": null,
+          "B": 32
+        },
+        "traits": [
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "morsure",
+            "value": 6
+          },
+          {
+            "id": "vol",
+            "value": 100
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "arme",
+            "value": 8,
+            "arg": "Serres",
+            "natural": true
+          }
+        ],
+        "talents": [
+          {
+            "id": "sens-aiguise",
+            "spec": "vue"
+          }
+        ],
+        "source": {
+          "book": "sea-wardens-of-cothique",
+          "page": 47,
+          "note": "SWC 03 l.849"
+        }
+      }
+    ]
   },
   {
     "id": "grafina-griselda",
@@ -111909,5 +112624,1420 @@
     },
     "maison": "Intelligence 50 : le livre n’en imprime pas et dit de la supposer telle pour le Test de Stupide (LSS 55 l.19).",
     "sansRecolte": "Corps de pierres et de débris animé par la magie, sans chair ni organe (LSS 55 l.7-9)."
+  },
+  {
+    "id": "heritier-de-mathlann",
+    "type": "creatures",
+    "label": "Héritier de Mathlann",
+    "title": null,
+    "folder": "Peuples d'Ulthuan",
+    "trappings": [
+      {
+        "id": "chemise-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "id": "lance"
+      },
+      {
+        "id": "epee"
+      }
+    ],
+    "spells": [],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "soldats"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "loup-de-mer"
+      },
+      {
+        "id": "sens-de-l-orientation"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "nageur-endurant"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 60
+      },
+      {
+        "id": "escalade",
+        "value": 40
+      },
+      {
+        "id": "calme",
+        "value": 63
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 60
+      },
+      {
+        "id": "resistance",
+        "value": 50
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant",
+        "value": 50
+      },
+      {
+        "id": "pari",
+        "value": 50
+      },
+      {
+        "id": "ragot",
+        "value": 50
+      },
+      {
+        "id": "langue",
+        "spec": "bataille",
+        "value": 50
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin",
+        "value": 40
+      },
+      {
+        "id": "langue",
+        "spec": "reikspiel",
+        "value": 43
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 65
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "armes-d-hast",
+        "value": 65
+      },
+      {
+        "id": "orientation",
+        "value": 53
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 45
+      },
+      {
+        "id": "perception",
+        "value": 53
+      },
+      {
+        "id": "ramer",
+        "value": 40
+      },
+      {
+        "id": "voile",
+        "spec": "navire-faucon",
+        "value": 60
+      },
+      {
+        "id": "natation",
+        "value": 40
+      }
+    ],
+    "optionals": [],
+    "traits": [
+      {
+        "id": "animosite",
+        "arg": "elfe-noir"
+      },
+      {
+        "id": "armure",
+        "value": 4
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "lance"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "epee"
+      }
+    ],
+    "appearance": {
+      "species": "haut-elfe"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "elfe",
+      "haut-elfe"
+    ],
+    "milieux": [
+      "mer",
+      "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "sea-wardens-of-cothique",
+        "page": 30,
+        "note": "SWC 03 l.380"
+      }
+    },
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": 40,
+      "force": 30,
+      "endurance": 40,
+      "initiative": 50,
+      "agilite": 50,
+      "dexterite": 50,
+      "intelligence": 40,
+      "force-mentale": 50,
+      "sociabilite": 40,
+      "B": 16
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 30,
+      "note": "SWC 03 l.380"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mathlann",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "0fbdeb3c6479c9e1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sentinelle-heritiere-de-mathlann",
+    "type": "creatures",
+    "label": "Sentinelle héritière de Mathlann",
+    "title": null,
+    "folder": "Peuples d'Ulthuan",
+    "trappings": [
+      {
+        "id": "chemise-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "id": "lance"
+      },
+      {
+        "id": "epee"
+      }
+    ],
+    "spells": [],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "savoir-vivre",
+        "spec": "soldats"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "loup-de-mer"
+      },
+      {
+        "id": "sens-de-l-orientation"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "nageur-endurant"
+      },
+      {
+        "id": "guerrier-ne"
+      },
+      {
+        "id": "combat-instinctif"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 65
+      },
+      {
+        "id": "escalade",
+        "value": 45
+      },
+      {
+        "id": "calme",
+        "value": 73
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 50
+      },
+      {
+        "id": "esquive",
+        "value": 65
+      },
+      {
+        "id": "resistance",
+        "value": 60
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant",
+        "value": 50
+      },
+      {
+        "id": "pari",
+        "value": 50
+      },
+      {
+        "id": "ragot",
+        "value": 50
+      },
+      {
+        "id": "guerison",
+        "value": 45
+      },
+      {
+        "id": "intuition",
+        "value": 70
+      },
+      {
+        "id": "langue",
+        "spec": "bataille",
+        "value": 55
+      },
+      {
+        "id": "langue",
+        "spec": "eltharin",
+        "value": 40
+      },
+      {
+        "id": "langue",
+        "spec": "reikspiel",
+        "value": 43
+      },
+      {
+        "id": "commandement",
+        "value": 45
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base",
+        "value": 75
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "armes-d-hast",
+        "value": 75
+      },
+      {
+        "id": "orientation",
+        "value": 68
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 50
+      },
+      {
+        "id": "perception",
+        "value": 73
+      },
+      {
+        "id": "ramer",
+        "value": 40
+      },
+      {
+        "id": "voile",
+        "spec": "navire-faucon",
+        "value": 60
+      },
+      {
+        "id": "natation",
+        "value": 40
+      }
+    ],
+    "optionals": [],
+    "traits": [
+      {
+        "id": "animosite",
+        "arg": "elfe-noir"
+      },
+      {
+        "id": "armure",
+        "value": 4
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "lance"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "epee"
+      }
+    ],
+    "appearance": {
+      "species": "haut-elfe"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "elfe",
+      "haut-elfe"
+    ],
+    "milieux": [
+      "mer",
+      "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "sea-wardens-of-cothique",
+        "page": 30,
+        "note": "SWC 03 l.380"
+      }
+    },
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 60,
+      "capacite-de-tir": 45,
+      "force": 30,
+      "endurance": 45,
+      "initiative": 65,
+      "agilite": 50,
+      "dexterite": 50,
+      "intelligence": 40,
+      "force-mentale": 55,
+      "sociabilite": 40,
+      "B": 16
+    },
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 30,
+      "note": "SWC 03 l.380"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mathlann",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "0fbdeb3c6479c9e1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "kraken",
+    "type": "creatures",
+    "label": "Kraken",
+    "title": null,
+    "folder": "Bestiaire d'Ulthuan",
+    "trappings": [],
+    "spells": [],
+    "talents": [],
+    "skills": [],
+    "optionals": [],
+    "char": {
+      "M": 6,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": null,
+      "force": 80,
+      "endurance": 75,
+      "initiative": 35,
+      "agilite": 55,
+      "dexterite": 35,
+      "intelligence": 10,
+      "force-mentale": 65,
+      "sociabilite": null,
+      "B": 224
+    },
+    "traits": [
+      {
+        "id": "a-sang-froid"
+      },
+      {
+        "id": "constricteur"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "redoutable",
+        "value": 3
+      },
+      {
+        "id": "affame"
+      },
+      {
+        "id": "creature-marine"
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      },
+      {
+        "id": "furtif"
+      },
+      {
+        "id": "tentacules",
+        "value": 9,
+        "count": 8
+      },
+      {
+        "id": "arme",
+        "value": 12,
+        "arg": "Bec",
+        "natural": true
+      }
+    ],
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 82,
+      "note": "SWC 06 l.45"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "kraken",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b4eea1ccf344ce7d"
+        }
+      ]
+    },
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Monstre du grand large, comme le Léviathan (ZI 13 l.354)."
+    },
+    "appearance": {
+      "species": "pieuvre-des-tourbieres"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres"
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "sea-wardens-of-cothique",
+        "page": 82,
+        "note": "SWC 06 l.41"
+      }
+    }
+  },
+  {
+    "id": "phenix-de-flamme",
+    "type": "creatures",
+    "label": "Phénix de flamme",
+    "title": null,
+    "folder": "Bestiaire d'Ulthuan",
+    "trappings": [],
+    "spells": [],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      }
+    ],
+    "skills": [],
+    "optionals": [],
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Oiseau géant des cimes, comme le Grand aigle."
+    },
+    "appearance": {
+      "species": "grand-aigle"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres"
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 70,
+      "capacite-de-tir": null,
+      "force": 54,
+      "endurance": 53,
+      "initiative": 55,
+      "agilite": 52,
+      "dexterite": null,
+      "intelligence": 40,
+      "force-mentale": 50,
+      "sociabilite": 25,
+      "B": 40
+    },
+    "traits": [
+      {
+        "id": "harmonise-a-la-magie"
+      },
+      {
+        "id": "morsure",
+        "value": 7,
+        "arg": "Bec"
+      },
+      {
+        "id": "vol",
+        "value": 100
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "renaissance-du-phenix"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "territorial"
+      },
+      {
+        "id": "vulnerable-au-froid"
+      },
+      {
+        "id": "sillage-de-feu"
+      },
+      {
+        "id": "porteur-sans-dressage"
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "arme",
+        "value": 9,
+        "arg": "Serres",
+        "natural": true
+      }
+    ],
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 83,
+      "note": "SWC 06 l.59"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flamespyre-phoenix",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "ecd9f8c10a1bf408"
+        }
+      ]
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "sea-wardens-of-cothique",
+        "page": 83,
+        "note": "SWC 06 l.55"
+      }
+    }
+  },
+  {
+    "id": "phenix-de-givre",
+    "type": "creatures",
+    "label": "Phénix de givre",
+    "title": null,
+    "folder": "Bestiaire d'Ulthuan",
+    "trappings": [],
+    "spells": [],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      }
+    ],
+    "skills": [],
+    "optionals": [],
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Oiseau géant des cimes, comme le Grand aigle."
+    },
+    "appearance": {
+      "species": "grand-aigle"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres"
+    ],
+    "milieux": [
+      "montagne"
+    ],
+    "char": {
+      "M": 2,
+      "capacite-de-combat": 75,
+      "capacite-de-tir": null,
+      "force": 60,
+      "endurance": 60,
+      "initiative": 40,
+      "agilite": 52,
+      "dexterite": null,
+      "intelligence": 40,
+      "force-mentale": 60,
+      "sociabilite": 25,
+      "B": 48
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 2,
+        "matiere": "peau"
+      },
+      {
+        "id": "harmonise-a-la-magie"
+      },
+      {
+        "id": "morsure",
+        "value": 8,
+        "arg": "Bec"
+      },
+      {
+        "id": "vol",
+        "value": 80
+      },
+      {
+        "id": "aura-de-gel"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "territorial"
+      },
+      {
+        "id": "vulnerable-a-la-chaleur"
+      },
+      {
+        "id": "porteur-sans-dressage"
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "arme",
+        "value": 10,
+        "arg": "Serres",
+        "natural": true
+      }
+    ],
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 84,
+      "note": "SWC 06 l.99"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "frostheart-phoenix",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "99b1e0779f48ddfa"
+        }
+      ]
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "sea-wardens-of-cothique",
+        "page": 84,
+        "note": "SWC 06 l.95"
+      }
+    }
+  },
+  {
+    "id": "coursier-noir",
+    "type": "creatures",
+    "label": "Coursier noir",
+    "title": null,
+    "folder": "Bestiaire de Naggaroth",
+    "trappings": [],
+    "spells": [],
+    "talents": [],
+    "skills": [],
+    "optionals": [
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-trait"
+      },
+      {
+        "id": "dresse-magie"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "dresse-guerre"
+      }
+    ],
+    "char": {
+      "M": 9,
+      "capacite-de-combat": 25,
+      "capacite-de-tir": null,
+      "force": 45,
+      "endurance": 35,
+      "initiative": 15,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": 10,
+      "force-mentale": 10,
+      "sociabilite": 10,
+      "B": 22
+    },
+    "traits": [
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "nerveux"
+      },
+      {
+        "id": "arme",
+        "value": 12,
+        "arg": "Sabots",
+        "natural": true,
+        "profilDArme": {
+          "qualites": [
+            {
+              "id": "assommante"
+            }
+          ]
+        }
+      }
+    ],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 45,
+      "note": "TOS 15 l.11"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-steeds",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ed0363d11198c1e6"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "cheval"
+    },
+    "grantGroups": [
+      "bete",
+      "animaux-domestiques"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
+    }
+  },
+  {
+    "id": "sang-froid",
+    "type": "creatures",
+    "label": "Sang-froid",
+    "title": null,
+    "folder": "Bestiaire lustrien",
+    "trappings": [],
+    "spells": [],
+    "talents": [],
+    "skills": [],
+    "optionals": [
+      {
+        "id": "arboricole"
+      },
+      {
+        "id": "belliqueux"
+      },
+      {
+        "id": "furtif"
+      },
+      {
+        "id": "stupide"
+      },
+      {
+        "id": "limicole"
+      },
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-garde"
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "dresse-guerre"
+      }
+    ],
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 42,
+      "capacite-de-tir": null,
+      "force": 42,
+      "endurance": 45,
+      "initiative": 25,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": 15,
+      "force-mentale": 35,
+      "sociabilite": null,
+      "B": 30
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 2,
+        "matiere": "peau"
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "a-sang-froid"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "morsure",
+        "value": 8
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "Griffes",
+        "natural": true
+      }
+    ],
+    "source": {
+      "book": "lustria",
+      "page": 174,
+      "note": "Lustria 74 l.21"
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Monstre à écailles redouté, comme la Vouivre (ZI 13 l.385)."
+    },
+    "appearance": {
+      "species": "carnosaure"
+    },
+    "grantGroups": [
+      "bete",
+      "predateur"
+    ],
+    "milieux": [
+      "jungle"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Bête de Lustrie, de la jungle (Lustria 82 l.7)."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "char": {
+          "M": 7,
+          "capacite-de-combat": 45,
+          "capacite-de-tir": null,
+          "force": 45,
+          "endurance": 45,
+          "initiative": 25,
+          "agilite": 30,
+          "dexterite": null,
+          "intelligence": 15,
+          "force-mentale": 35,
+          "sociabilite": null,
+          "B": 30
+        },
+        "traits": [
+          {
+            "id": "armure",
+            "value": 2,
+            "matiere": "peau"
+          },
+          {
+            "id": "bestial"
+          },
+          {
+            "id": "a-sang-froid"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "taille",
+            "arg": "grande"
+          },
+          {
+            "id": "morsure",
+            "value": 7
+          },
+          {
+            "id": "arme",
+            "value": 12,
+            "arg": "Griffes",
+            "natural": true
+          }
+        ],
+        "optionals": [
+          {
+            "id": "stupide"
+          },
+          {
+            "id": "dresse-dompte"
+          },
+          {
+            "id": "dresse-monture"
+          },
+          {
+            "id": "dresse-guerre"
+          }
+        ],
+        "source": {
+          "book": "temple-of-spite",
+          "page": 46,
+          "note": "TOS 15 l.101"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "15",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cold-ones",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "0886733d7db7c70e"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "drake-infernal",
+    "type": "creatures",
+    "label": "Drake infernal",
+    "title": null,
+    "folder": "Bestiaire de Naggaroth",
+    "trappings": [],
+    "spells": [],
+    "talents": [],
+    "skills": [],
+    "optionals": [
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-monture"
+      }
+    ],
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.342)."
+    },
+    "appearance": {
+      "species": "dragon"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres",
+      "predateur"
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 55,
+      "capacite-de-tir": null,
+      "force": 65,
+      "endurance": 65,
+      "initiative": 60,
+      "agilite": 35,
+      "dexterite": 10,
+      "intelligence": 45,
+      "force-mentale": 45,
+      "sociabilite": 10,
+      "B": 80
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 3,
+        "matiere": "peau"
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "frenesie"
+      },
+      {
+        "id": "creature-marine"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      },
+      {
+        "id": "attaque-caudale",
+        "value": 8
+      },
+      {
+        "id": "morsure",
+        "value": 9
+      },
+      {
+        "id": "arme",
+        "value": 16,
+        "arg": "Griffes",
+        "natural": true
+      }
+    ],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 49,
+      "note": "TOS 15 l.311"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "helldrakes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2949ce976ff288f4"
+        }
+      ]
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "temple-of-spite",
+        "page": 49,
+        "note": "TOS 15 l.307"
+      }
+    }
+  },
+  {
+    "id": "jeune-drake-infernal",
+    "type": "creatures",
+    "label": "Jeune drake infernal",
+    "title": null,
+    "folder": "Bestiaire de Naggaroth",
+    "trappings": [],
+    "spells": [],
+    "talents": [],
+    "skills": [],
+    "optionals": [
+      {
+        "id": "dresse-dompte"
+      },
+      {
+        "id": "dresse-monture"
+      }
+    ],
+    "appearance": {
+      "species": "dragon"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres",
+      "predateur"
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 50,
+      "capacite-de-tir": null,
+      "force": 55,
+      "endurance": 55,
+      "initiative": 60,
+      "agilite": 35,
+      "dexterite": 10,
+      "intelligence": 35,
+      "force-mentale": 40,
+      "sociabilite": 10,
+      "B": 38
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 2,
+        "matiere": "peau"
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "creature-marine"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "attaque-caudale",
+        "value": 8
+      },
+      {
+        "id": "morsure",
+        "value": 9
+      },
+      {
+        "id": "arme",
+        "value": 15,
+        "arg": "Griffes",
+        "natural": true
+      }
+    ],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 49,
+      "note": "TOS 15 l.347"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "helldrakes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2949ce976ff288f4"
+        }
+      ]
+    },
+    "genre": {
+      "id": "drake-infernal"
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "temple-of-spite",
+        "page": 49,
+        "note": "TOS 15 l.307"
+      }
+    }
+  },
+  {
+    "id": "dragon-des-mers",
+    "type": "creatures",
+    "label": "Dragon des mers",
+    "title": null,
+    "folder": "Bestiaire de Naggaroth",
+    "trappings": [],
+    "spells": [],
+    "talents": [],
+    "skills": [],
+    "optionals": [
+      {
+        "id": "dresse-monture"
+      }
+    ],
+    "harvest": {
+      "rarity": "exotique",
+      "maison": "Dragon ou parent des dragons, comme le Dragon de la forêt (ZI 13 l.342)."
+    },
+    "appearance": {
+      "species": "dragon"
+    },
+    "grantGroups": [
+      "bete",
+      "monstres",
+      "predateur"
+    ],
+    "milieux": [
+      "mer"
+    ],
+    "char": {
+      "M": 10,
+      "capacite-de-combat": 70,
+      "capacite-de-tir": 60,
+      "force": 70,
+      "endurance": 80,
+      "initiative": 60,
+      "agilite": 25,
+      "dexterite": 10,
+      "intelligence": 55,
+      "force-mentale": 60,
+      "sociabilite": 25,
+      "B": 168
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 3,
+        "matiere": "peau"
+      },
+      {
+        "id": "creature-marine"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "taille",
+        "arg": "monstrueuse"
+      },
+      {
+        "id": "attaque-caudale",
+        "value": 9
+      },
+      {
+        "id": "morsure",
+        "value": 10
+      },
+      {
+        "id": "souffle",
+        "value": 10,
+        "arg": "feu",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 50,
+          "note": "TOS 15 l.391"
+        },
+        "maison": "Le profil laisse le Type au choix ; Feu retenu, à l’Indice BF + 3 du Type (CRB 115 l.41-50)."
+      },
+      {
+        "id": "arme",
+        "value": 25,
+        "arg": "Griffes",
+        "natural": true
+      }
+    ],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 50,
+      "note": "TOS 15 l.391"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sea-dragons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "04ddd127aac54d8c"
+        }
+      ]
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "temple-of-spite",
+        "page": 50,
+        "note": "TOS 15 l.387"
+      }
+    }
   }
 ]

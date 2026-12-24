@@ -131,6 +131,7 @@ import {
   isUnarmed,
   type TrappingResolver,
 } from './items';
+import { qualityInstance } from '../data/schemas/catalogue/objets';
 import { incomingAttackLines, incomingDamageNullified, skillDRBonus, offTerrainTestDR } from './ops';
 import { isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
 import {
@@ -1454,6 +1455,7 @@ export function freeAttackWeapon(gratuite: CreatureAttack): Weapon {
     label: def.label, attackKind: def.kind, natural: true, ...(def.subType ? { subType: def.subType.id } : {}),
     damage: def.damage ? { ...def.damage } : { plusBF: false, flat: gratuite.bonus, ...(gratuite.bfInclus ? { bfInclus: true as const } : {}) },
     uid: `gratuite-${gratuite.cle}`, // #2907
+    ...(gratuite.qualites ? { qualities: gratuite.qualites.map(qualityInstance) } : {}),
   });
   return def.confere?.length ? { ...w, traitsConferes: def.confere } : w; // ZI 03 l.77
 }
