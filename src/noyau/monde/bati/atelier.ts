@@ -23,8 +23,8 @@ export interface FaceDeBati {
   uv: UvDeBati[];
 }
 
-/** L'usure d'une façade ou d'un toit, de 0 à 1, sous l'égout `h` (m). */
-export interface UsureDuBati { suie: number; mousse: number; h: number }
+/** L'usure d'une façade ou d'un toit, de 0 à 1, de son pied (zéro à défaut) à l'égout, `h` mètres plus haut. */
+export interface UsureDuBati { suie: number; mousse: number; h: number; pied?: number }
 
 /** Une pièce : son origine (emprise, côté ou aucun, rôle), la primitive qui l'a émise, sa forme, la tranche de 56 m de
  *  sa `base` et ses faces ; `versant`, une pièce du toit sous laquelle la masse de l'emprise s'étend (`massesDe`). */
@@ -249,7 +249,7 @@ export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: n
         couleurs[j + 2] = b;
         if (usures && usure) {
           // la suie s'épaissit du pied à l'égout
-          usures[k] = Math.round(255 * usure.suie * (0.3 + 0.7 * Math.min(1, Math.max(0, y / usure.h))));
+          usures[k] = Math.round(255 * usure.suie * (0.3 + 0.7 * Math.min(1, Math.max(0, (y - (usure.pied ?? 0)) / usure.h))));
           usures[k + 1] = Math.round(255 * usure.mousse);
         }
         uv[k] = auSol ? x - origine.x : f.uv[i][0];
@@ -260,6 +260,36 @@ export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: n
     }
     const idx = Uint32Array.from(indices);
     return { tranche, mat, positions, normales: normales(positions, idx), couleurs, uv, ...(usures && { usures }), indices: idx };
+  });
+}
+
+/** Les `lots`, ceux d'une même tranche et d'une même matière réunis. */
+export function fondreLesLots(lots: readonly LotDeBati[]): LotDeBati[] {
+  const memes = new Map<string, LotDeBati[]>();
+  for (const l of lots) {
+    const cle = `${l.tranche}|${l.mat}`, groupe = memes.get(cle);
+    if (groupe) groupe.push(l);
+    else memes.set(cle, [l]);
+  }
+  return Array.from(memes.values(), (groupe) => {
+    if (groupe.length === 1) return groupe[0];
+    const sommets = groupe.reduce((n, l) => n + l.positions.length / 3, 0);
+    const suite = (champ: 'positions' | 'normales' | 'couleurs' | 'uv', parSommet: number) => {
+      const reunis = new Float32Array(sommets * parSommet);
+      let n = 0;
+      for (const l of groupe) { reunis.set(l[champ], n); n += l[champ].length; }
+      return reunis;
+    };
+    const usures = groupe.some((l) => l.usures) ? new Uint8Array(sommets * 2) : undefined;
+    const indices = new Uint32Array(groupe.reduce((n, l) => n + l.indices.length, 0));
+    let n = 0, k = 0;
+    for (const l of groupe) {
+      if (l.usures) usures!.set(l.usures, n * 2);
+      for (const i of l.indices) indices[k++] = n + i;
+      n += l.positions.length / 3;
+    }
+    const { tranche, mat } = groupe[0];
+    return { tranche, mat, positions: suite('positions', 3), normales: suite('normales', 3), couleurs: suite('couleurs', 3), uv: suite('uv', 2), ...(usures && { usures }), indices };
   });
 }
 

@@ -8,7 +8,7 @@ import { fromBrass, toBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import type { Catalogue } from '../data/schemas/_catalogue.generated';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, jetSansEffet } from './cascade.testkit';
 import { avecLaPosition } from './compagnies';
 import type { CleDEtablissement } from './designations';
@@ -25,11 +25,12 @@ export const CO = 240;
  *  poursuite, tout autre dé. */
 export interface DesDeLaMine { evenement?: number; dr?: number; poursuite?: number; de?: number }
 
-/** La partie d'un héros à `lieu` dans le monde `worldMap`, sa Perception assez haute pour un filon sûr. */
+/** La partie d'un héros à `lieu` dans le monde `worldMap`, sa Perception assez haute pour un filon sûr, le MJ à la table. */
 export function mineDuMonde(worldMap: WorldMap | undefined, catalogue: Catalogue, lieu: string) {
   const heros = withBourseMoney(combattantDeTest({ id: MINEUR, label: MINEUR, kind: 'heros', characteristics: { initiative: 95 } as never }), fromBrass(400 * CO), idsDeTest);
   const banc: Banc = ouvrirLeBanc({ catalogue, graine: 3, desFixes: true, etat: { gameTime: 0, lastUpkeepDay: 0, party: [heros] } });
   banc.setState((s) => ({ worldMap: worldMap ?? null, ...avecLaPosition(s, { lieu: lieu as never }) }));
+  mettreLeMJ(banc);
   const service = () => banc.getState().worldMap!.places.find((p) => p.id === lieu)!.services?.find((x) => x.id === MINE);
   /** Joue les étapes ouvertes, l'Événement de la mine sur `evenement`, tout Test seul au DR `dr`, tout autre dé sur `de` ;
    *  rend les adversaires de la poursuite traversée. */
@@ -52,6 +53,8 @@ export function mineDuMonde(worldMap: WorldMap | undefined, catalogue: Catalogue
     service, interlude,
     clore: () => { clore(banc); },
     etat: banc.getState,
+    /** Le MJ quitte la table (`mettreLeMJ`). */
+    sansMJ: () => { mettreLeMJ(banc, false); },
     bourse: () => toBrass(bourseOf(banc.getState().party[0])),
     marques: () => Object.fromEntries((service()?.marques ?? []).map((m) => [m.id, m.compte ?? 1])),
     /** Les semaines passées, l'entretien joué. */

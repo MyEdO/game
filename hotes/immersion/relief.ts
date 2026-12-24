@@ -1,0 +1,151 @@
+/** Le sol plat d'une scène levé sur ses courbes de niveau (`altitudeDeLaScene`). MyEdO/game#7264 */
+import { BufferAttribute, BufferGeometry, DataTexture, DataUtils, HalfFloatType, LinearFilter, RedFormat, ShapeUtils, Vector2, Vector4 } from 'three';
+import { aireOrientee, coupeSelonLEcart, resteSansConvexes, type SommetAAttributs } from '../../src/geometry/contour';
+import { boiteDe, indexDeBoites } from '../../src/geometry/indexDeBoites';
+import type { AltitudeDeLaScene } from '../../src/noyau/index';
+
+/** Le côté (m) d'une cellule d'index. */
+const CELLULE_M = 8;
+
+type Polygone = readonly SommetAAttributs[];
+/** L'altitude (m) et la normale du sol en un point. */
+type Pose = readonly [altitude: number, nx: number, ny: number, nz: number];
+const PLAT: Pose = [0, 0, 1, 0];
+/** L'altitude (m) du sol au nœud `i`, `j` de la scène, en mètres. */
+type Hauteur = (i: number, j: number) => number;
+
+const part = (p: Polygone, ecart: (s: SommetAAttributs) => number): readonly [Polygone, Polygone] => {
+  const [garde, reste] = coupeSelonLEcart(p, p.map(ecart));
+  return [garde, reste];
+};
+const etendue = (p: Polygone, axe: 0 | 1) => {
+  const v = p.map((s) => s[axe]);
+  return [Math.min(...v), Math.max(...v)] as const;
+};
+/** Le polygone CONVEXE `p` en tranches d'un mètre le long de `axe`, chacune avec son rang. */
+function* tranches(p: Polygone, axe: 0 | 1): Generator<readonly [rang: number, tranche: Polygone]> {
+  const [debut, fin] = etendue(p, axe);
+  let reste = p;
+  for (let i = Math.floor(debut); i < fin && reste.length > 2; i++) {
+    const [suite, tranche] = part(reste, (s) => s[axe] - i - 1);
+    if (tranche.length > 2) yield [i, tranche];
+    reste = suite;
+  }
+}
+
+/** Le relief d'une scène d'origine `origine` : son altitude relevée au mètre, qui lève les sols (`epouser`) et que lisent
+ *  les matières (`carte`, au `cadre` ouest, nord, largeur, profondeur du relevé). */
+export function reliefDuSol(altitude: AltitudeDeLaScene, origine: { x: number; z: number }) {
+  const { etendue } = altitude;
+  const i0 = Math.floor(etendue.x0 - origine.x) - 1, j0 = Math.floor(etendue.y0 - origine.z) - 1;
+  const colonnes = Math.ceil(etendue.x1 - origine.x) + 2 - i0, rangs = Math.ceil(etendue.y1 - origine.z) + 2 - j0;
+  const hauteurs = Float32Array.from({ length: colonnes * rangs }, (_, k) => altitude.rue(i0 + k % colonnes + origine.x, j0 + Math.floor(k / colonnes) + origine.z));
+  const hauteur: Hauteur = (i, j) => (i < i0 || j < j0 || i >= i0 + colonnes || j >= j0 + rangs ? 0 : hauteurs[(j - j0) * colonnes + i - i0]);
+  const carte = new DataTexture(Uint16Array.from(hauteurs, DataUtils.toHalfFloat), colonnes, rangs, RedFormat, HalfFloatType);
+  carte.minFilter = carte.magFilter = LinearFilter;
+  carte.needsUpdate = true;
+  return {
+    epouser: (geometrie: BufferGeometry) => epouserLeRelief(geometrie, altitude, origine, hauteur),
+    // Un texel se lit en son milieu : le nœud `i0` est au milieu du premier.
+    carte, cadre: new Vector4(i0 + origine.x - 0.5, j0 + origine.z - 0.5, colonnes, rangs),
+  };
+}
+
+/** Les triangles à plat de `geometrie` refendus en mailles d'un mètre et levés à l'altitude du sol, au niveau d'une maison
+ *  sous elle ; un triangle debout se lève par ses sommets. */
+function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene, origine: { x: number; z: number }, hauteur: Hauteur): BufferGeometry {
+  const source = geometrie.index ? geometrie.toNonIndexed() : geometrie;
+  const position = source.getAttribute('position'), normale = source.getAttribute('normal');
+  const noms = Object.keys(source.attributes).filter((n) => n !== 'position' && n !== 'normal');
+  const { x0, y0, x1, y1 } = altitude.etendue, levee = { x0: x0 - origine.x, y0: y0 - origine.z, x1: x1 - origine.x, y1: y1 - origine.z };
+  const noeuds = new Map<number, Pose>();
+  const noeud = (i: number, j: number) => {
+    const cle = i * 65536 + j;
+    let n = noeuds.get(cle);
+    if (!n) {
+      const x = hauteur(i - 1, j) - hauteur(i + 1, j), z = hauteur(i, j - 1) - hauteur(i, j + 1), l = Math.hypot(x, 2, z);
+      noeuds.set(cle, n = [hauteur(i, j), x / l, 2 / l, z / l]);
+    }
+    return n;
+  };
+  const maisons = altitude.maisons.flatMap((m) => {
+    const contour = m.contour.map((p) => ({ x: p.x - origine.x, y: p.y - origine.z }));
+    return ShapeUtils.triangulateShape(contour.map((p) => new Vector2(p.x, p.y)), []).map((t) => {
+      const convexe = t.map((k) => contour[k]);
+      return { convexe: aireOrientee(convexe) < 0 ? convexe.reverse() : convexe, altitude: m.altitude };
+    });
+  });
+  const autour = indexDeBoites(maisons.map((m) => [boiteDe(m.convexe), m] as const), CELLULE_M);
+
+  const positions: number[] = [], normales: number[] = [], attributs = noms.map((): number[] => []);
+  const tailles = noms.map((nom) => source.getAttribute(nom).itemSize);
+  const emettre = (p: Polygone, y: number, pose: (s: SommetAAttributs) => Pose) => {
+    for (let k = 2; k < p.length; k++) for (const s of [p[0], p[k - 1], p[k]]) {
+      const [h, nx, ny, nz] = pose(s);
+      positions.push(s[0], y + h, s[1]);
+      normales.push(nx, ny, nz);
+      let rang = 2;
+      for (let i = 0; i < noms.length; i++) for (let c = 0; c < tailles[i]; c++) attributs[i].push(s[rang++]);
+    }
+  };
+  /** La moitié `p` d'une maille, sur le plan de ses trois nœuds : `coin`, puis le nœud au bout de l'axe `axe`, puis l'opposé. */
+  const poser = (p: Polygone, y: number, i: number, j: number, axe: 0 | 1) => {
+    const a = noeud(i, j), b = axe ? noeud(i, j + 1) : noeud(i + 1, j), c = noeud(i + 1, j + 1);
+    const pose = (s: SommetAAttributs): Pose => {
+      const u = axe ? s[1] - j : s[0] - i, v = axe ? s[0] - i : s[1] - j;
+      return [0, 1, 2, 3].map((k) => a[k] + u * (b[k] - a[k]) + v * (c[k] - b[k])) as unknown as Pose;
+    };
+    const dessus: typeof maisons = [], [x0, x1] = etendue(p, 0), [z0, z1] = etendue(p, 1);
+    autour({ x: x0, y: z0 }, { x: x1, y: z1 }, (m) => { dessus.push(m); return false; });
+    if (!dessus.length) return emettre(p, y, pose);
+    for (const reste of resteSansConvexes(p, dessus.map((m) => m.convexe))) emettre(reste, y, pose);
+    for (const { convexe, altitude: h } of dessus) {
+      let dedans = p;
+      for (let k = 0; k < 3 && dedans.length > 2; k++) {
+        const u = convexe[k], v = convexe[(k + 1) % 3];
+        [dedans] = part(dedans, (s) => (v.x - u.x) * (s[1] - u.y) - (v.y - u.y) * (s[0] - u.x));
+      }
+      emettre(dedans, y, () => [h, 0, 1, 0]);
+    }
+  };
+
+  const groupes: { start: number; count: number; materialIndex?: number }[] = [];
+  const sommet = (i: number) => [position.getX(i), position.getZ(i), ...noms.flatMap((nom) => {
+    const a = source.getAttribute(nom);
+    return Array.from({ length: a.itemSize }, (_, k) => a.getComponent(i, k));
+  })];
+  for (const { start, count, materialIndex } of source.groups.length ? source.groups : [{ start: 0, count: position.count, materialIndex: 0 }]) {
+    const debut = positions.length / 3;
+    for (let i = start; i < start + count; i += 3) {
+      const triangle = [0, 1, 2].map((k) => sommet(i + k)), ys = [0, 1, 2].map((k) => position.getY(i + k));
+      const [x0, x1] = etendue(triangle, 0), [z0, z1] = etendue(triangle, 1);
+      if (x1 <= levee.x0 || x0 >= levee.x1 || z1 <= levee.y0 || z0 >= levee.y1 || ys.some((y) => y !== ys[0])) {
+        let k = 0;
+        emettre(triangle, 0, (s) => {
+          const sien = k++;
+          return [ys[sien] + altitude.a(s[0] + origine.x, s[1] + origine.z), normale.getX(i + sien), normale.getY(i + sien), normale.getZ(i + sien)];
+        });
+        continue;
+      }
+      let dedans: Polygone = triangle;
+      for (const ecart of [(s: SommetAAttributs) => s[0] - levee.x0, (s: SommetAAttributs) => levee.x1 - s[0], (s: SommetAAttributs) => s[1] - levee.y0, (s: SommetAAttributs) => levee.y1 - s[1]]) {
+        const [garde, dehors] = part(dedans, ecart);
+        emettre(dehors, ys[0], () => PLAT);
+        dedans = garde;
+      }
+      if (dedans.length < 3) continue;
+      for (const [u, colonne] of tranches(dedans, 0)) for (const [v, maille] of tranches(colonne, 1)) {
+        const [sous, sur] = part(maille, (s) => s[0] - u - (s[1] - v));
+        if (sous.length > 2) poser(sous, ys[0], u, v, 0);
+        if (sur.length > 2) poser(sur, ys[0], u, v, 1);
+      }
+    }
+    groupes.push({ start: debut, count: positions.length / 3 - debut, materialIndex });
+  }
+  const leve = new BufferGeometry();
+  leve.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  leve.setAttribute('normal', new BufferAttribute(new Float32Array(normales), 3));
+  noms.forEach((nom, i) => leve.setAttribute(nom, new BufferAttribute(new Float32Array(attributs[i]), tailles[i])));
+  for (const g of source.groups.length ? groupes : []) leve.addGroup(g.start, g.count, g.materialIndex);
+  return leve;
+}

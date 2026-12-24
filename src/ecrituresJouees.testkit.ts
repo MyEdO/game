@@ -424,7 +424,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   let s = sceneNeuve();
   out.push(...ecrituresDesOutilsDeScene(s, { presser, cliquer, poserUnNavire }));
   identifierChaque(jouerLInspecteur(s, out), out);
-  identifierChaque(jouerLInspecteur(s, out, ['valeur/quais/ajouter', 'valeur/pontons/ajouter']), out);
+  identifierChaque(jouerLInspecteur(s, out, ['valeur/quais/ajouter', 'valeur/pontons/ajouter', 'valeur/courbesDeNiveau/ajouter']), out);
   const avecBatiment = ['valeur/emprises/ajouter', 'valeur/batiments/ajouter'].reduce((x, id) => presser(x, premierBouton(x, id)), s);
   jouerLInspecteur(avecBatiment, out, ['valeur/batiments']);
   const meuble = ['locaux', 'pieces', 'passages'].reduce((x, liste) => presser(x, premierBouton(x, `valeur/batiments/0/${liste}/ajouter`)), avecBatiment);

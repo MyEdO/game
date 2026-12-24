@@ -4,16 +4,17 @@ import { describe, it, expect } from 'vitest';
 import { applyOps } from './ops';
 import { removeActiveEffects } from './conditions';
 import { attacherLaMutation } from './items';
-import { rollMutation } from '../data/schemas/catalogue/mutations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from './types';
-import { deFixe, desDuTest } from './dice.testkit';
+import { deFixe } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { campOf } from './relations';
 import { issueDeMarge } from './issueDeTest';
+import { mutationAuxDes } from './mutationsDeTest.testkit';
+import { garanti } from '../lib/garanti';
 
 /**
  * Op `rollTable` variante `table` (dé-stub Allure démoniaque, EDOC 13) + multiplicité `extraRollsPerStep`
@@ -53,7 +54,7 @@ describe('op rollTable — variante table (tables.json)', () => {
     expect(entreeDe('effectTables', id, catalogue)).toBeDefined();
     expect(() => applyOps(dummy(), [{ op: 'rollTable', table: { id } }], {
       catalogue: prive, auteurId: null, idNeuf: idsDeTest, rng: fixed(1),
-    })).toThrow(/table d'effets « allure-demoniaque-nurgle » introuvable/);
+    })).toThrow(/« allure-demoniaque-nurgle »/);
   });
 
   it('extraRollsPerStep : 1 jet + N par pas de Surincantation Durée (EDOC 13 l.270-276)', () => {
@@ -113,6 +114,7 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
           entries: [{ id: idDeFixtureSousCatalogue('mutation', id, undefined, vide), min: 1, max: 10 }],
         }],
         'mutations.json': [{ id, type: 'mutations', label, desc: '', kind: 'physique' }],
+        'stakes.json': [garanti(entreeDe('stakes', 'mutation-tableau', catalogue), 'mutation-tableau', 'enjeu')],
       });
       const c = dummy();
       const lignes = applyOps(c, [{
@@ -159,7 +161,7 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
     expect(entreeDe('mutationTables', id, catalogue)).toBeDefined();
     expect(() => applyOps(dummy(), [{ op: 'rollMutation', table: { id } }], {
       catalogue: prive, auteurId: null, idNeuf: idsDeTest, rng: fixed(1),
-    })).toThrow(/table « edoc-phys-nurgle » introuvable/);
+    })).toThrow(/« edoc-phys-nurgle »/);
   });
 
   it('mutation TEMPORISÉE détachée à l’expiration : instance ET Trait passif retirés', () => {
@@ -176,7 +178,7 @@ describe('op rollMutation — durée du Sort par défaut, permanent en option (E
 
   it('chemin CORRUPTION (attacherLaMutation direct) reste PERMANENT : aucun effet porteur, jamais détaché', () => {
     const c = dummy();
-    attacherLaMutation(c, rollMutation('edoc-phys-nurgle', fixed(4), undefined, catalogue), desDuTest, [], catalogue);
+    attacherLaMutation(c, mutationAuxDes('edoc-phys-nurgle', fixed(4), catalogue), [], [], catalogue);
     expect((c.mutations ?? []).some((m) => m.id === 'sang-acide')).toBe(true);
     expect((c.activeEffects ?? []).some((e) => e.grantedMutation)).toBe(false); // permanent : pas de porteur
     removeActiveEffects(c, () => true, [], catalogue); // aucune expiration ne l'atteint

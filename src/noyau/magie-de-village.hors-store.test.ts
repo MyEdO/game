@@ -7,7 +7,7 @@ import type { Flow } from '../engine/flowCore';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { dawnMinute, MINUTES_PER_DAY } from '../engine/clock';
 import { stacks } from '../engine/conditions';
-import { deDeLaPartie, desDuTest, desEnSuite } from '../engine/dice.testkit';
+import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { dissipateSpell } from '../engine/dispel';
 import { markAttacked } from '../engine/engagement';
 import type { CastResult } from '../engine/magic';
@@ -98,7 +98,7 @@ it('detourneDuLanceur : la nouvelle cible tombée, le lanceur redevient visable,
 
 describe('invoquer dans un cercle (RM 48 l.435)', () => {
   const invoquer = (): Combatant => {
-    applySummon(banc.getState, banc.setState, lu('lanceur'), { creature: { id: 'loup' as never }, count: 1, camp: 'neutre', cercle: CERCLE }, { rng: desDuTest });
+    applySummon(banc.getState, banc.setState, lu('lanceur'), { creature: { id: 'loup' as never }, count: 1, camp: 'neutre', cercle: CERCLE }, {});
     return garanti(banc.getState().battle!.combatants.find((c) => c.summon), 'invoquee', 'combattant');
   };
   const passer = (round: number) => { purgeExpiredSummons(banc.getState, banc.setState, banc.getState().battle!, round); return banc.getState().battle!.combatants.some((c) => c.summon); };

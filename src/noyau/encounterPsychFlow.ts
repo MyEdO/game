@@ -48,7 +48,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { applyOps } from '../engine/ops';
+import { appliquerLesOps } from '../engine/ops';
 import { eviterLePremier } from '../engine/premierEvite';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import type { EchecSansJet, JetPose } from '../engine/tests';
@@ -58,7 +58,6 @@ import { porteurParId } from './monde/combatants';
 import { subirLaTerreur } from './cibleAcquise';
 import { touchActors } from './combatOrParty';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { battleRng } from './battleRng';
 import { type Applique } from '../engine/faits';
 
 /** Les fiches des PNJ « personnage » présents dans la scène (`ficheDuPnjDeScene` : groups/causesPeur/Terreur/size).
@@ -201,7 +200,7 @@ export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', 
  *  résolveurs de combat et de rencontre. LDB 21 l.9 */
 export function appliquerLaBrancheDePsychologie(get: Get, hero: Combatant, stake: PsychStake, outcome: Parameters<typeof psychBranchOps>[1], issue: IssueDeTest | undefined, sourceName: PlayerText): Applique {
   const { catalogue, forgerUnId } = get();
-  return applyOps(hero, psychBranchOps(stake, outcome, catalogue), { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, issue, source: { kind: 'psychologie', id: stake.kind }, label: sourceName, catalogue });
+  return appliquerLesOps(hero, psychBranchOps(stake, outcome, catalogue), { idNeuf: forgerUnId, auteurId: null, issue, source: { kind: 'psychologie', id: stake.kind }, label: sourceName, catalogue });
 }
 
 /** Le Test de Psychologie `stake` que `hero` réussit sans le jouer, premier de sa période (`eviterLePremier`), et ce que la

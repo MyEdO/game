@@ -8,7 +8,6 @@ import type { Get, Set as SetFn } from '../noyau/flowTypes';
 import { emptyScene, type Scene } from '../noyau/monde/scene';
 import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { atteignables, cheminsVersLeCatalogue } from './partage.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { spellOps } from '../engine/flowCore';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -105,7 +104,7 @@ describe('applySummon', () => {
   it('Réanimation : invoque BFM + DR créatures alliées, placées et insérées dans l’ordre', () => {
     const c = caster(); // BFM = 4
     const h = harness(battle([c]));
-    const lines = applySummon(h.get, h.set, c, { creature: { id: zombie }, count: { bonusOf: 'force-mentale' }, countPerSL: { every: 1, amount: 1 }, camp: 'lanceur', despawnIfCasterDown: true }, { rng: desDuTest, issue: issueDeMarge(2), rounds: null, label: 'Réanimation', spellId: idSort });
+    const lines = applySummon(h.get, h.set, c, { creature: { id: zombie }, count: { bonusOf: 'force-mentale' }, countPerSL: { every: 1, amount: 1 }, camp: 'lanceur', despawnIfCasterDown: true }, { issue: issueDeMarge(2), rounds: null, label: 'Réanimation', spellId: idSort });
     const summons = h.state().battle.combatants.filter((x) => x.summon);
     expect(summons.length).toBe(4 + 2); // BFM(4) + DR(2)
     expect(summons.every((s) => s.kind === 'heros')).toBe(true); // camp du lanceur héros
@@ -122,7 +121,7 @@ describe('applySummon', () => {
     const c = caster();
     const h = harness(battle([c]));
     const horsRencontre: Get = () => ({ ...h.get(), battle: null });
-    expect(applySummon(horsRencontre, h.set, c, { creature: { id: zombie }, count: 2 }, { rng: desDuTest }))
+    expect(applySummon(horsRencontre, h.set, c, { creature: { id: zombie }, count: 2 }, {}))
       .toEqual([{ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'invocationHorsRencontre' } }]);
     expect(h.state().battle.combatants).toEqual([c]);
   });
@@ -130,14 +129,14 @@ describe('applySummon', () => {
   it('un nombre tombé à zéro n’amène personne, et le dit', () => {
     const c = caster();
     const h = harness(battle([c]));
-    const lines = applySummon(h.get, h.set, c, { creature: { id: zombie }, count: -2, camp: 'lanceur' }, { rng: desDuTest, rounds: 3, label: 'Renforts' });
+    const lines = applySummon(h.get, h.set, c, { creature: { id: zombie }, count: -2, camp: 'lanceur' }, { rounds: 3, label: 'Renforts' });
     expect([h.state().battle.combatants.length, lines]).toEqual([1, [{ sorte: 'sansObjet', nom: expect.any(String), raison: { motif: 'invocationSansRenfort', invoque: expect.any(String) } }]]);
   });
 
   it('summon hostile : camp opposé au lanceur', () => {
     const c = caster();
     const h = harness(battle([c]));
-    applySummon(h.get, h.set, c, { creature: { id: demon }, count: 1, camp: 'adverse' }, { rng: desDuTest, rounds: 3, label: 'Déchirer l’Aethyr' });
+    applySummon(h.get, h.set, c, { creature: { id: demon }, count: 1, camp: 'adverse' }, { rounds: 3, label: 'Déchirer l’Aethyr' });
     const s = h.state().battle.combatants.find((x) => x.summon);
     expect(s?.kind).toBe('ennemi'); // hostile à un lanceur héros
   });
@@ -148,13 +147,13 @@ describe('applySummon', () => {
   it('opts.spellId → marque summon.spellId (Unicité) ; sans → undefined', () => {
     const c1 = caster();
     const h1 = harness(battle([c1]));
-    applySummon(h1.get, h1.set, c1, { creature: { id: loup }, count: 1, camp: 'lanceur' }, { rng: desDuTest, rounds: 2, label: 'Hurlement du loup', spellId: 'hurlement-du-loup' });
+    applySummon(h1.get, h1.set, c1, { creature: { id: loup }, count: 1, camp: 'lanceur' }, { rounds: 2, label: 'Hurlement du loup', spellId: 'hurlement-du-loup' });
     const withId = h1.state().battle.combatants.find((x) => x.summon);
     expect(withId?.summon?.spellId).toBe('hurlement-du-loup');
 
     const c2 = caster();
     const h2 = harness(battle([c2]));
-    applySummon(h2.get, h2.set, c2, { creature: { id: loup }, count: 1, camp: 'lanceur' }, { rng: desDuTest, rounds: 2, label: 'Hurlement du loup' });
+    applySummon(h2.get, h2.set, c2, { creature: { id: loup }, count: 1, camp: 'lanceur' }, { rounds: 2, label: 'Hurlement du loup' });
     const noId = h2.state().battle.combatants.find((x) => x.summon);
     expect(noId?.summon).toMatchObject({ byId: c2.id });
     expect(noId?.summon?.spellId).toBeUndefined();
@@ -166,7 +165,7 @@ describe('applySummon', () => {
       { z: 0, tiles: Array<string>(196).fill(sol) },
       { z: 1, tiles: Array<string>(196).fill(passage) },
     ] });
-    applySummon(h.get, h.set, c, { creature: { id: loup }, count: 1, camp: 'lanceur' }, { rng: desDuTest, rounds: 2, label: 'Hurlement du loup' });
+    applySummon(h.get, h.set, c, { creature: { id: loup }, count: 1, camp: 'lanceur' }, { rounds: 2, label: 'Hurlement du loup' });
     const s = h.state().battle.combatants.find((x) => x.summon);
     expect(s?.pos?.z).toBe(1);
   });
@@ -176,7 +175,7 @@ describe('purgeExpiredSummons', () => {
   it('dissipe à l’expiration de durée (round ≥ expiresAtRound)', () => {
     const c = caster();
     const h = harness(battle([c]));
-    applySummon(h.get, h.set, c, { creature: { id: loup }, count: 1, camp: 'lanceur' }, { rng: desDuTest, rounds: 2, label: 'Hurlement du loup' }); // expiresAtRound = 1 + 2 = 3
+    applySummon(h.get, h.set, c, { creature: { id: loup }, count: 1, camp: 'lanceur' }, { rounds: 2, label: 'Hurlement du loup' }); // expiresAtRound = 1 + 2 = 3
     const b = h.state().battle;
     expect(purgeExpiredSummons(h.get, h.set, b, 2)).toHaveLength(0); // pas encore
     const invoque = garanti(b.combatants.find((x) => x.summon), loup, 'loup invoqué');
@@ -190,7 +189,7 @@ describe('purgeExpiredSummons', () => {
   it('minion lié : s’effondre si le lanceur tombe (despawnIfSummonerDown)', () => {
     const c = caster();
     const h = harness(battle([c]));
-    applySummon(h.get, h.set, c, { creature: { id: squelette }, count: 2, camp: 'lanceur', despawnIfCasterDown: true }, { rng: desDuTest, rounds: null, label: 'Relever les morts' });
+    applySummon(h.get, h.set, c, { creature: { id: squelette }, count: 2, camp: 'lanceur', despawnIfCasterDown: true }, { rounds: null, label: 'Relever les morts' });
     const b = h.state().battle;
     expect(purgeExpiredSummons(h.get, h.set, b, 5)).toHaveLength(0); // lanceur debout, pas d'expiration de durée
     projeterLesEtats(c, [{ id: 'inconscient', value: 1 }]); // le sorcier tombe
@@ -224,7 +223,7 @@ describe('invocation à traits surchargés', () => {
     const op = opDuSort(catalogue);
     const c = caster();
     const h = harness(battle([c]));
-    applySummon(h.get, h.set, c, op, { rng: desDuTest, rounds: null });
+    applySummon(h.get, h.set, c, op, { rounds: null });
     const invoques = h.state().battle.combatants.filter(({ summon }) => summon);
     expect(invoques).toHaveLength(2);
     for (const invoque of invoques) {
@@ -246,7 +245,7 @@ describe('invocation à traits surchargés', () => {
     const jouer = (cat: Catalogue) => {
       const c = caster();
       const h = harness(battle([c]), cat);
-      applySummon(h.get, h.set, c, opDuSort(cat), { rng: desDuTest });
+      applySummon(h.get, h.set, c, opDuSort(cat), {});
       return h.state().battle.combatants.filter(({ summon }) => summon)
         .map(({ causesPeur, causesTerreur }) => [causesPeur, causesTerreur]);
     };
@@ -265,7 +264,7 @@ describe('placement sous le catalogue courant', () => {
       const c = caster({ pos: { x: 0, y: 0 } });
       const sc = { ...scene(cat, 2, 1), layers: [{ z: 0, tiles: [sol, passage] }] };
       const h = harness(battle([c]), cat, sc);
-      applySummon(h.get, h.set, c, { creature: { id: loup }, count: 1, size: 'grande' }, { rng: desDuTest });
+      applySummon(h.get, h.set, c, { creature: { id: loup }, count: 1, size: 'grande' }, {});
       return h.state().battle.combatants.filter(({ summon }) => summon).map(({ pos }) => pos);
     };
     expect([catalogue, variante, catalogue].map(jouer)).toEqual([[{ x: 1, y: 0 }], [], [{ x: 1, y: 0 }]]);

@@ -76,6 +76,7 @@ import { creerActionsDuReseau } from './reseau';
 import { creerActionsDuContenuDuProjet } from './contenuDuProjet';
 import { creerActionsDAvanceeDHorloge, creerActionsDHorloge } from './horloge';
 import { creerActionsDuTourDeCampagne } from './tourDeCampagne';
+import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesSites } from './sites';
 import { creerFabriqueDIds } from './idsDuMonde';
 import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './travelFlow';
@@ -405,6 +406,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'connecte'
   | 'connexion'
   | 'connu'
+  | 'conscience'
   | 'conseil'
   | 'constructeur'
   | 'contact'
@@ -532,6 +534,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'eau'
   | 'ecart'
   | 'echap'
+  | 'echeance'
   | 'echec'
   | 'echelle'
   | 'echelon'
@@ -610,6 +613,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'evolution'
   | 'exact'
   | 'exclusion'
+  | 'executant'
   | 'expedition'
   | 'expert'
   | 'exploitation'
@@ -664,6 +668,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'gagne'
   | 'gain'
   | 'galop'
+  | 'garnison'
   | 'gatees'
   | 'gates'
   | 'gauche'
@@ -823,6 +828,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'metal'
   | 'meteo'
   | 'metier'
+  | 'milice'
   | 'milieu'
   | 'mineur'
   | 'mineure'
@@ -894,6 +900,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'optionnelle'
   | 'options'
   | 'or'
+  | 'ordre'
   | 'orientation'
   | 'oter'
   | 'ou'
@@ -1544,6 +1551,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerFabriqueDIds(get, set),
     ...creerActionsDHorloge(get, set),
     ...creerActionsDuTourDeCampagne(get, set),
+    ...creerActionsDeLaGarde(get, set),
     ...creerActionsDesSites(get, set),
     ...creerActionsDuVoyage(get, set),
     ...creerActionsDuLieu(get, set),

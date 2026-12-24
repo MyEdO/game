@@ -1,6 +1,7 @@
 /** Le pilotage de la page de l'atelier sous jsdom, partagé par ses suites : la page démarrée sur un stockage, ses gestes
  *  comme à la main, l'entité qu'elle garde, la preuve qu'elle montre la fiche que rend le noyau pour une entité, et une
  *  rencontre composée par la porte de l'édition. MyEdO/game#5705, MyEdO/game#6549 */
+import { texteDe } from '../../../src/lib/insecables.testkit';
 import { expect } from 'vitest';
 import { stockageWeb } from '../../../src/hote/stockageWeb';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
@@ -201,11 +202,11 @@ export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   expect([...fiche.querySelectorAll<HTMLElement>('section[data-section]')].map((s) => s.dataset.section)).toEqual(['attaques', 'armure', 'traits', 'mutations', 'competences', 'talents', 'sorts', 'prieres', 'possessions']
     .filter((k) => (k in groupees ? groupees[k as keyof typeof groupees].length : sections[k].noms.length)));
   for (const [cle, liste] of Object.entries(groupees)) {
-    expect([...fiche.querySelectorAll(`[data-section="${cle}"] .groupe-de-termes [data-renvoi]`)].map((x) => x.textContent).sort(), cle).toEqual(liste.map((x) => x.libelle).sort());
+    expect([...fiche.querySelectorAll(`[data-section="${cle}"] .groupe-de-termes [data-renvoi]`)].map(texteDe).sort(), cle).toEqual(liste.map((x) => x.libelle).sort());
   }
   for (const [cle, { noms, valeurs }] of Object.entries(sections)) {
     const lignes = [...fiche.querySelectorAll(`[data-section="${cle}"] [data-primitive="ligneDeListe"]`)];
-    const nomDe = (l: Element) => (l.querySelector('.n > span') ?? l.querySelector('.n'))!.textContent;
+    const nomDe = (l: Element) => texteDe(l.querySelector('.n > span') ?? l.querySelector('.n'));
     expect(lignes.map(nomDe), cle).toEqual(noms);
     if (valeurs) expect(lignes.slice(0, valeurs.length).map((l) => l.querySelector('[data-primitive="etiquette"]')?.textContent), cle).toEqual(valeurs);
   }

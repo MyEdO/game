@@ -17,6 +17,7 @@ import { fromBrass } from '../engine/money';
 import { fixtureText } from '../i18n/fixtureText';
 import { pratiquer } from './interlude.testkit';
 import { lesDesA } from './battleRng.testkit';
+import { draineCascade } from './cascade.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { ficheDuCombattant } from './ficheDuPorteur';
 import { applyEffects, applyEffectsLoot } from './combatEffects';
@@ -105,6 +106,8 @@ function intermede(h: Combatant): Banc {
   banc.setState({ interlude: { weeks: 1, phase: 'activities', perHero: { [h.id]: { left: 3, granted: 3, revenueBrass: 0 } } } });
   return banc;
 }
+/** Les étapes de cascade de la dernière Activité jouée. */
+let etapesJouees: ReturnType<typeof draineCascade> = [];
 /** Alma pratique `activite` sur l'artefact : la valeur `cible` lue avant le dé, le d100 imposé, le jet validé. Rend les
  *  faits écrits. */
 function jouerLActivite(banc: Banc, activite: string, cible: number, d100: number, itemUid = 'art1') {
@@ -115,6 +118,7 @@ function jouerLActivite(banc: Banc, activite: string, cible: number, d100: numbe
   expect(get().pendingActivity!.target, 'la valeur du Test avant le dé').toBe(cible);
   get().jetImposerLeResultat('activite', d100);
   get().jetValider('activite');
+  etapesJouees = draineCascade(get);
   return entrees.filter((e) => e.sorte === 'fait');
 }
 /** L'état appris de l'objet `uid` d'Alma. */
@@ -184,21 +188,23 @@ describe('l’identification d’un artefact, Savoir (Magie) Intermédiaire (ADE
       [E(h, { issue: 'meprise', valeur: 0 }, SI)], undefined]);
   });
 
-  /** MUTATION : `falseQualities` rend les libellés — rouge. */
+  /** MUTATION : `particularitesASoupconner` rend les libellés — rouge. */
   it('C7 — Savoir 50, d100 95, DR −4 (Échec Impressionnant) : méprise, la seule Particularité candidate soupçonnée', () => {
     const h = alma([art([Q0, Q2])]);
     const banc = intermede(h);
     expect([jouerLActivite(banc, IDENTIFICATION, 50, 95), etat(banc).suspectedQualities]).toEqual([
       [E(h, { issue: 'meprise', valeur: 0, soupcons: [{ id: Q1 }] }, SI)], [Q1]]);
+    expect(etapesJouees, 'une seule candidate, aucun dé').toEqual([]);
   });
 
-  /** MUTATION : `count` 1 au lieu de 2 sur l'Échec Stupéfiant — rouge. */
+  /** MUTATION : `nombre` 1 au lieu de 2 sur l'Échec Stupéfiant — rouge. */
   it('C8 et C8b — Savoir 40, d100 100, DR −6 : deux soupçons ; puis d100 05, DR +4 : révélé, les soupçons tombent', () => {
     const h = alma([art([Q0])], 30);
     const banc = intermede(h);
     const faits = jouerLActivite(banc, IDENTIFICATION, 40, 100);
     const S = etat(banc).suspectedQualities!;
     expect([[...S].sort(), faits]).toEqual([[Q1, Q2], [E(h, { issue: 'meprise', valeur: 0, soupcons: [{ id: S[0] }, { id: S[1] }] }, SI)]]);
+    expect(etapesJouees, 'deux candidates, un dé ; la restante, aucun').toEqual(['qualiteDObjet']);
     /** MUTATION (C8b) : `revelerLObjet` remplacé par `delete it.identified` — rouge. */
     expect([jouerLActivite(banc, IDENTIFICATION, 40, 5), etat(banc)]).toEqual([
       [E(h, { issue: 'identifiee', valeur: 1, magie: true }, SI)], { identified: undefined, magicKnown: true, suspectedQualities: undefined }]);

@@ -249,7 +249,7 @@ describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu�
   });
 });
 
-describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise, ne se tire pas d’un déclencheur hors du combat', () => {
+describe('#5676 #5699 #7587 — l’op à dé d’un effet déclenché, zone comprise, ne se tire pas d’un déclencheur qui n’ouvre aucun dé', () => {
   const effets = champ('traits.json', 'effects');
   const CHUTE = { op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } };
 
@@ -260,9 +260,16 @@ describe('#5676 #5699 — l’op à dé d’un effet déclenché, zone comprise,
     expect(fautes(effets, declenche([op], trigger))).toEqual([]);
   });
 
-  it.each(cas(['onHorloge', 'onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
+  it('l’échéance d’horloge attend son dé : la chute y est admise, la zone y manque de crochet', () => {
+    expect(fautes(effets, declenche([OPS_A_DE.chute], 'onHorloge'))).toEqual([]);
+    expect(fautes(effets, declenche([OPS_A_DE.zone], 'onHorloge'))).toEqual([
+      '0.trigger op à crochet au déclencheur « onHorloge » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.',
+    ]);
+  });
+
+  it.each(cas(['onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
     expect(fautes(effets, declenche([op], trigger))).toEqual([
-      `0.trigger op à dé au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun dé ne s’ouvre à la porte.`,
+      `0.trigger op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.`,
     ]);
   });
 

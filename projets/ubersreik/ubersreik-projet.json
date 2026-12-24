@@ -82592,7 +82592,27 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 6
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 1000
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 14
+      }
+     ]
+    }
    },
    {
     "id": "wandiene",
@@ -82609,7 +82629,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 3
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 3
+      }
+     ]
+    }
    },
    {
     "id": "artisans",
@@ -82697,7 +82731,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 4
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 4
+      }
+     ]
+    }
    },
    {
     "id": "teubrucke",
@@ -82847,8 +82895,22 @@
      "id": "ubersreik"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 5
+    },
     "controle": {
      "id": "controle-des-cargaisons"
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 5
+      }
+     ]
     }
    },
    {
@@ -82937,7 +82999,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 2
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 2
+      }
+     ]
+    }
    },
    {
     "id": "dawihafen",
@@ -82998,7 +83074,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 3
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 3
+      }
+     ]
+    }
    },
    {
     "id": "marktplatz",
@@ -83166,7 +83256,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 6
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 10
+      }
+     ]
+    }
    },
    {
     "id": "marchands",
@@ -83271,7 +83375,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 5
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 5
+      }
+     ]
+    }
    },
    {
     "id": "morgenseite",
@@ -83354,7 +83472,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 5
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 5
+      }
+     ]
+    }
    },
    {
     "id": "marche-aux-bestiaux",
@@ -83380,7 +83512,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 4
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 4
+      }
+     ]
+    }
    },
    {
     "id": "champ-de-morr",
@@ -83406,7 +83552,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 2
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 2
+      }
+     ]
+    }
    },
    {
     "id": "eperon-d-etain",
@@ -83432,7 +83592,21 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 2
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 2
+      }
+     ]
+    }
    },
    {
     "id": "wurfel",
@@ -83480,6 +83654,14 @@
     ],
     "region": {
      "id": "val-de-la-dame"
+    },
+    "effectif": {
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 15
+      }
+     ]
     }
    },
    {
@@ -83519,6 +83701,14 @@
     ],
     "region": {
      "id": "val-de-la-dame"
+    },
+    "effectif": {
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 10
+      }
+     ]
     }
    },
    {
@@ -83566,6 +83756,14 @@
     ],
     "region": {
      "id": "val-de-la-dame"
+    },
+    "effectif": {
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 10
+      }
+     ]
     }
    },
    {
@@ -83623,6 +83821,14 @@
     ],
     "region": {
      "id": "val-de-la-dame"
+    },
+    "effectif": {
+     "milice": [
+      {
+       "id": "garde-du-village",
+       "nombre": 20
+      }
+     ]
     }
    },
    {
@@ -83657,15 +83863,6 @@
       "id": "armee-reguliere-du-reikland"
      }
     },
-    "compagnies": [
-     {
-      "label": "Garnison du Val de la Dame",
-      "profil": "garnison",
-      "faction": {
-       "id": "armee-reguliere-du-reikland"
-      }
-     }
-    ],
     "region": {
      "id": "val-de-la-dame"
     }
@@ -83724,6 +83921,20 @@
     },
     "region": {
      "id": "val-de-la-dame"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 50
+      }
+     ],
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 75
+      }
+     ]
     }
    },
    {
@@ -83881,6 +84092,14 @@
      "book": "aventures-a-ubersreik-2",
      "page": 102,
      "note": "Guide de Roche Noire, « Flussberg »"
+    },
+    "effectif": {
+     "milice": [
+      {
+       "id": "jeune-recrue-de-la-garde-du-village",
+       "nombre": 15
+      }
+     ]
     }
    },
    {
@@ -84099,24 +84318,34 @@
       "faction": {
        "id": "maison-jungfreud"
       }
-     },
-     {
-      "label": "Garde du château de Neufaljung",
-      "profil": "garnison",
-      "faction": {
-       "id": "maison-jungfreud"
-      }
      }
     ],
     "region": {
      "id": "duche-de-roche-noire"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "prose": "Le graf Sigismund, qui dirigeait autrefois tout le duché d’Ubersreik, est dorénavant réfugié, considérablement diminué, dans le château de Neufaljung. Il est prompt à la colère et c’est un homme difficile à apprécier, mais il est réputé diriger de façon ferme et juste.",
     "adapteDe": {
      "book": "boite-d-initiation",
      "page": 58,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.67"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 1000
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
+      }
+     ]
     }
    },
    {
@@ -84271,19 +84500,27 @@
       "id": "maison-bruner"
      }
     },
-    "compagnies": [
-     {
-      "label": "Garde de Karstadt",
-      "profil": "forte-garnison",
-      "faction": {
-       "id": "maison-bruner"
-      }
-     }
-    ],
     "region": {
      "id": "duche-de-karstadt"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 300
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
+      }
+     ]
+    }
    },
    {
     "id": "ruhmpunkt",
@@ -84637,6 +84874,14 @@
      "book": "boite-d-initiation",
      "page": 59,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.78"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 150
+      }
+     ]
     }
    },
    {
@@ -84884,24 +85129,32 @@
       "id": "maison-aschaffenberg"
      }
     },
-    "compagnies": [
-     {
-      "label": "Garde d’Aschaffen",
-      "profil": "garnison",
-      "faction": {
-       "id": "maison-aschaffenberg"
-      }
-     }
-    ],
     "region": {
      "id": "duche-d-aschaffenberg"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "prose": "La richesse du duché provient en très grande partie des gisements de minerai pour le commerce, et de la rivière Teufel pour la pêche. De nombreux nautoniers (guides de rivières), exercent leur métier dans la ville d’Aschaffen, et aident les péniches à naviguer dans les eaux traîtresses jusqu’à Auerswald.",
     "adapteDe": {
      "book": "boite-d-initiation",
      "page": 57,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.52"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 150
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
+      }
+     ]
     }
    },
    {
@@ -85161,11 +85414,28 @@
      "id": "baronnie-de-graustadt"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "prose": "La baronnie de Graustadt est également dirigée par les Jungfreud, mais se retrouve aujourd’hui isolée, car elle n’est plus reliée à Roche Noire par des terres leur appartenant. Pour compenser cette situation, Rudolf Trocheim, le plus fin stratège des Jungfreud, en a été nommé intendant et trois régiments lui ont été accordés pour défendre la province.",
     "adapteDe": {
      "book": "boite-d-initiation",
      "page": 58,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.65"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 1000
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
+      }
+     ]
     }
    },
    {
@@ -85364,15 +85634,6 @@
       "id": "maison-schadelfaust"
      }
     },
-    "compagnies": [
-     {
-      "label": "Garnison de la Tour Höhewacht",
-      "profil": "garnison",
-      "faction": {
-       "id": "maison-schadelfaust"
-      }
-     }
-    ],
     "region": {
      "id": "val-de-la-veuve"
     },
@@ -85381,6 +85642,14 @@
      "book": "boite-d-initiation",
      "page": 57,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.45"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 200
+      }
+     ]
     }
    },
    {
@@ -85534,15 +85803,6 @@
       "id": "maison-schluessel"
      }
     },
-    "compagnies": [
-     {
-      "label": "Gardes de la Passe",
-      "profil": "garnison",
-      "faction": {
-       "id": "maison-schluessel"
-      }
-     }
-    ],
     "region": {
      "id": "baronnie-de-teufeltal"
     },
@@ -85551,6 +85811,14 @@
      "book": "boite-d-initiation",
      "page": 56,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.34"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 150
+      }
+     ]
     }
    },
    {
@@ -85772,15 +86040,6 @@
       "id": "maison-aschaffenberg"
      }
     },
-    "compagnies": [
-     {
-      "label": "Garnison du margrave Tobias",
-      "profil": "forte-garnison",
-      "faction": {
-       "id": "maison-aschaffenberg"
-      }
-     }
-    ],
     "region": {
      "id": "marche-de-la-dame-grise"
     },
@@ -85789,6 +86048,14 @@
      "book": "boite-d-initiation",
      "page": 59,
      "note": "WH4_FR_BI_Livre_Ubersreik 06 l.85"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "soldat",
+       "nombre": 400
+      }
+     ]
     }
    }
   ],
@@ -90639,7 +90906,13 @@
      ],
      "largeur": 0.28
     }
-   ]
+   ],
+   "milieu": {
+    "id": "prairie-temperee"
+   },
+   "provenanceDuMilieu": {
+    "maison": "Le terrain nu du duché, hors de ses forêts, de ses reliefs, de ses marais et de ses lacs, MyEdO/game#6808."
+   }
   },
   "regions": [
    {
@@ -94905,7 +95178,13 @@
           "y": 65
          }
         ],
-        "graine": 6004
+        "graine": 6004,
+        "milieu": {
+         "id": "riviere"
+        },
+        "provenanceDuMilieu": {
+         "maison": "Le fleuve du plan de la ville est une rivière, MyEdO/game#6808."
+        }
        },
        {
         "id": "place-1",

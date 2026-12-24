@@ -82,7 +82,7 @@ Le livre ne chiffre ni l'outil brisé ni la rencontre hostile (Salzenmund 65 l.6
 
 ## Personnel de la mine (Staff)
 
-**Source :** Salzenmund 65 l.68-80, Salzenmund 63 l.73-85, AA 09 l.450-471
+**Source :** Salzenmund 65 l.68-80, Salzenmund 63 l.73-85
 
 Le revenu d'un mineur seul, ou salarié, relève de l'Activité *Income* ; les règles qui suivent valent pour la mine d'un Personnage (Salzenmund 65 l.33) :
 
@@ -106,7 +106,7 @@ Le profil du mineur, qui porte les Tests des Événements, est au même livre (S
 
 > « **Skills:** Climb 40, Cool 45, Consume Alcohol 45, Endurance 45, Intuition 40, Lore (Local) 40, Melee (Two-Handed) 45, Outdoor Survival 40, Perception 40, Swim 50 » — Salzenmund 63 l.81
 
-La conscience professionnelle de chaque employé se tire aux règles des mercenaires d'*Aux Armes* (Salzenmund 65 l.72, AA 09 l.450-471), extraites avec le reste de leur chapitre :
+La Conscience professionnelle de chaque employé se tire aux règles des mercenaires d'*Aux Armes* (Salzenmund 65 l.72 ; [économie](economie.md#mercenaires--conscience-professionnelle)) :
 
 > « The Hireling rules in **Up in Arms** can be used to quickly generate personality quirks and work ethics for individual members of staff. » — Salzenmund 65 l.72
 

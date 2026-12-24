@@ -12,7 +12,7 @@ import { variante } from './mecanique';
 import { ref } from './ref';
 import { contourSimpleSchema } from './decor';
 import { structureDuDomaine } from './interne/domaine';
-import { aireOrientee, contourSeCroise, normalesDeCoupe } from '../../../geometry/contour';
+import { aireOrientee, contourSeCroise, normalesDeCoupe, seCoupent } from '../../../geometry/contour';
 import { planDuPan, tDuPlan } from '../../../geometry/planDePan';
 
 const DU_MODELE = { raison: 'le modèle de bâtiment et son exemplaire, que seul `modeles-de-batiment.json` compose', ticket: 7142 } as const;
@@ -94,7 +94,7 @@ export const tourelleDeToitSchema = nommerChamps(z.strictObject({
   rayonM: z.number().min(0.5),
   futM: z.number().min(1.5),
   flecheM: z.number().min(0.5),
-  coiffe: enumNomme({ poivriere: 'Poivrière', coupole: 'Coupole' }).optional(),
+  coiffe: enumNomme({ poivriere: 'Poivrière', coupole: 'Coupole', cheminee: 'Grande cheminée ronde' }).optional(),
   couleurDeCoiffe: couleurHexSchema.optional(),
 }), {
   x: { label: "abscisse du centre en cases" }, y: { label: "ordonnée du centre en cases" },
@@ -121,6 +121,25 @@ export const fleuveSchema = z.array(nommerChamps(z.strictObject({ x: z.number(),
   if (nord >= sud) ctx.addIssue({ code: 'custom', path: [i, 'sud'], message: 'La rive sud du fleuve est au nord de l’autre.' });
   if (i && x <= sections[i - 1].x) ctx.addIssue({ code: 'custom', path: [i, 'x'], message: 'Les sections du fleuve vont d’ouest en est.' });
 }));
+
+/** Une courbe de niveau, en cases : le sol monte d'elle à celle qu'elle contient, et reste à zéro hors de toutes. */
+export const courbeDeNiveauSchema = nommerChamps(z.strictObject({
+  id: z.string().min(1),
+  altitudeM: z.number().nonnegative(),
+  contour: contourSimpleSchema,
+}), {
+  id: { label: 'identifiant de la courbe', texte: { regime: 'technique' } },
+  altitudeM: { label: 'altitude en mètres' },
+  contour: { label: 'contour' },
+});
+/** Le refus de `courbes` dont deux se croisent ; aucun, sinon. */
+export function refusDesCourbes(courbes: readonly z.infer<typeof courbeDeNiveauSchema>[]): string | undefined {
+  const cotes = courbes.map(({ contour }) => contour.map((a, i) => [a, contour[(i + 1) % contour.length]] as const));
+  for (let i = 1; i < courbes.length; i++) for (let j = 0; j < i; j++) {
+    if (cotes[i].some(([a, b]) => cotes[j].some(([c, d]) => seCoupent(a, b, c, d)))) return `Deux courbes de niveau se croisent : ${courbes[j].id} et ${courbes[i].id}.`;
+  }
+  return undefined;
+}
 
 /** Un quai du relevé : son bord côté fleuve et son arrière côté terre, qui ferment un contour simple. */
 export const quaiSchema = nommerChamps(z.strictObject({
@@ -182,12 +201,12 @@ const tourDeTreuilSchema = nommerChamps(z.strictObject({
 /** Le degré d'une usure de façade ou de toit ; absent, aucune. */
 const degreDUsureSchema = enumNomme({ legere: 'Légère', forte: 'Forte' });
 
-export const MODELES_DE_FENETRE = { abritee: 'Sous un petit toit de bardeaux', breteche: 'En bretèche, sur consoles' } as const;
+export const MODELES_DE_FENETRE = { abritee: 'Sous un petit toit de bardeaux', breteche: 'En bretèche, sur consoles', pignon: 'Sous un petit pignon', balcon: 'Sur un balcon de bois' } as const;
 const modeleDeFenetreSchema = enumNomme(MODELES_DE_FENETRE);
 export type ModeleDeFenetre = z.infer<typeof modeleDeFenetreSchema>;
-const modeleDeLanterneSchema = enumNomme({ ronde: 'Ronde, à barreaux', cage: 'En cage, sur volute' });
+const modeleDeLanterneSchema = enumNomme({ ronde: 'Ronde, à barreaux', cage: 'En cage, sur volute', fleuron: 'À six pans, sous un fleuron' });
 export type ModeleDeLanterne = z.infer<typeof modeleDeLanterneSchema>;
-const modeleDeCadreSchema = enumNomme({ moulure: 'À moulures', fronton: 'Sous un fronton' });
+const modeleDeCadreSchema = enumNomme({ moulure: 'À moulures', fronton: 'Sous un fronton', volutes: 'À volutes, sous un soleil doré' });
 export type ModeleDeCadre = z.infer<typeof modeleDeCadreSchema>;
 
 /** Les valeurs d'une maison marchande, qui ne dépendent pas de son contour : ce qu'un modèle de bâtiment porte et
@@ -213,7 +232,7 @@ export const champsDesValeursDeMaison = {
   lucarnes: enumNomme({ hautesPointues: 'Hautes et pointues' }).optional(),
   fenetres: modeleDeFenetreSchema.optional(),
   auvents: enumNomme({ bardeaux: 'En bardeaux, sur liens' }).optional(),
-  faitage: enumNomme({ piques: 'Piques de fer' }).optional(),
+  faitage: enumNomme({ piques: 'Piques de fer', crete: 'Crête de fer tordu' }).optional(),
   suie: degreDUsureSchema.optional(),
   mousse: degreDUsureSchema.optional(),
   escalier: enumNomme({ tournante: 'Volées tournantes', vis: 'Vis' }).optional(),
@@ -394,6 +413,7 @@ export const estHabillageDeMur = (a: AjoutDEmprise): a is HabillageDeMur => a.ty
 /** Ce que l'entourage d'une fenêtre couvre du mur au-delà d'elle (m). */
 const ENTOURAGES: Readonly<Record<ModeleDeFenetre, { cote: number; dessous: number; dessus: number }>> = {
   abritee: { cote: 0.34, dessous: 0.2275, dessus: 0.55 }, breteche: { cote: 0.38, dessous: 1.15, dessus: 0.55 },
+  pignon: { cote: 0.36, dessous: 0.2275, dessus: 0.95 }, balcon: { cote: 0.42, dessous: 0.92, dessus: 0.105 },
 };
 /** La toile d'un auvent, au droit du dormant qui sort le plus du mur, sous son point de pose (m). */
 const TOMBEE_AU_DORMANT_M = 0.27;
@@ -401,7 +421,9 @@ const TOMBEE_AU_DORMANT_M = 0.27;
  *  modèle des fenêtres et celui des auvents sont ceux de sa maison. */
 export function encombrementDHabillage(a: HabillageDeMur, { fenetres, auvents }: { fenetres?: ModeleDeFenetre; auvents?: 'bardeaux' }): { bas: number; haut: number; demi: number; decalage?: number } {
   switch (a.type) {
-    case 'enseignePeinte': return a.cadre === 'fronton'
+    case 'enseignePeinte': return a.cadre === 'volutes'
+      ? { bas: a.y - a.h / 2 - 0.12, haut: a.y + a.h / 2 + 0.72, demi: a.w / 2 + 0.36 }
+      : a.cadre === 'fronton'
       ? { bas: a.y - a.h / 2 - 0.24, haut: a.y + a.h / 2 + Math.min(0.55, a.w * 0.2) + 0.41, demi: a.w / 2 + 0.25 }
       : { bas: a.y - a.h / 2 - 0.089, haut: a.y + a.h / 2 + 0.089, demi: a.w / 2 + 0.095 };
     case 'enseigneSuspendue': {
@@ -416,7 +438,8 @@ export function encombrementDHabillage(a: HabillageDeMur, { fenetres, auvents }:
     case 'portail': return { bas: 0, haut: a.hauteur + 0.243, demi: a.largeur / 2 + 0.29 };
     case 'porteDeFacade': return { bas: 0, ...encombrementDePorte(a) };
     case 'volet': case 'mascaron': return { bas: a.y - a.h / 2, haut: a.y + a.h / 2, demi: a.w / 2 };
-    case 'lanterne': return a.modele === 'cage' ? { bas: a.y - 0.37, haut: a.y + 0.81, demi: 0.26 } : { bas: a.y - 0.27, haut: a.y + 0.6, demi: 0.15 };
+    case 'lanterne': return a.modele === 'cage' ? { bas: a.y - 0.37, haut: a.y + 0.81, demi: 0.26 }
+      : a.modele === 'fleuron' ? { bas: a.y - 0.34, haut: a.y + 0.72, demi: 0.22 } : { bas: a.y - 0.27, haut: a.y + 0.6, demi: 0.15 };
     case 'auvent': return auvents ? { bas: a.y - 1.27, haut: a.y + 0.05, demi: a.w / 2 + 0.03 } : { bas: a.y - TOMBEE_AU_DORMANT_M, haut: a.y, demi: a.w / 2 };
     case 'banniereMurale': return { bas: a.y - a.h, haut: a.y + 0.1, demi: a.w / 2 + 0.29 };
     case 'fenetre': {

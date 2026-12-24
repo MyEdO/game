@@ -13,7 +13,8 @@ import { applyOps, opSansObjet, type GameOp, type OpsCtx } from './ops';
 import { effectivePsychTraits } from './psychology';
 import { estMagique, hasQuality } from './qualities/dispatch';
 import { varierLaReserve } from './talentEffects';
-import { dechirureFractureFicheId, traumaAvecConvalescence } from './trauma';
+import { dechirureFractureFicheId } from './trauma';
+import { traumaAuxDes } from './trauma.testkit';
 import type { Combatant } from './types';
 import { effectiveWeapon } from './weaponDamage';
 
@@ -34,7 +35,7 @@ const jouer = (c: Combatant, ops: GameOp[], ctx: Partial<OpsCtx> = {}) =>
 describe('abréger une fracture (RM 48 l.35)', () => {
   const abreger: GameOp = { op: 'abregerLaFracture', dice: { n: 1, sides: 10 }, dicePerSL: { every: 1, amount: 1 } };
   const blesse = (jours: number, total: number): Combatant => {
-    const t = traumaAvecConvalescence(dechirureFractureFicheId('fracture', 'mineur', 'brasD'), { be: 3, d10: 5 }, 'brasD', cat);
+    const t = traumaAuxDes(dechirureFractureFicheId('fracture', 'mineur', 'brasD'), { be: 3, d10: 5 }, 'brasD', cat);
     return combattantDeTest({ traumas: [{ ...t, uid: 'os', recoveryDays: jours, recoveryTotal: total }] });
   };
   it('retire 1d10 jours et 1d10 de plus par DR, une seule fois', () => {
