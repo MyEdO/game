@@ -113,13 +113,13 @@ export const heuresDeDeblaiement = (clear: NonNullable<RiverPerilDef['clear']>, 
 
 type EcluseDuFleuve = NonNullable<RiverPerilDef['ecluse']>;
 
-/** L'écluse du catalogue, et la manœuvre qui y fait entrer un bateau. MSRC 06 l.69-91 */
+/** L'écluse du catalogue, et la manœuvre qui y fait entrer un bateau. MSRC 06 l.69-85 */
 export function ecluseDuFleuve(cat: Catalogue): RiverPerilDef & { ecluse: EcluseDuFleuve } {
   const peril = cat['river-perils.json'].perils.find((p) => p.ecluse);
   return { ...garanti(peril, 'river-perils.json', 'écluse'), ecluse: garanti(peril?.ecluse, 'river-perils.json', 'manœuvre d’écluse') };
 }
 
-/** Le palier d'un échec au DR `dr` : le premier de `paliers` que ce DR atteint. MSRC 06 l.84-91 */
+/** Le palier d'un échec au DR `dr` : le premier de `paliers` que ce DR atteint. MSRC 06 l.80-85 */
 export const palierDeLEcluse = ({ paliers }: EcluseDuFleuve, dr: number): EcluseDuFleuve['paliers'][number] =>
   garanti(paliers.find(({ drMin }) => drMin === undefined || dr >= drMin), String(dr), 'palier d’échec à l’écluse');
 

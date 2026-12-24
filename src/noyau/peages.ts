@@ -1,7 +1,7 @@
 /**
  * LES PÉAGES D'UN TRAJET (MyEdO/game#7624) : les postes d'une route (`MapRoute.peage`), les écluses d'un fleuve
  * (`MapRoute.ecluses`) et l'octroi des villes à ses deux bouts (`MapPlace.octroi`), aux tarifs du réseau routier
- * (`reseau-routier.json`). Lu par le devis du trajet (`devisDeTrajet`). EDOC 10 l.30-32 ; EDOC 05 l.240 ; MSRC 06 l.42-52
+ * (`reseau-routier.json`). Lu par le devis du trajet (`devisDeTrajet`). EDOC 10 l.30-32 ; EDOC 05 l.240 ; MSRC 06 l.42-48
  */
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -32,7 +32,7 @@ function postesDeLaRoute(route: MapRoute, cat: Catalogue): number {
  *  chaque poste (`postes`, `postesDeLaRoute`) au tarif moyen par jambe (`jambesDe`), ou au mètre de la coque `coque` qui navigue,
  *  compris dans le billet d'un `passage` ; et, à l'entrée comme à la sortie, l'octroi par jambe de chaque bout qui en lève
  *  un (`octrois`), quand l'autre bout n'est pas de la même ville (`villeDuLieu`) et qu'une autre faction que la `faction` des voyageurs le tient (`tenantDe`). PUR.
- *  Valeur maison entre les bornes du livre. EDOC 10 l.30-32 ; EDOC 05 l.240 ; MSRC 06 l.48-52 */
+ *  Valeur maison entre les bornes du livre. EDOC 10 l.30-32 ; EDOC 05 l.240 ; MSRC 06 l.44-48 */
 export function peagesDuTrajet(
   s: Pick<Jeu, 'worldMap' | 'tenants' | 'possessions'> & Parameters<typeof catalogueDu>[0], route: MapRoute, de: IdDeLieu, mode: TravelMode,
   { voyageurs, coque, passage, faction }: { voyageurs: readonly Combatant[]; coque: Combatant | null; passage: boolean; faction: string | undefined },

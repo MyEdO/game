@@ -1875,7 +1875,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
 });
 
 
-describe('les écluses de la route (MSRC 06 l.56-91 ; MyEdO/game#7624)', () => {
+describe('les écluses de la route (MSRC 06 l.53-85 ; MyEdO/game#7624)', () => {
   const embarquer = (ecluses: number, km = 45) => {
     launch(false, km, { ecluses });
     get().partirEnVoyage('r-reik', 'barge-fluviale');

@@ -1,5 +1,5 @@
 import { nommerChamps } from '../grammaire/meta';
-/** MSRC 7 l.119-166 ; MSRC 06 l.69-91 */
+/** MSRC 7 l.119-166 ; MSRC 06 l.69-85 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { sourceRefSchema, tirageSchema } from '../grammaire/valeurs';

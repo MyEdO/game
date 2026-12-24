@@ -1,6 +1,6 @@
 /**
  * Les péages d'un trajet (`peagesDuTrajet`) au devis du départ, sur un réseau routier de fixture.
- * EDOC 10 l.30-32 ; EDOC 05 l.240 ; MSRC 06 l.42-52 ; MyEdO/game#7624
+ * EDOC 10 l.30-32 ; EDOC 05 l.240 ; MSRC 06 l.42-48 ; MyEdO/game#7624
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
