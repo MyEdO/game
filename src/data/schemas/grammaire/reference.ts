@@ -342,6 +342,13 @@ const poseDeTrait = (regime: RegimeDeCible): z.ZodType<TraitPose> => {
 /** Le Trait posé d'un document du CATALOGUE : la Cible d'un Trait psy y est un Groupe. */
 export const traitInstanceSchema = nommerNoeud(poseDeTrait('catalogue'), { label: 'Trait' });
 
+/** Refuse la fourchette d'un Trait qu'une op accorde, à lui ou à un Trait qu'il confère : l'op ne la tire pas
+ *  (`traitsSansTirage`). #7587 */
+export function refuserLaFourchette(t: TraitPose, ctx: z.RefinementCtx, chemin: readonly (string | number)[]): void {
+  if (t.plage) ctx.addIssue({ code: 'custom', path: [...chemin, 'plage'], message: `Trait « ${t.id} » : une op accorde un Indice écrit, jamais une fourchette à tirer.` });
+  t.confere?.forEach((c, i) => refuserLaFourchette(c, ctx, [...chemin, 'confere', i]));
+}
+
 /** Un octroi d'une note « swap » (`OptionalSwap['grant']`, `engine/statEntry.ts`) : un bonus sur une Caractéristique, ou une
  *  Compétence à la valeur de Test imprimée. */
 const swapGrantSchema = z.union([

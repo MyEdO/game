@@ -10,7 +10,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CHUTE_DE_TEST } from './chute.testkit';
 import type { Flow } from './flowCore';
-import { deFixe } from './dice.testkit';
+import { deFixe, desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
 import { opsAuxDes } from './opsAuxDes.testkit';
@@ -174,7 +174,7 @@ describe('DR d’Incantation (`OpsCtx.drDIncantation`) lu par une op (LRCC 23 l.
   });
 
   it('`fall { metres }` : la chute d’une hauteur formulée, sans table ni coque', () => {
-    const lignes = applyOps(dummy(), [{ op: 'fall', hauteur: { metres: { sl: 'incantation' } } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2), drDIncantation: 4 });
+    const lignes = opsAuxDes(dummy(), [{ op: 'fall', hauteur: { metres: { sl: 'incantation' } } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2), drDIncantation: 4 }, desDuTest);
     expect(lignes[0], 'LDB 15 l.80').toEqual({ sorte: 'fait', fait: { genre: 'chute', cible: 'x', camp: 'hostile', valeur: 4 }, nom: 'X' });
   });
 });

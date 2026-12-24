@@ -6,7 +6,7 @@ import { setDataset } from '../data/overrides';
 import { RACINES_VIVANTES } from '../data/_racines-vivantes.generated';
 import { HEROS_DE_SCENARIO, herosDeScenario, type RoleDeScenario } from '../scenes/test-scenarios/_heros';
 import { applyOps, type GameOp } from '../engine/ops';
-import { makeRNG, type RNG } from '../engine/dice';
+import { rollDice, type DiceSpec, type RNG } from '../engine/dice';
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
 import { testScenarios } from '../scenes/test-scenarios';
@@ -23,8 +23,8 @@ import { scenesDuRegistre } from './monde/registreDesScenes';
 import { atteignables, objetsDuCatalogue, partagesDeLEtat } from '../scenes/partage.testkit';
 import { gelerProfond } from '../lib/gelerProfond';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
-import { desEnSuite } from '../engine/dice.testkit';
-import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { desDuTest, desEnSuite } from '../engine/dice.testkit';
+import { opsAuxFaces } from '../engine/opsAuxDes.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -44,8 +44,15 @@ const ecritDansLaDonnee = (e: unknown): boolean =>
 /** Les chemins de `c` vers une donnée (gelée, catalogue, ou l'une des `sources`). */
 const partagesDe = (c: unknown, sources: readonly unknown[] = []) => partagesDeLEtat({ c }, sources);
 
-/** Un dé constant : chaque tirage rend `v`, borné à l'intervalle demandé. */
-const deConstant = (v: number): RNG => desEnSuite([v], { boucle: true, borne: true });
+/** Le premier dé rend `v`, borné à l'intervalle demandé ; les suivants sont semés. */
+function deTeteDe(v: number): (spec: DiceSpec) => number {
+  let rng: RNG = desEnSuite([v], { boucle: true, borne: true });
+  return (spec) => {
+    const total = rollDice(spec, rng);
+    rng = desDuTest;
+    return total;
+  };
+}
 
 const enJeu = (c: Combatant): Combatant => ({ ...c, pos: { x: 1, y: 1 } });
 
@@ -76,18 +83,18 @@ describe('coutures donnée → état (#2097)', () => {
     const fautes = new Map<string, string[]>();
     let appliquees = 0;
     for (const op of ops) {
-      const des = op.op === 'rollTable' || op.op === 'rollThreshold' ? Array.from({ length: 100 }, (_, i) => i + 1) : [0];
+      const des = op.op === 'rollTable' || op.op === 'rollThreshold' ? Array.from({ length: 100 }, (_, i) => i + 1) : [1];
       for (const v of des) {
         const c = structuredClone(base);
         try {
-          opsAuxDes(c, [op], { auteurId: null, idNeuf: idsDeTest, source: SOURCE, defaultDurationRounds: 3 }, v ? deConstant(v) : makeRNG(7));
+          opsAuxFaces(c, [op], { auteurId: null, idNeuf: idsDeTest, source: SOURCE, defaultDurationRounds: 3 }, deTeteDe(v));
         } catch (e) {
-          if (ecritDansLaDonnee(e)) fautes.set(`${op.op}${v ? ` (dé ${v})` : ''} : ${JSON.stringify(op).slice(0, 80)}`, [(e as Error).message]);
+          if (ecritDansLaDonnee(e)) fautes.set(`${op.op} (dé ${v}) : ${JSON.stringify(op).slice(0, 80)}`, [(e as Error).message]);
           continue;
         }
         appliquees++;
         const p = partagesDe(c);
-        if (p.length) fautes.set(`${op.op}${v ? ` (dé ${v})` : ''} : ${JSON.stringify(op).slice(0, 80)}`, p.slice(0, 3));
+        if (p.length) fautes.set(`${op.op} (dé ${v}) : ${JSON.stringify(op).slice(0, 80)}`, p.slice(0, 3));
       }
     }
     expect(ops.length).toBeGreaterThan(1000);

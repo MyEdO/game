@@ -146,7 +146,7 @@ import {
   tirageSchema,
   type FormuleAuPeche,
 } from './valeurs';
-import { lireLesCiblesPsy, qualityRefSchema, traitInstanceSchema, type TraitPose } from './reference';
+import { lireLesCiblesPsy, qualityRefSchema, refuserLaFourchette, traitInstanceSchema, type TraitPose } from './reference';
 import {
   affinerAvecCatalogues,
   idDe,
@@ -1967,7 +1967,8 @@ const DECLARATIONS_D_OPS = {
     const cat = lire.catalogueLu('trait', 'obsessions.json', 'tables.json');
     const lireLeTrait = (id: string) => entreeDe('traits', id, cat());
     return (o, ctx) => {
-      const { id, arg } = o.trait as Pick<TraitPose, 'id' | 'arg'>;
+      const { id, arg } = o.trait as TraitPose;
+      refuserLaFourchette(o.trait as TraitPose, ctx, ['trait']);
       const cible = o.cible as TirageDeCible | undefined;
       if (o.choix && (!lireLeTrait(id)?.capabilities?.spellcaster || arg !== undefined || cible)) {
         ctx.addIssue({ code: 'custom', path: ['choix'], message: `Trait « ${id} » : le choix exige un Trait de lanceur de sorts, sans argument déjà posé ni Cible tirée.` });
@@ -2083,6 +2084,7 @@ const DECLARATIONS_D_OPS = {
    *  (`traitInstanceSchema`). AUCUNE zone : elle est déjà écrite par la ligne « Cible » du sort (ZdE,
    *  `LDB 47 l.28`) — l'op la LIT. */
   domeWard: nommerChamps(z.strictObject({ op: z.literal('domeWard'), trait: traitInstanceSchema }).superRefine((o, ctx) => {
+    refuserLaFourchette(o.trait, ctx, ['trait']);
     if (o.trait.value === undefined) ctx.addIssue({ code: 'custom', path: ['trait', 'value'], message: `Dôme : le Trait octroyé « ${o.trait.id} » porte son Indice (LDB 47 l.410).` });
   }), { op: { label: "opération"  }, trait: { label: "Trait" } }),
   // CRB 038 l.154
@@ -2709,7 +2711,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   rollThreshold: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('rollThreshold'),
     sides: z.number(),
-    thresholds: z.array(marquerProduit(nommerChamps(z.strictObject({ atLeast: formuleSansTirageSchema, ops: executeesDe(liens.op()) }), { atLeast: { label: "minimum", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'rollThreshold.thresholds[]')),
+    thresholds: z.array(marquerProduit(nommerChamps(z.strictObject({ atLeast: formuleSansTirageSchema, ops: executeesDe(liens.op()) }).superRefine((v, ctx) => refuserLesDes(v.ops, ctx, 'ops')), { atLeast: { label: "minimum", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'rollThreshold.thresholds[]')),
   }), { op: { label: "opération"  }, sides: { label: "faces" }, thresholds: { label: "seuils" } }), 'declarationsDOpsRecursives', 'rollThreshold'),
 });
 

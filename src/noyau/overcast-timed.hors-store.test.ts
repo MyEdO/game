@@ -20,6 +20,8 @@ import { drFixe } from '../engine/tests.testkit';
 import { sortDeTest } from './sortDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { desDuTest } from '../engine/dice.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,7 +59,7 @@ describe('États à durée (ConditionInstance.roundsLeft)', () => {
 
   it('op condition.durationRounds → pose en Rounds (Régurgitation : Sonné 1d10 Rounds)', () => {
     const c = pair().ally;
-    applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: { dice: { n: 1, sides: 10 } } }], { auteurId: null, idNeuf: idsDeTest });
+    opsAuxDes(c, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: { dice: { n: 1, sides: 10 } } }], { auteurId: null, idNeuf: idsDeTest }, desDuTest);
     const inst = c.conditions.find((x) => x.id === 'sonne')!;
     expect(inst.roundsLeft).toBeGreaterThanOrEqual(1);
     expect(inst.roundsLeft).toBeLessThanOrEqual(10);

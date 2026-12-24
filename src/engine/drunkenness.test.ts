@@ -85,7 +85,7 @@ describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09
     expect(desDeclaresDe({ op: 'intoxicate' }, c, ctxDe(CAT_4E))).toEqual([]);
     boit(c, CAT_4E, deFixe(1));
     expect(desDeclaresDe({ op: 'intoxicate' }, c, ctxDe(CAT_4E)).map((d) => [d.champ, d.spec])).toEqual([['ivresse', { n: 1, sides: 10 }]]);
-    boit(c, CAT_4E, deFixe(1), { des: new Map([[cleDeDe(0, 'ivresse'), 8]]) });
+    boit(c, CAT_4E, deFixe(8));
     expect(porteurDIvresse(c)?.ivre?.rangee).toBe('hargne');
     expect(c.psychTraits?.some((p) => p.type === 'animosite' && p.cible === ciblePsy.groupe('tout'))).toBe(true);
   });

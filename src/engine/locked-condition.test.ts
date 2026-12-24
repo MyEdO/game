@@ -29,6 +29,8 @@ import { itemFromTrappingById, weaponFromItem } from './items';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { opsAuxDes } from './opsAuxDes.testkit';
+import { desDuTest } from './dice.testkit';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -183,7 +185,7 @@ describe('Données — verrous & escapeStrength câblés (RAW)', () => {
     // Résolution du 1d10×5 (multiple de 5, borné 5..50) via applyOps.
     for (let i = 0; i < 20; i++) {
       const c = mk();
-      applyOps(c, structuredClone(ops), { auteurId: null, catalogue: cat, idNeuf: idsDeTest, label: 'Tenue indisciplinée' });
+      opsAuxDes(c, structuredClone(ops), { auteurId: null, catalogue: cat, idNeuf: idsDeTest, label: 'Tenue indisciplinée' }, desDuTest);
       const inst = c.conditions.find((x) => x.id === 'empetre')!;
       expect(inst.escapeStrength! % 5).toBe(0);
       expect(inst.escapeStrength).toBeGreaterThanOrEqual(5);

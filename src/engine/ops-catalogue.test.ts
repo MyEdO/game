@@ -18,6 +18,8 @@ import { applyOps, opSansObjet, type GameOp, type OpsCtx } from './ops';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { liveMorphRef } from './polymorph';
 import type { EffectSource } from './types';
+import { opsAuxDes } from './opsAuxDes.testkit';
+import { deFixe } from './dice.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const sort: EffectSource = { kind: 'sort', id: 'mue-du-temoin' };
@@ -163,7 +165,7 @@ describe('opérations sous le catalogue de leur partie', () => {
   it('lit le Bonus d’Endurance pour les blessures et l’État de chute', () => {
     const resultats = catalogues.map((cat) => {
       const cible = porteurDuProfil(cat, 12);
-      const journal = applyOps(cible, [{ op: 'fall', hauteur: { metres: 1 } }], contexte(cat));
+      const journal = opsAuxDes(cible, [{ op: 'fall', hauteur: { metres: 1 } }], contexte(cat), deFixe(4));
       return [faitsDe(journal).find((f) => f.genre === 'blessures')?.valeur, cible.conditions.some((e) => e.id === 'a-terre')];
     });
     expect(resultats).toEqual([[-4, true], [-2, false], [-4, true]]);

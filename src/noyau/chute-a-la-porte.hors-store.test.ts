@@ -52,6 +52,7 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { jetsEnVue } from './jetsEnVue';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -124,7 +125,7 @@ describe('(ii) le dé POSÉ remplace le tirage — `OpsCtx.des` lu par l’op `f
 
   it('SANS pose, l’op tire elle-même à la MÊME position du rng (pilote headless inchangé)', () => {
     const gabier = marin('gabier', { shipStation: 'greement' } as Partial<Combatant>);
-    applyOps(gabier, opsDeChute(), { auteurId: null, idNeuf: idsDeTest, hull: coque() });
+    opsAuxDes(gabier, opsDeChute(), { auteurId: null, idNeuf: idsDeTest, hull: coque() }, makeRNG(5));
     // Le rng est consommé dans l'ORDRE de l'op : hauteur (2d10) puis Dégâts (1d10).
     const oracle = makeRNG(5);
     const metres = rollDes(2, 10, oracle);

@@ -159,7 +159,7 @@ describe('tables migrées — sweep d\'application', () => {
       for (let de = 1; de <= 100; de++) {
         const c = hero();
         const r = tirerAuDe(sev, de, cat, { peche: sev === 'colere' ? de % 6 : 0 });
-        const lines = applyOps(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, now: 0 });
+        const lines = opsAuxDes(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, now: 0 }, makeRNG(de));
         expect(Array.isArray(lines)).toBe(true);
       }
     }
@@ -177,7 +177,7 @@ describe('tables migrées — sweep d\'application', () => {
       expect(op).toBeTruthy();
       expect((op as { escapeStrength?: unknown }).escapeStrength).toBeTruthy();
       const c = hero();
-      applyOps(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+      opsAuxDes(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, makeRNG(1));
       const inst = c.conditions.find((x) => x.id === 'empetre')!;
       expect(inst.escapeStrength! % 5).toBe(0);
       expect(inst.escapeStrength).toBeGreaterThanOrEqual(5);
@@ -194,7 +194,7 @@ describe('tables migrées — sweep d\'application', () => {
       if (r.tirage.rangee.id !== 'colere-tenez-compte-de-mes-enseignements') continue;
       found = true;
       const c = hero();
-      applyOps(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+      opsAuxDes(c, r.ops, { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, makeRNG(1));
       const p = c.castPenalties![0];
       expect(p.skill).toBe('priere');
       expect(p.mod).toBe(-10);
@@ -378,7 +378,7 @@ describe('castPenalty.days — durée en jours FORMULAIRE (`GameOp[\'castPenalty
   it('une formule à dés en jours est résolue sous RNG semé : untilTime = (1d10 + 3) × 24 × 60', () => {
     const attendu = makeRNG(11).int(1, 10); // même graine, même premier tirage que l'op ci-dessous
     const c = hero();
-    applyOps(c, [{ op: 'castPenalty', skill: { id: 'priere' }, mod: -10, days: { sum: [{ dice: { n: 1, sides: 10 } }, 3] } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup à durée en jours', now: 0 });
+    opsAuxDes(c, [{ op: 'castPenalty', skill: { id: 'priere' }, mod: -10, days: { sum: [{ dice: { n: 1, sides: 10 } }, 3] } }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup à durée en jours', now: 0 }, makeRNG(11));
     expect(c.castPenalties![0].untilTime).toBe((attendu + 3) * 24 * 60);
   });
 });

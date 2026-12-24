@@ -46,6 +46,8 @@ import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { pointsDesEffets } from '../engine/auStatut.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { desDuTest } from '../engine/dice.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -210,7 +212,7 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
       applyOps(h, [{ op: 'money', montant: { brass: 100 } }], { auteurId: null, idNeuf: idsDeTest });
       const pvAvant = h.wounds.current;
       const bourseAvant = bourseBrass(h);
-      applyOps(h, r.ops, { auteurId: null, idNeuf: idsDeTest });
+      opsAuxDes(h, r.ops, { auteurId: null, idNeuf: idsDeTest }, desDuTest);
       const marque =
         h.wounds.current !== pvAvant || (h.conditions ?? []).length > 0 || bourseBrass(h) !== bourseAvant;
       expect(marque, r.label).toBe(r.ops.length > 0);

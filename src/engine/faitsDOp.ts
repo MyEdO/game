@@ -23,7 +23,10 @@ import { degatsDeChute } from './movement';
 import { mainDuBras } from './localisations';
 import { brasPresents } from './localisationDuCoup';
 import { garanti } from '../lib/garanti';
-import { armeDeLaMain, itemFromGive, objetsAPrix } from './items';
+import { armeDeLaMain, chargeLArme, itemFromGive, objetsAPrix } from './items';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import type { TrappingResolver } from '../data/schemas/trappings.types';
+import type { GenreDeDeuxJets } from './combatFeatures/types';
 import { tablesDeCiblesDe } from './corruption';
 import { deitySkills, priestCult } from './magic';
 import { tirerLeSort } from './lecture';
@@ -293,6 +296,8 @@ export interface DemandeDe {
   table?: TableDeLOp;
   posee?: true;
   auMJ?: true;
+  /** Le genre de dé que sa cible peut lancer deux fois (`lanceDeuxFois`). MSRC 17 l.307 */
+  deuxJets?: GenreDeDeuxJets;
 }
 
 /**
@@ -314,7 +319,7 @@ interface ChampsDOp {
   removeShipPoste: 'poste';
   disarm: 'main';
   objetPerdu: 'objet';
-  poserDesQualites: `cible${number}`;
+  poserDesQualites: `cible${number}` | 'enMunitions.nombre';
   grantTrait: `cible${number}`;
   giveTrapping: 'cible' | 'famille' | 'niveau' | 'sort';
   rollMutation: string;
@@ -342,6 +347,7 @@ export interface DeDeclare<C extends string = string> {
   unite?: string;
   table?: TableDeLOp;
   posee?: true;
+  deuxJets?: GenreDeDeuxJets;
 }
 
 /**
@@ -494,7 +500,7 @@ function jouerSurLesObjets(ops: readonly GameOp[], ctx: OpsCtx, objets: ItemInst
     if (o.op === 'giveTrapping') {
       if (!don) objets.length = 0;
       objets.push(itemFromGive({ ...o, trappingId: o.objet?.id, spec: o.objet?.spec, price: undefined }, () => `don-${rang}-${objets.length}`, undefined, ctx.resolveTrapping, undefined, cat));
-    } else if (o.op === 'poserDesQualites' && o.qualites && !o.enMunitions) {
+    } else if (o.op === 'poserDesQualites' && o.qualites && !munitionDesQualites(o, objets[0], ctx.resolveTrapping, cat)) {
       for (const objet of objets) objet.qualities = [...objet.qualities, ...o.qualites.map(qualityInstance).filter((q) => !qualiteSuperflue(objet, q, cat))];
     } else if (o.op === 'rollTable') {
       for (const { champ, rolled, rangee } of desDuTirage(o, ctx, (c) => ctx.des?.get(cleDeDe(rang, c)), objets)) {
@@ -512,6 +518,14 @@ function enJeuApres(avant: readonly GameOp[], target: Combatant, ctx: OpsCtx): {
   jouerSurLesObjets(avant, ctx, objets);
   const uids = objets.map((it) => it.uid);
   return { objets, target: { ...target, items: [...(target.items ?? []).filter((it) => !uids.includes(it.uid)), ...objets] }, ctx: { ...ctx, objet: uids } };
+}
+
+/** La munition, parmi celles que nomme l'op `o`, qui charge l'objet `arme` et porte ses Qualités à sa place. ADE II 04 l.250 */
+export function munitionDesQualites(
+  o: Pick<Extract<GameOp, { op: 'poserDesQualites' }>, 'enMunitions'>, arme: ItemInstance | undefined, resolveTrapping: OpsCtx['resolveTrapping'], cat: Catalogue,
+): string | undefined {
+  const objetDe: TrappingResolver = resolveTrapping ?? ((id) => entreeDe('trappings', id, cat));
+  return arme && o.enMunitions?.objets.find((id) => chargeLArme(objetDe, { trappingId: id, subType: objetDe(id)?.subType?.id }, arme, cat));
 }
 
 /** Les dés qu'une op déclare en propre, hors ceux de ses formules (`desDesFormules`) : `demandesDeDes` les annonce à la porte,
@@ -548,7 +562,16 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const { length } = o.tirage === 'auHasard' ? objetsAPrix(target, catalogueDu(ctx)) : [];
     return length > 1 ? [{ champ: 'objet', spec: { n: 1, sides: length }, libelle: t('op.objetPerdu.de') }] : [];
   },
-  poserDesQualites: (o, _target, ctx) => ('cible' in o ? desDesCibles(tablesDuTirage(o), catalogueDu(ctx)) : []),
+  // ADE II 04 l.250
+  poserDesQualites: (o, target, ctx, avant) => {
+    const cat = catalogueDu(ctx);
+    const nombre = o.enMunitions?.nombre;
+    const munitions = enDes(nombre) && !ctx.sansMunitions && munitionDesQualites(o, enJeuApres(avant, target, ctx).objets[0], ctx.resolveTrapping, cat);
+    return [
+      ...('cible' in o ? desDesCibles(tablesDuTirage(o), cat) : []),
+      ...(munitions ? [{ champ: 'enMunitions.nombre' as const, spec: nombre.dice, libelle: t('op.don.deNombre') }] : []),
+    ];
+  },
   grantTrait: (o, _target, ctx) => desDesCibles(tablesDuTirage(o), catalogueDu(ctx)),
   // ADE II 04 l.402-416
   giveTrapping: (o, _target, ctx, _avant, rang) => {
@@ -571,7 +594,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
       des.push({ champ: table, spec, libelle: mutationTablePlayerLabel(table, cat), table: { tableId: table, mod: 0, enjeu: combatStakeRef('mutation-tableau', undefined, cat) } });
       return ctx.des?.get(cleDeDe(rang, table));
     }, cat);
-    return m ? [...des, ...desDesCibles(tablesDeCiblesDe(m), cat)] : des;
+    return [...des, ...(m ? desDesCibles(tablesDeCiblesDe(m), cat) : [])].map((d) => ({ ...d, deuxJets: 'mutation' }));
   },
   deitySkillMod: (o, target, ctx) => {
     const cat = catalogueDu(ctx);
@@ -605,7 +628,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     return [...desDuTirage(o, ctx, (champ) => ctx.des?.get(cleDeDe(rang, champ)), objets)].flatMap(({ champ, mod, rolled, rangee }): DeDeclare[] => {
       const de = { champ, spec, ...habillageDuTirage(o, mod, cat) };
       if (!rangee) return [de];
-      const dessous = { ...vu.ctx, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)) };
+      const dessous = { ...vu.ctx, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)), ...(o.table && o.sansMunitions ? { sansMunitions: true as const } : {}) };
       return [de, ...demandesDeDes(rangee.ops, vu.target, dessous).map(({ cle, ...d }) => ({ champ: `${champ}${cle}`, ...d }))];
     });
   },
@@ -691,12 +714,14 @@ function visiterLesDes(o: GameOp, voir: (champ: string, spec: DiceSpec, poser: (
   }
 }
 
-/** Les dés des formules que l'op `o` résout. Une chute dit elle-même les siens (`hauteurDeChute`) ; les attaques subies se
- *  jouent hors d'elle. */
+/** Les dés des formules que l'op `o` résout. Une chute et les munitions d'une Qualité disent elles-mêmes les leurs
+ *  (`DES_DUNE_OP`) ; les attaques subies se jouent hors d'elle. */
 function desDesFormules(o: GameOp): DeDeclare[] {
   if (o.op === 'fall' || estOpDAttaquesSubies(o)) return [];
   const des: DeDeclare[] = [];
-  visiterLesDes(o, (champ, spec) => des.push({ champ, spec, ...habillageDuDe(o.op, champ) }));
+  visiterLesDes(o, (champ, spec) => {
+    if (o.op !== 'poserDesQualites' || champ !== 'enMunitions.nombre') des.push({ champ, spec, ...habillageDuDe(o.op, champ) });
+  });
   return des;
 }
 
@@ -770,7 +795,7 @@ export function opDemandeUnDe(op: GameOp): boolean {
     case 'reduceDiseaseDays': return op.dice !== undefined;
     case 'objetPerdu': return op.tirage === 'auHasard';
     case 'deitySkillMod': return op.pick !== 'all';
-    case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || desDesFormules(op).length > 0;
+    case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || ('enMunitions' in op && enDes(op.enMunitions?.nombre)) || desDesFormules(op).length > 0;
     case 'giveTrapping': return op.cible !== undefined || op.sortTire !== undefined || desDesFormules(op).length > 0;
     default: return op.op in DES_DUNE_OP || op.op in DES_DUNE_OP_DU_MONDE || desDesFormules(op).length > 0;
   }

@@ -464,6 +464,20 @@ describe('#7587 — ce qui se joue sans ouvrir de dé à la porte refuse le dé'
     expect(chaqueRound(DE)).toEqual(['ops.0 GameOp « perRound » : op « heal » à dé : elle se joue ici sans ouvrir de dé à la porte.']);
   });
 
+  it('le palier d’un seuil', () => {
+    const auSeuil = (amount: unknown) => fautes(gameOpSchema, { op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 8, ops: [{ op: 'heal', amount }] }] });
+    expect(auSeuil({ rolled: true })).toEqual([]);
+    expect(auSeuil(DE)).toEqual([expect.stringContaining('op « heal » à dé : elle se joue ici sans ouvrir de dé à la porte.')]);
+  });
+
+  it.each(['grantTrait', 'domeWard'])('%s : le Trait qu’elle accorde, ou qu’il confère, porte un Indice écrit, jamais une fourchette', (op) => {
+    const accorde = (trait: object) => fautes(gameOpSchema, { op, trait: { id: 'arme', value: 3, ...trait } });
+    const refus = expect.stringContaining('une op accorde un Indice écrit, jamais une fourchette à tirer.');
+    expect(accorde({})).toEqual([]);
+    expect(fautes(gameOpSchema, { op, trait: { id: 'peur', plage: { min: 1, max: 2 } } })).toContainEqual(refus);
+    expect(accorde({ confere: [{ id: 'peur', plage: { min: 1, max: 2 } }] })).toContainEqual(refus);
+  });
+
   it.each([['rounds', 'left'], ['clock', 'minutes']])('la durée d’une fenêtre de Détermination (%s)', (scale, champDeDuree) => {
     expect(parse(fenetreDeDeterminationSchema, { scale, [champDeDuree]: 2 })).toBe(true);
     expect(parse(fenetreDeDeterminationSchema, { scale, [champDeDuree]: DE })).toBe(false);

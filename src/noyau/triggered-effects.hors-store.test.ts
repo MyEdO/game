@@ -25,6 +25,8 @@ import { engage } from '../engine/engagement';
 import { testScene } from '../scenes/test-fixture';
 import { EMPTY_FLOW, evalCondition, spellEffectOps } from '../engine/flowCore';
 import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { deFixe } from '../engine/dice.testkit';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { reluDans } from './combatDeTest.testkit';
@@ -419,9 +421,8 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
 
   it('op rollThreshold : UN d10 → soin = la valeur du dé via Formula {rolled}', () => {
     const c = mk({ wounds: blessuresDeBase(20, 0) });
-    applyOps(c, [{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
-    expect(c.wounds.current).toBeGreaterThanOrEqual(1); // a soigné le dé (1..10)
-    expect(c.wounds.current).toBeLessThanOrEqual(10);
+    opsAuxDes(c, [{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, deFixe(7));
+    expect(c.wounds.current).toBe(7);
   });
 
   it('TRAIT Régénération : onRoundStart, PB>0 → le d10 passe par la porte et régénère sa valeur', () => {

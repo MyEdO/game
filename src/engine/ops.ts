@@ -215,7 +215,6 @@ import {
   type ContexteDeNaissanceDObjet,
   type JetPourToucher,
   type TrappingResolver,
-  chargeLArme,
   valeurDeLObjet,
   maintenirLesPieces,
 } from './items';
@@ -272,7 +271,7 @@ import { blessuresDExposition, releverBlessuresDExposition } from './passifsDePr
 import { usageDe, usageDePoison } from './consumables';
 import type { MotifDeRefusDeRecuperation } from './rest';
 import type { PlayerText } from '../i18n/playerText';
-import { tirerLaFourchette, type TraitInstance } from './statEntry';
+import type { TraitInstance } from './statEntry';
 import { campOf } from './relations';
 import { woundsFromHit } from './woundsCalc';
 import type { ChaosAlign, ExposureLevel } from './corruption';
@@ -286,6 +285,7 @@ import {
   desDeclaresDe,
   desDuTirage,
   hauteurDeChute,
+  munitionDesQualites,
   poserLesDes,
   sousVueDesDes,
   viseLeGroupe,
@@ -2229,7 +2229,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           }
           break;
         }
-        const sorte = o.enMunitions?.objets.find((id) => chargeLArme(resoudreTrapping, { trappingId: id, subType: resoudreTrapping(id)?.subType?.id }, enJeu[0], cat));
+        const sorte = munitionDesQualites(o, enJeu[0], ctx.resolveTrapping, cat);
         if (sorte && ctx.sansMunitions) break;
         const munitions = sorte && { ...itemFromGive({ trappingId: sorte }, ctx.idNeuf, source, ctx.resolveTrapping, undefined, cat), qty: Math.max(1, Math.round(formuleDuCtx(o.enMunitions!.nombre, sujets, ctx))), ...(enJeu[0].identified === false ? { identified: false as const } : {}) };
         const nommees = o.qualites ?? [];
@@ -2329,7 +2329,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (!viseLeGroupe(o, target, cat)) break; // « les Mort-vivant/Démoniaque gagnent Instable » (Bannissement)
         if (estOpAChoix(o) && ctx.onChoixDOp?.(target, o, choixDuTrait(o.trait.id, target, cat), ctx)) break;
         const duree = durationFromOp(o, ctx, sujets);
-        for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: ciblesTombees(tablesDuTirage(o), lecteurDe(iOp, desDeclaresDe(o, target, ctx)), cat), fourchette: (plage, graine) => tirerLaFourchette(plage, graine), issue: ctx.issue, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption, src: source }, cat)) {
+        for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: ciblesTombees(tablesDuTirage(o), lecteurDe(iOp, desDeclaresDe(o, target, ctx)), cat), issue: ctx.issue, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption, src: source }, cat)) {
           const accorde = grantTrait(target, inst, ctx.idNeuf, cat);
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({
@@ -2960,7 +2960,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'domeWard': {
-        const [ward] = traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: [], fourchette: (plage, graine) => tirerLaFourchette(plage, graine) }, cat);
+        const [ward] = traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: [] }, cat);
         if (ward.value === undefined) throw new Error(`[domeWard] Trait « ${ward.id} » octroyé sans Indice (LDB 47 l.410)`);
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];

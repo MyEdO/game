@@ -8,13 +8,15 @@ import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant, Weapon } from './types';
-import { applyOps, type OpsCtx, type GameOp } from './ops';
+import type { OpsCtx, GameOp } from './ops';
 import { syncDerivedConditions, COND, poserLEtat } from './conditions';
 import { type Applique, type FaitApplique, estUnGain, faitsDe, gainsSommes } from './faits';
 import { nomDe, poserLeNommeur } from './nom';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { opsAuxDes } from './opsAuxDes.testkit';
+import { desDuTest, deFixe } from './dice.testkit';
 
 
 function heros(p: Partial<Combatant> = {}): Combatant {
@@ -29,7 +31,7 @@ function heros(p: Partial<Combatant> = {}): Combatant {
 }
 const ctx = (x: Partial<OpsCtx> = {}): OpsCtx => ({ idNeuf: idsDeTest, auteurId: null, now: 0, ...x });
 const EPEE = { label: 'Épée', type: 'melee', damage: { flat: 4, plusBF: true }, qualities: [], reach: 'Moyenne' } as unknown as Weapon;
-const appliquer = (ops: GameOp[], c = heros(), x: Partial<OpsCtx> = {}): Applique => applyOps(c, ops, ctx(x));
+const appliquer = (ops: GameOp[], c = heros(), x: Partial<OpsCtx> = {}, rng = desDuTest): Applique => opsAuxDes(c, ops, ctx(x), rng);
 const sur = { cible: 'h', camp: 'groupe' } as const;
 
 /** `source` : ce qui applique le lot (`sourceDuLot`) que la ligne nomme, argument de rendu jamais porté par le fait. */
@@ -119,7 +121,7 @@ const CORPUS: Cas[] = [
     appliquer([{ op: 'money', montant: { brass: 500 } }], c);
     return appliquer([{ op: 'money', montant: { brass: -30 } }], c, { label: 'Péage' });
   }, faits: [{ genre: 'argent', ...sur, valeur: -30 }], source: { libelle: 'Péage' } },
-  { nom: 'objets reçus en nombre tiré', jouer: () => appliquer([{ op: 'giveTrapping', objet: { id: 'ration' }, count: { dice: { n: 1, sides: 10 } } }], heros(), {}),
+  { nom: 'objets reçus en nombre tiré', jouer: () => appliquer([{ op: 'giveTrapping', objet: { id: 'ration' }, count: { dice: { n: 1, sides: 10 } } }], heros(), {}, deFixe(7)),
     faits: [{ genre: 'possession', ...sur, objet: { trapping: 'ration', nom: fixtureText('Vivres, 1 jour') }, valeur: 7 }] },
   { nom: 'profil personnalisé reçu', jouer: () => appliquer([{ op: 'giveTrapping', custom: 'Babiole' }]),
     faits: [{ genre: 'possession', ...sur, objet: { custom: fixtureText('Babiole') }, valeur: 1 }] },

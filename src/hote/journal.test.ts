@@ -77,6 +77,8 @@ import type { VainqueurOppose } from '../engine/tests';
 import { RESERVES, redigerLEntree, texteDeLaPiste, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
 import type { TavernGameResult } from '../engine/tavernGame';
 import type { CodexTarget } from '../engine/ruleRefs';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { desDuTest } from '../engine/dice.testkit';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
 
@@ -109,7 +111,7 @@ describe('le journal rédige la possession et la donnée désignée', () => {
   it('le bien sorti se dit « perd », son nombre d’unités et sa source, au ton de l’échec chez un allié', () => {
     const c = heros();
     applyOps(c, [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 3 }], { auteurId: null, idNeuf: idsDeTest });
-    const [entree] = applyOps(c, [{ op: 'objetPerdu', tirage: 'auHasard' }], { auteurId: null, idNeuf: idsDeTest, label: 'Impayés' });
+    const [entree] = opsAuxDes(c, [{ op: 'objetPerdu', tirage: 'auHasard' }], { auteurId: null, idNeuf: idsDeTest, label: 'Impayés' }, desDuTest);
     expect(redigerLEntree(entree!)).toBe(`Cobaye perd ${refLabel('trappings', { id: 'ration' })} (Impayés).`);
     expect(tonDeLEntree(entree!)).toBe('echec');
   });

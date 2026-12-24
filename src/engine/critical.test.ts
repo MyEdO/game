@@ -18,7 +18,7 @@ import { findTableEntryIndex } from './tables';
 import { setEnTete, resetData } from '../data/overrides';
 import { tablesDeLocalisation } from '../data';
 import type { Combatant, HitLocation } from './types';
-import { desEnSuite } from './dice.testkit';
+import { desEnSuite, desDuTest } from './dice.testkit';
 import { LOCALISATIONS_DE_COUP } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { entreeDeFait, faitsDe } from './faits';
@@ -266,7 +266,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     const parRangee = CRITIQUE_DOCS.flatMap((doc) => doc.entries.flatMap((e) => amputations(e).map((op) => ({ id: `${doc.jeu}/${e.id}`, op, lieu: LIEU[doc.localisation] }))));
     expect(parRangee.length, 'les tables portent des op `amputer`').toBeGreaterThan(0);
     for (const { id, op, lieu } of parRangee) {
-      const sortie = applyOps(cible(30), [op], { auteurId: null, idNeuf: idsDeTest, location: lieu });
+      const sortie = opsAuxDes(cible(30), [op], { auteurId: null, idNeuf: idsDeTest, location: lieu }, desDuTest);
       expect(sortie.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte)), id).toEqual(['sequelle']);
     }
   });

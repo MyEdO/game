@@ -1042,8 +1042,8 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
 
   it('signale le jet modifié hors de la table sans appliquer la rangée « Mort »', () => {
     const c = hero();
-    const ctx = { catalogue: cat, idNeuf: idsDeTest, rng: deFixe(10), auteurId: null };
-    expect(() => applyOps(c, [table({ mod: 90 })], ctx)).toThrow('[rangée de table] « 100 » introuvable');
+    const ctx = { catalogue: cat, idNeuf: idsDeTest, auteurId: null };
+    expect(() => opsAuxDes(c, [table({ mod: 90 })], ctx, deFixe(10))).toThrow('[rangée de table] « 100 » introuvable');
     expect(c.dead).not.toBe(true);
   });
 
@@ -1143,7 +1143,7 @@ describe('op `narrative` : une entrée `narration`, la prose de la donnée telle
     const ctx = { auteurId: null, idNeuf: idsDeTest };
     expect(applyOps(c, [{ op: 'narrative', text: 'Une prose d’auteur.' }], ctx)).toEqual([{ sorte: 'narration', texte: 'Une prose d’auteur.' }]);
     for (let graine = 1; graine <= 10; graine++) {
-      const [e, ...reste] = applyOps(c, [{ op: 'narrative', text: 'combien', nombre: { dice: { n: 1, sides: 10 } } }], { ...ctx });
+      const [e, ...reste] = opsAuxDes(c, [{ op: 'narrative', text: 'combien', nombre: { dice: { n: 1, sides: 10 } } }], { ...ctx }, makeRNG(graine));
       expect(reste).toEqual([]);
       expect(e).toEqual({ sorte: 'narration', texte: 'combien', nombre: expect.any(Number) });
       const { nombre } = e as { nombre: number };

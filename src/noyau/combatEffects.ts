@@ -90,7 +90,7 @@ import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
 import { degatsDeChute, fallFromTest } from '../engine/movement';
-import { chuteToujoursDeliberee } from '../engine/combatFeatures/dispatch';
+import { chuteToujoursDeliberee, lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import { bonus, bonusDe, effectiveChar } from '../engine/characteristics';
 import { acteurOuPnjDeScene, ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import {
@@ -314,6 +314,7 @@ import {
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import {
+  gardeDeDeuxJets,
   buildBand,
   candidatsDuTest,
   choiceStep,
@@ -1042,12 +1043,18 @@ function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ct
     },
   } as const;
   const purpose = revealPurpose('sequence', false);
+  const deuxFois = demande.deuxJets !== undefined && lanceDeuxFois(cible, demande.deuxJets, get().catalogue); // MSRC 17 l.307
   if (demande.table) {
     const { enjeu, ...table } = demande.table;
-    pushStep(set, (i) => tableStep({ ...spec, id: `${spec.id}-${i}`, icon: 'navigation/des', table, stake: enjeu }), purpose);
+    pushStep(set, (i) => {
+      const etape = { ...spec, id: `${spec.id}-${i}`, icon: 'navigation/des', table, stake: enjeu } as const;
+      return deuxFois ? gardeDeDeuxJets(get, etape, cible.id) : tableStep(etape);
+    }, purpose);
     return;
   }
-  pushDie(set, { ...spec, icon: 'journal/chute', spec: demande.spec, ...(demande.unite ? { unite: demande.unite } : {}) }, purpose);
+  const etape = { ...spec, icon: 'journal/chute', spec: demande.spec, ...(demande.unite ? { unite: demande.unite } : {}) } as const;
+  if (deuxFois) pushStep(set, () => gardeDeDeuxJets(get, etape, cible.id), purpose);
+  else pushDie(set, etape, purpose);
 }
 
 /**

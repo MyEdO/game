@@ -16,6 +16,8 @@ import { removeActiveEffects } from './conditions';
 import { effectiveMovement } from './encumbrance';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
+import { opsAuxDes } from './opsAuxDes.testkit';
+import { deFixe } from './dice.testkit';
 
 function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -117,12 +119,12 @@ describe('ActiveEffect.passive — les ops d’un effet portent leur source', ()
     // « inutilisable pour 1d10 − (Bonus d'Endurance) Rounds (minimum de 1) » (AA 07 l.113) : BE 10, d10 = 1.
     const NUE: Formula = { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] };
     const costaud = hero({ characteristics: { ...hero().characteristics, endurance: 100 } });
-    applyOps(costaud, [{ op: 'maxWeaponHands', hands: 1, durationRounds: { minimum: 1, of: NUE } }], { auteurId: null, idNeuf: idsDeTest, label: 'Choc au bras' });
+    opsAuxDes(costaud, [{ op: 'maxWeaponHands', hands: 1, durationRounds: { minimum: 1, of: NUE } }], { auteurId: null, idNeuf: idsDeTest, label: 'Choc au bras' }, deFixe(1));
     expect(costaud.activeEffects![0].duration).toEqual({ scale: 'rounds', left: 1 });
 
     // La MEME op sans la borne : le moteur ne la remet pas — zéro Round, comme toute autre durée.
     const sansBorne = hero({ characteristics: { ...hero().characteristics, endurance: 100 } });
-    applyOps(sansBorne, [{ op: 'maxWeaponHands', hands: 1, durationRounds: NUE }], { auteurId: null, idNeuf: idsDeTest, label: 'Choc au bras' });
+    opsAuxDes(sansBorne, [{ op: 'maxWeaponHands', hands: 1, durationRounds: NUE }], { auteurId: null, idNeuf: idsDeTest, label: 'Choc au bras' }, deFixe(1));
     expect(sansBorne.activeEffects![0].duration).toEqual({ scale: 'rounds', left: -9 });
   });
 

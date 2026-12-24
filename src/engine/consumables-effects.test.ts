@@ -12,13 +12,14 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { Combatant } from './types';
 import { itemFromTrappingById } from './items';
-import { applyOps } from './ops';
 import { flattenFlow, type Flow, type EffectOp } from './flowCore';
 import { consumableOps, consommableDe } from './consumables';
 import { MINUTES_PER_DAY } from './clock';
 import { testValue } from './skills';
 import type { Disease } from './disease';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { opsAuxDes } from './opsAuxDes.testkit';
+import { desDuTest } from './dice.testkit';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 type FlowDAuteur = NonNullable<Objet['consumable']>;
@@ -97,7 +98,7 @@ const activeDisease = (id: string, durationDays: number): Disease => ({
 /** Applique le Flow d'un consommable SANS nœud test (effet/si seulement) au buveur — voie moteur pur. */
 function drinkPure(c: Combatant, id: string): void {
   for (const leaf of flattenFlow(flowDe(id), { flags: {}, gameTime: 0, party: [c], target: view(c), caster: view(c) })) {
-    applyOps(c, (leaf as EffectOp).ops, { auteurId: c.id, idNeuf: idsDeTest, caster: c, now: 0, catalogue: cat });
+    opsAuxDes(c, (leaf as EffectOp).ops, { auteurId: c.id, idNeuf: idsDeTest, caster: c, now: 0, catalogue: cat }, desDuTest);
   }
 }
 /** ActorView minimal pour les Conditions `compare`/`has` des flows de consommable. */
