@@ -10,6 +10,7 @@
 import type { Emprise, Scene } from '../scene';
 import type { AtelierDeBati, PointDeBati } from './atelier';
 import { couleur, F, G, lotDe, N, type Plan, W } from './lot';
+import { poserPassageCouvert } from './passageCouvert';
 import { joinery, type Menuiserie, type Onglet } from './menuiserie';
 import { poserMascaron } from './mascaron';
 import { fenetreDuRez } from './modelesDeFenetre';
@@ -280,7 +281,8 @@ export function devantures(atelier: AtelierDeBati): Devantures {
 
   /** Les `ajouts` du côté, posés à son repère ; un `partiesDuChantier` pose ses parties à l'échelle et au centre de leur
    *  union au POC, sur sa longueur utile `largeur` centrée en `x`, puis leur linteau (conception V2a-1 E3-D § 3.1). */
-  function poserLesAjouts(ajouts: readonly NonNullable<Emprise['ajouts']>[number][], h: number, { sansFenetres, fenetres, auvents }: MaisonMarchande, placer?: (y: number, niveau?: number) => void) {
+  function poserLesAjouts(ajouts: readonly NonNullable<Emprise['ajouts']>[number][], h: number, maison: MaisonMarchande, placer?: (y: number, niveau?: number) => void) {
+    const { sansFenetres, fenetres, auvents } = maison;
     for (const ajout of ajouts) {
       placer?.('y' in ajout ? ajout.y : 0, ajout.type === 'boite' ? ajout.acces?.niveau : undefined);
       if (ajout.type === 'boite') box(ajout.x, ajout.y, ajout.z, ajout.w, ajout.h, ajout.d, ajout.matiere, couleur(ajout.couleur));
@@ -291,6 +293,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       else if (ajout.type === 'etai') appliques.etai(ajout);
       else if (ajout.type === 'cabane') appliques.cabane(ajout);
       else if (ajout.type === 'traverse') appliques.traverse(ajout);
+      else if (ajout.type === 'passageCouvert') atelier.horsDuMur(() => poserPassageCouvert(atelier, detail, maison, ajout));
       else if (ajout.type === 'fenetre') {
         if (sansFenetres) continue;
         const poser = ajout.cintree ? detail.fenetreCintree : detail.windowAt;
