@@ -584,9 +584,12 @@ function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur
   return riposte ? -total : total;
 }
 
+/** Ce que lit d'une manœuvre sa valeur attendue ; un geste offert n'en porte que les effets, sans prix. */
+type ManoeuvrePesee = Pick<ManeuverDef, 'defense' | 'stat' | 'coutEnAvantage' | 'modeDAvantage'> & { effects?: readonly { on?: NonNullable<ManeuverDef['effects']>[number]['on']; flow: Flow }[] };
+
 /** Ce que l'IA attend de la manœuvre `def` jouée par `auteur` sur `cible` (lui-même sur soi), `elan` lui restant une fois le
  *  prix payé : chaque issue, à sa chance ; `combatants`, d'où `pourChaque` tire les adversaires Engagés. #7491 */
-export function issuesDeLaManoeuvre(def: Pick<ManeuverDef, 'effects'>, auteur: Combatant, cible: Combatant, elan: number, cat: Catalogue, combatants: readonly Combatant[] = []): { poids: number; ops: OpAttendue[] }[] {
+export function issuesDeLaManoeuvre(def: Pick<ManoeuvrePesee, 'effects'>, auteur: Combatant, cible: Combatant, elan: number, cat: Catalogue, combatants: readonly Combatant[] = []): { poids: number; ops: OpAttendue[] }[] {
   return (def.effects ?? []).reduce<{ poids: number; ops: OpAttendue[] }[]>((debuts, e) => {
     const vise = e.on === 'soi' ? auteur : cible;
     // La cible de chaque nœud d'un sous-Flow joué contre un adversaire Engagé. HEP 30
@@ -612,7 +615,7 @@ export function issuesDeLaManoeuvre(def: Pick<ManeuverDef, 'effects'>, auteur: C
 /** La valeur attendue de la manœuvre `def` d'`auteur` sur les `cibles` qu'elle atteint, l'unité d'`opValue` : la somme de
  *  leurs issues à leur chance, moins l'Avantage qu'elle coûte. Une op nuisible au camp de l'auteur compte en moins dans une branche qui le dessert, et
  *  pour rien ailleurs (#6035) ; une frappe accordée, son espérance (`valeurDesFrappes`). `elan` : son Avantage dépensable ; `indice` : celui de la manœuvre. #7491 */
-export function valeurDeLaManoeuvre(def: ManeuverDef, auteur: Combatant, cibles: readonly Combatant[], ctx: OpEvalCtx & { elan: number; indice?: number }): number {
+export function valeurDeLaManoeuvre(def: ManoeuvrePesee, auteur: Combatant, cibles: readonly Combatant[], ctx: OpEvalCtx & { elan: number; indice?: number }): number {
   const cat = catalogueDu(ctx);
   const prix = prixSurLElan(def, ctx.elan);
   const valeurDe = ({ op, sujet, cible, defavorable }: OpAttendue): number => {
@@ -627,7 +630,7 @@ export function valeurDeLaManoeuvre(def: ManeuverDef, auteur: Combatant, cibles:
 
 /** La somme de `mesure` sur les ops que la manœuvre `def` d'`auteur` joue sur chacune des `cibles`, chaque issue à sa chance,
  *  et chaque touche à celle de passer la défense qu'elle rencontre. */
-function attenduDeLaManoeuvre(def: ManeuverDef, auteur: Combatant, cibles: readonly Combatant[], elan: number, ctx: OpEvalCtx, mesure: (o: OpAttendue) => number): number {
+function attenduDeLaManoeuvre(def: ManoeuvrePesee, auteur: Combatant, cibles: readonly Combatant[], elan: number, ctx: OpEvalCtx, mesure: (o: OpAttendue) => number): number {
   const cat = catalogueDu(ctx);
   return cibles.reduce((total, cible) => total + (def.defense && def.stat ? chanceEnMelee(auteur, cible, cat) : 1)
     * issuesDeLaManoeuvre(def, auteur, cible, elan, cat, ctx.combatants).reduce((n, { poids, ops }) => n + poids * ops.reduce((m, o) => m + mesure(o), 0), 0), 0);

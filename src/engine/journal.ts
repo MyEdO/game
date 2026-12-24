@@ -33,7 +33,7 @@ import type { Distance, TravelMode } from './travel';
 import type { ProcedureDeVoie } from './coque';
 import type { Allure } from './mountTravel';
 import type { FacteurDePoursuite, IssueDePoursuite } from './pursuit';
-import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
+import type { PorteeDAssaut, RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import type { IssueDeLaBataille } from './massBattle';
 import type { PosteDuLieu } from './effectifs';
 import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool, PrerequisDeBataille } from './activities';
@@ -649,8 +649,9 @@ export type RaisonDuRefus =
   | { motif: 'stanceHeroOnlyCrowd' | 'stanceHeroOnlyHold' | 'stanceNoCrowd' | 'stanceNoMovementToYield' | 'stanceSansObjet' | 'stanceNotAShot'
       | 'approcheToiPourFrapper' | 'chargeHorsPortee' | 'desengageAvantDeRejoindre' | 'cibleHorsDePortee' | 'meleeOutOfRange'
       | 'sansJeteur' | 'sansParticipant' | 'sansPartenaire' | 'ligneDeVueMasquee' }
-  | { motif: 'attaqueInterdite'; qui: NomDeDonnee; portee: 'melee' | 'distance'; source: NomDeDonnee }
-  | { motif: 'determinationInterdite'; qui: NomDeDonnee; source: NomDeDonnee }
+  | { motif: 'attaqueInterdite'; qui: NomDeDonnee; portee: PorteeDAssaut; source: NomDeDonnee }
+  | { motif: 'determinationInterdite' | 'actionInterdite' | 'mouvementImpose'; qui: NomDeDonnee; source: NomDeDonnee }
+  | { motif: 'attaqueImposee'; qui: NomDeDonnee; cible: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'equipeTropReduite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
       | 'engageSansPistolet' | 'armeARecharger'; qui: NomDeDonnee; arme: NomDeDonnee }
   | { motif: 'tirTropProche'; arme: NomDeDonnee; bande: NomDeDonnee }
@@ -1122,6 +1123,8 @@ export type GesteJoue =
   | { verbe: 'auContact'; cible: Designe; choix: 'contact' | 'normal' | null }
   | { verbe: 'agirEnPremier'; rapide?: true }
   | { verbe: 'agirEnDernier' }
+  /** Le déplacement qu'un effet impose (op `tourImpose`). VDM 08 l.345 */
+  | { verbe: 'subirLeMouvement'; source: NomDeDonnee }
   | { verbe: 'franchir'; passage: 'escalade' | 'rebord' }
   | { verbe: 'virerDeBord'; cap: Dir8 }
   | { verbe: 'avancer'; cases: number; echelle?: Echelle; cap: Dir8 }

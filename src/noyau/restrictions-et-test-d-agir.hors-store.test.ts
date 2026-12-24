@@ -269,5 +269,5 @@ it('le Codex dit chaque champ', () => {
 });
 
 it('un combattant sans effet ne perd rien', () => {
-  expect(conditionGating(combattantDeTest(), CAT)).toMatchObject({ noAction: false, augmentationsIgnorees: false, determination: undefined, volInterdit: false });
+  expect(conditionGating(combattantDeTest(), CAT)).toMatchObject({ noAction: undefined, augmentationsIgnorees: false, determination: undefined, volInterdit: false });
 });

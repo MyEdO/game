@@ -3,6 +3,7 @@
  * la même moitié de Mouvement que `half` (Sonné, LDB 16 l.125), et ferme en plus la Course et la Charge ; `none`
  * (Empêtré) ôte tout Mouvement. Chaque État se pose par la couture du jeu (`poserLEtat`).
  */
+import { dataLabel } from '../data/schemas/dataLabel';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { conditionGating, poserLEtat } from '../engine/conditions';
@@ -32,7 +33,7 @@ function porteur(movement: number, etats: string[]): { c: Combatant; battle: Bat
 
 describe('`gating.movement` : `crawl` divise le Mouvement comme `half`, et ne laisse ni courir ni charger', () => {
   const prone: RaisonDuRefus = { motif: 'prone' };
-  const horsDAgir: RaisonDuRefus = { motif: 'unableToAct' };
+  const horsDAgir: RaisonDuRefus = { motif: 'actionInterdite', qui: dataLabel('Doc'), source: dataLabel('Sonné') };
   const immobile: RaisonDuRefus = { motif: 'cannotMove' };
   for (const M of [4, 5]) {
     const moitie = Math.floor(M / 2);

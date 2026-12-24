@@ -34,7 +34,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, varianteDe, type CiblePsy } from './psych/ciblage';
 import { opPsy } from './psych/opsPsy';
 import { SizeCategory, sizeGap } from './size';
-import { COND, hasCondition, isOutOfAction, removeActiveEffects } from './conditions';
+import { attaqueImposee, COND, hasCondition, isOutOfAction, removeActiveEffects } from './conditions';
 import { groupMatch, groupesDe, groupesPercus, racesDe, selonLOrdreDesGroupes, type PorteurDeGroupes } from './groups';
 import { campOf, relationBetween } from './relations';
 import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './traits/dispatch';
@@ -340,11 +340,13 @@ export function ciblesAPulsion(porteur: Pick<Combatant, 'psychState'>, cat: Cata
 }
 
 /** Les combattants en action, de TOUT `kind`, que vise en appartenance une Cible à pulsion de `porteur`
- *  (`ciblesAPulsion`) : son vivier d'attaque s'étend à eux, alliés compris. LDB 21 l.21, l.41 ; #3045 */
+ *  (`ciblesAPulsion`), ou tous sous l'attaque qu'un effet impose parmi `tous` (`attaqueImposee`) : son vivier d'attaque
+ *  s'étend à eux, alliés compris. LDB 21 l.21, l.41 ; PDTC 27 l.383 ; #3045 */
 export function ciblesDePulsion(porteur: Combatant, combattants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const cibles = ciblesAPulsion(porteur, cat);
-  if (!cibles.length) return [];
-  return combattants.filter((c) => c.id !== porteur.id && !c.dead && !isOutOfAction(c, cat) && cibles.some((cb) => vise(cb, sourceCombattant(c), 'appartenance', porteur, cat)));
+  const tous = attaqueImposee(porteur, cat)?.parmi === 'tous';
+  if (!cibles.length && !tous) return [];
+  return combattants.filter((c) => c.id !== porteur.id && !c.dead && !isOutOfAction(c, cat) && (tous || cibles.some((cb) => vise(cb, sourceCombattant(c), 'appartenance', porteur, cat))));
 }
 
 /** `refreshDefendedPsych` pour TOUT un roster (chacun mesuré contre l'ensemble) — forme appelée par les

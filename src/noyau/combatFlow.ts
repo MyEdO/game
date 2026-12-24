@@ -238,6 +238,10 @@ import { impossibleHorsDeSaTaille, sizeGap } from '../engine/size';
 import { dir8Schema, type ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import {
   budgetsDAllure,
+  cibleImposee,
+  mouvementImpose,
+  refusDAttaquer,
+  refusHorsDeLaCibleImposee,
   hasFreeWeaponAttack,
   courseGratuite,
   coutDeLAction,
@@ -272,6 +276,7 @@ import {
   distanceAuSol,
   distanceDeContact,
   footprintN,
+  porteeDuContact,
   porteParLaScene,
 } from './monde/footprint';
 import {
@@ -655,7 +660,6 @@ import {
   cannotDefend,
   sansCouvertDeStructure,
   canTakeAction,
-  conditionGating,
   applyZeroWounds,
   loseWounds,
   hemorragieImmediate,
@@ -923,7 +927,7 @@ import {
   makeLosMemo,
 } from './monde/lineOfSight';
 import { ciblesDeLaVisee, gacherLaVisee } from './visee';
-import { etiquettesDesObjetsPortes, sourcePsyAuCombat, sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
+import { etiquettesDesObjetsPortes, sourcePsyAuCombat, sourcesPsyEnVue } from './monde/porteurs';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from '../engine/cover';
 import { couvertDuPoste } from '../engine/navalTraits';
 import {
@@ -1004,6 +1008,7 @@ import { exposureShelterFromTent, exposureTestCount, type ExposureKind, type Exp
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, sansAugmentationDuGroupe } from '../engine/weaponGroup';
 import {
   distancesDeMarcheVers,
+  placesAPortee,
   moveReachFor,
   flyReachable,
   reachable,
@@ -1549,7 +1554,7 @@ export function paireDesDeuxArmes(get: Get<JeuAvecCatalogue>, c: Combatant): { p
 }
 
 /** Refus d'une attaque de `active` à l'arme `w` qui ne dépendent pas de la cible : effectif de la pièce
- *  servie, portée que ses statuts interdisent (`conditionGating`), arme qui entrave un combattant
+ *  servie, portée que ses statuts interdisent (`refusDAttaquer`), arme qui entrave un combattant
  *  par un pion qu'elle tient (`armeTientUnPion`), arme impossible hors de sa Taille (`impossibleHorsDeSaTaille`), puis, pour un tir, légalité et ressource.
  *  LDB 14 l.41 ; LDB 62 l.335 ; NADJ 06 l.181 ; AA 10 l.148 ; CRB 042 l.61 ; LDB 62 l.258 ; CRB 086 l.238 ; ADE II 02 l.753 */
 function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w: Weapon): ReturnType<typeof firedAttackBlock> {
@@ -1557,9 +1562,8 @@ function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w:
   const tir = { qui: nomDe(active), arme: dataLabel(w.label) };
   if (!effectifDeLArmeSuffisant(active, w, b?.combatants ?? [], catalogueDu(get())))
     return { motif: 'equipeTropReduite', ...tir };
-  const portee = w.type === 'distance' ? 'distance' : 'melee';
-  const source = conditionGating(active, catalogueDu(get())).interdit.get(portee);
-  if (source) return { motif: 'attaqueInterdite', qui: tir.qui, portee, source };
+  const interdite = refusDAttaquer(active, w.type === 'distance' ? 'distance' : 'melee', catalogueDu(get()));
+  if (interdite) return interdite;
   if (w.uid != null && armeTientUnPion(b?.combatants ?? [], w.uid))
     return { motif: 'armeQuiEntrave', ...tir };
   if (impossibleHorsDeSaTaille(w, active.size, catalogueDu(get()))) // ADE II 02 l.753
@@ -2437,7 +2441,7 @@ export type MovementBlockReason =
   | 'horsDePortee'
   | 'sansChemin'
   | 'courseNonArmee'
-  | 'frenesieEloigne';
+  | 'cibleImposee';
 
 export type MovementResolution =
   | { status: 'possible'; kind: 'deplacement' | 'course'; path: Pt[]; cost: number }
@@ -2500,25 +2504,25 @@ export function mobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>, battle: Batt
  * Résolution du DÉPLACEMENT vers `pt` (Marche ou Course) — verdict UNIQUE du clic-sol (aperçu tap-1 et
  * commit) et de l'aperçu au survol (`displayedReach`/`computeRunReach`/`pathTo`, géométrie de la monture
  * incluse). `armement.courseArmee` = la Course armée par l'intention du clic (`localIntent.courseArmee`, jamais relue ici) ;
- * fournie, elle fait juger la Course non armée (spec HUD § 2026-08-19, exemption Frénésie) et la case qui
- * éloigne de la cible de Frénésie (LDB 21 l.33). Absente : ni l'un ni l'autre. La Peur reste une porte de
+ * fournie, elle fait juger la Course non armée (spec HUD § 2026-08-19, exemption Frénésie et effet) et la case qui
+ * éloigne de la cible imposée (LDB 21 l.33). Absente : ni l'un ni l'autre. La Peur reste une porte de
  * Test au commit (LDB 21 l.27).
  */
 export function resolveMovement(get: Get, pt: Pt, armement?: { courseArmee: boolean }): MovementResolution {
   const resolution = resoudreLaCase(get, pt);
   if (resolution.status !== 'possible' || !armement) return resolution;
   const active = activeCombatant(get().battle!)!;
-  if (resolution.kind === 'course' && !armement.courseArmee && !isFrenzied(active)) return { status: 'bloque', reason: 'courseNonArmee' };
-  return eloigneDeSaCibleDeFrenesie(get, active, pt) ? { status: 'bloque', reason: 'frenesieEloigne' } : resolution;
+  if (resolution.kind === 'course' && !armement.courseArmee && !isFrenzied(active) && !cibleImposee(get(), active, catalogueDu(get()))) return { status: 'bloque', reason: 'courseNonArmee' };
+  return eloigneDeSaCibleImposee(get, active, pt) ? { status: 'bloque', reason: 'cibleImposee' } : resolution;
 }
 
-/** La case `pt` ne rapproche-t-elle pas `c` de la cible que sa Frénésie lui impose (`frenzyTarget`) ? LDB 21 l.33 */
-export function eloigneDeSaCibleDeFrenesie(get: Get<JeuAvecCatalogue>, c: Combatant, pt: Pt): boolean {
-  return isFrenzied(c) && resteAussiLoinDe(get().scene, c, pt, frenzyTarget(get, c));
+/** La case `pt` ne rapproche-t-elle pas `c` de la cible que son tour lui impose (`cibleImposee`) ? LDB 21 l.33 */
+export function eloigneDeSaCibleImposee(get: Get<JeuAvecCatalogue>, c: Combatant, pt: Pt): boolean {
+  return resteAussiLoinDe(get().scene, c, pt, cibleImposee(get(), c, catalogueDu(get())));
 }
 
-/** Le pas de `c` vers `vers` le laisse-t-il aussi loin de `cible`, en ligne droite : la porte de la Frénésie
- *  (`frenzyTarget`), au geste du joueur comme à la décision de l'IA. LDB 21 l.33 */
+/** Le pas de `c` vers `vers` le laisse-t-il aussi loin de `cible`, en ligne droite : la porte de la cible imposée
+ *  (`cibleImposee`), au geste du joueur comme à la décision de l'IA. LDB 21 l.33 */
 const resteAussiLoinDe = (scene: Scene | null, c: Combatant, vers: Pt, cible: Combatant | null): boolean =>
   !!c.pos && !!cible?.pos && nApprochePas(echelleDe(scene), c.pos, vers, cible.pos);
 
@@ -2830,6 +2834,65 @@ function fuiteDeLaMontureNonDressee(get: Get, set: SetFn, monture: Combatant): v
   if (foe && peutFuir(ctx)) fuirDevant(get, set, monture, foe, (suite) => suite());
 }
 
+/** Joue à l'ouverture de son tour le déplacement que son tour impose à `c` (`mouvementImpose`) : tout son Mouvement y passe.
+ *  `errer` le mène dans une direction de la Dispersion, tirée à la porte des dés (`ouvrirLaDispersion`, `faireErrer`) ;
+ *  `rejoindre`, à la case de son Mouvement la plus proche du contact de sa cible. Engagé, il ne bouge pas. LDB 15 l.43-49 ;
+ *  VDM 08 l.345 ; PDTC 27 l.192 */
+function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void {
+  const { battle, scene, catalogue: cat } = get();
+  const impose = battle && !isOutOfAction(c, cat) ? mouvementImpose(battle, c, cat) : undefined;
+  if (!battle || !scene || !c.pos || !impose || refusDeLaMontureEmportee(battle, c, cat)) return;
+  const cases = casesDuMouvement(scene, battle, c, cat);
+  const metres = movementRemaining(battle, c, echelleDe(scene), cat) * sceneMetresPerTile(scene);
+  set({ battle: { ...battle, ...mouvementDonne(scene, battle, c, cat), moveSnapshot: null } });
+  if (!cases.size || adversairesEngages({ active: c, battle }, cat).length) return;
+  journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: c.id, nom: nomDe(c) }, { verbe: 'subirLeMouvement', source: impose.source })] });
+  if (impose.op.geste === 'errer') {
+    ouvrirLaDispersion(set, { depuis: { ...c.pos }, vers: { ...c.pos }, distance: { n: 0, sides: 1 }, unite: 'm', distancePosee: metres, chute: { genre: 'errance', marcheurId: c.id } }, cat);
+    return;
+  }
+  const couple = corpsDuCouple(battle, c);
+  const lanceur = inBattleId(battle, impose.lanceurId);
+  const cible = impose.op.geste === 'rejoindre' && impose.op.qui === 'lanceur'
+    ? lanceur && !isOutOfAction(lanceur, cat) ? lanceur : undefined
+    : battle.combatants.filter((k) => k.pos && !couple.includes(k) && !isInanimate(k) && !isOutOfAction(k, cat))
+      .sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat))[0];
+  if (!cible?.pos) return;
+  const geom = mountOf(battle, c) ?? c;
+  const { vers } = distancesDeMarcheVers(scene, placesAPortee(scene, geom, { ...cible, pos: cible.pos }, porteeDuContact(scene), cat), moveEnv(scene, battle, geom, cat), cat);
+  const reste = (k: string) => vers(k) ?? Infinity;
+  const ici = tileKey(c.pos.x, c.pos.y, c.pos.z ?? 0);
+  const arrivee = [...cases.keys()].reduce((mieux, k) => (reste(k) < reste(mieux) ? k : mieux), ici);
+  const chemin = arrivee === ici ? null : cheminDuDeplacement(scene, battle, c, c.pos, tileFromKey(arrivee), cat);
+  if (chemin) acheverLeMouvementImpose(get, set, c, chemin);
+}
+
+/** `c` erre de `metres` au plus dans la direction de la rangée `direction` de la Dispersion : il s'arrête à l'obstacle, à
+ *  l'occupant et au bord d'une chute. VDM 08 l.345 */
+function faireErrer(get: Get, set: SetFn, c: Combatant, direction: number, metres: number): void {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !scene || !c.pos || isOutOfAction(c, cat)) return;
+  const geom = mountOf(battle, c) ?? c;
+  const env = moveEnv(scene, battle, geom, cat);
+  const { dx, dy } = rangeeDeDispersion(direction, cat);
+  const cases = casesDansLaPortee(metres, echelleDe(scene));
+  const portee = moveReachFor(geom, scene, c.pos, cases, env, cat);
+  const { chemin, chute } = pushAway(scene, { gx: dx, gy: dy }, c.pos, cases, env, cat);
+  const { x, y } = c.pos;
+  const pas = (chute === undefined ? chemin : chemin.slice(0, -1)).filter((p) => p.x !== x || p.y !== y);
+  const dehors = pas.findIndex((p) => !portee.has(tileKey(p.x, p.y, p.z ?? 0)));
+  const marche = dehors < 0 ? pas : pas.slice(0, dehors);
+  if (marche.length) acheverLeMouvementImpose(get, set, c, [{ ...c.pos }, ...marche]);
+}
+
+/** Mène `c` au bout de `chemin` (`menerLeCouple`) et juge l'issue du combat que ses traversées ont pu clore. */
+function acheverLeMouvementImpose(get: Get, set: SetFn, c: Combatant, chemin: Pt[]): void {
+  menerLeCouple(get, set, c, chemin, chemin.slice(1));
+  set(touchActors(get()));
+  bus.emit(EVT.SCENE_DIRTY);
+  checkBattleOver(get, set);
+}
+
 /** La Fuite de `moverId` devant `foeId` sur l'état `s`, que `completeFlee` complète : sa bataille, sa scène, le fuyard et
  *  son adversaire ; aucune s'il en manque un. Lue par `completeFlee` et par l'annonce de l'étape de reprise
  *  (`mouvementDeFuite`). */
@@ -3005,13 +3068,13 @@ export function computeRunReach(get: Get<JeuAvecCatalogue>): Map<string, number>
 }
 
 /** Les sauts ouverts à `c` depuis sa case, chacun jugé (`sautsDuTour`) puis tenu à la fuite qu'un État lui impose
- *  (`briseFleeFilter`) et à la cible de sa Frénésie (`eloigneDeSaCibleDeFrenesie`). SOURCE UNIQUE de la zone du joueur, de
+ *  (`briseFleeFilter`) et à la cible que son tour lui impose (`eloigneDeSaCibleImposee`). SOURCE UNIQUE de la zone du joueur, de
  *  son clic (`sautVersLaCase`) et de l'IA (`buildAiInput`). LDB 15 l.76 ; CRB 032 l.39 ; LDB 16 l.52 ; LDB 21 l.33 */
 export function sautsOuverts(get: Get<JeuAvecCatalogue>, c: Combatant): SautDuTour[] {
   const { battle, scene } = get();
   const cat = catalogueDu(get());
   if (!battle || !scene || refusDeSaut(scene, battle, c, cat)) return [];
-  const ouverts = sautsDuTour(scene, battle, c, cat).filter((s) => !s.refus && !eloigneDeSaCibleDeFrenesie(get, c, s.arrivee));
+  const ouverts = sautsDuTour(scene, battle, c, cat).filter((s) => !s.refus && !eloigneDeSaCibleImposee(get, c, s.arrivee));
   const cle = ({ arrivee: a }: SautDuTour) => tileKey(a.x, a.y, a.z ?? 0);
   const permises = briseFleeFilter(scene, battle, c, new Map(ouverts.map((s) => [cle(s), s.cases])), cat);
   return ouverts.filter((s) => permises.has(cle(s)));
@@ -3034,8 +3097,8 @@ export function sautVersLaCase(get: Get<JeuAvecCatalogue>, c: Combatant, pt: Pt)
   if (ouvert) return { saut: ouvert };
   const saut = battle ? sautsDuTour(scene, battle, c, cat).find(memeCase) : undefined;
   if (!saut) return { refus: { motif: 'aucunSautVersLaCase' } };
-  const cible = eloigneDeSaCibleDeFrenesie(get, c, pt) ? frenzyTarget(get, c) : null;
-  return { refus: saut.refus ?? (cible ? { motif: 'frenesieDoitCharger', qui: nomDe(c), cible: nomDe(cible) } : { motif: 'caseHorsDAtteinte' }) };
+  const cible = eloigneDeSaCibleImposee(get, c, pt) ? cibleImposee(get(), c, cat) : null;
+  return { refus: saut.refus ?? (cible ? refusHorsDeLaCibleImposee(c, cible, 'frenesieDoitCharger', cat) : { motif: 'caseHorsDAtteinte' }) };
 }
 
 /** Budget NOMINAL de la zone de Course depuis la case courante, avant DR : le Mouvement restant et la réserve qu'une Course
@@ -3104,22 +3167,6 @@ export function aiApproachPlan(
     return { plan: run, allure: 'course', auContact: atContact(run) };
   // La Course ne porte pas plus loin que le plan de Marche : marcher normalement (pas d'Action gâchée).
   return none;
-}
-
-/** Cible IMPOSÉE d'un combattant en Frénésie (LDB 21 l.33) : l'ennemi le plus proche dans sa Ligne
- *  de Vue (à distance égale, le plus blessé — même critère que l'IA). Null si pas frénétique ou
- *  aucun ennemi visible (alors pas de contrainte). */
-export function frenzyTarget(get: Get<JeuAvecCatalogue>, c: Combatant): Combatant | null {
-  const { battle, scene } = get();
-  const cat = catalogueDu(get());
-  if (!battle || !scene || !isFrenzied(c) || !c.pos) return null;
-  const visible = [...sourcesEnVue(battle, scene, c, (e) => campOf(e) !== campOf(c) && !isOutOfAction(e, cat), cat)];
-  if (!visible.length) return null;
-  return visible.sort((a, b) => {
-    const da = distanceDeCombat(scene, c, a, cat), db = distanceDeCombat(scene, c, b, cat);
-    if (da !== db) return da - db;
-    return a.wounds.current - b.wounds.current;
-  })[0];
 }
 
 /** Les sources de PEUR actives dont `dest` RAPPROCHE l'acteur (LDB 21 l.27) — aucune s'il est immunisé à la
@@ -5707,6 +5754,7 @@ function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
   if (checkBattleOver(get, set)) return false;
   bus.emit(EVT.SCENE_DIRTY);
   if (actif) fuiteDeLaMontureNonDressee(get, set, actif);
+  if (actif) jouerLeMouvementImpose(get, set, actif);
   return true;
 }
 
@@ -6986,16 +7034,21 @@ export function drainerLesGratuites(get: Get, actor: Combatant): boolean {
 //    `test` EN AMONT (cadence-aware : héros manuel = jet influençable ; ennemi/auto = inline). ──
 
 /** `actor` peut-il se voir offrir l'attaque gratuite `op` contre `fa.targetId` : plafond /Round (`fa.cap` = niveau, via
- *  `freeAttacksThisRound[fa.key]`), 1× par chargeur, l'attaque de mêlée que rien n'interdit (`conditionGating`), et payable à son prix (`attaquePayable`).
+ *  `freeAttacksThisRound[fa.key]`), 1× par chargeur, l'attaque que rien n'interdit à la portée de son arme (`refusDAttaquer`), et payable à son prix (`attaquePayable`).
  *  Prédicat unique de l'offre (`resolveFreeAttacks`, la Fuite) et de la frappe (`applyTalentFreeAttack`).
- *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500 ; CRB 037 l.21 */
+ *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500 ; CRB 037 l.21 ; CRB 036 l.209 */
 function attaqueGratuiteOffrable(get: Get, actor: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, fa: FreeAttackFreeze): boolean {
   const uses = actor.freeAttacksThisRound ?? {};
   if ((uses[fa.key] ?? 0) >= fa.cap) return false;
   if (op.perChargerOncePerRound && (uses[`${fa.key}:${fa.targetId}`] ?? 0) >= 1) return false;
-  if (conditionGating(actor, get().catalogue).interdit.has('melee')) return false;
+  const portee = op.weapon === 'autreMain' ? autreArmeTenue(actor, fa)?.type : undefined;
+  if (refusDAttaquer(actor, portee ?? 'melee', get().catalogue)) return false;
   return attaquePayable(get().battle, actor, coutDeLAttaqueGratuite(op), get().catalogue);
 }
+
+/** L'arme que `actor` tient de l'autre main que celle du coup (`apresLeCoup`). CRB 036 l.214 */
+const autreArmeTenue = (actor: Combatant, fa: FreeAttackFreeze): Weapon | undefined =>
+  actor.weapons.find((w) => (w.hand === 'main' || w.hand === 'secondaire') && w.uid !== fa.apresLeCoup?.armeUid);
 
 /** Le prix en Avantage de l'attaque gratuite `op`. AA 11 l.30-38 ; CRB 037 l.21 */
 const coutDeLAttaqueGratuite = (op: Extract<GameOp, { op: 'grantFreeAttack' }>): number => op.coutEnAvantage ?? (op.avantageOuMouvement ? 1 : 0);
@@ -7032,8 +7085,7 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   const target = inBattleId(get().battle, fa.targetId);
   if (!target || isOutOfAction(actor, get().catalogue) || isOutOfAction(target, get().catalogue) || !actor.pos || !target.pos) return undefined;
   const cat = get().catalogue;
-  // CRB 036 l.214 : l'arme tenue de l'autre main que celle du coup (`apresLeCoup`).
-  const autreMain = op.weapon === 'autreMain' ? actor.weapons.find((w) => (w.hand === 'main' || w.hand === 'secondaire') && w.uid !== fa.apresLeCoup?.armeUid) : undefined;
+  const autreMain = op.weapon === 'autreMain' ? autreArmeTenue(actor, fa) : undefined;
   if (op.weapon === 'autreMain' && (!fa.apresLeCoup || !autreMain?.uid)) return undefined;
   // LDB 85 l.213 ; CRB 115 l.328
   const duTrait = op.weapon === 'traitArme' ? armeDuTraitArme(actor, cat) : undefined;
@@ -7991,7 +8043,7 @@ export function renoncerALIncantation(get: Get, set: SetFn): void {
 }
 
 /** Refus d'incanter `spell`, AVANT toute modale, sinon null — porte UNIQUE de `castSpell` et de
- *  `castZoneSpell` : Sort quand l'Action est due à une Prière (LDB 40 l.74), contrecoup bloquant
+ *  `castZoneSpell` : Sort quand l'Action est due à une Prière (LDB 40 l.74), sort hostile de qui aucune attaque n'est permise (`refusDAttaquer`, CRB 042 l.61), contrecoup bloquant
  *  (« Propos ésotériques », « Vous abusez de ma patience »…, LDB 46/40), Talent de Prière que le lanceur ne possède pas (LDB 10 l.109, l.625), Talent suspendu (CRB 070 l.193), verrou de Péché du
  *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 11 l.148), composant que son Domaine exige (`composant.requis`, CRB 072 l.9),
  *  sauf de qui lit le Sort sur l'objet `supportUid` et d'un PNJ ; le Sort de ce lanceur encore actif, en 4e, comme sa Prière
@@ -8002,6 +8054,8 @@ export function refusDIncanter(s: JeuAvecCatalogue, caster: Combatant, spell: Sp
   const priere = castInfoIsPrayer(spell);
   const imposee = priere ? null : refusPriereImposee(caster);
   if (imposee) return imposee;
+  const interdite = spellIsOffensive(spell, cat) ? refusDAttaquer(caster, 'all', cat) : null;
+  if (interdite) return interdite;
   const blocked = castBlockedBy(caster, priere ? 'priere' : 'langue', cat);
   if (blocked) return { motif: priere ? 'priereBloquee' : 'incantationBloquee', qui: nomDe(caster), par: dataLabel(blocked) };
   const talentManquant = prayerTalentMissing(caster, spell, cat);
@@ -8610,7 +8664,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const campAdverse = campOf(enemy) === 'hostile' ? 'groupe' : 'hostile';
   const heroes = battle.combatants.filter((c) => campOf(c) === campAdverse && !isOutOfAction(c, get().catalogue));
   const squad = battle.combatants.filter((c) => campOf(c) === campOf(enemy) && !isOutOfAction(c, get().catalogue) && c.pos && c.id !== enemy.id);
-  const pulsion = ciblesDePulsion(enemy, battle.combatants); // #3045
+  const pulsion = ciblesDePulsion(enemy, battle.combatants, get().catalogue); // #3045
   // Sans manœuvre sur soi ni geste offert, rien à demander à la barre.
   const ouvertes = selfManeuversOf(traitsPortes(enemy, get().catalogue), get().catalogue).length || gestesDesEffets(enemy).length
     ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() }).filter((o) => o.gate.ok)
@@ -8628,7 +8682,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const movement = cloue || refusDeLaMontureEmportee(battle, enemy, get().catalogue) || refusDuMouvement(battle, enemy, echelleDe(scene), get().catalogue) ? 0 : movementRemaining(battle, enemy, echelleDe(scene), get().catalogue);
   const tour = tourEnCoursDe(battle, enemy.id);
   const refuses = new Set(tour?.casesRefusees ?? []);
-  const cibleDeFrenesie = frenzyTarget(get, enemy);
+  const imposee = cibleImposee(get(), enemy, get().catalogue);
   const ciblesRefusees = new Set(tour?.ciblesRefusees ?? []);
   const perceived = perceivedTiles(
     { scene, battle, party: get().party, meneurChoisi: get().meneurChoisi, partyPos: get().partyPos, gameTime: get().gameTime, lightLevel: get().lightLevel },
@@ -8706,15 +8760,15 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
     ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
-    // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible de la Frénésie, ou qui
+    // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible imposée, ou qui
     // rapproche d'une source de Peur après l'échec du Test (`retenuParLaPeur`, LDB 21 l.27).
-    deplacementRetenu: (to) => refuses.has(tileKey(to.x, to.y, to.z ?? 0)) || resteAussiLoinDe(scene, enemy, to, cibleDeFrenesie) || (battle.fearGate === 'failed' && fearedSourcesTowards(get, battle, enemy, to).length > 0),
+    deplacementRetenu: (to) => refuses.has(tileKey(to.x, to.y, to.z ?? 0)) || resteAussiLoinDe(scene, enemy, to, imposee) || (battle.fearGate === 'failed' && fearedSourcesTowards(get, battle, enemy, to).length > 0),
     attaqueRetenue: (id) => ciblesRefusees.has(id),
     // Ce que la porte du joueur imposera au geste : l'attaque qu'elle refuse sur l'arme qu'elle teste pour l'offre que le
-    // geste arme (`offreDuGeste`), et sur l'arme décidée ; la cible de la Frénésie (LDB 21 l.33).
+    // geste arme (`offreDuGeste`), et sur l'arme décidée ; la cible imposée (LDB 21 l.33).
     attaqueRefusee: (w, cible) => !!firedAttackBlock(get, enemy, cible, offreDuGeste(get, enemy, w.uid)?.weaponUid) || !!firedAttackBlock(get, enemy, cible, w.uid)
       || (w.type === 'distance' && horsDuTirEnSelle(get(), battle, enemy, cible, w, get().catalogue) && !peutTournerSaMonture(battle, enemy, echelleDe(scene), false, get().catalogue)),
-    cibleDeFrenesie,
+    cibleImposee: imposee,
     sansAction: !!refusActionIndisponible(battle, enemy, get().catalogue),
     smoke, flying: mouvementDeVol(geom) != null, perceived, facing: get().facing, squad,
     combatants: battle.combatants,
@@ -10278,7 +10332,7 @@ function ouvrirLaDispersion(set: SetFn, d: DispersionDifferee, cat: Catalogue): 
   pushDie(set, {
     id: `dispersion-${direction ? 'direction' : 'distance'}`,
     kind: 'dispersionDe',
-    label: tr(direction ? 'step.dispersion.direction' : 'step.dispersion.distance'),
+    label: tr(!direction ? 'step.dispersion.distance' : d.chute.genre === 'errance' ? 'step.errance.direction' : 'step.dispersion.direction'),
     icon: 'navigation/des',
     spec: structuredClone(direction ? deDeDispersion(cat) : d.distance), // #2097
     worldOwner: true,
@@ -10291,6 +10345,11 @@ function ouvrirLaDispersion(set: SetFn, d: DispersionDifferee, cat: Catalogue): 
  *  CRB 021 l.195 */
 function faireTomber(get: Get, set: SetFn, d: DispersionDifferee, direction: number, metres: number): void {
   const s = get();
+  if (d.chute.genre === 'errance') {
+    const marcheur = porteurParId(s, d.chute.marcheurId);
+    if (marcheur) faireErrer(get, set, marcheur, direction, metres);
+    return;
+  }
   const land = pointDeChute(s.scene, scatter(d.depuis, d.vers, direction, metres, echelleDe(s.scene), s.scene ? bornesDeLaScene(s.scene, s.catalogue) : undefined, s.catalogue), d.vers, s.catalogue);
   const chute = d.chute;
   if (chute.genre === 'impact') {
@@ -11281,6 +11340,14 @@ export function tientSonCamp(s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Ca
   return campDe(c) === camp && !isInanimate(c) && !possessionEnJeu(s, c.id) && !isOutOfAction(c, cat);
 }
 
+/** Un héros tient-il encore son groupe (`tientSonCamp`, camp de nature) ? Retourné, tant que l'effet qui le retourne s'achève
+ *  en Rounds, ou que quelqu'un se bat encore au camp du groupe : le combat finit toujours. LDB 13 l.19 */
+function leGroupeTient(s: Pick<Jeu, 'possessions'>, battle: BattleState, cat: Catalogue): boolean {
+  const debout = battle.combatants.filter((c) => tientSonCamp(s, c, 'groupe', cat, campDeNature));
+  return debout.some((c) => campOf(c) === 'groupe' || effetAgissant(c, 'allegeance')?.duration.scale === 'rounds')
+    || (debout.length > 0 && battle.combatants.some((c) => tientSonCamp(s, c, 'groupe', cat)));
+}
+
 /** L'OBJECTIF de victoire de la rencontre en cours est-il rempli ? (#197) Absent = `allEnemiesDead`
  *  (équivalent à `!enemiesAlive`). `enemiesAlive` est passé par l'appelant (déjà calculé par `checkBattleOver`,
  *  `tientSonCamp`). PUR (aucune écriture). */
@@ -11423,7 +11490,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   }
   // LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128
   const rompu = campEnFuite(get(), battle, get().catalogue);
-  const heroesAlive = !rompu && battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue, campDeNature));
+  const heroesAlive = !rompu && leGroupeTient(get(), battle, get().catalogue);
   const enemiesAlive = battle.combatants.some((c) => tientSonCamp(get(), c, 'hostile', get().catalogue));
   // LDB 15 l.88 ; CRB 032 l.79 ; #511
   if (heroesAlive && !enemiesAlive && !get().pendingCascade && offrirLaPoursuite(get, set)) return true;
@@ -11575,7 +11642,7 @@ export function finishVictory(get: Get, set: SetFn): void {
 export function finishCombatEnd(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle || battle.over) return;
-  const heroesAlive = !campEnFuite(get(), battle, get().catalogue) && battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue, campDeNature));
+  const heroesAlive = !campEnFuite(get(), battle, get().catalogue) && leGroupeTient(get(), battle, get().catalogue);
   if (heroesAlive) { finishVictory(get, set); return; }
   cloreSansHeros(get, set);
 }
@@ -13708,10 +13775,10 @@ function entreraitEnFrenesie(get: Get, enemy: Combatant, input: EnemyTurnInput, 
 
 /** S_A, les Blessures espérées de `frenetique`, entré en Frénésie à la place de l'Action décidée `b` (`frappeDuFrenetique`,
  *  son Action prise ou gardée), ou `null` : `b` n'est ni une frappe ni une approche hors fuite, ou la Frénésie n'a pas
- *  de cible (`frenzyTarget`). Critère partagé de l'entrée par Test et de la Rage (#5042). LDB 21 l.33 ; LDB 15 l.35 */
+ *  de cible (`cibleImposee`). Critère partagé de l'entrée par Test et de la Rage (#5042). LDB 21 l.33 ; LDB 15 l.35 */
 function frappeDeLaFrenesie(get: Get, input: EnemyTurnInput, b: EnemyAction, frenetique: Combatant, actionPrise: boolean): number | null {
   if (!DECISIONS_REMPLACABLES_PAR_LA_FRENESIE.has(b.kind) || (b.kind === 'deplacement' && b.fuite)) return null;
-  const cible = frenzyTarget(get, frenetique);
+  const cible = cibleImposee(get(), frenetique, get().catalogue);
   return cible ? frappeDuFrenetique(get, frenetique, cible, input, actionPrise) : null;
 }
 
@@ -13827,11 +13894,11 @@ function frappeDeLAction(scene: Scene | null, battle: BattleState, input: EnemyT
 }
 
 /** Les Blessures espérées des frappes de `frenetique`, entré en Frénésie, son Action prise ou gardée (`actionPrise`),
- *  sur la `cible` que la Frénésie lui impose (`frenzyTarget`) : déjà au contact, sinon au bout de son Mouvement seul
+ *  sur la `cible` que la Frénésie lui impose (`cibleImposee`) : déjà au contact, sinon au bout de son Mouvement seul
  *  (`frappeDeLAction`), à chacune des attaques d'Arme que le tour lui donne (`frappesDArmeDuTour`). LDB 21 l.33 */
 function frappeDuFrenetique(get: Get, frenetique: Combatant, cible: Combatant, input: EnemyTurnInput, actionPrise: boolean): number {
   const battle: BattleState = { ...get().battle!, acted: actionPrise };
-  const apres: EnemyTurnInput = { ...input, enemy: frenetique, cibleDeFrenesie: cible, sansAction: actionPrise, memoDeLaDecision: nouveauMemoDeLaDecision() };
+  const apres: EnemyTurnInput = { ...input, enemy: frenetique, cibleImposee: cible, sansAction: actionPrise, memoDeLaDecision: nouveauMemoDeLaDecision() };
   const auContact = distanceDeContact(get().scene, frenetique, cible, get().catalogue) <= meleeReachTiles(frenetique.weapons, echelleDe(get().scene));
   const action: EnemyAction = auContact ? { kind: 'melee', targetId: cible.id } : chooseEnemyAction(apres);
   return frappesDArmeDuTour(battle, frenetique, get().catalogue)
@@ -14511,8 +14578,8 @@ export const TABLES = {
       const total = step.de.result.total;
       if (d.direction !== undefined) faireTomber(get, set, d, d.direction, Math.min(total * METRES_PAR_UNITE[d.unite], d.plafondM ?? Infinity));
       else if (!rangeeADistance(rangeeDeDispersion(total, get().catalogue))) {
-        // Un impact dévie toujours, un occupant est toujours rejeté : la rangée sans direction se rejette. CRB 071 l.239, l.319
-        if (d.chute.genre === 'impact' || d.chute.genre === 'eruption') ouvrirLaDispersion(set, d, get().catalogue);
+        // Un impact dévie toujours, un occupant est toujours rejeté, un errant marche : la rangée sans direction se rejette. CRB 071 l.239, l.319 ; VDM 08 l.345
+        if (d.chute.genre === 'impact' || d.chute.genre === 'eruption' || d.chute.genre === 'errance') ouvrirLaDispersion(set, d, get().catalogue);
         else faireTomber(get, set, d, total, 0);
       }
       else if (d.distancePosee !== undefined) faireTomber(get, set, d, total, d.distancePosee * METRES_PAR_UNITE[d.unite]);

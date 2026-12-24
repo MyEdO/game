@@ -3385,6 +3385,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'gainMultiplie':
       case 'reserveFermee':
       case 'restriction':
+      case 'tourImpose':
       case 'detourneDuLanceur':
       case 'incomingAttackMod': {
         const duree = durationFromCtx(ctx);

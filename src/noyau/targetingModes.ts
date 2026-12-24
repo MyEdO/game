@@ -43,9 +43,8 @@ import {
   isOutOfAction,
   peutPrendrePourCible,
   refusVerrouDAction,
-  conditionGating,
 } from '../engine/conditions';
-import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
+import { cibleImposee, refusActionDepensee, refusDAttaquer, refusHorsDEtatDAgir, refusHorsDeLaCibleImposee, refusPriereImposee } from './refusDuTour';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
@@ -93,7 +92,6 @@ import {
   outOfSightTargetIds,
   castOutOfSightTargetIds,
   retenuParLaPeur,
-  frenzyTarget,
   noteApproachMove,
   placingZoneOf,
   placedZoneValidAt,
@@ -145,11 +143,11 @@ export type HoverTargeting =
    *  (ch.08 l.233) ; `entrave` = l'arme entrave un combattant (LDB 62 l.258) ; `approche-non-armee` = hors de
    *  portée ET la Charge n'est pas armée (spec HUD § 2026-08-19) ; `sans-sort-dissipable` = mode Dissiper armé, mais la cible ne porte aucun Sort
    *  permanent (LDB 46 l.158-162) ; `hors-d-etat` = le porteur ne peut agir (LDB 16 l.125) ou un État
-   *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible
+   *  verrouille son Action (LDB 16 l.52) ; `cible-imposee` = la Frénésie ou un effet impose une autre cible
    *  (LDB 21 l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
    *  d'une attaque qui coûte l'Action, l'Action dépensée ; `tirEmpecheParLeTemps` = le temps rend l'arme inutilisable
    *  (`AttackPreview.blocked` à `'temps'`). */
-  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
+  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'cible-imposee' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
   /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`ouvertureDuSoin`). */
   | { kind: 'invalid'; reason: 'sans-soin-de-combat' }
   | {
@@ -442,8 +440,10 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   // Action. LDB 14 l.161
   const horsDAgir = option.targeting === 'grapple' ? refusVerrouDAction(active, cat) : refusHorsDEtatDAgir(active, cat) ?? refusVerrouDAction(active, cat) ?? (option.cost.action ? refusPriereImposee(active) : null);
   if (horsDAgir) return { reason: 'hors-d-etat', raison: horsDAgir };
-  const ft = isFrenzied(active) ? frenzyTarget(get, active) : null;
-  if (ft && ft.id !== target.id) return { reason: 'frenesie-cible', raison: { motif: 'frenzyMustAttack', qui: nomDe(active), cible: nomDe(ft) } };
+  const ft = cibleImposee(s, active, cat);
+  if (ft && ft.id !== target.id) return { reason: 'cible-imposee', raison: refusHorsDeLaCibleImposee(active, ft, 'frenzyMustAttack', cat) };
+  const auContactInterdit = option.targeting === 'aucontact' ? refusDAttaquer(active, 'all', cat) : null;
+  if (auContactInterdit) return { reason: 'attaqueInterdite', raison: auContactInterdit };
   if (option.freeManeuverId && !freeAttackTargetOk(s.scene, battle, active, option.freeManeuverId, target, cat)) {
     return { reason: 'cible-gratuite', raison: { motif: 'cibleGratuiteInterdite', qui: nomDe(target), attaque: dataLabel(option.label) } };
   }
@@ -452,13 +452,13 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
     return { reason: horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
   if (!plan) return null;
-  const source = plan.kind !== 'attaque' && plan.kind !== 'bloque' ? conditionGating(active, cat).interdit.get('melee') : undefined;
-  if (source) return { reason: 'attaqueInterdite', raison: { motif: 'attaqueInterdite', qui: nomDe(active), portee: 'melee', source } };
+  const interdite = plan.kind !== 'attaque' && plan.kind !== 'bloque' ? refusDAttaquer(active, 'melee', cat) : null;
+  if (interdite) return { reason: 'attaqueInterdite', raison: interdite };
   // Le Mouvement paie l'attaque : aucun ne reste pour l'approche. LDB 85 l.314 ; CRB 115 l.374
   if (option.cost.movement && plan.kind !== 'attaque' && plan.kind !== 'bloque') return { reason: 'range', raison: { motif: 'meleeOutOfRange' } };
   const depensee = option.cost.action && plan.kind !== 'attaque' ? refusActionDepensee(battle) : null;
   if (depensee) return { reason: 'action-depensee', raison: depensee };
-  const gesteImpose = isFrenzied(active) || !option.cost.action;
+  const gesteImpose = isFrenzied(active) || !!ft || !option.cost.action;
   if (plan.kind !== 'attaque' && plan.kind !== 'bloque' && !approche && !gesteImpose) {
     return { reason: 'approche-non-armee', raison: { motif: 'approcheNonArmee', qui: nomDe(target) } };
   }

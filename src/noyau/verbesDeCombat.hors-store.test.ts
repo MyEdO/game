@@ -291,7 +291,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       poserLEtat(H, 'sonne', 1, catalogueDuProcessus());
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: { motif: 'unableToAct' }, canFuir: true });
+      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: { motif: 'actionInterdite', qui: nomDe(H), source: 'Sonné' }, canFuir: true });
       envoyer(partie, 'jetLancer', 'desengagement');
       expect(partie.etat().pendingDisengage, 'l’Esquive fermée s’est jouée').toMatchObject({ phase: 'choix', def: null });
     } finally {

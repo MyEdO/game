@@ -1938,14 +1938,16 @@ type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 export interface MunitionPerdue { objet: ItemInstance; pos: Pt }
 
 /** Ce qui tombe à la case d'arrivée d'une Dispersion (`combatFlow.ouvrirLaDispersion`) : l'objet d'une arme de jet ratée,
- *  déjà lâché par son lanceur ; ou l'objet qu'un désarmement a fait lâcher. LDB 14 l.142-151 ; CRB 021 l.195 */
+ *  déjà lâché par son lanceur ; l'objet qu'un désarmement a fait lâcher ; ou un corps qu'un effet déplace. LDB 14 l.142-151 ; CRB 021 l.195 */
 export type ChuteDispersee =
   | { genre: 'armeLancee'; attaquantId: string; cibleId: string; arme: Weapon; objet?: ItemInstance }
   | { genre: 'armeDesarmee'; objet: ItemInstance }
   /** L'impact différé d'un Projectile magique : la zone qui l'attend (`BattleZone.id`). CRB 071 l.239 */
   | { genre: 'impact'; zoneId: string }
   /** Le combattant sous qui une téléportation surgit. CRB 071 l.319 */
-  | { genre: 'eruption'; occupantId: string; teleportation: Teleportation };
+  | { genre: 'eruption'; occupantId: string; teleportation: Teleportation }
+  /** Le combattant qu'un effet fait errer (op `tourImpose`). VDM 08 l.345 */
+  | { genre: 'errance'; marcheurId: string };
 
 /** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
  *  distance en mètres, la direction déjà tombée ou choisie, la distance choisie en `unite`, et ce qui tombe à l'arrivée.

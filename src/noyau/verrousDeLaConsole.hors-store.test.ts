@@ -3,6 +3,7 @@
  * (`actionGate`, lu par l'hôte texte et par la console) le refuse lui-même. Sans store : la partie lance un scénario,
  * et l'État se pose par la couture que le jeu appelle (`poserLEtat`).
  */
+import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -129,7 +130,7 @@ function gatesFermesPar(ctx: ActionCtx, def: ActionDef, etat: string): Map<strin
 describe('Matrice des verrous d’État : le registre ferme ce que la console grisait, et rien d’autre', () => {
   const raisons: Record<'brise' | 'sonne', (c: Combatant) => RaisonDuRefus> = {
     brise: (c) => ({ motif: 'stateLockFlee', qui: nomDe(c), etat: { id: 'brise' } }),
-    sonne: () => ({ motif: 'unableToAct' }),
+    sonne: (c) => ({ motif: 'actionInterdite', qui: nomDe(c), source: dataLabel('Sonné') }),
   };
   for (const etat of ['brise', 'sonne'] as const) {
     it(`${etat} : chaque entrée se ferme ou reste ouverte selon son attendu`, () => {

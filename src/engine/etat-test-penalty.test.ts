@@ -47,13 +47,13 @@ it('fait jouer restrictions et pénalités de déplacement sous le seul catalogu
   const acteur = mk();
   poserLEtat(acteur, id, 2, avec, { auteur: 's' });
   expect(acteur.conditions).toEqual([{ id, value: 1, sourceId: 's' }]);
-  expect(conditionGating(acteur, avec)).toEqual({ noAction: true, cannotDefend: true, sansCouvertDeStructure: true, movement: 'crawl', interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false });
+  expect(conditionGating(acteur, avec)).toEqual({ noAction: 'Gel du témoin', cannotDefend: true, sansCouvertDeStructure: true, movement: 'crawl', rampe: true, interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false });
   expect(conditionSeverity(id, avec)).toBe(42);
   expect(isOutOfAction(acteur, avec)).toBe(false);
   const lignes = [{ label: 'Gel du témoin', value: -17, famille: 'jet', ref: { category: 'etats', id } }];
   expect(combatTestPenaltyParts(acteur, { skill: 'athletisme' }, avec)).toEqual(lignes);
   expect(testStatePenalty(acteur, 'athletisme', {}, avec)).toBe(-17);
-  expect(conditionGating(acteur, sans)).toEqual({ noAction: false, cannotDefend: false, sansCouvertDeStructure: false, movement: 'half', interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false });
+  expect(conditionGating(acteur, sans)).toEqual({ noAction: undefined, cannotDefend: false, sansCouvertDeStructure: false, movement: 'half', rampe: false, interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false });
   expect(combatTestPenaltyParts(acteur, { skill: 'athletisme' }, sans)).toEqual([]);
   expect(testStatePenalty(acteur, 'athletisme', {}, sans)).toBe(0);
   expect(combatTestPenaltyParts(acteur, { skill: 'athletisme' }, avec)).toEqual(lignes);

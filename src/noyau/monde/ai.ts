@@ -83,7 +83,6 @@ import { elanDe } from '../../engine/elan';
 import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { selfManeuversOf } from '../../engine/creatureAttacks';
 import {
-  spellEffectOps,
   spellOps,
   spellOpsVisees,
 } from '../../engine/flowCore';
@@ -94,7 +93,7 @@ import { garanti } from '../../lib/garanti';
 import { findDoctrineById, findTrappingById, type DoctrineData, type SpellData } from '../../data';
 import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import { hasCondition, canTakeAction, pionsQuiBlessent, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
+import { hasCondition, canTakeAction, conditionGating, pionsQuiBlessent, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
@@ -234,7 +233,7 @@ export interface EnemyTurnInput {
    *  (LDB 85 l.160-162). */
   env: MoveEnv;
   /** La case `to` est-elle retenue à ce déplacement ? Posé par l'appelant : la case que le geste du joueur a refusée à
-   *  une décision précédente du tour, qui n'approche pas de `cibleDeFrenesie`, ou qui rapproche d'une source de Peur
+   *  une décision précédente du tour, qui n'approche pas de `cibleImposee`, ou qui rapproche d'une source de Peur
    *  après l'échec du Test (LDB 21 l.27, l.33). ABSENT = aucune. */
   deplacementRetenu?: (to: Pt) => boolean;
   /** La cible que le geste d'attaque du joueur a refusée à une décision précédente du tour : ni mêlée ni tir sur elle.
@@ -246,9 +245,9 @@ export interface EnemyTurnInput {
   /** L'Action de ce tour est prise ou hors d'atteinte (`refusActionDepensee`, `refusHorsDEtatDAgir`) : seuls les gestes
    *  qui ne la coûtent pas restent candidats (`SANS_L_ACTION`). LDB 13 l.14 ; LDB 16 l.125. ABSENT = libre. */
   sansAction?: boolean;
-  /** La cible que la Frénésie impose au joueur (`frenzyTarget`, LDB 21 l.33), posée par l'appelant ; `null` ou ABSENT :
-   *  aucune contrainte. */
-  cibleDeFrenesie?: Combatant | null;
+  /** La cible que la Frénésie ou un effet impose au joueur (`cibleImposee` de `refusDuTour.ts`, LDB 21 l.33), posée par
+   *  l'appelant ; `null` ou ABSENT : aucune contrainte. */
+  cibleImposee?: Combatant | null;
   /** Mouvement effectif en cases (dérivé de l'Encombrement par l'appelant). */
   movement: number;
   /** Les mètres de Marche d'une case de ce Mouvement (`echelleDeMarche`, `mount.ts`), l'échelle de ce que coûte un
@@ -730,7 +729,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     const p = pointVise(scene, enemy.pos!, h, los.clear);
     return input.perceived!.has(`${p.x},${p.y},${p.z ?? 0}`);
   };
-  const heroes = input.perceived ? adversaires.filter((h) => h.pos && (percu(h) || h.id === input.cibleDeFrenesie?.id || isEngagedWith(enemy, h, input.catalogue))) : adversaires;
+  const heroes = input.perceived ? adversaires.filter((h) => h.pos && (percu(h) || h.id === input.cibleImposee?.id || isEngagedWith(enemy, h, input.catalogue))) : adversaires;
   // Gardes FORCÉES (psychologie/RAW, hors scoring) : la trace = action forcée, classement VIDE.
   const forced = (action: EnemyAction): { action: EnemyAction; utilite: number } => { if (AI_TRACE) _lastRanking = []; return { action, utilite: 0 }; };
   const meleeDeStructure = input.meleeDeStructure;
@@ -742,7 +741,9 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // immunisé à ses Dégâts n'a rien à éteindre (LDB 85 l.174).
   // Action due à une Prière (LDB 40 l.74) : seules les Prières restent candidates (filtre de l'argmax).
   const priereImposee = prayerForActionBy(enemy) !== null;
-  if (pionsQuiBlessent(enemy, 'en-flammes', cat) > 0 && !isFrenzied(enemy) && !priereImposee) return forced({ kind: 'liberation', state: 'en-flammes' });
+  // L'attaque imposée, par la Frénésie ou par un effet, ferme ce que la barre du joueur ferme (`action-libre-hors-frenesie`).
+  const frenzied = isFrenzied(enemy) || !!input.cibleImposee;
+  if (pionsQuiBlessent(enemy, 'en-flammes', cat) > 0 && !frenzied && !priereImposee) return forced({ kind: 'liberation', state: 'en-flammes' });
   const pos = enemy.pos!;
   // Portée de mêlée = Allonge de l'arme (RAW-3, LDB 62 l.163/164) ; 1 case par défaut. Source unique partagée avec le héros et la résolution → symétrie héros/ennemi.
   const mpt = sceneMetresPerTile(scene); // LDB 15 l.12
@@ -803,8 +804,6 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const aPorteeDeTir = (d: number): boolean => !armesAPortee.length || armesAPortee.some((w) => dansUneBandeDe(w, d));
   const shootPool = shootableHeroes.filter((h) => aPorteeDeTir(fpDist(h)));
   const aPorteeDe = (w: Weapon, cible: Combatant): boolean => dansUneBandeDe(w, fpDist(cible));
-  // Frénésie (LDB 21 l.33) : la seule Action est un Test de Capacité de Combat / Athlétisme — ni tir ni sort.
-  const frenzied = isFrenzied(enemy);
   // Au contact et frappable de là : la porte du geste du joueur (`refusDAttaque`), la Frénésie imposant sa cible.
   const frappableAuContact = (h: Combatant) => inMelee(h) && (frenzied || cibleDeMeleeOuverte(enemy, h, input.combatants ?? input.heroes, input.catalogue));
   // LDB 62 l.258 ; CRB 086 l.238
@@ -1050,7 +1049,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Bestial (LDB 85 l.59) : « Si elle perd plus de la moitié de ses Blessures, elle tente de fuir »
   // — sauf Territorial (combat jusqu'à la mort) ou acculée/Engagée (elle reste — Frénésie gérée par
   // le drapeau frenzied de l'appelant).
-  if (bestial && !isTerritorial(enemy.traits) && !isFrenzied(enemy)
+  if (bestial && !isTerritorial(enemy.traits) && !frenzied
       && enemy.wounds.current < enemy.wounds.max / 2 && !isEngaged(enemy, input.combatants ?? input.heroes)) return forced(fleeMove());
 
   // === DOCTRINE TACTIQUE (Lot 5) ===========================================================
@@ -1064,7 +1063,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // case d'évasion et renverrait `end` (tour gâché). On NE déclenche donc PAS le repli « doctrine » pour
   // un Empêtré : le cœur discrétionnaire ne produira aucun candidat (Mouvement 0) et le fallback final
   // l'enverra sur `recover empetre` (se libérer) — le bon comportement, plutôt que passer son tour.
-  if (retreatBelow != null && !bestial && !isFrenzied(enemy) && !isEngaged(enemy, input.combatants ?? input.heroes)
+  if (retreatBelow != null && !bestial && !frenzied && !isEngaged(enemy, input.combatants ?? input.heroes)
       && !hasCondition(enemy, 'empetre', cat) && !bouclierDuBinome(input.scene, [enemy, ...squad], enemy) // ZI 13 l.193
       && enemy.wounds.current < enemy.wounds.max * retreatBelow) {
     return forced(fleeMove());
@@ -1095,9 +1094,9 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     hatedCibles.length ? pool.filter((h) => hatedCibles.some((cb) => vise(cb, sourceCombattant(h), 'appartenance', enemy))) : []; // #3045
   /** Restreint un vivier au groupe haï s'il y en a un présent, sinon le vivier brut. */
   const restrict = (pool: Combatant[]): Combatant[] => { const hp = hatedOf(pool); return hp.length ? hp : pool; };
-  /** En Frénésie, la cible est celle que la porte du joueur impose (`cibleDeFrenesie`, LDB 21 l.33) — on contraint le
+  /** Sous l'attaque imposée, la cible est celle que la porte du joueur impose (`cibleImposee`, LDB 21 l.33) — on contraint le
    *  vivier d'énumération à ce seul héros (le scoring ne peut donc choisir personne d'autre). */
-  const frenzyPick = (): Combatant | null => (frenzied ? heroes.find((h) => h.id === input.cibleDeFrenesie?.id) ?? null : null);
+  const frenzyPick = (): Combatant | null => (frenzied ? heroes.find((h) => h.id === input.cibleImposee?.id) ?? null : null);
 
   // --- HEURISTIQUES de SCORE (Lot 3 + escouade Lot 4) -----------------------
 
@@ -1166,12 +1165,13 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
 
   // Empoigné, son Action est le Test opposé de Force, ou « Briser » s'il veut sa distance (tireur, lanceur) tant que son
   // Action n'est pas dépensée (`sansAction` d'un porteur en état d'agir) ; une prise que tient l'un de ses Tentacules se
-  // résout par sa gratuite (`aiCreatureFreeAttacks`) et lui laisse son Action. LDB 14 l.161 ; LDB 85 l.405
+  // résout par sa gratuite (`aiCreatureFreeAttacks`) et lui laisse son Action. La mêlée interdite ferme le Test
+  // (`refusDuPrixDeLEmpoignade`). LDB 14 l.161 ; LDB 85 l.405
   {
     const foe = heroes.find((h) => areGrappling(enemy, h) && membreDeLaPrise(enemy, h) !== 'tentacules');
     if (foe) {
       const resolution: 'briser' | 'test' = voieDEmpoignade(enemy, foe, !!input.sansAction && canTakeAction(enemy, cat), isShooterOrCaster, input.catalogue) === 'briser' ? 'briser' : 'test';
-      return forced({ kind: 'empoignade', targetId: foe.id, resolution });
+      if (resolution === 'briser' || !conditionGating(enemy, cat).interdit.has('melee')) return forced({ kind: 'empoignade', targetId: foe.id, resolution });
     }
   }
   // Meilleur cran de couvert dont la case `from` bénéficie face aux héros qui portent une arme de tir (échelle UNIQUE
@@ -1275,13 +1275,15 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   }
 
   // === GESTES OFFERTS par ses effets (op `gesteOffert`) : ce que l'adversaire choisi en subit, compté comme un coup, et ce
-  // que l'ennemi y gagne, compté comme une manœuvre sur soi.
+  // que l'ennemi y gagne ; sur soi, chaque issue à sa chance (`valeurDeLaManoeuvre`).
   for (const { gesteId, cibleId } of input.gestesOfferts ?? []) {
     const { flow } = garanti(gestesDesEffets(enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet.gesteOffert;
     const cible = cibleId === undefined ? undefined : adversaires.find((c) => c.id === cibleId);
     if (cibleId !== undefined && !cible) continue;
     const mal = cible ? harmOfOps(enemy, cible, spellOpsVisees(flow, 'target'), cat) : 0;
-    const v = gainSurSoi(cible ? spellOps(flow, 'caster') : spellEffectOps(flow)) + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal }) : 0);
+    const gain = cible ? gainSurSoi(spellOps(flow, 'caster'))
+      : valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, lieu: input.lieu });
+    const v = gain + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal }) : 0);
     if (v > 0) candidates.push({ action: { kind: 'gesteOffert', gesteId, ...(cible ? { cibleId: cible.id } : {}) }, kind: 'gesteOffert', utility: v, targetId: (cible ?? enemy).id, coord: pos });
   }
 

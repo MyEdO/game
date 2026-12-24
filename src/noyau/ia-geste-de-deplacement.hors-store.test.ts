@@ -249,7 +249,7 @@ describe('#5048, #5049 — l’IA passe la porte du tir du joueur, quel que soit
   });
 });
 
-describe('#5050 — le frénétique vise la cible que la Frénésie impose au joueur (`frenzyTarget`, LDB 21 l.33)', () => {
+describe('#5050 — le frénétique vise la cible que la Frénésie impose au joueur (`cibleImposee`, LDB 21 l.33)', () => {
   it('le plus proche par la distance de combat, pas par Manhattan : il frappe A, jamais B', () => {
     const e = C('ennemi', 'e', 10, { psychState: [{ type: 'frenesie' }] as never });
     const a = C('heros', 'A', 13, { pos: { x: 13, y: 13 }, aiControlled: true });
