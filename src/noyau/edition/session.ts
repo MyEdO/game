@@ -1741,6 +1741,7 @@ function avecSonChapitreDemande(s: SessionDEdition): SessionDEdition {
 /** Gestes du placement, y compris les raccourcis et les sélections hors du pointeur. MyEdO/game#6787 */
 function gesteDePlacement(s: SessionDEdition, g: GesteDEdition): boolean {
   switch (g.geste) {
+    case 'couche':
     case 'appui':
     case 'glisse':
     case 'relache':
