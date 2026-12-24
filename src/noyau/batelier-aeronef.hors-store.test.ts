@@ -17,7 +17,7 @@ describe('le batelier d’une barge et d’un ballon', () => {
     expect([mene('aeronef'), mene('caravelle')]).toEqual([[false, true], [true, false]]);
   });
   it('une Voile rendue de Base ne fait pas de l’aéronaute un marin', () => {
-    const deBase = { ...marin('aeronef'), activeEffects: [{ competenceDeBase: 'voile' }] } as unknown as Combatant;
+    const deBase = { ...marin('aeronef'), activeEffects: [{ label: 'effet', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'competenceDeBase', skill: { id: 'voile' } }] }] } as unknown as Combatant;
     expect([BARGE, BALLON].map((competence) => hasBatelier([deBase], competence, cat))).toEqual([false, true]);
   });
 });
