@@ -209,6 +209,11 @@ export function destinEnAttente(s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue'
   return [s.pendingFateSave, ...s.fateSaveQueue].find((p) => p?.heroId === porteurId) ?? null;
 }
 
+/** Le porteur `c` attend-il le choix de son Destin : sa mort en suspens (`mortEnSuspens`), ou une fenêtre ouverte ou en file
+ *  (`destinEnAttente`) ? Il ne vit alors ni Round, ni nuit, ni jour. LDB 17 l.29-32 */
+export const attendSonDestin = (s: Pick<Jeu, 'pendingFateSave' | 'fateSaveQueue'>, c: Readonly<Combatant>): boolean =>
+  !!c.mortEnSuspens || !!destinEnAttente(s, c.id);
+
 /** Les étapes d'une Blessure critique qui reste à subir. LDB 18 l.53 ; LDB 63 l.30 */
 const CRITIQUE_A_SUBIR: ReadonlySet<string> = new Set(['localisationDuCritiqueSansTouche', 'deviation']);
 

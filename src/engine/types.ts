@@ -1983,8 +1983,8 @@ export interface Combatant {
   roundsAtZero?: number;
   /** Délai d'agonie fixé à l'entrée dans l'Inconscient. CRB 038 l.92 */
   roundsAvantMortParCritiques?: number;
-  /** Le dixième pion a déjà été atteint, le choix du Destin reste à rendre. CRB 042 l.55 */
-  hemorragieFatale?: { auteur: string | null };
+  /** Sa mort attend le choix de son Destin (`fateSaveOrDie`). LDB 17 l.29 ; CRB 042 l.55 */
+  mortEnSuspens?: { cause: CauseDuDeces; auteur: string | null };
   /** Suffocation (LDB 18 l.346) : Rounds restants avant la MORT une fois Inconscient à 0 PB
    *  en suffoquant (posé à BE, décrémenté par Round de suffocation continue ; 0 → mort). */
   suffocationCountdown?: number;

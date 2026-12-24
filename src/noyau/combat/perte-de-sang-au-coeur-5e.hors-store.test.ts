@@ -155,7 +155,7 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     expect(getState().pendingFateSave).toMatchObject({ heroId: 'h', source: 'immediate', cause: { genre: 'hemorragie' } });
     expect(actif('h').fate).toBe(1);
     getState().fenetreChoisir('destin', 'issue', 'accepter');
-    expect(actif('h').hemorragieFatale).toBeUndefined();
+    expect(actif('h').mortEnSuspens).toBeUndefined();
     expect([actif('h').fate, actif('h').dead, bataille().round]).toEqual([1, true, 1]);
   });
 

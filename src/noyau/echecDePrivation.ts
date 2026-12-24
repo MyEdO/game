@@ -7,6 +7,7 @@ import type { Combatant } from '../engine/types';
 import type { Applique } from '../engine/faits';
 import type { DiceSpec } from '../engine/dice';
 import { appliquerLeTestDePrivation, DE_DE_L_ENDURANCE_PERDUE, deDuProchainEchec, perdreLEndurance, type Besoin } from '../engine/provisions';
+import { attendSonDestin } from './combat/hitModifiers';
 import { dieStep, idDansLaSequence } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep } from './pendings';
@@ -28,6 +29,7 @@ function etapeDuDe(get: Get, hero: Combatant, besoin: Besoin, imposes: number, s
 /** L'échec de `hero` à la privation `besoin`, celui d'un Test (`imposes` à 0) ou le premier des `imposes` jours imposés :
  *  joué, ou l'étape du dé qu'il demande. LDB 18 l.338-342 ; CRB 037 l.63-67 */
 export function appliquerLEchecDePrivation(get: Get, hero: Combatant, besoin: Besoin, imposes = 0): SortieDEchec {
+  if (attendSonDestin(get(), hero)) return { applique: [], insert: [] };
   const de = hero.dead ? null : deDuProchainEchec(hero, besoin);
   return de ? { applique: [], insert: etapeDuDe(get, hero, besoin, imposes, de) } : jouerLEchec(get, hero, besoin, imposes, null);
 }
@@ -49,6 +51,7 @@ function joursSuivants(get: Get, hero: Combatant, besoin: Besoin, imposes: numbe
 /** L'applier de l'étape `privationDe` : l'échec, ou l'Endurance perdue de l'affamé à zéro, au résultat de son dé.
  *  LDB 18 l.340, l.342 ; CRB 037 l.65-67 */
 export function appliquerLeDeDePrivation(get: Get, step: CascadeStep, hero: Combatant): SortieDEchec {
+  if (attendSonDestin(get(), hero)) return { applique: [], insert: [] };
   const besoin = garanti(step.meta?.besoin, step.id, 'besoin de la privation');
   const imposes = step.meta?.joursImposes ?? 0;
   const de = garanti(step.de?.result, step.id, 'dé de la privation').total;

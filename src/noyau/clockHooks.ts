@@ -10,6 +10,7 @@
 import { applyTriggeredEffects, effectSourcesOf, fireTriggers, type TriggerSource } from './triggeredEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { porteurParId } from './monde/combatants';
+import { attendSonDestin } from './combat/hitModifiers';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { battleRng } from './battleRng';
 import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
@@ -75,7 +76,7 @@ export function releverLesCadences(get: Get): void {
 export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
   releverLesCadences(get);
   const { gameTime, catalogue } = get();
-  return porteursDeLHorloge(get).filter((h) => !h.dead).flatMap((h) =>
+  return porteursDeLHorloge(get).filter((h) => !h.dead && !attendSonDestin(get(), h)).flatMap((h) =>
     [...sourcesACadence(get, h)].flatMap(([cle, { actif, effects }]) => effects.flatMap(({ trigger, tousLes }, rang) =>
       (trigger === 'onHorloge' && estPeriodeDHorloge(tousLes)
         ? echeancesFranchies(gameTime, gameTime + minutes, tousLes, actif ? actif.cadenceDepuis : h.cadences?.[cle], catalogue).map((minute) => ({ minute, porteur: h.id, cle, rang }))
@@ -116,7 +117,7 @@ export function fireWakeTriggers(get: Get, ctx: { rng: RNG }, porteurs: readonly
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   for (const h of porteurs) {
-    if (h.dead) continue;
+    if (h.dead || attendSonDestin(get(), h)) continue;
     if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
     lines.push(...fireTriggers(get, h, 'onWake', ctx).map((entree) => ({ entree, actorId: h.id })));
   }

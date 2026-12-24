@@ -80,7 +80,9 @@ appelé par `checkBattleOver`, avant le calcul de victoire, et à la fin de chaq
 `constaterDeces`, `poserLEtat`, `sortirDeLaRencontre` et les ops `kill`/`banish`/`reduceToZero`
 (`OpsCtx.caster`, ou la source de l'État qui joue les ops) : chaque appelant passe son auteur, ou `null`.
 Le balayage lit les combattants de la rencontre, le groupe et sa réserve, les acteurs de la scène et les bêtes du
-registre, où qu'elles soient.
+registre, où qu'elles soient. Il offre aussi le Destin d'une mort en suspens (`Combatant.mortEnSuspens`, inscrit par
+`fateSaveOrDie`) : une fenêtre pour un héros qu'un humain tient, la dépense d'office sinon ; jusqu'à ce choix, le porteur ne vit
+ni Round, ni nuit, ni jour (`attendSonDestin`), et la fin de partie attend (`checkPartyWiped`). LDB 17 l.29-32
 
 **Lien de vie (ADE3 70 l.49).** Après l'`onDeath` d'un propriétaire, `eprouverLeLien` (`src/noyau/combatFlow.ts`) émet
 `onMortDuMaitre` sur ses bêtes ; l'`onDeath` d'une bête atteint son propriétaire par la cible `maitre`. Les deux lisent

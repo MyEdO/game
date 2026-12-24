@@ -1788,7 +1788,7 @@ const seuilHemorragique = 10;
 /** CRB 042 l.55. Le dernier des trois faits déclenche la mort, quel que soit leur ordre. */
 export function hemorragieImmediate(c: Combatant, cat: Catalogue): boolean {
   if (c.dead || c.outOfRencontre) return false;
-  if (c.hemorragieFatale) return true;
+  if (c.mortEnSuspens?.cause.genre === 'hemorragie') return true;
   return c.wounds?.current === 0 && pionsPortes(c, COND.hemorragique) >= seuilHemorragique
     && porteEtat(c, COND.inconscient) && regimeDesBlessures(cat).regime === 'crb' && !hasActiveFlag(c, 'mortSuspendue');
 }
@@ -1797,7 +1797,7 @@ export function hemorragieImmediate(c: Combatant, cat: Catalogue): boolean {
 function resoudreHemorragieImmediate(c: Combatant, sortie: Applique, cat: Catalogue): void {
   if (!hemorragieImmediate(c, cat)) return;
   const auteur = sourceDeLEtat(c, COND.hemorragique);
-  if ((c.fate ?? 0) > 0) c.hemorragieFatale ??= { auteur };
+  if ((c.fate ?? 0) > 0) c.mortEnSuspens ??= { cause: { genre: 'hemorragie' }, auteur };
   else constaterDeces(c, { genre: 'hemorragie' }, auteur, sortie, cat);
 }
 
@@ -1856,9 +1856,9 @@ export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat);
 }
 
-/** Hors de combat : sorti de la rencontre, ou terrassé. */
+/** Hors de combat : sorti de la rencontre, sa mort en suspens, ou terrassé. LDB 17 l.29 */
 export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return c.outOfRencontre === true || estTerrasse(c, cat);
+  return c.outOfRencontre === true || !!c.mortEnSuspens || estTerrasse(c, cat);
 }
 
 /** La primitive de bascule : `geste` joué sur `c` ; s'il le met hors de combat (`isOutOfAction`), `auteur` en est

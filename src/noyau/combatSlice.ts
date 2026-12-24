@@ -353,7 +353,17 @@ import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCam
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
-import { autresDuLien, capDuGroupe, acteursEnJeu, actorIn, corpsDuCouple, inBattleId, porteurParId } from './monde/combatants';
+import {
+  apresLeReport,
+  autresDuLien,
+  capDuGroupe,
+  acteursEnJeu,
+  actorIn,
+  corpsDuCouple,
+  inBattleId,
+  porteurOuQuIlSoit,
+  porteurParId,
+} from './monde/combatants';
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { etapesQuiAttendent, refusDeDepenserLaDetermination } from './determinationDuJet';
@@ -595,12 +605,15 @@ function acquireAnimositeOnFate(get: Get, set: Set, hero: Combatant, foeId: stri
 }
 
 /** Hors bataille, le Destin résolu du héros `heroId` rend la main à ce qui l'attendait : la série d'attaques subies
- *  ouverte (`poursuivreLaSerie`), sinon l'opération dont la passe l'a ouvert (`reprendreLOperationApresLeDestin`).
- *  LDB 17 l.29-32 ; MDG 15 l.163-164 */
+ *  ouverte (`poursuivreLaSerie`), sinon l'opération dont la passe l'a ouvert (`reprendreLOperationApresLeDestin`), puis l'issue
+ *  du groupe, que son choix différait (`checkPartyWiped`). LDB 17 l.29-32 ; MDG 15 l.163-164 */
 function reprendreHorsBatailleApresLeDestin(get: Get, set: Set, heroId: string, issue: ChoixDesFenetres['destin']['issue']): void {
   set(touchActors(get()));
   if (get().serieSubie) jouerFlowEntier(poursuivreLaSerie(get, set));
-  else reprendreLOperationApresLeDestin(get, set, heroId, issue);
+  else {
+    reprendreLOperationApresLeDestin(get, set, heroId, issue);
+    checkPartyWiped(get, set);
+  }
 }
 
 /** La bataille reprend après le Destin : la limite de Round pour une mort lente ; sinon l'issue, que le Destin différait
@@ -2642,11 +2655,11 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
     survivre: () => {
       const p = get().pendingFateSave;
       if (!p || p.source === 'avantLesDegats') return; // `fateSaveOptions` : survivre ne s'offre qu'à la mort
-      const hero = porteurParId(get(), p.heroId);
+      const hero = porteurOuQuIlSoit(get(), p.heroId);
       avancerLaFileDuDestin(get, set);
       if (!hero) return;
       const sortie: Applique = [];
-      if (!survivreParLeDestin(hero, hero.hemorragieFatale?.auteur ?? auteurDeLaCause(p.cause), !!get().battle, sortie, get().catalogue)) return; // #237
+      if (!survivreParLeDestin(hero, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), !apresLeReport(get()) && !!inBattleId(get().battle, hero.id), sortie, get().catalogue)) return; // #237
       const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
       journaliser(get, set, sortie, 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [anim], 'peur', { actorId: hero.id });
@@ -2655,11 +2668,11 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
     accepter: () => {
       const p = get().pendingFateSave;
       if (!p) return;
-      const hero = porteurParId(get(), p.heroId);
+      const hero = porteurOuQuIlSoit(get(), p.heroId);
       avancerLaFileDuDestin(get, set);
       if (hero && p.source !== 'avantLesDegats') {
         const mort: Applique = [];
-        constaterDeces(hero, p.cause, hero.hemorragieFatale?.auteur ?? auteurDeLaCause(p.cause), mort, get().catalogue);
+        constaterDeces(hero, p.cause, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), mort, get().catalogue);
         journaliser(get, set, mort, 'mort', { actorId: hero.id });
       }
       reprendreApresLeChoix(p, 'accepter');

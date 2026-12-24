@@ -118,6 +118,7 @@ import { differe, runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from 
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
+import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDePrivation';
 import { appliquerLEchecDExposition, appliquerLeDeDExposition } from './echecDExposition';
@@ -406,7 +407,7 @@ function dormirDOffice(get: Get, set: Set, n: number, reposDepuis: number | unde
   const s = get();
   const dormeurs = [...s.party, ...betesHorsRencontre(s)];
   for (const h of dormeurs) {
-    if (h.dead) continue;
+    if (h.dead || attendSonDestin(get(), h)) continue;
     const jets: RestRoll[] = [];
     const constats: EntreeDuJournal[] = [];
     const journees = Array.from({ length: n }, (_, k) => journeeDeRepos(h, { jour: dayIndex(s.gameTime) - n + k, reposDepuis }, s.catalogue));
@@ -630,7 +631,7 @@ export function deferredUpkeepSteps(
     a.day - b.day || Number(a.kind === 'recuperation') - Number(b.kind === 'recuperation')) : deferred;
   for (const t of tests) {
     const h = porteurParId(s, t.heroId);
-    if (!h || h.dead) continue;
+    if (!h || h.dead || attendSonDestin(s, h)) continue;
     const id = `${t.kind}-${t.heroId}-${startIndex + steps.length}`;
     if (t.kind === 'temps-de-maladie') {
       pousseSi(steps, etapeDuTemps(id, h.id, t, { day: t.day }));
@@ -749,7 +750,7 @@ function construireLesEtapesDeLaNuitReglee(
   const { party, catalogue } = get();
   const steps = [...entretien, ...etapesDuTrainDeVie(get)]; // LDB 08 l.97-99
   // Campement : Exposition (intempéries) — abri de fortune (STEP) → insère les jets d'Exposition.
-  const campers = party.filter((h) => !h.dead && p.perHero[h.id]?.lodging === 'dehors');
+  const campers = party.filter((h) => !h.dead && !attendSonDestin(get(), h) && p.perHero[h.id]?.lodging === 'dehors');
   const nuit = expositionDeLaNuit(get);
   if (campers.length && nuit.severite !== 'clement') {
     const camperIds = campers.map((h) => h.id);
@@ -768,7 +769,7 @@ function construireLesEtapesDeLaNuitReglee(
   // Récupération + cauchemars (`nuitDuDormeur`) : un jet = une étape ; sans jet, la récupération s'applique et la nuit
   // dit pourquoi un dormeur ne récupère pas.
   for (const h of [...party, ...betesHorsRencontre(get())]) {
-    if (h.dead) continue;
+    if (h.dead || attendSonDestin(get(), h)) continue;
     log.push(...nuitDuDormeur(h, (spec) => {
       const test = garanti(spec.test, spec.kind, 'Test du dormeur');
       pousseSi(steps, monoStep({ id: `${spec.kind}-${h.id}`, kind: spec.kind, actor: h, label: dataLabel(spec.label), icon: garanti(UPKEEP_STEP_ICON[spec.kind], spec.kind, 'icône du Test du dormeur'),
@@ -1227,10 +1228,10 @@ export function openRestNight(
     const { party, catalogue } = get();
     // Les repas de chaque nuit ont été payés à l'ouverture (partsDuRepos). Le premier est déjà servi.
     if (nightsLeft < p.days) {
-      const repas = party.flatMap((h) => (!h.dead && p.perHero[h.id] ? servirLaPitance(h, p.perHero[h.id].food) : []));
+      const repas = party.flatMap((h) => (!h.dead && !attendSonDestin(get(), h) && p.perHero[h.id] ? servirLaPitance(h, p.perHero[h.id].food) : []));
       if (repas.length) get().ecrireAuJournal(repas);
     }
-    const campeurs = party.filter((h) => !h.dead && p.perHero[h.id]?.lodging === 'dehors');
+    const campeurs = party.filter((h) => !h.dead && !attendSonDestin(get(), h) && p.perHero[h.id]?.lodging === 'dehors');
     if (campeurs.some((h) => h.activeEffects?.some(perilDExposition))) {
       const nuit = expositionDeLaNuit(get);
       if (!nuit.tente && nuit.severite !== 'clement' && !exposureTestCount(nuit.severite, true, catalogue)) {

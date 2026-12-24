@@ -166,7 +166,7 @@ import { ajouterLaPossession } from './possessionsFlow';
 import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type IssueDeLaBataille } from '../engine/massBattle';
 import { buildActorView } from '../engine/actorView';
 import { corruptionGain } from '../engine/corruption';
-import { fateSaveOrDie } from '../engine/fortune';
+import { fateSaveOrDie, survivreParLeDestin } from '../engine/fortune';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
@@ -2278,7 +2278,7 @@ export const TABLES = {
     /** Le Test de Puissance d'un camp de la première rencontre en attente, résumée (`resumerLaRencontre`) : à l'étape du
      *  camp 1, avec sa paire, l'étape qui la précède, chaque camp perd 10 + le DR de l'autre, 5 au moins
      *  (`mightReduction`), de la Puissance de son Test (`base`) ; la part perdue tue autant de ses membres debout, arrondie
-     *  au plus proche, du dernier au premier, par le Destin (`fateSaveOrDie`, l'op `kill`) ; la Puissance restante la
+     *  au plus proche, du dernier au premier, un Point de Destin dépensé d'office (`fateSaveOrDie`, `survivreParLeDestin`) ; la Puissance restante la
      *  plus haute l'emporte (`battleOutcome`), puis la suite de l'issue (`suivreLIssue`). ADE II 08 l.120, l.124 ;
      *  MyEdO/game#7010 */
     escarmoucheDeRencontre: (get, set, step, _hero, ctx) => {
@@ -2297,7 +2297,10 @@ export const TABLES = {
         const debout = camp.flatMap((id) => membresDebout(get(), id));
         const { base } = tests[i];
         const tues = base ? Math.round((debout.length * (base - restantes[i])) / base) : 0;
-        for (const h of debout.slice(debout.length - tues).reverse()) fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
+        for (const h of debout.slice(debout.length - tues).reverse()) {
+          fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
+          if (h.mortEnSuspens) survivreParLeDestin(h, null, false, a, cat);
+        }
       });
       set(touchActors(get()));
       if (a.length) get().ecrireAuJournal(a);
