@@ -76,6 +76,8 @@ const MOTS = {
   attaque: 'Attaque',
   aLancer: 'à lancer',
   aVenir: 'à venir',
+  garnir: 'Choisir ce que porte cette case',
+  changer: 'Appui long ou clic droit : changer',
 } as const;
 
 /** Le chrome du combat, partagé par le tour (`combat`) et la fenêtre qui l'interrompt (`fenetreDeCombat`) : le round et
@@ -267,21 +269,32 @@ const serre = (noms: readonly string[], k: number) =>
   [k - 1, k + 1].some((v) => noms[v] !== undefined && noms[v].length + noms[k].length > LETTRES_DE_DEUX_VOISINS);
 
 /** Les emplacements rapides, toujours en vue à gauche de la barre : la touche, le dessin de ce qui l'occupe ou libre,
- *  son nom dessous, sans ce qu'il répète d'un autre (`sansDebutCommun`) ; l'armé pressé, le refusé fermé, son refus en bulle. */
-function rapidesDuTour(cases: readonly (Bouton | Ligne)[], d: DessinsDeLHote): string {
+ *  son nom dessous, sans ce qu'il répète d'un autre (`sansDebutCommun`) ; l'armé pressé, le refusé fermé, son refus en bulle.
+ *  La libre se presse pour se garnir, toutes au clic droit et à l'appui long (`data-menu`) ; celle qu'on garnit (`garnie`) en
+ *  lumière, sans bulle. */
+function rapidesDuTour(cases: readonly (Bouton | Ligne)[], garnie: string | undefined, d: DessinsDeLHote): string {
   const noms = sansDebutCommun(cases.map((e) => (e.type === 'bouton' ? e.libelle : e.texte)));
-  return `<div id="rapides">${cases.map((e, k) => `<div class="case-r${serre(noms, k) ? ' serre' : ''}">${e.type === 'bouton'
-    ? plaque('', gesteDuBouton(e), { icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), armee: e.presse, fermee: e.refus !== null, titre: esc(e.refus ?? '') })
-    : plaque('', '', { numero: String(k + 1), fermee: true })}<span class="rubrique">${esc(noms[k])}</span></div>`).join('')}</div>`;
+  return `<div id="rapides">${cases.map((e, k) => `<div class="case-r${serre(noms, k) ? ' serre' : ''}" data-menu="${esc(e.id)}">${e.type === 'bouton'
+    ? plaque('', gesteDuBouton(e), { icone: e.icone ? d.icone(e.icone) : undefined, numero: String(k + 1), armee: e.presse, fermee: e.refus !== null, survol: e.id === garnie, titre: e.id === garnie ? '' : esc([e.refus ?? e.detail, MOTS.changer].filter(Boolean).join('\n')) })
+    : plaque('', `${designe('ligne', e.id)} data-a="garnir"`, { numero: String(k + 1), vide: true, survol: e.id === garnie, titre: e.id === garnie ? '' : MOTS.garnir })}<span class="rubrique">${esc(noms[k])}</span></div>`).join('')}</div>`;
 }
+
+/** Ce qu'on range dans un emplacement rapide (`g`, `garnitureDuRapide` de l'hôte), ouvert au-dessus de lui : ses lignes, ses
+ *  gestes et ses groupes, qui défilent sous son nom et la croix qui le referme. MyEdO/game#7778 */
+const garnitureDuTour = (g: Entite, d: DessinsDeLHote): string => {
+  const poser = (b: Bouton) => plaque(esc(b.libelle), gesteDuBouton(b), { armee: b.presse, gauche: true, icone: b.icone ? d.icone(b.icone) : undefined, titre: esc(b.detail ?? '') });
+  return cadre(`${rubrique({ texte: esc(g.nom), fin: rond(d.icone('interface/fermer'), 'Fermer', `data-a="garnir" data-id="${esc(g.id)}"`, 'petit') })}${defile(g.elements.map((e) => (e.type === 'bouton' ? poser(e)
+    : e.type === 'choix' || e.type === 'liste' ? `${rubrique({ texte: esc(e.libelle) })}${e.valeurs.map(poser).join('')}`
+      : e.type === 'ligne' ? glose({ texte: esc(e.texte) }) : '')).join(''), { liste: true })}`, { classe: 'garniture', attrs: 'id="liste" data-piece="liste" data-mobile data-ancre="ancre"' });
+};
 
 /** Le tour de l'actif (`combat`, MyEdO/game#7160) sur son chrome (`chromeDuCombat`) : la barre de l'actif (ses
  *  valeurs, ses emplacements rapides, ses offres rangées par place sous l'onglet ouvert, les outils du tour), son
  *  portrait et son nom ; la liste qu'une offre par candidat ouvre, l'aperçu de ce que le curseur survole (`survol` : un
  *  emplacement rapide, un candidat de la liste) ou de la cible visée, les pastilles du champ (une par candidat, sur l'entité qui le porte). L'onglet
- *  ouvert : celui du contrôle pressé (`pressee`), l'onglet que `pressee` nomme (`onglet/<place>`), sinon le premier qui
+ *  ouvert, ou la `garniture` d'un emplacement rapide (`garnitureDuTour`) : celui du contrôle pressé (`pressee`), l'onglet que `pressee` nomme (`onglet/<place>`), sinon le premier qui
  *  a des offres. L'adversaire qui joue n'offre que la fin du tour : sa barre ne montre que ses Blessures. */
-export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote, { pressee, survol }: { pressee?: string; survol?: string } = {}): string {
+export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: DessinsDeLHote, { pressee, survol, garniture }: { pressee?: string; survol?: string; garniture?: Entite } = {}): string {
   const actif = z['combat.actif']?.[0];
   const fin = finDesOffres(z);
   const offres: OffreDeLaBarre[] = (z['combat.offres'] ?? []).flatMap((c): OffreDeLaBarre[] => (c.place ? [c] : c.valeurs.filter((b) => b !== fin)));
@@ -308,7 +321,7 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
   const outils = aLaPlaceDe('outils').map((o) => rond(d.icone(o.icone ?? ''), esc(o.libelle), attrs(o), 'petit', { ferme: o.refus !== null })).join('');
   const visage = actif?.elements.find((e) => e.type === 'portrait');
   const barre = actif ? [
-    cadre(`<div id="etat" class="${cases.length ? 'avec-rapides' : ''}">${valeursDeLActif(actif, cases.length > 0, adverse, d, pressee, surLesEtats)}</div>${cases.length ? rapidesDuTour(cases, d) : ''}<div id="gestes" class="${ouverte ?? ''}" ${aLaPlace('socle', 'gestes', 'tourDeCombat')}>${famille}</div>`, {
+    cadre(`<div id="etat" class="${cases.length ? 'avec-rapides' : ''}">${valeursDeLActif(actif, cases.length > 0, adverse, d, pressee, surLesEtats)}</div>${cases.length ? rapidesDuTour(cases, garniture?.id, d) : ''}<div id="gestes" class="${ouverte ?? ''}" ${aLaPlace('socle', 'gestes', 'tourDeCombat')}>${famille}</div>`, {
       classe: `${adverse ? 'adverse' : ''}${aLaPlaceDe('situation').length ? ' etendu' : ''}`, tete: `${onglets}<div id="tour-outils">${outils}</div>${clouer()}`, attrs: `id="barre" data-piece="socle" ${place(CADRES.socle)}`,
     }),
     `<div id="actif-portrait" data-mobile data-ancre="ancre">${visage?.type === 'portrait' ? d.portrait(visage.combattant, 'maitre') : ''}</div>`,
@@ -329,6 +342,7 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
       const stock = b.page?.elements.find((e) => e.type === 'puce' && e.id === 'nombre');
       return plaque(esc(b.libelle), gesteDuBouton(b), { armee: b.presse, gauche: true, ...(stock?.type === 'puce' ? { prix: esc(stock.libelle) } : {}) });
     }).join('')}`, { attrs: 'id="liste" data-piece="liste" data-mobile data-ancre="ancre"' }) : '',
+    garniture ? garnitureDuTour(garniture, d) : '',
     sort,
     cible ? apercuDeLaCible(cible) : '',
     pastilles,
