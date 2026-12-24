@@ -10,6 +10,7 @@ import { lesDesA } from './battleRng.testkit';
 import { evalCondition, EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { resolveMax } from '../engine/talentEffects';
+import { cibleBrute, evaluateTest } from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
@@ -141,7 +142,7 @@ describe('chaque Test joué dit son issue une fois, à sa clôture', () => {
       startCascade(banc.getState, banc.setState, { title: 'Repérage', icon: 'navigation/des', purpose: 'test', steps: [{
         id: 'reperage', kind: cleDeFixture('sonde-muette'), actorId: h.id, icon: 'navigation/des', label: fixtureText('Repérage'), teste: { skill: { id: 'discretion' } }, base: 70, target: 70, difficulty: 'intermediaire', rollLabel: 'Discrétion',
         second: { label: 'Perception', teste: { skill: { id: 'perception' } }, base: cibleDePerception, target: cibleDePerception, difficulty: 'intermediaire' },
-        result: { roll: 52, target: 70, sl: drFixe(2), success: verdictFixe(true) },
+        result: { roll: 52, target: 70, sl: drFixe(2), success: verdictFixe(true), secondeLecture: evaluateTest(52, cibleBrute({ roll: 52, target: cibleDePerception })) },
       }] });
       banc.getState().jetValider('cascade');
       return heros().resolve;

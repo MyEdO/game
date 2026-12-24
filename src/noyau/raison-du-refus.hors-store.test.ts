@@ -47,7 +47,7 @@ import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
 import { ACTION_GATES, actionGate, etatDeLaBarre, refusDeFocalisation, refusDuGeste } from './actionRegistry';
 import { nomEnVue } from './visionDuGroupe';
 import type { GesteDuNoyau } from './actionsDuNoyau';
-import { focusWindLabel, isArcaneSpell } from '../engine/magic';
+import { isArcaneSpell, ventDuDomaine } from '../engine/magic';
 import { toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
 
@@ -165,6 +165,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   nonTentable: [{ qui: HILDA, quoi: { skill: { id: 'savoir' } } }, { qui: null, quoi: { action: CALFATAGE } }],
   reparationNonTentable: [{ reparation: 'greement' }, { reparation: 'breche' }],
   roleHorsDuProfil: [{ role: { id: 'timonier' } }],
+  travailFini: [{ travail: { id: 'remplir-les-douves' } }], equipeComplete: [{ travail: { id: 'condamner-les-portes' }, places: 3 }], posteRefuseDeServir: [{ poste: 'milice' }],
   pose: [{ pose: 'horsDeLaZone', navire: MULE }, { pose: 'echouage', navire: MULE }, { pose: 'occupee', navire: MULE }, { pose: 'collision', navire: MULE }],
   jetFerme: [{ fermeture: garanti(FERMETURES[0], 0, 'fermeture d’un jet') }, ...FERMETURES.slice(1).map((fermeture) => ({ fermeture }))],
   sansOutils: [{ qui: HILDA, metier: { id: 'metier', spec: 'forgeron' } }],
@@ -177,6 +178,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   talentManquant: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   bourseInsuffisante: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
   rachatFerme: [{ rouvre: 1450 }],
+  intrigueTropTot: [{ a: 1450 }],
   charNeedsMentor: [{ qui: HILDA, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }],
   progressionRefusee: [
     { qui: HILDA, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } },
@@ -185,6 +187,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   conditionDOptionNonTenue: [{ condition: { kind: 'compare', subject: { who: 'caster', condition: 'aveugle' }, op: '>=', value: 1 } }],
   poseEnDouble: [{ pose: 'zone' }, { pose: 'chain' }],
   editionHorsCoeur: [{ edition: '4e', coeur: '5e' }],
+  refuseDInteragir: [{ qui: HILDA, psychologie: { id: 'haine' } }],
   careerRefused: [{ qui: HILDA, raison: { motif: 'sameLevel' } }],
   designateRefused: [{ qui: HILDA, raison: { motif: 'alreadyDesignated' } }],
   sellRefused: [{ raison: { motif: 'talentMax' } }],
@@ -242,6 +245,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   parcoursDotationHorsValeurs: [{ valeur: 'rapiere', adresse: 'dotation/0' }, { valeur: 3, adresse: 'dotation/0' }],
   ficheEspeceInconnue: [{ espece: 'absente' }],
   ficheVarianteNonOfferte: [{ variante: 'absente' }],
+  ficheOptionNonOfferte: [{ option: 'absente' }],
   ficheTalentAuDelaDuMaxi: [{ ref: 'petit' }],
   baremePosteFixe: [{ poste: 'survie', px: 50 }],
   baremeHorsFourchette: [{ poste: 'bonus', min: 25, max: 50 }],
@@ -254,6 +258,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   projectileSansCible: [{ sort: { id: 'drain' } }],
   cibleHorsDesBetes: [{ sort: { id: 'drain' } }],
   sansLigneDeVue: [{ sort: { id: 'drain' } }],
+  sansObjetVise: [{ sort: { id: 'drain' } }],
+  corpsConsacre: [{ qui: HILDA, sort: { id: 'drain' } }],
   componentAlreadyBound: [{ objet: DAGUE, sort: { id: 'drain' } }],
   quota: [{ sort: { id: 'drain' }, liste: MULE, n: 3 }],
   sortDejaConnu: [{ qui: HILDA, sort: { id: 'drain' } }],
@@ -282,6 +288,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   autreSorte: [{ sorte: { id: 'auberge' } }],
   sansNiveau: [{ sorte: { id: 'auberge' } }],
   talentDePriereManquant: [{ qui: HILDA, talent: 'beni' }, { qui: HILDA, talent: 'invocation' }],
+  talentSuspendu: [{ qui: HILDA, talent: { id: 'beni' } }],
   talentRetireParLePeche: [{ qui: HILDA, talent: 'beni', culte: { id: 'asuryan' }, peche: 5, seuil: 4 }],
   rienATraiter: [
     { acte: 'blessures' }, { acte: 'traumatisme' }, { acte: 'chirurgie' }, { acte: 'reeducation' }, { acte: 'infection' }, { acte: 'bandage' },
@@ -372,7 +379,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ],
   creationInachevee: [
     { reste: 'race' }, { reste: 'variante' }, { reste: 'mutation' }, { reste: 'carriere' }, { reste: 'caracteristiques' }, { reste: 'talents' },
-    { reste: 'talentDeCarriere' }, { reste: 'bourse' }, { reste: 'nom' },
+    { reste: 'talentDeCarriere' }, { reste: 'bourse' }, { reste: 'nom' }, { reste: 'age' },
   ],
   reussiteSansObjet: [{ qui: HILDA, activite: CALFATAGE, sansObjet: { op: 'removeCondition' } }],
   incomeBlocked: [{ qui: HILDA }, { qui: HILDA, evenement: { category: 'maladies', id: 'blessure-purulente' } }],
@@ -634,7 +641,7 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
     const cat = banc.getState().catalogue;
     const sorts = collectionDuCatalogue('spells', cat);
     const mineur = garanti(sorts.find((s) => !isArcaneSpell(s)), 'mineur', 'sort hors Arcane');
-    const commun = garanti(sorts.find((s) => isArcaneSpell(s) && !focusWindLabel(s, cat)), 'commun', 'sort d’Arcane commun');
+    const commun = garanti(sorts.find((s) => isArcaneSpell(s) && s.commun), 'commun', 'sort d’Arcane commun');
     const profane = combattantDeTest(LANCEUR);
     const mage = combattantDeTest({ ...LANCEUR, skills: [FOCALISATION] });
     const vue = { label: 'Vue assombrie', skill: 'focalisation', blocked: true, roundsLeft: 3 };
@@ -663,11 +670,11 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
   it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {
     const cat = banc.getState().catalogue;
     const sorts = collectionDuCatalogue('spells', cat).filter((s) => isArcaneSpell(s));
-    const venteux = garanti(sorts.find((s) => focusWindLabel(s, cat)), 'venteux', 'sort d’Arcane à Vent');
-    const commun = garanti(sorts.find((s) => !focusWindLabel(s, cat)), 'commun', 'sort d’Arcane commun');
+    const venteux = garanti(sorts.find((s) => ventDuDomaine(s.domainId?.id, cat)), 'venteux', 'sort d’Arcane à Vent');
+    const commun = garanti(sorts.find((s) => s.commun), 'commun', 'sort d’Arcane commun');
     const action = garanti(collectionDuCatalogue('actions', cat)[0], 'action', 'action');
     expect([
-      humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: venteux.id } }, cat),
+      humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: venteux.id }, canaux: [venteux.domainId!.id] }, cat),
       humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: commun.id } }, cat),
       humanizeRefus({ motif: 'focusBlocked', par: DAGUE }),
       humanizeRefus({ motif: 'reserveDUnAutreVent', vent: MULE }),
@@ -677,7 +684,7 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       humanizeRefus({ motif: 'mouvementEntrelace', qui: HILDA }),
       humanizeRefus({ motif: 'noTrample' }),
     ]).toEqual([
-      t('refus.noFocusSkill.vent', { qui: HILDA, vent: focusWindLabel(venteux, cat)! }),
+      t('refus.noFocusSkill.vent', { qui: HILDA, vent: ventDuDomaine(venteux.domainId!.id, cat)! }),
       t('refus.noFocusSkill', { qui: HILDA }),
       t('refus.focusBlocked', { par: DAGUE }),
       t('refus.reserveDUnAutreVent', { vent: MULE }),

@@ -23,7 +23,7 @@ import { escaladeDuPas, heightAt, edgeOf, isWalkable, type Scene, type WallSide 
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { aretesA, cleArete } from './monde/wallIndex';
 import { mouvementDeLEnjambee, mouvementDEscalade, planFranchissement, type CorpsQuiTombe } from './fallMove';
-import { echelleDe } from '../geometry/grid';
+import { echelleDe, estContinue, type Echelle } from '../geometry/grid';
 import { DIR8_DELTA, DIR8_ORDER } from '../geometry/dir8';
 import { portalsForParty, type RoomPortal } from './monde/roomPortals';
 import type { Pt } from './monde/path';
@@ -237,13 +237,17 @@ export interface Franchissement {
   mouvement: number;
 }
 
-const franchissementsParScene = memoByRefDeps<Scene, readonly Franchissement[]>();
+const franchissementsParScene = memoByRefDeps<Scene, Map<string, readonly Franchissement[]>>();
 
 /** Les franchissements de `scene` qu'un mobile mène de lui-même, d'une case où il se tient (`casesADenivele`) : enjamber
- *  et escalader, chacun un geste que le pas offre (`capacitesDuPas`). La chute ouvre la chaîne des déclarations de ses tombants (`gesteDArete`, LDB 15 l.82). Calculés une fois par scène. PUR. */
-export function franchissementsDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): readonly Franchissement[] {
-  const echelle = echelleDe(scene);
-  return franchissementsParScene(scene, [cat], () => scene.layers.flatMap(({ z }) => casesADenivele(scene, z, cat).flatMap(({ x, y }) =>
+ *  et escalader, chacun un geste que le pas offre (`capacitesDuPas`). La chute ouvre la chaîne des déclarations de ses tombants (`gesteDArete`, LDB 15 l.82). `echelle` : celle de la Marche de son
+ *  Mouvement (`echelleDeMarche`, `mount.ts`). Calculés une fois par scène et par échelle. PUR. */
+export function franchissementsDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus(), echelle: Echelle = echelleDe(scene)): readonly Franchissement[] {
+  const parEchelle = franchissementsParScene(scene, [cat], () => new Map());
+  const cle = estContinue(echelle) ? `continue|${echelle.metresParUnite}` : `cases|${echelle}`;
+  const connus = parEchelle.get(cle);
+  if (connus) return connus;
+  const trouves = scene.layers.flatMap(({ z }) => casesADenivele(scene, z, cat).flatMap(({ x, y }) =>
     denivelesDe(scene, x, y, z).flatMap(({ arete }): Franchissement[] => {
       const de = { x, y, z };
       const vers = caseOpposee(arete);
@@ -252,7 +256,9 @@ export function franchissementsDeLaScene(scene: Scene, cat: Catalogue = catalogu
       if (arrivee) return [{ de, vers, geste: 'escalade', arrivee, mouvement: mouvementDEscalade(scene, de, arrivee, echelle) }];
       const plan = arete.capacite === 'enjamber' ? planFranchissement(scene, de, vers, cat) : null;
       return plan?.kind === 'enjamber' ? [{ de, vers, geste: 'enjamber', arrivee: { ...plan.to, z: plan.to.z ?? z }, mouvement: mouvementDeLEnjambee(plan.allege, echelle) }] : [];
-    }))));
+    })));
+  parEchelle.set(cle, trouves);
+  return trouves;
 }
 
 /** DÉNIVELÉS de capacité `capacite` : ceux du contrôleur posé sur la couche active (`denivelesDe`) dont une des

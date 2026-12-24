@@ -5,7 +5,7 @@
  *  - Opérations bancaires : LDB 23 l.164-176
  *  - Revenus : LDB 08 l.105-120 (`gainDeStatut`, `engine/money`)
  */
-import { RNG, rollDice } from './dice';
+import { totalDuDe, type LancerUnDe } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
 import type { CharKey, Combatant, Difficulty, ItemInstance, SkillInstance, Availability } from './types';
 import type { Formula, GameOp } from './ops';
@@ -33,6 +33,7 @@ import {
   DIFFICULTY_LADDER,
 } from './tests';
 import { issueDeTest, type IssueDeTest } from './issueDeTest';
+import { estDansLaBande } from './tables';
 import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -71,7 +72,7 @@ import type { FabriqueDId } from './fabriqueDId';
 import { contexteDeNaissanceDObjet, itemFromTrappingRef, prisesDesObjets, unitesDeLObjet } from './items';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { genreDArtefactDe, matieresEmployees, prixDeLaFiche } from './qualities/craftEconomy';
-import { catalogEntryOf, unitIdsOfKind } from './articles';
+import { catalogEntryOf, clesDeLObjet, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/activities';
@@ -206,10 +207,8 @@ export function matchOutcomes(
     const fb = bands.filter((b) => b.on === 'maladresse');
     if (fb.length) return fb;
   }
-  const on = issue.reussi ? 'reussite' : 'echec';
   const palier = palierDuJet(issue.sl, roll, cat);
-  return bands.filter((b) => b.on !== 'maladresse' && (b.on == null || b.on === on)
-    && (b.minSL == null || issue.sl >= b.minSL) && (b.maxSL == null || issue.sl <= b.maxSL)
+  return bands.filter((b) => estDansLaBande(b, issue)
     && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === roll));
 }
 
@@ -1116,19 +1115,20 @@ export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'v
   return null;
 }
 
-/** L'article `cle` (`refKey`) que « Passer commande » juge : un objet en vente (`trappingsEnVente`) ou une unité vendue,
- *  bête, véhicule ou engin de siège (`catalogEntryOf`) ; `undefined` hors du commerce. LDB 23 l.178-184 ; ADE3 69 l.13 */
+/** L'article `cle` (`refKey`) que « Passer commande » juge : un objet en vente (`trappingsEnVente`), sous l'une de ses clés
+ *  (`clesDeLObjet`), ou une unité vendue, bête, véhicule ou engin de siège (`catalogEntryOf`) ; `undefined` hors du commerce.
+ *  LDB 23 l.178-184 ; VDM 12 l.42 ; ADE3 69 l.13 */
 export function articleACommander(cle: string, cat: Catalogue = catalogueDuProcessus()): Pick<TrappingData, 'label' | 'price' | 'availability' | 'fabrication' | 'preparation'> | undefined {
-  const objet = findTrappingEnVente(cle, cat);
-  if (objet) return objet;
+  const objet = findTrappingEnVente(parseRefKey(cle).id, cat);
   const entree = catalogEntryOf(cle, cat);
+  if (objet && entree) return clesDeLObjet(objet, cat).includes(cle) ? { ...objet, label: entree.label } : undefined;
   return entree?.unit && { label: entree.label, price: priceToMoney(entree.price), availability: entree.availability };
 }
 
 /** Catalogue de « Passer commande » (LDB 23 l.178-184), payé à la commande — porte d'entrée `orderBlockOf` (partagée avec
  *  `orderItem`), sur les objets en vente et les unités vendues (`articleACommander`). */
 export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: string; label: string; priceBrass: number }[] {
-  return [...trappingsEnVente(cat).map((t) => t.id), ...unitIdsOfKind('bete', cat), ...unitIdsOfKind('vehicule-terrestre', cat), ...unitIdsOfKind('engin', cat)]
+  return [...trappingsEnVente(cat).flatMap((t) => clesDeLObjet(t, cat)), ...unitIdsOfKind('bete', cat), ...unitIdsOfKind('vehicule-terrestre', cat), ...unitIdsOfKind('engin', cat)]
     .flatMap((id) => {
       const a = articleACommander(id, cat);
       return a && orderBlockOf(a) === null ? [{ id, label: a.label, priceBrass: listedBrass(a.price) }] : [];
@@ -1142,7 +1142,7 @@ export const objetsIntrouvables = (cat: Catalogue): { id: string; label: string;
 
 /** Revenus d'une semaine de travail par Statut, `pct` pour cent du tirage, arrondis à l'inférieur. LDB 08 l.105-120 ;
  *  CRB 048 l.145-153 */
-export function statusIncome(tier: StatusTier, standing: number, rng: RNG, pct = 100): Money {
+export function statusIncome(tier: StatusTier, standing: number, lancer: LancerUnDe, pct = 100): Money {
   const { de, unite } = gainDeStatut(tier, standing);
-  return fromBrass(Math.floor((toBrass(enPieces(unite, rollDice(de, rng))) * pct) / 100));
+  return fromBrass(Math.floor((toBrass(enPieces(unite, de.n ? lancer(de) : totalDuDe(de, 0))) * pct) / 100));
 }

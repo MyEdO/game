@@ -96,7 +96,7 @@ function monte(): void {
   s().lancerLaScene(sceneDeLaSoeur());
 }
 
-const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur')!;
+const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur', null)!;
 
 it('lit l’objet privé du PNJ sous le catalogue fourni à chaque lecture', () => {
   const id = 'objet-prive-du-pnj';
@@ -118,7 +118,7 @@ it('lit l’objet privé du PNJ sous le catalogue fourni à chaque lecture', () 
   };
   const registre = structuredClone(etat.fichesDesPnj);
   const libelle = (catalogue: ReturnType<typeof cataloguePour>) =>
-    ficheDuPnjDeScene({ ...etat, catalogue }, 'soeur')?.items?.find((item) => item.trappingId === id)?.label;
+    ficheDuPnjDeScene({ ...etat, catalogue }, 'soeur', null)?.items?.find((item) => item.trappingId === id)?.label;
 
   expect([libelle(a), libelle(b), libelle(a)]).toEqual([
     'Sceau privé du catalogue A',
@@ -152,7 +152,7 @@ it('admet l’apparence privée de l’objet du PNJ sous le catalogue fourni', (
     },
   };
   const lireObjet = (catalogue: typeof a) =>
-    ficheDuPnjDeScene({ ...etat, catalogue }, SOEUR.id)?.items?.find((item) => item.trappingId === objet);
+    ficheDuPnjDeScene({ ...etat, catalogue }, SOEUR.id, null)?.items?.find((item) => item.trappingId === objet);
   const registre = structuredClone(etat.fichesDesPnj);
 
   expect(lireObjet(a)).toMatchObject(attendu);

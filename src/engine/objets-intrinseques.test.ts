@@ -6,13 +6,14 @@ import { setDataset } from '../data/overrides';
 import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import * as objets from './items';
 import { shieldAdvantageLevel } from './combatFeatures/dispatch';
-import { applyOps, skillDRBonus } from './ops';
+import { applyOps } from './ops';
 import { estMagique } from './qualities/dispatch';
 import { itemCapability } from './capabilities';
 import { effectiveWeapon } from './weaponDamage';
 import { combatantLights } from '../noyau/monde/vision';
 import { objetDuNarratif } from '../noyau/monde/resolveursDuNarratif';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { skillDRBonus } from './drDuPorteur.testkit';
 
 const CAT = catalogueDuBanc();
 

@@ -1,0 +1,230 @@
+/** Le cavalier dirige l'Action de sa monture : l'attaque, à qui elle va, ce qu'elle coûte, et la Course. AA 09 l.27-30, l.44-53 */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { testScene } from '../scenes/test-fixture';
+import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import type { Combatant, Weapon } from '../engine/types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { setEngaged } from '../engine/engagement';
+import { COND, poserLEtat } from '../engine/conditions';
+import { spawnEnemy } from './monde/spawn';
+import { cliquerSurLeCombattant } from './combatOrParty';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { advanceTurn, runEnemyAI } from './combatFlow';
+import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
+import { offresDeLActif } from './actionRegistry';
+import { refusDeCourse } from './refusDuTour';
+import { actionDeLaMonturePrise, ciblesDeLaMonture, isControlledMount, mountUp } from './mount';
+import { seedBattleRng } from './battleRng';
+
+const EPEE = { uid: 'ep', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
+const CENTRE = { x: 10, y: 10 };
+const GUERRE = 'dresse-guerre', NERVEUX = 'nerveux';
+
+let banc: Banc;
+let cat: Catalogue;
+let cavalier: Combatant, monture: Combatant, premier: Combatant, second: Combatant;
+
+const relire = () => { [cavalier, monture, premier, second] = banc.getState().battle!.combatants; };
+
+/** Le couple au contact de `premier` et de `second`, au tour du cavalier. */
+function selle({ traits = [], emerite = false, camp = 'heros' as 'heros' | 'ennemi', loin = false, monteALOrdre = false }: { traits?: string[]; emerite?: boolean; camp?: 'heros' | 'ennemi'; loin?: boolean; monteALOrdre?: boolean } = {}) {
+  const heros = tousLesHerosDeScenario(idsDeTest);
+  cavalier = camp === 'heros' ? heros[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, undefined, cat);
+  cavalier.pos = { ...CENTRE };
+  cavalier.weapons = [EPEE];
+  cavalier.talents = (emerite ? [{ talentId: 'cavalier-emerite', times: 1 }] : []) as never;
+  cavalier.skills = [...cavalier.skills.filter((s) => s.id !== 'chevaucher'), { id: 'chevaucher', spec: 'cheval', advances: 30 }] as never;
+  monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', CENTRE, undefined, cat);
+  monture.kind = cavalier.kind;
+  monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, ...traits.map((id) => ({ id }))];
+  const adverses = camp === 'heros' ? ['premier', 'second'].map((id) => spawnEnemy({ ref: 'humain' }, id, CENTRE, undefined, cat)) : heros.slice(0, 2);
+  [premier, second] = adverses;
+  premier.pos = { x: CENTRE.x + (loin ? 9 : 2), y: CENTRE.y };
+  second.pos = { x: CENTRE.x + (loin ? 9 : 2), y: CENTRE.y + 1 };
+  for (const c of adverses) c.wounds = { ...c.wounds, current: 90 };
+  const combatants = [cavalier, monture, premier, second];
+  const order = [cavalier.id, ...(monteALOrdre ? [monture.id] : []), premier.id, second.id];
+  const scene = testScene();
+  banc.setState({
+    scene: { ...scene, dimensions: { w: 24, h: 24 }, layers: [{ ...scene.layers[0], tiles: Array.from({ length: 576 }, () => 'herbe') }] } as never,
+    party: camp === 'heros' ? [cavalier] : adverses,
+    battle: {
+      combatants, order, baseOrder: [...order], turn: 0, round: 1, action: null, selectedSpellId: null,
+      reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+    } as never,
+  });
+  relire();
+  mountUp(cavalier, monture, [], cat);
+}
+const offres = () => {
+  const s = banc.getState();
+  return offresDeLActif({ scene: s.scene, active: cavalier, battle: s.battle!, netMode: s.net.mode, gameTime: s.gameTime, state: s }).filter((o) => o.actionId.startsWith('diriger-la-monture'));
+};
+const cibles = () => ciblesDeLaMonture(banc.getState().scene, banc.getState().battle!, monture, cat).map((c) => c.id);
+/** Un coup a été porté par la monture ce Round : son Action prise, puis la frappe comptée. */
+const aFrappe = () => { relire(); return (monture.freeAttacksThisRound?.['diriger-la-monture'] ?? 0) === 2; };
+
+function courir() {
+  banc.getState().ouvrirLaCourse({ x: CENTRE.x - 6, y: CENTRE.y });
+  draineCascade(banc.getState);
+  relire();
+}
+
+describe('la monture dirigée au cœur 4e', () => {
+  beforeEach(() => {
+    cat = catalogueDuBanc();
+    banc = ouvrirLeBanc({ catalogue: cat });
+    seedBattleRng(8);
+  });
+
+  it('seule la monture dressée pour la guerre et sans Nerveux joue son propre tour. AA 09 l.44-46', () => {
+    for (const [traits, sansTour] of [[[], true], [[NERVEUX], true], [[GUERRE, NERVEUX], true], [[GUERRE], false]] as const) {
+      selle({ traits: [...traits] });
+      expect(isControlledMount(monture, cat), traits.join()).toBe(sansTour);
+      expect(offres().some((o) => o.gate.ok), traits.join()).toBe(sansTour && !(traits.length === 1));
+    }
+  });
+
+  it('dressée pour la guerre, elle attaque qui veut son cavalier ; sinon, l’un des ennemis à sa portée. AA 09 l.48-53', () => {
+    selle({ traits: [GUERRE, NERVEUX] });
+    expect(cibles()).toEqual([premier.id, second.id]);
+    expect(offres().map((o) => o.args?.targetId)).toEqual([premier.id, second.id]);
+    selle();
+    expect(cibles()).toEqual([premier.id, second.id]);
+    expect(offres().map((o) => o.args?.targetId)).toEqual([premier.id]);
+  });
+
+  it('sans dressage de guerre, elle attaque d’abord qui l’a attaquée, et Nerveuse, personne d’autre. AA 09 l.48-53', () => {
+    for (const traits of [[], [NERVEUX]]) {
+      selle({ traits });
+      setEngaged(monture, second);
+      expect(cibles(), traits.join()).toEqual([second.id]);
+    }
+    selle({ traits: [NERVEUX] });
+    expect(cibles()).toEqual([]);
+  });
+
+  it('dressée pour la guerre, elle frappe sans Test, pour l’Action du cavalier. AA 09 l.27', () => {
+    selle({ traits: [GUERRE, NERVEUX] });
+    banc.getState().dirigerLaMonture(second.id);
+    expect(banc.getState().pendingTest).toBeNull();
+    banc.reprendreTout();
+    expect(aFrappe()).toBe(true);
+    expect(banc.getState().battle!.acted).toBe(true);
+    expect(monture.engagedWith).toEqual([second.id]);
+    expect(offres().some((o) => o.gate.ok)).toBe(false);
+  });
+
+  it.each([[1, true], [100, false]])('non dressée, un Test de Chevaucher Intermédiaire décide si elle attaque (dé %i). AA 09 l.30', (de, frappe) => {
+    selle();
+    deDeCombat(de);
+    banc.getState().dirigerLaMonture(premier.id);
+    expect(aFrappe(), 'le Test précède la frappe').toBe(false);
+    draineCascade(banc.getState);
+    banc.reprendreTout();
+    expect(aFrappe()).toBe(frappe);
+    expect(banc.getState().battle!.acted).toBe(true);
+    expect(actionDeLaMonturePrise(monture)).toBe(true);
+  });
+
+  it('le cavalier émérite la fait attaquer sans Test ni Action, une fois par Round. AA 09 l.30', () => {
+    selle({ emerite: true });
+    expect(offres().map((o) => o.actionId)).toEqual(['diriger-la-monture-gratuite']);
+    banc.getState().dirigerLaMonture(premier.id);
+    banc.reprendreTout();
+    expect(aFrappe()).toBe(true);
+    expect(banc.getState().pendingCleave?.attackerId, 'sa Taille lui ouvre un balayage (LDB 85 l.362)').toBe(monture.id);
+    banc.getState().fenetreFermer('frappeMortelle');
+    expect(banc.getState().battle!.acted).toBe(false);
+    banc.getState().dirigerLaMonture(premier.id);
+    relire();
+    expect(monture.freeAttacksThisRound!['diriger-la-monture']).toBe(2);
+  });
+
+  it('une monture hors d’état d’agir, ou Brisée, n’obéit pas', () => {
+    selle({ traits: [GUERRE, NERVEUX] });
+    poserLEtat(monture, COND.brise, 1, cat);
+    expect(offres().some((o) => o.gate.ok)).toBe(false);
+  });
+
+  it('la Course prend l’Action de la monture, et celle du cavalier s’il n’est pas émérite. AA 09 l.30', () => {
+    selle({ loin: true });
+    courir();
+    expect(banc.getState().battle!.acted).toBe(true);
+    expect(actionDeLaMonturePrise(monture)).toBe(true);
+    selle({ loin: true, emerite: true });
+    courir();
+    expect(cavalier.pos).not.toEqual(CENTRE);
+    expect(banc.getState().battle!.acted).toBe(false);
+    expect(refusDeCourse(banc.getState().scene, banc.getState().battle!, cavalier, cat)?.motif).toBe('actionDeLaMonturePrise');
+  });
+
+  it.each([[true, 'actionDeLaMonturePrise'], [false, undefined]])('la monture qui a son tour court au tour du cavalier si elle n’a pas déjà agi (agi : %s). AA 09 l.30, l.44', (agit, motif) => {
+    selle({ emerite: true, traits: [GUERRE], monteALOrdre: true });
+    const order = [monture.id, cavalier.id, premier.id, second.id];
+    second.pos = { x: 22, y: 20 };
+    premier.wounds = { ...premier.wounds, current: 1 };
+    premier.fate = 0;
+    monture.characteristics['capacite-de-combat'] = 300;
+    banc.setState((s) => ({ battle: { ...s.battle!, order, baseOrder: [...order] } }));
+    if (agit) cliquerSurLeCombattant(banc.getState, premier.id, { confirm: true });
+    else premier.pos = { x: 22, y: 21 };
+    for (let i = 0; i < 20; i++) {
+      banc.reprendreLesEnAttente();
+      const { pendingAttack, pendingDefense, pendingCascade, jetLancer, jetValider } = banc.getState();
+      if (pendingAttack) { jetLancer('attaque'); jetValider('attaque'); }
+      else if (pendingDefense) { jetLancer('defense'); jetValider('defense'); }
+      else if (pendingCascade) avanceEtapeCascade(banc.getState);
+    }
+    expect(banc.getState().battle!.acted, 'prémisse : la monture a frappé, ou non').toBe(agit);
+    advanceTurn(banc.getState, banc.setState);
+    relire();
+    expect(banc.getState().battle!.order[banc.getState().battle!.turn]).toBe(cavalier.id);
+    expect(refusDeCourse(banc.getState().scene, banc.getState().battle!, cavalier, cat)?.motif).toBe(motif);
+  });
+
+  it('la monture sans cavalier qui a agi à son tour garde cette Action prise pour qui l’enfourche ensuite. AA 09 l.27', () => {
+    selle({ traits: [NERVEUX, GUERRE], monteALOrdre: true });
+    cavalier.mountId = undefined;
+    monture.riderId = undefined;
+    monture.mountable = true;
+    const order = [monture.id, cavalier.id, premier.id, second.id];
+    banc.setState((s) => ({ battle: { ...s.battle!, order, baseOrder: [...order], acted: true } }));
+    advanceTurn(banc.getState, banc.setState);
+    relire();
+    mountUp(cavalier, monture, [], cat);
+    expect(offres().some((o) => o.gate.ok)).toBe(false);
+  });
+
+  it('l’adversaire émérite fait attaquer sa monture en plus de sa propre attaque', () => {
+    selle({ camp: 'ennemi', emerite: true, traits: [GUERRE, NERVEUX] });
+    runEnemyAI(banc.getState, banc.setState, cavalier.id);
+    banc.reprendreTout();
+    expect(banc.getState().battle!.log.some((l) => JSON.stringify(l).includes('diriger-la-monture-gratuite'))).toBe(true);
+  });
+});
+
+describe('la monture dirigée au cœur 5e', () => {
+  beforeEach(() => {
+    cat = catalogueDuJeu5e();
+    banc = ouvrirLeBanc({ catalogue: cat });
+    seedBattleRng(8);
+  });
+
+  it('garde son propre tour, et n’attend pas l’ordre d’attaquer. CRB 115 l.274', () => {
+    selle({ traits: [NERVEUX] });
+    expect(isControlledMount(monture, cat)).toBe(false);
+    expect(offres()).toEqual([]);
+  });
+
+  it('lancée à la Course par son cavalier émérite, elle ouvre son tour sans Action. AA 09 l.27-30', () => {
+    selle({ loin: true, emerite: true, traits: [GUERRE], monteALOrdre: true });
+    courir();
+    expect(banc.getState().battle!.acted).toBe(false);
+    ouvrirLeTourSuivant(banc, cavalier.id, monture.id);
+    expect(banc.getState().battle!.order[banc.getState().battle!.turn]).toBe(monture.id);
+    expect(banc.getState().battle!.acted).toBe(true);
+  });
+});

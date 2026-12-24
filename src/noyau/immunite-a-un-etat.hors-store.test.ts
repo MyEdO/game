@@ -12,7 +12,6 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { COND, hasCondition, poserLEtat, projeterLesEtats, removeActiveEffects, stacks, syncDerivedConditions } from '../engine/conditions';
-import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { evaluateMissile, type CastResult } from '../engine/magic';
@@ -57,7 +56,7 @@ const CAT = catalogueDeTest({
 const ENFLAMMER: GameOp = { op: 'condition', id: { id: 'en-flammes' } };
 const PROTEGER: GameOp = { op: 'conditionWard', etats: ['en-flammes'] };
 const REFUS = { op: 'condition', etat: 'en-flammes' };
-const ctx = () => ({ auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), catalogue: CAT });
+const ctx = () => ({ auteurId: null, idNeuf: idsDeTest, catalogue: CAT });
 const porte = (id: string) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: `${id}-1`, equipped: false });
 const porteur = (items: Combatant['items'] = []) => combattantDeTest({ id: 'p', items });
 const sousProtection = () => { const c = porteur(); applyOps(c, [PROTEGER], { ...ctx(), defaultDurationRounds: 3 }); return c; };

@@ -32,6 +32,7 @@ import { idDeFixture } from './idDeFixture.testkit';
 import { dotationsDuHeros, dotationsDuPnj, emplacementsDeDotation, porteurDeLEspece, porteurDuProfil, valeursDeLEmplacement } from '../engine/trappingChoices';
 import { craftCatalog, orderCatalog } from '../engine/activities';
 import { catalogEntryOf } from '../engine/articles';
+import { parseRefKey } from '../engine/careerSlots';
 import { tailleALaNaissance, versionnable } from '../engine/size';
 import { INSTANCIABLE_PAR_ID } from './schemas/grammaire/sousListes';
 import { idsDeLaSousListe } from './schemas/catalogue/ids';
@@ -68,7 +69,7 @@ describe('vue `trappingsInstanciables`', () => {
 describe('producteurs d’ids d’objet — aucun id hors de la vue', () => {
   const PRODUCTEURS: readonly (readonly [string, () => readonly { id: string }[]])[] = [
     ['craftCatalog', craftCatalog],
-    ['orderCatalog', () => orderCatalog().filter((o) => !catalogEntryOf(o.id)?.unit)],
+    ['orderCatalog', () => orderCatalog().filter((o) => !catalogEntryOf(o.id)?.unit).map((o) => ({ id: parseRefKey(o.id).id }))],
     ['armesChoisissables', armesChoisissables],
   ];
   it.each(PRODUCTEURS)('%s', (_nom, produire) => {

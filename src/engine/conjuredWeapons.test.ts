@@ -3,7 +3,7 @@ import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { gabaritDObjet } from './items';
-import { conjureFormOptions, specDArmeInvoquee } from './conjuredWeapons';
+import { armeAuProfilDeLaForme, conjureFormOptions, specDArmeInvoquee, type OpDArmeAuProfil } from './conjuredWeapons';
 import type { Combatant } from './types';
 
 describe('Formes d’arme invoquée', () => {
@@ -22,11 +22,10 @@ describe('Formes d’arme invoquée', () => {
       categorie: 'melee', subType: { id: groupeId }, availability: null, price: null,
       reach: 'Longue', hands: 2, qualities: [],
     } satisfies NonNullable<LivreDeTest['trappings.json']>[number];
-    const forme = { weapon: modele.id, group: groupe.id };
     const invoquer = (cat: typeof a) => specDArmeInvoquee(
       (id) => id === modele.id ? modele : undefined,
       { op: 'grantWeapon', label: 'Invocation', damage: 4, chooseForm: true },
-      4, 18, undefined, forme, 'invocation-du-banc', cat,
+      4, 18, undefined, modele.id, 'invocation-du-banc', cat,
     );
     const profil = { label: 'Invocation (Hampe du banc)', subType: groupe.id, reach: 'Longue', hands: 2, range: 18 };
     expect(invoquer(a)).toMatchObject({ ...profil, type: 'melee' });
@@ -87,5 +86,31 @@ describe('Formes d’arme invoquée', () => {
     expect(conjureFormOptions(lanceur, a)).toEqual(formeLocale);
     expect(conjureFormOptions(lanceur, b)).toEqual([{ weapon: 'arme-simple', group: 'base' }]);
     expect(conjureFormOptions(lanceur, a)).toEqual(formeLocale);
+  });
+
+  describe('au profil de sa forme : CRB 070 l.415', () => {
+    const page = (n: number) => ({ book: 'livre-de-base', page: n });
+    const arme = (id: string, n: number, subType: string, plus: object = {}) => ({
+      id, type: 'trappings', label: id, accord: 'feminin', source: page(n), categorie: 'melee', subType: { id: subType }, availability: null, price: null, qualities: [], ...plus,
+    }) as unknown as NonNullable<LivreDeTest['trappings.json']>[number];
+    const cat = catalogueDeTest({
+      'qualities.json': [{ id: 'atout-du-banc', type: 'qualities', label: 'Atout', polarite: 'atout', subType: 'arme', source: page(1) }, { id: 'aura-du-banc', type: 'qualities', label: 'Aura', polarite: 'atout', subType: 'arme', source: page(1) }],
+      'trappings.json': [
+        arme('masse-du-banc', 7, 'base', { damage: { plusBF: true, flat: 6 }, reach: 'Longue', hands: 2, enc: 3, qualities: [{ id: 'atout-du-banc' }] }),
+        arme('lame-du-banc', 7, 'escrime'), arme('arc-du-banc', 7, 'arc', { categorie: 'ranged' }), arme('dague-du-banc', 8, 'base'),
+      ],
+    });
+    const op = { op: 'grantWeapon', label: 'Invocation', chooseForm: true, profilDeLaForme: true, formesDe: page(7), qualities: ['aura-du-banc'] } as unknown as OpDArmeAuProfil;
+
+    it('les armes de mêlée de la page, sans égard aux Compétences, les Spé connues d’abord', () => {
+      const lanceur = { skills: [] } satisfies Pick<Combatant, 'skills'>;
+      expect(conjureFormOptions(lanceur, cat, op.formesDe).map((f) => f.weapon)).toEqual(['masse-du-banc', 'lame-du-banc']);
+      expect(conjureFormOptions(lanceur, cat).map((f) => f.weapon)).toEqual(['masse-du-banc', 'dague-du-banc']);
+    });
+    it('l’arme garde les Dégâts, l’Allonge, les mains et les Qualités de sa fiche, plus celles de l’op', () => {
+      const posee = armeAuProfilDeLaForme(op, 'masse-du-banc', 'u', undefined, undefined, cat);
+      expect(posee).toMatchObject({ uid: 'u', label: 'Invocation (masse-du-banc)', damage: { plusBF: true, flat: 6 }, reach: 'Longue', hands: 2, enc: 0, conjured: true });
+      expect(posee.qualities).toEqual([{ id: 'atout-du-banc' }, { id: 'aura-du-banc' }]);
+    });
   });
 });

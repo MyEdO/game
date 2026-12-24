@@ -1,5 +1,5 @@
 import type { Combatant, HitLocation, ItemInstance } from './types';
-import type { DiceSpec } from './dice';
+import { totalDuDe, type DiceSpec, type LancerUnDe } from './dice';
 import { MINUTES_PER_DAY } from './clock';
 import type { Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize, postesDeLaFamille } from './coque';
@@ -185,9 +185,12 @@ export const estOpDeLevee = (o: GameOp): o is Extract<GameOp, { op: 'leverDesCom
 const OPS_DES_CONTACTS = ['etablirUnContact', 'contactEvolue'] as const satisfies readonly GameOp['op'][];
 export type OpDesContacts = Extract<GameOp, { op: (typeof OPS_DES_CONTACTS)[number] }>;
 export const estOpDesContacts = (o: GameOp): o is OpDesContacts => (OPS_DES_CONTACTS as readonly string[]).includes(o.op);
+/** L'op de l'EXPERT : la personne que chaque héros visé connaît (`noyau/opsDuMonde.ts`) ; inerte dans `applyOps`.
+ *  LDB 23 l.126 ; CRB 048 l.88 */
+export const estOpDeLExpert = (o: GameOp): o is Extract<GameOp, { op: 'expertTrouve' }> => o.op === 'expertTrouve';
 /** Les ops des AMBITIONS : jouées sur les places et les Ambitions en cours de chaque héros visé (`noyau/combatEffects.ts`),
  *  inertes dans `applyOps`. LSS 41 l.73, l.105, l.133 ; LSS 42 l.118 */
-const OPS_DES_AMBITIONS = ['accorderUneAmbition', 'accomplirUneAmbition'] as const satisfies readonly GameOp['op'][];
+const OPS_DES_AMBITIONS = ['accorderUneAmbition', 'accomplirUneAmbition', 'abandonnerLAmbition'] as const satisfies readonly GameOp['op'][];
 export type OpDesAmbitions = Extract<GameOp, { op: (typeof OPS_DES_AMBITIONS)[number] }>;
 export const estOpDesAmbitions = (o: GameOp): o is OpDesAmbitions => (OPS_DES_AMBITIONS as readonly string[]).includes(o.op);
 /** L'op de la RANGÉE LUE : une rangée de table lue par une valeur, jouée pour chaque héros visé ; inerte dans `applyOps`. */
@@ -195,10 +198,10 @@ export const estOpDeRangeeDeTable = (o: GameOp): o is Extract<GameOp, { op: 'ran
 /** Les ops du TRAJET terrestre en cours jouées sur chaque héros visé : le Test d'Exposition. EDOC 08 l.233 */
 const OPS_DU_TRAJET_DES_HEROS = ['testDExposition'] as const satisfies readonly GameOp['op'][];
 /** Les ops du MONDE jouées sur les héros que vise la liste qui les porte (`ContexteDuMonde.heros`, `noyau/opsDuMonde.ts`) :
- *  de l'intermède, de la bête, des PX, de l'entrée en Carrière, du trajet, de l'Entreprise, de la justice, de la piste, des Contacts, des Ambitions et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
+ *  de l'intermède, de la bête, des PX, de l'entrée en Carrière, du trajet, de l'Entreprise, de la justice, de la piste, des Contacts, de l'expert, des Ambitions et de la rangée lue. Une liste jouée une fois par héros (conséquence d'une rangée de table
  *  régionale, `delayed` d'une feuille de groupe, ops des dévots d'un `tirageDeDivinite`) n'admet qu'elles : régime
  *  `opsDesHerosVises`. #5676 */
-const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', 'entrerEnCarriere', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', ...OPS_DES_CONTACTS, ...OPS_DES_AMBITIONS, 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
+const OPS_DES_HEROS_VISES = [...OPS_D_INTERMEDE_DES_HEROS, ...OPS_DE_LA_BETE, 'px', 'entrerEnCarriere', ...OPS_DU_TRAJET_DES_HEROS, ...OPS_DE_L_ENTREPRISE, ...OPS_DE_LA_JUSTICE, 'pister', ...OPS_DES_CONTACTS, 'expertTrouve', ...OPS_DES_AMBITIONS, 'rangeeDeTable'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
@@ -240,11 +243,11 @@ export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'att
  *  - `zone` : posée par le crochet `onZone` (`crochetDeZone`) à sa durée, ou par le sort qui la porte (`placeSpellZone`) ;
  *  - `grantFreeAttack` : jouée par `resolveFreeAttacks` (effet déclenché) ou par le plafond des attaques d'Arme gratuites
  *    (passif) ;
- *  - `interruptFocus`, `breakBlade` : marqueurs des Flows que le combat construit (`runCombatFlow`), jamais d'auteur. */
+ *  - `interruptFocus`, `breakBlade`, `desarconner`, `tenirEnSelle`, `ralentirLaCharge`, `quitterLaRencontre` : marqueurs des Flows que le combat construit (`runCombatFlow`), jamais d'auteur. */
 export const estNomDOpDifferee = (op: string): boolean => op === 'delayed';
 export const estNomDeZone = (op: string): boolean => op === 'zone';
 export const estNomDAttaqueGratuite = (op: string): boolean => op === 'grantFreeAttack';
-const MARQUEURS_DE_COMBAT = ['interruptFocus', 'breakBlade'] as const satisfies readonly GameOp['op'][];
+const MARQUEURS_DE_COMBAT = ['interruptFocus', 'breakBlade', 'desarconner', 'tenirEnSelle', 'ralentirLaCharge', 'quitterLaRencontre'] as const satisfies readonly GameOp['op'][];
 export type NomDeMarqueurDeCombat = (typeof MARQUEURS_DE_COMBAT)[number];
 export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_COMBAT as readonly string[]).includes(op);
 /** Les ops jouées par un crochet du WALKER DE COMBAT (`applyLeafOps`, `ctxRepris`, `noyau/combatEffects.ts`) :
@@ -757,6 +760,21 @@ export function poserLesDes(ops: readonly GameOp[], des: ReadonlyMap<string, num
     const valeur = des.get(cleDeDe(rang, champ));
     if (valeur !== undefined) poser(valeur);
   }));
+}
+
+/** Ce que rend `corps`, PUR, sur les dés `des` tombés pour l'op de rang 0 : son `rendu`, ou la demande du premier dé qui lui
+ *  manque, quand l'état du monde dit seul lesquels il faut. */
+export function surLesDesTombes<T>(
+  des: ReadonlyMap<string, number> | undefined, corps: (tirer: (champ: string, libelle: PlayerText) => LancerUnDe) => T,
+): { manque: DemandeDe } | { manque?: undefined; rendu: T } {
+  const manquants: DemandeDe[] = [];
+  const rendu = corps((champ, libelle) => (spec) => {
+    const cle = cleDeDe(0, champ);
+    const tombe = des?.get(cle);
+    if (tombe === undefined) manquants.push({ cle, spec, libelle });
+    return tombe ?? totalDuDe(spec, spec.n);
+  });
+  return manquants.length ? { manque: manquants[0] } : { rendu };
 }
 
 /** LES DÉS qu'une op du MONDE (sans cible `Combatant`, `noyau/opsDuMonde.ts`) déclare, PAR NOM : le pendant de

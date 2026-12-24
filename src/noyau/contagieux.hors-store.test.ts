@@ -39,7 +39,7 @@ describe('Contagieux (Type) — transmission au toucher (EDO App.2 l.228-230)', 
     const atk = mk({ traits: [{ id: 'contagieux', arg: 'fievre-du-rongeur' }] as never });
     const vic = mk({ id: 'v', kind: 'heros' });
     fireTriggers(get, atk, 'onHit', { victim: vic, woundsDealt: 0 } as never);
-    expect(vic.diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true }]);
+    expect(vic.diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true, transmetteur: { groupes: [], traits: ['contagieux'] } }]);
   });
 
   it('trait posé SANS arg (Type manquant) → op droppée (aucune exposition, pas de plantage)', () => {

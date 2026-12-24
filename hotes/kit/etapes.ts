@@ -13,6 +13,9 @@ import { etiquette, ligne, nom } from './textes';
 const parId = <T extends Element['type']>(els: readonly Element[] | undefined, type: T, id: string) =>
   els?.find((e): e is Extract<Element, { type: T }> => e.type === type && e.id === id);
 
+/** Ce que perd la croix d'un parcours entamé, dit avant de le quitter. */
+const ABANDON = 'Tout ce que vous avez choisi sera perdu : cliquez encore pour abandonner.';
+
 /** La frise des étapes : celles d'avant l'ouverte cochées, l'ouverte en ruban et son rang, les clous de celles à venir,
  *  la suivante nommée ; la croix qui abandonne le parcours (`fermer`). Le rail se trace une fois posée
  *  (`tracerLaFrise`). */
@@ -22,7 +25,7 @@ export function friseDesEtapes(etapes: readonly Bouton[], fermer: Bouton | undef
     ? `<div class="etape faite" ${gesteOuRefus(b)}>${rond(d.icone('interface/fait'), 'Fait', '', 'menu', { marque: true })}<span class="rubrique">${esc(b.libelle)}</span></div>`
     : k === rang ? `<div class="etape en-cours" ${gesteOuRefus(b)}>${ruban(`${esc(b.libelle)}<small class="chiffres">${rang + 1}/${etapes.length}</small>`)}</div>`
       : `<div class="etape a-venir" ${gesteOuRefus(b)}><i class="clou"></i>${k === rang + 1 ? `<span class="rubrique">${esc(b.libelle)}</span>` : ''}</div>`);
-  return `<div class="suite-d-etapes"><i class="rail"></i><i class="rail fait"></i>${etapes.map(etape).join('')}</div>${croix(d.icone('interface/fermer'), fermer ? gesteDuBouton(fermer) : '')}`;
+  return `<div class="suite-d-etapes"><i class="rail"></i><i class="rail fait"></i>${etapes.map(etape).join('')}</div>${croix(d.icone('interface/fermer'), fermer ? `${gesteDuBouton(fermer)}${rang > 0 ? ` data-confirme="${ABANDON}"` : ''}` : '')}`;
 }
 
 /** Trace le rail de chaque frise posée sous `racine` : de la première étape à la dernière, et sa part faite jusqu'à

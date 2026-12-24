@@ -17,7 +17,7 @@ import { combattantDeTest, profilDeTest, type SurchargeDeCombattant } from '../e
 import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { maxEncumbrance } from '../engine/items';
-import { applyOps } from '../engine/ops';
+import { applyOps, type GameOp } from '../engine/ops';
 import { perdreLaBase } from '../engine/perteDeBase';
 import { polymorphOps } from '../engine/polymorph';
 import { resetRule, setRule } from '../engine/policy';
@@ -28,7 +28,7 @@ const COEURS = ['4e', '5e'] as const;
 const plusCinq = (k: CharKey): string => `plus-cinq-${k}`;
 const PORTEES = ['initiative', 'agilite', 'force', 'force-mentale'] as const satisfies readonly CharKey[];
 const ELFE = 'espece-de-test';
-const MODELE = 'modele-de-test';
+const MODELE = 'modele-de-test' as Extract<GameOp, { op: 'polymorph' }>['creatures'][number];
 const TALENTS = [...PORTEES.map(plusCinq), 'pied-de-test'];
 
 type Ajouts = Parameters<typeof catalogueAvec>[0];
@@ -94,7 +94,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
     });
 
     it('la métamorphose atteint la Force de la créature (LDB 48 l.23)', () => {
-      expect(polymorphOps(porteur(), MODELE, avecModeles).filter((o) => o.op === 'charMod')).toEqual([{ op: 'charMod', characteristic: 'force', mod: 20 }]);
+      expect(polymorphOps(porteur(), { op: 'polymorph', creatures: [MODELE], remplace: ['force', 'endurance'] }, undefined, avecModeles).filter((o) => o.op === 'charMod')).toEqual([{ op: 'charMod', characteristic: 'force', mod: 20 }]);
     });
 
     it('une perte permanente s’arrête à 0 au profil (MSRC 16 l.94-103)', () => {

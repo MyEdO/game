@@ -8,16 +8,21 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { castingNumberModSchema } from '../grammaire/valeurs';
 import {
+  enumNomme,
+  castingNumberModSchema,
+} from '../grammaire/valeurs';
+import {
+  armourBypassSchema,
   conditionSchema,
-  mecaniqueDe,
-  objetsDuPrixSchema,
   perSLSchema,
   portesSansDuree,
-  REGIMES_DES_EFFETS_DECLENCHES,
   sujetDuJetSchema,
+  mecaniqueDe,
+  objetsDuPrixSchema,
+  REGIMES_DES_EFFETS_DECLENCHES,
 } from '../grammaire/mecanique';
+import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../grammaire/projectile';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
 import { opsRetenues } from '../../../engine/flowCore';
@@ -106,6 +111,8 @@ const champs = {
   domainId: ref('domain').optional(),
   /** LDB 47 l.309 ; VDM 02 l.268-270. MyEdO/game#5868 */
   commun: z.literal(true).optional(),
+  /** HEPG 37 l.5 */
+  vents: refs('domain', { min: 2 }).optional(),
   /** VDM 02 l.363 ; VDM 12 l.646-647 ; VDM 14 l.489 */
   isRitual: z.boolean().optional(),
   /** VDM 02 l.377-393 */
@@ -119,12 +126,20 @@ const champs = {
   damage: z.number().optional(),
   /** LDB 51 l.17 */
   damagePerSL: perSLSchema.optional(),
-  ignorePA: z.boolean().optional(),
+  bypass: armourBypassSchema.optional(),
   ignoreBE: z.boolean().optional(),
   /** ADE II 04 */
   severiteDesCritiques: z.number().int().positive().optional(),
-  /** LDB 47 l.509 */
-  breathAttack: z.literal(true).optional(),
+  /** LDB 48 l.582 ; CRB 071 l.127 */
+  missileContre: conditionSchema.optional(),
+  /** LDB 48 l.252 ; CRB 071 l.207 */
+  voisins: voisinsDuProjectileSchema.optional(),
+  /** CRB 071 l.65 */
+  localisationAuChoix: z.literal(true).optional(),
+  /** LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
+  cibleObjet: enumNomme({ metalNonMagique: 'Un objet de métal non magique', metalNonMagiqueDUnePartie: 'Un objet de métal non magique, qui couvre une seule partie du corps s’il est une armure' }).optional(),
+  impactDiffere: impactDiffereSchema.optional(),
+  breathAttack: souffleDuSortSchema.optional(),
   /** LDB 51 l.17 */
   breathType: ref('breathType').optional(),
   opposed: nommerChamps(z.strictObject({
@@ -144,7 +159,7 @@ const champs = {
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'source', 'cn', 'duration', 'effects', 'contactALaMain'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'contactALaMain'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
@@ -161,6 +176,7 @@ const doc = document(
     subType: { label: 'Sous-type' },
     domainId: { label: 'Domaine', inverseCodex: true, hint: 'Domaine arcanique ou de culte auquel le sort appartient' },
     commun: { label: 'Sort d’Arcane commun', hint: 'Ouvert au Talent Magie des Arcanes de tout Domaine' },
+    vents: { label: 'Vents réunis', inverseCodex: true, hint: 'Les Domaines que le lanceur doit tous pratiquer et canaliser ; exclut le Domaine et le Sort d’Arcane commun' },
     isRitual: { label: 'Est un Rituel' },
     ritual: {
       label: 'Rubriques de Rituel',
@@ -174,9 +190,14 @@ const doc = document(
     missile: { label: 'Est un projectile magique' },
     damage: { label: 'Dégâts (projectile magique)', hint: 'Bonus additif de Dégâts du projectile magique' },
     damagePerSL: { label: 'Dégâts par DR (projectile magique)', hint: 'Dégâts que l’option du Sort ajoute au projectile magique, payés sur le surplus' },
-    ignorePA: { label: 'Ignore les PA', hint: 'Le projectile magique ignore les Points d’armure de la cible' },
+    bypass: { label: 'PA ignorés', hint: 'Les Points d’Armure de la cible que le projectile magique ignore : un nombre, ou une matière' },
     ignoreBE: { label: 'Ignore le Bonus d’Endurance', hint: 'Le projectile magique ignore le Bonus d’Endurance de la cible' },
     severiteDesCritiques: { label: 'Ajout au Tableau des Critiques', hint: 'Ce que le projectile magique ajoute au jet du Tableau des Critiques de la Blessure critique qu’il inflige' },
+    missileContre: { label: 'Projectile contre', hint: 'Les cibles que le projectile magique frappe ; les autres ne subissent que les effets du sort' },
+    voisins: { label: 'Autres cibles de la Zone', hint: 'La touche de projectile magique que subissent les autres cibles de la Zone d’Effet' },
+    localisationAuChoix: { label: 'Localisation au choix', hint: 'Le lanceur choisit la Localisation touchée' },
+    cibleObjet: { label: 'Objet visé', hint: 'Le sort détruit un objet que porte la cible ; tenu, il ne la frappe pas' },
+    impactDiffere: { label: 'Impact différé', hint: 'Le projectile magique tombe à la fin d’un Round suivant, là où un Test le guide' },
     breathAttack: { label: 'Sort Souffle', hint: 'Délégué à l’attaque de zone du Trait Souffle, au Type du Domaine du lanceur sans Type fixé' },
     breathType: { label: 'Type de Souffle fixé', hint: 'Type de Souffle du sort Souffle, à la place de celui du Domaine du lanceur' },
     opposed: { label: 'Test opposé', hint: 'Le sort exige un Test de résistance de la cible' },
@@ -193,6 +214,7 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
+    nullables: ['damagePerSL'],
     espace: { discriminant: 'family', marqueurs: ['cn'] },
     /** LDB 48 l.495 */
     affinerEntree: (entree) =>
@@ -216,7 +238,10 @@ const doc = document(
           ctx.addIssue({ code: 'custom', path: ['ritual', 'familier'], message: 'les choix d’un familier (« familier ») et l’op « naitreLeFamilier » vont ensemble.' });
         }
         // MyEdO/game#5868
-        const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown };
+        const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown; vents?: unknown };
+        if (s.vents && (s.family !== 'arcane' || s.domainId !== undefined || s.commun || s.ritual !== undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['vents'], message: 'un Sort à plusieurs Vents est de la famille « arcane », sans Domaine propre, ni commun, ni rubriques de Rituel.' });
+        }
         if (s.commun && (s.family !== 'arcane' || s.domainId !== undefined || s.ritual !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['commun'], message: 'un Sort d’Arcane commun est de la famille « arcane », sans Domaine ni rubriques de Rituel.' });
         }
@@ -270,7 +295,7 @@ const doc = document(
           const intervalles = new Set(clauses.filter((c) => c.kind !== 'slThreshold').map((c) => c.every));
           // VDM 04 l.316
           const premiersCrans = new Set([...opsRetenues(sort.effects, (n) => n.kind === 'si')]
-            .filter((si) => clausesDOption({ effects: si.alors }, cat()).some((c) => c.every !== undefined && c.every === (si.condition as { value?: unknown }).value))
+            .filter((si) => clausesDOption({ effects: si.alors as (typeof sort)['effects'] }, cat()).some((c) => c.every !== undefined && c.every === (si.condition as { value?: unknown }).value))
             .map((si) => si.condition));
           if (!clauses.length && (v as { surincantation?: { echelle?: true }[] }).surincantation?.some((g) => g.echelle)) {
             ctx.addIssue({ code: 'custom', path: ['surincantation'], message: '« echelle » gouverne l’option « par +N DR » du sort : écrire sa clause (« de: option ») dans les effets, ou retirer « echelle ».' });

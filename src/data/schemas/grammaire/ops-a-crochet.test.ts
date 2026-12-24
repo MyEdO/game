@@ -85,7 +85,7 @@ const NAISSANCE = { op: 'naitreLeFamilier' };
 const DESAPPRENTISSAGE = { op: 'desapprendreLeTrait', trait: { id: 'dresse-magie' } };
 const POUSSEE = { op: 'push', meters: 2 };
 const TELEPORTATION = { op: 'teleport', meters: 2 };
-const REBOND = { op: 'chain', maxBounces: 1, hopMeters: 2 };
+const REBOND = { op: 'chain', si: { kind: 'always' }, maxBounces: 1, hopMeters: 2 };
 
 const feuille = (ops: readonly unknown[], on = 'caster') => ({ type: 'ops', on, ops });
 const effet = (ops: readonly unknown[], on?: string) => ({ kind: 'effet', effet: feuille(ops, on) });
@@ -323,7 +323,7 @@ describe('#4202 #5676 — hors sort, la zone porte sa durée et, en disque, son 
 
   it('durée et rayon : admise ; un mur sans rayon : admis', () => {
     expect(fautes(effets, declenche([ZONE]))).toEqual([]);
-    expect(fautes(effets, declenche([{ ...sans('radiusMeters'), shape: 'wall' }]))).toEqual([]);
+    expect(fautes(effets, declenche([{ ...sans('radiusMeters'), shape: 'wall', lengthMeters: 2 }]))).toEqual([]);
   });
 
   it('sans « durationRounds » : refusée', () => {

@@ -30,6 +30,7 @@ import type {
   IdDEntrainement,
   IdDeTalentAApprendre,
   IdDeSort,
+  IdDeSortAApprendre,
   IdDeTireurRapide,
   IdDeTraitPsyPorte,
   IdDeTravail,
@@ -119,6 +120,8 @@ export interface ChoixDesFenetres {
   marchand: {
     /** Une unité au panier d’achat ou une recherche auprès de la Guilde pour cet article. */
     ajouterAuPanier: IdDArticleAAcheter;
+    /** La bête du rayon dont un membre juge le dressage. AA 09 l.67 */
+    jugerLeDressage: IdDArticle;
     /** Une unité de l'article ôtée du panier d'achat. */
     oterDuPanier: IdDArticle;
     /** L'article retiré du panier d'achat. */
@@ -198,7 +201,7 @@ export interface ChoixDesFenetres {
     /** L'arme à maîtriser ou l'artefact à étudier. */
     objet: IdDObjet | IdDeTravail;
     /** Le sort à mémoriser. */
-    sort: IdDeSort;
+    sort: IdDeSortAApprendre;
     /** ADE II 04 l.468 : le Groupe que vise l'artefact à créer. */
     groupe: IdDeGroupe;
     /** Le Trait psychologique à éliminer. */
@@ -347,7 +350,7 @@ export const CHOIX_DES_FENETRES = {
     ajouterALaVente: reprenable, retirerDeLaVente: reprenable, viderLaVente: reprenable,
     baisserLePrix: reprenable, releverLePrix: reprenable, repartition: duHerosParLeMonde,
     beneficiaireDuRabais: reprenable, articleAuRabais: reprenable,
-    payeur: reprenable, payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
+    payeur: reprenable, jugerLeDressage: figeParLeMonde, payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
     trocCeder: reprenable, trocRecevoir: reprenable, trocQuantite: reprenable, troquer: figeParLeMonde,
   },
   butin: { ligne: duHerosParLeMonde },

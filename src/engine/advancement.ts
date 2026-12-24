@@ -28,7 +28,9 @@ import {
 } from '../data/schemas/catalogue/porteurs';
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { prixRemise } from './talentEffects';
 import type { RaisonDuRefus } from './journal';
+import { retenirLeSort } from './grimoire';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
@@ -102,7 +104,7 @@ export function prixDeLAugmentation(hero: Pick<Combatant, 'progression'>, kind: 
 /** Coût en PX de la prochaine prise du Talent (`talentId`, `spec`) par `hero` : celui de la liste qui le lui vend
  *  (`prixDuTalentOuvert`), sinon selon ses prises (`talentAcquisitions`). LDB 07 l.105, l.156 ; CRB 045 l.60 */
 export function coutDuTalent(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return prixDuTalentOuvert(hero, { id: talentId, spec }, cat) ?? prixDuTalent(hero, talentAcquisitions(hero, talentId, spec, cat));
+  return prixDuTalentOuvert(hero, { id: talentId, spec }, cat) ?? prixRemise(hero, prixDuTalent(hero, talentAcquisitions(hero, talentId, spec, cat)), (o) => !!o.talents?.some((id) => id === talentId), cat);
 }
 
 /** Le prix en PX d'une prise de Talent quand `prises` sont déjà faites, au modèle de `hero`. LDB 07 l.105 ; CRB 045 l.60 */
@@ -170,10 +172,11 @@ export function acheterLaReeducation(hero: Combatant, perte: NonNullable<Combata
   hero.xp = (hero.xp ?? 0) - cost;
 }
 
-/** Mémorise le sort `spellId` contre `cost` PX, prix et refus jugés par l'appelant. Mute le héros. LDB 46 l.20 */
-export function buySpell(hero: Combatant, spellId: string, cost: number): void {
+/** Mémorise le sort `spell`, sous `domaine` s'il se retient sous un Domaine (`retenirLeSort`), contre `cost` PX, prix et
+ *  refus jugés par l'appelant. Mute le héros. LDB 46 l.20 ; HEPG 35 l.27 */
+export function buySpell(hero: Combatant, spell: EntreeDuDataset<'spells'>, domaine: string | undefined, cost: number, cat: Catalogue = catalogueDuProcessus()): void {
   hero.xp = (hero.xp ?? 0) - cost;
-  hero.spells = [...(hero.spells ?? []), spellId];
+  retenirLeSort(hero, spell, domaine, cat);
 }
 
 // ── Changer de Carrière (LDB 07 l.111-140) ──

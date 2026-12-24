@@ -2,11 +2,12 @@ import { nommerChamps } from '../grammaire/meta';
 /** LDB 48. */
 import { z } from 'zod';
 import {
-  castingKindSchema,
   charKeySchema,
   couleurHexSchema,
   enumNomme,
+  matiereDArmureSchema,
   sourceRefSchema,
+  castingKindSchema,
   environnementDeSceneSchema,
 } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
@@ -55,12 +56,20 @@ export const domainCircumstanceSchema = enumNomme({
   'assistance-chantee': 'Assistance chantée d’un tiers',
 });
 
+/** Champs qu'une variante de `domains.json` republie (`variantOf`), lus sur l'entrée effective du catalogue composé
+ *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.9, l.143, l.219, l.295 */
+export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers'] as const;
+
 const doc = document(
   'domains',
   famille,
   {
 
     wind: z.string().optional(),
+    /** LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 02 l.1015 */
+    focalisation: refs('domain', { min: 1 }).optional(),
+    /** LDB 46 l.150-152 ; HEPG 41 l.11 */
+    armureIgnoree: z.array(matiereDArmureSchema).min(1).optional(),
     /** #3771 */
     couleur: couleurHexSchema.optional(),
     /** #3771 */
@@ -161,6 +170,8 @@ const doc = document(
   },
   {
     wind: { label: 'Vent de magie', hint: 'Couleur associée (Aqshy, Ghyran…), extraite du texte' },
+    focalisation: { label: 'Focalisations', hint: 'Les Spécialisations de Focalisation qui canalisent le Domaine, l’une d’elles suffit ; vide : la sienne' },
+    armureIgnoree: { label: 'Matières d’armure sans malus', hint: 'Les matières d’armure qui ne pénalisent pas l’Incantation et la Focalisation des Sorts du Domaine' },
     couleur: { label: 'Teinte des effets', hint: 'Teinte `#rrggbb` des effets visuels d’un Sort du Domaine, à la place de celle de son rendu' },
     rendu: { label: 'Rendu des Sorts', hint: 'Rendu visuel et sonore d’un Sort du Domaine (`rendus.json`), à défaut celui des Sorts des Vents' },
     arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.509)' },
@@ -195,10 +206,12 @@ const doc = document(
     edit: { dataset: 'domains' },
   },
   // `wind`, `arcane` : pools des sources `winds`/`arcaneDomains` (`grammaire/sourcesDeSpecs.ts`).
-  { espace: { marqueurs: ['wind', 'arcane'] } },
+  { espace: { marqueurs: ['wind', 'arcane'] }, variantes: VARIANT_RESOLVED_FIELDS, nullables: ['castBonus', 'environmentBonus'] },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
+
+export const cles = doc.cles;

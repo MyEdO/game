@@ -26,7 +26,8 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
-import { draineCascade } from './cascade.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { catalogueDeTaverne, TORCHON_DE_FIXTURE } from './torchonDeFixture.testkit';
 
 const catalogue = catalogueDeTaverne();
@@ -49,6 +50,11 @@ function heros(n: number, s0: SurchargeDeCombattant = {}): Combatant[] {
 function jouer(party: Combatant[]): void {
   banc.setState({ battle: null, party, journal: [], tavernGames: null, pendingCascade: null, sequence: null });
   get().jouerALaTaverne(party[0].id, { gameId: TORCHON.id, ...OPPOSANTS });
+}
+
+/** Le dé qui désigne le danseur visé par le lanceur du tour, posé sur `face`. */
+function viserUnDanseur(face = 1): void {
+  avanceEtapeCascade(get, () => face);
 }
 
 /**
@@ -94,6 +100,7 @@ function partie(n: number, s0: SurchargeDeCombattant = {}): Combatant[] {
   const party = heros(n, s0);
   capterLeRecit();
   jouer(party);
+  viserUnDanseur();
   return party;
 }
 
@@ -173,17 +180,30 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     expect([0, 2, 3, 5, 6, 107].map((dr) => sequenceTableRow(params, dr)?.label)).toEqual([BAS, BAS, MILIEU, MILIEU, HAUT, HAUT]);
   });
 
-  it('un tour = UN lanceur, opposé à UN danseur tiré au sort dans le cercle d’en face', () => {
+  it('un tour = UN lanceur, opposé à UN danseur du cercle d’en face', () => {
     const party = partie(2);
     const rows = bande()!.participants!;
     expect(rows).toHaveLength(2);
     expect(rows[0].id, 'le lanceur du rang 1').toBe(party[0].id);
     expect(rows[0].interactive, 'un héros porte son jet').toBe(true);
     expect(rows[1].id).toMatch(/^danseur-/);
-    expect(rows[1].label, 'le danseur est nommé par son rang dans le cercle').toMatch(/^Danseur ([1-9]|1[01]) /);
+    expect(rows[1].label).toBe('Danseur (Humain)');
     expect(rows[1].interactive, 'le danseur esquive en témoin').toBe(false);
     expect(rows[1].result, 'son Esquive est déjà roulée').toBeTruthy();
     expect(payload()!.throwers).toHaveLength(24);
+  });
+
+  it('le danseur visé se tire parmi les 11 du cercle, avant le lancer (NADJ 16 l.111)', () => {
+    const party = heros(1);
+    capterLeRecit();
+    jouer(party);
+    const pc = get().pendingCascade!;
+    expect(pc.participants[pc.cursor]).toMatchObject({ actorId: party[0].id, de: { spec: { n: 1, sides: TORCHON.dancers } } });
+    viserUnDanseur(7);
+    expect(get().pendingCascade!.participants.find((e) => e.de)!.de!.result).toMatchObject({ total: 7 });
+    expect(get().pendingCascade!.participants[get().pendingCascade!.cursor].kind).toBe('taverneRound');
+    poseLancer(7, 1);
+    expect(entrees.filter((e) => e.sorte === 'de'), 'les 23 lanceurs sans fenêtre en disent chacun un').toHaveLength(23);
   });
 
   /** Seul le lancer d'un HÉROS ouvre une fenêtre : celui posé ici joué, les 23 lancers de figurants
@@ -280,8 +300,10 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
   it('BALAYAGE FINAL (l.111) : qui n’a pas roulé sur le Tableau Ivre coûte 1 point — et qui l’a fait, non', () => {
     // Bonus d'Endurance de 1 : le premier échec de Résistance suffit à franchir le seuil d'Ivresse.
     partie(1, { characteristics: { endurance: 19 } });
-    poseLancer(0, 5, -2);
-    expect(draineCascade(get), 'le dé du Tableau Ivre, avant le balayage').toContain('operationsDe');
+    lesDesA(1, 100, () => {
+      poseLancer(0, 5, -2);
+      expect(draineCascade(get), 'le dé du Tableau Ivre, avant le balayage').toContain('operationsDe');
+    });
 
     expect(get().sequence, 'tous ont lancé : la partie est finie').toBeNull();
     expect(sobresAuBalayage(), 'le balayage se compte').toEqual({ joueur: 11, adversaire: 12 });
@@ -316,6 +338,7 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
       if (cur?.participants) {
         for (const row of cur.participants) if (row.interactive !== false && !row.result) get().jetLancer('cascadeEnBande', row.id);
       } else if (cur && cur.target != null && !cur.result) get().jetLancer('cascade', cur.id);
+      else if (cur?.de && !cur.de.result) get().jetLancer('cascadeTirage', cur.id);
       get().jetValider('cascade');
     }
     expect(get().sequence, 'la séquence est retirée').toBeNull();
