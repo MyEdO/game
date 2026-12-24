@@ -3598,7 +3598,7 @@ export function applyCriticalToTarget(
   // `MiscastResult.testFlow` (`finishMiscast`). Létal : le RAW n'applique aucun effet supplémentaire (l'`applyOps`
   // ci-dessus est gaté pareillement) — le Test n'a plus d'objet.
   const avantLesDes = comptePorteursDeSuite(get());
-  ouvrirLesEcheances(set, target, portees);
+  ouvrirLesEcheances(get, set, target, portees);
   if (auxDes.length) ouvrirLesDes(get, set, target, sansPertes(auxDes), { ...ctxDuCritique(contexte, auteurId), rng: RNG_FERME });
   if (crit.testFlow && !crit.critique.mortelle) routeTriggeredTest(get, set, target, target, crit.testFlow, {
     idNeuf: get().forgerUnId, rng: battleRng(), label: crit.label, auteurId, ...magie,
