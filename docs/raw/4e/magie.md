@@ -1131,7 +1131,7 @@ Seuils avant un nouveau Domaine : 10 Augmentations de Focalisation et 4 sorts du
 > **Verbatim** (HEPG 35 l.27) : « if you learn the Arcane Lore spell *Bolt* as part of your training in the Lore of Fire you ought to record it as *Bolt (Fire)* »
 > **Verbatim** (HEPG 35 l.27) : « it would be *Bolt (Heavens)* and count as a new spell in terms of calculating how much XP it costs to learn. »
 > **Verbatim** (HEPG 35 l.29) : « you could select from several Lore Attributes when casting it. »
-> **Verbatim** (HEPG 41 l.13) : « these exceptions only apply if the caster is solely using the particular Wind of Magic and Lore of Magic that the exception would normally apply to. »
+> **Verbatim** (HEPG 41 l.11) : « these exceptions only apply if the caster is solely using the particular Wind of Magic and Lore of Magic that the exception would normally apply to. »
 
 **Voir aussi :** [Domaines magiques multiples](#domaines-magiques-multiples-nouveau--vdm), [Repousser les Vents](#repousser-les-vents-armure-et-tenue), [Sorts à deux Vents (HEPG)](#sorts-à-deux-vents-hepg)
 
