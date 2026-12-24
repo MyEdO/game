@@ -468,15 +468,19 @@ const parUniteDeCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const empreinteDe = (chemins) => createHash('sha1').update(chemins.join('\n')).digest('hex').slice(0, 12)
 
 /** Tête de la suite : chemin → durée en ms des fichiers mesurés à 30 s ou plus, lignes de module du reporter Vitest
- *  des jobs `suite 1/3`..`suite 3/3` de la course 51593320316 (2026-12-24, PR #7790), `villes` et `visite` de la course
- *  51608636314, où #7776 les alourdit. Paramètre de BANC (#5037) : les parties en tiennent 3 388, 3 849 et 3 537 s.
+ *  des jobs `suite 1/3`..`suite 3/3` de la course 51593320316 (2026-12-24, PR #7790), `visite` et les intérieurs des villes
+ *  de la course 51608636314, où #7776 les alourdit ; `interieurs-1` à `-4` s'y partagent les 966 s de l'essai unique, au
+ *  prorata d'une mesure en conteneur. Paramètre de BANC (#5037) : les parties en tiennent 3 398, 3 830 et 3 547 s.
  *  Committée, jamais rapatriée au moment de trancher : les K jobs tranchent la même partition.
  *  Une durée périmée ne coûte que de l'équilibre ; elle se relève au mémo `durees-ci.json` (`rapatrierDureesCi`). */
 export const TETE_DE_LA_SUITE = Object.freeze({
-  'src/scenes/villes/villes.test.ts': 965_746,
   'projets/malepierre/suites/page.test.ts': 323_899,
+  'src/scenes/villes/interieurs-3.test.ts': 275_186,
   'src/data/field-consumers.test.ts': 267_612,
+  'src/scenes/villes/interieurs-1.test.ts': 254_417,
   'src/scene-field-editability-guard.test.ts': 251_163,
+  'src/scenes/villes/interieurs-2.test.ts': 238_841,
+  'src/scenes/villes/interieurs-4.test.ts': 197_302,
   'src/compendium-field-editability-guard-13.test.ts': 183_530,
   'projets/malepierre/suites/recette.test.ts': 144_535,
   'src/compendium-field-editability-guard-1.test.ts': 139_230,

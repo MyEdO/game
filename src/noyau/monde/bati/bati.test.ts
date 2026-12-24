@@ -26,12 +26,13 @@ import { obstaclesDesDecors } from '../volume/partsDesCases';
 import { posesDesDecors } from '../volume/volume';
 import { poseDesAppliques } from './appliques';
 import { atelierDeBati, type LotDeBati } from './atelier';
-import { atelierDuMonde, atelierDuMorceau, decorsDuBati, reunirLeBati, type BatiDUnMorceau } from './atelierDuMonde';
+import { atelierDuMonde, atelierDuMorceau, decorsDuBati, ebaucheDuMorceau, reunirLeBati, type BatiDUnMorceau } from './atelierDuMonde';
 import { poserArchesFluviales } from './archesFluviales';
 import { tourellesAGravir } from './escaliersDuBati';
 import { poseDesAuvents, poseDesEnseignesPeintes, poseDesLanternes } from './garnitures';
 import { poseDesFenetres } from './modelesDeFenetre';
 import { poseDesPortes } from './modelesDePorte';
+import { ecrireLeReleve, empreinteDuBati, lireLeReleve } from './releve';
 import { morceauxDuBati } from './morceaux';
 import type { TraveeDeRonde } from './ronde';
 import { poserOuvragesFluviaux } from './ouvragesFluviaux';
@@ -276,25 +277,27 @@ describe('la silhouette d’une maison', () => {
 
 describe('les détails d’une façade', () => {
   const pose = { x: 0, y: 2, z: 0, w: 0.8, h: 1.2, graine: 3 };
+  /** Ce que les ouvrages en saillie avancent du mur (m), au plus. */
+  const SAILLIES: Partial<Record<ModeleDApplique, number>> = { levage: 1.2, contrefort: 1.1, colonne: 1, fronton: 1.1 };
   it('tiennent chacun dans la place qu’ils prennent au mur', () => {
     for (const modele of Object.keys(MODELES_D_APPLIQUE) as ModeleDApplique[]) {
       const atelier = atelierDeBati();
-      poseDesAppliques(atelier).applique(modele, pose);
+      poseDesAppliques(atelier).applique(modele, { ...pose, pierre: 0xa89a82 });
       const pts = atelier.pieces.flatMap((p) => p.faces.flatMap((f) => f.pts));
       expect(pts.length, modele).toBeGreaterThan(5);
-      for (const [x, y, z] of pts) expect([Math.abs(x) < 0.75, Math.abs(y - 2) < 0.95, z > -0.03 && z < (modele === 'levage' ? 1.2 : 0.5)], `${modele} ${x} ${y} ${z}`).toEqual([true, true, true]);
+      for (const [x, y, z] of pts) expect([Math.abs(x) < 0.75, Math.abs(y - 2) < 0.95, z > -0.03 && z < (SAILLIES[modele] ?? 0.5)], `${modele} ${x} ${y} ${z}`).toEqual([true, true, true]);
     }
   });
   it('taillent le lierre dans son image, qui ne se répète pas', () => {
     const atelier = atelierDeBati();
-    poseDesAppliques(atelier).applique('lierre', { ...pose, x: 9.4 });
+    poseDesAppliques(atelier).applique('lierre', { ...pose, x: 9.4, pierre: 0xa89a82 });
     for (const [u, v] of atelier.pieces.flatMap((p) => p.faces.flatMap((f) => f.uv))) expect([u > 0 && u < 1, v > 0 && v < 1], `${u} ${v}`).toEqual([true, true]);
   });
   const jugee = (...ajouts: NonNullable<Emprise['ajouts']>) => jugerSousCatalogue(cat, () => empriseSchema.safeParse(maison('logis', rectangle(10, 10, 20, 18), ajouts))).success;
   it('condamnent ou usent une fenêtre, mais une ancre ne la couvre pas', () => {
     const fenetre = { type: 'fenetre' as const, cote: 0, x: 0, y: 2, z: 0, w: 0.8, h: 1.2, couleur: '#584333', graine: 1, volets: false };
-    for (const modele of ['planches', 'barreaux', 'vitreBrisee', 'lierre', 'breche', 'fissure'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(true);
-    for (const modele of ['ancre', 'crane', 'toile', 'cordage', 'levage', 'feuillage', 'tronc', 'guirlande'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(false);
+    for (const modele of ['planches', 'barreaux', 'vitreBrisee', 'lierre', 'breche', 'fissure', 'colonne'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(true);
+    for (const modele of ['ancre', 'crane', 'toile', 'cordage', 'levage', 'feuillage', 'tronc', 'guirlande', 'contrefort', 'arcature', 'fronton', 'comete'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(false);
   });
   it('portent les étages sur des solives ou des consoles, hors des portes', () => {
     const chenes = (appuis?: Maison['appuis'], ajouts: NonNullable<Emprise['ajouts']> = []) => {
@@ -491,6 +494,13 @@ describe('modifierContour', () => {
     expect(retoucher([debordante], rectangle(0, 0, 10.2, 8)).ajouts).toEqual([debordante]);
     expect(() => retoucher([debordante], rectangle(0, 0, 9.9, 8))).toThrow('Le mur est trop court');
   });
+
+  it('refuse de diviser un mur de travers à un étage, et divise les autres', () => {
+    const droite = maison('m', rectangle(0, 0, 10, 8), []);
+    const e = { ...droite, batisseur: { ...(droite.batisseur as Maison), retraitsDeNiveau: [{ niveau: 1, cote: 0, retraitM: -0.4, biaisM: 0.3 }] } };
+    expect(() => modifierContour(e, enCases([[0, 0], [5, 0], [10, 0], [10, 8], [0, 8]]), rep)).toThrow('Retirez le biais');
+    expect(modifierContour(e, enCases([[0, 0], [10, 0], [10, 4], [10, 8], [0, 8]]), rep).contour).toHaveLength(5);
+  });
 });
 
 describe('un toit à faîte sous un contour retouché', () => {
@@ -559,6 +569,30 @@ describe('l’apparence d’une maison', () => {
     expect(admise(habillee('m', 4, { motifDOssature: 'croixDeSaintAndre' }))).toBe(false);
   });
 
+  it('donne à un étage des murs qui lui sont propres, et les refuse sans ossature, au-delà de ses niveaux ou deux fois', () => {
+    const etage = { niveau: 1, remplissage: 'worn' as const, teinte: '#7d5f45' };
+    const planches = (champs: Partial<Maison>) => batir(40, [habillee('m', 4, { ossatureBois: 'mortar', ...champs })]).lots.filter((l) => l.mat === 'worn').reduce((n, l) => n + l.indices.length, 0);
+    expect(planches({ mursDeNiveau: [etage] })).toBeGreaterThan(planches({}));
+    expect(admise(habillee('m', 4, { ossatureBois: 'mortar', mursDeNiveau: [etage] }))).toBe(true);
+    expect(admise(habillee('m', 4, { mursDeNiveau: [etage] }))).toBe(false);
+    expect(admise(habillee('m', 4, { ossatureBois: 'mortar', mursDeNiveau: [{ ...etage, niveau: 9 }] }))).toBe(false);
+    expect(admise(habillee('m', 4, { ossatureBois: 'mortar', mursDeNiveau: [etage, etage] }))).toBe(false);
+  });
+
+  it('joint un étage de travers au niveau du dessous d’un bout à l’autre du mur, en avant comme en retrait', () => {
+    const bords = (retraitM: number, biaisM?: number) => {
+      const p = batir(40, [habillee('m', 4, { floors: 3, h: 9.6, story: 3.2, ossatureBois: 'mortar', retraitsDeNiveau: [{ niveau: 1, cote: 0, retraitM, ...(biaisM && { biaisM }) }] })])
+        .lots.filter((l) => l.mat === (retraitM > 0 ? 'roof' : 'oak')).flatMap((l) => Array.from(l.positions));
+      const pres = p.flatMap((x, i) => i % 3 === 0 && p[i + 1] > 2.6 && p[i + 1] < 3.9 && p[i + 2] < 6 ? [[x, p[i + 2]]] : []);
+      return [4, 13].map((bout) => pres.filter(([x]) => Math.abs(x - bout) < 0.7).map(([, z]) => z));
+    };
+    const [g, d] = bords(-0.5, -0.5), [gd, dd] = bords(-0.5);
+    expect(Math.min(...g) - Math.min(...gd)).toBeCloseTo(0, 1);
+    expect(Math.min(...dd) - Math.min(...d)).toBeCloseTo(0.5, 1);
+    const [r, s] = bords(0.5, 0.5);
+    expect(Math.max(...s) - Math.max(...r)).toBeCloseTo(0.5, 1);
+  });
+
   it.each(['hautesPointues', 'rampantes'] as const)('porte des lucarnes %s sur chaque pan qui s’y prête, quel que soit le tirage, et les refuse sans fenêtres', (lucarnes) => {
     const e = (champs: Partial<Maison>) => ({ ...habillee('l', 4, champs), graine: 4 });
     expect(toits(e({ lucarnes }))).toBeGreaterThan(toits(e({})));
@@ -624,6 +658,34 @@ describe('les morceaux du bâti', () => {
     expect(baties.map((ids) => ids.length)).toEqual([40, 60, 40, 60]);
     expect(baties.flat()).toEqual(scene.emprises!.map((e) => e.id));
     expect(morceaux.map(([, , , voisines]) => [...voisines!])).toEqual([['m40'], ['m39', 'm100'], ['m99', 'm140'], ['m139']]);
+  });
+
+  it('se relèvent sans leur dessin, relus au centième de millimètre', () => {
+    const scene = sceneDe(60, rangee(0, 5)), decors = decorsDuBati(scene, cat), { lots: _lots, vitres, ...bati } = atelierDuMonde(scene, decors);
+    const arrondi = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (cle, x: unknown) => cle === 'vantail' ? undefined : typeof x === 'number' ? Number.isFinite(x) ? Math.round(x * 1e4) : String(x) : x));
+    const lu = lireLeReleve({ empreinte: 0, morceaux: morceauxDuBati(scene, decors).map((m) => JSON.parse(ecrireLeReleve(m))) });
+    expect(lu.lots).toEqual([]);
+    expect(arrondi({ ...bati, vitres: [...vitres] })).toEqual(arrondi({ ...bati, ...lu, lots: undefined, vitres: [...lu.vitres] }));
+    expect(bati.portes.length).toBeGreaterThan(0);
+  });
+
+  it('changent d’empreinte avec leur tracé et leurs décors, jamais avec le reste de la scène', () => {
+    const scene = sceneDe(60, rangee(0, 5)), decors = decorsDuBati(scene, cat), empreinte = empreinteDuBati(scene, decors);
+    expect(empreinteDuBati({ ...scene, flags: { ouverte: true } }, decors)).toBe(empreinte);
+    expect(empreinteDuBati({ ...scene, emprises: scene.emprises!.slice(1) }, decors)).not.toBe(empreinte);
+    expect(empreinteDuBati(scene, { ...decors, auSol: [[{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }]] })).not.toBe(empreinte);
+  });
+
+  it('s’ébauchent en place et de loin : les murs et les toits de leur détail, sans ceux de leurs voisines', () => {
+    const scene = sceneDe(60, rangee(0, 5)), decors = decorsDuBati(scene, cat), etendue = (lots: BatiDUnMorceau['lots']) => {
+      const p = lots.filter((l) => l.portee === 'loin').flatMap((l) => Array.from(l.positions)), axe = (n: number) => p.filter((_, i) => i % 3 === n);
+      return [0, 1, 2].flatMap((n) => [Math.min(...axe(n)), Math.max(...axe(n))]);
+    };
+    const detail = atelierDuMorceau([scene, decors]), ebauche = ebaucheDuMorceau([scene, decors], detail.portes);
+    expect(ebauche.every((l) => l.portee === 'loin' && l.mat !== 'baie')).toBe(true);
+    etendue(ebauche).forEach((v, i) => expect(Math.abs(v - etendue(detail.lots)[i])).toBeLessThan(1));
+    const seule = ebaucheDuMorceau([scene, decors, [], new Set(['m1', 'm2'])], detail.portes);
+    expect(etendue(seule)[1]).toBeLessThan(etendue(ebauche)[1] - 5);
   });
 
   it('bâtissent par parts l’îlot bâti d’un coup', () => {

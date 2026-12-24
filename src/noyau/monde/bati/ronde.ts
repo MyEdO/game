@@ -2,7 +2,7 @@ import type { Emprise, Scene } from '../scene';
 import { emprisesDuBati, EPS, planAuNiveau, type Emprise3 } from './angles';
 import { coteDuPalier, type EscalierDuBati } from './escaliersDuBati';
 import { toursDeLEnceinte } from './enceinte';
-import type { MaisonMarchande } from './maison';
+import type { MaisonMarchande } from './comble';
 
 type Point = { x: number; y: number };
 type Centre = { x: number; z: number };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aireOrientee, eventail, resteSansConvexes } from './contour';
+import { aireOrientee, contourDuNiveau, eventail, resteSansConvexes } from './contour';
 
 const carre = (x: number, y: number, c: number) => [[x, y], [x + c, y], [x + c, y + c], [x, y + c]];
 const enPoints = (contour: readonly (readonly number[])[]) => contour.map(([x, y]) => ({ x, y }));
@@ -42,5 +42,16 @@ describe('eventail', () => {
     const rayons = eventail(O, [Math.PI * 0.95, Math.PI], portee, () => true, 0.05).map((p) => Math.hypot(p.x, p.y));
     const caps = eventail(O, [Math.PI * 0.95, Math.PI], portee, () => true, 0.05).map((p) => Math.atan2(p.y, p.x));
     expect(Math.max(...caps.filter((_, i) => rayons[i] > 4))).toBeGreaterThan(Math.PI * 0.965);
+  });
+});
+
+describe('contourDuNiveau', () => {
+  it('recule un côté droit, ou de travers d’un biais, dans les deux sens de parcours', () => {
+    const plan = enPoints(carre(0, 0, 10)), niveau = (contour: typeof plan, cote: number, biaisM?: number) =>
+      contourDuNiveau(contour, [{ niveau: 1, cote, retraitM: 1, ...(biaisM && { biaisM }) }], 1, 1).map(({ x, y }) => [x, y].map((v) => Math.round(v * 1e6) / 1e6));
+    expect(niveau(plan, 0)).toEqual([[0, 1], [10, 1], [10, 10], [0, 10]]);
+    expect(niveau(plan, 0, 2)).toEqual([[0, 1], [10, 3], [10, 10], [0, 10]]);
+    expect(niveau([...plan].reverse(), 2, 2), 'le début du côté est à l’autre bout').toEqual([[0, 10], [10, 10], [10, 1], [0, 3]]);
+    expect(contourDuNiveau(plan, [{ niveau: 1, cote: 0, retraitM: 1, biaisM: 2 }], 0, 1), 'un autre niveau reste droit').toEqual(plan);
   });
 });
