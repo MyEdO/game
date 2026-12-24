@@ -43,6 +43,8 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
   talents: listeCle(talentRefSchema, DESIGNATION),
   trappings: listeSansCle(z.array(z.union([dotationDeCatalogueSchema, dotationDeTexteSchema]))),
   spells: refs('spell'),
+  /** `Combatant.sortsParDomaine`. HEPG 35 l.27 */
+  sortsParDomaine: recordDIds('domain', refs('spell', { min: 1 })).optional(),
   fate: entier(0),
   resilience: entier(0),
   /** `ReferenceDeVariante` (`engine/character.ts`), seule source de ce que la variante apporte. #6003 */
@@ -50,7 +52,14 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
     facultatif: { label: 'Facultatif', hint: 'La clé du Facultatif offert par le profil standard de l’espèce' },
     mutation: { label: 'Mutation', hint: 'La mutation tirée pour un Trait de mutation' },
   }).optional(),
+  /** `ReferenceDOption` (`engine/optionsDeCreation.ts`), seule source de ce que l'option donne et qu'aucun autre champ
+   *  n'écrit. #7492 */
+  options: listeCle(ref('optionDeCreation', {
+    rangee: nommerNoeud(z.string().min(1), { nom: 'rangée' }),
+    mutation: nommerNoeud(idDe('mutation').optional(), { nom: 'mutation' }),
+  }), 'id').optional(),
 }), {
+  options: { label: 'Options de création', hint: 'Chaque option prise, à sa rangée et à la mutation tombée' },
   species: { label: 'Espèce', hint: 'Espèce imprimée sur la fiche' },
   carrieres: { label: 'Parcours de carrière', hint: 'Chaque carrière au Niveau atteint ; la dernière est la carrière actuelle' },
   initiales: { label: 'Caractéristiques initiales', hint: 'La ligne « Initiales » de la fiche' },
@@ -59,6 +68,7 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
   talents: { label: 'Talents', hint: 'Les Talents de la fiche, à leur nombre pris' },
   trappings: { label: 'Possessions', hint: 'Possessions, armes et armures de la fiche' },
   spells: { label: 'Sorts', hint: 'Sorts et Prières de la fiche' },
+  sortsParDomaine: { label: 'Sorts par Domaine', hint: 'Le Domaine sous lequel le héros retient chaque Sort d’Arcane commun ou à plusieurs Vents' },
   fate: { label: 'Destin' },
   resilience: { label: 'Résilience' },
   variante: { label: 'Variante d’espèce', hint: 'Le Facultatif d’espèce que porte le héros (règle `facultatifs-a-la-creation`)' },
@@ -77,7 +87,7 @@ export const quantiteImprimee = (count: CountSpec | undefined): number => (count
 
 /** Ce qu'une fiche de héros porte hors de sa part mécanique : son identité. */
 export type IdentiteDeLaFiche = Omit<FicheDeHeros, keyof PartDeLaFiche>;
-type PartDeLaFiche = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'skills' | 'talents' | 'trappings' | 'spells' | 'fate' | 'resilience' | 'variante'>;
+type PartDeLaFiche = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'skills' | 'talents' | 'trappings' | 'spells' | 'sortsParDomaine' | 'fate' | 'resilience' | 'variante' | 'options'>;
 
 /** La part mécanique de la fiche de héros `d` (`ficheDeHerosSchema`) : ses possessions à compte fixe ou texte, sans dé
  *  (`possessionsAuxDes` porte les autres). */
@@ -91,9 +101,11 @@ export function partDeLaFiche(d: FicheDeHerosEcrite): PartDeLaFiche {
     talents: d.talents.map(({ id, spec, times }) => ({ id, ...(spec ? { spec } : {}), times: times ?? 1 })),
     trappings: d.trappings.filter((t) => !estTiree(t)).map((t) => ('text' in t ? { text: t.text, qte: quantiteImprimee(t.count) } : { id: t.id, ...(t.spec ? { spec: t.spec } : {}), ...(t.qualities ? { qualities: t.qualities } : {}), qte: quantiteImprimee(t.count) })),
     spells: d.spells,
+    ...(d.sortsParDomaine ? { sortsParDomaine: d.sortsParDomaine } : {}),
     fate: d.fate,
     resilience: d.resilience,
     ...(d.variante ? { variante: d.variante } : {}),
+    ...(d.options ? { options: d.options } : {}),
   };
 }
 

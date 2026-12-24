@@ -24,6 +24,7 @@ import type { PendingKey } from './stateFields';
 import { PORTEURS_D_ETAPE, sansCorps } from './slotsDeJet';
 import { porteurParId } from './monde/combatants';
 import type { FermetureDuJet } from '../engine/journal';
+import type { VerdictDuJet } from '../engine/tests';
 import type { IssueDuGroupe } from '../engine/combat';
 
 /** État partiel accepté par l'arbitre (les tests passent des objets minces). */
@@ -38,17 +39,18 @@ export const AUCUN_VERBE_DE_JOUEUR: readonly never[] = Object.freeze([]);
 
 /** Un geste d'une fenêtre : un verbe de la partie ; un verbe de jet (`NomDeVerbeDeJet`) nomme le flux qu'il vise, et
  *  `toutes` quand il joue sa rangée omise sur un flux à plusieurs jets (« Tout résoudre » : `jetLancer('cascade')`) ; le
+ *  décision de l'issue d'un Test (`jetDeciderLIssue`) son flux et l'issue (`issue`), un geste par issue ; le
  *  réglage d'un jet (`jetRegler`) son flux et son réglage, `toutes` sur sa rangée omise (« Tout déclarer »), et la
  *  valeur que la fenêtre y pose (`valeur`) ; le choix d'une fenêtre (`fenetreChoisir`) sa fenêtre et son axe, la validation
  *  (`fenetreValider`) ou la sortie (`fenetreFermer`) d'une fenêtre la fenêtre qu'elle valide ou ferme. */
-export interface GesteDuJeu { verbe: keyof ActionsDuNoyau; flux?: FlowKey; toutes?: true; reglage?: ReglageDuJet; valeur?: string; fenetre?: FenetreQuiSeFerme | FenetreAValider | FenetreAChoix; axe?: AxeDuChoix }
+export interface GesteDuJeu { verbe: keyof ActionsDuNoyau; flux?: FlowKey; toutes?: true; reglage?: ReglageDuJet; valeur?: string; fenetre?: FenetreQuiSeFerme | FenetreAValider | FenetreAChoix; axe?: AxeDuChoix; issue?: VerdictDuJet }
 
 /** L'identité d'un geste dans sa fenêtre : son verbe, et le flux d'un verbe de jet (`jetLancer@attaque`, `jetLancer@cascade*`
- *  pour sa rangée omise), le flux et le réglage d'un réglage (`jetRegler@attaque#arme`), la fenêtre et l'axe d'un choix
+ *  pour sa rangée omise), le flux et le réglage d'un réglage (`jetRegler@attaque#arme`), le flux et l'issue d'une décision (`jetDeciderLIssue@cascade#echec`), la fenêtre et l'axe d'un choix
  *  (`fenetreChoisir@destin#issue`) ou la fenêtre d'une validation ou d'une sortie (`fenetreFermer@conseil`). */
 export const cleDuGeste = (g: GesteDuJeu): string => {
   const cible = g.flux ?? g.fenetre;
-  const axe = g.reglage ?? g.axe;
+  const axe = g.reglage ?? g.axe ?? g.issue;
   return `${g.verbe}${cible ? `@${cible}` : ''}${g.toutes ? '*' : ''}${axe ? `#${axe}` : ''}`;
 };
 
@@ -168,8 +170,8 @@ export const MODAL_DEFS = [
   { key: 'repos', when: (s) => !!s.pendingRest, owner: () => '*', auto: { mode: 'never' }, covers: ['pendingRest'], validation: 'mondeAuQuorum', sortie: 'monde', sortieFermee: (s) => (s.pendingRest?.travelHalt ? 'halteDeVoyage' : null) },
   // Conseil de bord (paie hebdomadaire + Moral, #229) : décision de bourse PARTAGÉE → le siège du monde (comme
   // les autres actions à l'argent du groupe, `CHOIX_DES_FENETRES.conseil`) ; hors-combat, jamais auto (la cadence
-  // auto ne l'ouvre pas).
-  { key: 'conseil', when: (s) => !!s.pendingCouncil, owner: () => WORLD_STEP_OWNER, auto: { mode: 'never' }, covers: ['pendingCouncil'], sortie: 'monde', sortieFermee: (s) => (s.pendingCouncil?.phase === 'bilan' ? null : 'paieDue') },
+  // auto ne l'ouvre pas). Son bilan cède la main aux dés du recalcul qu'il montre.
+  { key: 'conseil', when: (s) => !!s.pendingCouncil && !(s.pendingCouncil.phase === 'bilan' && s.pendingCascade?.participants[s.pendingCascade.cursor]?.kind === 'echeance-de-jauge'), owner: () => WORLD_STEP_OWNER, auto: { mode: 'never' }, covers: ['pendingCouncil'], sortie: 'monde', sortieFermee: (s) => (s.pendingCouncil?.phase === 'bilan' ? null : 'paieDue') },
   { key: 'soins', when: (s) => !!s.pendingHeal && !s.medic, owner: (s) => s.pendingHeal?.healerId, auto: { mode: 'self', drive: [{ verbe: 'jetLancer', flux: 'soins' }, { verbe: 'jetValider', flux: 'soins' }] }, covers: ['pendingHeal'], flux: ['soins'] },
   // (Le Contre-sort (Dissipation) est une RÉACTION au Sort figé dans `pendingCast` : l'hôte d'incantation lui cède la
   //  main, et il se joue en étapes de la cascade ci-dessous — une déclaration par candidat tenu, puis la bande des

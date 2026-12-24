@@ -130,7 +130,7 @@ function construireScene(cat: Catalogue): Scene {
       usable: { actions: [{ id: 'fouiller', unique: true, consume: false,
         flow: testFlow(
           {
-            skill: { id: 'perception' }, difficulty: 'complexe',
+            skill: { id: 'perception' }, contexte: 'detailsPrecis', difficulty: 'complexe',
             easierIf: { hasSkill: { id: 'projectiles', spec: 'poudre-noire' }, steps: 1 },
             label: 'Examiner la plante en pot',
             stake: { authored: 'Trouver le détonateur sous le feuillage : sinon la charge de l’antichambre reste amorcée, et la loge royale saute à l’heure dite.' },

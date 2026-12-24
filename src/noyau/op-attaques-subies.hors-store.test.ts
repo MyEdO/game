@@ -1,11 +1,10 @@
 /** L'op `attaquesSubies` (#3892) : déclarée par la grammaire de la feuille de scène, inerte dans `applyOps`, dite par le Codex.
- *  MDG 15 l.163-164, l.177-178 */
+ *  MDG 15 l.145, l.149 */
 import { describe, expect, it } from 'vitest';
 import { mecaniqueDe, REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique';
 import { applyOps, type GameOp } from '../engine/ops';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { makeRNG } from '../engine/dice';
 import { t } from '../i18n';
 import { humanizeOp } from './codex/humanize';
 import { parserSousCatalogue, jugerSousCatalogue } from '../data/schemas/catalogue/references';
@@ -29,7 +28,7 @@ describe('op `attaquesSubies`', () => {
 
   it('est inerte dans `applyOps`', () => {
     const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(attaques));
-    expect(applyOps(combattantDeTest(), [op], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) }).map((e) => texteRedige(e))).toEqual([]);
+    expect(applyOps(combattantDeTest(), [op], { auteurId: null, idNeuf: idsDeTest }).map((e) => texteRedige(e))).toEqual([]);
   });
 
   it('la fiche Codex dit le nombre d’attaques et l’assaillant', () => {

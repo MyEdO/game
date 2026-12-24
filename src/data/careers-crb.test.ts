@@ -55,6 +55,16 @@ describe('sous cœur 5e, le tirage offre la Carrière du CRB à la place de sa j
   });
 });
 
+describe('le tableau du haut elfe suit le cœur de la partie (CRB 013 l.54-55)', () => {
+  const tirees = (cat: Catalogue) => carrieresTirables(espece('hauts-elfes', cat), false, cat).map((c) => c.id);
+  it('sous cœur 5e, le Mystique se tire et se choisit ; sous cœur 4e, non', () => {
+    expect(tirees(SOUS_5E)).toEqual(expect.arrayContaining(['mystique-5e', 'eclaireur-5e', 'herboriste-5e']));
+    expect(auChoix('hauts-elfes', SOUS_5E)).toContain('mystique-5e');
+    expect(tirees(SOUS_4E)).not.toContain('mystique');
+    expect(auChoix('hauts-elfes', SOUS_4E)).not.toContain('mystique');
+  });
+});
+
 describe('le choix suit le cœur de la partie', () => {
   it('sous cœur 5e, aucune carrière du LDB ; la Carrière du CRB et celles de supplément au choix', () => {
     const choix = auChoix('humains-reiklander', SOUS_5E);

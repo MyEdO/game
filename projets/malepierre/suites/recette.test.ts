@@ -18,7 +18,7 @@ import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
 import { infectionsActives } from '../../../src/engine/disease';
-import { appliquerLesOps } from '../../../src/engine/ops';
+import { applyOps } from '../../../src/engine/ops';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { garanti } from '../../../src/lib/garanti';
 import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from '../partie';
@@ -110,7 +110,7 @@ function poserLApresBataille(party: readonly Combatant[], cas: ApresLaBataille, 
   }
   if (cas.chefTombe) chef.misHorsDeCombat!.push(chefAdverse);
   if (cas.destinDepense) garanti(party.find((h) => !h.dead && h.fate), 'groupe', 'héros vivant à Destin').fate! -= 1;
-  if (cas.sequelle) appliquerLesOps(chef, [{ op: 'amputer', sequels: ['oreille-perdue'], loc: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
+  if (cas.sequelle) applyOps(chef, [{ op: 'amputer', sequels: ['oreille-perdue'], loc: 'tete' }], { auteurId: null, idNeuf: idsDeTest });
 }
 
 /** La première bataille gagnée des graines, dans le cas `cas` (`poserLApresBataille`), et le Destin de chaque héros alors. */
@@ -127,7 +127,7 @@ function batailleGagneeDuCas(cas: ApresLaBataille) {
 }
 
 /** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
-const GRAINE_DE_LA_BOUCLE = 2;
+const GRAINE_DE_LA_BOUCLE = 1;
 
 describe('recette du projet malepierre', () => {
   sousLaCadence('auto');
@@ -201,16 +201,16 @@ describe('recette du projet malepierre', () => {
     expect(patrons(o.partie.etat().party)).toEqual([undefined, patron, patron, patron, patron]);
 
     const scene = buildScene({ id: 'fosse', label: 'Fosse', size: [8, 8], terrain: 'herbe', heroStart: [2, 4], ambientLight: 'jour', encounters: [] });
-    const kill = { op: 'kill' } as const;
     const autel = {
       id: 'autel', kind: 'prop', decor: { id: 'table' }, pos: { x: 3, y: 4 },
-      usable: { actions: [{ id: 'frapper', label: 'Frapper', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [kill, kill, kill, kill, kill, kill] } } }] },
+      usable: { actions: [{ id: 'frapper', label: 'Frapper', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'kill' }] } } }] },
     } satisfies Scene['entities'][number];
     scene.entities.push(autel);
     expect(o.partie.lancer({ party: o.partie.etat().party, scene, projet: null }).issue).toBe('appliquee');
     const vivants = o.partie.etat().party.filter((h) => h.id !== patron);
     const successeur = maxBy(vivants, (h) => testValue(h, { skill: { id: 'commandement' } }))!.item.id;
     expect(o.partie.envoyer({ type: 'jouerAction', args: [autel.id, 'frapper'] }).issue).toBe('appliquee');
+    if (o.partie.etat().pendingFateSave) expect(o.partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] }).issue).toBe('appliquee');
 
     const s = o.partie.etat();
     expect(s.party.find((h) => h.id === patron)?.dead).toBe(true);
@@ -247,7 +247,7 @@ describe('recette du projet malepierre', () => {
     const livrerEtSolder = (o: PartieDeLHote) => {
       const { exiger } = pilote(o);
       const effectif = o.partie.etat().party.filter((h) => !h.dead).length;
-      const { adversaire } = leverLaBandeAdverse(o, effectif);
+      const adversaire = leverLaBandeAdverse(o, effectif);
       expect(adversaire.membres, 'la bande adverse levée à l’effectif du groupe').toHaveLength(effectif);
       const { issue, chefAdverse } = livrerBataille(o, adversaire);
       expect(issue, `la bataille finit en ${issue}`).not.toBe('impasse');

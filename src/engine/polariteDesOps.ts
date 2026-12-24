@@ -12,7 +12,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { CHAR_KEYS, type ArmourPoints, type Combatant } from './types';
 import { blessuresPosees } from './characteristics';
 import { formulaExpectation, type Formula, type GameOp } from './ops';
-import { spellOpsVisees } from './flowCore';
+import { opsContreUnAdversaire, spellOps } from './flowCore';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -45,22 +45,23 @@ export function opIsDamage(op: GameOp): boolean {
  *  d'un sort (`spellAffinity`). #6023 #6035 */
 export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
   switch (op.op) {
-    case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease':
-    case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'rachat': case 'fermerLeRachat': case 'preventInfection': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
+    case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease': case 'remedeDeMaladie': case 'abregerLaFracture': case 'dissiperLesMalefices':
+    case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'rachat': case 'fermerLeRachat': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
     case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
-    case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage':
+    case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage': case 'gainFocus':
     case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
-    case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'deathWard': case 'conditionWard': case 'castWard': case 'arrowWard':
+    case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'assiseFerme': case 'deathWard': case 'retirerLIvresse': case 'consacrerLeCorps': case 'conditionWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
     case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle':
-    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR': case 'statutAuxTests':
+    case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR': case 'statutAuxTests': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti': case 'issueDeSeance':
       return true;
     case 'poserDesQualites': return op.auChoix === 'atout' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
     case 'castingNumberMod': return (op.modificateur.delta ?? 0) < 0 || (op.modificateur.divide ?? 1) > 1;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) > 0;
     case 'charMod': return op.mod > 0;
+    case 'initiativeContre': return op.amount > 0;
     case 'tailleEnForceOpposee': return op.crans > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
     case 'testMod': case 'diseaseTestMod': return op.amount > 0;
@@ -78,11 +79,16 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
   switch (op.op) {
     case 'condition': return true;
     case 'corruption': return montantSigne(op, cat) > 0;
+    case 'kill': case 'sansDefense':
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
-    case 'blessureCritique': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
-    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents': case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
+    case 'blessureCritique': case 'fracturer': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
+    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'frappeEnDernier':
+    case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
+    case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
+    case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'detourneDuLanceur':
       return true;
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
+    case 'severiteSubie': return op.amount > 0;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;
     case 'charMod': return op.mod < 0;
@@ -95,10 +101,18 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
   }
 }
 
-/** Polarité d'un sort, DATA-DRIVEN (jamais un nom) : OFFENSIF s'il est un Projectile magique OU si ses ops
- *  VISÉES (`spellOpsVisees`) portent une op de DÉGÂT ou de CONTRÔLE hostile sur la cible. Sinon BÉNÉFIQUE
+/** Polarité d'un sort, DATA-DRIVEN (jamais un nom) : OFFENSIF s'il est un Projectile magique ou un Souffle, OU si ses ops
+ *  VISÉES (`opsContreUnAdversaire`) portent une op de DÉGÂT ou de CONTRÔLE hostile sur la cible. Sinon BÉNÉFIQUE
  *  (soin/buff/invocation). Sert l'énumération (cibles ennemies vs alliées) de l'IA. #6035 */
 export function spellIsOffensive(spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (spell.missile === true) return true;
-  return spellOpsVisees(spell.effects, 'target').some((o) => opIsDamage(o) || opIsHostileControl(o, cat));
+  if (spell.missile === true || spell.breathAttack) return true;
+  return opsContreUnAdversaire(spell.effects).some((o) => opIsDamage(o) || opIsHostileControl(o, cat));
+}
+
+/** Le sort tel que le vit qui se tient dans sa zone : les ops qu'elle joue à sa traversée ou à chaque Round comptent comme des
+ *  effets à la cible. Une zone qui trie qui elle gêne (`barrier`, `gate`) n'y ajoute rien. LDB 48 l.252, l.286 ; CRB 071 l.177 */
+export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
+  const ops = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' && !o.barrier && !o.gate ? [...(o.onCross ?? []), ...(o.perRound ?? [])] : []));
+  if (!ops.length || !spell.effects) return spell;
+  return { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } }] } };
 }

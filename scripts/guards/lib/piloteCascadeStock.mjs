@@ -24,7 +24,6 @@
 /** @type {import('./stock.mjs').EntreeDeSite[]} */
 export const PILOTE_CASCADE_RATCHET = [
   { fichier: 'src/noyau/disease-contraction.hors-store.test.ts', ref: 'fn:resolveCombatEnd', occurrence: 1 },
-  { fichier: 'src/noyau/inn-flow.hors-store.test.ts', ref: 'fn:drainCascade', occurrence: 1 },
   { fichier: 'src/noyau/land-market.hors-store.test.ts', ref: 'fn:drainCascade', occurrence: 1 },
   { fichier: 'src/noyau/maladie-porte-valeur.hors-store.test.ts', ref: 'it:B2 — le HARNAIS de test et la NUIT réelle appliquent la MÊME guérison (Exténué collant compris)', occurrence: 1 },
   { fichier: 'src/noyau/miscast-step.hors-store.test.ts', ref: 'fn:joueEnRetenant', occurrence: 1 },

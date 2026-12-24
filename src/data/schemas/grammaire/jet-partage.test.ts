@@ -126,7 +126,7 @@ describe('testFixeSchema — aucun champ de décision', () => {
   });
 });
 
-describe('Test fixe d’équipage (MDG 14 l.98-104, MDG 15 l.159-164, l.174-178)', () => {
+describe('Test fixe d’équipage (MDG 14 l.98-104, MDG 15 l.145, l.149)', () => {
   /** Le type d'équipage, lui, se restreint aux types qui déclarent leurs heures par Test : `ops-de-scene.test.ts`. */
   it('la difficulté reprend le nœud du Test fixe et du Flow', () => {
     expect(testFixeDEquipageSchema.shape.difficulty).toBe(testFixeSchema.shape.difficulty.unwrap());
@@ -205,6 +205,18 @@ describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 08 l.27',
     ['une Caractéristique', { skill: { id: 'savoir' }, characteristic: 'intelligence', duTrajet: true }],
   ])('`duTrajet` sur %s est refusé : le gabarit est une Compétence nue', (_, voie) => {
     expect(messages(testDeSceneSchema, { ...OU, ou: [voie] }).some((m) => m.startsWith('`duTrajet`'))).toBe(true);
+  });
+});
+
+describe('`secret` — le Test que le noyau tire sans fenêtre ; LDB 23 l.118, CRB 048 l.90', () => {
+  const messages = (test: object): string[] => {
+    const r = parserSousCatalogue(testDeSceneSchema, { skill: { id: 'savoir' }, difficulty: 'intermediaire', secret: true, ...test }, catalogueDuProcessus());
+    return r.success ? [] : r.error.issues.map((i) => i.message);
+  };
+  it('le Test de scène le porte, sans choix, sans autre jeteur ni dé de plus', () => {
+    expect(messages({})).toEqual([]);
+    expect(messages({ chacun: 'pourSoi' })).toContain('Test secret : `secret` exclut `chacun`.');
+    expect(messages({ opposed: { attacker: 'force', adversaire: { id: 'homme-du-guet' } } })).toContain('Test secret : `secret` exclut `opposed`.');
   });
 });
 

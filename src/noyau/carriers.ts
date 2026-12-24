@@ -39,7 +39,11 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
-import { estBateauFluvial, placeById } from './worldMap';
+import {
+  accosteEnToutLieu,
+  placeById,
+} from './worldMap';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { cargoOverload, overloadMaxEnc, overloadNominalMaxEnc, type CargoOverload } from '../engine/seaVoyage';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
@@ -50,7 +54,7 @@ import type { GameOp } from '../engine/ops';
 import { campOf } from '../engine/relations';
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../engine/journal';
 import { navireVise } from './navireOps';
-import { effectifNominal, nombreDInscrits } from './shipCrew';
+import { effectifNominal, shipboardSouls } from './shipCrew';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
 export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;
@@ -94,13 +98,14 @@ export function nomDuNavire(vessel: { label?: string; vehicleId: string }, cat: 
 const capaciteDeLaCoque = (vehicleId: string, cat: Catalogue): number => entreeDe('vehicles', vehicleId, cat)?.ship?.capacity ?? 0;
 
 /** Ce qui embarque sur le navire de campagne `vessel`, en Enc : `occupants`, les héros à bord, les bêtes et serviteurs
- *  qui les suivent et les inscrits aux registres du bord, chacun à sa Taille ; `portee`, ce que portent ces bêtes et
+ *  qui les suivent, les inscrits aux registres du bord et la troupe du groupe (`shipboardSouls`), chacun à sa Taille ; `portee`, ce que portent ces bêtes et
  *  serviteurs, et les véhicules et engins qui les suivent. MDG 12 l.21-35, l.77 */
-function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): { occupants: number; portee: number } {
+function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): { occupants: number; portee: number } {
   const aBord = s.party.filter(heroInParty);
   const proprietaires = new Set(aBord.map((h) => h.id));
   const enc = sizeShipboardEnc(cat);
-  let occupants = aBord.reduce((somme, h) => somme + enc[effectiveSize(h.size)], nombreDInscrits(vessel) * enc.moyenne);
+  const { crew, troupe } = shipboardSouls({ ...s, vessel });
+  let occupants = aBord.reduce((somme, h) => somme + enc[effectiveSize(h.size)], (crew + troupe) * enc.moyenne);
   let portee = 0;
   for (const p of s.possessions) {
     if (p.destroyed || p.location.kind !== 'avec-son-proprietaire' || !proprietaires.has(p.ownerId)) continue;
@@ -114,13 +119,13 @@ function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vess
 
 /** Les espaces d'Équipage qu'occupent les occupants du navire de campagne `vessel` (`aBordDuNavire`), un par Enc de
  *  Taille Moyenne, l'espace entamé compté entier. MDG 12 l.21-35 */
-export function espacesDEquipageOccupes(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
+export function espacesDEquipageOccupes(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
   return Math.ceil(aBordDuNavire(s, vessel, cat).occupants / sizeShipboardEnc(cat).moyenne);
 }
 
 /** L'Enc hors cale du navire de campagne `vessel` : le surnombre de ses occupants (`aBordDuNavire`) au-delà de sa
  *  Caractéristique Équipage, plus ce qu'ils portent. MDG 12 l.21-35, l.77 */
-function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
+function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
   const { occupants, portee } = aBordDuNavire(s, vessel, cat);
   return Math.max(0, occupants - effectifNominal(vessel, cat) * sizeShipboardEnc(cat).moyenne) + portee;
 }
@@ -129,7 +134,7 @@ function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, ves
  *  avec le groupe (`chargeHorsCale`). */
 function vesselCarrier(s: CarrierStateSlice, cat: Catalogue): CargoCarrier | undefined {
   const { vessel } = s;
-  if (!vessel || (navireAmarreAilleurs(s) && estBateauFluvial(vessel, cat))) return undefined;
+  if (!vessel || (navireAmarreAilleurs(s) && accosteEnToutLieu(vessel, cat))) return undefined;
   return { id: vessel.uid, label: nomDuNavire(vessel, cat), hull: 'coque', capacity: capaciteDeLaCoque(vessel.vehicleId, cat), discreteEnc: chargeHorsCale(s, vessel, cat), cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
 }
 
@@ -140,24 +145,27 @@ export function chargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue = 
   return porteur ? carrierUsedEnc(porteur) : cargoTotalEnc(s.vessel?.cargo ?? []);
 }
 
+/** La procédure de la première voie du navire de campagne, celle dont il lit le barème de surcharge. */
+const procedureDuNavire = (s: Pick<CarrierStateSlice, 'vessel'>, cat: Catalogue) => procedureDeLaVoie(premiereVoie(s.vessel?.vehicleId, cat), cat);
+
 /** Le palier de surcharge (`cargoOverload`) du navire de campagne sous sa charge (`chargeDuNavireDeCampagne`) et `embarque`
  *  Enc de plus. MDG 12 l.68-77 */
 export function surchargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue, embarque = 0): CargoOverload {
-  return cargoOverload(chargeDuNavireDeCampagne(s, cat) + embarque, s.vessel ? capaciteDeLaCoque(s.vessel.vehicleId, cat) : 0, cat);
+  return cargoOverload(chargeDuNavireDeCampagne(s, cat) + embarque, s.vessel ? capaciteDeLaCoque(s.vessel.vehicleId, cat) : 0, procedureDuNavire(s, cat), cat);
 }
 
 /** Enc EMBARQUABLE avant le plafond DUR de surcharge (`overloadMaxEnc`) sous la charge du navire de campagne
  *  (`chargeDuNavireDeCampagne`) ; au-delà de la Contenance, la surcharge (`cargoOverload`, #243). MDG 12 l.68-77 */
 export function encEmbarquable(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
   if (!s.vessel) return 0;
-  return Math.max(0, overloadMaxEnc(capaciteDeLaCoque(s.vessel.vehicleId, cat), cat) - chargeDuNavireDeCampagne(s, cat));
+  return Math.max(0, overloadMaxEnc(capaciteDeLaCoque(s.vessel.vehicleId, cat), procedureDuNavire(s, cat), cat) - chargeDuNavireDeCampagne(s, cat));
 }
 
 /** Enc embarquable SANS surcharge (`overloadNominalMaxEnc`) sous la charge du navire de campagne
  *  (`chargeDuNavireDeCampagne`), min 0. MDG 12 l.70-75. PUR. */
 export function encLibreNominale(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
   if (!s.vessel) return 0;
-  return Math.max(0, overloadNominalMaxEnc(capaciteDeLaCoque(s.vessel.vehicleId, cat), cat) - chargeDuNavireDeCampagne(s, cat));
+  return Math.max(0, overloadNominalMaxEnc(capaciteDeLaCoque(s.vessel.vehicleId, cat), procedureDuNavire(s, cat), cat) - chargeDuNavireDeCampagne(s, cat));
 }
 
 /** L'Enc des places d'Équipage libres du navire de campagne `vessel`, à la Taille Moyenne. MDG 12 l.21-35 */

@@ -11,7 +11,6 @@ import { createHero } from '../engine/character';
 import { applyOps } from '../engine/ops';
 import { type Applique, faitsDe } from '../engine/faits';
 import { entreeDeNarration } from '../engine/journal';
-import { desDuTest } from '../engine/dice.testkit';
 import { startCascade, advanceCascade, type CascadeApplier } from './cascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import type { CascadeStep } from './pendings';
@@ -41,14 +40,14 @@ describe('le ton d’une conséquence d’étape naît avec son application (#45
       // Une ligne AUTHORÉE sans ton, puis une conséquence appliquée (Exténué) versée derrière elle.
       authoreePuisFait: () => {
         const applique: Applique = [entreeDeNarration(fixtureText('Brawn tient son poste.'))];
-        appliquee = applyOps(banc.getState().party[0], [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+        appliquee = applyOps(banc.getState().party[0], [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], { auteurId: null, idNeuf: idsDeTest });
         applique.push(...appliquee);
         return { applique };
       },
       // L'étape qui suit : la séquence reste ouverte, l'étape validée se lit au slot.
       garde: () => {},
       // Une application à DEUX lignes : une Blessure, puis un Avantage.
-      deuxLignes: () => ({ applique: applyOps(banc.getState().party[0], [{ op: 'wounds', amount: 1 }, { op: 'gainAdvantage', amount: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest }) }),
+      deuxLignes: () => ({ applique: applyOps(banc.getState().party[0], [{ op: 'wounds', amount: 1 }, { op: 'gainAdvantage', amount: 1 }], { auteurId: null, idNeuf: idsDeTest }) }),
     };
     avecLesTables({ appliers });
   });

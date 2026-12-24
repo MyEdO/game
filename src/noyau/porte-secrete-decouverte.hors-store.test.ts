@@ -4,6 +4,8 @@ import { buildScene, type WallSpec } from './mapSpec';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { evalCondition } from '../engine/flowCore';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
 import { brancherLeCatalogue } from '../engine/policy';
 import { placeCombatant } from './monde/spawn';
 import { testScene } from '../scenes/test-fixture';
@@ -80,6 +82,17 @@ describe('porte secrète — découverte à l’approche', () => {
     expect(pt.roll).toBeNull();
     expect(banc.getState().pendingCascade!.participants[0].stake).toHaveProperty('key', { dataset: 'flux', kind: 'perception-detecter' });
     expect(porteTentee(banc.getState().scene!, seg())).toBe(true);
+  });
+
+  it('les bésicles portées bonifient cette recherche de +20 (LDB 67 l.7)', () => {
+    const cible = (equipped: boolean): number => {
+      explorer(plan(), { x: 3, y: 2 });
+      const items = [{ ...itemFromTrappingById('besicles', idsDeTest)!, equipped }];
+      banc.setState({ party: heros().map((h) => ({ ...h, items })) });
+      marcher(4, 2);
+      return banc.getState().pendingTest!.target;
+    };
+    expect(cible(true) - cible(false)).toBe(20);
   });
 
   it('réussite → porte révélée (`porteEnJeu`) et ligne de journal neutre', () => {

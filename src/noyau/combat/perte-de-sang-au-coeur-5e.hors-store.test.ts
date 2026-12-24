@@ -11,7 +11,6 @@ import { avanceEtapeCascade, draineCascade } from '../cascade.testkit';
 import { applyOps } from '../../engine/ops';
 import { faitsDe } from '../../engine/faits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { aucunDe } from '../../engine/dice.testkit';
 import { advanceTurn, etatDeTourNeuf, checkBattleOver } from '../combatFlow';
 import { emptyScene } from '../monde/scene';
 import { deDeCombat } from '../ouvertureDuTour.testkit';
@@ -41,7 +40,7 @@ const documents = {
   })),
 } satisfies LivreDeTest;
 
-function duel(pb: number, choix: { aa?: boolean; deux?: boolean; ennemi?: boolean; inconscient?: boolean } = {}) {
+function duel(pb: number, choix: { aa?: boolean; deux?: boolean; ennemi?: boolean; inconscient?: boolean; autrePerte?: boolean } = {}) {
   const catalogue = composer(documents, { coeur: '5e', regles: {
     ...SANS_DEROUTE, 'combat-mort-subite': 'off', ...(choix.aa ? { 'combat-aa-blessures': 'aa' } : {}),
   } });
@@ -50,7 +49,7 @@ function duel(pb: number, choix: { aa?: boolean; deux?: boolean; ennemi?: boolea
   const h = blesseDeTest(pb, {
     id: 'h', kind: 'heros', pos: { x: 2, y: 2 }, fate: 1, conditions: choix.ennemi ? [] : saigne(),
   });
-  if (choix.inconscient) projeterLesEtats(h, [...h.conditions, { id: 'inconscient', value: 1 }, { id: 'autre-perte', value: 1 }]);
+  if (choix.inconscient) projeterLesEtats(h, [...h.conditions, { id: 'inconscient', value: 1 }, ...(choix.autrePerte ? [{ id: 'autre-perte', value: 1 }] : [])]);
   const autre = combattantDeTest({ id: 'autre', kind: 'heros', pos: { x: 4, y: 3 } });
   if (choix.deux) { autre.wounds.current = 0; projeterLesEtats(autre, saigne()); }
   const e = blesseDeTest(choix.ennemi ? pb : 10, {
@@ -119,14 +118,11 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     expect([actif('h').wounds.current, bataille().round, tests().length]).toEqual([1, 2, 0]);
   });
 
-  it.each([
-    { aa: false, depart: 3, reste: 1 },
-    { aa: true, depart: 3, reste: 3 },
-  ])('Inconscient à PB positifs, Aux Armes $aa : seule la perte des deux pions du CRB reste due', ({ aa, depart, reste }) => {
-    const { avancer, actif, tests, getState } = duel(depart, { aa, inconscient: true });
+  it.each([{ aa: false }, { aa: true }])('Inconscient à PB positifs, Aux Armes $aa : la fin du Round prend la perte de chacun de ses États (AA 07 l.5)', ({ aa }) => {
+    const { avancer, actif, tests, getState } = duel(4, { aa, inconscient: true, autrePerte: true });
     deDeCombat(30);
     avancer();
-    expect([actif('h').wounds.current, tests().length, getState().pendingFateSave]).toEqual([reste, 0, null]);
+    expect([actif('h').wounds.current, tests().length, getState().pendingFateSave]).toEqual([1, 0, null]);
     expect(actif('h').conditions.find((e) => e.id === 'hemorragique')?.value).toBe(2);
   });
 
@@ -145,17 +141,17 @@ describe('Résister au saignement (CRB 042 l.53-55)', () => {
     const h = actif('h');
     projeterLesEtats(h, h.conditions.map((e) => (e.id === 'hemorragique' ? { ...e, value: 9 } : e)));
     const journal = applyOps(h, [{ op: 'condition', id: { id: 'hemorragique' } }],
-      { catalogue, auteurId: 'source', idNeuf: idsDeTest, rng: aucunDe, round: 1 });
+      { catalogue, auteurId: 'source', idNeuf: idsDeTest, round: 1 });
     expect(faitsDe(journal)).toMatchObject([{ genre: 'etat', valeur: 1, id: 'hemorragique' }]);
     if (soin) {
-      applyOps(h, [{ op: 'heal', amount: soin }], { catalogue, auteurId: 'source', idNeuf: idsDeTest, rng: aucunDe, round: 1 });
+      applyOps(h, [{ op: 'heal', amount: soin }], { catalogue, auteurId: 'source', idNeuf: idsDeTest, round: 1 });
       expect([h.wounds.current, h.conditions.find((e) => e.id === 'hemorragique')?.value]).toEqual([1, 9]);
     }
     expect(checkBattleOver(getState, setState)).toBe(true);
     expect(getState().pendingFateSave).toMatchObject({ heroId: 'h', source: 'immediate', cause: { genre: 'hemorragie' } });
     expect(actif('h').fate).toBe(1);
     getState().fenetreChoisir('destin', 'issue', 'accepter');
-    expect(actif('h').hemorragieFatale).toBeUndefined();
+    expect(actif('h').mortEnSuspens).toBeUndefined();
     expect([actif('h').fate, actif('h').dead, bataille().round]).toEqual([1, true, 1]);
   });
 
@@ -201,9 +197,9 @@ describe('l’Hémorragie qui emporte au dixième pion se dit par le seul fait d
     const { avancer, actif, bataille, catalogue } = duel(0, { inconscient: true });
     const h = actif('h');
     h.fate = 0;
-    applyOps(h, [{ op: 'deathWard' }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: aucunDe, round: 1, label: 'Mort suspendue (fixture)', defaultDurationRounds: 1 });
+    applyOps(h, [{ op: 'deathWard' }], { catalogue, auteurId: null, idNeuf: idsDeTest, round: 1, label: 'Mort suspendue (fixture)', defaultDurationRounds: 1 });
     projeterLesEtats(h, h.conditions.map((e) => (e.id === 'hemorragique' ? { ...e, value: 9 } : e)));
-    applyOps(h, [{ op: 'condition', id: { id: 'hemorragique' } }], { catalogue, auteurId: 'source', idNeuf: idsDeTest, rng: aucunDe, round: 1 });
+    applyOps(h, [{ op: 'condition', id: { id: 'hemorragique' } }], { catalogue, auteurId: 'source', idNeuf: idsDeTest, round: 1 });
     expect([h.dead, h.conditions.find((e) => e.id === 'hemorragique')?.value], 'prémisse : vivant au dixième pion').toEqual([undefined, 10]);
     const depuis = bataille().log.length;
     avancer();

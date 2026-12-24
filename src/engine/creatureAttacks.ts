@@ -8,6 +8,9 @@
  * Le trait `Souffle` octroie la manœuvre `souffle`, que `souffleDuType` compose avec les règles de son
  * Type (`breath-types.json`).
  */
+import { libelleDesPAIgnores, type ArmourBypass } from './armourBypass';
+import { activeSymptoms } from './passifsDeMaladie';
+import { traitsPortes } from './talentsPossedes';
 import { traitLisible } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -37,6 +40,10 @@ export interface EtatDeComposition {
   enjeu?: Record<string, string>;
   /** Traits que confère l'attaque (`TraitPose.confere`). ZI 03 l.75, l.77 */
   confere?: TraitInstance[];
+  /** Ce que dure la fumée ; absent, le Bonus d'Endurance de l'attaquant. LDB 85 l.329 ; CRB 070 l.453 */
+  roundsDeFumee?: number;
+  /** La fumée fait suffoquer. CRB 070 l.453 ; CRB 115 l.48 */
+  suffocation?: true;
 }
 
 /** Une manœuvre telle que la joue le résolveur : son entrée de catalogue, et l'état de sa composition. */
@@ -75,6 +82,8 @@ export interface CreatureAttack {
   count?: number;
   /** Aspect/Type entre parenthèses (Souffle : Feu/Froid/… ; affiché au feed). */
   type?: string;
+  /** Les ajustements d'arme de l'instance du Trait (`TraitPose.profilDArme`), lus par `freeAttackWeapon`. LDB 85 l.9 */
+  profilDArme?: TraitInstance['profilDArme'];
   /** La MANŒUVRE de 1ʳᵉ classe résolue (profil + effets AUTHORÉS) — source de TOUTE la résolution. */
   def: ManoeuvreComposee;
 }
@@ -93,6 +102,16 @@ function opsDeLaRegle(r: BreathTypeData, difficulte: Difficulty | undefined): Op
   ];
 }
 
+/** Les PA que les règles `regles` ignorent ensemble : toute l'armure dès que l'une l'ignore. LDB 85 l.326-328 ; CRB 115 l.45 */
+const paIgnores = (regles: readonly BreathTypeData[]): ArmourBypass | undefined =>
+  regles.find((r) => r.bypass === 'all')?.bypass ?? regles.find((r) => r.bypass !== undefined)?.bypass;
+
+/** Les PA ignorés, en clair, dans l'enjeu du Souffle. */
+function enjeuDesPA(bypass: ArmourBypass | undefined): string {
+  if (bypass === undefined) return '';
+  return bypass === 'all' ? t('souffle.enjeu.pa') : t('souffle.enjeu.paDe', { pa: libelleDesPAIgnores(bypass) });
+}
+
 /** Ce que les règles du Type font au défenseur, en clair : le trou `regleDuType` de l'enjeu du Souffle.
  *  LDB 85 l.322-329 ; MDG 16 l.226 */
 function regleDuType(regles: BreathTypeData[], difficulte: Difficulty | undefined, cat: Catalogue): string {
@@ -103,7 +122,7 @@ function regleDuType(regles: BreathTypeData[], difficulte: Difficulty | undefine
     ...(r.endommageLEquipement ? [t('souffle.enjeu.equipement')] : []),
     ...(r.fumee ? [t('souffle.enjeu.fumee')] : []),
   ]);
-  return (regles.some((r) => r.ignoreAP) ? t('souffle.enjeu.pa') : '')
+  return enjeuDesPA(paIgnores(regles))
     + (suites.length ? t('souffle.enjeu.puis', { suites: suites.join(t('souffle.enjeu.et')) }) : '');
 }
 
@@ -147,7 +166,7 @@ export function souffleDuType(
 ): ManoeuvreComposee {
   const type = entreeDe('breathTypes', typeId, cat);
   const regles = type ? typesAppliques(type, cat) : [];
-  const ignoreAP = regles.some((r) => r.ignoreAP);
+  const bypass = paIgnores(regles);
   const eprouve = regles.find((r) => r.testDesDegats);
   const sousTest = (degats: FluxDeManoeuvre): FluxDeManoeuvre => (eprouve?.testDesDegats
     ? enSequence([
@@ -157,7 +176,7 @@ export function souffleDuType(
     : degats);
   const effets = (base.effects ?? []).map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' && n.effet.ops.some((o) => o.op === 'wounds')
     ? sousTest(feuilleTypee({ ...n, effet: n.effet }, [
-      { ops: n.effet.ops.map((o) => (o.op === 'wounds' && ignoreAP ? { ...o, ignoreAP: true } : o)), typeDeDegats: type?.typeDeDegats },
+      { ops: n.effet.ops.map((o) => (o.op === 'wounds' && bypass ? { ...o, ...(bypass === 'all' ? { ignoreAP: true } : { bypassArmour: bypass }) } : o)), typeDeDegats: type?.typeDeDegats },
       ...regles.map((r) => ({ ops: opsDeLaRegle(r, difficulte), effets: r === eprouve ? undefined : r.effets, typeDeDegats: r.typeDeDegats })),
     ]))
     : n)) }));
@@ -166,6 +185,7 @@ export function souffleDuType(
     label: type ? `${base.label} (${type.label})` : base.label,
     effects: effets,
     ...(regles.some((r) => r.fumee) ? { fumee: true } : {}),
+    ...(regles.some((r) => r.suffocation) ? { suffocation: true as const } : {}),
     ...(type ? { rendu: type.rendu } : {}),
     enjeu: { regleDuType: regleDuType(regles, difficulte, cat) },
   };
@@ -204,6 +224,7 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
         ...(def.ciblage === 'zone' ? { aoe: true } : {}), ...(def.magic ? { magic: true } : {}),
         ...(def.kind === 'tentacules' ? { perTentacle: true } : {}),
         ...(inst.value != null && trait.bfInclus ? { bfInclus: true as const } : {}),
+        ...(inst.profilDArme ? { profilDArme: inst.profilDArme } : {}),
       });
     }
   }
@@ -225,6 +246,10 @@ function clesDesAttaques(attaques: CreatureAttack[]): CreatureAttack[] {
 export const attaqueDeCle = (traits: TraitList, cle: string, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined =>
   creatureAttacks(traits, cat).find((a) => a.cle === cle);
 
+/** L'Avantage que débite `def` sur `elan` dépensable : tout en mode `tout`, son prix sinon. LDB 85 l.170, l.282 */
+export const prixSurLElan = (def: Pick<ManeuverDef, 'coutEnAvantage' | 'modeDAvantage'>, elan: number): number =>
+  (def.modeDAvantage === 'tout' ? elan : def.coutEnAvantage);
+
 /** Attaque d'une manœuvre ouverte par l'écart de Taille (`ecartDeTailleMin`) : aucun trait ne la porte,
  *  aucune instance n'en module l'Indice. LDB 85 l.387 ; LDB 85 l.344 */
 function attaqueDEcart(def: ManeuverDef): CreatureAttack {
@@ -241,9 +266,9 @@ export function attaquesNaturelles(traits: TraitList, cat: Catalogue = catalogue
   return [...creatureAttacks(traits, cat), ...collectionDuCatalogue('maneuvers', cat).filter((d) => d.ecartDeTailleMin != null).map(attaqueDEcart)];
 }
 
-/** L'attaque naturelle `kind` de la liste unique (`attaquesNaturelles`). */
-export const attaqueNaturelle = (traits: TraitList, kind: string, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined =>
-  attaquesNaturelles(traits, cat).find((a) => a.kind === kind);
+/** L'attaque naturelle de la manœuvre `maneuverId` dans la liste unique (`attaquesNaturelles`). */
+export const attaqueNaturelle = (traits: TraitList, maneuverId: string, cat: Catalogue = catalogueDuProcessus()): CreatureAttack | undefined =>
+  attaquesNaturelles(traits, cat).find((a) => a.def.id === maneuverId);
 
 /** LDB 85 l.405 ; #1765 */
 export function armeDesTentacules(c: Pick<Combatant, 'weapons'>, a: CreatureAttack): Weapon | undefined {
@@ -256,14 +281,13 @@ export function armeDesTentacules(c: Pick<Combatant, 'weapons'>, a: CreatureAtta
 // Capacités SUR SOI (ciblage:'soi') — transformation/mue/auto-buff octroyées par un trait
 // ---------------------------------------------------------------------------
 
-/** Manœuvres SUR SOI (`ciblage:'soi'`) octroyées par les traits de `c` (Métamorphose humain↔hybride de
- *  l'Enfant d'Ulric…). SÉPARÉ de `creatureAttacks` (orienté attaque : une manœuvre par trait). PUR. */
+/** Manœuvres SUR SOI (`ciblage:'soi'`) octroyées par les Traits portés et les symptômes actifs de `c` (Métamorphose
+ *  humain↔hybride de l'Enfant d'Ulric ; FOH 48 l.23), chacune une fois. SÉPARÉ de `creatureAttacks` (orienté attaque : une
+ *  manœuvre par trait). PUR. */
 export function selfManeuversOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ManeuverDef[] {
-  const out: ManeuverDef[] = [];
-  for (const tr of c.traits ?? [])
-    for (const r of entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []) {
-      const def = entreeDe('maneuvers', r.id, cat);
-      if (def?.ciblage === 'soi') out.push(def);
-    }
-  return out;
+  const octrois = [
+    ...traitsPortes(c, cat).flatMap((tr) => entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []),
+    ...activeSymptoms(c).flatMap((s) => entreeDe('symptoms', s.inst.symptomId, cat)?.grantsManeuvers ?? []),
+  ];
+  return [...new Set(octrois.map((r) => r.id))].flatMap((id) => entreeDe('maneuvers', id, cat) ?? []).filter((def) => def.ciblage === 'soi');
 }

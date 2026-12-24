@@ -72,8 +72,8 @@ persistance — chaque combat spawn une coque fraîche.
   fois par traversée, hors RNG (#212). Sur une route de TERRE, une rencontre à
   `adversaire` (un point d'entrée de la scène, sans participant) attend une bande tirée au hasard : les agresseurs du profil de voyage qui se trouvent dans les milieux
   de la route ou dans ceux que ce profil donne à toute route (`milieuxDesRoutes`), d'un même peuple, sous la `valeurDesRencontres` de la région (`src/noyau/bandeDeRencontre.ts`, #7502).
-- `sea: true` → voyage joué sur le navire de campagne (`src/noyau/seaVoyageFlow.ts`, cap `seaHeading`) ;
-  `river: true` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
+- `voie: { id: 'maritime' }` (`voies-de-deplacement.json`) → voyage joué sur le navire de campagne (`src/noyau/seaVoyageFlow.ts`, cap `seaHeading`) ;
+  `voie: { id: 'fluvial' }` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
   `riverExposure`). Terrestre = table de péripéties + `inns` (relais d'auberge).
 - `region: { id }` d'une route désigne la région la plus interne qu'elle traverse, déclarée dans `worldMap.regions`
   (voir « Régions » plus bas) : ses haltes s'y tiennent (tarif d'un repas au relais, `src/noyau/opsDIntermede.ts`) et
@@ -85,7 +85,7 @@ persistance — chaque combat spawn une coque fraîche.
   `maison`. Payé une fois au départ (`src/noyau/billetFlow.ts`), il couvre sa suite sans débit et
   s'abandonne si le groupe part ailleurs ou autrement. Sans billet d'auteur, le passage se paie au km
   de la classe (`billetImplicite`, LDB 51 l.178). Validation au chargement : `worldmap.ts`.
-- Une route `sea: true` REQUIERT un `seaHeading` explicite d'auteur — aucun défaut silencieux :
+- Une route dont la voie joue la procédure `mer` REQUIERT un `seaHeading` explicite d'auteur — aucun défaut silencieux :
   `buildSeaPlan` jette si absent (#416). L'éditeur pose `'est'` (neutre) à l'activation du toggle
   « mer » ; à l'auteur de régler le vrai cap. Rappel RAW : la dominante de la Mer des Griffes souffle
   DE l'OUEST (MDG 13 l.253) — poser `'ouest'` en cap plein donne un vent de face ~60 % des jours
@@ -96,7 +96,8 @@ persistance — chaque combat spawn une coque fraîche.
   niveau que `from` : la vue n'est pas le verrou.
 - `refus` — raison JOUEUR de l'indisponibilité, rendue en infobulle par `GatedAction`. **EXIGÉE dès que
   `when` est posé** (`mapRouteSchema`, `src/data/schemas/defs-scenes/worldmap.ts`) : un trajet fermé MUET
-  est un cul-de-sac inexplicable.
+  est un cul-de-sac inexplicable. Plusieurs causes : `cas`, une liste de `{ when, texte }` ; la première dont la Condition est
+  vraie donne sa raison à la place de `texte` (`refusDAcces`, `src/engine/flowCore.ts`).
 - `when` d'un LIEU (`MapPlace`, `worldMap.places`) — EXISTENCE du lieu, axe NŒUD (anti-spoiler) : absent =
   toujours visible ; faux = le lieu n'entre NI dans le rendu, NI dans le cadrage de la carte, NI dans le
   balayage du rivage d'un naufrage. Les deux axes sont INDÉPENDANTS : un tronçon se ferme sans effacer
@@ -139,6 +140,8 @@ persistance — chaque combat spawn une coque fraîche.
   son `milieu`, et le `milieu` du décor là où aucune zone ne couvre. `milieux` d'une région, avec `provenanceDesMilieux`,
   surcharge le dessin pour ses lieux et ses routes ; une carte sans dessin ne tient son terrain que de ses régions.
   Une route fluviale (`river`) ou de mer (`sea`), et les lieux où elle finit, portent en plus le milieu de cette `voie`.
+  `milieux` d'une scène, avec `provenanceDesMilieux`, remplace ce terrain pour qui s'y tient ; le sol d'une case y ajoute
+  les siens (`terrains.json`). Le terrain d'élection d'un Trait s'y lit (CRB 115 l.292).
 - À l'éditeur de la carte, une région s'ajoute à la zone Logique, ou se trace à l'outil Région : le contour esquissé,
   fermé sur son premier sommet, la crée (`regionNeuve`). Son inspecteur écrit ses champs, sa parente parmi les régions
   qui ne la contiennent pas, retire son contour ; ses sommets se glissent à la sélection. Son renommage se propage aux
@@ -361,6 +364,16 @@ Un établissement de la carte (`PlaceService.echelon`) dit l'Échelon des gens q
 `{ kind: 'compare', subject: { who: 'target', ecartAvecLeLieu: 'echelon' }, op, value }` lit l'écart d'un personnage
 avec lui : −2 pour un Bronze dans un lieu Or. Fausse dans une autre scène, ou si l'établissement n'a pas d'Échelon.
 
+Les gens de cette scène dont la carrière est à l'Échelon de l'établissement accueillent aussi chaque héros selon l'écart de
+Statut (GMB 33 l.19-43) : un cran, Préjugé ; deux, Animosité ; trois, Haine, qui refuse parole et commerce. La fiche du lieu le
+dit avant qu'on entre. Quatre champs le règlent :
+
+- `echelon` : l'Échelon des gens du lieu. Sans lui, aucun accueil ; `validateScene` signale une scène où personne ne l'a.
+- `savoirVivre` : le Groupe social dont on y parle l'étiquette (`nobles`, `criminels`…). Un cran de plus pour qui n'a pas ce
+  Savoir-vivre.
+- `habitue` : une Condition jugée sur chaque héros. Vraie, on l'y connaît, et son écart ne compte plus.
+- `accueil` : une autre table d'accueil de `tables.json` (`nature: 'accueil'`) que `accueil-selon-le-statut`.
+
 `vsStatus` suffit à compter les effets du Statut du livre (règle `statut` de `regles.json`) : aucun `modificateurs` ne les
 recopie. En 5e, `{ kind: 'environnement', est: 'sauvage' }`, l'environnement que déclare la scène, retire à un Échelon Or
 son Avantage à l'Intimidation.
@@ -429,12 +442,21 @@ groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `o
   marche et y reste (but `defendre`).
 - `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
   tous les siens si `id` absent ; ceux d’un autre porteur restent.
-- `engendrer { generateur, entityId? }` — tire une à une, à la porte des jets, les étapes d’un générateur composé
+- `engendrer { generateur, entityId?, lieu?, des?, relance? }` — tire une à une, à la porte des jets, les étapes d’un générateur composé
   (`generateurs.json`, `noyau/engendrer.ts`, MyEdO/game#7489) ; la suite du Flow attend la dernière. Sortie « affaire » :
   un objectif d’`id` celui du générateur, `titre` son libellé, récit chaque étape et sa rangée, dés gardés
   (`Objective.tirage`) ; un nouveau tirage la remplace, `clearObjective` la solde. Sortie « PNJ » : `entityId`, exigé par elle seule,
   nomme le personnage de la scène réécrit au profil tiré (`avecLePnj`), dont la fiche gardée s’oublie ; l’Effet se refuse
-  s’il est absent, hébergé (`pnjsHeberges`) ou si une rencontre est engagée.
+  s’il est absent, hébergé (`pnjsHeberges`) ou si une rencontre est engagée. Sortie « établissement » : `lieu` désigne
+  celui qui se réécrit, ou le lieu qui en reçoit un neuf, par défaut celui du groupe. `relance`, une liste d’étapes, garde le
+  tirage de l’établissement et ne rejette que leurs dés ; l’offre d’un établissement l’écrit sans `lieu`, que sa prise remplit.
+- `engagerAGages { personne: { profil, carriere, niveau } | 'expert' }` — engage la personne dans la compagnie qui prend l’offre, une
+  semaine de gages d’avance (`recruterLeHeros`, MyEdO/game#7489), à la carrière de l’édition de la partie, sous un nom tiré de
+  sa race. L’offre montre ses gages et se refuse avec la raison du recrutement : groupe plein, bourse trop courte. Prise à un
+  établissement, qui remplit `lieu` et `compagnie`, elle fait partir la personne : l’étape de générateur qui l’amenait
+  n’apporte plus rien (`tirage.parties`) jusqu’à sa relance.
+  `personne: 'expert'` engage l’expert que connaît le héros qui joue l’Effet (`Combatant.expertConnu`), sous son nom et le même
+  id d’un engagement à l’autre ; l’Effet se refuse s’il n’en connaît aucun, ou si l’expert est déjà placé.
 
 La relecture (`relireLesConditionsDEtat`) suit chaque verbe : atteint, puis échéance passée ou porteur absent (échoué).
 La pile TRAVERSE les scènes (persistée hors `stateFields`, comme `flags`) et n'est vidée qu'en nouvelle partie
@@ -469,8 +491,60 @@ Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis `seFaireA
 L'Activité que le mercenaire mène à la place du héros s'écrit de même : une offre à prix, ce `delayedEffect`, puis
 `confierUneActivite { activite, executant: { profil, carriere, niveau }, revers? }`. L'exécutant jette le Test de l'Activité,
 sa Difficulté jugée sur lui ; les conséquences vont au héros qui a payé, sans qu'il dépense d'Activité. `revers` se joue après
-elles au même jet, ses Conditions `maladresse` et `slThreshold` le lisent, et il ne porte aucun Test. L'Activité doit porter un
+elles au même jet, ses Conditions `maladresse` et `slThreshold` le lisent, il ne porte aucun Test et ne suit pas un Test secret. L'Activité doit porter un
 `flow` d'un seul Test, sans choix à la composition, et être de l'édition du héros : l'offre se refuse sinon avant le paiement.
+
+### Mener une intrigue (`setObjective.intrigue`, `intriguer`)
+
+Une intrigue amène un PNJ à adopter une idée (HEPG 51). Elle s’écrit entière en donnée : un objectif la porte, des Effets la
+jouent, une Condition la lit. Exemple joué : `src/scenes/test-scenarios/intrigue-de-salon.ts`.
+
+```json
+{
+  "type": "setObjective", "id": "laissez-passer", "titre": "Le laissez-passer", "desc": "Convaincre l’intendant de signer.",
+  "quand": { "kind": "intrigue", "objectif": "laissez-passer", "adhesion": { "id": "interet-passager" } },
+  "auSolde": { "kind": "effet", "effet": { "type": "setFlag", "flag": "laissez-passer-obtenu" } },
+  "intrigue": {
+    "methode": { "id": "intrigue" }, "cible": { "presetId": "intendant" }, "complexite": { "id": "mineure" },
+    "leviers": [{ "id": "cherche-un-ami" }, { "id": "dettes", "inverse": true }],
+    "cadres": [{ "when": { "kind": "flag", "expr": "fete" }, "dr": 1, "tactiques": ["charme"], "label": "Le vin coule" }],
+    "demasque": { "kind": "effet", "effet": { "type": "setFlag", "flag": "intendant-averti" } }
+  }
+}
+```
+
+- `methode` : une entrée de `methodes-d-intrigue.json` ; les ids de `complexite`, de `leviers` et de `tactiques` sont les siens.
+- `cible` : un preset de `narratif.presetsPnj` ; sa fiche oppose les Tests que la cible jette.
+- `complexite` : `mineure`, `moderee` ou `majeure`. Elle fixe le DR de l’adhésion, et change en cours d’intrigue.
+- `leviers` : ce qui touche la cible, inconnu du joueur jusqu’à un acte qui le révèle ; son DR joue de toute façon.
+  `inverse` : le levier agace, son DR se retranche.
+- `cadres` : un DR sous une Condition, pour toutes les tactiques ou les siennes.
+- `quand` : l’adhésion qui solde. Sans lui, l’intrigue se conclut sans que l’objectif se solde.
+- `demasque` : joué sur l’intrigant quand la cible le démasque ; l’objectif échoue, puis la méthode joue ses propres
+  `demasque` (celle du livre entache la réputation).
+
+**Les actes** se posent où le joueur les trouve, dialogue, action de scène ou offre de lieu, par l’Effet
+`{ "type": "intriguer", "acte": { "id": "persuader" }, "objectif": "laissez-passer" }`. Sans `objectif`, l’acte joue l’intrigue
+ouverte, au choix du joueur s’il y en a plusieurs. L’acte porte son refus (aucune intrigue ouverte, délai, réponse
+attendue) : l’offre n’a pas à le redire par un `when`. En jeu : `observer`, `se-renseigner`, `persuader`, dont la réponse tombe
+au bout de deux jours, et `sonder`, tant qu’elle se fait attendre.
+
+**La Condition** `{ "kind": "intrigue", "objectif"?, "acte"?, "adhesion"?, "complexite"? }` est vraie d’une intrigue ouverte où
+l’acte se joue maintenant, où l’adhésion et la complexité atteignent au moins celles qu’elle nomme.
+
+**L’interlude** : rien à écrire. Tant qu’une intrigue est ouverte, chaque héros y prend un acte en Activité, réponse comprise ;
+« Calomnier » et « Redorer sa réputation » ne se jouent que là. Un jeu sans interlude ne lève pas une réputation entachée.
+
+**Au lieu, sous un tour de campagne** : une offre qui pose un objectif et porte un `when` est un contrat que les compagnies de
+l’IA prennent (`estUnContrat`, `src/noyau/lieuFlow.ts`). L’offre d’une intrigue s’écrit donc sans `when` ; c’est le service qui se ferme,
+par le drapeau que posent `auSolde` et `demasque`.
+
+**Une seconde méthode** est une seconde entrée de `methodes-d-intrigue.json` (schéma :
+`src/data/schemas/defs/methodes-d-intrigue.ts`) : ses complexités et ses adhésions dans l’ordre, ses tactiques et leurs Tests, ses
+leviers et ses complications en rangées qui couvrent le d100, son rival, ses actes et leurs issues par DR, ses ops de
+démasquage. Deux tactiques ne partagent pas un Test, et chaque DR d’un acte ouvre une seule issue. Aucun code ne nomme un
+acte, une tactique ni un levier. Exemple complet : `src/engine/methodeDIntrigueDeTest.testkit.ts`. Un acte se joue à l’interlude quand une
+Activité de `activities.json` porte son Effet `intriguer`, sur le modèle d’`intrigue-observer`.
 
 ## 10ter. Bloc narratif (`narratif`, paquet auto-suffisant #765)
 
@@ -497,6 +571,11 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   (règle 5), non vide ; **`etats`** (`{ id, label, source?, maison?, forme }`, #2539) — les états de campagne
   (§ 9), provenance `source` (le passage qui pose l'état) OU `maison` (sa raison), exigée comme celle
   d'un billet (`refuserSansProvenance`), `forme` ∈ `heros { identite? }` | `enum { valeurs }`.
+- **Ambitions** (`Ambition`) — chacune a sa `sorte` (`sortesDAmbition.json`), sa `cible` quand la sorte fait tenir un
+  Trait, et ses `etapes`, franchies dès que leur Condition `quand` est vraie. `heritiers` (`{ quand, cible }`, dans
+  l'ordre) dit qui succède à la Cible. La Condition `abattu { cible, min? }` compte les adversaires que le groupe a mis
+  hors de combat ; quand une étape l'attend de la Cible, chaque héritier doit avoir la sienne. Les ops
+  `accorderUneAmbition` et `accomplirUneAmbition` donnent une place de plus au carnet et règlent la plus ancienne.
 - **Registres.** Les listes à `id` du narratif sont déclarées UNE fois, dans `REGISTRES_NARRATIFS`
   (`src/data/schemas/defs-scenes/registres-narratifs.ts`) : schéma (unicité inter-registres,
   anti-collision globale), résolveur (`resolveursDuNarratif.ts`), narratif vide (`emptyNarratif`) et éditeur la

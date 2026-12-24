@@ -10,7 +10,6 @@ import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { AttackResult } from '../engine/combat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { aucunDe } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
@@ -52,7 +51,7 @@ beforeEach(() => {
 });
 const octroyer = (minutes: number) => {
   applyOps(heros(), [{ op: 'grantSymptom', symptom: { id: POX.id }, durationMinutes: minutes } as GameOp],
-    { auteurId: null, idNeuf: idsDeTest, rng: aucunDe, now: banc.getState().gameTime, source: POISON, label: 'Poison de fixture', catalogue: cat });
+    { auteurId: null, idNeuf: idsDeTest, now: banc.getState().gameTime, source: POISON, label: 'Poison de fixture', catalogue: cat });
   banc.setState((s) => ({ party: [...s.party] }));
 };
 
@@ -88,7 +87,7 @@ describe('le symptôme octroyé dans le noyau', () => {
     const cat5 = catalogueAvec({ 'symptoms.json': [INFECTE] }, catalogueDuJeu5e().composition);
     const h = combattantDeTest({ id: 'i', progression: '5e' });
     applyOps(h, [{ op: 'grantSymptom', symptom: { id: INFECTE.id }, durationHours: 2 } as GameOp],
-      { auteurId: null, idNeuf: idsDeTest, rng: aucunDe, now: 0, source: POISON, label: 'Poison de fixture', catalogue: cat5 });
+      { auteurId: null, idNeuf: idsDeTest, now: 0, source: POISON, label: 'Poison de fixture', catalogue: cat5 });
     expect(infectionsActives(h, cat5)).toBe(1);
   });
 
@@ -113,7 +112,7 @@ describe('réveil forcé d’un dormeur', () => {
     const h = heros();
     applyOps(h, [{ op: 'effetsDeclenches', effects: [{ trigger: 'onReveilDuDormeur', on: 'soi', flow: {
       kind: 'test', test: { characteristic: 'endurance', skill: { id: 'resistance' }, difficulty: 'intermediaire' }, reussite: rien, echec: etat('extenue', 3),
-    } }] } as GameOp], { auteurId: null, idNeuf: idsDeTest, rng: aucunDe, now: 0, defaultUntilTime: 240, source: POISON, label: 'Poison de fixture', catalogue: cat });
+    } }] } as GameOp], { auteurId: null, idNeuf: idsDeTest, now: 0, defaultUntilTime: 240, source: POISON, label: 'Poison de fixture', catalogue: cat });
     const brute = combattantDeTest({ id: 'a', kind: 'ennemi', label: 'Brute' });
     const issue = hitModifiers().find((m) => m.id === 'wake-sleeper')!.toucher({
       attacker: brute, target: h, weapon: undefined, attaque: 'melee', differe: false,

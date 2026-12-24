@@ -267,8 +267,8 @@ Module secondaire : **`src/engine/size.ts`**
 | `woundsForSize(bf, be, bfm, size)` | Tableau Blessures × Taille — LDB 85 l.391-406 |
 | `tailleCourante(c)` | Taille du moment : dernier Trait Taille accordé par un effet actif, sinon la Taille de naissance — LDB 85 l.342-344, LDB 48 l.23 |
 | `resizeBySteps(chars, steps)` | +1 cat. Taille → +10 F, +10 E, −5 Ag — LDB 85 l.339-340 |
-| `sizeDamageMultiplier` | ×N Dégâts si attaquant > N catégories — LDB 85 l.361 |
-| `sizeGrantedQualities` | Dévastatrice (+1 cat), Percutante (+2 cat) — LDB 85 l.360 |
+| `partDeTaille` | ×N Dégâts si attaquant > N catégories, Dévastatrice (+1 cat), Percutante (+2 cat) — LDB 85 l.360-361 |
+| `frappeMortelleDeTaille` | Frappe mortelle d'un attaquant plus grand ou d'une Nuée — LDB 85 l.253, l.362 |
 | `forceOpposedOutcome` | Force opposée : auto-victoire ≥ +2 cat, Critique requis si plus petit — LDB 85 l.377-378 |
 | `ligneDeTailleAuTir` (privée, lue par `attackModifiers`) | Modificateurs au Tir selon la Taille cible, règle `taille-cible-au-tir` — LDB 14 l.142-165 |
 

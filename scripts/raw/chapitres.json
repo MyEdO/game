@@ -1426,7 +1426,7 @@
     {
       "book": "archives-de-l-empire-1",
       "ch": 8,
-      "catalogue": "carrieres"
+      "catalogue": "equipement"
     },
     {
       "book": "archives-de-l-empire-2",
@@ -2009,6 +2009,46 @@
       "catalogue": "divers"
     },
     {
+      "book": "reikland-miscellanea",
+      "ch": 4,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "reikland-miscellanea",
+      "ch": 5,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "reikland-miscellanea",
+      "ch": 6,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "reikland-miscellanea",
+      "ch": 7,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "reikland-miscellanea",
+      "ch": 31,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "reikland-miscellanea",
+      "ch": 32,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "reikland-miscellanea",
+      "ch": 48,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "tribes-and-tribulations",
+      "ch": 4,
+      "catalogue": "equipement"
+    },
+    {
       "book": "deft-steps-light-fingers",
       "ch": 5,
       "catalogue": "divin"
@@ -2380,6 +2420,71 @@
       "book": "deft-steps-light-fingers",
       "ch": 132,
       "catalogue": "carrieres"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 17,
+      "catalogue": "divers"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 19,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 20,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 21,
+      "catalogue": "divers"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 24,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 25,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 26,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 27,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 28,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 29,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 30,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 36,
+      "catalogue": "divin"
+    },
+    {
+      "book": "guide-des-nains",
+      "ch": 39,
+      "catalogue": "divin"
     },
     {
       "book": "night-parade",
@@ -2894,6 +2999,86 @@
       "from": "NOUVEAU SORT : EXCRÉTIONS INCONTRÔLABLES",
       "to": "Ingwer",
       "title": "Excrétions incontrôlables, Torpeur soporifique"
+    },
+    {
+      "book": "emperors-wrath",
+      "ch": 10,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "emperors-wrath",
+      "ch": 11,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "emperors-wrath",
+      "ch": 14,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "emperors-wrath",
+      "ch": 19,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "forest-of-hate",
+      "ch": 19,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "forest-of-hate",
+      "ch": 35,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "forest-of-hate",
+      "ch": 36,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "forest-of-hate",
+      "ch": 37,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "forest-of-hate",
+      "ch": 48,
+      "catalogue": "divers"
+    },
+    {
+      "book": "forest-of-hate",
+      "ch": 50,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "feast-of-blood",
+      "ch": 15,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "feast-of-blood",
+      "ch": 19,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "feast-of-blood",
+      "ch": 23,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "feast-of-blood",
+      "ch": 27,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "skarok-and-a-hard-place",
+      "ch": 6,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "skeleton-crew",
+      "ch": 23,
+      "catalogue": "equipement"
     },
     {
       "book": "ennemi-dans-l-ombre",

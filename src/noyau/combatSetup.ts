@@ -15,9 +15,9 @@ import { isControlledMount } from './mount';
 
 /** Initiative d'un combattant à l'ouverture d'un combat au cœur 4e, selon `combat-methode-initiative`, Combat instinctif
  *  compris (`talentInitiativeBonus`). LDB 13 l.29, l.40 ; LDB 10 (Combat instinctif) */
-export function rollInitiative(c: Combatant, rng: RNG, cat: Catalogue): number {
+export function rollInitiative(c: Combatant, tous: readonly Combatant[], rng: RNG, cat: Catalogue): number {
   const talent = talentInitiativeBonus(c, cat);
-  const initiative = initiativeEnCombat(c, cat);
+  const initiative = initiativeEnCombat(c, tous, cat);
   switch (rule('combat-methode-initiative')) {
     case 'fixed-i':
       return initiative + talent;
@@ -37,11 +37,11 @@ export const departageEn4e = (rng: RNG): Departage => (all, cat) => initiativeOr
 
 /** L'ordre de deux combattants au cœur 5e : Initiative de combat décroissante, puis Initiative décroissante ; `0` pour une
  *  égalité exacte, que tranche un Test d'Initiative opposé. CRB 033 l.29 */
-export const comparerEn5e = (a: Combatant, b: Combatant, cat: Catalogue): number =>
-  (b.initiative ?? 0) - (a.initiative ?? 0) || initiativeEnCombat(b, cat) - initiativeEnCombat(a, cat);
+export const comparerEn5e = (a: Combatant, b: Combatant, tous: readonly Combatant[], cat: Catalogue): number =>
+  (b.initiative ?? 0) - (a.initiative ?? 0) || initiativeEnCombat(b, tous, cat) - initiativeEnCombat(a, tous, cat);
 
 /** Le départage du cœur 5e (`comparerEn5e`) : une égalité exacte garde l'ordre d'entrée. CRB 033 l.29 */
-export const departageEn5e: Departage = (all, cat) => [...all].sort((a, b) => comparerEn5e(a, b, cat));
+export const departageEn5e: Departage = (all, cat) => [...all].sort((a, b) => comparerEn5e(a, b, all, cat));
 
 /**
  * Ordre d'Initiative (`battle.order`) des combattants triés par `departage` (celui du cœur 4e par défaut, tiré par `rng`), les porteurs d'arme Lente en dernier, sans les
@@ -50,5 +50,5 @@ export const departageEn5e: Departage = (all, cat) => [...all].sort((a, b) => co
  */
 export function combatOrder(all: Combatant[], merScale: boolean, rng: RNG, cat: Catalogue, departage: Departage = departageEn4e(rng)): string[] {
   const ordered = departage(all, cat).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c, cat));
-  return [...ordered.filter((c) => !strikesLast(c.weapons)), ...ordered.filter((c) => strikesLast(c.weapons))].map((c) => c.id);
+  return [...ordered.filter((c) => !strikesLast(c, cat)), ...ordered.filter((c) => strikesLast(c, cat))].map((c) => c.id);
 }

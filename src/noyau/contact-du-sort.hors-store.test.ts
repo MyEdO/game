@@ -179,7 +179,7 @@ describe('le Test de contact', () => {
     mise({ a: { kind: 'ennemi' } });
     lancer(TOUCHER, 'e', { champs: { extraTargetIds: ['a'] } });
     const des = { e: 97, a: 12 } as Record<string, number>;
-    draineCascade(banc.getState, 30, (s) => (s.kind === 'contactDuSort' ? des[s.meta!.contactDe!] : undefined));
+    draineCascade(banc.getState, 30, (s) => (s.kind === 'contactDuSort' ? des[s.meta!.cibleDuSort!] : undefined));
     expect([force('e'), force('a')]).toEqual([0, 30]);
   });
 
@@ -258,7 +258,7 @@ describe('l’arme qui prolonge le contact', () => {
   it('touche à son allonge et à sa Compétence, où la main n’atteint pas', () => {
     mise({ baton: true, e: loin });
     lancer(TOUCHER, 'e');
-    expect(contactOuvert().map((c) => [c.teste, c.contexte])).toEqual([[{ skill: { id: 'corps-a-corps', spec: 'armes-d-hast' } }, undefined]]);
+    expect(contactOuvert().map((c) => [c.teste, c.contexte])).toEqual([[{ skill: { id: 'corps-a-corps', spec: 'armes-d-hast' } }, 'oppose']]);
     expect(contacts()[0].meta?.armeDuContact).toBe(vif('h').weapons[0].uid);
   });
 

@@ -9,16 +9,23 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermetureDuJet } from '../engine/journal';
 import type { ReglageDu } from './reglagesDuJet';
 import type { PendingCast, SortJoue } from './pendings';
-import { effectiveSpellOf } from './combatFlow';
+import { effectiveSpellOf, surincantationFermee } from './combatFlow';
 import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { castInfoIsPrayer, incantationCritique, issueDuJetDIncantation } from '../engine/magic';
+import {
+  castInfoIsPrayer,
+  domainesDeFocalisation,
+  incantationCritique,
+  issueDuJetDIncantation,
+} from '../engine/magic';
+import { domainesDuLancement } from '../engine/grimoire';
+import { garanti } from '../lib/garanti';
 import { objetChargeDe } from '../engine/consumables';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { spellEffectOps, type Condition } from '../engine/flowCore';
-import { conjureFormOptions } from '../engine/conjuredWeapons';
+import { formesAuChoix, type FormeAuChoix } from '../engine/formesAuChoix';
 import { optionsDuLancement, type GroupeDuLancement } from '../engine/optionsDuLancement';
 import { spellHasOvercastTableRoll } from '../engine/overcast';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -34,9 +41,11 @@ export const sortInscrit = (spell: SpellData, uid: string): SortJoue => ({
   ...spell, inscription: uid, effects: undefined, missile: undefined, breathAttack: undefined, range: SUR_SOI, target: SUR_SOI, duration: null, surincantation: undefined,
 });
 
-/** Le Sort de l'incantation `pc` avant les choix de son lanceur : son entrée, ou elle qui s'inscrit (`sortInscrit`). */
-export function sortARegler(pc: Pick<PendingCast, 'spellId' | 'support'> | null, cat: Catalogue): SortJoue | undefined {
-  const sort = pc ? entreeDe('spells', pc.spellId, cat) : undefined;
+/** Le Sort de l'incantation `pc` avant les choix de son lanceur : son entrée, au Domaine choisi (`pc.domaine`), ou elle
+ *  qui s'inscrit (`sortInscrit`). */
+export function sortARegler(pc: Pick<PendingCast, 'spellId' | 'support' | 'domaine'> | null, cat: Catalogue): SortJoue | undefined {
+  const imprime = pc ? entreeDe('spells', pc.spellId, cat) : undefined;
+  const sort: SortJoue | undefined = imprime && pc?.domaine ? { ...imprime, domainId: { id: pc.domaine } as SpellData['domainId'] } : imprime;
   return sort && pc?.support && 'inscription' in pc.support ? sortInscrit(sort, pc.support.uid) : sort;
 }
 
@@ -55,10 +64,16 @@ const CAMPS_AU_CHOIX = [
   },
 ] satisfies readonly { id: 'allies' | 'ennemis'; affects: Condition }[];
 
-/** Camps proposés pour une Zone d'Effet. */
+/** RM 48 l.19 */
+const LANCEUR_AU_CHOIX = [
+  { id: 'sansLanceur', affects: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'soi' } } },
+  { id: 'tous', affects: undefined },
+] satisfies readonly { id: 'sansLanceur' | 'tous'; affects: Condition | undefined }[];
+
+/** Les choix de cibles que propose une Zone d'Effet (`choixDeCibles`). */
 export function choixDeCiblesDuSort(cible: SpellData['target']) {
   if (cible?.kind !== 'area' || !cible.choixDeCibles) return [];
-  return CAMPS_AU_CHOIX.map(({ id, affects }) => ({ id, label: t(`incantation.choixDeCibles.${id}`), affects }));
+  return (cible.choixDeCibles === 'camp' ? CAMPS_AU_CHOIX : LANCEUR_AU_CHOIX).map(({ id, affects }) => ({ id, label: t(`incantation.choixDeCibles.${id}`), affects }));
 }
 
 /** Options désignables de l'incantation en combat. */
@@ -92,6 +107,19 @@ export function capsDePousseeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>) {
   return auChoix ? CAPS_DE_POUSSEE.map((id) => ({ id, label: t(`incantation.direction.${id}`) })) : [];
 }
 
+/** Les Domaines offerts au sort en attente : ceux où son lanceur peut le lancer (`domainesDuLancement`), ou, à l'étape
+ *  courante d'une Focalisation, ceux où il peut le focaliser (`domainesDeFocalisation`). HEPG 35 l.29 ; HEPG 37 l.11 */
+export function domainesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): { id: string; label: string }[] {
+  const cat = catalogueDu(s);
+  const pc = s.pendingCast;
+  const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
+  const lanceur = actorIn(s, pc?.casterId ?? etape?.actorId ?? '');
+  const sort = entreeDe('spells', pc?.spellId ?? (etape?.kind === 'focalisation' ? String(etape.meta?.sort) : undefined), cat);
+  if (!lanceur || !sort) return [];
+  const offerts = pc ? domainesDuLancement(lanceur, sort, cat) : domainesDeFocalisation(lanceur, sort, cat);
+  return offerts.map((id) => ({ id, label: garanti(entreeDe('domains', id, cat), id, 'Domaine du lancement').label }));
+}
+
 /** L'objet chargé par lequel le lanceur d'un Sort échoué peut perdre des Blessures contre des DR, et combien au plus ;
  *  `undefined` quand il n'y peut rien : Sort lancé ou dissipé, ou Test raté qu'aucun DR ne réussit (`TestPolicy.verdict`).
  *  ADE II 04 l.452 ; LDB 46 l.156 */
@@ -115,12 +143,20 @@ export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaP
   const cat = catalogueDu(s);
   const sort = sortARegler(s.pendingCast, cat);
   const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
-  return sort && sort.inscription === undefined && lanceur ? optionsDuLancement(lanceur, sort, cat) : [];
+  return s.pendingCast && sort && sort.inscription === undefined && lanceur && !surincantationFermee(s.pendingCast, cat) ? optionsDuLancement(lanceur, sort, cat, s.pendingCast.formeChoisie) : [];
+}
+
+/** Les formes que le sort en attente laisse au choix de son lanceur (`formesAuChoix`). LDB 47 l.321 ; LDB 48 l.23 */
+export function formesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): FormeAuChoix[] {
+  const cat = catalogueDu(s);
+  const sort = s.pendingCast && entreeDe('spells', s.pendingCast.spellId, cat);
+  const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
+  return sort && lanceur ? formesAuChoix(sort, lanceur, cat) : [];
 }
 
 /** Les réglages de l'incantation qu'une offre ferme. */
 export type ReglageOffertDeLIncantation = Extract<
-  ReglageDu<'incantation'>, 'effetCritique' | 'formeConjuree' | 'choixDeCibles' | 'effetAuChoix' | 'directionDePoussee' | 'discret' | 'jetsDeTable' | 'blessuresContreDR'
+  ReglageDu<'incantation'>, 'effetCritique' | 'domaine' | 'formeConjuree' | 'choixDeCibles' | 'effetAuChoix' | 'directionDePoussee' | 'discret' | 'jetsDeTable' | 'blessuresContreDR'
 >;
 
 /** Ce qui ferme le réglage `reglage` de l'incantation en attente là où il ne change rien au Sort ou que le moteur règle
@@ -139,9 +175,11 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
   const ops = spellEffectOps(effectiveSpellOf(pc, lanceur, cat)?.effects);
   const offert = {
     // LDB 46 l.26-32
-    effetCritique: () => !!jet && incantationCritique(jet, sort),
+    effetCritique: () => !!jet && incantationCritique(jet, sort, cat),
+    // HEPG 35 l.29 ; HEPG 37 l.11
+    domaine: () => domainesEnAttente(s).length > 1,
     // LDB 47
-    formeConjuree: () => ops.some((o) => o.op === 'grantWeapon' && o.chooseForm) && conjureFormOptions(lanceur, cat).length > 0,
+    formeConjuree: () => formesEnAttente(s).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,
     // VDM 09 l.311
     effetAuChoix: () => sort.effects?.kind === 'choix',

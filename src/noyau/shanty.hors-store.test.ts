@@ -4,7 +4,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { applyOps, skillDRBonus, charDRBonusOf } from '../engine/ops';
+import { applyOps, charDRBonusOf } from '../engine/ops';
 import { testStatePenalty, poserLEtat } from '../engine/conditions';
 import { crewRoleValue, crewTestModOf } from '../engine/crewMorale';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -14,7 +14,7 @@ import { makeRNG } from '../engine/dice';
 import { deFixe } from '../engine/dice.testkit';
 import { rollBatchParticipant } from './cascade';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import { propulsionsDuNavire } from '../engine/shipBuild';
 
 import { jete } from '../engine/tests.testkit';
 import { sommeDesModificateursDR, type Combatant, type SkillInstance } from '../engine/types';
@@ -22,11 +22,12 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { FIN } from '../engine/journal.testkit';
 import { t } from '../i18n';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
 const catalogue = () => banc.getState().catalogue;
-const navigation = () => propulsionDuNavire('cogue', undefined, 'maritime', undefined, catalogue())!.competence;
+const navigation = () => propulsionsDuNavire('cogue', undefined, 'maritime', catalogue())[0].competence;
 
 /**
  * #34 — CHANSONS DE MARIN (MDG 09 l.32-40 Talent + l.218-248 liste) : vocabulaire GÉNÉRIQUE
@@ -45,7 +46,7 @@ describe('Vocabulaire des chansons (ops génériques → ActiveEffect)', () => {
   it('crewTestMod +10 (« Naviguons tous ensemble », MDG 09 l.224) → crewRoleValue du marin +10', () => {
     const c = mk('m1', { skills: [{ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 20 } as SkillInstance] });
     const base = crewRoleValue(c, entreeDe('crewRoles', 'timonier', catalogue())!, navigation(), undefined, catalogue()).value!;
-    applyOps(c, [{ op: 'crewTestMod', mod: 10 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', rng: makeRNG(1), defaultUntilTime: 100 });
+    applyOps(c, [{ op: 'crewTestMod', mod: 10 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', defaultUntilTime: 100 });
     expect(crewTestModOf(c)).toBe(10);
     expect(crewRoleValue(c, entreeDe('crewRoles', 'timonier', catalogue())!, navigation(), undefined, catalogue()).value).toBe(base + 10);
   });
@@ -53,14 +54,14 @@ describe('Vocabulaire des chansons (ops génériques → ActiveEffect)', () => {
   it('skillDRBonus appliqué (« Jacques Bret », l.228) → lu par le lecteur skillDRBonus (effets actifs)', () => {
     const c = mk('m2');
     expect(skillDRBonus(c, { id: 'corps-a-corps' })).toBe(0);
-    applyOps(c, [{ op: 'skillDRBonus', skill: { id: 'corps-a-corps' }, bonus: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', rng: makeRNG(1), defaultUntilTime: 100 });
+    applyOps(c, [{ op: 'skillDRBonus', skill: { id: 'corps-a-corps' }, bonus: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', defaultUntilTime: 100 });
     expect(skillDRBonus(c, { id: 'corps-a-corps' })).toBe(1);
     expect(skillDRBonus(c, { id: 'calme' })).toBe(0); // pas de fuite vers une autre Compétence
   });
 
   it('charDRBonus Soc (« Camarades d’équipage », l.236) → charDRBonusOf', () => {
     const c = mk('m3');
-    applyOps(c, [{ op: 'charDRBonus', characteristic: 'sociabilite', bonus: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', rng: makeRNG(1), defaultUntilTime: 100 });
+    applyOps(c, [{ op: 'charDRBonus', characteristic: 'sociabilite', bonus: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', defaultUntilTime: 100 });
     expect(sommeDesModificateursDR(charDRBonusOf(c, 'sociabilite', catalogueDuProcessus()))).toBe(1);
     expect(sommeDesModificateursDR(charDRBonusOf(c, 'force-mentale', catalogueDuProcessus()))).toBe(0);
   });
@@ -69,7 +70,7 @@ describe('Vocabulaire des chansons (ops génériques → ActiveEffect)', () => {
     const c = mk('m4');
     poserLEtat(c, 'empoisonne', 1, catalogueDuProcessus(), { auteur: null }); // −10
     expect(testStatePenalty(c, 'calme')).toBe(-10);
-    applyOps(c, [{ op: 'ignoreStatePenalties', count: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', rng: makeRNG(1), defaultUntilTime: 100 });
+    applyOps(c, [{ op: 'ignoreStatePenalties', count: 1 }], { auteurId: null, idNeuf: idsDeTest, label: 'Chanson', defaultUntilTime: 100 });
     expect(testStatePenalty(c, 'calme')).toBe(0); // l'unique État est ignoré
     poserLEtat(c, 'extenue', 1, catalogueDuProcessus()); poserLEtat(c, 'extenue', 1, catalogueDuProcessus()); // Exténué ×2 = −20 (pire) ; Empoisonné −10 reste
     expect(testStatePenalty(c, 'calme')).toBe(-10); // le pire (−20) ignoré → le suivant s'applique
@@ -210,11 +211,11 @@ describe('Commandant émérite (MDG 09 l.50-54) — +niveau DR aux Tests d’éq
     talents: [{ talentId: 'commandant-emerite', times }],
   });
 
-  it('le cadre `equipage` ouvre le Talent au Test, les DR d’effet de sa Compétence et de sa Caractéristique avec lui (MDG 09 l.54, l.232, l.236)', () => {
+  it('le contexte `equipage` ouvre le Talent au Test, les DR d’effet de sa Compétence et de sa Caractéristique avec lui (MDG 09 l.54, l.232, l.236)', () => {
     const porteur = Object.assign(cap(2), { activeEffects: [{ label: 'Chansons', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'commandement' }, bonus: 1 }, { characteristic: 'sociabilite', bonus: 3 }] }] });
     banc.setState({ party: [porteur as never] });
-    const jet = (cadreDuTest?: { equipage: true }) => rollBatchParticipant({ id: 'cap', teste: { skill: { id: 'commandement' } }, difficulty: 'intermediaire', base: 80, target: 80, result: null, cadreDuTest }, deFixe(30)).sl;
-    expect([jet({ equipage: true }), jet()]).toEqual([5 + 2 + 1 + 3, 5 + 1 + 3]);
+    const jet = (contexte?: 'equipage') => rollBatchParticipant({ id: 'cap', teste: { skill: { id: 'commandement' } }, difficulty: 'intermediaire', base: 80, target: 80, result: null, ...(contexte ? { contexte } : {}) }, deFixe(30)).sl;
+    expect([jet('equipage'), jet()]).toEqual([5 + 2 + 1 + 3, 5 + 1 + 3]);
   });
 
   /** Le jet au dé 1 du rôle `role` tenu par `c`, lu par la porte des jets de la partie. */

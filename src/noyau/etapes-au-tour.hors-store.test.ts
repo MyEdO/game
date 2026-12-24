@@ -71,7 +71,7 @@ const tableDEtape = (id: string, ops: readonly unknown[], consequence?: object) 
 
 poserLeBancDeLExpedition({
   'profils-de-voyage.json': Object.entries({ [AU_TIRAGE]: [MAL], [AU_CHOIX]: [MAL, CALME], [AU_DETOUR]: [DETOUR], [AUX_VIVRES]: [VIVRES] }).map(([id, tablesDEtape]) => ({
-    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, modificateurs: [], tablesDEtape,
+    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, kmParEtape: 50, modificateurs: [], tablesDEtape,
   })),
   'tables.json': [
     tableDEtape(MAL, [{ op: 'tirageCommun', table: { id: MAUX } }]),
@@ -217,7 +217,11 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
 
   it.each(PORTEURS)('%s : la rangée qui ajoute une Étape allonge son trajet d’autant, et sa branche `pourSoi` touche chacun de ses voyageurs (Lustria 83 l.114-127)', (porteur) => {
     const { o, c } = enMarche(porteur, AU_DETOUR);
+    const relevees = espionnerLesEtapes(o);
     ecranDuTour(o);
+    const fins = indexDes(relevees, 'etapeFinDEtape');
+    expect(fins, 'le tour finit pile au seuil de l’Étape suivante : aucune fin d’Étape ne se rejoue').toEqual([...new Set(fins)]);
+    expect(o.partie.etat().pendingCascade, 'le tour rend la main').toBeNull();
     const { etapes, etapesOuvertes, heures, depart, arrivee } = trajetDe(o, c)!;
     expect(etapesOuvertes, 'prémisse : une Étape ouverte').toBeGreaterThan(0);
     expect({ etapes, heures, minutes: arrivee - depart }, 'deux Étapes d’une demi-heure, et une de plus par Étape ouverte')

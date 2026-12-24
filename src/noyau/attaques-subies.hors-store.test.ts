@@ -3,13 +3,13 @@
  * nul, ouvre son dé `nombre` à la porte (`nombreDAttaquesSubies`) ; le dé tombé, la Défense du héros s'ouvre par la
  * chaîne d'une attaque d'ennemi (`doAttack` → `maybeOpenDefense`) et se ferme par `jetValider('defense')` ; refusée, le coup
  * se résout par `resolveAttack`.
- * MDG 15 l.163-164, l.177-178 ; `.claude/rules/moteur-et-flux.md:13`.
+ * MDG 15 l.145, l.149 ; `.claude/rules/moteur-et-flux.md:13`.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueDeCibleInconsciente, horsBataille } from './coupHorsBataille.testkit';
 import { avanceEtapeCascade, draineCascade, jouerLaMaladresse, poseLeMaximum, poseSurDeNonTombe, tirerLesLocalisations } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { battleRng, seedBattleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { applyEffects, rendreALEquipage } from './combatEffects';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc, type EntreesDuBanc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
@@ -654,7 +654,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
 
   it('l’assaillant qui perd son Action (`loseTurn`) : l’attaque suivante est décomptée sans être jouée', () => {
     const { banc } = serieOuverte([20, 20], 3);
-    applyOps(banc.getState().serieSubie!.assaillant, [{ op: 'loseTurn', what: 'action' }], { source: { kind: 'trait', id: 'stupide' }, auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+    applyOps(banc.getState().serieSubie!.assaillant, [{ op: 'loseTurn', what: 'action' }], { source: { kind: 'trait', id: 'stupide' }, auteurId: null, idNeuf: banc.getState().forgerUnId });
     banc.setState(touchActors(banc.getState()));
     defendre(banc, 5);
     const s = banc.getState();
@@ -671,7 +671,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   function serieSurLeBeni(des: number[], nombre: number) {
     const { banc, H } = horsBataille(testScene());
     const beni = structuredClone(garanti(banc.getState().party.find((h) => h.id === H.id), H.id, 'héros du banc'));
-    applyOps(beni, [{ op: 'attackWardFM', difficulty: 'accessible' }], { source: { kind: 'sort', id: 'benediction-de-protection' }, defaultDurationRounds: 6, auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+    applyOps(beni, [{ op: 'attackWardFM', difficulty: 'accessible' }], { source: { kind: 'sort', id: 'benediction-de-protection' }, defaultDurationRounds: 6, auteurId: null, idNeuf: banc.getState().forgerUnId });
     banc.setState({ party: banc.getState().party.map((h) => (h.id === H.id ? beni : h)) });
     applyEffects(banc.getState, banc.setState, [attaques('heros', H.id)]);
     const etape = banc.getState().pendingCascade!.participants[0];
@@ -757,7 +757,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(faitsDe(s.journal)).toContainEqual(expect.objectContaining({ genre: 'etat', id: 'sonne', valeur: 1 }));
     expect(s.journal.find((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toMatchObject({ source: { entite: { kind: 'regle', id: 'maladresse-tableau-des-oups' } } });
-    expect(s.serieSubie!.assaillant.conditions).toContainEqual({ id: 'sonne', value: 1 });
+    expect(s.serieSubie!.assaillant.conditions).toContainEqual(expect.objectContaining({ id: 'sonne', value: 1 }));
     expect(s.serieSubie).toMatchObject({ restantes: 2 });
   });
 
@@ -873,7 +873,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     (e.sorte === 'fait' && e.fait.genre === 'presence' && e.fait.cible === cible ? [[e.fait.valeur, e.fait.raison, e.nom, e.source?.libelle]] : []));
   const bandeDeLEquipage = (banc: Banc) => banc.getState().pendingCascade?.participants.find((x) => x.kind === 'maladieDeLEquipage');
 
-  it('le membre tiré au registre prend le profil de son rôle, en camp `pnj`, nommé par son rôle ; la série le frappe, le groupe intact (MDG 15 l.161 ; MDG 14 l.305-380)', () => {
+  it('le membre tiré au registre prend le profil de son rôle, en camp `pnj`, nommé par son rôle ; la série le frappe, le groupe intact (MDG 15 l.145 ; MDG 14 l.305-380)', () => {
     const { banc, H, membre } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 15 }] }, touches, 1);
     expect(membre()).toMatchObject({ creatureId: 'marin', kind: 'pnj', label: 'Timonier' });
     expect(membre().wounds.current).toBeLessThan(membre().wounds.max);
@@ -884,7 +884,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(s.journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
 
-  it('chaque personne à bord pèse une part égale du tirage, un héros comme un inscrit ; parmi les inscrits, un rôle pèse son compte (MDG 15 l.161, l.176 ; MDG 14 l.293-302)', () => {
+  it('chaque personne à bord pèse une part égale du tirage, un héros comme un inscrit ; parmi les inscrits, un rôle pèse son compte (MDG 15 l.145, l.149 ; MDG 14 l.293-302)', () => {
     const { banc } = horsBataille(testScene());
     /** Le dé du membre aux `registres`, posé tour à tour sur chacune de ses faces : combien désignent chaque cible. */
     const avant = banc.getState();
@@ -899,7 +899,8 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
         faces = de.de!.spec.sides;
         avanceEtapeCascade(banc.getState, poseSurDeNonTombe(face));
         const etape = courante(banc);
-        const k = etape.actorId ? 'heros' : `${etape.meta?.roleDuMembre}@${etape.meta?.registreDuMembre ?? ''}`;
+        const poste = etape.meta?.posteDuMembre;
+        const k = etape.actorId ? 'heros' : poste && 'roleId' in poste ? `${poste.roleId}@${poste.registre}` : '?';
         n[k] = (n[k] ?? 0) + 1;
       }
       return n;
@@ -913,7 +914,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
       .toEqual({ heros: 1, 'timonier@crew': 2, 'navigateur@recueillisSansSolde': 1 });
   });
 
-  it('à deux héros, chaque face désigne le sien, dans l’ordre du groupe (MDG 15 l.161)', () => {
+  it('à deux héros, chaque face désigne le sien, dans l’ordre du groupe (MDG 15 l.145)', () => {
     const { banc, H } = horsBataille(testScene());
     const party = [H, { ...structuredClone(H), id: 'second' }];
     const designes = [1, 2].map((face) => {
@@ -925,7 +926,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(designes).toEqual([H.id, 'second']);
   });
 
-  it.each<[string, Partial<CampaignVessel> | null]>([['sans inscrit', {}], ['sans navire', null]])('%s, le seul héros à bord est désigné sans dé (MDG 15 l.161)', (_, registres) => {
+  it.each<[string, Partial<CampaignVessel> | null]>([['sans inscrit', {}], ['sans navire', null]])('%s, le seul héros à bord est désigné sans dé (MDG 15 l.145)', (_, registres) => {
     const { banc, H } = horsBataille(testScene());
     banc.setState({ vessel: registres && { vehicleId: 'cogue', jauges: moralDeTest(), ...registres, uid: 'navire-1' } });
     applyEffects(banc.getState, banc.setState, [auHasard(op)]);
@@ -965,7 +966,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const cat = banc.getState().catalogue;
     const poste = { roleId: 'navigateur', registre: 'crew' } as const;
     const membre = membreDuBord(poste, 'membre-du-banc', cat);
-    applyOps(membre, [{ op: 'wounds', amount: membre.wounds.max, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: banc.getState().forgerUnId, rng: battleRng() });
+    applyOps(membre, [{ op: 'wounds', amount: membre.wounds.max, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: banc.getState().forgerUnId });
     applyZeroWounds(membre, null, [], cat);
     poserLEtat(membre, COND.inconscient, 1, cat, { auteur: null });
     membre.criticalWounds = limiteDeCritiques(membre, cat) + 1;
@@ -979,7 +980,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(membre.dead).toBe(true);
   });
 
-  it('un recueilli sans solde tiré meurt : l’effectif perd un membre, son rôle aux recueillis aussi (LDB 18 l.34 ; MDG 15 l.258)', () => {
+  it('un recueilli sans solde tiré meurt : l’effectif perd un membre, son rôle aux recueillis aussi (LDB 18 l.34 ; MDG 15 l.257)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 2 }], recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }] },
       [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ regles: { 'combat-mort-subite': 'off' } }) });
     expect(membre()).toMatchObject({ label: 'Navigateur' });
@@ -988,15 +989,15 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(banc.getState().vessel).toMatchObject({ crew: [{ roleId: 'timonier', count: 2 }], recueillisSansSolde: [] });
   });
 
-  it('rats géants : la touche qui blesse expose le membre, l’équipage revenu ouvre sa bande de Contraction (MDG 15 l.164 ; LDB 20 l.25)', () => {
+  it('rats géants : la touche qui blesse expose le membre, l’équipage revenu ouvre sa bande de Contraction (MDG 15 l.145 ; LDB 20 l.25)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 15 }] }, touches, 1, ratsGeants);
-    expect(membre().diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur' }]);
+    expect(membre().diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', transmetteur: { groupes: ['maladie'], traits: ['arme', 'maladie'] } }]);
     const bande = bandeDeLEquipage(banc);
-    expect(bande?.meta).toEqual({ disease: 'fievre-du-rongeur' });
+    expect(bande?.meta).toEqual(membre().diseaseExposure![0]);
     expect(bande?.participants?.map((p) => p.id)).toEqual([WORLD_STEP_OWNER]);
   });
 
-  it('rats : la touche qui blesse n’expose à aucune maladie, aucune bande (MDG 15 l.178)', () => {
+  it('rats : la touche qui blesse n’expose à aucune maladie, aucune bande (MDG 15 l.149)', () => {
     const { banc } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 15 }] }, touches, 1);
     expect(bandeDeLEquipage(banc)).toBeUndefined();
   });

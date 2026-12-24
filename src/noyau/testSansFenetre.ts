@@ -4,15 +4,27 @@ import type { TestDesigne } from '../engine/skills';
 import type { EntreeDuJournal, IssueSansFenetre } from '../engine/journal';
 import type { RNG } from '../engine/dice';
 import { getTestPolicy, type TestPolicy } from '../engine/testPolicy';
-import { resolveOpposed, rollTest, type CeQueTeste, type JetDeTest, type OpposedResult, type TestResult } from '../engine/tests';
-import { catalogueDu } from '../engine/catalogueDu';
+import {
+  jeterLeTest,
+  resolveOpposed,
+  rollTest,
+  type CeQueTeste,
+  type Cible,
+  type JetDeTest,
+  type OpposedResult,
+  type TestResult,
+  type Verdict,
+} from '../engine/tests';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { issueDeTest } from '../engine/issueDeTest';
 import { battleRng } from './battleRng';
+import { catalogueDu } from '../engine/catalogueDu';
 import { refusePorte, surfaceOf } from './rollSeam';
 import { jouerLIssueDuTest } from './triggeredEffects';
 
 /** L'issue des Tests que le jeu de `get` résout sans fenêtre (`jouerLIssueDuTest`). */
 export const issueSansFenetre = (get: Get): IssueSansFenetre => (porteur, teste, jet) =>
-  jouerLIssueDuTest(get, porteur, { reussi: jet.success, sl: jet.sl, jet: { porteur: porteur.id, teste }, rng: battleRng() });
+  jouerLIssueDuTest(get, porteur, { reussi: jet.success, sl: jet.sl, jet: { porteur: porteur.id, teste } });
 
 /**
  * PORTE DE REPLI SANS-PILOTE (#918 phase 2a), jumelle d'`openRoll` : quand AUCUN siège humain ne tient l'acteur, il n'y a
@@ -50,9 +62,15 @@ export function reagirSansFenetre(
   const opposition = resolveOpposed(aT, jet);
   const entrees = denouer(jet, opposition);
   if (opposition.winner === 'egalite') return entrees;
-  return [...entrees, ...jouerLIssueDuTest(get, defenseur.id, { reussi: opposition.winner === 'defenseur', sl: jet.sl, jet: porte, rng, set })];
+  return [...entrees, ...jouerLIssueDuTest(get, defenseur.id, { reussi: opposition.winner === 'defenseur', sl: jet.sl, jet: porte, set })];
 }
 
 /** Le jet d'un Test sans porteur, l'entrave ou l'objet qui veille : personne n'en joue l'issue. */
 export const jetSansPorteur = (get: Get, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG): TestResult =>
   rollTest({ porteur: null, teste }, value, difficulty, rng, 0, undefined, catalogueDu(get()));
+
+/** Le Test SECRET (`FlowTest.secret`), que la règle tire à l'insu des joueurs, son jeteur piloté ou non : aucune surface, aucune
+ *  influence, aucun événement de Test, et l'appelant n'apprend que s'il est réussi au DR `requis`. LDB 23 l.118 ; CRB 048 l.90 */
+export function tirerEnSecret(jet: JetDeTest, cible: Cible, requis: number, cat: Catalogue): Verdict {
+  return issueDeTest(jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), { requis }, cat).reussi;
+}

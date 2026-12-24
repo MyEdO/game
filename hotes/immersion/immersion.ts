@@ -71,7 +71,7 @@ import { champDuSol } from './champDuSol';
 import { matiereDuSol, type TerrainPeint } from './matiereDuSol';
 import { solDeLaVille } from './sol';
 import { respiration } from './respiration';
-import { installerLesHabitants, type ServiceDeVisite } from './habitants';
+import { installerLesHabitants, type PresenceAuPoste, type ServiceDeVisite } from './habitants';
 import { maillageDesTouffes, touffesAuPiedDesMurs } from './herbes';
 import { poseDUneCoque, posesDesVehicules } from './vehicules';
 import { armerLesBarques, suivreLesBarques } from './passeurs';
@@ -89,7 +89,7 @@ export { respiration } from './respiration';
 export type { VueDeLOeil } from './oeil';
 export type { AdresseDeVille } from './adresses';
 export type { Panorama } from './panorama';
-export type { ServiceDeVisite } from './habitants';
+export type { PresenceAuPoste, ServiceDeVisite } from './habitants';
 export type { InstantDuCiel } from './atmosphere';
 export { fxDuLieu, MINUTES_PER_DAY, type Catalogue, type MeteoDuLieu } from '../../src/noyau/index';
 
@@ -162,6 +162,7 @@ interface Ville {
   signal: AbortSignal;
   climat: () => InstantDuCiel;
   service?: ServiceDeVisite;
+  auPoste?: PresenceAuPoste;
 }
 
 /** Le fichier `adresse` du relevé, s'il est servi. */
@@ -686,7 +687,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
         return !espace.regard({ ...enVille(de), h: cote(de) }, { ...enVille(vers), cotes: [cote(vers)] }).blocked;
       }
       void installerLesHabitants(racine, camera, foule, ville.base, vie.signal, {
-        cat, origine, adresses, minute: () => ville.climat().minute, service: ville.service,
+        cat, origine, adresses, minute: () => ville.climat().minute, service: ville.service, auPoste: ville.auPoste,
         libre: (x, z) => horsDuVisiteur(x, z) && libreEnMetres(x, z), arriveeLibre, seuils,
         stationnement: (x, z) => {
           const point = { x, y: z };

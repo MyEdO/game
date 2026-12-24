@@ -22,8 +22,8 @@ import { avecLaPosition } from './compagnies';
 import { MAIN_RENDUE, applyLeafOps } from './combatEffects';
 import { draineCascade, poseSansEffet } from './cascade.testkit';
 import { clore, pratiquer } from './interlude.testkit';
+import { nourri } from '../engine/privation.testkit';
 import { jouerLaRangee } from './rangeesDeTable';
-import { battleRng } from './battleRng';
 import { possesses } from '../engine/skills';
 import { castPenaltyMod, prayerTalentMissing } from '../engine/magic';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
@@ -88,7 +88,7 @@ const heros = (id: string, sur: Partial<Combatant> = {}): Combatant => ({ ...com
 
 /** Le banc des héros `party` au lieu fait de `services`. */
 function monter(services: PlaceService[], party: Combatant[] = [heros('a')]): Banc {
-  const banc = ouvrirLeBanc({ catalogue: CAT, graine: 11, desFixes: true, etat: { party } });
+  const banc = ouvrirLeBanc({ catalogue: CAT, graine: 11, desFixes: true, etat: { party: party.map(nourri) } });
   banc.setState((s) => ({ worldMap: { id: 'w', label: 'W', routes: [], places: [lieu(services)] }, ...avecLaPosition(s, { lieu: ICI }) }));
   return banc;
 }
@@ -206,7 +206,7 @@ describe('la porte de sauvegarde (Lustria 86 l.82, l.90)', () => {
     const lue = (save: Lue) => lireSave(JSON.stringify(save), null, catalogueDu(banc.getState()));
     const aller = sauvee();
     const relue = lue(aller) as unknown as Lue;
-    const effets = (s: Lue) => s.data.party[0].activeEffects?.map((e) => [e.competenceDeBase, e.sortOuvert, e.retraitParDetermination]);
+    const effets = (s: Lue) => s.data.party[0].activeEffects?.filter((e) => !e.vivresAssures).map((e) => [e.passive, e.sortOuvert, e.retraitParDetermination]);
     const fautes = [
       (s: Lue) => { delete s.data.worldMap.places[0].services[0].benediction; },
       (s: Lue) => { delete s.data.worldMap.places[0].services[0].dieu; },
@@ -220,7 +220,7 @@ describe('la porte de sauvegarde (Lustria 86 l.82, l.90)', () => {
     });
     expect([relue.data.worldMap.places[0].services.map((sv) => [sv.benediction?.id, sv.dieu?.id]), effets(relue), fautes])
       .toEqual([[[BENI, DIEU], [undefined, undefined]], effets(aller), Array(5).fill('sceneInvalide')]);
-    expect(effets(aller)).toEqual([['priere', undefined, undefined], [undefined, { spell: BENI, mod: 20, dieu: DIEU }, undefined], [undefined, undefined, 'extenue']]);
+    expect(effets(aller)).toEqual([[[{ op: 'competenceDeBase', skill: { id: 'priere' }, pourLaProchaineAventure: 'pendant' }], undefined, undefined], [undefined, { spell: BENI, mod: 20, dieu: DIEU }, undefined], [undefined, undefined, 'extenue']]);
   });
 });
 
@@ -244,7 +244,7 @@ describe('le report « pendant la prochaine aventure » (Lustria 86 l.82 ; LDB 2
     const fuites = ops.flatMap((op) => {
       const banc = ouvrir(monter([]));
       const avant = JSON.stringify(h(banc));
-      const rendu = applyLeafOps(banc.getState, banc.setState, h(banc), { type: 'ops', ops: [op] }, { idNeuf: banc.getState().forgerUnId, rng: battleRng(), auteurId: null, label: 'Fixture' });
+      const rendu = applyLeafOps(banc.getState, banc.setState, h(banc), { type: 'ops', ops: [op] }, { idNeuf: banc.getState().forgerUnId, auteurId: null, label: 'Fixture' });
       const lots = banc.getState().interlude!.perHero.a.closeOps ?? [];
       return JSON.stringify(h(banc)) === avant && rendu !== MAIN_RENDUE && lots.length === 1 && JSON.stringify(lots[0].ops) === JSON.stringify([op]) ? [] : [op];
     });
@@ -256,7 +256,7 @@ describe('le report « pendant la prochaine aventure » (Lustria 86 l.82 ; LDB 2
     const ops = opsDeLaBase('jusquALaFin');
     const reportees = ops.filter((op) => {
       const banc = ouvrir(monter([]));
-      applyLeafOps(banc.getState, banc.setState, h(banc), { type: 'ops', ops: [op] }, { idNeuf: banc.getState().forgerUnId, rng: battleRng(), auteurId: null, label: 'Fixture' });
+      applyLeafOps(banc.getState, banc.setState, h(banc), { type: 'ops', ops: [op] }, { idNeuf: banc.getState().forgerUnId, auteurId: null, label: 'Fixture' });
       return (banc.getState().interlude!.perHero.a.closeOps ?? []).length > 0;
     });
     expect(ops.length, 'témoin : la base porte des ops « jusqu’à la fin de la prochaine aventure »').toBeGreaterThan(0);

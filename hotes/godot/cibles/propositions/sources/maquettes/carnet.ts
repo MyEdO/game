@@ -9,7 +9,9 @@
  * (`objectif/<id>`), l'objectif `chasse-au-butin`, l'Ambition `trouver-une-carte` et son étape à franchir (`ambition/<id>`,
  * `etape/<id>`), que l'état `ambition` ouvre, aux formes de `zonesDuCarnet` ; `choisir` et `choisir-groupe`, le choix
  * d'une Ambition par un héros et par le groupe (`choix/<emplacement>`), `ambition-tenue`, celle qui avance et ne se
- * change plus, `ambition-accomplie` (MyEdO/game#7315).
+ * change plus, `ambition-accomplie` (MyEdO/game#7315) ; `intrigue`, un objectif et l'intrigue
+ * que l'on mène auprès de sa cible (`intrigueEnElement`), leviers, complications et actes de la méthode livrée
+ * (`src/data/methodes-d-intrigue.json`) (MyEdO/game#7489).
  */
 import type { Ecran } from './maquette.ts';
 import { bouton, entite, ligne, puce } from './elements.ts';
@@ -75,6 +77,21 @@ const fortune = (accomplie: boolean) => entite('ambition/faire-fortune', 'Faire 
   etape('bourse-ronde', 'Posséder 10 couronnes d’or.', true), etape('fortune-faite', 'Posséder 40 couronnes d’or.', accomplie),
 ]);
 
+/** L'objectif d'une persuasion en cours, sa réponse attendue et sondée. MyEdO/game#7489 */
+const persuasion = entite('objectif/oreille-de-dame-elviel', 'L’oreille de dame Elviel', [
+  ligne('recit', 'Amener dame Elviel à soutenir l’expédition devant la cour, sans qu’elle devine qui l’y pousse.'),
+  puce('poseur', 'Poseur', 'Capitaine Aldarion'), puce('montant', 'Montant', '10 CO'), puce('etat', 'En cours', null), puce('lieu', 'Lieu', 'Le palais'),
+  entite('intrigue', 'Intrigue', [
+    puce('cible', 'Cible', 'Dame Elviel'), puce('complexite', 'Complexité', 'Modérée'), puce('adhesion', 'Adhésion', 'Sympathie'), puce('rivaux', 'Rivaux', '1'),
+    puce('reponse', 'Réponse attendue', '23 Pflugzeit 2512 CI · 14:30'), ligne('devinee', 'Dame Elviel semble bien disposée.'),
+    entite('levier/0', 'La cible cherche un ami', [puce('tactique', 'Tactique', 'Charme'), puce('dr', 'Modificateur', '+2 DR')]),
+    entite('levier/1', 'La cible cache des secrets honteux', [puce('tactique', 'Tactique', 'Intimidation'), puce('contrecoup', 'Contrecoup', '10 %')]),
+    puce('modificateur/0', 'La cible y réfléchit', '+1 DR'), puce('modificateur/1', 'La cible soupçonne l’intrigant · Helwig', '−1 DR'),
+    entite('acte/persuader', 'Persuader', [ligne('refus', 'La cible n’a pas encore donné sa réponse.')]),
+    entite('acte/observer', 'Observer la cible', []), entite('acte/se-renseigner', 'Se renseigner sur la cible', []), entite('acte/sonder', 'Sonder la cible', []),
+  ]),
+]);
+
 export default {
   etats: [{
     nom: 'carnet', gabarit: 'gestion', kit: 'carnet', tenue: { fermer: true },
@@ -108,6 +125,7 @@ export default {
     ['choisir-groupe', 'choix/groupe', [engagements[0], fortune(false), choix[1]]],
     ['ambition-tenue', 'ambition/faire-fortune', [engagements[0], fortune(false), engagements[2]]],
     ['ambition-accomplie', 'ambition/faire-fortune', [engagements[0], fortune(true), engagements[2], choix[0]]],
+    ['intrigue', 'objectif/oreille-de-dame-elviel', [persuasion, engagements[0], engagements[2]]],
   ] as const).map(([nom, pressee, affaires]) => ({
     nom, gabarit: 'gestion' as const, kit: 'carnet' as const, tenue: { fermer: true as const, pressee },
     zones: {

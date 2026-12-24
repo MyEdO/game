@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { calqueDEffets, densiteDeLEcran, PROJECTILES, TRAINEES, vignetteDuGeste, VISUELS, type Dessin } from './effets';
-import { ecarterLesNoms, MARQUES, poserLesMarques, type MarqueAPeindre } from './etats';
+import { ecarterLesNoms, MARQUES, poserLesMarques, voilerLesNomsCoupes, type MarqueAPeindre } from './etats';
 import { toileEnregistree } from './toileEnregistree.testkit';
 
 /** Les appels de peinture du dessin `d` à `ms`. */
@@ -85,6 +85,22 @@ describe('le calque d’effets', () => {
     };
     return { calque, hote, images, jouer };
   };
+
+  it('la toile n’a de pixels que le temps de ses effets', () => {
+    const { calque, jouer } = calqueALaMain(false);
+    const taille = () => [calque.toile.width, calque.toile.height];
+    expect(taille()).toEqual([0, 0]);
+    calque.poser({ dureeMs: 40, peindre: () => {} });
+    const retirer = calque.poser({ dureeMs: 40, peindre: () => {} }, true);
+    jouer(5);
+    expect(taille()).toEqual([10, 10]);
+    calque.finesse = 2;
+    expect(taille()).toEqual([20, 20]);
+    retirer();
+    jouer(1);
+    calque.finesse = 3;
+    expect(taille()).toEqual([0, 0]);
+  });
 
   it('l’âge d’un effet ne tient qu’au temps écoulé, arrêt sur image et vitesse compris, jamais au découpage des images', () => {
     /** L'âge peint au dernier instant de `instants`, un effet posé à 10 ms, figé 30 ms à 20 ms, la vitesse doublée à 50 ms. */
@@ -255,19 +271,39 @@ describe('les marques posées sur un porteur', () => {
     expect(noms()).toHaveLength(2);
   });
 
-  it('les noms de porteurs voisins ne se recouvrent pas : chaque pile passe au-dessus de celles qu’elle couperait, la plus basse et les isolées à leur place (MyEdO/game#7160)', () => {
+  it('les noms de porteurs voisins ne se recouvrent pas : chaque pile passe au-dessus de celles qu’elle couperait, la plus basse et les isolées à leur place ; ceux qui couvriraient la jauge ou le visage d’un voisin se replient (MyEdO/game#7160)', () => {
     ecran(true);
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(80);
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(14);
     const montees = (...origines: [number, number][]) => {
-      const porteurs = origines.map((origine) => ({ hote: document.createElement('div'), origine, echelle: 0.5 }));
+      const porteurs = origines.map((origine) => ({ hote: document.createElement('div'), origine, echelle: 0.5, tete: porteur.tete }));
       for (const p of porteurs) poserLesMarques(p.hote, [sonne], porteur);
       ecarterLesNoms(porteurs);
-      return porteurs.map((p) => -parseFloat(p.hote.querySelector<HTMLElement>('.marques-d-etat')!.style.marginTop) + 0);
+      return porteurs.map((p) => {
+        const noms = p.hote.querySelector<HTMLElement>('.marques-d-etat')!;
+        return noms.classList.contains('serree') ? 'repliés' : -parseFloat(noms.style.marginTop) + 0;
+      });
     };
     expect(montees([0, 0], [20, 2])).toEqual([10, 0]);
     expect(montees([0, 0], [40, 2])).toEqual([0, 0]);
-    expect(montees([0, 100], [10, 95], [20, 90], [200, 95])).toEqual([0, 4, 8, 0]);
+    expect(montees([0, 100], [10, 95], [20, 90], [200, 95])).toEqual(['repliés', 'repliés', 0, 0]);
+  });
+
+  it('les noms que le bord du champ coupe se voilent, et reviennent entiers (MyEdO/game#7160)', () => {
+    ecran(true);
+    let voir: (vues: { target: Element; intersectionRatio: number }[]) => void = () => {};
+    const guettes = new Set<Element>();
+    let racine: unknown;
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(f: typeof voir, { root }: { root: unknown }) { voir = f; racine = root; }
+      observe(e: Element) { guettes.add(e); }
+    });
+    poserLesMarques(hote, [sonne], porteur);
+    voilerLesNomsCoupes(hote);
+    const pile = hote.querySelector('.marques-d-etat')!;
+    expect([racine, [...guettes]]).toEqual([hote, [pile]]);
+    const coupee = (part: number) => { voir([{ target: pile, intersectionRatio: part }]); return pile.classList.contains('coupee'); };
+    expect([coupee(0.4), coupee(1)]).toEqual([true, false]);
   });
 });
 

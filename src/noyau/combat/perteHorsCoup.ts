@@ -1,32 +1,41 @@
 /**
  * Les crochets de Blessure d'un `OpsCtx`, que tout site qui en bâtit un à effets étale — l'orchestrateur de séquence
  * compris, qui ne connaît aucun module de domaine (patron `campAdvantageHooks`, `./advantagePool`) : la perte hors coup,
- * la Blessure critique qu'une règle impose, le Test qu'une op impose, le dé d'une pièce d'armure menacée, et la chute que
- * son porteur rattrape. CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109
+ * la Blessure critique qu'une règle impose, les Sorts hostiles qu'une op dissipe, le Test qu'une op impose, le dé d'une pièce d'armure menacée, et la chute que
+ * son porteur rattrape. LDB 18 l.17 ; CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109
  */
 import type { OpsCtx } from '../../engine/ops';
-import { loseWounds } from '../../engine/conditions';
-import { jeuDeCritique, REGIMES_DE_CRITIQUE } from '../../engine/critical';
-import { battleRng } from '../battleRng';
+import { dispellableSpellsOn, dissipateSpell } from '../../engine/dispel';
+import { spellIsOffensive } from '../../engine/polariteDesOps';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { garanti } from '../../lib/garanti';
+import { ouvrirAuSlotLibre } from '../cascade';
 import type { Get, Set } from '../flowTypes';
-import { instantaneAvantLeCoup, perdreDesBlessures, subirUneBlessureCritique } from '../combatFlow';
+import { instantaneAvantLeCoup, perdreDesBlessures, porterUneTouche, subirUneBlessureCritique } from '../combatFlow';
 import { ouvrirLUsure } from '../usureDArmure';
 import { rattraperLaChute } from '../combatEffects';
 import { crochetDeMaladie } from '../maladiesALaPorte';
-import { routeTriggeredTest } from './triggeredTest';
+import { jouerLesFinsDEffet, routeTriggeredTest } from './triggeredTest';
 
-/** Sous un régime de Critiques qui compte la perte hors coup, `perdreDesBlessures` sur le porteur tel qu'avant elle ;
- *  sinon la perte seule. CRB 038 l.9 */
-export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'onPerteHorsCoup' | 'onBlessureCritique' | 'onTestImpose' | 'onPieceMenacee' | 'onChute' | 'onTempsDeMaladie'>> {
+/** La perte hors coup est `perdreDesBlessures` sur le porteur tel qu'avant elle ; celle d'une touche, `porterUneTouche` ;
+ *  la séquence qu'elle ouvre hors combat et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`). LDB 18 l.17 ; CRB 038 l.9 ; AA 07 l.36 */
+export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'onPerteHorsCoup' | 'onBlessureCritique' | 'onDissiperLesMalefices' | 'onTestImpose' | 'onPieceMenacee' | 'onChute' | 'onTempsDeMaladie'>> {
   return {
-    onPerteHorsCoup: (cible, perte, sortie) => {
+    onPerteHorsCoup: (cible, perte, sortie) => ouvrirAuSlotLibre(get, set, () => (perte.touche
+      ? porterUneTouche(get, set, cible, perte, perte.touche, sortie)
+      : perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible)))),
+    onBlessureCritique: (cible, blessure, sortie, sort) => subirUneBlessureCritique(get, set, cible, blessure, sortie, sort),
+    onDissiperLesMalefices: (cible, sortie) => {
       const cat = get().catalogue;
-      return REGIMES_DE_CRITIQUE[jeuDeCritique(false, cat)].perteHorsCoup
-        ? perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible))
-        : loseWounds(cible, perte.blessures, perte.auteur, sortie, perte.mitigation, cat, undefined, perte.source);
+      const hostiles = dispellableSpellsOn([cible]).filter(({ spellId }) => {
+        const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort dissipé');
+        return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && spellIsOffensive(sort, cat); // RM 48 l.45
+      });
+      for (const { spellId, casterId } of hostiles) {
+        for (const { porteur, echus } of dissipateSpell([cible], spellId, casterId, sortie, cat)) sortie.push(...jouerLesFinsDEffet(get, set, porteur, echus));
+      }
     },
-    onBlessureCritique: (cible, blessure, sortie) => subirUneBlessureCritique(get, set, cible, blessure, sortie),
-    onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source }),
+    onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, auteurId: null, source }),
     onPieceMenacee: (cible, fait) => ouvrirLUsure(get, set, cible, fait),
     ...crochetDeMaladie(get, set),
     onChute: (cible, metres) => rattraperLaChute(get, set, cible, metres),

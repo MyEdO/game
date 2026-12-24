@@ -1,6 +1,7 @@
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { locationLabel, type ShipRig } from '../engine/combat';
-import { shipLocationLabel } from '../engine/shipCritical';
+import { formeDeLocalisation } from '../engine/localisationDuCoup';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import type { BodyShape, HitLocation } from '../engine/types';
@@ -26,7 +27,7 @@ const tableDesLieux = (lieux: readonly HitLocation[]): TableStepDef => {
 export const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>([
   [TABLES_DE_MEMBRE.jambe, tableDesLieux(['jambeG', 'jambeD'])],
   [TABLES_DE_MEMBRE.membre, tableDesLieux(['brasG', 'brasD', 'jambeG', 'jambeD'])],
-  ...Object.entries(cat['localisation.json']?.personnage.shapes ?? {}).map(([forme, rangees]): [string, TableStepDef] => {
+  ...Object.entries(cat['localisation.json']?.shapes ?? {}).map(([forme, rangees]): [string, TableStepDef] => {
     const rows = rangees.map((r) => ({ min: r.min, max: r.max, id: r.loc, label: locationLabel(r.loc, forme as BodyShape) }));
     return [`localisation-${forme}`, {
       label: t('step.localisation'),
@@ -38,32 +39,39 @@ export const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<
 ]));
 
 const GREEMENTS: readonly ShipRig[] = ['avirons', 'voile', 'mixte'];
-const TABLE_NAVALE_PAR_DEFAUT = 'navire';
 
-/** L'id de la table de Localisation d'un bateau : sa table (`hull.locationTable`, la maritime à défaut) lue à la colonne
- *  de son gréement. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
-export const tableDeLocalisationDeNavire = (table: string | null | undefined, greement: ShipRig): string =>
-  `localisation-${table ?? TABLE_NAVALE_PAR_DEFAUT}-${greement}`;
+/** L'id tirable de la localisation d'un coup sur une coque : sa table, à la colonne de son gréement quand elle en a ;
+ *  `undefined` sans tirage, ou sans colonne à lire. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
+export function tableDeLocalisationDeNavire(table: EntreeDuDataset<'tablesDeCoque'> | undefined, greement: ShipRig | null): string | undefined {
+  if (!table?.tirage) return undefined;
+  if (table.tirage.selon === 'aucun') return `localisation-${table.id}`;
+  return greement ? `localisation-${table.id}-${greement}` : undefined;
+}
 
-/** Les Localisations de bateau, une table tirable par livre et par gréement. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
+/** Les localisations de coque, une table tirable par table et par colonne. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
 export const tablesDeLocalisationDeNavire = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
-  ([TABLE_NAVALE_PAR_DEFAUT, 'navire-fluvial'] as const).flatMap((id) => {
-    const entries = cat['localisation.json']?.[id]?.entries;
-    return entries ? GREEMENTS.map((greement): [string, TableStepDef] => {
-      const rows = entries.map((r) => ({ min: r.min, max: r.max, id: r[greement], label: shipLocationLabel(r[greement]) }));
-      return [tableDeLocalisationDeNavire(id, greement), {
+  collectionDuCatalogue('tablesDeCoque', cat).flatMap((table) => {
+    const { tirage } = table;
+    if (!tirage) return [];
+    const colonnes = tirage.selon === 'aucun'
+      ? [{ greement: null, rangees: tirage.entries }]
+      : GREEMENTS.map((greement) => ({ greement, rangees: tirage.entries.map((r) => ({ min: r.min, max: r.max, localisation: r[greement] })) }));
+    return colonnes.map(({ greement, rangees }): [string, TableStepDef] => {
+      const id = garanti(tableDeLocalisationDeNavire(table, greement), table.id, 'table de localisation de coque');
+      const rows = rangees.map(({ min, max, localisation }) => ({ min, max, id: localisation.id, label: refLabel('localisationsDeCoque', localisation, undefined, cat) }));
+      return [id, {
         label: t('step.localisation'),
         die: deDeLaTableTiree({ die: { n: 1, sides: 100 } }),
         rows,
-        lines: (die) => [garanti(findTableEntry(rows, die).label, id, 'Localisation de navire')],
+        lines: (die) => [findTableEntry(rows, die).label],
       }];
-    }) : [];
+    });
   }),
 ));
 
-/** La table de Localisation de la forme `forme`, celle de l'humanoïde à défaut, comme `hitLocationByShape`. LDB 76 l.25 */
+/** La table de Localisation d'un corps de forme `forme` (`formeDeLocalisation`). LDB 76 l.25 */
 export const tableDeLocalisation = (forme: BodyShape, cat: Catalogue): string =>
-  `localisation-${cat['localisation.json']?.personnage.shapes[forme] ? forme : 'humanoide'}`;
+  `localisation-${formeDeLocalisation(forme, cat)}`;
 
 /** La Localisation de la rangée tirée `id`. */
 export const localisationTiree = (id: string | undefined): HitLocation =>

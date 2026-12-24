@@ -2001,7 +2001,7 @@ export function eraseAt(scene: Scene, p: Pt, z = 0, point: Pt = p, cat: Catalogu
 
 /** Les champs SCALAIRES EFFAÇABLES de la scène : une valeur sans invariant propre, posée telle quelle, et
  *  facultative au schéma. `label`, requis, n'en est pas : il se pose par `setSceneLabel`. */
-export type ScalairesDeScene = Partial<Pick<Scene, 'desc' | 'ambiance' | 'weather' | 'visibilite' | 'couvre' | 'groups' | 'metresPerTile' | 'deplacement' | 'ambientLight' | 'environment'>>;
+export type ScalairesDeScene = Partial<Pick<Scene, 'desc' | 'ambiance' | 'weather' | 'visibilite' | 'integrite' | 'couvre' | 'groups' | 'metresPerTile' | 'deplacement' | 'ambientLight' | 'environment'>>;
 
 /** Pose le nom de la scène, champ requis du schéma. */
 export function setSceneLabel(scene: Scene, label: string): Scene {

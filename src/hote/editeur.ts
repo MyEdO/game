@@ -213,7 +213,9 @@ import {
   type OutilDuPlanDuLieu,
   type PlanDeLaCarte,
   idsDuBatiment,
+  integritesDeLieu,
   type SorteDeDocument,
+  procedureDeLaVoie,
 } from '../noyau/index';
 import { pluriel, t, type MsgKey } from '../i18n';
 import { libelleDuStatut } from '../noyau/index';
@@ -476,7 +478,8 @@ export interface ZonesDeLEditeur {
    * (`groupesDuLieu`), son ambiance (`AMBIANCES`), son échelle en mètres par case à la réglette (au moins 1), sa
    * lumière ambiante en liste, automatique ou l'une de `lightLevels`, son nord à la réglette au pas de 15° ou vers le
    * haut du plan, son environnement (`ENVIRONNEMENTS`), son temps (`weather.json › conditions`) et sa visibilité
-   * (`sea-weather.json › visibilites`) en liste, chacun non spécifié ou l'un des siens, sa musique d'ambiance et de
+   * (`sea-weather.json › visibilites`) en liste, chacun non spécifié ou l'un des siens, son Intégrité en liste, sans ou
+   * l'un des paliers des règles qui en ont (`regles.json › integrite`), sa musique d'ambiance et de
    * combat en liste, chacune automatique, silence ou l'une du catalogue
    * (`allMusicDefs`), le formulaire tiré du schéma de son porteur singulier (`{ sorte: 'scene', id }`), son message de
    * départ (`startMessage`), son texte en `saisieMultiligne`, vidé le retirant avec sa provenance, puis son état
@@ -562,8 +565,9 @@ export interface ZonesDeLEditeur {
    * porte ou si sa fiche ouvre une liste de sorts sans imprimer les siens, ses sorts choisis (`combat.spells`) ; son
    * profil personnalisé (`statblock`), champ par champ ; puis sa contrepartie d'amateur des arts (`amateur`), son
    * marchand (`merchant`), son jeu de taverne (`tavernGame`), sa veille des malades (`veilleLesMalades`), son
-   * importance (`important`), son apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par emplacement de palette, son
-   * animation (`anim`) et, d'une coque, son véhicule (`vehicule`), ses Améliorations (`upgrades`) et ses postes (`postes`),
+   * importance (`important`), son apparence (`appearance`), sans tenue pour un PNJ de carrière, ses couleurs par
+   * emplacement de palette, son animation (`anim`) et, d'une coque, son véhicule (`vehicule`), ses Améliorations
+   * (`upgrades`) et ses postes (`postes`), et, d'un membre d'équipage, sa station (`station`),
    * au contexte de sa fiche (`choixDuChamp`) : un preset, chacun de ceux que le narratif déclare, par son nom (toute référence narrative
    * offre les entrées du registre qu'elle désigne, `entreesNarratives`) ; un dialogue, chacun de ceux que sa scène
    * déclare (`dialoguesDeLaScene`) ; un poste neuf ou la pièce d'un poste, chaque engin de siège (`siegeEngines`), un
@@ -1321,7 +1325,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
     const talents = p.talentsDeCarriere?.[id] ?? [];
     const competences = p.competencesDeCarriere?.[id] ?? [];
     const slots = skillSlots(levels, niveau, cat);
-    const { designations } = designationsDeCarriere(id, niveau, competences, cat);
+    const { designations } = designationsDeCarriere(levels, niveau, competences, cat);
     const sans = <T>(table: Readonly<Record<string, T>> | undefined, cle: string) => Object.fromEntries(Object.entries(table ?? {}).filter(([c]) => c !== cle));
     return [
       choix(cle, t(id === actuelle?.id ? 'ecran.editeur.carriere.actuelle' : 'ecran.editeur.carriere', { carriere: entreeDe('careers', id, cat)!.label }), [
@@ -2155,6 +2159,14 @@ const PAS_DE_GRILLE: Pas = { pas: 1, unite: '', min: 5, max: Infinity };
 const PAS_D_ECHELLE: Pas = { pas: 1, unite: ' m', min: 1, max: Infinity };
 const PAS_DU_NORD: Pas = { pas: 15, unite: '°', min: 0, max: 345 };
 
+/** Le plafond de la scène `scene`, si elle dit son Intégrité : déjà tombé ou non. LSS 38 l.102-104 */
+const effondrementDeLaScene = ({ integrite }: Scene): Bouton[] => {
+  if (!integrite) return [];
+  const { effondre, ...debout } = integrite;
+  const sur: PatchDeScene = { scalaires: { integrite: effondre ? debout : { ...debout, effondre: true } } };
+  return [boutonDEdition('scene/effondre', t('ecran.editeur.scene.effondre'), { geste: 'scene', patch: sur }, !!effondre)];
+};
+
 /** Les pistes de la musique de la scène `scene`, chacune en liste : automatique, le silence ou chaque piste du
  *  registre (`allMusicDefs`), la courante pressée. */
 const musiqueDeLaScene = (scene: Scene): Choix[] => (['ambient', 'combat'] as const).map((piste) => {
@@ -2193,7 +2205,7 @@ function ancresDeBataille(s: SessionDEdition): (Choix | Ligne | Bouton)[] {
 
 /** L'inspecteur de la scène éditée de la session `s`, sans sélection : le formulaire qui la nomme, celui qui la décrit ;
  *  sa grille, largeur et hauteur à la réglette ; les entrées de fiche qu'elle couvre ; les groupes du lieu
- *  (`groupesDuLieu`) ; son ambiance, son échelle, son déplacement (par cases ou libre), sa lumière ambiante, son nord, son environnement, son temps et sa visibilité ; sa
+ *  (`groupesDuLieu`) ; son ambiance, son échelle, son déplacement (par cases ou libre), sa lumière ambiante, son nord, son environnement, son temps, sa visibilité et son Intégrité ; sa
  *  musique ; le formulaire tiré du schéma de son porteur singulier (`formulaireDe`), son message de départ et ses emprises ; de
  *  chacune de ses emprises, le formulaire qui change son identifiant (`identifiantsDesElements`) et le bouton qui la retire ; de
  *  chacun de ses bâtiments, de ses quais, de ses pontons et de ses tracés du terrain, celui qui change son identifiant ; la matière de chaque partie de son relief ; sa toiture par
@@ -2242,6 +2254,11 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
       boutonDEdition('scene/visibilite/aucune', nonDit, scalaire({ visibilite: null }), scene.visibilite === undefined),
       ...choixDeLaFeuilleDId({ type: 'visibilite' }, s.catalogue).map((v) => boutonDEdition(`scene/visibilite/${v.id}`, v.label, scalaire({ visibilite: { id: v.id } }), scene.visibilite?.id === v.id)),
     ], 'liste'),
+    choix('scene/integrite', t('ecran.editeur.scene.integrite'), [
+      boutonDEdition('scene/integrite/aucune', nonDit, scalaire({ integrite: null }), scene.integrite === undefined),
+      ...integritesDeLieu(s.catalogue, scene.integrite).map(({ integrite, palier, tenu }) => boutonDEdition(`scene/integrite/${integrite.regle.id}/${palier.id}`, palier.label, scalaire({ integrite }), tenu)),
+    ], 'liste'),
+    ...effondrementDeLaScene(scene),
     ...musiqueDeLaScene(scene),
     ...formulaireDuPorteur(s, { sorte: 'scene', id: scene.id }, scene, branches),
     ...(scene.emprises ?? []).flatMap(({ id }) => [
@@ -2655,7 +2672,7 @@ export function reperesDuPlan(s: SessionDEdition) {
   const carte = s.document === 'carte' && projetEdite(s).worldMap;
   if (!carte) return {};
   const { places, routes, label, id } = carte;
-  return { titre: label || id, routes, taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
+  return { titre: label || id, routes: routes.map((r) => ({ ...r, mer: procedureDeLaVoie(r.voie?.id) === 'mer' })), taille: `${places.length} lieu${places.length > 1 ? 'x' : ''} · ${routes.length} route${routes.length > 1 ? 's' : ''}` };
 }
 
 /** Les zones natives du placement ; le projet y ajoute le titre, la sortie et l'inspecteur du pion choisi. */

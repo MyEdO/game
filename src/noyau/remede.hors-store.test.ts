@@ -13,6 +13,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { TIME_COST } from '../engine/timeCost';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { fenetreDuSoin } from './soin';
@@ -52,7 +53,7 @@ describe.each(['4e', '5e'] as const)('le remède administré, cœur %s', (coeur)
   const porte = (id: string, uid: string): ItemInstance => ({ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, cat), id, 'objet'), uid });
   const heros = (id: string, reste: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, kind: 'heros', wounds: blessuresDeBase(12), pos: { x: 1, y: 1 }, ...reste });
   const medecin = (...items: ItemInstance[]) => heros('doc', { items, skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 30 }] as Combatant['skills'] });
-  const empoisonne = (reste: Partial<Combatant> = {}, difficulte?: 'difficile') => heros('al', { pos: { x: 2, y: 1 }, conditions: [{ id: 'empoisonne', value: 2, ...(difficulte ? { difficulte } : {}) }], ...reste });
+  const empoisonne = (reste: Partial<Combatant> = {}, difficulte?: 'difficile') => heros('al', { pos: { x: 2, y: 1 }, conditions: [{ id: 'empoisonne', value: 2, ...(difficulte ? { pionsLies: [{ rang: 1, difficulte }] } : {}) }], ...reste });
   /** Un combat où `doc` a la main, un adversaire au loin tenant la rencontre ouverte. */
   const combat = (...allies: Combatant[]) => {
     const combatants = [...allies, heros('gob', { kind: 'ennemi', pos: { x: 9, y: 9 } })];
@@ -130,6 +131,8 @@ describe.each(['4e', '5e'] as const)('le remède administré, cœur %s', (coeur)
       remede('k');
       const t0 = g().gameTime;
       g().jetValider('soins');
+      expect(g().gameTime, 'l’horloge suit les Rounds').toBe(t0);
+      draineCascade(g, 5, () => 96); // la Résistance à l’Empoisonné du Round, LDB 16 l.72
       expect(g().gameTime - t0).toBeCloseTo(TIME_COST.combatRound);
       remede('k');
       expect(traitement()).toEqual({ n: 2, sur: 2 });

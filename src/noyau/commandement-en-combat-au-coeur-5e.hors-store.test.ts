@@ -19,7 +19,6 @@ import { applyOps } from '../engine/ops';
 import { poserLEtat, stacks, COND } from '../engine/conditions';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { offresDeLActif } from './actionRegistry';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
@@ -53,7 +52,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
     return { H, E };
   }
   const briser = (c: Combatant, n: number): void => {
-    applyOps(vif(c), [{ op: 'condition', id: { id: COND.brise }, value: n }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: banc.getState().catalogue });
+    applyOps(vif(c), [{ op: 'condition', id: { id: COND.brise }, value: n }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
   };
   const offres = (c: Combatant, actionId: string) => {
     const s = banc.getState();
@@ -163,7 +162,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
     }
     /** Les lignes du Chef de guerre fondues au Test de Peur de `c` (Peur posée par `E`, passe de fin de Round). */
     function ligneDuChef(c: Combatant, E: Combatant): number[] {
-      applyOps(vif(c), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: E.id, indice: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: banc.getState().catalogue });
+      applyOps(vif(c), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: E.id, indice: 2 }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
       banc.setState({ battle: { ...banc.getState().battle!, round: 2 }, pendingCascade: null });
       openRoundEndCascade(banc.getState, banc.setState);
       const rangee = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'psychologieDeCombat')
@@ -172,7 +171,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       return (rangee!.mods ?? []).filter((m) => m.label === 'Chef de la fixture').map((m) => m.value);
     }
     const lier = (c: Combatant, M: Combatant): void => {
-      applyOps(vif(c), [{ op: 'teamCommander', commanderId: M.id }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: banc.getState().catalogue });
+      applyOps(vif(c), [{ op: 'teamCommander', commanderId: M.id }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
     };
 
     it('5e : l’allié encouragé résiste à la Peur par le Commandement nu du chef, l’écart nommé au Talent', () => {
@@ -195,7 +194,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       const [M2, A2] = autre.H;
       chef(M2);
       lier(A2, M2);
-      applyOps(vif(M2), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: autre.E[0].id, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: banc.getState().catalogue });
+      applyOps(vif(M2), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: autre.E[0].id, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
       expect(ligneDuChef(A2, autre.E[0]), 'sujet à la Peur').toEqual([]);
     });
 
@@ -270,6 +269,12 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       const { H: [H], E: [C] } = combat([herosDeLElan()], 1);
       Object.assign(vif(C).characteristics, { force: 70, 'capacite-de-combat': 10 });
       tourDeLIA(C, 1);
+      const [defense] = banc.getState().pendingCascade!.participants;
+      expect([defense.kind, defense.actorId, defense.result, peurs(H)], 'le tour attend le Calme du héros').toEqual(['defenseDIntimidation', H.id, null, []]);
+      banc.getState().jetLancer('cascade', defense.id);
+      banc.getState().jetValider('cascade');
+      banc.jusquA((s) => !tientLeTour(s.battle, C.id));
+      expect(tientLeTour(banc.getState().battle, C.id), 'puis la main passe').toBe(false);
       banc.abandonner();
       expect(peurs(H).map(([source]) => source)).toEqual([C.id]);
     });

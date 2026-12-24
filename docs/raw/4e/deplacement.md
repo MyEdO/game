@@ -424,6 +424,12 @@ Blessures (−BE, min 1). Réparation obligatoire avant usage. EDOC 07 l.266-268
 | Roues | « Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route. Un véhicule à deux roues se renverse, se débarrasse de son chargement et projette ses passagers au sol dans une chute d'1 mètre. » — `EDOC 07 l.343` |
 | Sièges/chargement | « L'attaque touche l'endroit où les gens sont assis ou bien là où les marchandises sont stockées, occasionnant un trou important dans le véhicule. La moitié des Dégâts de l'attaque est également infligée à un élément aléatoire du chargement ou à un passager à l'intérieur du véhicule. Une chaise ou une litière a l'un de ses brancards brisé, tombe au sol et demeure immobilisée. » — `EDOC 07 l.347` |
 
+Emplacements par véhicule : les trois à la diligence et aux chariots (roues qui se cassent), les trois aux charrettes à deux
+roues (roues qui renversent), Sièges/chargement seul à la chaise et aux litières. `EDOC 07 l.190, l.200, l.213, l.223, l.249`
+
+Le livre ne dit pas l'arrondi de « la moitié des Dégâts » (l.347) ni combien de roues portent les chariots (l.223) : deux
+valeurs maison, écrites au champ `maison` des entrées de `src/data/critiques-de-coque.json` et `src/data/tables-de-coque.json`.
+
 > « mieux vaut utiliser les règles de **L'Ennemi dans l'Ombre - Compagnon** (pour les Dégâts infligés aux véhicules) et de **Mort sur le Reik - Compagnon** (pour les Dégâts infligés aux navires). » — `AA 10 l.13-14`
 
 Navires : MDG 13 l.656.
@@ -523,7 +529,7 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
   lieu est celui que déclare une région de la lignée de la route (`Region.savoir`, « en rapport avec le lieu, comme
   Savoir (Reikland) ») : une voie par Savoir déclaré, à la même Difficulté. Le Test se jette sur une seule voie
   (LDB 12 l.195), que le groupe retient (réglage `voie`), celle du meilleur candidat présélectionnée.
-  En Lustrie, le Test est **Difficile (−10)** (Lustria 83 l.17), Difficulté que le profil porte.
+  En Lustrie, le Test est **Complexe (−10)** (Lustria 83 l.17), Difficulté que le profil porte.
 - Carte appropriée d'une région → Test **Accessible (+20)** (l.163). Joué : la Difficulté du Test du profil passe à
   Accessible quand un membre du groupe porte une carte dont le sujet est la route du trajet ou une région de sa lignée
   (Condition `hasItem` à `duTrajet`). Le sujet d'une carte est un lieu de la carte du monde, posé à la naissance de
@@ -564,7 +570,7 @@ Jet au début de chaque Étape (d100) :
 Ajustements : régions plus au nord → +10 à +30 ; plus au sud → −10 à −30. EDOC 08 l.62.
 
 Au-delà de 100 (le +40 de « Très mauvais temps », EDOC 08 l.230) : le tableau s'arrête à 00 et le texte ne dit pas
-la lecture d'un résultat plus haut. **Déduction** des tables à dernière bande ouverte (LDB 40 l.89 ; MDG 15 l.235) :
+la lecture d'un résultat plus haut. **Déduction** des tables à dernière bande ouverte (LDB 40 l.89 ; MDG 15 l.175) :
 la dernière rangée de chaque saison s'ouvre en haut (`max: null` dans `weather.json`, lue par `tableOuverte`), un
 résultat au-delà de 100 donne la météo la plus rude de la saison.
 
@@ -588,10 +594,8 @@ résultat au-delà de 100 donne la météo la plus rude de la saison.
 > (`attackEnv`, `src/noyau/combatFlow.ts`). « Tests physiques » = liste MAISON éditable
 > (`weather.json` `physicalTestChars` : CC/CT/F/E/Ag/Dex). **Différé (STOP-and-report, seams identifiés) :**
 > (a) mod « Tests physiques » sur les Tests d'ACTIVITÉ non-combat (les rangées BATCH d'Activité n'exposent
-> pas de breakdown de mods — surface UI à créer) ; (b) Tests de Résistance Neige/Blizzard « ou Exténué »
-> au démarrage du jour (données posées, `weatherResistanceTest` ; reste un applier de cascade batch) ;
-> (c) éclairs → montures Nerveux (couture `fireTriggers(onStartled, 'noise')` existante, mais la CADENCE
-> d'un éclair est RAW-indéfinie et il n'y a pas de contexte de combat pendant la marche) ; (d) plafond de
+> pas de breakdown de mods — surface UI à créer) ; (b) éclairs → montures Nerveux (couture `fireTriggers(onStartled, 'noise')` existante, mais la CADENCE
+> d'un éclair est RAW-indéfinie et il n'y a pas de contexte de combat pendant la marche) ; (c) plafond de
 > visibilité en mètres sur la portée du tir (donnée `visibiliteM` posée ; le cap sur `porteeDeTir`
 > attend la résolution de l'échelle tuile↔mètre). Le Blizzard/la Pluie diluvienne (visibilité ≈ 0) sont
 > déjà neutralisés côté tir par `rangedUseless` / le −20.
@@ -883,7 +887,7 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 | `src/engine/travel.ts` | Vitesse de groupe (`partyWalkSpeed`), `travelSpeed` (dont allures EDOC en selle / attelage forcé), `travelPlanCalc`, `transportCost`, `forcedMarchTest`/`applyForcedMarch`, `applyTravelFatigue`. Transports payants lus depuis `src/data/vehicles.json`. |
 | `src/engine/mountTravel.ts` | Montures en voyage (EDOC 4, règle optionnelle `voyage-allures`) : profils/allures en donnée (`src/data/montures.json`), vitesse M × 1,5/2,5/3 km/h (l.140), endurance des allures 12 h / BE / ½ BE (l.142-144), heures de sur-endurance comptées sur le jour (`heuresDeSurEndurance`, l.146) et séquelles d'un Incident de monte (`ligneDeLaSequelle`, `lameLedCapKmh`, l.157-174). |
 | `src/noyau/journeeEnSelle.ts` | La journée en selle au-delà de l'endurance, en étapes (`rythmeEnSelle*`) : par heure de trop, un État Exténué de la bête et son Test de Résistance (l.146) ; échec → second Exténué et tirage des Incidents de monte (l.148-174), Test de Chevaucher du cavalier ou chute ; plus d'États Exténué que le BE → effondrement et dernier Test sans modificateur (l.146). |
-| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), météo (`weatherRanges`), `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions` ; l'équipement qui protège d'une température, EDOC 08 l.90, sur `weather.json › temperatures[].equipement`, lu par la fabrique du Test d'Exposition `exposureWaveBand` sur la route d'Étape) : `WeatherCondition`, `weatherAttackLine`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, `weatherResistanceTest`, `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
+| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), météo (`weatherRanges`), `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions` ; l'équipement qui protège d'une température, EDOC 08 l.90, sur `weather.json › temperatures[].equipement`, lu par la fabrique du Test d'Exposition `exposureWaveBand` sur la route d'Étape) : `WeatherCondition`, `weatherAttackLine`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, l'épreuve de traversée (`WeatherCondition.epreuve`, un Flow que joue l'étape `etapeEpreuve`), `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
 | `src/engine/weatherTestMod.ts` | Canal unique des Tests physiques sous la météo (`weatherTestMods`, EDOC 8 l.82) ; le calcul brut y est privé (#2724). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.337-343) : consommation/jour, Test Résistance, malus, Brouet. |
 | `src/engine/encumbrance.ts` | `effectiveMovement(c)` (M après pénalités Enc), `encumbrancePenalties()` (tiers + travelFatigue). |
@@ -1339,17 +1343,17 @@ Pour un voyage de plusieurs semaines : on calcule la vitesse moyenne (modifiée 
 
 ## Humeur de Manann et événements en mer (MDG)
 
-**Source :** MDG 15 l.81-263
+**Source :** MDG 15 l.81-262
 
 Chaque jour en mer, on tient un **total cumulé d'Humeur de Manann** (chaque modificateur une seule fois, sacrifices non cumulatifs) qui modifie les jets sur le **Tableau des événements de bord** (1d10 jours d'intervalle). `MDG 15 l.83-89` Règle maison : de plusieurs sacrifices, seul le meilleur effet obtenu compte (`groupe` et `maison` de `jauges.json`), `MDG 15 l.85` ne disant pas lequel.
 
 **Effet sur l'Humeur** (extrait) : vaincre des suivants de Stromfels +3d10 ; grand sacrifice à Manann +5+2d10 ; coiffe de naissance +2d10 ; prêtre de Manann sans Péché +5+1d10 ; prières à chaque quart +5 à +1d10 ; Mannslieb pleine +1d10 ; chat du navire heureux +1d10 ; ciel rouge –5 ; chapeau perdu par-dessus bord –5 ; voyage commencé un Festag –1d10 ; cargaison de bananes –1d10 ; invoquer d'autres dieux que Manann –(5+1d10) ; insulter la mer –2d10 ; tuer un albatros –(5+2d10) ; invoquer les Puissances de la Ruine/Stromfels –5d10. `MDG 15 l.99-124`
 
-**Événements de bord** (d100 modifié par l'Humeur, extrait) : ≤–65 Triton ; –60/–64 Maelstrom ; –50/–53 Ouragan (Test d'équipage **Affaler les voiles Difficile (–20)** sinon 3 Critiques au Gréement) ; –35/–39 Bateau endommagé (Critique aléatoire) ; –6/–10 Infestation de rats (Test étendu Extermination Intermédiaire (+0)/10 DR) ; 00/05 Collision soudaine ; 06/09 crabes boxeurs (–1 M, –1 DR Man) ; 48/80 Navigation ordinaire ; 96/98 Rafale de Ghyran (+2 DR Focalisation (Ghyran)/Guérison/Résistance) ; 131/134 Vents favorables (+1 M). `MDG 15 l.134-236`
+**Événements de bord** (d100 modifié par l'Humeur, extrait) : ≤–65 Triton ; –60/–64 Maelstrom ; –50/–53 Ouragan (Test d'équipage **Affaler les voiles Difficile (–20)** sinon 3 Critiques au Gréement) ; –35/–39 Bateau endommagé (Critique aléatoire) ; –6/–10 Infestation de rats (Test étendu Extermination Intermédiaire (+0)/10 DR) ; 00/05 Collision soudaine ; 06/09 crabes boxeurs (–1 M, –1 DR Man) ; 48/80 Navigation ordinaire ; 96/98 Rafale de Ghyran (+2 DR Focalisation (Ghyran)/Guérison/Résistance) ; 131/134 Vents favorables (+1 M). `MDG 15 l.134-175`
 
-**Infestations** : rats géants (–29/–30), Test d'équipage étendu d'Extermination des nuisibles **Complexe (–10)** pour 25 DR, 3d10 Enc de cargaison gâtés chaque nuit et **30 %** de chances qu'un membre d'équipage teste la fièvre du rongeur ; rats (–6/–10), **Intermédiaire (+0)** pour 10 DR, 1d10 Enc et **15 %**. Le membre tiré au hasard l'est au prorata des âmes à bord, héros vivants et effectif présent, en un seul tirage sur les âmes fois les postes du bord (les inscrits aux registres, ou l'effectif présent s'il est plus nombreux) : chaque héros en tient autant que de postes, chaque poste autant que l'effectif présent, si bien qu'un rôle pèse son compte au registre même quand les inscrits dépassent l'effectif présent. Les registres de l'équipage par rôle (salariés, puis recueillis) remplissent les postes dans leur ordre, un poste par inscrit. Règle maison : un poste hors registre tient le rôle par défaut de Mousse (`parDefaut` de `crew-roles.json`), `MDG 14 l.15` ne le disant que des Personnages. Un membre de l'équipage tiré expose l'équipage collectif, qui fait son Test de Contraction hors bataille. Une étape à DR négatif livre le membre tiré à 1d10 attaques (CC 35, Arme +5 ; ou CC 25, Arme +4) : un membre de l'équipage s'y défend au profil d'un mercenaire de bord (`MDG 14 l.305-380`) ; Règle maison : la correspondance rôle → profil, taguée `maison` dans `crew-roles.json` ; mort, il quitte l'effectif et son rôle au registre ; sinon il retourne à son poste, et ses Blessures, Critiques et États ne persistent pas (l'équipage collectif n'a pas de fiche). Rats géants : « Quiconque est blessé par une telle attaque doit effectuer un Test pour éviter de contracter la fièvre du rongeur. » (l.164) ; un héros blessé par la série teste la fièvre du rongeur à sa fermeture, un membre de l'équipage blessé fait tester l'équipage collectif. `MDG 15 l.159-164, l.174-178`
+**Infestations** : rats géants (–29/–30), Test d'équipage étendu d'Extermination des nuisibles **Complexe (–10)** pour 25 DR, 3d10 Enc de cargaison gâtés chaque nuit et **30 %** de chances qu'un membre d'équipage teste la fièvre du rongeur ; rats (–6/–10), **Intermédiaire (+0)** pour 10 DR, 1d10 Enc et **15 %**. Le membre tiré au hasard l'est au prorata des âmes à bord, héros vivants et effectif présent, en un seul tirage sur les âmes fois les postes du bord (les inscrits aux registres, ou l'effectif présent s'il est plus nombreux) : chaque héros en tient autant que de postes, chaque poste autant que l'effectif présent, si bien qu'un rôle pèse son compte au registre même quand les inscrits dépassent l'effectif présent. Les registres de l'équipage par rôle (salariés, puis recueillis) remplissent les postes dans leur ordre, un poste par inscrit. Règle maison : un poste hors registre tient le rôle par défaut de Mousse (`parDefaut` de `crew-roles.json`), `MDG 14 l.15` ne le disant que des Personnages. Un membre de l'équipage tiré expose l'équipage collectif, qui fait son Test de Contraction hors bataille. Une étape à DR négatif livre le membre tiré à 1d10 attaques (CC 35, Arme +5 ; ou CC 25, Arme +4) : un membre de l'équipage s'y défend au profil d'un mercenaire de bord (`MDG 14 l.305-380`) ; Règle maison : la correspondance rôle → profil, taguée `maison` dans `crew-roles.json` ; mort, il quitte l'effectif et son rôle au registre ; sinon il retourne à son poste, et ses Blessures, Critiques et États ne persistent pas (l'équipage collectif n'a pas de fiche). Rats géants : « Quiconque est blessé par une telle attaque doit effectuer un Test pour éviter de contracter la fièvre du rongeur. » (l.164) ; un héros blessé par la série teste la fièvre du rongeur à sa fermeture, un membre de l'équipage blessé fait tester l'équipage collectif. `MDG 15 l.145, l.149`
 
-**Événements d'escale au port** (2d10, ±1 selon Humeur, extrait) : 1 Embrigadement ; 2 Prêtre de Manann ; 3 Contrôle à quai (10 % de douane) ; 4 Tempête ; 9-12 Pas d'événement ; 13 Constructeur de navires itinérant ; 17 Rumeurs commerciales ; 18 Fête de Manann (+2d10 Humeur). `MDG 15 l.129, l.243-263`
+**Événements d'escale au port** (2d10, ±1 selon Humeur, extrait) : 1 Embrigadement ; 2 Prêtre de Manann ; 3 Contrôle à quai (10 % de douane) ; 4 Tempête ; 9-12 Pas d'événement ; 13 Constructeur de navires itinérant ; 17 Rumeurs commerciales ; 18 Fête de Manann (+2d10 Humeur). `MDG 15 l.129, l.243-262`
 
 **Voir aussi :** [Longs voyages : résolution et vitesse (MDG)](#longs-voyages--résolution-et-vitesse-mdg), [Moral de l'équipage (MDG)](#moral-de-léquipage-mdg).
 

@@ -620,9 +620,6 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 - **Prothèses** : Crochet (réduction pénalité par PX) et Fausse jambe (récupération Mouvement + Esquive)
   non suivis dans `src/engine/`. Le `Combatant` n'a pas de champ `prosthetics` — à implémenter si les
   Blessures Critiques permanentes sont jouées (LDB 18).
-- **Bésicles** (`LDB 67 l.7`) : portées, elles donnent +20 à tout Test de Perception (`besicles.passive`), sans
-  distinguer la recherche de détails précis ; le +20 à Lire/Écrire pour déchiffrer une écriture minuscule ou
-  inintelligible reste narratif, aucun Test du jeu n'étant désigné comme un déchiffrage.
 
 ---
 

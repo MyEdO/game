@@ -65,7 +65,7 @@ function halte(s: Etat): Commande[] {
   const plan = s.travelPlan;
   if (!plan?.interrupted) return [];
   const route = s.worldMap?.routes.find((r) => r.id === plan.routeId);
-  const bloque = route && !plan.sea && !plan.river &&
+  const bloque = route && !plan.sea && !plan.river && !plan.air &&
     devisDeTrajet(s, 'groupe', route, plan.fromPlaceId, plan.mode, { allure: vehiculeAuPas(plan, s.catalogue) ? undefined : plan.allure }).kmh <= 0;
   const reprise: Commande = {
     id: NOM_DE_VERBE.reprendreLeVoyage, titre: 'Reprendre le voyage',

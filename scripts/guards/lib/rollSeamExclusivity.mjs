@@ -273,7 +273,7 @@ export const AMORCE_TEST = ['rollTest', 'd100'];
  * `roll-seam-exclusivity-guard.test.ts`, « AMORCE COMPLÈTE ».
  * @type {readonly string[]}
  */
-export const AMORCE_DES = ['rollTest', 'd100', 'd10', 'roll', 'rollDice', 'tirer', 'tirerUn', 'tirerSigne'];
+export const AMORCE_DES = ['rollTest', 'd100', 'd10', 'roll', 'rollDice', 'tirerUn'];
 
 /** PRÉ-FILTRE lexical de la garde sœur — strictement plus large que son critère AST (un appel
  *  `nom(` cite `nom` ; un `rng.int(` cite `int`). @type {RegExp} */
@@ -294,27 +294,6 @@ function estAppelDeDe(node) {
     && node.arguments.length > 0 && !node.arguments.some(ts.isStringLiteralLikeNode);
 }
 
-/** `n` est-il le RNG qui lève à tout tirage, ou un objet littéral qui le porte ? @param {ts.Node} n @returns {boolean} */
-function porteLeRngFerme(n) {
-  if (ts.isIdentifier(n)) return n.text === 'RNG_FERME';
-  return ts.isObjectLiteralExpression(n) && n.properties.some((p) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.initializer) && p.initializer.text === 'RNG_FERME');
-}
-
-/** Les constantes du corps `corps` qui portent ce RNG (`porteLeRngFerme`). @param {ts.Node} corps @returns {Set<string>} */
-function constantesAuRngFerme(corps) {
-  const noms = new Set();
-  const visit = (n) => {
-    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && porteLeRngFerme(n.initializer)) noms.add(n.name.text);
-    n.forEachChild(visit);
-  };
-  visit(corps);
-  return noms;
-}
-
-/** L'appel `node` passe-t-il ce RNG, nu, dans son contexte ou par une des constantes `fermees` ? @param {ts.CallExpression} node
- *  @param {Set<string>} [fermees] @returns {boolean} */
-export const recoitLeRngFerme = (node, fermees = new Set()) => node.arguments.some((a) => porteLeRngFerme(a) || (ts.isIdentifier(a) && fermees.has(a.text)));
-
 /**
  * EXPORTS de `src/engine` derrière lesquels UN DÉ TOMBE (#1508) — `applyFall`,
  * `createHero`… : le dé tombe dans le moteur, le nom le masque, et c'est le CALL-SITE
@@ -322,24 +301,19 @@ export const recoitLeRngFerme = (node, fermees = new Set()) => node.arguments.so
  *
  * LA CLÔTURE SUIT TOUT APPEL DU MOTEUR, export compris. Une fonction compte si elle appelle une
  * primitive de dé (`AMORCE_DES`) ou un `.int(` DANS SON CORPS, **ou** une fonction du moteur qui
- * compte : helper module-local (`merchantFlow.rollStock` → `fullStock` → `rollDice`) comme export
- * (`creation.tirerLesDetails` → `rollAge` → `roll`, `pnjDeCarriere.argentDuPnj` → `statusIncome`).
+ * compte : helper module-local comme export
+ * (`creation.tirerLesDetails` → `rollAge` → `roll`).
  * Raison : la garde ne scanne pas le moteur (règle 3), le dé d'un export qu'un autre export compose
  * n'a donc qu'UN site visible, l'appel consommateur de l'export composé. S'arrêter à l'export appelé
  * effaçait ce dé du compte, et regrouper des tirages derrière un export faisait baisser le stock sans
  * qu'aucun dé ne disparaisse (#3725).
  *
- * CE QUI TIENT LA CLÔTURE AU DÉ RÉEL : le moteur sépare la LECTURE d'une Formule de son TIRAGE. Une
- * estimation sans dé (`valeurSansTirage`, `formulaExpectation`) ne reçoit aucun RNG et n'appelle pas
- * `resolveFormula` : `spellRangeTiles`, `formeDeLaZdE` restent dehors. Une fonction qui entre
- * atteint une primitive sur au moins un chemin, dont certains ne s'ouvrent que si la donnée porte un
- * `{dice}` que son schéma admet (`resolveWindowDuration`, `endOfRound`) — le statut même de
- * `resolveFormula` et d'`applyOps`.
+ * CE QUI TIENT LA CLÔTURE AU DÉ RÉEL : le moteur sépare la LECTURE d'une Formule de son TIRAGE. `resolveFormula`
+ * et `applyOps` ne reçoivent aucun RNG, leurs dés sont tombés à la porte (#7587) ; ils restent dehors, comme
+ * `spellRangeTiles` et `formeDeLaZdE`.
  *
  * L'index est À PLAT (un nom, une déclaration) : un homonyme non tireur d'un tireur y entrerait.
  *
- * UN APPEL SOUS `RNG_FERME` (`src/engine/dice.ts`) ne tire rien, tout tirage y lève : `appliquerLesOps` n'entre pas,
- * `applyOps` compte (#7587).
  * Rend la TABLE `{ module: [noms exportés] }` de ces exports et des primitives de `AMORCE_DES`
  * (`src/engine/dice.ts`, `src/engine/tests.ts`), lue par `estAppelDeclare`.
  * @param {FichierLu[]} engineFiles @returns {Record<string, string[]>}
@@ -354,9 +328,8 @@ export function engineDiceRollers(engineFiles) {
       if (fn) {
         const calls = new Set();
         let direct = false;
-        const fermees = constantesAuRngFerme(fn.body);
         const cv = (x) => {
-          if (ts.isCallExpression(x) && !recoitLeRngFerme(x, fermees)) {
+          if (ts.isCallExpression(x)) {
             const e = x.expression;
             if (ts.isIdentifier(e)) { calls.add(e.text); if (amorce.has(e.text)) direct = true; }
             if (estAppelDeDe(x)) direct = true;
@@ -408,7 +381,7 @@ export function scanDesHorsPorte(relPath, contenu, table, sourceFile, checker) {
     /** @type {Map<string, { line: number, name: string }>} */
     const vus = new Map();
     const visit = (node) => {
-      if (ts.isCallExpression(node) && !inSpecCallback(node) && !recoitLeRngFerme(node)) {
+      if (ts.isCallExpression(node) && !inSpecCallback(node)) {
         const nom = estAppelDeclare(node, sf, table, contexte) ?? (estAppelDeDe(node) ? 'rng.int' : null);
         if (nom) {
           const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;

@@ -587,15 +587,15 @@ const routeJet = (jet: JetOwnerRef, depense: boolean): Route => ({
  *  (`estVerbeDeFenetre` : l'annulation et la clôture). */
 const depenseDuPorteur = (verbe: RollVerb): boolean => verbe !== 'lancer' && !estVerbeDeFenetre(verbe);
 
-/** La rangée (`pid`) d'un geste de jet : son dernier argument (`VerbesDeJet` : après le dé posé de `jetImposerLeResultat`). */
-const rangeeDuGeste = (verbe: RollVerb, args: unknown[]): string | undefined => idArg(args[verbe === 'imposerLeResultat' ? 2 : 1]);
+/** La rangée (`pid`) d'un geste de jet : son dernier argument (`VerbesDeJet` : après le dé posé de `jetImposerLeResultat`, l'issue de `jetDeciderLIssue`). */
+const rangeeDuGeste = (verbe: RollVerb, args: unknown[]): string | undefined => idArg(args[verbe === 'imposerLeResultat' || verbe === 'deciderLIssue' ? 2 : 1]);
 
 /**
  * Possession d'un geste de jet `verbe`, d'après le flux qu'il vise (1ᵉʳ argument) — un flux qui ne l'accepte pas :
  * personne.
  *  - flux MONO : le porteur du jet (`routeJet`) ; un porteur non combattant : le repli universel pour le lancer et les
  *    verbes de fenêtre, personne pour un verbe qui dépense (`depenseDuPorteur`) ;
- *  - Résistance et inversion d'une étape de `cascade` : l'acteur de l'étape (`acteurDEtape`) ;
+ *  - issue décidée et inversion d'une étape de `cascade` : l'acteur de l'étape (`acteurDEtape`) ;
  *  - flux MULTI dont la rangée porte SON acteur (`pidIsActor`) : le propriétaire de ce combattant ; le jet sans
  *    rangée (« Tout lancer », `rangeeFacultative`) : tout siège, il ne lance que les rangées du siège qui agit
  *    (`lancerSansRangee`, `influencesLocally`) ; un verbe de
@@ -608,7 +608,7 @@ const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
     if (!fluxAccepte(flux, verbe)) return false;
     const w: FlowVerbs = FLOW_VERBS[flux];
     if (w.kind === 'mono') return routeJet(w.jetOwner, depenseDuPorteur(verbe)).rule(s, seat, args);
-    if (flux === 'cascade' && (verbe === 'resister' || verbe === 'inverser' || verbe === 'jouerSansMalus')) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
+    if (flux === 'cascade' && (verbe === 'deciderLIssue' || verbe === 'inverser' || verbe === 'jouerSansMalus')) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
     if (!w.pidIsActor || estVerbeDeFenetre(verbe)) return null;
     const rangee = rangeeDuGeste(verbe, args);
     if (rangee === undefined && rangeeFacultative(flux, verbe)) return true;
@@ -743,12 +743,12 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // nouveauté vue par le siège qui l'émet, lu au transport (`decidingSeat`).
     ['epinglerLIndice', TOUJOURS],
     ['marquerLesIndices', TOUJOURS],
-    // L'Ambition d'un héros (2ᵉ argument) se choisit au siège qui le tient, celle du groupe au siège du monde.
+    // L'Ambition d'un héros (2ᵉ argument) se choisit, et son étape se déclare, au siège qui le tient, celles du groupe au siège du monde.
     // MyEdO/game#7315
-    ['fixerLAmbition', {
+    ...(['fixerLAmbition', 'declarerLEtape'] as const).map((verbe) => [verbe, {
       rule: (s, seat, args) => (args[1] === undefined ? ROUTE_DU_MONDE.rule(s, seat, args) : seatOwns(s, seat, idArg(args[1]))),
       sujets: (_s, args) => [idArg(args[1])],
-    }],
+    }] satisfies EntreeDeRoute),
     // L'infirmerie s'ouvre au siège du monde, et au Test de sortie d'un État (`testDeSortie`), à celui de son porteur
     // (1ᵉʳ argument). MyEdO/game#7415
     ['ouvrirLeMedecin', {
@@ -769,10 +769,14 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
     // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
     ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
-    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
+    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
     // (MyEdO/game#5221).
     ['ordonner', PAR_LA_COMPAGNIE_ARG0],
     ['affecterDesHommes', PAR_LA_COMPAGNIE_ARG0],
+    ['fixerLaSolde', PAR_LA_COMPAGNIE_ARG0],
+    ['indemniserLesHabitants', PAR_LA_COMPAGNIE_ARG0],
+    ['prendreLePoste', PAR_LA_COMPAGNIE_ARG0],
+    ['quitterLeCommandement', PAR_LA_COMPAGNIE_ARG0],
     // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu, sa fouille
     // d'un site (Lustria 84 l.44).
     ['affecterAuRang', PAR_ARG0],
@@ -812,9 +816,9 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // l'embarquée décide de son embarquement, dont l'hôte, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.
     ['embarquer', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
     ...([
-      'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
+      'acheterLaCaracteristique', 'acheterLaCompetence', 'acheterLeTalent', 'quitterLeTalent', 'acheterLeTrait', 'donnerDesPx', 'acheterLeSort', 'entrainerLaMainSecondaire', 'acheterLaComposante', 'prendreDansSesPoches',
       'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'rompreLaFaveur', 'creerLaPanoplie',
-      'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'renommerLaPossession', 'remiserLaPossession',
+      'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'garnirLEmplacement', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession',
       'suivreLePlanDuHeros',
     ] as const).map((a) => [a, PAR_ARG0] as const),

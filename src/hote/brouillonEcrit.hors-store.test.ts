@@ -27,7 +27,7 @@ describe('la porte du brouillon écrit (#7426)', () => {
     const cat = catalogueAVariantes(true);
     const d = withVariante(withCareer(withSpecies(newDraft(1, cat), ESPECE), CARRIERE_DE_LA_RECRUE), cleDuTrait({ id: ORDINAIRE })!, cat);
     expect(brouillonALaForme(ecrit(d), cat)).toEqual({ brouillon: ecrit(d) });
-    expect(brouillonALaForme({ ...d, variante: { facultatif: 'inconnu' } }, cat)).toEqual({ ecart: expect.any(String), refus: 'Tirez la mutation de votre variante.' });
+    expect(brouillonALaForme({ ...d, variante: { facultatif: 'inconnu' } }, cat)).toEqual({ ecart: expect.any(String), refus: 'Tirez votre mutation.' });
   });
 
   const [{ id: ESPECE_OFFERTE }] = especesOffertes(newDraft(7, CAT), CAT);

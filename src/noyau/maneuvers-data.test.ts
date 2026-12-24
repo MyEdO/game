@@ -15,7 +15,6 @@ import { souffleDuType } from '../engine/creatureAttacks';
 import { setDataset } from '../data/overrides';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { idDeFixture } from '../data/idDeFixture.testkit';
-import { makeRNG } from '../engine/dice';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { spellOps } from '../engine/flowCore';
 import { applyOps, cleDeDe } from '../engine/ops';
@@ -39,7 +38,7 @@ const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === n
 /** Applique les effects onHit de la manœuvre `id` (depuis la DONNÉE) à `victim`, avec Indice + marge —
  *  comme la résolution réelle (`resolveManeuver` → `applyTriggeredEffects(def.effects, …)`). */
 const fire = (id: string, victim: Combatant, indice: number, margin?: number) =>
-  applyTriggeredEffects(get, mk({ id: 'a' }), findManeuverById(id)!.effects ?? [], 'onHit', { victim, indice, margin, rng: makeRNG(2) });
+  applyTriggeredEffects(get, mk({ id: 'a' }), findManeuverById(id)!.effects ?? [], 'onHit', { victim, indice, margin });
 
 describe('manœuvres = donnée éditable (GameOp)', () => {
   it('regard-petrifiant : marge ≥6 → Pétrifié + 0 PB ; marge ≥2 → Sonné (slThreshold, depuis la donnée)', () => {
@@ -59,7 +58,7 @@ describe('manœuvres = donnée éditable (GameOp)', () => {
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 9, jambeG: 0, jambeD: 0 }, // PA 9
     });
     const { flow } = findManeuverById('etreinte-glaciale')!.effects![0];
-    applyOps(tank, spellOps(flow, 'target'), { auteurId: 'a', idNeuf: idsDeTest, rng: makeRNG(2), issue: issueDeMarge(4), des: new Map([[cleDeDe(0, 'amount'), 6]]) });
+    applyOps(tank, spellOps(flow, 'target'), { auteurId: 'a', idNeuf: idsDeTest, issue: issueDeMarge(4), des: new Map([[cleDeDe(0, 'amount'), 6]]) });
     expect(tank.wounds.current).toBe(30 - (6 + 4)); // BE 7, PA 9
   });
 
@@ -90,7 +89,7 @@ describe('manœuvres = donnée éditable (GameOp)', () => {
 /** LDB 85 l.320-329 ; EDOC 13 l.237 ; MDG 16 l.226 ; LDB 16 l.70 */
 describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type', () => {
   const TYPES: EntreeVivante<BreathTypeData>[] = [
-    { id: 'perce-fixture', type: 'breath-types', label: 'Perce', ignoreAP: true, etat: idDeFixture('etat', 'empoisonne'), rendu: { id: idDeFixture('rendu', 'souffle') } },
+    { id: 'perce-fixture', type: 'breath-types', label: 'Perce', bypass: 'all', etat: idDeFixture('etat', 'empoisonne'), rendu: { id: idDeFixture('rendu', 'souffle') } },
     { id: 'etourdit-fixture', type: 'breath-types', label: 'Étourdit', etat: idDeFixture('etat', 'sonne'), rendu: { id: idDeFixture('rendu', 'souffle') } },
     { id: 'compose-fixture', type: 'breath-types', label: 'Perce et Étourdit', types: [{ id: idDeFixture('breathType', 'perce-fixture') }, { id: idDeFixture('breathType', 'etourdit-fixture') }], rendu: { id: idDeFixture('rendu', 'souffle') } },
     { id: 'glace-fixture', type: 'breath-types', label: 'Glace', etat: idDeFixture('etat', 'sonne'), trancheDeBlessures: 5, rendu: { id: idDeFixture('rendu', 'souffle') } },
@@ -99,7 +98,7 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
   const souffle = (type?: string, difficulte?: 'difficile') => souffleDuType(findManeuverById('souffle')!, type, difficulte);
   const frappe = (type?: string, difficulte?: 'difficile', indice = 15, over: Partial<Combatant> = {}) => {
     const e = mk({ armour: { tete: 0, brasG: 0, brasD: 0, corps: 5, jambeG: 0, jambeD: 0 }, ...over }); // BE 3, PA 5
-    applyTriggeredEffects(get, mk({ id: 'a' }), souffle(type, difficulte).effects ?? [], 'onHit', { victim: e, indice, rng: makeRNG(2) });
+    applyTriggeredEffects(get, mk({ id: 'a' }), souffle(type, difficulte).effects ?? [], 'onHit', { victim: e, indice });
     return e;
   };
   const avant = [...breathTypes];
@@ -156,7 +155,7 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
     expect(armourPhysiqueAt(e, 'corps')).toBe(4);
 
     applyTriggeredEffects(get, mk({ id: 'a' }), souffle('ronge-fixture').effects ?? [], 'onHit',
-      { victim: e, indice: 15, rng: makeRNG(2) });
+      { victim: e, indice: 15 });
     expect(cotte.usure).toEqual({ corps: 1 });
     expect(sourceDuTraitA(e, 'corps')?.pa).toBe(1);
     recomputeLoadout(e);
@@ -171,7 +170,7 @@ describe('Souffle = la manœuvre `souffle` composée avec la règle de son Type'
     expect(enjeu('ronge-fixture')).toContain('toutes les Armures et Armes portées subissent 1 Dégât');
   });
   it('la Difficulté du Trait est celle de l’État que le Souffle pose', () => {
-    expect(cond(frappe('perce-fixture', 'difficile'), 'empoisonne')?.difficulte).toBe('difficile');
-    expect(cond(frappe('perce-fixture'), 'empoisonne')?.difficulte).toBeUndefined();
+    expect(cond(frappe('perce-fixture', 'difficile'), 'empoisonne')?.pionsLies?.[0].difficulte).toBe('difficile');
+    expect(cond(frappe('perce-fixture'), 'empoisonne')?.pionsLies?.[0].difficulte).toBeUndefined();
   });
 });

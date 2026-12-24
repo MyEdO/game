@@ -4,10 +4,8 @@ import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { COEURS_DE_REGLES } from '../../src/hote/partie';
 import { chargerLesPreferences } from '../../src/hote/preferences';
-import { jouerUnReglage } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { fenetreADessiner } from '../../src/hote/gestes';
-import { jouerLeJeu, jouerLeResultat, journalRelu, lignesSuivantes, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { jouerLeJeu, jouerLeReglage, jouerLeResultat, journalRelu, lignesSuivantes, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { avisDeRemplacement, sauvegardable, type AnySlot } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
@@ -104,7 +102,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     if (sauve) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, titre ? null : etat), confirmation, refus });
     if (titre) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
     if (vueDuJeu) {
-      const { lieu, zones, disposition, monde, commerce, duJet } = vue(o, panneau, () => null);
+      const { lieu, zones, disposition, monde, commerce, tenir, duJet } = vue(o, panneau, () => null);
       // La partie continue au comptoir après une déroute : la fenêtre dit la suite, jamais une fin.
       const deroute = etat.partyWiped ? {
         'fenetre.titre': zones['fenetre.titre'].map((l) => ({ ...l, texte: objectif })),
@@ -114,7 +112,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
       const fond = etat.interlude && !panneau ? domainesDeLaPartie(etat).find((d) => d.ici && d.colonie) : undefined;
       const menu = { menu: menuDe(true) };
       if (lieu) afficher({ type: 'lieu', ...menu, zones: contenu, colonie: fond, consigne: { objectif, aide }, refus }, () => enTete(true));
-      else afficher({ type: 'panneau', ...menu, commerce, duJet, disposition, zones: contenu, refus, etape: { fond, objectif, aide }, monde }, () => enTete(true));
+      else afficher({ type: 'panneau', ...menu, commerce, tenir, duJet, disposition, zones: contenu, refus, etape: { fond, objectif, aide }, monde }, () => enTete(true));
       return;
     }
     const { zones, monde } = vue(o, panneau, () => null, true);
@@ -193,7 +191,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
       agir(() => jeu);
       if (enJeu || !aJouer()) page = ouverte;
     }
-  }), (reglage) => tenter(() => void jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, o.partie)));
+  }), (reglage) => tenter(() => { lignes.push(...(jouerLeReglage(o, stockage, reglage, panneau)?.journal ?? [])); }));
 
   /** La partie ouvre-t-elle quelque chose à jouer : une fenêtre, un panneau de l'hôte ou la création d'un héros. */
   function aJouer() {

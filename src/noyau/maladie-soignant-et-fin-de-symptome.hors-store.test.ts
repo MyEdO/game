@@ -77,7 +77,7 @@ const livre: Livre = {
     { type: 'symptoms', id: CRACHATS, label: 'Crachats du banc', source, capabilities: { contagious: true } },
     {
       type: 'symptoms', id: PUSTULES, label: 'Pustules du banc', source, aLaFin: fin('calme'),
-      variants: [{ when: { coeur: '5e' }, source: source5e, passive: null, passiveBySeverity: null, effects: null, onTick: null, aLaFin: fin('resistance'), perteLocalisee: null, visiblePassive: null, visibleLocations: null, capabilities: null, groupeDeRemede: null, incision: null }],
+      variants: [{ when: { coeur: '5e' }, source: source5e, passive: null, passiveBySeverity: null, effects: null, onTick: null, aLaFin: fin('resistance'), perteLocalisee: null, visiblePassive: null, visibleLocations: null, capabilities: null, groupeDeRemede: null, incision: null, grantsManeuvers: null }],
     },
   ],
   'maladies.json': [
@@ -86,7 +86,7 @@ const livre: Livre = {
   ],
   'localisation.json': {
     ...garanti(bibliotheque['localisation.json'], 'localisation', 'table du banc'),
-    personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 80, loc: 'corps' }, { min: 81, max: 100, loc: 'jambeD' }] } },
+    shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 80, loc: 'corps' }, { min: 81, max: 100, loc: 'jambeD' }] },
   },
 };
 const sous = (coeur: Coeur) => catalogueDeTest({ ...livre, coeur });
@@ -195,7 +195,7 @@ describe('survivant : un Test de Contraction par jour (CRB 039 l.29)', () => {
     banc.setState({ gameTime: minuit + 10 * 60 });
     vif(banc, 's').maladiesSurvecues = ['peste-du-banc'];
     const exposer = () => {
-      applyOps(vif(banc, 's'), [{ op: 'exposeDisease', disease: { id: 'peste-du-banc' } }, { op: 'exposeDisease', disease: { id: 'peste-du-banc' } }], { catalogue: banc.getState().catalogue, auteurId: null, rng: desDuTest, idNeuf: banc.getState().forgerUnId });
+      applyOps(vif(banc, 's'), [{ op: 'exposeDisease', disease: { id: 'peste-du-banc' } }, { op: 'exposeDisease', disease: { id: 'peste-du-banc' } }], { catalogue: banc.getState().catalogue, auteurId: null, idNeuf: banc.getState().forgerUnId });
       ouvrirLesContagions(banc.getState, banc.setState, ['s']);
     };
     exposer();

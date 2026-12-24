@@ -98,16 +98,19 @@ export function tableauDuComptoir({
 }: VueDuComptoir, dessins: DessinsDeLHote): string {
   const service = !carte && lieu?.etablissements.find((e) => e.id === batiment);
   const dessin = plan ?? (base ? panoramaDeLaColonie(base, batiment) : '');
-  const action = (c: Action) => plaque(esc(c.titre), `data-commande="${esc(c.id)}"`, { fermee: c.refus !== null, titre: esc(c.refus ?? '') })
-    + (c.refus ? glose({ texte: esc(c.refus) }) : '');
+  const action = (c: Action) => plaque(esc(c.titre), `data-commande="${esc(c.id)}"`, { fermee: c.refus !== null, titre: esc(c.refus ?? '') });
+  // Les gestes ouverts, puis ceux que ferme une même raison, sous elle, dite une fois.
+  const rangees = (cs: readonly Action[]) => [...new Set([null, ...cs.map((c) => c.refus)])].map((raison) => {
+    const siens = cs.filter((c) => c.refus === raison).map(action).join('');
+    return raison ? `<div class="gestes-fermes">${glose({ texte: esc(raison) })}${siens}</div>` : siens;
+  }).join('');
   const disponibles = commandes.filter((c) => c.destination ? carte && c.destination === lieu?.id : !ici || ici === lieu);
   const activites = [...new Set(disponibles.flatMap((c) => c.choix ? [c.choix.activite] : []))];
   const activite = (nom: string) => {
-    const membres = disponibles.filter((c) => c.choix?.activite === nom);
-    return `<fieldset class="choix-du-groupe"><legend>${esc(nom)}</legend>${membres.map((c) =>
-      action({ ...c, titre: c.choix!.membre })).join('')}</fieldset>`;
+    const membres = disponibles.filter((c) => c.choix?.activite === nom).map((c) => ({ ...c, titre: c.choix!.membre }));
+    return `<fieldset class="choix-du-groupe"><legend>${esc(nom)}</legend>${rangees(membres)}</fieldset>`;
   };
-  const actions = activites.map(activite).join('') + disponibles.filter((c) => !c.choix).map(action).join('');
+  const actions = activites.map(activite).join('') + rangees(disponibles.filter((c) => !c.choix));
   const retour = page !== 'jeu' ? lien('jeu', 'Revenir sur place') : '';
   const route = carte && !disponibles.length && ici !== lieu
     ? glose({ texte: 'Aucun départ direct depuis ' + esc(ici?.nom ?? '') + '. Choisissez une étape reliée ou quittez le site.' }) : '';

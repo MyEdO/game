@@ -9,14 +9,13 @@ import {
   plageOuverteSchema,
   plageSchema,
   prixSaisonnierSchema,
-  profilDePropulsionSchema,
-  profilDeVoileSchema,
   secondarySourceRefSchema,
   sinPointsSchema,
   sourceRefSchema,
   surchargePaletteSchema,
   weaponDamageSpecSchema,
 } from '../valeurs';
+import { profilDePropulsionSchema } from '../deplacement';
 import { CHAMPS_PROSE_DE_SCENE, PROSES_NOMMEES } from '../champs-prose-de-scene';
 import { marchandageDeBilletSchema, palierDeBilletSchema, provenanceDeValeurSchema, provenancesDeRouteSchema, routeBilletSchema } from '../route';
 import {
@@ -46,7 +45,6 @@ const POSES_DE_GRAMMAIRE = {
   monnaie: moneySchema,
   'monnaie-partielle': moneyPartialSchema,
   'profil-de-propulsion': profilDePropulsionSchema,
-  'profil-de-voile': profilDeVoileSchema,
   de: diceSpecSchema,
   adresse: classe('descRefSchemaDe', ['descRef']),
   'fragment-blocs': fragmentBlocsSchema,

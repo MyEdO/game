@@ -8,9 +8,9 @@ import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { spyApplier } from './cascade.testkit';
-import { startCascade } from './cascade';
+import { rollBatchParticipant, startCascade } from './cascade';
 import { emptyScene } from './monde/scene';
-import { monoStep } from './rollSeam';
+import { bandRowOfStep, monoStep } from './rollSeam';
 import { tablesDuJeu } from './tablesDuJeu';
 import { jetsEnVue } from './jetsEnVue';
 import { forceCrewRole, rollCrewRole } from './shipManeuver';
@@ -23,8 +23,10 @@ import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { unarmedWeapon } from '../engine/items';
 import { resolveCasting } from '../engine/magic';
-import { cleDuCritiqueDeNavire, drDuCritiqueDeNavire, lireCritiqueDeNavire } from '../engine/shipCritical';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import {
+  drDuCritiqueDeNavire,
+  propulsionAvarieeDuNavire,
+} from '../engine/shipCritical';
 import { applyOps, type GameOp } from '../engine/ops';
 import { cibleDuTest, type CadreDuTest } from '../engine/tests';
 import { JET_DE_TEST, jete } from '../engine/tests.testkit';
@@ -60,8 +62,8 @@ describe('chaque voie du dé d’une étape', () => {
     },
     'forcé (Résilience)': { reussi: true, jouer: () => { g().jetForcerLaReussite('cascade', 'mono'); } },
     'forcé, dé choisi': { reussi: true, jouer: () => { g().jetForcerLaReussite('cascade', 'mono'); g().jetImposerLeResultat('cascade', 23, 'mono'); } },
-    'Résistance (Menace)': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { g().jetResister('cascade', 'mono'); } },
-    'Résistance sur un jet réussi': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { imposerLesD100(23); g().jetLancer('cascade', 'mono'); g().jetResister('cascade', 'mono'); } },
+    'Résistance (Menace)': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { g().jetDeciderLIssue('cascade', 'reussite', 'mono'); } },
+    'Résistance sur un jet réussi': { reussi: true, seul4e: true, over: { talents: [{ talentId: 'resistance', spec: 'maladie', times: 1 }] }, jouer: () => { imposerLesD100(23); g().jetLancer('cascade', 'mono'); g().jetDeciderLIssue('cascade', 'reussite', 'mono'); } },
   };
   const ouvrir = ({ over, meta, cadreDuTest, domaine }: Etape, nu: boolean): void => {
     setDesFixes(false);
@@ -83,7 +85,8 @@ describe('chaque voie du dé d’une étape', () => {
       const [nu, verdictNu] = issue(VOIES[voie], true);
       const [avec, verdict] = issue(VOIES[voie], false);
       expect([verdictNu, verdict], 'prémisse : l’issue de la voie').toEqual([reussi, reussi]);
-      expect(avec - nu).toBe(reussi ? 1 : -1);
+      // CRB 024 l.61-63 ; LDB 10 l.19
+      expect(avec - nu).toBe(reussi || coeur === '5e' ? 1 : -1);
     });
   }
 
@@ -102,6 +105,16 @@ describe('chaque voie du dé d’une étape', () => {
       return jetsEnVue(g()).flatMap((j) => j.lignes).flatMap((l) => ('modsDR' in l ? l.modsDR : undefined) ?? []).map((l) => l.dr);
     };
     expect([drs('cieux'), drs('feu')]).toEqual([[1], []]);
+  });
+
+  it('une étape passée en rangée de bande garde le cadre qui ouvre un DR : le Domaine (CRB 046 l.17)', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+    avecLesTables({ appliers: { ...tablesDuJeu().appliers, [KIND]: spyApplier([], () => null) } });
+    const dr = (domaine: string) => {
+      ouvrir({ domaine, over: { activeEffects: [{ label: 'Azyr', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'calme' }, domaine: 'cieux', bonus: 1 }] }] as never } }, true);
+      return rollBatchParticipant(bandRowOfStep(g().pendingCascade!.participants[0]), deFixe(23)).sl;
+    };
+    expect(dr('cieux') - dr('feu')).toBe(1);
   });
 
   it('réussite forcée au dé 48 sous −3 DR d’étape : le plancher se vérifie après eux, DR 1 (LDB 17 l.68)', () => {
@@ -163,7 +176,7 @@ describe('chaque jet d’un coup, au 4e', () => {
       engager(a, d);
       const acteur = g().battle!.combatants[0];
       const ops = g().catalogue['sea-shanties.json'].find((s: { id: string }) => s.id === 'jacques-bret-a-rencontre-notre-acier')!.crewOps as GameOp[];
-      if (!nu) applyOps(acteur, ops, { rng: deFixe(1), idNeuf: idsDeTest, auteurId: null });
+      if (!nu) applyOps(acteur, ops, { idNeuf: idsDeTest, auteurId: null });
       return resolveMelee(acteur, d, unarmedWeapon(), deFixe(de), { defense: 'aucune' }).attackerDetail!.sl;
     };
     expect([23, 78].map((de) => chanson(false, de) - chanson(true, de))).toEqual([1, 0]);
@@ -192,7 +205,7 @@ it.each([23, 78])('le Tonifiant de lucidité compte à l’Incantation, Intellig
   const dr = (bu: boolean) => {
     const mage = combattantDeTest({ id: 'M', label: 'M', kind: 'heros', characteristics: { intelligence: 40 }, skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] });
     banc.setState({ party: [mage] });
-    if (bu) applyOps(g().party[0], ops, { rng: deFixe(1), idNeuf: idsDeTest, auteurId: null });
+    if (bu) applyOps(g().party[0], ops, { idNeuf: idsDeTest, auteurId: null });
     return resolveCasting(g().party[0], entreeDe('spells', 'flechette', cat)!, deFixe(de), 'intermediaire', 0, {}, undefined, {}, undefined, cat).sl;
   };
   expect(dr(true) - dr(false)).toBe(1);
@@ -200,7 +213,7 @@ it.each([23, 78])('le Tonifiant de lucidité compte à l’Incantation, Intellig
 
 describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); });
-  const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
+  const NAVIGATION = propulsionAvarieeDuNavire('cogue', undefined, 'maritime', undefined)!.competence;
   const capitaine = (times: number) => combattantDeTest({
     id: 'cap', label: 'Cap', kind: 'heros', resilience: 1, characteristics: { sociabilite: 60 }, skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 5 }],
     ...(times ? { talents: [{ talentId: 'commandant-emerite', times }] } : {}),
@@ -226,7 +239,7 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
   });
 
   it('forcé sous une avarie de −9 DR, il garde un DR d’au moins 1 (LDB 17 l.68)', () => {
-    const cle = cleDuCritiqueDeNavire(lireCritiqueDeNavire('greement', 2));
+    const cle = 'voiles-trouees'; // MDG 13 l.710-714
     const barreur = combattantDeTest({ id: 'T', label: 'T', kind: 'heros', characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
     const force = (n: number) => forceCrewRole(barreur, 'timonier', NAVIGATION, false, undefined, Array.from({ length: n }, () => cle))!;
     const parAvarie = drDuCritiqueDeNavire([cle], 'voile');

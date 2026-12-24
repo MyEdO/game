@@ -48,6 +48,7 @@ const cat = catalogueDeTest({
     ],
     warMachines: [],
     structures: [{ id: 'mur-en-pierre', label: 'Mur en pierre', be: 12, wounds: 40, traits: '', source }],
+    travaux: [],
     hazards: {
       die: { n: 1, sides: 10 },
       entries: Array.from({ length: 10 }, (_, i) => ({
@@ -111,6 +112,13 @@ describe('Puissance de départ de deux camps (ADE II 08 l.24-48)', () => {
 
   it('un aspect « Comprend des » compte une fois, quel que soit le nombre de membres qui le remplissent', () => {
     expect(puissancesDeDepart(membres(3, cc(50)), [membre(cc(50)), ...membres(2)], cat)).toEqual({ allie: 40, ennemi: 40, decided: false });
+  });
+
+  it('sous une part, un aspect attend assez de membres pour faire une unité', () => {
+    const livre = livreDe(cat);
+    const sousPart = catalogueDeTest({ ...livre, 'mass-battle.json': { ...livre['mass-battle.json']!, mightModifiers: livre['mass-battle.json']!.mightModifiers.map((m) => (m.id === 'elites' ? { ...m, part: 10 } : m)) } } as LivreDeTest);
+    const allie = (hommes: number) => puissancesDeDepart([membre(cc(65)), ...membres(hommes)], membres(hommes + 1), sousPart).allie;
+    expect([allie(9), allie(10)]).toEqual([50, 30]);
   });
 
   it('Mal équipée (`all`) tombe dès qu’un membre ne la remplit pas', () => {

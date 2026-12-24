@@ -16,7 +16,7 @@ import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 import type { Scene } from './monde/scene';
 import type { CampaignVessel, EtatDeJeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import { milieuDeLaCoque } from '../engine/coque';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { z } from 'zod';
@@ -61,11 +61,21 @@ import { trouveDans } from '../engine/milieux';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
-import { apportAtteint, croissanceDuLieu, niveauEnVue, richesseEcrite, tailleEcrite, type VueDuRavitaillement } from '../engine/croissances';
+import {
+  apportAtteint,
+  croissanceDuLieu,
+  marqueDeLaSorte,
+  marquesActives,
+  tenuALOeuvre,
+  niveauEnVue,
+  richesseEcrite,
+  tailleEcrite,
+  type VueDuRavitaillement,
+} from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
-import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import type { ChefsDuLieu, EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 
 /** Le marché qu'un auteur pose sur un lieu : le profil du moteur sans sa Taille ni sa Richesse, que porte le lieu
  *  (`tailleEcrite`, `richesseEcrite`). */
@@ -155,6 +165,9 @@ export interface MapPlace extends ChampsDAmarrage {
   /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas comptés.
    *  MSRC 13 l.276-282 ; MyEdO/game#7672 */
   effectif?: EffectifDuLieu;
+  /** Le chef de départ de chaque poste du lieu (`chefDuPoste`, `noyau/garde.ts`) ; absent à un poste : il n'en a jamais.
+   *  MyEdO/game#7672 */
+  chefs?: ChefsDuLieu;
   /** La table du contrôle des cargaisons à l'entrée du lieu (`controleDeCargaison.ts`). Salzenmund 69 l.31 */
   controle?: z.output<typeof mapPlaceSchema>['controle'];
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour (`rapporterLeLieu`). MyEdO/game#7431 */
@@ -486,7 +499,7 @@ export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
 /** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon la route de
  *  son trajet, au tour de campagne (`TourDeCampagne.trajets`) ou celui du groupe hors tour (`travelPlan`). MyEdO/game#5490, MyEdO/game#6501 */
 export function ouSeTient(
-  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne'>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
+  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<EtatDeJeu, 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): OuSurLaCarte | undefined {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu) return { lieu };
@@ -512,6 +525,18 @@ export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu):
 export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Region[] {
   return ligneeDeRegion(carte?.regions ?? [], region);
 }
+
+/** Les ids des régions où se tient `ou` sur la carte `carte`, de la plus interne à la plus large (`regionDe`, `lignee`). */
+export const regionsDe = (carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined): IdDeRegion[] =>
+  lignee(carte, regionDe(carte, ou)).map((r) => r.id);
+
+/** Les Savoirs des régions de `regions`, chacun une fois (`Region.savoir`). EDOC 08 l.27 */
+export const savoirsDesRegions = (regions: readonly Region[]): string[] => [...new Set(regions.flatMap((r) => r.savoir ?? []))];
+
+/** Les Savoirs des régions où se tient la compagnie `compagnie`, par défaut celle du groupe (`ouSeTient`). CRB 021 l.530,
+ *  l.566 */
+export const savoirsDuLieu = (s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<EtatDeJeu, 'worldMap' | 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe): string[] =>
+  savoirsDesRegions(lignee(s.worldMap, regionDe(s.worldMap, ouSeTient(s, compagnie))));
 
 /** Le cadre où se pose `ou` sur la carte `carte`, un lieu, une route ou le symbole d'une ville (`ville`) : l'id de la
  *  plus proche ville commune aux villes de chacun de ses bouts, celles de la région d'un lieu (`villesDe`), des deux
@@ -626,14 +651,18 @@ export function caleSecheDuLieu(lieu: MapPlace | undefined): CaleSecheFluviale |
 
 /** MSRC 7 l.172-178 */
 export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return milieuDeLaCoque({ creatureId: vessel.vehicleId }, undefined, cat) === 'fluvial';
+  return procedureDeLaVoie(premiereVoie(vessel.vehicleId, cat), cat) === 'fleuve';
 }
 
+/** Le navire s'arrête-t-il en tout lieu, sans Port : un bateau fluvial ou un aéronef. MSRC 7 l.109-111 ; DPG 29 l.21 */
+export const accosteEnToutLieu = (vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue): boolean =>
+  ['fleuve', 'air'].includes(procedureDeLaVoie(premiereVoie(vessel.vehicleId, cat), cat));
+
 /** Le quai du navire de campagne posé au lieu du groupe : son Port en fonction sous `ctx` (`portDuLieu`), ou tout lieu
- *  pour un bateau fluvial. MDG 15 l.319 ; MSRC 7 l.109-111 ; Lustria 86 l.30 */
+ *  pour qui s'en passe (`accosteEnToutLieu`). MDG 15 l.319 ; MSRC 7 l.109-111 ; Lustria 86 l.30 */
 export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): { escale?: IdDeLieu } {
   const lieu = lieuDuGroupe(s);
-  return lieu && (portDuLieu(lieu, ctx) || estBateauFluvial(vessel, cat)) ? { escale: lieu.id } : {};
+  return lieu && (portDuLieu(lieu, ctx) || accosteEnToutLieu(vessel, cat)) ? { escale: lieu.id } : {};
 }
 
 /** Catégorie d'un service résolu — routage du hub de lieu (#343). `port`/`marche`/`auberge` ont un
@@ -745,6 +774,27 @@ function offreQuiDeveloppe(place: MapPlace, service: PlaceService, sorte?: Pick<
     : [];
 }
 
+/** L'offre qui met au travail les gens de l'établissement `service` du lieu `place`, faite à qui le tient ou y investit tant
+ *  qu'un d'eux a tiré sa Conscience professionnelle sans qu'un poste le tienne (`tenuALOeuvre`) ni qu'on le leur ait
+ *  ordonné (`ordre`) : un Test de Commandement, à la Difficulté que fixe leur table, quoi qu'ils aient tiré. AA 09 l.467 */
+function offreQuiMetAuTravail(place: MapPlace, service: PlaceService, cat: Catalogue): Offre[] {
+  const libres = marquesActives(service).some((m) => m.conscience !== undefined && marqueDeLaSorte(service.kind.id, m.id, cat)?.poste?.conscience && !tenuALOeuvre(service, m.id, cat));
+  if (!libres || service.ordre || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return [];
+  const difficulty = findEffectTableById(CONSCIENCE_PROFESSIONNELLE, cat).entries.flatMap((r) => r.conscience?.bacle?.ordre ?? [])[0];
+  return difficulty
+    ? [{
+      id: OFFRE_QUI_MET_AU_TRAVAIL, temps: { minutes: 60 },
+      flow: {
+        kind: 'test', test: { skill: { id: 'commandement' }, difficulty },
+        reussite: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'mettreAuTravail', etablissement: { lieu: { id: place.id }, etablissement: { id: service.id } } }] } },
+        echec: { kind: 'sequence', etapes: [] },
+      },
+      when: { kind: 'any', of: [{ kind: 'etablissements', sortes: [service.kind.id], min: 1, duHeros: true }, { kind: 'gereUneEntreprise', sorte: { id: service.kind.id } }] },
+      refus: { texte: t('usable.mettre-au-travail.refus') },
+    }]
+    : [];
+}
+
 /** Le niveau suivant de l'établissement `service` parmi les `niveaux` de sa sorte ; `undefined` : il est au plus haut, ou
  *  sa sorte ne se développe pas. */
 export const niveauQuiSuit = (service: Pick<PlaceService, 'niveau'>, niveaux: readonly NiveauDEtablissement[] | undefined): NiveauDEtablissement | undefined =>
@@ -752,6 +802,8 @@ export const niveauQuiSuit = (service: Pick<PlaceService, 'niveau'>, niveaux: re
 
 /** L'offre qui développe un établissement (`offreQuiDeveloppe`). */
 export const OFFRE_QUI_DEVELOPPE = 'developper';
+/** L'offre qui met les gens d'un établissement au travail (`offreQuiMetAuTravail`). */
+export const OFFRE_QUI_MET_AU_TRAVAIL = 'mettre-au-travail';
 
 /**
  * API UNIQUE des SERVICES d'un lieu (#343) : compose en UNE liste le port (`place.port`), le marché
@@ -787,7 +839,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       hostLine: def?.hostLine,
       backdrop: def?.backdrop?.id,
       merchantArchetype: def?.merchantArchetype?.id,
-      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
+      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...offreQuiMetAuTravail(place, s, cat), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
@@ -966,7 +1018,9 @@ import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Identité de campagne pour la bibliothèque (#766) — PLATE à la racine du document depuis #1467

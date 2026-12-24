@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { shipUndercrew } from './shipCrew';
 import type { Combatant } from '../engine/types';
 import type { Get } from './flowTypes';
@@ -15,6 +16,9 @@ const cogue = {
 } as unknown as Combatant;
 const combatants = [cogue, ...crew];
 const get = (() => ({})) as unknown as Get;
+/** Le Talent de qui vaut deux marins sur la voie `voie`, et `c` qui le porte. */
+const gabierSur = (voie: 'maritime' | 'fluvial') => catalogueAvec({ 'talents.json': [{ id: 'gabier-du-banc', type: 'talents', label: 'Gabier du banc', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, test: null, combat: { compteDoubleDansLEquipage: { id: voie } } }] });
+const enGabier = (c: Combatant): Combatant => ({ ...c, talents: [{ talentId: 'gabier-du-banc', times: 1 }] });
 /** Les `n` premiers marins tombés à 0 Blessure. */
 const tues = (n: number) => combatants.map((c, i) => (i >= 1 && i <= n ? (blessuresSurLeProfil({ ...c, wounds: blessuresDeBase(5, 0) }) as Combatant) : c));
 
@@ -30,6 +34,11 @@ describe('shipUndercrew d’une coque hors campagne — son Équipage moins ses 
   it('8 marins tués → 7 présents sous le (É) d’un petit équipage → −2 DR, plafond Succès Minime', () => {
     expect(shipUndercrew(get, cogue, tues(8))).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true });
   });
+
+  it.each([['maritime', 0], ['fluvial', -2]] as const)('le marin valide qui vaut deux marins sur des eaux « %s » en remplace un tombé, sur ses seules eaux (CRB 021 l.452, l.732)', (voie, dr) => {
+    const catalogue = gabierSur(voie);
+    expect(shipUndercrew((() => ({ catalogue })) as unknown as Get, cogue, tues(8).map((c) => (c.id === 'm14' ? enGabier(c) : c))).dr).toBe(dr);
+  });
 });
 
 // Cogue de campagne : 4 héros et 4 inscrits contre le (É) 8 de sa voile. En combat, les héros jouent leur copie de la
@@ -39,7 +48,7 @@ describe('shipUndercrew du navire de campagne — ses héros aptes dans leur ét
   const coque = { ...cogue, kind: 'heros', navireDeCampagneUid: 'navire-1', crewIds: heros.map((h) => h.id) } as unknown as Combatant;
   const vessel = { uid: 'navire-1', vehicleId: 'cogue', crew: [{ roleId: 'mousse', count: 4 }] };
   const enBataille = (tombe: boolean) => [coque, ...heros.map((h, i) => ({ ...structuredClone(h), ...(tombe && i === 0 ? { dead: true } : {}) }))];
-  const getEnCombat = (combattants: Combatant[]) => (() => ({ vessel, party: heros, battle: { combatants: combattants } })) as unknown as Get;
+  const getEnCombat = (combattants: Combatant[]) => (() => ({ vessel, party: heros, compagnies: [], battle: { combatants: combattants } })) as unknown as Get;
 
   it('8 à bord en combat → aucune pénalité', () => {
     const file = enBataille(false);
@@ -49,5 +58,12 @@ describe('shipUndercrew du navire de campagne — ses héros aptes dans leur ét
   it('un héros tombe dans la bataille → 3 héros aptes et 4 inscrits, 7 sous le (É) → −2 DR, plafond Succès Minime', () => {
     const file = enBataille(true);
     expect(shipUndercrew(getEnCombat(file), coque, file)).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true });
+  });
+
+  it.each([['maritime', 0], ['fluvial', -2]] as const)('le héros qui vaut deux marins sur des eaux « %s » en remplace un tombé, sur ses seules eaux (CRB 021 l.452, l.732)', (voie, dr) => {
+    const catalogue = gabierSur(voie);
+    const file = enBataille(true).map((c) => (c.id === 'b' ? enGabier(c) : c));
+    const get = (() => ({ ...getEnCombat(file)(), catalogue })) as unknown as Get;
+    expect(shipUndercrew(get, coque, file).dr).toBe(dr);
   });
 });

@@ -1,11 +1,12 @@
 import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 /** LDB 18 ; LDB 18 l.61/72 */
 import { z } from 'zod';
-import { effetCrbSchema } from '../grammaire/traumatisme';
+import { effetCrbSchema, extractionSchema } from '../grammaire/traumatisme';
 import { document } from '../grammaire/document';
 import { passifsDe } from '../grammaire/mecanique';
 import { idDe, ref } from '../grammaire/ref';
 import { SANS_CONVALESCENCE } from '../grammaire/sousListes';
+import { graviteDeFractureSchema } from '../grammaire/valeurs';
 import { estObjet } from '../../../lib/objet.mjs';
 
 /** LDB 18 l.247/251/273/277/281 */
@@ -42,10 +43,11 @@ const doc = document(
     ops: passifsDe().optional(),
     effetCrb: effetCrbSchema.optional(),
     kind: z.enum(['dechirure', 'fracture']).optional(),
-    severity: z.enum(['mineur', 'majeur']).optional(),
+    severity: graviteDeFractureSchema.optional(),
     prosthesis: z.array(protheseSchema).optional(),
     cumul: cumulSchema.optional(),
     needsSurgery: z.boolean().optional(),
+    extraction: extractionSchema.optional(),
     cosmetic: z.boolean().optional(),
     amputation: z.boolean().optional(),
     passiveKind: z
@@ -60,6 +62,7 @@ const doc = document(
     prosthesis: { label: 'Prothèses compatibles', hint: 'Prothèses pouvant annuler tout ou partie de la séquelle' },
     cumul: { label: 'Règle de cumul', hint: 'Comptage/agrégation d’une séquelle qui s’accumule' },
     needsSurgery: { label: 'Nécessite une opération' },
+    extraction: { label: 'Extraction', hint: 'Corps étranger qu’une opération retire, sans Blessure critique' },
     cosmetic: { label: 'Cicatrice cosmétique', hint: 'Séquelle post-guérison sans effet mécanique' },
     amputation: { label: 'Est une amputation' },
     passiveKind: {

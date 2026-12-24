@@ -51,7 +51,7 @@ import { qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
-import { desEnSuite } from './dice.testkit';
+import { auxDes, desEnSuite } from './dice.testkit';
 import { issueDeTest } from './issueDeTest';
 import { issue } from './tests.testkit';
 
@@ -183,16 +183,16 @@ describe('seuilDePerteBancaire — le seuil affiché est celui du jet (LDB 23 l.
 
 describe('statusIncome — « Gagner de l’argent grâce au Statut » (LDB 08 l.105-120)', () => {
   it('Bronze N : N × 2d10 sous de cuivre', () => {
-    const m = statusIncome('bronze', 2, seq([3, 4, 5, 6])); // (3+4)+(5+6) = 18 sc
+    const m = statusIncome('bronze', 2, auxDes(seq([3, 4, 5, 6]))); // (3+4)+(5+6) = 18 sc
     expect(toBrass(m)).toBe(18);
   });
   it('Argent N : N × 1d10 pistoles ; Or N : N couronnes', () => {
-    expect(toBrass(statusIncome('argent', 2, seq([1, 2])))).toBe(3 * 12);
-    expect(toBrass(statusIncome('or', 3, seq([])))).toBe(3 * 240);
+    expect(toBrass(statusIncome('argent', 2, auxDes(seq([1, 2]))))).toBe(3 * 12);
+    expect(toBrass(statusIncome('or', 3, auxDes(seq([]))))).toBe(3 * 240);
   });
   it('la part de la bande, arrondie à l’inférieur : la moitié (échec), rien (Échec Stupéfiant du LDB)', () => {
-    expect(toBrass(statusIncome('argent', 1, seq([10]), 50))).toBe(Math.floor((10 * 12) / 2));
-    expect(toBrass(statusIncome('or', 5, seq([]), 0))).toBe(0);
+    expect(toBrass(statusIncome('argent', 1, auxDes(seq([10])), 50))).toBe(Math.floor((10 * 12) / 2));
+    expect(toBrass(statusIncome('or', 5, auxDes(seq([])), 0))).toBe(0);
   });
 });
 
@@ -289,12 +289,13 @@ describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
       mkRes({ actorId: 'e', success: true, sl: 3, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'f', success: true, sl: 2, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'j', success: true, sl: 0, stageOutcome: 'campCare' }),
+      mkRes({ actorId: 'm', success: true, sl: 0, stageOutcome: 'campCare', camp: { drOffert: 1, soigne: false } }), // LSS 36 l.27
       mkRes({ actorId: 'k', success: false, sl: -1, stageOutcome: 'campCare' }),
       mkRes({ actorId: 'g', roll: 90, success: false, sl: -1, stageOutcome: 'mapMade' }),
       mkRes({ actorId: 'i', roll: 10, success: true, sl: 2, stageOutcome: 'mapMade' }),
     ]);
     expect(agg.gates).toEqual(['suppressExposure']); // une seule porte, malgré l'échec de b
-    expect(agg.aRepartir).toEqual({ campCare: [{ actorId: 'e', sl: 3 }, { actorId: 'f', sl: 2 }] });
+    expect(agg.aRepartir).toEqual({ campCare: [{ actorId: 'e', sl: 3 }, { actorId: 'f', sl: 2 }, { actorId: 'm', sl: 1, camp: { drOffert: 1, soigne: false } }] });
     expect(agg.etendus).toEqual({ mapMade: [{ actorId: 'g', activityId: 'x', success: false, sl: -1, roll: 90 }, { actorId: 'i', activityId: 'x', success: true, sl: 2, roll: 10 }] }); // Test étendu : chaque jet, dans l'ordre, avec son auteur (LDB 12 l.174)
   });
 });

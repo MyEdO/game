@@ -11,11 +11,10 @@ import { conditionSchema, mecaniqueDe, OP_DEFS, REGIMES_DE_SCENE } from '../data
 import { conditionLockCtx } from '../engine/actorView';
 import { createHero } from '../engine/character';
 import { dayIndex, fromDate, MINUTES_PER_DAY } from '../engine/clock';
-import { desDuTest } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
 import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, charDRBonusOf, skillDRBonus } from '../engine/ops';
+import { applyOps, charDRBonusOf } from '../engine/ops';
 import { testValue } from '../engine/skills';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { zonesDeLEcran } from '../hote/ecran';
@@ -26,6 +25,7 @@ import { applyEffects } from './combatEffects';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { runDailyUpkeep } from './upkeep';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 
 const source = { book: 'mer-des-griffes', page: 130 };
 const [HUMEUR, LUNE] = [idDeFixture('jauge', 'humeur-du-banc'), idDeFixture('jauge', 'lune-du-banc')];
@@ -114,7 +114,7 @@ it('à cadence, un facteur se note et se tire à l’échéance du mois', () => 
 
 it('à cadence, une op jouée sans horloge laisse la période s’ouvrir au premier entretien', () => {
   const debut = aLaDate(10);
-  applyOps(heros(), [glisser(LUNE, 'ombre') as never], { idNeuf: idsDeTest, rng: desDuTest, auteurId: null });
+  applyOps(heros(), [glisser(LUNE, 'ombre') as never], { idNeuf: idsDeTest, auteurId: null });
   expect(heros().jauges![LUNE]).toEqual({ score: 0, notes: ['ombre'] });
   passer(1);
   expect(heros().jauges![LUNE]).toEqual({ score: 0, depuis: minuitApres(debut), notes: ['ombre'] });

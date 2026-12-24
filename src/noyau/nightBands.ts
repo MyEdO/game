@@ -25,6 +25,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { isNightTestKind } from '../engine/types';
 import { denouerLaRangee, type CascadeApplier } from './cascade';
 import { estMembreHorsGroupe, porteurParId } from './monde/combatants';
+import { attendSonDestin } from './combat/hitModifiers';
 import { touchActors } from './combatOrParty';
 import {
   bandStep,
@@ -169,13 +170,13 @@ export function bandeDeNuit(rowFn: NightRowApplier, bandFn?: NightBandApplier): 
     const insert: BuiltCascadeStep[] = [];
     for (const row of step.participants) {
       const hero = porteurParId(get(), row.id);
-      if (!hero || !row.result) { row.outcome = []; continue; }
+      if (!hero || !row.result || attendSonDestin(get(), hero)) { row.outcome = []; continue; }
       const out = rowFn(get, set, step, row, hero, ctx);
       const lines = denouerLaRangee(row, out?.applique ?? []);
       if (!out?.dejaDites) for (const l of lines) get().ecrireAuJournal(l.entree, row.id);
       if (out?.insert?.length) insert.push(...out.insert);
     }
-    set(touchActors(get()));
+    set(touchActors(get(), step.participants.map((r) => r.id)));
     const bandeEnCours = get().pendingCascade?.participants === ctx.steps;
     return { insert: bandFn ? bandFn(get, set, step, ctx, insert) : nightBands(insert, bandeEnCours ? get : undefined) };
   };
@@ -236,7 +237,7 @@ export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[
   const etat = get();
   const heros = (band.participants ?? []).flatMap((r) => {
     const h = porteurParId(etat, r.id);
-    return h && !h.dead ? [h] : [];
+    return h && !h.dead && !attendSonDestin(etat, h) ? [h] : [];
   });
   const { bande, applique } = exposureWaveBand(heros, {
     route: band.kind as (typeof EXPOSURE_BAND_KINDS)[number], id: String(m.id), volet: m.kind as ExposureKind,
@@ -295,9 +296,9 @@ export function exposureWaveBand(
       id: `${id}-${h.id}`, kind: route, actor: h, icon: 'repos/froid',
       label: stepPrecision(t('step.exposition'), t(volet === 'froid' ? 'step.froid' : 'step.chaleur')),
       difficulty: equipement ? easeDifficulty(difficulte, -manquantes * equipement.cransParPieceManquante) : difficulte,
-      stake,
+      stake, ...(volet === 'froid' ? { contexte: 'froid' as const } : {}),
       ligne: {
-        test: { skill: { id: 'resistance' } }, surLaCible: equipement?.cransParPieceManquante ? [] : exposureCoatMods(h, volet, cat),
+        test: { skill: { id: 'resistance' }, ...(volet === 'chaleur' ? { contexte: 'etat' as const } : {}) }, surLaCible: equipement?.cransParPieceManquante ? [] : exposureCoatMods(h, volet, cat),
         surLeDR: drDExposition(h, volet, cat, auRepos), pont, sources: surcharge ? [surcharge] : [],
       },
       meta: { kind: volet },

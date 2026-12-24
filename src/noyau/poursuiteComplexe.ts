@@ -36,7 +36,6 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { battleRng } from './battleRng';
 import type { CascadeApplier } from './cascade';
 import { etapeDeRecuperation, issueDeLaRecuperation } from './combat/recover';
 import { applyLeafOps, MAIN_RENDUE } from './combatEffects';
@@ -218,7 +217,7 @@ const milieux = (s: JeuLu, p: CampsDePoursuite): readonly string[] => milieuxDeL
 /** Joue `ops` sur `c`, et rend ce qu'elles disent ; un dé qu'elles demandent s'ouvre en étape (`applyLeafOps`). */
 function infliger(get: Get, set: Set, c: Combatant, ops: readonly GameOp[], label?: PlayerText): EntreeDuJournal[] {
   if (!ops.length) return [];
-  const lignes = applyLeafOps(get, set, c, { type: 'ops', ops: [...ops], ...(label ? { label } : {}) }, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: REGLE });
+  const lignes = applyLeafOps(get, set, c, { type: 'ops', ops: [...ops], ...(label ? { label } : {}) }, { idNeuf: get().forgerUnId, auteurId: null, source: REGLE });
   set(touchActors(get()));
   return lignes === MAIN_RENDUE ? [] : lignes;
 }
@@ -793,7 +792,7 @@ export const TABLES = {
       const s = get();
       const cat = catalogueDu(s);
       souffler(get, set, id);
-      const applique = issueDeLaRecuperation(get, prisDe(get, step), { ...step, result: r });
+      const applique = issueDeLaRecuperation(get, set, prisDe(get, step), { ...step, result: r });
       set(touchActors(get()));
       const enlise = laCourse(get).enlises[id];
       if (!enlise) return { applique };

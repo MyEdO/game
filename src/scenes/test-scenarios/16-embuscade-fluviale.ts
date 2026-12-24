@@ -11,7 +11,7 @@ const CREW = [idDuHerosDeScenario('soldat'), idDuHerosDeScenario('chasseur')] as
 
 /** Le groupe de la vitrine, ses deux membres d'équipage postés sur le pont. MSRC 07 l.78 */
 const groupe = (idNeuf: FabriqueDId): Combatant[] =>
-  groupeVitrineDeScenario(idNeuf).map((h) => (CREW.includes(h.id as (typeof CREW)[number]) ? { ...h, shipStation: 'pont' } : h));
+  groupeVitrineDeScenario(idNeuf).map((h) => (CREW.includes(h.id as (typeof CREW)[number]) ? { ...h, station: 'pont' } : h));
 
 /** Le pont principal des barges. */
 const PONT = 1;

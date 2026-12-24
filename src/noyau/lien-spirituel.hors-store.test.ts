@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { dureeEnJours } from '../engine/clock';
-import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { choixProposes } from '../engine/naissanceDuFamilier';
@@ -17,6 +16,7 @@ import type { Combatant, EffectSource } from '../engine/types';
 import { gesteDuVerbe, SANS_PISTE } from '../hote/geste';
 import { garanti } from '../lib/garanti';
 import { testScene } from '../scenes/test-fixture';
+import { nourri } from '../engine/privation.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -59,7 +59,7 @@ function ouvrir(o: { betes?: (id: string) => Bete[]; jours?: number; interlude?:
   h.talents = [...h.talents, { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
   h.spells = [RITUEL];
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: {
-    party: heros,
+    party: heros.map(nourri),
   } });
   banc.actions.lancerLaScene(testScene());
   banc.setState((s) => ({ possessions: (o.betes ?? ((id) => [animal('pos-chat', id)]))(h.id), ...avecLaPosition(s, { lieu: lieuDeTest('altdorf') }) }));
@@ -203,7 +203,7 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
     const { banc, id } = ouvrir();
     mage(banc).aiControlled = true;
     applyLeafOps(banc.getState, banc.setState, garantiBete(banc), { type: 'ops', on: 'target', ops: [{ op: 'lierLaBete', trait: { id: 'familier-lie' } }] },
-      { idNeuf: idsDeTest, rng: desDuTest, auteurId: id });
+      { idNeuf: idsDeTest, auteurId: id });
     expect(etape(banc)).toBeUndefined();
     expect(lie(banc)).toBe(true);
   });
@@ -214,7 +214,7 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
       const source = { kind: 'objet', id: 'malepierre-brute' } as EffectSource;
       const niveau: SourceDExposition['niveau'] = 'moderee';
       applyLeafOps(banc.getState, banc.setState, mage(banc), { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: niveau, nature: 'spirituelle', difficulty: 'difficile' }] },
-        { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, source });
+        { idNeuf: idsDeTest, auteurId: null, source });
       const s = banc.getState();
       const qui = [...(s.pendingCorruption ? [s.pendingCorruption] : []), ...s.corruptionQueue].map((p) => p.heroId).sort();
       banc.setState({ pendingCorruption: null, corruptionQueue: [] });

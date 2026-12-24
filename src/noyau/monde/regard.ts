@@ -91,6 +91,12 @@ function mursDuComble({ sol, plafond, contour, tourelles }: PlancherDuPlan): Par
   }));
 }
 
+/** Les points visés à chaque hauteur d'une silhouette (`hauteursVisees`) : au centre et à un rayon de part et d'autre. */
+export const LARGEURS_VISEES = [0, -1, 1] as const;
+
+/** Une silhouette dont `points` points sont cachés est-elle à couvert ? `couvert-silhouette-seuil` ; LDB 14 l.72-86 */
+export const aCouvert = (points: number, cat: Catalogue): boolean => points >= regle('couvert-silhouette-seuil', cat);
+
 /** Ce que cachent le bâti et les décors du sol de `scene`, les portes dans l'état de `ouverte`. */
 export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes, conduits, courtines }: ReturnType<typeof atelierDuMonde>, vis: readonly Pick<Conduit, 'contour' | 'bas' | 'haut'>[]) {
   const { enReleve } = reperesDuReleve(scene), emprises = new Map(scene.emprises?.map((e) => [e.id, e]));
@@ -175,7 +181,7 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
   return function regard(oeil: Vise, cible: Silhouette, ouverte: (porte: string) => boolean, { corps = [], voiles = [] }: SurLeRegard = {}): VueDUnPoint {
     const rayon = cible.rayonM ?? RAYON_DE_L_OEIL_M, d = Math.hypot(cible.x - oeil.x, cible.y - oeil.y);
     const n = d ? { x: -(cible.y - oeil.y) * rayon / d, y: (cible.x - oeil.x) * rayon / d } : { x: 0, y: 0 };
-    const points = cible.cotes.flatMap((h) => [0, -1, 1].map((s): Vise => ({ x: cible.x + s * n.x, y: cible.y + s * n.y, h })));
+    const points = cible.cotes.flatMap((h) => LARGEURS_VISEES.map((s): Vise => ({ x: cible.x + s * n.x, y: cible.y + s * n.y, h })));
     const arretes = points.map((p) => plancherEntre(oeil, p));
     const caches = arretes.slice();
     let pire = { points: arretes.filter(Boolean).length, couvre: 'totale' as CoverClass };
@@ -198,6 +204,6 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
       else if (siens && siens === pire.points) pire.couvre = couvertLePlusProtecteur(pire.couvre, couvre);
     }
     if (arretes.every(Boolean)) return { blocked: true, cover: 'totale' };
-    return { blocked: false, cover: caches.filter(Boolean).length >= regle('couvert-silhouette-seuil', cat) ? pire.couvre : 'none' };
+    return { blocked: false, cover: aCouvert(caches.filter(Boolean).length, cat) ? pire.couvre : 'none' };
   };
 }

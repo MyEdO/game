@@ -26,7 +26,7 @@ const sort: Sort = {
     oui: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] } },
     non: {
       kind: 'effet',
-      effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: idDeFixture('creature', INVOQUE) }, count: 0, countPerSL: { every: 1, amount: 1 }, allyOfCaster: false }] },
+      effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: idDeFixture('creature', INVOQUE) }, count: 0, countPerSL: { every: 1, amount: 1 }, camp: 'adverse' }] },
     },
   },
 };

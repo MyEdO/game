@@ -207,7 +207,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
     });
     scene.entities.push(...[PREMIER, SECOND].map((id, x) => ({
       id, kind: 'personnage' as const, creature: { id: 'humain' }, pos: { x, y: 0 },
-      merchant: { archetype: { id: 'armurier' }, settlement: 'village' as const, rayon: [ALIMENT, BOISSON, LIMITE, EXOTIQUE], buyMarkup: 1 },
+      merchant: { archetype: { id: 'armurier' }, settlement: mj ? 'ville' as const : 'village' as const, rayon: [ALIMENT, BOISSON, LIMITE, EXOTIQUE], buyMarkup: 1 },
     })));
     const copie = snapshotSave(partie.etat(), '2026-11-30T00:00:00Z');
     partie.fermer();
@@ -543,8 +543,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
     try {
       tirerLeRabais(partie);
       ouvrirParLInterlude(partie, PREMIER);
-      expect(partie.etat().pendingCascade?.purpose).toBe('test');
-      expect(partie.etat().pendingCascade?.participants[0]?.kind).toBe('stockDuMarchand');
+      expect(partie.etat().pendingEtalLot?.lot.cible).toBe('reassort');
       partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
       expect(partie.etat().interlude?.phase).toBe('achats');
       expect(droit(partie)).toBeDefined();

@@ -13,7 +13,6 @@ import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { dePoseDe, donneeDe } from '../engine/journal.testkit';
 import type { FaitApplique } from '../engine/faits';
@@ -21,7 +20,7 @@ import { nomDe } from '../engine/nom';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../engine/types';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { currentSeason } from '../engine/travelStages';
 import { contractDisease } from '../engine/disease';
@@ -58,7 +57,7 @@ function sousLesTempsDeTest(): void {
     ...livreDe(origine),
     'weather.json': {
       ...meteo,
-      conditions: [...meteo.conditions, { id: GIVRE, label: 'Givre de test', temperature: GLACE }, { id: FOURNAISE, label: 'Fournaise de test', temperature: BRULANT }, { id: VERGLAS, label: 'Verglas de test', temperature: VERGLACANT }, { id: ETUVE, label: 'Étuve de test', temperature: TORRIDE }, { id: CANICULE, label: 'Canicule de test', temperature: ACCABLANT }],
+      conditions: [...meteo.conditions, { id: GIVRE, label: 'Givre de test', icon: 'meteo/beau', temperature: GLACE }, { id: FOURNAISE, label: 'Fournaise de test', icon: 'meteo/beau', temperature: BRULANT }, { id: VERGLAS, label: 'Verglas de test', icon: 'meteo/beau', temperature: VERGLACANT }, { id: ETUVE, label: 'Étuve de test', icon: 'meteo/beau', temperature: TORRIDE }, { id: CANICULE, label: 'Canicule de test', icon: 'meteo/beau', temperature: ACCABLANT }],
       temperatures: [
         ...meteo.temperatures,
         { id: GLACE.id, label: 'Glace de test', testEveryHours: 4, difficulty: 'difficile', exposure: 'froid', source },
@@ -137,7 +136,7 @@ describe('la nuit dehors : volet et Difficulté de la température du temps du l
 
   it('un héros sous protection magique de la météo n’a aucun Test, et le journal le dit', () => {
     const abrite = heros('b');
-    applyOps(abrite, [{ op: 'weatherWard' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Peau de loup d’hiver', defaultDurationRounds: 9999 });
+    applyOps(abrite, [{ op: 'weatherWard' }], { auteurId: null, idNeuf: idsDeTest, label: 'Peau de loup d’hiver', defaultDurationRounds: 9999 });
     banc.setState({ party: [heros('a'), abrite], journal: [] });
     const bandes = nuitDehors(GIVRE, () => true);
     expect(bandes.map((b) => b.participants!.map((r) => r.id))).toEqual([['a'], ['a']]);
@@ -208,7 +207,7 @@ describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la mala
     reglerLaPartie('voyage-attraper-froid', true);
     let jour = 0;
     while (!!entreeDe('weather', currentSeason(jour * MINUTES_PER_DAY, get().catalogue), get().catalogue)?.froide !== froide) jour++;
-    banc.setState({ gameTime: jour * MINUTES_PER_DAY + 8 * 60, travelPlan: null });
+    banc.setState({ gameTime: jour * MINUTES_PER_DAY + 8 * 60, lastUpkeepDay: jour, travelPlan: null });
   }
   const maladies = () => (get().party[0].diseases ?? []).map((d) => [d.id, d.durationMinutes / MINUTES_PER_DAY]);
 
@@ -424,7 +423,7 @@ describe('la nuit pendant une Étape lit la saison de l’Étape : la maladie de
     banc.recomposer(catalogueSousLesTempsDeTest(get().catalogue));
     reglerLaPartie('voyage-attraper-froid', true);
     banc.setState({ party: [heros('a')] });
-    banc.setState({ gameTime: jourChaud(), travelPlan: plan() as never });
+    banc.setState({ gameTime: jourChaud(), lastUpkeepDay: dayIndex(jourChaud()), travelPlan: plan() as never });
     nuitDehors('pluie', (n) => n > 0);
     expect(effetsDe('a', 'froid'), 'prémisse : l’échec s’applique').toEqual(FROID_1);
     expect((get().party[0].diseases ?? []).map((d) => d.id)).toEqual(maladie);

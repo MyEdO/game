@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { tickDurations } from './conditions';
+import { poserLEtat, tickDurations } from './conditions';
 import { resolveSoinDEtat } from './healing';
+import { auxDes } from './maladie.testkit';
+import { aucunDe } from './dice.testkit';
 import { combattantDeTest, blesseDeTest } from './combattantDeTest.testkit';
 import { entreeDeFait } from './faits';
 import { campOf } from './relations';
@@ -15,7 +17,8 @@ const extenue = (c: Combatant) => entreeDeFait(c, { genre: 'etat', cible: c.id, 
 /** #4574 G1 : un État posé ou retiré se dit par son fait, jamais par une ligne qui le redit. */
 describe('un État échu ou soigné se dit par son fait', () => {
   it('un État de sort à son dernier Round sort tout entier, dit par son fait, puis sa suite de sortie (LDB 47 l.311 ; LDB 16 l.129)', () => {
-    const c = combattantDeTest({ label: 'X', conditions: [{ id: 'sonne', value: 2, roundsLeft: 1 }] });
+    const c = combattantDeTest({ label: 'X' });
+    poserLEtat(c, 'sonne', 2, cat, { duree: { roundsLeft: 1 } });
     const dits = tickDurations(c, cat).journal.filter((e) => e.sorte === 'fait');
     expect(dits).toEqual([
       entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: 'sonne', valeur: -2, tous: true }),
@@ -25,12 +28,12 @@ describe('un État échu ou soigné se dit par son fait', () => {
 
   it('le soin d’Hémorragie réussi au DR 2 retire trois pions, dits par leur fait (LDB 09 l.260)', () => {
     const c = blesseDeTest(5, { conditions: [{ id: 'hemorragique', value: 3 }] });
-    expect(resolveSoinDEtat(c, 'hemorragique', 2, true, { test: 'guerison', bandages: false, roll: 20 }, cat, 3))
+    expect(resolveSoinDEtat(c, 'hemorragique', 2, true, { test: 'guerison', bandages: false, roll: 20 }, cat, 3, auxDes(aucunDe, cat), 0))
       .toEqual([entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: 'hemorragique', valeur: -3 }), extenue(c)]);
   });
 
   it('le soin d’Hémorragie raté sans Bandages ne dit rien : la fenêtre du soin montre l’issue', () => {
     const c = blesseDeTest(5, { conditions: [{ id: 'hemorragique', value: 3 }] });
-    expect(resolveSoinDEtat(c, 'hemorragique', -1, false, { test: 'guerison', bandages: false, roll: 70 }, cat, 3)).toEqual([]);
+    expect(resolveSoinDEtat(c, 'hemorragique', -1, false, { test: 'guerison', bandages: false, roll: 70 }, cat, 3, auxDes(aucunDe, cat), 0)).toEqual([]);
   });
 });

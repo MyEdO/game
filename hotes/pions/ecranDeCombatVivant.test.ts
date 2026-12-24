@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { texteDe } from '../../src/lib/insecables.testkit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as combat from '../../src/hote/combat';
 import type { Pas } from '../../src/hote/combat';
@@ -103,6 +104,30 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
     }
   });
 
+  it.each(['mouse', 'touch'] as const)('une case atteignable dit ce qu’il en coûte d’y aller ; un clic y marche, au doigt le second toucher (%s ; MyEdO/game#6888)', (pointerType) => {
+    const t = ouvrir('manuel');
+    const cases = () => [...t.racine.querySelectorAll<SVGElement>('.plateau .case.jouable[data-jeu]')];
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || cases().length > 0);
+      for (const c of cases()) expect(c.dataset.bulle).toMatch(/^Marche · \d+ cases?$/);
+      const vers = cases()[0], actif = t.racine.querySelector<HTMLElement>('.pion.actif')!.dataset.id!;
+      const survolees: EventTarget[] = [];
+      t.racine.addEventListener('mouseover', (ev) => survolees.push(ev.target!));
+      const presser = () => { vers.dispatchEvent(new PointerEvent('click', { bubbles: true, cancelable: true, pointerType })); vi.runAllTimers(); };
+      const cle = () => { const { x, y } = t.etat().battle!.combatants.find((c) => c.id === actif)!.pos!; return `${x},${y}`; };
+      const depart = cle();
+      if (pointerType === 'touch') {
+        presser();
+        expect([cle(), survolees], 'le premier toucher montre la case').toEqual([depart, [vers]]);
+      }
+      presser();
+      expect(cle()).toBe(vers.dataset.cle);
+      expect(t.racine.querySelector('.plateau .case[data-bulle]:not(.jouable)'), 'seule une case atteignable dit son coût').toBeNull();
+    } finally {
+      t.fermer();
+    }
+  });
+
   it('un onglet de la barre s’ouvre au clic et le reste après un geste ; la liste d’une offre s’ouvre et se referme (#7448)', () => {
     const t = ouvrir('manuel', 3, {}, 'dome');
     const ouvert = () => t.racine.querySelector('#barre #gestes')!.className;
@@ -123,6 +148,37 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       expect([ouvert(), liste() > 0]).toEqual(['gestes', true]);
       cliquer(sorts());
       expect([ouvert(), liste()]).toEqual(['gestes', 0]);
+    } finally {
+      t.fermer();
+    }
+  });
+
+  it('le joueur garnit un emplacement libre, y déplace une case pleine et la vide ; la garniture se referme à chaque geste (MyEdO/game#7778)', () => {
+    const t = ouvrir('manuel', 3, {}, 'dome');
+    const noms = () => [...t.racine.querySelectorAll('.main #rapides .case-r > .rubrique')].map((c) => c.textContent);
+    const liste = () => t.racine.querySelector('.main #liste');
+    const libre = () => t.racine.querySelector('.main #rapides [data-a="garnir"]');
+    const ranger = (nom: string) => cliquer([...liste()!.querySelectorAll('[data-jeu]')].find((b) => b.textContent === nom)!);
+    const clicDroit = (rang: number) => t.racine.querySelectorAll('.main #rapides .case-r button')[rang].dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    try {
+      jouerAuClic(t.ecran, () => !!t.close() || !!libre());
+      const depart = noms();
+      const vide = depart.indexOf('Libre');
+      cliquer(libre()!);
+      expect(liste()?.querySelector('.rub')?.textContent).toBe(`Emplacement ${vide + 1}`);
+      cliquer(libre()!);
+      expect(liste(), 'le même clic la referme').toBeNull();
+      cliquer(libre()!);
+      ranger('Défensive');
+      expect(noms(), 'Défensive au rang ouvert').toEqual(depart.map((nom, k) => (k === vide ? 'Défensive' : nom)));
+      expect(liste(), 'la garniture se referme').toBeNull();
+      clicDroit(0);
+      ranger('Défensive');
+      expect(noms()[0], 'Défensive prend la première case').toBe('Défensive');
+      const echange = noms()[vide];
+      clicDroit(0);
+      ranger('Vider la case');
+      expect([noms()[0], noms()[vide]], 'la première se vide, l’échangée reste').toEqual(['Libre', echange]);
     } finally {
       t.fermer();
     }
@@ -223,12 +279,12 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       }
       const recit = v.racine.querySelector<HTMLElement>('.main .ecran-plein')!;
       expect(recit, 'aucun récit posé').toBeTruthy();
-      expect(recit.querySelector('[data-place="issue/suite"]')!.textContent, 'les PX de la victoire').toBe(t('ecran.victoire.px.chacun', { px: 20 }));
+      expect(texteDe(recit.querySelector('[data-place="issue/suite"]')), 'les PX de la victoire').toBe(t('ecran.victoire.px.chacun', { px: 20 }));
       expect(recit.querySelectorAll('[data-place="fenetre/pleine-gauche"] .ligne-b').length, 'la perte du membre touché').toBe(1);
       const depecer = recit.querySelector<HTMLElement>('[data-place="fenetre/pleine-centre"] .options [data-jeu]')!;
       const jeu = JSON.parse(depecer.dataset.jeu!) as { type: string; args: string[] };
       expect([depecer.closest('.ligne-de-liste')!.querySelector('.n')!.textContent, jeu.type, ...jeu.args.slice(0, 2)], 'le dépeçage au bout du vaincu')
-        .toEqual([expect.stringContaining('×1'), 'fenetreChoisir', 'victoire', 'depecer']);
+        .toEqual(['Grand Loup', 'fenetreChoisir', 'victoire', 'depecer']);
     } finally {
       v.fermer();
     }

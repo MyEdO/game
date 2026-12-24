@@ -1,0 +1,162 @@
+[
+  {
+    "id": "voile",
+    "type": "propulsions",
+    "label": "Voile",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 103,
+      "note": "MDG 13 l.17-18, l.62, l.99-106"
+    },
+    "competence": {
+      "id": "voile"
+    },
+    "vent": "voiles",
+    "colonne": "voile",
+    "localisations": [
+      "greement"
+    ],
+    "forcerLeRythme": [
+      {
+        "bonusM": 1,
+        "difficulty": "tresDifficile"
+      }
+    ],
+    "periodeDeTravail": 8
+  },
+  {
+    "id": "avirons",
+    "type": "propulsions",
+    "label": "Avirons",
+    "icon": "voyage/barge",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 103,
+      "note": "MDG 13 l.19, l.62, l.99-106"
+    },
+    "competence": {
+      "id": "ramer"
+    },
+    "vent": "autres",
+    "colonne": "avirons",
+    "localisations": [
+      "avirons"
+    ],
+    "forcerLeRythme": [
+      {
+        "bonusM": 1,
+        "difficulty": "difficile"
+      },
+      {
+        "bonusM": 2,
+        "difficulty": "tresDifficile"
+      }
+    ],
+    "periodeDeTravail": 2
+  },
+  {
+    "id": "vapeur",
+    "type": "propulsions",
+    "label": "Vapeur",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 99,
+      "note": "MDG 12 l.311 ; MSRC 12 l.255"
+    },
+    "maison": "MDG 13 l.573-582 n'imprime que trois colonnes de Localisation (Avirons, Voile, Avirons et Voile) : un bateau que seule la vapeur meut lit la colonne Avirons, celle d'un bateau sans gréement. #7491",
+    "competence": {
+      "id": "metier",
+      "spec": "ingenieur"
+    },
+    "colonne": "avirons",
+    "localisations": []
+  },
+  {
+    "id": "turbine-aeronautique",
+    "type": "propulsions",
+    "label": "Turbines à vapeur",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.43"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 108,
+        "quote": "Steam Engine"
+      }
+    ],
+    "maison": "Colonne Avirons, celle d’un bateau sans gréement, pour tout aéronef : DPG 29 l.29-36 n’en imprime aucune, et celle du dirigeable, EER 014 l.53-58, attend la visée d’une partie du véhicule (#7491). #7421",
+    "competence": {
+      "id": "voile",
+      "spec": "aeronef"
+    },
+    "vent": "voiles",
+    "colonne": "avirons",
+    "localisations": []
+  },
+  {
+    "id": "ailettes",
+    "type": "propulsions",
+    "label": "Ailettes et ailerons",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.41"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 108,
+        "quote": "Wind"
+      }
+    ],
+    "maison": "Colonne Avirons, celle d’un bateau sans gréement, pour tout aéronef : DPG 29 l.29-36 n’en imprime aucune, et celle du dirigeable, EER 014 l.53-58, attend la visée d’une partie du véhicule (#7491). #7421",
+    "competence": {
+      "id": "voile",
+      "spec": "aeronef"
+    },
+    "vent": "voiles",
+    "colonne": "avirons",
+    "localisations": []
+  },
+  {
+    "id": "roues-a-aubes",
+    "type": "propulsions",
+    "label": "Roues à aubes",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 112,
+      "note": "DPG 30 l.27, l.37"
+    },
+    "maison": "DPG 30 l.27 affranchit ces bateaux du vent, et l.37 les barre à la Voile, chacun sa Spécialisation. Le livre n’imprime pas de table de Localisation : ils lisent la colonne Avirons, celle d’un bateau sans gréement.",
+    "competence": {
+      "id": "voile"
+    },
+    "colonne": "avirons",
+    "localisations": []
+  },
+  {
+    "id": "machine-a-vapeur-roulante",
+    "type": "propulsions",
+    "label": "Machine à vapeur roulante",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 105,
+      "note": "DPG 28 l.23, l.29-33"
+    },
+    "maison": "Aucune table de Localisation d’un véhicule terrestre à vapeur : la colonne Avirons, celle d’une coque sans gréement, tient lieu de défaut.",
+    "competence": {
+      "id": "conduite-d-attelage"
+    },
+    "colonne": "avirons",
+    "localisations": []
+  }
+]

@@ -11,8 +11,9 @@
 #f-sections.dossier .vignette>div{height:100%;background:radial-gradient(circle at 50% 40%,#4a3020,var(--chene-nuit) 80%);box-shadow:inset 0 0 0 1px var(--noir)}
 #f-sections.dossier .vignette svg{display:block;width:100%;height:100%}
 #f-sections .prose{margin:6px 0 0;font-size:15px;line-height:21px;color:var(--encre)}
-#f-sections .prose.livre:first-child{margin-top:0}
+#f-sections :is(.prose.livre:first-child,.rub+.prose.livre){margin-top:0}
 #f-sections ul.prose{padding-left:18px}
+#f-sections .prose.livre+.plaques{margin-top:8px}
 #f-sections .etats{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin-top:22px;padding-top:16px;border-top:1px solid var(--filet-encre)}
 #f-sections .etat-n{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--encre-3)}
 #f-sections .etat-n b{font-size:15px;color:var(--encre);font-weight:600}

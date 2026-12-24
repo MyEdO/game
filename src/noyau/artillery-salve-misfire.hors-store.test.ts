@@ -34,6 +34,8 @@ const etapeCourante = (): CascadeStep | undefined => {
 /** POSE `valeur` sur chaque dé que la porte ouvre, et avance — le geste du joueur, jamais un appel
  *  moteur. Rend les `kind` des étapes jouées, dans l'ordre. */
 const poserLesDes = (valeur: number): string[] => draineCascade(banc.getState, 8, poseSurDeNonTombe(valeur));
+/** Les dés de la Maladresse parmi les étapes `kinds`, sans celles des Blessures critiques de ses touches. */
+const desDeMaladresse = (kinds: string[]): string[] => kinds.filter((k) => k === 'casseDArme' || k === 'toucheDeMaladresse');
 const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 40, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mkHero = (id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({ id, name: id, kind: 'heros', characteristics: { ...chars },
@@ -96,7 +98,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
     expect(issue, 'le d10 de la table part à la porte : rien n’est appliqué avant').toBe(MAIN_RENDUE);
     expect(chef.wounds.current, 'aucune Blessure tant que le dé n’est pas tombé').toBe(20);
     expect(etapeCourante()?.table?.tableId).toBe('artillerie-salve-incident');
-    expect(poserLesDes(2), 'une seule étape : la table (l’arme n’est pas Solide)').toEqual(['casseDArme']);
+    expect(desDeMaladresse(poserLesDes(2)), 'une seule étape : la table (l’arme n’est pas Solide)').toEqual(['casseDArme']);
     expect(chef.wounds.current).toBeLessThan(20);
     // Table (1-4) : Bras principal, les Dégâts de l'arme et un dé des unités (AA 10 l.270-277).
     const [, rangee, , incident, , salve, touche] = get().battle!.log.map((l) => l.entree);
@@ -138,7 +140,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
       const { get, set } = setup(chef);
       expect(applyOups(get, set, chef, piece, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } })).toBe(MAIN_RENDUE);
       expect(etapeCourante()?.de?.seuil?.indice, `dé ${de} : le 1ᵉʳ dé est LA Sauvegarde Solide`).toBe(9);
-      expect(poserLesDes(de), `dé ${de} : la sauvegarde, puis la table — aucun second dé Solide ; 9, une Localisation par charge restante`).toEqual(['casseDArme', 'casseDArme', ...(brisee ? [] : Array(5).fill('toucheDeMaladresse'))]);
+      expect(desDeMaladresse(poserLesDes(de)), `dé ${de} : la sauvegarde, puis la table — aucun second dé Solide ; 9, une Localisation par charge restante`).toEqual(['casseDArme', 'casseDArme', ...(brisee ? [] : Array(5).fill('toucheDeMaladresse'))]);
       expect(!chef.weapons.includes(piece), `dé ${de} : la pièce brisée quitte les mains`).toBe(brisee);
       const brisees = faitsDe(banc.getState().battle!.log.map((l) => l.entree)).filter((f) => f.genre === 'objet' && f.issue === 'brisee');
       expect(brisees, `dé ${de} : le journal dit une fois la pièce brisée, par son fait`).toHaveLength(brisee ? 1 : 0);
