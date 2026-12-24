@@ -1,8 +1,8 @@
 /**
  * LES GESTES D'EXPLORATION DU GROUPE (#2898) : ce que le groupe peut jouer, chaque geste écrit en verbe du noyau et ses
  * arguments, pour un hôte qui les donne prêts à jouer. Les arêtes qu'il borde (`aretesUtilisables`, offertes comme à
- * l'écran : `aretesOffertes`), les sauts (`atterrissagesDeSaut`), les sorties de scène (déclencheurs à transition,
- * `triggersEnJeu`), les offres des entités à sa portée (`offresDExploration` : parler, commercer, s'asseoir, une action
+ * l'écran : `aretesOffertes`), les sauts que prend son chemin (`atterrissagesDeSaut`), les sorties de scène
+ * (déclencheurs à transition, `triggersEnJeu`), les offres des entités à sa portée (`offresDExploration` : parler, commercer, s'asseoir, une action
  * authorée, un objet posé au sol à ramasser), refusées avec leur raison, la désignation d'un autre héros debout comme meneur
  * hors dialogue (`designerLeMeneur`), la carte du monde quand le groupe est à l'un de ses lieux ou en voyage (`ouvrirLaCarte`), l'écran du lieu où il se tient
  * (`ouvrirLeLieu`), puis les dénivelés qu'il borderait ailleurs à son étage (`gesteDeDenivele`), le plus proche de chaque libellé, du
@@ -113,7 +113,8 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
     const marche = geste.verbe === 'cliquerLaCase' ? marcheVers(s, chemins, geste.args[0]) : { gestes: [geste] };
     if (marche) out.push({ libelle: arete.libelle, gestes: marche.gestes });
   }
-  for (const a of marcheOuverte(s) ? atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(scene, s.party), cat) : []) {
+  for (const a of marcheOuverte(s) ? atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(scene, s.party, cat), cat) : []) {
+    if (chemins.vers(a)?.length !== 2) continue;
     out.push({ libelle: t('exploration.saut', { x: a.x, y: a.y }), gestes: [{ verbe: 'cliquerLaCase', args: [a] }] });
   }
   for (const trig of scene.triggers) {

@@ -1,15 +1,17 @@
 // Construit le site des pages web du dépôt sous `dist/site/` (ignoré par git), que `.github/workflows/pages.yml`
 // publie sur GitHub Pages : l'accueil (`accueil/`, par `construireUnePlanche`) à la racine, et chaque page de `PAGES`
 // (`accueil/accueil.ts`), construite par son script (`construire`) sous `dist/<dossier>/`, sous `<dossier>/`. Les sons d'effet du registre vont une fois sous
-// `sons/`, que le lecteur du kit lit à côté de chaque page (`hotes/kit/sons.ts`, `deposerLesSons`). #5804 #5971 #5792
+// `sons/`, que le lecteur du kit lit à côté de chaque page (`hotes/kit/sons.ts`, `deposerLesSons`), et l'image de chaque
+// plateau de combat une fois sous `images-des-plateaux/` (`deposerLesPlateaux`, par le navigateur épinglé). #5804 #5971 #5792
 // Usage : node scripts/web/construire-le-site.mjs
 import { execFileSync } from 'node:child_process';
-import { cpSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { construireUnePlanche, deposerLesEpingles } from './construire-une-page.mjs';
 import { PAGES } from './accueil/accueil.ts';
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs';
+import { lancerSousLesPolices } from '../recette/navigateur.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const DEPOT = join(ICI, '../..');
@@ -29,10 +31,43 @@ export async function deposerLesSons(sortie) {
   await deposerLesEpingles({ dossier, fichiers: new Set(sonsDEffet.flatMap((d) => d.files)), sortie, recupererEpingles });
 }
 
+/** Les plateaux photographiés à la fois. */
+const PAGES_DE_FRONT = 4;
+
+/**
+ * Dépose dans le site `site`, sous `DOSSIER_DES_IMAGES`, l'image de chaque plateau de combat des projets
+ * (`imagesDesPlateaux`), à deux pixels par pixel de sa carte.
+ * @param {string} site
+ */
+export async function deposerLesPlateaux(site) {
+  const { imagesDesPlateaux, DOSSIER_DES_IMAGES, plateauxDesProjets, PAQUETS_LUS } = await chargerAssets([
+    "export { imagesDesPlateaux, DOSSIER_DES_IMAGES } from '/hotes/pions/plateaux.ts';",
+    "export { plateauxDesProjets } from '/src/hote/plateauxDesProjets.ts';",
+    "export { PAQUETS_LUS } from '/scripts/source/paquetsLus.mjs';",
+  ]);
+  const images = imagesDesPlateaux(plateauxDesProjets(PAQUETS_LUS)).values();
+  const sortie = join(site, DOSSIER_DES_IMAGES);
+  mkdirSync(sortie, { recursive: true });
+  const navigateur = await lancerSousLesPolices();
+  try {
+    await Promise.all(Array.from({ length: PAGES_DE_FRONT }, async () => {
+      const page = await navigateur.newPage({ deviceScaleFactor: 2 });
+      for (const { fichier, svg } of images) {
+        await page.setContent(`<body style="margin:0">${svg}`);
+        const { width, height } = await page.locator('svg.plateau-sol').boundingBox();
+        await page.screenshot({ path: join(sortie, fichier), type: 'jpeg', quality: 82, clip: { x: 0, y: 0, width: Math.floor(width), height: Math.floor(height) } });
+      }
+    }));
+  } finally {
+    await navigateur.close();
+  }
+}
+
 if (import.meta.main) {
   rmSync(SORTIE, { recursive: true, force: true });
   await construireUnePlanche({ racine: join(ICI, 'accueil'), sortie: SORTIE, entree: 'accueil.ts', feuilles: ['../../../hotes/kit/page.css', 'accueil.css'] });
   await deposerLesSons(join(SORTIE, 'sons'));
+  await deposerLesPlateaux(SORTIE);
   for (const { dossier, construire } of PAGES) {
     execFileSync(process.execPath, [join(DEPOT, construire)], { stdio: 'inherit' });
     cpSync(join(DEPOT, 'dist', dossier), join(SORTIE, dossier), { recursive: true });

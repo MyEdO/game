@@ -129,6 +129,18 @@ describe('le sol du plateau (#6426)', () => {
     expect(new Set([...degrade.querySelectorAll('stop')].map((e) => e.getAttribute('stop-color')))).toEqual(new Set(['#ff9a3a']));
   });
 
+  it('unit les lueurs en une seule couche en écran, pleine dans l’obscurité, faible en plein jour : dix lanternes n’éclairent pas plus qu’une', () => {
+    const couche = (palier: number, n: number) => {
+      const el = document.createElement('div');
+      el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 2, h: 1, metresParCase: 2, palier, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], motifs: {}, horsCarte: SANS_SOL, decors: [], cases: [0, 0].map((hauteurM) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM, vue: 2 as const })),
+        lueurs: Array.from({ length: n }, () => ({ x: 0, y: 0, rayonCases: 3, couleur: '#ff9a3a' })) })).svg;
+      const couches = [...el.querySelectorAll<SVGGElement>('.lueurs')];
+      return couches.map((g) => [Number(g.getAttribute('opacity')), g.children.length > 0, el.querySelectorAll('.lueur').length]);
+    };
+    expect([couche(0, 1), couche(0, 10), couche(1, 0)]).toEqual([[[0.65, true, 1]], [[0.65, true, 10]], []]);
+    expect(couche(1, 10)[0][0]).toBeLessThan(0.2);
+  });
+
   it('dessine un décor qui a son dessin à sa case, dans le cadre de son repère, au lieu de son volume ; un dessin posé deux fois n’est défini qu’une', () => {
     const dessin = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -200 180 220"><path class="dessin-d-epreuve" d="M0,0L0,-100"/></svg>';
     const el = document.createElement('div');
@@ -202,13 +214,31 @@ describe('le sol du plateau (#6426)', () => {
     const symbole = (classe: string) => el.querySelector(`symbol:has(.${classe})`)!;
     const poses = (classe: string) => [...el.querySelectorAll(`use[href="#${symbole(classe).id}"]`)];
     expect(symbole('dessus-d-epreuve').getAttribute('viewBox')).toBe('0 0 64 64');
-    const pavage = el.querySelector(el.querySelector('.case[fill^="url("]')!.getAttribute('fill')!.slice(4, -1))!;
+    const pavage = el.querySelector(el.querySelector('.tapis')!.getAttribute('fill')!.slice(4, -1))!;
     expect(pavage.tagName.toLowerCase()).toBe('pattern');
     expect(pavage.getAttribute('style')).toMatch(/--clair:#a7a39d;--sombre:#7c7872;--teinte:#/);
     expect(poses('dessus-d-epreuve').map((u) => u.closest('pattern'))).toEqual([pavage]);
-    const etages = poses('flanc-d-epreuve').length;
-    expect(etages % 2, 'autant d’étages sur chacun des deux flancs vus').toBe(0);
-    expect(etages).toBeGreaterThanOrEqual(4);
+    const pans = [...el.querySelectorAll('.bloc .flanc')].map((p) => el.querySelector(p.getAttribute('fill')!.slice(4, -1))!);
+    expect(new Set(pans).size, 'un pavage par flanc vu').toBe(2);
+    expect(poses('flanc-d-epreuve').map((u) => u.closest('pattern')), 'chacun de la tuile de flanc').toEqual([...new Set(pans)]);
+  });
+
+  it('peint d’un seul tracé et d’une seule copie de la tuile les cases au sol de même teinte, et de motifs partagés les flancs d’un même mur', () => {
+    const motif = '<rect width="64" height="64" fill="var(--teinte)"/>';
+    const dessine = (w: number) => {
+      const el = document.createElement('div');
+      const teintes: [string, string] = ['#a7a39d', '#7c7872'];
+      el.innerHTML = dessinerLePlateau(terrainDeTest({ w, h: 2, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w, h: 2 }, aretes: [], horsCarte: SANS_SOL, lueurs: [], decors: [],
+        motifs: { mur: { dessus: motif, flanc: motif } },
+        cases: Array.from({ length: 2 * w }, (_, i) => ({ terrain: 'mur', teintes, bati: true, hauteurM: i < w ? 0 : 8, vue: 2 })) })).svg;
+      return el;
+    };
+    const [petit, grand] = [dessine(40), dessine(120)];
+    expect(petit.querySelectorAll('.case')).toHaveLength(80);
+    expect(petit.querySelectorAll('.tapis').length).toBeLessThan(40);
+    expect(grand.querySelectorAll('.tapis').length, 'une carte plus grande ne pose pas plus de tracés').toBeLessThanOrEqual(petit.querySelectorAll('.tapis').length + 3);
+    const flancs = (el: HTMLElement) => new Set([...el.querySelectorAll('.flanc')].map((f) => f.getAttribute('fill'))).size;
+    expect(flancs(grand), 'ni plus de motifs de flanc').toBe(flancs(petit));
   });
 
   it('pose la tuile du sommet du flanc sur l’étage du haut de chacun des deux flancs vus, celle du flanc sur les autres', () => {
@@ -217,11 +247,13 @@ describe('le sol du plateau (#6426)', () => {
     el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 2, h: 1, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 1 }, aretes: [], horsCarte: SANS_SOL, lueurs: [], decors: [],
       motifs: { motte: { flanc: motif('corps-d-epreuve'), 'flanc-haut': motif('sommet-d-epreuve') } },
       cases: [{ terrain: 'motte', teintes: ['#a7a39d', '#7c7872'], bati: false, hauteurM: 0, vue: 2 }, { terrain: 'motte', teintes: ['#a7a39d', '#7c7872'], bati: false, hauteurM: 8, vue: 2 }] })).svg;
-    const poses = (classe: string) => [...el.querySelectorAll(`use[href="#${el.querySelector(`symbol:has(.${classe})`)!.id}"]`)];
-    expect(poses('sommet-d-epreuve')).toHaveLength(2);
-    expect(poses('corps-d-epreuve').length).toBeGreaterThanOrEqual(2);
-    const haut = (u: Element) => Number(u.getAttribute('transform')!.match(/ ([-\d.]+)\)$/)![1]);
-    for (const sommet of poses('sommet-d-epreuve')) expect(poses('corps-d-epreuve').filter((c) => haut(c) < haut(sommet)), 'aucun étage au-dessus du sommet').toHaveLength(0);
+    const pans = (classe: string) => {
+      const symbole = `use[href="#${el.querySelector(`symbol:has(.${classe})`)!.id}"]`;
+      return [...el.querySelectorAll('.bloc .flanc')].filter((f) => el.querySelector(f.getAttribute('fill')!.slice(4, -1))!.querySelector(symbole));
+    };
+    expect([pans('sommet-d-epreuve').length, pans('corps-d-epreuve').length]).toEqual([2, 2]);
+    const haut = (f: Element) => Math.min(...[...f.getAttribute('d')!.matchAll(/,(-?[\d.]+)/g)].map((m) => Number(m[1])));
+    for (const [i, sommet] of pans('sommet-d-epreuve').entries()) expect(haut(sommet), 'aucun étage au-dessus du sommet').toBeLessThan(haut(pans('corps-d-epreuve')[i]));
   });
 
   it('borde les cases jouables d’un liseré', () => {

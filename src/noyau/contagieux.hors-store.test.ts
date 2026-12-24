@@ -10,7 +10,6 @@ import { easeDifficulty } from '../engine/tests';
 import { modificateurDeDifficulte } from '../engine/types';
 import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
@@ -40,7 +39,7 @@ describe('Contagieux (Type) — transmission au toucher (EDO App.2 l.228-230)', 
     const atk = mk({ traits: [{ id: 'contagieux', arg: 'fievre-du-rongeur' }] as never });
     const vic = mk({ id: 'v', kind: 'heros' });
     fireTriggers(get, atk, 'onHit', { victim: vic, woundsDealt: 0 } as never);
-    expect(vic.diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true }]);
+    expect(vic.diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true, transmetteur: { groupes: [], traits: ['contagieux'] } }]);
   });
 
   it('trait posé SANS arg (Type manquant) → op droppée (aucune exposition, pas de plantage)', () => {
@@ -52,13 +51,13 @@ describe('Contagieux (Type) — transmission au toucher (EDO App.2 l.228-230)', 
 
   it('double exposition à la MÊME maladie (Maladie (Type) puis Contagieux) → fusion en gardant la PIRE', () => {
     const vic = mk({ id: 'v', kind: 'heros' });
-    applyOps(vic, [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    applyOps(vic, [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -2, incubation: 'instant' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(vic, [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }], { auteurId: null, idNeuf: idsDeTest });
+    applyOps(vic, [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -2, incubation: 'instant' }], { auteurId: null, idNeuf: idsDeTest });
     expect(vic.diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true }]);
     // L'ordre inverse donne le même résultat (le plus dur gagne, pas le dernier).
     const vic2 = mk({ id: 'v2', kind: 'heros' });
-    applyOps(vic2, [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -2, incubation: 'instant' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    applyOps(vic2, [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(vic2, [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -2, incubation: 'instant' }], { auteurId: null, idNeuf: idsDeTest });
+    applyOps(vic2, [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }], { auteurId: null, idNeuf: idsDeTest });
     expect(vic2.diseaseExposure).toEqual([{ disease: 'fievre-du-rongeur', difficultyShift: -2, instant: true }]);
   });
 

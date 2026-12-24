@@ -18,7 +18,7 @@ const documents = {
   'skills.json': LIVRE_D_EXPOSITION['skills.json'],
   'weather.json': {
     ...base['weather.json']!,
-    conditions: [...TEMPS_DE_TEST, { id: 'sec', label: 'Temps clément' }],
+    conditions: [...TEMPS_DE_TEST, { id: 'sec', label: 'Temps clément', icon: 'meteo/beau' }],
     temperatures: TEMPERATURES_DE_TEST.map(({ id, label, testEveryHours, difficulty, exposure, source }) =>
       ({ id, label, testEveryHours, difficulty, exposure, source })),
   },

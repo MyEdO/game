@@ -9,7 +9,7 @@ import type { Possession } from '../engine/possession';
 import type { Compagnie, Jeu, MembreDeLaReserve, PorteurDObjectif } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
-import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -199,6 +199,22 @@ export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompag
 
 /** La compagnie `c`, les drapeaux `flags` déjà posés de la partie joints aux siens, qui l'emportent. MyEdO/game#5325 */
 export const avecLesDrapeauxDeLaPartie = (c: Compagnie, flags: Jeu['flags']): Compagnie => ({ ...c, flags: { ...flags, ...c.flags } });
+
+/** Les équipes du repaire `ref` (`Compagnie.pilotage.equipe`) qui ont un homme vivant et libre, dans l'ordre des compagnies. PUR. */
+export const equipesDe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu): Compagnie[] =>
+  s.compagnies.filter(({ pilotage, reserve }) => pilotage?.equipe && cleDuNoeud(pilotage.equipe) === cleDuNoeud(ref) && reserve.some((m) => !m.heros.dead));
+
+/** Le nombre d'hommes vivants du poste `poste` du repaire `ref` que tiennent ses équipes. PUR. */
+export const enEquipe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu, poste: string): number =>
+  equipesDe(s, ref).filter((c) => c.pilotage?.equipe?.poste === poste).reduce((n, c) => n + c.reserve.filter((m) => !m.heros.dead).length, 0);
+
+/** Le nombre d'hommes du poste `poste` du repaire `ref` qu'une geôle rendra à leur équipe : un terme ou une amende les en
+ *  sort (`Detenu`). PUR. DSLF 090 */
+export const enGeole = (s: Pick<Jeu, 'compagnies' | 'detenus'>, ref: RefDeLieu, poste: string): number =>
+  s.detenus.filter(({ heros, compagnie, terme, amende }) => {
+    const equipe = compagnieParId(s, compagnie)?.pilotage?.equipe;
+    return equipe?.poste === poste && cleDuNoeud(equipe) === cleDuNoeud(ref) && !heros.dead && (terme !== undefined || amende !== undefined);
+  }).length;
 
 /** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
 export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: readonly MembreDeLaReserve[]) => readonly MembreDeLaReserve[]): Compagnie[] =>

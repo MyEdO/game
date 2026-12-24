@@ -100,7 +100,6 @@ export const TYPES = {
   table: { espace: 'tables.json', catalogue: 'tables' },
   // Lustria 84 l.11 ; MyEdO/game#5274
   tableDeSites: { espace: 'sites.json', catalogue: 'tables de sites' },
-  tableDImparfaite: { espace: 'miscast.json', catalogue: 'tables d’Incantations Imparfaites' },
   mutation: { espace: 'mutations.json', catalogue: 'mutations' },
   mutationTable: { espace: 'mutationTables.json', catalogue: 'tables de mutation' },
   etat: { espace: 'etats.json', catalogue: 'états' },
@@ -125,6 +124,10 @@ export const TYPES = {
   // PSYCHOLOGIE (#1595) : `traits.json › capabilities.psychType` résout AU PARSE.
   psychology: { espace: 'psychology.json', catalogue: 'psychologies' },
   regle: { espace: 'regles.json', catalogue: 'règles' },
+  // LDB 46 l.34-80 ; VDM 02 l.218-263 : la règle « Incantations Imparfaites » nomme ses tables en vigueur.
+  tableDImparfaite: { espace: 'miscast.json', catalogue: 'tables d’Incantation Imparfaite' },
+  // VDM 02 l.205-215 ; CRB 070 l.81-91 : la règle « Surincantation » nomme sa table en vigueur.
+  tableDeSurincantation: { espace: 'surincantation.json', catalogue: 'tables de Surincantation' },
   // CRB 039 l.211-215 ; CRB 097 l.15-17 : `symptoms.json › groupeDeRemede` nomme un groupe de la règle des remèdes du commerce.
   groupeDeRemedes: { espace: 'regles.json#[remedes-du-commerce].groupesDeSymptomes', catalogue: 'groupes de remèdes du commerce' },
   quality: { espace: 'qualities.json', catalogue: 'qualités' },
@@ -194,6 +197,7 @@ export const TYPES = {
   faction: { espace: 'factions.json', catalogue: 'factions' },
   // VDM 12 l.147 ; MSRC 04 l.30-51 ; MyEdO/game#5491
   milieu: { espace: 'milieux.json', catalogue: 'milieux' },
+  terrainDElection: { espace: 'terrains-d-election.json', catalogue: 'terrains d’élection' },
   // EDOC 08 l.25 ; MyEdO/game#6498
   profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
   // MyEdO/game#7489

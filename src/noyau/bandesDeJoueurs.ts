@@ -69,14 +69,14 @@ export function donnerAuxAutresBandes(set: Set, avant: AvantLEcheance): void {
   });
 }
 
-type CleDObjectif = 'objectives' | 'objectifsSoldes' | 'etapesFranchies' | 'ambitionsPrises';
-/** La pile, l'archive et les étapes d'objectifs de `s`, et ses Ambitions prises, chaque porteur passé par `changer`. */
+type CleDObjectif = 'objectives' | 'objectifsSoldes' | 'etapesFranchies' | 'ambitionsPrises' | 'placesDAmbition';
+/** La pile, l'archive et les étapes d'objectifs de `s`, et ses Ambitions prises et leurs places, chaque porteur passé par `changer`. */
 function objectifsPortes(s: Jeu, changer: (porteur: Objective['porteur']) => Objective['porteur']): Pick<Jeu, CleDObjectif> {
   const porte = <O extends Pick<Objective, 'porteur'>>({ porteur: ancien, ...o }: O) => {
     const porteur = changer(ancien);
     return { ...o, ...(porteur ? { porteur } : {}) } as O;
   };
-  return { objectives: s.objectives.map(porte), objectifsSoldes: s.objectifsSoldes.map(porte), etapesFranchies: s.etapesFranchies.map(porte), ambitionsPrises: s.ambitionsPrises.map(porte) };
+  return { objectives: s.objectives.map(porte), objectifsSoldes: s.objectifsSoldes.map(porte), etapesFranchies: s.etapesFranchies.map(porte), ambitionsPrises: s.ambitionsPrises.map(porte), placesDAmbition: s.placesDAmbition.map(porte) };
 }
 
 /** `s`, le groupe engagé rentré à la réserve de sa compagnie, qui reprend les drapeaux, la mémoire
@@ -114,14 +114,14 @@ function groupeEngage(s: Jeu, entrante: IdDeCompagnie): Jeu {
 function donnerLeGroupe(get: Get, set: Set, { compagnie, siege }: BandeDUnJoueur): void {
   const { memoire } = garanti(compagnieParId(get(), compagnie), compagnie, 'compagnie qui prend le groupe');
   if (memoire) get().reprendreLeJournal(memoire);
-  const { party: engages, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, net: laisse, tailleDuGroupe } = groupeEngage(groupeRentre(get()), compagnie);
+  const { party: engages, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, net: laisse, tailleDuGroupe } = groupeEngage(groupeRentre(get()), compagnie);
   const net = {
     ...laisse, slots: Array.from({ length: tailleDuGroupe }, () => siege),
     ownership: { ...laisse.ownership, ...Object.fromEntries(engages.map((h) => [h.id, siege])) },
   };
   const groupe = get().campaignSceneId === null ? { net, party: engages } : premierJeuDuGroupe({ ...get(), net }, engages);
   set({
-    ...groupe, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, enSceneDepuis: null,
+    ...groupe, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, placesDAmbition, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, enSceneDepuis: null,
     lieuOuvert: positionDuGroupe({ compagnies, compagnieDuGroupe }) !== null,
   });
 }

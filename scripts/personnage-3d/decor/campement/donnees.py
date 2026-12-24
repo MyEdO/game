@@ -1,4 +1,4 @@
-"""Données du campement (#4335) : un GLB par décor `charrette`, `epave-carrosse`, `barque`, `etal-marche`, `tente`,
+"""Données du campement (#4335) : un GLB par décor `charrette`, `charrette-chargee`, `epave-carrosse`, `barque`, `etal-marche`, `tente`,
 `tas-foin`, `cargaison-bachee` et `hamac` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa
 recette (`gabarit.py`). Aucune illustration au corpus : proportions d'adaptation, chacune en fraction de la primitive
 qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z
@@ -8,6 +8,7 @@ vers le haut).
   chevillés ; deux longerons sous le plateau, qui filent en brancards effilés, une traverse entre eux ; un essieu
   équarri de moyeu à moyeu, une cale sous chaque longeron ; deux roues à douze rais tournés, jante de bois, bandage
   de fer, moyeu de laiton.
+- `charrette-chargee` (#7264) : la même, sous son `CHARGEMENT` de sacs, d'une caisse, d'un tonnelet et d'un rouleau de toile cordé ;
 - `epave-carrosse` : une caisse de planches debout entre quatre poteaux, entières du côté du toit, brisées à des
   hauteurs inégales au-delà de son faîte, comme les deux poteaux de ce bout ; ceintures basse et haute, plancher ;
   la baie de la porte entre deux montants, fermée d'ombre, une allège dessous ; un pan de toit de voliges aux bouts
@@ -64,6 +65,8 @@ OMBRE = {"ombre": ("accent", "ombre")}
 ECRUE = {"toile": ("vet1", "toile-ecrue")}
 MATERIAUX = {
     "charrette": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore")},
+    "charrette-chargee": {**BOIS, "fer": ("metal", "fer-noirci"), "laiton": ("metal2", "laiton-dore"), "sac": ("vet2", "toile-de-jute"),
+                          **ECRUE, "corde": ("accent", "corde")},
     "epave-carrosse": {**BOIS, **VIEUX, **OMBRE},
     "barque": {**BOIS, **VIEUX, **CORDE},
     "etal-marche": {**BOIS, "toile": ("vet1", "toile-rouge")},
@@ -76,17 +79,27 @@ MATERIAUX = {
                       "fruit": ("vegetal", "ecorce")},
 }
 
-BUDGET_TRIANGLES = {"charrette": 4800, "epave-carrosse": 6400, "barque": 4400, "etal-marche": 3700, "tente": 2100,
+BUDGET_TRIANGLES = {"charrette": 4800, "charrette-chargee": 7700, "epave-carrosse": 6400, "barque": 4400, "etal-marche": 3700, "tente": 2100,
                     "tas-foin": 1500, "cargaison-bachee": 2700, "hamac": 1400,
                     "barricade-de-fortune": 2300, "etal-effondre": 3300}
 
-ANGLE_LISSE = {"bois": 40, "vieux": 40, "fer": 40, "laiton": 40, "toile": 60, "corde": 50, "ombre": 30, "paille": 35,
+ANGLE_LISSE = {"sac": 70, "bois": 40, "vieux": 40, "fer": 40, "laiton": 40, "toile": 60, "corde": 50, "ombre": 30, "paille": 35,
                "ecrue": 60, "fruit": 60}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein et une gerbe
 gardent leurs arêtes, une pièce tournée, un cordage et une toile sont ronds."""
 
 RETRAIT = 0.0005
 """Distance (m) sous une face de l'enveloppe à laquelle revient un sommet qui la dépasse (`Gabarit.rentrer`)."""
+
+# Le chargement, en mètres au repère de la recette (y vers le front) : un sac (x, y, hauteur de l'axe, longueur, rayon,
+# lacet en degrés) ; la caisse et le tonnelet (x, y, pied, côté ou rayon, hauteur) ; le rouleau (x, hauteur, longueur, rayon).
+CHARGEMENT = {
+    "sacs": ((-1.12, -0.24, 0.93, 0.74, 0.17, 4), (-1.08, 0.22, 0.93, 0.72, 0.17, -5), (-1.1, 0.0, 1.21, 0.7, 0.165, 9), (-0.42, 0.3, 0.92, 0.62, 0.15, 84)),
+    "profil": ((0.0, 0.3), (0.03, 0.62), (0.14, 0.94), (0.4, 1.0), (0.68, 0.96), (0.84, 0.62), (0.9, 0.26), (0.94, 0.3), (1.0, 0.5)),
+    "caisse": (-0.12, 0.24, 0.78, 0.5, 0.52), "ais": 0.02, "planches": {"planches": 3, "ecart": 0.12, "jour": 0.004, "bout": (0.0, 0.0)},
+    "tonnelet": (-0.14, -0.28, 0.78, 0.22, 0.54), "cercles": (0.08, 0.28, 0.72, 0.92),
+    "rouleau": (-0.66, 1.3, 1.12, 0.12), "cordes": (-0.3, 0.32),
+}
 
 ARETE = 0.08
 """Chanfrein d'une arête de bois adoucie, en fraction de l'épaisseur de la pièce."""

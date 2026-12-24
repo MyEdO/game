@@ -22,11 +22,11 @@ import type { Combatant } from '../engine/types';
 import { desEnSuite } from '../engine/dice.testkit';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
-import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { redigerLEntree } from '../hote/journal';
 import { ciblesAuxDes, mutationAuxDes } from '../engine/mutationsDeTest.testkit';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -383,7 +383,7 @@ describe('la mutation tombée se dit par son fait, la note lue à l’entrée (#
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => catalogue);
     try {
-      const entrees = applyOps(h, [{ op: 'rollMutation', table: { id: 'physique' }, duration: 'permanent' }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: scripted([7]) });
+      const entrees = opsAuxDes(h, [{ op: 'rollMutation', table: { id: 'physique' }, duration: 'permanent' }], { catalogue, auteurId: null, idNeuf: idsDeTest }, scripted([7]));
       expect(entrees).toEqual([fait(h)]);
       expect(redigerLEntree(entrees[0])).toBe(TEXTE);
     } finally {

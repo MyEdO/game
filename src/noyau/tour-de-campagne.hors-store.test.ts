@@ -542,7 +542,7 @@ const lancerSur = (carte: WorldMap, jeuOuvert: JeuOuvert = JEU, regles: Record<s
 /** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, le Mouvement de chaque membre nommé par `mouvements`
  *  posé, un lest de l'Encombrement que nomme `lests` porté par chaque membre qu'il nomme, et trois rations sans
  *  Encombrement à chaque membre de `nourris` ; `o` fermée. */
-function avecLesMouvements(o: PartieOuverte, mouvements: Record<string, number>, lests: Record<string, number> = {}, nourris: readonly string[] = [], jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
+function avecLesMouvements(o: Pick<PartieAuGroupe, 'partie'>, mouvements: Record<string, number>, lests: Record<string, number> = {}, nourris: readonly string[] = [], jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   const rations = (h: Combatant) => (nourris.includes(h.id) ? [1, 2, 3].map((i) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `ration-${i}`, enc: 0 })) : []);
   const lester = (h: Combatant): Combatant => ({ ...h, items: [...h.items ?? [], ...(h.id in lests ? [{ uid: 'lest', label: 'lest', kind: 'misc' as const, qualities: [], enc: lests[h.id], equipped: false }] : []), ...rations(h)] });
   return rouvertAvec(o, (h) => lester(h.id in mouvements ? { ...h, movement: mouvements[h.id] } : h), jeuOuvert);
@@ -553,6 +553,9 @@ function avecLesMouvements(o: PartieOuverte, mouvements: Record<string, number>,
 function rouvertAvec(o: Pick<PartieAuGroupe, 'partie'>, changer: (h: Combatant) => Combatant, jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   return rouverteChangee(o, (data) => ({ ...data, compagnies: data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: changer(m.heros) })) })) }), jeuOuvert);
 }
+
+/** La partie d'un jour `r`, chaque membre assez bon campeur pour que sa nuit dehors ne le fatigue pas. LDB 18 l.296 */
+const campant = (r: PartieAuGroupe): PartieAuGroupe => rouvertAvec(r, sachant('survie-en-exterieur', undefined, 60), JEU_D_UN_JOUR);
 
 /** L'ordre de voyager par `XY` vers `vers` au mode `mode`, à l'allure `heuresParJour` si elle est donnée. */
 const parXY = (vers: string, heuresParJour?: number, mode = 'pied'): OrdreDeCampagne =>
@@ -931,7 +934,7 @@ function tourDUnGroupeIvre(minutes: number | null): PartieAuGroupe {
   const o = ouvrirLeLancement({ ...ENTREES, cadence: 'manuel' }, JEU_D_UN_JOUR,
     () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [ivre], scenes[scenes.length - 1].id, null), () => {});
   poserSous(o, 'Conquérants', ['ma'], X, GUILDE, 'conquerants');
-  const r = avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR);
+  const r = campant(avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR));
   if (minutes !== null) {
     const issue = (desc: string) => ({ kind: 'effet', effet: { type: 'journal', desc } }) as const;
     const test = { kind: 'test', test: { characteristic: 'force', label: 'Force' }, reussite: issue('réussi'), echec: issue('raté') } as const;
@@ -966,7 +969,7 @@ function tourSuspenduAuTest(): { r: PartieAuGroupe; c: string; fatigue: number }
   const o = ouvrirLeLancement({ ...ENTREES, cadence: 'manuel' }, JEU_D_UN_JOUR,
     () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [heros('meneur', 40, [])], scenes[scenes.length - 1].id, null), () => {});
   const c = poserSous(o, 'Conquérants', ['ma'], X, GUILDE, 'conquerants');
-  const r = avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR);
+  const r = campant(avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR));
   try {
     const avant = avantLaMarche(membre(r, 'ma'));
     expect([avant.fatigue > 0, avant.extenue], 'Encombré, frais').toEqual([true, 0]);
@@ -1102,7 +1105,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
   it('sous un tour de 24 h qui franchit une aube, la fatigue de la tranche tombe à sa fin, avant la nuit : le long repos d’un membre nourri l’annule', () => {
     const o = lancerSur(carteDeBase(40), JEU_D_UN_JOUR);
     const c = poserSous(o, 'Conquérants', ['ma'], X, GUILDE, 'conquerants');
-    const r = avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR);
+    const r = campant(avecLesMouvements(o, { ma: 4 }, { ma: 10 }, ['ma'], JEU_D_UN_JOUR));
     try {
       const avant = avantLaMarche(membre(r, 'ma'));
       expect([avant.fatigue > 0, avant.extenue], 'Encombré, frais').toEqual([true, 0]);
@@ -1121,7 +1124,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
     const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
     auSiege(o, 'resoudreLeTour');
-    const r = avecLesMouvements(o, { ga: 4, lb: 2 }, { lb: 10 }, ['lb'], JEU_D_UN_JOUR);
+    const r = campant(avecLesMouvements(o, { ga: 4, lb: 2 }, { lb: 10 }, ['lb'], JEU_D_UN_JOUR));
     try {
       const { debut } = r.partie.etat().tourDeCampagne!;
       expect(minutesUntilNext(debut, dawnMinute()), 'l’aube à la 7e heure du tour').toBe(420);
@@ -1144,7 +1147,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const o = lancerSur(carteDeBase(30), JEU_D_UN_JOUR);
     const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
     const b = poser(o, 'Ligue', 'lb', Y, LIGUE, false);
-    const r = avecLesMouvements(o, { ga: 4, lb: 2 }, { ga: 10 }, ['ga'], JEU_D_UN_JOUR);
+    const r = campant(avecLesMouvements(o, { ga: 4, lb: 2 }, { ga: 10 }, ['ga'], JEU_D_UN_JOUR));
     let rouverte: PartieAuGroupe | undefined;
     try {
       const avant = avantLaMarche(membre(r, 'ga'));
@@ -2324,10 +2327,10 @@ describe('les crans d’hostilité et la ville (DSLF 060 l.49-51 ; Lustria 18 l.
 
 describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
   it('une compagnie dont tous les membres sont hors de combat n’entre en aucune rencontre ; debout, elle y entre', () => {
-    const o = lancerSur(carte());
+    const o = lancerSur(carte(), JEU_D_UN_JOUR);
     const guilde = poser(o, 'Guilde', 'g1', D, GUILDE, false);
     const ligue = poser(o, 'Ligue', 'l1', D, LIGUE, false);
-    const r = rouvertAvec(inconscients(o, ['l1']), sachant('resistance', undefined, 60));
+    const r = avecLesMouvements(rouvertAvec(inconscients(o, ['l1']), sachant('resistance', undefined, 60)), {}, {}, ['l1'], JEU_D_UN_JOUR);
     try {
       expect(rencontresDuMonde(r.partie.etat()), 'la ligue tombée').toEqual([]);
       auSiege(r, 'resoudreLeTour');
@@ -2530,7 +2533,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
     let o: PartieAuGroupe = neuve;
     try {
       const anna = poser(o, 'Bande d’Anna', 'a1', C, null, false);
-      o = rouvertAvec(o, (m) => (m.id === 'a1' ? { ...m, wounds: { ...m.wounds, current: 1 } } : m));
+      o = avecLesMouvements(rouvertAvec(o, (m) => (m.id === 'a1' ? { ...m, wounds: { ...m.wounds, current: 1 } } : m)), {}, {}, ['a1'], JEU_D_UN_JOUR);
       asseoir(o, null);
       o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
       expect(siegesEnAttente(o.partie.etat())).toEqual([1]);

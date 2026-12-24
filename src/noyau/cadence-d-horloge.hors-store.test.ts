@@ -67,7 +67,7 @@ const semaine = (minute: number): number => semainesCompletes(dayIndex(minute));
 
 /** Pose sur `h` un effet actif d'une heure aux effets `effects`. */
 const poserUneHeure = (h: Combatant, now: number, effects: TriggeredEffect[]): void => {
-  applyOps(h, [{ op: 'effetsDeclenches', effects }], { auteurId: null, label: 'Une heure', rng: makeRNG(1), idNeuf: idsDeTest, now, defaultUntilTime: now + 60 });
+  applyOps(h, [{ op: 'effetsDeclenches', effects }], { auteurId: null, label: 'Une heure', idNeuf: idsDeTest, now, defaultUntilTime: now + 60 });
 };
 
 describe('`echeancesFranchies`', () => {
@@ -221,7 +221,7 @@ describe('un effet d’une heure à cadence de dix minutes, dans un saut de dix 
     const entrees = capterLesEntrees(banc);
     const t0 = banc.getState().gameTime;
     const poser = () => applyOps(banc.getState().party[0], [{ op: 'effetsDeclenches', effects: [cadence({ minutes: 20 }, perte(1))] }],
-      { auteurId: null, label: 'Une heure', rng: makeRNG(1), idNeuf: idsDeTest, now: banc.getState().gameTime, defaultUntilTime: t0 + 60 });
+      { auteurId: null, label: 'Une heure', idNeuf: idsDeTest, now: banc.getState().gameTime, defaultUntilTime: t0 + 60 });
     poser();
     banc.getState().avancerLHorloge(15);
     poser();
@@ -241,7 +241,7 @@ describe('un effet d’une heure à cadence de dix minutes, dans un saut de dix 
     const t0 = banc.getState().gameTime;
     for (const [effet, blessures] of [['battue', 1], ['distrait', 2]] as const) {
       applyOps(banc.getState().party[0], [{ op: 'effetsDeclenches', effet, effects: [cadence({ minutes: 20 }, testPuis(perte(blessures)))] }],
-        { auteurId: null, label: 'Même libellé', rng: makeRNG(1), idNeuf: idsDeTest, now: t0, defaultUntilTime: t0 + 60 });
+        { auteurId: null, label: 'Même libellé', idNeuf: idsDeTest, now: t0, defaultUntilTime: t0 + 60 });
     }
     const entrees = capterLesEntrees(banc);
     banc.getState().avancerLHorloge(60);

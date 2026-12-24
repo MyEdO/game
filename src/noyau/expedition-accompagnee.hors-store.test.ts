@@ -44,15 +44,18 @@ import {
   refusDeLaRencontreDistante,
   type RencontreDuTour,
 } from './tourDeCampagne';
-import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { BETE_DE_FIXTURE, livreDeLaBete } from './betesDeFixture.testkit';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { defricheurs, jeuAccompagne, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { COMBAT_DE_ROUTE, REGLAGE, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import type { WorldMap } from './worldMap';
 
-poserLeBancDeLExpedition(LIVRE_DE_LA_BETE);
-poserLeDataset('creatures', (livre) => [...livre, ...LIVRE_DE_LA_BETE['creatures.json']!]);
-poserLeDataset('planDeBestiaire', (livre) => [...livre, ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!]);
+/** La garde, assez faible pour tomber sous les deux livres de règles : ces cas jugent ce que sa défaite ouvre. */
+const LIVRE_DE_LA_GARDE = livreDeLaBete({ endurance: 10, B: 1 });
+
+poserLeBancDeLExpedition(LIVRE_DE_LA_GARDE);
+poserLeDataset('creatures', (livre) => [...livre, ...LIVRE_DE_LA_GARDE['creatures.json']!]);
+poserLeDataset('planDeBestiaire', (livre) => [...livre, ...LIVRE_DE_LA_GARDE['planDeBestiaire.json']!]);
 /** Les bêtes qui gardent la rangée ensevelie et poursuivent l'or de la profanée. */
 let betes = 2;
 poserLeDataset('activities', (livre) => livre.map((a) => ([FOUILLES.defense, FOUILLES.poursuite].includes(a.id as never) ? { ...a, get adversaires() { return [{ id: BETE_DE_FIXTURE, nombre: betes }]; } } : a)) as typeof livre);

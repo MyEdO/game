@@ -1005,15 +1005,17 @@ const ATTENDU = {
   // #5205, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page du projet malepierre et
   // ses feuilles sous `dist/malepierre/` (`ecritFerme`), que git ignore et que lit la seule `malepierre:recette`, sans écrivain.
   'malepierre:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],
-  'malepierre:recette': [],
+  // #5215, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` écrit la page des états (`etats-de-malepierre.ts`)
+  // sous `dist/recette-malepierre/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit ; les deux autres comme ci-dessus.
+  'malepierre:recette': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],
   // #5705, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page de l'Atelier des PNJ et
   // ses feuilles sous `dist/atelier-pnj/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
-  // +2 le 2026-12-09 (#6549) : `construire.mjs` écrit `paquets.json` (`lireLesPaquets`) sous le même `dist/atelier-pnj/`
+  // #6549, #5215 : `deposerLesPaquets` (`construire-une-page.mjs`) écrit `paquets.json` sous le même `dist/atelier-pnj/`
   // (`ecritFerme`) ; `protectionWorktree.mjs` est acquis par `projetLivre.mjs` → `porteDuSource.mjs` → `_lib.mjs` →
   // `gitPorte.mjs`, dont les écrivains `retirerResiduelVide` et `relierFichierGit` ne sont appelés que depuis
   // `retirerWorktree`, et `etatDuDemiRetire` n'écrit que sous un `mkdtempSync` d'os.tmpdir(), effacé par `rmSync` en
   // finally. L'arbre n'est jamais écrit hors de `dist/atelier-pnj/`.
-  'atelier-pnj:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'projets/atelier-pnj/construire.mjs', 'scripts/web/construire-une-page.mjs'],
+  'atelier-pnj:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/listage.mjs', 'scripts/web/construire-une-page.mjs'],
   // #5994, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page du projet ubersreik et
   // ses feuilles sous `dist/ubersreik/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit, et peut copier des
   // textures épinglées sous `hotes/godot/projet/textures/` (`ecritFerme`).

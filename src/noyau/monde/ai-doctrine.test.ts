@@ -18,9 +18,12 @@ import { doctrineDeTest } from './doctrinesDeTest.testkit';
 import { elaguerLePersiste, nommerLesRetraits } from '../persistance/elagage';
 import { t } from '../../i18n';
 import { emptyScene } from './scene';
+import { facingToward } from '../../geometry/dir8';
+import { isFlankOrRear } from './combatGeometry';
 import type { Combatant, Weapon } from '../../engine/types';
 import { doctrines, type SpellData } from '../../data';
 import { chebyshev } from '../../engine/grid';
+import { engage } from '../../engine/engagement';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { validateDataset } from '../../data/schemas/validate';
@@ -208,15 +211,20 @@ describe('Doctrines — les poids et le repli lus au catalogue changent le choix
   });
 
   it('un poids FLANC/DOS renforcé prend la proie à revers', () => {
-    // Héros orienté au NORD ; l'ennemi vient du sud. Au contact, la case de DOS (sud) est gratuite.
+    // LDB 14 l.62 : la proie est Engagée par l'escouade, l'ennemi vient du sud.
     const e = mk('e', 'ennemi', { x: 10, y: 14 }, { weapons: [MELEE], movement: 6, aiDoctrine: A_REVERS.id });
     const h = mk('h', 'heros', { x: 10, y: 10 });
-    const a = chooseEnemyAction(input(e, [h], { facing: { h: 'N' } }));
-    expect(a.kind).toBe('deplacement');
-    if (a.kind === 'deplacement') {
-      expect(chebyshev(a.to, { x: 10, y: 10 })).toBe(1); // au contact
-      expect(`${a.to.x},${a.to.y}`).not.toBe('10,9'); // pas plein front (nord)
-    }
+    const allie = mk('allie', 'ennemi', { x: 10, y: 9 });
+    /** L'approche du contact, la proie au cap `cap` : par le flanc ou le dos ? */
+    const aRevers = (cap: 'SO' | 'SE') => {
+      const a = chooseEnemyAction(input(e, [h], { combatants: [e, h, allie], facing: { h: cap } }));
+      if (a.kind !== 'deplacement') throw new Error(`approche attendue, ${a.kind} rendu`);
+      expect(chebyshev(a.to, h.pos!)).toBe(1);
+      return isFlankOrRear(cap, facingToward(h.pos!, a.to));
+    };
+    expect(aRevers('SO'), 'proie sans Engagement : son cap ne détourne pas l’approche, de face').toBe(false);
+    engage(allie, h);
+    expect([aRevers('SO'), aRevers('SE')]).toEqual([true, true]);
   });
 
   it('sans ÉVITEMENT DU DANGER, l’ennemi avance droit, là où les poids neutres contournent la case exposée', () => {
@@ -241,7 +249,7 @@ describe('Doctrines — les poids et le repli lus au catalogue changent le choix
     const rab = mk('rab', 'ennemi', { x: 5, y: 5 }, {
       weapons: [MELEE], movement: 0, aiDoctrine: PRUDENTE.id,
       wounds: blessuresDeBase(12, 2), // < 1/3
-      conditions: [{ id: 'empetre', value: 1, sourceId: 'h' } as never],
+      conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] } as never],
     });
     const h = mk('h', 'heros', { x: 11, y: 11 }); // loin (pas au contact) → aucune mêlée jouable
     expect(chooseEnemyAction(input(rab, [h], { movement: 0 }))).toEqual({ kind: 'liberation', state: 'empetre' });

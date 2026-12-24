@@ -707,12 +707,16 @@ export const ECRIT_LU = {
   },
   'malepierre:recette': {
     ecrit: [],
-    ...lectureDesZones(['malepierre'], ['tsconfig.json', 'package.json', 'scripts/recette/']),
+    ecritFerme: {
+      'dist/recette-malepierre/': 'la page des états de l’ouverture et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+    },
+    ...lectureDesZones(['malepierre', 'godot'], ['tsconfig.json', 'package.json', 'scripts/recette/', 'scripts/web/']),
     raison:
       'La recette (scripts/recette/malepierre.mjs, #5742) joue la campagne de la page construite ' +
       '(dist/malepierre/) à la souris dans le navigateur épinglé (scripts/recette/navigateur.mjs, ' +
       '#5010), installé hors de l’arbre sous PLAYWRIGHT_BROWSERS_PATH, un contexte neuf par partie, son profil sous ' +
-      'os.tmpdir(), la page servie par interception (`route`) ; elle n’écrit aucun fichier. Elle LIT dist/malepierre/, ' +
+      'os.tmpdir(), la page servie par interception (`route`) ; elle construit la page de ses états (scripts/recette/etats-de-malepierre.ts) ' +
+      'sous dist/recette-malepierre/ (`ecritFerme`). Elle LIT dist/malepierre/, ' +
       'absent d’un checkout propre : c’est l’`ecritFerme` de `malepierre:construire`, qui la précède dans le job ' +
       '`roguelite-recette` de ci.yml, une SÉRIE',
   },
@@ -726,7 +730,7 @@ export const ECRIT_LU = {
     raison: RETRAIT_WORKTREE_FERME +
       'vite (scripts/web/construire-une-page.mjs, lu par projets/atelier-pnj/construire.mjs, #5582, #5705) empaquette la façade du noyau de l’Atelier des PNJ (`atelier.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/atelier-pnj/ (`ecritFerme`) ; ' +
-      '`lireLesPaquets` (scripts/source/projetLivre.mjs, #6549) liste projets/ entier par la porte de tous les projets ' +
+      '`deposerLesPaquets` (scripts/web/construire-une-page.mjs, #6549) liste projets/ entier par la porte de tous les projets ' +
       '(`listerProjetsLivres`), lit chaque paquet direct `projets/<projet>/<x>-projet.json` et le matérialise ' +
       '(`materialiserLeDocument`) : LIT Source/ par sa porte (scripts/source/porteDuSource.mjs) pour une adresse de prose ' +
       'qu’un paquet porte ; `writeFileSync` y pose `paquets.json` sous dist/atelier-pnj/ (`ecritFerme`). ' +

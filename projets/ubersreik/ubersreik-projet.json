@@ -4,7 +4,7 @@
  "label": "Ubersreik",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994",
+ "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -82612,6 +82612,16 @@
        "nombre": 14
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier",
+      "nom": "Erwin Blucher"
+     },
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Andréa Pfeffer"
+     }
     }
    },
    {
@@ -82643,6 +82653,11 @@
        "nombre": 3
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -82745,6 +82760,11 @@
        "nombre": 4
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -82911,6 +82931,11 @@
        "nombre": 5
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -83013,6 +83038,11 @@
        "nombre": 2
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -83088,6 +83118,11 @@
        "nombre": 3
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -83270,6 +83305,11 @@
        "nombre": 10
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -83389,6 +83429,11 @@
        "nombre": 5
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -83486,6 +83531,11 @@
        "nombre": 5
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -83526,6 +83576,11 @@
        "nombre": 4
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -83566,6 +83621,11 @@
        "nombre": 2
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -83606,6 +83666,11 @@
        "nombre": 2
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -83662,6 +83727,11 @@
        "nombre": 15
       }
      ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83709,6 +83779,11 @@
        "nombre": 10
       }
      ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83764,6 +83839,11 @@
        "nombre": 10
       }
      ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83829,6 +83909,11 @@
        "nombre": 20
       }
      ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83935,6 +84020,14 @@
        "nombre": 75
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -84100,6 +84193,11 @@
        "nombre": 15
       }
      ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -84346,6 +84444,14 @@
        "nombre": 15
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -84520,6 +84626,14 @@
        "nombre": 15
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -84882,6 +84996,11 @@
        "nombre": 150
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -85155,6 +85274,14 @@
        "nombre": 15
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -85436,6 +85563,14 @@
        "nombre": 15
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -85650,6 +85785,11 @@
        "nombre": 200
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -85819,6 +85959,11 @@
        "nombre": 150
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -86056,6 +86201,11 @@
        "nombre": 400
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    }
   ],

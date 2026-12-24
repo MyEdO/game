@@ -19,7 +19,7 @@ import { tableTotale } from '../../lib/tableTotale';
 import { battleRng } from '../battleRng';
 import { castTargetBlock, jouerLeSortLance } from '../combatFlow';
 import type { Get, Set } from '../flowTypes';
-import { distanceDeCombat } from '../monde/footprint';
+import { distanceDeCombat } from '../monde/lineOfSight';
 import { jetSansPorteur } from '../testSansFenetre';
 
 type SortDeLOccupant = Extract<OpDeLOccupant, { op: 'sortDeLOccupant' }>;
@@ -72,7 +72,7 @@ function essayerUnSort(get: Get, set: Set, porteur: Combatant, it: ItemInstance,
   const jet = jetSansPorteur(get, { skill: castInfo(sort).skill }, op.valeur, DIFFICULTE_PAR_DEFAUT, battleRng());
   const res = { ...evaluateCasting(lanceur, sort, jet, false, {}, [], cat), base: op.valeur };
   if (!res.cast && incantationCritique(res, sort)) {
-    const total = applyFullPower(res, cat);
+    const total = applyFullPower(res);
     return [entreeDIncantation(lanceur, sort, { id: 'puissanceTotale' }), ...jouerLeSortLance(get, set, lanceur, cible, sort, spellSLFor(total.sl, cible, undefined, cat))];
   }
   const resiste = res.cast ? sousLeNi(res, cible, undefined, cat) : null;

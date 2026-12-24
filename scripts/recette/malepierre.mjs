@@ -121,6 +121,16 @@ async function menerAuTourSuivant(page, clic) {
   throw new Error('le tour ne se clôt pas')
 }
 
+/** Engage des recrues jusqu'à `n` membres : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
+async function engagerJusqua(page, n) {
+  const membres = page.locator(`${JOUEUR} .membre`)
+  while (await membres.count() < n) {
+    const avant = await membres.count()
+    await page.locator(`${JOUEUR} [data-id^="engager/"]:enabled`).first().click()
+    if (await membres.count() === avant) assert.match(await page.locator(`${JOUEUR} .refus`).innerText(), /a disparu avec l’argent reçu/)
+  }
+}
+
 async function campagne(page, clic) {
   await clic('[data-piece="outils"] [data-id="reglages"]')
   await clic('.vue [data-id="preference/combat-cadence/auto"]')
@@ -140,12 +150,12 @@ async function campagne(page, clic) {
   assert.equal(await page.locator(LANCER).count(), 0, 'sans chef, la cité ne s’offre pas')
   await toutTient(page, 'les chefs')
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
-  for (let n = 0; n < 3; n++) await clic(`${JOUEUR} [data-id^="engager/"]:enabled`)
+  await engagerJusqua(page, 4)
   assert.equal(await page.locator(LANCER).isDisabled(), true, 'quatre membres ne partent pas')
   await page.reload()
   await clic('[data-piece="entrees"] [data-id="continuer"]')
   assert.equal(await page.locator(`${JOUEUR} .membre`).count(), 4, 'la fondation reprise')
-  await clic(`${JOUEUR} [data-id^="engager/"]:enabled`)
+  await engagerJusqua(page, 5)
   await toutTient(page, 'la bande de cinq')
   await clic(`${LANCER}:enabled`)
   await page.reload()

@@ -16,6 +16,7 @@ import {
   moneySchema,
   venteDeJeuneSchema,
   profilChiffreSchema,
+  pitanceDeBeteSchema,
 } from '../grammaire/valeurs';
 import {
   embaucheSchema,
@@ -135,8 +136,14 @@ const champs = {
     }), { price: { label: "prix" }, availability: { label: "disponibilité" }, jeune: { label: "vendue jeune" }, dresse: { label: "déjà dressée à la vente" } }).optional(),
     /** Facette EMBAUCHE (mercenaires, MDG 14 l.293-302 ; francs-tireurs, MyEdO/game#5215). */
     embauche: embaucheSchema.optional(),
+    /** AA 09 l.167 */
+    pitance: pitanceDeBeteSchema.optional(),
+    /** Le niveau de carrière dont ce profil d'homme en armes tient son Statut (`soldeDuJour`). ADE II 08 l.56 ; MyEdO/game#7672 */
+    carriere: ref('career', { niveau: nommerNoeud(z.number().int().min(1).max(4), { nom: 'niveau' }) }).optional(),
     /** LDB 85 l.112 */
     competenceDuCavalier: refOuSpec('skill').optional(),
+    /** AA 09 l.157 */
+    dompteurSeul: z.literal(true).optional(),
     specialisationDeDressage: specialisationDeDressageSchema.optional(),
     /** ADE3 68 l.5 */
     especeDeNaissance: ref('species').optional(),
@@ -185,7 +192,7 @@ const doc = document(
       hint: 'Catégorie de classement de la créature dans l’arborescence du Codex, distincte de Groupes accordés',
     },
     grantGroups: { label: 'Groupes accordés', hint: 'Catégorie de la créature et Groupe du dieu du Chaos servi' },
-    genre: { label: 'Genre', hint: 'Créature dont celle-ci est une espèce ou une variante : elle en reçoit les Groupes accordés et la rareté de récolte' },
+    genre: { label: 'Genre', hint: 'Créature dont celle-ci est une espèce ou une variante : elle en reçoit les Groupes accordés, la rareté de récolte et la pitance' },
     char: {
       label: 'Caractéristiques',
       hint: 'Table des 10 caractéristiques (CC/CT/F/E/I/Ag/Dex/Int/FM/Soc) — valeur ou vide si non imprimée',
@@ -210,6 +217,8 @@ const doc = document(
     corruption: { label: 'Points de Corruption', hint: 'Points de Corruption imprimés par le profil (LDB 19)' },
     purchase: { label: 'Facette Achat', hint: 'Prix et Disponibilité à l’achat (montures)' },
     embauche: { label: 'Facette Embauche', hint: 'Coût quotidien et hebdomadaire de ce profil embauché comme mercenaire' },
+    pitance: { label: 'Pitance', hint: 'Coût de la nourriture que son propriétaire doit lui acheter ; vide, celle du Genre' },
+    carriere: { label: 'Carrière', hint: 'La carrière et le niveau dont ce profil tient son Statut, qui fait sa solde dans une troupe' },
     specialisationDeDressage: { label: 'Spécialisation du dresseur' },
     especeDeNaissance: { label: 'Espèce de naissance', hint: 'L’espèce du Personnage que devient ce familier à sa naissance' },
     ajustement: { label: 'Ajustement de la valeur', hint: 'PX ajoutés à la valeur du profil, avec leur provenance' },
@@ -220,6 +229,7 @@ const doc = document(
       label: 'Compétence exigée du cavalier',
       hint: 'Monture belliqueuse : elle n’accepte qu’un cavalier qui possède cette Compétence',
     },
+    dompteurSeul: { label: 'N’accepte que son dompteur', hint: 'Léguée, elle refuse en selle son nouveau maître' },
   },
   {
     codex: { keys: ['creatures'] },

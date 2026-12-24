@@ -37,6 +37,7 @@ import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Combatant, CharKey, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
+import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import type { PairedSense } from '../engine/ops';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type {
@@ -67,7 +68,12 @@ import {
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
-import { contexteDuJet, type CadreDuTest, type VainqueurOppose } from '../engine/tests';
+import {
+  contexteDuJet,
+  sansCibleMesuree,
+  type VainqueurOppose,
+  type CadreDuTest,
+} from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
 import {
@@ -75,6 +81,7 @@ import {
   cranDuSoutien,
   peutTenter,
   testValue,
+  employesQuiAssistent,
   soutienDe,
   soutienDuMeneurEtendu,
   type OptionsDuGroupe,
@@ -677,8 +684,14 @@ export function candidatsDuTest(
     }
     const chanceDuPropose = (jeu: NonNullable<ReturnType<typeof candidatsDuTest>>): number =>
       garanti(jeu.candidats.find((c) => c.id === jeu.acteur.id), jeu.acteur.id, 'proposé du Test').chance;
+    const reussiteDuPropose = ({ propose, acteur }: NonNullable<ReturnType<typeof candidatsDuTest>>): number => {
+      const cible = cibleDe(propose);
+      const jet = { teste: garanti(propose.teste, 'voie', 'sujet de la voie du Test'), ...contexteDuJet(ligne) };
+      const modulation = modulationDeLaFiche(acteur, jet, cible, cat, { whenHolds: ligne.whenHolds });
+      return modulation ? probabiliteDeReussite(cible, undefined, cat, modulation) : 0;
+    };
     const parChance = [...parVoie].sort(([, a], [, b]) => chanceDuPropose(b) - chanceDuPropose(a));
-    const retenue = maxBy(parChance, ([, jeu]) => probabiliteDeReussite(cibleDe(jeu.propose), undefined, cat))?.item;
+    const retenue = maxBy(parChance, ([, jeu]) => reussiteDuPropose(jeu))?.item;
     if (!retenue) return null;
     const [voie, jeu] = retenue;
     const voiesDuJeu = Object.fromEntries([...parVoie].map(([cle, j]) => [cle, { candidats: j.candidats, equipe: [j.propose.id, ...(j.propose.support?.ids ?? [])] }]));
@@ -732,7 +745,8 @@ export function candidatsDuTest(
       crans[s ? cranDuSoutien(s) : 0] ??= auCran(s);
     }
     // CRB 076 l.115
-    const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.map((id) => {
+    const employes = employesQuiAssistent(actor, test);
+    const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.filter((id) => !employes.includes(id)).map((id) => {
       const aidant = garanti([...(groupe.soutiens?.(actor, test) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
       return { id, ...cibleMesuree(rollStep({
@@ -830,7 +844,7 @@ export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
  *  clé de `CibleMesuree`, ni plus ni moins, sans quoi la liste ne compile pas. */
 const CHAMPS_DE_LA_LIGNE: readonly string[] = Object.keys({
   base: true, mods: true, modsDR: true, difficulty: true, support: true, aidants: true,
-  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, forcee: true,
+  target: true, clamped: true, drComptes: true, drDAvantage: true, drDeSequelle: true, drDeReussite: true, echecImpose: true, deNaturel: true, soldeDAvantage: true, combat: true, sources: true, plafondDR: true, forcee: true, secondeLecture: true,
 } satisfies Record<keyof CibleMesuree | 'base' | 'mods' | 'modsDR' | 'difficulty' | 'support' | 'aidants', true>);
 
 /** La ligne montée du jet `c` : base, lignes et cible mesurée, ses champs absents omis. */
@@ -840,7 +854,7 @@ const ligneDuCandidat = (c: JetDuGroupe): LigneMontee => ({ base: c.base, ...(c.
 const soutienDuCandidat = (c: JetDuGroupe) => (c.aidants ? { aidants: c.aidants } : c.support ? { support: c.support } : {});
 
 /** `porteur` sans les champs de sa ligne. */
-const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(porteur).filter(([k]) => !CHAMPS_DE_LA_LIGNE.includes(k)));
+const sansLaLigne = (porteur: object) => Object.fromEntries(Object.entries(sansCibleMesuree(porteur)).filter(([k]) => !CHAMPS_DE_LA_LIGNE.includes(k)));
 
 /** `porteur` (l'étape ou le pending qui porte le Test) avec la ligne du jet `c` à la place de la sienne. */
 export function avecLaLigneDe<T extends object>(porteur: T, c: JetDuGroupe): T {
@@ -1369,7 +1383,7 @@ interface MonoBase {
   stake: StakeRef | undefined;
   meta?: CascadeStepMeta;
   /** SECONDE LECTURE du MÊME dé (Test combiné, `LDB 12 l.202-208`) : la seconde valeur que ce jet
-   *  tranche, et son nom. Aucun second tirage — l'issue est ÉVALUÉE (`cascade.secondReadOf`). */
+   *  tranche, et son nom. Aucun second tirage — l'issue est celle que le dé a mesurée (`cascade.secondReadOf`). */
   second?: CascadeSecondRead;
   /** HYBRIDE jet + RÉVÉLATION (#1262 B5) : la charge riche qui met le jet en situation. */
   reveal?: RevealEntry;
@@ -1713,6 +1727,7 @@ function etapeDeGarde(
     options: options.map((label, i) => ({ key: String(i), label })),
     defaultChoice: String(garde),
     deuxJets,
+    ...(etape.meta?.differeLaSuite ? { meta: { differeLaSuite: true } } : {}),
   });
 }
 
@@ -1723,7 +1738,7 @@ export const GENRES_D_ETAPE = [DEUX_JETS] as const;
 export const TABLES = {
   appliers: {
     /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé, posée par le site
-     *  unique de pose (`tableStepResolved`, pli post-dé compris). MSRC 17 l.307 */
+     *  unique de pose (`tableStepResolved`, pli post-dé compris), avec la suite qu'elle fait attendre (`differeLaSuite`). MSRC 17 l.307 */
     [DEUX_JETS]: (get, _set, step, porteur) => {
       const charge = step.deuxJets;
       const gardeAt = Number(step.chosen);
@@ -1739,7 +1754,11 @@ export const TABLES = {
         // eslint-disable-next-line murs/marques -- #6968 : porte de garde du seam — l'étape mintée par `tableStep` reçoit le jet gardé tiré par la porte.
         suivante = pose && (tableStepResolved(pose, charge.etape.table, charge.jets[gardeAt], get) as BuiltCascadeStep);
       }
-      return { applique, ...(suivante ? { insert: [suivante] } : {}) };
+      if (!suivante) return { applique };
+      const suite = step.meta?.apresSuite;
+      if (!suivante.meta?.differeLaSuite || !suite) return { applique, insert: [suivante] };
+      // eslint-disable-next-line murs/marques -- #1508 : porte de garde du seam — l'étape doublée reçoit la suite qu'elle fait attendre.
+      return { applique, insert: [{ ...suivante, meta: { ...suivante.meta, apresSuite: suite } } as BuiltCascadeStep], suite: [] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;
@@ -1888,7 +1907,6 @@ export interface DieStepSpec {
   actorId?: string;
   worldOwner?: boolean;
   mod?: number;
-  modPerActor?: CascadeTableDecl['modPerActor'];
   /** Dé IMPOSÉ par le producteur (injection d'un résolveur moteur) — le tirage n'en est pas moins
    *  posé par la porte : l'étape naît NON RÉSOLUE, la fenêtre la joue. */
   forcedRoll?: number;
@@ -1937,7 +1955,6 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
     de: {
       spec: { ...spec.spec }, // #2097
       ...(spec.mod != null ? { mod: spec.mod } : {}),
-      ...(spec.modPerActor ? { modPerActor: spec.modPerActor } : {}),
       ...(spec.forcedRoll != null ? { forcedRoll: spec.forcedRoll } : {}),
       ...(spec.unite ? { unite: spec.unite } : {}),
       ...(spec.seuil ? { seuil: spec.seuil } : {}),

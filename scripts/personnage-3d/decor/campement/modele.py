@@ -11,12 +11,12 @@ import math
 from mathutils import Vector
 
 import geometrie
-from geometrie import (AXES, COTES, CYLINDRE, HAUT, MAT, POTEAU, ROUE, X, Y, anneau, bordage, bosselee, bossue, cap,
+from geometrie import (AXES, COTES, FRONT, CYLINDRE, HAUT, MAT, POTEAU, ROUE, X, Y, anneau, bordage, bosselee, bossue, cap,
                        cheville, coque, courbee, decoupee, lisse, normales, onde, pave, planche, profilee, rampant, rond, roue,
                        sous_le_rampant, tournee, train)
 from maille import lineaire, tore
 
-DECORS = ("charrette", "epave-carrosse", "barque", "etal-marche", "tente", "tas-foin", "cargaison-bachee", "hamac",
+DECORS = ("charrette", "charrette-chargee", "epave-carrosse", "barque", "etal-marche", "tente", "tas-foin", "cargaison-bachee", "hamac",
           "barricade-de-fortune", "etal-effondre")
 
 
@@ -75,6 +75,46 @@ def charrette(D, G, pieces, a):
     demi = rayon * E["section"]
     train(bois, gauche, droite, demi, demi * D["ARETE"],
           [(gauche + essieu * (cb - gauche).dot(essieu), cb.z, demi * E["cale"], large) for cb, large in pieds])
+
+
+def charrette_chargee(D, G, pieces, a):
+    """La charrette sous son chargement, d'après `CHARGEMENT`."""
+    charrette(D, G, pieces, a)
+    C, bois, corde = D["CHARGEMENT"], pieces[MAT], pieces["corde"]
+
+    def pose(x, y, z):
+        return X * x + FRONT * y + HAUT * z
+    for x, y, z, long, r, lacet in C["sacs"]:
+        axe = geometrie.autour(X, FRONT, math.radians(lacet))
+        c, demi = pose(x, y, z), axe * (long / 2)
+        travers = axe.cross(HAUT)
+        tournee(pieces["sac"], c - demi, c + demi, travers, HAUT, r, C["profil"], 14, "sac")
+        cou = c - demi + axe * (long * 0.9)
+        tournee(corde, cou - axe * 0.015, cou + axe * 0.015, travers, HAUT, r * 0.34, CYLINDRE, 8, "corde")
+
+    x, y, z, cote, haut = C["caisse"]
+    e, centre = C["ais"], pose(x, y, z + haut / 2)
+    for vers in COTES:
+        bordage(bois, centre + X * (vers * (cote / 2 - e / 2)), FRONT, HAUT, cote - 2 * e, haut, e, C["planches"], D, a)
+        bordage(bois, centre + FRONT * (vers * (cote / 2 - e / 2)), X, HAUT, cote, haut, e, C["planches"], D, a)
+        planche(bois, centre + X * (vers * cote * 0.3) - FRONT * (cote / 2) + HAUT * (haut / 2 + e * 1.5), centre + X * (vers * cote * 0.3) + FRONT * (cote / 2) + HAUT * (haut / 2 + e * 1.5), X, HAUT, 0.03, e / 2, 0.003)
+    bordage(bois, centre + HAUT * (haut / 2 + e / 2), X, FRONT, cote, cote, e, C["planches"], D, a)
+
+    x, y, z, r, haut = C["tonnelet"]
+    pied = pose(x, y, z)
+    ventre = [(t, 0.82 + 0.18 * math.sin(math.pi * t)) for t in (i / 8 for i in range(9))]
+    tournee(bois, pied, pied + HAUT * haut, X, FRONT, r * 0.97, ventre, 20)
+    for part in C["cercles"]:
+        large = r * 0.97 * (0.82 + 0.18 * math.sin(math.pi * part)) + 0.004
+        q = pied + HAUT * (haut * part)
+        tournee(pieces["fer"], q - HAUT * 0.016, q + HAUT * 0.016, X, FRONT, large, CYLINDRE, 20, "fer")
+
+    x, z, long, r = C["rouleau"]
+    c, demi = pose(x, 0, z), FRONT * (long / 2)
+    tournee(pieces["toile"], c - demi, c + demi, X, HAUT, r, ((0.0, 0.7), (0.004, 0.98), (0.5, 1.0), (0.996, 0.98), (1.0, 0.7)), 18, "toile")
+    for y in C["cordes"]:
+        q = c + FRONT * y
+        tournee(corde, q - FRONT * 0.012, q + FRONT * 0.012, X, HAUT, r + 0.008, CYLINDRE, 18, "corde")
 
 
 def carrosse(D, G, pieces, a):
@@ -689,7 +729,7 @@ def etal_effondre(D, G, pieces, a):
         tournee(pieces["fruit"], Vector((x, y, 0)), Vector((x, y, 2 * r)), X, Y, r, E["galbe"], E["cotes"], "fruit")
 
 
-BATIR = {"charrette": charrette, "epave-carrosse": carrosse, "barque": barque, "etal-marche": etal, "tente": tente,
+BATIR = {"charrette": charrette, "charrette-chargee": charrette_chargee, "epave-carrosse": carrosse, "barque": barque, "etal-marche": etal, "tente": tente,
          "tas-foin": foin, "cargaison-bachee": cargaison, "hamac": hamac,
          "barricade-de-fortune": barricade, "etal-effondre": etal_effondre}
 

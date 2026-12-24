@@ -13,7 +13,6 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from '../monde/sceneCatalogue.testkit';
-import { deFixe } from '../../engine/dice.testkit';
 import { setCadence } from '../../engine/cadence';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { faitsDe } from '../../engine/faits';
@@ -237,7 +236,7 @@ it('les deux hôtes jouent la même condition sous le catalogue du Flow', () => 
   const jouer = (cat: typeof catalogue) => {
     const pur = combattantDeTest({ id: 'pur' });
     const combat = combattantDeTest({ id: 'combat' });
-    runPureFlowLines(pur, undefined, branche, { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(1) });
+    runPureFlowLines(pur, undefined, branche, { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     runCombatFlow({ get: () => ({ ...banc.getState(), catalogue: cat }), set: banc.setState, target: combat, label: 'Flux' }, branche);
     return [pur, combat].map((c) => c.conditions.find((pion) => pion.id === marque)?.value ?? 0);
   };
@@ -259,7 +258,7 @@ it('la table privée ouvre la porte au dé et exclut le chemin pur', () => {
   };
   expect(brancheDuWalkerDeCombat(branche)).toBe(true);
   const pur = (cat: typeof catalogue) => runPureFlowLines(combattantDeTest(), undefined, branche, {
-    catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(1),
+    catalogue: cat, auteurId: null, idNeuf: idsDeTest,
   });
   expect(() => pur(avecTable)).toThrow(/une op à DÉ ouvre sa magnitude à la porte/);
   expect(() => pur(catalogue)).toThrow(/une op à DÉ ouvre sa magnitude à la porte/);

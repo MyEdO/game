@@ -41,7 +41,6 @@ import {
   poserLesActivitesDuNavire, reprendreLaProgressionApresLaVoile,
 } from './seaVoyageFlow';
 import { appliquerAuNavire } from './navireOps';
-import { battleRng } from './battleRng';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -542,7 +541,7 @@ function soinDUsure(get: Get, set: Set, etat: EtatDEntretien, faits: Applique, s
   // MDG 15 l.304
   set({ party: debit.party, vessel: { ...debit.vessel, usure: undefined } });
   faits.push(...appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: etat.usure }] }, {
-    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: source.entite,
+    idNeuf: get().forgerUnId, auteurId: null, source: source.entite,
   }));
 }
 
@@ -555,7 +554,7 @@ function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number, f
   // MDG 15 l.306
   set({ party: debit.party, vessel: debit.vessel });
   faits.push(...appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: n }] }, {
-    idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: source.entite,
+    idNeuf: get().forgerUnId, auteurId: null, source: source.entite,
   }));
 }
 

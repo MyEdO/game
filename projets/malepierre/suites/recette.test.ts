@@ -99,7 +99,7 @@ function lendemainDeVictoire(cas: ApresLaBataille) {
 }
 
 /** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
-const GRAINE_DE_LA_BOUCLE = 2;
+const GRAINE_DE_LA_BOUCLE = 1;
 
 describe('recette du projet malepierre', () => {
   sousLaCadence('auto');

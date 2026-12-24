@@ -12,7 +12,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { battleRng } from './battleRng';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { sleepParty } from './restFlow';
@@ -77,7 +76,7 @@ function garder(changer: (c: Combatant) => void): void {
   changer(fiche);
   garderLesFichesDesPnj(banc.getState, banc.setState, [fiche]);
 }
-const blesser = (n: number) => (c: Combatant): void => { applyOps(c, [{ op: 'wounds', amount: n, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() }); };
+const blesser = (n: number) => (c: Combatant): void => { applyOps(c, [{ op: 'wounds', amount: n, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId }); };
 /** La Fièvre en fin de Durée dans l'heure. */
 const fievreFinissante = (c: Combatant): void => { c.diseases = [{ id: FIEVRE.id, symptoms: [], phase: 'active', minutesLeft: 60, durationMinutes: MINUTES_PER_DAY, persistDifficulty: 'facile' } satisfies Disease]; };
 /** La cible du Test de récupération de `c` : Résistance Accessible (+20). LDB 18 l.296 */
@@ -151,7 +150,7 @@ describe('les Rounds écoulés de la sœur gardée', () => {
     garder((c) => {
       blesser(99)(c);
       c.fate = 0;
-      applyOps(c, [{ op: 'condition', id: { id: COND.hemorragique }, value: 9 }, { op: 'condition', id: { id: COND.inconscient }, value: 1 }], { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() });
+      applyOps(c, [{ op: 'condition', id: { id: COND.hemorragique }, value: 9 }, { op: 'condition', id: { id: COND.inconscient }, value: 1 }], { auteurId: null, idNeuf: s().forgerUnId });
     });
     s().entrerDansLaScene(AILLEURS);
     imposerLesD100(13);
@@ -188,7 +187,7 @@ describe('l’hébergement et ses sorties', () => {
     monte(AVEC_MJ);
     garder((c) => {
       blesser(11)(c);
-      applyOps(c, [{ op: 'condition', id: { id: 'a-terre' }, value: 1, durationHours: 25 }], { idNeuf: s().forgerUnId, rng: battleRng(), now: s().gameTime } as never);
+      applyOps(c, [{ op: 'condition', id: { id: 'a-terre' }, value: 1, durationHours: 25 }], { idNeuf: s().forgerUnId, now: s().gameTime } as never);
     });
     s().avancerLeTemps(MINUTES_PER_DAY);
     expect(s().pnjsHeberges.map((h) => [h.sceneId, h.fiche.id])).toEqual([[CHEZ_LA_SOEUR, 'soeur']]);

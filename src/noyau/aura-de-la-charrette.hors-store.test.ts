@@ -10,7 +10,6 @@ import { fireTriggers } from './triggeredEffects';
 import { castTestTarget } from '../engine/magic';
 import { testValue } from '../engine/skills';
 import { elanFixe } from '../engine/elan.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 
@@ -47,7 +46,7 @@ describe('Vigor Mortis (TNP 23 l.25)', () => {
       porteur('z', x, { traits: [{ id: 'instable' }] as never, groups: groups as never, engagedWith: ['h'] as never }),
       porteur('h', x + 1, { kind: 'heros', advantage: elanFixe(2), engagedWith: ['z', 'charrette'] as never }),
     ]);
-    for (const id of ['z', 'charrette']) fireTriggers(banc.getState as never, lu(id), 'onRoundEnd', { rng: desDuTest });
+    for (const id of ['z', 'charrette']) fireTriggers(banc.getState as never, lu(id), 'onRoundEnd', {});
     return { z: lu('z').wounds.current, charrette: lu('charrette').wounds.current };
   };
   it('un mort-vivant à 8 mètres n’est plus Instable ; la charrette le reste', () => {

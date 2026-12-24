@@ -16,6 +16,8 @@ import {
   type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel,
 } from '../noyau/index';
 import { combatParReprise, type IssueDuCombat } from './combat';
+import { t } from '../i18n';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { garanti } from '../lib/garanti';
 import { jusquAuBout } from '../lib/jusquAuBout';
@@ -94,6 +96,14 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
  *  en tête de file. MyEdO/game#7230 */
 export const affaireEnAttente = (s: Jeu): RencontreDuTour | undefined =>
   (s.pendingCascade || s.suspendedCascades.length || s.massBattle ? undefined : s.tourDeCampagne?.rencontres[0]);
+
+/** Ce qui retient la visite du site `lieu` dans sa partie dérivée d'état `s` : le site encore ouvert ou jamais visité ;
+ *  `null` : elle se rend au tour (`rendreLeRapport`). MyEdO/game#7024 ; MyEdO/game#7230 */
+export const refusDeRendreLaVisite = (s: Jeu, lieu: IdDeLieu): string | null =>
+  (!s.site && s.sitesVisites[lieu] ? null : t('hote.refus.visiteEnCours'));
+
+/** La visite dont l'état `s` de la partie dérivée ne laisse plus rien jouer : le groupe péri, ou le menu. MyEdO/game#7024 */
+export const visiteFinie = (s: Jeu): boolean => s.screen === 'menu' || s.partyWiped;
 
 /** Rend au monde `o` le rapport de l'affaire jouée dans la partie dérivée `derivee` (`ouvrirLaRencontre`), d'une rencontre
  *  d'issue `issue`, d'une visite sans issue (`rapportDeLaRencontre`, MyEdO/game#7015), la partie dérivée fermée : le

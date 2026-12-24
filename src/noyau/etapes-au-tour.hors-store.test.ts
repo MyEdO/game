@@ -71,7 +71,7 @@ const tableDEtape = (id: string, ops: readonly unknown[], consequence?: object) 
 
 poserLeBancDeLExpedition({
   'profils-de-voyage.json': Object.entries({ [AU_TIRAGE]: [MAL], [AU_CHOIX]: [MAL, CALME], [AU_DETOUR]: [DETOUR], [AUX_VIVRES]: [VIVRES] }).map(([id, tablesDEtape]) => ({
-    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, modificateurs: [], tablesDEtape,
+    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, kmParEtape: 50, modificateurs: [], tablesDEtape,
   })),
   'tables.json': [
     tableDEtape(MAL, [{ op: 'tirageCommun', table: { id: MAUX } }]),

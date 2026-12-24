@@ -1,26 +1,22 @@
 /**
  * LA CONSCIENCE PROFESSIONNELLE (MyEdO/game#7472) : la rangée qu'un employé tire à son embauche, sous sa règle optionnelle,
- * et ce qu'il en garde (`Combatant.conscience`) ou l'établissement qui l'emploie (`MarqueDeSorte.consciences`). Ce
- * qu'elle change est en donnée (`conscienceDe`, `engine/gages.ts`). AA 09 l.450-471 ; Salzenmund 65 l.72
+ * et ce qu'il en garde (`Combatant.conscience`) ou l'établissement qui l'emploie (`MarquePosee.conscience`,
+ * `noyau/personnel.ts`). Ce qu'elle change est en donnée (`conscienceDe`, `engine/gages.ts`). AA 09 l.450-471
  */
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
-import { marqueDeLaSorte } from '../engine/croissances';
 import { CONSCIENCE_PROFESSIONNELLE, conscienceDe, francTireur } from '../engine/gages';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
-import { cleDeDe, type DemandeDe, type GameOp } from '../engine/ops';
 import { findTableEntry } from '../engine/tables';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Combatant } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
-import { bienDuHeros } from './bourseFlow';
+import { applyEffects, jouerFlowEntier } from './combatEffects';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import type { Get, Set } from './flowTypes';
-import { rangerSelonSaConscience } from './marques';
 import { ecrireActeur } from './monde/combatants';
 import { laisserPartirLeSalarie } from './partyFlow';
 import { deEnSilence, dieStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
@@ -36,19 +32,11 @@ export function conscienceTiree(cat: ReturnType<typeof catalogueDu>, jet: number
 /** Le dé d'une Conscience professionnelle tombé en silence ; `undefined` quand le MJ le tire (`deEnSilence`). AA 09 l.454 */
 export const conscienceEnSilence = (get: Get): number | undefined => deEnSilence(get, effectTableDie(CONSCIENCE_PROFESSIONNELLE, catalogueDu(get())));
 
-/** Joue l'op `o` pour le héros `heroId` : la Conscience professionnelle tirée d'une unité de la marque de son établissement,
- *  rangée selon elle (`rangerSelonSaConscience`) ; la demande du dé au MJ tant qu'il ne l'a pas tiré ; rien règle éteinte, ou sans
- *  établissement. AA 09 l.450-471 */
-export function tirerLaConscience(get: Get, set: Set, { op, sorte, marque }: Extract<GameOp, { op: 'tirerLaConscience' }>, heroId: string, des: ReadonlyMap<string, number> | undefined): EntreeDuJournal[] | DemandeDe {
-  const cat = catalogueDu(get());
-  const bien = bienDuHeros(get(), heroId, sorte.id);
-  if (!bien || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return [];
-  const nom = dataLabel(garanti(marqueDeLaSorte(sorte.id, marque, cat), op, 'marque de la sorte').label);
-  const cle = cleDeDe(0, 'conscience');
-  const jet = des?.get(cle) ?? conscienceEnSilence(get);
-  if (jet === undefined) return { cle, spec: effectTableDie(CONSCIENCE_PROFESSIONNELLE, cat), libelle: t('gages.conscience.de', { name: nom }), auMJ: true };
-  const { rangee, dite } = conscienceTiree(cat, jet, nom);
-  return [dite, ...rangerSelonSaConscience(get, set, bien, marque, rangee)];
+/** Le héros `employeur` congédie l'employé `nom` à la Conscience professionnelle `rangee` : ce qu'elle y attache (`conge`) se
+ *  joue sur lui. AA 09 l.462 */
+export function subirUnConge(get: Get, set: Set, employeur: string, rangee: string | undefined, nom: PlayerText): void {
+  const conge = conscienceDe(rangee, catalogueDu(get()))?.conge;
+  if (conge) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: employeur, ops: conge, label: t('gages.renvoi', { name: nom }) }], undefined, undefined, { heroId: employeur }));
 }
 
 /** Tire la Conscience professionnelle du membre `h` : en silence, ou par le dé du monde que le MJ jette au nom de la compagnie

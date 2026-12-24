@@ -56,16 +56,19 @@ describe('la pose', () => {
     expect(chebyshev(faceALAutreCamp(session, combat, 'ennemi')!, allie.pos)).toBe(8);
   });
 
-  it('un départ à un autre étage que le placement ne donne pas de case, et la session reste telle quelle', () => {
-    const [plateau, pos] = auRez.flatMap((s) => {
-      const debout = s.layers.flatMap(({ z }) => (z ? Array.from({ length: s.dimensions.w * s.dimensions.h }, (_, i) => ({ x: i % s.dimensions.w, y: Math.floor(i / s.dimensions.w), z })) : []))
-        .find((p) => tientDebout(s, p, new Set(), cat)(p.x, p.y));
-      return debout ? [[s, debout] as const] : [];
-    })[0];
-    const scene = { ...plateau, entities: plateau.entities.map((e) => (e.kind === 'heroStart' ? { ...e, pos: { x: pos.x, y: pos.y }, z: pos.z } : e)) };
-    const s = editionDeLaRencontre('Essai', scene);
-    const { session, ids, refus } = poser(s, [{ entite: petit, fois: 2 }], { combat: null, camp: 'ennemi', ancrage: faceALAutreCamp });
-    expect([session === s, ids, refus.length]).toEqual([true, [], 1]);
+  it('un départ sur le pont d’un navire pose les deux camps sur ce pont, joignables à pied, et le combat s’y joue', () => {
+    const plateau = plateaux.find((s) => s.id === 'combat-fleuve')!;
+    const depart = startOf(plateau)!;
+    expect(depart.z).toBeGreaterThan(0);
+    const allies = poser(editionDeLaRencontre('Essai', plateau), [{ entite: petit, fois: 3 }], { combat: null, camp: 'allie', ancrage: faceALAutreCamp });
+    const ennemis = poser(allies.session, [{ entite: petit, fois: 3 }], { combat: allies.combat, camp: 'ennemi', ancrage: faceALAutreCamp });
+    const scene = sceneEditee(ennemis.session);
+    expect([allies.refus, ennemis.refus]).toEqual([[], []]);
+    const poses = [...allies.ids, ...ennemis.ids].map((id) => scene.entities.find((e) => e.id === id)!);
+    const debout = tientDebout(sceneEnJeu(plateau, cat), depart, new Set(), cat);
+    expect(poses.filter((e) => !debout(e.pos.x, e.pos.y, e.z ?? 0))).toEqual([]);
+    expect(new Set(poses.map((e) => `${e.pos.x},${e.pos.y},${e.z}`)).size).toBe(6);
+    expect([...mesurerLaRencontre(scene, ennemis.combat!, 1, 3)].map((m) => m.impasses)).toEqual([0, 0, 0]);
   });
 
   it('un plateau plein dit combien ont tenu', () => {

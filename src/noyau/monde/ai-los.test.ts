@@ -111,8 +111,8 @@ describe('IA de mêlée — son approche se couvre des tireurs, sans jamais s’
   it('l’abri derrière lui, plus loin du tireur, ne le retient pas : il avance de tout son Mouvement', () => {
     expect(arrivee(9, ARC)).toMatchObject({ x: 4 });
   });
-  it('l’abri sur son chemin le couvre d’un tireur', () => {
-    expect(arrivee(4, ARC)).toEqual({ x: 5, y: 1 });
+  it('l’abri sur son chemin le couvre d’un tireur : de deux abris à la même distance du héros, il gagne le plus proche', () => {
+    expect(arrivee(4, ARC)).toEqual({ x: 6, y: 0 });
   });
   it('le même abri ne vaut rien face à un héros sans arme de tir : il avance de tout son Mouvement', () => {
     expect(arrivee(4, EPEE)).toMatchObject({ x: 4 });

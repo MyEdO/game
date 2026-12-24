@@ -279,6 +279,9 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     'souche-geante': { ns: [3, 3], eo: [3, 3] },
     'statue-de-magnus': { ns: [3, 3], eo: [3, 3] },
     'banniere-au-laurier': { ns: [1, 1], eo: [1, 1] },
+    // #7264 — le coin du Soleil, à Ubersreik : la charrette chargée de la charrette à bras, la table nappée.
+    'charrette-chargee': { ns: [2, 1], eo: [1, 2] },
+    'etal-nappe': { ns: [1, 1], eo: [1, 1] },
     'maison-longue-sur-pilotis': { ns: [3, 2], eo: [2, 3] },
   };
 

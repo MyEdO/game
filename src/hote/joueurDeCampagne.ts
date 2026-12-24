@@ -47,6 +47,7 @@ import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type Parti
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type RencontreClose } from './rencontre';
 import { sauvegardable } from './sauvegardes';
+import { redigerLEntree } from './journal';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { affaireEnAttente, ouvrirLaRencontre, rencontreDuMonde, rendreLeRapport } from './tour';
 
@@ -181,14 +182,19 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
     },
     /** Ce qui suit le geste `jeu` : dans une compagnie à chef, chaque membre lié à son chef (`lierAuChef`), et le candidat
      *  engagé à gages, au groupe (`engagerLeHeros`) ; avant le départ, les recrues de la faction présentées au chef
-     *  (`PartieDeCampagne.recrues`) dès que l'offre se prend. MyEdO/game#5215 */
-    suivre(jeu: Jeu, panneau: PanneauDeLHote, poser: (coup: CoupJoue) => void) {
+     *  (`PartieDeCampagne.recrues`) dès que l'offre se prend. Rend la phrase du journal sur le candidat engagé qui part
+     *  aussitôt, `null` sans. AA 09 l.465 ; MyEdO/game#5215 */
+    suivre(jeu: Jeu, panneau: PanneauDeLHote, poser: (coup: CoupJoue) => void): string | null {
       const { recrues } = campagne, compagnie = etat().compagnieDuGroupe;
       const engage = 'type' in jeu && jeu.type === NOM_DE_VERBE.changerDeCompagnie && jeu.args[1] === compagnie;
       if (aUnPatron() && (engage || ('type' in jeu && jeu.type === NOM_DE_VERBE.recruterLeHeros) || ('creation' in jeu && jeu.creation?.geste === 'engager'))) lierAuChef(o, compagnie, panneau).forEach(poser);
-      if (aUnPatron() && engage) poser(jouerLeJeu(o, { type: NOM_DE_VERBE.engagerLeHeros, args: [jeu.args[0]] }, panneau));
-      if (!recrues || partieEnCours(etat()) || refusDePrendreLOffre(etat(), recrues.etablissement, recrues.offre)) return;
-      poser(jouerLeJeu(o, { type: NOM_DE_VERBE.prendreLOffre, args: [recrues.etablissement, recrues.offre] }, panneau));
+      const venu = engage && membresDeLaCompagnieDuGroupe(etat()).some((h) => h.id === jeu.args[0]);
+      const parti = engage && !venu ? etat().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.cible === jeu.args[0]).pop() : undefined;
+      if (aUnPatron() && venu) poser(jouerLeJeu(o, { type: NOM_DE_VERBE.engagerLeHeros, args: [jeu.args[0]] }, panneau));
+      if (recrues && !partieEnCours(etat()) && !refusDePrendreLOffre(etat(), recrues.etablissement, recrues.offre)) {
+        poser(jouerLeJeu(o, { type: NOM_DE_VERBE.prendreLOffre, args: [recrues.etablissement, recrues.offre] }, panneau));
+      }
+      return parti ? redigerLEntree(parti) : null;
     },
     sauvegardable: () => sauvegardable(etat()),
     commencer(poser: (coup: CoupJoue) => void) {

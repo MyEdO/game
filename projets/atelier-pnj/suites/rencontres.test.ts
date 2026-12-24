@@ -143,6 +143,14 @@ describe('changer de terrain', () => {
     expect([...mesurerLaRencontre(rencontre.scene, rencontre.combat!, 1, 2)].map((m) => m.impasses)).toEqual([0, 0]);
   });
 
+  it('sur le pont d’un navire, un exemplaire de plus se pose à côté de sa ligne', () => {
+    const fleuve = scenes.find((s) => s.id === 'combat-fleuve')!;
+    const { rencontre, refus } = changerDeTerrain(ajouter(vide(), 'ennemi', GOBELIN, 2).rencontre, { scene: fleuve, combat: null });
+    const plus = reglerLeNombre(rencontre, ids(rencontre, 'ennemi')[0], 3);
+    expect([refus, plus.refus, lignes(plus.rencontre, 'ennemi')]).toEqual([[], [], [['Gobelin', 3]]]);
+    expect(new Set(ids(plus.rencontre, 'ennemi').map((id) => pion(plus.rencontre, id).z)).size).toBe(1);
+  });
+
   it('ce qui ne tient pas va au refus', () => {
     const foule = ajouter(surLePlateau(plateaux[0]), 'ennemi', GOBELIN, 90).rencontre;
     const { nom: _, ...arene } = vide();

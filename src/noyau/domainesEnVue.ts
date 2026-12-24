@@ -9,8 +9,6 @@ import { refusDAcces } from '../engine/flowCore';
 import {
   effectifsEnPlace,
   marqueDeLaSorte,
-  marqueSansConscience,
-  marquesActives,
   niveauEnVue,
   ravitaillementDuLieu,
   structuresVacantes,
@@ -50,18 +48,21 @@ function entreprise(s: Etat, ref: RefDeLieu) {
   };
 }
 
-/** Les marques agissantes de l'établissement `bati` : au MJ, chacune, et la Conscience professionnelle de l'employé seul qui la
- *  porte ; à tout autre siège, ses employés comptés sous la marque commune (`marqueSansConscience`). MyEdO/game#7472 */
+/** Les marques agissantes de l'établissement `bati`, et ses gens absents jusqu'à l'interlude suivant, comptés par marque ; au
+ *  MJ, les gens d'un poste à part sous chaque Conscience professionnelle. AA 09 l.450-471 ; ADE3 09 l.27 */
 function marquesEnVue(s: Etat, bati: PlaceService) {
   const cat = catalogueDu(s);
   const mj = estLeMJ(s);
-  const vues = new Map<string, { nom: string; conscience?: string; compte?: number; reste?: number; borne?: NonNullable<MarqueDeSorte['duree']>['borne'] }>();
-  for (const { id, compte, reste, conscience } of marquesActives(bati)) {
-    const declaree = garanti((mj ? marqueDeLaSorte : marqueSansConscience)(bati.kind.id, id, cat), id, 'marque de la sorte');
-    const vue = vues.get(declaree.id);
-    vues.set(declaree.id, {
+  const vues = new Map<string, { nom: string; conscience?: string; compte?: number; reste?: number; borne?: NonNullable<MarqueDeSorte['duree']>['borne']; absents?: true }>();
+  for (const { id, compte, reste, conscience, attente } of bati.marques ?? []) {
+    const declaree = garanti(marqueDeLaSorte(bati.kind.id, id, cat), id, 'marque de la sorte');
+    if (attente && !declaree.poste) continue;
+    const sue = mj ? conscience : undefined;
+    const cle = [id, sue, attente].join('/');
+    const vue = vues.get(cle);
+    vues.set(cle, {
       nom: declaree.label, compte: vue ? (vue.compte ?? 1) + (compte ?? 1) : compte, reste, borne: declaree.duree?.borne,
-      ...(mj && conscience !== undefined ? { conscience: refLabel('effectTableRows', { id: conscience }, undefined, cat) } : {}),
+      ...(sue === undefined ? {} : { conscience: refLabel('effectTableRows', { id: sue }, undefined, cat) }), ...(attente ? { absents: true } : {}),
     });
   }
   return [...vues.values()];

@@ -21,7 +21,8 @@ type PartDUneCle = 'monde' | 'bande' | 'partie';
 export const PART_DES_CLES = {
   party: 'bande', compagnies: 'bande', possessions: 'bande', detenus: 'bande', tourDeCampagne: 'bande',
   flags: 'bande', explored: 'bande', personnesVues: 'bande', meneurChoisi: 'bande', journal: 'bande', reperesDuJournal: 'bande', clues: 'bande', dialogueHistory: 'bande',
-  objectives: 'bande', objectifsSoldes: 'bande', etapesFranchies: 'bande', ambitionsPrises: 'bande',
+  abattus: 'bande', combatsRapportes: 'bande', ambitionsSoldees: 'bande',
+  objectives: 'bande', objectifsSoldes: 'bande', etapesFranchies: 'bande', ambitionsPrises: 'bande', placesDAmbition: 'bande',
   bank: 'bande', favors: 'bande', pendingOrders: 'bande', tradeRumours: 'bande', scheduledEffects: 'bande',
   succession: 'bande', dossiersDeDestinee: 'bande', etatDeContagion: 'bande',
   lastUpkeepDay: 'bande', derniereAubeDeLaReserve: 'bande', lastNightDay: 'bande',
@@ -31,7 +32,7 @@ export const PART_DES_CLES = {
   campaignDoc: 'monde', campaignSceneId: 'monde', contenuDuProjet: 'monde', chapitreDepuis: 'monde', clotureConsommee: 'monde',
   finsTenues: 'monde', finsAtteintes: 'monde', victoiresLues: 'monde', participantsDeCampagne: 'monde',
   compagnieDuGroupe: 'monde', contratsOffertsAuGroupe: 'monde', exclusifsTenus: 'monde', personnagesTenus: 'monde', travelDayHours: 'monde', lieuOuvert: 'monde',
-  etats: 'monde', identitesFigees: 'monde', tenants: 'monde', attitudes: 'monde', entreprises: 'monde', fretDesLieux: 'monde',
+  etats: 'monde', identitesFigees: 'monde', tenants: 'monde', postesDesLieux: 'monde', attitudes: 'monde', entreprises: 'monde', fretDesLieux: 'monde',
   ravitaillementEchange: 'monde', mecenes: 'monde', ruinesAnnoncees: 'monde', blocus: 'monde', guetRenforce: 'monde', jungle: 'monde',
   vessel: 'monde', remisesDeDocument: 'monde',
   modificateursDuMarcheDIntermede: 'monde', alterationsDuMarche: 'monde',
@@ -66,6 +67,7 @@ const PORTEUR_DE_L_ENTREE = {
   objectifsSoldes: (o) => o.porteur,
   etapesFranchies: (o) => o.porteur,
   ambitionsPrises: (a) => a.porteur,
+  placesDAmbition: (p) => p.porteur,
 } satisfies { [K in keyof EtatDeJeu]?: (entree: EtatDeJeu[K] extends readonly (infer E)[] ? E : never) => PorteurDObjectif | undefined };
 type CleAPorteur = keyof typeof PORTEUR_DE_L_ENTREE;
 const CLES_A_PORTEUR = Object.keys(PORTEUR_DE_L_ENTREE) as CleAPorteur[];
@@ -80,8 +82,8 @@ type Destinee = Pick<EtatDeJeu, 'succession' | 'dossiersDeDestinee'>;
 type EtatDesPorteurs = EtatDesCompagniesEtPlaces & Destinee & Pick<EtatDeJeu, CleAPorteur | 'scheduledEffects' | 'etatDeContagion' | keyof MemoireDeCompagnie | 'flags'>;
 
 /** La mémoire de la partie `s` que la compagnie du groupe reprend à sa sortie (`Compagnie.memoire`). PUR. */
-export const memoireDuGroupe = ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory }: MemoireDeCompagnie): MemoireDeCompagnie =>
-  ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory });
+export const memoireDuGroupe = ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees }: MemoireDeCompagnie): MemoireDeCompagnie =>
+  ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees });
 
 /** La compagnie de `s` qui porte ce que porte `porteur`, celle du groupe sans lui. PUR. */
 export const compagnieDuPorteur = (s: EtatDesCompagniesEtPlaces, porteur: PorteurDObjectif | undefined): IdDeCompagnie | undefined => {
@@ -208,7 +210,7 @@ export function avecLaBande(s: Jeu, rendus: Pick<Jeu, 'party' | 'compagnies'>, r
   };
   const auPorteur = (entree: EntreeAPorteur): EntreeAPorteur => ({ porteur: { compagnie: sienne }, ...entree }) as EntreeAPorteur;
   const listes = tableTotale(CLES_A_PORTEUR.filter((cle) => rendue[cle] !== undefined), (cle) => {
-    const objectif = cle === 'objectives' || cle === 'objectifsSoldes' || cle === 'etapesFranchies' || cle === 'ambitionsPrises';
+    const objectif = cle === 'objectives' || cle === 'objectifsSoldes' || cle === 'etapesFranchies' || cle === 'ambitionsPrises' || cle === 'placesDAmbition';
     const auMonde = (s[cle] as EntreeAPorteur[]).map((entree) => ({ entree, compagnie: compagnieDeLEntree(s, cle, entree) }))
       .filter((e) => e.compagnie === undefined || !portee(e.compagnie) || chasseUnAbsent(e.entree, joue));
     const siennes = (rendue[cle] as EntreeAPorteur[]).map((entree) => (objectif && !auGroupe ? auPorteur(entree) : entree)).map((entree) => ({ entree, compagnie: compagnieDeLEntree(apres, cle, entree) }));

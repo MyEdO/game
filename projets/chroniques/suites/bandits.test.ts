@@ -9,6 +9,7 @@ import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
+import { equipesEnCampagne, mefaits, ouvrirLeTour, passerLeTour } from '../../../src/noyau/equipes.testkit';
 import { activiteDuVerbe } from '../../../src/noyau/verdictsDInterlude';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
@@ -85,14 +86,14 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
     reussir(banc, 'soigner-le-camp');
     clore(banc);
     interludeAuLieu(banc, RUINE, 3);
-    expect([etat(), monter(banc, 3), monter(banc, 4)]).toEqual([[1, ['antre', 'bon-camp']], 3, 3]);
+    expect([etat(), monter(banc, 3), monter(banc, 4)]).toEqual([[1, ['hors-la-loi', 'antre', 'bon-camp']], 3, 3]);
     reussir(banc, 'batir-un-fief');
     gagner(banc);
     clore(banc);
     interludeAuLieu(banc, AUBERGE, 1);
-    expect([etat(), monter(banc, 4)]).toEqual([[2, ['antre']], 4]);
+    expect([etat(), monter(banc, 4)]).toEqual([[2, ['hors-la-loi', 'antre']], 4]);
     clore(banc);
-    expect(etat()).toEqual([1, ['antre']]);
+    expect(etat()).toEqual([1, ['hors-la-loi', 'antre']]);
   }, 60_000);
 
   it('un coup sur les routes lui coûte un homme, un tribut, son camp ou sa bande', () => {
@@ -141,9 +142,26 @@ describe('une vie de bandit dans Chroniques (MyEdO/game#7467)', () => {
   }, 60_000);
 });
 
+describe('la bande d’un héros sur les routes (MyEdO/game#7728)', () => {
+  it('envoie une équipe prise à ses hommes, qui détrousse ou sévit à chaque tour et lui remet sa part', () => {
+    const banc = ouvrir();
+    interludeAuLieu(banc, RUINE, 3);
+    pratiquer(banc.getState, lui(banc).id, 'former-une-bande', { batiment: 'bande-de-hors-la-loi' });
+    banc.setState((s) => ({ party: s.party.map((h) => withBourseMoney(h, fromBrass(50_000), idsDeTest)) }));
+    clore(banc);
+    ouvrirLeTour(banc, contenu.reglageDuTour!);
+    passerLeTour(banc);
+    expect([equipesEnCampagne(banc), bande(banc, RUINE)?.marques?.map((m) => [m.id, m.compte])]).toEqual([[['bandes-des-aventuriers', 2, RUINE]], [['hors-la-loi', 2]]]);
+    const avant = toBrass(bourseOf(lui(banc)));
+    for (let i = 0; i < 8; i++) passerLeTour(banc);
+    expect(mefaits(banc).length).toBeGreaterThan(0);
+    expect(toBrass(bourseOf(lui(banc)))).toBeGreaterThan(avant);
+  }, 120_000);
+});
+
 describe('les brigands de Chroniques (MyEdO/game#7467)', () => {
   it('guettent une route et y tendent une embuscade à qui passe', () => {
-    const o = ouvrirLaPartie(1);
+    const o = ouvrirLaPartie(2);
     try {
       const embuscades = () => o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'embuscade' ? [fait] : []));
       for (let jour = 0; jour < 12 && !embuscades().length; jour++) jouerLeTour(o);

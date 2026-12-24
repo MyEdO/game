@@ -18,7 +18,6 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import type { CascadeStep } from './pendings';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
-import { desDuTest } from '../engine/dice.testkit';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
@@ -64,7 +63,7 @@ interface Frappe {
 /** La 1ʳᵉ frappe d'un Maniement de deux armes, confirmée par `jetValider('attaque')`. */
 function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, retenu = false, tenu = false, resoudre, opsDuHeros = [] }: Frappe) {
   const heros = mk('heros', 'bretteur', { weapons: [arme, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never); // LDB 10 l.767-773
-  applyOps(heros, opsDuHeros, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+  applyOps(heros, opsDuHeros, { auteurId: null, idNeuf: idsDeTest });
   const cible = mk('ennemi', 'cible', { pos: { x: 1, y: 0 }, ...over } as never);
   const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.773
   if (pieces.length) { cible.items = structuredClone(pieces); recomputeLoadout(cible); }

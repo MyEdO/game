@@ -1,82 +1,166 @@
-{
-  "id": "surincantation",
-  "type": "surincantation",
-  "label": "Tableau de Surincantation",
-  "source": {
-    "book": "vents-de-la-magie",
-    "page": 23,
-    "note": "TABLEAU DE SURINCANTATION, VDM 02 l.205-215"
+[
+  {
+    "id": "surincantation",
+    "type": "surincantation",
+    "label": "Tableau de Surincantation",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 23,
+      "note": "TABLEAU DE SURINCANTATION, VDM 02 l.205-215"
+    },
+    "entries": [
+      {
+        "id": "dr-1",
+        "label": "1 DR",
+        "seuil": 1,
+        "targets": 1,
+        "damage": 1,
+        "range": 2,
+        "zone": 1,
+        "duration": 1
+      },
+      {
+        "id": "dr-2",
+        "label": "2 DR",
+        "seuil": 2,
+        "targets": 1,
+        "damage": 2,
+        "range": 2,
+        "zone": 1,
+        "duration": 2
+      },
+      {
+        "id": "dr-3",
+        "label": "3 DR",
+        "seuil": 3,
+        "targets": 1,
+        "damage": 3,
+        "range": 2,
+        "zone": 2,
+        "duration": 2
+      },
+      {
+        "id": "dr-5",
+        "label": "5 DR",
+        "seuil": 5,
+        "targets": 2,
+        "damage": 4,
+        "range": 3,
+        "zone": 2,
+        "duration": 2
+      },
+      {
+        "id": "dr-8",
+        "label": "8 DR",
+        "seuil": 8,
+        "targets": 2,
+        "damage": 5,
+        "range": 3,
+        "zone": 2,
+        "duration": 3
+      },
+      {
+        "id": "dr-13",
+        "label": "13 DR",
+        "seuil": 13,
+        "targets": 2,
+        "damage": 6,
+        "range": 3,
+        "zone": 2,
+        "duration": 3
+      },
+      {
+        "id": "dr-21",
+        "label": "21 DR ou plus",
+        "seuil": 21,
+        "targets": 3,
+        "damage": 7,
+        "range": 4,
+        "zone": 3,
+        "duration": 3
+      }
+    ]
   },
-  "entries": [
-    {
-      "id": "dr-1",
-      "label": "1 DR",
-      "seuil": 1,
-      "targets": 1,
-      "damage": 1,
-      "range": 2,
-      "zone": 1,
-      "duration": 1
+  {
+    "id": "surincantation-crb",
+    "type": "surincantation",
+    "label": "Overcast Table",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 236,
+      "note": "OVERCAST TABLE, CRB 070 l.81-91"
     },
-    {
-      "id": "dr-2",
-      "label": "2 DR",
-      "seuil": 2,
-      "targets": 1,
-      "damage": 2,
-      "range": 2,
-      "zone": 1,
-      "duration": 2
-    },
-    {
-      "id": "dr-3",
-      "label": "3 DR",
-      "seuil": 3,
-      "targets": 1,
-      "damage": 3,
-      "range": 2,
-      "zone": 2,
-      "duration": 2
-    },
-    {
-      "id": "dr-5",
-      "label": "5 DR",
-      "seuil": 5,
-      "targets": 2,
-      "damage": 4,
-      "range": 3,
-      "zone": 2,
-      "duration": 2
-    },
-    {
-      "id": "dr-8",
-      "label": "8 DR",
-      "seuil": 8,
-      "targets": 2,
-      "damage": 5,
-      "range": 3,
-      "zone": 2,
-      "duration": 3
-    },
-    {
-      "id": "dr-13",
-      "label": "13 DR",
-      "seuil": 13,
-      "targets": 2,
-      "damage": 6,
-      "range": 3,
-      "zone": 2,
-      "duration": 3
-    },
-    {
-      "id": "dr-21",
-      "label": "21 DR ou plus",
-      "seuil": 21,
-      "targets": 3,
-      "damage": 7,
-      "range": 4,
-      "zone": 3,
-      "duration": 3
-    }
-  ]
-}
+    "entries": [
+      {
+        "id": "dr-1",
+        "label": "1 DR",
+        "seuil": 1,
+        "targets": 1,
+        "damage": 1,
+        "range": 2,
+        "zone": 1,
+        "duration": 1
+      },
+      {
+        "id": "dr-2",
+        "label": "2 DR",
+        "seuil": 2,
+        "targets": 1,
+        "damage": 2,
+        "range": 2,
+        "zone": 1,
+        "duration": 2
+      },
+      {
+        "id": "dr-3",
+        "label": "3 DR",
+        "seuil": 3,
+        "targets": 1,
+        "damage": 3,
+        "range": 2,
+        "zone": 2,
+        "duration": 2
+      },
+      {
+        "id": "dr-5",
+        "label": "5 DR",
+        "seuil": 5,
+        "targets": 2,
+        "damage": 4,
+        "range": 3,
+        "zone": 2,
+        "duration": 2
+      },
+      {
+        "id": "dr-8",
+        "label": "8 DR",
+        "seuil": 8,
+        "targets": 2,
+        "damage": 5,
+        "range": 3,
+        "zone": 2,
+        "duration": 3
+      },
+      {
+        "id": "dr-13",
+        "label": "13 DR",
+        "seuil": 13,
+        "targets": 2,
+        "damage": 6,
+        "range": 3,
+        "zone": 2,
+        "duration": 3
+      },
+      {
+        "id": "dr-18",
+        "label": "18 DR",
+        "seuil": 18,
+        "targets": 3,
+        "damage": 7,
+        "range": 4,
+        "zone": 3,
+        "duration": 3
+      }
+    ]
+  }
+]

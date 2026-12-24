@@ -57,13 +57,13 @@ afterEach(() => {
 });
 const jouerLesOps = (o: PartieDeLHote, ops: GameOp[]) =>
   expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops }]) }).issue).toBe('appliquee');
-/** La campagne posée au lieu `lieu`, le premier de sa bande riche, à son écran ; `tirages` dés jetés avant. */
+/** La campagne posée au lieu `lieu`, le premier de sa bande riche, trente jours de vivres, à son écran ; `tirages` dés jetés avant. */
 function auLieu(lieu: string, tirages = 0): PartieDeLHote {
   const lue = lireSave(exporterLaSauvegarde(structuredClone(base)), null, CATALOGUE);
   if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
   const o = recharger(lue);
   ouvertes.push(o);
-  jouerLesOps(o, [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu } } }] as GameOp[]);
+  jouerLesOps(o, [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu } } }, { op: 'giveTrapping', objet: { id: 'ration' }, count: 30 }] as GameOp[]);
   enrichir(o.partie.etat().party[0]!, 400);
   for (let i = 0; i < tirages; i++) battleRng().int(1, 100);
   auSiege(o, 'ouvrirLeLieu');
@@ -168,7 +168,6 @@ describe('la recherche d’un personnage célèbre', () => {
   it('trouvé et non payé, il reste à retrouver', () => {
     const o = aenurCherche(true, (x) => {
       for (const h of x.partie.etat().party) enrichir(h, 1);
-      jouerLesOps(x, [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 30 }]);
     });
     expect(candidatsOfferts(o.partie.etat())[0]!.refus).toMatchObject({ motif: 'bourseInsuffisante' });
     auSiege(o, 'ordonner', [o.partie.etat().compagnieDuGroupe, { verbe: 'tenir' }]);
@@ -198,9 +197,9 @@ describe('la recherche d’un personnage célèbre', () => {
 });
 
 describe('l’IA et les francs-tireurs', () => {
-  it('à l’effectif, elle engage le premier de sa liste à sa prime et à sa semaine, s’il est dans ses moyens, jamais un célèbre', () => {
+  it('à l’effectif, elle engage dans l’ordre ceux de sa liste que ses moyens permettent, à leur prime et à leur semaine, jamais un célèbre', () => {
     for (const id of IDS_DES_BANDES) expect(PROFILS[id]!.recrues.filter((r) => 'fiche' in r && entreeDe('creatures', r.fiche.ref, CATALOGUE)?.named)).toEqual([]);
-    for (const [couronnes, attendus] of [[0, []], [200, ['eclaireur-elfe']]] as const) {
+    for (const [couronnes, attendus] of [[0, []], [200, ['eclaireur-elfe', 'tueur-de-trolls-a-louer']]] as const) {
       const o = auLieu('bourg');
       const bande = o.partie.etat().compagnies.find((c) => (c.faction as string) === 'mercenaires-de-marienburg')!.id;
       const membres = () => effectifDeLaCompagnie(o.partie.etat(), bande);

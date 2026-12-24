@@ -12,7 +12,7 @@ import { gainsDuGroupe } from '../../src/hote/ecran';
 import { coeurARouvrir, factionARouvrir } from '../../src/hote/groupe';
 import { groupeALaTable, ouvrirLaPartieJoueur, type AffaireOuverte } from '../../src/hote/joueurDeCampagne';
 import { recitDeLaFenetre } from '../../src/hote/recit';
-import { affaireEnAttente } from '../../src/hote/tour';
+import { affaireEnAttente, refusDeRendreLaVisite, visiteFinie } from '../../src/hote/tour';
 import { AUTO_SLOT, avisDesRetraits, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { avecLaMemoire, type Stockage } from '../../src/lib/stockage';
@@ -93,11 +93,13 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     let recusDits = false;
     /** La partie est-elle entrée dans sa campagne, son groupe fondé. */
     const commencee = () => joueur.avancement() === 'enCampagne';
-    // La partie se garde dès le premier membre de sa compagnie, ou, sous une faction, la création de son chef commencée.
+    // La partie se garde dès son départ ; sous une faction, dès la création de son chef commencée ou son premier membre.
     let engagee = !!reprise;
+    /** Le groupe de la partie est-il entamé : un membre, ou une création commencée. */
+    const entamee = () => joueur.avancement() !== 'sansMembre' || !!etat().creation;
     // La faction regardée à l'écran du choix (`factionAChoisir`), l'id de son entité.
     let regardee: string | undefined;
-    // Vrai tant que quitter perdrait une création entamée, hors de toute sauvegarde : la page demande une réponse.
+    // Vrai tant que quitter perdrait un groupe entamé, hors de toute sauvegarde : la page demande une réponse.
     let abandon = false;
     const retirees = avisDesRetraits(stockage, projet);
     let fermerLeLieu: Jeu | null = null;
@@ -131,10 +133,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     };
     const observer = (): GesteEnRond => ({ libelle: sortie.libelle, attrs: 'data-observer', icone: dessinDeLIcone('interface/revenir'), fermee: calculDu || !!visite || !joueur.sauvegardable() });
     /** Pourquoi la visite ne se quitte pas : le site ouvert, ou dont la rangée ne se connaît qu'à l'entrée. */
-    const refusDeRepartir = (): string | null => {
-      const s = etat();
-      return visite && !s.site && s.sitesVisites[visite.visite] ? null : 'Explorez le site, puis quittez-le.';
-    };
+    const refusDeRepartir = (): string | null => (visite ? refusDeRendreLaVisite(etat(), visite.visite) : null);
     const rendre = () => {
       const s = etat();
       const { lieu, disposition, monde, commerce, duJet, zones: vue } = vueDeGestion(table(), panneau, (_, jeu) => joueur.refusDuJeu(jeu));
@@ -209,7 +208,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       if (!enCampagne && !panneau) {
         return afficher({
           type: 'gestion', refus, zones: { ...zones, 'groupe.avis': [...retirees, ...zones['groupe.avis']] },
-          depart: abandon ? { nom: joueur.depart(), desc: 'Abandonner la création en cours ?', attend: true, gestes: [{ id: 'continuer', libelle: 'Continuer la création', refus: null }, { id: 'abandonner', libelle: 'Abandonner', refus: null, icone: 'interface/sortir' }] }
+          depart: abandon ? { nom: joueur.depart(), desc: 'Abandonner la préparation du groupe ?', attend: true, gestes: [{ id: 'continuer', libelle: 'Continuer', refus: null }, { id: 'abandonner', libelle: 'Abandonner', refus: null, icone: 'interface/sortir' }] }
             : { nom: joueur.depart(), desc: sortie.aide, gestes: [{ id: 'commencer', libelle: 'Commencer', refus: joueur.refusDuDepart() }] },
         });
       }
@@ -267,7 +266,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const jouer = (agir: () => void) => {
       try {
         agir();
-        if (visite && (etat().screen === 'menu' || etat().partyWiped)) return jouer(repartir);
+        if (visite && visiteFinie(etat())) return jouer(repartir);
         if (commencee() && etat().screen === 'menu') return quitter();
         poserLeCoup(joueur.sansJoueur(panneau, table()));
         if (etat().battle) {
@@ -277,7 +276,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         if (combatOuvert()) return;
         if (!visite && affaireEnAttente(etat())) return calculer(jouerLAffaire);
         seTenirAuLieu();
-        engagee ||= joueur.avancement() !== 'sansMembre' || (joueur.faction() !== undefined && !!etat().creation);
+        engagee ||= commencee() || (joueur.faction() !== undefined && entamee());
         if (engagee && !visite && joueur.sauvegardable()) {
           ecrireLaSauvegarde(garde, projet, AUTO_SLOT, campagne.sauver(o, new Date().toISOString()));
         }
@@ -340,9 +339,9 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         }));
       return offres.length ? { offres } : { refus: 'Aucune offre n’est disponible dans cet établissement.' };
     };
-    /** Quitte la composition du groupe, une fois l'abandon confirmé quand une création est entamée sans que la partie se garde. */
+    /** Quitte la composition du groupe, une fois l'abandon confirmé quand le groupe entamé n'est pas gardé. */
     const laisser = () => {
-      abandon = !engagee && !!etat().creation;
+      abandon = !engagee && entamee();
       if (abandon) rendre();
       else quitter();
     };
@@ -368,7 +367,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       if (raison) throw new Error(raison);
       if ('creation' in jeu && jeu.creation?.geste === 'ouvrir') joueur.ouvrirLaCreation(panneau).forEach(poserLeCoup);
       poserLeCoup(jouerLeJeu(table(), jeu, panneau));
-      if (!visite) joueur.suivre(jeu, panneau, poserLeCoup);
+      if (!visite) refus = joueur.suivre(jeu, panneau, poserLeCoup);
     })));
     section.addEventListener('click', (e) => {
       const cible = e.target as Element;
@@ -412,7 +411,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const accueil = document.createElement('div');
     section.append(accueil);
     poserLEcran(accueil, monterLeGabarit('annonce', {
-      titre: 'Partie joueur', texte: 'La partie joueur est distincte de votre observation. Un nouveau départ remplacera sa sauvegarde au premier membre recruté.',
+      titre: 'Partie joueur', texte: 'La partie joueur est distincte de votre observation. Un nouveau départ remplacera sa sauvegarde.',
       reponses: [{ nom: 'Reprendre', attrs: 'data-reprendre' }, { nom: 'Nouvelle partie à ' + nom, attrs: 'data-nouvelle' }, { nom: 'Retour à la carte', attrs: 'data-observer' }],
     }, dessinsDeLaPage(() => { throw new Error('annonce : aucune partie'); })));
     accueil.addEventListener('click', (e) => {

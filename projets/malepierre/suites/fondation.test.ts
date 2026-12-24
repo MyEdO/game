@@ -26,7 +26,7 @@ function fonder(faction: Bande, graine = 1) {
   const jouer = (jeu: Jeu) => {
     expect(joueur.refusDuJeu(jeu)).toBeNull();
     poser(jouerLeJeu(joueur.o, jeu, null));
-    joueur.suivre(jeu, null, poser);
+    return joueur.suivre(jeu, null, poser);
   };
   const chef = () => jouer((prets(joueur)[0]!.elements.find((e) => e.type === 'bouton') as Bouton).jeu);
   return { joueur, etat, jouer, chef };
@@ -52,6 +52,24 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
       expect(f.elements.filter((e) => e.type === 'portrait').length, f.id).toBeGreaterThan(4);
     }
     expect(new Set(factions.map((f) => f.blason!.embleme)).size, 'chacune son emblème').toBe(8);
+  });
+
+  it('un candidat qui part avec son avance n’entre pas au groupe, et l’écran le dit (AA 09 l.465)', () => {
+    for (let graine = 1; graine <= 40; graine++) {
+      const { joueur, etat, jouer, chef } = fonder('clan-eshin', graine);
+      chef();
+      for (;;) {
+        const offre = joueur.fondation()['fondation.recrues'].flatMap((e) => e.elements).find((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('engager/') && !e.refus);
+        if (!offre) break;
+        const membres = etat().party.length;
+        const parti = jouer(offre.jeu);
+        expect(etat().party.length, 'chacun entre au groupe, ou part').toBe(membres + (parti === null ? 1 : 0));
+        if (parti === null) continue;
+        expect(parti).toMatch(/ a disparu avec l’argent reçu\.$/);
+        return;
+      }
+    }
+    expect.unreachable('aucun candidat ne part');
   });
 
   it('sa bourse est sa richesse de départ avant son chef, puis celle que son chef porte ; ses recrues, une carte par métier', () => {

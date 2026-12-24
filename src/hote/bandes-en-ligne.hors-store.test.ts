@@ -840,7 +840,7 @@ describe('la partie d’une bande chez son joueur', () => {
     const s = o.partie.etat();
     expect([corps(o, bande).map((h) => [h.id, h.xp ?? 0]), corps(o, groupe), s.flags]).toEqual([siens.map((h) => [h.id, h.xp! + 25]), avant, { 'secret-de-Marc': true }]);
     const rentree = compagnieParId(s, bande)!;
-    expect([rentree.participant, rentree.sortie, rentree.memoire, drapeaux(o, bande)]).toEqual([1, undefined, { explored: {}, personnesVues: { [A]: { vu: 'Un passant' } }, meneurChoisi: 'garde', journal: chez.partie.etat().journal, reperesDuJournal: chez.partie.etat().reperesDuJournal, clues: {}, dialogueHistory: [] }, { 'secret-d-Anna': true }]);
+    expect([rentree.participant, rentree.sortie, rentree.memoire, drapeaux(o, bande)]).toEqual([1, undefined, { explored: {}, personnesVues: { [A]: { vu: 'Un passant' } }, meneurChoisi: 'garde', journal: chez.partie.etat().journal, reperesDuJournal: chez.partie.etat().reperesDuJournal, clues: {}, dialogueHistory: [], abattus: [], combatsRapportes: [], ambitionsSoldees: [] }, { 'secret-d-Anna': true }]);
     expect([s.objectives.map((x) => [x.id, x.porteur]), s.scheduledEffects.map((e) => e.participant), s.tourDeCampagne!.ordres[bande], siegesEnAttente(s)])
       .toEqual([[['but-d-Anna', { compagnie: bande }]], [1], TENIR, []]);
     tenirAuSiege(o, 0);

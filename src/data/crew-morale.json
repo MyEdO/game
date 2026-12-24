@@ -84,7 +84,39 @@
       }
     }
   ],
-  "maison": "Le livre ne chiffre que l’effet de Moral d’une paie (MDG 14 l.151-177) : son coût, en multiple de la solde régulière, est une valeur maison.",
+  "encadrement": {
+    "officier": {
+      "id": "officier-mer-des-griffes"
+    },
+    "paliers": [
+      {
+        "min": null,
+        "max": 10,
+        "facteur": {
+          "id": "un-officier-pour-10"
+        }
+      },
+      {
+        "min": 11,
+        "max": 30
+      },
+      {
+        "min": 31,
+        "max": 50,
+        "facteur": {
+          "id": "moins-un-officier-pour-30"
+        }
+      },
+      {
+        "min": 51,
+        "max": null,
+        "facteur": {
+          "id": "moins-un-officier-pour-50"
+        }
+      }
+    ]
+  },
+  "maison": "Le livre ne chiffre que l’effet de Moral d’une paie (MDG 14 l.151-177) : son coût, en multiple de la solde régulière, est une valeur maison. Il ne dit pas si « Moins d'un officier pour 30 » et « pour 50 membres d'équipage » (l.169, l.179) s’ajoutent : le second remplace le premier.",
   "source": {
     "book": "mer-des-griffes",
     "page": 124,

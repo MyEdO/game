@@ -251,6 +251,14 @@ describe('possessionsFlow — succession à la sortie de groupe (#615 §6/§19 d
     expect(get().party.map((h) => h.id)).toEqual(['h2']);
   });
 
+  it('le demigriffon dressé hérité garde son dompteur ; sauvage, comme la mule, il n’en a pas (AA 09 l.157)', () => {
+    const { get, set } = makeHarness([makeHero('h1'), makeHero('h2'), makeHero('h3')]);
+    for (const id of ['demigriffon-adulte', 'demigriffon', 'mule']) ajouterLaPossession(get, set, { ...mule('h1'), ref: { id } });
+    renvoyerLeHeros(get, set, 'h1');
+    renvoyerLeHeros(get, set, 'h2');
+    expect(get().possessions.map((p) => [p.ownerId, p.nature === 'bete' && p.dompteurId])).toEqual([['h3', 'h1'], ['h3', undefined], ['h3', undefined]]);
+  });
+
   it('renvoyerLeHeros transfère la Bourse du partant au doyen — jamais perdue', () => {
     const h1 = makeHero('h1');
     const h2 = makeHero('h2');
