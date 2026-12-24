@@ -61,6 +61,7 @@ import {
   modificateursDeVisibiliteDuTir,
   openSurfacedDefense,
   castSpell,
+  refusDIncanter,
   refusDuLancer,
   viseSaBete,
   effectiveSpellOf,
@@ -122,6 +123,7 @@ import {
   defenseEnv,
   tenirLaPanoplie,
   refusDuSupport,
+  sortsDissipables,
 } from './combatFlow';
 import {
   auContactEligible,
@@ -217,7 +219,6 @@ import {
 } from '../engine/magic';
 import { type OvercastAxis } from '../engine/overcast';
 import { ligneSansJet, ISSUE_AVANT_LE_JET } from '../engine/tests';
-import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
@@ -479,7 +480,7 @@ export function refusDeBasculerLaVisiere(s: Jeu & Partial<CatalogueDeLaPartie>, 
 }
 
 /** Refus d'incanter `spell` de `lanceur`, lu sur l'objet `supportUid` s'il en désigne un. En combat : le tour (`refusDuTourDe`),
- *  l'Action dépensée, un Rituel, qui ne se joue pas en combat, le sort indisponible (`refusDuSortIndisponible`), l'objet ou les
+ *  l'Action dépensée, un Rituel, qui ne se joue pas en combat, le sort indisponible (`refusDuSortIndisponible`), `refusDIncanter`, l'objet ou les
  *  mains qui l'empêchent de le lire (`refusDuSupport`) ; la cible s'y désigne au clic. Hors combat : l'étape qui l'attend
  *  (`refusDuLanceurOccupe`), un Projectile magique, un Rituel (`refusDuRituel`), le sort indisponible, le lanceur hors d'état
  *  d'agir (`refusHorsDEtatDAgir`), la cible `cibleId` qui n'est pas de celles de `cibleHorsCombat`, puis `refusDuLancer`. Verdict UNIQUE d'`incanterLeSort`
@@ -489,7 +490,7 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
   const deMemoire = supportUid === undefined ? refusDuSortIndisponible(lanceur, spell, cat) : null;
   if (s.battle) {
     return refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) }) ?? refusActionDepensee(s.battle)
-      ?? (spell.isRitual ? { motif: 'rituelEnCombat', sort: { id: spell.id } } : deMemoire ?? refusDuSupport(s, lanceur, spell, supportUid));
+      ?? (spell.isRitual ? { motif: 'rituelEnCombat', sort: { id: spell.id } } : deMemoire ?? refusDIncanter(s, lanceur, spell) ?? refusDuSupport(s, lanceur, spell, supportUid));
   }
   const occupe = refusDuLanceurOccupe(s, lanceur);
   if (occupe) return occupe;
@@ -2549,7 +2550,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
       const interdit = castBlockedBy(lanceur, 'dissipation', s.catalogue); // ADE3 56 l.137
       if (interdit) return void refuserGesteDuSiege(get, set, { motif: 'incantationBloquee', qui: nomDe(lanceur), par: dataLabel(interdit) });
-      const target = dispellableSpellsOn([...acteursEnJeu(s)]).find((d) => d.spellId === spellId && d.casterId === porteurId);
+      const target = sortsDissipables(s).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
       const step = etapeDeDissipation(get, lanceur, target);
       if (!step) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });

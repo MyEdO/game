@@ -25,7 +25,7 @@
  */
 import { casierPorte, rangDeGravite } from './justice';
 import { contactPorte, contactPresent, memeContact, type Contact } from './contacts';
-import { INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
+import { ARG_TEMPLATE, INDICE_TEMPLATE, type IndiceTemplate } from './indiceDeLInstance';
 import type { z } from 'zod';
 import type {
   ArbreDeFlow,
@@ -45,6 +45,7 @@ import type {
 } from '../data/schemas/grammaire/mecanique';
 import type { MatiereDArmure, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs';
 import type { Offre } from '../data/schemas/grammaire/offre';
+import type { TraitPose } from '../data/schemas/grammaire/reference';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from './catalogueDu';
@@ -816,10 +817,6 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  */
 export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
-/** TEMPLATE d'instance d'un champ d'op : l'ARGUMENT de l'entité PORTEUSE (trait Maladie « (peste) » →
- *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `avecLArgument` (`engine/flowCore`) avant
- *  exécution. Même mécanisme qu'`INDICE_TEMPLATE`, pour l'arg au lieu de l'Indice. */
-export const ARG_TEMPLATE = '$arg';
 /** Une donnée (effets, passifs, variantes) lit-elle l'argument de son instance quelque part : par le gabarit `ARG_TEMPLATE`,
  *  ou par un Test `argGroup` ? */
 export function litLArgumentDeLInstance(donnee: unknown): boolean {
@@ -1271,9 +1268,10 @@ export function reecrireLesOps<E = EffectOp>(flow: Flow<E>, f: (op: GameOp) => G
 }
 
 /** Le paramètre d'INSTANCE d'une entité porteuse que lisent ses gabarits : son argument (`ARG_TEMPLATE`), son Indice
- *  (`INDICE_TEMPLATE`) et la Difficulté que son porteur résout pour son argument (`argDifficulty`). */
+ *  (`INDICE_TEMPLATE`), le Trait posé que son option propose et la Difficulté que son porteur résout pour son argument (`argDifficulty`). */
 export interface ArgumentDInstance {
   readonly arg?: string;
+  readonly trait?: TraitPose;
   readonly valeur?: number;
   readonly difficulte?: Difficulty;
   /** Le Domaine de Magie que désigne l'argument (Condition `domaineDeLObjet`), `undefined` sans Domaine. */
@@ -1287,7 +1285,7 @@ export const designeLArgument = (r: { readonly id: string }): boolean => r.id ==
  *  Difficulté résolue ; `null` quand un gabarit requis reste sans valeur. Immuable. LDB 85 l.423-425 ; VDM 12 l.48 */
 export function opAvecLArgument<O extends GameOp>(op: O, instance: ArgumentDInstance): O | null;
 export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp | null {
-  const { arg, valeur, difficulte } = instance;
+  const { arg, trait, valeur, difficulte } = instance;
   const remplir = <I extends string>(ids: readonly I[]): I[] => ids.flatMap((id) => (id !== ARG_TEMPLATE ? [id] : arg === undefined ? [] : [arg as I]));
   if (op.op === 'condition' && Object.is(op.escapeStrength, INDICE_TEMPLATE)) {
     return valeur === undefined ? null : opAvecLArgument({ ...op, escapeStrength: valeur }, instance);
@@ -1317,6 +1315,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
     return { ...op, modificateur: { ...op.modificateur, scope: { ...op.modificateur.scope, domains: op.modificateur.scope.domains.map((d) => (d === ARG_TEMPLATE ? arg : d)) } } };
   }
   if (op.op === 'polymorph' && designeLArgument(op.creature)) return arg === undefined ? null : { ...op, creature: { id: arg } };
+  if (op.op === 'grantTrait' && designeLArgument(op.trait)) return trait === undefined ? null : { ...op, trait: { ...op.trait, ...trait } };
   if (op.op === 'freeReroll' && op.competences?.includes(ARG_TEMPLATE)) return arg === undefined ? null : { ...op, competences: remplir(op.competences) };
   if (op.op === 'augmentWeapon' && attendUnArgument(op)) {
     return { ...op, ...(op.addQualities ? { addQualities: remplir(op.addQualities) } : {}), ...(op.removeQualities ? { removeQualities: remplir(op.removeQualities) } : {}) };
@@ -1341,6 +1340,7 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
 /** L'op attend-elle l'argument d'une option : le gabarit `ARG_TEMPLATE`, ou la spécialisation au choix d'un Talent ? */
 export const attendUnArgument = (op: GameOp): boolean =>
   op.op === 'polymorph' ? designeLArgument(op.creature)
+    : op.op === 'grantTrait' ? designeLArgument(op.trait)
     : op.op === 'freeReroll' ? !!op.competences?.includes(ARG_TEMPLATE)
       : op.op === 'augmentWeapon' ? [op.addQualities, op.removeQualities].some((ids) => ids?.includes(ARG_TEMPLATE))
         : op.op === 'grantTalent' && op.talent.choix === true;

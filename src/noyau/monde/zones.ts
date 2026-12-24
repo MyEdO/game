@@ -8,8 +8,12 @@
  * (apparition — exempte d'onCross).
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
+import type { VortexDeclare } from '../../engine/spellRange';
+import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
+import type { LancerDuSort } from '../pendings';
+import { footprintChebyshev, footprintN, rayonDuCorps, type Corps } from './footprint';
 import type { Pt } from './path';
-import { type Echelle, estContinue } from '../../geometry/grid';
+import { type Echelle, echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid';
 import { cordeDuDisque, cordesDuContour } from '../../geometry/contour';
 import { bande, entrePoints } from './batiment/plan';
 import { coteDuPied, memeNiveau, type PiedPose } from './espaceDeLaScene';
@@ -42,7 +46,7 @@ export type PartDeZone = PiedPose & { forme?: FormeDeZdE; vers?: Pt };
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
    *  de la zone la ou `label` est de l'AFFICHAGE (#598). Absent = zone creee au RUNTIME (op `zone`
-   *  d'un sort) : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
+   *  d'un sort), sauf un vortex, que ses etapes designent : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
   id?: string;
   label: string;
   tiles: PartDeZone[];
@@ -86,6 +90,53 @@ export interface BattleZone {
   /** Le rendu qui la montre tant qu'elle dure (#3834) : celui de la zone de scène, de la fumée d'un Souffle ; une
    *  zone de sort prend celui de son sort (`source`). Aucun des deux : elle ne se voit pas. */
   rendu?: { id: string };
+  /** Ce qui déplace la zone et ce qu'elle fait à ce qu'elle balaie. VDM 02 l.70-97 */
+  vortex?: VortexDeZone;
+}
+
+/** Un vortex posé : son centre et son rayon dans l'unité du plan, le Round de son dernier déplacement, le mouvement que son op déclare et le
+ *  lancer qui touche ce qu'il balaie ; `ephemere` : il disparaît après un déplacement. VDM 02 l.70-97 ; VDM 10 l.542 */
+export interface VortexDeZone {
+  centre: Pt;
+  rayon: number;
+  deplaceAu: number;
+  mouvement: VortexDeclare;
+  lancer: LancerDuSort;
+  ephemere?: true;
+}
+
+/** Le point à `n` unités de `depart` vers `cap`, à son étage : des pas sur une grille, la distance réelle à une échelle continue. */
+const aPasVers = (depart: Pt, cap: Dir8, n: number, echelle: Echelle): Pt => {
+  const { gx, gy } = DIR8_DELTA[cap];
+  const pas = estContinue(echelle) ? n / Math.hypot(gx, gy) : n;
+  return { ...ancreDePart(depart), x: depart.x + pas * gx, y: depart.y + pas * gy };
+};
+
+/** Le centre d'un vortex de `rayon` au contact du corps `lanceur`, vers `cap`, sans le couvrir. VDM 02 l.80 */
+export function centreAuContact(scene: Scene | null, lanceur: Corps, rayon: number, cap: Dir8, cat: Catalogue): Pt {
+  const echelle = echelleDe(scene);
+  if (estContinue(echelle)) return aPasVers(lanceur.pos, cap, rayon + porteeEnCases(rayonDuCorps(lanceur, sceneMetresPerTile(scene), cat), echelle), echelle);
+  const cote = footprintN(lanceur, cat);
+  let n = rayon + 1;
+  while (footprintChebyshev(aPasVers(lanceur.pos, cap, n, echelle), 1, lanceur.pos, cote) <= rayon) n++;
+  return aPasVers(lanceur.pos, cap, n, echelle);
+}
+
+/** Les centres d'un vortex parti de `centre` qui avance de `distance` vers `cap`, départ et arrivée compris. */
+export const trajetDuVortex = (centre: Pt, cap: Dir8 | null, distance: number, echelle: Echelle): Pt[] =>
+  Array.from({ length: (cap ? Math.ceil(distance) : 0) + 1 }, (_, n) => (cap ? aPasVers(centre, cap, Math.min(n, distance), echelle) : { ...centre }));
+
+/** Ceux de `presents` qu'un disque de `rayon` touche le long de `trajet`, une fois chacun, dans l'ordre où il les atteint ;
+ *  à une échelle continue, la bande qui mène d'un point du trajet au suivant comprise. VDM 02 l.81 */
+export function balayes<C extends Pick<Combatant, 'pos'>>(scene: Scene | null, presents: readonly C[], trajet: readonly Pt[], rayon: number, cat: Catalogue): C[] {
+  const echelle = echelleDe(scene);
+  const pas = trajet.map((p, n): PartDeZone[] => {
+    const avant = trajet[n - 1];
+    return [...discTiles(p, rayon, p.z, echelle), ...(avant && estContinue(echelle)
+      ? [{ ...ancreDePart(avant), forme: { kind: 'ligne' as const, longueur: Math.hypot(p.x - avant.x, p.y - avant.y), largeur: 2 * rayon }, vers: p }] : [])];
+  });
+  const rang = (c: C): number => (c.pos ? pas.findIndex((parts) => casesCouvrent(parts, c.pos!, scene, cat)) : -1);
+  return presents.map((c) => ({ c, n: rang(c) })).filter(({ n }) => n >= 0).sort((a, b) => a.n - b.n).map(({ c }) => c);
 }
 
 /** Le combattant `mover` est-il GATÉ par la zone `z` (ciblé par sa barrière / son `perRound`) ? `gate:
@@ -319,6 +370,10 @@ export function wallTiles(from: PiedPose, center: PiedPose, lengthTiles: number,
   }
   return out;
 }
+
+/** L'entrée du journal du déplacement de la zone `z`, de `metres` vers `cap`, `null` sur place. VDM 02 l.81-97 */
+export const entreeDeDeplacement = (z: BattleZone, cap: Dir8 | null, metres: number): EntreeDuJournal =>
+  ({ sorte: 'zone', zone: sourceDuLot(z), issue: 'deplacee', deplacement: cap && { cap, metres } });
 
 /** L'entrée du journal de la zone `z` posée ou dissipée. */
 export const entreeDeZone = (z: BattleZone, issue: 'posee' | 'dissipee'): EntreeDuJournal =>

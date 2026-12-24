@@ -73,12 +73,12 @@ import { spendableAdvantage } from './combat/advantagePool';
 import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactionDeBouclierPortee } from './combat/porteBouclier';
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
-import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
+import type { DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
 import { refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
-import { activeCombatant, placingZoneOf, STANCE_BLOCK } from './combatFlow';
+import { activeCombatant, placingZoneOf, sortsDissipables, STANCE_BLOCK } from './combatFlow';
 import { refusDuMouvement, mountablesNear } from './mount';
 import {
   hasFreeWeaponAttack,
@@ -543,11 +543,11 @@ function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'catalogue'
   return ctx.catalogue ?? catalogueDu(ctx.state ?? ctx);
 }
 
-/** Les Sorts que le porteur peut dissiper (`dispellableSpellsOn`), s'il peut tenter Langue (Magick) (`knowsCastingSkill`) et que nul effet ne
+/** Les Sorts que le porteur peut dissiper (`sortsDissipables`), s'il peut tenter Langue (Magick) (`knowsCastingSkill`) et que nul effet ne
  *  l'interdit (`castBlockedBy`). LDB 46 l.158-162 ; ADE3 56 l.137 */
-function sortsDissipables(ctx: ActionSelectorCtx): DispellableSpell[] {
+function sortsADissiper(ctx: ActionSelectorCtx): DispellableSpell[] {
   const cat = catalogueDuSelecteur(ctx);
-  return knowsCastingSkill(ctx.active, incantationArcane().skill, cat) && !castBlockedBy(ctx.active, 'dissipation', cat) ? dispellableSpellsOn(ctx.battle.combatants) : [];
+  return knowsCastingSkill(ctx.active, incantationArcane().skill, cat) && !castBlockedBy(ctx.active, 'dissipation', cat) ? sortsDissipables(ctx.state) : [];
 }
 
 /** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */
@@ -579,9 +579,9 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'allies-sans-bouclier-adjacents': (ctx) => alliesSansBouclier(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   /** Dissiper est un Test de Langue (Magick) (`LDB 46 l.158-162`) : qui ne peut la tenter (`knowsCastingSkill`) n'a rien
    *  à dissiper. Le mode Dissiper (`dissipation`) s'offre une fois s'il en existe un. */
-  'sorts-dissipables': sortsDissipables,
+  'sorts-dissipables': sortsADissiper,
   /** Les MÊMES Sorts, chacun le candidat de son geste (`dissipation-sort` → `dissiperLeSort`, `ACTION_PORTEURS`). */
-  'sorts-a-dissiper': sortsDissipables,
+  'sorts-a-dissiper': sortsADissiper,
   /** Méthodes d'Avantage POSSÉDÉES (dédupliquées par Compétence : un Savoir groupé = une case). Le
    *  PLAFOND ne filtre plus ici : il est le verdict d'offre `avantage-sous-plafond`, qui laisse la case
    *  dessinée fermée avec sa raison — une seule source, jamais un filtre muet doublé d'un gate. */

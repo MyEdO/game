@@ -15,7 +15,7 @@
  * Il rend aussi la raison pour laquelle une op est restée sans objet (`humanizeSansObjet`) : une phrase nommée, sujet
  * compris, et non un fragment de logique authorée.
  */
-import { INDICE_TEMPLATE } from '../../engine/indiceDeLInstance';
+import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../engine/indiceDeLInstance';
 import { dureeEnJours } from '../../engine/clock';
 import { avecSigne } from '../../lib/avecSigne';
 import { estContinue, sceneMetresPerTile, type Echelle } from '../../geometry/grid';
@@ -63,7 +63,6 @@ import {
   type ActorRef,
   type CompareOp,
   type CompareSubject,
-  ARG_TEMPLATE,
   designeLArgument,
 } from '../../engine/flowCore';
 import {
@@ -768,7 +767,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'gainResource': return `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), s: plural(o.amount, '', 's'), res: libelleDeValeur(reserveVarieeSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : ''}`;
     case 'gainAdvantage': return libelleDElan('gain', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') }, cat);
     case 'topUpAdvantage': return libelleDElan('aLaHauteur', { n: o.amount === INDICE_TEMPLATE ? t('codex.f.indice') : humanizeFormula(o.amount, cat) }, cat);
-    case 'castPenalty': return effetDeContrecoup(o, cat) + (o.sort ? t('codex.op.malusDIncantation.ouvert') : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
+    case 'castPenalty': return effetDeContrecoup(o, cat) + (o.sort ? t('codex.op.malusDIncantation.ouvert') : '') + (o.domaine ? t('codex.op.malusDIncantation.domaine', { domaine: refLabel('domains', { id: o.domaine.id }, undefined, cat) }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'money': {
       const debit = estDebit(o.montant.brass);
       const montant = debit ? sansSigne(o.montant.brass) : o.montant.brass;
@@ -984,7 +983,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       });
     }
     case 'teleport': return t('codex.op.teleportation', { n: humanizeFormula(o.meters, cat), parDR: metresParDR(o.perSL, cat) });
-    case 'chain': return t('codex.op.chaine', { n: humanizeFormula(o.maxBounces, cat), s: plural(o.maxBounces, '', 's'), m: humanizeFormula(o.hopMeters, cat) });
+    case 'chain': return t('codex.op.chaine', { n: nombreEtParDR(o.maxBounces, o.perSL, cat), s: plural(o.perSL ?? o.maxBounces, '', 's'), m: humanizeFormula(o.hopMeters, cat) });
     case 'perRound': return t('codex.op.parRound', { ops: o.ops.map((op) => humanizeOp(op, cat)).join(' ; ') });
     case 'atExpiry': return t('codex.op.finDeDuree', { flow: humanizeFlow(o.flow, [], cat) });
     case 'fermerLeRachat': return t('codex.op.fermerLeRachat');
@@ -1091,9 +1090,14 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'expertTrouve': return t('codex.op.expertTrouve');
     case 'copierCaracteristique': return t('codex.op.copierCaracteristique', { cars: o.caracteristiques.map((c) => CHAR_LABELS[c]).join(', ') });
     case 'charDamage': return t('codex.op.degatsDeCaracteristique', { n: humanizeFormula(o.amount, cat), car: CHAR_LABELS[o.characteristic] });
-    case 'summon': return `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: refLabel('creatures', { id: o.creature.id }, undefined, cat) })}${o.allyOfCaster === false ? t('codex.op.invocation.hostile') : ''}`;
+    case 'summon': return `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: refLabel('creatures', { id: o.creature.id }, undefined, cat) })}${o.allyOfCaster === false ? t('codex.op.invocation.hostile') : ''}${o.etats ? t('codex.op.invocation.etat', { etats: o.etats.map((id) => stateItal(id, cat)).join(', ') }) : ''}`;
     case 'scheduleRespawn': return t('codex.op.reapparition', { nom: refLabel('creatures', { id: o.creature.id }, undefined, cat), n: humanizeFormula(o.delayDays, cat), s: plural(o.delayDays, '', 's') });
-    case 'zone': return t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.lengthMeters : o.radiusMeters) ?? 2, cat), parDR: metresParDR(o.lengthPerSL, cat) });
+    case 'zone': return o.vortex
+      ? t(o.vortex.nombre ? 'codex.op.zone.vortex.nombre' : 'codex.op.zone.vortex', {
+        n: o.vortex.nombre ?? 1, des: formatDice(o.vortex.distance), test: testSkillLabel(o.vortex.trajectoire, cat) ?? t('codex.flow.unTest'),
+        petits: o.vortex.petits ? t('codex.op.zone.vortex.supplement', { n: quantiteParDRDite(o.vortex.petits.nombre, cat), max: o.vortex.petits.max, metres: o.vortex.petits.jusquA, degats: o.vortex.petits.degats }) : '',
+      })
+      : t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.lengthMeters : o.radiusMeters) ?? 2, cat), parDR: metresParDR(o.lengthPerSL, cat) });
     case 'polymorph': return t('codex.op.polymorphie', { nom: refLabel('creatures', { id: o.creature.id }, undefined, cat) });
     case 'transform': return t('codex.op.transformation', { nom: refLabel('creatures', { id: o.creature?.id ?? o.tag }, undefined, cat) });
     case 'endTransform': return t('codex.op.finDeTransformation');

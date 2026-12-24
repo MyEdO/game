@@ -1,17 +1,25 @@
 /**
  * Les options de Surincantation que les Sorts et Miracles du catalogue écrivent, jouées par les verbes du jeu : la fenêtre
  * les offre, le lanceur les reprend, le Sort joue chaque prise ; le moteur les prend sans se tromper de cible.
- * LDB 42 l.13 ; LDB 43 l.9-178 ; LDB 47 l.17, l.340 ; LDB 48 l.196 ; LDB 50 l.81-106 ; VDM 04 l.316 ; EDOC 13 l.317
+ * LDB 42 l.13 ; LDB 43 l.9-178 ; LDB 47 l.17, l.340 ; LDB 48 l.23, l.196 ; LDB 50 l.81-106 ; VDM 04 l.316 ; EDOC 13 l.317
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
-import { priereFeraitPecher } from '../engine/magic';
+import { castInfo, castPenaltyLine, castPenaltyMod, castingValue, focalisationValue, priereFeraitPecher, type CastResult } from '../engine/magic';
+import { liveMorphRef } from '../engine/polymorph';
+import { cleDuTrait } from '../engine/statEntry';
+import { tailleCourante } from '../engine/size';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
-import { castCommitZone } from './combatFlow';
+import { drFixe } from '../engine/tests.testkit';
+import type { Banc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
+import { aiOvercastPlan, castCommitZone } from './combatFlow';
+import { fenetreDIncantation } from './fenetreDIncantation';
+import { emptyScene } from './monde/scene';
 import {
   auCombat,
   capacite,
@@ -20,6 +28,7 @@ import {
   cote,
   dits,
   IA,
+  incanter,
   jeter,
   MORT_VIVANT,
   plan,
@@ -31,12 +40,12 @@ import {
   verifierLOffre,
 } from './optionsDeSurincantation.testkit';
 
-/** Une maladie contractée, neuve à chaque appel. */
-const malade = (): Partial<Combatant> => ({ diseases: [contractDisease('fievre-du-rongeur')!] });
+/** Une maladie contractée et déclarée, neuve à chaque appel. */
+const malade = (): Partial<Combatant> => ({ diseases: [contractDisease('fievre-du-rongeur', { incubation: 0 })!] });
 
 describe('La fenêtre offre les options du texte, et leur prix', () => {
   it.each<[string, [string, number, number?][]]>([
-    ['attaques-en-chaine', [['cible', 2]]],
+    ['forme-bestiale', [['facultatif', 2]]],
     ['couronne-de-flammes', [['peur', 2], ['seigneur-de-guerre', 2]]],
     ['l-appel-de-vanhel', [['cibles', 2]]],
     ['aneantir-les-morts-vivants', [['zone', 2]]],
@@ -57,15 +66,51 @@ describe('La fenêtre offre les options du texte, et leur prix', () => {
 });
 
 describe('Chaque prise joue la clause', () => {
-  it('Attaques en chaîne : une cible de plus par prise, frappée du même jet', () => {
-    const { banc, qui } = auCombat({ id: 'a', x: 4 }, { id: 'b', x: 5 }, { id: 'c', x: 6 });
-    jeter({ banc, qui }, 'attaques-en-chaine', 'a');
-    expect(capacite(banc)).toBe(0);
-    prendre(banc, 'attaques-en-chaine', 'cible', 'cible');
-    expect(capacite(banc)).toBe(2);
-    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['b', 'c']);
-    valider(banc);
-    expect(['a', 'b', 'c'].map((id) => qui(id).wounds.current < 60)).toEqual([true, true, true]);
+  it('Attaques en chaîne : Bonus de Force Mentale rebonds, un de plus par +2 DR', () => {
+    const abattus = (dr: number) => {
+      const { banc, qui } = auCombat(...Array.from({ length: 8 }, (_, i) => ({ id: `e${i}`, x: 3 + i, plus: { wounds: blessuresDeBase(1) } })));
+      jeter({ banc, qui }, 'attaques-en-chaine', 'e0');
+      if (dr) banc.getState().jetRegler('incantation', 'surincantationOption', dr);
+      expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(dr);
+      valider(banc);
+      draineCascade(banc.getState);
+      return Array.from({ length: 8 }, (_, i) => qui(`e${i}`)).filter((c) => c.wounds.current <= 0).length;
+    };
+    expect([abattus(0), abattus(2), abattus(6)]).toEqual([1 + 3, 1 + 4, 1 + 6]);
+  });
+
+  describe('Forme bestiale', () => {
+    const facultatif = (pose: object) => `facultatif/${cleDuTrait(pose)}`;
+    const enLoup = (...reponses: string[]) => {
+      const { banc, qui } = auCombat({ id: 'c', x: 12 });
+      jeter({ banc, qui }, 'forme-bestiale', 'l', 'forme/loup');
+      prendre(banc, 'forme-bestiale', ...reponses.map(() => 'facultatif'));
+      valider(banc);
+      repondre(banc, ...reponses);
+      return { banc, qui };
+    };
+    const offre = (banc: Banc) => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]?.options?.map((o) => o.key) ?? []; };
+
+    it('chaque prise ajoute un Trait facultatif de la forme, et finit avec elle', () => {
+      const { qui } = enLoup(facultatif({ id: 'frenesie' }), facultatif({ id: 'taille', arg: 'grande' }));
+      expect(liveMorphRef(qui('l'))).toBe('loup');
+      expect(qui('l').traits!.map((t) => t.id)).toEqual(expect.arrayContaining(['foulee', 'pisteur', 'frenesie', 'taille']));
+      expect(tailleCourante(qui('l'))).toBe('grande');
+      const effets = qui('l').activeEffects!.filter((e) => e.label === 'Forme bestiale');
+      expect(effets.some((e) => e.grantedTrait?.id === 'frenesie')).toBe(true);
+      expect(new Set(effets.map((e) => JSON.stringify(e.duration))).size, 'une seule échéance').toBe(1);
+    });
+
+    it('la forme prise offre ses Traits facultatifs, jamais deux fois le même, ou aucun', () => {
+      const { banc, qui } = auCombat({ id: 'c', x: 12 });
+      jeter({ banc, qui }, 'forme-bestiale', 'l', 'forme/pigeon');
+      prendre(banc, 'forme-bestiale', 'facultatif', 'facultatif');
+      valider(banc);
+      const pigeon = entreeDe('creatures', 'pigeon', CAT)!.optionals.map(facultatif);
+      expect(offre(banc)).toEqual([...pigeon, 'aucun']);
+      repondre(banc, pigeon[0]);
+      expect(offre(banc)).toEqual([...pigeon.slice(1), 'aucun']);
+    });
   });
 
   it('Couronne de Flammes : Peur 1, Peur +1 par prise, Seigneur de guerre de nouveau', () => {
@@ -77,6 +122,21 @@ describe('Chaque prise joue la clause', () => {
       return [qui('l').traits!.filter((t) => t.id === 'peur').map((t) => t.value), effectiveTalents(qui('l')).find((t) => t.talentId === 'seigneur-de-guerre')?.times ?? 1];
     };
     expect([peurEtTalent(), peurEtTalent('peur', 'peur', 'seigneur-de-guerre')]).toEqual([[[1], 1], [[3], 2]]);
+  });
+
+  it('Couronne de Flammes : +10 pour Focaliser et Incanter avec Aqshy, rien avec un autre Vent ni au Contre-sort', () => {
+    const { banc, qui } = auCombat({ id: 'c', x: 3 });
+    const valeurs = () => [
+      ...['cauteriser', 'comete-de-cassandora'].map((id) => castingValue(qui('l'), castInfo(sort(id)), CAT)),
+      ...['feu', 'cieux'].map((spec) => focalisationValue(qui('l'), { id: 'focalisation', spec }, CAT)),
+    ];
+    const avant = valeurs();
+    jeter({ banc, qui }, 'couronne-de-flammes');
+    valider(banc);
+    expect(valeurs().map((v, i) => v - avant[i])).toEqual([10, 0, 10, 0]);
+    expect([castPenaltyMod(qui('l'), 'langue', undefined, CAT), castPenaltyLine(qui('l'), 'langue', undefined, CAT)]).toEqual([0, null]);
+    qui('l').talents = [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
+    expect(castPenaltyMod(qui('l'), 'langue', 'carreau', CAT), 'un Sort commun se lance avec le Vent du lanceur').toBe(10);
   });
 
   it('L’appel de Vanhel : Bonus d’Intelligence cibles, autant de plus par prise', () => {
@@ -171,9 +231,11 @@ describe('Chaque prise joue la clause', () => {
       expect(deux.subies).toBeGreaterThan(une.subies);
     });
 
-    it('le poison ne s’offre qu’à une cible empoisonnée ; ne rien purger ne coûte rien', () => {
-      expect(() => purger({}, [], ['poison'])).toThrow();
-      expect(purger({}, [], ['aucune']).subies).toBe(0);
+    it('le poison ne s’offre qu’à une cible empoisonnée, la maladie qu’à une malade ; ne rien purger ne coûte rien', () => {
+      expect(() => purger(malade(), [], ['poison'])).toThrow();
+      expect(() => purger(empoisonnee(), [], ['maladie'])).toThrow();
+      expect(purger(malade(), [], ['aucune'])).toMatchObject({ maladies: 1, subies: 0 });
+      expect(purger({}, ['purge'], []).subies).toBe(0);
     });
   });
 
@@ -191,13 +253,16 @@ describe('Chaque prise joue la clause', () => {
   it.each([
     ['reanimation', 'corps', 'zombie', 3 + 7, 3 + 7],
     ['relever-les-morts', 'squelettes', 'squelette', 1 + 7, 7],
-  ])('%s : le même compte de nouveau par prise', (id, option, creature, base, parPrise) => {
+  ])('%s : le même compte de nouveau par prise, tous À Terre', (id, option, creature, base, parPrise) => {
     const compte = (...options: string[]) => {
       const { banc, qui } = auCombat({ id: 'c', x: 12 });
       jeter({ banc, qui }, id);
       prendre(banc, id, ...options);
       castCommitZone(banc.getState, banc.setState, { x: 6, y: 4 });
-      return banc.getState().battle!.combatants.filter((c) => c.summon && c.id.startsWith('summon-')).length;
+      const venus = banc.getState().battle!.combatants.filter((c) => c.summon && c.id.startsWith('summon-'));
+      expect(venus.every((c) => stacks(c, 'a-terre') === 1)).toBe(true);
+      expect(dits(banc)).not.toContain('en jeu avec l');
+      return venus.length;
     };
     expect(entreeDe('creatures', creature, CAT)).toBeTruthy();
     expect([compte(), compte(option)]).toEqual([base, base + parPrise]);
@@ -219,10 +284,6 @@ describe('Chaque prise joue la clause', () => {
 });
 
 describe('Le moteur prend l’option sans se tromper de cible', () => {
-  it('Attaques en chaîne : les autres héros, jamais un allié', () => {
-    const p = plan('attaques-en-chaine', 'h1', [pose('h1', 'heros', 2), pose('h2', 'heros', 3), pose('h3', 'heros', 4), pose('allie', 'ennemi', 1)]);
-    expect([compte(p), p.extraTargetIds]).toEqual([{ cible: 2 }, ['h2', 'h3']]);
-  });
 
   it('Feu de l’âme : la zone pour un héros de plus, les Dégâts pour un mort-vivant seul, rien pour ses alliés', () => {
     expect(compte(plan('feu-de-l-ame', 'ia', [pose('h1', 'heros', 2), pose('h2', 'heros', 4)], { x: 0, y: 0 }))).toEqual({ zone: 1 });
@@ -238,5 +299,41 @@ describe('Le moteur prend l’option sans se tromper de cible', () => {
     const blesse = pose('b', 'ennemi', 1, { wounds: { ...blessuresDeBase(20), current: 2 } });
     expect(priereFeraitPecher(IA(), 'caresse-de-rhya', 'b', CAT)).toBe(false);
     expect(compte(plan('caresse-de-rhya', 'b', [blesse]))).toEqual({ effet: 2 });
+  });
+});
+
+describe('Les cibles imprimées se désignent toutes, sans surplus', () => {
+  it.each([
+    ['fortune-genereuse', 3],
+    ['ruissellement', 3],
+    ['lumiere-de-stase', 2],
+    ['l-appel-de-vanhel', 3],
+  ])('%s : %i au-delà de la première, par le joueur', (id, auDela) => {
+    const ids = Array.from({ length: 5 }, (_, i) => `a${i}`);
+    const combat = auCombat(...ids.map((i, k) => ({ id: i, x: 3, kind: (id === 'lumiere-de-stase' ? 'ennemi' : 'heros') as Combatant['kind'], plus: { ...MORT_VIVANT, pos: { x: 3, y: 2 + k } } })));
+    const { banc } = combat;
+    const cn = sort(id).cn;
+    expect(incanter(combat, id, 'a2', undefined, cn ? 13 : 80)).toBeLessThanOrEqual(cn ? 7 : 0);
+    expect(fenetreDIncantation(banc.getState())!.surincantation?.cibles).toMatchObject({ capacite: auDela, designees: 0, surLaCarte: true });
+    const autres = ids.filter((i) => i !== 'a2').slice(0, auDela);
+    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', autres);
+    expect(banc.getState().pendingCast?.extraTargetIds).toEqual(autres);
+    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ids.filter((i) => i !== 'a2'));
+    expect(banc.getState().pendingCast?.extraTargetIds, 'jamais plus que la Cible imprimée').toEqual(autres);
+  });
+
+  it('un Sort à une seule cible n’ouvre rien sans surplus', () => {
+    const combat = auCombat({ id: 'c', x: 3, kind: 'heros' });
+    incanter(combat, 'amere-catharsis', 'c', undefined, 80);
+    expect(fenetreDIncantation(combat.banc.getState())!.surincantation?.cibles ?? null).toBeNull();
+  });
+
+  it('le moteur les désigne toutes, et aucune quand le Sort ne part pas', () => {
+    const heros = ['h1', 'h2', 'h3', 'h4'].map((id, i) => combattantDeTest({ id, label: id, kind: 'heros', pos: { x: 1, y: i }, wounds: blessuresDeBase(20) }));
+    const ia = combattantDeTest({ id: 'ia', label: 'ia', kind: 'ennemi', pos: { x: 0, y: 0 }, characteristics: { sociabilite: 40 } } as Partial<Combatant>);
+    const jet = (cast: boolean): CastResult => ({ cast, sl: drFixe(0), niRequired: 0, roll: 80, target: 85, isCritical: false, isFumble: false });
+    const plan = (cast: boolean) => aiOvercastPlan({ ...emptyScene('ia'), metresPerTile: 1 }, ia, { targetId: 'h1' }, sort('lumiere-de-stase'), jet(cast), [ia, ...heros]);
+    expect(plan(true).extraTargetIds).toEqual(['h2', 'h3']);
+    expect(plan(false)).toEqual({});
   });
 });

@@ -11,7 +11,7 @@ import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { candidatsDuSlot, designationsFor, refKey, skillSlots } from '../engine/careerSlots';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { createHero } from '../engine/character';
-import { dispellableSpellsOn } from '../engine/dispel';
+import { sortsDissipables } from './combatFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { focusSkillFor } from '../engine/magic';
@@ -368,7 +368,7 @@ describe('le sacrifice (VDM 02 l.507, l.513)', () => {
     const { b } = payes([BLESSURE]);
     const max = mage(b).wounds.max;
     aboutir(b);
-    expect(dispellableSpellsOn(b.getState().party).map((d) => d.spellId)).toEqual([]);
+    expect(sortsDissipables(b.getState()).map((d) => d.spellId)).toEqual([]);
     b.actions.dissiperLeSort(mage(b).id, RITUEL, mage(b).id);
     draineCascade(b.getState);
     expect(mage(b).wounds.max).toBe(max);

@@ -121,6 +121,7 @@ import {
   coeurDeLaPartie,
   entreeDe,
   regle,
+  regleActive,
   type Catalogue,
 } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
@@ -287,7 +288,7 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
   for (const { label, ops } of sources) {
     for (const op of ops) {
       if (op.op !== 'castPenalty') continue;
-      out.push({ label, skill: op.skill?.id ?? ALL_MAGIC, ...(op.mod != null ? { mod: op.mod } : {}), ...(op.blocked ? { blocked: true } : {}), ...(op.maxZeroDR ? { maxZeroDR: true } : {}), ...(op.dissipation ? { dissipation: true } : {}) });
+      out.push({ label, skill: op.skill?.id ?? ALL_MAGIC, ...(op.mod != null ? { mod: op.mod } : {}), ...(op.blocked ? { blocked: true } : {}), ...(op.maxZeroDR ? { maxZeroDR: true } : {}), ...(op.dissipation ? { dissipation: true } : {}), ...(op.sort ? { sort: op.sort } : {}), ...(op.domaine ? { domaine: op.domaine.id } : {}) });
     }
   }
   return out;
@@ -302,11 +303,13 @@ function allCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
 
 /** Somme des modificateurs d'incantation actifs au Test de `skill` qui lance le sort `sort` : contrecoups (« Langue
  *  maladroite −10 »…), ceux qui ne visent qu'un sort ouvert (`sort: 'ouvert'`, Lustria 87 l.143) quand un effet
- *  `sortOuvert` l'ouvre, et le modificateur de cet effet quand le porteur le connaît hors de lui (Lustria 86 l.82). */
-export function castPenaltyMod(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus()): number {
+ *  `sortOuvert` l'ouvre, ceux d'un Domaine (LDB 48 l.196) quand `vent`, la Spécialisation du Test de Focalisation, ou le Domaine où
+ *  se lance le sort (`domaineDuLancement`) est le leur, et le modificateur de cet effet quand le porteur le connaît hors de lui (Lustria 86 l.82). */
+export function castPenaltyMod(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus(), vent?: string): number {
   const ouverts = sort === undefined ? [] : sortsOuverts(c).filter((o) => o.spell === sort);
   let m = 0;
-  for (const p of allCastPenalties(c, cat)) if (penaltyMatches(p, skill) && p.mod != null && (!p.sort || ouverts.length)) m += p.mod;
+  const duDomaine = (domaine: string): boolean => domaine === (sort === undefined ? vent : domaineDuLancement(c, entreeDe('spells', sort, cat) ?? {}, cat));
+  for (const p of allCastPenalties(c, cat)) if (penaltyMatches(p, skill) && p.mod != null && (!p.sort || ouverts.length) && (!p.domaine || duDomaine(p.domaine))) m += p.mod;
   if (sort !== undefined && ouverts.length && sortsConnus(c, cat).includes(sort)) for (const o of ouverts) m += o.mod ?? 0;
   return m;
 }
@@ -419,12 +422,12 @@ export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'carac
 
 /** Valeur TESTÉE d'une Focalisation : celle de tout Test (`testValue`) et les contrecoups, sans l'Avantage. LDB 46 l.125 */
 export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spec?: string }, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, { skill }, undefined, cat) + castPenaltyMod(c, skill.id, undefined, cat);
+  return testValue(c, { skill }, undefined, cat) + castPenaltyMod(c, skill.id, undefined, cat, skill.spec);
 }
 
-/** La ligne des contrecoups (`castPenaltyMod`) au Test de `skill` qui lance `sort`, `null` sans contrecoup. */
-export function castPenaltyLine(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
-  const value = castPenaltyMod(c, skill, sort, cat);
+/** La ligne des contrecoups (`castPenaltyMod`) au Test de `skill` qui lance `sort` ou focalise `vent`, `null` sans contrecoup. */
+export function castPenaltyLine(c: Combatant, skill: 'priere' | 'langue' | 'focalisation', sort?: string, cat: Catalogue = catalogueDuProcessus(), vent?: string): ModLine | null {
+  const value = castPenaltyMod(c, skill, sort, cat, vent);
   return value ? { label: t('op.nature.contrecoup'), value, famille: 'jet' } : null;
 }
 
@@ -486,7 +489,7 @@ export function focalisationAboutie(c: Combatant, spell: SpellLike, env: MagicEn
   return ni !== undefined && !!c.focus && c.focus.spell === spell.id && c.focus.dr >= ni;
 }
 
-/** `c` est-il en train de focaliser : une réserve entamée, pas encore aboutie ? LDB 46 l.144 ; VDM 02 l.326 */
+/** `c` est-il en train de focaliser, sa réserve entamée et non aboutie ? LDB 46 l.144 ; VDM 02 l.326 */
 export const focaliseEncore = (c: Pick<Combatant, 'focus'>): boolean => !!c.focus && c.focus.dr > 0 && !c.focus.roundsLeft;
 
 /** La Focalisation en cours de `c` sert-elle `spell` : même Sort (LDB 46 l.130), même Vent sous
@@ -940,6 +943,19 @@ export interface CastTestModsContext {
   soutien?: SupportDetail;
 }
 
+/** Les robes de sorcier que porte `c`, chacune avec le Domaine auquel elle est liée. VDM 12 l.23-25 */
+const robesPortees = (c: Combatant, cat: Catalogue): { robe: ItemInstance; domaine: string }[] => (c.items ?? []).flatMap((robe) => {
+  const domaine = domaineDeLObjet(robe, cat);
+  return domaine !== undefined && isWearable(robe, cat) && isHeld(c, robe) ? [{ robe, domaine }] : [];
+});
+
+/** `c`, sans la robe du Domaine de `spell`, n'est pas vêtu de façon appropriée au Vent qu'il attire (règle `magie-tenue-du-vent`) ;
+ *  un Domaine sans Vent n'attend aucune tenue. LDB 46 l.150 ; VDM 12 l.25 */
+function sansLaTenueDuVent(c: Combatant, spell: SpellLike, cat: Catalogue): boolean {
+  const d = spell.domainId && entreeDe('domains', spell.domainId.id, cat);
+  return !!d?.arcane && !!d.wind && regleActive('magie-tenue-du-vent', cat) === true && !robesPortees(c, cat).some((r) => r.domaine === d.id);
+}
+
 /** La robe que porte `c`, Sorcier de Collège, de village ou dissident (un Domaine arcanique qui n'est ni sombre ni celui
  *  d'un peuple), liée à un Domaine qu'il ne pratique pas ; `undefined` sans elle, et en 5e. VDM 12 l.23 ; CRB 099 l.11 */
 function robeDUnAutreDomaine(c: Combatant, cat: Catalogue): ItemInstance | undefined {
@@ -949,15 +965,12 @@ function robeDUnAutreDomaine(c: Combatant, cat: Catalogue): ItemInstance | undef
     const d = entreeDe('domains', id, cat);
     return !!d?.arcane && !d.dark && !d.onlyGroups;
   });
-  return vise ? c.items?.find((it) => {
-    const domaine = domaineDeLObjet(it, cat);
-    return domaine !== undefined && !pratiques.includes(domaine) && isWearable(it, cat) && isHeld(c, it);
-  }) : undefined;
+  return vise ? robesPortees(c, cat).find((r) => !pratiques.includes(r.domaine))?.robe : undefined;
 }
 
 /** Les lignes de DR propres à un Test de la famille Incantation, SOURCE UNIQUE de ce que le moteur compte et de ce que
- *  l'écran montre. `toujours` : armure, robe d'un autre Domaine (`robeDUnAutreDomaine`), mer, vent du Domaine, objet tenu contre
- *  le Projectile magique dissipé et part du lieu sans condition ; `reussite` : Talents
+ *  l'écran montre. `toujours` : armure, robe d'un autre Domaine (`robeDUnAutreDomaine`) ou, sans elle, tenue inappropriée au Vent
+ *  (`sansLaTenueDuVent`), mer, vent du Domaine, objet tenu contre le Projectile magique dissipé et part du lieu sans condition ; `reussite` : Talents
  *  (`castTestTalentDR`) et part du lieu qui demande une réussite. LDB 46 l.22-24, l.130, l.150, l.156 ; LDB 10 l.19 ;
  *  LDB 40 l.13 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 12 l.23 ; VDM 14 l.26, l.160, l.167, l.249 ; EER 084 l.7-423 ; ADE II 04 l.395 */
 export function lignesDuTestDeMagie(
@@ -983,6 +996,7 @@ export function lignesDuTestDeMagie(
   return [
     ...(armure ? [{ label: t('incantation.dr.armure'), dr: -armure, famille: 'jet' as const, ref: RULE_REF['repousser-les-vents'] }] : []),
     ...(robe ? [{ label: t('incantation.dr.robe', { robe: itemLabel(robe, cat) }), dr: -1, famille: 'jet' as const, ref: { category: 'trappings', id: robe.trappingId! } }] : []),
+    ...(spell && !robe && sansLaTenueDuVent(caster, spell, cat) ? [{ label: t('incantation.dr.tenue', { vent: nomDuVent }), dr: -1, famille: 'jet' as const, ref: RULE_REF['repousser-les-vents'] }] : []),
     ...(mer ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, famille: 'circonstance' as const, ref: domaine }] : []),
     ...(vent ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, famille: 'circonstance' as const, ref: domaine }] : []),
     ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),

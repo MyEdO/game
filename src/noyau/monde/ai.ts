@@ -90,6 +90,8 @@ import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../engine/gra
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
 import { casesCouvrent, casesDeLaZdE } from './zones';
+import { meilleurCap } from './vortex';
+import { vortexDuSort } from '../../engine/spellRange';
 import { determinationDe } from '../../engine/talentEffects';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
@@ -125,7 +127,7 @@ export interface CastableSpell {
   /** Focalisation (LDB 46 l.128-132) : `ready` = sort focalisé et prêt (NI 0) ; un plan = sort d'arcane que le
    *  lanceur sait focaliser, lancé au NI 0 après `rounds` Rounds espérés ; `none` = aucune Focalisation. */
   focusState: 'none' | 'ready' | PlanDeFocalisation;
-  /** Unicité RAW (LDB 46 l.116-121 / 40 l.16-19) : un effet/une invocation de CE sort est déjà actif. */
+  /** Ce sort de ce lanceur est actif (`sortsActifs`). LDB 46 l.119 ; LDB 40 l.17 */
   active: boolean;
   /** Le sort admet-il cette cible (`viseSaBete`) ? Absent : toute cible. VDM 02 l.336 */
   vise?: (cible: Combatant) => boolean;
@@ -1221,6 +1223,14 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         const sansCible = ctx(null);
         if (sansCible.landProb <= 0) continue;
         const forme = sp.shape.area;
+        const vortex = vortexDuSort(sp.data.effects);
+        if (vortex && forme.kind === 'disque') {
+          // Un vortex part du lanceur : ce que vaut son premier déplacement, vers le meilleur cap. VDM 02 l.80-81
+          const presents = [enemy, ...squad, ...shootableHeroes].filter((c) => c.pos);
+          const { valeur } = meilleurCap({ ...enemy, pos }, sp.data, vortex, forme.rayon, presents, scene, sansCible, cat);
+          if (valeur > 0) candidates.push({ action: { kind: 'incantationDeZone', spell: sp.id, center: pos }, kind: 'incantationDeZone', utility: valeur * (vortex.nombre ?? 1), targetId: '', coord: pos });
+          continue;
+        }
         const offensiveZde = spellIsOffensive(sp.data, input.catalogue);
         const allies = [enemy, ...squad].filter((a) => a.pos);
         let best: { center: Pt; net: number } | null = null;

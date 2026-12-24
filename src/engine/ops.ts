@@ -944,7 +944,7 @@ export interface OpsCtx {
   };
   /** id STABLE du sort/prière en cours d'incantation — posé sur TOUT `ActiveEffect` durable de ce lancement
    *  (`ActiveEffect.sourceSpellId`), Prières COMPRISES (≠ `sourceSpell`, arcane-only dissipation). Sert
-   *  l'IDENTITÉ du sort pour l'anti-spam de buff de l'IA. Posé par `applyCast` à CHAQUE lancement. */
+   *  l'IDENTITÉ du sort. Posé par `applyCast` à CHAQUE lancement. */
   sourceSpellId?: string;
   /** Identité du LANCER en cours, sous option de Surincantation : ce que ses ops posent plusieurs fois se somme
    *  (`parLancement`). LDB 47 l.17 */
@@ -2272,6 +2272,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.maxZeroDR ? { maxZeroDR: true } : {}),
           ...(o.dissipation ? { dissipation: true } : {}),
           ...(o.sort ? { sort: o.sort } : {}),
+          ...(o.domaine ? { domaine: o.domaine.id } : {}),
           ...(o.pourLaProchaineAventure ? { aventure: true as const } : {}),
         };
         if (o.rounds != null) cp.roundsLeft = formuleDuCtx(o.rounds, sujets, ctx);
@@ -3676,7 +3677,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
     }
   }
   // Marque les effets actifs POSÉS par ce sort source (durables) : identité + NI → Dissipation (Sorts
-  // seulement, `sourceSpell`) ET id du sort → anti-spam IA (TOUT lancement, Prières comprises, `sourceSpellId`)
+  // seulement, `sourceSpell`) ET id du sort (TOUT lancement, Prières comprises, `sourceSpellId`)
   // ET id STABLE de l'effet en cours (`effectId` — transform/chansons de marin…, retrait par IDENTITÉ).
   if ((ctx.sourceSpell || ctx.sourceSpellId || ctx.effectId || ctx.critiqueId || source) && target.activeEffects) {
     for (const e of target.activeEffects) {

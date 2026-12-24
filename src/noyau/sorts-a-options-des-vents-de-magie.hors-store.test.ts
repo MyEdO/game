@@ -5,10 +5,13 @@
  * VDM 09 l.254, l.362 ; VDM 10 l.398, l.413, l.427, l.528 ; VDM 11 l.459-475
  */
 import { describe, expect, it } from 'vitest';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { stacks } from '../engine/conditions';
 import { weaponFromItem } from '../engine/items';
+import { liveMorphRef } from '../engine/polymorph';
 import { effectiveTalents } from '../engine/talentsPossedes';
+import { cleDuTrait } from '../engine/statEntry';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { castCommitZone, effectiveSpellOf } from './combatFlow';
 import { fenetreDIncantation } from './fenetreDIncantation';
@@ -19,6 +22,8 @@ import {
   compte,
   cote,
   dits,
+  IA,
+  incanter,
   jeter,
   plan,
   pose,
@@ -39,6 +44,16 @@ const BETE = { traits: [{ id: 'bestial' }] } as Partial<Combatant>;
 /** Le niveau du Talent `id` (`spec`) chez `c`, 0 sans lui. */
 const niveau = (c: Combatant, id: string, spec?: string) => effectiveTalents(c).find((t) => t.talentId === id && t.spec === spec)?.times ?? 0;
 
+const facultatif = (id: string) => `facultatif/${cleDuTrait({ id })}`;
+const morphe = (c: Combatant) => liveMorphRef(c);
+/** Le Trait que tout Sort du Domaine de la Bête vaut à son lanceur. LDB 48 l.9-11 */
+const DU_DOMAINE = 'peur';
+/** Les Traits que `c` a reçus au-delà de ceux de sa forme. */
+const acquis = (c: Combatant) => {
+  const deLaForme = entreeDe('creatures', morphe(c) ?? '', CAT)?.traits?.map((t) => t.id) ?? [];
+  return (c.activeEffects ?? []).flatMap((e) => e.grantedTrait?.id ?? []).filter((id) => !deLaForme.includes(id));
+};
+
 describe('La fenêtre offre les options du texte, et leur prix', () => {
   it.each<[string, [string, number, number?][], Partial<Combatant>?]>([
     ['arme-enchantee', [['qualite', 3]], armee()],
@@ -47,7 +62,7 @@ describe('La fenêtre offre les options du texte, et leur prix', () => {
     ['amarante', [['niveau', 2]]],
     ['etreinte-d-iyrtu', [['force', 1]]],
     ['haleine-fetide', [['largeur', 2]]],
-    ['transformation-de-kadon', [['trait', 4]]],
+    ['transformation-de-kadon', [['trait', 4], ['autrui', 4, 1]]],
     ['flamme-inextinguible', [['jours', 2, 1], ['semaines', 4, 1], ['mois', 6, 1]]],
     ['flamme-fascinante', [['foyer', 2, 1], ['grand-feu', 4, 1]]],
     ['tempete-de-flammes', [['taille', 2]]],
@@ -76,19 +91,20 @@ describe('Chaque prise joue la clause', () => {
     expect(arme.removedQualities).toEqual(expect.arrayContaining(defauts));
   });
 
-  it('La Voie de Paranoth : le Talent, un niveau de plus à qui l’a déjà, un autre tous les 2 DR ; à 4 DR, sans trace', () => {
-    const avec = (option: number, plus: Partial<Combatant>) => {
+  it('La Voie de Paranoth : le Talent, un niveau de plus à qui l’a déjà, un autre tous les 2 DR ; sans trace, à 4 DR', () => {
+    const avec = (option: number, plus: Partial<Combatant>, ...prises: string[]) => {
       const { banc, qui } = auCombat({ id: 'c', x: 3 });
       Object.assign(qui('l'), plus);
       jeter({ banc, qui }, 'la-voie-de-paranoth');
       expect(fenetreDIncantation(banc.getState())!.surincantation!.axes.map((a) => a.axe)).toContain('option');
       if (option) banc.getState().jetRegler('incantation', 'surincantationOption', option);
       expect(banc.getState().pendingCast?.overcast?.option ?? 0).toBe(option);
+      prendre(banc, 'la-voie-de-paranoth', ...prises);
       valider(banc);
       return [niveau(qui('l'), 'bon-marcheur', 'regions-boisees'), dits(banc).includes('sans laisser de trace')];
     };
     const marcheur = { talents: [{ talentId: 'bon-marcheur', spec: 'regions-boisees', times: 1 }] } as Partial<Combatant>;
-    expect([avec(0, {}), avec(4, {}), avec(0, marcheur), avec(2, marcheur), avec(4, marcheur), avec(6, marcheur)]).toEqual([[1, false], [1, true], [2, false], [3, false], [4, true], [5, true]]);
+    expect([avec(0, {}), avec(0, {}, 'sans-trace'), avec(0, marcheur), avec(2, marcheur), avec(4, marcheur), avec(2, marcheur, 'sans-trace')]).toEqual([[1, false], [1, true], [2, false], [3, false], [4, false], [3, true]]);
   });
 
   it('Horreurs noires : Peur 1 à qui s’y trouve, l’indice du palier pris', () => {
@@ -157,6 +173,71 @@ describe('Chaque prise joue la clause', () => {
     };
     expect(offertes({})).toEqual(['demigriffon', 'dragon', 'hyppogriffe', 'grand-aigle', 'griffon']);
     expect(offertes({ groups: ['homme-bete'] })).toEqual(['manticore', 'hydre', 'jabberslythe', 'vouivre']);
+  });
+
+  it('Transformation de Kadon : un Trait optionnel de la bête par prise', () => {
+    const { banc, qui } = auCombat({ id: 'c', x: 3 });
+    jeter({ banc, qui }, 'transformation-de-kadon');
+    prendre(banc, 'transformation-de-kadon', 'trait');
+    valider(banc);
+    repondre(banc, 'grand-aigle', facultatif('regeneration'));
+    expect(acquis(qui('l'))).toEqual([DU_DOMAINE, 'regeneration']);
+    expect(banc.getState().pendingCascade).toBeNull();
+  });
+
+  it('Transformation de Kadon : le lanceur seul, sauf à payer l’option, qui ouvre un autre au Contact', () => {
+    const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros' }, { id: 'e', x: 1 }, { id: 'loin', x: 9, kind: 'heros' });
+    jeter({ banc, qui }, 'transformation-de-kadon');
+    expect(banc.getState().pendingCast?.targetId).toBe('l');
+    const designer = (...ids: string[]) => { banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ids); return banc.getState().pendingCast?.extraTargetIds ?? []; };
+    expect([capacite(banc), designer('c')]).toEqual([0, []]);
+    prendre(banc, 'transformation-de-kadon', 'autrui');
+    expect(fenetreDIncantation(banc.getState())!.surincantation!.cibles).toMatchObject({ capacite: 1, candidats: ['c', 'e'] });
+    expect([designer('loin'), designer('c', 'e'), designer('c')]).toEqual([[], [], ['c']]);
+    valider(banc);
+    repondre(banc, 'griffon');
+    expect([morphe(qui('c')), morphe(qui('l'))]).toEqual(['griffon', undefined]);
+  });
+
+  it('Transformation de Kadon : l’option rendue rend la cible, et sans personne de désigné le lanceur se transforme', () => {
+    const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros' });
+    jeter({ banc, qui }, 'transformation-de-kadon');
+    prendre(banc, 'transformation-de-kadon', 'autrui');
+    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['c']);
+    prendre(banc, 'transformation-de-kadon');
+    expect(banc.getState().pendingCast?.extraTargetIds).toEqual([]);
+    prendre(banc, 'transformation-de-kadon', 'autrui');
+    valider(banc);
+    repondre(banc, 'griffon');
+    expect([morphe(qui('c')), morphe(qui('l'))]).toEqual([undefined, 'griffon']);
+  });
+
+  it('Transformation de Kadon : un autre et un Trait se paient ensemble, le Trait à cet autre', () => {
+    const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros' });
+    // 01 : 8 DR et plus à dépenser.
+    expect(incanter({ banc, qui }, 'transformation-de-kadon', 'l', undefined, 1)).toBeGreaterThanOrEqual(8);
+    prendre(banc, 'transformation-de-kadon', 'trait', 'autrui');
+    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['c']);
+    valider(banc);
+    repondre(banc, 'grand-aigle', facultatif('rage'));
+    expect([acquis(qui('c')), acquis(qui('l'))]).toEqual([['rage'], [DU_DOMAINE]]);
+  });
+
+  it.each([[true, undefined], [false, 'griffon']])('Transformation de Kadon : le réticent oppose sa Force Mentale (résiste : %s)', (resiste, forme) => {
+    const { banc, qui } = auCombat({ id: 'e', x: 3, plus: { characteristics: { 'force-mentale': resiste ? 95 : 1 } } as Partial<Combatant> });
+    jeter({ banc, qui }, 'transformation-de-kadon');
+    prendre(banc, 'transformation-de-kadon', 'autrui');
+    banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['e']);
+    valider(banc);
+    const opposition = banc.getState().pendingCastOpposition!;
+    expect([opposition.test, opposition.participants.map((p) => p.id)]).toEqual([{ characteristic: 'force-mentale' }, ['e']]);
+    banc.getState().jetLancer('opposition', 'e');
+    banc.getState().jetImposerLeResultat('opposition', resiste ? 1 : 100, 'e');
+    expect(banc.getState().pendingCastOpposition!.participants[0].result!.resisted).toBe(resiste);
+    expect(fenetreDIncantation(banc.getState())!.issue === null).toBe(resiste);
+    valider(banc, 'opposition');
+    if (forme) repondre(banc, forme);
+    expect([morphe(qui('e')), morphe(qui('l'))]).toEqual([forme, undefined]);
   });
 
   it('Flamme inextinguible : heures, jours, semaines ou mois', () => {
@@ -229,7 +310,6 @@ describe('Chaque prise joue la clause', () => {
   });
 
   it.each([
-    ['transformation-de-kadon', 'trait', 'Trait de créature optionnel'],
     ['epees-sanguines', 'epee', 'en invoquer une supplémentaire'],
     ['malediction-de-la-rouille', 'encombrement', 'plus 1 Point d\'Encombrement'],
     ['malediction-de-la-rouille', 'non-metallique', 'altérer un objet non métallique'],
@@ -240,7 +320,6 @@ describe('Chaque prise joue la clause', () => {
       jeter({ banc, qui }, id, sort(id).range?.kind === 'self' ? 'l' : 'c');
       prendre(banc, id, ...options);
       valider(banc);
-      if (id === 'transformation-de-kadon') repondre(banc, 'griffon');
       return dits(banc).split(clause).length - 1;
     };
     expect([fois(), fois(option)]).toEqual([0, 1]);
@@ -255,6 +334,16 @@ describe('Le moteur prend l’option sans se tromper de cible', () => {
 
   it('Allié de Wyssan : un Trait de plus à l’allié Bestial', () => {
     expect(compte(plan('allie-de-wyssan', 'b', [pose('b', 'ennemi', 1, BETE)])).trait).toBeGreaterThan(0);
+  });
+
+  it('Transformation de Kadon : l’option ne se paie que pour un allié, jamais pour un adversaire', () => {
+    /** Mieux armé que la bête, le lanceur ne gagne rien à sa forme ; sa Capacité de Combat est la chance de son contact. LDB 46 l.105 */
+    const ia = { ...IA(), characteristics: { ...IA().characteristics, 'capacite-de-combat': 95 }, weapons: [{ label: 'Arme', type: 'melee', damage: { plusBF: true, flat: 60 }, qualities: [] }] } as Combatant;
+    const p = (cible: Combatant, lanceur = ia) => { const r = plan('transformation-de-kadon', 'ia', [cible], undefined, lanceur); return [compte(r).autrui, r.extraTargetIds]; };
+    const bretteur = { characteristics: { 'capacite-de-combat': 90 } } as Partial<Combatant>;
+    expect(p(pose('h', 'heros', 1, bretteur))).toEqual([undefined, []]);
+    expect(p(pose('a', 'ennemi', 1, bretteur))).toEqual([1, ['a']]);
+    expect(p(pose('a', 'ennemi', 1, { characteristics: { 'capacite-de-combat': 5 } } as Partial<Combatant>), IA()), 'un allié qui y gagne moins que le lanceur').toEqual([undefined, []]);
   });
 
   it('Flamme fascinante : le foyer pour deux héros, le grand feu pour quatre, jamais un allié', () => {

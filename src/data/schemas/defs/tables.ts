@@ -13,7 +13,7 @@ import { catalogStakeSchema, executeesDe, mecaniqueDe, REGIMES_DE_SCENE, REGIMES
 import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe } from '../../../engine/ops';
 import { flowPorteUneOp, type Flow } from '../../../engine/flowCore';
 import { MODELES_DE_PROGRESSION } from '../../../engine/modeleDeProgression';
-import { ecartsDeCouverture, enumNomme, maisonSchema, obstacleDePoursuiteSchema, plageOuverteSchema } from '../grammaire/valeurs';
+import { dir8Schema, ecartsDeCouverture, enumNomme, maisonSchema, obstacleDePoursuiteSchema, plageOuverteSchema } from '../grammaire/valeurs';
 import { estUneFaute, ref, refs } from '../grammaire/ref';
 import { META_PROSE, champsProse, proseAdressable } from '../grammaire/prose';
 import { evenementEnGeoleSchema } from '../grammaire/geole';
@@ -30,6 +30,10 @@ const opsDeRangee = executeesDe(mecaniqueDe({ 'grantTrait.choix': 'admis', ...RE
 const conseqDeScene = mecaniqueDe(REGIMES_DE_SCENE).flow;
 const conseqDuMonde = mecaniqueDe(REGIMES_DU_MONDE).flow;
 
+/** Ce que fait un vortex à la rangée tirée du Tableau de mouvements : un cap de la grille, sur place, ou sa disparition.
+ *  VDM 02 l.84-97 */
+export const mouvementDeVortexSchema = z.union([dir8Schema, enumNomme({ immobile: 'Ne bouge pas', disparition: 'Disparaît' })]);
+
 /** Une rangée peut porter un `id` stable (une rangée tirée par une étape de cascade, `TableStepRow.id`), l'adresse
  *  de sa prose au livre (`descRef`, jamais recopiée) et, après ses `ops` jouées d'office, sa `consequence` : la suite
  *  MÉCANIQUE en grammaire (`Flow`, Test et choix compris) de la famille `conseq`, comme la rangée d'événement de mer
@@ -38,13 +42,13 @@ const conseqDuMonde = mecaniqueDe(REGIMES_DU_MONDE).flow;
  *  `maison`, la raison des valeurs que ses ops et sa conséquence posent là où le livre laisse la main au MJ (AGENTS.md
  *  règle 7). */
 function rangeeDeConsequence<C extends z.ZodType>(conseq: C) {
-  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), obstacle: obstacleDePoursuiteSchema.optional(), enGeole: evenementEnGeoleSchema.optional(), pourTous: z.literal(true).optional(), maison: maisonSchema.optional() };
+  const champsDeRangee = { ...plageOuverteSchema.shape, id: z.string().optional(), label: z.string().optional(), ops: opsDeRangee, consequence: conseq.optional(), obstacle: obstacleDePoursuiteSchema.optional(), enGeole: evenementEnGeoleSchema.optional(), pourTous: z.literal(true).optional(), mouvement: mouvementDeVortexSchema.optional(), maison: maisonSchema.optional() };
   const rangeeAdressee = proseAdressable(z.strictObject(champsDeRangee), { type: 'tables', exigeProse: false, porteurs: ['descRef'] }) as unknown as
     z.ZodObject<typeof champsDeRangee & ReturnType<typeof champsProse>, z.core.$strict>;
   return nommerChamps(rangeeAdressee.refine(({ ops }) => ops.length === 1 || !ops.some((op) => op.op === 'grantTrait' && op.choix), {
     path: ['ops'],
     message: 'L’octroi d’un Trait avec un choix est la seule opération de sa rangée.',
-  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, obstacle: { label: 'Obstacle de poursuite' }, enGeole: { label: 'En prison' }, pourTous: { label: 'Conséquence pour tous' }, maison: { label: 'Arbitrage maison' } });
+  }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), id: { label: 'identifiant' }, label: { label: 'Libellé' }, ...META_PROSE, ops: { label: 'Opérations' }, consequence: { label: 'Conséquence' }, obstacle: { label: 'Obstacle de poursuite' }, enGeole: { label: 'En prison' }, pourTous: { label: 'Conséquence pour tous' }, mouvement: { label: 'Mouvement du vortex' }, maison: { label: 'Arbitrage maison' } });
 }
 
 /** La rangée d'une table de `tables.json` : sa conséquence dans la famille de scène, restreinte hors rencontre (`formeDeLaNature`). */

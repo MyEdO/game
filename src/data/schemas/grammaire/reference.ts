@@ -1,4 +1,4 @@
-import { litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
+import { ARG_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
 import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 /**
  * RÉFÉRENCES de la grammaire de document (#1466 L1a) — les formes ACTUELLES de désignation d'une
@@ -23,6 +23,7 @@ import {
   genreDArmeSchema,
   maisonSchema,
   matiereDArmureSchema,
+  ouReserve,
   parLocalisationSchema,
   plageSchema,
   reachSchema,
@@ -327,20 +328,25 @@ export type TraitPose = z.infer<z.ZodObject<typeof champsDuTraitPose>> & { confe
 
 /**
  * Le Trait posé. Son Indice (`value`) est une formule sans tirage, lue sur le profil du porteur au statbloc
- * (« Arme (BF +4) », Middenheim 04 l.40) ou sur le lanceur à l'octroi (LDB 47 l.441).
+ * (« Arme (BF +4) », Middenheim 04 l.40) ou sur le lanceur à l'octroi (LDB 47 l.441). `reserve` : le mot que son id
+ * admet en plus d'un Trait (`ouReserve`).
  */
-const poseDeTrait = (regime: RegimeDeCible): z.ZodType<TraitPose> => {
+const poseDeTrait = (regime: RegimeDeCible, reserve?: string): z.ZodType<TraitPose> => {
   const pose: z.ZodType<TraitPose> = marquerProduit(nommerChamps(z.strictObject({
     ...champsDuTraitPose,
+    ...(reserve === undefined ? {} : { id: ouReserve(idDeTrait, reserve) }),
     /** Traits conférés aux touches de ce Trait d'attaque (ZI 03 l.75, l.77 ; ZI 06 l.32) ; admis si la def
      *  déclare `attaque`. */
-    confere: listeSansCle(z.array(z.lazy(() => pose))).optional(),
+    confere: listeSansCle(z.array(z.lazy(() => (reserve === undefined ? pose : traitInstanceSchema)))).optional(),
   }).check(raffinementDeCatalogue((lire) => refusDuTraitPose(lire, regime))), CHAMPS_DU_TRAIT_POSE), 'traitPose', 'pose', { value: formuleSansTirageSchema });
   return pose;
 };
 
 /** Le Trait posé d'un document du CATALOGUE : la Cible d'un Trait psy y est un Groupe. */
 export const traitInstanceSchema = nommerNoeud(poseDeTrait('catalogue'), { label: 'Trait' });
+
+/** Le Trait qu'octroie `grantTrait` : posé, ou celui de l'option prise (`avecLArgument`, `engine/flowCore.ts`). LDB 48 l.23 */
+export const traitOctroyeSchema = nommerNoeud(poseDeTrait('catalogue', ARG_TEMPLATE), { label: 'Trait' });
 
 /** Un octroi d'une note « swap » (`OptionalSwap['grant']`, `engine/statEntry.ts`) : un bonus sur une Caractéristique, ou une
  *  Compétence à la valeur de Test imprimée. */
