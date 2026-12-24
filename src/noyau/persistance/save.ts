@@ -332,14 +332,16 @@ const lieuxDuMembreSchema = z.object({
 /** Ce que la partie écrit d'un établissement (`EtatDeLEtablissement`) à la frontière de la save. DSLF 060 ;
  *  DSLF 061 l.11 ; DSLF 066 l.31-35 */
 const etatDeLEtablissementSchema = z.object({
-  marques: z.array(z.strictObject({ id: z.string(), compte: z.int().min(1).optional(), reste: z.int().min(1).optional(), attente: z.literal(true).optional(), conscience: z.string().optional(), recrue: z.literal(true).optional() })).min(1)
-    .refine((marques) => new Set(marques.map((m) => JSON.stringify([m.id, m.conscience, m.attente]))).size === marques.length).optional(),
+  marques: z.array(z.strictObject({ id: z.string(), compte: z.int().min(1).optional(), reste: z.int().min(1).optional(), attente: z.literal(true).optional(), conscience: z.string().optional(), recrue: z.literal(true).optional(),
+    competence: refOuSpec('skill').optional(), origine: z.strictObject({ niveau: z.int().min(1), choix: z.string().min(1) }).optional(), servis: z.array(z.string().min(1)).min(1).optional() })).min(1)
+    .refine((marques) => new Set(marques.map(({ compte: _, ...m }) => JSON.stringify(m))).size === marques.length).optional(),
   ordre: z.literal(true).optional(),
   dernierCout: z.int().nonnegative().optional(),
   membres: listeCle(z.strictObject({ id: z.string(), quota: z.int() }), 'id').optional(),
   recels: listeCle(z.strictObject({ id: z.string(), mois: z.int(), brass: z.int().min(1) }), 'id').optional(),
   exploitation: z.array(z.strictObject({ marque: z.string(), ligne: z.string(), part: z.int().min(1).max(100).optional(), pct: z.int().min(1).optional(), unites: z.int().min(1), brass: z.int().optional() })).min(1).optional(),
   tiragesDus: z.int().min(1).optional(),
+  miracle: z.strictObject({ id: z.string().min(1) }).optional(),
 });
 
 /** L'état de l'établissement `service` est-il hors de sa forme, ou porte-t-il une marque que sa sorte ne déclare pas
@@ -553,7 +555,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
  *  majoration, son facteur, son niveau suspendu), le refus de l'intérêt ou de la dette, la Source que relève au choix
  *  chaque niveau (clé : le niveau), ce que ses Événements posent pour la période et sur le Statut de ses Sources, les
  *  Sources prises à l'interlude précédent, ses Sources inventées (leur nom, leur borne, le héros à qui elles sont
- *  ouvertes), le modificateur de ses Tests de gain, les suites de ses Événements et la Compétence de son atelier.
+ *  ouvertes), le modificateur de ses Tests de gain, les suites de ses Événements, la Compétence de son atelier et le compte de ses biens.
  *  ADE3 11 l.19 ;
  *  ADE3 06 l.22-24, l.46 ; ADE3 07 l.13, l.23, l.27, l.29 ; ADE3 09 ; ADE3 14 l.37 ; ADE3 17 l.37 ; ADE3 18 l.27, l.31 */
 const entrepriseSchema = z.strictObject({
@@ -564,9 +566,9 @@ const entrepriseSchema = z.strictObject({
   }).optional(),
   refus: z.enum(['interet', 'dette']).optional(),
   relevesChoisis: z.record(z.string().regex(/^[1-9]\d*$/), z.string().min(1)).optional(),
-  periode: z.array(z.strictObject({ op: z.looseObject({ op: z.string().min(1) }), jusqua: z.enum(['cloture', 'aventure']) })).min(1).optional(),
+  periode: z.array(z.strictObject({ op: z.looseObject({ op: z.string().min(1) }), jusqua: z.enum(['cloture', 'aventure', 'epuisement']) })).min(1).optional(),
   relevesDeStatut: z.array(z.strictObject({ source: z.string().min(1).optional(), standing: z.int().refine((n) => n !== 0), jusqua: z.enum(['cloture', 'aventure', 'durable']) })).min(1).optional(),
-  dernieresPrises: z.array(z.string().min(1)).min(1).optional(),
+  dernieresPrises: z.array(z.strictObject({ heroId: z.string().min(1), source: z.string().min(1) })).min(1).optional(),
   sourcesInventees: z.array(z.strictObject({
     id: z.string().min(1), tests: champsDeSourceNeuve.tests, statut: statutSchema, label: z.string().min(1).optional(),
     jusqua: z.enum(['cloture', 'aventure']).optional(), heroId: z.string().min(1).optional(),
@@ -578,6 +580,7 @@ const entrepriseSchema = z.strictObject({
     z.strictObject({ rangee: z.string().min(1), apres: z.string().min(1) }),
   ])).min(1).optional(),
   competence: refOuSpec('skill').optional(),
+  inventaire: z.strictObject({ pieces: z.int().nonnegative(), perdus: z.int().nonnegative() }).optional(),
 });
 
 /** L'Entreprise `e` porte-t-elle une suite dont la rangée n'est d'aucune table du catalogue, dont la table `apres` n'y est

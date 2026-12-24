@@ -62,7 +62,7 @@ import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
 import {
-  apportAtteint,
+  apportsActifs,
   croissanceDuLieu,
   marqueDeLaSorte,
   marquesActives,
@@ -845,14 +845,15 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
-    const qualite = apportAtteint(def?.niveaux, niveauEnVue(vue, place.id, s), 'rest')?.quality ?? s.rest?.quality;
-    out.push(def?.hebergement
-      ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite ?? 'normale', couchages: s.rest?.couchages ?? def.couchages ?? [] } }
-      : { ...service, category: 'autre' });
+    const repos = apportsActifs(def?.niveaux, niveauEnVue(vue, place.id, s), s, cat).flatMap(({ apporte }) => apporte.rest ?? []).slice(-1)[0];
+    const qualite = repos?.quality ?? s.rest?.quality ?? 'normale';
+    out.push(def?.hebergement ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: qualite, couchages: s.rest?.couchages ?? def.couchages ?? [] } }
+      : repos ? { ...service, category: 'auberge', rest: { places: { maison: true }, quality: qualite, couchages: [] } } // ADE3 16 l.23
+        : { ...service, category: 'autre' });
   }
   // Auberge DÉRIVÉE de la scène si le lieu ne déclare aucun service d'hébergement mais que la scène offre
   // le couchage en auberge — source unique = la scène.
-  if (!out.some((sv) => sv.category === 'auberge')) {
+  if (!out.some((sv) => sv.category === 'auberge' && sv.rest.places.auberge)) {
     const repos = sceneAubergeOffer(scene);
     if (repos) {
       const def = garanti(entreeDeLaCollection(defs, SERVICE_CITE.auberge, cat), SERVICE_CITE.auberge, 'service de lieu');

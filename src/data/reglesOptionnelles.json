@@ -3027,6 +3027,30 @@
     "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
   },
   {
+    "id": "marchandage-contre-faveur",
+    "type": "reglesOptionnelles",
+    "label": "Marchandage contre une Faveur",
+    "ref": "ADE3 16 l.19",
+    "group": "Entre deux aventures",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un héros qui a pris ses Revenus par la vente de biens courants d’un Étal peut y promettre une Faveur mineure : il réussit d’office ses Tests de Marchandage jusqu’à l’interlude suivant. Désactivée : il garde son seul bonus au Marchandage.",
+    "maison": "ADE3 16 l.19 laisse au MJ d’ouvrir cette voie (« GMs may alternately allow ») : elle est ouverte, au choix du joueur. Valeur maison révisable."
+  },
+  {
+    "id": "pertes-d-entreprise",
+    "type": "reglesOptionnelles",
+    "label": "Biens d’Entreprise perdus en aventure",
+    "ref": "ADE3 06 l.42",
+    "group": "Entre deux aventures",
+    "kind": "param",
+    "default": 3,
+    "min": 0,
+    "max": 10,
+    "hint": "Combien de bêtes, véhicules ou objets une Entreprise peut perdre en aventure avant que le Statut de ses Sources de revenu baisse d’un rang, pour de bon. 0 : ses pertes ne lui coûtent rien.",
+    "maison": "ADE3 06 l.42 laisse au MJ de baisser le Statut d’une Entreprise qui perd souvent ses biens (« regularly lose Trappings ») sans chiffrer ce que veut dire souvent. Trois biens et un rang sont des valeurs maison révisables."
+  },
+  {
     "id": "carrieres-naines-dpg",
     "type": "reglesOptionnelles",
     "label": "Carrières naines du Dwarf Player’s Guide",

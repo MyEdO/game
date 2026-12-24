@@ -109,7 +109,7 @@ import {
   structuresVacantes,
   estUneAgglomeration,
 } from './croissances';
-import { faveursDuesDe } from './favor';
+import { faveursDe } from './favor';
 import { intrigueRepond } from './intrigues';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -318,7 +318,7 @@ export interface ConditionCtx {
   etats?: Record<string, string>;
   /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `dirigeant`, `presente`, `attitude`, `position`, `etablissements`, `croissance`, `ravitaillement`,
-   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `jungle`, `presenceDuGuet`, `agglomeration`, `lotsIllicites`, `grief`, `lieuxTenus`, `membresVivants`, `faveurDue`, `gereUneEntreprise`, `contact` et `soutien`.
+   *  `contenanceAFlot`, `interlude`, `mecene`, `blocus`, `terreTenue`, `jungle`, `presenceDuGuet`, `agglomeration`, `lotsIllicites`, `grief`, `lieuxTenus`, `membresVivants`, `faveurDue`, `gereUneEntreprise`, `contact` et `soutien`.
    *  Absente → elles sont fausses. #5473 ; #5474 ; MyEdO/game#5480 */
   monde?: MondeEnLecture;
   /** Le voyage en cours : le groupe en route (`GroupeEnRoute`, posé par `stageCount`), lu par les Conditions
@@ -593,17 +593,19 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'abattu': return (ctx.abattus ?? []).some((combat) => abattusVises(combat, cibleDeRef(cond.cible), cat).length >= (cond.min ?? 1));
     case 'faveurDue': {
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
-      return !!ctx.monde && faveursDuesDe(ctx.monde, heros, cond.niveaux, cond.continent).length > 0;
+      return !!ctx.monde && faveursDe(ctx.monde, cond.auHeros ? 'acquise' : 'due', heros, cond.niveaux, cond.continent).length > 0;
     }
     case 'gereUneEntreprise': {
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
       if (!ctx.monde) return false;
       const ref = entrepriseGeree(ctx.monde, heros);
       const geree = ref && etablissementDe(ctx.monde.worldMap, ref);
+      const e = ref && ctx.monde.entreprises[cleDuNoeud(ref)];
       const enFace = cond.rival && ref && rivalDe(ctx.monde, ref);
       const rival = enFace && etablissementDe(ctx.monde.worldMap, enFace);
       if (cond.rival && (!rival || (cond.rival === 'peuple' && (!geree?.niveau || !aDesGens(rival, ctx.monde.cat))))) return false;
-      return !!ref && geree !== undefined && (!cond.employes || aDesGens(geree, ctx.monde.cat)) && (!cond.expansee || (geree.niveau ?? 0) - (ctx.monde.entreprises[cleDuNoeud(ref)]?.dette?.niveauSuspendu ? 1 : 0) >= 2) && (!cond.sorte || geree.kind.id === cond.sorte.id);
+      return !!ref && geree !== undefined && (!cond.employes || aDesGens(geree, ctx.monde.cat)) && (!cond.niveau || (ctx.monde.niveauxEffectifs?.[cleDuNoeud(ref)] ?? 0) >= cond.niveau) && (!cond.developpee || (geree.niveau ?? 0) - (e?.dette?.niveauSuspendu ? 1 : 0) >= 2)
+        && (!cond.investi || heros.some((id) => (e?.investi[id] ?? 0) >= cond.investi!)) && (!cond.gagnant || (e?.dernieresPrises ?? []).some((x) => x.source === cond.gagnant && heros.includes(x.heroId))) && (!cond.marque || compteDeLaMarque(marquesActives(geree), cond.marque.id) >= (cond.marque.min ?? 1)) && (!cond.sorte || geree.kind.id === cond.sorte.id);
     }
     case 'intrigue': return !!ctx.monde && intrigueRepond(ctx.monde.intrigues, cond, { maintenant: ctx.gameTime, contexte: ctx.monde.enInterlude ? 'interlude' : 'jeu' }, ctx.monde.cat);
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
@@ -614,6 +616,11 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'jungle': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && (ctx.monde!.jungle[lieu.id] ?? 0) > 0;
+    }
+    case 'terreTenue': { // Hors de tout monde, l'Empire. ADE3 17 l.51
+      if (!ctx.monde) return true;
+      const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
+      return !!lieu && ctx.monde.terreTenue(lieu.id);
     }
     case 'presenceDuGuet': return presenceDuGuet(lieuDeLaCondition(cond.lieu, ctx.monde)) !== undefined;
     case 'lotsIllicites': {

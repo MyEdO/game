@@ -1080,6 +1080,9 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'gensAbsents': return t('marque.absents', { sorte: libelle(), marque: detail.marque, n: detail.n });
     case 'rival': return t(`entreprise.rival.${detail.etat}`, { sorte: libelle(), lieu: detail.lieu, niveau: detail.niveau });
     case 'gensDuRival': return t(`entreprise.rival.${detail.geste}`, { sorte: libelle(), marque: detail.marque, n: detail.n });
+    case 'consacre': return t(`entreprise.consacre.${detail.quoi}`, { entreprise: libelle(), a: detail.a });
+    case 'bienDEntreprise': return t(`entreprise.bien.${detail.fait}`, { entreprise: libelle(), bien: detail.bien }) + (detail.par ? t('entreprise.bien.par', { par: detail.par }) : '.');
+    case 'biensPerdus': return t('entreprise.biensPerdus', { entreprise: libelle(), n: detail.n });
     case 'gensPromus': return t('marque.promus', { sorte: libelle(), marque: detail.marque, n: detail.n });
     case 'marqueLevee': return t(detail.reste === undefined ? 'marque.levee' : 'marque.reduite', { sorte: libelle(), marque: detail.marque, perdus: detail.perdus ?? '', reste: detail.reste ?? '' });
     case 'exploitationReglee': return t('exploitation.reglee', { sorte: libelle(), gains: formatMoney(fromBrass(detail.gains)), charges: formatMoney(fromBrass(detail.charges)) })

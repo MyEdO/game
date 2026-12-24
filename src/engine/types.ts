@@ -1277,6 +1277,8 @@ export interface GriefDeLObjet {
 /** Instance d'objet portée par un personnage (dérivée d'un trapping à stats). */
 export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   uid: string;
+  /** L'Entreprise dont cet objet est le bien. ADE3 06 l.42 */
+  bien?: import('./possession').BienDEntreprise;
   // ── ÉTAT DE CHARGE de CET objet-arme : chaque arme à distance possédée gère son propre
   // rechargement et sa propre munition (arbitrage utilisateur 2026-08-16 : « si j ai 2 armes à distance
   // elles gèrent chacune leur propre rechargement et munition ») —
