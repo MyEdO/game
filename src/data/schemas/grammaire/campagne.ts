@@ -166,7 +166,7 @@ export const ambitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.stri
 });
 
 /** Une Ambition toute faite d'une sorte (`sortesDAmbition.json`, `exemples`) : celle d'un paquet, sans sa sorte.
- *  HEPG 17 l.23-36 ; HEPG 18 l.17-32 */
+ *  HEPG 17 l.23-36 ; HEPG 18 l.19-28 */
 export const exempleDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject(champsDAmbition), metaDAmbition), 'narratif.ambitions[].desc'), {
   raison: 'l’Ambition toute faite d’une sorte, que seul leur catalogue compose', ticket: 7492,
 });
