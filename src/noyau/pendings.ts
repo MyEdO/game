@@ -2349,6 +2349,9 @@ export interface CascadeStepMeta {
   /** Contexte de Piège-lame GAGNÉ (la branche success porte `breakBlade`) — désarme/brise la lame de
    *  l'attaquant ciblé. Reconstruit l'`exec` impur de l'applier. Absent ⇒ branche purement data. */
   piegeALame?: BladeTrapFreeze;
+  /** Le Domaine et le risque, en %, du dé de `surmenage` (`risquerLeSurmenage`). HEPG 39 l.13 */
+  domaineDuSurmenage?: string;
+  chanceDeSurmenage?: number;
   /** L'intimidation que le Test de l'opposant attend (applier `defenseDIntimidation`). LDB 09 l.273 ; CRB 037 l.33 */
   intimidation?: import('./combatManeuvers').IntimidationEngagee;
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +

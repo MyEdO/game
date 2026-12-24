@@ -568,8 +568,12 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       return `${t(neg ? 'codex.c.skill.non' : 'codex.c.skill', { sujet, nom: refLabel('skills', { id: c.id, spec: c.spec }, undefined, cat) })}${c.advances ? ` (≥${c.advances})` : ''}`;
     }
     case 'talent': return t(neg ? 'codex.c.talent.non' : 'codex.c.talent', { sujet: sujetDuGroupe(c.who), nom: refLabel('talents', { id: c.id, spec: c.spec }, undefined, cat) });
-    case 'sorts': return t(neg ? 'codex.c.sorts.non' : 'codex.c.sorts', { sujet: sujetDuGroupe(c.who), min: c.min, sorts: c.sorts.map((id) => refLabel('spells', { id }, undefined, cat)).join(', ') });
-    case 'career': return t(neg ? 'codex.c.career.non' : 'codex.c.career', { sujet: sujetDuGroupe(c.who), nom: refLabel('careers', { id: c.id }, undefined, cat) });
+    case 'sorts':
+      if (c.domaine) return t(neg ? 'codex.c.sorts.domaine.non' : 'codex.c.sorts.domaine', { sujet: sujetDuGroupe(c.who), min: c.min, domaine: refLabel('domains', c.domaine, undefined, cat) });
+      return t(neg ? 'codex.c.sorts.non' : 'codex.c.sorts', { sujet: sujetDuGroupe(c.who), min: c.min, sorts: (c.sorts ?? []).map((id) => refLabel('spells', { id }, undefined, cat)).join(', ') });
+    case 'career':
+      if (c.acheve !== undefined) return t(neg ? 'codex.c.career.acheve.non' : 'codex.c.career.acheve', { sujet: sujetDuGroupe(c.who), niveau: c.acheve, nom: refLabel('careers', { id: c.id }, undefined, cat) });
+      return t(neg ? 'codex.c.career.non' : 'codex.c.career', { sujet: sujetDuGroupe(c.who), nom: refLabel('careers', { id: c.id }, undefined, cat) });
     case 'species': return t(neg ? 'codex.c.species.non' : 'codex.c.species', { sujet: sujetDuGroupe(c.who), nom: refLabel('especes', { id: c.id }, undefined, cat) });
     case 'race': return t(neg ? 'codex.c.race.non' : 'codex.c.race', { sujet: sujetDuGroupe(c.who), nom: refLabel('races', { id: c.id }, undefined, cat) });
     case 'motivation': return t(neg ? 'codex.c.motivation.non' : 'codex.c.motivation', { sujet: sujetDuGroupe(c.who), nom: refLabel('motivations', { id: c.id }, undefined, cat) });

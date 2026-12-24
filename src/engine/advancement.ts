@@ -31,7 +31,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { prixRemise } from './talentEffects';
 import type { RaisonDuRefus } from './journal';
 import { retenirLeSort } from './grimoire';
-import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
 import { prixDuTalentOuvert } from './talentEffects';
@@ -82,14 +82,26 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: Raison
 /** SEUL chiffrage public de la PROCHAINE Augmentation de `cible` pour `hero`, sur la table de son modèle. Hors carrière,
  *  le coût est multiplié par le coefficient du modèle ; `discount` : remise de Talent en carrière (LDB 10). Au-delà
  *  d'une table fermée, d'une Caractéristique inexistante (`caracteristiqueInexistante`) ou d'une Compétence interdite à
- *  l'espèce (`interditALEspece`), l'Augmentation est refusée.
- *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 */
+ *  l'espèce (`interditALEspece`), ou au plafond de la Focalisation qui réunit des Vents (`plafondDeFocalisation`), l'Augmentation est refusée.
+ *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 ; HEPG 38 l.9 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
   if (cible.kind === 'competence' && interditALEspece(hero, 'skill', cible.competence, cat)) return { ok: false, raison: { motif: 'interditALEspece' } };
+  if (cible.kind === 'competence') {
+    const plafond = plafondDeFocalisation(hero, cible.competence, cat);
+    if (plafond && augmentationsAchetees(hero, cible) + modeleDe(hero).pas > plafond.augmentations) return { ok: false, raison: { motif: 'plafondDeFocalisation', ...plafond } };
+  }
   const base = prixDeLAugmentation(hero, cible.kind, augmentationsAchetees(hero, cible), cat);
   if (base === undefined) return { ok: false, raison: { motif: 'tableEpuisee' } };
   return { ok: true, cout: inCareer ? Math.max(1, base - discount) : base * modeleDe(hero).horsCarriere.coefficient };
+}
+
+/** La plus faible des Focalisations que réunit le Domaine de `competence` (`domains.plafondDeFocalisation`), qui en borne les
+ *  Augmentations chez `hero` ; `undefined` hors d'une telle Focalisation. HEPG 38 l.9 */
+function plafondDeFocalisation(hero: Combatant, competence: RefDesignee, cat: Catalogue): { domaine: { id: string }; augmentations: number } | undefined {
+  const vents = refCouvre({ id: 'focalisation', spec: competence.spec }, competence) ? entreeDe('domains', competence.spec, cat)?.plafondDeFocalisation : undefined;
+  return vents?.map((id) => ({ domaine: { id }, augmentations: augmentationsAchetees(hero, { kind: 'competence', competence: { id: 'focalisation', spec: id } }) }))
+    .reduce((faible, v) => (v.augmentations < faible.augmentations ? v : faible));
 }
 
 /** Le prix en carrière de l'Augmentation de rang `rang` (0 : la première) d'une Caractéristique ou d'une Compétence, sur la
@@ -306,8 +318,12 @@ export function prolongementManquant(hero: Combatant, careerId: string, cat: Cat
   const premier = premierNiveau(careerId, cat)?.level;
   if (!prolonge || premier === undefined) return undefined;
   const niveau = premier - 1;
-  const atteint = carrieresAtteintes(hero)[prolonge] ?? 0;
-  return atteint >= niveau && niveauAcheve(hero, prolonge, niveau, cat) ? undefined : { carriere: { id: prolonge }, niveau };
+  return rangAcheve(hero, prolonge, niveau, cat) ? undefined : { carriere: { id: prolonge }, niveau };
+}
+
+/** `hero` a-t-il atteint et achevé (`niveauAcheve`) le rang `rang` de la carrière `careerId` ? #7492 ; HEPG 35 l.41 */
+export function rangAcheve(hero: Combatant, careerId: string, rang: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return (carrieresAtteintes(hero)[careerId] ?? 0) >= rang && niveauAcheve(hero, careerId, rang, cat);
 }
 
 /** Coût en PX d'un changement de Carrière de `hero`, niveau courant validé ou non (`completed`), vers une carrière de

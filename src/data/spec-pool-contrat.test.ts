@@ -14,7 +14,8 @@ import { schema as activitiesSchema } from './schemas/defs/activities';
 import { schema as talentsSchema } from './schemas/defs/talents';
 import { versDisque } from './schemas/grammaire/prose';
 import { refOuSpec } from './schemas/grammaire/ref';
-import { estSpecialisable, specAuCatalogue } from './schemas/catalogue/ids';
+import { SOURCES_DE_SPECS } from './schemas/grammaire/sourcesDeSpecs';
+import { estSpecialisable, idsDeLEspaceSous, specAuCatalogue } from './schemas/catalogue/ids';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { nommerNoeud } from './schemas/grammaire/meta';
 import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/references';
@@ -58,6 +59,12 @@ const EST_COMPETENCE = new Set<string>(skills.map((s) => s.id));
 const auCatalogue = (def: (typeof DEFS)[number], spec: string): boolean =>
   specAuCatalogue((skills as readonly object[]).includes(def) ? 'skill' : 'talent', def.id, spec, catalogueDuProcessus());
 
+/** La spéc que la source de `def` tient hors du choix (`sauf`) : une porte joueur ne la donne que nommée. HEPG 38 l.11 */
+const demandeeParSonSeulNom = (def: (typeof DEFS)[number], spec: string): boolean => {
+  const source = def.specsSource && SOURCES_DE_SPECS[def.specsSource];
+  return !!source && 'sauf' in source && !!idsDeLEspaceSous(source.sauf, catalogueDuProcessus())?.has(spec);
+};
+
 /** Toutes les refs `(defId, spec)` d'une porte joueur. La clé de def se lit d'ABORD sur les champs
  *  QUALIFIÉS (`skillId`/`talentId`/`skill`), PUIS sur l'`id` du nœud lui-même : depuis la référence
  *  emboîtée du lot 3b (L2 #1548), une réf de Compétence s'écrit `skill: { id, spec }` — la spéc est
@@ -93,7 +100,7 @@ describe('#1342 L3 — contrat `pool` des spécialisations', () => {
       const cle = `${where}|${defId}|${spec}`;
       if (!auCatalogue(def, spec)) {
         fautes.push(`${cle} : absente du catalogue`);
-      } else if (!specPoolOf(def).includes(spec)) {
+      } else if (!specPoolOf(def).includes(spec) && !demandeeParSonSeulNom(def, spec)) {
         fautes.push(`${cle} : hors pool (l'écran ne peut pas l'offrir)`);
       }
     }

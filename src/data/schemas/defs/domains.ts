@@ -13,6 +13,7 @@ import {
 import { document } from '../grammaire/document';
 import { effetDeclencheHorsSourcesSchema, executeesDe, flowTestSchema } from '../grammaire/mecanique';
 import { idDe, ref, refOuSpec, refs } from '../grammaire/ref';
+import { surmenageSchema, ventsAffaiblisSchema } from '../grammaire/sort';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
 /** Clé de rôle d'une table déclarée par un Domaine (`tables`), visée par `domainTable` d'une rangée de miscast. VDM 02 l.238. */
@@ -68,6 +69,14 @@ const doc = document(
     wind: z.string().optional(),
     /** LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 02 l.1015 */
     focalisation: refs('domain', { min: 1 }).optional(),
+    /** HEPG 38 l.9 */
+    plafondDeFocalisation: refs('domain', { min: 1 }).optional(),
+    /** HEPG 38 l.7 */
+    ventsAffaiblis: ventsAffaiblisSchema.optional(),
+    /** HEPG 39 l.7 */
+    sansComposant: z.literal(true).optional(),
+    /** HEPG 39 l.11-15 ; HEPG 41 l.21 */
+    surmenage: surmenageSchema.optional(),
     /** LDB 46 l.150-152 ; HEPG 41 l.11 */
     armureIgnoree: z.array(matiereDArmureSchema).min(1).optional(),
     /** #3771 */
@@ -171,6 +180,10 @@ const doc = document(
   {
     wind: { label: 'Vent de magie', hint: 'Couleur associée (Aqshy, Ghyran…), extraite du texte' },
     focalisation: { label: 'Focalisations', hint: 'Les Spécialisations de Focalisation qui canalisent le Domaine, l’une d’elles suffit ; vide : la sienne' },
+    plafondDeFocalisation: { label: 'Vents réunis', hint: 'La Focalisation du Domaine n’y dépasse jamais les Améliorations de la plus faible de celles-ci, et les remplace pour qui n’a qu’elle' },
+    ventsAffaiblis: { label: 'Vents réunis affaiblis', hint: 'DR retirés à la Focalisation du Domaine selon le nombre de ses Vents réunis en malus, ajoutés selon celui des Vents en bonus' },
+    sansComposant: { label: 'Sans composant', hint: 'Aucun composant ne protège l’incantation des Sorts du Domaine' },
+    surmenage: { label: 'Surmenage magique', hint: 'Ce qu’une Surincantation excessive fait risquer au lanceur' },
     armureIgnoree: { label: 'Matières d’armure sans malus', hint: 'Les matières d’armure qui ne pénalisent pas l’Incantation et la Focalisation des Sorts du Domaine' },
     couleur: { label: 'Teinte des effets', hint: 'Teinte `#rrggbb` des effets visuels d’un Sort du Domaine, à la place de celle de son rendu' },
     rendu: { label: 'Rendu des Sorts', hint: 'Rendu visuel et sonore d’un Sort du Domaine (`rendus.json`), à défaut celui des Sorts des Vents' },
@@ -205,8 +218,8 @@ const doc = document(
     codex: { keys: ['domains'] },
     edit: { dataset: 'domains' },
   },
-  // `wind`, `arcane` : pools des sources `winds`/`arcaneDomains` (`grammaire/sourcesDeSpecs.ts`).
-  { espace: { marqueurs: ['wind', 'arcane'] }, variantes: VARIANT_RESOLVED_FIELDS, nullables: ['castBonus', 'environmentBonus'] },
+  // `wind`, `arcane`, `plafondDeFocalisation` : pools des sources `winds`/`arcaneDomains` (`grammaire/sourcesDeSpecs.ts`).
+  { espace: { marqueurs: ['wind', 'arcane', 'plafondDeFocalisation'] }, variantes: VARIANT_RESOLVED_FIELDS, nullables: ['castBonus', 'environmentBonus'] },
 );
 
 export const schema = doc.schema;

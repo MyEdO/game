@@ -30,6 +30,7 @@ import {
   champsDuTestVise,
 } from '../grammaire/mecanique';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
+import { champsDAccesDuPorteur, META_DE_L_ACCES, refuserLAccesMuet } from '../grammaire/acces';
 import { passifsDUneSpecSchema } from '../grammaire/passifsDUneSpec';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { ref, refs } from '../grammaire/ref';
@@ -142,11 +143,14 @@ const doc = document(
     surincantation: surincantationDuDomaineSchema.optional(),
     // Contenu de RÉFÉRENCE (PNJ/campagne, RAW cité par entrée) : hors graphe d'obtenabilité (#326).
     codexOnly: z.literal(true).optional(),
+    /** HEPG 38 l.15, l.21 */
+    ...champsDAccesDuPorteur,
     /** Exigé, nullable, d'un talent à `effects` (`affinerEntree`). */
     rendu: ref('rendu').nullable().optional(),
     ...champsDeMarqueFacultative,
   },
   {
+    ...META_DE_L_ACCES,
     max: { label: 'Maximum', hint: 'Nombre maximum d’achats du Talent' },
     test: { label: 'Test associé', hint: 'Compétence/Caractéristique/spécialisation dont le Talent modifie le jet' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source propose ce Talent en Apprentissage.' },
@@ -187,6 +191,13 @@ const doc = document(
   {
     exiges: ['source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['specsOpen'] },
     affinerEntree: (entree) => entree.superRefine((v, ctx) => {
+      refuserLAccesMuet(v, ctx, 'un Talent');
+      type ALanceur = { combat?: { castingKind?: string; prixDesSorts?: unknown } };
+      for (const { combat } of [v as ALanceur, ...((v as { variants?: ALanceur[] }).variants ?? [])]) {
+        if ((combat?.castingKind === 'mineure' || combat?.castingKind === 'arcane') && !combat.prixDesSorts) {
+          ctx.addIssue({ code: 'custom', path: ['combat', 'prixDesSorts'], message: 'Un Talent de Magie mineure ou des Arcanes donne le prix de ses Sorts (LDB 10 l.680-686, l.714).' });
+        }
+      }
       exigerLeRenduDuGeste(v as EntreeAGeste, ctx);
       type AEffets = { effects?: { trigger: string; flow: unknown }[] };
       for (const e of [v as AEffets, ...((v as { variants?: AEffets[] }).variants ?? [])].flatMap((x) => x.effects ?? [])) {

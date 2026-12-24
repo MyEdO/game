@@ -456,7 +456,7 @@ const V8C5: Site[] = [
   {
     site: 'careerSlots.ts — Domaine précédent pas assez maîtrisé (LDB 46 l.177)',
     avant: `Domaine précédent (${'Feu'}) pas assez maîtrisé : ${12}/20 Améliorations Focalisation, ${3}/8 Sorts`,
-    apres: humanizeRefus({ motif: 'prevDomain', domain: { id: 'feu' }, advances: 12, known: 3 }, catalogueDuBanc()),
+    apres: humanizeRefus({ motif: 'prevDomain', domain: { id: 'feu' }, advances: 12, known: 3, seuils: { augmentations: 20, sorts: 8 } }, catalogueDuBanc()),
   },
 ];
 

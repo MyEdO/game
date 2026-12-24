@@ -11,7 +11,7 @@ import { lecteurDe } from './references';
 import { lecturesDesIds, memeSpecialisation, type RefASpecialisation, type RefusDeSpec, type SousListe, type TypeEntite } from '../grammaire/ref';
 import type { SkillRef } from './refFormatLivre';
 import { lireCleDEspace } from '../grammaire/cle-d-espace';
-import { sourceAuCatalogue, SOURCES_DE_SPECS } from '../grammaire/sourcesDeSpecs';
+import { sourceAuCatalogue, SOURCES_DE_SPECS, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
 import type { SpecsSource } from '../grammaire/valeurs';
 
 /** Les lectures liées à `cat`. */
@@ -52,8 +52,9 @@ const sourceDeGroupes = (src: SpecsSource | undefined): boolean =>
 export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly specs?: readonly { readonly id: string; readonly pool?: boolean }[] }, cat: Catalogue): string[] {
   if (!def.specsSource) return (def.specs ?? []).filter((e) => e.pool !== false).map((e) => e.id);
   if (!sourceAuCatalogue(def.specsSource)) return [];
-  const source: { readonly univers: string; readonly pool?: string } = SOURCES_DE_SPECS[def.specsSource];
-  const pool = [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])];
+  const source: SourceDeCatalogue = SOURCES_DE_SPECS[def.specsSource];
+  const sauf = source.sauf === undefined ? undefined : idsDeLEspaceSous(source.sauf, cat);
+  const pool = [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])].filter((id) => !sauf?.has(id));
   if (def.specsSource === 'careers') return collectionDuCatalogue('careers', cat).flatMap((c) => (carriereOfferte(c, cat) ? [c.id] : []));
   return sourceDeGroupes(def.specsSource) ? pool.filter((id) => groupeLuSous(id, cat) === id) : pool;
 }

@@ -44,6 +44,10 @@ import { perteDeLaMainPrincipale } from '../engine/bras';
 import { penaliteDeMainSecondaire } from '../engine/combat';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { nomDe } from '../engine/nom';
+import { buildActorView } from '../engine/actorView';
+import { conditionsManquantes } from '../engine/flowCore';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { garanti } from '../lib/garanti';
 
 
 /** La règle optionnelle de progression `id` vaut-elle pour `hero` : active, et applicable à son modèle
@@ -66,13 +70,17 @@ function refusDeCompetenceHorsCarriere(hero: Combatant, competence: RefDesignee,
 }
 
 /** Refus d'acquérir le Talent (id, spec) propre au Talent : interdit à l'espèce (`interditALEspece`), Maxi atteint (LDB 10), puis Domaine
- *  arcanique refusé (`arcaneDomainGate`, LDB 46 l.177). Verdict UNIQUE d'`acheterLeTalent` et de la vue
+ *  arcanique refusé (`arcaneDomainGate`, LDB 46 l.177), après l'accès réservé du Talent (`when`), dont chaque Condition manquante est nommée (HEPG 35 l.37). Verdict UNIQUE d'`acheterLeTalent` et de la vue
  *  d'avancement ; le combat et les PX se refusent à part (`refusDepensePx`). */
 export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const quoi = { talent: { id: talentId, spec } };
   if (interditALEspece(hero, 'talent', quoi.talent, cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'interditALEspece' } };
   if (talentMaxReached(hero, talentId, spec, cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'talentMax' } };
-  if (spec == null || !entreeDe('talents', talentId, cat)?.grantsArcaneDomain) return null;
+  const { when, refus, grantsArcaneDomain } = entreeDe('talents', talentId, cat) ?? {};
+  const porteur = when && buildActorView(hero, cat);
+  const manque = when ? conditionsManquantes(when, { flags: {}, gameTime: 0, party: [hero], caster: porteur }, cat) : [];
+  if (manque.length) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'conditionsManquantes', texte: dataLabel(garanti(refus, talentId, 'refus du Talent').texte), manque } };
+  if (spec == null || !grantsArcaneDomain) return null;
   const gate = arcaneDomainGate(hero, spec, cat);
   return gate.ok ? null : { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: gate.reason };
 }

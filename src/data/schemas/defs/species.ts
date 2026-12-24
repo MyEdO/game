@@ -9,7 +9,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { estObjet } from '../../../lib/objet.mjs';
 import { document } from '../grammaire/document';
-import { charKeySchema } from '../grammaire/valeurs';
+import { charKeySchema, seuilsDesDomainesSchema } from '../grammaire/valeurs';
 import { traitInstanceSchema } from '../grammaire/reference';
 import { affinerAvecCatalogues, idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
@@ -77,6 +77,8 @@ const doc = document(
     traits: z.array(traitInstanceSchema).optional(),
     /** VDM 02 l.190 ; LDB 46 l.177 */
     arcaneDomainsBonusOf: charKeySchema.optional(),
+    /** LDB 46 l.177 */
+    seuilsDesDomaines: seuilsDesDomainesSchema.optional(),
     /** NADJ 14 l.5 ; ADE II 02 l.110 */
     gatedByRule: ref('regleOptionnelle').optional(),
   },
@@ -111,6 +113,7 @@ const doc = document(
     },
     traits: { label: 'Traits raciaux' },
     arcaneDomainsBonusOf: { label: 'Bonus de Domaines arcaniques', hint: 'Relève le plafond de Domaines tenus' },
+    seuilsDesDomaines: { label: 'Seuils d’un Domaine de plus', hint: 'Ce que le dernier Domaine tenu exige avant un autre, sauf ceux de la carrière suivie' },
     gatedByRule: {
       label: 'Règle optionnelle requise',
       hint: 'Règle optionnelle dont l’activation ouvre l’espèce au joueur',
