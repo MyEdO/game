@@ -81,8 +81,8 @@ export function voyageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cat = catalog
   const map = s.worldMap;
   const lieu = (id: IdDeLieu) => garanti(placeById(map, id), id, 'lieu du trajet');
   const meteo = activeDayWeather(s);
-  const temps = meteo && weatherCondition(meteo, cat);
   const voie = plan.vehicle?.voie ?? premiereVoie(plan.mode, cat) ?? voieSansVehicule(cat)?.id;
+  const temps = meteo && weatherCondition(meteo, cat);
   return {
     de: lieu(plan.fromPlaceId).label, vers: lieu(plan.toPlaceId).label,
     depart: plan.fromPlaceId, arrivee: plan.toPlaceId, route: plan.routeId, carte: planDepuis(s, map, lieu(plan.fromPlaceId), ECRAN_DE_LA_CARTE_DU_VOYAGE, cadreDe(map, { route: plan.routeId }), [plan.fromPlaceId, plan.toPlaceId]),

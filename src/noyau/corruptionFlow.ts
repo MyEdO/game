@@ -284,7 +284,7 @@ export function payerLePacte(get: Get, set: Set, hero: Combatant, faveur: Faveur
   const { catalogue: cat, forgerUnId } = get();
   const sortie = gainCorruption(get, set, hero, 1, faveur?.align);
   if (faveur) sortie.push(...applyOps(hero, [{ op: 'effetsDeclenches', effet: faveur.effet, effects: faveur.effects }], {
-    rng: battleRng(), catalogue: cat, idNeuf: forgerUnId, auteurId: hero.id, source: { kind: 'regle', id: faveur.regle }, now: get().gameTime,
+    catalogue: cat, idNeuf: forgerUnId, auteurId: hero.id, source: { kind: 'regle', id: faveur.regle }, now: get().gameTime,
   }));
   return sortie;
 }
@@ -301,12 +301,11 @@ function recevoirLaCorruption(get: Get, set: Set, hero: Combatant, n: number, al
   const cat = s.catalogue;
   const fait = faitDuGainDeCorruption(s, hero, n, cat);
   if (!fait) return sortie;
-  const rng = battleRng();
   const lines = sortie;
   sortie.push(entreeDeFait(hero, fait));
   if ('contre' in fait) return sortie;
   hero.corruption = fait.total;
-  sortie.push(...jouerLeGainDeCorruption(get, set, hero, rng));
+  sortie.push(...jouerLeGainDeCorruption(get, set, hero));
 
   // Seuil « Corrompu » (LDB 19 l.70) : à CHAQUE gain au-delà de BFM+BE (+ Âme pure), le Test de la fiche
   // `corrompu` ; succès = contenu « pour cette fois », échec = mutation.
@@ -329,7 +328,7 @@ function recevoirLaCorruption(get: Get, set: Set, hero: Combatant, n: number, al
   // REPLI AUTO-RÉSOLU — atteint SEULEMENT quand AUCUN siège humain ne tient le porteur (le `return`
   // ci-dessus a déjà emporté tous les autres) : l'automate ne tient aucune modale, ni de seuil, ni de
   // renoncement. Le Test est donc jeté ici et la mutation appliquée d'office.
-  lines.push(...rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, rng, (tst) => [
+  lines.push(...rollSansPilote(get, hero, { skill: test.skill }, testValue(hero, test, undefined, cat), test.difficulty, battleRng(), (tst) => [
     { sorte: 'jet', camp: campDuJet(nomDe(hero), sujet, tst), reussi: tst.success },
     ...(tst.success ? [] : applyMutation(get, set, hero, align)),
   ]));

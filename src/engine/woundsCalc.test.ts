@@ -6,7 +6,6 @@ import { itemFromTrappingById, recomputeLoadout } from './items';
 import { applyOps } from './ops';
 import { idsDeTest } from './idsDeTest.testkit';
 import { blesseDeTest } from './combattantDeTest.testkit';
-import { makeRNG } from './dice';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { immuniseALEtat } from './conditions';
 import { LOCALISATIONS_DE_COUP } from './localisations';
@@ -76,7 +75,7 @@ describe('Armure draconique (HEPG 09 l.80-85)', () => {
     return c;
   };
   const perdues = (c: Combatant, op: object): number => {
-    applyOps(c, [{ op: 'wounds', amount: 20, ...op }] as never, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'corps' });
+    applyOps(c, [{ op: 'wounds', amount: 20, ...op }] as never, { auteurId: null, idNeuf: idsDeTest, location: 'corps' });
     return 40 - c.wounds.current;
   };
   const SOUFFLE = { typeDeDegats: { id: 'feu' }, ignoreAP: true, ignoreTB: false };
@@ -91,7 +90,7 @@ describe('Armure draconique (HEPG 09 l.80-85)', () => {
   it('l’État En flammes d’un coup est écarté à la Localisation couverte, à elle seule', () => {
     const flammes = (location: 'corps' | 'tete') => {
       const c = porteur('plastron-draconique');
-      applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' } }] as never, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location });
+      applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' } }] as never, { auteurId: null, idNeuf: idsDeTest, location });
       return c.conditions.length;
     };
     expect(flammes('corps')).toBe(0);

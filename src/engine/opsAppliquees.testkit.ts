@@ -4,7 +4,7 @@
  * la pose. Partagée par le contrat du moteur (`fait-d-effet.test.ts`) et celui de la rédaction de l'hôte
  * (`src/hote/effet-nomme-a-l-ecran.hors-store.test.ts`).
  */
-import { applyOps, type GameOp, type OpsCtx } from './ops';
+import { type GameOp, type OpsCtx } from './ops';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
 import { deitySkills, priestCult } from './magic';
@@ -15,6 +15,7 @@ import type { TriggeredEffect } from './flowCore';
 import type { Combatant, ItemInstance } from './types';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { issueDeMarge } from './issueDeTest';
+import { opsAuxDes } from './opsAuxDes.testkit';
 
 /** Un fait `effet` attendu : son op appliquée, son sens, sa durée et l'arme qu'elle vise. */
 interface EffetAttendu { op: OpAppliquee; valeur?: -1; duree?: DureeDuFait; arme?: ObjetTenu }
@@ -37,9 +38,9 @@ export const porteurDeLaMatrice = (over: SurchargeDeCombattant = {}): Combatant 
 /** Joue le cas `cas` sur un porteur neuf : le porteur après la pose, et ce que l'application a rendu. */
 export function jouerLeCas(cas: CasDOpPosee): { porteur: Combatant; sortie: Applique } {
   const porteur = porteurDeLaMatrice(structuredClone(cas.porteur));
-  const sortie = applyOps(porteur, cas.ops, {
-    rng: desEnSuite([1], { boucle: true }), idNeuf: () => 'neuf', auteurId: null, label: 'Sort de test', source: SOURCE, now: 0, ...cas.ctx,
-  });
+  const sortie = opsAuxDes(porteur, cas.ops, {
+    idNeuf: () => 'neuf', auteurId: null, label: 'Sort de test', source: SOURCE, now: 0, ...cas.ctx,
+  }, desEnSuite([1], { boucle: true }));
   return { porteur, sortie };
 }
 

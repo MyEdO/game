@@ -11,7 +11,6 @@ import { lesDesA } from './battleRng.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { createHero } from '../engine/character';
 import { dayIndex, fromDate, MINUTES_PER_DAY } from '../engine/clock';
-import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
 import { sortieDeRencontre } from '../engine/persistence';
@@ -32,7 +31,7 @@ const heros = (speciesId: string, prie = true): Combatant => {
 const effet = (on: string, ...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
 const lire = (banc: Banc, id: string): Combatant => banc.getState().battle?.combatants.find((c) => c.id === id) ?? banc.getState().party.find((c) => c.id === id)!;
 const op = (banc: Banc, c: Combatant, ...ops: object[]) =>
-  applyOps(c, ops as GameOp[], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), catalogue: banc.getState().catalogue, now: banc.getState().gameTime });
+  applyOps(c, ops as GameOp[], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue, now: banc.getState().gameTime });
 
 const VEILLEE = 'veillee-de-fixture';
 const PACTE = 'pacte-de-fixture';

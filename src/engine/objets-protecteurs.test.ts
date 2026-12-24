@@ -9,7 +9,6 @@ import type { SpellData } from '../data';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { combatTestPenalty, poserLEtat, testStatePenalty } from './conditions';
-import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import { damageArmour, userLArmure, itemFromTrappingById, recomputeLoadout } from './items';
 import { evaluateMissile, type CastResult } from './magic';
@@ -80,7 +79,7 @@ describe('Blessures divisées contre une créature (ADE II 04 l.468)', () => {
   const parProjectile = (c: Combatant, auteur: Combatant): number => evaluateMissile(auteur, c, PROJECTILE, INCANTATION, undefined, 0, cat).woundsLost!;
   const parOp = (c: Combatant, auteur: Combatant): number => {
     const avant = c.wounds.current;
-    applyOps(c, [{ op: 'wounds', amount: 5 }], { auteurId: auteur.id, caster: auteur, idNeuf: idsDeTest, rng: makeRNG(1), catalogue: cat });
+    applyOps(c, [{ op: 'wounds', amount: 5 }], { auteurId: auteur.id, caster: auteur, idNeuf: idsDeTest, catalogue: cat });
     return avant - c.wounds.current;
   };
 

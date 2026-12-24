@@ -11,7 +11,6 @@ import { elanDe, poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { applyOps } from '../../engine/ops';
 import { traitsPortes } from '../../engine/talentEffects';
-import { makeRNG } from '../../engine/dice';
 import type { Combatant } from '../../engine/types';
 import { projeter } from '../../hote/projection';
 import { testScene } from '../../scenes/test-fixture';
@@ -74,7 +73,7 @@ function choisir(cle: 'oui' | 'non'): void {
   g().jetRegler('cascade', 'choix', cle, etape().id);
   g().jetValider('cascade');
 }
-const interdireLaChance = (c: Combatant) => applyOps(c, [{ op: 'chanceInterdite' }] as never, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'x' } as never);
+const interdireLaChance = (c: Combatant) => applyOps(c, [{ op: 'chanceInterdite' }] as never, { auteurId: null, idNeuf: idsDeTest, label: 'x' });
 const surSoi = () => (projeter(g(), 0, 0, { autres: 0, offres: 100, cibles: 0, gestes: 0, entites: 0 }).combat?.offres?.liste
   .find((o) => o.id === 'manoeuvre-sur-soi-gratuite')?.candidats ?? []).map((k) => [k.nom, k.refus ? 'fermée' : 'ouverte']);
 

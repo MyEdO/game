@@ -80,7 +80,7 @@ const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
  *  Hors d'action, seule la perte de Blessures de l'Hémorragique de l'Inconscient reste due. CRB 042 l.53-55 */
 function effetsDuPorteurEnFinDeRound(get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] {
   const { catalogue } = get();
-  const ctx = { rng: battleRng(), set, deferInteractiveTest: true };
+  const ctx = { set, deferInteractiveTest: true };
   delete c.perteDeFinDeRound; // CRB 042 l.13
   if (!isOutOfAction(c, catalogue)) return fireTriggers(get, c, 'onRoundEnd', ctx);
   if (c.dead || c.outOfRencontre || c.wounds.current <= 0 || !c.conditions.some((e) => e.id === COND.inconscient)
@@ -103,7 +103,7 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx
     const { battle, catalogue } = get();
     const c = inBattleId(battle, id);
     if (!c || isOutOfAction(c, catalogue)) continue;
-    emitCombatEvent('onRoundStart', { get, set, battle, audience: [c], sink, triggerCtx: { rng: battleRng() } });
+    emitCombatEvent('onRoundStart', { get, set, battle, audience: [c], sink });
     for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
   }
 }
@@ -118,7 +118,7 @@ function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue,
     const lignes: EntreeDuJournal[] = [];
     removeActiveEffects(c, (e) => e.source?.kind === 'trait' && e.source.id === id, lignes, catalogue);
     for (const { trait, ops } of tiree.effets ?? []) {
-      if (trait.id === id) lignes.push(...runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', ops } }, { idNeuf, rng: battleRng(), auteurId: c.id, catalogue, source: { kind: 'trait', id } }));
+      if (trait.id === id) lignes.push(...runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', ops } }, { idNeuf, auteurId: c.id, catalogue, source: { kind: 'trait', id } }));
     }
     return lignes.map((entree) => ({ entree, porteur: c }));
   }));
@@ -287,7 +287,7 @@ export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, pha
   const lignes = tickTraumaEscalation(c, catalogue, phase);
   for (const { flow, critiqueId, location } of prendreEpreuvesDuCumul(c)) {
     routeTriggeredTest(get, set, c, c, flow, {
-      idNeuf: forgerUnId, rng: battleRng(), auteurId: null,
+      idNeuf: forgerUnId, auteurId: null,
       ...(critiqueId ? { critiqueId, location, origineDuCoup: 'critique' } : {}),
     }, true);
   }
@@ -361,7 +361,7 @@ export const TABLES = {
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         for (const c of battle.combatants) {
-          const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, get().gameTime); // machinerie : ops récurrentes + décrément des durées
+          const fin = endOfRound(c, forgerUnId, resolveTrapping, catalogue, get().gameTime); // machinerie : ops récurrentes + décrément des durées
           [...fin.journal, ...jouerLesFinsDEffet(get, set, c, fin.echus)].forEach((e) => sink(e, c));
           effetsDuPorteurEnFinDeRound(get, set, c).forEach((e) => sink(e, c));
           for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
@@ -380,7 +380,7 @@ export const TABLES = {
         if (regle('vents-tourbillonnants', catalogue) !== 'round') return;
         for (const { entree, porteur, issue } of tirerLesVents(battle, catalogue, forgerUnId)) {
           sink(entree, porteur);
-          if (issue) for (const e of jouerLIssueDuTest(get, porteur, { ...issue, rng: battleRng(), set })) sink(e, porteur);
+          if (issue) for (const e of jouerLIssueDuTest(get, porteur, { ...issue, set })) sink(e, porteur);
         }
       },
     },

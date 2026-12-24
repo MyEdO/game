@@ -16,8 +16,6 @@
  *     porte, seuls les occupants de la cale le sont ;
  *  4. le REPLI sans exposé (MDG 13 l.584 « le coup touche la Coque » ; MSRC 07 l.70) est AUTHORÉ par le jeu de
  *     tables ; `noyau/naval-critical.test.ts` le joue.
- *
- * Le RNG est SEEDÉ (`makeRNG`) : ces contrats ne dépendent d'aucune horloge.
  */
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -28,7 +26,6 @@ import {
   stationOuverte,
 } from './shipCritical';
 import { critiquesDeNavireDe } from './journal.testkit';
-import { makeRNG } from './dice';
 import { critiqueLu } from './shipCritical.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -135,9 +132,9 @@ describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (
   it('7. une station visée que la coque n’a pas (MSRC 07 l.94) est portée par l’entrée du Critique', () => {
     const tire = rangee('navire-fluvial', 'superstructure', null);
     const enCale = () => [marin('soutier', { station: 'cale' })];
-    const sansCale = appliquerCritiqueDeNavire(coque('barque-fluviale'), enCale(), tire, makeRNG(1), idsDeTest, null);
+    const sansCale = appliquerCritiqueDeNavire(coque('barque-fluviale'), enCale(), tire, idsDeTest, null);
     expect(critiquesDeNavireDe(sansCale.lines)[0]).toEqual({ ...tire.critique, ...(tire.shrapnel ? { eclats: tire.shrapnel } : {}), stationsFermees: ['cale'] });
-    const avecCale = appliquerCritiqueDeNavire(coque('barge-fluviale'), enCale(), tire, makeRNG(1), idsDeTest, null);
+    const avecCale = appliquerCritiqueDeNavire(coque('barge-fluviale'), enCale(), tire, idsDeTest, null);
     expect(critiquesDeNavireDe(avecCale.lines)[0], 'la barge a sa cale : rien n’est fermé').toEqual({ ...tire.critique, ...(tire.shrapnel ? { eclats: tire.shrapnel } : {}) });
   });
 });

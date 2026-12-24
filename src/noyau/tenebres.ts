@@ -8,7 +8,6 @@ import type { Combatant } from '../engine/types';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { battleRng } from './battleRng';
 import { routeTriggeredTest } from './combat/triggeredTest';
 import { drainPendingLog } from './combatEffects';
 import { journaliser } from './combatLog';
@@ -31,7 +30,7 @@ export function courirDansLeNoir(get: Get, set: Set, coureur: Combatant): boolea
   const regle = regleDesTenebres(s);
   if (!regle || !coureur.pos || coureur.mountId || eclairagePourLePorteur(s, coureur, coureur.pos, coureur.pos, s.catalogue) !== 'noir') return false;
   routeTriggeredTest(get, set, coureur, coureur, structuredClone(regle.tenebres.course), {
-    idNeuf: s.forgerUnId, rng: battleRng(), auteurId: null, label: dataLabel(regle.label), source: { kind: 'regle', id: regle.id },
+    idNeuf: s.forgerUnId, auteurId: null, label: dataLabel(regle.label), source: { kind: 'regle', id: regle.id },
   });
   journaliser(get, set, [], 'information', { extra: drainPendingLog(get, set) });
   return true;

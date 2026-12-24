@@ -66,7 +66,6 @@ import {
 } from './combatEffects';
 import { ouvrirLesContagions } from './combatFlow';
 import { touchActors } from './combatOrParty';
-import { battleRng } from './battleRng';
 import { estUnVerre, fireBoisson } from './triggeredEffects';
 import type { Get, Set as SetFn } from './flowTypes';
 import { actorIn } from './monde/combatants';
@@ -85,7 +84,6 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
       const lines = applyLeafOps(get, set, hero, node.effet, { idNeuf: get().forgerUnId,
-        rng: battleRng(),
         auteurId: null, ...duTest,
       });
       hero = apresLesOpsDuMonde(get, hero, node.effet.ops);
@@ -181,7 +179,7 @@ export function runConsumable(
   const flow = test ? (soin.reussi ? test.reussite : test.echec) : usage;
   if (!flow) return;
   // DPG 21 l.127
-  if (estUnVerre(spellEffectOps(flow))) for (const l of fireBoisson(get, hero, battleRng())) get().ecrireAuJournal(l);
+  if (estUnVerre(spellEffectOps(flow))) for (const l of fireBoisson(get, hero)) get().ecrireAuJournal(l);
   const vu = usageDeLObjet(item, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue, vise);
   const compte = usageCompteDe(get(), item, vise);
   const duree = compte && usagePermanent(hero, compte.cle, compte.fiche) ? undefined : dureeDeLUsage(vu?.usage ?? item);

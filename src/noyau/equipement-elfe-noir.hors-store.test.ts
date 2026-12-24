@@ -4,7 +4,6 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dayIndex, minutesParSemaine } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hydratePoste, itemFromTrappingById, recomputeLoadout, weaponFromItem, weaponWithAmmo } from '../engine/items';
@@ -57,11 +56,11 @@ const touche = (effets: readonly TriggeredEffect[], profil: Partial<Combatant['c
   cible.pos = { x: 9, y: 1 };
   Object.assign(cible.characteristics, profil);
   cible.wounds = blessuresDeBase(60, 60, cible);
-  applyTriggeredEffects(banc.getState, tireur, [...effets], 'onHit', { set: banc.setState, victim: cible, woundsDealt: 3, rng: makeRNG(3) });
+  applyTriggeredEffects(banc.getState, tireur, [...effets], 'onHit', { set: banc.setState, victim: cible, woundsDealt: 3 });
   draineCascade(banc.getState);
   const vif = () => banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
   const declencher = (trigger: 'onRoundStart' | 'onRoundEnd'): void => {
-    for (const e of vif().activeEffects ?? []) if (e.effects) applyTriggeredEffects(banc.getState, vif(), e.effects.filter((x) => x.trigger === trigger), trigger, { set: banc.setState, rng: makeRNG(3) });
+    for (const e of vif().activeEffects ?? []) if (e.effects) applyTriggeredEffects(banc.getState, vif(), e.effects.filter((x) => x.trigger === trigger), trigger, { set: banc.setState });
     draineCascade(banc.getState);
   };
   return { vif, declencher };

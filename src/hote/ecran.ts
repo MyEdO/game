@@ -71,6 +71,7 @@ import {
   MINUTES_PER_DAY,
   avecLeMontant,
   formatMoney,
+  scoreDuMoral,
   semainesDuConseil,
   catalogueDu,
   entreeDe,
@@ -1411,8 +1412,9 @@ function scene(heure: Projection['temps'], couches: IdDeCouche[], temps: Temps):
 function paysageDuVoyage(v: Voyage, moment: DayPhaseId, cat: Catalogue): IdDeCouche[] {
   const t = TEINTE_DU_MOMENT[moment];
   const voie = voieDe(v.voie, cat);
-  if (v.relief) return [v.relief, ...couchesDeLEquipage(equipage(v, voie), true), ...fermeture(v.meteo)];
-  return [`ciel-${t}`, ...couchesDesPlans(voie.decor.relief, t), ...couchesDeLEquipage(equipage(v, voie), t === 'soir' || t === 'nuit'), ...avantDuPaysage(voie, t, v.meteo)];
+  const e = equipage(v, voie);
+  if (v.relief) return [v.relief, ...couchesDeLEquipage(e, true), ...fermeture(v.meteo)];
+  return [`ciel-${t}`, ...couchesDesPlans(voie.decor.relief, t), ...couchesDeLEquipage(e, t === 'soir' || t === 'nuit'), ...avantDuPaysage(voie, t, v.meteo)];
 }
 
 /** Le paysage d'une halte : la nuit sur son relief, le toit de la nuit (le feu du campement, les fenêtres d'un logis,
@@ -1465,7 +1467,7 @@ function carteDuVoyage(v: Voyage): Plan {
 
 /** Les décisions du bord se présentent aussi à quai, après clôture du trajet. Seule
  *  la fenêtre qui tient la main reçoit ses éléments, sans anticiper la suivante. */
-function incidentDeNavigation(etat: Jeu, cle: string): Element[] {
+function incidentDeNavigation(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string): Element[] {
   if (cle === 'relacheATerre' && etat.pendingShoreLeave) {
     return [ligne('relache/port', etat.pendingShoreLeave.to.label)];
   }
@@ -1475,10 +1477,10 @@ function incidentDeNavigation(etat: Jeu, cle: string): Element[] {
       const n = semainesDuConseil(etat);
       return [puce('conseil/solde', t('crew.soldeDue', { n, s: n > 1 ? 's' : '' }), formatMoney(fromBrass(n * conseil.wageBrass)))];
     }
-    const { delta, before, after } = conseil;
+    const { before } = conseil;
+    const after = scoreDuMoral(etat.vessel?.jauges, catalogueDu(etat));
     return [
-      ...(delta !== undefined && before !== undefined && after !== undefined
-        ? [ligne('conseil/moral', t('crew.moraleDelta', { delta: avecSigne(delta), before, after }))] : []),
+      ...(before === undefined ? [] : [ligne('conseil/moral', t('crew.moraleDelta', { delta: avecSigne(after - before), before, after }))]),
       ...(conseil.results ?? []).map((r, i) => ligne(`conseil/facteur/${i}`,
         [r.label, ...(r.issue ?? []).map((l) => redigerSansRattache(l))].filter(Boolean).join(t('ecran.separateur')), r.tone)),
     ];

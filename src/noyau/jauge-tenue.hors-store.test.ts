@@ -8,7 +8,6 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { conditionLockCtx } from '../engine/actorView';
 import { createHero } from '../engine/character';
 import { dayIndex, fromDate, MINUTES_PER_DAY } from '../engine/clock';
-import { desDuTest } from '../engine/dice.testkit';
 import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, charDRBonusOf, entreeSansObjet, opSansObjet, type GameOp } from '../engine/ops';
@@ -18,6 +17,7 @@ import { fenetreADessiner } from '../hote/gestes';
 import { redigerLEntree } from '../hote/journal';
 import { projeter } from '../hote/projection';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { humanizeOp } from './codex/humanize';
 import { categoryByKey } from './codex/registry';
 import { gainCorruption } from './corruptionFlow';
@@ -31,7 +31,11 @@ const REGLE = idDeFixture('regleOptionnelle', 'humeur-des-nains-du-banc');
 const PEUPLE = idDeFixture('groupe', 'peuple-du-banc');
 const pas = (sign: 1 | -1) => ({ sign, dice: { n: 0, sides: 10, plus: 1 } });
 const force = (bonus: number) => ({ op: 'charDRBonus', characteristic: 'force', bonus });
-const facteurs = [{ id: 'ombre', label: 'Un acte d’ombre', effect: pas(-1), source }, { id: 'lumiere', label: 'Un acte de lumière', effect: pas(1), source }];
+const tire = (sign: 1 | -1) => ({ sign, dice: { n: 1, sides: 10, plus: 0 } });
+const facteurs = [
+  { id: 'ombre', label: 'Un acte d’ombre', effect: pas(-1), source }, { id: 'lumiere', label: 'Un acte de lumière', effect: pas(1), source },
+  { id: 'chance', label: 'Un coup de chance', effect: tire(1), source }, { id: 'revers', label: 'Un revers', effect: tire(-1), source },
+];
 const parAge = [{ min: null, max: 50, passive: [force(-1)] }, { min: 51, max: 90, passive: [force(-2)] }, { min: 91, max: null, passive: [force(-3)] }];
 const palier = (id: string, n: number, reste: object = {}) => ({ id, label: id, desc: id, min: n, max: n, source, ...reste });
 const paliers = [palier('Sombre', -1, { parAge }), palier('Égal', 0), palier('Clair', 1)];
@@ -54,7 +58,7 @@ const nain = (): Combatant => banc.getState().party[0];
 const humain = (): Combatant => banc.getState().party[1];
 const cat = () => banc.getState().catalogue;
 const noter = (facteur: string): GameOp => ({ op: 'jauge', jauge: { id: HUMEUR }, facteur: { id: facteur } }) as never;
-const jouer = (c: Combatant, ...ops: GameOp[]) => applyOps(c, ops, { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, catalogue: cat() });
+const jouer = (c: Combatant, ...ops: GameOp[]) => applyOps(c, ops, { idNeuf: idsDeTest, auteurId: null, catalogue: cat() });
 const poser = (c: Combatant, score: number, notes?: string[]): void => { c.jauges = { [HUMEUR]: { score, depuis: banc.getState().gameTime, ...(notes ? { notes } : {}) } }; };
 const regler = (active: boolean): void => banc.recomposer(catalogueDuBanc({ [REGLE]: active }));
 const forceDe = (c: Combatant) => sommeDesModificateursDR(charDRBonusOf(c, 'force', cat()));
@@ -130,6 +134,19 @@ it('les facteurs notés se tirent au mois, ou à l’interlude, qui rouvre la p�
   expect(banc.getState().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'jauge')).toEqual([
     expect.objectContaining({ fait: expect.objectContaining({ cible: nain().id, valeur: 1, total: 0, facteur: { id: 'lumiere', nom: 'Un acte de lumière' }, bande: { id: 'Égal', nom: 'Égal' } }) }),
   ]);
+});
+
+it('les dés d’un recalcul tombent à la porte de l’interlude, et la somme des facteurs déplace le score une fois (MDG 14 l.143)', () => {
+  poser(nain(), 0, ['chance', 'ombre', 'revers']);
+  banc.setState({ journal: [] });
+  banc.actions.ouvrirLInterlude(1);
+  const des = () => banc.getState().pendingCascade!.participants.filter((e) => e.kind === 'echeance-de-jauge');
+  expect(des().map((e) => [e.actorId, e.meta?.facteurDeJauge])).toEqual([[nain().id, 'chance'], [nain().id, 'revers']]);
+  expect(nain().jauges![HUMEUR]).toEqual({ score: 0, depuis: banc.getState().gameTime });
+  const scores = [6, 5].map((face) => { avanceEtapeCascade(banc.getState, () => face); return nain().jauges![HUMEUR].score; });
+  expect(scores).toEqual([0, 0]);
+  const faits = banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'jauge' ? [[e.fait.facteur?.id, e.fait.valeur, e.fait.total, e.fait.bande?.id]] : []));
+  expect(faits).toEqual([['ombre', -1, -1, undefined], ['chance', 6, 1, undefined], ['revers', -5, 0, undefined]]);
 });
 
 it('la Corruption gagnée note le facteur chez qui tient la jauge, une fois et une ligne', () => {

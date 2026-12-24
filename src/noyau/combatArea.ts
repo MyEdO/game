@@ -35,7 +35,6 @@ import { exposedCrew } from '../engine/shipCritical';
 import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { faitsDeLArmeAdverse } from './triggeredEffects';
-import { RNG } from '../engine/dice';
 import type { Pt } from './monde/path';
 
 /** Contexte d'une touche à résoudre en aire — commun au tir individuel, à la bordée ET au pilonnage
@@ -102,7 +101,7 @@ export function areaTargets(scene: Scene | null, combatants: Combatant[], echell
 /** Applique les Dégâts `damage` à une cible SECONDAIRE, au nom de la qualité `qualite` qui la prend, et propage les États
  *  « infligés par l'arme » (chemin générique `onHit`). Renvoie les faits de la touche + ceux des effets déclenchés. */
 function hitSecondary(
-  get: Get, set: SetFn, hit: AreaHit, victim: Combatant, damage: number, qualite: string, rng: RNG,
+  get: Get, set: SetFn, hit: AreaHit, victim: Combatant, damage: number, qualite: string,
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
   const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, -paIgnoresParLaTouche(victim, hit.location, hit.weapon, hit.jet, cat), 0, hit.attacker, cat); // plancher 0 (navire/ricochet)
@@ -113,8 +112,8 @@ function hitSecondary(
   // Une arme à Dégâts « Spéciaux » (Canon à flammes nain, ADE II 8 l.243) applique donc son État à 0 Blessure ;
   // les effets qui EXIGENT une Blessure se gardent EUX-MÊMES (Condition Flow `woundsDealt > 0` : Venin/Empoisonnement).
   if (!isOutOfAction(victim, cat)) {
-    emitCombatEvent('onHit', { get, set, battle: get().battle, self: hit.attacker, sink: (entree) => lines.push(entree), triggerCtx: { victim, weapon: hit.weapon, jet: hit.jet, woundsDealt: wl, blessuresRecues: wl, margin: hit.margin, location: hit.location, attackType: hit.weapon.type, rng } });
-    emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: victim, audience: [victim], location: hit.location, sink: (entree) => lines.push(entree), triggerCtx: { victim: hit.attacker, woundsDealt: wl, margin: hit.margin, location: hit.location, ...faitsDeLArmeAdverse(hit.weapon, get().catalogue), rng } });
+    emitCombatEvent('onHit', { get, set, battle: get().battle, self: hit.attacker, sink: (entree) => lines.push(entree), triggerCtx: { victim, weapon: hit.weapon, jet: hit.jet, woundsDealt: wl, blessuresRecues: wl, margin: hit.margin, location: hit.location, attackType: hit.weapon.type} });
+    emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: victim, audience: [victim], location: hit.location, sink: (entree) => lines.push(entree), triggerCtx: { victim: hit.attacker, woundsDealt: wl, margin: hit.margin, location: hit.location, ...faitsDeLArmeAdverse(hit.weapon, get().catalogue)} });
   }
   return lines;
 }
@@ -125,7 +124,7 @@ function hitSecondary(
  * NE re-jette AUCUN jet de toucher (RAW : un nuage de projectiles / un souffle ne re-teste pas).
  */
 export function resolveWeaponArea(
-  get: Get, set: SetFn, hit: AreaHit, targetsFor: (qualite: ResolvedQuality) => AreaTargets, rng: RNG,
+  get: Get, set: SetFn, hit: AreaHit, targetsFor: (qualite: ResolvedQuality) => AreaTargets,
 ): { lines: EntreeDuJournal[] } {
   const lines: EntreeDuJournal[] = [];
   const { primaryTarget: target, weapon } = hit;
@@ -154,7 +153,7 @@ export function resolveWeaponArea(
       const voit = scene && depuis ? makeLosMemo(scene, battle ? smokeOf(battle) : [], cat).clear : undefined;
       const visibles = targetsFor(tz)(hit, cat).filter((c) => !voit || !scene || !depuis || cibleDegagee(scene, depuis, c, voit, cat));
       for (const sec of visibles.slice(0, indice))
-        lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id, rng));
+        lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id));
     }
   }
 
@@ -162,7 +161,7 @@ export function resolveWeaponArea(
   const expl = quals.find((r) => r.caps?.explosion);
   if (expl) {
     for (const victim of targetsFor(expl)(hit, cat).slice(0, hit.ciblesPayees))
-      lines.push(...hitSecondary(get, set, hit, victim, hit.damage, expl.id, rng));
+      lines.push(...hitSecondary(get, set, hit, victim, hit.damage, expl.id));
   }
 
   return { lines };

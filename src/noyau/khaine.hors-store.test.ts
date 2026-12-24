@@ -8,7 +8,6 @@ import { lieuEnVue } from './lieuEnVue';
 import { aLEffetDurable, auLieuDeCulte, CULTE, toutJouer, traitsEnvers } from './cultes.testkit';
 import { createHero } from '../engine/character';
 import { effectiveChar } from '../engine/characteristics';
-import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { sortieDeRencontre } from '../engine/persistence';
@@ -85,7 +84,7 @@ describe('Le rituel de Khaine', () => {
     enCombat(banc);
     toutJouer(banc, () => true);
     const entrer = (reste: object = {}) => {
-      applyOps(lui(banc), [{ op: 'beginPsych', type: { id: 'frenesie' }, ...reste }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), catalogue: banc.getState().catalogue });
+      applyOps(lui(banc), [{ op: 'beginPsych', type: { id: 'frenesie' }, ...reste }], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
       return toutJouer(banc, () => reussi).tests.map(([, skill]) => skill);
     };
     expect([entrer(), entrer({ lastTestRound: 1 })]).toEqual([['calme'], []]);
@@ -99,7 +98,7 @@ describe('Aeskhaine', () => {
     const lues = () => (['intelligence', 'force-mentale', 'sociabilite', 'force'] as const).map((k) => effectiveChar(h, k));
     const avant = lues();
     expect(isFrenzyCapable(h)).toBe(false);
-    applyOps(h, [{ op: 'grantTrait', trait: { id: 'aeskhaine' } }], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1) });
+    applyOps(h, [{ op: 'grantTrait', trait: { id: 'aeskhaine' } }], { auteurId: null, idNeuf: idsDeTest });
     expect(isFrenzyCapable(h)).toBe(true);
     expect(lues().map((v, i) => v - avant[i])).toEqual([-20, -20, -20, 0]);
   });

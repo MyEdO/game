@@ -28,7 +28,6 @@ import { applyCriticalToTarget, buildAiInput, checkBattleOver, constaterLesMises
 import { chooseEnemyAction } from '../monde/ai';
 import { runCombatHooks } from '../combatHooks';
 import { faitsDeLArmeAdverse, fireTriggers } from '../triggeredEffects';
-import { battleRng } from '../battleRng';
 import { tirerLesVents } from './roundHooks';
 
 let banc: Banc;
@@ -109,7 +108,7 @@ describe('l’aura de gel', () => {
     lesDesA(5, 99, () => finDuRound());
     const sans = expose(E[1]);
     expect(sans).toBeGreaterThan(0);
-    applyOps(reluDans(g, E[1]), [{ op: 'weatherWard' }], { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: g().catalogue });
+    applyOps(reluDans(g, E[1]), [{ op: 'weatherWard' }], { idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: g().catalogue });
     lesDesA(5, 99, () => finDuRound());
     expect(expose(E[1])).toBe(sans);
   });
@@ -137,7 +136,7 @@ describe('le sillage de feu', () => {
   it('enflamme qui le frappe de son corps, pas qui le frappe d’une arme', () => {
     devenir(H[0], 'phenix-de-flamme');
     const subir = (weapon: Combatant['weapons'][number]) => {
-      fireTriggers(banc.getState, H[0], 'onHitTaken', { ...faitsDeLArmeAdverse(weapon, g().catalogue), victim: E[0], weapon, set: banc.setState, rng: battleRng() });
+      fireTriggers(banc.getState, H[0], 'onHitTaken', { ...faitsDeLArmeAdverse(weapon, g().catalogue), victim: E[0], weapon, set: banc.setState });
       return pions(E[0], 'en-flammes');
     };
     expect(subir({ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], matiere: 'metal' })).toBe(0);
@@ -214,7 +213,7 @@ describe('la valeur de Test qu’une fiche imprime pour une attaque (TOS 15 l.57
     const valeur = (cle: string) => combatValue(H[0], 'melee', freeAttackWeapon(attaqueNaturelle(H[0].traits!, cle, g().catalogue)!), g().catalogue);
     H[0].characteristics['capacite-de-combat'] = 55;
     expect([valeur('morsure'), valeur('caudale'), combatValue(H[0], 'melee', undefined, g().catalogue)]).toEqual([45, 65, 55]);
-    applyOps(H[0], [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: -10 }], { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: g().catalogue, defaultDurationRounds: 3 });
+    applyOps(H[0], [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: -10 }], { idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: g().catalogue, defaultDurationRounds: 3 });
     expect([valeur('morsure'), valeur('caudale')]).toEqual([35, 55]);
     devenir(H[0], 'pegase-noir');
     expect(freeAttackWeapon(attaqueNaturelle(H[0].traits!, 'cornes', g().catalogue)!).valeurDeTest).toBe(35);

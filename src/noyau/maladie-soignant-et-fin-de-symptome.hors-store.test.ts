@@ -195,7 +195,7 @@ describe('survivant : un Test de Contraction par jour (CRB 039 l.29)', () => {
     banc.setState({ gameTime: minuit + 10 * 60 });
     vif(banc, 's').maladiesSurvecues = ['peste-du-banc'];
     const exposer = () => {
-      applyOps(vif(banc, 's'), [{ op: 'exposeDisease', disease: { id: 'peste-du-banc' } }, { op: 'exposeDisease', disease: { id: 'peste-du-banc' } }], { catalogue: banc.getState().catalogue, auteurId: null, rng: desDuTest, idNeuf: banc.getState().forgerUnId });
+      applyOps(vif(banc, 's'), [{ op: 'exposeDisease', disease: { id: 'peste-du-banc' } }, { op: 'exposeDisease', disease: { id: 'peste-du-banc' } }], { catalogue: banc.getState().catalogue, auteurId: null, idNeuf: banc.getState().forgerUnId });
       ouvrirLesContagions(banc.getState, banc.setState, ['s']);
     };
     exposer();

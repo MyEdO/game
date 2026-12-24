@@ -2818,7 +2818,7 @@
       "page": 143
     },
     "sceneKind": "combat",
-    "contreLaTroupe": true,
+    "contre": "troupe",
     "rounds": 2,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -2867,7 +2867,7 @@
       "page": 155
     },
     "sceneKind": "combat",
-    "contreLaTroupe": true,
+    "contre": "troupe",
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3059,7 +3059,7 @@
       "page": 173
     },
     "sceneKind": "combat",
-    "contreLaTroupe": true,
+    "contre": "troupe",
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3311,7 +3311,7 @@
       "page": 137
     },
     "sceneKind": "combat",
-    "contreLaTroupe": true,
+    "contre": "troupe",
     "rounds": 2,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3360,6 +3360,7 @@
       "page": 223
     },
     "sceneKind": "combat",
+    "contre": "chef",
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "08",
@@ -10643,6 +10644,170 @@
     "temps": {
       "activites": 1
     }
+  },
+  {
+    "id": "debaucher-chez-un-concurrent",
+    "type": "activities",
+    "label": "Débaucher chez un concurrent",
+    "icon": "marchand/pieces",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "14-16-new-competition",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "45f5ca9b19031f8c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 9,
+      "note": "ADE3 09 l.31"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "charme"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "rivalite",
+              "geste": "debaucher"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un de ses employés par DR, au moins un, rejoint votre Entreprise."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "ses gens lui restent fidèles."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "gereUneEntreprise",
+      "rival": "peuple"
+    },
+    "refus": {
+      "texte": "Aucun concurrent de votre Entreprise n’a d’employé à débaucher en ville.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 9
+      }
+    },
+    "maison": "Le livre laisse ouverte la lutte contre l’affaire rivale (ADE3 09 l.31) : un de ses gens par DR passe à l’Entreprise, et le concurrent perd les niveaux dont il n’a plus les gens."
+  },
+  {
+    "id": "intimider-un-concurrent",
+    "type": "activities",
+    "label": "Intimider un concurrent",
+    "icon": "objet/dague",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "14-16-new-competition",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "45f5ca9b19031f8c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 9,
+      "note": "ADE3 09 l.31"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "intimidation"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "rivalite",
+              "geste": "menacer"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "chaque DR fait fuir un dixième de ses employés, au moins un ; s’il n’en a plus, il perd un niveau, et ferme au dernier."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "il tient bon."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "gereUneEntreprise",
+      "rival": "ouvert"
+    },
+    "refus": {
+      "texte": "Votre Entreprise n’a pas de concurrent en ville.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 9
+      }
+    },
+    "maison": "Le livre laisse ouverte la lutte contre l’affaire rivale (ADE3 09 l.31) : le Test et sa mesure sont une valeur maison, le concurrent perd les niveaux dont il n’a plus les gens et ferme au dernier."
   },
   {
     "id": "fonder-un-gang",

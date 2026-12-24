@@ -50,10 +50,9 @@ import {
   flowDeConsommableSchema,
   mecaniqueDe,
   passifsDe,
+  portesSansDuree,
   REGIMES_DES_EFFETS_DECLENCHES,
   triggeredEffectSchema,
-  type OpPassive,
-  portesSansDuree,
   preparationDObjetSchema,
   ecritureDeSortSchema,
   lectureDeSortSchema,
@@ -66,7 +65,6 @@ import {
   qualiteDObjetRefSchema,
   weaponSchema,
   type QualiteDObjetRef,
-  type TraitPose,
   gibierSchema,
 } from '../grammaire/reference';
 import {
@@ -225,7 +223,6 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   avantagesDuModele?: { usure?: { table: { id: string } } };
   specsSource?: string;
   remplace?: readonly string[];
-  passive?: readonly OpPassive[];
   gibier?: unknown;
   milieux?: unknown;
   consumable?: unknown;
@@ -236,9 +233,6 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   ecriture?: object;
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations'>>)[];
 };
-
-/** Le Trait posé, ou l'un de ceux qu'il confère, laisse-t-il son Indice à une fourchette (`plage`) ? */
-const porteUneFourchette = (t: TraitPose): boolean => t.plage !== undefined || (t.confere ?? []).some(porteUneFourchette);
 
 /** Les Atouts au choix du profil `id` figurent parmi ses Qualités, chacun une fois. AA 08 l.67-77 */
 export function affinerLesAtoutsAuChoix(id: string, { qualities, qualitesAuChoix }: QualitesDuProfil, ctx: z.RefinementCtx, chemin: (string | number)[] = []): void {
@@ -580,9 +574,6 @@ const doc = document(
           if (e.ecriture && !e.lecture)
             ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
           affinerLesQualites(e, e, ctx);
-          e.passive?.forEach((o, i) => {
-            if (o.op === 'grantTrait' && porteUneFourchette(o.trait)) ctx.addIssue({ code: 'custom', path: ['passive', i, 'trait'], message: `${e.id} : le Trait d'un objet se relit à chaque lecture — un Indice, jamais une fourchette (\`plage\`)` });
-          });
           e.variants?.forEach((variante, i) => affinerLesQualites({ ...e, categorie: variante.categorie ?? e.categorie }, {
             qualities: variante.qualities ?? e.qualities,
             qualitesAuChoix: variante.qualitesAuChoix ?? e.qualitesAuChoix,

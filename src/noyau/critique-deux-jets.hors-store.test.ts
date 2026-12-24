@@ -59,7 +59,7 @@ function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]
   const banc = ouvrirLeBanc({ catalogue: cat });
   const a = combattantDeTest({ id: 'a', kind: 'heros', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
   const c = combattantDeTest({ id: 'c', kind: 'ennemi', pos: { x: 2, y: 1 } });
-  if (opts.benit) applyOps(a, [{ op: 'critTwice' }], { auteurId: a.id, idNeuf: idsDeTest, rng: battleRng(), caster: a, label: 'Bénédiction', defaultDurationRounds: 6, catalogue: cat });
+  if (opts.benit) applyOps(a, [{ op: 'critTwice' }], { auteurId: a.id, idNeuf: idsDeTest, caster: a, label: 'Bénédiction', defaultDurationRounds: 6, catalogue: cat });
   const battle = {
     combatants: [a, c], order: ['a', 'c'], baseOrder: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

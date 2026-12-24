@@ -6,6 +6,7 @@
  */
 import type { Combatant } from '../engine/types';
 import type { Visibility } from '../data/schemas/ambiance.types';
+import { nomDeLAidant } from './entreprises';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -151,7 +152,7 @@ export function pnjDeSceneEnVue(etat: Jeu, id: string): Combatant | undefined {
 }
 
 /** Le nom du porteur `id` tel que le groupe le connaît : son `label` s'il est en vue (`porteurEnVue`), sinon le nom
- *  neutre `vision.horsDeVue` ; sans porteur, celui de l'entité de la scène qu'il connaît (`nomDEntite`), sinon `null`.
+ *  neutre `vision.horsDeVue` ; sans porteur, celui de l'employé d'une Entreprise (`nomDeLAidant`) ou de l'entité de la scène qu'il connaît (`nomDEntite`), sinon `null`.
  *  Une bête possédée se nomme par le registre (`possessionLabel`), jamais par sa projection : `projeterLaBete` nomme sa
  *  bête en la projetant. Le nommeur du jeu le lit pendant qu'une fiche se bâtit : aucune fiche ne s'y bâtit. #7465 */
 export function nomEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): NomDeDonnee | null {
@@ -161,6 +162,8 @@ export function nomEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): 
   if (p?.nature === 'bete') return dataLabel(possessionLabel(p, catalogueDu(etat)));
   const c = porteurParId(etat, id);
   if (c) return nomObserve(c);
+  const employe = nomDeLAidant(etat, id);
+  if (employe) return employe;
   const entite = entiteEnVue(etat, id);
   // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` — l'entité de la scène que le groupe connaît.
   return (entite && nomDEntite(entite, presetDuNarratif(etat.campaignNarratif), catalogueDu(etat)) as NomDeDonnee) || null;
