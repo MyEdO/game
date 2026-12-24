@@ -7,6 +7,7 @@
 
 - [Vue d'ensemble](#vue-densemble)
 - [Test de Psychologie — principe général](#test-de-psychologie--principe-général)
+- [L'accueil d'un lieu selon le Statut (We Don't Serve Your Kind)](#laccueil-dun-lieu-selon-le-statut-we-dont-serve-your-kind)
 - [Traits Psychologiques courants](#traits-psychologiques-courants)
   - [Animosité (Cible)](#animosité-cible)
   - [Peur (Indice)](#peur-indice)
@@ -102,6 +103,49 @@ Règle optionnelle `mort-heroique`, inactive par défaut. Le livre laisse au men
 
 **Voir aussi** : Destin (`destin.md`)
 **Implémente :** [État calculé](../implemente.generated.md#4epsychologiemort-heroique-option)
+
+---
+
+## L'accueil d'un lieu selon le Statut (We Don't Serve Your Kind)
+
+Un lieu a un Statut, et parfois l'étiquette d'un Groupe social. Ses gens du même Statut portent une Psychologie envers le visiteur qui n'est pas des leurs.
+
+> « *In this way, places and situations can have a Status as well, and even have an Etiquette Social Group attached to them (**WFRP**, page 137), though these are only reserved for special scenes. When present, any NPCs who match the location**'**s Status count as being subject to a Psychology (**WFRP**, page 190) against non-members.* » — `GMB 33 l.23`
+
+> « *If the space includes an Etiquette that the Character lacks, count their Status as one step removed, in either direction, for the purposes of the above. If this would make a Status three steps removed (e.g. a Gold Status Character moving into a Brass Status space with the Criminal Etiquette), then the occupants of that space gain Hatred instead.* » — `GMB 33 l.25`
+
+| Statut du lieu | Visiteur Bronze | Visiteur Argent | Visiteur Or |
+|---|---|---|---|
+| Bronze | – | Préjugé | Animosité |
+| Argent | Préjugé | – | Préjugé |
+| Or | Animosité | Préjugé | – |
+
+(`GMB 33 l.39-45`)
+
+> « *Characters who comport themselves well, and strive to fit into the new crowd, may eventually develop a reputation with a specific space, and forgo these penalties, but this is rare and unlikely. Additionally, if members of the Character**'**s Status discover these transgressions, there may be negative effects within one**'**s own community.* » — `GMB 33 l.35`
+
+> « *Also note that people of lower Status are unlikely to publicly attack people of higher Status, as this brings with it a lot of dangerous complications.* » — `GMB 33 l.37`
+
+Le lieu est un établissement de la carte (`PlaceService.echelon`, `savoirVivre`, `habitue`, `accueil`), sa table est au catalogue (`accueil-selon-le-statut`). Valeurs maison, révisables (#7489) :
+- Groupe aux Statuts mêlés : chaque personnage a son accueil.
+- Étiquette manquante à écart nul : un cran, donc Préjugé.
+- Un Statut montré par un déguisement, ou une identité d'emprunt établie dans la région (`LDB 10 l.570`), compte au plus petit écart.
+- Un cran d'écart en 5e, qui n'a pas de Préjugé : sans effet, et rien n'est annoncé.
+- PNJ sans carrière, donc sans Statut : il ne réagit pas.
+- Réputation gagnée dans un lieu (l.35) : une Condition que l'auteur écrit (`habitue`).
+- Gens modestes face à un puissant (l.37) : aucune agression ne naît de l'accueil seul.
+- Statut changé pendant un combat : sans effet jusqu'à sa fin.
+
+Omissions : le Statut d'une « situation » (l.23), dont rien en jeu ne porte la durée ; le tort dans sa propre communauté (l.35), que le livre ne chiffre pas.
+
+**Sources RAW** :
+- `GMB 33 l.19-25` — le Statut d'un lieu, l'étiquette, la Haine à trois crans
+- `GMB 33 l.35-37` — la réputation, les gens modestes face aux puissants
+- `GMB 33 l.39-45` — table du visiteur
+- `LDB 21 l.9, l.19-21, l.39, l.45-50` — les trois Traits et leur Calme
+
+**Voir aussi** : [Animosité](#animosité-cible), [Haine](#haine-cible), [Préjugé](#préjugé-cible), Statut ([`carrieres.md`](carrieres.md#statut))
+**Implémente :** [État calculé](../implemente.generated.md#4epsychologiel-accueil-d-un-lieu-selon-le-statut-we-don-t-serve-your-kind)
 
 ---
 

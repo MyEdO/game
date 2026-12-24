@@ -12,7 +12,16 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { datasetArray } from '../data/overrides';
 import { tableTotale } from '../lib/tableTotale';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
-import { ciblesAPulsion, effectivePsychTraits, parsePsychTraits, peurTerreurFromSize, psychBranchOps, psychImmuneToFrom, sourceCombattant } from './psychology';
+import {
+  ciblesAPulsion,
+  effectivePsychTraits,
+  parsePsychTraits,
+  peurTerreurFromSize,
+  psychBranchOps,
+  psychImmuneToFrom,
+  sourceCombattant,
+  sourceInterlocuteur,
+} from './psychology';
 import { modificateursSociauxPsy, testSocialInterdit } from './skills';
 import { applyOps, incomingAttackLines } from './ops';
 import { elanApresGain, elanDe } from './elan';
@@ -194,17 +203,17 @@ describe('Hatred : aucun Test social avec le groupe (CRB 041 l.37 ; LDB 21 l.39)
   const haineux = () => porteur({ psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('skaven') }] });
   it('le Trait possédé interdit le Test de Sociabilité avec un membre du groupe, et lui seul', () => {
     const animeux = porteur({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('skaven') }] });
-    expect([testSocialInterdit(haineux(), ['skaven'], CRB), testSocialInterdit(haineux(), ['nain'], CRB), testSocialInterdit(animeux, ['skaven'], CRB)]).toEqual([true, false, false]);
+    expect([testSocialInterdit(haineux(), sourceInterlocuteur(['skaven']), CRB), testSocialInterdit(haineux(), sourceInterlocuteur(['nain']), CRB), testSocialInterdit(animeux, sourceInterlocuteur(['skaven']), CRB)]).toEqual([true, false, false]);
   });
   it('témoin 4e : la même interdiction (LDB 21 l.39)', () => {
-    expect(testSocialInterdit(haineux(), ['skaven'], LDB)).toBe(true);
+    expect(testSocialInterdit(haineux(), sourceInterlocuteur(['skaven']), LDB)).toBe(true);
   });
 });
 
 describe('Animosity : Tests de Sociabilité envers le groupe, par unité (CRB 041 l.17 ; CRB 115 l.15 ; lecture A49 de #6165)', () => {
   const unites = (active: boolean, cat: Catalogue, groupes = ['skaven']) => {
     const c = porteur({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('skaven') }], psychState: active ? [{ type: 'animosite', cible: ciblePsy.groupe('skaven'), active: true }] : [] });
-    const m = modificateursSociauxPsy(c, groupes, cat);
+    const m = modificateursSociauxPsy(c, sourceInterlocuteur(groupes), cat);
     return [...m.mods.map((l) => `v${l.value}`), ...m.modsDR.map((l) => `dr${l.dr}`), ...m.sources.map((l) => l.sens)];
   };
   it('possédé : un Désavantage ; affliction active : plus +1 DR ; hors du groupe, rien', () => {

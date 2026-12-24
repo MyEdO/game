@@ -67,7 +67,7 @@ function empetreCharge() {
   });
   const actor = combatant({
     id: 'h', label: 'Héros', force: 60, fortune: 2,
-    conditions: [{ id: 'empetre', value: 1, sourceId: 'liane' }, { id: 'extenue', value: 3 }] as never,
+    conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'liane' } }] }, { id: 'extenue', value: 3 }] as never,
   });
   setBattle([actor, src], 'h');
   banc.getState().seRemettre('h', 'empetre');

@@ -118,7 +118,7 @@ describe('le regard', () => {
   });
 
   it('s’arrête à la fumée, traversée, dedans ou devant', () => {
-    const scene = bati([]), nuage = smokeZone(en(10, 5), en(20, 5), 1.5, echelleDe(scene));
+    const scene = bati([]), nuage = smokeZone(en(10, 5), en(20, 5), 1.5, true, echelleDe(scene));
     const los = (de: Lieu, vers: Lieu) => lineOfSightCover(scene, de, vers, [], nuage, cat).blocked;
     expect([los(en(20, 0), en(20, 10)), los(en(20, 5), en(20, 10)), los(en(20, 10), en(20, 5)), los(en(15, 0), en(15, 10)), los(en(25, 0), en(25, 10)), los(en(8, 0), en(8, 10))])
       .toEqual([true, true, true, true, false, false]);

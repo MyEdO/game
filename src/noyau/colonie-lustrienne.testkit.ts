@@ -44,7 +44,7 @@ const ici = (sorte: string) => ({ kind: 'etablissements', sortes: [sorte], min: 
 const auHeros = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops } });
 const bateau = (id: string, gold: number) => ({
   id, type: 'vehicles', label: id, source, purchase: { price: { gold, silver: 0, brass: 0 }, availability: 'commune' },
-  ship: { crew: 2, manoeuvre: 0, lengthM: 5, capacity: 30, oars: { m: 3, crew: 2 }, traits: [] },
+  ship: { crew: 2, manoeuvre: 0, lengthM: 5, capacity: 30, traits: [] }, voies: [{ voie: { id: 'maritime' } }], propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
 });
 const gain = (factor: number) => [{ op: 'money', montant: { brass: { times: { of: { tire: 'mise' }, factor } } } }];
 

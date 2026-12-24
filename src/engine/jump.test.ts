@@ -1,28 +1,58 @@
 import { describe, it, expect } from 'vitest';
-import { freeJumpTiles, maxJumpTiles, jumpNeedsTest } from './movement';
+import { difficulteDuSaut, drDuSaut, mouvementDeSaut, porteesDuSaut } from './movement';
+import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testkit';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { composer } from '../data/schemas/catalogue/catalogue';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
-/** Saut (LDB 15 l.76) : saut libre `M/3` m, saut tenté `M/3 + 2` m (`maison`), en portée stricte à l'échelle. */
-describe('règles de saut', () => {
-  it('saut libre à 2 m par case : M/3 m en cases entières', () => {
-    expect(freeJumpTiles(4, 2)).toBe(0); // 1,33 m
-    expect(freeJumpTiles(6, 2)).toBe(1); // 2 m
-    expect(freeJumpTiles(12, 2)).toBe(2); // 4 m
-    expect(freeJumpTiles(0, 2)).toBe(0);
+const entree = (id: string) => ({ id, label: id, desc: '', source: sourceDuCoeur('4e') });
+/** Un livre dont la fiche `saut` porte `champs`, avec un Trait qui bondit et un qui allonge la foulée. */
+const livre = (champs: object) => composer({
+  ...BIBLIOTHEQUE,
+  ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [Object.assign(entree('saut'), { type: 'regles' }, champs)]),
+  'traits.json': [{ ...entree('bond-de-fixture'), type: 'traits', capabilities: { leap: true } }, { ...entree('foulee-de-fixture'), type: 'traits', capabilities: { stride: true } }],
+}, { regles: {} });
+const AU_TIERS = livre({});
+const AU_MOUVEMENT = livre({ sautAuMouvement: { perSL: { every: 1, amount: 1, apresLePremier: true }, plafond: 3, plusDurJusqua: 3, plusFacileDes: 5 } });
+
+describe('le saut au tiers du Mouvement (LDB 15 l.76)', () => {
+  it.each([
+    ['M 4 à 2 m par case : 1,33 m libres, 3,33 m tentés', 4, 2, 0, 1],
+    ['M 6 à 2 m par case : 2 m libres, 4 m tentés', 6, 2, 1, 2],
+    ['M 12 à 2 m par case : 4 m libres, 6 m tentés', 12, 2, 2, 3],
+    ['M 0 à 2 m par case', 0, 2, 0, 1],
+    ['M 12 à 10 m par case : aucune case', 12, 10, 0, 0],
+  ])('%s', (_nom, m, mpt, libre, tente) => {
+    expect(porteesDuSaut(m, mpt, AU_TIERS)).toEqual({ libre, reussi: tente, max: tente });
   });
 
-  it('saut tenté à 2 m par case : M/3 + 2 m', () => {
-    expect(maxJumpTiles(4, 2)).toBe(1); // 3,33 m
-    expect(maxJumpTiles(6, 2)).toBe(2); // 4 m
+  it('la réussite suffit à toute distance tentée, à la Difficulté de la fiche', () => {
+    expect(drDuSaut(4, 3, AU_TIERS)).toBe(0);
+    expect(difficulteDuSaut('intermediaire', 2, AU_TIERS)).toBe('intermediaire');
   });
 
-  it('à 10 m par case, aucun saut ne franchit une case', () => {
-    expect(freeJumpTiles(12, 10)).toBe(0); // 4 m
-    expect(maxJumpTiles(12, 10)).toBe(0); // 6 m
+  it('Bond et Foulée n’y changent rien (LDB 85 l.63, l.146)', () => {
+    for (const id of ['bond-de-fixture', 'foulee-de-fixture'])
+      expect(mouvementDeSaut(combattantDeTest({ id: 'c', movement: 4, traits: [{ id }] } as never), AU_TIERS), id).toBe(4);
+  });
+});
+
+describe('le saut au Mouvement (CRB 032 l.21-23, l.39)', () => {
+  it.each([[4, 2, 2, 6], [4, 1, 4, 12], [3, 2, 1, 4], [8, 2, 4, 12]])('M %i à %i m par case : aucun saut libre, %i cases à la réussite, %i au plus', (m, mpt, reussi, max) => {
+    expect(porteesDuSaut(m, mpt, AU_MOUVEMENT)).toEqual({ libre: 0, reussi, max });
   });
 
-  it('un saut exige un Test ssi sa distance dépasse le saut libre', () => {
-    expect(jumpNeedsTest(4, 1, 2)).toBe(true);
-    expect(jumpNeedsTest(6, 1, 2)).toBe(false);
-    expect(jumpNeedsTest(6, 2, 2)).toBe(true);
+  it.each([[4, 0], [5, 2], [6, 3], [8, 5], [12, 9]])('M 4, %i m : DR %i exigé', (metres, dr) => {
+    expect(drDuSaut(4, metres, AU_MOUVEMENT)).toBe(dr);
+  });
+
+  it.each([[2, 'complexe'], [3, 'complexe'], [4, 'intermediaire'], [5, 'accessible'], [8, 'accessible']] as const)('M %i : Difficulté %s', (m, difficulte) => {
+    expect(difficulteDuSaut('intermediaire', m, AU_MOUVEMENT)).toBe(difficulte);
+  });
+
+  it('Bond double le Mouvement du saut, Foulée non (CRB 115 l.37, l.284)', () => {
+    const m = (id: string) => mouvementDeSaut(combattantDeTest({ id: 'c', movement: 4, traits: [{ id }] } as never), AU_MOUVEMENT);
+    expect(m('bond-de-fixture')).toBe(8);
+    expect(m('foulee-de-fixture')).toBe(4);
   });
 });

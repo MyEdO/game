@@ -8,6 +8,7 @@
  * contrôlent la valeur contre sa forme (`REGLAGES`, `src/hote/verbes.generated.ts`). Le corps de chaque réglage vit
  * chez son flux (`CorpsDesReglages`, `fabriquesDuNoyau.ts`).
  */
+import { traitsPortes } from '../engine/talentsPossedes';
 import type { HitLocation } from '../engine/types';
 import type { NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import type { TestDeSoin } from '../engine/healing';
@@ -33,6 +34,7 @@ import type {
   IdDOptionDeSurincantation,
   IdDOptionDEtape,
   IdDeVoie,
+  IdDeLieuVisable,
 } from './designations';
 import { domainesEnAttente, offreDeLIncantation, type ReglageOffertDeLIncantation } from './reglagesDIncantation';
 import { sequenceAbandonOf } from './sequenceCore';
@@ -49,8 +51,8 @@ export const VERBE_DE_REGLAGE = 'jetRegler' as const satisfies keyof VerbeDeRegl
 /** Les réglages de chaque flux de jet qui en a, et la forme de leur valeur. */
 export interface ReglagesDuJet {
   attaque: {
-    /** `null` : au hasard. */
-    localisation: HitLocation | null;
+    /** La Localisation d'un corps, ou l'emplacement d'une coque ; `null` : au hasard. LDB 14 l.73 ; EDOC 07 l.314 */
+    localisation: IdDeLieuVisable | null;
     /** LDB 17 l.68 */
     localisationDuCritique: HitLocation;
     /** `null` : l'arme par défaut du loadout actif. */
@@ -69,8 +71,8 @@ export interface ReglagesDuJet {
     empoigner: boolean;
   };
   defense: {
-    /** LDB 13 l.123 ; LDB 09 l.207, l.287 */
-    reaction: DefenseMode;
+    /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.207, l.287 ; CRB 036 l.187 */
+    reaction: DefenseMode | 'renoncement';
     /** `null` : la main principale. */
     armeDeParade: IdDObjet | null;
     /** AA 13 l.84 ; `null` : aucune. */
@@ -105,7 +107,7 @@ export interface ReglagesDuJet {
     surincantationDuree: number;
     surincantationCibles: number;
     surincantationDegats: number;
-    /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 */
+    /** En DR : un cran de l'option du Sort (`cransDOption`). LDB 47 l.17 ; CRB 070 l.77 */
     surincantationOption: number;
     /** Toutes les options à prix fixe prises. LDB 47 l.17 */
     optionsDeSurincantation: readonly IdDOptionDeSurincantation[];
@@ -240,7 +242,7 @@ const offreDeLAvantage = (s: Jeu & Partial<CatalogueDeLaPartie>): FermetureDuJet
   const pc = s.pendingCascade;
   const e = pc?.participants[pc.cursor];
   const attaquant = e?.kind === 'manoeuvre' ? inBattleId(s.battle, e.actorId) : undefined;
-  return attaquant && attaqueDeCle(attaquant.traits ?? [], String(e?.meta?.attaque), catalogueDu(s))?.modeDAvantage === 'variable' ? null : 'nonOffert';
+  return attaquant && attaqueDeCle(traitsPortes(attaquant, catalogueDu(s)), String(e?.meta?.attaque), catalogueDu(s))?.modeDAvantage === 'variable' ? null : 'nonOffert';
 };
 
 /** Une issue ne se retient que sur l'étape courante jetée qui en porte une hors de son défaut (`MonoSpec.issues`). */

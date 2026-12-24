@@ -43,6 +43,7 @@ import {
   poserLeDeDuMarchandeur,
   validerLeMarchandage,
   NAVIRE_DE_TEST,
+  validerLeLotDeDes,
 } from './cargaison.testkit';
 import { draineCascadeDifferee } from './cascade.testkit';
 import type { Combatant, SkillInstance } from '../engine/types';
@@ -69,6 +70,7 @@ function marchanderChezLArmurier(mode: 'achat' | 'vente', joueur: number, marcha
   sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
   set({ party: [marchandeur()], scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null } as never);
   get().ouvrirLeMarchand('pnj');
+  validerLeLotDeDes(get);
   marchanderChezLeMarchand(get, mode, marchand);
   const prevu = prixDuMarchandage(get(), jeterLeMarchandage(get, joueur)).applique;
   return { prevu, entrees: validerLeMarchandage(get, reprendre).filter((e) => e.sorte === 'fait' || e.sorte === 'mefiance') };
@@ -145,6 +147,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
     const objet = { id: 'bois-mer', nom: garanti(findCargoById('bois-mer', get().catalogue), 'bois-mer', 'cargaison achetée').label };
     const source = { libelle: t('port.actionBuy') };
     expect(entrees).toEqual([
+      expect.objectContaining({ sorte: 'lotDeDes' }),
       { ...dePoseDe(nomDe(H), de), deFixe: true },
       { ...entreeDeFait(coque, faitDeChargement(coque, 'cargaison', 20, 40, { objet }), source), deFixe: true },
       { ...entreeDeFait(H, faitDArgent(H, -toBrass(vers)), source), deFixe: true },
@@ -171,6 +174,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
     const source = { libelle: t('port.actionSell') };
     expect(entrees).toEqual([
       { ...dePoseDe(null, 1), deFixe: true },
+      expect.objectContaining({ sorte: 'lotDeDes' }),
       { ...dePoseDe(nomDe(H), 1), deFixe: true },
       { ...entreeDeFait(H, faitDePrix(H, 20, 'vente', { de: avant, vers })), deFixe: true },
       { ...entreeDeFait(coque, faitDeChargement(coque, 'cargaison', -20, 0, { objet }), source), deFixe: true },

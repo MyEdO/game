@@ -19,7 +19,7 @@ import { draineCascade } from './cascade.testkit';
 import { ACTIVITIES } from '../data';
 import { learnableSpells } from '../engine/grimoire';
 import { spells } from '../data';
-import { coutDeLActivite, refusDeLaComposition, refusDeRetrait } from './verdictsDInterlude';
+import { coutDeLActivite, refusDeLaComposition, refusDeRetrait, testConfie } from './verdictsDInterlude';
 import { activityRolls } from '../engine/activities';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -100,7 +100,8 @@ describe('Catalogue — aucune Activité d’interlude n’est muette', () => {
     const s = banc.getState();
     if (verdict == null && def.flow) {
       expect(s.interlude!.perHero[heroId].left, 'l’entrée d’offre prise dépense son temps').toBe(left - coutDeLActivite(s, heroId, def));
-      if (activityRolls(def)) expect(s.pendingTest?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toEqual({ heroId, activite: def.id });
+      if (testConfie(def.flow)?.test.secret) expect([s.pendingTest, s.journal.some((e) => e.sorte === 'jetCache')], 'le Test secret se tire sans fenêtre').toEqual([null, true]);
+      else if (activityRolls(def)) expect(s.pendingTest?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toEqual({ heroId, activite: def.id });
     } else if (verdict == null) {
       expect(s.interlude!.perHero[heroId].left, 'ouvrir ne consomme rien').toBe(left);
       expect(s.pendingActivity?.activityId, 'les verdicts ouvrent, le geste ouvre').toBe(def.id);

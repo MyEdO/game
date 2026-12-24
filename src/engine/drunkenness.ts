@@ -6,7 +6,7 @@ import { reecrireFlow, reecrireLesOps } from './flowCore';
 import type { ParticulariteDeBoisson } from '../data/schemas/grammaire/boisson';
 import { findTableEntry } from './tables';
 import type { GameOp } from './ops';
-import { poserLEtat } from './conditions';
+import { finDEffet, poserLEtat, removeActiveEffects } from './conditions';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
 import { datasetDe } from '../data/schemas/datasets';
 import type * as ivresse from '../data/schemas/defs/drunkenness';
@@ -23,6 +23,7 @@ export { DRUNK_CARACS, alcoholFailures, drunkCharPenalties, porteurDIvresse } fr
 
 /** Id des ActiveEffect d'ivresse : l'effet `ivre` et ce que posent sa rangée et `tantQuIvre`, d'une même échéance. */
 export const EFFET_D_IVRESSE = 'ivresse';
+const estDeLIvresse = (e: ActiveEffect): boolean => e.effectId === EFFET_D_IVRESSE;
 
 /** CRB 028 l.212 ; CRB 024 l.108 */
 const ECHEC_RETENTISSANT = -5;
@@ -110,7 +111,7 @@ const plusTardive = (a: Duration, b: Duration): Duration =>
 
 /** Pose l'échéance `d` sur chaque effet d'ivresse de `c` : l'effet `ivre` et ce qui vit sous lui finissent ensemble. */
 function fixerLEcheanceDIvresse(c: Combatant, d: Duration): void {
-  for (const e of c.activeEffects ?? []) if (e.effectId === EFFET_D_IVRESSE) e.duration = d;
+  for (const e of c.activeEffects ?? []) if (estDeLIvresse(e)) e.duration = d;
 }
 
 /** Les échecs que le verre raté `o` compte en plus ou en moins à chaque Caractéristique, ajoutés à `avant`. LSS 42 l.67-71 */
@@ -188,4 +189,12 @@ export function dessouler(c: Combatant, now: number, dr: number, cat: Catalogue 
   fixerLEcheanceDIvresse(c, { scale: 'clock', until: now + minutes });
   porteur.flowAtExpiry = gueuleDeBoisDe(structuredClone(tableauDIvresse(cat).gueuleDeBois), porteur.ivre?.boissons, cat);
   return [entreeDeFait(c, { genre: 'ivresse', cible: c.id, camp: campOf(c), valeur: -1, duree: { minutes } })];
+}
+
+/** Les effets de l'alcool quittent `c`, sans gueule de bois, leurs faits versés à `a`. Mute `c`. CRB 071 l.408 */
+export function retirerLIvresse(c: Combatant, a: Applique, cat: Catalogue): void {
+  const porteur = porteurDIvresse(c);
+  if (!porteur) return;
+  removeActiveEffects(c, estDeLIvresse, a, cat);
+  a.push(finDEffet(c, porteur));
 }

@@ -101,7 +101,11 @@ describe('l’issue décidée selon le contexte du Test', () => {
     expect(issue(b)).toEqual({ success: true, sl: 3 });
   });
 
-  it.each(COEURS)('au cœur %s : l’issue décidée compte et range les parts de DR de son porteur, l’échec la seule part de toute issue', (coeur) => {
+  it.each([
+    ['4e', { sl: 1, drDeSequelle: -1, drDeReussite: 2 }, { sl: -1, drDeSequelle: -1, drDeReussite: 2 }],
+    // CRB 024 l.58-63
+    ['5e', { sl: 1, drDeSequelle: 1, drDeReussite: undefined }, { sl: 0, drDeSequelle: 1, drDeReussite: undefined }],
+  ] as const)('au cœur %s : l’issue décidée compte et range les parts de DR de son porteur, l’échec les seules parts de toute issue', (coeur, reussite, echec) => {
     const drBonus = [{ characteristic: 'force', bonus: -1 }, { characteristic: 'force', bonus: 2, surReussite: true }];
     const decidee = (i: 'reussite' | 'echec') => {
       const b = banc(coeur);
@@ -111,8 +115,8 @@ describe('l’issue décidée selon le contexte du Test', () => {
       const { success, sl, drDeSequelle, drDeReussite } = garanti(b.getState().pendingTest, 'test', 'Test ouvert');
       return { success, sl, drDeSequelle, drDeReussite };
     };
-    expect(decidee('reussite')).toEqual({ success: true, sl: 1, drDeSequelle: -1, drDeReussite: 2 });
-    expect(decidee('echec')).toEqual({ success: false, sl: -1, drDeSequelle: -1, drDeReussite: 2 });
+    expect(decidee('reussite')).toEqual({ success: true, ...reussite });
+    expect(decidee('echec')).toEqual({ success: false, ...echec });
   });
 
   it('le dé tombé, une réussite se change en échec, et un échec ne s’échoue pas', () => {

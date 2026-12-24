@@ -6,7 +6,7 @@
 >
 > Rédigé pour #6551 ; chaque citation est recopiée de `Source/`.
 
-Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Elle couvre aussi **Jumping Down** (`CRB 032 l.41-43`) et **Pursuits** (`CRB 032 l.79-141`) ; le reste de *Getting Around* (escalade, nage, monte, véhicules, `CRB 032`) est porté par #6977. **Foraging** (`CRB 030 l.23-27`) et les deux Talents qui le complètent ferment la fiche.
+Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Elle couvre aussi le saut, **Leaping** et **How Far, Though?** (`CRB 032 l.21-23`, `l.39`), **Jumping Down** (`CRB 032 l.41-43`) la vitesse d'escalade d'une échelle (`CRB 032 l.13`) et **Pursuits** (`CRB 032 l.79-141`) ; le reste de *Getting Around* (Tests d'escalade, nage, monte, véhicules, `CRB 032`) est porté par #6977. **Foraging** (`CRB 030 l.23-27`) et les deux Talents qui le complètent ferment la fiche.
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** et reçoit un arbitrage.
 
@@ -20,7 +20,9 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [TRAVELLING BY RIVER — table d10](#travelling-by-river--table-d10)
 - [FELLOW TRAVELLERS — table d10](#fellow-travellers--table-d10)
 - [CITY LIFE — table d10](#city-life--table-d10)
+- [Leaping — le saut](#leaping--le-saut)
 - [Jumping Down — chute volontaire](#jumping-down--chute-volontaire)
+- [Climbing — la vitesse sur une échelle](#climbing--la-vitesse-sur-une-échelle)
 - [Pursuits — les poursuites](#pursuits--les-poursuites)
 - [Foraging — se nourrir en route](#foraging--se-nourrir-en-route)
 
@@ -121,6 +123,30 @@ Table `CRB 076 l.215-228`, donnée `src/data/tables.json › vie-urbaine` (lieu 
 
 **Implémente :** [État calculé](../implemente.generated.md#5edeplacementcity-life-table-d10)
 
+## Leaping — le saut
+
+> « These require an Athletics Test, though you may substitute a Perform (Acrobatics) Test if you take a moment to describe your acrobatic feats. » — `CRB 032 l.21`
+
+> « With a decent run-up and a successful Athletics Test, most Characters can leap around their Movement Characteristic in yards. Additional SL after the first can increase this by up to twice that distance » — `CRB 032 l.39`
+
+| Point | Règle | Réf |
+|---|---|---|
+| Distance à la réussite | le Movement en yards | `CRB 032 l.39` |
+| Distance aux SL | un yard de plus par SL après le premier, jusqu'à deux fois le Movement de plus | `CRB 032 l.39` |
+| Échec | le personnage tombe ([combat.md](combat.md#falling--la-chute)) | `CRB 032 l.21` |
+| Difficulté | Movement 3 ou moins : plus dure ; 5 ou plus : plus facile | `CRB 032 l.23` |
+| En combat | le Test prend l'Action | `CRB 034 l.17` |
+| En selle | Ride Test en Free Action, au Movement de la monture | `CRB 036 l.239` |
+| Trait Bond | Movement doublé au saut | `CRB 115 l.37` |
+
+**Lectures maison révisables** (#6790) : le livre ne chiffre ni la Difficulté de base ni l'ampleur de son changement, la base est **Challenging (+0 SL)** et le changement d'un cran ; il ne chiffre que le saut pris avec élan, le saut sans élan suit les mêmes valeurs ; « up to twice that distance » s'ajoute au Movement, soit trois fois le Movement au plus. Une distance qui demande des SL les exige du Test : en deçà, le personnage manque le bord.
+
+**Hors du code** : la Marginal Failure (-0 SL), qui laisse à quelqu'un une chance de rattraper le sauteur (`CRB 032 l.21`), tombe comme tout échec.
+
+Donnée : `src/data/regles.json › saut`, variante du cœur 5e (Tests `avec-elan` et `sans-elan`, champ `sautAuMouvement`) ; `src/data/actions.json › saut`.
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementleaping-le-saut)
+
 ## Jumping Down — chute volontaire
 
 > « When jumping down, make a **Challenging (+0 SL) Athletics** Test. If you succeed, reduce the effective distance of the fall by one yard, and one more for each SL after the first. If this reduces the effective distance to zero, you suffer no damage at all, landing with a graceful roll. » — `CRB 032 l.43`
@@ -128,6 +154,14 @@ Table `CRB 076 l.215-228`, donnée `src/data/tables.json › vie-urbaine` (lieu 
 La chute réduite se résout ensuite par **Falling** ([combat.md](combat.md#falling--la-chute)). Donnée : `src/data/regles.json › chute`, variante du cœur 5e (Test `tenter`, champ `reductionDeChute`).
 
 **Implémente :** [État calculé](../implemente.generated.md#5edeplacementjumping-down-chute-volontaire)
+
+## Climbing — la vitesse sur une échelle
+
+> « Ascending a well-made ladder, even while holding a one-handed weapon, does not require a Test. You move at half rate up or down ladders or other easily climbed surfaces. » — `CRB 032 l.13`
+
+**Lecture maison révisable** (#6790) : « half rate » est la moitié de la **Walk** movement, pas de la Run ; l'exemple du même passage fait gravir Movement + SL yards à qui dépense son Action. Un personnage de Movement 4 gravit donc 4 yards de tout son Move.
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementclimbing-la-vitesse-sur-une-echelle)
 
 ## Pursuits — les poursuites
 
@@ -167,6 +201,8 @@ Un objet approprié donne aussi l'Advantage, comme une corde à un Test de Climb
 **Hors d'un combat** (arbitrages maison, #7389), les mêmes choix s'offrent : la rencontre qui suit s'ouvre à ceux qui y sont, sans les personnages partis ou restés derrière ; ses adversaires y sont comptés du plus lent au plus rapide. Contre un recherché que ses chasseurs perdent, chacun de ceux qui ont continué joue une fois le Test opposé de la chasse.
 
 **Talents** qui servent une poursuite, au champ `combat.poursuite` de `src/data/talents.json` : Claquer le fouet (`CRB 021 l.161`), Fuite ! (`l.278`), Impitoyable (`l.510`), Cavalier émérite (`l.538`), Bon marcheur (`l.628`) et Nageur endurant (`l.656`).
+
+**Bon marcheur, hors d'une poursuite** : « You ignore all movement penalties when crossing over or through a specified terrain » (`CRB 021 l.628`). Le cœur 5e ne chiffre aucune pénalité de déplacement d'un terrain nommé : la moitié de l'allure est celle des échelles (`CRB 032 l.13`) et de la nage (`CRB 032 l.47`), le terrain accidenté demande un Test au cavalier d'une monture ombrageuse (`CRB 032 l.53`), le -1 SL du terrain difficile est un malus d'attaque (`CRB 036 l.167`), et le voyage laisse l'effet du terrain sans nombre (`CRB 076 l.177`). La phrase n'a donc rien à lever en jeu.
 
 **Implémente :** [État calculé](../implemente.generated.md#5edeplacementpursuits-les-poursuites)
 

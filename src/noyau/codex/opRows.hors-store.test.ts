@@ -140,7 +140,7 @@ describe('opRows — renderer JOUEUR de GameOp[] (#495)', () => {
     { kind: 'suppressSymptom', category: 'symptoms', build: () => ({ op: 'suppressSymptom', symptom: { id: symptoms[0].id } }) },
     { kind: 'summon', category: 'creatures', build: () => ({ op: 'summon', creature: { id: creatures[0].id }, count: 1 }) },
     { kind: 'scheduleRespawn', category: 'creatures', build: () => ({ op: 'scheduleRespawn', creature: { id: creatures[0].id }, delayDays: 1 }) },
-    { kind: 'polymorph', category: 'creatures', build: () => ({ op: 'polymorph', creature: { id: creatures[0].id } }) },
+    { kind: 'polymorph', category: 'creatures', build: () => ({ op: 'polymorph', creatures: [creatures[0].id], remplace: ['force'] }) },
     { kind: 'transform', category: 'creatures', build: () => ({ op: 'transform', tag: 'x', ops: [], creature: { id: creatures[0].id } }) },
   ];
 

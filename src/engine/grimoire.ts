@@ -15,23 +15,24 @@
  *    Bénédictions par culte — table verbatim ci-dessous), aucun achat.
  *  - Magie du Chaos : chaque sort = reprise du Talent (100 PX + 1 Corruption).
  *
- * Objet grimoire (LDB 46 l.95-97, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et NI de lecture
- * (`GRIMOIRE_NI_MODS`), mains qu'elle prend (`refusDeLireAuGrimoire`).
+ * Objet grimoire (LDB 46 l.95-97, 47 l.19-21) : ÉLIGIBILITÉ (`canCastFromGrimoire`) et mains qu'elle prend
+ * (`refusDeLireAuGrimoire`) ; son NI de lecture est le champ `niDuGrimoire` de la règle « Test d'Incantation ».
  */
 import { Combatant, type ItemInstance } from './types';
 import { bonus, effectiveChar } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { effectiveTalents } from './talentEffects';
+import { effectiveTalents, prixRemise } from './talentEffects';
 import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
 import { flowPorteUneOp } from './flowCore';
 import { groupesDe, groupMatch } from './groups';
-import { sortsDisponibles } from './sortsDuPnj';
+import { sortsDisponibles, sortsOuverts } from './sortsDuPnj';
 import { activeLoadout, canauxDuDomaine, deuxMainsUtilisables } from './items';
 import type { RaisonDuRefus } from './journal';
 import { nomDe } from './nom';
+import { competencesDeBase } from './skills';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 
@@ -94,12 +95,18 @@ export function domainesOuRetenir(c: Combatant, spell: SpellData, cat: Catalogue
 }
 
 /** Retient le sort `spell` : l'ajoute aux sorts connus de `c` et, s'il se retient sous un Domaine, l'inscrit sous
- *  `domaine`, le premier que `c` peut encore lui donner (`domainesOuRetenir`) à défaut. SEULE écriture des deux.
+ *  `domaine`, le premier que `c` peut encore lui donner (`domainesOuRetenir`) à défaut. Seule écriture des deux, avec `oublierLeSort`.
  *  LDB 46 l.20 ; HEPG 35 l.27 */
 export function retenirLeSort(c: Combatant, spell: SpellData, domaine: string | undefined, cat: Catalogue = catalogueDuProcessus()): void {
   const sous = domaine ?? (c.spells?.includes(spell.id) ? undefined : domainesOuRetenir(c, spell, cat)[0]);
   if (!c.spells?.includes(spell.id)) c.spells = [...(c.spells ?? []), spell.id];
   if (sous !== undefined) c.sortsParDomaine = { ...c.sortsParDomaine, [sous]: [...(c.sortsParDomaine?.[sous] ?? []), spell.id] };
+}
+
+/** `c` oublie le sort `spellId`, sous chaque Domaine où il l'a retenu. CRB 070 l.208 */
+export function oublierLeSort(c: Combatant, spellId: string): void {
+  c.spells = c.spells?.filter((id) => id !== spellId);
+  if (c.sortsParDomaine) c.sortsParDomaine = Object.fromEntries(Object.entries(c.sortsParDomaine).map(([domaine, sorts]) => [domaine, sorts?.filter((id) => id !== spellId)]));
 }
 
 /** Le sort connu `id` de `c` tel qu'il se nomme : sous chaque Domaine où il est retenu dès que `c` en pratique plusieurs,
@@ -196,9 +203,11 @@ export function ouvertAuxGroupes(groupes: readonly string[], spell: SpellData, c
 }
 
 /** La Compétence Focalisation que `c` teste pour le Domaine `domaine` : l'une de celles qui le canalisent
- *  (`canauxDuDomaine`), toute Focalisation sans Domaine. LDB 09 l.44 ; LDB 46 l.130 ; LDB 50 l.43 */
-export function focalisationDuDomaine(c: Pick<Combatant, 'skills'>, domaine: string | undefined, cat: Catalogue = catalogueDuProcessus()) {
-  return c.skills.find((s) => s.advances >= 1 && (domaine === undefined ? [s.spec] : canauxDuDomaine(domaine, cat)).some((spec) => refCouvre(s, { id: 'focalisation', spec })));
+ *  (`canauxDuDomaine`), toute Focalisation sans Domaine ; à défaut d'une Focalisation imprimée, celle que donne une op
+ *  `competenceDeBase` (`competencesDeBase`). LDB 09 l.44 ; LDB 46 l.130 ; LDB 50 l.43 ; CRB 115 l.280 */
+export function focalisationDuDomaine(c: Combatant, domaine: string | undefined, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
+  const canalise = (s: RefDesignee) => (domaine === undefined ? [s.spec] : canauxDuDomaine(domaine, cat)).some((spec) => refCouvre(s, { id: 'focalisation', spec }));
+  return c.skills.find((s) => s.advances >= 1 && canalise(s)) ?? competencesDeBase(c, { id: 'focalisation' }, cat).find((o) => canalise(o.skill))?.skill;
 }
 
 /** `c` pratique-t-il chaque Vent du Sort `spell`, et en a-t-il la Focalisation ; vrai d'un Sort sans `vents`. HEPG 37 l.5 */
@@ -275,6 +284,14 @@ export function eligibleTalent(c: Combatant, spell: SpellData, cat: Catalogue = 
   return casterTalents(c, cat).find((t) => talentOuvre(t, spell, cat));
 }
 
+/** Le Talent suspendu (`suppressTalents`) sans lequel rien n'ouvre `spell` à `c`, sinon `null` ; un effet `sortOuvert` en
+ *  tient lieu. CRB 070 l.193 */
+export function talentSuspenduDuSort(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): string | null {
+  if (eligibleTalent(c, spell, cat) || sortsOuverts(c).some((o) => o.spell === spell.id)) return null;
+  const sansSuspension = { ...c, activeEffects: c.activeEffects?.filter((e) => !e.suppressedSource) };
+  return eligibleTalent(sansSuspension, spell, cat)?.talentId ?? null;
+}
+
 /** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`ritual.echec`, séquence vide quand le
  *  livre n'en imprime aucune). Sinon sa dette est au manifeste. VDM 02 l.391-393 */
 export function rituelJouable(spell: SpellData): boolean {
@@ -345,7 +362,8 @@ export function plafondDesSorts(c: Pick<Combatant, 'species'>, maitre: MaitreDes
  */
 export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), conditions: ApprentissageDuSort = {}): number | null {
   if (verdictApprentissage(c, spell, cat, conditions) !== 'eligible') return null;
-  return prixDuSort(c, spell, sortsRetenus(c), cat);
+  const px = prixDuSort(c, spell, sortsRetenus(c), cat);
+  return px === null ? null : prixRemise(c, px, (o) => o.sorts === true, cat); // HEPG 19 l.23
 }
 
 /** Le prix en PX de `spell` pour `c` quand il connaît déjà les sorts `connus` (`sortsRetenus`), dans l'ordre d'achat (bandes de la Magie
@@ -423,21 +441,6 @@ export function refusDeLireAuGrimoire(c: Combatant, spell: SpellData, enCombat: 
   if (!set?.main && !set?.secondaire && deuxMainsUtilisables(c, cat)) return null;
   return !canCastFromGrimoire(c, spell, cat) ? null : { motif: 'grimoireMainsPrises', qui: nomDe(c), sort: { id: spell.id } };
 }
-
-/** NI d'un Sort lu au grimoire (LDB 47 l.21, `VDM 12 l.646-647`) — modificateurs en donnée, passés
- *  par la primitive UNIQUE `effectiveCastingNumber` comme tout autre porteur. */
-export const GRIMOIRE_NI_MODS: CastingNumberMod[] = [
-  {
-    multiply: 2,
-    scope: { kinds: ['sort'] },
-    source: { book: 'vents-de-la-magie', page: 164 },
-  },
-  {
-    multiply: 4,
-    scope: { kinds: ['rituel'] },
-    source: { book: 'vents-de-la-magie', page: 164 },
-  },
-];
 
 /** NI d'un Rituel accompli entre deux aventures. VDM 02 l.777 */
 export const ACTIVITE_NI_MODS: CastingNumberMod[] = [

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { ecoulerLeTourDe, tickDurations } from './conditions';
 import { deFixe } from './dice.testkit';
+import { ecoulerLeTourDe, tickDurations } from './conditions';
 import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';

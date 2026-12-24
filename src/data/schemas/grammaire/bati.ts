@@ -184,7 +184,7 @@ const tourDeTreuilSchema = nommerChamps(z.strictObject({
 /** Le degré d'une usure de façade ou de toit ; absent, aucune. */
 const degreDUsureSchema = enumNomme({ legere: 'Légère', forte: 'Forte' });
 
-export const MODELES_DE_FENETRE = { abritee: 'Sous un petit toit de bardeaux', breteche: 'En bretèche, sur consoles', pignon: 'Sous un petit pignon', balcon: 'Sur un balcon de bois' } as const;
+export const MODELES_DE_FENETRE = { abritee: 'Sous un petit toit de bardeaux', breteche: 'En bretèche, sur consoles', pignon: 'Sous un petit pignon', balcon: 'Sur un balcon de bois', fronton: 'Dans un cadre de pierre, sous un fronton' } as const;
 const modeleDeFenetreSchema = enumNomme(MODELES_DE_FENETRE);
 export type ModeleDeFenetre = z.infer<typeof modeleDeFenetreSchema>;
 const modeleDeLanterneSchema = enumNomme({ ronde: 'Ronde, à barreaux', cage: 'En cage, sur volute', fleuron: 'À six pans, sous un fleuron' });
@@ -274,10 +274,13 @@ export const champsDesValeursDeCloture = {
   h: z.number().positive(),
   pierre: couleurHexSchema,
   bois: couleurHexSchema.optional(),
+  couronnement: enumNomme({ boule: 'Boule dorée', griffon: 'Griffon doré' }).optional(),
+  blason: couleurHexSchema.optional(),
 };
 const libellesDesValeursDeCloture: MetaDesChamps<typeof champsDesValeursDeCloture> = {
   h: { label: 'hauteur (m)', neuve: 2.15 }, pierre: { label: 'pierre', texte: { regime: 'technique' } },
   bois: { label: 'teinte de la palissade en bois', texte: { regime: 'technique' } },
+  couronnement: { label: 'couronnement du pilier' }, blason: { label: 'champ de l’écu du pilier', texte: { regime: 'technique' } },
 };
 
 /** Bâtisseur d'une emprise et ses paramètres résolus au relevé : `merchantHouse` du POC et son annexe, `house` et
@@ -310,7 +313,7 @@ const batisseurSchema = z.discriminatedUnion('type', [
     portailVers: nommerChamps(z.strictObject({
       pilier: z.string().trim().min(1), hauteur: z.number().positive(), teinte: couleurHexSchema,
       enseigne: z.string().trim().min(1).optional(),
-      grille: z.boolean().optional(), ouverteAuDepart: z.boolean().optional(),
+      grille: enumNomme({ droite: 'Droite', arquee: 'Montant en arc vers le milieu' }).optional(), ouverteAuDepart: z.boolean().optional(),
       parvis: nommerChamps(z.strictObject({
         rueM: z.number().nonnegative(), courM: z.number().nonnegative(),
       }).refine((p) => p.rueM > 0 || p.courM > 0, { message: 'Le parvis doit se prolonger vers la rue ou la cour.' }), {
@@ -431,7 +434,7 @@ export const estHabillageDeMur = (a: AjoutDEmprise): a is HabillageDeMur => a.ty
 /** Ce que l'entourage d'une fenêtre couvre du mur au-delà d'elle (m). */
 const ENTOURAGES: Readonly<Record<ModeleDeFenetre, { cote: number; dessous: number; dessus: number }>> = {
   abritee: { cote: 0.34, dessous: 0.2275, dessus: 0.55 }, breteche: { cote: 0.38, dessous: 1.15, dessus: 0.55 },
-  pignon: { cote: 0.36, dessous: 0.2275, dessus: 0.95 }, balcon: { cote: 0.42, dessous: 0.92, dessus: 0.105 },
+  pignon: { cote: 0.36, dessous: 0.2275, dessus: 0.95 }, balcon: { cote: 0.42, dessous: 0.92, dessus: 0.105 }, fronton: { cote: 0.31, dessous: 0.2275, dessus: 0.65 },
 };
 /** La toile d'un auvent, au droit du dormant qui sort le plus du mur, sous son point de pose (m). */
 const TOMBEE_AU_DORMANT_M = 0.27;
@@ -671,6 +674,8 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
     }
     if (bati.portailVers && (bati.nature !== 'pilierDeCloture' || bati.portailVers.pilier === emprise.id))
       ctx.addIssue({ code: 'custom', path: ['batisseur', 'portailVers'], message: 'Le portail doit relier deux piliers distincts.' });
+    if ((bati.couronnement || bati.blason) && (bati.nature !== 'pilierDeCloture' || bati.bois))
+      ctx.addIssue({ code: 'custom', path: ['batisseur', bati.couronnement ? 'couronnement' : 'blason'], message: 'Seul un pilier de pierre porte un couronnement ou un écu.' });
     if (emprise.ajouts?.length) ctx.addIssue({ code: 'custom', path: ['ajouts'], message: 'Une clôture ne reçoit pas d’ajouts de façade.' });
   } else if (bati && !emprise.repere) ctx.addIssue({ code: 'custom', path: ['repere'], message: `repère absent : le bâtisseur « ${bati.type} » le lit` });
 });

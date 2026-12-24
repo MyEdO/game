@@ -31,6 +31,12 @@ describe('les saisies d’un formulaire lues comme Godot les lit (`saisie.gd`)',
     expect(appelDuFormulaire(formulaireRendu('verbe', [objet]))).toEqual({ type: 'verbe', args: [{ requis: null, dit: 'oui' }] });
   });
 
+  it('une saisie objet d’un seul champ du même nom ne l’écrit qu’une fois ; de plusieurs, elle les coiffe de sa rubrique (#7160)', () => {
+    const objet = (champs: Saisie[]): Saisie => ({ type: 'saisieObjet', id: 'o', ton: 'neutre', nom: 'patch', optionnel: false, libelle: 'Prédiction', champs });
+    const dits = (champs: Saisie[]) => formulaireRendu('verbe', [objet(champs)]).textContent!.split('Prédiction').length - 1;
+    expect([dits([texte('Prédiction', false)]), dits([texte('Prédiction', false), texte('dit', false)])]).toEqual([1, 2]);
+  });
+
   it('une saisie JSON illisible part null', () => {
     const json: Saisie = { type: 'saisieJson', id: 'j', ton: 'neutre', nom: 'roll', optionnel: false, libelle: 'roll', valeur: '' };
     const form = formulaireRendu('verbe', [json, texte('dit', false, 'oui')]);

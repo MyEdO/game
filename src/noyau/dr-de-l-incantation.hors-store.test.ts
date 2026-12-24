@@ -14,7 +14,6 @@ import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import {
   castLandProbability,
-  castTestDRModsInconditionnels,
   lignesDuTestDeMagie,
   resolveCasting,
 } from '../engine/magic';
@@ -23,7 +22,7 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import { applyOps, type GameOp } from '../engine/ops';
 import { getTestPolicy } from '../engine/testPolicy';
 import { cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
-import type { Combatant, LigneDeDR } from '../engine/types';
+import { type Combatant, type LigneDeDR } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { cascadeDeTest } from './cascade.testkit';
@@ -130,10 +129,11 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
     });
     it('un bonus de Domaine pour la prochaine aventure suit le Domaine du lancement d’un Sort commun, à toute issue (CRB 046 l.17)', () => {
       const c = poser(mage([]));
-      const nu = castTestDRModsInconditionnels(c, 'incantation', { spell: sort(COMMUN), env: {} }, cat);
+      const duTest = () => incanter(c, COMMUN, 73).sl;
+      const nu = duTest();
       applyOps(c, [{ op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'feu' }, bonus: 1, pourLaProchaineAventure: 'pendant' }],
         { auteurId: null, idNeuf: idsDeTest, label: 'Augures', catalogue: cat });
-      expect(castTestDRModsInconditionnels(c, 'incantation', { spell: sort(COMMUN), env: {} }, cat) - nu).toBe(1);
+      expect(duTest() - nu).toBe(1);
     });
   });
 

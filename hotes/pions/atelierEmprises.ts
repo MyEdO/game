@@ -363,7 +363,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
             <div class="ae-dimensions">
               <label>Hauteur (m)<input data-hauteur-cour type="number" step="any" min="0.01" value="2.4" required></label>
               <label>Teinte des vantaux<input data-teinte-cour type="color" value="#765138"></label>
-              <label>Grille en fer<input data-grille-cour type="checkbox"></label>
+              <label>Vantaux<select data-grille-cour><option value="">Pleins</option><option value="droite">En grille droite</option><option value="arquee">En grille montant vers le milieu</option></select></label>
               <label>Ouvert au début de la visite<input data-ouvert-cour type="checkbox"></label>
               <label>Pavés côté rue (m)<input data-paves-rue type="number" step="any" min="0" value="0" required></label>
               <label>Pavés côté cour (m)<input data-paves-cour type="number" step="any" min="0" value="0" required></label>
@@ -481,7 +481,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const panneauAcces = chercher('[data-acces-facade]'), conteneurDuFormulaire = chercher<HTMLFieldSetElement>('[data-formulaire]');
   const valeursDuFormulaire = chercher('[data-formulaire-valeurs]'), listeDesAjouts = chercher('[data-ajouts]'), ajoutDuFormulaire = chercher('[data-formulaire-ajout]');
   const oppose = chercher<HTMLSelectElement>('[data-pilier-oppose]');
-  const hauteurCour = entree('hauteur-cour'), teinteCour = entree('teinte-cour');
+  const grilleCour = chercher<HTMLSelectElement>('[data-grille-cour]'), hauteurCour = entree('hauteur-cour'), teinteCour = entree('teinte-cour');
   const pavesRue = entree('paves-rue'), pavesCour = entree('paves-cour');
   const niveau = chercher<HTMLSelectElement>('[data-niveau]'), facade = chercher<HTMLSelectElement>('[data-facade]');
   const modelePorte = chercher<HTMLSelectElement>('[data-modele-porte]'), modelePortail = chercher<HTMLSelectElement>('[data-modele-portail]');
@@ -1191,7 +1191,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (!candidats.length) oppose.add(new Option('Aucun autre pilier disponible', ''));
     hauteurCour.value = lien ? String(lien.hauteur) : hauteurCour.defaultValue;
     teinteCour.value = lien?.teinte ?? teinteCour.defaultValue;
-    entree('grille-cour').checked = !!lien?.grille;
+    grilleCour.value = lien?.grille ?? '';
     entree('ouvert-cour').checked = !!lien?.ouverteAuDepart;
     pavesRue.valueAsNumber = lien?.parvis?.rueM ?? 0;
     pavesCour.valueAsNumber = lien?.parvis?.courM ?? 0;
@@ -1949,10 +1949,10 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       throw new Error('Choisissez un autre pilier sans portail vers celui-ci.');
     const { de, vers } = axeDuPortail(e, autre);
     if (!distance(de, vers)) throw new Error('Écartez les piliers pour poser le portail.');
-    const rueM = pavesRue.valueAsNumber, courM = pavesCour.valueAsNumber;
+    const rueM = pavesRue.valueAsNumber, courM = pavesCour.valueAsNumber, grille = grilleCour.value as NonNullable<typeof pilier.portailVers>['grille'] | '', enseigne = pilier.portailVers?.enseigne;
     const portailVers = {
       pilier: autre.id, hauteur: hauteurCour.valueAsNumber, teinte: teinteCour.value,
-      grille: entree('grille-cour').checked, ouverteAuDepart: entree('ouvert-cour').checked,
+      ...(enseigne && { enseigne }), ...(grille && { grille }), ouverteAuDepart: entree('ouvert-cour').checked,
       ...(rueM || courM ? { parvis: { rueM, courM } } : {}),
     };
     remplacer({ ...e, batisseur: { ...pilier, portailVers } });

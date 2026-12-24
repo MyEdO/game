@@ -4,11 +4,11 @@
  * mousse montent au pied des murs. MyEdO/game#7264
  */
 import {
-  Color, DataArrayTexture, DataTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, NearestFilter, NoColorSpace, RedFormat, RepeatWrapping, RGFormat, SRGBColorSpace, type Texture,
+  Color, DataArrayTexture, DataTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, NearestFilter, NoColorSpace, RepeatWrapping, RGFormat, SRGBColorSpace, type Texture,
   Vector3,
 } from 'three';
 import { ABRIS, FORME_DE_LA_RUE, type Atmosphere } from './atmosphere';
-import type { ChampDuSol } from './champDuSol';
+import { BORD_AU_PLUS_M, type ChampDuSol } from './champDuSol';
 import { CHAMP } from './matieres';
 
 /** Ce que la matière peint d'un terrain : ses images, sa teinte, et s'il est dur (`terrains.built`). */
@@ -39,14 +39,17 @@ function couches(images: readonly (Texture | null)[], defaut: string, couleur: b
   return pile;
 }
 
-/** Les textures du champ `champ` : la distance au mur et l'usure, lues entre les texels, puis le rang du terrain. */
-function texturesDuChamp({ cote, distances, usures, rangs }: ChampDuSol): { mesures: DataTexture; terrains: DataTexture } {
-  const mesures = new Uint16Array(cote * cote * 2);
+/** Les textures du champ `champ` : la distance au mur et l'usure, lues entre les texels, puis le rang du terrain et la
+ *  distance à sa limite. */
+function texturesDuChamp({ cote, distances, usures, rangs, bords }: ChampDuSol): { mesures: DataTexture; terrains: DataTexture } {
+  const mesures = new Uint16Array(cote * cote * 2), sols = new Uint8Array(cote * cote * 2);
   for (let k = 0; k < distances.length; k++) {
     mesures[2 * k] = DataUtils.toHalfFloat(distances[k]);
     mesures[2 * k + 1] = DataUtils.toHalfFloat(usures[k]);
+    sols[2 * k] = rangs[k];
+    sols[2 * k + 1] = Math.round(bords[k] / BORD_AU_PLUS_M * 255);
   }
-  const deux = new DataTexture(mesures, cote, cote, RGFormat, HalfFloatType), terrains = new DataTexture(rangs, cote, cote, RedFormat);
+  const deux = new DataTexture(mesures, cote, cote, RGFormat, HalfFloatType), terrains = new DataTexture(sols, cote, cote, RGFormat);
   deux.minFilter = deux.magFilter = LinearFilter;
   terrains.minFilter = terrains.magFilter = NearestFilter;
   terrains.unpackAlignment = 1;
@@ -69,8 +72,9 @@ const FRAGMENTS = (n: number) => `
  vec3 couleurDuSol;
  vec3 bosseDuSol;
  float durDuSol;
- int rangDuSol(ivec2 i) {
-   return int(texelFetch(terrainsDuSol,clamp(i,ivec2(0),textureSize(terrainsDuSol,0)-1),0).r*255.+.5);
+ /* Le rang du terrain d'un texel, puis la distance (m) à sa limite. */
+ vec2 solDuTexel(ivec2 i) {
+   return texelFetch(terrainsDuSol,clamp(i,ivec2(0),textureSize(terrainsDuSol,0)-1),0).rg*vec2(255.,${BORD_AU_PLUS_M.toFixed(1)});
  }
  /* Un sol meuble se lit deux fois, tourné, pour que son motif ne se répète pas à l'œil. */
  void couche(int k,float part,vec2 p,vec2 dx,vec2 dy) {
@@ -99,17 +103,22 @@ const PEINTURE = `
  float leLong=dot(lieu,vec2(-dehors.y,dehors.x));
  float large=grain(lieu*.17),moyen=grain(lieu*.9),menu=grain(lieu*3.7),fin=grain(lieu*14.);
  couleurDuSol=vec3(0.);bosseDuSol=vec3(0.);durDuSol=0.;
- vec2 dansLeChamp=(lieu-cadreDuChamp.xy)/cadreDuChamp.z*vec2(textureSize(terrainsDuSol,0))-.5+(vec2(grain(lieu*1.9),grain(lieu*1.9+17.))-.5)*1.7;
+ vec2 dansLeChamp=(lieu-cadreDuChamp.xy)/cadreDuChamp.z*vec2(textureSize(terrainsDuSol,0))-.5+(vec2(grain(lieu*1.9),grain(lieu*1.9+17.))-.5)*mix(.3,1.9,smoothstep(.1,.5,use));
  ivec2 coin=ivec2(floor(dansLeChamp));
- vec2 fonte=smoothstep(.2,.8,fract(dansLeChamp));
- int nO=rangDuSol(coin),nE=rangDuSol(coin+ivec2(1,0)),sO=rangDuSol(coin+ivec2(0,1)),sE=rangDuSol(coin+ivec2(1,1));
- if(nO==nE&&nO==sO&&nO==sE) couche(nO,1.,lieu,pasX,pasY);
- else {
-   couche(nO,(1.-fonte.x)*(1.-fonte.y),lieu,pasX,pasY);
-   couche(nE,fonte.x*(1.-fonte.y),lieu,pasX,pasY);
-   couche(sO,(1.-fonte.x)*fonte.y,lieu,pasX,pasY);
-   couche(sE,fonte.x*fonte.y,lieu,pasX,pasY);
+ vec2 part=fract(dansLeChamp);
+ vec2 sols[4]=vec2[4](solDuTexel(coin),solDuTexel(coin+ivec2(1,0)),solDuTexel(coin+ivec2(0,1)),solDuTexel(coin+ivec2(1,1)));
+ float poids[4]=float[4]((1.-part.x)*(1.-part.y),part.x*(1.-part.y),(1.-part.x)*part.y,part.x*part.y);
+ /* La limite passe où la distance signée, d'un terrain à l'autre, s'annule entre les texels. */
+ float rang=sols[0].x,autre=rang,versLaLimite=0.,plus=0.;
+ for(int i=0;i<4;i++) {
+   bool meme=abs(sols[i].x-rang)<.5;
+   versLaLimite+=poids[i]*(meme?sols[i].y:-sols[i].y);
+   if(!meme&&poids[i]>=plus) { autre=sols[i].x;plus=poids[i]; }
  }
+ float fondu=mix(.05,.24,smoothstep(.1,.5,use))+finesse*.5;
+ float siens=abs(autre-rang)<.5?1.:smoothstep(-fondu,fondu,versLaLimite);
+ if(siens>0.) couche(int(rang+.5),siens,lieu,pasX,pasY);
+ if(siens<1.) couche(int(autre+.5),1.-siens,lieu,pasX,pasY);
  vec3 terreux=texture2D(humus,lieu*.37).rgb*vec3(.98,.9,.74);
  vec2 pente=vec2(0.);
  float presDeLOeil=1.-smoothstep(.02,.12,finesse);

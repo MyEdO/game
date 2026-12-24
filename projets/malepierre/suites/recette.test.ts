@@ -127,7 +127,7 @@ function batailleGagneeDuCas(cas: ApresLaBataille) {
 }
 
 /** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
-const GRAINE_DE_LA_BOUCLE = 2;
+const GRAINE_DE_LA_BOUCLE = 1;
 
 describe('recette du projet malepierre', () => {
   sousLaCadence('auto');
@@ -247,7 +247,7 @@ describe('recette du projet malepierre', () => {
     const livrerEtSolder = (o: PartieDeLHote) => {
       const { exiger } = pilote(o);
       const effectif = o.partie.etat().party.filter((h) => !h.dead).length;
-      const { adversaire } = leverLaBandeAdverse(o, effectif);
+      const adversaire = leverLaBandeAdverse(o, effectif);
       expect(adversaire.membres, 'la bande adverse levée à l’effectif du groupe').toHaveLength(effectif);
       const { issue, chefAdverse } = livrerBataille(o, adversaire);
       expect(issue, `la bataille finit en ${issue}`).not.toBe('impasse');

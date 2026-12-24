@@ -68,7 +68,7 @@ export interface CastingNumberMod {
    *  RAW n'imprime pas se pose ici, jamais en silence. */
   maison?: string;
   source: SourceRef;
-  /** Passage RAW VERBATIM qui porte le modificateur (règle stricte 5), absent quand l'entrée qui le porte l'a déjà. */
+  /** Passage RAW VERBATIM qui porte le modificateur, quand son porteur n'adresse pas déjà le sien (règle stricte 5), absent quand l'entrée qui le porte l'a déjà. */
   desc?: string;
 }
 

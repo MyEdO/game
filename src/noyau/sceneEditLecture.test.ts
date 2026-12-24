@@ -95,7 +95,7 @@ describe('les lectures de l’édition', () => {
   it('copie uniquement la part mécanique du prétiré sans reconstruire ses références', () => {
     const [pretire] = collectionDuCatalogue('pregens', CAT);
     const fiche = ficheDeHerosDuPretire(pretire);
-    expect(fiche).toStrictEqual({ ...FICHE, sortsParDomaine: undefined, variante: undefined });
+    expect(fiche).toStrictEqual({ ...FICHE, sortsParDomaine: undefined, variante: undefined, options: undefined });
     expect(fiche).not.toBe(pretire);
     expect(fiche.species).toBe(pretire.species);
     expect(fiche.carrieres).toBe(pretire.carrieres);

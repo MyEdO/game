@@ -60,16 +60,18 @@ export function poserPortail(a: AtelierDeBati, portail: Portail, egout: number) 
   hoop(x - 0.137, egout - 0.077, 1.577, 0.056, 0x826245, 0.013);
 }
 
-export function vantailDeGrille(largeur: number, hauteur: number, teinte: number) {
+/** Le vantail gauche d'une grille, axe des gonds en −largeur/2 ; `arquee`, il monte en arc jusqu'à la rive libre. */
+export function vantailDeGrille(largeur: number, hauteur: number, teinte: number, forme: 'droite' | 'arquee') {
   const a = atelierDeBati(), { box, cyl, hoop, rod } = a;
   const k = Math.min(1, largeur / 0.62, hauteur / 1.5), demi = largeur / 2;
   const bord = demi - 0.042 * k, bas = 0.09 * k, haut = hauteur - 0.27 * k;
   const bronze = 0x997855, acier = 0x685f55;
   const intervalles = Math.max(2, Math.round(2 * bord / 0.16)), pas = 2 * bord / intervalles;
+  const monte = (x: number) => forme === 'arquee' ? 0.32 * hauteur * Math.sin((Math.PI / 2) * ((x + bord) / (2 * bord))) : 0;
   for (let i = 0; i <= intervalles; i++) {
     const x = i * pas - bord, montant = i === 0 || i === intervalles;
     const section = (montant ? 0.071 : 0.031) * k;
-    const pointe = hauteur - (montant ? 0 : 0.046) * k;
+    const pointe = hauteur - (montant ? 0 : 0.046) * k + monte(x);
     const col = pointe - 0.174 * k;
     box(x, (bas + col) / 2, 0, section, col - bas, section, 'iron', teinte);
     cyl(x, col - 0.025 * k, 0, section * 0.82, 0.034 * k, 'iron', bronze, section * 0.82, 8);
@@ -87,6 +89,10 @@ export function vantailDeGrille(largeur: number, hauteur: number, teinte: number
     const x = i * pas - bord, y = haut - 0.145 * k;
     for (const s of [-1, 1]) for (const t of [-1, 1])
       rod([x, y + s * 0.126 * k, 0], [x + t * pas, y, 0], 0.02 * k, 0.023 * k, acier, 'iron');
+  }
+  if (forme === 'arquee') for (let i = 0; i < intervalles; i++) {
+    const [x, X] = [i * pas - bord, (i + 1) * pas - bord];
+    rod([x, haut + 0.04 * k + monte(x), 0], [X, haut + 0.04 * k + monte(X), 0], 0.055 * k, 0.074 * k, teinte, 'iron');
   }
   const prise = Math.min(1.13, hauteur * 0.48);
   for (const s of [-1, 1]) {

@@ -7,10 +7,10 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import {
-  armourCastDRPenalty, castingNumberOf, castTestDRModsInconditionnels, focalisationPour, focusSkillFor,
+  armourCastDRPenalty, castingNumberOf, castTestDRModsInconditionnels, crediterLaReserve, focalisationPour, focusSkillFor,
 } from './magic';
 import {
-  auDomaineDuLancement, domaineDuLancement, domainesDuLancement, domainSpellsKnown, retenirLeSort, spellCost, verdictApprentissage,
+  auDomaineDuLancement, domaineDuLancement, domainesDuLancement, domainesOuRetenir, domainesRetenus, domainSpellsKnown, oublierLeSort, retenirLeSort, spellCost, verdictApprentissage,
 } from './grimoire';
 import { arcaneDomainGate } from './careerSlots';
 import type { Combatant } from './types';
@@ -65,10 +65,23 @@ describe('un Sort commun se retient sous un Domaine (HEPG 35 l.25-29)', () => {
     expect(domainesDuLancement(creature, sort(SORT_COMMUN.id), cat)).toEqual([A, B]);
   });
 
+  it('oublié, il ne reste sous aucun Domaine, et se rachète sous chacun (CRB 070 l.208)', () => {
+    const w = retenant(mageDeDeuxDomaines(), SORT_COMMUN.id, A, B);
+    oublierLeSort(w, SORT_COMMUN.id);
+    expect([w.spells, domainesRetenus(w, SORT_COMMUN.id)]).toEqual([[], []]);
+    expect(domainesOuRetenir(w, sort(SORT_COMMUN.id), cat)).toEqual([A, B]);
+  });
+
   it('la Focalisation testée est celle du Domaine du lancement (LDB 46 l.130 ; LDB 47 l.309)', () => {
     const w = mageDeDeuxDomaines({ skills: [focalisation(A, 20)] });
     expect(focusSkillFor(w, lanceEn(SORT_COMMUN.id, A), cat)?.spec).toBe(A);
     expect(focusSkillFor(w, lanceEn(SORT_COMMUN.id, B), cat)).toBeUndefined();
+  });
+
+  it('la réserve qu’ouvre un gain hors Test porte le Domaine du lancement (CRB 070 l.57-59)', () => {
+    const w = retenant(mageDeDeuxDomaines(), SORT_COMMUN.id, B);
+    expect(crediterLaReserve(w, 2, SORT_COMMUN.id, cat)).toBe(true);
+    expect(w.focus).toEqual({ spell: SORT_COMMUN.id, domaine: B, dr: 2 });
   });
 
   it('un lanceur à un seul Domaine : un achat, un Domaine, aucun choix', () => {

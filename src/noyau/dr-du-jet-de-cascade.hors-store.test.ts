@@ -1,6 +1,6 @@
 /**
  * Le DR d'un jet de cascade, une seule fonction (`drDuJetDeCascade`), étape mono comme rangée de bande : `meta.modificateurDR`
- * sur tout jet, le DR de réussite du porteur (`drDeReussiteDuTest`), lu au dé, sur le jet modifié s'il est réussi, puis la
+ * et les DR du porteur (`drDuPorteur`), lus au dé, ceux d'une réussite seule sur le jet modifié s'il est réussi, puis la
  * ré-opposition au jet figé. #6639 ; #6808
  * LDB 10 l.19 ; LDB 10 l.1016-1020 ; LDB 12 l.160, l.206 ; LDB 17 l.24 ; CRB 024 l.58-63
  */
@@ -111,10 +111,10 @@ describe('rangée de bande', () => {
   });
 });
 
-describe('cœur 5e : la réussite se juge après `meta.modificateurDR`', () => {
+describe('cœur 5e : la réussite se juge après tous les DR (CRB 024 l.58-63)', () => {
   beforeEach(() => ouvrir(catalogueDuJeu5e()));
 
-  it('un jet que le modificateur fait réussir prend le DR de réussite', () => {
+  it('le modificateur et le DR du porteur jugent ensemble le jet', () => {
     const a = heros('a', DEUX_DR); const b = heros('b');
     banc.setState({ party: [a, b] });
     imposerLesD100(55, 55);
@@ -126,7 +126,7 @@ describe('cœur 5e : la réussite se juge après `meta.modificateurDR`', () => {
     expect(evaluateTest(55, cibleDuTest(50)).success, 'prémisse : le dé nu échoue').toBe(false);
     expect(jetDe('b').success, 'prémisse : le modificateur fait réussir le jet').toBe(true);
     expect(jetDe('a').success).toBe(true);
-    expect([jetDe('a').drComptes, jetDe('a').drDeReussite, jetDe('b').drDeReussite], 'la part de réussite, hors du verdict').toEqual([1, 2, undefined]);
+    expect([jetDe('a').drComptes, jetDe('a').drDeReussite, jetDe('b').drComptes], 'aucune part hors du verdict').toEqual([3, undefined, 1]);
   });
 
   it('le dé fixé égal au dé naturel rend la même issue : les modificateurs ne se recomptent pas', () => {
@@ -136,7 +136,7 @@ describe('cœur 5e : la réussite se juge après `meta.modificateurDR`', () => {
     lancerLesRangees('a');
     const issue = (r: CascadeRoll) => ({ sl: r.sl, success: r.success, drComptes: r.drComptes ?? 0, drDeReussite: r.drDeReussite ?? 0 });
     const naturel = issue(jetDe('a'));
-    expect([naturel.drComptes, naturel.drDeReussite], 'prémisse : le modificateur et le bonus d’une réussite sont comptés').toEqual([1, 2]);
+    expect([naturel.drComptes, naturel.drDeReussite], 'prémisse : le modificateur et le DR du porteur sont comptés').toEqual([3, 0]);
     setDesFixes(true);
     g().jetImposerLeResultat('cascadeEnBande', 55, 'a');
     expect(issue(jetDe('a'))).toEqual(naturel);
@@ -222,7 +222,7 @@ describe('Test combiné : chaque lecture prend le DR de réussite de ce qu’ell
   });
 });
 
-describe('cœur 5e à la Chance « +1 DR » : le jet qu’elle fait réussir prend le DR de réussite (LDB 17 l.24 ; LDB 10 l.19)', () => {
+describe('cœur 5e à la Chance « +1 DR » : le DR du porteur, déjà jugé, ne se recompte pas (CRB 024 l.58-63)', () => {
   const CHANCE = reserve('chance', [], [depense('ajouterUnDR', '5e')]);
   beforeEach(() => ouvrir(composer({ ...BIBLIOTHEQUE, ...remplacerLesEntrees(BIBLIOTHEQUE, 'characteristics', [CHANCE]) }, JEU_DE_TEST_5E.composition)));
   const chanceux = () => heros('a', { ...DEUX_DR, fortune: 1 });
@@ -256,10 +256,10 @@ describe('cœur 5e à la Chance « +1 DR » : le jet qu’elle fait réussir pre
     return [avant, issue(g().pendingTest!)];
   };
 
-  it.each([['étape mono', enMono({})], ['rangée de bande', enBande], ['Test de scène', enScene]] as const)('%s : 51 contre 50 rejoint 50 contre 50, un échec qui le reste ne prend que 1', (_nom, jouerLe) => {
+  it.each([['étape mono', enMono({})], ['rangée de bande', enBande], ['Test de scène', enScene]] as const)('%s : chaque issue ne prend que 1, un échec peut réussir', (_nom, jouerLe) => {
     expect(jouerLe(50)).toEqual([[2, true], [3, true]]);
-    expect(jouerLe(51)).toEqual([[0, false], [3, true]]);
-    expect(jouerLe(75)).toEqual([[-2, false], [-1, false]]);
+    expect(jouerLe(51)).toEqual([[2, true], [3, true]]);
+    expect(jouerLe(85)).toEqual([[-1, false], [0, false]]);
   });
 
   it('jet propre réussi, opposition perdue : la Chance n’ajoute que 1', () => {

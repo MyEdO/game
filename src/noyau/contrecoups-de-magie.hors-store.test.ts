@@ -1,7 +1,7 @@
 /**
  * Les tirages d'Incantation Imparfaite d'un Test d'Incantation et d'un Test de Focalisation, et le cumul de la
  * Focalisation, joués par les verbes du jeu. LDB 46 l.28, l.89, l.107-113, l.130-140, l.150 ; LDB 49 l.5 ;
- * LDB 12 l.174 ; CRB 070 l.41-45, l.127-133 ; CRB 076 l.111-113 ; VDM 02 l.131, l.145-149, l.157-163 ; #6153, #6810
+ * LDB 12 l.174 ; CRB 070 l.41-45, l.59-63, l.127-133 ; VDM 02 l.131, l.145-149, l.157-163 ; #6153, #6810
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -298,9 +298,11 @@ describe('cœur 5e près d’une Influence corruptrice : la seule Mineure due de
     }
   });
 
-  it('Focalisation : un échec au 8 n’entraîne rien ; un Critique, une Majeure', () => {
+  it('Focalisation : ni un échec au 8 ni un Critique n’entraînent rien ; un double raté, une Majeure', () => {
     expect(focaliser(68, { corruption: true })).toEqual([]);
-    expect(focaliser(33, { corruption: true })).toEqual(['majeure']);
+    expect(focaliser(33, { corruption: true })).toEqual([]);
+    expect(focaliser(77, { corruption: true })).toEqual(['majeure']);
+    expect(focaliser(77)).toEqual(['mineure']);
   });
 });
 
@@ -331,7 +333,7 @@ describe('double choisi par « Je ne faillirai pas ! » (LDB 17 l.68 ; LDB 46 l.
   });
 });
 
-describe('cumul de la Focalisation (LDB 12 l.174 ; LDB 46 l.150 ; CRB 076 l.111-113)', () => {
+describe('cumul de la Focalisation (LDB 12 l.174 ; LDB 46 l.150 ; CRB 070 l.59, l.63)', () => {
   const enArmure = (dr: number) => lanceur({ items: [PLASTRON], focus: { spell: SORT_B.id, dr } });
 
   it('4e : une réussite à DR négatif retire son DR à la réserve, sans descendre sous 0', () => {
@@ -343,18 +345,12 @@ describe('cumul de la Focalisation (LDB 12 l.174 ; LDB 46 l.150 ; CRB 076 l.111-
     expect(w().focus).toEqual({ spell: SORT_B.id, domaine: DOMAINE_B.id, dr: 0 });
   });
 
-  it('5e : un échec qui porte le total sous 0 perd la réserve, et le dit ; à 0 ou plus, elle reste', () => {
+  it('5e : un échec simple laisse la réserve, si basse soit-elle', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDesContrecoups(fond, { [VDM]: false, [SORCELLERIE]: false }, '5e'), cadence: 'manuel', desFixes: true });
-    const perdues = () => g().journal.filter((e) => e.sorte === 'focalisation' && e.issue.id === 'perdue');
-    const avec = (dr: number) => lanceur({ focus: { spell: SORT_B.id, dr } });
-    focaliser(87, { sort: SORT_B.id, c: avec(5) });
-    const cout = 5 - w().focus!.dr;
-    expect(cout).toBeGreaterThan(1);
-    expect(perdues()).toEqual([]);
-    focaliser(87, { sort: SORT_B.id, c: avec(cout) });
-    expect(w().focus).toEqual({ spell: SORT_B.id, domaine: DOMAINE_B.id, dr: 0 });
-    focaliser(87, { sort: SORT_B.id, c: avec(cout - 1) });
-    expect(w().focus).toBeUndefined();
-    expect(perdues()).toMatchObject([{ sort: { id: SORT_B.id }, issue: { dr: cout - 1 } }]);
+    for (const dr of [5, 1]) {
+      focaliser(87, { sort: SORT_B.id, c: lanceur({ focus: { spell: SORT_B.id, dr } }) });
+      expect(w().focus).toEqual({ spell: SORT_B.id, domaine: DOMAINE_B.id, dr });
+    }
+    expect(g().journal.filter((e) => e.sorte === 'focalisation' && e.issue.id === 'perdue')).toEqual([]);
   });
 });

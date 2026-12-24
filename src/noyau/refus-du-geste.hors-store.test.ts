@@ -56,7 +56,7 @@ function horsCandidat(a: Combatant, b: BattleState): GesteDuNoyau[] {
     ['armerLAttaque', [X]], ['lancerLAttaqueDeZone', [X]], ['rechargerLArme', [X]], ['approvisionnerLArme', [X]],
     ['approvisionnerLArme', [munition, X]], ['aspergerDEau', [X]], ['aspergerDEau', [autre]], ['gagnerLAvantage', [X]],
     ['faireUnBattement', [X]], ['tenterDeDistraire', [X]], ['manoeuvrerSurSoi', [X]], ['monterEnSelle', [X]],
-    ['servirLePoste', [X]], ['manoeuvrerLeNavire', [autre]],
+    ['servirLePoste', [X]], ['prendreLaStation', [X, 'pont']], ['prendreLaStation', [autre, 'pont']], ['manoeuvrerLeNavire', [autre]],
     ['chanterLaChanson', [autre]], ['chanterLaChanson', [X]],
   ];
   return gestes.map(([verbe, args]) => ({ verbe, args }) as GesteDuNoyau);

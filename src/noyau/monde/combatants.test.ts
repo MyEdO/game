@@ -4,7 +4,8 @@ import type { Scene } from './scene';
 import { CAP_GROUPE, capDuGroupe, estDebout, meneurDuMonde, meneurDeboutDuMonde, niMortNiATerre, poserCapDuGroupe } from './combatants';
 import { mouvementDuGroupe, optionsDeCheminDuGroupe } from './exploreNav';
 import { isOutOfAction, projeterLesEtats } from '../../engine/conditions';
-import { maxJumpTiles } from '../../engine/movement';
+import { porteesDuSaut } from '../../engine/movement';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { createHero } from '../../engine/character';
 import type { Combatant } from '../../engine/types';
@@ -151,19 +152,20 @@ describe('cap du GROUPE — UNE entrée, keyée par aucun héros', () => {
 });
 
 describe('mouvementDuGroupe — l’allure du traînard NI MORT NI À TERRE', () => {
+  const cat = catalogueDuProcessus();
   /** Héros COMPLET : `effectiveMovement` lit la fiche (espèce, encombrement). */
   const vrai = (id: string, graine: number) =>
     createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: graine });
 
   it('groupe VIDE → allure 0, et le saut retombe au plancher du moteur', () => {
-    expect(mouvementDuGroupe([])).toBe(0);
-    expect(optionsDeCheminDuGroupe({ metresPerTile: 2 } as Scene, []).jump).toBe(maxJumpTiles(0, 2));
+    expect(mouvementDuGroupe([], cat)).toBe(0);
+    expect(optionsDeCheminDuGroupe({ metresPerTile: 2 } as Scene, [], cat).jump).toBe(porteesDuSaut(0, 2, cat).max);
   });
 
   it('groupe ENTIÈREMENT à terre → 0 : personne ne prend d’élan', () => {
     const a = vrai('a', 1);
     a.wounds.current = 0;
-    expect(mouvementDuGroupe([a])).toBe(0);
+    expect(mouvementDuGroupe([a], cat)).toBe(0);
   });
 
   it('un INCONSCIENT à Blessures restantes COMPTE encore, un héros À TERRE non', () => {
@@ -171,19 +173,19 @@ describe('mouvementDuGroupe — l’allure du traînard NI MORT NI À TERRE', ()
     const ko = vrai('ko', 2);
     projeterLesEtats(ko, [{ id: 'inconscient', value: 1 }]);
     expect(niMortNiATerre(ko), 'la population de la portée de saut ne regarde que mort / 0 Blessure').toBe(true);
-    expect(mouvementDuGroupe([debout])).toBeGreaterThan(1);
+    expect(mouvementDuGroupe([debout], cat)).toBeGreaterThan(1);
     // Il COMPTE, et c'est `effectiveMovement` (gating de l'État, données) qui le met à 0 — pas ce module.
     expect(effectiveMovement(ko)).toBe(0);
-    expect(mouvementDuGroupe([debout, ko])).toBe(0);
+    expect(mouvementDuGroupe([debout, ko], cat)).toBe(0);
     ko.wounds.current = 0;
-    expect(mouvementDuGroupe([debout, ko]), 'à 0 Blessure il sort du minimum')
-      .toBe(mouvementDuGroupe([debout]));
+    expect(mouvementDuGroupe([debout, ko], cat), 'à 0 Blessure il sort du minimum')
+      .toBe(mouvementDuGroupe([debout], cat));
   });
 
   it('un héros DEBOUT plus lent, lui, abaisse bien l’allure', () => {
     const rapide = vrai('rapide', 1);
     const lent = vrai('lent', 2);
     lent.movement = 1;
-    expect(mouvementDuGroupe([rapide, lent])).toBeLessThan(mouvementDuGroupe([rapide]));
+    expect(mouvementDuGroupe([rapide, lent], cat)).toBeLessThan(mouvementDuGroupe([rapide], cat));
   });
 });

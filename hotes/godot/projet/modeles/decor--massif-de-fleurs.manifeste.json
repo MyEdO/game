@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "massif-de-fleurs"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "terre",
+      "palette": "cuir",
+      "matiere": "prop--terre-battue"
+    },
+    {
+      "nom": "feuillage",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--chapeau-rouge"
+    },
+    {
+      "nom": "blanche",
+      "palette": "vet1",
+      "matiere": "prop--petale"
+    },
+    {
+      "nom": "orange",
+      "palette": "vet2",
+      "matiere": "prop--toile-orange"
+    }
+  ],
+  "glb": {
+    "sha256": "f34c4438e542cb3b2a6b95486cc9c9352757ed1db2ae8129afefa91a084de7d9",
+    "octets": 164812
+  }
+}
