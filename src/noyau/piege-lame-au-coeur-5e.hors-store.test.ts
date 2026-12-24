@@ -120,6 +120,17 @@ describe('Piège-lame au cœur 5e (CRB 086 l.270-272)', () => {
       expect([tient(A, 'lame-a'), vif(D).items!.some((i) => i.uid === 'lame-a'), auSol(), elanDe(vif(D))]).toEqual([false, true, [], 0]);
     });
 
+    it('la prêtresse de Shallya : « saisir » annonce l’infraction et n’est plus le défaut ; prise, elle la paie (LDB 31 l.39)', () => {
+      const { D, A } = duel(CAT_5E);
+      armerLaSaisie(D);
+      vif(D).talents!.push({ talentId: 'beni', spec: 'shallya', times: 1 } as never);
+      parerDUnCritique(D, A);
+      const averties = etapeDuPiege()!.options!.filter((o) => o.detail?.startsWith('Infraction (Shallya)')).map((o) => o.key);
+      expect([averties, etapeDuPiege()!.defaultChoice]).toEqual([['saisirEtBriser', 'saisir'], 'briser']);
+      trancher('saisir');
+      expect([tient(D, 'lame-a'), vif(D).sinPoints]).toEqual([true, 2]);
+    });
+
     it.each<[string, (D: Combatant) => void]>([
       ['sans le Talent', (D) => { vif(D).talents = []; }],
       ['sans Momentum', (D) => { poserLElan(vif(D), 0); }],

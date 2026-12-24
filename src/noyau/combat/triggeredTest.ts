@@ -84,6 +84,7 @@ import {
   type PasDeFlow,
   type ResteDuFlow,
   executerFlow,
+  flowHasFreeAttack,
   flowHasImpureOp,
   flowHasOpADe,
   flowOffreUnChoixDOp,
@@ -96,6 +97,7 @@ import {
 } from '../../engine/flowCore';
 import { issuesSelonLaTaille } from '../../engine/combat';
 import { TEST_DE_PRIERE } from '../../engine/magic';
+import type { FaitAccompli } from '../../engine/actesReconnus';
 import { viseLeTest } from '../../engine/talentsPossedes';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { combatConditionCtx, runPureFlowLines } from './flowEval';
@@ -123,6 +125,7 @@ import {
 } from '../combatEffects';
 import { journaliser } from '../combatLog';
 import { refuserGeste } from '../refusVisible';
+import { agressionDe, choixAverti, consentir } from '../infraction';
 import { ancreDeLaCascade, pushStep, resoudreOppositionDeCascade, stepOpposedFreeze } from '../cascade';
 import type { Jeu } from '../etat';
 
@@ -575,6 +578,12 @@ function detailDeLOffre(c: Combatant, reponse: 'oui' | 'non', branche: Flow | un
   ].join(' ') };
 }
 
+/** Ce qu'accomplirait la branche `oui` d'un choix sous `ctx` : l'attaque gratuite qu'elle accorde. LDB 40 l.25-31 */
+function faitsDeLaGratuite(ctx: Pick<ExecCtx, 'get' | 'freeAttack'>, oui: Flow): FaitAccompli[] {
+  const cible = ctx.freeAttack && flowHasFreeAttack(oui) ? inBattleId(ctx.get().battle, ctx.freeAttack.targetId) : undefined;
+  return cible ? [agressionDe(cible)] : [];
+}
+
 /** Étapes de cascade des Tests de FIN DE ROUND en DONNÉES pour un porteur SURFACÉ (`surfaceOf` — un
  *  siège humain QUELCONQUE le tient, cadence manuelle) : pour chaque SOURCE d'effets déclenchés
  *  (États : récupération d'Empoisonné/Brisé LDB 16 ; TALENTS : Contrôle de la
@@ -926,11 +935,14 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     // Déstabilisante : le porteur décide, le Test opposé vise la VICTIME ; un sort : sa cible), on sérialise
     // son id pour le restaurer en `ctx.target` côté applier (sinon la branche viserait le décideur).
     const branchTargetId = ctx.target && ctx.target.id !== decider.id ? ctx.target.id : undefined;
+    const faits = faitsDeLaGratuite(ctx, node.oui);
     pushStep(ctx.set, (index) => choiceStep({
       id: `choixDeclenche-${decider.id}-${index}`,
       kind: 'choixDeclenche', actorId: decider.id, icon: node.icon ?? 'interface/reflexion', label: dataLabel(node.invite),
-      options: [{ ...oui, ...detailDeLOffre(decider, 'oui', node.oui, conditionsDuFlow(ctx, cat), ctx.acte, cat), ...(abordable ? {} : { refus: { motif: 'elanInsuffisant', qui: nomDe(decider), cout: cout ?? 0, avantage: spendableAdvantage(ctx.get().battle, decider) } }) }, { ...non, ...detailDeLOffre(decider, 'non', node.non, conditionsDuFlow(ctx, cat), ctx.acte, cat) }],
-      defaultChoice: 'non',
+      ...choixAverti(ctx.get(), decider, {
+        options: [{ ...oui, ...detailDeLOffre(decider, 'oui', node.oui, conditionsDuFlow(ctx, cat), ctx.acte, cat), ...(abordable ? {} : { refus: { motif: 'elanInsuffisant', qui: nomDe(decider), cout: cout ?? 0, avantage: spendableAdvantage(ctx.get().battle, decider) } }) }, { ...non, ...detailDeLOffre(decider, 'non', node.non, conditionsDuFlow(ctx, cat), ctx.acte, cat) }],
+        defaultChoice: 'non',
+      }, ['oui'], faits, 'non', cat),
       meta: {
         choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, after, differeLaSuite: true,
         ...(cout != null ? { coutEnAvantage: cout } : {}),
@@ -1236,6 +1248,7 @@ export const TABLES = {
       if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
       const ctx: ExecCtx = { get, set, target: branchTarget, caster: hero, label: step.label ?? 'Réaction', opsCtx: oc, ...(freeAttack ? { freeAttack } : {}) };
       const branche = can ? (yesFlow ?? EMPTY_FLOW) : (noFlow ?? EMPTY_FLOW);
+      if (can) consentir(hero, faitsDeLaGratuite(ctx, branche), get().gameTime, get().catalogue);
       runCombatFlow(ctx, { kind: 'sequence', etapes: [branche, step.meta?.after ?? EMPTY_FLOW] });
       if (prixRefuse) refuserGeste(get, set, prixRefuse);
       return { applique: drainPendingLog(get, set).map((e) => e.entree) };

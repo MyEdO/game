@@ -3,6 +3,7 @@
  * effectif, l'équipe que chacun demande, et leur mise en batterie devant l'enceinte, servis par le camp.
  */
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { leDieuReprouveLePort } from '../../engine/magic';
 import type { Possession } from '../../engine/possession';
 import { weaponHasCap } from '../../engine/structures';
 import { warMachineCrewPenalty } from '../../engine/warMachineCrew';
@@ -47,7 +48,7 @@ export interface MiseEnBatterie {
 
 /** Met en batterie sur `scene` les `machines` du camp `hommes`, tournées vers `cap`, chacune à la case libre la plus proche
  *  de `depart` qui loge son empreinte et sa formation (`crewFormationSlots`), hors des cases `prises`, qu'elle prend avec
- *  ses servants : son propriétaire en tête s'il est du camp, puis les hommes sans machine, jusqu'à son équipe. Une machine
+ *  ses servants : son propriétaire en tête s'il est du camp, puis les hommes sans machine, jusqu'à son équipe, hors ceux dont le dieu la réprouve (`leDieuReprouveLePort`). Une machine
  *  que les hommes restants ne servent pas (`serviePar`), ou sans place, n'entre pas. `arriere` : la case d'où se forment les
  *  autres hommes, derrière la plus grande machine et sa formation. MyEdO/game#7632 */
 export function mettreEnBatterie(scene: Scene, depart: Pt, hommes: readonly Combatant[], machines: readonly MachineDeSiege[], cap: Dir8, prises: Set<string>, cat: Catalogue): { mises: MiseEnBatterie[]; arriere: Pt } {
@@ -57,7 +58,8 @@ export function mettreEnBatterie(scene: Scene, depart: Pt, hommes: readonly Comb
   const rayon = Math.max(scene.dimensions.w, scene.dimensions.h);
   const mises = machines.flatMap((machine): MiseEnBatterie[] => {
     const equipe = equipeDe(machine, cat);
-    const servants = [...libres].sort((a, b) => Number(b === machine.ownerId) - Number(a === machine.ownerId)).slice(0, equipe);
+    const reprouve = new Set(hommes.filter((h) => leDieuReprouveLePort(h, { trappingId: machine.trappingId, subType: ficheDe(machine, cat).subType?.id }, cat)).map((h) => h.id));
+    const servants = [...libres].filter((id) => !reprouve.has(id)).sort((a, b) => Number(b === machine.ownerId) - Number(a === machine.ownerId)).slice(0, equipe);
     if (!serviePar(machine, servants.length, cat)) return [];
     const cote = coteDe(machine, cat);
     const formation = (pos: Pt) => crewFormationSlots({ pos, footprint: cote }, { crewIds: servants }, { heading: cap });

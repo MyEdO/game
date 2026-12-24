@@ -1583,13 +1583,17 @@ export type TraumaInflige = Pick<Extract<Effect, { type: 'inflictTrauma' }>, 'tr
 /** Le coup qu'un Test joué avant lui retient (étapes `protection` et `mainEnsanglantee`), par site de reprise : l'attaque
  *  déclarée `pa` ; une attaque de la série subie, les Tests `franchis` à sa reprise ; un Tir rapide de l'IA, les tireurs
  *  `faits` ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ ; un projectile
- *  de la volée `queue`. ADE II 04 l.287 ; LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.163-164 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
+ *  de la volée `queue` ; l'attaque gratuite `op` ; la frappe passive du défenseur, à l'après-coup `queue` ; la saisie au vol
+ *  de l'arme `arme` que perd `porteurId`. ADE II 04 l.287 ; LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.163-164 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
 export type CoupRetenu =
   | { mode: 'declaration'; pa: PendingAttack; title: string; icon: IconId }
   | { mode: 'serie'; franchis: ('protection' | 'main')[] }
   | { mode: 'tirRapide'; cibleId: string; faits: string[] }
   | { mode: 'secondeFrappe'; offWeaponUid: string; jet: number; premiere: QueueDuCoup }
-  | { mode: 'volee'; cibleId: string; queue: QueueDuCoup };
+  | { mode: 'volee'; cibleId: string; queue: QueueDuCoup }
+  | { mode: 'gratuite'; op: Extract<GameOp, { op: 'grantFreeAttack' }>; fa: FreeAttackFreeze; source?: EffectSource }
+  | { mode: 'reaction'; queue: QueueDuCoup }
+  | { mode: 'saisie'; porteurId: string; arme: Weapon };
 /** Contexte SÉRIALISABLE d'une ATTAQUE GRATUITE de talent (op `grantFreeAttack`) porté par une étape de
  *  cascade : la CIBLE de la frappe (`targetId` — un TIERS : le chargeur pour Frappe réactive), le plafond
  *  /Round (`cap` = niveau du talent) et la `key` d'imputation (`freeAttacksThisRound`). Reconstruit l'`exec`
@@ -1598,8 +1602,9 @@ export interface FreeAttackFreeze {
   targetId: string;
   cap: number;
   key: string;
-  /** Le coup qui ouvre l'attaque de l'autre main : l'arme qui l'a porté et sa touche. CRB 036 l.214 ; CRB 086 l.246 */
-  apresLeCoup?: { armeUid: string; touche: boolean };
+  /** Le coup que l'attaque gratuite suit dans le même geste : l'arme qui l'a porté et sa touche. CRB 036 l.214 ;
+   *  CRB 086 l.246 ; LDB 10 l.72 */
+  apresLeCoup?: { armeUid?: string; touche: boolean };
   /** La prise que l'attaquant lâche sur la cible une fois la frappe appliquée (`SuiteDeCoup.lacherLaCible`). LDB 85 l.213 ;
    *  CRB 115 l.328 */
   lacherLaCible?: true;

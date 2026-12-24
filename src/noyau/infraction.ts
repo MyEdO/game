@@ -8,6 +8,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { cleDeConscience, cleDuConsentement, gesteAccompliEnConscience, oublierLesGestesEnConscience, type FaitAccompli } from '../engine/actesReconnus';
 import { commandementsTrahis, culteDe, gardesDesCommandements, gesteFerme, infractionsDuGeste, type CommandementReconnu } from '../engine/magic';
 import { cadenceAuto } from '../engine/cadence';
+import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { nomDe } from '../engine/nom';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { spellOpsVisees } from '../engine/flowCore';
@@ -49,6 +50,32 @@ export function avertissementDInfraction(c: Combatant, faits: readonly FaitAccom
   return commandements.length ? { dieu: nomDuDieu(commandements, cat), peche: pecheDe(commandements) } : null;
 }
 
+/** Ce qu'annonce l'option qui accomplit un geste enfreignant `commandements`. LDB 40 l.25-31 */
+const detailDesCommandements = (commandements: readonly CommandementReconnu[], cat: Catalogue): string =>
+  t('infraction.persister.detail', { dieu: nomDuDieu(commandements, cat), commandements: commandements.map((k) => k.label).join(' ; '), n: pecheDe(commandements), s: pluriel(pecheDe(commandements)) });
+
+/** Les options d'une fenêtre où `c` choisit, dont `engageantes` accomplissent `faits` : elles annoncent le commandement
+ *  enfreint et son prix, et le défaut passe à `sinon`. La prendre vaut consentement (`consentir`). LDB 40 l.25-31 */
+export function choixAverti<O extends { key: string; detail?: string }>(s: Jeu, c: Combatant, choix: { options: O[]; defaultChoice: string }, engageantes: readonly string[], faits: readonly FaitAccompli[], sinon: string, cat: Catalogue): { options: O[]; defaultChoice: string } {
+  const commandements = distincts(infractionsAConsentir(c, faits, s.gameTime, cat));
+  if (!commandements.length) return choix;
+  const averti = detailDesCommandements(commandements, cat);
+  return {
+    options: choix.options.map((o) => (engageantes.includes(o.key) ? { ...o, detail: [o.detail, averti].filter(Boolean).join(' ') } : o)),
+    defaultChoice: engageantes.includes(choix.defaultChoice) ? sinon : choix.defaultChoice,
+  };
+}
+
+/** `c` consent à ce que `faits` enfreindraient, annoncé par la fenêtre qu'il vient de trancher (`choixAverti`). LDB 40 l.25-31 */
+export function consentir(c: Combatant, faits: readonly FaitAccompli[], now: number, cat: Catalogue): void {
+  const infractions = infractionsAConsentir(c, faits, now, cat);
+  if (infractions.length) c.infractionsConsenties = [...c.infractionsConsenties ?? [], ...infractions.map((i) => i.consentement)];
+}
+
+/** Les infractions de `faits` auxquelles `c` n'a pas consenti. */
+const infractionsAConsentir = (c: Combatant, faits: readonly FaitAccompli[], now: number, cat: Catalogue): ReturnType<typeof infractionsDesFaits> =>
+  infractionsDesFaits(c, faits, now, cat).filter((i) => !c.infractionsConsenties?.includes(i.consentement));
+
 const distincts = (infractions: readonly { commandement: CommandementReconnu }[]): CommandementReconnu[] =>
   [...new Map(infractions.map(({ commandement }) => [commandement.cle, commandement])).values()];
 const pecheDe = (commandements: readonly CommandementReconnu[]): number => commandements.reduce((n, k) => n + k.peche, 0);
@@ -82,16 +109,14 @@ export function retenuParLInfraction(get: Get, set: SetFn, c: Combatant, faits: 
   if (refuseParLaConscience(get, set, c, faits, reprise)) return true;
   const vaut = battle || auRejeu;
   if (!vaut) retirerLesConsentements(get, set, c.id);
-  const infractions = infractionsDesFaits(c, faits, s.gameTime, cat).filter((i) => !vaut || !c.infractionsConsenties?.includes(i.consentement));
+  const infractions = (vaut ? infractionsAConsentir : infractionsDesFaits)(c, faits, s.gameTime, cat);
   if (!infractions.length || !choisitLuiMeme(s, c)) return retenuParLaConscience(get, set, c, faits, { ...repriseDe(reprise), enchaine });
   const commandements = distincts(infractions);
-  const dieu = nomDuDieu(commandements, cat);
-  const n = pecheDe(commandements);
   const step = choiceStep({
     id: idDansLaSequence(get, 'infraction'), kind: 'infraction', label: t('fenetre.infraction'), actorId: c.id,
     options: [
       { key: 'renoncer', label: t('infraction.renoncer'), detail: t('infraction.renoncer.detail') },
-      { key: 'persister', label: t('infraction.persister'), detail: t('infraction.persister.detail', { dieu, commandements: commandements.map((k) => k.label).join(' ; '), n, s: pluriel(n) }) },
+      { key: 'persister', label: t('infraction.persister'), detail: detailDesCommandements(commandements, cat) },
     ],
     // Le pilote de la cadence Auto prend le défaut d'un choix : sans défaut, il le laisse au joueur (`combatAuto`).
     ...(cadenceAuto() ? {} : { defaultChoice: 'renoncer' }),
@@ -155,9 +180,21 @@ export function sortSEnPrendA(lanceur: Combatant, cible: Combatant, spell: Entre
     && (!!spell.opposed || spellOpsVisees(spell.effects, 'target').some((op) => opIsDamage(op) || opIsHostileControl(op, cat)));
 }
 
-/** Ce que `spell`, lancé par `lanceur` sur `cibles`, accomplirait : s'en prendre à celles qu'il attaque (`sortSEnPrendA`). */
-export const agressionsDuSort = (lanceur: Combatant, cibles: readonly Combatant[], spell: EntreeDuDataset<'spells'>, cat: Catalogue): FaitAccompli[] =>
-  cibles.filter((c) => sortSEnPrendA(lanceur, c, spell, cat)).map(agressionDe);
+/** Ce que `spell`, lancé par `lanceur` sur `cibles`, accomplirait : s'en prendre à celles qu'il attaque (`sortSEnPrendA`), et
+ *  prendre l'arme qu'il se donne (`grantWeapon`). LDB 40 l.25-31 ; LDB 41 l.76 */
+export function faitsDuSort(lanceur: Combatant, cibles: readonly Combatant[], spell: EntreeDuDataset<'spells'>, cat: Catalogue): FaitAccompli[] {
+  const armes = cibles.some((c) => c.id === lanceur.id) ? spellOpsVisees(spell.effects, 'target').filter((o) => o.op === 'grantWeapon') : [];
+  return [
+    ...cibles.filter((c) => sortSEnPrendA(lanceur, c, spell, cat)).map(agressionDe),
+    ...armes.map((o) => {
+      const forme = 'chooseForm' in o && o.chooseForm ? conjureFormOptions(lanceur, cat)[0] : undefined;
+      return portDe([{ trappingId: forme?.weapon ?? o.form?.id, subType: forme?.group ?? o.subType?.id }]);
+    }),
+  ];
+}
+
+/** Prendre `objets` en main ou les mettre en usage. */
+export const portDe = (objets: FaitAccompli['objets']): FaitAccompli => ({ trigger: 'onPort', objets });
 
 /** S'en prendre à `victime`. */
 export const agressionDe = (victime: Combatant): FaitAccompli => ({ trigger: 'onAgression', victime });

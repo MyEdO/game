@@ -11260,9 +11260,12 @@
             "don-au-culte"
           ]
         }
-      ]
+      ],
+      "gesteFerme": {
+        "jours": 1
+      }
     },
-    "maison": "Le livre laisse au MJ la cadence des actes d’un culte (LDB 40 l.29, l.100). Valeurs maison : un même commandement enfreint ne pèse qu’une fois par jour ; les actes de pénitence d’un culte ne valent, tous ensemble, qu’une Pénitence par semaine ; la donation importante à son culte (LDB 40 l.50) en est un pour tout dieu ; et une Pénitence fait avancer tous les châtiments dus à la fois (LDB 40 l.85-86)."
+    "maison": "Le livre laisse au MJ la cadence des actes d’un culte (LDB 40 l.29, l.100). Valeurs maison : un même commandement enfreint ne pèse qu’une fois par jour ; les actes de pénitence d’un culte ne valent, tous ensemble, qu’une Pénitence par semaine ; la donation importante à son culte (LDB 40 l.50) en est un pour tout dieu ; et une Pénitence fait avancer tous les châtiments dus à la fois (LDB 40 l.85-86). Hors combat, le geste qu’un Test de Conscience raté refuse reste fermé un jour (LDB 41 l.76)."
   },
   {
     "id": "legitime-defense",

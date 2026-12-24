@@ -760,7 +760,7 @@ export function difficulteEnversLesFideles(c: Combatant, { vsGroups = [], vsCult
 export type CommandementReconnu = NonNullable<EntreeDuDataset<'gods'>['commandements']>[number] & { dieu: string; cle: string; uneFoisPar: PeriodeDHorloge };
 
 /** La cadence des actes de foi, et les pénitences de tous les cultes (règle `actes-de-foi`). LDB 40 l.29, l.50, l.100 */
-const actesDeFoiDe = (cat: Catalogue): NonNullable<EntreeDuDataset<'regles'>['actesDeFoi']> =>
+export const actesDeFoiDe = (cat: Catalogue): NonNullable<EntreeDuDataset<'regles'>['actesDeFoi']> =>
   garanti(entreeDe('regles', 'actes-de-foi', cat)?.actesDeFoi, 'actes-de-foi', 'actes de foi');
 
 /** Le dieu dont `dieu` tient ses actes ou son Serviteur `champ` : lui-même, ou celui dont il est un aspect. DSLF 005 l.3 */
@@ -819,11 +819,8 @@ export function gardesDesCommandements(c: Combatant): { dieu: string; flow: Flow
   return [...parDieu.values()];
 }
 
-/** La période où un geste fermé hors combat le reste (`fermerLesGestes`), valeur maison : MyEdO/game#7680. LDB 41 l.76 */
-export const JUSQU_AU_LENDEMAIN: PeriodeDHorloge = { jours: 1 };
-
 /** Ferme à `c` les gestes de clé `cles` que le Test raté d'une garde lui refuse : jusqu'à la fin de son tour en combat
- *  (`infractionsConsenties`), sinon jusqu'au lendemain (`actesReconnus`). Valeur maison, MyEdO/game#7680. LDB 41 l.76 ;
+ *  (`infractionsConsenties`), sinon pour la période de la règle `actes-de-foi` (`actesReconnus`). LDB 41 l.76 ;
  *  CRB 066 l.77 */
 export function fermerLesGestes(c: Pick<Combatant, 'actesReconnus' | 'infractionsConsenties'>, cles: readonly string[], now: number, enCombat: boolean): void {
   const fermes = cles.map(cleDuGesteFerme);
@@ -833,7 +830,7 @@ export function fermerLesGestes(c: Pick<Combatant, 'actesReconnus' | 'infraction
 
 /** Le geste de clé `cle` est-il fermé à `c` à la minute `now` (`fermerLesGestes`) ? */
 export const gesteFerme = (c: Pick<Combatant, 'actesReconnus' | 'infractionsConsenties'>, cle: string, now: number, cat: Catalogue): boolean =>
-  !!c.infractionsConsenties?.includes(cleDuGesteFerme(cle)) || acteDejaPaye(c, { cle: cleDuGesteFerme(cle), uneFoisPar: JUSQU_AU_LENDEMAIN }, now, cat);
+  !!c.infractionsConsenties?.includes(cleDuGesteFerme(cle)) || acteDejaPaye(c, { cle: cleDuGesteFerme(cle), uneFoisPar: actesDeFoiDe(cat).gesteFerme }, now, cat);
 
 /** Les commandements de `dieu` que le geste `fait` de `c` enfreindrait à la minute `now`, hors ceux qui ont déjà pesé de la
  *  période. LDB 40 l.25-31 ; CRB 065 l.27 */

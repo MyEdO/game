@@ -12,7 +12,8 @@ import { previsualiserLeTest } from './combatEffects';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dispellableSpellsOn } from '../engine/dispel';
-import { commandementsDe, penitencesDe } from '../engine/magic';
+import { cleDuGesteFerme } from '../engine/actesReconnus';
+import { commandementsDe, gesteFerme, penitencesDe } from '../engine/magic';
 import { restRecovery } from '../engine/rest';
 import { rollLine } from './ligneDeJet';
 import { echeancesFranchies, MINUTES_PER_DAY } from '../engine/clock';
@@ -433,9 +434,11 @@ describe('l’échéance « Pénitences » (LDB 40 l.85-86)', () => {
 describe('la cadence des actes de foi est en donnée (LDB 40 l.29, l.100)', () => {
   it('la règle `actes-de-foi` la dit, et l’acte la lit', () => {
     const cadence = entreeDe('regles', 'actes-de-foi', CAT)!.actesDeFoi!;
-    expect(cadence).toMatchObject({ commandement: { jours: 1 }, penitence: { semaines: 1 } });
+    expect(cadence).toMatchObject({ commandement: { jours: 1 }, penitence: { semaines: 1 }, gesteFerme: { jours: 1 } });
     const livre = livreDe(CAT);
-    const autre = catalogueDeTest({ ...livre, 'regles.json': livre['regles.json']!.map((r) => (r.id === 'actes-de-foi' ? { ...r, actesDeFoi: { commandement: { semaines: 2 }, penitence: { jours: 3 }, penitencesDeTousLesCultes: r.actesDeFoi!.penitencesDeTousLesCultes } } : r)) as never });
+    const autre = catalogueDeTest({ ...livre, 'regles.json': livre['regles.json']!.map((r) => (r.id === 'actes-de-foi' ? { ...r, actesDeFoi: { commandement: { semaines: 2 }, penitence: { jours: 3 }, penitencesDeTousLesCultes: r.actesDeFoi!.penitencesDeTousLesCultes, gesteFerme: { jours: 2 } } } : r)) as never });
     expect([commandementsDe('sigmar', autre)[0].uneFoisPar, penitencesDe('sigmar', autre)[0].uneFoisPar]).toEqual([{ semaines: 2 }, { jours: 3 }]);
+    const honteux = { actesReconnus: { [cleDuGesteFerme('gods/sigmar/nains')]: 10 * MINUTES_PER_DAY } };
+    expect([CAT, autre].map((cat) => gesteFerme(honteux, 'gods/sigmar/nains', 11 * MINUTES_PER_DAY, cat))).toEqual([false, true]);
   });
 });

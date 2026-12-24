@@ -78,6 +78,7 @@ describe('la fiche', () => {
       ['foi/commandement/armure-de-metal', 'Porter une armure de métal', '(1 Point de Péché)'],
       ['foi/commandement/poudre', 'Prendre une arme à poudre ou technologique', '(1 Point de Péché)'],
       ['foi/penitence/mutants', 'Tuer un mutant', null], ['foi/penitence/escalade', 'Gravir une hauteur', null],
+      ['foi/penitence/don-au-culte', 'Faire une donation importante à un temple de son dieu', null],
     ]);
     const puces = foi.flatMap((e) => (e.type === 'puce' ? [e] : []));
     expect(puces.every((p) => p.apercu && p.jeu), 'chaque puce de la foi se survole et s’ouvre').toBe(true);

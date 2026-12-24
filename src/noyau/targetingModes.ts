@@ -61,7 +61,7 @@ import { attaqueDeCle } from '../engine/creatureAttacks';
 import type { BuiltCascadeStep } from './stepBrand';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { GesteRetenu } from './pendings';
-import { agressionDe, agressionsDuSort, retenuParLInfraction } from './infraction';
+import { agressionDe, faitsDuSort, retenuParLInfraction } from './infraction';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -784,7 +784,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
 
 /** Le sort `spell` que `active` lancerait sur `cibles` attend-il la porte d'infraction ? LDB 40 l.25-31 */
 const incantationRetenue = (get: Get, set: Set, active: Combatant, spell: EntreeDuDataset<'spells'>, cibles: readonly Combatant[], geste: GesteRetenu): boolean =>
-  retenuParLInfraction(get, set, active, agressionsDuSort(active, cibles, spell, get().catalogue), geste);
+  retenuParLInfraction(get, set, active, faitsDuSort(active, cibles, spell, get().catalogue), geste);
 
 /** Ceux que `spell`, lancé d'un clic sur `cible`, viserait : elle, ceux du Souffle qu'il délivre, ou les occupants de la zone ancrée au lanceur ; personne
  *  encore pour la zone d'un point, que sa pose juge (`castCommitZone`). LDB 47 l.28 */

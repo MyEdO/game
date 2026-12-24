@@ -44,6 +44,11 @@ describe('les machines de siège d’un camp (MyEdO/game#7632)', () => {
     expect([servants(2), servants(8), servants(9), servants(12)]).toEqual([[], [6], [6, 3], [6, 6]]);
   });
 
+  it('le prêtre dont le dieu réprouve la machine n’en est pas ; LDB 31 l.39', () => {
+    const camp = hommes(7).map((h, i) => (i === 0 ? { ...h, talents: [{ talentId: 'beni', spec: 'shallya', times: 1 }] } : h));
+    expect(mettreEnBatterie(SCENE, DEPART, camp, [BELIER], 'N', new Set(), CAT).mises[0].servants).toEqual(['h2', 'h3', 'h4', 'h5', 'h6', 'h7']);
+  });
+
   it('sans machine, le camp se forme au départ', () => {
     expect(mettreEnBatterie(SCENE, DEPART, hommes(4), [], 'N', new Set(), CAT)).toEqual({ mises: [], arriere: DEPART });
   });

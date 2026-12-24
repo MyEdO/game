@@ -177,7 +177,8 @@ import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSour
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import { agressionDe, agressionsDuSort, retenuParLInfraction } from './infraction';
+import { jouerLePort } from './triggeredEffects';
+import { agressionDe, faitsDuSort, portDe, retenuParLInfraction } from './infraction';
 import type { GesteFermable } from './actionsDuNoyau';
 import { refuseSi } from './verrousDeFiche';
 import { lacherLeBouclierDuBinome, ramasserDuSol, ramasserHorsCombat } from './objetsAuSol';
@@ -1618,9 +1619,11 @@ export function createCombatSlice(get: Get, set: Set) {
       const chosen = posteUid === undefined ? servable[0] : servable.find((sp) => sp.poste.item.uid === posteUid);
       if (!chosen) return;
       const { catalogue } = get();
+      const piece = chosen.poste.item;
+      if (retenuParLInfraction(get, set, active, [portDe([piece])], { verbe: 'servirLePoste', args: [piece.uid] })) return;
       serveAtPoste(active, chosen.poste, battle.combatants, catalogue);
       recomputeLoadout(active, catalogue);
-      set({ battle: { ...battle, action: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'servirLaPiece', piece: objetTenu(chosen.poste.item) }, { kind: 'action', id: 'service-poste' })]) } });
+      set({ battle: { ...battle, action: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'servirLaPiece', piece: objetTenu(piece) }, { kind: 'action', id: 'service-poste' }), ...evLines(jouerLePort(get, set, active, [piece]), 'etat', active.id)]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     // « Quitter la pièce » (release) : le héros actif lâche le poste qu'il sert → il redevient servable par un autre.
@@ -1888,7 +1891,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       if (hero.activeLoadoutId === loadoutId) return;
       const pris = objetsPrisEnMain(hero, loadoutId, new Set(hero.weapons.map((w) => w.uid)));
-      if (retenuParLInfraction(get, set, hero, [{ trigger: 'onPort', objets: pris }], { verbe: 'prendreLaPanoplie', args: [heroId, loadoutId] })) return;
+      if (retenuParLInfraction(get, set, hero, [portDe(pris)], { verbe: 'prendreLaPanoplie', args: [heroId, loadoutId] })) return;
       tenirLaPanoplie(get, set, hero, loadoutId);
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -3303,7 +3306,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const lanceur = inBattleId(get().battle, pc.casterId);
       const sort = effectiveSpellOf(pc, lanceur, get().catalogue);
       if (lanceur && sort && castAfterCrit(lance, pc.critChoice)
-        && retenuParLInfraction(get, set, lanceur, agressionsDuSort(lanceur, castExtraTargets(get, pc), sort, get().catalogue), { verbe: 'jetValider', args: ['incantation'] })) return;
+        && retenuParLInfraction(get, set, lanceur, faitsDuSort(lanceur, castExtraTargets(get, pc), sort, get().catalogue), { verbe: 'jetValider', args: ['incantation'] })) return;
       // OPPOSITION (`spec.opposed`) : un Sort réussi dont la/les cible(s) opposent leur Test (FM/Int) voit
       // son application DIFFÉRÉE — on ouvre d'abord le multijet d'opposition DANS la modale (GARDE pendingCast).
       // `jetValider('opposition')` repose `opposedOutcome` puis revalide l'incantation (ce bloc est alors sauté).

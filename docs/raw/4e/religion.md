@@ -397,7 +397,7 @@ Les commandements sont les préceptes spécifiques à chaque culte dont la viola
 | Stromfels | augmenter une autre Caractéristique avant la Force | 1 | `MDG 11 l.72-74` |
 | Vieille Foi | blesser une bête hors légitime défense ; abattre la forêt | 2 | `ADE3 52 l.6` ; `ADE3 52 l.5` |
 
-- Le prêtre est averti avant l'acte, pour tous ceux que son geste atteint (Explosion, Tir de zone, tas, pilonnage, volée, zone et cibles d'un sort), et renonce ou persiste (`LDB 40 l.25-31`) ; le Péché tombe à l'acte accompli, une fois par jour et par commandement (maison).
+- Le prêtre est averti avant l'acte, pour tous ceux que son geste atteint (Explosion, Tir de zone, tas, pilonnage, volée, zone et cibles d'un sort), et renonce ou persiste (`LDB 40 l.25-31`) ; une fenêtre qui offre déjà ce choix (attaque gratuite, arme saisie au vol) porte l'avertissement sur l'option qui l'enfreint. Servir une pièce de siège, chef ou renfort, c'est prendre une arme (`LDB 31 l.39`). Le Péché tombe à l'acte accompli, une fois par jour et par commandement (maison).
 - « Légitime défense » : la règle `legitime-defense` (`src/data/regles.json`, `LDB 40 l.29`, maison).
 - Un prêtre que nul joueur ne tient n'enfreint jamais de plein gré : il choisit une autre cible s'il lui en reste une, et ne pèche pas (maison).
 - Sous la **Bénédiction de Conscience**, ami ou ennemi, prêtre ou non, le béni passe un Test de Force Mentale Accessible (+20) avant chacun de ces actes, pour le dieu du lanceur ; raté, il perd son Action (`LDB 41 l.76`). L’échec tient : le même geste contre les mêmes commandements reste refusé jusqu’à la fin du tour en combat, jusqu’au lendemain hors combat (maison).

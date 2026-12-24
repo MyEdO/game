@@ -82,9 +82,11 @@ export const gainDActeReconnuSchema = structureDuDomaine(nommerChamps(z.strictOb
 }), { raison: 'ce que rend un acte de Motivation, chiffré par sa seule règle', ticket: 7318 });
 
 /** La période où un même commandement enfreint ne pèse qu'une fois, celle où les pénitences d'un culte n'en valent
- *  qu'une, et les pénitences de tout culte, qui s'ajoutent aux siennes. LDB 40 l.29, l.50, l.100 */
-export const actesDeFoiSchema = structureDuDomaine(nommerChamps(z.strictObject({ commandement: periodeDHorlogeSchema, penitence: periodeDHorlogeSchema, penitencesDeTousLesCultes: listeCle(acteReconnuSchema, 'id') }), {
+ *  qu'une, les pénitences de tout culte, qui s'ajoutent aux siennes, et la période où un Test de Conscience raté ferme le
+ *  geste hors combat. LDB 40 l.29, l.50, l.100 ; LDB 41 l.76 */
+export const actesDeFoiSchema = structureDuDomaine(nommerChamps(z.strictObject({ commandement: periodeDHorlogeSchema, penitence: periodeDHorlogeSchema, penitencesDeTousLesCultes: listeCle(acteReconnuSchema, 'id'), gesteFerme: periodeDHorlogeSchema }), {
   commandement: { label: 'Un commandement enfreint', hint: 'Le même commandement ne pèse qu’une fois dans la période' },
   penitence: { label: 'Une pénitence', hint: 'Les actes de pénitence d’un culte n’en valent qu’une dans la période' },
   penitencesDeTousLesCultes: { label: 'Pénitences de tous les cultes', hint: 'Les actes de pénitence que tout dieu reconnaît, en plus des siens' },
+  gesteFerme: { label: 'Un geste fermé', hint: 'Hors combat, un Test de Conscience raté ferme le geste pour la période' },
 }), { raison: 'la cadence et les pénitences communes des cultes, dites par leur seule règle', ticket: 7680 });

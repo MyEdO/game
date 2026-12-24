@@ -76,7 +76,7 @@ import {
 import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import { retenuParLInfraction, retirerLesConsentements } from './infraction';
+import { portDe, retenuParLInfraction, retirerLesConsentements } from './infraction';
 import { accomplirLActe, jouerLAugmentation, jouerLePort } from './triggeredEffects';
 import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refuseSi } from './verrousDeFiche';
@@ -382,7 +382,7 @@ export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): 
   })) return;
   if (porte && porteur?.kind === 'heros') {
     const it = garanti(porteur.hero.items?.find((i) => i.uid === uid), uid, 'objet à porter');
-    if (!it.equipped && retenuParLInfraction(get, set, porteur.hero, [{ trigger: 'onPort', objets: [it] }], { verbe: 'equiperLObjet', args: [uid, true] })) return;
+    if (!it.equipped && retenuParLInfraction(get, set, porteur.hero, [portDe([it])], { verbe: 'equiperLObjet', args: [uid, true] })) return;
     if (essaiPour(it, porteur.hero, etat.catalogue) === undefined) return essayerLArmure(get, set, porteur.hero, it);
   }
   mettreEnUsage(get, set, carrierId, uid, porte);
@@ -553,7 +553,7 @@ export function garnirLaPanoplie(get: Get, set: Set, heroId: string, id: string,
   if (refus || !hero) return void refuserGeste(get, set, refus ?? { motif: 'horsDesPlaces' });
   const lo = hero.activeLoadoutId === id ? hero.loadouts?.find((l) => l.id === id) : undefined;
   const pris = lo && uid !== lo.main && uid !== lo.secondaire ? hero.items?.find((i) => i.uid === uid) : undefined;
-  if (pris && retenuParLInfraction(get, set, hero, [{ trigger: 'onPort', objets: [pris] }], { verbe: 'garnirLaPanoplie', args: [heroId, id, slot, uid] })) return;
+  if (pris && retenuParLInfraction(get, set, hero, [portDe([pris])], { verbe: 'garnirLaPanoplie', args: [heroId, id, slot, uid] })) return;
   mutLoadout(set, heroId, (c, cat) => loadoutSetSlot(c, id, slot, uid, cat));
   if (pris) accomplirLActe(get, set, heroId, (h) => jouerLePort(get, set, h, [pris]));
 }
