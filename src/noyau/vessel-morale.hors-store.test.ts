@@ -218,6 +218,7 @@ describe('#7282 — les officiers du bord et le Moral (MDG 14 l.143, l.154, l.16
     banc.recomposer(catalogueDeTest({ ...bibliothequeDe(catalogue), regles: { ...catalogue.composition.regles, 'mer-moral-heros-officiers': herosOfficiers } }));
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), recueillisSansSolde } });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
+    draineEtapes(banc.getState);
     expect(semaineDuMoral(banc.getState().vessel)).toBe(1);
     expect(facteursJoues().filter((id) => [POUR_10, POUR_30, POUR_50].includes(id))).toEqual(attendus);
   });
