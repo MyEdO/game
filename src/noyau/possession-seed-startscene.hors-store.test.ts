@@ -19,7 +19,7 @@ describe('Semis de Possessions — lancerLaScene (#617/#618 Lot 1)', () => {
     banc = ouvrirLeBanc();
   });
 
-  it('dotation {vehicleId} (contrebandier niv.2 → barque-fluviale, careerLevels.json) → possession vehicule avec-son-proprietaire, owner = héros', () => {
+  it('dotation {vehicleId} (contrebandier niv.2 → barque-fluviale, careerLevels.json) → possession navire avec-son-proprietaire, owner = héros', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'contrebandier', label: 'Contreb.', seed: 1 });
     hero.careerLevel = 2; // la dotation barque-fluviale est portée par ce Niveau, pas le 1
     banc.getState().fixerLeGroupe([hero]);
@@ -27,10 +27,9 @@ describe('Semis de Possessions — lancerLaScene (#617/#618 Lot 1)', () => {
     sc.id = 'test-seed-vehicule';
     banc.getState().lancerLaScene(sc);
     const { possessions } = banc.getState();
-    const vehicule = possessions.find((p) => p.nature === 'vehicule');
-    expect(vehicule).toBeDefined();
-    expect(vehicule).toMatchObject({
-      nature: 'vehicule', vehicleId: 'barque-fluviale', ownerId: hero.id, location: { kind: 'avec-son-proprietaire' }, items: [],
+    expect(possessions).toHaveLength(1);
+    expect(possessions[0]).toMatchObject({
+      nature: 'navire', vehicleId: 'barque-fluviale', ownerId: hero.id, location: { kind: 'avec-son-proprietaire' }, items: [],
     });
   });
 

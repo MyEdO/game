@@ -285,7 +285,7 @@ describe('ce que l’Entreprise accorde à un héros', () => {
     const effets = (h: { activeEffects?: unknown[] }) => h.activeEffects ?? [];
     opSur(pretre, grace, { choisir: (e) => { const cle = e.options?.[0]?.key; if (cle) miracles.push(cle); return cle; } });
     expect([effets(heros(profane)), opSur(ouvrir([niveau()]), grace).getState().party.flatMap(effets), miracles.length]).toMatchObject([
-      [{ competenceDeBase: 'priere', duration: { scale: 'adventure' } }, { grantedTalent: { talentId: 'saint', spec: 'sigmar' }, duration: { scale: 'adventure' } }], [], 1,
+      [{ passive: [{ op: 'competenceDeBase', skill: { id: 'priere' } }], duration: { scale: 'adventure' } }, { grantedTalent: { talentId: 'saint', spec: 'sigmar' }, duration: { scale: 'adventure' } }], [], 1,
     ]);
     expect(effets(heros(pretre))).toMatchObject([{ sortOuvert: { spell: miracles[0], dieu: 'sigmar' }, duration: { scale: 'adventure' } }]);
   });
