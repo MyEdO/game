@@ -36,7 +36,7 @@ class FilDeTest {
   }
   /** Sert la plus ancienne demande : son rendu, cloné, part à la page. */
   servirUne(): void {
-    this.ecouteur!({ data: structuredClone(this.servir(this.demandes.shift()!)) });
+    this.ecouteur!({ data: structuredClone({ rendu: this.servir(this.demandes.shift()!), retenu: { erreurs: [], console: [], parties: [] } }) });
   }
 }
 vi.stubGlobal('Worker', FilDeTest);

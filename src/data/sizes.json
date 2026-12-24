@@ -88,6 +88,24 @@
     "enorme": 3,
     "monstrueuse": 4
   },
+  "degatsDeTaille": {
+    "parEcart": [
+      {
+        "ecart": 1,
+        "atouts": [
+          "devastatrice"
+        ]
+      },
+      {
+        "ecart": 2,
+        "atouts": [
+          "devastatrice",
+          "percutante"
+        ]
+      }
+    ],
+    "frappeMortelle": 1
+  },
   "rayonM": {
     "minuscule": 0.36,
     "tresPetite": 0.36,
@@ -160,5 +178,24 @@
         "pour": 20
       }
     ]
-  }
+  },
+  "variants": [
+    {
+      "when": {
+        "coeur": "5e"
+      },
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 360,
+        "note": "CRB 115 l.220-226"
+      },
+      "degatsDeTaille": {
+        "enBonusDeForce": {
+          "grande": 1,
+          "enorme": 1,
+          "monstrueuse": 2
+        }
+      }
+    }
+  ]
 }

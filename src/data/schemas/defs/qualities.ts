@@ -12,9 +12,10 @@ import {
 import { ARG_TEMPLATE, litLArgumentDeLInstance } from '../../../engine/flowCore';
 import { contreSchema } from '../grammaire/reference';
 import {
-  coucheDArmureSchema,
   enumNomme,
+  pointageDeLArmeSchema,
   sangleDeBouclierSchema,
+  coucheDArmureSchema,
   polariteSchema,
   specsSourceSchema,
 } from '../grammaire/valeurs';
@@ -24,7 +25,7 @@ import {
   griefDeQualiteSchema,
   protectriceMajoreeSchema,
   porteeDeLaQualiteSchema,
-  sauvegardeDObjetSchema,
+  sauvegardeSchema,
   clauseDObjetDe,
   donsDeLaQualite,
   LIBELLES_DES_DONS,
@@ -67,8 +68,14 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansModificateurDePorteeAuContact: z.boolean().optional(),
   /** LSS 32 l.43 */
   sansPenaliteDePortee: z.boolean().optional(),
-  /** DPG 27 l.58 */
-  incidentSurDoublePair: z.boolean().optional(),
+  /** DPG 25 l.64 ; DPG 27 l.58 ; ADE I 08 l.99 */
+  incidentDeTir: enumNomme({ doublePair: 'un double pair', doubleZero: '00 seulement', chaqueTir: 'chaque tir, réussi ou non', auLoin: 'toute Maladresse au-delà de la Portée moyenne' }).optional(),
+  /** DPG 24 l.19 */
+  explosionDeSalve: z.boolean().optional(),
+  /** DPG 27 l.133 */
+  pointage: pointageDeLArmeSchema.optional(),
+  /** DPG 27 l.54 */
+  sansObservateur: z.number().int().optional(),
   /** Portée par une arme, ce qu'elle inflige ; par une armure, ce qui frappe où elle est portée. CRB 086 l.304 ; ADE II 04 l.364 */
   critiqueAuPlusBas: z.boolean().optional(),
   /** ADE II 04 l.248 */
@@ -87,6 +94,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   explosion: enumNomme({ radius: 'rayon', diameter: 'diamètre' }).optional(),
   /** CRB 086 l.212 */
   sansOpposition: z.boolean().optional(),
+  /** Prend aussi ce qui se tient entre le tireur et la cible ; chacun, la cible comprise, y oppose son Esquive. EW 19 l.66 */
+  jet: z.boolean().optional(),
+  /** EW 19 l.66 */
+  sansAvantage: z.boolean().optional(),
   /** Arme d'équipe : sous-effectif (Indice), pénalité par Défaut redoublé. */
   crewedTeam: z.number().optional(),
   /** Protectrice : Indice PA en opposant. */
@@ -118,7 +129,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   /** ADE II 04 l.366 */
   attenue: refs('damageType', { min: 1 }).optional(),
   /** ADE II 04 l.368, l.370, l.395 */
-  sauvegarde: sauvegardeDObjetSchema.optional(),
+  sauvegarde: sauvegardeSchema.optional(),
   /** ADE II 04 l.395 */
   drContreLesProjectilesMagiques: z.number().optional(),
   /** ADE II 04 l.164 */
@@ -176,7 +187,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   canFireWhileEngaged: { label: 'Tir au contact' },
   sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
   sansPenaliteDePortee: { label: 'Sans pénalité de portée', hint: 'Le tir ne subit pas la pénalité de sa bande de portée' },
-  incidentSurDoublePair: { label: 'Incident de Tir sur double pair', hint: 'Seul un jet raté sur un double pair cause un Incident de Tir' },
+  incidentDeTir: { label: 'Incident de Tir sur', hint: 'Les jets qui causent un Incident de Tir, à la place de ceux du Tableau des Oups !' },
+  pointage: { label: 'Pointage', hint: 'Le Test qui pointe l’arme avant chaque tir : raté, il pénalise le tir' },
+  explosionDeSalve: { label: 'Explosion de toute la Salve', hint: 'Sous une table de l’Incident de Tir, un Incident sur 00 inflige autant de touches que la Salve restante, une au moins' },
+  sansObservateur: { label: 'Modificateur sans observateur', hint: 'Ce que perd le tir quand aucun allié hors des servants ne voit la cible' },
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme, ou subie où l’armure est portée, se tire deux fois, le résultat le plus bas gardé' },
   critiqueInversible: { label: 'Critique inversible', hint: 'Le porteur peut inverser les chiffres du jet de Blessure critique et garder l’un des deux résultats' },
   volee: { label: 'Volée', hint: 'Le projectile tiré se divise en vol ; chacun a son jet d’attaque et de dégâts' },
@@ -185,6 +199,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
   areaFire: { label: 'Tir de zone' },
   explosion: { label: 'Explosion', hint: 'Ce que l’Indice chiffre de l’aire : son rayon ou son diamètre' },
+  jet: { label: 'Jet', hint: 'L’aire prend aussi ce qui se tient entre le tireur et la cible, et chacun l’esquive' },
+  sansAvantage: { label: 'Sans Avantage', hint: 'L’attaquant ne gagne ni ne perd d’Avantage à cette attaque' },
   sansOpposition: { label: 'Sans opposition', hint: 'L’attaque de l’arme n’offre aucun mode de défense' },
   crewedTeam: { label: 'Équipe de servants', hint: 'Pénalité par Défaut redoublé du sous-effectif' },
   parryAP: { label: 'Armure de parade' },
@@ -313,7 +329,7 @@ const doc = document(
         const qualites = lire.catalogueLu('quality');
         return (v, ctx) => {
           const { variants, capabilities, confere, selonLObjet } = v as DonsLus & { variants?: readonly { when?: { coeur?: string } }[]; capabilities?: QualityCapabilities };
-          if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
+          if (!v.indice && litLIndiceDeLInstance([v.effects, v.passive, variants]))
             ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
           if (!v.specsSource && litLArgumentDeLInstance([v.effects, v.passive, v.magieSi, variants]))
             ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `Qualité « ${v.id} » : un effet lit l’argument de l’instance (${ARG_TEMPLATE}) ; la Qualité déclare sa « specsSource ».` });

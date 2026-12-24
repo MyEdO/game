@@ -68,6 +68,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['amour', 'trait psy ciblé (parsePsychTraits)'],
   ['camaraderie', 'trait psy ciblé (parsePsychTraits)'],
   ['phobie', 'trait psy ciblé ≈ Peur 1 (parsePsychTraits)'],
+  ['longue-barbe', '+10 aux Tests qui évitent ou retirent un État (op `testMod`, contexte `etat`) ; Standing +1, Or 1 au moins, auprès des Nains (op `statusMod`)'],
   ['immunite-psychologique', 'psychImmune (parsePsychTraits)'],
   // Afflictions transmises — engine/disease.ts + noyau/corruptionFlow.ts
   ['maladie', 'contraction post-combat (disease.ts — Lot D) ; arg = la maladie (rats/skavens : fievre-du-rongeur)'],
@@ -77,6 +78,8 @@ const COUVERT_AILLEURS = new Map<string, string>([
   // gameTime + d10 j (file scheduledEffects, horloge) ; fireScheduledEffects → applySummon ; précautions = cancelFlag.
   ['gardien-eternel', 'reconstitution d10 j si tué (op scheduleRespawn onDeath → crochet onReconstitution, d10 à la porte → fireScheduledEffects/applySummon ; précautions = cancelFlag), #19'],
   ['trepas-dangereux', 'EERC 63 — `effects` AUTHORÉ (onDeath, 3 m autour du porteur → Test d’Esquive → op `wounds` 2d10, BE et PA déduits, minimum 1, fireTriggers)'],
+  ['coeur-cloue', 'FOB 15 — `effects` AUTHORÉ (onCritSubi au corps → op `banish`)'],
+  ['neant', 'RM 06 — `passive` (op `castPenalty` bloquante), `capabilities.spellImmunity`, aura (op `castingNumberMod`)'],
   ['jardin-de-cadavres', 'EERC 64 — `effects` AUTHORÉ (onSlain → op `summon` 3d10 zombies, crochetsDInvocation) ; les zombies rejoignent le camp du colosse, « toute créature vivante » reste en desc'],
   ['vigueur-mortuaire', 'aura : Instable suspendu chez les morts-vivants à portée (op `traitSuspendu`, `noyau/monde/auras.ts`)'],
   ['glas-des-morts', 'aura : +20 aux incantations de Nécromancie à portée (op `testMod`, `castingValue`)'],
@@ -91,7 +94,8 @@ const COUVERT_AILLEURS = new Map<string, string>([
   // Porteurs de Groupe (#3045) : le Trait octroie son Groupe, le reste de la discipline reste narratif.
   ['beni', 'Groupe `religion` (capabilities.grantGroups, lu par groupesDe) ; Bénédictions de PNJ sans liste de prières dans la donnée'],
   ['dresse-monture', 'Groupe `animaux-domestiques` (groupesDe) ; capacité `monture` (LDB 85 l.112 ; AA 09 l.23), lue par `accepteUnCavalier` : possession, `canMount`, `ridesEntityId`'],
-  ['dresse-cavalerie-de-choc', 'Groupe `animaux-domestiques` (groupesDe) ; charge en bon ordre (Aux Armes, formations) non modélisée'],
+  ['pavois-porte', 'capacités `monture`, `montureDeGuerre` et `monturePasPressee`, lues par `accepteUnCavalier`, `montureNonDressee` et `refusSansCourse` ; aura de la règle `prestige-du-pavois`'],
+  ['dresse-cavalerie-de-choc', 'Groupe `animaux-domestiques` (groupesDe) ; capacité `chargeDeChoc` (AA 09 l.86-90), lue par `ouvrirLaChargeDeChoc` : renverse les plus petits sur le passage de la Charge'],
   ['dresse-rapporteur', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (rapport)'],
   ['dresse-revenir-a-la-maison', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (retour au bercail)'],
   ['dresse-trait', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (animal de trait, LDB 85 l.118)'],
@@ -105,12 +109,12 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['dresse-chasse-au-vol', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (chasse (Effort de chasse))'],
   ['dresse-tournoyer', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (tournoyer)'],
   ['dresse-retour-au-poing', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (retour au poing)'],
-  ['compagnon-duperie', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-divination', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-perception', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-resilience', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-discretion', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-transformation', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
+  ['compagnon-duperie', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-divination', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-perception', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-resilience', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-discretion', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-transformation', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
 ]);
 
 // Journal/MJ EN CONSCIENCE : pas d'effet moteur câblable sans système support — la desc (verbatim)
@@ -234,6 +238,8 @@ const DISPATCH = new Set<string>([
   // canal que Furtif, lu par le collecteur `skillDRBonus` (ops.ts) que la couche de Test générique
   // applique (`rollFlowSpecs`, spec `test`). Dispatché (passive en donnée).
   'pisteur',
+  // Démarche assurée (CRB 115 l.292) : `passive` = `testMod.terrain`, gate `drPassifs` (`engine/conditions.ts`).
+  'demarche-assuree',
   // Grimpant (LDB 85 l.160-162) : capabilities `autoClimb` + `climbFullSpeed` (donnée), lues par
   // `hasAutoClimb`/`hasClimbFullSpeed` (`traits/dispatch.ts`) → traversée verticale du pathing
   // (`path.climbTraverseFor`), coût de Mouvement plein (`franchirLArete`, `noyau/gesteDArete.ts`) et décision d'IA
@@ -272,6 +278,8 @@ const DISPATCH = new Set<string>([
   'sans-bras', 'sans-parole',
   // Mâchoires distensibles (LSS 53 l.35) : `effects` onHit (Empêtré à la Force de la créature). Dispatché comme tout `effects`.
   'machoires-distensibles',
+  // Obsession (HEPG 17 l.40-42) : `passive` issueDeSeance, `effects` au choix de l'issue et à l'horloge.
+  'obsession',
 ]);
 
 /** Livres fan dont un Trait propre sans champ de mécanique reste au catalogue par son seul texte : fiche

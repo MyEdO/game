@@ -348,7 +348,7 @@ Pour créer une maladie, définir :
 
 **Cas Rongeur Infecté** : un rongeur (dont skavens) avec Infecté qui blesse un héros → Tests de **Résistance Accessible (+20)** pour *Fièvre du Rongeur* (en plus du Test Blessure Purulente). Source : `LDB 20 l.51` (Fièvre du Rongeur § Contraction).
 
-**Cas équipage collectif** : la fièvre du rongeur d'une infestation de bord tirée sur un marin se porte par l'équipage collectif du navire, qui fait le Test de Contraction de la maladie. Source : `MDG 15 l.161`, `MDG 15 l.176`.
+**Cas équipage collectif** : la fièvre du rongeur d'une infestation de bord tirée sur un marin se porte par l'équipage collectif du navire, qui fait le Test de Contraction de la maladie. Source : `MDG 15 l.145`, `MDG 15 l.149`.
 
 **Qualité Infecté (arme)** : les munitions portant la qualité Infecté (Aux Armes — ferraille/débris souillés) exposent aussi à la Blessure Purulente.
 
@@ -698,7 +698,7 @@ Non modélisés : la voie Métier (Empoisonneur) des préparations nocives (`MSR
 
 ### Racine des Tombes (`MSRC 04 l.204-229`)
 
-**Préparation :** Cru (sève sur une arme, poison des Mort-vivants : Résistance Complexe (–10) ou *Empoisonné*, `MSRC 04 l.223`), Cataplasme, Potion (pâleur cadavérique 1d10+2 heures, sans effet de règle, `l.227` : elle n'est pas offerte).
+**Préparation :** Cru (sève sur une arme, poison des Mort-vivants : Résistance Complexe (–10) ou *Empoisonné*, `MSRC 04 l.223`), Cataplasme, Potion (pâleur cadavérique et peau froide au toucher pendant 1d10+2 heures, `MSRC 04 l.229`, sans effet de règle).
 
 **Maladie ciblée :** Blessure Purulente causée par une créature **Mort-vivante** portant le Trait Infecté.
 
@@ -720,7 +720,7 @@ Non modélisés : la voie Métier (Empoisonneur) des préparations nocives (`MSR
 >
 > **Forme potion :** « [Elle] peut être utilisée pour la traiter une fois qu'elle est là. Chaque dose réduit la durée de la maladie de 1d10 jours. Prendre plus d'une dose par jour provoque des Nausées (WFJDR, p. 189) pendant les 1d10 heures suivantes. »
 
-*Note :* la potion ne prévient pas la maladie ; elle la traite uniquement après contraction. Les *Nausées* de la surdose ne sont pas jouées.
+*Note :* la potion ne prévient pas la maladie ; elle la traite uniquement après contraction. Les *Nausées* viennent dès la deuxième potion de la journée.
 
 **Disponibilité** : Rare. **Saison** : Printemps. **Emplacement** : Collines. **Coût** : 2 CO.
 
@@ -761,7 +761,7 @@ Le Test se tente tant que la démangeaison agit, son malus pesant sur lui aussi 
 
 ---
 
-### Autres herbes de l'Empire (`MSRC 04 l.99-200`)
+### Autres herbes de l'Empire (`MSRC 04 l.99-303`)
 
 | Herbe | Préparation | Effet | Réf |
 |---|---|---|---|
@@ -776,12 +776,23 @@ Le Test se tente tant que la démangeaison agit, son malus pesant sur lui aussi 
 | Feuille d'araignée | Cru | Retire 1 État *Hémorragique* si ce Test réussit | `MSRC 04 l.161` |
 | Feuille de mage | Cru | +10 au prochain Test d'Incantation ; dose suivante : 1d10, sans effet s'il ne dépasse pas les doses du jour | `MSRC 04 l.171` |
 | Herbuste | Infusion | Initiative +10 pendant 1d10+4 minutes, puis Résistance Accessible (+20) ou 1 État *Exténué* par niveau d'échec | `MSRC 04 l.198` |
+| Sobriandre | Cru | Résistance à l'Alcool +20 pendant 24 heures | `MSRC 04 l.268` |
+| Tarrabeth | Cataplasme | Sur une blessure : 24 heures de sommeil, et la récupération du jour se teste à Très Facile (+60) | `MSRC 04 l.279` |
+| Tarrabeth | Étalée sur une arme | Blessé : Résistance Intermédiaire (+0) ou 1 État *Exténué* | `MSRC 04 l.281` |
+| Valériane | Infusion | 1 Point de Blessure, une dose par jour | `MSRC 04 l.291` |
+| Varena | Cru | Compte comme du repos, qui double si le Personnage se repose ; après 1d10 heures, 1 État *Exténué* une heure | `MSRC 04 l.303` |
 
 Les États que retire la feuille d'araignée s'ajoutent à ceux du Test de Guérison lui-même, et son bandage serré est compris dans la pose (lecture maison révisable).
 
-Non offerts, faute d'une mécanique qui les porte : l'alfunas, l'aromage, la feuille de mage et le cataplasme de cervolent.
+Lectures maison révisables :
 
-**Implémente :** [État calculé](../implemente.generated.md#4emaladiesautres-herbes-de-l-empire-msrc-04-l-99-200)
+- alfunas : chaque dose quotidienne retire une journée à la convalescence, sur la plus longue des lésions du patient ;
+- cervolent : les doses du cataplasme se comptent sur la journée ;
+- varena : la dose vaut une journée de repos, le jour où elle est prise.
+
+Non modélisés : l'invisibilité à la Seconde vue de la potion d'aromage (`MSRC 04 l.130`) et la dose de tarrabeth partagée entre trois flèches (`MSRC 04 l.281`), qui enduit ici l'arme employée.
+
+**Implémente :** [État calculé](../implemente.generated.md#4emaladiesautres-herbes-de-l-empire-msrc-04-l-99-303)
 
 ---
 
@@ -911,7 +922,7 @@ Maladie de **privation prolongée** qui frappe ceux qui restent longtemps en mer
 
 ## Provisions et privations en mer — eau, rations, faim (MDG)
 
-**Sources RAW** : `MDG 14 l.236-271`, `MDG 14 l.247-252`, `MDG 15 l.169-170`
+**Sources RAW** : `MDG 14 l.236-271`, `MDG 14 l.247-252`, `MDG 15 l.147`
 
 Planifier l'approvisionnement est vital pour un long voyage : l'équipage fournit un dur labeur et a besoin de beaucoup d'eau et de nourriture. Acheter n'importe quelle nourriture du marché risque le désastre, car elle **pourrit vite** ; seules les provisions ci-dessous sont prévues pour tenir en mer.
 
@@ -939,7 +950,7 @@ Le RAW ne chiffre pas la durée : règle maison `mer-vivres-frais-peremption-jou
 
 **Avarie des provisions** — pendant un long voyage, la nourriture peut moisir ou être infestée par la vermine : l'événement de bord **Pénurie de nourriture** gâte alors **la moitié des provisions à bord**.
 
-> « Pénurie de nourriture. La nourriture a moisi ou a été infestée par de la vermine pendant le voyage. La moitié des provisions à bord<br>sont gâtées. » — `MDG 15 l.169-170`
+> « Pénurie de nourriture. La nourriture a moisi ou a été infestée par de la vermine pendant le voyage. La moitié des provisions à bord sont gâtées. » — `MDG 15 l.147`
 
 **Dans le jeu** : le RAW ne dit pas d'où vient le repas d'un Personnage en mer ; arbitrage du 2026-11-22 (#4453) : à bord en mer, les Personnages mangent les vivres de la cale comme l'équipage et boivent l'eau de ses tonneaux, quand le navire les suit ; leurs rations portées ne servent qu'à terre. L'équipage mange le jour, les Personnages à leur entretien, après minuit : à court, l'équipage a mangé avant eux. Le voyage rapide avance alors jour par jour, pour le même résultat. Le dernier jour de mer se mange à la cale avant l'accostage, et qui ce repas mène à un multiple de 30 jours sans vivre frais y fait son Test de scorbut. `MDG 14 l.238`, `LDB 18 l.342`
 

@@ -70,7 +70,7 @@ describe('les compagnies à l’hôte texte', () => {
     const fixes = avant.party.map((h) => h.id);
 
     const recrues = ids(15 - fixes.length, 'b');
-    jouer(...recrues.map((id) => verbe('recruterLeHeros', engage(id))));
+    jouer(...recrues.map((id) => verbe('recruterLeHeros', engage(id), bande)));
     jouer(...ids(15, 'c').map((id) => verbe('recruterLeHeros', engage(id), candidats)));
     const [premier] = recrues;
     const enReserve = recrues[recrues.length - 1];

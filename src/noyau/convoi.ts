@@ -54,9 +54,9 @@ function vehiculesCharges(s: Jeu, id: IdDeCompagnie, cat: Catalogue): { atteles:
   for (const p of partyLandPossessions(vueDeLaCompagnie(s, id))) {
     if (p.nature !== 'vehicule' || !p.cargo?.length) continue;
     const fiche = entreeDe('vehicles', p.vehicleId, cat);
-    if (!fiche?.porteurs) { total.atteles++; continue; }
-    total.porteurs += fiche.porteurs.nombre;
-    total.charge += fiche.porteurs.part * ((fiche.enc ?? 0) + cargoTotalEnc(p.cargo));
+    if (fiche?.traction?.part === undefined) { total.atteles++; continue; }
+    total.porteurs += fiche.traction.min;
+    total.charge += fiche.traction.part * ((fiche.enc ?? 0) + cargoTotalEnc(p.cargo));
   }
   return total;
 }
@@ -114,7 +114,7 @@ export const besoinsDeLaCargaison = (c: Cargaison, membres: readonly Combatant[]
   activitiesFor('convoi', cat).flatMap((def): BesoinDuConvoi[] => {
     if (!def.convoi) return [];
     const requis = REQUIS[def.convoi.mesure](c, def.convoi.part);
-    const qui = def.convoi.mesure === 'excedent' ? [] : membres.filter((h) => (def.tests ?? []).some((o) => 'skill' in o && o.skill && hasSkillAdvance(h, o.skill)));
+    const qui = def.convoi.mesure === 'excedent' ? [] : membres.filter((h) => (def.tests ?? []).some((o) => 'skill' in o && o.skill && hasSkillAdvance(h, o.skill, cat)));
     return requis > 0 ? [{ def, requis, qui }] : [];
   });
 

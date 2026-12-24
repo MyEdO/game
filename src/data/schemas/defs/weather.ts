@@ -172,7 +172,7 @@ const doc = document(
   {
     // COUVERTURE du dé de chaque saison, sa borne haute DÉCLARÉE ouverte (`ecartsDeCouvertureDeclaree`) : les bornes
     //    étant éditables au Codex, le schéma vérifie qu'à chaque jet correspond une seule météo, la dernière
-    //    au-delà de la dernière face. EDOC 08 l.230 ; LDB 40 l.89 ; MDG 15 l.235
+    //    au-delà de la dernière face. EDOC 08 l.230 ; LDB 40 l.89 ; MDG 15 l.175
     // SAISONS : chacune de `saisonSchema` a son entrée, que le calendrier date (`currentSeason`) ; une autre n'est datée que si elle suit l'année.
     // RÈGLE D'ATTAQUE : une règle chiffrée à une seule rangée, la ligne que `weatherAttackLine` (engine) émet.
     // Refus NOMINATIF dans chaque cas, aux deux portes (CI `schema-contract`, `validerMutation` du Compendium).

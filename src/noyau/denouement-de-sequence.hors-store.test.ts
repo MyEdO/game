@@ -146,6 +146,14 @@ describe('#6173 — le pilote immédiat qu’une étape arrête sur un geste hor
     expect(get().pendingCascade).toBeNull();
   });
 
+  it('sans contexte, une étape ouvre une séquence : l’étape de reprise de l’appelant (`finSurArret`) se joue après elle', () => {
+    set((s) => ({ party: s.party.map((h) => ({ ...h, aiControlled: false })) }));
+    expect(runCascadeImmediate(get, set, [etape('a', KIND_FIN_DE_TOUR)], undefined, etape('fin', KIND_TRACE))).toBeUndefined();
+    expect(traces, 'la séquence ouverte tient la main').toEqual([]);
+    while (get().pendingCascade) valider(1);
+    expect([traces.map((t) => t.id), get().suspendedCascades]).toEqual([['fin'], []]);
+  });
+
   it('lancé pendant l’application d’une étape qui en a poussé une autre : sa reprise va au document, pas à l’étape poussée', () => {
     vi.spyOn(travelFlow, 'continueTravelDayAfterCascade').mockReturnValue(true);
     runCascadeImmediate(get, set, [etape('x', KIND_POUSSE_PUIS_PILOTE), etape('out', KIND_TRACE)], { title: 'Jour', purpose: 'travelDay' });

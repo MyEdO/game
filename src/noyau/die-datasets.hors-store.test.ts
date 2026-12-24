@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { artilleryMisfireDie } from '../data/schemas/catalogue/artilleryMisfire';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { deDeTirageDe } from '../data/schemas/rangees';
-import { sousLeDe } from '../data/deDeLaTable.testkit';
+import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { TABLES } from './critiqueDeNavire';
 import { catalogueDuBanc } from './banc.testkit';
@@ -18,13 +18,14 @@ describe('dés authorés des tables — câblage aux lecteurs', () => {
   it('la Salve expose le dé authoré à sa porte', () => {
     expect(artilleryMisfireDie(base)).toEqual(deDeTirageDe(salve));
   });
-  /** Le dé de la table des Critiques des avirons du jeu `jeu` ; `undefined` : aucune table à tirer. */
-  const deDesAvirons = (jeu: string) =>
-    TABLES.famillesTirables.map((famille) => famille(catalogueDuProcessus()).get(`critique-de-navire-${jeu}-avirons`)?.die).find((die) => die);
-  it('le critique de navire tire le dé authoré', () => {
-    sousLeDe('shipCriticalsAvirons', { n: 1, sides: 6 }, () => expect(deDesAvirons('ship-criticals')).toEqual({ n: 1, sides: 6 }));
+  /** Le dé de la table des Critiques du document `document` ; `undefined` : aucune table à tirer. */
+  const deDuDocument = (document: string, cat = catalogueDuProcessus()) =>
+    TABLES.famillesTirables.map((famille) => famille(cat).get(`critique-de-coque-${document}`)?.die).find((die) => die);
+  it('le Critique de coque tire le dé authoré de son document', () => {
+    const cat = catalogueDeTest({ 'critiques-de-coque.json': [documentDeCritiques('navire', 'avirons', [{ id: 'rangee-de-test', label: 'Rangée de test', min: 1, max: 6, note: 'Fixture.' }], 6)] });
+    expect(deDuDocument('navire-avirons', cat)).toEqual({ n: 1, sides: 6 });
   });
   it('le critique fluvial certain n’a aucune table à tirer (MSRC 07 l.72-94)', () => {
-    expect(deDesAvirons('river-criticals')).toBeUndefined();
+    expect(deDuDocument('navire-fluvial-avirons')).toBeUndefined();
   });
 });

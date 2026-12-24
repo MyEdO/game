@@ -3,7 +3,7 @@ import { EYE_H } from '../relief';
 import type { Scene } from '../scene';
 import { contoursDesDecors, departsDeFumee, type DecorsDuBati } from '../volume/partsDesCases';
 import { altitudeDeLaScene } from '../altitude';
-import { atelierDeBati, flush, fondreLesLots, type UsureDuBati } from './atelier';
+import { atelierDeBati, flush, fondreLesLots, porteeDe, type UsureDuBati } from './atelier';
 import { leverLesPieces } from './etager';
 import { morceauxDuBati, type MorceauDeBati } from './morceaux';
 import { merchantHouse } from './maison';
@@ -24,6 +24,7 @@ import { bouchesDesTourelles, poserLesTourelles, toitureDuLogis } from './tourel
 import { poserLesCheminees, releverLesVitres } from './cheminees';
 import { silhouettesDe } from './silhouette';
 import { portailsDesClotures, poserClotures } from './clotures';
+import { batirMonument } from './monument';
 import { batirLeDedans, portesDuDedans } from '../batiment/batir';
 import { dedansDesMaisons, dedansDesTours } from '../batiment/corps';
 
@@ -32,7 +33,7 @@ export const decorsDuBati = (scene: Scene, cat: Catalogue): DecorsDuBati => ({ a
 
 type Batisseur = NonNullable<NonNullable<Scene['emprises']>[number]['batisseur']>;
 /** Ce que bâtit `atelierDuMonde` ; les autres emprises vont au volume et aux toits. */
-const PORTES_PAR_L_ATELIER: ReadonlySet<Batisseur['type']> = new Set(['maisonMarchande', 'maisonDeLieu', 'cloture']);
+const PORTES_PAR_L_ATELIER: ReadonlySet<Batisseur['type']> = new Set(['maisonMarchande', 'maisonDeLieu', 'cloture', 'monument']);
 
 /** La scène sans ce que bâtit `atelierDuMonde`, pour le volume et les toits. */
 export function sceneDuVolume(scene: Scene): Scene {
@@ -69,7 +70,8 @@ export type BatiDUnMorceau = ReturnType<typeof atelierDuMorceau>;
 
 /** Le bâti d'un morceau. Ni catalogue en entrée ni fonction en sortie : il se calcule dans un fil de fond
  *  (`hotes/immersion/batiEnFond.ts`) et passe d'un fil à l'autre. */
-export function atelierDuMorceau([scene, decors]: MorceauDeBati, avancer?: (part: number) => void) {
+export function atelierDuMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avancer?: (part: number) => void) {
+  const sienne = (id: string) => !voisines?.has(id);
   const marchandes = (scene.emprises ?? []).filter((e) => e.batisseur?.type === 'maisonMarchande');
   const deLieu = (scene.emprises ?? []).filter((e) => e.batisseur?.type === 'maisonDeLieu');
   const clotures = (scene.emprises ?? []).filter((e) => e.batisseur?.type === 'cloture');
@@ -108,27 +110,37 @@ export function atelierDuMorceau([scene, decors]: MorceauDeBati, avancer?: (part
   const croisees = etape(poserLesCroisees(angles.pieces, scene, atelier, devanture.menuiserie, portes));
   const dehors = atelierDeBati();
   poserClotures(dehors, scene, clotures);
+  for (const e of scene.emprises ?? []) if (e.batisseur?.type === 'monument') batirMonument(e, dehors);
   const vis = etape(escaliersDuBati(scene, portes, dehors));
   const vitres = releverLesVitres(croisees.pieces, emprisesDuBati(scene));
   const { batiments, plans, tourelles, sansAcces } = etape(dedansDesMaisons(scene, portes, { vitres, souches: toiture.souches }));
   const escaliers = [...vis, ...tourelles];
+  const debutDuDedans = dehors.pieces.length;
   plans.forEach((plan, i) => batirLeDedans(dehors, plan, batiments[i].emprises[0]));
+  for (const p of dehors.pieces.slice(debutDuDedans)) p.dedans = true;
   const paliers = tourelles.map((tour) => ({ tour, sol: coteDuPalier(tour, 1), hauteurRampe: HAUTEUR_RAMPE }));
   const exterieur = etape(poserLesTourelles(scene, croisees.pieces, atelier, devanture.menuiserie, paliers));
   const usures = new Map(marchandes.map((e) => [e.id, usureDe(e)]));
   for (const p of exterieur) p.usure = usures.get(p.emprise);
-  const ronde = tracerRondes(scene, vis), tours = dedansDesTours(scene, vis, portes, ronde);
+  const ronde = tracerRondes(scene, vis, enFace), tours = dedansDesTours(scene, vis, portes, ronde).filter((p) => sienne(p.id));
   const pieces = etape(ouvrirLeBati(scene, exterieur, portes, vis, tourelles, ronde.baies, plans));
-  const { solsFluviaux, courtines } = poserOuvragesFluviaux(dehors, scene, ronde);
+  const siennes = { ...ronde, travees: ronde.travees.filter((t) => sienne(t.emprise)) };
+  const { solsFluviaux, courtines } = poserOuvragesFluviaux(dehors, scene, siennes);
   const portails = portailsDesClotures(scene, dehors);
   for (const p of dehors.pieces) pieces.push(p);
   const { conduits, cheminees: sorties } = etape(poserLesCheminees(scene, decors, toiture.souches, pieces, portes, escaliers, plans));
   const silhouettes = silhouettesDe(scene, conduits);
-  const cheminees = [...sorties.map((c) => silhouettes.point(c.emprise, c.bouche)), ...marchandes.flatMap((e) => bouchesDesTourelles(e, scene))];
-  portes.push(...portails, ...hersesDesPassages(ronde), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0])));
+  const cheminees = [...sorties.filter((c) => sienne(c.emprise)).map((c) => silhouettes.point(c.emprise, c.bouche)), ...marchandes.filter((e) => sienne(e.id)).flatMap((e) => bouchesDesTourelles(e, scene))];
+  portes.push(...portails, ...hersesDesPassages(siennes), ...plans.flatMap((plan, i) => portesDuDedans(plan, batiments[i].emprises[0])));
   const origine = scene.origineDuReleve ?? { x: 0, z: 0 };
   const altitude = altitudeDeLaScene(scene, portes);
-  const pliees = pieces.map(silhouettes.piece);
-  const lots = etape(flush(altitude ? leverLesPieces(pliees, altitude, scene) : pliees, origine));
-  return { lots, cheminees, portes, escaliers, conduits, solsFluviaux, courtines, batiments, plans: [...plans, ...tours], sansAcces, vitres };
+  const pliees = pieces.filter((p) => sienne(p.emprise)).map(silhouettes.piece);
+  const lots = etape(flush(altitude ? leverLesPieces(pliees, altitude, scene) : pliees, origine, porteeDe));
+  const siens = <T extends { emprise: string }>(liste: readonly T[]) => liste.filter((x) => sienne(x.emprise));
+  const ici = batiments.map((b) => sienne(b.emprises[0]));
+  return {
+    lots, cheminees, portes: siens(portes), escaliers: siens(escaliers), conduits: siens(conduits), solsFluviaux, courtines,
+    batiments: batiments.filter((_, i) => ici[i]), plans: [...plans.filter((_, i) => ici[i]), ...tours], sansAcces: siens(sansAcces),
+    vitres: new Map([...vitres].filter(([id]) => sienne(id))),
+  };
 }

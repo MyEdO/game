@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { blesseDeTest } from '../engine/combattantDeTest.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { loseWounds, poserLEtat, stacks } from '../engine/conditions';
@@ -18,12 +19,6 @@ import type { IdDeCompagnie } from './designations';
 import { avecLaCompagnie, placeDuHeros } from './compagnies';
 import { soignerDOffice, soignerLesCompagnies } from './medicFlow';
 import { tenuParUnHumain } from './sieges';
-import { startCascade } from './cascade';
-import { draineEtapes } from './cascade.testkit';
-import { cleDeFixture } from './noyau.testkit';
-import { fixtureText } from '../i18n/fixtureText';
-import { avecSequelles, dechirureFractureFicheId } from '../engine/trauma';
-import { traumaAuxDes } from '../engine/trauma.testkit';
 
 const cat = catalogueDuJeu5e();
 const MEDECIN: Partial<Combatant> = { skills: [{ id: 'guerison', advances: 60, characteristic: 'intelligence' }] };
@@ -101,22 +96,12 @@ describe('Les soins du soir d’une compagnie que personne ne tient (MyEdO/game#
     expect([lu('a').infectionsDePlaie ?? 0, unitesDuTrapping([lu('b')], BANDAGES)]).toEqual([0, 0]);
   });
 
-  it('un soin manqué dont le d10 attend son tour ne se retente pas, et sa plaie guérie entre-temps ne lui doit que le d10 (CRB 038 l.19)', () => {
-    const blesser = () => deRoute(heros('a', { traumas: avecSequelles([], [traumaAuxDes(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 4, d10: 5 }, 'brasG', cat)]) }), heros('b', { skills: [{ id: 'guerison', advances: 1, characteristic: 'intelligence' }] }));
-    banc.setState({ pendingCascade: null });
-    startCascade(banc.getState, banc.setState, { title: 'Veillée', purpose: 'sequence', steps: [{ id: 'veillee', kind: cleDeFixture('veillee'), label: fixtureText('Veillée') }] });
-    const enAttente = () => banc.getState().pendingCascade!.participants.filter((e) => e.kind === 'maladresseDeSoin').length;
-    const jets = () => banc.getState().journal.filter((l) => l.sorte === 'jet').length;
-    for (let soir = 0; soir < 200 && !enAttente(); soir++) { blesser(); soigner(); }
-    expect(enAttente(), 'prémisse : un soin manqué dont le d10 attend').toBe(1);
-    const lances = jets();
-    soigner();
-    expect([enAttente(), jets()]).toEqual([1, lances]);
+  it('un soin maladroit s’applique avant la clôture du jour : la déchirure qui guérit cette nuit-là ne l’attend plus (MyEdO/game#7770)', () => {
+    const dechirure = { uid: 'd1', kind: 'dechirure', label: 'Déchirure', location: 'brasD', severity: 'mineur', recoveryTotal: 30, recoveryDays: 1, crb: true } as const;
+    deRoute(heros('a', { traumas: [dechirure] }), heros('b', MEDECIN));
     const avant = lu('a').wounds.current;
-    deRoute({ ...lu('a'), traumas: [] }, lu('b'));
-    draineEtapes(banc.getState);
-    expect(banc.getState().pendingCascade).toBeNull();
-    expect(lu('a').wounds.current).toBeLessThan(avant);
+    lesDesA(3, 99, () => banc.getState().avancerLeTemps(MINUTES_PER_DAY));
+    expect([banc.getState().pendingCascade, lu('a').traumas?.length ?? 0, avant - lu('a').wounds.current]).toEqual([null, 0, 3]);
   });
 
   it('une Hémorragie se panse d’autant de Bandages qu’elle a de pions, sans Test (CRB 042 l.57)', () => {

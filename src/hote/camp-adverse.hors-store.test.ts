@@ -24,6 +24,7 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave, type SaveG
 import { deuxCompagnies } from '../noyau/compagnies.testkit';
 import { effectifDeLaCompagnie, herosPlaces, placeDuHeros } from '../noyau/compagnies';
 import { actorIn } from '../noyau/monde/combatants';
+import { SANS_DEROUTE } from '../noyau/banc.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
@@ -38,7 +39,7 @@ import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import type { WorldMap } from '../noyau/worldMap';
 import type { GameOp } from '../engine/ops';
 
-const ENTREES = { graine: 7, regles: {}, cadence: 'auto', desFixes: false } as const;
+const ENTREES = { graine: 7, regles: SANS_DEROUTE, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 12;
 /** Le jeu ouvert, qui écrit et relit ses sauvegardes : douze héros au groupe, sans format de contenu. */
 const JEU = { id: 'jeu-du-camp-adverse', tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null, composition: { regles: {} } } as const;
@@ -139,7 +140,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     try {
       const destinAvant = effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === 'c1')!.fate!;
       expect(destinAvant, 'le membre n’a pas de Destin à dépenser').toBeGreaterThan(0);
-      const entree = partie.entrer({ scene: lisiere(), combat: { rencontre: 'souillee', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1', 'c2'] }] } } });
+      const entree = partie.entrer({ scene: lisiere(), combat: { rencontre: 'souillee', camps: { adverses: [{ compagnie: o.candidats, membres: ['c1', 'c2', 'c3', 'c4', 'c5'] }] } } });
       // Le journal de combat, seule surface de la bande de fin de combat jouée d'office, se lit tant que le combat est ouvert.
       const journalDeCombat = new Map<string, EntreeDuJournal>();
       const issue = jouerLaRencontre(rouverte, [entree], { ecouter: () => { for (const e of partie.etat().battle?.log ?? []) journalDeCombat.set(JSON.stringify(e.entree), e.entree); } });

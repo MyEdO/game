@@ -92351,7 +92351,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92379,7 +92381,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92407,7 +92411,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92435,7 +92441,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92463,7 +92471,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92492,7 +92502,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92520,7 +92532,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92548,7 +92562,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92576,7 +92592,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92604,7 +92622,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92632,7 +92652,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92661,7 +92683,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92689,7 +92713,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92717,7 +92743,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92745,7 +92773,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92773,7 +92803,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92801,7 +92833,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92829,7 +92863,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92857,7 +92893,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92885,7 +92923,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92913,7 +92953,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92941,7 +92983,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92969,7 +93013,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -92997,7 +93043,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93025,7 +93073,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93054,7 +93104,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93082,7 +93134,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93110,7 +93164,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93138,7 +93194,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93166,7 +93224,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93194,7 +93254,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93222,7 +93284,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93250,7 +93314,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93278,7 +93344,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93306,7 +93374,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93334,7 +93404,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93362,7 +93434,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93390,7 +93464,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93418,7 +93494,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93446,7 +93524,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93474,7 +93554,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93502,7 +93584,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93530,7 +93614,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -93558,7 +93644,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },

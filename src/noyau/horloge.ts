@@ -23,6 +23,7 @@ import { etapesDeContagion, type ContagionSpec } from './contagion';
 import * as restFlow from './restFlow';
 import { openSequence } from './rollSeam';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
+import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
 import { jouerLesToursDesCompagnies } from './piloteDesCompagnies';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -61,14 +62,14 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
     const h = porteurParId(get(), echeance.porteur);
     const suivante: EcheanceDHorloge | undefined = echeances[i + 1];
     const derniere = suivante?.porteur !== echeance.porteur || suivante.minute !== echeance.minute;
-    if (!h || h.dead) {
+    if (!h || h.dead || attendSonDestin(get(), h)) {
       if (derniere) retenues = [];
       continue;
     }
     const avant = comptePorteursDeSuite(get());
     get().ecrireAuJournal(purgerLHorlogeAuRound(get, set, h, echeance.minute - 1));
     const purgeSuspendue = comptePorteursDeSuite(get()) > avant;
-    if (!purgeSuspendue && !h.dead) {
+    if (!purgeSuspendue && !h.dead && !attendSonDestin(get(), h)) {
       const lignes = [...jouerLEcheance(get, set, h, echeance, retenues), ...(derniere ? jouerLesExpositions(get, set, retenues) : []), ...drainPendingLog(get, set).map((e) => e.entree)];
       get().ecrireAuJournal(lignes);
       dissipationsEnAttente(get).push(...lignes.map((entree) => ({ entree, actorId: h.id })));
@@ -95,8 +96,8 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number)
 }
 
 /** CRB 038 l.13+31, CRB 039 l.173-175. Une avance directe (chantier naval, par
- *  exemple) ne doit pas préparer deux clôtures sur la même fiche. Les effets
- *  programmés et les Rounds peuvent rendre la main avant l'entretien du jour.
+ *  exemple) ne doit pas préparer deux clôtures sur la même fiche. Les Rounds,
+ *  puis les effets programmés, peuvent rendre la main avant l'entretien du jour.
  *  La reprise distingue les minutes déjà avancées de celles encore à jouer.
  *  La séquence qu'un pas ouvre et qu'aucun siège ne tient se joue d'office (`ouvrirAuSlotLibre`) ; son terme reprend l'avance. */
 function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): void {
@@ -115,15 +116,17 @@ function jouerLesPasDHorloge(get: Get, set: Set, restantes: number, reprise?: Ex
     const minutes = reprise?.minutes ?? (couper ? minuit - s.gameTime : restantes);
     if (!reprise) {
       restantes -= minutes;
-      get().avancerLHorloge(minutes);
-      if (comptePorteursDeSuite(get()) > avant) {
+      if (jouerLEntretienDesRoundsEcoules(get, set, minutes, s.gameTime + minutes) === MAIN_RENDUE) {
         confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, ...(restantes ? { restantes } : {}) }]);
         return;
       }
     }
-    if (!reprise?.apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, minutes, get().gameTime) === MAIN_RENDUE) {
-      confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, apresLesRounds: true, ...(restantes ? { restantes } : {}) }]);
-      return;
+    if (!reprise?.apresLHorloge) {
+      get().avancerLHorloge(minutes);
+      if (comptePorteursDeSuite(get()) > avant) {
+        confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, apresLHorloge: true, ...(restantes ? { restantes } : {}) }]);
+        return;
+      }
     }
     reprise = undefined;
     terminerLePasDHorloge(get, set, minutes);

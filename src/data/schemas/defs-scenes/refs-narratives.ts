@@ -121,11 +121,12 @@ function sitesDesSelecteurs(porteur: Record<string, unknown>, chemin: Chemin, ou
   if (heros && typeof heros === 'object') sitesDuPorteur(objet(heros), [...chemin, 'tenant', 'heros'], out);
 }
 
-/** Les références que portent les sites de Condition et d'Effet (`./sites-de-paquet.ts`) : l'Effet et chaque op
- *  de son `ops`, chaque nœud de Condition, et leurs sélecteurs de héros. */
+/** Les références que portent les sites de Condition et d'Effet (`./sites-de-paquet.ts`) : l'Effet, la cible de son
+ *  `intrigue` et chaque op de son `ops`, chaque nœud de Condition, et leurs sélecteurs de héros. */
 function sitesDesPorteurs(sites: SitesDuPaquet, out: SiteDeRef[]): void {
   for (const e of sites.effets) {
     sitesDuPorteur(e.effet, e.chemin, out);
+    sitesDuPorteur(objet(objet(e.effet.intrigue).cible), [...e.chemin, 'intrigue', 'cible'], out);
     liste(e.effet.ops).forEach((op, i) => sitesDesSelecteurs(objet(op), [...e.chemin, 'ops', i], out));
   }
   for (const c of sites.conditions)

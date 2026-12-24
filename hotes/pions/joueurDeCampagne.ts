@@ -1,5 +1,5 @@
 /** Un groupe jouable sur la carte initiale du projet. La chronique en observation reste dans son fil. */
-import { domainesDeLaPartie } from '../../src/hote/domaines';
+import { domainesDeLaPartie, presenceAuPoste } from '../../src/hote/domaines';
 import { motifsDesPlans, type Bouton, type Entite, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { quandDuMonde } from '../../src/hote/projection';
@@ -128,7 +128,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const refusDeRepartir = (): string | null => (visite ? refusDeRendreLaVisite(etat(), visite.visite) : null);
     const rendre = () => {
       const s = etat();
-      const { lieu, disposition, monde, commerce, duJet, zones: vue } = vueDeGestion(table(), panneau, () => null);
+      const { lieu, disposition, monde, commerce, tenir, duJet, zones: vue } = vueDeGestion(table(), panneau, () => null);
       const { ici, employeur } = groupeALaTable(table());
       const lieuActuel = joueur.lieu();
       if (balade && !section.hidden) {
@@ -196,7 +196,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         type: 'lieu', zones, refus, colonie: domainesDeLaPartie(s).find((d) => d.ici && d.colonie),
         sortie: observer(), avis: avertissement,
       });
-      afficher({ type: 'panneau', zones, disposition, refus, monde, commerce, duJet, auLieu: { sortie: observer(), gestes: parcourir + (interlude ? plaque(interlude.nom, interlude.attrs) : ''), appel, avis: recu + avertissement } });
+      afficher({ type: 'panneau', zones, disposition, refus, monde, commerce, tenir, duJet, auLieu: { sortie: observer(), gestes: parcourir + (interlude ? plaque(interlude.nom, interlude.attrs) : ''), appel, avis: recu + avertissement } });
     };
     const recevoir = (resultats: CoupJoue['resultats']) => {
       const raison = refusDesResultats(table(), resultats);
@@ -342,7 +342,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         const lieu = joueur.lieu();
         if (!lieu) return;
         section.hidden = true;
-        const controle = promenade.ouvrir({ ...destination, climat: joueur.climat, service: consulter }, () => {
+        const controle = promenade.ouvrir({ ...destination, climat: joueur.climat, service: consulter, auPoste: presenceAuPoste(etat) }, () => {
           balade = undefined;
           section.hidden = false;
           section.querySelector<HTMLElement>('[data-parcourir]')?.focus();

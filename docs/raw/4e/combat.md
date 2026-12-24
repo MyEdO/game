@@ -58,6 +58,7 @@
 - [AA : Activités guerrières](#aa--activités-guerrières)
 - [AA : Miracles martiaux (Myrmidia)](#aa--miracles-martiaux-myrmidia)
 - [ADE II : combat de masse (Puissance de Bataille) et machines de guerre](#ade-ii--combat-de-masse-puissance-de-bataille-et-machines-de-guerre)
+- [EERC : préparer une ville à un siège](#eerc--préparer-une-ville-à-un-siège)
 - [Armes et armures des ogres (ADE II)](#armes-et-armures-des-ogres-ade-ii)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
@@ -3722,7 +3723,7 @@ Trois statblocs du *Zoo impérial* impriment un Type de Souffle absent de la lis
 
 | Type | Règle | Créature |
 |---|---|---|
-| **Bave gluante** | « les Blessures infligées ignorent les Points d'Armure. Pendant un nombre de Rounds égal au Bonus d'Endurance de la gueule d'effroi, les créatures touchées par cette substance doivent effectuer un Test d'**Agilité Accessible (+20)** chaque fois qu'elles veulent agir. En cas d'échec, elles glissent à cause de la substance et gagnent immédiatement l'État *À Terre*. » — `ZI 02 l.56` | Gueule d'effroi (`ZI 02 l.54`) |
+| **Bave gluante** | « les Blessures infligées ignorent les Points d'Armure. Pendant un nombre de Rounds égal au Bonus d'Endurance de la gueule d'effroi, les créatures touchées par cette substance doivent effectuer un Test d'**Agilité Accessible (+20)** chaque fois qu'elles veulent agir. En cas d'échec, elles glissent à cause de la substance et gagnent immédiatement l'État *À Terre*. » — `ZI 02 l.60` | Gueule d'effroi (`ZI 02 l.58`) |
 | **Soporifique** | « le Souffle soporifique ignore les Points d'Armure. Toute cible blessée par cette attaque doit effectuer un Test de **Force Mentale Difficile (-20)**. En cas d'échec, elle gagne le Trait Stupide pendant un nombre de Rounds égal au Bonus d'Endurance du dragon. » — `ZI 03 l.27` | Dragon de la forêt (`ZI 03 l.25`) |
 | **Cauchemars** | « toute Blessure infligée par le Souffle du fantasma ignore les Points d'Armure. Les cibles blessées doivent immédiatement faire un Test contre l'effet du Trait Terreur 2 basé sur la Résistance plutôt que sur le Calme. Remarque : même les cibles immunisées contre la *Peur* ou la *Terreur* doivent effectuer ce Test, car il ne s'agit pas d'un effet psychologique, mais de l'effet distordu d'un poison. » — `ZI 13 l.128` | Le Fantasma (`ZI 13 l.126`) |
 
@@ -3825,7 +3826,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 
 ### Traits de défense additionnels (autres livres — consolidation)
 
-**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 01 l.79-80`, `ZI 14 l.1025-1026` (guidage : `ZI 14 l.1024`)
+**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 01 l.79-81`, `ZI 14 l.1025-1026` (guidage : `ZI 14 l.1024`)
 
 **Amorphe** *(L'Ennemi dans l'Ombre — Appendice 2, Nouvelles règles)*. « La créature est un blob amorphe. Il **divise par deux toutes les Blessures subies par des dégâts autres que le feu, le froid ou la magie**. Il **ignore toutes les Blessures critiques** et **ne peut être détruit qu'en étant réduit à 0 Blessure par le froid extrême, le feu ou la magie**. **S'il est réduit à 0 Blessure par d'autres moyens, il tombe en torpeur pendant 1d10 Rounds, puis régénère +1 Blessure.** Les créatures amorphes évitent les sources intense de chaleur ou de froid. » (Trait porté notamment par l'Amibe, EDO ch. 7.) — `EDO 11 l.224-226`
 
@@ -3845,7 +3846,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 - `LDB 85 l.187-187` — **Infecté** : forcer une perte de PB sur cible non Mort-vivant → Test de Résistance Facile (+40) ou *Blessure Purulente*.
 - `LDB 85 l.256-257` — **Parasité** : −10 à tous les adversaires pour la toucher au Corps à corps.
 - `LDB 85 l.198-199` — **Instable** : fin de Round Engagé contre Avantage supérieur → perd (Avantage adverse − son Avantage) PB ; à 0 PB, « meurt ».
-- `ZI 01 l.79-80` et `ZI 14 l.1025-1026` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 14 l.1024`.
+- `ZI 01 l.79-81` et `ZI 14 l.1025-1026` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 14 l.1024`.
 - `EDO 11 l.224-226` — **Amorphe** (L'Ennemi dans l'Ombre) : Blessures non-feu/froid/magie ÷2, ignore tous les Critiques, détruit seulement à 0 PB par feu/froid extrême/magie ; sinon torpeur 1d10 Rounds puis +1 Blessure.
 
 > « Lancer 1d10 après chaque coup reçu. En cas de résultat supérieur ou égal à *Indice*, le coup est ignoré même s'il s'agit d'un Critique. » — `LDB 85 l.278` (Protection)
@@ -4154,9 +4155,9 @@ Le Trait **Dressé** liste entre parenthèses les disciplines acquises via la Co
 
 Le **Zoo Impérial** ajoute un trait de mouvement parallèle à Vol, **Fouissement (Indice)** :
 - Pour se déplacer, la créature peut **creuser dans le sol sur une distance en mètres égale à son *Indice***. En fouissant, elle **ignore tout obstacle, personnage ou terrain difficile**. À la fin, elle choisit **de sortir de terre ou de rester enfouie**. Elle **peut s'en servir pour Charger**. **Si elle commence son tour sous terre, elle doit se déplacer par fouissement.**
-- **Pour attaquer une cible enfouie**, on calcule la distance au sol normalement mais on **augmente la Portée de 2 niveaux** : un tir à Portée Moyenne passe à Extrême, et **un tir à Portée Longue ou Extrême devient impossible**. (ZI 02 l.66-70, l.2952-2958)
+- **Pour attaquer une cible enfouie**, on calcule la distance au sol normalement mais on **augmente la Portée de 2 niveaux** : un tir à Portée Moyenne passe à Extrême, et **un tir à Portée Longue ou Extrême devient impossible**. (ZI 02 l.70-74, l.2952-2958)
 
-> « Cette créature peut se déplacer en creusant un tunnel dans la terre ou la pierre à une vitesse inimaginable. […] Lorsqu'elle fouit, elle ignore tout obstacle, personnage ou terrain difficile sur son passage. » — `ZI 2 l.68`
+> « Cette créature peut se déplacer en creusant un tunnel dans la terre ou la pierre à une vitesse inimaginable. […] Lorsqu'elle fouit, elle ignore tout obstacle, personnage ou terrain difficile sur son passage. » — `ZI 2 l.72`
 
 **Sources RAW** :
 - `LDB 85 l.62-63` — **Bond** : double le Mouvement en Charge/Course, ignore terrains et personnages traversés.
@@ -4173,7 +4174,7 @@ Le **Zoo Impérial** ajoute un trait de mouvement parallèle à Vol, **Fouisseme
 - `LDB 85 l.110` — **Dressé : Guerre** : +10 CC, ignore Nerveux (bruits forts).
 - `LDB 85 l.141-142` — **Fabriqué** : pas d'Int/FM/Soc (Tests auto-réussis), Blessures calculées sur le bonus de **Force** (et non de FM), toutes Attaques Magiques, erre sans contrôle ni Territorial.
 - `LDB 85 l.357-370` — **Modificateurs de Taille en Combat** (support de l'Attaque de Piétinement de Se Cabrer) : ×Dégâts par écart de catégories, Atouts Dévastatrice/Percutante, Frappe Mortelle, +10 toucher pour le plus petit, −2 DR/catégorie en défense CC.
-- `ZI 02 l.66-70` / `ZI 14 l.1029-1035` — **Fouissement (Indice)** (hors LDB) : creuse *Indice* m en ignorant obstacles/terrain, peut Charger, peut rester enfouie ; ciblage d'une cible enfouie +2 niveaux de Portée (Longue/Extrême impossible).
+- `ZI 02 l.70-74` / `ZI 14 l.1029-1035` — **Fouissement (Indice)** (hors LDB) : creuse *Indice* m en ignorant obstacles/terrain, peut Charger, peut rester enfouie ; ciblage d'une cible enfouie +2 niveaux de Portée (Longue/Extrême impossible).
 - `AU1 04 l.17` — exemple d'application de Foulée (basilic Mouvement 6 → 22 m de Course en un Round sans Test d'Athlétisme) ; renvoie au trait LDB 85 p.339.
 
 **Voir aussi** : Taille des créatures et modificateurs de combat · Charge, Course et Désengagement · Bandes de portée (À distance) · Initiative et Avantage · Traits d'attaque de créature (Arme, Morsure, Cornes, Attaque Caudale)
@@ -4371,12 +4372,12 @@ Le profil ci-dessous porte le Trait **Nuée\*** (l'astérisque sur la créature 
 **Traits :** Bestial, Bond, Infecté, Infravision, **Nuée\***
 **Traits d'attaque :** Arme (Gueule pleine de crocs) +9
 
-— `ZI 02 l.136-140`
+— `ZI 02 l.138-142`
 
 **Sources RAW** :
 - `LDB 85 l.252-253` — Définition complète et faisant foi du Trait Nuée : agit comme une seule créature ; ignore Psychologie (p.190), Engagement pendant le Mouvement, et **toutes** les règles de Taille ; toute attaque réussie active **Frappe Mortelle** (même sans tuer, p.160) ; chaque opposant Engagé perd **1 PB en fin de Round** (auto) ; **×5 PB** d'une créature-type ; **+10 CC** ; **+40 au toucher** pour tirer sur la nuée.
 - `ZI 14 l.1147` — Reformulation condensée identique en mécanique dans le tableau de référence des Traits du Zoo Impérial (CONSOLIDÉE : confirme chaque clause, « considérée comme une seule créature », +40 au tir, ×5 PB, +10 CC, −1 PB/Round, Frappe Mortelle).
-- `ZI 02 l.136-140` — Application concrète : **Nuée de Squigs des Cavernes**, Trait **Nuée\*** ; CC **55\*** (base +10 CC déjà appliqué), B **60\*** (PB d'un squig ×5 déjà appliqué) ; rappelle que les valeurs astérisquées du statbloc incorporent la transformation Nuée.
+- `ZI 02 l.138-142` — Application concrète : **Nuée de Squigs des Cavernes**, Trait **Nuée\*** ; CC **55\*** (base +10 CC déjà appliqué), B **60\*** (PB d'un squig ×5 déjà appliqué) ; rappelle que les valeurs astérisquées du statbloc incorporent la transformation Nuée.
 - `LDB 14 l.6-7` — Règle optionnelle **Frappe Mortelle** activée par la nuée : se déplacer sur l'emplacement de la cible touchée et frapper un autre adversaire, jusqu'à BCC fois ; certaines créatures (dont la nuée) l'activent sans tuer.
 - `LDB 85 l.346-355` — Tableau des sept catégories de Taille (Minuscule → Monstrueuse) que la nuée ignore intégralement.
 
@@ -5007,6 +5008,11 @@ C'est une **extension de la règle de Maladresse** : la Maladresse standard d'un
 ### Qu'est-ce qui compte comme une monture
 Une monture est un animal possédant **au moins le Trait Dressé (Monture)**. Une créature intelligente sans ce Trait peut éventuellement se laisser chevaucher, mais aura du mal à comprendre où le cavalier veut la diriger.
 
+**Sources RAW** :
+- `AA 09 l.17-23` — Cadre : règles étendues s'ajoutent à WFJDR p.163 ; monture = animal possédant au moins Dressé (Monture).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatqu-est-ce-qui-compte-comme-une-monture)
+
 ### Soin aux Animaux (entretien en campagne)
 Tout le monde, ou presque, sait monter un cheval : **Chevaucher est une Compétence de Base** (jouable sans Augmentation). En revanche, entretenir selle/harnais, nourrir, étriller et harnacher pour le labeur ou le combat exige la Compétence **Soin aux animaux** :
 
@@ -5015,6 +5021,11 @@ Tout le monde, ou presque, sait monter un cheval : **Chevaucher est une Compéte
 - Capacité de prise en charge : une seule personne peut s'occuper de **six animaux** dans de mauvaises conditions, ou **douze** avec une écurie bien approvisionnée.
 - **Soins négligés** : pour chaque jour où des soins nécessaires sont négligés, la monture effectue un Test de **Résistance Intermédiaire (+0)**. En cas d'Échec, premier Échec = État *Exténué* ; avec le temps, problèmes plus graves (maladie, perte d'un fer, parasites — le premier et le dernier cas potentiellement transmissibles au cavalier), voire fuite de la bête.
 
+**Sources RAW** :
+- `AA 09 l.9-15` — Soin aux Animaux en campagne : Chevaucher = Compétence de Base ; entretien = Soin aux animaux ; 1 Augmentation suffit ; Tests Accessible (+20)/Intermédiaire (+0) par jour ; 6 / 12 animaux par soignant ; soins négligés → Résistance Intermédiaire (+0), 1er Échec = *Exténué*.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatsoin-aux-animaux-entretien-en-campagne)
+
 ### Le Mouvement et l'Initiative monté
 Une monture possède **à la fois un Mouvement et une Action** (c'est un combattant à part).
 
@@ -5022,17 +5033,34 @@ Une monture possède **à la fois un Mouvement et une Action** (c'est un combatt
 - Un cavalier peut **dépenser une Action** pour diriger l'Action de sa monture (ex. éperonner pour qu'elle effectue l'Action Course). Si l'animal n'est pas dressé, cela peut nécessiter un Test (Trait Nerveux).
 - **Talent Cavalier émérite** : permet de diriger l'Action d'une monture **sans Test et sans dépenser d'Action**.
 
+**Sources RAW** :
+- `AA 09 l.26-30` — Mouvement & Initiative monté : monture a Mouvement + Action ; cavalier dépense son Mouvement/Action pour diriger ; cavalier emprunte le M de la monture ; Cavalier émérite = diriger l'Action sans Test ni Action.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatle-mouvement-et-l-initiative-monte)
+
 ### Attaquer et se défendre monté
 - **Bonus d'attaque monté** : toute attaque au corps à corps portée par un cavalier sur une **cible plus petite que sa monture** gagne **+20 pour toucher**.
 - **Pénalité de ciblage du cavalier** : quand on fait un jet pour toucher un personnage monté, on choisit de viser le **cavalier** ou la **monture**. Au corps à corps, viser le **cavalier** d'un animal d'une catégorie de **Taille supérieure** à la sienne donne **−10** au Test de Corps à corps. Cette pénalité est **ignorée** si l'on chevauche soi-même une monture de taille similaire, **ou** si l'arme possède au minimum une **Allonge Longue**.
 - **Charge** : en Chargeant, on peut utiliser **la Force et la Taille de la monture** pour calculer les Dégâts des attaques de corps à corps.
 - **Esquive montée** : en chevauchant, **−20 à la Compétence Esquive**, sauf Talent **Acrobaties équestres** (qui annule cette pénalité).
 
+**Sources RAW** :
+- `AA 09 l.33-39` — Attaquer/se défendre : +20 CC sur cible plus petite que la monture ; −10 pour viser le cavalier d'une monture de Taille supérieure (ignoré si même Taille de monture ou Allonge Longue+) ; Charge avec F+Taille de la monture ; −20 Esquive monté (sauf Acrobaties équestres).
+
+> « Toute attaque au corps à corps portée par un cavalier sur une cible plus petite que sa monture gagne un bonus de +20 pour toucher. » — `AA 09 l.34`
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatattaquer-et-se-defendre-monte)
+
 ### Restrictions de tir depuis une monture
 À cheval, avec une arme à distance :
 - **Arme à deux mains** : on ne peut tirer que **vers l'avant**.
 - **Arme à une main** : on peut tirer **vers l'avant**, ou **vers le côté duquel on la tient**.
 - Le Talent **Acrobaties équestres** annule ces restrictions (tir dans **toutes les directions**).
+
+**Sources RAW** :
+- `AA 09 l.40` — Restrictions de tir : 2 mains = avant ; 1 main = avant ou côté tenu ; Acrobaties équestres lève tout.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatrestrictions-de-tir-depuis-une-monture)
 
 ### Les Actions de la monture (Nerveux / Dressé Guerre)
 Une monture **dressée pour la guerre et sans le Trait Nerveux** est un combattant à part entière : elle peut utiliser **sa propre Action** pour attaquer les cibles Engagées. Un animal **sans Dressé (Guerre)** est trop occupé à suivre les ordres du cavalier pour agir sans guidage explicite. La cible des attaques de la monture dépend de ses Traits de créature ; le MJ est invité à être généreux, mais un accident reste possible.
@@ -5044,24 +5072,56 @@ Une monture **dressée pour la guerre et sans le Trait Nerveux** est un combatta
 
 *Réf : `AA 09 l.50-54`.*
 
+**Sources RAW** :
+- `AA 09 l.42-54` — Actions de la monture + tableau Nerveux / Dressé (Guerre) (verbatim ci-dessus).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatles-actions-de-la-monture-nerveux-dresse-guerre)
+
 ### Montures et Avantages partagés
 - Un animal chevauché **sans Dressé (Guerre)** ne peut **pas bénéficier d'un Avantage**.
 - **Avec Dressé (Guerre)** *et* un cavalier ayant au moins **une Augmentation dans la Compétence Chevaucher appropriée** : on **combine leurs réserves d'Avantages**. Si le cavalier ou la monture subit un événement néfaste (ex. une blessure) qui ferait normalement **perdre** l'Avantage, la réserve combinée est **réduite de moitié** à la place.
+
+**Sources RAW** :
+- `AA 09 l.56-59` — Avantages partagés : sans Dressé (Guerre), pas d'Avantage ; avec Dressé (Guerre) + 1 Augmentation Chevaucher, réserves combinées, événement néfaste = réserve réduite de moitié au lieu de perte.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatmontures-et-avantages-partages)
 
 ### Peur / Terreur monté et État Brisé
 Beaucoup de montures infligent Peur ou Terreur (par leur taille) mais peuvent aussi les subir. Si une monture reçoit un ou plusieurs États *Brisé*, elle fuit l'ennemi à toute vitesse.
 - Pendant son **propre tour**, le cavalier peut faire un Test de **Chevaucher Intermédiaire (+0)** pour la calmer : un Succès retire **un État *Brisé***, **+1 par DR supplémentaire**.
 - Comme toute créature, la monture qui subit un État *Brisé* effectue **un Test de Calme à son tour** pour tenter de retirer l'État.
 
+**Sources RAW** :
+- `AA 09 l.61-63` — Peur/Terreur monté & Brisé : Chevaucher Intermédiaire (+0) pour calmer (−1 *Brisé*, +1/DR) ; Test de Calme de la monture à son tour.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatpeur-terreur-monte-et-etat-brise)
+
 ### Le Dressage — identification et apprentissage
 - **Identifier le dressage** : un Test de **Dressage Intermédiaire (+0)** indique quel type de dressage l'animal a reçu, et donc quels Traits Dressé il possède (ou non). La Difficulté augmente si la monture a été droguée ou influencée d'une autre manière.
 - **Apprendre** : ceux qui possèdent la Compétence **Dressage** peuvent utiliser l'**Activité** correspondante pour apprendre de nouvelles compétences à une monture, ce qui lui confère de nouveaux **Traits Dressé**. La plupart des montures doivent au minimum posséder **Dressé (Monture)**.
 
+> Aucun effet du jeu ne drogue une bête : la Difficulté du Test reste Intermédiaire.
+
+**Sources RAW** :
+- `AA 09 l.65-72` — Dressage : identification par Dressage Intermédiaire (+0) (Difficulté ↑ si droguée/influencée) ; apprentissage via l'Activité Dressage → nouveaux Traits Dressé.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatle-dressage-identification-et-apprentissage)
+
 ### Trait Dressé (Guerre)
 L'animal dressé pour la guerre gagne **+10 CC** et **ignore le Trait Nerveux pour les bruits forts** (fracas d'une bataille, explosion d'un coup de feu). Une monture Nerveuse dépourvue de ce Trait ne devient généralement pas *Brisée* parce qu'un unique bandit lui crie dessus. Si la monture doit être chevauchée au combat à proximité de plus de quatre ou cinq autres combattants montés, Dressé (Guerre) devient quasiment indispensable.
 
+**Sources RAW** :
+- `AA 09 l.75-76` — Trait Dressé (Guerre) : +10 CC + ignore Nerveux pour les bruits forts.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattrait-dresse-guerre)
+
 ### Trait Dressé (Magie)
 La monture est habituée au fonctionnement contre nature de la magie et **ignore le Trait Nerveux pour tout ce qui concerne la magie** (nécessaire à la plupart des chevaux utilisés par les Sorciers).
+
+**Sources RAW** :
+- `AA 09 l.79-80` — Trait Dressé (Magie) : ignore Nerveux pour tout ce qui concerne la magie.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattrait-dresse-magie)
 
 ### Nouveau Trait : Dressé (Cavalerie de Choc)
 Ce Trait **ne peut être pris que par un animal possédant déjà Dressé (Guerre)**. La monture a été dressée pour **ignorer le péril de charger en bon ordre au milieu d'une unité ennemie bien armée** et foncer droit sur une masse d'ennemis.
@@ -5070,6 +5130,11 @@ Ce Trait **ne peut être pris que par un animal possédant déjà Dressé (Guerr
 - **Passer outre (Charge traversante)** : en effectuant une Charge, un cavalier monté sur une telle bête peut **passer outre les créatures plus petites** pendant son Mouvement pour atteindre sa cible. Chaque créature ainsi renversée doit **réussir un Test d'Esquive Intermédiaire (+0)** sous peine de subir **4 + Bonus de Force de la monture** Dégâts.
 - **Coût de mouvement** : toute créature qui subit des Dégâts de cette manière **réduit le Mouvement restant de la monture de 2 mètres**. Une créature de Taille **supérieure ou égale** à celle de la monture **arrête sa progression**.
 - **Résolution** : dans les deux cas, une fois la Charge terminée, toute créature ennemie à portée d'Allonge d'une attaque au corps à corps est considérée comme **Engagée** normalement, et la Charge est résolue comme si l'une de ces créatures en avait été la cible.
+
+**Sources RAW** :
+- `AA 09 l.83-90` — Nouveau Trait Dressé (Cavalerie de Choc) : prérequis Dressé (Guerre) ; riposte à la charge (renoncer à l'esquive pour une attaque, Charge poursuivie sauf si monture tuée/incapacitée) ; Charge traversante : passer outre les plus petits, Esquive Intermédiaire (+0) ou 4 + BF de la monture Dégâts, −2 m de Mouvement par créature blessée, Taille ≥ arrête la progression, résolution finale Engagement normal.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatnouveau-trait-dresse-cavalerie-de-choc)
 
 ### Table de Localisation des Dégâts sur les Quadrupèdes
 Pour déterminer la Localisation des Dégâts sur un animal à quatre pattes :
@@ -5083,12 +5148,26 @@ Pour déterminer la Localisation des Dégâts sur un animal à quatre pattes :
 | 79-89 | Patte arrière gauche |
 | 90-00 | Patte arrière droite |
 
-*Réf : `AA 09 l.97-103`.*
+*Réf : `AA 09 l.94-106`.*
+
+> Le livre l'offre (« Si nécessaire, vous pouvez utiliser le tableau ») : règle optionnelle `combat-localisation-quadrupedes`, active par défaut ; coupée, le quadrupède lit le tableau humanoïde (`LDB 76 l.17`).
+
+**Sources RAW** :
+- `AA 09 l.92-106` — Localisation des Dégâts sur les Quadrupèdes (table verbatim).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattable-de-localisation-des-degats-sur-les-quadrupedes)
 
 ### Tomber d'une monture
 Dans la plupart des cas, tomber d'une monture est traité comme une **chute de 2 mètres** (LDB 15 p.166) et inflige **1d10+6 Dégâts**, réduits par le **Bonus d'Endurance** du cavalier **mais pas par les Points d'Armure**. Si la monture est de **Taille Grande ou supérieure**, on **augmente la hauteur de la chute de 1 mètre par catégorie de Taille**.
 
 Le MJ peut autoriser l'animal à un Test de **Perception Accessible (+20)** pour remarquer que son cavalier est tombé ; le MJ décide ensuite du comportement de la bête (généralement elle s'arrête quelques minutes plus tard, ou moins si elle repère un bon endroit où brouter).
+
+**Sources RAW** :
+- `AA 09 l.112-116` — Tomber d'une monture : chute de 2 m (1d10+6, réduit par BE mais pas PA), +1 m par catégorie de Taille au-delà de Grande ; Perception Accessible (+20) pour que la bête remarque la chute.
+
+> « tomber d'une monture est considéré comme une chute de 2 mètres […] et inflige 1d10+6 Dégâts, réduits par le Bonus d'Endurance du cavalier, mais pas par les Points d'Armure. » — `AA 09 l.114`
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattomber-d-une-monture)
 
 ### États d'un personnage monté — règles spéciales
 Les États d'un personnage monté doivent prendre en compte la monture **et** le cavalier.
@@ -5099,6 +5178,11 @@ Les États d'un personnage monté doivent prendre en compte la monture **et** le
 - **Monture Surprise** : si la **monture** subit *Surprise*, le cavalier doit réussir un **Chevaucher Facile (+40)** pour rester en selle — **mais seulement si l'animal possède le Trait Nerveux**.
 - **Empêtré (cavalier)** : devenir *Empêtré* en chevauchant n'a pas d'effet supplémentaire en soi. Mais si l'on est retenu par la cause de l'État (lasso, fouet), on peut faire un Test de **Chevaucher Intermédiaire (+0)** : un Succès permet de s'accrocher de toutes ses forces, et l'on résout alors le **Test opposé de Force comme si sa Taille était celle de la monture** (LDB 85 p.342 — pour les Tests opposés de Force, plus on est grand mieux c'est).
 - **Empêtré (monture)** : si la **monture** est *Empêtrée* mais pas le cavalier, elle effectue un Test opposé normalement ; cependant, si elle est **Nerveuse**, le cavalier doit réussir un **Chevaucher Intermédiaire (+0)** sous peine d'être désarçonné parce qu'elle se débat.
+
+**Sources RAW** :
+- `AA 09 l.119-136` — États d'une personne montée : Mort/Inconscient/À Terre (chute auto) ; Surpris (Chevaucher Facile +40) ; Sonné (Chevaucher Intermédiaire +0) ; Monture Surprise (Facile +40, seulement si Nerveuse) ; Empêtré cavalier/monture (Tests Chevaucher Intermédiaire +0, Force à la Taille de la monture).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatetats-d-un-personnage-monte-regles-speciales)
 
 ### Profil — Monture Demigriffon (adulte dressé)
 Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen ; une créature qui a servi de monture et connu les réalités de la guerre possède le profil suivant :
@@ -5115,27 +5199,11 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 
 > Note RAW (acquisition, contexte) : un demigriffon sauvage doit être affronté et dompté ; si le cavalier monte sur son dos et **y reste un jour et une nuit** malgré les efforts de la bête, l'animal cède et gagne le Trait **Dressé (Dompté)**, mais n'autorise que la personne qui l'a dompté à le monter. Entretien : **viande fraîche valant 2 Couronnes d'or par semaine** ; selle/harnais sur mesure au **double du prix** d'un cheval (`AA 09 l.157`, `AA 09 l.167`).
 
+> Valeurs maison (#6388) : le livre ne chiffre pas ce que coûtent le jour et la nuit passés sur le dos de la bête (`AA 09 l.157`) ; le domptage se joue par l'Activité **Dressage**, qui apprend Dressé (Dompté) à la bête possédée. La chasse « au moins une fois par mois » (`AA 09 l.165`) n'a pas de conséquence écrite et n'en a pas en jeu.
+
 **Sources RAW** :
-- `AA 09 l.9-15` — Soin aux Animaux en campagne : Chevaucher = Compétence de Base ; entretien = Soin aux animaux ; 1 Augmentation suffit ; Tests Accessible (+20)/Intermédiaire (+0) par jour ; 6 / 12 animaux par soignant ; soins négligés → Résistance Intermédiaire (+0), 1er Échec = *Exténué*.
-- `AA 09 l.17-23` — Cadre : règles étendues s'ajoutent à WFJDR p.163 ; monture = animal possédant au moins Dressé (Monture).
-- `AA 09 l.26-30` — Mouvement & Initiative monté : monture a Mouvement + Action ; cavalier dépense son Mouvement/Action pour diriger ; cavalier emprunte le M de la monture ; Cavalier émérite = diriger l'Action sans Test ni Action.
-- `AA 09 l.33-40` — Attaquer/se défendre : +20 CC sur cible plus petite que la monture ; −10 pour viser le cavalier d'une monture de Taille supérieure (ignoré si même Taille de monture ou Allonge Longue+) ; Charge avec F+Taille de la monture ; −20 Esquive monté (sauf Acrobaties équestres) ; restrictions de tir (2 mains = avant ; 1 main = avant ou côté tenu ; Acrobaties équestres lève tout).
-- `AA 09 l.42-54` — Actions de la monture + tableau Nerveux / Dressé (Guerre) (verbatim ci-dessus).
-- `AA 09 l.56-59` — Avantages partagés : sans Dressé (Guerre), pas d'Avantage ; avec Dressé (Guerre) + 1 Augmentation Chevaucher, réserves combinées, événement néfaste = réserve réduite de moitié au lieu de perte.
-- `AA 09 l.61-63` — Peur/Terreur monté & Brisé : Chevaucher Intermédiaire (+0) pour calmer (−1 *Brisé*, +1/DR) ; Test de Calme de la monture à son tour.
-- `AA 09 l.65-72` — Dressage : identification par Dressage Intermédiaire (+0) (Difficulté ↑ si droguée/influencée) ; apprentissage via l'Activité Dressage → nouveaux Traits Dressé.
-- `AA 09 l.75-76` — Trait Dressé (Guerre) : +10 CC + ignore Nerveux pour les bruits forts.
-- `AA 09 l.79-80` — Trait Dressé (Magie) : ignore Nerveux pour tout ce qui concerne la magie.
-- `AA 09 l.83-90` — Nouveau Trait Dressé (Cavalerie de Choc) : prérequis Dressé (Guerre) ; riposte à la charge (renoncer à l'esquive pour une attaque, Charge poursuivie sauf si monture tuée/incapacitée).
-- `AA 09 l.92-106` — Localisation des Dégâts sur les Quadrupèdes (table verbatim) + Charge traversante : passer outre les plus petits, Esquive Intermédiaire (+0) ou 4 + BF de la monture Dégâts, −2 m de Mouvement par créature renversée, Taille ≥ arrête la progression, résolution finale Engagement normal.
-- `AA 09 l.112-116` — Tomber d'une monture : chute de 2 m (1d10+6, réduit par BE mais pas PA), +1 m par catégorie de Taille au-delà de Grande ; Perception Accessible (+20) pour que la bête remarque la chute.
-- `AA 09 l.119-136` — États d'une personne montée : Mort/Inconscient/À Terre (chute auto) ; Surpris (Chevaucher Facile +40) ; Sonné (Chevaucher Intermédiaire +0) ; Monture Surprise (Facile +40, seulement si Nerveuse) ; Empêtré cavalier/monture (Tests Chevaucher Intermédiaire +0, Force à la Taille de la monture).
 - `AA 09 l.157+167` — Acquisition/entretien du demigriffon : dompté en restant 1 jour + 1 nuit → Dressé (Dompté), monté seulement par le dompteur ; 2 CO de viande/semaine ; selle au double du prix.
 - `AA 09 l.176-188` — Profil Monture Demigriffon adulte dressé (statbloc verbatim ci-dessus).
-
-> « Toute attaque au corps à corps portée par un cavalier sur une cible plus petite que sa monture gagne un bonus de +20 pour toucher. » — `AA 09 l.34`
-
-> « tomber d'une monture est considéré comme une chute de 2 mètres […] et inflige 1d10+6 Dégâts, réduits par le Bonus d'Endurance du cavalier, mais pas par les Points d'Armure. » — `AA 09 l.114`
 
 **Voir aussi** : LDB — Combat monté (règles de base WFJDR p.163) ; LDB 85 — Trait Piétinement / Foulée ; LDB 15 — Mouvement, Course, Chute ; LDB 16 — États (Brisé, Surpris, Sonné, À Terre, Empêtré, Exténué) ; LDB 21 — Peur, Terreur, Calme ; Trait Nerveux ; Talents Cavalier émérite / Acrobaties équestres ; Compétences Chevaucher, Soin aux animaux, Dressage.
 
@@ -6191,6 +6259,53 @@ Note spéciale : le **Canon à flammes nain** inflige **2 + DR États *En flamme
 
 ---
 
+## EERC : préparer une ville à un siège
+
+Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conseil, jour après jour, de ce que font les hommes de la ville avant l'assaut. Le livre chiffre les bras disponibles et la durée des travaux ; il dit ce qui fâche les habitants sans le chiffrer.
+
+**Les bras de la ville**, du plus efficace au moins efficace [EERC 102 l.13-15] :
+
+| Qui | Combien | Ce qu'il en coûte |
+|---|---|---|
+| Cadets et officiers | 140 | revêches et aigris si la tâche leur paraît subalterne |
+| Miliciens | 200 | ordonnés et volontaires ; le travail manuel peut nuire à leurs préparatifs de défense |
+| Membres du Guet | 120 | volontaires ; retirés des rues, l'ordre public s'en ressent |
+| Réfugiés | 40 de plus par jour | font tout ce qui est nécessaire |
+| Citoyens | 600 | à bien superviser ; querelleurs s'ils croient que d'autres ne font pas leur part |
+
+**Les travaux** se comptent en travailleurs-jours :
+
+| Travail | Travailleurs-jours | Ce qu'il en coûte | Points de Victoire |
+|---|---|---|---|
+| Bloquer les portes Nord et Sud | 300, cent hommes par jour au plus [EERC 103 l.13] | des soldats : « l'armée se vexe » ; des citoyens : « le conseil devient très impopulaire » | 5 par porte [EERC 109 l.41-42] |
+| Démolir la Basse-Ville | 1 000, divisibles [EERC 103 l.39] | « suscite beaucoup de grogne » [EERC 103 l.41] | 5 [EERC 109 l.44] |
+| Détruire le barrage, qui remplit les douves | 150 [EERC 104 l.25] | l'eau inonde l'est de la ville en un jour [EERC 104 l.27] | 4 [EERC 109 l.45] |
+
+**L'humeur des habitants** suit les décisions du conseil [EERC 108 l.5] :
+
+- **Manifestations** : de petits groupes de protestataires, sans effet que d'augmenter les tensions ; une réaction excessive mène aux émeutes [EERC 108 l.9].
+- **Émeutes** : elles empirent si les problèmes demeurent ou si trop peu de troupes sont dans les rues [EERC 108 l.17] ; elles donnent 1 Point de Victoire à l'assaillant [EERC 109 l.33].
+- **Pillages** : ils suivent des émeutes que rien ne réprime [EERC 108 l.23, l.27-29].
+- **Indemnisation** : les personnes dont on réquisitionne ou détruit les biens acceptent mieux les décisions si on les dédommage, au prix du Trésor [EERC 108 l.13] ; 1 Point de Victoire à la ville [EERC 109 l.51].
+- **Milice** : elle refuse de contraindre ses amis et ses voisins, et peut déclencher une émeute si on la force [EERC 104 l.7-9] ; sa mutinerie donne 2 Points de Victoire à l'assaillant [EERC 109 l.28].
+
+> « Entreprendre cette tâche nécessiterait trois cents travailleurs, avec un maximum de cent travailleurs par jour. » — `EERC 103 l.13`
+
+> « Les émeutes commencent toujours faiblement, mais si les problèmes ne sont pas résolus ou si trop peu de troupes sont postées dans les rues, elles empirent de plus en plus et se répandent. » — `EERC 108 l.17`
+
+**Sources RAW** :
+- `EERC 102 l.9-15` — les effectifs de la ville et ce que chacun vaut au travail.
+- `EERC 103 l.9-15, l.37-41` — portes à bloquer, Basse-Ville à démolir.
+- `EERC 104 l.5-9, l.23-27` — la milice qui refuse, le barrage et les douves.
+- `EERC 108 l.5-39` — l'humeur des habitants, l'indemnisation, le confinement.
+- `EERC 109 l.13-64` — les Points de Victoire des deux camps et le résultat du siège.
+
+**Voir aussi** : ADE II, combat de masse (Puissance de Bataille, structures de siège).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombateerc-preparer-une-ville-a-un-siege)
+
+---
+
 ## Armes et armures des ogres (ADE II)
 
 Les ogres forgent et utilisent leurs **propres armes et armures**, distinctes des versions « taille ogre » des possessions ordinaires. Ces créations — immenses massues, lance-harpons, canons crache-plomb, pansières — sont **réservées aux ogres** ([ADE II 02 l.651]). Trois conséquences mécaniques majeures les distinguent de l'équipement standard de cette entrée du domaine Combat :
@@ -6807,7 +6922,6 @@ Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie e
 - Placement de l'État _Exténué_ (Fatigued) après retrait de tous les _Hémorragique_ — incertitude éditoriale. Dans la source EN (line 31), la phrase 'Once all Bleeding Conditions are removed, gain one Fatigued Condition' apparaît à l'intérieur de la section 'Inflicting a Critical Hit on an Opponent with Wounds', pas dans la section Bleeding update. Le markdown FR la place dans la section Hémorragique. Ce classement peut correspondre à l'organisation du VF mais ne peut être vérifié sans le PDF FR — à confirmer par un relecteur.
 
 ### AA : État Hémorragique et nouveaux Atouts/Défauts ⚠
-- MINEUR — bleedIgnoreLevel/Endurci (impl. note) : le document mentionne 'bleedIgnoreLevel pour Endurci' dans la section Implémente pour l'état Hémorragique. La source AA 7 l.5 dit simplement 'en ignorant tous les modificateurs' (BE et PA). Aucune règle AA ou LDB ne lie explicitement le talent Endurci à une atténuation du saignement Hémorragique. Si ce 'bleedIgnoreLevel' est une extrapolation code non sourcée, il y a invention de règle ; si c'est un mécanisme LDB préexistant dans le code, il faudrait citer la ref LDB. À vérifier dans conditions.ts et LDB.
 - MINEUR — l.2476 hors-contexte structurel : la phrase 'Une fois tous les États Hémorragique retirés, gagnez un État Exténué' est placée dans la source au milieu de la section 'Infliger Un Coup Critique À Un Opposant Auquel Il Reste des Blessures' (entre l.2473 et l.2478), vraisemblablement un artefact de mise en page PDF. Le document l'attribue correctement à l'État Hémorragique et la citation/ref est exacte — aucune erreur factuelle, mais la position dans la source est atypique (prévoir confusion lors d'une relecture).
 - MINEUR — impl. note Tir de zone : 'bout portant ≤ 1 case' est une interprétation code de la bande de portée RAW. La source AA ne définit pas 'bout portant' en cases — c'est une approximation d'implémentation, non un fait RAW. Acceptable en section Implémente mais à distinguer du RAW.
 - AUCUNE erreur factuelle sur les valeurs/tables : toutes les stats du Tableau des Armes de Base (l.2852-2868), les textes verbatim des Atouts (Déséquilibrée l.2801, Déstabilisante l.2803-2805, Taillade l.2807, Tir de zone l.2809-2815, Protectrice l.2824), et la définition de l'État Hémorragique (l.2456-2460) sont conformes à la source AA.

@@ -3,7 +3,6 @@ import { findCreatureById, findTrappingById, traits } from '../data';
 import { setDataset } from '../data/overrides';
 import { creatureToCombatant, spawnEnemy, statblockToCombatant } from '../noyau/monde/spawn';
 import { removeActiveEffects } from './conditions';
-import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import {
   apparencesCandidates,
@@ -22,7 +21,7 @@ import { entreeEnRencontre, sortieDeRencontre } from './persistence';
 import type { Combatant } from './types';
 import { loadRegister, weaponLoaded } from './weaponLoad';
 
-const contexte = () => ({ rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null, location: 'brasD' as const });
+const contexte = () => ({ idNeuf: idsDeTest, auteurId: null, location: 'brasD' as const });
 const relire = (c: Combatant): Combatant => JSON.parse(JSON.stringify(c)) as Combatant;
 
 describe('état des armes de Trait', () => {

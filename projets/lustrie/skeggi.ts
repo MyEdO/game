@@ -58,12 +58,14 @@ const profil = (buts: OrdresDuProfil['buts'], liste: readonly Recrue[], preparat
 /** Les compagnies que lève la cité-temple pour reprendre ce qu'on lui a pris : la bande de six Saurus et six Skinks
  *  (Lustria 85 l.27), l'équipe d'élite de six Caméléons (Lustria 85 l.39), la cohorte de douze Saurus (Lustria 85 l.45)
  *  et l'armée de douze Saurus et douze Skinks (Lustria 85 l.51), les deux dernières à leur taille d'adaptation ; toutes
- *  chassent, l'armée assiège d'abord. Valeur d'adaptation MyEdO/game#6501 */
+ *  chassent, l'armée assiège d'abord. La patrouille de six Skinks de leur camp surveille la jungle alentour
+ *  (Lustria 65 l.19) : elle chasse qui s'y montre et garde le camp. Valeur d'adaptation MyEdO/game#6501, MyEdO/game#7770 */
 const PROFILS_DES_LEZARDS: Profils = {
   'bande-de-la-cite': profil({ chasser: 1 }, [...creatures(6, 'saurus'), ...creatures(6, 'skinks')]),
   'chasseurs-d-elite': profil({ chasser: 1 }, creatures(6, 'cameleons')),
   'cohorte-de-la-cite': profil({ chasser: 1 }, creatures(12, 'saurus')),
   'armee-de-la-cite': profil({ conquerir: 1, chasser: 0.5 }, [...creatures(12, 'saurus'), ...creatures(12, 'skinks')]),
+  'patrouille-de-skinks': profil({ chasser: 1, defendre: 0.4 }, creatures(6, 'skinks')),
 };
 
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
@@ -97,13 +99,17 @@ const PROFILS: Profils = {
  *  au Cast Away, les autres à la Playa) ; la maisonnée du négociant relevée à son lieu, au plafond d'une compagnie, la
  *  bande du sterk au plafond de deux, la bande
  *  et la maisonnée du sterk posées au départ (Lustria 04 l.7 ; Lustria 18 l.19) ; un déserteur par semaine au Cast Away, au plafond d'un, sorti des rangs du sterk, que la bande
- *  du sterk recherche vivant pour 5 couronnes d'or au tableau de la tour (Lustria 22 l.17 ; DSLF 104 l.83).
- *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210, MyEdO/game#7467 */
+ *  du sterk recherche vivant pour 5 couronnes d'or au tableau de la tour (Lustria 22 l.17 ; DSLF 104 l.83) ; une
+ *  patrouille du camp des Skinks par mois de quatre semaines, au plafond d'une compagnie d'Hexoatl (Lustria 17 l.31 ;
+ *  Lustria 65 l.19).
+ *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210, MyEdO/game#7467,
+ *  MyEdO/game#7770 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
   'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 2 },
   'maisonnee-du-negociant': { profil: 'maisonnee-du-negociant', label: 'Maisonnée du négociant', rythme: { semaines: 1 }, plafond: 1 },
   'bande-du-sterk': { profil: 'bande-du-sterk', label: 'Bande du sterk', rythme: { semaines: 1 }, plafond: 2 },
+  'reseau-skink-d-hexoatl': { profil: 'patrouille-de-skinks', label: 'Patrouille de Skinks', rythme: { semaines: 4 }, plafond: 1 },
   'deserteurs': {
     profil: 'deserteur', label: 'Déserteur', rythme: { semaines: 1 }, plafond: 1, transfugeDe: 'bande-du-sterk',
     puis: [{ op: 'mandat', vivant: { brass: 1200 }, poseur: { id: 'bande-du-sterk' } }],

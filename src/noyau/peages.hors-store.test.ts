@@ -72,7 +72,7 @@ describe('Les péages d’un trajet (MyEdO/game#7624)', () => {
     const [route] = carte({ r1: { b: { id: C }, peage: { id: 'chenal-de-fixture' }, ecluses: 1 } }).routes;
     const s = banc.getState();
     const bateau = s.catalogue['vehicles.json'].find((v) => v.ship?.lengthM && v.hull)!;
-    const metres = bateau.ship!.fluvialLengthM ?? bateau.ship!.lengthM;
+    const metres = bateau.voies.find((v) => v.voie.id === route.voie?.id)?.lengthM ?? bateau.ship!.lengthM;
     const du = (passage: boolean, coque: Combatant | null) => peagesDuTrajet(s, route, A, 'pied', { voyageurs: s.party, coque, passage, faction: undefined });
     expect(du(true, null)).toEqual({ postes: 0, octrois: 12 });
     expect(du(false, combattantDeTest({ id: 'coque', creatureId: bateau.id })), '3 passages').toEqual({ postes: 3 * 10 * metres, octrois: 12 });

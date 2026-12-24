@@ -56,7 +56,7 @@ export function weatherRef(w: Weather): CodexTarget {
 type WeatherRange = EntreeDuDataset<'weather'>['entries'][number] & { min: number; max: number };
 
 /** La table d'une saison, ouverte par `tableOuverte` : la dernière rangée lit au-delà de la dernière face.
- *  EDOC 08 l.52-59, l.230 ; LDB 40 l.89 ; MDG 15 l.235 */
+ *  EDOC 08 l.52-59, l.230 ; LDB 40 l.89 ; MDG 15 l.175 */
 export function weatherRanges(seasonId: string, cat: Catalogue): WeatherRange[] {
   return tableOuverte(entreeDe('weather', seasonId, cat)?.entries ?? []);
 }

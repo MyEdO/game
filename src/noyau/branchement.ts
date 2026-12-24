@@ -1,7 +1,7 @@
 /**
  * LE BRANCHEMENT DU JEU (#2889, D7, #4862) — ce qui ferme sur le propriétaire de l'état branché (la partie, le
  * banc) : le hook `onGainCondition` du moteur, le nommeur du texte du moteur (#4017), le lecteur de faction des Groupes
- * (#5474), l'observateur des jets (#4848), la lecture de leur porteur, la clôture de cascade et les tables du jeu. Un seul propriétaire branché par contexte JS : une seconde pose sans
+ * (#5474), le lecteur de l'élan en selle (#6388), l'observateur des jets (#4848), la lecture de leur porteur, la clôture de cascade et les tables du jeu. Un seul propriétaire branché par contexte JS : une seconde pose sans
  * retrait LÈVE. D'autres propriétaires peuvent être ouverts, suspendus : `suspendreLeJeuBranche` débranche celui qui
  * l'est, après qu'il a gardé ce qu'il pose (`Branchement.suspendre`).
  *
@@ -9,16 +9,14 @@
  * qui garantit la pose, ici.
  */
 import type { Get, Set } from './flowTypes';
-import {
-  setConditionGainedHook,
-  finDEffet,
-  removeActiveEffects,
-} from '../engine/conditions';
+import { setConditionGainedHook, setWoundsLostHook, finDEffet, removeActiveEffects } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
 import { poserLeLecteurDeFaction } from '../engine/groups';
+import { poserLeLecteurDElanEnSelle } from '../engine/elan';
+import { elanEnSelle } from './mount';
 import {
   avecSource,
   poserLaLectureDuPorteur,
@@ -36,9 +34,11 @@ import { nomEnVue } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
-import { handleConditionGained } from './combat/triggeredTest';
+import { handleConditionGained, handleWoundsLost } from './combat/triggeredTest';
+import { interrompreParUnePerte } from './combatFlow';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
+import { estUneDefense, gacherLaVisee } from './visee';
 import { poserLesTables, retirerLesTables, type TablesDuJeu } from './tablesPosees';
 
 /** Un propriétaire branché : son état, et ce qui garde et retire les singletons qu'il a posés hors du branchement. */
@@ -57,10 +57,16 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   const { get, set } = b;
   poserLesTables(tables);
   setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
+  setWoundsLostHook((c, perdues) => {
+    interrompreParUnePerte(get, set, c);
+    handleWoundsLost(get, set, c, perdues);
+  });
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));
   poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
+  poserLeLecteurDElanEnSelle((c) => (c.mountId || c.riderId ? elanEnSelle(get().battle, c, get().catalogue) : undefined));
   poserLObservateurDesJets((jet, r, origine) => {
+    if (estUneDefense(jet)) gacherLaVisee(get().battle, porteurDuJet(get(), jet), 'autre', get().catalogue); // CRB 036 l.175
     if (jet.porteur !== null && r.success && !('puissance' in jet.teste)) marquerLeChefDeGuerre(get, set, jet.porteur, jet.teste);
     bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine));
   });
@@ -80,7 +86,7 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   const c = porteurDuJet(s, jet);
   if (!c && !cible.sources.length) return undefined;
   const usage = c && usageDeLIA(s, c, jet, cible);
-  if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.usage : { id: usage.id });
+  if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.de : { category: 'talents', id: usage.id });
   if (usage && 'reussite' in usage) return { roll, dr: 0, solde: 0, reussite: usage.reussite.sl };
   const { cible: cibleM, q, dr, echec } = apportsDuPorteur(s, { ...jet, teste }, c, usage ? avecSource(cible, usage.levee) : cible);
   const changee = cibleM === cible ? {} : { cible: cibleM };
@@ -109,9 +115,11 @@ export function debrancherLeJeu(): void {
   branche = null;
   retirerLesTables();
   setConditionGainedHook(undefined);
+  setWoundsLostHook(undefined);
   poserLeNommeur(undefined);
   poserLeNommeurDeLieu(undefined);
   poserLeLecteurDeFaction(undefined);
+  poserLeLecteurDElanEnSelle(undefined);
   poserLObservateurDesJets(undefined);
   poserLaLectureDuPorteur(undefined);
   poserLeModulateurDesJets(undefined);

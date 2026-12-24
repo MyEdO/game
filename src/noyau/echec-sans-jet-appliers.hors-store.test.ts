@@ -148,7 +148,7 @@ describe('Ragot non tentable : la journée de recherche est perdue (LDB 59 l.50)
   beforeEach(() => banc.setState({ party: [heros()], journal: [], pendingCascade: null }));
 
   it('marchand-ragot : la journée passe, le réassort se tire sans bonus de recherche', () => {
-    banc.setState({ merchant: { entityId: 'm', archetype: '__aucun__' } as never });
+    banc.setState({ merchant: { entityId: 'm', archetype: 'armurier', settlement: 'ville' } as never });
     const hero = banc.getState().party[0];
     const step = ragotSansJet('marchand-ragot', hero, t('mf.rechercheActive'), { entityId: 'm' });
     expect(step.refus).toEqual(refusRagot(hero));

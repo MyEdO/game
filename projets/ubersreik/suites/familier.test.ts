@@ -131,11 +131,8 @@ describe('le familier d’un sorcier à la page joueur d’Ubersreik (#7465)', (
     const place = () => [pion()!.dataset.px, pion()!.dataset.py];
     const avant = place();
     const { cle } = jouable()!.dataset;
-    // Le premier clic trace le chemin, le second le prend.
-    for (let n = 0; n < 2; n++) {
-      cliquer($(`.combat .case.jouable[data-cle="${cle}"]`)!);
-      vi.runAllTimers();
-    }
+    cliquer($(`.combat .case.jouable[data-cle="${cle}"]`)!);
+    vi.runAllTimers();
     expect(place(), 'déplacé').not.toEqual(avant);
     presserJusqua(() => !aSonTour());
     expect(aSonTour(), 'son tour rendu').toBe(false);

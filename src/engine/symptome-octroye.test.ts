@@ -121,7 +121,7 @@ describe('cycle quotidien d’un symptôme octroyé', () => {
     const { specs, defer } = porteEntretien();
     dailyDiseaseUpkeep(c, auxDes(aucunDe, cat), defer, false, undefined, cat);
     expect(specs.map((s) => [s.kind, s.difficulty, s.test, s.meta])).toEqual([[
-      'maladie-test-quotidien', 'accessible', { skill: { id: 'resistance' } },
+      'maladie-test-quotidien', 'accessible', { skill: { id: 'resistance' }, contexte: 'etat' },
       { source: POISON, symptomId: OCTROYE.id, opsEchec: [{ op: 'condition', id: { id: 'extenue' } }] },
     ]]);
   });
@@ -153,13 +153,14 @@ describe('forme de l’octroi, jugée au parse', () => {
       { op: 'contractDisease', disease: { id: MALADIE.id } },
       { op: 'kill' },
       { op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true },
+      { op: 'charDamage', characteristic: 'sociabilite', amount: 1 },
       { op: 'condition', id: { id: 'sonne' } },
       { op: 'condition', id: { id: 'sonne' }, value: 2 },
     ];
     const refusees = [
       octroi(OCTROYE.id),
       { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'kill' }] }] },
-      { op: 'charDamage', characteristic: 'sociabilite', amount: 1 },
+      { op: 'charDamage', characteristic: 'sociabilite', amount: des },
       { op: 'wounds', amount: des, ignoreTB: true, ignoreAP: true },
       { op: 'wounds', amount: 1 },
       { op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true, perSL: { every: 1, amount: 1 } },

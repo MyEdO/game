@@ -92,20 +92,26 @@ export function tilesBetween(a: Pt, b: Pt): Pt[] {
 export const trajetDroit = (scene: Scene, de: Pt, a: Pt): Pt[] =>
   scene.deplacement === 'libre' ? [{ ...de }, { ...a }] : [{ ...de }, ...tilesBetween(de, a), { ...a }];
 
+/** Ce que traverse un corps poussé ou tiré de `de` à `a` : sur une grille, les cases où il entre. */
+export const trajetSubi = (scene: Scene, de: Pt, a: Pt): Pt[] => trajetDroit(scene, de, a).slice(scene.deplacement === 'libre' ? 0 : 1);
+
+/** Ce que couvre un Souffle entre le souffleur `from` et le centre `center` : les cases du trajet sur une grille, sa bande
+ *  large d'une case à une échelle continue. CRB 115 l.48 */
+export function trajetDuSouffle(from: PiedPose, center: PiedPose, echelle?: Echelle): PartDeZone[] {
+  if (!estContinue(echelle)) return tilesBetween(from, center).map((p) => pointDeCase(p.x, p.y, center.z ?? from.z ?? 0));
+  const longueur = Math.hypot(center.x - from.x, center.y - from.y), largeur = porteeEnCases(sceneMetresPerTile(null), echelle);
+  return longueur ? [{ ...ancreDePart(from), forme: { kind: 'ligne', longueur, largeur }, vers: { x: center.x, y: center.y } }] : [];
+}
+
 /**
  * Cases d'un nuage de fumée (Souffle (Fumée)) : disque de Chebyshev `radius` autour de `center`
- * (la zone soufflée) ∪ le trajet `from`→`center` (le souffle traverse). PUR. La case source (`from`)
- * n'est PAS enfumée (la créature souffle DEPUIS sa case vers la cible). À une échelle continue, le disque et la bande du
- * trajet, large d'une case.
+ * (la zone soufflée), et le trajet `from`→`center` avec `trajet`. LDB 85 l.318, l.329 ; CRB 115 l.48. PUR. La case source (`from`)
+ * n'est PAS enfumée (la créature souffle DEPUIS sa case vers la cible). À une échelle continue, un
+ * disque, et le trajet.
  */
-export function smokeZone(from: PiedPose, center: PiedPose, radius: number, echelle?: Echelle): PartDeZone[] {
-  if (estContinue(echelle)) {
-    const longueur = Math.hypot(center.x - from.x, center.y - from.y), largeur = porteeEnCases(sceneMetresPerTile(null), echelle);
-    return [
-      { ...ancreDePart(center), forme: { kind: 'disque', rayon: radius } },
-      ...(longueur ? [{ ...ancreDePart(from), forme: { kind: 'ligne' as const, longueur, largeur }, vers: { x: center.x, y: center.y } }] : []),
-    ];
-  }
+export function smokeZone(from: PiedPose, center: PiedPose, radius: number, trajet: boolean, echelle?: Echelle): PartDeZone[] {
+  const entre = trajet ? trajetDuSouffle(from, center, echelle) : [];
+  if (estContinue(echelle)) return [{ ...ancreDePart(center), forme: { kind: 'disque', rayon: radius } }, ...entre];
   // #805 : les cases de zone portent l'étage (`z` du souffleur/centre), que `lineOfSightCover` filtre
   // (`smoky`/`shotZ` ci-dessous). `pointDeCase` omet `z` au sol.
   const z = center.z ?? from.z ?? 0;
@@ -115,7 +121,7 @@ export function smokeZone(from: PiedPose, center: PiedPose, radius: number, eche
       const t = pointDeCase(center.x + dx, center.y + dy, z);
       seen.set(`${t.x},${t.y}`, t);
     }
-  for (const t of tilesBetween(from, center)) seen.set(`${t.x},${t.y}`, pointDeCase(t.x, t.y, z));
+  for (const t of entre) seen.set(`${t.x},${t.y}`, t);
   seen.delete(`${from.x},${from.y}`); // immunisée à son propre Souffle : la créature ne s'aveugle pas (même si elle est dans le disque)
   return [...seen.values()];
 }

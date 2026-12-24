@@ -10,7 +10,7 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Entite, Ligne, Paysage } from '../../src/hote/elements';
 import type { ZonesDeLaPause } from '../../src/hote/sauvegardes';
 import { CADRES, auxPlaces, ecran, place } from './ecran';
-import { bouton, gesteDuBouton, type DessinsDeLHote, type GesteDePage } from './elements';
+import { bouton, gesteDuBouton, texteSurvole, type DessinsDeLHote, type GesteDePage } from './elements';
 import type { Gabarit } from './gabarits';
 import { coins, esc, gesteEnRond, outil, plaque, rond, type GesteEnRond } from './kit';
 import { filet, separateur } from './listes';
@@ -65,12 +65,12 @@ export const entrees = ({ principale, reprise = '', autres }: { principale: stri
   }, 'entrees')}</div>`;
 
 /** Les lignes de l'entité `e`, par leur id. */
-const ligneDe = (e: Entite, id: string): string => e.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === id)?.texte ?? '';
+const ligneDe = (e: Entite, id: string): Ligne | undefined => e.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === id);
 
 /** Un instant de jeu (`instantDeJeu`, une entité nommée de son lieu) sous l'entrée qui le reprend : son lieu en petites
  *  capitales, sa date, son heure ; le lieu absent se tait. */
 export const instantRepris = (i: Entite): string =>
-  [i.nom && `<span class="rubrique">${esc(i.nom)}</span>`, esc(ligneDe(i, 'date')), esc(ligneDe(i, 'heure'))].filter(Boolean).join(separateur());
+  [i.nom && `<span class="rubrique">${esc(i.nom)}</span>`, ...['date', 'heure'].map((id) => { const l = ligneDe(i, id); return l && texteSurvole(l); })].filter(Boolean).join(separateur());
 
 /** L'écran titre sur les zones `accueil.*` : le grand titre, le nom du jeu sous son sur-titre, sa campagne sous le
  *  filet, son décor derrière ; la colonne des entrées : « Continuer » armé et, sous lui, l'instant qu'il reprend (sa `page`), puis les
@@ -83,7 +83,7 @@ export function ecranTitre(z: Partial<ZonesDeLEcranTitre & ZonesDeLAccueil & Pic
   const outils = gestes.filter((b) => b.place === 'outils');
   const [principale, ...autres] = [...(z['accueil.reprise'] ?? []), ...gestes.filter((b) => !outils.includes(b)), ...(z['partie.gestes'] ?? [])];
   const cadres = [
-    titreLibre({ sur: esc(ligneDe(titre, 'sur')), nom: esc(titre.nom), filet: true, suite: `<div class="campagne gothique ombre">${esc(ligneDe(titre, 'campagne'))}</div>` }),
+    titreLibre({ sur: esc(ligneDe(titre, 'sur')?.texte ?? ''), nom: esc(titre.nom), filet: true, suite: `<div class="campagne gothique ombre">${esc(ligneDe(titre, 'campagne')?.texte ?? '')}</div>` }),
     entrees({
       principale: principale ? bouton({ ...principale, focus: true }, d, 'appel') : '',
       reprise: principale?.page ? instantRepris(principale.page) : '',
@@ -101,10 +101,11 @@ const entreeLocale = (g: GesteDePage, d: DessinsDeLHote, armee = false): string 
 
 /** Le menu de la partie sur les zones `partie.*` : le grand titre, le nom du menu sous le sur-titre de la pause ; la
  *  colonne des entrées : `o.geste`, le geste local qui reprend la partie, armé, et sous lui l'instant de la partie (la
- *  `page` du menu) ; les gestes de la partie, puis ceux que la page y ajoute (`o.raccourcis`) ; sous un trait, le geste
+ *  `page` du menu) ; les gestes de la partie, puis ceux que la page y ajoute (`o.raccourcis`) ; `o.aide`, le geste local
+ *  hors du jeu, à côté du rond du menu, ou après eux sur un écran étroit ; sous un trait, le geste
  *  qui la quitte ; ce que la pause dit de la dernière sauvegarde automatique ; au coin, le rond du menu, armé, qui le
  *  referme. Posé sur le jeu, qu'il voile. */
-export function menuDeLaPartie(z: Partial<Pick<ZonesDeLEcran, 'partie.menu' | 'partie.gestes'> & ZonesDeLaPause>, d: DessinsDeLHote, o: { geste?: GesteDePage; raccourcis?: readonly GesteDePage[] } = {}): string {
+export function menuDeLaPartie(z: Partial<Pick<ZonesDeLEcran, 'partie.menu' | 'partie.gestes'> & ZonesDeLaPause>, d: DessinsDeLHote, o: { geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; aide?: GesteDePage } = {}): string {
   const menu = z['partie.menu']?.[0];
   if (!menu) return '';
   const dit = (id: string): string => z['partie.pause']?.find((l) => l.id === id)?.texte ?? '';
@@ -117,6 +118,7 @@ export function menuDeLaPartie(z: Partial<Pick<ZonesDeLEcran, 'partie.menu' | 'p
       principale: o.geste ? entreeLocale(o.geste, d, true) : '',
       reprise: menu.page ? instantRepris(menu.page) : '',
       autres: `${gestes.filter((b) => !sorties.includes(b)).map((b) => bouton(b, d, 'appel')).join('')}${(o.raccourcis ?? []).map((g) => entreeLocale(g, d)).join('')}${
+        o.aide ? `<div class="au-coin">${entreeLocale(o.aide, d)}</div>` : ''}${
         sorties.length ? `${filet({ fondu: true, or: true })}${sorties.map((b) => bouton(b, d, 'appel')).join('')}` : ''}${auto ? `<div class="dernier ombre">${esc(auto)}</div>` : ''}`,
     }),
     o.geste ? coins(rond(d.icone(menu.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone), esc(menu.nom), `data-geste="${esc(o.geste.id)}"`, 'grand', { arme: true }), `data-piece="coins" ${place(CADRES.coins)}`) : '',

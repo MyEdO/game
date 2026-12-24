@@ -25,7 +25,17 @@
  */
 import type { ActiveEffect, CharKey, Combatant, ContexteDeTest, JetonDInversion, ReverseQuery, SensDuJeton } from './types';
 import { refCouvre } from '../data/schemas/grammaire/ref';
-import { avecDR, bumpSL, evaluateTest, issueSousLeSolde, moduleParLeSolde, reverseRoll, type Cible, type TestResult } from './tests';
+import {
+  avecDR,
+  bumpSL,
+  evaluateTest,
+  issueSousLeSolde,
+  moduleParLeSolde,
+  reverseRoll,
+  type Cible,
+  type TestResult,
+  contexteTenu,
+} from './tests';
 import { getTestPolicy, type TestPolicy } from './testPolicy';
 import { talentReverseFailed } from './combatFeatures/dispatch';
 import { isColdBlooded } from './traits/dispatch';
@@ -67,8 +77,8 @@ function caracDuTest(c: Combatant, q: ReverseQuery, cat: Catalogue): CharKey | u
 const CONTEXTE_INCLUS_DANS: Partial<Record<ContexteDeTest, ContexteDeTest>> = { amateurDeTheatre: 'amateurDArt' };
 
 /** Le contexte d'un jeton couvre-t-il celui du Test ? */
-function contexteCouvre(jeton: ContexteDeTest, test: ContexteDeTest | undefined): boolean {
-  return test != null && (jeton === test || CONTEXTE_INCLUS_DANS[test] === jeton);
+function contexteCouvre(jeton: ContexteDeTest, q: ReverseQuery, cat: Catalogue): boolean {
+  return contexteTenu(jeton, q, cat) || (q.contexte != null && CONTEXTE_INCLUS_DANS[q.contexte] === jeton);
 }
 
 /** Un jeton d'inversion couvre-t-il le Test `q` de `c` ? Aucun hors d'une aventure (LDB 23 l.209/218 :
@@ -80,7 +90,7 @@ function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: 
   if (tok.movementOnly && !isMovementSkill(q.skill?.id, cat)) return false;
   if (tok.activite != null && tok.activite !== q.activite) return false;
   if (tok.sort != null && tok.sort !== q.sort) return false;
-  if (tok.contexte != null && !contexteCouvre(tok.contexte, q.contexte) && !(tok.contexte === 'rencontreDExpedition' && q.suiteDeRencontre)) return false;
+  if (tok.contexte != null && !contexteCouvre(tok.contexte, q, cat) && !(tok.contexte === 'rencontreDExpedition' && q.suiteDeRencontre)) return false;
   if (tok.characteristic != null && tok.characteristic !== caracDuTest(c, q, cat)) return false;
   if (tok.competenceDeGain && !competenceDeGain(c, cat)?.options.some((o) => o.optionId !== undefined && refCouvre({ id: o.optionId, ...(o.spec ? { spec: o.spec } : {}) }, q.skill ?? {}))) return false;
   if (tok.skill == null) return true;
@@ -127,7 +137,7 @@ export function consumeReverseToken(c: Combatant, q: ReverseQuery, recueil: Appl
 
 /** Capacité PERMANENTE d'inverser un Test RATÉ de `c` : un Talent (LDB 10), ou le Trait À sang-froid
  *  sur un Test de Force Mentale (LDB 85 l.13). Son plafond de DR éventuel, `null` si aucune. */
-function capacitePermanente(c: Combatant, q: ReverseQuery, cat: Catalogue): { capDR?: number } | null {
+function capacitePermanente(c: Combatant, q: ReverseQuery, cat: Catalogue): { capDR?: number; libre?: true } | null {
   return talentReverseFailed(c, q, cat) ?? (isColdBlooded(c.traits, cat) && caracDuTest(c, q, cat) === 'force-mentale' ? {} : null);
 }
 
@@ -144,11 +154,12 @@ function voieTalent(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, e
 }
 
 /** Le Test naturel que l'inversion pose et sa voie, `null` si aucune n'est offerte. Le jeton est LIBRE
- *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition). */
+ *  (LDB 23 l.209/218 « vous pouvez inverser un Test », sans condition), comme la capacité `libre` (DPG 21 l.205). */
 function inversion(c: Combatant, q: ReverseQuery, roll: number, cible: Cible, evaluer: EvaluationDeRangee, policy: TestPolicy | undefined, cat: Catalogue): { tr: TestResult; viaTalent: boolean } | null {
   const pol = policy ?? getTestPolicy(cat);
   const talent = voieTalent(c, q, roll, cible, evaluer, pol, cat);
   if (talent) return { tr: talent, viaTalent: true };
+  if (capacitePermanente(c, q, cat)?.libre) return { tr: naturel(reverseRoll(roll), cible, pol), viaTalent: true };
   return jetonApplicable(c, q, cat) ? { tr: naturel(reverseRoll(roll), cible, pol), viaTalent: false } : null;
 }
 
@@ -185,7 +196,8 @@ export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, cible:
 
 /** Le solde net des sources d'Avantage et de Désavantage de `c` à son Test `q` contre `cible`, et ses jetons de chaque
  *  polarité ; Avantage et Désavantage s'annulent source pour source. Les sources sont les jetons à `sens`
- *  (`JetonDInversion`), ceux d'inversion illimités là où inverser est l'Avantage du jet (`PolitiqueDuCoeur.inversion`), le Momentum du porteur à un Test de Corps à corps (`momentumAuCorpsACorps`), ses privations, ses
+ *  (`JetonDInversion`), ceux d'inversion illimités là où inverser est l'Avantage du jet (`PolitiqueDuCoeur.inversion`), le
+ *  Momentum du porteur à un Test de Corps à corps (`momentumAuCorpsACorps`), sauf celui que son geste dépense (`elanEngage`), ses privations, ses
  *  États et celles que porte la cible (`Cible.sources`, où `sourcesDAvantage` verse les siennes), seules comptées sans
  *  porteur résolu (`c` à `null`) ; un porteur distrait (`estDistrait`) n'en compte aucune d'Avantage.
  *  CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.199 */
@@ -194,7 +206,7 @@ export function soldeDuTest(c: Combatant | null, q: ReverseQuery, cible: Cible, 
   const inverseParAvantage = getTestPolicy(cat).inversion === 'avantage';
   const pour = sources.filter(({ reverseToken: j }) => j!.sens === 'avantage' || (!j!.sens && inverseParAvantage));
   const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');
-  const momentum = c && regleDElanJoue('momentumAuCorpsACorps', cat) && q.skill?.id === weaponSkillId('melee') && elanDe(c) > 0 ? 1 : 0;
+  const momentum = c && regleDElanJoue('momentumAuCorpsACorps', cat) && q.skill?.id === weaponSkillId('melee') && elanDe(c) > (q.elanEngage ?? 0) ? 1 : 0;
   const distrait = !!c && estDistrait(c);
   const deLaCible = (sens: SensDuJeton) => cible.sources.filter((s) => s.sens === sens).length;
   // CRB 037 l.57-67

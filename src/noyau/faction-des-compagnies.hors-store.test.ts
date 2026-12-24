@@ -61,7 +61,7 @@ function ouvrir(): void {
   banc.setState({ worldMap: carte(), ...avecLaPosition(g(), { lieu: BOURG }) });
   ({ bande, candidats } = deuxCompagnies(g));
   g().recruterLeHeros(engage('b1'));
-  g().recruterLeHeros(engage('b2'));
+  g().recruterLeHeros(engage('b2'), bande);
   g().recruterLeHeros(engage('c1'), candidats);
 }
 

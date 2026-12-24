@@ -32,7 +32,7 @@ const objet = (id: string, label: string): NonNullable<LivreDeTest['trappings.js
 /** La bête de fixture, un navire et deux objets, déclarés au catalogue de la partie. */
 const CAT = catalogueAvec({
   ...LIVRE_DE_LA_BETE,
-  'vehicles.json': [{ id: NAVIRE, type: 'vehicles', label: 'Navire de fixture', source: SOURCE }],
+  'vehicles.json': [{ id: NAVIRE, type: 'vehicles', label: 'Navire de fixture', source: SOURCE, voies: [{ voie: { id: 'maritime' } }] }],
   'trappings.json': [objet(BAGAGE, 'Bagage de fixture'), objet(OBJET, 'Objet de fixture')],
 });
 

@@ -41,9 +41,9 @@ export function peagesDuTrajet(
   const vers = otherEnd(route, de);
   const jambes = jambesDe(voyageurs, s.possessions, mode);
   const poste = route.peage && entreeDe('reseauRoutier', route.peage.id, cat);
-  const ship = coque?.creatureId === undefined ? undefined : entreeDe('vehicles', coque.creatureId, cat)?.ship;
+  const bateau = entreeDe('vehicles', coque?.creatureId, cat);
   const parPoste = !poste || passage ? 0
-    : coque ? (poste.tarifBrassParMetre ?? 0) * (ship?.fluvialLengthM ?? ship?.lengthM ?? 0)
+    : coque ? (poste.tarifBrassParMetre ?? 0) * (bateau?.voies.find((v) => v.voie.id === route.voie?.id)?.lengthM ?? bateau?.ship?.lengthM ?? 0)
       : milieu(poste.tarifBrassMin, poste.tarifBrassMax) * jambes;
   const ville = villeDuLieu(s.worldMap, de);
   const dansSaVille = ville !== undefined && ville === villeDuLieu(s.worldMap, vers);

@@ -2,6 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { etapeCourante } from './cargaison.testkit';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -42,7 +43,7 @@ const seaMap: WorldMap = {
     { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
     { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
   ],
-  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
 };
 
 const entry = (id: string) => STEAM_BREAKDOWNS.find((b) => b.id === id)!;
@@ -51,7 +52,9 @@ describe('Panne de Vapeur — déclenchée par le Test de Progression (MDG 12 l.
   it('un 99 sous une cible au-delà de 99 est une Maladresse : la table de panne est tirée', () => {
     seedBattleRng(1);
     banc.setState({
-      party: tousLesHerosDeScenario(idsDeTest).slice(0, 3).map((h) => ({ ...h, characteristics: tableTotale(Object.keys(h.characteristics), () => 99) })),
+      party: tousLesHerosDeScenario(idsDeTest).slice(0, 3).map((h, i) => ({
+        ...(i === 1 ? ingenieur(h, 99) : h), characteristics: tableTotale(Object.keys(h.characteristics), () => 99),
+      })),
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       battle: null, worldMap: seaMap, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null, pendingRest: null,
       pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
@@ -67,11 +70,16 @@ describe('Panne de Vapeur — déclenchée par le Test de Progression (MDG 12 l.
     const step = p.participants[p.cursor];
     expect(step?.kind).toBe('equipage-progression');
     const rows = step.participants!;
-    expect(rows.length, 'la Progression a ses contributeurs').toBeGreaterThan(0);
-    expect(rows[0].target!, 'la cible du contributeur dépasse la borne haute').toBeGreaterThanOrEqual(99);
-    const jet = evaluateTest(99, cibleDuTest(rows[0].target!));
+    const auMoteur = rows.findIndex((r) => r.teste?.skill?.id === 'metier');
+    expect(auMoteur, 'la personne au moteur contribue à la Progression').toBeGreaterThanOrEqual(0);
+    expect(rows[auMoteur].target!, 'la cible du contributeur dépasse la borne haute').toBeGreaterThanOrEqual(99);
+    const jet = evaluateTest(99, cibleDuTest(rows[auMoteur].target!));
+    const reussi = evaluateTest(1, cibleDuTest(99));
     const poses = p.participants.map((s, i) => (i !== p.cursor ? s : {
-      ...s, participants: s.participants!.map((part, j) => (j ? part : { ...part, result: { roll: 99, target: jet.target, sl: jet.sl, success: jet.success } })),
+      ...s, participants: s.participants!.map((part, j) => {
+        const { roll, target, sl, success } = j === auMoteur ? jet : reussi;
+        return { ...part, result: { roll, target, sl, success } };
+      }),
     }));
     set({ pendingCascade: { ...p, participants: poses } });
     get().jetValider('cascade');
@@ -101,7 +109,7 @@ function jusquALaPanne(id: string, kind: string, patch: { roundsDeRedemarrageMax
   banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), 'steam-breakdown.json': { ...document, ...patch, entries: [{ ...entry(id), min: 1, max: 100 }] } }));
   const [a, b, c] = tousLesHerosDeScenario(idsDeTest).slice(0, 3);
   banc.setState({
-    party: [a, b, ingenieur(c, 40)],
+    party: [a, c, ingenieur(b, 40)],
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null, worldMap: seaMap, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null, pendingRest: null,
     pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
@@ -208,6 +216,9 @@ describe('Panne de Vapeur — chaque dé est une étape de la journée (MDG 12 l
     const mecano = engineerOf(get().party, get().catalogue)!;
     const avant = mecano.wounds.current;
     avanceEtapeCascade(get, () => 1);
+    expect(etapeCourante(get)?.kind, 'la Blessure critique de la personne d’abord').toBe('deviation');
+    avanceJusquAuGenre(get, 'critiqueDeNavire');
+    expect([get().party.find((h) => h.id === mecano.id)!.wounds.current, get().vessel!.criticals ?? []], 'la personne a encaissé la sienne, la coque attend').toEqual([0, []]);
     expect(jouerLaFile(get)).toEqual(['critiqueDeNavire']);
     expect(get().party.find((h) => h.id === mecano.id)!.wounds.current).toBeLessThan(avant);
     expect(get().vessel!.upgrades!.some((u) => u.id === 'propulsion-a-vapeur')).toBe(false);

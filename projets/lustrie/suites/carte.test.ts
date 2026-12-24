@@ -38,7 +38,7 @@ function ouvrirLaCarte() {
 function cadres(carte: WorldMap) {
   const ville = carte.regions!.find((r) => r.id === cadreDe(carte, { lieu: COLONIE }))!;
   const auPlan = new Set(carte.places.filter((p) => cadreDe(carte, { lieu: p.id }) === ville.id).map((p) => p.id));
-  const sortantes = carte.routes.flatMap((r) => (auPlan.has(r.a.id) !== auPlan.has(r.b.id) ? [{ lieu: auPlan.has(r.a.id) ? r.b.id : r.a.id, sea: !!r.sea }] : []));
+  const sortantes = carte.routes.flatMap((r) => (auPlan.has(r.a.id) !== auPlan.has(r.b.id) ? [{ lieu: auPlan.has(r.a.id) ? r.b.id : r.a.id, sea: r.voie?.id === 'maritime' }] : []));
   const aPied = new Set(sortantes.filter((x) => !x.sea).map((x) => x.lieu));
   const bouts = sortantes.map((x) => (x.sea && aPied.has(x.lieu) ? `${x.lieu}/mer` : x.lieu));
   const monde = [
@@ -82,9 +82,9 @@ it('chaque route se dessine par son tracé, une route de mer par la mer en plus 
   const { plan } = cadres(carte);
   const sommets = new Map([...document.querySelectorAll<SVGPolylineElement>('.carte-de-la-partie .sol-de-la-carte polyline.route')]
     .map((p) => [p.dataset.route!, p.getAttribute('points')!.split(' ').length]));
-  const deMer = carte.routes.filter((r) => r.sea && sommets.has(r.id)).map((r) => r.id);
+  const deMer = carte.routes.filter((r) => r.voie?.id === 'maritime' && sommets.has(r.id)).map((r) => r.id);
   expect(deMer.filter((id) => sommets.get(id)! > 2), 'des routes de mer tracées par la mer').not.toEqual([]);
-  const pistes = carte.routes.filter((r) => !r.sea && sommets.has(r.id)).map((r) => sommets.get(r.id));
+  const pistes = carte.routes.filter((r) => r.voie?.id !== 'maritime' && sommets.has(r.id)).map((r) => sommets.get(r.id));
   expect([pistes.length > 0, pistes.filter((n) => n !== 2)], 'chaque piste, ses deux bouts').toEqual([true, []]);
   const parMer = plan.find((id) => id.endsWith('/mer'))!;
   const lieu = parMer.slice(0, -'/mer'.length);

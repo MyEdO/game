@@ -71,6 +71,12 @@
         },
         {
           "files": [
+            "options-de-creation.json"
+          ],
+          "desc": "Options de création (`when` pour qui, `rangees` au choix et leurs `ops`, `aLaCreation`, `reserves`, `augmentations` par rangée vécue, `acces` au jet, `enJeu` contre un Point de Destin)"
+        },
+        {
+          "files": [
             "classes.json"
           ],
           "desc": "Classes (regroupements de carrières)"
@@ -178,7 +184,7 @@
           "files": [
             "surincantation.json"
           ],
-          "desc": "TABLEAU DE SURINCANTATION (VDM 02 l.207-215, folio 23) : palier de DR dépensés sur une colonne → Cible additionnelle, Dégât en plus, Portée/ZdE/Durée multipliées — lu par `src/engine/overcast.ts` sous l'option `magie-vdm-incantation`"
+          "desc": "Tableaux de Surincantation (VDM 02 l.207-215, folio 23 ; CRB 070 l.81-91, folio 236) : palier de DR dépensés sur une colonne → Cible additionnelle, Dégât en plus, Portée/ZdE/Durée multipliées. Lus par `src/engine/overcast.ts` ; la règle « Surincantation » de `regles.json` nomme la table en vigueur"
         }
       ]
     },
@@ -262,7 +268,13 @@
           "files": [
             "localisation.json"
           ],
-          "desc": "Tables de localisation d100 (`personnage`/`navire`/`navire-fluvial`)"
+          "desc": "Tables de localisation d100 d'un personnage, par forme du corps (`shapes`)"
+        },
+        {
+          "files": [
+            "methodes-d-intrigue.json"
+          ],
+          "desc": "Méthodes d'intrigue (`complexites`, `adhesions`, `tactiques`, `leviers` au d100, `actes` et leurs `issues` au DR, `complications` au d100, `demasque`) ; jouées par `src/engine/intrigues.ts`"
         },
         {
           "files": [
@@ -465,6 +477,24 @@
         },
         {
           "files": [
+            "terrains-d-election.json"
+          ],
+          "desc": "Terrains d'élection (`milieux` : les milieux que chacun couvre ; `auChoix` : proposé d'office au choix) ; la spécialisation du Talent « Bon marcheur » et du Trait « Démarche assurée » (`specsSource`), et le `terrain` d'un modificateur de Test"
+        },
+        {
+          "files": [
+            "propulsions.json"
+          ],
+          "desc": "Ce qui meut un véhicule (`competence` de ses Tests de Navigation, prise au `vent`, `colonne` et `localisations` des coups, `forcerLeRythme`, `periodeDeTravail`) ; désigné par `ref('propulsion')` depuis `vehicles.json`, `ship-construction.json` et l'Amélioration qui l'apporte (`naval-traits.json › apporte`)"
+        },
+        {
+          "files": [
+            "voies-de-deplacement.json"
+          ],
+          "desc": "Ce qui porte un trajet et une coque (`procedure` du voyage, `tableDeCoque`, `decor` du paysage) ; désigné par `ref('voieDeDeplacement')` depuis `vehicles.json › voies` et les routes de la carte (`MapRoute.voie`)"
+        },
+        {
+          "files": [
             "profils-de-voyage.json"
           ],
           "desc": "Profils du voyage par Étapes (`modificateurs` : les modificateurs du nombre d'Étapes, sur une Condition du groupe en route ; `parDefaut` : le profil d'une route sans profil déclaré) ; désignés par `ref('profilDeVoyage')` depuis les régions de la carte"
@@ -591,17 +621,24 @@
         },
         {
           "files": [
-            "ship-construction.json",
-            "ship-criticals.json"
+            "ship-construction.json"
           ],
-          "desc": "Construction de navire · critiques de navire"
+          "desc": "Construction de navire"
+        },
+        {
+          "files": [
+            "localisations-de-coque.json",
+            "tables-de-coque.json",
+            "critiques-de-coque.json"
+          ],
+          "desc": "Les coups sur une coque : ses localisations (`frappeEquipage`) ; ses tables (`tirage` de la localisation, `parDefaut`, `critiqueAZero`, `shrapnelHit`, `tablesDeChute`), citées par `voies-de-deplacement.json` et `vehicles.json › tableDeCoque` ; ses Critiques, un document par localisation et par table"
         },
         {
           "files": [
             "crew-roles.json",
             "crew-morale.json",
             "crew-test-types.json",
-            "ship-stations.json"
+            "stations.json"
           ],
           "desc": "Rôles d'équipage · paies et constats du bord qui déplacent la jauge du Moral · types de Test d'équipage · stations à bord"
         },
@@ -630,10 +667,15 @@
         {
           "files": [
             "river-navigation.json",
-            "river-perils.json",
-            "river-criticals.json"
+            "river-perils.json"
           ],
-          "desc": "Navigation · périls · critiques fluviaux"
+          "desc": "Navigation · périls fluviaux"
+        },
+        {
+          "files": [
+            "air-navigation.json"
+          ],
+          "desc": "Navigation aérienne"
         }
       ]
     },

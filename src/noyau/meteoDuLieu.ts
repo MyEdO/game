@@ -11,6 +11,7 @@ import { abriTrouve } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { VoileDeVue } from './monde/lineOfSight';
+import type { CirconstancesDeLaMagie } from '../engine/magieDesObjets';
 import { isIndoor } from './monde/scene';
 import { losBlockingTiles } from './monde/zones';
 import type { IdDeCompagnie } from './designations';
@@ -72,3 +73,7 @@ export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'co
  *  UNIQUE de l'exploration et du combat. EDOC 08 l.76, l.82 ; Lustria 83 l.48, l.56 */
 export const voileDuLieu = (etat: EtatDeLaMeteo & { battle: Pick<BattleState, 'zones'> | null }): VoileDeVue =>
   ({ fumee: losBlockingTiles(etat.battle?.zones), porteeM: meteoDuLieu(etat).visibiliteM });
+
+/** L'heure, et si le groupe est en plein air : en voyage hors d'un combat, ou là où aucune scène n'est un intérieur. ADE II 04 l.167 */
+export const circonstancesDuGroupe = (s: Pick<Jeu, 'gameTime' | 'travelPlan' | 'battle' | 'scene'>): CirconstancesDeLaMagie =>
+  ({ gameTime: s.gameTime, pleinAir: (s.travelPlan !== null && !s.battle) || !s.scene || !isIndoor(s.scene) });

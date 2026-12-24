@@ -47,7 +47,7 @@ describe('Surincantation révisée — `VDM 02 l.194-215`', () => {
     expect(effectiveRangeMetres('arcane', 10, 2, OFF)).toBe(30);
     expect(multiplicateurDeZone('arcane', 2, OFF)).toBe(3);
     expect(overcastDurationParts('arcane', 2, OFF)).toEqual({ mult: 3, bonusRounds: 0 });
-    expect(missileOvercastDamageBonus('arcane', 2, OFF)).toBe(0); // LDB : pas de colonne Dégât, le DR s'ajoute ailleurs
+    expect(missileOvercastDamageBonus('arcane', 2, OFF)).toBeNull();
   });
 
   it('0 DR dépensé sur une colonne : aucun effet, quelle que soit l’option', () => {

@@ -51,6 +51,7 @@ import {
   griefsDuMonde,
   reclame,
   leseDuSite,
+  type GriefDetenu,
 } from './griefs';
 import { lotDeLObjet, patchDesGriefs, patchDuTransfert, resolveCarrier } from './monde/carrier';
 import { dayIndex, dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
@@ -113,6 +114,7 @@ import {
   refusDuTrajet,
   vitesseAPied,
   seuilDEtape,
+  seuilPasse,
   travelArrivalCare,
   type DevisDeTrajet,
 } from './travelFlow';
@@ -128,7 +130,7 @@ import {
   type EtatDEtape,
   type TrancheDeMarche,
 } from './voyageursDuTrajet';
-import { applyTravelFatigue, travelModeLabels, vehicleTravel, type TravelMode } from '../engine/travel';
+import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { fromBrass, priceToMoney, toBrass, type Money } from '../engine/money';
 import { catalogEntryOf } from '../engine/articles';
 import { walkFlow } from '../engine/flowCore';
@@ -218,17 +220,20 @@ import {
   viderLePoste,
 } from './garde';
 import { pourvoirLesPostes, remplacerLesMorts } from './chefsDePoste';
+import { compterLHumeur, suivreLHumeur } from './humeurDesLieux';
 import { lignesDeLaSolde, retenirLaTroupe, solderLesTroupes } from './soldeDesTroupes';
+import { avancerLesTravaux, ordonnerLesTravaux, puissanceDesTravaux } from './travauxDuLieu';
 import { ajouterLaPossession } from './possessionsFlow';
 import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type IssueDeLaBataille } from '../engine/massBattle';
 import { buildActorView } from '../engine/actorView';
 import type { ActorView } from '../engine/flowCore';
 import { corruptionGain } from '../engine/corruption';
-import { fateSaveOrDie } from '../engine/fortune';
+import { fateSaveOrDie, survivreParLeDestin } from '../engine/fortune';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
 import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
 import { placeDeLAdversaire, sceneAuxAdversaires } from './bandeDeRencontre';
@@ -401,8 +406,8 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
 }
 
 /** Ce qui refuse les compagnies de départ de la carte `carte` (`MapPlace.compagnies`) sous les profils `profils` que le jeu
- *  déclare et les Ambitions `ambitions` du narratif : une compagnie d'un profil qu'il ne déclare pas ; une Ambition
- *  (`CompagnieDeDepart.ambitionId`) que le narratif ne déclare pas, personnelle, ou donnée sous un profil sans ordres ;
+ *  déclare et les Ambitions `ambitions` de la partie : une compagnie d'un profil qu'il ne déclare pas ; une Ambition
+ *  (`CompagnieDeDepart.ambitionId`) qu'elle n'a pas, personnelle, ou donnée sous un profil sans ordres ;
  *  `null` si elles sont admises. MyEdO/game#7020 */
 export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, profils: ProfilsDeCompagnie<Livre>, ambitions: readonly Pick<Ambition, 'id' | 'sorte'>[], cat: Catalogue): RaisonDuRefus | null {
   for (const lieu of carte.places) {
@@ -411,7 +416,7 @@ export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, prof
       if (ambition === undefined) continue;
       const entree = ambitions.find((a) => a.id === ambition);
       if (!entree) return { motif: 'ambitionInconnue', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition };
-      if (sorteDe(entree, cat).portee === 'heros') return { motif: 'ambitionPersonnelle', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition };
+      if (sorteDe(entree, { ambitionsPrises: [], catalogue: cat }).portee === 'heros') return { motif: 'ambitionPersonnelle', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition };
       if (!profils[profil]!.ordres) return { motif: 'ambitionSansOrdres', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition, profil };
     }
   }
@@ -575,7 +580,7 @@ function marchesAnnoncees(s: Jeu): Record<IdDeCompagnie, MarcheDuTour | undefine
 /** La route `route` se guette-t-elle : une route de terre, hors d'une ville (`enVille`). Valeur maison du tour. PUR.
  *  DSLF 099 l.7 */
 const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute): boolean =>
-  !route.sea && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
+  procedureDeLaVoie(route.voie?.id, catalogueDu(s)) !== 'mer' && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
 
 /** Les ordres que la compagnie `compagnie` peut recevoir : tenir, travailler, rejoindre les hommes de son lieu (`peutRejoindreSonLieu`), guetter chaque route ouverte de son lieu qui
  *  se guette (`seGuette`), et voyager par chaque route ouverte de son
@@ -1332,7 +1337,7 @@ const partFaite = (tr: MarcheDuTour, t: number): number =>
  *  ce seuil (`minuteDeMarche`) ; `null` s'il ne le passe pas avant son arrivée. PUR. */
 function minuteDuSeuil(tr: MarcheDuTour, seuil: number, total: number): number | null {
   let m = tr.depart + minuteDeMarche((seuil / total) * tr.heures, tr.H);
-  while (m < tr.arrivee && !(seuil < partFaite(tr, m) * total)) m++;
+  while (m < tr.arrivee && !seuilPasse(seuil, partFaite(tr, m) * total)) m++;
   return m < tr.arrivee ? m : null;
 }
 
@@ -1419,7 +1424,7 @@ function proiesDe(s: Jeu & Partial<CatalogueDeLaPartie>, bande: Compagnie, route
   return s.compagnies.flatMap((c) => {
     const tr = marches[c.id];
     if (tr?.route !== route || c.id === bande.id || !enLice(s, c) || membresDebout(s, c.id).length > force) return [];
-    if (vehicleTravel(tr.mode, monde.cat)?.medium === 'fluvial') return [];
+    if (procedureDeLaVoie(premiereVoie(tr.mode, monde.cat), monde.cat) === 'fleuve') return [];
     if (bande.faction !== undefined && c.faction !== undefined && (bande.faction === c.faction || attitudeEnvers(monde, bande.faction, c.faction) === 'allie')) return [];
     if (estTenueParUnSiege(s, bande.id) && estTenueParUnSiege(s, c.id)) return [];
     if (partFaite(tr, tr.aConfronterDepuis) + 2 / (60 * tr.heures) >= 1 / 2) return [];
@@ -2139,10 +2144,12 @@ function cachette(s: Jeu & CatalogueDeLaPartie, entour: IdDeLieu | undefined): I
 }
 
 /** Les levées échues à la clôture du tour : pour chaque faction du réglage (`ReglageDuTour.levees`), dans leur ordre,
- *  autant de compagnies que la fenêtre du tour, de son début à `gameTime`, franchit de multiples de son rythme.
- *  MyEdO/game#5959 */
-function leveesEchues({ gameTime, tourDeCampagne, reglageDuTour, catalogue }: Jeu & CatalogueDeLaPartie): Extract<Cloture, { verbe: 'leverDesCompagnies' }>[] {
-  return leveesDu(reglageDuTour!).map(([faction, { rythme }]) => {
+ *  autant de compagnies que la fenêtre du tour, de son début à `gameTime`, franchit de multiples de son rythme ; rien pour
+ *  la faction qui doit une réponse à ce tour (`reponseDue`). MyEdO/game#5959 ; MyEdO/game#7770 */
+function leveesEchues(s: Jeu & CatalogueDeLaPartie): Extract<Cloture, { verbe: 'leverDesCompagnies' }>[] {
+  const { gameTime, tourDeCampagne, reglageDuTour, catalogue } = s;
+  const enReponse = new Set(griefsDuMonde(s).flatMap((g) => reponseDue(s, g)?.lese ?? []));
+  return leveesDu(reglageDuTour!).filter(([faction]) => !enReponse.has(faction)).map(([faction, { rythme }]) => {
     const periode = dureeEnJours(rythme, catalogue) * MINUTES_PER_DAY;
     return { verbe: 'leverDesCompagnies', faction, nombre: Math.floor(gameTime / periode) - Math.floor(tourDeCampagne!.debut / periode) };
   });
@@ -2177,33 +2184,41 @@ function leverDesCompagnies(get: Get, set: Set, { faction, nombre, entour }: Omi
   else cloturer(get, set, undefined, suite);
 }
 
-/** Les réponses aux griefs, à la clôture du tour : chaque grief détenu (`griefsDuMonde`) qui désigne une puissance lésée
- *  au site de sa prise, qui poursuit une compagnie (`ciblesDuGrief` : qui le détient, qui l'a pris), mûr (`reponse-au-pillage-delai` jours après sa prise), dont
- *  aucune compagnie en lice (`enLice`) ne porte l'objet pour grief (`Compagnie.pilotage.grief`) et dont les réponses
- *  (`levees`) restent sous une, plus les relèves (`reponse-au-pillage-releves`) d'une activité à `releve`, fait lever à sa
- *  puissance lésée, au site de la prise (`poserUneCompagnie`) s'il a un homme à lui donner (`hommesAMobiliser`), la compagnie que le réglage associe à son activité de
- *  poursuite (`ReglageDuTour.reponses`), sans richesse de départ (`sansRichesseDeDepart`), qui porte l'objet pour grief,
- *  le site pour foyer ;
- *  une réponse de plus à chaque grief détenu de même poursuite, même site et même détenteur, et le fait `levee`, le grief
- *  pour cause, au journal. Sans réponse au réglage, aucune levée. Lustria 85 l.23-51 ; MyEdO/game#6501 ;
- *  MyEdO/game#7208 */
-function leverLesReponses(get: Get, set: Set): void {
-  const cat = catalogueDu(get());
+/** La réponse que le grief détenu `g` doit à ce tour dans le monde `s` : il désigne une puissance lésée
+ *  au site de sa prise, poursuit une compagnie (`ciblesDuGrief` : qui le détient, qui l'a pris), est mûr (`reponse-au-pillage-delai` jours après sa prise), nulle
+ *  compagnie en lice (`enLice`) ne porte son objet pour grief (`Compagnie.pilotage.grief`), ses réponses
+ *  (`levees`) restent sous une, plus les relèves (`reponse-au-pillage-releves`) d'une activité à `releve`, et le site a un
+ *  homme à donner (`hommesAMobiliser`) ; la compagnie que le réglage associe à son activité de poursuite
+ *  (`ReglageDuTour.reponses`), `undefined` sans elle. PUR. Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7770 */
+function reponseDue(s: Jeu & Partial<CatalogueDeLaPartie>, g: GriefDetenu) {
+  const cat = catalogueDu(s);
+  const { lese, site, poursuite, depuis, levees = 0 } = g.grief;
   const delai = regleActive('reponse-au-pillage-delai', cat);
-  if (delai === undefined) return;
+  const reponse = s.reglageDuTour!.reponses?.[poursuite];
+  const def = activityById(poursuite);
+  if (delai === undefined || !reponse || !def || lese === undefined || site === undefined) return undefined;
+  const releves = def.poursuite?.releve ? regleActive('reponse-au-pillage-releves', cat) ?? 0 : 0;
+  const due = s.gameTime >= depuis + dureeEnJours(delai, cat) * MINUTES_PER_DAY && levees < 1 + releves && ciblesDuGrief(s, g).length > 0
+    && !s.compagnies.some((c) => c.pilotage?.grief?.objet === g.objet.uid && enLice(s, c)) && hommesAMobiliser(s, { faction: lese, position: { lieu: site } }) > 0;
+  return due ? { reponse, def, lese, site } : undefined;
+}
+
+/** Les réponses aux griefs, à la clôture du tour : chaque grief détenu (`griefsDuMonde`) qui en doit une (`reponseDue`) fait
+ *  lever à sa puissance lésée, au site de la prise (`poserUneCompagnie`), sa compagnie, sans richesse de départ
+ *  (`sansRichesseDeDepart`), qui porte l'objet pour grief, le site pour foyer ;
+ *  une réponse de plus à chaque grief détenu de même poursuite, même site et même détenteur, et le fait `levee`, le grief
+ *  pour cause, au journal. Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7208 */
+function leverLesReponses(get: Get, set: Set): void {
   for (const { objet: { uid } } of griefsDuMonde(get())) {
     const s = get();
     const g = garanti(griefsDuMonde(s).find((x) => x.objet.uid === uid), uid, 'grief détenu');
-    const { lese, site, poursuite, depuis, levees = 0 } = g.grief;
-    const reponse = s.reglageDuTour!.reponses?.[poursuite];
-    const def = activityById(poursuite);
-    const releves = def?.poursuite?.releve ? regleActive('reponse-au-pillage-releves', cat) ?? 0 : 0;
-    if (!reponse || !def || lese === undefined || site === undefined || !ciblesDuGrief(s, g).length
-      || s.gameTime < depuis + dureeEnJours(delai, cat) * MINUTES_PER_DAY || levees >= 1 + releves
-      || s.compagnies.some((c) => c.pilotage?.grief?.objet === uid && enLice(s, c)) || hommesAMobiliser(s, { faction: lese, position: { lieu: site } }) === 0) continue;
+    const due = reponseDue(s, g);
+    if (!due) continue;
+    const { reponse, def, lese, site } = due;
+    const { poursuite } = g.grief;
     const id = poserUneCompagnie(get, set, reponse.label, reponse.profil, lese, site, { sansRichesseDeDepart: true });
     const suivis = griefsDuMonde(get()).filter((x) => x.compagnie === g.compagnie && x.grief.poursuite === poursuite && x.grief.site === site);
-    set(patchDesGriefs(get(), suivis, (x) => ({ ...x, levees: (x.levees ?? 0) + 1 }), cat));
+    set(patchDesGriefs(get(), suivis, (x) => ({ ...x, levees: (x.levees ?? 0) + 1 }), catalogueDu(get())));
     set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, grief: { objet: uid, site } } })) }));
     journaliser(get, {
       genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, site),
@@ -2222,12 +2237,13 @@ function leverLesEquipes(get: Get, set: Set): void {
   }
 }
 
-/** Étape 6, la clôture du tour : le groupe jugé anéanti s'il n'a plus un engagé vivant (`checkPartyWiped`, avant que ses
+/** Étape 6, la clôture du tour : le constat du groupe (`checkPartyWiped`, avant que ses
  *  morts ne se dissolvent), les compagnies libres datées (`daterLesCompagniesLibres`), les parts des équipes remises à leur chef (`remettreLesParts`), celles que la mort a vidées,
- *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), les équipes des repaires levées (`leverLesEquipes`), le Guet porté où l'on sévit (`redeployerLesGuets`), les chefs morts et les hommes morts remplacés (`pourvoirLesPostes`, `remplacerLesMorts`), puis les levées échues
+ *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), les équipes des repaires levées (`leverLesEquipes`), le Guet porté où l'on sévit (`redeployerLesGuets`), les chefs morts et les hommes morts remplacés (`pourvoirLesPostes`, `remplacerLesMorts`), les travaux avancés (`avancerLesTravaux`), puis l'humeur des
+ *  habitants comptée (`compterLHumeur`) et suivie, les travaux ordonnés (`suivreLHumeur`, `ordonnerLesTravaux`), les levées échues
  *  (`leveesEchues`, `leverDesCompagnies`) et le tour suivant (`passerAuTourSuivant`), chacun à la suite du précédent. */
 function cloreLeTour(get: Get, set: Set): void {
-  if (get().party.every((h) => h.dead)) checkPartyWiped(get, set);
+  checkPartyWiped(get, set);
   daterLesCompagniesLibres(get, set);
   remettreLesParts(get, set);
   dissoudreLesCompagnies(get, set);
@@ -2235,7 +2251,8 @@ function cloreLeTour(get: Get, set: Set): void {
   redeployerLesGuets(get, set, (lieu) => delitsRecents(get(), lieu));
   pourvoirLesPostes(get, set);
   remplacerLesMorts(get, set, get().tourDeCampagne!.debut);
-  cloturer(get, set, undefined, [...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
+  avancerLesTravaux(get, set, get().tourDeCampagne!.debut);
+  cloturer(get, set, undefined, [{ verbe: 'compterLHumeur' }, { verbe: 'suivreLHumeur' }, ...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
 }
 
 /** Le tour suivant : les réponses aux griefs (`leverLesReponses`), numéro suivant, début à `gameTime`, ordres vidés, graine
@@ -2635,7 +2652,7 @@ function campDuSiege(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): 0
 /** La Puissance de départ des deux camps de la rencontre `r` (`puissancesDeDepart`), le camp 0 en allié : la vue de leurs
  *  membres debout et de leurs hommes en nombre, et l'apport de leurs machines de guerre (`puissanceDesMachines`). À un
  *  siège (`campDuSiege`) que l'assaillant n'a pas de quoi forcer (`forceLEnceinteDe`), chaque défenseur compte
- *  `ASSAILLANTS_PAR_DEFENSEUR` fois. PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
+ *  `ASSAILLANTS_PAR_DEFENSEUR` fois ; à un siège, le défenseur a l'apport des travaux du lieu (`puissanceDesTravaux`). PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
 function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extract<RencontreDuTour, { camps: unknown }>): ReturnType<typeof puissancesDeDepart> {
   const cat = catalogueDu(s);
   const siege = campDuSiege(s, r);
@@ -2648,7 +2665,8 @@ function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extra
     ];
     return tenue && i !== siege ? Array.from({ length: ASSAILLANTS_PAR_DEFENSEUR }, () => siennes).flat() : siennes;
   });
-  const [allie, ennemi] = r.camps.map((camp, i) => puissanceDesMachines(machinesDesCompagnies(s, camp), hommes[i], siege === i, cat));
+  const travaux = siege !== undefined && 'lieu' in r ? puissanceDesTravaux(s, r.lieu.lieu) : 0;
+  const [allie, ennemi] = r.camps.map((camp, i) => puissanceDesMachines(machinesDesCompagnies(s, camp), hommes[i], siege === i, cat) + (siege === i ? 0 : travaux));
   return puissancesDeDepart(vues[0], vues[1], cat, { allie, ennemi });
 }
 
@@ -2661,13 +2679,19 @@ const hommesParCamp = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>):
 /** Les pertes de chaque camp de la rencontre `rencontre`, dont la Puissance passe de `depart` à `finale` : la part perdue lui tue autant
  *  de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l'autre camp : ses hommes en nombre
  *  (`perdreDesHommes`, fait `pertes`) et ses membres au prorata, ceux-ci du dernier au premier par le Destin
- *  (`fateSaveOrDie`, l'op `kill`), sauf ceux que tient un joueur (`tenuParUnHumain`). Rend ce que le Destin a appliqué, écrit
+ *  (`fateSaveOrDie`, l'op `kill`), le Point de Destin dépensé d'office (`survivreParLeDestin`),
+ *  sauf ceux que tient un joueur (`tenuParUnHumain`). Rend ce que le Destin a appliqué, écrit
  *  au journal. Le chef `abattu` à la bataille tombe d'abord, compté parmi les morts de son camp. Valeur maison. MyEdO/game#7672 */
 function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, puissances: readonly { depart: number; finale: number }[], abattu?: Combatant): Applique {
   const a: Applique = [];
   const cat = catalogueDu(get());
   const debout = hommesParCamp(get(), rencontre);
-  const chefMort = abattu !== undefined && !fateSaveOrDie(abattu, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
+  const tombe = (h: Combatant): boolean => {
+    const vit = fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
+    if (h.mortEnSuspens) survivreParLeDestin(h, null, false, a, cat);
+    return !vit;
+  };
+  const chefMort = abattu !== undefined && tombe(abattu);
   rencontre.camps.forEach((camp, i) => {
     const membres = camp.flatMap((id) => membresDebout(get(), id));
     const { depart, finale } = puissances[i];
@@ -2677,7 +2701,9 @@ function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreDuTour, 
     for (const { compagnie, hommes: perdus } of perdreDesHommes(get, set, camp, autres - enFiches)) {
       journaliser(get, { genre: 'pertes', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), compagnie), hommes: perdus });
     }
-    for (const h of membres.slice(membres.length - enFiches).reverse()) if (!tenuParUnHumain(get(), h.id)) fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
+    for (const h of membres.slice(membres.length - enFiches).reverse()) {
+      if (!tenuParUnHumain(get(), h.id)) tombe(h);
+    }
   });
   set(touchActors(get()));
   if (a.length) get().ecrireAuJournal(a);
@@ -2749,11 +2775,14 @@ function ouvrirLeRound(get: Get, set: Set, rencontre: Extract<RencontreDuTour, {
   const s = get();
   const cat = catalogueDu(s);
   const stake = derivedStake(REGLE_DE_L_ESCARMOUCHE, cat);
-  const steps = ([0, 1] as const).map((camp) => garanti(monoStep({
+  const steps = ([0, 1] as const).map((camp) => {
+    const compagnies = dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom)));
+    return garanti(monoStep({
     id: `escarmouche-${rencontre.fait}-${round}-${camp}`, kind: 'escarmoucheDeRencontre',
-    label: dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom))), rollLabel: libelleDuTeste({ puissance: true }, cat),
-    difficulty: 'intermediaire', stake, monde: true, ligne: { valeur: puissances[camp], surLaCible: lignesDeLaSolde(s, rencontre.camps[camp]) }, teste: { puissance: true }, meta: { roundDeBataille: round },
-  }, cat), camp, 'Test de Puissance de l’escarmouche'));
+    label: compagnies, rollLabel: libelleDuTeste({ puissance: true }, cat),
+    difficulty: 'intermediaire', stake, monde: compagnies, ligne: { valeur: puissances[camp], surLaCible: lignesDeLaSolde(s, rencontre.camps[camp]) }, teste: { puissance: true }, meta: { roundDeBataille: round },
+  }, cat), camp, 'Test de Puissance de l’escarmouche');
+  });
   openSequence(get, set, { title: t('mbf.testSpectaculaire'), purpose: 'test', steps });
 }
 
@@ -2925,6 +2954,13 @@ export const TABLES = {
     /** La solde des troupes du tour (`noyau/soldeDesTroupes.ts`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, elle
      *  s'y confie. MyEdO/game#7672 */
     solderLesTroupes: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : solderLesTroupes(get, set, get().tourDeCampagne!.debut)),
+    /** L'humeur des habitants des lieux au terme d'un tour (`noyau/humeurDesLieux.ts`) — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
+    compterLHumeur: (get, set) => compterLHumeur(get, set),
+    /** Ce que l'humeur comptée fait au tour, puis les travaux que les factions ordonnent — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
+    suivreLHumeur: (get, set) => {
+      suivreLHumeur(get, set);
+      ordonnerLesTravaux(get, set, (garde, lieu) => forcesHostiles(get(), garde).compagnies.has(lieu));
+    },
     /** Des compagnies à lever, l'une après l'autre — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
     leverDesCompagnies: (get, set, levee) => leverDesCompagnies(get, set, levee),
     /** Le tour suivant après les levées du tour — verbe de CLÔTURE (#1508). MyEdO/game#7467 */

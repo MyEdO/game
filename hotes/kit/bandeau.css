@@ -24,8 +24,10 @@
 .cases-du-bandeau>.place:nth-child(4n+1)>.case-du-heros{border-left:0;box-shadow:none}
 .cases-du-bandeau>.place:nth-child(n+5)>.case-du-heros{border-top:1px solid var(--ombre)}
 .cases-du-bandeau .case-du-heros{box-sizing:border-box;align-items:center;padding:4px 10px}
-/* une case serrée, ou qui porte plus que ses Blessures (`en-tete`), garde son nom sur une ligne */
-:is(.cases-du-bandeau .case-du-heros,.case-du-heros.en-tete) :is(.nom-propre,.sous-titre){white-space:nowrap;overflow:clip;overflow-clip-margin:6px;text-overflow:ellipsis}
+/* une case serrée tient chaque chose sur sa ligne, un nom long au corps où il tient entier (`--signes`) ; hors d'elle, un nom long passe à la ligne */
+.cases-du-bandeau .case-du-heros .qui{container-type:inline-size}
+.cases-du-bandeau .case-du-heros :is(.nom-propre,.sous-titre){white-space:nowrap;overflow:clip;overflow-clip-margin:6px;text-overflow:ellipsis}
+.cases-du-bandeau .case-du-heros .nom-propre{font-size:clamp(11px,calc(100cqw / var(--signes) / .45),18px)}
 .cases-du-bandeau .case-du-heros :is(.jauge,.suite){margin-top:3px}
 .cases-du-bandeau .case-du-heros .dit{align-items:center;gap:5px;margin-top:2px}
 .cases-du-bandeau .case-du-heros .dit p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -53,8 +55,11 @@
   .cases-du-bandeau .qui:has(>.etiquette):has(.puces-en-ligne)>.etiquette{grid-area:1/2}
   .cases-du-bandeau .qui:has(>.etiquette):has(.puces-en-ligne)>.l2{grid-area:2/1/auto/-1}
 }
-/* serrées sur une colonne : deux par rangée, toutes en vue */
+/* serrées sur une colonne : deux par rangée, toutes en vue, un nom long à la ligne au corps où son plus long mot tient (`--lettres`) */
 @media (max-width:899px){
+  .cases-du-bandeau .case-du-heros{gap:5px;padding-inline:4px}
+  .cases-du-bandeau .case-du-heros .nom-propre{font-size:clamp(11px,calc(100cqw / var(--lettres) / .56),18px);line-height:18px;margin-block:3px;white-space:normal;overflow-wrap:break-word;text-wrap:balance}
+  .cases-du-bandeau .case-du-heros .sous-titre{white-space:normal;letter-spacing:0;hyphens:auto}
   .cases-du-bandeau{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;height:auto}
   .cases-du-bandeau .case-du-heros .l2{flex-wrap:wrap;row-gap:0}
   .cases-du-bandeau .qui>.etiquette{grid-column:1/-1;padding-inline:3px;letter-spacing:0}

@@ -23,6 +23,7 @@
  *
  * Réservé aux tables qui activent l'option `jeux-de-taverne`.
  */
+import { accueilDuGroupe } from './accueil';
 import { avecSigne } from '../lib/avecSigne';
 import { libelleDeDifficulte, type Combatant, type Difficulty, type LigneDeSource } from '../engine/types';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -42,7 +43,6 @@ import {
   resolveOpposed,
   isDoubleRoll,
   evaluateTest,
-  evaluateCombinedTest,
   estJete,
   type TestResult,
   cibleBrute,
@@ -67,6 +67,7 @@ import {
 import { groupAdvantage } from '../engine/advantagePool';
 import { touchActors } from './combatOrParty';
 import { battleRng } from './battleRng';
+import { estUnVerre, fireBoisson } from './triggeredEffects';
 import { toBrass, fromBrass, formatMoney } from '../engine/money';
 import { creditBourse, faitsDuMouvement, payWithAllocation, soloPayer } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
@@ -86,6 +87,7 @@ import {
   surfaceOf,
   effectiveTarget,
   tableStep,
+  dieStep,
   displayStep,
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -148,13 +150,15 @@ import { cadenceAuto } from '../engine/cadence';
 import { t, pluriel } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
-import { testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { capaciteSurLaCompetence } from '../engine/combatFeatures/dispatch';
 import { stepDetail, stepFraction, stepPrecision, idDansLaSequence } from './rollSeam';
 import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import {
+  campDuJet,
   entreeDeCompte,
   entreeDeGeste,
   entreeDeJalon,
@@ -206,7 +210,7 @@ export function tavernGameValue(hero: Combatant, game: TavernGame, cat: Catalogu
  *  SOURCE UNIQUE — sans elle, un site lirait `party` seul et le PNJ à fiche redeviendrait anonyme. */
 function tavernActor(get: Get<Jeu>, id: string | undefined): Combatant | undefined {
   if (!id) return undefined;
-  return acteurOuPnjDeScene(get(), id);
+  return acteurOuPnjDeScene(get(), id, accueilDuGroupe(get()));
 }
 
 /**
@@ -358,6 +362,8 @@ export interface TavernPayload {
   /** Fiche de l'habitué sans entité de scène (`pnjAuProfil`), tenue pendant le Test combiné ; un PNJ de scène garde la
    *  sienne au registre (`garderLesFichesDesPnj`). */
   ficheAdverseDeLaPartie?: Combatant;
+  /** Les jets adverses relancés de la manche `manche`, par camp de leur jeteur (`relancerLAdverse`). CRB 021 l.97 */
+  relances?: { manche: number; jets: Partial<Record<CampDeTaverne, TestResult>> };
   /** SPÉCIAUX de chaque siège à fiche, par id de fiche, figés à l'ouverture (`specialsApplicables`,
    *  NADJ 16 l.82). Un siège absent n'en a aucun. */
   specials?: Record<string, TavernSpecial[]>;
@@ -382,6 +388,9 @@ const TAVERN_ABANDON = 'abandon';
 
 /** Kind de l'étape de CHOIX d'option de Test (Middenball l.119) — une par héros surfacé. */
 const TAVERN_CHOICE_KIND = 'taverneOption';
+
+/** Kind de l'étape où le porteur d'un double relance ou garde le jet adverse. CRB 021 l.97 */
+const TAVERN_REROLL_KIND = 'taverneRelanceAdverse';
 
 /** NADJ 16 l.90 et l.111 */
 const TAVERN_DRINK_KIND = 'taverneBoisson';
@@ -486,7 +495,7 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   const refusDuVisAVis = refusDAdversaire(s, game.id, challenger.id, opp.kind, opp.id, cat);
   if (refusDuVisAVis) return { refus: refusDuVisAVis };
   const opponentActor = opp.kind === 'heros' ? s.party.find((h) => h.id === opp.id && h.id !== challenger.id)
-    : opp.kind === 'pnj' ? ficheDuPnjDeScene(s, opp.id)
+    : opp.kind === 'pnj' ? ficheDuPnjDeScene(s, opp.id, accueilDuGroupe(s))
       : pnjAuProfil(opp.id, HABITUE, cat);
   if (!!game.team !== (opts.allyProfil !== undefined)) {
     return { refus: { motif: game.team ? 'equipeSansCoequipier' : 'coequipierHorsEquipe', jeu: { id: game.id } } };
@@ -556,21 +565,25 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
  * d'**Initiative** et de **Pari Accessible (+20)** ») — ce que la RANGÉE dit d'elle-même : la
  * Compétence/Caractéristique que le MÊME dé tranche aussi, sa valeur et sa cible. C'est la SEULE
  * source de la seconde ligne affichée ; le compte des échecs, lui, reste au réducteur de clôture
- * (`combinedClose`), qui juge sur la même primitive (`evaluateCombinedTest`). Absente quand le jeu ne
+ * (`combinedClose`), qui lit la même lecture (`TestResult.secondeLecture`). Absente quand le jeu ne
  * déclare aucun Test combiné.
  */
 function combinedSecondRead(game: TavernGame, acteur: Combatant | undefined, difficulty: Difficulty, nue: number, cat: Catalogue): CascadeSecondRead | undefined {
   const regles = game.combined;
   if (!regles) return undefined;
   const test = testDeSequence(regles.second);
+  const base = acteur ? testValue(acteur, test, undefined, cat) : nue;
   return {
     label: testSkillLabel(test, cat) ?? game.label,
     teste: test,
-    base: acteur ? testValue(acteur, test, undefined, cat) : nue,
-    ...combinedSecondTarget(regles, acteur, difficulty, nue, cat),
+    base,
+    ...effectiveTarget(acteur, test, difficulty, base, cat),
     difficulty,
   };
 }
+
+/** Une manche de `game` est-elle un Test opposé d'un camp contre l'autre ? NADJ 16 l.11 */
+const seJoueEnOpposition = (game: TavernGame): boolean => !game.roundShape && !game.combined;
 
 /** RANGÉE d'un camp HÉROS dans une bande de manche — patron `coureurs.rangeeDeCourse` : ligne montée
  *  par le monteur canonique (`rollStep`), surfaçage SEAT-AGNOSTIQUE (`jetSurfaced`) pour que le héros
@@ -586,6 +599,7 @@ function tavernRow(get: Get, p: TavernPayload, h: Combatant, game: TavernGame, c
   const second = combinedSecondRead(game, h, difficulty, 0, cat);
   const porteur = porteurDAvantage(get, p, h, h.id === p.challengerId ? CAMP_PLAYER : CAMP_OPPONENT);
   const surLaCible = avantageSurLaCible(opt, porteur, cat);
+  const oppose = seJoueEnOpposition(game) ? { contexte: 'oppose' as const } : {};
   const row: BatchParticipant = {
     id: h.id,
     label: testSkillLabel(test, cat) ?? game.label,
@@ -593,7 +607,8 @@ function tavernRow(get: Get, p: TavernPayload, h: Combatant, game: TavernGame, c
     difficulty,
     result: null,
     interactive: true,
-    ...rollStep({ actor: h, test, difficulty, ...(surLaCible.length ? { surLaCible } : {}), ...sourcesDuCamp(opt, porteur, cat) }, cat),
+    ...rollStep({ actor: h, test: { ...test, ...oppose }, difficulty, ...(surLaCible.length ? { surLaCible } : {}), ...sourcesDuCamp(opt, porteur, cat) }, cat),
+    ...oppose,
     ...(second ? { second } : {}),
   };
   if (!cadenceAuto() && jetSurfaced(get(), h)) return row;
@@ -802,8 +817,8 @@ function torchonThrowers(get: Get, p: TavernPayload, game: TavernGame): TavernPa
   return ordre;
 }
 
-/** FABRIQUE d'un tour de Torchon : le lanceur du rang, et LE DANSEUR tiré au sort dans le cercle d'en
- *  face (l.111) — les deux dans la MÊME bande, le danseur en témoin (son Esquive est roulée côté
+/** FABRIQUE d'un tour de Torchon : le dé du DANSEUR visé dans le cercle d'en face (l.111), puis le
+ *  lanceur du rang et ce danseur dans la MÊME bande, le danseur en témoin (son Esquive est roulée côté
  *  monde). La comparaison est faite à la clôture, comme toute bande. */
 function torchonRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): SequenceRound<TavernPayload> | undefined {
   const cat = get().catalogue;
@@ -827,15 +842,10 @@ function torchonRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Se
   // Un héros qu'aucun siège ne tient reste monté sur SA fiche (`equipierRow` l'a déjà roulé) : seule
   // sa rangée devient témoin. Il ne passe jamais par la porte des figurants, dont la fiche ne suit pas la séquence.
   const rows: BatchParticipant[] = [jouable ? lanceurRow : { ...lanceurRow, interactive: false, result: lanceurRow.result ?? rollBatchParticipant(lanceurRow, rng) }];
-  // LE DANSEUR : tiré AU SORT parmi les 11 du cercle d'en face (l.111), il ESQUIVE (témoin). Le RANG
-  // tiré est COSMÉTIQUE, et c'est fidèle : la source ne distingue les 11 danseurs par AUCUN trait —
-  // ni valeur propre, ni effet de cible (l.109-111). Il ne sert donc qu'à nommer la rangée ; c'est
-  // l'Esquive du cercle (valeur du camp) qui s'oppose au lancer. Le jour où une source distinguerait
-  // les danseurs, ce tirage deviendrait mécanique et cette phrase tomberait.
-  const rang = rng.int(1, game.dancers);
+  // LE DANSEUR du cercle d'en face esquive en témoin, à la valeur du camp. NADJ 16 l.111
   const camp = lanceur.camp === 'joueur' ? p.opponentName : t('tavern.campMien');
   const valeur = lanceur.camp === 'joueur' ? p.opponentValue : valeurDesCoequipiers(p);
-  rows.push(figurantRow(get, `danseur-${seq.manche}`, t('tavern.danseur', { rang, camp }), valeur, { test: { skill: { id: 'esquive' } } }, ELAN_NUL));
+  rows.push(figurantRow(get, `danseur-${seq.manche}`, t('tavern.danseur', { camp }), valeur, { test: { skill: { id: 'esquive' } } }, ELAN_NUL));
   const band = bandStep({
     id: idDansLaSequence(get, TAVERN_ROUND_KIND), // id = ADRESSE ; la MANCHE voyage sur `meta.round` (#1852)
     kind: TAVERN_ROUND_KIND,
@@ -844,11 +854,16 @@ function torchonRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Se
     stake: enjeuDeLaPartie(game, p, cat),
     meta: { gameId: game.id, opponentName: p.opponentName, stakeBrass: p.stakeBrass, round: seq.manche },
   }, rows);
-  if (!band) return undefined;
+  const vise = dieStep({
+    id: `${TAVERN_DANCER_KIND}-${seq.manche}`, kind: TAVERN_DANCER_KIND, icon: 'navigation/des',
+    label: t('tavern.danseurVise', { lanceur: lanceur.label, camp }), spec: { n: 1, sides: game.dancers },
+    ...(heros ? { actorId: heros.id } : { worldOwner: true }),
+  });
+  if (!band || !vise) return undefined;
   return {
     title: t('tavern.volleyLancer', { jeu: game.label, n: seq.manche, total: throwers!.length }),
     icon: 'navigation/des',
-    steps: [band],
+    steps: [vise, band],
     immediate: !jouable,
     chargeUtile: p,
   };
@@ -889,6 +904,10 @@ function sanctionDeTaverneStep(
   }, cat);
 }
 
+/** Le verre que la sanction `regles` fait boire à `buveur`, avant son Test. DPG 21 l.127 */
+const verreDeLaSanction = (get: Get, buveur: Combatant, regles: Pick<SequenceThrowerPenalty, 'ops' | 'opsSurReussite'>): EntreeDuJournal[] =>
+  (estUnVerre(regles.ops) || estUnVerre(regles.opsSurReussite) ? fireBoisson(get, buveur) : []);
+
 /** Les ops `ops` du Test jeté `jet` qu'a passé `acteur` au jeu `gameId`, à l'heure de la partie. */
 function effetsDeLaSanction(
   get: Get, set: Set, gameId: string, acteur: Combatant | undefined, ops: SequenceThrowerPenalty['ops'], jet: JetPose | EchecSansJet,
@@ -928,12 +947,13 @@ function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[]): Ent
   if (resolveOpposed(asTest(jet.result, jet.base), asTest(danseur.result, danseur.base)).attackerWins) return [];
   const heros = actorIn(get(), lanceur.id);
   const id = `${TAVERN_DRINK_KIND}-${seq.manche}`;
+  const verre = heros ? verreDeLaSanction(get, heros, regles) : [];
   const etape = heros && surfaceOf(get, heros.id)
     ? sanctionDeTaverneStep(seq, game, heros, regles, { camp: lanceur.camp, who: lanceur.label }, cat)
     : undefined;
   if (etape) {
     pushStep(set, etape, SEQUENCE_PURPOSE);
-    return [];
+    return verre;
   }
   // Aucun siège : le Test se joue d'office, monté par le MÊME monteur que partout — sur la FICHE du
   // héros quand il y en a une (chemin acteur, patron `equipierRow`), en valeur de table pour un
@@ -947,7 +967,7 @@ function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[]): Ent
     : figurantRow(get, id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...regles.test, difficulty } }, ELAN_NUL);
   const jete = pinte.result ?? rollBatchParticipant(pinte, battleRng());
   const trace = traceDeLaRangee(get, { ...pinte, id: lanceur.id, result: jete }, dataLabel(regles.label ?? game.label));
-  return [...(trace ? [trace] : []), ...torchonBoit(get, set, lanceur.id, lanceur.camp, lanceur.label, jete)];
+  return [...verre, ...(trace ? [trace] : []), ...torchonBoit(get, set, lanceur.id, lanceur.camp, lanceur.label, jete)];
 }
 
 /** CE QUE FAIT le Test de la sanction : réussi, ses `opsSurReussite` au lanceur ; raté, ses `ops` au lanceur et ses
@@ -1011,6 +1031,33 @@ function partieEnCours(get: Get, p: TavernPayload, site: string): { game: Tavern
   };
 }
 
+/** Le jet de l'adversaire de la salle à la manche de `challenger`, son Test et sa Difficulté. NADJ 16 l.34, l.82, l.90 */
+function jetDeLaSalle(get: Get, p: TavernPayload, game: TavernGame, challenger: Combatant, rng: RNG) {
+  const cat = get().catalogue;
+  const optMien = optionOf(game, p.choices?.[challenger.id]);
+  const test = testDeSequence(optMien.test);
+  // L'adversaire de la SALLE joue l'option retenue, à SA Difficulté (NADJ 16 l.82), avec l'Avantage de
+  // son camp quand le Test l'admet (l.34).
+  const difficulteAdverse = difficulteDuSiege(p, difficulteDeBase(game, p.choices?.[challenger.id]), idAdverse(p));
+  const elanAdverse = p.advantage?.[CAMP_OPPONENT] ?? ELAN_NUL;
+  const avantageAdverse = avantageSurLaCible(optMien, elanAdverse, cat).reduce((s, l) => s + l.value, 0);
+  const valeurAdverse = p.ficheAdverseDeLaPartie ? testValue(p.ficheAdverseDeLaPartie, optMien.test, undefined, cat) : p.opponentValue;
+  const porteurAdverse = p.ficheAdverseDeLaPartie?.id;
+  const cibleAdverse = cibleDuTest(valeurAdverse, difficulteAdverse, avantageAdverse);
+  const jetAdverse = { porteur: porteurAdverse ?? null, teste: test, ...(seJoueEnOpposition(game) ? { contexte: 'oppose' as const } : {}) };
+  const momentum = momentumDuCamp(optMien, elanAdverse, cat);
+  const cibleDuJetAdverse = momentum ? avecSource(cibleAdverse, momentum) : cibleAdverse;
+  // Le Test combiné de l'adversaire jette ses deux lectures sur le même dé. NADJ 16 l.90 ; LDB 12 l.206
+  const secondAdverse = combinedSecondRead(game, p.ficheAdverseDeLaPartie, difficulteAdverse, p.opponentValue, cat);
+  const rolled = rollTavernTest(jetAdverse, valeurAdverse, rng, cibleDuJetAdverse, secondAdverse && {
+    jet: { ...jetAdverse, teste: secondAdverse.teste }, cible: cibleDe(secondAdverse),
+  });
+  return {
+    rolled, test, difficulty: difficulteAdverse,
+    ...(porteurAdverse ? { attackerId: porteurAdverse } : {}),
+  };
+}
+
 /**
  * FABRIQUE DE MANCHE (socle). Héros contre HÉROS : une BANDE, une rangée par camp — chaque siège joue
  * SON jet. Héros contre la SALLE : l'adversaire abstrait est roulé ICI et FIGÉ (`meta.opposed`, #579),
@@ -1026,7 +1073,7 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
   if (game.roundShape === 'pot') return potRound(get, seq, rng);
   if (game.roundShape === 'volley') return volleyRound(get, seq, rng);
   // CAMPS ASYMÉTRIQUES : le camp mené s'annonce AVANT la première manche (sa conversion en dépend).
-  if (game.sides?.length && p.side == null) return sideRound(get, seq, game, rng);
+  if (game.sides?.length && p.side == null) return sideRound(get, seq, game);
   if (game.combined) {
     if (p.combined?.echeances?.length) return combinedPenaltyRound(get, seq, game);
     if (!p.combined?.efface) {
@@ -1074,22 +1121,7 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
   const optMien = optionOf(game, p.choices?.[challenger.id]);
   const difficulty = difficulteDuSiege(p, difficulteDeBase(game, p.choices?.[challenger.id]), challenger.id);
   const test = testDeSequence(optMien.test);
-  // L'adversaire de la SALLE joue l'option retenue, à SA Difficulté (NADJ 16 l.82), avec l'Avantage de
-  // son camp quand le Test l'admet (l.34).
-  const difficulteAdverse = difficulteDuSiege(p, difficulteDeBase(game, p.choices?.[challenger.id]), idAdverse(p));
-  const elanAdverse = p.advantage?.[CAMP_OPPONENT] ?? ELAN_NUL;
-  const avantageAdverse = avantageSurLaCible(optMien, elanAdverse, cat).reduce((s, l) => s + l.value, 0);
-  const valeurAdverse = p.ficheAdverseDeLaPartie ? testValue(p.ficheAdverseDeLaPartie, optMien.test, undefined, cat) : p.opponentValue;
-  const porteurAdverse = p.ficheAdverseDeLaPartie?.id;
-  const cibleAdverse = cibleDuTest(valeurAdverse, difficulteAdverse, avantageAdverse);
-  const jetAdverse = { porteur: porteurAdverse ?? null, teste: test };
-  const momentum = momentumDuCamp(optMien, elanAdverse, cat);
-  const cibleDuJetAdverse = momentum ? avecSource(cibleAdverse, momentum) : cibleAdverse;
-  // Le Test combiné de l'adversaire jette ses deux lectures sur le même dé. NADJ 16 l.90 ; LDB 12 l.206
-  const rolled = rollTavernTest(jetAdverse, valeurAdverse, rng, cibleDuJetAdverse, game.combined && {
-    jet: { ...jetAdverse, teste: testDeSequence(game.combined.second) },
-    cible: cibleDe(combinedSecondTarget(game.combined, p.ficheAdverseDeLaPartie, difficulteAdverse, p.opponentValue, cat)),
-  });
+  const { rolled, ...adverse } = jetDeLaSalle(get, p, game, challenger, rng);
   const surLaCible = avantageSurLaCible(optMien, challenger, cat);
   // TEST COMBINÉ (Cerevis l.90) : la fenêtre annonce SES DEUX cibles — sans quoi le second Test ne se
   // découvrait qu'en le ratant (friction mesurée en recette, #1279 S3).
@@ -1110,7 +1142,7 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
       stakeBrass: p.stakeBrass, round: seq.manche,
       // L'adversaire de la salle joue le MÊME Test que le challenger : la STRUCTURE voyage, le
       // libellé de sa ligne s'écrit au rendu.
-      opposed: { aT: rolled, ...(porteurAdverse ? { attackerId: porteurAdverse } : {}), attackerName: p.opponentName, test, difficulty: difficulteAdverse },
+      opposed: { aT: rolled, attackerName: p.opponentName, ...adverse },
     },
   }, cat);
   if (!step) return undefined;
@@ -1121,16 +1153,18 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
 }
 
 /** Les DEUX jets d'une manche close, quel que soit son montage — SOURCE UNIQUE de lecture du
- *  réducteur (bande : une rangée par camp ; mono : le jet du challenger et le jet adverse FIGÉ). */
+ *  réducteur (bande : une rangée par camp ; mono : le jet du challenger et le jet adverse FIGÉ), un jet relancé
+ *  (`TavernPayload.relances`) à la place du premier. */
 function jetsDesCamps(get: Get<Jeu>, p: TavernPayload, step: CascadeStep): {
   joueur: TestResult; adversaire: TestResult; acteurDuJoueur?: Combatant; acteurDeLAdversaire?: Combatant;
 } | undefined {
+  const relances = p.relances?.manche === step.meta?.round ? p.relances?.jets : undefined;
   if (step.participants) {
     const mien = step.participants.find((r) => r.id === p.challengerId);
     const sien = step.participants.find((r) => r.id === p.opponentId);
     if (!mien || !sien || !estJete(mien.result) || !estJete(sien.result)) return undefined;
     return {
-      joueur: asTest(mien.result, mien.base), adversaire: asTest(sien.result, sien.base),
+      joueur: relances?.joueur ?? asTest(mien.result, mien.base), adversaire: relances?.adversaire ?? asTest(sien.result, sien.base),
       acteurDuJoueur: tavernActor(get, p.challengerId),
       acteurDeLAdversaire: p.ficheAdverseDeLaPartie ?? tavernActor(get, p.opponentId),
     };
@@ -1138,7 +1172,7 @@ function jetsDesCamps(get: Get<Jeu>, p: TavernPayload, step: CascadeStep): {
   if (!estJete(step.result)) return undefined;
   return {
     joueur: asTest(step.result, step.base),
-    adversaire: garanti(step.meta?.opposed?.aT, step.id, 'jet adverse figé de la manche'),
+    adversaire: relances?.adversaire ?? garanti(step.meta?.opposed?.aT, step.id, 'jet adverse figé de la manche'),
     acteurDuJoueur: actorIn(get(), p.challengerId),
     acteurDeLAdversaire: p.ficheAdverseDeLaPartie,
   };
@@ -1170,7 +1204,7 @@ export function mancheOpposeeDeTaverneEnVue(s: Jeu, etape: CascadeStep, cat: Cat
   if (!seq) return null;
   const p = seq.chargeUtile;
   const jeu = findTavernGameById(p.gameId, cat);
-  if (!jeu || jeu.roundShape || jeu.combined || jeu.sides?.length) return null;
+  if (!jeu || !seJoueEnOpposition(jeu) || jeu.sides?.length) return null;
   const jets = jetsDesCamps(get, p, etape);
   const issue = jets ? issueDeLaManche(jeu, seq, jets) : null;
   return { joueurId: p.challengerId, adversaireId: p.opponentId, issue };
@@ -1409,6 +1443,64 @@ function offrirLaRemise(get: Get, set: Set, step: CascadeStep): void {
   for (const s of p.seats) offrirLePli(get, set, seq.manche, { [s.id]: -miseEngagee(p) }, s, p.stakeBrass);
 }
 
+/** Le Test que jette `porteurId` à la manche `step`, sur sa rangée ou sur l'étape elle-même. */
+const testeDeLaManche = (step: CascadeStep, porteurId: string): CeQueTeste | undefined =>
+  (step.participants ? step.participants.find((r) => r.id === porteurId)?.teste : step.teste);
+
+/** Relance le jet du vis-à-vis de `porteurId` dans la manche `step`, et le dit au nom du Talent qui le permet. CRB 021 l.97 */
+function relancerLAdverse(get: Get, set: Set, step: CascadeStep, porteurId: string): void {
+  const cat = get().catalogue;
+  const p = garanti(activeSequence<TavernPayload>(get), step.id, 'partie en cours').chargeUtile;
+  const { game, challenger } = partieEnCours(get, p, 'relance du jet adverse');
+  const porteur = garanti(tavernActor(get, porteurId), porteurId, 'porteur de la relance');
+  const camp = porteurId === p.challengerId ? CAMP_OPPONENT : CAMP_PLAYER;
+  const rangee = step.participants?.find((r) => r.id !== porteurId);
+  const { jet, nom, teste, difficulte } = rangee
+    ? { jet: asTest(rollBatchParticipant(rangee, battleRng(), undefined, cat), rangee.base), nom: nomDe(garanti(tavernActor(get, rangee.id), rangee.id, 'adversaire')), teste: rangee.teste, difficulte: rangee.difficulty }
+    : (({ rolled, test, difficulty }) => ({ jet: rolled, nom: p.opponentName, teste: test, difficulte: difficulty }))(jetDeLaSalle(get, p, game, challenger, battleRng()));
+  const talent = garanti(capaciteSurLaCompetence(porteur, 'relanceAdverseSurDouble', testeDeLaManche(step, porteurId)?.skill, cat), porteurId, 'Talent de la relance');
+  const manche = garanti(step.meta?.round, step.id, 'manche');
+  setSequenceChargeUtile(get, set, { ...p, relances: { manche, jets: { ...(p.relances?.manche === manche ? p.relances.jets : {}), [camp]: jet } } });
+  const libelle = t('tavern.relanceAdverse', { talent: refLabel('talents', { id: talent.id }, undefined, cat) });
+  get().ecrireAuJournal({ sorte: 'jet', camp: campDuJet(nom, { teste, difficulte, precision: { libelle } }, jet), reussi: jet.success });
+}
+
+/** Donne à chaque porteur de `relanceAdverseSurDouble` dont le jet de la manche `step` est un double la relance du jet
+ *  adverse, `apres` et ceux d'avant lui servis : un choix pour celui qu'un siège tient, sinon la relance quand il ne
+ *  l'emporte pas. Vrai quand un choix attend. CRB 021 l.97 */
+function relancerLesAdverses(get: Get, set: Set, step: CascadeStep, apres?: string): boolean {
+  const cat = get().catalogue;
+  const seq = activeSequence<TavernPayload>(get);
+  const game = seq && findTavernGameById(seq.chargeUtile.gameId, cat);
+  if (!seq || !game || !seJoueEnOpposition(game)) return false;
+  const camps = [seq.chargeUtile.challengerId, seq.chargeUtile.opponentId];
+  for (const id of camps.slice(apres === undefined ? 0 : camps.indexOf(apres) + 1)) {
+    const porteur = tavernActor(get, id);
+    if (!porteur || !capaciteSurLaCompetence(porteur, 'relanceAdverseSurDouble', testeDeLaManche(step, porteur.id)?.skill, cat)) continue;
+    const { chargeUtile } = garanti(activeSequence<TavernPayload>(get), step.id, 'partie en cours');
+    const jets = jetsDesCamps(get, chargeUtile, step);
+    const camp = porteur.id === chargeUtile.challengerId ? CAMP_PLAYER : CAMP_OPPONENT;
+    if (!jets?.[camp].isDouble) continue;
+    const gagne = issueDeLaManche(game, seq, jets).gagnant === camp;
+    const etape = !cadenceAuto() && jetSurfaced(get(), porteur) ? choiceStep({
+      id: `${TAVERN_REROLL_KIND}-${step.id}-${porteur.id}`,
+      kind: TAVERN_REROLL_KIND,
+      label: t('tavern.relanceChoix', { who: nomDe(porteur) }),
+      icon: 'navigation/des',
+      actorId: porteur.id,
+      options: [{ key: 'relancer', label: t('tavern.relanceOui') }, { key: 'garder', label: t('tavern.relanceNon') }],
+      defaultChoice: gagne ? 'garder' : 'relancer',
+      meta: { etape: step.id },
+    }) : undefined;
+    if (etape) {
+      pushStep(set, etape, SEQUENCE_PURPOSE);
+      return true;
+    }
+    if (!gagne) relancerLAdverse(get, set, step, porteur.id);
+  }
+  return false;
+}
+
 /** Mouvement d'argent d'un joueur (signé, sous) — seuls les héros ont une bourse à mouvoir. */
 function potMouvement(net: Record<string, number>, seat: TavernSeat, delta: number): Record<string, number> {
   return seat.hero ? { ...net, [seat.id]: (net[seat.id] ?? 0) + delta } : net;
@@ -1435,11 +1527,10 @@ function enjeuDeLaPartie(game: TavernGame, p: TavernPayload, cat: Catalogue) {
   }, cat);
 }
 
-/** La cible TIRÉE dans la plage déclarée, pour un joueur qu'aucun siège ne tient (l.17) ; sans plage,
- *  aucun nombre n'est annoncé. */
-function potCibleTiree(game: TavernGame, rng: RNG): number {
-  const plage = game.pot!.targetRange;
-  return plage ? rng.int(plage.min, plage.max) : 0;
+/** La cible qu'annonce un joueur qu'aucun siège ne tient : le total le plus probable des dés du jeu, ramené dans la plage
+ *  déclarée ; sans plage, aucun nombre n'est annoncé. NADJ 16 l.17 */
+function potCibleDeLaSalle({ die: { n, sides }, targetRange }: NonNullable<TavernGame['pot']>): number {
+  return targetRange ? Math.min(targetRange.max, Math.max(targetRange.min, Math.floor((n * (sides + 1)) / 2))) : 0;
 }
 
 /** Le TOTAL des dés d'un tour, quel que soit son montage : table posée par le joueur, ou lancer
@@ -1659,7 +1750,7 @@ function potJoueTour(
  * mises restant dans le pot. » (`NADJ 16 l.17`). La partie s'achève au nombre de manches déclaré.
  */
 function potClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<TavernPayload> {
-  const { get, seq, mancheClose, rng } = ctx;
+  const { get, seq, mancheClose } = ctx;
   const p = seq.chargeUtile;
   const game = findTavernGameById(p.gameId, get().catalogue);
   const regles = game?.pot;
@@ -1679,7 +1770,7 @@ function potClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<TavernP
       mises[s.id] = ante;
       net = potMouvement(net, s, -ante);
     }
-    const cible = cibleStep.chosen != null ? Number(cibleStep.chosen) : potCibleTiree(game, rng);
+    const cible = cibleStep.chosen != null ? Number(cibleStep.chosen) : potCibleDeLaSalle(regles);
     const joueur = garanti(seats[p.seat ?? 0], p.seat ?? 0, 'siège du pot');
     return {
       suite: 'poursuivre',
@@ -1894,8 +1985,8 @@ function campsSansFiche(ctx: SequenceCloseCtx<TavernPayload>, manche: TavernGame
     if (manche !== camp && groupAdvantage()) return avant;
     const apres = manche === camp
       ? avantageDeCampSansFiche(avant, seq.parametres.rounds?.winner ?? [], plafondDElan(fiche, cat), fiche, cat)
-      : manche === 'egalite' ? elanApresPerte(avant, 1, 'finDeRound', cat) : elanApresPerte(avant, 'tout', 'opposeDeMeleePerdu', cat);
-    return rate(camp) ? elanApresPerte(apres, 'tout', 'meleeRate', cat) : apres;
+      : manche === 'egalite' ? elanApresPerte(avant, 1, 'finDeRound', fiche, cat) : elanApresPerte(avant, 'tout', 'opposeDeMeleePerdu', fiche, cat);
+    return rate(camp) ? elanApresPerte(apres, 'tout', 'meleeRate', fiche, cat) : apres;
   };
   return { ...p, advantage: { [CAMP_PLAYER]: lire(CAMP_PLAYER, undefined), [CAMP_OPPONENT]: lire(CAMP_OPPONENT, tavernActor(ctx.get, p.opponentId)) } };
 }
@@ -2098,6 +2189,10 @@ const TAVERN_AIM_KIND = 'taverneLancerVisee';
 const TAVERN_GAIN_KIND = 'taverneLancerGain';
 /** Kind de l'étape de CHOIX du camp mené par le challenger (famille 8). */
 const TAVERN_SIDE_KIND = 'taverneCamp';
+/** Kind de l'étape du dé qui désigne le danseur visé. */
+const TAVERN_DANCER_KIND = 'taverneDanseur';
+/** Kind de l'étape de la pièce de monnaie qui désigne le premier lanceur. */
+const TAVERN_COIN_KIND = 'tavernePiece';
 
 /** LE PASSAGE EN COURS d'une volée — qui lance, à quel rang, avec quelle réserve et quelle ligne. */
 export interface TavernVolleyState {
@@ -2115,16 +2210,27 @@ export interface TavernVolleyState {
   gains: Record<string, number[]>;
 }
 
-/** LES DEUX LANCEURS, dans l'ordre du passage : le challenger et son vis-à-vis. L'ordre est celui que
- *  la donnée déclare — TIRÉ AU SORT quand elle le dit (`NADJ 16 l.97` : « jetez une pièce de monnaie
- *  pour déterminer qui joue en premier »). */
-function volleyThrowers(get: Get, p: TavernPayload, ordre: SequenceVolleyRules['ordre'], rng: RNG): NonNullable<TavernPayload['throwers']> {
+/** LES DEUX LANCEURS, dans l'ordre du passage : le challenger puis son vis-à-vis, que la pièce de monnaie inverse à 2
+ *  quand la donnée tire l'ordre au sort (`pieceDuPremier`). NADJ 16 l.97 */
+function volleyThrowers(get: Get, p: TavernPayload, piece?: number): NonNullable<TavernPayload['throwers']> {
   const mien = { id: p.challengerId, label: nomOuAbsence(actorIn(get(), p.challengerId), 'combattant', p.challengerId), camp: 'joueur' as const };
   const sien = {
     id: idAdverse(p), label: p.opponentName, camp: 'adversaire' as const,
     ...(p.opponentId ? {} : { value: p.opponentValue }),
   };
-  return ordre === 'tirage' && rng.int(1, 2) === 2 ? [sien, mien] : [mien, sien];
+  return piece === 2 ? [sien, mien] : [mien, sien];
+}
+
+/** OUVERTURE d'une volée à l'ordre tiré au sort : la pièce de monnaie, à la porte des jets. NADJ 16 l.97 */
+function pieceDuPremier(get: Get, seq: SequenceState<TavernPayload>, titre: PlayerText): SequenceRound<TavernPayload> {
+  const p = seq.chargeUtile;
+  const challenger = garanti(actorIn(get(), p.challengerId), p.challengerId, 'challenger de la volée');
+  const [mien, sien] = volleyThrowers(get, p);
+  const etape = garanti(dieStep({
+    id: `${TAVERN_COIN_KIND}-${seq.manche}`, kind: TAVERN_COIN_KIND, icon: 'navigation/des', actorId: challenger.id,
+    label: t('tavern.pieceDuPremier', { mien: mien.label, sien: sien.label }), spec: { n: 1, sides: 2 },
+  }), p.challengerId, 'pièce de monnaie');
+  return { title: titre, icon: 'navigation/des', steps: [etape], immediate: cadenceAuto() || !jetSurfaced(get(), challenger) };
 }
 
 /** La LIGNE d'un lancer : celle que le lanceur a VISÉE, ou celle que DÉSIGNE la réserve restante. */
@@ -2204,7 +2310,8 @@ function volleyRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
   const game = findTavernGameById(p.gameId, cat);
   const v = game?.volley;
   if (!game || !v) return undefined;
-  const throwers = p.throwers?.length ? p.throwers : volleyThrowers(get, p, v.ordre, rng);
+  if (v.ordre === 'tirage' && !p.throwers?.length) return pieceDuPremier(get, seq, dataLabel(game.label));
+  const throwers = p.throwers?.length ? p.throwers : volleyThrowers(get, p);
   const st: TavernVolleyState = p.volley
     ?? { seat: 0, jet: 1, manche: 1, gains: {}, ...(v.reserve != null ? { reserve: v.reserve } : {}) };
   const lanceur = throwers[st.seat];
@@ -2300,6 +2407,8 @@ function volleyClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
   const { get, seq, mancheClose } = ctx;
   const p = seq.chargeUtile;
   const v = seq.parametres.volley;
+  const piece = mancheClose.participants.find((s) => s.kind === TAVERN_COIN_KIND)?.de?.result;
+  if (piece) return { suite: 'poursuivre', chargeUtile: { ...p, throwers: volleyThrowers(get, p, piece.total) }, log: [] };
   const st = p.volley;
   if (!v || !st) return { suite: 'fin', issue: 'egalite' };
   const lanceur = garanti(p.throwers?.[st.seat], st.seat, 'lanceur de volée');
@@ -2381,13 +2490,13 @@ function volleyClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
  * tour, la partie se solde par un match nul. »
  *
  * LE CAMP MENÉ n'est dit par aucune ligne de la source : il est CHOISI par le challenger (credo « pas
- * de MJ » — jamais un défaut silencieux), et TIRÉ AU SORT quand aucun siège ne le tient.
+ * de MJ » — jamais un défaut silencieux), le premier déclaré quand aucun siège ne le tient.
  * LE MOMENT de la condition de Critique (« le nombre de pièces elfes que vous avez prises ») se lit
  * sur les prises du camp CE TOUR COMPRIS : c'est le tour du Critique qui les compte.
  */
 
 /** OUVERTURE d'une partie à camps asymétriques : le challenger annonce le camp qu'il mène. */
-function sideRound(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame, rng: RNG): SequenceRound<TavernPayload> | undefined {
+function sideRound(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame): SequenceRound<TavernPayload> | undefined {
   const sides = game.sides ?? [];
   const challenger = actorIn(get(), seq.chargeUtile.challengerId);
   if (!challenger || !sides.length) return undefined;
@@ -2403,12 +2512,11 @@ function sideRound(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame
     });
     if (etape) return { title: titre, icon: 'navigation/des', steps: [etape] };
   }
-  const tire = sides[rng.int(1, sides.length) - 1];
   const etape = displayStep({
     id, kind: TAVERN_SIDE_KIND, icon: 'navigation/des',
-    label: t('tavern.side', { who: nomDe(challenger), camp: tire.label }),
+    label: t('tavern.side', { who: nomDe(challenger), camp: sides[0].label }),
     actorId: challenger.id,
-    meta: { side: tire.id },
+    meta: { side: sides[0].id },
   });
   return { title: titre, icon: 'navigation/des', steps: [etape], immediate: true };
 }
@@ -2483,12 +2591,12 @@ function sidesClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): Seq
  * l'alcool Intermédiaire (+0)**. »
  *
  * UN SEUL DÉ, DEUX LECTURES (`LDB 12 l.202-208`) : le jet du tour est celui de la première lecture
- * (le Test que la manche joue déjà) ; la seconde est ÉVALUÉE sur LE MÊME dé par la primitive du
- * moteur (`evaluateCombinedTest`) — aucun second tirage n'existe.
+ * (le Test que la manche joue déjà) ; la seconde se juge sur LE MÊME dé quand il tombe
+ * (`jeterLeCombine`) — aucun second tirage n'existe.
  *
  * CE QUE LA FENÊTRE MONTRE : SES DEUX cibles. La rangée porte sa seconde lecture (`second`,
- * `noyau/pendings.ts`) — annoncée AVANT le dé, tranchée après par le socle (`cascade.secondReadOf`,
- * même `evaluateCombinedTest` que la clôture) et rendue sous la ligne du jet. C'est une zone du
+ * `noyau/pendings.ts`) — annoncée AVANT le dé, tranchée avec lui (`cascade.secondReadOf`, la lecture même
+ * de la clôture) et rendue sous la ligne du jet. C'est une zone du
  * contrat d'affichage, pas un montage de taverne : tout jet à deux lectures en hérite.
  *
  * EFFACER UNE CHOUETTE est un GESTE DU JOUEUR : « chaque chouette est effacé lorsque le joueur boit
@@ -2538,6 +2646,7 @@ function combinedPenaltyRound(get: Get, seq: SequenceState<TavernPayload>, game:
   const regles = regleDEcheance(seq, game);
   const acteur = camp && combinedActor(get, p, camp);
   if (!acteur || !regles) return undefined;
+  if (actorIn(get(), acteur.id)) for (const l of verreDeLaSanction(get, acteur, regles)) get().ecrireAuJournal(l);
   const step = sanctionDeTaverneStep(seq, game, acteur, regles, undefined, get().catalogue);
   return step && {
     title: step.label ?? dataLabel(game.label), icon: 'navigation/des', steps: [step], immediate: !surfaceOf(get, acteur.id),
@@ -2591,14 +2700,6 @@ function combinedEraseRound(get: Get, seq: SequenceState<TavernPayload>, game: T
     return etape ? [etape] : [];
   });
   return steps.length ? { title: t('tavern.cerevisTour', { jeu: game.label, n: etat.tour }), icon: 'navigation/des', steps } : undefined;
-}
-
-/** La SECONDE cible d'un camp : la valeur DÉCLARÉE (`combined.second`) montée par l'accesseur canon
- *  pour un porteur, ou la valeur de table pour un adversaire abstrait. */
-function combinedSecondTarget(regles: SequenceCombinedRules, acteur: Combatant | undefined, difficulty: Difficulty, nue: number, cat: Catalogue): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
-  const test = testDeSequence(regles.second);
-  const base = acteur ? testValue(acteur, test, undefined, cat) : nue;
-  return effectiveTarget(acteur, test, difficulty, base, cat);
 }
 
 function nombreDeToursCombines(regles: SequenceCombinedRules): number {
@@ -2677,11 +2778,7 @@ function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): 
   for (const camp of CAMPS_DE_TAVERNE) {
     const jet = sides[camp];
     const acteur = camp === CAMP_PLAYER ? sides.acteurDuJoueur : sides.acteurDeLAdversaire;
-    const id = camp === CAMP_PLAYER ? p.challengerId : idAdverse(p);
-    const choix = p.choices?.[id] ?? p.choices?.[p.challengerId];
-    const difficulty = difficulteDuSiege(p, difficulteDeBase(game, choix), id);
-    const cible2 = combinedSecondTarget(regles, acteur, difficulty, p.opponentValue, get().catalogue);
-    if (evaluateCombinedTest(jet.roll, cibleBrute(jet), cibleDe(cible2)).b.success) continue;
+    if (garanti(jet.secondeLecture, game.id, 'seconde lecture du jet').success) continue;
     echecs[camp] += 1;
     log.push(entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'gorgee', joueur: acteur ? { id: acteur.id, nom: nomDe(acteur) } : { id: idAdverse(p), nom: p.opponentName } }));
     if (acteur) noterEcheance(camp, echecs[camp], regles.echecsParEcheance);
@@ -2778,8 +2875,8 @@ export function sortiesDeLaTaverne(_get: Get, set: Set) {
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   TAVERN_ROUND_KIND, TAVERN_CHOICE_KIND, TAVERN_DRINK_KIND, TAVERN_POT_KIND, TAVERN_TARGET_KIND,
-  TAVERN_FOLD_KIND, TAVERN_THROW_KIND, TAVERN_AIM_KIND, TAVERN_GAIN_KIND, TAVERN_SIDE_KIND,
-  TAVERN_ERASE_KIND,
+  TAVERN_FOLD_KIND, TAVERN_THROW_KIND, TAVERN_AIM_KIND, TAVERN_GAIN_KIND, TAVERN_SIDE_KIND, TAVERN_DANCER_KIND, TAVERN_COIN_KIND,
+  TAVERN_ERASE_KIND, TAVERN_REROLL_KIND,
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -2788,7 +2885,7 @@ export const TABLES = {
     /** Applier de la manche : l'issue est GLOBALE, la clôture la décide (réducteur du socle) ; chaque dé est dit par
      *  sa rangée. Il ne dit que le torchon raté d'une bande, et offre la remise d'une égalité (`offrirLaRemise`). */
     [TAVERN_ROUND_KIND]: (get, set, step) => {
-      offrirLaRemise(get, set, step);
+      if (!relancerLesAdverses(get, set, step)) offrirLaRemise(get, set, step);
       return step.participants ? { applique: torchonRate(get, set, step.participants) } : {};
     },
     /** APPLIER du CHOIX d'option : le dernier choix committé APPEND la bande du tour à la MÊME fenêtre —
@@ -2810,6 +2907,13 @@ export const TABLES = {
         setSequenceChargeUtile(get, set, { ...apres, teams: monte.teams });
         pushStep(set, monte.band, SEQUENCE_PURPOSE);
       }
+      return {};
+    },
+    [TAVERN_REROLL_KIND]: (get, set, step) => {
+      const manche = garanti(get().pendingCascade?.participants.find((x) => x.id === step.meta?.etape), step.id, 'manche relancée');
+      const porteur = garanti(step.actorId, step.id, 'porteur de la relance');
+      if (step.chosen === 'relancer') relancerLAdverse(get, set, manche, porteur);
+      if (!relancerLesAdverses(get, set, manche, porteur)) offrirLaRemise(get, set, manche);
       return {};
     },
     [TAVERN_DRINK_KIND]: (get, set, step) => {
@@ -2888,6 +2992,8 @@ export const TABLES = {
     [TAVERN_AIM_KIND]: () => ({}),
     [TAVERN_GAIN_KIND]: () => ({}),
     [TAVERN_SIDE_KIND]: () => ({}),
+    [TAVERN_DANCER_KIND]: () => ({}),
+    [TAVERN_COIN_KIND]: () => ({}),
     [TAVERN_ERASE_KIND]: () => ({}),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [

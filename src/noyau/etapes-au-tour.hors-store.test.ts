@@ -60,7 +60,7 @@ const VIDE = catalogueDeTest({});
 const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 31 };
 /** Les profils de fixture : la table du mal seule, au choix avec la table calme, la table du détour seule, celle
  *  des vivres gâtés seule, ou la table calme seule, l'Étape jouant ses journées ou les résumant. */
-const [AU_TIRAGE, AU_CHOIX, AU_DETOUR, AUX_VIVRES, AU_JOUR, AU_RESUME] = ['tirage-de-fixture', 'choix-de-fixture', 'detour-de-fixture', 'vivres-de-fixture', 'jour-de-fixture', 'resume-de-fixture'].map((id) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE));
+const [AU_TIRAGE, AU_CHOIX, AU_DETOUR, AUX_VIVRES, AU_JOUR, AU_RESUME, A_L_ORIENTATION] = ['tirage-de-fixture', 'choix-de-fixture', 'detour-de-fixture', 'vivres-de-fixture', 'jour-de-fixture', 'resume-de-fixture', 'orientation-de-fixture'].map((id) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE));
 const [MAL, CALME, DETOUR, VIVRES, MAUX] = ['mal-de-fixture', 'calme-de-fixture', 'detour-de-fixture', 'vivres-de-fixture', 'maux-de-fixture'].map((id) => idDeFixtureSousCatalogue('table', id, undefined, VIDE));
 const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-d-etape-de-fixture', undefined, VIDE);
 const REGION = regionDeTest('region-des-etapes-au-tour');
@@ -81,10 +81,13 @@ const EFFROI = {
   reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'montureEnFuite', auTrait: { id: 'dresse-monture' } }] } },
 };
 
+/** Le Test au départ du profil qui en porte un, sans suite. */
+const ORIENTATION = { kind: 'test', test: { characteristic: 'intelligence' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } };
+
 poserLeBancDeLExpedition({
   ...LIVRE_DE_LA_BETE,
-  'profils-de-voyage.json': Object.entries({ [AU_TIRAGE]: [MAL], [AU_CHOIX]: [MAL, CALME], [AU_DETOUR]: [DETOUR], [AUX_VIVRES]: [VIVRES], [AU_JOUR]: [CALME], [AU_RESUME]: [CALME] }).map(([id, tablesDEtape]) => ({
-    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, kmParEtape: 50, modificateurs: [], tablesDEtape, ...(id === AU_RESUME ? { journeesResumees: true } : {}),
+  'profils-de-voyage.json': Object.entries({ [AU_TIRAGE]: [MAL], [AU_CHOIX]: [MAL, CALME], [AU_DETOUR]: [DETOUR], [AUX_VIVRES]: [VIVRES], [AU_JOUR]: [CALME], [AU_RESUME]: [CALME], [A_L_ORIENTATION]: [CALME] }).map(([id, tablesDEtape]) => ({
+    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, kmParEtape: 50, modificateurs: [], tablesDEtape, ...(id === AU_RESUME ? { journeesResumees: true } : {}), ...(id === A_L_ORIENTATION ? { orientation: ORIENTATION } : {}),
   })),
   'tables.json': [
     tableDEtape(MAL, [{ op: 'tirageCommun', table: { id: MAUX } }]),
@@ -233,7 +236,11 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
 
   it.each(PORTEURS)('%s : la rangée qui ajoute une Étape allonge son trajet d’autant, et sa branche `pourSoi` touche chacun de ses voyageurs (Lustria 83 l.114-127)', (porteur) => {
     const { o, c } = enMarche(porteur, AU_DETOUR);
+    const relevees = espionnerLesEtapes(o);
     ecranDuTour(o);
+    const fins = indexDes(relevees, 'etapeFinDEtape');
+    expect(fins, 'le tour finit pile au seuil de l’Étape suivante : aucune fin d’Étape ne se rejoue').toEqual([...new Set(fins)]);
+    expect(o.partie.etat().pendingCascade, 'le tour rend la main').toBeNull();
     const { etapes, etapesOuvertes, heures, depart, arrivee } = trajetDe(o, c)!;
     expect(etapesOuvertes, 'prémisse : une Étape ouverte').toBeGreaterThan(0);
     expect({ etapes, heures, minutes: arrivee - depart }, 'deux Étapes d’une demi-heure, et une de plus par Étape ouverte')
@@ -334,6 +341,21 @@ describe('l’Étape s’ouvre à la minute de son seuil, une fois, et finit ava
     expect(apres.filter((k) => k === 'etape-meteo' || k === 'etapeFinDEtape' || k === 'etapeExposition'), 'aucune Étape après l’arrivée').toEqual([]);
   }, 120_000);
 });
+
+it('une compagnie morte tout entière en route avant son Test au départ finit son trajet sans le jouer, le tour rendu (MyEdO/game#7770)', () => {
+  const { o, c } = enMarche('ia-seule', A_L_ORIENTATION);
+  resoudreLeTour(o);
+  const ids = effectifDeLaCompagnie(o.partie.etat(), c).map((h) => h.id);
+  const r = rouverte(o, JEU, (data) => {
+    const { etapesOuvertes: _ouvertes, stage: _enCours, ...trajet } = data.tourDeCampagne!.trajets[c]!;
+    const auDepart = { ...data, tourDeCampagne: { ...data.tourDeCampagne!, trajets: { ...data.tourDeCampagne!.trajets, [c]: trajet } } };
+    return ids.reduce((d, id) => avecLeHeros(d, id, (h) => ({ ...h, dead: true })), auDepart as SaveGame['data']);
+  });
+  const relevees = espionnerLesEtapes(r);
+  resoudreLeTour(r);
+  expect(relevees.filter((x) => x.kind === 'etapeOrientation'), 'le Test au départ, une fois').toHaveLength(1);
+  expect(trajetDe(r, c), 'le trajet fini').toBeUndefined();
+}, 120_000);
 
 /** Les Défricheurs en marche, `r1` détaché auprès d'eux. */
 function defricheursEnMarche(profil = AU_TIRAGE): PartieAuGroupe {

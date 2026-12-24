@@ -165,7 +165,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     openBand(banc.getState, banc.setState, {
       id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: 'Scorbut', purpose: 'test',
       difficulty: 'intermediaire',
-      porteurs: [{ actor: h1, ligne: { test: { characteristic: 'endurance' } } }, { monde: true, ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
+      porteurs: [{ actor: h1, ligne: { test: { characteristic: 'endurance' } } }, { monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
     });
     const step = etapeCourante();
     expect(step.groupOwner, 'un héros et le monde : deux porteurs, bande de GROUPE').toBe(true);
@@ -182,7 +182,7 @@ describe('#1262 — openBand : la porte monte, surface et POSSÈDE', () => {
     openBand(banc.getState, banc.setState, {
       id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: 'Scorbut', purpose: 'test',
       difficulty: 'intermediaire',
-      porteurs: [{ monde: true, ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
+      porteurs: [{ monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
     });
     const step = etapeCourante();
     expect(step.actorId).toBe(WORLD_STEP_OWNER);
@@ -298,7 +298,7 @@ describe('#4243 — la rangée de MONDE se JOUE comme toute rangée', () => {
     openBand(banc.getState, banc.setState, {
       id: 'scorbut', kind: cleDeFixture('k'), label: fixtureText('Scorbut'), title: 'Scorbut', purpose: 'test',
       difficulty: 'intermediaire',
-      porteurs: [{ monde: true, ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
+      porteurs: [{ monde: 'L’équipage', ligne: { test: RESISTANCE_DU_MONDE, valeur: 40 } }],
     });
     expect(etapeCourante().participants![0].interactive, 'jour par jour : la rangée est à jouer').toBe(true);
     banc.getState().jetLancer('cascadeEnBande', WORLD_STEP_OWNER);
@@ -306,10 +306,10 @@ describe('#4243 — la rangée de MONDE se JOUE comme toute rangée', () => {
     expect(jouee.result?.target, 'le dé tombe contre la valeur posée').toBe(40);
     expect(typeof jouee.result?.roll).toBe('number');
     const f = FLOWS.cascadeEnBande.fermetures(banc.getState, WORLD_STEP_OWNER);
-    const influences = { relancer: f.relancer, ajouterUnDR: f.ajouterUnDR, pactiser: f.pactiser, forcerLaReussite: f.forcerLaReussite, resister: f.resister, inverser: f.inverser };
+    const influences = { relancer: f.relancer, ajouterUnDR: f.ajouterUnDR, pactiser: f.pactiser, forcerLaReussite: f.forcerLaReussite, deciderLIssue: f.deciderLIssue, inverser: f.inverser };
     const fermee = expect.any(String);
     expect(influences, 'sans fiche, aucune influence de personnage : chacune est fermée').toEqual({
-      relancer: fermee, ajouterUnDR: fermee, pactiser: fermee, forcerLaReussite: fermee, resister: fermee, inverser: fermee,
+      relancer: fermee, ajouterUnDR: fermee, pactiser: fermee, forcerLaReussite: fermee, deciderLIssue: fermee, inverser: fermee,
     });
     banc.getState().jetValider('cascade');
     expect(banc.getState().pendingCascade, 'la bande validée, la cascade avance').toBeNull();

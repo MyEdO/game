@@ -92,7 +92,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
      *  quand aucune n'attend. MyEdO/game#7392 */
     sansJoueur(panneau: PanneauDeLHote, t = o): CoupJoue {
       const resultats: CoupJoue['resultats'] = [];
-      jouerLesGestesAttendus(t, [], { ecouter: (r) => { resultats.push(r); } }, (s) => {
+      jouerLesGestesAttendus(t, [], { ecouter: (r) => { resultats.push(r); }, choisir: choisirSansJoueur }, (s) => {
         const f = s.battle ? null : fenetreDuJeu(s);
         if (f?.cle !== 'cascade') return true;
         return surfaceDesEtapes(t.partie.etat, f.etape ? [f.etape] : s.pendingCascade!.participants) === 'I' ? null : true;

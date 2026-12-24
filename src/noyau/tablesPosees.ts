@@ -8,7 +8,6 @@
  * Module FEUILLE : il n'importe que des types — les listes de clés des modules comprises, lues par
  * `typeof` —, si bien que tout lecteur du socle peut le lire sans cycle d'évaluation.
  */
-import type { IdDeCompagnie } from './designations';
 import type { Get, Set } from './flowTypes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
@@ -25,9 +24,10 @@ import type { PolitiqueDeGarde } from './rollSeam';
 import type { SequenceDef, SequenceFamilies } from './sequenceContract';
 import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffectFn, SequenceThrowFn } from './sequenceCore';
 import type { PerilInterruptHandler } from './authorPerils';
-import type { EtalGenerateur, CibleDEtal } from './etalLotFlow';
+import type { CibleDEtal, EntreeDEtal } from './etalLotFlow';
 import type * as sites from './sites';
 import type * as engendrer from './engendrer';
+import type * as intrigueFlow from './intrigueFlow';
 import type * as ecritureDeParchemin from './ecritureDeParchemin';
 import type * as gesteDArete from './gesteDArete';
 import type * as partyFlow from './partyFlow';
@@ -45,6 +45,7 @@ import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as medicFlow from './medicFlow';
 import type * as combatManeuvers from './combatManeuvers';
+import type * as combatArea from './combatArea';
 import type * as testsDeScene from './testsDeScene';
 import type * as corruptionFlow from './corruptionFlow';
 import type * as rollSeam from './rollSeam';
@@ -62,8 +63,10 @@ import type * as portFlow from './portFlow';
 import type * as pursuitFlow from './pursuitFlow';
 import type * as poursuiteDuCombat from './poursuiteDuCombat';
 import type * as poursuiteComplexe from './poursuiteComplexe';
+import type * as poursuiteDuDesengage from './poursuiteDuDesengage';
 import type * as poursuiteParObstacles from './poursuiteParObstacles';
 import type * as restFlow from './restFlow';
+import type * as airVoyageFlow from './airVoyageFlow';
 import type * as rituelFlow from './rituelFlow';
 import type * as riverVoyageFlow from './riverVoyageFlow';
 import type * as reparationFlow from './reparationFlow';
@@ -78,6 +81,8 @@ import type * as trainDeVie from './trainDeVie';
 import type * as conscience from './conscience';
 import type * as personnel from './personnel';
 import type * as gages from './gages';
+import type * as gainDesRevenus from './gainDesRevenus';
+import type * as rumeursDeCommerce from './rumeursDeCommerce';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
 import type * as integrite from './integrite';
@@ -85,6 +90,7 @@ import type * as travelFlow from './travelFlow';
 import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
 import type * as rencontresDeVoyage from './rencontresDeVoyage';
+import type * as chargeDeChoc from './combat/chargeDeChoc';
 import type * as contactDuSort from './contactDuSort';
 import type * as creationEnCours from './creation/creationEnCours';
 
@@ -107,18 +113,13 @@ export interface Departage {
   lu?: (cote: SequenceTieSide) => number;
 }
 
-/** Le générateur d'un étal, et ce qui le suit une fois posé. */
-export interface EntreeDEtal {
-  gen: EtalGenerateur;
-  apres?: (get: Get, set: Set, compagnie: IdDeCompagnie) => void;
-}
-
 /** Les clés de CODE d'une table fermée : l'union des listes `as const` que ses modules déclarent, chacun
  *  sa part de table TOTALE sur sa liste (`PartDeTable`). Un producteur de production est typé par elle ;
  *  le lecteur du socle reste ouvert (`TablesDuJeu`), ce qu'une fixture de test nomme y entre. */
 export type GenreDEtape =
   | (typeof sites.GENRES_D_ETAPE)[number]
   | (typeof engendrer.GENRES_D_ETAPE)[number]
+  | (typeof intrigueFlow.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
   | (typeof roundHooks.GENRES_D_ETAPE)[number]
   | (typeof initiativeDeCombat.GENRES_D_ETAPE)[number]
@@ -132,6 +133,7 @@ export type GenreDEtape =
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
+  | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
   | (typeof rollSeam.GENRES_D_ETAPE)[number]
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
@@ -149,10 +151,12 @@ export type GenreDEtape =
   | (typeof pursuitFlow.GENRES_D_ETAPE)[number]
   | (typeof poursuiteDuCombat.GENRES_D_ETAPE)[number]
   | (typeof poursuiteComplexe.GENRES_D_ETAPE)[number]
+  | (typeof poursuiteDuDesengage.GENRES_D_ETAPE)[number]
   | (typeof poursuiteParObstacles.GENRES_D_ETAPE)[number]
   | (typeof restFlow.GENRES_D_ETAPE)[number]
   | (typeof rituelFlow.GENRES_D_ETAPE)[number]
   | (typeof riverVoyageFlow.GENRES_D_ETAPE)[number]
+  | (typeof airVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof seaActivities.GENRES_D_ETAPE)[number]
   | (typeof seaVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof shipManeuver.GENRES_D_ETAPE)[number]
@@ -162,6 +166,8 @@ export type GenreDEtape =
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]
   | (typeof conscience.GENRES_D_ETAPE)[number]
   | (typeof gages.GENRES_D_ETAPE)[number]
+  | (typeof gainDesRevenus.GENRES_D_ETAPE)[number]
+  | (typeof rumeursDeCommerce.GENRES_D_ETAPE)[number]
   | (typeof travailDesCompagnies.GENRES_D_ETAPE)[number]
   | (typeof deroute.GENRES_D_ETAPE)[number]
   | (typeof integrite.GENRES_D_ETAPE)[number]
@@ -170,6 +176,7 @@ export type GenreDEtape =
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
   | (typeof rencontresDeVoyage.GENRES_D_ETAPE)[number]
   | (typeof creationEnCours.GENRES_D_ETAPE)[number]
+  | (typeof chargeDeChoc.GENRES_D_ETAPE)[number]
   | (typeof contactDuSort.GENRES_D_ETAPE)[number]
   | (typeof gesteDArete.GENRES_D_ETAPE)[number]
   | (typeof partyFlow.GENRES_D_ETAPE)[number]
@@ -268,7 +275,7 @@ export interface TablesDuJeu {
   readonly lancers: Readonly<Record<string, SequenceThrowFn>>;
   /** Protocole de reprise d'un péril d'auteur interrompant, par id. */
   readonly interruptionsDePeril: Readonly<Record<string, PerilInterruptHandler>>;
-  readonly generateursDEtal: { readonly [K in CibleDEtal]: EntreeDEtal };
+  readonly generateursDEtal: { readonly [K in CibleDEtal]: EntreeDEtal<K> };
 }
 
 /** La part des tables qu'un module déclare. */

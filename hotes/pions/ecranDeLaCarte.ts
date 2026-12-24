@@ -71,6 +71,8 @@ export interface EcranDeLaCarte {
   appel: { libelle: string; attrs: string; icone: DessinDIcone; fermee: boolean };
   /** le geste qui quitte la carte, au bout des ronds ; absent : aucun. */
   sortie?: GesteEnRond;
+  /** Le geste local (`data-geste`) hors du jeu, avant sa sortie. */
+  aide?: GesteEnRond;
   /** les autres vues que la page offre de ce que la carte montre, à côté du zoom. */
   vues?: readonly GesteEnRond[];
   avertissement: string | null;
@@ -308,10 +310,11 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   const viserLeRegistre = () => hud.querySelector<HTMLElement>('.panneau-de-la-carte :is([data-registre], [data-recherche-domaine])')?.focus();
   /** Les ronds du zoom, à leur place, chacun fermé au cran de sa borne. */
   const zoom = () => rondsDuZoom(m.icones, { rapprocher: vue.niveau < m.monde.niveaux.length - 1, eloigner: vue.niveau > 0 }, place(PLACES_SUR_LA_SURFACE.zoom));
-  /** Les autres vues de la carte, en pile à côté du zoom : celles de la page, et la région d'où sort le plan d'une ville. */
+  /** Les autres vues de la carte, en pile à côté du zoom : celles de la page, et la région d'où sort le plan d'une ville ;
+   *  sur un écran étroit, le geste hors du jeu, qui quitte alors les ronds. */
   const vues = () => {
     const sortie = sortieDeLaVille(m.monde);
-    const gestes = [...(m.vues ?? []), ...(sortie ? [{ ...sortie, icone: dessinDeLIcone('expedition/cartographie') }] : [])];
+    const gestes = [...(m.vues ?? []), ...(sortie ? [{ ...sortie, icone: dessinDeLIcone('expedition/cartographie') }] : []), ...(m.aide ? [m.aide] : [])];
     return gestes.length ? `<div class="vues-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.vues)}>${gestes.map((g) => gesteEnRond(g, 'moyen')).join('')}</div>` : '';
   };
   const poserLeHud = () => {
@@ -330,7 +333,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
       nom: m.titre.nom, classe: 'lieu',
       cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}</div>`
         + colonneDeGauche()
-        + `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}${m.sortie ? gesteEnRond(m.sortie) : ''}</div>`
+        + `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}${[m.aide, m.sortie].flatMap((g) => (g ? [gesteEnRond(g)] : [])).join('')}</div>`
         + panneau()
         + cadreA(PLACES_SUR_LA_SURFACE.miniCarte, miniCarte(m, vue, t), { fond: 'bois', classe: 'mini-carte' })
         + zoom()

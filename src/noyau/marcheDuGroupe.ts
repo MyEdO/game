@@ -210,12 +210,12 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       const { scene, mode, partyPos, party, catalogue } = get();
       const cur = chemin[indice];
       if (!scene || mode !== 'exploration' || !cur) return false;
-      // Le saut part de la case du groupe, vers un atterrissage que le pathfinder offrirait (LDB 15 l.76).
+      // Le saut part de la case du groupe, vers un atterrissage que le pathfinder offrirait. LDB 15 l.76 ; CRB 032 l.39
       if (indice < 1 || !memeCase(chemin[indice - 1], partyPos)) {
         refuserGeste(get, set, { motif: 'sautHorsDeLaCaseDuGroupe' });
         return false;
       }
-      if (!atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(scene, party), catalogue).some((a) => memeCase(a, cur))) {
+      if (!atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(scene, party, catalogue), catalogue).some((a) => memeCase(a, cur))) {
         refuserGeste(get, set, { motif: 'aucunSautVersLaCase' });
         return false;
       }
@@ -227,7 +227,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
         if (Math.sign(a.x - b.x) === jdx && Math.sign(a.y - b.y) === jdy && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1) runUp++;
         else break;
       }
-      const plan = planJump(scene, partyPos, cur, mouvementDuGroupe(party), runUp, catalogue);
+      const plan = planJump(scene, partyPos, cur, mouvementDuGroupe(party, catalogue), runUp, catalogue);
       if (plan.kind === 'none') {
         refuserGeste(get, set, { motif: 'sansReceptionDuSaut' });
         return false;

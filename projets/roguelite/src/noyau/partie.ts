@@ -73,8 +73,7 @@ const MODIFICATIONS_DU_ROGUELITE = {
  *  Sa composition : le cœur de règles par défaut d'une partie neuve, que le joueur choisit avant son ouverture
  *  (MyEdO/game#7000), et les règles optionnelles du noyau sous lesquelles chacune de ses parties s'ouvre : création,
  *  combat, hameau et épreuve. MyEdO/game#4947.
- *  `magie-vdm-incantation` : VDM 02 l.5-7,
- *  `src/engine/magic.ts` ; `armure-regles-rapides` : LDB 63 l.95-103, MyEdO/game#4966 ; `voyage-privation-de-sommeil`
+ *  `armure-regles-rapides` : LDB 63 l.95-103, MyEdO/game#4966 ; `voyage-privation-de-sommeil`
  *  écartée : un jour sans nuit de repos, une salle ou un jour au hameau, n'est pas une nuit blanche, MyEdO/game#5121 ;
  *  `interlude-avancement-par-endeavour` écartée : Grisefosse n'a pas d'intermède, ses héros montent au retour.
  *  CRB 048 l.45, l.72. MyEdO/game#5277. Son livre (`LIVRE_DU_ROGUELITE`) : les sortes des établissements du hameau,
@@ -84,7 +83,7 @@ export const JEU_DU_ROGUELITE = {
   composition: {
     coeur: '5e',
     regles: {
-      'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
+      'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
       'interlude-avancement-par-endeavour': false, 'mener-une-bande': false,
     },
     modifications: MODIFICATIONS_DU_ROGUELITE,

@@ -1,10 +1,11 @@
-import { nommerChamps } from './meta';
+import { metaDesChamps, nommerChamps } from './meta';
 /**
  * BILLETS et PROVENANCES d'une route de la carte du monde (`worldMap.routes[]`, `defs-scenes/worldmap.ts`) :
  * les nœuds que les concepts du lexique des structures portent (`interne/poses.ts`, #3012). EDO 01 l.142 ; #2533.
  */
 import { z } from 'zod';
-import { enumNomme, maisonSchema, ouReserve, palierSchema, sourceRefSchema } from './valeurs';
+import { enumNomme, maisonSchema, ouReserve, palierSchema, plageEntiereSchema, sourceRefSchema } from './valeurs';
+import { structureDuDomaine } from './interne/domaine';
 import { refuserSansProvenance } from './document';
 import { marquerCollection, marqueDeRecord } from './collection-cle';
 import { idDe, ref, refs, type PorteeLocale } from './ref';
@@ -23,6 +24,15 @@ export const modesDeVoyageReservesSchema = enumNomme({ pied: 'À pied', monture:
 
 /** Le catalogue vivant peut recevoir de nouveaux véhicules en cours de session. */
 export const travelModeSchema = ouReserve(idDe('vehicle', undefined, { nue: true }), modesDeVoyageReservesSchema);
+
+/** Mode d'un véhicule terrestre : ce qui le tire ou le porte, de combien à combien, et la part de son Encombrement et de sa
+ *  charge qui pèse à ses porteurs. EDOC 07 l.231-249 */
+export const tractionSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({ ...plageEntiereSchema.shape, par: enumNomme({ animaux: 'Animaux', porteurs: 'Porteurs' }), part: z.number().positive().max(1).optional() })
+    .refine((x) => x.min >= 1 && x.min <= x.max, { path: ['max'], message: 'le maximum est sous le minimum' })
+    .refine((x) => (x.par === 'porteurs') === (x.part !== undefined), { path: ['part'], message: 'des porteurs déclarent la part du poids qu’ils portent, eux seuls' }),
+  { ...metaDesChamps(plageEntiereSchema, { exigees: true }), par: { label: 'tiré ou porté par' }, part: { label: 'part du poids portée' } },
+), { raison: 'le Mode de la table des véhicules : seul un véhicule le déclare', ticket: 7196 });
 
 /** Prix d'un passage par classe du véhicule (`vehicles.json` `travel.classes[].id`), en sous par passager. */
 const prixParClasseSchema = marquerCollection(z.partialRecord(z.string(), z.number().int().min(0)), marqueDeRecord());

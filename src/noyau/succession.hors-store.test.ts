@@ -44,7 +44,7 @@ describe('succession de Destinée', () => {
     const droit = { don: 'destin' as const, participantId: 0, sortantId: 'defunt' };
     banc.setState({ succession: { titulaireParHeros: { temoin: 0, defunt: 0 }, droits: [droit] } });
 
-    actions.recruterLeHeros(engage('reserviste'));
+    actions.recruterLeHeros(engage('reserviste'), getState().compagnieDuGroupe);
     const avant = placeDuHeros(getState(), 'reserviste')!.heros;
     expect(avant.fate).toBe(getState().party[0].fate);
     expect(getState().succession.droits).toEqual([droit]);
@@ -100,7 +100,7 @@ describe('succession de Destinée', () => {
     const { actions, getState } = banc;
     actions.affecterLeParticipantAuSiege(1, 1);
     actions.recruterLeHeros(engage('prepare'));
-    actions.recruterLeHeros(engage('reserviste'));
+    actions.recruterLeHeros(engage('reserviste'), getState().compagnieDuGroupe);
     const fate = getState().party[0].fate ?? 0;
     expect(getState().succession).toEqual({ titulaireParHeros: { defunt: 1 }, droits: [droit] });
     expect(placeDuHeros(getState(), 'reserviste')).toMatchObject({ ou: 'reserve' });

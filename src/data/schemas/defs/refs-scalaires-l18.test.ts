@@ -77,8 +77,8 @@ describe('#2968 L18 — Type de Souffle et règle optionnelle requise désignés
       return jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(schema, doc)).reperes.filter((r) => r.type === type).length;
     };
     expect(compte(schemaDomaines, domainsJson, 'breathType')).toBe(domainsJson.filter((d) => 'arcane' in d).length);
-    expect(compte(schemaSorts, spellsJson, 'breathType')).toBe(spellsJson.filter((s) => 'breathType' in s).length);
-    expect(compte(schemaEspeces, speciesJson, 'regleOptionnelle')).toBe(speciesJson.filter((s) => 'gatedByRule' in s).length);
+    expect(compte(schemaSorts, spellsJson, 'breathType')).toBe(spellsJson.reduce((n, s) => n + Number('breathType' in s) + [s, ...(s.variants ?? [])].reduce((t, e) => t + ((e as { breathAttack?: { types?: readonly unknown[] } }).breathAttack?.types?.length ?? 0), 0), 0));
+    expect(compte(schemaEspeces, speciesJson, 'regleOptionnelle')).toBe(speciesJson.flatMap((s) => ['gatedByRule' in s, ...('variants' in s ? (s.variants ?? []).map((v) => 'rule' in v.when) : [])]).filter(Boolean).length);
     expect(compte(schemaCompetences, skillsJson, 'regleOptionnelle')).toBe(skillsJson.filter((s) => s.altChar?.gatedByRule).length);
   });
 

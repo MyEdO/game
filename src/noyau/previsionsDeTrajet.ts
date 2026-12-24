@@ -3,7 +3,8 @@
  * préparatifs (`preparatifsDuTrajet`), ses passages et les notes de ses haltes. L'IA les lit avant d'acheter
  * (`previsionsDeLIA`), le joueur dans la fenêtre du départ (`preparerLeDepart.ts`).
  */
-import { vehicleTravel, type TravelMode } from '../engine/travel';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
+import type { TravelMode } from '../engine/travel';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -61,7 +62,7 @@ export function previsionsDeTrajet(s: Jeu & CatalogueDeLaPartie, voyageurs: Voya
 }
 
 /** Le mode `mode` va-t-il sur l'eau ? */
-export const vaSurLEau = (mode: TravelMode, cat: Catalogue): boolean => (vehicleTravel(mode, cat)?.medium ?? 'terrestre') !== 'terrestre';
+export const vaSurLEau = (mode: TravelMode, cat: Catalogue): boolean => ['fleuve', 'mer'].includes(procedureDeLaVoie(premiereVoie(mode, cat), cat));
 
 /** Le trajet `route` en `mode`, de `jours` jours de route, se prépare-t-il pour la compagnie du groupe, hors de la mer : sans
  *  auberges, il passe une nuit dehors ; ou il prend la journée et elle y emmène une cargaison (`cargaisonDe`). PUR. MyEdO/game#5602 ; MyEdO/game#7625 */

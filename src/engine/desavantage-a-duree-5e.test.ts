@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { ecoulerLeTourDe, tickDurations } from './conditions';
 import { deFixe } from './dice.testkit';
+import { ecoulerLeTourDe, tickDurations } from './conditions';
 import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
@@ -30,9 +30,9 @@ describe('Désavantage temporaire au cœur 5e', () => {
     applyOps(h, [{ ...desavantage, characteristic: 'agilite', jusquALaFinDuTourDuPorteur: true }], contexte);
     expect(solde(h, { characteristic: 'force' })).toBe(0);
     expect(solde(h, { characteristic: 'agilite' })).toBe(-1);
-    ecoulerLeTourDe(h, 'autre', 'tour', catalogue);
+    ecoulerLeTourDe(h, 'autre', 'fin', catalogue);
     expect(solde(h, { skill: { id: 'discretion' } })).toBe(-1);
-    ecoulerLeTourDe(h, h.id, 'tour', catalogue);
+    ecoulerLeTourDe(h, h.id, 'fin', catalogue);
     expect(solde(h, { characteristic: 'agilite' })).toBe(0);
   });
 

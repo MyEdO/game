@@ -267,8 +267,8 @@ Module secondaire : **`src/engine/size.ts`**
 | `woundsForSize(bf, be, bfm, size)` | Tableau Blessures × Taille — LDB 85 l.391-406 |
 | `tailleCourante(c)` | Taille du moment : dernier Trait Taille accordé par un effet actif, sinon la Taille de naissance — LDB 85 l.342-344, LDB 48 l.23 |
 | `resizeBySteps(chars, steps)` | +1 cat. Taille → +10 F, +10 E, −5 Ag — LDB 85 l.339-340 |
-| `sizeDamageMultiplier` | ×N Dégâts si attaquant > N catégories — LDB 85 l.361 |
-| `sizeGrantedQualities` | Dévastatrice (+1 cat), Percutante (+2 cat) — LDB 85 l.360 |
+| `partDeTaille` | ×N Dégâts si attaquant > N catégories, Dévastatrice (+1 cat), Percutante (+2 cat) — LDB 85 l.360-361 |
+| `frappeMortelleDeTaille` | Frappe mortelle d'un attaquant plus grand ou d'une Nuée — LDB 85 l.253, l.362 |
 | `forceOpposedOutcome` | Force opposée : auto-victoire ≥ +2 cat, Critique requis si plus petit — LDB 85 l.377-378 |
 | `ligneDeTailleAuTir` (privée, lue par `attackModifiers`) | Modificateurs au Tir selon la Taille cible, règle `taille-cible-au-tir` — LDB 14 l.142-165 |
 
@@ -284,4 +284,4 @@ Type de données : **`src/engine/types.ts`**
 
 2. **Mouvement non modélisé comme Caractéristique :** M est un attribut de `Combatant` (`c.movement`), séparé du record `Characteristics`. Les effets le modifiant utilisent `moveMod` (pas `charMod`) — cohérent RAW car M ∉ CharKey et ne possède pas de Bonus de Caractéristique.
 
-3. **Blessures dynamiques :** `effectiveMaxWounds` lit le profil effectif courant ; seul l'écart du livre (B imprimé − formule) est posé à la naissance. Lectures recommandées, révisables : le facteur × 5 d'une Nuée s'applique à la formule et à l'écart du livre (les Blessures d'une créature type), pas aux `attrMod` de Blessures posés sur la nuée ; une Nuée facultative ou de statbloc multiplie le B de la créature type, une Nuée imprimée (ZI 02 l.138-140 : B et CC marqués *) a déjà ses B et CC de nuée ; un porteur dont le courant remonte au-dessus de 0 sous une forme réduite a soldé la part de ses Points perdus sous 0, et une nouvelle chute à 0 ne la ramène pas (LDB 48 l.27 ne dit rien d'un soin sous la forme) ; un Trait Nuée accordé multiplie par 5 la formule du porteur ; Endurant sur une créature Minuscule ajoute son BE à 1.
+3. **Blessures dynamiques :** `effectiveMaxWounds` lit le profil effectif courant ; seul l'écart du livre (B imprimé − formule) est posé à la naissance. Lectures recommandées, révisables : le facteur × 5 d'une Nuée s'applique à la formule et à l'écart du livre (les Blessures d'une créature type), pas aux `attrMod` de Blessures posés sur la nuée ; une Nuée facultative ou de statbloc multiplie le B de la créature type, une Nuée imprimée (ZI 02 l.140-142 : B et CC marqués *) a déjà ses B et CC de nuée ; un porteur dont le courant remonte au-dessus de 0 sous une forme réduite a soldé la part de ses Points perdus sous 0, et une nouvelle chute à 0 ne la ramène pas (LDB 48 l.27 ne dit rien d'un soin sous la forme) ; un Trait Nuée accordé multiplie par 5 la formule du porteur ; Endurant sur une créature Minuscule ajoute son BE à 1.

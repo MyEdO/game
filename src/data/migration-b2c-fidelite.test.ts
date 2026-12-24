@@ -13,8 +13,7 @@
  *     de réussite peuplée, `si` imbriqué, clé de jet en plus) rougit ICI, même si personne ne
  *     rejoue le script. Le `crewTarget` (QUI encaisse) reste au PORTEUR, jamais dans le nœud.
  *
- * Périmètre : les DEUX fichiers que la migration déclare en ENTRÉES (`river-criticals.json`,
- * `ship-criticals.json`). Le coup SANS jet (`crewHit.ops`, Rames fluviales MSRC 07 l.82) se
+ * Périmètre : les Critiques de coque (`critiques-de-coque.json`). Le coup SANS jet (`crewHit.ops`, Rames fluviales MSRC 07 l.82) se
  * dé-migre en `onFail` — c'est la conséquence CERTAINE, qui portait ce nom menteur avant le lot.
  */
 import { describe, it, expect } from 'vitest';
@@ -23,7 +22,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RACINE = fileURLToPath(new URL('../../', import.meta.url));
-const FICHIERS = ['river-criticals.json', 'ship-criticals.json'] as const;
+const FICHIER = 'critiques-de-coque.json';
 /**
  * Cardinaux de la migration (sa table `CARDINAUX`) — recopiés ici pour que le test les EXIGE.
  * RECALÉS le 2026-09-04 : la migration B3-2b-a (#1657) a donné son coup à `gouvernail-fluvial`
@@ -31,16 +30,17 @@ const FICHIERS = ['river-criticals.json', 'ship-criticals.json'] as const;
  * (MDG 13 l.730/l.734/l.736/l.738/l.751/l.756 — +6 épreuves à l'Athlétisme, donc +6 `skill`), et la
  * CIBLE est devenue REQUISE (`crewTarget` = `crewHit`) ; puis B3-2b-c a donné le sien aux 5 rangées
  * du GRÉEMENT (MDG 13 l.711/l.714/l.715/l.717/l.718 — +5 épreuves à l'Athlétisme, donc +5 `skill`,
- * dont l'échec fait TOMBER : op `fall`, hauteur au livre MDG 13 l.684).
+ * dont l'échec fait TOMBER : op `fall`, hauteur au livre MDG 13 l.684) ; puis #7491 les 3 coups certains des véhicules
+ * routiers (EDOC 07 l.343, l.347).
  */
-const CARDINAUX = { crewHit: 16, epreuves: 14, certains: 2, crewTarget: 16, characteristic: 2, skill: 12 };
+const CARDINAUX = { crewHit: 19, epreuves: 14, certains: 5, crewTarget: 19, characteristic: 2, skill: 12 };
 
 const lire = (f: string) => readFileSync(join(RACINE, 'src', 'data', f), 'utf8');
 const canonique = (v: unknown) => JSON.stringify(v, null, 2);
 
 type Noeud = { kind: string; test: Record<string, unknown>; reussite: unknown; echec: unknown };
 type Rangee = Record<string, unknown>;
-type Doc = { tables: Record<string, Rangee[]> };
+type Doc = { id: string; entries: Rangee[] };
 
 /** Écarts de FORME d'un nœud — tout ce que la migration ne pourrait pas avoir produit. */
 function ecartsDeForme(n: Noeud): string[] {
@@ -82,28 +82,26 @@ describe('migration #1657 B2c — fidélité', () => {
   it('A. chaque coup à l’équipage se DÉ-MIGRE sans perte, et aucune forme hors migration n’a été authorée', () => {
     const ecarts: string[] = [];
     const compte = { crewHit: 0, epreuves: 0, certains: 0, crewTarget: 0, characteristic: 0, skill: 0 };
-    for (const f of FICHIERS) {
-      for (const table of Object.values((JSON.parse(lire(f)) as Doc).tables)) {
-        for (const e of table) {
-          const hit = e.crewHit as Rangee | undefined;
-          if (!hit) continue;
-          compte.crewHit++;
-          const n = hit.test as Noeud | undefined;
-          if (n) {
-            compte.epreuves++;
-            if (n.test.characteristic !== undefined) compte.characteristic++;
-            if (n.test.skill !== undefined) compte.skill++;
-          } else compte.certains++;
-          if (hit.crewTarget !== undefined) compte.crewTarget++;
-          const { avant, ecarts: ec } = demigrer(hit);
-          ecarts.push(...ec.map((m) => `${f}/${String(e.id)}.crewHit : ${m}`));
-          // La forme ancienne est COMPLÈTE : une conséquence, et une Difficulté dès qu'il y a un jet.
-          if (!Array.isArray(avant.onFail) || !avant.onFail.length) ecarts.push(`${f}/${String(e.id)} : consequence VIDE apres de-migration`);
-          if (n && avant.difficulty === undefined) ecarts.push(`${f}/${String(e.id)} : epreuve sans Difficulte recouvree`);
-          if (!n && 'difficulty' in avant) ecarts.push(`${f}/${String(e.id)} : effet certain porteur d'une Difficulte`);
-          // Le QUI reste au porteur : le nœud ne connaît que le jet et sa conséquence.
-          if (n && 'crewTarget' in n.test) ecarts.push(`${f}/${String(e.id)} : crewTarget INFILTRE dans le jet`);
-        }
+    for (const { id: f, entries } of JSON.parse(lire(FICHIER)) as Doc[]) {
+      for (const e of entries) {
+        const hit = e.crewHit as Rangee | undefined;
+        if (!hit) continue;
+        compte.crewHit++;
+        const n = hit.test as Noeud | undefined;
+        if (n) {
+          compte.epreuves++;
+          if (n.test.characteristic !== undefined) compte.characteristic++;
+          if (n.test.skill !== undefined) compte.skill++;
+        } else compte.certains++;
+        if (hit.crewTarget !== undefined) compte.crewTarget++;
+        const { avant, ecarts: ec } = demigrer(hit);
+        ecarts.push(...ec.map((m) => `${f}/${String(e.id)}.crewHit : ${m}`));
+        // La forme ancienne est COMPLÈTE : une conséquence, et une Difficulté dès qu'il y a un jet.
+        if (!Array.isArray(avant.onFail) || !avant.onFail.length) ecarts.push(`${f}/${String(e.id)} : consequence VIDE apres de-migration`);
+        if (n && avant.difficulty === undefined) ecarts.push(`${f}/${String(e.id)} : epreuve sans Difficulte recouvree`);
+        if (!n && 'difficulty' in avant) ecarts.push(`${f}/${String(e.id)} : effet certain porteur d'une Difficulte`);
+        // Le QUI reste au porteur : le nœud ne connaît que le jet et sa conséquence.
+        if (n && 'crewTarget' in n.test) ecarts.push(`${f}/${String(e.id)} : crewTarget INFILTRE dans le jet`);
       }
     }
     expect(ecarts).toEqual([]);
