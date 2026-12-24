@@ -2866,6 +2866,11 @@ const CODEX_SPECS = {
     label: 'codex.fiche.traitsAmeliorationsNavales', genre: 'codex.genre.traitsAmeliorationsNavales', group: 'equipement',
     build: (_bibliotheque, cat) => collectionDuCatalogue('navalTraits', cat).map((t) => depuisEnveloppe(t, {
       sub: t.kind === 'trait' ? tr('codex.fiche.traitConstruction') : tr('codex.fiche.amelioration'),
+      meta: facts(
+        signedFact(tr('codex.fiche.capacite'), t.capacityPct, ' %'),
+        signedFact(tr('codex.fiche.testDeNavigation'), t.navTestMod),
+        fact(tr('codex.fiche.belier'), t.ram && tr('codex.fiche.belierValeur', { ic: avecSigne(t.ram.ic), ap: avecSigne(t.ram.ap) })),
+      ),
       sections: sections(passiveSection(t.passive, undefined, cat)),
     }, cat)),
   },
