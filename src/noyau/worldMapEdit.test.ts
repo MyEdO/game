@@ -18,7 +18,7 @@ import {
   type WorldMap,
 } from './worldMap';
 import {
-  BORNES_DE_CARTE, ajouterLieu, retirerDuDecor, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementNeuf, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, supprimerRegion,
+  BORNES_DE_CARTE, ajouterLieu, retirerDuDecor, ajouterZone, basculerMode, ciblerPoi, etablissementAjoute, etablissementNeuf, etablissementRetire, lierLieux, majCarte, majDuDecor, majLieu, majRoute, couchageAjoute, couchagesAuChoix, couchagesChanges, couchagesDeLaScene, couchagesDeLEtablissement, couchageRetire, supprimerLieu, supprimerRoute, typesDEtablissement, ajouterRegion, deplacerSommetDeRegion, siegeNeuf, siegeRenomme, supprimerRegion,
 } from './worldMapEdit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { FORET } from '../engine/milieuxDeTest.testkit';
@@ -195,6 +195,17 @@ describe('établissements d’un lieu (#4277)', () => {
     const service = ciblerPoi(m, 'a', 'p', { service: { id: 'auberge' } });
     expect(service.places[0].poi).toEqual([{ id: 'p', pos: { x: 1, y: 2 }, icon: 'navigation/repos', service: { id: 'auberge' } }]);
     expect(ciblerPoi(service, 'a', 'p', { label: 'Salle', sceneId: { id: 's' } }).places[0].poi).toEqual([{ id: 'p', pos: { x: 1, y: 2 }, icon: 'navigation/repos', label: 'Salle', sceneId: { id: 's' } }]);
+  });
+});
+
+describe('sièges du gouvernement d’un lieu (MyEdO/game#7769)', () => {
+  it('un siège neuf prend un identifiant libre ; renommé, le départage le suit ; un identifiant vide, pris ou réservé au seigneur est refusé', () => {
+    const premier = siegeNeuf([]), second = siegeNeuf([premier]);
+    expect([premier.id, second.id]).toEqual(['siege', 'siege-2']);
+    const l: MapPlace = { ...lieu('a', 10), gouvernement: { label: 'Conseil', habitants: 100, sieges: [premier, { ...second, sansVote: true }], departage: { id: second.id } } };
+    expect(siegeRenomme(l, 'siege-2', ' maire ')?.gouvernement).toMatchObject({ sieges: [{ id: 'siege' }, { id: 'maire', sansVote: true }], departage: { id: 'maire' } });
+    expect(siegeRenomme(l, 'siege', 'juge')?.gouvernement).toMatchObject({ sieges: [{ id: 'juge' }, { id: 'siege-2' }], departage: { id: 'siege-2' } });
+    expect(['', 'siege-2', 'seigneur'].map((id) => siegeRenomme(l, 'siege', id))).toEqual([undefined, undefined, undefined]);
   });
 });
 

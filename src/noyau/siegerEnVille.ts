@@ -23,7 +23,7 @@ import { nomDe } from '../engine/nom';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { statusMeets, statutTenu } from '../engine/social';
 import { easeDifficulty } from '../engine/tests';
-import type { Status } from '../engine/money';
+import { STATUT_D_UN_CONSEILLER } from '../engine/gouvernement';
 import { garanti } from '../lib/garanti';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
@@ -50,9 +50,8 @@ export type FaconDePeser = (typeof FACONS_DE_PESER)[number];
 
 /** Les tentatives au bout desquelles une voix est hostile, et n'écoute plus. Valeur maison. EERC 100 l.63 */
 export const TENTATIVES_AVANT_L_HOSTILITE = 4;
-/** Le Statut qu'exige un siège, le délai de son élection et celui entre deux propositions d'un même élu, en jours. Valeurs maison.
+/** Le délai de l'élection d'un siège et celui entre deux propositions d'un même élu, en jours. Valeurs maison.
  *  EDO 10 l.27 ; MSR 04 l.303 */
-export const STATUT_D_UN_CONSEILLER: Status = { tier: 'argent', standing: 3 };
 const DELAI_D_UNE_ELECTION = 16;
 const DELAI_ENTRE_PROPOSITIONS = 32;
 /** L'humeur des habitants au-dessous de laquelle un élu de la partie remet son siège en jeu. Valeur maison. EERC 108 l.17-23 */
