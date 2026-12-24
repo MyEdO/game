@@ -1193,6 +1193,34 @@
     "hint": "Part du barème que reçoit un membre engagé à gages : chaque semaine, 24 fois son Statut. Par défaut : 100 %."
   },
   {
+    "id": "cout-de-la-guerre",
+    "type": "reglesOptionnelles",
+    "label": "Le coût de la guerre",
+    "ref": "ADE II 08 l.55-56",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 83
+    },
+    "group": "Marché",
+    "kind": "flag",
+    "default": false,
+    "hint": "Les hommes en nombre d’une compagnie se paient chaque jour, la somme de leurs Statuts. À demi-solde, –10 aux Tests de Puissance ; impayés deux jours, ils partent."
+  },
+  {
+    "id": "remplacement-des-morts-pct",
+    "type": "reglesOptionnelles",
+    "label": "Relève des morts d’un lieu (%)",
+    "ref": "MSRC 13 l.276",
+    "maison": "Les livres comptent les hommes d’un lieu sans dire comment il remplace ses morts. Chaque semaine, chaque poste retrouve cette part de ses hommes au complet, un au moins, pris sur sa milice où elle est comptée.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 5,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Part de ses hommes au complet qu’un poste de garnison ou de Guet retrouve par semaine après des morts. À 0, les morts ne sont jamais remplacés. Par défaut : 5 %."
+  },
+  {
     "id": "deroute-seuil-premier-test",
     "type": "reglesOptionnelles",
     "label": "Déroute : pertes du premier Test (%)",

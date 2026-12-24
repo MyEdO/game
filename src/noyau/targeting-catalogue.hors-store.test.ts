@@ -4,7 +4,6 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { CORPS_A_CORPS, ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -65,7 +64,7 @@ it('la Pulsion privée ouvre le réticule et l’aperçu du premier clic sur cet
   const actif = combattantDeTest({ id: 'actif', kind: 'heros', pos: { x: 2, y: 2 }, weapons: [ARME] });
   const allie = combattantDeTest({ id: 'allie', kind: 'heros', pos: { x: 3, y: 2 } });
   const pose = opPsy.pose(PULSION, { active: true, cible: ciblePsy.individu(allie.id) });
-  applyOps(actif, [pose], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: A });
+  applyOps(actif, [pose], { auteurId: null, idNeuf: idsDeTest, catalogue: A });
 
   const mesures = [A, B, A].map((catalogue) => {
     combat(banc, actif, allie);

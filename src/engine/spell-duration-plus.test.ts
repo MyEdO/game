@@ -4,7 +4,6 @@ import { describe, it, expect } from 'vitest';
 import { echoirLesEffets, echuAHorloge, endOfRound, pendingPlusExtensions, prolongationDue, resolvePlusExtension, spellDurationPlusSource } from './conditions';
 import { applyActiveEffect } from './effetsActifs';
 import type { ActiveEffect, Combatant } from './types';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { FIN, PROL } from './journal.testkit';
 import { sortDeTest } from './grimoireCatalogue.testkit';
@@ -78,7 +77,7 @@ describe('Durée d’horloge « + » — LDB 47 l.311 ; LRCC 23 l.107', () => {
     echoirLesEffets(horloge, echuAHorloge(10), [], catalogueDesDurees);
     const [offre] = pendingPlusExtensions(horloge);
     const rounds = dummy({ activeEffects: [plusEffect(1)] });
-    endOfRound(rounds, desDuTest, idsDeTest, undefined, catalogueDesDurees);
+    endOfRound(rounds, idsDeTest, undefined, catalogueDesDurees);
     expect([4, 5, 6].map((a) => prolongationDue(offre!, a))).toEqual([false, true, true]);
     expect(prolongationDue(pendingPlusExtensions(rounds)[0]!, 0)).toBe(true);
   });
@@ -88,7 +87,7 @@ describe('Durée d’horloge « + » — LDB 47 l.311 ; LRCC 23 l.107', () => {
     echoirLesEffets(c, echuAHorloge(5), [], catalogueDesDurees);
     resolvePlusExtension(c, pendingPlusExtensions(c)[0]!, true, catalogueDesDurees);
     expect(c.activeEffects!.map((e) => [e.awaitingExtension, e.duration])).toEqual([[undefined, { scale: 'rounds', left: 1 }]]);
-    endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
+    endOfRound(c, idsDeTest, undefined, catalogueDesDurees);
     expect(pendingPlusExtensions(c).map((o) => o.sourceSpellId)).toEqual(['souillure-de-test']);
   });
 });
@@ -104,7 +103,7 @@ describe('tickDurations/endOfRound — gel à l’expiration au lieu du retrait 
     });
     const rejouer = (catalogue: typeof avecPlus) => {
       const c = dummy({ activeEffects: [{ ...plusEffect(1), sourceSpellId: sort.id }] });
-      endOfRound(c, desDuTest, idsDeTest, undefined, catalogue);
+      endOfRound(c, idsDeTest, undefined, catalogue);
       return pendingPlusExtensions(c).map((offre) => offre.sourceSpellId);
     };
     expect([rejouer(avecPlus), rejouer(sansPlus), rejouer(avecPlus)]).toEqual([[sort.id], [], [sort.id]]);
@@ -112,7 +111,7 @@ describe('tickDurations/endOfRound — gel à l’expiration au lieu du retrait 
 
   it('un effet plus-éligible à 0 Round est GELÉ (awaitingExtension), pas retiré', () => {
     const c = dummy({ activeEffects: [plusEffect(1)] });
-    endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
+    endOfRound(c, idsDeTest, undefined, catalogueDesDurees);
     expect(c.activeEffects).toHaveLength(1); // toujours présent
     expect(c.activeEffects![0].awaitingExtension).toBe(true);
     expect(pendingPlusExtensions(c)).toHaveLength(1);
@@ -120,7 +119,7 @@ describe('tickDurations/endOfRound — gel à l’expiration au lieu du retrait 
 
   it('un effet SANS marqueur expire NORMALEMENT (régression, retrait direct)', () => {
     const c = dummy({ activeEffects: [noPlusEffect(1)] });
-    const log = endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees).journal;
+    const log = endOfRound(c, idsDeTest, undefined, catalogueDesDurees).journal;
     expect(c.activeEffects ?? []).toHaveLength(0);
     expect(log).toEqual([FIN(c, 'Perturbant')]);
     expect(pendingPlusExtensions(c)).toHaveLength(0);
@@ -130,7 +129,7 @@ describe('tickDurations/endOfRound — gel à l’expiration au lieu du retrait 
 describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
   it('succès → +1 Round, dégelé', () => {
     const c = dummy({ activeEffects: [plusEffect(1)] });
-    endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
+    endOfRound(c, idsDeTest, undefined, catalogueDesDurees);
     const offre = pendingPlusExtensions(c)[0];
     const log = resolvePlusExtension(c, offre, true, catalogueDesDurees).journal;
     expect(c.activeEffects).toHaveLength(1);
@@ -141,7 +140,7 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
 
   it('échec/refus → expiration NORMALE (retrait effectif)', () => {
     const c = dummy({ activeEffects: [plusEffect(1)] });
-    endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
+    endOfRound(c, idsDeTest, undefined, catalogueDesDurees);
     const log = resolvePlusExtension(c, pendingPlusExtensions(c)[0], false, catalogueDesDurees).journal;
     expect(c.activeEffects ?? []).toHaveLength(0);
     expect(log).toEqual([FIN(c, 'Arme aethyrique')]);
@@ -150,7 +149,7 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
   it('un Sort = (sort, lanceur) : deux lanceurs du même sort sur un porteur → deux offres, issues indépendantes', () => {
     const c = dummy();
     for (const casterId of ['mage-a', 'mage-b']) applyActiveEffect(c, sortDe(casterId, 'force'), [], catalogueDesDurees);
-    endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
+    endOfRound(c, idsDeTest, undefined, catalogueDesDurees);
     const offres = pendingPlusExtensions(c);
     expect(offres.map((o) => o.casterId)).toEqual(['mage-a', 'mage-b']);
     resolvePlusExtension(c, offres[1]!, false, catalogueDesDurees); // le Sort de mage-b expire
@@ -162,7 +161,7 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
     const c = dummy();
     applyActiveEffect(c, sortDe('mage-a', 'force'), [], catalogueDesDurees);
     applyActiveEffect(c, sortDe('mage-a', 'agilite'), [], catalogueDesDurees);
-    endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
+    endOfRound(c, idsDeTest, undefined, catalogueDesDurees);
     const offres = pendingPlusExtensions(c);
     expect(offres.map((o) => [o.casterId, o.effets.length])).toEqual([['mage-a', 2]]);
     resolvePlusExtension(c, offres[0]!, false, catalogueDesDurees);
@@ -171,10 +170,10 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
 
   it('RÉPÉTABLE : une prolongation réussie ré-offre à l’expiration SUIVANTE (pas de compteur dédié)', () => {
     const c = dummy({ activeEffects: [plusEffect(1)] });
-    endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees); // Round 1 : expire → gelé
+    endOfRound(c, idsDeTest, undefined, catalogueDesDurees); // Round 1 : expire → gelé
     resolvePlusExtension(c, pendingPlusExtensions(c)[0], true, catalogueDesDurees); // prolongé +1 Round
     expect(pendingPlusExtensions(c)).toHaveLength(0); // dégelé, actif de nouveau
-    endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees); // Round 2 : le Round prolongé s'écoule → re-propose
+    endOfRound(c, idsDeTest, undefined, catalogueDesDurees); // Round 2 : le Round prolongé s'écoule → re-propose
     expect(pendingPlusExtensions(c)).toHaveLength(1);
   });
 });

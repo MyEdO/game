@@ -94,14 +94,16 @@ import {
   etablissementsDeLAdhesion,
   etablissementsDesSiens,
   memeVille,
+  rivalDe,
 } from './factions';
 import { rangDeLaNature } from './contrebande';
 import {
+  aDesGens,
   croissanceDuLieu,
   etablissementsBatis,
+  compteDeLaMarque,
   marquesActives,
   niveauDeLEtablissement,
-  niveauEnVue,
   niveauPour,
   ravitaillementDuLieu,
   structuresVacantes,
@@ -548,7 +550,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
         return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
           && (!siens || siens.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
           && (cond.niveau === undefined || niveauPour(monde, l.id, s, cond.pour?.id) >= cond.niveau)
-          && (!cond.marque || marquesActives(s).some((m) => m.id === cond.marque?.id && (m.compte ?? 0) >= (cond.marque.min ?? 0))));
+          && (!cond.marque || compteDeLaMarque(marquesActives(s), cond.marque.id) >= (cond.marque.min ?? 1)));
       }).length >= cond.min;
     }
     case 'croissance': {
@@ -582,7 +584,10 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (!ctx.monde) return false;
       const ref = entrepriseGeree(ctx.monde, heros);
       const geree = ref && etablissementDe(ctx.monde.worldMap, ref);
-      return !!ref && geree !== undefined && (!cond.expansee || (niveauEnVue(ctx.monde, ref.lieu, geree) ?? 0) >= 2) && (!cond.sorte || geree.kind.id === cond.sorte.id);
+      const enFace = cond.rival && ref && rivalDe(ctx.monde, ref);
+      const rival = enFace && etablissementDe(ctx.monde.worldMap, enFace);
+      if (cond.rival && (!rival || (cond.rival === 'peuple' && (!geree?.niveau || !aDesGens(rival, ctx.monde.cat))))) return false;
+      return !!ref && geree !== undefined && (!cond.employes || aDesGens(geree, ctx.monde.cat)) && (!cond.expansee || (geree.niveau ?? 0) - (ctx.monde.entreprises[cleDuNoeud(ref)]?.dette?.niveauSuspendu ? 1 : 0) >= 2) && (!cond.sorte || geree.kind.id === cond.sorte.id);
     }
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
     case 'blocus': {

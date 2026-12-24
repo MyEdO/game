@@ -6,7 +6,7 @@ import { jetDe } from '../../engine/journal.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { testScenarios } from '../../scenes/test-scenarios/index';
-import { battleRng, seedBattleRng } from '../../noyau/battleRng';
+import { seedBattleRng } from '../../noyau/battleRng';
 import { fromBrass, toBrass } from '../../engine/money';
 import { distributeCredit, drainGroup, partyMoneyTotal, payFromGroup } from '../../noyau/bourseFlow';
 import { riverNavigation } from '../../data';
@@ -313,7 +313,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     jouerLOffre('reparerLeNavire');
     expect(avanceEtapeCascade(get, () => 25)).toBe(TEST);
     appliquerAuNavire(get, banc.setState, { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 4, ignoreTB: true, ignoreAP: true }] }, {
-      idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: 'Écueil',
+      idNeuf: get().forgerUnId, auteurId: null, label: 'Écueil',
     });
     expect(get().vessel?.wounds?.current).toBe(max - 4);
     expect(draineCascade(get, 10, (etape) => etape.kind === DEGATS ? 9 : 4)).toContain(DUREE);

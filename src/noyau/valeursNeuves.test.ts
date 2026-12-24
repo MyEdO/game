@@ -63,10 +63,6 @@ const CAT = catalogueDeTest({
     id: 'atout-de-l-atelier', type: 'qualities', label: 'Atout de l’atelier', polarite: 'atout', subType: 'arme',
     indice: { label: 'Indice' }, source,
   }],
-  'spells.json': [{
-    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
-    cn: 5, range: null, target: null, duration: null, desc: 'Sort de test.', source,
-  }],
   'etats.json': [{ id: 'etat-de-l-atelier', type: 'etats', label: 'État de l’atelier', marqueCouleur: '#775533', source }],
   'groups.json': [{ id: 'groupe-de-l-atelier', type: 'groups', label: 'Groupe de l’atelier' }],
   'factions.json': [{ id: 'faction-de-l-atelier', type: 'factions', label: 'Faction de l’atelier', source }],
@@ -155,6 +151,10 @@ const CAT = catalogueDeTest({
   }] as never,
   'cargoes.json': [{
     id: 'fret-de-l-atelier', type: 'cargoes', label: 'Fret de l’atelier', voie: 'mer', price: { dice: DE }, source,
+  }],
+  'spells.json': [{
+    id: 'sort-de-l-atelier', type: 'spells', label: 'Sort de l’atelier', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5,
+    range: null, target: null, duration: null, desc: 'Sort de test.', source,
   }],
   'maladies.json': [{
     id: 'maladie-de-l-atelier', type: 'maladies', label: 'Maladie de l’atelier', source,

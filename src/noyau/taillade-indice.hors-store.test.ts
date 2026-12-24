@@ -17,7 +17,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emitCombatEvent } from './combatEvents';
 import { createHero } from '../engine/character';
-import { battleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { itemFromTrappingById, recomputeLoadout, weaponFromItem } from '../engine/items';
 import type { Combatant, Weapon } from '../engine/types';
@@ -44,7 +43,7 @@ function porterUnCritique(attaquant: Combatant, victime: Combatant, weapon: Weap
   const get = banc.getState, set = banc.setState;
   emitCombatEvent('onCrit', {
     get, set, battle: get().battle!, self: attaquant, sink: () => {},
-    triggerCtx: { victim: victime, weapon, location: 'corps', woundsDealt: 3, attackType: weapon.type, rng: battleRng() },
+    triggerCtx: { victim: victime, weapon, location: 'corps', woundsDealt: 3, attackType: weapon.type },
   });
 }
 
@@ -53,7 +52,7 @@ function porterUneTouche(attaquant: Combatant, victime: Combatant, weapon: Weapo
   const get = banc.getState, set = banc.setState;
   emitCombatEvent('onHit', {
     get, set, battle: get().battle!, self: attaquant, sink: () => {},
-    triggerCtx: { victim: victime, weapon, location: 'corps', woundsDealt: 3, attackType: weapon.type, rng: battleRng() },
+    triggerCtx: { victim: victime, weapon, location: 'corps', woundsDealt: 3, attackType: weapon.type },
   });
 }
 
@@ -274,7 +273,7 @@ describe('Déstabilisante — le choix à coût LITTÉRAL reste offert et libell
     const arme = weaponFromItem(itemFromTrappingById('serpe-de-guerre', idsDeTest)!); // Défensive, Taille, Déstabilisante
     emitCombatEvent('onHit', {
       get: banc.getState, set: banc.setState, battle: banc.getState().battle!, self: H, sink: () => {},
-      triggerCtx: { victim: E, weapon: arme, location: 'corps', woundsDealt: 3, attackType: arme.type, rng: battleRng() },
+      triggerCtx: { victim: E, weapon: arme, location: 'corps', woundsDealt: 3, attackType: arme.type },
     });
     const pc = banc.getState().pendingCascade!;
     expect(pc.participants[pc.cursor].kind).toBe('choixDeclenche');

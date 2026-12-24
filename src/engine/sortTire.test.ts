@@ -3,12 +3,13 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { opsAuxFaces } from './opsAuxDes.testkit';
+import { opsAuxDes, opsAuxFaces } from './opsAuxDes.testkit';
 import { garanti } from '../lib/garanti';
 import { sortsAuNi } from './lecture';
-import { appliquerLesOps, applyOps } from './ops';
+import { applyOps } from './ops';
 import { demandesDeDes } from './faitsDOp';
 import { DOMAINE_A, DOMAINE_B, SORT_A, SORT_COMMUN } from './ventsDeTest.testkit';
+import { desDuTest } from './dice.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const sort = (id: string, cn: number, autre: object = {}) => ({ ...SORT_A, id, label: id, cn, ...autre }) as never;
@@ -56,7 +57,7 @@ describe('le Sort d’un parchemin trouvé', () => {
     const niveau: [string, number] = ['#0.niveau', 100];
     expect([demandes({}), demandes({ '#0.famille': 10 }), demandes({ '#0.famille': 10, '#0.niveau': 20 })])
       .toEqual([[famille], [famille, niveau], [famille, niveau, ['#0.sort', 2]]]);
-    appliquerLesOps(c, [op], contexte({ '#0.famille': 10, '#0.niveau': 20, '#0.sort': 2 }));
+    applyOps(c, [op], contexte({ '#0.famille': 10, '#0.niveau': 20, '#0.sort': 2 }));
     expect(c.items?.map((i) => i.spec)).toEqual([sortsAuNi(A, 5, CAT)[1].id]);
   });
 });
@@ -72,10 +73,10 @@ describe('l’objet que donne une rangée est celui que la suite de ses ops qual
   it('la Malédiction tirée à +40 frappe l’objet neuf, pas celui que le héros portait', () => {
     const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
     let n = 0;
-    const ctx = { idNeuf: () => `it-${(n += 1)}`, rng: { int: () => 1, next: () => 0 } as never, auteurId: null, resolveTrapping: undefined, catalogue: CHAINE } as never;
+    const ctx = { idNeuf: () => `it-${(n += 1)}`, auteurId: null, resolveTrapping: undefined, catalogue: CHAINE } as never;
     const donner = { op: 'giveTrapping', objet: { id: 'baton-de-test' } };
     applyOps(c, [donner] as never, ctx);
-    applyOps(c, [donner, { op: 'rollTable', table: { id: 'marques' }, mod: 40 }] as never, ctx);
+    opsAuxDes(c, [donner, { op: 'rollTable', table: { id: 'marques' }, mod: 40 }] as never, ctx, desDuTest);
     expect(c.items!.map((i) => i.qualities.map((q) => q.id))).toEqual([[], ['marque']]);
   });
 });

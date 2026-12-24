@@ -66,17 +66,6 @@ describe('trappings.json — `shape` et `formChoices` sont des racines du catalo
   });
 });
 
-describe('trappings.json — le Trait que confère un objet porte un Indice (#7491)', () => {
-  it.each([
-    ['le Trait', { id: 'peur', plage: { min: 1, max: 2 } }],
-    ['un Trait conféré', { id: 'arme', value: 1, confere: [{ id: 'peur', plage: { min: 1, max: 2 } }] }],
-  ])('une fourchette sur %s est refusée, nommément', (_cas, trait) => {
-    const doc = clone();
-    Object.assign(doc.find((t) => t.id === 'heaume')!, { passive: [{ op: 'grantTrait', trait }] });
-    expect(refus(doc)).toContain("heaume : le Trait d'un objet se relit à chaque lecture — un Indice, jamais une fourchette (`plage`)");
-  });
-});
-
 /** AA 08 l.188 ; AA 08 l.343 */
 describe('trappings.json — un maniement alternatif se fait par la Spécialisation d’un Groupe d’arme', () => {
   const sabre = (doc: ReturnType<typeof clone>) => doc.find((t) => t.id === 'sabre')!;

@@ -1,8 +1,10 @@
 /** Tracé en cases du plan de la scène. Seuls le repère du bâti et les sommets des pans sont en mètres. */
+import { z } from 'zod';
 import earcut from 'earcut';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
-import { champsDesValeursDeMaison, courbeDeNiveauSchema, empriseSchema, refusDesCourbes } from '../../../data/schemas/grammaire/bati';
+import { champsDesValeursDeMaison, empriseSchema } from '../../../data/schemas/grammaire/bati';
+import { champsDuTerrain, refusDesCourbes, type ListeDuTerrain } from '../../../data/schemas/grammaire/terrain';
 import {
   aireCommune,
   aireOrientee,
@@ -31,11 +33,11 @@ type Sommet = PointTrace & { t: number };
 type Repere = NonNullable<Emprise['repere']>;
 const EPS = 1e-8;
 
-/** Valide les courbes de niveau `valeur` d'une ville, toutes ensemble. */
-export function verifierCourbesDeNiveau(valeur: unknown) {
-  const courbes = courbeDeNiveauSchema.array().parse(valeur), refus = refusDesCourbes(courbes);
-  const double = courbes.find((c, i) => courbes.findIndex((d) => d.id === c.id) < i);
-  if (double) throw new Error('Identifiant de courbe en double : ' + double.id);
+/** Valide ce qu'on trace du terrain d'une ville, chaque genre toute la ville ensemble. */
+export function verifierLesTraces(traces: Record<ListeDuTerrain, unknown>, cat: Catalogue) {
+  const lus = parserSousCatalogue(z.strictObject(champsDuTerrain), traces, cat);
+  if (!lus.success) throw lus.error;
+  const refus = refusDesCourbes(lus.data.courbesDeNiveau ?? []);
   if (refus) throw new Error(refus);
 }
 
