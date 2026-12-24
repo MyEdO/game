@@ -11,7 +11,6 @@ const LECTURES = {
   magieMineureSimple: ['incantation', (r) => r.magieMineureSimple],
   composant: ['incantation', (r) => r.composant],
   malepierreEpuisable: ['incantation', (r) => r.malepierreEpuisable],
-  armureDuChaosExempte: ['incantation', (r) => r.armureDuChaosExempte],
   drApresContreSort: ['incantation', (r) => r.drApresContreSort],
   niDuGrimoire: ['incantation', (r) => r.niDuGrimoire],
   grimoireSurincante: ['incantation', (r) => r.grimoireSurincante],

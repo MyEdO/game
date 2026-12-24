@@ -213,11 +213,11 @@ describe('Dissipation, Influences, composants (LDB 46 l.89, l.113, l.156 ; VDM 0
   });
 
   it('chaque réglage d’incantation se lit sous les trois livres', () => {
-    const reglages = (cat: typeof LDB) => (['puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'malepierreEpuisable', 'armureDuChaosExempte', 'drApresContreSort', 'grimoireSurincante', 'reserve'] as const).map((c) => politiqueDIncantation(c, cat));
+    const reglages = (cat: typeof LDB) => (['puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'malepierreEpuisable', 'drApresContreSort', 'grimoireSurincante', 'reserve'] as const).map((c) => politiqueDIncantation(c, cat));
     expect(sous(reglages)).toEqual([
-      ['lance', true, false, false, false, 'net', true, 'parSort'],
-      ['lanceEtDizaines', false, false, true, true, 'net', true, 'parVentAuNi'],
-      ['lanceEtDizaines', false, true, true, true, 'incantation', false, 'parVentAuDr'],
+      ['lance', true, false, false, 'net', true, 'parSort'],
+      ['lanceEtDizaines', false, false, true, 'net', true, 'parVentAuNi'],
+      ['lanceEtDizaines', false, true, true, 'incantation', false, 'parVentAuDr'],
     ]);
   });
 });

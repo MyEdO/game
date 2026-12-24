@@ -701,7 +701,6 @@
       "partDuNi": 1
     },
     "malepierreEpuisable": false,
-    "armureDuChaosExempte": false,
     "drApresContreSort": "net",
     "niDuGrimoire": [
       {
@@ -760,7 +759,6 @@
         "puissanceTotale": "lanceEtDizaines",
         "forceIneluctableExigeLeNi": false,
         "malepierreEpuisable": true,
-        "armureDuChaosExempte": true,
         "influenceCorruptrice": "testRate"
       },
       {
@@ -794,7 +792,6 @@
           "partDuNi": 0.5
         },
         "malepierreEpuisable": true,
-        "armureDuChaosExempte": true,
         "drApresContreSort": "incantation",
         "niDuGrimoire": [],
         "grimoireSurincante": false,

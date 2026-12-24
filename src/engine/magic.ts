@@ -16,6 +16,7 @@
  * et les Dégâts (`degatsDuProjectile`) sont réduits
  * normalement par le Bonus d'Endurance et les PA (p.238).
  */
+import { groupesDe, groupMatch, GROUPE_DES_MUTANTS } from './groups';
 import { blessuresInfligeesPar, reductionDesDegats } from './mitigation';
 import { d100, type RNG } from './dice';
 import {
@@ -426,9 +427,13 @@ export function castingCharKey(c: Combatant, test: TestDIncantation, cat: Catalo
   return duTrait ?? effectiveSkillCharKey(c, { skill: test.skill }, undefined, cat);
 }
 
-/** Ce que jette le Test d'incantation `test` de `c` : sa Compétence sur sa Caractéristique d'incantation. ADE II 2 l.771 */
-export const sujetDIncantation = (c: Combatant, test: TestDIncantation, cat: Catalogue = catalogueDuProcessus()): SujetDuJet =>
-  ({ skill: test.skill, characteristic: castingCharKey(c, test, cat) });
+/** Le contexte et le Domaine d'un lancement (`testDuLancement`), que lisent les modificateurs de son Test. HEPG 16 l.42 */
+type PorteeDuLancement = Pick<JetDeTest, 'contexte' | 'domaine'>;
+
+/** Ce que jette le Test d'incantation `test` de `c` : sa Compétence sur sa Caractéristique d'incantation, sous sa portée.
+ *  ADE II 2 l.771 */
+export const sujetDIncantation = (c: Combatant, test: TestDIncantation & PorteeDuLancement, cat: Catalogue = catalogueDuProcessus()): SujetDuJet & PorteeDuLancement =>
+  ({ skill: test.skill, characteristic: castingCharKey(c, test, cat), contexte: test.contexte, domaine: test.domaine });
 
 /**
  * NIVEAU DE COMPÉTENCE d'incantation — SOURCE UNIQUE de la valeur NUE, au sens de
@@ -445,13 +450,14 @@ export function castingBaseValue(c: Combatant, test: TestDIncantation, cat: Cata
 
 /** La valeur du Test de magie `test` de `c` : celle de tout Test de sa Compétence (`testValue`), et les contrecoups qui ne
  *  visent que le lancement (`castPenaltyMod`). LDB 14 l.95 ; LDB 16 l.13 ; LDB 18 l.202 ; LDB 40 l.58 */
-function valeurDuTestDeMagie(c: Combatant, test: TestDIncantation & { skill: { id: CompetenceDeMagie }; sort?: string }, cat: Catalogue): number {
+function valeurDuTestDeMagie(c: Combatant, test: TestDIncantation & PorteeDuLancement & { skill: { id: CompetenceDeMagie }; sort?: string }, cat: Catalogue): number {
   return testValue(c, sujetDIncantation(c, test, cat), undefined, cat) + castPenaltyMod(c, test.skill.id, test.sort, cat);
 }
 
-/** Valeur TESTÉE d'une incantation (Prière, Langue (Magick)) : celle du Test de magie et, EN COMBAT, l'Avantage.
+/** Valeur TESTÉE d'une incantation (Prière, Langue (Magick)) : celle du Test de magie, sous le contexte et le
+ *  Domaine du lancement (`testDuLancement`), et, EN COMBAT, l'Avantage.
  *  LDB 46 l.125 */
-export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'caracDuLanceur' | 'sort'>, cat: Catalogue = catalogueDuProcessus()): number {
+export function castingValue(c: Combatant, test: Pick<CastInfo, 'skill' | 'caracDuLanceur' | 'sort'> & PorteeDuLancement, cat: Catalogue = catalogueDuProcessus()): number {
   return valeurDuTestDeMagie(c, test, cat) + (advantageModLine(c, cat)?.value ?? 0);
 }
 
@@ -466,7 +472,14 @@ export function castPenaltyLine(c: Combatant, skill: CompetenceDeMagie, sort?: s
   return value ? { label: t('op.nature.contrecoup'), value, famille: 'jet' } : null;
 }
 
-/** LDB 46 l.150-152 ; CRB 070 l.143 ; VDM 02 l.5 ; VDM 02 l.169 ; #1463 ; #6986 */
+/** Un lanceur de sorts à la Magie du Chaos, ou du Groupe Chaos autrement que par une mutation. VDM 02 l.169 ; WBM 13 l.5 ; WBM 14 l.5 */
+function sorcierDuChaos(c: Combatant, cat: Catalogue): boolean {
+  const talents = casterTalents(c, cat);
+  return talents.some((t) => t.kind === 'chaos')
+    || ((talents.length > 0 || traitCapability(c.traits, 'spellcaster', cat)) && groupMatch('chaos', groupesDe(c, cat).filter((g) => g !== GROUPE_DES_MUTANTS), cat));
+}
+
+/** LDB 46 l.150-152 ; CRB 070 l.143 ; VDM 02 l.5 ; VDM 02 l.169 ; WBM 14 l.5 ; #1463 ; #6986 */
 export function armourCastDRPenalty(
   c: Combatant,
   items: readonly GabaritDObjet[] = c.items ?? [],
@@ -476,7 +489,7 @@ export function armourCastDRPenalty(
   const ignorees = new Set<MatiereDArmure>([
     ...(domId === 'metal' ? ['metal' as const] : []),
     ...(domId === 'bete' ? ['leather' as const] : []),
-    ...(politiqueDIncantation('armureDuChaosExempte', cat) && casterTalents(c, cat).some((t) => t.kind === 'chaos') ? ['chaos' as const] : []),
+    ...(sorcierDuChaos(c, cat) ? ['chaos' as const] : []),
   ]);
   const exemptee = (m: MatiereDArmure | undefined): boolean => m !== undefined && ignorees.has(m);
   const pieces = wornArmourPoints(items, (i, loc) => paParMatiereA(i, loc, cat).reduce((n, p) => n + (exemptee(p.matiere) ? 0 : p.pa), 0), cat);
@@ -1105,8 +1118,9 @@ export function castTestTarget(
 ): Cible | null {
   const info = castInfo(spell);
   if (info.sansTest || !knowsCastingSkill(caster, info.skill, cat)) return null;
-  const dr = sommeDesModificateursDR(drDesEffets(caster, testDuLancement(caster, spell, cat), cat));
-  return sources.reduce(avecSource, cibleDuTest(castingValue(caster, info, cat), difficulty, extraMod, getTestPolicy(cat), dr));
+  const lancement = testDuLancement(caster, spell, cat);
+  const dr = sommeDesModificateursDR(drDesEffets(caster, lancement, cat));
+  return sources.reduce(avecSource, cibleDuTest(castingValue(caster, { ...info, ...lancement }, cat), difficulty, extraMod, getTestPolicy(cat), dr));
 }
 
 /**

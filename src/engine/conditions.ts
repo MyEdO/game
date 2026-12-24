@@ -70,7 +70,14 @@ import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees
 import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { trouveDans } from './milieux';
-import { annulateurDeSequelles, causeDure, passifsAvecLesTraits, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
+import {
+  annulateurDeSequelles,
+  causeDure,
+  passifsAvecLesTraits,
+  passiveMods,
+  passiveGlobalTestParts,
+  settleHealedCriticals,
+} from './trauma';
 import { effetsAgissants, memeSource } from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
@@ -1244,27 +1251,27 @@ function dansSonTerrain(op: PassiveMod['op'], milieux: () => readonly string[], 
 /** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
  *  porté, Trait, mutation, séquelle, maladie, passif projeté par un autre porteur) donnent au Test `ctx` fait parmi les
  *  `milieux`, un par passif, au nom de ce qui l'octroie, dans son terrain s'il en a un (`dansSonTerrain`). Ils cumulent, sauf
- *  les auras de Trait, dont seule la pire compte. CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ; CRB 115 l.11, l.96, l.292 */
+ *  les auras de Trait (`lignesDAura`). CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ; CRB 115 l.11, l.96, l.292 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () => readonly string[] = () => []): LigneDeDR[] {
   const passifs = [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? []).filter((m) => !estAuraDeTrait(m))].flatMap((m) => {
     if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat) || !dansSonTerrain(m.op, milieux, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
   });
-  const aura = poolWinner(candidatsDAura(c, 'dr', ctx, cat));
-  return aura?.amount ? [...passifs, { label: srcLabel(aura.src, aura.nature, cat), dr: aura.amount, famille: 'jet', ref: aura.src }] : passifs;
+  return [...passifs, ...lignesDAura(c, 'dr', ctx, cat).map(({ value, ...ligne }) => ({ ...ligne, dr: value }))];
 }
 
 /** Le passif projeté `m` vient-il d'une aura de Trait, qui ne se cumule pas ? LDB 85 l.262 ; CRB 115 l.96 */
 const estAuraDeTrait = (m: PassiveMod): boolean => m.src?.category === 'traits';
 
-/** Les pénalités de Test que projettent sur `c` les auras subies (`passifsProjetes`) au Test `ctx` : toutes en pourcentage,
- *  celles des Traits en DR (`estAuraDeTrait`).
+/** Les modificateurs que projettent sur `c` les auras subies (`passifsProjetes`) au Test `ctx`, toutes en pourcentage, celles
+ *  des Traits en DR (`estAuraDeTrait`) : la pire pénalité et le meilleur bonus (`retenirParPool`).
  *  LDB 85 l.262 ; CRB 115 l.96 */
-function candidatsDAura(c: Combatant, unite: 'dr' | undefined, ctx: EtatTestCtx, cat: Catalogue): PoolCandidate[] {
-  return (c.passifsProjetes ?? []).flatMap((m) =>
+function lignesDAura(c: Combatant, unite: 'dr' | undefined, ctx: EtatTestCtx, cat: Catalogue): Extract<ModLine, { value: number }>[] {
+  return retenirParPool((c.passifsProjetes ?? []).flatMap((m) =>
     (m.op.op === 'testMod' && m.op.unite === unite && m.op.characteristic == null && (!unite || estAuraDeTrait(m)) && etatScopeApplies(m.op, ctx, cat)
-      ? [{ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src }] : []));
+      ? [{ label: srcLabel(m.src, t('cond.natureAura'), cat), value: m.op.amount, famille: 'jet' as const, ref: m.src, pool: 'aura' }] : [])))
+    .map(({ pool: _pool, ...ligne }) => ligne);
 }
 
 /** Les crans de Difficulté que les passifs de `c` (`testMod { unite: 'cran' }`, négatif = plus dur) ajoutent au Test `ctx`
@@ -1316,11 +1323,11 @@ function passiveGlobalTestLines(c: Combatant, ctx: EtatTestCtx, cat: Catalogue):
 }
 
 /**
- * Pénalité aux Tests de COMBAT (LDB 16), DÉCOMPOSÉE en lignes nommées — SOURCE UNIQUE du calcul ET
+ * Pénalité des États et des effets aux Tests (LDB 16), DÉCOMPOSÉE en lignes nommées — SOURCE UNIQUE du calcul ET
  * de son affichage. Trois familles, jamais fondues sous un même intitulé :
  *  1. le POOL des États (LDB 16 l.13) — États et états psychologiques : UNE ligne, celle du gagnant,
  *     au nom de SON entité (« −30 Brisé ») avec son renvoi Codex ;
- *  2. le POOL des auras de trait (LDB 85 l.262, « une seule fois ») : UNE ligne, la pire ;
+ *  2. le POOL des auras de trait (LDB 85 l.262, « une seule fois ») : la pire pénalité et le meilleur bonus ;
  *  3. les effets ACTIFS à `testMod` global (`effectGlobalTestLines`) ;
  *  4. les `testMod` globaux de symptôme (Crampes abdominales, MSRC 16 l.152) : une ligne PAR symptôme.
  * Les familles se SOMMENT entre elles (LDB 14 l.95).
@@ -1328,10 +1335,9 @@ function passiveGlobalTestLines(c: Combatant, ctx: EtatTestCtx, cat: Catalogue):
 export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   // Auras de combat (`passifsProjetes`, `aurasDuCombat`) : un trait ou un effet, pas un État — hors du gate
   // `ignoreStatePenalties` (LDB 42) et dans leur PROPRE pool (LDB 85 l.262).
-  const out: ModLine[] = [];
-  for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, poolWinner(candidatsDAura(c, undefined, ctx, cat))]) {
-    if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
-  }
+  const best = gagnantsDesEtats(c, ctx, cat).pourcent;
+  const out: ModLine[] = best?.amount ? [{ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src }] : [];
+  out.push(...lignesDAura(c, undefined, ctx, cat));
   out.push(...effectGlobalTestLines(c, ctx, cat));
   out.push(...passiveGlobalTestLines(c, ctx, cat));
   return out;
@@ -1425,23 +1431,10 @@ export function activeCharTestDRParts(c: Combatant, ck: import('./types').CharKe
 export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): number {
   return activeCharTestModParts(c, ck, ctx).reduce((s, p) => s + p.value, 0);
 }
-/**
- * Pénalité d'États aux Tests HORS COMBAT (LDB 16), DÉCOMPOSÉE en lignes nommées — JUMELLE exacte de
- * `combatTestPenaltyParts` pour les Tests « dans le monde », mêmes familles hors auras (pool des États
- * LDB 16 l.13, effets ACTIFS à `testMod` global, `testMod` globaux de symptôme) et même provenance de LIBELLÉ : le
- * `src` que le collecteur `passiveMods` porte sur chaque `PassiveMod` (donnée `etats.json` →
- * `refLabel`), JAMAIS un branchement par nom d'entité. SOURCE UNIQUE du calcul ET de son affichage :
- * `testStatePenalty` en est seulement la somme.
- * Magnitudes/portées en DONNÉES (`etats.json` passive `testMod` : `movementOnly`/`sense`/`diseases`/
- * `exceptSkills`), portées lues contre le CONTEXTE du Test (`etatScopeApplies`).
- */
+/** `combatTestPenaltyParts` au Test de Compétence `skill` : le même calcul, dans le monde comme au combat. LDB 16 l.13 ;
+ *  LDB 85 l.262 */
 export function testStatePenaltyParts(c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  const out: ModLine[] = [];
-  const best = gagnantsDesEtats(c, { ...ctx, skill }, cat).pourcent;
-  if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
-  out.push(...effectGlobalTestLines(c, ctx, cat));
-  out.push(...passiveGlobalTestLines(c, { ...ctx, skill }, cat));
-  return out;
+  return combatTestPenaltyParts(c, { ...ctx, skill }, cat);
 }
 
 /** Σ de `testStatePenaltyParts` — la VALEUR que roule `testValue` (l'affichage et le jet ne peuvent
