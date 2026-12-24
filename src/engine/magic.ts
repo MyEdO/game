@@ -299,7 +299,7 @@ function penaltyMatches(p: { skill: string }, skill: CompetenceDeMagie): boolean
 }
 
 /** `castPenalty` PASSIF (interdiction PERMANENTE, MDG 07 l.250 : « ne peut jamais utiliser les
- *  Compétences Langue (Magick) et Focalisation ») porté par le `passive: OpPassive[]` d'un Trait/mutation ou les `ops` d'une séquelle —
+ *  Compétences Langue (Magick) et Focalisation ») porté par le `passive: OpPassive[]` d'un Trait, d'une mutation ou de l'effet actif d'un Sort (LDB 46 l.160), ou par les `ops` d'une séquelle —
  *  MÊME vocabulaire `{op:'castPenalty', skill, blocked}` que le contrecoup temporisé (`applyOps`), sans
  *  `rounds`/`minutes`/`hours`/`days` → jamais purgé (dure tant que son porteur l'est). L'exception « sauf
  *  pour dissiper » (l.250) est satisfaite STRUCTURELLEMENT : la Dissipation (`dissiperLeSort`,
@@ -313,12 +313,13 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
     }),
     ...(c.mutations ?? []).map((m) => ({ label: m.label, ops: m.passive ?? [] })),
     ...(c.traumas ?? []).map((s) => ({ label: s.label, ops: s.ops ?? [] })), // LDB 18 l.259 ; LDB 46 l.117
+    ...effetsAgissants(c).map((e) => ({ label: e.label, ops: e.passive ?? [] })),
   ];
   const out: CastPenalty[] = [];
   for (const { label, ops } of sources) {
     for (const op of ops) {
       if (op.op !== 'castPenalty') continue;
-      out.push({ label, skill: op.skill?.id ?? ALL_MAGIC, ...(op.mod != null ? { mod: op.mod } : {}), ...(op.blocked ? { blocked: true } : {}), ...(op.maxZeroDR ? { maxZeroDR: true } : {}) });
+      out.push({ label, skill: op.skill?.id ?? ALL_MAGIC, ...(op.mod != null ? { mod: op.mod } : {}), ...(op.blocked ? { blocked: true } : {}), ...(op.maxZeroDR ? { maxZeroDR: true } : {}), ...(op.sort ? { sort: op.sort } : {}) });
     }
   }
   return out;

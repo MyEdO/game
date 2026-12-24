@@ -36,6 +36,7 @@ import {
   exceptionDeLEtat,
   retirerLEtat,
   retirerLesPions,
+  pionsQuiBlessent,
   isConditionLocked,
   type EtatTestCtx,
   sourceDeLEtat,
@@ -65,6 +66,7 @@ import {
   leverLesPertesLocalisees,
   suspendSymptom,
 } from './disease';
+import { dissipateSpell, isFromSpell } from './dispel';
 import { attackHasKeyword, blessuresInfligeesPar, incomingDamageNullified } from './mitigation';
 import { isStructure } from './structures';
 import { postesDeLaFamille } from './coque';
@@ -1302,7 +1304,7 @@ function dureePortee(o: OpDuree & { op: string }, ctx: OpsCtx, sujets: SujetsDeF
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
  *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`), passifs (`passive`) ou Flow à jouer pour s'en remettre (`rachat`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
  *  de Durée incluse. L'effet garde de ce contexte ce que le re-jeu relaie : l'origine du coup et le DR d'Incantation. VDM 10 l.518 */
-function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'rachat' | 'effectId' | 'passive'>, ctx: OpsCtx, duration?: Duration): void {
+function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'surDissipation' | 'effects' | 'rachat' | 'effectId' | 'passive'>, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
   target.activeEffects.push({
     label: nomDeSource(ctx), bonus: 0,
@@ -1467,7 +1469,7 @@ const dansLaForme = (c: Combatant, tag: string): boolean => !!effetActif(c, tag)
 
 /** Le contexte où se juge une op de retrait : DR et source de l'application ; `avantLeJet` juge l'op avant le
  *  Test qui l'échelonne, un compte qui croît avec le DR restant alors possible. */
-export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption' | 'source' | 'affliction' | 'sourceSpellId' | 'divinite' | 'sortDuContrecoup' | 'catalogue'> & { avantLeJet?: boolean };
+export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption' | 'source' | 'affliction' | 'sourceSpell' | 'sourceSpellId' | 'divinite' | 'sortDuContrecoup' | 'catalogue'> & { avantLeJet?: boolean };
 
 /** Les afflictions de `c` auxquelles `o` met fin : l'instance du contexte (`instance`, par son identité de
  *  ciblage), celles du type qu'une action de la source a causées (`sourceId` et `cause`), ou celles du type ; une
@@ -1656,11 +1658,15 @@ function vientDeLObjet(id: string, cat: Catalogue): (e: Parameters<typeof effect
   return (e) => memeSource(effectRef(e), origine) && (!fiche?.preparations || empoisonne(e.source?.preparation));
 }
 
+/** Le lanceur dont l'op `leverLEffetDurable` lève le Sort `id` : celui du même Sort qui la joue, ou quiconque. LDB 46 l.119 */
+const lanceurLeve = (id: string, { sourceSpell }: Pick<OpsCtx, 'sourceSpell'>): string | undefined =>
+  (sourceSpell?.spellId === id ? sourceSpell.casterId : undefined);
+
 /** Les effets actifs que lève l'op `o` : l'effet durable qu'elle nomme, ou tout effet que son objet d'origine
  *  (`vientDeLObjet`) ou son Sort a posé sur le porteur ; l'enduit d'une arme (`enchantRef`) vise qui elle touche et reste. CRB 047 l.89 ; ZI 13 l.519 */
-function effetVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, cat: Catalogue): (e: ActiveEffect) => boolean {
+function effetVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, ctx: Pick<OpsCtx, 'sourceSpell'>, cat: Catalogue): (e: ActiveEffect) => boolean {
   if (o.effet) return (e) => e.effectId === o.effet;
-  if (o.sort) return (e) => e.sourceSpellId === o.sort.id;
+  if (o.sort) return (e) => isFromSpell(e, o.sort.id, lanceurLeve(o.sort.id, ctx));
   const deLui = vientDeLObjet(o.origine.id, cat);
   return (e) => !e.enchantRef && deLui(e);
 }
@@ -1670,9 +1676,10 @@ function contrecoupVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, cat: C
   return o.effet || o.sort ? () => false : vientDeLObjet(o.origine.id, cat);
 }
 
-/** Les pions d'État que lève l'op `o` sur `c` : ceux que son objet d'origine a posés, hors les États `sauf` et l'État qu'un
+/** Les pions d'État que lève l'op `o` sur `c` : ceux que son objet d'origine ou son Sort a posés, hors les États `sauf` et l'État qu'un
  *  verrou tient. CRB 040 l.5-7 ; CRB 042 l.95 */
-function pionVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, c: Combatant, cat: Catalogue): Parameters<typeof retirerLesPions>[1] {
+function pionVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, c: Combatant, ctx: Pick<OpsCtx, 'sourceSpell'>, cat: Catalogue): Parameters<typeof retirerLesPions>[1] {
+  if (o.sort) return (p, inst) => isFromSpell(p, o.sort.id, lanceurLeve(o.sort.id, ctx)) && !isConditionLocked(inst, c, cat);
   if (!o.origine) return () => false;
   const deLui = vientDeLObjet(o.origine.id, cat);
   return (p, inst) => deLui(p) && !o.sauf?.some((e) => e.id === inst.id) && !isConditionLocked(inst, c, cat);
@@ -1751,7 +1758,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'preventInfection':
       return c.plaieOuverte || plaieAPanser(c) ? null : { op: 'preventInfection' };
     case 'leverLEffetDurable':
-      if ((c.activeEffects ?? []).some(effetVise(o, cat)) || (c.castPenalties ?? []).some(contrecoupVise(o, cat)) || c.conditions.some((inst) => inst.pionsLies?.some((p) => pionVise(o, c, cat)(p, inst)))) return null;
+      if ((c.activeEffects ?? []).some(effetVise(o, ctx, cat)) || (c.castPenalties ?? []).some(contrecoupVise(o, cat)) || c.conditions.some((inst) => inst.pionsLies?.some((p) => pionVise(o, c, ctx, cat)(p, inst)))) return null;
       return o.effet ? { op: 'leverLEffetDurable', effet: o.effet } : o.sort ? { op: 'leverLEffetDurable', sort: o.sort.id } : { op: 'leverLEffetDurable', origine: o.origine.id };
     case 'augmentWeapon': {
       const arme = armeAEnchanter(c, o, ctx.source, cat);
@@ -1843,12 +1850,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   /** Ce que la cible subit lui vient de magie : du coup, du contexte (`vientDeMagie`), ou de la suite d'un mal magique.
    *  VDM 13 l.514, l.518 */
   const subiDeMagie = (): boolean => !!ctx.magique || vientDeMagie(target, ctx, cat) || suiteDUnMalMagique(target, ctx.source, cat);
+  /** Les Blessures de cette source, ou de l'État qu'elle pose, sont-elles d'une attaque magique ? LDB 85 l.134 */
+  const blesseParMagie = (): boolean =>
+    !!ctx.magique || ctx.sourceSpellId != null || ctx.source?.kind === 'sort' || ctx.source?.kind === 'priere' || vientDeMagie(target, ctx, cat);
   /** Les Blessures de cette source sont-elles nullifiées sur la cible (`incomingDamageNullified`) ? Le coût de son propre
    *  Trait ne l'est jamais. LDB 85 l.134, l.199 ; LDB 42 l.78 */
   const blessuresNullifiees = (): boolean => {
     if (ctx.source?.kind === 'trait' && (!ctx.caster || ctx.caster.id === target.id)) return false;
-    const magique = !!ctx.magique || ctx.sourceSpellId != null || ctx.source?.kind === 'sort' || ctx.source?.kind === 'priere' || vientDeMagie(target, ctx, cat);
-    return incomingDamageNullified(target, ctx.caster, magique, cat);
+    if (ctx.source?.kind === 'etat') return incomingDamageNullified(target, undefined, pionsQuiBlessent(target, ctx.source.id, cat) > 0, cat);
+    return incomingDamageNullified(target, ctx.caster, blesseParMagie(), cat);
   };
   /** Une maladie ou un symptôme sans prise sur la cible (`etatsDeSourceMagique`). VDM 13 l.518 */
   const malSansPrise = (): boolean => traitCapability(target.traits, 'etatsDeSourceMagique', cat) && !subiDeMagie();
@@ -2048,7 +2058,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const clockMin = minutesDHorloge(heures != null ? { durationHours: heures } : o, sujets, ctx);
         const rounds = clockMin == null && o.durationRounds != null ? formuleDuCtx(o.durationRounds, sujets, ctx) : undefined;
         const poseDeLOp: PoseDEtat = {
-          ...(reserve && { magique: true as const }), ...(epargne && subiDeMagie() && domaineDeLaSource(sourceDuCtx(ctx), cat) !== epargne.domaine.id && { blesse: true as const }), pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId,
+          ...((reserve || blesseParMagie()) && { magique: true as const }), ...(ctx.sourceSpell && { spell: ctx.sourceSpell }), ...(epargne && subiDeMagie() && domaineDeLaSource(sourceDuCtx(ctx), cat) !== epargne.domaine.id && { blesse: true as const }), pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId,
           escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulte: o.difficulte,
           // LDB 62 l.258 ; CRB 086 l.238
           armeQuiEntrave: ctx.weapon && escape != null && ['qualite', 'objet'].includes(sourceDuCtx(ctx)?.kind ?? '') ? ctx.weapon.uid : undefined,
@@ -2280,6 +2290,19 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'castPenalty': {
+        const { rounds: _rounds, minutes: _minutes, hours: _hours, days: _days, weeks: _weeks, ...charge } = o;
+        const now = ctx.now ?? 0;
+        const duree: Duration | undefined = o.rounds != null ? { scale: 'rounds', left: formuleDuCtx(o.rounds, sujets, ctx) }
+          : o.minutes != null ? { scale: 'clock', until: now + formuleDuCtx(o.minutes, sujets, ctx) }
+          : o.hours != null ? { scale: 'clock', until: now + formuleDuCtx(o.hours, sujets, ctx) * 60 }
+          : o.days != null || o.weeks != null ? { scale: 'clock', until: now + (formuleDuCtx(o.days ?? 0, sujets, ctx) + formuleDuCtx(o.weeks ?? 0, sujets, ctx) * joursParSemaine(cat)) * MINUTES_PER_DAY }
+          : o.pourLaProchaineAventure ? { scale: 'adventure' } : undefined;
+        // LDB 46 l.160
+        if (ctx.sourceSpellId) {
+          poserUnPorteur(target, { passive: [charge] }, ctx, duree);
+          appliquer(charge, duree ?? durationFromCtx(ctx));
+          break;
+        }
         const cp: NonNullable<Combatant['castPenalties']>[number] = {
           label: nomDeSource(ctx, 'contrecoup'),
           skill: o.skill?.id ?? ALL_MAGIC,
@@ -2290,15 +2313,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.sort ? { sort: o.sort } : {}),
           ...(o.pourLaProchaineAventure ? { aventure: true as const } : {}),
         };
-        if (o.rounds != null) cp.roundsLeft = formuleDuCtx(o.rounds, sujets, ctx);
-        else if (o.minutes != null) cp.untilTime = (ctx.now ?? 0) + formuleDuCtx(o.minutes, sujets, ctx);
-        else if (o.hours != null) cp.untilTime = (ctx.now ?? 0) + formuleDuCtx(o.hours, sujets, ctx) * 60;
-        else if (o.days != null || o.weeks != null) {
-          cp.untilTime = (ctx.now ?? 0) + (formuleDuCtx(o.days ?? 0, sujets, ctx) + formuleDuCtx(o.weeks ?? 0, sujets, ctx) * joursParSemaine(cat)) * MINUTES_PER_DAY;
-        }
+        if (duree?.scale === 'rounds') cp.roundsLeft = duree.left;
+        else if (duree?.scale === 'clock') cp.untilTime = duree.until;
         target.castPenalties = [...(target.castPenalties ?? []), cp];
-        const { rounds: _rounds, minutes: _minutes, hours: _hours, days: _days, weeks: _weeks, ...charge } = o;
-        appliquer(charge, cp.roundsLeft != null ? { scale: 'rounds', left: cp.roundsLeft } : cp.untilTime != null ? { scale: 'clock', until: cp.untilTime } : cp.aventure ? { scale: 'adventure' } : undefined);
+        appliquer(charge, duree);
         break;
       }
       case 'objetPerdu': {
@@ -2951,7 +2969,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'atExpiry': {
-        poserUnPorteur(target, { flowAtExpiry: o.flow }, ctx);
+        poserUnPorteur(target, { flowAtExpiry: o.flow, ...(o.surDissipation ? { surDissipation: true } : {}) }, ctx);
         break;
       }
       case 'rachat': {
@@ -3471,8 +3489,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       // CRB 047 l.89 ; ZI 13 l.519
       case 'leverLEffetDurable': {
+        if (o.sort) { dissipateSpell([target], o.sort.id, lanceurLeve(o.sort.id, ctx), sortie, cat); break; } // LDB 46 l.160
         const portes: Applique = [];
-        const leves = removeActiveEffects(target, effetVise(o, cat), portes, cat);
+        const leves = removeActiveEffects(target, effetVise(o, ctx, cat), portes, cat);
         for (const e of leves) sortie.push(o.effet
           ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet }, valeur: -1 }, { libelle: dataLabel(e.label) })
           : finDEffet(target, e));
@@ -3481,7 +3500,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           target.castPenalties = target.castPenalties!.filter((p) => !contrecoups.includes(p));
           for (const p of contrecoups) sortie.push(finDEffet(target, p));
         }
-        retirerLesPions(target, pionVise(o, target, cat), portes, cat);
+        retirerLesPions(target, pionVise(o, target, ctx, cat), portes, cat);
         absorber(portes);
         break;
       }

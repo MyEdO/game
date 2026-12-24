@@ -1,5 +1,5 @@
 /** LDB 13 l.45-47 */
-import type { Combatant } from '../engine/types';
+import type { ActiveEffect, Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { flowHasTest, flowLitLaCondition, flowPorteUneOp, spellOps } from '../engine/flowCore';
@@ -53,6 +53,8 @@ interface EffetDEtatEnFinDeRound {
   stacks: number;
   /** L'État source est une Condition du livre : sa perte entre au pool de fin de Round. CRB 042 l.13 */
   condition?: true;
+  /** L'effet actif source (`TriggerSource.actif`). */
+  actif?: ActiveEffect;
 }
 
 interface EntretienDuPorteur {
@@ -86,8 +88,8 @@ export interface RepriseEntretienDesRounds {
 
 /** Les effets de fin de Round des États de `c` et de ses effets actifs. */
 function effetsDEtatEnFinDeRound(c: Combatant, cat: Catalogue): EffetDEtatEnFinDeRound[] {
-  return [...sourcesDEtats(c, cat), ...sourcesDesEffetsActifs(c)].flatMap(({ effects, stacks, condition }) =>
-    effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}) })));
+  return [...sourcesDEtats(c, cat), ...sourcesDesEffetsActifs(c)].flatMap(({ effects, stacks, condition, actif }) =>
+    effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}), ...(actif ? { actif } : {}) })));
 }
 
 function infligeDesDegats({ effet }: EffetDEtatEnFinDeRound): boolean {
@@ -247,9 +249,9 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       const { avecAgonie } = entretien;
       const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(c, get().catalogue)
         .filter((e) => avecAgonie || joueSansPeril(e));
-      for (const [position, { effet, stacks, condition }] of effets.entries()) {
+      for (const [position, { effet, stacks, condition, actif }] of effets.entries()) {
         const avant = comptePorteursDeSuite(get());
-        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, stacks, ...(condition ? { pertesDeFinDeRound: true } : {}) });
+        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, stacks, actif, ...(condition ? { pertesDeFinDeRound: true } : {}) });
         direLEntretien(get, set, c, lignes);
         if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1) } }));
       }

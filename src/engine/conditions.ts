@@ -77,6 +77,7 @@ import {
   passiveGlobalTestParts,
   settleHealedCriticals,
 } from './trauma';
+import { incomingDamageNullified } from './mitigation';
 import { effetsAgissants, memeSource } from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
@@ -321,17 +322,17 @@ export function difficulteDeLEtat(inst: ConditionInstance, cat: Catalogue): Diff
   return rang(pire) > rang(defaut) ? pire : undefined;
 }
 
-export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulte' | 'blesse'> & ConditionLocks & {
+export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulte' | 'blesse' | 'spell'> & ConditionLocks & {
   critiqueId?: string;
   pionDistinct?: true;
   deverrouillerSeulement?: true;
   enRencontre?: boolean;
   /** Origine de la pose, distincte de l'identité de son auteur. CRB 038 l.92 */
   causeDInconscience?: ActiveEffect['origineDuCoup'] | 'sort' | 'hemorragie';
-  /** L'objet ou la règle qui pose, ou l'objet de l'État qui pose (`poserLEtat`, de la `source` du fait). CRB 040 l.5-7 ;
-   *  CRB 042 l.135 ; LSS 38 l.15 */
+  /** L'objet, le Sort, la Prière ou la règle qui pose, ou l'objet de l'État qui pose (`poserLEtat`, de la `source` du
+   *  fait). CRB 040 l.5-7 ; CRB 042 l.135 ; LSS 38 l.15 ; LDB 46 l.160 */
   source?: EffectSource;
-  /** Un Sort, un objet magique ou une créature magique pose (`sourceMagique`, `engine/ops.ts`). VDM 13 l.514 */
+  /** Un Sort, un objet magique ou une créature magique pose (`sourceMagique`, `engine/ops.ts`). VDM 13 l.514 ; LDB 85 l.134 */
   magique?: true;
   /** La pose est la fatigue de la Surcharge elle-même (`applyTravelFatigue`). LDB 61 l.33 */
   deLaSurcharge?: true;
@@ -442,7 +443,7 @@ function entraveDeLaPose({ escapeStrength, escapeThreshold, entangleOnFail, stru
 function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): void {
-  const { armeQuiEntrave, difficulte, derivedFrom, source, blesse } = pose;
+  const { armeQuiEntrave, difficulte, derivedFrom, source, blesse, spell, magique } = pose;
   const etats = inscriptible(c).conditions;
   const existing = etats.find((x) => x.id === id);
   // CRB 038 l.111+114+117+155 ; LDB 18 l.74
@@ -485,13 +486,13 @@ function poserLesPions(
     const inst = existing ?? etats[etats.length - 1];
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
   }
-  if (!derivedFrom && etatNonCumulable(id, cat)) lierLePionUnique(existing ?? etats[etats.length - 1], source, partage);
-  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || entrave || difficulte || blesse)) {
+  if (!derivedFrom && etatNonCumulable(id, cat)) lierLePionUnique(existing ?? etats[etats.length - 1], { source, spell }, partage);
+  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || spell || magique || entrave || difficulte || blesse)) {
     const inst = existing ?? etats[etats.length - 1];
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
       (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }), ...verrou, ...echeance,
-        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }), ...(entrave && { entrave }), ...(difficulte && { difficulte }), ...(blesse && { blesse }) });
+        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }), ...(spell && { spell }), ...(magique && { magique }), ...(entrave && { entrave }), ...(difficulte && { difficulte }), ...(blesse && { blesse }) });
     }
   }
   if (id === COND.hemorragique || id === COND.inconscient) {
@@ -650,7 +651,7 @@ export function pionsRetirables(c: Combatant, name: string, parSaSource = false,
 type PionLie = NonNullable<ConditionInstance['pionsLies']>[number];
 const natifs = (inst: ConditionInstance) => inst.value - (inst.derivedFrom?.stacks ?? 0);
 /** Le pion `p` a-t-il sa propre suite (échéance, verrou, main, arme, Critique), au-delà de sa seule provenance ? */
-const aSaSuite = ({ rang: _rang, source: _source, blesse: _blesse, ...suite }: PionLie): boolean => Object.keys(suite).length > 0;
+const aSaSuite = ({ rang: _rang, source: _source, spell: _spell, magique: _magique, blesse: _blesse, ...suite }: PionLie): boolean => Object.keys(suite).length > 0;
 
 /** L'exception par laquelle les Dégâts de l'État `id` ne blessent pas `c` : celle d'un de ses Traits dont il a le Talent. VDM 13 l.510 */
 export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => (c.traits ?? [])
@@ -658,12 +659,14 @@ export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => (c
   .find((x) => x.etat.id === id && effectiveTalents(c, cat).some((y) => y.talentId === x.talent.id));
 
 /** Les pions de l'État `id` de `c` qui lui infligent leurs Dégâts : aucun sous l'Immunité à leur Type
- *  (`degatsDeLEtatIgnores`) ; les seuls marqués `blesse` sous une exception (`exceptionDeLEtat`) ; sinon tous. Lu par le
- *  déclenchement des effets d'État, l'entretien hors combat et l'IA. LDB 85 l.174 ; VDM 13 l.510 */
+ *  (`degatsDeLEtatIgnores`) ; les seuls marqués `blesse` sous une exception (`exceptionDeLEtat`), les seuls `magique` quand
+ *  il ne subit que les attaques magiques ; sinon tous. Lu par le déclenchement des effets d'État, l'op `wounds` d'un État,
+ *  l'entretien hors combat et l'IA. LDB 85 l.134, l.174 ; VDM 13 l.510 */
 export function pionsQuiBlessent(c: Combatant, id: string, cat: Catalogue): number {
   const inst = c.conditions?.find((x) => x.id === id);
   if (!inst || degatsDeLEtatIgnores(c.traits, id, cat)) return 0;
-  return exceptionDeLEtat(c, id, cat) ? inst.pionsLies?.filter((p) => p.blesse).length ?? 0 : inst.value ?? 1;
+  const [epargne, nullifie] = [!!exceptionDeLEtat(c, id, cat), incomingDamageNullified(c, undefined, false, cat)];
+  return epargne || nullifie ? inst.pionsLies?.filter((p) => (!epargne || p.blesse) && (!nullifie || p.magique)).length ?? 0 : inst.value ?? 1;
 }
 
 /** Deux provenances d'objet sont-elles la même, préparation comprise ? MSRC 04 l.77-93 */
@@ -693,13 +696,18 @@ export function regleDeLaPose(inst: ConditionInstance | undefined, cat: Catalogu
   return source?.kind === 'regle' ? entreeDe('regles', source.id, cat) : undefined;
 }
 
-/** Le pion d'un État non cumulable n'est dû à l'objet `source` que s'il l'a posé seul : une autre cause qui le `partage`
- *  le garde. LDB 16 l.115 ; CRB 040 l.7 */
-function lierLePionUnique(inst: ConditionInstance, source: EffectSource | undefined, partage: boolean): void {
+/** Le pion d'un État non cumulable n'est dû à l'objet ou au Sort `origine` que s'il l'a posé seul : une autre cause qui le
+ *  `partage`, ou le même Sort d'un autre lanceur, le garde. LDB 16 l.115 ; CRB 040 l.7 ; LDB 46 l.119 */
+function lierLePionUnique(inst: ConditionInstance, { source, spell }: Pick<PionLie, 'source' | 'spell'>, partage: boolean): void {
   const lien = inst.pionsLies?.find((p) => p.rang === 1);
-  if (!partage && source) { if (lien) lien.source = source; else (inst.pionsLies ??= []).push({ rang: 1, source }); return; }
-  if (!lien?.source || memeProvenance(source, lien.source)) return;
+  if (!partage && source) {
+    const du = { source, ...(spell && { spell }) };
+    if (lien) Object.assign(lien, du); else (inst.pionsLies ??= []).push({ rang: 1, ...du });
+    return;
+  }
+  if (!lien?.source || (memeProvenance(source, lien.source) && spell?.casterId === lien.spell?.casterId)) return;
   delete lien.source;
+  delete lien.spell;
   if (!aSaSuite(lien)) delete inst.pionsLies;
 }
 
@@ -890,7 +898,7 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
   let perte: FaitDAvantage | null = null;
   const entite = m.source?.entite;
   if (etatReserveALaMagie(c, id, cat) && !m.pose?.magique && !suiteDUnMalMagique(c, entite, cat)) return [entreeDeSansObjet(nomDe(c), { op: 'condition', etat: id, magieSeule: true })];
-  const objet = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite?.kind === 'objet' || entite?.kind === 'regle' ? entite : undefined;
+  const objet = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite && ['objet', 'sort', 'priere', 'regle'].includes(entite.kind) ? entite : undefined;
   const faits = faitsDesPoses(c, [id], () => { perte = poserEtat(c, id, n, m.auteur ?? null, { ...m.pose, ...(objet && { source: objet }) }, m.duree, cat, suites); });
   const duree = m.duree && dureeDuFait(m.duree);
   return [
@@ -1598,7 +1606,7 @@ export function endOfRound(
     // L'ancrage du re-jeu est celui MEMORISE sur l'effet a sa pose (`applyOps` l'y stampe) : il se relaie,
     // il ne se reconstruit pas.
     applyOps(c, e.opsPerRound, {
-      auteurId: null, label: e.label, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId,
+      auteurId: null, label: e.label, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpell: e.spell, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId,
     }).forEach((l) => log.push(l));
   }
   // CRB 037 l.51 ; CRB 038 l.154. Le dernier Round de suffocation se joue avant la fin de l'effet.
@@ -2033,7 +2041,7 @@ export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique
     return;
   }
   const aTerre = c.conditions.find((x) => x.id === COND.aTerre);
-  if (aTerre) lierLePionUnique(aTerre, undefined, true);
+  if (aTerre) lierLePionUnique(aTerre, {}, true);
   else a.push(...poserLEtat(c, COND.aTerre, 1, cat));
   if (pionsPortes(c, COND.hemorragique) > 0 && regime === 'ldb') a.push(...poserInconscientDeSaignement(c, auteur, cat));
 }

@@ -512,9 +512,13 @@ export interface ConditionInstance {
     rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
     /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
     armeQuiEntrave?: string;
-    /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`), ou la règle qui l'a posé ; sans suite
-     *  propre. CRB 040 l.5-7 ; LSS 38 l.15 */
+    /** L'objet, le Sort ou la Prière qui a posé ce pion, que `leverLEffetDurable` retire, ou la règle qui l'a posé ; sans
+     *  suite propre. CRB 040 l.5-7 ; LSS 38 l.15 ; LDB 46 l.160 */
     source?: EffectSource;
+    /** Le Sort qui a posé ce pion, avec son lanceur, comme `ActiveEffect.spell` ; sans suite propre. LDB 46 l.160 */
+    spell?: ActiveEffect['spell'];
+    /** Ce qui a posé ce pion est magique : ses Dégâts blessent l'Éthéré (`pionsQuiBlessent`) ; sans suite propre. LDB 85 l.134 */
+    magique?: true;
     /** Ce que la source de ce pion oppose à qui s'en libère ; sans suite propre. LDB 16 l.66 */
     entrave?: Entrave;
     /** Difficulté des Tests qui éliminent ce pion, dictée par sa pose (op `condition.difficulte`), lue par
@@ -815,8 +819,10 @@ export interface ActiveEffect {
   /** DR du Test d'Incantation qui a posé l'effet, lu par ses `opsPerRound`. VDM 10 l.518 */
   drDIncantation?: import('./formule').DrsDuCtx['drDIncantation'];
   /** Flow joué sur le porteur quand CET effet s'achève (op `atExpiry`) : fin de Rounds (`tickDurations`), purge
-   *  d'horloge (`purgeClockEffects`) ou Dissipation (`dissipateSpell`). LDB 71 l.20 ; VDM 04 l.339 ; LDB 46 l.160 */
+   *  d'horloge (`purgeClockEffects`), Dissipation (`dissipateSpell`) ou levée (`leverLEffetDurable`). LDB 71 l.20 ; VDM 04 l.339 ; LDB 46 l.160 */
   flowAtExpiry?: import('./flowCore').Flow;
+  /** Le `flowAtExpiry` ne se joue qu'à la Dissipation du Sort. LDB 48 l.649 */
+  surDissipation?: true;
   /** Ce que le porteur joue à son gré pour se remettre de la source de CET effet (op `rachat`), et la durée en minutes de
    *  ce que ce Flow pose (`seRemettre`), absente quand il se rejoue aussitôt ; `rouvre` : la minute de jeu avant laquelle
    *  son Test résolu ne se rejoue pas. MSRC 04 l.211 ; ZI 13 l.972 */
@@ -2104,7 +2110,7 @@ export interface Combatant {
    *  si le lanceur est hors de combat (minions de Nécromancie liés au sorcier) ; `cercle` = la place qu'elle ne quitte que
    *  pour repartir, `sursis` Rounds après (RM 48 l.435) ; `poste` = l'établissement
    *  et le poste d'où il vient, qu'il quitte s'il meurt ; `empoigne` = la cible de sa prise, dont la fin le dissipe (VDM 11 l.512). Géré par noyau/summonFlow. */
-  summon?: { byId: string; expiresAtRound?: number; cercle?: { centre: { x: number; y: number }; rayonM: number; sursis: number }; despawnIfSummonerDown?: boolean; label?: string; spellId?: string; poste?: { bien: RefDeLieu; id: string }; empoigne?: string };
+  summon?: { byId: string; expiresAtRound?: number; cercle?: { centre: { x: number; y: number }; rayonM: number; sursis: number }; despawnIfSummonerDown?: boolean; label?: string; spellId?: string; spell?: ActiveEffect['spell']; poste?: { bien: RefDeLieu; id: string }; empoigne?: string };
   // L'ÉTAT DE CHARGE (munition choisie/capturée, `loaded`, progression, chargeur) vit sur l'INSTANCE
   // D'ARME (`Weapon`) : chaque arme à distance possédée gère son propre rechargement et sa propre
   // munition (arbitrage utilisateur 2026-08-16 : « si j ai 2 armes à distance elles gèrent chacune leur

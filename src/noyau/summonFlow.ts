@@ -11,7 +11,7 @@
  * franchissement de Round une fois sa durée écoulée, ou si le lanceur tombe (`despawnIfCasterDown`,
  * minions morts-vivants liés au sorcier).
  */
-import type { Combatant } from '../engine/types';
+import type { ActiveEffect, Combatant } from '../engine/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { BattleState } from './etat';
@@ -103,6 +103,8 @@ export interface SummonOpts extends DrsDuCtx {
   label?: string;
   /** Id du sort source (absent pour un death-spawn de trait). */
   spellId?: string;
+  /** Le Sort source, dissipable ; absent d'une Prière. LDB 46 l.160 */
+  spell?: ActiveEffect['spell'];
   /** Centre de la zone visée du Sort ; absent, la place du lanceur. LDB 50 l.94, l.106 */
   centre?: Pt;
   /** Celui que vise l'op : la créature qui `empoigne` arrive à son contact et le tient. VDM 11 l.504 */
@@ -159,6 +161,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
       ...(cercle ? { cercle } : opts.rounds != null ? { expiresAtRound: battle.round + opts.rounds } : {}),
       ...(summon.despawnIfCasterDown ? { despawnIfSummonerDown: true } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
+      ...(opts.spell ? { spell: opts.spell } : {}),
       ...(poste && bien ? { poste: { bien, id: poste.id } } : {}),
       ...(proie ? { empoigne: proie.id } : {}),
     };

@@ -6980,6 +6980,7 @@ export const fr = {
   'codex.op.chaine.parDR': ', {v} rebond(s)',
   'codex.op.parRound': 'déclenche à chaque Round : {ops}',
   'codex.op.finDeDuree': 'à l’expiration de la durée : {flow}',
+  'codex.op.finDeDuree.dissipation': 's’il est dissipé : {flow}',
   'codex.op.rachat': 'pendant la durée, un Test toutes les {n} minutes : {flow}, pour {n} minutes',
   'codex.op.rachat.aVolonte': 'un Test à son gré : {flow}',
   'codex.op.fermerLeRachat': 'ne se retente plus avant la fin de cette durée',
