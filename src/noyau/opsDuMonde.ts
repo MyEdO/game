@@ -5,7 +5,7 @@
  * d'effets (`jouerLaRangee`, `noyau/rangeesDeTable.ts`) : le schéma n'ouvre aux ops du monde que les conteneurs que ces deux chemins
  * jouent (régime `opsDuMonde`, `data/schemas/grammaire/mecanique.ts`). Celles de la tenue, du déplacement et du trajet
  * terrestre en cours (`GESTES_DU_TRAJET`) se jouent sans référent.
- * MDG 15 l.245-247, l.253, l.256, l.259, l.263 ; LDB 22 ; LDB 75 l.11
+ * MDG 15 l.245-247, l.252, l.255, l.258, l.262 ; LDB 22 ; LDB 75 l.11
  */
 import type { Get, Set } from './flowTypes';
 import type { IssueDeTest } from '../engine/issueDeTest';
@@ -145,8 +145,8 @@ import { garanti } from '../lib/garanti';
 export const exigeUnReferent = (o: GameOp): boolean => !(estOpDeLaTenue(o) || estOpDeDeplacement(o) || estOpDuTrajet(o));
 
 /** Le trajet TERRESTRE en cours de `s`, celui dont chaque Étape tire sa Météo (`buildTravelDayCascade`, `noyau/travelFlow.ts`) ;
- *  `null` sans trajet, en mer ou au fleuve. EDOC 08 l.50 */
-const trajetTerrestre = (s: Jeu) => (s.travelPlan && !s.travelPlan.sea && !s.travelPlan.river ? s.travelPlan : null);
+ *  `null` sans trajet, en mer, au fleuve ou en vol. EDOC 08 l.50 */
+const trajetTerrestre = (s: Jeu) => (s.travelPlan && !s.travelPlan.sea && !s.travelPlan.river && !s.travelPlan.air ? s.travelPlan : null);
 
 /** Le trajet terrestre en cours des voyageurs du héros `porteurId`, du groupe sans porteur. */
 function trajetDuPorteur(s: Jeu, porteurId: string | undefined): TrajetDEtape | null | undefined {

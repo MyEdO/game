@@ -792,7 +792,7 @@ export const TABLES = {
       const s = get();
       const cat = catalogueDu(s);
       souffler(get, set, id);
-      const applique = issueDeLaRecuperation(get, prisDe(get, step), { ...step, result: r });
+      const applique = issueDeLaRecuperation(get, set, prisDe(get, step), { ...step, result: r });
       set(touchActors(get()));
       const enlise = laCourse(get).enlises[id];
       if (!enlise) return { applique };

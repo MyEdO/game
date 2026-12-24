@@ -636,8 +636,8 @@ function lignesDeLIntrigue(i: IntrigueEnVue): string[] {
 
 /** `carnet` (`BORNES.lignes.carnet`) : les trois parts de `carnetEnVue`, par page de `BORNES.page` lignes (`depuis`) ;
  *  chaque affaire et ses indices, chaque rumeur, chaque objectif du groupe (son poseur, son échéance, son montant, son
- *  état) et chaque Ambition, accomplie ou non, ses étapes franchies ou à faire, puis
- *  chaque Ambition offerte et le verbe qui la choisit. Les noms sont ceux que le noyau désigne. MyEdO/game#7231 */
+ *  état) et chaque Ambition, accomplie ou non, ses étapes franchies ou à faire et le verbe qui en déclare une, puis
+ *  chaque Ambition offerte et le verbe qui la choisit, à sa sorte ou comme une autre. Les noms sont ceux que le noyau désigne. MyEdO/game#7231 */
 export function rendreLeCarnet(etat: Jeu, depuis?: number): string[] {
   const { affaires, rumeurs, objectifs, choix } = carnetEnVue(etat);
   const lignes = [
@@ -645,9 +645,9 @@ export function rendreLeCarnet(etat: Jeu, depuis?: number): string[] {
     ...rumeurs.map((r) => `rumeur ${r.lieu.nom} · jour ${r.jour}${r.biens.length ? ` · ${r.biens.map((b) => b.nom).join(', ')}` : ''} : ${r.texte}`),
     ...objectifs.flatMap((o) => o.nature === 'objectif'
       ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`, ...(o.intrigue ? lignesDeLIntrigue(o.intrigue) : [])]
-      : [`ambition ${o.ambition.nom} (${o.ambition.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.accomplie ? ' · accomplie' : ''}`, ...o.etapes.map((e) => `  étape ${e.etape.nom} (${e.etape.id}) · ${e.franchie ? 'franchie' : 'à faire'}`)]),
+      : [`ambition ${o.ambition.nom} (${o.ambition.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.comme ? ` · prise comme ${o.comme.nom}` : ''}${o.accomplie ? ' · accomplie' : ''}`, ...o.etapes.map((e) => `  étape ${e.etape.nom} (${e.etape.id}) · ${e.franchie ? 'franchie' : 'à faire'}${e.declarer ? ` · ${e.declarer.verbe}(${e.declarer.args.join(', ')})` : ''}`)]),
     ...choix.flatMap((c) => [`choix d’Ambition · ${c.heros?.nom ?? 'groupe'} · ${c.place.nom}${c.tenue ? ` · à la place de ${c.tenue}` : ''}${c.prochaine ? ` · coûte ${c.prochaine} Chance à la séance suivante` : ''}${c.refus ? ` · ${humanizeRefus(c.refus)}` : ''}`,
-      ...c.offertes.map((o) => `  ${o.ambition.nom} : ${o.etapes.map((e) => e.nom).join(' ')} · ${o.choisir.verbe}(${o.choisir.args.join(', ')})`)]),
+      ...c.offertes.map((o) => `  ${o.ambition.nom} : ${o.etapes.map((e) => e.nom).join(' ')} · ${[o, ...o.comme].map(({ choisir }) => `${choisir.verbe}(${choisir.args.join(', ')})`).join(' · ')}`)]),
   ].flatMap((ligne) => ligne.length > BORNES.largeur ? replier(ligne) : [ligne]);
   if (!lignes.length) return ['carnet vide'];
   const { elements, suite } = page(lignes, depuis, 'debut', (k) => appelEcrit('lire', { quoi: 'carnet', depuis: k }));

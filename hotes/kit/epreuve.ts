@@ -4,7 +4,7 @@
  */
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Choix, Element, Entite, Jet, Ligne, Puce } from '../../src/hote/elements';
-import type { DessinsDeLHote } from './elements';
+import { quiJette, type DessinsDeLHote } from './elements';
 import { fenetreDeCombat } from './tour';
 
 /** Ce que le kit écrit lui-même à l'épreuve. */
@@ -28,7 +28,7 @@ export const estUnGeste = (e: Element): e is ZonesDeLEcran['fenetre.gestes'][num
 /** Ceux qui portent un Test : chaque héros, puis les jets du corps. */
 export const testeursDe = (z: Zones): Testeur[] => [
   ...(z['groupe.heros'] ?? []).flatMap((h) => de(h.elements, 'jet').map((jet) => ({ h, jet: { ...jet, qui: jet.qui ?? h.nom }, gestes: h.elements.filter(estUnGeste) }))),
-  ...de(z['fenetre.corps'] ?? [], 'jet').map((jet) => ({ h: null, jet: { ...jet, qui: jet.qui ?? '' }, gestes: [] })),
+  ...de(z['fenetre.corps'] ?? [], 'jet').map((jet) => ({ h: null, jet: { ...jet, qui: quiJette(jet) }, gestes: [] })),
 ];
 /** Celui dont le Test se joue : le premier dont un geste s'offre, le premier sans dé, sinon le dernier. */
 export const courantDe = (ts: readonly Testeur[]): Testeur | undefined => ts.find((t) => t.gestes.some((e) => e.type !== 'bouton' || e.refus === null)) ?? ts.find((t) => t.jet.resultat === null) ?? ts[ts.length - 1];

@@ -73,7 +73,7 @@ import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
-import { positionDuGroupe } from './compagnies';
+import { avecLaPosition, positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planDeDescente } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -244,6 +244,7 @@ it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le ca
   launch(false, 500);
   const origine = get().catalogue;
   ouvrirLeBanc({ catalogue: origine });
+  setClotureDeCascade((done) => dispatchCascadeDone(get, set, done)); // la clôture reste à la descente, `origine` au jeu branché
   const depart = get().gameTime;
   const doc = origine['river-navigation.json'];
   const source = { book: 'livre-de-vent-fluvial', page: 1 };
@@ -1207,6 +1208,33 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     expect(issue.applique).toEqual(dispense ? [entreeDeSansObjet(fixtureText('Gunnar'), { motif: 'dispenseDuTest', talent: 'passeur-du-banc' })] : []);
     expect(coque()).toBe(avant);
   });
+
+  /** Le Reik dans la région au Savoir `reikland`, le barreur porteur d'un Talent dont l'entrée `match` vise la Voile, et sachant `savoir`. */
+  const auReikland = (match: object, savoir: string): void => {
+    launch(false, 45, { region: { id: 'region-du-banc' as never }, riverPerils: [{ perilId: 'debris', chancePct: 100 }] });
+    const origine = get().catalogue;
+    banc.recomposer(catalogueDeTest({ ...livreDe(origine), 'talents.json': [...origine['talents.json'], {
+      id: 'passeur-du-banc', type: 'talents', label: 'Passeur du banc', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, test: { matches: [{ skill: { id: 'voile' }, ...match }] },
+    }] } as never));
+    set({
+      ...avecLaPosition(get(), null),
+      worldMap: { ...get().worldMap!, regions: [{ id: 'region-du-banc', label: 'Reikland', savoir: 'reikland' }] } as never,
+      party: get().party.map((h) => ({ ...h, skills: h.skills.filter((s) => s.id !== 'savoir'), ...(h.id === 'r-gunnar' ? { talents: [...h.talents, { talentId: 'passeur-du-banc', times: 1 }] } : {}) })),
+    });
+    skill(get().party[0], 'savoir', 10, savoir);
+    set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')! });
+  };
+  it.each([['reikland', []], ['averland', ['fleuvePerilNavigation']]])('sur des eaux connues, le Savoir (%s) du barreur décide du Test d’un péril (CRB 021 l.530)', (savoir, tests) => {
+    auReikland({ contexte: 'perilDesEaux', when: { kind: 'surLesEaux', connues: true }, donne: 'dispense' }, savoir);
+    const check = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveTestDePeril'), 'debris', 'péril');
+    expect(survenir(check).ouvertes.map((s) => s.kind)).toEqual(tests);
+  });
+  it.each([['fluvial', 1], ['maritime', 0]])('les unités du dé d’un Talent des eaux « %s » au Test de Navigation du fleuve (CRB 021 l.452, l.732)', (voie, sources) => {
+    auReikland({ when: { kind: 'surLesEaux', voie: { id: voie } }, donne: 'unites' }, 'reikland');
+    const nav = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation');
+    const lignes = [nav, ...(nav.candidats ?? []).flatMap((c) => c.lignes)].flatMap((l) => ('sources' in l && l.sources) || []);
+    expect(new Set(lignes.filter((l) => l.sens === 'unites').map((l) => l.cause)).size).toBe(sources);
+  });
 });
 
 /**
@@ -1701,14 +1729,19 @@ describe('chronique fluviale (#4574) : chaque jour clos pousse son `TravelRecapD
 });
 
 describe('#5167 — la halte d’une nuit sans jet attend le Test qui tient la main, puis la descente reprend', () => {
-  it('un héros Brisé : le Test de fin de Round ouvert la nuit se valide, et la descente commandée arrive', () => {
+  it('un héros Brisé à la halte : le Test de fin de Round ouvert la nuit se valide, et la descente commandée arrive', () => {
     launch(false, 90);
-    set({ party: get().party.map((h) => (h.id === 'r-otto' ? { ...h, conditions: [{ id: 'brise', value: 1 }] } : h)) });
+    let brise = false;
     seedBattleRng(1);
     get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'commande' });
     const tests: string[] = [];
     for (let garde = 0; garde < 50 && get().travelPlan; garde++) {
-      if (get().pendingRest) { get().fenetreValider('repos'); continue; }
+      if (get().pendingRest) {
+        if (!brise) set({ party: get().party.map((h) => (h.id === 'r-otto' ? { ...h, conditions: [{ id: 'brise', value: 1 }] } : h)) });
+        brise = true;
+        get().fenetreValider('repos');
+        continue;
+      }
       const p = get().pendingCascade;
       expect(p, `la descente s’arrête à ${get().travelPlan?.kmDone} km sans fenêtre ouverte`).toBeTruthy();
       const etape = p!.participants[p!.cursor];

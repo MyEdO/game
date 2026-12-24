@@ -176,7 +176,7 @@ describe('les Sorts que le maître enseigne au familier de sorts (VDM 13 l.284)'
 
   it('n’offre que les sorts connus du maître : mineurs sans Domaine, puis ceux du sien et les communs', () => {
     expect(banc(SORTS, { duMaitre: 4, enseignes }).offres().map((o) => o.id).sort()).toEqual([...MINEURS].sort());
-    expect(banc(SORTS, { duMaitre: 4, enseignes, acquis: [ARCANES] }).offres().map((o) => o.id).sort()).toEqual([...MINEURS, ...DU_FEU, commun].sort());
+    expect(banc(SORTS, { duMaitre: 4, enseignes, acquis: [ARCANES] }).offres().map((o) => o.id).sort()).toEqual([...MINEURS, ...DU_FEU, refKey(commun, 'feu')].sort());
     expect(banc(SORTS, { duMaitre: 4 }).offres()).toEqual([]);
   });
 
@@ -198,7 +198,7 @@ describe('les Sorts que le maître enseigne au familier de sorts (VDM 13 l.284)'
       achats.push(o.id);
     }
     expect(achats).toHaveLength(plafond);
-    expect(j.corps().spells).toEqual(achats);
+    expect(j.corps().spells).toEqual(achats.map((k) => parseRefKey(k).id));
     const raison = { motif: 'sortsDuMaitreAtteints', n: plafond };
     const fermees = j.offres();
     expect(fermees.length).toBeGreaterThan(0);

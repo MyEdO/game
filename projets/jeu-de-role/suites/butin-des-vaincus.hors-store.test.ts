@@ -7,6 +7,7 @@ import { subirLesCritiques } from '../../../src/noyau/critiqueDeNavire.testkit';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { franchirLeRound, lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
+import { carriereSansProtection } from '../../../src/engine/advancement';
 import { isOutOfAction } from '../../../src/engine/conditions';
 import { campOf } from '../../../src/engine/relations';
 import { garanti } from '../../../src/lib/garanti';
@@ -41,13 +42,13 @@ describe('le butin des vaincus des rencontres livrées (#7468)', () => {
     s().lancerLeCombat(s().scene!.encounters[0].id, undefined, { noSurprise: true });
 
     const combattant = (id: string) => garanti(s().battle!.combatants.find((c) => c.id === id), id, 'combattant de la rencontre');
-    const receveur = s().party[1].id;
+    const receveur = garanti(s().party.find((h) => !carriereSansProtection(h, s().catalogue)), 'groupe', 'héros à qui sa carrière laisse porter une armure').id;
     const coque = garanti(s().battle!.combatants.find((c) => c.crewIds?.includes(porteur)), porteur, 'navire du porteur');
     // Mât brisé, Éclats 10 : 9 Dégâts à chaque marin exposé, par le Critique de coque d'une bordée. MDG 13 l.664-668
     for (let coups = 0; coups < 30 && combattant(porteur).wounds.current > 0; coups++) {
       subirLesCritiques(banc, { coqueId: coque.id, file: [{ id: 'greement' }] }, { critique: 10 });
     }
-    // À 0 Blessure, l'équipage tombe Inconscient au fil des Rounds ; le navire est alors pris. LDB 18 l.15 ; MDG 15 l.150
+    // À 0 Blessure, l'équipage tombe Inconscient au fil des Rounds ; le navire est alors pris. LDB 18 l.15 ; MDG 15 l.142
     for (let rounds = 0; rounds < 12 && !s().battle!.over; rounds++) {
       franchirLeRound(banc, []);
       lancerLeRoundDu(banc);

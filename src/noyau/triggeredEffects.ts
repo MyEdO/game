@@ -75,8 +75,7 @@ import {
   type TrappingResolver,
 } from '../engine/items';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
-import { featureLevel } from '../engine/combatFeatures/dispatch';
-import type { CombatFeature } from '../engine/combatFeatures/types';
+import { pionsIgnores } from '../engine/combatFeatures/dispatch';
 import {
   isOutOfAction,
   combatTestPenalty,
@@ -92,6 +91,7 @@ import { viseLeTest } from '../engine/talentsPossedes';
 import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceOf } from './rollSeam';
 import { battleRng } from './battleRng';
+import type { CodexTarget } from '../engine/ruleRefs';
 import { jaugesDuPorteur, tientLaJauge } from '../engine/jauges';
 import { autresDuLien, porteurParId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -111,6 +111,7 @@ import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
 import { estCibleType } from '../engine/psych/ciblage';
 import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
+import type { GameOp } from '../engine/ops';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import { determinationDe, effectiveTalents, resolveMax } from '../engine/talentEffects';
 import { conditionCtxDe } from './bourseFlow';
@@ -426,7 +427,11 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
 
 /** Contexte d'application d'effets déclenchés. `margin` (marge d'un Test opposé) alimente les échelles
  *  `valuePerSL` via `ctx.issue` ; `woundsDealt` alimente le Vol de vie (op `lifeSteal`). */
-export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; margin?: number; woundsDealt?: number;
+export interface TriggerCtx {
+  /** Le Sort dont l'attribut se joue, sa durée et son identité dissipable : versés aux seuls effets qui lisent `sortEnJeu`.
+   *  CRB 071 l.507 ; CRB 074 l.11, l.39 */
+  sort?: () => Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'sourceSpell' | 'sourceSpellId'>;
+  victim?: Combatant; weapon?: Weapon; margin?: number; woundsDealt?: number;
   /** Le jet pour toucher de la touche (`OpsCtx.jet`). */
   jet?: JetPourToucher;
   /** Minute de l'événement (`OpsCtx.now`) : celle de l'échéance pour `onHorloge`, à défaut l'heure de la partie. */
@@ -487,8 +492,8 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; margin?: numb
   onCorruptionExposure?: OpsCtx['onCorruptionExposure'];
   /** Où tombe l'objet que lâche la victime (`onDesarmement`) — alimente `OpsCtx.onLacher`. CRB 021 l.195 */
   onLacher?: OpsCtx['onLacher'];
-  /** TYPE de l'attaque courante (`weapon.type` : 'melee'/'distance') — filtre les effets `onHit`/`onWoundLoss`
-   *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onAttacked/onWoundLoss. */
+  /** TYPE de l'attaque courante (`weapon.type` : 'melee'/'distance') — filtre les effets `onHit`
+   *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onAttacked. */
   attackType?: 'melee' | 'distance';
   /** D'où naît la Blessure critique (`onCrit`) — filtre les effets `coupCritique` par `estUnCoupCritique`. */
   origine?: OrigineCritique;
@@ -682,7 +687,7 @@ export function ciblesDeLEffet(
   if (eff.trigger !== trigger) return aucune;
   // Filtre `onGainCondition` : ne réagit qu'à l'État effectivement gagné (Mâchoires → 'sonne').
   if (eff.condition && eff.condition !== ctx.conditionName) return aucune;
-  // Filtre par TYPE d'attaque (onHit/onWoundLoss) : un effet `attackType` ne réagit qu'à ce type.
+  // Filtre par TYPE d'attaque : un effet `attackType` ne réagit qu'à ce type.
   if (eff.attackType && eff.attackType !== ctx.attackType) return aucune;
   if (eff.coupCritique && !estUnCoupCritique(ctx.origine)) return aucune;
   if (ctx.sansBlessureCritique && !eff.coupCritique) return aucune;
@@ -846,7 +851,8 @@ export function applyTriggeredEffects(
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
       return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, issue: ctx.margin === undefined ? undefined : issueDeMarge(ctx.margin), source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, enPleineLumiere, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, ...(ctx.maladresse ? { maladresse: ctx.maladresse } : {}), armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
-        origineDuCoup: trigger === 'onCrit' ? 'critique'
+        ...(ctx.sort && flowLitLaCondition(eff.flow, 'sortEnJeu') ? ctx.sort() : {}),
+        origineDuCoup: trigger === 'onCrit' || trigger === 'onCritSubi' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
         ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetsDeBlessure(get, ctx.set), ...crochetDeLOccupant(get, ctx.set) } : {}),
         ...(ctx.onCorruptionExposure ? { onCorruptionExposure: ctx.onCorruptionExposure } : {}),
@@ -974,6 +980,24 @@ export function jouerLIssueDuTest(
 export const jouerLeGainDeCorruption = (get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] =>
   entreesDe(get, set, () => fireTriggers(get, c, 'onGainDeCorruption', { set }));
 
+/** ÉMETTEUR UNIQUE du trigger `onBoisson` : `buveur` boit de l'alcool, avant le Test que ce verre lui demande. DPG 21 l.127 */
+export const fireBoisson = (get: Get, buveur: Combatant): EntreeDuJournal[] => fireTriggers(get, buveur, 'onBoisson', {});
+
+/** Les ops `ops` sont-elles celles d'un verre d'alcool, dont l'Ivresse se joue à un Test ? LDB 09 l.475 */
+export const estUnVerre = (ops: readonly GameOp[] | undefined): boolean => !!ops?.some((o) => o.op === 'intoxicate' && !o.ivre);
+
+/** ÉMETTEUR UNIQUE de l'issue décidée d'un Test clos du porteur `actorId` : les effets de la seule entité `de` dont vient
+ *  l'usage. HEPG 17 l.21 */
+export function jouerLIssueChoisie(get: Get, set: SetFn, actorId: string, de: CodexTarget): EntreeDuJournal[] {
+  const etat = get();
+  const c = porteurParId(etat, actorId);
+  if (!c) return [];
+  const cat = catalogueDu(etat);
+  const source = effectSourcesOf(c, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat)
+    .find(({ effects: [{ source: s }] }) => !!s && CATEGORY_BY_SOURCE_KIND[s.kind] === de.category && s.id === de.id);
+  return source ? applyTriggeredEffects(get, c, source.effects, 'onIssueChoisie', { set, stacks: source.stacks }) : [];
+}
+
 /** CŒUR GÉNÉRIQUE du folding des STATUTS portés (États OU psy) : applique les `effects` de
  *  chaque statut pour `trigger`, avec son nombre de pions (`stacks`). SOURCE UNIQUE — `fireConditionEffects`
  *  et `firePsychEffects` y délèguent (zéro copie du cœur `applyTriggeredEffects`). Le `[...snapshot]` côté
@@ -991,8 +1015,8 @@ function fireStatusEffects(
 
 /**
  * Déclenche les `effects` data-driven des ÉTATS portés par `c` (Empoisonné « 1 PB/pion » via `onRoundEnd`…).
- * Chaque État est joué avec `ctx.stacks = ses pions`, RÉDUITS d'une capacité de la cible s'il le déclare
- * (Hémorragique − Endurci `bleedIgnore`, LDB 10 — générique, jamais par-nom). Inerte sans `effects`.
+ * Chaque État est joué avec `ctx.stacks = ses pions`, moins ceux que
+ * ses capacités ignorent (`pionsIgnores`, LDB 10 « Endurci »). Inerte sans `effects`.
  */
 export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProcessus()): TriggerSource[] {
   const out: TriggerSource[] = [];
@@ -1000,7 +1024,7 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     const d = entreeDe('etats', cond.id, cat);
     const blessent = pionsQuiBlessent(actor, cond.id, cat);
     if (!d?.effects?.length || !blessent) continue;
-    const reduce = d.stacksReducedBy ? featureLevel(actor, d.stacksReducedBy as keyof CombatFeature, cat) : 0; // Hémorragique − Endurci…
+    const reduce = pionsIgnores(actor, cond.id, 'finDeRound', cat);
     // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc elle n'est ni
     // récupérable ni dissipable (`retireEtat` y est déjà inerte). D'un pion ENTIÈREMENT dérivé, seul le GAIN joue ses
     // effets : ceux de sa récupération rouleraient un Test qui ne peut rien lever (#1695, LDB 48 l.495 ; CRB 042 l.119).

@@ -545,7 +545,7 @@ describe('la variante de la fiche de héros se choisit parmi celles que son esp�
   const cle = (pose: object) => cleDuTrait(pose)!;
   const [ordinaire, taille, mutation] = [{ id: ORDINAIRE }, { id: TAILLE, arg: TAILLE_DU_TALENT }, { id: MUTATION }].map(cle);
 
-  it('absente, elle offre EXACTEMENT chaque variante offerte, celle d’un Trait de mutation à chaque mutation feuille de son Tableau (sous-table dépliée, EDOC 12 l.71), et l’écrit', () => {
+  it('absente, elle offre EXACTEMENT chaque variante offerte, celle d’un Trait de mutation à chaque mutation feuille de son Tableau (sous-table dépliée, EDOC 12 l.70), et l’écrit', () => {
     const s = sous(VARIANTES);
     const offertes = choix(s);
     expect(offertes.map((c) => [c.valeur, c.refus])).toEqual([

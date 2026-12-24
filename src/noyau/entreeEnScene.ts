@@ -32,6 +32,7 @@ import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
 import { poserLesContactsDeDepart } from './contacts';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { compteursDeRencontreRemis } from '../engine/persistence';
 import { confierAuxNaissances, ouvrirLesNaissances } from './naissances';
@@ -243,7 +244,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // résolvent leurs intérieurs), puis démarre la scène d'entrée.
       const entry = scenes.find((s) => s.id === entryId);
       if (!entry) throw new Error(`chargerLeProjet : scène d’entrée « ${entryId} » absente (${scenes.map((s) => s.id).join(', ')})`);
-      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, narratif?.ambitions ?? [], get().catalogue) : null;
+      const refusDesCompagnies = worldMap ? refusDesCompagniesDeDepart(worldMap, get().profilsDeCompagnie, [...ambitionsDeLaPartie(narratif, get().catalogue).values()], get().catalogue) : null;
       if (refusDesCompagnies) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDesCompagnies)}`);
       for (const [id, profil] of Object.entries(get().profilsDeCompagnie)) {
         const refus = refusDuProfil(profil, get().catalogue, worldMap ?? null);

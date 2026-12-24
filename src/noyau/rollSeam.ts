@@ -537,7 +537,7 @@ export function bandCommonMeta(metas: readonly (CascadeStepMeta | undefined)[]):
  *  fraîchement construite, peuplés sur une étape venue d'une sauvegarde. */
 const ROW_DEPUIS_ETAPE = [
   'base', 'target', 'mods', 'modsDR', 'clamped', 'difficulty', 'menace', 'teste',
-  'rerolled', 'forcee', 'fixed', 'outcome',
+  'contexte', 'psych', 'domaine', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'forcee', 'fixed', 'outcome',
 ] as const;
 
 /** RANGÉE dérivée d'une étape MONO — le jet descend, la situation reste à la bande. Le `meta` ENTIER
@@ -1065,7 +1065,7 @@ export type BandPorteur = BandPorteurBase & (
   /** Ligne du jet — le porteur NOMME ce qu'il teste (`test`) ou pose sa valeur (`valeur`). Omise sur
    *  une rangée à jet, la porte REFUSE : elle jouerait sur une valeur de 0 (#1657 B3-3). */
   | { actor: Combatant; monde?: never; ligne?: BandLigne }
-  | { monde: true; actor?: never; ligne: LigneMonde }
+  | { monde: PorteurDuMonde; actor?: never; ligne: LigneMonde }
 );
 interface BandPorteurBase {
   /** Difficulté de CETTE rangée, quand elle diverge de celle de la bande (allègement porté par un
@@ -1089,7 +1089,7 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
   const diff = p.difficulty ?? difficulty;
   const test = p.ligne?.test;
   const teste = designeDuSujet(test);
-  const id = p.monde ? WORLD_STEP_OWNER : p.actor.id;
+  const id = p.monde === undefined ? p.actor.id : WORLD_STEP_OWNER;
   if (!teste) return refusSansSujet(`rangée « ${id} »`);
   const label = p.label ?? testSkillLabel(test ?? {}, cat);
   const menace = p.menace ?? (test && 'menace' in test ? test.menace : undefined);
@@ -1099,6 +1099,7 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
     interactive: true,
     difficulty: diff,
     ...rollStep({ ...(p.ligne ?? {}), test: { ...test, menace }, actor: p.actor, difficulty: diff } as RollLineSpec, cat),
+    ...(p.monde === undefined ? {} : { porteurDuMonde: p.monde }),
     ...(label ? { label } : {}),
     ...(menace ? { menace } : {}),
     teste,
@@ -1431,7 +1432,7 @@ export type MonoSpec = (MonoBase & (
     /** `teste` : ce que teste la ligne montée, qui ne le porte pas (#4848). */
     | { montee: LigneMontee; ligne?: never; teste: TestDesigne }
   ))
-  | ({ monde: true; actor?: never; montee?: never } & (
+  | ({ monde: PorteurDuMonde; actor?: never; montee?: never } & (
     | { ligne: LigneMonde; teste?: never }
     /** `teste` : la Puissance d'une armée, qu'aucun sujet de donnée ne nomme, à sa valeur POSÉE (ADE II 08 l.120). */
     | { ligne: Omit<LigneMonde, 'test'>; teste: { puissance: true } }
@@ -1446,6 +1447,9 @@ export type MonoSpec = (MonoBase & (
     test: SujetDuJet | readonly VoieDuTest[] | ((actor: Combatant) => SujetDuJet | readonly VoieDuTest[]);
     groupe: GroupeDuTest; ligne?: Omit<LigneDuGroupe, 'difficulty'>; rollLabel?: never; actor?: never; monde?: never; montee?: never; teste?: never;
   });
+
+/** Le nom d'un porteur MONDE, que rien d'autre ne porte faute de fiche : un navire, une armée, l'équipage (`CascadeStep.porteurDuMonde`). */
+type PorteurDuMonde = string;
 
 /** LIGNE d'un porteur MONDE (`MonoSpec.monde`) : la valeur est POSÉE, il n'existe aucun acteur dont la
  *  dériver ; elle nomme son `test` (#4848). Sans acteur, la décomposition est exacte par construction (`engine/skills.ts`
@@ -1467,13 +1471,14 @@ type LigneMonde = Omit<Extract<BandLigne, { valeur: number }>, 'valeurEtrangere'
  */
 export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()): BuiltCascadeStep | undefined {
   if ('groupe' in spec) return etapeDuGroupe(spec, cat);
-  const actor = spec.monde ? undefined : spec.actor;
+  const actor = spec.monde === undefined ? spec.actor : undefined;
   const sujet = spec.ligne && 'test' in spec.ligne ? spec.ligne.test : undefined;
   const teste = spec.teste ?? designeDuSujet(sujet);
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
   const menace = spec.menace ?? (sujet && 'menace' in sujet ? sujet.menace : undefined);
+  const contexte = spec.contexte ?? (sujet && 'contexte' in sujet ? sujet.contexte : undefined) ?? (spec.meta?.opposed ? 'oppose' : undefined);
   const parts = spec.montee
-    ?? rollStep({ ...(spec.ligne ?? {}), test: { ...sujet, ...contexteDuJet({ ...spec, menace }) }, actor, difficulty: spec.difficulty } as RollLineSpec, cat);
+    ?? rollStep({ ...(spec.ligne ?? {}), test: { ...sujet, ...contexteDuJet({ ...spec, contexte, menace }) }, actor, difficulty: spec.difficulty } as RollLineSpec, cat);
   if (!Number.isFinite(parts.target)) {
     refusePorte(`mono « ${spec.id} » (${spec.kind}) : cible non calculable pour « ${actor?.label ?? WORLD_STEP_OWNER} » `
       + '— l\'étape serait un pur affichage, validé sans qu\'aucun dé ne tombe. Aucun jet ouvert.');
@@ -1488,14 +1493,14 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     kind: spec.kind,
     label: spec.label,
     ...(spec.icon ? { icon: spec.icon } : {}),
-    ...(actor ? { actorId: actor.id } : { worldOwner: true }),
+    ...(actor ? { actorId: actor.id } : { worldOwner: true, porteurDuMonde: spec.monde }),
     difficulty: spec.difficulty,
     rollLabel: spec.rollLabel ?? testSkillLabel(sujet ?? {}, cat) ?? spec.label,
     teste,
     ...parts,
     result: parts.result ?? null,
     ...(menace ? { menace } : {}),
-    ...(spec.contexte ? { contexte: spec.contexte } : {}),
+    ...(contexte ? { contexte } : {}),
     ...(spec.domaine ? { domaine: spec.domaine } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),

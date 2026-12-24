@@ -639,6 +639,7 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | Talent | Phrase du livre | Réf |
 |---|---|---|
 | *Alley Cat* | « You gain Advantage on Stealth (Urban) Tests, and can figure out the quickest or least noticeable way to get across any town or city you are familiar with without making a Test. » | `CRB 021 l.21` |
+| *Artistic (Art)* | « You gain Advantage on Art Tests when working in that medium. » | `CRB 021 l.51` |
 | *Bookish* | « You gain Advantage on any Research Test you make. » | `CRB 021 l.85` |
 | *Break and Enter* | « Additionally, you have Advantage on Pick Lock Tests, or Strength Tests made to force open doors or windows. » | `CRB 021 l.89` |
 | *Briber* | « You have Advantage on any Bribery Test you make. » | `CRB 021 l.93` |
@@ -647,6 +648,7 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | *Cat-tongued* | « You gain Advantage on any Charm Test you make to lie convincingly. » | `CRB 021 l.113` |
 | *Commanding Presence* | « In addition, you gain Advantage on Leadership Tests. » | `CRB 021 l.145` |
 | *Contortionist* | « You gain Advantage on any Athletics Test made to escape from bonds. » | `CRB 021 l.153` |
+| *Craftsman (Trade)* | « You gain Advantage on Tests of this skill, and may Advance it even if it is not part of your current Career. » | `CRB 021 l.165` |
 | *Dealmaker* | « You gain Advantage on any Haggle Test you make, and usually have a good idea of when an offer really is final. » | `CRB 021 l.179` |
 | *Dicer* | « You gain Advantage on any Gamble Test you make. » | `CRB 021 l.187` |
 | *Fast Hands* | « You gain Advantage on Sleight of Hand Tests, as well as Melee (Brawling) Tests made to touch an opponent, such as those required by some spells. » | `CRB 021 l.250` |
@@ -656,12 +658,14 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | *Inspiring* | « You have Advantage when you make Leadership Tests in combat. » | `CRB 021 l.340` |
 | *Iron Will* | « You gain Advantage on Cool Tests made to resist the influence of others, be it through a Fellowship Test or magical means. » | `CRB 021 l.366` |
 | *Jump Up* | « You gain Advantage when making a Perform (Acrobatics) Test to entertain or move quickly outside of combat. » | `CRB 021 l.370` |
+| *Linguistics* | « You gain Advantage on Language Tests. » | `CRB 021 l.382` |
 | *Magical Sense* | « Additionally, if you have the *Second Sight* Talent, or can otherwise perceive the Winds of Magic, you gain Advantage on any tests made to discern their whims or motions. » | `CRB 021 l.398` |
 | *Master Orator* | « You gain Advantage on Lore (Law) Tests made to argue a case before a magistrate, or similar Lore Tests made to argue an academic, theological, or political point before a crowd. » | `CRB 021 l.414` |
 | *Menacing* | « You gain Advantage on Intimidation Tests, and most sensible thieves, bandits, and pickpockets will choose another target as long as one is available. » | `CRB 021 l.422` |
 | *Mimic* | « You gain Advantage on Entertain (Acting, Comedy) and Perform (Clowning) Tests. » | `CRB 021 l.426` |
 | *Nose for Trouble* | « You gain Advantage on Intuition Tests, and can usually tell where in a town or village you can find the opportunity to gamble, fight, or get stinking drunk. » | `CRB 021 l.444` |
 | *Orientation* | « You gain Advantage on Navigation Tests. » | `CRB 021 l.456` |
+| *Panhandle* | « You gain Advantage on Charm Tests while begging, including those made during an *Income* Endeavour. » | `CRB 021 l.460` |
 | *Perfect Pitch* | « You can learn a piece of music simply by listening to it once, and gain Advantage on Entertain (Singing) and Play (Any) Tests. » | `CRB 021 l.464` |
 | *Pilot* | « Gain Advantage on Row and Sail Tests. » | `CRB 021 l.486` |
 | *Public Speaker* | « You gain Advantage on Charm Tests made to influence groups of people. » | `CRB 021 l.490` |
@@ -670,6 +674,7 @@ Chaque Talent du chapitre 021 dont le texte donne l'Advantage à un Test, avec s
 | *Scale Sheer Surface* | « You gain Advantage on Climb Tests. » | `CRB 021 l.554` |
 | *Sprinter* | « You gain Advantage on Athletics Tests to run and jump. » | `CRB 021 l.612` |
 | *Super Numerate* | « You gain Advantage on Evaluate Tests, and you can keep track of the passage of time accurately so long as you are conscious. » | `CRB 021 l.668` |
+| *Supportive* | « You not only ignore the penalty to using Charm on those of a higher Status Tier, but also gain Advantage on Charm Tests made to ingratiate yourself with those of higher Status. » | `CRB 021 l.672` |
 | *Trapper* | « You gain Advantage on Set Trap Tests. » | `CRB 021 l.696` |
 | *Tunnel Fighter* | « You gain Advantage on Stealth (Underground) Tests, and can easily tell how far you have travelled underground and roughly how deep beneath the surface you are. » | `CRB 021 l.704` |
 
@@ -699,6 +704,19 @@ Les Talents du chapitre 021 qui dispensent d'un Test selon sa Difficulté ou ses
 | *Pure Soul* | « You may gain double the usual number of Corruption Points before having to Test to resist mutation (see page 188). » | `CRB 021 l.494` |
 | *River Guide* | « You need not Test to navigate dangerous waters unless the Difficulty is Difficult (-1 SL) or lower. If you also have the appropriate Lore (Local) Skill, you never need to Test — you are assumed to know a safe route. » | `CRB 021 l.530` |
 | *Sea Legs* | « Under normal conditions, you need never Test to see if you become seasick, and you gain Advantage on Tests to avoid it should the GM require one. » | `CRB 021 l.562` |
+
+### Talents qui changent un Test opposé ou étendu
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Cardsharp* | « When making an Opposed Gamble Test, if you roll a double, you may reroll your opponent's Test. This additionally negates any benefit your opponent may have gained with Sleight of Hand. » | `CRB 021 l.97` |
+| *Speedreader* | « When you make an Extended Research Test, double the SL added by any successful Test you make. » | `CRB 021 l.608` |
+| *Strong Back* | « You gain a bonus of +1 SL to any Opposed Strength Test, and the amount of Encumbrance you can carry increases by one. If you wish, you may purchase this Talent a second time, increasing the bonus to +3 SL and the number of additional Encumbrance points to three. » | `CRB 021 l.644` |
+
+**Arbitrages maison** (révisables, #7376) :
+
+- *Cardsharp* : la relance se décide une fois les deux jets tombés, une par double et par manche ; le porteur que nul siège ne tient relance quand la manche ne lui revient pas. Aucun jeu ne joue *Sleight of Hand*, dont la seconde phrase annule le bénéfice.
+- *Speedreader* : le SL doublé est celui que le Test ajoute au total, planchers de progression compris (`CRB 076 l.111`) ; un échec retranche le sien une seule fois.
 
 ### Talents à usage par séance
 

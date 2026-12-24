@@ -139,13 +139,13 @@ describe('Compétences « Au choix » : désignées par l’auteur, sinon tirée
 describe('designationsDeCarriere — une Compétence d’une entrée sans choix ne prend aucun emplacement « (Au choix) » (LDB 07 l.124)', () => {
   const levels = levelsForCareer('conseiller', cat);
   it('Conseiller Niveau 3 : Savoir (Politique), imprimé au Niveau 1, laisse le joker Savoir à Savoir (Théologie)', () => {
-    expect(designationsDeCarriere('conseiller', 3, [{ id: 'savoir', spec: 'politique' }, { id: 'savoir', spec: 'theologie' }], cat))
+    expect(designationsDeCarriere(levelsForCareer('conseiller', cat), 3, [{ id: 'savoir', spec: 'politique' }, { id: 'savoir', spec: 'theologie' }], cat))
       .toEqual({ designations: { '3:skill:3:savoir*': 'savoir|theologie' }, refusees: [] });
   });
   it('Conseiller Niveau 3 : six Compétences imprimées ne complètent pas le Niveau, huit le complètent', () => {
     const complet = (cles: string[]) => {
       const refs = cles.map((k) => { const [id, spec] = k.split('|'); return spec ? { id, spec } : { id }; });
-      const { designations } = designationsDeCarriere('conseiller', 3, refs, cat);
+      const { designations } = designationsDeCarriere(levelsForCareer('conseiller', cat), 3, refs, cat);
       const hero = combattantDeTest({ charAdvances: tableTotale(availableChars(levels, 3), () => 15), talents: [{ talentId: 'ergoteur', times: 1 }] });
       for (const r of refs) augmenterLaCompetence(hero.skills, r, 15, cat);
       return isCareerLevelComplete(hero, 3, { skillSlots: skillSlots(levels, 3, cat), talentSlots: talentSlots(levels, 3, cat), careerChars: availableChars(levels, 3), designations }, cat);

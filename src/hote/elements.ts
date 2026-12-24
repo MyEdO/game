@@ -163,6 +163,8 @@ export interface Jet {
   ton: Ton;
   /** le nom de qui jette ; `null` quand ce qui le montre le dit déjà. */
   qui: string | null;
+  /** le nom de ce qui jette sans être quelqu'un : un navire, une armée, l'équipage (`LigneDeJet.porteur`). Le kit le rend, Godot non (`ChampDuKit`). */
+  porteur?: ChampDuKit<string>;
   /** l'id de qui jette, dont l'hôte montre le portrait (`Portrait`) ; `null` : nul ne jette, ou il est hors de vue. */
   combattant: string | null;
   /** le Test, la table ou le dé. */
@@ -455,8 +457,9 @@ export interface PionDuPlan {
 }
 
 /** Un trait du plan, d'un point à l'autre (leurs ids), tracé par la ligne brisée `trace`, ses sommets de `de` à `vers`
- *  en fractions du plan comme un point (`RouteDuPlan.trace`), à son ton. MyEdO/game#7300 */
-export interface TraitDuPlan { id: string; de: string; vers: string; trace: RouteDuPlan['trace']; ton: Ton }
+ *  en fractions du plan comme un point (`RouteDuPlan.trace`), à son ton et, pour une route, à sa voie
+ *  (`RouteDuPlan.voie`). MyEdO/game#7300 */
+export interface TraitDuPlan { id: string; de: string; vers: string; trace: RouteDuPlan['trace']; voie?: RouteDuPlan['voie']; ton: Ton }
 
 /** Un plan : des points nommés posés dans un cadre, et les traits qui les relient ; `unites`, ce que vaut le côté du
  *  cadre au pointeur qui joue sur lui, absent quand aucun n'y joue ; `symbole`, la largeur d'un symbole en fraction de
@@ -521,8 +524,9 @@ export const motifsDesPlans = () => ({
 export interface Fond { type: 'fond'; id: string; fond: string }
 
 /** Un paysage : ses couches, de la plus lointaine à la plus proche, chacune l'id d'un dessin du registre des paysages
- *  (`src/data/schemas/paysages`), dont l'hôte tient le dessin et qu'il trace l'une sur l'autre. */
-export interface Paysage { type: 'paysage'; id: string; paysage: IdDeCouche[] }
+ *  (`src/data/schemas/paysages`), dont l'hôte tient le dessin et qu'il trace l'une sur l'autre ; `voie`, la
+ *  procédure de la voie qu'il montre. */
+export interface Paysage { type: 'paysage'; id: string; paysage: IdDeCouche[]; voie?: RouteDuPlan['voie'] }
 
 /** Un élément de la vue. */
 export type Element = Ligne | Puce | Jauge | Jet | Entite | Plan | Portrait | Icone | Fond | Paysage | Bouton | Choix | Curseur | Formulaire | Saisie;

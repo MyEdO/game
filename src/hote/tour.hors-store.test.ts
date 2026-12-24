@@ -226,7 +226,7 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
 describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan § 3.13)', () => {
   /** La graine où la compagnie vaincue sur la route reste en état de combattre au lieu d'où elle venait : mesurée, la
    *  première de 1 à 40. */
-  const GRAINE_DE_LA_ROUTE = 2;
+  const GRAINE_DE_LA_ROUTE = 1;
   it('deux compagnies de l’IA qui se croisent sur la route se battent au combat de cette route, sa scène et sa rencontre, et l’issue désigne la route (MyEdO/game#6082)', () => {
     const [X, Y] = ['x', 'y'].map((id) => lieuDeTest(`chemin-${id}`));
     const carteDuChemin: WorldMap = {
@@ -346,6 +346,27 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
       expect(joueur.o.lignes - rang, 'le rang avancé d’autant').toBe(recues.length);
       expect(coup.journal, 'la recrue se tient loin du groupe : rien à montrer (MyEdO/game#7574)').toEqual([]);
       expect(joueur.sansJoueur(null), 'au repos, un coup vide').toEqual({ panneau: null, journal: [], resultats: [] });
+    } finally {
+      joueur.o.partie.fermer();
+    }
+  });
+
+  it('les dés d’un membre de l’IA en flammes tombent et se valident sans joueur (MyEdO/game#7763)', () => {
+    const { o, g2 } = partieDuTour(ENTREES.graine, JEU, 'manuel');
+    const save = snapshotSave(o.partie.etat(), '2026-12-24T00:00:00.000Z');
+    o.partie.fermer();
+    const { heros: brule } = save.data.compagnies.find((c) => c.id === g2)!.reserve[0];
+    Object.assign(brule, { wounds: { ...brule.wounds, current: 0 }, conditions: [{ id: 'en-flammes', value: 1 }, { id: 'inconscient', value: 1 }], fate: 0 });
+    const campagne = { recharger: (x) => rouvrirLaSauvegarde(x, JEU, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
+    const joueur = ouvrirLaPartieJoueur(campagne, A, save);
+    const etat = () => joueur.o.partie.etat();
+    try {
+      joueur.tourSuivant(null);
+      joueur.sansJoueur(null);
+      expect(etat().pendingCascade, 'aucune fenêtre laissée au joueur').toBeNull();
+      expect(etat().journal, 'témoin : les flammes l’ont brûlé').toContainEqual(expect.objectContaining({
+        fait: expect.objectContaining({ genre: 'blessures', cible: brule.id }), source: { entite: { kind: 'etat', id: 'en-flammes' } },
+      }));
     } finally {
       joueur.o.partie.fermer();
     }

@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
+  echangesDeRaceSchema,
   jetDeRaceSchema,
   suffixesPatronymiquesSchema,
   tableauDeCouleurSchema,
@@ -55,6 +56,7 @@ const champs = {
   taille: jetDeRaceSchema,
   eyes: tableauDesYeuxSchema,
   hairs: tableauDeCouleurSchema,
+  echanges: echangesDeRaceSchema.optional(),
 };
 
 const doc = document(
@@ -80,6 +82,7 @@ const doc = document(
     age: { label: 'Jet d’Âge', hint: 'Dés de l’Âge de départ de cette race' },
     taille: { label: 'Jet de Taille', hint: 'Dés de la Taille de départ de cette race, en cm' },
     eyes: { label: 'Couleur des yeux', hint: 'Tableau de couleur des yeux de cette race' },
+    echanges: { label: 'Échanges de dotations', hint: 'Dotations et Compétences d’armes de carrière que cette race peut échanger' },
     hairs: { label: 'Couleur des cheveux', hint: 'Tableau de couleur des cheveux de cette race' },
   },
   {

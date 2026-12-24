@@ -3,6 +3,7 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { draineCascade } from './cascade.testkit';
 import { advanceTurn } from './combatFlow';
 import { statblockToCombatant } from './monde/spawn';
 import { attackModifiers } from '../engine/combat';
@@ -139,6 +140,19 @@ describe('Nuée AUTHORÉE en scène — spawn et Round joués par le store (LDB 
     expect(apres.round).toBe(round + 1);
     expect(apres.combatants.find((c) => c.id === heroId)!.wounds.current).toBe(pvHero - 1);
     expect(apres.combatants.find((c) => c.id === temoinId)!.wounds.current).toBe(pvTemoin);
+  });
+
+  it.each([[1, 0], [0, 1]] as const)('fin de Round : l’Engagé à %i Blessure compte %i Blessure critique (LDB 18 l.17)', (restantes, attendu) => {
+    const { scene, nueeId } = nueeScene();
+    const { battle, heroId } = startNuee(scene);
+    const hero = battle.combatants.find((c) => c.id === heroId)!;
+    engage(hero, battle.combatants.find((c) => c.id === nueeId)!);
+    hero.wounds.current = restantes;
+
+    franchirLeRound(battle);
+    draineCascade(banc.getState);
+
+    expect(banc.getState().battle!.combatants.find((c) => c.id === heroId)!.criticalWounds ?? 0).toBe(attendu);
   });
 
   it('fin de Round : la perte de l’Engagé et l’Avantage qu’elle emporte vont au journal de combat (LDB 85 l.253 ; LDB 14 l.219)', () => {

@@ -90,6 +90,8 @@ import {
   refKey,
   talentMaxReached,
   acquerirTalent,
+  incompatibiliteDe,
+  refusDeLaPrise,
   type PorteurDeTalents,
   availableChars,
   skillSlots,
@@ -112,10 +114,12 @@ import {
   type EspeceDuModele,
 } from '../../engine/modeleDeProgression';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
+import { nomDe } from '../../engine/nom';
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
-import { levelsForCareer, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
+import { dotationsEchangeables } from '../../data/schemas/catalogue/echanges';
+import { ligneDuHeros, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import {
   coeurDeLaPartie,
@@ -378,9 +382,11 @@ export const draftPorteur = (d: CreatorDraft, cat: Catalogue = catalogueDuProces
   const sp = draftSpecies(d, cat);
   return sp ? porteurDeLEspece(sp, cat) : {};
 };
+/** Les Niveaux de la carrière du brouillon, tels que les offre son espèce (`ligneDuHeros`). */
+const ligneDuBrouillon = (d: CreatorDraft, cat: Catalogue): readonly NiveauDeCarriere[] => ligneDuHeros({ species: d.speciesId }, d.careerId, cat);
 /** Le niveau `niveau` de la carrière du brouillon, le premier par défaut. */
 export const draftLevel = (d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): NiveauDeCarriere | undefined =>
-  levelsForCareer(d.careerId, cat).find((l) => l.level === niveau);
+  ligneDuBrouillon(d, cat).find((l) => l.level === niveau);
 /** Caractéristiques de carrière du Niveau 1 (clés `CharKey` stables) sur lesquelles se répartissent
  *  les 5 Augmentations gratuites de création (LDB 05 l.459). La donnée EST déjà en `CharKey`
  *  (« CT », « F »… ; cf. le champ characteristics de NiveauDeCarriere). SOURCE UNIQUE
@@ -575,7 +581,7 @@ export function gainDuProchainJet(d: CreatorDraft): Gain {
 
 /** Les dotations du Niveau 2 de la carrière du brouillon, au choix d'un jet de carrière gardé. CRB 013 l.11-13 */
 export const dotationsDuNiveauSuivantOffertes = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): readonly TrappingRef[] =>
-  levelsForCareer(d.careerId, cat).find((l) => l.level === 2)?.trappings ?? [];
+  ligneDuBrouillon(d, cat).find((l) => l.level === 2)?.trappings ?? [];
 /** Retient ou rend la dotation du Niveau 2 de rang `i` : retenue, elle se rend avec ses choix et ses totaux de dés, et ceux
  *  des dotations retenues après elle passent à leur nouvelle adresse (`adresseDeCreation.dotation`) ; sinon elle se
  *  retient tant que le gain du jet de carrière gardé a de la place — au-delà, le brouillon est INCHANGÉ. CRB 013 l.11-15 */
@@ -682,7 +688,7 @@ export function withOption(d: CreatorDraft, id: string, rangee: string | null, c
 
 /** Une rangée vécue du brouillon dont l'option donne des Augmentations : sa Carrière et le nombre de points qu'elle vaut.
  *  HEPG 20 l.9 */
-export interface RangeeVecue { option: OptionDeCreation; rangee: RangeeDOption; carriere: CarriereVecue; quota: number; parCompetence: number }
+export interface RangeeVecue { option: OptionDeCreation; rangee: RangeeDOption; carriere: CarriereVecue; ligne: readonly NiveauDeCarriere[]; quota: number; parCompetence: number }
 
 /** Les rangées vécues qui donnent des Augmentations, dans l'ordre de l'option. HEPG 20 l.9 */
 export function rangeesVecuesDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RangeeVecue[] {
@@ -692,7 +698,7 @@ export function rangeesVecuesDuBrouillon(d: CreatorDraft, cat: Catalogue = catal
     return !sp || !augmentations ? [] : rangeesVecues(prise).map((rangee) => {
       const carriere = d.options?.[prise.option.id]?.vecues?.[rangee.id] ?? { skillAdvances: {}, specChoices: {} };
       const tiree = !!carriere.jet && !!carriere.careerId && offreDuJet(sp, carriere.jet, cat).includes(carriere.careerId);
-      return { option: prise.option, rangee, carriere, quota: tiree ? augmentations.tiree : augmentations.choisie, parCompetence: augmentations.parCompetence };
+      return { option: prise.option, rangee, carriere, ligne: ligneDuHeros({ species: d.speciesId }, carriere.careerId ?? '', cat), quota: tiree ? augmentations.tiree : augmentations.choisie, parCompetence: augmentations.parCompetence };
     });
   });
 }
@@ -716,15 +722,15 @@ export function avecLeJetDeCarriereVecue(d: CreatorDraft, option: string, rangee
   return avecLaCarriereVecue(d, option, rangee, { jet: r, careerId: offreDuJet(sp, r, cat)[0], skillAdvances: {}, specChoices: {} });
 }
 /** Les Compétences du premier Niveau de la Carrière d'une rangée vécue. HEPG 20 l.9 */
-export const competencesVecues = ({ carriere }: Pick<RangeeVecue, 'carriere'>, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] =>
-  competencesDeCarriere(levelsForCareer(carriere.careerId ?? '', cat).find((l) => l.level === 1), { talents: [], skills: [] } as unknown as Combatant, carriere.specChoices, cat);
+export const competencesVecues = ({ carriere, ligne }: Pick<RangeeVecue, 'carriere' | 'ligne'>, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] =>
+  competencesDeCarriere(ligne.find((l) => l.level === 1), { talents: [], skills: [] } as unknown as Combatant, carriere.specChoices, cat);
 /** La spécialisation `spec` du joker à `adresse` de la Carrière de la rangée vécue `rangee` ; ses points le suivent. LDB 09 l.38 */
 export function withSpecVecue(d: CreatorDraft, option: string, rangee: string, adresse: AdresseDeCreation, spec: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const v = rangeeVecue(d, option, rangee, cat);
   const avant = v && competencesVecues(v, cat).find((c) => c.adresse === adresse);
   if (!v || !avant) return d;
   const specChoices = { ...v.carriere.specChoices, [adresse]: spec };
-  const apres = garanti(competencesVecues({ carriere: { ...v.carriere, specChoices } }, cat).find((c) => c.adresse === adresse), adresse, 'Compétence de la Carrière vécue');
+  const apres = garanti(competencesVecues({ ligne: v.ligne, carriere: { ...v.carriere, specChoices } }, cat).find((c) => c.adresse === adresse), adresse, 'Compétence de la Carrière vécue');
   const { [avant.cle]: n = 0, ...autres } = v.carriere.skillAdvances;
   return avecLaCarriereVecue(d, option, rangee, { ...v.carriere, specChoices, skillAdvances: n ? { ...autres, [apres.cle]: Math.min(v.parCompetence, (autres[apres.cle] ?? 0) + n) } : autres });
 }
@@ -1083,21 +1089,28 @@ export function withPettySpellToggled(d: CreatorDraft, id: string, cat: Catalogu
   return d.pettySpells.length < pettySpellQuota(d, cat) ? { ...d, pettySpells: [...d.pettySpells, id] } : d;
 }
 
+/** Ce qui ferme le Talent `talent` au héros partiel `probe` du brouillon (`refusDeLaPrise`), `null` s'il peut le prendre. Lu par
+ *  l'étape et par son offre. LDB 10 l.18 ; CRB 021 l.394 */
+export function refusDuTalentVise(probe: Combatant, talent: RefDesignee, cat: Catalogue): RaisonDuRefus | null {
+  const raison = refusDeLaPrise(probe, talent, cat);
+  if (!raison) return null;
+  return raison.motif === 'talentMax' ? { motif: 'maxiAtteint', talent } : { motif: 'progressionRefusee', qui: nomDe(probe), quoi: { talent }, raison };
+}
+
 /** Refus du Talent de carrière du brouillon, ou `null` : même lecture des emplacements du Niveau 1
- *  que `createHero` (`statutOuRefus`), puis le Maxi. Un brouillon restauré passe par ici avant
+ *  que `createHero` (`statutOuRefus`), puis la prise (`refusDuTalentVise`). Un brouillon restauré passe par ici avant
  *  toute construction. */
 export function refusDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (!d.careerTalent) return { motif: 'creationInachevee', reste: 'talentDeCarriere' };
   const { id, spec } = d.careerTalent;
-  const levels = levelsForCareer(d.careerId, cat);
+  const levels = ligneDuBrouillon(d, cat);
   const tSlots = talentSlots(levels, 1, cat);
   switch (statutOuRefus(tSlots, {}, id, spec, [...skillSlots(levels, 1, cat), ...tSlots], cat)) {
     case 'absent': return { motif: 'talentCarriereAbsent', talent: d.careerTalent };
     case 'sansSpec': return { motif: 'talentCarriereSansSpec', talent: d.careerTalent };
     case 'nonCouvert': return { motif: 'talentCarriereNonCouvert', talent: d.careerTalent };
   }
-  if (talentMaxReached(probeHero(d, false, undefined, cat), id, spec, cat)) return { motif: 'maxiAtteint', talent: d.careerTalent };
-  return null;
+  return refusDuTalentVise(probeHero(d, false, undefined, cat), d.careerTalent, cat);
 }
 
 /** Options du Talent de carrière (emplacements du Niveau 1) : les désignations proposées par un joker
@@ -1129,7 +1142,7 @@ export function withCareerTalentSpec(d: CreatorDraft, ref: RefASpecialisation, s
  *  spécialisation quand elle est au choix (`specialisationsLibres`). LDB 05 l.535 ; LDB 10 l.17-18 */
 export function withDefaultCareerTalent(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const probe = probeHero(d, false, false, cat);
-  const libre = (r: RefDesignee) => !talentMaxReached(probe, r.id, r.spec, cat);
+  const libre = (r: RefDesignee) => !refusDeLaPrise(probe, r, cat);
   if (d.careerTalent && libre(d.careerTalent)) return d;
   const option = careerTalentOptions(d, cat).find((o) => (o.choices ? o.choices.some(libre) : !!o.selected && libre(o.selected)));
   return option ? withCareerTalent(d, option.choices ? { id: option.ref.id } : option.selected) : d;
@@ -1145,7 +1158,7 @@ export function specialisationsLibres(d: CreatorDraft, cible: 'talentDeCarriere'
     if (!d.careerTalent || d.careerTalent.spec) return [];
     const { id } = d.careerTalent;
     return careerTalentOptions(d, cat).filter((o) => o.ref.id === id)
-      .map((o) => (o.choices ?? []).flatMap(({ spec }) => (spec && !talentMaxReached(probe, id, spec, cat) ? [spec] : [])))
+      .map((o) => (o.choices ?? []).flatMap(({ spec }) => (spec && !refusDeLaPrise(probe, { id, spec }, cat) ? [spec] : [])))
       .find((l) => l.length) ?? [];
   }
   const attendue = [
@@ -1208,13 +1221,14 @@ function refusDeLEntrepriseDuBrouillon(d: CreatorDraft, e: EntrepriseDeDepart, c
 }
 
 /** Les dotations du brouillon par leur source : celles de sa classe, de son Niveau 1, puis celles du Niveau 2 retenues
- *  (`dotationsDuNiveauSuivant`). LDB 05 l.552 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
+ *  (`dotationsDuNiveauSuivant`), échangeables selon sa race. DPG 20 l.31-43 ; LDB 05 l.552 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
 export function dotationsParSource(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { source: 'classe' | 'niveau' | 'niveauSuivant'; refs: TrappingRef[] }[] {
   const offertes = dotationsDuNiveauSuivantOffertes(d, cat);
+  const echangeables = (refs: readonly TrappingRef[]) => dotationsEchangeables(refs, { species: d.speciesId }, cat);
   return [
-    { source: 'classe', refs: dotationsDeLaClasse(d.careerId, cat) },
-    { source: 'niveau', refs: dotationsDuPnj(d.careerId, 1, cat) },
-    { source: 'niveauSuivant', refs: d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? []) },
+    { source: 'classe', refs: echangeables(dotationsDeLaClasse(d.careerId, cat)) },
+    { source: 'niveau', refs: echangeables(dotationsDuPnj(d.careerId, 1, cat)) },
+    { source: 'niveauSuivant', refs: echangeables(d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])) },
   ];
 }
 
@@ -1545,6 +1559,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
     starId: d.star,
     xpBonus: xpTotal(d, cat),
     dotations: { objets: dotations.flatMap((r) => r.objets), sommes: dotations.flatMap((r) => r.sommes), mentions: dotations.flatMap((r) => r.mentions) },
+    choixDeDotation: d.trappingChoices,
     pettySpells: d.pettySpells,
     variante: d.variante ? garanti(poseDeLaVariante(sp, d.variante, cat), d.variante.facultatif, 'variante offerte') : undefined,
     details: {
@@ -1735,12 +1750,15 @@ function refusDesCompetencesDeCarriere(d: CreatorDraft, cat: Catalogue): RaisonD
   const { total, quota } = repartition(d, 'competence', cat);
   const { plafond, pas } = procedureDe(d).competencesDeCarriere;
   if (total !== quota) return { motif: 'augmentationsDeCarriere', n: quota / pas, actuel: total / pas };
+  const porteur = probeHero(d, true, undefined, cat);
   for (const c of careerSkillEntries(d, cat)) {
     const adv = d.skillAdvances[c.cle] ?? 0;
     const competence = c.designee ? refLabel('skills', c.designee, undefined, cat) : dataLabel(advancementLabel('skills', c.ref, cat));
     if (adv < 0 || adv > plafondDeLaCompetence(d, c.cle)) return { motif: 'maxAugmentationsParCompetence', max: plafond / pas, competence };
     if (adv % pas !== 0) return { motif: 'augmentationsParPas', pas, competence };
     if (adv > 0 && !c.designee) return { motif: 'specialisationAChoisir', competence };
+    const avec = adv > 0 && c.designee ? incompatibiliteDe(porteur, { type: 'skill', id: c.designee.id }, cat) : null;
+    if (avec && c.designee) return { motif: 'competencePrise', competence: c.designee, raison: { motif: 'incompatible', avec } };
   }
   return null;
 }

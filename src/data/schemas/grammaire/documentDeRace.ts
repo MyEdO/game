@@ -12,6 +12,7 @@ import { refuserSansProvenance } from './document';
 import { maisonSchema, plageEntiereSchema, sourceRefSchema, tirageSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
 import { ref } from './ref';
+import { echangeDeDotationSchema } from './reference';
 
 const DU_DOCUMENT_DE_RACE = { raison: 'une sous-table du document de race, que seul le document de race compose', ticket: 5892 } as const;
 
@@ -88,3 +89,13 @@ export const suffixesPatronymiquesSchema = structureDuDomaine(nommerChamps(z.str
   M: z.array(z.string()),
   F: z.array(z.string()),
 }), { M: { label: 'Masculin' }, F: { label: 'Féminin' } }), DU_DOCUMENT_DE_RACE);
+
+/** DPG 20 l.31-45 */
+export const echangesDeRaceSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  gatedByRule: ref('regleOptionnelle').optional(),
+  source: sourceRefSchema,
+  maison: z.string().min(1).optional(),
+  lignes: z.array(echangeDeDotationSchema).min(1),
+}), {
+  gatedByRule: { label: 'règle optionnelle requise' }, source: { label: 'source' }, maison: { label: 'maison' }, lignes: { label: 'échanges' },
+}), { raison: 'les échanges de dotations d’une race, sous une seule règle et une seule source', ticket: 7493 });

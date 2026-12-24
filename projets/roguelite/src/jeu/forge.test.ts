@@ -114,13 +114,14 @@ describe('les achats de la forge', () => {
   it('le Duelliste de niveau 3 qui manie deux armes achète un second pistolet, tenu en main secondaire du set de tir', () => {
     const e = auHameau(6, 2);
     for (let i = 0; i < 2; i++) expect(ameliorer(e, 'salle')).toBeNull();
-    const h = recrue(e, { ...profilDe('duelliste'), niveau: 3 });
+    const auPistolet = (n = 0): Heros => { const r = recrue(e, { ...profilDe('duelliste'), niveau: 3 }); return panoplie(r).tir?.id === 'pistolet' || n > 40 ? r : auPistolet(n + 1); };
+    const h = auPistolet();
     h.c.xp = 1000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'maniement-de-deux-armes' } })).toBeNull();
-    const premier = panoplie(e.heros(h.c.id)!).tir!.id!;
+    if (panoplie(e.heros(h.c.id)!).tir?.id !== 'pistolet') expect(acheterUneArme(e, h.c.id, 'pistolet')).toBeNull(); // l'arme de tir de la recrue est tirée au sort
     expect(acheterUneArme(e, h.c.id, 'pistolet')).toBeNull();
     const membre = e.heros(h.c.id)!.c;
-    const tir = membre.loadouts!.find((l) => membre.items!.find((i) => i.uid === l.main)?.trappingId === premier)!;
+    const tir = membre.loadouts!.find((l) => membre.items!.find((i) => i.uid === l.main)?.trappingId === 'pistolet')!;
     expect(membre.items!.find((i) => i.uid === tir.secondaire)?.trappingId).toBe('pistolet');
   });
 });

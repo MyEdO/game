@@ -15,6 +15,7 @@
  *                   (Rounds/horloge) à la pose, contrairement à `clock`.
  *  - `tours`      : « jusqu'à la fin du prochain Turn de `par` » (CRB 021 l.63) — décrémentée à chaque fin d'un Turn de
  *                   `par`, joué ou sauté (`tickTurn`) ; 2 posée pendant son Turn, 1 sinon ; inerte au tick de Round.
+ *                   `auDebut` : au début de ce Turn au lieu de sa fin (CRB 071 l.219).
  *
  * Les échelles sont MUTUELLEMENT EXCLUSIVES par construction (un sort a une durée en Rounds OU en
  * minutes/heures/jours, jamais les deux — cf. `combatFlow` : `clockMin` n'est calculé que si `rounds`
@@ -25,7 +26,7 @@ export type Duration =
   | { scale: 'clock'; until: number }
   | { scale: 'permanent' }
   | { scale: 'adventure' }
-  | { scale: 'tours'; par: string; left: number };
+  | { scale: 'tours'; par: string; left: number; auDebut?: true };
 
 /** Libellé CANONIQUE d'un RESTE de durée d'HORLOGE, en minutes de `gameTime` — vocabulaire UNIQUE de
  *  l'échelle `clock`. L'unité suit la grandeur (minutes < 1 h, heures < 1 j, sinon jours), arrondie au cran SUPÉRIEUR : une
@@ -68,7 +69,11 @@ export const jusquALaFinDuProchainTourDe = (par: string, pendantSonTour: boolean
 /** La durée qui court jusqu'à la fin du Turn de `par`. CRB 038 l.179-185 ; ADE II 04 l.466 */
 export const jusquALaFinDuTourDe = (par: string): Duration => ({ scale: 'tours', par, left: 1 });
 
-/** Avance une durée de la fin d'UN Turn de `parId`, joué ou sauté : seule l'échelle `tours` de ce `par` bouge. CRB 021 l.63 */
-export function tickTurn(d: Duration, parId: string): Duration {
-  return d.scale === 'tours' && d.par === parId ? { ...d, left: d.left - 1 } : d;
+/** La durée qui court jusqu'au début du prochain Turn de `par`. CRB 071 l.219 */
+export const jusquAuDebutDuProchainTourDe = (par: string): Duration => ({ scale: 'tours', par, left: 1, auDebut: true });
+
+/** Avance une durée du début ou de la fin d'UN Turn de `parId`, joué ou sauté : seule l'échelle `tours` de ce `par`, comptée
+ *  à ce moment, bouge. CRB 021 l.63 ; CRB 071 l.219 */
+export function tickTurn(d: Duration, parId: string, moment: 'debut' | 'fin'): Duration {
+  return d.scale === 'tours' && d.par === parId && (d.auDebut === true) === (moment === 'debut') ? { ...d, left: d.left - 1 } : d;
 }

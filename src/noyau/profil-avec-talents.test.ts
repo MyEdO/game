@@ -66,7 +66,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
   describe.each([['un héros', () => heros()], ['une créature', () => creature(cat)]] as const)('%s', (_nom, porteur) => {
     it('l’Initiative d’ouverture, sous chaque méthode (LDB 13 l.29, l.40)', () => {
       const de = makeRNG(3).int(1, 10);
-      const par = (methode: 'fixed-i' | 'roll-i' | 'roll-bi') => { setRule('combat-methode-initiative', methode); return rollInitiative(porteur(), makeRNG(3), cat); };
+      const par = (methode: 'fixed-i' | 'roll-i' | 'roll-bi') => { setRule('combat-methode-initiative', methode); return rollInitiative(porteur(), [], makeRNG(3), cat); };
       expect([par('fixed-i'), par('roll-i'), par('roll-bi')]).toEqual([30, 30 + de, de + 3 + 3]);
     });
 

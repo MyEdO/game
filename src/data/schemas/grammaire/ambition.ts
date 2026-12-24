@@ -8,7 +8,10 @@ import { structureDuDomaine } from './interne/domaine';
 import { executeesDe, mecaniqueDe, REGIMES_DES_HEROS_VISES } from './mecanique';
 import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps } from './meta';
-import { conditionCondCtxSchema } from './campagne';
+import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { cibleDeRef, varianteAdmise, varianteDe, type CiblePsy } from '../../../engine/psych/ciblage';
+import type { Condition } from '../../../engine/flowCore';
+import { conditionCondCtxSchema, type exempleDAmbitionSchema } from './campagne';
 import { affinerAvecCatalogues, idDe, ref, refs } from './ref';
 import { lireLesCiblesPsy } from './reference';
 
@@ -27,18 +30,19 @@ const placesDAmbitionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   auDela: { label: 'Au-delà', hint: 'Points de Chance en moins à la séance suivante, pour chacune de plus' },
 }), { raison: 'les places d’une sorte d’Ambition qui en tient plusieurs, que seul leur catalogue compose', ticket: 7318 });
 
-/** Le Trait psychologique à Cible que tient envers la Cible de l'Ambition (`ambitionSchema`, `cible`) chaque héros qui la
- *  porte et satisfait `when`, tant qu'elle court. DPG 22 l.49, l.67 */
+/** Le Trait que tient chaque héros qui porte l'Ambition et satisfait `when`, tant qu'elle court : un Trait psychologique,
+ *  envers la Cible de l'Ambition (`ambitionSchema`, `cible`), ou un Trait sans Cible. DPG 22 l.49, l.67 ; HEPG 17 l.7-21 */
 const traitDAmbitionSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogues(z.strictObject({
-  trait: ref(idDe('psychology', undefined, { nue: true })),
+  trait: ref(idDe('trait', undefined, { nue: true })),
   when: conditionCondCtxSchema.optional(),
 }), (lire) => {
   const { estCibleType } = lireLesCiblesPsy(lire);
+  const cat = lire.catalogueLu('psychology');
   return ({ trait }, ctx) => {
-    if (!estCibleType(trait.id)) ctx.addIssue({ code: 'custom', path: ['trait'], message: `« ${trait.id} » ne vise aucune Cible : voir ses « cibles » (psychology.json).` });
+    if (entreeDe('psychologies', trait.id, cat()) && !estCibleType(trait.id)) ctx.addIssue({ code: 'custom', path: ['trait'], message: `« ${trait.id} » ne vise aucune Cible : voir ses « cibles » (psychology.json).` });
   };
 }), {
-  trait: { label: 'Trait psychologique' },
+  trait: { label: 'Trait' },
   when: { label: 'Pour quel héros', hint: 'Jugée sur chaque héros qui la porte ; absente, tous' },
 }), { raison: 'le Trait d’une Ambition en cours, que seul le catalogue des sortes compose', ticket: 7318 });
 
@@ -63,20 +67,23 @@ const talentDAmbitionSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** Une sorte d'Ambition sous un cœur de règles : qui peut la porter (`when`, jugée au contexte du porteur), les sortes dont
  *  une Ambition en cours l'empêche, et réciproquement (`exclusiveDe`), combien il en prend (`places` ; absent, une,
- *  qu'une autre remplace), ce qu'elle fait tenir tant qu'elle court (`tantQuElleCourt`), la sorte dont elle prend la place (`aLaPlaceDe`), ce que chaque héros
+ *  qu'une autre remplace), ce qu'elle fait tenir tant qu'elle court (`tantQuElleCourt`), la sorte dont elle prend la place (`aLaPlaceDe`), celle dont une Ambition offerte se
+ *  prend aussi comme elle (`deLaSorte`), si aucune autre ne la remplace tant qu'elle court (`tenace`), ce que chaque héros
  *  payé reçoit à la séance où elle avance (`auProgres`) et quand elle s'accomplit (`auSolde`), si le héros peut
  *  prendre sa retraite à la place (`retraite`), ce que chacune encore en cours à sa mort retient de la part de PX due au prochain
  *  héros de son joueur (`retenueAuDeces`), les Talents dont chaque achat y compte pour une (`talents`), si elle passe alors à
  *  ce prochain héros, parent du mort (`repriseParUnParent`), si, au carnet de tous ceux qui peuvent la porter, elle paie aussi
  *  les autres quand le premier l'accomplit (`commune`), et si l'accomplie garde sa place jusqu'à la fin de la séance (`suivanteALaSeance`). Celle qui prend la place d'une autre en suit les exclusions et
  *  les places, moins ce que ses propres `places` en limitent au départ.
- *  LDB 05 l.795-800, l.837-842 ; CRB 017 l.23-25, l.68-70 ; DPG 22 l.7, l.33, l.59, l.67, l.73 ; DPG 21 l.39-49 */
+ *  LDB 05 l.795-800, l.837-842 ; CRB 017 l.23-25, l.68-70 ; DPG 22 l.7, l.33, l.59, l.67, l.73 ; DPG 21 l.39-49 ; HEPG 17 l.11, l.46 */
 export const ambitionDUnCoeurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   when: conditionCondCtxSchema.optional(),
   exclusiveDe: refs('sorteDAmbition', { min: 1 }).optional(),
   places: placesDAmbitionSchema.optional(),
   tantQuElleCourt: traitDAmbitionSchema.optional(),
   aLaPlaceDe: ref('sorteDAmbition').optional(),
+  deLaSorte: ref('sorteDAmbition').optional(),
+  tenace: z.literal(true).optional(),
   auProgres: opsDuHerosPaye.optional(),
   auSolde: opsDuHerosPaye,
   retraite: z.literal(true).optional(),
@@ -97,6 +104,8 @@ export const ambitionDUnCoeurSchema = structureDuDomaine(nommerChamps(z.strictOb
   places: { label: 'Plusieurs à la fois', hint: 'Combien son porteur en prend ; absent, une seule, qu’une autre remplace' },
   tantQuElleCourt: { label: 'Tant qu’elle court' },
   aLaPlaceDe: { label: 'À la place de', hint: 'La sorte d’Ambition dont elle prend la place ; absente, elle a la sienne' },
+  deLaSorte: { label: 'Prise dans la sorte', hint: 'Une Ambition offerte de cette sorte se prend aussi comme celle-ci' },
+  tenace: { label: 'Tenace', hint: 'Tant qu’elle court, aucune autre ne la remplace' },
   auProgres: { label: 'À la séance où elle avance', hint: 'Ce que reçoit chaque héros payé' },
   auSolde: { label: 'Une fois accomplie', hint: 'Ce que reçoit chaque héros payé' },
   retraite: { label: 'Ou la retraite', hint: 'Accomplie, le héros peut quitter le jeu au lieu d’être payé : la moitié de ses PX gagnés passe au prochain de son joueur' },
@@ -106,3 +115,47 @@ export const ambitionDUnCoeurSchema = structureDuDomaine(nommerChamps(z.strictOb
   talents: { label: 'Talents qui en tiennent lieu', hint: 'Chaque achat de l’un d’eux compte pour une de plus, en cours à la mort de son porteur' },
   suivanteALaSeance: { label: 'La suivante à la fin de la séance', hint: 'Accomplie, elle garde sa place jusqu’à la fin de la séance' },
 }), { raison: 'ce que vaut une sorte d’Ambition sous un cœur de règles, que seul leur catalogue compose', ticket: 7318 });
+
+/** Ce que le jugement d'une Ambition lit de sa sorte (`sortesDAmbition.json`). */
+export interface SorteLue {
+  coeurs: Partial<Record<string, z.output<typeof ambitionDUnCoeurSchema>>>;
+  exemples?: readonly AmbitionLue[];
+}
+type AmbitionLue = Pick<z.output<typeof exempleDAmbitionSchema>, 'id' | 'cible' | 'heritiers' | 'etapes'>;
+
+/** Les Cibles dont `c` attend qu'elles soient abattues (`abattu`), hors de toute négation. DPG 22 l.53 */
+const ciblesAbattues = (c: Condition): CiblePsy[] => (c.kind === 'abattu' ? [cibleDeRef(c.cible)] : c.kind === 'all' || c.kind === 'any' ? c.of.flatMap(ciblesAbattues) : []);
+
+/** Refuse, à son `chemin`, chaque Ambition de `jugees` sans étape, dont l'id ou celui d'une étape est déjà pris par une autre,
+ *  `autres` comprises (la clé de leur objectif, MyEdO/game#7019), ou à Cible (`heritiers` compris) que le Trait psychologique de
+ *  sa sorte n'attend pas, ou qu'aucune étape ne reconnaît abattue. DPG 22 l.53 */
+export function refuserLesAmbitionsFautives(
+  jugees: readonly { ambition: AmbitionLue; sorte: SorteLue | undefined; chemin: readonly (string | number)[] }[],
+  autres: readonly AmbitionLue[], cat: Catalogue, ctx: z.RefinementCtx,
+): void {
+  const ids = new Set(autres.map((a) => a.id));
+  const ambitionDeLEtape = new Map(autres.flatMap((a) => a.etapes.map((e) => [e.id, a.id] as const)));
+  for (const { ambition, sorte, chemin } of jugees) {
+    const faute = (path: readonly (string | number)[], message: string): void => ctx.addIssue({ code: 'custom', path: [...chemin, ...path], message });
+    if (ids.has(ambition.id)) faute(['id'], `l'id « ${ambition.id} » est déjà celui d'une autre Ambition.`);
+    ids.add(ambition.id);
+    if (!ambition.etapes.length) faute(['etapes'], 'aucune étape : une Ambition en porte au moins une.');
+    const traits = Object.values(sorte?.coeurs ?? {}).flatMap((c) => c?.tantQuElleCourt?.trait.id ?? []).filter((id) => entreeDe('psychologies', id, cat));
+    const { cible, heritiers = [] } = ambition;
+    const nonVisee = (c: NonNullable<typeof cible>) => traits.some((trait) => !varianteAdmise(trait, varianteDe(cibleDeRef(c)), cat));
+    const NON_VISEE = 'Le Trait de sa sorte ne vise pas cette sorte de Cible : voir ses « cibles » (psychology.json).';
+    if (heritiers.length && !cible) faute(['heritiers'], 'Un héritier succède à une Cible : elle manque.');
+    if (cible && !traits.length) faute(['cible'], 'Cible sans effet : sa sorte ne fait tenir aucun Trait à Cible.');
+    if (cible && nonVisee(cible)) faute(['cible'], NON_VISEE);
+    const abattues = new Set(ambition.etapes.flatMap((e) => (e.quand ? ciblesAbattues(e.quand) : [])));
+    heritiers.forEach((h, j) => {
+      if (nonVisee(h.cible)) faute(['heritiers', j, 'cible'], NON_VISEE);
+      if (cible && abattues.has(cibleDeRef(cible)) && !abattues.has(cibleDeRef(h.cible))) faute(['heritiers', j, 'cible'], 'Aucune étape ne se franchit quand cet héritier est abattu, alors qu’une le fait pour la Cible.');
+    });
+    ambition.etapes.forEach((etape, j) => {
+      const autre = ambitionDeLEtape.get(etape.id);
+      if (autre !== undefined && autre !== ambition.id) faute(['etapes', j, 'id'], `l'id d'étape « ${etape.id} » est déjà celui d'une étape de l'Ambition « ${autre} ».`);
+      ambitionDeLEtape.set(etape.id, ambition.id);
+    });
+  }
+}

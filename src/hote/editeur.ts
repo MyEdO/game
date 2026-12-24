@@ -1326,7 +1326,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
     const talents = p.talentsDeCarriere?.[id] ?? [];
     const competences = p.competencesDeCarriere?.[id] ?? [];
     const slots = skillSlots(levels, niveau, cat);
-    const { designations } = designationsDeCarriere(id, niveau, competences, cat);
+    const { designations } = designationsDeCarriere(levels, niveau, competences, cat);
     const sans = <T>(table: Readonly<Record<string, T>> | undefined, cle: string) => Object.fromEntries(Object.entries(table ?? {}).filter(([c]) => c !== cle));
     return [
       choix(cle, t(id === actuelle?.id ? 'ecran.editeur.carriere.actuelle' : 'ecran.editeur.carriere', { carriere: entreeDe('careers', id, cat)!.label }), [

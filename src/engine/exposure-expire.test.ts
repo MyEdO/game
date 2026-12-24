@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { applyExposureFailure, fixerLEcheanceDExposition } from './exposure';
 import { catalogueDExposition } from './expositionDeTest.testkit';
 import { d10, makeRNG } from './dice';
-import { echuAHorloge } from './conditions';
+import { echuAHorloge, perteSansCritique } from './conditions';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
@@ -24,8 +24,8 @@ describe('dissipation comptée depuis le dernier Test — politique de durée D�
   it('PARITÉ : les pénalités d’Exposition (froid ET chaleur) sont les SEULES à déclarer `expiresOnRespite`', () => {
     for (const kind of ['froid', 'chaleur'] as const) {
       const c = hero();
-      applyExposureFailure(c, 1, d10(makeRNG(1)), kind, 0, cat);
-      applyExposureFailure(c, 2, d10(makeRNG(1)), kind, 0, cat);
+      applyExposureFailure(c, 1, d10(makeRNG(1)), kind, 0, cat, perteSansCritique(cat));
+      applyExposureFailure(c, 2, d10(makeRNG(1)), kind, 0, cat, perteSansCritique(cat));
       const posed = c.activeEffects ?? [];
       expect(posed.length, kind).toBeGreaterThan(0);
       expect(posed.every((e) => e.expiresOnRespite === true), kind).toBe(true);
@@ -38,7 +38,7 @@ describe('dissipation comptée depuis le dernier Test — politique de durée D�
     for (const kind of ['froid', 'chaleur'] as const) {
       for (const rang of [1, 2]) {
         const c = hero();
-        applyExposureFailure(c, rang, d10(makeRNG(1)), kind, 5000, cat);
+        applyExposureFailure(c, rang, d10(makeRNG(1)), kind, 5000, cat, perteSansCritique(cat));
         const posed = (c.activeEffects ?? []).filter((e) => e.expiresOnRespite);
         expect(posed.length, `${kind} ${rang}`).toBeGreaterThan(0);
         expect(posed.map((e) => e.duration), `${kind} ${rang}`).toEqual(posed.map(() => ({ scale: 'clock', until: 5000 + heures() + 1 })));
@@ -48,15 +48,15 @@ describe('dissipation comptée depuis le dernier Test — politique de durée D�
 
   it('le Test fixe une échéance unique : les pénalités tiennent N heures pile, tombent passé N heures', () => {
     const c = hero();
-    applyExposureFailure(c, 1, d10(makeRNG(1)), 'froid', 5000, cat);
+    applyExposureFailure(c, 1, d10(makeRNG(1)), 'froid', 5000, cat, perteSansCritique(cat));
     expect(c.activeEffects!.some(echuAHorloge(5000 + heures()))).toBe(false);
     expect(c.activeEffects!.every(echuAHorloge(5000 + heures() + 1))).toBe(true);
   });
 
   it('un Test suivant refixe d’un bloc l’échéance de toutes, celles qu’il pose comprises', () => {
     const c = hero();
-    applyExposureFailure(c, 1, d10(makeRNG(1)), 'froid', 5000, cat);
-    applyExposureFailure(c, 2, d10(makeRNG(1)), 'froid', 7000, cat);
+    applyExposureFailure(c, 1, d10(makeRNG(1)), 'froid', 5000, cat, perteSansCritique(cat));
+    applyExposureFailure(c, 2, d10(makeRNG(1)), 'froid', 7000, cat, perteSansCritique(cat));
     expect(new Set(c.activeEffects!.map((e) => JSON.stringify(e.duration))).size).toBe(1);
     expect(c.activeEffects!.some(echuAHorloge(7000 + heures()))).toBe(false);
     expect(c.activeEffects!.every(echuAHorloge(7000 + heures() + 1))).toBe(true);

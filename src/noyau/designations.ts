@@ -23,6 +23,9 @@ import { libelleDeLUsage } from './verdictDeConsommation';
 import { rachatsPortes } from '../engine/rachat';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { learnableSpells } from '../engine/grimoire';
+import { cleDuSortAApprendre } from './depenseDePx';
 import { sourcesDuCatalogue } from '../engine/croissances';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { t } from '../i18n';
@@ -38,7 +41,6 @@ import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage } from '../engine/possession';
 import { locationLabel, type Combatant } from '../engine/types';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
@@ -65,8 +67,9 @@ import {
   betesActrices,
   porteurParId,
   inBattleId,
+  maitreDuPorteur,
 } from './monde/combatants';
-import { capsDePousseeEnAttente, choixDeCiblesEnAttente, formesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
+import { capsDePousseeEnAttente, choixDeCiblesEnAttente, domainesEnAttente, formesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
@@ -81,6 +84,7 @@ import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
 import { nomEnVue } from './visionDuGroupe';
 import { jaugeDuMoral } from '../engine/crewMorale';
 import { findCargoById } from '../engine/cargo';
+import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
 
@@ -125,6 +129,8 @@ export type IdDeChanson = string;
 export type IdDeFormeConjuree = string;
 /** Un choix de cibles déclaré par le sort en attente. */
 export type IdDeChoixDeCibles = string;
+/** Un Domaine offert au sort en attente (`domainesEnAttente`). HEPG 35 l.29 */
+export type IdDeDomaineDuLancement = string;
 /** Un cap offert aux poussées au choix du sort en attente (`capsDePousseeEnAttente`). VDM 06 l.427 */
 export type IdDeCapDePoussee = string;
 /** Une option de Surincantation offerte au sort en attente, par sa clé (`CleDOption`). LDB 47 l.17 */
@@ -149,6 +155,8 @@ export type IdDePorte = string;
 export type IdDIndice = string;
 /** Une Ambition du narratif de la campagne, par son `id`. */
 export type IdDAmbition = string;
+export type IdDEtapeDAmbition = string;
+export type IdDeSorteDAmbition = string;
 /** Un pré-tiré de la donnée (`pregens.json`), par son `id`. */
 export type IdDePretire = string;
 /** Une offre du registre des actions qui arme une intention (`run: armerLIntention`, `actions.json`), par son `id`. */
@@ -176,6 +184,8 @@ export type IdDOffreDeCargaison = string;
 export type IdDeDepot = string;
 /** Un sort du catalogue (`spells.json`). */
 export type IdDeSort = string;
+/** Un sort à apprendre : son id, ou sa clé sous le Domaine où un héros le retiendrait (`cleDuSortAApprendre`). HEPG 35 l.27 */
+export type IdDeSortAApprendre = string;
 /** Une préparation d'un objet que le jeu connaît (`preparationSchema`). MSRC 04 l.77-93 */
 export type IdDUsage = UsageVise;
 /** Un set d'armes d'un combattant (`WeaponLoadout.id`). */
@@ -351,6 +361,8 @@ const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'creatures'): Designati
 const sansNom: Nommer = () => null;
 const atoutsDeLattaque = (s: Jeu) => (fenetreDAttaque(s)?.choixDAtout?.options ?? []).flatMap((o) =>
   o.valeur === null ? [] : [{ id: o.valeur, label: o.libelle }]);
+/** Les Ambitions de la partie (`ambitionsDeLaPartie`). */
+const lesAmbitions = (s: JeuDesDesignations) => [...ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).values()];
 /** Les lieux visables de la cible de l'attaque en attente ; sans attaque, ceux d'un corps. LDB 14 l.73 ; EDOC 07 l.314 */
 const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
   const cat = catalogueDu(s);
@@ -477,6 +489,11 @@ export const DESIGNATIONS = {
     lire: (s) => ids(choixDeCiblesEnAttente(s)),
     nom: (s) => parLabel(choixDeCiblesEnAttente(s)),
   },
+  IdDeDomaineDuLancement: {
+    mot: 'id de Domaine du lancement',
+    lire: (s) => ids(domainesEnAttente(s)),
+    nom: (s) => parLabel(domainesEnAttente(s)),
+  },
   IdDeCapDePoussee: {
     mot: 'id de cap de poussée',
     lire: (s) => ids(capsDePousseeEnAttente(s)),
@@ -546,6 +563,11 @@ export const DESIGNATIONS = {
     ),
   },
   IdDeSort: { mot: 'id de sort', ...designationDeCollection('spells') },
+  IdDeSortAApprendre: {
+    mot: 'clé de sort à apprendre',
+    lire: (s) => sansDoublon([...ids(collectionDuCatalogue('spells', catalogueDu(s))), ...porteursDAvancement(s).flatMap((h) => learnableSpells(h, catalogueDu(s), maitreDuPorteur(s, h.id)).map(cleDuSortAApprendre))]),
+    nom: (s) => { const cat = catalogueDu(s); return (cle) => { const ref = parseRefKey(cle); return entreeDe('spells', ref.id, cat) ? refLabel('spells', ref, undefined, cat) : null; }; },
+  },
   IdDePanoplie: { mot: 'id de panoplie', lire: (s) => sansDoublon(ids(lesPanoplies(s))), nom: (s) => parLabel(lesPanoplies(s)) },
   IdDeCondition: { mot: 'id d’État', ...designationDeCollection('etats') },
   IdDAffliction: {
@@ -752,5 +774,11 @@ export const DESIGNATIONS = {
     nom: (s) => indexe(lesOptionsDEtape(s), (o) => o.key, (o) => o.label),
   },
   IdDIndice: { mot: 'id d’indice', lire: (s) => Object.keys(s.clues), nom: (s) => indexe(s.campaignNarratif?.indices ?? [], (i) => i.id, (i) => i.titre) },
-  IdDAmbition: { mot: 'id d’Ambition', lire: (s) => (s.campaignNarratif?.ambitions ?? []).map((a) => a.id), nom: (s) => indexe(s.campaignNarratif?.ambitions ?? [], (a) => a.id, (a) => a.titre) },
+  IdDAmbition: { mot: 'id d’Ambition', lire: (s) => lesAmbitions(s).map((a) => a.id), nom: (s) => indexe(lesAmbitions(s), (a) => a.id, (a) => a.titre) },
+  IdDEtapeDAmbition: {
+    mot: 'id d’étape d’Ambition',
+    lire: (s) => lesAmbitions(s).flatMap((a) => a.etapes.map((e) => e.id)),
+    nom: (s) => indexe(lesAmbitions(s).flatMap((a) => a.etapes), (e) => e.id, (e) => e.desc ?? e.id),
+  },
+  IdDeSorteDAmbition: { mot: 'id de sorte d’Ambition', lire: (s) => ids(collectionDuCatalogue('sortesDAmbition', catalogueDu(s))), nom: (s) => parLabel(collectionDuCatalogue('sortesDAmbition', catalogueDu(s))) },
 } satisfies Record<string, Designation>;
