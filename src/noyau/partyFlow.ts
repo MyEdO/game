@@ -898,10 +898,14 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
 const COMPOSANT_D_INCANTATION = 'composant-d-incantation';
 
 /** Coût d'un composant de `hero` pour le Sort `sp`, au Domaine où il le lance (`auDomaineDuLancement`), par la règle en vigueur (`composant`) : la part du NI en pistoles d'argent, ou le
- *  prix d'un Sort au NI 0 ; le NI en sous de cuivre pour la Sorcellerie. LDB 46 l.113 ; LDB 47 l.309 ; LDB 49 l.5 ; CRB 070 l.45 */
+ *  prix d'un Sort au NI 0 ; celui que dit son Domaine (`composant.prix`) ; le NI en sous de cuivre pour la Sorcellerie. LDB 46 l.113 ; LDB 47 l.309 ;
+ *  LDB 49 l.5 ; CRB 070 l.45 ; CRB 072 l.11, l.81 */
 function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Catalogue): Money {
   const ni = sp.cn ?? 0;
-  if (isSorceryDomain(auDomaineDuLancement(hero, sp, cat), cat)) return toMoney({ brass: ni });
+  const auDomaine = auDomaineDuLancement(hero, sp, cat);
+  const prix = entreeDe('domains', auDomaine.domainId?.id, cat)?.composant?.prix;
+  if (prix !== undefined) return toMoney({ brass: prix });
+  if (isSorceryDomain(auDomaine, cat)) return toMoney({ brass: ni });
   const { prixSansNi = 0, partDuNi } = politiqueDIncantation('composant', cat);
   if (!ni) return toMoney({ brass: prixSansNi });
   const pistoles = ni * partDuNi;

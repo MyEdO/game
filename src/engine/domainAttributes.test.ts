@@ -10,7 +10,7 @@ import {
   hasArcaneTalent,
   metalAPAt,
   domainMissileMods,
-  domainOnHitEffects,
+  effetsDesAttributs,
   domainCasterOps,
   domainSeaFocalisationDR,
   domainSeaFocalisationDoubled,
@@ -128,7 +128,7 @@ const CATALOGUE = catalogueDeTest({
  *  les vues d'acteur du lanceur/cible). `caster` adverse = camp ≠ (hero vs enemy). `domainId` = id STABLE. */
 const applyDomain = (caster: Combatant, target: Combatant, domainId: string, rng: RNG = seq([])): Applique => {
   const lines: Applique = [];
-  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }));
+  for (const eff of effetsDesAttributs(caster, { domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, rng, caster, catalogue: CATALOGUE }));
   return lines;
 };
 
@@ -293,7 +293,7 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
       'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, footprintSide: parTaille },
     });
     const get = (() => ({ battle: { combatants: all }, catalogue: cat })) as unknown as Get;
-    applyTriggeredEffects(get, caster, domainOnHitEffects({ domainId: { id: 'cieux' } }, cat), 'onHit', { rng: desDuTest, victim });
+    applyTriggeredEffects(get, caster, effetsDesAttributs(caster, { domainId: { id: 'cieux' } }, cat), 'onHit', { rng: desDuTest, victim });
 
     expect(nearMail.wounds.current).toBe(10);   // 12 − 2 : métal percé
     expect(nearLeather.wounds.current).toBe(12); // armure non-métal intacte
@@ -378,7 +378,7 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
 describe('Bete — Peur 1 pour 1d10 Rounds apres un Sort de la Bete reussi (LDB 48 l.9)', () => {
   it('pose le Trait peur (value 1) + activeEffect (scale rounds, left = de tire) via applyOps', () => {
     const w = mk({ id: 'w', traits: [] });
-    const lines = domainCasterOps(w, { domainId: { id: 'bete' } }, seq([7]), idsDeTest, CATALOGUE);
+    const lines = domainCasterOps(w, { domainId: { id: 'bete' } }, { rng: seq([7]), idNeuf: idsDeTest, round: 1, cat: CATALOGUE });
     expect(w.traits).toContainEqual({ id: 'peur', value: 1, src: { kind: 'domaine', id: 'bete' } });
     expect(w.activeEffects?.[0]).toMatchObject({
       grantedTrait: { id: 'peur', value: 1 },
@@ -388,7 +388,7 @@ describe('Bete — Peur 1 pour 1d10 Rounds apres un Sort de la Bete reussi (LDB 
   });
   it('aucun effet pour un Domaine sans casterOps', () => {
     const w = mk({ id: 'w' });
-    expect(domainCasterOps(w, { domainId: { id: 'feu' } }, seq([7]), idsDeTest, CATALOGUE)).toEqual([]);
+    expect(domainCasterOps(w, { domainId: { id: 'feu' } }, { rng: seq([7]), idNeuf: idsDeTest, round: 1, cat: CATALOGUE })).toEqual([]);
   });
 });
 
@@ -486,7 +486,7 @@ describe('Ruine — +1 DR aux Tests d’Initiative et d’Agilité pendant 1d10 
   });
   it('les deux bonus tiennent la même durée, tirée une fois', () => {
     const w = mk({ id: 'w' });
-    domainCasterOps(w, { domainId: { id: 'ruine' } }, seq([4, 9]), idsDeTest, RUINE);
+    domainCasterOps(w, { domainId: { id: 'ruine' } }, { rng: seq([4, 9]), idNeuf: idsDeTest, round: 1, cat: RUINE });
     expect(charDRBonusOf(w, 'initiative', RUINE)).toBe(1);
     expect(charDRBonusOf(w, 'agilite', RUINE)).toBe(1);
     expect(w.activeEffects?.map((e) => e.duration)).toEqual([{ scale: 'rounds', left: 4 }, { scale: 'rounds', left: 4 }]);

@@ -21,7 +21,15 @@
 import { Combatant, type ItemInstance } from './types';
 import { bonus, effectiveChar } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import {
+  coeurDeLaPartie,
+  collectionDuCatalogue,
+  entreeDe,
+  entreeDeLEdition,
+  regle,
+  type Catalogue,
+  type EntreeDuDataset,
+} from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents } from './talentEffects';
 import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
@@ -121,13 +129,18 @@ export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec'>, spell: Spell
   return true;
 }
 
+/** `spell` est-il de l'édition de la partie (`entreeDeLEdition`) ? */
+export const sortDeLEdition = (spell: SpellData, cat: Catalogue): boolean =>
+  entreeDeLEdition(spell, collectionDuCatalogue('spells', cat), coeurDeLaPartie(cat), cat);
+
 /**
- * Le porteur des Groupes `groupes` peut-il apprendre `spell` au regard des listes PROPRES d'un Groupe (`groups.json`
- * `pettySpells`) : un sort qu'un Groupe liste n'est ouvert qu'à ses membres (LRCC 23 l.37) ; le membre d'un Groupe à
+ * Le porteur des Groupes `groupes` peut-il apprendre `spell`, de l'édition de la partie (`entreeDeLEdition`), au regard
+ * des listes PROPRES d'un Groupe (`groups.json` `pettySpells`) : un sort qu'un Groupe liste n'est ouvert qu'à ses membres (LRCC 23 l.37) ; le membre d'un Groupe à
  * listes propres n'apprend ni la Magie mineure ordinaire ni les Sorts d'Arcane communs (LRCC 23 l.15, l.37), sauf
  * règle `magie-skaven-sorts-ordinaires`. MyEdO/game#5888
  */
-export function ouvertAuxGroupes(groupes: readonly string[], spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function sortAccessible(groupes: readonly string[], spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (!sortDeLEdition(spell, cat)) return false;
   const aListesPropres = collectionDuCatalogue('groups', cat).filter((g) => g.pettySpells?.length);
   const listants = aListesPropres.filter((g) => g.pettySpells!.includes(spell.id));
   if (listants.length) return listants.some((g) => groupMatch(g.id, groupes, cat));
@@ -135,10 +148,10 @@ export function ouvertAuxGroupes(groupes: readonly string[], spell: SpellData, c
   return !aListesPropres.some((g) => groupMatch(g.id, groupes, cat)) || regle('magie-skaven-sorts-ordinaires', cat);
 }
 
-/** Ids des sorts de Magie mineure que `c` peut apprendre (`ouvertAuxGroupes`). LDB 10 l.714 ; LRCC 23 l.37 */
+/** Ids des sorts de Magie mineure que `c` peut apprendre (`sortAccessible`). LDB 10 l.714 ; LRCC 23 l.37 */
 export function magieMineureOuverte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
   const groupes = groupesDe(c, cat);
-  return collectionDuCatalogue('spells', cat).filter((sp) => sp.family === 'mineure' && ouvertAuxGroupes(groupes, sp, cat)).map((sp) => sp.id);
+  return collectionDuCatalogue('spells', cat).filter((sp) => sp.family === 'mineure' && sortAccessible(groupes, sp, cat)).map((sp) => sp.id);
 }
 
 /**
@@ -163,6 +176,20 @@ export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spel
   return id === spell.domainId?.id ? spell : { ...spell, domainId: id ? { id } : undefined };
 }
 
+/**
+ * Le Dieu Sombre sous lequel `c` lance `spell` : celui qui l'accorde (`gods.json › chaosSpells`), le sien d'abord ; pour un
+ * Sort du Chaos d'aucun dieu et un Sort d'Arcane commun qu'aucun Domaine ne lui ouvre, celui de sa Magie du Chaos.
+ * CRB 070 l.397 ; CRB 074
+ */
+export function dieuDuLancement(c: Combatant, spell: SortAuDomaine, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  const sp = entreeDe('spells', spell.id, cat);
+  if (!sp || (sp.family !== 'chaos' && !sp.commun)) return undefined;
+  const siens = casterTalents(c, cat).flatMap((t) => (t.kind === 'chaos' && t.spec ? [t.spec] : []));
+  const accordants = collectionDuCatalogue('gods', cat).filter((g) => g.chaosSpells?.includes(sp.id)).map((g) => g.id);
+  if (accordants.length) return accordants.find((g) => siens.includes(g)) ?? accordants[0];
+  return domaineDuLancement(c, sp, cat) ? undefined : siens[0];
+}
+
 /** Le Domaine que porte la famille d'incantation `famille`, dont les Sorts n'en nomment aucun (`domains.json › famille`). */
 export const domaineDeLaFamille = (famille: CastingKind | undefined, cat: Catalogue): string | undefined =>
   famille && collectionDuCatalogue('domains', cat).find((d) => d.famille === famille)?.id;
@@ -181,7 +208,7 @@ function sortsDesPrises(c: Combatant, cat: Catalogue): number {
 
 /** Le Talent du héros qui rend CE sort apprenable (`talentOuvre`). */
 export function eligibleTalent(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): CasterTalent | undefined {
-  if (!ouvertAuxGroupes(groupesDe(c, cat), spell, cat)) return undefined;
+  if (!sortAccessible(groupesDe(c, cat), spell, cat)) return undefined;
   return casterTalents(c, cat).find((t) => talentOuvre(t, spell, cat));
 }
 
@@ -291,7 +318,7 @@ function lectureAuGrimoire(c: Combatant, cat: Catalogue): (spell: SpellData) => 
   const groupes = groupesDe(c, cat);
   const talents = casterTalents(c, cat);
   return (spell) => spell.family === 'arcane' && spell.cn != null && !disponibles.has(spell.id)
-    && talents.some((ct) => talentOuvre(ct, spell, cat)) && ouvertAuxGroupes(groupes, spell, cat);
+    && talents.some((ct) => talentOuvre(ct, spell, cat)) && sortAccessible(groupes, spell, cat);
 }
 
 /** Sort lançable DEPUIS le grimoire porté (`lectureAuGrimoire`). Ne chiffre AUCUN NI. */

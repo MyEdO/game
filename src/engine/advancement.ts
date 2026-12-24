@@ -6,6 +6,8 @@ import { Combatant, CharKey } from './types';
 import {
   CareerSlot,
   acquerirTalent,
+  incompatibiliteDe,
+  refusDeLaPrise,
   slotCovers,
   availableChars,
   designationsFor,
@@ -77,10 +79,13 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: Raison
 
 /** SEUL chiffrage public de la PROCHAINE Augmentation de `cible` pour `hero`, sur la table de son modèle. Hors carrière,
  *  le coût est multiplié par le coefficient du modèle ; `discount` : remise de Talent en carrière (LDB 10). Au-delà
- *  d'une table fermée, ou d'une Caractéristique inexistante (`caracteristiqueInexistante`), l'Augmentation est refusée.
- *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 */
+ *  d'une table fermée, d'une Caractéristique inexistante (`caracteristiqueInexistante`) ou d'une Compétence que le héros ne
+ *  peut apprendre (`incompatibiliteDe`), l'Augmentation est refusée.
+ *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 ; CRB 021 l.394 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
+  const avec = cible.kind === 'competence' ? incompatibiliteDe(hero, { type: 'skill', id: cible.competence.id }, cat) : null;
+  if (avec) return { ok: false, raison: { motif: 'incompatible', avec } };
   const base = prixDeLAugmentation(hero, cible.kind, augmentationsAchetees(hero, cible), cat);
   if (base === undefined) return { ok: false, raison: { motif: 'tableEpuisee' } };
   return { ok: true, cout: inCareer ? Math.max(1, base - discount) : base * modeleDe(hero).horsCarriere.coefficient };
@@ -148,11 +153,13 @@ export function buySkillAdvance(hero: Combatant, ref: RefDesignee, inCareer = tr
 }
 
 /** Achète UNE prise du Talent (`talentId`, `spec`), identité stable résolue par l'appelant, si les PX suffisent ; le
- *  hors-carrière est jugé par l'appelant, le Maxi par `acquerirTalent`. LDB 07 l.93, l.105 ; LDB 10 l.18 */
+ *  hors-carrière est jugé par l'appelant, la prise par `refusDeLaPrise`. LDB 07 l.93, l.105 ; LDB 10 l.18 ; CRB 021 l.394 */
 export function buyTalent(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): AdvanceResult {
   const cost = coutDuTalent(hero, talentId, spec, cat);
   if ((hero.xp ?? 0) < cost) return { ok: false, cost, reason: { motif: 'pxInsuffisants' } };
-  if (!acquerirTalent(hero, { id: talentId, spec }, cat)) return { ok: false, cost, reason: { motif: 'talentMax' } };
+  const refus = refusDeLaPrise(hero, { id: talentId, spec }, cat);
+  if (refus) return { ok: false, cost, reason: refus };
+  acquerirTalent(hero, { id: talentId, spec }, cat);
   hero.xp = (hero.xp ?? 0) - cost;
   return { ok: true, cost };
 }

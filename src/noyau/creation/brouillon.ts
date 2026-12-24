@@ -81,6 +81,8 @@ import {
   refKey,
   talentMaxReached,
   acquerirTalent,
+  incompatibiliteDe,
+  refusDeLaPrise,
   type PorteurDeTalents,
   availableChars,
   skillSlots,
@@ -103,6 +105,7 @@ import {
   type EspeceDuModele,
 } from '../../engine/modeleDeProgression';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
+import { nomDe } from '../../engine/nom';
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
@@ -944,8 +947,16 @@ export function withPettySpellToggled(d: CreatorDraft, id: string, cat: Catalogu
   return d.pettySpells.length < pettySpellQuota(d, cat) ? { ...d, pettySpells: [...d.pettySpells, id] } : d;
 }
 
+/** Ce qui ferme le Talent `talent` au héros partiel `probe` du brouillon (`refusDeLaPrise`), `null` s'il peut le prendre. Lu par
+ *  l'étape et par son offre. LDB 10 l.18 ; CRB 021 l.394 */
+export function refusDuTalentVise(probe: Combatant, talent: RefDesignee, cat: Catalogue): RaisonDuRefus | null {
+  const raison = refusDeLaPrise(probe, talent, cat);
+  if (!raison) return null;
+  return raison.motif === 'talentMax' ? { motif: 'maxiAtteint', talent } : { motif: 'progressionRefusee', qui: nomDe(probe), quoi: { talent }, raison };
+}
+
 /** Refus du Talent de carrière du brouillon, ou `null` : même lecture des emplacements du Niveau 1
- *  que `createHero` (`statutOuRefus`), puis le Maxi. Un brouillon restauré passe par ici avant
+ *  que `createHero` (`statutOuRefus`), puis la prise (`refusDuTalentVise`). Un brouillon restauré passe par ici avant
  *  toute construction. */
 export function refusDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (!d.careerTalent) return { motif: 'creationInachevee', reste: 'talentDeCarriere' };
@@ -957,8 +968,7 @@ export function refusDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = catalo
     case 'sansSpec': return { motif: 'talentCarriereSansSpec', talent: d.careerTalent };
     case 'nonCouvert': return { motif: 'talentCarriereNonCouvert', talent: d.careerTalent };
   }
-  if (talentMaxReached(probeHero(d, false, undefined, cat), id, spec, cat)) return { motif: 'maxiAtteint', talent: d.careerTalent };
-  return null;
+  return refusDuTalentVise(probeHero(d, false, undefined, cat), d.careerTalent, cat);
 }
 
 /** Options du Talent de carrière (emplacements du Niveau 1) : les désignations proposées par un joker
@@ -990,7 +1000,7 @@ export function withCareerTalentSpec(d: CreatorDraft, ref: RefASpecialisation, s
  *  spécialisation quand elle est au choix (`specialisationsLibres`). LDB 05 l.535 ; LDB 10 l.17-18 */
 export function withDefaultCareerTalent(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const probe = probeHero(d, false, false, cat);
-  const libre = (r: RefDesignee) => !talentMaxReached(probe, r.id, r.spec, cat);
+  const libre = (r: RefDesignee) => !refusDeLaPrise(probe, r, cat);
   if (d.careerTalent && libre(d.careerTalent)) return d;
   const option = careerTalentOptions(d, cat).find((o) => (o.choices ? o.choices.some(libre) : !!o.selected && libre(o.selected)));
   return option ? withCareerTalent(d, option.choices ? { id: option.ref.id } : option.selected) : d;
@@ -1006,7 +1016,7 @@ export function specialisationsLibres(d: CreatorDraft, cible: 'talentDeCarriere'
     if (!d.careerTalent || d.careerTalent.spec) return [];
     const { id } = d.careerTalent;
     return careerTalentOptions(d, cat).filter((o) => o.ref.id === id)
-      .map((o) => (o.choices ?? []).flatMap(({ spec }) => (spec && !talentMaxReached(probe, id, spec, cat) ? [spec] : [])))
+      .map((o) => (o.choices ?? []).flatMap(({ spec }) => (spec && !refusDeLaPrise(probe, { id, spec }, cat) ? [spec] : [])))
       .find((l) => l.length) ?? [];
   }
   const attendue = [
@@ -1507,12 +1517,15 @@ function refusDesCompetencesDeCarriere(d: CreatorDraft, cat: Catalogue): RaisonD
   const { total, quota } = repartition(d, 'competence', cat);
   const { plafond, pas } = procedureDe(d).competencesDeCarriere;
   if (total !== quota) return { motif: 'augmentationsDeCarriere', n: quota / pas, actuel: total / pas };
+  const porteur = probeHero(d, true, undefined, cat);
   for (const c of careerSkillEntries(d, cat)) {
     const adv = d.skillAdvances[c.cle] ?? 0;
     const competence = c.designee ? refLabel('skills', c.designee, undefined, cat) : dataLabel(advancementLabel('skills', c.ref, cat));
     if (adv < 0 || adv > plafondDeLaCompetence(d, c.cle)) return { motif: 'maxAugmentationsParCompetence', max: plafond / pas, competence };
     if (adv % pas !== 0) return { motif: 'augmentationsParPas', pas, competence };
     if (adv > 0 && !c.designee) return { motif: 'specialisationAChoisir', competence };
+    const avec = adv > 0 && c.designee ? incompatibiliteDe(porteur, { type: 'skill', id: c.designee.id }, cat) : null;
+    if (avec && c.designee) return { motif: 'competencePrise', competence: c.designee, raison: { motif: 'incompatible', avec } };
   }
   return null;
 }

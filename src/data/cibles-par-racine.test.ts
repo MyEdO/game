@@ -35,7 +35,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'consequenceDeRangee', champ: /^\.orientation[.[]/, fichier: 'profils-de-voyage.json' },
   { racine: 'consequenceDeRangee', champ: /^\.temperatures\[\d+\]\.consequence[.[]/, fichier: 'weather.json' },
   { racine: 'consequenceDeRangee', champ: /^\.outcomes\[\d+\]\.consequence[.[]/, fichier: 'activities.json' },
-  { racine: 'offre', champ: /^\.flow[.[]/, fichier: 'activities.json' },
+  { racine: 'offre', champ: /^(\.variants\[\d+\])?\.flow[.[]/, fichier: 'activities.json' },
   { racine: 'offre', champ: /^\.offres\[\d+\]\.flow[.[]/, fichier: 'lieux-services.json' },
   { racine: 'offre', champ: /^\.sortie\.offres\[\d+\]\.flow[.[]/, fichier: 'generateurs.json' },
   { racine: 'offre', champ: /^\.avantLesRevenus[.[]/, fichier: 'careers.json' },

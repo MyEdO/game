@@ -14,7 +14,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
-import { composantSchema, perteDeFocalisationSchema } from '../grammaire/incantation';
+import { composantSchema, perteDeFocalisationSchema, sansMalepierreSchema } from '../grammaire/incantation';
 import { gainDActeReconnuSchema } from '../grammaire/motivation';
 import { courseComplexeSchema, epreuvesDePoursuiteSchema } from '../grammaire/poursuite';
 import {
@@ -134,7 +134,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
   'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
-  'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'armureDuChaosExempte', 'drApresContreSort',
+  'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'armureDuChaosExempte', 'drApresContreSort',
   'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort'] as const;
 
 const doc = document(
@@ -198,6 +198,8 @@ const doc = document(
     composant: composantSchema.optional(),
     /** LDB 46 l.173 ; VDM 02 l.165 ; CRB 070 l.135 */
     malepierreEpuisable: z.boolean().optional(),
+    /** CRB 070 l.139 */
+    sansMalepierre: sansMalepierreSchema.optional(),
     /** VDM 02 l.169 ; CRB 070 l.145 */
     armureDuChaosExempte: z.boolean().optional(),
     /** LDB 46 l.156 ; VDM 02 l.178 ; CRB 070 l.149 */
@@ -287,6 +289,7 @@ const doc = document(
     magieMineureSimple: { label: 'Magie Mineure simple', hint: 'Vrai : un Sort de Magie Mineure n’a ni Incantation Critique ni Surincantation' },
     composant: { label: 'Composant', hint: 'Ce que coûte le composant d’un Sort' },
     malepierreEpuisable: { label: 'Malepierre épuisable', hint: 'Vrai : la malepierre se consume au DR qu’elle fournit ; faux : elle est inépuisable' },
+    sansMalepierre: { label: 'Sans malepierre', hint: 'Le DR que perd un membre du Groupe qui incante ou focalise sans malepierre ; absent : rien' },
     armureDuChaosExempte: { label: 'Armure du Chaos exemptée', hint: 'Vrai : un Sorcier du Chaos porte une armure du Chaos sans pénalité' },
     drApresContreSort: { label: 'DR après un Contre-sort perdu', hint: 'Le DR que garde le Sort que le Contre-sort n’a pas dissipé' },
     niDuGrimoire: { label: 'NI au grimoire', hint: 'Les modificateurs du NI d’un Sort lu au grimoire' },

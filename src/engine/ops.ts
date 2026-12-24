@@ -46,6 +46,7 @@ import {
   effetActif,
   pionsRetirables,
   reconcilierLesBlessures,
+  porteUnPionDe,
 } from './conditions';
 import { MINUTES_PER_DAY, dayIndex, joursParSemaine, minutesParSemaine } from './clock';
 import { mangerUnePortion } from './provisions';
@@ -229,7 +230,7 @@ import { traitOctroye } from './psych/opsPsy';
 import { norm } from '../lib/normalize';
 import { armeAuProfilDeLaForme, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
 import { formeDeLaMetamorphose, polymorphOps } from './polymorph';
-import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, type Duration } from './duration';
+import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, jusquAuDebutDuProchainTourDe, type Duration } from './duration';
 import { fermerLeRachat } from './rachat';
 import { effetsAgissants, memeSource, suspendSource } from './suspension';
 import { eligibleTalent } from './grimoire';
@@ -1169,7 +1170,7 @@ export interface OpsCtx {
  * exclusives (cf. `engine/duration.ts`) : horloge (minutes/heures/jours, LDB 47) prime ; sinon Rounds ;
  * sinon permanent (effet sans durée déclarée, retiré explicitement) — aucune sentinelle de repli.
  */
-export function durationFromCtx(ctx: OpsCtx): Duration {
+export function durationFromCtx(ctx: Pick<OpsCtx, 'defaultUntilTime' | 'defaultDurationRounds'>): Duration {
   if (ctx.defaultUntilTime != null) return { scale: 'clock', until: ctx.defaultUntilTime };
   if (ctx.defaultDurationRounds != null) return { scale: 'rounds', left: ctx.defaultDurationRounds };
   return { scale: 'permanent' };
@@ -1542,6 +1543,7 @@ export type RaisonSansObjet =
   | { motif: 'sortResiste'; sort: string }
   /** La cible que le lanceur du Sort `sort` n'a pas touchée. LDB 46 l.105 ; CRB 070 l.35 */
   | { motif: 'contactManque'; sort: string }
+  | { motif: 'sortTropCourt'; sort: string }
   /** Le Sort hostile `sort` qu'un objet porté fait échouer sur ce porteur. ADE II 04 l.479 */
   | { motif: 'sortDejoue'; sort: string }
   /** Le Sort `sort` dont le DR `dr`, réduit par la Résistance à la Magie, n'atteint plus son NI `ni`. LDB 46 l.24 ; LDB 85 l.302 */
@@ -2003,6 +2005,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (!o.perRound) {
           if (o.onlyIfCondition && !hasCondition(target, o.onlyIfCondition.id, cat)) break;
           if (o.unlessCondition && hasCondition(target, o.unlessCondition.id, cat)) break;
+          if (o.uniqueParSource && porteUnPionDe(target, id, sourceDuCtx(ctx))) break;
         }
         const v = formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL);
         if (v <= 0) break; // LDB 48 l.363
@@ -2239,14 +2242,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `amount` négatif = RETRAIT (VDM 12 l.833). Seul le COMPTEUR porte un plancher (0) ; l'argument
         // de l'op n'en porte pas — le neutraliser rendrait un retrait indistinguable d'un no-op.
         const n = o.amount + slBonus(ctx, o.perSL);
+        if ((o.jusquAuDebutDuProchainTour || o.finDeRencontre) && ctx.round === undefined) break;
         const fait = varierLaReserve(target, o.resource, n, cat);
         if (!fait) break;
-        const duree = o.temporary && n > 0 ? durationFromCtx(ctx) : undefined;
+        const duree: Duration | undefined = n <= 0 ? undefined : o.temporary ? durationFromCtx(ctx)
+          : o.jusquAuDebutDuProchainTour ? jusquAuDebutDuProchainTourDe(target.id) : o.finDeRencontre ? { scale: 'permanent' } : undefined;
         if (duree) {
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({
             label: nomDeSource(ctx), bonus: 0, duration: duree,
             ...(o.resource === 'fate' ? { grantedFate: n } : { grantedFortune: n }),
+            ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
           });
         }
         emettre(target, { ...fait, ...dureeDuFait(duree) });
@@ -3011,7 +3017,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           (target.activeEffects ??= []).push({ label: ctx.label ?? o.label, bonus: 0, duration: duree, conjuredSet });
           return [duree, objetTenu(item)];
         };
-        if (o.profilDeLaForme) appliquer(o, ...tenir(armeAuProfilDeLaForme(o, garanti(forme, o.label, "forme d'une arme invoquée"), uid, source, resoudreTrapping, cat)));
+        if (o.profilDeLaForme) appliquer(o, ...tenir(armeAuProfilDeLaForme(o, garanti(forme, uid, "forme d'une arme invoquée"), uid, source, resoudreTrapping, cat)));
         else {
           const flat = Math.max(0, formuleDuCtx(o.damage, sujets, ctx) + (o.damagePlus ?? 0));
           // #2967

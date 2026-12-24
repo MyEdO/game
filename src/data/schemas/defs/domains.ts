@@ -11,6 +11,7 @@ import {
 } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { effetDeclencheHorsSourcesSchema, executeesDe, flowTestSchema } from '../grammaire/mecanique';
+import { composantDuDomaineSchema } from '../grammaire/incantation';
 import { idDe, ref, refOuSpec, refs } from '../grammaire/ref';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
@@ -56,8 +57,8 @@ export const domainCircumstanceSchema = enumNomme({
 });
 
 /** Champs qu'une variante de `domains.json` republie (`variantOf`), lus sur l'entrée effective du catalogue composé
- *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.9, l.143, l.219, l.295 */
-export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers'] as const;
+ *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.9, l.143, l.219, l.295 ; CRB 072 l.9-11, l.81 */
+export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers', 'focalisePar', 'composant'] as const;
 
 const doc = document(
   'domains',
@@ -97,7 +98,26 @@ const doc = document(
       bonus: { label: 'bonus' },
     }).optional(),
 
-    environmentBonus: nommerChamps(z.strictObject({ environments: z.array(environnementDeSceneSchema).min(1), mod: z.number() }), { environments: { label: 'environnements' }, mod: { label: 'modificateur' } }).optional(),
+    /** LDB 48 l.690 ; CRB 070 l.71, l.95-109 */
+    environmentBonus: nommerChamps(z.strictObject({
+      environments: z.array(environnementDeSceneSchema),
+      mod: z.number().optional(),
+      donne: enumNomme({ avantage: 'Avantage' }).optional(),
+      tests: z.array(enumNomme({ incantation: 'Incantation', focalisation: 'Focalisation' })).min(1).optional(),
+    }), {
+      environments: { label: 'environnements' },
+      mod: { label: 'modificateur' },
+      donne: { label: 'don' },
+      tests: { label: 'Tests', hint: 'Absent : l’Incantation et la Focalisation' },
+    }).superRefine((b, ctx) => {
+      if ((b.mod === undefined) === (b.donne === undefined)) ctx.addIssue({ code: 'custom', path: ['donne'], message: 'Le lieu d’un Vent donne un modificateur OU un Avantage, exactement l’un des deux.' });
+      if (b.mod !== undefined && !b.environments.length) ctx.addIssue({ code: 'custom', path: ['environments'], message: 'Un modificateur de lieu nomme au moins un environnement.' });
+      if (b.donne !== undefined && b.tests?.join() !== 'focalisation') ctx.addIssue({ code: 'custom', path: ['tests'], message: 'L’Avantage d’un lieu vaut au seul Test de Focalisation (CRB 070 l.71).' });
+    }).optional(),
+    /** CRB 070 l.99 ; CRB 072 l.81 */
+    focalisePar: refs('domain', { min: 1 }).optional(),
+    /** CRB 072 l.9-11, l.81 */
+    composant: composantDuDomaineSchema.optional(),
     /** LDB 49. */
     sorcery: z.boolean().optional(),
     /** MDG 02 l.178-186. */
@@ -178,9 +198,11 @@ const doc = document(
     casterOps: { label: 'Effets appliqués au lanceur', hint: 'Ops appliquées au lanceur après une incantation réussie' },
     castBonus: { label: 'Bonus d’incantation conditionnel', hint: 'Bonus lié à un État porté à portée' },
     environmentBonus: {
-      label: 'Bonus d’environnement',
-      hint: 'Bonus d’incantation lié à l’environnement de Scène',
+      label: 'Bonus de lieu',
+      hint: 'Ce que gagne l’Incantation ou la Focalisation là où le Vent se rassemble : un environnement de Scène, ou ses Vents prépondérants',
     },
+    focalisePar: { label: 'Focalisations admises', hint: 'Domaines dont la Focalisation sert aussi les Sorts de celui-ci' },
+    composant: { label: 'Composant du Domaine', hint: 'Ce que le composant d’un Sort du Domaine a de propre' },
     sorcery: { label: 'Domaine de Sorcellerie' },
     seaModifier: {
       label: 'Modificateurs en mer',

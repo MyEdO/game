@@ -4103,7 +4103,8 @@
           }
         }
       }
-    ]
+    ],
+    "protection": true
   },
   {
     "id": "attaques-en-chaine",
@@ -4420,7 +4421,8 @@
           }
         }
       }
-    ]
+    ],
+    "protection": true
   },
   {
     "id": "bouclier-magique",
@@ -4478,7 +4480,8 @@
       "book": "livre-de-base",
       "page": 243
     },
-    "family": "arcane"
+    "family": "arcane",
+    "protection": true
   },
   {
     "id": "carreau",
@@ -4866,7 +4869,8 @@
           "note": "CRB 070 l.493"
         }
       }
-    ]
+    ],
+    "protection": true
   },
   {
     "id": "effrayant",
@@ -5584,7 +5588,8 @@
         },
         "cn": 6
       }
-    ]
+    ],
+    "protection": true
   },
   {
     "id": "sang-corrosif",
@@ -45635,7 +45640,55 @@
       "book": "pouvoir-derriere-le-trone-compagnon",
       "page": 38,
       "note": "PDTC 27 l.210"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "074",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "phantasmagoria",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "837379496152f1b2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 260,
+          "note": "CRB 074 l.57"
+        },
+        "target": {
+          "kind": "area",
+          "span": "diameter",
+          "meters": {
+            "bonusOf": "force-mentale"
+          },
+          "affects": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "relation",
+                "who": "target",
+                "is": "soi"
+              },
+              {
+                "kind": "relation",
+                "who": "target",
+                "is": "allie"
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "fleau-de-la-chair",
@@ -56097,5 +56150,368 @@
       }
     },
     "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
+  },
+  {
+    "id": "haletha-s-joy",
+    "type": "spells",
+    "label": "Joie de Halétha",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "sociabilite"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "072",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "haletha-s-joy",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "c06d7ad069471c8d"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "While the Spell is active, if biologically possible, they will conceive a child. The Spell ends when used."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 255,
+      "note": "CRB 072 l.21"
+    },
+    "family": "arcane",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "editionExclusive": true
+  },
+  {
+    "id": "shepherd-s-eye",
+    "type": "spells",
+    "label": "Œil du Berger",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "cn": 0,
+    "range": {
+      "kind": "special",
+      "text": "Special"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Special"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "072",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shepherd-s-eye",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "0d3653f4a673227f"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "After scrying into the bowl for 10 - IB minutes, secret symbols appear to your sight: the GM will describe the creature's location. If you are familiar with the location, you know where they are."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 256,
+      "note": "CRB 072 l.73"
+    },
+    "family": "arcane",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "editionExclusive": true
+  },
+  {
+    "id": "glamour",
+    "type": "spells",
+    "label": "Apparence d’emprunt",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "cn": 4,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "072",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "glamour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "ac1f8f3109da852c"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "You alter the target's appearance to look however old you wish, within the normal range of adulthood."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 257,
+      "note": "CRB 072 l.132"
+    },
+    "family": "arcane",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "editionExclusive": true
+  },
+  {
+    "id": "make-hale",
+    "type": "spells",
+    "label": "Revigorer",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "cn": 4,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "072",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "make-hale",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "4cc5f8951c51187c"
+        }
+      ]
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "portee",
+            "label": "Portée de Bonus de Force Mentale mètres",
+            "dr": 3,
+            "sort": {
+              "range": {
+                "kind": "distance",
+                "value": {
+                  "bonusOf": "force-mentale"
+                },
+                "unit": "m"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "heal",
+                "amount": {
+                  "bonusOf": "force-mentale"
+                }
+              },
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 1
+              },
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "sonne"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 257,
+      "note": "CRB 072 l.148"
+    },
+    "family": "arcane",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "editionExclusive": true
+  },
+  {
+    "id": "festering-inflammation",
+    "type": "spells",
+    "label": "Inflammation purulente",
+    "ecole": "Magie du Chaos",
+    "subType": "Nurgle",
+    "cn": 5,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "074",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "festering-inflammation",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "db0fe816fca48ead"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "woundsCurrent"
+            },
+            "op": "<",
+            "value": {
+              "who": "target",
+              "field": "woundsMax"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "contractDisease",
+                  "disease": {
+                    "id": "blessure-purulente"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 259,
+      "note": "CRB 074 l.13"
+    },
+    "family": "chaos",
+    "editionExclusive": true
   }
 ]

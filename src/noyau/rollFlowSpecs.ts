@@ -82,7 +82,7 @@ import { TestOutcome } from '../engine/testOutcome';
 import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
-import { seaMagicContext, touchActors } from './combatOrParty';
+import { touchActors } from './combatOrParty';
 import { magieDuLieu } from './magieDuLieu';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { arreterLeTestEtendu } from './testsDeScene';
@@ -866,7 +866,8 @@ export function incantationAvecDR(s: Jeu & Partial<CatalogueDeLaPartie>, p: Pend
   const spell = sortDuJet(s, p);
   const courant = p.result;
   if (!target || !spell || !courant || courant.target <= 0) return null;
-  const result = rederiveCastSL(actor, target, spell, courant, jetNaturelDIncantation(s, p, actor, target, spell, cat).missile, n, magieDuLieu(s), cat);
+  const { missile, env } = jetNaturelDIncantation(s, p, actor, target, spell, cat);
+  const result = rederiveCastSL(actor, target, spell, courant, missile, n, env, cat);
   return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + n });
 }
 
@@ -1201,7 +1202,8 @@ export const FLOWS = paresseux({
       const target = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, actor, cat);
       if (!actor || !target || !spell) return undefined;
       const { mods } = previewCast(s, p, actor, target, spell, null, cat);
-      return { ...malusDeLaLigne({ mods }, cat), dr: 0, apresLeDe: Math.min(0, castTestDRModsInconditionnels(actor, 'incantation', { spell, sea: seaMagicContext(s), env: magieDuLieu(s) }, cat)) };
+      const { sea, env } = jetNaturelDIncantation(s, p, actor, target, spell, cat);
+      return { ...malusDeLaLigne({ mods }, cat), dr: 0, apresLeDe: Math.min(0, castTestDRModsInconditionnels(actor, 'incantation', { spell, sea, env }, cat)) };
     },
     onRoll: (get, set) => {
       lancerLIncantation(get, set);

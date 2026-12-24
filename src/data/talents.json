@@ -10242,6 +10242,92 @@
         "op": "incomingSpellDRMod",
         "amount": -2
       }
+    ],
+    "incompatible": [
+      {
+        "id": "beni",
+        "type": "talent"
+      },
+      {
+        "id": "invocation",
+        "type": "talent"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "type": "talent"
+      },
+      {
+        "id": "magie-mineure",
+        "type": "talent"
+      },
+      {
+        "id": "sorcier",
+        "type": "talent"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magic-resistance",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ccce9e6ee7ed0ceb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.394"
+        },
+        "max": 1,
+        "passive": [
+          {
+            "op": "incomingSpellDRMod",
+            "amount": -3,
+            "auTest": true
+          }
+        ],
+        "incompatible": [
+          {
+            "id": "focalisation",
+            "type": "skill"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "type": "talent"
+          },
+          {
+            "id": "beni",
+            "type": "talent"
+          },
+          {
+            "id": "magie-du-chaos",
+            "type": "talent"
+          },
+          {
+            "id": "invocation",
+            "type": "talent"
+          },
+          {
+            "id": "magie-mineure",
+            "type": "talent"
+          },
+          {
+            "id": "sorcier",
+            "type": "talent"
+          }
+        ]
+      }
     ]
   },
   {

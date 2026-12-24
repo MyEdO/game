@@ -96,6 +96,7 @@ import {
   domainSeaIncantationDR,
   domainSeaWidensCritFumble,
   domainWindDR,
+  avantageDuLieu,
 } from './domainAttributes';
 import type { WindContext } from './domainAttributes';
 import { lignesDuLieu, environmentWidensCrit, environmentNIMods } from './magicEnvironment';
@@ -128,7 +129,9 @@ import {
   sommeDesModificateursDR,
   type ItemInstance,
   type LigneDeDR,
+  type LigneDeSource,
 } from './types';
+import { groupesDe, groupMatch } from './groups';
 import { RULE_REF } from './ruleRefs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
@@ -150,8 +153,8 @@ import {
   type RitualReduced,
 } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
-import { passiveMods } from './trauma';
-import { campDuJet, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
+import { passifsAvecLesTraits, passiveMods } from './trauma';
+import { campDuJet, entreeDEtapeDuSort, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
 import { effetsAgissants } from './suspension';
 import { sansVoix } from './voix';
@@ -595,13 +598,23 @@ export function incantationFocaliseeEchouee(res: CastResult, cat: Catalogue = ca
 
 /** Compétence Focalisation utilisable pour CE sort (LDB 46 ; `refCouvre`, LDB 09 l.44). Sort sans
  *  Domaine : toute Focalisation. Focalisation sans spécialisation portée par la donnée :
- *  `creatures.json`, `careerLevels.json` (#1927). À défaut d'une Focalisation imprimée, celle que donne une op
+ *  `creatures.json`, `careerLevels.json` (#1927). Le Domaine du Sort nomme les autres qui le servent (`focalisePar`, CRB 072 l.81). À défaut d'une Focalisation imprimée, celle que donne une op
  *  `competenceDeBase` (`competencesDeBase`). CRB 115 l.280 */
 export function focusSkillFor(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  const spec = focusSpecOf(spell);
-  const voulue = { id: 'focalisation', ...(spec ? { spec } : {}) };
-  return c.skills.find((s) => s.advances >= 1 && refCouvre(s, { id: 'focalisation', spec: spec ?? s.spec }))
-    ?? competencesDeBase(c, voulue, cat).find((o) => refCouvre(o.skill, { ...voulue, spec: spec ?? o.skill.spec }))?.skill;
+  const propre = focusSpecOf(spell);
+  for (const spec of [propre, ...(entreeDe('domains', propre, cat)?.focalisePar ?? [])]) {
+    const voulue = { id: 'focalisation', ...(spec ? { spec } : {}) };
+    const skill = c.skills.find((s) => s.advances >= 1 && refCouvre(s, { id: 'focalisation', spec: spec ?? s.spec }))
+      ?? competencesDeBase(c, voulue, cat).find((o) => refCouvre(o.skill, { ...voulue, spec: spec ?? o.skill.spec }))?.skill;
+    if (skill) return skill;
+  }
+  return undefined;
+}
+
+/** Les sources d'Avantage du Test de Focalisation de `spell` par `c` au lieu `lieu` (`avantageDuLieu`) : celles du Vent que
+ *  sa Focalisation nomme, ou du Domaine du Sort quand elle n'en nomme aucun. CRB 070 l.71 */
+export function sourcesDeFocalisation(c: Combatant, spell: SpellLike, lieu: Parameters<typeof avantageDuLieu>[1], cat: Catalogue): LigneDeSource[] {
+  return avantageDuLieu(focalisationTestee(c, spell, cat)?.spec ?? domaineAssocie(auDomaineDuLancement(c, spell, cat), cat), lieu, cat);
 }
 
 /** Le lanceur peut-il tenter le Test de Compétence d'incantation `skill` : il la possède (`possesses`), ou il porte le
@@ -883,7 +896,14 @@ export interface CastResult extends CibleMesuree {
    *  lancement (`LDB 10 l.1026`) — posé par le site qui connaît la zone (state), lu par
    *  `spellDRModFor`/`evaluateMissile`. Absent = la cible est sa propre zone. */
   zoneSpellDRMod?: number;
+  /** Modificateur de DR que la Résistance à la Magie des cibles a déjà mis dans `sl` (`resistanceAuTest`). CRB 115 l.174 ;
+   *  CRB 021 l.394 */
+  resistance?: number;
 }
+
+/** L'état magique où se joue un Test : celui du lieu, et ce que la Résistance à la Magie de la cible désignée ôte au Test
+ *  d'Incantation (`resistanceAuTest`). VDM 14 l.26 ; CRB 115 l.174 ; CRB 021 l.394 */
+export type MagieDuTest = MagicEnvironment & { resistance?: number };
 
 /**
  * NIVEAU D'INCANTATION EFFECTIF d'un Sort au moment de sa résolution — SITE UNIQUE de lecture du NI.
@@ -973,8 +993,9 @@ export interface CastTestModsContext {
   /** Rubrique de VENT du Domaine (VDM 04 l.48-56 et ses 7 homologues). */
   wind?: WindContext;
   /** État magique du LIEU, lu par `lignesDuLieu` : ce que chaque phénomène apporte, sous la règle optionnelle que sa
-   *  donnée désigne ; rien pour une Prière. VDM 14 l.26 ; EER 040 l.15 ; EER 084 l.7-423 */
-  env: MagicEnvironment;
+   *  donnée désigne ; rien pour une Prière. Avec lui, la Résistance à la Magie de la cible désignée. VDM 14 l.26 ;
+   *  EER 040 l.15 ; EER 084 l.7-423 ; CRB 115 l.174 */
+  env: MagieDuTest;
   /** Le Sort que ce Test dissipe. */
   dissipe?: SpellLike;
   difficulty?: Difficulty;
@@ -984,12 +1005,30 @@ export interface CastTestModsContext {
   niMods?: readonly CastingNumberMod[];
 }
 
+/** La règle de `sansMalepierre` qui vise `c` : celle dont il porte le Groupe. CRB 070 l.139 */
+const regleDeMalepierre = (c: Combatant, cat: Catalogue): EntreeDuDataset<'regles'>['sansMalepierre'] => {
+  const regle = entreeDe('regles', 'incantation', cat)?.sansMalepierre;
+  return regle && groupMatch(regle.groupe, groupesDe(c, cat), cat) ? regle : undefined;
+};
+
+/** Ce que coûte à `caster` l'Incantation ou la Focalisation de `spell` sans morceau de malepierre à réserve ; rien pour une
+ *  Prière. CRB 070 l.139 */
+function sansSaMalepierre(caster: Combatant, spell: SpellLike, cat: Catalogue): LigneDeDR[] {
+  const regle = regleDeMalepierre(caster, cat);
+  if (!regle || castInfoIsPrayer(spell) || malepierreItemOf(caster)) return [];
+  return [{ label: t('incantation.dr.sansMalepierre'), dr: regle.dr, famille: 'circonstance', ref: { category: 'groups', id: regle.groupe } }];
+}
+
+/** `c` use-t-il de la malepierre sans qu'elle compte pour lui comme Influence corruptrice ? CRB 070 l.139 */
+export const maitriseLaMalepierre = (c: Combatant, cat: Catalogue): boolean =>
+  c.creatureId !== undefined && !!regleDeMalepierre(c, cat)?.accomplis.some((id) => id === c.creatureId);
+
 /** Les lignes de DR propres à un Test de la famille Incantation, SOURCE UNIQUE de ce que le moteur compte et de ce que
- *  l'écran montre. `toujours` : armure, mer, vent du Domaine, objet tenu contre
+ *  l'écran montre. `toujours` : armure, mer, vent du Domaine, Résistance à la Magie de la cible désignée, objet tenu contre
  *  le Projectile magique dissipé et part du lieu sans condition ; `reussite` : part du lieu qui
  *  demande une réussite et Talents (`castTestTalentDR`), rangés dans `toujours` quand le DR des effets juge la réussite
  *  (`drDesEffetsDansLaCible`). CRB 024 l.58-63 ; CRB 046 l.17 ; LDB 46 l.22-24, l.130, l.150, l.156 ; LDB 10 l.19 ;
- *  LDB 40 l.13 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 14 l.26, l.160, l.167, l.249 ; EER 084 l.7-423 ; ADE II 04 l.395 */
+ *  LDB 40 l.13 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ; VDM 14 l.26, l.160, l.167, l.249 ; EER 084 l.7-423 ; ADE II 04 l.395 ; CRB 115 l.174 ; CRB 021 l.394 */
 export function lignesDuTestDeMagie(
   caster: Combatant, kind: CastTestKind, part: 'toujours' | 'reussite', ctx: CastTestModsContext, cat: Catalogue = catalogueDuProcessus(),
 ): LigneDeDR[] {
@@ -1013,6 +1052,8 @@ export function lignesDuTestDeMagie(
     ...(armure ? [{ label: t('incantation.dr.armure'), dr: -armure, famille: 'jet' as const, ref: RULE_REF['repousser-les-vents'] }] : []),
     ...(mer ? [{ label: t('incantation.dr.mer', { vent: nomDuVent }), dr: mer, famille: 'circonstance' as const, ref: domaine }] : []),
     ...(vent ? [{ label: t('incantation.dr.vent', { vent: nomDuVent }), dr: vent, famille: 'circonstance' as const, ref: domaine }] : []),
+    ...(spell && kind !== 'dissipation' ? sansSaMalepierre(caster, spell, cat) : []),
+    ...(kind === 'incantation' && ctx.env.resistance ? [{ label: t('incantation.dr.resistance'), dr: ctx.env.resistance, famille: 'circonstance' as const }] : []),
     ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),
     ...lignesDuLieu(spell ?? {}, kind, 'toujours', ctx.env, caster, cat),
     ...(drDesEffetsDansLaCible(cat) ? desTalents() : []),
@@ -1067,7 +1108,7 @@ export function resolveCasting(
   wind: WindContext = {},
   /** Magie ENVIRONNEMENTALE (`VDM 14` ; EER 040 l.15 ; EER 084 l.7-423) : état magique du LIEU
    *  (palier de Saturation + phénomènes arcaniques présents), fourni par l'appelant (état). */
-  env: MagicEnvironment,
+  env: MagieDuTest,
   /** Modificateurs de NI apportés par le PORTEUR (objet porté, breuvage, support de lecture,
    *  Activité) — fournis par l'appelant ; ceux du LIEU sont lus dans `env`. */
   niMods: readonly CastingNumberMod[] = [],
@@ -1153,7 +1194,7 @@ export function evaluateCasting(
   atSea = false,
   /** Magie ENVIRONNEMENTALE (`VDM 14`, folio 198) : une Jonction saturée élargit l'Incantation
    *  Critique aux RÉUSSITES finissant par 0 — la Maladresse, elle, reste sur les seuls doubles. */
-  env: MagicEnvironment,
+  env: MagieDuTest,
   /** Modificateurs de NI apportés par le PORTEUR — cf. `resolveCasting`. */
   niMods: readonly CastingNumberMod[] = [],
   cat: Catalogue = catalogueDuProcessus(),
@@ -1163,7 +1204,7 @@ export function evaluateCasting(
 
 /** `evaluateCasting` pour tous les jets d'une même incantation : ce que le jet ne change pas se lit une fois. */
 function jugeDeLIncantation(
-  caster: Combatant, spell: SpellLike, atSea: boolean, env: MagicEnvironment, niMods: readonly CastingNumberMod[] | undefined, cat: Catalogue,
+  caster: Combatant, spell: SpellLike, atSea: boolean, env: MagieDuTest, niMods: readonly CastingNumberMod[] | undefined, cat: Catalogue,
 ): (jet: TestResult) => CastResult {
   const info = castInfo(spell);
   const ni = castingNumberOf(spell, env, niMods, caster, cat);
@@ -1180,7 +1221,7 @@ function jugeDeLIncantation(
     const focalises = isFumble ? 0 : reserve;
     const lance = avecLaReserve(jet, isFumble, focalises, cat);
     const cast = lance.success && (!info.requireNI || lance.sl >= ni);
-    return { cast, roll: jet.roll, ...cibleMesuree(lance), sl: lance.sl, base, isCritical, isFumble, ...(focalises ? { drDeReserve: focalises } : {}), ...(info.requireNI ? { niRequired: ni } : spell.lecture ? { niDeReference: ni } : {}) };
+    return { cast, roll: jet.roll, ...cibleMesuree(lance), sl: lance.sl, base, isCritical, isFumble, ...(focalises ? { drDeReserve: focalises } : {}), ...(env.resistance ? { resistance: env.resistance } : {}), ...(info.requireNI ? { niRequired: ni } : spell.lecture ? { niDeReference: ni } : {}) };
   };
 }
 
@@ -1191,7 +1232,7 @@ export function traitSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProces
   let n = 0;
   for (const t of c.traits ?? []) {
     for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) {
-      if (op.op === 'incomingSpellDRMod') n += valeurSansTirage(op.amount, c, cat) * Math.max(1, t.value ?? 1);
+      if (op.op === 'incomingSpellDRMod' && !op.auTest) n += valeurSansTirage(op.amount, c, cat) * Math.max(1, t.value ?? 1);
     }
   }
   return n;
@@ -1201,7 +1242,7 @@ export function traitSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProces
  *  (op répétée par niveau, `LDB 10 l.1026` : « réduit de 2 par point »). Négatif = réduction. PUR. */
 export function talentSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   let n = 0;
-  for (const m of talentPassiveMods(c, cat)) if (m.op.op === 'incomingSpellDRMod') n += valeurSansTirage(m.op.amount, c, cat);
+  for (const m of talentPassiveMods(c, cat)) if (m.op.op === 'incomingSpellDRMod' && !m.op.auTest) n += valeurSansTirage(m.op.amount, c, cat);
   return n;
 }
 
@@ -1210,6 +1251,30 @@ export function talentSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProce
  *  jamais un par cible. Le TRAIT, lui, reste per-cible (`LDB 85 l.302` ne parle que de la créature). */
 export function zoneTalentSpellDRMod(targets: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): number {
   return targets.reduce((best, t) => Math.min(best, talentSpellDRMod(t, cat)), 0);
+}
+
+/** Ce que la Résistance à la Magie de `cibles` ôte au Test qui lance `sort` sur elles : la plus forte seule (op passive
+ *  `incomingSpellDRMod.auTest`), 0 sans elle ou pour une Prière. CRB 115 l.174 ; CRB 021 l.394 */
+export function resistanceAuTest(cibles: readonly Combatant[], sort: SpellLike, cat: Catalogue = catalogueDuProcessus()): number {
+  if (castInfoIsPrayer(sort)) return 0;
+  return Math.min(0, ...cibles.flatMap((c) => passifsAvecLesTraits(c, cat).flatMap(({ op }) => (op.op === 'incomingSpellDRMod' && op.auTest ? [valeurSansTirage(op.amount, c, cat)] : []))));
+}
+
+/** Le lancement `res` de `sort` une fois ses `cibles` connues : la part de leur Résistance à la Magie absente de son DR
+ *  (`resistance`), le Sort qui retombe sous son NI, et la ligne qui le dit. `res` à l'identique et sans ligne quand le
+ *  jet la compte déjà. CRB 115 l.174 ; CRB 021 l.394 */
+export function sousLaResistance<R extends { sl: number; niRequired?: number; resistance?: number; cast?: boolean }>(
+  res: R, cibles: readonly Combatant[], sort: SpellLike, cat: Catalogue = catalogueDuProcessus(),
+): { res: R; lignes: EntreeDuJournal[] } {
+  const resistance = resistanceAuTest(cibles, sort, cat);
+  const reste = resistance - (res.resistance ?? 0);
+  const cible = reste < 0 ? cibles.find((c) => resistanceAuTest([c], sort, cat) === resistance) : undefined;
+  if (!cible) return { res, lignes: [] };
+  const sl = res.sl + reste;
+  return {
+    res: { ...res, sl, resistance, ...(res.cast ? { cast: sl >= (res.niRequired ?? 0) } : {}) },
+    lignes: [entreeDEtapeDuSort({ etape: 'resistanceALaMagie', cible: { id: cible.id, nom: nomDe(cible) }, reduction: -reste })],
+  };
 }
 
 /** Modificateur de DR d'un Sort CONTRE `target` : le TRAIT de la cible et le TALENT de la zone
@@ -1231,14 +1296,14 @@ export function spellSLFor(sl: number, target: Combatant, zoneTalentMod: number 
  *  passages : `LDB 46 l.24` (« Si votre DR est égal ou supérieur au NI du Sort, il est lancé ») et
  *  `LDB 85 l.302` (« Le DR de tous les Sorts l'affectant est réduit du nombre indiqué »). Une cible
  *  SANS réduction n'est jamais regatée (le `cast` du jet fait foi, « Puissance totale » comprise). PUR. */
-export function spellLandsOn(cr: Pick<CastResult, 'cast' | 'sl' | 'niRequired'>, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function spellLandsOn(cr: Pick<CastResult, 'cast' | 'sl' | 'niRequired' | 'resistance'>, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return cr.cast && sousLeNi(cr, target, zoneTalentMod, cat) === null;
 }
 
 /** Le DR réduit et le NI du Sort `cr` quand la Résistance à la Magie de `target` le fait retomber sous son NI ; `null` s'il
  *  l'atteint encore, ou sans réduction, ou sans NI. LDB 46 l.24 ; LDB 85 l.302 */
-export function sousLeNi(cr: Pick<CastResult, 'sl' | 'niRequired'>, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { dr: number; ni: number } | null {
-  if (cr.niRequired == null || spellDRModFor(target, zoneTalentMod, cat) === 0) return null;
+export function sousLeNi(cr: Pick<CastResult, 'sl' | 'niRequired' | 'resistance'>, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { dr: number; ni: number } | null {
+  if (cr.niRequired == null || (!cr.resistance && spellDRModFor(target, zoneTalentMod, cat) === 0)) return null;
   const dr = spellSLFor(cr.sl, target, zoneTalentMod, cat);
   return dr >= cr.niRequired ? null : { dr, ni: cr.niRequired };
 }
@@ -1248,6 +1313,8 @@ export function sousLeNi(cr: Pick<CastResult, 'sl' | 'niRequired'>, target: Comb
 export interface PorteeDuSort {
   sl: DR;
   niRequired?: number;
+  /** Ce que la Résistance à la Magie des cibles a déjà mis dans `sl` (`CastResult.resistance`). */
+  resistance?: number;
   zoneTalentMod: number;
   cibles: readonly string[];
 }
@@ -1376,7 +1443,7 @@ export function resolveMagicMissile(
   /** Rubrique de VENT du Domaine — même contexte que `resolveCasting`. */
   wind: WindContext = {},
   /** Magie ENVIRONNEMENTALE (`VDM 14`) — même contexte que `resolveCasting`. */
-  env: MagicEnvironment,
+  env: MagieDuTest,
   cat: Catalogue = catalogueDuProcessus(),
 ): MissileResult {
   const cr = resolveCasting(caster, spell, rng, castInfo(spell).difficulte, extraMod, sea, wind, env, undefined, cat);
@@ -1522,7 +1589,7 @@ export function rederiveCastSL(
   current: CastResult & Partial<MissileResult>,
   missile: boolean,
   bonusSL = 1,
-  env: MagicEnvironment,
+  env: MagieDuTest,
   cat: Catalogue = catalogueDuProcessus(),
 ): CastResult & Partial<MissileResult> {
   // Un refus d'incanter (cible nulle) n'a pas de Test à re-dériver. LDB 09 l.17

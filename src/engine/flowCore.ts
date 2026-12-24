@@ -360,6 +360,8 @@ export interface ConditionCtx {
   /** L'événement met-il en jeu l'élan du porteur : la pose de l'État qu'il gagne (`FaitsDeLaPose`), la touche malgré sa
    *  défense réussie — lu par `elanEnJeu`. */
   elanEnJeu?: boolean;
+  /** Le Sort dont l'effet se joue : à durée, de protection — lu par `sortEnJeu`. */
+  sortEnJeu?: { durable: boolean; protecteur: boolean };
   /** Distance (cases) à l'adversaire vivant le plus proche — lue par `nearestFoe`. +∞ si aucun. */
   nearestFoeDist?: number;
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
@@ -640,6 +642,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'engaged': return !!ctx.engaged;
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
+    case 'sortEnJeu': return ctx.sortEnJeu?.[cond.est] === true;
     case 'astreVisible': {
       const astre = ctx.magie && entreeDe('astres', designation(cond.astre, ctx.magie), cat);
       return !!astre && ctx.magie!.pleinAir && astre.deNuit === isNight(ctx.gameTime);

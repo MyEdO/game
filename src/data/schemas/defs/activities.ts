@@ -384,7 +384,7 @@ const doc = document(
   {
     exiges: ['source', 'icon'],
     espace: { marqueurs: ['sceneKind'] },
-    variantes: ['tests', 'stake', 'descRef', 'source'],
+    variantes: ['tests', 'stake', 'flow', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         const a = v as { id: string; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; outcomes?: { ops?: GameOp[] }[] };

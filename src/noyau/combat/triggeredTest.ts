@@ -741,7 +741,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const whenHolds = conditionsTenues(ctx.get());
   const declare = withDerivedStake(node.test, ctx.opsCtx?.source, cat);
   const cible = ctx.target!;
-  const c = node.test.testePar ? garanti(ctx.caster, ctx.label, 'lanceur du Test') : cible;
+  const c = node.test.testePar ? garanti(ctx.caster, cible.id, 'lanceur du Test') : cible;
   // Gates de l'op `test` reportées sur le nœud (sémantique IDENTIQUE) — évaluées AVANT de poser l'étape /
   // jeter : la cible est connue (combat). Gate non passée ⇒ no-op (ni étape ni branche, comme l'op
   // `break`) MAIS la continuation `after` est jouée (= ops suivantes du `effet` d'origine).
@@ -1130,6 +1130,16 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
     enCours.delete(name);
     if (!enCours.size) etatsEnNotification.delete(c);
   }
+}
+
+/** Joue les effets `onWoundLoss` de `c`, qui vient de perdre `woundsDealt` Blessures par quelque voie que ce soit
+ *  (`setWoundsLostHook`). LDB 85 l.310 ; CRB 021 l.274 ; CRB 074 l.11 ; CRB 115 l.74 */
+export function handleWoundsLost(get: Get, set: SetFn, c: Combatant, woundsDealt: number): void {
+  const { battle } = get();
+  if (porteurParId(get(), c.id) !== c) return;
+  const lines: EntreeDuJournal[] = [];
+  emitCombatEvent('onWoundLoss', { get, set, battle: inBattleId(battle, c.id) ? battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { woundsDealt, rng: battleRng() } });
+  enfilerAuJournal(get, set, lines, c.id);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

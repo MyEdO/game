@@ -20,7 +20,7 @@ import { refusDUsage } from './consumables';
 import { ficheDObjetPorte, type TrappingResolver } from './items';
 import { hasTalent } from './magic';
 import { peutTenter, possesses, refusNePeutTenter } from './skills';
-import { canCastFromGrimoire } from './grimoire';
+import { canCastFromGrimoire, sortDeLEdition } from './grimoire';
 import { sortsConnus } from './sortsDuPnj';
 import { nomDe } from './nom';
 
@@ -108,7 +108,7 @@ export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: N
 /** Les Sorts de `tire` au Niveau d'Incantation le plus proche de `ni` sans le dépasser, au plus bas quand tous le dépassent ;
  *  jamais un Rituel. ADE II 04 l.402 */
 export function sortsAuNi(tire: Pick<SortTireDeRangee, 'famille' | 'domaine'>, ni: number, cat: Catalogue): EntreeDuDataset<'spells'>[] {
-  const sorts = collectionDuCatalogue('spells', cat).flatMap((s) => (s.family === tire.famille && s.cn !== null && !s.isRitual
+  const sorts = collectionDuCatalogue('spells', cat).flatMap((s) => (s.family === tire.famille && s.cn !== null && !s.isRitual && sortDeLEdition(s, cat)
     && (tire.domaine ? s.domainId?.id === tire.domaine.id : s.family !== 'arcane' || !!s.commun) ? [{ s, cn: s.cn }] : []));
   const atteints = sorts.filter(({ cn }) => cn <= ni);
   const retenu = atteints.length ? Math.max(...atteints.map(({ cn }) => cn)) : Math.min(...sorts.map(({ cn }) => cn));

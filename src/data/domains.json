@@ -123,7 +123,14 @@
           "coeur": "5e"
         },
         "castBonus": null,
-        "windModifiers": []
+        "windModifiers": [],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -337,7 +344,14 @@
         "when": {
           "coeur": "5e"
         },
-        "windModifiers": []
+        "windModifiers": [],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -496,7 +510,105 @@
         "when": {
           "coeur": "5e"
         },
-        "windModifiers": []
+        "windModifiers": [],
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "adversaire"
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "mort-vivant"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "demoniaque"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "fabrique"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "ethere"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "mort-vivant"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "demon"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "uniqueParSource": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -724,7 +836,15 @@
         "when": {
           "coeur": "5e"
         },
-        "environmentBonus": null,
+        "environmentBonus": {
+          "environments": [
+            "sauvage"
+          ],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        },
         "windModifiers": [],
         "effects": [
           {
@@ -982,7 +1102,22 @@
           "coeur": "5e"
         },
         "windModifiers": [],
-        "effects": []
+        "effects": [],
+        "casterOps": [
+          {
+            "op": "gainResource",
+            "resource": "fortune",
+            "amount": 1,
+            "jusquAuDebutDuProchainTour": true
+          }
+        ],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -1058,7 +1193,14 @@
         "when": {
           "coeur": "5e"
         },
-        "windModifiers": []
+        "windModifiers": [],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -1130,12 +1272,110 @@
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Ombres enveloppent le lanceur d’ombres et de volutes de fumée (LDB 48 l.588).",
+    "effects": [
+      {
+        "trigger": "onCastResolved",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "sortEnJeu",
+                "est": "durable"
+              },
+              {
+                "kind": "sortEnJeu",
+                "est": "protecteur"
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "voile-d-ombre",
+                  "passive": [
+                    {
+                      "op": "skillMod",
+                      "skill": {
+                        "id": "discretion"
+                      },
+                      "mod": 20
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
     "variants": [
       {
         "when": {
           "coeur": "5e"
         },
-        "windModifiers": []
+        "windModifiers": [],
+        "effects": [
+          {
+            "trigger": "onCastResolved",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "sortEnJeu",
+                    "est": "durable"
+                  },
+                  {
+                    "kind": "sortEnJeu",
+                    "est": "protecteur"
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "voile-d-ombre",
+                      "passive": [
+                        {
+                          "op": "testMod",
+                          "amount": 2,
+                          "unite": "dr",
+                          "skills": [
+                            {
+                              "id": "discretion"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -1282,7 +1522,16 @@
               "bonusOf": "force-mentale"
             }
           }
-        ]
+        ],
+        "environmentBonus": {
+          "environments": [
+            "sauvage"
+          ],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -1324,7 +1573,20 @@
       "page": 255
     },
     "sorcery": true,
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "focalisePar": [
+          "dhar"
+        ],
+        "composant": {
+          "jetMax": 40
+        }
+      }
+    ]
   },
   {
     "id": "dhar",
@@ -1354,7 +1616,21 @@
       "page": 44
     },
     "famille": "chaos",
-    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident."
+    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "necromancie",
@@ -1389,7 +1665,24 @@
       "book": "livre-de-base",
       "page": 256
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Nécromancie use de corps en décomposition, la plus infecte des Magies (LDB 50 l.61)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Nécromancie use de corps en décomposition, la plus infecte des Magies (LDB 50 l.61).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        },
+        "focalisePar": [
+          "dhar"
+        ]
+      }
+    ]
   },
   {
     "id": "demonologie",
@@ -1424,7 +1717,24 @@
       "book": "livre-de-base",
       "page": 256
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la description de la Démonologie (LDB 50 l.9) n’appuie aucun Type ; le Froid, premier Type de la liste (LDB 85 l.324)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la description de la Démonologie (LDB 50 l.9) n’appuie aucun Type ; le Froid, premier Type de la liste (LDB 85 l.324).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        },
+        "focalisePar": [
+          "dhar"
+        ]
+      }
+    ]
   },
   {
     "id": "magie-naturelle",
@@ -1455,7 +1765,11 @@
       "book": "livre-de-base",
       "page": 44
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796). Le composant obligatoire (LDB 48 l.794 ; CRB 072 l.9) ne se refuse qu’à un héros : la fiche d’un PNJ ne note pas ses possessions, le jeu l’en tient pour muni.",
+    "composant": {
+      "requis": true,
+      "prix": 5
+    }
   },
   {
     "id": "magie-des-mers-de-triton",
@@ -1549,7 +1863,21 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "peste",
@@ -1603,7 +1931,21 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "ruse",
@@ -1657,7 +1999,21 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "waaagh-mineure",
@@ -1683,6 +2039,20 @@
       {
         "book": "guide-frenchy",
         "page": 449
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -1711,6 +2081,20 @@
         "page": 182,
         "quote": "Arcane Magic (WAAAGH!)"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
     ]
   },
   {
@@ -1735,6 +2119,20 @@
       "book": "lustria",
       "page": 127,
       "note": "Lustria 53 l.3"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   }
 ]

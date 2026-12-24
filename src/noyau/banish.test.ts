@@ -1,10 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { fireTriggers, applyTriggeredEffects } from './triggeredEffects';
-import { hasCondition, COND } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
+import { appliquerLesOps } from '../engine/ops';
+import { fireTriggers } from './triggeredEffects';
 import type { Combatant } from '../engine/types';
-import type { TriggeredEffect } from '../engine/flowCore';
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -45,30 +42,16 @@ describe('banni à 0 PB (op `banish` en DONNÉE, déclenchée par onSlain) : LDB
   });
 });
 
-describe('onWoundLoss — TOUTE perte de PB (mêlée OU distance) ; le type voyage en attribut', () => {
+describe('onWoundLoss — toute perte de PB, par quelque voie que ce soit', () => {
   const alive = (over: Partial<Combatant> = {}) => mk({ wounds: blessuresDeBase(10), ...over });
 
-  it('Sang corrosif éclabousse les Engagés même sur une perte à DISTANCE (RAW LDB 85 l.310 : « chaque fois »)', () => {
+  it('Sang corrosif éclabousse les Engagés sur une perte hors de tout coup (LDB 85 l.310 : « chaque fois »)', () => {
     const acid = alive({ id: 'ac', traits: [{ id: 'sang-corrosif' }] as never, engagedWith: ['fo'] as never });
     const foe = alive({ id: 'fo', engagedWith: ['ac'] as never });
     const banc = ouvrirLeBanc();
     banc.setState({ battle: { combatants: [acid, foe], order: ['ac', 'fo'], turn: 0, round: 1, log: [], over: null } as never });
-    fireTriggers(banc.getState, acid, 'onWoundLoss', { attackType: 'distance', rng: makeRNG(1), set: banc.setState });
+    appliquerLesOps(banc.getState().battle!.combatants[0], [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }], { idNeuf: banc.getState().forgerUnId, auteurId: null, catalogue: banc.getState().catalogue });
     expect(draineCascade(banc.getState, 200, () => 9)).toEqual(['operationsDe']);
     expect(banc.getState().battle!.combatants.find((c) => c.id === 'fo')!.wounds.current).toBe(5); // 10 − (9 − BE 4) ; aucun gate « mêlée seulement »
-  });
-
-  it('un effet `attackType:\'melee\'` ne réagit qu’aux pertes de MÊLÉE', () => {
-    const eff: TriggeredEffect = {
-      trigger: 'onWoundLoss', on: 'soi', attackType: 'melee',
-      flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] } } as never,
-    };
-    const g = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
-    const ranged = alive({ id: 'r' });
-    applyTriggeredEffects((g as (c: Combatant) => unknown)(ranged) as never, ranged, [eff], 'onWoundLoss', { rng: desDuTest, attackType: 'distance' });
-    expect(hasCondition(ranged, COND.sonne)).toBe(false); // type ≠ → ignoré
-    const melee = alive({ id: 'm' });
-    applyTriggeredEffects((g as (c: Combatant) => unknown)(melee) as never, melee, [eff], 'onWoundLoss', { rng: desDuTest, attackType: 'melee' });
-    expect(hasCondition(melee, COND.sonne)).toBe(true); // type = → réagit
   });
 });

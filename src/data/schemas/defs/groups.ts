@@ -41,7 +41,7 @@ const doc = document(
     /** Groupe-CIBLE COMPOSITE : il vise tout membre de l'un des Groupes qu'il inclut (`groupMatch`) ;
      *  personne ne le déclare. Q13 A, #3045 */
     inclut: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
-    /** Magie mineure PROPRE du Groupe : ses seuls membres l'apprennent (`ouvertAuxGroupes`, `engine/grimoire.ts`).
+    /** Magie mineure PROPRE du Groupe : ses seuls membres l'apprennent (`sortAccessible`, `engine/grimoire.ts`).
      *  LRCC 23 l.15, l.37 ; MyEdO/game#5888 */
     pettySpells: refs('spell', { min: 1 }).optional(),
     /** La raison pour laquelle ses membres ne se récoltent pas (`rareteDeLaCreature`). MyEdO/game#738 */
