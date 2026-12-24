@@ -1,4 +1,4 @@
-/** LES PASSIFS D'UNE SPÉCIALISATION (MyEdO/game#7492) : ce que joue le seul porteur de l'une d'elles. HEPG 19 l.24, l.27 */
+/** LES PASSIFS D'UNE SPÉCIALISATION (MyEdO/game#7492) : ce que joue le seul porteur de l'une d'elles. HEPG 19 l.25, l.27 */
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { mecaniqueDe, passifsDe } from './mecanique';

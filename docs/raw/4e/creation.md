@@ -789,8 +789,8 @@ Trois options de deux livres de peuple (`src/data/options-de-creation.json`), ch
 > « The Character immediately reduces their Fate and Fortune scores by 1. If the Character has 0 Fate, they instead reduce their Resilience and Resolve scores by 1. »
 > — `DPG 19 l.99`
 
-- **Âge** : 120 ans et plus (`DPG 19 l.101`). Le livre ne donne pas de dé : l'âge se saisit (maison).
-- **Statut devant les Nains** : voir [`carrieres.md`](carrieres.md), « Statut devant un seul public » (`DPG 19 l.101`).
+- **Âge** : « a good 120 years or more » (`DPG 19 l.101`). Le livre ne donne pas de dé : l'âge se saisit (maison).
+- **Statut devant les Nains** : voir [`carrieres.md`](carrieres.md) (Statut devant un seul public) (`DPG 19 l.101`).
 - **+10** aux Tests qui évitent un État et à ceux qui en retirent un (`DPG 19 l.103`). Un Test y répond quand son échec pose un État au testeur ou que sa réussite en retire un.
 - **En jeu** : un Nain d'âge suffisant qui reçoit un Point de Destin en récompense peut y renoncer pour devenir Longue Barbe, sans la perte de la création (`DPG 19 l.105`).
 
@@ -839,7 +839,7 @@ Trois options de deux livres de peuple (`src/data/options-de-creation.json`), ch
 - `HEPG 19 l.13-40` — sang d'Aenarion
 - `HEPG 20 l.5-30` — elfe ancien
 
-**Implémente :** [État calculé](../implemente.generated.md#4ecreationoptions-de-creation-longue-barbe-sang-daenarion-elfe-ancien)
+**Implémente :** [État calculé](../implemente.generated.md#4ecreationelfe-ancien-haut-elfe)
 
 ---
 

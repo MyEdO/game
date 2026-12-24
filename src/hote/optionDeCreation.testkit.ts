@@ -1,7 +1,7 @@
 /**
  * Le livre de fixture des options de création (#7492) : un peuple dont chaque option couvre une forme du catalogue — les
- * âges qui se cumulent et donnent des Augmentations, le sceau qui se prend aussi en jeu, le don qui se tire. DPG 19
- * l.95-105 ; HEPG 19 l.13-38 ; HEPG 20 l.5-30
+ * âges qui se cumulent et donnent des Augmentations, le sceau qui se prend aussi en jeu, le don qui se tire.
+ * DPG 19 l.95-105 ; HEPG 19 l.13-38 ; HEPG 20 l.5-30
  */
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

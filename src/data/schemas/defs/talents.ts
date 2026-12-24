@@ -131,7 +131,7 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
-    /** HEPG 19 l.24, l.27 ; HEPG 20 l.24-26 */
+    /** HEPG 19 l.25, l.27 ; HEPG 20 l.24-26 */
     passiveParSpec: listeSansCle(z.array(passifsDUneSpecSchema).min(1)).optional(),
     /** ADE3 71 l.11 */
     aura: champsDAura(passifsDe()).optional(),

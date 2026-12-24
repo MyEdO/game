@@ -69,6 +69,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/coque.ts', 'Coque : véhicule, navire, profil naval'],
   ['src/engine/cover.ts', 'Couvert : barème, fusion, bijection avec la Difficulté'],
   ['src/engine/corruption.ts', 'Corruption, Chaos, mutation, Péché'],
+  ['src/engine/optionsDeCreation.ts', "Personnage : options de création (offre, accès, rangées vécues, effets au héros)"],
   ['src/engine/creation.ts', "Création de personnage : Carrière aléatoire (tirage), espèce aléatoire, achat de points"],
   ['src/engine/creatureAttacks.ts', 'Attaques de créature (bestiaire)'],
   ['src/engine/creatureEquip.ts', 'Équipement de créature'],
