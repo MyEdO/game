@@ -303,11 +303,12 @@ function rencontreEtRecrueMutante() {
 const deDeLaRecrue = (o: PartieAuGroupe) => o.partie.etat().pendingCascade?.participants.map((e) => [e.kind, e.actorId]) ?? null;
 
 describe('l’affaire qui attend l’hôte (MyEdO/game#7230)', () => {
-  it('la rencontre en tête de file, le monde au repos ; rien quand une cascade attend', () => {
+  it('la rencontre en tête de file, le monde au repos ; rien quand une cascade attend ou que le groupe a péri', () => {
     const { o, recruter } = rencontreEtRecrueMutante();
     try {
       const [tete] = o.partie.etat().tourDeCampagne!.rencontres;
       expect(affaireEnAttente(o.partie.etat()), 'au repos').toBe(tete);
+      expect(affaireEnAttente({ ...o.partie.etat(), partyWiped: true }), 'le groupe péri, la fenêtre de la défaite tient la main').toBeUndefined();
       recruter();
       expect(deDeLaRecrue(o), 'le dé de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
       expect([o.partie.etat().tourDeCampagne!.rencontres[0], affaireEnAttente(o.partie.etat())], 'la rencontre en tête, une cascade en attente').toEqual([tete, undefined]);

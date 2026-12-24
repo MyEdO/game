@@ -147,6 +147,7 @@ const OUTILS = new Set([
   'mentionDe',
   'menuDeLaPartie',
   'mesureDe',
+  'mesureDuNom',
   'monterLeGabarit',
   'montrerLesCochees',
   'mouvementReduit',
