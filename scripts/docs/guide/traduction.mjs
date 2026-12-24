@@ -1,41 +1,12 @@
 // Les termes de jeu en français pour une fiche dont le livre de cœur est en VO, et la conversion d'une règle 4e vers la 5e.
 // Le nom d'une entrée du catalogue vient des données ; `termes.json` porte les mots de règle qui n'ont pas d'entrée.
-import { readText } from '../../raw/_lib.mjs'
-import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 import { alternationDe } from '../../../src/lib/regex.ts'
 import { LIVRE_DE_COEUR } from './fiches.mjs'
 import MOTS from './termes.json' with { type: 'json' }
 
-const DONNEES = 'src/data'
-const CATALOGUES = ['etats', 'talents', 'qualities', 'psychology', 'traits', 'skills', 'symptoms', 'maladies']
-const LIVRE_VO = Object.values(LIVRE_DE_COEUR).find((b) => b.language === 'VO')
-
-const sansParenthese = (nom) => nom.replace(/\*/g, '').replace(/ \(.*$/, '').trim()
-
-/** Le titre imprimé d'une adresse du livre de cœur en VO. */
-function titreVO({ ch, parts }) {
-  const { sec, secOcc = 1 } = parts?.[0] ?? {}
-  return LECTEUR_DU_DISQUE.lire(LIVRE_VO.id, ch)?.sections.find((s) => s.slug === sec && s.occ === secOcc)?.title
-}
-
-/** Titre VO → nom français, pour chaque entrée du catalogue que le cœur en VO décrit. */
-function termesDuCatalogue() {
-  const termes = {}
-  for (const nom of CATALOGUES) {
-    for (const { label, descRef, variants = [] } of JSON.parse(readText(`${DONNEES}/${nom}.json`))) {
-      const vo = [descRef, variants.find((v) => v.when?.coeur === LIVRE_VO.coeur)?.descRef].find((d) => d?.book === LIVRE_VO.id)
-      const titre = vo && titreVO(vo)
-      if (titre) termes[sansParenthese(titre)] ??= sansParenthese(label)
-    }
-  }
-  return termes
-}
+export const LIVRE_VO = Object.values(LIVRE_DE_COEUR).find((b) => b.language === 'VO')
 
 const { competences: COMPETENCES, difficultes: DIFFICULTES } = MOTS
-/** Tous les termes : ceux du catalogue, puis ceux de `termes.json`, qui l'emportent ; `null` y laisse un mot en VO. */
-const TERMES = Object.fromEntries(Object.entries({ ...termesDuCatalogue(), ...COMPETENCES, ...DIFFICULTES, ...MOTS.termes }).filter(([, fr]) => fr))
-
-const TERME = new RegExp(`(?<![\\w-])(?:${alternationDe(Object.keys(TERMES))})(?![\\w-])`, 'g')
 
 const GRAS = '\\**'
 /** « Challenging (+0 SL) Opposed Ride Test » : la difficulté, l'opposition, la Compétence et sa spécialité, puis Test. */
@@ -83,10 +54,15 @@ const ELISIONS = [
 /** Un renvoi du livre à lui-même, « (page 163) » ou « (pages 173–176) ». */
 const PAGES_DU_LIVRE = /\(pages? (\d+(?:[–-]\d+)?)\)/g
 
-/** Un texte de fiche dont les termes de jeu VO passent en français. PURE. */
-export function enFrancais(md) {
-  const termes = md.replace(TEST_A_DEUX, testADeux).replace(TEST, testEnFrancais).replace(TERME, (mot) => TERMES[mot])
-  return ELISIONS.reduce((t, [motif, par]) => t.replace(motif, par), termes).replace(PAGES_DU_LIVRE, `⟦${LIVRE_VO.coeur} p. $1⟧`)
+/** Ce qui passe en français les termes de jeu VO d'un texte de fiche : ceux du `catalogue`, puis ceux de `termes.json`, qui
+ *  l'emportent ; `null` y laisse un mot en VO. PURE. @param {Record<string, string>} [catalogue] */
+export function traducteurDe(catalogue = {}) {
+  const termes = Object.fromEntries(Object.entries({ ...catalogue, ...COMPETENCES, ...DIFFICULTES, ...MOTS.termes }).filter(([, fr]) => fr))
+  const motif = new RegExp(`(?<![\\w-])(?:${alternationDe(Object.keys(termes))})(?![\\w-])`, 'g')
+  return (/** @type {string} */ md) => {
+    const lus = md.replace(TEST_A_DEUX, testADeux).replace(TEST, testEnFrancais).replace(motif, (mot) => termes[mot])
+    return ELISIONS.reduce((t, [m, par]) => t.replace(m, par), lus).replace(PAGES_DU_LIVRE, `⟦${LIVRE_VO.coeur} p. $1⟧`)
+  }
 }
 
 /** La part de mots anglais d'un texte : ce qui reste d'une citation dans une synthèse. PURE. */

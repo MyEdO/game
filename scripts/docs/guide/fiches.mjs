@@ -1,7 +1,6 @@
 // Les fiches de l'Atlas lues pour le guide : une section `## ` par sujet et sa partie « ### Règle ».
 import { REGISTRE_LIVRES, pagesDeLAtlas, readText, refRe, texteDuChapitre } from '../../raw/_lib.mjs'
 import { ancresDePage } from '../../raw/lib/ancres.mjs'
-import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 
 const ATLAS = 'docs/raw'
 
@@ -25,20 +24,25 @@ export function sectionsDe({ coeur, domaine, texte }) {
 export const sectionsDeLAtlas = () => pagesDeLAtlas(ATLAS, { classes: ['fiche'] })
   .flatMap(({ coeur, nom, chemin }) => sectionsDe({ coeur, domaine: nom.replace(/\.md$/, ''), texte: readText(chemin) }))
 
-const ancresDesPages = new Map()
+/** @typedef {import('../../source/lieux.mjs').LecteurDesFolios} Lecteur */
+/** Mémo par lecteur : un chapitre lu par l'un ne sert jamais à l'autre. */
+const ancresDesPages = new WeakMap()
 /** Les pages imprimées d'un chapitre : `[ligne de l'ancre, folio]`, dans l'ordre. */
-function pagesDuChapitre(sigle, ch) {
+function pagesDuChapitre(sigle, ch, lecteur) {
   const cle = `${sigle} ${ch}`
-  if (!ancresDesPages.has(cle)) {
-    const texte = texteDuChapitre(sigle, ch, LECTEUR_DU_DISQUE)?.texte ?? ''
-    ancresDesPages.set(cle, texte.split('\n').flatMap((l, i) => [...l.matchAll(/data-folio="(\d+)"/g)].map((m) => [i + 1, Number(m[1])])))
+  if (!ancresDesPages.has(lecteur)) ancresDesPages.set(lecteur, new Map())
+  const memo = ancresDesPages.get(lecteur)
+  if (!memo.has(cle)) {
+    const texte = texteDuChapitre(sigle, ch, lecteur)?.texte ?? ''
+    memo.set(cle, texte.split('\n').flatMap((l, i) => [...l.matchAll(/data-folio="(\d+)"/g)].map((m) => [i + 1, Number(m[1])])))
   }
-  return ancresDesPages.get(cle)
+  return memo.get(cle)
 }
 
-/** La page imprimée d'une ligne du Source, ou `null` : avant la première ancre du chapitre, la page précédente. */
-export function pageDe(sigle, ch, ligne) {
-  const pages = pagesDuChapitre(sigle, ch)
+/** La page imprimée d'une ligne du Source, ou `null` : avant la première ancre du chapitre, la page précédente.
+ *  @param {string} sigle @param {string} ch @param {number} ligne @param {Lecteur} lecteur */
+export function pageDe(sigle, ch, ligne, lecteur) {
+  const pages = pagesDuChapitre(sigle, ch, lecteur)
   if (!pages.length) return null
   return pages.findLast(([l]) => l <= ligne)?.[1] ?? pages[0][1] - 1
 }

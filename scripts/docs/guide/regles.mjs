@@ -9,7 +9,6 @@
 // du livre 4e que les suppléments lus en 5e demandent encore.
 
 import { livreDuSigle, texteDuChapitre } from '../../raw/_lib.mjs'
-import { LECTEUR_DU_DISQUE } from '../../source/lieux.mjs'
 import { pageDe, refsDe } from './fiches.mjs'
 import { jetDe, tableATirer } from './html.mjs'
 import { convertiEn5e, motsAnglais, rangeesEn5e } from './traduction.mjs'
@@ -31,13 +30,13 @@ function balisesDe(texte, ou) {
 }
 
 /** Où un passage s'applique : ses éditions, son supplément, ses pages. */
-function provenance({ refs, seulement }, ou) {
+function provenance({ refs, seulement }, ou, lecteur) {
   const lues = refsDe(refs)
   const supplements = [...new Set(lues.map((r) => r.sigle).filter((s) => !coeurDe(s)))]
   if (supplements.length > 1 || (supplements.length && lues.some((r) => coeurDe(r.sigle)))) throw new Error(`${ou} : un passage vient d'un supplément ou des livres de base, pas des deux`)
   const editions = seulement ?? (supplements.length ? EDITIONS : EDITIONS.filter((e) => lues.some((r) => coeurDe(r.sigle) === e)))
   const pages = lues.map(({ sigle, ch, ligne }) => {
-    const page = pageDe(sigle, ch, ligne)
+    const page = pageDe(sigle, ch, ligne, lecteur)
     if (!page) throw new Error(`${ou} : la réf ${sigle} ${ch} l.${ligne} n'a pas de page`)
     return [coeurDe(sigle) ?? sigle, page]
   })
@@ -49,15 +48,16 @@ const rangeesDe = (lignes) => lignes.filter((l) => l.includes('|') && !/^\|?[\s:
   .map((r) => r.slice(0, r.findLastIndex(Boolean) + 1))
 
 /** Les rangées d'une table du livre. */
-function tableDuLivre(ref) {
+function tableDuLivre(ref, lecteur) {
   const [, sigle, ch, debut, fin] = /^(.+) (\d+) l\.(\d+)-(\d+)$/.exec(ref)
-  return rangeesDe(texteDuChapitre(sigle, ch, LECTEUR_DU_DISQUE).texte.split('\n').slice(Number(debut) - 1, Number(fin)))
+  return rangeesDe(texteDuChapitre(sigle, ch, lecteur).texte.split('\n').slice(Number(debut) - 1, Number(fin)))
 }
 
 /** Le titre d'une colonne de jets : « 1d100 », « Jet », « Lancer », « Résultat ». */
 const SE_TIRE = /\d*d\d+|^(?:Jet|Lancer|Résultat)?$/i
 
 /** @typedef {(texte: string) => string} Phrase */
+/** @typedef {import('../../source/lieux.mjs').LecteurDesFolios} Lecteur */
 /** @param {string[][]} rangees @param {Phrase} phrase */
 function tableHtml(rangees, phrase) {
   const html = rangees.map(([jet, ...suite]) => [jet, ...suite.map(phrase)])
@@ -74,8 +74,9 @@ function tableHtml(rangees, phrase) {
 /** Les morceaux d'une partie « Règle » : un paragraphe, une puce, une étape ou une table, chacun seul. */
 const morceaux = (md) => md.split(/\n\s*\n/).flatMap((b) => (/^\s*\|/.test(b) ? [b] : b.split(/\n(?=(?:- |\d+\. ))/))).map((b) => b.trim()).filter(Boolean)
 
-/** Une partie « Règle » lue : `[{ rubrique, titre, passages }]`, chaque passage avec son texte ou ses rangées, ses réfs et ses balises. PURE. */
-export function chapitreDe(md, ou) {
+/** Une partie « Règle » lue : `[{ rubrique, titre, passages }]`, chaque passage avec son texte ou ses rangées, ses réfs et ses balises.
+ *  @param {string} md @param {string} ou @param {Lecteur} lecteur */
+export function chapitreDe(md, ou, lecteur) {
   const parties = []
   let table = null
   for (const morceau of morceaux(md)) {
@@ -89,7 +90,7 @@ export function chapitreDe(md, ou) {
     const duCompendium = DU_COMPENDIUM.exec(morceau)?.groups
     if (duCompendium) { la.passages.push({ fiche: duCompendium.fiche, liste: duCompendium.liste, ...balisesDe(duCompendium.balises, lieu) }); continue }
     const duLivre = TABLE_DU_LIVRE.exec(morceau)
-    if (duLivre) { la.passages.push({ rangees: tableDuLivre(duLivre.groups.ref), refs: duLivre.groups.ref, ...balisesDe(duLivre.groups.balises, lieu) }); continue }
+    if (duLivre) { la.passages.push({ rangees: tableDuLivre(duLivre.groups.ref, lecteur), refs: duLivre.groups.ref, ...balisesDe(duLivre.groups.balises, lieu) }); continue }
     if (morceau.includes('\n')) throw new Error(`${lieu} : une ligne vide sépare deux passages, « ${morceau.split('\n')[1].slice(0, 80)} »`)
     const fin = FIN.exec(morceau)
     if (!fin) throw new Error(`${lieu} : le passage ne finit pas par ses réfs, « ${morceau.slice(-80)} »`)
@@ -106,12 +107,12 @@ export function chapitreDe(md, ou) {
 
 const GENRES = { texte: 0, puce: 1, etape: 2 }
 /** Un passage pour la page : `h` par édition, `g` son genre, `s` une étape qui en suit une autre, `l` son supplément, `x` ce qu'il remplace, `p` ses pages. */
-function passageDePage(passage, ou, phrase) {
+function passageDePage(passage, ou, phrase, lecteur) {
   const marques = { ...(passage.id && { id: passage.id }), ...(passage.remplace && { x: passage.remplace }) }
   if (passage.fiche || passage.liste) {
     return { ...(passage.fiche ? { t: passage.fiche } : { v: passage.liste }), ...marques, ...(passage.seulement && { e: Number.parseInt(passage.seulement[0], 10) }) }
   }
-  const { editions, livre, en4e, pages } = provenance(passage, ou)
+  const { editions, livre, en4e, pages } = provenance(passage, ou, lecteur)
   const html = (edition) => {
     const converti = edition === '5e' && en4e
     if (passage.rangees) return tableHtml(converti ? rangeesEn5e(passage.rangees) : passage.rangees, phrase)
@@ -128,16 +129,17 @@ function passageDePage(passage, ou, phrase) {
 /** Un passage de supplément, ou un renvoi à une liste : il se lit après les livres de base des deux éditions. */
 const estAjout = (p) => Boolean(p.l || p.v)
 
-/** Le chapitre d'un sujet : les parties « Règle » de ses fiches, réunies sous le même titre, puis sous la même rubrique. PURE. @param {{ id: string, regle: string }[]} sections @param {Phrase} phrase */
-export function blocsDuSujet(sections, phrase) {
+/** Le chapitre d'un sujet : les parties « Règle » de ses fiches, réunies sous le même titre, puis sous la même rubrique.
+ *  @param {{ id: string, regle: string }[]} sections @param {Phrase} phrase @param {Lecteur} lecteur */
+export function blocsDuSujet(sections, phrase, lecteur) {
   const parTitre = new Map()
   const derniere = new Map()
   for (const { id, regle } of sections) {
-    for (const { rubrique, titre, passages } of chapitreDe(regle, id)) {
+    for (const { rubrique, titre, passages } of chapitreDe(regle, id, lecteur)) {
       if (!parTitre.has(titre)) parTitre.set(titre, { g: rubrique, t: titre, r: [] })
       const partie = parTitre.get(titre)
       if (partie.g !== rubrique) throw new Error(`${id} : « ${titre} » est sous deux rubriques, « ${partie.g} » et « ${rubrique} »`)
-      const neufs = passages.map((p, i) => passageDePage(p, `${id} › ${titre} › ${i + 1}`, phrase))
+      const neufs = passages.map((p, i) => passageDePage(p, `${id} › ${titre} › ${i + 1}`, phrase, lecteur))
       const autreEdition = !id.startsWith(derniere.get(titre) ?? id)
       derniere.set(titre, id.split('/')[0])
       partie.r.splice(autreEdition && !estAjout(neufs[0]) ? partie.r.findLastIndex((p) => !estAjout(p)) + 1 : partie.r.length, 0, ...neufs)

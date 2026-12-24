@@ -5,7 +5,7 @@ import { tableTotale } from '../../../src/lib/tableTotale.ts'
 import { livreDuSigle, REGISTRE_LIVRES } from '../../raw/_lib.mjs'
 import { echappe, jetDe, phrase, tableATirer, tableHtml } from './html.mjs'
 import { LIVRE_DE_COEUR } from './fiches.mjs'
-import { convertiEn5e, enFrancais, motsAnglais } from './traduction.mjs'
+import { convertiEn5e, motsAnglais, traducteurDe } from './traduction.mjs'
 
 const EDITIONS = Object.keys(LIVRE_DE_COEUR)
 const COEURS = tableTotale(EDITIONS, (e) => LIVRE_DE_COEUR[e].abbr)
@@ -91,7 +91,7 @@ const livreDe = (vf, cle, e, edition) => {
 const elide = (md) => md.replace(/\bde (?=[AEIOUÉ])/g, "d'")
 
 /** La fiche d'une entrée sous une édition, en HTML. */
-function ficheHtml(cle, e, edition, { lien, vf, titreDe }) {
+function ficheHtml(cle, e, edition, { lien, vf, titreDe, enFrancais }) {
   const { texte: enVF, faits: faitsEnVF } = vf(cle, e, edition)
   const dire = enVF && estDuCoeur(livreDe(vf, cle, e, edition)) ? (md) => md : enEdition(edition)
   const prose = enVF ?? e.desc ?? ''
@@ -135,8 +135,9 @@ function entreesDe(compendium, categorie, edition) {
 }
 
 /** Les listes du catalogue : `[famille, [[titre, nom, [[clé, nom, sous-titre, livre, page, html 4e, html 5e, groupe, livre et page en 5e s'ils
- *  diffèrent], …]], …]]`, l'html à 1 s'il est celui de la 4e, à 0 si l'entrée n'existe pas sous l'édition. PURE. */
-export function familiesDuCatalogue(compendium, declaration, traduites = {}) {
+ *  diffèrent], …]], …]]`, l'html à 1 s'il est celui de la 4e, à 0 si l'entrée n'existe pas sous l'édition ;
+ *  `enFrancais` traduit la prose d'un livre en VO. PURE. */
+export function familiesDuCatalogue(compendium, declaration, traduites = {}, enFrancais = traducteurDe()) {
   const listes = declaration.flatMap((f) => f.listes)
   const parEntree = new Set(listes.flatMap((l) => [...(l.de ?? []), ...(l.en5e ? [l.en5e] : [])]))
   const connues = new Set(EDITIONS.flatMap((ed) => [...parEntree].flatMap((c) => entreesDe(compendium, c, ed).map((e) => cleDe(c, e.id)))))
@@ -156,7 +157,7 @@ export function familiesDuCatalogue(compendium, declaration, traduites = {}) {
   const rangee = (categorie, edition) => (e) => {
     const cle = cleDe(categorie, e.id)
     const nom = nomDe(cle, e, edition)
-    const corps = ficheHtml(cle, { ...e, meta: (e.meta ?? []).filter((m) => !e.desc || !DEJA_DIT.test(m.label)) }, edition, { lien, vf, titreDe: titreDeRangee })
+    const corps = ficheHtml(cle, { ...e, meta: (e.meta ?? []).filter((m) => !e.desc || !DEJA_DIT.test(m.label)) }, edition, { lien, vf, enFrancais, titreDe: titreDeRangee })
     if (!corps) return [e.sub ?? '', phrase(nom)]
     const dit = plat(corps.replace(/<[^>]*>/g, '')).trim()
     if (dit === plat(nom).trim() || (nom.length > 40 && dit.includes(plat(nom).slice(0, 40)))) return [e.sub ?? '', corps]
@@ -165,7 +166,7 @@ export function familiesDuCatalogue(compendium, declaration, traduites = {}) {
 
   const renvoi = (r, edition) => {
     const e = compendium[edition][r.category].find((x) => x.id === r.id)
-    const texte = ficheHtml(cleDe(r.category, r.id), e, edition, { lien, vf, titreDe: titreDeRangee })
+    const texte = ficheHtml(cleDe(r.category, r.id), e, edition, { lien, vf, enFrancais, titreDe: titreDeRangee })
     return `<b>${lien(r)}</b>${texte.replace(/\b([Vv]oir) page (\d+)(?!\d| du )/g, `$1 ${livreDuSigle(e.source.book).label} p. $2`)}`
   }
 
@@ -211,7 +212,7 @@ export function familiesDuCatalogue(compendium, declaration, traduites = {}) {
     return siennes.flatMap(([categorie, lue]) => {
       const cle = cleDe(categorie, lue.id)
       const e = edition === '5e' && liste.sans5e && !estDuCoeur(lue.source) ? { ...lue, meta: lue.meta?.filter((m) => !liste.sans5e.includes(m.label)) } : lue
-      const html = liste.nom === 'Table' ? tables.parEntree(liste)(e, edition) ?? ficheHtml(cle, e, edition, { lien, vf }) : ficheHtml(cle, e, edition, { lien, vf })
+      const html = liste.nom === 'Table' ? tables.parEntree(liste)(e, edition) ?? ficheHtml(cle, e, edition, { lien, vf, enFrancais }) : ficheHtml(cle, e, edition, { lien, vf, enFrancais })
       return html ? [{ cle, nom: nomDe(cle, e, edition), sous: liste.nom === 'Table' ? '' : nu(e.sub ?? ''), livre: livreDe(vf, cle, e, edition), html, groupe: e.group ?? (liste.parSousTitre ? nu(e.sub ?? '') : '') }] : []
     })
   }
