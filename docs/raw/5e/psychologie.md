@@ -479,7 +479,7 @@ La *Terror* est une terreur glaçante que provoquent certaines créatures (`CRB 
 
 **Ensuite, quel que soit le résultat**, la créature cause la *Fear*, de **Fear Rating égal à son Terror Rating** (`CRB 041 l.45`) — la *Fear* suit alors sa propre règle (topic [Fear](#fear-rating--la-peur)).
 
-La Condition *Broken* (fuite obligatoire, -1 SL, ralliement par Cool Test hors mêlée) vit à l'aire `etats` (`CRB 042 l.65-69`, fiche à extraire) ; la fuite (*Fleeing*), « often involuntary, caused by *Terror* (page 184) », à l'aire `combat` (`CRB 035 l.53-57`, fiche à extraire). *Hatred* n'immunise **pas** contre la *Terror* (`CRB 041 l.39`).
+La Condition *Broken* (fuite obligatoire, -1 SL, ralliement par Cool Test hors mêlée) vit à la fiche [`etats`](etats.md) (`CRB 042 l.65-69`) ; la fuite (*Fleeing*), « often involuntary, caused by *Terror* (page 184) », à l'aire `combat` (`CRB 035 l.53-57`, fiche à extraire). *Hatred* n'immunise **pas** contre la *Terror* (`CRB 041 l.39`).
 
 Sources hors du chapitre : *Creature Trait* **Terror (Rating)** (`CRB 115 l.322-324`, aire `bestiaire`) ; Spell *Terrifying* — « You gain the *Terror 1* Creature Trait (see page 362). » (`CRB 070 l.579`, aire `magie`) ; Lore of Slaanesh, +2 SL pour résister à la *Terror* (`CRB 074 l.39`) ; Talent *Stout-hearted*, une Condition *Broken* de moins la première fois dans une rencontre (`CRB 021 l.622-624`, aire `talents`).
 
@@ -580,7 +580,7 @@ Reste ouverte la portée de « It has no Intelligence, Willpower, or Fellowship 
 - [Fear (Rating) — la Peur](#fear-rating--la-peur)
 - [Talents — ce qui immunise contre la Psychologie ou la modifie](#talents--ce-qui-immunise-contre-la-psychologie-ou-la-modifie)
 - aire `bestiaire` — *Creature Traits*
-- aires `magie`, `religion` (fiches à extraire) — Spells et Miracles
+- fiches [`magie`](magie.md), [`religion`](religion.md) — Spells et Miracles
 
 **Implémente :** [État calculé](../implemente.generated.md#5epsychologiesilence-raw-fear-et-everything-fearless)
 

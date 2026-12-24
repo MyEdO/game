@@ -1,0 +1,83 @@
+/** Schéma de `critiques-de-coque.json` — les Critiques d'une localisation de coque, un document par localisation :
+ *  MDG 13 l.656-766 ; MSRC 07 l.72-94. */
+import { document } from '../grammaire/document';
+import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
+import { shipCritEntrySchema as rangee } from '../grammaire/mecanique';
+import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
+import { entreeDe } from '../catalogue/catalogue';
+
+export const file = 'critiques-de-coque.json';
+export const famille = 'entite';
+
+type Rangee = { id: string; min?: number; max?: number; shrapnel?: number };
+type DocumentDeCritiques = { id: string; localisation: { id: string }; tables: string[]; die?: unknown; entries: readonly Rangee[] };
+
+const doc = document(
+  'critiques-de-coque',
+  famille,
+  {
+    localisation: ref('localisationDeCoque'),
+    tables: refs('tableDeCoque', { min: 1 }),
+  },
+  {
+    localisation: { label: 'Localisation', hint: 'Où porte le coup que ces Critiques décrivent' },
+    tables: { label: 'Tables de coque', hint: 'Les tables dont un coup à cette localisation tire ces Critiques' },
+  },
+  {
+    // La vue `rangeesDeCritiqueDeCoque` : les rangées de chaque document (`rangeesDeCritiqueDeCoque`, `src/data/schemas/catalogue/shipCriticals.ts`), une fiche chacune.
+    codex: { keys: ['critiquesDeCoque', 'rangeesDeCritiqueDeCoque'] },
+    edit: { dataset: 'critiquesDeCoque' },
+  },
+  {
+    exiges: ['source'],
+    rangee,
+    deDeTirage: 'facultatif',
+    affinerEntree: (entree) => affinerAvecCatalogues(
+      // MDG 13 l.696 ; MSRC 07 l.76-94
+      couvertureDeclareeDuDe<TableTiree>(file, () => 'fermee')(entree).superRefine((v, ctx) => {
+        const { id, die, entries } = v as DocumentDeCritiques;
+        if (!die && entries.length !== 1) ctx.addIssue({ code: 'custom', path: ['entries'], message: `${file} › ${id} : sans dé, une seule rangée.` });
+        entries.forEach((r, i) => {
+          for (const borne of ['min', 'max'] as const) {
+            if ((r[borne] === undefined) === !!die)
+              ctx.addIssue({ code: 'custom', path: ['entries', i, borne], message: die ? `la rangée « ${r.id} » d'une table à dé porte sa fourchette.` : `la rangée « ${r.id} » d'une table sans dé n'a pas de fourchette.` });
+          }
+        });
+      }),
+      (lire) => {
+        const cat = lire.catalogueLu('tableDeCoque');
+        return (v, ctx) => {
+          const { tables, entries } = v as DocumentDeCritiques;
+          // MDG 13 l.664-668
+          const sansEclats = tables.filter((id) => !entreeDe('tablesDeCoque', id, cat())?.shrapnelHit);
+          entries.forEach((r, i) => {
+            if (r.shrapnel && sansEclats.length)
+              ctx.addIssue({ code: 'custom', path: ['entries', i, 'shrapnel'], message: `la rangée « ${r.id} » porte des Éclats que n'écrit pas la table « ${sansEclats.join(' », « ')} ».` });
+          });
+        };
+      },
+    ),
+    affinerDataset: (dataset) => dataset.superRefine((v, ctx) => {
+      const couples = new Map<string, string>();
+      const rangees = new Map<string, string>();
+      (v as readonly DocumentDeCritiques[]).forEach((d, i) => {
+        d.tables.forEach((table, j) => {
+          const cle = `${table}/${d.localisation.id}`;
+          const premier = couples.get(cle);
+          if (premier === undefined) couples.set(cle, d.id);
+          else ctx.addIssue({ code: 'custom', path: [i, 'tables', j], message: `${file} : « ${premier} » et « ${d.id} » portent le même couple (table, localisation) « ${cle} ».` });
+        });
+        d.entries.forEach((r, j) => {
+          const premier = rangees.get(r.id);
+          if (premier === undefined) rangees.set(r.id, d.id);
+          else ctx.addIssue({ code: 'custom', path: [i, 'entries', j, 'id'], message: `${file} : la rangée « ${r.id} » est à « ${premier} » et à « ${d.id} ».` });
+        });
+      });
+    }),
+  },
+);
+
+export const schema = doc.schema;
+export const meta = doc.meta;
+
+export const exposition = doc.exposition;

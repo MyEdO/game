@@ -16,7 +16,7 @@ import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 import type { Scene } from './monde/scene';
 import type { CampaignVessel, EtatDeJeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import { milieuDeLaCoque } from '../engine/coque';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { z } from 'zod';
@@ -503,7 +503,7 @@ export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
 /** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon la route de
  *  son trajet, au tour de campagne (`TourDeCampagne.trajets`) ou celui du groupe hors tour (`travelPlan`). MyEdO/game#5490, MyEdO/game#6501 */
 export function ouSeTient(
-  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne'>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
+  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<EtatDeJeu, 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): OuSurLaCarte | undefined {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu) return { lieu };
@@ -529,6 +529,18 @@ export const villeDuLieu = (carte: WorldMap | null | undefined, lieu: IdDeLieu):
 export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Region[] {
   return ligneeDeRegion(carte?.regions ?? [], region);
 }
+
+/** Les ids des régions où se tient `ou` sur la carte `carte`, de la plus interne à la plus large (`regionDe`, `lignee`). */
+export const regionsDe = (carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined): IdDeRegion[] =>
+  lignee(carte, regionDe(carte, ou)).map((r) => r.id);
+
+/** Les Savoirs des régions de `regions`, chacun une fois (`Region.savoir`). EDOC 08 l.27 */
+export const savoirsDesRegions = (regions: readonly Region[]): string[] => [...new Set(regions.flatMap((r) => r.savoir ?? []))];
+
+/** Les Savoirs des régions où se tient la compagnie `compagnie`, par défaut celle du groupe (`ouSeTient`). CRB 021 l.530,
+ *  l.566 */
+export const savoirsDuLieu = (s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<Pick<EtatDeJeu, 'worldMap' | 'travelPlan'>>, compagnie: IdDeCompagnie = s.compagnieDuGroupe): string[] =>
+  savoirsDesRegions(lignee(s.worldMap, regionDe(s.worldMap, ouSeTient(s, compagnie))));
 
 /** Le cadre où se pose `ou` sur la carte `carte`, un lieu, une route ou le symbole d'une ville (`ville`) : l'id de la
  *  plus proche ville commune aux villes de chacun de ses bouts, celles de la région d'un lieu (`villesDe`), des deux
@@ -677,14 +689,18 @@ export function caleSecheDuLieu(lieu: MapPlace | undefined): CaleSecheFluviale |
 
 /** MSRC 7 l.172-178 */
 export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return milieuDeLaCoque({ creatureId: vessel.vehicleId }, undefined, cat) === 'fluvial';
+  return procedureDeLaVoie(premiereVoie(vessel.vehicleId, cat), cat) === 'fleuve';
 }
 
+/** Le navire s'arrête-t-il en tout lieu, sans Port : un bateau fluvial ou un aéronef. MSRC 7 l.109-111 ; DPG 29 l.21 */
+export const accosteEnToutLieu = (vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue): boolean =>
+  ['fleuve', 'air'].includes(procedureDeLaVoie(premiereVoie(vessel.vehicleId, cat), cat));
+
 /** Le quai du navire de campagne posé au lieu du groupe : son Port en fonction sous `ctx` (`portDuLieu`), ou tout lieu
- *  pour un bateau fluvial. MDG 15 l.319 ; MSRC 7 l.109-111 ; Lustria 86 l.30 */
+ *  pour qui s'en passe (`accosteEnToutLieu`). MDG 15 l.319 ; MSRC 7 l.109-111 ; Lustria 86 l.30 */
 export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): { escale?: IdDeLieu } {
   const lieu = lieuDuGroupe(s);
-  return lieu && (portDuLieu(lieu, ctx) || estBateauFluvial(vessel, cat)) ? { escale: lieu.id } : {};
+  return lieu && (portDuLieu(lieu, ctx) || accosteEnToutLieu(vessel, cat)) ? { escale: lieu.id } : {};
 }
 
 /** Catégorie d'un service résolu — routage du hub de lieu (#343). `port`/`marche`/`auberge` ont un

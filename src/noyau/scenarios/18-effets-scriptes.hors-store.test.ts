@@ -38,7 +38,7 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
     runFlow(banc.getState, banc.setState, choice.flow!);
     const medic = banc.getState().medic;
     expect(medic?.npc?.id).toBe('medecin');
-    expect(medic?.npc?.acts.map((a) => a.act)).toEqual(['blessures', 'hemorragique']);
+    expect(medic?.npc?.acts.map((a) => a.act)).toEqual(['blessures', 'hemorragique', 'aideMedicale']);
     expect(medic?.npc?.acts[0].montant).toEqual({ gold: 0, silver: 5, brass: 0 });
   });
 
@@ -77,7 +77,7 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
     const h = banc.getState().party[0];
     expect(h.wounds.current).toBeLessThan(before); // 3 Dégâts/m (3 m) + 1d10, réduits par le BE
     expect(h.traumas?.length ?? 0).toBeGreaterThan(0); // Blessure Critique (déchirure) posée
-    expect(h.criticalWounds).toBe(1);
+    expect(h.criticalWounds, 'celle de la chute au-delà de 0 (LDB 18 l.17), puis la déchirure').toBe(2);
     expect(banc.getState().partyPos).toEqual({ x: 9, y: 6 }); // repositionné hors de la trappe (LDB 15 l.78-84)
   });
 

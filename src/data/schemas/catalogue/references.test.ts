@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import { parserSousCatalogue, traitProjectingManeuver } from './references';
+import { parserSousCatalogue, porteurDeLaManoeuvre } from './references';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from './catalogueDeTest.testkit';
 import {
   idDe,
@@ -176,7 +176,7 @@ describe('parserSousCatalogue — les lectures d’ids des defs et les décision
   });
 });
 
-it('traitProjectingManeuver retrouve le trait et sa prose dans chaque catalogue', () => {
+it('porteurDeLaManoeuvre retrouve le trait et sa prose dans chaque catalogue', () => {
   const id = idDeFixtureSousCatalogue('maneuver', 'manoeuvre-du-livre-de-test', undefined, CAT_VIDE);
   const source = { book: LIVRE, page: 1 };
   const manoeuvres: LivreDeTest['maneuvers.json'] = [
@@ -188,10 +188,10 @@ it('traitProjectingManeuver retrouve le trait et sa prose dans chaque catalogue'
   });
   const a = catalogueAvecTrait('trait-du-livre-a', 'Prose du livre A.');
   const b = catalogueAvecTrait('trait-du-livre-b', 'Prose du livre B.');
-  expect(traitProjectingManeuver(id, a)).toMatchObject({ id: 'trait-du-livre-a', desc: 'Prose du livre A.' });
-  expect(traitProjectingManeuver(id, b)).toMatchObject({ id: 'trait-du-livre-b', desc: 'Prose du livre B.' });
-  expect(traitProjectingManeuver(id, a)).toMatchObject({ id: 'trait-du-livre-a', desc: 'Prose du livre A.' });
-  expect(traitProjectingManeuver(id, catalogueDeTest({ 'maneuvers.json': manoeuvres }))).toBeUndefined();
+  expect(porteurDeLaManoeuvre(id, a)).toMatchObject({ id: 'trait-du-livre-a', desc: 'Prose du livre A.' });
+  expect(porteurDeLaManoeuvre(id, b)).toMatchObject({ id: 'trait-du-livre-b', desc: 'Prose du livre B.' });
+  expect(porteurDeLaManoeuvre(id, a)).toMatchObject({ id: 'trait-du-livre-a', desc: 'Prose du livre A.' });
+  expect(porteurDeLaManoeuvre(id, catalogueDeTest({ 'maneuvers.json': manoeuvres }))).toBeUndefined();
 });
 
 describe('lecteurDe — une suite nichée d’un vocabulaire n’est aucun espace (#5256)', () => {

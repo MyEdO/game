@@ -1,113 +1,51 @@
 /**
- * DISPOSITION DE LA CONSOLE — les cases se rendent PAR ADRESSE (spec HUD `docs/plans/2026-08-16-spec-hud-combat.md`
- * zone 6 : « la barre est ENTIÈREMENT ÉDITABLE, gauche comprise […] la déduction ne fait que
- * PRÉ-REMPLIR », zone 8 : « la touche suit la CASE »).
+ * LES EMPLACEMENTS RAPIDES DU PORTEUR (spec HUD `docs/plans/2026-08-16-spec-hud-combat.md` zone 6 : « la barre est
+ * ENTIÈREMENT ÉDITABLE […] la déduction ne fait que PRÉ-REMPLIR », zone 8 : « la touche suit la CASE »).
  *
- * UN SEUL MODÈLE pour les trois zones, nommées par leur FONCTION (arsenal, accès rapide, capacités)
- * et non par leur place à l'écran : la donnée du porteur ne dépend d'aucune mise en page. Le set au
- * poing n'est qu'une DIMENSION de l'adresse de l'arsenal, jamais une seconde structure.
- *
- * UNE ENTRÉE = (`actionId` du registre `src/data/actions.json`, `cle` de la case) — la clé est celle
- * de l'alvéole (`sort-<spellId>`, `q-objet-<trappingId>`, etc.). Sans elle, « Boule de feu » et « Lumière »
- * seraient la MÊME adresse (toutes
- * deux `incantation`). C'est une identité de MODÈLE : jamais un uid d'INSTANCE (consommer une potion
- * changerait l'uid et tuerait l'adresse), jamais un libellé.
- *
- * ZONE = OBJET CREUX (`Record<number, …>`), jamais un tableau à trous : le snapshot de partie passe
- * par `JSON.parse(JSON.stringify(data))` (`noyau/persistance/save.ts`), qui rend un trou `undefined` en `null` — soit,
- * ici, « case VIDÉE ». Poser une case au rang 3 aurait donc vidé les rangs 0-2 au rechargement.
- * Clé ABSENTE = rang laissé au pré-remplissage déduit ; `null` = case vidée par le joueur.
- *
- * L'`actionId` est typé par les ids du registre (`ActionId`) : un id hors registre ne compile pas, et une
- * save qui en porterait un autre est d'un autre `FORMAT_SAVE`, refusée au chargement (#2404).
- * ÉCRITURE = porte UNIQUE et FAIL-FAST : rang hors borne, zone inconnue, arsenal sans set → `throw`.
+ * UNE ENTRÉE = (`actionId` du registre `src/data/actions.json`, `cle` de la case) : sans la clé, « Boule de feu » et
+ * « Lumière » seraient la MÊME entrée (toutes deux `incantation`). C'est une identité de MODÈLE : jamais un uid
+ * d'INSTANCE, jamais un libellé. L'`actionId` est typé par les ids du registre (`ActionId`) : un id hors registre ne
+ * compile pas, et une save qui en porterait un autre est d'un autre `FORMAT_SAVE`, refusée au chargement (#2404).
  */
 import { isConsumable } from '../engine/consumables';
 import { parcheminsDe } from '../engine/lecture';
 import type { TrappingResolver } from '../engine/items';
-import type { Combatant, DispositionConsole, EntreeBarre, ZoneBarre } from '../engine/types';
+import type { Combatant, DispositionConsole, EntreeBarre, RangRapide } from '../engine/types';
 
+/** Les rangs des emplacements rapides, dans leur ordre (variante B de #3935, 2026-11-15). */
+export const RANGS_RAPIDES: readonly RangRapide[] = [0, 1, 2, 3, 4, 5];
 
-/** GÉOMÉTRIE IMMUABLE de la console — arbitrage utilisateur 2026-08-16 : « je ne veux pas que la
- *  taille de l'interface ou les boutons bougent ».
- *  Le contenu varie, le compte de cases JAMAIS : une case sans contenu se DESSINE vide.
- *  arsenal = 2×3 · accès rapide = 2×2 · capacités = 2×6. */
-export const TAILLE_ZONE: Record<ZoneBarre, number> = { arsenal: 6, accesRapide: 4, capacites: 12 };
-
-/** L'adresse d'UNE case : sa zone, son rang, et — arsenal seulement — le SET au poing dont elle porte
- *  la disposition. */
-export interface AdresseBarre {
-  zone: ZoneBarre;
-  index: number;
-  /** `WeaponLoadout.id` — requis pour `zone: 'arsenal'`, ignoré ailleurs. */
-  setId?: string;
-}
-
-const ZONES: ZoneBarre[] = ['arsenal', 'accesRapide', 'capacites'];
+const BARRE_VIERGE: DispositionConsole = { rangs: {}, connues: [] };
 
 /** L'IDENTITÉ d'une entrée, en une clé comparable : c'est elle qui distingue deux cases de la MÊME
- *  action (deux sorts, deux armes à recharger, deux objets). */
+ *  action (deux sorts, deux objets). */
 export function cleEntree(e: EntreeBarre): string {
   return `${e.actionId} ${e.cle}`;
 }
 
-const memeEntree = (a: EntreeBarre, b: EntreeBarre) => cleEntree(a) === cleEntree(b);
-
-function zoneValide(zone: ZoneBarre): void {
-  if (!ZONES.includes(zone)) throw new Error(`disposition : zone inconnue « ${zone} »`);
+/** Pose `entree` au rang `rang` du porteur, ou vide la case (`null`), que la déduction ne reprend pas : rend un porteur
+ *  NEUF. Une entrée déjà posée à un autre rang ÉCHANGE sa case avec celle qu'elle prend. */
+export function poserDansBarre(c: Combatant, rang: RangRapide, entree: EntreeBarre | null): Combatant {
+  const { rangs, connues } = c.barre ?? BARRE_VIERGE;
+  const cle = entree && cleEntree(entree);
+  const quitte = RANGS_RAPIDES.find((r) => r !== rang && rangs[r] && cleEntree(rangs[r]) === cle);
+  return {
+    ...c,
+    barre: {
+      rangs: { ...rangs, ...(quitte === undefined ? {} : { [quitte]: rangs[rang] ?? null }), [rang]: entree },
+      connues: cle === null || connues.includes(cle) ? connues : [...connues, cle],
+    },
+  };
 }
 
-/** Les rangs POSÉS par le porteur pour une zone (et, pour l'arsenal, pour SON set). */
-function poseesDe(
-  barre: DispositionConsole | undefined,
-  zone: ZoneBarre,
-  setId?: string,
-): Record<number, EntreeBarre | null> | undefined {
-  if (!barre) return undefined;
-  if (zone === 'arsenal') return setId ? barre.arsenal?.[setId] : undefined;
-  return zone === 'accesRapide' ? barre.accesRapide : barre.capacites;
-}
-
-function verifierAdresse({ zone, index, setId }: AdresseBarre): void {
-  zoneValide(zone);
-  if (!Number.isInteger(index) || index < 0 || index >= TAILLE_ZONE[zone]) {
-    throw new Error(`disposition : rang ${index} hors de la zone « ${zone} » (0…${TAILLE_ZONE[zone] - 1})`);
-  }
-  if (zone === 'arsenal' && !setId) throw new Error('disposition : l’arsenal s’adresse PAR SET (setId requis)');
-}
-
-/** PORTE UNIQUE D'ÉCRITURE de la disposition. Rend un porteur NEUF ; refuse (throw) tout ce qui ne
- *  s'adresserait à rien : rang hors borne, zone inconnue, arsenal sans set.
- *  POSER DÉPLACE : la même entrée déjà posée ailleurs dans la zone quitte son ancien rang. */
-export function poserDansBarre(c: Combatant, adresse: AdresseBarre, entree: EntreeBarre | null): Combatant {
-  verifierAdresse(adresse);
-  const { zone, index, setId } = adresse;
-  const barre: DispositionConsole = { ...(c.barre ?? {}) };
-  const actuels = poseesDe(barre, zone, setId) ?? {};
-  const zoneMaj: Record<number, EntreeBarre | null> = {};
-  for (const [rang, valeur] of Object.entries(actuels)) {
-    if (entree && valeur && memeEntree(valeur, entree)) continue;
-    zoneMaj[Number(rang)] = valeur;
-  }
-  zoneMaj[index] = entree;
-  if (zone === 'arsenal') barre.arsenal = { ...(barre.arsenal ?? {}), [setId!]: zoneMaj };
-  else if (zone === 'accesRapide') barre.accesRapide = zoneMaj;
-  else barre.capacites = zoneMaj;
-  return { ...c, barre };
-}
-
-/** VIDER une case : elle reste dessinée à sa place, la déduction ne la reprend pas. */
-export function retirerDeBarre(c: Combatant, adresse: AdresseBarre): Combatant {
-  return poserDansBarre(c, adresse, null);
-}
-
-/** Les EMPLACEMENTS RAPIDES : les premiers rangs de la zone `capacites` (variante B de #3935, 2026-11-15). */
-export const RANGS_RAPIDES = 6;
-
-/** Les préfixes de clé d'un sort, d'un modèle d'objet et d'un modèle de parchemin (`EntreeBarre.cle`). */
+/** Les préfixes de clé d'un sort, d'un modèle d'objet, d'un modèle de parchemin, d'une Compétence, d'une attaque de
+ *  trait et d'une manœuvre sur soi (`EntreeBarre.cle`). */
 export const CLE_DE_SORT = 'sort-';
 export const CLE_D_OBJET = 'q-objet-';
 export const CLE_DE_PARCHEMIN = 'q-parchemin-';
+export const CLE_DE_COMPETENCE = 'avantage-';
+export const CLE_D_ATTAQUE = 'attaque-';
+export const CLE_DE_MANOEUVRE = 'soi-';
 
 /** Le modèle d'un parchemin : son objet du catalogue et le Sort qu'il porte, en une clé (`modeleDeParchemin`) et de la
  *  clé (`parcheminDuModele`). */
@@ -130,20 +68,18 @@ function entreesPossedees(c: Combatant, resolveTrapping: TrappingResolver): Entr
   ];
 }
 
-/** MATÉRIALISE la barre (fiche `user-arbitrage-barre-materialisee-et-sans-pages`) : chaque entrée possédée absente
- *  de la zone `capacites` s'écrit au premier rang LIBRE (clé absente) des emplacements rapides, par `poserDansBarre` ;
+/** MATÉRIALISE la barre (fiche `user-arbitrage-barre-materialisee-et-sans-pages`) : chaque entrée possédée jamais posée
+ *  (`DispositionConsole.connues`) s'écrit au premier rang LIBRE (absent), par `poserDansBarre` ;
  *  une case posée ou vidée (`null`) n'est jamais réécrite, et sans rang libre, rien ne s'écrit. Rend le porteur tel
  *  quel quand rien ne s'écrit. */
 export function materialiserLaBarre(c: Combatant, resolveTrapping: TrappingResolver): Combatant {
-  const presentes = new Set(Object.values(c.barre?.capacites ?? {}).flatMap((e) => (e ? [cleEntree(e)] : [])));
   let porteur = c;
   for (const e of entreesPossedees(c, resolveTrapping)) {
-    if (presentes.has(cleEntree(e))) continue;
-    const posees = porteur.barre?.capacites ?? {};
-    const rang = Array.from({ length: RANGS_RAPIDES }, (_, i) => i).find((i) => !Object.prototype.hasOwnProperty.call(posees, i));
-    if (rang === undefined) break;
-    porteur = poserDansBarre(porteur, { zone: 'capacites', index: rang }, e);
-    presentes.add(cleEntree(e));
+    const { rangs, connues } = porteur.barre ?? BARRE_VIERGE;
+    if (connues.includes(cleEntree(e))) continue;
+    const libre = RANGS_RAPIDES.find((r) => rangs[r] === undefined);
+    if (libre === undefined) break;
+    porteur = poserDansBarre(porteur, libre, e);
   }
   return porteur;
 }

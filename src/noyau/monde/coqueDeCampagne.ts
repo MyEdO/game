@@ -1,9 +1,9 @@
-import type { CombatantAvecMilieuNaval } from '../../engine/vehicle';
+import type { CombatantEnVoie } from '../../engine/vehicle';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { CampaignVessel } from '../etat';
 import type { SceneEntity } from './scene';
 
-export type CombattantDeRencontreOuTrajet = CombatantAvecMilieuNaval & {
+export type CombattantDeRencontreOuTrajet = CombatantEnVoie & {
   /** Identité du navire de campagne représenté par la coque. */
   navireDeCampagneUid?: string;
 };

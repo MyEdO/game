@@ -335,7 +335,7 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
   });
 
   // AA 09 l.124
-  it('la monture tuée désarçonne son cavalier : EXACTEMENT le lien défait', () => {
+  it('la monture tuée désarçonne son cavalier : le lien défait, puis la chute, son dé à la porte', () => {
     const { scene, montureId, cavalierId } = cavalerieScene(true);
     const battle = startCavalerie(scene);
     const monture = battle.combatants.find((c) => c.id === montureId)!;
@@ -348,6 +348,9 @@ describe('Combat monté AUTHORÉ — `mount` / `ridesEntityId` au spawn (LDB 14 
       { sorte: 'fait', fait: { genre: 'monture', cible: cavalierId, camp: campOf(cavalier), monture: { id: montureId, nom: nomDe(monture) }, valeur: -1 }, nom: nomDe(cavalier) },
     ]);
     expect(cavalier.mountId).toBeUndefined();
+    expect(banc.getState().pendingCascade?.participants).toMatchObject([
+      { kind: 'operationsDe', actorId: cavalierId, de: { spec: { n: 1, sides: 10 } }, meta: { operationsDe: [{ op: 'fall', hauteur: { metres: 3 } }] } },
+    ]);
   });
 
   it('membre `mount` SANS `ridesEntityId` : la monture reste chevauchable, personne ne la monte', () => {

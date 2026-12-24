@@ -72,7 +72,7 @@ export function chuteSurEchecDEscalade(escalade: EscaladeEnAttente, sl: number, 
   if (!escalade.chute) return undefined;
   if (sl <= SEUIL_CHUTE || (regleActive('test-critiques-doubles', cat) && isDoubleRoll(roll))) return escalade.chute;
   if (!acteur) return undefined;
-  const doigtsPerdus = Math.max(fingersLost(acteur, 'brasG'), fingersLost(acteur, 'brasD'));
+  const doigtsPerdus = Math.max(fingersLost(acteur, 'brasG', cat), fingersLost(acteur, 'brasD', cat));
   const unites = roll % 10;
   return unites > 0 && unites <= doigtsPerdus ? escalade.chute : undefined;
 }

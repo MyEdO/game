@@ -440,6 +440,8 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     poser(coleres()[1].id, 1);
     expect(coleres()[1].table!.result!.die, 'la 2ᵉ Colère a tiré au total PÉRIMÉ').toBe(11);
     suivant();
+    // La durée de la rangée tombe à la porte des dés avant son dénouement.
+    avanceEtapeCascade(banc.getState);
     expect(hero.sinPoints, 'la 2ᵉ expiation n’a pas eu lieu').toBe(0);
   });
 

@@ -14,6 +14,7 @@ import { CHAR_KEYS } from '../../../engine/types';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { findBookById, refLabel, specLabel } from '../../index';
 import { rangDeLEmplacement } from '../grammaire/avancement';
+import { versDisque } from '../grammaire/prose';
 import type { RefASpecialisation } from '../grammaire/ref';
 import { violationsDesLivres } from '../../../../scripts/source/porteDuSource.mjs';
 import { fichierDuChapitre } from '../source/decoupe';
@@ -22,7 +23,7 @@ import { parseLineCitation } from '../../../../scripts/guards/lib/folioLineAlign
 type Niveau = { id: string; status: unknown; [k: string]: unknown };
 /** Le document réel, dont le PREMIER Niveau porte le Statut `status`. */
 const avecStatut = (status: unknown): Niveau[] => {
-  const doc = structuredClone(careerLevelsJson) as unknown as Niveau[];
+  const doc = versDisque(careerLevelsJson) as unknown as Niveau[];
   doc[0] = { ...doc[0], status };
   return doc;
 };
@@ -45,19 +46,22 @@ describe('careerLevels — `status` est un Statut en ids (`statutSchema`)', () =
   });
 });
 
-const reel = () => structuredClone(careerLevelsJson);
+const reel = () => versDisque(careerLevelsJson);
+interface NiveauPropre { id: string; career: { id: string }; level: number; characteristics: string[]; skills: { id: string }[]; gain?: { id: string } }
+/** Les Niveaux propres du document réel, sans les alternatifs. */
+const propres = (): NiveauPropre[] => (reel() as unknown as NiveauPropre[]).filter((n) => n.career);
 
 describe('careerLevels — identité `<career>-<level>`, suite de Niveaux, Schéma de Progression (LDB 07 l.26 ; LDB 07 l.41-43)', () => {
   it('la donnée réelle passe', () => {
     expect(validateDataset('careerLevels.json', reel(), catalogueDuProcessus())).toBeNull();
   });
   it('un id désaccordé de sa paire est refusé, nommé', () => {
-    const doc = reel();
+    const doc = propres();
     doc[0] = { ...doc[0], id: `${doc[0].career.id}-9` };
     expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`l’id « ${doc[0].career.id}-9 » est désaccordé de la paire carrière+niveau qui le compose — attendu « ${doc[0].career.id}-1 »`);
   });
   it('un Niveau en double dans une carrière est refusé, nommé', () => {
-    const doc = reel();
+    const doc = propres();
     const dernier = doc[doc.length - 1];
     const clone = { ...structuredClone(dernier), id: `${dernier.career.id}-${dernier.level}-bis`, level: dernier.level };
     const faute = validateDataset('careerLevels.json', [...doc, clone], catalogueDuProcessus());
@@ -65,7 +69,7 @@ describe('careerLevels — identité `<career>-<level>`, suite de Niveaux, Sché
     expect(faute).toContain(clone.id);
   });
   it('un Niveau qui ouvre une caractéristique de trop est refusé, nommé', () => {
-    const doc = reel();
+    const doc = propres();
     const i = doc.findIndex((n) => n.level === 2);
     const marquees = doc.filter((n) => n.career.id === doc[i].career.id).flatMap((n) => n.characteristics);
     const libre = CHAR_KEYS.find((k) => !marquees.includes(k))!;
@@ -73,7 +77,7 @@ describe('careerLevels — identité `<career>-<level>`, suite de Niveaux, Sché
     expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`« ${doc[i].id} » ouvre 2 caractéristique(s) — le Schéma de Progression en ouvre 1 au niveau 2`);
   });
   it('une caractéristique marquée à deux Niveaux d’une carrière est refusée, nommée', () => {
-    const doc = reel();
+    const doc = propres();
     const n1 = doc.find((n) => n.level === 1)!;
     const i = doc.findIndex((n) => n.career.id === n1.career.id && n.level === 2);
     doc[i] = { ...doc[i], characteristics: [n1.characteristics[0]] };
@@ -83,16 +87,16 @@ describe('careerLevels — identité `<career>-<level>`, suite de Niveaux, Sché
 
 describe('careerLevels — `gain` : une Compétence du premier Niveau (LDB 07 l.82 ; CRB 018 l.65)', () => {
   it('un `gain` hors du premier Niveau est refusé, nommé', () => {
-    const doc = reel();
+    const doc = propres();
     const i = doc.findIndex((n) => n.level === 2);
-    doc[i] = { ...doc[i], gain: doc[i].skills[0] } as (typeof doc)[number];
+    doc[i] = { ...doc[i], gain: doc[i].skills[0] };
     expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`« ${doc[i].id} » porte une compétence de gain — seul le premier niveau de la carrière (1) en porte une`);
   });
   it('un `gain` qui ne désigne aucune Compétence du Niveau est refusé, nommé', () => {
-    const doc = reel();
-    const i = doc.findIndex((n) => n.level === 1 && 'gain' in n);
+    const doc = propres();
+    const i = doc.findIndex((n) => n.level === 1 && n.gain);
     const absente = doc.find((n) => n.level === 2 && n.career.id === doc[i].career.id)!.skills[0];
-    doc[i] = { ...doc[i], gain: absente } as (typeof doc)[number];
+    doc[i] = { ...doc[i], gain: absente };
     expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`la compétence de gain de « ${doc[i].id} »`);
   });
 });
@@ -187,12 +191,12 @@ describe('careerLevels — lignes de fixture : 1 à 5, 3 à 5, un alternatif de 
 
 type NiveauCite = { id: string; level: number; skills: RefASpecialisation[]; gain?: RefASpecialisation; source: { book: string; note?: string } };
 
-/** Les entrées de la ligne des Compétences (`**Skills:**`, `**Compétences :**`) qui suit la ligne `ligne` (1-based) :
+/** Les entrées de la ligne des Compétences (`**Skills:**`, `**Skills**:`, `**Compétences :**`) qui suit la ligne `ligne` (1-based) :
  *  la ligne se recolle par-dessus ses coupures (fin en `,` ou `**or**`, suite qui s'ouvre sur une parenthèse) jusqu'au
  *  bloc des Talents ; une virgule happée par l'emphase (`*X,*`) se rend à la liste ; la liste se coupe aux virgules
  *  hors parenthèses, une entrée « (Deux au choix) » valant ses deux emplacements (VDM 13 l.575) ; `null` si aucune ligne des Compétences ne suit `ligne` dans le chapitre. */
 function competencesDuSource(lignes: readonly string[], ligne: number): string[] | null {
-  const ENTETE = /^\s*\*\*(Compétences|Skills)\s*:\s*\*\*/;
+  const ENTETE = /^\s*\*\*(Compétences|Skills)\s*(?::\s*\*\*|\*\*\s*:)/;
   const i = lignes.findIndex((l, k) => k >= ligne - 1 && ENTETE.test(l));
   if (i === -1) return null;
   const [tete, ...talents] = lignes[i].replace(ENTETE, '').split('**Talents');

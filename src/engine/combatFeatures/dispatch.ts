@@ -3,24 +3,40 @@
  * (niveau = `times` du talent) et expose des helpers typés consommés par combat.ts / combatFlow /
  * rollFlowSpecs / store. Aucune mutation. Même patron que `engine/qualities/dispatch.ts`.
  */
-import type { Combatant, EffectSource, LigneDeDR, RangeBandId, ReverseQuery, Weapon } from '../types';
+import type {
+  Combatant,
+  EffectSource,
+  LigneDeDR,
+  LigneDeSource,
+  RangeBandId,
+  ReverseQuery,
+  Weapon,
+  CoverClass,
+} from '../types';
 import { isShieldItem } from '../items';
+import { contexteTenu } from '../tests';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
-import { canStrikeFirst, coupsRestants, hasQuality, resolveQualities } from '../qualities/dispatch';
+import { COVER_ORDER } from '../cover';
+import { canStrikeFirst, coupsRestants, hasQuality, qualityIndice, resolveQualities } from '../qualities/dispatch';
 import { weaponLoaded } from '../weaponLoad';
 import { indiceDeRecharge } from '../crewedWeapon';
 import { groupeAPoudre } from '../weaponGroup';
 import { effectiveSize } from '../size';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
+import type { TrappingData } from '../../data/schemas/trappings.types';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
-import { refCouvre } from '../../data/schemas/grammaire/ref';
+import { refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { ModeDeTouche, RoleDansLaPoursuite } from '../../data/schemas/grammaire/valeurs';
 import { effectiveTalents, type PorteurDeTalents } from '../talentsPossedes';
 import { featuresOf, levelSum } from './talents';
 import { effetsAgissants } from '../suspension';
+import { groupMatch } from '../groups';
+import { toBrass } from '../money';
+import { viseLeTest } from '../talentsPossedes';
+import { parcoursDonne } from '../careerSlots';
 
 export { featuresOf } from './talents';
 
@@ -228,6 +244,12 @@ export function fuitSansBrise(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return featuresOf(c, cat).some(({ def }) => def.fuiteSansBrise);
 }
 
+/** Le Désengagement réussi de `c` lui verse-t-il un Move de plus. CRB 021 l.278 */
+export const verseUnMoveDeFuite = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.moveDeFuite);
+
+/** `c` peut-il poursuivre l'adversaire qui se Désengage de lui. CRB 021 l.510 */
+export const poursuitQuiSeDesengage = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.poursuitQuiSeDesengage);
+
 /** Ce que les Talents de `c`, qui court par `mouvementPar` au rôle `role`, apportent à sa poursuite (`poursuite`) : les DR
  *  de ses Tests et son Mouvement de plus ; `surTerrain` dit si l'un des milieux de la spécialisation est celui de la
  *  course. AA 13 l.68 ; CRB 021 l.161, l.278, l.510, l.538, l.628, l.656 */
@@ -238,7 +260,7 @@ export function apportsDePoursuite(
     const def = entreeDe('talents', t.talentId, cat);
     const apport = def?.combat?.poursuite;
     if (!apport || (apport.role && apport.role !== course.role) || (apport.mouvementPar && apport.mouvementPar.id !== course.mouvementPar)) return [];
-    if (apport.surSonTerrain && !course.surTerrain(def?.specs?.find((s) => s.id === t.spec)?.milieux ?? [])) return [];
+    if (apport.surSonTerrain && !(t.spec && course.surTerrain(entreeDe('terrainsDElection', t.spec, cat)?.milieux ?? []))) return [];
     return [{ ...apport, ref: { category: 'talents' as const, id: t.talentId } }];
   });
   return {
@@ -326,6 +348,9 @@ export function fearSizeAsMount(c: Combatant, cat: Catalogue = catalogueDuProces
   return featuresOf(c, cat).some(({ def }) => def.fearSizeAsMount);
 }
 
+/** `c` dirige-t-il l'Action de sa monture sans Test ni Action ? AA 09 l.30 */
+export const dirigeSansAction = (c: Combatant, cat: Catalogue): boolean => featuresOf(c, cat).some(({ def }) => def.dirigeSansAction);
+
 /** Coût d'Avantage d'une Retraite stratégique (Désengagement, mode groupe AA 11 l.37 : 2 Avantages) pour
  *  `c` : abaissé au `retreatCost` déclaré par un Talent (Impitoyable AA 13 l.74 → 1). Défaut 2. Lu par le
  *  Désengagement en mode « Avantage de groupe ». */
@@ -395,14 +420,59 @@ export function frenesieMaitrisee(c: Combatant, cat: Catalogue = catalogueDuProc
   return featuresOf(c, cat).some(({ def }) => def.frenesieMaitrisee);
 }
 
-/** Endurci (LDB 10) : PB d'Hémorragique ignorés (niveau). */
-export function bleedIgnoreLevel(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return levelSum(c, (d) => !!d.bleedIgnore, cat);
+/** Les pions de l'État `etat` dont `c` ignore les pénalités, ou les effets de fin de Round (`pionsIgnores`).
+ *  LDB 10 « Endurci » ; DPG 21 l.187 */
+export function pionsIgnores(c: Combatant, etat: string, de: NonNullable<CombatFeature['pionsIgnores']>[number]['de'], cat: Catalogue): number {
+  return featuresOf(c, cat).reduce((total, { def, ctx }) => (def.pionsIgnores ?? []).reduce((n, p) => (
+    p.etat.id === etat && p.de === de ? n + (p.base ?? 0) + ctx.level : n
+  ), total), 0);
 }
 
+/** Le couvert `cover` de `cible` contre l'arme `arme` d'`attaquant`, décalé des crans que leurs capacités lui donnent
+ *  (`cransDeCouvert`) : ceux de la cible d'abord, puis ceux de l'attaquant. DPG 21 l.71, l.85 */
+export function couvertSelonLesCapacites(cover: CoverClass, attaquant: Combatant, cible: Combatant, arme: Weapon, cat: Catalogue): CoverClass {
+  const apres = (c: CoverClass, porteur: Combatant, cote: 'attaque' | 'defense'): CoverClass => featuresOf(porteur, cat)
+    .flatMap(({ def }) => def.cransDeCouvert ?? [])
+    .reduce<CoverClass>((classe, m) => (
+      m.cote !== cote || classe === 'none' || (m.depuis && !m.depuis.some((d) => d === classe)) || (m.avecAtout && !hasQuality(arme, m.avecAtout.id, cat))
+        ? classe : COVER_ORDER[Math.min(COVER_ORDER.length - 1, Math.max(0, COVER_ORDER.indexOf(classe) + m.crans))]
+    ), c);
+  return apres(apres(cover, cible, 'defense'), attaquant, 'attaque');
+}
+
+/** Les PA de plus que `c` entame de `arme`, par niveau de la capacité (`degatsDArmureEnPlus`). DPG 21 l.71 */
+export const degatsDArmureEnPlus = (c: Combatant, arme: Weapon, cat: Catalogue): number =>
+  levelSum(c, (d) => !!d.degatsDArmureEnPlus && hasQuality(arme, d.degatsDArmureEnPlus.avecAtout.id, cat), cat);
+
+/** Les Atouts de `arme` dont `c` relève l'Indice, chacun à son nouvel Indice (`indiceDAtoutEnPlus`). DPG 21 l.179 */
+export function atoutsRelevesDe(c: Combatant, arme: Weapon, cat: Catalogue): QualityRef[] {
+  const groupe = groupeDeLArme(arme, cat);
+  return featuresOf(c, cat).flatMap(({ def: { indiceDAtoutEnPlus: r }, ctx }) => {
+    const indice = r && r.groupes.some((g) => g === groupe) ? qualityIndice(arme, r.atout.id, cat) : null;
+    return r && indice != null ? [{ id: r.atout.id, value: indice + ctx.level }] : [];
+  });
+}
+
+/** Ce que `c` ajoute au jet de Blessure critique d'un Coup Critique de `arme` (`severiteEnPlus`). DPG 21 l.109 */
+export function severiteEnPlus(c: Combatant, arme: Weapon, cat: Catalogue): number {
+  const groupe = groupeDeLArme(arme, cat);
+  return featuresOf(c, cat).reduce((n, { def: { severiteEnPlus: s }, ctx }) => (s && s.groupe.id === groupe ? n + s.parNiveau * ctx.level : n), 0);
+}
+
+/** Les États de `c` sans effet sur une attaque, la sienne comme celle qui le vise. DPG 21 l.195 */
+export const etatsSansEffetSurLAttaque = (c: Combatant, cat: Catalogue): ReadonlySet<string> =>
+  new Set(featuresOf(c, cat).flatMap(({ def }) => def.etatsSansEffetSurLAttaque ?? []));
+
+/** Les attaques d'en dessous que `c` surprend, chacune à l'entité qui la donne (`surprendreDEnDessous`). DPG 21 l.195 */
+export const surprisesDEnDessous = (c: Combatant, cat: Catalogue): (NonNullable<CombatFeature['surprendreDEnDessous']> & { source: EffectSource })[] =>
+  featuresOf(c, cat).flatMap(({ def, ctx }) => (def.surprendreDEnDessous ? [{ ...def.surprendreDEnDessous, source: ctx.source }] : []));
+
+/** Le prix en Points de Chance du tourbillon de `c`, `undefined` sans la capacité. DPG 21 l.203 */
+export const prixDuTourbillon = (c: Combatant, cat: Catalogue): number | undefined =>
+  featuresOf(c, cat).find(({ def }) => def.tourbillon !== undefined)?.def.tourbillon;
+
 /** Niveau GÉNÉRIQUE d'une capacité de combat booléenne, par clé (somme des niveaux des talents qui la
- *  portent). Permet à la DONNÉE (un État qui déclare `stacksReducedBy: '<clé>'`) de lire une capacité
- *  sans la coder en dur — ex. Hémorragique réduit par Endurci (`bleedIgnore`). */
+ *  portent). */
 export function featureLevel(c: Combatant, key: keyof CombatFeature, cat: Catalogue = catalogueDuProcessus()): number {
   return levelSum(c, (d) => !!d[key], cat);
 }
@@ -430,6 +500,79 @@ export function talentFearIndice(c: Combatant, cat: Catalogue = catalogueDuProce
   return Math.max(levelSum(c, (d) => !!d.causesFear, cat), ...chiffres);
 }
 
+/** La source de la capacité `champ` de `c` qui nomme la Compétence testée `teste`. CRB 021 l.97, l.608 */
+export function capaciteSurLaCompetence(
+  c: Combatant, champ: 'relanceAdverseSurDouble' | 'doubleLeProgresEtendu', teste: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus(),
+): CombatFeatureCtx['source'] | undefined {
+  return teste && featuresOf(c, cat).find(({ def }) => def[champ]?.some((s) => refCouvre(s, teste)))?.ctx.source;
+}
+
+/** Un Talent de `c` le tient-il un Échelon au moins au-dessus de qui est des Groupes `devant` ? CRB 021 l.440 */
+export function echelonAuDessusDe(c: Combatant, devant: readonly string[], cat: Catalogue = catalogueDuProcessus()): true | undefined {
+  return featuresOf(c, cat).some(({ def }) => def.echelonAuDessusSauf && !def.echelonAuDessusSauf.some((g) => groupMatch(g, devant, cat))) || undefined;
+}
+
+/** La source d'Avantage du Talent de `c` qui l'introduit auprès d'un Échelon supérieur à un Test de `competence`.
+ *  CRB 021 l.672 */
+export function introduitAupres(c: Combatant, competence: string, cat: Catalogue = catalogueDuProcessus()): LigneDeSource | undefined {
+  const id = featuresOf(c, cat).find(({ def }) => def.aupresDUnEchelonSuperieur?.some((s) => s === competence))?.ctx.source.id;
+  return id === undefined ? undefined : { label: refLabel('talents', { id }, undefined, cat), sens: 'avantage', cause: `talents/${id}`, famille: 'jet', ref: { category: 'talents', id } };
+}
+
+/** Le Talent que doit donner le parcours d'une Carrière neuve de `c`, quand aucun autre des siens ne lève l'exigence de
+ *  celui qui la pose, et que la Carrière `careerId` ne donne pas. CRB 021 l.171, l.374 */
+export function parcoursManquant(c: Combatant, careerId: string, cat: Catalogue = catalogueDuProcessus()): { id: string } | undefined {
+  const siennes = featuresOf(c, cat);
+  return siennes.find(({ def: { entreeEnCarriere }, ctx }) => entreeEnCarriere?.parcoursAvec && !parcoursDonne(careerId, entreeEnCarriere.parcoursAvec.id, cat)
+    && !siennes.some(({ def }) => def.entreeEnCarriere?.leve?.some((id) => id === ctx.source.id)))?.def.entreeEnCarriere?.parcoursAvec;
+}
+
+/** Un Talent de `c` lui fait-il compter la Carrière `careerId` de la Classe de la sienne ? CRB 021 l.440 */
+export const carriereDeSaClasse = (c: Combatant, careerId: string, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  featuresOf(c, cat).some(({ def }) => def.entreeEnCarriere?.memeClasse?.some((id) => id === careerId));
+
+/** Les PX que coûte toute Augmentation de la Compétence `skill` de `c`, si un de ses Talents en fixe le prix. CRB 021 l.382 */
+export const prixFixeDUneAugmentation = (c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number | undefined =>
+  featuresOf(c, cat).find(({ def }) => def.augmentationsA && viseLeTest(def.augmentationsA, { skill }, cat))?.def.augmentationsA?.px;
+
+/** Le Test qui rapporte un gain de Carrière : la Carrière qui le vaut, son issue, et le Talent dont `c` a pris la voie. */
+export interface GainDeCarriere { carriere: string | undefined; reussi: boolean; parTalent?: string }
+
+/** Les Talents de `c` qui lui ouvrent d'autres Compétences que celle de son gain de Carrière. CRB 021 l.236, l.576 */
+export const voiesDeGainParTalent = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): { talent: string; competences: readonly string[] }[] =>
+  featuresOf(c, cat).flatMap(({ def, ctx }) => (def.revenus?.par ? [{ talent: ctx.source.id, competences: def.revenus.par }] : []));
+
+/** Le gain de Carrière `brass`, en sous de cuivre, tel que les Talents de `c` l'ajustent à l'issue de son Test : multiplié,
+ *  puis accru, jamais où il ne rapporte rien. CRB 021 l.169, l.238, l.736 */
+export function gainAjusteParLesTalents(c: Combatant, brass: number, gain: GainDeCarriere, cat: Catalogue = catalogueDuProcessus()): number {
+  const ajustements = featuresOf(c, cat).flatMap(({ def: { revenus }, ctx }) => {
+    if (!revenus || (revenus.par && gain.parTalent !== ctx.source.id)) return [];
+    if (revenus.parcoursAvec && !(gain.carriere && parcoursDonne(gain.carriere, revenus.parcoursAvec.id, cat))) return [];
+    return revenus[gain.reussi ? 'reussite' : 'echec'] ?? [];
+  });
+  const multiplie = ajustements.reduce((n, { facteur = 1 }) => n * facteur, brass);
+  return multiplie > 0 ? multiplie + toBrass({ gold: ajustements.reduce((n, { couronnes = 0 }) => n + couronnes, 0), silver: 0, brass: 0 }) : 0;
+}
+
+type OuvragesDUnTalent = Pick<NonNullable<CombatFeature['concoction']>, 'metiers' | 'groupes'>;
+
+/** Les ouvrages `vises` par un Talent comptent-ils `ouvrage` (absent : à choisir), fait par le Métier `metier` ?
+ *  CRB 021 l.149, l.482 */
+export const talentViseLOuvrage = ({ metiers, groupes }: OuvragesDUnTalent, metier: RefDesignee, ouvrage: TrappingData | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  metiers.some((m) => refCouvre(m, metier)) && (!ouvrage || groupes.some((g) => g === groupeDeLArme(ouvrage, cat)));
+
+/** Doses de plus que `c` tire de l'ouvrage `ouvrage` fait par son Métier `metier`. CRB 021 l.482 */
+export const dosesEnPlusDeLOuvrage = (c: Combatant, metier: RefDesignee, ouvrage: TrappingData, cat: Catalogue = catalogueDuProcessus()): number =>
+  featuresOf(c, cat).reduce((n, { def: { dosesEnPlus }, ctx }) => n + (dosesEnPlus && talentViseLOuvrage(dosesEnPlus, metier, ouvrage, cat) ? dosesEnPlus.doses * ctx.level : 0), 0);
+
+/** Les Talents de `c` qui lui font mener des ouvrages sans atelier, et lesquels. CRB 021 l.149 */
+export const concoctionsDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): { talent: string; ouvrages: OuvragesDUnTalent }[] =>
+  featuresOf(c, cat).flatMap(({ def, ctx }) => (def.concoction ? [{ talent: ctx.source.id, ouvrages: def.concoction }] : []));
+
+/** Les marins que valent `equipage` à l'équipage minimum d'une coque sur sa voie `voie`. CRB 021 l.452, l.732 */
+export const brasDeLEquipage = (equipage: readonly Combatant[], voie: string | undefined, cat: Catalogue = catalogueDuProcessus()): number =>
+  equipage.reduce((n, c) => n + (featuresOf(c, cat).some(({ def }) => def.compteDoubleDansLEquipage && def.compteDoubleDansLEquipage.id === voie) ? 2 : 1), 0);
+
 /** Négociateur : LDB 10 l.818 ; appliqué par `engine/bargain`. */
 export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.bargainBonus);
@@ -438,20 +581,15 @@ export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProces
 /** Inversion d'un Test RATÉ de la Compétence `q.skill` (Sociable → Ragot, Pharmacologie →
  *  Métier (Apothicaire)…), dans le contexte que le Talent déclare (Pilote, Pansement de fortune) : renvoie le plafond de DR éventuel (`capDR`), `null` si aucun talent ne
  *  s'applique. Réf STRUCTURÉE par id. LDB 10. */
-export function talentReverseFailed(c: Combatant, q: ReverseQuery, cat: Catalogue = catalogueDuProcessus()): { capDR?: number } | null {
+export function talentReverseFailed(c: Combatant, q: ReverseQuery, cat: Catalogue = catalogueDuProcessus()): { capDR?: number; libre?: true } | null {
   const teste = q.skill;
   if (!teste) return null;
   for (const { def } of featuresOf(c, cat)) {
     const rf = def.reverseFailed;
-    if (!rf || (rf.contexte != null && rf.contexte !== q.contexte)) continue;
-    if (rf.skills.some((s) => refCouvre(s, teste))) return { capDR: rf.capDR };
+    if (!rf || (rf.contexte != null && !contexteTenu(rf.contexte, q, cat))) continue;
+    if (rf.skills.some((s) => refCouvre(s, teste))) return { capDR: rf.capDR, ...(rf.libre ? { libre: true as const } : {}) };
   }
   return null;
-}
-
-/** Costaud (LDB 10) : limite d'Encombrement +2 × niveau. Remplace le check `talentId === 'costaud'`. */
-export function talentEncumbranceBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return 2 * levelSum(c, (d) => !!d.encumbranceBonus, cat);
 }
 
 /** Cœur PUR de `traitEncumbranceFactor` — le plus grand `encumbranceFactor` porté l'emporte (JAMAIS

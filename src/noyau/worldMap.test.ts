@@ -32,7 +32,7 @@ import { validateScene } from './validateScene';
 import { emptyScene, type Scene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, NAVIGATION_DE_TEST, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE, avecLaPosition } from './compagnies';
 import { etatInitialDuJeu } from './etat';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
@@ -57,7 +57,7 @@ const PORT_DU_CLOCHER = {
 const COCHE = 'coche-du-bourg';
 const BARQUE = {
   id: 'barque-du-canal', type: 'vehicles', label: 'Barque du Canal', source: SOURCE,
-  hull: { char: { endurance: 2, B: 3 }, bodyShape: 'vehicule', propulsion: 'fluvial' },
+  hull: { char: { endurance: 2, B: 3 }, bodyShape: 'vehicule' }, voies: [{ voie: { id: 'fluvial' } }],
 } satisfies NonNullable<LivreDeTest['vehicles.json']>[number];
 
 const CAT = catalogueDeTest({
@@ -69,7 +69,7 @@ const CAT = catalogueDeTest({
   'vehicles.json': [
     BARQUE,
     {
-      id: COCHE, type: 'vehicles', label: 'Coche du Bourg', source: SOURCE,
+      id: COCHE, type: 'vehicles', label: 'Coche du Bourg', source: SOURCE, voies: [{ voie: { id: 'terrestre' } }],
       travel: { movement: 6, classes: [{ id: 'interieur', label: 'Intérieur', brassPerKm: 3 }] },
     },
   ],
@@ -554,8 +554,8 @@ describe('parseProject — offre de l’établissement', () => {
 
 describe('quaiDuGroupe', () => {
   it('un même bateau est à quai dans un lieu sans port si le catalogue le dit fluvial', () => {
-    const fluvial = catalogueDeTest({ 'vehicles.json': [BARQUE] });
-    const maritime = catalogueDeTest({ 'vehicles.json': [{ ...BARQUE, hull: { ...BARQUE.hull, propulsion: 'maritime' } }] });
+    const fluvial = catalogueDeTest({ ...NAVIGATION_DE_TEST, 'vehicles.json': [BARQUE] });
+    const maritime = catalogueDeTest({ ...NAVIGATION_DE_TEST, 'vehicles.json': [{ ...BARQUE, hull: { ...BARQUE.hull }, voies: [{ voie: { id: 'maritime' } }] }] });
     const lieu = lieuDeTest('halte');
     const s = {
       compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE,

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { posix } from 'node:path'
 import { analyserTexte } from '../guards/lib/dialecte.mjs'
 import { evaluateurDuDepot, lectureDeModule } from '../guards/lib/racinesBalayees.mjs'
-import { admissionNode, grouperParEnvironnement, memoireDisponibleOctets } from './partition.mjs'
+import { admissionNode, grouperParEnvironnement, lourdsDAbord, memoireDisponibleOctets } from './partition.mjs'
 
 const nombres = { disponible: 100, contrainte: 200, libre: 300, totale: 400 }
 
@@ -90,4 +90,9 @@ test('grouperParEnvironnement (#3412) : groupes dans l’ordre de première appa
   assert.deepEqual(grouperParEnvironnement([], environnement), [])
   const seul = [['z', 'node'], ['a', 'node'], ['m', 'node']]
   assert.deepEqual(grouperParEnvironnement(seul, environnement), seul)
+})
+
+test('lourdsDAbord : la tête du plus lourd au plus léger, puis les autres dans leur ordre', () => {
+  const fichiers = ['z', 'b', 'a', 'lent', 'plusLent'].map((nom) => ({ nom }))
+  assert.deepEqual(lourdsDAbord(fichiers, ({ nom }) => nom, { lent: 30, plusLent: 90, absent: 200 }).map(({ nom }) => nom), ['plusLent', 'lent', 'z', 'b', 'a'])
 })

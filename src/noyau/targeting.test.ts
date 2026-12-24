@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { hoverTargeting } from './targeting';
 import { spellAffinity } from './targetingModes';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, type LivreDeTest, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CORPS_A_CORPS, ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { missileDamage } from '../engine/magic';
 import { RANGEES_DE_REGLE } from '../engine/ruleRefs';
@@ -46,7 +46,9 @@ const CAT = catalogueDeTest({
     { id: 'projectiles', type: 'skills', label: 'Projectiles', characteristic: 'capacite-de-tir', acces: 'base', source: SOURCE },
     { id: 'langue', type: 'skills', label: 'Langue', characteristic: 'intelligence', acces: 'avancee', source: SOURCE, specs: [{ id: 'magick', label: 'Magick' }] },
   ],
+  'surincantation.json': TABLES_DE_SURINCANTATION,
   'regles.json': [
+    ...REGLES_DE_MAGIE,
     { id: 'portee-d-une-arme', type: 'regles', label: 'Bandes du témoin', source: SOURCE, desc: '',
       rangees: RANGEES_DE_REGLE['portee-d-une-arme'].map((id, i) => ({
         id, label: id, valeur: 0, famille: 'circonstance', plafond: [0.1, 0.5, 1, 2, 3][i],

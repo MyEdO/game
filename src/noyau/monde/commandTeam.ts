@@ -22,7 +22,8 @@ import { distanceEntre } from '../../engine/grid';
 import { evalCondition } from '../../engine/flowCore';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { skillBaseValue, type SujetContextualise, type TestDesigne } from '../../engine/skills';
-import type { Combatant, Difficulty, Weapon } from '../../engine/types';
+import { maxBy } from '../../engine/pick';
+import type { Combatant, Difficulty, LigneDeDR, Weapon } from '../../engine/types';
 import type { BattleState } from '../etat';
 import { sourcesEnVue } from './porteurs';
 import type { VoileDeVue } from './lineOfSight';
@@ -114,16 +115,17 @@ const CHEF_DE_GUERRE: CapaciteDeChef = {
 };
 
 /** Le DR que prête à `allie` le plus haut Chef de guerre de son camp qu'il voit, en action, au Test de la seule
- *  Caractéristique `niveauAuDR` de sa forme : son Niveau, tant que `allie` ne l'a pas pris ce Round
- *  (`chefDeGuerreRound`) ; 0 sinon. LDB 10 l.1085 ; maison de Seigneur de guerre. PURE. */
-export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, voile: VoileDeVue, allie: Combatant, test: SujetContextualise, cat: Catalogue): number {
-  if (!scene || test.skill || !test.characteristic || allie.chefDeGuerreRound === battle.round) return 0;
-  const niveaux = [...sourcesEnVue(battle, scene, voile, allie, (s) => campOf(s) === campOf(allie) && !isOutOfAction(s, cat), cat)]
-    .flatMap((s) => {
+ *  Caractéristique `niveauAuDR` de sa forme : son Niveau, au nom de son Talent, tant que `allie` ne l'a pas pris ce Round
+ *  (`chefDeGuerreRound`) ; `undefined` sinon. LDB 10 l.1085 ; maison de Seigneur de guerre. PURE. */
+export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, voile: VoileDeVue, allie: Combatant, test: SujetContextualise, cat: Catalogue): LigneDeDR | undefined {
+  if (!scene || test.skill || !test.characteristic || allie.chefDeGuerreRound === battle.round) return undefined;
+  const prets = [...sourcesEnVue(battle, scene, voile, allie, (s) => campOf(s) === campOf(allie) && !isOutOfAction(s, cat), cat)]
+    .flatMap((s): LigneDeDR[] => {
       const porte = chefDeGuerreDe(s, cat, 'niveauAuDR');
-      return porte && porte.def.niveauAuDR === test.characteristic ? [porte.niveau] : [];
+      return porte?.niveau && porte.def.niveauAuDR === test.characteristic
+        ? [{ label: porte.talent.label, dr: porte.niveau, famille: 'jet', ref: { category: 'talents', id: porte.talent.id } }] : [];
     });
-  return Math.max(0, ...niveaux);
+  return maxBy(prets, (l) => l.dr)?.item;
 }
 
 /** Le chef de `commande` pour la `capacite` : le plus récent de `commandePar` qui la porte, s'il est en action et la

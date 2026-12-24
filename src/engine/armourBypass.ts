@@ -3,7 +3,8 @@ import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, ItemInstance, 
 import type { TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import { armourBypassCategorieSchema, type MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { paParMatiereA, wornArmourPoints } from './items';
 import { piecesPorteesA } from './pieceDArmure';
 import { bouclierQuiCompte, estUnObjetMagique, resolveQualities } from './qualities/dispatch';
@@ -103,12 +104,16 @@ export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque
 const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>
   Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apAll ?? 0), 0));
 
+/** Les PA que `bypass` ignore, en clair : un nombre, ou une matière. */
+export const libelleDesPAIgnores = (bypass: ArmourBypass): string =>
+  (typeof bypass === 'number' ? String(bypass) : libelleDeValeur(armourBypassCategorieSchema, bypass));
+
 /** Les PA à `loc` des pièces portées que retient `garde`, comptés avec leur couche. */
 const paDesPieces = (c: Combatant, loc: HitLocation, garde: (i: ItemInstance) => boolean, cat: Catalogue): number =>
   wornArmourPoints(piecesPorteesA(c, loc, cat).filter(garde), undefined, cat)[loc];
 
 /** Points de PA IGNORÉS par `bypass` à la Localisation `loc`, bornés à `totalAP` (jamais négatif) ; `paMagiquesDuCoup`, ceux
- *  d'un bouclier magique que le coup oppose. ADE II 04 l.139, l.349, l.385 */
+ *  d'un bouclier magique que le coup oppose. ADE II 04 l.139, l.349, l.385 ; RM 31 l.33 */
 export function bypassedAP(
   target: Combatant,
   loc: HitLocation,
@@ -122,7 +127,10 @@ export function bypassedAP(
   if (bypass === 'all') return totalAP;
   if (typeof bypass === 'number') return Math.min(totalAP, Math.max(0, bypass));
   if (bypass === 'metal') return Math.min(totalAP, metalAPAt(target, loc, cat));
-  if (bypass === 'nonMagic') return Math.max(0, totalAP - magicAPOf(target, attaque) - paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) - paMagiquesDuCoup);
+  if (bypass === 'nonMagic' || bypass === 'magic') {
+    const magiques = Math.min(totalAP, magicAPOf(target, attaque) + paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) + paMagiquesDuCoup);
+    return bypass === 'magic' ? magiques : totalAP - magiques;
+  }
   // ADE II 04 l.139
   if (bypass === 'pointsFaibles') return Math.min(totalAP, paDesPieces(target, loc, (i) => resolveQualities(i, cat).some((q) => q.caps?.apIgnoredOnImpaleCrit), cat));
   // LDB 62 l.270

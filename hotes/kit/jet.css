@@ -130,15 +130,20 @@
 #verdict.tests .tete{display:flex;align-items:baseline;gap:12px}
 #verdict.tests table{margin-top:4px}
 #verdict.tests .lanceurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin-top:6px}
-#verdict.tests .lanceur{display:flex;align-items:center;gap:6px;height:44px;padding:0 6px;border:1px solid rgba(60,40,20,.35);border-radius:3px;background:none;color:var(--encre);font:inherit;text-align:left}
+#verdict.tests .lanceurs.divers{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+#verdict.tests .lanceur{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border:1px solid rgba(60,40,20,.35);border-radius:3px;background:none;color:var(--encre);font:inherit;text-align:left}
+/* deux rangées tiennent sans défiler, sous le nom court de ce que chaque Test joue ; au survol, le nom entier */
+#verdict.tests .lanceurs:has(>:nth-child(6)){gap:4px;margin-top:2px}
+#verdict.tests .lanceurs:has(>:nth-child(6))>.lanceur{min-height:42px}
+#verdict.tests .lanceurs:has(>:nth-child(6)) i{line-height:12px}
+#verdict.tests .lanceurs:has(>:nth-child(6)) b{line-height:16px}
+@media (min-width:900px){#verdict.tests .lanceurs:has(>:nth-child(6)) .suite{display:none}}
 #verdict.tests .lanceur.courant{border:2px solid var(--laiton);background:rgba(255,240,190,.5);padding:0 5px}
 #verdict.tests .lanceur>span{display:flex;flex-direction:column;min-width:0}
+#verdict.tests .lanceur>span>span{line-height:16px}
 #verdict.tests .lanceur b{font-size:17px;line-height:20px}
-#verdict.tests .lanceur i{font:11.5px/14px "Fell SC";white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}
-/* une case sans seuil dit ce que sa table ou son dé a lu, en entier */
+#verdict.tests .lanceur i{font:11.5px/14px "Fell SC";overflow-wrap:anywhere;overflow-x:clip}
 #verdict.tests .lanceur>span>b:empty{display:none}
-#verdict.tests .lanceur>span>b:empty+i{white-space:normal;overflow-wrap:anywhere}
-#verdict.tests .lanceur>span>span{white-space:nowrap}
 #verdict.tests tr.libelle-valeur>td:first-child{white-space:normal;line-height:19px}
 #verdict.tests .lanceur.courant :is(b,i){color:var(--encre-rouge)}
 #jet .place>:is(#critique,#verdict.tests){height:100%;display:flex;flex-direction:column}
@@ -147,10 +152,14 @@
 #jet #critique .defile p[data-texte="texte du critique"]{margin-top:5px}
 #critique .tete-c{display:flex;align-items:center;gap:18px}
 #critique .tete-c .tirage{min-width:0}
+#critique .tete-c>.titre{max-width:70%;line-height:27px;white-space:normal;text-wrap:balance}
 /* les rangées d'un Test d'équipage tiennent au-dessus des suites : leur intitulé sur une ligne, une rangée à la hauteur de son portrait */
 #jet .rangees{padding-left:16px;max-width:272px;height:calc(100% + 4px);margin-top:-4px}
 /* un dé nu : lui et ce qu'il lit, au milieu de la place large */
 #jet .de-seul{height:100%;display:flex;align-items:center;justify-content:center;gap:16px}
+/* « Tout résoudre » lit tous ses dés d'un coup : en deux colonnes, dans la fenêtre */
+#jet .de-seul>div{max-height:100%}
+#jet .de-seul>div:has(>:nth-child(6)){display:grid;grid-template-columns:auto auto;gap:0 24px}
 /* les deux natures d'une Corruption tiennent dans leur colonne : les cartes s'y partagent la largeur, leur ligne passe à la ligne */
 #jet .nature .carte{min-width:0}
 #jet .nature .carte .qui{white-space:normal}
@@ -174,6 +183,7 @@
 /* le Critique et la table tirée au centre ; ce que le jet vise, sa vie en jauge ; la consigne d'une suite de frappe */
 #critique{height:104px;padding:0 0 0 28px;border-left:1px solid rgba(60,40,20,.4)}
 #critique p{margin:5px 0 0;max-width:640px;font-size:15.5px;line-height:21px;color:var(--encre)}
+#critique p[data-texte="texte de la table"]{white-space:pre-line}
 #critique p.note{font-style:italic;font-size:14px;line-height:19px;color:var(--encre-3);margin-top:3px}
 #jet .tirage{display:flex;align-items:center;gap:10px;font-size:12px;line-height:15px;color:var(--rouille)}
 /* la relance : le premier jet reste lisible */

@@ -133,7 +133,7 @@ export type Soins = EtatDuKit<'soins', 'lieu-et-voyage'> & { decor: 'cabinet' | 
 
 /** Le commerce au kit : la halle ou le quai, ses services, ce que l'on y compose ou traite. */
 export interface Commerce extends EtatDuKit<'commerce', 'lieu-et-voyage'> {
-  decor: 'halle' | 'quai';
+  decor: 'halle' | 'quai' | 'champ';
 }
 
 /** L'escale au kit : le quai, ou la cour du relais derrière son `enceinte` ; le `trajet` que sa carte montre. */

@@ -33,7 +33,7 @@ const livre = {
   'regles.json': REGLES_DU_TRAITEMENT,
 } satisfies LivreDeTest;
 const catalogue = catalogueDeTest(livre);
-const contexte = { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, catalogue };
+const contexte = { idNeuf: idsDeTest, auteurId: null, catalogue };
 const heros = (): Combatant => combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
 const declaree = (id: string): Disease => {
   const dz = maladieAuxDes(id, desDuTest, { incubation: 0 }, catalogue)!;

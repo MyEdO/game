@@ -19,19 +19,24 @@ import { TABLES as merchantFlow } from './merchantFlow';
 import { TABLES as massBattleFlow } from './massBattleFlow';
 import { TABLES as travelPostes } from './travelPostes';
 import { TABLES as triggeredTest } from './combat/triggeredTest';
+import { TABLES as possessionsFlow } from './possessionsFlow';
 import { TABLES as riverVoyageFlow } from './riverVoyageFlow';
+import { TABLES as airVoyageFlow } from './airVoyageFlow';
+import { TABLES as rumeursDeCommerce } from './rumeursDeCommerce';
 import { TABLES as travelFlow } from './travelFlow';
 import { TABLES as journeeEnSelle } from './journeeEnSelle';
 import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
 import { TABLES as restFlow } from './restFlow';
 import { TABLES as rituelFlow } from './rituelFlow';
 import { TABLES as seaVoyageFlow } from './seaVoyageFlow';
+import { TABLES as combatArea } from './combatArea';
 import { TABLES as combatManeuvers } from './combatManeuvers';
 import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
 import { TABLES as pursuitFlow } from './pursuitFlow';
 import { TABLES as poursuiteDuCombat } from './poursuiteDuCombat';
 import { TABLES as poursuiteComplexe } from './poursuiteComplexe';
+import { TABLES as poursuiteDuDesengage } from './poursuiteDuDesengage';
 import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
 import { TABLES as combatEffects } from './combatEffects';
 import { TABLES as corruptionFlow } from './corruptionFlow';
@@ -62,6 +67,7 @@ import { TABLES as conscience } from './conscience';
 import { TABLES as personnel } from './personnel';
 import { TABLES as gages } from './gages';
 import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
+import { TABLES as gainDesRevenus } from './gainDesRevenus';
 import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
 import { jouerLOccupant } from './combat/occupant';
 import { TABLES as deroute } from './deroute';
@@ -81,14 +87,16 @@ import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as sites } from './sites';
+import { TABLES as chargeDeChoc } from './combat/chargeDeChoc';
 import { TABLES as contactDuSort } from './contactDuSort';
 import { TABLES as engendrer } from './engendrer';
+import { TABLES as intrigueFlow } from './intrigueFlow';
 import { TABLES as creationEnCours } from './creation/creationEnCours';
 import { TABLES as gesteDArete } from './gesteDArete';
 import { TABLES as partyFlow } from './partyFlow';
 import { TABLES as usureDArmure } from './usureDArmure';
 
-type Fusion<T extends readonly object[], Lu = unknown> = T extends readonly [infer A, ...infer R extends readonly object[]] ? Fusion<R, Lu & A> : Lu;
+type Fusion<T extends readonly object[], Acquis = unknown> = T extends readonly [infer A, ...infer R extends readonly object[]] ? Fusion<R, Acquis & A> : Acquis;
 
 /** Fusionne des tables à clés DISJOINTES : une entrée déclarée deux fois lève (H3, jamais deux
  *  implémentations d'une même règle). */
@@ -116,7 +124,10 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 
 function assembler() {
   const appliers = disjointes('appliers',
+    airVoyageFlow.appliers,
     authorPerils.appliers,
+    chargeDeChoc.appliers,
+    combatArea.appliers,
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
@@ -135,6 +146,7 @@ function assembler() {
     instructionDeDestinee.appliers,
     integrite.appliers,
     interludeFlow.appliers,
+    intrigueFlow.appliers,
     jaugesALaPorte.appliers,
     journeeEnSelle.appliers,
     landMarketFlow.appliers,
@@ -150,6 +162,7 @@ function assembler() {
     portFlow.appliers,
     poursuiteComplexe.appliers,
     poursuiteDuCombat.appliers,
+    poursuiteDuDesengage.appliers,
     poursuiteParObstacles.appliers,
     pursuitFlow.appliers,
     rencontresDeVoyage.appliers,
@@ -166,6 +179,8 @@ function assembler() {
     tavernFlow.appliers,
     tourDeCampagne.appliers,
     trainDeVie.appliers,
+    gainDesRevenus.appliers,
+    rumeursDeCommerce.appliers,
     travailDesCompagnies.appliers,
     travelFlow.appliers,
     travelPostes.appliers,
@@ -200,7 +215,7 @@ function assembler() {
     travailDesCompagnies.clotures,
     travelFlow.clotures,
   ) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
-  const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
+  const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal, merchantFlow.generateursDEtal, lieuFlow.generateursDEtal, possessionsFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
   return {
     appliers,
     annonces: disjointes('annonces', combatFlow.annonces, interludeFlow.annonces, merchantFlow.annonces, portFlow.annonces, landMarketFlow.annonces, lieuFlow.annonces),
@@ -211,6 +226,7 @@ function assembler() {
     issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu),
     tablesTirables: disjointes('tablesTirables', combatFlow.tablesTirables),
     famillesTirables: [
+      ...airVoyageFlow.famillesTirables,
       ...combatEffects.famillesTirables,
       ...combatFlow.famillesTirables,
       ...corruptionFlow.famillesTirables,
@@ -218,6 +234,7 @@ function assembler() {
       ...critiqueDeNavire.famillesTirables,
       ...integrite.famillesTirables,
       ...interludeFlow.famillesTirables,
+      ...intrigueFlow.famillesTirables,
       ...journeeEnSelle.famillesTirables,
       ...maladiesALaPorte.famillesTirables,
       ...massBattleFlow.famillesTirables,
@@ -225,6 +242,7 @@ function assembler() {
       ...rencontresDeVoyage.famillesTirables,
       ...restFlow.famillesTirables,
       ...riverVoyageFlow.famillesTirables,
+      ...rumeursDeCommerce.famillesTirables,
       ...seaVoyageFlow.famillesTirables,
       ...sites.famillesTirables,
       ...tavernFlow.famillesTirables,

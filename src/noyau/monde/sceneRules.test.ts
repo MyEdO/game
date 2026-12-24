@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, NAVIGATION_DE_TEST } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CHARRETTE_A_PONT, CHARRETTE_SOLIDE, LIVRE_DES_REGLES_DE_SCENE } from './sceneRulesCatalogue.testkit';
 import { sceneIsDark, entityBlockedAt } from './sceneRules';
 import { Scene, SceneEntity, emptyScene, isWalkable } from './scene';
@@ -131,7 +131,7 @@ describe('isWalkable — #791 le blocage d’un prop ne s’applique qu’à SA 
 
 describe('entityBlockedAt — une coque terrestre hors de ses ponts bloque ses cases (#4471)', () => {
   it('la pose des ponts suit les dimensions de la carte, même tableau d’entités : posée elle se marche, hors carte elle bloque', () => {
-    const cat = catalogueDeTest({ ...LIVRE_DES_REGLES_DE_SCENE, 'vehicles.json': [CHARRETTE_A_PONT] });
+    const cat = catalogueDeTest({ ...NAVIGATION_DE_TEST, ...LIVRE_DES_REGLES_DE_SCENE, 'vehicles.json': [CHARRETTE_A_PONT] });
     const entities: SceneEntity[] = [{ id: 'char', kind: 'personnage', vehicule: { id: 'charrette' }, pos: { x: 6, y: 2 }, facing: 'E' }];
     const grande: Scene = { ...emptyScene('grande', 30, 12, cat), entities };
     const petite: Scene = { ...grande, dimensions: { w: 8, h: 12 } };

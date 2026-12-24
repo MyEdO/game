@@ -313,22 +313,22 @@ Comme pour les Tests de **Navigation**, le MJ doit déterminer à quelle fréque
 | REPÈRES     |                                                                                                                                                                                                                        |  |  |
 |-------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|--|
 | DR          | Effets                                                                                                                                                                                                                 |  |  |
-| 4 ou plus   | Le Navigateur sait dans quelle direction vogue le<br>navire et s'il a accès aux cartes appropriées, il peut<br>désigner l'emplacement du bateau sur une carte.                                                         |  |  |
-| 0 à 3       | Le bateau avance dans la direction supposée<br>par le Navigateur.                                                                                                                                                      |  |  |
-| –2 à –0     | Le vaisseau a légèrement dévié de sa trajectoire.<br>L'écart est mineur, c'est pourquoi ce résultat<br>n'a aucun effet la première fois, mais s'il<br>se reproduit, lancez le dé dans le tableau<br>Changement de cap. |  |  |
-| –3 à –4     | Le bateau a dévié de sa trajectoire. Lancez le<br>dé dans le tableau Changement de cap.                                                                                                                                |  |  |
-| –5 ou moins | Le bateau a énormément dévié de sa trajectoire.<br>Lancez le dé dans le tableau Changement de<br>cap et ajoutez 2 au résultat.                                                                                         |  |  |
+| 4 ou plus   | Le Navigateur sait dans quelle direction vogue le navire et s'il a accès aux cartes appropriées, il peut désigner l'emplacement du bateau sur une carte.                                                               |  |  |
+| 0 à 3       | Le bateau avance dans la direction supposée par le Navigateur.                                                                                                                                                         |  |  |
+| –2 à –0     | Le vaisseau a légèrement dévié de sa trajectoire. L'écart est mineur, c'est pourquoi ce résultat n'a aucun effet la première fois, mais s'il se reproduit, lancez le dé dans le tableau Changement de cap.             |  |  |
+| –3 à –4     | Le bateau a dévié de sa trajectoire. Lancez le dé dans le tableau Changement de cap.                                                                                                                                   |  |  |
+| –5 ou moins | Le bateau a énormément dévié de sa trajectoire. Lancez le dé dans le tableau Changement de cap et ajoutez 2 au résultat.                                                                                               |  |  |
 
 Vous devez consulter le tableau Changement de cap lors de chaque événement qui fait douter le Navigateur de la direction dans laquelle se dirige le bateau. Si le navire s'écarte de sa trajectoire, le MJ doit lancer 1d10 pour savoir dans quelle direction : 1-5 tribord, 6-10 bâbord.
 
-| CHANGEMENT DE CAP  |                                                                                                                                                           |  |  |
-|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|--|--|
-| Résultat<br>du d10 | Conséquence<br>s                                                                                                                                          |  |  |
-| 1-3                | Le Navigateur n'arrive plus à trouver la position du<br>bateau sur une carte. Sans conséquences.                                                          |  |  |
-| 4-6                | Le Navigateur est un peu perdu. Ajoutez 10 %<br>au temps que prendra le bateau pour atteindre sa<br>prochaine destination voulue.                         |  |  |
-| 7-9                | Le Navigateur a vraiment du mal à garder le cap.<br>Ajoutez 25 % au temps que prendra le navire pour<br>atteindre sa prochaine destination voulue.        |  |  |
-| 10-11              | À cause des bourdes du Navigateur, le vaisseau a<br>dévié de 90 degrés (donc s'il voyageait vers le nord,<br>il voyage maintenant vers l'est ou l'ouest). |  |  |
-| 12                 | Le bateau a accidentellement fait demi-tour et se<br>dirige vers l'endroit d'où il vient.                                                                 |  |  |
+| CHANGEMENT DE CAP  |                                                                                                                                                           |
+|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Résultat du d10    | Conséquences                                                                                                                                              |
+| 1-3                | Le Navigateur n'arrive plus à trouver la position du bateau sur une carte. Sans conséquences.                                                             |
+| 4-6                | Le Navigateur est un peu perdu. Ajoutez 10 % au temps que prendra le bateau pour atteindre sa prochaine destination voulue.                               |
+| 7-9                | Le Navigateur a vraiment du mal à garder le cap. Ajoutez 25 % au temps que prendra le navire pour atteindre sa prochaine destination voulue.              |
+| 10-11              | À cause des bourdes du Navigateur, le vaisseau a dévié de 90 degrés (donc s'il voyageait vers le nord, il voyage maintenant vers l'est ou l'ouest).       |
+| 12                 | Le bateau a accidentellement fait demi-tour et se dirige vers l'endroit d'où il vient.                                                                    |
 
 # **Phares**
 

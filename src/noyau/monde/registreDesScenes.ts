@@ -6,6 +6,10 @@
  */
 import type { Scene } from './scene';
 import { sceneEnJeu, type SceneEnJeu } from '../lisiere';
+import { sceneDeLaMutation } from './sceneInstance';
+import type { Jeu } from '../etat';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import { catalogueDu } from '../../engine/catalogueDu';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
@@ -33,6 +37,13 @@ export function sceneDuRegistre(id: string): SceneEnJeu | undefined {
 /** La scène AUTEUR `id`, sans rien de ce que son entrée en jeu dérive, `undefined` si aucun paquet ne l'a enregistrée. */
 export function sceneAuteurDuRegistre(id: string): Scene | undefined {
   return sceneRegistry[id]?.auteur;
+}
+
+/** La scène `id` telle que la partie `s` y entre : l'auteur du registre sous ce qu'elle y a changé (`sceneInstances`,
+ *  `sceneDeLaMutation`) ; `undefined` si aucun paquet ne l'a enregistrée. */
+export function sceneOuLOnEntre(s: Pick<Jeu, 'sceneInstances' | 'party'> & Partial<CatalogueDeLaPartie>, id: string): Scene | undefined {
+  const auteur = sceneAuteurDuRegistre(id);
+  return auteur && sceneDeLaMutation(auteur, s.sceneInstances[id], s.party.length, catalogueDu(s));
 }
 
 /** Vide le `sceneRegistry` : le retrait d'une partie suspendue (`retirerLeRegistre`) ; en test (#777), un « registre

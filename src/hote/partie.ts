@@ -7,6 +7,7 @@
  * `partieDeTest.ts`, que ce module n'importe pas (#4836).
  */
 import {
+  ambitionsDeLaPartie,
   humanizeRefus,
   campaignStart,
   chargerLaSave,
@@ -222,7 +223,7 @@ function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
   }
   const { worldMap } = partie.etat();
   if (etat?.compagnies === undefined && worldMap) {
-    const refus = refusDesCompagniesDeDepart(worldMap, profilsDeCompagnie, partie.etat().campaignNarratif?.ambitions ?? [], catalogue);
+    const refus = refusDesCompagniesDeDepart(worldMap, profilsDeCompagnie, [...ambitionsDeLaPartie(partie.etat().campaignNarratif, catalogue).values()], catalogue);
     if (refus) {
       partie.fermer();
       throw new ErreurDeGeste('validation', `compagnies de départ refusées : ${humanizeRefus(refus, catalogue)}`);

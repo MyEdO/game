@@ -20,7 +20,7 @@ import { regle } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
-import { chefDuPoste, ecrireLEffectif, ecrireLesManquants, factionDuTenant, nommerLeChef, tenantEnPersonne, viderLePoste } from './garde';
+import { chefDuPoste, ecrireLEffectif, ecrireLesManquants, factionDuTenant, hommesDuLieuEntier, nommerLeChef, tenantEnPersonne, viderLePoste } from './garde';
 import { jouerLOpDeLaTenue } from './tenueFlow';
 import { refuserGeste } from './refusVisible';
 
@@ -101,7 +101,7 @@ export function pourvoirLesPostes(get: Get, set: Set): void {
       if (chef.heros) {
         const ou = placeDuHeros(s, chef.heros.id);
         const c = ou && !ou.heros.dead ? compagnieParId(s, compagnieDeLaPlace(s, ou)) : undefined;
-        if (!c || !(tenantEnPersonne(s, lieu, c) || (c.faction !== undefined && c.faction === factionDuPoste(s, place, poste)))) viderLePoste(get, set, lieu, poste);
+        if (!c || !(tenantEnPersonne(s, lieu, c) || (c.faction !== undefined && c.faction === factionDuPoste(s, place, poste)))) viderLePoste(get, set, lieu, poste, ou?.heros.dead === true);
         continue;
       }
       const [premier] = place.effectif?.[poste] ?? [];
@@ -129,7 +129,7 @@ export function remplacerLesMorts(get: Get, set: Set, debut: number): void {
     for (const { nombre, ...homme } of troupesDe(get().postesDesLieux[lieu]?.manquants)) {
       const { effectif = {} } = placeById(get().worldMap!, lieu)!;
       const dus = get().postesDesLieux[lieu]?.manquants ?? {};
-      const complet = nombreDHommes(effectif, homme.poste) + nombreDHommes(dus, homme.poste);
+      const complet = nombreDHommes(hommesDuLieuEntier(get(), lieu), homme.poste) + nombreDHommes(dus, homme.poste);
       const recrues = Math.min(nombre, semaines * Math.max(1, Math.ceil((complet * part) / 100)), effectif.milice ? nombreDHommes(effectif, 'milice') : Infinity);
       if (recrues === 0) continue;
       let reste = recrues;

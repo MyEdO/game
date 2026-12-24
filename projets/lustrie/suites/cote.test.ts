@@ -5,6 +5,7 @@ import { jouerLeJeu, jouerLeResultat } from '../../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../../src/hote/partie';
 import { projeter, PROJECTION_SANS_BORNE } from '../../../src/hote/projection';
 import { entiteConnue, entreeDe, lancementDuProjet, paquetDuJeu } from '../../../src/noyau';
+import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
 import { colons } from '../colons';
 import { COTE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR } from '../cote';
 import { cycle } from '../cycle';
@@ -47,6 +48,19 @@ describe('la côte de Lustrie', () => {
       } finally { o.partie.fermer(); }
     }
   }, 60_000);
+
+  it('la mer et la zone du continent couvrent la carte jusqu’à ses quatre coins ; au plan de la côte, chaque sortie dit son nom dès le premier niveau (#7160)', () => {
+    const carte = paquetDuJeu(COTE).worldMap!;
+    const coinsVifs = (contour: readonly { x: number; y: number }[]) => [[0, 0], [100, 0], [100, 100], [0, 100]].map(([x, y]) => contour.filter((p) => p.x === x && p.y === y).length);
+    expect([carte.decor!.zones!.find((s) => s.id === 'grand-ocean')!, carte.regions!.find((r) => r.contour)!].map((z) => coinsVifs(z.contour!))).toEqual([[2, 2, 2, 2], [2, 2, 2, 2]]);
+    const o = ouvrirAuGroupe(entreesDuJeu(7, JEU.composition.regles), JEU, () => {});
+    try {
+      const plans = carte.regions!.filter((r) => r.plan).map((r) => planDepuis(o.partie.etat(), carte, null, ECRAN_DE_LA_CARTE_DU_MONDE, r.id));
+      const sorties = plans.flatMap((p) => p.lieux.filter((l) => l.sortie));
+      expect(sorties.length).toBeGreaterThan(0);
+      expect(sorties.filter((l) => l.apparition !== 0).map((l) => l.id)).toEqual([]);
+    } finally { o.partie.fermer(); }
+  });
 
   it('le bois initial couvre les quatre établissements de la compagnie', () => {
     const cat = composerLeJeu(JEU.composition);

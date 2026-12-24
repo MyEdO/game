@@ -13,7 +13,7 @@ it('l’agrégation de voyage fait tirer la Rencontre au dé authoré', () => {
   const cat = banc.getState().catalogue;
   banc.recomposer(catalogueDeTest({
     ...bibliothequeDe(cat), regles: cat.composition.regles,
-    'tables.json': cat['tables.json']!.map((t) => (t.id === 'rencontres-positives' ? { ...t, die: { n: 1, sides: 6 } } : t)),
+    'tables.json': cat['tables.json']!.map((t) => (t.kind === 'tiree' && t.id === 'rencontres-positives' ? { ...t, die: { n: 1, sides: 6 } } : t)),
   }));
   banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros' })], worldMap: { places: [], routes: [{ id: 'r', a: { id: 'pa' }, b: { id: 'pb' } }] } as never, travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'etablir-cartes' } } } as never });
   const steps = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0);

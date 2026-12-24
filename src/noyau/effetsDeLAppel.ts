@@ -297,11 +297,11 @@ function renduDeLaPriere(cat: Catalogue): { rendu: RenduDef; couleur: string } {
 }
 
 /** Le rendu du sort d'id `id` et sa teinte : la Prière a le sien ; un Sort, celui du Domaine où `lanceur` le lance
- *  (`domaineDuLancement`), de son Domaine sans lanceur connu. LDB 47 l.309 */
-export function renduDuSort(id: string, lanceur: Combatant | undefined, cat: Catalogue): { rendu: RenduDef; couleur: string } {
+ *  (`domaineDuLancement`), ou `lance` quand l'appel le dit, de son Domaine sans lanceur connu. LDB 47 l.309 */
+export function renduDuSort(id: string, lanceur: Combatant | undefined, cat: Catalogue, lance?: string): { rendu: RenduDef; couleur: string } {
   const sort = entreeDe('spells', id, cat);
   if (sort && castInfoIsPrayer(sort)) return renduDeLaPriere(cat);
-  const domaine = sort && lanceur ? domaineDuLancement(lanceur, sort, cat) : sort?.domainId?.id;
+  const domaine = lance ?? (sort && lanceur ? domaineDuLancement(lanceur, sort, cat) : sort?.domainId?.id);
   return renduDuDomaine(entreeDe('domains', domaine, cat), cat);
 }
 
@@ -374,8 +374,8 @@ function zone(rendu: RenduDef, couleur: string, z: ChargeDeZone, distanceM: numb
 
 /** Le rendu de la zone `z` que pose `auteur` et sa teinte : celui de son sort, celui de sa manœuvre, à défaut le repli
  *  d'un sort hors Domaine. */
-function renduDeLaZone(z: Pick<ChargeDeZone, 'sort' | 'rendu'>, auteur: Combatant | undefined, cat: Catalogue): { rendu: RenduDef; couleur: string } {
-  if (z.sort) return renduDuSort(z.sort, auteur, cat);
+function renduDeLaZone(z: Pick<ChargeDeZone, 'sort' | 'domaine' | 'rendu'>, auteur: Combatant | undefined, cat: Catalogue): { rendu: RenduDef; couleur: string } {
+  if (z.sort) return renduDuSort(z.sort, auteur, cat, z.domaine);
   const rendu = renduParId(z.rendu ?? REPLI.sort, cat);
   return { rendu, couleur: rendu.couleur };
 }
@@ -452,7 +452,7 @@ function effetDeLAttaque(a: ChargeDAttaque, auteur: Combatant | undefined, dista
     return coup(rendu, rendu.couleur, a.result.hit ? 'touche' : 'manque', a.from, a.to, distanceM, null, []);
   }
   if (a.kind === 'spell') {
-    const { rendu, couleur } = renduDuSort(a.spell, auteur, cat);
+    const { rendu, couleur } = renduDuSort(a.spell, auteur, cat, a.domaine);
     if (!a.projectile) return incantation(rendu, couleur, a.from, a.to);
     const issue: IssueDuCoup = !a.result.hit ? 'manque' : (a.result.critiques ?? 0) > 0 ? 'critique' : 'touche';
     return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottantsDeLaTouche(a.result, issue === 'critique', false));
@@ -513,7 +513,7 @@ function effetsEmis(etat: Jeu & Partial<CatalogueDeLaPartie>, evenements: readon
     if (e.type !== 'emis') return [];
     if (e.evt === 'anim_attack') {
       const auteur = porteurParId(etat, e.payload.from);
-      if (e.payload.kind === 'spell' && !e.payload.result.cast) return caseDuPorteur(etat, e.payload.from) ? [incantationRatee(renduDuSort(e.payload.spell, auteur, cat).couleur, e.payload.from, cat)] : [];
+      if (e.payload.kind === 'spell' && !e.payload.result.cast) return caseDuPorteur(etat, e.payload.from) ? [incantationRatee(renduDuSort(e.payload.spell, auteur, cat, e.payload.domaine).couleur, e.payload.from, cat)] : [];
       const distanceM = distanceDesCombattants(etat, e.payload.from, e.payload.to);
       return distanceM === null ? [] : [effetDeLAttaque(e.payload, auteur, distanceM, cat)];
     }
@@ -688,7 +688,7 @@ const flottantsDeLaVitrine = (issue: IssueDuCoup): Flottant[] =>
 
 /** La zone de la vitrine que `de` pose autour de la case `centre`, au rendu de `origine` (`renduDeLaZone`), l'auteur à
  *  `distanceM` mètres du centre. */
-function zoneDeLaVitrine(de: string, centre: CaseDEffet, origine: Pick<ChargeDeZone, 'sort' | 'rendu'>, distanceM: number, cat: Catalogue): Effet {
+function zoneDeLaVitrine(de: string, centre: CaseDEffet, origine: Pick<ChargeDeZone, 'sort' | 'domaine' | 'rendu'>, distanceM: number, cat: Catalogue): Effet {
   const z: ChargeDeZone = { de, centre, tiles: discTiles(centre, RAYON_DE_ZONE_DE_LA_VITRINE), ...origine };
   const { rendu, couleur } = renduDeLaZone(z, undefined, cat);
   return zone(rendu, couleur, z, distanceM);

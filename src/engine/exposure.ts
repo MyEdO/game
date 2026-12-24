@@ -4,12 +4,12 @@
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { estLigneDeDR, CHAR_LABELS, type ActiveEffect, type LigneDeDR, type Combatant, type CharKey, type ItemInstance } from './types';
-import { COND, finDEffet, loseWounds, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
+import { COND, finDEffet, perteSansCritique, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
-import { applyActiveEffect } from './ops';
+import { applyActiveEffect, type OpsCtx } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
 import { garanti } from '../lib/garanti';
 import {
@@ -162,10 +162,11 @@ export function dropHeaviestPossession(c: Combatant, a: Applique, source: Source
 /**
  * Applique la `failures`-ième défaillance d'Exposition de genre `kind`, subie au Test de la minute `minuteDuTest`,
  * puis fixe l'échéance de toutes les pénalités d'Exposition de `c` (`fixerLEcheanceDExposition`). Mute `c` ;
- * renvoie le journal et les Blessures infligées, `jet` tenant le d10 qu'elle demande (`deDExposition`). LDB 18 l.330, l.334
+ * renvoie le journal et les Blessures infligées, que `perdre` retire hors d'une chute sans Critique (`chuteSansCritique`), `jet` tenant le d10 qu'elle demande (`deDExposition`). LDB 18 l.330, l.334
  */
 export function applyExposureFailure(
-  c: Combatant, failures: number, jet: number | null, kind: ExposureKind, minuteDuTest: number, cat: Catalogue, minutesDejaEcoulees = 0,
+  c: Combatant, failures: number, jet: number | null, kind: ExposureKind, minuteDuTest: number, cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
+  minutesDejaEcoulees = 0,
 ): { log: EntreeDuJournal[]; wounds: number } {
   const log: EntreeDuJournal[] = [];
   const label = kind === 'froid' ? t('exp.labelFroid') : t('exp.labelChaleur');
@@ -193,13 +194,14 @@ export function applyExposureFailure(
     wounds = degatsDePrivation(bonusDe(c, 'endurance', undefined, cat), garanti(jet, c.id, 'dé de l’Exposition')); // LDB 18 l.330, l.334
     const consequences: Applique = [];
     const dues = blessuresDExposition(c, kind);
-    loseWounds(c, wounds, null, consequences, { pa: 'ignores', be: 'deduit' }, cat, undefined, { entite: source, libelle: label });
-    releverBlessuresDExposition(c, kind, dues + avant - c.wounds.current); // MSRC 04 l.213
+    const perdues = (sansCritique ? perteSansCritique(cat) : perdre)(c, { blessures: wounds, lieu: 'corps', auteur: null, mitigation: { pa: 'ignores', be: 'deduit' }, source: { entite: source, libelle: label } }, consequences);
     log.push(...consequences);
+    if (c.dead) return { log, wounds };
+    releverBlessuresDExposition(c, kind, dues + perdues); // MSRC 04 l.213
   }
   const chute = avant > 0 && c.wounds.current <= 0;
   let echeance: EntreeDuJournal | undefined;
-  if (sansCritique && chute && !c.dead) {
+  if (sansCritique && chute) {
     // CRB 037 l.57-59. Un soin et une rechute ne repoussent pas l'échéance.
     log.push(...poserInconscientSiAbsent(c, null, cat));
     if (!c.activeEffects?.some(perilDExposition)) {

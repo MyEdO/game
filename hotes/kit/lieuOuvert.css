@@ -26,16 +26,17 @@
 /* le socle se serre sur les héros présents, au lieu et sur la carte du tour */
 :is(.lieu-ouvert, .carte-du-tour) .socle-compagnie { flex: 0 1 auto; margin-inline: auto; }
 :is(.lieu-ouvert, .carte-du-tour) .socle-compagnie .rang-heros { grid-auto-columns: minmax(150px, 220px); }
-/* au téléphone, le plan se voit entre le cartouche et ce qu'on fait sur place */
+/* au téléphone, le plan se voit entre le cartouche et ce qu'on fait sur place ; les ronds tiennent le coin droit, deux par rang */
 @media (max-width: 899px) {
   .lieu-ouvert .scene-fixe {
     display: grid; box-sizing: border-box; min-height: 100%; gap: 10px 0;
-    grid-template: "titre titre" auto "plan plan" minmax(130px, 1fr) "avis avis" auto "place place" auto "retour retour" auto "ronds appel" auto "socle socle" auto / auto minmax(0, 1fr);
+    grid-template: "titre ronds" auto "plan plan" minmax(130px, 1fr) "avis avis" auto "place place" auto "retour retour" auto "appel appel" auto "socle socle" auto / minmax(0, 1fr) auto;
   }
   .lieu-ouvert .scene-fixe > [data-rect] { min-width: 0; margin-block: 0; }
   .lieu-ouvert .place-cadre:has(> .de-titre) { grid-area: titre; }
   .lieu-ouvert .de-titre { max-width: 100%; }
-  .lieu-ouvert .ronds-de-la-carte { position: static; grid-area: ronds; align-items: center; justify-content: flex-start; }
+  .lieu-ouvert .ronds-de-la-carte { position: static; grid-area: ronds; flex-wrap: wrap; align-content: flex-start; justify-content: flex-end; gap: 6px; max-width: 90px; margin-left: 0; }
+  .lieu-ouvert .ronds-de-la-carte > .bouton-rond { width: 42px; height: 42px; }
   .lieu-ouvert .nouvelles { grid-area: avis; }
   .lieu-ouvert .place-cadre:has(> .sur-place) { grid-area: place; }
   .lieu-ouvert .scene-fixe > .retour { grid-area: retour; }

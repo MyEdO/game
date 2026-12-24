@@ -16,7 +16,7 @@ import { formatMoney, fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { compagnieDeLaPlace, compagnieParId, designeLaCompagnie, herosPlaces, placeDuHeros } from './compagnies';
+import { compagnieDeLObjectif, compagnieDeLaPlace, compagnieParId, designeLaCompagnie, herosPlaces, placeDuHeros } from './compagnies';
 import { etablissementDuLieu } from './justiceFlow';
 import { designeLeLieu, villeDuLieu } from './worldMap';
 import { memeVille } from '../engine/factions';
@@ -46,18 +46,14 @@ export const mandatsOuverts = (s: EtatDesMandats): MandatDuMonde[] => herosPlace
 function mandatVise(s: EtatDesMandats, o: Chasse['objectif']): MandatDuMonde | undefined {
   const cible = placeDuHeros(s, o.mandat.cible)?.heros;
   const vise = cible && mandatsDuHeros(s, cible).find(({ mandat }) => mandat.lieu === o.mandat.lieu);
-  return vise?.compagnie === chasseurDe(s, o) ? undefined : vise;
+  return vise?.compagnie === compagnieDeLObjectif(s, o) ? undefined : vise;
 }
-
-/** La compagnie qui porte l'objectif `o`. */
-const chasseurDe = (s: Pick<Jeu, 'compagnieDuGroupe'>, o: Objective): IdDeCompagnie =>
-  (o.porteur && 'compagnie' in o.porteur ? o.porteur.compagnie : s.compagnieDuGroupe);
 
 const estUneChasse = (o: Objective): o is Chasse['objectif'] => o.mandat !== undefined;
 
 /** Les chasses de la compagnie `compagnie`, la prime la plus haute d'abord, morts compris. DSLF 102 */
 export const chassesDe = (s: EtatDesMandats & Pick<Jeu, 'objectives'>, compagnie: IdDeCompagnie): Chasse[] =>
-  s.objectives.filter(estUneChasse).filter((o) => chasseurDe(s, o) === compagnie)
+  s.objectives.filter(estUneChasse).filter((o) => compagnieDeLObjectif(s, o) === compagnie)
     .flatMap((objectif) => { const vise = mandatVise(s, objectif); return vise ? [{ objectif, vise }] : []; })
     .sort((a, b) => b.vise.mandat.vivant - a.vise.mandat.vivant);
 

@@ -273,6 +273,12 @@ describe('le sol de la carte du monde des pions, le même à tous les niveaux (#
     expect(lignes.map((l) => [l.dataset.route, l.getAttribute('points')!.split(/[ ,]/).map(Number)]))
       .toEqual([['bourg-gue', proches([20, 19.2, 30, 38.4, 50, 32])], ['gue-tour', proches([50, 32, 80, 12.8])]]);
   });
+
+  it('une route dit la procédure de sa voie, celle qui n’en a pas rien (#7421)', () => {
+    const racine = document.createElement('div');
+    racine.innerHTML = dessinerLeSol({ ...MONDE, routes: MONDE.routes.map((r) => (r.route === 'bourg-gue' ? { ...r, voie: 'air' as const } : r)) }, MOTIFS);
+    expect([...racine.querySelectorAll<SVGPolylineElement>('polyline.route')].map((l) => l.dataset.voie)).toEqual(['air', undefined]);
+  });
 });
 
 describe('l’emblème d’un lieu sur la carte (#5638)', () => {

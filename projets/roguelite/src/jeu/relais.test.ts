@@ -371,7 +371,7 @@ describe('le soin de l’hospice', () => {
     try {
       expect(refus).toBeNull();
       const opere = e.heros(id)!.c;
-      expect(e.journal.join(' '), 'le chirurgien opère, pas la sœur').toMatch(/Chirurgien opère /);
+      expect(e.journal.join(' '), 'le chirurgien opère, pas la sœur').toMatch(/Chirurgien (opère|achève l'opération)/);
       expect(opere.traumas?.some((x) => x.needsSurgery), 'la plaie réparée').toBe(false);
       expect(hasCondition(opere, COND.hemorragique), 'aucune Hémorragie laissée au séjour').toBe(false);
       expect(e.heros(id)!.sejour?.ou).toBe('hospice');

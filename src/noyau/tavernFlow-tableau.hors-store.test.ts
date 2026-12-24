@@ -10,6 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
+import { tomberLesDes } from './cascade.testkit';
 import { sequenceBoardOf } from './sequenceCore';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
@@ -23,6 +24,7 @@ function partie(gameId: string) {
   const a = tousLesHerosDeScenario(idsDeTest)[0] as Combatant;
   banc.setState({ battle: null, party: [a], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
   get().jouerALaTaverne(a.id, { gameId, opponent: { kind: 'profil', id: 'humain' } });
+  tomberLesDes(get); // la pièce de monnaie des fléchettes, l.97
   const board = sequenceBoardOf(get);
   expect(board, `${gameId} : un tableau de marque`).not.toBeNull();
   return board!;

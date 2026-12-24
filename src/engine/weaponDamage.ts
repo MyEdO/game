@@ -76,6 +76,7 @@ export function applyEnchants(w: Weapon, enchants: WeaponEnchant[]): Weapon {
   const live = enchants.some((e) => e.suppressEnchants) ? enchants.filter((e) => e.suppressEnchants) : enchants;
   const out: Weapon = { ...w, qualities: [...(w.qualities ?? [])] };
   let dmgPlus = 0;
+  let fixes: number | undefined;
   const onHit: TriggeredEffect[] = [...(w.onHitEffects ?? [])];
   const passive: OpPassive[] = [...(w.passive ?? [])];
   const removed = new Set(w.removedQualities ?? []);
@@ -83,6 +84,7 @@ export function applyEnchants(w: Weapon, enchants: WeaponEnchant[]): Weapon {
     for (const id of e.addQualities ?? []) if (!out.qualities.some((x) => x.id === id)) out.qualities.push({ id }); // addQualities = ids (valueless)
     for (const id of e.removeQualities ?? []) removed.add(id);
     dmgPlus += e.damageBonus ?? 0;
+    fixes = e.damage ?? fixes;
     if (e.onHitEffects?.length) onHit.push(...e.onHitEffects);
     if (e.passive?.length) passive.push(...e.passive);
   }
@@ -91,6 +93,7 @@ export function applyEnchants(w: Weapon, enchants: WeaponEnchant[]): Weapon {
   const types = [...new Set(live.map((e) => e.removeType).filter((t): t is 'atout' | 'defaut' => t != null))];
   if (removed.size) out.removedQualities = [...removed];
   if (types.length) out.removedTypes = [...new Set([...(w.removedTypes ?? []), ...types])];
+  if (fixes !== undefined) out.damage = { plusBF: true, flat: fixes }; // CRB 071 l.195
   if (dmgPlus > 0 && 'flat' in out.damage) out.damage = { ...out.damage, flat: out.damage.flat + dmgPlus };
   const bypasses = live.map((e) => e.bypass).filter((b): b is ArmourBypass => b != null);
   if (bypasses.length) out.bypass = bypasses.includes('all') ? 'all' : bypasses[bypasses.length - 1]; // 'all' prime
@@ -126,7 +129,7 @@ export function improvisedProfile(
     onHitEffects: undefined,
     damage: { ...t.damage },
     qualities: (t.qualities ?? []).map(qualityInstance),
-    ...(w.atoutOptionnel !== undefined ? { atoutOptionnel: undefined } : {}),
+    ...(w.atoutOptionnel !== undefined ? { atoutOptionnel: undefined, atoutsPayants: undefined } : {}),
     reach: t.reach ?? undefined,
     damageTaken: 0,
     noFamilyQualities: true,
@@ -159,6 +162,8 @@ export interface WeaponContext {
   atoutsDesImprovisees?: readonly QualityRef['id'][];
   /** Les Défauts de l'arme que le porteur ignore. CRB 021 l.302 */
   defautsIgnores?: readonly string[];
+  /** Les Atouts de l'arme dont le porteur relève l'Indice. DPG 21 l.179 */
+  atoutsReleves?: readonly QualityRef[];
 }
 
 /** AA 10 l.148 ; ZI 13 l.193 */
@@ -205,12 +210,12 @@ function sEmploieImprovisee(w: Weapon, ctx: WeaponContext | undefined, cat: Cata
 
 /** L'arme employée `arme` dans le contexte `ctx`, et ce que son porteur en change. LDB 62 l.58/135/139/147/176/184/188 ;
  *  AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.720 ; AA 10 l.148 ; ZI 13 l.193 ; CRB 086 l.19 ; CRB 086 l.23 ; CRB 086 l.27 ; CRB 086 l.31 ;
- *  CRB 021 l.302, l.640 ; EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 */
+ *  CRB 021 l.302, l.640 ; EER 010 l.539 ; EER 010 l.579 ; EER 093 l.33 ; DPG 21 l.179 */
 export function effectiveWeapon(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const employee = armeEmployee(arme, ctx, cat);
   const improvisee = !!ctx?.atoutsDesImprovisees?.length && (employee.improvisee || !!entreeDe('trappings', arme.trappingId, cat)?.improvised);
   return armeSousLaConsequence(employee.arme, {
-    ...(improvisee ? { qualites: ctx.atoutsDesImprovisees!.map((id) => ({ id })) } : {}),
+    qualites: [...(improvisee ? ctx.atoutsDesImprovisees!.map((id) => ({ id })) : []), ...(ctx?.atoutsReleves ?? [])],
     ...(ctx?.defautsIgnores?.length ? { removeQualities: [...ctx.defautsIgnores] } : {}),
   });
 }

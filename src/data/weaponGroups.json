@@ -35,7 +35,20 @@
       "book": "livre-de-base",
       "page": 296,
       "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 361,
+          "note": "CRB 115 l.260"
+        },
+        "couvertSansSpecialisation": true
+      }
+    ]
   },
   {
     "id": "base",
@@ -106,6 +119,25 @@
       "book": "livre-de-base",
       "page": 296,
       "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Maniées sans Augmentation, LDB 62 l.139 ; CRB 086 l.19."
+    }
+  },
+  {
+    "id": "ingenierie-de-melee",
+    "type": "weaponGroups",
+    "label": "Ingénierie de mêlée",
+    "icon": "objet/arme",
+    "kind": "weapon",
+    "combat": "melee",
+    "rendu": {
+      "id": "arme-blanche"
+    },
+    "sansAugmentation": {
+      "removeType": "atout"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.15 ; LDB 62 l.139"
     }
   },
   {
@@ -535,18 +567,6 @@
     },
     "essayage": {
       "id": "essayage-cuir"
-    }
-  },
-  {
-    "id": "feu-dragon",
-    "type": "weaponGroups",
-    "label": "Feu-dragon",
-    "icon": "objet/munition",
-    "kind": "ammo",
-    "source": {
-      "book": "guide-des-nains",
-      "page": 93,
-      "note": "DPG 25 l.41"
     }
   },
   {

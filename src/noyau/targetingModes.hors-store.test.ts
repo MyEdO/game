@@ -18,7 +18,7 @@ import { emptyScene } from './monde/scene';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { selectedAttackOption } from './combatManeuvers';
 import type { ActiveEffect, Combatant, Weapon } from '../engine/types';
@@ -40,7 +40,9 @@ const CAT = catalogueDeTest({
     { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation du test', ref: 'VDM 02 l.5-7',
       group: 'Magie', kind: 'flag', default: false },
   ],
+  'surincantation.json': TABLES_DE_SURINCANTATION,
   'regles.json': [
+    ...REGLES_DE_MAGIE,
     { id: 'avantage', type: 'regles', label: 'Avantage de test', desc: '', source: SOURCE,
       rangees: [{ id: 'par-point', label: 'Avantage', valeur: 10, famille: 'jet' }] },
     ...LIVRE_DES_COMPETENCES['regles.json'],
@@ -276,7 +278,7 @@ describe('TILE_MODES — garde structurelle : aperçu non-vide sur une tuile val
   });
 
   it('teleport : tilePreview non-vide (target + chemin depuis le téléporté) sur une tuile de battle.reachable', () => {
-    const { hero } = combat({ action: 'teleportation', teleportes: [{ id: 'h1', cases: 0 }], reachable: new Map([['9,6', 0]]) });
+    const { hero } = combat({ action: 'teleportation', teleportes: [{ id: 'h1', cases: 0, op: { op: 'teleport', meters: 2 }, label: 'Téléportation' }], reachable: new Map([['9,6', 0]]) });
     const mode = TILE_MODES.find((m) => m.id === 'teleportation')!;
     const pt = { x: 9, y: 6 };
     expect(mode.tileValidAt(banc.getState, hero, pt)).toBe(true);
@@ -358,7 +360,7 @@ describe('téléportation — les cases se lisent à la clé de `flyReachable`, 
     hero.pos = { x: 6, y: 6, ...(z ? { z } : {}) };
     const scene = etage();
     const reachable = flyReachable(scene, hero.pos, 3, { blocked: new Set<string>() }, banc.getState().catalogue);
-    banc.setState({ scene, battle: { ...banc.getState().battle!, action: 'teleportation', teleportes: [{ id: hero.id, cases: 0 }], reachable } as never });
+    banc.setState({ scene, battle: { ...banc.getState().battle!, action: 'teleportation', teleportes: [{ id: hero.id, cases: 0, op: { op: 'teleport', meters: 2 }, label: 'Téléportation' }], reachable } as never });
     return { hero, reachable };
   }
 
@@ -376,8 +378,8 @@ describe('téléportation — les cases se lisent à la clé de `flyReachable`, 
       banc.jouerLaCase('sur-place');
       expect(banc.getState().battle!.action, 'la sortie doit désarmer la téléportation').toBeNull();
       const { hero: h2 } = armer(z);
-      banc.getState().cliquerLaCase({ x: 7, y: 6, ...(z ? { z } : {}) });
-      expect(h2.pos).toEqual({ x: 7, y: 6, ...(z ? { z } : {}) });
+      banc.getState().cliquerLaCase({ x: 6, y: 7, ...(z ? { z } : {}) });
+      expect(h2.pos).toEqual({ x: 6, y: 7, ...(z ? { z } : {}) });
       expect(banc.getState().battle!.action).toBeNull();
       expect(hero.id).toBe(h2.id);
     });

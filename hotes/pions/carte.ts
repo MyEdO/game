@@ -100,7 +100,7 @@ export interface OptionsDeLaCarte { apercuDuLieu?: (l: LieuAMontrer) => Apercu; 
  *  (l'écran qui glisse la pose) ; avec, à la `viewBox` de cette vue, sous la carte figée qu'elle montre. */
 export function dessinerLeSol(monde: MondeAMontrer, motifs: MotifsDuProjet, vue?: VueDeLaCarte): string {
   const { w: L, h: H } = monde.cadre;
-  const routes = monde.routes.map((r) => `<polyline class="route" data-route="${esc(r.route)}" fill="none" points="${pointsAuCadre(r.trace, L, H)}"/>`);
+  const routes = monde.routes.map((r) => `<polyline class="route" data-route="${esc(r.route)}"${r.voie ? ` data-voie="${r.voie}"` : ''} fill="none" points="${pointsAuCadre(r.trace, L, H)}"/>`);
   return `<svg class="sol-de-la-carte" preserveAspectRatio="xMidYMid slice"${vue ? ` viewBox="${viewBoxDeLaVue(monde, vue)}"` : ''} aria-hidden="true">${groupeDuDecor(monde.decor, motifs, L, H, monde.symbole * L)}<g class="routes">${routes.join('')}</g></svg>`;
 }
 
