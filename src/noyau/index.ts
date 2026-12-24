@@ -499,7 +499,7 @@ export {
 export { altitudeDeLaScene, type AltitudeDeLaScene } from './monde/altitude';
 export type { SolBati } from './monde/terrasses';
 export { lotsDuTerrain } from './monde/bati/ouvragesDeTerre';
-export type { LotDeBati, PointDeBati } from './monde/bati/atelier';
+export type { LotDeBati, PointDeBati, PorteeDeLot } from './monde/bati/atelier';
 export { atelierDuMorceau, decorsDuBati, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { axeDuPortail } from './monde/bati/clotures';
