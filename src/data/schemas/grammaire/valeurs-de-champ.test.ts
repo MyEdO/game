@@ -135,7 +135,9 @@ const NOMMES = [
   // `incidentDeBete.deces` (#7465) : la cause dont la bête meurt sur un Échec, LDB 22 l.103.
   'maladie',
   // `jauges.json › porteur` : qui tient la jauge.
-  'navire|personnage|lieu',
+  'navire|personnage|lieu|vehicule',
+  // Le terme de Formule `reserve` : la réserve du véhicule de l'auteur, EW 18 l.7-9.
+  'score|marge',
   // `jauges.json › circonstances[].fait` (#7672) : le constat qu'une jauge de lieu lit. EERC 108 l.17
   'corvee|sansCorvee|guetAuComplet|guetDegarni|indemnise',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
@@ -494,8 +496,8 @@ const NOMMES = [
   'target|caster|victime',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin',
-  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption',
-  'soi|victime|engages|empoigne|maitre|temoins|invocation|aBord',
+  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onHorsSurete|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption',
+  'soi|victime|engages|empoigne|maitre|temoins|invocation|aBord|sonVehicule',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
   // `cibleObjet` d'un Sort (`defs/spells.ts`) : l'objet qu'il vise. CRB 071 l.444

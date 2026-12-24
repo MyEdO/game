@@ -296,6 +296,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('cransSousLaTaille' in f) return t('codex.f.cransSousLaTaille', { taille: SIZE_LABEL[f.cransSousLaTaille] });
   if ('tailleDuLieu' in f) return t('codex.f.tailleDuLieu');
   if ('mise' in f) return t('codex.f.mise');
+  if ('reserve' in f) return t(`codex.f.reserve.${f.reserve}`);
   if ('standing' in f) return t('codex.f.standing');
   if ('surLaCible' in f) return t('codex.f.surLaCible', { valeur: formuleEnMots(f.surLaCible, regles, cat) });
   if ('misHorsDeCombat' in f) return f.victime === undefined ? t('codex.f.misHorsDeCombat') : t('codex.f.misHorsDeCombat.victime', { victime: f.victime });
@@ -550,7 +551,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       if (c.what === 'psych') return t(neg ? 'codex.c.has.psych.non' : 'codex.c.has.psych', { qui, nom: refLabel('psychologies', { id: c.ref.id }, undefined, cat) });
       if (c.what === 'immunity') return t(neg ? 'codex.c.has.immunity.non' : 'codex.c.has.immunity', { qui, nom: refLabel('damageTypes', c.ref, undefined, cat) });
       if (c.what === 'arme') return t(neg ? 'codex.c.has.arme.non' : 'codex.c.has.arme', { qui, nom: refLabel('trappings', c.ref, undefined, cat) });
-      if (c.what === 'skill') return t(neg ? 'codex.c.has.skill.non' : 'codex.c.has.skill', { qui, nom: refLabel('skills', { id: c.ref.id }, undefined, cat) });
+      if (c.what === 'skill') return t(neg ? 'codex.c.has.skill.non' : 'codex.c.has.skill', { qui, nom: refLabel('skills', c.ref, undefined, cat) });
       if (c.what === 'objet') return t(neg ? 'codex.c.has.objet.non' : 'codex.c.has.objet', { qui, nom: refLabel('trappings', c.ref, undefined, cat) });
       return t(neg ? 'codex.c.has.group.non' : 'codex.c.has.group', { qui, nom: refLabel('groups', { id: c.ref.id }, undefined, cat) });
     }
@@ -1338,7 +1339,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const jauge = refLabel('jauges', o.jauge, undefined, cat);
       return 'facteur' in o && o.facteur !== undefined
         ? t('codex.op.jauge.facteur', { jauge, nom: libelleDuFacteur(o.jauge.id, o.facteur.id, cat) })
-        : t('codex.op.jauge', { jauge, delta: formatEffetSigne(o.delta) });
+        : t('codex.op.jauge', { jauge, delta: typeof o.delta === 'object' && 'sign' in o.delta ? formatEffetSigne(o.delta) : typeof o.delta === 'number' ? avecSigne(o.delta) : humanizeFormula(o.delta, cat) });
     }
     case 'shipCritical': return t('codex.op.critiqueDeNavire', {
       n: humanizeFormula(o.count, cat), s: plural(o.count, '', 's'),
@@ -1560,6 +1561,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
       });
     }
     case 'pourChaque': return t(f.aPortee ? 'codex.flow.pourChaque.aPortee' : 'codex.flow.pourChaque', { faire: humanizeFlow(f.faire, etats, cat) || t('codex.flow.rien') });
+    case 'quantite': return t('codex.flow.quantite', { invite: f.invite, min: humanizeFormula(f.min, cat), max: humanizeFormula(f.max, cat), puis: humanizeFlow(f.puis, etats, cat) || t('codex.flow.rien') });
   }
   return assertNever(f);
 }

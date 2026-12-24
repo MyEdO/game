@@ -1309,6 +1309,7 @@ function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Lig
       ligne('fleuve/effet', t('ecran.voyage.effetDuVent', { effet: avecSigne(fleuve.pourcentageDuVent) })));
     if (fleuve.derive) navigation.push(ligne('fleuve/derive', t('fleuve.modificateurDeDerive'), 'alerte'));
     if (fleuve.echoue) navigation.push(ligne('fleuve/echoue', t('recap.fleuve.echoue'), 'alerte'));
+    if (fleuve.panne) navigation.push(ligne('fleuve/panne', t('recap.fleuve.panne', fleuve.panne), 'alerte'));
     if (fleuve.sansBarreur) navigation.push(ligne('fleuve/barre', t('fleuve.sansBarreur'), 'alerte'));
     if (fleuve.sansReparateur) navigation.push(ligne('fleuve/reparation', humanizeRefus({ motif: 'sansReparateur' }), 'alerte'));
   }

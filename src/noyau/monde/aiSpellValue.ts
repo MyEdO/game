@@ -46,6 +46,7 @@ import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
 import {
   formulaExpectation,
   opSansObjet,
+  type Formula,
   type GameOp,
   type OpsCtx,
   demandesDeDes,
@@ -56,7 +57,9 @@ import {
   valeurAuxDes,
   type DrsDuCtx,
   valeurSansTirage,
+  caracDuCombattant,
 } from '../../engine/formule';
+import { etatDeLaJauge, jaugesTenues } from '../../engine/jauges';
 import {
   totalDuDe,
   type DiceSpec,
@@ -83,6 +86,7 @@ import {
   spellOps,
   type Flow,
   issuesDuFlow,
+  lierLesTirages,
   seChoisitDOffice,
   walkFlow,
   type BrancheOuverte,
@@ -109,7 +113,7 @@ import { effectiveSkillCharKey, rawCombatTestBase, testValue } from '../../engin
 import { elanDe, poserLElan } from '../../engine/elan';
 import { prixSurLElan } from '../../engine/creatureAttacks';
 import { adversairesEngages } from '../combat/surnombre';
-import { bordDe } from './shipPostes';
+import { bordDe, vehiculeDeBord } from './shipPostes';
 import {
   etatExige,
   tenuSansDefense,
@@ -229,6 +233,8 @@ export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalo
   aSonAction?: (c: Combatant) => boolean }
 /** Les DR que lisent les échelles sous `ctx`. */
 const drsAttendus = ({ drDOption = MED_DR, catalogue }: Pick<OpEvalCtx, 'drDOption' | 'catalogue'>): DrsDesOps => ({ ...drsMedians(catalogueDu({ catalogue })), drDOption });
+/** Un dé à sa moyenne. */
+const deMoyen = (d: DiceSpec): number => totalDuDe(d, d.n * (d.sides + 1) / 2);
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
 export interface SpellEvalCtx extends OpEvalCtx { landProb: number }
 /** Qui un Projectile atteint au-delà de sa cible : les autres combattants de sa Zone, la cible du rebond suivant depuis
@@ -427,7 +433,6 @@ const sousLOp = (subject: Combatant, op: GameOp, ctx: OpEvalCtx, cat: Catalogue)
  *  se résout pas vaut un proxy borné. */
 function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
   const drs = drsAttendus(ctx);
-  const deMoyen = (d: DiceSpec): number => totalDuDe(d, d.n * (d.sides + 1) / 2);
   const count = Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, op.countPerSL));
   try {
     const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, undefined, cat);
@@ -503,6 +508,15 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return Math.abs(finite(formulaExpectation(op.amount, caster, cat, subject), 0));
     case 'gainResource':
       return 3 * Math.abs(op.amount);
+    // RÉSERVE du véhicule — les points qui la rapprochent de son maximum sûr. EW 18 l.7-23
+    case 'jauge': {
+      const reserve = op.facteur === undefined ? jaugesTenues(subject, cat).find((j) => j.id === op.jauge.id && j.surete) : undefined;
+      if (!reserve?.surete || op.facteur !== undefined || (typeof op.delta === 'object' && 'sign' in op.delta)) return null;
+      const { max } = reserve.surete;
+      const { score } = etatDeLaJauge(subject.jauges, reserve);
+      const apres = score + valeurAuVehicule(op.delta, caster, subject, drs, cat);
+      return Math.max(0, Math.abs(max - score) - Math.abs(max - apres));
+    }
     // INVOCATION — un démon « hors de contrôle » (camp autre que le sien) ne vaut rien pour le lanceur.
     case 'summon':
       return (op.camp ?? 'lanceur') !== 'lanceur' ? 0 : summonValue(op, caster, ctx, cat);
@@ -539,10 +553,19 @@ function chanceDuTest(ft: FlowTest, jeteur: Combatant, auteur: Combatant, diffic
   return probabiliteDeReussite(cibleDuTest(rawCombatTestBase(jeteur, ft, undefined, cat), difficulty, penalite, policy, ft.bonusSL ?? 0), policy, cat, undefined, ft.requireSL ?? 0);
 }
 
+/** Ce que vaut `f` pour `auteur`, la réserve lue sur `vehicule`, un dé à sa moyenne. EW 18 l.7-9 */
+const valeurAuVehicule = (f: Formula, auteur: Combatant, vehicule: Combatant, drs: DrsDuCtx, cat: Catalogue): number =>
+  valeurAuxDes(f, { ...caracDuCombattant(auteur, cat), reserve: caracDuCombattant(vehicule, cat).reserve }, deMoyen, cat, undefined, undefined, undefined, undefined, drs);
+
 /** Les branches que l'IA attend d'un nœud du Flow d'`auteur` joué sur `cible` : la Condition jugée, le Test à sa chance, la
  *  branche `oui` d'un choix qui se prend d'office (`seChoisitDOffice`), que ses `elan` paient et qui n'exige aucun autre
  *  prix, sinon `non`. #7491 */
 function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' }>, auteur: Combatant, cible: Combatant, elan: number, cat: Catalogue): BrancheOuverte[] {
+  // EW 18 l.9
+  if (n.kind === 'quantite') {
+    const defaut = Math.round(valeurAuVehicule(n.defaut, auteur, cible, drsMedians(cat), cat));
+    return [{ flow: lierLesTirages({ choisie: { tire: n.tire, de: defaut }, puis: n.puis }, () => defaut).puis, poids: 1 }];
+  }
   if (n.kind === 'choix') {
     const points = n.cout?.points ?? 0;
     return [{ flow: !n.prix && seChoisitDOffice(n.cout) && typeof points === 'number' && points <= elan ? n.oui : n.non, poids: 1 }];
@@ -583,7 +606,8 @@ function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur
  *  prix payé : chaque issue, à sa chance ; `combatants`, d'où `pourChaque` tire les adversaires Engagés. #7491 */
 export function issuesDeLaManoeuvre(def: Pick<ManeuverDef, 'effects'>, auteur: Combatant, cible: Combatant, elan: number, cat: Catalogue, combatants: readonly Combatant[] = []): { poids: number; ops: OpAttendue[] }[] {
   return (def.effects ?? []).reduce<{ poids: number; ops: OpAttendue[] }[]>((debuts, e) => {
-    const vise = e.on === 'soi' ? auteur : cible;
+    const vise = e.on === 'soi' ? auteur : e.on === 'sonVehicule' ? vehiculeDeBord(combatants, auteur, cat) : cible;
+    if (!vise) return debuts;
     // La cible de chaque nœud d'un sous-Flow joué contre un adversaire Engagé. HEP 30
     const sousFlow = new Map<object, Combatant>();
     const contre = (adversaire: Combatant, faire: Flow): Flow => {

@@ -32,6 +32,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { intentAllowedFor } from './netOwnership';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { chebyshev } from '../engine/grid';
 import { capEnCombat } from './planDeNavire';
 import type { SceneEntity } from './monde/scene';
 
@@ -551,7 +552,7 @@ describe('l’Attaque de passage', () => {
   const reussir = (d100 = 12, gardent: string[] = []): void => {
     essayer(PASSAGE, () => viser());
     jeter(d100);
-    while (etape()?.kind === 'corpsAFrapper') lesDesA(5, d100, () => choisir(gardent.includes(etape()!.actorId!) ? 'renoncer' : 'passant'));
+    while (etape()?.kind === 'corpsAFrapper') lesDesA(5, d100, () => { avanceEtapeCascade(g, undefined, ({ actorId }) => (gardent.includes(actorId!) ? 'renoncer' : 'passant')); });
   };
   /** Joue les étapes restantes, la défense du siège comprise, jusqu'à celle du genre `arret`. */
   const jouerLeReste = (arret?: string): void => lesDesA(5, 50, () => {
@@ -692,7 +693,7 @@ describe('l’Attaque de passage', () => {
       froler(4);
       const { x, y } = ou('passant');
       expect(course()).toEqual([{ x: 9, y: 10 }, 'E', { allure: 4, avanceAuRound: 1 }]);
-      expect([Math.max(9 - x, x - 10, 10 - y, y - 11), Math.max(Math.abs(x - 9), Math.abs(y - 10))]).toEqual([1, 1]);
+      expect([Math.max(9 - x, x - 10, 10 - y, y - 11), chebyshev({ x, y }, { x: 9, y: 10 })]).toEqual([1, 1]);
     });
   });
 

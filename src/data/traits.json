@@ -10720,5 +10720,96 @@
       }
     ],
     "rendu": null
+  },
+  {
+    "id": "chaudiere",
+    "type": "traits",
+    "label": "Service de la chaudière",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 22,
+      "note": "EW 18 l.9, l.17-27"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "working-the-boiler",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "6a738204e9fed99b"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onCombatStart",
+        "on": "sonVehicule",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "caster",
+            "what": "skill",
+            "ref": {
+              "id": "metier",
+              "spec": "ingenieur"
+            }
+          },
+          "alors": {
+            "kind": "quantite",
+            "invite": "Combien de points la réserve tient-elle au début du combat ?",
+            "tire": "points",
+            "min": 0,
+            "max": {
+              "minimum": 0,
+              "of": {
+                "reserve": "marge"
+              }
+            },
+            "defaut": {
+              "minimum": 0,
+              "of": {
+                "reserve": "marge"
+              }
+            },
+            "puis": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "jauge",
+                    "jauge": {
+                      "id": "points-de-vapeur"
+                    },
+                    "delta": {
+                      "tire": "points"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "grantsManeuvers": [
+      {
+        "id": "chauffer"
+      },
+      {
+        "id": "purger"
+      }
+    ],
+    "rendu": null
   }
 ]

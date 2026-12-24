@@ -323,6 +323,7 @@ export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number
       case 'test': return { kind: 'test', test: structuredClone(f.test), reussite: bake(f.reussite), echec: bake(f.echec) };
       case 'choix': return { kind: 'choix', invite: f.invite, ...(f.cout ? { cout: f.cout } : {}), ...(f.prix ? { prix: f.prix } : {}), ...(f.icon ? { icon: f.icon } : {}), ...(f.alternative ? { alternative: f.alternative } : {}), oui: bake(f.oui), ...(f.non ? { non: bake(f.non) } : {}) };
       case 'pourChaque': return { ...f, faire: bake(f.faire) };
+      case 'quantite': return { ...f, puis: bake(f.puis) };
     }
   };
   return bake(flow);

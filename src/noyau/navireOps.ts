@@ -164,7 +164,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
   switch (o.op) {
     case 'jauge': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      const { portees, entrees, sansObjet } = jouerLOpDeJauge(coque, vessel.jauges, o, { now: get().gameTime, lancer: () => garanti(ctx.des?.get(cleDeDe(0, o.op)), o.op, 'dé de la jauge'), source, cat });
+      const { portees, entrees, sansObjet } = jouerLOpDeJauge(coque, vessel.jauges, o, { now: get().gameTime, valeurDe: quantite, lancer: () => garanti(ctx.des?.get(cleDeDe(0, o.op)), o.op, 'dé de la jauge'), source, cat });
       set({ vessel: { ...vessel, jauges: portees } });
       return sansObjet ? [entreeSansObjet(coque, sansObjet)] : entrees;
     }

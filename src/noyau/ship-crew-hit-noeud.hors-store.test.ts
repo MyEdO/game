@@ -59,28 +59,28 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant =>
   })) as unknown as Combatant;
 
 /** Coque RÉELLE (`barge-fluviale`) : elle porte le Trait naval `cale`, donc TOUTES les stations que
- *  les rangées de ce train visent (pont/avirons/cale) sont OUVERTES à son bord — la désignation se
+ *  les rangées de ce train visent (pont/avirons/cale) sont OUVERTES, `machines` par sa vapeur à son bord — la désignation se
  *  mesure sans être masquée par le gate `requiresTrait` (`MSRC 07 l.94`), qui a ses propres morsures. */
 const coqueAvecPostes = ([un, deux]: string[]): Combatant => combattantDeTest({
-  id: 'hull', creatureId: 'barge-fluviale',
+  id: 'hull', creatureId: 'barge-fluviale', upgrades: [{ id: 'propulsion-a-vapeur' }],
   postes: [un, deux].map((id, i): ShipPoste => ({ ...hydratePoste({ engin: { id: 'canon-petit' } }, `p${i}`, catalogue), side: 'tribord', crewIds: [id] })),
 });
 
 describe('coup à l’équipage — le JET vit dans le nœud `test` du Flow (#1657 B2c)', () => {
   it('les porteurs sont LUS par la grammaire partagée, et chacun dit ce qu’il est', () => {
     const tous = coups();
-    expect(tous.length, 'la sonde mesure quelque chose').toBe(19);
+    expect(tous.length, 'la sonde mesure quelque chose').toBe(23);
     expect(tous.filter((c) => c.hit.test).map((c) => c.id)).toEqual([
       // Les CINQ rangées du gréement MDG (l.711/l.714/l.715/l.717/l.718) : « sous peine de tomber »
       // — leur échec fait CHUTER (op `fall`, hauteur au livre l.684), #1657 B3-2b-c.
       'vergue-detachee', 'greement-degrade', 'voiles-detruites', 'vergue-brisee', 'mat-brise',
       'coque-degradee', 'gouvernail-endommage', 'quille-dechiquetee', 'gouvernail-brise',
-      'bancs-disperses', 'bancs-fracasses', 'canon-detache',
-      'greement-fluvial', 'superstructure-fluvial',
+      'bancs-disperses', 'bancs-fracasses', 'canon-detache', 'fuite-de-vapeur',
+      'greement-fluvial', 'superstructure-fluvial', 'fuite-de-vapeur-fluvial',
     ]);
     // Aucun Test appelé par le livre → pas de nœud : MSRC 07 l.82 « les échardes infligent +5 Dégâts
-    // aux rameurs », MSRC 07 l.86 « … au timonier », EDOC 07 l.343, l.347.
-    expect(tous.filter((c) => c.hit.ops).map((c) => c.id)).toEqual(['rames-fluvial', 'gouvernail-fluvial', 'vehicule-renverse', 'siege-ou-chargement-troue', 'brancard-brise']);
+    // aux rameurs », MSRC 07 l.86 « … au timonier », EDOC 07 l.343, l.347, MDG 12 l.313-349, MSRC 12 l.255-265.
+    expect(tous.filter((c) => c.hit.ops).map((c) => c.id)).toEqual(['explosion', 'rames-fluvial', 'gouvernail-fluvial', 'explosion-fluvial', 'vehicule-renverse', 'siege-ou-chargement-troue', 'brancard-brise']);
 
     for (const { fichier, id, hit } of tous) {
       expect(Boolean(hit.test) !== Boolean(hit.ops), `${fichier}/${id} : XOR test ⊕ ops rompu`).toBe(true);
@@ -150,7 +150,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
 
   it('ENJEU posé par le producteur : chaque nœud renvoie à SA rangée, dans la catégorie des rangées de coque', () => {
     const mesures = coupsResolus().filter(({ resolu }) => resolu.crewHit?.test);
-    expect(mesures.length, 'la sonde du producteur n’a rien mesuré').toBe(14);
+    expect(mesures.length, 'la sonde du producteur n’a rien mesuré').toBe(16);
     for (const { fichier, id, resolu } of mesures) {
       const stake = resolu.crewHit!.test!.test.stake;
       if (!stake || !('key' in stake)) throw new Error(`${fichier}/${id} : nœud sans enjeu de catalogue`);

@@ -181,6 +181,7 @@ import { runCombatFlow } from './combat/triggeredTest';
 import { campOf } from '../engine/relations';
 import { actionDePlusOfferte, endTurnArmed, turnEconomyStamp, wastesAction } from './endTurnGuard';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
+import { jaugesTenues } from '../engine/jauges';
 import { EMPTY_FLOW, flowEffects, flowFromEffects, testFlow } from '../engine/flowCore';
 import { champAttendSaFenetre, zoneNonPosee } from './targetingHolder';
 import { sourcesDesGratuitesDArme, refusActionDepensee, refusDeCourse, refusHorsDEtatDAgir, refusSetDejaChange } from './refusDuTour';
@@ -982,6 +983,8 @@ function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<Pend
   const battle = get().battle;
   if (!battle) return;
   const auJournal = (entree: EntreeDuJournal, c?: Combatant) => { const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [ev('detail', entree, c?.id)]); };
+  // EW 18 l.9
+  for (const c of battle.combatants) for (const { id, remiseAuCombat } of c.jauges ? jaugesTenues(c, get().catalogue) : []) if (remiseAuCombat) delete c.jauges![id];
   emitCombatEvent('onCombatStart', {
     get, set, battle, sink: auJournal,
     audience: battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue)),

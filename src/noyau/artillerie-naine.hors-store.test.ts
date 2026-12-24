@@ -154,6 +154,7 @@ describe('canon Breaker : l’Incident de Tir de l’artillerie naine (DPG 27 l.
     tirer(33, true); expect(joues(incident(1))).toEqual([]);
     monter({ postes: [breaker()], cases: 30 });
     tirer(33); expect(joues(incident(1))).toEqual([TABLE, 'toucheDeMaladresse']);
+    expect(g().battle!.log.map((l) => l.entree), 'le journal renvoie à la Qualité qui porte la table').toContainEqual(expect.objectContaining({ sorte: 'donnee', cible: { category: 'qualities', id: 'artillerie-naine' }, detail: expect.objectContaining({ nature: 'maladresse', jet: 1 }) }));
   });
 
   it('01-45, deux Rounds : le refus les dit, ni recharge ni tir de l’IA ; au 3e Round, la pièce est chargée', () => {

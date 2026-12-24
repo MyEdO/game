@@ -936,6 +936,7 @@ function lignesDeConsequences(flow: Flow, afficherSuite: boolean, cat: Catalogue
       case 'choix':
         return 'ignorer';
       case 'pourChaque':
+      case 'quantite':
         return;
     }
   });
@@ -2660,12 +2661,11 @@ const CODEX_SPECS = {
       if (!cat[fichierOups]) return [];
       const de = oupsDie(cat);
       const incidentTire = tableDIncidentDeTir(cat);
-      // CRB 036 l.108-113 ; DPG 27 l.13-18
-      const tables = [{ table: incidentTire, de: '' }, ...collectionDuCatalogue('qualities', cat).map((q) => ({ table: q.capabilities?.incidentDeTir?.table, de: q.label }))];
-      const issuesDIncident = tables.flatMap(({ table, de: qualite }) => (table?.entries ?? []).map((o) => depuisEnveloppe(o, {
-        sub: join(bandeAuDe(deDeLaTableTiree(table!), o.min, o.max), qualite),
+      // CRB 036 l.108-113
+      const issuesDIncident = incidentTire ? incidentTire.entries.map((o) => depuisEnveloppe(o, {
+        sub: bandeAuDe(deDeLaTableTiree(incidentTire), o.min, o.max),
         meta: facts(fact(tr('codex.fiche.type'), valeurFR(fichierOups, 'kind', 'misfire')), ...faitsDeLIncident(o)),
-      }, cat)));
+      }, cat)) : [];
       const lignes = collectionDuCatalogue('oups', cat).filter((o) => !incidentTire || o.kind !== 'misfire');
       return [...lignes.map((o) => {
         const range = o.kind !== 'misfire' ? bandeAuDe(de, o.min, o.max) : tr('codex.fiche.horsTableArmeAPoudreNoire');

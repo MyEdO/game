@@ -2327,6 +2327,8 @@ export interface CascadeStepMeta {
   feuilleEnvers?: Flow;
   /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 10 l.327, #4017). */
   personnesEnOption?: IdentitesDuChoix;
+  /** Le nœud dont une étape `quantiteDeclenchee` pose le nombre. #7491 */
+  quantite?: Extract<Flow, { kind: 'quantite' }>;
   /** CIBLE de la branche d'un `choixDeclenche`, ou des ops d'un `operationsDe`, quand elle DIFFÈRE du porteur de
    *  l'étape (`on:'victime'` : le décideur est le porteur/attaquant `caster`, mais la branche `yes` vise la VICTIME —
    *  Déstabilisante : Test opposé contre la cible touchée ; un dé posé par l'auteur, `DemandeDe.posee`). Id

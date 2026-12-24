@@ -48,6 +48,8 @@ export interface MaladresseATirer { tableau: TableauDeMaladresse; jetDuTest: num
 /** Ce que joue une Maladresse : une table à tirer, ou son Incident de Tir déjà résolu (`incidentDeTir`). */
 export type Maladresse = MaladresseATirer | OupsResolved;
 export const estATirer = (m: Maladresse | null): m is MaladresseATirer => !!m && 'tableau' in m;
+/** La Qualité d'arme dont `m` tire la table d'Incident de Tir ; aucune pour une table du cœur. DPG 27 l.13-18 */
+export const qualiteDeLIncident = (m: Maladresse): string | undefined => (estATirer(m) ? m.tableau.split(':')[1] : undefined);
 
 /** Une Maladresse = jet d100 raté ET (double (11,22,…,99,00), OU — Doigts amputés, LDB 18 l.251 — chiffre
  *  des unités du jet ∈ [1..fingersLost] si le Test implique une main où `fingersLost` doigts ont été

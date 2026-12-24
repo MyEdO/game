@@ -26,6 +26,7 @@ import { immunityTypes } from './traits/dispatch';
 import { isPsychImmune, PSY, sousPeur } from './psychology';
 import type { ActorView, ConditionCtx } from './flowCore';
 import { effectiveTalents } from './talentEffects';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { estNavire } from './coque';
 import { possesses, skillBaseValue } from './skills';
 import { sourcesDArmureA } from './armourBypass';
@@ -69,12 +70,16 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
   paresseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));
   paresseux(vue, 'immunitePsychologique', () => isPsychImmune(c, undefined, cat)); // CRB 115 l.136
+  // Les spécialisations possédées que `ref` couvre. LDB 09 l.17, l.25, l.30
+  const possedees = (ref: RefDesignee): RefDesignee[] => {
+    const instances = c.skills.filter((s) => refCouvre(ref, s));
+    return (instances.length > 0 ? instances.map((s) => ({ id: ref.id, spec: s.spec })) : [ref]).filter((r) => possesses(c, r, cat));
+  };
   // La meilleure spécialisation POSSÉDÉE de chaque Compétence, 0 sans aucune. LDB 09 l.17, l.25, l.30
   paresseux(vue, 'competences', () => tableTotale(collectionDuCatalogue('skills', cat).map((s) => s.id), (id) => {
-    const instances = c.skills.filter((s) => s.id === id);
-    const designees = instances.length > 0 ? instances.map((s) => ({ id, spec: s.spec })) : [{ id }];
-    return Math.max(0, ...designees.filter((r) => possesses(c, r, cat)).map((r) => skillBaseValue(c, { skill: r }, cat)));
+    return Math.max(0, ...possedees({ id }).map((r) => skillBaseValue(c, { skill: r }, cat)));
   }));
+  vue.possede = (ref) => possedees(ref).length > 0;
   paresseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
   paresseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
   paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
