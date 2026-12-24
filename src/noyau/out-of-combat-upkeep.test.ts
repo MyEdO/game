@@ -304,14 +304,12 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(stacks(porteur(banc, c), 'inconscient')).toBe(1);
   });
 
-  it.each([1, 0])('hémorragie mortelle : le sort du héros dépend de sa réserve de Destin (%s)', (fate) => {
+  it.each([1, 0])('hémorragie mortelle : à %s Point de Destin, la mort attend le choix du joueur, ou frappe (LDB 17 l.29)', (fate) => {
     const c = mk({ current: 3, conditions: [{ id: 'hemorragique', value: 3 }], fate });
     const banc = decor([c], { graine: 7 });
     avancer(banc);
     const apres = porteur(banc, c);
-    expect(Boolean(apres.dead)).toBe(fate === 0);
-    expect(apres.fate).toBe(0);
-    if (fate) expect(apres.wounds.current).toBeGreaterThanOrEqual(1);
+    expect([Boolean(apres.dead), apres.mortEnSuspens?.cause.genre, apres.fate]).toEqual(fate ? [false, 'hemorragie', 1] : [true, undefined, 0]);
   });
 
   it('des Premiers Secours retirent Hémorragique, évitant la mort (LDB 09 l.261 ; LDB 16 l.107-109)', () => {
@@ -403,7 +401,7 @@ describe.each([
   });
 
   it('Hémorragique à 0 Blessure : rien n’est sauté, les dés tombent aux mêmes Rounds (LDB 16 l.105 ; AA 07 l.5-7 ; CRB 042 l.53-55)', () => {
-    const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] })] }), 10);
+    const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] }), mk({ id: 'debout' })] }), 10);
     expect(jets(r).length + r.etapes.length).toBeGreaterThan(1);
   });
 

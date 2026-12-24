@@ -247,7 +247,7 @@ export function appliquerLeTestDePrivation(
   // Une journée écoulée est une épreuve de soif, même dans un lot différé.
   if (besoin === 'soif' && c.thirst?.joursAvantMort != null && --c.thirst.joursAvantMort <= 0) {
     mourirDeSoif(c, log, cat);
-    if (c.dead) return { log };
+    if (c.dead || c.mortEnSuspens) return { log };
   }
   // Une récupération en fin de jour réserve le rang du Test dès sa mise en file, avant le jour suivant.
   if (momentDeLaRecuperation(cat) !== 'finDuJour' || issue === 'impose') etat.tests++;

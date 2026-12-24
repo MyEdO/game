@@ -22,6 +22,7 @@ import { etapesDeContagion, type ContagionSpec } from './contagion';
 import * as restFlow from './restFlow';
 import { openSequence } from './rollSeam';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
+import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
 import { jouerLesToursDesCompagnies } from './piloteDesCompagnies';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -59,14 +60,14 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
     const h = porteurParId(get(), echeance.porteur);
     const suivante: EcheanceDHorloge | undefined = echeances[i + 1];
     const derniere = suivante?.porteur !== echeance.porteur || suivante.minute !== echeance.minute;
-    if (!h || h.dead) {
+    if (!h || h.dead || attendSonDestin(get(), h)) {
       if (derniere) retenues = [];
       continue;
     }
     const avant = comptePorteursDeSuite(get());
     get().ecrireAuJournal(purgerLHorlogeAuRound(get, set, h, echeance.minute - 1));
     const purgeSuspendue = comptePorteursDeSuite(get()) > avant;
-    if (!purgeSuspendue && !h.dead) {
+    if (!purgeSuspendue && !h.dead && !attendSonDestin(get(), h)) {
       const lignes = [...jouerLEcheance(get, set, h, echeance, retenues), ...(derniere ? jouerLesExpositions(get, set, retenues) : []), ...drainPendingLog(get, set).map((e) => e.entree)];
       get().ecrireAuJournal(lignes);
       dissipationsEnAttente(get).push(...lignes.map((entree) => ({ entree, actorId: h.id })));

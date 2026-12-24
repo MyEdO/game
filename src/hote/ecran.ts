@@ -97,6 +97,7 @@ import {
   lieuDeLActivite,
   banqueDInterlude,
   type LieuDInterlude,
+  porteurOuQuIlSoit,
   porteurParId,
   locationLabel,
   refLabel,
@@ -1708,11 +1709,11 @@ function victoire(etat: Jeu): Element[] {
  *  le coup ou le sort avant les Dégâts), et ses Points de Destin. */
 function destinEnJeu(etat: Jeu, cle: string): Element[] {
   const p = etat.pendingFateSave;
-  const heros = p && porteurParId(etat, p.heroId);
+  const heros = p && porteurOuQuIlSoit(etat, p.heroId);
   if (!heros) return [];
   const [enjeu, refus] = p.source === 'avantLesDegats'
     ? [t(`ecran.destin.avantLesDegats.${p.suite.mode}`), t(`ecran.destin.refus.avantLesDegats.${p.suite.mode}`)]
-    : [t(`ecran.destin.${p.source}`), t('ecran.destin.refus')];
+    : [t(`ecran.destin.cause.${p.cause.genre}`), t('ecran.destin.refus')];
   return [ligne(`${cle}/enjeu`, enjeu, 'alerte', refus), puce(`${cle}/points`, t('ecran.destin'), String(heros.fate ?? 0))];
 }
 

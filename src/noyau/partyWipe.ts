@@ -16,6 +16,7 @@
 import { isOutOfAction } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { detenusDuGroupe, employeurDuGroupe, herosDeLaReserve } from './compagnies';
+import { attendSonDestin } from './combat/hitModifiers';
 import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
 import { emporterLesSortants } from './partyFlow';
@@ -24,13 +25,18 @@ import type { PendingCascade } from './pendings';
 /** Le groupe est-il anéanti HORS COMBAT ? Si oui, présente la défaite (drapeau `partyWiped`) et purge
  *  les flux suspendus (voyage, repos, cascades, Tests d'équipage) — jamais un écran de défaite SOUS une
  *  modale de campement/voyage. Renvoie true si la défaite est (déjà) posée ; sinon les damnés et les retraités quittent le groupe
- *  (`laisserPartirLesSortants`). No-op en combat et pendant une série d'attaques subies. */
+ *  (`laisserPartirLesSortants`). No-op en combat et pendant une série d'attaques subies ; la défaite attend le Destin en
+ *  suspens d'un héros du groupe (`attendSonDestin`, `mortEnSuspens.defaite`, LDB 17 l.29), patron `checkBattleOver`. */
 export function checkPartyWiped(get: Get, set: Set): boolean {
   // En combat, `checkBattleOver` gère la défaite ; pendant une série d'attaques subies, sa fermeture (`fermerLaSerieSubie`).
   if (rencontreEngagee(get())) return false;
   if (get().partyWiped) return true;
   if (!groupeNonViable(get)) { // au moins un héros ENCORE EN ACTION (même prédicat que la fin de bataille)
     laisserPartirLesSortants(get, set);
+    return false;
+  }
+  if (get().party.some((h) => attendSonDestin(get(), h))) {
+    for (const h of get().party) if (h.mortEnSuspens) h.mortEnSuspens.defaite = true;
     return false;
   }
   set({

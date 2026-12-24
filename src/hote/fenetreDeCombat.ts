@@ -234,7 +234,9 @@ function destin(etat: Partie, corps: readonly Element[], choix: Choix): { corps:
   const points = places(corps).get('destin/points');
   const issues: Record<string, { nom?: string; suite: string }> = {
     eviter: { nom: t('ecran.destin.eviter'), suite: t('ecran.destin.issue.eviter') },
-    survivre: { nom: t('ecran.destin.survivre'), suite: t('ecran.destin.issue.survivre') },
+    survivre: etat.battle
+      ? { nom: t('ecran.destin.survivre'), suite: t('ecran.destin.issue.survivre') }
+      : { nom: t('ecran.destin.survivre.horsCombat'), suite: t('ecran.destin.issue.survivre.horsCombat') },
     accepter: { suite: enjeu?.type === 'ligne' ? enjeu.detail ?? '' : '' },
   };
   const valeurs = choix.valeurs.map((b): Bouton => {
