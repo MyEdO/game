@@ -42,7 +42,7 @@ import { aCourtDeVivres, vivresAssuresParmi } from '../engine/provisions';
 import { attitudeEnvers, cranEntre, lieuDeLaFaction, memeTenant, noeudDe, noeudsDuLieu, tenantDe } from '../engine/factions';
 import { attitudeSchema, type Attitude } from '../data/schemas/grammaire/faction';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
-import { activitesDEtape, activityById, travelActivitySpec } from '../engine/activities';
+import { activitesDEtape, activityById, travelActivitySpec, type ActivityDef } from '../engine/activities';
 import { maxBy } from '../engine/pick';
 import {
   ciblesDuGrief,
@@ -168,7 +168,7 @@ import {
 import { previsionsDeTrajet, ravitaille, type TronconPaye } from './previsionsDeTrajet';
 import { partagerLesSacs } from './partageDesSacs';
 import { besoinsDuConvoi, cargaisonDe, livraisonDe, placeDansLesSacs } from './convoi';
-import { creerLaCompagnie, objectifsEnCours, poserLOffrande, sorteDe, type OptionsDeCreationDeCompagnie } from './partyFlow';
+import { creerLaCompagnie, laisserPartirLeHeros, objectifsEnCours, poserLOffrande, sorteDe, type OptionsDeCreationDeCompagnie } from './partyFlow';
 import { engagerLEffectifDeDepart, recompenserLaCompagnie } from './piloteDesCompagnies';
 import { delitsDe, impunite, lieuxAPatrouiller, jugerLeTour } from './justiceDuTour';
 import { appliquerLesOpsDuTour, jouerLesOpsDuTour } from './opsDuTour';
@@ -721,13 +721,21 @@ function contratsRetenus(s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu, c: Compag
     (n.kind === 'effet' && n.effet.type === 'setObjective' && (montantAuSoldeDeLObjectif(s, n.effet, porteur) ?? 0) - (offre.prix ? toBrass(prixHorsChoix(s, offre.prix, porteur).montant) : 0) >= min ? 'stop' : undefined)));
 }
 
+/** Un contrat que la compagnie `c` retient au lieu `lieu` (`contratsRetenus`) l'y attend-il : tous comptent, sauf l'exclusif qu'une
+ *  autre, ordonnée avant elle ce tour-ci au même motif `servir`, y prend la première (`prendreUneOffre`). PUR. MyEdO/game#7625 */
+function contratAPrendre(s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu, c: Compagnie): boolean {
+  const devant = s.compagnies.filter((d) => d.id !== c.id && s.tourDeCampagne?.ordres[d.id] && d.pilotage?.motif?.but === 'servir' && d.pilotage.motif.cible.lieu === lieu);
+  const pris = devant.flatMap((d) => contratsRetenus(s, lieu, d).slice(0, 1));
+  return contratsRetenus(s, lieu, c).some(({ etablissement, offre }) => !offre.exclusif || !pris.some((p) => p.etablissement.id === etablissement.id && p.offre.id === offre.id));
+}
+
 /** Les lieux candidats de chaque but de la compagnie `c` parmi les lieux `lieux`, sous les forces hostiles `forces`
  *  (`forcesHostiles`) et les lieux `tenus` que visent ses objectifs en cours au but `defendre` : `conquerir`, ceux
  *  qu'elle peut prendre (`aPrendre`) ; `defendre`, ceux qu'elle tient pour un objectif, et ceux qui portent une de ses
  *  places (`aSaPlaceAuLieu`) où se trouve, ou vers lesquels marche, une compagnie hostile, et, en dernier `recours`,
  *  toutes ses places ; `chasser`, ceux où se trouve, ou vers lesquels marche, une
  *  compagnie hostile, ceux d'un recherché qu'elle chasse (`lieuxDesChasses`), et, pour une faction de justice, ceux d'un délit récent (`lieuxAPatrouiller`) ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`) ; `commercer`, ceux dont un
- *  étal prend de ses prises (`acheteurDesPrises`) ; `servir`, ceux où un contrat qu'elle retient lui est ouvert (`lieuxDesContrats`, `contratsRetenus`), ou une
+ *  étal prend de ses prises (`acheteurDesPrises`) ; `servir`, ceux où un contrat l'attend (`lieuxDesContrats`, `contratAPrendre`), ou une
  *  offre qui donne un objet qu'elle cherche (`objetsCherches`, `offresDesObjets`) ;
  *  `sevir`, pour une faction à délits (`factions.delits`), ceux où le Guet se compte (`MapPlace.presenceDuGuet`) ; `detrousser`, son lieu, quand elle y a une route à guetter (`routeAGuetter`) ;
  *  `replier`, son foyer, le lieu de la levée d'une réponse (`Compagnie.pilotage.grief`), les lieux de
@@ -751,7 +759,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
   servir: (s, c, lieux) => {
     const aContrats = lieuxDesContrats(s);
     const cherches = objetsCherches(s, c.id);
-    return lieux.filter((l) => (aContrats.includes(l) && contratsRetenus(s, l, c).length > 0)
+    return lieux.filter((l) => (aContrats.includes(l) && contratAPrendre(s, l, c))
       || (cherches.some((o) => lieuxDeLObjet(s, o).includes(l)) && offresDesObjets(s, l, c.id, cherches).length > 0));
   },
   sevir: (s, c, lieux) => (delitsDe(s, c) ? lieux.filter((l) => placeById(s.worldMap!, l)?.presenceDuGuet !== undefined) : []),
@@ -946,11 +954,17 @@ function postesAPourvoir(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, depuis
     ...(aFouiller ? activitesDuSite(s, aFouiller) : []),
   ].map((def) => [def.id, def] as const));
   const debout = membresDebout(s, id);
-  return [...duConvoi, ...ordres.postes.filter(({ poste, valeur = 0 }) => {
-    const def = demandees.get(poste);
-    return def !== undefined && !debout.some((h) => { const spec = travelActivitySpec(h, def, {}, cat); return spec !== null && !spec.refus && spec.value >= valeur; });
+  return [...duConvoi, ...ordres.postes.filter((voulu) => {
+    const def = demandees.get(voulu.poste);
+    return def !== undefined && !debout.some((h) => tientLePoste(h, def, voulu, cat));
   })];
 }
+
+/** Le héros `h` tient-il à l'Activité `def` le poste de profil `voulu`, à la valeur voulue ? PUR. MyEdO/game#5602 */
+const tientLePoste = (h: Combatant, def: ActivityDef, { valeur = 0 }: PosteDuProfil, cat: Catalogue): boolean => {
+  const spec = travelActivitySpec(h, def, {}, cat);
+  return spec !== null && !spec.refus && spec.value >= valeur;
+};
 
 /** La compagnie `id` qui part vers le motif `motif` cherche à son lieu `depuis` (`lieuDeRecrutement`) qui tiendrait les postes qui lui manquent
  *  (`postesAPourvoir`) : elle engage à gages le meilleur candidat à la valeur voulue, sa réserve (`ordres.reserve`) gardée
@@ -1507,7 +1521,31 @@ function donnerLesOrdresDeLIA(get: Get, set: Set): void {
   }
 }
 
-/** La compagnie `id` donne son ordre (`donnerLesOrdresDeLIA`), tenir tant qu'elle attend qui tiendrait un poste de sa route
+/** À un lieu où elle recrute (`lieuDeRecrutement`), la compagnie `id` plus nombreuse que l'effectif de son profil, sans compter qui lui est détaché, se sépare de ses
+ *  gens à gages (`Combatant.gages`), du dernier engagé au premier (`laisserPartirLeHeros`) : ceux dont le départ n'emporte rien de
+ *  sa cargaison (`cargaisonDe`), n'ajoute aucun besoin à son convoi (`besoinsDuConvoi`) et ne la prive d'aucun poste de son profil
+ *  (`ordres.postes`), hors de qui porte une prise à grief. Valeur maison du tour. LDB 75 l.5 ; MyEdO/game#7625 */
+function seSeparerDesBras(get: Get, set: Set, id: IdDeCompagnie, lieu: IdDeLieu): void {
+  const { pilotage } = compagnieParId(get(), id)!;
+  const { effectif, ordres } = garanti(get().profilsDeCompagnie[pilotage!.profil], id, 'profil de la compagnie');
+  if (lieuDeRecrutement(get(), lieu) === undefined) return;
+  const siens = () => effectifDeLaCompagnie(get(), id).filter((h) => !h.dead && h.gages?.detacheDe === undefined);
+  const charge = (s: Jeu & CatalogueDeLaPartie) => cargaisonDe(s, id)?.enc ?? 0;
+  const manquants = (s: Jeu & CatalogueDeLaPartie) => besoinsDuConvoi(s, id).reduce((n, { requis, qui }) => n + Math.max(0, requis - qui.length), 0);
+  const tenus = (s: Jeu & CatalogueDeLaPartie) => (ordres?.postes ?? []).filter((voulu) => {
+    const def = garanti(entreeDe('activities', voulu.poste, s.catalogue), voulu.poste, 'Activité du poste');
+    return membresDebout(s, id).some((h) => tientLePoste(h, def, voulu, s.catalogue));
+  }).length;
+  for (const { id: heros, gages, items } of siens().reverse()) {
+    if (siens().length <= effectif) return;
+    if (!gages || items?.some((i) => i.grief)) continue;
+    const s = get();
+    const sansLui = { ...s, compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, reserve: c.reserve.filter((m) => m.heros.id !== heros) })) };
+    if (charge(sansLui) === charge(s) && manquants(sansLui) <= manquants(s) && tenus(sansLui) === tenus(s)) laisserPartirLeHeros(get, set, heros);
+  }
+}
+
+/** La compagnie `id` donne son ordre (`donnerLesOrdresDeLIA`), ses bras en trop congédiés (`seSeparerDesBras`), tenir tant qu'elle attend qui tiendrait un poste de sa route
  *  (`recruterPourLaRoute`) ; vrai quand il l'a menée ailleurs dans sa ville : elle en
  *  attend un autre. `quittes` : les lieux qu'elle y a quittés, où elle ne retourne pas ce tour-ci. */
 function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeLieu[]): boolean {
@@ -1518,6 +1556,7 @@ function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeL
   const prevu = voulu.verbe === 'deplacer' && quittes.includes(voulu.vers.lieu) ? TENIR : voulu;
   if (refusDOrdonner(s, id, prevu) !== null) return false;
   const { lieu } = garanti(compagnie.position, id, 'lieu de la compagnie ordonnée');
+  seSeparerDesBras(get, set, id, lieu);
   const attend = prevu.verbe === 'deplacer' && motif !== undefined && motif.but !== 'replier' && recruterPourLaRoute(get, set, id, lieu, motif);
   const ordre = attend ? TENIR : prevu;
   if (get() !== s && refusDOrdonner(get(), id, ordre) !== null) return false;

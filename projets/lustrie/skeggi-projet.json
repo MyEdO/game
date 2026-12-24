@@ -75,6 +75,24 @@
       }
      ]
     }
+   },
+   {
+    "id": "commande-du-cast-away",
+    "label": "La commande du Cast Away",
+    "maison": "Une commande de vingt charges par mois : valeur d’adaptation MyEdO/game#7625",
+    "forme": {
+     "kind": "enum",
+     "valeurs": [
+      {
+       "id": "attendue",
+       "label": "Attendue"
+      },
+      {
+       "id": "confiee",
+       "label": "Confiée"
+      }
+     ]
+    }
    }
   ],
   "ambitions": [
@@ -39489,6 +39507,29 @@
           {
            "kind": "effet",
            "effet": {
+            "type": "poserEtat",
+            "etat": "commande-du-cast-away",
+            "valeur": "confiee"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 32,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "poserEtat",
+              "etat": "commande-du-cast-away",
+              "valeur": "attendue"
+             }
+            }
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
             "type": "setObjective",
             "id": "ravitaillement-du-cast-away",
             "titre": "Ravitailler le Cast Away",
@@ -39554,10 +39595,15 @@
          ]
         },
         "when": {
-         "kind": "always"
+         "kind": "not",
+         "of": {
+          "kind": "etat",
+          "etat": "commande-du-cast-away",
+          "value": "confiee"
+         }
         },
         "refus": {
-         "texte": "Le Cast Away n’attend rien."
+         "texte": "La commande du mois est déjà confiée : le Cast Away n’attend rien d’autre."
         },
         "exclusif": true
        }

@@ -1565,11 +1565,13 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
   });
 
   it('au travail, le membre à gages ne prend que ses gages, que lui paie le membre riche, jamais des Revenus (LDB 75 l.5 ; LDB 08 l.105-112 ; MyEdO/game#7129)', () => {
-    const o = lancerSur(carteDuTravail(false), sansCible(JEU_D_UN_JOUR));
+    const { ordres: _ordres, ...aDeux } = RECRUTEURS;
+    const jeuADeux: JeuOuvert = { ...JEU_D_UN_JOUR, profilsDeCompagnie: { ...JEU_D_UN_JOUR.profilsDeCompagnie, conquerants: aDeux } };
+    const o = lancerSur(carteDuTravail(false), jeuADeux);
     const c = poserSous(o, 'Guilde', ['ga', 'gb'], X, GUILDE, 'conquerants');
     const S = semaineCourante(o.partie.etat());
     const J = joursParSemaine(o.partie.etat().catalogue);
-    const r = rouvertAvec(o, (h) => (h.id === 'ga' ? aSous(100_000)(h) : { ...aSous(0)(h), gages: { payeeJusqua: S } }), sansCible(JEU_D_UN_JOUR));
+    const r = rouvertAvec(o, (h) => (h.id === 'ga' ? aSous(100_000)(h) : { ...aSous(0)(h), gages: { payeeJusqua: S } }), jeuADeux);
     try {
       const avant = r.partie.etat().journal.length;
       for (let i = 0; i < 2 * J; i++) {
