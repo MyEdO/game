@@ -21,7 +21,10 @@ import type {
   LigneDeModificateur,
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
-import type { ActiviteDuTest, Condition, EffectOp } from '../engine/flowCore';
+import type {
+  ActiviteDuTest,
+  Condition,
+} from '../engine/flowCore';
 import type { SaisonDeMeteo, Weather } from '../engine/travelStages';
 import type {
   EntreeDuJournal,
@@ -44,7 +47,7 @@ import type { Teleportation } from './monde/zones';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense, SortDeLIllusion } from '../engine/ops';
 import type { IssuesSelonLaTaille } from '../engine/size';
-import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste, JetDeTest } from '../engine/tests';
+import type { TestResult, EchecSansJet, JetPose, CibleMesuree, DR, Verdict, CeQueTeste, JetTente, JetDeTest } from '../engine/tests';
 import type {
   AttackComposition,
   AttackResult,
@@ -71,7 +74,7 @@ import type { AllocationDeSurincantation } from '../engine/overcast';
 import type { CastingNumberMod } from '../engine/castingNumber';
 import type { LectureDeSort } from '../engine/lecture';
 import type { HealMode, TestDeSoin } from '../engine/healing';
-import type { TypeAcquis } from '../engine/psychology';
+import type { CiblesAcquises, TypeAcquis } from '../engine/psychology';
 import type { CiblePsy } from '../engine/psych/ciblage';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
@@ -100,11 +103,6 @@ import type {
   IdDePlaieDeLOperation,
   IdDeVoie,
 } from './designations';
-/** Résultat du jet d'UN contributeur à un Test d'équipage par rôle (MDG 14). Défini ICI (neutre,
- *  avec les autres types de pending) pour que ce module ne dépende de RIEN du domaine naval —
- *  `shipManeuver.ts` le RÉ-IMPORTE (quarantaine d'import #328). */
-export type CrewRoleRoll = (Pick<JetPose, 'roll' | 'sl'> & CibleMesuree & { sansJet?: undefined }) | EchecSansJet;
-
 /** Une ligne de butin d'équipement ATTRIBUABLE par portrait — partagée entre l'écran de victoire et la fenêtre de loot
  *  (fouille/Test/dialogue). `magic` = qualités cachées ou ajoutées, révélables par Évaluation. Elle se désigne par son
  *  `uid`, posé à sa création, et se livre par `livrerLeButin` : un objet NEUF (`effect`, l'Effet `giveTrapping`
@@ -303,7 +301,7 @@ export interface PendingTest extends CibleMesuree, Pick<PendingBase, 'decidee'> 
   /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.149-159), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
   capriciousRoll?: number;
-  /** Delta de DR de la table Capricieux (`tirerLeCapricieux`, MSRC 15 l.149-159) : appliqué au DR du Test
+  /** Delta de DR de la table Capricieux (`drDuCapricieux`, MSRC 15 l.149-159) : appliqué au DR du Test
    *  RÉSOLU (`FLOWS.test.resolve`), jamais à `skillValue`/`target`. */
   capriciousDR?: number;
   /** Outil utilisé (uid résolu sur l'acteur) : ses qualités d'artisanat entrent au DR du Test (`modsDR`) et sa casse
@@ -548,7 +546,7 @@ export interface ShipManeuverParticipant extends RollParticipant {
    *  `crewRoleValue`/`testValue`. Absent pour les Tests d'équipage sans sens narratif dédié
    *  (manœuvre, bordée…). */
   sense?: PairedSense;
-  result: CrewRoleRoll | null;
+  result: JetTente | null;
   /** Refus NOMMÉ du contributeur qui ne peut pas tenter son rôle (`crewRoleValue().refus`, LDB 09 l.30) :
    *  `result` naît `ECHEC_SANS_JET`, la rangée est un témoin sans dé. */
   refus?: RefusNonTentable;
@@ -2025,6 +2023,7 @@ export interface CascadeStepMeta {
     | ChargeDeChoc
     | import('./recolte').Chasse
     | ChuteVolontaire
+    | CiblesAcquises
     | import('../engine/types').TransmetteurDeMaladie | import('./verdictsDInterlude').CibleDeDressage
     | Cloture[]
     | ColonnesDeMutation
@@ -2035,7 +2034,7 @@ export interface CascadeStepMeta {
     | readonly DeclarationDeContreSort[]
     | DesarmementEnSuspens
     | DispersionDifferee
-    | [EffectOp]
+    | [import('./combatEffects').EffetATirer]
     | EffectSource
     | import('./recolte').EtatDeRecolte
     | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
@@ -2082,6 +2081,8 @@ export interface CascadeStepMeta {
     | (SoupconDObjet & { parmi: string[] })
     | string
     | string[]
+    | readonly (readonly string[])[]
+    | import('./combatEffects').TestSocialEnAttente
     | [import('../engine/flowCore').TriggeredEffect]
     | import('../engine/croissances').OrigineDAmenagement
     | undefined;
@@ -2279,9 +2280,8 @@ export interface CascadeStepMeta {
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */
   mondeCompagnie?: IdDeCompagnie;
-  /** La feuille de scène dont l'étape `effetDe` tire le membre du bord, la table ou la durée (`combatEffects.jouerLaFeuille`).
-   *  MDG 15 l.145, l.164 */
-  effetATirer?: [EffectOp];
+  /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`combatEffects.ouvrirLeDeDeLEffet`). MDG 15 l.145, l.164 ; LDB 25 l.24 */
+  effetATirer?: [import('./combatEffects').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];
@@ -2350,6 +2350,13 @@ export interface CascadeStepMeta {
   /** Trait psy qu'acquiert le porteur d'une étape `cibleAcquise` (ADE II 09 l.9, l.15), envers la Cible choisie
    *  (`noyau/cibleAcquise.ts`). */
   psychAcquis?: TypeAcquis;
+  /** Les Cibles de l'Animosité qu'un Calme raté fait acquérir (étape `calmeDAnimosite`). ADE II 09 l.15 */
+  ciblesAcquises?: CiblesAcquises;
+  /** Le total jusqu'où le dé d'une étape `agonie` tue. LDB 16 l.105 ; CRB 042 l.55 */
+  seuilDAgonie?: number;
+  /** Le Test social qu'attend le dé `cle` d'une étape `deDuTestSocial`, ses testeurs et ses dés déjà tombés
+   *  (`combatEffects.ouvrirLeTestDuFlow`). LDB 08 l.38-46 ; MSRC 15 l.149-159 */
+  testSocial?: import('./combatEffects').TestSocialEnAttente;
   /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
    *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */
   semaineARegler?: number;
@@ -2963,9 +2970,12 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
   /** La fin du Round `round` attend les dés ou les Tests qu'un crochet a ouverts, et reprend après lui (`apres`), les
    *  lignes des héros déjà dites gardées pour la révélation. CRB 042 l.53-55 */
   repriseDuRound?: { round: number; lignes: EntreeDuJournal[]; apres?: string };
-  /** Phase d'Initiative du cœur 5e : à sa clôture, l'ordre se calcule et l'ouverture du combat reprend, la Surprise
-   *  `surprise` comprise (`combatSlice.reprendreLOuverture`). CRB 033 l.29 */
+  /** Phase d'Initiative d'une ouverture de combat : à sa clôture, l'ordre se calcule et l'ouverture reprend, la Surprise
+   *  `surprise` comprise (`combatSlice.reprendreLOuverture`). LDB 13 l.31 ; CRB 033 l.29 */
   ouvertureDuCombat?: { surprise?: 'groupe' | 'ennemis' };
+  /** Relance de l'Initiative au Round `round` : à sa clôture, l'ordre se calcule, ou suit son départage s'il est déjà posé
+   *  (`ordonnee`), et le Round reprend (`combatFlow.reprendreLaRelance`). LDB 13 l.43 */
+  relanceDInitiative?: { round: number; ordonnee?: true };
   /** Cascade de PEUR de FIN de Round (combat) : à sa fermeture, le store ré-appelle `resolveRoundBoundary`
    *  pour enchaîner sur la pause de début de Round (la Peur est marquée testée ce Round). */
   roundBoundary?: boolean;

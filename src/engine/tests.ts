@@ -17,7 +17,6 @@ import type { Coeur } from './modeleDeProgression';
 import type { SeuilsDesPaliers } from './politiqueDuCoeur';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { ModLine } from './combat';
 import type { ActiviteDuTest } from './flowCore';
 import type { TestDesigne } from './skills';
 import type { ContexteDeTest } from './types';
@@ -166,6 +165,9 @@ export interface EchecSansJet {
   readonly target?: undefined;
 }
 export const ECHEC_SANS_JET: EchecSansJet = Object.freeze({ sansJet: true, success: false, sl: 0 } as EchecSansJet);
+
+/** Le résultat d'un Test tenté : le dé et sa cible, ou l'issue sans dé d'un acteur qui ne peut pas le tenter. */
+export type JetTente = (Pick<JetPose, 'roll' | 'sl'> & CibleMesuree & { sansJet?: undefined }) | EchecSansJet;
 
 /** L'issue que porte un jet en attente avant que son dé ne tombe (`roll: null`) : aucune réussite, aucun DR. */
 export const ISSUE_AVANT_LE_JET: Pick<TestResult, 'sl' | 'success'> = Object.freeze({ sl: enDR(0), success: enVerdict(false) });
@@ -702,16 +704,6 @@ export function jeterLeCombine(
 
 /** L'issue `a` d'un Test combiné, qui porte sa seconde lecture `b` du même dé. LDB 12 l.206 */
 export const combinerLesTests = (a: TestResult, b: TestResult): TestResult => ({ ...a, secondeLecture: jetPose(b) });
-
-/** Détail d'AFFICHAGE d'un Test (base + mod = cible · d100 · DR) à sa Difficulté `difficulty` — la forme des lignes de
- *  jet (RollLine / NightEntry.d). UNE construction partagée, au lieu d'objets recopiés par site.
- *  `mods` : le détail ÉTIQUETÉ (Soutien, allure forcée…) rendu en chips par `RollLine` — un site qui
- *  connaît l'origine de son écart la NOMME, il ne laisse pas un « −30 » anonyme. */
-export function testDetail(label: string, base: number, t: TestResult, difficulty: Difficulty, mods?: ModLine[]): {
-  label: string; base: number; modifier: number; target: number; roll: number; success: Verdict; sl: DR; difficulty: Difficulty; mods?: ModLine[];
-} {
-  return { label, base, modifier: t.target - base, target: t.target, roll: t.roll, success: t.success, sl: t.sl, difficulty, ...(mods?.length ? { mods } : {}) };
-}
 
 /** Vainqueur d'un Test opposé (LDB 12 l.160 ; CRB 024 l.81-83) : `egalite` = statu quo, aucun vainqueur. */
 export type VainqueurOppose = 'attaquant' | 'defenseur' | 'egalite';

@@ -738,11 +738,6 @@ type Jet = Extract<EntreeDuJournal, { sorte: 'jet' }>;
 type GabaritDuContexte<C extends ContexteDuJet> = (c: C, e: Jet) => GabaritDuJet;
 
 const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<ContexteDuJet & { id: Id }> } = {
-  marcheForcee: (_c, e) => ({
-    label: t('trv.forcedMarchLabel', { skill: nomDuSujet(e.camp.sujet) }),
-    issue: t(e.reussi ? 'trv.issueHold' : 'trv.issueFail'),
-    nomme: true, dr: true,
-  }),
   naufrage: (_c, e) => ({
     label: 'teste' in e.camp.sujet ? swimTestLabel(e.camp.sujet.difficulte) : e.camp.sujet.libelle,
     // LDB 18 l.344
@@ -753,17 +748,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     label: stepPrecision(nomDuSujet(e.camp.sujet), t('casc.dansLeDos')),
     issue: t(e.reussi ? 'casc.autoRowHit' : 'casc.autoRowMiss'),
     nomme: true, dr: true,
-  }),
-  ambitionAneantie: (_c, e) => ({
-    label: t('eff.ambitionLabel', { skill: nomDuSujet(e.camp.sujet) }),
-    issue: t(e.reussi ? 'eff.ambitionTenue' : 'eff.ambitionTrauma'),
-    nomme: true, dr: true,
-  }),
-  beteExtenuee: (c, e) => ({
-    label: t('tf.beteLabel', { skill: nomDuSujet(e.camp.sujet) }),
-    issue: e.reussi ? t('tf.beteTientBon')
-      : [t('tf.beteExtenuee', { n: c.etats > 1 ? ` ×${c.etats}` : '' }), ...(c.blessures ? [t('tf.beteBlessee', { n: c.blessures, s: pluriel(c.blessures) })] : [])].join(', '),
-    nomme: false, dr: true,
   }),
   calfatage: (_c, e) => ({
     label: t('fleuve.calfatageLabel', { skill: nomDuSujet(e.camp.sujet), diff: difficulteDuSujet(e.camp.sujet) }),
@@ -804,21 +788,6 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     label: libelleDuSujet(e.camp.sujet),
     issue: t(e.reussi ? 'turn.issueAgirLibre' : 'turn.issueAgirEntrave'),
     nomme: true, dr: true,
-  }),
-  secondeVue: (_c, e) => ({
-    label: t('cs.secondeVueLabel', { test: libelleDuSujet(e.camp.sujet) }),
-    issue: t(e.reussi ? 'cs.ventsPercus' : 'casc.autoRowMiss'),
-    nomme: true, dr: true,
-  }),
-  petitePriere: (_c, e) => ({
-    label: nomDuSujet(e.camp.sujet),
-    issue: t(e.reussi ? 'eff.priereEntendue' : 'eff.priereSansReponse'),
-    nomme: true, dr: false,
-  }),
-  hemorragie: (c, e) => ({
-    label: nomDuSujet(e.camp.sujet),
-    issue: t(e.reussi ? (c.suspendue ? 'cond.issueSuspendue' : 'cond.issueLEmporte') : 'cond.issueSurvit'),
-    nomme: true, dr: false,
   }),
 };
 

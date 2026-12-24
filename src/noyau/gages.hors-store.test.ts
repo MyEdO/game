@@ -35,14 +35,14 @@ import type { EntreesDuBanc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
 import type { IdDeCompagnie } from './designations';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, jouerLInitiative } from './cascade.testkit';
 import { faitsDesGagesPayes } from './bourseFlow';
 import { laisserLesSedentaires } from './gages';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import { lesDesA } from './battleRng.testkit';
+import { lesDesA, imposerLesD100 } from './battleRng.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { texteAuJournal } from '../hote/journal';
@@ -399,6 +399,7 @@ function rencontre(dangereuse: boolean, avant: (banc: Banc) => void = () => {}) 
   avecMercenaire(banc, ['b1']);
   avant(banc);
   banc.getState().lancerLeCombat('enc-mutants');
+  jouerLInitiative(banc.getState);
   return banc;
 }
 
@@ -643,6 +644,7 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
     lesDesA(1, d100, () => avecMercenaire(banc, ['b1']));
     if (!employeur) banc.setState((s) => ({ party: s.party.filter((h) => h.id !== 'b1') }));
     banc.getState().lancerLeCombat('enc-mutants');
+    jouerLInitiative(banc.getState);
     return banc;
   };
 
@@ -661,6 +663,7 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
     banc.getState().lancerLaScene(testScene());
     lesDesA(1, 73, () => { avecMercenaire(banc, ['b1']); banc.getState().recruterLeHeros(engage('n'), undefined, { aGages: true }); });
     banc.getState().lancerLeCombat('enc-mutants');
+    jouerLInitiative(banc.getState);
     const ordres = etapesDe(banc).filter((e) => e.kind === 'ordreALEngage');
     expect(ordres.map((e) => e.meta?.choiceTargetId)).toEqual(['m', 'n']);
     expect(new Set(ordres.map((e) => e.id)).size).toBe(2);
@@ -671,7 +674,11 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
       const { banc, pillards } = bandeDeLIA(d100);
       banc.getState().recruterLeHeros(engage('b1'));
       banc.getState().lancerLaScene(clairiere());
-      lesDesA(10, 100, () => banc.getState().lancerLeCombat('duel', undefined, { camps: { adverses: [{ compagnie: pillards, membres }] } }));
+      // Les trois premiers d100 départagent l'Initiative, les suivants tombent à 100.
+      imposerLesD100(10, 50, 90, ...Array<number>(40).fill(100));
+      banc.getState().lancerLeCombat('duel', undefined, { camps: { adverses: [{ compagnie: pillards, membres }] } });
+      jouerLInitiative(banc.getState);
+      vi.restoreAllMocks();
       return banc;
     };
     expect([malus(adverse(96, ['chef', 'm'])), malus(adverse(96, ['m']))]).toEqual([[], BACLE]);

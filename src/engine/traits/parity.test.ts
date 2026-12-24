@@ -56,7 +56,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['salive-anticoagulante', 'Hémorragique sur Morsure — `effects` AUTHORÉ (condition hemorragique, fireTriggers onHit)'],
   ['hallucinogene', 'aura 2 m au début du Round → Test de FM → Sonné — `effects` AUTHORÉ (déclencheur onRoundStart near, fireTriggers)'],
   ['forme-de-guerriere-naiade', 'socle Peur 2 + Armure 2 à onCombatStart (grantTrait, `effects`) ; les 4 aspects tournants restent en desc (choix par Round = hook IA à câbler)'],
-  ['capricieux', 'DR d’un Test de Sociabilité ENVERS la créature ±d10 (MSRC 15 l.151) MÉCANISÉ : modulateur `vsCapricieux` du Test social → `tirerLeCapricieux` (delta de DR de la table `capricieux.json`, tirée UNE fois dans `openSkillTest`, appliqué au DR du Test résolu par `FLOWS.test`) ; authoré sur le Test d’un dialogue mené avec la créature, comme vsGroups (Animosité) / vsStatus (Statut) le sont (le contexte social de l’interlocuteur est authoré, pas auto-injecté depuis l’entité)'],
+  ['capricieux', 'DR d’un Test de Sociabilité ENVERS la créature ±d10 (MSRC 15 l.151) MÉCANISÉ : modulateur `vsCapricieux` du Test social → `drDuCapricieux` (delta de DR de la table `capricieux.json`, son d10 tiré UNE fois par Test, appliqué au DR du Test résolu par `FLOWS.test`) ; authoré sur le Test d’un dialogue mené avec la créature, comme vsGroups (Animosité) / vsStatus (Statut) le sont (le contexte social de l’interlocuteur est authoré, pas auto-injecté depuis l’entité)'],
   // Psychologie — engine/psychology.ts (parsePsychTraits)
   ['peur', 'causesPeur (parsePsychTraits)'],
   ['terreur', 'causesTerreur (parsePsychTraits)'],

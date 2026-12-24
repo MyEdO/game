@@ -885,7 +885,8 @@ import { echelleDe, echelleDuFait, sceneMetresPerTile, type Echelle } from '../g
 import { STEP_MAX_M } from './monde/relief';
 import { bornesDeLaScene, pointDeChute } from './monde/espaceDeLaScene';
 import { placeCombatant, placerLeCouple, positionPosee, spawnEnemy, terrainSousLeCorps } from './monde/spawn';
-import { rollInitiative, combatOrder } from './combatSetup';
+import { combatOrder } from './combatSetup';
+import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './combat/initiativeDeCombat';
  // relance d'Initiative par Round (LDB 13 l.43)
 import {
   testDuCavalier,
@@ -1162,7 +1163,7 @@ import {
   type SignalDeSuite,
 } from './combatEffects';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
-import { collectHeroRoundEndUpkeep, tirerLesVents } from './combat/roundHooks';
+import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
 import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
 import { issueDeLaRecuperation } from './combat/recover';
@@ -1793,16 +1794,6 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
   for (const c of battle.combatants) {
     if (!isOutOfAction(c, get().catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => { const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [ev('etat', entree, c.id)]); }, triggerCtx: { startleCause: 'noise' } });
   }
-}
-
-/** Les Vents Tourbillonnants tirés à l'ouverture du combat (grain `scene`), par le corps du grain `round` (`tirerLesVents`) ;
- *  rien sous l'option éteinte. LDB 46 l.179-190 */
-export function windsOfMagicAtCombatStart(get: Get, set: SetFn): void {
-  const battle = get().battle;
-  if (!battle || (regleActive('vents-tourbillonnants', get().catalogue) ?? 'off') === 'off') return;
-  const jets = tirerLesVents(battle, get().catalogue);
-  journaliser(get, set, [], 'information', { extra: jets.map(({ entree, porteur }) => ev('information', entree, porteur.id)) });
-  for (const { porteur, issue } of jets) journaliser(get, set, jouerLIssueDuTest(get, porteur, { ...issue, set }), 'etat', { actorId: porteur.id });
 }
 
 /**
@@ -12030,19 +12021,8 @@ export function franchirLeTour(get: Get, set: SetFn): void {
       battle = get().battle;
       if (!battle || battle.over) return;
       journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'round', round })], 'round');
-      battle = get().battle!;
-      // Ordre du Round (`ordreDuRoundSuivant`) ; sous `combat-relancer-initiative` (LDB 13 l.43), chaque Initiative se
-      // re-tire par `rollInitiative` (même méthode `combat-methode-initiative` qu'à l'ouverture) et l'ordre recalculé
-      // devient la base canonique de CE Round.
-      const suite = ordreDuRoundSuivant(battle, catalogue);
-      if (suite) battle.order = suite;
-      else {
-        for (const c of battle.combatants) c.initiative = rollInitiative(c, battle.combatants, battleRng(), catalogue);
-        battle.baseOrder = combatOrder(battle.combatants, isMerScene(get().scene), battleRng(), get().catalogue);
-        battle.order = ordreDuRound(battle.baseOrder, battle.combatants, catalogue);
-      }
-      for (const c of battle.combatants) if (c.actLastNextRound) { c.actLastNextRound = false; battle.log = prolonger(get(), battle.log, [evDuGeste('detail', { id: c.id, nom: nomDe(c) }, { verbe: 'agirEnDernier' }, OUPS)]); }
-      jouerLaFinDuRound(get, set, { round, lignes: [] });
+      if (regleActive('combat-relancer-initiative', catalogue)) relancerLInitiative(get, set, round);
+      else entrerDansLeRound(get, set, round);
       return;
     }
     const next = inBattleId(battle, battle.order[turn]);
@@ -12054,6 +12034,38 @@ export function franchirLeTour(get: Get, set: SetFn): void {
   // Tour suivant dans le MÊME Round.
   if (!ouvrirLeTour(get, set, turn)) return;
   maybeRunEnemyTurn(get, set);
+}
+
+/** L'ordre du Round `round` se pose (`ordreDuRound`), qui devait agir en dernier l'a payé, puis la fin du Round d'avant se
+ *  joue. LDB 17 l.22-25 */
+function entrerDansLeRound(get: Get, set: SetFn, round: number): void {
+  const { battle, catalogue } = get();
+  if (!battle || battle.over) return;
+  battle.order = ordreDuRound(battle.baseOrder ?? battle.order, battle.combatants, catalogue);
+  for (const c of battle.combatants) if (c.actLastNextRound) { c.actLastNextRound = false; battle.log = prolonger(get(), battle.log, [evDuGeste('detail', { id: c.id, nom: nomDe(c) }, { verbe: 'agirEnDernier' }, OUPS)]); }
+  jouerLaFinDuRound(get, set, { round, lignes: [] });
+}
+
+/** Relance l'Initiative de ceux qui sont dans l'ordre (`ouvrirLaPhaseDInitiative`) avant le Round `round`. LDB 13 l.43 */
+function relancerLInitiative(get: Get, set: SetFn, round: number): void {
+  const battle = garanti(get().battle, undefined, 'combat qui relance l’Initiative');
+  const relance = { round };
+  const enLice = battle.combatants.filter((c) => (battle.baseOrder ?? battle.order).includes(c.id));
+  if (!ouvrirLaPhaseDInitiative(get, set, enLice, { relanceDInitiative: relance })) reprendreLaRelance(get, set, relance);
+}
+
+/** L'Initiative relancée : le nouvel ordre canonique se pose et se départage (`ouvrirLeDepartage`), puis le Round
+ *  s'ouvre. LDB 13 l.31, l.43 */
+export function reprendreLaRelance(get: Get, set: SetFn, { round, ordonnee }: NonNullable<PendingCascade['relanceDInitiative']>): void {
+  const { battle, scene, catalogue } = get();
+  if (!battle || battle.over) return;
+  if (!ordonnee) {
+    const enLice = new Set(battle.baseOrder ?? battle.order);
+    const order = combatOrder(battle.combatants, isMerScene(scene), catalogue).filter((id) => enLice.has(id));
+    set({ battle: { ...battle, order, baseOrder: order } });
+    if (ouvrirLeDepartage(get, set, { relanceDInitiative: { round, ordonnee: true } })) return;
+  }
+  entrerDansLeRound(get, set, round);
 }
 
 /** Joue les crochets de fin de Round à partir de `apres`, puis la révélation de ses lignes de héros et la frontière. Un
@@ -12115,17 +12127,17 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   }
   // (2bis) LDB 16 l.105 ; AA 07 l.7 ; LDB 17 l.29 ; #1595 c.6240485441
   const doomedBleed = (battle.bleedDoomed ?? [])
-    .map(({ id, ...d }) => ({ ...d, c: inBattleId(battle, id) }))
-    .filter((d): d is { c: Combatant; annonce?: EntreeDuJournal } => !!d.c && !d.c.dead && !d.c.outOfRencontre);
-  const bleedFate = doomedBleed.find((d) => (d.c.fate ?? 0) > 0);
+    .map((id) => inBattleId(battle, id))
+    .filter((c): c is Combatant => !!c && !c.dead && !c.outOfRencontre);
+  const bleedFate = doomedBleed.find((c) => (c.fate ?? 0) > 0);
   if (bleedFate) {
-    ouvrirLaFenetreDuDestin(get, set, { heroId: bleedFate.c.id, source: 'slow', cause: { genre: 'hemorragie' } });
+    ouvrirLaFenetreDuDestin(get, set, { heroId: bleedFate.id, source: 'slow', cause: { genre: 'hemorragie' } });
     return suspendreLaLimiteDuRound(set, 'morts');
   }
-  for (const d of doomedBleed) {
+  for (const c of doomedBleed) {
     const a: Applique = [];
-    constaterDeces(d.c, { genre: 'hemorragie' }, sourceDeLEtat(d.c, COND.hemorragique), a, catalogue);
-    const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [...(d.annonce ? [ev('mort', d.annonce, d.c.id)] : []), ...evLines(a, 'mort', d.c.id)]);
+    constaterDeces(c, { genre: 'hemorragie' }, sourceDeLEtat(c, COND.hemorragique), a, catalogue);
+    const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, evLines(a, 'mort', c.id));
   }
   battle.bleedDoomed = undefined;
   // (3) Avantage : LDB 14 l.219 ; AA 11 l.44 ; CRB 037 l.17 ; CRB 035 l.31. Engagé périmé : LDB 13 l.171.

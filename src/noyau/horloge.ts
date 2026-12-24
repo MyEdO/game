@@ -3,7 +3,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
 import { echeancesDuPas, type EcheanceDHorloge, type ExpositionRetenue, jouerLEcheance, jouerLesExpositions, releverLesCadences } from './clockHooks';
 import { touchActors } from './combatOrParty';
-import { dissipationsEnAttente, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn } from './upkeep';
+import { dissipationsEnAttente, prochaineAubeDuCamp, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn } from './upkeep';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
@@ -21,6 +21,7 @@ import { nightBands } from './nightBands';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
 import * as restFlow from './restFlow';
 import { openSequence } from './rollSeam';
+import type { BuiltCascadeStep } from './stepBrand';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { attendSonDestin } from './combat/hitModifiers';
 import { checkPartyWiped } from './partyWipe';
@@ -88,9 +89,11 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number)
   if (!get().battle && minutes >= TIME_COST.combatRound) releaseSeatsOfDowned(get, set);
   const deferred: DeferredUpkeepTest[] = [];
   const contagion: ContagionSpec[] = [];
-  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
+  const camps: BuiltCascadeStep[] = [];
+  const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
+    onCamp: (campeurs, day) => camps.push(...restFlow.etapesDuCampDuGroupe(get, campeurs, day)) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
   const s = get();
-  return { steps: [...nightBands(restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), get), ...etapesDeContagion(get, set, contagion)], log };
+  return { steps: [...nightBands([...restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), ...camps], get), ...etapesDeContagion(get, set, contagion)], log };
 }
 
 /** CRB 038 l.13+31, CRB 039 l.173-175. Une avance directe (chantier naval, par
@@ -103,10 +106,14 @@ function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: E
     const avant = comptePorteursDeSuite(s);
     const entretien = compteurDeSequence(s, 'upkeep');
     const jour = dayIndex(s.gameTime);
-    // Un remède encore actif à minuit peut expirer avant l’arrivée, même en une journée.
+    // Un remède encore actif à minuit peut expirer avant l’arrivée, même en une journée ; le camp d'une aube nourrit le
+    // minuit suivant (LDB 09 l.554 ; MyEdO/game#5859).
     const minuit = (jour + 1) * MINUTES_PER_DAY;
-    const couper = !s.battle && s.gameTime + restantes > minuit && momentDeLaRecuperation(s.catalogue) === 'finDuJour';
-    const minutes = reprise?.minutes ?? (couper ? minuit - s.gameTime : restantes);
+    const aube = prochaineAubeDuCamp(s);
+    const coupes = s.battle ? [] : [
+      ...(momentDeLaRecuperation(s.catalogue) === 'finDuJour' ? [minuit] : []), ...(aube === undefined ? [] : [aube]),
+    ];
+    const minutes = reprise?.minutes ?? Math.min(restantes, ...coupes.map((coupe) => coupe - s.gameTime));
     if (!reprise) {
       restantes -= minutes;
       if (jouerLEntretienDesRoundsEcoules(get, set, minutes, s.gameTime + minutes) === MAIN_RENDUE) {
@@ -217,7 +224,7 @@ function poursuivreLAttente(get: Get, set: Set, minutes: number, echeance?: Eche
     if (echeance) {
       const { heros } = echeance;
       const vivants = groupeEnJeu(get()).filter((h) => heros.includes(h.id));
-      const { bande, applique } = restFlow.buildExposureBand(get, vivants.map((h) => h.id), echeance, 1, true);
+      const { bande, applique } = restFlow.buildExposureBand(get, vivants.map((h) => h.id), echeance, 1, { attente: true });
       for (const ligne of applique) get().ecrireAuJournal(ligne);
       const titre = echeance.temperature.volet === 'froid' ? 'eff.expoFroidTitre' : 'eff.expoChaleurTitre';
       openSequence(get, set, { title: t(titre), icon: 'repos/froid', purpose: 'upkeep', steps: bande });

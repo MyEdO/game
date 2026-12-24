@@ -10,6 +10,7 @@ import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { runEnemyAI } from './combatFlow';
 import { applyOps } from '../engine/ops';
 import { itemFromTrappingById, loadoutSetSlot } from '../engine/items';
+import { draineEtapes } from './cascade.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -22,6 +23,7 @@ describe('IA — sélection de loadout tir/mêlée (Chasseur fronde)', () => {
     banc.setState({ party: groupeVitrineDeScenario(idsDeTest) });
     banc.getState().lancerLaScene(embuscadeConstruit.scene);
     banc.getState().lancerLeCombat('enc-mutants', undefined, { noSurprise: true });
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     const b = banc.getState().battle!;
     const ael = b.combatants.find((c) => c.id === idDuHerosDeScenario('chasseur'))!; // chasseur (fronde + arme simple)

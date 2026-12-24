@@ -1,10 +1,11 @@
-import { JET_DE_TEST } from './tests.testkit';
+import { JET_DE_TEST, drFixe, verdictFixe } from './tests.testkit';
 import { describe, it, expect } from 'vitest';
 import type { RNG } from './dice';
 import {
   vehicleCombatant,
   repairVehicleAttempt,
-  forcedPaceBeastCheck,
+  blessuresDeLaBete,
+  epreuveDeLaBete,
   ligneAllureForcee,
 } from './vehicle';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
@@ -87,17 +88,10 @@ describe('réparation terrestre d’un véhicule (EDOC 07 l.349-353)', () => {
 });
 
 describe('course forcée d’un attelage (EDOC 07 l.229, l.253)', () => {
-  it('Résistance réussie : ni État ni Blessure (l.229)', () => {
-    expect(forcedPaceBeastCheck({ valeurResistance: 40 }, script(20), cat)).toMatchObject({ etats: [], blessures: 0 });
-  });
-
-  it('Résistance ratée : un État Exténué (l.229)', () => {
-    expect(forcedPaceBeastCheck({ valeurResistance: 40 }, script(45), cat)).toMatchObject({ etats: ['extenue'], blessures: 0 });
-  });
-
-  it('Échec Impressionnant au Test de Résistance → un État Exténué SUPPLÉMENTAIRE (l.253)', () => {
-    const r = forcedPaceBeastCheck({ valeurResistance: 40 }, script(85), cat);
-    expect(r).toMatchObject({ resistance: { sl: -4 }, etats: ['extenue', 'extenue'], blessures: 0 });
+  it.each([
+    ['réussite', true, 1, 0, false], ['échec', false, -1, 1, false], ['Échec Impressionnant', false, -4, 2, false], ['Échec Stupéfiant', false, -6, 2, true],
+  ] as const)('%s d’une bête : ses États Exténué, et si elle est blessée (l.229, l.253)', (_nom, success, sl, etats, blesse) => {
+    expect(epreuveDeLaBete({ success: verdictFixe(success), sl: drFixe(sl) }, cat)).toEqual({ etats, blesse });
   });
 
   it('le modificateur de l.229 est une SOURCE UNIQUE (le 1ᵉʳ km ne nomme aucune ligne)', () => {
@@ -110,9 +104,7 @@ describe('course forcée d’un attelage (EDOC 07 l.229, l.253)', () => {
     expect(ligneAllureForcee(2, cat5e)).toMatchObject({ ref: refDeRegle('allure-forcee-attelage'), dr: -2 });
   });
 
-  it('Échec Stupéfiant → 1d10 Blessures réduites du Bonus d’Endurance, minimum 1 (l.253)', () => {
-    const bete = (be: number, blessures: number) => forcedPaceBeastCheck({ valeurResistance: 40, be }, script(100, blessures), cat);
-    expect(bete(3, 8)).toMatchObject({ resistance: { sl: -6 }, blessures: 5 });
-    expect(bete(9, 2).blessures).toBe(1);
+  it('les Blessures d’une bête : son dé moins son Bonus d’Endurance, minimum 1 (l.253)', () => {
+    expect([blessuresDeLaBete(8, 35), blessuresDeLaBete(2, 95)]).toEqual([5, 1]);
   });
 });

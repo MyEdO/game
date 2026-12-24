@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { windsModFromRoll, rollWindsOfMagic, hasSecondeVue, windsModLine } from './windsOfMagic';
-import { makeRNG } from './dice';
-import { deMax } from './dice.testkit';
+import { windsModFromRoll, hasSecondeVue, windsModLine } from './windsOfMagic';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from './types';
+import { deDesVents } from '../data/schemas/catalogue/vents-tourbillonnants';
 
 const catalogue = catalogueDeTest({
   'vents-tourbillonnants.json': {
@@ -34,13 +33,6 @@ describe('windsOfMagic — Tableau des Vents Tourbillonnants (LDB 46 l.183-190)'
     expect(windsModFromRoll(10, catalogue)).toBe(30);
   });
 
-  it('tirage SEEDÉ : même seed → même force (déterminisme, coop/replay)', () => {
-    const a = rollWindsOfMagic(makeRNG(1234), catalogue);
-    const b = rollWindsOfMagic(makeRNG(1234), catalogue);
-    expect(a).toEqual(b);
-    expect(a.mod).toBe(windsModFromRoll(a.roll, catalogue));
-  });
-
   it('lit le dé, la force et la ligne de journal du même livre privé', () => {
     const prive = catalogueDeTest({
       'vents-tourbillonnants.json': {
@@ -48,12 +40,11 @@ describe('windsOfMagic — Tableau des Vents Tourbillonnants (LDB 46 l.183-190)'
         entries: [{ id: 'ligne-absente-du-processus', label: 'Vent privé', min: 1, max: 6, mod: 47 }],
       },
     });
-    const tirage = rollWindsOfMagic(deMax, prive);
-    expect(tirage).toEqual({ roll: 6, mod: 47 });
+    expect([deDesVents(prive), deDesVents(catalogue)]).toMatchObject([{ n: 1, sides: 6 }, { n: 1, sides: 10 }]);
+    const tirage = { roll: 6, mod: windsModFromRoll(6, prive) };
     expect(windsModLine(tirage, prive)).toEqual({
       label: 'Vent privé', value: 47, famille: 'jet', ref: { category: 'ventsTourbillonnants', id: 'ligne-absente-du-processus' },
     });
-    expect(rollWindsOfMagic(deMax, catalogue)).toEqual({ roll: 10, mod: 30 });
   });
 
   it('hasSecondeVue : comparaison DIRECTE par id (talentId), pas hasTalent() littéral', () => {

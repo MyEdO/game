@@ -11,7 +11,7 @@ import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { entreeDeFait, type FaitApplique } from '../engine/faits';
 import { nomDe } from '../engine/nom';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
 import { tirerSansEffet } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -154,7 +154,7 @@ describe('À l’interlude : la Faveur avancée puis acquittée, et le Niveau de
   function rater(banc: Banc): EntreeDuJournal[] {
     ouvrir(banc);
     banc.actions.fenetreValider('interlude');
-    expect(banc.getState().pendingCascade?.participants.map((p) => p.kind), 'témoin : le Test de gain est une étape').toEqual(['chargesDuPouvoir']);
+    avanceJusquAuGenre(banc.getState, 'chargesDuPouvoir'); // la Faim des nuits sans vivres se joue d'abord
     return journalDe(banc, () => avanceEtapeCascade(banc.getState, () => 100));
   }
 

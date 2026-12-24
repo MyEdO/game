@@ -30,7 +30,7 @@ describe('rollSansPilote — porte de repli sans-pilote (#918)', () => {
   /** Le jet que la porte tire pour `actor`. */
   const jetDe = (actor: Combatant, valeur: number, difficulte: Difficulty, modificateur = 0): TestResult => {
     let tire: TestResult | undefined;
-    rollSansPilote(banc.getState, actor, TESTE_DE_TEST, valeur, difficulte, rng(), (jet) => { tire = jet; return []; }, modificateur);
+    rollSansPilote(banc.getState, actor, TESTE_DE_TEST, valeur, difficulte, rng(), (jet) => { tire = jet; return []; }, { modifier: modificateur });
     return garanti(tire, actor.id, 'jet tiré');
   };
   beforeEach(() => { banc = ouvrirLeBanc(); });
