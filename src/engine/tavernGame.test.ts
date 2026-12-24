@@ -4,7 +4,7 @@ import { makeRNG } from './dice';
 import { rollTest, extendedTestStep, type TestResult } from './tests';
 import { getTestPolicy } from './testPolicy';
 import {
-  findTavernGameById, resolveTavernRound, rollTavernTest, TAVERN_FAST_RULE, TAVERN_TEST_DIFFICULTY, tavernFastRegime,
+  findTavernGameById, resolveTavernRound, TAVERN_FAST_RULE, TAVERN_TEST_DIFFICULTY, tavernFastRegime,
 } from './tavernGame';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -31,7 +31,7 @@ describe('Jeux de taverne (NADJ 16)', () => {
     for (let seed = 0; seed < 60; seed++) {
       const rng = makeRNG(seed);
       const playerTR = rollTest(JET_DE_TEST, 70, TAVERN_TEST_DIFFICULTY, rng);
-      const opponentTR = rollTavernTest(JET_DE_TEST, 25, rng);
+      const opponentTR = rollTest(JET_DE_TEST, 25, TAVERN_TEST_DIFFICULTY, rng);
       const r = resolveTavernRound(dominos, playerTR, opponentTR);
       if (r.winner === 'joueur') pWins++;
     }
@@ -41,9 +41,9 @@ describe('Jeux de taverne (NADJ 16)', () => {
   it('déterminisme : même seed → même issue', () => {
     const flechettes = findTavernGameById('flechettes', catalogue)!;
     const rngA = makeRNG(3);
-    const a = resolveTavernRound(flechettes, rollTest(JET_DE_TEST, 45, TAVERN_TEST_DIFFICULTY, rngA), rollTavernTest(JET_DE_TEST, 45, rngA));
+    const a = resolveTavernRound(flechettes, rollTest(JET_DE_TEST, 45, TAVERN_TEST_DIFFICULTY, rngA), rollTest(JET_DE_TEST, 45, TAVERN_TEST_DIFFICULTY, rngA));
     const rngB = makeRNG(3);
-    const b = resolveTavernRound(flechettes, rollTest(JET_DE_TEST, 45, TAVERN_TEST_DIFFICULTY, rngB), rollTavernTest(JET_DE_TEST, 45, rngB));
+    const b = resolveTavernRound(flechettes, rollTest(JET_DE_TEST, 45, TAVERN_TEST_DIFFICULTY, rngB), rollTest(JET_DE_TEST, 45, TAVERN_TEST_DIFFICULTY, rngB));
     expect(a).toEqual(b);
   });
 
@@ -79,7 +79,7 @@ describe('Jeux de taverne (NADJ 16)', () => {
     for (let seed = 0; seed < 40; seed++) {
       const rng = makeRNG(seed);
       // valeurs énormes → DR bruts > 6
-      const r = resolveTavernRound(boules, rollTest(JET_DE_TEST, 100, TAVERN_TEST_DIFFICULTY, rng), rollTavernTest(JET_DE_TEST, 100, rng));
+      const r = resolveTavernRound(boules, rollTest(JET_DE_TEST, 100, TAVERN_TEST_DIFFICULTY, rng), rollTest(JET_DE_TEST, 100, TAVERN_TEST_DIFFICULTY, rng));
       expect(r.dr.joueur).toBeLessThanOrEqual(6);
       expect(r.dr.adversaire).toBeLessThanOrEqual(6);
     }

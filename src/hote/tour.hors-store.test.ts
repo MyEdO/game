@@ -228,7 +228,7 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
 describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan § 3.13)', () => {
   /** La graine où la compagnie vaincue sur la route reste en état de combattre au lieu d'où elle venait : mesurée, la
    *  première de 1 à 40. */
-  const GRAINE_DE_LA_ROUTE = 1;
+  const GRAINE_DE_LA_ROUTE = 2;
   it('deux compagnies de l’IA qui se croisent sur la route se battent au combat de cette route, sa scène et sa rencontre, et l’issue désigne la route (MyEdO/game#6082)', () => {
     const [X, Y] = ['x', 'y'].map((id) => lieuDeTest(`chemin-${id}`));
     const carteDuChemin: WorldMap = {
@@ -305,11 +305,12 @@ function rencontreEtRecrueMutante() {
 const deDeLaRecrue = (o: PartieAuGroupe) => o.partie.etat().pendingCascade?.participants.map((e) => [e.kind, e.actorId]) ?? null;
 
 describe('l’affaire qui attend l’hôte (MyEdO/game#7230)', () => {
-  it('la rencontre en tête de file, le monde au repos ; rien quand une cascade attend', () => {
+  it('la rencontre en tête de file, le monde au repos ; rien quand une cascade attend ou que le groupe a péri', () => {
     const { o, recruter } = rencontreEtRecrueMutante();
     try {
       const [tete] = o.partie.etat().tourDeCampagne!.rencontres;
       expect(affaireEnAttente(o.partie.etat()), 'au repos').toBe(tete);
+      expect(affaireEnAttente({ ...o.partie.etat(), partyWiped: true }), 'le groupe péri, la fenêtre de la défaite tient la main').toBeUndefined();
       recruter();
       expect(deDeLaRecrue(o), 'le dé de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
       expect([o.partie.etat().tourDeCampagne!.rencontres[0], affaireEnAttente(o.partie.etat())], 'la rencontre en tête, une cascade en attente').toEqual([tete, undefined]);
@@ -442,13 +443,19 @@ function partieDuGroupe() {
   return { o, gardes };
 }
 
+/** Le tour résolu, le camp de la réserve du groupe à la première aube joué à ses fenêtres. LDB 09 l.554 */
+function resoudreJusquAuCamp(o: PartieAuGroupe) {
+  o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+  draineCascade(o.partie.etat);
+}
+
 describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du lot B § « Rencontre du groupe (G3) »)', () => {
   it('le groupe, réserve comprise, rencontre une compagnie de l’IA : la partie dérivée garde sa position et le groupe engagé ; ses Blessures reviennent au groupe engagé et à sa réserve, la scène du monde ne bouge pas (test 8)', () => {
     const { o, gardes } = partieDuGroupe();
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
       expect([o.partie.etat().party.map((h) => h.id), compagnieParId(o.partie.etat(), groupe)!.reserve.map((m) => m.heros.id)], 'le meneur engagé, la recrue en réserve').toEqual([['meneur'], ['recrue']]);
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreJusquAuCamp(o);
       expect(o.partie.etat().tourDeCampagne!.rencontres, 'le groupe au premier camp').toEqual([{ lieu: { lieu: A }, camps: [[groupe], [gardes]], fait: expect.any(Number) }]);
       const { data } = partieDeLaRencontre(snapshotSave(o.partie.etat(), '2026-12-06T00:00:00.000Z'));
       const derive = compagnieParId(data, groupe)!;
@@ -480,6 +487,8 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       if (!etat().lieuOuvert) etat().ouvrirLeLieu();
       expect(joueur.affaire(null), 'aucune avant le tour').toBeNull();
       joueur.tourSuivant(null);
+      expect(etat().pendingCascade?.participants[0]?.kind, 'le camp de la réserve se joue d’abord').toBe('campement');
+      draineCascade(etat);
       const r = joueur.affaire(null);
       if (!r || 'sansJoueur' in r || r.visite !== null) throw new Error('le groupe tenu par son siège se bat à l’écran');
       expect(etat().tourDeCampagne!.numero, 'le tour attend l’issue').toBe(numero);
@@ -498,7 +507,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     const { o } = partieDuGroupe();
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreJusquAuCamp(o);
       const rapport = rapportDeLaRencontre(o.partie.etat(), 'defaite');
       const tue = { ...rapport, party: rapport.party.map((h) => (h.id === 'meneur' ? { ...h, dead: true } : h)) };
       expect(o.partie.rendreLaRencontre(tue).issue).toBe('appliquee');
@@ -512,7 +521,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
   it('les adversaires abattus à la rencontre du groupe entrent aux abattus du monde, dont le combat est lu puis oublié', () => {
     const { o } = partieDuGroupe();
     try {
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreJusquAuCamp(o);
       const rapport = rapportDeLaRencontre(o.partie.etat(), 'victoire');
       expect(o.partie.rendreLaRencontre({ ...rapport, abattus: ['g1'], combatsRapportes: [[{ id: 'g1', groupes: [] }]] }).issue).toBe('appliquee');
       expect([o.partie.etat().abattus, o.partie.etat().combatsRapportes]).toEqual([['g1'], []]);
@@ -525,7 +534,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     const { o } = partieDuGroupe();
     try {
       const uid = o.partie.etat().ajouterLaPossession({ ownerId: 'meneur', nature: 'bete', ref: { id: BETE_DE_FIXTURE }, label: 'Bai', location: { kind: 'avec-son-proprietaire' }, items: [], blessures: 3 });
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreJusquAuCamp(o);
       const { data } = partieDeLaRencontre(snapshotSave(o.partie.etat(), '2026-12-06T00:00:00.000Z'));
       expect(data.possessions.map((p) => p.uid), 'présente dans la partie dérivée').toContain(uid);
       const [jouee] = jouerLeTourDeCampagne(o, JEU_DU_GROUPE).rencontres;
@@ -544,7 +553,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
     try {
       expect(cadence(), 'la table').toBe('manuel');
       jouerLeTourDeCampagne(o, JEU);
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreJusquAuCamp(o);
       expect(o.partie.etat().tourDeCampagne?.rencontres, 'la rencontre de l’IA attend').toHaveLength(1);
       const derivee = ouvrirLaRencontre(o, JEU);
       try {
@@ -566,7 +575,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Anna' } });
       o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
       expect(o.partie.envoyer({ type: 'ordonner', args: [anna, { verbe: 'tenir' }], siege: 1 } as never).issue).toBe('appliquee');
-      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      resoudreJusquAuCamp(o);
       expect(o.partie.etat().tourDeCampagne?.rencontres, 'la bande d’Anna attend sa rencontre').toHaveLength(1);
       expect(() => ouvrirLaRencontre(o, JEU_DU_GROUPE)).toThrow(t('refus.siegeDistant', { sieges: 'Anna' }));
     } finally {

@@ -116,7 +116,7 @@ import {
 import { traitCapability } from './traits/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import { qualitesAuChoix } from './qualities/craftEconomy';
-import { qualityInstance } from '../data/schemas/catalogue/objets';
+import { avecLaQualite, qualityInstance } from '../data/schemas/catalogue/objets';
 import {
   dernierIndex,
   grantTrait,
@@ -2443,7 +2443,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           const posees = tirees.filter((q) => {
             const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA });
             if (qualiteSuperflue(objet, instance, cat)) return false;
-            objet.qualities = [...objet.qualities, instance];
+            objet.qualities = avecLaQualite(objet.qualities, instance, cat);
             return true;
           });
           if (!posees.length) continue;
@@ -3448,6 +3448,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'niveauPerdu':
       case 'detteReduite':
       case 'entrepriseRachetee':
+      case 'bienDeLEntreprise':
+      case 'graceDuCulte':
+      case 'competenceAuChoix':
       case 'creancierChange':
       case 'evenementDeLaSorte':
       case 'statutDeSource':
@@ -3620,7 +3623,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       // CRB 047 l.89
       case 'effetDurable': {
-        const duration = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
+        const duration: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         const memeFin = (d: Duration): boolean => d.scale === duration.scale && (d.scale !== 'tours' || (duration.scale === 'tours' && d.par === duration.par));
         const pose = (target.activeEffects ?? []).filter((e) => e.effectId === o.effet && memeFin(e.duration));
         if (duration.scale === 'permanent' && pose.length && !o.surPlace) break;
@@ -3898,6 +3901,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'issueDeSeance':
       case 'traitSuspendu':
       case 'statutAuxTests':
+      case 'statutDouble':
+      case 'disponibilite':
+      case 'reussiteDOffice':
       case 'desertionALaRelache':
       case 'refusDeServir':
       case 'visionNocturne':
@@ -3914,6 +3920,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `offTerrainMod` : passif POSITIONNEL (Créature marine/Aquatique), lu par offTerrainMoveCap/TestDR.
         // `etatTenace` : lu par le retrait au repos (`pionsRetirables`) et le verrou d'État (`raisonVerrouEtat`).
         // `marcheSousEtat` : lu par `partSousLesEtats` ; `esquiveInterdite` : lu par `sansEsquive`.
+        // `statutDouble` : lu par `modificateursDeStatut` (`engine/skills.ts`) ; `disponibilite` : par `noyau/merchantFlow.ts`.
+        // `reussiteDOffice` : lu par `issuesOffertes` (`engine/issueDeSeance.ts`).
         // `statutAuxTests` : lu par `statutAuTest` (`engine/social.ts`).
         // `issueDeSeance` : lu par `issuesOffertes` (`engine/issueDeSeance.ts`).
         // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).

@@ -59,6 +59,7 @@ import {
   qualitesImprimees,
   stratesDeLaBande,
   qualitesDesPiecesDuLivre,
+  avecLaQualite,
   qualityInstance,
   estDotationDArgent,
   estMention,
@@ -760,7 +761,7 @@ function gabaritSpecialise(
   if (ref.spec) it.spec = ref.spec;
   if (ref.qualities?.length) {
     // #657
-    it.qualities = [...(it.qualities ?? []), ...ref.qualities.map(qualityInstance)];
+    it.qualities = ref.qualities.map(qualityInstance).reduce((base, q) => avecLaQualite(base, q, cat), it.qualities ?? []);
   }
   return it;
 }
@@ -951,14 +952,14 @@ function gabaritDuDon(
   if (give.teinte) it.teinte = give.teinte.id;
   if (give.price) it.valeurDeMarche = give.price;
   if (give.qty !== undefined) it.qty = give.qty;
-  it.qualities = withGiveQualities(it.qualities, give);
+  it.qualities = withGiveQualities(it.qualities, give, cat);
   return deciderALaNaissance(it, contexte, resolveTrapping, give.apparence, cat);
 }
 
 /** Fusionne les qualités MAGIQUES ajoutées d'un `giveTrapping` (`give.qualities` = ids de scène) aux
  *  qualités de base d'un objet — SOURCE UNIQUE du merge (apply giveTrapping + affichage du butin). */
-export function withGiveQualities(base: QualityInstance[], give: { qualities?: string[] }): QualityInstance[] {
-  return give.qualities?.length ? [...base, ...give.qualities.map((id) => ({ id }))] : base;
+export function withGiveQualities(base: QualityInstance[], give: { qualities?: string[] }, cat: Catalogue): QualityInstance[] {
+  return (give.qualities ?? []).reduce((lues, id) => avecLaQualite(lues, { id }, cat), base);
 }
 
 /** Qualités RÉSOLUES d'un `giveTrapping` = qualités de la def du catalogue (`itemFromGive`) + qualités

@@ -165,7 +165,7 @@ describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par so
     banc.getState().jetValider('chirurgie');
     expect(avanceEtapeCascade(banc.getState)).toBe('blessuresDeChirurgie');
     expect(banc.getState().party.find((c) => c.id === 'p')!.conditions.find((c) => c.id === 'hemorragique')?.value, '1 porté, 1 de la passe, 2 de la Blessure critique').toBe(4);
-    expect(banc.getState().journal.slice(1).map(donneeDe), 'après la ligne du dé imposé : la passe, ses États, la Critique de l’excédent (corps, 50), le Round').toEqual([
+    expect(banc.getState().journal.slice(1).map(donneeDe), 'après la ligne du dé imposé : la passe, ses États, la Critique de l’excédent (corps, 50)').toEqual([
       { sorte: 'etendu', test: 'chirurgie', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 7 },
       faitDEtat('p', 'hemorragique'),
       faitDePerte('p', 1, 'sans'),
@@ -173,7 +173,8 @@ describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par so
       faitDEtat('p', 'inconscient'),
       { localisation: 'corps', forme: 'humanoide', rangee: { category: critEntryCodexCategory('corps', 'ldb'), id: 'chairs-dechirees' }, mortelle: false },
       faitDEtat('p', 'hemorragique', 2),
-      { sorte: 'jet', camp: { nom: 'Patient', roll: 50, cible: 40, sujet: { libelle: 'Agonie (Hémorragique)' } }, contexte: { id: 'hemorragie' }, reussi: false },
     ]);
+    const suite = banc.getState().pendingCascade;
+    expect(suite?.participants[suite.cursor], 'LDB 16 l.105 : le dé d’agonie attend à la porte').toMatchObject({ kind: 'agonie', actorId: 'p', de: { spec: { n: 1, sides: 100 } }, meta: { seuilDAgonie: 40 } });
   });
 });
