@@ -63,7 +63,7 @@ import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
 import { groupAdvantage } from './advantagePool';
-import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
+import { effectPool, retenirParPool, blessuresReconciliees, bonusDe } from './characteristics';
 import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { trouveDans } from './milieux';
@@ -327,7 +327,14 @@ export function difficulteDeLEtat(inst: ConditionInstance, cat: Catalogue): Diff
   return rang(pire) > rang(defaut) ? pire : undefined;
 }
 
-export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulte' | 'blesse'> & ConditionLocks & {
+/** Le Test que les poses de l'État `inst` dictent à qui s'en remet : la Caractéristique de ses pions qui en portent une
+ *  (`retraitPar`). LDB 48 l.353 ; CRB 071 l.410 */
+export const retraitDeLEtat = (inst: ConditionInstance): { etat: string; par: CharKey } | undefined => {
+  const par = inst.pionsLies?.find((p) => p.retraitPar)?.retraitPar;
+  return par && { etat: inst.id, par };
+};
+
+export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulte' | 'retraitPar' | 'blesse'> & ConditionLocks & {
   critiqueId?: string;
   pionDistinct?: true;
   deverrouillerSeulement?: true;
@@ -448,7 +455,7 @@ function entraveDeLaPose({ escapeStrength, escapeThreshold, entangleOnFail, stru
 function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): void {
-  const { armeQuiEntrave, difficulte, derivedFrom, source, blesse } = pose;
+  const { armeQuiEntrave, difficulte, retraitPar, derivedFrom, source, blesse } = pose;
   const etats = inscriptible(c).conditions;
   const existing = etats.find((x) => x.id === id);
   // CRB 038 l.111+114+117+155 ; LDB 18 l.74
@@ -492,12 +499,12 @@ function poserLesPions(
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
   }
   if (!derivedFrom && etatNonCumulable(id, cat)) lierLePionUnique(existing ?? etats[etats.length - 1], source, partage);
-  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || entrave || difficulte || blesse)) {
+  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || entrave || difficulte || retraitPar || blesse)) {
     const inst = existing ?? etats[etats.length - 1];
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
       (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }), ...verrou, ...echeance,
-        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }), ...(entrave && { entrave }), ...(difficulte && { difficulte }), ...(blesse && { blesse }) });
+        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }), ...(entrave && { entrave }), ...(difficulte && { difficulte }), ...(retraitPar && { retraitPar }), ...(blesse && { blesse }) });
     }
   }
   if (id === COND.hemorragique || id === COND.inconscient) {
@@ -2016,7 +2023,7 @@ export function rentrerDansLaRencontre(c: Combatant): void {
 
 /** Limite de Blessures Critiques actives (`inDeathCondition`). LDB 18 l.34. */
 export function limiteDeCritiques(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return bonus(effectiveChar(c, 'endurance', cat));
+  return bonusDe(c, 'endurance', undefined, cat);
 }
 
 /** Condition de mort lente : LDB 18 l.34, l.346 */

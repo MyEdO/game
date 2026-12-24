@@ -99,6 +99,7 @@ import {
   acteDeDeverrouillageSchema,
   armeAdverseSchema,
   magieDeLArmeSchema,
+  matiereDArmureSchema,
   marqueurDeGroupeSchema,
   attackKindSchema,
   chaosAlignSchema,
@@ -246,13 +247,13 @@ export const fenetreDeDeterminationSchema = z.union([
  *  réconciliation appelle NU. */
 export const CHAMPS_EXCLUS_DE_CARRIED = [
   'finDeRencontre', 'perRound', 'lockedUntil', 'unlockBy',
-  'escapeStrength', 'escapeThreshold', 'entangleOnFail', 'struggleDamage', 'difficulte', 'argDifficulty', 'grapple',
+  'escapeStrength', 'escapeThreshold', 'entangleOnFail', 'struggleDamage', 'difficulte', 'argDifficulty', 'retraitPar', 'grapple',
 ] as const;
 
 /** Refus du payload `condition` : `perRound` + durée d'HORLOGE, mot pour mot comme `applyOps` le lève
  *  (`messageRecurrenceHorloge`, `engine/ops.ts`) ; `carried` + tout `CHAMPS_EXCLUS_DE_CARRIED` (#1695,
  *  LDB 48 l.495) ; `pionDistinct` sans verrou. */
-function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: { id: string } }, ctx: z.RefinementCtx): void {
+function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & Parameters<typeof uneSeuleEcheance>[0] & { id: { id: string } }, ctx: z.RefinementCtx): void {
   const id = v.id.id;
   if (v.perRound === true && (v.durationMinutes != null || v.durationHours != null)) {
     ctx.addIssue({ code: 'custom', path: ['perRound'], message: messageRecurrenceHorloge(id) });
@@ -266,7 +267,8 @@ function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: { id: s
       ctx.addIssue({ code: 'custom', path: [champ], message: `État « ${id} » : « finDeRencontre » est une durée, EXCLUSIVE de « ${champ} ».` });
     }
   }
-  if (v.carried === true) {
+  if (v.jusquALaFinDuProchainTour === true && (v.perRound === true || !uneSeuleEcheance(v))) ctx.addIssue({ code: 'custom', ...ECHEANCE_UNIQUE });
+  if (v.carried === true || v.jusquALaFinDuProchainTour === true) {
     for (const champ of CHAMPS_EXCLUS_DE_CARRIED) {
       if (v[champ] == null) continue;
       ctx.addIssue({
@@ -681,20 +683,24 @@ const modDesBlessuresPassifSchema = variante('Blessures', nommerChamps(
   metaDuModDAttribut,
 ));
 const modDesBlessuresExecuteSchema = variante('Blessures', nommerChamps(
-  z.strictObject({ ...formeDuModDesBlessures, ...champsDuModExecute, auTotal: z.literal(true).optional() }),
-  { ...metaDuModExecute, auTotal: { label: 'au total de Blessures' } },
+  z.strictObject({ ...formeDuModDesBlessures, ...champsDuModExecute, auTotal: z.literal(true).optional(), finDeRencontre: z.literal(true).optional() }),
+  { ...metaDuModExecute, auTotal: { label: 'au total de Blessures' }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' } },
 ));
 /** Les environnements de Scène où l'op joue, tous sans eux. ADE II 04 l.504 */
 const champsDuMilieu = { environments: z.array(environnementDeSceneSchema).min(1).optional() };
 const META_DU_MILIEU = { environments: { label: 'environnements', hint: 'Absents : partout' } };
-/** Ce que le porteur retranche d'une touche subie : tout (LDB 85 l.134), des Dégâts, des Blessures une fois comptées, ou une
+/** Ce que le porteur retranche d'une touche subie : tout (LDB 85 l.134), tout si le dé le sauve d'une attaque magique de ces
+ *  Types (LDB 48 l.262 ; CRB 071 l.147), des Dégâts, des Blessures une fois comptées, ou une
  *  part des Blessures qu'inflige un membre d'un Groupe. ADE II 04 l.468, l.481, l.483 */
 const champsDeLAttenuation = { op: z.literal('mitigateIncoming') };
 const metaDeLAttenuation = { op: { label: 'opération' }, mode: { label: 'mode' } } as const;
 const attenuationSubieSchema = z.discriminatedUnion('mode', [
   variante('Annuler', nommerChamps(z.strictObject({
-    ...champsDeLAttenuation, mode: z.literal('nullify'), unlessKeyword: motCleDAttaqueSchema.optional(),
-  }), { ...metaDeLAttenuation, unlessKeyword: { label: 'sauf mot-clé' } })),
+    ...champsDeLAttenuation, mode: z.literal('nullify'), unlessKeyword: motCleDAttaqueSchema.optional(), types: refs('damageType', { min: 1 }).optional(),
+  }), { ...metaDeLAttenuation, unlessKeyword: { label: 'sauf mot-clé' }, types: { label: 'Types de Dégâts', hint: 'Absents : tous' } })),
+  variante('Sauvegarde', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('sauvegarde'), indice: z.int().min(2).max(10), types: refs('damageType', { min: 1 }),
+  }), { ...metaDeLAttenuation, indice: { label: 'Indice (1d10)' }, types: { label: 'Types de Dégâts magiques' } })),
   variante('Dégâts en moins', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('degats'), amount: z.int().min(1),
   }), { ...metaDeLAttenuation, amount: { label: 'Dégâts en moins' } })),
@@ -768,6 +774,12 @@ const META_D_ECHEANCE = {
   durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
   jusquALaFinDuProchainTour: { label: 'jusqu’à la fin du prochain Tour de son auteur' },
 } as const;
+/** Les choix de suite d'une op à choix (`auChoix`) : `fois`, un sans lui, et ce que le DR y ajoute. LDB 48 l.411, l.446 ;
+ *  CRB 071 l.446, l.482 */
+const CHAMPS_DES_FOIS = { fois: z.int().min(0).optional(), foisPerSL: perSLSchema.optional() };
+const META_DES_FOIS = { fois: { label: 'nombre de choix', hint: 'Absent : un' }, foisPerSL: { label: 'choix de plus par DR' } } as const;
+const foisSousUnChoix = (o: { auChoix?: unknown; fois?: unknown; foisPerSL?: unknown }): boolean => o.auChoix !== undefined || (o.fois === undefined && o.foisPerSL === undefined);
+const FOIS_SOUS_UN_CHOIX = { path: ['fois'], message: '`fois` et `foisPerSL` comptent les choix d’une op `auChoix`.' };
 const uneSeuleEcheance = (o: { durationRounds?: unknown; durationMinutes?: unknown; durationHours?: unknown; jusquALaFinDuProchainTour?: true; finDeRencontre?: true }): boolean =>
   [o.durationRounds, o.durationMinutes, o.durationHours, o.jusquALaFinDuProchainTour].filter((d) => d !== undefined).length <= 1
   && !(o.jusquALaFinDuProchainTour && o.finDeRencontre);
@@ -1059,7 +1071,9 @@ const DECLARATIONS_D_OPS = {
     /** ADE II 04 l.226 */
     etats: refs('etat', { min: 1 }).optional(),
     enCombat: z.literal(true).optional(),
-  }), { op: { label: "opération" }, count: { label: "nombre d’États" }, etats: { label: 'États ignorés', texte: { regime: 'technique' } }, enCombat: { label: 'pendant un combat seulement' } }),
+    /** Les malus de ses mutations mentales, avec ceux de ses États. LDB 48 l.329 ; CRB 071 l.392 */
+    mutationsMentales: z.literal(true).optional(),
+  }).refine((o) => !o.mutationsMentales || (o.count === undefined && o.etats === undefined), { path: ['mutationsMentales'], message: '« mutationsMentales » accompagne l’oubli de tous les États' }), { op: { label: "opération" }, mutationsMentales: { label: 'et des mutations mentales' }, count: { label: "nombre d’États" }, etats: { label: 'États ignorés', texte: { regime: 'technique' } }, enCombat: { label: 'pendant un combat seulement' } }),
   senseLoss: nommerChamps(z.strictObject({
     op: z.literal('senseLoss'),
     sense: enumNomme(sensPairs),
@@ -1393,8 +1407,10 @@ const DECLARATIONS_D_OPS = {
     atHitLocation: z.boolean().optional(),
     /** PA qui ne valent que contre ce type d'attaque (« contre les Attaques de Corps à corps », LDB 48 l.134). */
     attackType: genreDArmeSchema.optional(),
+    /** PA qui ne valent que contre une arme ou un projectile de cette matière. CRB 071 l.229 */
+    matiereDeLArme: matiereDArmureSchema.optional(),
     ...CHAMPS_D_ECHEANCE,
-  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), { ...META_D_ECHEANCE, op: { label: "opération"  }, loc: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, atHitLocation: { label: "à la Localisation touchée" }, attackType: { label: "contre les attaques" } }),
+  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), { ...META_D_ECHEANCE, op: { label: "opération"  }, loc: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, atHitLocation: { label: "à la Localisation touchée" }, attackType: { label: "contre les attaques" }, matiereDeLArme: { label: "contre les armes de" } }),
   /** CRB 071 l.408 */
   retirerLIvresse: nommerChamps(z.strictObject({ op: z.literal('retirerLIvresse') }), { op: { label: "opération" } }),
   sinMod: nommerChamps(z.strictObject({ op: z.literal('sinMod'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Points de Péché (±)" } }),
@@ -1414,7 +1430,8 @@ const DECLARATIONS_D_OPS = {
     if (echeances.length && o.resource !== 'fortune' && o.resource !== 'fate') ctx.addIssue({ code: 'custom', path: [echeances[0]], message: 'Seuls des Points de Chance ou de Destin s’accordent le temps d’un effet.' });
     if (o.resource === 'resilience' && o.amount < 0) ctx.addIssue({ code: 'custom', path: ['amount'], message: 'Une perte de Résilience se paie par sa réserve `perteDeResilience`.' });
   }), { op: { label: "opération"  }, resource: { label: "ressource" }, amount: { label: "points" }, perSL: { label: "par DR" }, temporary: { label: "le temps du Sort" }, jusquAuDebutDuProchainTour: { label: "jusqu’au début de son prochain Tour" }, finDeRencontre: { label: "jusqu’à la fin de la rencontre" } }),
-  sbBonus: nommerChamps(z.strictObject({ op: z.literal('sbBonus'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Bonus de Force (±)" } }),
+  /** Points ajoutés au BONUS d'une Caractéristique, sa valeur inchangée. LDB 48 l.737 ; CRB 071 l.299 */
+  bonusMod: nommerChamps(z.strictObject({ op: z.literal('bonusMod'), characteristic: charKeySchema, amount: z.number() }), { op: { label: "opération"  }, characteristic: { label: "Caractéristique" }, amount: { label: "points de Bonus (±)" } }),
   moveScale: nommerChamps(z.strictObject({ op: z.literal('moveScale'), num: z.number().min(0), den: z.number().min(1), durationRounds: formulaSchema.optional() }), { op: { label: "opération"  }, num: { label: "numérateur" }, den: { label: "dénominateur" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   maxWeaponHands: nommerChamps(z.strictObject({ op: z.literal('maxWeaponHands'), hands: z.number().min(0), membreInutilisable: enumNomme({ main: 'Main', bras: 'Bras' }).optional(), durationRounds: formulaSchema.optional() }), { op: { label: "opération"  }, membreInutilisable: { label: 'membre inutilisable' }, hands: { label: "mains" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   moveMod: modDeMouvementExecuteSchema,
@@ -1494,13 +1511,16 @@ const DECLARATIONS_D_OPS = {
     unlockBy: acteDeDeverrouillageSchema.optional(),
     grapple: z.boolean().optional(),
     carried: z.literal(true).optional(),
+    jusquALaFinDuProchainTour: CHAMPS_D_ECHEANCE.jusquALaFinDuProchainTour,
+    /** La Caractéristique du Test qui retire ses pions, à la place de la Compétence de l'État. LDB 48 l.353 ; CRB 071 l.410 */
+    retraitPar: charKeySchema.optional(),
     ...champDansLAire,
     /** Un État porté par un effet et dont la fin ne laisse pas de suite (`posesDeSortie`). RM 48 l.405 */
     sansSuite: z.literal(true).optional(),
     /** ADE3 12 l.35 ; Lustria 88 l.17 */
     ...champDuDebutDAventure,
   }).refine((v) => !v.dansLAire || v.carried, { path: ['dansLAire'], message: '« dansLAire » exige « carried » : seul un État porté s’en va avec son aire.' })
-    .superRefine(refusDeLaPoseDEtat), { op: { label: "opération"  }, ...metaDuDebutDAventure, ...metaDansLAire, id: { label: "État" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, valuePerSL: { label: "pions par DR" }, perRound: { label: "chaque Round" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: 'durée en heures', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, finDeRencontre: { label: "jusqu’à la fin de la rencontre" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, onlyIfCondition: { label: "si la cible porte" }, unlessCondition: { label: "sauf si la cible porte" }, escapeStrength: { label: "Force d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, escapeThreshold: { label: "DR d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, entangleOnFail: { label: "aggravé sur échec" }, struggleDamage: { label: "dégâts de lutte" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, difficulte: { label: "difficulté d’élimination" }, argDifficulty: { label: "difficulté de l’argument" }, pionDistinct: { label: "verrou ou échéance du seul pion posé" }, uniqueParSource: { label: 'un seul à la fois de la même source' }, deverrouillerSeulement: { label: "déverrouiller sans retirer" }, lockedUntil: { label: "verrouillé tant que" }, resolveWindow: { label: "fenêtre de Détermination" }, unlockBy: { label: "retiré seulement par" }, grapple: { label: "Empoignade" }, carried: { label: "porté par l’effet" }, sansSuite: { label: "sa fin ne laisse pas de suite" } }),
+    .superRefine(refusDeLaPoseDEtat), { op: { label: "opération"  }, ...metaDuDebutDAventure, ...metaDansLAire, id: { label: "État" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, valuePerSL: { label: "pions par DR" }, perRound: { label: "chaque Round" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: 'durée en heures', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, finDeRencontre: { label: "jusqu’à la fin de la rencontre" }, jusquALaFinDuProchainTour: META_D_ECHEANCE.jusquALaFinDuProchainTour, retraitPar: { label: "retiré par un Test de" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, onlyIfCondition: { label: "si la cible porte" }, unlessCondition: { label: "sauf si la cible porte" }, escapeStrength: { label: "Force d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, escapeThreshold: { label: "DR d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, entangleOnFail: { label: "aggravé sur échec" }, struggleDamage: { label: "dégâts de lutte" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, difficulte: { label: "difficulté d’élimination" }, argDifficulty: { label: "difficulté de l’argument" }, pionDistinct: { label: "verrou ou échéance du seul pion posé" }, uniqueParSource: { label: 'un seul à la fois de la même source' }, deverrouillerSeulement: { label: "déverrouiller sans retirer" }, lockedUntil: { label: "verrouillé tant que" }, resolveWindow: { label: "fenêtre de Détermination" }, unlockBy: { label: "retiré seulement par" }, grapple: { label: "Empoignade" }, carried: { label: "porté par l’effet" }, sansSuite: { label: "sa fin ne laisse pas de suite" } }),
   removeCondition: nommerChamps(z.strictObject({
     op: z.literal('removeCondition'),
     id: refDEtatSchema.optional(),
@@ -1538,18 +1558,22 @@ const DECLARATIONS_D_OPS = {
   { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" }, peuple: { label: "peuple qui réclame" } }),
   /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`), l'argument de la seule Qualité posé
    *  (`arg`) ou TIRÉ (`cible`, une pose par tirage, comme `grantTrait.cible`) ; ou, sous `auChoix`, celle de cette polarité
-   *  que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas. `enMunitions` : sur
+   *  que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas, ou sous `retouche`
+   *  un Atout qu'il n'a pas ou un Défaut qu'il perd (`retire`), `fois` de suite. `enMunitions` : sur
    *  `nombre` munitions neuves de la première sorte qui charge cet objet, s'il en est une.
-   *  ADE II 04 l.109, l.113, l.118-133, l.150-183, l.250 */
+   *  ADE II 04 l.109, l.113, l.118-133, l.150-183, l.250 ; LDB 48 l.446 ; CRB 071 l.482 */
   poserDesQualites: nommerChamps(affinerAvecCatalogues(z.strictObject({
     op: z.literal('poserDesQualites'),
     qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
     cible: tirageDeCibleSchema.optional(),
-    auChoix: polariteSchema.optional(),
+    retire: refs('quality', { min: 1 }).optional(),
+    auChoix: enumNomme({ atout: 'Un Atout', defaut: 'Un Défaut', retouche: 'Un Atout, ou un Défaut en moins' }).optional(),
+    ...CHAMPS_DES_FOIS,
     jours: formulaSchema.optional(),
     enMunitions: nommerChamps(z.strictObject({ nombre: formulaSchema, objets: refs('trapping', { min: 1 }) }), { nombre: { label: "nombre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, objets: { label: "munitions", texte: { regime: "technique" } } }).optional(),
   })
-    .refine((o) => (o.qualites === undefined) !== (o.auChoix === undefined), { message: 'poserDesQualites : exactement l’une de `qualites` ou `auChoix`.' }), (lire) => {
+    .refine((o) => [o.qualites, o.auChoix, o.retire].filter((x) => x !== undefined).length === 1, { message: 'poserDesQualites : exactement l’une de `qualites`, `auChoix` ou `retire`.' })
+    .refine(foisSousUnChoix, FOIS_SOUS_UN_CHOIX), (lire) => {
     const { specAuCatalogue } = lire.specialisations('quality');
     const cat = lire.catalogueLu('quality', 'obsessions.json', 'tables.json');
     return ({ qualites, cible }, ctx) => {
@@ -1562,7 +1586,7 @@ const DECLARATIONS_D_OPS = {
       const refuse = groupeTirableRefuse(cible.table.id, q.id, specAuCatalogue, cat());
       if (refuse) ctx.addIssue({ code: 'custom', path: ['cible'], message: `Qualité « ${q.id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent de sa source d’arguments (« ${refuse} »…).` });
     };
-  }), { op: { label: "opération" }, qualites: { label: "Qualités posées" }, cible: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" }, enMunitions: { label: "en munitions" }, jours: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+  }), { op: { label: "opération" }, qualites: { label: "Qualités posées" }, cible: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" }, retire: { label: "Qualités retirées", texte: { regime: "technique" } }, ...META_DES_FOIS, enMunitions: { label: "en munitions" }, jours: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** `taillerLObjet` — la Taille pour laquelle est fait l'objet en jeu (`OpsCtx.objet`), ou chaque armure du porteur qui
    *  n'est pas à la sienne (`armures`). ADE II 04 l.306, l.322-337 */
   taillerLObjet: nommerChamps(z.strictObject({ op: z.literal('taillerLObjet'), pour: sizeCategorySchema.optional(), armures: z.literal(true).optional(), retire: refs('quality', { min: 1 }).optional() }), {
@@ -2366,6 +2390,22 @@ const DECLARATIONS_D_OPS = {
     { op: { label: 'opération' }, reserve: { label: 'réserve fermée' } }),
   /** `detourneDuLanceur` — passif : le porteur n'a plus le lanceur du Sort pour cible (`adversairesDe`, `noyau/monde/ai.ts`). RM 48 l.257 */
   detourneDuLanceur: nommerChamps(z.strictObject({ op: z.literal('detourneDuLanceur') }), { op: { label: 'opération' } }),
+  /** `cibleDetournee` — passif : la prochaine attaque du porteur ne peut viser que son allié en action le plus proche
+   *  (`allieImpose`, `noyau/combatFlow.ts`), puis l'effet s'éteint (`markAttacked`). CRB 074 l.91 */
+  cibleDetournee: nommerChamps(z.strictObject({ op: z.literal('cibleDetournee') }), { op: { label: 'opération' } }),
+  /** `avantageRefuse` — passif : le porteur ne gagne pas d'Avantage (`peutGagnerLElan`), tant qu'il est Engagé avec
+   *  l'émetteur de l'aura qui l'en frappe sous `engage`, ou n'en transfère pas à ses alliés (`elanTransmissible`).
+   *  LDB 48 l.530 ; CRB 071 l.113 ; CRB 074 l.91 */
+  avantageRefuse: nommerChamps(z.strictObject({
+    op: z.literal('avantageRefuse'), quoi: enumNomme({ gain: 'le gain', transfert: 'le transfert à un allié' }), engage: z.literal(true).optional(),
+  }).refine((o) => !o.engage || o.quoi === 'gain', { path: ['engage'], message: '`engage` borne le gain, et lui seul.' }), {
+    op: { label: 'opération' }, quoi: { label: 'Avantage refusé' }, engage: { label: 'tant qu’Engagé avec l’émetteur' },
+  }),
+  /** `surcharge` — passif : le porteur compte comme Surchargé de `paliers` de plus, ou jamais (`palierAtteint`).
+   *  LDB 48 l.480-486 ; CRB 071 l.454-464 */
+  surcharge: nommerChamps(z.strictObject({
+    op: z.literal('surcharge'), paliers: z.union([variante('Paliers de plus', z.int().min(1).max(3)), variante('Jamais Surchargé', z.literal('aucun'))]),
+  }), { op: { label: 'opération' }, paliers: { label: 'Encombrement' } }),
   /** `statutAuxTests` — passif : le Statut du porteur compte `echelons` Échelons de plus, au plus haut, aux Tests sociaux des
    *  `competences` (`statutAuTest`, `engine/social.ts`). Salzenmund 65 l.90 */
   statutAuxTests: nommerChamps(z.strictObject({
@@ -2379,7 +2419,7 @@ const DECLARATIONS_D_OPS = {
   ], { error: () => MESSAGE_DUREE_DE_DIVINITE }),
   /** Cible EXCLUSIVE, `skill` OU `testType` (`engine/ops.ts`, union `skillDRBonus`). `durationRounds`, `durationHours` : CRB 070 l.165, l.177 */
   skillDRBonus: z.union([
-    nommerChamps(z.strictObject({ ...nomDOpSkillDRBonus, skill: refOuSpec('skill'), domaine: ref('domain').optional(), milieux: refs('milieu', { min: 1 }).optional(), bonus: formuleSansTirageSchema, surReussite: z.literal(true).optional(), ...champsDuModExecute, durationRounds: formulaSchema.optional(), durationHours: formulaSchema.optional() }).refine((o) => uneSeuleEcheance(o) && (!o.pourLaProchaineAventure || (o.durationRounds === undefined && o.durationHours === undefined)), { path: ['durationHours'], message: 'Une seule durée pour le modificateur de DR.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, domaine: { label: "Domaine du sort" }, milieux: { label: "terrain, l’un d’eux", texte: { regime: "technique" } }, surReussite: { label: 'sur un Test réussi seulement' }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+    nommerChamps(z.strictObject({ ...nomDOpSkillDRBonus, skill: refOuSpec('skill'), domaine: ref('domain').optional(), milieux: refs('milieu', { min: 1 }).optional(), contexte: contexteDeTestSchema.optional(), bonus: formuleSansTirageSchema, surReussite: z.literal(true).optional(), ...champsDuModExecute, durationRounds: formulaSchema.optional(), durationHours: formulaSchema.optional() }).refine((o) => uneSeuleEcheance(o) && (!o.pourLaProchaineAventure || (o.durationRounds === undefined && o.durationHours === undefined)), { path: ['durationHours'], message: 'Une seule durée pour le modificateur de DR.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, domaine: { label: "Domaine du sort" }, contexte: { label: "contexte du Test", hint: "Absent : tout Test" }, milieux: { label: "terrain, l’un d’eux", texte: { regime: "technique" } }, surReussite: { label: 'sur un Test réussi seulement' }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationRounds: META_D_ECHEANCE.durationRounds, durationHours: { label: 'durée en heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
     nommerChamps(z.strictObject({ ...nomDOpSkillDRBonus, testType: z.union([nommerNoeud(ref('crewTestType'), { label: 'Un type de Test d’équipage' }), nommerNoeud(enumNomme({ tous: 'Tous les Tests d’équipage' }), { label: 'Tous les Tests d’équipage' })]), bonus: formuleSansTirageSchema }), { op: { label: "opération"  }, testType: { label: "type de Test" , texte: { regime: "technique"} }, bonus: { label: "bonus" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   ], {
     error: (iss) => {
@@ -2428,7 +2468,7 @@ const DECLARATIONS_D_OPS = {
    *  jusqu'à la fin de la rencontre. ZI 13 l.905 */
   sansVoix: nommerChamps(z.strictObject({ op: z.literal('sansVoix'), finDeRencontre: z.literal(true).optional() }), { op: { label: "opération" }, finDeRencontre: { label: 'jusqu’à la fin de la rencontre' } }),
   /** Aucun pion de l'État `etat` ne se retire du porteur tant que l'effet dure (`raisonVerrouEtat`). ZI 13 l.972 */
-  etatRetenu: nommerChamps(z.strictObject({ op: z.literal('etatRetenu'), etat: ref('etat') }), { op: { label: "opération" }, etat: { label: "État" } }),
+  etatRetenu: nommerChamps(z.strictObject({ op: z.literal('etatRetenu'), etat: ref('etat'), ...CHAMPS_D_ECHEANCE }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), { ...META_D_ECHEANCE, op: { label: "opération" }, etat: { label: "État" } }),
   /** Des pièces de créature du porteur, `enc` unités au plus, restent à jamais à leur état Conservé (`maintenirLesPieces`,
    *  `engine/items.ts`). ZI 13 l.407 */
   piecesMaintenues: nommerChamps(z.strictObject({ op: z.literal('piecesMaintenues'), enc: z.number().int().positive() }), { op: { label: "opération" }, enc: { label: 'points d’Encombrement', hint: 'Le plus que le porteur garde ainsi, les pièces les plus précieuses d’abord' } }),
@@ -2528,7 +2568,7 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, talents: { label: 'Talents' }, pxParConnu: { label: 'PX par Talent connu' }, inclus: { label: 'Talents déjà comptés' } }),
   /** `enPlus` : ce nombre de niveaux s'ajoute au Talent que le porteur possède, sans l'octroyer ni compter à son Maxi, le
    *  plus haut seul. LSS 41 l.77 ; LSS 50 l.47 */
-  grantTalent: declarerPayload({ op: z.literal('grantTalent'), talent: aChoix('talent'), jusquALaFinDuTourDuPorteur: z.literal(true).optional(), enPlus: z.number().int().min(1).optional(), ...champsDuModExecute }, { op: { label: "opération" }, talent: { label: 'Talent' }, jusquALaFinDuTourDuPorteur: { label: 'jusqu’à la fin du Tour du porteur' }, enPlus: { label: 'niveaux ajoutés au Talent possédé' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  grantTalent: declarerPayload({ op: z.literal('grantTalent'), talent: aChoix('talent'), jusquALaFinDuTourDuPorteur: z.literal(true).optional(), enPlus: z.number().int().min(1).optional(), deNouveau: z.literal(true).optional(), ...champsDuModExecute }, { op: { label: "opération" }, talent: { label: 'Talent' }, deNouveau: { label: 'pris de nouveau', hint: 'Un niveau de plus à qui l’a déjà, cumulable' }, jusquALaFinDuTourDuPorteur: { label: 'jusqu’à la fin du Tour du porteur' }, enPlus: { label: 'niveaux ajoutés au Talent possédé' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   suppressTalents: suspensionDeTalentsExecuteeSchema,
   deityBan: nommerChamps(z.strictObject({ op: z.literal('deityBan'), durationDays: formulaSchema }), { op: { label: "opération" }, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   prayerForAction: nommerChamps(z.strictObject({ op: z.literal('prayerForAction'), durationRounds: formulaSchema }), { op: { label: "opération" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
@@ -3030,8 +3070,10 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     op: z.literal('augmentWeapon'),
     addQualities: refs('quality').optional(),
     damage: formulaSchema.optional(),
-    /** Une Qualité de cette liste que l'arme n'a pas, au choix du porteur (`onChoixDOp`). ADE II 04 l.249 */
+    /** Un Atout de cette liste que l'arme n'a pas, ou un Défaut de cette liste qu'elle perd, au choix du porteur
+     *  (`onChoixDOp`), `fois` de suite. ADE II 04 l.249 ; LDB 48 l.411 ; CRB 071 l.446 */
     auChoix: refs('quality', { min: 2 }).optional(),
+    ...CHAMPS_DES_FOIS,
     /** ZI 13 l.476 ; LDB 42 l.145 */
     durationRounds: formulaSchema.optional(),
     damageBonus: formulaSchema.optional(),
@@ -3044,7 +3086,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     suppressEnchants: z.boolean().optional(),
     passive: liens.passifs().optional(),
     onHitEffects: effetsDArmeDe(liens.declenche()).optional(),
-  }), { op: { label: "opération"  }, addQualities: { label: "qualités ajoutées" , texte: { regime: "technique"} }, auChoix: { label: "une qualité au choix" , texte: { regime: "technique"} }, damage: { label: "dégâts", hint: "Avec le Bonus de Force, à la place de ceux de l’arme", texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationRounds: META_D_ECHEANCE.durationRounds, damageBonus: { label: "bonus de dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, bypass: { label: "armure ignorée"  }, requiresWeapon: { label: "formes requises", texte: { regime: "technique" } }, magie: { label: "magie de l’arme" }, removeQualities: { label: "qualités retirées" , texte: { regime: "technique"} }, removeType: { label: "type retiré"  }, suppressEnchants: { label: "supprimer les enchantements" }, passive: { label: "passifs" }, onHitEffects: { label: "à la touche" } }), 'declarationsDOpsRecursives', 'augmentWeapon'),
+  }).refine(foisSousUnChoix, FOIS_SOUS_UN_CHOIX), { op: { label: "opération"  }, ...META_DES_FOIS, addQualities: { label: "qualités ajoutées" , texte: { regime: "technique"} }, auChoix: { label: "une qualité au choix" , texte: { regime: "technique"} }, damage: { label: "dégâts", hint: "Avec le Bonus de Force, à la place de ceux de l’arme", texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationRounds: META_D_ECHEANCE.durationRounds, damageBonus: { label: "bonus de dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, bypass: { label: "armure ignorée"  }, requiresWeapon: { label: "formes requises", texte: { regime: "technique" } }, magie: { label: "magie de l’arme" }, removeQualities: { label: "qualités retirées" , texte: { regime: "technique"} }, removeType: { label: "type retiré"  }, suppressEnchants: { label: "supprimer les enchantements" }, passive: { label: "passifs" }, onHitEffects: { label: "à la touche" } }), 'declarationsDOpsRecursives', 'augmentWeapon'),
   /** Le Groupe `subType` de l'arme invoquée fixe son registre : de mêlée (allonge, forme au choix) ou à distance
    *  (Portée exigée, résolue en mètres à la pose). LRCC 23 l.69 */
   grantWeapon: controlerSousPortee(z.union([
@@ -4237,11 +4279,13 @@ const ajoutDuTestDeFlux = {
   ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional(), argGroup: z.literal(true).optional(),
   /** Les DR que le jeteur ajoute à son Test, opposé ou non. LDB 62 l.280 ; CRB 086 l.272 */
   bonusSL: z.number().optional(),
+  /** Ce que les DR du lancer y ajoutent (`testAuDR`, `noyau/combat/triggeredTest.ts`). LDB 49 l.72 ; CRB 070 l.499 ; CRB 072 l.154 */
+  bonusSLPerSL: perSLSchema.optional(),
   /** Les doses de sa `menace` que le Test résiste, une seule sans lui, que `resoudreFlowTest` compte au dosage de la Taille du
    *  sujet (`dosageDe`, `engine/size.ts`). CRB 040 l.11 */
   doses: z.number().int().min(1).optional(),
 };
-const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" }, argGroup: { label: "Groupe de l’argument" }, bonusSL: { label: "bonus de DR" }, doses: { label: "doses" } };
+const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" }, argGroup: { label: "Groupe de l’argument" }, bonusSL: { label: "bonus de DR" }, bonusSLPerSL: { label: "bonus de DR, par DR du lancer" }, doses: { label: "doses" } };
 
 /** Le Test de flux. */
 export const flowTestSchema = testDeDonnee(stakeRefSchema, ajoutDuTestDeFlux, metaDeLAjoutDuTestDeFlux, opposeSchema);
@@ -4736,6 +4780,9 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   gainMultiplie: 'Pions d’un État multipliés à chaque gain',
   reserveFermee: 'Réserve qui ne se regagne pas',
   detourneDuLanceur: 'Détourné du lanceur',
+  cibleDetournee: 'Attaque détournée sur un allié',
+  avantageRefuse: 'Avantage refusé',
+  surcharge: 'Surcharge changée',
   desertionALaRelache: 'Désertion de l’équipage à la relâche',
   refusDeServir: 'Des hommes d’un lieu refusent de servir',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
@@ -4748,7 +4795,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   ventsSurLesSorts: 'Vents Tourbillonnants sur les Sorts lancés alentour',
   blessuresContreDR: 'Blessures perdues contre des DR à un Sort échoué',
   incomingSpellDRMod: 'Modif. au DR des Sorts qui l’affectent (par point/Indice)',
-  sbBonus: '+Bonus de Force aux Dégâts',
+  bonusMod: 'Bonus de Caractéristique',
   endPsych: 'Fin d’un état psychologique',
   beginPsych: 'Entrée dans un état psychologique',
   exposeDisease: 'Exposer à une Maladie (Test de Contraction)',

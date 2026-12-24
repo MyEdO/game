@@ -38,7 +38,7 @@ function niveauBorne(t: Pick<TalentInstance, 'talentId' | 'times'>, cat: Catalog
 }
 
 /** Un Talent octroyé ; `enPlus`, les niveaux ajoutés à celui que le porteur possède, sans l'octroyer. LSS 50 l.47 */
-type Octroi = RefDesignee & { enPlus?: number };
+type Octroi = RefDesignee & { enPlus?: number; deNouveau?: true };
 
 /** Ce que les Talents `talents`, au niveau borné (`niveauBorne`), ajoutent au profil de leur porteur : la somme de leurs
  *  `charMod` et celle de leurs `moveMod` passifs. LDB 10 l.18 ; EDO 11 l.15 */
@@ -124,7 +124,7 @@ function effectGrantedTalents(c: Pick<PorteurDeTalents, 'activeEffects'>): Octro
  *  suspension n'y touche pas, le Talent revient sans PX à l'échéance de l'effet. Dédoublonne par
  *  `(talentId, spec)` — un porteur qui possède AUSSI le talent en propre n'est compté qu'une fois
  *  (l'entrée structurelle prime sur l'octroi). Seul lieu où le Niveau se lit, borné (`niveauBorne`) ; le plus haut
- *  `enPlus` d'un Talent s'ajoute au Niveau borné. LSS 50 l.47 */
+ *  `enPlus` d'un Talent s'ajoute au Niveau borné, et chaque prise `deNouveau`. LSS 50 l.47 ; LDB 48 l.241 ; CRB 071 l.167 */
 export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'spec'> = TalentInstance>(
   c: PorteurDeTalents<T>,
   cat: Catalogue = catalogueDuProcessus(),
@@ -138,7 +138,7 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
   const parLesTalents = talentGrantedTalents(own.filter((t) => !suspendu(t.talentId)), cat);
   const octrois: Octroi[] = [...talentsOctroyes(c, cat, desObjets), ...effectGrantedTalents(c), ...parLesAuras, ...parLesTalents];
   for (const g of octrois) {
-    if (g.enPlus) continue;
+    if (g.enPlus || g.deNouveau) continue;
     const already = own.some((t) => t.talentId === g.id && memeSpecialisation(t.spec, g.spec))
       || granted.some((k) => k.id === g.id && memeSpecialisation(k.spec, g.spec));
     if (!already) granted.push(g);
@@ -147,7 +147,8 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
   return [...own, ...granted.map((g) => ({ talentId: g.id, spec: g.spec, times: 1 }))]
     .filter((t) => !suspendu(t.talentId))
     .map((t) => {
-      const n = Math.max(0, ...enPlus.filter((o) => o.id === t.talentId && memeSpecialisation(t.spec, o.spec)).map((o) => o.enPlus ?? 0));
+      const vise = (o: Octroi): boolean => o.id === t.talentId && memeSpecialisation(t.spec, o.spec);
+      const n = Math.max(0, ...enPlus.filter(vise).map((o) => o.enPlus ?? 0)) + octrois.filter((o) => o.deNouveau && vise(o)).length;
       if (!('times' in t)) return n ? { ...t, times: 1 + n } : t;
       const times = niveauBorne(t, cat) + n;
       return times === t.times ? t : { ...t, times };

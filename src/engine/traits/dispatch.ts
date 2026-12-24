@@ -241,10 +241,10 @@ export function markMutationsAtSpawn(traits: TraitList | undefined, cat: Catalog
 /** CE QUI OFFRE une sauvegarde — un TRAIT du porteur (Démoniaque `LDB 85 l.98`,
  *  Protection `LDB 85 l.278`, celui qu'un Dôme octroie `LDB 47 l.410`), une QUALITÉ de l'objet
  *  (Solide `LDB 60 l.30`, contre la cassure instantanée ; Armure du farceur `ADE II 04 l.368`) ou un OBJET porté
- *  (`ADE II 04 l.479`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
+ *  (`ADE II 04 l.479`), un SORT (`LDB 48 l.262`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
  *  JSON-sérialisable (il voyage sur l'étape). */
 export interface SourceDeSauvegarde {
-  kind: 'trait' | 'qualite' | 'objet';
+  kind: 'trait' | 'qualite' | 'objet' | 'sort';
   id: string;
 }
 
@@ -276,12 +276,14 @@ export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, 
 export const signeDuSeuil = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, total: number): string =>
   (seuil.sens === 'auMoins' ? (seuilAtteint(seuil, total) ? '≥' : '<') : seuilAtteint(seuil, total) ? '≤' : '>');
 
+const DATASET_DE_LA_SOURCE = { qualite: 'qualities', objet: 'trappings', sort: 'spells' } as const;
+
 /** LDB 47 l.410 ; LDB 60 l.30-32 ; ADE II 04 l.395, l.479 */
 export function formatWardSave(
   { source, indice, faces, sens }: DeDeSauvegarde & { source: SourceDeSauvegarde; indice: number | string }, cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const label = source.kind === 'trait' ? traitLabelById(source.id, cat)
-    : dataLabel(entreeDe(source.kind === 'objet' ? 'trappings' : 'qualities', source.id, cat)?.label ?? source.id);
+    : dataLabel(entreeDe(DATASET_DE_LA_SOURCE[source.kind], source.id, cat)?.label ?? source.id);
   return `${label} (${indice}${sens === 'auMoins' ? '+' : faces === 100 ? ' %' : '−'})`;
 }
 

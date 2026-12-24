@@ -156,6 +156,11 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'gainMultiplie', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }], attendus: () => unique({ op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }, { rounds: 3 }) },
   { nom: 'psychDevient', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'psychDevient', de: { id: 'prejuge' }, vers: { id: 'haine' } }], attendus: () => unique({ op: 'psychDevient', de: { id: 'prejuge' }, vers: { id: 'haine' } }, { rounds: 3 }) },
   { nom: 'reserveFermee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'reserveFermee', reserve: 'fortune' }], attendus: () => unique({ op: 'reserveFermee', reserve: 'fortune' }, { rounds: 3 }) },
+  { nom: 'bonusMod', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'bonusMod', characteristic: 'endurance', amount: 2 }], attendus: () => unique({ op: 'bonusMod', characteristic: 'endurance', amount: 2 }, { rounds: 3 }) },
+  { nom: 'mitigateIncoming', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'mitigateIncoming', mode: 'nullify', types: ['feu'], unlessKeyword: 'magic' }], attendus: () => unique({ op: 'mitigateIncoming', mode: 'nullify', types: ['feu'], unlessKeyword: 'magic' }, { rounds: 3 }) },
+  { nom: 'avantageRefuse', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'avantageRefuse', quoi: 'transfert' }], attendus: () => unique({ op: 'avantageRefuse', quoi: 'transfert' }, { rounds: 3 }) },
+  { nom: 'surcharge', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'surcharge', paliers: 'aucun' }], attendus: () => unique({ op: 'surcharge', paliers: 'aucun' }, { rounds: 3 }) },
+  { nom: 'cibleDetournee', ops: [{ op: 'cibleDetournee' }], attendus: () => unique({ op: 'cibleDetournee' }) },
   { nom: 'detourneDuLanceur', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'detourneDuLanceur' }], attendus: () => unique({ op: 'detourneDuLanceur' }, { rounds: 3 }) },
   { nom: 'incomingAttackMod', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'incomingAttackMod', mode: 'melee', amount: -10 }], attendus: () => unique({ op: 'incomingAttackMod', mode: 'melee', amount: -10 }, { rounds: 3 }) },
   {

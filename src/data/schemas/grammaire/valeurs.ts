@@ -2005,6 +2005,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ dosesDuJour: ref('trapping') }), { dosesDuJour: { label: "doses prises ce jour" } }), 'optionsDeFormule', 'dosesDuJour'),
       // HEP 30.
       marquerProduit(nommerChamps(z.strictObject({ mouvement: z.literal(true) }), { mouvement: { label: "Mouvement" } }), 'optionsDeFormule', 'mouvement'),
+      // CRB 070 l.527.
+      marquerProduit(nommerChamps(z.strictObject({ skillOf: ref('skill') }), { skillOf: { label: "valeur d’une Compétence" } }), 'optionsDeFormule', 'skillOf'),
       // Lustria 83 l.114.
       marquerProduit(nommerChamps(z.strictObject({ cransSousLaTaille: sizeCategorySchema }), { cransSousLaTaille: { label: "crans sous la Taille" } }), 'optionsDeFormule', 'cransSousLaTaille'),
       // LSS 41 l.41.

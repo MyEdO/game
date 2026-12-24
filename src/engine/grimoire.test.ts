@@ -206,7 +206,7 @@ describe('lecture au grimoire (LDB 47 l.21)', () => {
       items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, qualities: [], enc: 0, equipped: false }],
     });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(true);
-    applyOps(c, [resoudreLeChoixDOp({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
+    applyOps(c, [...resoudreLeChoixDOp({ op: 'grantTrait', trait: { id: 'lanceur-de-sorts' }, choix: true }, 'feu')], { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT });
     expect(canCastFromGrimoire(c, sp('couronne-de-flammes'), CAT)).toBe(false);
   });
 });

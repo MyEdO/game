@@ -29,7 +29,10 @@ export function formatSpellRange(r: SpellRange): string {
   switch (r.kind) {
     case 'self': return t('spellFmt.self');
     case 'touch': return t('spellFmt.touch');
-    case 'distance': return t('spellFmt.distance', { n: fmtMeasure(r.value), unit: unitWord(r.value, r.unit) });
+    case 'distance': {
+      const portee = t('spellFmt.distance', { n: fmtMeasure(r.value), unit: unitWord(r.value, r.unit) });
+      return r.maximum ? t('spellFmt.porteeMaximum', { portee }) : portee;
+    }
     case 'special': return r.text;
   }
 }

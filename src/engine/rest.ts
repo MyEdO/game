@@ -19,7 +19,7 @@
 import { CATEGORY_BY_SOURCE_KIND, Combatant, UpkeepDeferTest, type Difficulty } from './types';
 import { RNG } from './dice';
 import { rollTest, type TestResult } from './tests';
-import { effectiveChar, bonus } from './characteristics';
+import { bonusDe } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import {
   epuiserLesRoundsHorsCombat,
@@ -117,7 +117,7 @@ export function dailyDiseaseUpkeep(
   if (c.dead) return [];
   const log: EntreeDuJournal[] = [];
   if (c.diseases?.length) {
-    log.push(...tickDisease(c, MINUTES_PER_DAY, ouvrir, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat, caredFor));
+    log.push(...tickDisease(c, MINUTES_PER_DAY, ouvrir, defer, bonusDe(c, 'endurance', undefined, cat), peutDeclarer, cat, caredFor));
     log.push(...syncDerivedConditions(c, cat));
   }
   // CRB 040 l.7 ; CRB 039 l.195
@@ -144,7 +144,7 @@ export function poserLeTempsDeLaFiche(
   c: Combatant, maladieId: string, sur: TempsDu['sur'], total: number, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
   peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
 ): EntreeDuJournal[] {
-  const log = poserLeTemps(c, maladieId, sur, total, ouvrir, cycleDeFiche(c, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat), cat);
+  const log = poserLeTemps(c, maladieId, sur, total, ouvrir, cycleDeFiche(c, defer, bonusDe(c, 'endurance', undefined, cat), peutDeclarer, cat), cat);
   log.push(...syncDerivedConditions(c, cat));
   return log;
 }
@@ -285,7 +285,7 @@ export function applyRecoveryDay(
   jour: JourDeRecuperation = { journeesDeRepos: 0 },
 ): void {
   if (c.dead || c.outOfRencontre || unstable(c, cat)) return;
-  const be = bonus(effectiveChar(c, 'endurance', cat));
+  const be = bonusDe(c, 'endurance', undefined, cat);
   // CRB 038 l.13. La clôture ne joue aucun des effets du sommeil (CRB 042 l.93-95).
   if (jour.blessuresARecuperer !== undefined) return rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
   // LDB 18 l.338

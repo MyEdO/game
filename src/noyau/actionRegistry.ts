@@ -81,7 +81,7 @@ import { estUneOuverture, ouvertureDuSoin } from './soin';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
-import { spendableAdvantage } from './combat/advantagePool';
+import { elanTransmissible, spendableAdvantage } from './combat/advantagePool';
 import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactionDeBouclierPortee } from './combat/porteBouclier';
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -524,9 +524,10 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Aucun Mouvement parcouru ce Tour (`movedPreAction`), un Mouvement perdu ou absent (Empoigné) n'en étant pas un. VDM 02 l.141 */
   'mouvement-non-entame': ({ battle }) => (battle.movedPreAction ? no({ motif: 'movementStarted' }) : ok),
   /** L'actif a de l'élan à transférer. LDB 09 l.128 ; CRB 037 l.29 */
-  'momentum-transmissible': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 ? ok : no({ motif: 'elanInsuffisant', qui: nomDe(ctx.active), cout: 1, avantage: 0 })),
+  'momentum-transmissible': (ctx) => (elanTransmissible(ctx.battle, ctx.active, catalogueDu(ctx)) > 0 ? ok
+    : no(spendableAdvantage(ctx.battle, ctx.active) > 0 ? { motif: 'transfertDAvantageRefuse', qui: nomDe(ctx.active) } : { motif: 'elanInsuffisant', qui: nomDe(ctx.active), cout: 1, avantage: 0 })),
   /** L'actif a le Momentum, et des alliés du rang à qui le donner (`alliesDuRang`). CRB 021 l.228 */
-  'rang-a-transmettre': (ctx) => (spendableAdvantage(ctx.battle, ctx.active) > 0 && alliesDuRang(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'noRank' })),
+  'rang-a-transmettre': (ctx) => (elanTransmissible(ctx.battle, ctx.active, catalogueDu(ctx)) > 0 && alliesDuRang(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'noRank' })),
   /** La réaction de Porte-Bouclier qui prête les PA du bouclier, bouclier en main. CRB 021 l.592 */
   'porte-bouclier-du-crb': (ctx) => (reactionDeBouclierPortee(ctx.active, bouclierUtilisable(ctx.active, catalogueDu(ctx)), 'porteBouclierPreteSesPa', catalogueDu(ctx)) ? ok : no({ motif: 'noShieldsman' })),
   /** La réaction de ce Round libre et payable. CRB 021 l.592 */

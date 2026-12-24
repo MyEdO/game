@@ -13,7 +13,7 @@ import { battleRng } from '../battleRng';
 import { rollTest } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { testValue, type TestDesigne } from '../../engine/skills';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import {
   poserLEtat,
   isOutOfAction,
@@ -125,7 +125,7 @@ export function tirerLesVents(battle: BattleState, catalogue: Catalogue): { entr
 /** Seuil de la règle optionnelle « Se fatiguer » (LDB 16 l.97). Inerte tant que `combat-se-fatiguer` est
  *  inactive (aucun tirage RNG consommé → franchissement de Round iso-comportement). */
 function fatigueThreshold(c: Combatant, catalogue: Catalogue): number {
-  return bonus(effectiveChar(c, 'endurance', catalogue));
+  return bonusDe(c, 'endurance', undefined, catalogue);
 }
 /** Conséquence d'un Test de Résistance « se-fatiguer » (LDB 16 l.97) — partagée par le hook (ENNEMIS)
  *  et l'applier (HÉROS). */

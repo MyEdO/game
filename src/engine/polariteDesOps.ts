@@ -56,11 +56,12 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle':
     case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR': case 'statutAuxTests': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti':
       return true;
-    case 'poserDesQualites': return op.auChoix === 'atout' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
+    case 'poserDesQualites': return op.auChoix === 'atout' || op.auChoix === 'retouche' || !!op.retire?.every((id) => entreeDe('qualities', id, cat)?.polarite === 'defaut') || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
     case 'castingNumberMod': return (op.modificateur.delta ?? 0) < 0 || (op.modificateur.divide ?? 1) > 1;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) > 0;
     case 'charMod': return op.mod > 0;
+    case 'bonusMod': return op.amount > 0;
     case 'tailleEnForceOpposee': return op.crans > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
     case 'testMod': case 'diseaseTestMod': return op.amount > 0;
@@ -85,13 +86,14 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
     case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
     case 'testAuMouvement':
-    case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'detourneDuLanceur':
+    case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'detourneDuLanceur': case 'cibleDetournee': case 'avantageRefuse':
       return true;
-    case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
+    case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.retire?.every((id) => entreeDe('qualities', id, cat)?.polarite === 'atout') || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
     case 'severiteSubie': return op.amount > 0;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;
     case 'charMod': return op.mod < 0;
+    case 'bonusMod': return op.amount < 0;
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;
     case 'testMod': case 'diseaseTestMod': return op.amount < 0;
     case 'gainResource': return montantSigne(op, cat) < 0;

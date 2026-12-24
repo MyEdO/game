@@ -21,6 +21,7 @@ import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type {
   CibleEtendue,
   EssaiDArmure,
+  MatiereDArmure,
   ModeDeTouche,
   NatureDeMention,
   PreparationId,
@@ -297,6 +298,9 @@ export type QualityInstance = {
   /** La minute d'horloge où s'éteint une Qualité posée pour un temps (`poserDesQualites`) ; absente, elle dure. Lue par
    *  `synchroniserLaMagieDesObjets`. ADE II 04 l.163, l.293 */
   jusquA?: number;
+  /** La minute d'horloge où revient un Défaut retiré pour un temps (`poserDesQualites.retire`) ; tant qu'elle est là, il
+   *  n'agit pas. LDB 48 l.446 ; CRB 071 l.482 */
+  suspendueJusquA?: number;
   majoration?: never;
 } | {
   id: string;
@@ -306,6 +310,7 @@ export type QualityInstance = {
   value?: never;
   arg?: never;
   jusquA?: never;
+  suspendueJusquA?: never;
 };
 
 /** Les côtés de montage d'une pièce d'artillerie sur un navire (`FireArc`), dans l'ordre horaire depuis la proue. */
@@ -521,6 +526,9 @@ export interface ConditionInstance {
     /** Difficulté des Tests qui éliminent ce pion, dictée par sa pose (op `condition.difficulte`), lue par
      *  `difficulteDeLEtat` ; sans suite propre. LDB 16 l.70 ; MDG 16 l.226 */
     difficulte?: Difficulty;
+    /** Caractéristique du Test qui retire ce pion, dictée par sa pose (op `condition.retraitPar`) ; sans suite propre.
+     *  LDB 48 l.353 ; CRB 071 l.410 */
+    retraitPar?: CharKey;
     /** Ce pion inflige ses Dégâts au porteur que l'État ne blesse pas (`etatSansDegats`) : sa source est magique, hors du
      *  Domaine admis. VDM 13 l.510 */
     blesse?: true;
@@ -843,6 +851,8 @@ export interface ActiveEffect {
   apAt?: Partial<Record<HitLocation, number>>;
   /** Les PA `apAll`/`apAt` de cet effet ne valent que contre ce type d'attaque (op `ap` à `attackType`). LDB 48 l.134 */
   apContre?: Weapon['type'];
+  /** Ils ne valent que contre une arme ou un projectile de cette matière (op `ap` à `matiereDeLArme`). CRB 071 l.229 */
+  apContreLaMatiere?: MatiereDArmure;
   /** Ce que le porteur doit encore, en sous de cuivre (op `dette`), réclamé à la clôture de chaque intermède
    *  (`devisDeCloture`). DSLF 040 l.19 */
   dette?: number;
@@ -897,7 +907,7 @@ export interface ActiveEffect {
    *  échéance ne passe pas par ici — il est structurel (`engine/ops.ts`, op `grantTalent`) —, sauf `enPlus`, les
    *  niveaux qu'il ajoute au Talent possédé, sans échéance ou non. LSS 41 l.77 ; LSS 50 l.47. Rendu à
    *  l'affichage par `talentConcrete`. */
-  grantedTalent?: { talentId: string; spec?: string; enPlus?: number };
+  grantedTalent?: { talentId: string; spec?: string; enPlus?: number; deNouveau?: true };
   /** Instance de symptôme OCTROYÉE sans maladie par cet effet (op `grantSymptom` sans `disease`), lue tant que l'effet
    *  dure par la porte des symptômes actifs `activeSymptoms`, comme `grantedTalent` par `effectiveTalents`. CRB 040 l.7 ;
    *  CRB 031 l.92-94 */
@@ -929,7 +939,7 @@ export interface ActiveEffect {
    *  Compétence (`skill`, Spécialisation comprise) OU par Caractéristique (`characteristic`), `bonus` déjà résolu numérique.
    *  Lus par `skillDRBonusLines`/`charDRBonusOf` (engine/ops), `surReussite` sur un Test réussi ; `testBrut` par
    *  `drDesTestsBruts`. MDG 09 l.232, l.236 ; CRB 038 l.159 */
-  drBonus?: ({ skill?: RefDesignee; domaine?: string; milieux?: readonly string[]; bonus: number; surReussite?: true } | { characteristic: CharKey; bonus: number; testBrut?: true; surReussite?: true })[];
+  drBonus?: ({ skill?: RefDesignee; domaine?: string; milieux?: readonly string[]; contexte?: ContexteDeTest; bonus: number; surReussite?: true } | { characteristic: CharKey; bonus: number; testBrut?: true; surReussite?: true })[];
   /** Aucun point de Chance (`toute`), ou aucun aux Tests de cette Caractéristique, sa Compétence comprise (op
    *  `chanceInterdite`). Lu par `chanceInterdite` (engine/skills). Lustria 83 l.126 ; CRB 047 l.77 */
   chanceInterdite?: CharKey | 'toute';

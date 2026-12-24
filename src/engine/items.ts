@@ -2427,15 +2427,16 @@ export interface ObjetVise {
   porte: boolean;
 }
 
-/** Les objets de métal non magiques de `c` que vise un sort (`SpellData.cibleObjet`), tenus puis portés ; les deux bras, ou les
- *  deux jambes, sont une seule partie du corps. LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
+/** Les objets de métal de `c` que vise un sort (`SpellData.cibleObjet`), tenus puis portés ; les deux bras, ou les
+ *  deux jambes, sont une seule partie du corps. LDB 48 l.423, l.446 ; VDM 05 l.314 ; CRB 071 l.444, l.482 */
 export function objetsDeMetal(c: Combatant, vise: NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>, cat: Catalogue = catalogueDuProcessus()): ObjetVise[] {
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
+  const aRetoucher = vise === 'metal';
   const tenus = c.weapons
-    .filter((w) => estUneVraieArme(w) && w.uid !== undefined && w.derivedFromItem == null && w.matiere === 'metal' && !estMagique(w, cat))
+    .filter((w) => estUneVraieArme(w) && w.uid !== undefined && w.derivedFromItem == null && w.matiere === 'metal' && (aRetoucher ? !!objetSourceDeLArme(c, w) : !estMagique(w, cat)))
     .map((w): ObjetVise => ({ uid: w.uid!, label: dataLabel(w.label), porte: false }));
   const portes = [...new Set(LOCALISATIONS_DE_COUP.flatMap((loc) => piecesPorteesA(c, loc)))]
-    .filter((it) => matiereDuGroupe(it.subType, cat) === 'metal' && !estMagique(it, cat) && (vise === 'metalNonMagique' || parties(it) === 1))
+    .filter((it) => matiereDuGroupe(it.subType, cat) === 'metal' && (aRetoucher || (!estMagique(it, cat) && (vise === 'metalNonMagique' || parties(it) === 1))))
     .map((it): ObjetVise => ({ uid: it.uid, label: dataLabel(it.label), porte: true }));
   return [...tenus, ...portes];
 }
@@ -2945,6 +2946,6 @@ export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Cata
   const damage: WeaponDamageSpec = 'flat' in w
     ? { plusBF: w.plusBF || (a != null && 'plusBF' in a && a.plusBF), flat: w.flat + (a != null && 'flat' in a ? a.flat : 0) }
     : 'aucun' in w ? (a ?? w) : w; // arme « Spécial » (literal) → inchangée
-  const fusionnee: Weapon = { ...weapon, damage, qualities };
+  const fusionnee: Weapon = { ...weapon, damage, qualities, matiere: ammo.matiere };
   return { ...fusionnee, reload: qualityIndice(fusionnee, 'recharge', cat) ?? 0 };
 }

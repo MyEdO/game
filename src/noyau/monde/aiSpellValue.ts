@@ -25,7 +25,8 @@ import {
   type LigneDeSource,
   type Difficulty,
 } from '../../engine/types';
-import { bonus, effectiveChar, forceDuPorteur } from '../../engine/characteristics';
+import { DIFFICULTES } from '../../engine/types';
+import { effectiveChar, forceDuPorteur, bonusDe } from '../../engine/characteristics';
 import { armourPhysiqueAt, bypassedAP, type ArmourBypass } from '../../engine/armourBypass';
 import {
   attackTestOf,
@@ -268,13 +269,13 @@ function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: 
   const md = toucheParLIncantation(spell) ? missileDamage(spell) : null;
   if (!md || (target && !projectileFrappe(caster, spell, target, undefined, cat))) return 0;
   let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat) + slBonus(drs, spell.damagePerSL);
-  if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);
+  if (target) dmg -= (md.ignoreBE ? 0 : finite(bonusDe(target, 'endurance', undefined, cat), 0)) + mitigationDuCorps(target, md.bypass, cat);
   return Math.max(1, dmg);
 }
 
-/** L'objet de `target` que `spell` détruirait d'office (`objetViseDOffice`). CRB 071 l.444 */
+/** L'objet de `target` que `spell` détruirait d'office (`objetViseDOffice`) ; aucun quand il le retouche. CRB 071 l.444, l.482 */
 const objetViseSur = (caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue): ObjetVise | undefined =>
-  (spell.cibleObjet ? objetViseDOffice(objetsDeMetal(target, spell.cibleObjet, cat), frappeDuProjectile(caster, target, spell, cat) >= target.wounds.current) : undefined);
+  (spell.cibleObjet && spell.cibleObjet !== 'metal' ? objetViseDOffice(objetsDeMetal(target, spell.cibleObjet, cat), frappeDuProjectile(caster, target, spell, cat) >= target.wounds.current) : undefined);
 
 /** Ce que perd `target` à voir détruit l'objet qu'elle tient : l'attaque qu'elle n'a plus, sur l'horizon. LDB 48 l.423 ;
  *  CRB 071 l.444 */
@@ -294,7 +295,7 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
     if (target && op.onlyGroups && !op.onlyGroups.some((g) => groupMatch(g, groupesDe(target, cat), cat))) return 0;
     let dmg = finite(formulaExpectation(op.amount, caster, cat, target ?? GENERIC_DUMMY(cat), indice), 0) + slBonus(drs, op.perSL);
     // `wounds` d'`applyOps` (`engine/ops.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
-    if (target) dmg -= (op.ignoreTB === false ? finite(bonus(effectiveChar(target, 'endurance', cat)), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
+    if (target) dmg -= (op.ignoreTB === false ? finite(bonusDe(target, 'endurance', undefined, cat), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
     return Math.max(op.min ?? 0, dmg);
   }
   if (op.op === 'reduceToZero') return target ? Math.max(0, target.wounds.current) : 0;
@@ -306,11 +307,11 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
   return 0;
 }
 
-/** Les ops « à la cible » du sort ; s'il tue ou suspend la mort, celles seules que ses Conditions ouvrent contre `cible`. LDB 42 l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.93, l.107 ; CRB 071 l.139 */
+/** Les ops « à la cible » du sort ; s'il tue, bannit ou suspend la mort, celles seules que ses Conditions ouvrent contre `cible`. LDB 42 l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.93, l.107 ; CRB 071 l.139 */
 function opsSurLaCible(caster: Combatant, cible: Combatant, spell: SpellData, cat: Catalogue): GameOp[] {
   const ops = spellOps(spell.effects, 'target');
   const trie = spellOps(spell.effects, 'caster').some((o) => o.op === 'zone' && !!o.dedans && !!(o.affects ?? o.gate));
-  if (!spell.effects || !(trie || ops.some((o) => o.op === 'kill' || o.op === 'deathWard'))) return ops;
+  if (!spell.effects || !(trie || ops.some((o) => o.op === 'kill' || o.op === 'banish' || o.op === 'deathWard'))) return ops;
   return spellOps(reecrireFlow(spell.effects, brancheOuverte(combatConditionCtx(cible, { caster, catalogue: cat }), cat)), 'target');
 }
 
@@ -334,7 +335,7 @@ function malDuDieu(caster: Combatant, cible: Combatant, spell: SpellData, ctx: O
  */
 export function expectedSpellOutput(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue, drs: DrsDuCtx = drsMedians(cat)): number {
   let total = missileComponent(caster, target, spell, cat, drs);
-  for (const op of spellOps(spell.effects, 'target')) total += damageOpOutput(op, caster, target, cat, drs);
+  for (const op of target ? opsSurLaCible(caster, target, spell, cat) : spellOps(spell.effects, 'target')) total += damageOpOutput(op, caster, target, cat, drs);
   return total;
 }
 
@@ -653,10 +654,10 @@ function valeurDeLElan(c: Combatant, avantage: number, ctx: OpEvalCtx, cat: Cata
 
 /** La probabilité, déterministe, que le Sort `spell` de `caster` passe les Tests que sa cible lui oppose : celui de Contact
  *  (`testDuContact`), la Capacité de Combat du lanceur contre la meilleure de la CC et de l'Agilité de la cible, ou seule
- *  quand il est simple ; et la résistance de la cible (`opposed`), une chance sur deux tant que sa garde est ouverte, comme à
+ *  quand il est simple ; et la résistance de la cible (`opposed`), une chance sur deux, à sa Difficulté près, tant que sa garde est ouverte, comme à
  *  `openCastOpposition`. LDB 46 l.103-105 ; #6035 */
 export function oppositionDiscount(spell: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue): number {
-  return chanceDeToucher(spell, caster, target, cat) * (resisteAuSort(spell, caster, target, cat) ? 0.5 : 1);
+  return chanceDeToucher(spell, caster, target, cat) * (resisteAuSort(spell, caster, target, cat) ? chanceDeLOppose(0, DIFFICULTES[spell.opposed?.difficulty ?? 'intermediaire'].valeur) : 1);
 }
 
 function resisteAuSort({ opposed }: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue): boolean {

@@ -134,7 +134,7 @@ import {
 import { skillCharacteristicById } from '../engine/character';
 import { partieDuBrasInutilisable } from '../engine/bras';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
-import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
+import { blessuresReconciliees, bonusDe } from '../engine/characteristics';
 import { castingKindOf } from '../engine/combatFeatures/dispatch';
 import {
   add,
@@ -946,7 +946,7 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
   if (status) cocherUnAchat(clone); // CRB 045 l.62
   applyTalentAcquisition(clone, talentId, spec, cat);
   reporterLaHausseDesMaxima(clone, maximaAvant, cat);
-  const q = castingKindOf(talentId, cat) === 'mineure' ? bonus(effectiveChar(clone, 'force-mentale', cat)) : 0;
+  const q = castingKindOf(talentId, cat) === 'mineure' ? bonusDe(clone, 'force-mentale', undefined, cat) : 0;
   return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'talent', talent, ...(q > 0 ? { sortsMineurs: q } : {}) }, false) };
 }
 

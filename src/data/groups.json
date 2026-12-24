@@ -467,6 +467,18 @@
     "maison": "Groupe relatif (#3045) : toute source qui ne porte aucune des Races du porteur, une source sans Race comprise. Lecture révisable."
   },
   {
+    "id": "allies",
+    "type": "groups",
+    "label": "Alliés",
+    "relatif": "alliesDuPorteur",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 260,
+      "note": "CRB 074 l.91"
+    },
+    "maison": "Groupe relatif (#3045) : tout autre combattant du camp du porteur ; un interlocuteur n’en est pas. Lecture révisable."
+  },
+  {
     "id": "personnes-qui-ne-leur-offrent-rien",
     "type": "groups",
     "label": "Personnes qui ne leur offrent rien",

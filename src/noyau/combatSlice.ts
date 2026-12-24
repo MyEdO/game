@@ -244,7 +244,7 @@ import {
 } from '../engine/engagement';
 import { setGrapple } from '../engine/grapple';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
-import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
+import { avantageDiffere, campGain, cederLeMomentum, elanTransmissible, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
 import { gacherLaVisee } from './visee';
 import { alliesSansBouclier, payerLaReaction, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
@@ -261,7 +261,7 @@ import { ligneSansJet, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
-import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
+import { bonusDe } from '../engine/characteristics';
 import { spendResolveForPsychImmunity, calmeDAcquisition, ciblesDAnimositeAcquise, PSY } from '../engine/psychology';
 import {
   recomputeLoadout,
@@ -1832,7 +1832,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       const cat = get().catalogue;
-      if (!active || spendableAdvantage(battle, active) <= 0) return;
+      if (!active || elanTransmissible(battle, active, cat) <= 0) return;
       const duLDB = regleDElanJoue('commandementDuLDB', cat);
       if (duLDB && (battle.acted || !canTakeAction(active, cat))) return;
       const allie = alliesAPorteeDeVoix(get().scene, active, battle.combatants).find((c) => c.id === allieId);
@@ -1905,7 +1905,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const battle = get().battle;
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
-      if (!active || spendableAdvantage(battle, active) <= 0) return;
+      if (!active || elanTransmissible(battle, active, get().catalogue) <= 0) return;
       const allies = alliesDuRang(get().scene, battle, active, get().catalogue);
       if (!allies.length) return;
       const don = cederLeMomentum(get, active, allies);
@@ -2540,7 +2540,7 @@ export function createCombatSlice(get: Get, set: Set) {
       set({
         pendingHeal: {
           healerId: healer.id, healerName: nomDe(healer), targetId: target.id,
-          mode, intBonus: bonus(effectiveChar(healer, 'intelligence', get().catalogue)),
+          mode, intBonus: bonusDe(healer, 'intelligence', undefined, get().catalogue),
           fourniture, roll: null, ...ISSUE_AVANT_LE_JET, ...soinDuTest(get(), healer, test, mode, target, undefined, remede),
         },
         battle: { ...battle, action: null },

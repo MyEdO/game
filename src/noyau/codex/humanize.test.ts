@@ -258,7 +258,7 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'attrMod', attr: 'wounds', mod: 2 })).toBe('gagne +2 Blessures (maximum)');
     expect(dit({ op: 'attrMod', attr: 'fortune', mod: -1, pourLaProchaineAventure: 'pendant' })).toMatch(/^perd 1 Chance \(maximum\)/);
     expect(dit({ op: 'attrMod', attr: 'wounds', mod: { times: { of: { bonusOf: 'endurance' }, factor: -1 } } })).toBe('perd le Bonus d’Endurance Blessures (maximum)');
-    expect(dit({ op: 'sbBonus', amount: -1 })).toBe('perd 1 au Bonus de Force');
+    expect(dit({ op: 'bonusMod', characteristic: 'force', amount: -1 })).toBe('perd 1 au Bonus de Force');
     expect(dit({ op: 'corruption', amount: -1 })).toBe('perd 1 point de Corruption');
   });
 

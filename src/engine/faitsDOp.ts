@@ -6,7 +6,7 @@ import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 import { slBonus } from './formule';
 import { dechirureFractureFicheId, traumaAvecConvalescence, type SequelleNeuve } from './trauma';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { deDivise, findTableEntry } from './tables';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
@@ -544,7 +544,7 @@ export function munitionDesQualites(
 /** La fracture que pose l'op, son dé de convalescence encore dû. RM 48 l.273 */
 export function fractureDeLOp(o: Extract<GameOp, { op: 'fracturer' }>, target: Combatant, ctx: OpsCtx): SequelleNeuve {
   const [lieu, cat] = [ctx.location ?? 'corps', catalogueDu(ctx)];
-  return traumaAvecConvalescence(dechirureFractureFicheId('fracture', o.gravite, lieu), bonus(effectiveChar(target, 'endurance', cat)), lieu, cat);
+  return traumaAvecConvalescence(dechirureFractureFicheId('fracture', o.gravite, lieu), bonusDe(target, 'endurance', undefined, cat), lieu, cat);
 }
 
 /** Les dés qu'une op déclare en propre, hors ceux de ses formules (`desDesFormules`) : `demandesDeDes` les annonce à la porte,

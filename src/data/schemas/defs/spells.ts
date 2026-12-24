@@ -11,6 +11,7 @@ import { document } from '../grammaire/document';
 import {
   enumNomme,
   castingNumberModSchema,
+  difficultySchema,
 } from '../grammaire/valeurs';
 import {
   armourBypassSchema,
@@ -132,8 +133,8 @@ const champs = {
   voisins: voisinsDuProjectileSchema.optional(),
   /** CRB 071 l.65 */
   localisationAuChoix: z.literal(true).optional(),
-  /** LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
-  cibleObjet: enumNomme({ metalNonMagique: 'Un objet de métal non magique', metalNonMagiqueDUnePartie: 'Un objet de métal non magique, qui couvre une seule partie du corps s’il est une armure' }).optional(),
+  /** LDB 48 l.423, l.446 ; VDM 05 l.314 ; CRB 071 l.444, l.482 */
+  cibleObjet: enumNomme({ metal: 'Un objet de métal, que ses effets retouchent', metalNonMagique: 'Un objet de métal non magique', metalNonMagiqueDUnePartie: 'Un objet de métal non magique, qui couvre une seule partie du corps s’il est une armure' }).optional(),
   impactDiffere: impactDiffereSchema.optional(),
   breathAttack: souffleDuSortSchema.optional(),
   /** LDB 51 l.17 */
@@ -142,7 +143,9 @@ const champs = {
     ...sujetDuJetSchema.shape,
     /** Évaluée par cible, lanceur et cible : fermée, la cible ne s'oppose pas (`openCastOpposition`). #6035 */
     garde: conditionSchema.optional(),
-  }), { skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' }, garde: { label: 'Cibles qui s’opposent' } }).optional(),
+    /** Intermédiaire (+0) sans elle. CRB 073 l.20 */
+    difficulty: difficultySchema.optional(),
+  }), { skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' }, garde: { label: 'Cibles qui s’opposent' }, difficulty: { label: 'Difficulté', hint: 'Absente : Intermédiaire' } }).optional(),
   /** CRB 071 l.87 */
   contactALaMain: z.literal(true).optional(),
   /** #3666 */
@@ -158,7 +161,7 @@ const champs = {
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'contactALaMain'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'contactALaMain', 'opposed'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
@@ -193,7 +196,7 @@ const doc = document(
     missileContre: { label: 'Projectile contre', hint: 'Les cibles que le projectile magique frappe ; les autres ne subissent que les effets du sort' },
     voisins: { label: 'Autres cibles de la Zone', hint: 'La touche de projectile magique que subissent les autres cibles de la Zone d’Effet' },
     localisationAuChoix: { label: 'Localisation au choix', hint: 'Le lanceur choisit la Localisation touchée' },
-    cibleObjet: { label: 'Objet visé', hint: 'Le sort détruit un objet que porte la cible ; tenu, il ne la frappe pas' },
+    cibleObjet: { label: 'Objet visé', hint: 'L’objet que porte la cible : le sort le retouche, ou le détruit s’il n’est pas magique ; tenu, le métal qui fond ne la frappe pas' },
     impactDiffere: { label: 'Impact différé', hint: 'Le projectile magique tombe à la fin d’un Round suivant, là où un Test le guide' },
     breathAttack: { label: 'Sort Souffle', hint: 'Délégué à l’attaque de zone du Trait Souffle, au Type du Domaine du lanceur sans Type fixé' },
     breathType: { label: 'Type de Souffle fixé', hint: 'Type de Souffle du sort Souffle, à la place de celui du Domaine du lanceur' },
@@ -213,7 +216,7 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
-    nullables: ['damagePerSL'],
+    nullables: ['damagePerSL', 'opposed'],
     espace: { discriminant: 'family', marqueurs: ['cn'] },
     /** LDB 48 l.495 */
     affinerEntree: (entree) =>

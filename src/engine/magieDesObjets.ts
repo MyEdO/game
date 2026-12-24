@@ -1,6 +1,6 @@
 /**
  * LA MAGIE D'UN OBJET DORT, S'ÉVEILLE ET S'ÉTEINT (MyEdO/game#738) : seul écrivain d'`ItemInstance.magieEndormie`, lu
- * sur les Qualités de l'objet (`magieSi`, `entretien`, `QualityInstance.jusquA`), son porteur et où il se trouve. Les
+ * sur les Qualités de l'objet (`magieSi`, `entretien`, `QualityInstance.jusquA`, `suspendueJusquA`), son porteur et où il se trouve. Les
  * lecteurs qui agissent passent par `resolveQualities`, `sansMagieEndormie` et `passifsDeLaFiche`
  * (`engine/qualities/dispatch.ts`). ADE II 04 l.159-172, l.289-297
  */
@@ -30,7 +30,7 @@ const peutParler = (c: Combatant, cat: Catalogue): boolean =>
 const qualitesQuiEndorment = (it: ItemInstance, cat: Catalogue): Qualite[] =>
   (it.qualities ?? []).flatMap((instance) => {
     const data = entreeDe('qualities', instance.id, cat);
-    return data && (data.magieSi || data.entretien || instance.jusquA !== undefined) ? [{ instance, data }] : [];
+    return data && (data.magieSi || data.entretien || instance.jusquA !== undefined || instance.suspendueJusquA !== undefined) ? [{ instance, data }] : [];
   });
 
 /** La Qualité posée `q` est-elle échue à la minute `a` ? ADE II 04 l.163, l.293 */
@@ -39,7 +39,12 @@ const echue = ({ jusquA }: QualityInstance, a: number): boolean => jusquA !== un
 /** L'état de `it`, que tient `c`, sous `ou` : ses Qualités, depuis quand il le tient, et la Particularité qui l'endort. */
 function etatDeLaMagie(c: Combatant, it: ItemInstance, ou: CirconstancesDeLaMagie, cat: Catalogue): Pick<ItemInstance, 'qualities' | 'tenuDepuis' | 'magieEndormie'> {
   const durables = it.qualities.filter((q) => !echue(q, ou.gameTime) || entreeDe('qualities', q.id, cat)?.subType === 'particularite');
-  const qualities = durables.length === it.qualities.length ? it.qualities : durables;
+  const revenues = durables.map((q) => {
+    if (q.suspendueJusquA === undefined || q.suspendueJusquA > ou.gameTime) return q;
+    const { suspendueJusquA: _echue, ...revenue } = q;
+    return revenue;
+  });
+  const qualities = revenues.length === it.qualities.length && revenues.every((q, i) => q === it.qualities[i]) ? it.qualities : revenues;
   const enJeu = qualitesQuiEndorment({ ...it, qualities }, cat);
   const aujourdhui = dayIndex(ou.gameTime);
   const tenuDepuis = !enJeu.some((q) => q.data.magieSi) ? undefined

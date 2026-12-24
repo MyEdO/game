@@ -108,7 +108,7 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
     patch: {
       pendingCascade: cascade(etapeHote('incantation')),
       pendingCast: { casterId: E.id, targetId: H.id, spellId: 'alerte', missile: false, result: { cast: true, roll: 21, target: 45, sl: drFixe(2), isCritical: false, isFumble: false } },
-      pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: [{ id: H.id, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, result: { oppose: tr(30, 40), resisted: true, margin: 1 } }] },
+      pendingCastOpposition: { test: { characteristic: 'force-mentale' }, difficulty: 'intermediaire', participants: [{ id: H.id, ligne: { base: 40, mods: [], target: 40, difficulty: 'intermediaire' }, result: { oppose: tr(30, 40), resisted: true, margin: 1 } }] },
     },
     flux: ['incantation', 'opposition'],
   },

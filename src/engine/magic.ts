@@ -48,7 +48,7 @@ import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { porteeDuContact, type SortDeContact } from './sortDeContact';
-import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
+import { effectiveArmourAt, bonusDe } from './characteristics';
 import {
   effectiveSkillCharKey,
   possesses,
@@ -677,10 +677,10 @@ export function toucheParLIncantation(spell: SpellLike): boolean {
  *  liés à la Compétence d'incantation (`niveauxAuDR`) et ses bonus `surReussite`. Le casting n'a pas de vue de combat : les
  *  `when` ne s'appliquent pas. Aucune au cœur où la porte des jets les compte dans la cible (`drDesEffetsDansLaCible`,
  *  `drDuPorteur`). LDB 10 l.19 ; MDG 16 l.17 ; MDG 09 l.236 ; CRB 024 l.61 */
-export function castTestTalentDR(c: Combatant, skill: RefDesignee, part: 'porteur' | 'reussite', cat: Catalogue = catalogueDuProcessus(), domaine?: string): LigneDeDR[] {
+export function castTestTalentDR(c: Combatant, skill: RefDesignee, part: 'porteur' | 'reussite', cat: Catalogue = catalogueDuProcessus(), domaine?: string, contexte?: CastTestKind): LigneDeDR[] {
   if (drDesEffetsDansLaCible(cat)) return [];
   const surReussite = part === 'reussite';
-  const bonus = [...skillDRBonusLines(c, skill, { domaine, surReussite }, cat), ...charDRBonusOf(c, effectiveSkillCharKey(c, { skill }, undefined, cat), cat, surReussite)];
+  const bonus = [...skillDRBonusLines(c, skill, { domaine, surReussite, contexte }, cat), ...charDRBonusOf(c, effectiveSkillCharKey(c, { skill }, undefined, cat), cat, surReussite)];
   return surReussite ? [...niveauxAuDR(c, { skill }, () => false, cat), ...bonus] : [...bonus, ...offTerrainTestDRLines(c, cat)];
 }
 
@@ -1047,7 +1047,7 @@ export function lignesDuTestDeMagie(
     const skill: RefDesignee = kind === 'focalisation' ? { id: 'focalisation' }
       : kind === 'dissipation' ? incantationArcane().skill
         : spell ? castInfo(spell).skill : { id: 'langue' };
-    return [...castTestTalentDR(caster, skill, part, cat, spell?.domainId?.id), ...(part === 'reussite' ? lignesDuLieu(spell ?? {}, kind, part, ctx.env, caster, cat) : [])];
+    return [...castTestTalentDR(caster, skill, part, cat, spell?.domainId?.id, kind), ...(part === 'reussite' ? lignesDuLieu(spell ?? {}, kind, part, ctx.env, caster, cat) : [])];
   }
   const armure = kind === 'dissipation' ? 0 : armourCastDRPenalty(caster, undefined, cat);
   const mer = !spell ? 0 : kind === 'focalisation'
@@ -1484,7 +1484,7 @@ export function resolveMagicMissile(
 export function degatsDuProjectile(
   caster: Combatant, degatsDuSort: number, sl: number, overcastDamageSteps: number, source: OvercastSource, cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return degatsDuSort + (missileOvercastDamageBonus(source, overcastDamageSteps, cat) ?? Math.max(0, sl)) + bonus(effectiveChar(caster, 'force-mentale', cat));
+  return degatsDuSort + (missileOvercastDamageBonus(source, overcastDamageSteps, cat) ?? Math.max(0, sl)) + bonusDe(caster, 'force-mentale', undefined, cat);
 }
 
 /** L'Incantation que délivre une attaque de Souffle (LDB 47 l.509 ; LDB 51 l.17 ; CRB 070 l.443), sérialisable : le Sort,
@@ -1587,7 +1587,7 @@ export function evaluateMissile(
   const dom = domainMissileMods(target, auDomaineDuLancement(caster, spell, cat), loc, totalAP, cat); // LRCC 23 l.105 ; LDB 47 l.309
   const damage = degatsDuProjectile(caster, spellDmg?.damage ?? 0, sl, overcastDamageSteps, overcastSourceOf(spell), cat) + dom.bonusDamage;
   // Certains Projectiles ignorent le Bonus d'Endurance et/ou les PA (p.238 + sorts).
-  const tb = spellDmg?.ignoreBE ? 0 : bonus(effectiveChar(target, 'endurance', cat));
+  const tb = spellDmg?.ignoreBE ? 0 : bonusDe(target, 'endurance', undefined, cat);
   const paDuSort = bypassedAP(target, loc, spellDmg?.bypass, totalAP, cat);
   const ap = Math.max(0, totalAP - Math.max(dom.apIgnored, paDuSort));
   const types = typesDuSort(spell.id, auDomaineDuLancement(caster, spell, cat).domainId?.id, cat);
@@ -1724,7 +1724,7 @@ export const focalisationCritiqueImparfaite = (cat: Catalogue = catalogueDuProce
 /** DR accumulé après une Focalisation Critique (`critiqueDeFocalisation`). LDB 46 l.136 ; VDM 02 l.145 ; CRB 070 l.63 */
 export function focusCriticalDR(caster: Combatant, dr: number, ni: number, cat: Catalogue = catalogueDuProcessus()): number {
   return critiqueDeFocalisation(cat) === 'bonus'
-    ? dr + bonus(effectiveChar(caster, 'force-mentale', cat))
+    ? dr + bonusDe(caster, 'force-mentale', undefined, cat)
     : Math.max(dr, ni);
 }
 

@@ -81,6 +81,7 @@ import {
   isOutOfAction,
   combatTestPenalty,
   difficulteDeLEtat,
+  retraitDeLEtat,
   pionsRetirables,
   pionsQuiBlessent,
 } from '../engine/conditions';
@@ -152,8 +153,8 @@ function withSource(effects: TriggeredEffect[], source: EffectSource): Triggered
 
 /** PARAMÈTRE un effet de Trait ou de Qualité par l'ARGUMENT d'instance du porteur (`avecLArgument`), la Difficulté de ses Tests et
  *  États `argDifficulty` étant celle que désigne l'arg (`difficulteDeLArg`). Immuable. LDB 85 l.423-425 */
-function withArg(effects: TriggeredEffect[], arg?: string, value?: number): TriggeredEffect[] {
-  return paramettre(effects, { arg, valeur: value, ...(arg ? { difficulte: difficulteDeLArg(arg) } : {}) });
+function withArg(effects: TriggeredEffect[], arg?: string, value?: number, retrait?: ArgumentDInstance['retrait']): TriggeredEffect[] {
+  return paramettre(effects, { arg, valeur: value, retrait, ...(arg ? { difficulte: difficulteDeLArg(arg) } : {}) });
 }
 
 const paramettre = (effects: TriggeredEffect[], instance: ArgumentDInstance): TriggeredEffect[] =>
@@ -1018,7 +1019,7 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? aSonRound : aSonRound.filter(({ trigger, flow }) =>
       trigger !== 'onRoundEnd' || !flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id));
     if (!effects.length) continue;
-    out.push({ effects: withSource(withArg(effects, difficulteDeLEtat(cond, cat)), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, blessent - derive - reduce), ...(d.condition ? { condition: true as const } : {}) });
+    out.push({ effects: withSource(withArg(effects, difficulteDeLEtat(cond, cat), undefined, retraitDeLEtat(cond)), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, blessent - derive - reduce), ...(d.condition ? { condition: true as const } : {}) });
   }
   return out;
 }

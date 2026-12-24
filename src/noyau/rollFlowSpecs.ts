@@ -1348,17 +1348,17 @@ export const FLOWS = paresseux({
         // Résistance (Magie), LDB 10 l.1016-1020 : le Test pour résister au Sort réussit d'office —
         // la cible RÉSISTE (interprétation : « réussir le Test pour résister » = l'opposition est
         // tenue), DR imposé = Bonus d'Endurance (nourrit la marge).
-        const oppose = forcedTR(jet, 1, cibleDuTest(oppVal), { impose: forced.sl }, oppBase); // dé 01 → double=false
+        const oppose = forcedTR(jet, 1, cibleDuTest(oppVal, pco.difficulty), { impose: forced.sl }, oppBase); // dé 01 → double=false
         return { result: { oppose, resisted: true, margin: Math.max(0, castT.sl - oppose.sl) } };
       }
       if (forced) {
         // Résilience « Je ne faillirai pas ! » : la cible force sa réussite → résiste (l'emporte).
         const cur = part.result;
         const roll = cur ? cur.oppose.roll : 1; // 01 = jet propre garanti (LDB 17 l.68)
-        const oppose = forcedTR(jet, roll, cibleDuTest(oppVal), { plancher: Math.max(cur?.oppose.sl ?? 1, castT.sl + 1, 1) }, oppBase);
+        const oppose = forcedTR(jet, roll, cibleDuTest(oppVal, pco.difficulty), { plancher: Math.max(cur?.oppose.sl ?? 1, castT.sl + 1, 1) }, oppBase);
         return { result: { oppose, resisted: true, margin: Math.max(0, castT.sl - oppose.sl) } };
       }
-      const oppose = { ...rollTest(jet, oppVal, 'intermediaire', battleRng()), base: oppBase };
+      const oppose = { ...rollTest(jet, oppVal, pco.difficulty, battleRng()), base: oppBase };
       const o = resolveOpposed(castT, oppose);
       return { result: { oppose, resisted: o.winner !== 'attaquant', margin: Math.max(0, castT.sl - oppose.sl) } };
     },

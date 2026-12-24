@@ -987,6 +987,7 @@ function libelleDeMitigation(touche: ToucheDuCoup): string {
  *  sur la cible, la ligne ne chiffre rien. LDB 14 l.159 ; LDB 43 l.107 ; LDB 18 l.53, l.55 ; AA 07 l.32 ; LDB 85 l.134 */
 function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { chiffres: unknown }>['chiffres'], sansPrise: Extract<EntreeDuCoup, { chiffres: unknown }>['sansPrise'], transferee: boolean): string {
   if (sansPrise === 'ethere') return t('touche.ethere', { attaquant: touche.attaquant, cible: touche.cible });
+  if (sansPrise === 'type-annule') return t('touche.typeAnnule', { attaquant: touche.attaquant, cible: touche.cible });
   if (sansPrise === 'bouclier-anti-fleches') return t('cf.bouclierAntiFlechesDesagrege', { name: touche.cible });
   const tete = touche.surSoi ? t('touche.teteSurSoi', { attaquant: touche.attaquant }) : touche.sort ? t('touche.teteDuSort', { attaquant: touche.attaquant, sort: refLabel('spells', touche.sort), cible: touche.cible }) : t('touche.tete', { attaquant: touche.attaquant, cible: touche.cible });
   if (touche.coque) return t('touche.sansEffetCoque', { tete, raison: t(touche.coque === 'petites-armes' ? 'touche.coquePetitesArmes' : 'touche.coqueTropPetit') });

@@ -186,7 +186,7 @@ import { distanceDeContact } from '../monde/footprint';
 import { vehiculeDeBord } from '../monde/shipPostes';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { reachTiles } from '../../engine/engagement';
-import { valeurSansTirage } from '../../engine/formule';
+import { slBonus, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { t } from '../../i18n';
 import { libelleDuCout } from '../codex/humanize';
 import { depenserLaChance } from '../rollFlowFactory';
@@ -360,6 +360,11 @@ function sujetDuTestDeclenche(teste: TestDesigne, ft: FlowTest, difficulte: Diff
 /** L'entrée du Test de donnée de `c` résolu sans fenêtre : le journal est sa seule surface. */
 export function entreeDuTestDeclenche(c: Combatant, teste: TestDesigne, ft: FlowTest, difficulte: Difficulty, jet: TestResult, source: EffectSource | undefined): EntreeDuJournal {
   return { sorte: 'jet', camp: campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulte, source), jet), reussi: jet.success };
+}
+
+/** Le Test `ft` aux DR du lancer `drs` : ceux que son échelle `bonusSLPerSL` ajoute au jeteur entrent dans son `bonusSL`. */
+export function testAuDR({ bonusSLPerSL, ...ft }: FlowTest, drs: DrsDuCtx | undefined): FlowTest {
+  return bonusSLPerSL ? { ...ft, bonusSL: (ft.bonusSL ?? 0) + slBonus(drs ?? {}, bonusSLPerSL) } : ft;
 }
 
 /** La ligne de DR que le jeteur d'un Test NON opposé ajoute à son jet (`FlowTest.bonusSL`), à la fiche du foyer de règle de
@@ -865,7 +870,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // celui DÉCLARÉ par la donnée prime, sinon celui DÉRIVÉ de l'entité porteuse (#1262 V2 L6d).
   const { catalogue: cat } = ctx.get();
   const whenHolds = conditionsTenues(ctx.get());
-  const declare = withDerivedStake(avecLeContexteDEtat(node).test, ctx.opsCtx?.source, cat);
+  const declare = testAuDR(withDerivedStake(avecLeContexteDEtat(node).test, ctx.opsCtx?.source, cat), ctx.opsCtx);
   const cible = ctx.target!;
   const c = jeteurDuTest(declare, cible, ctx.caster);
   // Gates de l'op `test` reportées sur le nœud (sémantique IDENTIQUE) — évaluées AVANT de poser l'étape /
@@ -1222,7 +1227,7 @@ export function bandeTriggeredTest(
   }
   if (!surfaces.length) return undefined;
   const { catalogue: cat } = get();
-  const ft = withDerivedStake(avecLeContexteDEtat(node).test, opsCtx?.source, cat);
+  const ft = testAuDR(withDerivedStake(avecLeContexteDEtat(node).test, opsCtx?.source, cat), opsCtx);
   return simpleBatchTestStep(surfaces, ft, { onSuccess: node.reussite, onFail: node.echec }, EMPTY_FLOW, id, conditionsTenues(get()), { ...opsCtx, catalogue: cat });
 }
 

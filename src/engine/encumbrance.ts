@@ -11,6 +11,7 @@ import type { EntreeDe } from '../data/schemas/datasets';
 import type * as encumbranceTiersDef from '../data/schemas/defs/encumbranceTiers';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { effetsAgissants } from './suspension';
 import { garanti } from '../lib/garanti';
 
 export type EncumbrancePenalties = EntreeDe<typeof encumbranceTiersDef>;
@@ -20,17 +21,17 @@ export type EncumbrancePenalties = EntreeDe<typeof encumbranceTiersDef>;
 const palier = (tier: EncumbrancePenalties['tier'], cat: Catalogue): EncumbrancePenalties =>
   ({ ...garanti(collectionDuCatalogue('encumbranceTiers', cat).find((p) => p.tier === tier), tier, 'palier d’Encombrement') });
 
-/** Palier d'Encombrement atteint par `c` : multiples de sa capacité, sans lire la donnée des paliers. LDB 61 l.35-40 ;
- *  CRB 085 l.38-43 */
+/** Palier d'Encombrement atteint par `c` : multiples de sa capacité, et ce qu'un effet y change (op `surcharge`), sans lire la donnée des paliers. LDB 61 l.35-40 ;
+ *  CRB 085 l.38-43 ; LDB 48 l.480-486 ; CRB 071 l.454-464 */
 export function palierAtteint(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EncumbrancePenalties['tier'] {
   const cap = maxEncumbrance(c, cat);
   const enc = totalEncumbrance(c, cat);
   // Capacité non finie (combattant sans F/E — données incomplètes) : aucun palier (et surtout pas
   // « immobile », ce que donneraient les comparaisons `enc <= NaN` toutes fausses).
-  if (!Number.isFinite(cap) || enc <= cap) return 0;
-  if (enc <= cap * 2) return 1;
-  if (enc <= cap * 3) return 2;
-  return 3;
+  const propre = !Number.isFinite(cap) || enc <= cap ? 0 : enc <= cap * 2 ? 1 : enc <= cap * 3 ? 2 : 3;
+  const imposes = effetsAgissants(c).flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'surcharge' ? [o.paliers] : [])));
+  if (imposes.includes('aucun')) return 0;
+  return imposes.reduce<EncumbrancePenalties['tier']>((n, p) => (n + Number(p) >= 3 ? 3 : n + Number(p) === 2 ? 2 : 1), propre);
 }
 
 /** Pénalités d'Encombrement d'un combattant : les VALEURS du palier atteint (`palierAtteint`), lues dans la donnée.

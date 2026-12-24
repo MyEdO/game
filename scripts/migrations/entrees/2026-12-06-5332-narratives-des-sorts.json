@@ -603,30 +603,6 @@
     }
   },
   {
-    "id": "bouclier-magique",
-    "avant": "fb2c64321f706981",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Bouclier magique : Tant que le Sort est actif, ajoutez +(Bonus de Force Mentale) DR quand vous tentez de dissiper un Sort."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "chute",
     "avant": "b84cdf7b611cdcf8",
     "apres": {
@@ -1588,50 +1564,6 @@
     }
   },
   {
-    "id": "couronne-de-flammes",
-    "avant": "23a87fd32dada9df",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "grantTrait",
-                  "trait": {
-                    "id": "peur",
-                    "value": 1
-                  }
-                },
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "seigneur-de-guerre"
-                  }
-                },
-                {
-                  "op": "castPenalty",
-                  "mod": 10,
-                  "rounds": {
-                    "bonusOf": "force-mentale"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Couronne de Flammes : Pour chaque +2 DR, vous pouvez augmenter la valeur de Peur de +1, ou prendre de nouveau le Talent Seigneur de guerre."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "grands-feux-d-u-zhul",
     "avant": "80dd0add23b7cdd0",
     "apres": {
@@ -1689,30 +1621,6 @@
                       }
                     }
                   ]
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "l-egide-d-aqshy",
-    "avant": "f4c6b5f3f2d15124",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "L'Égide d'Aqshy : Vous êtes complètement immunisé aux Dégâts de feu non magiques, y compris les attaques de souffle des monstres et ignorez tout État En flammes que vous subissez. Vous recevez le Trait de créature Protection (9+) (voir page 341) contre les attaques de feu magiques, y compris les Sorts du Domaine du Feu."
                 }
               ]
             }
@@ -1977,87 +1885,6 @@
             }
           ]
         }
-      }
-    }
-  },
-  {
-    "id": "goinfre-costaud",
-    "avant": "37c6646ded330ee3",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "relation",
-              "who": "target",
-              "is": "adversaire"
-            },
-            "alors": {
-              "kind": "test",
-              "test": {
-                "skill": {
-                  "id": "calme"
-                },
-                "difficulty": "complexe",
-                "label": "Goinfre costaud",
-                "menace": "magie"
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "sbBonus",
-                      "amount": 2
-                    }
-                  ]
-                }
-              }
-            },
-            "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "sbBonus",
-                    "amount": 2
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Goinfre costaud : Cependant, lorsque le sort prend fin, elle se retrouve envahie par une faim intense et doit immédiatement se gaver d'un repas conséquent ou gagner un État Exténué."
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "maison": "Valeur maison : seul un adversaire du lanceur souhaite rejeter le don (Test de Calme Complexe) ; un allié l'accepte (ADE2 02 l.827), #5332.",
-      "range": {
-        "kind": "distance",
-        "value": {
-          "bonusOf": "force-mentale"
-        },
-        "unit": "m"
       }
     }
   },
@@ -2330,36 +2157,6 @@
     }
   },
   {
-    "id": "clarte-d-esprit",
-    "avant": "275a9b51c3669907",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "ignoreStatePenalties"
-                },
-                {
-                  "op": "suppressPsych"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Clarté d'esprit : Tous les modificateurs négatifs agissant sur ses pensées – issus d'États, de mutations mentales, de Trait Psychologique ou de n'importe quelle autre source – sont ignorés tant que le Sort est actif."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "fauche-demon",
     "avant": "9b01477ca0aa6388",
     "apres": {
@@ -2383,54 +2180,6 @@
                   "text": "Fauche-démon : Si le Sort bannit avec succès un démon, quiconque regardait en direction de la cible, à moins qu'il possède le Talent Magie des Arcanes (Lumière), reçoit +DR État Aveuglé."
                 }
               ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "filet-d-amyntok",
-    "avant": "a5e408dc4b7dbab6",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "not",
-              "of": {
-                "kind": "has",
-                "who": "target",
-                "what": "trait",
-                "ref": {
-                  "id": "bestial"
-                }
-              }
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "sonne"
-                    }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Filet d'Amyntok : Les cibles gagnent +1 État Sonné, qui ne peut être retiré tant que le Sort est actif."
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Filet d'Amyntok : En se remettant de cet État, les cibles effectuent un Test d'Intelligence au lieu d'un Test de Résistance."
-                  }
-                ]
-              }
             }
           }
         ]
@@ -2496,40 +2245,6 @@
     }
   },
   {
-    "id": "arme-enchantee",
-    "avant": "3fca2e54729c0266",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "augmentWeapon",
-                  "addQualities": [
-                    "magique",
-                    "incassable"
-                  ],
-                  "damageBonus": {
-                    "bonusOf": "force-mentale"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Arme enchantée : Pour chaque +3 DR, vous pouvez aussi ajouter +1 Atout ou retirer 1 Défaut de l'arme, tant que le Sort est actif."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "creuset-de-chamon",
     "avant": "9fede444fc7f974d",
     "apres": {
@@ -2577,30 +2292,6 @@
                 {
                   "op": "narrative",
                   "text": "Écaille d'acier : Chaque frappe évitée avec succès augmente l'efficacité de Protection de 1, jusqu'à un maximum de Protection (3+)."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "forge-de-chamon",
-    "avant": "8c435b0a0c00f7db",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Forge de Chamon : Vous pouvez ajouter 1 Atout ou retirer 1 Défaut. Pour chaque +2 DR, vous pouvez ajouter un autre Atout ou retirer un autre Défaut."
                 }
               ]
             }
@@ -2658,30 +2349,6 @@
     }
   },
   {
-    "id": "plume-de-plomb",
-    "avant": "299f90f9a4bde057",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Plume de plomb : Pour la durée du Sort, choisissez l'un des effets suivants pour quiconque se trouve dans la Zone d'Effet :\n\n• Considéré comme Surchargé de deux paliers supplémentaires\n\n• N'est pas considéré comme Surchargé"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "transmutation-de-chamon",
     "avant": "1d8fc6ceb1f94c63",
     "apres": {
@@ -2711,52 +2378,6 @@
         ]
       },
       "desc": "En touchant le corps d'une créature récemment décédée (il y a moins d'une journée), vous rappelez brièvement son âme. Pour la durée du Sort, vous pouvez communiquer avec elle, bien qu'elle ne puisse rien faire d'autre que parler. Elle n'est pas forcée de vous répondre, mais elle ne ment pas."
-    }
-  },
-  {
-    "id": "la-faux-de-shyish",
-    "avant": "a09809c99b846aba",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "grantWeapon",
-                  "label": "Faux de Shyish",
-                  "damage": {
-                    "bonusOf": "force-mentale"
-                  },
-                  "damagePlus": 3,
-                  "subType": {
-                    "id": "armes-d-hast"
-                  },
-                  "reach": "Longue",
-                  "hands": 2,
-                  "qualities": [
-                    "magique"
-                  ],
-                  "form": {
-                    "id": "serpe-de-guerre"
-                  },
-                  "teinte": {
-                    "id": "shyish"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "La Faux de Shyish : Les ennemis possédant le Trait de créature Mort-vivant ne reçoivent pas d'Avantage quand ils sont Engagés en combat avec vous."
-                }
-              ]
-            }
-          }
-        ]
-      }
     }
   },
   {
@@ -3691,30 +3312,6 @@
                 },
                 {
                   "op": "chanceInterdite"
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "mauvais-oeil",
-    "avant": "d695fbce2ef2819a",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Mauvais œil : Effectuez un Test opposé d'Intimidation/Calme, en ajoutant à votre résultat le DR obtenu à votre Test d'Incantation. Votre adversaire subit 1 État Exténué par DR+2 d'écart avec vous. Si vous l'emportez de plus de DR+6, votre adversaire subit un État Brisé."
                 }
               ]
             }

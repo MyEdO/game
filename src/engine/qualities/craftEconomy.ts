@@ -73,10 +73,12 @@ export const genreDArtefactDe = (t: Pick<TrappingData, 'categorie' | 'shield' | 
     (t.artefact ? id === t.artefact.id : t.shield ? shield : categories?.includes(t.categorie)));
 
 /** Les Qualités de polarité `polarite` qu'on peut encore choisir pour l'objet `c` : celles d'un ouvrage d'Artisanat
- *  (`qualitesDArtisanat`) qu'il n'a pas. ADE II 04 l.109, l.113 */
-export function qualitesAuChoix(polarite: 'atout' | 'defaut', c: QualityCarrier, cat: Catalogue = catalogueDuProcessus()): string[] {
+ *  (`qualitesDArtisanat`) qu'il n'a pas, ou, à la `retouche`, les Atouts qu'il n'a pas et les Défauts qu'il a. ADE II 04 l.109, l.113 ;
+ *  LDB 48 l.446 ; CRB 071 l.482 */
+export function qualitesAuChoix(polarite: 'atout' | 'defaut' | 'retouche', c: QualityCarrier, cat: Catalogue = catalogueDuProcessus()): string[] {
   const { atouts, defauts } = qualitesDArtisanat(cat);
   const portees = new Set(qualitesDeLObjet(c, cat).map((r) => r.id));
+  if (polarite === 'retouche') return [...atouts.filter((id) => !portees.has(id)), ...defauts.filter((id) => portees.has(id))];
   return (polarite === 'atout' ? atouts : defauts).filter((id) => !portees.has(id));
 }
 

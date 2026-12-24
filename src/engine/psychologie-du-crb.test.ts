@@ -28,7 +28,7 @@ import { elanApresGain, elanDe } from './elan';
 import { elanFixe } from './elan.testkit';
 import { psychDRAdjust } from './combat';
 import { talentDamageBonus } from './combatFeatures/dispatch';
-import { bonusPassifDeForce } from './characteristics';
+import { bonusPassif } from './characteristics';
 import { ciblePsy } from './psych/ciblage';
 import { opPsy } from './psych/opsPsy';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -54,7 +54,7 @@ const PSYS = [
     { resolution: 'etendu', pasDeGainDElan: true, passive: [{ op: 'incomingAttackMod', mode: 'melee', amount: 1, unite: 'avantage', vs: 'source' }] }),
   psy('terreur', { resolution: 'terreur', failCondition: { id: 'brise' }, failAmount: { base: 'indice', perDegreeOfFailure: 1 }, becomes: { id: 'peur' } },
     { resolution: 'terreur', failCondition: { id: 'brise' }, failAmount: { base: 'indice', perDegreeOfFailure: 1, apresLePremier: true }, becomes: { id: 'peur' } }),
-  psy('frenesie', { psychImmune: true, passive: [{ op: 'sbBonus', amount: 1 }] }, { psychImmune: true, combat: { degatsEnPlus: [{ canal: 'melee', degats: 1 }] } }),
+  psy('frenesie', { psychImmune: true, passive: [{ op: 'bonusMod', characteristic: 'force', amount: 1 }] }, { psychImmune: true, combat: { degatsEnPlus: [{ canal: 'melee', degats: 1 }] } }),
   psy('haine', { ...CIBLEE, immuneToFromTarget: ['peur'], attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, aucunTestSocialEnvers: true },
     { ...CIBLEE, immuneToFromTarget: ['peur'], enversLaCibleToujours: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, aucunTestSocialEnvers: true }),
   psy('animosite', { ...CIBLEE, endedByOtherPsych: true, attackDR: { amount: 1, vs: 'group' }, attaqueSaCible: true, containedSocialMod: -20 },
@@ -168,8 +168,8 @@ describe('Frenzy (CRB 041 l.31)', () => {
   const du = { charge: false, visee: false, avantage: false };
   it('+1 Dégât aux attaques de corps à corps, sans toucher au Bonus de Force ; au 4e, +1 Bonus de Force (LDB 21 l.33)', () => {
     const c = porteur({ psychState: [{ type: 'frenesie' }] });
-    expect([talentDamageBonus(c, arme, du, CRB), bonusPassifDeForce(c, CRB)]).toEqual([1, 0]);
-    expect([talentDamageBonus(c, arme, du, LDB), bonusPassifDeForce(c, LDB)]).toEqual([0, 1]);
+    expect([talentDamageBonus(c, arme, du, CRB), bonusPassif(c, 'force', CRB)]).toEqual([1, 0]);
+    expect([talentDamageBonus(c, arme, du, LDB), bonusPassif(c, 'force', LDB)]).toEqual([0, 1]);
   });
 });
 

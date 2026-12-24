@@ -43,6 +43,8 @@ import { ancreDeLaZdE } from '../engine/spellRange';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
 import { effetDeLOption, prixDeLOption } from './codex/describe';
+import { humanizeFlowSentence } from './codex/humanize';
+import { EMPTY_FLOW } from '../engine/flowCore';
 import type { PendingCast } from './pendings';
 import { optionsPrises, type OptionDuLancement } from '../engine/optionsDuLancement';
 import { zoneNonPosee } from './targetingHolder';
@@ -372,10 +374,9 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
         ])
       : null,
     effet: montre('effetAuChoix') && effetsOfferts?.kind === 'choix'
-      ? { ...choix('effetAuChoix', pc.effetAuChoix ?? true, [
-          { valeur: true, libelle: t('valeur.oui'), refus: refusDuReglage(s, 'effetAuChoix') },
-          { valeur: false, libelle: t('valeur.non'), refus: refusDuReglage(s, 'effetAuChoix') },
-        ]), libelle: dataLabel(effetsOfferts.invite) }
+      ? { ...choix('effetAuChoix', pc.effetAuChoix ?? true, ([['oui', effetsOfferts.oui], ['non', effetsOfferts.non ?? EMPTY_FLOW]] as const).map(([cle, flow]) => ({
+          valeur: cle === 'oui', libelle: effetsOfferts.alternative ? dataLabel(humanizeFlowSentence(flow, [], cat)) : t(`valeur.${cle}`), refus: refusDuReglage(s, 'effetAuChoix'),
+        }))), libelle: dataLabel(effetsOfferts.invite) }
       : null,
     direction: montre('directionDePoussee')
       ? choix('directionDePoussee', pc.directionDePoussee ?? 'loin', capsDePousseeEnAttente(s).map((cap) => ({

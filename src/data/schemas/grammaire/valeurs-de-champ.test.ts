@@ -491,8 +491,8 @@ const NOMMES = [
   'soi|victime|engages|empoigne|maitre|temoins|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
-  // `cibleObjet` d'un Sort (`defs/spells.ts`) : l'objet qu'il vise. CRB 071 l.444
-  'metalNonMagique|metalNonMagiqueDUnePartie',
+  // `cibleObjet` d'un Sort (`defs/spells.ts`) : l'objet qu'il vise. CRB 071 l.444, l.482
+  'metal|metalNonMagique|metalNonMagiqueDUnePartie',
   // Payloads d'`OP_DEFS` : `loseTurnWhatSchema`, `zoneShapeSchema`
   // (`grammaire/mecanique.ts`) ;
   // `porteeDAssautSchema` (`grammaire/valeurs.ts`), source du type moteur `PorteeDAssaut`.
@@ -563,7 +563,7 @@ const NOMMES = [
   // `amarrageSchema` (MSRC 7 l.109-111).
   'simple|cale-seche',
   // `relatifSchema` (`defs/groups.ts`, #3045) : le Groupe relatif, lu par rapport au porteur du Trait psy.
-  'engagesAvecPorteur|etrangersAuPorteur|autresRacesQueLePorteur',
+  'engagesAvecPorteur|etrangersAuPorteur|autresRacesQueLePorteur|alliesDuPorteur',
   // `mouvement` d'une manœuvre (`defs/maneuvers.ts`, #7491). CRB 115 l.374
   'entier',
   // `status.carriere` (`grammaire/mecanique.ts`, #5477) : le Statut lu à l'entrée de la carrière. LDB 09 l.99

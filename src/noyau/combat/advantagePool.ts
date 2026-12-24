@@ -29,6 +29,7 @@ import {
 import { advantageTransferWeight, shieldAdvantageLevel, sourceDeLaCapacite } from '../../engine/combatFeatures/dispatch';
 import type { EncounterDef } from '../monde/scene';
 import { nomDe } from '../../engine/nom';
+import { opsDuPorteur } from '../../engine/trauma';
 import { entreeDeCompte, type EntreeDuCoup, type EntreeDuJournal } from '../../engine/journal';
 
 /** Réserve courante de la bataille (créée à la volée si absente). */
@@ -261,6 +262,11 @@ export function campSpend(get: Get, c: Combatant, n: number): FaitDAvantage | nu
   }
   return variation(c, avant, spendableAdvantage(battle, c), catalogueDu(get()));
 }
+
+/** L'élan que `c` peut transférer à ses alliés : le sien, dépensable, sauf passif qui le lui refuse (`avantageRefuse`). Prédicat
+ *  des offres et des gestes. LDB 09 l.128 ; CRB 037 l.29 ; CRB 021 l.228 ; CRB 074 l.91 */
+export const elanTransmissible = (battle: Parameters<typeof spendableAdvantage>[0], c: Combatant, cat: Catalogue): number =>
+  (opsDuPorteur(c, 'avantageRefuse', cat).some((o) => o.quoi === 'transfert') ? 0 : spendableAdvantage(battle, c));
 
 /** SEUL transfert d'élan, d'1 à chacun des `receveurs` par élan que `donneur` perd : sans `apresReussite`, il le perd
  *  tout de suite (`campSpend`), une fois, et le Flow rendu le donne ; avec, le Flow rendu, joué à la réussite du Test, le

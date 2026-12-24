@@ -64,14 +64,14 @@ export const paramsDeRegle = (cat: Catalogue = catalogueDuProcessus()) => parame
 export type FormulaShape =
   | 'lit' | 'bonus' | 'char' | 'dice' | 'times' | 'rolled' | 'indice' | 'pions' | 'ecartAvantage'
   | 'blessuresInfligees' | 'degatsDuCoup' | 'blessuresMax' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche'
-  | 'corruption' | 'dosesDuJour' | 'paPortes' | 'paDuBouclier' | 'mouvement' | 'cransDeTaille' | 'tailleDuLieu' | 'mise' | 'standing' | 'surLaCible';
+  | 'corruption' | 'dosesDuJour' | 'paPortes' | 'paDuBouclier' | 'mouvement' | 'cransDeTaille' | 'tailleDuLieu' | 'mise' | 'standing' | 'competence' | 'surLaCible';
 
 /** Forme d'une `Formula` objet, par la clé qui la porte. */
 export const FORME_DE_CLE: Readonly<Record<string, FormulaShape>> = {
   bonusOf: 'bonus', charOf: 'char', dice: 'dice', times: 'times', rolled: 'rolled', indiceOf: 'indice',
   stacks: 'pions', engagedAdvantageGap: 'ecartAvantage', woundsDealt: 'blessuresInfligees', degatsDuCoup: 'degatsDuCoup', blessuresMax: 'blessuresMax', misHorsDeCombat: 'misHorsDeCombat',
   tailleDuNavire: 'tailleDuNavire', valeurCargaison: 'valeurCargaison', bareme: 'bareme', sl: 'dr', tire: 'tire',
-  rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', dosesDuJour: 'dosesDuJour', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', mouvement: 'mouvement', cransSousLaTaille: 'cransDeTaille', tailleDuLieu: 'tailleDuLieu', mise: 'mise', standing: 'standing', surLaCible: 'surLaCible',
+  rule: 'regle', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', dosesDuJour: 'dosesDuJour', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', mouvement: 'mouvement', cransSousLaTaille: 'cransDeTaille', tailleDuLieu: 'tailleDuLieu', mise: 'mise', standing: 'standing', skillOf: 'competence', surLaCible: 'surLaCible',
 };
 
 /** Termes CONSTANTS : leur forme est leur valeur, sans champ à saisir. */
@@ -113,6 +113,7 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
     case 'regle': return { rule: paramsDeRegle(cat)[0]?.id ?? '' };
     case 'bareme': return { bareme: 'survie' };
     case 'dosesDuJour': return { dosesDuJour: { id: collectionDuCatalogue('trappings', cat)[0]?.id ?? '' } };
+    case 'competence': return { skillOf: { id: collectionDuCatalogue('skills', cat)[0]?.id ?? '' } };
     case 'cransDeTaille': return { cransSousLaTaille: 'monstrueuse' };
     // La valeur liée DÉFINIE tire la formule courante (« Vous perdez 2d10 membres d'équipage », MDG 15 l.245).
     case 'tire': return { tire: 'valeur', de: enveloppe };
@@ -161,7 +162,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'removeCondition': return { op: 'removeCondition' };
     case 'endPsych': return opPsy.fin('');
     case 'beginPsych': return opPsy.pose('');
-    case 'sbBonus': return { op: 'sbBonus', amount: 1 };
+    case 'bonusMod': return { op: 'bonusMod', characteristic: 'force', amount: 1 };
     case 'castingNumberMod': return { op: 'castingNumberMod', modificateur: { delta: -1, min: 0, source: { book: '', page: 1 } } };
     case 'multiplieLesSorts': return { op: 'multiplieLesSorts', axe: 'portee', facteur: 2 };
     case 'imparfaiteMineureIgnoree': return { op: 'imparfaiteMineureIgnoree' };
@@ -349,6 +350,9 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'gainMultiplie': return { op: 'gainMultiplie', etat: { id: '' }, facteur: 2 };
     case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };
     case 'detourneDuLanceur': return { op: 'detourneDuLanceur' };
+    case 'cibleDetournee': return { op: 'cibleDetournee' };
+    case 'avantageRefuse': return { op: 'avantageRefuse', quoi: 'gain' };
+    case 'surcharge': return { op: 'surcharge', paliers: 1 };
     case 'jetDeTraitDivise': return { op: 'jetDeTraitDivise', trait: { id: '' }, parTranche: 2 };
     case 'desertionALaRelache': return { op: 'desertionALaRelache', seuil: 1 };
     case 'refusDeServir': return { op: 'refusDeServir', postes: ['milice'] };

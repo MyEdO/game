@@ -4259,7 +4259,8 @@
           "note": "CRB 086 l.155"
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "fleche",
@@ -4309,7 +4310,8 @@
           "note": "CRB 086 l.152"
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "fleche-elfique",
@@ -4408,7 +4410,8 @@
           "add": 10
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "projectile-de-pierre",
@@ -4539,7 +4542,8 @@
         },
         "damage": null
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "munitions-improvisees-et-poudre",
@@ -4683,7 +4687,8 @@
           "note": "CRB 086 l.150"
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "calotte-de-cuir",
@@ -20553,7 +20558,8 @@
       "book": "aux-armes",
       "page": 98
     },
-    "organicProjectile": true
+    "organicProjectile": true,
+    "matiere": "metal"
   },
   {
     "id": "fleche-bodkin",
@@ -20589,7 +20595,8 @@
       "book": "aux-armes",
       "page": 98
     },
-    "organicProjectile": true
+    "organicProjectile": true,
+    "matiere": "metal"
   },
   {
     "id": "bille-de-plomb",
@@ -20645,7 +20652,8 @@
           "note": "CRB 086 l.157"
         }
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "caillou",
@@ -21439,7 +21447,8 @@
         "page": 102,
         "quote": "Balle de gros calibre et poudre (12)"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "bombe-explosive",
@@ -21613,7 +21622,8 @@
         "page": 102,
         "quote": "Cartouche en papier (12)"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "cartouche-et-poudre-de-precision",
@@ -21673,7 +21683,8 @@
         "page": 102,
         "quote": "Cartouche et poudre de précision"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "ferraille-et-poudre",
@@ -21734,7 +21745,8 @@
         "page": 102,
         "quote": "Ferraille et poudre"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "grappin-munition",
@@ -21795,7 +21807,8 @@
         "page": 102,
         "quote": "Grappin"
       }
-    ]
+    ],
+    "matiere": "metal"
   },
   {
     "id": "poudre-impregnee-d-aqshy",
@@ -25641,7 +25654,8 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "broyeur-d-os",
@@ -26313,7 +26327,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "carreau-nain-norse",
@@ -26349,7 +26364,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "boulet-et-poudre",
@@ -26383,7 +26399,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "mitraille-et-poudre",
@@ -26420,7 +26437,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "bombe-de-mortier",
@@ -26538,7 +26556,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "petites-munitions-et-poudre-pierrier",
@@ -26569,7 +26588,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "massue-ogre",
@@ -27072,7 +27092,8 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 29
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "balle-crache-plomb",
@@ -27107,7 +27128,8 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 29
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "boulet-crache-plomb",
@@ -27148,7 +27170,8 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 29
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "pansiere-ogre",
@@ -32611,7 +32634,8 @@
       "book": "rat-cornu-compagnon",
       "page": 38,
       "note": "LRCC 21 l.274 ; À répétition 1d10 : LRCC 21 l.288"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "cuve-de-combustible-a-maleflamme",
@@ -36597,7 +36621,8 @@
       "book": "empire-en-ruine-compagnon",
       "page": 58,
       "note": "EERC 075 l.19"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "carreau-a-plumes-bleues",
@@ -36638,7 +36663,8 @@
       "book": "empire-en-ruine-compagnon",
       "page": 58,
       "note": "EERC 075 l.19"
-    }
+    },
+    "matiere": "metal"
   },
   {
     "id": "sceau-d-argent",

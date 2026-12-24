@@ -131,7 +131,7 @@ import { verdictApprentissage } from '../engine/grimoire';
 import { attaqueSaCible } from '../engine/magic';
 import { degatsDeChute, fallFromTest } from '../engine/movement';
 import { chuteToujoursDeliberee, lanceDeuxFois } from '../engine/combatFeatures/dispatch';
-import { bonus, bonusDe, effectiveChar } from '../engine/characteristics';
+import { bonusDe } from '../engine/characteristics';
 import { acteurOuPnjDeScene, ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import {
   refusDesSortsChoisis,
@@ -1047,7 +1047,7 @@ export const apresLesOpsDuMonde = <C extends Combatant | undefined>(get: Get, c:
 function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof choiceStep>[0], 'label' | 'icon'> {
   if (o.op === 'grantTrait') return { label: t('step.choixDOp.trait', { trait: refLabel('traits', o.trait, undefined, cat) }), icon: 'magie/puissance' };
   if (o.op === 'augmentWeapon') return { label: t('step.choixDOp.arme'), icon: 'objet/arme' };
-  return { label: t(o.auChoix === 'atout' ? 'step.choixDOp.atout' : 'step.choixDOp.defaut'), icon: 'objet/divers' };
+  return { label: t(`step.choixDOp.${o.auChoix}`), icon: 'objet/divers' };
 }
 
 /** Le crochet d'`applyOps` qui joue les ops de l'occupant des objets de la cible (`OpsCtx.onOccupant`), sous la Qualité qui les
@@ -1059,14 +1059,15 @@ export const crochetDeLOccupant = (get: Get, set: SetFn): Required<Pick<OpsCtx, 
 /** EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.109, l.113, l.249 */
 function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
   return (cible, op, options, ctx) => {
-    if (!tenuParUnHumain(get(), cible.id)) return false;
+    const decideur = (ctx.sourceSpellId && ctx.caster) || cible; // CRB 071 l.446, l.482
+    if (!tenuParUnHumain(get(), decideur.id)) return false;
     pushStep(set, (index) => choiceStep({
       id: `choixDOp-${cible.id}-${index}`,
       kind: 'choixDOp',
-      actorId: cible.id,
+      actorId: decideur.id,
       ...inviteDuChoixDOp(op, ctx.catalogue ?? get().catalogue),
       options,
-      meta: { differeLaSuite: true, operationsDe: [op], opsDeCtx: porterOpsCtx(ctx) },
+      meta: { differeLaSuite: true, operationsDe: [op], opsDeCtx: porterOpsCtx(ctx), ...(decideur.id === cible.id ? {} : { cibleDuSort: cible.id }) },
     }), revealPurpose('sequence', false));
     return true;
   };
@@ -3019,7 +3020,7 @@ function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<
     skill: { id: HEAL_SKILL, value: testValue(npc, { skill: { id: HEAL_SKILL } }, undefined, cat) },
     ...(possesses(npc, { id: SOIN_AUX_ANIMAUX }, cat)
       ? { soinAnimal: testValue(npc, { skill: { id: SOIN_AUX_ANIMAUX } }, undefined, cat) } : {}),
-    intBonus: bonus(effectiveChar(npc, 'intelligence', cat)),
+    intBonus: bonusDe(npc, 'intelligence', undefined, cat),
     acts,
     ...(e.portee ? { portee: e.portee } : {}),
   };
@@ -4619,14 +4620,15 @@ export const TABLES = {
       jouerLaFeuille(makeEffectEnv(get, set, issue, flowLabel, flowPorteur), effetATirer[0], desDeLaGrappe(step, sctx), groupeDe(step));
       return { applique: [] };
     },
-    choixDOp: (get, set, step, cible) => {
+    choixDOp: (get, set, step, decideur) => {
+      const cible = step.meta?.cibleDuSort ? actorIn(get(), step.meta.cibleDuSort) : decideur;
       const op = opsDeLEtape(step)?.[0];
       const choix = step.options?.find(({ key }) => key === step.chosen);
       if (!op || !estOpAChoix(op) || !choix) return;
       if (!cible || cible.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
-      return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDOp(op, choix.key, get().catalogue)], ctx);
+      return appliquerLesOpsReprises(get, set, cible, resoudreLeChoixDOp(op, choix.key, get().catalogue), ctx);
     },
     /** Décision d'un nœud `choix` de `runFlow` (`ouvrirLeChoixDuFlow`) : la branche choisie, sous le libellé et l'issue
      *  du Flow qui l'a ouverte. La continuation est la suite confiée à l'étape (`apresSuite`). */

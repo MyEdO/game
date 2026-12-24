@@ -12,7 +12,7 @@
  */
 import { Combatant, estLigneDeDR, ItemInstance, UpkeepDeferTest, type TestIds } from './types';
 import type { DiceSpec } from './dice';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import { hasActiveFlag } from './activeFlags';
 import { itemCapability } from './capabilities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -241,7 +241,7 @@ export function appliquerLeTestDePrivation(
 ): { log: Applique; perdLEndurance?: true } {
   const log: Applique = [];
   if (c.dead) return { log };
-  const be = bonus(effectiveChar(c, 'endurance', cat));
+  const be = bonusDe(c, 'endurance', undefined, cat);
   const etat = c[besoin === 'faim' ? 'hunger' : 'thirst'] ??= { days: 0, tests: 0, failures: 0 };
   if (issue === 'impose') etat.days++;
   // Une journée écoulée est une épreuve de soif, même dans un lot différé.

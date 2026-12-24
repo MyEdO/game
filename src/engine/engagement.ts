@@ -99,6 +99,9 @@ export function setEngaged(a: Combatant, b: Combatant): void {
   }
 }
 
+/** L'effet `e` détourne-t-il la prochaine attaque de son porteur (op `cibleDetournee`) ? CRB 074 l.91 */
+const estUnDetournement = (e: NonNullable<Combatant['activeEffects']>[number]): boolean => !!e.passive?.some((o) => o.op === 'cibleDetournee');
+
 /** Trace ORIENTÉE « `a` a attaqué `b` ce Round » — SOURCE UNIQUE, appelée par TOUS les sites de résolution
  *  d'attaque (mêlée/tir `applyAttackResult`, manœuvres de créature `resolveManeuver`, Projectile magique
  *  `applyCast`), touche ou non. Idempotente. À la différence d'`engage` (symétrique, LDB 13 l.169-171),
@@ -108,6 +111,7 @@ export function markAttacked(a: Combatant, b: Combatant): void {
   a.attackedThisRound ??= [];
   if (a.id !== b.id && !a.attackedThisRound.includes(b.id)) a.attackedThisRound.push(b.id);
   for (const e of a.activeEffects ?? []) if (e.passive?.some((o) => o.op === 'detourneDuLanceur')) e.detourneVers ??= b.id; // RM 48 l.257
+  if (a.activeEffects?.some(estUnDetournement)) a.activeEffects = a.activeEffects.filter((e) => !estUnDetournement(e)); // CRB 074 l.91
 }
 
 /** Retire le lien Engagé A↔B des deux côtés (désengagement réussi, ou cible hors d'action). Le lien

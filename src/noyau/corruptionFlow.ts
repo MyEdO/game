@@ -24,7 +24,7 @@ import type { Combatant, Difficulty } from '../engine/types';
 import { battleRng } from './battleRng';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { zoneCovers } from './monde/zones';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { bonusDe } from '../engine/characteristics';
 import { attacherLaMutation } from '../engine/items';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import {
@@ -489,7 +489,7 @@ export function applyMutation(get: Get, set: Set, hero: Combatant, align?: Chaos
   // `corruptionThresholdExceeded` sur la Corruption DÉJÀ débitée — sinon il rouvrirait un Test de seuil (et une 2ᵉ
   // mutation) que la séquence en cours exclut.
   const avant = hero.corruption ?? 0;
-  hero.corruption = Math.max(0, avant - bonus(effectiveChar(hero, 'force-mentale', cat)));
+  hero.corruption = Math.max(0, avant - bonusDe(hero, 'force-mentale', undefined, cat));
   // Les dés de la mutation sont des étapes à TABLE CHAÎNÉES, poussées NON RÉSOLUES (#1426) : chaque
   // ligne tirée insère la suivante (appliers `mutationNature`/`mutationTable`), et AUCUNE mutation
   // n'est attachée avant que le DERNIER dé ne tombe (parité avec l'offre de Déviation). Ce qu'il

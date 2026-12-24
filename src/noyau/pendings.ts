@@ -1036,6 +1036,8 @@ export interface SortSurLaCible {
   drDOption: number;
   chosenTableRolls?: number;
   formeChoisie?: string;
+  /** L'objet de la cible que le Sort retouche, par son uid (`SpellData.cibleObjet`). LDB 48 l.446 ; CRB 071 l.482 */
+  objet?: string;
   sourceSpell?: OpsCtx['sourceSpell'];
   /** Blessure Critique choisie par le lanceur. LDB 46 l.30 */
   critWound: boolean;
@@ -1514,8 +1516,9 @@ export interface OppositionParticipant extends RollParticipant {
  *  (cible résistante → aucune op ; sinon ops à la marge). « Réaction type défense » : cible IA = rangée
  *  témoin (jet auto + révélée dans la modale) ; cible héros = rangée interactive. */
 export interface PendingCastOpposition extends MultiPending<OppositionParticipant> {
-  /** Le Test que chaque cible oppose (`testDOppositionDeSort`). */
+  /** Le Test que chaque cible oppose (`testDOppositionDeSort`), et sa Difficulté. */
   test: TestDesigne;
+  difficulty: Difficulty;
 }
 
 /** Une rangée d'un Round de Test Étendu (slot du flux multi SÉQUENTIEL) : le jet du meneur, qui ouvre son Round, ou celui

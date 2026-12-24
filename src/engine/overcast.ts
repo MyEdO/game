@@ -98,7 +98,7 @@ export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, miss
   const mur = murDuSort(spell);
   const murAllonge = !!mur && !mur.lengthPerSL;
   const ouvre = ({ range, target, duration }: Pick<OvercastSpell, 'range' | 'target' | 'duration'>): Record<Exclude<OvercastAxis, 'damage' | 'option'>, boolean> => ({
-    range: range?.kind === 'distance' || (range?.kind === 'touch' && source === 'blessing'),
+    range: (range?.kind === 'distance' && !range.maximum) || (range?.kind === 'touch' && source === 'blessing'),
     zone: target?.kind === 'area' || murAllonge,
     duration: duration?.kind === 'rounds' || duration?.kind === 'clock',
     targets: range?.kind !== 'self' && target?.kind === 'count' && !target.maximum,

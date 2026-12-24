@@ -129,7 +129,7 @@ export const qualitesDeLObjet = (w: QualityCarrier | undefined, cat: Catalogue =
  *  LDB 62 l.302, l.323 ; ADE3 25 l.34 ; ADE II 04 l.216, l.224, l.343, l.365 */
 export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (!w) return [];
-  const own = propresEveillees(w, cat);
+  const own = propresEveillees(w, cat).filter((q) => q.suspendueJusquA === undefined); // LDB 48 l.446 ; CRB 071 l.482
   const propres = new Set(own.map((q) => refKey(q.id, q.arg)));
   const groupe = groupeDeLArme(w, cat);
   const familyQualities = w.noFamilyQualities ? [] : (entreeDe('weaponGroups', groupe, cat)?.qualities ?? []);

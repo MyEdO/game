@@ -8,7 +8,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { estDistrait } from './effetsActifs';
 import { isPsychAfflictionActive } from './psychology';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
+import { passiveMods } from './trauma';
 import type { Coeur } from './modeleDeProgression';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
@@ -172,14 +173,16 @@ const PLAFOND_SANS_REGLE = 1;
 /** Le plafond d'élan de `c`, le plus haut des deux corps d'une réserve partagée en selle ; sans porteur à fiche, le plafond fixe. LDB 14 l.197-198 ; CRB 037 l.11 */
 export function plafondDElan(c: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const corps = c && [c, partenaireDElan(c)].filter((x) => x !== undefined);
-  return corps && regleActive('combat-plafond-avantage-bi', cat) ? Math.max(...corps.map((x) => bonus(effectiveChar(x, 'initiative', cat)))) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
+  return corps && regleActive('combat-plafond-avantage-bi', cat) ? Math.max(...corps.map((x) => bonusDe(x, 'initiative', undefined, cat))) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
 }
 
-/** `porteur` peut-il gagner de l'élan : ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
- *  fiche (`undefined`) le peut. AA 09 l.57 ; LDB 10 l.364 ; CRB 021 l.199 ; CRB 041 l.25 */
+/** `porteur` peut-il gagner de l'élan : ni distrait, ni sous une Psychologie active ou un passif qui le lui refuse
+ *  (`avantageRefuse`) ; un camp sans fiche (`undefined`) le peut. AA 09 l.57 ; LDB 10 l.364 ; CRB 021 l.199 ; CRB 041 l.25 ;
+ *  LDB 48 l.530 ; CRB 071 l.113 */
 export function peutGagnerLElan(porteur: Combatant | undefined, cat: Catalogue): boolean {
   return !porteur || (!priveDElan(porteur) && !estDistrait(porteur)
-    && !(porteur.psychState ?? []).some((p) => isPsychAfflictionActive(p, cat) && entreeDe('psychologies', p.type, cat)?.pasDeGainDElan));
+    && !(porteur.psychState ?? []).some((p) => isPsychAfflictionActive(p, cat) && entreeDe('psychologies', p.type, cat)?.pasDeGainDElan)
+    && !passiveMods(porteur, cat).some(({ op, de }) => op.op === 'avantageRefuse' && op.quoi === 'gain' && (!op.engage || (!!de && !!porteur.engagedWith?.includes(de)))));
 }
 
 /** L'élan `avant` de `porteur` après un gain de `n` par la règle `regle`, sous `plafond` ; `avant` si la règle ne joue

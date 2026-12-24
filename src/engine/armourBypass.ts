@@ -95,14 +95,17 @@ export const metalAPAt = (c: Combatant, loc: HitLocation, cat: Catalogue = catal
 export const nonMetalTypedAPAt = (c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): number =>
   typedAPAt(c, loc, (m) => m !== 'metal', cat);
 
-/** Les effets actifs dont les PA valent contre `attaque` : ceux de tout type, et ceux réservés à ce type (`apContre`).
- *  LDB 48 l.134 */
-export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque: Weapon['type'] | undefined): ActiveEffect[] =>
-  effetsAgissants(c).filter((e) => e.apContre === undefined || e.apContre === attaque);
+/** L'arme d'une attaque telle que les PA réservés la lisent. LDB 48 l.134 ; CRB 071 l.229 */
+export type ArmeDuCoup = Pick<Weapon, 'type' | 'matiere'>;
 
-/** PA magiques portés par les effets actifs `apAll` qui valent contre `attaque`. */
-const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>
-  Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apAll ?? 0), 0));
+/** Les effets actifs dont les PA valent contre `arme` : ceux de toute attaque, et ceux réservés à son type (`apContre`) ou à
+ *  sa matière (`apContreLaMatiere`). LDB 48 l.134 ; CRB 071 l.229 */
+export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, arme: ArmeDuCoup | undefined): ActiveEffect[] =>
+  effetsAgissants(c).filter((e) => (e.apContre === undefined || e.apContre === arme?.type) && (e.apContreLaMatiere === undefined || e.apContreLaMatiere === arme?.matiere));
+
+/** PA magiques portés par les effets actifs `apAll` qui valent contre `arme`. */
+const magicAPOf = (c: Combatant, arme: ArmeDuCoup | undefined): number =>
+  Math.max(0, effetsDArmureContre(c, arme).reduce((s, e) => s + (e.apAll ?? 0), 0));
 
 /** Les PA que `bypass` ignore, en clair : un nombre, ou une matière. */
 export const libelleDesPAIgnores = (bypass: ArmourBypass): string =>
@@ -120,14 +123,14 @@ export function bypassedAP(
   bypass: ArmourBypass | undefined,
   totalAP: number,
   cat: Catalogue = catalogueDuProcessus(),
-  attaque?: Weapon['type'],
+  arme?: ArmeDuCoup,
   paMagiquesDuCoup = 0,
 ): number {
   if (!bypass || totalAP <= 0) return 0;
   if (bypass === 'all') return totalAP;
   if (typeof bypass === 'number') return Math.min(totalAP, Math.max(0, bypass));
   if (bypass === 'metal') return Math.min(totalAP, metalAPAt(target, loc, cat));
-  if (bypass === 'nonMagic') return Math.max(0, totalAP - magicAPOf(target, attaque) - paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) - paMagiquesDuCoup);
+  if (bypass === 'nonMagic') return Math.max(0, totalAP - magicAPOf(target, arme) - paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) - paMagiquesDuCoup);
   // ADE II 04 l.139
   if (bypass === 'pointsFaibles') return Math.min(totalAP, paDesPieces(target, loc, (i) => resolveQualities(i, cat).some((q) => q.caps?.apIgnoredOnImpaleCrit), cat));
   // LDB 62 l.270

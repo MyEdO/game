@@ -5,7 +5,7 @@
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { bonus, bonusDe } from '../engine/characteristics';
 import { talentInitiativeBonus } from '../engine/combatFeatures/dispatch';
 import { rule } from '../engine/policy';
 import { initiativeEnCombat, initiativeOrder } from '../engine/combat';
@@ -22,7 +22,7 @@ export function rollInitiative(c: Combatant, rng: RNG, cat: Catalogue): number {
     case 'fixed-i':
       return initiative + talent;
     case 'roll-bi':
-      return rng.int(1, 10) + bonus(initiative) + bonus(effectiveChar(c, 'agilite', cat)) + talent;
+      return rng.int(1, 10) + bonus(initiative) + bonusDe(c, 'agilite', undefined, cat) + talent;
     default: // 'roll-i'
       return initiative + rng.int(1, 10) + talent;
   }

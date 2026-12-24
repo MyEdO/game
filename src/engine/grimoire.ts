@@ -19,7 +19,7 @@
  * (`refusDeLireAuGrimoire`) ; son NI de lecture est le champ `niDuGrimoire` de la règle « Test d'Incantation ».
  */
 import { Combatant, type ItemInstance } from './types';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   coeurDeLaPartie,
@@ -307,12 +307,12 @@ export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly stri
   if (fam === 'chaos') return sortsDesPrises(avecLesConnus, cat) < talent.niveau ? 0 : 100;
   const known = knownCount(avecLesConnus, fam, cat);
   if (fam === 'mineure') {
-    const band = Math.max(1, bonus(effectiveChar(c, 'force-mentale', cat)));
+    const band = Math.max(1, bonusDe(c, 'force-mentale', undefined, cat));
     if (known < band) return 0; // inclus au Talent (LDB 10 l.714)
     return 50 * Math.ceil(known / band);
   }
   if (fam === 'arcane') {
-    const band = Math.max(1, bonus(effectiveChar(c, 'intelligence', cat)));
+    const band = Math.max(1, bonusDe(c, 'intelligence', undefined, cat));
     return 100 * Math.max(1, Math.ceil(known / band));
   }
   // Invocation

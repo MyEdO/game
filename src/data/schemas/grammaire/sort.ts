@@ -16,7 +16,7 @@ import { isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, typ
 export const spellRangeSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
   nommerChamps(z.strictObject({ kind: z.literal('touch') }), { kind: { label: 'Type' } }, { label: 'Contact' }),
-  nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unit: z.enum(['m', 'km']) }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unit: { label: 'Unité' } }, { label: 'Distance' }),
+  nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unit: z.enum(['m', 'km']), maximum: z.literal(true).optional() }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unit: { label: 'Unité' }, maximum: { label: 'Maximum', hint: 'La Surincantation ne l’étend pas' } }, { label: 'Distance' }),
   nommerChamps(z.strictObject({
     kind: z.literal('special'), text: z.string(),
     /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */

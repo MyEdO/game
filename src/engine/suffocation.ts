@@ -7,7 +7,7 @@ import { hasActiveFlag } from './activeFlags';
 import { loseWounds, poserLEtat } from './conditions';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import { offTerrainSuffocates } from './ops';
 import { itemCapability } from './capabilities';
 import { t } from '../i18n';
@@ -40,7 +40,7 @@ const secondsPerRound = (cat: Catalogue): number => Number(regle('combat-round-s
 
 /** Souffle retenable sans Test (LDB 18 l.346) : Bonus d'Endurance × 10 secondes. Pur. */
 export function breathHoldSeconds(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.max(0, bonus(effectiveChar(c, 'endurance', cat))) * 10;
+  return Math.max(0, bonusDe(c, 'endurance', undefined, cat)) * 10;
 }
 
 /** Anticipation d'une privation d'air (plongée volontaire, apnée préparée) : pose le crédit de souffle
@@ -88,7 +88,7 @@ export function suffocationTick(c: Combatant, cat: Catalogue = catalogueDuProces
     loseWounds(c, 1, null, lines, 'sans', cat, undefined, { libelle: t('suff.libelle') });
     if (c.wounds.current > 0) return lines;
   }
-  const reste = c.suffocationCountdown == null ? perdreConnaissance(c, lines, bonus(effectiveChar(c, 'endurance', cat)), cat) : (c.suffocationCountdown -= 1);
+  const reste = c.suffocationCountdown == null ? perdreConnaissance(c, lines, bonusDe(c, 'endurance', undefined, cat), cat) : (c.suffocationCountdown -= 1);
   if (reste > 0) lines.push(entreeDeFait(c, { ...air, valeur: 0, roundsAvantMort: reste }));
   return lines;
 }

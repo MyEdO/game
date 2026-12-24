@@ -89,6 +89,7 @@ import {
   castOutOfSightTargetIds,
   retenuParLaPeur,
   retenuParUnTest,
+  allieImpose,
   frenzyTarget,
   noteApproachMove,
   placingZoneOf,
@@ -478,8 +479,11 @@ function planDuGeste(get: Get, active: Combatant, target: Combatant, option: Att
 }
 
 /** `target` est-il une cible d'attaque de `active` : le camp ADVERSE (camp relatif ; soin et sort ont leurs modes), ou un
- *  combattant que vise sa pulsion d'attaque (`ciblesDePulsion`). LDB 21 l.21 ; #3045 */
-function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant, cat: Catalogue): boolean {
+ *  combattant que vise sa pulsion d'attaque (`ciblesDePulsion`) ; détourné, le seul allié qu'on lui impose (`allieImpose`).
+ *  LDB 21 l.21 ; CRB 074 l.91 ; #3045 */
+function cibleDAttaque(get: Get, battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant, cat: Catalogue): boolean {
+  const impose = allieImpose(get, active);
+  if (impose) return impose.id === target.id;
   return campOf(target) !== campOf(active) || ciblesDePulsion(active, battle.combatants, cat).some((c) => c.id === target.id);
 }
 
@@ -498,7 +502,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   }
   const option = selectedAttackOption(s.scene, active, battle, cat);
   if (!option) return { kind: 'none' }; // mode non-attaque (cast/heal/…) ou aucune attaque abordable
-  if (!cibleDAttaque(battle, active, target, cat) || isOutOfAction(target, cat)) return { kind: 'none' };
+  if (!cibleDAttaque(get, battle, active, target, cat) || isOutOfAction(target, cat)) return { kind: 'none' };
   // Structure (mur/porte) : le réticule tombe (none) quand AUCUNE arme du porteur ne peut l'abîmer
   // (`structureImmune` — Impénétrable / Résistant, `ADE II 08 l.296-300` ; même filtre que l'IA, `ai.ts`) :
   // le survol retombe alors sur le déplacement (monter au rempart) au lieu d'un « hors de portée » absurde.
@@ -661,7 +665,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // maneuver/tentacle mappent sur leur option).
   const option = selectedAttackOption(scene, active, battle, cat);
   if (!option || !scene) return;
-  if (!cibleDAttaque(battle, active, target, cat)) return;
+  if (!cibleDAttaque(get, battle, active, target, cat)) return;
   const plan = planDuGeste(get, active, target, option);
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null) });
   if (refus) {

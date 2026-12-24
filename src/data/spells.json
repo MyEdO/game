@@ -1848,7 +1848,54 @@
       "book": "livre-de-base",
       "page": 240
     },
-    "family": "mineure"
+    "family": "mineure",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "shock",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "103e87a385ba3d54"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 242,
+          "note": "CRB 070 l.343"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "sonne"
+                    },
+                    "jusquALaFinDuProchainTour": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "conservation",
@@ -4468,8 +4515,15 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Bouclier magique : Tant que le Sort est actif, ajoutez +(Bonus de Force Mentale) DR quand vous tentez de dissiper un Sort."
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "langue",
+                  "spec": "magick"
+                },
+                "contexte": "dissipation",
+                "bonus": {
+                  "bonusOf": "force-mentale"
+                }
               }
             ]
           }
@@ -4481,7 +4535,33 @@
       "page": 243
     },
     "family": "arcane",
-    "protection": true
+    "protection": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magic-shield",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "2e0971f1406ec718"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 244,
+          "note": "CRB 070 l.529"
+        }
+      }
+    ]
   },
   {
     "id": "carreau",
@@ -4673,7 +4753,67 @@
       "book": "livre-de-base",
       "page": 243
     },
-    "family": "arcane"
+    "family": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "drop",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "b141d1f9f6b8d5d8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 244,
+          "note": "CRB 070 l.499"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "characteristic": "dexterite",
+                "difficulty": "intermediaire",
+                "menace": "magie",
+                "bonusSLPerSL": {
+                  "every": 2,
+                  "amount": -1,
+                  "de": "option"
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "disarm"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "deplacement-d-objet",
@@ -5172,7 +5312,64 @@
       "book": "livre-de-base",
       "page": 244
     },
-    "family": "arcane"
+    "family": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "flight",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "616b1793b65a8044"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 244,
+          "note": "CRB 070 l.521"
+        },
+        "duration": {
+          "kind": "rounds",
+          "value": {
+            "bonusOf": "force-mentale"
+          }
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "vol",
+                      "value": {
+                        "skillOf": {
+                          "id": "athletisme"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "explosion",
@@ -8011,6 +8208,82 @@
             }
           ]
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cerulean-shield",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "0cb94f6441defc71"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 249,
+          "note": "CRB 071 l.223"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "ap",
+                    "amount": 3,
+                    "matiereDeLArme": "metal"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onHitTaken",
+                        "on": "victime",
+                        "attackType": "melee",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "armeAdverse",
+                            "is": "metal"
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "wounds",
+                                  "amount": 6,
+                                  "ignoreTB": false,
+                                  "ignoreAP": false,
+                                  "apFrom": "membreAttaquant"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     ],
     "alsoIn": [
@@ -9378,7 +9651,8 @@
                 "op": "grantTalent",
                 "talent": {
                   "id": "seigneur-de-guerre"
-                }
+                },
+                "deNouveau": true
               },
               {
                 "op": "castPenalty",
@@ -9386,12 +9660,238 @@
                 "rounds": {
                   "bonusOf": "force-mentale"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Couronne de Flammes : Pour chaque +2 DR, vous pouvez augmenter la valeur de Peur de +1, ou prendre de nouveau le Talent Seigneur de guerre."
               }
             ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 2,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Pour chaque +2 DR, vous pouvez augmenter la valeur de Peur de +1, ou prendre de nouveau le Talent Seigneur de guerre.",
+            "alternative": true,
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "indiceMod",
+                    "trait": {
+                      "id": "peur"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "seigneur-de-guerre"
+                    },
+                    "deNouveau": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 4,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Pour chaque +2 DR, vous pouvez augmenter la valeur de Peur de +1, ou prendre de nouveau le Talent Seigneur de guerre.",
+            "alternative": true,
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "indiceMod",
+                    "trait": {
+                      "id": "peur"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "seigneur-de-guerre"
+                    },
+                    "deNouveau": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 6,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Pour chaque +2 DR, vous pouvez augmenter la valeur de Peur de +1, ou prendre de nouveau le Talent Seigneur de guerre.",
+            "alternative": true,
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "indiceMod",
+                    "trait": {
+                      "id": "peur"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "seigneur-de-guerre"
+                    },
+                    "deNouveau": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 8,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Pour chaque +2 DR, vous pouvez augmenter la valeur de Peur de +1, ou prendre de nouveau le Talent Seigneur de guerre.",
+            "alternative": true,
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "indiceMod",
+                    "trait": {
+                      "id": "peur"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "seigneur-de-guerre"
+                    },
+                    "deNouveau": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 10,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Pour chaque +2 DR, vous pouvez augmenter la valeur de Peur de +1, ou prendre de nouveau le Talent Seigneur de guerre.",
+            "alternative": true,
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "indiceMod",
+                    "trait": {
+                      "id": "peur"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "seigneur-de-guerre"
+                    },
+                    "deNouveau": true
+                  }
+                ]
+              }
+            }
           }
         }
       ]
@@ -9410,7 +9910,310 @@
     "domainId": {
       "id": "feu"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "crown-of-flame",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "6f77258821692485"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 248,
+          "note": "CRB 071 l.161"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "peur",
+                      "value": 1
+                    }
+                  },
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "seigneur-de-guerre"
+                    },
+                    "deNouveau": true
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "domaine": {
+                      "id": "feu"
+                    },
+                    "bonus": 1
+                  },
+                  {
+                    "op": "skillDRBonus",
+                    "skill": {
+                      "id": "focalisation",
+                      "spec": "feu"
+                    },
+                    "bonus": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 2,
+                "de": "option"
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "For every +2 SL, you may increase your Fear value by 1 or take War Leader again.",
+                "alternative": true,
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "indiceMod",
+                        "trait": {
+                          "id": "peur"
+                        },
+                        "amount": 1
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "seigneur-de-guerre"
+                        },
+                        "deNouveau": true
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 4,
+                "de": "option"
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "For every +2 SL, you may increase your Fear value by 1 or take War Leader again.",
+                "alternative": true,
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "indiceMod",
+                        "trait": {
+                          "id": "peur"
+                        },
+                        "amount": 1
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "seigneur-de-guerre"
+                        },
+                        "deNouveau": true
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 6,
+                "de": "option"
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "For every +2 SL, you may increase your Fear value by 1 or take War Leader again.",
+                "alternative": true,
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "indiceMod",
+                        "trait": {
+                          "id": "peur"
+                        },
+                        "amount": 1
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "seigneur-de-guerre"
+                        },
+                        "deNouveau": true
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 8,
+                "de": "option"
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "For every +2 SL, you may increase your Fear value by 1 or take War Leader again.",
+                "alternative": true,
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "indiceMod",
+                        "trait": {
+                          "id": "peur"
+                        },
+                        "amount": 1
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "seigneur-de-guerre"
+                        },
+                        "deNouveau": true
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 10,
+                "de": "option"
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "For every +2 SL, you may increase your Fear value by 1 or take War Leader again.",
+                "alternative": true,
+                "oui": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "indiceMod",
+                        "trait": {
+                          "id": "peur"
+                        },
+                        "amount": 1
+                      }
+                    ]
+                  }
+                },
+                "non": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "grantTalent",
+                        "talent": {
+                          "id": "seigneur-de-guerre"
+                        },
+                        "deNouveau": true
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "grands-feux-d-u-zhul",
@@ -9692,8 +10495,33 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "L'Égide d'Aqshy : Vous êtes complètement immunisé aux Dégâts de feu non magiques, y compris les attaques de souffle des monstres et ignorez tout État En flammes que vous subissez. Vous recevez le Trait de créature Protection (9+) (voir page 341) contre les attaques de feu magiques, y compris les Sorts du Domaine du Feu."
+                "op": "mitigateIncoming",
+                "mode": "nullify",
+                "types": [
+                  {
+                    "id": "feu"
+                  }
+                ],
+                "unlessKeyword": "magic"
+              },
+              {
+                "op": "mitigateIncoming",
+                "mode": "sauvegarde",
+                "indice": 9,
+                "types": [
+                  {
+                    "id": "feu"
+                  },
+                  {
+                    "id": "magie-flamboyante"
+                  }
+                ]
+              },
+              {
+                "op": "conditionWard",
+                "etats": [
+                  "en-flammes"
+                ]
               }
             ]
           }
@@ -9730,6 +10558,73 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 135
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "aqshy-s-aegis",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "7a217820f5863f5b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 248,
+          "note": "CRB 071 l.147"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "mitigateIncoming",
+                    "mode": "nullify",
+                    "types": [
+                      {
+                        "id": "feu"
+                      }
+                    ],
+                    "unlessKeyword": "magic"
+                  },
+                  {
+                    "op": "mitigateIncoming",
+                    "mode": "sauvegarde",
+                    "indice": 7,
+                    "types": [
+                      {
+                        "id": "feu"
+                      },
+                      {
+                        "id": "magie-flamboyante"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "conditionWard",
+                    "etats": [
+                      "en-flammes"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ]
@@ -10546,7 +11441,8 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "sbBonus",
+                    "op": "bonusMod",
+                    "characteristic": "force",
                     "amount": 2
                   }
                 ]
@@ -10560,7 +11456,8 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "sbBonus",
+                  "op": "bonusMod",
+                  "characteristic": "force",
                   "amount": 2
                 }
               ]
@@ -11077,14 +11974,11 @@
             "on": "target",
             "ops": [
               {
-                "op": "ignoreStatePenalties"
+                "op": "ignoreStatePenalties",
+                "mutationsMentales": true
               },
               {
                 "op": "suppressPsych"
-              },
-              {
-                "op": "narrative",
-                "text": "Clarté d'esprit : Tous les modificateurs négatifs agissant sur ses pensées – issus d'États, de mutations mentales, de Trait Psychologique ou de n'importe quelle autre source – sont ignorés tant que le Sort est actif."
               }
             ]
           }
@@ -11105,7 +11999,33 @@
     "domainId": {
       "id": "lumiere"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "clarity-of-thought",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "9dd56d367b30bca3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 251,
+          "note": "CRB 071 l.386"
+        }
+      }
+    ]
   },
   {
     "id": "fauche-demon",
@@ -11183,7 +12103,205 @@
     "family": "arcane",
     "opposed": {
       "characteristic": "force-mentale"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "daemonbane",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "fdddcf870b1cffc6"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 252,
+          "note": "CRB 071 l.394"
+        },
+        "opposed": null,
+        "effects": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "demoniaque"
+            }
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "characteristic": "endurance"
+              },
+              "op": "<",
+              "value": {
+                "who": "caster",
+                "characteristic": "intelligence"
+              }
+            },
+            "alors": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "effetsDeclenches",
+                        "sansEcheance": true,
+                        "effects": [
+                          {
+                            "trigger": "onKill",
+                            "on": {
+                              "near": "victime",
+                              "radiusMeters": {
+                                "charOf": "force-mentale"
+                              },
+                              "parmi": {
+                                "kind": "not",
+                                "of": {
+                                  "kind": "has",
+                                  "who": "target",
+                                  "what": "talent",
+                                  "ref": {
+                                    "id": "magie-des-arcanes",
+                                    "spec": "lumiere"
+                                  }
+                                }
+                              }
+                            },
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "aveugle"
+                                    },
+                                    "value": 3
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "trigger": "onKill",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "sort": {
+                                      "id": "fauche-demon"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "banish"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "characteristic": "endurance"
+                    },
+                    "op": ">",
+                    "value": {
+                      "who": "caster",
+                      "characteristic": "intelligence"
+                    }
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "characteristic": "endurance"
+                    },
+                    "op": "<",
+                    "value": {
+                      "who": "caster",
+                      "characteristic": "intelligence",
+                      "factor": 2
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "attrMod",
+                      "attr": "wounds",
+                      "mod": {
+                        "times": {
+                          "of": {
+                            "surLaCible": {
+                              "blessuresMax": true
+                            }
+                          },
+                          "factor": -0.5
+                        }
+                      },
+                      "finDeRencontre": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "filet-d-amyntok",
@@ -11247,15 +12365,19 @@
                   "op": "condition",
                   "id": {
                     "id": "sonne"
+                  },
+                  "retraitPar": "intelligence"
+                },
+                {
+                  "op": "etatRetenu",
+                  "etat": {
+                    "id": "sonne"
+                  },
+                  "durationRounds": {
+                    "surLaCible": {
+                      "bonusOf": "intelligence"
+                    }
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Filet d'Amyntok : Les cibles gagnent +1 État Sonné, qui ne peut être retiré tant que le Sort est actif."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Filet d'Amyntok : En se remettant de cet État, les cibles effectuent un Test d'Intelligence au lieu d'un Test de Résistance."
                 }
               ]
             }
@@ -11277,7 +12399,85 @@
     "domainId": {
       "id": "lumiere"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "net-of-amyntok",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "6f441ace2bba2527"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 252,
+          "note": "CRB 071 l.410"
+        },
+        "duration": {
+          "kind": "rounds",
+          "value": {
+            "bonusOf": "intelligence"
+          }
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "bestial"
+                  }
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "moveScale",
+                      "num": 0,
+                      "den": 1
+                    },
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "sonne"
+                      },
+                      "retraitPar": "intelligence"
+                    },
+                    {
+                      "op": "etatRetenu",
+                      "etat": {
+                        "id": "sonne"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "lumiere-aveuglante",
@@ -12093,17 +13293,43 @@
             "ops": [
               {
                 "op": "augmentWeapon",
+                "magie": "absente",
                 "addQualities": [
                   "magique",
                   "incassable"
                 ],
                 "damageBonus": {
                   "bonusOf": "force-mentale"
+                },
+                "auChoix": [
+                  "assommante",
+                  "defensive",
+                  "devastatrice",
+                  "empaleuse",
+                  "immobilisante",
+                  "percutante",
+                  "perforante",
+                  "perturbante",
+                  "piege-lame",
+                  "pointue",
+                  "precise",
+                  "protectrice",
+                  "rapide",
+                  "taille",
+                  "a-enroulement",
+                  "dangereuse",
+                  "desequilibree",
+                  "epuisante",
+                  "imprecise",
+                  "inoffensive",
+                  "lente"
+                ],
+                "fois": 0,
+                "foisPerSL": {
+                  "every": 3,
+                  "amount": 1,
+                  "de": "option"
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Arme enchantée : Pour chaque +3 DR, vous pouvez aussi ajouter +1 Atout ou retirer 1 Défaut de l'arme, tant que le Sort est actif."
               }
             ]
           }
@@ -12124,7 +13350,38 @@
     "domainId": {
       "id": "metal"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "enchant-weapon",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "1b902c87b5ae75a4"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 253,
+          "note": "CRB 071 l.446"
+        },
+        "range": {
+          "kind": "distance",
+          "value": 1,
+          "unit": "m"
+        }
+      }
+    ]
   },
   {
     "id": "creuset-de-chamon",
@@ -12482,8 +13739,14 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Forge de Chamon : Vous pouvez ajouter 1 Atout ou retirer 1 Défaut. Pour chaque +2 DR, vous pouvez ajouter un autre Atout ou retirer un autre Défaut."
+                "op": "poserDesQualites",
+                "auChoix": "retouche",
+                "fois": 1,
+                "foisPerSL": {
+                  "every": 2,
+                  "amount": 1,
+                  "de": "option"
+                }
               }
             ]
           }
@@ -12504,7 +13767,34 @@
     "domainId": {
       "id": "metal"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "cibleObjet": "metal",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "forge-of-chamon",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "43a819b74607df2e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 253,
+          "note": "CRB 071 l.477"
+        }
+      }
+    ]
   },
   {
     "id": "l-or-des-fous",
@@ -12776,22 +14066,35 @@
     },
     "desc": "En faisant appel au vent Doré, vous modifiez la densité des biens de votre cible, augmentant ou diminuant leur poids. Pour la durée du Sort, choisissez l'un des effets suivants pour quiconque se trouve dans la Zone d'Effet :\n\n• Considéré comme Surchargé de deux paliers supplémentaires\n\n• N'est pas considéré comme Surchargé\n\nVoir page 293 pour plus de détails sur l'Encombrement.",
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Plume de plomb : Pour la durée du Sort, choisissez l'un des effets suivants pour quiconque se trouve dans la Zone d'Effet :\n\n• Considéré comme Surchargé de deux paliers supplémentaires\n\n• N'est pas considéré comme Surchargé"
-              }
-            ]
-          }
+      "kind": "choix",
+      "invite": "choisissez l'un des effets suivants pour quiconque se trouve dans la Zone d'Effet",
+      "alternative": true,
+      "oui": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "surcharge",
+              "paliers": 2
+            }
+          ]
         }
-      ]
+      },
+      "non": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "surcharge",
+              "paliers": "aucun"
+            }
+          ]
+        }
+      }
     },
     "source": {
       "book": "livre-de-base",
@@ -12807,7 +14110,64 @@
     "domainId": {
       "id": "metal"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "feather-of-lead",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 4,
+              "sum": "62bca9bbffe8bcbc"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 253,
+          "note": "CRB 071 l.454"
+        },
+        "effects": {
+          "kind": "choix",
+          "invite": "choose one effect for everyone within the area of effect",
+          "alternative": true,
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "surcharge",
+                  "paliers": 2
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "surcharge",
+                  "paliers": "aucun"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "transmutation-de-chamon",
@@ -13322,8 +14682,19 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "La Faux de Shyish : Les ennemis possédant le Trait de créature Mort-vivant ne reçoivent pas d'Avantage quand ils sont Engagés en combat avec vous."
+                "op": "aura",
+                "rangeMeters": 10,
+                "affects": "ennemis",
+                "groupes": [
+                  "mort-vivant"
+                ],
+                "passive": [
+                  {
+                    "op": "avantageRefuse",
+                    "quoi": "gain",
+                    "engage": true
+                  }
+                ]
               }
             ]
           }
@@ -13360,6 +14731,85 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 124
+        }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "scythe-of-shyish",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "b0637f0c32cadb5f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 247,
+          "note": "CRB 071 l.113"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantWeapon",
+                    "label": "Scythe of Shyish",
+                    "damage": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "damagePlus": 4,
+                    "plusBF": true,
+                    "subType": {
+                      "id": "armes-d-hast"
+                    },
+                    "reach": "Longue",
+                    "hands": 2,
+                    "qualities": [
+                      "magique",
+                      "defensive",
+                      "taille",
+                      "empaleuse"
+                    ],
+                    "form": {
+                      "id": "hallebarde"
+                    },
+                    "teinte": {
+                      "id": "shyish"
+                    }
+                  },
+                  {
+                    "op": "aura",
+                    "rangeMeters": 10,
+                    "affects": "ennemis",
+                    "groupes": [
+                      "mort-vivant"
+                    ],
+                    "passive": [
+                      {
+                        "op": "avantageRefuse",
+                        "quoi": "gain",
+                        "engage": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     ]
@@ -15525,9 +16975,9 @@
             "on": "target",
             "ops": [
               {
-                "op": "charMod",
+                "op": "bonusMod",
                 "characteristic": "endurance",
-                "mod": 20
+                "amount": 2
               },
               {
                 "op": "charMod",
@@ -15553,6 +17003,32 @@
         "book": "vents-de-la-magie",
         "page": 88,
         "quote": "Vous faites en sorte que la peau de la cible devienne dure et rugueuse comme l'écorce d'un arbre."
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "barkskin",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "a2ac7977b39c9836"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 250,
+          "note": "CRB 071 l.299"
+        }
       }
     ]
   },
@@ -16336,6 +17812,58 @@
         "book": "archives-de-l-empire-3",
         "page": 64,
         "quote": "Those bearing the charm gain the *Magic Resistance* Talent."
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "072",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "protective-charm",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "de418b5642a08f8b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 256,
+          "note": "CRB 072 l.65"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "testMod",
+                    "amount": 2,
+                    "unite": "dr",
+                    "menace": "magie"
+                  },
+                  {
+                    "op": "testMod",
+                    "amount": 2,
+                    "unite": "dr",
+                    "menace": "corruption"
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     ]
   },
@@ -17423,14 +18951,73 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire",
+            "menace": "magie",
+            "opposed": {
+              "attacker": "force",
+              "attackerSkill": "intimidation"
+            },
+            "bonusSLPerSL": {
+              "every": 1,
+              "amount": -1,
+              "de": "incantation"
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
               {
-                "op": "narrative",
-                "text": "Mauvais œil : Effectuez un Test opposé d'Intimidation/Calme, en ajoutant à votre résultat le DR obtenu à votre Test d'Incantation. Votre adversaire subit 1 État Exténué par DR+2 d'écart avec vous. Si vous l'emportez de plus de DR+6, votre adversaire subit un État Brisé."
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": 0,
+                      "valuePerSL": {
+                        "every": 2,
+                        "amount": 1,
+                        "onFailure": true
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<",
+                  "value": -6
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "brise"
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
@@ -17450,6 +19037,127 @@
         "book": "aventures-a-ubersreik-2",
         "page": 52,
         "quote": "Mauvais œil"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "072",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "the-evil-eye",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "ae963731b04c030c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 257,
+          "note": "CRB 072 l.154"
+        },
+        "range": {
+          "kind": "distance",
+          "value": 10,
+          "unit": "m",
+          "maximum": true
+        },
+        "target": {
+          "kind": "count",
+          "n": 1,
+          "maximum": true
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire",
+                "menace": "magie",
+                "opposed": {
+                  "attacker": "force",
+                  "attackerSkill": "intimidation"
+                },
+                "bonusSLPerSL": {
+                  "every": 1,
+                  "amount": -1,
+                  "de": "incantation"
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "beginPsych",
+                          "type": {
+                            "id": "peur"
+                          },
+                          "indice": 1
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          },
+                          "value": 1,
+                          "valuePerSL": {
+                            "every": 3,
+                            "amount": 1,
+                            "onFailure": true
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -6
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "brise"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     ]
   },
@@ -17913,7 +19621,334 @@
     "family": "arcane",
     "domainId": {
       "id": "demonologie"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "073",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "destroy-lesser-daemon",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "a4231811ccc39198"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 258,
+          "note": "CRB 073 l.11"
+        },
+        "opposed": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "facile",
+          "garde": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "demoniaque"
+                }
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "size"
+                },
+                "op": "<=",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "range": {
+          "kind": "distance",
+          "value": {
+            "bonusOf": "force-mentale"
+          },
+          "unit": "m"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "demoniaque"
+                    }
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "size"
+                    },
+                    "op": "<=",
+                    "value": 3
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "kill"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "choix",
+                    "invite": "you may increase one of your Characteristics by +10 for the duration",
+                    "oui": {
+                      "kind": "choix",
+                      "invite": "you may increase one of your Characteristics by +10 for the duration",
+                      "alternative": true,
+                      "oui": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "charMod",
+                              "characteristic": "force-mentale",
+                              "mod": 10,
+                              "durationRounds": {
+                                "bonusOf": "force-mentale"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "non": {
+                        "kind": "choix",
+                        "invite": "you may increase one of your Characteristics by +10 for the duration",
+                        "alternative": true,
+                        "oui": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "charMod",
+                                "characteristic": "capacite-de-combat",
+                                "mod": 10,
+                                "durationRounds": {
+                                  "bonusOf": "force-mentale"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "non": {
+                          "kind": "choix",
+                          "invite": "you may increase one of your Characteristics by +10 for the duration",
+                          "alternative": true,
+                          "oui": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "charMod",
+                                  "characteristic": "capacite-de-tir",
+                                  "mod": 10,
+                                  "durationRounds": {
+                                    "bonusOf": "force-mentale"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "non": {
+                            "kind": "choix",
+                            "invite": "you may increase one of your Characteristics by +10 for the duration",
+                            "alternative": true,
+                            "oui": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "charMod",
+                                    "characteristic": "force",
+                                    "mod": 10,
+                                    "durationRounds": {
+                                      "bonusOf": "force-mentale"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "non": {
+                              "kind": "choix",
+                              "invite": "you may increase one of your Characteristics by +10 for the duration",
+                              "alternative": true,
+                              "oui": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "charMod",
+                                      "characteristic": "endurance",
+                                      "mod": 10,
+                                      "durationRounds": {
+                                        "bonusOf": "force-mentale"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "non": {
+                                "kind": "choix",
+                                "invite": "you may increase one of your Characteristics by +10 for the duration",
+                                "alternative": true,
+                                "oui": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "caster",
+                                    "ops": [
+                                      {
+                                        "op": "charMod",
+                                        "characteristic": "initiative",
+                                        "mod": 10,
+                                        "durationRounds": {
+                                          "bonusOf": "force-mentale"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "non": {
+                                  "kind": "choix",
+                                  "invite": "you may increase one of your Characteristics by +10 for the duration",
+                                  "alternative": true,
+                                  "oui": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "caster",
+                                      "ops": [
+                                        {
+                                          "op": "charMod",
+                                          "characteristic": "agilite",
+                                          "mod": 10,
+                                          "durationRounds": {
+                                            "bonusOf": "force-mentale"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "non": {
+                                    "kind": "choix",
+                                    "invite": "you may increase one of your Characteristics by +10 for the duration",
+                                    "alternative": true,
+                                    "oui": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "caster",
+                                        "ops": [
+                                          {
+                                            "op": "charMod",
+                                            "characteristic": "dexterite",
+                                            "mod": 10,
+                                            "durationRounds": {
+                                              "bonusOf": "force-mentale"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "non": {
+                                      "kind": "choix",
+                                      "invite": "you may increase one of your Characteristics by +10 for the duration",
+                                      "alternative": true,
+                                      "oui": {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "charMod",
+                                              "characteristic": "intelligence",
+                                              "mod": 10,
+                                              "durationRounds": {
+                                                "bonusOf": "force-mentale"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "non": {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "caster",
+                                          "ops": [
+                                            {
+                                              "op": "charMod",
+                                              "characteristic": "sociabilite",
+                                              "mod": 10,
+                                              "durationRounds": {
+                                                "bonusOf": "force-mentale"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "detection-de-demon",
@@ -19778,7 +21813,128 @@
       "book": "livre-de-base",
       "page": 257
     },
-    "family": "chaos"
+    "family": "chaos",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "074",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "treason-of-tzeentch",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "29a4e8a76428b394"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 260,
+          "note": "CRB 074 l.85"
+        },
+        "target": {
+          "kind": "area",
+          "span": "diameter",
+          "meters": {
+            "bonusOf": "initiative"
+          }
+        },
+        "duration": {
+          "kind": "rounds",
+          "value": {
+            "bonusOf": "intelligence"
+          }
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantPsychTrait",
+                    "psychType": {
+                      "id": "animosite"
+                    },
+                    "cible": {
+                      "id": "allies"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "immunitePsychologique",
+                  "who": "target"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "avantageRefuse",
+                      "quoi": "transfert"
+                    },
+                    {
+                      "op": "effetsDeclenches",
+                      "effects": [
+                        {
+                          "trigger": "onCrit",
+                          "coupCritique": true,
+                          "on": "soi",
+                          "flow": {
+                            "kind": "test",
+                            "test": {
+                              "skill": {
+                                "id": "calme"
+                              },
+                              "difficulty": "difficile",
+                              "menace": "magie"
+                            },
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "cibleDetournee"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "aura-doree-de-tzeentch",

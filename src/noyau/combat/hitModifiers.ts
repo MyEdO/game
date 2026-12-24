@@ -52,10 +52,11 @@ import type { SpellData } from '../../data';
 import { isDispellableSpell } from '../../engine/magic';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { attenuationsSubies } from '../../engine/mitigation';
+import { typesDeLArme, typesDuSort } from '../../engine/typesDeDegats';
 import { passifsDesObjetsPortes } from '../../engine/passifsDObjet';
 import { pouvoirDeLObjet } from '../../engine/consumables';
 import { estCharge } from '../../engine/recharge';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import { porteurDeCritique } from '../../engine/critical';
 import { isUnarmed, paIgnoresParLaTouche } from '../../engine/items';
 import { woundsFromHit } from '../../engine/woundsCalc';
@@ -230,12 +231,19 @@ export function organicProjectile(w: Weapon): boolean {
   return !!w.organicProjectile;
 }
 
-/** Les seuils des objets portés de `cible` qui font échouer sur elle le Sort hostile `sort` : une Prière n'est pas un
- *  Sort. ADE II 04 l.479 */
+/** Les seuils des Sorts qui agissent sur `cible` contre une attaque magique de Types `types`. LDB 48 l.262 ; CRB 071 l.147 */
+const seuilsContreLesTypes = (cible: Combatant, types: readonly string[], cat: Catalogue): SeuilDeSauvegarde[] =>
+  attenuationsSubies(cible, 'sauvegarde', cat).flatMap(({ op, effet }) => (effet?.sourceSpellId && op.types.some((t) => types.includes(t))
+    ? [{ ...D10_AU_MOINS, indice: op.indice, source: { kind: 'sort' as const, id: effet.sourceSpellId }, dome: false }] : []));
+
+/** Les seuils des objets portés de `cible` qui font échouer sur elle le Sort hostile `sort`, une Prière n'étant pas un Sort,
+ *  et ceux que ses effets opposent aux Types de Dégâts de `sort`. ADE II 04 l.479 ; LDB 48 l.262 ; CRB 071 l.147 */
 export function seuilsContreLeSort(cible: Combatant, sort: SpellData, cat: Catalogue): SeuilDeSauvegarde[] {
-  if (!spellIsOffensive(sort, cat) || !isDispellableSpell(sort)) return [];
-  return passifsDesObjetsPortes(cible, cat).flatMap(({ src, ops }) => ops.flatMap((op) => (op.op === 'echecDuSortHostile'
-    ? [{ ...D100_AU_PLUS, indice: op.chance, source: { kind: src.kind, id: src.id }, dome: false }] : [])));
+  if (!spellIsOffensive(sort, cat)) return [];
+  const contreSesTypes = seuilsContreLesTypes(cible, typesDuSort(sort.id, sort.domainId?.id, cat), cat);
+  if (!isDispellableSpell(sort)) return contreSesTypes;
+  return [...contreSesTypes, ...passifsDesObjetsPortes(cible, cat).flatMap(({ src, ops }) => ops.flatMap((op) => (op.op === 'echecDuSortHostile'
+    ? [{ ...D100_AU_PLUS, indice: op.chance, source: { kind: src.kind, id: src.id }, dome: false }] : [])))];
 }
 
 /** L'objet porté de `cible`, chargé, qui retranche un dé des Blessures de l'attaque qu'elle subit. ADE II 04 l.481 */
@@ -499,7 +507,8 @@ export const TABLES = {
         if (res.sauvegarde) return { res: res.sauvegarde.sauve ? toucheSauvee(res) : res };
         const cat = catalogueDu(etat);
         const coupMagique = attaque === 'magique' || vientDeMagie(target, { weapon, caster: attacker }, cat);
-        const seuils = [...seuilsDuSort, ...seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, coupMagique, res.location ?? 'corps', cat)];
+        const contreLArme = attaque !== 'magique' && coupMagique && weapon ? seuilsContreLesTypes(target, typesDeLArme(weapon, cat), cat) : [];
+        const seuils = [...seuilsDuSort, ...contreLArme, ...seuilsDeSauvegarde(etat.battle?.combatants ?? [], attacker, target, attaque, etat.scene, coupMagique, res.location ?? 'corps', cat)];
         // GRAPPE DÉPENDANTE : les seuils partent ENSEMBLE à la porte, qui n'en ouvre qu'UN à la fois — le
         // suivant n'existe que si le précédent a raté, aucun dé n'est minté d'avance.
         return seuils.length ? { res, seuils } : { res };
@@ -557,7 +566,7 @@ export const TABLES = {
         if (res.amorti !== undefined || !toucheAvecPrise(res) || !res.woundsLost || res.autoKill || res.degatsTransferes || !hasActiveFlag(target, 'premierCoupAmorti')) return { res };
         if (martyrGuardOf(etat, target) || modeDeLaTouche(l)?.()) return { res };
         return {
-          res: { ...res, amorti: bonus(effectiveChar(target, 'endurance', catalogueDu(etat))) },
+          res: { ...res, amorti: bonusDe(target, 'endurance', undefined, catalogueDu(etat)) },
           ecrire: () => {
             const libelle = consumeActiveFlag(target, 'premierCoupAmorti');
             return libelle === null ? [] : [entreeDeFait(target, { genre: 'effet', cible: target.id, camp: campOf(target), op: { op: 'premierCoupAmorti' }, valeur: -1 }, { libelle: dataLabel(libelle) })];
@@ -576,7 +585,7 @@ export const TABLES = {
         // LDB 13 l.159, LDB 43 l.107.
         const lieu = res.location ?? 'corps';
         const cat = catalogueDu(etat);
-        const taken = woundsFromHit(weapon, priest, lieu, raw - bonus(effectiveChar(priest, 'endurance', cat)), -paIgnoresParLaTouche(priest, lieu, weapon, jetPourToucherDe(res), cat), 1, attacker, cat);
+        const taken = woundsFromHit(weapon, priest, lieu, raw - bonusDe(priest, 'endurance', undefined, cat), -paIgnoresParLaTouche(priest, lieu, weapon, jetPourToucherDe(res), cat), 1, attacker, cat);
         return {
           res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { id: 'martyr', pretre: nomDe(priest) }] },
           encaisse: { porteur: priest, pb: taken },

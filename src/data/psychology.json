@@ -24,7 +24,8 @@
     "psychImmune": true,
     "passive": [
       {
-        "op": "sbBonus",
+        "op": "bonusMod",
+        "characteristic": "force",
         "amount": 1
       },
       {

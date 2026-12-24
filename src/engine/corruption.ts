@@ -15,7 +15,7 @@
  *    personnage bascule dans le Chaos — hors-jeu définitif).
  */
 import { Combatant, HitLocation, type EffectSource } from './types';
-import { bonus, effectiveChar, malusAuPlancher } from './characteristics';
+import { malusAuPlancher, bonusDe } from './characteristics';
 import { talentFormule } from './combatFeatures/talents';
 import { findTableEntry } from './tables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -104,7 +104,7 @@ export function corruptionGain(level: ExposureLevel, success: boolean, dr: numbe
 /** Seuil de Corruption de `c`, Talents compris. SOURCE UNIQUE de la valeur (jauge de fiche + `corruptionThresholdExceeded`).
  *  LDB 19 l.80 ; LDB 10 ; CRB 021 l.494 */
 export function corruptionThreshold(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat)) + talentFormule(c, 'corruptionThreshold', cat);
+  return bonusDe(c, 'force-mentale', undefined, cat) + bonusDe(c, 'endurance', undefined, cat) + talentFormule(c, 'corruptionThreshold', cat);
 }
 
 /** `c` dépasse-t-il son seuil de Corruption ? LDB 19 l.80 */
@@ -128,8 +128,8 @@ export function limitesDeMutation(c: Combatant, cat: Catalogue = catalogueDuProc
   return {
     phys: mutations.filter((m) => m.kind === 'physique').length,
     ment: mutations.filter((m) => m.kind === 'mentale').length,
-    limitePhys: bonus(effectiveChar(c, 'endurance', cat)),
-    limiteMent: bonus(effectiveChar(c, 'force-mentale', cat)),
+    limitePhys: bonusDe(c, 'endurance', undefined, cat),
+    limiteMent: bonusDe(c, 'force-mentale', undefined, cat),
   };
 }
 

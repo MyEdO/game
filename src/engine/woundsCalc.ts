@@ -5,7 +5,7 @@
  * mitigation, qualities, armourBypass) — aucune dépendance vers `ops`/`combat`.
  */
 import type { Weapon, Combatant, HitLocation } from './types';
-import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur } from './characteristics';
+import { bonusDeForce, effectiveArmourAt, forceDuPorteur, bonusDe } from './characteristics';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { bypassedAP } from './armourBypass';
 import { qualitySum, qualityArmourBypasses, weaponPassiveOps } from './qualities/dispatch';
@@ -53,16 +53,16 @@ export function woundsFromHit(
   totalDamage -= reductionDesDegats(target, cat);
   // `AA 10 l.98` — le BE d'une Structure se compte une fois de plus par catégorie de Taille au-dessus de
   // l'attaquant (Atout Siège exempté) ; hors Structure le multiplicateur vaut 1.
-  const tb = bonus(effectiveChar(target, 'endurance', cat)) * structureEnduranceMult(weapon, target, attaquant?.size, cat);
+  const tb = bonusDe(target, 'endurance', undefined, cat) * structureEnduranceMult(weapon, target, attaquant?.size, cat);
   // PA bruts = armure portée/naturelle + PA temporisés de sort + PA conférés par l'arme d'opposition
   // (`extraAP`). `location` ABSENTE (STRUCTURE inanimée, ADE II 8 : pas de Localisation) → aucune armure
   // de pièce (une structure a 0 PA partout) : le terme d'armure vaut 0.
-  const rawAP = (location ? effectiveArmourAt(target, location, cat, weapon?.type) : 0) + extraAP;
+  const rawAP = (location ? effectiveArmourAt(target, location, cat, weapon) : 0) + extraAP;
   // ORDRE (LDB 62 l.270) : bypass (`weapon.bypass` — Épée de justice → 'all', etc. — et les bypass de
   // qualité, ex. Perforante) sur le reliquat AVANT le retrait plat (`armourReduction`) — jamais l'inverse.
   let ap = rawAP;
   if (location && weapon) {
-    for (const b of [weapon.bypass, ...qualityArmourBypasses(weapon, cat)]) ap = Math.max(0, ap - bypassedAP(target, location, b, ap, cat, weapon.type, paMagiquesDuCoup));
+    for (const b of [weapon.bypass, ...qualityArmourBypasses(weapon, cat)]) ap = Math.max(0, ap - bypassedAP(target, location, b, ap, cat, weapon, paMagiquesDuCoup));
   }
   if (weapon) ap = Math.max(0, ap - qualitySum(weapon, 'armourReduction', cat));
   const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.327 ; CRB 086 l.304

@@ -150,7 +150,7 @@ describe('les sorts temporaires d’un Trait octroyé', () => {
     const c = pnj([]);
     c.spells = ['choc', 'cauteriser'];
     const ctx = { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT };
-    applyOps(c, [resoudreLeChoixDOp(choix, 'feu')], ctx);
+    applyOps(c, [...resoudreLeChoixDOp(choix, 'feu')], ctx);
     expect(sortsDisponibles(c, CAT)).toEqual(expect.arrayContaining(['choc', 'cauteriser', 'couronne-de-flammes']));
     expect(sortsDisponibles(c, CAT).filter((id) => id === 'cauteriser')).toHaveLength(1);
     expect(sortsDisponibles(c, CAT)).not.toContain('arme-aethyrique');
@@ -169,7 +169,7 @@ describe('les sorts temporaires d’un Trait octroyé', () => {
       source: { kind: 'sort', id: 'allure-demoniaque' },
       catalogue: CAT,
     } as const;
-    applyOps(c, [resoudreLeChoixDOp(choix, 'feu')], ctx);
+    applyOps(c, [...resoudreLeChoixDOp(choix, 'feu')], ctx);
     const relu = JSON.parse(JSON.stringify(c)) as Combatant;
 
     const listes = listesDeSorts(relu, CAT);
@@ -188,7 +188,7 @@ describe('les sorts temporaires d’un Trait octroyé', () => {
   it('un Domaine du Chaos désigne les sorts de son Dieu', () => {
     const c = pnj([{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }]);
     const ctx = { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT };
-    applyOps(c, [resoudreLeChoixDOp(choix, 'slaanesh')], ctx);
+    applyOps(c, [...resoudreLeChoixDOp(choix, 'slaanesh')], ctx);
     expect(sortsDisponibles(c, CAT)).toEqual(chaosSpellsOf('slaanesh').filter((id) => !sortDeTest(id)?.ritual));
     expect(sortsDisponibles(c, CAT)).toEqual(expect.arrayContaining(['consentement', 'cacophonie-scabreuse', 'langue-aceree']));
     expect(sortsDisponibles(c, CAT)).not.toContain('aspect-sublime');

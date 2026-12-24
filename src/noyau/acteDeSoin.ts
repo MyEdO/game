@@ -21,7 +21,7 @@ import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue
 import { peutTenter, testValue, type SupportDetail } from '../engine/skills';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testeurDOffice } from './rollSeam';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { bonusDe } from '../engine/characteristics';
 import {
   acteDuBandage,
   actePanse,
@@ -222,7 +222,7 @@ function soigneurDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMode,
   const best = soigneurDuGroupe(s, libres, act, patient, m?.soigneurId, fourniture) ?? soigneurDuGroupe(s, libres, act, patient, m?.soigneurId);
   if (!best) return null;
   const { actor, remede } = best;
-  const soigneur = { id: actor.id, actor, label: nomDe(actor), intBonus: bonus(effectiveChar(actor, 'intelligence', catalogueDu(s))) };
+  const soigneur = { id: actor.id, actor, label: nomDe(actor), intBonus: bonusDe(actor, 'intelligence', undefined, catalogueDu(s)) };
   if (remede && remede.item.uid !== fourniture && !(remede.porteur.id === actor.id && testDeSoinDe(remede.flow))) return { ...soigneur, skill: testValue(actor, IDS_DU_TEST_DE_SOIN.dexterite, undefined, catalogueDu(s)), test: 'dexterite' };
   return { ...soigneur, skill: best.value, support: best.support, test: best.test, ...(remede ? { remede } : {}) };
 }

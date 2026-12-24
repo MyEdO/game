@@ -15,7 +15,7 @@ import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import type { DiceSpec } from './dice';
 import { DRUNK_CARACS, malusDIvresse, porteurDIvresse } from './passifsDIvresse';
 
@@ -100,7 +100,7 @@ function apresLeVerre(k: CompteDIvresse, o: VerreBu, tiree: boolean, coeur5e: bo
  *  `avant` de la même liste d'ops. LDB 09 l.475 ; CRB 028 l.212 */
 export function tireLeTableau(c: Combatant, o: VerreBu, sl: number | undefined, cat: Catalogue, avant: readonly VerreBu[] = []): boolean {
   const coeur5e = coeurDeLaPartie(cat) === '5e';
-  const be = bonus(effectiveChar(c, 'endurance', cat));
+  const be = bonusDe(c, 'endurance', undefined, cat);
   const k = avant.reduce((x, v) => apresLeVerre(x, v, tire(x, v, sl, be, coeur5e, cat), coeur5e), compteDe(c));
   return tire(k, o, sl, be, coeur5e, cat);
 }

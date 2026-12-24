@@ -12,7 +12,7 @@ import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { RNG } from './dice';
 import { rollTest, extendedTestStep, jetPose, type JetPose } from './tests';
 import { getTestPolicy } from './testPolicy';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -162,6 +162,8 @@ const RELATIFS: Record<Relatif, (s: SourcePsy, porteur: Combatant, lecture: Lect
     const siennes = racesDe(groupesDe(porteur, cat), cat);
     return !estLePorteur(s, porteur) && !racesDe(groupesLus(s, lecture, cat), cat).some((r) => siennes.includes(r));
   },
+  // CRB 074 l.91
+  alliesDuPorteur: (s, porteur) => s.genre === 'combattant' && relationBetween({ id: s.c.id, camp: campOf(s.c) }, { id: porteur.id, camp: campOf(porteur) }) === 'allie',
 };
 
 /** `vise`, les Groupes relatifs lus ou non (`relatifs`). */
@@ -848,7 +850,7 @@ export function ciblesDAnimositeAcquise(porteur: PorteurDeGroupes, tueur: Porteu
 /** Les Cibles de la Phobie du noir au cumul des `terreurs` subies, lues sur les Groupes perçus de leurs causes
  *  que connaît `groups.json` ; `undefined` sans Phobie. PUR. ADE II 09 l.9 ; #3045 */
 export function ciblesDePhobieDuNoir(c: Combatant, terreurs: readonly TerreurSubie[], cat: Catalogue = catalogueDuProcessus()): CiblesAcquises | undefined {
-  if (terreurs.reduce((n, s) => n + s.brise, 0) < bonus(effectiveChar(c, 'force-mentale', cat))) return undefined;
+  if (terreurs.reduce((n, s) => n + s.brise, 0) < bonusDe(c, 'force-mentale', undefined, cat)) return undefined;
   const frequence = new Map<string, number>();
   for (const s of terreurs) for (const g of selonLOrdreDesGroupes(s.groupes, cat)) frequence.set(g, (frequence.get(g) ?? 0) + 1);
   const max = Math.max(0, ...frequence.values());

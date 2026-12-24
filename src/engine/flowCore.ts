@@ -1369,6 +1369,8 @@ export interface ArgumentDInstance {
   readonly difficulte?: Difficulty;
   /** Le Domaine de Magie que désigne l'argument (Condition `domaineDeLObjet`), `undefined` sans Domaine. */
   readonly domaine?: string;
+  /** L'État dont le Test de retrait se joue sur cette Caractéristique (`retraitDeLEtat`). LDB 48 l.353 */
+  readonly retrait?: { readonly etat: string; readonly par: CharKey };
 }
 
 /** La référence `r` porte-t-elle le gabarit d'argument au lieu d'une entrée ? */
@@ -1426,11 +1428,15 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
  *  Test et État `argDifficulty` la Difficulté résolue, chaque Test `argGroup` le Groupe qui le tente ; un gabarit de champ requis sans sa valeur omet son op. Immuable.
  *  LDB 85 l.423-425 ; AA 08 l.87 ; CRB 097 l.37 ; ADE II 04 l.245, l.267 */
 export function avecLArgument<E = EffectOp>(flow: Flow<E>, instance: ArgumentDInstance): Flow<E> {
-  const { arg, valeur, difficulte, domaine } = instance;
+  const { arg, valeur, difficulte, domaine, retrait } = instance;
   const visit = (f: Flow<E>): Flow<E> => {
     if (f.kind === 'test') {
       const parDifficulte = f.test.argDifficulty && difficulte ? { difficulty: difficulte } : undefined;
       const parGroupe = f.test.argGroup && arg !== undefined ? { onlyGroups: [arg as Id<'groupe'>] } : undefined;
+      if (retrait && flowPorteUneOp(f, (op) => op.op === 'removeCondition' && op.id?.id === retrait.etat)) {
+        const { skill: _competence, ...test } = f.test;
+        return { ...f, test: { ...test, ...parDifficulte, ...parGroupe, characteristic: retrait.par } };
+      }
       return parDifficulte || parGroupe ? { ...f, test: { ...f.test, ...parDifficulte, ...parGroupe } } : f;
     }
     if (f.kind === 'choix') return f.cout?.points === INDICE_TEMPLATE && valeur !== undefined ? { ...f, cout: { ...f.cout, points: valeur } } : f;

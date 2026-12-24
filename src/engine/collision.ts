@@ -8,13 +8,13 @@
  * la manœuvre (DR signé, des DEUX navires) ajuste l'IC des deux. Les coups touchent la Coque (l.464).
  */
 import type { Combatant } from './types';
-import { bonus, effectiveChar } from './characteristics';
+import { bonus, bonusDe } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Indice de Collision (MDG 13 l.444) = Bonus d'Endurance + Bonus de Blessures restantes. PUR. */
 export function collisionIndex(hull: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return bonus(effectiveChar(hull, 'endurance', cat)) + bonus(hull.wounds.current);
+  return bonusDe(hull, 'endurance', undefined, cat) + bonus(hull.wounds.current);
 }
 
 /** Un navire impliqué dans une collision (vu côté Dégâts : IC, M, facteurs de localisation/manœuvre). */

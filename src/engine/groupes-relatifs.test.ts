@@ -1,6 +1,6 @@
 /**
  * Groupes relatifs (#1463, #3045) : chacun se lit par rapport au PORTEUR du Trait psy qui le vise (`vise`).
- * Engagés (LDB 85 l.282 ; Q12 B), Étrangers (Q15 A), autres Races (LDB 19 l.152 ; EDOC 12 l.219).
+ * Engagés (LDB 85 l.282 ; Q12 B), Étrangers (Q15 A), autres Races (LDB 19 l.152 ; EDOC 12 l.219), alliés (CRB 074 l.91).
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
@@ -23,6 +23,7 @@ const relatifs = {
   engagesAvecPorteur: { id: 'engages-du-test', type: 'groups', label: 'Engagés du test', relatif: 'engagesAvecPorteur' },
   etrangersAuPorteur: { id: 'etrangers-du-test', type: 'groups', label: 'Étrangers du test', relatif: 'etrangersAuPorteur' },
   autresRacesQueLePorteur: { id: 'autres-races-du-test', type: 'groups', label: 'Autres Races du test', relatif: 'autresRacesQueLePorteur' },
+  alliesDuPorteur: { id: 'allies-du-test', type: 'groups', label: 'Alliés du test', relatif: 'alliesDuPorteur' },
 } as const;
 const raceA = 'race-souterraine-du-test';
 const raceB = 'race-des-plaines-du-test';
@@ -59,6 +60,16 @@ describe('Engagés avec le porteur (LDB 85 l.282 ; Q12 B)', () => {
 
   it('un interlocuteur n’est jamais Engagé', () => {
     expect(vise(cible(), { genre: 'interlocuteur', groups: [] }, 'percu', mk('p', 'ennemi'), cat)).toBe(false);
+  });
+});
+
+describe('Alliés du porteur (CRB 074 l.91)', () => {
+  it.each([
+    ['un combattant de son camp', mk('a', 'ennemi'), true],
+    ['un adversaire', mk('h', 'heros'), false],
+    ['lui-même', mk('p', 'ennemi'), false],
+  ] as const)('%s', (_cas, vu, attendu) => {
+    expect(vise(cibleRelative('alliesDuPorteur'), sourceCombattant(vu), 'percu', mk('p', 'ennemi'), cat)).toBe(attendu);
   });
 });
 

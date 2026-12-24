@@ -37,6 +37,7 @@ import { echelleDe } from '../geometry/grid';
 import { garanti } from '../lib/garanti';
 import { t as tr } from '../i18n';
 import { pushStep } from './cascade';
+import { revealPurpose } from './combatEffects';
 import { dansUnEvenement, figerLeJet } from './combat/triggeredTest';
 import {
   applyCast,
@@ -163,12 +164,12 @@ function etapeDeLocalisation(get: Get, pc: PendingCast, caster: Combatant, cible
   });
 }
 
-/** L'étape où `caster` choisit l'objet de `cible` que son sort détruit : d'office l'armure dont la frappe abat la cible, sinon
+/** L'étape où `caster` choisit l'objet de `cible` que son sort retouche ou détruit : d'office l'armure dont la frappe abat la cible, sinon
  *  l'arme qu'elle tient. CRB 071 l.444 */
 function etapeDeLObjet(get: Get, pc: PendingCast, caster: Combatant, cible: Combatant, spell: SortEffectif, res: CastResult): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const objets = objetsDeMetal(cible, garanti(spell.cibleObjet, spell.id, 'objet visé'), cat);
-  const abattue = evaluateMissile(caster, cible, spell, res, undefined, undefined, cat).defenderDefeated;
+  const abattue = !!spell.missile && evaluateMissile(caster, cible, spell, res, undefined, undefined, cat).defenderDefeated;
   return choiceStep({
     id: idDansLaSequence(get, 'objetDuSort'), kind: 'objetDuSort', label: tr('step.objetDuSort', { name: nomDe(cible) }), actorId: caster.id,
     options: objets.map((o) => ({ key: o.uid, label: tr(o.porte ? 'step.objetDuSort.porte' : 'step.objetDuSort.tenu', { objet: o.label }) })),
@@ -195,15 +196,16 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
   const lanceur = garanti(actorIn(enIncantation, pc.casterId), pc.casterId, 'lanceur');
   const cibles = [garanti(actorIn(enIncantation, pc.targetId), pc.targetId, 'cible du sort'), ...castExtraTargets(get, pc)];
   const spell = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort'); // LDB 47 l.21
-  const exposees = battle && castAfterCrit(lance, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.resisted) : [];
+  const atteintes = castAfterCrit(lance, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.resisted) : [];
+  const exposees = battle ? atteintes : [];
   for (const cible of exposees) {
     if (pc.contacts?.[cible.id]) continue;
     const contact = contactDu(get, pc, lanceur, cible, spell);
     if (contact) return pushMono(set, contact, cat);
   }
-  for (const cible of exposees) {
+  for (const cible of spell.cibleObjet === 'metal' ? atteintes : exposees) { // CRB 071 l.482
     const choix = pc.contacts?.[cible.id]?.touche === false ? undefined : choixDu(get, pc, lanceur, cible, spell, lance);
-    if (choix) return pushStep(set, choix, 'combat');
+    if (choix) return pushStep(set, choix, battle ? 'combat' : revealPurpose('sequence', false));
   }
   const duree = overcastDurationParts(overcastSourceOf(spell), pc.overcast?.duration ?? 0, cat);
   dansUnEvenement(() => applyCast(get, set, lanceur, cibles, spell, lance, pc.missile, pc.critChoice, {
