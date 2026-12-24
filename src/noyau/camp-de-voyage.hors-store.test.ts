@@ -13,7 +13,7 @@ import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { avecLesProfils } from '../engine/profilsDeVoyageDeTest.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import type { Possession } from '../engine/possession';
 import type { Jeu } from './etat';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -140,6 +140,7 @@ describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
       const pbs = () => get().party.find((h) => h.id === 'blesse')!.wounds.current;
       const etats = () => stacks(get().party.find((h) => h.id === 'marcheur')!, 'extenue');
       get().partirEnVoyage('route-du-camp', 'pied', { cadence: 'jourParJour' });
+      avanceJusquAuGenre(get, 'etape-meteo'); // le Malaise expose d'abord le groupe aux heures de route
       expect(avanceEtapeCascade(get, () => 42)).toBe('etape-meteo');
       expect(avanceEtapeCascade(get, (_step, row) => row?.id === 'campeur' ? 24 : undefined)).toBe('etapePosteEnBande');
 

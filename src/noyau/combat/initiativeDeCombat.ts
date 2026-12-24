@@ -43,11 +43,11 @@ const departageDe = (meta: CascadeStepMeta | undefined): Departage => ({
 
 /** L'étape du d10 d'Initiative de combat de `c`, doublée en garde de deux jets sous Combat Reflexes : Bonus d'Initiative
  *  et bonus de l'arme (`bonusDInitiativeDeLArme`) en modificateur. CRB 033 l.29 ; CRB 021 l.141 ; CRB 086 l.224 */
-function etapeDuDe(get: Get, c: Combatant): BuiltCascadeStep | undefined {
+function etapeDuDe(get: Get, c: Combatant, tous: readonly Combatant[]): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const spec: DieStepSpec = {
     id: `${DE_D_INITIATIVE}-${c.id}`, kind: DE_D_INITIATIVE, label: t('step.initiativeDeCombat'), icon: 'navigation/des',
-    spec: { n: 1, sides: 10 }, actorId: c.id, mod: bonus(initiativeEnCombat(c, cat)) + bonusDInitiativeDeLArme(c, cat),
+    spec: { n: 1, sides: 10 }, actorId: c.id, mod: bonus(initiativeEnCombat(c, tous, cat)) + bonusDInitiativeDeLArme(c, cat),
   };
   return lanceDeuxFois(c, 'initiative', cat) ? gardeDeDeuxJets(get, spec, c.id) : dieStep(spec);
 }
@@ -56,7 +56,8 @@ function etapeDuDe(get: Get, c: Combatant): BuiltCascadeStep | undefined {
  *  aucune étape ne s'est ouverte. CRB 033 l.29 ; M4 de #6968 */
 export function ouvrirLaPhaseDInitiative(get: Get, set: SetFn, ouverture: NonNullable<PendingCascade['ouvertureDuCombat']>): boolean {
   const steps: BuiltCascadeStep[] = [];
-  for (const c of get().battle?.combatants ?? []) pousseSi(steps, etapeDuDe(get, c));
+  const tous = get().battle?.combatants ?? [];
+  for (const c of tous) pousseSi(steps, etapeDuDe(get, c, tous));
   openSequence(get, set, { title: t('step.initiativeDeCombat'), icon: 'navigation/des', purpose: 'combat', steps, borne: { ouvertureDuCombat: ouverture } });
   return steps.length > 0;
 }
@@ -67,7 +68,7 @@ function groupesAEgalite(get: Get, ids: readonly string[]): string[][] {
   const groupes: Combatant[][] = [];
   for (const id of ids) {
     const c = garanti(inBattleId(battle, id), id, 'combattant du départage d’Initiative');
-    const groupe = groupes.find((g) => comparerEn5e(g[0], c, get().catalogue) === 0);
+    const groupe = groupes.find((g) => comparerEn5e(g[0], c, battle.combatants, get().catalogue) === 0);
     if (groupe) groupe.push(c);
     else groupes.push([c]);
   }

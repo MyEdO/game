@@ -5,6 +5,7 @@ import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from './catalogueDu';
 import { dayIndex, semainesCompletes } from './clock';
 import { fromBrass, statusBudgetBrass, toBrass, type Money, type Status } from './money';
+import type { Combatant } from './types';
 
 /** CRB 101 l.13 */
 const TRAVAUX_RAPIDES_PAR_SEMAINE = 24;
@@ -30,6 +31,12 @@ export function gagesHebdo({ tier, standing }: Status, cat: Catalogue = catalogu
  *  LDB 75 l.5 ; valeur maison MyEdO/game#5602 */
 export const gagesConvenus = (statut: Status, promis = 0, cat: Catalogue = catalogueDuProcessus(), conscience?: string): Money =>
   fromBrass(Math.max(toBrass(gagesHebdo(statut, cat, conscience)), promis));
+/** `h`, à la tête de sa compagnie, sans contrat (`Combatant.gages`) ; un détaché garde le sien. LDB 75 l.5 ; MyEdO/game#7018 */
+export function sansSesGages(h: Combatant): Combatant {
+  if (!h.gages || h.gages.detacheDe !== undefined) return h;
+  const { gages: _fini, ...libre } = h;
+  return libre;
+}
 
 /** La semaine en cours à l'horloge `gameTime` (`semainesCompletes`). */
 export const semaineCourante = (s: { gameTime: number; catalogue?: Catalogue }): number => semainesCompletes(dayIndex(s.gameTime), catalogueDu(s));

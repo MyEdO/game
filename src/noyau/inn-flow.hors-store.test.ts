@@ -5,6 +5,7 @@ import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
+import { draineCascade } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { recueillirLesRumeurs } from './innFlow';
 import { rumeursDePrix } from './rumeurs';
@@ -64,17 +65,6 @@ function launch(advances: number, seed: number, minutes: FormuleSansTirage = { r
   g.ouvrirLeLieu();
 }
 
-/** Draine la cascade influençable ouverte par `openRoll` (héros piloté-humain → modale, #274). */
-function drainCascade(): void {
-  let n = 0;
-  while (get().pendingCascade && n++ < 20) {
-    const p = get().pendingCascade!;
-    const cur = p.participants[p.cursor];
-    if (cur && cur.target != null && !cur.result) get().jetLancer('cascade', cur.id);
-    else get().jetValider('cascade');
-  }
-}
-
 /** EDOC 08 l.133, l.151-153 ; #5477 */
 describe('#352 — Recueillir des informations à l’auberge, par l’offre `informations` de l’établissement', () => {
   beforeEach(() => reglerLaPartie(REGLE_DU_BANC, 90));
@@ -93,7 +83,7 @@ describe('#352 — Recueillir des informations à l’auberge, par l’offre `in
     launch(60, 7);
     const before = get().gameTime;
     get().prendreLOffre('cerf', 'informations');
-    drainCascade();
+    draineCascade(get);
     expect(get().rumeurs.length).toBe(1);
     expect(rumeursDePrix(get())[0].placeId).toBe('B'); // AUTRE Lieu à `market`
     expect(stacks(get().party[0], 'extenue')).toBe(0);
@@ -104,7 +94,7 @@ describe('#352 — Recueillir des informations à l’auberge, par l’offre `in
     launch(0, 42);
     const before = get().gameTime;
     get().prendreLOffre('cerf', 'informations');
-    drainCascade();
+    draineCascade(get);
     expect(get().rumeurs.length).toBe(0);
     expect(stacks(get().party[0], 'extenue')).toBeGreaterThan(0);
     expect(get().gameTime).toBe(before + 90);
@@ -114,7 +104,7 @@ describe('#352 — Recueillir des informations à l’auberge, par l’offre `in
     launch(60, 7, 0);
     const before = get().gameTime;
     get().prendreLOffre('cerf', 'informations');
-    drainCascade();
+    draineCascade(get);
     expect(get().rumeurs.length).toBe(1);
     expect(get().gameTime).toBe(before);
   });
@@ -123,7 +113,7 @@ describe('#352 — Recueillir des informations à l’auberge, par l’offre `in
     launch(60, 7, { sum: [15, { times: { of: 2, factor: { rule: REGLE_DU_BANC } } }] });
     const before = get().gameTime;
     get().prendreLOffre('cerf', 'informations');
-    drainCascade();
+    draineCascade(get);
     expect(get().gameTime).toBe(before + 15 + 2 * 90);
   });
 });

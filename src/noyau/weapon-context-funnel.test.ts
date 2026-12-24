@@ -1,5 +1,6 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { describe, it, expect } from 'vitest';
 import { firedWeapon, attackerFumbled, defenderFumbled } from './combatFlow';
 import { hasQuality } from '../engine/qualities/dispatch';
@@ -80,6 +81,13 @@ describe('attackerFumbled/defenderFumbled — escalade de Maladresse par Doigts 
     const def = mk({ traumas: [fingers('brasD', 3)] });
     const miss = { defenderDetail: { roll: 53, success: false }, parryWeapon: weaponRight } as unknown as AttackResult; // unité 3 ≤ N=3, pas un double
     expect(defenderFumbled(miss, def)).toBe(true);
+  });
+  it('les doigts perdus se lisent sur la fiche du catalogue passé', () => {
+    const cat = catalogueAvec({ 'traumas.json': [{ id: 'doigts-de-fixture', type: 'traumas', label: 'Doigts', amputation: true, effetCrb: { atteinte: 'doigts' }, desc: '', source: { book: 'livre-de-base', page: 180 } }] });
+    const c = mk({ traumas: [{ ...fingers('brasD', 2), traumaId: 'doigts-de-fixture' }] });
+    const rate = { roll: 42, success: false };
+    expect(attackerFumbled({ attackerDetail: rate } as unknown as AttackResult, weaponRight, c, cat)).toBe(true);
+    expect(defenderFumbled({ defenderDetail: rate, parryWeapon: weaponRight } as unknown as AttackResult, c, cat)).toBe(true);
   });
   it('esquive ratée, arme en main : la main n’est pas impliquée, aucune escalade', () => {
     const def = mk({ traumas: [fingers('brasD', 3)], weapons: [weaponRight] });

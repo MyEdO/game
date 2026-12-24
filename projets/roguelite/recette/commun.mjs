@@ -49,7 +49,7 @@ function poserLesTrophees(save, n) {
 
 /** Une somme écrite comme le jeu l'écrit (`formatMoney` : « 38 CO 10/– », « 6/8 », « 240 sc »), en sous de cuivre. */
 function enSous(texte) {
-  const co = /(\d+) CO/.exec(texte), pistoles = /(\d+)\/(\d+|–)/.exec(texte), sous = /(\d+) sc/.exec(texte);
+  const co = /(\d+)\sCO/.exec(texte), pistoles = /(\d+)\/(\d+|–)/.exec(texte), sous = /(\d+)\ssc/.exec(texte);
   return (co ? Number(co[1]) * 240 : 0) + (pistoles ? Number(pistoles[1]) * 12 + (Number(pistoles[2]) || 0) : 0) + (sous ? Number(sous[1]) : 0);
 }
 

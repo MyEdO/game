@@ -139,7 +139,7 @@ export function perilDuJour({ tablesDuJour, cadence }: ModeleDeProgression['voya
   if (cadence.regle !== undefined && !regleActive(cadence.regle, cat)) return undefined;
   const de = deDeLaTableTiree(cadence);
   const face = route.perilDie ?? carte?.params?.perilDie ?? TRAVEL_DEFAULTS.perilDie;
-  const tables = (tablesDuJour[lieuDeLaRoute(route)] ?? []).map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table du jour'));
+  const tables = (tablesDuJour[lieuDeLaRoute(route, cat)] ?? []).map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table du jour'));
   return Number.isInteger(face) && face >= 1 && face <= facesDuDe(de) && tables.length ? { de, face, tables } : undefined;
 }
 

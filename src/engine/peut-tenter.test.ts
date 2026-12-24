@@ -6,13 +6,14 @@ import { candidatsDuGroupe } from './testDeGroupe';
 import { incantationArcane, knowsCastingSkill } from './magic';
 import { crewRoleValue } from './crewMorale';
 import { findCrewRoleById } from '../data';
-import { propulsionDuNavire } from './shipBuild';
+import { propulsionsDuNavire } from './shipBuild';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { humanizeRefus } from '../noyau/codex/refus';
 
-/** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
-const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 /** Qui peut TENTER un Test actif (LDB 09 l.30, LDB 16 l.113) : la porte du Test de groupe `candidatsDuGroupe` et le
  *  Soutien `soutienDetail` la lisent, ainsi que les consommateurs qui passent un groupe d'UN seul acteur. */
@@ -61,7 +62,7 @@ describe('option `tenter` du Test de groupe : qui mène ou jette seul, sans touc
     const langueMagick = incantationArcane().skill;
     const meneur = { ...hero('meneur', 50), skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] } as Combatant;
     const trait = { ...hero('trait', 40), traits: [{ id: LANCEUR_DE_SORTS }] } as Combatant;
-    const effet = { ...hero('effet', 40), activeEffects: [{ label: 'effet', bonus: 0, duration: { scale: 'permanent' }, competenceDeBase: 'langue' }] } as Combatant;
+    const effet = { ...hero('effet', 40), activeEffects: [{ label: 'effet', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'competenceDeBase', skill: { id: 'langue' } }] }] } as Combatant;
     const ko = { ...hero('ko', 70, { inconscient: true }), traits: [{ id: LANCEUR_DE_SORTS }] } as Combatant;
     const g = candidatsDuGroupe([meneur, trait, effet, ko], { skill: langueMagick, characteristic: 'intelligence' }, { tenter: (c) => knowsCastingSkill(c, langueMagick, cat) });
     expect(g?.candidats.map((c) => [c.actor.id, c.eligibles.map((a) => a.id)])).toEqual([['meneur', []], ['trait', ['meneur']], ['effet', ['meneur']]]);

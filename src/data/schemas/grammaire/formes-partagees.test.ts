@@ -12,8 +12,8 @@ import { schemaForFile, validateDataset, validateDocument } from '../validate';
 import criticals from '../../criticals.json';
 import localisation from '../../localisation.json';
 import structureCriticals from '../../structure-criticals.json';
-import riverCriticals from '../../river-criticals.json';
-import shipCriticals from '../../ship-criticals.json';
+import critiquesDeCoque from '../../critiques-de-coque.json';
+import tablesDeCoque from '../../tables-de-coque.json';
 import mutationTables from '../../mutationTables.json';
 import obsessions from '../../obsessions.json';
 import miscast from '../../miscast.json';
@@ -180,7 +180,7 @@ describe('trappingRefSchema — branches de TrappingRef', () => {
   it('`{ pick: 1, of }` (Arbalète de poing ou pistolet) résout la 2e branche via resolveTrappingChoices', () => {
     const ref: CareerLevelData['trappings'][number] = { pick: 1, of: [{ id: 'arbalete-de-poing' }, { id: 'pistolet' }] };
     const resolues = avecDotations(CARRIERE_FIXTURE, { classe: [], niveau: [ref] }, () =>
-      resolveTrappingChoices(dotationsDuHeros(CARRIERE_FIXTURE), { [adresseDeCreation.dotation([0])]: 1 }));
+      resolveTrappingChoices(dotationsDuHeros({}, CARRIERE_FIXTURE), { [adresseDeCreation.dotation([0])]: 1 }));
     expect(resolues.map(({ ref }) => ref)).toEqual([{ id: 'pistolet' }]);
   });
 });
@@ -251,15 +251,15 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['criticals.json', versDisque(criticals), [docCritique('criticals-crb-tete'), 'entries']],
     ['localisation.json', localisation],
     ['structure-criticals.json', structureCriticals],
-    ['river-criticals.json', riverCriticals],
-    ['ship-criticals.json', shipCriticals],
+    ['critiques-de-coque.json', versDisque(critiquesDeCoque)],
+    ['tables-de-coque.json', versDisque(tablesDeCoque)],
     // Descente EXPLICITE : `modifiers[].auto` porte aussi deux bornes (`{kind:'woundsLost', op:'between'}`),
     // mais ce sont des bornes de BLESSURES PERDUES dans une condition — pas une rangée de table de
     // tirage, donc hors composition. La table lue par `findTableEntry` est `diseases`.
     ['water-exposure.json', WATER_EXPOSURE, ['diseases']],
     ['mutationTables.json', mutationTables],
     ['obsessions.json', obsessions],
-    ['miscast.json', miscast],
+    ['miscast.json', versDisque(miscast)],
     ['arcane-phenomena.json', versDisque(arcanePhenomena)],
     ['vents-tourbillonnants.json', ventsTourbillonnants],
     ['tables.json', versDisque(tables)],
@@ -274,8 +274,8 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['driving-mishap.json', drivingMishap],
     // Deux tables de tirage distinctes : la qualité SECRÈTE du vin (MSRC 13 l.97) et les rumeurs
     // commerciales (MSRC 13 l.283) — la seconde ne serait jamais atteinte sans descente.
-    ['land-cargo.json', landCargo, ['qualiteDuVin']],
-    ['land-cargo.json', landCargo, ['rumeurs']],
+    ['land-cargo.json', versDisque(landCargo), ['qualiteDuVin']],
+    ['land-cargo.json', versDisque(landCargo), ['rumeurs']],
     ['mass-battle.json', massBattle, ['hazards', 'entries']],
     ['naval-progression.json', navalProgression],
     // Les deux tables du vent fluvial partagent le MÊME schéma de rangée (`bandRow`) : chacune
@@ -553,25 +553,25 @@ describe('prix d’offre — les bandes couvrent leur domaine d’un seul tenant
   });
 
   it('land-cargo.json › vente.offreParRichesse : la donnée réelle passe ; TROU, CHEVAUCHEMENT, bande FINALE ouverte et débordement d’échelle sont REFUSÉS', () => {
-    expect(validateDataset('land-cargo.json', landCargo, catalogueDuProcessus())).toBeNull();
+    expect(validateDataset('land-cargo.json', versDisque(landCargo), catalogueDuProcessus())).toBeNull();
 
-    const trou = validateDataset('land-cargo.json', muter(landCargo, 'offreParRichesse', 2, { min: 4 }), catalogueDuProcessus());
+    const trou = validateDataset('land-cargo.json', muter(versDisque(landCargo), 'offreParRichesse', 2, { min: 4 }), catalogueDuProcessus());
     expect(trou, 'un TROU entre deux bandes est accepté').not.toBeNull();
     expect(trou).toContain('commence à 4 au lieu de 3');
 
-    const chevauchement = validateDataset('land-cargo.json', muter(landCargo, 'offreParRichesse', 1, { min: 1 }), catalogueDuProcessus());
+    const chevauchement = validateDataset('land-cargo.json', muter(versDisque(landCargo), 'offreParRichesse', 1, { min: 1 }), catalogueDuProcessus());
     expect(chevauchement, 'un CHEVAUCHEMENT est accepté').not.toBeNull();
     expect(chevauchement).toContain('commence à 1 au lieu de 2');
 
     // Côté TERRE, le livre n'écrit aucun « ou plus » : la borne haute est REQUISE (`plageSchema`),
     // et `max: null` est refusé AU TYPE, avant même la mesure de couverture.
-    const ouverte = validateDataset('land-cargo.json', muter(landCargo, 'offreParRichesse', 4, { max: null }), catalogueDuProcessus());
+    const ouverte = validateDataset('land-cargo.json', muter(versDisque(landCargo), 'offreParRichesse', 4, { max: null }), catalogueDuProcessus());
     expect(ouverte, 'la dernière bande terrestre accepte une borne haute OUVERTE').not.toBeNull();
     expect(ouverte).toContain('Règles de vente › Mise à prix selon la Richesse 5 › Maximum');
-    expect(pathsRefuses('land-cargo.json', muter(landCargo, 'offreParRichesse', 4, { max: null }))).toContain('vente.offreParRichesse.4.max');
+    expect(pathsRefuses('land-cargo.json', muter(versDisque(landCargo), 'offreParRichesse', 4, { max: null }))).toContain('vente.offreParRichesse.4.max');
 
     // Le domaine s'arrête à 5 (MSRC 13 l.52-60) : une bande qui déborde n'a aucun indice à couvrir.
-    const deborde = validateDataset('land-cargo.json', muter(landCargo, 'offreParRichesse', 4, { max: 6 }), catalogueDuProcessus());
+    const deborde = validateDataset('land-cargo.json', muter(versDisque(landCargo), 'offreParRichesse', 4, { max: 6 }), catalogueDuProcessus());
     expect(deborde, 'la table déborde l’échelle des indices imprimés').not.toBeNull();
     expect(deborde).toContain("s'arrête à 6 au lieu de 5");
   });

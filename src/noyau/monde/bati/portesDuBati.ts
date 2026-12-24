@@ -181,7 +181,7 @@ function degage(pans: Pan[], p: Omit<PorteDuBati, 'id'>) {
 }
 
 /** L'écart (m) jusqu'auquel deux murs qui se font face se touchent. */
-const ECART_MITOYEN_M = 0.15;
+export const ECART_MITOYEN_M = 0.15;
 
 /** Le mur `p` s'adosse-t-il de toute sa longueur au mur `q` d'une autre maison ? */
 const adosse = (p: Pan, q: Pan) => p.milieu.emprise !== q.milieu.emprise && p.milieu.nx * q.milieu.nx + p.milieu.nz * q.milieu.nz <= -0.99

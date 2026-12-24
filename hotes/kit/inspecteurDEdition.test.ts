@@ -82,7 +82,7 @@ it('au plan d’une ville, un clic sur la sortie de mer du lieu du dehors le sé
     ],
     routes: [
       { id: 'chemin', a: { id: lieuDeTest('bourg') }, b: { id: lieuDeTest('docks') }, km: 20, modes: ['pied'] },
-      { id: 'mer', a: { id: lieuDeTest('docks') }, b: { id: lieuDeTest('bourg') }, km: 30, modes: ['navire'], sea: true },
+      { id: 'mer', a: { id: lieuDeTest('docks') }, b: { id: lieuDeTest('bourg') }, km: 30, modes: ['navire'], voie: { id: 'maritime' } },
     ],
   };
   const ouverte = ouvrirLEdition({ scenes: [emptyScene('atelier', 8, 8)], narratif: emptyNarratif(), worldMap } as ProjetDEdition, { duDepot: false });

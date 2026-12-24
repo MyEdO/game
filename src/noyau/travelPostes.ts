@@ -73,6 +73,7 @@ import {
   entreeDeSansObjet,
 } from '../engine/journal';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { avecLesTemps } from './maladiesALaPorte';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { betesDeChasse, gibierAuxSites, sitesAUneJournee } from './recolte';
 import { t } from '../i18n';
@@ -83,7 +84,7 @@ import {
 } from '../engine/travelStages';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { weatherTestMods } from '../engine/weatherTestMod';
- // #341
+import { procedureDeLaVoie } from '../engine/coque';
 import { abriterDeLExposition, exposureFirstFailChars, partyHasTent, quitterLAbriDeLEtape } from '../engine/exposure';
 import { aCourtDeVivres, donnerLesRations, estNourriParLeFourrage, isStarving, joursDeVivres, nourrirParLeFourrage } from '../engine/provisions';
 import { dayIndex } from '../engine/clock';
@@ -439,7 +440,7 @@ export interface MarcheurEnVue { id: IdDeHeros; nom: string; roles: (GesteFermab
 function routesAuDepart(s: Jeu & Partial<CatalogueDeLaPartie>): { route: IdDeRoute }[] {
   const ou = ouSeTient(s);
   if (!ou || !('lieu' in ou)) return [];
-  return (s.worldMap?.routes ?? []).filter((r) => !r.sea && (r.a.id === ou.lieu || r.b.id === ou.lieu)).map((r) => ({ route: r.id }));
+  return (s.worldMap?.routes ?? []).filter((r) => procedureDeLaVoie(r.voie?.id, catalogueDu(s)) !== 'mer' && (r.a.id === ou.lieu || r.b.id === ou.lieu)).map((r) => ({ route: r.id }));
 }
 
 /** Les Activités de voyage des routes `ou` que le groupe peut prendre (`activitesDeVoyage`), dans l'ordre du catalogue ;
@@ -907,7 +908,7 @@ export const TABLES = {
           label: stepDetail(t('step.stageWeather'), dataLabel(weatherCondition(plan.stage.weather, catalogue).label)), meta: metaDesVoyageurs(voyageurs) }));
       }
       const results = plan.stage?.results ?? [];
-      const tables = tablesDEtape(profil.tablesDEtape, lieuDeLaRoute(route), stageEncounterCategory(results), catalogue);
+      const tables = tablesDEtape(profil.tablesDEtape, lieuDeLaRoute(route, catalogue), stageEncounterCategory(results), catalogue);
       const inverse = aggregateActivityOutcomes(results).gates.includes('rencontreInversee');
       const id = `etape-rencontre${suffixeDEtape(plan.stage?.index)}`;
       pousseSi(solde.insert, profil.cadence ? deDeRencontreDeLEtape(profil, voyageurs, tables, id, catalogue, inverse) : etapeDeRencontre(get, voyageurs, tables, id, inverse));
@@ -950,11 +951,11 @@ export const TABLES = {
         if (stage && !stage.relevesDuCamp.includes(patientId)) ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, stage: { ...stage, relevesDuCamp: [...stage.relevesDuCamp, patientId] } }));
       } else if (camp.camp) {
         // Lustria 83 l.88 ; LSS 36 l.27
-        const { catalogue } = get();
+        const { catalogue, gameTime } = get();
         const [bi, soin] = [bonusDe(campeur, 'intelligence', undefined, catalogue), { test: HEAL_SKILL, bandages: false, roll: null } as const];
         lignes.push(...(usage === 'guerison'
           ? reussirLeSoin(patient, bi, camp.sl, soin, catalogue).log
-          : resolveSoinDEtat(patient, garanti(actesDeSoin(catalogue).find((acte) => acte === usage), usage, 'soin du camp'), camp.sl, true, soin, catalogue, bi)));
+          : avecLesTemps(get, set, (ouvrir) => resolveSoinDEtat(patient, garanti(actesDeSoin(catalogue).find((acte) => acte === usage), usage, 'soin du camp'), camp.sl, true, soin, catalogue, bi, ouvrir, dayIndex(gameTime)))));
       } else {
         // EDOC 08 l.180, CRB 038 l.31. Seuls les PB effectivement rendus soignent la plaie du jour.
         const { catalogue } = get();

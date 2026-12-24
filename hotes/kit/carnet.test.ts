@@ -2,7 +2,8 @@
 /** Le carnet du kit monté sans affaire d'enquête, sur les objectifs et les Ambitions du groupe (`objectif/<id>`,
  *  `ambition/<id>`, `zonesDuCarnet` de `src/hote/ecran.ts`), à la forme des états `objectifs` et `ambition` de la maquette
  *  `carnet` (`hotes/godot/cibles/propositions/sources/maquettes/carnet.ts`) ; le choix d'une Ambition, à son emplacement ou
- *  dans celle qu'il change. MyEdO/game#7024 ; MyEdO/game#7025 ; MyEdO/game#7315 */
+ *  dans celle qu'il change ; l'intrigue d'un objectif, à la forme de `intrigueEnElement`. MyEdO/game#7024 ;
+ *  MyEdO/game#7025 ; MyEdO/game#7315 ; MyEdO/game#7489 */
 import { expect, it } from 'vitest';
 import type { Element, Entite } from '../../src/hote/elements';
 import { carnet } from './carnet';
@@ -29,6 +30,8 @@ const zones = {
     ]),
   ],
 };
+/** Le carnet qui ne porte que `entrees`. */
+const seules = (...entrees: Entite[]) => ({ ...zones, 'carnet.affaires': entrees });
 const monter = (pressee?: string, z: Parameters<typeof carnet>[0] = zones) => {
   document.body.innerHTML = carnet(z, dessins, pressee ? { pressee } : {});
   return document.body;
@@ -52,6 +55,45 @@ it('l’objectif ouvert : son titre, puis son récit, son contrat (échéance et
   expect(page.querySelector('.bloc.lieu .nom-propre')!.textContent).toBe('Le Poste');
 });
 
+it('un objectif sans intrigue garde sa page, ni défilé ni bloc de plus', () => {
+  expect(monter().querySelector('#affaire .entree')!.outerHTML).toMatchInlineSnapshot(`"<div class="entree"><div class="tete"><div class="titre gothique" data-primitive="titre" data-texte="affaire">Tenir le poste</div></div><div class="filet" data-primitive="filet"></div><div class="blocs"><section class="bloc recit"><p class="prose" data-primitive="prose" data-texte="récit de l’objectif 1">Tenir le poste sept jours : la garnison paie.</p></section><section class="bloc contrat"><div class="rub" data-primitive="rubrique">Contrat<span class="etiquette rectangle" data-primitive="etiquette">En cours</span></div><div class="libelle-valeur courante" data-primitive="ligne"><div class="rub" data-primitive="rubrique">Poseur</div><div class="valeur texte" data-texte="poseur">Garnison</div></div><div class="libelle-valeur courante" data-primitive="ligne"><div class="rub" data-primitive="rubrique">Montant</div><div class="valeur texte" data-texte="montant">2 CO</div></div><div class="libelle-valeur courante" data-primitive="ligne"><div class="rub" data-primitive="rubrique">Échéance</div><div class="valeur texte" data-texte="echeance">Festag · 23 Pflugzeit 2512 CI</div></div><div class="libelle-valeur courante" data-primitive="ligne"><div class="rub" data-primitive="rubrique">Reste</div><div class="valeur texte" data-texte="restant">24 jours</div></div></section><section class="bloc lieu"><div class="rub" data-primitive="rubrique">Lieu</div><div class="nom-propre moyen gothique" data-primitive="nom" data-texte="lieu">Le Poste</div></section></div></div>"`);
+});
+
+/** L'objectif de la garde, qui porte en plus l'intrigue d'éléments `elements`. */
+const menee = (...elements: Element[]) => {
+  const [garde] = zones['carnet.affaires'];
+  return seules({ ...garde, elements: [...garde.elements, entite('intrigue', 'Intrigue', [puce('cible', 'Cible', 'Dame Elviel'), puce('complexite', 'Complexité', 'Mineure'), ...elements])] });
+};
+
+it('l’intrigue se lit sous les trois blocs de l’objectif, le tout défilé : la cible, les leviers, ce qui pèse, les actes', () => {
+  const page = monter(undefined, menee(
+    puce('adhesion', 'Adhésion', 'Sympathie'), puce('rivaux', 'Rivaux', '2'), puce('reponse', 'Réponse attendue', '23 Pflugzeit 2512 CI · 14:30'), ligne('devinee', 'Dame Elviel semble bien disposée.'),
+    entite('levier/0', 'La cible cherche un ami', [puce('tactique', 'Tactique', 'Charme'), puce('dr', 'Modificateur', '+2 DR'), puce('contrecoup', 'Contrecoup', '10 %')]),
+    entite('levier/1', 'La cible est friande de ragots', [puce('tactique', 'Tactique', 'Ragot'), ligne('sourd', 'La cible y est devenue sourde.')]),
+    puce('modificateur/0', 'La cible soupçonne l’intrigant · Ada', '−1 DR'),
+    entite('acte/persuader', 'Persuader', [ligne('refus', 'La cible n’a pas encore donné sa réponse.')]), entite('acte/observer', 'Observer la cible', []),
+  )).querySelector('#affaire')!;
+  expect([...page.querySelector('.entree>.defile')!.children].map((e) => e.className)).toEqual(['blocs', 'intrigue']);
+  const [cible, leviers, pese, actes] = page.querySelectorAll('.intrigue>.blocs>.bloc');
+  expect([...page.querySelectorAll('.intrigue>.blocs>.bloc')].map((b) => b.querySelector('.rub')!.textContent)).toEqual(['Cible', 'Leviers', 'Ce qui pèse', 'Actes']);
+  expect([cible.querySelector('.nom-propre')!.textContent, ...[...cible.querySelectorAll('.libelle-valeur')].map((l) => l.textContent), cible.querySelector('.glose')!.textContent])
+    .toEqual(['Dame Elviel', 'ComplexitéMineure', 'AdhésionSympathie', 'Réponse attendue23 Pflugzeit 2512 CI · 14:30', 'Dame Elviel semble bien disposée.']);
+  const lignes = (b: ParentNode) => [...b.querySelectorAll('.ligne-de-liste')].map((l) => [l.getAttribute('data-id'), l.querySelector('.n')!.firstChild!.textContent, l.querySelector('.precision')?.textContent ?? null, l.classList.contains('refusee'), [...l.querySelectorAll('.etiquette, .chiffres')].map((e) => e.textContent)]);
+  expect(lignes(leviers)).toEqual([
+    ['levier/0', 'La cible cherche un ami', 'Charme · Contrecoup 10 %', false, ['+2 DR']],
+    ['levier/1', 'La cible est friande de ragots', 'Ragot · La cible y est devenue sourde.', true, []],
+  ]);
+  expect(lignes(pese).map(([id, , , , fin]) => [id, fin])).toEqual([['rivaux', ['2']], ['modificateur/0', ['−1 DR']]]);
+  expect(lignes(actes)).toEqual([
+    ['acte/persuader', 'Persuader', 'La cible n’a pas encore donné sa réponse.', true, []],
+    ['acte/observer', 'Observer la cible', null, false, []],
+  ]);
+});
+
+it('une intrigue dont on ne sait rien encore ne montre que sa cible', () => {
+  expect([...monter(undefined, menee()).querySelectorAll('.intrigue>.blocs>.bloc')].map((b) => b.querySelector('.rub')!.textContent)).toEqual(['Cible']);
+});
+
 it('l’Ambition ouverte : son avancement, ses étapes en liste cochée, la franchie à la coche, l’autre à franchir', () => {
   const page = monter('ambition/carte').querySelector('#affaire')!;
   expect(page.querySelector('.titre')!.textContent).toBe('Trouver une carte.');
@@ -69,8 +111,6 @@ const choix = entite('choix/a1', 'Choisir l’Ambition d’Ada', [
     entite('etape/bourse', 'Posséder 10 CO.', []),
   ]),
 ]);
-/** Le carnet qui ne porte que `entrees`. */
-const seules = (...entrees: Entite[]) => ({ ...zones, 'carnet.affaires': entrees });
 
 it('un emplacement libre se range aux Ambitions ; ouvert, il dit ce que l’Ambition rapporte et offre chacune, son récit, ses étapes et le geste qui la choisit', () => {
   const page = monter('choix/a1', seules(choix)).querySelector('#affaire')!;
@@ -104,4 +144,14 @@ it('les rumeurs se rangent sous leur rubrique ; l’ouverte dit ce qu’on racon
   const contrat = page.querySelector('#affaire .bloc.contrat')!;
   expect(contrat.textContent).not.toContain('Contrat');
   expect([...contrat.querySelectorAll('.libelle-valeur')].map((l) => l.querySelector('.valeur')!.textContent)).toEqual(['Le Poste', '23 Pflugzeit 2512 CI']);
+});
+
+it('une Ambition offerte se prend aussi comme une autre sorte, et l’étape que le joueur déclare porte son geste à la place de l’étiquette', () => {
+  const geste = (id: string, libelle: string, type: string, args: string[]): Element => ({ type: 'bouton', id, libelle, jeu: { type, args }, presse: false, focus: false, detail: null, touche: null, refus: null } as Element);
+  const deux = entite('choix/a1', 'Choisir', [entite('ambition/or/a1', 'Faire fortune', [ligne('recit', 'Riche.'), geste('choisir', 'Choisir', 'fixerLAmbition', ['or', 'a1']), geste('choisir/fixe', 'Prendre comme fixe', 'fixerLAmbition', ['or', 'a1', 'fixe'])])]);
+  expect([...monter('choix/a1', seules(deux)).querySelectorAll('#affaire [data-id^="choisir"]')].map((b) => [b.textContent, JSON.parse(b.getAttribute('data-jeu')!).args])).toEqual([['Choisir', ['or', 'a1']], ['Prendre comme fixe', ['or', 'a1', 'fixe']]]);
+
+  const page = monter('ambition/songe/a1', seules(entite('ambition/songe/a1', 'Le songe', [entite('etape/vu', 'Le rêve se réalise.', [geste('declarer', 'C’est arrivé', 'declarerLEtape', ['vu', 'a1'])])]))).querySelector('#affaire')!;
+  expect(JSON.parse(page.querySelector('.etapes [data-id="declarer"]')!.getAttribute('data-jeu')!)).toEqual({ type: 'declarerLEtape', args: ['vu', 'a1'] });
+  expect(page.querySelector('.etapes .etiquette')).toBeNull();
 });

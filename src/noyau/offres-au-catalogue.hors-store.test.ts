@@ -6,7 +6,7 @@ import { poserLEtat } from '../engine/conditions';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
-import type { Combatant, EntreeBarre } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import { ACTION_CANDIDATES, offresDeLActif, refusDuGeste } from './actionRegistry';
 import { ouvrirLeBanc } from './banc.testkit';
 import { CLE_D_OBJET, CLE_DE_SORT, poserDansBarre } from './dispositionConsole';
@@ -138,9 +138,8 @@ const OBJET_MEMORISE = { actionId: 'usage-objet', cle: `${CLE_D_OBJET}${OBJET}` 
 const ACTION_MEMORISEE = { actionId: 'defensive', cle: 'defensive' } as const;
 
 function projeterLesCases() {
-  const pose = (c: Combatant, index: number, entree: EntreeBarre | null) => poserDansBarre(c, { zone: 'capacites', index }, entree);
   const combattant = combattantDeTest({ id: 'actif', kind: 'heros', spells: [SORT] });
-  const actif = pose(pose(pose(pose(combattant, 0, SORT_MEMORISE), 2, OBJET_MEMORISE), 3, ACTION_MEMORISEE), 4, null);
+  const actif = poserDansBarre(poserDansBarre(poserDansBarre(poserDansBarre(combattant, 0, SORT_MEMORISE), 2, OBJET_MEMORISE), 3, ACTION_MEMORISEE), 4, null);
   const avant = structuredClone(actif);
   const cases = etats(actif, [], true).map((s) => emplacementsRapides(s, actif));
   expect(actif).toEqual(avant);

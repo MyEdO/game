@@ -113,7 +113,7 @@ describe('autre chose de son Action avec une réserve : Interruption (VDM 02 l.1
     const H = defensiveAuTourSuivant();
     expect(testsDInterruption(H.id)).toHaveLength(1);
     expect(draineCascade(g, 200, () => 1)).not.toContain('tableDIncantationImparfaite');
-    expect(vivant(H.id).focus).toEqual({ spell: SORT_A.id, dr: 2 });
+    expect(vivant(H.id).focus).toEqual({ spell: SORT_A.id, domaine: DOMAINE_A.id, dr: 2 });
   });
 
   it('attaque de mêlée : un seul Test, lu à la fin du tour', () => {
@@ -265,7 +265,7 @@ describe('Évacuer l’énergie (VDM 02 l.141)', () => {
     const { H, E } = auCombat();
     vivant(H.id).focus = { spell: SORT_A.id, dr: 2 };
     setGrapple(vivant(H.id), vivant(E.id));
-    projeterLesEtats(vivant(H.id), [...vivant(H.id).conditions, { id: 'empetre', value: 1, sourceId: E.id }]);
+    projeterLesEtats(vivant(H.id), [...vivant(H.id).conditions, { id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: E.id } }] }]);
     expect(mountMovement(g().battle!, vivant(H.id), 2)).toBe(0);
     expect(offreDEvacuer(H.id)?.gate.ok).toBe(true);
   });

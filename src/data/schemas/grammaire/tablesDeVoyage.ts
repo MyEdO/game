@@ -9,9 +9,9 @@ import { nommerChamps } from './meta';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique';
 import { structureDuDomaine } from './interne/domaine';
 
-/** Les champs communs d'une rangée de table de voyage : sa fourchette au dé de sa table, son identité, son texte. */
-export const champsDeRangeeDeVoyage = { min: z.number(), max: z.number(), id: z.string(), label: z.string(), desc: z.string() };
-/** Méta des champs communs hors `desc`, dont la preuve hors contrat est littérale à chaque def (`proseNommee`). */
+/** Les champs communs d'une rangée de table de voyage : sa fourchette au dé de sa table, son identité. */
+export const champsDeRangeeDeVoyage = { min: z.number(), max: z.number(), id: z.string(), label: z.string() };
+/** Méta des champs communs. */
 export const metaDeRangeeDeVoyage = {
   min: { label: 'minimum' }, max: { label: 'maximum' }, id: { label: 'identifiant', texte: { regime: 'technique' } },
   label: { label: 'libellé', texte: { regime: 'designation' } },

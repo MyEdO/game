@@ -16,8 +16,10 @@ const doc = document(
   famille,
   {
     afterMonth: z.number(),
+    labelNain: z.string().min(1).optional(),
   },
   {
+    labelNain: { label: 'Nom nain', hint: 'Nom du calendrier nain', texte: { regime: 'designation' } },
     afterMonth: {
       label: 'Mois précédent',
       hint: 'Index du mois après lequel ce jour intercalaire se place (avant le 1ᵉʳ mois = -1)',

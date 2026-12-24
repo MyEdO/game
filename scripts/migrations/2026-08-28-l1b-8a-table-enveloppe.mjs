@@ -1,8 +1,8 @@
 /**
- * Migration #1467 L1b V-FLIP-TABLE — les 12 documents UNIQUES que le lot passe en famille `config`
+ * Migration #1467 L1b V-FLIP-TABLE — les 11 documents UNIQUES que le lot passe en famille `config`
  * reçoivent leur ENVELOPPE d'identité : `id`, `type`, `label`.
  *
- * MOTIF : ces 12 racines sont des OBJETS uniques — l'instrument de mesure les classe `config`
+ * MOTIF : ces 11 racines sont des OBJETS uniques — l'instrument de mesure les classe `config`
  * (`docs/structures-donnees.md`), la famille `table` du dépôt étant « liste dont la moitié des
  * entrées portent une plage ». La forme suit la mesure, jamais l'étiquette. Cinq d'entre eux
  * portaient déjà `id`+`label` : seul `type` leur est INSÉRÉ (six au total, cf. `IDENTITES`).
@@ -10,7 +10,7 @@
  * CONVENTION DE POSITION (identique à `2026-08-28-l1b-7a-config-enveloppe.mjs`) : `id`, `type`,
  * `label` en tête dans CET ordre, puis TOUTES les clés existantes dans leur ordre existant.
  *
- * ENTRÉES : les 12 `src/data/*.json` nommés dans `IDENTITES` (les seules données lues et écrites).
+ * ENTRÉES : les 11 `src/data/*.json` nommés dans `IDENTITES`, ceux qui existent encore (les seules données lues et écrites).
  *
  * IDEMPOTENT / NO-OP TOLÉRANT À LA FORME : un document portant déjà les trois clés AUX BONNES
  * VALEURS est reconnu migré ; rejouée sur l'état final, la migration n'écrit rien et sort 0.
@@ -44,7 +44,6 @@ const IDENTITES = {
   'drunkenness.json': { id: 'ivresse', type: 'drunkenness', label: 'Ivresse' },
   'naval-progression.json': { id: 'progression-de-navire', type: 'naval-progression', label: 'Progression de navire' },
   'obsessions.json': { id: 'obsessions', type: 'obsessions', label: 'Obsessions' },
-  'surincantation.json': { id: 'surincantation', type: 'surincantation', label: 'Tableau de Surincantation' },
   'vents-tourbillonnants.json': { id: 'force-des-vents', type: 'vents-tourbillonnants', label: 'Vents Tourbillonnants' },
 };
 
@@ -53,6 +52,7 @@ const rapport = [];
 
 for (const [fichier, identite] of Object.entries(IDENTITES)) {
   const cible = path.join(ROOT, 'src/data', fichier);
+  if (!fs.existsSync(cible)) continue;
   const brut = fs.readFileSync(cible, 'utf8');
   const data = JSON.parse(brut);
 

@@ -76,7 +76,7 @@ export function auxEtalsDuLieu(actions: ActionsDuNoyau, get: Get, compagnie: IdD
   if (duGroupe) return duGroupe;
   for (const { echoppe: svc, offre } of echoppesAchetables(get(), compagnie).filter((x) => refusDeLOffreDuService(get(), x.echoppe.id, x.offre.id, compagnie) === null)) {
     actions.prendreLOffre(svc.id, offre.id, compagnie);
-    if (!get().merchant && get().pendingCascade) return { motif: 'tirageEnAttente' };
+    if (!get().merchant && (get().pendingCascade || get().pendingEtalLot)) return { motif: 'tirageEnAttente' };
     const verdict = geste();
     fermerLEtal(actions, get);
     if (verdict !== undefined) return verdict;

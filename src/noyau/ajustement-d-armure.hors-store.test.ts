@@ -30,6 +30,7 @@ import { redigerLEntree } from '../hote/journal';
 import { PROJECTION_SANS_BORNE, projeter } from '../hote/projection';
 import { garanti } from '../lib/garanti';
 import { partagesDeLEtat } from '../scenes/partage.testkit';
+import { validerLeLotDeDes } from './cargaison.testkit';
 
 const LDB = catalogueDuBanc();
 const ADE3 = catalogueDuBanc({ 'armures-ade3': true });
@@ -130,6 +131,7 @@ describe('par un héros, sans la règle des armures d’ADE3 (LDB 63 l.66)', () 
     const g = apresEssai(objet(COTTE, { mesures: { essais: { a: 'mal' } } }), { catalogue: eteinte });
     expect(gestesDeLObjet(g.s(), 'a', COTTE)!.ajuster).toBeNull();
     g.s().ouvrirLeMarchand('armurier');
+    validerLeLotDeDes(g.s);
     expect(objetsAReparer(g.s(), g.s().merchant!, trappingDuCatalogue(eteinte), eteinte)).toEqual([]);
   });
 });
@@ -204,6 +206,7 @@ describe('chez l’artisan (ADE3 24 l.32-34 ; LDB 63 l.64)', () => {
     const g = apresEssai(objet(COTTE, { usure: { corps: 1 } }));
     g.banc.setState((s) => ({ party: s.party.map((h) => (h.id === 'a' ? withBourseMoney(h, fromBrass(sous), idsDeTest) : h)) }));
     g.s().ouvrirLeMarchand('armurier');
+    validerLeLotDeDes(g.s);
     return { ...g, lignes: () => reglageDuChoixDeFenetre(g.s(), 'marchand', 'reparer').valeurs!.map((v) => ({ valeur: v.valeur as string, libelle: v.libelle, refus: v.refus })) };
   }
 
@@ -231,6 +234,7 @@ describe('chez l’artisan (ADE3 24 l.32-34 ; LDB 63 l.64)', () => {
     const g = apresEssai(objet('armure-lourde', {}, rapides), { catalogue: rapides });
     g.banc.setState((s) => ({ possessions: [{ uid: 'mule', ownerId: 'a', nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [objet('heaume')] } as unknown as Possession], party: s.party.map((h) => (h.id === 'a' ? withBourseMoney(h, fromBrass(100000), idsDeTest) : h)) }));
     g.s().ouvrirLeMarchand('armurier');
+    validerLeLotDeDes(g.s);
     g.s().fenetreChoisir('marchand', 'reparer', cleDuTravail('armure-lourde', true));
     g.s().fenetreFermer('marchand');
     g.s().transmettreLObjet('heaume', 'a');

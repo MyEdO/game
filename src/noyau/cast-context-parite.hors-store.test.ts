@@ -46,7 +46,7 @@ describe('Incantation — le contexte est le MÊME au premier jet et à la relan
   it('scène `rural` + Domaine Vie : le bonus d’environnement est DÉJÀ dans la cible du premier jet', () => {
     const M = setup();
     const spell = findSpellById(SPELL)!;
-    expect(domainEnvironmentBonus(spell, 'rural')).toBe(10); // la donnée porte bien le bonus
+    expect(domainEnvironmentBonus(spell, 'rural', 'incantation')).toBe(10); // la donnée porte bien le bonus
     banc.getState().jetLancer('incantation');
     const first = banc.getState().pendingCast!.result!;
     expect(first.target).toBe(castingValue(M as Combatant, incantationArcane()) + 10);

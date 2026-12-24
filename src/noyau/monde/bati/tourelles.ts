@@ -360,6 +360,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
   const emprises = emprisesDuBati({ ...scene, emprises: maisons });
   const versants = versantsParEmprise(pieces);
   const coupes = new Map<string, Troncon[]>(), ajouts: PieceDeBati[] = [];
+  const ajouter = (posees: readonly PieceDeBati[]) => { for (const p of posees) ajouts.push(p); };
   const { base, face, rod, cyl } = atelier;
   for (const e of maisons) {
     const b = e.batisseur;
@@ -407,7 +408,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
         const p = sommet(j, h, r), q = sommet(j + 1, h, r);
         face('worn', 0xb28b62, [[0, h, 0], q, p], 1, 1, 0, 0, [[0, 0], [q[0] / 2.8, q[2] / 2.8], [p[0] / 2.8, p[2] / 2.8]]);
       }
-      ajouts.push(...horsDuLogis(atelier.pieces.slice(debut), murs));
+      ajouter(horsDuLogis(atelier.pieces.slice(debut), murs));
 
       ops.push(...decoupes);
       const sol = palier?.sol;
@@ -439,7 +440,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
         bande(sommetM - 0.5, sommetM, levre * 0.78, levre * 0.78, 'stone', SUIE, 0);
         for (let j = 0; j < 8; j++)
           face('stone', SUIE, [[0, sommetM - 0.5, 0], sommet(j + 1, sommetM - 0.5, levre * 0.78), sommet(j, sommetM - 0.5, levre * 0.78)]);
-        ajouts.push(...horsDuLogis(atelier.pieces.slice(conduitM), passage));
+        ajouter(horsDuLogis(atelier.pieces.slice(conduitM), passage));
         continue;
       }
       const largeurPan = 2 * r * Math.sin(pas / 2);
@@ -453,13 +454,13 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
         const face = p.faces[0], n = normale(face.pts);
         return p.faces.some((f) => f.pts.some((q) => Math.abs(scal(n, sous(q, face.pts[0]))) > EPS));
       });
-      ajouts.push(...visibles, ...doublageDuFut(atelier, visibles, passage, x, z, ratio, sol));
+      ajouter([...visibles, ...doublageDuFut(atelier, visibles, passage, x, z, ratio, sol)]);
       if (palier) {
         const p = palier.tour.contour[0];
         if (palier.sol >= couronne || Math.hypot(p.x - x, p.y - z) < r - 0.001) {
           const debutGarde = atelier.pieces.length;
           balustrade(atelier, palier);
-          ajouts.push(...atelier.pieces.slice(debutGarde));
+          ajouter(atelier.pieces.slice(debutGarde));
         }
       }
       const coiffe = atelier.pieces.length;
@@ -468,7 +469,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
       bande(couronne - 0.09, couronne, r, 1.2 * r, 'oak', W);
       if (tour.coiffe === 'coupole') {
         coupole(atelier, e.repere!.a, couronne, r, flecheM);
-        ajouts.push(...horsDuLogis(atelier.pieces.slice(coiffe), passage));
+        ajouter(horsDuLogis(atelier.pieces.slice(coiffe), passage));
         continue;
       }
       const couverture = tour.couleurDeCoiffe ?? b.couleurDuToit;
@@ -528,7 +529,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
       cyl(0, pointe + epi * 0.42, 0, tige, epi * 0.1, 'iron', 0x997449, tige * 2.4, 8);
       cyl(0, pointe + epi * 0.52, 0, tige * 2.4, epi * 0.1, 'iron', 0x997449, tige, 8);
       cyl(0, pointe + epi * 0.62, 0, tige, epi * 0.38, 'iron', N, 0.002, 8);
-      ajouts.push(...horsDuLogis(atelier.pieces.slice(coiffe), passage));
+      ajouter(horsDuLogis(atelier.pieces.slice(coiffe), passage));
     }
   }
   const resultat: PieceDeBati[] = [];

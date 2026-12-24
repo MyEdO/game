@@ -18,14 +18,14 @@ const LDB = catalogueDeTest(LIVRE_D_INCANTATION);
 const VDM = catalogueDeTest({
   ...LIVRE_D_INCANTATION,
   regles: { 'magie-vdm-incantation': true },
-  'surincantation.json': {
+  'surincantation.json': [{
     id: 'surincantation', type: 'surincantation', label: 'Paliers témoins',
     source: { book: 'vents-de-la-magie', page: 23 },
     entries: [
       { id: 'palier-temoin-3', label: 'Palier 3 d’essai', seuil: 3, targets: 2, damage: 4, range: 3, zone: 2, duration: 4 },
       { id: 'palier-temoin-6', label: 'Palier 6 d’essai', seuil: 6, targets: 6, damage: 8, range: 4, zone: 3, duration: 5 },
     ],
-  },
+  }],
 });
 
 describe('overcastSourceOf — dérivé de la famille du sort (aucun champ ajouté)', () => {
@@ -58,6 +58,10 @@ describe('overcastAxesFor — ZdE réservée à l’arcane (`LDB 41 l.21-27`, `L
     expect(overcastAxesFor(projectile, false, VDM)).toEqual(['range', 'duration', 'targets']);
     expect(overcastAxesFor({ ...projectile, family: 'invocation' }, true, VDM)).toEqual(['range', 'duration', 'targets']); // Miracle jamais VDM
   });
+  it('une Cible « maximum » n’en ajoute aucune (`CRB 071 l.63`, `l.85`)', () => {
+    const cible = (over: object) => overcastAxesFor({ ...ouvert('arcane'), target: { kind: 'count', n: 1, ...over } } as never, false, LDB).includes('targets');
+    expect([cible({}), cible({ maximum: true })]).toEqual([true, false]);
+  });
   it('« Vous » ferme Portée et Cibles, pas la ZdE centrée sur le lanceur (`LDB 47 l.15`)', () => {
     expect(overcastAxesFor({ ...ouvert('arcane'), range: { kind: 'self' } }, false, LDB)).toEqual(['zone', 'duration']);
   });
@@ -72,7 +76,7 @@ describe('overcastAxesFor — ZdE réservée à l’arcane (`LDB 41 l.21-27`, `L
   });
 });
 
-describe('overcastStepCost — coût en DR d’un pas, dérivé du même overcastModel (VDM 02 l.196-201)', () => {
+describe('overcastStepCost — coût en DR d’un pas, sous la table en vigueur (VDM 02 l.196-201)', () => {
   it('LDB (option OFF) : 2 DR par pas ; VDM (option ON) : 1 DR par pas', () => {
     expect(overcastStepCost('arcane', LDB)).toBe(2);
     expect(overcastStepCost('arcane', VDM)).toBe(1);
@@ -133,14 +137,11 @@ describe('Les colonnes du Tableau sont lues dans le catalogue passé', () => {
     expect(multiplicateurDeZone('arcane', 99, VDM)).toBe(3);
   });
 
-  it('les replis sont les mêmes en dessous du premier palier ou sans tableau', () => {
-    const sansTableau = catalogueDeTest({ ...LIVRE_D_INCANTATION, regles: { 'magie-vdm-incantation': true } });
-    for (const [cat, dr] of [[VDM, 2], [sansTableau, 99]] as const) {
-      expect(extraTargetCapacity('arcane', dr, 1, cat)).toBe(0);
-      expect(missileOvercastDamageBonus('arcane', dr, cat)).toBe(0);
-      expect(effectiveRangeMetres('arcane', 10, dr, cat)).toBe(10);
-      expect(multiplicateurDeZone('arcane', dr, cat)).toBe(1);
-      expect(overcastDurationParts('arcane', dr, cat)).toEqual({ mult: 1, bonusRounds: 0 });
-    }
+  it('sous le premier palier, aucune colonne ne donne rien', () => {
+    expect(extraTargetCapacity('arcane', 2, 1, VDM)).toBe(0);
+    expect(missileOvercastDamageBonus('arcane', 2, VDM)).toBe(0);
+    expect(effectiveRangeMetres('arcane', 10, 2, VDM)).toBe(10);
+    expect(multiplicateurDeZone('arcane', 2, VDM)).toBe(1);
+    expect(overcastDurationParts('arcane', 2, VDM)).toEqual({ mult: 1, bonusRounds: 0 });
   });
 });

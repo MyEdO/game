@@ -90,7 +90,7 @@ await recette(async (b, constater) => {
     const panser = '[data-a="hospice"][data-k="traumatisme"]';
     if (bourse === 6) {
       const ferme = await h.$eval(panser, (x) => [x.disabled, x.dataset.bulle, x.textContent.trim()]);
-      await constater(ferme[0] && ferme[1] === TROP_CHER && ferme[2].includes('20 CO'), `trop peu d’or : « Soigner » porte son prix, fermé sur le refus du noyau (${ferme.join(' | ')})`);
+      await constater(ferme[0] && ferme[1] === TROP_CHER && /20\sCO/.test(ferme[2]), `trop peu d’or : « Soigner » porte son prix, fermé sur le refus du noyau (${ferme.join(' | ')})`);
       await h.screenshot({ path: `${CAPTURES}/hospice-sans-or.png` });
       await h.$eval(panser, (x) => { x.disabled = false; });
     }

@@ -4,11 +4,21 @@
  "label": "Ubersreik",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
+ "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (Livre d’Ubersreik 01 l.217, 04 l.268, l.272), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
  "narratif": {
   "affaires": [],
   "indices": [],
-  "presetsPnj": [],
+  "presetsPnj": [
+   {
+    "id": "ernst-maler",
+    "base": {
+     "id": "bourgmestre"
+    },
+    "profil": {
+     "label": "Ernst Maler, bourgmestre d’Ubersreik"
+    }
+   }
+  ],
   "objets": [],
   "etats": [],
   "ambitions": [],
@@ -83195,7 +83205,30 @@
       "kind": {
        "id": "taverne"
       },
-      "label": "Le Cochon qui Explose"
+      "label": "Le Cochon qui Explose",
+      "offres": [
+       {
+        "id": "se-renseigner",
+        "label": "Faire parler les habitués du bourgmestre",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "se-renseigner"
+          },
+          "objectif": "appui-du-bourgmestre"
+         }
+        },
+        "when": {
+         "kind": "intrigue",
+         "objectif": "appui-du-bourgmestre"
+        },
+        "refus": {
+         "texte": "Vous n’avez aucune affaire avec le bourgmestre."
+        }
+       }
+      ]
      },
      {
       "id": "hotel-de-ville",
@@ -83244,6 +83277,154 @@
          "echec": {
           "kind": "sequence",
           "etapes": []
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "parvis-de-l-hotel-de-ville",
+      "kind": {
+       "id": "place"
+      },
+      "label": "Le parvis de l’Hôtel de Ville",
+      "when": {
+       "kind": "flag",
+       "expr": "!appui_du_bourgmestre_joue"
+      },
+      "refus": {
+       "texte": "L’affaire du bourgmestre est close : plus personne ne vous attend sur le parvis."
+      },
+      "offres": [
+       {
+        "id": "appuyer-un-maitre-de-guilde",
+        "label": "Entendre un aspirant Maître de Guilde",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "setObjective",
+          "id": "appui-du-bourgmestre",
+          "titre": "L’appui du bourgmestre",
+          "desc": "Un aspirant Maître de Guilde paie 5 couronnes d’or si Ernst Maler, le bourgmestre, soutient sa candidature. Observez le bourgmestre, faites parler les habitués du Cochon qui Explose, puis plaidez sa cause sur le parvis.",
+          "quand": {
+           "kind": "intrigue",
+           "objectif": "appui-du-bourgmestre",
+           "adhesion": {
+            "id": "interet-passager"
+           }
+          },
+          "montantAuSolde": {
+           "brass": 1200
+          },
+          "auSolde": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "sessionEnd"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "appui_du_bourgmestre_joue"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "journal",
+              "desc": "Maler soutient votre candidat devant le Conseil : l’aspirant vous paie sur le parvis."
+             }
+            }
+           ]
+          },
+          "intrigue": {
+           "methode": {
+            "id": "intrigue"
+           },
+           "cible": {
+            "presetId": "ernst-maler"
+           },
+           "complexite": {
+            "id": "moderee"
+           },
+           "leviers": [
+            {
+             "id": "suit-la-mode"
+            },
+            {
+             "id": "sensible-a-la-flatterie"
+            },
+            {
+             "id": "avide",
+             "inverse": true
+            }
+           ],
+           "demasque": {
+            "kind": "sequence",
+            "etapes": [
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "setFlag",
+               "flag": "appui_du_bourgmestre_joue"
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "journal",
+               "desc": "Maler sait pour qui vous parlez : l’aspirant nie vous avoir engagés."
+              }
+             }
+            ]
+           }
+          }
+         }
+        }
+       },
+       {
+        "id": "observer",
+        "label": "Observer le bourgmestre au sortir du Conseil",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "observer"
+          },
+          "objectif": "appui-du-bourgmestre"
+         }
+        }
+       },
+       {
+        "id": "persuader",
+        "label": "Plaider la cause auprès du bourgmestre",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "persuader"
+          },
+          "objectif": "appui-du-bourgmestre"
+         }
+        }
+       },
+       {
+        "id": "sonder",
+        "label": "Lire la réponse du bourgmestre",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "sonder"
+          },
+          "objectif": "appui-du-bourgmestre"
          }
         }
        }
@@ -88441,7 +88622,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -88472,7 +88655,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -88503,7 +88688,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -88534,7 +88721,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -88565,7 +88754,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -88596,7 +88787,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -88627,7 +88820,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -88658,7 +88853,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },
@@ -88689,7 +88886,9 @@
     "modes": [
      "barge-fluviale"
     ],
-    "river": true,
+    "voie": {
+     "id": "fluvial"
+    },
     "peage": {
      "id": "peage-fluvial"
     },

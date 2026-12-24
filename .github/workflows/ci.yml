@@ -21,7 +21,7 @@ on:
 # DEUX COURSES (#3412, arbitrage du 2026-11-05 au ticket) : la course de FILE (`merge_group`) joue TOUTES les
 # gates, celle de BRANCHE (`push`) en joue un sous-ensemble, le job `branche` ; la suite entière se joue sur la
 # tête de la PR dès qu'elle sort du brouillon, par `suite.yml` (arbitrage du 2026-12-23 à #5041). Le job `branche` :
-# `typecheck`, `deps:unused` et `livraison:plage`, qui jugent l'arbre entier et la plage de la PR, puis
+# `typecheck`, `deps:unused`, `livraison:plage` et `migrations:replay`, qui jugent l'arbre entier et la plage de la PR, puis
 # `test:perimetre` restreint aux tests node, que la suite ne joue pas : lint des fichiers touchés, tests node
 # touchés, puis ceux qu'atteint le diff sous un budget de 180 s ; puis les gardes raw qui balaient le TEXTE
 # de l'arbre, sans lien d'import au diff :
@@ -112,6 +112,8 @@ jobs:
         run: npm run deps:unused
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run livraison:plage
+      - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run migrations:replay
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/memos-perimetre
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}

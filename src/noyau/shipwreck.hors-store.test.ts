@@ -9,7 +9,7 @@ import { t } from '../i18n';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { beginShipwreck } from './shipwreck';
 import { runSeaDay } from './seaVoyageFlow';
-import { checkBattleOver } from './combatFlow';
+import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { vehicleCombatant } from '../engine/vehicle';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -54,9 +54,9 @@ function swim(h: Combatant, f: number): Combatant {
   return { ...h, characteristics: { ...(h.characteristics ?? {}), force: f } as never };
 }
 
-/** Héros Inconscient : ne peut PAS nager → noyade DÉTERMINISTE (chemin sans jet dans `beginShipwreck`). */
-function knockedOut(h: Combatant): Combatant {
-  const c = { ...h, conditions: [...(h.conditions ?? [])] };
+/** Héros Inconscient, à `fate` Points de Destin : ne peut PAS nager → noyade DÉTERMINISTE (chemin sans jet dans `beginShipwreck`). */
+function knockedOut(h: Combatant, fate = 0): Combatant {
+  const c = { ...h, fate, conditions: [...(h.conditions ?? [])] };
   poserLEtat(c as never, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
   return c;
 }
@@ -188,6 +188,17 @@ describe('beginShipwreck — cascade de survie (héros pilotés par un humain, d
     expect(get().party[0].dead).toBeFalsy();
   });
 
+
+  it('un noyé à Destin attend son choix, la défaite avec lui ; survivre dépense le Point (LDB 17 l.29-31)', () => {
+    set({ party: [knockedOut(get().party[0], 1), knockedOut(get().party[1])] } as never);
+    beginShipwreck(get, set);
+    constaterLesMisesHorsDeCombat(get, set);
+    const [a, b] = get().party.map((h) => h.id);
+    const lu = () => get().party.map((h) => [h.id, h.fate, h.deces?.genre]);
+    expect([lu(), get().partyWiped, get().pendingFateSave?.heroId, get().pendingFateSave?.cause.genre]).toEqual([[[a, 1, undefined], [b, 0, 'noyade']], false, a, 'noyade']);
+    get().fenetreChoisir('destin', 'issue', 'survivre');
+    expect([lu(), get().pendingFateSave, get().partyWiped]).toEqual([[[a, 0, undefined], [b, 0, 'noyade']], null, true]);
+  });
 
   it('tous noyés → défaite hors combat (checkPartyWiped) — aucun nageur conscient, pas de cascade', () => {
     // Tout le groupe Inconscient : nul ne peut nager → noyade totale déterministe → défaite, SANS cascade
@@ -503,7 +514,7 @@ describe('document du naufrage (#4574) : les faits du naufrage, les mêmes par c
   it('chemin mixte IA/joueur : chaque nageur, le dernier compris, porte l’issue de son Test, celle de son sort', () => {
     const doc = couler('mixte');
     const nageurs = get().party.filter((_, k) => k !== 1);
-    expect(doc.heros.filter((h) => h.issue !== 'inconscient').map((h) => [h.id, h.issue])).toEqual(nageurs.map((h) => [h.id, h.dead ? 'noye' : 'nage']));
+    expect(doc.heros.filter((h) => h.issue !== 'inconscient').map((h) => [h.id, h.issue])).toEqual(nageurs.map((h) => [h.id, h.dead || h.mortEnSuspens ? 'emporte' : 'nage']));
   });
 
   it('des lignes de journal antérieures, au-delà de sa fenêtre, ne changent pas le document', () => {

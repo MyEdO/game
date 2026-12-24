@@ -46,6 +46,13 @@ Table **ENCUMBRANCE EXAMPLES** (`CRB 085 l.7-14`), exemples sans valeur de catal
 | 2 | Bastard sword, tent, backpack | `CRB 085 l.13` |
 | 3 | Halberd, cask, large sack | `CRB 085 l.14` |
 
+**Talents qui changent la capacité**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Strong Back* | « You gain a bonus of +1 SL to any Opposed Strength Test, and the amount of Encumbrance you can carry increases by one. If you wish, you may purchase this Talent a second time, increasing the bonus to +3 SL and the number of additional Encumbrance points to three. » | `CRB 021 l.644` |
+| *Sturdy* | « When calculating the number of Encumbrance Points you can carry, count your Strength Bonus twice. » | `CRB 021 l.660` |
+
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementencumbrance-encumbrance-points-et-capacite)
 
 ---

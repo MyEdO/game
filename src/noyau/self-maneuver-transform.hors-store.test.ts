@@ -16,7 +16,7 @@ import type { ManeuverDef } from '../data';
 
 const TAG = 'forme-de-test';
 const surSoi = (id: string, ops: unknown[]) => ({
-  id, type: 'maneuvers', label: id, kind: 'hurlement', activation: 'action', coutEnAvantage: 0, ciblage: 'soi',
+  id, type: 'maneuvers', label: id, kind: 'technique', activation: 'action', coutEnAvantage: 0, ciblage: 'soi',
   effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops } } }],
   source: { book: 'LDB', page: 0 },
 }) as never;

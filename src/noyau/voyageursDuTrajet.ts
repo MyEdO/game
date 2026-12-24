@@ -117,9 +117,6 @@ export const ecrireLEtatDEtape = (set: Set, voyageurs: VoyageursDuTrajet, change
 export const heuresMarchees = (tau: number, H: number): number =>
   Math.floor(tau / MINUTES_PER_DAY) * H + Math.min(tau % MINUTES_PER_DAY, 60 * H) / 60;
 
-/** Les km (ou parts de route) `faits` passent-ils `seuil`, à l'erreur d'arrondi près des calculs qui les donnent ? PUR. */
-export const seuilFranchi = (faits: number, seuil: number): boolean => faits - seuil > 1e-9;
-
 /** Une tranche de 24 h d'un trajet : son rang (`rang`, son jour de marche compté de 0 depuis le départ), ses heures
  *  marchées et la minute où sa marche finit (`fin`, à la fin de ses heures ou à l'arrivée). */
 export interface TrancheDeMarche { rang: number; heures: number; fin: number }

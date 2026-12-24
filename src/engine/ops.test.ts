@@ -291,11 +291,11 @@ describe('AUCUN plancher de durée au moteur — toute échelle rend ce que la f
   it('État posé par une op `condition` : 0 Round et échéance nue, en Rounds comme à l’horloge', () => {
     const rounds = hero();
     applyOps(rounds, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Sort' });
-    expect(rounds.conditions[0]).toMatchObject({ id: 'sonne', roundsLeft: 0 });
+    expect(rounds.conditions[0]).toMatchObject({ id: 'sonne', pionsLies: [{ rang: 1, roundsLeft: 0 }] });
 
     const horloge = hero();
     applyOps(horloge, [{ op: 'condition', id: { id: 'sonne' }, durationMinutes: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Sort', now: 100 });
-    expect(horloge.conditions[0]).toMatchObject({ id: 'sonne', untilTime: 100 });
+    expect(horloge.conditions[0]).toMatchObject({ id: 'sonne', pionsLies: [{ rang: 1, jusquA: 100 }] });
   });
 
   it('`castPenalty` : Rounds, minutes, heures et jours rendent la formule nue', () => {
@@ -829,17 +829,10 @@ describe('applyOps — opérations unitaires', () => {
       }]);
     });
 
-    it('avec Destin (LDB 17 l.29-37 : « éviter une mort certaine ») : 1 Point sacrifié, la cible survit', () => {
+    it('avec Destin : la mort attend le choix du héros, son Point intact (LDB 17 l.29-32)', () => {
       const c = hero({ fate: 1, wounds: blessuresDeBase(12, 0) });
       const sortie = applyOps(c, [{ op: 'kill' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
-      expect(faitsDe(sortie)).toEqual([
-        { genre: 'reserve', cible: c.id, camp: 'groupe', champ: 'fate', valeur: -1, total: 0 },
-        { genre: 'blessures', cible: c.id, camp: 'groupe', valeur: 1 },
-        { genre: 'etat', cible: c.id, camp: 'groupe', id: 'inconscient', valeur: 1 },
-      ]);
-      expect(c.dead).toBeFalsy();
-      expect(c.fate).toBe(0);
-      expect(c.wounds.current).toBe(1);
+      expect([sortie, c.mortEnSuspens, !!c.dead, c.fate, c.wounds.current]).toEqual([[], { cause: { genre: 'effet' }, auteur: null }, false, 1, 0]);
     });
   });
 });

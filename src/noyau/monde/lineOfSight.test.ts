@@ -198,7 +198,7 @@ describe('lineOfSightCover — la portée du voile (EDOC 08 l.76, l.82 ; Lustria
 
 describe('smokeZone — emprise d\'un nuage de Souffle (Fumée)', () => {
   it('disque de Chebyshev `radius` autour du centre', () => {
-    const z = smokeZone({ x: 0, y: 5 }, { x: 5, y: 5 }, 1);
+    const z = smokeZone({ x: 0, y: 5 }, { x: 5, y: 5 }, 1, true);
     // 3×3 autour de (5,5) = 9 cases ; le trajet 0,5→5,5 (cases 1..4) en ajoute 4 hors disque
     expect(z).toContainEqual({ x: 5, y: 5 });
     expect(z).toContainEqual({ x: 4, y: 4 });
@@ -206,19 +206,24 @@ describe('smokeZone — emprise d\'un nuage de Souffle (Fumée)', () => {
     expect(z.filter((t) => t.y === 5 && t.x >= 4 && t.x <= 6).length).toBe(3); // ligne centrale du disque
   });
   it('inclut le trajet tireur→centre mais PAS la case source', () => {
-    const z = smokeZone({ x: 0, y: 0 }, { x: 5, y: 0 }, 0);
+    const z = smokeZone({ x: 0, y: 0 }, { x: 5, y: 0 }, 0, true);
     expect(z).toContainEqual({ x: 3, y: 0 }); // trajet
     expect(z).toContainEqual({ x: 5, y: 0 }); // centre (radius 0)
     expect(z).not.toContainEqual({ x: 0, y: 0 }); // la créature souffle DEPUIS sa case (non enfumée)
   });
+  it('sans trajet, le disque seul s’enfume : CRB 115 l.48', () => {
+    const z = smokeZone({ x: 0, y: 0 }, { x: 5, y: 0 }, 1, false);
+    expect(z).toContainEqual({ x: 4, y: 0 });
+    expect(z).not.toContainEqual({ x: 3, y: 0 });
+  });
   it('souffle à bout portant : la case source reste hors fumée même DANS le disque (immunité)', () => {
     // attaquant en (4,5) adjacent à la cible (5,5), rayon 2 → la source est dans le disque
-    const z = smokeZone({ x: 4, y: 5 }, { x: 5, y: 5 }, 2);
+    const z = smokeZone({ x: 4, y: 5 }, { x: 5, y: 5 }, 2, true);
     expect(z).toContainEqual({ x: 5, y: 5 }); // cible enfumée
     expect(z).not.toContainEqual({ x: 4, y: 5 }); // la créature ne s'aveugle pas (immunisée à son propre Souffle)
   });
   it('souffle sur un étage → cases stampées `z` (#805)', () => {
-    const z = smokeZone({ x: 0, y: 5, z: 1 } as never, { x: 5, y: 5, z: 1 } as never, 1);
+    const z = smokeZone({ x: 0, y: 5, z: 1 } as never, { x: 5, y: 5, z: 1 } as never, 1, true);
     expect(z).toContainEqual({ x: 5, y: 5, z: 1 });
   });
 });
@@ -226,12 +231,12 @@ describe('smokeZone — emprise d\'un nuage de Souffle (Fumée)', () => {
 describe('lineOfSightCover — fumée Z-AWARE (#805)', () => {
   it('une fumée à l’étage 1 ne bloque PAS un tir au sol (étage 0)', () => {
     const s = scene(6, 6);
-    const smoke = smokeZone({ x: 3, y: 0, z: 1 } as never, { x: 3, y: 5, z: 1 } as never, 0); // étage 1, sur le trajet
+    const smoke = smokeZone({ x: 3, y: 0, z: 1 } as never, { x: 3, y: 5, z: 1 } as never, 0, true); // étage 1, sur le trajet
     expect(lineOfSightCover(s, { x: 0, y: 5 }, { x: 5, y: 5 }, [], { fumee: smoke }, CAT).blocked).toBe(false);
   });
   it('une fumée au sol (étage 0) bloque bien un tir au sol (non-régression)', () => {
     const s = scene(6, 6);
-    const smoke = smokeZone({ x: 3, y: 0 }, { x: 3, y: 5 }, 0); // sur le trajet du tir, même étage
+    const smoke = smokeZone({ x: 3, y: 0 }, { x: 3, y: 5 }, 0, true); // sur le trajet du tir, même étage
     expect(lineOfSightCover(s, { x: 0, y: 5 }, { x: 5, y: 5 }, [], { fumee: smoke }, CAT).blocked).toBe(true);
   });
 });

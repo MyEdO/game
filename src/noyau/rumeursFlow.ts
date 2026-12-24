@@ -13,17 +13,16 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { battleRng } from './battleRng';
 import { conditionCtxDe } from './bourseFlow';
 import { designeLaCompagnie } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { griefsDuMonde } from './griefs';
-import { generateTradeRumour } from './landMarketFlow';
 import { porteurParId } from './monde/combatants';
 import { deEnSilence, dieStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
 import { avecLaRumeur, memeSujet, rumeursDe, rumeurSurLeSite, type RumeurQuiVoyage } from './rumeurs';
+import { entendreUneRumeurDePrix } from './rumeursDeCommerce';
 import { siteAFouiller, siteIci } from './sites';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { designeLeLieu, visiblePlaces } from './worldMap';
@@ -92,10 +91,10 @@ const FACES_PAR_SUJET = 100;
 
 /** Le héros `auteur` rapporte une rumeur à sa compagnie `porteur`, née au lieu `neeA` (absent : en chemin) : un sujet qu'elle
  *  ne connaît pas (`sujetsInconnus`), tiré en secret par le dé du monde ou par le siège MJ (`deEnSilence`) ; sans aucun,
- *  une rumeur de prix (`generateTradeRumour`). EDOC 08 l.149-153 ; LDB 23 l.203 ; MSRC 13 l.180 */
+ *  une rumeur de prix (`entendreUneRumeurDePrix`). EDOC 08 l.149-153 ; LDB 23 l.203 ; MSRC 13 l.180 */
 export function entendreUneRumeur(get: Get, set: Set, { auteur, porteur }: Oreille, neeA?: IdDeLieu): Applique {
   const sujets = sujetsInconnus(get(), porteur, neeA);
-  if (!sujets.length) return generateTradeRumour(get, set, { auteur, porteur }, neeA ?? null, battleRng());
+  if (!sujets.length) return entendreUneRumeurDePrix(get, set, { auteur, porteur }, neeA ?? null);
   const spec: DiceSpec = { n: 1, sides: FACES_PAR_SUJET * sujets.length };
   const enSilence = deEnSilence(get, spec);
   if (enSilence !== undefined) return retenirLaRumeur(get, set, sujets, enSilence);

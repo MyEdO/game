@@ -149,13 +149,13 @@ const CARROSSE = idDeFixtureSousCatalogue('vehicle', 'carrosse-de-fixture', unde
 const DESTRIER = idDeFixtureSousCatalogue('creature', 'destrier-de-fixture', undefined, VIDE);
 const SOURCE_DE_FIXTURE = { book: 'livre-de-base', page: 306 } as const;
 const routier = (id: string, label: string, brassPerKm: number) =>
-  ({ id, type: 'vehicles', label, source: SOURCE_DE_FIXTURE, travel: { movement: 6, classes: [{ id: `place-de-${id}`, label: 'Place', brassPerKm }] } });
+  ({ id, type: 'vehicles', label, source: SOURCE_DE_FIXTURE, voies: [{ voie: { id: 'terrestre' } }], travel: { movement: 6, classes: [{ id: `place-de-${id}`, label: 'Place', brassPerKm }] } });
 const VEHICULES = [
   {
     id: BATEAU, type: 'vehicles', label: 'Bateau de fixture', source: SOURCE_DE_FIXTURE,
-    travel: { movement: 8, medium: 'fluvial', classes: [{ id: 'cabine-de-fixture', label: 'Cabine', brassPerKm: 5 }, { id: 'pont-de-fixture', label: 'Pont', brassPerKm: 2 }] },
-    hull: { char: { endurance: 45, B: 60 }, bodyShape: 'vehicule', propulsion: 'fluvial', footprint: 2 },
-    ship: { crew: 4, manoeuvre: 0, lengthM: 20, fluvialMovement: 8, sail: { m: 3, crew: 3, spec: 'chaland' }, oars: { m: 3, crew: 4 } },
+    travel: { movement: 8, classes: [{ id: 'cabine-de-fixture', label: 'Cabine', brassPerKm: 5 }, { id: 'pont-de-fixture', label: 'Pont', brassPerKm: 2 }] },
+    hull: { char: { endurance: 45, B: 60 }, bodyShape: 'vehicule', footprint: 2 }, voies: [{ voie: { id: 'fluvial' }, m: 8 }],
+    ship: { crew: 4, manoeuvre: 0, lengthM: 20 }, propulsions: [{ propulsion: { id: 'voile' }, m: 3, crew: 3, spec: 'chaland' }, { propulsion: { id: 'avirons' }, m: 3, crew: 4 }],
   },
   routier(COCHE, 'Coche de fixture', 1),
   routier(CARROSSE, 'Carrosse de fixture', 3),
@@ -846,7 +846,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
         { id: P, label: 'Lieu P', pos: { x: 0, y: 0 }, scene: { id: `scene-${P}` }, tenant: { faction: { id: GUILDE } } },
         { id: Q, label: 'Lieu Q', pos: { x: 10, y: 0 }, scene: { id: `scene-${Q}` } },
       ],
-      routes: [{ id: 'route-pq', a: { id: P }, b: { id: Q }, km: 12, modes: [BATEAU], river: true, ambush: COMBAT_DE_ROUTE }],
+      routes: [{ id: 'route-pq', a: { id: P }, b: { id: Q }, km: 12, modes: [BATEAU], voie: { id: 'fluvial' }, ambush: COMBAT_DE_ROUTE }],
     };
     const o = lancerSur(carte);
     const c = poser(o, 'Guilde', 'ga', P, GUILDE);
@@ -1292,7 +1292,7 @@ const carteAAuberge = (ou: string, depart: boolean): WorldMap => {
   return { ...carteDuChemin(12), places: carteDuChemin(12).places.map((p) => ({ ...p, ...(p.id === ou ? { services: [auberge] } : {}), ...(depart && p.id === X ? { compagnies } : {}) })) };
 };
 /** La carte `carte`, chacune de ses routes au fil d'un fleuve, en bateau de fixture seulement. */
-const enBarge = (carte: WorldMap): WorldMap => ({ ...carte, routes: carte.routes.map((r) => ({ ...r, modes: [BATEAU], river: true })) });
+const enBarge = (carte: WorldMap): WorldMap => ({ ...carte, routes: carte.routes.map((r) => ({ ...r, modes: [BATEAU], voie: { id: 'fluvial' } })) });
 /** Chaque membre au Mouvement 4, à `brass` sous de cuivre en bourse. */
 const aSous = (brass: number) => (h: Combatant): Combatant => withBourseMoney({ ...h, movement: 4 }, { gold: 0, silver: 0, brass }, idsDeTest);
 /** Le logement du membre `id` de la partie `o`, et sa bourse en sous de cuivre. */
@@ -2646,7 +2646,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
 
 /** La chaîne X-Y de `carteDuChemin` (`km` km), sa route aux modes `modes`, au fil d'un fleuve si `fleuve`. */
 const carteAuxModes = (km: number, modes: readonly string[], fleuve = false): WorldMap =>
-  ({ ...carteDuChemin(km), routes: carteDuChemin(km).routes.map((r) => ({ ...r, modes: [...modes], ...(fleuve ? { river: true } : {}) })) });
+  ({ ...carteDuChemin(km), routes: carteDuChemin(km).routes.map((r) => ({ ...r, modes: [...modes], ...(fleuve ? { voie: { id: 'fluvial' } } : {}) })) });
 /** Chaque membre de compagnie changé par la fonction que `parId` nomme pour son id, les autres tels quels. */
 const parMembre = (parId: Record<string, (h: Combatant) => Combatant>) => (h: Combatant): Combatant => (parId[h.id] ?? ((x: Combatant) => x))(h);
 /** Le membre `h` sans aucune avance de Voile ni de Ramer. */

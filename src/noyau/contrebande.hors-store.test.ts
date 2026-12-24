@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { acheterAuMarche, auPortDeTest, deDuMarchandeur, etapeCourante, NAVIRE_DE_TEST, trancher } from './cargaison.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { seedBattleRng } from './battleRng';
@@ -131,7 +132,9 @@ describe('chercher sous le manteau, acheter, vendre ailleurs (Salzenmund 71 l.43
     preparer();
     ouvrirLaHalle(A);
     chercher(...DU_METAL);
-    jouer(1, 1, 65); // l'autre lieu, puis la 7e rangée : « Marchandises bloquées par la taxe »
+    jouer(1);
+    expect(etapeCourante(get).kind, 'un seul autre lieu : aucun dé de lieu').toBe('rumeurRangee');
+    avanceEtapeCascade(get, () => 7); // la 7e rangée : « Marchandises bloquées par la taxe »
     expect(get().rumeurs).toMatchObject([{ placeId: B, table: 'contrebande.json', rangee: 'marchandises-bloquees', sens: 'demande' }]);
     const { lot, cout } = acheterLOffre();
     ouvrirLaHalle(B);

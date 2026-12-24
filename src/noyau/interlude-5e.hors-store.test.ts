@@ -15,7 +15,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { avanceEtapeCascade, draineEtapes, poseSansEffet } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, poseSansEffet, tomberLesDes } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -122,6 +122,7 @@ describe('Income : un échec rend la moitié (CRB 048 l.153), là où le LDB tom
       banc.actions.jetLancer('activite');
       banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: success ? 10 : 99, success: verdictFixe(success), sl: drFixe(sl) } }));
       banc.actions.jetValider('activite');
+      tomberLesDes(banc.getState);
       return banc.getState().interlude!.perHero[lui(banc).id].revenueBrass ?? 0;
     });
   }

@@ -36,7 +36,7 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
 | Équipage hostile (ops `combatEnMer`, `navireHostile`) | `ref('creature', { nombre })` | forme déjà canonique, reprise telle quelle |
 | Habitants d'Ubersreik en immersion (`releve/habitants.json`, `hotes/immersion/habitants.ts`, #7259) | 88 habitants nommés, lus du fichier, sans lien avec la partie | un habitant en armes est un homme du lieu : il quitte la rue quand il part, il n'y revient pas mort |
 | Machines de guerre (`machinesDe`, `forceLEnceinte`) | par compagnie | aussi celles du lieu (#6075 point 2) |
-| Popularité, travaux de Diesdorf | absents | jauge de #7486, ouvrage étendu de #7488 fiche 34 |
+| Popularité, travaux de Diesdorf | absents | jauge de lieu (`jauges.json#popularite`), travaux de place (`mass-battle.json#travaux`) |
 | Patrouilles de route (`reseau-routier.json`) | calibration | inchangé |
 
 ## Modèle
@@ -113,9 +113,19 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
    `affecterDesHommes` admet un rôle du bord pour bout : des marins vont aux rangs ou à une place, et retour, au même profil
    (`CrewRoleData.profil`). Le nombre des officiers fait au Moral ce qu'en dit le livre (`facteursDeLEncadrement`, #7282), les
    héros comptés sous la règle `mer-moral-heros-officiers`.
-7. **Affecter** : postes de Diesdorf, travaux en travailleurs-jours, mécontentement ; avec #7486 et #7488.
-8. **Hôtes** : la garde d'un lieu, mobiliser, intégrer et prendre un poste montrés au joueur, maquette validée d'abord ;
-   l'immersion d'Ubersreik lit les présents (#7259, #7264).
+7. **Affecter** : trois travaux d'une place fermée (`mass-battle.json#travaux`, EERC 108-109), avancés en travailleurs-jours par
+   les hommes que `affecterDesHommes` y met et rend à leur poste (`src/noyau/travauxDuLieu.ts`) ; finis, ils comptent en Puissance à
+   qui défend le lieu. Attaquée, la place rappelle ses équipes ; une faction menacée y met d'elle-même sa milice. L'humeur des
+   habitants est une jauge de porteur `lieu` (`jauges.json#popularite`, EERC 108, recalcul par semaine) : corvée et faubourgs rasés
+   la font baisser, une indemnité la relève, et sous ses paliers la milice puis le Guet refusent de servir
+   (`src/noyau/humeurDesLieux.ts`).
+8. **Hôtes** : la garde d'un lieu, ses chefs, ses travaux et l'humeur de ses habitants au registre des lieux, commun à la carte et à
+   l'interlude (`src/noyau/gardeEnVue.ts`, `src/hote/domaines.ts`) ; un habitant en armes d'Ubersreik porte son lieu et son poste
+   (`emploi`, `projets/ubersreik/releve/habitants.json`) et ne se rencontre que tant que la partie l'y garde (`tientSonPoste`,
+   #7259, #7264) ; la troupe à bord au détail des marins. L'écran « Tenir un lieu », maquette validée
+   le 2026-12-24 (`tenir-un-lieu`, `hotes/godot/cibles/propositions/commerce.md`) : la plaque de l'écran du lieu l'ouvre, on y
+   mobilise et laisse des hommes, compose l'équipe d'un travail, prend ou quitte un poste, indemnise les habitants
+   (`src/noyau/lieuTenuEnVue.ts`, `src/hote/lieuTenu.ts`).
 
 ## Preuves du lot 1
 

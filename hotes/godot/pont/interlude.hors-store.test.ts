@@ -88,6 +88,9 @@ describe('l’interlude par le pont', () => {
     expect(suite.vue.zones['fenetre.corps'].some((e) => e.type === 'entite'), 'l’interlude ne se montre pas sous le jet').toBe(false);
     suite = jouer(focus(suite));
     suite = jouer(suite.vue.zones['fenetre.gestes'].find((b): b is Bouton => b.type === 'bouton' && b.libelle === 'Appliquer')!);
+    expect(suite.vue.disposition, 'le dé du gain, à la porte').toBe('cascade');
+    suite = jouer(focus(suite));
+    suite = jouer(focus(suite));
     expect(suite.vue.disposition, 'l’interlude revient').toBe('interlude');
     expect(heros(suite, SIGMUND).elements.find((e) => e.id === 'restantes'), 'une Activité de moins').toMatchObject({ courant: recues - 1, max: recues });
   });

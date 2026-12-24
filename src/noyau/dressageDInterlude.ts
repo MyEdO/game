@@ -29,6 +29,10 @@ type BetePossedee = Extract<Possession, { nature: 'bete' }>;
 export const disciplinesDeDressage = (catalogue: Catalogue = catalogueDuProcessus()) =>
   collectionDuCatalogue('traits', catalogue).filter((t) => t.disciplineDeDressage);
 
+/** Une bête aux Traits `acquis` peut-elle apprendre `discipline` : elle ne l'a pas, et a le dressage préalable. AA 09 l.84 */
+const sApprend = (discipline: ReturnType<typeof disciplinesDeDressage>[number], acquis: ReadonlySet<string>): boolean =>
+  !acquis.has(discipline.id) && (!discipline.prerequisDeDressage || acquis.has(discipline.prerequisDeDressage.id));
+
 /** LDB 09 l.200-204 ; CRB 020 l.61-65 */
 export const specialisationDeLaBete = (bete: BetePossedee, catalogue: Catalogue = catalogueDuProcessus()) =>
   'id' in bete.ref
@@ -55,7 +59,7 @@ export function ciblesDeDressage(s: EtatDesBetesDInterlude, h: Combatant, def: P
     const { groups = [] } = laBeteHorsRencontre(bete, cat);
     const voie = def.voiesParGroupe?.find((v) => groupMatch(v.groupe.id, groups, cat));
     const acquis = new Set(profilDeLaBete(bete, cat).traits.map((t) => t.id));
-    const libres = disciplines.filter((t) => !acquis.has(t.id) && (t.id === voie?.discipline.id
+    const libres = disciplines.filter((t) => sApprend(t, acquis) && (t.id === voie?.discipline.id
       || (spec !== undefined && (t.disciplineDeChasse?.specialisations.includes(spec) ?? true))));
     const dOffice = !!voie && hasTalent(h, voie.talent.id, cat) && peutTenter(h, { skill: voie.competence }, cat);
     return libres.length === 0 ? [] : [{ bete, spec, voie, dOffice, disciplines: libres }];
@@ -65,7 +69,7 @@ export function ciblesDeDressage(s: EtatDesBetesDInterlude, h: Combatant, def: P
 function disciplineDisponible(s: EtatDesBetesDInterlude, h: Combatant, { animalUid, disciplineId }: CibleDeDressage) {
   const bete = s.possessions.find((p): p is BetePossedee => p.uid === animalUid && p.nature === 'bete' && !p.destroyed && p.ownerId === h.id);
   const discipline = disciplinesDeDressage().find((d) => d.id === disciplineId);
-  return bete && discipline && !profilDeLaBete(bete).traits.some((t) => t.id === disciplineId) ? { bete, discipline } : undefined;
+  return bete && discipline && sApprend(discipline, new Set(profilDeLaBete(bete).traits.map((t) => t.id))) ? { bete, discipline } : undefined;
 }
 
 function accorderLaDiscipline(get: Get, bete: BetePossedee, disciplineId: string, valeur?: number): EntreeDuJournal {

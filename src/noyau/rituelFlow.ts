@@ -10,7 +10,8 @@ import type { SpellData } from '../data';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dureeEnJours } from '../engine/clock';
 import { groupMatch } from '../engine/groups';
-import { ACTIVITE_NI_MODS, arcaneDomainsOf, canCastFromGrimoire, carriedGrimoire, casterTalents, GRIMOIRE_NI_MODS, rituelJouable } from '../engine/grimoire';
+import { politiqueDIncantation } from '../engine/politiqueDIncantation';
+import { ACTIVITE_NI_MODS, arcaneDomainsOf, canCastFromGrimoire, carriedGrimoire, casterTalents, rituelJouable } from '../engine/grimoire';
 import { itemLabel, retirerLesUnites, unitesDeLObjet, valeurDeLObjet } from '../engine/items';
 import { entreeDIncantation, niSansFocalisation } from '../engine/magic';
 import { isOutOfAction } from '../engine/conditions';
@@ -102,7 +103,7 @@ function niModsDuFamilier(s: EtatDuRituel, lanceur: Pick<Combatant, 'id'>, sort:
   const regle = sort.ritual?.familier;
   if (!familier || !regle) return [];
   const supplement = tarifSupplementaire(s, lanceur, sort);
-  const lecture = grimoire ? effectiveCastingNumber(1, { kind: 'rituel' }, GRIMOIRE_NI_MODS) : 1;
+  const lecture = grimoire ? effectiveCastingNumber(1, { kind: 'rituel' }, politiqueDIncantation('niDuGrimoire', catalogueDu(s))) : 1;
   const mods = [
     ...(supplement ? [supplement.ni] : []),
     ...regle.traits.filter((x) => familier.traits.some((y) => cleDuTrait(x.trait) === cleDuTrait(y))).map((x) => x.ni),
@@ -350,7 +351,7 @@ function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'po
   }
   const lu = garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
   if (c.etape === 'tour' || refusDeFocalisation(lanceur, lu, cat)) return ouvrirLeTour(get, set, lanceur, cible, sort, lu, rituel);
-  const step = etapeDeFocalisation(get, lanceur, lu, rituel);
+  const step = etapeDeFocalisation(get, lanceur, lu, { rituel });
   if (step) openSequence(get, set, { title: t('step.rituel'), icon: 'mecanique/invocation', purpose: 'combat', steps: [step] });
 }
 

@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyCast, castOvercastAxes, castSpell } from './combatFlow';
-import { resolveManeuver, maneuverAttackerDifficulty } from './combatManeuvers';
+import { resolveManeuver } from './combatManeuvers';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -42,16 +42,16 @@ const ENDORT = {
   alors: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'difficile' }, reussite: rien, echec: rien },
 };
 const TYPES = [
-  { id: 'endort-de-test', type: 'breath-types', label: 'Endort', source, ignoreAP: true, effets: ENDORT, rendu },
+  { id: 'endort-de-test', type: 'breath-types', label: 'Endort', source, bypass: 'all', effets: ENDORT, rendu },
   { id: 'corrosif-de-test', type: 'breath-types', label: 'Corrosif', source, endommageLEquipement: true, rendu },
-  { id: 'poison-de-test', type: 'breath-types', label: 'Poison', source, ignoreAP: true, etat: 'empoisonne', rendu },
+  { id: 'poison-de-test', type: 'breath-types', label: 'Poison', source, bypass: 'all', etat: 'empoisonne', rendu },
   { id: 'flot-de-test', type: 'breath-types', label: 'Flot', source, types: [{ id: 'corrosif-de-test' }, { id: 'poison-de-test' }], effets: INFECTION, rendu },
   { ...entreeDe('breathTypes', 'maleflamme', catalogueDuProcessus())!, id: 'maleflamme-de-test' },
 ];
 const sort = (id: string, breathType?: string) => ({
   id, type: 'spells', label: id, ecole: 'Magie du Chaos', subType: null, family: 'chaos', cn: 0, desc: '', source,
   range: { kind: 'special', text: 'Spécial' }, target: { kind: 'special', text: 'Spécial' }, duration: { kind: 'instant' },
-  effects: rien, missile: true, breathAttack: true, ...(breathType ? { breathType: { id: breathType } } : {}),
+  effects: rien, missile: true, breathAttack: { indice: { bonusOf: 'endurance' }, portee: { sum: [20, { bonusOf: 'endurance' }] } }, ...(breathType ? { breathType: { id: breathType } } : {}),
 });
 const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poison-de-test'), sort('souffle-de-test'), { ...sort('flot-ni6', 'flot-de-test'), cn: 6 }, { ...sort('flot-a-option', 'flot-de-test'), damagePerSL: { every: 2, amount: 2, de: 'option' } }, sort('endort-de-test', 'endort-de-test'), sort('maleflamme-de-test', 'maleflamme-de-test')];
 /** LDB 85 l.320, à la forme de sa donnée. */
@@ -188,6 +188,7 @@ describe('Flot de corruption — Infection du Sang (LDB 51 l.17 ; LDB 20 l.78-80
   it('la cible à 2 Blessures qui en reçoit 11 teste aussi', () => {
     incanter(combat('heros', [victime('t1', 'ennemi', 5, { wounds: blessuresDeBase(40, 2) })]), 'flot-de-test', relu('t1'), 4);
     expect(testsDeResistance()).toHaveLength(1);
+    draineCascade(get);
   });
 
   it('Blessures reçues au plus le BE effectif : aucun Test', () => {
@@ -216,7 +217,7 @@ describe('Vomi bileux du Troll de bile (TT 10 l.169 ; LDB 85 l.445 ; LDB 51 l.17
     const troll = combat('ennemi', [victime('h', 'heros', 5)], { traits: [{ id: 'vomi-de-test', arg: 'flot-de-test' }] });
     const a = attaqueDeCle(troll.traits!, 'vomi-de-test', CAT)!;
     expect(a.avantage).toBe(3);
-    expect(maneuverAttackerDifficulty(a.kind)).toBe('intermediaire');
+    expect(a.def.difficulty, 'à défaut, Intermédiaire').toBeUndefined();
     resolveManeuver(get, banc.setState, troll, a.def, a.indice, jet, 0, relu('h'));
     expect(draineCascade(get)).toEqual(['defenseDeManoeuvre']);
     expect(perdues('h')).toBe(6 + 4 - 3);

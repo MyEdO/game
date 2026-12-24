@@ -7,12 +7,16 @@ import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref } from './ref';
+import { enumNomme } from './valeurs';
 
 /** Le nombre d'hommes d'une troupe. */
 export const nombreDHommesSchema = nommerNoeud(z.number().int().min(1), { nom: 'effectif' });
 
 /** Des hommes d'un même profil, et leur nombre. MSRC 13 l.276-282 ; Lustria 84 l.44-51 */
 export const troupeDeCreaturesSchema = ref('creature', { nombre: nombreDHommesSchema });
+
+/** Le nom de chaque poste d'un lieu. */
+const POSTES = { garnison: 'garnison', guet: 'Guet', milice: 'milice' } as const;
 
 /** Les hommes en armes d'un lieu, par poste : sa garnison, soldats de métier disponibles à tout moment, que son tenant
  *  mobilise ; son Guet, qui y patrouille ; sa milice, levée sur sa population, qui reste au lieu. Une troupe vide ne s'écrit
@@ -21,12 +25,12 @@ export const effectifDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObje
   garnison: listeCle(troupeDeCreaturesSchema, 'id').optional(),
   guet: listeCle(troupeDeCreaturesSchema, 'id').optional(),
   milice: listeCle(troupeDeCreaturesSchema, 'id').optional(),
-}), { garnison: { label: 'garnison' }, guet: { label: 'Guet' }, milice: { label: 'milice' } }), {
+}), { garnison: { label: POSTES.garnison }, guet: { label: POSTES.guet }, milice: { label: POSTES.milice } }), {
   raison: 'Seule la carte pose des hommes en armes à un lieu, par poste ; la sauvegarde du lieu les reprend.',
   ticket: 7672,
 });
 /** Le poste d'un homme dans l'effectif d'un lieu. */
-export const posteDuLieuSchema = nommerNoeud(effectifDuLieuSchema.keyof(), { nom: 'poste' });
+export const posteDuLieuSchema = nommerNoeud(enumNomme(POSTES), { nom: 'poste' });
 
 /** Le Guet d'un lieu : la faction dont ses hommes sont (`EffectifDuLieu.guet`), absente, celle du tenant ; le nombre qui le
  *  met au complet, dont suit sa présence (`presenceDuGuet`, `engine/effectifs.ts`). DSLF 084 l.9 */
@@ -50,7 +54,7 @@ export const chefsDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject(
   garnison: chefDePosteSchema.optional(),
   guet: chefDePosteSchema.optional(),
   milice: chefDePosteSchema.optional(),
-}), { garnison: { label: 'garnison' }, guet: { label: 'Guet' }, milice: { label: 'milice' } }), {
+}), { garnison: { label: POSTES.garnison }, guet: { label: POSTES.guet }, milice: { label: POSTES.milice } }), {
   raison: 'Seule la carte nomme le chef de chaque poste d’un lieu ; la sauvegarde du lieu les reprend.',
   ticket: 7672,
 });
