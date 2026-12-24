@@ -10,9 +10,13 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { estDansLaBande, findTableEntry } from './tables';
 
+/** Une façon de mener des intrigues : ses actes, ses tactiques, ses complexités et ses leviers. HEPG 51 */
 export type MethodeDIntrigue = EntreeDuDataset<'methodesDIntrigue'>;
+/** Un acte d'une méthode d'intrigue. */
 export type ActeDIntrigue = MethodeDIntrigue['actes'][number];
+/** Une issue d'un acte, à sa bande de DR. */
 export type IssueDIntrigue = ActeDIntrigue['issues'][number];
+/** Le moment de la partie où un acte se joue. */
 export type ContexteDIntrigue = ActeDIntrigue['contextes'][number];
 
 type Revelation = NonNullable<EffetsDIntrigue['revele']>;
