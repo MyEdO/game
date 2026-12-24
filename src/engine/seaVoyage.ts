@@ -39,10 +39,10 @@ export const VOIE_MARITIME: Voie = 'mer';
 
 /** Modificateur du navire posé par l'op `navireMod` : levé au carénage (`carenage`), au prochain événement de
  *  bord (`evenementDeBord`) ou à son échéance d'horloge (minute `gameTime`). `evite` : les périls que le navire
- *  ne heurte pas. MDG 15 l.184-185, l.187-188, l.228, l.229 */
+ *  ne heurte pas. MDG 15 l.152, l.154, l.171, l.172 */
 export interface ModificateurDuNavire { label: string; m?: number; manDR?: number; evite?: string[]; jusqua: 'carenage' | 'evenementDeBord' | number }
 /** Météo imposée au navire par l'op `meteoImposee`, jusqu'à son échéance d'horloge (minute `gameTime`).
- *  MDG 15 l.189, l.196-197, l.199, l.219, l.226-227, l.248, l.257 */
+ *  MDG 15 l.153, l.156, l.158, l.166, l.170, l.248, l.256 */
 export interface MeteoImposeeDuNavire { label: string; jusqua: number; meteo?: MeteoImposee; ventInverse?: true; aggravation?: AggravationMeteo }
 
 /** Les modificateurs encore actifs à la minute `now`. PUR. */
@@ -54,7 +54,7 @@ export const modificateursApresUnEvenement = (mods: readonly ModificateurDuNavir
 /** Le modificateur actif à la minute `now` qui fait éviter le péril `perilId`, s'il y en a un. PUR. */
 export const evitementDuPeril = (mods: readonly ModificateurDuNavire[] | undefined, now: number, perilId: string): ModificateurDuNavire | undefined =>
   modificateursActifs(mods, now).find((m) => m.evite?.includes(perilId));
-/** Les modificateurs levés au carénage (« jusqu'à ce que la coque soit raclée », MDG 15 l.185). PUR. */
+/** Les modificateurs levés au carénage (« jusqu'à ce que la coque soit raclée », MDG 15 l.152). PUR. */
 export const modificateursAuCarenage = (mods: readonly ModificateurDuNavire[] | undefined): ModificateurDuNavire[] =>
   (mods ?? []).filter((m) => m.jusqua === 'carenage');
 /** Somme d'un axe (`m`, `manDR`) des modificateurs actifs à la minute `now`. PUR. */
@@ -79,17 +79,17 @@ const evenementsMaritimes = (cat: Catalogue): SeaEventsData => {
   return garanti(document, 'sea-events.json', 'document des événements maritimes');
 };
 
-/** MDG 15 l.89-129/132-263 */
+/** MDG 15 l.89-129/132-262 */
 const tableDesEvenementsDeBord = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).boardEvents.entries));
 export const evenementsDeBord = (cat: Catalogue = catalogueDuProcessus()) => tableDesEvenementsDeBord(cat);
 
-/** MDG 15 l.89/132-234 */
+/** MDG 15 l.89/132-174 */
 export const deDesEvenementsDeBord = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).boardEvents);
 
-/** MDG 15 l.127-129/239-263 */
+/** MDG 15 l.127-129/239-262 */
 export const evenementsDePort = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).portEvents.entries));
 
-/** MDG 15 l.127-129/239-263 */
+/** MDG 15 l.127-129/239-262 */
 export const deDesEvenementsDePort = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).portEvents);
 
 /** MDG 15 l.30-37 */
@@ -201,7 +201,7 @@ export interface PortProfile {
 /** ALTÉRATION du marché du port `placeId` posée par l'op `marcheDuPort`, jusqu'au départ du navire (`escale`)
  *  ou à son échéance d'horloge (minute `gameTime`) : bascule des colonnes de l'Index (`colonnes`),
  *  Demande accrue d'une cargaison (`demande`), ou lot offert à l'achat sous son prix de base (`offre`).
- *  MDG 15 l.253, l.256, l.259, l.263 */
+ *  MDG 15 l.252, l.255, l.258, l.262 */
 export type AlterationDuMarche = { placeId: IdDeLieu; jusqua: 'escale' | number } & (
   | { colonnes: 'penurie' | 'saturation'; demande?: never; offre?: never }
   | { demande: { cargoId: string; delta: number }; colonnes?: never; offre?: never }

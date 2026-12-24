@@ -230,8 +230,9 @@ export function setConditionGainedHook(fn: ReactionALEtat | undefined): Reaction
   return precedent;
 }
 
-/** Le pendant de `onConditionGained` pour les Blessures que `c` perd par `loseWounds`. LDB 46 l.144 ; CRB 070 l.65 */
-let onWoundsLost: ((c: Combatant) => void) | undefined;
+/** Le pendant de `onConditionGained` pour les Blessures, au nombre de `perdues`, que `c` perd par `loseWounds`.
+ *  LDB 46 l.144 ; LDB 85 l.310 ; CRB 070 l.65 ; CRB 115 l.74 */
+let onWoundsLost: ((c: Combatant, perdues: number) => void) | undefined;
 /** Pose le hook `onWoundsLost` et REND le précédent (patron `setConditionGainedHook`). */
 export function setWoundsLostHook(fn: typeof onWoundsLost): typeof onWoundsLost {
   const precedent = onWoundsLost;
@@ -672,6 +673,10 @@ export function pionsQuiBlessent(c: Combatant, id: string, cat: Catalogue): numb
 /** Deux provenances d'objet sont-elles la même, préparation comprise ? MSRC 04 l.77-93 */
 const memeProvenance = (a: EffectSource | undefined, b: EffectSource | undefined): boolean =>
   !!a && !!b && a.kind === b.kind && a.id === b.id && a.preparation === b.preparation;
+
+/** `c` porte-t-il un pion de l'État `id` venu de `source` ? CRB 071 l.77 */
+export const porteUnPionDe = (c: Combatant, id: string, source: EffectSource | undefined): boolean =>
+  !!c.conditions.find((x) => x.id === id)?.pionsLies?.some((p) => memeProvenance(p.source, source));
 
 /** L'objet à qui sont dus tous les pions de l'État `id` de `c`, sous une même préparation, `undefined` si l'un d'eux a une
  *  autre cause. CRB 042 l.119+135 */
@@ -1272,13 +1277,14 @@ function dansSonTerrain(op: PassiveMod['op'], milieux: () => readonly string[], 
   return 'id' in op.terrain && trouveDans(milieux(), entreeDe('terrainsDElection', op.terrain.id, cat)?.milieux ?? [], cat);
 }
 
-/** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
- *  porté, Trait, mutation, séquelle, maladie, passif projeté par un autre porteur) donnent au Test `ctx` fait parmi les
+/** Les modificateurs de DR que les passifs de `c` hors du pool des États (`testMod { unite: 'dr' }` : objet porté, Trait,
+ *  mutation, séquelle, maladie, effet durable, passif projeté par un autre porteur) donnent au Test `ctx` fait parmi les
  *  `milieux`, un par passif, au nom de ce qui l'octroie, dans son terrain s'il en a un (`dansSonTerrain`). Ils cumulent, sauf
- *  les auras de Trait (`lignesDAura`). CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ; CRB 115 l.11, l.96, l.292 */
+ *  les auras de Trait (`lignesDAura`). CRB 071 l.507 ; CRB 074 l.39 ; CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 ;
+ *  CRB 115 l.11, l.96, l.292 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue, milieux: () => readonly string[] = () => []): LigneDeDR[] {
   const passifs = [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? []).filter((m) => !estAuraDeTrait(m))].flatMap((m) => {
-    if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat) || !dansSonTerrain(m.op, milieux, cat)) return [];
+    if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || !etatScopeApplies(m.op, ctx, cat) || !dansSonTerrain(m.op, milieux, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
   });
@@ -1783,13 +1789,13 @@ export function resolvePlusExtension(
   return { journal: [...echus.map((x) => finDEffet(c, x)), ...porte], echus };
 }
 
-/** La fin d'un Turn de `parId`, joué ou sauté (`tour`), ou sa sortie de l'ordre du Round (`sortie`) : les effets de `c`
- *  qui durent jusqu'à la fin de son prochain Turn en passent une (`tickTurn`), ou toutes, et échoient à la dernière.
- *  CRB 021 l.63 */
-export function ecoulerLeTourDe(c: Combatant, parId: string, fin: 'tour' | 'sortie', cat: Catalogue = catalogueDuProcessus()): RetraitDEffets {
+/** Le début ou la fin d'un Turn de `parId`, joué ou sauté, ou sa sortie de l'ordre du Round (`sortie`) : les effets de `c`
+ *  comptés à ce moment de son Turn en passent un (`tickTurn`), ou tous, et échoient au dernier.
+ *  CRB 021 l.63 ; CRB 071 l.219 */
+export function ecoulerLeTourDe(c: Combatant, parId: string, moment: 'debut' | 'fin' | 'sortie', cat: Catalogue = catalogueDuProcessus()): RetraitDEffets {
   if (!c.activeEffects?.some((e) => e.duration.scale === 'tours' && e.duration.par === parId)) return { journal: [], echus: [] };
   for (const e of c.activeEffects) {
-    e.duration = fin === 'tour' ? tickTurn(e.duration, parId) : e.duration.scale === 'tours' && e.duration.par === parId ? { ...e.duration, left: 0 } : e.duration;
+    e.duration = moment !== 'sortie' ? tickTurn(e.duration, parId, moment) : e.duration.scale === 'tours' && e.duration.par === parId ? { ...e.duration, left: 0 } : e.duration;
   }
   const porte: Applique = [];
   const { echus } = echoirLesEffets(c, (e) => e.duration.scale === 'tours' && e.duration.left <= 0, porte, cat);
@@ -2072,7 +2078,7 @@ export function loseWounds(
   const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat) : null; // LDB 14 l.219 ; CRB 037 l.17
   if (perte) a.push(entreeDeFait(c, perte));
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat);
-  onWoundsLost?.(c);
+  onWoundsLost?.(c, perdues);
   return perdues;
 }
 

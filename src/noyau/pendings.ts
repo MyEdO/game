@@ -914,7 +914,7 @@ export interface ToucheDeProjectile {
  *  - `apresCoup` : la frappe passive d'un défenseur (`jouerLaFrappePassive`) rend la main à l'après-coup
  *    du coup qui l'a provoquée, au temps porté par `queue`. LDB 10 l.1037 ; LDB 85 l.71.
  *  - `subie` : les attaques RESTANTES de la série d'attaques subies hors bataille (`EtatDeJeu.serieSubie`),
- *    posé sur chacun de ses coups par `ouvrirLaSerieSubie` puis `poursuivreLaSerie`. MDG 15 l.163-164, l.177-178.
+ *    posé sur chacun de ses coups par `ouvrirLaSerieSubie` puis `poursuivreLaSerie`. MDG 15 l.145, l.149.
  */
 export type EnchainementDuCoup =
   | { mode: 'heros'; wasChain: boolean }
@@ -1134,9 +1134,9 @@ export interface PendingMutationStep {
   /** La colonne de la table de chaque nature qu'elle désigne (`applyMutation`). EDOC 13 l.143 */
   colonnes?: ColonnesDeMutation;
   tableId?: string;
-  /** La rangée de la mutation atteinte, quand ses Cibles se tirent avant l'attache. EDOC 12 l.217, l.241 */
+  /** La rangée de la mutation atteinte, quand ses Cibles se tirent avant l'attache. EDOC 12 l.217, l.234 */
   ligne?: { id: string; roll: number };
-  /** Les Cibles déjà tirées pour cette mutation (`tablesDeCiblesDe`). EDOC 12 l.217, l.241 */
+  /** Les Cibles déjà tirées pour cette mutation (`tablesDeCiblesDe`). EDOC 12 l.217, l.234 */
   cibles?: string[];
 }
 /** Contexte SÉRIALISABLE d'un tirage d'Incantation Imparfaite / Colère des dieux resté À POSER
@@ -1160,6 +1160,8 @@ export interface PendingMiscastStep {
   relancerDes?: number;
   /** Les tables dont une relance de la lignée a levé le remplacement (`relance.sansRemplacement`), par id. EERC 022 l.48-60 */
   sansRemplacement?: readonly string[];
+  /** Le jet le plus haut que le composant du lancement réduit, le jet gardé sur la table suivante. CRB 072 l.81 */
+  composantJusqua?: number;
   /** CIBLES de l'incantation qui a déclenché le tirage : elles reçoivent les `targetOps` de la ligne
    *  (« vos cibles », LDB 40 l.64). Absent : tirage sans incantation ciblée. */
   targetIds?: string[];
@@ -1690,7 +1692,7 @@ export interface SouffleDeSort extends Pick<ManeuverDefenseFreeze, 'def' | 'indi
 /** Le coup qu'un Test joué avant lui retient (étapes `protection` et `mainEnsanglantee`), par site de reprise : l'attaque
  *  déclarée `pa` ; une attaque de la série subie, les Tests `franchis` à sa reprise ; un Tir rapide de l'IA, les tireurs
  *  `faits` ; la 2ᵉ frappe de la machine au jet imposé `jet`, `premiere` le reste de l'après-coup de la 1ʳᵉ.
- *  LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.163-164 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
+ *  LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.145 ; LDB 11 l.97-103 ; LDB 10 l.767-773 */
 export type CoupRetenu =
   | { mode: 'declaration'; pa: PendingAttack; title: string; icon: IconId }
   | { mode: 'serie'; franchis: ('protection' | 'main')[] }
@@ -1828,7 +1830,7 @@ export type Cloture =
   | { verbe: 'cloreLaPanne'; panneId: string }
   /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`seaVoyageFlow.ts`). MDG 15 l.21-37 */
   | { verbe: 'acheverLeVoyageRapide' }
-  /** La nuit en mer après les dés de l'infestation (`seaVoyageFlow.ts`). MDG 15 l.160-161 */
+  /** La nuit en mer après les dés de l'infestation (`seaVoyageFlow.ts`). MDG 15 l.145 */
   | { verbe: 'passerLaNuitEnMer' }
   /** Suite du pas maritime déjà écoulé. */
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
@@ -1858,7 +1860,7 @@ export type Cloture =
    *  LDB 18 l.120, l.179 */
   | { verbe: 'poserLaPeineDeReeducation'; heroId: string; ops: GameOp[]; critiqueId?: string; duree: FormuleLiee; label: string }
   /** Les jours `duree` d'un travail fini au chantier, au moins un, passés une fois liés (`seaVoyageFlow.ts`).
-   *  MDG 15 l.255 ; MDG 12 l.230, l.293 */
+   *  MDG 15 l.254 ; MDG 12 l.230, l.293 */
   | { verbe: 'passerLesTravaux'; duree: FormuleLiee; label: string }
   /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`travelFlow.ts`).
    *  EDOC 07 l.266-286 */
@@ -1889,7 +1891,7 @@ export type Cloture =
   /** Fin de la touche d'une manœuvre dont un dé fait attendre les effets, `avant` : les Blessures et l'État Empêtré de la
    *  cible avant eux (`combatManeuvers.ts`). LDB 85 l.170 */
   | { verbe: 'acheverLaManoeuvre'; touche: ToucheDeManoeuvre; avant: { pb: number; empetre: number } }
-  /** Les Blessures que la coque a perdues depuis `avant` comptent comme Usure (`seaVoyageFlow.ts`). MDG 15 l.200 */
+  /** Les Blessures que la coque a perdues depuis `avant` comptent comme Usure (`seaVoyageFlow.ts`). MDG 15 l.159 */
   | { verbe: 'compterLUsure'; avant: number };
 
 /** Les `nombre` Particularités qu'une étude ratée fait soupçonner à tort à l'objet `objet`, dont `soupcons` déjà désignées.
@@ -2237,7 +2239,7 @@ export interface CascadeStepMeta {
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */
   mondeCompagnie?: IdDeCompagnie;
-  /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`combatEffects.ouvrirLeDeDeLEffet`). MDG 15 l.161, l.211-212 ; LDB 25 l.24 */
+  /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`combatEffects.ouvrirLeDeDeLEffet`). MDG 15 l.145, l.164 ; LDB 25 l.24 */
   effetATirer?: [import('./combatEffects').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
@@ -2438,6 +2440,8 @@ export interface BatchParticipant extends RollParticipant {
    *  propriétaire — naval : `crewRoleValue().used`) : son jet le nomme (#4848), la ligne de jet NOMME la
    *  Compétence (Z5), le rôle tenu n'étant que la PROVENANCE. */
   teste: TestDesigne;
+  /** Le nom de ce qui jette sans fiche (`CascadeStep.porteurDuMonde`) : l'équipage. */
+  porteurDuMonde?: string;
   /** Difficulté du Test de la rangée : elle est dans `target`, la ligne la dit (`RollParticipant.difficulty`). */
   difficulty: Difficulty;
   /** Le Soutien que reçoit la rangée, déjà compris dans sa cible (`CascadeStep.support`). LDB 12 l.187-200 */
@@ -2625,6 +2629,8 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  d'un navire ; posée par `worldStep`, `monoStep` porteur `monde`, `displayStep`, `tableStep`) : aucun `actorId`, l'arbitre route l'owner au siège du monde
    *  (`sieges.seatOwns` via le sentinel `WORLD_STEP_OWNER`). */
   worldOwner?: boolean;
+  /** Le nom de ce qui jette au siège MONDE sans fiche : un navire (MDG 12 l.58), une armée (ADE II 08 l.120), un artisan. */
+  porteurDuMonde?: string;
   /** Étape de COUTURE (`rollSeam.coutureStep`) : aucun appel de la partie ne rend la main dessus
    *  (`cascade.franchirLesCoutures`). MyEdO/game#7557 */
   couture?: true;

@@ -1,6 +1,6 @@
 /**
  * `encumbranceFactor` (ADE II 2 l.749-753) — capacité de race/créature MULTIPLIANT (Bonus de Force +
- * Bonus d'Endurance) avant l'ajout additif de Costaud (`talentEncumbranceBonus`). Le porteur DONNÉE est le
+ * Bonus d'Endurance) avant l'ajout additif de Costaud (`talentFormule`). Le porteur DONNÉE est le
  * Trait racial `ogre` (`traits.json`, capabilities.encumbranceFactor:2, lu par `traitEncumbranceFactor`,
  * `talentEffects.ts`) — le talent optionnel « Massif » (`archives-de-l-empire-2` l.241-257) est un mécanisme
  * DISTINCT (choix de Taille), pas le porteur de la règle inconditionnelle ADE II 2 l.751. `maxEncumbrance`
