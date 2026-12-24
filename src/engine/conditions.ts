@@ -125,7 +125,7 @@ import {
   isInanimate,
   isObjet,
 } from './structures';
-import { featureLevel } from './combatFeatures/dispatch';
+import { etatsSansEffetSurLAttaque, featureLevel } from './combatFeatures/dispatch';
  // cycle runtime (magic→combat→conditions) : appelé à la lecture de la Mort subite, jamais à l'init
 import { aaDeathByCriticalCount, REGIMES_DE_CRITIQUE } from './critical';
  // cycle runtime (critical→combat→conditions) : appelé seulement dans inDeathCondition, jamais à l'init
@@ -1189,13 +1189,15 @@ function effectGlobalTestMod(e: ActiveEffect): number {
   return e.testModChar == null ? (e.testMod ?? 0) : 0;
 }
 
-/** Lignes des `testMod` GLOBAUX d'effets actifs, partagées par les deux détails nommés, chacun borné à son contexte
+/** Lignes des `testMod` d'effets actifs, posés ou passifs (`ActiveEffect.passive`), partagées par les deux détails nommés, chacun borné à son contexte
  *  (`testModContexte`) qui doit être celui du Test (`ctx.contexte`) : les Sorts entre eux (LDB 46 l.119) et une même
  *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité (`retenirParPool`) ; le reste se somme (LDB 14 l.95).
  *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 */
-function effectGlobalTestLines(c: Combatant, ctx: PorteeDuTest, cat: Catalogue): ModLine[] {
-  const lignes: (ModLine & { pool?: string })[] = effetsAgissants(c).filter((e) => effetDuTest(e, ctx, cat))
-    .map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e, cat) }));
+function effectGlobalTestLines(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): ModLine[] {
+  const lignes: (ModLine & { pool?: string })[] = effetsAgissants(c).flatMap((e) => [
+    ...(effetDuTest(e, ctx, cat) ? [effectGlobalTestMod(e)] : []),
+    ...(e.passive ?? []).flatMap((op) => (op.op === 'testMod' && op.unite == null && etatScopeApplies(op, ctx, cat) ? [op.amount] : [])),
+  ].map((value) => ({ label: e.label, value, famille: 'jet' as const, ref: effectRef(e), pool: effectPool(e, cat) })));
   return retenirParPool(lignes).map(({ pool: _pool, ...ligne }) => ligne);
 }
 
@@ -1245,7 +1247,9 @@ type UniteDuPool = 'pourcent' | Exclude<NonNullable<Extract<GameOp, { op: 'testM
 function gagnantsDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Partial<Record<UniteDuPool, PoolCandidate>> {
   if (hasActiveFlag(c, 'ignoreStatePenalties')) return {};
   const cand: Record<UniteDuPool, PoolCandidate[]> = { pourcent: [], dr: [], desavantage: [] };
+  const sansEffet = ctx.attaque ? etatsSansEffetSurLAttaque(c, cat) : undefined; // DPG 21 l.195
   for (const m of etatTestMods(c, cat)) {
+    if (m.src && sansEffet?.has(m.src.id)) continue;
     if (m.op.movementOnly && !impliqueDeplacement(ctx, cat)) continue; // LDB 16 l.35, l.64
     if (m.op.unite === 'avantage' || m.op.unite === 'cran' || !etatScopeApplies(m.op, ctx, cat)) continue;
     cand[m.op.unite ?? 'pourcent'].push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src });
@@ -1600,7 +1604,7 @@ export function endOfRound(
   if (regimeDesBlessures(cat).regime === 'crb') tickDeath(c, log, cat);
   // Hémorragique : dégâts par-round (« 1 Blessure par pion, en ignorant les modificateurs », l.104) MIGRÉS
   // en données — etats.json hemorragique `effects: onRoundEnd → wounds {stacks:'self'}` (défaut : ignore
-  // BE+PA), avec `stacksReducedBy:'bleedIgnore'` pour l'Endurci (LDB 10), joué par fireConditionEffects.
+  // BE+PA), moins les pions que ses capacités ignorent (`pionsIgnores`), joué par fireConditionEffects.
   // LDB 16 l.105 ; AA 07 l.7 ; CRB 042 l.55
   // Empoisonné : dégâts par-round (« 1 PB/pion, en ignorant les modificateurs ») MIGRÉS en DONNÉES —
   // `etats.json` empoisonne `effects: onRoundEnd → wounds {stacks:'self'}` (le défaut de `wounds` ignore

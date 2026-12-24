@@ -12,7 +12,7 @@ import { ancreDeLaZdE } from '../engine/spellRange';
 import { elanDe, libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
+import { atoutsAChoisir } from '../engine/atoutsOptionnels';
 import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
@@ -122,7 +122,7 @@ import {
   clearApproachMoves,
   frenzyTarget,
   finishCombatEnd,
-  battleAreaTargets,
+  pilonner,
   siegeBlastRadiusTiles,
   startleOnStormAtCombatStart,
   stampEnvWeatherAtCombatStart,
@@ -155,7 +155,6 @@ import {
   alliesDuRang,
   etapeDeManoeuvre,
 } from './combatManeuvers';
-import { resolveWeaponArea } from './combatArea';
 import { removeEntity } from './combatPlacement';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
 import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
@@ -202,6 +201,7 @@ import {
   prendreLActionDeLaMonture,
   horsDuTirEnSelle,
   testDuCavalier,
+  mountMovement,
 } from './mount';
 import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
@@ -236,8 +236,15 @@ import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { entrerParLaPoursuite, mettreAuContactDeLaProie, offrirDeRenoncerAuCoup } from './poursuiteDuCombat';
 import { t } from '../i18n';
-import { backstabWeapon, defenseRenoncable, coupAuJet, coupAApplique, jetPourToucherDe, type AttackResult } from '../engine/combat';
 import {
+  backstabWeapon,
+  coupAuJet,
+  coupAApplique,
+  type AttackResult,
+  defenseRenoncable,
+} from '../engine/combat';
+import {
+  engagesDe,
   setContact,
   setEngaged,
 } from '../engine/engagement';
@@ -278,6 +285,7 @@ import { hasCommandTeam, frenesieMaitrisee } from '../engine/combatFeatures/disp
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandTargets } from './monde/commandTeam';
 import {
   consommableDe,
+  usagePayeDuMouvement,
   usageDeLObjet,
   type UsageVise,
 } from '../engine/consumables';
@@ -1123,21 +1131,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     return;
   }
   if (attacker && target && victim && weapon) {
-    // PILONNAGE INDIRECT (« viser une case », AA 10 l.169/171) : la touche DÉTONE sur la CASE choisie
-    // (`pa.center`). L'Atout Explosion/Tir de zone frappe UNIFORMÉMENT le rayon (RAW LDB 62 l.254) — AUCUNE
-    // touche directe « primaire » ni Critique par victime (l'aire ne re-teste pas) ; `target` (l'ennemi le
-    // plus proche de l'impact) n'a servi qu'à la BANDE DE PORTÉE/au DR. Réutilise le résolveur d'aire UNIQUE.
-    if (pa.siege && pa.center) {
-      const lines = lance.hit && lance.damage != null
-        ? resolveWeaponArea(get, set,
-          { attacker, weapon, damage: lance.damage, jet: jetPourToucherDe(lance), location: lance.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, get().catalogue), center: pa.center },
-          battleAreaTargets(get)).lines
-        : [];
-      set({ battle: { ...markActed(get, set), action: null, preview: null, log: prolonger(get(), get().battle!.log, evLines(lines, 'tir', attacker.id)) } });
-      bus.emit(EVT.SCENE_DIRTY);
-      checkBattleOver(get, set);
-      return;
-    }
+    if (pa.siege && pa.center) return pilonner(get, set, attacker, target, weapon, lance, pa.center);
     const prevActed = battle.acted; // restitution de la Frénésie (LDB 21 l.33)
     const isDualMain = !!pa.dualMode && !pa.dualSecond; // main directrice d'un dual
     const isDualSecond = !!pa.dualSecond; // 2ᵉ frappe (off-hand)
@@ -1187,6 +1181,11 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     // lui et se joue quand elle est connue — une fenêtre ouverte ici l'emporte dans sa charge.
     // Maniement de deux armes : l'Avantage des deux frappes est différé. `pa.grapple` = Empoignade
     // (LDB 14 l.159) : pose l'Empoignade au lieu des Dégâts.
+    // DPG 21 l.203
+    const tourbillon: EnchainementDuCoup | undefined = pa.tourbillon && lance.hit && lance.attackerDetail
+      ? { mode: 'tourbillon', cibles: engagesDe(attacker, battle.combatants, get().catalogue).filter((c) => c.id !== victim.id && campOf(c) !== campOf(attacker)).map((c) => c.id),
+        touche: { attackerDetail: lance.attackerDetail, netSL: lance.netSL, ...(lance.location ? { location: lance.location } : {}), ...(lance.dmgProxy ? { dmgProxy: lance.dmgProxy } : {}) } }
+      : undefined;
     const suite: SuiteDeCoup = {
       deferAttackerAdvantage: avantageDiffere(pa),
       grapple: pa.grapple,
@@ -1197,7 +1196,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
       // L'ENCHAÎNEMENT se DÉCLARE, toujours : une Maladresse de l'attaquant ou une frappe du Maniement
       // de deux armes n'en ouvrent AUCUN (`aucun`) — sans déclaration, la queue partagée tomberait dans
       // le balayage de la machine (LDB 85 l.362), que ce site écarte. Manœuvre gratuite : LDB 14 l.9.
-      enchainement: fumbled || isDualMain || isDualSecond ? { mode: 'aucun' } : machine ? { mode: 'auto' } : { mode: 'heros', wasChain },
+      enchainement: tourbillon ?? (fumbled || isDualMain || isDualSecond || pa.tourbillon ? { mode: 'aucun' } : machine ? { mode: 'auto' } : { mode: 'heros', wasChain }),
       ...(isDualMain && off?.uid ? { dualMain: { offWeaponUid: off.uid, par: machine ? 'machine' as const : 'fenetre' as const } } : {}),
       ...(isDualSecond ? { secondeFrappe: true as const } : {}),
       ...(pa.reaction ? { reaction: pa.reaction } : {}),
@@ -2589,7 +2588,7 @@ export function createCombatSlice(get: Get, set: Set) {
     /** Le porteur de l'objet `uid` (`porteurDeLObjet`) l'utilise (potion, drogue, bandage, outil), dans son usage
      *  `vise`, celui par défaut sans lui (`usageDeLObjet`), Action gratuite
      *  (LDB 13 l.106) : consommé AVANT l'effet (dose unique) sauf s'il est réutilisable (`usageConsommeLObjet`), son Flow joué par la voie du contexte (`runConsumable` : un
-     *  Test « au boire » devient en combat une étape de cascade influençable, hors combat il ouvre sa modale). En combat,
+     *  Test « au boire » devient en combat une étape de cascade influençable, hors combat il ouvre sa modale), et le Mouvement du Tour pris quand il s'en paie (`usagePayeDuMouvement`). En combat,
      *  l'actif à sa barre ; hors combat, un héros du groupe depuis sa fiche. */
     utiliserLObjet: (uid: string, vise?: UsageVise) => {
       const porteurId = porteurDeLObjet(get(), uid);
@@ -2612,6 +2611,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const entite = entiteDAction('usage-objet')!;
       const { perdu, suites } = payerLUsage(get, set, porteur, it, vu.vise);
       gacherLaVisee(battle, porteur, 'action', s.catalogue); // LDB 14 l.61
+      if (battle && usagePayeDuMouvement(it, resolveTrapping)) set({ battle: { ...battle, movementUsed: mountMovement(battle, porteur, echelleDe(s.scene)), reachable: new Map() } });
       set(touchActors(get()));
       journaliser(get, set, [...(perdu.length ? perdu : [entreeDeGeste({ id: porteur.id, nom: nomDe(porteur) }, { verbe: 'utiliser', objet: objetTenu(it) })]), ...suites], 'objet', { actorId: porteur.id, entite });
       runConsumable(get, set, garanti(membreParId(get(), porteurId), porteurId, 'porteur de l’objet utilisé'), it, { vise: vu.vise });
@@ -2865,6 +2865,11 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
     const pa = get().pendingAttack;
     if (pa) set({ pendingAttack: { ...pa, [champ]: v } });
   };
+  /** Une option de l'attaque posée sur `pendingAttack`, qui en retire le tourbillon. DPG 21 l.205 */
+  const option = (champ: 'withhold' | 'feinte' | 'grapple') => (on: boolean) => {
+    const pa = get().pendingAttack;
+    if (pa) set({ pendingAttack: { ...pa, [champ]: on, ...(on ? { tourbillon: false } : {}) } });
+  };
   /** Les pas de Surincantation de l'axe `axis` (`REGLAGE_DE_L_AXE`), refusés par `refusDuPasDeSurincantation`, que la
    *  fenêtre lit aussi. L'EFFET d'un pas est SOURCE-AWARE (`engine/overcast.ts`). */
   const surincantation = (axis: OvercastAxis) => (pas: number) => {
@@ -2899,7 +2904,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const cible = inBattleId(battle, pa.targetId);
         if (!attaquant || !cible) return;
         const arme = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, battle, attaquant, cible, pa, get().catalogue);
-        if (!arme.uid || arme.atoutOptionnel === undefined || !atoutsOptionnelsDe(arme, get().catalogue).some((q) => q.id === id)) return;
+        if (!arme.uid || !atoutsAChoisir(arme, get().catalogue).some((q) => q.id === id)) return;
         set({ pendingAttack: { ...pa, atoutChoisi: { weaponUid: arme.uid, id } } });
       },
       deuxArmes: (on) => {
@@ -2910,12 +2915,16 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, a) : undefined;
         if (on && !paire) return;
         const weaponUid = paire && on ? paire.principale.uid : pa.weaponUid;
-        set({ pendingAttack: { ...pa, dualMode: on, weaponUid, atoutChoisi: weaponUid === pa.weaponUid ? pa.atoutChoisi : undefined } });
+        set({ pendingAttack: { ...pa, dualMode: on, ...(on ? { tourbillon: false } : {}), weaponUid, atoutChoisi: weaponUid === pa.weaponUid ? pa.atoutChoisi : undefined } });
       },
       sansLaCorde: attaque('harpoonRopeCut'),
-      retenirSesCoups: attaque('withhold'),
-      feinte: attaque('feinte'),
-      empoigner: attaque('grapple'),
+      retenirSesCoups: option('withhold'),
+      feinte: option('feinte'),
+      empoigner: option('grapple'),
+      tourbillon: (on) => {
+        const pa = get().pendingAttack;
+        if (pa) set({ pendingAttack: { ...pa, tourbillon: on, ...(on ? { dualMode: false, withhold: false, feinte: false, grapple: false } : {}) } });
+      },
       localisationDuCritique: (loc) => {
         const s = get();
         const pa = s.pendingAttack;

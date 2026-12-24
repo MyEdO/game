@@ -290,6 +290,10 @@ export function objetChargeDe<N extends OpPassive['op']>(
   return undefined;
 }
 
+/** L'usage de l'objet se paie-t-il du Mouvement du Tour. DPG 26 l.31 */
+export const usagePayeDuMouvement = (item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean =>
+  !!ficheDObjetPorte(item, resolveTrapping)?.payeDuMouvement;
+
 /** L'objet est-il un gibier, que son usage dépèce ? DSLF 124 l.7-24 */
 export const seDepece = (item: Pick<ItemInstance, 'trappingId'>, resolveTrapping: TrappingResolver): boolean =>
   ficheDObjetPorte(item, resolveTrapping)?.gibier !== undefined;

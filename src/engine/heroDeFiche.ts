@@ -8,7 +8,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { acquerirTalent, refusDeLaPrise, freeSlotFor, refKey, skillSlots, talentSlots, talentSlotsUpTo, type PorteurDeTalents } from './careerSlots';
 import {
   assemblerLeHeros,
@@ -69,8 +69,8 @@ function designationsDeLaFiche(fiche: FicheDeHeros, cat: Catalogue): Combatant['
   const { niveaux } = talentsDuParcours({ carrieres, talentsDeCarriere: tableTotale(Object.keys(carrieres), () => talents) }, cat);
   const out: NonNullable<Combatant['careerSlotChoices']> = {};
   for (const [carriere, niveau] of Object.entries(carrieres)) {
-    const levels = levelsForCareer(carriere, cat);
-    const { designations } = designationsDeCarriere(carriere, niveau, fiche.skills, cat);
+    const levels = ligneDuHeros({ species: fiche.speciesId }, carriere, cat);
+    const { designations } = designationsDeCarriere(levels, niveau, fiche.skills, cat);
     const tous = [...skillSlots(levels, niveau, cat), ...talentSlotsUpTo(levels, niveau, cat)];
     niveaux[carriere].forEach(({ niveau: n, choisis }) => {
       for (const r of choisis) {

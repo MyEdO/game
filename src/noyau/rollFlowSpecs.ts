@@ -118,6 +118,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import {
   REDERIVATIONS,
   attackTestOf,
+  paireTenue,
   rederivePassiveAttack,
   attaqueSansOpposition,
   resolveBackstabAttack,
@@ -1057,7 +1058,8 @@ export const FLOWS = paresseux({
     reverse: {
       skillOf: (s, p, actor) => {
         const target = actorIn(s, p.targetId); if (!target) return null;
-        return testeDeLAttaque(s, p, actor, target); // la COMPÉTENCE réellement lancée, LDB 23 l.209
+        // la COMPÉTENCE réellement lancée, LDB 23 l.209 ; DPG 21 l.205
+        return { ...testeDeLAttaque(s, p, actor, target), ...(p.tourbillon && paireTenue(actor, catalogueDu(s)) ? { contexte: 'tourbillonADeuxArmes' as const } : {}) };
       },
       current: (p, _p, s) => (p.result?.attackerDetail ? hydrateAttackTR(p.result.attackerDetail, catalogueDu(s)) : null),
       evaluate: (s: Jeu & Partial<CatalogueDeLaPartie>, p, actor, _get, tr) => {

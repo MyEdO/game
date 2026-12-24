@@ -130,6 +130,7 @@ import { tirerLaMutation } from '../data/schemas/catalogue/mutations';
 import { easeExposure, corruptionEaseSteps, recoitLaCorruption, tablesDeCiblesDe } from './corruption';
 import { jouerLOpDeJauge } from './faitsDeJauge';
 import { dejaCompte, etatDeLaJauge, jaugeDuCatalogue, passifsDesJaugesDuPersonnage, tientLaJauge } from './jauges';
+import { etatsSansEffetSurLAttaque } from './combatFeatures/dispatch';
 import { catalogueDu } from './catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
@@ -483,6 +484,9 @@ export type FormuleDe<J> =
   /** CRANS DE TAILLE qui séparent le référent de la Taille nommée, quand il est plus petit (`sizeGap`), 0 sinon.
    *  Lustria 83 l.114 */
   | { cransSousLaTaille: SizeCategory }
+  /** NIVEAU auquel le référent porte le Talent nommé (`niveauDuTalent`, `engine/talentEffects`), 0 sans lui.
+   *  DPG 21 l.55, l.79 */
+  | { niveauDuTalent: { id: string } }
   /** TAILLE du lieu où se tient le groupe (`tailleDuLieu`, `noyau/worldMap.ts`), figée en littéral à la composition de
    *  l'Activité qui la lit (`flowDeLActivite`) ; 0 hors d'elle, comme `indiceOf` hors d'une manœuvre. LDB 23 l.118 */
   | { tailleDuLieu: true }
@@ -530,7 +534,7 @@ export function avantageDeCampSansFiche(avant: Elan, ops: readonly GameOp[], pla
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'degatsDuCoup', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'mouvement', 'cransSousLaTaille', 'tailleDuLieu', 'mise', 'standing', 'surLaCible'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'degatsDuCoup', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche', 'corruption', 'dosesDuJour', 'paPortes', 'paDuBouclier', 'mouvement', 'cransSousLaTaille', 'niveauDuTalent', 'tailleDuLieu', 'mise', 'standing', 'surLaCible'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`
@@ -753,8 +757,10 @@ export function incomingAttackLines(
   const traits: LigneDeModificateur[] = [];
   let meilleur: ModLine | undefined;
   let flanc: ModLine | undefined;
+  const sansEffet = etatsSansEffetSurLAttaque(cible, cat); // DPG 21 l.195
   for (const m of passiveMods(cible, cat)) {
     if (m.op.op !== 'incomingAttackMod' || m.src?.category === 'traits' || !retenu(m.op)) continue;
+    if (m.op.amount > 0 && m.kind === 'etat' && m.src && sansEffet.has(m.src.id)) continue;
     if (m.op.vs === 'source' && (!opts.attaquant || m.sourceId !== opts.attaquant.id)) continue;
     const l = { ...passivePartLine(m, m.op.amount, cat), famille: 'circonstance' as const };
     if (m.kind !== 'etat') effets.push(ligne(m.op, l.label, l.ref, m.op.amount));
@@ -778,7 +784,17 @@ export function incomingAttackLines(
     }
     for (const op of parUnite.values()) if (op.amount || op.unite === 'avantage') traits.push(ligne(op, trait!.label, { category: 'traits', id: t.id }, op.amount));
   }
-  return [...[meilleur, flanc].filter((l): l is ModLine => !!l?.value), ...etats, ...traits, ...effets];
+  // Une aura ne compte qu'une fois par source, au montant le plus fort. LDB 85 l.262 ; DPG 21 l.117
+  const auras = new Map<string, LigneDeModificateur>();
+  const force = (l: LigneDeModificateur | undefined): number => Math.abs((l && 'value' in l ? l.value : l && 'dr' in l ? l.dr : 0) ?? 0);
+  for (const m of cible.passifsProjetes ?? []) {
+    if (m.op.op !== 'incomingAttackMod' || !retenu(m.op)) continue;
+    const { label, ref } = passivePartLine(m, m.op.amount, cat);
+    const cle = `${m.op.unite ?? ''} ${ref ? `${ref.category}/${ref.id}` : label}`;
+    const l = ligne(m.op, label, ref, m.op.amount);
+    if (!auras.has(cle) || force(l) > force(auras.get(cle))) auras.set(cle, l);
+  }
+  return [...[meilleur, flanc].filter((l): l is ModLine => !!l?.value), ...etats, ...traits, ...effets, ...auras.values()];
 }
 
 /** Les lignes de l'op passive `incomingTestMod` de `cible` que reçoit un Test au `sujet` opposé à elle, sous
@@ -2192,7 +2208,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(ctx.sourceSpell ? { spell: ctx.sourceSpell } : {}),
           ...(ctx.sourceSpellId ? { sourceSpellId: ctx.sourceSpellId } : {}),
           ...(source ? { source } : {}),
-        }, pertes, cat);
+        }, pertes, cat, o.sansCumul);
         appliquer(sansDuree(o), dur);
         absorber(pertes);
         break;
@@ -3372,6 +3388,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'sansDefense':
       case 'conditionWard':
+      case 'assiseFerme':
       case 'severiteSubie':
       case 'psychDevient':
       case 'gainMultiplie':
@@ -3478,12 +3495,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const duration = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         const memeFin = (d: Duration): boolean => d.scale === duration.scale && (d.scale !== 'tours' || (duration.scale === 'tours' && d.par === duration.par));
         const pose = (target.activeEffects ?? []).filter((e) => e.effectId === o.effet && memeFin(e.duration));
-        if (duration.scale === 'permanent' && pose.length) break;
+        if (duration.scale === 'permanent' && pose.length && !o.surPlace) break;
         const remplaces: Applique = [];
         removeActiveEffects(target, (e) => pose.includes(e), remplaces, cat);
         applyActiveEffect(target, {
           label: libelleDeValeur(effetDurableSchema, o.effet), bonus: 0, duration, effectId: o.effet, ...(o.passive ? { passive: structuredClone(o.passive) } : {}),
-          ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
+          ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}), ...(o.surPlace && target.pos ? { surPlace: { ...target.pos } } : {}),
         }, remplaces, cat);
         absorber(remplaces);
         const { durationRounds: _rounds, durationMinutes: _minutes, durationHours: _heures, jusquALaFinDuProchainTour: _tour, finDeRencontre: _rencontre, ...posee } = o;

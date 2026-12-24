@@ -28,6 +28,7 @@ import type {
 import type { GenreDeDeuxJets } from './combatFeatures/types';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
+import type { ChoixDeDotation } from './trappingChoices';
 import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -327,8 +328,12 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   /** Dégâts d'arme STRUCTURÉS (cf. `WeaponDamageSpec`) — ex. `{plusBF:true,flat:4}` (« +BF+4 »). */
   damage: WeaponDamageSpec;
   qualities: QualityInstance[];
-  /** AA 08 l.69-77 */
+  /** AA 08 l.69-77 ; ADE I 08 l.80 */
   atoutOptionnel?: string;
+  /** Les Atouts de la munition du coup que paie une munition de plus par cible. ADE I 08 l.80 */
+  atoutsPayants?: QualityInstance[];
+  /** Le coup que porte cette arme n'est jamais un Coup Critique (`attackWeaponOf`). DPG 21 l.203 */
+  sansCritique?: true;
   /** `id` du Groupe d'arme/famille de munition (`WeaponGroupData.id`) — réf, ≠ libellé. Pilote la
    *  Spécialisation de combat (`combatValue`), la famille de munition (`ammoFamily`). */
   subType?: string;
@@ -450,6 +455,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   loaded?: boolean;
   /** DR cumulés du Test étendu de Projectiles de CETTE arme vers son Indice `reload` (pas des Actions). */
   reloadProgress?: number;
+  /** Les Actions qui dégagent et rechargent CETTE arme après un Incident de Tir, à la place de sa Recharge. DPG 27 l.16 */
+  degagement?: number;
   /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
   chambered?: number;
 }
@@ -1029,6 +1036,8 @@ export interface ActiveEffect {
    *  que l'État À Terre/Empêtré (engine/conditions `isMovementSkill`). Lu par `testValue`/`defenseValue`
    *  (Esquive). Absent = tous les Tests de la carac visée. */
   testModMovementOnly?: boolean;
+  /** La case où l'effet agit, celle où il fut posé (op `effetDurable.surPlace`) : ailleurs, il ne donne rien. DPG 26 l.31 */
+  surPlace?: { x: number; y: number; z?: number };
   /** RESTREINT `testMod` aux Tests de ce contexte (op `testMod.contexte`), lu par `effectGlobalTestLines` contre le contexte
    *  du Test (`EtatTestCtx.contexte`). LDB 09 l.126 */
   testModContexte?: ContexteDeTest;
@@ -1283,6 +1292,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   loaded?: boolean;
   /** DR cumulés du Test étendu de Projectiles de CETTE arme vers son Indice `reload` (LDB 62 l.335). */
   reloadProgress?: number;
+  /** Les Actions qui dégagent et rechargent CETTE arme après un Incident de Tir, à la place de sa Recharge. DPG 27 l.16 */
+  degagement?: number;
   /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
   chambered?: number;
   /** `id` du trapping de catalogue dont l'objet dérive (`TrappingData.id`) — réf STABLE posée par
@@ -2155,6 +2166,8 @@ export interface Combatant {
    *  Deux slots d'une même carrière ne désignent jamais le même libellé ; les désignations sont
    *  PAR carrière (un changement de carrière rouvre les choix). Cf. engine/careerSlots.ts. */
   careerSlotChoices?: Record<string, Record<string, string>>;
+  /** Les choix de dotation de sa création (`ChoixDeCreation.trappingChoices`), que lit le semis de ses Possessions. #2089 */
+  choixDeDotation?: ChoixDeDotation;
   // Combat tactique (grille)
   /** Case occupée. `z` = étage (cf. `SceneEntity.z` / `path.ts:Pt`) ; ABSENT = sol (z=0). `h` = hauteur
    *  RÉELLE de la surface sous le combattant, en MÈTRES (relief, `scene.heightAt`) — STAMPÉE au spawn et
@@ -2187,6 +2200,8 @@ export interface Combatant {
   /** Action Viser engagée : la rangée `viser` s'applique au prochain tir, contre la seule `cible` quand la règle la
    *  retient (`viseLaCible`), tant que rien ne la gâche (`gacherLaVisee`). LDB 14 l.61 ; CRB 036 l.175 */
   aiming?: boolean | { cible: string };
+  /** Le pointage raté de l'arme `arme` (`uid`) : ce qu'il retire à son prochain tir. DPG 27 l.133 */
+  pointage?: { arme: string; mod: number };
   /** Temps du lieu sous lequel ce combattant agit (EDOC 8 l.82, #341) : posé à l'ouverture du combat
    *  (`meteoDuLieu`, `stampEnvWeatherAtCombatStart`). SEULE source du canal « Tests physiques » (`weatherTestMods`,
    *  lu par attack/defenseModifiers) — jamais recâblée par surface. Transitoire (non persistée hors combat). */
@@ -2302,8 +2317,8 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
  *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid` RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
  *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
-  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'intrigue' | 'oppose' | 'mendicite' | Amateur;
+export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
+  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'intrigue' | 'oppose' | 'mendicite' | 'tourbillonADeuxArmes' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

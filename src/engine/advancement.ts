@@ -21,7 +21,7 @@ import {
 } from './careerSlots';
 import { retirerTalent } from './acquisitionTalents';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import {
   ligneDuHeros,
   niveauVise,
@@ -401,6 +401,10 @@ export function mentorBlocks(inCareer: boolean, policyOn: boolean, hasMentor: bo
 export function carrieresAtteintes(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>): Readonly<Record<string, number>> {
   return hero.careerHistory ?? (hero.career ? { [hero.career]: hero.careerLevel ?? 1 } : {});
 }
+
+/** La Carrière, présente ou passée, qui interdit à `hero` toute armure et tout bouclier, sous sa règle. DPG 20 l.231-237 */
+export const carriereSansProtection = (hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, cat: Catalogue): string | undefined =>
+  Object.keys(carrieresAtteintes(hero)).find((id) => { const r = entreeDe('careers', id, cat)?.sansProtection; return !!r && regleActive(r.id, cat); });
 
 /** Le Niveau `level` de `career` est-il atteint par `hero` pour la première fois ? EDOC 13 l.143 */
 export function niveauNeuf(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, career: string, level: number): boolean {

@@ -219,10 +219,10 @@ export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine
 }
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test vise aussi l'État quand
- *  il élimine un poison, ou résiste à un Trait Psychologique dont l'échec en pose un (`failCondition`). DPG 19 l.103 ;
+ *  il résiste à l'État Brisé, élimine un poison, ou résiste à un Trait Psychologique dont l'échec en pose un (`failCondition`). DPG 19 l.103 ; DPG 26 l.33 ;
  *  LDB 16 l.86 ; LDB 21 l.54 */
 export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte' | 'psych'>, cat: Catalogue): boolean {
-  if (vise === q.contexte) return true;
+  if (vise === q.contexte || (q.contexte === 'etatBrise' && (vise === 'etat' || vise === 'tenirSaPlace'))) return true;
   return vise === 'etat' && (q.contexte === 'poison' || (q.psych !== undefined && entreeDe('psychologies', q.psych, cat)?.failCondition !== undefined));
 }
 

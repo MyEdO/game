@@ -35,10 +35,11 @@ import {
 } from '../../engine/tests';
 import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
 import {
-  applyZeroWounds,
   combatTestPenalty,
-  isOutOfAction,
+  COND,
   type FaitsDeLaPose,
+  applyZeroWounds,
+  isOutOfAction,
   cransPassifs,
 } from '../../engine/conditions';
 import {
@@ -90,6 +91,7 @@ import {
   flowHasTest,
   walkFlow,
   poserEnjeu,
+  spellOps,
   spellEffectOps,
   EMPTY_FLOW,
   branchesDuChoix,
@@ -198,9 +200,11 @@ import { formatMoney } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import {
   accorderLAttaqueGratuite,
+  adversaireAuContact,
   applyFocusInterruption,
   applyBladeTrap,
   interrompreParUnEtat,
+  resolveFreeAttacks,
   activeCombatant,
   poursuivreLesFrappes,
 } from '../combatFlow';
@@ -370,6 +374,16 @@ export function surLeDRDuJeteur(ft: FlowTest): { surLeDR?: LigneDeDR[] } {
   return ft.bonusSL && !ft.opposed ? { surLeDR: [{ label: t('roll.bonusDeDR'), famille: 'jet', dr: ft.bonusSL, ref: ft.stake && regleDeLEnjeu(ft.stake) }] } : {};
 }
 
+/** Le Test `ft` au contexte `etatBrise` quand son échec `echec` rend le testeur Brisé, `tenirSaPlace` quand il le déplace, sinon tel quel ;
+ *  un Test de l'auteur (`ft.jeteur`) frappe sa cible, pas lui.
+ *  DPG 26 l.33 */
+const dansSonContexte = (ft: FlowTest, echec: Flow): FlowTest => {
+  if ((ft.contexte && ft.contexte !== 'etat') || ft.jeteur) return ft;
+  const ops = spellOps(echec, 'target');
+  if (ops.some((op) => op.op === 'condition' && op.id.id === COND.brise)) return { ...ft, contexte: 'etatBrise' };
+  return !ft.contexte && ops.some((op) => op.op === 'push') ? { ...ft, contexte: 'tenirSaPlace' } : ft;
+};
+
 /** Les crans de Difficulté des passifs de `c` (`cransPassifs`) à son Test `ft` jeté sans ligne : leur part à la cible et au
  *  DR. ADE II 04 l.160 */
 export function cransDuJetBrut(c: Combatant, ft: FlowTest, difficulty: Difficulty, cat: Catalogue): { value: number; dr: number } {
@@ -416,9 +430,10 @@ function surLaVoieRetenue(c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHold
  *  `piegeALame`) ; absent pour une récupération. La possession (`actorId`) et la surface de l'étape sont
  *  posées par le mint `monoStep`, qui refuse une cible non calculable (`undefined` : aucun jet fantôme). */
 export function simpleTriggeredTestStep(
-  c: Combatant, ft: FlowTest, cc: ConditionCtx, branches: { onSuccess: Flow; onFail: Flow }, after: Flow, whenHolds: WhenHolds,
+  c: Combatant, declare: FlowTest, cc: ConditionCtx, branches: { onSuccess: Flow; onFail: Flow }, after: Flow, whenHolds: WhenHolds,
   extraMeta: Record<string, unknown> = {}, cat: Catalogue = catalogueDuProcessus(),
 ): BuiltCascadeStep | undefined {
+  const ft = dansSonContexte(declare, branches.onFail);
   const decision = resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat });
   if (!decision.joue) return undefined;
   const { difficulty } = decision;
@@ -512,9 +527,10 @@ export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pi
  * même chose qu'avant.
  */
 export function frozenOpposedBatchStep(
-  defenders: Combatant[], ft: FlowTest, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
+  defenders: Combatant[], declare: FlowTest, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
   attacker: Combatant, aT: TestResult, whenHolds: WhenHolds, cat: Catalogue = catalogueDuProcessus(), milieu?: EnvironnementDeScene,
 ): BuiltCascadeStep | undefined {
+  const ft = dansSonContexte(declare, branches.onFail);
   const opp = ft.opposed;
   if (!opp) throw new Error('frozenOpposedBatchStep : le FlowTest doit déclarer son opposition (`opposed`).');
   // Test tagué `menace` : la rangée batch porte le tag ELLE-MÊME (comme l'étape mono), donc le verbe
@@ -563,10 +579,11 @@ export function frozenOpposedBatchStep(
  * jamais la rangée où se joue son jet.
  */
 export function simpleBatchTestStep(
-  testers: Combatant[], ft: FlowTest, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
+  testers: Combatant[], declare: FlowTest, branches: { onSuccess: Flow; onFail: Flow }, after: Flow,
   id: string, whenHolds: WhenHolds, opsCtx: ContexteDOps = {},
 ): BuiltCascadeStep | undefined {
   const cat = catalogueDu(opsCtx);
+  const ft = dansSonContexte(declare, branches.onFail);
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const participants: BatchParticipant[] = [];
   for (const c of testers) {
@@ -868,8 +885,8 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // celui DÉCLARÉ par la donnée prime, sinon celui DÉRIVÉ de l'entité porteuse (#1262 V2 L6d).
   const { catalogue: cat } = ctx.get();
   const whenHolds = conditionsTenues(ctx.get());
-  const declare = withDerivedStake(avecLeContexteDEtat(node).test, ctx.opsCtx?.source, cat);
   const cible = ctx.target!;
+  const declare = dansSonContexte(withDerivedStake(avecLeContexteDEtat(node).test, ctx.opsCtx?.source, cat), node.echec);
   const c = jeteurDuTest(declare, cible, ctx.caster);
   // Gates de l'op `test` reportées sur le nœud (sémantique IDENTIQUE) — évaluées AVANT de poser l'étape /
   // jeter : la cible est connue (combat). Gate non passée ⇒ no-op (ni étape ni branche, comme l'op
@@ -1020,6 +1037,8 @@ const entameUneEmpoignadeTenue = ({ caster, target }: ExecCtx, oui: Flow): boole
  *    CHOIX `choixDeclenche` dans la cascade (`options` oui/non, `defaultChoice:'non'`, la possession posée
  *    par le mint `choiceStep`) ; les Flows `oui`/`non`, le `cost`, l'`after`, le contexte d'ops PORTÉ
  *    (`porterOpsCtx`) et le contexte `freeAttack` voyagent dans le `meta` (sérialisable).
+ *  - attaque gratuite née du gain d'un État (`freeAttack.auGain`) → la même étape pour tout décideur, tranchée d'office quand
+ *    aucun siège ne le tient : elle attend la fin du coup en cours. DPG 21 l.97
  *  - sinon (ennemi / cadence auto) → décision AUTO inline : oui si le choix se prend d'office (`seChoisitDOffice`), le coût et le prix payables, le prix débité
  *    avant la branche (`payerLePrix`) (l'IA saisit la
  *    réaction quand elle le peut ; un sort prend son plus haut palier, #3045), sinon non. La branche choisie
@@ -1037,7 +1056,8 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     runCombatFlow({ ...ctx }, { kind: 'sequence', etapes: [node.non ?? EMPTY_FLOW, after] });
     return;
   }
-  if (decider && surfaceOf(ctx.get, decider.id)) {
+  const surface = !!decider && surfaceOf(ctx.get, decider.id);
+  if (decider && (surface || (ctx.freeAttack && 'auGain' in ctx.freeAttack && ctx.freeAttack.auGain))) {
     // Décideur surfacé : étape de CHOIX influençable (rendue par le chemin CHOIX générique de CascadeModal),
     // routée au siège qui tient le décideur — l'hôte ne tranche ni ne dépense l'Avantage d'autrui.
     // Le coût est joint au « Oui » ; l'option est tranchée par `jetRegler('cascade', 'choix')`.
@@ -1053,7 +1073,7 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
       id: `choixDeclenche-${decider.id}-${index}`,
       kind: 'choixDeclenche', actorId: decider.id, icon: node.icon ?? 'interface/reflexion', label: dataLabel(node.invite),
       options: [{ ...oui, ...(refus ? { refus } : {}) }, non],
-      defaultChoice: 'non',
+      defaultChoice: surface || refus || !seChoisitDOffice(chiffre) ? 'non' : 'oui',
       ...(node.alternative ? optionsDuChoixDu(node, decider, cat) : {}),
       meta: {
         choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, after, differeLaSuite: true,
@@ -1276,6 +1296,7 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
     const battle = inBattleId(s.battle, c.id) ? s.battle : null;
     emitCombatEvent('onGainCondition', { get, set, battle, self: c, etat: name, sink: (entree) => lines.push(entree), triggerCtx: { conditionName: name, elanEnJeu: faits.elanEnJeu } });
     enfilerAuJournal(get, set, lines, c.id);
+    if (battle) resolveFreeAttacks(get, set, c, 'onGainCondition', adversaireAuContact(get, c), { conditionName: name });
     if (battle) interrompreParUnEtat(get, set, c, name);
     subirEnSelle(get, set, c, name, faits.source);
   } finally {

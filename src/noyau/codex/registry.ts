@@ -569,6 +569,9 @@ const trappingRefRows = (items: TrappingRef[] | null | undefined, cat: Catalogue
   ...(items ?? []).filter((r) => !estMention(r)).map((ref) => trappingRefRow(ref, cat)),
   ...mentionsParNature((items ?? []).filter(estMention)).flatMap(({ titre, mentions }) => [{ t: 'sub', label: titre } as CodexRow, ...mentions.map((ref) => trappingRefRow(ref, cat))]),
 ];
+/** Les possessions requises d'un Niveau, un « 1 parmi » par choix. DPG 20 l.25 */
+const possessionsRequisesDe = ({ possessionsRequises = [] }: Pick<NiveauDeCarriere, 'possessionsRequises'>): TrappingRef[] =>
+  possessionsRequises.map(([id, ...autres]): TrappingRef => (autres.length ? { pick: 1, of: [id, ...autres].map((x) => ({ id: x })) } : { id }));
 /** Section de pastilles de Possessions (skip si vide) — équivalent `chips` pour les `TrappingRef[]` STRUCTURÉES. */
 const trappingChips = (title: string, items: TrappingRef[] | null | undefined, cat: Catalogue): CodexSection | null =>
   items && items.length ? { title, layout: 'chips', rows: trappingRefRows(items, cat) } : null;
@@ -1770,6 +1773,7 @@ const CODEX_SPECS = {
           ...(lv.talents.length ? [{ t: 'sub', label: tr('codex.fiche.talents') } as CodexRow, ...lv.talents.map((a) => advancementRow('talents', a, cat))] : []),
           ...(lv.traits?.length ? [{ t: 'sub', label: tr('codex.fiche.traits') } as CodexRow, ...lv.traits.map((id) => idRefRow('traits', id, undefined, undefined, cat))] : []),
           ...(lv.trappings.length ? [{ t: 'sub', label: tr('codex.fiche.possessions') } as CodexRow, ...trappingRefRows(lv.trappings, cat)] : []),
+          ...(lv.possessionsRequises ? [{ t: 'sub', label: tr('codex.fiche.possessionsRequises') } as CodexRow, ...trappingRefRows(possessionsRequisesDe(lv), cat)] : []),
         ],
       }));
       return depuisEnveloppe(c, {
@@ -1959,7 +1963,7 @@ const CODEX_SPECS = {
         ? fact(tr('codex.fiche.portee'), rangeSpecLabel(t.range) ?? ammoRangeModLabel(t.ammoRangeMod))
         : fact(tr('codex.fiche.allonge'), t.reach);
       const auChoix = t.qualitesAuChoix ?? [];
-      const fixes = resolveQualities({ qualities: t.qualities.filter((q) => !auChoix.includes(q.id)), subType: t.subType?.id }, cat);
+      const fixes = resolveQualities({ qualities: t.qualities.filter((q) => !auChoix.includes(q.id)), removedQualities: t.removedQualities, subType: t.subType?.id }, cat);
       return depuisEnveloppe(t, {
         sub: join(libelleDeValeur(trappingCategorieSchema, t.categorie), weaponGroupLabel(groupeDeLArme(t, cat), cat) || undefined),
         meta: facts(fact(tr('codex.fiche.prix'), priceLabel(t.price)), fact(tr('codex.fiche.enc2'), t.enc), fact(tr('codex.fiche.disponibilite'), t.availability && libelleDeValeur(availabilitySchema, t.availability)), fact(tr('codex.fiche.emplacement'), t.loc), fact(tr('codex.fiche.degats'), damageFact(t, cat)), fact('PA', t.pa), reachFact),
@@ -2551,6 +2555,7 @@ const CODEX_SPECS = {
           chips(tr('codex.fiche.talents'), lv.talents.map((a) => advancementRow('talents', a, cat))),
           chips(tr('codex.fiche.traits'), (lv.traits ?? []).map((id) => idRefRow('traits', id, undefined, undefined, cat))),
           trappingChips(tr('codex.fiche.possessions'), lv.trappings, cat),
+          trappingChips(tr('codex.fiche.possessionsRequises'), possessionsRequisesDe(lv), cat),
         ),
       }, cat);
     }),
@@ -2565,12 +2570,15 @@ const CODEX_SPECS = {
   },
   calendarMonths: {
     ordre: 'livre', label: 'codex.fiche.calendrierMois', group: 'tables', cluster: 'codex.fiche.calendrier',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('calendarMonths', cat).map((m) => depuisEnveloppe(m, { sub: tr('codex.fiche.jours', { days: m.days }) }, cat)),
+    build: (_bibliotheque, cat) => collectionDuCatalogue('calendarMonths', cat).map((m) => depuisEnveloppe(m, {
+      sub: tr('codex.fiche.jours', { days: m.days }), meta: facts(fact(tr('codex.fiche.nomNain'), m.labelNain)),
+    }, cat)),
   },
   calendarIntercalary: {
     ordre: 'livre', label: 'codex.fiche.calendrierJoursIntercalaires', group: 'tables', cluster: 'codex.fiche.calendrier',
     build: (_bibliotheque, cat) => collectionDuCatalogue('calendarIntercalary', cat).map((i) => depuisEnveloppe(i, {
       sub: i.afterMonth < 0 ? tr('codex.fiche.avantLe1Mois') : tr('codex.fiche.apres', { v: libelleOuAbsence(collectionDuCatalogue('calendarMonths', cat)[i.afterMonth], 'mois', String(i.afterMonth)) }),
+      meta: facts(fact(tr('codex.fiche.nomNain'), i.labelNain)),
     }, cat)),
   },
   calendarWeekdays: {
@@ -2917,6 +2925,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.prix'), priceLabel(v.purchase?.price)), fact(tr('codex.fiche.disponibilite'), v.purchase?.availability ? libelleDeValeur(availabilitySchema, v.purchase.availability) : null),
         fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
         fact(tr('codex.fiche.endurance'), v.hull?.char.endurance), fact(tr('codex.fiche.blessures'), v.hull?.char.B),
+        fact(tr('codex.fiche.effetDuCoupCritique'), v.hull?.critique && refLabelAuCatalogue('etats', v.hull.critique, undefined, cat)),
       ),
     }, cat)),
   },

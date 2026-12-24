@@ -555,6 +555,107 @@
     ]
   },
   {
+    "id": "tir-en-vol",
+    "type": "regles",
+    "label": "Tirer en vol",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vol-indice",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "6441fe8705951df2"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 343,
+      "note": "LDB 85 l.439"
+    },
+    "maison": "Le jeu ne suit pas l’altitude : est en vol, à son tir, la créature ailée qui a volé ou garde son Mouvement pour voler à ce Tour ; immobile, elle est posée.",
+    "rangees": [
+      {
+        "id": "tir-en-vol",
+        "label": "Tir en vol",
+        "valeur": -20,
+        "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fly-rating",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "433c12fc8e1758c9"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.110"
+        },
+        "rangees": [
+          {
+            "id": "tir-en-vol",
+            "label": "Tir en vol",
+            "dr": -2,
+            "famille": "circonstance"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tir-indirect",
+    "type": "regles",
+    "label": "Tir indirect",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "misfires",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3c6c37cca95dfad7"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 99,
+      "note": "DPG 27 l.38"
+    },
+    "maison": "Le livre l’écrit pour les pièces naines (DPG 27 l.38) : la règle vaut pour toute arme à tir indirect, qu’Aux Armes fait tirer par-dessus les murs sans chiffrer le tir (AA 10 l.169, l.171). Un observateur est un allié en état d’agir qui voit la cible, hors des servants ; il n’y dépense pas d’Action. Le terrain ne donne pas de Couvert à la cible hors de vue.",
+    "rangees": [
+      {
+        "id": "cible-hors-de-vue",
+        "label": "Cible hors de vue",
+        "valeur": -30,
+        "famille": "circonstance",
+        "canal": "distance"
+      }
+    ]
+  },
+  {
     "id": "empoignade",
     "type": "regles",
     "label": "Empoignade",

@@ -1139,9 +1139,10 @@ export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: str
 export const objetsIntrouvables = (cat: Catalogue): { id: string; label: string; priceBrass: number }[] =>
   trappingsEnVente(cat).flatMap((t) => (orderBlockOf(t) === null ? [{ id: t.id, label: t.label, priceBrass: listedBrass(t.price) }] : []));
 
-/** Revenus d'une semaine de travail par Statut, `pct` pour cent du tirage, arrondis à l'inférieur. LDB 08 l.105-120 ;
- *  CRB 048 l.145-153 */
-export function statusIncome(tier: StatusTier, standing: number, lancer: LancerUnDe, pct = 100): Money {
-  const { de, unite } = gainDeStatut(tier, standing);
-  return fromBrass(Math.floor((toBrass(enPieces(unite, de.n ? lancer(de) : totalDuDe(de, 0))) * pct) / 100));
-}
+/** La part `pct` pour cent de `de` pièces de `unite` que tire `lancer`, arrondie à l'inférieur ; un compte certain ne se tire
+ *  pas. LDB 08 l.105-120 ; CRB 048 l.145-153 */
+export const partDuGain = ({ de, unite }: ReturnType<typeof gainDeStatut>, lancer: LancerUnDe, pct = 100): Money =>
+  fromBrass(Math.floor((toBrass(enPieces(unite, de.n ? lancer(de) : totalDuDe(de, 0))) * pct) / 100));
+
+/** Revenus d'une semaine de travail par Statut, `pct` pour cent du tirage (`partDuGain`). LDB 08 l.105-120 ; CRB 048 l.145-153 */
+export const statusIncome = (tier: StatusTier, standing: number, lancer: LancerUnDe, pct?: number): Money => partDuGain(gainDeStatut(tier, standing), lancer, pct);

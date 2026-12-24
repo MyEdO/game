@@ -3216,7 +3216,23 @@
     ],
     "profilStandard": {
       "id": "nain"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "refCareer": "nain-imperial"
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 50,
+        "note": "DPG 19 l.87-93",
+        "quote": "Dwarfs (Imperial)"
+      }
+    ]
   },
   {
     "id": "nains-altdorf",
@@ -3331,7 +3347,23 @@
     ],
     "profilStandard": {
       "id": "nain"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "refCareer": "nain-imperial"
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 50,
+        "note": "DPG 19 l.87-93",
+        "quote": "Dwarfs (Imperial)"
+      }
+    ]
   },
   {
     "id": "nains-norse",
@@ -3460,7 +3492,23 @@
     ],
     "profilStandard": {
       "id": "nain"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "refCareer": "nain-norse"
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 50,
+        "note": "DPG 19 l.79-85",
+        "quote": "Dwarfs (Norse)"
+      }
+    ]
   },
   {
     "id": "nains-karaz-a-karak",
@@ -3468,7 +3516,7 @@
     "label": "Nains (Karaz-a-Karak)",
     "variant": "Karaz-a-Karak",
     "refChar": "nain",
-    "refCareer": "nain",
+    "refCareer": "nain-karaz-a-karak",
     "movement": 3,
     "fate": {
       "fate": 0,
@@ -3584,6 +3632,1032 @@
       "book": "guide-des-nains",
       "page": 48,
       "note": "DPG 19 l.7-13"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    }
+  },
+  {
+    "id": "nains-barak-varr",
+    "type": "species",
+    "label": "Nains (Barak Varr)",
+    "variant": "Barak Varr",
+    "refChar": "nain",
+    "refCareer": "nain-barak-varr",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "voile",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "negociateur"
+          },
+          {
+            "id": "obstine"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "determine"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-barak-varr",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "51990cb65eda54c1"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 48,
+      "note": "DPG 19 l.15-21"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    }
+  },
+  {
+    "id": "nains-karak-azul",
+    "type": "species",
+    "label": "Nains (Karak Azul)",
+    "variant": "Karak Azul",
+    "refChar": "nain",
+    "refCareer": "nain-karak-azul",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "savoir",
+        "spec": "metallurgie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "haine",
+            "spec": "peau-verte"
+          },
+          {
+            "id": "determine"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "impitoyable"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-karak-azul",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "beb6c16d9a71a1e0"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 48,
+      "note": "DPG 19 l.23-29"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    }
+  },
+  {
+    "id": "nains-karak-aux-huit-pics",
+    "type": "species",
+    "label": "Nains (Karak aux Huit Pics)",
+    "variant": "Karak aux Huit Pics",
+    "refChar": "nain",
+    "refCareer": "nain-karak-aux-huit-pics",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "savoir",
+        "spec": "geologie"
+      },
+      {
+        "id": "savoir",
+        "spec": "guerre"
+      },
+      {
+        "id": "piegeage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "determine"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "obstine"
+          },
+          {
+            "id": "perseverant"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-karak-eight-peaks",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "158a297ba352672c"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 49,
+      "note": "DPG 19 l.31-37"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    }
+  },
+  {
+    "id": "nains-karak-kadrin",
+    "type": "species",
+    "label": "Nains (Karak Kadrin)",
+    "variant": "Karak Kadrin",
+    "refChar": "nain",
+    "refCareer": "nain-karak-kadrin",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "savoir",
+        "spec": "metallurgie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "machoires-d-acier"
+          },
+          {
+            "id": "lire-ecrire"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "determine"
+          },
+          {
+            "id": "obstine"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-karak-kadrin",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7452e86d947fa90a"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 49,
+      "note": "DPG 19 l.39-45"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    }
+  },
+  {
+    "id": "nains-zhufbar",
+    "type": "species",
+    "label": "Nains (Zhufbar)",
+    "variant": "Zhufbar",
+    "refChar": "nain",
+    "refCareer": "nain-zhufbar",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "savoir",
+        "spec": "ingenierie"
+      },
+      {
+        "id": "savoir",
+        "spec": "geologie"
+      },
+      {
+        "id": "savoir",
+        "spec": "metallurgie"
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "impitoyable"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "obstine"
+          },
+          {
+            "id": "bricoleur"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-zhufbar",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fd155eb236f2bb1b"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 49,
+      "note": "DPG 19 l.47-53"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    }
+  },
+  {
+    "id": "nains-karak-hirn",
+    "type": "species",
+    "label": "Nains (Karak Hirn et Montagnes Noires)",
+    "variant": "Karak Hirn et Montagnes Noires",
+    "refChar": "nain",
+    "refCareer": "nain-karak-hirn",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "musicien",
+        "spec": "cor"
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "impitoyable"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "grimpeur"
+          },
+          {
+            "id": "obstine"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-karak-hirn-black-mountains",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "205db96959b31a3e"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 49,
+      "note": "DPG 19 l.55-61"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    }
+  },
+  {
+    "id": "nains-karak-izor",
+    "type": "species",
+    "label": "Nains (Karak Izor et les Voûtes)",
+    "variant": "Karak Izor et les Voûtes",
+    "refChar": "nain",
+    "refCareer": "nain-karak-izor",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "savoir",
+        "spec": "geologie"
+      },
+      {
+        "id": "survie-en-exterieur"
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "combattant-en-espace-clos"
+          },
+          {
+            "id": "determine"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "impitoyable"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-karak-izor-the-vaults",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "874d6d42ecbd7175"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 49,
+      "note": "DPG 19 l.63-69"
+    },
+    "grantGroups": [
+      "nain"
+    ],
+    "profilStandard": {
+      "id": "nain"
+    }
+  },
+  {
+    "id": "nains-karak-norn",
+    "type": "species",
+    "label": "Nains (Karak Norn et Montagnes Grises)",
+    "variant": "Karak Norn et Montagnes Grises",
+    "refChar": "nain",
+    "refCareer": "nain-karak-norn",
+    "movement": 3,
+    "fate": {
+      "fate": 0,
+      "resilience": 2,
+      "extra": 2
+    },
+    "baseChar": {
+      "capacite-de-combat": 30,
+      "capacite-de-tir": 20,
+      "force": 20,
+      "endurance": 30,
+      "initiative": 20,
+      "agilite": 10,
+      "dexterite": 30,
+      "intelligence": 20,
+      "force-mentale": 40,
+      "sociabilite": 10
+    },
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "langue",
+        "spec": "khazalid"
+      },
+      {
+        "id": "savoir",
+        "spec": "nains"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "divertissement",
+        "spec": "narration"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arbalete"
+      }
+    ],
+    "talents": [
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "lire-ecrire"
+          },
+          {
+            "id": "impitoyable"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "determine"
+          },
+          {
+            "id": "brouet"
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarfs-karak-norn-grey-mountains",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f2f5d221d3cc5fe6"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 49,
+      "note": "DPG 19 l.71-77"
     },
     "grantGroups": [
       "nain"

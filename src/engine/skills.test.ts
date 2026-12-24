@@ -11,6 +11,7 @@ import {
 } from './skills';
 import { candidatsDuGroupe } from './testDeGroupe';
 import { Combatant, SkillInstance } from './types';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -203,6 +204,13 @@ describe('Spécialisation de Voile du navire (LDB 09 l.30, l.571 ; MDG 13 l.18)'
     expect(possesses(caravelle, { id: 'voile', spec: 'chaland' }, cat)).toBe(true);
     expect(possesses(sansVoile, { id: 'voile', spec: 'chaland' }, cat)).toBe(false);
     expect(possesses(sansAugmentation, { id: 'voile', spec: 'chaland' }, cat)).toBe(false);
+  });
+
+  it('la Spécialisation à part ne s’essaie qu’augmentée, et n’ouvre pas ses sœurs (DPG 21 l.33)', () => {
+    const livre = catalogueDuProcessus();
+    const pilote = marin([{ id: 'voile', spec: 'aeronef', advances: 10 }]);
+    const tente = (c: Combatant, spec: string) => possesses(c, { id: 'voile', spec }, livre);
+    expect([tente(pilote, 'aeronef'), tente(pilote, 'caravelle'), tente(caravelle, 'aeronef'), tente(caravelle, 'chaland')]).toEqual([true, false, false, true]);
   });
 
   it('le barreur se choisit sur la Spécialisation du navire, sans Soutien de la sœur (LDB 12 l.195)', () => {

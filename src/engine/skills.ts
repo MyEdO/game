@@ -335,7 +335,8 @@ function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean 
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const inst = c.skills?.find((s) => refCouvre(ref, s));
-  const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0);
+  const aPart = (spec: string | undefined) => !!sd.specs?.find((x) => x.id === spec)?.aPart;
+  const soeurAugmentee = sd.specsSoeursDeBase === true && !aPart(ref.spec) && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0 && !aPart(s.spec));
   return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || (inst?.advances ?? 0) > 0 || soeurAugmentee || competencesDeBase(c, ref, cat).length > 0;
 }
 

@@ -145,6 +145,16 @@
                         "op": "condition",
                         "id": {
                           "id": "brise"
+                        },
+                        "value": {
+                          "sum": [
+                            1,
+                            {
+                              "niveauDuTalent": {
+                                "id": "crache-dragon"
+                              }
+                            }
+                          ]
                         }
                       }
                     ]
@@ -205,6 +215,16 @@
                     "op": "condition",
                     "id": {
                       "id": "brise"
+                    },
+                    "value": {
+                      "sum": [
+                        1,
+                        {
+                          "niveauDuTalent": {
+                            "id": "crache-dragon"
+                          }
+                        }
+                      ]
                     }
                   }
                 ]
@@ -309,6 +329,16 @@
                     "op": "condition",
                     "id": {
                       "id": "sonne"
+                    },
+                    "value": {
+                      "sum": [
+                        1,
+                        {
+                          "niveauDuTalent": {
+                            "id": "cogneur"
+                          }
+                        }
+                      ]
                     }
                   }
                 ]
@@ -384,6 +414,16 @@
                       "op": "condition",
                       "id": {
                         "id": "sonne"
+                      },
+                      "value": {
+                        "sum": [
+                          1,
+                          {
+                            "niveauDuTalent": {
+                              "id": "cogneur"
+                            }
+                          }
+                        ]
                       }
                     }
                   ]
@@ -613,18 +653,55 @@
               }
             },
             "sinon": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
                   {
-                    "op": "condition",
-                    "id": {
-                      "id": "munition-logee"
+                    "kind": "has",
+                    "who": "caster",
+                    "what": "talent",
+                    "ref": {
+                      "id": "harponneur"
+                    }
+                  },
+                  {
+                    "kind": "armeDuGroupe",
+                    "groupe": {
+                      "id": "arbalete"
                     }
                   }
                 ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "carreau-de-harponneur"
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "munition-logee"
+                      }
+                    }
+                  ]
+                }
               }
             }
           }
@@ -5185,9 +5262,196 @@
       "note": "DPG 27 l.58"
     },
     "capabilities": {
-      "incidentSurDoublePair": true
+      "incidentDeTir": "doublePair"
     },
     "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.58) : le nom est maison."
+  },
+  {
+    "id": "incident-en-surcharge",
+    "type": "qualities",
+    "label": "Incident en surcharge",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "misfires",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "3cd851e183b1dcee"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 99,
+      "note": "DPG 27 l.42"
+    },
+    "capabilities": {
+      "incidentDeTir": "auLoin"
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.42) : le nom est maison."
+  },
+  {
+    "id": "visee-mecanique",
+    "type": "qualities",
+    "label": "Visée mécanique",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thunder-cannon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "43e1649f49f68e20"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 104,
+      "note": "DPG 27 l.133"
+    },
+    "capabilities": {
+      "pointage": {
+        "competence": {
+          "id": "metier",
+          "spec": "ingenierie"
+        },
+        "difficulty": "intermediaire",
+        "parDR": -10
+      }
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.133) : le nom est maison. Le tireur joue lui-même le Test des mécanismes, avant chaque tir."
+  },
+  {
+    "id": "tir-observe",
+    "type": "qualities",
+    "label": "Tir observé",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mortar",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6665fd8dbf4207ea"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 100,
+      "note": "DPG 27 l.54"
+    },
+    "capabilities": {
+      "sansObservateur": -20
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 27 l.54) : le nom est maison. La cible hors de vue, la pénalité du tir indirect (DPG 27 l.38) prend sa place et l’observateur y apporte son Soutien : les deux ne se cumulent pas."
+  },
+  {
+    "id": "incident-sur-double-zero",
+    "type": "qualities",
+    "label": "Incident sur double zéro",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dwarf-ammunition",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d2aac4534cde415a"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 94,
+      "note": "DPG 25 l.64"
+    },
+    "capabilities": {
+      "incidentDeTir": "doubleZero"
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (DPG 25 l.64) : le nom est maison."
+  },
+  {
+    "id": "explosion-de-salve",
+    "type": "qualities",
+    "label": "Explosion de Salve",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "salvo-rating",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "3095f1dec2208c89"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 92,
+      "note": "DPG 24 l.19"
+    },
+    "capabilities": {
+      "explosionDeSalve": true
+    },
+    "maison": "Le livre décrit l’effet sans le nommer, pour les seules armes naines à Salve (DPG 24 l.19) : le nom est maison. Il se joue sous la règle « Incidents de Tir du Dwarf Player’s Guide », où il prend la place de la table des Incidents par Salve d’Aux Armes (AA 10 l.264)."
+  },
+  {
+    "id": "explose-a-chaque-tir",
+    "type": "qualities",
+    "label": "Explose à chaque tir",
+    "polarite": "defaut",
+    "subType": "arme",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cartouche-drac-de-feu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7d9a5a3b57e6785c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.99"
+    },
+    "capabilities": {
+      "incidentDeTir": "chaqueTir"
+    },
+    "maison": "Le livre décrit l’effet sans le nommer (ADE I 08 l.99) : le nom est maison."
   },
   {
     "id": "sans-penalite-de-portee",

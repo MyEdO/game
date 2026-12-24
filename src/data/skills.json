@@ -3267,6 +3267,66 @@
           "note": "Lustria 39 l.21"
         },
         "pool": false
+      },
+      {
+        "id": "aeronef",
+        "label": "Aéronef",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 108,
+          "note": "DPG 29 l.21"
+        },
+        "aPart": true
+      },
+      {
+        "id": "barge-a-vapeur",
+        "label": "Barge à vapeur",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 112,
+          "note": "DPG 30 l.37"
+        },
+        "pool": false
+      },
+      {
+        "id": "canonniere",
+        "label": "Canonnière",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 112,
+          "note": "DPG 30 l.37"
+        },
+        "pool": false
+      },
+      {
+        "id": "monitor",
+        "label": "Monitor",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 112,
+          "note": "DPG 30 l.37"
+        },
+        "pool": false
+      },
+      {
+        "id": "cuirasse",
+        "label": "Cuirassé",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 112,
+          "note": "DPG 30 l.37"
+        },
+        "pool": false
+      },
+      {
+        "id": "dreadnought",
+        "label": "Dreadnought",
+        "source": {
+          "book": "guide-des-nains",
+          "page": 112,
+          "note": "DPG 30 l.37"
+        },
+        "pool": false
       }
     ],
     "specsSoeursDeBase": true,
