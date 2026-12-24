@@ -875,7 +875,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'desapprendreLeTrait': return t('codex.op.desapprendreLeTrait', { trait: traitLisible(o.trait, undefined, cat) });
     case 'grantPsychTrait': return `${t('codex.op.octroiDeTraitPsychologique', { nom: libelleDuTraitOctroye(o, cat), duree: pendant(o, cat) })}${o.resistanceSiAmis ? t('codex.op.octroiDeTraitPsychologique.amis') : ''}`;
     case 'removePsychTrait': return t('codex.op.perd', { quoi: o.psychType ? t('codex.op.psychologie', { nom: refLabel('psychologies', { id: o.psychType.id }, undefined, cat) }) : t('codex.op.psychologieAuChoix') });
-    case 'grantTalent': return (o.enPlus ? t('codex.op.octroiDeTalent.enPlus', { n: o.enPlus, nom: refLabel('talents', o.talent, undefined, cat) }) : t('codex.op.octroiDeTalent', { nom: refLabel('talents', o.talent, undefined, cat), duree: o.jusquALaFinDuTourDuPorteur ? ` ${t('op.periode.tourPorteur')}` : '' })) + pendant(o, cat) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
+    case 'grantTalent': return (o.enPlus ? t('codex.op.octroiDeTalent.enPlus', { n: o.enPlus, nom: refLabel('talents', o.talent, undefined, cat) }) : t('codex.op.octroiDeTalent', { nom: refLabel('talents', o.talent, undefined, cat), duree: o.jusquALaFinDuTourDuPorteur ? ` ${t('op.periode.tourPorteur')}` : pendant(o, cat) })) + pendant(o, cat) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'deitySkillMod': return t(o.pick === 'all' ? 'codex.op.competenceDeDivinite.toutes' : 'codex.op.competenceDeDivinite.une', { mod: o.unite === 'dr' ? montantAffiche({ dr: o.mod }) : avecSigne(o.mod), duree: pendant(o, cat) });
     case 'suppressTalents': return 'talentDuSort' in o ? t('codex.op.suppressionDeTalents.duSort', { duree: pendant(o, cat) }) : t('codex.op.suppressionDeTalents', { noms: o.talents.map((x) => refLabel('talents', x, undefined, cat)).join(', '), duree: pendant(o, cat) });
     case 'regainDeFortune': return t(`codex.op.regainDeFortune.${o.jusqua}`, { n: o.plafond });
@@ -1149,7 +1149,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'penalitesDeStatutIgnorees': return t('codex.op.penalitesDeStatutIgnorees') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'competenceDeBase': return t('codex.op.competenceDeBase', { competence: refLabel('skills', o.skill, undefined, cat) }) + (o.augmentations ? t('codex.op.competenceDeBase.bonus', { n: o.augmentations }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'sortOuvert': return t('codex.op.sortOuvert', { sort: o.spell ? refLabel('spells', o.spell, undefined, cat) : t('codex.op.sortOuvert.benediction') })
-      + (o.mod ? t('codex.op.sortOuvert.connu', { mod: avecSigne(o.mod) }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
+      + (o.mod ? t('codex.op.sortOuvert.connu', { mod: avecSigne(o.mod) }) : '') + (o.canal ? t('codex.op.sortOuvert.canal', { vent: refLabel('domains', o.canal, undefined, cat) }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'piecesMaintenues': return t('codex.op.piecesMaintenues', { n: o.enc });
     case 'sansVoix': return t('codex.op.sansVoix') + (o.finDeRencontre ? t('codex.op.effetDurable.finDeRencontre') : '');
     case 'etatRetenu': return t('codex.op.etatRetenu', { etat: refLabel('etats', o.etat, undefined, cat) });

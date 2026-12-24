@@ -15,7 +15,7 @@ import { document } from '../grammaire/document';
 import { effetDeclencheHorsSourcesSchema, executeesDe, flowTestSchema } from '../grammaire/mecanique';
 import { composantDuDomaineSchema } from '../grammaire/incantation';
 import { idDe, ref, refOuSpec, refs } from '../grammaire/ref';
-import { surmenageSchema, ventsAffaiblisSchema } from '../grammaire/sort';
+import { contrecoupSchema, surmenageSchema, ventsAffaiblisSchema } from '../grammaire/sort';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
 /** Clé de rôle d'une table déclarée par un Domaine (`tables`), visée par `domainTable` d'une rangée de miscast. VDM 02 l.238. */
@@ -64,7 +64,7 @@ export const domainCircumstanceSchema = enumNomme({
 
 /** Champs qu'une variante de `domains.json` republie (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.9, l.143, l.219, l.295 ; CRB 072 l.9-11, l.81 */
-export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers', 'composant'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers', 'composant', 'contrecoup'] as const;
 
 const doc = document(
   'domains',
@@ -136,10 +136,10 @@ const doc = document(
       if (b.mod !== undefined && !b.environments.length) ctx.addIssue({ code: 'custom', path: ['environments'], message: 'Un modificateur de lieu nomme au moins un environnement.' });
       if (b.donne !== undefined && b.tests?.join() !== 'focalisation') ctx.addIssue({ code: 'custom', path: ['tests'], message: 'L’Avantage d’un lieu vaut au seul Test de Focalisation (CRB 070 l.71).' });
     }).optional(),
-    /** CRB 072 l.9-11, l.81 */
+    /** LDB 49 l.5 ; CRB 072 l.9-11, l.81 */
     composant: composantDuDomaineSchema.optional(),
-    /** LDB 49. */
-    sorcery: z.boolean().optional(),
+    /** EDOC 13 l.228-232 ; LDB 49 l.5 ; TOS 27 l.11-13 */
+    contrecoup: contrecoupSchema.optional(),
     /** MDG 02 l.178-186. */
     seaModifier: nommerChamps(z.strictObject({
 
@@ -208,7 +208,7 @@ const doc = document(
     arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.509)' },
     onlyGroups: { label: 'Groupes autorisés' },
     dark: { label: 'Domaine sombre', hint: 'Nécromancie/Démonologie' },
-    famille: { label: 'Famille d’incantation', hint: 'Famille dont les Sorts, sans Domaine propre, relèvent de ce Domaine pour les bâtons et les parchemins' },
+    famille: { label: 'Famille d’incantation', hint: 'Famille dont les Sorts, sans Domaine propre, relèvent de ce Domaine pour les bâtons, les parchemins et la Focalisation' },
     extraSpells: { label: 'Sorts supplémentaires', hint: 'Sorts sans Domaine propre que le Talent Magie des Arcanes de ce Domaine ouvre', inverseCodex: { detail: 'Sort supplémentaire' } },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur d’un Talent ou d’un Trait qui nomme ce Domaine' },
     familiers: { label: 'Familiers créables', hint: 'Fiches de familier qu’un lanceur du Domaine peut créer ; absentes : aucune', inverseCodex: true },
@@ -226,7 +226,7 @@ const doc = document(
       hint: 'Ce que gagne l’Incantation ou la Focalisation là où le Vent se rassemble : un environnement de Scène, ou ses Vents prépondérants',
     },
     composant: { label: 'Composant du Domaine', hint: 'Ce que le composant d’un Sort du Domaine a de propre' },
-    sorcery: { label: 'Domaine de Sorcellerie' },
+    contrecoup: { label: 'Contrecoup', hint: 'Ce que canaliser ce Vent, ou lancer dans ce Domaine, fait risquer au lanceur' },
     seaModifier: {
       label: 'Modificateurs en mer',
       hint: 'Vents de Magie en mer (Focalisation, Incantation, Critique/Maladresse)',

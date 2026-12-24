@@ -1176,7 +1176,10 @@ export interface PendingMiscastStep {
   jetImpose?: number;
   /** Le lanceur garde ce tirage, qu'une relance gratuite lui offrait de refaire (`imparfaiteARelancer`). HEPG 40 l.11 */
   tirageGarde?: true;
-  sorceryCorruption?: boolean;
+  /** Points de Corruption que chaque jet coûte au lanceur (`contrecoup.corruptionParTirage`). LDB 49 l.5 */
+  corruptionParTirage?: number;
+  /** Ceux qui subissent le tirage, le même pour tous ; absent : le lanceur seul. EDOC 13 l.232 */
+  sujets?: string[];
   suppressReveal?: boolean;
   /** Le dé effectif à partir duquel l'étape, née d'une relance bornée, se relance sur la même table (`relance.relancerDes`). LDB 46 l.54 */
   relancerDes?: number;

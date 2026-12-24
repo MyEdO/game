@@ -2475,8 +2475,9 @@ const DECLARATIONS_D_OPS = {
   /** Le porteur lance le sort `spell` sans le Talent de sa famille (`sortsDisponibles`, `prayerTalentMissing`), avec `mod`
    *  à ses Tests de lancement quand il le connaît hors de cet effet (`castPenaltyMod`), prié sous la divinité `dieu`
    *  (`diviniteDeLaPriere`) ; sans `spell`, la Bénédiction de l'établissement dont le séjour le pose et sa divinité
-   *  (`jouerLesSejours`). Lustria 86 l.82 ; #6733 */
-  sortOuvert: nommerChamps(z.strictObject({ op: z.literal('sortOuvert'), spell: ref('spell').optional(), mod: z.number().int().optional(), dieu: ref('god').optional(), ...champsDuModExecute }), { op: { label: "opération" }, spell: { label: "sort" }, mod: { label: "modificateur s’il est connu" }, dieu: { label: "divinité" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+   *  (`jouerLesSejours`). `canal` : un Vent de plus par lequel il le focalise, à son choix (`canauxOuverts`).
+   *  Lustria 86 l.82 ; #6733 ; EDOC 13 l.416 */
+  sortOuvert: nommerChamps(z.strictObject({ op: z.literal('sortOuvert'), spell: ref('spell').optional(), mod: z.number().int().optional(), dieu: ref('god').optional(), canal: ref('domain').optional(), ...champsDuModExecute }), { op: { label: "opération" }, spell: { label: "sort" }, mod: { label: "modificateur s’il est connu" }, dieu: { label: "divinité" }, canal: { label: "Vent admis", hint: "Le porteur peut aussi focaliser ce sort par la Focalisation de ce Vent" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Le point de Détermination dépensé à retirer l'État `etat` en retire tous les pions (`retireEtatParDetermination`).
    *  Lustria 86 l.90 */
   retraitParDetermination: nommerChamps(z.strictObject({ op: z.literal('retraitParDetermination'), etat: ref('etat'), ...champsDuModExecute }), { op: { label: "opération" }, etat: { label: "État" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),

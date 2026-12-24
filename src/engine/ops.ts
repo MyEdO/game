@@ -3652,7 +3652,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const spell = garanti(o.spell, 'sortOuvert', 'sort ouvert résolu avant la pose (`jouerLesSejours`)').id;
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
-        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, sortOuvert: { spell, ...(o.mod !== undefined ? { mod: o.mod } : {}), ...(o.dieu ? { dieu: o.dieu.id } : {}) } });
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, sortOuvert: { spell, ...(o.mod !== undefined ? { mod: o.mod } : {}), ...(o.dieu ? { dieu: o.dieu.id } : {}), ...(o.canal ? { canal: o.canal.id } : {}) } });
         appliquer(o, duree);
         break;
       }

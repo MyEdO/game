@@ -14,7 +14,12 @@ import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
-import { composantSchema, perteDeFocalisationSchema, sansMalepierreSchema } from '../grammaire/incantation';
+import {
+  composantSchema,
+  perteDeFocalisationSchema,
+  sansMalepierreSchema,
+  influenceCorruptriceSchema,
+} from '../grammaire/incantation';
 import { desarconnementSchema } from '../grammaire/desarconnement';
 import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema } from '../grammaire/enSelle';
 import { integriteSchema } from '../grammaire/integrite';
@@ -224,7 +229,7 @@ const doc = document(
     /** CRB 070 l.123 */
     grimoireSurincante: z.boolean().optional(),
     /** LDB 46 l.89 ; VDM 02 l.157 ; CRB 070 l.127-129 */
-    influenceCorruptrice: enumNomme({ unitesA8: 'Le dé des unités à 8', testRate: 'Tout Test raté', tableRelevee: 'La table mineure relevée à la majeure' }).optional(),
+    influenceCorruptrice: influenceCorruptriceSchema.optional(),
     /** VDM 02 l.205-215 ; CRB 070 l.81-91 */
     table: ref('tableDeSurincantation').optional(),
     /** CRB 070 l.75 */
@@ -320,7 +325,7 @@ const doc = document(
     drApresContreSort: { label: 'DR après un Contre-sort perdu', hint: 'Le DR que garde le Sort que le Contre-sort n’a pas dissipé' },
     niDuGrimoire: { label: 'NI au grimoire', hint: 'Les modificateurs du NI d’un Sort lu au grimoire' },
     grimoireSurincante: { label: 'Surincantation au grimoire', hint: 'Vrai : un Sort lu au grimoire se surincante' },
-    influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce que fait la proximité d’une Influence corruptrice : ce qui déclenche une Incantation Imparfaite, ou la table où elle se lit' },
+    influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce que fait la proximité d’une Influence corruptrice au Test d’Incantation ou de Focalisation' },
     table: { label: 'Table de Surincantation', hint: 'La table où se dépense le surplus d’un Sort, colonne Dégâts comprise ; absente : un pas par +2 DR, et le DR s’ajoute aux Dégâts d’un Projectile magique' },
     plafond: { label: 'Plafond de Surincantation', hint: 'Le plus grand nombre de DR dépensés en Surincantation ; absent : sans plafond' },
     reserve: { label: 'Réserve de Focalisation', hint: 'Ce que sert la réserve de Focalisation, et comment' },

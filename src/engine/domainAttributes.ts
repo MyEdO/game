@@ -87,11 +87,6 @@ export function avantageDuLieu(vent: string | undefined, lieu: { environment?: E
   return [{ label: t('incantation.avantage.lieu', { vent: domaine.wind ?? domaine.label }), famille: 'circonstance', ref: { category: 'domains', id: domaine.id }, sens: 'avantage', cause: `domains/${domaine.id}` }];
 }
 
-/** Le Sort relève-t-il du Domaine de la SORCELLERIE (LDB 49) ? Marqueur DONNÉE (`DomainData.sorcery`). */
-export function isSorceryDomain(spell: SpellDomainRef, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return entreeDe('domains', spell.domainId?.id, cat)?.sorcery === true;
-}
-
 /** Le Flow que le Domaine d'un Sort réussi joue AU LANCEUR (`DomainData.casterOps`) et l'entité qui le pose, ou `null`. Une
  *  valeur liée (`{tire, de}`) y vaut pour toutes les ops. LDB 48 l.9 ; LRCC 23 l.183 ; MyEdO/game#5888 */
 export function flowDuDomaine(spell: SpellDomainRef, cat: Catalogue = catalogueDuProcessus()): { flow: Flow<EffectOp>; label: string; source: EffectSource } | null {

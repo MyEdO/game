@@ -87,7 +87,7 @@ import {
   missileOvercastDamageBonus,
   multiplicateurDeZone,
   overcastSourceOf,
-  overcastBudget,
+  overcastStepCost,
   surplusDeSurincantation,
   type AuxValeursInitiales,
   valeurSurincantee,
@@ -107,6 +107,7 @@ import {
 import type { WindContext } from './domainAttributes';
 import { lignesDuLieu, environmentWidensCrit, environmentNIMods } from './magicEnvironment';
 import type { MagicEnvironment } from './magicEnvironment';
+import { contrecoupsDuTest, pasSousLeContrecoup, type ContrecoupDuDomaine } from './contrecoup';
 import { issueDeMarge } from './issueDeTest';
 import { castingNumberScopeMatches, effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
@@ -175,6 +176,8 @@ import {
   canCastFromGrimoire,
   type RitualReduced,
   casterTalents,
+  domaineDeLaFamille,
+  talentOuvre,
   domaineAssocie,
 } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
@@ -204,6 +207,8 @@ export interface SpellLike {
   domainId?: { id: string };
   /** Les Vents d'un Sort qui en réunit plusieurs. HEPG 37 l.5 */
   vents?: readonly string[];
+  /** Le Vent choisi pour le focaliser, parmi ceux qu'un effet ouvre (`canauxOuverts`). EDOC 13 l.416 */
+  canal?: string;
   /** `SpellData.commun`. */
   commun?: boolean;
   cn: number | null;
@@ -541,6 +546,48 @@ function aChacunDeSesVents<S extends Pick<SpellLike, 'vents'>>(spell: S): S[] {
   return spell.vents ? spell.vents.map((id) => ({ ...spell, domainId: { id } })) : [spell];
 }
 
+/** Les Vents que `c` peut canaliser pour `spell` au-delà de ceux de son Domaine : ceux d'un effet qui le lui ouvre
+ *  (`sortOuvert.canal`). EDOC 13 l.416 */
+export const canauxOuverts = (c: Combatant, spell: Pick<SpellLike, 'id'>): string[] =>
+  sortsOuverts(c).flatMap((o) => (o.spell === spell.id && o.canal !== undefined ? [o.canal] : []));
+
+/** Les Vents que canalise un Sort sans Domaine : celui de sa famille, sinon celui du Talent qui l'ouvre à `c`
+ *  (`domains.famille`). EDOC 13 l.176 ; CRB 070 l.100 */
+function canauxDeLaFamille(c: Combatant, spell: SpellLike, cat: Catalogue): string[] {
+  const sort = entreeDe('spells', spell.id, cat);
+  const familles = [spell.family, ...(sort ? casterTalents(c, cat).filter((t) => talentOuvre(t, sort, cat)).map((t) => t.kind) : [])];
+  const canal = familles.flatMap((famille) => domaineDeLaFamille(famille, cat) ?? [])[0];
+  return canal === undefined ? [] : [canal];
+}
+
+/** Les Focalisations que `c` teste pour `spell`, une par Domaine canalisé : au canal que porte `spell`, sinon à celui de sa
+ *  Focalisation en cours, sinon à celui du Domaine, sinon à un canal ouvert. LDB 46 l.130 ; EDOC 13 l.416 */
+function focalisationsTestees(c: Combatant, spell: SpellLike, cat: Catalogue): (RefDesignee | undefined)[] {
+  const ouverts = canauxOuverts(c, spell);
+  const choisi = [spell.canal, c.focus?.spell === spell.id ? c.focus?.canal : undefined].find((v) => v !== undefined && ouverts.includes(v));
+  return domainesCanalises(c, spell, cat).map((d) =>
+    (choisi === undefined ? undefined : focalisationDuDomaine(c, choisi, cat))
+    ?? (d === undefined ? canauxDeLaFamille(c, spell, cat).map((v) => focalisationDuDomaine(c, v, cat)).find((f) => f !== undefined) : undefined)
+    ?? focalisationDuDomaine(c, d, cat)
+    ?? ouverts.map((v) => focalisationDuDomaine(c, v, cat)).find((f) => f !== undefined));
+}
+
+/** Les Vents qui servent le Test `test` de `c` pour `spell` : à la Focalisation, ceux qu'elle teste ; au lancer, celui de la
+ *  Focalisation qui le sert, sinon ceux de son Domaine ou de sa famille. EDOC 13 l.230-232 ; TOS 27 l.11 */
+function canauxEmployes(c: Combatant, spell: SpellLike, test: 'incantation' | 'focalisation', cat: Catalogue): string[] {
+  if (test === 'incantation' && !spell.vents && c.focus?.canal !== undefined && focalisationPour(c, spell, cat)) return [c.focus.canal];
+  const testees = focalisationsTestees(c, spell, cat);
+  return domainesCanalises(c, spell, cat).flatMap((d, i) => {
+    const canaux = d === undefined ? canauxDeLaFamille(c, spell, cat) : canauxDuDomaine(d, cat);
+    const testee = testees[i]?.spec;
+    return testee !== undefined && (test === 'focalisation' || canaux.includes(testee)) ? [testee] : canaux.slice(0, 1);
+  });
+}
+
+/** Les contrecoups que court `c` au Test `test` de `spell` (`contrecoupsDuTest`) ; aucun pour une Prière. EDOC 13 l.228-232 */
+export const contrecoupsDuSort = (c: Combatant, spell: SpellLike, test: 'incantation' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): ContrecoupDuDomaine[] =>
+  (castInfoIsPrayer(spell) ? [] : contrecoupsDuTest(domaineDuLancement(c, spell, cat), canauxEmployes(c, spell, test, cat), test, cat));
+
 /** Le Vent du Domaine `spec`, son libellé à défaut. */
 export function ventDuDomaine(spec: string | undefined, cat: Catalogue): string | undefined {
   if (!spec) return undefined;
@@ -581,8 +628,10 @@ export function focalisationPour(c: Combatant, spell: SpellLike, cat: Catalogue 
   if (politiqueDIncantation('reserve', cat) === 'parSort') return focaliseCeSort(c, spell, cat);
   const source = sortFocalise(c, cat);
   if (!source || !isArcaneSpell(spell)) return false;
-  const [servis, reserve] = [spell, source].map((s) => domainesCanalises(c, s, cat).map((d) => focalisationDuDomaine(c, d, cat)));
-  return servis.length === reserve.length && servis.every((f) => f !== undefined && reserve.some((r) => r !== undefined && memeSpecialisation(f.spec, r.spec)));
+  const [servis, reserve] = [spell, source].map((s) => focalisationsTestees(c, s, cat));
+  const ouverts = canauxOuverts(c, spell);
+  return servis.length === reserve.length && servis.every((f) => reserve.some((r) => r !== undefined
+    && ((f !== undefined && memeSpecialisation(f.spec, r.spec)) || (r.spec !== undefined && ouverts.includes(r.spec)))));
 }
 
 /** Le Vent de la réserve de `c`, d'un Vent et non d'un Sort, quand elle ne sert pas `spell` (`focalisationPour`),
@@ -592,7 +641,7 @@ export function reserveDUnAutreVent(c: Combatant, spell: SpellLike, cat: Catalog
   const focus = c.focus;
   if (politiqueDIncantation('reserve', cat) === 'parSort' || !focus || focus.dr <= 0 || focalisationPour(c, spell, cat)) return null;
   const source = garanti(sortFocalise(c, cat), focus.spell, 'sort de la réserve de Focalisation');
-  const vents = domainesCanalises(c, source, cat).flatMap((d) => ventDuDomaine(focalisationDuDomaine(c, d, cat)?.spec, cat) ?? []);
+  const vents = focalisationsTestees(c, source, cat).flatMap((f) => ventDuDomaine(f?.spec, cat) ?? []);
   return vents.length ? vents.join(', ') : source.label;
 }
 
@@ -658,7 +707,7 @@ export function incantationFocaliseeEchouee(res: CastResult, cat: Catalogue = ca
  *  LDB 47 l.309 ; HEPG 37 l.7. Focalisation sans spécialisation portée par la donnée : `creatures.json`,
  *  `careerLevels.json` (#1927). */
 export function focusSkillFor(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  const testees = domainesCanalises(c, spell, cat).map((d) => focalisationDuDomaine(c, d, cat));
+  const testees = focalisationsTestees(c, spell, cat);
   if (testees.length === 1) return testees[0];
   const valeur = (s: RefDesignee) => focalisationValue(c, { id: 'focalisation', spec: s.spec }, cat);
   return testees.reduce((faible, s) => (faible && s ? (valeur(s) < valeur(faible) ? s : faible) : undefined));
@@ -668,6 +717,15 @@ export function focusSkillFor(c: Combatant, spell: SpellLike, cat: Catalogue = c
  *  Focalisation. LDB 46 l.130 ; HEPG 35 l.29 */
 export function domainesDeFocalisation(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): string[] {
   return domainesDuLancement(c, spell, cat).filter((id) => focusSkillFor(c, { ...spell, domainId: { id } }, cat));
+}
+
+/** Ce que `c` peut choisir pour focaliser `spell` : ses Domaines (`domainesDeFocalisation`), celui du Sort à défaut, puis les
+ *  Vents ouverts (`canauxOuverts`) dont il a la Focalisation. EDOC 13 l.416 */
+export function canauxDeFocalisation(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): string[] {
+  const domaines = domainesDeFocalisation(c, spell, cat);
+  const ouverts = canauxOuverts(c, spell).filter((v) => focalisationDuDomaine(c, v, cat));
+  const duSort = !domaines.length && ouverts.length ? domaineDuLancement(c, spell, cat) : undefined;
+  return [...new Set([...domaines, ...(duSort !== undefined && focalisationDuDomaine(c, duSort, cat) ? [duSort] : []), ...ouverts])];
 }
 
 /** `spell` rendu au Domaine où `c` le focalise : celui de son lancement s'il en a la Focalisation, sinon le premier
@@ -878,22 +936,6 @@ export function durationClockMinutes(duration: SpellDuration | null | undefined,
   if (duration.kind !== 'clock') return null;
   const UNIT = { minutes: 1, hours: 60, days: MINUTES_PER_DAY };
   return valeurAuDR(duration.value, caster, { issue: issueDeMarge(sl), drDIncantation: sl }, cat) * (duration.de ? garanti(de, duration.kind, 'dé de la durée') : 1) * UNIT[duration.unit];
-}
-
-/** Les tirages d'Incantation Imparfaite qu'un Test d'Incantation ou de Focalisation entraîne. `propre` : la sévérité due aux
- *  raisons du Test (Critique, Maladresse, échec d'une incantation focalisée) ; `composant` : l'ingrédient est utilisé.
- *  L'influence qui relève la table au lieu de déclencher (`tableRelevee`) se lit à l'application de l'Imparfaite.
- *  LDB 46 l.89 ; LDB 49 l.5 ; VDM 02 l.157 ; CRB 070 l.127 */
-export function tiragesDImparfaite(
-  test: { propre: 'mineure' | 'majeure' | null; roll: number; reussi: boolean; influence: boolean; sorcellerie: boolean; composant: boolean },
-  cat: Catalogue = catalogueDuProcessus(),
-): ('mineure' | 'majeure')[] {
-  const due = test.propre ?? (test.sorcellerie && !test.composant ? 'mineure' : null);
-  const influence = politiqueDIncantation('influenceCorruptrice', cat);
-  const emballee = influence === 'testRate' ? !test.reussi : influence === 'unitesA8' && test.roll % 10 === 8;
-  if (!test.influence || !emballee) return due ? [due] : [];
-  if (due === 'mineure') return ['majeure'];
-  return due ? [due, 'mineure'] : ['mineure'];
 }
 
 /** Les trois effets supplémentaires d'une Incantation Critique (LDB 46 l.30-32, `VDM 02 l.54-56`). */
@@ -1112,8 +1154,9 @@ export function lignesDuTestDeMagie(
   caster: Combatant, kind: CastTestKind, part: 'toujours' | 'porteur' | 'reussite', ctx: CastTestModsContext, cat: Catalogue = catalogueDuProcessus(),
 ): LigneDeDR[] {
   const spell = kind === 'dissipation' || !ctx.spell ? null : auDomaineDuLancement(caster, ctx.spell, cat);
+  const focalisation = spell && kind === 'focalisation' ? focalisationsTestees(caster, spell, cat).flatMap((f) => f?.spec ?? []) : [];
   const duVent = (sort: SpellLike | null): LigneDeDR[] => {
-    const lieu = part === 'porteur' ? [] : lignesDuLieu(sort ?? {}, kind, part, ctx.env, caster, cat);
+    const lieu = part === 'porteur' ? [] : lignesDuLieu({ ...sort, focalisation }, kind, part, ctx.env, caster, cat);
     if (part !== 'toujours') return lieu;
     const mer = !sort ? 0 : kind === 'focalisation'
       ? domainSeaFocalisationDR(sort, !!ctx.sea?.atSea, cat)
@@ -1623,9 +1666,16 @@ export function castOvercastSurplus(spell: { family?: string }, res: CastResult,
   return surplusDeSurincantation(overcastSourceOf(spell), res.sl + dizainesDePuissance(res, critChoice, cat), res.niRequired ?? res.niDeReference ?? 0, caster, cat) + (res.surplusDuTalent ?? 0);
 }
 
-/** Le BUDGET en pas que ce surplus (`castOvercastSurplus`) paie sur les axes généraux. `LDB 47 l.17` ; `VDM 02 l.196`. */
-export function castOvercastBudget(spell: { family?: string }, res: CastResult, critChoice: CritChoice | undefined, caster: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return overcastBudget(overcastSourceOf(spell), castOvercastSurplus(spell, res, critChoice, caster, cat), cat);
+/** Le coût en DR d'un pas de Surincantation de `spell` lancé par `caster` : celui de sa source (`overcastStepCost`), ou du
+ *  Vent qu'il canalise (`pasSousLeContrecoup`). L'échelle qu'un Sort imprime garde son intervalle (`cransDOption`).
+ *  `LDB 47 l.17` ; `VDM 02 l.196` ; `EDOC 13 l.230` */
+export const coutDuPasDeSurincantation = (caster: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): number =>
+  pasSousLeContrecoup(contrecoupsDuSort(caster, spell, 'incantation', cat), overcastStepCost(overcastSourceOf(spell), cat));
+
+/** Le BUDGET en pas que ce surplus (`castOvercastSurplus`) paie sur les axes généraux, mesuré avant toute cible : la
+ *  Résistance à la Magie n'y entre pas (#1023). `LDB 47 l.17` ; `VDM 02 l.196`. */
+export function castOvercastBudget(spell: SpellLike, res: CastResult, critChoice: CritChoice | undefined, caster: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.floor(castOvercastSurplus(spell, res, critChoice, caster, cat) / coutDuPasDeSurincantation(caster, spell, cat));
 }
 
 /** Le Sort est-il lancé une fois l'effet d'Incantation Critique retenu appliqué ? « Puissance

@@ -402,7 +402,9 @@ import {
   castLandProbability,
   malepierreItemOf,
   consumeMalepierre,
-  tiragesDImparfaite,
+  canauxOuverts,
+  contrecoupsDuSort,
+  coutDuPasDeSurincantation,
   focalisationAboutie,
   niSansFocalisation,
   reserveDeFocalisation,
@@ -441,7 +443,6 @@ import {
   drRestantsDeSurincantation,
   valeurSurincantee,
   type AuxValeursInitiales,
-  overcastStepCost,
   SANS_SURINCANTATION,
   extraTargetCapacity,
 } from '../engine/overcast';
@@ -725,7 +726,6 @@ function gardeDuCritique(
 }
 import {
   flowDuDomaine,
-  isSorceryDomain,
   domainEnvironmentBonus,
   domainSeaFocusCritMiscastMajeure,
   effetsDesAttributs,
@@ -1019,7 +1019,9 @@ import { opPsy } from '../engine/psych/opsPsy';
 import { estCibleType, identiteDeCiblage, libelleDePsy, type CiblePsy } from '../engine/psych/ciblage';
 import { circonstancesDuGroupe, jourDeVoyageActif, meteoDuLieu } from './meteoDuLieu';
 import { sousSaMagie } from '../engine/magieDesObjets';
-import type { MagicEnvironment } from '../engine/magicEnvironment';
+import { chiffresDuLieu, type MagicEnvironment } from '../engine/magicEnvironment';
+import { chiffresDesContrecoups, regimeDeLImparfaite, suitesDuDe, type ContrecoupDuDomaine, type ZoneDuContrecoup } from '../engine/contrecoup';
+import { groupesDe, groupMatch } from '../engine/groups';
 import { magieDuLieu } from './magieDuLieu';
 import {
   weatherRangedUseless,
@@ -5701,7 +5703,7 @@ const PERTE_DE_FOCALISATION_KIND = 'perteDeFocalisation';
 /** Ce que perd la Focalisation de `spell` par `lanceur`, à la Maladresse comme à l'interruption : le dé de la perte s'ouvre
  *  à la porte, puis `appliquerLaPerte` ; sans réserve, l'Incantation Imparfaite Mineure seule. CRB 070 l.63, l.65 */
 function perdreDeLaFocalisation(get: Get, set: SetFn, lanceur: Combatant, spell: SpellData, de: DiceSpec, composant: boolean): EntreeDuJournal[] {
-  if (!lanceur.focus?.dr) return applyMiscast(get, set, lanceur, 'mineure', optionsDuContrecoup(spell, composant, get().catalogue));
+  if (!lanceur.focus?.dr) return applyMiscast(get, set, lanceur, 'mineure', optionsDuContrecoup(lanceur, spell, 'focalisation', composant, get().catalogue));
   pushDie(set, {
     id: `perte-de-focalisation-${lanceur.id}`, kind: PERTE_DE_FOCALISATION_KIND, label: tr('step.perteDeFocalisation'), icon: 'navigation/des',
     spec: structuredClone(de), actorId: lanceur.id, meta: { sort: spell.id, composant, source: { kind: 'regle', id: 'focalisation-etendue' } },
@@ -5715,13 +5717,14 @@ function appliquerLaPerte(get: Get, set: SetFn, step: CascadeStep, tire: number)
   const cat = get().catalogue;
   const lanceur = garanti(actorIn(get(), step.actorId ?? ''), step.id, 'lanceur de la Focalisation');
   const sort = String(step.meta?.sort);
+  const contrecoup = optionsDuContrecoup(lanceur, garanti(resolveSpell(sort, cat), sort, 'Sort focalisé'), 'focalisation', step.meta?.composant === true, cat);
   const perdus = Math.min(tire, lanceur.focus?.dr ?? 0);
   const reste = (lanceur.focus?.dr ?? 0) - perdus;
   lanceur.focus = reste > 0 ? { ...lanceur.focus!, dr: reste } : undefined;
   const modParDR = garanti(perteDeFocalisation(cat), step.id, 'perte de Focalisation').modParDR;
   return [
     { sorte: 'focalisation', lanceur: nomDe(lanceur), sort: { id: sort }, issue: { id: 'perdue', dr: perdus } },
-    ...applyMiscast(get, set, lanceur, 'mineure', { ...optionsDuContrecoup(garanti(resolveSpell(sort, cat), sort, 'Sort focalisé'), step.meta?.composant === true, cat), mod: perdus * modParDR }),
+    ...applyMiscast(get, set, lanceur, 'mineure', { ...contrecoup, mod: perdus * modParDR }),
   ];
 }
 
@@ -5745,9 +5748,9 @@ export function applyFocusInterruption(get: Get, set: SetFn, focuser: Combatant,
     return;
   }
   const lines: EntreeDuJournal[] = [{ sorte: 'focalisation', lanceur: nomDe(focuser), sort: { id: spell }, issue: { id: 'perdue', dr } }];
-  const lance = auDomaineDuLancement(focuser, sort, get().catalogue);
+  const contrecoup = optionsDuContrecoup(focuser, sort, 'focalisation', !!composant, cat);
   focuser.focus = undefined;
-  if (!sansContrecoup) lines.push(...applyMiscast(get, set, focuser, 'mineure', { ...optionsDuContrecoup(lance, !!composant, get().catalogue), horsDuTest: true }));
+  if (!sansContrecoup) lines.push(...applyMiscast(get, set, focuser, 'mineure', { ...contrecoup, horsDuTest: true }));
   enfilerAuJournal(get, set, lines, focuser.id);
 }
 
@@ -7780,12 +7783,47 @@ export function useSpellComponent(caster: Combatant, spellId: string, lines: Ent
   return true;
 }
 
-/** Les options d'`applyMiscast` d'un contrecoup du Sort `spell`, son composant utilisé (`composant`) ou non.
- *  LDB 46 l.111 ; LDB 49 l.5 ; CRB 072 l.81 */
-function optionsDuContrecoup(spell: SpellData, composant: boolean, cat: Catalogue) {
-  const sorcellerie = regleActive('magie-sorcellerie', cat) === true && isSorceryDomain(spell, cat);
-  const jetMax = composant && !sorcellerie ? entreeDe('domains', spell.domainId?.id, cat)?.composant?.jetMax : undefined;
-  return { componentDowngrade: composant && !sorcellerie && jetMax === undefined, sorceryCorruption: sorcellerie, sort: spell.id, ...(jetMax !== undefined ? { composantJusqua: jetMax } : {}) };
+/** Les options d'`applyMiscast` d'une Imparfaite née de `spell` sous `contrecoups`, son composant utilisé (`composant`) ou non
+ *  (`regimeDeLImparfaite`). LDB 46 l.111 ; LDB 49 l.5 ; CRB 072 l.81 */
+const regimeDuSort = (caster: Combatant, contrecoups: readonly ContrecoupDuDomaine[], spell: SpellData, composant: boolean, cat: Catalogue) =>
+  ({ ...regimeDeLImparfaite(caster, contrecoups, composant, entreeDe('domains', domaineDuLancement(caster, spell, cat), cat)?.composant?.jetMax), sort: spell.id });
+
+/** Les options d'`applyMiscast` d'une Imparfaite née du Test `test` de `caster` sur `spell` (`regimeDuSort`). */
+const optionsDuContrecoup = (caster: Combatant, spell: SpellData, test: 'incantation' | 'focalisation', composant: boolean, cat: Catalogue) =>
+  regimeDuSort(caster, contrecoupsDuSort(caster, spell, test, cat), spell, composant, cat);
+
+/** Ce que coûte à `caster` le dé `test` d'un Test sous `contrecoups` (`suitesDuDe`) : les chiffres de ses Vents, ceux du lieu
+ *  et ceux d'une Influence corruptrice proche, aucun sans dé. LDB 46 l.89 ; EDOC 13 l.230-232, l.258 */
+function suitesDuTest(
+  get: Get, caster: Combatant, contrecoups: readonly ContrecoupDuDomaine[], test: Parameters<typeof suitesDuDe>[0], sansDe = false,
+): ReturnType<typeof suitesDuDe> {
+  const cat = get().catalogue;
+  const { chiffres } = politiqueDIncantation('influenceCorruptrice', cat);
+  return suitesDuDe(test, contrecoups, sansDe ? [] : [
+    ...chiffresDesContrecoups(contrecoups), ...chiffresDuLieu(magieDuLieu(get()), cat),
+    ...(chiffres && castNearCorruption(get, caster) ? [{ chiffres, source: { kind: 'regle' as const, id: 'incantation' } }] : []),
+  ]);
+}
+
+/** Ceux que touche la zone `zone` du contrecoup de `caster`, lui compris. EDOC 13 l.232 */
+function dansLaZoneDuContrecoup(get: Get, caster: Combatant, { rayon, onlyGroups }: ZoneDuContrecoup): Combatant[] {
+  const cat = get().catalogue;
+  return autourDe(get, caster, valeurSansTirage(rayon, caster, cat), (c) =>
+    !c.dead && (!onlyGroups || onlyGroups.some((g) => groupMatch(g, groupesDe(c, cat), cat)))).vises;
+}
+
+/** Les options d'`applyMiscast` propres au tirage dû par le dé : ceux qui le subissent avec `caster`. EDOC 13 l.232 */
+const sujetsDuTirage = (get: Get, caster: Combatant, zone: ZoneDuContrecoup | undefined): Pick<OptionsDeLImparfaite, 'sujets'> =>
+  (zone ? { sujets: dansLaZoneDuContrecoup(get, caster, zone).map((c) => c.id) } : {});
+
+/** Joue les opérations que le dé du Test coûte à `caster` ou à ceux de leur zone. EDOC 13 l.230-232, l.258 ; TOS 27 l.13 */
+function jouerLesOpsDuDe(get: Get, set: SetFn, caster: Combatant, suites: ReturnType<typeof suitesDuDe>['ops']): void {
+  for (const { ops, zone, source } of suites) {
+    const label = refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], { id: source.id }, undefined, get().catalogue);
+    for (const cible of zone ? dansLaZoneDuContrecoup(get, caster, zone) : [caster]) {
+      runCombatFlow({ get, set, target: cible, caster, label, opsCtx: { auteurId: null, label, source } }, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
+    }
+  }
 }
 
 /** Le Domaine que lisent les rangées à `domainTable` du contrecoup `ctx` de `caster` : celui où il lance le Sort. VDM 02 l.238 ;
@@ -7856,13 +7894,15 @@ function liveSinPoints(caster: Combatant, severity: MiscastSeverity): number {
 export const applyMiscast = (get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: OptionsDeLImparfaite): EntreeDuJournal[] =>
   declencherLImparfaite(get, set, caster, severity, opts).lignes;
 
-type OptionsDeLImparfaite = { suppressReveal?: boolean; componentDowngrade?: boolean; sorceryCorruption?: boolean; sort?: string; mod?: number; targetIds?: string[]; divinite?: string; horsDuTest?: boolean } & Pick<PendingMiscastStep, 'inscription' | 'composantJusqua'>;
+type OptionsDeLImparfaite = { suppressReveal?: boolean; componentDowngrade?: boolean; toutesMajeures?: true; sort?: string; mod?: number; targetIds?: string[]; divinite?: string; horsDuTest?: boolean }
+  & Pick<PendingMiscastStep, 'inscription' | 'corruptionParTirage' | 'composantJusqua' | 'sujets'>;
 
 /** `applyMiscast`, et ce qu'il est advenu de l'Imparfaite : évitée, à décider par le lanceur (`imparfaiteAIgnorer`), ou subie. */
 function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: OptionsDeLImparfaite): { lignes: EntreeDuJournal[]; issue: 'evitee' | 'aDecider' | 'subie' } {
+  if (opts?.sujets && !opts.sujets.length) return { lignes: [], issue: 'evitee' }; // EDOC 13 l.232
   // CRB 070 l.127-129
-  const relevee = severity === 'mineure' && politiqueDIncantation('influenceCorruptrice', get().catalogue) === 'tableRelevee' && castNearCorruption(get, caster);
-  let due: MiscastSeverity = relevee ? 'majeure' : severity;
+  const relevee = severity === 'mineure' && politiqueDIncantation('influenceCorruptrice', get().catalogue).tableRelevee && castNearCorruption(get, caster);
+  let due: MiscastSeverity = relevee || (severity === 'mineure' && opts?.toutesMajeures) ? 'majeure' : severity;
   const lignes: EntreeDuJournal[] = [];
   // LDB 46 l.111 ; CRB 070 l.43
   if (opts?.componentDowngrade && due !== 'colere') {
@@ -7872,19 +7912,26 @@ function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, severity
     lignes.push(entreeDEtapeDuSort({ etape: 'imparfaiteDegradee', lanceur: { id: caster.id, nom: nomDe(caster) } }));
   }
   const ignoree = severity === 'mineure' || due === 'mineure' ? maladresseIgnoree(get, set, caster) : null;
-  if (ignoree) return { lignes: [...lignes, ignoree], issue: 'evitee' };
+  // Ce que le lanceur ignore, ceux de sa zone le subissent. EDOC 13 l.232
+  const sujets = ignoree ? autresSujets(caster, opts?.sujets) : opts?.sujets;
+  if (ignoree) {
+    lignes.push(ignoree);
+    if (!sujets?.length) return { lignes, issue: 'evitee' };
+  }
   const ctx: PendingMiscastStep = {
     casterId: caster.id, severity: due,
     ...(opts?.sort ? { sort: opts.sort } : {}),
     ...(opts?.mod ? { mod: opts.mod } : {}),
-    ...(opts?.sorceryCorruption ? { sorceryCorruption: true } : {}),
+    ...(opts?.corruptionParTirage ? { corruptionParTirage: opts.corruptionParTirage } : {}),
+    ...(opts?.composantJusqua === undefined ? {} : { composantJusqua: opts.composantJusqua }),
+    ...(sujets ? { sujets } : {}),
     ...(opts?.suppressReveal ? { suppressReveal: true } : {}),
     ...(opts?.targetIds?.length ? { targetIds: opts.targetIds } : {}),
     ...(opts?.divinite ? { divinite: opts.divinite } : {}),
     ...(opts?.inscription ? { inscription: opts.inscription } : {}),
     ...(opts?.composantJusqua !== undefined && due !== 'colere' ? { composantJusqua: opts.composantJusqua } : {}),
   };
-  const objet = due === 'mineure' && !opts?.horsDuTest
+  const objet = due === 'mineure' && !opts?.horsDuTest && !ignoree
     ? objetChargeDe(caster, 'imparfaiteMineureIgnoree', objetDuNarratif(get().campaignNarratif, get().catalogue), get().gameTime)?.objet : undefined;
   if (objet) {
     pushChoice(set, (index) => ({
@@ -7910,28 +7957,25 @@ function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, severity
   return { lignes: [...lignes, ...emitMiscastTriggered(get, set, caster)], issue: 'subie' }; // l'Imparfaite EST déclenchée, seule sa ligne reste à tirer
 }
 
-/**
- * Corruption de SORCELLERIE — LDB 49 l.5, verbatim : « À chaque fois qu'un pratiquant de la
- * Sorcellerie fait un jet sur le Tableau des Incantations Imparfaites, il gagne 1 Point de
- * Corruption. » C'est PAR JET : chaque étape à table est UN jet (relances comprises, chacune son
- * étape), et gagne son Point. LDB 51 ; #4096.
- */
-function sorceryCorruption(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep): Applique {
-  return ctx.sorceryCorruption && recoitLaCorruption(caster, get().catalogue) ? gainCorruption(get, set, caster, 1) : [];
+/** Ceux de `sujets` autres que `caster`. */
+const autresSujets = (caster: Combatant, sujets: readonly string[] | undefined): string[] | undefined => sujets?.filter((id) => id !== caster.id);
+
+/** La Corruption que chaque jet sur une table d'Incantation Imparfaite coûte au lanceur, relances comprises. LDB 49 l.5 ; #4096 */
+function corruptionDuTirage(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep): Applique {
+  return ctx.corruptionParTirage && recoitLaCorruption(caster, get().catalogue) ? gainCorruption(get, set, caster, ctx.corruptionParTirage) : [];
 }
 
-/** Les créatures dans l'aire `autour` du lanceur, lui compris si elle le dit, et cette aire : les combattants du champ de
- *  bataille, ou le groupe hors de lui. CRB 070 l.173, l.196, l.207, l.209 */
-function autourDuLanceur(get: Get, caster: Combatant, autour: NonNullable<MiscastResult['autour']>, metres: number): { vises: Combatant[]; aire?: AireDEffet } {
+/** Ceux que `compte` retient à `metres` de `centre`, et cette aire : les combattants du champ de bataille, ou le groupe
+ *  hors de lui. CRB 070 l.173, l.196, l.207, l.209 ; EDOC 13 l.232 */
+function autourDe(get: Get, centre: Combatant, metres: number, compte: (c: Combatant) => boolean): { vises: Combatant[]; aire?: AireDEffet } {
   const { battle, scene, party } = get();
-  const compte = (c: Combatant): boolean => !c.dead && !isInanimate(c) && (!!autour.centreCompris || c.id !== caster.id);
-  if (!battle || !caster.pos) return { vises: party.filter(compte) };
-  const aire: AireDEffet = { ...caster.pos, rayon: porteeEnCases(metres, echelleDe(scene)) };
+  if (!battle || !centre.pos) return { vises: party.filter(compte) };
+  const aire: AireDEffet = { ...centre.pos, rayon: porteeEnCases(metres, echelleDe(scene)) };
   return { vises: combatantsWithinRadius(scene, aire, aire.rayon, battle.combatants, compte), aire };
 }
 
 /** DÉNOUEMENT de l'étape à table (applier `tableDIncantationImparfaite`) : ops immédiats et expiation
- *  du Péché, Corruption de Sorcellerie, étape de révélation, puis les ops qui attendent un dé et le Test imbriqué. Le déclencheur
+ *  du Péché, Corruption du tirage, étape de révélation, puis les ops qui attendent un dé et le Test imbriqué. Le déclencheur
  *  `onMiscast` n'est PAS ici : il vaut par ÉVÉNEMENT d'Imparfaite, donc au site d'`applyMiscast`
  *  (`emitMiscastTriggered`) — une Multiplication d'infortune dénoue DEUX fois. */
 function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep, m: MiscastResult, cat: Catalogue): { applique: Applique; affichee: boolean } {
@@ -7965,7 +8009,6 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
     ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set),
   });
-  const aire = m.autour && autourDuLanceur(get, caster, m.autour, metres);
   /** Par éprouvé, ce qui se joue une fois la rangée révélée : ses ops qui attendent un dé de la porte, puis son Test. */
   const suites = new Map<string, { cible: Combatant; ctx: OpsCtx; etapes: Flow[] }>();
   const remettre = (cible: Combatant, ctx: OpsCtx, etape: Flow): void => {
@@ -7978,11 +8021,16 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     if (demandesDeDes(ops, cible, ctx).length) remettre(cible, ctx, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
     else absorber(applyOps(cible, ops, ctx));
   };
-  // CRB 070 l.173, l.196, l.207, l.209
-  const eprouves = aire ? aire.vises : [caster];
-  const ctxDesEprouves: OpsCtx = aire ? { ...opsCtx, caster, auteurId: caster.id, ...(aire.aire ? { aire: aire.aire } : {}) } : opsCtx;
-  for (const c of eprouves) jouer(c, m.ops, ctxDesEprouves);
-  if (aire && !eprouves.length && m.autour?.siPersonne) jouer(caster, m.autour.siPersonne, opsCtx);
+  // CRB 070 l.173, l.196, l.207, l.209 ; EDOC 13 l.232
+  const porteurs = ctx.sujets ? ctx.sujets.map((id) => actorIn(get(), id)).filter((c): c is Combatant => !!c && !c.dead) : [caster];
+  const eprouves = porteurs.flatMap((porteur) => {
+    const { autour } = m;
+    if (!autour) return [{ cible: porteur, ctx: opsCtx }];
+    const { vises, aire } = autourDe(get, porteur, metres, (c) => !c.dead && !isInanimate(c) && (!!autour.centreCompris || c.id !== porteur.id));
+    if (!vises.length && autour.siPersonne) jouer(porteur, autour.siPersonne, opsCtx);
+    return vises.map((cible) => ({ cible, ctx: { ...opsCtx, caster: porteur, auteurId: porteur.id, ...(aire ? { aire } : {}) } }));
+  });
+  for (const e of eprouves) jouer(e.cible, m.ops, e.ctx);
   // LDB 40 l.46
   if (severity === 'colere') absorber(applyOps(caster, [{ op: 'sinMod', amount: -1 }], opsCtx));
   // « vos cibles » (LDB 40 l.64) : les cibles de l'incantation, le lanceur en contexte (sa divinité).
@@ -7995,9 +8043,8 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     }
     for (const c of cibles) jouer(c, m.targetOps, { ...opsCtx, caster, auteurId: caster.id });
   }
-  // Sorcellerie : 1 Point de Corruption pour le jet de CETTE étape (LDB 49 l.5, verbatim en tête de
-  // `sorceryCorruption`) ; les jets des étapes de relance ont été comptés par l'applier.
-  absorber(sorceryCorruption(get, set, caster, ctx));
+  // Le jet de CETTE étape ; ceux des étapes de relance ont été comptés par l'applier. LDB 49 l.5
+  absorber(corruptionDuTirage(get, set, caster, ctx));
   // « Un jet = une modale » : le héros voit la conséquence (Colère/Imparfaite) INLINE dans la séquence
   // partagée (étape d'affichage). `suppressReveal` est un paramètre d'appel qu'AUCUN appelant ne pose
   // aujourd'hui (Focalisation interrompue comprise) — cf. #942, ticket de suite.
@@ -8026,7 +8073,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   // un ENNEMI/cadence auto le jette inline. Plus de jet imbriqué silencieux (fin du goal « aucun jet
   // silencieux héros »). `onFailHard` (Purifier la chair −4 DR → Inconscient) est honoré dans la branche
   // d'échec via la Condition Flow `slThreshold ≤ −4` (cf. `mkTest`).
-  if (m.testFlow) for (const c of eprouves) remettre(c, ctxDesEprouves, m.testFlow);
+  if (m.testFlow) for (const e of eprouves) remettre(e.cible, e.ctx, m.testFlow);
   for (const { cible, ctx: situe, etapes } of suites.values()) runCombatFlow({ get, set, target: cible, caster, label: rangee, opsCtx: situe }, { kind: 'sequence', etapes });
   // Le journal reçoit le dénouement ICI, que la révélation le montre ou non (#4787) ; `affichee` : l'étape de
   // révélation PORTE ces lignes et ces faits, l'appelant en cascade ne les montre pas une seconde fois.
@@ -9104,7 +9151,7 @@ export function surincantationDuMoteur(
 
 /** Les DR que l'incantation `pc` de `lanceur` dépense en Surincantation : pas des axes, échelle et options prises. HEPG 39 l.13 */
 export const drDeSurincantation = (lanceur: Combatant, pc: Pick<PendingCast, 'overcast' | 'optionsDeSurincantation'>, spell: SpellData, cat: Catalogue): number =>
-  -drRestantsDeSurincantation(overcastSourceOf(spell), 0, pc.overcast ?? {}, optionsPrises(optionsDuLancement(lanceur, spell, cat), pc.optionsDeSurincantation), cat);
+  -drRestantsDeSurincantation(coutDuPasDeSurincantation(lanceur, spell, cat), 0, pc.overcast ?? {}, optionsPrises(optionsDuLancement(lanceur, spell, cat), pc.optionsDeSurincantation));
 
 /** La forme que le moteur retient pour le lanceur qu'il conduit : celle qui vaut le plus (`spellActionValue`), la première à
  *  valeur égale. LDB 48 l.23 ; CRB 070 l.415 ; CRB 071 l.27 */
@@ -9130,7 +9177,7 @@ export function aiOvercastPlan(
   sight: SpellSight | undefined = undefined,
   critChoice: CritChoice | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Pick<PendingCast, 'overcast' | 'extraTargetIds' | 'optionsDeSurincantation'> {
-  const source = overcastSourceOf(spell);
+  const coutDuPas = coutDuPasDeSurincantation(caster, spell, cat);
   const surplus = Math.min(castOvercastSurplus(spell, res, critChoice, caster, cat), franchiseDuSurmenage(caster, domaineDuLancement(caster, spell, cat), cat)); // HEPG 39 l.13
   if (surplus <= 0) return {};
   const evalCtx = { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: pc.formeChoisie };
@@ -9168,7 +9215,7 @@ export function aiOvercastPlan(
   let prises: OptionDuLancement[] = [];
   for (;;) {
     const payables = groupes.filter((g) => g.ouvert).flatMap((g) => g.options)
-      .filter((o) => !prises.includes(o) && o.dr <= drRestantsDeSurincantation(source, surplus, {}, prises, cat))
+      .filter((o) => !prises.includes(o) && o.dr <= drRestantsDeSurincantation(coutDuPas, surplus, {}, prises))
       .map((o) => ({ dr: o.dr, avec: optionsPrises(groupes, [...clesDe(prises), o.cle]) }))
       .filter(({ avec }) => survitAuPrix(avec) && !poseEnDouble(sousOptions(avec).effects));
     if (!payables.length) break;
@@ -9180,8 +9227,7 @@ export function aiOvercastPlan(
   }
 
   const sort = sousOptions(prises);
-  const coutDuPas = overcastStepCost(source, cat);
-  const budget = Math.floor(drRestantsDeSurincantation(source, surplus, {}, prises, cat) / coutDuPas);
+  const budget = Math.floor(drRestantsDeSurincantation(coutDuPas, surplus, {}, prises) / coutDuPas);
   const axes = castOvercastAxes(pc, sort, cat);
   let plan = { range: 0, targets: 0, extras: [] as Combatant[] };
   for (let r = 0; r <= (axes.includes('range') ? budget : 0); r++) {
@@ -9190,7 +9236,7 @@ export function aiOvercastPlan(
     const targets = Array.from({ length: pasDeCible }, (_, n) => n).find((n) => capaciteDeCibles(sort, n, caster, cat) >= extras.length) ?? pasDeCible;
     if (extras.length > plan.extras.length) plan = { range: r, targets, extras };
   }
-  const reste = drRestantsDeSurincantation(source, surplus, { range: plan.range, targets: plan.targets }, prises, cat);
+  const reste = drRestantsDeSurincantation(coutDuPas, surplus, { range: plan.range, targets: plan.targets }, prises);
   const echelle = groupes.find((g) => g.echelle);
   const echelleOuverte = axes.includes('option') && (!echelle || (echelle.ouvert && survitAuPrix(prises, 1)));
   const cran = echelleOuverte ? Math.max(0, ...cransDOption(sort, reste, cat)) : 0;
@@ -9993,6 +10039,7 @@ export function applyCast(
   if (res.cast && spellIsOffensive(spell, get().catalogue)) for (const cible of ciblesDuLancer) leverParLaTrahison(get, set, caster, cible);
   const reserveServie = reserveDeFocalisation(caster, spell, magieDuLieu(get()), get().catalogue, rituel?.niMods) > 0;
   const composantEngage = reserveServie && caster.focus?.spell === spell.id && !!caster.focus.composant; // LDB 46 l.111-113
+  const contrecoups = contrecoupsDuSort(caster, spell, 'incantation', get().catalogue); // avant que la réserve ne se vide
   // La réserve est consommée au lancement, avant toute touche ; celle d'un Rituel finit avec lui. LDB 46 l.132 ; VDM 02 l.133 ; CRB 070 l.59
   if (rituel || lancerVideLaReserve(caster, spell, magieDuLieu(get()), get().catalogue)) caster.focus = undefined;
   const affects = extras?.pose ? undefined : filtreHorsPoseDuSort(spell);
@@ -10105,16 +10152,14 @@ export function applyCast(
   const sortDuDomaine = auDomaineDuLancement(caster, spell, get().catalogue); // LRCC 23 l.105 ; LDB 47 l.309
   const domaine = sortDuDomaine.domainId?.id;
   const imposee = spell.lecture && 'sansTest' in spell.lecture ? spell.lecture.imparfaite : undefined;
-  const optsDuSort = optionsDuContrecoup(sortDuDomaine, componentUsed && !imposee, get().catalogue);
+  const optsDuSort = regimeDuSort(caster, contrecoups, spell, componentUsed && !imposee, get().catalogue);
   const jetReussi = evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(get().catalogue)).success;
   const echecApresFocalisation = reserveServie && incantationFocaliseeEchouee(res, get().catalogue);
   const absorbeeParLeTalent = critique ? sourceDeLaCapacite(caster, 'castNoMiscastOnDouble', get().catalogue) : undefined;
   if (absorbeeParLeTalent) logLines.push(entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par: absorbeeParLeTalent }));
   // LDB 46 l.28, l.85, l.132 ; SHP 06 l.23
   const propre = isSort && (imposee || (critique && !absorbeeParLeTalent) || res.isFumble || echecApresFocalisation) ? 'mineure' : null;
-  const tirages = tiragesDImparfaite(
-    { propre, roll: res.roll, reussi: jetReussi, influence: isSort && !res.sansTest && castNearCorruption(get, caster), sorcellerie: isSort && optsDuSort.sorceryCorruption, composant: componentUsed }, get().catalogue,
-  );
+  const suites = suitesDuTest(get, caster, contrecoups, { propre, roll: res.roll, reussi: jetReussi, composant: componentUsed }, !isSort || res.sansTest);
   /** Contrecoup de CE lancement : les cibles de l'incantation reçoivent les `targetOps` de la ligne
    *  tirée (« vos cibles », LDB 40 l.64), sous la divinité de la Prière (`diviniteDeLaPriere`, #6733). */
   const divinite = diviniteDeLaPriere(caster, spell.id, get().catalogue);
@@ -10260,7 +10305,8 @@ export function applyCast(
     if (battle && ancre) bus.emit(EVT.ANIM_ATTACK, { from: caster.id, to: ancre.id, result: res, kind: 'spell', projectile: false, spell: spell.id, ...domaineDe(spell), defense: 'aucune' });
   }
 
-  for (const severite of tirages) logLines.push(...contrecoup(severite, optsDuSort));
+  jouerLesOpsDuDe(get, set, caster, suites.ops);
+  for (const { severite, zone } of suites.tirages) logLines.push(...contrecoup(severite, { ...optsDuSort, ...sujetsDuTirage(get, caster, zone) }));
   if (castInfoIsPrayer(spell) && res.isFumble) logLines.push(...contrecoup('colere')); // LDB 40 l.46
 
   if (inscription) {
@@ -11193,11 +11239,11 @@ export function domainCastBonus(
  *  id), soit un combattant présent est exposé chaque jour par ce qu'il porte (`exposeChaqueJour`). ADE II 04 l.166, l.183.
  *  La malepierre ne compte pas pour qui la maîtrise (`maitriseLaMalepierre`). CRB 070 l.139
  *  Le Trait du lanceur ne compte pour lui que sous la « Règle du 8 » : LDB 46 l.89 ; VDM 02 l.159 ; CRB 070 l.129.
- *  Consommé par `tiragesDImparfaite` et par la table relevée (`applyMiscast`). */
+ *  Consommé par `suitesDuTest` et par la table relevée (`applyMiscast`). */
 export function castNearCorruption(get: Get, lanceur: Combatant): boolean {
   if (get().flags['corruption']) return true;
   const { battle, catalogue: cat } = get();
-  const horsDeCause = politiqueDIncantation('influenceCorruptrice', cat) !== 'unitesA8';
+  const horsDeCause = !politiqueDIncantation('influenceCorruptrice', cat).lanceurCompris;
   if (battle && worstCorruptionExposure(horsDeCause ? battle.combatants.filter((c) => c.id !== lanceur.id) : battle.combatants, cat)) return true;
   const combatants = battle ? battle.combatants : get().party;
   const horsDeCompte = maitriseLaMalepierre(lanceur, cat);
@@ -13374,7 +13420,7 @@ function jetNaturelDeFocalisation(
  *  la porte des jets la refuse (`monoStep`). Lue par `focaliserLeSort` après le verdict `refusDeFocalisation`, et par le tour
  *  de l'IA. Le Test d'un Rituel `rituel` vise son NI, ne s'annule pas, fait passer son Round (`TIME_COST.combatRound`) et
  *  rend la main à sa boucle. LDB 46 l.128-132, l.179-190 ; LDB 10 l.19 ; ADE3 71 l.11 ; CRB 024 l.58-63 ; VDM 02 l.129-141, l.777 */
-export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellData, { id = idDansLaSequence(get, FOCALISATION_KIND), rituel }: { id?: string; rituel?: RituelEnCours } = {}): BuiltCascadeStep | undefined {
+export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellData & Pick<SpellLike, 'canal'>, { id = idDansLaSequence(get, FOCALISATION_KIND), rituel }: { id?: string; rituel?: RituelEnCours } = {}): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;
   const spell = auDomaineDeFocalisation(lanceur, sort, cat);
@@ -13395,24 +13441,29 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellDat
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     domaine: domaineDuLancement(lanceur, spell, cat),
     extendedDrTarget: ni,
-    meta: { sort: spell.id, ...domaineDe(spell), source: entiteDAction('focalisation'), ...(rituel ? { apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
+    meta: { sort: spell.id, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
     ...(rituel ? {} : { annulable: {} }),
   }, cat);
 }
 
-/** Le Sort que focalise l'étape `step`, au Domaine où elle le focalise (`meta.domaine`). HEPG 35 l.29 */
-function sortDeLaFocalisation(step: Pick<CascadeStep, 'meta'>, cat: Catalogue): SpellData {
+/** Le Sort que focalise l'étape `step`, au Domaine et par le Vent où elle le focalise (`meta.domaine`, `meta.canal`).
+ *  HEPG 35 l.29 ; EDOC 13 l.416 */
+function sortDeLaFocalisation(step: Pick<CascadeStep, 'meta'>, cat: Catalogue): SpellData & Pick<SpellLike, 'canal'> {
   const sort = garanti(entreeDe('spells', String(step.meta?.sort), cat), String(step.meta?.sort), 'Sort focalisé');
-  return step.meta?.domaine ? { ...sort, domainId: { id: String(step.meta.domaine) } as SpellData['domainId'] } : sort;
+  const { domaine, canal } = step.meta ?? {};
+  return { ...sort, ...(domaine ? { domainId: { id: String(domaine) } as SpellData['domainId'] } : {}), ...(canal ? { canal: String(canal) } : {}) };
 }
 
-/** Le Domaine de l'étape courante de Focalisation devient `domaine` : l'étape se refait avec lui, à son id. HEPG 35 l.29 */
+/** Le Domaine de l'étape courante de Focalisation devient `domaine`, ou son Vent, si `domaine` est un canal ouvert au Sort
+ *  (`canauxOuverts`) : l'étape se refait avec lui, à son id. HEPG 35 l.29 ; EDOC 13 l.416 */
 export function poserLeDomaineDeFocalisation(get: Get, set: SetFn, domaine: string): void {
   const pc = get().pendingCascade;
   const etape = pc?.participants[pc.cursor];
   const lanceur = etape?.kind === FOCALISATION_KIND ? actorIn(get(), etape.actorId ?? '') : undefined;
   if (!pc || !etape || !lanceur) return;
-  const refaite = etapeDeFocalisation(get, lanceur, sortDeLaFocalisation({ meta: { ...etape.meta, domaine } }, get().catalogue), { id: etape.id });
+  const { canal: _canal, ...meta } = etape.meta ?? {};
+  const choix = canauxOuverts(lanceur, { id: String(meta.sort) }).includes(domaine) ? { canal: domaine } : { domaine };
+  const refaite = etapeDeFocalisation(get, lanceur, sortDeLaFocalisation({ meta: { ...meta, ...choix } }, get().catalogue), { id: etape.id });
   if (refaite) poserLaCourante(get, set, refaite);
 }
 
@@ -13425,7 +13476,7 @@ function critiqueDeLaFocalisation(s: Jeu, step: CascadeStep & { result: CascadeR
 
 /** Applique le Round de Focalisation jeté `step` : son DR (`drDuJetDeFocalisation`), cumulé à la réserve du lanceur
  *  (`progresDeFocalisation`), la malepierre et le composant consumés, celui-ci porté par la réserve,
- *  les tirages d'Imparfaite (`tiragesDImparfaite`), et l'Action du lanceur (`payerLesActions`). LDB 46 l.89, l.107-113, l.128-140, l.173 ; LDB 49 l.5 ; LDB 12 l.174 ;
+ *  ce que coûte le dé (`suitesDuTest`), et l'Action du lanceur (`payerLesActions`). LDB 46 l.89, l.107-113, l.128-140, l.173 ; LDB 49 l.5 ; LDB 12 l.174 ;
  *  CRB 076 l.113 ; VDM 02 l.139, l.145-149, l.157-165 ; MDG 02 l.186 ; LDB 17 l.68 */
 function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
@@ -13439,11 +13490,14 @@ function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { res
   const res: FocusResult = { dr, success, isCritical, isFumble, roll, target: step.result.target, sl };
   const { total, echoue } = progresDeFocalisation(spell, res, caster, ni, cat);
   const avant = caster.focus;
+  const contrecoups = contrecoupsDuSort(caster, spell, 'focalisation', cat);
+  const testee = focalisationTestee(caster, spell, cat)?.spec;
+  const canal = canauxOuverts(caster, spell).find((v) => v === testee);
   const lignes: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res, cat)];
   const composant = (avant?.spell === spell.id && !!avant.composant) || useSpellComponent(caster, spell.id, lignes, cat, get()); // LDB 46 l.109-113
   const reserve = isCritical ? focusCriticalDR(caster, total, ni, cat) : total;
   // LDB 46 l.130, l.136
-  caster.focus = echoue ? undefined : { spell: spell.id, ...domaineDe(spell), dr: reserve, ...(composant ? { composant } : {}), ...(reserve >= ni ? { roundsLeft: roundsDeReserveAboutie(cat) } : {}) };
+  caster.focus = echoue ? undefined : { spell: spell.id, ...domaineDe(spell), ...(canal === undefined ? {} : { canal }), dr: reserve, ...(composant ? { composant } : {}), ...(reserve >= ni ? { roundsLeft: roundsDeReserveAboutie(cat) } : {}) };
   const malepierreItem = malepierreConsumed ? malepierreItemOf(caster) : undefined;
   consumeMalepierre(caster, malepierreConsumed, cat);
   if (malepierreItem && !maitriseLaMalepierre(caster, get().catalogue)) runConsumable(get, set, caster, malepierreItem);
@@ -13459,12 +13513,10 @@ function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep & { res
   lignes.push({ sorte: 'etendu', test: 'focalisation', porteur: nomDe(caster), objet: dataLabel(spell.label), cumul: reserve, cible: ni });
   // LDB 46 l.140 ; VDM 02 l.149 ; CRB 070 l.63
   if (perte) lignes.push(...perdreDeLaFocalisation(get, set, caster, spell, perte.de, composant));
-  const contrecoup = optionsDuContrecoup(spell, composant, cat);
-  for (const severite of tiragesDImparfaite(
-    { propre, roll, reussi: success, influence: castNearCorruption(get, caster), sorcellerie: contrecoup.sorceryCorruption && !perte, composant }, cat,
-  )) {
-    lignes.push(...applyMiscast(get, set, caster, severite, contrecoup));
-  }
+  const suites = suitesDuTest(get, caster, contrecoups, { propre, roll, reussi: success, composant: composant || !!perte });
+  jouerLesOpsDuDe(get, set, caster, suites.ops);
+  const regime = regimeDuSort(caster, contrecoups, spell, composant, cat);
+  for (const { severite, zone } of suites.tirages) lignes.push(...applyMiscast(get, set, caster, severite, { ...regime, ...sujetsDuTirage(get, caster, zone) }));
   const enCombat = get().battle;
   if (enCombat) set({ battle: { ...enCombat, reserveTenue: 'focalisation' } }); // VDM 02 l.139 ; CRB 070 l.59
   return [...lignes, ...payerLesActions(get, set, [caster.id, ...participantsDuJet(step)], step.meta?.source)];
@@ -15019,7 +15071,9 @@ export const TABLES = {
         const suites = charge.pouvoir ? payerLUsage(get, set, caster, charge.objet).suites : [];
         const applique: EntreeDuJournal[] = [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', ...(charge.pouvoir ? { par: charge.pouvoir.src } : {}) }), ...suites];
         if (ctx.inscription) conclureLInscription(caster, ctx.inscription, true, applique, catalogue);
-        return { applique };
+        const sujets = autresSujets(caster, ctx.sujets);
+        const pourEux = sujets?.length ? tableStep({ ...miscastTableSpec(caster, { ...ctx, sujets }, `${step.id}-table`, catalogue), meta: step.meta }) : undefined;
+        return { applique, ...(pourEux ? { insert: [pourEux], suite: [] } : {}) };
       }
       const tirage = tableStep({ ...miscastTableSpec(caster, ctx, `${step.id}-table`, catalogue), meta: step.meta });
       const applique = emitMiscastTriggered(get, set, caster);
@@ -15247,9 +15301,7 @@ export const TABLES = {
       if (choix) return { insert: [choix], suite: [] };
       const aRelancer = ctx.relancerDes !== undefined && rolled.die >= ctx.relancerDes;
       if (aRelancer || m.relance) {
-        // Le JET de cette étape compte pour la Corruption de Sorcellerie même s'il ne fait que relancer
-        // (LDB 49 l.5, verbatim au site de `finishMiscast`) : par JET, pas par Imparfaite résolue.
-        const corruption = sorceryCorruption(get, set, caster, ctx);
+        const corruption = corruptionDuTirage(get, set, caster, ctx);
         set(touchActors(get()));
         // Les lancers d'une relance ne portent ni le +10 de Péché (la Colère ne relance jamais), ni le modificateur de l'étape. CRB 070 l.184
         const { mod: _mod, tirageGarde: _garde, ...sansMod } = ctx;

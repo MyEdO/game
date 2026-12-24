@@ -2210,6 +2210,107 @@
           }
         ]
       }
+    },
+    {
+      "id": "source-de-dhar",
+      "label": "Source de *Dhar*",
+      "kind": "site",
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 78,
+        "note": "EDOC 13 l.213"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "focalisation"
+          ],
+          "dr": 1,
+          "drMax": 3,
+          "scope": {
+            "focalisation": [
+              "dhar"
+            ]
+          },
+          "maison": "Le livre laisse le Bonus au MJ, de +1 à +3 DR selon la puissance de la source : la scène l’écrit, et la borne basse vaut à défaut.",
+          "source": {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "page": 78,
+            "note": "EDOC 13 l.215"
+          }
+        }
+      ],
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "13",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "sources-de-dhar",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 1,
+            "sum": "3c8f7a84a6b57f8f"
+          }
+        ]
+      }
+    },
+    {
+      "id": "influence-de-tzeentch",
+      "label": "Influence maléfique de Tzeentch",
+      "kind": "site",
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 79,
+        "note": "EDOC 13 l.250"
+      },
+      "chiffres": [
+        {
+          "quand": {
+            "valeur": 99
+          },
+          "ops": [
+            {
+              "op": "summon",
+              "creature": {
+                "id": "horreur-rose-de-tzeentch"
+              },
+              "count": 1,
+              "camp": "adverse"
+            }
+          ],
+          "imparfaite": "majeure"
+        },
+        {
+          "quand": {
+            "contient": 9
+          },
+          "ops": [
+            {
+              "op": "grantTalent",
+              "talent": {
+                "id": "empreint-de-magie"
+              },
+              "durationRounds": 1
+            }
+          ],
+          "imparfaite": "mineure"
+        }
+      ],
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "13",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "nouveau-talent",
+            "secOcc": 1,
+            "b0": 2,
+            "b1": 2,
+            "sum": "f61f2405a099c738"
+          }
+        ]
+      }
     }
   ],
   "tables": [

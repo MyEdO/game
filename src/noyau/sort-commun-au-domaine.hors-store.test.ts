@@ -188,7 +188,7 @@ describe('l’application d’un sort commun lit le Domaine de son lanceur', () 
   it('Sorcellerie : Imparfaite Mineure et Corruption, sauf composant (LDB 49 l.5)', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'magie-sorcellerie': true }) });
     lancer(duel('sorcellerie'), 'carreau');
-    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domaine: 'sorcellerie', sorceryCorruption: true })]);
+    expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domaine: 'sorcellerie', corruptionParTirage: 1 })]);
     banc.abandonner();
     const muni = duel('sorcellerie');
     muni.mage.items = [objetDeTest('composant-d-incantation', { sortLie: 'carreau' })];

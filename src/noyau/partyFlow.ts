@@ -156,11 +156,10 @@ import {
 } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
-import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
 import { sansEffetEnJeu } from '../engine/traits/dispatch';
 import {
-  auDomaineDuLancement,
+  domaineDuLancement,
   domainesPratiques,
   eligibleTalent,
   vautUnePrise,
@@ -1021,15 +1020,14 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
 /** L'entrée de catalogue que crée l'achat d'un composant. LDB 46 l.113 */
 const COMPOSANT_D_INCANTATION = 'composant-d-incantation';
 
-/** Coût d'un composant de `hero` pour le Sort `sp`, au Domaine où il le lance (`auDomaineDuLancement`), par la règle en vigueur (`composant`) : la part du NI en pistoles d'argent, ou le
- *  prix d'un Sort au NI 0 ; celui que dit son Domaine (`composant.prix`) ; le NI en sous de cuivre pour la Sorcellerie. LDB 46 l.113 ; LDB 47 l.309 ;
+/** Coût d'un composant de `hero` pour le Sort `sp`, au Domaine où il le lance (`domaineDuLancement`), par la règle en vigueur (`composant`) : la part du NI en pistoles d'argent, ou le
+ *  prix d'un Sort au NI 0 ; celui que dit son Domaine (`composant.prix`), ou le NI en sous de cuivre (`composant.prixAuNi`). LDB 46 l.113 ; LDB 47 l.309 ;
  *  LDB 49 l.5 ; CRB 070 l.45 ; CRB 072 l.11, l.81 */
 function coutDuComposant(hero: Combatant, sp: EntreeDuDataset<'spells'>, cat: Catalogue): Money {
   const ni = sp.cn ?? 0;
-  const auDomaine = auDomaineDuLancement(hero, sp, cat);
-  const prix = entreeDe('domains', auDomaine.domainId?.id, cat)?.composant?.prix;
-  if (prix !== undefined) return toMoney({ brass: prix });
-  if (isSorceryDomain(auDomaine, cat)) return toMoney({ brass: ni });
+  const composant = entreeDe('domains', domaineDuLancement(hero, sp, cat), cat)?.composant;
+  if (composant?.prix !== undefined) return toMoney({ brass: composant.prix });
+  if (composant?.prixAuNi) return toMoney({ brass: ni });
   const { prixSansNi = 0, partDuNi } = politiqueDIncantation('composant', cat);
   if (!ni) return toMoney({ brass: prixSansNi });
   const pistoles = ni * partDuNi;

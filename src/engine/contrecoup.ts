@@ -1,0 +1,93 @@
+/**
+ * Le contrecoup du Vent qu'un lancement canalise (`domains.contrecoup`) : ce que coûtent le dé du Test, l'Imparfaite et le
+ * composant. EDOC 13 l.228-232 ; LDB 46 l.89 ; LDB 49 l.5 ; CRB 072 l.81 ; TOS 27 l.11-13
+ */
+import type { z } from 'zod';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import type { chiffresDuTestSchema } from '../data/schemas/grammaire/sort';
+import type { GameOp } from './ops';
+import type { Combatant, EffectSource } from './types';
+import { isDoubleRoll } from './tests';
+
+type RangeeDeChiffres = z.output<typeof chiffresDuTestSchema>[number];
+/** Ceux que touche une rangée de chiffres, autour du lanceur. */
+export type ZoneDuContrecoup = NonNullable<RangeeDeChiffres['zone']>;
+type Severite = NonNullable<RangeeDeChiffres['imparfaite']>;
+
+/** Des rangées de chiffres et l'entité qui les porte. */
+export interface PorteurDeChiffres { chiffres: readonly RangeeDeChiffres[]; source: EffectSource }
+
+/** Un contrecoup en jeu et le Domaine qui le porte. */
+export interface ContrecoupDuDomaine { id: string; contrecoup: NonNullable<EntreeDuDataset<'domains'>['contrecoup']> }
+
+/** Les contrecoups que court un Test de `test` sur un Sort du Domaine `domaine`, canalisé par `canaux` : celui du Domaine, et
+ *  ceux des Vents canalisés, au lancer les seuls qui valent pour tout Sort. EDOC 13 l.230 ; TOS 27 l.11 */
+export function contrecoupsDuTest(domaine: string | undefined, canaux: readonly string[], test: 'incantation' | 'focalisation', cat: Catalogue = catalogueDuProcessus()): ContrecoupDuDomaine[] {
+  return [...new Set([...(domaine === undefined ? [] : [domaine]), ...canaux])].flatMap((id) => {
+    const contrecoup = entreeDe('domains', id, cat)?.contrecoup;
+    if (!contrecoup || !ouvertParSaRegle(contrecoup, cat)) return [];
+    return test === 'focalisation' || id === domaine || contrecoup.toutSortCanalise ? [{ id, contrecoup }] : [];
+  });
+}
+
+/** Le coût en DR d'un pas de Surincantation sous `contrecoups`, `pas` sans eux : le plus bas. EDOC 13 l.230 */
+export const pasSousLeContrecoup = (contrecoups: readonly ContrecoupDuDomaine[], pas: number): number =>
+  Math.min(pas, ...contrecoups.flatMap(({ contrecoup }) => contrecoup.pasDeSurincantation ?? []));
+
+/** Ce que `contrecoups` font de chaque Imparfaite de `c`, son composant utilisé (`composant`) ou non. LDB 46 l.111 ;
+ *  LDB 49 l.5 ; CRB 072 l.81 ; TOS 27 l.11 */
+export function regimeDeLImparfaite(c: Pick<Combatant, 'talents'>, contrecoups: readonly ContrecoupDuDomaine[], composant: boolean, jetMax?: number) {
+  const tous = contrecoups.map((x) => x.contrecoup);
+  const protege = composant && !tous.some((x) => x.composantSansEffet);
+  const jusqua = protege ? jetMax : undefined;
+  const corruption = tous.reduce((n, x) => n + (x.corruptionParTirage ?? 0), 0);
+  return {
+    componentDowngrade: protege && jusqua === undefined,
+    ...(jusqua === undefined ? {} : { composantJusqua: jusqua }),
+    ...(corruption ? { corruptionParTirage: corruption } : {}),
+    ...(tous.some((x) => x.toutesMajeuresSauf && !c.talents.some((t) => x.toutesMajeuresSauf!.some((s) => s === t.talentId))) ? { toutesMajeures: true as const } : {}),
+  };
+}
+
+const vaut = (quand: RangeeDeChiffres['quand'], roll: number, reussi: boolean): boolean => {
+  if ('double' in quand) return isDoubleRoll(roll);
+  if ('echec' in quand) return !reussi;
+  if ('valeur' in quand) return roll === quand.valeur;
+  if ('unites' in quand) return roll % 10 === quand.unites;
+  return String(roll % 100).padStart(2, '0').includes(String(quand.contient));
+};
+
+/** Une Imparfaite due par le dé, `zone` absente pour le seul lanceur. */
+export interface TirageDu { severite: Severite; zone?: ZoneDuContrecoup }
+
+/**
+ * Ce que le dé d'un Test d'Incantation ou de Focalisation entraîne : les Imparfaites à tirer et les opérations à jouer.
+ * `propre` : la sévérité due aux raisons du Test (Critique, Maladresse, échec d'une incantation focalisée) ; `composant` :
+ * l'ingrédient est utilisé ; `porteurs` : les chiffres en jeu, dont chacun joue sa première rangée qui vaut (aucun sans
+ * dé). Une rangée qui aggrave relève la première Mineure due, et ne tire la sienne qu'à défaut.
+ * LDB 46 l.89 ; LDB 49 l.5 ; VDM 02 l.157 ; EDOC 13 l.230-232, l.258 ; TOS 27 l.13
+ */
+export function suitesDuDe(
+  test: { propre: Severite | null; roll: number; reussi: boolean; composant: boolean },
+  contrecoups: readonly ContrecoupDuDomaine[], porteurs: readonly PorteurDeChiffres[],
+): { tirages: TirageDu[]; ops: { ops: GameOp[]; zone?: ZoneDuContrecoup; source: EffectSource }[] } {
+  const due = test.propre ?? (test.composant ? undefined : contrecoups.find((x) => x.contrecoup.sansComposant)?.contrecoup.sansComposant);
+  const tirages: TirageDu[] = due ? [{ severite: due }] : [];
+  const rangees = porteurs.flatMap(({ chiffres, source }) => {
+    const rangee = chiffres.find((r) => vaut(r.quand, test.roll, test.reussi));
+    return rangee ? [{ ...rangee, source }] : [];
+  });
+  for (const { imparfaite, aggrave, zone } of rangees) if (imparfaite && !aggrave) tirages.push({ severite: imparfaite, ...(zone ? { zone } : {}) });
+  for (const { imparfaite, aggrave, zone } of rangees) {
+    if (!imparfaite || !aggrave) continue;
+    const mineure = tirages.find((t) => t.severite === 'mineure');
+    if (mineure) mineure.severite = 'majeure';
+    else tirages.push({ severite: imparfaite, ...(zone ? { zone } : {}) });
+  }
+  return { tirages, ops: rangees.flatMap(({ ops, zone, source }) => (ops ? [{ ops, source, ...(zone ? { zone } : {}) }] : [])) };
+}
+
+/** Les chiffres que portent `contrecoups`. */
+export const chiffresDesContrecoups = (contrecoups: readonly ContrecoupDuDomaine[]): PorteurDeChiffres[] =>
+  contrecoups.flatMap(({ id, contrecoup }) => (contrecoup.chiffres ? [{ chiffres: contrecoup.chiffres, source: { kind: 'domaine', id } }] : []));

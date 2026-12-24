@@ -7381,6 +7381,7 @@ export const fr = {
   'codex.op.sortOuvert': 'peut lancer « {sort} » sans le Talent de sa famille',
   'codex.op.sortOuvert.benediction': 'la Bénédiction de l’établissement',
   'codex.op.sortOuvert.connu': ', à {mod} s’il le connaît déjà',
+  'codex.op.sortOuvert.canal': ', à la Focalisation ({vent}) aussi',
   'codex.op.sansVoix': 'ne peut prononcer un mot : ni Sort, ni Prière, ni ordre',
   'codex.op.piecesMaintenues': 'garde à l’état Conservé, sans limite de temps, jusqu’à {n} Enc de pièces de créature',
   'codex.op.etatRetenu': 'garde tout pion « {etat} »',

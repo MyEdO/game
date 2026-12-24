@@ -53,6 +53,7 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [Lore of Nurgle — attribut et Sorts](#lore-of-nurgle--attribut-et-sorts)
 - [Lore of Slaanesh — attribut et Sorts](#lore-of-slaanesh--attribut-et-sorts)
 - [Lore of Tzeentch — attribut et Sorts](#lore-of-tzeentch--attribut-et-sorts)
+- [Dark Magic — corruption, complications et pactes](#dark-magic--corruption-complications-et-pactes)
 
 ---
 
@@ -801,3 +802,20 @@ Liste : `CRB 074 l.65-91`.
 | Treason of Tzeentch | `CRB 074 l.85-91` | 260 | 6 | Willpower yards | AoE (Initiative Bonus yards) | Intelligence Bonus Rounds |
 
 **Implémente :** [État calculé](../implemente.generated.md#5emagielore-of-tzeentch-attribut-et-sorts)
+
+## Dark Magic — corruption, complications et pactes
+
+> « When making a Casting Test for a Spell from the Lore of Dark Magic, or when using Channelling (*Dhar*), treat all Miscast results as Major Miscasts, unless the caster has the *Instinctive Diction* Talent. Ingredients have no effect on reducing the severity of a Miscast. » — `TOS 27 l.11`
+
+> « A Lore of Dark Magic Spell is a Corrupting Influence in itself, so any roll of an 8 on the units die when making a casting test for a Spell from the Lore of Dark Magic, or when using Channelling (*Dhar*), results in a Major Miscast and the caster gains 1 Corruption Point. The act of casting a Spell from the Lore of Dark Magic moves an elf towards Dark Yenlui (see **High Elf Players' Guide**, page 46). » — `TOS 27 l.13`
+
+> « When a Lore of Dark Magic Spell is dispelled, a Ritual interrupted without completion, or every time a Casting Test exceeds +4 SL above the Casting Number, roll for a Complication. » — `TOS 27 l.19`
+
+- **Portée** : le Casting Test d'un Sort du Lore of Dark Magic, et tout Test de Channelling (*Dhar*), quel que soit le Lore qu'il sert.
+- **Miscast** : toujours Major, sauf Talent *Instinctive Diction* ; les ingrédients n'y font rien.
+- **8 aux unités** : un Major Miscast et 1 Point de Corruption, Talent ou non.
+- **Yenlui** : lancer un Sort du Lore pousse un elfe vers le Dark Yenlui (`HEPG 16`).
+- **Complications** : d100, huit rangées (`TOS 27 l.35-46`), quand un Sort du Lore est dissipé, un Rituel interrompu, ou quand un Casting Test dépasse le CN de plus de 4 SL.
+- **Soul Pact** (`TOS 27 l.21-33`) : réservé aux elfes, Max 4 ; le lanceur place des SL d'Overcast pour se garder de la Corruption, un pacte par prise du Talent.
+
+**Implémente :** [État calculé](../implemente.generated.md#5emagiedark-magic-corruption-complications-et-pactes)

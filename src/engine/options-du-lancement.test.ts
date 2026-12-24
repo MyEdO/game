@@ -201,10 +201,10 @@ describe('optionsDuLancement', () => {
 
 describe('drRestantsDeSurincantation — un seul surplus', () => {
   const alloues = { range: 1, zone: 0, duration: 1, targets: 0, damage: 0, option: 3 };
-  it.each([['pas à deux DR', CAT, 13 - 4 - 3 - 5], ['pas à un DR', VDM, 13 - 2 - 3 - 5]] as const)('%s : axes, échelle et options se retranchent du même surplus', (_nom, cat, reste) => {
-    expect(drRestantsDeSurincantation('arcane', 13, alloues, [{ dr: 3 }, { dr: 2 }], cat)).toBe(reste);
-    expect(drRestantsDeSurincantation('arcane', 13, alloues, [], cat)).toBe(reste + 5);
-    expect(drRestantsDeSurincantation('arcane', 13, {}, [], cat)).toBe(13);
+  it.each([['pas à deux DR', 2, 13 - 4 - 3 - 5], ['pas à un DR', 1, 13 - 2 - 3 - 5]] as const)('%s : axes, échelle et options se retranchent du même surplus', (_nom, coutDuPas, reste) => {
+    expect(drRestantsDeSurincantation(coutDuPas, 13, alloues, [{ dr: 3 }, { dr: 2 }])).toBe(reste);
+    expect(drRestantsDeSurincantation(coutDuPas, 13, alloues)).toBe(reste + 5);
+    expect(drRestantsDeSurincantation(coutDuPas, 13, {})).toBe(13);
   });
 });
 
