@@ -163,7 +163,7 @@ function dessiner(d: Deroulee, montrer = false): void {
     const colonne = (col: number) => lignes(d, col).map((l, rang) => ligne(l, col, rang)).join('');
     const parent = (branches(d)[d.colonne] as Groupe).nom;
     colonnes = etroit()
-      ? `<div class="colonne">${d.colonne ? `<div class="ligne-groupe retour" data-retour><span>‹ ${esc(parent)}</span></div>` : ''}${colonne(d.colonne)}</div>`
+      ? `<div class="colonne">${d.colonne ? `<div class="ligne-groupe remontee" data-retour><span>‹ ${esc(parent)}</span></div>` : ''}${colonne(d.colonne)}</div>`
       : branches(d).map((_, col) => `<div class="colonne">${colonne(col)}</div>`).join('');
   }
   const entree = tenue(d);

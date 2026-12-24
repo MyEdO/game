@@ -52,7 +52,7 @@
 .liste-a-choisir .colonne + .colonne { border-left: 1px solid var(--filet-encre); }
 .liste-a-choisir .ligne-groupe { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px; font: 16px "Fell", serif; cursor: pointer; }
 .liste-a-choisir .ligne-groupe.ouvert { background: var(--voile); font-weight: 600; }
-.liste-a-choisir .ligne-groupe.retour { position: sticky; top: -4px; z-index: 1; color: var(--rouille); background: var(--parchemin); }
+.liste-a-choisir .ligne-groupe.remontee { position: sticky; top: -4px; z-index: 1; color: var(--rouille); background: var(--parchemin); }
 .liste-a-choisir .en-tete { position: sticky; top: -4px; z-index: 1; padding: 6px 12px 3px; font: 12px "Fell SC", serif; letter-spacing: .8px; color: var(--rouille); background: var(--parchemin); }
 .liste-a-choisir .entree { display: block; width: 100%; padding: 0 8px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .liste-a-choisir :is(.entree, .ligne-groupe).tenue { background: var(--voile-fort); box-shadow: inset 3px 0 0 var(--laiton); }
