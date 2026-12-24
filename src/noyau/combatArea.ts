@@ -92,7 +92,7 @@ export function areaTargets(scene: Scene | null, combatants: Combatant[], echell
     const center = hit.center ?? hit.primaryTarget?.pos;
     if (!center) return [];
     // La primaire (si présente) est exclue ; viser une CASE n'a pas de primaire → l'Explosion frappe tout le rayon. LDB 62 l.254 ; CRB 086 l.212 ; AA 08 l.93
-    return combatantsWithinRadius(scene, center, blastRadiusTiles(qualite, echelle), combatants,
+    return combatantsWithinRadius(scene, center, hit.center ? 0 : hit.primaryTarget?.altitude, blastRadiusTiles(qualite, echelle), combatants,
       (c) => c.id !== hit.primaryTarget?.id && !isOutOfAction(c, cat));
   };
 }
@@ -135,7 +135,7 @@ export function resolveWeaponArea(
   if (tz) {
     const indice = tz.indice ?? 1;
     const rangeM = porteeDeTir(objetDuNarratif(campaignNarratif, cat), hit.attacker, weapon, cat); // Portée résolue (BF) + modificateur de munition
-    const band = rangeM != null ? rangeBandId(hit.distanceTiles, rangeM, sceneMetresPerTile(scene), cat, reglesIgnorees(hit.attacker, weapon, cat)) : 'bout-portant';
+    const band = rangeM != null ? rangeBandId(hit.distanceTiles, rangeM, sceneMetresPerTile(scene), hit.attacker, target, cat, reglesIgnorees(hit.attacker, weapon, cat)) : 'bout-portant';
     if (band === 'bout-portant' && target) {
       // +Indice aux DÉGÂTS sur la cible seule (≠ +Indice Blessures brut). La cible a déjà encaissé `damage` ;
       // on applique le SURCROÎT de Blessures dû à `damage + indice` (woundsFromHit est monotone). Sans primaire

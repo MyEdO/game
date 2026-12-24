@@ -8,26 +8,28 @@ import type { SizeCategory } from './size';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { drFixe, verdictFixe } from './tests.testkit';
 import { RANGEES_DE_REGLE } from './ruleRefs';
-import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, NAVIGATION_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-test', page: 1 };
-const navire = (id: string, lengthM: number): NonNullable<LivreDeTest['vehicles.json']>[number] => ({
+const navire = (id: string, lengthM: number, voie: 'maritime' | 'terrestre' = 'maritime'): NonNullable<LivreDeTest['vehicles.json']>[number] => ({
   id, label: id, type: 'vehicles', source,
-  hull: { char: { endurance: 40, B: 60 }, bodyShape: 'vehicule' }, voies: [{ voie: { id: 'maritime' } }],
+  hull: { char: { endurance: 40, B: 60 }, bodyShape: 'vehicule' }, voies: [{ voie: { id: voie } }],
   ship: { crew: 1, manoeuvre: 0, lengthM, capacity: 10, traits: [] },
 });
 const bande = (id: 'minuscule' | 'moyenne' | 'enorme', min: number, max: number | null) =>
   ({ id, size: id, lengthM: { min, max }, crew: 1, costGold: 10, e: 30, b: 10, capacity: 10, propulsions: [{ propulsion: { id: 'avirons' as const }, m: 2, crew: 1 }], source });
 
 const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, enorme: 0, monstrueuse: 0 };
-/** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 12 l.123-129). */
+/** Trois navires de longueurs déclarées, et la colonne « Taille » qui les classe (MDG 12 l.123-129) ; `appareil-temoin`,
+ *  long comme `navire-temoin`, sur une voie sans table de coque. */
 const cat = catalogueDeTest({
+  ...NAVIGATION_DE_TEST,
   'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du tir', cranCRB: neutre, compteAuSurnombre: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 1, enorme: 1, monstrueuse: 1 }, shipboardEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
   'regles.json': [{
     id: 'taille-cible-au-tir', type: 'regles', label: 'Taille de la cible au tir', desc: '', source: { book: 'livre-de-base', page: 162 },
     rangees: RANGEES_DE_REGLE['taille-cible-au-tir'].map((id) => ({ id, label: id, valeur: 0, famille: 'circonstance' as const })),
   }],
-  'vehicles.json': [navire('barque-temoin', 3), navire('navire-temoin', 25), navire('galion-temoin', 60)],
+  'vehicles.json': [navire('barque-temoin', 3), navire('navire-temoin', 25), navire('galion-temoin', 60), navire('appareil-temoin', 25, 'terrestre')],
   'ship-construction.json': {
     id: 'ship-construction', type: 'ship-construction', label: 'Construction témoin',
     standard: [bande('minuscule', 1, 5), bande('moyenne', 6, 40), bande('enorme', 41, null)],
@@ -100,6 +102,13 @@ describe('hullHitAdjust — consommé par applyHit (petites armes / table des Ta
   it('cible non-coque → null (chemin normal intact)', () => {
     expect(hullHitAdjust('moyenne', hache, bruiser(), cat)).toBeNull();
   });
+  it('sans `comparaisonDesTailles` à sa table, un véhicule à facette `ship` → null, au tir comme en mêlée (DPG 28 l.23)', () => {
+    expect(hullShipSize(hull('appareil-temoin'), cat)).toBe('moyenne');
+    for (const arme of [arc, canon, hache]) expect(hullHitAdjust('moyenne', arme, hull('appareil-temoin'), cat), arme.type).toBeNull();
+    const [navireDeTest, ...autres] = NAVIGATION_DE_TEST['tables-de-coque.json'];
+    const sansLaRegle = catalogueDeTest({ ...livreDe(cat), 'tables-de-coque.json': [{ ...navireDeTest, comparaisonDesTailles: undefined }, ...autres] });
+    expect(hullHitAdjust('moyenne', arc, hull('navire-temoin'), sansLaRegle)).toBeNull();
+  });
   it('tir de PETITE ARME sur une coque → bloqué (l.605) ; ARTILLERIE → passe (plancher 0)', () => {
     expect(hullHitAdjust('moyenne', arc, hull('navire-temoin'), cat)).toEqual({ blocked: 'petites-armes' });
     expect(hullHitAdjust('moyenne', canon, hull('navire-temoin'), cat)).toEqual({ extraTB: 0 });
@@ -116,6 +125,26 @@ describe('hullHitAdjust — consommé par applyHit (petites armes / table des Ta
   });
   it('mêlée : coque plus grande que l’attaquant → « – » (aucun Dégât)', () => {
     expect(hullHitAdjust('moyenne', hache, hull('galion-temoin'), cat)).toEqual({ blocked: 'taille' }); // 60 m → Énorme
+  });
+});
+
+describe('applyHit contre un véhicule sans `comparaisonDesTailles` (DPG 28 l.23)', () => {
+  const coup = (arme: Weapon, cible: Combatant, sl: number, attaquant = bruiser()) =>
+    rederivePassiveAttack(attaquant, cible, arme, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(sl), isDouble: false }, arme.type, { catalogue: cat, deFace: false });
+  it('une flèche inflige ses Dégâts moins le Bonus d’Endurance', () => {
+    const res = coup(arc, hull('appareil-temoin', 40), 4);
+    expect([res.damage, res.woundsLost, res.sansPrise]).toEqual([11, 7, undefined]);
+    expect(res.issue).not.toHaveProperty('coque');
+  });
+  it('ses PA de coque se déduisent en plus (MDG 12 l.232)', () => {
+    const blinde = { ...hull('appareil-temoin', 40), armour: { ...bruiser().armour, corps: 2 } };
+    expect(coup(arc, blinde, 4).woundsLost).toBe(5);
+  });
+  it('un coup trop faible perd quand même 1 Blessure', () => {
+    expect(coup({ ...arc, damage: { flat: 0, plusBF: false } } as Weapon, hull('appareil-temoin', 40), 0).woundsLost).toBe(1);
+  });
+  it('les règles de Taille jouent : deux catégories de plus multiplient les Dégâts (LDB 85 l.361)', () => {
+    expect(coup(hache, hull('appareil-temoin', 40), 0, bruiser('enorme')).damage).toBe(2 * coup(hache, { ...hull('appareil-temoin', 40), size: 'enorme' }, 0, bruiser('enorme')).damage!);
   });
 });
 

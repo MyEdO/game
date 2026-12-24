@@ -46,8 +46,8 @@ export const NAVIGATION_DE_TEST = {
     { id: 'avirons', type: 'propulsions', label: 'Avirons', source: SOURCE_DE_NAVIRE, competence: { id: 'ramer' }, vent: 'autres', colonne: 'avirons', localisations: ['avirons'], forcerLeRythme: [{ bonusM: 1, difficulty: 'difficile' }, { bonusM: 2, difficulty: 'tresDifficile' }], periodeDeTravail: 2 },
   ],
   'tables-de-coque.json': [
-    { id: 'navire', type: 'tables-de-coque', label: 'Navire', source: SOURCE_DE_NAVIRE, critiqueAZero: 'toutCoup' },
-    { id: 'navire-fluvial', type: 'tables-de-coque', label: 'Navire fluvial', source: SOURCE_DE_NAVIRE, critiqueAZero: 'toutCoup' },
+    { id: 'navire', type: 'tables-de-coque', label: 'Navire', source: SOURCE_DE_NAVIRE, critiqueAZero: 'toutCoup', comparaisonDesTailles: true },
+    { id: 'navire-fluvial', type: 'tables-de-coque', label: 'Navire fluvial', source: SOURCE_DE_NAVIRE, critiqueAZero: 'toutCoup', comparaisonDesTailles: true },
   ],
   'voies-de-deplacement.json': [
     { id: 'terrestre', type: 'voies-de-deplacement', label: 'Terrestre', source: SOURCE_DE_NAVIRE, procedure: 'route', decor: decorDeVoie },

@@ -4957,7 +4957,7 @@
         "quote": "the engine is primed with enough coal to last eight hours"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. #7421",
     "purchase": {
       "price": {
         "gold": 250,
@@ -4974,6 +4974,9 @@
         }
       }
     ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
     "propulsions": [
       {
         "propulsion": {
@@ -5000,7 +5003,8 @@
         "B": 10
       },
       "bodyShape": "vehicule",
-      "footprint": 1
+      "footprint": 1,
+      "size": "enorme"
     },
     "ship": {
       "crew": 1,
@@ -5020,7 +5024,7 @@
       "page": 108,
       "note": "DPG 29 l.32"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. #7421",
     "purchase": {
       "price": {
         "gold": 350,
@@ -5037,6 +5041,9 @@
         }
       }
     ],
+    "tableDeCoque": {
+      "id": "gyrocoptere"
+    },
     "propulsions": [
       {
         "propulsion": {
@@ -5063,7 +5070,8 @@
         "B": 10
       },
       "bodyShape": "vehicule",
-      "footprint": 1
+      "footprint": 1,
+      "size": "enorme"
     },
     "ship": {
       "crew": 1,
@@ -5090,7 +5098,7 @@
         "quote": "carries coal for a week's travel"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. #7421",
     "purchase": {
       "price": {
         "gold": 800,
@@ -5139,7 +5147,8 @@
         "B": 15
       },
       "bodyShape": "vehicule",
-      "footprint": 2
+      "footprint": 2,
+      "size": "enorme"
     },
     "ship": {
       "crew": 2,
@@ -5159,7 +5168,7 @@
       "page": 108,
       "note": "DPG 29 l.34"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. #7421",
     "purchase": {
       "price": {
         "gold": 1000,
@@ -5214,7 +5223,8 @@
         "B": 15
       },
       "bodyShape": "vehicule",
-      "footprint": 2
+      "footprint": 2,
+      "size": "monstrueuse"
     },
     "ship": {
       "crew": 2,
@@ -5248,7 +5258,7 @@
         "quote": "Dirigeable nain moyen"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. #7421",
     "purchase": {
       "price": {
         "gold": 2000,
@@ -5303,7 +5313,8 @@
         "B": 20
       },
       "bodyShape": "vehicule",
-      "footprint": 3
+      "footprint": 3,
+      "size": "monstrueuse"
     },
     "ship": {
       "crew": 3,
@@ -5330,7 +5341,7 @@
       "page": 108,
       "note": "DPG 29 l.36"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. #7421",
     "purchase": {
       "price": {
         "gold": 5000,
@@ -5385,7 +5396,8 @@
         "B": 30
       },
       "bodyShape": "vehicule",
-      "footprint": 4
+      "footprint": 4,
+      "size": "monstrueuse"
     },
     "ship": {
       "crew": 10,

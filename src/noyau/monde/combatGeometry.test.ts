@@ -16,14 +16,14 @@ describe('combatantsWithinRadius — défaut Z-AWARE (#798)', () => {
   it('un combattant au même (x,y) mais à un autre étage que le centre est HORS rayon', () => {
     const upper = mk('u', 5, 5, 1);
     const sameFloor = mk('s', 5, 5);
-    const found = combatantsWithinRadius(null, { x: 5, y: 5 }, 3, [upper, sameFloor]);
+    const found = combatantsWithinRadius(null, { x: 5, y: 5 }, 0, 3, [upper, sameFloor]);
     expect(found.map((c) => c.id)).toEqual(['s']);
   });
 
   it('un centre lui-même posé en étage (z fourni) ne compte que son étage', () => {
     const upper = mk('u', 5, 5, 1);
     const ground = mk('g', 5, 5);
-    const found = combatantsWithinRadius(null, { x: 5, y: 5, z: 1 }, 3, [upper, ground]);
+    const found = combatantsWithinRadius(null, { x: 5, y: 5, z: 1 }, 0, 3, [upper, ground]);
     expect(found.map((c) => c.id)).toEqual(['u']);
   });
 });

@@ -71,15 +71,15 @@ export function rigDuNavire(vehicule: Pick<VehicleData, 'propulsions'>, cat: Cat
 }
 
 /** La table de coque d'un véhicule : la sienne, sinon celle de la voie qu'il fait quand il sait la lire, sinon celle de sa
- *  première voie. Une table sans tirage ne se lit qu'à une voie du véhicule. MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756 ;
- *  EDOC 07 l.334. PUR. */
+ *  première voie. Une table sans colonne de gréement ne se lit qu'à une voie du véhicule. MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756 ;
+ *  EDOC 07 l.334 ; EER 014 l.49-58. PUR. */
 export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'tablesDeCoque'> | undefined {
   const vehicule = entreeDe('vehicles', coque.creatureId, cat);
   if (vehicule?.tableDeCoque) return entreeDe('tablesDeCoque', vehicule.tableDeCoque.id, cat);
   const deLaVoie = (voie: string | undefined) => entreeDe('tablesDeCoque', entreeDe('voiesDeDeplacement', voie, cat)?.tableDeCoque?.id, cat);
   const enVoie = deLaVoie(coque.voie);
-  const lisible = enVoie?.tirage
-    ? enVoie.tirage.selon !== 'propulsion' || (!!vehicule && rigDuNavire(vehicule, cat) !== null)
+  const lisible = enVoie?.tirage?.selon === 'propulsion'
+    ? !!vehicule && rigDuNavire(vehicule, cat) !== null
     : !!vehicule?.voies.some((v) => v.voie.id === coque.voie);
   return (lisible ? enVoie : undefined) ?? deLaVoie(premiereVoie(coque.creatureId, cat));
 }

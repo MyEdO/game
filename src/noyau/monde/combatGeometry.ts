@@ -392,14 +392,16 @@ export function entreDansLaZone(scene: Scene, rect: { x: number; y: number; z?: 
  * quel que soit `radiusTiles`) — un souffle posé au sol n'atteint plus un défenseur de muraille au-dessus.
  * Un appelant qui veut une vraie distance 3D (Taille + hauteur) passe `distanceDeCombat` en `dist`, comme
  * `triggeredEffects.ts` (centre = position d'un combattant, donc déjà au bon étage).
+ * `altitude` : celle du corps où l'aire est posée (`Combatant.altitude`), absente ou 0 pour une aire au sol ; quelle que
+ * soit `dist`, qui n'est pas à cette altitude est hors de l'aire. LDB 85 l.437
  */
 export function combatantsWithinRadius(
-  scene: Scene | null, center: Pt, radiusTiles: number, combatants: Combatant[], filter?: (c: Combatant) => boolean,
+  scene: Scene | null, center: Pt, altitude: number | undefined, radiusTiles: number, combatants: Combatant[], filter?: (c: Combatant) => boolean,
   dist: (center: Pt, c: Combatant) => number = (ctr, c) =>
     memeNiveau(scene, ctr, c.pos!) ? distanceEntre(echelleDe(scene), ctr, c.pos!) - debordDuCorps(scene, c) : Infinity,
 ): Combatant[] {
   return combatants
-    .filter((c) => c.pos && dist(center, c) <= radiusTiles && (!filter || filter(c)))
+    .filter((c) => c.pos && (c.altitude ?? 0) === (altitude ?? 0) && dist(center, c) <= radiusTiles && (!filter || filter(c)))
     .sort((a, b) => dist(center, a) - dist(center, b));
 }
 

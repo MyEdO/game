@@ -12,7 +12,7 @@ import { emptyScene, isWalkable, type Scene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { footprintTiles } from './monde/footprint';
+import { coteDeLEmpreinte, footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
 import { occupied } from './monde/combatGeometry';
 import { tileKey } from './monde/path';
 import { placeCombatant } from './monde/spawn';
@@ -26,6 +26,11 @@ import { garanti } from '../lib/garanti';
 import { findVehicleById } from '../data';
 import { tableDeLaCoque } from '../engine/shipBuild';
 import { vehicleCombatant } from '../engine/vehicle';
+import { attackModifiers } from '../engine/combat';
+import { refDeRegle } from '../engine/reglesChiffrees';
+import { ligneDe } from '../engine/modLine.testkit';
+import { fearSourceFor, sourceCombattant } from '../engine/psychology';
+import { avecLesCapsDuGeste } from './orientation';
 
 /** Une coque qui n'est PAS un navire (`profilNavalDe` : pas de facette `ship`) — EDOC 07 l.334, MDG 13 l.656. */
 const diligence = (id = 'dil', pos = { x: 7, y: 5 }): Combatant => spawnEnemy({ vehicule: 'diligence' }, id, pos);
@@ -118,6 +123,63 @@ describe('coque routière au combat : la scène porte son corps, qui ne bouge pa
     expect([banc.getState().facing.dil, capEnCombat(banc.getState(), 'dil')]).toEqual([undefined, 'N']);
     banc.getState().orienterVers('dil', dil.pos!, heros.pos!);
     expect([banc.getState().facing.dil, capEnCombat(banc.getState(), 'dil')]).toEqual([undefined, 'N']);
+  });
+});
+
+describe('un aéronef au combat : sa Taille compte pour le toucher, ni pour son empreinte ni pour la Peur (DPG 28 l.23)', () => {
+  const HEROS = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+  const appareil = (id: string) => spawnEnemy({ vehicule: id }, 'vol', { x: 9, y: 5 });
+  const APPAREILS = [['gyrocoptere', 1, 40], ['gyrobombardier', 1, 40], ['ballon-de-guerre', 2, 40], ['dirigeable-petit', 2, 60], ['dirigeable-moyen', 3, 60], ['dirigeable-grand', 4, 60]] as const;
+
+  it.each(APPAREILS)('%s : empreinte de %i, +%i au tir, +10 en mêlée au plus petit', (id, cote, auTir) => {
+    const c = appareil(id);
+    expect([footprintN(c), rayonDuCorps(c, 2), coteDeLEmpreinte({ id: 'vol', kind: 'personnage', pos: { x: 0, y: 0 }, vehicule: { id } } as never)]).toEqual([cote, cote, cote]);
+    const cat = catalogueDuProcessus();
+    const lignes = (kind: 'distance' | 'melee') => attackModifiers(HEROS, c, { label: 'Arme', type: kind, damage: { plusBF: false, flat: 4 }, qualities: [] }, { kind, env: [] } as never, cat).mods;
+    expect(ligneDe(lignes('distance'), refDeRegle('taille-cible-au-tir'))?.value).toBe(auTir);
+    expect(ligneDe(lignes('melee'), refDeRegle('taille-cible-au-tir'))).toBeUndefined();
+    expect(ligneDe(lignes('melee'), refDeRegle('taille-modificateurs-en-combat'))?.value).toBe(10);
+  });
+
+  it.each(APPAREILS)('%s ennemi ne fait ni Peur ni Terreur, une créature de sa Taille si (LDB 85 l.383)', (id) => {
+    const c = appareil(id);
+    expect(fearSourceFor(HEROS, sourceCombattant(c))).toBeNull();
+    expect(fearSourceFor(HEROS, sourceCombattant({ ...c, bodyShape: undefined }))?.kind).toBe('terreur');
+  });
+});
+
+describe('un véhicule mobile ne vire que par son déplacement ou sa manœuvre', () => {
+  const HEROS = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+  const enVol = () => {
+    banc = ouvrirLeBanc();
+    const vol = spawnEnemy({ vehicule: 'dirigeable-moyen' }, 'vol', { x: 9, y: 5 });
+    poser([{ ...HEROS, pos: { x: 2, y: 5 } }, vol]);
+    return vol;
+  };
+  const caps = () => { const { facing } = banc.getState(); return [facing[HEROS.id], facing.vol]; };
+
+  it('à l’ouverture, sans cap écrit, il garde le nord ; un corps vivant fait face à l’ennemi', () => {
+    enVol();
+    banc.getState().orienterLesCombattants();
+    expect(caps()).toEqual(['E', 'N']);
+  });
+
+  it('un geste d’attaque ou de Sort ne le tourne pas, qu’il en soit la cible ou l’auteur', () => {
+    const vol = enVol();
+    banc.setState({ facing: { [HEROS.id]: 'N', vol: 'N' } });
+    banc.setState((s) => avecLesCapsDuGeste(s, { [HEROS.id]: 'E', vol: 'O' }));
+    expect(caps()).toEqual(['E', 'N']);
+    banc.getState().orienterVers('vol', vol.pos!, { x: 2, y: 5 });
+    expect(caps()).toEqual(['E', 'N']);
+  });
+
+  it('son déplacement et sa manœuvre l’orientent', () => {
+    enVol();
+    banc.setState({ facing: { vol: 'N' } });
+    banc.getState().orienterSelonLeChemin('vol', [{ x: 9, y: 5 }, { x: 8, y: 5 }]);
+    expect(banc.getState().facing.vol).toBe('O');
+    banc.getState().virerLeNavire('vol', 2);
+    expect(banc.getState().facing.vol).toBe('N');
   });
 });
 

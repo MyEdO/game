@@ -95,6 +95,7 @@
       "id": "coque"
     },
     "critiqueAZero": "toutCoup",
+    "comparaisonDesTailles": true,
     "shrapnelHit": [
       {
         "op": "wounds",
@@ -241,7 +242,8 @@
     "parDefaut": {
       "id": "coque"
     },
-    "critiqueAZero": "toutCoup"
+    "critiqueAZero": "toutCoup",
+    "comparaisonDesTailles": true
   },
   {
     "id": "vehicule-a-quatre-roues",
@@ -276,5 +278,149 @@
       "note": "EDOC 07 l.332-347, l.249"
     },
     "critiqueAZero": "depassement"
+  },
+  {
+    "id": "dirigeable",
+    "type": "tables-de-coque",
+    "label": "Dirigeable",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.49-62"
+    },
+    "maison": "EER 014 l.49 tire la Localisation selon le côté de l'attaque, sans dire laquelle lire quand rien ne vient d'un côté connu : la colonne Côté. Un Critique que rien ne localise porte sur la coque, comme en mer (MDG 13 l.584). #7421",
+    "tirage": {
+      "selon": "cote",
+      "entries": [
+        {
+          "min": 1,
+          "max": 50,
+          "avant": {
+            "id": "coque"
+          },
+          "cote": {
+            "id": "ballon"
+          },
+          "arriere": {
+            "id": "moteur"
+          }
+        },
+        {
+          "min": 51,
+          "max": 60,
+          "avant": {
+            "id": "pont"
+          },
+          "cote": {
+            "id": "pont"
+          },
+          "arriere": {
+            "id": "pont"
+          }
+        },
+        {
+          "min": 61,
+          "max": 70,
+          "avant": {
+            "id": "moteur"
+          },
+          "cote": {
+            "id": "moteur"
+          },
+          "arriere": {
+            "id": "coque"
+          }
+        },
+        {
+          "min": 71,
+          "max": 100,
+          "avant": {
+            "id": "ballon"
+          },
+          "cote": {
+            "id": "coque"
+          },
+          "arriere": {
+            "id": "ballon"
+          }
+        }
+      ]
+    },
+    "parDefaut": {
+      "id": "coque"
+    },
+    "critiqueAZero": "toutCoup"
+  },
+  {
+    "id": "gyrocoptere",
+    "type": "tables-de-coque",
+    "label": "Gyrocoptère",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.49-62"
+    },
+    "maison": "DPG 28 l.27 renvoie à EER 014 pour les véhicules aériens, qui n'imprime que la table du dirigeable : un appareil sans enveloppe la lit, le Ballon y devenant la Coque. Sans côté connu, la colonne Côté ; un Critique que rien ne localise porte sur la coque (MDG 13 l.584). #7421",
+    "tirage": {
+      "selon": "cote",
+      "entries": [
+        {
+          "min": 1,
+          "max": 50,
+          "avant": {
+            "id": "coque"
+          },
+          "cote": {
+            "id": "coque"
+          },
+          "arriere": {
+            "id": "moteur"
+          }
+        },
+        {
+          "min": 51,
+          "max": 60,
+          "avant": {
+            "id": "pont"
+          },
+          "cote": {
+            "id": "pont"
+          },
+          "arriere": {
+            "id": "pont"
+          }
+        },
+        {
+          "min": 61,
+          "max": 70,
+          "avant": {
+            "id": "moteur"
+          },
+          "cote": {
+            "id": "moteur"
+          },
+          "arriere": {
+            "id": "coque"
+          }
+        },
+        {
+          "min": 71,
+          "max": 100,
+          "avant": {
+            "id": "coque"
+          },
+          "cote": {
+            "id": "coque"
+          },
+          "arriere": {
+            "id": "coque"
+          }
+        }
+      ]
+    },
+    "parDefaut": {
+      "id": "coque"
+    },
+    "critiqueAZero": "toutCoup"
   }
 ]

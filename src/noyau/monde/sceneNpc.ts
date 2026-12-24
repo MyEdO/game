@@ -131,6 +131,7 @@ function fiche(
   if (nom) c.label = nom;
   if (ent.faction) c.faction = ent.faction.id;
   if (ent.station) c.station = ent.station.id;
+  if (ent.altitude) c.altitude = ent.altitude;
   if (ent.important) c.important = true; // LDB 18 l.46
   const individu = individuDeRace(ent, cat);
   if (individu && porteLesDetails(cat)) {

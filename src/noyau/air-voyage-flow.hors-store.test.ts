@@ -6,6 +6,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { critiqueLu } from '../engine/shipCritical.testkit';
 import { runAirDays, type TrancheDeVol } from './airVoyageFlow';
 import type { CampaignVessel } from './etat';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -229,6 +230,35 @@ describe('les propulsions', () => {
     decolle();
     revues = [TIENT, BASCULE];
     expect(joueLeJour().filter((k) => k === 'volPropulsion'), 'au départ, puis au vent changé').toHaveLength(2);
+  });
+});
+
+describe('un Critique du moteur (EER 014 l.99)', () => {
+  const MOTEUR = critiqueLu('dirigeable', 'moteur', null).critique.rangee.id;
+  const avarier = (n: number) => set({ vessel: { ...get().vessel!, criticals: Array<string>(n).fill(MOTEUR) } });
+
+  it('réduit la vitesse d’un quart, turbines et ailettes ; deux se multiplient', () => {
+    const kmh = (critiques: number, propulsion: string) => {
+      aQuai({ km: 500 });
+      avarier(critiques);
+      decolle();
+      joueLeJour({}, { volPropulsion: propulsion });
+      return tranches()[0].km / (tranches()[0].minutes / HEURE);
+    };
+    expect([0, 1, 2].map((n) => kmh(n, 'turbine-aeronautique'))).toEqual([6, 4.5, 3.375]);
+    expect([0, 1].map((n) => kmh(n, 'ailettes'))).toEqual([2, 1.5]);
+  });
+
+  it('retire un DR au Test de Voile du décollage', () => {
+    const drDuDecollage = (critiques: number) => {
+      aQuai();
+      avarier(critiques);
+      decolle();
+      const { id } = jusquA('volDecollage');
+      surLesRevues(() => draineCascade(get, 1, pose({})));
+      return garanti(get().pendingCascade?.participants.find((e) => e.id === id)?.result?.sl, id, 'DR');
+    };
+    expect([1, 2].map((n) => drDuDecollage(n) - drDuDecollage(0))).toEqual([-1, -2]);
   });
 });
 

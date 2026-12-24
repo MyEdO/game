@@ -87,6 +87,9 @@
       }
     ],
     "procedure": "air",
+    "tableDeCoque": {
+      "id": "dirigeable"
+    },
     "decor": {
       "relief": [
         "relief-montagnes",

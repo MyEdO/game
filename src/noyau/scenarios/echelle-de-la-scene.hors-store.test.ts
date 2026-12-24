@@ -64,7 +64,7 @@ describe('#4127 — une scène à 10 m par case', () => {
   };
 
   it('un tir à 2 cases est à la bande de 20 m : Courte, sans Esquive de Bout Portant', () => {
-    expect(rangeBandId(20, 50, 1), 'témoin : 20 m pour une Portée de 50 m').toBe('courte');
+    expect(rangeBandId(20, 50, 1, {}, {}), 'témoin : 20 m pour une Portée de 50 m').toBe('courte');
     const { f, apercu } = tirADeuxCases(sceneA(10));
     expect(apercu.difficultyParts).toContainEqual(ligneDeRegle('portee-d-une-arme', 'courte'));
     expect(f?.bloque, 'la fenêtre de tir est ouverte, à portée').toBeNull();

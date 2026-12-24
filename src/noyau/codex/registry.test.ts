@@ -580,6 +580,17 @@ describe('Codex registry — LOT 1 #422 (famille NAVALE : Ports, Progression, Na
     expect(item.sections?.some((s) => s.title === 'Tourbillons')).toBe(true);
   });
 
+  it('la fiche d’une table de coque tirée selon le côté montre ses trois colonnes (EER 014 l.53-58)', () => {
+    const item = categoryByKey('tablesDeCoque')!.items.find((i) => i.id === 'dirigeable')!;
+    const tirage = item.sections?.find((s) => s.title === t('codex.fiche.tirageDeLaLocalisation'));
+    expect(tirage?.rows.map((r) => (r.t === 'kv' ? [r.k, r.v] : r))).toEqual([
+      ['01–50', 'Avant : coque · Côté : ballon · Arrière : moteur'],
+      ['51–60', 'Avant : pont · Côté : pont · Arrière : pont'],
+      ['61–70', 'Avant : moteur · Côté : moteur · Arrière : coque'],
+      ['71–00', 'Avant : ballon · Côté : coque · Arrière : ballon'],
+    ]);
+  });
+
   it('la fiche « Météo de la Mer des Griffes » (dataset-OBJET, MDG 13) projette le tirage quotidien + Vents', () => {
     const cat = categoryByKey('seaWeather')!;
     expect(cat.items).toHaveLength(1);

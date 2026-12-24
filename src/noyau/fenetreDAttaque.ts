@@ -58,6 +58,7 @@ import { isInanimate } from '../engine/structures';
 import { isVehicle } from '../engine/coque';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
+import { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import { peutEtreEmpoigne } from '../engine/grapple';
 import { itemCapability } from '../engine/capabilities';
@@ -89,15 +90,18 @@ export const LOCALISATIONS_A_L_ECRAN: readonly HitLocation[] = [tete, corps, bra
 type LieuVisable = { location: HitLocation; emplacement?: undefined } | { location?: undefined; emplacement: EntreeDuDataset<'localisationsDeCoque'>['id'] };
 
 /** Les lieux qu'une attaque peut viser sur `cible` : les Localisations d'un corps, ou les emplacements dont la table de la
- *  coque écrit les Critiques, à la colonne de sa propulsion quand elle se tire ; aucun sur un autre objet inanimé ni sur
- *  l'équipage. LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 */
+ *  coque écrit les Critiques, à la colonne de sa propulsion ou à celles de tous ses côtés quand elle se tire ; aucun sur un autre objet inanimé ni sur
+ *  l'équipage. LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 ; EER 014 l.49-58 */
 export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVisable[] {
   if (!isInanimate(cible)) return LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
   const table = isVehicle(cible) ? tableDeLaCoque(cible, cat) : undefined;
   if (!table) return [];
   const vehicule = entreeDe('vehicles', cible.creatureId, cat);
-  const tirage = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null);
-  const tirees = table.tirage && ((tirage && tablesDeLocalisationDeNavire(cat).get(tirage)?.rows) || []);
+  const greement = vehicule ? rigDuNavire(vehicule, cat) : null;
+  const tirees = table.tirage && coteDeCoqueSchema.options.flatMap((cote) => {
+    const tirage = tableDeLocalisationDeNavire(table, greement, cote);
+    return (tirage && tablesDeLocalisationDeNavire(cat).get(tirage)?.rows) || [];
+  });
   return documentsDeCritiques(cat).filter(({ document: { tables, localisation: { id } } }) =>
     tables.some((t) => t === table.id) && (!tirees || tirees.some((r) => r.id === id)) && !entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage,
   ).map(({ document }) => ({ emplacement: document.localisation.id }));

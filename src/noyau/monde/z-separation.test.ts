@@ -79,18 +79,18 @@ describe('z-blindness #807 — combatantsWithinRadius (aire/orchestrateur partag
   const center = { x: 5, y: 5 };
   it('POSITIF (défaut z-aware) — même étage, dans le rayon : inclus', () => {
     const c = mk('c', 6, 5, 0);
-    expect(combatantsWithinRadius(null, center, 2, [c])).toEqual([c]);
+    expect(combatantsWithinRadius(null, center, 0, 2, [c])).toEqual([c]);
   });
   it("NÉGATIF (défaut z-aware) — même (x,y), autre étage : EXCLU (distance Infinity)", () => {
     const c = mk('c', 6, 5, 1);
-    expect(combatantsWithinRadius(null, center, 2, [c])).toEqual([]);
+    expect(combatantsWithinRadius(null, center, 0, 2, [c])).toEqual([]);
   });
   it('NÉGATIF (dist=distanceDeCombat, empreinte) — même (x,y), étage supérieur réel : hors rayon', () => {
     const src = mk('src', 5, 5, 0, 0);
     const above = mk('above', 5, 5, 1, 4); // 2 cases de vertical
-    const withinFloor = combatantsWithinRadius(null, src.pos!, 1, [above], undefined, (_c, x) => distanceDeCombat(null, src, x));
+    const withinFloor = combatantsWithinRadius(null, src.pos!, 0, 1, [above], undefined, (_c, x) => distanceDeCombat(null, src, x));
     expect(withinFloor).toEqual([]);
-    const withinRadius2 = combatantsWithinRadius(null, src.pos!, 2, [above], undefined, (_c, x) => distanceDeCombat(null, src, x));
+    const withinRadius2 = combatantsWithinRadius(null, src.pos!, 0, 2, [above], undefined, (_c, x) => distanceDeCombat(null, src, x));
     expect(withinRadius2).toEqual([above]); // au rayon exact (2 cases), inclus — contrôle POSITIF de la formule
   });
 });

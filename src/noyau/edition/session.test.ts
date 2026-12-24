@@ -1359,7 +1359,7 @@ describe('les postes d’une coque au formulaire tiré du schéma (#3606 M1f)', 
 
   it('un poste s’ajoute par son engin de siège, sa pièce se choisit parmi eux, ses servants parmi les personnages de la scène sans coque ni autre poste, son coffre parmi les munitions de sa pièce, sa munition dans son coffre, qu’elle ne quitte pas', () => {
     const postes = coque(cogue).postes!;
-    expect(formulaireDe('entite', coque(cogue), cadreDeLaSession(cogue)).map((f) => f.key)).toContain('postes');
+    expect(formulaireDe('entite', coque(cogue), cadreDeLaSession(cogue)).map((f) => f.key)).toEqual(expect.arrayContaining(['postes', 'altitude']));
     expect(choix(cogue, ['postes', postes.length])).toEqual(engins.map((id) => ({ engin: { id } })));
     const ajoute = jouer(cogue, valeur(['postes'], [...postes, { engin: { id: engins[0] } }]), valeur(['postes', postes.length, 'engin', 'id'], engins[1]));
     expect(coque(ajoute).postes?.[postes.length]).toEqual({ engin: { id: engins[1] } });

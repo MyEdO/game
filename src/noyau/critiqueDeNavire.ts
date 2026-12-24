@@ -1,7 +1,7 @@
 /**
  * LE CRITIQUE D'UN NAVIRE À LA PORTE : sa Localisation, sa rangée, puis chaque dé que la rangée demande, une étape par
  * dé ; la rangée s'applique au dernier tombé, et le Critique suivant de la file s'ouvre derrière elle. Une chaîne pour la
- * bataille, la traversée et l'escale. MDG 13 l.568-584, l.656-702 ; MSRC 07 l.48-94 ; #6389
+ * bataille, la traversée et l'escale. MDG 13 l.568-584, l.656-702 ; MSRC 07 l.48-94 ; EER 014 l.49-103 ; #6389
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -59,6 +59,8 @@ export interface FileDeCritiques {
   auteurId?: string;
   /** `parDefaut` : la localisation par défaut de la table de la coque. */
   file: readonly ({ readonly id: string } | 'aTirer' | 'parDefaut')[];
+  /** Le côté de la coque d'où vient l'attaque, quand l'auteur de la file le connaît. EER 014 l.49 */
+  cote?: Parameters<typeof tableDeLocalisationDeNavire>[2];
   /** L'équipage n'encaisse rien de cette file. MDG 15 l.49-51 */
   equipageEpargne?: true;
   coup?: CoupSurLaCoque;
@@ -119,7 +121,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   ];
   if (tete === 'aTirer') {
     const vehicule = entreeDe('vehicles', coque.creatureId, cat);
-    const tableId = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null);
+    const tableId = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null, f.cote);
     if (!tableId) return sansTable();
     pousser(get, set, f, (commun, index) => tableStep({
       ...commun, id: `localisation-de-navire-${index}`, kind: 'localisationDeNavire', icon: 'journal/critique',
@@ -196,8 +198,8 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
 }
 
 /** La file `f` dont la tête est appliquée : le coup qui l'a causée ne vaut que pour elle. */
-const suiteDeLaFile = ({ coqueId, auteurId, equipageEpargne }: FileDeCritiques, file: FileDeCritiques['file']): FileDeCritiques => ({
-  file, ...(coqueId === undefined ? {} : { coqueId }), ...(auteurId === undefined ? {} : { auteurId }), ...(equipageEpargne ? { equipageEpargne } : {}),
+const suiteDeLaFile = ({ coqueId, auteurId, cote, equipageEpargne }: FileDeCritiques, file: FileDeCritiques['file']): FileDeCritiques => ({
+  file, ...(coqueId === undefined ? {} : { coqueId }), ...(auteurId === undefined ? {} : { auteurId }), ...(cote ? { cote } : {}), ...(equipageEpargne ? { equipageEpargne } : {}),
 });
 
 /** La tête de la file, tombée sur l'Équipage. MDG 13 l.584 ; MDG 15 l.49-51 ; MSRC 07 l.70 */

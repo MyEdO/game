@@ -16,7 +16,7 @@ import { deriveManeuverFromCrew, maneuverCrewTotal, shipManeuverParams } from '.
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { intentAllowedFor } from './netOwnership';
 import { voyageShip } from './seaVoyageFlow';
@@ -325,6 +325,33 @@ describe('un véhicule d’auteur tire sa table et ses Critiques, sans une ligne
     const banc = enBataille([ballon(cat, 'ballon-de-route')], null, cat);
     expect(critiquer(banc, enJeu(banc, 'ballon'), { localisation: 61 })).toEqual(['localisationDeNavire']);
     expect(enJeu(banc, 'ballon').critEntriesSuffered).toEqual(['nacelle-crevee']);
+  });
+});
+
+describe('un Critique d’aéronef (EER 014 l.49-103)', () => {
+  beforeEach(() => seedBattleRng(1));
+  const dirigeable = (equipage: string[] = []): Combatant => ({ ...vehicleCombatant(garanti(findVehicleById('dirigeable-moyen'), 'dirigeable-moyen', 'véhicule'), 'dirigeable')!, kind: 'heros', crewIds: equipage });
+
+  it.each([[undefined, 'ballon'], ['cote', 'ballon'], ['avant', 'coque'], ['arriere', 'moteur']] as const)('au d100 de 50, le côté %s lit %s', (cote, lieu) => {
+    const banc = enBataille([dirigeable()]);
+    subirLesCritiques(banc, { coqueId: 'dirigeable', file: ['aTirer'], ...(cote ? { cote } : {}) }, { localisation: 50 });
+    expect(critiquesDits(banc).map((c) => c.localisation)).toEqual([lieu]);
+  });
+
+  it('la file garde son côté d’un Critique au suivant', () => {
+    const banc = enBataille([dirigeable()]);
+    subirLesCritiques(banc, { coqueId: 'dirigeable', file: ['aTirer', 'aTirer'], cote: 'arriere' }, { localisation: 50 });
+    expect(critiquesDits(banc).map((c) => c.localisation)).toEqual(['moteur', 'moteur']);
+  });
+
+  it('le pont éprouve tous ceux qui s’y tiennent, et eux seuls : échec, 6 Dégâts moins le BE et les PA (l.83)', () => {
+    const aBord = (id: string, station: string | undefined, corps = 0): Combatant => ({ ...sailor(id), kind: 'heros', station, armour: { corps } as Combatant['armour'] });
+    const marins = [aBord('nu', 'pont'), aBord('cuirasse', 'pont', 2), aBord('ailleurs', undefined)];
+    const avant = marins.map((m) => m.wounds.current);
+    const banc = enBataille([dirigeable(marins.map((m) => m.id)), ...marins]);
+    subirLesCritiques(banc, { coqueId: 'dirigeable', file: [{ id: 'pont' }] });
+    draineCascade(banc.getState, 50, () => 99);
+    expect(marins.map((m, i) => avant[i] - enJeu(banc, m.id).wounds.current)).toEqual([3, 1, 0]);
   });
 });
 

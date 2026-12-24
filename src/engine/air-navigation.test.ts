@@ -5,6 +5,8 @@ import {
 } from './airNavigation';
 import { cargoOverload, overloadMaxEnc, overloadNominalMaxEnc } from './seaVoyage';
 import { propulsionsDuNavire } from './shipBuild';
+import { critiqueLu } from './shipCritical.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, NAVIGATION_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -52,7 +54,7 @@ const aeronef = (id: string) => ({
   hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' as const },
 });
 const propulsion = (id: string) => ({
-  id, type: 'propulsions' as const, label: id, source, competence: VOILE_D_AERONEF, vent: 'voiles' as const, colonne: 'avirons' as const, localisations: [],
+  id, type: 'propulsions' as const, label: id, source, competence: VOILE_D_AERONEF, vent: 'voiles' as const, localisations: [],
 });
 
 const cat = catalogueDeTest({
@@ -185,11 +187,19 @@ describe('la surcharge d’un aéronef (EER 014 l.37)', () => {
 
 describe('le pilote', () => {
   const pilote = (...skills: { id: string; spec: string }[]) => combattantDeTest({ skills: skills.map((s) => ({ ...s, characteristic: 'agilite' as const, advances: 10 })) });
-  const drs = (c: ReturnType<typeof pilote>, vehicule: string, enc = 0) => lignesDeDRDuPilote(c, vehicule, cargoOverload(enc, 100, 'air', cat), cat).map((l) => l.dr);
+  const drs = (c: ReturnType<typeof pilote>, vehicule: string, enc = 0) => lignesDeDRDuPilote(c, { creatureId: vehicule }, 'voile', cargoOverload(enc, 100, 'air', cat), cat).map((l) => l.dr);
 
   it('perd le DR du Savoir que sa fiche de véhicule exige, et celui de la surcharge', () => {
     expect([drs(pilote(VOILE_D_AERONEF), ZEPPELIN), drs(pilote(VOILE_D_AERONEF, FORGE), ZEPPELIN), drs(pilote(VOILE_D_AERONEF), PLANEUR)]).toEqual([[-2], [], []]);
     expect([drs(pilote(VOILE_D_AERONEF), ZEPPELIN, 125), drs(pilote(VOILE_D_AERONEF, FORGE), ZEPPELIN, 125)]).toEqual([[-2, -2], [-2]]);
+  });
+
+  it('perd le DR des Critiques du moteur à son Test de Voile, et de lui seul (EER 014 l.99)', () => {
+    const livre = catalogueDuProcessus();
+    const moteur = critiqueLu('dirigeable', 'moteur', null).critique.rangee.id;
+    const lignes = (critEntriesSuffered: string[], competence: string) =>
+      lignesDeDRDuPilote(pilote(VOILE_D_AERONEF, { id: 'savoir', spec: 'ingenierie' }), { creatureId: 'dirigeable-moyen', critEntriesSuffered }, competence, cargoOverload(0, 120, 'air', livre), livre).map((l) => l.dr);
+    expect([lignes([], 'voile'), lignes([moteur], 'voile'), lignes([moteur, moteur], 'voile'), lignes([moteur], 'ramer')]).toEqual([[], [-1], [-2], []]);
   });
 
   it('raté, il perd une heure par DR d’échec, une au moins, et la coque souffre à l’Échec stupéfiant (DPG 29 l.21)', () => {

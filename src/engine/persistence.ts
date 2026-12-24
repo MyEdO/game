@@ -138,7 +138,7 @@ export const REPORT_DE_COMBATTANT = {
   jauges: PERSISTE,
   xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,
   progression: PERSISTE, casesDeCarriere: PERSISTE,
-  pos: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
+  pos: rencontre(POSITION), altitude: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
   gainedAdvThisRound: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR),
   envWeather: rencontre(REGLE), // EDOC 8 l.82

@@ -288,7 +288,7 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { re
   const mpt = sceneMetresPerTile(s.scene);
   const gbf = () => bonusDeForce(ship, cat); // paresseux : la portée navale est fixe (number) → BF jamais évalué
   const maxRange = Math.max(...postes.map((p) => effectiveRange(p.item.range, gbf) ?? 0)); // mètres — la plus longue pièce du bord
-  if (maxRange && rangeBandId(distanceDeCombat(s.scene, ship, target, cat), maxRange, mpt, cat) == null)
+  if (maxRange && rangeBandId(distanceDeCombat(s.scene, ship, target, cat), maxRange, mpt, ship, target, cat) == null)
     return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
   return null;
 }

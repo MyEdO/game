@@ -1413,8 +1413,8 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
   if (w.minRangeBand) {
     const distanceTiles = distanceDeLAttaque(get(), active, target, w, get().catalogue);
     const rangeM = porteeDeTir(resolveTrapping, active, w, get().catalogue);
-    if (rangeM != null && belowMinRangeBand(distanceTiles, rangeM, w.minRangeBand, sceneMetresPerTile(get().scene), get().catalogue))
-      return { motif: 'tirTropProche', arme: dataLabel(w.label), bande: dataLabel(garanti(rangeBandName(distanceTiles, rangeM, sceneMetresPerTile(get().scene), get().catalogue), w.uid, 'bande de portée du tir trop proche')) };
+    if (rangeM != null && belowMinRangeBand(distanceTiles, rangeM, w.minRangeBand, sceneMetresPerTile(get().scene), active, target, get().catalogue))
+      return { motif: 'tirTropProche', arme: dataLabel(w.label), bande: dataLabel(garanti(rangeBandName(distanceTiles, rangeM, sceneMetresPerTile(get().scene), active, target, get().catalogue), w.uid, 'bande de portée du tir trop proche')) };
   }
   // Pièce d'artillerie à ARC (poste) : ne porte que dans son arc. NAVAL = relatif au cap de la coque support
   // (`shipOfCrew` → `capEnCombat`, `ship.pos`). EMPLACEMENT AU SOL (siège) : pas de coque (`shipOfCrew`
@@ -2110,7 +2110,7 @@ export function previewAttack(
   if (blocked) return { weapon, kind, inRange: true, blocked, target: 0, base, mods: [], dmg, difficulty: 'intermediaire' };
   const distanceTiles = kind === 'distance' ? dist : undefined;
   const rangeM = porteeDeTir(resolveTrapping, attacker, weapon, catalogueDu(get())); // Portée résolue (jet `{bf}` → BF×N) + modificateur de la munition sélectionnée ; null = hors bande
-  const inRange = kind === 'distance' ? (rangeM != null && rangeBandId(dist, rangeM, mpt, catalogueDu(get()), reglesIgnorees(attacker, weapon, catalogueDu(get()))) != null) : aLAllonge;
+  const inRange = kind === 'distance' ? (rangeM != null && rangeBandId(dist, rangeM, mpt, attacker, target, catalogueDu(get()), reglesIgnorees(attacker, weapon, catalogueDu(get()))) != null) : aLAllonge;
   // Ligne montée par le MONTEUR CANONIQUE (#1153) : base de combat NUE, composantes fondues dans la
   // valeur (lignes volatiles de Caractéristique — issue #202 — et mods de Test char-qualifiés) en
   // chips, PALIER composé par les circonstances (LDB 14 l.91-96) et MÊME écrêtage que le jet
@@ -2984,6 +2984,7 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
     return refus ? { kind: 'bloque', reason: refus } : { kind: 'attaque' };
   }
   // Mêlée hors d'Allonge :
+  if ((tgtGeom.altitude ?? 0) !== (geom.altitude ?? 0)) return { kind: 'bloque', reason: { motif: 'enVol', qui: nomDe(tgtGeom.altitude ? tgtGeom : geom) } }; // LDB 85 l.437
   // Une STRUCTURE (ADE II 8) est inanimée : pas de Charge ni d'approche-puis-frappe implicite (la
   // frapper est une ACTION délibérée, sans +1 Avantage ni `fromCharge` qui bloquerait « Renoncer »).
   // On refuse → le joueur s'approche par un clic-sol normal (undoable), puis frappe une fois au contact.
@@ -4881,7 +4882,7 @@ function ciblesDeLaVolee(get: Get, attacker: Combatant, principale: Combatant, r
   const depuis = attacker.pos;
   if (!battle || !depuis || !principale.pos) return [];
   return combatantsWithinRadius(
-    scene, principale.pos, porteeEnCases(rayonMeters, echelleDe(scene)), battle.combatants,
+    scene, principale.pos, principale.altitude, porteeEnCases(rayonMeters, echelleDe(scene)), battle.combatants,
     (c) => !isOutOfAction(c, cat) && (c === principale || campOf(c) !== campOf(attacker)) && !castTargetSightBlocked(get, depuis, c),
     (_centre, c) => distanceDeCombat(scene, principale, c, cat),
   );
@@ -5188,7 +5189,7 @@ export function inFiringBand(resolveTrapping: TrappingResolver, scene: Scene | n
   if (!shooter.pos || !target.pos) return true;
   if (weapon.type === 'distance') {
     const rm = porteeDeTir(resolveTrapping, shooter, weapon, cat);
-    return rm != null && rangeBandId(distanceDeCombat(scene, shooter, target, cat), rm, sceneMetresPerTile(scene), cat, reglesIgnorees(shooter, weapon, cat)) != null;
+    return rm != null && rangeBandId(distanceDeCombat(scene, shooter, target, cat), rm, sceneMetresPerTile(scene), shooter, target, cat, reglesIgnorees(shooter, weapon, cat)) != null;
   }
   return distanceDeContact(scene, shooter, target, cat) <= reachTiles(weapon, echelleDe(scene));
 }
@@ -10304,6 +10305,8 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     setVesselHull(get, set, hull.wounds.current, hull.wounds.max);
     const coqueDeTrajet = coqueDuNavireDeCampagne(get().travelPlan, vessel);
     if (coqueDeTrajet) synchroniserLesEtatsNavals(coqueDeTrajet, hull, cat);
+    const { travelPlan } = get();
+    if (travelPlan?.air) set({ travelPlan: { ...travelPlan, air: { ...travelPlan.air, altitude: hull.altitude ?? 0 } } });
   }
   // Réconciliation de la scène : tout combattant ISSU d'une entité de scène (identité unifiée,
   // Combatant.id === SceneEntity.id) et hors d'action quitte la scène, un navire seulement s'il a sombré : pris ou

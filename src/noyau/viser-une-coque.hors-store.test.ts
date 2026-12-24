@@ -28,8 +28,8 @@ const chute = [{ op: 'fall', hauteur: { metres: 1 } }];
 const moitie = [{ op: 'wounds', amount: { parTranche: 2, of: { degatsDuCoup: true } }, ignoreTB: false, ignoreAP: false }];
 const horsDUsage = [{ op: 'condition', id: { id: 'vehicule-hors-d-usage' }, value: 1 }];
 
-/** Le livre du jeu, plus deux tables de coque que rien d'autre n'écrit : `carriole` (sans tirage : essieu, plateau) et
- *  `nef` (enveloppe et nacelle, tirées), leurs Critiques, et un véhicule pour chacune. */
+/** Le livre du jeu, plus trois tables de coque que rien d'autre n'écrit : `carriole` (sans tirage : essieu, plateau),
+ *  `nef` (enveloppe et nacelle, tirées) et `aerostat` (un lieu par côté), leurs Critiques, et un véhicule pour chacune. */
 const CAT: Catalogue = (() => {
   const base = catalogueDuBanc();
   const vehicule = (id: string, de: string) => {
@@ -44,13 +44,16 @@ const CAT: Catalogue = (() => {
     'tables-de-coque.json': [...base['tables-de-coque.json'],
       { id: 'table-carriole', type: 'tables-de-coque', label: 'Carriole', source: SOURCE, critiqueAZero: 'depassement' },
       { id: 'table-nef', type: 'tables-de-coque', label: 'Nef', source: SOURCE, critiqueAZero: 'depassement', parDefaut: { id: 'nacelle' },
-        tirage: { selon: 'aucun', entries: [{ min: 1, max: 60, localisation: { id: 'enveloppe' } }, { min: 61, max: 100, localisation: { id: 'nacelle' } }] } }],
+        tirage: { selon: 'aucun', entries: [{ min: 1, max: 60, localisation: { id: 'enveloppe' } }, { min: 61, max: 100, localisation: { id: 'nacelle' } }] } },
+      { id: 'table-aerostat', type: 'tables-de-coque', label: 'Aérostat', source: SOURCE, critiqueAZero: 'toutCoup', parDefaut: { id: 'nacelle' },
+        tirage: { selon: 'cote', entries: [{ min: 1, max: 100, avant: { id: 'enveloppe' }, cote: { id: 'nacelle' }, arriere: { id: 'essieu' } }] } }],
     'critiques-de-coque.json': [...base['critiques-de-coque.json'],
       document('table-carriole', 'essieu', [{ id: 'essieu-rompu', label: 'Essieu rompu', note: 'Fixture.', ops: horsDUsage, crewHit: { crewTarget: { occupants: 'tous' }, ops: chute } }]),
       document('table-carriole', 'plateau', [{ id: 'plateau-troue', label: 'Plateau troué', note: 'Fixture.', crewHit: { crewTarget: { occupants: 'un' }, ops: moitie } }]),
       document('table-nef', 'enveloppe', [{ min: 1, max: 6, id: 'toile-eraflee', label: 'Toile éraflée', note: 'Fixture.' }], 6),
-      document('table-nef', 'nacelle', [{ id: 'nacelle-crevee', label: 'Nacelle crevée', note: 'Fixture.' }])],
-    'vehicles.json': [...base['vehicles.json'], vehicule('carriole', 'charrette'), vehicule('nef', 'barque-fluviale')],
+      document('table-nef', 'nacelle', [{ id: 'nacelle-crevee', label: 'Nacelle crevée', note: 'Fixture.' }]),
+      ...['enveloppe', 'nacelle', 'essieu', 'plateau'].map((lieu) => document('table-aerostat', lieu, [{ id: `aerostat-${lieu}`, label: lieu, note: 'Fixture.' }]))],
+    'vehicles.json': [...base['vehicles.json'], vehicule('carriole', 'charrette'), vehicule('nef', 'barque-fluviale'), vehicule('aerostat', 'barque-fluviale')],
   } as never, base.composition);
 })();
 
@@ -202,6 +205,22 @@ describe('le Critique d’un coup visé s’ouvre à l’emplacement', () => {
   });
 });
 
+describe('un aéronef encaisse comme un personnage et garde son cap (DPG 28 l.23)', () => {
+  it.each([SOLDAT, CHASSEUR])('le %s le blesse ; lui seul se tourne', (role) => {
+    face('dirigeable-moyen', role);
+    const heros = garanti(etat().battle!.combatants.find((c) => c.kind === 'heros'), role, 'héros').id;
+    expect(etat().facing[COQUE], 'sans cap écrit : le nord').toBe('N');
+    declarer();
+    partie!.envoyer({ type: 'jetLancer', args: ['attaque'] });
+    partie!.envoyer({ type: 'jetImposerLeResultat', args: ['attaque', 12] });
+    const degats = etat().pendingAttack!.result!.damage!;
+    partie!.envoyer({ type: 'jetValider', args: ['attaque'] });
+    const { wounds: { current, max }, characteristics: { endurance } } = enJeu(COQUE);
+    expect(max - current).toBe(Math.max(1, degats - Math.floor(endurance / 10)));
+    expect([etat().facing[heros], etat().facing[COQUE]]).toEqual(['E', 'N']);
+  });
+});
+
 describe('les véhicules du livre (EDOC 07 l.190-249, l.332-347)', () => {
   const lieux = (id: string) => lieuxVisables(vehicleCombatant(garanti(entreeDe('vehicles', id, CAT), id, 'véhicule'), id, undefined, CAT)!, CAT).map((l) => l.emplacement);
   it('chaque véhicule routier offre les emplacements de sa table ; un navire tait son équipage', () => {
@@ -211,6 +230,12 @@ describe('les véhicules du livre (EDOC 07 l.190-249, l.332-347)', () => {
     expect(lieux('cogue')).not.toContain('equipage');
     expect(lieux('cogue')).toContain('greement');
     expect(lieux('cogue'), 'MDG 13 l.571 : une cogue n’a pas d’avirons').not.toContain('avirons');
+  });
+
+  it('un aéronef offre l’union des trois côtés, sans doublon, dans l’ordre de sa table ; sans enveloppe, aucun ballon (EER 014 l.53-58)', () => {
+    expect(lieux('dirigeable-moyen')).toEqual(['coque', 'ballon', 'moteur', 'pont']);
+    expect(lieux('gyrocoptere')).toEqual(['coque', 'moteur', 'pont']);
+    expect(lieux('aerostat'), 'un lieu par côté, le plateau d’aucun').toEqual(['enveloppe', 'nacelle', 'essieu']);
   });
 
   it('la roue d’un chariot l’immobilise sans jeter ses occupants (l.343)', () => {

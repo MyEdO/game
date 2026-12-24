@@ -349,14 +349,14 @@
     "type": "raw.manifest",
     "label": "Localisations d'un dirigeable",
     "ticket": "#7421",
-    "bloque": "Non joué : la Localisation touchée selon le côté de l'attaque (EER 014 l.49-58), qui attend la visée d'une partie de véhicule (#7491)."
+    "bloque": "Non joués : la Localisation lue au dé d'attaque inversé et le côté d'où vient l'attaque (EER 014 l.49) ; un coup non visé tire 1d100 dans la colonne Côté."
   },
   {
     "id": "4e/aeronefs#critiques-d-un-dirigeable",
     "type": "raw.manifest",
     "label": "Critiques d'un dirigeable",
     "ticket": "#7421",
-    "bloque": "Non joués : les Coups Critiques de la Coque, du Pont, du Moteur et du Ballon (EER 014 l.62-66, l.83-93, l.99, l.103)."
+    "bloque": "Non joués : la cargaison qui se déverse de la Coque (EER 014 l.66), l'Explosion qui touche le Pont (EER 014 l.85-93), l'altitude maximum que réduit le Ballon (EER 014 l.103) et la perte d'altitude à tout Coup Critique en vol (DPG 29 l.21)."
   },
   {
     "id": "4e/aeronefs#incendie-a-bord-d-un-dirigeable",

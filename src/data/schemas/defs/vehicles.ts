@@ -5,7 +5,7 @@ import { nommerChamps } from '../grammaire/meta';
  * clé d'ENVELOPPE, posée par la fabrique.
  */
 import { z } from 'zod';
-import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema } from '../grammaire/valeurs';
+import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, sizeCategorySchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { profilDePropulsionSchema, savoirDuPiloteSchema, stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
@@ -112,9 +112,11 @@ const doc = document(
       bodyShape: z.literal('vehicule'),
       /** Côté N de l'empreinte de grille N×N (`footprintN`, `src/noyau/monde/footprint.ts`) ; absent = 1. */
       footprint: z.number().int().positive().optional(),
+      /** DPG 28 l.23 ; LDB 85 l.342-344 */
+      size: sizeCategorySchema.optional(),
       /** AA 10 l.23 ; AA 10 l.28-39 */
       couvertPenalty: couvertDifficultySchema.optional(),
-    }), { char: { label: "caractéristiques" }, bodyShape: { label: "forme" }, footprint: { label: "emprise" }, couvertPenalty: { label: 'Pénalité de Couvert' } }).optional(),
+    }), { char: { label: "caractéristiques" }, bodyShape: { label: "forme" }, footprint: { label: "emprise" }, size: { label: 'Taille' }, couvertPenalty: { label: 'Pénalité de Couvert' } }).optional(),
     /** Facette NAVIRE (profil naval MDG 12). */
     ship: nommerChamps(z.strictObject({
       crew: z.number(),
@@ -163,7 +165,7 @@ const doc = document(
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
     hull: {
       label: 'Facette Coque',
-      hint: 'Profil à PV de la coque : Endurance et Blessures, emprise et couvert',
+      hint: 'Profil à PV de la coque : Endurance et Blessures, emprise, Taille et couvert',
     },
     ship: { label: 'Facette Navire', hint: 'Équipage, manœuvrabilité, longueur et capacité du profil naval' },
     ponts: { label: 'Ponts', hint: 'Les cartes box-drawing des ponts, du plus bas au plus haut, puis la hauteur au-dessus de la flottaison de chaque glyphe de case' },

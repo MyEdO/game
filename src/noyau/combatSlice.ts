@@ -299,6 +299,7 @@ import { siegeEmplacementEntity } from './monde/siegeEmplacement';
 import {
   applyShipPostes,
   autoFormCrews,
+  poserLAltitude,
   shipOfCrew,
   vehiculeDeBord,
   servablePostes,
@@ -1202,9 +1203,10 @@ export function createCombatSlice(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active) return;
       const parti = { ...mouvementDonne(scene, battle, active), action: null, reachable: new Map() };
-      if (vehiculeDeBord(battle.combatants, active, get().catalogue)) {
+      const vehicule = vehiculeDeBord(battle.combatants, active, get().catalogue);
+      if (vehicule) {
         const bord = descendreDuBord(battle, scene, active, { idNeuf: get().forgerUnId, catalogue: get().catalogue });
-        if (!bord) return void refuserGesteDuSiege(get, set, { motif: 'caseHorsDAtteinte' });
+        if (!bord) return void refuserGesteDuSiege(get, set, vehicule.altitude ? { motif: 'enVol', qui: nomDe(vehicule) } : { motif: 'caseHorsDAtteinte' });
         const descente = evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'pied-a-terre' } });
         set({ battle: { ...battle, ...parti, log: prolonger(get(), battle.log, [descente, ...evLines(bord, 'etat', active.id)]) } });
         return void bus.emit(EVT.SCENE_DIRTY);
@@ -2306,6 +2308,8 @@ export function createCombatSlice(get: Get, set: Set) {
         const bord = vehiculeDeBord(all, c, cat);
         if (bord?.pos) c.pos = { ...bord.pos };
       }
+      // L'altitude de chaque véhicule, à lui et à son équipage : celle du vol pour l'appareil du groupe, sinon celle de son entité.
+      for (const v of all.filter(isVehicle)) poserLAltitude(all, v, (estLeNavireDeCampagne(v, vessel0) ? travelPlan?.air?.altitude : undefined) ?? v.altitude ?? 0);
       // Hauteur métrique au SPAWN : stampe `pos.h` (relief de la scène) sur TOUS les combattants posés —
       // héros, ennemis, structures et montures — pour que la distance verticale et le −10 « en contrebas »
       // partent justes (RAFRAÎCHIE ensuite à chaque déplacement via `placeCombatant`).
@@ -2367,10 +2371,10 @@ export function createCombatSlice(get: Get, set: Set) {
       // La rencontre est celle du GROUPE : chaque membre, entrant ou non, y repart de ses compteurs de rencontre
       // (`compteursDeRencontreRemis`). #5347 ; MyEdO/game#5204
       set({ ...resetFields('combatStart'), battle, mode: 'battle', scene: deboutScene, party: get().party.map((h) => compteursDeRencontreRemis(h, get().catalogue)) });
+      get().orienterLesCombattants();
       const ouverture = doSurprise ? { surprise: enc.surprise! } : {};
       if (!phaseDInitiative) poursuivreLOuverture(get, set, ouverture);
       else if (!ouvrirLaPhaseDInitiative(get, set, ouverture)) reprendreLOuverture(get, set, ouverture);
-      get().orienterLesCombattants();
       bus.emit(EVT.SCENE_DIRTY);
     },
 

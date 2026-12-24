@@ -125,6 +125,15 @@ export function shipOfCrew<C extends Pick<Combatant, 'crewIds'>>(combatants: rea
   return combatants.find((c) => c.crewIds?.includes(crewId));
 }
 
+/** Pose `vehicule` et tout son équipage (`crewIds`), station tenue ou non, à `pieds` du sol, 0 au sol : la seule écriture
+ *  de `Combatant.altitude` en combat. */
+export function poserLAltitude(combatants: readonly Combatant[], vehicule: Combatant, pieds: number): void {
+  for (const c of [vehicule, ...combatants.filter((x) => vehicule.crewIds?.includes(x.id))]) {
+    if (pieds) c.altitude = pieds;
+    else delete c.altitude;
+  }
+}
+
 /** Ce qu'un corps, combattant ou personnage de scène, dit de son bord. */
 type CorpsABord = Pick<Combatant, 'id' | 'crewIds' | 'station' | 'creatureId' | 'upgrades'>;
 

@@ -71,7 +71,7 @@ describe('chaque distance de règle mesurée sur une scène libre vaut ses mètr
     expect([porteeEnCases(0, LIBRE), reachTiles(null, LIBRE)]).toEqual([0, 1]);
     const a21m = distanceEntre(LIBRE, { x: 0, y: 0 }, { x: 6.3, y: 8.4 });
     expect(enMetres(a21m)).toBeCloseTo(21, 9);
-    const extreme = (portee: number) => rangeBandId(a21m, portee / 3, M_PAR_UNITE);
+    const extreme = (portee: number) => rangeBandId(a21m, portee / 3, M_PAR_UNITE, {}, {});
     expect([extreme(21.1) !== null, extreme(20.9)]).toEqual([true, null]);
   });
 

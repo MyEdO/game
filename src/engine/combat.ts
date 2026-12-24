@@ -1010,7 +1010,7 @@ export function attackModifiers(
   if (opts.kind === 'distance') {
     // Portée RÉSOLUE à l'usage (jet `{bf}` → BF×N ; mètres fixes inchangés) + modificateur de la munition tirée.
     const rangeM = opts.distanceTiles == null ? null : porteeDeTir(opts.resolveTrapping, attacker, weapon, cat);
-    const band = opts.distanceTiles != null && rangeM != null ? rangeBandId(opts.distanceTiles, rangeM, opts.metresPerTile, cat, reglesIgnorees(attacker, weapon, cat)) : null;
+    const band = opts.distanceTiles != null && rangeM != null ? rangeBandId(opts.distanceTiles, rangeM, opts.metresPerTile, attacker, target, cat, reglesIgnorees(attacker, weapon, cat)) : null;
     const sansPorteeAuContact = !!target && isEngagedWith(attacker, target, cat) && qualiteACapacite(weapon, 'sansModificateurDePorteeAuContact', cat) !== undefined; // CRB 086 l.254
     if (band && !sansPorteeAuContact) {
       const sansPenalite = qualiteACapacite(weapon, 'sansPenaliteDePortee', cat) !== undefined; // LSS 32 l.43
@@ -1705,34 +1705,43 @@ type RangeeDeRegleData = NonNullable<EntreeDuDataset<'regles'>['rangees']>[numbe
  *  `LDB 14 l.50-86` ; `CRB 086 l.126`) dont le plafond, en mètres ou en facteur de la Portée `rangeMeters`, contient la
  *  distance ; `undefined` au-delà. Une arme qui ignore la règle (`ignorees`, `reglesIgnorees`) n'a que sa Portée : la
  *  rangée au plafond d'une Portée, jusqu'à elle. LDB 62 l.101 ; CRB 086 l.198
+ *  `cible` en vol pour un `tireur` au sol (`Combatant.altitude`) : la rangée suivante, aucune après la dernière. LDB 85 l.437
  *  `metresPerTile` = échelle de la Scène (`sceneMetresPerTile`), LDB 15 l.12. */
 function rangeBandAt(
-  distanceTiles: number, rangeMeters: number, metresPerTile: number, cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees> | undefined,
+  distanceTiles: number, rangeMeters: number, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'> | null | undefined, cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees> | undefined,
 ): RangeeDeRegleData | undefined {
   const m = distanceTiles * metresPerTile;
   const rangees = rangeesDeRegle('portee-d-une-arme', cat);
-  if (ignorees?.has('portee-d-une-arme')) return m <= rangeMeters ? rangees.find((b) => b.plafond === 1) : undefined;
-  return rangees.find((b) => m <= (b.plafondMetres ?? rangeMeters * b.plafond!));
+  const cran = cible?.altitude && !tireur.altitude ? 1 : 0;
+  if (ignorees?.has('portee-d-une-arme')) return !cran && m <= rangeMeters ? rangees.find((b) => b.plafond === 1) : undefined;
+  const rang = rangees.findIndex((b) => m <= (b.plafondMetres ?? rangeMeters * b.plafond!));
+  return rang < 0 ? undefined : rangees[rang + cran];
 }
 
 /** Nom de la bande de portée — pour l'affichage. */
-export function rangeBandName(distanceTiles: number, rangeMeters: number, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return rangeBandAt(distanceTiles, rangeMeters, metresPerTile, cat, undefined)?.label ?? null;
+export function rangeBandName(
+  distanceTiles: number, rangeMeters: number, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'> | null | undefined, cat: Catalogue = catalogueDuProcessus(),
+): string | null {
+  return rangeBandAt(distanceTiles, rangeMeters, metresPerTile, tireur, cible, cat, undefined)?.label ?? null;
 }
 
 /** id STABLE de la bande de portée courante (≠ libellé) ; null si hors de portée. */
 export function rangeBandId(
-  distanceTiles: number, rangeMeters: number, metresPerTile: number, cat: Catalogue = catalogueDuProcessus(), ignorees: ReturnType<typeof reglesIgnorees> | undefined = undefined,
+  distanceTiles: number, rangeMeters: number, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'> | null | undefined,
+  cat: Catalogue = catalogueDuProcessus(), ignorees: ReturnType<typeof reglesIgnorees> | undefined = undefined,
 ): RangeBandId | null {
-  return (rangeBandAt(distanceTiles, rangeMeters, metresPerTile, cat, ignorees)?.id as RangeBandId | undefined) ?? null;
+  return (rangeBandAt(distanceTiles, rangeMeters, metresPerTile, tireur, cible, cat, ignorees)?.id as RangeBandId | undefined) ?? null;
 }
 
 /** Le tir est-il REFUSÉ car la cible est plus PROCHE que la bande minimale autorisée de l'arme (machines de
  *  siège ADE II 8 l.251/253 : « à Bout Portant » / « distance inférieure à leur Portée Courte ») ? C'est
  *  un REFUS, pas un malus. `false` si l'arme n'a pas de minimale, ou si la cible est HORS de portée (autre
  *  gate) — on ne refuse QUE parce qu'elle est trop proche. */
-export function belowMinRangeBand(distanceTiles: number, rangeMeters: number, minBand: RangeBandId, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const cur = rangeBandId(distanceTiles, rangeMeters, metresPerTile, cat);
+export function belowMinRangeBand(
+  distanceTiles: number, rangeMeters: number, minBand: RangeBandId, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'> | null | undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): boolean {
+  const cur = rangeBandId(distanceTiles, rangeMeters, metresPerTile, tireur, cible, cat);
   if (cur == null) return false; // hors de portée : géré ailleurs, pas « trop proche »
   const ordre: readonly RangeBandId[] = RANGEES_DE_REGLE['portee-d-une-arme'];
   return ordre.indexOf(cur) < ordre.indexOf(minBand);
@@ -1766,7 +1775,7 @@ export function rangedDefenseModes(
   const modes = new Set<'parade' | 'esquive'>();
   if (isEngagedWith(attacker, defender)) modes.add('parade'); // tireur Engagé (l.70) : toute Corps à corps
   else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (l.307) ; ZI 13 l.193
-  if (porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, cat, reglesIgnorees(attacker, weapon, cat)) === 'bout-portant')
+  if (porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, attacker, defender, cat, reglesIgnorees(attacker, weapon, cat)) === 'bout-portant')
     modes.add('esquive'); // Bout Portant (l.62)
   if ((bouclierQuiCompte(defender, bouclierDuBinome, weapon.type, cat)?.pa ?? 0) >= 2) modes.add('esquive'); // CRB 087 l.36
   if (sansEsquive(defender)) modes.delete('esquive');
@@ -1818,12 +1827,12 @@ export function resolveRanged(
   const atkVal = combatValue(attacker, 'distance', weapon, cat);
   const rangeM = porteeDeTir(resolveTrapping, attacker, weapon, cat);
   const ignorees = reglesIgnorees(attacker, weapon, cat);
-  if (distanceTiles != null && rangeM != null && rangeBandId(distanceTiles, rangeM, metresPerTile, cat, ignorees) == null)
+  if (distanceTiles != null && rangeM != null && rangeBandId(distanceTiles, rangeM, metresPerTile, attacker, defender, cat, ignorees) == null)
     return { hit: false, attackerRoll: 0, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: { id: 'horsDePortee', attaquant: nomDe(attacker) } };
   const avantLeJet = { kind: 'distance' as const, location, emplacement, distanceTiles, env, metresPerTile, resolveTrapping };
   const m = attackModifiers(attacker, defender, weapon, avantLeJet, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }), malus: malusDeCombat(avecDR(m, modsDR ?? []), combatValueModParts(attacker, 'distance', weapon, cat), cat) };
-  const portee = porteeDuTir(distanceTiles, rangeM, metresPerTile, cat, ignorees);
+  const portee = porteeDuTir(distanceTiles, rangeM, metresPerTile, attacker, defender, cat, ignorees);
   const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat)), combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat); // LDB 12 l.160 ; LDB 16 l.113
   const atkBd = bd(attackTestLabel(attacker, weapon, 'distance', cat), atkVal, atk, composeAttack(avecDR(attackModifiers(attacker, defender, weapon, { ...avantLeJet, solde: atk.soldeDAvantage }, cat), modsDR ?? []), cat), cat);
   // Tir DÉFENDU (RAW : Protectrice 2+ LDB 62 l.296 / Bout Portant 14 l.40 / tireur Engagé 14 l.41) →
@@ -1839,9 +1848,10 @@ export function resolveRanged(
 
 /** La portée d'un tir à `distanceTiles` cases d'une arme de Portée `rangeMeters` : bout portant dans sa première bande. */
 export function porteeDuTir(
-  distanceTiles: number | undefined, rangeMeters: number | null | undefined, metresPerTile: number, cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees>,
+  distanceTiles: number | undefined, rangeMeters: number | null | undefined, metresPerTile: number, tireur: Pick<Combatant, 'altitude'>, cible: Pick<Combatant, 'altitude'>,
+  cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees>,
 ): PorteeDuCoup {
-  return distanceTiles != null && rangeMeters != null && rangeBandId(distanceTiles, rangeMeters, metresPerTile, cat, ignorees) === 'bout-portant' ? 'bout-portant' : 'distance';
+  return distanceTiles != null && rangeMeters != null && rangeBandId(distanceTiles, rangeMeters, metresPerTile, tireur, cible, cat, ignorees) === 'bout-portant' ? 'bout-portant' : 'distance';
 }
 
 /** Jet d'attaque FIGÉ d'un TIR (Test de Projectiles, mods de portée/Taille/État inclus) — mirror de
@@ -1861,7 +1871,7 @@ export function rollRangedAttacker(
   const m = attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping }, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }), malus: malusDeCombat(m, combatValueModParts(attacker, 'distance', weapon, cat), cat) };
   const cible = cibleDuJetDeCombat(combatValue(attacker, 'distance', weapon, cat), 'intermediaire', combineMods(m.mods, cat));
-  const portee = porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, cat, reglesIgnorees(attacker, weapon, cat));
+  const portee = porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, attacker, defender, cat, reglesIgnorees(attacker, weapon, cat));
   return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat); // LDB 12 l.160
 }
 
@@ -2264,10 +2274,12 @@ function applyHit(
   // EDO 11 l.91-95
   const armeDeBris = weapon.unarmed ? undefined : weapon;
   if (isObjet(defender) && !sansDegats) damage = degatsDEnfoncement(attacker, armeDeBris, dr, 0);
+  // MDG 12 l.232
+  const lieuDesPA = isVehicle(defender) ? 'corps' : loc;
   const woundsLost = hullBlocked || sansDegats ? 0
     : isObjet(defender) ? degatsDEnfoncement(attacker, armeDeBris, dr, bonus(effectiveChar(defender, 'endurance', cat)))
     // MDG 13 l.614, l.618-637 ; LDB 13 l.159-163.
-    : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, hullAdj ? 'corps' : loc) - ignoredAP, hullAdj ? 0 : 1, attacker, cat, paMagiqueExterneA(paExterne, loc)); // MDG 12 l.232
+    : woundsFromHit(weapon, defender, lieuDesPA, damage - (hullAdj && 'extraTB' in hullAdj ? hullAdj.extraTB : 0), paExterneA(paExterne, lieuDesPA) - ignoredAP, hullAdj ? 0 : 1, attacker, cat, paMagiqueExterneA(paExterne, loc));
   const newWounds = defender.wounds.current - woundsLost;
   const defeated = newWounds <= 0;
   // LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544.

@@ -399,7 +399,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
     // déclenché SOURCE-AGNOSTIQUE (Trait/Talent/Atout/État portant `on:{near,radiusMeters}`) applique son Flow
     // de GameOps à TOUTES les cibles du rayon — MÊME collecte que munitions/zoneBlast/manœuvres.
     const { parmi } = on;
-    const candidats = combatantsWithinRadius(get().scene, center.pos, radius, battle.combatants,
+    const candidats = combatantsWithinRadius(get().scene, center.pos, center.altitude, radius, battle.combatants,
       (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat)
         && (inner === undefined || dist(c) > inner)
         && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, catalogue: cat }), cat)),

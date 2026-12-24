@@ -44,6 +44,8 @@ export interface InanimateSpec {
   /** Empreinte de grille (`footprintN`) : coque (`hull.footprint`), engin qui en déclare une (`siegeFootprint`). Posée
    *  seulement si fournie. */
   footprint?: number;
+  /** DPG 28 l.23 */
+  size?: Combatant['size'];
   /** Pièce SERVIE explicitement inerte (affût d'artillerie) : pas de tour propre, pas de PV. */
   inert?: boolean;
 }
@@ -67,6 +69,7 @@ export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueD
     bodyShape: s.bodyShape,
     psychImmune: true, // un objet inerte ignore la Psychologie
     movement: 0,
+    ...(s.size ? { size: s.size } : {}),
   };
   const c: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures, s.hull?.woundsB ?? 0, undefined, cat) };
   if (s.traits) c.traits = s.traits;

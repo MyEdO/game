@@ -242,3 +242,16 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     expect(banc.getState().pendingRoundStart, 'la main a quitté la cogue : pause de début de Round').not.toBeNull();
   });
 });
+
+describe('duel-naval — un assaillant non repéré entre au combat le bord en batterie', () => {
+  it('la cogue ne reprend ni son cap écrit ni sa case : son bord le plus armé porte sur le Grimm', () => {
+    const { scene } = scenarioConstruit;
+    banc.getState().fixerLeGroupe(scenario.construire(idsDeTest, CAT).party);
+    banc.getState().lancerLaScene({ ...scene, encounters: scene.encounters.map((e) => ({ ...e, surprise: 'groupe' as const })) });
+    banc.getState().lancerLeCombat('duel');
+    const cogue = ship('cogue-duel'), grimm = ship('grimm-duel');
+    const cap = banc.getState().facing[cogue.id];
+    expect(cap).not.toBe(scene.entities.find((e) => e.id === cogue.id)!.facing);
+    expect(targetArc(cap, cogue.pos!, grimm.pos!)).toBe(mostArmedSide(cogue));
+  });
+});

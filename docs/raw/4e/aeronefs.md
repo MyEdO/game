@@ -152,13 +152,19 @@ huit heures de charbon, quatre s'il use souvent de son canon à vapeur (DPG 29 l
 
 ## Altitude
 
-**Source :** EER 014 l.11, l.45 · DPG 29 l.27
+**Source :** EER 014 l.11, l.45 · DPG 29 l.27 · LDB 85 l.437
 
 > « Sauf s'il est décidé de voler plus haut, partez du principe que le ballon vole à 30 mètres d'altitude. » — EER 014 l.11
 
 Le *Loup du Ciel* monte jusqu'à 600 mètres :
 
 > « Pour chaque heure passée au-dessus de 150 mètres, le moteur consomme 2 Enc de charbon par tranche de 150 mètres supplémentaire. » — EER 014 l.45
+
+**Lecture du jeu** (maison, révisable, #7421). La règle de la cible en vol du Trait Vol (LDB 85 l.437) vaut pour tout appareil
+en vol et son équipage : du sol, la Portée monte d'une catégorie, Extrême est hors de portée, comme toute cible en vol d'une arme
+à Portée unique ; un tireur en vol garde la Portée ordinaire. Deux corps d'altitudes différentes ne sont pas au contact, et une
+aire ne prend que qui est à l'altitude de son centre. Limite : une créature au Trait Vol n'a pas d'état « en vol » dans le jeu,
+elle se vise et se frappe comme au sol.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsaltitude)
 

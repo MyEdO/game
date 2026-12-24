@@ -12,6 +12,7 @@ import { basculesDeForce } from './forceDuVent';
 import { riverForces } from './riverNavigation';
 import type { CargoOverload } from './seaVoyage';
 import type { PropulsionDuNavire } from './shipBuild';
+import { drDuCritiqueDeNavire } from './shipCritical';
 import { possesses } from './skills';
 import { palierDuJet } from './tests';
 import type { Combatant, LigneDeDR } from './types';
@@ -76,14 +77,19 @@ export function autonomie(carburant: Carburant, deja: number, soute: number): nu
 
 // ── Pilotage ─────────────────────────────────────────────────────────────────────────────────────
 
-/** Les lignes de DR du pilote `pilote` de l'aéronef `vehicleId` sous la `surcharge` de sa cale. EER 014 l.7, l.37 ; DPG 28 l.19. PUR. */
-export function lignesDeDRDuPilote(pilote: Combatant, vehicleId: string, surcharge: CargoOverload, cat: Catalogue): LigneDeDR[] {
-  const savoir = entreeDe('vehicles', vehicleId, cat)?.ship?.savoirDuPilote;
+/** Les lignes de DR du pilote `pilote` de l'aéronef `coque` à son Test de la Compétence `competence`, sous la `surcharge` de sa
+ *  cale et ses Critiques. EER 014 l.7, l.37, l.99 ; DPG 28 l.19. PUR. */
+export function lignesDeDRDuPilote(
+  pilote: Combatant, coque: Pick<Combatant, 'creatureId' | 'critEntriesSuffered'>, competence: string, surcharge: CargoOverload, cat: Catalogue,
+): LigneDeDR[] {
+  const savoir = entreeDe('vehicles', coque.creatureId, cat)?.ship?.savoirDuPilote;
   const lignes: LigneDeDR[] = [];
   if (savoir && !possesses(pilote, savoir.competence, cat))
     lignes.push({ label: t('air.sansLaCompetence', { competence: refLabel('skills', savoir.competence, undefined, cat) }), dr: savoir.dr, famille: 'circonstance', ref: { category: 'skills', id: savoir.competence.id } });
   if (surcharge.drDeManoeuvre !== 0)
     lignes.push({ label: surcharge.label, dr: surcharge.drDeManoeuvre, famille: 'circonstance', ref: { category: 'airNavigation', id: 'airNavigation' } });
+  const critiques = drDuCritiqueDeNavire(coque.critEntriesSuffered, competence, cat);
+  if (critiques !== 0) lignes.push({ label: t('codex.fiche.rangeesDeCritiqueDeCoque'), dr: critiques, famille: 'circonstance' });
   return lignes;
 }
 

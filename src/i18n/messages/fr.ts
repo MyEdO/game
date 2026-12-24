@@ -3016,6 +3016,7 @@ export const fr = {
   'refus.actionInconnue': 'action inconnue : {id}',
   'refus.ligneDeVueMasquee': 'Pas de ligne de vue (cible masquée).',
   'refus.frenzyMustAttack': '{qui} est en Frénésie : il doit attaquer {cible} (le plus proche).',
+  'refus.enVol': '{qui} est en vol, à une autre hauteur : aucun contact possible.',
   'refus.engageAilleurs': '{qui} est Engagé ailleurs : se désengager avant de frapper {cible}.',
   'refus.cibleGratuiteInterdite': '{attaque} : {qui} n’est pas une cible valide.',
   'refus.manoeuvreFermee': '{manoeuvre} s’ouvre quand {condition}.',

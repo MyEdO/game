@@ -233,15 +233,16 @@ interface EtapeDeVol { kind: GenreDEtape; label: PlayerText; icon: IconId; diffi
 
 const idDEtape = (get: Get, kind: string): string => `${kind}-${leVol(get).jour?.heure ?? get().gameTime}`;
 
-/** Un Test du pilote, à ses lignes de DR (`lignesDeDRDuPilote`) ; `undefined` si personne ne peut tenter. EER 014 l.7 */
+/** Un Test du pilote, à ses lignes de DR (`lignesDeDRDuPilote`) ; `undefined` si personne ne peut tenter. EER 014 l.7, l.99 */
 function etapeDePilotage(get: Get, spec: EtapeDeVol): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;
-  const vehicleId = garanti(s.vessel, s.travelPlan?.routeId, 'navire de campagne en vol').vehicleId;
+  const { hull } = garanti(voyageShip(get, premiereVoie(s.vessel?.vehicleId, cat)), s.travelPlan?.routeId, 'navire de campagne en vol');
+  const competence = competenceDuPilote(s);
   const surcharge = surchargeDuNavireDeCampagne(s, cat);
   return monoStep({
-    ...spec, id: idDEtape(get, spec.kind), groupe: { membres: equipageApte(s.party) }, test: { skill: competenceDuPilote(s) },
-    ligne: { surLeDR: (pilote) => lignesDeDRDuPilote(pilote, vehicleId, surcharge, cat) },
+    ...spec, id: idDEtape(get, spec.kind), groupe: { membres: equipageApte(s.party) }, test: { skill: competence },
+    ligne: { surLeDR: (pilote) => lignesDeDRDuPilote(pilote, hull, competence.id, surcharge, cat) },
   }, cat);
 }
 
