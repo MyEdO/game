@@ -1040,6 +1040,12 @@ function refuserSiNonRebatissable(ctx: OpsCtx): void {
   if (ctx.onOpposingAdvantage && !ctx.caster) throw new Error('#1508 — `onOpposingAdvantage` porté sans porteur `caster` : la reprise ne saurait pas le rebâtir.');
 }
 
+/** Pousse l'étape à DÉ NU `spec` dans la séquence de `purpose` ; la séquence qu'elle ouvre hors combat et qu'aucun siège ne
+ *  tient se joue d'office (`ouvrirAuSlotLibre`). MyEdO/game#6612 */
+function pousserLeDe(get: Get, set: SetFn, spec: Parameters<typeof pushDie>[1], purpose: Parameters<typeof pushDie>[2]): void {
+  ouvrirAuSlotLibre(get, set, () => pushDie(set, spec, purpose));
+}
+
 /** OUVRE à la porte UN dé demandé par les ops de `cible`, au porteur qui le jette : l'auteur de l'effet pour un dé posé
  *  (`DemandeDe.posee`), la cible sinon, le monde pour la coque du navire de campagne. #1508 ; `.claude/rules/moteur-et-flux.md` */
 function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx, demande: DemandeDe, groupe?: string): void {
@@ -1063,15 +1069,15 @@ function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ct
   const deuxFois = demande.deuxJets !== undefined && lanceDeuxFois(cible, demande.deuxJets, get().catalogue); // MSRC 17 l.307
   if (demande.table) {
     const { enjeu, ...table } = demande.table;
-    pushStep(set, (i) => {
+    ouvrirAuSlotLibre(get, set, () => pushStep(set, (i) => {
       const etape = { ...spec, id: `${spec.id}-${i}`, icon: 'navigation/des', table, stake: enjeu } as const;
       return deuxFois ? gardeDeDeuxJets(get, etape, cible.id) : tableStep(etape);
-    }, purpose);
+    }, purpose));
     return;
   }
   const etape = { ...spec, icon: 'journal/chute', spec: demande.spec, ...(demande.unite ? { unite: demande.unite } : {}) } as const;
-  if (deuxFois) pushStep(set, () => gardeDeDeuxJets(get, etape, cible.id), purpose);
-  else pushDie(set, etape, purpose);
+  if (deuxFois) ouvrirAuSlotLibre(get, set, () => pushStep(set, () => gardeDeDeuxJets(get, etape, cible.id), purpose));
+  else pousserLeDe(get, set, etape, purpose);
 }
 
 /**
@@ -1081,7 +1087,7 @@ function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ct
  * `opsDeCle`/`opsDeGroupe` (`desDeLaGrappe`) ; l'applier du `kind` ouvre le dé suivant ou joue le demandeur.
  */
 function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMondeDe' | 'valeurLieeDe' | 'possessionDe' | 'effetDe', demande: DemandeDe, porteurId: string | undefined, meta: CascadeStepMeta, groupe?: string): void {
-  pushDie(set, {
+  pousserLeDe(get, set, {
     id: `${kind}-${demande.cle}`,
     kind,
     label: demande.libelle,
@@ -1308,12 +1314,12 @@ export function rattraperLaChute(get: Get, set: SetFn, cible: Combatant, metres:
   const { catalogue: cat } = get();
   if (metres <= 0 || !estDebout(cible) || !chuteToujoursDeliberee(cible, cat)) return false;
   const test = testDeRegle('chute', 'tenter', cat);
-  pushStep(set, (index) => buildBand(get, {
+  ouvrirAuSlotLibre(get, set, () => pushStep(set, (index) => buildBand(get, {
     id: `${CHUTE_RATTRAPEE}-${cible.id}-${index}`, kind: CHUTE_RATTRAPEE, label: dataLabel(test.label), difficulty: test.difficulty,
     porteurs: [{ actor: cible, ligne: { test } }],
     stake: flowStakeRef('chute-test', { values: { metres } }),
     meta: { differeLaSuite: true, chuteMetres: metres },
-  }), revealPurpose('sequence', false));
+  }), revealPurpose('sequence', false)));
   return true;
 }
 
@@ -1333,7 +1339,7 @@ export function ouvrirLesDegatsDeChute(get: Get, set: SetFn, cible: Combatant, m
     journaliser(get, set, lignes, 'degats', { actorId: cible.id });
     return;
   }
-  pushDie(set, {
+  pousserLeDe(get, set, {
     id: `chute-${cible.id}`,
     kind: 'chuteDe',
     label: t('op.chute.deDegats'),
@@ -1360,9 +1366,9 @@ function infligerLeTrauma(get: Get, set: SetFn, cible: Combatant, { trauma, loca
 
 /** OUVRE à la porte le dé de l'échéance due à chacune des séquelles que `cible` porte depuis le rang `depuis` (`Trauma.joursDus`).
  *  LDB 18 l.180, l.202 */
-export function ouvrirLesEcheances(set: SetFn, cible: Combatant, depuis: number): void {
+export function ouvrirLesEcheances(get: Get, set: SetFn, cible: Combatant, depuis: number): void {
   for (const { uid, joursDus } of (cible.traumas ?? []).slice(depuis)) {
-    if (joursDus) pushDie(set, {
+    if (joursDus) pousserLeDe(get, set, {
       id: `echeance-${uid}`,
       kind: 'echeanceDe',
       label: t(`eff.deDEcheance.${joursDus.echeance}`),
@@ -3471,7 +3477,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const faits = infligerLeTrauma(env.get, env.set, cible, e);
       faits.forEach((f) => env.get().ecrireAuJournal(f, env.porteurId));
       env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique'), lines: faits, subjectId: cible.id });
-      ouvrirLesEcheances(env.set, garanti(actorIn(env.get(), cible.id), cible.id, 'blessé'), depuis);
+      ouvrirLesEcheances(env.get, env.set, garanti(actorIn(env.get(), cible.id), cible.id, 'blessé'), depuis);
     },
   },
   inflictNightmares: {

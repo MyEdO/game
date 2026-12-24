@@ -112091,11 +112091,12 @@
       {
         "id": "arme",
         "value": 9,
-        "shape": {
-          "id": "hache"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple",
+        "profilDArme": {
+          "removeQualities": [
+            "desequilibree"
+          ]
+        }
       },
       {
         "id": "cornes",
@@ -112179,6 +112180,10 @@
     ],
     "trappings": [
       {
+        "id": "arme-simple",
+        "spec": "hache"
+      },
+      {
         "id": "armure-moyenne",
         "decritLeTraitArmure": true
       }
@@ -112247,11 +112252,12 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "hache"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple",
+        "profilDArme": {
+          "removeQualities": [
+            "desequilibree"
+          ]
+        }
       },
       {
         "id": "cornes",
@@ -112315,6 +112321,10 @@
       }
     ],
     "trappings": [
+      {
+        "id": "arme-simple",
+        "spec": "hache"
+      },
       {
         "id": "armure-legere"
       },
@@ -112393,11 +112403,12 @@
       {
         "id": "arme",
         "value": 7,
-        "shape": {
-          "id": "hache"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple",
+        "profilDArme": {
+          "removeQualities": [
+            "desequilibree"
+          ]
+        }
       },
       {
         "id": "a-distance",
@@ -112441,6 +112452,10 @@
     ],
     "talents": [],
     "trappings": [
+      {
+        "id": "arme-simple",
+        "spec": "hache"
+      },
       {
         "id": "arc-court"
       },
