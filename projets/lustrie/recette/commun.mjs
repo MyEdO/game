@@ -2,7 +2,8 @@
 // contexte du navigateur épinglé par l'interception de ses requêtes (`pageServie`, scripts/recette/navigateur.mjs), sans
 // serveur ni port ; un contexte neuf est un stockage vide. Chaque script reçoit en argument le dossier des captures.
 // Usage : npm run lustrie:recette, ou node projets/lustrie/recette/<script>.mjs <dossier-des-captures>
-import { lancerSousLesPolices, pageServie, polices } from '../../../scripts/recette/navigateur.mjs';
+import { basename } from 'node:path';
+import { jouerLaRecette, lancerSousLesPolices, pageServie, polices } from '../../../scripts/recette/navigateur.mjs';
 import { SORTIE } from '../construire.mjs';
 import { chargerEnNode } from '../enNode.mjs';
 
@@ -15,8 +16,13 @@ const erreurs = [];
 /** Ce que rend `parties` du module `nom` du dossier, joué au pilote dans Node. */
 const joueAuPilote = async (nom) => (await chargerEnNode(`/projets/lustrie/recette/${nom}.ts`, 'parties')).parties();
 
-/** Le navigateur de la recette, ses barres de défilement visibles comme chez le joueur. */
-const lancer = () => lancerSousLesPolices({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+/** Joue la recette du script, `jouer(navigateur)`, ses barres de défilement visibles comme chez le joueur ;
+ *  un échec la rend rouge (`jouerLaRecette`). */
+const recette = async (jouer) => {
+  const navigateur = await lancerSousLesPolices({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  const echecs = await jouerLaRecette(navigateur, { nom: basename(process.argv[1], '.mjs'), dossier: CAPTURES, jeu: 'projets/lustrie/partie.ts JEU', erreurs }, () => jouer(navigateur));
+  process.exitCode = echecs.length ? 1 : 0;
+};
 
 /** Quitte l'écran titre de la page `p` : « Continuer » sur la sauvegarde du stockage, sinon « Jouer ». */
 const entrer = async (p) => {
@@ -43,4 +49,4 @@ const choisirSurLaCarte = async (p, lieu) => {
   await clic(`.carte-de-la-partie .lieux [data-lieu="${lieu}"] .prise`);
 };
 
-export { CAPTURES, choisirSurLaCarte, entrer, erreurs, joueAuPilote, lancer, page, polices };
+export { CAPTURES, choisirSurLaCarte, entrer, erreurs, joueAuPilote, page, polices, recette };
