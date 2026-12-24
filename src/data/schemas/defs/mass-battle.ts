@@ -1,4 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
 /** ADE II 8. */
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
@@ -72,18 +73,17 @@ const structureRowSchema = nommerChamps(z.strictObject({
   source: { label: 'source' },
 });
 
-const hazardRowSchema = nommerChamps(z.strictObject({
+const hazardRowSchema = nommerChamps(proseAdressable(z.strictObject({
   ...plageSchema.shape,
   id: z.string(),
   label: z.string(),
-  desc: z.string(),
   source: sourceRefSchema,
-}), {
+}), { type: 'mass-battle', exigeProse: true }), {
   ...metaDesChamps(plageSchema, { exigees: true }),
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
-  desc: { label: 'texte' },
   source: { label: 'source' },
+  ...META_PROSE,
 });
 
 const doc = document(

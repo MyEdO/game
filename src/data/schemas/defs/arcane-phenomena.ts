@@ -10,7 +10,7 @@ import { diceSpecSchema, difficultySchema, enumNomme, maisonSchema, plageSchema,
 export const file = 'arcane-phenomena.json';
 export const famille = 'config';
 
-/** Le texte d'un phénomène, de ses modificateurs, d'un palier de Saturation ou d'une table : adressé au livre, ou écrit ici. */
+/** Le texte d'un phénomène, d'un palier de Saturation ou d'une table : adressé au livre, ou écrit ici. */
 const PROSE: ContexteProse = { type: 'arcane-phenomena', exigeProse: true };
 
 /** VDM 14. */
@@ -39,7 +39,7 @@ const scope = nommerChamps(z.strictObject({
   nonDominantWinds: { label: 'Vents non dominants' },
 });
 
-const testMod = nommerChamps(proseAdressable(z.strictObject({
+const testMod = nommerChamps(z.strictObject({
   tests: z.array(phenomenonTestSchema).min(1),
   /** Delta de DR appliqué au Test (borne BASSE quand `drMax` est présent). */
   dr: z.number(),
@@ -60,7 +60,7 @@ const testMod = nommerChamps(proseAdressable(z.strictObject({
    *  cas général (AGENTS.md règle 7 ; #831). Comptée comme citation par `citationCoverage.mjs`. */
   maison: maisonSchema.optional(),
   source: sourceRefSchema,
-}), PROSE), {
+}), {
   tests: { label: 'Tests' },
   dr: { label: 'DR' },
   drMax: { label: 'DR maximal' },
@@ -70,11 +70,10 @@ const testMod = nommerChamps(proseAdressable(z.strictObject({
   surReussite: { label: 'si le Test réussit' },
   maison: { label: 'arbitrage maison' },
   source: { label: 'source' },
-  ...META_PROSE,
 });
 
 
-const saturationEffect = nommerChamps(proseAdressable(z.strictObject({
+const saturationEffect = nommerChamps(z.strictObject({
 
   levelsPerYear: z.number().optional(),
 
@@ -90,7 +89,7 @@ const saturationEffect = nommerChamps(proseAdressable(z.strictObject({
 
   whenOffLine: z.boolean().optional(),
   source: sourceRefSchema,
-}), PROSE), {
+}), {
   levelsPerYear: { label: 'niveaux par an' },
   levelsPerMonth: { label: 'niveaux par mois' },
   levels: { label: 'niveaux' },
@@ -99,7 +98,6 @@ const saturationEffect = nommerChamps(proseAdressable(z.strictObject({
   preventsJonctionSaturee: { label: 'jonction saturée empêchée' },
   whenOffLine: { label: 'hors de la ligne' },
   source: { label: 'source' },
-  ...META_PROSE,
 });
 
 
@@ -124,7 +122,7 @@ export const phenomenonKindSchema = enumNomme({
 /** Les tables du chapitre, que désignent `fluxTableId` et `tableId`. */
 const TABLES = { collection: 'tables', catalogue: 'tables arcaniques' } as const satisfies PorteeLocale;
 
-const attestedNote = nommerChamps(z.strictObject({ source: sourceRefSchema, desc: z.string() }), { source: { label: 'source' }, desc: { label: 'texte' } });
+const attestedNote = nommerChamps(z.strictObject({ source: sourceRefSchema }), { source: { label: 'source' } });
 
 const tableArcanique = tableTiree(
   nommerChamps(z.strictObject({
@@ -230,24 +228,21 @@ const doc = document(
 
       refractedWindsOnly: attestedNote.optional(),
 
-      stonePropertySlots: nommerChamps(z.strictObject({ max: z.number(), source: sourceRefSchema, desc: z.string() }), {
+      stonePropertySlots: nommerChamps(z.strictObject({ max: z.number(), source: sourceRefSchema }), {
         max: { label: 'maximum' },
         source: { label: 'source' },
-        desc: { label: 'texte' },
       }).optional(),
 
       fluxTableId: ref(TABLES).optional(),
 
-      controlFlux: nommerChamps(proseAdressable(z.strictObject({ difficulty: difficultySchema, source: sourceRefSchema }), PROSE), {
+      controlFlux: nommerChamps(z.strictObject({ difficulty: difficultySchema, source: sourceRefSchema }), {
         difficulty: { label: 'difficulté' },
         source: { label: 'source' },
-        ...META_PROSE,
       }).optional(),
 
-      overcastPerSpell: nommerChamps(proseAdressable(z.strictObject({ dice: diceSpecSchema, source: sourceRefSchema }), PROSE), {
+      overcastPerSpell: nommerChamps(z.strictObject({ dice: diceSpecSchema, source: sourceRefSchema }), {
         dice: { label: 'dés' },
         source: { label: 'source' },
-        ...META_PROSE,
       }).optional(),
 
       tableId: ref(TABLES).optional(),

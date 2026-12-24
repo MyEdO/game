@@ -273,7 +273,20 @@
     {
       "id": "pluie",
       "label": "Pluie",
-      "desc": "La pluie réduit la visibilité à 25 mètres ou moins. De plus, les armes à distance subissent une pénalité de -10 à cause du vent et de la pluie.",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "08",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "pluie",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "10ecda8d2db4de44"
+          }
+        ]
+      },
       "visibiliteM": 25,
       "attaque": {
         "id": "tir-sous-la-pluie"
@@ -323,7 +336,20 @@
     {
       "id": "neige",
       "label": "Neige",
-      "desc": "La neige réduit la visibilité à 45 mètres, et rend impossible tout mouvement plus rapide que la marche. Les Personnages qui se déplacent dans la neige doivent faire un Test de **Résistance Accessible (+20)** ou subir un État *Exténué*.",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "08",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "neige",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "b6b27165890bd0b2"
+          }
+        ]
+      },
       "visibiliteM": 45,
       "movementWalkOnly": true,
       "resistanceTest": {
@@ -343,7 +369,20 @@
     {
       "id": "blizzard",
       "label": "Blizzard",
-      "desc": "La visibilité est proche de zéro. Les mouvements plus rapides que la marche sont impossibles. Les armes à distance sont inutiles dans ces conditions. Les Personnages voyageant dans un blizzard doivent faire un Test de **Résistance Intermédiaire (+0)** gagner un État *Exténué.*",
+      "descRef": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "ch": "08",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "blizzard",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 0,
+            "sum": "c67a1172c7a1ffbf"
+          }
+        ]
+      },
       "visibiliteM": 0,
       "movementWalkOnly": true,
       "rangedUseless": true,
