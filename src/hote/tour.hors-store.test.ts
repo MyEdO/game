@@ -226,7 +226,7 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
 describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan § 3.13)', () => {
   /** La graine où la compagnie vaincue sur la route reste en état de combattre au lieu d'où elle venait : mesurée, la
    *  première de 1 à 40. */
-  const GRAINE_DE_LA_ROUTE = 2;
+  const GRAINE_DE_LA_ROUTE = 1;
   it('deux compagnies de l’IA qui se croisent sur la route se battent au combat de cette route, sa scène et sa rencontre, et l’issue désigne la route (MyEdO/game#6082)', () => {
     const [X, Y] = ['x', 'y'].map((id) => lieuDeTest(`chemin-${id}`));
     const carteDuChemin: WorldMap = {

@@ -4575,6 +4575,24 @@
     "soinDesAnimauxParSoinAuxAnimaux": false,
     "maladresseDuSoin": false,
     "plaiesOuvertes": false,
+    "tests": [
+      {
+        "id": "aide-medicale",
+        "label": "Aide Médicale",
+        "source": {
+          "book": "livre-de-base",
+          "page": 181,
+          "note": "LDB 18 l.306-312"
+        },
+        "maison": "LDB 18 l.306-312 et CRB 038 l.82 ouvrent l’Aide Médicale à la Guérison sans nommer de Difficulté : Intermédiaire (+0), celle des Blessures (LDB 09 l.269). Révisable.",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
     "variants": [
       {
         "when": {
@@ -7293,7 +7311,8 @@
           "note": "AA 07 l.32-42"
         }
       }
-    ]
+    ],
+    "maison": "La Blessure critique d’une perte de Blessures sans touche, au-delà de 0, va au Corps, faute de jet pour toucher à inverser (LDB 18 l.17, l.53 ; AA 07 l.25)."
   },
   {
     "id": "incantation-imparfaite",

@@ -246,7 +246,7 @@ const NOMMES = [
   'base|avancee',
   // `givePossessionSchema.nature` (`effets.ts`) : la nature de la possession donnée, MDG 14 l.143 ; Lustria 88 l.33.
   'bete|serviteur|vehicule|navire',
-  'blessures|traumatisme|chirurgie|reeducation|infection|maladie|incision',
+  'blessures|traumatisme|chirurgie|reeducation|infection|maladie|incision|aideMedicale',
   // `modificateur` (`reglesOptionnelles.ts`) : la lecture signée d'une règle chiffrée, bonus tel quel, malus en négatif.
   'bonus|malus',
   'boule|griffon',
@@ -487,7 +487,7 @@ const NOMMES = [
   'target|caster|victime',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin',
-  'onHit|onCrit|onWoundLoss|onSlain|onDeath|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption',
+  'onHit|onCrit|onWoundLoss|onZeroWounds|onSlain|onDeath|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption',
   'soi|victime|engages|empoigne|maitre|temoins|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',

@@ -73,6 +73,8 @@ import type { TypeAcquis } from '../engine/psychology';
 import type { CiblePsy } from '../engine/psych/ciblage';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
+import type { JetPourToucher } from '../engine/items';
+import type { SourceDuFait } from '../engine/journal';
 import type { RollLineParts } from './ligneDeJet';
 import type { RollParticipant, MultiPending, PendingBase } from './rollFlowFactory';
 import type { PlayerText } from '../i18n/playerText';
@@ -709,13 +711,13 @@ export interface DecisionDeCritique {
  *  - `melee` : un coup d'arme, `res`/`weapon` figés → la reprise rejoue `applyAttackResult` (son
  *    « tail » décision-indépendant — riposte/triggers/ammo… — tourne ainsi une seule fois) ;
  *  - `projectile` : une touche de Projectile magique → la reprise rejoue son application ;
- *  - `marin` : le coup qu'encaisse le marin d'un Critique de coque à l'Équipage → la reprise ré-entre le
- *    seul pipeline du marin (MDG 13 l.584 ; LDB 63 l.30). */
+ *  - `sansJet` : une touche sans jet propre (`ToucheSansJet`) → la reprise ré-entre son seul pipeline
+ *    (MDG 13 l.584 ; LDB 63 l.30). */
 export type CoupSuspendu =
   | CoupDeTouche
   | {
-      mode: 'marin';
-      coupDuMarin: CoupDuMarin;
+      mode: 'sansJet';
+      sansJet: ToucheSansJet;
       weapon?: never;
       res?: never;
       suite?: never;
@@ -733,7 +735,7 @@ export type CoupDeTouche =
        *  et l'Action d'une frappe gratuite. */
       suite?: SuiteDeCoup;
       touche?: never;
-      coupDuMarin?: never;
+      sansJet?: never;
     }
   | {
       mode: 'projectile';
@@ -743,12 +745,20 @@ export type CoupDeTouche =
       weapon?: never;
       res?: never;
       suite?: never;
-      coupDuMarin?: never;
+      sansJet?: never;
     };
 
-/** Le coup qu'encaisse le marin d'un Critique de coque à l'Équipage, sa touche calculée contre LUI :
- *  MDG 13 l.584 ; LDB 85 l.360-361. Donnée SÉRIALISABLE, que le pipeline du marin ré-entre. */
-export type CoupDuMarin = CoupDeTouche & { attackerId: string; marinId: string };
+/** La touche que sa cible encaisse sans qu'un jet lui soit propre, calculée contre ELLE : le marin d'un Critique de coque
+ *  à l'Équipage, la cible secondaire d'une aire, celle d'un Oups, d'un `weaponHit`, d'une Empoignade ; `attackerId` nul
+ *  sans auteur. `source` : l'entité que le journal nomme. `onHit` : le jet et la marge que lisent les effets de touche de
+ *  son arme, dus à son application. Donnée SÉRIALISABLE, que sa reprise ré-entre. MDG 13 l.584 ; LDB 85 l.360-361 ;
+ *  LDB 62 l.254 ; AA 08 l.93 ; LDB 14 l.30, l.34, l.163 ; MDG 12 l.349-352 */
+export type ToucheSansJet = CoupDeTouche & {
+  attackerId: string | null;
+  targetId: string;
+  source?: SourceDuFait;
+  onHit?: { jet: JetPourToucher; margin?: number };
+};
 
 /** Le coup que sa nouvelle Localisation à tirer suspend, avec les deux camps que sa reprise ré-entre.
  *  LDB 18 l.53 ; AA 07 l.32 */
@@ -1756,7 +1766,7 @@ export type Cloture =
    *  (`horloge.ts`, `jouerLesEcheances`). */
   | { verbe: 'echeancesDHorloge'; restantes: import('./clockHooks').EcheanceDHorloge[]; minutes: number; retenues: import('./clockHooks').ExpositionRetenue[] }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
-  | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true; restantes?: number }
+  | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLHorloge?: true; restantes?: number }
   /** CRB 037 l.55. Le Test à cette échéance suit l'entretien, puis le reste de l'attente suit le Test. */
   | { verbe: 'poursuivreLAttente'; minutes: number; echeance?: { heros: string[]; temperature: { id: Id<'temperature'>; volet: import('../engine/exposure').ExposureKind; difficulte: Difficulty } } }
   /** Suite du tour de campagne après l'entretien de son temps (`tourDeCampagne.ts`), `morts` : les membres des compagnies
@@ -1835,7 +1845,7 @@ export type Cloture =
   /** La nuit en mer après les dés de l'infestation (`seaVoyageFlow.ts`). MDG 15 l.145 */
   | { verbe: 'passerLaNuitEnMer' }
   /** Suite du pas maritime déjà écoulé. */
-  | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
+  | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; reste: 'horloge' | 'entretien' }
   /** Écran de victoire (`finalizeBattle`), POSÉ après le dé : il ne doit pas s'ouvrir devant lui, et
    *  ses deltas de PX/bourse se LISENT après l'encaissement — d'où les bornes AVANT (PX de chaque héros, bourse), pas un total. */
   | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold' | 'destinataires'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }

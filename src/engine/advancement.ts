@@ -176,8 +176,8 @@ export function buyTalent(hero: Combatant, talentId: string, spec: string | unde
   return { ok: true, cost };
 }
 
-/** CRB 038 l.280. La dépense du rang offert et son inscription sur la séquelle sont indissociables. */
-export function acheterLaReeducation(hero: Combatant, perte: NonNullable<Combatant['traumas']>[number], rang: 1 | 2, cost: number): void {
+/** LDB 18 l.263 ; CRB 038 l.280. La dépense du rang offert et son inscription sur la séquelle sont indissociables. */
+export function acheterLaReeducation(hero: Combatant, perte: NonNullable<Combatant['traumas']>[number], rang: NonNullable<typeof perte.reeducationMainSecondaire>, cost: number): void {
   hero.traumas = hero.traumas?.map((t) => t === perte ? { ...t, reeducationMainSecondaire: rang } : t);
   hero.xp = (hero.xp ?? 0) - cost;
 }

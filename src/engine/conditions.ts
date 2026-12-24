@@ -82,7 +82,14 @@ import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { eviterLePremier } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
-import type { GameOp, PairedSense, PassiveMod, PerSL, ResolveWindow } from './ops';
+import type {
+  GameOp,
+  OpsCtx,
+  PairedSense,
+  PerSL,
+  ResolveWindow,
+  PassiveMod,
+} from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -411,6 +418,15 @@ function pionsDeLaSurcharge(c: Combatant, id: string, pose: PoseDEtat, cat: Cata
   return encumbrancePenalties(c, cat).extenueSupplementaire;
 }
 
+/** L'État `portant` compte-t-il ses Rounds (`roundsDepuisLaPose`) depuis la pose de l'État `id` : la porte d'un de ses
+ *  effets périodiques l'exige. LDB 16 l.74 ; CRB 042 l.103 */
+const compteDepuis = (portant: string, id: string, cat: Catalogue): boolean =>
+  !!entreeDe('etats', portant, cat)?.effects?.some(({ tousLes, flow }) => {
+    if (tousLes == null || flow.kind !== 'test') return false;
+    const porte = flow.test.gate; // lecture déclarée : la porte AUTHORÉE nomme l'État dont la pose ouvre le compte, aucun Test ne se décide ici
+    return porte?.kind === 'compare' && 'condition' in porte.subject && porte.subject.condition === id;
+  });
+
 /** L'échéance que la durée `d` donne à chacun des pions qu'elle pose, `undefined` sans Rounds ni horloge. LDB 18 l.74 ; CRB 038 l.117 */
 const echeanceDuPion = (d: DureeDeLaPose | undefined): Pick<PionLie, 'jusquA' | 'roundsLeft'> | undefined =>
   (!d || 'finDeRencontre' in d ? undefined : 'depuis' in d ? { jusquA: d.depuis + d.minutes } : { roundsLeft: d.roundsLeft });
@@ -487,6 +503,7 @@ function poserLesPions(
       amorcerLaMortParCritiques(c, cat);
     }
   }
+  if (!existing) for (const x of etats) if (x.roundsDepuisLaPose && compteDepuis(x.id, id, cat)) x.roundsDepuisLaPose = 0; // LDB 16 l.74 ; CRB 042 l.103
   if (pose.critiqueId && !derivedFrom && etatNonCumulable(id, cat)) {
     const inst = existing ?? etats[etats.length - 1];
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
@@ -1572,11 +1589,11 @@ export function isActionLocked(c: Combatant, cat: Catalogue): boolean {
 
 /**
  * Fin de Round : ops récurrentes des effets actifs, puis décrément des durées (`tickDurations`). Rend son journal
- * et les effets échus (`RetraitDEffets`).
+ * et les effets échus (`RetraitDEffets`). `crochets` : ce que le noyau branche sur ces ops (`crochetsDeBlessure`).
  */
 export function endOfRound(
   c: Combatant, idNeuf: FabriqueDId, resolveTrapping: TrappingResolver | undefined = undefined,
-  cat: Catalogue = catalogueDuProcessus(), now?: number,
+  cat: Catalogue = catalogueDuProcessus(), now?: number, crochets: Pick<OpsCtx, 'onPerteHorsCoup'> = {},
 ): RetraitDEffets {
   const log: EntreeDuJournal[] = [];
   // CRB 038 l.92. Les effets de cette fin de Round peuvent ouvrir un nouveau délai.
@@ -1604,7 +1621,7 @@ export function endOfRound(
     // L'ancrage du re-jeu est celui MEMORISE sur l'effet a sa pose (`applyOps` l'y stampe) : il se relaie,
     // il ne se reconstruit pas.
     applyOps(c, e.opsPerRound, {
-      auteurId: null, label: e.label, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId,
+      auteurId: null, label: e.label, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId, ...crochets,
     }).forEach((l) => log.push(l));
   }
   // CRB 037 l.51 ; CRB 038 l.154. Le dernier Round de suffocation se joue avant la fin de l'effet.
@@ -1889,7 +1906,7 @@ const seuilHemorragique = 10;
 /** CRB 042 l.55. Le dernier des trois faits déclenche la mort, quel que soit leur ordre. */
 export function hemorragieImmediate(c: Combatant, cat: Catalogue): boolean {
   if (c.dead || c.outOfRencontre) return false;
-  if (c.hemorragieFatale) return true;
+  if (c.mortEnSuspens?.cause.genre === 'hemorragie') return true;
   return c.wounds?.current === 0 && pionsPortes(c, COND.hemorragique) >= seuilHemorragique
     && porteEtat(c, COND.inconscient) && regimeDesBlessures(cat).regime === 'crb' && !hasActiveFlag(c, 'mortSuspendue');
 }
@@ -1898,7 +1915,7 @@ export function hemorragieImmediate(c: Combatant, cat: Catalogue): boolean {
 function resoudreHemorragieImmediate(c: Combatant, sortie: Applique, cat: Catalogue): void {
   if (!hemorragieImmediate(c, cat)) return;
   const auteur = sourceDeLEtat(c, COND.hemorragique);
-  if ((c.fate ?? 0) > 0) c.hemorragieFatale ??= { auteur };
+  if ((c.fate ?? 0) > 0) c.mortEnSuspens ??= { cause: { genre: 'hemorragie' }, auteur };
   else constaterDeces(c, { genre: 'hemorragie' }, auteur, sortie, cat);
 }
 
@@ -1957,13 +1974,13 @@ export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat);
 }
 
-/** Hors de combat : sorti de la rencontre, ou terrassé. */
+/** Hors de combat : sorti de la rencontre, sa mort en suspens, ou terrassé. LDB 17 l.29 */
 export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return c.outOfRencontre === true || estTerrasse(c, cat);
+  return c.outOfRencontre === true || !!c.mortEnSuspens || estTerrasse(c, cat);
 }
 
-/** La primitive de bascule : `geste` joué sur `c` ; s'il le met hors de combat (`isOutOfAction`), `auteur` en est
- *  l'auteur (`misHorsDeCombatPar`), `null` quand le chemin n'en a pas. #5347 */
+/** La primitive de bascule : `geste` joué sur `c` ; s'il le met hors de combat (`isOutOfAction`) ou à 0 Blessure, `auteur` en est
+ *  l'auteur (`misHorsDeCombatPar`), `null` quand le chemin n'en a pas. #5347 ; #5578 */
 export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, geste: () => T, cat: Catalogue = catalogueDuProcessus(), cause?: 'maladresseDeSoin'): T {
   const avant = isOutOfAction(c, cat);
   const pb = c.wounds?.current;
@@ -1977,7 +1994,7 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
     c.soinRencontreUtilise = false;
     if (c.perteDePBDansLaRencontre === false) c.perteDePBDansLaRencontre = true;
   }
-  if (!avant && isOutOfAction(c, cat)) c.misHorsDeCombatPar = auteur;
+  if (!avant && (isOutOfAction(c, cat) || (pb > 0 && c.wounds.current <= 0))) c.misHorsDeCombatPar = auteur;
   return issue;
 }
 
@@ -2090,6 +2107,11 @@ export function loseWounds(
   onWoundsLost?.(c, perdues);
   return perdues;
 }
+
+/** La perte hors coup qui ne compte aucune Blessure critique : une prévision, une coque, une armée, les ops propres d'une
+ *  Blessure critique (LDB 18 l.53), une chute à 0 sans Coup critique (CRB 037 l.57-59, l.65-67). */
+export const perteSansCritique = (cat: Catalogue): NonNullable<OpsCtx['onPerteHorsCoup']> =>
+  (cible, { blessures, auteur, mitigation, source }, sortie) => loseWounds(cible, blessures, auteur, sortie, mitigation, cat, undefined, source);
 
 /** Recale les Blessures de `c` sur leur maximum dérivé (`blessuresReconciliees`), SEULE porte d'un écrivain en jeu :
  *  les Points courants qu'une baisse du maximum emporte sont une perte, dite et réglée par `loseWounds` dans `a`.

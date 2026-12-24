@@ -1014,7 +1014,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
   it('(b) option ON : la POSE s’AJOUTE au « Lancer » — le socle ne tire toujours pas', () => {
     setDesFixes(true);
     ouvreJourTerrestre(11);
-    const meteo = get().pendingCascade!.participants[0];
+    const meteo = etapeCourante()!;
     expect(meteo.kind).toBe('etape-meteo');
     expect(canFixDie(get(), undefined), 'option ON + siège qui possède le monde : la pose est offerte').toBe(true);
     expect(meteo.table!.result, 'la pose ne tire pas non plus : c’est le joueur qui pose').toBeUndefined();
@@ -1035,7 +1035,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
     expect(seatOwns(get(), 0, WORLD_STEP_OWNER), 'et plus à l’hôte').toBe(false);
     expect(canFixDie(get(), undefined), 'l’hôte ne pose pas le dé d’un siège qu’il ne tient pas').toBe(false);
     get().partirEnVoyage('rt', 'pied');
-    const meteo = get().pendingCascade!.participants[0];
+    const meteo = etapeCourante()!;
     expect(meteo.kind).toBe('etape-meteo');
     expect(meteo.table!.result, 'la pose viendra de CE client : l’hôte attend').toBeUndefined();
     expect(draineJour(false), 'et rien ne franchit l’étape sans son geste').toBe('etape-meteo');
@@ -1044,7 +1044,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
   it('(c) cadence AUTO — aucun siège à la manœuvre : le socle résout au rang de l’étape, sans geste', () => {
     setCadence('rapide');
     ouvreJourTerrestre(11);
-    const meteo = get().pendingCascade!.participants[0];
+    const meteo = get().pendingCascade!.participants.find((st) => st.kind === 'etape-meteo')!;
     expect(meteo.table!.result, 'le socle l’a tirée quand le curseur s’y est posé').toBeTruthy();
     expect(draineJour(false), 'la journée entière se draine sans qu’un seul dé soit posé').toBeUndefined();
     expect(get().pendingRest).toBeTruthy();

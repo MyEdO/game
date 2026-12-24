@@ -82,8 +82,7 @@ import {
   advanceTurn,
   franchirLeTour,
   jouerLaFinDuRound,
-  startVisee,
-  resolveRoundBoundary,
+  reprendreLaLimiteDuRound,
   enterRoundStartPause,
   lancerLeRound,
   inFiringBand,
@@ -136,6 +135,7 @@ import {
   tenirLaPanoplie,
   refusDuSupport,
   caseDeLaMontureEmportee,
+  startVisee,
 } from './combatFlow';
 import {
   auContactEligible,
@@ -208,7 +208,7 @@ import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { corrompreParLaChance } from './corruptionFlow';
 import { type CombatEvent, entiteDAction, ev, evDAction, evDuGeste, evLines, journaliser, prolonger } from './combatLog';
-import { auteurDeLaCause, constaterDeces, survivreParLeDestin, type FateSaveSource } from '../engine/fortune';
+import { auteurDeLaCause, constaterDeces, survivreParLeDestin } from '../engine/fortune';
 import { appliquerLeSoin, ouvrirLaMaladresseDeSoin, reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire, sautArme } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -398,12 +398,14 @@ import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
 import {
+  apresLeReport,
+  autresDuLien,
   capDuGroupe,
   acteursEnJeu,
   actorIn,
   inBattleId,
+  porteurOuQuIlSoit,
   porteurParId,
-  autresDuLien,
 } from './monde/combatants';
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
@@ -413,7 +415,7 @@ import { garanti } from '../lib/garanti';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
 import { batteryBlock, currentTargetingMode, lancerLaManoeuvre, type BattleClickOpts, type OptionsDuClic } from './targetingModes';
-import { etapeDeRecuperation } from './combat/recover';
+import { etapeDeLiberation } from './combat/recover';
 import { fireRoundStartTriggers } from './combat/roundHooks';
 import type { CorpsDesReglages } from './reglagesDuJet';
 import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
@@ -614,12 +616,9 @@ export function gestesDeRachat(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId:
   })) : [];
 }
 
-/** Ouvre l'étape du Test qui retire l'État `etat` de l'actif `active`, (`etapeDeRecuperation`). LDB 16 l.66, l.84 */
+/** Ouvre l'étape du Test qui retire l'État `etat` de l'actif `active`, (`etapeDeLiberation`). LDB 16 l.66, l.84 */
 function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat: string): void {
-  const step = etapeDeRecuperation(get, active, etat, {
-    id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'),
-    meta: { source: entiteDAction(actionDuVerbe(get().catalogue, 'seRemettre', etat)) }, annulable: {},
-  });
+  const step = etapeDeLiberation(get, active, etat, { id: idDansLaSequence(get, 'liberation'), annulable: {} });
   if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
 }
 
@@ -646,20 +645,22 @@ function acquireAnimositeOnFate(get: Get, set: Set, hero: Combatant, foeId: stri
 }
 
 /** Hors bataille, le Destin résolu du héros `heroId` rend la main à ce qui l'attendait : la série d'attaques subies
- *  ouverte (`poursuivreLaSerie`), sinon l'opération dont la passe l'a ouvert (`reprendreLOperationApresLeDestin`).
- *  LDB 17 l.29-32 ; MDG 15 l.145 */
-function reprendreHorsBatailleApresLeDestin(get: Get, set: Set, heroId: string, issue: ChoixDesFenetres['destin']['issue']): void {
+ *  ouverte (`poursuivreLaSerie`), sinon l'opération dont la passe l'a ouvert (`reprendreLOperationApresLeDestin`), puis la
+ *  défaite du groupe, si son choix la différait (`defaite`, `checkPartyWiped`). LDB 17 l.29-32 ; MDG 15 l.145 */
+function reprendreHorsBatailleApresLeDestin(get: Get, set: Set, heroId: string, issue: ChoixDesFenetres['destin']['issue'], defaite: boolean): void {
   set(touchActors(get()));
   if (get().serieSubie) jouerFlowEntier(poursuivreLaSerie(get, set));
-  else reprendreLOperationApresLeDestin(get, set, heroId, issue);
+  else {
+    reprendreLOperationApresLeDestin(get, set, heroId, issue);
+    if (defaite) checkPartyWiped(get, set);
+  }
 }
 
-/** La bataille reprend après le Destin : la limite de Round pour une mort lente ; sinon l'issue, que le Destin différait
+/** La bataille reprend après le Destin : la limite de Round qu'il tenait ; sinon l'issue, que le Destin différait
  *  (`checkBattleOver`, #4860), puis le tour adverse (`resumeEnemyTurn`). Avant les Dégâts, la touche suspendue a d'abord
  *  rejoué son coup entier, après-coup compris (`reprendreApresSauvegarde`). */
-function reprendreApresLeDestin(get: Get, set: Set, source: FateSaveSource): void {
-  if (source === 'slow') resolveRoundBoundary(get, set);
-  else if (!checkBattleOver(get, set)) resumeEnemyTurn(get, set);
+function reprendreApresLeDestin(get: Get, set: Set): void {
+  if (!reprendreLaLimiteDuRound(get, set) && !checkBattleOver(get, set)) resumeEnemyTurn(get, set);
 }
 
 /** OUVERTURE partagée d'un Test d'équipage MULTI (MDG 14) : contributeurs par rôle (`crewTestContributors` —
@@ -2757,19 +2758,20 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
    *  remplace (`avancerLaFileDuDestin`). Avant les Dégâts, la touche suspendue reprend avec le choix (CRB 025 l.25), ses
    *  lignes closes par `cloreLaReprise` ; la dernière fenêtre tranchée rend la main à ce qui l'attendait, hors bataille
    *  comme en bataille, où le tour adverse reprend ensuite. */
-  const reprendreApresLeChoix = (p: NonNullable<Jeu['pendingFateSave']>, issue: ChoixDesFenetres['destin']['issue']): void => {
+  const reprendreApresLeChoix = (p: NonNullable<Jeu['pendingFateSave']>, issue: ChoixDesFenetres['destin']['issue'], defaite = false): void => {
     if (p.source === 'avantLesDegats') {
       const lignes = reprendreApresSauvegarde(get, set, p.suite, { destin: { nie: issue === 'eviter' } });
       const cible = porteurParId(get(), p.heroId);
       if (lignes.length && cible) cloreLaReprise(get, set, cible, lignes, p.cause.assaillantId);
     }
     if (get().pendingFateSave) {
+      if (defaite) checkPartyWiped(get, set); // le héros suivant de la file la porte à son tour
       set(touchActors(get()));
       return;
     }
-    if (get().battle) reprendreApresLeDestin(get, set, p.source);
+    if (get().battle) reprendreApresLeDestin(get, set);
     else if (p.source === 'avantLesDegats') set(touchActors(get()));
-    else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, issue);
+    else reprendreHorsBatailleApresLeDestin(get, set, p.heroId, issue, defaite);
   };
   const issues = {
     eviter: () => {
@@ -2801,27 +2803,29 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
     survivre: () => {
       const p = get().pendingFateSave;
       if (!p || p.source === 'avantLesDegats') return; // `fateSaveOptions` : survivre ne s'offre qu'à la mort
-      const hero = porteurParId(get(), p.heroId);
+      const hero = porteurOuQuIlSoit(get(), p.heroId);
       avancerLaFileDuDestin(get, set);
       if (!hero) return;
+      const defaite = hero.mortEnSuspens?.defaite;
       const sortie: Applique = [];
-      if (!survivreParLeDestin(hero, hero.hemorragieFatale?.auteur ?? auteurDeLaCause(p.cause), !!get().battle, sortie, get().catalogue)) return; // #237
+      if (!survivreParLeDestin(hero, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), !apresLeReport(get()) && !!inBattleId(get().battle, hero.id), sortie, get().catalogue)) return; // #237
       const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
       journaliser(get, set, sortie, 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [anim], 'peur', { actorId: hero.id });
-      reprendreApresLeChoix(p, 'survivre');
+      reprendreApresLeChoix(p, 'survivre', defaite);
     },
     accepter: () => {
       const p = get().pendingFateSave;
       if (!p) return;
-      const hero = porteurParId(get(), p.heroId);
+      const hero = porteurOuQuIlSoit(get(), p.heroId);
+      const defaite = hero?.mortEnSuspens?.defaite;
       avancerLaFileDuDestin(get, set);
       if (hero && p.source !== 'avantLesDegats') {
         const mort: Applique = [];
-        constaterDeces(hero, p.cause, hero.hemorragieFatale?.auteur ?? auteurDeLaCause(p.cause), mort, get().catalogue);
+        constaterDeces(hero, p.cause, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), mort, get().catalogue);
         journaliser(get, set, mort, 'mort', { actorId: hero.id });
       }
-      reprendreApresLeChoix(p, 'accepter');
+      reprendreApresLeChoix(p, 'accepter', defaite);
     },
   } satisfies Record<ChoixDesFenetres['destin']['issue'], () => void>;
   return {

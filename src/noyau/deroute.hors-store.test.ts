@@ -10,7 +10,7 @@ import { engage } from './creation/engagement.testkit';
 import { applyAttackResult, applyCast } from './combatFlow';
 import { ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import { inBattleId } from './monde/combatants';
-import { avanceJusquAuGenre, draineCascade, tirerLesLocalisations } from './cascade.testkit';
+import { avanceJusquAuGenre, draineCascade, draineEtapes, tirerLesLocalisations } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { INCANTATION_CRITIQUE, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
@@ -130,16 +130,16 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
     expect(etapeDeDeroute(banc)).toMatchObject({ actorId: ids[2] });
   });
 
-  it('l’éclat d’une Explosion qui met des membres à 0 Blessure fait tester chaque bande qu’il atteint, celle du lanceur comprise', () => {
+  it('l’éclat d’une Explosion qui met des membres à 0 Blessure éprouve chaque bande qu’il atteint : celle du lanceur teste, le Mutant resté seul debout fuit (LDB 18 l.46)', () => {
     const banc = rencontre();
     const [m0] = mutants(banc);
     applyAttackResult(banc.getState, banc.setState, combattant(banc, 'b1'), combattant(banc, m0!), BOMBE, {
       hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 40, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
     });
     expect(combattant(banc, m0!).wounds!.current).toBeGreaterThan(0);
-    const bandes = [banc.getState().pendingCascade, ...banc.getState().suspendedCascades]
-      .flatMap((c) => c?.participants.slice(c.cursor) ?? []).filter((e) => e.kind === 'deroute').map((e) => e.meta?.bande);
-    expect(bandes).toEqual(['groupe', 'hostile']);
+    const bandes = draineEtapes(banc.getState).filter((e) => e.kind === 'deroute').map((e) => e.meta?.bande);
+    expect(bandes).toEqual(['groupe']);
+    expect(fuyards(banc)).toEqual([m0]);
   });
 
   it('un sort qui vise un membre, le quart tombé, fait refaire le Test', () => {

@@ -314,9 +314,9 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
       expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
       const h = o.partie.etat().party[1]!;
       mort = h.id;
-      const coups = Array.from({ length: (h.fate ?? 0) + 1 }, () => ({ op: 'kill' as const }));
-      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: h.id, ops: coups }]) });
-      expect(o.partie.etat().party.find((x) => x.id === mort)?.dead, 'le membre mort, son Destin brûlé').toBe(true);
+      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: h.id, ops: [{ op: 'kill' }] }]) });
+      if (o.partie.etat().pendingFateSave) o.partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] });
+      expect(o.partie.etat().party.find((x) => x.id === mort)?.dead, 'le membre mort, son Destin refusé').toBe(true);
     });
     const p = page(stockage);
     const avant = p.gardee();
@@ -758,6 +758,7 @@ describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
   it('la bannière « Le groupe a péri » tient l’écran ; « Retour au menu » rend l’écran titre, la sauvegarde reste celle d’avant la mort', () => {
     const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER, (o) => {
       expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+      for (const h of o.partie.etat().party) h.fate = 0;
     });
     let reprise: PartieDeLHote | null = null;
     const racine = document.createElement('main');

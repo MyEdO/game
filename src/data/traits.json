@@ -1445,30 +1445,18 @@
     ],
     "effects": [
       {
-        "trigger": "onSlain",
+        "trigger": "onZeroWounds",
         "on": "soi",
         "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "compare",
-            "subject": {
-              "who": "target",
-              "field": "woundsCurrent"
-            },
-            "op": "<=",
-            "value": 0
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "banish"
-                }
-              ]
-            }
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "banish"
+              }
+            ]
           }
         }
       }

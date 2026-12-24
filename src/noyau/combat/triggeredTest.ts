@@ -100,6 +100,7 @@ import {
 import { issuesSelonLaTaille } from '../../engine/combat';
 import { jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { combatConditionCtx, runPureFlowLines } from './flowEval';
+import { crochetsDeBlessure } from './perteHorsCoup';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, CascadeStep, OpposedFreeze, PendingTest, Cloture } from '../pendings';
 import { battleRng } from '../battleRng';
@@ -155,6 +156,7 @@ import {
   figerLEvenement,
   geometrieDuBrise,
   effectSourcesOf,
+  type TriggerSource,
   jouerLIssueDuTest,
   ciblesDeLEffet,
   exercerSurLaCible,
@@ -324,7 +326,7 @@ export function applyTriggeredTestBranch(
   }
   // La branche pure relaie le MÊME contexte : un effet actif y est posé ancré à sa source, comme partout
   // ailleurs (`condition` récurrente d'une rangée de Colère, `LDB 40 l.75`).
-  return dansUnEvenement(() => runPureFlowLines(c, caster, branch, { ...oc, auteurId: auteurDuFlow(oc, caster), idNeuf: exec.get().forgerUnId }, () => conditionCtxDe(exec.get()).monde), true);
+  return dansUnEvenement(() => runPureFlowLines(c, caster, branch, { ...oc, auteurId: auteurDuFlow(oc, caster), idNeuf: exec.get().forgerUnId, ...crochetsDeBlessure(exec.get, exec.set) }, () => conditionCtxDe(exec.get()).monde), true);
 }
 
 /** IDENTITÉ d'une étape `testDeclenche` — SOURCE UNIQUE des deux fabriques. La SITUATION entre dans
@@ -597,8 +599,9 @@ export function simpleBatchTestStep(
  *  pouvez… ») devient une étape de CHOIX `choixDeclenche` (Oui → le Test est poussé par l'applier ;
  *  Renoncer par défaut), émise APRÈS les Tests obligatoires (du plus mécanique au plus optionnel).
  *  `after` vide : un Test de fin de Round est top-level. Jumeau du dispatcher (`effectSourcesOf` —
- *  MÊME énumération que `fireTriggers`, qui a lui SAUTÉ ces porteurs via `deferInteractiveTest`). */
-export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeStep[] {
+ *  MÊME énumération que `fireTriggers`, qui a lui SAUTÉ ces porteurs via `deferInteractiveTest`) ; `sources` la
+ *  restreint, celle de l'Inconscient à ses États. LDB 16 l.74-76 */
+export function collectRoundEndTestSteps(get: Get, c: Combatant, sources?: readonly TriggerSource[]): BuiltCascadeStep[] {
   const steps: BuiltCascadeStep[] = [];
   const optional: BuiltCascadeStep[] = [];
   const etat = get();
@@ -606,7 +609,7 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
   // `ConditionCtx` de combat (géométrie du Brisé : caché/Engagé/proximité) — MÊME géométrie que celle injectée par le
   // dispatcher dans la voie inline, pour évaluer GATE et difficulté DYNAMIQUE (algèbre fermée : ni `allieAuContact`).
   const cc = combatConditionCtx(c, { caster: c, catalogue: cat, round: etat.battle?.round, ...geometrieDuBrise(get, c) });
-  for (const src of effectSourcesOf(c, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat)) {
+  for (const src of sources ?? effectSourcesOf(c, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat)) {
     for (const declare of src.effects) {
       if (declare.trigger !== 'onRoundEnd' || declare.flow.kind !== 'test') continue;
       const eff = figerLEvenement(etat, c, declare);

@@ -339,6 +339,9 @@ export interface BattleState {
    *  donnée, annoncé APRÈS la décision de Destin ; absente pour une mort sans jet (CRB 042 l.55). Purgé une fois
    *  tous finalisés. */
   bleedDoomed?: { id: string; annonce?: EntreeDuJournal }[];
+  /** La limite de Round qu'une fenêtre de Destin tient, par où la reprendre une fois la file tranchée
+   *  (`reprendreLaLimiteDuRound`) : aux `morts`, ou à l'`ouverture` du Round, ses décomptes joués. LDB 17 l.29 */
+  limiteDuRound?: 'morts' | 'ouverture';
   /** Instantané positionnel pris au PREMIER segment de Mouvement du Tour (R6) : permet
    *  d'ANNULER tout le déplacement tant qu'aucune Action n'a été prise (`annulerLeDeplacement`). Restaure
    *  positions de TOUS les combattants (un grand a pu en déplacer d'autres), orientation et
@@ -1094,8 +1097,7 @@ export interface EtatDeJeu {
   pendingFateSave: ({ heroId: string } & (
     | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
     | { source: 'avantLesDegats'; suite: SauvegardeSuite; cause: Required<Extract<CauseDuDeces, { genre: 'coup' }>> }
-    | { source: 'immediate'; cause: Extract<CauseDuDeces, { genre: 'hemorragie' | 'suffocation' }> }
-    | { source: 'slow'; cause: Extract<CauseDuDeces, { genre: 'agonie' | 'hemorragie' | 'suffocation' }> }
+    | { source: 'immediate' | 'slow'; cause: CauseDuDeces }
   )) | null;
   /** Les fenêtres de Destin qui suivent `pendingFateSave` dans une même résolution, dans l'ordre où elles sont dues : la
    *  suivante prend le slot quand la tête est tranchée (`avancerLaFileDuDestin`), patron de `corruptionQueue`. */

@@ -383,6 +383,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   /** Ignorance de PA de l'arme (Épée de justice → 'all', etc.) — fusionnée par `enchantedWeapon`,
    *  lue par `woundsFromHit` (engine/armourBypass). */
   bypass?: ArmourBypass;
+  /** Ce que ses Dégâts portent déjà de la bande de son tir (`armeALaBandeDuTir`). AA 08 l.91, l.95 */
+  degatsDeBande?: number;
   /** Dégâts subis par l'arme (LDB 62 l.135) : réduit les Dégâts de 1/point ; à +0 → improvisée. */
   damageTaken?: number;
   /** Id de matière du domaine objet. */
@@ -537,7 +539,8 @@ export interface ConditionInstance {
    *  durée la plus longue (`garderLaPlusLongue`) ; un État cumulable porte la sienne par pion (`pionsLies`). LDB 16 l.115 */
   roundsLeft?: number;
   /** Fins de Round écoulées depuis la pose, posé à 0 sur l'État dont un effet `onRoundEnd` porte une période (`tousLes`) et compté par
-   *  `tickDurations` ; lu par `sourcesDEtats`. CRB 042 l.73, l.103 */
+   *  `tickDurations` ; remis à 0 à la pose de l'État qu'exige la porte de cet effet ; lu par `sourcesDEtats`. LDB 16 l.74 ;
+   *  CRB 042 l.73, l.103 */
   roundsDepuisLaPose?: number;
   /** Le prochain retrait de cet État ne joue pas : posé au gain chez un porteur dont un Trait le diffère
    *  (`premierRetraitDiffere`), consommé par la porte de retrait (`retirerLEtat`). CRB 115 l.62 */
@@ -1227,8 +1230,8 @@ export interface Trauma {
    *  `critTrigger`), CONSOMMÉS par `prendreAmputationsDifferees` au foyer de fin de combat et ouverts par
    *  la porte canonique (`routeTriggeredTest`). Le moteur ne les roule jamais. */
   pendingAmputation?: import('./flowCore').Flow;
-  /** DR rachetés sur la perte anatomique de la main principale. CRB 038 l.280 */
-  reeducationMainSecondaire?: 1 | 2;
+  /** Rangs rachetés sur la perte anatomique de la main principale. LDB 18 l.263 ; CRB 038 l.280 */
+  reeducationMainSecondaire?: 1 | 2 | 3 | 4;
   /** Séquelle POST-guérison (LDB 18 l.61/72 : « Une fois que la blessure est guérie… ») : marqueur de la
    *  Blessure critique EN COURS DE GUÉRISON. Le critique est GUÉRI quand tous les États `whenClear` sont
    *  retirés (LDB 18 « Guérir les Blessures critiques » : « pas guéries tant que tous les États associés
@@ -2034,8 +2037,9 @@ export interface Combatant {
   roundsAtZero?: number;
   /** Délai d'agonie fixé à l'entrée dans l'Inconscient. CRB 038 l.92 */
   roundsAvantMortParCritiques?: number;
-  /** Le dixième pion a déjà été atteint, le choix du Destin reste à rendre. CRB 042 l.55 */
-  hemorragieFatale?: { auteur: string | null };
+  /** Sa mort attend le choix de son Destin (`fateSaveOrDie`), et la défaite du groupe avec elle quand `defaite` est
+   *  posé (`checkPartyWiped`). LDB 17 l.29 ; CRB 042 l.55 */
+  mortEnSuspens?: { cause: CauseDuDeces; auteur: string | null; defaite?: true };
   /** Suffocation (LDB 18 l.346) : Rounds restants avant la MORT une fois Inconscient à 0 PB
    *  en suffoquant (posé à BE, décrémenté par Round de suffocation continue ; 0 → mort). */
   suffocationCountdown?: number;
@@ -2079,13 +2083,16 @@ export interface Combatant {
   dead?: boolean;
   /** CRB 021 l.203 */
   deces?: CauseDuDeces;
+  /** Le déclencheur `onZeroWounds` a déjà été émis pour ce combattant, réarmé quand ses Blessures remontent : garde
+   *  d'unicité, comme `slainNotified`. #5578 */
+  zeroNotifie?: boolean;
   /** Le déclencheur `onSlain` a déjà été émis pour ce combattant (mise hors de combat) — garde-fou
    *  d'unicité : `onSlain` peut être atteint par plusieurs chemins de mort, on ne le tire qu'UNE fois. */
   slainNotified?: boolean;
   /** Le déclencheur `onDeath` a déjà été émis pour ce combattant (passage à `dead`) : garde d'unicité, comme
    *  `slainNotified`. #5347 */
   mortNotifiee?: boolean;
-  /** L'auteur de la dernière mise hors de combat (`isOutOfAction`), écrit par la primitive de bascule
+  /** L'auteur de la dernière mise hors de combat (`isOutOfAction`) ou chute à 0 Blessure, écrit par la primitive de bascule
    *  (`basculerHorsDeCombat`) ; `null` quand le chemin n'en a pas. #5347 */
   misHorsDeCombatPar?: string | null;
   /** Les ids des adversaires que ce combattant a mis hors de combat dans la rencontre (`onKill`). #5347 */

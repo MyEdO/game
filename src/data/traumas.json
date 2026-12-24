@@ -550,7 +550,20 @@
         "cancels": "all"
       }
     ],
-    "desc": "Avec des doigts coupés, votre prise est moins ferme et les risques de Maladresses augmentent lorsque vous utilisez cette main. De plus, vous subissez une pénalité de -5 à tous les Tests qui impliquent cette main par doigt perdu. Une fois que vous avez perdu 4 doigts ou plus, utilisez la règle de la main tranchée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "doigts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2aac5d513cd8d476"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 180,
@@ -583,7 +596,20 @@
         "cancels": "all"
       }
     ],
-    "desc": "Vous recevez une pénalité de -20 à tous les Tests qui utilisent cette main et vous ne pouvez pas utiliser d’armes à deux mains. Cependant, vous pouvez lacer un bouclier sur le bras blessé. Si la main perdue est votre main principale, vous subissez la pénalité habituelle de -20 à tous les Tests d’Arme effectués avec votre main secondaire.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "main",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "9c56e2473598e9d4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 180,
@@ -890,7 +916,20 @@
         "sense": "vue"
       }
     ],
-    "desc": "Si vous avez la malchance de perdre vos deux yeux, subissez une pénalité de -30 à tous les Tests en rapport avec la vue, comme les Tests d’Arme, les Tests d’Esquive, les Tests de Chevaucher, et autres.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "il",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9f188c617d2b5476"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 180,
@@ -912,7 +951,20 @@
         "sense": "ouie"
       }
     ],
-    "desc": "Si vous avez la malchance de perdre vos deux oreilles, subissez une pénalité permanente de -20 à tous les Tests de Perception basés sur l’ouïe.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "oreille",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b1592e73fbc459a8"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 180,

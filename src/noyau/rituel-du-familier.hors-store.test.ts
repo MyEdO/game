@@ -19,6 +19,7 @@ import { estNeeEnPersonnage, type Possession } from '../engine/possession';
 import { garanti } from '../lib/garanti';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { nourri } from '../engine/privation.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
 import { clore, pratiquer } from './interlude.testkit';
 import { laBeteHorsRencontre } from './monde/spawn';
@@ -58,7 +59,7 @@ function ouvrir(o: { domaines?: string[]; chaos?: string; interlude?: boolean; s
   h.spells = o.sorts ?? [RITUEL];
   h.items = (o.objets ?? [OBJET]).map((x) => garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'));
   Object.assign(h, { fate: 2, resilience: 2 });
-  const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [h] } });
+  const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [nourri(h)] } });
   banc.actions.lancerLaScene(testScene());
   banc.setState({ possessions: Array.from({ length: o.familiers ?? 0 }, (_, i): Possession => (
     { uid: `ancien-${i}`, nature: 'bete', ownerId: h.id, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: COMBAT } })) });

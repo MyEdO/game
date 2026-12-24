@@ -32,7 +32,9 @@ import {
   derivedStacks,
   COND,
   TEST_DES_CAUCHEMARS,
+  perteSansCritique,
 } from './conditions';
+import type { OpsCtx } from './ops';
 import { type Applique, entreeDeFait } from './faits';
 import {
   activeSymptoms,
@@ -113,16 +115,17 @@ function entreeSansRecuperation(c: Combatant, cat: Catalogue): EntreeDuJournal |
 export function dailyDiseaseUpkeep(
   c: Combatant, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest, caredFor = false,
   peutDeclarer: CycleDeFiche['peutDeclarer'] = undefined, cat: Catalogue = catalogueDuProcessus(),
+  perdre: NonNullable<OpsCtx['onPerteHorsCoup']> = perteSansCritique(cat),
 ): EntreeDuJournal[] {
   if (c.dead) return [];
   const log: EntreeDuJournal[] = [];
   if (c.diseases?.length) {
-    log.push(...tickDisease(c, MINUTES_PER_DAY, ouvrir, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat, caredFor));
+    log.push(...tickDisease(c, MINUTES_PER_DAY, ouvrir, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat, caredFor, perdre));
     log.push(...syncDerivedConditions(c, cat));
   }
   // CRB 040 l.7 ; CRB 039 l.195
   const contracter = (maladie: string) => { log.push(...contractDiseaseOnce(c, maladie, ouvrir, undefined, cat)); return true; };
-  for (const s of activeSymptoms(c)) if ('effet' in s.origine) cycleDuSymptome(c, s, contracter, log, defer, cat);
+  for (const s of activeSymptoms(c)) if ('effet' in s.origine) cycleDuSymptome(c, s, contracter, log, defer, cat, perdre);
   // LDB 20 l.163 ; CRB 039 l.197
   for (const fin of c.finsDeSymptome ?? []) {
     const noeud = garanti(entreeDe('symptoms', fin.symptome, cat)?.aLaFin, fin.symptome, 'Test à la fin du symptôme');
@@ -142,9 +145,9 @@ export function dailyDiseaseUpkeep(
  *  différés à `defer`, puis ses États portés réconciliés. Mute `c`, renvoie le journal. LDB 20 l.10-14, l.170, l.188 */
 export function poserLeTempsDeLaFiche(
   c: Combatant, maladieId: string, sur: TempsDu['sur'], total: number, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
-  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
+  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): EntreeDuJournal[] {
-  const log = poserLeTemps(c, maladieId, sur, total, ouvrir, cycleDeFiche(c, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat), cat);
+  const log = poserLeTemps(c, maladieId, sur, total, ouvrir, cycleDeFiche(c, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat, perdre), cat);
   log.push(...syncDerivedConditions(c, cat));
   return log;
 }

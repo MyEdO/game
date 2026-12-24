@@ -959,6 +959,7 @@
       "book": "livre-de-base",
       "page": 168
     },
+    "maison": "Inconscient et empoisonné : le Bonus d’Endurance en Rounds se compte depuis que les deux États sont réunis, et le Test de Résistance revient à chaque échéance tant qu’ils durent (LDB 16 l.74 ; même lecture que CRB 042 l.103).",
     "persistsAfterCombat": true,
     "aLaSortie": [
       {
@@ -1014,7 +1015,8 @@
             "difficulty": "intermediaire",
             "label": "Résistance à l’Empoisonné",
             "contexte": "poison",
-            "argDifficulty": true
+            "argDifficulty": true,
+            "menace": "poison"
           },
           "reussite": {
             "kind": "effet",
@@ -1039,6 +1041,50 @@
           "echec": {
             "kind": "sequence",
             "etapes": []
+          }
+        }
+      },
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "tousLes": {
+          "bonusOf": "endurance"
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "label": "Empoisonné et Inconscient",
+            "argDifficulty": true,
+            "gate": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "inconscient"
+              },
+              "op": ">",
+              "value": 0
+            },
+            "menace": "poison"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "kill"
+                }
+              ]
+            }
           }
         }
       }
@@ -1072,7 +1118,7 @@
           "page": 186,
           "note": "CRB 042 l.99-105"
         },
-        "maison": "Difficulté des Tests d’Endurance et de Guérison : celle du poison quand il en porte une, sinon Intermédiaire (+0 DR) (CRB 042 l.105 ; lecture A17 de #6165). Inconscient : le Test d’Endurance revient tous les Bonus d’Endurance Rounds comptés depuis la pose, son échec tue (CRB 042 l.103 ; lecture A18). La Blessure critique d’une perte au-delà de 0 Blessure va au Corps (CRB 038 l.9 ; par analogie avec CRB 042 l.41 ; lecture A19).",
+        "maison": "Difficulté des Tests d’Endurance et de Guérison : celle du poison quand il en porte une, sinon Intermédiaire (+0 DR) (CRB 042 l.105 ; lecture A17 de #6165). Inconscient : le Test d’Endurance revient tous les Bonus d’Endurance Rounds comptés depuis que les deux États sont réunis, son échec tue (CRB 042 l.103 ; lecture A18). La Blessure critique d’une perte au-delà de 0 Blessure va au Corps (CRB 038 l.9 ; par analogie avec CRB 042 l.41 ; lecture A19).",
         "passive": [
           {
             "op": "testMod",
@@ -1568,7 +1614,8 @@
                   "stacks": "self"
                 },
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "jusquAZero": true
               }
             ]
           }
@@ -1706,7 +1753,8 @@
                       "stacks": "self"
                     },
                     "ignoreTB": true,
-                    "ignoreAP": true
+                    "ignoreAP": true,
+                    "jusquAZero": true
                   }
                 ]
               }

@@ -803,8 +803,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
 
   // Naufrage : voyage perdu.
   if (aCoule(get)) {
-    const steps = avancerLeTrajet(get, set, MINUTES_PER_DAY, 'naufrage');
-    if (!steps.length) return cloreLeNaufrage(get, set);
+    const steps = avancerLeTrajet(get, MINUTES_PER_DAY, 'naufrage');
     set({ travelPlan: { ...get().travelPlan!, river: { ...river, pendingFinish: { etape: 'contagion', jour } } } });
     jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, traverseeCommandee(get()));
     return;
@@ -815,7 +814,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   // Arrivée après une journée complète, sinon halte au crépuscule. La nuit de halte garde
   // son repas avant l’entretien. Un minuit déjà franchi en navigation se joue à bord en 5e.
   const minutes = arrived ? MINUTES_PER_DAY : minutesUntilNext(get().gameTime, duskMinute(get().catalogue));
-  const steps = avancerLeTrajet(get, set, minutes, 'fleuve');
+  const steps = avancerLeTrajet(get, minutes, 'fleuve');
   set({
     travelPlan: {
       ...get().travelPlan!, kmDone,

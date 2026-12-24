@@ -13,7 +13,7 @@
 import { decompterUnCritiqueGueri, solderLesCritiques } from './suiviDesCritiques';
 import { perdreLaBase } from './perteDeBase';
 import { pertesDesPieds } from './jambes';
-import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
+import { partieDuBrasInutilisable, partiePerdue, prosthesisCancels } from './bras';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { poolDeNonCumul, retenirParPool } from './characteristics';
 import { joursParSemaine, MINUTES_PER_DAY } from './clock';
@@ -507,33 +507,32 @@ export function weaponUsesHand(weapon: Weapon, main: Main): boolean {
   return (weapon.hand ?? 'main') === main;
 }
 
-/** Doigts perdus (trauma `doigt-ampute`) à la Localisation `loc` (brasG/brasD) — comptage cumulé. Source
+/** Doigts perdus (`partiePerdue`) à la Localisation `loc` (brasG/brasD) — comptage cumulé. Source
  *  UNIQUE, lue par `amputationCombatPenalty` et l'escalade de Maladresse par doigt perdu (#144, LDB 18 l.251). */
-export function fingersLost(c: Combatant, loc: HitLocation): number {
+export function fingersLost(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): number {
   const traumas = c.traumas ?? [];
-  return traumas.filter((t) => t.traumaId === 'doigt-ampute' && t.location === loc).reduce((s, t) => s + (t.count ?? 1), 0);
+  return traumas.filter((t) => t.location === loc && partiePerdue(t, cat) === 'doigts').reduce((s, t) => s + (t.count ?? 1), 0);
 }
 
 /** Doigts perdus sur la main la PLUS affectée qu'IMPLIQUE `weapon` (`weaponUsesHand`) — 0 si aucune main
  *  impliquée n'a de doigt perdu. Base de l'escalade de Maladresse par doigt perdu (LDB 18 l.251, #144) :
  *  lue par `attackerFumbled`/`defenderFumbled` (combatFlow.ts), jamais un recomptage dupliqué. */
-export function maxFingersLostForWeapon(c: Combatant, weapon: Weapon): number {
-  if (c.traumas?.some((t) => t.atteinte === 'doigts')) return 0;
+export function maxFingersLostForWeapon(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): number {
+  if (c.traumas?.some((t) => t.crb && partiePerdue(t, cat) === 'doigts')) return 0;
   let max = 0;
   for (const main of MAINS) {
-    if (weaponUsesHand(weapon, main)) max = Math.max(max, fingersLost(c, brasDeLaMain(main)));
+    if (weaponUsesHand(weapon, main)) max = Math.max(max, fingersLost(c, brasDeLaMain(main), cat));
   }
   return max;
 }
 
 /** Pénalité d'amputation à un JET D'ARME (attaque/parade) — LDB 18 l.251 (Doigts : −5/doigt aux Tests qui
- *  IMPLIQUENT cette main) / l.263 (Main : −20 aux Tests qui UTILISENT cette main ; + −20 additionnel aux Tests
- *  d'Arme de la main SECONDAIRE si la main PRINCIPALE est perdue). Ne s'applique qu'aux mains que `weapon` tient
- *  (`weaponUsesHand`), au bras de chaque main (`brasDeLaMain`). ≤ 0. Lue par attack/defenseModifiers. */
-export function amputationCombatPenalty(c: Combatant, weapon: Weapon): number {
+ *  IMPLIQUENT cette main) / l.263 (Main : −20 aux Tests qui UTILISENT cette main). Ne s'applique qu'aux mains que
+ *  `weapon` tient (`weaponUsesHand`), au bras de chaque main (`brasDeLaMain`). ≤ 0. Lue par attack/defenseModifiers. */
+export function amputationCombatPenalty(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): number {
   const traumas = c.traumas ?? [];
-  if (traumas.some((t) => t.atteinte === 'doigts' || t.atteinte === 'main')) return 0;
-  const handAmputated = (loc: HitLocation) => traumas.some((t) => t.traumaId === 'main-bras-ampute' && t.location === loc);
+  if (traumas.some((t) => t.crb && ['doigts', 'main'].includes(partiePerdue(t, cat) ?? ''))) return 0;
+  const handAmputated = (loc: HitLocation) => traumas.some((t) => t.location === loc && partiePerdue(t, cat) === 'main' && !prosthesisCancels(c, t, 'all')); // LDB 73 l.25
   // Rachat GRADUÉ par prothèse entraînée (LDB 73 l.19) : chaque tranche acquise se SOUSTRAIT de la
   // pénalité de main perdue, jusqu'à l'annuler entièrement (400 PX). Déclaré en donnée, jamais ici.
   const rachat = prosthesisPenaltyBuyback(c);
@@ -543,9 +542,8 @@ export function amputationCombatPenalty(c: Combatant, weapon: Weapon): number {
     if (!weaponUsesHand(weapon, main)) continue;
     const bras = brasDeLaMain(main);
     if (handAmputated(bras)) penalty -= mainPerdue;
-    else penalty -= 5 * fingersLost(c, bras);
+    else penalty -= 5 * fingersLost(c, bras, cat);
   }
-  if (handAmputated(brasDeLaMain('main')) && weaponUsesHand(weapon, 'secondaire')) penalty -= mainPerdue; // clause l.263 : main principale perdue → main secondaire à −20
   return penalty;
 }
 
