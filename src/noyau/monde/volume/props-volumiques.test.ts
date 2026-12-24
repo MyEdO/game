@@ -259,9 +259,13 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'pilier-de-nef',
       // #7260 — les boutiques d'Ubersreik.
       'alambic', 'etagere-a-fioles', 'etagere-a-tissus', 'mur-de-masques', 'presentoir-d-expedition', 'poteau-de-halle',
+      // #7260 — les demeures et les comptoirs d'Ubersreik.
+      'comptoir-de-marchand', 'portrait-au-mur',
+      // #7264 — les bêtes des rues d'Ubersreik.
+      'chien', 'chat', 'rat',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
-    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe'], () => ({ ns: [2, 1], eo: [1, 2] })),
+    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'tapis', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
     // #7260 — le foyer rond de 2,40 m de la Hache et le Marteau.

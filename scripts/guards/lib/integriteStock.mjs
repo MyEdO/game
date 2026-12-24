@@ -74,6 +74,7 @@ export const MAISON_MASQUEES = [
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["cocon","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["comptoir-angle","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["comptoir-de-boutique","maison","",""]', occurrence: 1 },
+  { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["comptoir-de-marchand","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["comptoir-de-pierre","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["comptoir-droit","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["crane-monstre","maison","",""]', occurrence: 1 },

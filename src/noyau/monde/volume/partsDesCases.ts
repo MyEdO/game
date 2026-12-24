@@ -63,8 +63,8 @@ export const FROLEMENT_DE_LA_VIS_M = 0.06;
 export const toucheLaVis = ({ x, z, rayon }: Pick<EscalierDuBati, 'x' | 'z' | 'rayon'>, de: Point, vers: Point, rayonM = RAYON_DE_L_OEIL_M) =>
   carreDeLaDistanceAuSegment({ x, y: z }, de, vers) < (rayon + rayonM - FROLEMENT_DE_LA_VIS_M) ** 2;
 
-/** Le contour d'un départ de fumée ou d'un décor, son sommet compté depuis le sol `solM` qui le porte. */
-export type ContourDeDecor = Point[] & { solM: number; sommetM: number };
+/** Le contour d'un départ de fumée ou d'un corps du décor `decor`, son sommet compté depuis le sol `solM` qui le porte. */
+export type ContourDeDecor = Point[] & { decor: string; solM: number; sommetM: number };
 /** Ceux que contournent portes et âtres, et les départs de fumée que relient les cheminées. */
 export interface DecorsDuBati { auSol: readonly Point[][]; foyers: readonly ContourDeDecor[] }
 

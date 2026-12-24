@@ -20,6 +20,7 @@ import {
   type ModeleDePorte,
 } from '../../../data/schemas/grammaire/bati';
 import { encombrementDHabillage, encombrementDePorte, type HabillageDeMur } from '../../../data/schemas/grammaire/encombrementDesAjouts';
+import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { decorsDuBati, obstaclesDesDecors } from '../volume/passagesDuCorps';
 import { posesDesDecors } from '../volume/volume';
 import { poseDesAppliques } from './appliques';
@@ -117,12 +118,14 @@ describe('les escaliers des maisons', () => {
 
 describe('le dedans des façades', () => {
   it('prend la matière des cloisons du bâtiment, et de pierre, ses sols aussi', () => {
-    const aire = (matiere: 'mortar' | 'stone', lot: string) => batir(30, [maison('salle', rectangle(10, 10, 20, 18))], [],
+    const aire = (matiere: NonNullable<Batiment['cloison']>['matiere'], lot: string) => batir(30, [maison('salle', rectangle(10, 10, 20, 18))], [],
       [{ id: 'salle', emprises: ['salle'], cloison: { matiere, epaisseurM: 0.3 }, pieces: [{ id: 'salle', label: 'Salle', niveau: 0, contour: rectangle(10, 10, 20, 18).map(([x, z]) => ({ x, z })) }] }])
       .lots.filter((l) => l.mat === lot).reduce((s, l) => s + l.positions.length, 0);
     expect(aire('mortar', 'mortar')).toBeGreaterThan(aire('stone', 'mortar'));
     for (const lot of ['worn', 'oak', 'ash']) expect(aire('mortar', lot), lot).toBeGreaterThan(aire('stone', lot));
     expect(aire('stone', 'stone')).toBeGreaterThan(aire('mortar', 'stone'));
+    for (const lisse of ['lime', 'lambris'] as const) expect(aire(lisse, 'lime'), lisse).toBeGreaterThan(aire('mortar', 'lime'));
+    expect(aire('lambris', 'oak')).toBeGreaterThan(aire('lime', 'oak'));
   });
 });
 

@@ -3,7 +3,7 @@ import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { contourRecule } from '../../../geometry/contour';
 import type { Scene } from '../scene';
 import { appliquer, emprisesDuBati, EPS, normaleDehors, planAuNiveau, type Emprise3, type PlanDeCoupe } from './angles';
-import { plancherPerce, SOL_DE_PIERRE, TEINTES } from '../batiment/batir';
+import { LAMBRIS, PAREMENTS, plancherPerce, SOL_DE_PIERRE } from '../batiment/batir';
 import { entrePoints, type PlanDuBatiment, type Point } from '../batiment/plan';
 import { atelierDeBati, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import { NB_PANS_CINTRE } from './charniere';
@@ -309,7 +309,16 @@ function doublure(a: AtelierDeBati, e: Emprise3, maison: MaisonMarchande, matier
       a.panel('stone', 0xb9afa1, longueur / 2, story, 0, longueur, e.h - story, longueur / 3, (e.h - story) / 3, fil);
       continue;
     }
-    a.panel(matiere, TEINTES[matiere], longueur / 2, bas, 0, longueur, haut - bas, longueur / 3, (haut - bas) / 3, fil);
+    const { mat, teinte } = PAREMENTS[matiere];
+    a.panel(mat, teinte, longueur / 2, bas, 0, longueur, haut - bas, longueur / 3, (haut - bas) / 3, fil);
+    if ('cote' in bord && matiere === 'lambris') {
+      const travees = Math.max(1, Math.round(longueur / LAMBRIS.pasM)), etages = tranche ? [bas] : Array.from({ length: maison.floors }, (_, n) => n * story);
+      for (const pied of etages) {
+        a.panel('oak', LAMBRIS.panneau, longueur / 2, pied, 0.01, longueur, LAMBRIS.hauteurM, longueur / 2, LAMBRIS.hauteurM / 2);
+        for (let i = 1; i < travees; i++) a.panel('oak', LAMBRIS.cadre, i * longueur / travees, pied, 0.018, LAMBRIS.montantM, LAMBRIS.hauteurM, 0.04, LAMBRIS.hauteurM / 2);
+        a.panel('oak', LAMBRIS.cadre, longueur / 2, pied + LAMBRIS.hauteurM - 0.03, 0.026, longueur, 0.06, longueur / 2, 0.03);
+      }
+    }
     if ('cote' in bord && matiere !== 'stone') {
       a.panel('oak', 0x805a3b, longueur / 2, bas, 0.012, longueur, 0.21, longueur / 2, 0.105);
       a.panel('ash', 0x734e34, longueur / 2, (tranche ? haut : story) - 0.19, 0.012, longueur, 0.19, longueur / 2, 0.095);

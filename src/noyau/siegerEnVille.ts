@@ -34,6 +34,7 @@ import { cibleBrute, easeDifficulty, estJete, evaluateTest, palierDuJet } from '
 import { enPieces, formatMoney, gainDeStatut, toBrass, type Status } from '../engine/money';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { battleRng } from './battleRng';
 import { metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
 import { oppositionDeLEtape } from './cascade';
@@ -328,7 +329,7 @@ const ouvrirLeScrutin = (get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, si
 /** Les voix `voix` essuient une tentative de plus ; `hostiles` : elles n'écoutent plus. EERC 100 l.63 */
 const lasser = (get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, voix: readonly string[], hostiles = false): void =>
   ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, tentatives: { ...v.tentatives,
-    ...Object.fromEntries(voix.map((x) => [x, hostiles ? TENTATIVES_AVANT_L_HOSTILITE : Math.min(TENTATIVES_AVANT_L_HOSTILITE, (v.tentatives?.[x] ?? 0) + 1)])) } }));
+    ...tableTotale(voix, (x) => hostiles ? TENTATIVES_AVANT_L_HOSTILITE : Math.min(TENTATIVES_AVANT_L_HOSTILITE, (v.tentatives?.[x] ?? 0) + 1)) } }));
 
 /** Un héros devant la voix `voix`, absente devant toute la salle, et ce qu'il y défend. */
 interface Approche { lieu: IdDeLieu; g: Gouvernement; heros: Combatant; deliberation: string; issue: string; voix?: string | undefined }
