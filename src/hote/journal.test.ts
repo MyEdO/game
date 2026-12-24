@@ -827,6 +827,12 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     expect(redigerLEntree(tour(ordre))).toBe('Tour 2 : Couronne rouge de Grünburg marche sur Walfen.');
   });
 
+  it('la rumeur d’une compagnie se rédige sous son nom, et nomme qui la lui a dite (MyEdO/game#7128)', () => {
+    const fait = { numero: 3, genre: 'rumeur', compagnie: camp, sujet: { site: { id: 'r', nom: 'Ruines' } } } as const;
+    expect(redigerLEntree(tour(fait))).toBe('Couronne rouge de Grünburg entend dire : des ruines attendraient à Ruines.');
+    expect(redigerLEntree(tour({ ...fait, de: { id: 'd', nom: 'Défricheurs' } }))).toBe('Couronne rouge de Grünburg apprend de Défricheurs : des ruines attendraient à Ruines.');
+  });
+
   it('la mort d’un membre nomme le mort et sa compagnie (MyEdO/game#5959)', () => {
     expect(redigerLEntree(tour({ numero: 3, genre: 'mort', compagnie: camp, heros: { id: 'h', nom: 'Hanna Vogt' } }))).toBe('Hanna Vogt, de Couronne rouge de Grünburg, meurt.');
   });
@@ -1556,6 +1562,7 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
 });
 
 describe('le journal rédige une piste (#7082)', () => {
+  const designe = (id: string, nom: string) => ({ id, nom: fixtureText(nom) });
   const indice = (issue: 'revele' | 'precise' | 'reactive' | 'ecarte'): Piste => ({ genre: 'indice', issue, indice: { id: 'indice-de-fixture', nom: fixtureText('Le sceau brisé') } });
   const objectif = (issue: 'pose' | 'accompli' | 'echoue'): Extract<Piste, { genre: 'objectif' }> => ({ genre: 'objectif', issue, objectif: { id: 'gue-fixture', nom: fixtureText('Tenir le gué.') } });
   it.each<[string, Piste, string]>([
@@ -1569,6 +1576,11 @@ describe('le journal rédige une piste (#7082)', () => {
     ['objectif manqué', objectif('echoue'), 'Objectif manqué : Tenir le gué.'],
     ['rumeur à deux biens', { genre: 'rumeur', biens: [{ category: 'cargoes', id: 'vin-fixture' }, { category: 'cargoes', id: 'laine-fixture' }], lieu: { id: 'bourg-fixture', nom: fixtureText('Bourg (fixture)') } },
       'Rumeur au marché : Vin (fixture), Laine (fixture) se vendraient le double à Bourg (fixture).'],
+    ['rumeur d’un site, entendue à un lieu', { genre: 'oui-dire', sujet: { site: designe('ruines-fixture', 'Ruines (fixture)') }, neeA: designe('bourg-fixture', 'Bourg (fixture)') },
+      'On raconte à Bourg (fixture) : des ruines attendraient à Ruines (fixture).'],
+    ['rumeur d’un détenteur, entendue en chemin', { genre: 'oui-dire', sujet: { objet: designe('or-fixture', 'Idole (fixture)'), detenteur: designe('bande-fixture', 'Bande'), lieu: designe('bourg-fixture', 'Bourg (fixture)') } },
+      'On raconte en chemin : Bande détiendrait Idole (fixture), à Bourg (fixture).'],
+    ['rumeur démentie', { genre: 'rumeur-dementie', site: designe('ruines-fixture', 'Ruines (fixture)') }, 'Ruines (fixture) : la rumeur mentait, il ne reste rien à y trouver.'],
   ])('%s', (_cas, piste, texte) => {
     const source = { book: 'livre-de-base', page: 1 };
     const bien = (id: string, label: string) => ({ id, type: 'cargoes' as const, label, voie: 'terre' as const, price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source });

@@ -129,6 +129,7 @@ import {
   maladiesAuDepart,
   marcheursDe,
   metaDesVoyageurs,
+  seuilFranchi,
   trajetDEtape,
   voyageursDuMeta,
   type TrajetDEtape,
@@ -997,7 +998,7 @@ export const seuilDEtape = (plan: TrajetDEtape, index: number): number => (index
 
 /** L'Étape de rang `index + 1` du trajet `plan` s'ouvre-t-elle avant `kmFin` km parcourus ? EDOC 08 l.9 */
 const etapeSuivanteAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
-  index + 1 < garanti(plan.etapes, plan.routeId, 'Étapes du trajet') && seuilDEtape(plan, index + 1) < kmFin;
+  index + 1 < garanti(plan.etapes, plan.routeId, 'Étapes du trajet') && seuilFranchi(kmFin, seuilDEtape(plan, index + 1));
 
 /** L'Étape de rang `index` du trajet `plan` finit-elle avant `kmFin` km parcourus : la suivante s'ouvre, ou l'arrivée clôt
  *  la dernière ? EDOC 08 l.9, l.90 */

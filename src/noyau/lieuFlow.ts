@@ -28,6 +28,7 @@ import {
 import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
 import { controlerALEntree } from './controleDeCargaison';
+import { avecLeSiteVu } from './rumeurs';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import { quitterLaCompagnie, rejoindreLaCompagnie, repondreALAffiche } from './compagnieRejointe';
@@ -57,6 +58,7 @@ import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { exigeLInterlude } from '../data/schemas/grammaire/mecanique';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { conclureLaPrise, nomDeLOffreVisee, offreAuNegoce, refusDeLOffre, type PriseDOffre } from './interactionsDExploration';
+import { acheterLaRumeur, cederLaRumeur, payerDUneFaveur } from './passageDesRumeurs';
 import { OCCUPER_LE_TOUR, refusDOrdonner } from './tourDeCampagne';
 import { MARCHANDAGE, type SensDuPrix } from '../engine/bargain';
 import { estJete } from '../engine/tests';
@@ -99,9 +101,11 @@ import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
- *  pose (`apresLeDeplacement`), son écran tient la main, et sa cargaison y entre (`controlerALEntree`). */
+ *  pose (`apresLeDeplacement`), son écran tient la main, le site qui s'y cache lui reste connu (`avecLeSiteVu`), et sa
+ *  cargaison y entre (`controlerALEntree`). */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
   set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
+  set((s: Jeu) => ({ rumeurs: avecLeSiteVu(s, s.compagnieDuGroupe, to.id) }));
   controlerALEntree(get, set);
 }
 
@@ -138,7 +142,7 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
   return { ...apres, lieuOuvert: positionDuGroupe(s) === null || lieuOuvert, enSceneDepuis };
 }
 
-/** Joue l'op `o` sur l'état de la partie ; le groupe qui y gagne un lieu, par elle ou emmené par sa compagnie employeur, y
+/** Joue l'op `o` sur l'état de la partie ; qui gagne un lieu garde en mémoire le site qui s'y cache (`avecLeSiteVu`) ; le groupe qui y gagne un lieu, par elle ou emmené par sa compagnie employeur, y
  *  entre avec sa cargaison (`controlerALEntree`). */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   if (refusDuDeplacement(o, get()) !== null) return [];
@@ -147,6 +151,9 @@ export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
   set(apresLeDeplacement(o, get()));
   const s = get();
   const emmeneLeGroupe = compagnie === s.compagnieDuGroupe || compagnie === employeurDuGroupe(s)?.id;
+  for (const c of o.vers === null ? [] : [compagnie, ...(emmeneLeGroupe && compagnie !== s.compagnieDuGroupe ? [s.compagnieDuGroupe] : [])]) {
+    set((etat: Jeu) => ({ rumeurs: avecLeSiteVu(etat, c, refDeLieuDe(o.vers!).lieu) }));
+  }
   if (o.vers !== null && emmeneLeGroupe && positionDuGroupe(s)?.lieu === refDeLieuDe(o.vers).lieu) controlerALEntree(get, set);
   return [];
 }
@@ -196,10 +203,10 @@ export function echoppesDuLieu(s: EtatDesServices, compagnie?: IdDeCompagnie): E
   return servicesDuLieu(s, compagnie).filter((svc): svc is Echoppe => svc.merchantArchetype !== undefined);
 }
 
-/** Les établissements d'hébergement du lieu où se tient le groupe : où `ouvrirLeRepos` et `recueillirLesRumeurs` (l'offre
+/** Les établissements d'hébergement du lieu où se tient la compagnie `compagnie`, par défaut celle du groupe : où `ouvrirLeRepos` et `recueillirLesRumeurs` (l'offre
  *  `informations`) se jouent. */
-export function hebergementsDuLieu(s: EtatDesServices): ServiceDHebergement[] {
-  return servicesDuLieu(s).filter((svc): svc is ServiceDHebergement => svc.category === 'auberge');
+export function hebergementsDuLieu(s: EtatDesServices, compagnie?: IdDeCompagnie): ServiceDHebergement[] {
+  return servicesDuLieu(s, compagnie).filter((svc): svc is ServiceDHebergement => svc.category === 'auberge');
 }
 
 /** Un point d'intérêt du plan du lieu qui mène à une scène, nommé. */
@@ -589,7 +596,7 @@ export const TABLES = {
 
 /** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie
  *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu ; ou part avec une compagnie du lieu, de lui-même ou en réponse à son affiche, et la quitte
- *  (`compagnieRejointe.ts`). */
+ *  (`compagnieRejointe.ts`) ; ou achète et cède une rumeur (`passageDesRumeurs.ts`). */
 export function choixDuLieu(get: Get, set: Set) {
   return {
     ecranDuLieu: {
@@ -602,6 +609,9 @@ export function choixDuLieu(get: Get, set: Set) {
       rejoindre: (compagnie) => rejoindreLaCompagnie(get, set, compagnie),
       engager: (affiche) => repondreALAffiche(get, set, affiche),
       quitter: (compagnie) => quitterLaCompagnie(get, set, compagnie),
+      acheterLaRumeur: (compagnie) => acheterLaRumeur(get, set, compagnie),
+      payerDUneFaveur: (compagnie, heros) => payerDUneFaveur(get, set, compagnie, heros),
+      cederLaRumeur: (rumeur) => cederLaRumeur(get, set, rumeur),
     },
   } satisfies Partial<CorpsDesChoix>;
 }

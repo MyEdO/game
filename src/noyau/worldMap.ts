@@ -932,8 +932,9 @@ export function routesEtat(
 /** Lieux EXISTANTS de la carte pour l'acteur du contexte `ctx`, son brouillard — frère NŒUD de `routesFrom` : source
  *  unique de la liste de lieux offerte au joueur (rendu, cadrage) et des lieux qu'un acteur connaît. Un lieu y est quand
  *  son `MapPlace.when` est vrai, ou qu'un objet porté par l'effectif de sa compagnie (`ConditionCtx.compagnie.porteurs`)
- *  le couvre (`objetsQuiCouvrent`) : une route dont il est un bout, une région de sa lignée. `ctx` absent : aucune
- *  évaluation, tous les lieux sont rendus. EDOC 08 l.163 ; MyEdO/game#7023 */
+ *  le couvre (`objetsQuiCouvrent`) : une route dont il est un bout, une région de sa lignée ; ou qu'une rumeur le lui fait
+ *  connaître (`ConditionCtx.compagnie.lieuxDits`). `ctx` absent : aucune évaluation, tous les lieux sont rendus.
+ *  EDOC 08 l.163 ; MyEdO/game#7023 ; MyEdO/game#7128 */
 export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
   const porteurs = ctx?.compagnie?.porteurs ?? [];
   const couvert = (p: MapPlace) => objetsQuiCouvrent(porteurs, {
@@ -941,7 +942,7 @@ export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
     regions: lignee(map, regionDe(map, { lieu: p.id })).map((r) => r.id),
   }).some(({ items }) => items.length > 0);
   return map.places.filter((p) =>
-    p.when == null || ctx == null || evalCondition(p.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat })) || couvert(p),
+    p.when == null || ctx == null || evalCondition(p.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat })) || couvert(p) || ctx.compagnie?.lieuxDits.includes(p.id),
   );
 }
 

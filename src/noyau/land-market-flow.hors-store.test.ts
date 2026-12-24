@@ -4,6 +4,7 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, draineCascadeDifferee } from './cascade.testkit';
 import { devisDAchatDeCargaison, generateTradeRumour, ouvrirLeMarche, vendreALaHalle } from './landMarketFlow';
+import { rumeursDePrix } from './rumeurs';
 import { entreeDePiste } from '../engine/journal';
 import { persistCarriersCargo } from './carriers';
 import { marcheEnVue } from './marcheEnVue';
@@ -23,7 +24,7 @@ import { toBrass } from '../engine/money';
 import { partyMoneyTotal } from './bourseFlow';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { WorldMap } from './worldMap';
-import type { LandMarketProfile, TradeRumour } from '../engine/landCargo';
+import type { LandMarketProfile, RumeurDePrix } from '../engine/landCargo';
 import type { CargoLot } from '../engine/cargo';
 import type { Possession } from '../engine/possession';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -34,7 +35,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
  * COMMERCE TERRESTRE/FLUVIAL — rumeur CROSS-LIEU (MSRC 13 l.180) : la rumeur entendue au marché désigne
- * un AUTRE Lieu où le bien se vend au double. Board persistant `tradeRumours` (état du jeu), appliqué à la vente
+ * un AUTRE Lieu où le bien se vend au double. Board persistant `rumeurs` (état du jeu), appliqué à la vente
  * au Lieu désigné (#99).
  */
 const get = () => banc.getState();
@@ -88,13 +89,13 @@ function launchAtA(): void {
   g.chargerLeProjet({ scenes: [marche('marche-a', 'Grünburg'), marche('marche-b', 'Altdorf')], entryId: 'marche-a', worldMap: tradeMap(), projet: null });
   // Le registre de possessions REMPLACE tout auto-semis de dotation carrière (marchand niveau 1 porte une mule) par
   // LE porteur déterministe du test.
-  set({ landMarket: null, tradeRumours: [], journal: [], possessions: [convoi(h.id)] });
+  set({ landMarket: null, rumeurs: [], journal: [], possessions: [convoi(h.id)] });
 }
 
 const lot: CargoLot = { uid: 'lot-1', cargoId: 'vin-eau-de-vie', enc: 40, basePriceGold: 10 };
 /** Une rangée du Tableau des rumeurs du catalogue, que les rumeurs du board désignent. */
 const RANGEE = catalogueDuProcessus()['land-cargo.json'].rumeurs.entries[0].id;
-const rumourB: TradeRumour = { porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('B'), biens: ['vin-eau-de-vie'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: RANGEE, heardDay: 0 };
+const rumourB: RumeurDePrix = { genre: 'prix', porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('B'), biens: ['vin-eau-de-vie'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: RANGEE, jour: 0 };
 
 it('le devis et la projection lisent le véhicule du catalogue de la halle', () => {
   const sansVehicule = get().catalogue;
@@ -139,11 +140,11 @@ it('le devis et la projection lisent le véhicule du catalogue de la halle', () 
 
 /** Vend le lot 0 à Altdorf (place B) avec le board donné et renvoie le gain en brass : l'argent du groupe après la vente,
  *  moins celui d'avant (la Bourse du Marchand porte déjà ses 3d10 pistoles, LDB 08 l.419). */
-function sellAtB(board: TradeRumour[]): number {
+function sellAtB(board: RumeurDePrix[]): number {
   launchAtA();
   set({
     landMarket: { placeId: lieuDeTest('B'), label: 'Altdorf', market: profile(), offers: [] },
-    tradeRumours: board,
+    rumeurs: board,
     journal: [],
     ...persistCarriersCargo(get(), [{ carrierId: CARRIER_ID, cargo: [{ ...lot }] }]),
   });
@@ -166,12 +167,12 @@ describe('#99 — rumeur CROSS-LIEU appliquée à la vente au Lieu désigné (l.
 
   it('la rumeur N\'EST PAS consommée par la vente (« autant qu\'ils le souhaitent », l.180)', () => {
     sellAtB([rumourB]);
-    expect(get().tradeRumours).toHaveLength(1);
-    expect(get().tradeRumours[0]).toMatchObject({ placeId: 'B', biens: ['vin-eau-de-vie'] });
+    expect(get().rumeurs).toHaveLength(1);
+    expect(get().rumeurs[0]).toMatchObject({ placeId: 'B', biens: ['vin-eau-de-vie'] });
   });
 
   it('une rumeur visant un AUTRE Lieu ne double PAS la vente ici', () => {
-    const other: TradeRumour = { porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('C'), biens: ['vin-eau-de-vie'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: RANGEE, heardDay: 0 };
+    const other: RumeurDePrix = { genre: 'prix', porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('C'), biens: ['vin-eau-de-vie'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: RANGEE, jour: 0 };
     expect(sellAtB([other])).toBe(sellAtB([]));
   });
 
@@ -191,7 +192,7 @@ describe('#99 — génération au marché : la rumeur vise un AUTRE Lieu de la c
     // #274 : le Test de Ragot est surfacé par la porte (`openRoll`, jet de héros, héros piloté-humain →
     // modale) — drainer comme un jet joueur normal.
     draineCascade(get);
-    const board = get().tradeRumours;
+    const board = rumeursDePrix(get());
     expect(board.length).toBe(1);
     expect(board[0].placeId).toBe('B'); // AUTRE Lieu à market (jamais le Lieu courant)
     expect(board[0].porteur).toBe(get().compagnieDuGroupe);
@@ -206,9 +207,9 @@ describe('la rumeur entendue se dit par ses biens et le Lieu qu’elle désigne 
     launchAtA();
     const { party: [auteur], compagnieDuGroupe: porteur } = get();
     const entrees = generateTradeRumour(get, set, { auteur, porteur }, lieuDeTest('A'), battleRng());
-    const [rumeur] = get().tradeRumours;
+    const [rumeur] = rumeursDePrix(get());
     expect(entrees).toEqual([entreeDePiste({ genre: 'rumeur', biens: rumeur.biens.map((id) => ({ category: 'cargoes', id })), lieu: { id: lieuDeTest('B'), nom: 'Altdorf' } })]);
-    expect(rumeur).toEqual({ porteur: get().compagnieDuGroupe, placeId: lieuDeTest('B'), biens: rumeur.biens, mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: rumeur.rangee, heardDay: rumeur.heardDay });
+    expect(rumeur).toEqual({ genre: 'prix', porteur: get().compagnieDuGroupe, placeId: lieuDeTest('B'), biens: rumeur.biens, mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: rumeur.rangee, jour: rumeur.jour });
   });
 });
 
@@ -256,35 +257,36 @@ describe('l’étal d’un jour donné (MSRC 13 l.26)', () => {
 });
 
 describe('#99 — persistance : le board survit à un round-trip de sauvegarde', () => {
-  it('snapshotSave embarque tradeRumours (champ de l\'état initial)', () => {
+  it('snapshotSave embarque rumeurs (champ de l\'état initial)', () => {
     launchAtA();
-    set({ tradeRumours: [rumourB] });
+    set({ rumeurs: [rumourB] });
     const save = snapshotSave(get(), '2512-01-01');
-    expect(save.data.tradeRumours).toEqual([rumourB]);
+    expect(save.data.rumeurs).toEqual([rumourB]);
   });
 
   it('les rumeurs de la compagnie du groupe se relisent au carnet avec leur jour, après rechargement ; celle d’une autre compagnie non (MyEdO/game#7023)', () => {
     launchAtA();
-    const duGroupe: TradeRumour = { ...rumourB, heardDay: 2 };
-    set({ tradeRumours: [duGroupe, { ...rumourB, porteur: 'compagnie-rivale', placeId: lieuDeTest('A'), heardDay: 1 }] });
+    const duGroupe: RumeurDePrix = { ...rumourB, jour: 2 };
+    set({ rumeurs: [duGroupe, { ...rumourB, porteur: 'compagnie-rivale', placeId: lieuDeTest('A'), jour: 1 }] });
     const carnet = () => carnetEnVue(get()).rumeurs;
-    const [{ biens }] = carnet();
-    const attendu = [{ lieu: { id: 'B', nom: 'Altdorf' }, biens, texte: garanti(rangeeDeRumeur(RANGEE, 'land-cargo.json', get().catalogue), RANGEE, 'rangée de rumeur').desc, jour: 2 }];
-    expect([carnet(), biens.map((b) => b.id)]).toEqual([attendu, duGroupe.biens]);
+    const biens = duGroupe.biens.map((id) => ({ id, nom: findCargoById(id, get().catalogue)!.label }));
+    const id = `prix/land-cargo.json/${RANGEE}/demande/B`;
+    const attendu = [{ id, genre: 'prix', lieu: { id: 'B', nom: 'Altdorf' }, biens, texte: garanti(rangeeDeRumeur(RANGEE, 'land-cargo.json', get().catalogue), RANGEE, 'rangée de rumeur').desc, jour: 2 }];
+    expect(carnet()).toEqual(attendu);
     const save = snapshotSave(get(), '2026-12-16');
     const lue = lireSave(JSON.stringify(save), null, get().catalogue);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     banc.setState(chargerLaSave(lue, get().catalogue).etat);
     expect(carnet(), 'relues après rechargement').toEqual(attendu);
-    const sansPorteur = { ...save, data: { ...save.data, tradeRumours: [{ ...duGroupe, porteur: undefined }] } };
+    const sansPorteur = { ...save, data: { ...save.data, rumeurs: [{ ...duGroupe, porteur: undefined }] } };
     expect(typeof lireSave(JSON.stringify(sansPorteur), null, get().catalogue), 'une rumeur sans porteur est refusée').toBe('string');
-    const horsTable = { ...save, data: { ...save.data, tradeRumours: [{ ...duGroupe, rangee: 'rangee-absente' }] } };
+    const horsTable = { ...save, data: { ...save.data, rumeurs: [{ ...duGroupe, rangee: 'rangee-absente' }] } };
     expect(typeof lireSave(JSON.stringify(horsTable), null, get().catalogue), 'une rumeur hors du Tableau des rumeurs est refusée').toBe('string');
   });
 
   it('le carnet relit la prose de la rangée au catalogue, le jour de la lecture (MSRC 13 l.283 ; #7082)', () => {
     launchAtA();
-    set({ tradeRumours: [rumourB] });
+    set({ rumeurs: [rumourB] });
     const livre = livreDe(get().catalogue);
     const doc = livre['land-cargo.json']!;
     banc.recomposer(catalogueDeTest({
@@ -292,7 +294,7 @@ describe('#99 — persistance : le board survit à un round-trip de sauvegarde',
       'land-cargo.json': { ...doc, rumeurs: { ...doc.rumeurs, entries: doc.rumeurs.entries.map((r) => (r.id === RANGEE ? { ...r, desc: 'Prose relue (fixture).' } : r)) } },
     }));
     expect(carnetEnVue(get()).rumeurs).toEqual([{
-      lieu: { id: 'B', nom: 'Altdorf' }, biens: [{ id: 'vin-eau-de-vie', nom: findCargoById('vin-eau-de-vie', get().catalogue)!.label }], texte: 'Prose relue (fixture).', jour: 0,
+      id: `prix/land-cargo.json/${RANGEE}/demande/B`, genre: 'prix', lieu: { id: 'B', nom: 'Altdorf' }, biens: [{ id: 'vin-eau-de-vie', nom: findCargoById('vin-eau-de-vie', get().catalogue)!.label }], texte: 'Prose relue (fixture).', jour: 0,
     }]);
   });
 });

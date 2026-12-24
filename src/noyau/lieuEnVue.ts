@@ -11,6 +11,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
   cadreDe,
+  designeLeLieu,
   lieuDuGroupe,
   otherEnd,
   placeById,
@@ -22,6 +23,7 @@ import {
 } from './worldMap';
 import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { distanceDeRoute } from '../engine/travel';
+import { formatMoney, fromBrass } from '../engine/money';
 import { condCtx } from './bourseFlow';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { wallApp } from './monde/volume/structures';
@@ -48,8 +50,10 @@ import { referentDeScene } from './navireOps';
 import { walkFlow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
 import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe } from '../engine/journal';
-import { compagnieParId, compagnieTenante } from './compagnies';
+import { compagnieTenante } from './compagnies';
 import { affichesLues, gestesAupresDesCompagnies } from './compagnieRejointe';
+import { gestesDeRumeur, type GesteDeRumeur } from './passageDesRumeurs';
+import { cleDeLaRumeur } from './rumeurs';
 import { etablissementDuLieu } from './justiceFlow';
 import { afficheEnVue, type AfficheEnVue } from './recrutement';
 import { poursuitesEnVue, siteDuLieuEnVue, siteEnVue } from './sites';
@@ -77,10 +81,10 @@ export interface ServiceEnVue { id: string; nom: string; icone: string; fond: st
 /** Un point d'intérêt du plan du lieu qui mène à une scène, et le geste d'y entrer. */
 export interface PointDInteretEnVue { id: string; nom: string; geste: GesteDuService }
 
-/** Une compagnie du lieu que le groupe peut rejoindre, ou celle qui l'emploie et qu'il peut quitter
- *  (`gestesAupresDesCompagnies`) : son nom, ce qu'elle fait d'abord (`premierBut`), `null` si elle ne suit aucun ordre, et
- *  le geste. MyEdO/game#7024 */
-export interface CompagnieAuLieu { id: string; nom: string; but: string | null; geste: GesteDuService }
+/** Une compagnie du lieu auprès de qui le groupe joue : son nom, ce qu'elle fait d'abord (`premierBut`), `null` si elle ne suit
+ *  aucun ordre, et ses gestes, la rejoindre ou la quitter (`gestesAupresDesCompagnies`), lui acheter ou lui céder une rumeur
+ *  (`gestesDeRumeur`). MyEdO/game#7024 ; MyEdO/game#7128 */
+export interface CompagnieAuLieu { id: string; nom: string; but: string | null; gestes: GesteDuService[] }
 
 /** Le site où se tient le groupe : son nom, ses fouilles ou la poursuite qui les précède, un geste par héros que l'IA ne
  *  tient pas, et l'entrée ou la sortie (`siteDuLieuEnVue`). Lustria 84 l.9-51 ; MyEdO/game#7024 */
@@ -180,15 +184,34 @@ function premierBut(s: Jeu, c: Compagnie): Exclude<ButDeCampagne, 'replier'> | n
   return BUTS_DE_CAMPAGNE.reduce<Exclude<ButDeCampagne, 'replier'> | null>((m, b) => (b !== 'replier' && (buts[b] ?? 0) > (m ? buts[m] ?? 0 : 0) ? b : m), null);
 }
 
-/** Les compagnies du lieu où le groupe joue un geste (`gestesAupresDesCompagnies`). */
+/** Ce que dit le bouton du geste de rumeur `g` : à l'achat, le genre de la rumeur seul ; à la vente, son sujet. */
+function libelleDeLaRumeur(s: Jeu, { axe, heros, rumeur, prix }: GesteDeRumeur): string {
+  if (axe === 'payerDUneFaveur') return t('lieu.rumeur.faveur', { heros: nomEnVue(s, heros!) ?? heros! });
+  const montant = prix === null ? '' : formatMoney(fromBrass(prix));
+  if (axe === 'acheterLaRumeur') return t('lieu.rumeur.acheter', { genre: t(`lieu.rumeur.genre.${rumeur.genre}`), prix: montant });
+  const sujet = rumeur.genre === 'site' ? designeLeLieu(s.worldMap, rumeur.lieu).nom : rumeur.objet.nom;
+  return prix === null ? t('lieu.rumeur.donner', { sujet }) : t('lieu.rumeur.vendre', { sujet, prix: montant });
+}
+
+/** L'identité à l'écran du geste `g`, qui ne dit rien de la rumeur avant qu'elle ne soit achetée. */
+const idDuGesteDeRumeur = (g: GesteDeRumeur): string =>
+  [g.axe, ...(g.axe === 'cederLaRumeur' ? [cleDeLaRumeur(g.rumeur)] : g.heros === undefined ? [] : [g.heros])].join('/');
+
+/** Les compagnies du lieu où le groupe joue un geste (`gestesAupresDesCompagnies`, `gestesDeRumeur`). */
 function compagniesAuLieu(s: Jeu): CompagnieAuLieu[] {
-  return gestesAupresDesCompagnies(s).map(({ compagnie, axe, refus }) => {
-    const c = garanti(compagnieParId(s, compagnie), compagnie, 'compagnie du lieu');
+  const gestes = [
+    ...gestesAupresDesCompagnies(s).map(({ compagnie, axe, refus }) => ({
+      compagnie, geste: { id: axe, libelle: libelleDuChoix('ecranDuLieu', axe), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', axe, compagnie] }, refus } satisfies GesteDuService,
+    })),
+    ...gestesDeRumeur(s).map((g) => ({
+      compagnie: g.compagnie,
+      geste: { id: idDuGesteDeRumeur(g), libelle: libelleDeLaRumeur(s, g), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', g.axe, g.valeur, ...(g.heros === undefined ? [] : [g.heros])] }, refus: g.refus } satisfies GesteDuService,
+    })),
+  ];
+  return s.compagnies.flatMap((c) => {
+    const siens = gestes.filter((g) => g.compagnie === c.id).map((g) => g.geste);
     const but = premierBut(s, c);
-    return {
-      id: c.id, nom: c.label, but: but && t(`lieu.but.${but}`),
-      geste: { id: axe, libelle: libelleDuChoix('ecranDuLieu', axe), geste: { verbe: VERBE_DE_CHOIX, args: ['ecranDuLieu', axe, c.id] }, refus },
-    };
+    return siens.length ? [{ id: c.id, nom: c.label, but: but && t(`lieu.but.${but}`), gestes: siens }] : [];
   });
 }
 

@@ -8,6 +8,7 @@ import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
+import type { IdDeCompagnie } from './designations';
 import type { Get, Set } from './flowTypes';
 import { rule } from '../engine/policy';
 import { favorRequiredActivities, NIVEAUX_DE_FAVEUR, type Favor, type FavorLevel, type SensDeFaveur } from '../engine/favor';
@@ -27,10 +28,11 @@ import type { Jeu } from './etat';
 import { garanti } from '../lib/garanti';
 
 /** Crée une Faveur — primitive de création UNIQUE (contrepartie d'Activité/événement du Tableau,
- *  ou Effet d'éditeur `grantFavor`), contractée au lieu où se tient le groupe (`lieu`). Lustria 87 l.83 */
-export function grantFavor(get: Get, set: Set, heroId: string, level: FavorLevel, owedTo: string, desc: string, sens: SensDeFaveur): Favor {
+ *  ou Effet d'éditeur `grantFavor`), contractée au lieu où se tient le groupe (`lieu`), due à la compagnie `creancier`
+ *  quand c'en est une. Lustria 87 l.83 */
+export function grantFavor(get: Get, set: Set, heroId: string, level: FavorLevel, owedTo: string, desc: string, sens: SensDeFaveur, creancier?: IdDeCompagnie): Favor {
   const lieu = lieuDuGroupe(get())?.id;
-  const favor: Favor = { id: get().forgerUnId('favor'), heroId, level, sens, owedTo, desc, progress: 0, ...(lieu === undefined ? {} : { lieu }) };
+  const favor: Favor = { id: get().forgerUnId('favor'), heroId, level, sens, owedTo, desc, progress: 0, ...(lieu === undefined ? {} : { lieu }), ...(creancier === undefined ? {} : { creancier }) };
   set({ favors: [...(get().favors ?? []), favor] });
   const h = herosDeLInterlude(get()).find((x) => x.id === heroId);
   get().ecrireAuJournal({ sorte: 'faveur', issue: sens === 'due' ? 'contractee' : 'acquise', nom: nomOuAbsence(h, 'heros', heroId), level, owedTo: dataLabel(owedTo) });

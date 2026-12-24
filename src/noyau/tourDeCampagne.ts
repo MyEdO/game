@@ -122,6 +122,7 @@ import {
   heuresMarchees,
   marcheursDe,
   minuteDeMarche,
+  seuilFranchi,
   trajetDEtape,
   tranchesFinissantEntre,
   type EtatDEtape,
@@ -183,6 +184,8 @@ import { chasserLeTour, jugerLaChasse, jugerLaTraque, remplirAuCombat } from './
 import { detrousser, jugerLEmbuscade, prendreLaCargaison, tendreLEmbuscade } from './embuscade';
 import { biensTenus, niveauDe } from './developpement';
 import { ecrireLesMarques } from './marques';
+import { allerAuxNouvelles } from './innFlow';
+import { passerLesRumeurs } from './passageDesRumeurs';
 import { attacheDeLEquipe, equipeDeTrop, equipesAEnvoyer, partirEnEquipe, remettreLesParts, rentrerAuRepaire, type EquipeDeRepaire } from './equipes';
 import { chassesDe, compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts } from './mandats';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
@@ -1291,6 +1294,15 @@ export function rencontresDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): Omit<E
   });
 }
 
+/** Les compagnies `a` et `b` se parlent-elles au lieu `lieu` du monde `s` : elles ne s'y battent pas (`seBattent`), et leurs
+ *  factions ne sont ni rivales, ni hostiles, ni en guerre (`cranEntre`). Valeur maison du tour. PUR. MyEdO/game#7128 */
+export function seParlent(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Compagnie, b: Compagnie, lieu: IdDeLieu) => boolean {
+  const battent = seBattent(s);
+  const monde = { attitudes: s.attitudes, cat: catalogueDu(s) };
+  const fermes: readonly Attitude[] = ['rival', 'hostile', 'guerre'];
+  return (a, b, lieu) => !battent(a, b, { lieu }) && (a.faction === undefined || b.faction === undefined || !fermes.includes(cranEntre(monde, a.faction, b.faction)));
+}
+
 /** Les bras de fer du monde `s` à son tour, lieu par lieu dans l'ordre de `worldMap.places` : à un lieu en ville
  *  (`enVille`), les compagnies présentes en lice (`enLice`) partagées en deux camps (`campsDe`) de celles dont le cran
  *  (`cranEntre`) est `rival` ou `hostile` et qui ne s'y battent pas (`seBattent`), quand une compagnie d'un camp y est
@@ -1326,7 +1338,7 @@ const partFaite = (tr: MarcheDuTour, t: number): number =>
  *  ce seuil (`minuteDeMarche`) ; `null` s'il ne le passe pas avant son arrivée. PUR. */
 function minuteDuSeuil(tr: MarcheDuTour, seuil: number, total: number): number | null {
   let m = tr.depart + minuteDeMarche((seuil / total) * tr.heures, tr.H);
-  while (m < tr.arrivee && !(seuil < partFaite(tr, m) * total)) m++;
+  while (m < tr.arrivee && !seuilFranchi(partFaite(tr, m) * total, seuil)) m++;
   return m < tr.arrivee ? m : null;
 }
 
@@ -1921,7 +1933,7 @@ const REGLE_DU_BRAS_DE_FER = { kind: 'regle', id: 'bras-de-fer-en-ville' } as co
 const TESTS_DU_BRAS_DE_FER = ['initier', 'tenir-tete'] as const;
 
 /** Les bras de fer du tour (`brasDeFerDuMonde`) ouverts en une séquence à la porte des jets (`openSequence`), puis ce
- *  que rapporte chaque lieu (`rapporterLeLieu`), dans l'ordre de la carte, les chasses du tour (`chasserLeTour`), sa justice (`jugerLeTour`), la solde de ses troupes (`solderLesTroupes`) et sa clôture
+ *  que rapporte chaque lieu (`rapporterLeLieu`), dans l'ordre de la carte, les chasses du tour (`chasserLeTour`), sa justice (`jugerLeTour`), la solde de ses troupes (`solderLesTroupes`), ses rumeurs (`prendreLesNouvelles`) et sa clôture
  *  (`cloreLeTour`), qui leur sont confiés (`cloturer`), joués tout de suite sans eux : chacun deux étapes
  *  de Test de groupe (`monoStep`), l'initiateur puis l'autre camp, chacun jeté par les membres debout de son camp
  *  (`membresDebout`) au Test nommé de la règle (`testDeRegle`), que l'applier du bras de fer conclut à l'étape du second.
@@ -1945,6 +1957,7 @@ function cloreApresLesBrasDeFer(get: Get, set: Set): void {
     { verbe: 'chasserLeTour' },
     { verbe: 'jugerLeTour' },
     { verbe: 'solderLesTroupes' },
+    { verbe: 'prendreLesNouvelles' },
     { verbe: 'cloreLeTour' },
   ]);
 }
@@ -2032,7 +2045,7 @@ function aRentre(s: Jeu, c: Compagnie): boolean {
   return grief !== undefined && lieu !== undefined && lieuxDuGrief(s, c) === undefined && (lieu === grief.site || estUnLieuDeSaFaction(s, c, lieu));
 }
 
-/** Retire la compagnie `c` de l'état, son trajet et les possessions de ses membres avec elle ; sa faction sans plus aucune
+/** Retire la compagnie `c` de l'état, son trajet, ses rumeurs et les possessions de ses membres avec elle ; sa faction sans plus aucune
  *  compagnie ni levée au réglage (`ReglageDuTour.levees`), chaque lieu dont le tenant la désigne (`tenantDeLaCompagnie`) et qui
  *  ne compte plus d'homme en armes (`MapPlace.effectif`) perd son tenant ; ses établissements gardent le leur. Ses détenus
  *  passent à une compagnie de la faction de `heritiere` (`reprendreLesDetenus`). MyEdO/game#7224 ; MyEdO/game#7672 */
@@ -2043,7 +2056,7 @@ function retirerLaCompagnie(get: Get, set: Set, c: Compagnie, heritiere: Paramet
   const liberes = eteinte ? (s.worldMap?.places ?? []).filter((p) => tenantDeLaCompagnie(s, tenantDe(s, { lieu: p.id }), c) && nombreDHommes(p.effectif) === 0).map((p) => [cleDuNoeud({ lieu: p.id }), null]) : [];
   set((etat: Jeu) => ({
     compagnies: etat.compagnies.filter((x) => x.id !== c.id), possessions: etat.possessions.filter((p) => !membres.has(p.ownerId)),
-    tenants: { ...etat.tenants, ...Object.fromEntries(liberes) },
+    tenants: { ...etat.tenants, ...Object.fromEntries(liberes) }, rumeurs: etat.rumeurs.filter((r) => r.porteur !== c.id),
   }));
   avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, c.id) }));
   reprendreLesDetenus(set, heritiere);
@@ -2930,6 +2943,13 @@ export const TABLES = {
     /** La solde des troupes du tour (`noyau/soldeDesTroupes.ts`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, elle
      *  s'y confie. MyEdO/game#7672 */
     solderLesTroupes: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : solderLesTroupes(get, set, get().tourDeCampagne!.debut)),
+    /** Les rumeurs du tour : elles passent entre compagnies d'un même lieu (`passerLesRumeurs`), puis l'IA va aux nouvelles
+     *  (`allerAuxNouvelles`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, elles s'y confient. MyEdO/game#7128 */
+    prendreLesNouvelles: (get, set, fin) => {
+      if (sequenceEnAttente(get())) return confierLaSuite(set, [fin]);
+      if (!fin.compagnies) passerLesRumeurs(get, set);
+      allerAuxNouvelles(get, set, fin.compagnies);
+    },
     /** Des compagnies à lever, l'une après l'autre — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
     leverDesCompagnies: (get, set, levee) => leverDesCompagnies(get, set, levee),
     /** Le tour suivant après les levées du tour — verbe de CLÔTURE (#1508). MyEdO/game#7467 */

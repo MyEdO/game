@@ -5,7 +5,8 @@
  * groupe (`objectif/<id>`, `ambition/<id>`, `carnetEnVue` de `src/noyau/campagne.ts`) sous leur rubrique du rail, chacun
  * à son titre ; l'objectif ouvert en trois blocs, son récit, son contrat et son lieu ; l'Ambition ouverte, son avancement,
  * ses étapes en liste cochée et le geste qui la change (MyEdO/game#7024 ; MyEdO/game#7025) ; le choix d'une Ambition
- * (`choix/<emplacement>`), une carte par Ambition offerte (MyEdO/game#7315). Chaînes HTML que dessine `carnet.css`.
+ * (`choix/<emplacement>`), une carte par Ambition offerte (MyEdO/game#7315) ; les rumeurs entendues (`rumeur/<id>`) sous
+ * leur rubrique (MyEdO/game#7128). Chaînes HTML que dessine `carnet.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Entite, Ligne, Puce } from '../../src/hote/elements';
@@ -40,6 +41,7 @@ const MOTS = {
   annonces: 'Annonces',
   objectifs: 'Objectifs',
   ambitions: 'Ambitions',
+  rumeurs: 'Rumeurs',
   contrat: 'Contrat',
   franchies: 'franchies',
   aFranchir: 'À franchir',
@@ -78,7 +80,7 @@ function indice(i: Entite, d: DessinsDeLHote): string {
 /** Les puces `p` de l'entrée `e`. */
 const pucesDe = (e: Entite) => e.elements.filter((x): x is Puce => x.type === 'puce');
 
-/** La page d'un objectif ouvert, ou d'une annonce d'un tableau (`offre/<id>`) : son titre et, pour l'annonce, le geste
+/** La page d'un objectif ouvert, d'une rumeur (`rumeur/<id>`, son bloc sans rubrique) ou d'une annonce d'un tableau (`offre/<id>`) : son titre et, pour l'annonce, le geste
  *  qui la prend (`prendre`, fermé par sa raison), puis trois blocs, chacun absent sans rien à dire : son récit (`recit`) ; son
  *  contrat, chaque puce valuée en ligne libellé-valeur, son état en étiquette ; le lieu que vise sa condition de solde
  *  (`lieu`). */
@@ -92,7 +94,7 @@ function objectif(o: Entite): string {
   const geste = prendre ? plaque(esc(prendre.libelle), gesteDuBouton(prendre), { taille: 'petite', armee: !prendre.refus, fermee: prendre.refus !== null, titre: esc(prendre.refus ?? '') }) : '';
   return `<div class="entree"><div class="tete">${titre({ texte: esc(o.nom), cle: 'affaire' })}${geste}</div>${filet()}${prendre?.refus ? glose({ texte: esc(prendre.refus) }) : ''}<div class="blocs">${[
     recit ? `<section class="bloc recit">${prose([recit.texte], 'récit de l’objectif')}</section>` : '',
-    termes.length || etat ? `<section class="bloc contrat">${etat || termes.length > 1 ? rubrique({ texte: MOTS.contrat, fin: etat ? etiquette({ texte: esc(etat.libelle), teinte: TEINTE[etat.ton] }) : '' }) : ''}${termes.map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), cle: p.id })).join('')}</section>` : '',
+    termes.length || etat ? `<section class="bloc contrat">${etat || (termes.length > 1 && !o.id.startsWith('rumeur/')) ? rubrique({ texte: MOTS.contrat, fin: etat ? etiquette({ texte: esc(etat.libelle), teinte: TEINTE[etat.ton] }) : '' }) : ''}${termes.map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), cle: p.id })).join('')}</section>` : '',
     lieu ? `<section class="bloc lieu">${rubrique({ texte: esc(lieu.libelle) })}${nom({ texte: esc(lieu.valeur ?? ''), cle: 'lieu' })}</section>` : '',
   ].join('')}</div></div>`;
 }
@@ -153,7 +155,7 @@ export function annoncesDuService(service: Entite, ici: string): Pick<ZonesDeLEc
 
 /** Le carnet d'enquête sur les zones `carnet.*`, vide sans affaire ni objectif : le cartouche de son titre ; le rail, sous
  *  leur rubrique, les affaires (la ligne des indices épinglés et leur compte, une ligne par affaire et son nombre
- *  d'indices), les objectifs et les Ambitions, chacun à son titre, l'ouvert armé, puis les documents remis, s'il y en a,
+ *  d'indices), les objectifs, les Ambitions et les rumeurs, chacun à son titre, l'ouvert armé, puis les documents remis, s'il y en a,
  *  le tout défilé d'un bloc ; un tableau d'annonces (que des `offre/<id>`) sous le ruban des annonces, sa ligne `sous`
  *  au cartouche (MyEdO/game#7025) ; la page de l'entrée ouverte (`pressee`, son id ou celui du choix qu'elle porte, la première sans elle) : pour une affaire son nom, son compte
  *  d'indices, le geste qui les marque lus, ses indices ; un objectif ou une annonce (`objectif`) ; une Ambition (`ambition`) ; la croix si
@@ -176,13 +178,14 @@ export function carnet(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { presse
     ] : []),
     sousRubrique(MOTS.objectifs, engagements('objectif/', 'fichier/document')),
     sousRubrique(MOTS.ambitions, [...engagements('ambition/', 'interface/etoile'), ...engagements('choix/', 'interface/ajouter')]),
+    sousRubrique(MOTS.rumeurs, engagements('rumeur/', 'journal/dialogue')),
     sousRubrique('', engagements('offre/', 'fichier/document')),
   ].join('');
   const documents = (z['carnet.documents'] ?? []).map((doc) => plaque(esc(doc.nom), designe('entite', doc.id), { icone: d.icone('fichier/lettre') })).join('');
   const lire = boutonDe(ouverte, 'lecture');
   const indices = indicesDe(ouverte);
   const choix = ouverte.id.startsWith('choix/') ? ouverte : choixDe(ouverte);
-  const page = /^(objectif|offre)\//.test(ouverte.id) ? objectif(ouverte)
+  const page = /^(objectif|offre|rumeur)\//.test(ouverte.id) ? objectif(ouverte)
     : choix && (choix === ouverte || choix.id === o.pressee) ? choixDAmbition(choix, d)
     : ouverte.id.startsWith('ambition/') ? ambition(ouverte, d)
       : `<div class="tete">${titre({ texte: esc(ouverte.nom), cle: 'affaire' })}${sousTitre({ texte: pluriel(indices.length, 'indice') })}${lire ? plaque(esc(lire.libelle), gesteDuBouton(lire), { taille: 'petite' }) : ''}</div>${filet()}${indices.map((i) => indice(i, d)).join('')}`;

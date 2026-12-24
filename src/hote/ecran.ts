@@ -947,7 +947,7 @@ function gesteDuServiceEnElement(g: GesteDuService, cat: Catalogue): Element {
  *  qui ouvre la carte (`lieu/carte`) ; sous leur titre (`lieu/services`), chacun de ses services en entité, son fond
  *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`), chaque rangée vue de son tirage (`vue/<étape>`), son texte au détail, et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
  *  entrée ; son site (`site`), ses fouilles puis l'entrée ou la sortie ; sous leur titre (`lieu/compagnies`), chaque
- *  compagnie que le groupe rejoint ou quitte (`compagnie/<id>`), ce qu'elle fait (`but`) et le geste ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
+ *  compagnie auprès de qui le groupe joue (`compagnie/<id>`), ce qu'elle fait (`but`) et ses gestes ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
  *  (`departDuTrajet`), chaque lieu lointain et ses préparatifs (`expeditionEnEntite`), et sous le leur (`lieu/marche`) les rôles de marche de chaque membre du groupe (`marche/<héros>`),
  *  le sien pressé, ceux où il pratique une Compétence à part (`pratique`). */
 function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): Element[] {
@@ -975,7 +975,7 @@ function ecranDuLieu(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projecti
     })),
     ...(l.site ? [entite('site', l.site.nom, l.site.gestes.map((g) => boutonDuNoyau(g.id, g, cat)))] : []),
     ...(l.compagnies.length ? [ligne('lieu/compagnies', t('ecran.lieu.compagnies'))] : []),
-    ...l.compagnies.map((c) => entite(`compagnie/${c.id}`, c.nom, [...(c.but === null ? [] : [ligne('but', c.but)]), boutonDuNoyau(c.geste.id, c.geste, cat)])),
+    ...l.compagnies.map((c) => entite(`compagnie/${c.id}`, c.nom, [...(c.but === null ? [] : [ligne('but', c.but)]), ...c.gestes.map((g) => boutonDuNoyau(g.id, g, cat))])),
     ...(l.trajets.length ? [ligne('lieu/trajets', t('ecran.lieu.trajets'))] : []),
     ...l.trajets.map((tr) => trajetEnEntite(tr, cat)),
     ...l.expeditions.map((x) => expeditionEnEntite(x, cat)),
@@ -2358,10 +2358,12 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
  * elle, son état, puis le lieu que vise sa condition de solde) et chaque Ambition (`ambition/<id>/<porteur>`, son porteur, ce
  * qu'elle rapporte, ses étapes `etape/<id>`, franchies dites) du groupe ; puis le choix d'une Ambition à chaque
  * emplacement libre (`choix/<héros>/<place>`, `choix/<place>` pour le groupe, ce que toutes les offertes rapportent, ou chacune le sien s'il diffère, ce qu'une de plus coûte, chaque offerte avec son récit, ses étapes et le geste
- * `choisir`), celui d'un emplacement tenu dans l'Ambition qu'il tient, ou la raison qui la garde (`refus`) ; le carnet a
- * un titre dès qu'il a l'un ou l'autre. MyEdO/game#4411 ; MyEdO/game#7024 ; MyEdO/game#7315 */
+ * `choisir`), celui d'un emplacement tenu dans l'Ambition qu'il tient, ou la raison qui la garde (`refus`) ; puis chaque rumeur entendue
+ * (`rumeur/<id>`) : ce qu'elle dit, où et quel jour ; le carnet a
+ * un titre dès qu'il a l'un ou l'autre. MyEdO/game#4411 ; MyEdO/game#7024 ; MyEdO/game#7315 ;
+ * MyEdO/game#7128 */
 function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> {
-  const { affaires, objectifs, choix } = carnetEnVue(etat);
+  const { affaires, objectifs, choix, rumeurs } = carnetEnVue(etat);
   const cat = catalogueDu(etat);
   const gains = (id: string, libelle: string, tous: readonly GainDAmbition[]) => (tous.length ? [puce(id, libelle, tous.map(texteDuGain).join(' · '))] : []);
   const nomDuChoix = ({ heros, place, seule }: (typeof choix)[number]): string => {
@@ -2398,6 +2400,24 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
     if (!c) return [];
     return c.refus ? [ligne('refus', humanizeRefus(c.refus, cat))] : c.offertes.length ? [choixEnElement(c)] : [];
   };
+  const rumeursEnElements = rumeurs.map((r): Entite => {
+    const { nom, texte, precisions } = r.genre === 'prix'
+      ? { nom: r.lieu.nom, texte: r.texte, precisions: [puce('biens', t('carnet.rumeur.biens'), r.biens.map((b) => b.nom).join(', '))] }
+      : {
+        ...('site' in r.sujet ? { nom: r.sujet.site.nom, texte: t(r.vue ? 'carnet.rumeur.siteVu' : 'carnet.rumeur.site') }
+          : { nom: r.sujet.objet.nom, texte: t('carnet.rumeur.detenteur', { compagnie: r.sujet.detenteur.nom, lieu: r.sujet.lieu.nom }) }),
+        precisions: r.neeA && !r.vue ? [puce('neeA', t('carnet.rumeur.neeA'), r.neeA.nom)] : [],
+      };
+    return {
+      type: 'entite', id: `rumeur/${r.id}`, nom, ton: 'neutre',
+      elements: [
+        puce('genre', t('carnet.rumeur'), null),
+        ligne('recit', texte),
+        ...precisions,
+        puce('jour', t('carnet.rumeur.jour'), formatJourImperial(r.jour * MINUTES_PER_DAY, cat)),
+      ],
+    };
+  });
   const documents = new Map<string, Entite>();
   const titre = affaires.some((a) => a.lire) ? t('pont.carnetNouveau') : t('pont.carnet');
   const engagements = objectifs.map((o): Entite => (o.nature === 'objectif'
@@ -2426,7 +2446,7 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
       ],
     })).concat(choix.filter((c) => c.tenue === null).map(choixEnElement));
   return {
-    'carnet.titre': affaires.length || engagements.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
+    'carnet.titre': affaires.length || engagements.length || rumeurs.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
     'carnet.affaires': [...affaires.map((a): Entite => ({
       type: 'entite', id: `affaire/${a.id}`, nom: a.titre, ton: 'neutre',
       elements: [
@@ -2451,7 +2471,7 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
         })),
       ],
     })),
-    ...engagements],
+    ...engagements, ...rumeursEnElements],
     'carnet.documents': [...documents.values()],
   };
 }

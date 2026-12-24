@@ -1214,13 +1214,11 @@ export interface EtatDeJeu {
   /** Écran PORT ouvert (services au navire à quai — MDG 15) : réparation/carénage/Améliorations +
    *  commerce (offres d'achat générées à l'escale). `null` = fermé. */
   port: import('./portFlow').PortState | null;
-  /** Board de RUMEURS COMMERCIALES persistant (MSRC 13 l.180) : chaque rumeur désigne un AUTRE Lieu où
-   *  des biens se vendent au double. Entendues aux marchés (Ragot Complexe −10) OU à l'auberge du hub de
-   *  ville (#352, Activité `recueillir-informations`, EDOC 8 l.151), chacune par la compagnie qui l'entend
-   *  (`TradeRumour.porteur`) : celles de la compagnie du groupe se relisent au carnet (`carnetEnVue`), et ne
-   *  s'appliquent qu'à la vente de leur compagnie au Lieu désigné. Sauvegardé, remis à zéro en nouvelle partie
-   *  via l'état initial. MyEdO/game#7023 */
-  tradeRumours: import('../engine/landCargo').TradeRumour[];
+  /** Ce que chaque compagnie a entendu dire (`noyau/rumeurs.ts`), chaque rumeur chez son porteur : celles de prix (MSRC 13
+   *  l.180), gagnées au marché, à l'auberge et en route, qui ne valent qu'à la vente de leur compagnie au Lieu désigné ;
+   *  celles de site et de détenteur, qui passent d'une compagnie à une autre. Celles de la compagnie du groupe se relisent au
+   *  carnet (`carnetEnVue`). MyEdO/game#7023 ; MyEdO/game#7128 */
+  rumeurs: import('./rumeurs').Rumeur[];
   /** Altérations TEMPORAIRES du marché des ports (op `marcheDuPort`), lues par le port ouvert (`currentPort`) :
    *  levées au départ du navire (`escale`) ou à leur échéance d'horloge. MDG 15 l.253, l.256, l.259, l.263 */
   alterationsDuMarche: import('../engine/seaVoyage').AlterationDuMarche[];
@@ -1253,7 +1251,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     vessel: null,
     possessions: [],
     objetsAuSol: {},
-    tradeRumours: [],
+    rumeurs: [],
     alterationsDuMarche: [],
     landMarket: null,
     etalsDuJour: [],

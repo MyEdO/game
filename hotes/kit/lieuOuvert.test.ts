@@ -61,6 +61,14 @@ describe('lieuOuvert', () => {
     expect(role.textContent).toContain('Pratiquer une Compétence');
   });
 
+  it('une compagnie du lieu porte son premier geste au bout de sa rangée, les autres dessous', () => {
+    const compagnie = (id: string, ...gestes: string[]) => entite(`compagnie/${id}`, id, gestes.map((g) => bouton(g, g, 'fenetreChoisir')));
+    const page = poser([compagnie('seule', 'rejoindre'), compagnie('bavarde', 'rejoindre', 'acheter', 'vendre')]);
+    const lus = (id: string, ou: string) => [...page.querySelectorAll(`[data-id="compagnie/${id}"] ${ou} button`)].map((b) => b.getAttribute('data-id'));
+    expect([lus('seule', '.rang'), lus('seule', '.gestes')]).toEqual([['rejoindre'], []]);
+    expect([lus('bavarde', '.rang'), lus('bavarde', '.gestes')]).toEqual([['rejoindre'], ['acheter', 'vendre']]);
+  });
+
   it('la carte s’ouvre d’un rond, sauf quand la page pose sa sortie', () => {
     const carte = bouton('lieu/carte', 'Ouvrir la carte', 'ouvrirLaCarte');
     const ouvre = (o?: PagesDuLieu) => poser([carte], o).querySelectorAll('[data-jeu*="ouvrirLaCarte"]').length;

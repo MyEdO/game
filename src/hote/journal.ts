@@ -44,6 +44,7 @@ import {
   type DureeDuFait,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type SujetDeRumeur,
   type EtenduAcheveParUnFait,
   type IncidentDuCoup,
   type ToucheDuCoup,
@@ -476,6 +477,8 @@ export function texteDeLaPiste(p: Piste): string {
     }
     case 'succession': return t(p.sortie === 'retraite' ? 'retraite.depart' : 'retraite.legs', { nom: p.heros.nom, px: p.px });
     case 'rumeur': return t(p.milieu ? `lm.rumeurDuMilieu.${p.milieu}` : 'lm.rumeur', { biens: p.biens.map((b) => refLabel(b.category, { id: b.id })).join(', '), lieu: p.lieu.nom });
+    case 'oui-dire': return t(p.neeA ? 'rumeur.piste' : 'rumeur.piste.enChemin', { ...(p.neeA ? { lieu: p.neeA.nom } : {}), sujet: texteDuSujetDeRumeur(p.sujet) });
+    case 'rumeur-dementie': return t('rumeur.dementie', { site: p.site.nom });
     default: { const jamais: never = p; return jamais; }
   }
 }
@@ -608,6 +611,11 @@ function texteDuGrappin(f: FaitDuGrappin): string {
   }
 }
 
+/** Ce que dit une rumeur qui voyage. MyEdO/game#7128 */
+export const texteDuSujetDeRumeur = (sujet: SujetDeRumeur): string => ('site' in sujet
+  ? t('rumeur.site', { site: sujet.site.nom })
+  : t('rumeur.detenteur', { objet: sujet.objet.nom, compagnie: sujet.detenteur.nom, lieu: sujet.lieu.nom }));
+
 /** La phrase d'un fait du tour de campagne. MyEdO/game#5753 */
 function texteDuTour(f: FaitDuTour): string {
   const noms = (camp: readonly { nom: string }[]) => camp.map((c) => c.nom).join(', ');
@@ -681,6 +689,10 @@ function texteDuTour(f: FaitDuTour): string {
     case 'troupe-partie':
       return f.refuge ? t('tour.journal.troupePartieA', { compagnie: f.compagnie.nom, n: f.hommes, refuge: f.refuge.nom })
         : t('tour.journal.troupePartie', { compagnie: f.compagnie.nom, n: f.hommes });
+    case 'rumeur': {
+      const sujet = { compagnie: f.compagnie.nom, sujet: texteDuSujetDeRumeur(f.sujet) };
+      return f.de ? t(f.contre ? `tour.journal.rumeurAchetee.${f.contre}` : 'tour.journal.rumeurPassee', { ...sujet, de: f.de.nom }) : t('tour.journal.rumeur', sujet);
+    }
     case 'rapport': return t('tour.journal.rapport', { lieu: f.lieu.nom, compagnie: f.compagnie.nom });
     case 'bras-de-fer': {
       const sujet = { lieu: f.lieu.nom, camp: noms(f.camps[0]), nt: nt(f.camps[0]), adverse: noms(f.camps[1]), dr: f.dr[0], drAdverse: f.dr[1] };

@@ -1724,6 +1724,9 @@ export type Cloture =
   | { verbe: 'cloreLeTour' }
   /** La solde des troupes du tour, avant sa clôture (`noyau/soldeDesTroupes.ts`). ADE II 08 l.55-56 ; MyEdO/game#7672 */
   | { verbe: 'solderLesTroupes' }
+  /** Les rumeurs du tour, avant sa clôture (`tourDeCampagne.ts`) ; `compagnies`, celles qui vont encore aux nouvelles, absentes :
+   *  les rumeurs passent d'abord. MyEdO/game#7128 */
+  | { verbe: 'prendreLesNouvelles'; compagnies?: readonly IdDeCompagnie[] }
   /** `nombre` compagnies de la faction `faction` à lever, l'une après l'autre (`tourDeCampagne.ts`) ; `entour` : une levée
    *  cachée s'y tient à l'entour de ce lieu, sans lui partout. MyEdO/game#7467 */
   | { verbe: 'leverDesCompagnies'; faction: Id<'faction'>; nombre: number; entour?: IdDeLieu }

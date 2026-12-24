@@ -112,9 +112,9 @@ const cat = (o: PartieAuGroupe) => catalogueDu(o.partie.etat() as Jeu & Catalogu
 const JEU = jeuAccompagne({ ...REGLAGE, duree: 30 });
 const REGLES = { 'voyage-etapes': true, 'voyage-attraper-froid': true };
 
-/** La carte de l'expédition en deux Étapes, sa route dans la région au profil `profil`. */
-function carteDesEtapes(profil: string, km?: number): WorldMap {
-  const carte = carteAuSite({ rangee: RANGEES.profanee }, 2);
+/** La carte de l'expédition en `etapes` Étapes, sa route de `km` dans la région au profil `profil`. */
+function carteDesEtapes(profil: string, km?: number, etapes = 2): WorldMap {
+  const carte = carteAuSite({ rangee: RANGEES.profanee }, etapes);
   return {
     ...carte,
     regions: [{ id: REGION, label: 'Région des Étapes', profilDeVoyage: { id: profil as never }, provenanceDuProfilDeVoyage: { maison: 'Banc des Étapes au tour.' } }],
@@ -523,6 +523,20 @@ describe('le camp d’une compagnie de l’IA seule (MyEdO/game#7138)', () => {
     expect(camp[0].releve, 'le premier DR rend des Blessures à d1').toBeGreaterThan(3);
     expect(s.journal.slice(avant).some((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.cible === 'd1'), 'au journal').toBe(true);
   }, 120_000);
+});
+
+describe('le seuil d’une Étape au plus près de l’arrondi (EDOC 08 l.9)', () => {
+  // À 4 km/h et 8 h par jour, les km faits au second seuil y dépassent 2·km/3 du seul arrondi, que l'aller-retour en Étapes efface.
+  it.each([82, 85, 88])('une route de %i km en trois Étapes ouvre et clôt chacune une fois, puis la compagnie arrive', (km) => {
+    const jeu = jeuAccompagne({ ...REGLAGE, duree: MINUTES_PER_DAY });
+    const o = lancer(carteDesEtapes(AU_RESUME, km, 3), jeu, REGLES);
+    const c = defricheurs(o, false);
+    const relevees = espionnerLesEtapes(o);
+    let n = 0;
+    do resoudreLeTour(o); while (trajetDe(o, c) && ++n < 6);
+    expect(trajetDe(o, c), 'arrivée').toBeUndefined();
+    expect(indexDes(relevees, 'etapeFinDEtape')).toEqual([0, 1, 2]);
+  }, 60_000);
 });
 
 describe('l’Étape qui résume ses journées (Lustria 83 l.17, l.76, l.119)', () => {

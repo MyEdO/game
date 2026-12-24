@@ -3,7 +3,7 @@ import {
   availabilityPct, rollFindMerchant, rollCargoQuantity, rollRandomLandCargo,
   rollWineQuality, landCargoBasePrice, wineEvalDifficulty, wineEvalReveal, rollMerchantSkill, sellDemandTarget,
   sellOfferPct, landDumpingPct, rollTradeRumour, biensDeLaRumeur, minCargoEnc, partialSurchargePct, gossipRule,
-  tradeRumourApplies, tradeRumourMult, type LandMarketProfile, type TradeRumour,
+  tradeRumourApplies, tradeRumourMult, type LandMarketProfile, type RumeurDePrix,
 } from './landCargo';
 import { cargoTotalEnc, findCargoById, removeCargo } from './cargo';
 import type { RNG } from './dice';
@@ -268,8 +268,8 @@ describe('Commerce terrestre MSRC 13 — RUMEURS (l.176-303)', () => {
 
   it('board CROSS-LIEU (l.180) : le prix double UNIQUEMENT au Lieu désigné, pour le bien visé et la compagnie qui l’a entendue', () => {
     const [porteur, autre] = ['compagnie-a', 'compagnie-b'];
-    const board: TradeRumour[] = [
-      { porteur, placeId: lieuDeTest('altdorf'), biens: ['vin-eau-de-vie', 'vivres'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', heardDay: 3 },
+    const board: RumeurDePrix[] = [
+      { genre: 'prix', porteur, placeId: lieuDeTest('altdorf'), biens: ['vin-eau-de-vie', 'vivres'], mult: 2, table: 'land-cargo.json', sens: 'demande', rangee: 'rangee-de-test', jour: 3 },
     ];
     expect(tradeRumourApplies(board[0], porteur, lieuDeTest('altdorf'), 'vin-eau-de-vie', 'land-cargo.json')).toBe(true);
     expect(tradeRumourApplies(board[0], porteur, lieuDeTest('altdorf'), 'metal', 'land-cargo.json')).toBe(false); // bien hors rumeur

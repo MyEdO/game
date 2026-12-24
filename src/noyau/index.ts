@@ -93,6 +93,7 @@ export {
   type Designe,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type SujetDeRumeur,
   type RaisonDuRefus,
   type EtapeDuSort,
   type EtenduAcheveParUnFait,

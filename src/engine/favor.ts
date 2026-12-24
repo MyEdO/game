@@ -23,6 +23,8 @@ export interface Favor {
   sens: SensDeFaveur;
   /** L'autre partie (PNJ, faction…) : créancier d'une Faveur due, débiteur d'une Faveur acquise. */
   owedTo: string;
+  /** La compagnie à qui elle est due, quand c'en est une. MyEdO/game#7128 */
+  creancier?: string;
   /** Nature de la Faveur (texte libre d'auteur/résolveur). */
   desc: string;
   /** Le lieu où elle a été contractée : celui où se tenait le groupe. Lustria 87 l.83 */

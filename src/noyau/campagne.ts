@@ -29,7 +29,9 @@ import type { DocumentDeNaufrage } from './shipwreck';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import { findCargoById } from '../engine/cargo';
 import { rangeeDeRumeur } from '../engine/landCargo';
-import { nomDuLieu, placeById } from './worldMap';
+import { cleDeLaRumeur, rumeursDe } from './rumeurs';
+import { sujetDe } from './rumeursFlow';
+import { designeLeLieu, nomDuLieu, placeById } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
@@ -248,9 +250,10 @@ export function documentEnVue(s: Jeu): DocumentEnVue | null {
 const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => ('desc' in r ? r.desc : r.label);
 
 /**
- * Carnet d'enquête (#4411) : ses affaires (`affairesDuCarnet`), les rumeurs commerciales que la compagnie du groupe a
- * entendues (`TradeRumour.porteur`), chacune son Lieu et ses biens désignés, son texte et le jour où elle l'a entendue, et
- * les objectifs que porte le groupe. Un objectif de la partie hors étape d'Ambition (contrat pris au tableau, que son
+ * Carnet d'enquête (#4411) : ses affaires (`affairesDuCarnet`), les rumeurs que la compagnie du groupe tient encore pour vraies
+ * (`rumeursDe`), chacune son `id`, son `sujet` et le jour de ce qu'elle rapporte : de prix, son Lieu et ses biens désignés, et son
+ * texte ; de site et de détenteur, ce dont elle parle (`sujetDe`) et où elle est née (`neeA`, absent : en chemin), un site
+ * que la compagnie a vu dit (`vue`), une rumeur fausse jamais ; et les objectifs que porte le groupe. Un objectif de la partie hors étape d'Ambition (contrat pris au tableau, que son
  * poseur distingue, ou objectif de scène), à la pile (`en-cours`) ou à l'archive (`rempli`, `echoue` sous `issue`), désigné
  * par son titre, son récit (`texte`), son poseur désigné, son échéance au jour et, en cours, les jours qui restent avant
  * elle (`restant`), son montant au solde, et le lieu que sa condition de solde vise (`position`). Une Ambition de la partie ou d'un membre de la compagnie du groupe (`ambitionsDuPorteur`), son porteur
@@ -258,7 +261,7 @@ const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => (
  * hors de la pile, toutes posées d'un coup (`poserLesEtapes`). Les emplacements d'Ambition (`choix`,
  * `emplacementsDAmbition`) qui en tiennent ou en offrent, chacun à sa place, `seule` pour son porteur ou non : l'Ambition tenue, la raison qui la garde (`refus`), et chaque
  * offerte avec ce qu'elle rapporte, son récit, ses étapes et le geste qui la choisit.
- * MSRC 13 l.180 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315
+ * MSRC 13 l.180 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315 ; MyEdO/game#7128
  */
 export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const cat = catalogueDu(s);
@@ -311,11 +314,20 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
       choisir: { verbe: 'fixerLAmbition', args: argsDuChoix(a, place, heros, tenues) } satisfies GesteDuNoyau,
     })),
   }));
-  const rumeurs = s.tradeRumours.filter((r) => r.porteur === s.compagnieDuGroupe).map((r) => ({
+  const rumeurs = rumeursDe(s, s.compagnieDuGroupe).map((r) => (r.genre !== 'prix' ? {
+    id: cleDeLaRumeur(r),
+    genre: r.genre,
+    sujet: sujetDe(s, r),
+    ...(r.neeA === undefined ? {} : { neeA: designeLeLieu(s.worldMap, r.neeA) }),
+    ...(r.genre === 'site' && r.vue ? { vue: r.vue } : {}),
+    jour: r.jour,
+  } : {
+    id: ['prix', r.table, r.rangee, r.sens, r.placeId].join('/'),
+    genre: r.genre,
     lieu: { id: r.placeId, nom: (s.worldMap && placeById(s.worldMap, r.placeId)?.label) ?? r.placeId } satisfies Designe,
     biens: r.biens.map((id): Designe => ({ id, nom: findCargoById(id, cat)?.label ?? id })),
     texte: texteDeLaRumeur(garanti(rangeeDeRumeur(r.rangee, r.table, cat), r.rangee, 'rangée de la table des rumeurs')),
-    jour: r.heardDay,
+    jour: r.jour,
   }));
   return { affaires: affairesDuCarnet(s), rumeurs, objectifs: [...objectifs, ...ambitions], choix };
 }

@@ -40970,6 +40970,4258 @@
    "lisiere": {
     "id": "jungle-de-lustrie"
    }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-ruines-de-la-rive",
+   "label": "Les ruines de la rive",
+   "dimensions": {
+    "w": 28,
+    "h": 22
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "pierre"
+    },
+    "ramp": {
+     "id": "pierre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pierre",
+      "pierre",
+      "pierre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "pierre",
+      "pierre",
+      "pierre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "tourbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "tourbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau"
+     ],
+     "height": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "tete-monolithique-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tete-monolithique"
+     },
+     "pos": {
+      "x": 11,
+      "y": 3
+     }
+    },
+    {
+     "id": "stele-glyphee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "stele-glyphee"
+     },
+     "pos": {
+      "x": 8,
+      "y": 3
+     }
+    },
+    {
+     "id": "stele-glyphee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "stele-glyphee"
+     },
+     "pos": {
+      "x": 14,
+      "y": 3
+     }
+    },
+    {
+     "id": "stele-glyphee-3",
+     "kind": "prop",
+     "decor": {
+      "id": "stele-glyphee"
+     },
+     "pos": {
+      "x": 23,
+      "y": 4
+     }
+    },
+    {
+     "id": "pilier-glyphe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 9,
+      "y": 13
+     }
+    },
+    {
+     "id": "pilier-glyphe-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 13,
+      "y": 13
+     }
+    },
+    {
+     "id": "pilier-glyphe-3",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 9,
+      "y": 16
+     }
+    },
+    {
+     "id": "pilier-glyphe-4",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 13,
+      "y": 16
+     }
+    },
+    {
+     "id": "pilier-glyphe-5",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 6,
+      "y": 6
+     }
+    },
+    {
+     "id": "pilier-glyphe-6",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 16,
+      "y": 6
+     }
+    },
+    {
+     "id": "serpent-de-pierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "serpent-de-pierre"
+     },
+     "pos": {
+      "x": 9,
+      "y": 7
+     }
+    },
+    {
+     "id": "serpent-de-pierre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "serpent-de-pierre"
+     },
+     "pos": {
+      "x": 13,
+      "y": 7
+     }
+    },
+    {
+     "id": "blocs-moussus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 4,
+      "y": 10
+     }
+    },
+    {
+     "id": "blocs-moussus-2",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 20,
+      "y": 12
+     }
+    },
+    {
+     "id": "blocs-moussus-3",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 22,
+      "y": 9
+     }
+    },
+    {
+     "id": "blocs-moussus-4",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 24,
+      "y": 6
+     }
+    },
+    {
+     "id": "blocs-moussus-5",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 17,
+      "y": 11
+     }
+    },
+    {
+     "id": "blocs-moussus-6",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 7,
+      "y": 12
+     }
+    },
+    {
+     "id": "blocs-moussus-7",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 15,
+      "y": 8
+     }
+    },
+    {
+     "id": "blocs-moussus-8",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 3,
+      "y": 12
+     }
+    },
+    {
+     "id": "ossements-1",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 11,
+      "y": 9
+     }
+    },
+    {
+     "id": "ossements-2",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 19,
+      "y": 10
+     }
+    },
+    {
+     "id": "racines-etrangleuses-1",
+     "kind": "prop",
+     "decor": {
+      "id": "racines-etrangleuses"
+     },
+     "pos": {
+      "x": 16,
+      "y": 4
+     }
+    },
+    {
+     "id": "fromager-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 3,
+      "y": 4
+     }
+    },
+    {
+     "id": "fromager-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 19,
+      "y": 5
+     }
+    },
+    {
+     "id": "fromager-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 25,
+      "y": 12
+     }
+    },
+    {
+     "id": "fougere-arborescente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougere-arborescente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 5,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougere-arborescente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 18,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougere-arborescente-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 20,
+      "y": 7
+     }
+    },
+    {
+     "id": "fougere-arborescente-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 26,
+      "y": 9
+     }
+    },
+    {
+     "id": "fougere-arborescente-6",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 2,
+      "y": 14
+     }
+    },
+    {
+     "id": "fougere-arborescente-7",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 7,
+      "y": 14
+     }
+    },
+    {
+     "id": "fougere-arborescente-8",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 17,
+      "y": 14
+     }
+    },
+    {
+     "id": "fougere-arborescente-9",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 14,
+      "y": 1
+     }
+    },
+    {
+     "id": "bananier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 4,
+      "y": 7
+     }
+    },
+    {
+     "id": "bananier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 19,
+      "y": 2
+     }
+    },
+    {
+     "id": "bananier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 21,
+      "y": 14
+     }
+    },
+    {
+     "id": "bananier-4",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 1,
+      "y": 8
+     }
+    },
+    {
+     "id": "bananier-5",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 26,
+      "y": 1
+     }
+    },
+    {
+     "id": "palmier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 24,
+      "y": 15
+     }
+    },
+    {
+     "id": "palmier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 3,
+      "y": 15
+     }
+    },
+    {
+     "id": "palmier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 15,
+      "y": 15
+     }
+    },
+    {
+     "id": "fougeres-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 2,
+      "y": 6
+     }
+    },
+    {
+     "id": "fougeres-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 5,
+      "y": 8
+     }
+    },
+    {
+     "id": "fougeres-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 17,
+      "y": 7
+     }
+    },
+    {
+     "id": "fougeres-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 23,
+      "y": 7
+     }
+    },
+    {
+     "id": "fougeres-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 6,
+      "y": 10
+     }
+    },
+    {
+     "id": "fougeres-6",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 25,
+      "y": 10
+     }
+    },
+    {
+     "id": "fougeres-7",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 15,
+      "y": 13
+     }
+    },
+    {
+     "id": "fougeres-8",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 6,
+      "y": 13
+     }
+    },
+    {
+     "id": "fougeres-9",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 18,
+      "y": 13
+     }
+    },
+    {
+     "id": "fougeres-10",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 4,
+      "y": 13
+     }
+    },
+    {
+     "id": "fougeres-11",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 1,
+      "y": 11
+     }
+    },
+    {
+     "id": "fougeres-12",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 20,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-13",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 12,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-14",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 9,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-15",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 22,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-16",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 26,
+      "y": 13
+     }
+    },
+    {
+     "id": "fougeres-17",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 8,
+      "y": 9
+     }
+    },
+    {
+     "id": "fougeres-18",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 14,
+      "y": 9
+     }
+    },
+    {
+     "id": "fougeres-19",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 1,
+      "y": 15
+     }
+    },
+    {
+     "id": "fougeres-20",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 18,
+      "y": 3
+     }
+    },
+    {
+     "id": "roseaux-1",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 3,
+      "y": 18
+     }
+    },
+    {
+     "id": "roseaux-2",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 8,
+      "y": 18
+     }
+    },
+    {
+     "id": "roseaux-3",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 15,
+      "y": 17
+     }
+    },
+    {
+     "id": "roseaux-4",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 20,
+      "y": 17
+     }
+    },
+    {
+     "id": "roseaux-5",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 26,
+      "y": 17
+     }
+    },
+    {
+     "id": "roseaux-6",
+     "kind": "prop",
+     "decor": {
+      "id": "roseaux"
+     },
+     "pos": {
+      "x": 7,
+      "y": 19
+     }
+    },
+    {
+     "id": "nenuphars-1",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 4,
+      "y": 19
+     }
+    },
+    {
+     "id": "nenuphars-2",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 18,
+      "y": 19
+     }
+    },
+    {
+     "id": "nenuphars-3",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 22,
+      "y": 18
+     }
+    },
+    {
+     "id": "nenuphars-4",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 6,
+      "y": 20
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 11,
+      "y": 17
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une chaussée de pierre sort du lac et monte vers un sanctuaire que les fougères ont repris.",
+   "entryPoints": {
+    "adverse": {
+     "x": 11,
+     "y": 8
+    }
+   },
+   "zoneJouable": {
+    "x": 3,
+    "y": 3,
+    "w": 22,
+    "h": 16
+   },
+   "lisiere": {
+    "id": "jungle-de-lustrie"
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-ruines-de-l-interieur",
+   "label": "Les ruines de l’intérieur",
+   "dimensions": {
+    "w": 28,
+    "h": 22
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "pierre"
+    },
+    "ramp": {
+     "id": "pierre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "eau",
+      "eau",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe"
+     ],
+     "height": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "tete-monolithique-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tete-monolithique"
+     },
+     "pos": {
+      "x": 8,
+      "y": 4
+     }
+    },
+    {
+     "id": "tete-monolithique-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tete-monolithique"
+     },
+     "pos": {
+      "x": 19,
+      "y": 4
+     }
+    },
+    {
+     "id": "stele-glyphee-1",
+     "kind": "prop",
+     "decor": {
+      "id": "stele-glyphee"
+     },
+     "pos": {
+      "x": 7,
+      "y": 17
+     }
+    },
+    {
+     "id": "stele-glyphee-2",
+     "kind": "prop",
+     "decor": {
+      "id": "stele-glyphee"
+     },
+     "pos": {
+      "x": 20,
+      "y": 17
+     }
+    },
+    {
+     "id": "stele-glyphee-3",
+     "kind": "prop",
+     "decor": {
+      "id": "stele-glyphee"
+     },
+     "pos": {
+      "x": 13,
+      "y": 7
+     }
+    },
+    {
+     "id": "pilier-glyphe-1",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 9,
+      "y": 9
+     }
+    },
+    {
+     "id": "pilier-glyphe-2",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 18,
+      "y": 9
+     }
+    },
+    {
+     "id": "pilier-glyphe-3",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 9,
+      "y": 12
+     }
+    },
+    {
+     "id": "pilier-glyphe-4",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 18,
+      "y": 12
+     }
+    },
+    {
+     "id": "pilier-glyphe-5",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 12,
+      "y": 14
+     }
+    },
+    {
+     "id": "pilier-glyphe-6",
+     "kind": "prop",
+     "decor": {
+      "id": "pilier-glyphe"
+     },
+     "pos": {
+      "x": 15,
+      "y": 14
+     }
+    },
+    {
+     "id": "serpent-de-pierre-1",
+     "kind": "prop",
+     "decor": {
+      "id": "serpent-de-pierre"
+     },
+     "pos": {
+      "x": 11,
+      "y": 7
+     }
+    },
+    {
+     "id": "serpent-de-pierre-2",
+     "kind": "prop",
+     "decor": {
+      "id": "serpent-de-pierre"
+     },
+     "pos": {
+      "x": 16,
+      "y": 7
+     }
+    },
+    {
+     "id": "blocs-moussus-1",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 5,
+      "y": 6
+     }
+    },
+    {
+     "id": "blocs-moussus-2",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 22,
+      "y": 6
+     }
+    },
+    {
+     "id": "blocs-moussus-3",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 6,
+      "y": 15
+     }
+    },
+    {
+     "id": "blocs-moussus-4",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 21,
+      "y": 15
+     }
+    },
+    {
+     "id": "blocs-moussus-5",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 10,
+      "y": 10
+     }
+    },
+    {
+     "id": "blocs-moussus-6",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 17,
+      "y": 11
+     }
+    },
+    {
+     "id": "blocs-moussus-7",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 8,
+      "y": 7
+     }
+    },
+    {
+     "id": "blocs-moussus-8",
+     "kind": "prop",
+     "decor": {
+      "id": "blocs-moussus"
+     },
+     "pos": {
+      "x": 19,
+      "y": 14
+     }
+    },
+    {
+     "id": "ossements-1",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 14,
+      "y": 15
+     }
+    },
+    {
+     "id": "ossements-2",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 10,
+      "y": 14
+     }
+    },
+    {
+     "id": "ossements-3",
+     "kind": "prop",
+     "decor": {
+      "id": "ossements"
+     },
+     "pos": {
+      "x": 17,
+      "y": 6
+     }
+    },
+    {
+     "id": "racines-etrangleuses-1",
+     "kind": "prop",
+     "decor": {
+      "id": "racines-etrangleuses"
+     },
+     "pos": {
+      "x": 20,
+      "y": 5
+     }
+    },
+    {
+     "id": "fromager-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 3,
+      "y": 9
+     }
+    },
+    {
+     "id": "fromager-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 24,
+      "y": 10
+     }
+    },
+    {
+     "id": "fromager-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 13,
+      "y": 2
+     }
+    },
+    {
+     "id": "fromager-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fromager"
+     },
+     "pos": {
+      "x": 11,
+      "y": 18
+     }
+    },
+    {
+     "id": "fougere-arborescente-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 4,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougere-arborescente-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 23,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougere-arborescente-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 2,
+      "y": 12
+     }
+    },
+    {
+     "id": "fougere-arborescente-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 25,
+      "y": 13
+     }
+    },
+    {
+     "id": "fougere-arborescente-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 7,
+      "y": 11
+     }
+    },
+    {
+     "id": "fougere-arborescente-6",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 20,
+      "y": 11
+     }
+    },
+    {
+     "id": "fougere-arborescente-7",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 11,
+      "y": 4
+     }
+    },
+    {
+     "id": "fougere-arborescente-8",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 16,
+      "y": 4
+     }
+    },
+    {
+     "id": "fougere-arborescente-9",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 17,
+      "y": 18
+     }
+    },
+    {
+     "id": "fougere-arborescente-10",
+     "kind": "prop",
+     "decor": {
+      "id": "fougere-arborescente"
+     },
+     "pos": {
+      "x": 4,
+      "y": 17
+     }
+    },
+    {
+     "id": "bananier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 3,
+      "y": 6
+     }
+    },
+    {
+     "id": "bananier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 24,
+      "y": 7
+     }
+    },
+    {
+     "id": "bananier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 6,
+      "y": 9
+     }
+    },
+    {
+     "id": "bananier-4",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 21,
+      "y": 9
+     }
+    },
+    {
+     "id": "bananier-5",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 4,
+      "y": 14
+     }
+    },
+    {
+     "id": "bananier-6",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 23,
+      "y": 16
+     }
+    },
+    {
+     "id": "bananier-7",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 9,
+      "y": 19
+     }
+    },
+    {
+     "id": "bananier-8",
+     "kind": "prop",
+     "decor": {
+      "id": "bananier"
+     },
+     "pos": {
+      "x": 18,
+      "y": 20
+     }
+    },
+    {
+     "id": "palmier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 6,
+      "y": 2
+     }
+    },
+    {
+     "id": "palmier-2",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 21,
+      "y": 2
+     }
+    },
+    {
+     "id": "palmier-3",
+     "kind": "prop",
+     "decor": {
+      "id": "palmier"
+     },
+     "pos": {
+      "x": 15,
+      "y": 1
+     }
+    },
+    {
+     "id": "fougeres-1",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 5,
+      "y": 8
+     }
+    },
+    {
+     "id": "fougeres-2",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 22,
+      "y": 8
+     }
+    },
+    {
+     "id": "fougeres-3",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 4,
+      "y": 11
+     }
+    },
+    {
+     "id": "fougeres-4",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 23,
+      "y": 12
+     }
+    },
+    {
+     "id": "fougeres-5",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 7,
+      "y": 13
+     }
+    },
+    {
+     "id": "fougeres-6",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 20,
+      "y": 13
+     }
+    },
+    {
+     "id": "fougeres-7",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 12,
+      "y": 3
+     }
+    },
+    {
+     "id": "fougeres-8",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 15,
+      "y": 4
+     }
+    },
+    {
+     "id": "fougeres-9",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 11,
+      "y": 16
+     }
+    },
+    {
+     "id": "fougeres-10",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 16,
+      "y": 17
+     }
+    },
+    {
+     "id": "fougeres-11",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 5,
+      "y": 19
+     }
+    },
+    {
+     "id": "fougeres-12",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 22,
+      "y": 19
+     }
+    },
+    {
+     "id": "fougeres-13",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 8,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougeres-14",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 18,
+      "y": 2
+     }
+    },
+    {
+     "id": "fougeres-15",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 2,
+      "y": 8
+     }
+    },
+    {
+     "id": "fougeres-16",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 25,
+      "y": 9
+     }
+    },
+    {
+     "id": "fougeres-17",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 3,
+      "y": 16
+     }
+    },
+    {
+     "id": "fougeres-18",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 24,
+      "y": 14
+     }
+    },
+    {
+     "id": "fougeres-19",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 12,
+      "y": 19
+     }
+    },
+    {
+     "id": "fougeres-20",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 16,
+      "y": 20
+     }
+    },
+    {
+     "id": "fougeres-21",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 7,
+      "y": 9
+     }
+    },
+    {
+     "id": "fougeres-22",
+     "kind": "prop",
+     "decor": {
+      "id": "fougeres"
+     },
+     "pos": {
+      "x": 19,
+      "y": 8
+     }
+    },
+    {
+     "id": "nenuphars-1",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 13,
+      "y": 9
+     }
+    },
+    {
+     "id": "nenuphars-2",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 15,
+      "y": 11
+     }
+    },
+    {
+     "id": "nenuphars-3",
+     "kind": "prop",
+     "decor": {
+      "id": "nenuphars"
+     },
+     "pos": {
+      "x": 12,
+      "y": 11
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 13,
+      "y": 18
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Quatre terrasses autour d’un bassin noir, au fond d’une jungle qui se referme derrière qui passe.",
+   "entryPoints": {
+    "adverse": {
+     "x": 13,
+     "y": 6
+    }
+   },
+   "zoneJouable": {
+    "x": 3,
+    "y": 3,
+    "w": 22,
+    "h": 16
+   },
+   "lisiere": {
+    "id": "jungle-de-lustrie"
+   }
   }
  ],
  "worldMap": {
@@ -42295,6 +46547,50 @@
       "id": "skinks"
      }
     }
+   },
+   {
+    "id": "ruines-de-la-rive",
+    "label": "Les ruines de la rive",
+    "pos": {
+     "x": 68,
+     "y": 54
+    },
+    "scene": {
+     "id": "skeggi-ruines-de-la-rive"
+    },
+    "motif": "lieu/ruine",
+    "when": {
+     "kind": "not",
+     "of": {
+      "kind": "always"
+     }
+    },
+    "region": {
+     "id": "lustrie"
+    },
+    "site": {}
+   },
+   {
+    "id": "ruines-de-l-interieur",
+    "label": "Les ruines de l’intérieur",
+    "pos": {
+     "x": 28.5,
+     "y": 38
+    },
+    "scene": {
+     "id": "skeggi-ruines-de-l-interieur"
+    },
+    "motif": "lieu/ruine",
+    "when": {
+     "kind": "not",
+     "of": {
+      "kind": "always"
+     }
+    },
+    "region": {
+     "id": "territoire-de-pahuax"
+    },
+    "site": {}
    }
   ],
   "routes": [
@@ -42769,6 +47065,87 @@
     "provenances": {
      "km": {
       "maison": "De Pahuax au camp par la jungle, à 3 km par unité du cadre de la carte ; valeur d’adaptation MyEdO/game#7770."
+     },
+     "etapes": {
+      "source": {
+       "book": "lustria",
+       "page": 202,
+       "note": "Lustria 83 l.11"
+      }
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-jungle"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "territoire-de-pahuax"
+    }
+   },
+   {
+    "id": "lac-cast-away-ruines-de-la-rive",
+    "a": {
+     "id": "cast-away"
+    },
+    "b": {
+     "id": "ruines-de-la-rive"
+    },
+    "km": 55,
+    "etapes": 2,
+    "modes": [
+     "barque-fluviale"
+    ],
+    "billets": {
+     "barque-fluviale": {
+      "depuis": {
+       "id": "ruines-de-la-rive"
+      },
+      "prix": {
+       "a-bord": 0
+      },
+      "maison": "Le rameur du Cast Away attend sa troupe et la ramène : le retour est compris dans le prix de l’aller ; valeur d’adaptation MyEdO/game#7128."
+     }
+    },
+    "provenances": {
+     "km": {
+      "maison": "Du Cast Away aux ruines par le lac, à 3 km par unité du cadre de la carte ; valeur d’adaptation MyEdO/game#7128."
+     },
+     "etapes": {
+      "source": {
+       "book": "lustria",
+       "page": 202,
+       "note": "Lustria 83 l.11"
+      }
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-lac"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-pahuax-ruines-de-l-interieur",
+    "a": {
+     "id": "pahuax"
+    },
+    "b": {
+     "id": "ruines-de-l-interieur"
+    },
+    "km": 47,
+    "etapes": 2,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "De Pahuax aux ruines par la jungle, à 3 km par unité du cadre de la carte ; valeur d’adaptation MyEdO/game#7128."
      },
      "etapes": {
       "source": {

@@ -23,7 +23,7 @@ function auComptoir(heros: readonly string[], jeu = jeuAccompagne()): { o: Parti
   o.partie.etat().ouvrirLeLieu();
   return { o, c };
 }
-const auLieu = (o: PartieAuGroupe) => lieuEnVue(o.partie.etat())!.compagnies.map((x) => [x.id, x.geste.id, x.geste.refus]);
+const auLieu = (o: PartieAuGroupe) => lieuEnVue(o.partie.etat())!.compagnies.flatMap((x) => x.gestes.map((g) => [x.id, g.id, g.refus]));
 const surLaCarte = (o: PartieAuGroupe) => mondeEnVue(o.partie.etat())!.compagnies.map((x) => x.id);
 const choisir = (o: PartieAuGroupe, axe: 'rejoindre' | 'quitter', c: string) => auSiege(o, 'fenetreChoisir', ['ecranDuLieu', axe, c]);
 

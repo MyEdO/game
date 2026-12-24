@@ -101,6 +101,8 @@ persistance — chaque combat spawn une coque fraîche.
   toujours visible ; faux = le lieu n'entre NI dans le rendu, NI dans le cadrage de la carte, NI dans le
   balayage du rivage d'un naufrage. Les deux axes sont INDÉPENDANTS : un tronçon se ferme sans effacer
   le lieu, un lieu se cache sans fermer les routes de ses voisins.
+  Un lieu à `site` que son `when` cache s'apprend aussi par une rumeur (`src/noyau/rumeurs.ts`), pour la seule compagnie
+  qui la tient : `when` toujours faux en fait un site que seules les rumeurs révèlent.
 - `rapporte` d'un LIEU — un Flow de scène, sans référence locale d'une scène : ce que le lieu rapporte à la bande qui le
   tient, joué une fois à chaque clôture du tour de campagne (`rapporterLeLieu`, `src/noyau/tourDeCampagne.ts`), présente
   ou non, sous son membre debout de moindre Corruption (`on: 'heros'`), les Expositions qu'il doit encore comptées. L'op

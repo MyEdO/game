@@ -90,7 +90,7 @@ import {
   rollTradeRumour,
   gossipRule,
   type TableDeRumeurs,
-  type TradeRumour,
+  type RumeurDePrix,
   tradeRumourMult,
   type QualiteSecreteDuVin,
   rollPresence,
@@ -113,6 +113,7 @@ import { bulkCarriers, faitsDeCargaison, lotDeCargaison, persistCarriersCargo, p
 import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
 
 import { refuserGeste } from './refusVisible';
+import { rumeursDePrix } from './rumeurs';
 import type { Jeu } from './etat';
 import { avecSigne } from '../lib/avecSigne';
 import type { TermesDuNegoce } from '../engine/bargain';
@@ -150,7 +151,7 @@ export interface LandOffer {
 
 /** État MARCHÉ TERRESTRE ouvert (généré une fois à l'arrivée — les d100 de disponibilité ne se re-tirent pas
  *  par rendu, comme l'écran Port). La rumeur commerciale n'est PAS ici : elle vit sur le board persistant
- *  `store.tradeRumours` (MSRC 13 l.180 : elle vise un AUTRE Lieu), relue au carnet (`carnetEnVue`). */
+ *  `store.rumeurs` (MSRC 13 l.180 : elle vise un AUTRE Lieu), relue au carnet (`carnetEnVue`). */
 export interface LandMarketState {
   /** La compagnie qui s'y tient ; absente : celle du groupe. MyEdO/game#7625 */
   compagnie?: IdDeCompagnie;
@@ -289,8 +290,8 @@ export function chercherLaContrebande(get: Get, set: Set): void {
 }
 
 /** La rumeur du milieu que la compagnie du groupe a entendue et qui offre une cargaison à la halle `st`. Salzenmund 71 l.98-113 */
-const rumeurDOffre = (s: Jeu, st: LandMarketState): TradeRumour | undefined =>
-  s.tradeRumours.find((r) => r.table === 'contrebande.json' && r.sens === 'offre' && r.porteur === s.compagnieDuGroupe && r.placeId === st.placeId);
+const rumeurDOffre = (s: Jeu, st: LandMarketState): RumeurDePrix | undefined =>
+  rumeursDePrix(s).find((r) => r.table === 'contrebande.json' && r.sens === 'offre' && r.porteur === s.compagnieDuGroupe && r.placeId === st.placeId);
 
 /** Le statut `id` du générateur de contrebande. Salzenmund 71 l.71-81 */
 const statutDeContrebande = (id: string, cat: Catalogue) =>
@@ -341,7 +342,7 @@ function apresLeMilieu(get: Get, set: Set): void {
   const st = s.landMarket;
   if (!st) return;
   const servie = rumeurDOffre(s, st);
-  if (servie) set({ tradeRumours: s.tradeRumours.filter((r) => r !== servie) });
+  if (servie) set({ rumeurs: s.rumeurs.filter((r) => r !== servie) });
   openPartyTest(get, set, {
     skill: RAGOT, sansSoutien: true,
     actionLabel: t('lm.rumeurDuMilieu'),
@@ -352,7 +353,7 @@ function apresLeMilieu(get: Get, set: Set): void {
 
 /** Génère une RUMEUR CROSS-LIEU (MSRC 13 l.180) qu'entend `auteur` : tire un AUTRE Lieu à `market` de la carte que la
  *  compagnie `porteur` connaît (`visiblePlaces`), puis une rangée de `table`, une rumeur par sens qu'elle dit
- *  (`biensDeLaRumeur`). Ajoutée au board persistant `store.tradeRumours`, dédupliquée par porteur : même table, même sens,
+ *  (`biensDeLaRumeur`). Ajoutée au board persistant `store.rumeurs`, dédupliquée par porteur : même table, même sens,
  *  même Lieu et mêmes biens ne s'empilent pas. Rend les pistes, ou le constat qu'aucune rumeur neuve ne circule. Générateur
  *  commercial UNIQUE de la halle, du milieu, du Ragot d'auberge et de la route. MSRC 13 l.180 ; EDOC 08 l.153 ;
  *  Salzenmund 71 l.98-113 ; MyEdO/game#7023 */
@@ -366,14 +367,14 @@ export function generateTradeRumour(
   if (targets.length === 0) return sansRumeur;
   const target = targets[rng.int(0, targets.length - 1)];
   const row = rollTradeRumour(table, rng, cat);
-  const board = get().tradeRumours;
-  const neuves = SENS_DE_RUMEUR.flatMap((sens): TradeRumour[] => {
+  const board = rumeursDePrix(get());
+  const neuves = SENS_DE_RUMEUR.flatMap((sens): RumeurDePrix[] => {
     const biens = biensDeLaRumeur(row, sens);
     if (!biens || board.some((r) => r.table === table && r.sens === sens && r.porteur === porteur && r.placeId === target.id && r.biens.join(',') === biens.join(','))) return [];
-    return [{ porteur, placeId: target.id, biens: [...biens], mult: MULT_DES_RUMEURS[table], table, rangee: row.id, sens, heardDay: dayIndex(get().gameTime) }];
+    return [{ genre: 'prix', porteur, placeId: target.id, biens: [...biens], mult: MULT_DES_RUMEURS[table], table, rangee: row.id, sens, jour: dayIndex(get().gameTime) }];
   });
   if (!neuves.length) return sansRumeur;
-  set({ tradeRumours: [...board, ...neuves] });
+  set((s: Jeu) => ({ rumeurs: [...s.rumeurs, ...neuves] }));
   return neuves.map((r) => entreeDePiste({
     genre: 'rumeur', biens: r.biens.map((id) => ({ category: 'cargoes', id })), lieu: { id: target.id, nom: dataLabel(target.label) },
     ...(r.table === 'contrebande.json' ? { milieu: r.sens } : {}),
@@ -622,8 +623,8 @@ const illiciteALaHalle = (st: LandMarketState, lot: CargoLot, cat: Catalogue): b
 
 /** La rumeur du milieu dont le lot illicite `lot` trouve l'acheteur à la halle `st` ; `undefined` : il se cherche. PUR.
  *  Salzenmund 71 l.55, l.98-113 */
-const acheteurConnu = (s: Jeu, st: LandMarketState, lot: CargoLot, cat: Catalogue): TradeRumour | undefined =>
-  (illiciteALaHalle(st, lot, cat) ? s.tradeRumours.find((r) => tradeRumourApplies(r, vueDuMarche(s).compagnieDuGroupe, st.placeId, lot.cargoId, 'contrebande.json')) : undefined);
+const acheteurConnu = (s: Jeu, st: LandMarketState, lot: CargoLot, cat: Catalogue): RumeurDePrix | undefined =>
+  (illiciteALaHalle(st, lot, cat) ? rumeursDePrix(s).find((r) => tradeRumourApplies(r, vueDuMarche(s).compagnieDuGroupe, st.placeId, lot.cargoId, 'contrebande.json')) : undefined);
 
 /** La cible du d100 qui cherche l'acheteur du lot `lot` à la halle `st`. PUR. MSRC 13 l.146 ; Salzenmund 71 l.57 */
 const cibleDeLAcheteur = (st: LandMarketState, lot: CargoLot, cat: Catalogue): number =>
@@ -671,7 +672,7 @@ function termesDeVenteALaHalle(s: Jeu, st: LandMarketState, v: VenteALaHalle, lo
   const illicite = illiciteALaHalle(st, lot, cat);
   const connu = acheteurConnu(s, st, lot, cat);
   const base = lot.basePriceGold * facteur;
-  const offre = !illicite ? base * (sellOfferPct(st.market, cat) / 100) * tradeRumourMult(s.tradeRumours, vueDuMarche(s).compagnieDuGroupe, st.placeId, lot.cargoId)
+  const offre = !illicite ? base * (sellOfferPct(st.market, cat) / 100) * tradeRumourMult(rumeursDePrix(s), vueDuMarche(s).compagnieDuGroupe, st.placeId, lot.cargoId)
     : connu ? base * connu.mult : lot.achat?.prixGold ?? base;
   const prixAu: PrixAu = (pct) => fromBrass(Math.max(0, Math.round(v.sellEnc * offre * (1 + pct / 100) * PA_PER_CO)));
   return { prixAu, refus, termes: illicite ? cat['contrebande.json'].marchandage.vente : undefined };
@@ -692,7 +693,7 @@ function negoceDeVenteALaHalle(s: Jeu, step: CascadeStep, cat: Catalogue): { iss
 /** Le dénouement de la VENTE au Marchandage `issue`, lu sur l'état : le lot relu, ses termes (`termesDeVenteALaHalle`).
  *  SOURCE UNIQUE de l'étape de conclusion, qui l'affiche, et de son application. Le prix fait par le Marchandage est un
  *  fait de son étape (`appliqueDuMarchandageDeVente`). PUR. */
-function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, cat: Catalogue): DecisionDuNegoce<{ porteur: CargoCarrier; lot: CargoLot; prix: Money; credits: Record<string, Money>; connu: TradeRumour | undefined }> {
+function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, cat: Catalogue): DecisionDuNegoce<{ porteur: CargoCarrier; lot: CargoLot; prix: Money; credits: Record<string, Money>; connu: RumeurDePrix | undefined }> {
   const st = s.landMarket;
   const tenu = lotDeCargaison(vueDuMarche(s), v.lotId, cat);
   if (!st || !tenu) return refusDuNegoce([]);
@@ -719,7 +720,7 @@ function conclureLaVenteALaHalle(get: Get, set: Set, v: VenteALaHalle, issue: Is
   const newCargo = v.sellEnc >= lot.enc ? lots.filter((l) => l.uid !== v.lotId) : lots.map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
   distributeCredit(get, set, d.prix, d.credits);
   set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: newCargo }]));
-  if (connu) set({ tradeRumours: get().tradeRumours.filter((r) => r !== connu) });
+  if (connu) set({ rumeurs: get().rumeurs.filter((r) => r !== connu) });
   return d.applique;
 }
 

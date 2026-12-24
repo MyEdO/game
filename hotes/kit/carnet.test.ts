@@ -92,3 +92,16 @@ it('une Ambition tenue qui se change ouvre son choix, le rail restant sur elle ;
   expect([page.querySelector('.plaque')!.classList.contains('fermee'), page.querySelector('.glose')!.textContent]).toEqual([true, 'Elle a avancé.']);
   expect(monter('ambition/carte/a1', tenue(puce('accomplie', 'Accomplie', null))).querySelector('#affaire .tete .etiquette')!.textContent).toBe('Accomplie');
 });
+
+it('les rumeurs se rangent sous leur rubrique ; l’ouverte dit ce qu’on raconte, où et quand on l’a entendue, sans contrat (MyEdO/game#7128)', () => {
+  const rumeur = entite('rumeur/ruines', 'Les Ruines', [puce('genre', 'Rumeur', null), ligne('recit', 'Des ruines y attendraient.'), puce('neeA', 'Entendue à', 'Le Poste'), puce('jour', 'Nouvelle du', '23 Pflugzeit 2512 CI')]);
+  const page = monter('rumeur/ruines', seules(...zones['carnet.affaires'], rumeur));
+  const rubriques = [...page.querySelectorAll('#rail .rubrique-du-rail')];
+  expect(rubriques.map((r) => r.querySelector('.rub')!.textContent)).toEqual(['Objectifs', 'Ambitions', 'Rumeurs']);
+  expect([...rubriques[2].querySelectorAll('.plaque')].map((p) => p.textContent)).toEqual(['Les Ruines']);
+  expect(page.querySelector('#affaire .titre')!.textContent).toBe('Les Ruines');
+  expect(page.querySelector('#affaire .bloc.recit')!.textContent).toBe('Des ruines y attendraient.');
+  const contrat = page.querySelector('#affaire .bloc.contrat')!;
+  expect(contrat.textContent).not.toContain('Contrat');
+  expect([...contrat.querySelectorAll('.libelle-valeur')].map((l) => l.querySelector('.valeur')!.textContent)).toEqual(['Le Poste', '23 Pflugzeit 2512 CI']);
+});

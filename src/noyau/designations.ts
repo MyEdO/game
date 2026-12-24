@@ -12,7 +12,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { actesDeSoin, actesDeSoinOfferts, libelleDeLActe, type HealMode } from '../engine/healing';
 import { gestesOfferts } from './creation/vueDeLaCreation';
-import { herosDeLInterlude, herosHorsScene, herosPlaces, membresEtDetenusDuGroupe } from './compagnies';
+import { compagnieParId, herosDeLInterlude, herosHorsScene, herosPlaces, membresEtDetenusDuGroupe } from './compagnies';
+import { rumeursACeder } from './passageDesRumeurs';
 import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu, servicesDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
@@ -198,6 +199,8 @@ export type IdDePreparatif = string;
 export type IdDeCandidat = string;
 /** Une affiche de recrutement que lit le groupe (`affichesLues`), par sa compagnie et son poste. MyEdO/game#5602 */
 export type IdDAffiche = string;
+/** Une rumeur que le groupe cède à une compagnie de son lieu (`gestesDeRumeur`), par cette compagnie et son sujet. MyEdO/game#7128 */
+export type IdDeRumeurACeder = string;
 /** Une Activité du catalogue (`activities.json`) : d'interlude, de préparation ou Scène de bataille. */
 export type IdDActivite = string;
 /** Une rangée de la table des sites (`sites.json`), par son id. Lustria 84 l.21-32 */
@@ -571,6 +574,10 @@ export const DESIGNATIONS = {
   IdDAffiche: {
     mot: 'id d’affiche', lire: (s) => ids(affichesLues(s)),
     nom: (s) => indexe(affichesLues(s), (a) => a.id, (a) => a.compagnie),
+  },
+  IdDeRumeurACeder: {
+    mot: 'id de rumeur à céder', lire: (s) => rumeursACeder({ ...s, catalogue: catalogueDu(s) }).map((g) => g.valeur),
+    nom: (s) => indexe(rumeursACeder({ ...s, catalogue: catalogueDu(s) }), (g) => g.valeur, (g) => compagnieParId(s, g.compagnie)?.label ?? null),
   },
   IdDeCandidat: {
     mot: 'id de candidat', lire: (s) => ids(candidatsDuDepart({ ...s, catalogue: catalogueDu(s) })),

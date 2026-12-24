@@ -163,6 +163,7 @@ import { bulkCarriers, vueDuMarche } from './carriers';
 import { carrierFreeEnc, findCargoById, type CargoLot } from '../engine/cargo';
 import { affichesLues, gestesAupresDesCompagnies, type GesteAupresDUneCompagnie } from './compagnieRejointe';
 import { afficheDuDepart, bornesDeLEpargne, candidatsDuDepart, epargneDuGroupe, postesARecruter, preparatifsAAcheter, TOUT } from './preparerLeDepart';
+import { gestesDeRumeur, type GesteDeRumeur } from './passageDesRumeurs';
 import { entreesDuLieu, refusDEntrerAuPoint, refusDeJouerLaCompagnie } from './lieuFlow';
 import { valeurDeLaReserve } from '../engine/talentEffects';
 import { gestesOfferts } from './creation/vueDeLaCreation';
@@ -537,6 +538,9 @@ const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', lire: 
 /** Les compagnies du lieu où le groupe joue `axe`, partir avec elle ou la quitter (`gestesAupresDesCompagnies`). MyEdO/game#7024 */
 const aupresDUneCompagnie = (axe: GesteAupresDUneCompagnie['axe']) => reglage('ecranDuLieu', axe, (s) =>
   gestesAupresDesCompagnies(s).flatMap((g) => (g.axe === axe ? [ouverte(g.compagnie, compagnieParId(s, g.compagnie)?.label ?? g.compagnie, g.refus)] : [])));
+/** Les gestes d'axe `axe` du groupe sur les rumeurs du lieu, ceux du héros de sa rangée quand il en a une (`gestesDeRumeur`). MyEdO/game#7128 */
+const surUneRumeur = (axe: GesteDeRumeur['axe']) => reglage('ecranDuLieu', axe, (s, pid, catalogue) => gestesDeRumeur({ ...s, catalogue })
+  .filter((g) => g.axe === axe && g.heros === pid).map((g) => ouverte(g.valeur, compagnieParId(s, g.compagnie)?.label ?? g.compagnie, g.refus)));
 /** Les choix du marché de cargaison `fenetre` ouvert : chaque offre, et sur l'achat en composition (`cargaison.ts`) chaque
  *  porteur du groupe fermé par la raison du marché, l'Enc borné par le devis, la conclusion fermée par sa raison ; chaque
  *  lot des porteurs du groupe, sa vente et son bradage fermés par la raison du marché. */
@@ -928,6 +932,9 @@ export const OUVERTS_DU_CHOIX = {
     rejoindre: aupresDUneCompagnie('rejoindre'),
     engager: reglage('ecranDuLieu', 'engager', (s, _pid, cat) => affichesLues({ ...s, catalogue: cat }).map(({ id, compagnie, refus }) => ouverte(id, compagnieParId(s, compagnie)?.label ?? compagnie, refus))),
     quitter: aupresDUneCompagnie('quitter'),
+    acheterLaRumeur: surUneRumeur('acheterLaRumeur'),
+    payerDUneFaveur: surUneRumeur('payerDUneFaveur'),
+    cederLaRumeur: surUneRumeur('cederLaRumeur'),
   },
   // Les gestes offerts du brouillon en cours, chacun fermé par sa raison (#6048).
   creation: {

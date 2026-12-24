@@ -154,14 +154,14 @@ describe('Recueillir des informations en route apprend une rumeur de marché (ED
 
   it('sur un succès, la compagnie garde la rumeur, sa piste au journal', () => {
     const { get } = enRoute([bavard()], 'recueillir-informations', { marche: true });
-    const { tradeRumours, compagnieDuGroupe, journal } = get();
-    expect(tradeRumours).toMatchObject([{ porteur: compagnieDuGroupe, placeId: 'arrivee' }]);
+    const { rumeurs, compagnieDuGroupe, journal } = get();
+    expect(rumeurs).toMatchObject([{ porteur: compagnieDuGroupe, placeId: 'arrivee' }]);
     expect(journal).toContainEqual(expect.objectContaining({ sorte: 'piste', piste: expect.objectContaining({ genre: 'rumeur', lieu: { id: 'arrivee', nom: 'Arrivée' } }) }));
   });
 
   it('sans autre marché connu, il l’apprend au journal ; raté, aucune rumeur', () => {
     const sans = enRoute([bavard()], 'recueillir-informations');
-    expect([sans.get().tradeRumours, sans.get().journal]).toEqual([[], expect.arrayContaining([expect.objectContaining(entreeDeSansObjet(nomDe(bavard()), { motif: 'sansRumeurNeuve' }))])]);
-    expect(enRoute([bavard()], 'recueillir-informations', { marche: true, de: 100 }).get().tradeRumours).toEqual([]);
+    expect([sans.get().rumeurs, sans.get().journal]).toEqual([[], expect.arrayContaining([expect.objectContaining(entreeDeSansObjet(nomDe(bavard()), { motif: 'sansRumeurNeuve' }))])]);
+    expect(enRoute([bavard()], 'recueillir-informations', { marche: true, de: 100 }).get().rumeurs).toEqual([]);
   });
 });

@@ -98,6 +98,14 @@ Le lien entre section et profil tient à l'ordre du livre, où chaque profil sui
 
 > « Some share what they know for a fixed fee, others for a share of the profit that an enterprising criminal stands to make, while others have a standing arrangement with local gangs to provide information for a fixed monthly sum. » — DSLF 045 l.25
 
+  Les livres VF chiffrent, sans règle, ce que demandent leurs informateurs ; aucun ne dit au client que l'avis est faux.
+
+> « Sinon, il vend ses informations entre une et dix pistoles ; plus elles sont juteuses, plus il en demande. » — LRC 036 l.75
+
+> « Cette information coûte 10 pistoles. » — LRC 036 l.53
+
+> « Cet avis erroné peut être acheté pour 3 pistoles. » — PDTC 41 l.89
+
 - *Muscle* (DSLF 046 l.21-25) : l'intimidation d'abord.
 
 > « Often, the goal is to intimidate, to make the other party back off, and to not actually use violence. » — DSLF 046 l.23

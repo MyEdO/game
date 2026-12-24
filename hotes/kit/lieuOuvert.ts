@@ -54,11 +54,14 @@ function departs(ts: readonly Entite[], d: DessinsDeLHote): string {
   })}</div>`).join('');
 }
 
-/** Les compagnies `cs` du lieu : le nom de chacune, ce qu'elle fait (`but`), et le geste qui la rejoint ou la quitte.
- *  MyEdO/game#7024 */
-const compagnies = (cs: readonly Entite[], d: DessinsDeLHote): string => cs.map((c) => `<div ${designe('entite', c.id, c.ton)}>${rang({
-  portrait: '', nom: esc(c.nom), gothique: 'petit', sous: c.elements.map((x) => (x.type === 'ligne' ? esc(x.texte) : '')).join(''), fin: dessinerLesElements(c.elements.filter((x) => x.type === 'bouton'), d),
-})}</div>`).join('');
+/** Les compagnies `cs` du lieu : le nom de chacune, ce qu'elle fait (`but`), son premier geste au bout de la rangée et les
+ *  autres dessous. MyEdO/game#7024 ; MyEdO/game#7128 */
+const compagnies = (cs: readonly Entite[], d: DessinsDeLHote): string => cs.map((c) => {
+  const [premier, ...autres] = c.elements.filter((x) => x.type === 'bouton');
+  return `<div ${designe('entite', c.id, c.ton)}>${rang({
+    portrait: '', nom: esc(c.nom), gothique: 'petit', sous: c.elements.map((x) => (x.type === 'ligne' ? esc(x.texte) : '')).join(''), fin: premier ? dessinerLesElements([premier], d) : '',
+  })}${autres.length ? `<div class="gestes">${dessinerLesElements(autres, d)}</div>` : ''}</div>`;
+}).join('');
 
 /** Le rôle de marche de chaque membre `ms` (`marche/`) : le sien, que presser déplie sur ceux qui s'offrent à lui, puis
  *  sous leur titre les Compétences qu'il peut y pratiquer. MyEdO/game#7024 */
