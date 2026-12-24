@@ -1,3 +1,4 @@
+import { slBonus } from './formule';
 import type { Combatant, HitLocation, ItemInstance } from './types';
 import type { DiceSpec } from './dice';
 import { MINUTES_PER_DAY } from './clock';
@@ -317,6 +318,7 @@ interface ChampsDOp {
   disarm: 'main';
   echecDExposition: 'degats';
   objetPerdu: 'objet';
+  scheduleRespawn: 'blessures';
   poserDesQualites: `cible${number}`;
   grantTrait: `cible${number}`;
   giveTrapping: 'cible' | 'famille' | 'niveau' | 'sort';
@@ -548,6 +550,15 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const de = deDExposition(exposureFailureRank(target, o.volet));
     return de ? [{ champ: 'degats' as const, spec: de, libelle: t(o.volet === 'froid' ? 'exp.labelFroid' : 'exp.labelChaleur') }] : [];
   },
+  // SWC 06 l.85
+  scheduleRespawn: (o, _target, ctx): DeDeclare<ChampsDOp['scheduleRespawn']>[] => {
+    if (!o.blessures) return [];
+    const { n, sides, desParDR = 0 } = o.blessures;
+    return [{
+      champ: 'blessures', spec: { n: n + slBonus(ctx, { every: 1, amount: desParDR }), sides },
+      libelle: t('op.reconstitution.deBlessures'), unite: 'Blessures', posee: true,
+    }];
+  },
   // CRB 047 l.69
   objetPerdu: (o, target, ctx) => {
     const { length } = o.tirage === 'auHasard' ? objetsAPrix(target, catalogueDu(ctx)) : [];
@@ -647,6 +658,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
     case 'zone.durationRounds': return { libelle: t('op.zone.deDuree'), unite: 'Rounds', posee: true }; // #4202
     case 'augmentWeapon.durationRounds': return { libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true }; // ZI 13 l.476
     case 'scheduleRespawn.delayDays': return { libelle: t('op.reconstitution.deDelai'), unite: 'jours', posee: true }; // Middenheim 04 p.115
+    case 'scheduleRespawn.delayRounds': return { libelle: t('op.reconstitution.deDelai'), unite: 'Rounds', posee: true }; // SWC 06 l.85
     case 'scheduleRespawn.count': return { libelle: t('op.reconstitution.deNombre'), posee: true };
   }
   // MSRC 04 l.211 ; LDB 71 l.24

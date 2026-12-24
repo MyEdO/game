@@ -77,6 +77,8 @@ const COUVERT_AILLEURS = new Map<string, string>([
   // Reconstitution différée — op `scheduleRespawn` du Flow `onSlain` : programme la ré-invocation à
   // gameTime + d10 j (file scheduledEffects, horloge) ; fireScheduledEffects → applySummon ; précautions = cancelFlag.
   ['gardien-eternel', 'reconstitution d10 j si tué (op scheduleRespawn onDeath → crochet onReconstitution, d10 à la porte → fireScheduledEffects/applySummon ; précautions = cancelFlag), #19'],
+  ['renaissance-du-phenix', 'SWC 83 — `effects` AUTHORÉ (onDeath → Test de Langue (Magick) au DR 2 → op `scheduleRespawn` à `delayRounds` 2d10 et `blessures` 1d10 + 1d10 par DR)'],
+  ['foulee-montagnes-marecages', 'TOS 47 — `passive` : deux `skillDRBonus` bornés aux `milieux` montagne et marais, lus au site du combat'],
   ['trepas-dangereux', 'EERC 63 — `effects` AUTHORÉ (onDeath, 3 m autour du porteur → Test d’Esquive → op `wounds` 2d10, BE et PA déduits, minimum 1, fireTriggers)'],
   ['jardin-de-cadavres', 'EERC 64 — `effects` AUTHORÉ (onSlain → op `summon` 3d10 zombies, crochetsDInvocation) ; les zombies rejoignent le camp du colosse, « toute créature vivante » reste en desc'],
   // Désespoir (VDM 09 l.280) : mécanique AUTHORÉE en `effects`, comme Venin/Constricteur — le
@@ -144,7 +146,6 @@ const JOURNAL_MJ = new Map<string, string>([
   ['main-massue', 'EERC 62 — aucun op ne modifie le jet de sévérité d’une Blessure critique infligée'],
   ['impregne-de-mort', 'EERC 64 — aucun op ne porte +DR ou un malus à l’incantation d’un Domaine nommé dans un rayon en mètres : `aura` porte au Bonus d’une Caractéristique, `castWard` vise tout Sort'],
   ['fontaine-de-flammes', 'EERC 21 — aucun op n’ouvre une manœuvre sans son coût en Avantage : `gainAdvantage` donnerait l’Avantage lui-même'],
-  ['renaissance-du-phenix', 'SWC 83 — aucun op ne rend à la vie un combattant tué, N Rounds plus tard, hors de tout Test'],
   ['regard-vampirique', 'Lustria 73 — aucun op de contrôle d’une créature par Test opposé, ni de durée en heures par DR (#5966)'],
 ]);
 

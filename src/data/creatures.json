@@ -3026,10 +3026,10 @@
             "value": 5
           },
           {
-            "id": "limicole"
+            "id": "pisteur"
           },
           {
-            "id": "pisteur"
+            "id": "foulee-montagnes-marecages"
           },
           {
             "id": "regeneration"
@@ -11210,7 +11210,8 @@
                 {
                   "id": "perforante"
                 }
-              ]
+              ],
+              "valeur": 35
             }
           }
         ],
@@ -22126,11 +22127,17 @@
           },
           {
             "id": "attaque-caudale",
-            "value": 8
+            "value": 8,
+            "profilDArme": {
+              "valeur": 65
+            }
           },
           {
             "id": "morsure",
-            "value": 9
+            "value": 9,
+            "profilDArme": {
+              "valeur": 45
+            }
           }
         ],
         "optionals": [
@@ -113236,7 +113243,13 @@
         "spec": "vue"
       }
     ],
-    "skills": [],
+    "skills": [
+      {
+        "id": "langue",
+        "spec": "magick",
+        "value": 50
+      }
+    ],
     "optionals": [],
     "harvest": {
       "rarity": "exotique",

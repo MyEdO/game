@@ -10,6 +10,7 @@ import {
   type LigneDeDR,
   type Combatant,
   type CharKey,
+  type ContexteDeTest,
   type ContexteDExposition,
   type ItemInstance,
 } from './types';
@@ -69,6 +70,10 @@ export type ExposureKind = 'froid' | 'chaleur';
 
 /** Le contexte du Test d'Exposition, par volet. LDB 18 l.326-334 */
 export const CONTEXTE_D_EXPOSITION: Record<ExposureKind, ContexteDExposition> = { froid: 'expositionFroid', chaleur: 'expositionChaleur' };
+
+/** Le volet d'Exposition que nomme le contexte d'un Test, s'il en nomme un (`CONTEXTE_D_EXPOSITION`). */
+export const voletDuContexte = (contexte: ContexteDeTest | undefined): ExposureKind | undefined =>
+  (['froid', 'chaleur'] as const).find((volet) => CONTEXTE_D_EXPOSITION[volet] === contexte);
 export const SECOND_FAIL: Record<ExposureKind, CharKey[]> = {
   froid: ['capacite-de-combat', 'force', 'endurance', 'initiative', 'intelligence', 'force-mentale', 'sociabilite'],
   chaleur: ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'sociabilite'],

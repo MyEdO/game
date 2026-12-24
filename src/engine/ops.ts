@@ -922,6 +922,9 @@ export interface SourceDExposition {
 /** Une op que joue l'occupant d'un objet. ADE II 04 l.179 */
 export type OpDeLOccupant = Extract<GameOp, { op: 'empriseDeLOccupant' | 'sortDeLOccupant' }>;
 
+/** Ce qu'une op `scheduleRespawn` a tiré : son échéance, le nombre de revenants, leurs Blessures quand elle les dit. */
+export interface ReconstitutionTiree { echeance: { jours: number } | { rounds: number }; nombre: number; blessures?: number }
+
 export interface OpsCtx {
   rng: RNG;
   /** Le catalogue de la partie (#5069), lu par `catalogueDu`. */
@@ -1155,10 +1158,10 @@ export interface OpsCtx {
    *  reste inerte. */
   onZone?: (op: Extract<GameOp, { op: 'zone' }>, rounds: number, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branchés par la couche state (`noyau/combatFlow.crochetsDInvocation`) : JOUENT l'op `summon`, ou programment l'op
-   *  `scheduleRespawn` à son délai (déjà tiré en `jours`) et à son nombre, pour l'invocateur, `caster` sinon `cible`. Sans
+   *  `scheduleRespawn` à son délai, à son nombre et à ses Blessures (`ReconstitutionTiree`), pour l'invocateur, `caster` sinon `cible`. Sans
    *  crochet (moteur pur), l'op reste inerte. #5698 */
   onInvocation?: (op: Extract<GameOp, { op: 'summon' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
-  onReconstitution?: (op: Extract<GameOp, { op: 'scheduleRespawn' }>, tirage: { jours: number; nombre: number }, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
+  onReconstitution?: (op: Extract<GameOp, { op: 'scheduleRespawn' }>, tirage: ReconstitutionTiree, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combatFlow.crochetDImparfaite`) : JOUE l'op `incantationImparfaite` sur `cible`. Sans crochet
    *  (moteur pur), l'op reste inerte. ADE II 04 l.162 */
   onImparfaite?: (op: Extract<GameOp, { op: 'incantationImparfaite' }>, cible: Combatant) => EntreeDuJournal[];
@@ -3098,7 +3101,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       case 'scheduleRespawn': {
         if (!ctx.onReconstitution) break;
-        lines.push(...ctx.onReconstitution(o, { jours: formuleDuCtx(o.delayDays, sujets, ctx), nombre: Math.max(1, formuleDuCtx(o.count ?? 1, sujets, ctx)) }, target, ctx));
+        const { delayDays, delayRounds, blessures } = o;
+        lines.push(...ctx.onReconstitution(o, {
+          echeance: delayRounds !== undefined ? { rounds: formuleDuCtx(delayRounds, sujets, ctx) } : { jours: formuleDuCtx(garanti(delayDays, o.creature.id, 'délai de la reconstitution'), sujets, ctx) },
+          nombre: Math.max(1, formuleDuCtx(o.count ?? 1, sujets, ctx)),
+          ...(blessures ? { blessures: lecteurDe(iOp, desDeclaresDe(o, target, ctx))('blessures') } : {}),
+        }, target, ctx));
         break;
       }
       case 'push': {

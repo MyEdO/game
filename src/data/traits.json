@@ -10012,7 +10012,57 @@
       "book": "sea-wardens-of-cothique",
       "page": 83,
       "note": "SWC 06 l.85"
-    }
+    },
+    "maison": "Une rencontre gagnée pendant le brasier est close : les renforts différés n’existent pas, la victoire tranche. Les vents pèsent sur l’incantation par « Harmonisé à la magie ». Valeur maison révisable.",
+    "effects": [
+      {
+        "trigger": "onDeath",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "langue",
+              "spec": "magick"
+            },
+            "difficulty": "intermediaire",
+            "requireSL": 2,
+            "contexte": "incantation"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "scheduleRespawn",
+                  "creature": {
+                    "id": "self"
+                  },
+                  "delayRounds": {
+                    "dice": {
+                      "n": 2,
+                      "sides": 10
+                    }
+                  },
+                  "blessures": {
+                    "n": 1,
+                    "sides": 10,
+                    "desParDR": 1
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "rendu": null
   },
   {
     "id": "aura-de-gel",
@@ -10040,7 +10090,10 @@
     "effects": [
       {
         "trigger": "onRoundEnd",
-        "on": "engages",
+        "on": {
+          "near": "soi",
+          "radiusMeters": 2
+        },
         "flow": {
           "kind": "test",
           "test": {
@@ -10146,6 +10199,54 @@
         },
         "indiceMin": 2,
         "bonus": 2
+      }
+    ]
+  },
+  {
+    "id": "foulee-montagnes-marecages",
+    "type": "traits",
+    "label": "Foulée (montagnes, marécages)",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "war-hydra",
+          "secOcc": 1,
+          "b0": 17,
+          "b1": 17,
+          "sum": "80072fbeda199ef1"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 47,
+      "note": "TOS 15 l.241"
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "athletisme"
+        },
+        "milieux": [
+          "montagne",
+          "marais"
+        ],
+        "bonus": 1
+      },
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "discretion"
+        },
+        "milieux": [
+          "montagne",
+          "marais"
+        ],
+        "bonus": 1
       }
     ]
   },

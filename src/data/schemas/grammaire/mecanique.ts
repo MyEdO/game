@@ -2389,11 +2389,13 @@ const DECLARATIONS_D_OPS = {
   scheduleRespawn: nommerChamps(z.strictObject({
     op: z.literal('scheduleRespawn'),
     creature: ref(ouReserve(idDe('creature'), SELF_REF)),
-    delayDays: formulaSchema,
+    delayDays: formulaSchema.optional(),
+    delayRounds: formulaSchema.optional(),
     count: formulaSchema.optional(),
+    blessures: nommerChamps(z.strictObject({ ...deDeTirageSchema.shape, desParDR: z.number().int().positive().optional() }), { n: { label: "nombre de dés" }, sides: { label: "faces" }, desParDR: { label: "dés en plus par DR" } }).optional(),
     allyOfCaster: z.boolean().optional(),
     cancelFlag: z.string().optional(),
-  }), { op: { label: "opération"  }, creature: { label: "créature" }, delayDays: { label: "délai en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, allyOfCaster: { label: "allié du lanceur" }, cancelFlag: { label: "drapeau d’annulation" , texte: { regime: "technique"} } }),
+  }).refine((o) => (o.delayDays === undefined) !== (o.delayRounds === undefined), { message: 'Le délai se dit en jours ou en Rounds, l’un des deux.' }), { op: { label: "opération"  }, creature: { label: "créature" }, delayDays: { label: "délai en jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, delayRounds: { label: "délai en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, blessures: { label: "Blessures au retour" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, allyOfCaster: { label: "allié du lanceur" }, cancelFlag: { label: "drapeau d’annulation" , texte: { regime: "technique"} } }),
   polymorph: nommerChamps(z.strictObject({ op: z.literal('polymorph'), creature: ref('creature') }), { op: { label: "opération"  }, creature: { label: "créature" } }),
   testMod: declarerPayload({
     op: z.literal('testMod'),

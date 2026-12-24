@@ -216,9 +216,11 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'differe': {
       const fait = texteDuFait(e.fait, e.nom);
       if (fait === null) return null;
-      return typeof e.echeance === 'object'
-        ? t('journal.differe.jours', { n: e.echeance.jours, s: pluriel(e.echeance.jours), fait })
-        : t(`journal.differe.${e.echeance}`, { fait });
+      if (typeof e.echeance === 'object') {
+        return 'rounds' in e.echeance ? t('journal.differe.rounds', { n: e.echeance.rounds, s: pluriel(e.echeance.rounds), fait })
+          : t('journal.differe.jours', { n: e.echeance.jours, s: pluriel(e.echeance.jours), fait });
+      }
+      return t(`journal.differe.${e.echeance}`, { fait });
     }
     case 'refus': return humanizeRefus(e.raison);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
