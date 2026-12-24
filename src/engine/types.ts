@@ -875,6 +875,10 @@ export interface ActiveEffect {
   sequelles?: string[];
   /** Le combattant sur qui s'est reportée une créature détournée du lanceur (op `detourneDuLanceur`). RM 48 l.259 */
   detourneVers?: string;
+  /** L'allégeance que cet effet impose au porteur (op `allegeance`, `effectId` `allegeance`) : le camp du lanceur, figé à la
+   *  pose (`campOf`), et l'id de celui qui conduit le porteur, absent quand il agit de lui-même (`aiDriven`, `siegeDe`).
+   *  La dernière posée est en tête de `activeEffects`. */
+  allegeance?: { camp: import('./relations').Camp; conducteur?: string };
   /** Forme de REMPLACEMENT le temps de l'effet (op `polymorph`/`transform`) : id de créature, lu par
    *  `liveMorphRef` ; auto-restitué à l'expiration (effet retiré → plus de morphRef). */
   morphRef?: string;

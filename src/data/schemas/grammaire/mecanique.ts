@@ -134,6 +134,7 @@ import {
   mainSchema,
   periodeDuPremierEviteSchema,
   campDeLInvocationSchema,
+  conduiteDuCombattantSchema,
   messageDeTermeDeJet,
   maisonSchema,
   moneySchema,
@@ -2298,6 +2299,9 @@ const DECLARATIONS_D_OPS = {
     { op: { label: 'opération' }, reserve: { label: 'réserve fermée' } }),
   /** `detourneDuLanceur` — passif : le porteur n'a plus le lanceur du Sort pour cible (`adversairesDe`, `noyau/monde/ai.ts`). RM 48 l.257 */
   detourneDuLanceur: nommerChamps(z.strictObject({ op: z.literal('detourneDuLanceur') }), { op: { label: 'opération' } }),
+  /** `allegeance` — le porteur passe au camp du lanceur (`campOf`) tant que l'effet dure ; `conduite` : le lanceur joue son
+   *  tour, ou il agit de lui-même (`aiDriven`, `siegeDe`). LDB 47 l.61 ; LDB 48 l.68 */
+  allegeance: nommerChamps(z.strictObject({ op: z.literal('allegeance'), conduite: conduiteDuCombattantSchema }), { op: { label: 'opération' }, conduite: { label: 'conduite' } }),
   /** `statutAuxTests` — passif : le Statut du porteur compte `echelons` Échelons de plus, au plus haut, aux Tests sociaux des
    *  `competences` (`statutAuTest`, `engine/social.ts`). Salzenmund 65 l.90 */
   statutAuxTests: nommerChamps(z.strictObject({
@@ -2561,6 +2565,8 @@ const DECLARATIONS_D_OPS = {
     addTraits: listeSansCle(z.array(traitInvoqueSchema)).optional(),
     size: sizeCategorySchema.optional(),
     camp: campDeLInvocationSchema.optional(),
+    /** `soi` : l'invoqué agit de lui-même (`Combatant.aiControlled`) ; absent, son camp dit qui le joue. PDTC 27 l.137 */
+    conduite: conduiteDuCombattantSchema.optional(),
     /** Le cercle que la créature ne quitte qu'en repartant : son diamètre en mètres autour de sa place d'arrivée, et les Rounds,
      *  comptés sur elle, qui lui restent une fois sortie. RM 48 l.435 */
     cercle: nommerChamps(z.strictObject({ diametre: formuleSansTirageSchema, sursis: formuleSansTirageSchema }), {
@@ -2575,7 +2581,7 @@ const DECLARATIONS_D_OPS = {
     return ({ poste }, ctx) => {
       if (poste && !entreeDe('lieuxServices', poste.sorte.id, cat())?.marques?.some((m) => m.id === poste.id && m.poste)) ctx.addIssue({ code: 'custom', path: ['poste', 'id'], message: `« ${poste.id} » n’est pas un poste de la sorte ${poste.sorte.id}.` });
     };
-  }), { op: { label: "opération"  }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countPerSL: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, caracteristiques: { label: "Caractéristiques tirées du lanceur" }, mouvement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, camp: { label: "camp" }, cercle: { label: "cercle d’invocation" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" } }),
+  }), { op: { label: "opération"  }, creature: { label: "créature" }, poste: { label: "gens du poste" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countPerSL: { label: "nombre par DR" }, etats: { label: "États à l’arrivée", texte: { regime: "technique" } }, caracteristiques: { label: "Caractéristiques tirées du lanceur" }, mouvement: { label: "Mouvement du lanceur" }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, camp: { label: "camp" }, conduite: { label: "conduite" }, cercle: { label: "cercle d’invocation" }, empoigne: { label: "empoigner sa cible à l’arrivée" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" } }),
   scheduleRespawn: nommerChamps(z.strictObject({
     op: z.literal('scheduleRespawn'),
     creature: ref(ouReserve(idDe('creature'), SELF_REF)),
@@ -4632,6 +4638,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   gainMultiplie: 'Pions d’un État multipliés à chaque gain',
   reserveFermee: 'Réserve qui ne se regagne pas',
   detourneDuLanceur: 'Détourné du lanceur',
+  allegeance: 'Passé au camp du lanceur',
   desertionALaRelache: 'Désertion de l’équipage à la relâche',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
   incomingAttackMod: 'Modif. au toucher de l’attaquant',

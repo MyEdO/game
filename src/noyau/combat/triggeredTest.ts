@@ -56,6 +56,8 @@ import {
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
 import { areGrappling } from '../../engine/grapple';
 import { campOf } from '../../engine/relations';
+import { clearEngagementOf } from '../../engine/engagement';
+import { mirrorPools } from '../../engine/advantagePool';
 import { sommeDesModificateursDR, type ActiveEffect, type Combatant, type Difficulty, type EffectSource, type LigneDeDR } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -607,8 +609,13 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
  *  `echus` : collecteur UNIQUE de tout retrait qui achève un effet — frontière de Round (`tickDurations`,
  *  `resolvePlusExtension`) en combat comme hors combat, purge d'horloge (`purgeClockEffects`), Dissipation
  *  (`dissipateSpell`). Rend le journal de ces fins (`drainPendingLog`), que l'appelant verse après le fait de fin
- *  d'effet. #6043 */
+ *  d'effet. Une allégeance finie lève les liens de `c` avec le camp qu'il retrouve. #6043 ; LDB 13 l.169-171 ; AA 11 l.11-13 */
 export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: readonly ActiveEffect[]): EntreeDuJournal[] {
+  const { battle } = get();
+  if (battle && echus.some((e) => e.allegeance)) {
+    clearEngagementOf(battle.combatants.filter((o) => campOf(o) === campOf(c)), c.id);
+    if (battle.advantagePools) mirrorPools(battle.advantagePools, [c]);
+  }
   const fins = echus.flatMap((e) => (e.flowAtExpiry ? [{ e, flow: e.flowAtExpiry }] : []));
   if (!fins.length) return [];
   for (const { e, flow } of fins) {

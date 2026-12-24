@@ -340,6 +340,6 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     critiqueALocaliser: res && pa.forcee && coup?.compte.relance
       ? choix('localisationDuCritique', localisationRelanceeDe(res) ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, cible.bodyShape) })))
       : null,
-    annulation: refusDAnnulerLAttaque(pa),
+    annulation: refusDAnnulerLAttaque(s, pa),
   };
 }

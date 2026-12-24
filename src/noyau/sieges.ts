@@ -3,7 +3,11 @@
  */
 import type { Jeu, NetState } from './etat';
 import type { Intention } from './partie';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
+import { isOutOfAction } from '../engine/conditions';
+import { effetAgissant } from '../engine/suspension';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { IdDeCompagnie } from './designations';
 import { estMembreHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { compagnieDeTenue, compagnieParId, compagnieTenante, detachesDeLaCompagnie, effectifDeLaCompagnie, placeDuHeros, refusDeLaTenue } from './compagnies';
@@ -344,11 +348,13 @@ type TenueDesCombattants = Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' |
 /** Le siège qui possède ce combattant : une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
  *  (LDB 75 l.11) ; un héros placé (`placeDuHeros`) que tient la compagnie du groupe (`compagnieDeTenue`) au sien
  *  (`siegeDuHeros`), que tient une autre compagnie au siège de celle-ci (`siegeDeLaCompagnie`, MyEdO/game#5221,
- *  MyEdO/game#7015) ; personne, ou ce que personne ne possède (PNJ, équipage), au siège du monde (#5287). */
+ *  MyEdO/game#7015) ; un combattant que personne ne possède et qu'un héros conduit (`ActiveEffect.allegeance`) au siège de
+ *  ce héros ; personne, ou ce que personne ne possède ni ne conduit (PNJ, équipage), au siège du monde (#5287). */
 export function siegeDe(s: TenueDesCombattants, combatantId: string | undefined): number {
   if (!combatantId || conduitParLeSiegeDuMonde(s, combatantId)) return worldSeat(s);
   const proprietaire = possessionEnJeu(s, combatantId)?.ownerId ?? combatantId;
-  const place = placeDuHeros(s, proprietaire);
+  const porteur = inBattleId(s.battle, combatantId);
+  const place = placeDuHeros(s, proprietaire) ?? placeDuHeros(s, (porteur && effetAgissant(porteur, 'allegeance')?.allegeance?.conducteur) ?? proprietaire);
   if (!place) return s.net.ownership[proprietaire] ?? worldSeat(s);
   const compagnie = compagnieDeTenue(s, place);
   return compagnie === s.compagnieDuGroupe ? siegeDuHeros(s.net, place.heros) : siegeDeLaCompagnie(s, compagnie);
@@ -369,13 +375,16 @@ export function seatOwns(s: TenueDesCombattants, seat: number, combatantId: stri
  * LDB 13 l.125 ; Contre-sort : éligibilité `counterspellCandidates`, LDB 46 l.156).
  * Un membre hors du groupe (`estMembreHorsGroupe`) roule en silence, sauf s'il est tenu par la compagnie du groupe
  * (`compagnieDeTenue`, un détaché, MyEdO/game#7015).
+ * Un combattant qu'aucun siège ne tient et qu'un héros en action conduit (`ActiveEffect.allegeance`) surface au siège de ce
+ * héros ; un héros retourné garde ses jets.
  * SOURCE UNIQUE du surfaçage RÉACTIF : Défense (#989) ; atteint par id (`tenuParUnHumain`), les étapes de la cascade,
  * déclarations de Contre-sort comprises (#1028).
  */
-export function jetSurfaced(s: Jeu, c: Combatant): boolean {
+export function jetSurfaced(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): boolean {
   if (c.kind === 'heros') return !c.aiControlled && !(estMembreHorsGroupe(s, c.id) && compagnieDeTenue(s, placeDuHeros(s, c.id)!) !== s.compagnieDuGroupe) && !compagnieTenante(s, c.id);
-  if (c.kind === 'ennemi') return s.net.gmSeat != null && !compagnieTenante(s, c.id);
-  return false;
+  if (c.kind === 'ennemi' && s.net.gmSeat != null) return !compagnieTenante(s, c.id);
+  const conducteur = inBattleId(s.battle, effetAgissant(c, 'allegeance')?.allegeance?.conducteur);
+  return conducteur?.kind === 'heros' && !isOutOfAction(conducteur, catalogueDu(s)) && jetSurfaced(s, conducteur);
 }
 
 /**

@@ -346,6 +346,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'gainMultiplie': return { op: 'gainMultiplie', etat: { id: '' }, facteur: 2 };
     case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };
     case 'detourneDuLanceur': return { op: 'detourneDuLanceur' };
+    case 'allegeance': return { op: 'allegeance', conduite: 'lanceur' };
     case 'jetDeTraitDivise': return { op: 'jetDeTraitDivise', trait: { id: '' }, parTranche: 2 };
     case 'desertionALaRelache': return { op: 'desertionALaRelache', seuil: 1 };
     case 'attrMod': return { op: 'attrMod', attr: 'fortune', mod: 1 };

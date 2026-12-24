@@ -3352,6 +3352,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         break;
       }
+      // LDB 47 l.61 ; LDB 48 l.68
+      case 'allegeance': {
+        if (!ctx.caster) break;
+        const duree = durationFromCtx(ctx);
+        appliquer(o, duree);
+        target.activeEffects = [{
+          label: nomDeSource(ctx), bonus: 0, duration: duree, effectId: 'allegeance',
+          allegeance: { camp: campOf(ctx.caster), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}) },
+        }, ...(target.activeEffects ?? [])];
+        break;
+      }
       // ADE II 04 l.503 ; RM 48 l.153
       case 'premierEvite': {
         const now = ctx.now ?? 0;

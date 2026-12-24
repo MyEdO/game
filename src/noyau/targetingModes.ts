@@ -671,7 +671,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (!opts?.skipMountChoice) {
     const rider = target.mountId ? target : inBattleId(battle, target.riderId);
     const mount = target.riderId ? target : inBattleId(battle, target.mountId);
-    if (rider && mount && rider.kind !== 'heros' && mount.kind !== 'heros' && !isOutOfAction(rider, cat) && !isOutOfAction(mount, cat)) {
+    if (rider && mount && campOf(rider) !== 'groupe' && campOf(mount) !== 'groupe' && !isOutOfAction(rider, cat) && !isOutOfAction(mount, cat)) {
       set({ pendingMountTarget: { riderId: rider.id, mountId: mount.id, intentionId: opts?.intentionId } });
       return;
     }

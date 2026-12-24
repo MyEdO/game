@@ -55,7 +55,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
     expect(distanceDeContact(banc.getState().scene, E, H), 'la cale est sous le pont').toBe(Infinity);
     expect(melee(H, E).aTraversLeSol).toBe(false);
     expect(attackPlan(banc.getState, E, H).kind, 'ni attaque ni charge de la cale vers le pont').toBe('bloque');
-    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, E, 'heros')).toBe(0);
+    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, E, 'groupe')).toBe(0);
     E.aiControlled = true;
     (E.psychState ??= []).push({ type: 'frenesie' });
     sonTourActionPrise(E);
@@ -71,7 +71,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
     expect(attackPlan(banc.getState, H, E).kind).not.toBe('attaque');
     expect(melee(H, E).aTraversLeSol).toBe(false);
     expect(melee(E, H).aTraversLeSol).toBe(false);
-    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, E, 'heros')).toBe(0);
+    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, E, 'groupe')).toBe(0);
   });
 
   it('sous la trappe, la case (4,10) de la cale garde le contact avec le pont voisin (4,11,1)', () => {
@@ -79,7 +79,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
     poser(E, { x: 4, y: 10, z: 0 });
     poser(H, { x: 4, y: 11, z: 1 });
     expect(offert(H, E)).toBe(true);
-    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, E, 'heros')).toBe(1);
+    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, E, 'groupe')).toBe(1);
     E.aiControlled = true;
     (E.psychState ??= []).push({ type: 'frenesie' });
     sonTourActionPrise(E);
@@ -201,7 +201,7 @@ describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personna
     engage(B, H);
     expect(distanceDeContact(banc.getState().scene, B, H), 'la barge des pirates touche le héros').toBe(1);
     expect(distanceDeContact(banc.getState().scene, E, H)).toBe(1);
-    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, H, 'ennemi')).toBe(1);
+    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, H, 'hostile')).toBe(1);
     expect(attaqueDeE(H, E)).toBeUndefined();
   });
 
@@ -210,7 +210,7 @@ describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personna
     { lie: true, ligne: ligneDeRegle('superiorite-numerique', 'deux-contre-un') },
   ])('la mêlée réelle du Pirate lit le lien du second Pirate : Engagé = $lie', ({ lie, ligne }) => {
     const { H, E, D } = abordage('ennemi');
-    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, H, 'ennemi')).toBe(2);
+    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, H, 'hostile')).toBe(2);
     if (lie) engage(D!, H);
     expect(attaqueDeE(H, E)).toEqual(ligne);
   });

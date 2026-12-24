@@ -382,15 +382,14 @@ function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: Sauvega
  *  précédentes. */
 const sequenceCourante = new WeakMap<Get, object>();
 
-/** Le Sauvetage par le Destin tient-il la main pour un combattant que l'IA conduit (`aiDriven`) ? L'IA le tranche
+/** Le Sauvetage par le Destin tient-il la main pour un combattant qu'aucun humain ne tient (`tenuParUnHumain`) ? L'IA le tranche
  *  alors en toute cadence, par le choix de l'Auto-combat, sans le poser à un siège (#5252). */
 function destinDeLIA(s: Jeu): boolean {
   const p = s.pendingFateSave;
-  const porteur = p && pickActiveModalKey(s) === 'destin' ? porteurParId(s, p.heroId) : undefined;
-  return !!porteur && aiDriven(s, porteur);
+  return !!p && pickActiveModalKey(s) === 'destin' && !tenuParUnHumain(s, p.heroId);
 }
 
-/** Le Sauvetage par le Destin se tranche-t-il seul : en Auto-combat, ou pour un combattant que l'IA conduit. */
+/** Le Sauvetage par le Destin se tranche-t-il seul : en Auto-combat, ou pour un combattant qu'aucun humain ne tient. */
 const destinTranche = (s: Jeu): boolean => cadenceAutoCombat() || destinDeLIA(s);
 
 /** Siège au nom duquel l'autorité résout la fenêtre, y compris celle d'un héros distant en Auto, et le Destin d'un
@@ -401,7 +400,8 @@ function siegeDeLaCadence(s: Jeu): number | null {
   const owner = modalOwnerOf(s);
   if (owner == null || owner === '*') return s.net.mySeat;
   const siege = siegeDe(s, owner);
-  if (siege === s.net.mySeat || ia || (cadenceAutoCombat() && porteurParId(s, owner)?.kind === 'heros')) return siege;
+  const porteur = porteurParId(s, owner);
+  if (siege === s.net.mySeat || ia || (cadenceAutoCombat() && porteur && aiDriven(s, porteur))) return siege;
   return null;
 }
 

@@ -237,6 +237,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'alea'
   | 'aleatoire'
   | 'aliments'
+  | 'allegeance'
   | 'allie'
   | 'allies'
   | 'alors'

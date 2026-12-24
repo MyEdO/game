@@ -5,7 +5,11 @@
  */
 import type { Compagnie, Jeu } from './etat';
 import type { Get } from './flowTypes';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
+import { isOutOfAction } from '../engine/conditions';
+import { effetAgissant } from '../engine/suspension';
+import { catalogueDu } from '../engine/catalogueDu';
 import {
   fenetreDuRegistre,
   modalOwnerOf,
@@ -235,13 +239,13 @@ export function defenseSurfaced(s: Jeu, defender: Combatant): boolean {
  * Le combattant `c` est-il piloté À LA MAIN par un humain ? — CADENCE-AGNOSTIQUE (vrai même en Rapide/
  * Auto : décrit QUI possède le contrôle, pas s'il est déféré à un automate). Un HÉROS non-`aiControlled`
  * contrôlé localement → vrai ; un ENNEMI → vrai ssi un siège porte le rôle MJ (`gmSeat` — bac-à-sable ;
- * les jets du monde remontent au siège MJ) ; un PNJ neutre → faux. Prédicat de l'AFFORDANCE LOCALE
+ * les jets du monde remontent au siège MJ) ; un combattant que conduit un héros local (`jetSurfaced`) → vrai ; un PNJ
+ * neutre → faux. Prédicat de l'AFFORDANCE LOCALE
  * (qui a la main ICI) ; le SURFAÇAGE d'une défense, lui, passe par `defenseSurfaced` ci-dessus.
  */
 export function pilotedByHuman(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'heros') return jetSurfaced(s, c) && ownsLocal(s, c.id);
-  if (c.kind === 'ennemi') return s.net.gmSeat != null; // conduit par le MJ (bac-à-sable) sinon IA
-  return false;
+  if (c.kind === 'ennemi' && s.net.gmSeat != null) return true; // conduit par le MJ (bac-à-sable)
+  return jetSurfaced(s, c) && ownsLocal(s, c.id);
 }
 
 /**
@@ -329,23 +333,30 @@ export function detientLAutoriteDuJeu(s: Pick<Jeu, 'net'>): boolean {
   return s.net.mode !== 'invite';
 }
 
-/** Pilotage partagé par l'hôte et ses miroirs. */
-export function aiDriven(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'ennemi') return s.net.gmSeat == null || !!compagnieTenante(s, c.id);
-  return c.kind === 'heros' && (!!c.aiControlled || cadenceDeTable(s) === 'auto' || !!compagnieTenante(s, c.id));
+/** L'IA joue-t-elle le tour de `c` ? Sous une allégeance (`ActiveEffect.allegeance`), comme celui de son conducteur, et
+ *  toujours quand il n'en a pas ou que ce conducteur n'est plus en action ; un PNJ neutre, toujours. Pilotage partagé par
+ *  l'hôte et ses miroirs. */
+export function aiDriven(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): boolean {
+  const { allegeance } = effetAgissant(c, 'allegeance') ?? {};
+  const conducteur = allegeance ? inBattleId(s.battle, allegeance.conducteur) : c;
+  if (!conducteur || (allegeance && isOutOfAction(conducteur, catalogueDu(s))) || !!compagnieTenante(s, conducteur.id)) return true;
+  if (conducteur.kind === 'heros') return !!conducteur.aiControlled || cadenceDeTable(s) === 'auto';
+  return conducteur.kind !== 'ennemi' || s.net.gmSeat == null;
 }
 
 /**
  * Le siège LOCAL pilote-t-il À LA MAIN ce combattant MAINTENANT ? — prédicat UNIQUE des affordances de TOUR
  * (grille de déplacement, réticule, barre d'action, hotbar). Héros manuel → vrai ; héros Auto-combat →
  * faux ; PNJ `aiControlled` → faux ; ennemi sans MJ → faux ; ENNEMI quand le siège LOCAL porte le rôle MJ
- * → vrai (coop : `gmSeat === mySeat`) ; invocation alliée (`kind:'heros'`) → comme un héros. Sous le PILOTE IA
+ * → vrai (coop : `gmSeat === mySeat`) ; invocation alliée (`kind:'heros'`) → comme un héros ; combattant sous l'allégeance
+ * d'un lanceur → comme ce lanceur. Sous le PILOTE IA
  * (`RetourDuSiege.pilote`), le combattant que l'IA conduit (`aiDriven`) → vrai, tout autre → faux (#5042).
  */
 export function controlsCombatant(s: Jeu, c: Combatant): boolean {
   if (piloteIAAgit()) return aiDriven(s, c);
-  if (!pilotedByHuman(s, c) || aiDriven(s, c)) return false;
-  if (c.kind === 'heros') return true; // `pilotedByHuman` encode déjà `ownsLocal` (siège-aware)
+  const conducteur = inBattleId(s.battle, effetAgissant(c, 'allegeance')?.allegeance?.conducteur) ?? c;
+  if (!pilotedByHuman(s, conducteur) || aiDriven(s, c)) return false;
+  if (conducteur.kind === 'heros') return true; // `pilotedByHuman` encode déjà `ownsLocal` (siège-aware)
   // Ennemi/monde conduit par le MJ : seul le siège MJ le pilote — comparé au siège qui DÉCIDE
   // maintenant (le siège local, ou le siège AGISSANT pendant l'application de son intent).
   return s.net.mode === 'local' || s.net.gmSeat === decidingSeat(s);
@@ -369,6 +380,7 @@ export function humanControlled(s: Jeu, c: Combatant): boolean {
  *  - héros → il n'est pas conduit par l'IA (`aiControlled`) et le siège le possède (`seatOwns`) ;
  *  - ennemi → le siège porte le rôle MJ (bac-à-sable) ; sans siège MJ, l'ennemi est à l'IA (qui roule
  *    sans ces verbes) et personne — hôte compris — ne dépense ses ressources ;
+ *  - combattant sans siège qu'un héros conduit (`jetSurfaced`) → le siège de ce héros ;
  *  - PNJ neutre → jamais ;
  *  - étape MONDE (`WORLD_STEP_OWNER`) ou jet sans acteur → `seatOwns` (le siège du monde, `worldSeat`).
  *  - porteur sans fiche (brouillon de création, #6048 ; compagnie d'une étape de monde, MyEdO/game#7138) → un siège le tient
@@ -381,9 +393,8 @@ export function seatInfluences(s: Jeu, seat: number, ownerId: string | undefined
   const c = porteurParId(s, ownerId);
   const solo = s.net.mode === 'local';
   if (!c) return tenuParUnHumain(s, ownerId) && (solo || seatOwns(s, seat, ownerId));
-  if (c.kind === 'heros') return jetSurfaced(s, c) && (solo || seatOwns(s, seat, c.id));
-  if (c.kind === 'ennemi') return s.net.gmSeat != null && (solo || s.net.gmSeat === seat);
-  return false;
+  if (c.kind === 'ennemi' && s.net.gmSeat != null) return solo || s.net.gmSeat === seat;
+  return jetSurfaced(s, c) && (solo || seatOwns(s, seat, c.id));
 }
 
 /**
@@ -417,16 +428,9 @@ export function controlsActive(state: Jeu): boolean {
   const activeId = b.order[b.turn];
   const active = inBattleId(b, activeId);
   if (!active) return true;
-  if (active.kind !== 'heros') {
-    // Actif non-héros : conduit par le siège MJ (bac-à-sable) → affordances si le siège qui DÉCIDE porte
-    // le rôle MJ (le siège local, ou le siège AGISSANT pendant son intent). Sans MJ (`gmSeat` null) →
-    // tour IA : vrai (l'UI est déjà inerte par ses propres verrous — inchangé). NB : le surfaçage FIN
-    // des affordances passe par `controlsCombatant`.
-    if (!pilotedByHuman(state, active)) return true;
-    return state.net.mode === 'local' || state.net.gmSeat === decidingSeat(state);
-  }
-  if (aiDriven(state, active)) return false; // Auto-combat : l'IA pilote ce héros → pas d'affordance joueur
-  return ownsLocal(state, activeId);
+  // Tour d'IA d'un non-héros : l'UI est inerte par ses propres verrous.
+  if (active.kind !== 'heros' && aiDriven(state, active)) return true;
+  return controlsCombatant(state, active);
 }
 
 /** Emplacements de groupe encore à remplir par ce siège : ses emplacements parmi les `tailleDuGroupe` (`slots[rang] ?? 0`,
@@ -865,12 +869,16 @@ function repliUniversel(s: Jeu, seat: number): boolean {
   return main === '*' || seatOwns(s, seat, main);
 }
 
-/** QUI TIENT LA MAIN au repli universel : le concerné de la modale ouverte ('*' = tous), sinon le combattant actif ;
- *  `undefined` : personne (hors combat, aucune modale), donc le siège du monde (`siegeDe`). */
+/** QUI TIENT LA MAIN au repli universel : le concerné de la modale ouverte ('*' = tous), sinon le combattant actif, ou qui
+ *  le conduit sous une allégeance (`ActiveEffect.allegeance`) ; `undefined` : personne (hors combat, aucune modale, retourné
+ *  qui agit de lui-même), donc le siège du monde (`siegeDe`). */
 export function quiTientLaMain(s: Jeu): string | undefined {
   const owner = modalOwnerOf(s);
   if (owner !== null) return owner;
-  return s.battle ? s.battle.order[s.battle.turn] : undefined;
+  const id = s.battle?.order[s.battle.turn];
+  const actif = inBattleId(s.battle, id);
+  const { allegeance } = (actif && effetAgissant(actif, 'allegeance')) ?? {};
+  return allegeance ? allegeance.conducteur : id;
 }
 
 /** La compagnie tenue par l'IA (`compagnieTenante`) du premier sujet de la route de `action` qu'elle tient : aucun siège

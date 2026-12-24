@@ -32,7 +32,7 @@ describe('la galerie des pions', () => {
   it('réserve à chaque figurine la case de son emprise, à son échelle, et garde son cadre à une figurine d’échelle 1', () => {
     const pionA = (id: string, echelle: number): PionDeLaGalerie => ({
       id, libelle: id,
-      apparence: { portee: { portees: [], rapport: [], sex: 'M', facteurs: { sl: 1, st: 1, legs: 1, arms: 1, head: 1 } }, forme: { echelle } },
+      apparence: { camp: 'ennemi', portee: { portees: [], rapport: [], sex: 'M', facteurs: { sl: 1, st: 1, legs: 1, arms: 1, head: 1 } }, forme: { echelle } },
     });
     const page = document.createElement('main');
     page.innerHTML = galerie([{ id: 'especes', titre: 'Espèces', camp: 'ennemi', groupes: [{ titre: 'Tailles', pions: [pionA('grand', 2.5), pionA('commun', 1)] }] }]);

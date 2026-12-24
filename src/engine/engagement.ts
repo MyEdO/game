@@ -121,7 +121,8 @@ export function disengageFrom(a: Combatant, b: Combatant): void {
 /** Retire `id` (combattant qui vient d'être neutralisé) de TOUS les liens d'Engagement, des deux côtés.
  *  À appeler DÈS qu'une cible tombe hors d'action : on ne reste pas Engagé avec une cible morte (LDB 13).
  *  Sans cela, l'Engagement avec le cadavre persisterait jusqu'au franchissement de Round (decayEngagement).
- *  Purge AUSSI le lien « au contact » (sous-ensemble de l'Engagement, LDB 62 l.176). */
+ *  Purge AUSSI le lien « au contact » (sous-ensemble de l'Engagement, LDB 62 l.176). `all` restreint aux combattants
+ *  d'un camp : ses liens avec les autres demeurent (combattant que l'allégeance y range). */
 export function clearEngagementOf(all: Combatant[], id: string): void {
   for (const c of all) {
     if (c.engagedWith?.length) c.engagedWith = c.engagedWith.filter((x) => x !== id);
@@ -130,7 +131,9 @@ export function clearEngagementOf(all: Combatant[], id: string): void {
     if (c.grapplingWith?.length) c.grapplingWith = c.grapplingWith.filter((x) => x !== id);
   }
   const self = all.find((c) => c.id === id);
-  if (self) { self.engagedWith = []; self.contactWith = []; self.grapplingWith = []; }
+  if (!self) return;
+  const leves = new Set(all.map((c) => c.id));
+  for (const lien of ['engagedWith', 'contactWith', 'grapplingWith'] as const) self[lien] = (self[lien] ?? []).filter((x) => !leves.has(x));
 }
 
 /** Deux combattants sont-ils « au contact » (LDB 62 l.176) ? Relation SYMÉTRIQUE (posée par paire) — un
