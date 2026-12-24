@@ -1,7 +1,7 @@
 /** Ce que la fiche d'un porteur ajoute à son jet neuf, sans l'état de la partie. CRB 024 l.50-63 */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { drDeForceOpposee } from './combatFeatures/talents';
-import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, sourcesDAvantage } from './conditions';
+import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, issuesDuTest, sourcesDAvantage } from './conditions';
 import { plafondDeDR } from './magic';
 import { charDRBonusOf, drDesEffetsDansLaCible, offTerrainTestDRLines, skillDRBonusLines } from './ops';
 import { soldeDuTest } from './reverseToken';
@@ -67,7 +67,7 @@ export function drDuPorteur(
 export interface ApportsDuPorteur { readonly cible: Cible; readonly q: ReverseQuery; readonly dr: number; readonly malus: number; readonly reussite: number; readonly echec: boolean }
 
 /** Ce que le porteur `c` ajoute à la cible `cible` de son jet neuf `jet` : ses sources d'Avantage et de Désavantage hors
- *  jetons, États et privations (sa monture ; ses séquelles ; ses Traits et ses Talents, `sourcesDAvantage`), le Test que
+ *  jetons, États et privations (sa monture ; ses séquelles ; ses Traits et ses Talents, `sourcesDAvantage`), les issues que ses passifs donnent (`issuesDuTest`), le Test que
  *  lisent ses jetons (`q`), et les DR que sa composition ne range pas (`drDuPorteur`) ; `malus` : la part négative de ces DR, que la levée ôte
  *  (`drCompte`) ; la cible prend aussi son plafond de DR (`plafondDeDR`).
  *  CRB 024 l.50-63, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 ; CRB 021 l.5, l.652 ; LDB 40 l.57 */
@@ -76,7 +76,7 @@ export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, 
   const { monture = [], whenHolds = () => false, interlude } = partie;
   const lecture = lectureDuJet(c, jet, cible.combat, cat);
   const { sequelles } = lecture;
-  const sources = [...monture, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat)];
+  const sources = [...monture, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat), ...issuesDuTest(c, jet, cat)];
   const q: ReverseQuery = { ...teste, ...interlude, ...(elanEngage ? { elanEngage } : {}) };
   const { toute, reussite } = drDuPorteur(c, jet, cible.combat, partie, cat, lecture);
   const plafond = plafondDeDR(c, teste.skill, cat);

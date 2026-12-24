@@ -349,9 +349,12 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'esquiveInterdite': return { op: 'esquiveInterdite' };
     case 'statutAuxTests': return { op: 'statutAuxTests', competences: [''], echelons: 1 };
     case 'traitSuspendu': return { op: 'traitSuspendu', trait: { id: '' } };
+    case 'issueDuTest': return { op: 'issueDuTest', plancher: 0 };
+    case 'deuxJets': return { op: 'deuxJets' };
     case 'severiteSubie': return { op: 'severiteSubie', amount: 10 };
     case 'psychDevient': return { op: 'psychDevient', de: { id: '' }, vers: { id: '' } };
     case 'gainMultiplie': return { op: 'gainMultiplie', etat: { id: '' }, facteur: 2 };
+    case 'reserveDeChance': return { op: 'reserveDeChance', partage: 'commune' };
     case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };
     case 'restriction': return { op: 'restriction', gating: { action: 'none' } };
     case 'tourImpose': return { op: 'tourImpose', geste: 'errer' };

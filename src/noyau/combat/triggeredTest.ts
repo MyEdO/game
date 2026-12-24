@@ -21,6 +21,7 @@
  * depuis `get()`/`hero`, jamais capturé (zéro closure dans le pending).
  */
 import { garanti } from '../../lib/garanti';
+import type { EffetsRetires } from '../../engine/dispel';
 import { nomDe } from '../../engine/nom';
 import {
   rollTest,
@@ -167,7 +168,7 @@ import {
   sortDeLEffet,
 } from '../triggeredEffects';
 import { emitCombatEvent } from '../combatEvents';
-import { aAgiCeRound, inBattleId, actorIn, coqueParId, rencontreEngagee, porteurParId } from '../monde/combatants';
+import { acteursEnJeu, aAgiCeRound, inBattleId, actorIn, coqueParId, rencontreEngagee, porteurParId } from '../monde/combatants';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { nomDIndividu } from '../monde/sceneNpc';
 import { tenuParUnHumain } from '../sieges';
@@ -188,6 +189,7 @@ import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psychology';
 import { touchActors } from '../combatOrParty';
 import { campSpend, spendableAdvantage } from './advantagePool';
 import { adversairesEngages } from './surnombre';
+import { chanceDisponible, partagerLaChance } from '../reserveCommune';
 import { distanceDeContact } from '../monde/footprint';
 import { vehiculeDeBord } from '../monde/shipPostes';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -196,7 +198,6 @@ import { valeurSansTirage } from '../../engine/formule';
 import { t } from '../../i18n';
 import { libelleDuCout } from '../codex/humanize';
 import { depenserLaChance } from '../rollFlowFactory';
-import { valeurDeLaReserve } from '../../engine/talentEffects';
 import { metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } from '../bourseFlow';
 import { formatMoney } from '../../engine/money';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
@@ -654,20 +655,33 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
  *  (`dissipateSpell`, qui `dissipe`), levée (`leverLEffetDurable`). Son lanceur est celui du Sort, à défaut `c`. Rend le
  *  journal de ces fins (`drainPendingLog`), que l'appelant verse après le fait de fin d'effet. Une allégeance finie lève les
  *  liens de `c` avec le camp qu'il retrouve. #6043 ; LDB 46 l.160 ; LDB 13 l.169-171 ; AA 11 l.11-13 */
-export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: readonly ActiveEffect[], dissipe = false): EntreeDuJournal[] {
+export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: readonly ActiveEffect[], dissipe = false, ensemble: readonly EffetsRetires[] = [{ porteur: c, echus: [...echus] }]): EntreeDuJournal[] {
   const { battle } = get();
   if (battle && echus.some((e) => e.allegeance)) {
     clearEngagementOf(battle.combatants.filter((o) => campOf(o) === campOf(c)), c.id);
     if (battle.advantagePools) mirrorPools(battle.advantagePools, [c]);
   }
   const fins = echus.flatMap((e) => (e.flowAtExpiry && (dissipe || !e.surDissipation) ? [{ e, flow: e.flowAtExpiry }] : []));
-  if (!fins.length) return [];
-  for (const { e, flow } of fins) {
-    const opsCtx: ContexteDOps = { label: e.label, origineDuCoup: e.origineDuCoup, ...(e.source ? { source: e.source } : {}), ...(e.sourceSpellId ? { sourceSpellId: e.sourceSpellId } : {}) };
-    const caster = (e.spell && porteurParId(get(), e.spell.casterId)) ?? c;
-    runCombatFlow({ get, set, target: c, caster, label: e.label, opsCtx }, flow);
-  }
-  return drainPendingLog(get, set).map((e) => e.entree);
+  const partage = partagerLaChance(ensemble, acteursEnJeu(get()), get().catalogue); // LDB 48 l.157
+  if (!fins.length) return partage;
+  for (const { e, flow } of fins) jouerLeFlowDeLEffet(get, set, c, e, flow);
+  return [...partage, ...drainPendingLog(get, set).map((e) => e.entree)];
+}
+
+/** Joue sur `c` le Flow `flow` que son effet `e` porte, au nom de cet effet et de son lanceur. */
+function jouerLeFlowDeLEffet(get: Get, set: SetFn, c: Combatant, e: ActiveEffect, flow: Flow): void {
+  const opsCtx: ContexteDOps = { label: e.label, origineDuCoup: e.origineDuCoup, ...(e.source ? { source: e.source } : {}), ...(e.sourceSpellId ? { sourceSpellId: e.sourceSpellId } : {}) };
+  const caster = (e.spell && porteurParId(get(), e.spell.casterId)) ?? c;
+  runCombatFlow({ get, set, target: c, caster, label: e.label, opsCtx }, flow);
+}
+
+/** Ce que le porteur `id` subit après la relance que `e` lui a donnée (`freeReroll.cout`). EDOC 13 l.481 */
+export function payerLaRelance(get: Get, set: SetFn, id: string, e: ActiveEffect): void {
+  const cout = e.regimeDeRelance?.cout;
+  const c = cout && porteurParId(get(), id);
+  if (!c) return;
+  jouerLeFlowDeLEffet(get, set, c, e, cout);
+  journaliser(get, set, drainPendingLog(get, set).map((x) => x.entree), 'etat', { actorId: id });
 }
 
 /** Dit, à l'appel, si la main a été rendue depuis ce relevé : une étape qui attend, ou une fenêtre de défense, s'est ouverte. */
@@ -1012,7 +1026,7 @@ function refusDuCout(get: Get, decideur: Combatant, cout: CoutChiffre | undefine
   if (!cout) return null;
   if (cout.en === 'fortune') {
     if (chanceInterdite(decideur, undefined, get().catalogue)) return { motif: 'jetFerme', fermeture: 'chanceInterdite' };
-    return valeurDeLaReserve(decideur, 'fortune') < cout.points ? { motif: 'jetFerme', fermeture: 'sansChance' } : null;
+    return chanceDisponible(decideur, acteursEnJeu(get())) < cout.points ? { motif: 'jetFerme', fermeture: 'sansChance' } : null;
   }
   const avantage = spendableAdvantage(get().battle, decideur);
   return avantage < cout.points ? { motif: 'elanInsuffisant', qui: nomDe(decideur), cout: cout.points, avantage } : null;

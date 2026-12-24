@@ -90,6 +90,7 @@ import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { touchActors } from './combatOrParty';
 import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import {
+  jeterLeD100,
   jeterLeDe,
   jeterLeCombine,
   bumpSL,
@@ -713,7 +714,8 @@ export function avecLaSecondeInversee(t: TestResult, avant: JetPose): TestResult
  */
 export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
   if (st.evaluation === 'seuil') return lireDeEtape(d100(rng), st.target, st.evaluation);
-  return drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, d100(rng)), stepOpposedFreeze(st));
+  const jet = jetDeLEtape(st);
+  return drDuJetDeCascade(st, jeterLEtape(jet, st, jeterLeD100(jet, cibleDe(st), rng)), stepOpposedFreeze(st));
 }
 
 /** Jet d'UN participant batch — GÉNÉRIQUE : d100 contre sa cible EFFECTIVE (`target`, difficulté déjà
@@ -724,7 +726,8 @@ export function roulerDeEtape(st: CascadeRollStep, rng: RNG): CascadeRoll {
  *  et son issue vient d'`opposedCascadeRoll`, pas de `roll ≤ cible`. UNE opposition figée vaut pour
  *  TOUTES les rangées de l'étape (LDB 13 l.67) — c'est le producteur qui l'a jetée, une seule fois. */
 export function rollBatchParticipant(p: BatchParticipant, rng: RNG, opposed?: OpposedRowFreeze, cat: Catalogue = catalogueDuProcessus()): CascadeRoll {
-  return drDuJetDeCascade(p, jeterLEtape(jetDeLaRangee(p), p, d100(rng), undefined, cat), opposed);
+  const jet = jetDeLaRangee(p);
+  return drDuJetDeCascade(p, jeterLEtape(jet, p, jeterLeD100(jet, cibleDe(p), rng, cat), undefined, cat), opposed);
 }
 
 /** LE DR d'un jet de cascade `t` (dé naturel, saisi, fixé, forcé ou inversé), étape mono comme rangée de bande `p` :

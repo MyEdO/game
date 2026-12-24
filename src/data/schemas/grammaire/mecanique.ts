@@ -146,6 +146,8 @@ import {
   ouReserve,
   periodeDeDoseSchema,
   plageSchema,
+  attaqueAIssueSchema,
+  palierDuJetSchema,
   porteeDAssautSchema,
   preparationSchema,
   reachSchema,
@@ -799,12 +801,26 @@ const usageDeModificateurSchema = enumNomme(AU_PROCHAIN);
 /** Les usages d'un `testMod` : au prochain Test, ou à celui que son porteur choisit avant de le jeter. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21 */
 export const usageDeTestModSchema = enumNomme({ ...AU_PROCHAIN, auChoix: 'à un jet de sa portée, au choix du porteur' });
 
+/** La portée commune des passifs `issueDuTest` et `deuxJets` : une Compétence, une Caractéristique, un contexte, une
+ *  Condition jugée au Test. */
+const champsDePorteeDuTest = {
+  skills: listeSansCle(z.array(ref('skill')).min(1)).optional(),
+  characteristic: charKeySchema.optional(),
+  contexte: contexteDeTestSchema.optional(),
+  quand: z.lazy((): z.ZodType<ConditionDuTest> => conditionDuTestSchema).optional(),
+};
+const META_DE_PORTEE_DU_TEST = {
+  skills: { label: 'Compétences visées', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, characteristic: { label: 'caractéristique' },
+  contexte: { label: 'contexte du Test', hint: 'Absent : tout Test' }, quand: { label: 'quand', hint: 'Absent : à tout Test de sa portée' },
+} as const;
+
 /** Les bornes d'un `testMod` : les Groupes s'y nomment ou s'y lisent à l'événement, `psych` n'y borne que le contexte `psych`,
  *  un terrain que le DR. LDB 09 l.126 ; CRB 115 l.292 ; DSLF 060 l.49 ; GMB 23 l.23 ; HEPG 16 l.42 */
 const verifierLeModDeTest = z.superRefine<Record<string, unknown>>((o, ctx) => {
   const refuser = (champ: string, message: string) => ctx.addIssue({ code: 'custom', path: [champ], message });
   if (o.groupes && o.groupesAdverses) refuser('groupesAdverses', '`groupes` nomme les Groupes visés, `groupesAdverses` les lit à l’événement : l’un ou l’autre');
   if (o.usage === 'auChoix' && o.unite !== undefined && o.unite !== 'dr') refuser('usage', '`auChoix` se joue en pourcentage ou en DR');
+  if (o.jusqua && o.unite !== 'cran') refuser('jusqua', '`jusqua` borne un `testMod` en crans');
   if (o.duBras && o.unite !== 'dr') refuser('duBras', '`duBras` borne un `testMod` en DR');
   if (o.terrain && o.unite !== 'dr') refuser('terrain', '`terrain` borne un `testMod` en DR');
   if (!uneSeuleEcheance(o as Parameters<typeof uneSeuleEcheance>[0])) ctx.addIssue({ code: 'custom', ...ECHEANCE_UNIQUE });
@@ -1037,10 +1053,6 @@ const DECLARATIONS_D_OPS = {
   critTwice: nommerChamps(z.strictObject({ op: z.literal('critTwice') }), { op: { label: "opération" } }),
   /** CRB 021 l.195 : `saisie`, l’auteur saisit au vol l’arme perdue, dans sa main libre sinon son inventaire. */
   disarm: nommerChamps(z.strictObject({ op: z.literal('disarm'), saisie: z.literal(true).optional() }), { op: { label: "opération" }, saisie: { label: "saisie au vol par l’auteur" } }),
-  /** CRB 048 l.76, l.96 : `competences`, la relance ne vaut que pour un Test de ces Compétences.
-   *  LDB 41 l.64 ; CRB 066 l.101 : `surEchecSeulement`, après un échec seulement. LDB 23 l.118 ; CRB 048 l.90 :
-   *  `trompeuse`, le conseil d'un beau parleur, le pire de deux dés (`opReroll`). */
-  freeReroll: nommerChamps(z.strictObject({ op: z.literal('freeReroll'), competences: refs('skill', { min: 1 }).optional(), surEchecSeulement: z.literal(true).optional(), trompeuse: z.literal(true).optional(), ...champsDuModExecute }), { op: { label: "opération" }, competences: { label: "Compétences relancées", texte: { regime: "technique" } }, surEchecSeulement: { label: 'après un échec seulement' }, trompeuse: { label: 'trompeuse', hint: 'Deux dés, le pire gardé ; rien ne la distingue en jeu' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   handGate: nommerChamps(z.strictObject({ op: z.literal('handGate'), dernierSaignement: z.literal(true).optional() }), { op: { label: "opération" }, dernierSaignement: { label: 'lié au dernier pion Hémorragique' } }),
   ignoreAnimosity: nommerChamps(z.strictObject({ op: z.literal('ignoreAnimosity') }), { op: { label: "opération" } }),
   interruptFocus: nommerChamps(z.strictObject({ op: z.literal('interruptFocus'), sansContrecoup: z.literal(true).optional() }), { op: { label: "opération" }, sansContrecoup: { label: 'sans Incantation Imparfaite' } }),
@@ -2408,6 +2420,25 @@ const DECLARATIONS_D_OPS = {
    *  `engine/critical.ts`). RM 48 l.183, l.381 */
   severiteSubie: nommerChamps(z.strictObject({ op: z.literal('severiteSubie'), amount: z.number().int() }),
     { op: { label: 'opération' }, amount: { label: 'ajout au Tableau des Critiques' } }),
+  /** `issueDuTest` — passif : ce que devient l'issue du Test de sa portée, son dé inchangé (`issuesDuTest`,
+   *  `engine/conditions.ts`) : une réussite au DR `plancher` au moins, ou le palier que prennent sa réussite et son échec.
+   *  LDB 43 l.162, l.204 ; VDM 09 l.362 ; DSLF 019 l.53 */
+  issueDuTest: nommerChamps(z.strictObject({
+    op: z.literal('issueDuTest'),
+    ...champsDePorteeDuTest,
+    attaque: attaqueAIssueSchema.optional(),
+    plancher: z.number().int().optional(),
+    reussite: palierDuJetSchema.optional(),
+    echec: palierDuJetSchema.optional(),
+    usage: z.literal('auChoix').optional(),
+  }).refine((o) => o.plancher !== undefined || o.reussite !== undefined || o.echec !== undefined, { message: 'issueDuTest VIDE : nommer « plancher », « reussite » ou « echec ».' })
+    .refine((o) => o.plancher === undefined || o.echec === undefined, { path: ['echec'], message: 'issueDuTest : sous un `plancher`, le Test ne rate plus.' }), {
+    op: { label: 'opération' }, ...META_DE_PORTEE_DU_TEST, attaque: { label: 'Tests d’attaque seuls' }, plancher: { label: 'réussite d’office, au DR minimal' }, reussite: { label: 'palier d’une réussite' },
+    echec: { label: 'palier d’un échec' }, usage: { label: 'au choix du porteur', hint: 'Absent : à chaque Test de sa portée' },
+  }),
+  /** `deuxJets` — passif : le Test de sa portée se jette deux fois, le moins bon dé gardé (`jeterLeD100`,
+   *  `engine/tests.ts`). VDM 07 l.422 */
+  deuxJets: nommerChamps(z.strictObject({ op: z.literal('deuxJets'), ...champsDePorteeDuTest }), { op: { label: 'opération' }, ...META_DE_PORTEE_DU_TEST }),
   /** `psychDevient` — passif : le Trait psychologique `de` du porteur se joue comme `vers` (`effectivePsychTraits`). RM 48 l.19 */
   psychDevient: nommerChamps(z.strictObject({ op: z.literal('psychDevient'), de: ref('psychology'), vers: ref('psychology') }), {
     op: { label: 'opération' },
@@ -2421,6 +2452,9 @@ const DECLARATIONS_D_OPS = {
   /** `reserveFermee` — passif : le porteur ne gagne aucun point de cette réserve (`varierLaReserve`). RM 48 l.313 */
   reserveFermee: nommerChamps(z.strictObject({ op: z.literal('reserveFermee'), reserve: reserveVarieeSchema }),
     { op: { label: 'opération' }, reserve: { label: 'réserve fermée' } }),
+  /** `reserveDeChance` — passif : les porteurs du même Sort puisent leur Chance dans une réserve commune, partagée entre les
+   *  vivants à sa fin (`noyau/reserveCommune.ts`). LDB 48 l.157 ; CRB 071 l.253 */
+  reserveDeChance: nommerChamps(z.strictObject({ op: z.literal('reserveDeChance'), partage: z.literal('commune') }), { op: { label: 'opération' }, partage: { label: 'réserve commune' } }),
   /** `restriction` — passif : ce que l'effet ôte à son porteur (`conditionGating`, `engine/conditions.ts`). LDB 48 l.35 ;
    *  LDB 51 l.49 ; VDM 04 l.495 ; LRCC 23 l.279 */
   restriction: nommerChamps(z.strictObject({ op: z.literal('restriction'), gating: gatingDeStatutSchema }), { op: { label: 'opération' }, gating: { label: 'ce qui est interdit' } }),
@@ -2634,8 +2668,9 @@ const DECLARATIONS_D_OPS = {
     competenceDeGain: z.literal(true).optional(),
     ...champsDuModExecute,
   }).refine((o) => !(o.jusquALaFinDuTourDuPorteur && o.durationRounds != null)
-    && (!(o.jusquALaFinDuTourDuPorteur || o.durationRounds != null) || (!o.entreDeuxAventures && !o.pourLaProchaineAventure && !!o.sens)), {
-    path: ['durationRounds'], message: 'Un Avantage ou Désavantage temporaire porte une seule échéance.',
+    && (!(o.jusquALaFinDuTourDuPorteur || o.durationRounds != null) || (!o.entreDeuxAventures && !o.pourLaProchaineAventure))
+    && (!o.jusquALaFinDuTourDuPorteur || !!o.sens), {
+    path: ['durationRounds'], message: 'Un jeton temporaire porte une seule échéance ; à la fin du Tour, il porte un Avantage ou un Désavantage.',
   }).refine((o) => o.durationHours === undefined || !(o.durationRounds != null || o.jusquALaFinDuTourDuPorteur || o.entreDeuxAventures || o.pourLaProchaineAventure), {
     path: ['durationHours'], message: 'Un jeton à durée en heures ne porte pas d’autre échéance.',
   }).refine((o) => !(o.sort && o.deLaBenediction), { path: ['deLaBenediction'], message: 'Le jeton vise un sort nommé ou la Bénédiction de l’établissement choisi, pas les deux.' })
@@ -2765,6 +2800,8 @@ const DECLARATIONS_D_OPS = {
     exceptSkills: listeSansCle(z.array(ref('skill'))).optional(),
     attaque: porteeDAssautSchema.optional(),
     unite: enumNomme({ dr: 'en DR', desavantage: 'en Désavantage', avantage: 'en Avantage', /** ADE II 04 l.160 */ cran: 'en crans de Difficulté' }).optional(),
+    /** La Difficulté que ses crans ne passent pas (`cransPassifs`). ISS 15 l.19 */
+    jusqua: difficultySchema.optional(),
     duBras: z.literal(true).optional(),
     weaponHand: mainSchema.optional(),
     contexte: contexteDeTestSchema.optional(),
@@ -2799,7 +2836,7 @@ const DECLARATIONS_D_OPS = {
     durationDays: formulaSchema.optional(),
     ...champsDuModExecute,
     ...CHAMPS_D_ECHEANCE,
-  }, { ...META_D_ECHEANCE, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, contexte: { label: "contexte du Test", hint: "Absent : tout Test" }, psych: { label: "Traits Psychologiques résistés", hint: "Absent : tout Trait Psychologique", texte: { regime: "technique" } }, op: { label: "opération"  }, amount: { label: "quantité", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, terrain: { label: "dans le terrain" }, groupes: { label: "envers les groupes", texte: { regime: "technique" } }, groupesAdverses: { label: "envers les Groupes des adversaires en présence" }, domains: { label: "Domaines du lancement", hint: "Absents : tout Domaine", texte: { regime: "technique" } }, saufContexte: { label: "sauf dans le contexte", hint: "Exclusif du contexte" }, menace: { label: "menace résistée", hint: "Absente : tout Test", texte: { regime: "technique" } }, quand: { label: "quand", hint: "Absent : à tout Test de sa portée" }, usage: { label: "usage", hint: "Absent : à chaque Test de sa portée" }, effet: { label: "effet durable" }, durationDays: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }, verifierLeModDeTest),
+  }, { ...META_D_ECHEANCE, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, contexte: { label: "contexte du Test", hint: "Absent : tout Test" }, psych: { label: "Traits Psychologiques résistés", hint: "Absent : tout Trait Psychologique", texte: { regime: "technique" } }, op: { label: "opération"  }, amount: { label: "quantité", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, characteristic: { label: "caractéristique" }, movementOnly: { label: "Mouvement uniquement" }, sense: { label: "sens"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, skills: { label: "Compétences visées" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, exceptSkills: { label: "Compétences exclues" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, attaque: { label: "Tests d’attaque seuls" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, jusqua: { label: "sans dépasser la Difficulté" }, terrain: { label: "dans le terrain" }, groupes: { label: "envers les groupes", texte: { regime: "technique" } }, groupesAdverses: { label: "envers les Groupes des adversaires en présence" }, domains: { label: "Domaines du lancement", hint: "Absents : tout Domaine", texte: { regime: "technique" } }, saufContexte: { label: "sauf dans le contexte", hint: "Exclusif du contexte" }, menace: { label: "menace résistée", hint: "Absente : tout Test", texte: { regime: "technique" } }, quand: { label: "quand", hint: "Absent : à tout Test de sa portée" }, usage: { label: "usage", hint: "Absent : à chaque Test de sa portée" }, effet: { label: "effet durable" }, durationDays: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, duBras: { label: "Tests du bras" }, weaponHand: { label: "main de l’arme"  } }, verifierLeModDeTest),
   incomingAttackMod: nommerChamps(z.strictObject({
     op: z.literal('incomingAttackMod'),
     mode: porteeDAssautSchema,
@@ -2883,8 +2920,12 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
   sansMunitions: z.literal(true).optional(),
   /** Les objets que donne le tirage arrivent non identifiés. ADE II 04 l.41, l.154 */
   nonIdentifie: z.literal(true).optional(),
-  /** Un tirage tombé sur l'une des `rangees` se rejoue une fois, son modificateur augmenté de `mod`. ADE II 04 l.112 */
-  relance: nommerChamps(z.strictObject({ rangees: z.array(z.string()).min(1), mod: z.number() }), { rangees: { label: 'rangées relancées', texte: { regime: 'technique' } }, mod: { label: 'modificateur ajouté' } }).optional(),
+  /** Un tirage tombé sur l'une des `rangees` se rejoue une fois, son modificateur augmenté de `mod`, ADE II 04 l.112 ; ou
+   *  `auChoix` : qui le subit peut rejouer tout tirage une fois, le second tient, DSLF 022 l.5 */
+  relance: z.union([
+    nommerNoeud(nommerChamps(z.strictObject({ rangees: z.array(z.string()).min(1), mod: z.number() }), { rangees: { label: 'rangées relancées', texte: { regime: 'technique' } }, mod: { label: 'modificateur ajouté' } }), { label: 'sur des rangées' }),
+    nommerNoeud(nommerChamps(z.strictObject({ auChoix: z.literal(true) }), { auChoix: { label: 'au choix' } }), { label: 'au choix' }),
+  ]).optional(),
 }), (lire) => {
   const catalogue = lire.catalogueLu('table');
   return (o, ctx) => {
@@ -2900,10 +2941,10 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
     if (o.memoriser && !issueDeTable(table)) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: 'La mémorisation exige une table avec un enjeu et des rangées identifiées.',
     });
-    if (o.relance && !issueDeTable(table)) ctx.addIssue({
+    if (o.relance && 'rangees' in o.relance && !issueDeTable(table)) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: 'La relance exige une table avec un enjeu et des rangées identifiées.',
     });
-    for (const [i, id] of (o.relance?.rangees ?? []).entries()) if (!table.entries.some((r) => r.id === id)) ctx.addIssue({
+    for (const [i, id] of (o.relance && 'rangees' in o.relance ? o.relance.rangees : []).entries()) if (!table.entries.some((r) => r.id === id)) ctx.addIssue({
       code: 'custom', path: ['relance', 'rangees', i], message: `La table « ${o.table.id} » n’a pas de rangée « ${id} ».`,
     });
   };
@@ -3070,6 +3111,19 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     viseUnAdversaire: { label: "vise un adversaire", hint: "Le porteur choisit l’adversaire en vue qui le subit" },
     minutes: { label: "durée en minutes", hint: "Durée de ce qu’il pose, pendant laquelle il ne se rejoue pas" }, sansEcheance: { label: "à volonté", hint: "Ouvert tant que dure l’effet, et rejoué aussitôt" },
   }), 'declarationsDOpsRecursives', 'gesteOffert'),
+  /** CRB 048 l.76, l.96 : `competences`, la relance ne vaut que pour un Test de ces Compétences ; PDTC 35 l.13 : `attaque`,
+   *  que pour une attaque. LDB 41 l.64 ; CRB 066 l.101 : `surEchecSeulement`, après un échec seulement, une attaque réussie
+   *  qui manque comprise. LDB 23 l.118 ; CRB 048 l.90 : `trompeuse`, le conseil d'un beau parleur, le pire de deux dés
+   *  (`opReroll`). PDTC 35 l.13 ; EDOC 13 l.481 : `cadence`, la relance se rouvre au lieu de s'éteindre ; `cout`, ce que le
+   *  porteur subit après chaque relance (`payerLaRelance`). */
+  freeReroll: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('freeReroll'), competences: refs('skill', { min: 1 }).optional(), attaque: z.literal(true).optional(), surEchecSeulement: z.literal(true).optional(),
+    trompeuse: z.literal(true).optional(), cadence: enumNomme({ round: 'une fois par Round', illimitee: 'à chaque Test' }).optional(), cout: liens.flow().optional(), ...champsDuModExecute,
+  }).superRefine((v, ctx) => { if (v.cout) refuserLesLecturesDuDR(ctx, 'cout', v.cout); }), {
+    op: { label: "opération" }, competences: { label: "Compétences relancées", texte: { regime: "technique" } }, attaque: { label: 'attaques seules' }, surEchecSeulement: { label: 'après un échec seulement' },
+    trompeuse: { label: 'trompeuse', hint: 'Deux dés, le pire gardé ; rien ne la distingue en jeu' }, cadence: { label: 'cadence', hint: 'Absente : une seule relance' }, cout: { label: 'subi après chaque relance' },
+    pourLaProchaineAventure: { label: 'pour la prochaine aventure' },
+  }), 'declarationsDOpsRecursives', 'freeReroll'),
   /** Les effets déclenchés que le porteur porte pour la durée du contexte ; `effet` : l'effet durable qui les porte, que
    *  `leverLEffetDurable` lève, une seule pose à la fois. LRCC 23 l.245 ; DSLF 059 l.29 */
   effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), sansEcheance: z.literal(true).optional(), ...champsDuModExecute }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, sansEcheance: { label: "jusqu’à ce qu’on les lève" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
@@ -4883,9 +4937,12 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   jetDeTraitDivise: 'Dé d’un Trait divisé',
   traitSuspendu: 'Trait suspendu',
   severiteSubie: 'Critiques subis aggravés',
+  issueDuTest: 'Issue du Test imposée',
+  deuxJets: 'Test jeté deux fois, le moins bon gardé',
   psychDevient: 'Un Trait psychologique en devient un autre',
   gainMultiplie: 'Pions d’un État multipliés à chaque gain',
   reserveFermee: 'Réserve qui ne se regagne pas',
+  reserveDeChance: 'Réserve de Chance commune',
   restriction: 'Actes interdits',
   detourneDuLanceur: 'Détourné du lanceur',
   allegeance: 'Passé au camp du lanceur',

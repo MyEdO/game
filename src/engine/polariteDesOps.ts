@@ -35,6 +35,9 @@ function montantSigne(op: { amount: Formula; perSL?: { amount: number } }, cat: 
   return formulaExpectation(op.amount, cible, cat, cible) + (op.perSL?.amount ?? 0);
 }
 
+/** L'issue que donne `o` sert-elle son porteur : une réussite plus haute, l'échec empirât-il avec elle. DSLF 019 l.53 */
+const issueFavorable = (o: Extract<GameOp, { op: 'issueDuTest' }>): boolean => o.plancher !== undefined || o.reussite !== undefined;
+
 /** Une op est-elle de DÉGÂTS directs ? */
 export function opIsDamage(op: GameOp): boolean {
   return op.op === 'wounds' || op.op === 'reduceToZero' || op.op === 'banish';
@@ -50,13 +53,14 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'gesteOffert': case 'fermerLeGesteOffert': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
     case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
     case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage': case 'gainFocus':
-    case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
+    case 'freeReroll': case 'reserveDeChance': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
     case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'deathWard': case 'retirerLIvresse': case 'consacrerLeCorps': case 'conditionWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
     case 'echecDuSortHostile': case 'briseALaPlaceDeLArmure': case 'immunitePsy': case 'peurInspiree': case 'piecesMaintenues': case 'premierEvite': case 'sentinelle': case 'inapercu': case 'percer':
     case 'grantCareerSkill': case 'grantCareerTalent': case 'multiplieLesSorts': case 'imparfaiteMineureIgnoree': case 'blessuresContreDR': case 'statutAuxTests': case 'ouvrirDesTalents': case 'remiseEnPx': case 'premierCoupAmorti':
       return true;
+    case 'issueDuTest': return issueFavorable(op);
     case 'tantQue': return op.passive.length > 0 && op.passive.every((o) => opIsBeneficial(o, cat));
     case 'poserDesQualites': return op.auChoix === 'atout' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'atout');
     case 'castingNumberMod': return (op.modificateur.delta ?? 0) < 0 || (op.modificateur.divide ?? 1) > 1;
@@ -89,11 +93,12 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'frappeEnDernier':
     case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
     case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
-    case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'restriction': case 'tourImpose': case 'detourneDuLanceur': case 'allegeance': case 'revele':
+    case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'restriction': case 'tourImpose': case 'detourneDuLanceur': case 'allegeance': case 'revele': case 'deuxJets':
       return true;
     case 'tantQue': return op.passive.some((o) => opIsHostileControl(o, cat));
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
     case 'severiteSubie': return op.amount > 0;
+    case 'issueDuTest': return !issueFavorable(op);
     case 'vent': return op.force !== undefined;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;

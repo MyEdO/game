@@ -1,3 +1,4 @@
+import { chanceDisponible } from './reserveCommune';
 import type { Combatant } from '../engine/types';
 import type { BattleState, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -49,7 +50,7 @@ export function canActFirst(c: Combatant, battle: BattleState, cat: Catalogue = 
   if (isOutOfAction(c)) return false;
   if (battle.order[0] === c.id) return false;
   const chance = !!depenseOfferteDe('chance', 'promouvoir', cat) && !chanceInterdite(c, undefined, cat);
-  return (chance && (c.fortune ?? 0) > 0) || canStrikeFirst(c.weapons);
+  return (chance && chanceDisponible(c, battle.combatants) > 0) || canStrikeFirst(c.weapons);
 }
 
 /** Les héros que le choix `debutDuRound.promouvoir` accepte pendant la pause de début de Round : ceux que le siège qui décide

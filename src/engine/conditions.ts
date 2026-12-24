@@ -18,6 +18,7 @@ import {
   Combatant,
   ActiveEffect,
   type LigneDeDR,
+  type IssueImposee,
   type LigneDeSource,
   type CharKey,
   ConditionInstance,
@@ -1347,6 +1348,14 @@ function lignesDAura(c: Combatant, unite: 'dr' | undefined, ctx: EtatTestCtx, ca
     .map(({ pool: _pool, ...ligne }) => ligne);
 }
 
+/** La Difficulté `atteinte` après `crans` crans (`easeDifficulty`), que `jusqua` arrête sans la ramener en arrière. ISS 15 l.19 */
+function apresLesCrans(atteinte: Difficulty, crans: number, jusqua: Difficulty | undefined): Difficulty {
+  const suivante = easeDifficulty(atteinte, crans);
+  if (!jusqua) return suivante;
+  const [de, vers, borne] = [atteinte, suivante, jusqua].map((d) => DIFFICULTY_LADDER.indexOf(d));
+  return DIFFICULTY_LADDER[crans > 0 ? Math.max(vers, Math.min(de, borne)) : Math.min(vers, Math.max(de, borne))];
+}
+
 /** Les crans de Difficulté que les passifs de `c` (`testMod { unite: 'cran' }`, négatif = plus dur) ajoutent au Test `ctx`
  *  de Difficulté `difficulty`, un par passif, au nom de ce qui l'octroie : ce que l'échelon atteint (`easeDifficulty`) pèse
  *  de plus que le précédent dans la colonne du cœur. ADE II 04 l.160 ; LDB 12 l.92-94 ; CRB 024 l.67-75 */
@@ -1355,7 +1364,7 @@ export function cransPassifs(c: Combatant, ctx: EtatTestCtx, difficulty: Difficu
   let atteinte = difficulty;
   return passiveMods(c, cat).flatMap((m) => {
     if (m.op.op !== 'testMod' || m.op.unite !== 'cran' || !etatScopeApplies(c, m.op, ctx, cat)) return [];
-    const suivante = easeDifficulty(atteinte, m.op.amount);
+    const suivante = apresLesCrans(atteinte, m.op.amount, m.op.jusqua);
     const ecart = modificateurDeDifficulte(suivante, coeur) - modificateurDeDifficulte(atteinte, coeur);
     atteinte = suivante;
     if (!ecart) return [];
@@ -1456,7 +1465,14 @@ function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
  *  CRB 042 l.61), Caractéristique (CRB 042 l.47), Test d'attaque (CRB 036 l.169), Condition jugée sur le testeur `c` et l'autre
  *  partie (`contexteDuTesteur`, ADE3 34 l.55). */
 function etatScopeApplies(c: Combatant, op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestCtx, cat: Catalogue): boolean {
-  if (op.usage === 'auChoix' && ctx.joue !== op) return false;
+  return !(op.usage === 'auChoix' && ctx.joue !== op) && porteeAtteinte(c, op, ctx, cat);
+}
+
+/** La portée d'un passif, usage à part : celle d'un `testMod`, dont `issueDuTest` prend une part. */
+type PorteeDUnPassif = PorteeDuModificateur & Pick<Extract<GameOp, { op: 'testMod' }>, 'movementOnly' | 'sense' | 'skills' | 'exceptSkills' | 'characteristic' | 'attaque' | 'diseases' | 'quand'>;
+
+/** La portée `op` d'un passif de `c` atteint-elle le Test `ctx`. */
+function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat: Catalogue): boolean {
   if (!porteeDuTestMod(op, ctx, cat)) return false;
   if (op.movementOnly && !impliqueDeplacement(ctx, cat)) return false;
   if (op.sense && !(entreeDe('skills', ctx.skill, cat)?.senses?.includes(op.sense) && (ctx.sense == null || ctx.sense === op.sense))) return false;
@@ -1469,7 +1485,7 @@ function etatScopeApplies(c: Combatant, op: Extract<GameOp, { op: 'testMod' }>, 
 }
 
 /** Ce que la portée d'un `testMod` de `c` lit de son jet `jet` ; `null` : un jet qui n'est pas un Test. */
-function contexteDuJetDe(c: Combatant, jet: JetDeTest, cat: Catalogue): EtatTestCtx | null {
+function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue): EtatTestCtx | null {
   const { teste, contexte, psych, domaine, menace, attaque } = jet;
   return 'puissance' in teste ? null : {
     skill: teste.skill?.id, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace,
@@ -1483,9 +1499,38 @@ export function prochainsConsommes(c: Combatant, jet: JetDeTest, cat: Catalogue)
   return ctx ? effetsAgissants(c).filter((e) => e.passive?.some((o) => o.op === 'testMod' && o.usage === 'prochain' && etatScopeApplies(c, o, ctx, cat))) : [];
 }
 
-/** Le meilleur `testMod` d'usage `auChoix` que `c` peut jouer au jet `jet` : son effet, et la source qui l'y porte, de ce
- *  que le jet gagne avec lui, les Sorts sous leur pool ; `null` sans gain. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21 ;
- *  LDB 46 l.119 */
+/** Les ops `issueDuTest` de portée `ctx`, d'une Empoignade déclarée si `empoigne`, sinon de tout autre Test. */
+const donneLIssue = (c: Combatant, op: GameOp, ctx: EtatTestCtx, empoigne: boolean, cat: Catalogue): op is Extract<GameOp, { op: 'issueDuTest' }> => {
+  if (op.op !== 'issueDuTest') return false;
+  const { attaque, ...portee } = op;
+  return attaque === 'empoignade' ? empoigne && porteeAtteinte(c, portee, ctx, cat) : !empoigne && porteeAtteinte(c, { ...portee, attaque }, ctx, cat);
+};
+
+/** L'issue que donne l'op `o`. */
+const issueDe = ({ plancher, reussite, echec }: Extract<GameOp, { op: 'issueDuTest' }>): IssueImposee => ({ plancher, reussite, echec });
+
+/** Les issues que les passifs de `c` donnent à son jet `jet` (`issueDuTest`), hors celles qu'il choisit de jouer
+ *  (`modificateurAuChoix`), chacune une source que son dé lit ; `empoigne` : celles de son attaque d'Empoignade.
+ *  LDB 43 l.162, l.204 ; VDM 09 l.362 */
+export function issuesDuTest(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, empoigne = false): LigneDeSource[] {
+  const ctx = contexteDuJetDe(c, jet, cat);
+  if (!ctx) return [];
+  return passifsAvecLesTraits(c, cat).flatMap(({ op, src }) => {
+    if (!donneLIssue(c, op, ctx, empoigne, cat) || op.usage) return [];
+    const label = srcLabel(src, t('ecran.jet.issue'), cat);
+    return [{ label, famille: 'jet' as const, ref: src, sens: 'issue' as const, cause: `${src ? `${src.category}/${src.id}` : label}/issue/${JSON.stringify(issueDe(op))}`, issue: issueDe(op) }];
+  });
+}
+
+/** Le Test `jet` de `c` se jette-t-il deux fois, le moins bon dé gardé (op `deuxJets`). VDM 07 l.422 */
+export function jetteDeuxFois(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue): boolean {
+  const ctx = contexteDuJetDe(c, jet, cat);
+  return !!ctx && passifsAvecLesTraits(c, cat).some(({ op }) => op.op === 'deuxJets' && porteeAtteinte(c, op, ctx, cat));
+}
+
+/** Le meilleur passif d'usage `auChoix` que `c` peut jouer au jet `jet` : son effet, et la source qui l'y porte, de ce
+ *  que le jet gagne avec un `testMod`, les Sorts sous leur pool, ou, faute d'un tel gain, de l'issue que donne un
+ *  `issueDuTest` ; `null` sans l'un ni l'autre. PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21, l.53 ; LDB 46 l.119 */
 export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue): { effet: ActiveEffect; source: LigneDeSource } | null {
   const ctx = contexteDuJetDe(c, jet, cat);
   if (!ctx) return null;
@@ -1494,14 +1539,17 @@ export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue
     return { valeur: combatTestPenalty(c, q, cat), dr: sommeDesModificateursDR([...drDesEffets(c, q, cat), ...drPassifs(c, q, cat)]) };
   };
   const sans = montants();
-  const offres = effetsAgissants(c).flatMap((effet) => (effet.passive ?? []).flatMap((op) => {
+  type Offre = { effet: ActiveEffect; gain: number; source: LigneDeSource };
+  const offres = effetsAgissants(c).flatMap((effet) => (effet.passive ?? []).flatMap((op): Offre[] => {
+    const ref = effectRef(effet);
+    const nom = { label: effet.label, famille: 'jet' as const, ref, cause: `${ref ? `${ref.category}/${ref.id}` : effet.label}/auChoix` };
+    if (donneLIssue(c, op, ctx, false, cat) && op.usage) return [{ effet, gain: 1, source: { ...nom, sens: 'issue' as const, issue: issueDe(op) } }];
     if (op.op !== 'testMod' || op.usage !== 'auChoix') return [];
     const avec = montants(op);
     const leve = { valeur: sans.valeur - avec.valeur, dr: sans.dr - avec.dr };
-    const ref = effectRef(effet);
-    return [{ effet, gain: -leve.valeur - 10 * leve.dr, source: { label: effet.label, famille: 'jet' as const, ref, sens: 'modificateur' as const, cause: `${ref ? `${ref.category}/${ref.id}` : effet.label}/auChoix`, leve } }];
+    return [{ effet, gain: -leve.valeur - 10 * leve.dr, source: { ...nom, sens: 'modificateur' as const, leve } }];
   }));
-  const meilleur = offres.reduce<(typeof offres)[number] | null>((m, o) => (o.gain > (m?.gain ?? 0) ? o : m), null);
+  const meilleur = offres.reduce<Offre | null>((m, o) => (o.gain > (m?.gain ?? 0) ? o : m), null);
   return meilleur && { effet: meilleur.effet, source: meilleur.source };
 }
 
@@ -1975,6 +2023,8 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   // (les premières sont purgées par l'horloge `purgeClockEffects`).
   if (c.activeEffects?.length) {
     for (const e of c.activeEffects) if (!e.awaitingExtension && ecoule.effet(e)) e.duration = tickRound(e.duration);
+    // PDTC 35 l.13
+    for (const e of c.activeEffects) if (e.regimeDeRelance?.jouee) e.regimeDeRelance = { ...e.regimeDeRelance, jouee: undefined };
     // AA 08 l.236
     for (const e of c.activeEffects) if (e.tantQue && e.duration.scale === 'rounds' && e.duration.left <= 0 && causeDure(c, e.tantQue)) e.duration = { scale: 'rounds', left: 1 };
     // LDB 47 l.311 ; LRCC 23 l.107

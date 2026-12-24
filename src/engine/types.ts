@@ -674,14 +674,19 @@ export interface LigneDeDR extends Omit<ModLine, 'value'> {
   dr: number;
 }
 
+/** Ce que l'op `issueDuTest` fait de l'issue d'un dé. */
+export type IssueImposee = Pick<Extract<import('./ops').GameOp, { op: 'issueDuTest' }>, 'plancher' | 'reussite' | 'echec'>;
+
 /** UNE source d'Avantage ou de Désavantage d'un Test, sans montant : le pendant de `ModLine` que la porte des jets
  *  compte (`avantageDuTest`). `cause` dit qui la pose, la règle et sa rangée (`regles/<règle>/<rangée>`) ou l'entrée
  *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 ; `unites` CRB 021 l.680 ; `sansMalus`,
  *  et `modificateur`, un bonus joué au choix de son porteur (`modificateurAuChoix`), avec ce qui se retire de la cible qui la reçoit
- *  (`leve`, négatif ou nul : un malus levé, un bonus ajouté), CRB 021 l.652 ; PDTC 27 l.363 */
+ *  (`leve`, négatif ou nul : un malus levé, un bonus ajouté), CRB 021 l.652 ; PDTC 27 l.363 ; `issue`, ce que devient
+ *  l'issue du dé (`evaluateTest`), LDB 43 l.162 */
 export interface LigneDeSource extends Omit<ModLine, 'value'> {
-  sens: SensDuJeton | 'unites' | 'sansMalus' | 'modificateur';
+  sens: SensDuJeton | 'unites' | 'sansMalus' | 'modificateur' | 'issue';
   cause: string;
+  issue?: IssueImposee;
   leve?: { valeur: number; dr: number };
 }
 
@@ -926,6 +931,9 @@ export interface ActiveEffect {
   relanceSurEchecSeulement?: true;
   /** La relance gratuite (`freeReroll`) garde le pire de deux dés, sans que rien ne le montre. LDB 23 l.118 ; CRB 048 l.90 */
   relanceTrompeuse?: true;
+  /** Ce qui borne la relance gratuite (`freeReroll`) aux attaques, la rouvre au lieu de l'éteindre et la fait payer ;
+   *  `jouee` : elle l'est à ce Round, jusqu'à sa frontière (`tickDurations`). PDTC 35 l.13 ; EDOC 13 l.481 */
+  regimeDeRelance?: Pick<Extract<import('./ops').GameOp, { op: 'freeReroll' }>, 'attaque' | 'cadence' | 'cout'> & { jouee?: true };
   /** Les dés que le porteur lance deux fois pour garder l'un tant que l'effet dure (op `critTwice`), lus par
    *  `lanceDeuxFois`. LDB 41 l.170 */
   deuxJets?: GenreDeDeuxJets[];

@@ -538,6 +538,7 @@ import {
   hydrateTR,
   cibleBrute,
   cibleDe,
+  avecLaSourceDuPorteur,
   cibleMesuree,
   estJete,
   verdictNaturel,
@@ -688,6 +689,7 @@ import {
   finDEffet, removeActiveEffects,
   drDesEffets,
   inattaquable,
+  issuesDuTest,
 } from '../engine/conditions';
 import {
   armeDesTentacules,
@@ -5084,7 +5086,7 @@ function appliquerLaTouche(
         log.push(...evLines(local, 'etat', porteur.id));
         if (r) retraits.push(r);
       }
-      for (const { porteur, echus } of retraits) log.push(...evLines(jouerLesFinsDEffet(get, set, porteur, echus), 'sort', porteur.id));
+      for (const { porteur, echus } of retraits) log.push(...evLines(jouerLesFinsDEffet(get, set, porteur, echus, false, retraits), 'sort', porteur.id));
     }
     const objet = lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer') ? lancee : undefined;
     if (res.hit) { if (objet) lacherAuSol(get, set, objet, target.pos); } else if (!incident) {
@@ -7984,6 +7986,14 @@ export function castRefused(get: Get, set: SetFn, actor: Combatant, raison: Rais
   if (controlsCombatant(get(), actor)) refuserGeste(get, set, raison);
 }
 
+/** Le coup déclaré `pa` de `attacker` sur `target`, à l'arme `weapon` ; les issues données à la seule Empoignade
+ *  (`issuesDuTest`) n'y valent que déclarée. LDB 14 l.159, l.183 ; LDB 18 l.30 ; AA 07 l.59 ; CRB 021 l.262 ; VDM 09 l.362 */
+export function resoudreLAttaqueEnAttente(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon, pa: PendingAttack): ReturnType<typeof resolveAttack> {
+  const s = get();
+  const resoudre = () => resolveAttack(get, attacker, target, weapon, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(s) : undefined, undefined, attaqueGratuite(s, attacker, pa), pa.emplacement);
+  return pa.grapple ? avecLaSourceDuPorteur(attacker.id, (jet) => (jet.attaque ? issuesDuTest(attacker, jet, s.catalogue, true)[0] ?? null : null), resoudre) : resoudre();
+}
+
 /** Jet d'attaque (verbe `lancer` du flux `attaque`, `FLOWS.attaque.onRoll`). */
 export function lancerLAttaque(get: Get, set: SetFn): void {
   const { battle, pendingAttack: pa } = get();
@@ -7996,7 +8006,7 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
   const weapon = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue);
   surprendreParLInvisible(get, attacker, target);
   applyIncomingMeleeAdvantage(get, attacker, target, weapon); // +1 Avantage si cible Sonnée (LDB 16 l.125), avant le jet
-  const r = resolveAttack(get, attacker, target, weapon, pa.location ?? undefined, pa.fromCharge, pa.dansLeTas, pa.tirImmobile, pa.withhold, pa.siege, pa.feinte ? feinteDuCoupEnAttente(get()) : undefined, undefined, attaqueGratuite(get(), attacker, pa), pa.emplacement); // LDB 14 l.183 ; LDB 18 l.30 ; AA 07 l.59 ; CRB 021 l.262
+  const r = resoudreLAttaqueEnAttente(get, attacker, target, weapon, pa);
   if (!r) {
     if (controlsCombatant(get(), attacker)) refuserGeste(get, set, refusDuJetNul(get, attacker, target, weapon, pa.tirImmobile));
     sortirDeLHote(get, set, { pendingAttack: null }, () => {});
@@ -13023,7 +13033,7 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
     const portes: Applique = [];
     const retraits = dissipateSpell(tous, sort.spellId, sort.spellCasterId, portes);
     lignes.push(...portes, { sorte: 'etendu', test: 'dissipation', objet: libelle, cumul: total, cible: sort.ni });
-    for (const { porteur, echus } of retraits) lignes.push(...jouerLesFinsDEffet(get, set, porteur, echus, true));
+    for (const { porteur, echus } of retraits) lignes.push(...jouerLesFinsDEffet(get, set, porteur, echus, true, retraits));
     const { battle } = get();
     if (battle) {
       const dissipees = (battle.zones ?? []).filter((z) => isFromSpell(z, sort.spellId, sort.spellCasterId));

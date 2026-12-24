@@ -2791,6 +2791,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.competences ? { competencesDeRelance: [...o.competences] } : {}),
           ...(o.surEchecSeulement ? { relanceSurEchecSeulement: true } : {}),
           ...(o.trompeuse ? { relanceTrompeuse: true } : {}),
+          ...(o.attaque || o.cadence || o.cout ? { regimeDeRelance: { attaque: o.attaque, cadence: o.cadence, cout: o.cout } } : {}),
         });
         const { trompeuse: _, ...montree } = o;
         appliquer(montree, duree);
@@ -3435,9 +3436,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'sansDefense':
       case 'conditionWard':
       case 'severiteSubie':
+      case 'issueDuTest':
+      case 'deuxJets':
       case 'psychDevient':
       case 'gainMultiplie':
       case 'reserveFermee':
+      case 'reserveDeChance':
       case 'restriction':
       case 'tourImpose':
       case 'detourneDuLanceur':
