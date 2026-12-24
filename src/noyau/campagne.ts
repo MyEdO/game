@@ -32,6 +32,7 @@ import { rangeeDeRumeur } from '../engine/landCargo';
 import { nomDuLieu, placeById } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { intrigueEnVue } from './intrigueFlow';
 
 /** Le document d'auteur remis (Effet `document`) : `text` = Markdown, un paragraphe par bloc séparé d'une ligne vide ;
  *  `documentId` = l'entrée de `narratif.documents` remise, dont le texte est la prose du paquet. */
@@ -244,8 +245,8 @@ export function documentEnVue(s: Jeu): DocumentEnVue | null {
   return { genre: 'auteur', titre: doc.title, texte: doc.text };
 }
 
-/** Le texte d'une rumeur au carnet : la prose de sa rangée, à défaut son libellé. */
-const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => ('desc' in r ? r.desc : r.label);
+/** Le texte d'une rumeur au carnet : le libellé de sa rangée, à défaut sa prose. */
+const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => ('label' in r ? r.label : garanti(r.desc, r.id, 'texte de la rumeur matérialisé'));
 
 /**
  * Carnet d'enquête (#4411) : ses affaires (`affairesDuCarnet`), les rumeurs commerciales que la compagnie du groupe a
@@ -253,7 +254,8 @@ const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => (
  * les objectifs que porte le groupe. Un objectif de la partie hors étape d'Ambition (contrat pris au tableau, que son
  * poseur distingue, ou objectif de scène), à la pile (`en-cours`) ou à l'archive (`rempli`, `echoue` sous `issue`), désigné
  * par son titre, son récit (`texte`), son poseur désigné, son échéance au jour et, en cours, les jours qui restent avant
- * elle (`restant`), son montant au solde, et le lieu que sa condition de solde vise (`position`). Une Ambition de la partie ou d'un membre de la compagnie du groupe (`ambitionsDuPorteur`), son porteur
+ * elle (`restant`), son montant au solde, le lieu que sa condition de solde vise (`position`), et son intrigue en cours
+ * (`intrigueEnVue`). Une Ambition de la partie ou d'un membre de la compagnie du groupe (`ambitionsDuPorteur`), son porteur
  * désigné (`designeLePorteur`), accomplie ou non, ce qu'elle rapporte (`recompensesDeLAmbition`), chaque étape franchie
  * hors de la pile, toutes posées d'un coup (`poserLesEtapes`). Les emplacements d'Ambition (`choix`,
  * `emplacementsDAmbition`) qui en tiennent ou en offrent, chacun à sa place, `seule` pour son porteur ou non : l'Ambition tenue, la raison qui la garde (`refus`), et chaque
@@ -272,6 +274,7 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
     ...(o.deadline === undefined || etat !== 'en-cours' ? {} : { restant: dayIndex(o.deadline) - dayIndex(s.gameTime) }),
     ...(o.quand?.kind === 'position' ? { lieu: { id: o.quand.lieu.lieu.id, nom: nomDuLieu(s.worldMap, o.quand.lieu.lieu.id) } satisfies Designe } : {}),
     ...(o.montantAuSolde === undefined ? {} : { montantAuSolde: o.montantAuSolde }),
+    ...(o.intrigue && etat === 'en-cours' ? { intrigue: intrigueEnVue(s, o) } : {}),
     etat,
   });
   const objectifs = [

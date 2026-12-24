@@ -6,7 +6,7 @@ import type { Gabarit } from './gabarits';
 import { bandeauDesHeros } from './bandeau';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
 import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
-import { esc, plaque, retour, rond } from './kit';
+import { apercuDe, esc, plaque, retour, rond } from './kit';
 import { filet, ligneDeListe, puce } from './listes';
 import { glose, ligne, rubrique, titre } from './textes';
 
@@ -92,7 +92,7 @@ export function echoppe(z: Zones, d: DessinsDeLHote, { choisi = '', avis = '', d
   const panierDeVente = rubrique({ texte: 'Lot à vendre' })
     + (lot.map((b) => article(b, d, 'retrait')).join('') || glose({ texte: 'Choisissez un objet chez son porteur avec +.' }))
     + conclure(vendre);
-  const detail = (bourse?.type === 'puce' ? ligne({ libelle: esc(bourse.libelle), valeur: esc(bourse.valeur ?? ''), format: 'nombre' }) : '')
+  const detail = (bourse?.type === 'puce' ? ligne({ libelle: esc(bourse.libelle), valeur: `<span${apercuDe(bourse.apercu)}>${esc(bourse.valeur ?? '')}</span>`, format: 'nombre' }) : '')
     + dessinerLesElements(repartition, d)
     + (vente ? panierDeVente + (achats.length ? filet({ losange: true }) + panierDAchat : '')
       : panierDAchat + (lot.length ? filet({ losange: true }) + panierDeVente : ''))

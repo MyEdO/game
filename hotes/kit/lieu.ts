@@ -11,7 +11,7 @@ import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from 
 import { rang } from './figures';
 import type { Gabarit } from './gabarits';
 import { rangDePas, sceau } from './marques';
-import { cadre, coins, esc, gesteEnRond, medaillon, retour, rond, type GesteEnRond } from './kit';
+import { apercuDe, cadre, coins, esc, gesteEnRond, medaillon, retour, rond, type GesteEnRond } from './kit';
 import { auxSeparateurs, separateur } from './listes';
 import { nom, sousTitre, titre } from './textes';
 import type { DomaineEnVue } from '../../src/hote/domaines';
@@ -33,7 +33,7 @@ export interface ChoixDuLieu { membre?: string; service?: string; colonie?: Doma
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 
 /** Ce que le kit écrit lui-même à l'interlude. */
-const MOTS = { attend: 'À envoyer en ville', activites: 'Activités', px: 'PX', modifier: 'Modifier' };
+const MOTS = { attend: 'À envoyer en ville', activites: 'Activités', px: 'PX', modifier: 'Modifier', perdues: 'Il reste des Activités, perdues à la clôture', clore: 'Cliquez encore pour clore' };
 
 /** L'élément `id` de type `type` parmi `es`. */
 const parmi = <T extends Element['type']>(es: readonly Element[], type: T, id: string) =>
@@ -160,7 +160,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, {
     { fond: 'parchemin', attrs: `id="carte" data-piece="${plan.role}" ${place(CADRES[plan.role])} data-extension="xy"` });
 
   // Le lieu ouvert : son nom, qui s'y rend, son hôte, l'Activité prise en entier, les autres, ses gestes, l'envoi au pied.
-  const puce = (id: string) => esc((actif && parmi(actif.elements, 'puce', id)?.valeur) ?? '');
+  const puce = (id: string) => { const p = actif && parmi(actif.elements, 'puce', id); return p?.valeur ? `<span${apercuDe(p.apercu)}>${esc(p.valeur)}</span>` : ''; };
   const visiteur = actif && puce('px') ? sousTitre({ texte: [esc(actif.nom), `${puce('px')} ${MOTS.px}`, puce('bourse')].join(separateur()) }) : '';
   const panneau = (e: Enseigne): string => {
     const { hote, sous } = e.lieu;
@@ -195,8 +195,10 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, {
   });
 
   const fenetre = z[LIEU.titre.zone]?.[0]?.texte ?? '';
+  const oisifs = membres.filter(aEnvoyer).map((m) => esc(m.nom));
+  const perdues = oisifs.length ? ` data-confirme="${MOTS.perdues} : ${oisifs.join(', ')}. ${MOTS.clore}."` : '';
   const fin = (z[LIEU.geste] ?? []).map((b) => b.type === 'bouton'
-    ? retour(esc(b.libelle), d.icone('temps/heure'), `data-piece="retour" ${place(CADRES.retour)} ${gesteDuBouton(b)}${b.refus ? ` disabled data-bulle="${esc(b.refus)}"` : ''}`)
+    ? retour(esc(b.libelle), d.icone('temps/heure'), `data-piece="retour" ${place(CADRES.retour)} ${gesteDuBouton(b)}${perdues}${b.refus ? ` disabled data-bulle="${esc(b.refus)}"` : ''}`)
     : elements([b])).join('');
   const cadres = cartoucheAuTitre({ icone: d.icone(LIEU.titre.icone), nom: esc(fenetre), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"', sous: ligne('semaines') })
     + suite

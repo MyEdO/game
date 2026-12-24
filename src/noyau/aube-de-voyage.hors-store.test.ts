@@ -127,7 +127,7 @@ describe('la force du vent se met à jour quatre fois par jour (MDG 13 l.272)', 
   });
 });
 
-describe('une météo imposée au navire (MDG 15 l.189, l.196-197, l.248)', () => {
+describe('une météo imposée au navire (MDG 15 l.153, l.156, l.248)', () => {
   it('fixe son axe, dont aucun dé ne se tire', () => {
     expect(enMer([1, 1, 1, 1], { imposees: [{ meteo: { vent: { id: 'vent-violent' } } }] })).toEqual({
       des: [[METEO[0], 1], [METEO[1], 1], [METEO[2], 1], [METEO[4], 1]], weather: temps('aucune', 'caniculaire', 'degage', 'vent-violent'), windFrom: 'ouest', meteoDue: undefined,
@@ -155,7 +155,7 @@ describe('une météo imposée au navire (MDG 15 l.189, l.196-197, l.248)', () =
 describe('le vent d’une descente (MSRC 07 l.21-33)', () => {
   /** Le premier jour d'une descente en barge aux dés `faces`. */
   function surLeFleuve(faces: number[]) {
-    aQuai('ete', { ...carteDeMer, routes: [{ id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 400, modes: ['barge-fluviale'], river: true, inns: true, perilDie: 0 }] });
+    aQuai('ete', { ...carteDeMer, routes: [{ id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 400, modes: ['barge-fluviale'], voie: { id: 'fluvial' }, inns: true, perilDie: 0 }] });
     set({ vessel: null, travelPlan: buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale') });
     expect(get().travelPlan!.river, 'aucun vent avant la première aube').toEqual({ daysAfloat: 0 });
     return aube(runRiverDays, faces);

@@ -48,7 +48,7 @@ export const BATAILLE_DE_FIXTURE = {
     { id: 'egale', label: 'Égale', allie: 50, ennemi: 50, seuil: 100, example: '', source: SOURCE_DE_LA_BATAILLE },
     { id: 'ecrasante', label: 'Écrasante', allie: 160, ennemi: 30, seuil: 200, example: '', source: SOURCE_DE_LA_BATAILLE },
   ],
-  mightModifiers: [], warMachines: [], structures: [],
+  mightModifiers: [], warMachines: [], structures: [], travaux: [],
   hazards: {
     die: { n: 1, sides: 10 },
     entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source: SOURCE_DE_LA_BATAILLE })),

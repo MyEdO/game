@@ -9,7 +9,7 @@
  * fin, sa sortie en focus), puis, chacun sur un pont neuf, le premier document de la liasse de `liasse-de-documents` lu, et
  * dans `magie` la Fléchette choisie parmi les sorts de l'actif, la fiche du lanceur, sa fenêtre d'incantation avant puis après le jet et un pas
  * de Surincantation alloué, la création d'un héros ouverte dans `marche-equipement` (la race avant puis après son d100,
- * la carrière tirée, les Caractéristiques en 100 points, chacune en liste), la carte du monde, celle de
+ * la carrière tirée, les Caractéristiques en 100 points, chacune en liste, les options d'un Haut Elfe avant puis après leur choix), la carte du monde, celle de
  * `commerce-fluvial` (`CARTE_DE_COMMERCE_FLUVIAL`), la même carte sous un
  * décor d'essai (`VOYAGE_SOUS_DECOR` : une forêt semée, un lac, une rivière, une montagne posée, #5630, les armes d'une ville et un lieu tenu, #5638, #5985), la journée de route arrêtée aux jets des héros puis ces jets tombés, et le récit d'une arrivée dans `voyage`, puis dans `bataille-de-masse` l'entre-deux-aventures
  * (un onglet par héros), les Scènes du premier Round de la bataille et l'entre-deux-Rounds, dans
@@ -504,7 +504,7 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   /** Le geste de la création que l'élément `id` de `zone` offre, ou celle de ses valeurs que dit `valeur`. */
   const deLaCreation = (zone: 'groupe.gestes' | 'creation.corps' | 'creation.gestes', id: string, valeur?: string): Jeu => {
     const e = s.vue.zones[zone].find((x) => x.id === id)!;
-    return (e.type === 'choix' ? e.valeurs.find((v) => v.libelle === valeur)! : e as Bouton).jeu;
+    return (e.type === 'choix' || e.type === 'liste' ? e.valeurs.find((v) => v.libelle === valeur)! : e as Bouton).jeu;
   };
   s = atelier.appeler('creation', deLaCreation('groupe.gestes', 'creation'));
   figer(atelier, 'creation-race', 'création, la race avant le d100', s);
@@ -522,6 +522,21 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   for (const [zone, id] of [['groupe.gestes', 'creation'], ['creation.corps', 'tirage'], ['creation.gestes', 'suivante'], ['creation.corps', 'tirage']] as const) s = viderLesFenetres(variante.jouer, variante.appeler('creation', deLaCreation(zone, id)));
   figer(variante, 'creation-carriere-second-lancer', 'création, la carrière tirée et son second lancer', s);
   variante.fermer();
+  const options = unPont([]);
+  s = viderLesFenetres(options.jouer, options.jouer('demarrer', { scenario: 'marche-equipement', graine: 7 }));
+  const REGLES_DES_OPTIONS = ['creation-elfe-ancien', 'creation-sang-d-aenarion'];
+  for (const id of REGLES_DES_OPTIONS) options.appeler('reglages', { type: 'regle', args: [id, true] });
+  for (const [zone, id, valeur] of [
+    ['groupe.gestes', 'creation'], ['creation.corps', 'famille', 'Hauts elfes'], ['creation.gestes', 'suivante'],
+    ['creation.corps', 'classe', 'Guerriers'], ['creation.corps', 'carriere', 'Soldat'], ['creation.gestes', 'suivante'],
+  ] as const) s = options.appeler('creation', deLaCreation(zone, id, valeur));
+  figer(options, 'creation-options', 'création, les options offertes avant leur choix', s);
+  s = options.appeler('creation', deLaCreation('creation.corps', 'option/elfe-ancien', 'Temps de l’Incursion'));
+  for (let jet = s.vue.zones['creation.corps'].find((e) => e.type === 'bouton' && e.id.startsWith('tirageVecu/')); jet; jet = s.vue.zones['creation.corps'].find((e) => e.type === 'bouton' && e.id.startsWith('tirageVecu/')))
+    s = viderLesFenetres(options.jouer, options.appeler('creation', deLaCreation('creation.corps', jet.id)));
+  figer(options, 'creation-options-vecues', 'création, un elfe ancien et ses Carrières vécues tirées', s);
+  for (const id of REGLES_DES_OPTIONS) options.appeler('reglages', { type: 'retablir', args: [id] });
+  options.fermer();
 
   // Un chapitre long défile sans emporter le geste de sortie, même pour la seule invite de désignation.
   const lectures = ['ouverture', 'designationHeros', 'finDeChapitre'] satisfies FenetreDuJeu['cle'][];

@@ -182,7 +182,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect(champ(champs, z, 'crossTest', 'skill', 'spec')).toMatchObject({ kind: 'text', nullable: true });
     expect(choixDuNoeud(champ(champs, z, 'crossTest', 'characteristic').noeud)?.map((o) => o.valeur)).toContain('force');
     expect(choixDuNoeud(champ(champs, z, 'crossTest', 'difficulty').noeud)).toEqual(Object.entries(DIFFICULTY_NAMES).map(([valeur, libelle]) => ({ valeur, libelle })));
-    expect(choixDuNoeud(champ(champs, z, 'crossTest', 'begging').noeud)).toEqual([{ valeur: false, libelle: 'Non' }, { valeur: true, libelle: 'Oui' }]);
+    expect(choixDuNoeud(champ(champs, z, 'crossTest', 'noSupport').noeud)).toEqual([{ valeur: false, libelle: 'Non' }, { valeur: true, libelle: 'Oui' }]);
     expect(champ(champs, z, 'crossTest', 'requireSL')).toMatchObject({ kind: 'number', bornes: { entier: false, min: null, max: null } });
     const opposition = champ(champs, z, 'crossTest', 'opposed');
     expect(champsDeclares(opposition.noeud), 'un objet absent s’ajoute').toBeDefined();
@@ -288,7 +288,7 @@ describe('la description de la condition d’entrée d’un déclencheur', () =>
     const interne = varianteCourante(unionDuNoeud(noeud)!, has)!.noeud;
     const u = unionDuNoeud(interne)!;
     expect(u.discriminant).toBe('what');
-    expect(u.variantes.map((v) => v.cle)).toEqual(['group', 'talent', 'trait', 'psych', 'immunity', 'skill', 'objet']);
+    expect(u.variantes.map((v) => v.cle)).toEqual(['group', 'talent', 'trait', 'psych', 'immunity', 'skill', 'arme', 'objet']);
     expect(u.variantes.every((v) => v.libelle.length > 0)).toBe(true);
     const forme = formeAuPoint(noeud, has)!;
     expect(forme.tenus).toEqual(['kind', 'what']);
@@ -1098,7 +1098,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 
   it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens, sa région parmi celles de la carte ; la carte, son libellé, ses réglages et son lieu de départ', () => {
-    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'region', 'sea', 'seaHeading', 'river', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
+    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'region', 'voie', 'seaHeading', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
     expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params', 'depart']);
 
     const route = CARTE.routes[0];

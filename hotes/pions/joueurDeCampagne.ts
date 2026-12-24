@@ -1,5 +1,5 @@
 /** Un groupe jouable sur la carte initiale du projet. La chronique en observation reste dans son fil. */
-import { domainesDeLaPartie } from '../../src/hote/domaines';
+import { domainesDeLaPartie, presenceAuPoste } from '../../src/hote/domaines';
 import { t } from '../../src/i18n';
 import { motifsDesPlans, type Bouton, type Entite, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
@@ -375,7 +375,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         const lieu = joueur.lieu();
         if (!lieu) return;
         section.hidden = true;
-        const controle = promenade.ouvrir({ ...destination, climat: joueur.climat, service: consulter }, () => {
+        const controle = promenade.ouvrir({ ...destination, climat: joueur.climat, service: consulter, auPoste: presenceAuPoste(etat) }, () => {
           balade = undefined;
           section.hidden = false;
           section.querySelector<HTMLElement>('[data-parcourir]')?.focus();

@@ -38,7 +38,7 @@ import {
 import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage } from '../engine/possession';
-import type { Combatant } from '../engine/types';
+import { locationLabel, type Combatant } from '../engine/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
@@ -53,7 +53,7 @@ import { preemptShooterIds } from './targeting';
 import { BENCHED, chansonsDuChanteur, choixDePaieOuverts } from './shipCrew';
 import { creaturesADepecer, entityPickables } from './combatEffects';
 import { activeCombatant } from './combatFlow';
-import { fenetreDAttaque } from './fenetreDAttaque';
+import { fenetreDAttaque, lieuxVisables, LOCALISATIONS_A_L_ECRAN } from './fenetreDAttaque';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
@@ -65,6 +65,7 @@ import {
   betesHorsRencontre,
   betesActrices,
   porteurParId,
+  inBattleId,
 } from './monde/combatants';
 import { capsDePousseeEnAttente, choixDeCiblesEnAttente, formesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
@@ -223,6 +224,9 @@ export type IdDeSourceDeRevenu = string;
 export type IdDeQualiteDArtisanat = string;
 /** AA 08 l.69-77 */
 export type IdDAtoutOptionnel = string;
+/** Un lieu que l'attaque en attente peut viser sur sa cible, Localisation d'un corps ou emplacement d'une coque
+ *  (`lieuxVisables`). LDB 14 l.73 ; EDOC 07 l.314 */
+export type IdDeLieuVisable = string;
 /** Une apparence du catalogue (`apparences.json`), ou la forme propre d'un objet (`TrappingData.shape`). */
 export type IdDApparence = string;
 /** Un Talent du catalogue (`talents.json`). */
@@ -280,7 +284,7 @@ export type IdDeRoute = string;
 export type IdDeModeDeVoyage = string;
 /** Un rôle d'équipage naval (`crew-roles.json`), ou le Repos (`BENCHED`). */
 export type IdDeRoleABord = string;
-/** Une station à bord (`ship-stations.json`). */
+/** Une station à bord (`stations.json`). */
 export type IdDeStation = string;
 /** Une pièce d'artillerie montée d'un combattant (`ShipPoste.item.uid`). */
 export type IdDePoste = string;
@@ -339,7 +343,7 @@ const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.c
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
 const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
-  'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'tablesDeSites' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'groups'): Pick<Designation, 'lire' | 'nom'> => ({
+  'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'tablesDeSites' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'groups'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
@@ -350,6 +354,15 @@ const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'creatures'): Designati
 const sansNom: Nommer = () => null;
 const atoutsDeLattaque = (s: Jeu) => (fenetreDAttaque(s)?.choixDAtout?.options ?? []).flatMap((o) =>
   o.valeur === null ? [] : [{ id: o.valeur, label: o.libelle }]);
+/** Les lieux visables de la cible de l'attaque en attente ; sans attaque, ceux d'un corps. LDB 14 l.73 ; EDOC 07 l.314 */
+const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
+  const cat = catalogueDu(s);
+  const cible = inBattleId(s.battle, s.pendingAttack?.targetId);
+  const lieux = cible ? lieuxVisables(cible, cat) : LOCALISATIONS_A_L_ECRAN.map((location) => ({ location, emplacement: undefined }));
+  return lieux.map((l) => l.location !== undefined
+    ? { id: l.location, label: locationLabel(l.location, cible?.bodyShape) }
+    : { id: l.emplacement, label: refLabel('localisationsDeCoque', { id: l.emplacement }, undefined, cat) });
+};
 /** Les combattants ; hors combat, le groupe et les bêtes qui y agissent (`betesActrices`). VDM 02 l.511 */
 const lesCombattants = (s: Jeu) => avecLaBataille(s, s.battle ? s.party : [...s.party, ...betesActrices(s)]);
 /** Les porteurs des objets et des panoplies : les combattants, et hors combat la réserve de la compagnie du groupe
@@ -399,9 +412,9 @@ const porteursDAvancement = (s: JeuDesDesignations): Combatant[] => {
 };
 const nomDePossession = (s: Jeu): Nommer => indexe(s.possessions, (p) => p.uid, (p) => p.label ?? null);
 const lignesDuButin = (s: Jeu) => [...(s.pendingLoot?.gear ?? []), ...(s.pendingVictory?.gear ?? [])];
-const lesAttaques = (s: Jeu) => {
+const lesAttaques = (s: JeuDesDesignations) => {
   const actif = s.battle ? activeCombatant(s.battle) : undefined;
-  return actif && s.battle ? availableAttacks(s.scene, actif, s.battle) : [];
+  return actif && s.battle ? availableAttacks(s.scene, actif, s.battle, catalogueDu(s)) : [];
 };
 const lesRamassables = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);
@@ -602,6 +615,7 @@ export const DESIGNATIONS = {
     nom: (_s) => sansNom,
   },
   IdDAtoutOptionnel: { mot: 'id d’Atout au choix', lire: (s) => ids(atoutsDeLattaque(s)), nom: (s) => parLabel(atoutsDeLattaque(s)) },
+  IdDeLieuVisable: { mot: 'id de lieu visable', lire: (s) => ids(lieuxDeLattaque(s)), nom: (s) => parLabel(lieuxDeLattaque(s)) },
   IdDApparence: {
     mot: 'id d’apparence',
     lire: (s) => {
@@ -713,7 +727,7 @@ export const DESIGNATIONS = {
     lire: (s) => [...ids(collectionDuCatalogue('crewRoles', catalogueDu(s))), BENCHED],
     nom: (s) => parLabel(collectionDuCatalogue('crewRoles', catalogueDu(s))),
   },
-  IdDeStation: { mot: 'id de station', ...designationDeCollection('shipStations') },
+  IdDeStation: { mot: 'id de station', ...designationDeCollection('stations') },
   IdDePoste: { mot: 'id de poste', lire: (s) => lesPostes(s).map((p) => p.item.uid), nom: (s) => indexe(lesPostes(s), (p) => p.item.uid, (p) => itemLabel(p.item)) },
   IdDeTraitNaval: { mot: 'id de trait naval', ...designationDeCollection('navalTraits') },
   IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(herosDeLInterlude(s))]), nom: (s) => parLabel([...lesCombattants(s), ...herosDeLInterlude(s)]) },

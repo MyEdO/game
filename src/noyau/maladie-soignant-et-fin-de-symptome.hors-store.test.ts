@@ -86,7 +86,7 @@ const livre: Livre = {
   ],
   'localisation.json': {
     ...garanti(bibliotheque['localisation.json'], 'localisation', 'table du banc'),
-    personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 80, loc: 'corps' }, { min: 81, max: 100, loc: 'jambeD' }] } },
+    shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 80, loc: 'corps' }, { min: 81, max: 100, loc: 'jambeD' }] },
   },
 };
 const sous = (coeur: Coeur) => catalogueDeTest({ ...livre, coeur });

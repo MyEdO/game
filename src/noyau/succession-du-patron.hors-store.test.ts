@@ -46,6 +46,23 @@ describe('la succession d’un patron mort', () => {
     expect(s.net.ownership.c).toBe(1);
   });
 
+  it('le successeur à gages prend la tête : son contrat finit, celui des autres reste', () => {
+    const banc = bande(SOCIABILITE);
+    banc.setState((s) => ecrireActeur(s, MEMBRES, (h) => ({ ...h, gages: { payeeJusqua: 0 } })));
+    tuerEnPlace(banc, ['a']);
+    expect(MEMBRES.map((id) => placeDuHeros(banc.getState(), id)?.heros.gages)).toEqual([{ payeeJusqua: 0 }, { payeeJusqua: 0 }, { payeeJusqua: 0 }, undefined]);
+  });
+
+  it('le dernier employeur renvoyé vivant, le doyen prend la tête, son contrat fini ; tant qu’il en reste un, personne', () => {
+    const banc = bande(null);
+    banc.setState((s) => ({ ...ecrireActeur(s, ['b', 'c', 'd'], (h) => ({ ...h, gages: { payeeJusqua: 0 } })), net: { ...s.net, ownership: {} } }));
+    const aGages = () => MEMBRES.map((id) => placeDuHeros(banc.getState(), id)?.heros.gages !== undefined);
+    banc.getState().renvoyerLeHeros('a');
+    expect(aGages()).toEqual([true, true, true, false]);
+    banc.getState().renvoyerLeHeros('e');
+    expect(aGages()).toEqual([false, true, true, false]);
+  });
+
   it('sans Homme de main vivant, personne ne succède', () => {
     const banc = bande(SOCIABILITE);
     tuerEnPlace(banc, [...MEMBRES, 'a']);

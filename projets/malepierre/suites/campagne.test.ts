@@ -190,8 +190,8 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   }, 120_000);
 
   it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
-    // La première graine, mesurée de 1 à 6, où une bande met le chef de l'autre hors de combat et ne perd personne.
-    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 4 });
+    // La première graine, mesurée de 1 à 6, où une bande met le chef de l'autre hors de combat, des morts de chaque côté.
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 2 });
     auSiege(o, 'resoudreLeTour');
     const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
     if (!('camps' in rencontre)) throw new Error('prémisse : une rencontre de bandes');
@@ -202,9 +202,10 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const avant = px();
     jouerLaPremiereRencontre(o, JEU, camps, { choisir: choisirSansJoueur }, []);
     const gains = px().map((membres, i) => [...membres.values()].map((h) => [h.dead ?? false, (h.xp ?? 0) - (avant[i].get(h.id)!.xp ?? 0)]));
-    expect(gains[0], 'le vainqueur').toEqual(Array(7).fill([false, 50 + 15 + 50]));
-    expect(gains[1], 'le vaincu, un mort impayé').toEqual(expect.arrayContaining([[true, 0], [false, 50]]));
-    expect(gains[1].filter(([mort, gain]) => gain !== (mort ? 0 : 50))).toEqual([]);
+    const dus = (vivant: number) => gains.map((bande) => bande.map(([mort]) => [mort, mort ? 0 : vivant]));
+    expect(gains.map((bande) => bande.some(([mort]) => mort)), 'prémisse : un mort de chaque côté').toEqual([true, true]);
+    expect(gains[0], 'le vainqueur, ses morts impayés').toEqual(dus(50 + 15 + 50)[0]);
+    expect(gains[1], 'le vaincu, ses morts impayés').toEqual(dus(50)[1]);
   }, 120_000);
 
   it('sans bataille, aucun site ne se fouille', () => {

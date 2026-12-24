@@ -115,7 +115,6 @@ const RAW_KNOWN: Record<string, number> = {
   // est un lookup par id stable d'une Qualité au registre — même patron que `healing`/`careerSlots`.
   'src/noyau/monde/commandTeam.ts': 1,
   'src/noyau/interludeFlow.ts': 1,
-  'src/noyau/seaVoyageFlow.ts': 1,
   'src/noyau/verdictsDInterlude.ts': 1,
   // RÉVÉLÉ (jamais neuf) par la résolution des constantes de module, L2 #1548 : `PINNED_SEL`
   // (`'__pinned__'`) est une SENTINELLE de sélection d'écran (la rangée « Épinglés », qui n'est pas une

@@ -78,12 +78,12 @@ export function leverLaBande(o: PartieDeLHote, taille: number, compagnie = o.par
   return journal;
 }
 
-/** Lève une bande adverse de `taille` membres dans une compagnie neuve de `o` (`leverLaBande`) : la bande telle qu'une
- *  rencontre la nomme, et les lignes que le journal écrit. */
-export function leverLaBandeAdverse(o: PartieDeLHote, taille: number): { adversaire: AdversaireDuCombat; journal: Ligne[] } {
+/** Lève une bande adverse de `taille` membres dans une compagnie neuve de `o` (`leverLaBande`), loin du groupe : la
+ *  bande telle qu'une rencontre la nomme. */
+export function leverLaBandeAdverse(o: PartieDeLHote, taille: number): AdversaireDuCombat {
   const connues = new Set(o.partie.etat().compagnies.map((c) => c.id));
-  const journal = jouerLeJeu(o, intentionDeCreationDeCompagnie(t('malepierre.bandeAdverse')), null).journal;
+  jouerLeJeu(o, intentionDeCreationDeCompagnie(t('malepierre.bandeAdverse')), null);
   const compagnie = o.partie.etat().compagnies.find((c) => !connues.has(c.id))!.id;
-  journal.push(...leverLaBande(o, taille, compagnie));
-  return { adversaire: { compagnie, membres: effectifDeLaCompagnie(o.partie.etat(), compagnie).map((h) => h.id) }, journal };
+  leverLaBande(o, taille, compagnie);
+  return { compagnie, membres: effectifDeLaCompagnie(o.partie.etat(), compagnie).map((h) => h.id) };
 }

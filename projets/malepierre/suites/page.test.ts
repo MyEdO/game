@@ -155,6 +155,23 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(graineDe(p)).toBe(9);
   }, 60_000);
 
+  it('en ville, la fiche d’un membre lui donne la tête de la bande et son rang au départ de la bataille, gardés (MyEdO/game#7160)', () => {
+    const p = enVille();
+    const [chef, second] = p.gardee()!.party.map((h) => h.id);
+    const presse = (id: string) => p.$(`.joueur-de-campagne [data-id="${id}"]`)?.getAttribute('aria-pressed');
+    const ouvrirLaFiche = (id: string) => p.clic(`.joueur-de-campagne [data-id="fiche/${id}"]`);
+    ouvrirLaFiche(chef);
+    expect([presse('mener'), presse('rang/devant'), presse('rang/derriere')], 'le chef mène, au premier rang').toEqual(['true', 'true', 'false']);
+    p.clic('.joueur-de-campagne [data-id="fermer"]');
+    ouvrirLaFiche(second);
+    expect(presse('mener')).toBe('false');
+    p.clic('.joueur-de-campagne [data-id="mener"]');
+    p.clic('.joueur-de-campagne [data-id="rang/derriere"]');
+    expect([presse('mener'), presse('rang/devant'), presse('rang/derriere')]).toEqual(['true', 'false', 'true']);
+    const garde = p.gardee()!;
+    expect([garde.meneurChoisi, garde.party[1].rangDeCombat]).toEqual([second, 'derriere']);
+  }, 60_000);
+
   it('un membre se renvoie par sa plaque, qui le nomme ; le chef renvoyé, un autre se choisit et la faction se rouvre', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);

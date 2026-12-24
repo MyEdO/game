@@ -17,14 +17,14 @@ import {
   conscienceDe,
 } from '../engine/gages';
 import { actorStatus } from '../engine/social';
-import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
+import { entreeDeFait, faitDeGages } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { faitsDuMouvement, payerUnHerosDeLaCompagnie } from './bourseFlow';
+import { faitsDesGagesPayes, payerUnHerosDeLaCompagnie } from './bourseFlow';
 import {
   compagnieDeLaPlace,
   herosPlaces,
@@ -112,8 +112,7 @@ export function reglerLesGages(get: Get, set: Set, jour: number): { entree: Entr
       const { dangereuse: _payee, ...contrat } = gages;
       return { ...h, gages: { ...contrat, payeeJusqua: semaine } };
     }));
-    const brass = toBrass(montant);
-    dire(...faitsDuMouvement(get(), debits, -1, undefined), entreeDeFait(place.heros, faitDArgent(place.heros, brass)), entreeDeFait(place.heros, faitDeGages(place.heros, brass)));
+    dire(...faitsDesGagesPayes(get(), debits, place.heros, montant));
   }
   return faits;
 }

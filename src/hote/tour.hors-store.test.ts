@@ -377,6 +377,28 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
     }
   });
 
+  it('les dés d’un membre de l’IA en flammes tombent et se valident sans joueur (MyEdO/game#7763)', () => {
+    const { o, g2 } = partieDuTour(ENTREES.graine, JEU, 'manuel');
+    const save = snapshotSave(o.partie.etat(), '2026-12-24T00:00:00.000Z');
+    o.partie.fermer();
+    save.data.derniereAubeDeLaReserve--; // une aube reste à dormir : elle rend au blessé les Blessures que les flammes prennent
+    const { heros: brule } = save.data.compagnies.find((c) => c.id === g2)!.reserve[0];
+    Object.assign(brule, { wounds: { ...brule.wounds, current: 0 }, conditions: [{ id: 'en-flammes', value: 1 }, { id: 'inconscient', value: 1 }], fate: 0 });
+    const campagne = { recharger: (x) => rouvrirLaSauvegarde(x, JEU, () => {}) } satisfies Partial<PartieDeCampagne> as Partial<PartieDeCampagne> as PartieDeCampagne;
+    const joueur = ouvrirLaPartieJoueur(campagne, { depart: A, reprise: save });
+    const etat = () => joueur.o.partie.etat();
+    try {
+      joueur.tourSuivant(null);
+      joueur.sansJoueur(null);
+      expect(etat().pendingCascade, 'aucune fenêtre laissée au joueur').toBeNull();
+      expect(etat().journal, 'témoin : les flammes l’ont brûlé').toContainEqual(expect.objectContaining({
+        fait: expect.objectContaining({ genre: 'blessures', cible: brule.id }), source: { entite: { kind: 'etat', id: 'en-flammes' } },
+      }));
+    } finally {
+      joueur.o.partie.fermer();
+    }
+  });
+
   it('le dé d’un héros du groupe reste à son joueur', () => {
     const { joueur } = avecLaRecrue(true);
     try {

@@ -351,7 +351,7 @@ function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
   set(touchActors(get()));
 }
 
-/** MDG 15 l.204 */
+/** MDG 15 l.161 */
 function engagerLesRecueillisEchus(get: Get, set: Set): EntreeDuJournal[] {
   const lignes = engagerLesRecueillis(get, set, (jusqua) => jusqua !== undefined && jusqua <= get().gameTime);
   get().ecrireAuJournal(lignes);
@@ -573,7 +573,7 @@ export function cloreLesPlaiesDuJour(c: Combatant, jour: number, dernierJour: nu
 
 /** Le Test de la bête dont les soins sont négligés un jour, ou la pitance impayée (`sansPitance`), différé à la cascade de
  *  nuit. AA 09 l.15, l.167 */
-export const testDeLaBeteNegligee = (sansPitance = false) => ({ kind: 'animal-neglige', label: t(sansPitance ? 'step.animalSansPitance' : 'step.animalNeglige'), test: RESISTANCE, difficulty: 'intermediaire' }) as const;
+export const testDeLaBeteNegligee = (sansPitance = false) => ({ kind: 'animal-neglige', label: t(sansPitance ? 'step.animalSansPitance' : 'step.animalNeglige'), test: { ...RESISTANCE, contexte: 'etat' }, difficulty: 'intermediaire' }) as const;
 
 /** Les bêtes-animaux vivantes qui suivent les `voyageurs` (`betesHorsRencontre`, `estUnAnimal`), réparties entre les soigneurs de `membres`
  *  (`peutTenter` Soin aux animaux), au plus `animaux-par-soigneur` chacun : ses propres bêtes d'abord, puis les autres

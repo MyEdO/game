@@ -23,8 +23,7 @@ import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { unarmedWeapon } from '../engine/items';
 import { resolveCasting } from '../engine/magic';
-import { cleDuCritiqueDeNavire, drDuCritiqueDeNavire, lireCritiqueDeNavire } from '../engine/shipCritical';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import { drDuCritiqueDeNavire, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { applyOps, type GameOp } from '../engine/ops';
 import { cibleDuTest, type CadreDuTest } from '../engine/tests';
 import { JET_DE_TEST, jete } from '../engine/tests.testkit';
@@ -201,7 +200,7 @@ it.each([23, 78])('le Tonifiant de lucidité compte à l’Incantation, Intellig
 
 describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); });
-  const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
+  const NAVIGATION = propulsionAvarieeDuNavire('cogue', undefined, 'maritime', undefined)!.competence;
   const capitaine = (times: number) => combattantDeTest({
     id: 'cap', label: 'Cap', kind: 'heros', resilience: 1, characteristics: { sociabilite: 60 }, skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 5 }],
     ...(times ? { talents: [{ talentId: 'commandant-emerite', times }] } : {}),
@@ -227,7 +226,7 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
   });
 
   it('forcé sous une avarie de −9 DR, il garde un DR d’au moins 1 (LDB 17 l.68)', () => {
-    const cle = cleDuCritiqueDeNavire(lireCritiqueDeNavire('greement', 2));
+    const cle = 'voiles-trouees'; // MDG 13 l.710-714
     const barreur = combattantDeTest({ id: 'T', label: 'T', kind: 'heros', characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
     const force = (n: number) => forceCrewRole(barreur, 'timonier', NAVIGATION, false, undefined, Array.from({ length: n }, () => cle))!;
     const parAvarie = drDuCritiqueDeNavire([cle], 'voile');

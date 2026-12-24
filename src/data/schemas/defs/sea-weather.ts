@@ -9,10 +9,9 @@ import {
   meteoMarineSchema,
   parSaison,
   plageSchema,
-  shipLocationSchema,
   sourceRefSchema,
 } from '../grammaire/valeurs';
-import { refOuSpec } from '../grammaire/ref';
+import { ref, refOuSpec } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 
 export const file = 'sea-weather.json';
@@ -134,7 +133,7 @@ const champs = {
   effetDuVentGreementDelta: z.record(windAspectSchema, z.number()),
   affaler: nommerChamps(z.strictObject({
     difficulty: difficultySchema,
-    failCritLocation: shipLocationSchema,
+    failCritLocation: ref('localisationDeCoque'),
     driftPctOfSpeed: z.number(),
   }), {
     difficulty: { label: 'Difficulté' },

@@ -222,7 +222,7 @@ export const ancreDeLaScene = (c: Pick<Combatant, 'bodyShape' | 'surSesPonts'>):
 export const porteParLaScene = (c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'surSesPonts'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
   ancreDeLaScene(c) || (isVehicle(c) && estCoqueTerrestre(c.creatureId, cat));
 
-/** L'entité `e` est-elle une coque terrestre (`hull.propulsion`) que `scene` porte, hors d'une pose par ses ponts
+/** L'entité `e` est-elle une coque terrestre (`estCoqueTerrestre`) que `scene` porte, hors d'une pose par ses ponts
  *  (`rectangleDesPontsPoses`, #4471) ? */
 export const estCoqueTerrestrePosee = (scene: Pick<Scene, 'metresPerTile' | 'dimensions'>, e: SceneEntity, cat: Catalogue = catalogueDuProcessus()): boolean =>
   e.kind === 'personnage' && e.vehicule !== undefined && estCoqueTerrestre(e.vehicule.id, cat) && rectangleDesPontsPoses(scene, e, cat) === null;

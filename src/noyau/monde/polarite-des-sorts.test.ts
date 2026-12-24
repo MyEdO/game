@@ -170,7 +170,7 @@ describe('IA : une op hostile sur son propre camp n’est jamais un gain', () =>
     const catalogue = catalogueDeTest({
       ...livreDe(CAT),
       'maneuvers.json': [{
-        id: 'forme-perdue-de-test', type: 'maneuvers', label: 'Forme perdue', kind: 'hurlement', activation: 'action', coutEnAvantage: 0, ciblage: 'soi',
+        id: 'forme-perdue-de-test', type: 'maneuvers', label: 'Forme perdue', kind: 'technique', activation: 'action', coutEnAvantage: 0, ciblage: 'soi',
         effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'endTransform', tag: 'forme-de-test' }, { op: 'loseTurn', what: 'action' }] } } }],
         source: { book: 'livre-de-base', page: 1 }, stakeForm: 'descripteur', rendu: null,
       }],

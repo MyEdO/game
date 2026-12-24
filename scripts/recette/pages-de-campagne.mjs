@@ -26,6 +26,12 @@ try {
       const rond = page.locator(`[data-panneau="${nom}"][aria-pressed]`)
       if (await rond.getAttribute('aria-pressed') === 'true') await rond.click()
     }
+    /** Les ronds `selecteur` tiennent le coin haut-droit de l'écran, sans défiler (MyEdO/game#7160). */
+    const auCoin = async (selecteur) => {
+      const { width } = page.viewportSize()
+      const cadres = await page.locator(selecteur).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))
+      assert.ok(cadres.length && cadres.every((c) => c.top >= 0 && c.bottom <= 120 && c.left >= width / 2 && c.right <= width), `${projet} — ${selecteur} hors du coin droit : ${JSON.stringify(cadres)}`)
+    }
     const jouer = async (tour) => {
       await page.locator('[data-tour]').click()
       await page.waitForFunction((numero) => document.querySelector('.hud .cartouche .etiquette')?.textContent === `Tour ${numero}`, tour)
@@ -59,6 +65,10 @@ try {
         await clic('[data-geste=commencer]:enabled')
         await joueur.locator('.lieu-ouvert').waitFor()
         await capturer('lieu-ouvert')
+        await page.setViewportSize({ width: 390, height: 820 })
+        await capturer('lieu-ouvert-mobile')
+        await auCoin('.lieu-ouvert .ronds-de-la-carte > .bouton-rond')
+        await page.setViewportSize({ width: 1280, height: 720 })
         await clic('[data-interlude]')
         for (let n = 0; n < 10 && !await joueur.locator('[data-service=administration]').count(); n++) {
           const activites = '.interlude [data-id="fenetreValider@interlude"]'
@@ -104,6 +114,7 @@ try {
           `${projet} ${width} × ${height} — ${cible} hors écran`)
       }
     }
+    await auCoin('.ecran-de-la-carte .ronds-de-la-carte > .bouton-rond')
     await capturer('mobile')
     await ouvrir('etablissements')
     await page.locator('[data-recherche-domaine]:visible').last().fill(lieu)

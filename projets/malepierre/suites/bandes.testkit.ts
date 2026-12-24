@@ -46,7 +46,7 @@ export function deuxBandes(graine: number, [groupe, adverses]: readonly [number,
   });
   try {
     leverLaBande(o, groupe);
-    return { o, adversaire: leverLaBandeAdverse(o, adverses).adversaire, faits };
+    return { o, adversaire: leverLaBandeAdverse(o, adverses), faits };
   } finally {
     desabonner();
   }

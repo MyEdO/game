@@ -123,7 +123,7 @@ import {
   type EtatDEtape,
   type TrancheDeMarche,
 } from './voyageursDuTrajet';
-import { applyTravelFatigue, travelModeLabels, vehicleTravel, type TravelMode } from '../engine/travel';
+import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { toBrass, type Money } from '../engine/money';
 import { walkFlow } from '../engine/flowCore';
 import { libelleDuTeste, monoStep, openSequence } from './rollSeam';
@@ -193,7 +193,9 @@ import {
   viderLePoste,
 } from './garde';
 import { pourvoirLesPostes, remplacerLesMorts } from './chefsDePoste';
+import { compterLHumeur, suivreLHumeur } from './humeurDesLieux';
 import { lignesDeLaSolde, retenirLaTroupe, solderLesTroupes } from './soldeDesTroupes';
+import { avancerLesTravaux, ordonnerLesTravaux, puissanceDesTravaux } from './travauxDuLieu';
 import { ajouterLaPossession } from './possessionsFlow';
 import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type IssueDeLaBataille } from '../engine/massBattle';
 import type { SuiteDeBataille } from './massBattleFlow';
@@ -205,6 +207,7 @@ import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
 import { collectionDuCatalogue, entreeDe, entreeOfferteDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
 import type { ScenarioDeBataille } from './scenariosDeBataille';
@@ -590,7 +593,7 @@ function marchesAnnoncees(s: Jeu): Record<IdDeCompagnie, MarcheDuTour | undefine
 /** La route `route` se guette-t-elle : une route de terre, hors d'une ville (`enVille`). Valeur maison du tour. PUR.
  *  DSLF 099 l.7 */
 const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute): boolean =>
-  !route.sea && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
+  procedureDeLaVoie(route.voie?.id, catalogueDu(s)) !== 'mer' && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
 
 /** Les ordres que la compagnie `compagnie` peut recevoir : tenir, travailler, rejoindre les hommes de son lieu (`peutRejoindreSonLieu`), guetter chaque route ouverte de son lieu qui
  *  se guette (`seGuette`), et voyager par chaque route ouverte de son
@@ -1244,7 +1247,7 @@ function proiesDe(s: Jeu & Partial<CatalogueDeLaPartie>, bande: Compagnie, route
   return s.compagnies.flatMap((c) => {
     const tr = marches[c.id];
     if (tr?.route !== route || c.id === bande.id || !enLice(s, c) || membresDebout(s, c.id).length > force) return [];
-    if (vehicleTravel(tr.mode, monde.cat)?.medium === 'fluvial') return [];
+    if (procedureDeLaVoie(premiereVoie(tr.mode, monde.cat), monde.cat) === 'fleuve') return [];
     if (bande.faction !== undefined && c.faction !== undefined && (bande.faction === c.faction || attitudeEnvers(monde, bande.faction, c.faction) === 'allie')) return [];
     if (estTenueParUnSiege(s, bande.id) && estTenueParUnSiege(s, c.id)) return [];
     if (partFaite(tr, tr.aConfronterDepuis) + 2 / (60 * tr.heures) >= 1 / 2) return [];
@@ -2013,12 +2016,13 @@ function leverLesEquipes(get: Get, set: Set): void {
   }
 }
 
-/** Étape 6, la clôture du tour : le groupe jugé anéanti s'il n'a plus un engagé vivant (`checkPartyWiped`, avant que ses
+/** Étape 6, la clôture du tour : le constat du groupe (`checkPartyWiped`, avant que ses
  *  morts ne se dissolvent), les compagnies libres datées (`daterLesCompagniesLibres`), les parts des équipes remises à leur chef (`remettreLesParts`), celles que la mort a vidées,
- *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), les équipes des repaires levées (`leverLesEquipes`), le Guet porté où l'on sévit (`redeployerLesGuets`), les chefs morts et les hommes morts remplacés (`pourvoirLesPostes`, `remplacerLesMorts`), puis les levées échues
+ *  les réponses rentrées et celles que le jeu oublie dissoutes (`dissoudreLesCompagnies`), les équipes des repaires levées (`leverLesEquipes`), le Guet porté où l'on sévit (`redeployerLesGuets`), les chefs morts et les hommes morts remplacés (`pourvoirLesPostes`, `remplacerLesMorts`), les travaux avancés (`avancerLesTravaux`), puis l'humeur des
+ *  habitants comptée (`compterLHumeur`) et suivie, les travaux ordonnés (`suivreLHumeur`, `ordonnerLesTravaux`), les levées échues
  *  (`leveesEchues`, `leverDesCompagnies`) et le tour suivant (`passerAuTourSuivant`), chacun à la suite du précédent. */
 function cloreLeTour(get: Get, set: Set): void {
-  if (get().party.every((h) => h.dead)) checkPartyWiped(get, set);
+  checkPartyWiped(get, set);
   daterLesCompagniesLibres(get, set);
   remettreLesParts(get, set);
   dissoudreLesCompagnies(get, set);
@@ -2026,7 +2030,8 @@ function cloreLeTour(get: Get, set: Set): void {
   redeployerLesGuets(get, set, (lieu) => delitsRecents(get(), lieu));
   pourvoirLesPostes(get, set);
   remplacerLesMorts(get, set, get().tourDeCampagne!.debut);
-  cloturer(get, set, undefined, [...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
+  avancerLesTravaux(get, set, get().tourDeCampagne!.debut);
+  cloturer(get, set, undefined, [{ verbe: 'compterLHumeur' }, { verbe: 'suivreLHumeur' }, ...leveesEchues(get()), { verbe: 'passerAuTourSuivant' }]);
 }
 
 /** Le tour suivant : les réponses aux griefs (`leverLesReponses`), numéro suivant, début à `gameTime`, ordres vidés, graine
@@ -2516,7 +2521,7 @@ function campDuSiege(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): 0
 /** La Puissance de départ des deux camps de la rencontre `r` (`puissancesDeDepart`), le camp 0 en allié : la vue de leurs
  *  membres debout et de leurs hommes en nombre, et l'apport de leurs machines de guerre (`puissanceDesMachines`). À un
  *  siège (`campDuSiege`) que l'assaillant n'a pas de quoi forcer (`forceLEnceinteDe`), chaque défenseur compte
- *  `ASSAILLANTS_PAR_DEFENSEUR` fois. PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
+ *  `ASSAILLANTS_PAR_DEFENSEUR` fois ; à un siège, le défenseur a l'apport des travaux du lieu (`puissanceDesTravaux`). PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
 function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extract<RencontreDuTour, { camps: unknown }>): ReturnType<typeof puissancesDeDepart> {
   const cat = catalogueDu(s);
   const siege = campDuSiege(s, r);
@@ -2529,7 +2534,8 @@ function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extra
     ];
     return tenue && i !== siege ? Array.from({ length: ASSAILLANTS_PAR_DEFENSEUR }, () => siennes).flat() : siennes;
   });
-  const [allie, ennemi] = r.camps.map((camp, i) => puissanceDesMachines(machinesDesCompagnies(s, camp), hommes[i], siege === i, cat));
+  const travaux = siege !== undefined && 'lieu' in r ? puissanceDesTravaux(s, r.lieu.lieu) : 0;
+  const [allie, ennemi] = r.camps.map((camp, i) => puissanceDesMachines(machinesDesCompagnies(s, camp), hommes[i], siege === i, cat) + (siege === i ? 0 : travaux));
   return puissancesDeDepart(vues[0], vues[1], cat, { allie, ennemi });
 }
 
@@ -2630,11 +2636,14 @@ function ouvrirLeRound(get: Get, set: Set, rencontre: Extract<RencontreDuTour, {
   const s = get();
   const cat = catalogueDu(s);
   const stake = derivedStake(REGLE_DE_L_ESCARMOUCHE, cat);
-  const steps = ([0, 1] as const).map((camp) => garanti(monoStep({
+  const steps = ([0, 1] as const).map((camp) => {
+    const compagnies = dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom)));
+    return garanti(monoStep({
     id: `escarmouche-${rencontre.fait}-${round}-${camp}`, kind: 'escarmoucheDeRencontre',
-    label: dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom))), rollLabel: libelleDuTeste({ puissance: true }, cat),
-    difficulty: 'intermediaire', stake, monde: true, ligne: { valeur: puissances[camp], surLaCible: lignesDeLaSolde(s, rencontre.camps[camp]) }, teste: { puissance: true }, meta: { roundDeBataille: round },
-  }, cat), camp, 'Test de Puissance de l’escarmouche'));
+    label: compagnies, rollLabel: libelleDuTeste({ puissance: true }, cat),
+    difficulty: 'intermediaire', stake, monde: compagnies, ligne: { valeur: puissances[camp], surLaCible: lignesDeLaSolde(s, rencontre.camps[camp]) }, teste: { puissance: true }, meta: { roundDeBataille: round },
+  }, cat), camp, 'Test de Puissance de l’escarmouche');
+  });
   openSequence(get, set, { title: t('mbf.testSpectaculaire'), purpose: 'test', steps });
 }
 
@@ -2833,6 +2842,13 @@ export const TABLES = {
     /** La solde des troupes du tour (`noyau/soldeDesTroupes.ts`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, elle
      *  s'y confie. MyEdO/game#7672 */
     solderLesTroupes: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : solderLesTroupes(get, set, get().tourDeCampagne!.debut)),
+    /** L'humeur des habitants des lieux au terme d'un tour (`noyau/humeurDesLieux.ts`) — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
+    compterLHumeur: (get, set) => compterLHumeur(get, set),
+    /** Ce que l'humeur comptée fait au tour, puis les travaux que les factions ordonnent — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
+    suivreLHumeur: (get, set) => {
+      suivreLHumeur(get, set);
+      ordonnerLesTravaux(get, set, (garde, lieu) => forcesHostiles(get(), garde).compagnies.has(lieu));
+    },
     /** Des compagnies à lever, l'une après l'autre — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
     leverDesCompagnies: (get, set, levee) => leverDesCompagnies(get, set, levee),
     /** Le tour suivant après les levées du tour — verbe de CLÔTURE (#1508). MyEdO/game#7467 */

@@ -7,7 +7,7 @@ import type { Bouton, Element, Entite } from '../../src/hote/elements';
 import type { Gabarit } from './gabarits';
 import { offresDe } from './carnet';
 import { CADRES, cadreA, ecran, place, PLACES_SUR_LA_SURFACE } from './ecran';
-import { carteDeLEntite, dansLaCarte, designe, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote } from './elements';
+import { carteDeLEntite, dansLaCarte, designe, dessinerLesElements, gesteDuBouton, rangDeLEntite, texteSurvole, type DessinsDeLHote } from './elements';
 import { cartouche, rang } from './figures';
 import { cadre, esc, medaillon, plaque, retour, gesteEnRond, rond, type GesteEnRond } from './kit';
 import { etiquette, glose, nom, rubrique } from './textes';
@@ -108,7 +108,7 @@ export function lieuOuvert(z: Zones, d: DessinsDeLHote, o: PagesDuLieu = {}): st
     .concat((z['carnet.titre'] ?? []).map((c) => rond(d.icone(c.elements.find((x) => x.type === 'icone')?.icone ?? 'navigation/carnet'), esc(c.nom), 'data-a="carnet"', 'grand')))
     .concat(o.sortie ? gesteEnRond(o.sortie) : '');
   const cadres = [
-    `<div class="place-cadre" ${place(PLACES_SUR_LA_SURFACE.titre)}>${cartouche({ icone: d.icone('scenario/ville'), nom: esc(titre), sous: esc(date?.texte ?? ''), taille: 'titre' })}</div>`,
+    `<div class="place-cadre" ${place(PLACES_SUR_LA_SURFACE.titre)}>${cartouche({ icone: d.icone('scenario/ville'), nom: esc(titre), sous: date ? texteSurvole(date) : '', taille: 'titre' })}</div>`,
     o.avis ? `<div class="place-cadre nouvelles" ${place(PLACES_SUR_LA_SURFACE.gauche)}>${cadre(o.avis, { fond: 'bois', classe: 'pan' })}</div>` : '',
     `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${ronds.join('')}</div>`,
     contenu && cadreA(PLACES_SUR_LA_SURFACE.panneau, contenu, { fond: 'bois', ruban: montre?.nom ?? MOTS.surPlace, classe: 'sur-place', attrs: `data-zone="${montre?.zone ?? 'fenetre.corps'}"` }),

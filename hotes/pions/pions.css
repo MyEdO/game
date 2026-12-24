@@ -94,7 +94,10 @@
   background: color-mix(in srgb, var(--or-eclat) 22%, transparent); border: 3px solid var(--or-eclat); border-radius: 6px;
 }
 .porte-du-tour:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--or-eclat) 48%, transparent); }
+.combat-ecran .plateau-sol { pointer-events: none; }
+.combat-ecran .plateau-sol .case { pointer-events: auto; }
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
+.combat-ecran .case.jouable:hover { stroke: var(--ivoire); stroke-width: 3; }
 .combat-ecran > .main, .combat-ecran > .attente-du-tour {
   position: absolute; inset: auto var(--bord) max(10px, env(safe-area-inset-bottom, 0px)); z-index: 4;
   max-height: 100%; display: flex; flex-direction: column; align-items: center; pointer-events: none;
@@ -107,24 +110,26 @@
 .combat-ecran > :is(.main, .attente-du-tour):has(> .scene-fixe) { inset: 0; max-height: none; }
 .combat-ecran .scene-fixe { pointer-events: none; }
 .combat-ecran .scene-fixe > * { pointer-events: auto; }
+/* ce qui se lit à même le champ laisse passer le pointeur : ses rangs, ses boutons et ses survols le prennent */
+.combat-ecran .scene-fixe > :is(#ordre, #journal, #fin, #actif-nom) { pointer-events: none; }
+.combat-ecran :is(#ordre .rangs > *, #ordre > .place > *, :is(#journal, #fin, #actif-nom) :is(button, [data-bulle], [data-apercu])) { pointer-events: auto; }
 /* les ronds du zoom à leur place de la scène (`PLACE_DU_ZOOM`) */
 @media (min-width: 900px) { .zoom-du-combat > .scene-fixe > [data-rect] { position: absolute; } }
 @media (max-width: 899px) {
   /* les scènes dans le flux (`ecran.css`) : le chrome en haut, le tour au pied, chacun défile */
-  .chrome-du-combat { inset: 56px 0 auto; max-height: calc(48% - 108px); overflow-y: auto; pointer-events: auto; }
+  .chrome-du-combat { inset: 56px 0 auto; max-height: calc(48% - 108px); overflow-y: auto; }
   :is(.chrome-du-combat, .zoom-du-combat) > .scene-fixe { padding-bottom: 0; }
-  /* les ronds du zoom en rangée au bord droit du champ, juste au-dessus de la place du tour */
-  .zoom-du-combat { inset: auto 8px calc(52% + 4px) auto; }
+  /* les ronds du zoom en rangée au rang du menu, à sa gauche */
+  .zoom-du-combat { inset: 0 60px auto auto; }
+  .annonce-du-coup { top: 126px; }
   .zoom-du-combat .ronds-du-zoom { flex-direction: row; }
-  .combat-ecran > :is(.main, .attente-du-tour):has(> .scene-fixe) { inset: auto 0 0; max-height: 52%; overflow-y: auto; pointer-events: auto; }
+  .combat-ecran > :is(.main, .attente-du-tour):has(> .scene-fixe) { inset: auto 0 0; max-height: 52%; overflow-y: auto; }
   /* les ferrures d'un cadre débordent son bord : la main leur laisse la place */
   .combat-ecran > :is(.main, .attente-du-tour) { padding-inline: 4px; }
 }
 /* le héros qui jette pendant le tour d'un autre, sa défense (`rattraper`) */
 .chrome-du-combat #ordre .au-jet .nom { color: var(--or-eclat); }
 .chrome-du-combat #ordre [data-jeu]:hover { filter: brightness(1.25); }
-/* sans hauteur, au rang du menu, à sa gauche */
-@media (max-width: 899px) and (max-height: 540px) { .zoom-du-combat { inset: 0 60px auto auto; } }
 @media (max-height: 540px) {
   .combat-ecran > .main:has(#jet) { max-height: calc(100% - 66px); overscroll-behavior: contain; }
 }
@@ -227,6 +232,7 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .combat-ecran > .attente-du-tour:empty,
 .combat-ecran > .main:empty:has(+ .attente-du-tour:not(:empty)) { display: none; }
 
+.camp-du-jet { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 8px; }
 .camp-du-jet .portrait { width: 74px; height: 92px; }
 .camp-du-jet .lecture-du-jet:first-child, .camp-du-jet .issue-du-jet { grid-column: 1 / -1; }
 .camp-du-jet :is(.nom-propre, .lecture-du-jet > .rub) { white-space: normal; }

@@ -42,7 +42,7 @@ const BATAILLE = {
     { id: 'egale', label: 'Égale', allie: 50, ennemi: 50, seuil: 100, example: '', source },
     { id: 'superieure', label: 'Supérieure', allie: 50, ennemi: 10, seuil: 200, example: '', source },
   ],
-  mightModifiers: [], warMachines: [], structures: [],
+  mightModifiers: [], warMachines: [], structures: [], travaux: [],
   hazards: { die: { n: 1, sides: 10 }, entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source })) },
 };
 

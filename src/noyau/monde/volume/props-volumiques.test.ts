@@ -5,6 +5,7 @@ import { scenarioEntities } from '../../../scenes/opera/furnished';
 import { buildOperaFloorplan } from '../../../scenes/opera/floorplan';
 import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import {
+  AU_DESSUS_DES_TETES_M,
   aretesNonAppariees,
   CAP_IDENTITE_PROP,
   empreinteDeriveeDuProp,
@@ -217,7 +218,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'barriere', 'cloture', 'palissade', 'balustrade-loge', 'bastingage', 'escalier-bois', 'escalier-loge',
       'gargouille', 'menhir', 'rocher', 'stalagmite', 'autel', 'arche-ruine', 'fontaine', 'puits',
       'sarcophage', 'tombe', 'gibet', 'pilori', 'cage', 'cercle-runique', 'gravats',
-      'arbre', 'hetre', 'orme', 'pin', 'arbre-mort', 'souche', 'buisson', 'champignon', 'roseaux', 'nenuphars', 'tas-foin', 'terrier',
+      'arbre', 'grand-chene', 'saule', 'haie-de-buis', 'if-taille', 'massif-de-fleurs', 'hetre', 'orme', 'pin', 'arbre-mort', 'souche', 'buisson', 'champignon', 'roseaux', 'nenuphars', 'tas-foin', 'terrier',
       'cocon', 'toile', 'oeuf-dragon', 'cadavre', 'ossements', 'crane-monstre', 'trophee-cranes', 'mare-sang',
       'detritus', 'banniere-chaos', 'etendard', 'rack-lances', 'tas-or', 'bourse', 'cle', 'lettre', 'panneau',
       'pieu', 'grille', 'roue-dentee', 'enclume', 'cuve-brasserie', 'stalle-ecurie', 'rouleau-de-cordage',
@@ -265,7 +266,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe', 'engrenage-geant',
       'pan-de-mur-gothique', 'pan-de-mur-gothique-brise', 'pan-de-mur-a-etages', 'pan-de-mur-ecroule', 'pan-de-bibliotheque',
       'maitre-autel-de-sigmar', 'portail-gothique', 'estrade', 'charpente-tombee'], () => ({ ns: [2, 1], eo: [1, 2] })),
-    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'saule', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
     ...tableTotale(['portique-a-fronton'], () => ({ ns: [3, 2], eo: [2, 3] })),
     ...tableTotale(['tribune', 'balustrade-bois', 'drakkar'], () => ({ ns: [3, 1], eo: [1, 3] })),
     ...tableTotale(['cadran-d-horloge'], () => ({ ns: [3, 3], eo: [3, 3] })),
@@ -299,11 +300,11 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     }
   });
 
-  it.each(IDS)('%s : son CORPS (sièges exclus) tient dans son empreinte dérivée, à chacun de ses caps', (id) => {
+  it.each(IDS)('%s : son CORPS (sièges et parties au-dessus des têtes exclus) tient dans son empreinte dérivée, à chacun de ses caps', (id) => {
     for (const facing of DIR4_ORDER) {
       const demi = demiAuCap(id, facing);
       const bornes = facing === 'E' || facing === 'O' ? { x: demi.y, y: demi.x } : demi;
-      const debordants = corpsEtSieges(id).corps.filter(({ e }) =>
+      const debordants = corpsEtSieges(id).corps.filter(({ e }) => e.bas < AU_DESSUS_DES_TETES_M).filter(({ e }) =>
         Math.max(Math.abs(e.x0), Math.abs(e.x1)) - bornes.x > 1e-9
         || Math.max(Math.abs(e.y0), Math.abs(e.y1)) - bornes.y > 1e-9);
       expect(debordants.map((v) => v.e), `${id} cap ${facing}`).toEqual([]);

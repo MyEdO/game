@@ -14,7 +14,7 @@ import { makeRNG } from '../engine/dice';
 import { deFixe } from '../engine/dice.testkit';
 import { rollBatchParticipant } from './cascade';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
-import { propulsionDuNavire } from '../engine/shipBuild';
+import { propulsionsDuNavire } from '../engine/shipBuild';
 
 import { jete } from '../engine/tests.testkit';
 import { sommeDesModificateursDR, type Combatant, type SkillInstance } from '../engine/types';
@@ -27,7 +27,7 @@ import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
 const catalogue = () => banc.getState().catalogue;
-const navigation = () => propulsionDuNavire('cogue', undefined, 'maritime', undefined, catalogue())!.competence;
+const navigation = () => propulsionsDuNavire('cogue', undefined, 'maritime', catalogue())[0].competence;
 
 /**
  * #34 — CHANSONS DE MARIN (MDG 09 l.32-40 Talent + l.218-248 liste) : vocabulaire GÉNÉRIQUE

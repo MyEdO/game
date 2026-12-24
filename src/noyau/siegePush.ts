@@ -92,7 +92,7 @@ function hullFootFits(scene: Scene, x: number, y: number, n: number, blocked: Se
 /**
  * Cases de POUSSÉE atteignables (#210 : formation à empreinte RÉELLE, ≥1 sur le bélier ADE II) — le CHEF se
  * déplace en 1×1 (lui-même), mais une destination n'est retenue que si l'EMPREINTE DE L'ENGIN
- * (`footprintN(hull)`) tiendrait à sa position RÉSULTANTE et la formation pourrait translater — contre TOUS les obstacles (`moveEnv`) SAUF l'engin et SA PROPRE Équipe (`crewIds`),
+ * (`footprintN(hull)`) tiendrait à sa position RÉSULTANTE et la formation pourrait translater — contre TOUS les obstacles (`moveEnv`) SAUF l'engin, SA PROPRE Équipe et ses occupants (`crewIds`),
  * qui translatent AVEC la poussée et ne sont donc jamais des obstacles à eux-mêmes. Sans ce retrait, l'engin
  * bloquerait sa PROPRE case de départ (`occupied` ne connaît que le CHEF, jamais l'engin qu'il pousse) et
  * aucune poussée ne serait jamais possible dès que `footprintN(hull) > 1`. Au déplacement libre, l'atteinte du chef où la
@@ -101,7 +101,7 @@ function hullFootFits(scene: Scene, x: number, y: number, n: number, blocked: Se
 export function pushReachable(battle: BattleState, scene: Scene, active: Combatant, hull: Combatant, cat: Catalogue = catalogueDuProcessus()): Map<string, number> {
   if (!active.pos || !hull.pos) return new Map();
   const origin = active.pos;
-  const crewIds = new Set(active.mannedPoste?.crewIds ?? []);
+  const crewIds = new Set([...hull.crewIds ?? [], ...active.mannedPoste?.crewIds ?? []]);
   const planifier = planifierTranslationFormation(battle.combatants, scene, [hull.id, ...crewIds]);
   if (scene.deplacement === 'libre') {
     const corps = corpsEnPlace(scene, battle.combatants, (c) => c.id !== active.id && c.id !== hull.id && !crewIds.has(c.id), cat);

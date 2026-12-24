@@ -32,7 +32,7 @@
  *    parcourue = mètres ÷ 10 (min 1) ±1/−2 selon la bande de DR ; M 3/2/1 → −1/−2/−3 DR.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
@@ -68,11 +68,9 @@ export function savoirOceansBonus(c: Combatant, cat: Catalogue = catalogueDuProc
 
 // ── Forcer le rythme & Épuisement (MDG 13 l.95-111) ─────────────────────────────────────────────────────
 
-/** Difficulté du Test de Voile/Ramer pour gagner `bonusM` (MDG 13 l.99-105) — `null` si impossible
- *  (ex. +2 M à la voile : « n/a »). PUR. */
-export function forcePaceDifficulty(bonusM: number, rig: 'voile' | 'avirons', cat: Catalogue = catalogueDuProcessus()): Difficulty | null {
-  const row = navigationMaritime(cat).forcerLeRythme.find((r) => r.bonusM === bonusM);
-  return row?.[rig] ?? null;
+/** Difficulté du Test qui gagne `bonusM` à la `propulsion`, `null` si elle ne l'admet pas. MDG 13 l.95-107. PUR. */
+export function forcePaceDifficulty(bonusM: number, propulsion: Pick<EntreeDuDataset<'propulsions'>, 'forcerLeRythme'>): Difficulty | null {
+  return propulsion.forcerLeRythme?.find((r) => r.bonusM === bonusM)?.difficulty ?? null;
 }
 
 /** Difficulté du Test d'Épuisement, `forced` = rythme forcé (MDG 13 l.111). PUR. */
@@ -140,7 +138,7 @@ export function orientationOutcome(dr: number, minorDriftBefore: boolean, cat: C
   const seaNavigation = navigationMaritime(cat);
   const row = findTableEntry(tables(seaNavigation).reperes, dr);
   const changeDeCap = row.outcome === 'derive' || row.outcome === 'derive-majeure' || (row.outcome === 'derive-mineure' && minorDriftBefore);
-  return { outcome: row.outcome, desc: row.desc, changeDeCap, courseChangeBonus: row.outcome === 'derive-majeure' ? seaNavigation.orientation.bonusDeDeriveMajeure : 0 };
+  return { outcome: row.outcome, desc: garanti(row.desc, row.outcome, 'texte du repère matérialisé'), changeDeCap, courseChangeBonus: row.outcome === 'derive-majeure' ? seaNavigation.orientation.bonusDeDeriveMajeure : 0 };
 }
 
 /** Le dé du tableau CHANGEMENT DE CAP, lu à l'appel. */

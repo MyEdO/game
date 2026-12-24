@@ -29,16 +29,16 @@ beforeEach(() => {
 
 describe('#5513 — le PNJ de scène membre d’une faction', () => {
   it('sa fiche porte sa faction et le Groupe qu’elle accorde ; le passant, ni l’une ni l’autre', () => {
-    const frere = ficheDuPnjDeScene(banc.getState(), 'frere')!;
+    const frere = ficheDuPnjDeScene(banc.getState(), 'frere', null)!;
     expect(frere.faction).toBe(CONFRERIE);
     expect(groupesDe(frere)).toContain(GROUPE_DE_LA_CONFRERIE);
-    const passant = ficheDuPnjDeScene(banc.getState(), 'passant')!;
+    const passant = ficheDuPnjDeScene(banc.getState(), 'passant', null)!;
     expect(passant.faction).toBeUndefined();
     expect(groupesDe(passant)).not.toContain(GROUPE_DE_LA_CONFRERIE);
   });
 
   it('sa fiche gardée garde sa faction à travers une sauvegarde et son chargement', () => {
-    garderLesFichesDesPnj(banc.getState, banc.setState, [ficheDuPnjDeScene(banc.getState(), 'frere')!]);
+    garderLesFichesDesPnj(banc.getState, banc.setState, [ficheDuPnjDeScene(banc.getState(), 'frere', null)!]);
     const texte = sauverLeBanc(banc);
     banc.setState({ fichesDesPnj: [] });
     chargerSurLeBanc(banc, texte);

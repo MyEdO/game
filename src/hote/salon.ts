@@ -3,7 +3,7 @@
  * l'ouverture que l'hôte tient et de la présence d'un réseau. Le noyau offre chaque attribution de siège
  * (`siegesOfferts`) ; ce module n'en nomme aucun verbe.
  */
-import { catalogueDu, siegeDuHeros, siegesDeLaTable, siegesOfferts, type Catalogue, type TableDesSieges } from '../noyau/index';
+import { catalogueDu, siegeDuHeros, siegesDeLaTable, siegesOfferts, type Catalogue, type ObjetDeSiege, type TableDesSieges } from '../noyau/index';
 import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { estObjet } from '../lib/objet.mjs';
@@ -46,6 +46,16 @@ const formulaire = (verbe: string, libelle: string, refus: string | null, champs
 /** Ce qu'est à la table le joueur du siège `seat` : en reconnexion, sinon l'hôte ou un invité, et s'il est vous. */
 const qualiteDuJoueur = (seat: number, moi: boolean, absent: boolean): string => (absent ? t('ecran.salon.qualite.absent')
   : [t(seat === 0 ? 'ecran.salon.qualite.hote' : 'ecran.salon.qualite.invite'), ...(moi ? [t('ecran.salon.qualite.vous')] : [])].join(t('ecran.separateur')));
+
+/** Le libellé de ce qui s'attribue à un siège. */
+function libelleDeLObjet(o: ObjetDeSiege): string {
+  switch (o.sorte) {
+    case 'mj': return t('ecran.salon.mj');
+    case 'emplacement': return t('party.slot.adventurer', { n: o.rang + 1 });
+    case 'participant': return t('coop.participant.offre', { id: o.participant, nom: o.nom });
+    default: return o.nom;
+  }
+}
 
 /** L'état du lien d'un invité. */
 function lienDeLInvite(net: TableDesSieges['net']): Ligne {
@@ -92,8 +102,8 @@ export function zonesDuSalon(etat: (TableDesSieges & { catalogue?: Catalogue }) 
     'salon.etat': etatDuSalon,
     'salon.gestes': gestes,
     'salon.sieges': etat === null ? [] : siegesOfferts(etat).map((o): Choix => ({
-      type: 'choix', id: o.id, ton: 'neutre', libelle: o.nom, focus: false, refus: null,
-      valeurs: o.choix.map((c): Bouton => ({ type: 'bouton', id: `${o.id}/${c.siege ?? 'ia'}`, libelle: c.nom, jeu: c.intention, presse: c.tenu, focus: false, detail: null, touche: null, refus: null })),
+      type: 'choix', id: o.id, ton: 'neutre', libelle: libelleDeLObjet(o.objet), focus: false, refus: null,
+      valeurs: o.choix.map((c): Bouton => ({ type: 'bouton', id: `${o.id}/${c.siege ?? 'ia'}`, libelle: c.nom ?? t('ecran.salon.ia'), jeu: c.intention, presse: c.tenu, focus: false, detail: null, touche: null, refus: null })),
     })),
   };
 }

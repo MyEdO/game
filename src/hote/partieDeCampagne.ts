@@ -24,7 +24,10 @@ import type { ContenuDUnJeu } from './contenu';
 import { refusDesResultats } from './jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe } from './partie';
 import { PROJECTION_SANS_BORNE, projeter, type Projection } from './projection';
-import { jouerLesGestesAttendus } from './rencontre';
+import {
+  jouerLesGestesAttendus,
+  choisirSansJoueur,
+} from './rencontre';
 import { jouerLeTourDeCampagne, type RencontreJouee, type TourJoue } from './tour';
 
 /** L'offre d'un établissement (`prendreLOffre`). */
@@ -94,7 +97,7 @@ export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, con
     sauver: (o, date) => snapshotSave(o.partie.etat(), date),
     recharger: (save) => rouvrirLaSauvegarde(save, contenu, sansPersistance),
     projeterLaPartie: (o) => projeter(o.partie.etat(), 0, 0, PROJECTION_SANS_BORNE),
-    jouerLeTour: (o) => jouerLeTourDeCampagne(o, contenu),
+    jouerLeTour: (o) => jouerLeTourDeCampagne(o, contenu, { choisir: choisirSansJoueur }),
   };
 }
 

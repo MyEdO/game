@@ -7,7 +7,7 @@ export const CHARRETTE_SOLIDE = { ...decorBoiteDeTest('charrette', 3, 1), solid:
 const coque = vehiculeDuLivreDeTest('charrette');
 export const CHARRETTE_A_PONT = {
   ...coque,
-  hull: { ...coque.hull!, footprint: 2, propulsion: 'terrestre' },
+  hull: { ...coque.hull!, footprint: 2 }, voies: [{ voie: { id: 'terrestre' } }],
   ponts: [[['+ + + + + + + + + +', ' c c c c c c c c c ', '+ + + + + + + + + +'].join('\n')], { c: 0 }],
 } satisfies NonNullable<LivreDeTest['vehicles.json']>[number];
 

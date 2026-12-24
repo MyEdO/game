@@ -87,7 +87,6 @@ export const FOLIO_RATCHET = new Set([
   // maladies.json
   'maladies.json:verole-cerebrale-a-taches-vertes', // p.131 -> 128
   // naval-traits.json
-  'naval-traits.json:blindage-bronze', // p.97 -> 98
   'naval-traits.json:cabine-de-luxe', // p.97 -> 98
   'naval-traits.json:clinfoc', // p.97 -> 98
   'naval-traits.json:embarcation-de-bord', // p.97 -> 98

@@ -375,8 +375,9 @@ export function selonLeBrouillon(ent: SceneEntity, avant: BrouillonSuivi, apres:
   }
   const [a, b] = [avant, apres].map((s) => ficheALaDivinite(s.brouillon, heros.carrieres, s.divinite));
   const designation = (x: { id: string; spec?: string }) => refKey(x.id, x.spec);
-  const { variante: tenue, ...reste } = heros;
-  const variante = JSON.stringify(a.variante) === JSON.stringify(b.variante) ? tenue : b.variante;
+  const { variante: _variante, options: _options, ...reste } = heros;
+  const suivie = <K extends 'variante' | 'options'>(cle: K) => (JSON.stringify(a[cle]) === JSON.stringify(b[cle]) ? heros : b)[cle];
+  const [variante, options] = [suivie('variante'), suivie('options')];
   const talents = decalees(heros.talents, a.talents, b.talents, designation, (x) => x.times ?? 1, ({ times: _t, ...x }, k) => (k > 1 ? { ...x, times: k } : x));
   const suivi = selonSonImportance({ ...ent, heros: {
     ...reste,
@@ -389,6 +390,7 @@ export function selonLeBrouillon(ent: SceneEntity, avant: BrouillonSuivi, apres:
     fate: decale(heros.fate, a.fate, b.fate),
     resilience: decale(heros.resilience, a.resilience, b.resilience),
     ...(variante ? { variante } : {}),
+    ...(options ? { options } : {}),
   } }, apres.brouillon);
   if (!fautesDuPersonnage(suivi).length) return suivi;
   const sansTalent: SceneEntity = { ...suivi, heros: { ...suivi.heros!, talents: [] } };

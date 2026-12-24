@@ -4,7 +4,7 @@ import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { nommerChamps } from './meta';
 import { structureDuDomaine } from './interne/domaine';
 import { ref } from './ref';
-import { effetSigneSchema, sourceRefSchema } from './valeurs';
+import { effetSigneSchema, enumNomme, sourceRefSchema } from './valeurs';
 
 export const facteurDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().min(1),
@@ -20,8 +20,35 @@ export const facteurDeJaugeSchema = structureDuDomaine(nommerChamps(z.strictObje
   source: { label: 'Source' },
 }), { raison: 'ce qui déplace une jauge : seul le catalogue des jauges (`jauges.json`) déclare des facteurs', ticket: 7488 });
 
+/** Ce que la partie constate à un lieu chaque période d'une jauge de lieu (`noyau/humeurDesLieux.ts`). EERC 103 l.13 ; EERC 108 l.5-39 */
+export const constatDuLieuSchema = enumNomme({
+  corvee: 'La milice est aux travaux',
+  sansCorvee: 'La milice n’est pas aux travaux',
+  guetAuComplet: 'Le Guet est au complet',
+  guetDegarni: 'Le Guet n’est pas au complet',
+  indemnise: 'Les habitants sont indemnisés',
+});
+
+export type ConstatDuLieu = z.output<typeof constatDuLieuSchema>;
+
+/** Un constat fait à un lieu et le facteur qu'il suscite. EERC 108 l.5-39 */
+export const circonstanceDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  fait: constatDuLieuSchema,
+  facteur: ref(z.string().min(1)),
+}), { fait: { label: 'Constat' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } }), {
+  raison: 'ce qu’un lieu fait à une jauge : seul le catalogue des jauges (`jauges.json`) le dit', ticket: 7672,
+});
+
 /** Un facteur désigné, l'un de ceux d'une jauge : le formulaire d'une op `jauge` les offre au point (`noeudDuChampAuPoint`). */
 export const facteurDeLaJaugeSchema = ref(z.string().min(1));
+
+/** Le facteur d'une jauge de lieu, que note un fait du lieu. EERC 103 l.41 */
+export const facteurDuneJaugeDeLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  jauge: ref('jauge', undefined, 'lieu'),
+  facteur: facteurDeLaJaugeSchema,
+}), { jauge: { label: 'Jauge du lieu' }, facteur: { label: 'Facteur', texte: { regime: 'technique' } } }), {
+  raison: 'ce qu’un travail fini fait à l’humeur d’un lieu : seul `mass-battle.json` le dit', ticket: 7672,
+});
 
 /** Refuse à `path` un `facteur` que la jauge `jauge` ne porte pas sous `cat` ; une jauge inconnue est refusée par sa référence. */
 export function refuserLeFacteurInconnu(jauge: string, facteur: string, cat: Catalogue, ctx: z.RefinementCtx, path: (string | number)[]): void {

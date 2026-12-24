@@ -228,5 +228,5 @@ const MODIFICATIONS: NonNullable<JeuOuvert['composition']['modifications']> = {
  *  change à la nouvelle partie (MyEdO/game#7000), et les espèces du livre fan Peuples du bestiaire, celles de ses bandes
  *  (MyEdO/game#5216, MyEdO/game#5998), et leurs variantes (#6003). CRB 005 l.13 ; CRB 102 l.19 ; LDB 76 l.45 */
 export const COMPOSITION = {
-  coeur: COEUR, regles: { 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true }, modifications: MODIFICATIONS, livre: LIVRE,
+  coeur: COEUR, regles: { 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true, 'groupe-evanoui-se-reveille': true }, modifications: MODIFICATIONS, livre: LIVRE,
 } as const;

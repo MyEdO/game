@@ -30,8 +30,10 @@ import {
   type MentionDuPorteur,
   montantDe,
 } from './types';
-import { bonus, bonusDeForce, caracDeProfil } from './characteristics';
-import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures/dispatch';
+import { bonusDeForce, caracDeProfil } from './characteristics';
+import { lectureDuProfil } from './formule';
+import { traitEncumbranceFactor } from './combatFeatures/dispatch';
+import { talentFormule } from './combatFeatures/talents';
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
 import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } from './weaponGroup';
 import type { TriggeredEffect } from './flowCore';
@@ -969,10 +971,11 @@ export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'
   return it.ebauche ? t('objet.ebauche', { objet: nom }) : nom;
 }
 
-/** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 */
+/** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 · CRB 021 l.644, l.660 */
 export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const factor = traitEncumbranceFactor(c, cat);
-  return (bonus(caracDeProfil(c, 'force', cat)) + bonus(caracDeProfil(c, 'endurance', cat))) * factor + talentEncumbranceBonus(c, cat);
+  const profil = lectureDuProfil((k) => caracDeProfil(c, k, cat));
+  return (profil.bonusDe('force') + profil.bonusDe('endurance')) * factor + talentFormule(c, 'encumbranceBonus', cat, profil);
 }
 
 /** La table d'essayage de l'armure `it` (`weaponGroups.essayage`), hors barde ; sans la règle `armure-recuperee`, aucune.

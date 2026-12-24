@@ -202,7 +202,7 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
       expect(faitsDuJournal(banc.getState().battle!.log, 'presence').filter((r) => r.fait.cible === enemy.id), 'la cible sortie, une fois').toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: enemy.id, camp: 'hostile', raison: 'repousse', valeur: -1 } }]);
     });
 
-    it("seuil ATTEINT (Blessures = atOrBelowPercent%) → la cible sort (MDG 15 l.143 « tombe à la moitié »)", () => {
+    it("seuil ATTEINT (Blessures = atOrBelowPercent%) → la cible sort (MDG 15 l.138 « tombe à la moitié »)", () => {
       startFixtureCombat();
       const b = banc.getState().battle!;
       const enemy = b.combatants.find((c) => c.kind === 'ennemi')!;

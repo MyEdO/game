@@ -53,7 +53,7 @@ import {
   type CreatorDraft,
 } from './creation/brouillon';
 import { magieMineureOuverte } from '../engine/grimoire';
-import { talentMaxReached } from '../engine/careerSlots';
+import { refusDeLaPrise } from '../engine/careerSlots';
 import { planDe } from './monde/planDuNiveau';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -90,12 +90,12 @@ function recruesManquantes(p: Pick<ProfilDeCompagnie<Livre>, 'recrues'>, vivants
 }
 
 /** Le Talent de carrière du brouillon `d` que vise la recrue `r` : le premier Talent du niveau 1 de son plan (`planDe`)
- *  parmi les options du Talent de carrière (`careerTalentOptions`) dont ses Talents d'espèce n'atteignent pas le Maxi
- *  (`talentMaxReached`) ; un joker que le plan nomme sans spécialisation est rendu sans elle, la levée la tire
+ *  parmi les options du Talent de carrière (`careerTalentOptions`) que ses Talents d'espèce ne ferment pas
+ *  (`refusDeLaPrise`) ; un joker que le plan nomme sans spécialisation est rendu sans elle, la levée la tire
  *  (`withDefaultCareerTalent`). LDB 05 l.535 ; LDB 10 l.18 ; CRB 016 l.5 */
 function talentDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue): RefDesignee | undefined {
   const especeSeule = probeHero(d, false, false, cat);
-  const libre = (o: RefDesignee) => !talentMaxReached(especeSeule, o.id, o.spec, cat);
+  const libre = (o: RefDesignee) => !refusDeLaPrise(especeSeule, o, cat);
   const vises = planDe({ career: carriereDeLaRecrue(r, cat), planDeCarriere: r.plan }, cat)?.talents['1'] ?? [];
   const options = careerTalentOptions(d, cat);
   for (const v of vises) {

@@ -707,10 +707,10 @@ export interface MarqueServie extends MarqueDEtat {
 /** La marque `m` telle que le pont la sert (`MarqueServie`). */
 const servirLaMarque = (m: MarqueDEtat): MarqueServie => ({ ...m, texte: texteDeLaMarque(m) });
 
-/** Le remplaçant de la réponse en JSON : un élément qui porte un aperçu sans détail reçoit pour détail, que Godot montre
+/** Le remplaçant de la réponse en JSON : un élément à `detail` nul qui porte un aperçu reçoit pour détail, que Godot montre
  *  au survol (`projet/scripts/bulle.gd`), le résumé du texte de son aperçu (`resume`), sa seule source. */
 export const bulleDeLApercu = (_cle: string, v: unknown): unknown => {
-  if (!v || typeof v !== 'object' || !('apercu' in v) || ('detail' in v && v.detail)) return v;
+  if (!v || typeof v !== 'object' || !('apercu' in v) || !('detail' in v) || v.detail) return v;
   const detail = resume((v.apercu as Apercu | undefined)?.texte ?? null);
   return detail ? { ...v, detail } : v;
 };

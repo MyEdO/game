@@ -202,7 +202,7 @@ export function issueDeLObjectif(s: Pick<Jeu, 'possessions' | 'objetsAuSol'>, vc
     }
     case 'woundsThreshold': {
       if (vc.targetId === undefined) return victoireSi(!auCombat.ennemis);
-      // MDG 15 l.143
+      // MDG 15 l.138
       const target = inBattleId(battle, vc.targetId.id);
       return victoireSi(!auCombat.ennemis || (!!target && auSeuilDeBlessures(target, vc.atOrBelowPercent)));
     }
@@ -215,5 +215,5 @@ export function issueDeLObjectif(s: Pick<Jeu, 'possessions' | 'objetsAuSol'>, vc
   }
 }
 
-/** `c` est-il à `pct` % de ses Blessures de départ OU MOINS ? MDG 15 l.143, l.166-168 */
+/** `c` est-il à `pct` % de ses Blessures de départ OU MOINS ? MDG 15 l.138, l.146 */
 export const auSeuilDeBlessures = (c: Combatant, pct: number): boolean => !!c.wounds && c.wounds.max > 0 && c.wounds.current * 100 <= c.wounds.max * pct;

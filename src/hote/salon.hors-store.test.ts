@@ -80,8 +80,9 @@ describe('zonesDuSalon — par état (Z4)', () => {
       .toEqual([['Hôte', true, true, false, ['h0']], ['Anna', false, false, true, []]]);
     expect(z['salon.gestes']).toEqual([...quitter, fermer]);
     const offres = siegesOfferts(hote);
-    expect(z['salon.sieges'].map((c) => [c.id, c.libelle, c.refus])).toEqual(offres.map((o) => [o.id, o.nom, null]));
-    expect(z['salon.sieges'].map((c) => c.valeurs.map((b) => [b.libelle, b.jeu, b.presse, b.refus]))).toEqual(offres.map((o) => o.choix.map((c) => [c.nom, c.intention, c.tenu, null])));
+    expect(z['salon.sieges'].map((c) => [c.id, c.refus])).toEqual(offres.map((o) => [o.id, null]));
+    expect(z['salon.sieges'].map((c) => c.libelle)).toEqual(['Gunnar', ...[2, 3, 4].map((n) => t('party.slot.adventurer', { n })), t('ecran.salon.mj')]);
+    expect(z['salon.sieges'].map((c) => c.valeurs.map((b) => [b.libelle, b.jeu, b.presse, b.refus]))).toEqual(offres.map((o) => o.choix.map((c) => [c.nom ?? t('ecran.salon.ia'), c.intention, c.tenu, null])));
   });
 
   it('offre le rattachement d’un participant connu aux seuls sièges actifs', () => {

@@ -4854,7 +4854,70 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Talent Résistance à la Magie, −2 DR par prise, première prise (LDB 07 l.105), par point d’Indice (−1 DR) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magic-resistance",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "336b16ca8f97b317"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.174"
+        },
+        "passive": [
+          {
+            "op": "incomingSpellDRMod",
+            "amount": -3,
+            "auTest": true
+          }
+        ],
+        "incompatible": [
+          {
+            "id": "focalisation",
+            "type": "skill"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "type": "talent"
+          },
+          {
+            "id": "beni",
+            "type": "talent"
+          },
+          {
+            "id": "magie-du-chaos",
+            "type": "talent"
+          },
+          {
+            "id": "invocation",
+            "type": "talent"
+          },
+          {
+            "id": "magie-mineure",
+            "type": "talent"
+          },
+          {
+            "id": "sorcier",
+            "type": "talent"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "ruse",
@@ -6087,7 +6150,20 @@
     "id": "feu-de-tzeentch",
     "type": "traits",
     "label": "Feu de Tzeentch",
-    "desc": "La créature est enveloppée du feu de Tzeentch qui s’échappe fréquemment du bout des doigts, de la bouche ou des yeux brûlants. Toutes les créatures du même type (par exemple, toutes les horreurs roses ou toutes les horreurs bleues) à proximité mettent leur pouvoir en commun. Une horreur est choisie pour être le focaliseur (Lanceur), et peut lancer 1 Sort de Tzeentch pendant son tour. Les horreurs roses lancent le Sort Feu rose de Tzeentch ; les autres créatures lancent le Sort Feu bleu de Tzeentch. Chaque créature supplémentaire du même type possédant le Feu de Tzeentch ajoute +1 DR, jusqu’à un maximum de +9 DR.",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-de-creature-le-feu-de-tzeentch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8b975d54eb267245"
+        }
+      ]
+    },
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 84
@@ -10384,6 +10460,48 @@
         "terrain": {
           "choix": true
         }
+      }
+    ]
+  },
+  {
+    "id": "longue-barbe",
+    "type": "traits",
+    "label": "Longue Barbe",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 50,
+      "note": "DPG 19 l.101-103"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "longbeards",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "c3a51eb7ea726fe0"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "statusMod",
+        "amount": 1,
+        "groupes": [
+          "nain"
+        ],
+        "plancher": {
+          "tier": "or",
+          "standing": 1
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 10,
+        "contexte": "etat"
       }
     ]
   },
