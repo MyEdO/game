@@ -39591,7 +39591,18 @@
      "page": 48,
      "note": "Lustria 21 l.49"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "complet": 20
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "humain-guet",
+       "nombre": 20
+      }
+     ]
+    }
    },
    {
     "id": "tour-d-eriksson",
@@ -39822,6 +39833,14 @@
      "book": "lustria",
      "page": 48,
      "note": "Lustria 21 l.41"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "humain-guet",
+       "nombre": 8
+      }
+     ]
     }
    },
    {
@@ -39857,7 +39876,15 @@
       },
       "label": "Les chaînes du Keðja Nes"
      }
-    ]
+    ],
+    "effectif": {
+     "garnison": [
+      {
+       "id": "humain-guet",
+       "nombre": 12
+      }
+     ]
+    }
    },
    {
     "id": "quartier-des-etrangers",
@@ -40054,7 +40081,18 @@
     "region": {
      "id": "skeggi"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 12
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "humain-guet",
+       "nombre": 12
+      }
+     ]
+    }
    },
    {
     "id": "quartier-des-explorateurs",
@@ -40075,7 +40113,18 @@
     "region": {
      "id": "skeggi"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 12
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "humain-guet",
+       "nombre": 12
+      }
+     ]
+    }
    },
    {
     "id": "kings-hill",
@@ -40125,7 +40174,18 @@
      "page": 50,
      "note": "Lustria 21 l.97, l.99"
     },
-    "presenceDuGuet": 2
+    "presenceDuGuet": 2,
+    "guet": {
+     "complet": 30
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "humain-guet",
+       "nombre": 30
+      }
+     ]
+    }
    },
    {
     "id": "scarp",
@@ -40151,6 +40211,14 @@
      "book": "lustria",
      "page": 50,
      "note": "Lustria 21 l.107"
+    },
+    "effectif": {
+     "garnison": [
+      {
+       "id": "humain-guet",
+       "nombre": 8
+      }
+     ]
     }
    },
    {
@@ -40172,7 +40240,18 @@
     "region": {
      "id": "skeggi"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 12
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "humain-guet",
+       "nombre": 12
+      }
+     ]
+    }
    },
    {
     "id": "chain-rock",
@@ -40208,7 +40287,18 @@
       "label": "Les chaînes de Chain Rock"
      }
     ],
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "complet": 20
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "humain-guet",
+       "nombre": 20
+      }
+     ]
+    }
    },
    {
     "id": "district-raudur",
@@ -40235,7 +40325,18 @@
      "page": 50,
      "note": "Lustria 21 l.87"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "complet": 12
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "humain-guet",
+       "nombre": 12
+      }
+     ]
+    }
    },
    {
     "id": "taudis",
@@ -40256,7 +40357,18 @@
     "region": {
      "id": "skeggi"
     },
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "guet": {
+     "complet": 8
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "humain-guet",
+       "nombre": 8
+      }
+     ]
+    }
    },
    {
     "id": "quartier-des-marchands",
@@ -40277,7 +40389,18 @@
     "region": {
      "id": "skeggi"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "complet": 20
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "humain-guet",
+       "nombre": 20
+      }
+     ]
+    }
    },
    {
     "id": "fermes",
@@ -40298,7 +40421,18 @@
     "region": {
      "id": "skeggi"
     },
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "guet": {
+     "complet": 8
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "humain-guet",
+       "nombre": 8
+      }
+     ]
+    }
    }
   ],
   "routes": [

@@ -7,6 +7,7 @@
 import { campOf } from '../../engine/relations';
 import { bonusDe } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
+import { groupesDe, groupMatch } from '../../engine/groups';
 import type { OpPassive, PassiveMod } from '../../engine/ops';
 import { estLieeAuMaitre, type Possession } from '../../engine/possession';
 import { effectiveTalents } from '../../engine/talentsPossedes';
@@ -65,6 +66,7 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
         const sameCamp = campOf(c) === campOf(src);
         if (aura.affects === 'ennemis' && sameCamp) continue;
         if (aura.affects === 'allies' && !sameCamp) continue;
+        if (aura.groupes && !aura.groupes.some((g) => groupMatch(g, groupesDe(c)))) continue;
         const ensemble = !src.pos && !c.pos && maitreOuSoi(c) === maitreOuSoi(src);
         if (!ensemble && (!src.pos || !c.pos || distanceDeCombat(scene, src, c) * mpt > rangeM)) continue;
         const projected = structuredClone(aura.passive).map((op) => ({ op, ...(emetteur ? { src: emetteur } : {}), de: src.id }));

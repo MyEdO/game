@@ -375,7 +375,7 @@ export const SURFACES_HORS_PENDING = [
   { key: 'recitDeVoyage', tientLaMain: (s) => !!s.travelRecap && s.mode === 'exploration' && !s.dialogue && !s.worldMapOpen, sortie: 'monde' },
   // L'écran du lieu où se tient le groupe, sous les écrans de ses services, la carte et le récit de l'arrivée ; sa
   // sortie, « Explorer », entre dans la scène du lieu.
-  { key: 'ecranDuLieu', tientLaMain: (s) => !!s.lieuOuvert && s.mode === 'exploration' && !s.travelPlan && !s.dialogue && !s.interlude, sortie: 'monde' },
+  { key: 'ecranDuLieu', tientLaMain: (s) => !!s.lieuOuvert && s.mode === 'exploration' && s.screen !== 'massBattle' && !s.travelPlan && !s.dialogue && !s.interlude, sortie: 'monde' },
   // La conversation (#1262) : la scène la porte, elle ne tient pas la main ; sa réponse est une décision de groupe, au
   // siège du MONDE (`ownsGroupDecision`).
   { key: 'dialogue', tientLaMain: () => false, ouverte: (s) => !!s.dialogue, owner: () => WORLD_STEP_OWNER },
@@ -389,7 +389,7 @@ export const SURFACES_HORS_PENDING = [
     key: 'batailleDeMasse', tientLaMain: (s) => !!s.massBattle && s.screen === 'massBattle',
     ouverte: (s) => !!s.massBattle && (s.screen === 'massBattle' || s.massBattle.phase === 'prep'),
     validation: 'monde', sortie: 'monde',
-    sortieFermee: (s) => (s.pendingCascade ? 'etapesDues' : s.screen === 'massBattle' ? null : 'preparationDeBataille'),
+    sortieFermee: (s) => (s.pendingCascade ? 'etapesDues' : s.screen !== 'massBattle' ? 'preparationDeBataille' : s.massBattle!.suite && s.massBattle!.phase !== 'over' ? 'batailleEnCours' : null),
   },
   // La création en cours (#6048) : elle ne tient pas la main ; le siège de son porteur y joue, l'engage ou l'abandonne. Elle
   // CÈDE à une cascade en cours (`!s.pendingCascade`, patron de l'infirmerie) : ses tirages y sont des étapes.

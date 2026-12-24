@@ -114077,5 +114077,224 @@
         "note": "TOS 15 l.387"
       }
     }
+  },
+  {
+    "id": "charrette-a-cadavres",
+    "type": "creatures",
+    "label": "Charrette à cadavres",
+    "title": null,
+    "folder": "Les morts sans repos",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": 20,
+      "capacite-de-tir": null,
+      "force": 40,
+      "endurance": 50,
+      "initiative": 5,
+      "agilite": 10,
+      "dexterite": 10,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 36
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "Membres",
+        "count": 5,
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "constricteur"
+      },
+      {
+        "id": "corruption",
+        "arg": "moderee"
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "glas-des-morts"
+      },
+      {
+        "id": "increvable"
+      },
+      {
+        "id": "infravision"
+      },
+      {
+        "id": "insensible-a-la-douleur"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "mort-vivant"
+      },
+      {
+        "id": "peur",
+        "value": 3
+      },
+      {
+        "id": "se-cabrer"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      },
+      {
+        "id": "vigueur-mortuaire"
+      }
+    ],
+    "optionals": [
+      {
+        "note": "swap",
+        "label": "Brasero de malefeu à la place du glas",
+        "remove": [
+          "glas-des-morts"
+        ],
+        "grant": [],
+        "ajouteTraits": [
+          {
+            "id": "brasero-de-malefeu"
+          }
+        ]
+      },
+      {
+        "id": "dresse-monture"
+      },
+      {
+        "id": "infecte"
+      },
+      {
+        "id": "maladie"
+      },
+      {
+        "id": "parasite"
+      },
+      {
+        "id": "perturbant"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "night-parade",
+      "page": 19,
+      "note": "TNP 23 l.17-33, Corpse Cart"
+    },
+    "grantGroups": [
+      "mort-vivant"
+    ],
+    "milieux": [
+      "cimetiere",
+      "route"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "night-parade",
+        "page": 19,
+        "note": "TNP 23 l.7, l.37"
+      }
+    },
+    "harvest": {
+      "rarity": "rare",
+      "maison": "Mort relevé par une nécromancie peu commune, comme le Revenant (ZI 13 l.372)."
+    },
+    "appearance": {
+      "species": "fabrique-par-magie"
+    }
+  },
+  {
+    "id": "destrier-du-chaos",
+    "type": "creatures",
+    "label": "Destrier du Chaos",
+    "title": null,
+    "folder": "Les perdus et les damnés",
+    "genre": {
+      "id": "cheval"
+    },
+    "char": {
+      "M": 8,
+      "capacite-de-combat": 35,
+      "capacite-de-tir": null,
+      "force": 55,
+      "endurance": 35,
+      "initiative": 31,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": 15,
+      "force-mentale": 15,
+      "sociabilite": 10,
+      "B": 24
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "Sabots et cornes",
+        "natural": true
+      },
+      {
+        "id": "dresse-guerre"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "taille",
+        "arg": "grande"
+      }
+    ],
+    "optionals": [
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "mutation"
+      }
+    ],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "warband-of-bayl",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mounts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3b7ef6352ac5fc2a"
+        }
+      ]
+    },
+    "source": {
+      "book": "warband-of-bayl",
+      "page": 8,
+      "note": "WBM 07 l.7-15, Chaos Steed"
+    },
+    "appearance": {
+      "species": "cheval"
+    },
+    "grantGroups": [
+      "mutants"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
+    }
   }
 ]

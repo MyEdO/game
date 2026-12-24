@@ -1258,12 +1258,21 @@ export function passiveMoveMod(c: Combatant, cat: Catalogue = catalogueDuProcess
   return mods.reduce((s, o) => (o.plancher === undefined ? s : s + malusAuPlancher(o.mod, o.plancher, c.movement + s)), libres);
 }
 
-/** Les `skillMod` ADDITIFS (mutation/qualité/port d'armure, kind `intrinseque`), les siens et ceux qu'une aura lui projette
- *  (`passifsProjetes`), dont la Compétence couvre celle du Test `skill` (`refCouvre`). Lu par `testValue` ; distinct des pénalités de séquelles
+/** Ce qu'il reste du pool `candidats` d'auras : la pire pénalité et le meilleur bonus, chacun le premier de sa grandeur
+ *  (`montant`). LDB 85 l.262 */
+export function extremesDuPoolDAuras<T>(candidats: readonly T[], montant: (c: T) => number): T[] {
+  const extreme = (signe: 1 | -1) => candidats.filter((c) => montant(c) * signe > 0)
+    .reduce<T | undefined>((tenant, c) => (tenant === undefined || montant(c) * signe > montant(tenant) * signe ? c : tenant), undefined);
+  return [extreme(-1), extreme(1)].filter((c): c is T => c !== undefined);
+}
+
+/** Les `skillMod` ADDITIFS (mutation, qualité, port d'armure, kind `intrinseque`), puis ceux des auras
+ *  (`extremesDuPoolDAuras`), dont la Compétence couvre celle du Test `skill` (`refCouvre`). Lu par `testValue` ; distinct des pénalités de séquelles
  *  (`traumaSkillPenalty`). */
 export function passiveSkillParts(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   if (!skill) return [];
-  return [...pmodsFull(c, 'skillMod', true, cat), ...filtrerPmods(c.passifsProjetes ?? [], 'skillMod', true)].filter((m) => refCouvre((m.op as Extract<GameOp, { op: 'skillMod' }>).skill, skill));
+  const duSujet = (mods: readonly PassiveMod[]) => mods.filter((m) => m.op.op === 'skillMod' && refCouvre(m.op.skill, skill));
+  return [...duSujet(pmodsFull(c, 'skillMod', true, cat)), ...extremesDuPoolDAuras(duSujet(c.passifsProjetes ?? []), (m) => (m.op as Extract<GameOp, { op: 'skillMod' }>).mod)];
 }
 
 /** Σ de `passiveSkillParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
