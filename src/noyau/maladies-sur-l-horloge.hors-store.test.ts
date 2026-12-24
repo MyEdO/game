@@ -19,7 +19,7 @@ import { lesDesA } from './battleRng.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
-import { openCombatEndCascade } from './combatFlow';
+import { constaterLesMisesHorsDeCombat, openCombatEndCascade } from './combatFlow';
 import { avecLaPosition, ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { emptyScene } from './monde/scene';
 import { openRestNight, type PendingRest } from './restFlow';
@@ -196,6 +196,9 @@ describe.each(['4e', '5e'] as const)('hors de la compagnie du groupe, les Tests 
         lesDesA(200, de, () => b.getState().avancerLeTemps(vecues - (b.getState().gameTime - 23 * 60)));
         expect(lire().diseases, `à ${vecues} min`).toMatchObject(de === 1 ? [] : [{ id: TENACE, minutesLeft: 30 * J - (vecues - reste), infectedMinutes: vecues, activeDaysElapsed: 1 }]);
         expect(lire().diseases?.[0]?.endTestPending).toBeUndefined();
+        // La mort de la Toxine attend son choix (LDB 17 l.29-32), que la fin du verbe offre (`partie.ts`).
+        constaterLesMisesHorsDeCombat(b.getState, b.setState);
+        if (b.getState().pendingFateSave) b.getState().fenetreChoisir('destin', 'issue', 'survivre');
       }
     },
   );

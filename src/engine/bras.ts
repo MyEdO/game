@@ -1,4 +1,5 @@
 /** CRB 038 l.218+260+272+280. Une main absente peut encore laisser un bras pour un bouclier sanglé. */
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, Main, Trauma } from './types';
 import { brasDeLaMain } from './localisations';
 import { effetsAgissants } from './suspension';
@@ -23,10 +24,14 @@ export function prosthesisCancels(c: Porteur, t: Trauma, aspect: 'movement' | 'a
   });
 }
 
-/** CRB 038 l.260+272+280. Une main immobilisée ou privée de quatre doigts existe
+/** Ce que la séquelle `t` a fait perdre : son `atteinte`, celle de sa fiche à défaut. LDB 18 l.243-281 ; CRB 038 l.254-302 */
+export const partiePerdue = (t: Trauma, cat: Catalogue): Trauma['atteinte'] =>
+  t.atteinte ?? entreeDe('traumas', t.traumaId, cat)?.effetCrb?.atteinte;
+
+/** LDB 18 l.243, l.263 ; CRB 038 l.260+272+280. Une main immobilisée ou privée de quatre doigts existe
  * encore. La prothèse compense l'usage sans effacer la perte ni les PX investis. */
-export function perteDeLaMainPrincipale(c: Porteur): Trauma | undefined {
-  return c.traumas?.find((t) => t.crb && t.atteinte === 'main' && t.location === brasDeLaMain('main'));
+export function perteDeLaMainPrincipale(c: Porteur, cat: Catalogue): Trauma | undefined {
+  return c.traumas?.find((t) => t.location === brasDeLaMain('main') && partiePerdue(t, cat) === 'main');
 }
 
 /** Partie du membre qui empêche encore l’usage de la main demandée. */

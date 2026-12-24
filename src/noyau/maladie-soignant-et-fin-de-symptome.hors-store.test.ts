@@ -79,7 +79,7 @@ const livre: Livre = {
     { type: 'symptoms', id: CRACHATS, label: 'Crachats du banc', source, capabilities: { contagious: true } },
     {
       type: 'symptoms', id: PUSTULES, label: 'Pustules du banc', source, aLaFin: fin('calme'),
-      variants: [{ when: { coeur: '5e' }, source: source5e, passive: null, passiveBySeverity: null, effects: null, onTick: null, aLaFin: fin('resistance'), perteLocalisee: null, persistance: null, visiblePassive: null, visibleLocations: null, capabilities: null, groupeDeRemede: null, incision: null }],
+      variants: [{ when: { coeur: '5e' }, source: source5e, passive: null, passiveBySeverity: null, effects: null, onTick: null, aLaFin: fin('resistance'), perteLocalisee: null, persistance: null, visiblePassive: null, visibleLocations: null, capabilities: null, groupeDeRemede: null, incision: null, grantsManeuvers: null }],
     },
   ],
   'maladies.json': [
@@ -88,7 +88,7 @@ const livre: Livre = {
   ],
   'localisation.json': {
     ...garanti(bibliotheque['localisation.json'], 'localisation', 'table du banc'),
-    personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 80, loc: 'corps' }, { min: 81, max: 100, loc: 'jambeD' }] } },
+    shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 80, loc: 'corps' }, { min: 81, max: 100, loc: 'jambeD' }] },
   },
 };
 const sous = (coeur: Coeur) => catalogueDeTest({ ...livre, coeur });

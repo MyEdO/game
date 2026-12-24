@@ -1,16 +1,19 @@
 import { nommerChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 /** LDB 48. */
 import { z } from 'zod';
 import {
-  castingKindSchema,
   charKeySchema,
   couleurHexSchema,
   enumNomme,
+  matiereDArmureSchema,
   sourceRefSchema,
+  castingKindSchema,
   environnementDeSceneSchema,
 } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { effetDeclencheHorsSourcesSchema, executeesDe, flowTestSchema } from '../grammaire/mecanique';
+import { composantDuDomaineSchema } from '../grammaire/incantation';
 import { idDe, ref, refOuSpec, refs } from '../grammaire/ref';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
@@ -19,6 +22,9 @@ export const cleDeTableDuDomaineSchema = enumNomme({ arcaneMark: 'Marques Arcani
 
 export const file = 'domains.json';
 export const famille = 'entite';
+
+/** Le passage qui porte un modificateur du Vent ou son annulation : adressé au livre, ou écrit ici. */
+const PROSE: ContexteProse = { type: 'domains', exigeProse: true };
 
 /** LDB 48. */
 export const missileBypassSchema = enumNomme({ metal: 'PA métalliques', nonMagic: 'PA non magiques' });
@@ -56,8 +62,8 @@ export const domainCircumstanceSchema = enumNomme({
 });
 
 /** Champs qu'une variante de `domains.json` republie (`variantOf`), lus sur l'entrée effective du catalogue composé
- *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.9, l.143, l.219, l.295 */
-export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers'] as const;
+ *  (`entreeDe`). CRB 070 l.71 ; CRB 071 l.9, l.143, l.219, l.295 ; CRB 072 l.9-11, l.81 */
+export const VARIANT_RESOLVED_FIELDS = ['castBonus', 'environmentBonus', 'casterOps', 'effects', 'windModifiers', 'composant'] as const;
 
 const doc = document(
   'domains',
@@ -65,6 +71,10 @@ const doc = document(
   {
 
     wind: z.string().optional(),
+    /** LDB 49 l.5-7 ; LDB 50 l.43 ; LRCC 23 l.283, l.415 ; ADE II 02 l.1015 ; CRB 070 l.99 ; CRB 072 l.81 */
+    focalisation: refs('domain', { min: 1 }).optional(),
+    /** LDB 46 l.150-152 ; HEPG 41 l.11 */
+    armureIgnoree: z.array(matiereDArmureSchema).min(1).optional(),
     /** #3771 */
     couleur: couleurHexSchema.optional(),
     /** #3771 */
@@ -101,7 +111,24 @@ const doc = document(
       bonus: { label: 'bonus' },
     }).optional(),
 
-    environmentBonus: nommerChamps(z.strictObject({ environments: z.array(environnementDeSceneSchema).min(1), mod: z.number() }), { environments: { label: 'environnements' }, mod: { label: 'modificateur' } }).optional(),
+    /** LDB 48 l.690 ; CRB 070 l.71, l.95-109 */
+    environmentBonus: nommerChamps(z.strictObject({
+      environments: z.array(environnementDeSceneSchema),
+      mod: z.number().optional(),
+      donne: enumNomme({ avantage: 'Avantage' }).optional(),
+      tests: z.array(enumNomme({ incantation: 'Incantation', focalisation: 'Focalisation' })).min(1).optional(),
+    }), {
+      environments: { label: 'environnements' },
+      mod: { label: 'modificateur' },
+      donne: { label: 'don' },
+      tests: { label: 'Tests', hint: 'Absent : l’Incantation et la Focalisation' },
+    }).superRefine((b, ctx) => {
+      if ((b.mod === undefined) === (b.donne === undefined)) ctx.addIssue({ code: 'custom', path: ['donne'], message: 'Le lieu d’un Vent donne un modificateur OU un Avantage, exactement l’un des deux.' });
+      if (b.mod !== undefined && !b.environments.length) ctx.addIssue({ code: 'custom', path: ['environments'], message: 'Un modificateur de lieu nomme au moins un environnement.' });
+      if (b.donne !== undefined && b.tests?.join() !== 'focalisation') ctx.addIssue({ code: 'custom', path: ['tests'], message: 'L’Avantage d’un lieu vaut au seul Test de Focalisation (CRB 070 l.71).' });
+    }).optional(),
+    /** CRB 072 l.9-11, l.81 */
+    composant: composantDuDomaineSchema.optional(),
     /** LDB 49. */
     sorcery: z.boolean().optional(),
     /** MDG 02 l.178-186. */
@@ -126,7 +153,7 @@ const doc = document(
       critFumbleOnTens: { label: 'critiques et maladresses sur les dizaines' },
     }).optional(),
     /** VDM 04 l.48-56 ; VDM 05 l.38-44 ; VDM 06 l.34-38 ; VDM 07 l.42-48 ; VDM 08 l.36-40 ; VDM 09 l.38-42 ; VDM 10 l.38-42 ; VDM 11 l.38-44. */
-    windModifiers: z.array(nommerChamps(z.strictObject({
+    windModifiers: z.array(nommerChamps(proseAdressable(z.strictObject({
       /** Tests portés par le modificateur. */
       tests: z.array(enumNomme({ incantation: 'Incantation', focalisation: 'Focalisation', 'seconde-vue': 'Seconde Vue' })).min(1),
       /** Delta de DR appliqué au Test. */
@@ -135,36 +162,34 @@ const doc = document(
        *  ABSENT = permanent. */
       when: z.array(domainCircumstanceSchema).min(1).optional(),
 
-      cancelledBy: nommerChamps(z.strictObject({
+      cancelledBy: nommerChamps(proseAdressable(z.strictObject({
         circumstance: domainCircumstanceSchema,
         requiresSkill: refOuSpec('skill').optional(),
         test: flowTestSchema,
         sustained: z.boolean().optional(),
         source: sourceRefSchema,
-        /** Passage RAW VERBATIM qui porte l'annulation (règle stricte 5). */
-        desc: z.string(),
-      }), {
+      }), PROSE), {
         circumstance: { label: 'circonstance' },
         requiresSkill: { label: 'Compétence requise' },
         test: { label: 'Test' },
         sustained: { label: 'maintenu' },
         source: { label: 'source' },
-        desc: { label: 'texte' },
+        ...META_PROSE,
       }).optional(),
       source: sourceRefSchema,
-      /** Passage RAW VERBATIM qui porte le modificateur (règle stricte 5). */
-      desc: z.string(),
-    }), {
+    }), PROSE), {
       tests: { label: 'Tests' },
       dr: { label: 'DR' },
       when: { label: 'condition' },
       cancelledBy: { label: 'annulation' },
       source: { label: 'source' },
-      desc: { label: 'texte' },
+      ...META_PROSE,
     })).optional(),
   },
   {
     wind: { label: 'Vent de magie', hint: 'Couleur associée (Aqshy, Ghyran…), extraite du texte' },
+    focalisation: { label: 'Focalisations', hint: 'Les Spécialisations de Focalisation qui canalisent le Domaine, l’une d’elles suffit ; vide : la sienne' },
+    armureIgnoree: { label: 'Matières d’armure sans malus', hint: 'Les matières d’armure qui ne pénalisent pas l’Incantation et la Focalisation des Sorts du Domaine' },
     couleur: { label: 'Teinte des effets', hint: 'Teinte `#rrggbb` des effets visuels d’un Sort du Domaine, à la place de celle de son rendu' },
     rendu: { label: 'Rendu des Sorts', hint: 'Rendu visuel et sonore d’un Sort du Domaine (`rendus.json`), à défaut celui des Sorts des Vents' },
     arcane: { label: 'Magie des Arcanes : Type de Souffle', hint: 'Domaine ouvert via le Talent Magie des Arcanes ; Type du sort Souffle (LDB 47 l.509)' },
@@ -184,9 +209,10 @@ const doc = document(
     casterOps: { label: 'Effets appliqués au lanceur', hint: 'Ops appliquées au lanceur après une incantation réussie' },
     castBonus: { label: 'Bonus d’incantation conditionnel', hint: 'Bonus lié à un État porté à portée' },
     environmentBonus: {
-      label: 'Bonus d’environnement',
-      hint: 'Bonus d’incantation lié à l’environnement de Scène',
+      label: 'Bonus de lieu',
+      hint: 'Ce que gagne l’Incantation ou la Focalisation là où le Vent se rassemble : un environnement de Scène, ou ses Vents prépondérants',
     },
+    composant: { label: 'Composant du Domaine', hint: 'Ce que le composant d’un Sort du Domaine a de propre' },
     sorcery: { label: 'Domaine de Sorcellerie' },
     seaModifier: {
       label: 'Modificateurs en mer',

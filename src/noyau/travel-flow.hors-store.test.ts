@@ -730,9 +730,9 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
     banc.setState({ gameTime: campaignStart() });
     creditBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop' });
-    const pc = get().pendingCascade;
-    if (pc) expect(pc.participants.some((s) => s.kind === 'rythmeForceATerre'), 'aucun km au pas de course').toBe(false);
-    expect(get().travelRecap!.days.flatMap((d) => d.entries ?? []).filter((e) => e.icon === 'voyage/charrette'), 'aucun Test de Conduite d’attelage au pas de course').toEqual([]);
+    expect(get().pendingCascade).toBeNull();
+    expect(get().gameTime, 'la journée a roulé').toBeGreaterThan(campaignStart());
+    expect(get().journal.filter((e) => e.sorte === 'jet'), 'aucun Test de Conduite d’attelage au pas de course').toEqual([]);
   });
 });
 
@@ -1011,7 +1011,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
     const rate = { ...st, result: { roll: 99, target: st.target!, sl: -5, success: false } } as typeof st;
-    expect(applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 })?.insert ?? []).toEqual([]);
+    expect(applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 })?.insert?.map((s) => s.kind), 'les seuls Rounds du trajet').toEqual(['suiteDuTrajet']);
   });
 
   it('EDOC 07 l.284 — plus personne ne peut tenir les rênes : l’attelage Incontrôlable devient un Accident, sans jet', () => {
@@ -1048,8 +1048,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     avanceEtapeCascade(get, () => 20);
     expect(etatsDe(coque())).toEqual(['vehicule-hors-d-usage']);
     expect(coque().wounds.current).toBe(Math.max(0, intacte - (20 - bonus(roulante.characteristics.endurance))));
-    avanceEtapeCascade(get, () => 20);
-    avanceEtapeCascade(get, () => 20);
+    for (let pas = 0; pas < 10 && desOuverts().length; pas++) avanceEtapeCascade(get, () => 20);
     get().party.forEach((h, i) => expect(h.wounds.current, h.id).toBeLessThan(indemnes[i]));
   });
 
@@ -1060,6 +1059,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
       avanceEtapeCascade(get, () => 2);
       expect(desOuverts()).toHaveLength(reste);
     }
+    draineCascade(get);
     expect(get().journal[get().journal.length - 1]).toMatchObject({ sorte: 'jalon', jalon: { flux: 'voyage', moment: 'arrivee' } });
   });
 
@@ -1122,9 +1122,9 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     partir(reward);
     expect(exaucee(), `prémisse (${noeud}) : l’applier du péril a joué l’effet`).toBe(1);
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind, `prémisse (${noeud}) : le nœud ouvert tient le slot`).toBe(etape);
-    expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour en vol est parqué derrière son péril, sous le nœud (${noeud})`).toEqual([['travelDay', 1]]);
+    expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour en vol est parqué derrière son péril, sous le nœud (${noeud})`).toEqual([['travelDay', 2]]);
 
-    expect(get().suspendedCascades[0]!.participants[1]!.committed, `la suite du jour attend le nœud (${noeud})`).toBeFalsy();
+    expect(get().suspendedCascades[0]!.participants[2]!.committed, `la suite du jour attend le nœud (${noeud})`).toBeFalsy();
     expect(traces('Rien', t('seuil.evite')), `le péril suivant n’est pas joué par-dessus (${noeud})`).toBe(0);
     expect(jours(), `aucune journée comptée sous le nœud (${noeud})`).toBe(0);
     expect(get().pendingRest, `aucune halte sous le nœud (${noeud})`).toBeNull();
@@ -1223,7 +1223,7 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
       setup(map({ km: 30, perils: [{ label: 'Péril', chancePct: 100, effects: effects as any }] }), [h]);
       get().partirEnVoyage('r1', 'pied');
       const jour = get().pendingCascade!;
-      expect([jour.purpose, jour.cursor, jour.participants.length], `prémisse : le péril est la seule étape du jour, au slot (${etat()})`).toEqual(['travelDay', 0, 1]);
+      expect([jour.purpose, jour.cursor, jour.participants.length], `prémisse : le péril est la dernière étape du jour, au slot (${etat()})`).toEqual(['travelDay', 1, 2]);
       if (geste === 'Suivant') avanceEtapeCascade(get); else get().jetLancer('cascade');
       banc.reprendreTout();
       expect(get().pendingCascade?.purpose ?? (get().pendingTest ? 'test' : null), `prémisse : le nœud ouvert tient le slot (${etat()})`).not.toBeNull();
@@ -1231,7 +1231,7 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
       for (; tours < 80 && (get().pendingTest || get().pendingCascade); tours++) {
         expect(jours(), `aucune journée comptée sous le nœud (${etat()})`).toBe(0);
         expect(get().pendingRest, `aucune halte sous le nœud (${etat()})`).toBeNull();
-        expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', 1]]);
+        expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', 2]]);
         if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get);
         banc.reprendreTout();
       }
@@ -1247,7 +1247,7 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
 // #4075 — la révélation émise sous la journée tenue au SLOT (cadence manuelle) ouvre sa fenêtre, comme quand
 // le pilote joue l'étape lui-même (`combatEffects.ts › pushReveal`).
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-describe('péril d’auteur qui émet une révélation, seule étape du jour tenu au slot : sa carte se montre (#4075)', () => {
+describe('péril d’auteur qui émet une révélation, dernière étape du jour tenu au slot : sa carte se montre (#4075)', () => {
   const MALADIE = 'fievre-de-route';
   const label = 'Fièvre de route';
   const titreDeMaladie = t('eff.titreDeMaladie', { disease: label });
@@ -1278,7 +1278,7 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
     setup(map({ km: 30, perils: [{ label: 'Péril', chancePct: 100, effects: effects as any }] }), [hero({ items: [ration('r1')] })]);
     get().partirEnVoyage('r1', 'pied');
     const jour = get().pendingCascade!;
-    expect([jour.purpose, jour.cursor, jour.participants.length], `prémisse : le péril est la seule étape du jour, au slot (${etat()})`).toEqual(['travelDay', 0, 1]);
+    expect([jour.purpose, jour.cursor, jour.participants.length], `prémisse : le péril est la dernière étape du jour, au slot (${etat()})`).toEqual(['travelDay', 1, 2]);
     avanceEtapeCascade(get);
     banc.reprendreTout();
     auPremierSlot?.();
@@ -1312,7 +1312,7 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
     expect(get().pendingTest).not.toBeNull();
     expect(get().party[0].diseases?.map((d) => d.id)).toContain(MALADIE);
     expect(get().pendingCascade?.participants.map((s) => s.kind)).toEqual(['jetDeTestDeScene', 'effet']);
-    expect(get().suspendedCascades.map((s) => [s.purpose, s.cursor, s.participants.length])).toEqual([['travelDay', 1, 2]]);
+    expect(get().suspendedCascades.map((s) => [s.purpose, s.cursor, s.participants.length])).toEqual([['travelDay', 2, 3]]);
     expect([jours(), get().pendingRest]).toEqual([0, null]);
 
     get().jetLancer('test');
@@ -1336,7 +1336,7 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
     const carteAuSlot = () => {
       const carte = get().pendingCascade;
       expect([carte?.purpose, carte?.title, carte?.cursor], `la carte de maladie est au curseur du slot (${etat()})`).toEqual(['affichage', titreDeMaladie, 0]);
-      expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', 1]]);
+      expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', 2]]);
     };
     expect(jouerLeJour([maladie], carteAuSlot), 'la carte, seule, une fois').toEqual([titreDeMaladie]);
   });
@@ -1353,7 +1353,7 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
   it('[setTime] qui franchit minuit : la carte d’entretien quotidien tient le slot, une fois, le jour attend en pile ; fermée, le jour se dénoue une fois', () => {
     const carteAuSlot = () => {
       expect([get().pendingCascade?.purpose, get().pendingCascade?.cursor], `la carte d’entretien est au curseur du slot (${etat()})`).toEqual(['upkeep', 0]);
-      expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor, c.participants.length]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', 1, 1]]);
+      expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor, c.participants.length]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', 2, 2]]);
     };
     expect(jouerLeJour([{ type: 'setTime', hour: 6 }], carteAuSlot), 'la carte, seule, une fois').toEqual(['upkeep']);
   });

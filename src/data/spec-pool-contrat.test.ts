@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
 import { fileURLToPath } from 'node:url';
-import { skills, talents, careerLevels, species, stars, specPoolOf, specEntryId } from './index';
+import { skills, talents, careerLevels, species, stars, optionsDeCreation, specPoolOf, specEntryId } from './index';
 import tablesJson from './tables.json';
 import activitiesJson from './activities.json';
 import talentsJson from './talents.json';
@@ -34,18 +34,18 @@ import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/ref
  *     (`ref.ts#refusDeSpec`) ;
  *  3. un EMPLACEMENT (`choix: true`, joker « au choix ») ne vise jamais une entrée à pool vide
  *     (`LDB 09 l.40`) — garde `#1897` en fin de fichier (`choixSansPoolJoueur`). Pour un TALENT, des
- *     `specs` inline ne font pas un domaine groupé (`LDB 10 l.17` ; `attirant`, `EDOC 12 l.83`) ; une
+ *     `specs` inline ne font pas un domaine groupé (`LDB 10 l.17` ; `attirant`, `EDOC 12 l.82`) ; une
  *     COMPÉTENCE à `specs` est Groupée (`LDB 09 l.40`) et son pool vide est refusé par « aucune
  *     Compétence spécialisable n’a un pool VIDE » (describe `L2 #1548`, catalogue RÉSOLU, inline compris) ;
  *  4. CATALOGUE ⊇ POOL, par construction, sur chaque def.
  */
 const DEFS = [...skills, ...talents];
 
-/** Datasets qui PROPOSENT une spec à un joueur : liste de Carrière, liste d'espèce, signe astral,
+/** Datasets qui PROPOSENT une spec à un joueur : liste de Carrière, liste d'espèce, signe astral, option de création,
  *  op passive `grantCareerSkill` d'un Talent (`engine/talentEffects.ts#careerSkillAdditions`), table
  *  d'effets, Activité hors combat, jeu de taverne, rôle d'équipage. */
 const PORTES_JOUEUR: [string, unknown][] = [
-  ['careerLevels', careerLevels], ['species', species], ['stars', stars],
+  ['careerLevels', careerLevels], ['species', species], ['stars', stars], ['optionsDeCreation', optionsDeCreation],
   ['talents(passive/grantCareerSkill)', talents], ['tables', tablesJson],
   ['activities', activitiesJson], ['tavernGames', tavernGamesJson], ['crewRoles', crewRolesJson],
 ];

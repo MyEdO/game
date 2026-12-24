@@ -20,7 +20,7 @@ import { refusDeCharge } from './refusDuTour';
 
 const FORME = 'forme-de-test';
 const MANOEUVRE = {
-  id: 'manoeuvre-de-test', type: 'maneuvers', label: 'Manœuvre de test', kind: 'hurlement', activation: 'action', coutEnAvantage: 0,
+  id: 'manoeuvre-de-test', type: 'maneuvers', label: 'Manœuvre de test', kind: 'technique', activation: 'action', coutEnAvantage: 0,
   ciblage: 'soi',
   effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
     { op: 'transform', tag: FORME, ops: [

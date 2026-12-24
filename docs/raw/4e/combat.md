@@ -58,6 +58,7 @@
 - [AA : Activités guerrières](#aa--activités-guerrières)
 - [AA : Miracles martiaux (Myrmidia)](#aa--miracles-martiaux-myrmidia)
 - [ADE II : combat de masse (Puissance de Bataille) et machines de guerre](#ade-ii--combat-de-masse-puissance-de-bataille-et-machines-de-guerre)
+- [EERC : préparer une ville à un siège](#eerc--préparer-une-ville-à-un-siège)
 - [Armes et armures des ogres (ADE II)](#armes-et-armures-des-ogres-ade-ii)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
@@ -3722,7 +3723,7 @@ Trois statblocs du *Zoo impérial* impriment un Type de Souffle absent de la lis
 
 | Type | Règle | Créature |
 |---|---|---|
-| **Bave gluante** | « les Blessures infligées ignorent les Points d'Armure. Pendant un nombre de Rounds égal au Bonus d'Endurance de la gueule d'effroi, les créatures touchées par cette substance doivent effectuer un Test d'**Agilité Accessible (+20)** chaque fois qu'elles veulent agir. En cas d'échec, elles glissent à cause de la substance et gagnent immédiatement l'État *À Terre*. » — `ZI 02 l.56` | Gueule d'effroi (`ZI 02 l.54`) |
+| **Bave gluante** | « les Blessures infligées ignorent les Points d'Armure. Pendant un nombre de Rounds égal au Bonus d'Endurance de la gueule d'effroi, les créatures touchées par cette substance doivent effectuer un Test d'**Agilité Accessible (+20)** chaque fois qu'elles veulent agir. En cas d'échec, elles glissent à cause de la substance et gagnent immédiatement l'État *À Terre*. » — `ZI 02 l.60` | Gueule d'effroi (`ZI 02 l.58`) |
 | **Soporifique** | « le Souffle soporifique ignore les Points d'Armure. Toute cible blessée par cette attaque doit effectuer un Test de **Force Mentale Difficile (-20)**. En cas d'échec, elle gagne le Trait Stupide pendant un nombre de Rounds égal au Bonus d'Endurance du dragon. » — `ZI 03 l.27` | Dragon de la forêt (`ZI 03 l.25`) |
 | **Cauchemars** | « toute Blessure infligée par le Souffle du fantasma ignore les Points d'Armure. Les cibles blessées doivent immédiatement faire un Test contre l'effet du Trait Terreur 2 basé sur la Résistance plutôt que sur le Calme. Remarque : même les cibles immunisées contre la *Peur* ou la *Terreur* doivent effectuer ce Test, car il ne s'agit pas d'un effet psychologique, mais de l'effet distordu d'un poison. » — `ZI 13 l.128` | Le Fantasma (`ZI 13 l.126`) |
 
@@ -3825,7 +3826,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 
 ### Traits de défense additionnels (autres livres — consolidation)
 
-**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 01 l.79-80`, `ZI 14 l.1025-1026` (guidage : `ZI 14 l.1024`)
+**Redoutable (Indice)** *(Le Zoo Impérial — Nouveau Trait de Créature)*. « Cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, **au début de son tour**, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (**par défaut, 1**), elle **gagne immédiatement tous les Avantages qui lui manquent**. Si la créature est sous l'effet d'un État ***Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage**. » C'est une résilience d'Avantage : la créature regénère son pool d'Avantage jusqu'à l'Indice chaque tour (sauf si Empêtrée/Inconsciente/Surprise). Guidage MJ : « si un monstre présente **plus de niveaux de Redoutable qu'il n'y a de Personnages**, vous pourriez diminuer ou supprimer ce Trait. » Le texte de référence apparaît **deux fois à l'identique** dans le livre (au statbloc inaugural et dans l'appendice des nouveaux traits). — `ZI 01 l.79-81`, `ZI 14 l.1025-1026` (guidage : `ZI 14 l.1024`)
 
 **Amorphe** *(L'Ennemi dans l'Ombre — Appendice 2, Nouvelles règles)*. « La créature est un blob amorphe. Il **divise par deux toutes les Blessures subies par des dégâts autres que le feu, le froid ou la magie**. Il **ignore toutes les Blessures critiques** et **ne peut être détruit qu'en étant réduit à 0 Blessure par le froid extrême, le feu ou la magie**. **S'il est réduit à 0 Blessure par d'autres moyens, il tombe en torpeur pendant 1d10 Rounds, puis régénère +1 Blessure.** Les créatures amorphes évitent les sources intense de chaleur ou de froid. » (Trait porté notamment par l'Amibe, EDO ch. 7.) — `EDO 11 l.224-226`
 
@@ -3845,7 +3846,7 @@ Les Dégâts dus au **Feu** sont notés à part et **jamais** régénérés. —
 - `LDB 85 l.187-187` — **Infecté** : forcer une perte de PB sur cible non Mort-vivant → Test de Résistance Facile (+40) ou *Blessure Purulente*.
 - `LDB 85 l.256-257` — **Parasité** : −10 à tous les adversaires pour la toucher au Corps à corps.
 - `LDB 85 l.198-199` — **Instable** : fin de Round Engagé contre Avantage supérieur → perd (Avantage adverse − son Avantage) PB ; à 0 PB, « meurt ».
-- `ZI 01 l.79-80` et `ZI 14 l.1025-1026` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 14 l.1024`.
+- `ZI 01 l.79-81` et `ZI 14 l.1025-1026` — **Redoutable (Indice)** (Le Zoo Impérial) : début de tour, regagne l'Avantage manquant jusqu'à l'Indice (défaut 1), sauf si Empêtré/Inconscient/Surpris ; guidage MJ `ZI 14 l.1024`.
 - `EDO 11 l.224-226` — **Amorphe** (L'Ennemi dans l'Ombre) : Blessures non-feu/froid/magie ÷2, ignore tous les Critiques, détruit seulement à 0 PB par feu/froid extrême/magie ; sinon torpeur 1d10 Rounds puis +1 Blessure.
 
 > « Lancer 1d10 après chaque coup reçu. En cas de résultat supérieur ou égal à *Indice*, le coup est ignoré même s'il s'agit d'un Critique. » — `LDB 85 l.278` (Protection)
@@ -4154,9 +4155,9 @@ Le Trait **Dressé** liste entre parenthèses les disciplines acquises via la Co
 
 Le **Zoo Impérial** ajoute un trait de mouvement parallèle à Vol, **Fouissement (Indice)** :
 - Pour se déplacer, la créature peut **creuser dans le sol sur une distance en mètres égale à son *Indice***. En fouissant, elle **ignore tout obstacle, personnage ou terrain difficile**. À la fin, elle choisit **de sortir de terre ou de rester enfouie**. Elle **peut s'en servir pour Charger**. **Si elle commence son tour sous terre, elle doit se déplacer par fouissement.**
-- **Pour attaquer une cible enfouie**, on calcule la distance au sol normalement mais on **augmente la Portée de 2 niveaux** : un tir à Portée Moyenne passe à Extrême, et **un tir à Portée Longue ou Extrême devient impossible**. (ZI 02 l.66-70, l.2952-2958)
+- **Pour attaquer une cible enfouie**, on calcule la distance au sol normalement mais on **augmente la Portée de 2 niveaux** : un tir à Portée Moyenne passe à Extrême, et **un tir à Portée Longue ou Extrême devient impossible**. (ZI 02 l.70-74, l.2952-2958)
 
-> « Cette créature peut se déplacer en creusant un tunnel dans la terre ou la pierre à une vitesse inimaginable. […] Lorsqu'elle fouit, elle ignore tout obstacle, personnage ou terrain difficile sur son passage. » — `ZI 2 l.68`
+> « Cette créature peut se déplacer en creusant un tunnel dans la terre ou la pierre à une vitesse inimaginable. […] Lorsqu'elle fouit, elle ignore tout obstacle, personnage ou terrain difficile sur son passage. » — `ZI 2 l.72`
 
 **Sources RAW** :
 - `LDB 85 l.62-63` — **Bond** : double le Mouvement en Charge/Course, ignore terrains et personnages traversés.
@@ -4173,7 +4174,7 @@ Le **Zoo Impérial** ajoute un trait de mouvement parallèle à Vol, **Fouisseme
 - `LDB 85 l.110` — **Dressé : Guerre** : +10 CC, ignore Nerveux (bruits forts).
 - `LDB 85 l.141-142` — **Fabriqué** : pas d'Int/FM/Soc (Tests auto-réussis), Blessures calculées sur le bonus de **Force** (et non de FM), toutes Attaques Magiques, erre sans contrôle ni Territorial.
 - `LDB 85 l.357-370` — **Modificateurs de Taille en Combat** (support de l'Attaque de Piétinement de Se Cabrer) : ×Dégâts par écart de catégories, Atouts Dévastatrice/Percutante, Frappe Mortelle, +10 toucher pour le plus petit, −2 DR/catégorie en défense CC.
-- `ZI 02 l.66-70` / `ZI 14 l.1029-1035` — **Fouissement (Indice)** (hors LDB) : creuse *Indice* m en ignorant obstacles/terrain, peut Charger, peut rester enfouie ; ciblage d'une cible enfouie +2 niveaux de Portée (Longue/Extrême impossible).
+- `ZI 02 l.70-74` / `ZI 14 l.1029-1035` — **Fouissement (Indice)** (hors LDB) : creuse *Indice* m en ignorant obstacles/terrain, peut Charger, peut rester enfouie ; ciblage d'une cible enfouie +2 niveaux de Portée (Longue/Extrême impossible).
 - `AU1 04 l.17` — exemple d'application de Foulée (basilic Mouvement 6 → 22 m de Course en un Round sans Test d'Athlétisme) ; renvoie au trait LDB 85 p.339.
 
 **Voir aussi** : Taille des créatures et modificateurs de combat · Charge, Course et Désengagement · Bandes de portée (À distance) · Initiative et Avantage · Traits d'attaque de créature (Arme, Morsure, Cornes, Attaque Caudale)
@@ -4371,12 +4372,12 @@ Le profil ci-dessous porte le Trait **Nuée\*** (l'astérisque sur la créature 
 **Traits :** Bestial, Bond, Infecté, Infravision, **Nuée\***
 **Traits d'attaque :** Arme (Gueule pleine de crocs) +9
 
-— `ZI 02 l.136-140`
+— `ZI 02 l.138-142`
 
 **Sources RAW** :
 - `LDB 85 l.252-253` — Définition complète et faisant foi du Trait Nuée : agit comme une seule créature ; ignore Psychologie (p.190), Engagement pendant le Mouvement, et **toutes** les règles de Taille ; toute attaque réussie active **Frappe Mortelle** (même sans tuer, p.160) ; chaque opposant Engagé perd **1 PB en fin de Round** (auto) ; **×5 PB** d'une créature-type ; **+10 CC** ; **+40 au toucher** pour tirer sur la nuée.
 - `ZI 14 l.1147` — Reformulation condensée identique en mécanique dans le tableau de référence des Traits du Zoo Impérial (CONSOLIDÉE : confirme chaque clause, « considérée comme une seule créature », +40 au tir, ×5 PB, +10 CC, −1 PB/Round, Frappe Mortelle).
-- `ZI 02 l.136-140` — Application concrète : **Nuée de Squigs des Cavernes**, Trait **Nuée\*** ; CC **55\*** (base +10 CC déjà appliqué), B **60\*** (PB d'un squig ×5 déjà appliqué) ; rappelle que les valeurs astérisquées du statbloc incorporent la transformation Nuée.
+- `ZI 02 l.138-142` — Application concrète : **Nuée de Squigs des Cavernes**, Trait **Nuée\*** ; CC **55\*** (base +10 CC déjà appliqué), B **60\*** (PB d'un squig ×5 déjà appliqué) ; rappelle que les valeurs astérisquées du statbloc incorporent la transformation Nuée.
 - `LDB 14 l.6-7` — Règle optionnelle **Frappe Mortelle** activée par la nuée : se déplacer sur l'emplacement de la cible touchée et frapper un autre adversaire, jusqu'à BCC fois ; certaines créatures (dont la nuée) l'activent sans tuer.
 - `LDB 85 l.346-355` — Tableau des sept catégories de Taille (Minuscule → Monstrueuse) que la nuée ignore intégralement.
 
@@ -6260,6 +6261,53 @@ Note spéciale : le **Canon à flammes nain** inflige **2 + DR États *En flamme
 
 ---
 
+## EERC : préparer une ville à un siège
+
+Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conseil, jour après jour, de ce que font les hommes de la ville avant l'assaut. Le livre chiffre les bras disponibles et la durée des travaux ; il dit ce qui fâche les habitants sans le chiffrer.
+
+**Les bras de la ville**, du plus efficace au moins efficace [EERC 102 l.13-15] :
+
+| Qui | Combien | Ce qu'il en coûte |
+|---|---|---|
+| Cadets et officiers | 140 | revêches et aigris si la tâche leur paraît subalterne |
+| Miliciens | 200 | ordonnés et volontaires ; le travail manuel peut nuire à leurs préparatifs de défense |
+| Membres du Guet | 120 | volontaires ; retirés des rues, l'ordre public s'en ressent |
+| Réfugiés | 40 de plus par jour | font tout ce qui est nécessaire |
+| Citoyens | 600 | à bien superviser ; querelleurs s'ils croient que d'autres ne font pas leur part |
+
+**Les travaux** se comptent en travailleurs-jours :
+
+| Travail | Travailleurs-jours | Ce qu'il en coûte | Points de Victoire |
+|---|---|---|---|
+| Bloquer les portes Nord et Sud | 300, cent hommes par jour au plus [EERC 103 l.13] | des soldats : « l'armée se vexe » ; des citoyens : « le conseil devient très impopulaire » | 5 par porte [EERC 109 l.41-42] |
+| Démolir la Basse-Ville | 1 000, divisibles [EERC 103 l.39] | « suscite beaucoup de grogne » [EERC 103 l.41] | 5 [EERC 109 l.44] |
+| Détruire le barrage, qui remplit les douves | 150 [EERC 104 l.25] | l'eau inonde l'est de la ville en un jour [EERC 104 l.27] | 4 [EERC 109 l.45] |
+
+**L'humeur des habitants** suit les décisions du conseil [EERC 108 l.5] :
+
+- **Manifestations** : de petits groupes de protestataires, sans effet que d'augmenter les tensions ; une réaction excessive mène aux émeutes [EERC 108 l.9].
+- **Émeutes** : elles empirent si les problèmes demeurent ou si trop peu de troupes sont dans les rues [EERC 108 l.17] ; elles donnent 1 Point de Victoire à l'assaillant [EERC 109 l.33].
+- **Pillages** : ils suivent des émeutes que rien ne réprime [EERC 108 l.23, l.27-29].
+- **Indemnisation** : les personnes dont on réquisitionne ou détruit les biens acceptent mieux les décisions si on les dédommage, au prix du Trésor [EERC 108 l.13] ; 1 Point de Victoire à la ville [EERC 109 l.51].
+- **Milice** : elle refuse de contraindre ses amis et ses voisins, et peut déclencher une émeute si on la force [EERC 104 l.7-9] ; sa mutinerie donne 2 Points de Victoire à l'assaillant [EERC 109 l.28].
+
+> « Entreprendre cette tâche nécessiterait trois cents travailleurs, avec un maximum de cent travailleurs par jour. » — `EERC 103 l.13`
+
+> « Les émeutes commencent toujours faiblement, mais si les problèmes ne sont pas résolus ou si trop peu de troupes sont postées dans les rues, elles empirent de plus en plus et se répandent. » — `EERC 108 l.17`
+
+**Sources RAW** :
+- `EERC 102 l.9-15` — les effectifs de la ville et ce que chacun vaut au travail.
+- `EERC 103 l.9-15, l.37-41` — portes à bloquer, Basse-Ville à démolir.
+- `EERC 104 l.5-9, l.23-27` — la milice qui refuse, le barrage et les douves.
+- `EERC 108 l.5-39` — l'humeur des habitants, l'indemnisation, le confinement.
+- `EERC 109 l.13-64` — les Points de Victoire des deux camps et le résultat du siège.
+
+**Voir aussi** : ADE II, combat de masse (Puissance de Bataille, structures de siège).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombateerc-preparer-une-ville-a-un-siege)
+
+---
+
 ## Armes et armures des ogres (ADE II)
 
 Les ogres forgent et utilisent leurs **propres armes et armures**, distinctes des versions « taille ogre » des possessions ordinaires. Ces créations — immenses massues, lance-harpons, canons crache-plomb, pansières — sont **réservées aux ogres** ([ADE II 02 l.651]). Trois conséquences mécaniques majeures les distinguent de l'équipement standard de cette entrée du domaine Combat :
@@ -6876,7 +6924,6 @@ Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie e
 - Placement de l'État _Exténué_ (Fatigued) après retrait de tous les _Hémorragique_ — incertitude éditoriale. Dans la source EN (line 31), la phrase 'Once all Bleeding Conditions are removed, gain one Fatigued Condition' apparaît à l'intérieur de la section 'Inflicting a Critical Hit on an Opponent with Wounds', pas dans la section Bleeding update. Le markdown FR la place dans la section Hémorragique. Ce classement peut correspondre à l'organisation du VF mais ne peut être vérifié sans le PDF FR — à confirmer par un relecteur.
 
 ### AA : État Hémorragique et nouveaux Atouts/Défauts ⚠
-- MINEUR — bleedIgnoreLevel/Endurci (impl. note) : le document mentionne 'bleedIgnoreLevel pour Endurci' dans la section Implémente pour l'état Hémorragique. La source AA 7 l.5 dit simplement 'en ignorant tous les modificateurs' (BE et PA). Aucune règle AA ou LDB ne lie explicitement le talent Endurci à une atténuation du saignement Hémorragique. Si ce 'bleedIgnoreLevel' est une extrapolation code non sourcée, il y a invention de règle ; si c'est un mécanisme LDB préexistant dans le code, il faudrait citer la ref LDB. À vérifier dans conditions.ts et LDB.
 - MINEUR — l.2476 hors-contexte structurel : la phrase 'Une fois tous les États Hémorragique retirés, gagnez un État Exténué' est placée dans la source au milieu de la section 'Infliger Un Coup Critique À Un Opposant Auquel Il Reste des Blessures' (entre l.2473 et l.2478), vraisemblablement un artefact de mise en page PDF. Le document l'attribue correctement à l'État Hémorragique et la citation/ref est exacte — aucune erreur factuelle, mais la position dans la source est atypique (prévoir confusion lors d'une relecture).
 - MINEUR — impl. note Tir de zone : 'bout portant ≤ 1 case' est une interprétation code de la bande de portée RAW. La source AA ne définit pas 'bout portant' en cases — c'est une approximation d'implémentation, non un fait RAW. Acceptable en section Implémente mais à distinguer du RAW.
 - AUCUNE erreur factuelle sur les valeurs/tables : toutes les stats du Tableau des Armes de Base (l.2852-2868), les textes verbatim des Atouts (Déséquilibrée l.2801, Déstabilisante l.2803-2805, Taillade l.2807, Tir de zone l.2809-2815, Protectrice l.2824), et la définition de l'État Hémorragique (l.2456-2460) sont conformes à la source AA.

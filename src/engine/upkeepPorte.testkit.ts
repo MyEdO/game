@@ -17,6 +17,7 @@ import type { Combatant, EffectSource, UpkeepDeferTest } from './types';
 import type { RNG } from './dice';
 import { type GameOp } from './ops';
 import { compterLaPerteLocalisee } from './disease';
+import { perteSansCritique } from './conditions';
 import { applyDiseaseEnd } from './rest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -48,7 +49,7 @@ export function applique(
   const source = { kind: 'maladie' as const, id: String(meta.diseaseName ?? '') };
   const contexte = { auteurId: null, idNeuf: idsDeTest, onTempsDeMaladie: auxDes(rng, catalogue), issue, catalogue };
   if (spec.kind === 'maladie-persistance' || spec.kind === 'maladie-fin-de-duree' || spec.kind === 'maladie-epreuve-tiree') {
-    return applyDiseaseEnd(c, source.id, issue, (ops) => opsAuxDes(c, [...ops], { ...contexte, source }, rng), auxDes(rng, catalogue), defer, undefined, catalogue);
+    return applyDiseaseEnd(c, source.id, issue, (ops) => opsAuxDes(c, [...ops], { ...contexte, source }, rng), auxDes(rng, catalogue), defer, undefined, catalogue, perteSansCritique(catalogue));
   }
   if (spec.kind === 'maladie-perte-localisee') {
     const { applique: journal, perte } = compterLaPerteLocalisee(c, source.id, issue, Number(meta.be ?? 0), catalogue);

@@ -1,6 +1,6 @@
 /** Les services d'escale dans le corps du port, à côté du marché de cargaison. MyEdO/game#6506 */
 import { t } from '../i18n';
-import { catalogueDu, humanizeRefus, type Catalogue, escaleEnVue, formatMoney, type Jeu } from '../noyau/index';
+import { catalogueDu, humanizeRefus, type Catalogue, avitaillementEnVue, escaleEnVue, formatMoney, type Jeu } from '../noyau/index';
 import { bouton, ligne, puce, SANS_BORNE, type Element, type Entite, type Formulaire, type Saisie } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -8,6 +8,30 @@ const nombre = (nom: string, libelle: string, min: number, max = SANS_BORNE.max)
   type: 'saisieNombre', id: nom, ton: 'neutre', nom, libelle, min, max: Math.max(min, max), valeur: min, pas: 1, optionnel: false,
 });
 const groupe = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, nom, elements, ton: 'neutre' });
+
+/** L'avitaillement du navire du groupe, au port et à la halle : une saisie par vivre, l'eau et le carburant vendus. */
+export function avitaillement(etat: Jeu & { readonly catalogue?: Catalogue }): Entite[] {
+  const a = etat.vessel && avitaillementEnVue(etat, etat.vessel);
+  if (!a) return [];
+  const provisions = a.vivres.map(({ id, nom, prix }) => nombre(id, t('ecran.escale.prix', { nom, prix: formatMoney(prix) }), 0));
+  const tonneaux: Saisie = a.eau
+    ? nombre('tonneaux', t('ecran.escale.eau', { n: a.eau.litres, prix: formatMoney(a.eau.prix) }), 0)
+    : { type: 'fixe', id: 'tonneaux', nom: 'tonneaux', valeur: 0, optionnel: false };
+  return [groupe('escale/avitaillement', t('ecran.escale.avitailler'), [
+    ...a.carburants.map((c) => puce('carburant/' + c.id, t('ecran.escale.carburantEnCale', { nom: c.nom }), String(c.enCale))),
+    {
+      type: 'formulaire', id: 'avitailler', libelle: t('ecran.escale.avitailler'), verbe: NOM_DE_VERBE.avitaillerLeNavire,
+      focus: false, principal: true, refus: humanizeRefus(a.refus, catalogueDu(etat)), champs: [
+        { type: 'saisieObjet', id: 'quantites', nom: 'quantites', ton: 'neutre', optionnel: false, libelle: t('ecran.escale.rations'), champs: provisions },
+        tonneaux,
+        ...(a.carburants.length ? [{
+          type: 'saisieObjet' as const, id: 'carburants', nom: 'carburants', ton: 'neutre' as const, optionnel: false, libelle: t('ecran.escale.carburant'),
+          champs: a.carburants.map((c) => nombre(c.id, t('ecran.escale.prix', { nom: c.nom, prix: t('ecran.marche.parEnc', { prix: formatMoney(c.prix) }) }), 0, c.max)),
+        }] : []),
+      ],
+    },
+  ])];
+}
 
 export function escale(etat: Jeu & { readonly catalogue?: Catalogue }): Entite[] {
   const cat = catalogueDu(etat);
@@ -19,10 +43,6 @@ export function escale(etat: Jeu & { readonly catalogue?: Catalogue }): Entite[]
     champs: [{ type: 'fixe', id: 'roleId', nom: 'roleId', valeur: role, optionnel: false },
       nombre('count', libelle, 1, max)],
   });
-  const provisions = a.vivres.map(({ id, nom, prix }) => nombre(id, t('ecran.escale.prix', { nom, prix: formatMoney(prix) }), 0));
-  const tonneaux: Saisie = a.eau
-    ? nombre('tonneaux', t('ecran.escale.eau', { n: a.eau.litres, prix: formatMoney(a.eau.prix) }), 0)
-    : { type: 'fixe', id: 'tonneaux', nom: 'tonneaux', valeur: 0, optionnel: false };
   return [
     groupe('escale/navire', bord.nom, [
       puce('coque', t('ecran.escale.coque'), `${c.coque} / ${c.max}`),
@@ -53,12 +73,6 @@ export function escale(etat: Jeu & { readonly catalogue?: Catalogue }): Entite[]
       poste(r.id, NOM_DE_VERBE.recruterLEquipage, t('ecran.escale.embaucher'), e.places, humanizeRefus(r.embaucher, cat)),
       poste(r.id, NOM_DE_VERBE.renvoyerLEquipage, t('ecran.escale.renvoi'), r.inscrits, humanizeRefus(r.debarquer, cat)),
     ])),
-    groupe('escale/avitaillement', t('ecran.escale.avitailler'), [{
-      type: 'formulaire', id: 'avitailler', libelle: t('ecran.escale.avitailler'), verbe: NOM_DE_VERBE.avitaillerLeNavire,
-      focus: false, principal: true, refus: humanizeRefus(a.refus, cat), champs: [
-        { type: 'saisieObjet', id: 'quantites', nom: 'quantites', ton: 'neutre', optionnel: false, libelle: t('ecran.escale.rations'), champs: provisions },
-        tonneaux,
-      ],
-    }]),
+    ...avitaillement(etat),
   ];
 }

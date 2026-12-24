@@ -10,6 +10,7 @@ import {
   type Disease,
 } from '../engine/disease';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { garanti } from '../lib/garanti';
 import type { ContagionSpec } from './contagion';
 import type { Get, Set } from './flowTypes';
 import { membresALaSceneDuGroupe, membresAuMemeLieu } from './lieuDeLaReserve';
@@ -59,7 +60,7 @@ export const cleDeMaladieDeVoyage = (porteurId: string, maladieId: string): stri
  *  tout autre porteur suit l'horloge. EDOC 09 l.21 */
 export function incubationPendantLeVoyage(get: Get): InclureIncubation | undefined {
   const { travelPlan: plan, party, catalogue } = get();
-  if (!plan?.diseasesAtStart || plan.river || plan.sea || !regle('voyage-etapes', catalogue)) return undefined;
+  if (!plan?.diseasesAtStart || plan.river || plan.sea || plan.air || !regle('voyage-etapes', catalogue)) return undefined;
   const auDepart = new Set(plan.diseasesAtStart);
   const voyageurs = new Set([...party, ...betesALEntretien(get())].map((c) => c.id));
   return (porteurId, maladieId) => !voyageurs.has(porteurId) || auDepart.has(cleDeMaladieDeVoyage(porteurId, maladieId));
@@ -198,6 +199,7 @@ function preparerLePasDExposition(
   const poursuivis = new Set(contacts.map(({ porteurId, maladieId }) => cleDeMaladieDeVoyage(porteurId, maladieId)));
   const fenetres = precedent.fenetres.filter(({ porteurId, maladieId, prochainTest }) =>
     prochainTest > fin && passeParContact(maladieId, catalogue) && !poursuivis.has(cleDeMaladieDeVoyage(porteurId, maladieId)));
+  const porteurs = new Map(ensemble.flatMap((groupe) => groupe.map(({ id, porteur }) => [id, porteur] as const)));
   const tests: ContagionSpec[] = [];
   for (const contact of contacts) {
     const { porteurId, maladieId, survit } = contact;
@@ -208,7 +210,7 @@ function preparerLePasDExposition(
       const intervalles = contact.intervalles.filter((i) => i.fin > minuit).map((i) => ({ debut: Math.max(i.debut, minuit), fin: i.fin }));
       const { nombre, ...suite } = compterLesTests(contact, intervalles, suivi, Math.min(fin, minuit + MINUTES_PER_DAY));
       suivi = suite;
-      if (nombre > 0) tests.push({ porteurId, diseaseName: maladieId, difficulty: difficulteDeContraction(maladieId, catalogue), nombre, jour });
+      if (nombre > 0) tests.push({ porteurId, diseaseName: maladieId, difficulty: difficulteDeContraction(maladieId, garanti(porteurs.get(porteurId), porteurId, 'porteur exposé'), catalogue), nombre, jour });
     }
     if (suivi.fin === fin || (survit && suivi.prochainTest > fin)) fenetres.push({ porteurId, maladieId, fin: suivi.fin, prochainTest: suivi.prochainTest });
   }

@@ -10,12 +10,12 @@ describe('combatSetup — rollInitiative : DÉFAUT RAW = fixed-i (LDB 13 l.29, t
     ({ characteristics: { initiative: 40 }, liveTraits: [], talents: [], weapons: [], ...over }) as unknown as Combatant;
 
   it('= Initiative de base (profil+traits), SANS dé + Combat instinctif (0 sans le talent)', () => {
-    expect(rollInitiative(c(), makeRNG(5), catalogueDuProcessus())).toBe(40);
+    expect(rollInitiative(c(), [], makeRNG(5), catalogueDuProcessus())).toBe(40);
   });
 
   it('ne consomme AUCUN tirage du RNG (ordre stable d’un Round à l’autre)', () => {
     const rng = makeRNG(9);
-    rollInitiative(c(), rng, catalogueDuProcessus());
+    rollInitiative(c(), [], rng, catalogueDuProcessus());
     expect(rng.int(1, 10)).toBe(makeRNG(9).int(1, 10)); // RNG intact : aucun tirage consommé
   });
 });
@@ -27,11 +27,11 @@ describe('rollInitiative — méthodes ALÉATOIRES optionnelles (combat-methode-
   it('roll-i (option aléatoire) : 1d10 + Initiative', () => {
     setRule('combat-methode-initiative', 'roll-i');
     const d = makeRNG(3).int(1, 10);
-    expect(rollInitiative(ci(), makeRNG(3), catalogueDuProcessus())).toBe(45 + d);
+    expect(rollInitiative(ci(), [], makeRNG(3), catalogueDuProcessus())).toBe(45 + d);
   });
   it('roll-bi : 1d10 + Bonus d’Initiative (4) + Bonus d’Agilité (3)', () => {
     setRule('combat-methode-initiative', 'roll-bi');
     const d = makeRNG(3).int(1, 10);
-    expect(rollInitiative(ci(), makeRNG(3), catalogueDuProcessus())).toBe(d + 4 + 3);
+    expect(rollInitiative(ci(), [], makeRNG(3), catalogueDuProcessus())).toBe(d + 4 + 3);
   });
 });

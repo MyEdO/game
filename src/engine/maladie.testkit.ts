@@ -10,6 +10,7 @@ import {
   avancerLesMaladies, contractDisease, differerLeTestDeFinTire, poserLeTemps, suivieJusqua,
   type CycleDeFiche, type Disease, type OuvreurDeTemps, type PorteurDeMaladies,
 } from './disease';
+import { perteSansCritique } from './conditions';
 import { dailyDiseaseUpkeep, vivreLesMaladiesDeLaFiche } from './rest';
 import type { Applique } from './faits';
 import type { Combatant, UpkeepDeferTest } from './types';
@@ -35,7 +36,7 @@ export function tickDisease(
   const depuis = heureDe(c);
   const fin = depuis + minutes;
   let minuit = (dayIndex(depuis) + 1) * MINUTES_PER_DAY;
-  const log = vivreLesMaladiesDeLaFiche(c, { depuis, jusqua: Math.min(fin, minuit) }, ouvrir, defer, peutDeclarer, cat);
+  const log = vivreLesMaladiesDeLaFiche(c, { depuis, jusqua: Math.min(fin, minuit) }, ouvrir, defer, peutDeclarer, cat, perteSansCritique(cat));
   for (; minuit <= fin; minuit += MINUTES_PER_DAY) {
     log.push(...dailyDiseaseUpkeep(c, { minuit, jusqua: Math.min(fin, minuit + MINUTES_PER_DAY) }, ouvrir, defer, soigne, peutDeclarer, cat));
   }

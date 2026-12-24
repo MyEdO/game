@@ -232,7 +232,9 @@
     "motif": "eau/riviere",
     "portee": 5,
     "couvert": "ouvert",
-    "voie": "fluvial",
+    "voie": {
+      "id": "fluvial"
+    },
     "maison": "À une heure de marche, 5 km, l’eau dessinée est encore celle du lieu ou de la route. Valeur maison révisable."
   },
   {
@@ -261,7 +263,9 @@
     "motif": "eau/mer",
     "portee": 5,
     "couvert": "ouvert",
-    "voie": "maritime",
+    "voie": {
+      "id": "maritime"
+    },
     "maison": "À une heure de marche, 5 km, l’eau dessinée est encore celle du lieu ou de la route. Valeur maison révisable."
   },
   {

@@ -60,7 +60,6 @@ const cycle = (test: CycleDuBanc['test'], ops: OpsDuCycle): CycleDuBanc => ({
 });
 const physiquesEtSociaux: CharKey[] = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'agilite', 'dexterite', 'sociabilite'];
 const penalite = (characteristic: CharKey, amount: number) => ({ op: 'testMod' as const, amount, characteristic });
-const localisation = { source, entries: [] };
 const catalogue = catalogueDeTest({
   'maladies.json': [
     maladie('infection-mineure', [manifestation('blesse'), manifestation('malaise'), manifestation('persistant', 'facile')]),
@@ -129,8 +128,7 @@ const catalogue = catalogueDeTest({
   })),
   'localisation.json': {
     type: 'localisation', id: 'localisation', label: 'Localisations du banc',
-    personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] } },
-    navire: localisation, 'navire-fluvial': localisation,
+    shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 100, loc: 'corps' }] },
   },
   'etats.json': ['extenue', 'sonne', 'a-terre', 'inconscient', 'munition-logee'].map((id) => ({ id, type: 'etats', label: id, marqueCouleur: '#6a6a90', source })),
   'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -354,7 +352,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(faitsDe(log).filter((f) => f.genre === 'maladie' || f.genre === 'dureeDeMaladie'), 'RIEN pré-résolu').toEqual([]);
     // Résolution à la validation des étapes : le Test de cycle réussi serait un no-op (onFail non appliqué
     // par l'applier `maladie-test-quotidien` côté state) ; persistant réussi → guérison.
-    applyDiseasePersist(c, 'infection-mineure', issueDeMarge(2), catalogue);
+    applyDiseasePersist(c, 'infection-mineure', issueDeMarge(2), auxDes(seq([]), catalogue), catalogue);
     expect(c.diseases!.length).toBe(0);
   });
 

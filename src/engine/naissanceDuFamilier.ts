@@ -10,7 +10,7 @@ import {
 import { doterLePorteur } from './bourse';
 import { rollDice, type RNG } from './dice';
 import { estDisponibiliteTestee } from './disponibilite';
-import { contexteDeNaissanceDObjet, itemFromTrappingById, resoudreLesDotations } from './items';
+import { canauxDuDomaine, contexteDeNaissanceDObjet, itemFromTrappingById, resoudreLesDotations } from './items';
 import { estNeeEnPersonnage, profilDeLaBete, type Possession } from './possession';
 import { sizeFromTraits, type SizeCategory } from './size';
 import { isOptionalNote } from './statEntry';
@@ -103,8 +103,12 @@ function exigerLesChoix(quoi: 'skill' | 'talent', choisis: readonly RefDesignee[
   if (fautif) throw new Error(`Naissance du familier : « ${refKey(fautif.id, fautif.spec)} » n'est pas offert, ou l'est déjà pris (ADE3 68 l.41 ; VDM 13 l.424).`);
 }
 
-/** L'entrée `id` se spécialise-t-elle par Domaine : Focalisation, Magie des Arcanes ? Les deux portent l'id du Domaine
- *  (`focusSpecOf`, `engine/magic.ts`). */
+/** La spécialisation de l'entrée `quoi` sous le Domaine `domaine` : pour la Focalisation, le Vent qui le canalise
+ *  (`canauxDuDomaine`). LDB 50 l.43 */
+const specDuDomaine = (quoi: 'skill' | 'talent', domaine: string, cat: Catalogue): string =>
+  (quoi === 'skill' ? canauxDuDomaine(domaine, cat)[0] : domaine);
+
+/** L'entrée `id` se spécialise-t-elle par Domaine : Focalisation, Magie des Arcanes ? */
 function parDomaine(quoi: 'skill' | 'talent', id: string | undefined, cat: Catalogue): boolean {
   const source = entreeDe(quoi === 'skill' ? 'skills' : 'talents', id, cat)?.specsSource;
   return source === 'winds' || source === 'arcaneDomains';
@@ -116,7 +120,7 @@ function sousLeDomaine<A extends Emplacement>(quoi: 'skill' | 'talent', emplacem
   const { empreinte } = garanti(entreeDe('domains', domaine, cat), domaine, 'Domaine de création');
   const empreintes = collectionDuCatalogue('domains', cat).flatMap((d) => d.empreinte ?? []);
   return emplacements.flatMap((a): (A | RefDesignee)[] => {
-    if ('id' in a && a.choix != null && parDomaine(quoi, a.id, cat)) return [{ id: a.id, spec: domaine }];
+    if ('id' in a && a.choix != null && parDomaine(quoi, a.id, cat)) return [{ id: a.id, spec: specDuDomaine(quoi, domaine, cat) }];
     if (quoi === 'skill' || !refsDe(quoi, a, cat).every((r) => empreintes.some((e) => memeRef(e, r)))) return [a];
     return empreinte ? [empreinte] : [];
   });
@@ -129,7 +133,7 @@ function designerLeDomaine(porteur: Combatant, carriere: string, domaine: string
   const dernier = Math.max(...niveaux.map((n) => n.level));
   const slots = [...skillSlots(niveaux, dernier, cat), ...talentSlotsUpTo(niveaux, dernier, cat)];
   for (const slot of slots.filter((x) => x.needsChoice))
-    for (const o of slot.options) if (o.optionId && parDomaine(slot.kind, o.optionId, cat)) designateSlot(porteur, carriere, slot, o.optionId, domaine, slots, cat);
+    for (const o of slot.options) if (o.optionId && parDomaine(slot.kind, o.optionId, cat)) designateSlot(porteur, carriere, slot, o.optionId, specDuDomaine(slot.kind, domaine, cat), slots, cat);
 }
 
 /** L'espèce de naissance de la bête `bete`, sous le Domaine de sa `creation` (`sousLeDomaine`), et sa fiche du

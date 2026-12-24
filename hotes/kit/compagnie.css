@@ -14,6 +14,7 @@
 .salle-des-recrues .poste .et{width:148px}
 .salle-des-recrues .poste .et :is(.nom-propre,span){margin-inline:-7px;overflow:hidden;text-overflow:ellipsis}
 .salle-des-recrues .gestes-de-la-recrue{position:absolute;left:-75px;top:105px;width:150px}
+.salle-des-recrues .poste:has(.etat)+.gestes-de-la-recrue{top:122px}
 .salle-des-recrues .gestes-de-la-recrue>.plaque{width:100%}
 .salle-des-recrues .autres{display:flex;justify-content:center;margin-top:9px}
 .salle-des-recrues .autres .outil{width:75px}

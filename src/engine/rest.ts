@@ -20,7 +20,6 @@ import { CATEGORY_BY_SOURCE_KIND, Combatant, UpkeepDeferTest, type Difficulty } 
 import { RNG } from './dice';
 import { rollTest, type TestResult } from './tests';
 import type { IssueDeTest } from './issueDeTest';
-import type { GameOp } from './ops';
 import { effectiveChar, bonus } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import {
@@ -34,7 +33,9 @@ import {
   derivedStacks,
   COND,
   TEST_DES_CAUCHEMARS,
+  perteSansCritique,
 } from './conditions';
+import type { GameOp, OpsCtx } from './ops';
 import { type Applique, entreeDeFait } from './faits';
 import {
   activeSymptoms,
@@ -105,19 +106,20 @@ function entreeSansRecuperation(c: Combatant, cat: Catalogue): EntreeDuJournal |
 }
 
 /** Le cycle des maladies de la fiche `c` (`cycleDeFiche`), à son Bonus d'Endurance. */
-const cycleDe = (c: Combatant, defer: UpkeepDeferTest, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue): CycleDeFiche =>
-  cycleDeFiche(c, defer, () => bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat);
+const cycleDe = (c: Combatant, defer: UpkeepDeferTest, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
+  perdre: NonNullable<OpsCtx['onPerteHorsCoup']>): CycleDeFiche =>
+  cycleDeFiche(c, defer, () => bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat, perdre);
 
 /** Le temps de `depuis` à `jusqua`, en minutes d'horloge, vécu par les maladies de la fiche `c` (`vivreLesMaladies`), Tests de fin
  *  différés à `defer`, puis ses États portés réconciliés et le Test de chaque fin de symptôme due (`finsDeSymptome`) différé.
  *  Mute `c`, rend le journal. LDB 20 l.10-14, l.163, l.170, l.188 ; CRB 039 l.197 */
 export function vivreLesMaladiesDeLaFiche(
   c: Combatant, { depuis, jusqua }: { depuis: number; jusqua: number }, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
-  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
+  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): EntreeDuJournal[] {
   if (c.dead) return [];
   const log = c.diseases?.length
-    ? [...vivreLesMaladies(c, depuis, jusqua, ouvrir, cycleDe(c, defer, peutDeclarer, cat), cat), ...syncDerivedConditions(c, cat)] : [];
+    ? [...vivreLesMaladies(c, depuis, jusqua, ouvrir, cycleDe(c, defer, peutDeclarer, cat, perdre), cat), ...syncDerivedConditions(c, cat)] : [];
   // LDB 20 l.163 ; CRB 039 l.197
   const fins = c.finsDeSymptome ?? [];
   c.finsDeSymptome = undefined;
@@ -144,16 +146,17 @@ export function vivreLesMaladiesDeLaFiche(
 export function dailyDiseaseUpkeep(
   c: Combatant, { minuit, jusqua }: { minuit: number; jusqua: number }, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest, caredFor = false,
   peutDeclarer: CycleDeFiche['peutDeclarer'] = undefined, cat: Catalogue = catalogueDuProcessus(),
+  perdre: NonNullable<OpsCtx['onPerteHorsCoup']> = perteSansCritique(cat),
 ): EntreeDuJournal[] {
   if (c.dead) return [];
   // MSRC 16 l.138
   if (c.residualDiseaseTestMod) c.residualDiseaseTestMod = c.residualDiseaseTestMod - 1 || undefined;
   const log = c.diseases?.length
-    ? [...journeeDesMaladies(c, minuit, caredFor, ouvrir, cycleDe(c, defer, peutDeclarer, cat), cat), ...syncDerivedConditions(c, cat)] : [];
+    ? [...journeeDesMaladies(c, minuit, caredFor, ouvrir, cycleDe(c, defer, peutDeclarer, cat, perdre), cat), ...syncDerivedConditions(c, cat)] : [];
   // CRB 040 l.7 ; CRB 039 l.195
   const contracter: Parameters<typeof cycleDuSymptome>[2] = (maladie, temps) => { log.push(...contractDiseaseOnce(c, maladie, ouvrir, temps, cat)); };
-  for (const s of activeSymptoms(c)) if ('effet' in s.origine) cycleDuSymptome(c, s, contracter, log, defer, cat);
-  log.push(...vivreLesMaladiesDeLaFiche(c, { depuis: minuit, jusqua }, ouvrir, defer, peutDeclarer, cat));
+  for (const s of activeSymptoms(c)) if ('effet' in s.origine) cycleDuSymptome(c, s, contracter, log, defer, cat, perdre);
+  log.push(...vivreLesMaladiesDeLaFiche(c, { depuis: minuit, jusqua }, ouvrir, defer, peutDeclarer, cat, perdre));
   return log;
 }
 
@@ -161,9 +164,9 @@ export function dailyDiseaseUpkeep(
  *  différés à `defer`, puis ses États portés réconciliés. Mute `c`, renvoie le journal. LDB 20 l.10-14, l.170, l.188 */
 export function poserLeTempsDeLaFiche(
   c: Combatant, maladieId: string, sur: TempsDu['sur'], total: number, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
-  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
+  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): EntreeDuJournal[] {
-  const log = poserLeTemps(c, maladieId, sur, total, ouvrir, cycleDe(c, defer, peutDeclarer, cat), cat);
+  const log = poserLeTemps(c, maladieId, sur, total, ouvrir, cycleDe(c, defer, peutDeclarer, cat, perdre), cat);
   log.push(...syncDerivedConditions(c, cat));
   return log;
 }
@@ -179,12 +182,12 @@ export function poserLeTempsDeLaFiche(
  */
 export function applyDiseaseEnd(
   c: Combatant, diseaseName: string, issue: IssueDeTest, jouer: (ops: GameOp[]) => Applique, ouvrir: OuvreurDeTemps, defer: UpkeepDeferTest,
-  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
+  peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue, perdre: NonNullable<OpsCtx['onPerteHorsCoup']>,
 ): EntreeDuJournal[] {
-  const { applique, ops } = applyDiseasePersist(c, diseaseName, issue, cat);
+  const { applique, ops } = applyDiseasePersist(c, diseaseName, issue, ouvrir, cat, perdre);
   return [
     ...applique, ...(ops.length ? jouer(ops) : []),
-    ...rejouerLAttente(c, diseaseName, ouvrir, cycleDe(c, defer, peutDeclarer, cat), cat), ...syncDerivedConditions(c, cat),
+    ...rejouerLAttente(c, diseaseName, ouvrir, cycleDe(c, defer, peutDeclarer, cat, perdre), cat), ...syncDerivedConditions(c, cat),
   ];
 }
 
@@ -346,7 +349,7 @@ export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: Journ
     applyRecoveryDay(c, null, lignes, cat, { journeesDeRepos: journeesDeRepos(c, journee, cat) });
     if (sans) lignes.push(sans);
   }
-  if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: TEST_DES_CAUCHEMARS, difficulty: 'facile' });
+  if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: { ...TEST_DES_CAUCHEMARS, contexte: 'etat' }, difficulty: 'facile' });
   return lignes;
 }
 
@@ -388,7 +391,7 @@ export function restRecovery(
     if (roll) sortie.push(...issueDe(c, recuperation.test, roll));
     if (c.nightmares) {
       const out: { base: number; result: import('./tests').TestResult }[] = [];
-      sortie.push(...nightmareCheck(c, testValue(c, TEST_DES_CAUCHEMARS, undefined, cat), rng, issueDe, out, cat)); // LDB 21 l.95
+      sortie.push(...nightmareCheck(c, testValue(c, { ...TEST_DES_CAUCHEMARS, contexte: 'etat' }, undefined, cat), rng, issueDe, out, cat)); // LDB 21 l.95
       for (const o of out) bilan?.jets.push({ kind: 'cauchemar', difficulty: 'facile', base: o.base, target: o.result.target, roll: o.result.roll, sl: o.result.sl, success: o.result.success });
     }
     sejour.push(...sortie.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat'
