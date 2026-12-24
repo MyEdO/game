@@ -367,6 +367,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'chance'
   | 'change'
   | 'chanson'
+  | 'chantier'
   | 'chapitre'
   | 'charge'
   | 'charges'

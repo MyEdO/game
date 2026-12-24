@@ -17,7 +17,6 @@ import { toBrass, priceToMoney } from './money';
 import { AVAILABILITIES, type Combatant } from './types';
 import { parseRefKey } from './careerSlots';
 import {
-  craftTarget,
   entrainementOptions,
   cleDEntrainement,
   libelleDEntrainement,
@@ -51,6 +50,7 @@ import { qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
+import { BAREME_DE_TEST } from './ouvrages.testkit';
 import { desEnSuite } from './dice.testkit';
 import { issueDeTest } from './issueDeTest';
 import { issue } from './tests.testkit';
@@ -99,6 +99,7 @@ const cat = catalogueDeTest({
     talent('destinee-4e', { max: 1, editionExclusive: true, source: { book: 'livre-4e', page: 1 } }),
     talent('destinee-5e', { max: 1, editionExclusive: true, source: { book: 'livre-5e', page: 1 } }),
   ],
+  'regles.json': [BAREME_DE_TEST],
   'advancementCosts.json': [{ id: 'adv-0-5', type: 'advancementCosts', label: '0–5', min: 0, max: 5, coutCarac: 25, coutCompetence: 10, source }],
   'trappings.json': [
     objet('objet-commun', 'commune', { gold: 0, silver: 5, brass: 0 }),
@@ -111,8 +112,8 @@ const cat = catalogueDeTest({
     { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], failExtenue: true, resolver: 'forage', fourrage: 'recherche', source },
     { id: 'repos', type: 'activities', label: 'Repos', icon: 'navigation/activite', contexts: ['voyage'], stageOutcome: 'countsAsRest', source },
     { id: 'pratique', type: 'activities', label: 'Pratique', icon: 'navigation/activite', contexts: ['voyage'], freeSkill: [{ id: 'perception' }], failExtenue: true, source },
-    { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], resolver: 'craftExtended', source },
-    { id: 'artisanat-de-survie', type: 'activities', label: 'Artisanat de survie', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], resolver: 'craftExtended', source },
+    { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], ouvrage: { cote: 'bareme' }, source },
+    { id: 'artisanat-de-survie', type: 'activities', label: 'Artisanat de survie', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], ouvrage: { cote: 'bareme' }, source },
   ],
 });
 
@@ -123,26 +124,6 @@ function seq(values: number[]): RNG {
 /** Héros au modèle de progression par défaut (`'4e'`), dans la carrière déclarée. */
 const heros = (over: SurchargeDeCombattant = {}): Combatant =>
   combattantDeTest({ id: 'h', kind: 'heros', career: CARRIERE, careerLevel: 1, ...over });
-
-describe('craftTarget — Artisanat (LDB 23 l.68-85)', () => {
-  it('gammes de prix : Bronze 5 / Argent 10 / Or 15 DR', () => {
-    expect(craftTarget('bronze', 'commune', 0, 0).dr).toBe(5);
-    expect(craftTarget('argent', 'commune', 0, 0).dr).toBe(10);
-    expect(craftTarget('or', 'commune', 0, 0).dr).toBe(15);
-  });
-  it('chaque Défaut ÷2 (avant Atouts), chaque Atout +5 après', () => {
-    expect(craftTarget('argent', 'commune', 0, 1).dr).toBe(5); // 10 ÷ 2
-    expect(craftTarget('argent', 'commune', 0, 2).dr).toBe(3); // 10 ÷ 4 → arrondi sup (min 1)
-    expect(craftTarget('argent', 'commune', 2, 0).dr).toBe(20); // 10 + 2×5
-    expect(craftTarget('argent', 'commune', 1, 1).dr).toBe(10); // (10 ÷ 2) + 5 — Atouts APRÈS Défauts
-  });
-  it('difficulté par Disponibilité (Commune +20 … Exotique −30)', () => {
-    expect(craftTarget('bronze', 'commune', 0, 0).difficulty).toBe('accessible');
-    expect(craftTarget('bronze', 'limitee', 0, 0).difficulty).toBe('intermediaire');
-    expect(craftTarget('bronze', 'rare', 0, 0).difficulty).toBe('complexe');
-    expect(craftTarget('bronze', 'exotique', 0, 0).difficulty).toBe('tresDifficile');
-  });
-});
 
 describe('qualitesDArtisanat — Atouts de Fabrication et Défauts d’Objet (LDB 60 l.9-62)', () => {
   it('écarte l’Atout d’objet magique', () => {

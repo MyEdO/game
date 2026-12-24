@@ -617,13 +617,15 @@ export type DetailDeConsequence =
   | DetailDeLogement
   /** Genre `ouvrage`. CRB 048 l.163-169 ; LDB 23 l.76 */
   | {
-    /** L'objet que l'ouvrage produit. */
-    ouvrage: { id: string };
-    /** `plan` : le plan de l'invention, achevé (`valeur` 1) ou manqué (−1) ; `engage` : l'ouvrage installé. */
+    /** L'objet que l'ouvrage produit ; absent, l'Activité du travail qu'il mène. */
+    ouvrage?: { id: string };
+    activite?: { id: string };
+    /** `plan` : le plan de l'invention, achevé (`valeur` 1) ou manqué (−1) ; `engage` : l'Artisanat installé ; `commence` : le
+     *  travail commencé ; `abandonne` : l'un ou l'autre abandonné. */
     etape: Extract<FaitApplique, { genre: 'ouvrage' }>['etape'];
     /** Le bonus de DR à la Construction, quand le plan est achevé. */
     bonus?: number;
-    /** Les DR à atteindre au Test étendu de l'ouvrage installé. */
+    /** Les DR à atteindre au Test étendu de l'ouvrage installé ou commencé. */
     dr?: number;
     /** La Compétence Métier de l'ouvrage installé. */
     metier?: RefDesignee;

@@ -70,6 +70,21 @@ export function fabricationAtoutQuality(id: string, prises: number, cat: Catalog
   return q.indice ? [{ id: q.id, value: prises }] : Array.from({ length: prises }, () => ({ id: q.id }));
 }
 
+/** Les Qualités de l'objet qui naît aux `ids`, un id répété comptant chacune de ses prises (`fabricationAtoutQuality`).
+ *  LDB 60 l.30-32 */
+export const qualitesALaNaissance = (ids: readonly string[], cat: Catalogue): QualityRef[] =>
+  [...new Set(ids)].flatMap((id) => fabricationAtoutQuality(id, ids.filter((x) => x === id).length, cat));
+
+/** Les Qualités `base` d'un objet quand il reçoit `q` : une Qualité à Indice qui se répète monte celle qu'il porte déjà au même
+ *  argument, sans échéance l'une et l'autre ; toute autre s'ajoute. LDB 60 l.30-32 */
+export function avecLaQualite(base: readonly QualityInstance[], q: QualityInstance, cat: Catalogue): QualityInstance[] {
+  const fiche = entreeDe('qualities', q.id, cat);
+  const monte = (x: QualityInstance): boolean => x.id === q.id && x.arg === q.arg && x.jusquA === undefined;
+  if (!fiche?.indice || !fiche.capabilities?.repetable || q.jusquA !== undefined || !base.some(monte)) return [...base, q];
+  const rang = base.findIndex(monte);
+  return base.map((x, i) => (i === rang ? { id: x.id, ...(x.arg === undefined ? {} : { arg: x.arg }), value: (x.value ?? 1) + (q.value ?? 1) } : x));
+}
+
 /** AA 10 l.136 */
 export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue): boolean =>
   !!id && porteLeMarqueur('weaponGroup', 'siege', id, cat);

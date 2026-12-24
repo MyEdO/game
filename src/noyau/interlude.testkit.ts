@@ -29,7 +29,7 @@ import type { SensDuStatut } from '../engine/social';
 import type { InterludeState } from './interludeFlow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import type { Combatant, ItemInstance } from '../engine/types';
+import type { Combatant, ItemInstance, OuvrageEnCours } from '../engine/types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../engine/items';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
@@ -54,17 +54,19 @@ import { fromBrass, toBrass } from '../engine/money';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 
 /** Ce que compose l'Activité : ses cibles, l'option d'Entraînement (`cleDEntrainement`), l'ouvrage à engager et ses
- *  Atouts, Défauts et capacités magiques, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
+ *  Atouts, Défauts et capacités magiques, l'ouvrage à poursuivre (`chantier`) et les options d'un travail à DR fixe, l'associé de l'artefact (`associe`) et l'ingrédient de sa séance (`ingredient`), la structure à bâtir et sa Bénédiction, l'établissement visé, le bateau et le montant, l'apport de
  *  chaque associé à l'Entreprise financée (héros, sous de cuivre), son créancier, la Compétence de son atelier et sa Source de revenu ; `tuteur`, la valeur posée sur chaque
  *  dé du prix de son tuteur qui s'ouvre à la porte. */
 export type Composee = Omit<CiblesChoisies, 'depotId'> & {
   entrainement?: string; ouvrage?: string; batiment?: IdDeSorteDEtablissement; contact?: IdDeSorteDeContact; vise?: IdDeHeros; sens?: SensDuStatut; dieu?: IdDeDieu; benediction?: IdDeSort; etablissement?: CleDEtablissement; possession?: IdDePossessionDuCatalogue; montant?: number;
-  apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; competence?: IdDeCompetenceDAtelier; qualites?: readonly string[]; associe?: IdDeHeros; ingredient?: IdDObjet; tuteur?: number;
+  apports?: readonly (readonly [IdDeHeros, number])[]; creancier?: IdDeCreancier; competence?: IdDeCompetenceDAtelier; qualites?: readonly string[]; associe?: IdDeHeros; ingredient?: IdDObjet; options?: readonly string[]; tuteur?: number;
 };
 
 export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'>, heroId: string, activite: string, c: Composee = {}): void {
   const choix: ArgumentsDuChoix[] = [
     ['interlude', 'activite', activite, heroId],
+    ...(c.chantier === undefined ? [] : [['interlude', 'chantier', c.chantier, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.options ?? []).map((o): ArgumentsDuChoix => ['interlude', 'ajouterLOption', o, heroId]),
     ...(c.talentId === undefined ? [] : [['interlude', 'talent', c.talentId, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.itemUid === undefined ? [] : [['interlude', 'objet', c.itemUid, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.traitPsy === undefined ? [] : [['interlude', 'traitPsychologique', c.traitPsy, heroId]] satisfies ArgumentsDuChoix[]),
@@ -106,6 +108,17 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     while (enAttente()) avanceEtapeCascade(get, poseSurDeNonTombe(tuteur));
   });
 }
+
+/** L'ouvrage que mène `h`, le premier s'il en mène plusieurs. */
+export const ouvrageDe = (h: Pick<Combatant, 'ouvrages'>): OuvrageEnCours | undefined => h.ouvrages?.[0];
+
+/** Un ouvrage de l'objet `id`, engagé par l'Artisanat. */
+export const ouvrageDObjet = (id: NonNullable<OuvrageEnCours['objet']>['id'], objet: Partial<NonNullable<OuvrageEnCours['objet']>> = {}, dr: Partial<Pick<OuvrageEnCours, 'uid' | 'activite' | 'fait' | 'cible'>> = {}): OuvrageEnCours =>
+  ({ uid: `ouvrage-${id}`, activite: 'craft', fait: 0, cible: 5, ...dr, objet: { id, atouts: [], defauts: [], difficulty: 'intermediaire', ...objet } });
+
+/** Mène chaque ouvrage du groupe à `manque` DR de sa cible. */
+export const approcherLesOuvrages = (banc: Pick<Banc, 'setState'>, manque = 1): void =>
+  banc.setState((s) => ({ party: s.party.map((h) => (h.ouvrages ? { ...h, ouvrages: h.ouvrages.map((o) => ({ ...o, fait: o.cible - manque })) } : h)) }));
 
 /** L'interlude sans le brouillon des compositions : ce que pratiquer une Activité refusée laisse intact. */
 export function horsComposition(i: InterludeState | null | undefined): InterludeState | null | undefined {

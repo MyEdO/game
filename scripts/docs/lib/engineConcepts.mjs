@@ -145,6 +145,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/optionsDuLancement.ts', 'Options de Surincantation offertes à un lancement'],
   ['src/engine/oups.ts', 'Maladresses, Colère des Dieux'],
   ['src/engine/opAChoix.ts', 'Op au choix du porteur : ses options et sa décision'],
+  ['src/engine/ouvrages.ts', 'Ouvrages menés d’un interlude à l’autre : cote, options'],
   ['src/engine/overcast.ts', 'Incantation en surtension (Overcast)'],
   ['src/engine/persistence.ts', 'Persistance (sauvegarde)'],
   ['src/engine/mitigation.ts', 'Atténuation d’une touche subie : annulation, Dégâts et Blessures en moins'],

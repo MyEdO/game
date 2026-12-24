@@ -47,7 +47,7 @@ import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/mo
 import { niveauNeuf } from '../engine/advancement';
 import { genreDArtefactDe, prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { qualiteSuperflue } from '../engine/qualities/dispatch';
-import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
+import { competenceDeGain, designationsFor, parseRefKey, refKey } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   collectionDuCatalogue,
@@ -89,6 +89,7 @@ import type {
   IdDActivite,
   IdDeDepot,
   IdDeQualiteDArtisanat,
+  IdDeChantier,
   IdDEntrainement,
   IdDeTalentAApprendre,
   IdDeSort,
@@ -162,11 +163,11 @@ import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../eng
 import type { TestDOption } from '../data/schemas/defs/activities';
 import {
   DIFFICULTE_PAR_DEFAUT,
-  ETAPES_D_INVENTION,
   type CharKey,
   type Combatant,
   type Difficulty,
   type ItemInstance,
+  type OuvrageEnCours,
   sommeDesModificateursDR,
   type LigneDeDR,
 } from '../engine/types';
@@ -248,6 +249,14 @@ import {
   metiersDeLaPreparation,
   prisesDesComposants,
 } from '../engine/activities';
+import {
+  coteDeLOuvrage,
+  fabriqueDuCatalogue,
+  optionsPrises,
+  ouvrageFixeDe,
+  ouvragesPoursuivis,
+} from '../engine/ouvrages';
+import type { GroupeDOptions, OuvrageFixe, ValeurDOption } from '../data/schemas/grammaire/ouvrage';
 import { outOfTradeReason } from '../engine/disponibilite';
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { TrappingData } from '../data/schemas/trappings.types';
@@ -840,9 +849,98 @@ function refusDeLaSource(s: EtatDInterlude, h: Combatant, sourceId: IdDeSource):
   return activiteDuVerbe(h, 'income', catalogueDu(s)) && voiesDeLaSource(h, source, catalogueDu(s)).length ? null : { motif: 'sourceSansCompetenceDeGain', qui: nomDe(h) };
 }
 
-/** L'ouvrage que compose `c`, ou l'Artisanat en cours de `h`, est-il un artefact (`estUnArtefact`) ? ADE II 04 l.92-94 */
-export const creeUnArtefact = (h: Combatant, c: Pick<CompositionDActivite, 'ouvrage' | 'atouts'>, cat: Catalogue): boolean =>
-  estUnArtefact(entreeDe('trappings', h.craft?.trappingId ?? c.ouvrage, cat), h.craft?.atouts ?? c.atouts, cat);
+/** Un ouvrage en cours et le héros qui l'a engagé. LSS 42 l.15 */
+export interface Chantier { proprietaire: Combatant; ouvrage: OuvrageEnCours }
+
+/** Ce que l'axe `chantier` pose pour en commencer un, au lieu d'en poursuivre un. */
+export const NOUVEAU_CHANTIER = 'nouveau';
+
+/** Les ouvrages que `h` peut poursuivre par `def` (`ouvragesPoursuivis`) : les siens, puis, d'une équipe, ceux des autres héros
+ *  du groupe ; de ceux qui se mènent sur place, les seuls de sa ville. LDB 23 l.102 ; CRB 048 l.127 ; LSS 42 l.15 */
+export function chantiersDe(s: EtatDInterlude, h: Combatant, def: ActivityDef): Chantier[] {
+  if (!def.ouvrage) return [];
+  const ici = lieuDuHeros(s, h.id)?.id;
+  const monde = { villeDuLieu: (l: IdDeLieu) => villeDuLieu(s.worldMap, l) };
+  const equipe = ouvrageFixeDe(def)?.equipe ? s.party.filter((x) => x.id !== h.id) : [];
+  return [h, ...equipe].flatMap((proprietaire) => ouvragesPoursuivis(proprietaire, def)
+    .filter(({ lieu }) => lieu === undefined || (ici !== undefined && memeVille(monde, lieu, ici)))
+    .map((ouvrage) => ({ proprietaire, ouvrage })));
+}
+
+/** L'ouvrage que `h` poursuit par `def` : celui que désigne la composition, sinon le dernier qu'il a engagé, sinon le premier de
+ *  son équipe ; `undefined` : il en commence un. */
+export function chantierVise(s: EtatDInterlude, h: Combatant, def: ActivityDef, { chantier }: Pick<CiblesChoisies, 'chantier'>): Chantier | undefined {
+  const ouverts = chantiersDe(s, h, def);
+  if (chantier !== undefined) return ouverts.find(({ ouvrage }) => ouvrage.uid === chantier);
+  return ouverts.filter(({ proprietaire }) => proprietaire.id === h.id).slice(-1)[0] ?? ouverts[0];
+}
+
+/** L'objet du catalogue que fait l'ouvrage poursuivi, ou que compose `c`. */
+export const objetDuChantier = (chantier: Chantier | undefined, c: Pick<CompositionDActivite, 'ouvrage' | 'atouts'>): { id?: string; atouts: readonly string[] } =>
+  chantier?.ouvrage.objet ?? { id: c.ouvrage, atouts: c.atouts };
+
+/** Cet objet est-il un artefact (`estUnArtefact`) ? ADE II 04 l.92-94 */
+export const creeUnArtefact = ({ id, atouts }: ReturnType<typeof objetDuChantier>, cat: Catalogue): boolean =>
+  estUnArtefact(entreeDe('trappings', id, cat), atouts, cat);
+
+/** Les options que prend la composition `c` de l'ouvrage `o` de `h` (`optionsPrises`) : l'option imposée d'un groupe à choix
+ *  unique est la première que son accès lui ouvre. LSS 42 l.17-41, l.50-73 */
+export const optionsDuChantier = (s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>): ReturnType<typeof optionsPrises> =>
+  optionsPrises(o, c.options ?? {}, (v) => refusDAccesDuPreneur(s, v, h) === null);
+
+/** Le groupe et l'option que nomme la valeur `cle` des axes d'option (`cleDeLOption`). */
+const optionDeLaCle = (o: OuvrageFixe, cle: string): { groupe: GroupeDOptions; valeur: ValeurDOption } | undefined =>
+  (o.options ?? []).flatMap((groupe) => groupe.valeurs.map((valeur) => ({ groupe, valeur }))).find(({ groupe, valeur }) => cleDeLOption(groupe, valeur) === cle);
+
+/** La valeur que posent les axes d'option : le groupe, puis l'option. */
+export const cleDeLOption = (groupe: Pick<GroupeDOptions, 'id'>, valeur: Pick<ValeurDOption, 'id'>): string => refKey(groupe.id, valeur.id);
+
+/** La composition `c` où s'ajoute l'option `cle` : elle remplace celle d'un groupe à choix unique. LSS 42 l.17-41, l.50-73 */
+export function avecLOption(c: CompositionDActivite, cle: string, cat: Catalogue): CompositionDActivite {
+  const o = garanti(ouvrageFixeDe(garanti(activityById(c.activite, cat), c.activite, 'Activité composée')), c.activite, 'ouvrage à DR fixe');
+  const { groupe, valeur } = garanti(optionDeLaCle(o, cle), cle, 'option de l’ouvrage');
+  const prises = groupe.auPlus === undefined ? [] : c.options?.[groupe.id] ?? [];
+  return { ...c, options: { ...c.options, [groupe.id]: [...prises, valeur.id] } };
+}
+
+/** La composition `c` sans l'option `cle`. */
+export function sansLOption(c: CompositionDActivite, cle: string): CompositionDActivite {
+  const { id: groupe, spec: valeur } = parseRefKey(cle);
+  return { ...c, options: { ...c.options, [groupe]: (c.options?.[groupe] ?? []).filter((x) => x !== valeur) } };
+}
+
+/** Une option à prendre ou à quitter d'un ouvrage qui se commence, et le refus de la prendre. */
+export interface OptionOfferte { cle: string; groupe: GroupeDOptions; valeur: ValeurDOption; refus: RaisonDuRefus | null }
+
+/** Les options que `h` peut encore prendre (`aPrendre`) et quitter (`aQuitter`) en commençant l'ouvrage `o` que compose `c`, et les
+ *  DR à réunir sous celles qu'il a prises. LSS 42 l.17-41, l.50-73 */
+export function optionsOffertes(s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>): { aPrendre: OptionOfferte[]; aQuitter: OptionOfferte[]; dr: number } {
+  const prises = optionsDuChantier(s, h, o, c);
+  const offertes = (o.options ?? []).flatMap((groupe) => {
+    const tenues = garanti(prises.find((x) => x.groupe === groupe.id), groupe.id, 'groupe d’options').valeurs;
+    return groupe.valeurs.map((valeur) => ({
+      cle: cleDeLOption(groupe, valeur), groupe, valeur, tenue: tenues.some((v) => v.id === valeur.id), complet: groupe.auPlus !== undefined && tenues.length >= groupe.auPlus,
+      refus: refusDAccesDuPreneur(s, valeur, h),
+    }));
+  });
+  return {
+    aPrendre: offertes.filter((x) => !x.tenue && !x.complet), aQuitter: offertes.filter((x) => x.tenue && x.groupe.auPlus !== undefined),
+    dr: coteDeLOuvrage(o.dr, prises.flatMap(({ valeurs }) => valeurs)),
+  };
+}
+
+/** Refus d'engager ou de poursuivre (`chantier`) l'ouvrage à DR fixe `o` de `def` : le Métier qu'exige son outillage
+ *  (`refusDuMetier`) ; à l'engagement, son accès, hors de tout lieu ce qui se mène sur place, une option qui ne s'ouvre pas à `h`,
+ *  puis des matériaux hors de sa bourse. LSS 42 l.15-73 */
+function refusDeLOuvrageFixe(s: EtatDInterlude & EtatDuMarche, h: Combatant, def: ActivityDef, o: OuvrageFixe, chantier: Chantier | undefined, c: CompositionDActivite): RaisonDuRefus | null {
+  const refus = o.outillage ? refusDuMetier(s, h, def, undefined) : null;
+  if (refus || chantier) return refus;
+  const ferme = refusDAccesDuPreneur(s, o, h);
+  if (ferme) return ferme;
+  if (o.surPlace && !lieuDuHeros(s, h.id)) return { motif: 'activiteDUnAutreLieu', activite: dataLabel(def.label) };
+  const fermee = optionsDuChantier(s, h, o, c).flatMap(({ valeurs }) => valeurs.flatMap((v) => refusDAccesDuPreneur(s, v, h) ?? []))[0];
+  return fermee ?? (o.materiaux ? refusDeBourse(h, fromBrass(coutDesMateriaux(s, toBrass(toMoney(o.materiaux)))), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout })) : null);
+}
 
 /** Le Sort que porte l'ouvrage composé `c` (`porteUnSort`). ADE II 04 l.400 */
 export const sortDeLOuvrage = (c: Pick<CompositionDActivite, 'ouvrage' | 'cibles'>, cat: Catalogue): IdDeSort | undefined =>
@@ -977,15 +1075,14 @@ export function rolesDeLArtefact(s: EtatDInterlude, h: Combatant, associe: Comba
 
 /** Refus de la création d'un artefact par `heroId` avec l'associé de `c` : les rôles (`rolesDeLArtefact`) ; brouillon en
  *  cours sans associé, seul un héros qui ne tient aucun des deux est refusé. ADE II 04 l.92, l.98 */
-function refusDesRoles(s: EtatDInterlude, h: Combatant, def: Pick<ActivityDef, 'tests'>, c: Pick<CompositionDActivite, 'associe' | 'ouvrage'>, conclue: boolean): RaisonDuRefus | null {
+function refusDesRoles(s: EtatDInterlude, h: Combatant, def: Pick<ActivityDef, 'tests'>, ouvrage: string | undefined, c: Pick<CompositionDActivite, 'associe'>, conclue: boolean): RaisonDuRefus | null {
   const cat = catalogueDu(s);
-  const ouvrage = h.craft?.trappingId ?? c.ouvrage;
   if (!conclue && c.associe === undefined) return refusDuMetier(s, h, def, ouvrage) && refusDuSavoir(h, cat);
   const roles = rolesDeLArtefact(s, h, c.associe === undefined ? undefined : herosDe(s, c.associe), def, ouvrage);
   return 'refus' in roles ? roles.refus : null;
 }
 
-/** Refus d'engager un Artisanat : tirage, ouvrage en cours, Métier, outils ou atelier absents (`refusDuMetier`) ou, d'un artefact (`creeUnArtefact`), ses rôles
+/** Refus d'engager un Artisanat : tirage, Métier, outils ou atelier absents (`refusDuMetier`) ou, d'un artefact (`creeUnArtefact`), ses rôles
  *  (`refusDesRoles`), puis l'ouvrage composé (inconnu, hors commerce, Sort qu'il porte, composant absent de son sac, matériaux hors de la bourse). Sans ouvrage choisi,
  *  seul le héros est jugé ; brouillon en cours, qui tient le Savoir (Magie) d'un artefact compose sans Métier.
  *  Verdict UNIQUE de l'ouvrage composé (`refusDeLaComposition`) et du volet. LDB 23 l.74-78 ; ADE II 04 l.92-98 ; ZI 13 l.761 */
@@ -996,8 +1093,7 @@ export function refusDArtisanat(
   const refus = refusDeLaGeole(s, heroId) ?? refusAvantLesActivites(s, heroId) ?? refusDAccueil(s, heroId, def.id);
   const h = herosDe(s, heroId);
   if (refus || !h) return refus;
-  if (h.craft) return { motif: 'craftBusy', qui: nomDe(h), ouvrage: { id: h.craft.trappingId } };
-  const tenue = creeUnArtefact(h, c, cat) ? refusDesRoles(s, h, def, c, conclue)
+  const tenue = creeUnArtefact(objetDuChantier(undefined, c), cat) ? refusDesRoles(s, h, def, c.ouvrage, c, conclue)
     : conclue || refusDuSavoir(h, cat) ? refusDuMetier(s, h, def, c.ouvrage) : null;
   if (tenue) return tenue;
   if (c.ouvrage === undefined) return null;
@@ -1037,18 +1133,20 @@ export function materiauxOfferts(s: EtatDInterlude, h: Combatant, def: Pick<Acti
   return !('refus' in lu) && lu.materiauxOfferts;
 }
 
-/** Refus d'une séance de l'artefact en cours de `h` : l'Activité `def`, ses rôles (`refusDesRoles`), l'ingrédient choisi que
+/** Refus d'une séance de l'artefact en cours `ouvrage` de `h` : l'Activité `def`, ses rôles (`refusDesRoles`), l'ingrédient choisi que
  *  `h` ne porte plus (`ingredientsDeLaSeance`), puis l'Activité que l'associé y dépense, de son propre
  *  catalogue. ADE II 04 l.98 */
-function refusDeLaSeance(s: EtatDInterlude, h: Combatant, def: ActivityDef, c: Pick<CompositionDActivite, 'associe' | 'ouvrage' | 'ingredient'>, conclue: boolean): RaisonDuRefus | null {
-  const refus = refusDeLActivite(s, h.id, def) ?? refusDesRoles(s, h, def, c, conclue)
+function refusDeLaSeance(s: EtatDInterlude, h: Combatant, def: ActivityDef, ouvrage: string, c: Pick<CompositionDActivite, 'associe' | 'ingredient'>, conclue: boolean): RaisonDuRefus | null {
+  const refus = refusDeLActivite(s, h.id, def) ?? refusDesRoles(s, h, def, ouvrage, c, conclue)
     ?? (c.ingredient !== undefined && !ingredientsDeLaSeance(h, catalogueDu(s)).some(({ uid }) => uid === c.ingredient) ? { motif: 'choixAFaire' as const, choix: 'ingredient' as const } : null);
   const associe = c.associe === undefined || c.associe === h.id ? undefined : herosDe(s, c.associe);
   return refus ?? (associe ? refusDeLActivite(s, associe.id, activiteDeLAssocie(associe, def, catalogueDu(s))) : null);
 }
 
-/** L'Activité que dépense l'associé `h` d'un artefact créé par `def` : celle du même verbe à son catalogue. ADE II 04 l.98 */
-export const activiteDeLAssocie = (h: Combatant, def: ActivityDef, cat: Catalogue): ActivityDef => activiteDuVerbe(h, 'craftExtended', cat) ?? def;
+/** L'Activité que dépense l'associé `h` d'un artefact créé par `def` : celle qui fabrique un objet du catalogue
+ *  (`fabriqueDuCatalogue`) à son édition. ADE II 04 l.98 */
+export const activiteDeLAssocie = (h: Combatant, def: ActivityDef, cat: Catalogue): ActivityDef =>
+  collectionDuCatalogue('activities', cat).find((d) => fabriqueDuCatalogue(d) && offertSousLeCatalogue(d, cleDeProgression(h), cat)) ?? def;
 
 /** Les composants de la recette d'invention de `def` qui produit la Trapping `resultat`. CRB 048 l.163 */
 export const recetteDe = (def: Pick<ActivityDef, 'recettes'>, resultat: string) =>
@@ -1058,57 +1156,55 @@ export const recetteDe = (def: Pick<ActivityDef, 'recettes'>, resultat: string) 
 const prixDesComposants = (composants: readonly string[], cat: Catalogue): number =>
   composants.reduce((n, c) => n + toBrass(prixDeLaFiche(garanti(entreeDe('trappings', c, cat), c, 'composant d’invention'), undefined, cat) ?? fromBrass(0)), 0);
 
-/** L'invention planifiée d'un héros : la Trapping produite et ce que coûte sa Construction, en sous de cuivre, par
- *  l'Artisanat (matériaux) ou par la Commission. CRB 048 l.169-170 */
-export interface InventionPlanifiee { resultat: string; materiaux: number; commande: number }
+/** Une invention planifiée d'un héros : son ouvrage (`uid`), la Trapping produite et ce que coûte sa Construction, en sous de
+ *  cuivre, par l'Artisanat (matériaux) ou par la Commission. CRB 048 l.169-170 */
+export interface InventionPlanifiee { uid: string; resultat: string; materiaux: number; commande: number }
 
-/** L'invention que `h` a planifiée (`craft.etape` `pret`), lue à l'Activité d'invention de son édition ; `undefined`
- *  sans plan achevé. CRB 048 l.165-170 */
-export function inventionPlanifiee(h: Combatant, cat: Catalogue = catalogueDuProcessus()): InventionPlanifiee | undefined {
-  if (h.craft?.etape !== ETAPES_D_INVENTION.pret) return undefined;
+/** Les inventions que `h` a planifiées (`OuvrageEnCours.objet.aConstruire`), lues à l'Activité d'invention de son édition.
+ *  CRB 048 l.165-170 */
+export function inventionsPlanifiees(h: Combatant, cat: Catalogue = catalogueDuProcessus()): InventionPlanifiee[] {
   const def = activiteDuVerbe(h, 'invention', cat);
-  const composants = def && recetteDe(def, h.craft.trappingId);
-  if (!composants || !def.materiauxDeConstruction || !def.commandeDeConstruction) return undefined;
-  const prix = prixDesComposants(composants, cat);
-  return { resultat: h.craft.trappingId, materiaux: def.materiauxDeConstruction * prix, commande: def.commandeDeConstruction * prix };
+  if (!def?.materiauxDeConstruction || !def.commandeDeConstruction) return [];
+  const { materiauxDeConstruction, commandeDeConstruction } = def;
+  return (h.ouvrages ?? []).flatMap(({ uid, objet }) => {
+    const composants = objet?.aConstruire ? recetteDe(def, objet.id) : undefined;
+    if (!objet || !composants) return [];
+    const prix = prixDesComposants(composants, cat);
+    return [{ uid, resultat: objet.id, materiaux: materiauxDeConstruction * prix, commande: commandeDeConstruction * prix }];
+  });
 }
 
-/** Le prix de la Commande de l'article `cle` par `h`, en sous de cuivre : celui de la Construction de son invention
- *  planifiée, sinon son prix listé, à la version de Taille où l'objet naît chez `h` (`facteurDePrixALaNaissance`).
+/** Le prix de la Commande de l'article `cle` par `h`, en sous de cuivre : celui de la Construction d'une invention
+ *  qu'il a planifiée, sinon son prix listé, à la version de Taille où l'objet naît chez `h` (`facteurDePrixALaNaissance`).
  *  LDB 23 l.182 ; CRB 048 l.170 ; ADE II 02 l.751 */
 export function prixDeLaCommande(h: Combatant, cle: IdDArticle, cat: Catalogue = catalogueDuProcessus()): number {
-  const inv = inventionPlanifiee(h, cat);
-  if (inv?.resultat === cle) return inv.commande;
+  const inv = inventionsPlanifiees(h, cat).find((x) => x.resultat === cle);
+  if (inv) return inv.commande;
   const objet = entreeDe('trappings', cle, cat);
   return toBrass(priceToMoney(articleACommander(cle, cat)?.price ?? null)) * (objet ? facteurDePrixALaNaissance(objet, h.size, cat) : 1);
 }
 
-/** Les articles que `h` peut commander, à leur prix (`prixDeLaCommande`) : l'invention qu'il a planifiée d'abord, puis le
+/** Les articles que `h` peut commander, à leur prix (`prixDeLaCommande`) : les inventions qu'il a planifiées d'abord, puis le
  *  catalogue de la Commande (`orderCatalog`). LDB 23 l.178-184 ; CRB 048 l.170 */
 export function articlesACommander(h: Combatant, cat: Catalogue = catalogueDuProcessus()): { id: IdDArticle; label: string; priceBrass: number }[] {
-  const invention = inventionPlanifiee(h, cat)?.resultat;
-  const inventee = entreeDe('trappings', invention, cat);
-  return [...(inventee ? [inventee] : []), ...orderCatalog(cat).filter((o) => o.id !== invention)]
+  const inventees = [...new Set(inventionsPlanifiees(h, cat).map((x) => x.resultat))].map((id) => garanti(entreeDe('trappings', id, cat), id, 'invention'));
+  return [...inventees, ...orderCatalog(cat).filter((o) => !inventees.some((x) => x.id === o.id))]
     .map(({ id, label }) => ({ id, label, priceBrass: prixDeLaCommande(h, id, cat) }));
 }
 
-/** Refus du Plan de l'invention `resultat` de `def` : celui de l'Activité, un Artisanat déjà en cours, puis une recette
- *  inconnue. CRB 048 l.163-165 */
+/** Refus du Plan de l'invention `resultat` de `def` : celui de l'Activité, puis une recette inconnue. CRB 048 l.163-165 */
 function refusDInvention(s: EtatDInterlude, heroId: string, def: ActivityDef, resultat: string | undefined): RaisonDuRefus | null {
   const refus = refusDeLActivite(s, heroId, def);
-  const h = herosDe(s, heroId);
-  if (refus || !h) return refus;
-  if (h.craft) return { motif: 'craftBusy', qui: nomDe(h), ouvrage: { id: h.craft.trappingId } };
+  if (refus) return refus;
   return resultat === undefined || recetteDe(def, resultat) ? null : { motif: 'inventionSansRecette', objet: { id: resultat } };
 }
 
-/** Refus d'engager la Construction par l'Artisanat de l'invention planifiée : celui de l'Activité, un plan sans
+/** Refus d'engager la Construction par l'Artisanat de l'invention planifiée `uid` : celui de l'Activité, un plan sans
  *  invention de l'édition, le Métier (`refusDuMetier`), puis des matériaux hors de la bourse. LDB 23 l.76 ; CRB 048 l.169 */
-function refusDeConstruction(s: EtatDInterlude, heroId: string, def: Pick<ActivityDef, 'id' | 'tests'>): RaisonDuRefus | null {
-  const h = herosDe(s, heroId);
-  const inv = h && inventionPlanifiee(h, catalogueDu(s));
-  const refus = refusDActivite(s, heroId, def.id);
-  if (refus || !h) return refus;
+function refusDeConstruction(s: EtatDInterlude, h: Combatant, def: Pick<ActivityDef, 'id' | 'tests'>, uid: string): RaisonDuRefus | null {
+  const inv = inventionsPlanifiees(h, catalogueDu(s)).find((x) => x.uid === uid);
+  const refus = refusDActivite(s, h.id, def.id);
+  if (refus) return refus;
   if (!inv) return { motif: 'inventionNonPlanifiee', qui: nomDe(h) };
   return refusDuMetier(s, h, def, inv.resultat) ?? refusDeBourse(h, fromBrass(coutDesMateriaux(s, inv.materiaux)), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout }));
 }
@@ -1173,7 +1269,7 @@ export function refusDeCommande(s: EtatDInterlude, heroId: string, articleId: Id
   const def = activiteDeLEdition(h, 'commande', cat);
   const refus = refusDeLaGeole(s, heroId, def) ?? refusDActivite(s, heroId, def.id, coutDeLActivite(s, heroId, def)) ?? refusDExpert(s, h, def, false);
   if (refus) return refus;
-  if (inventionPlanifiee(h, cat)?.resultat !== articleId) {
+  if (!inventionsPlanifiees(h, cat).some((x) => x.resultat === articleId)) {
     const article = articleACommander(articleId, cat);
     if (!article) return { motif: 'equipementInconnu', objet: { id: articleId } };
     const block = orderBlockOf(article);
@@ -1221,7 +1317,7 @@ function refusDeDepot(s: EtatDInterlude, heroId: string, kind: GenreDeDepot, mon
 
 /** Les cibles reçues par l'ouverture d'une Activité du catalogue : objet, sort, dépôt, Talent, instance de
  *  Trait psychologique, Source de revenu de l'Entreprise du héros (ADE3 06 l.40, l.46). */
-export interface CiblesChoisies { itemUid?: IdDObjet | IdDeTravail; spellId?: IdDeSort; groupId?: IdDeGroupe; depotId?: IdDeDepot; talentId?: IdDeTalentAApprendre; traitPsy?: IdDeTraitPsyPorte; animalUid?: IdDePossession; disciplineId?: IdDeDisciplineDeDressage; sourceId?: IdDeSource; identite?: IdDeNiveauDeCarriere }
+export interface CiblesChoisies { itemUid?: IdDObjet | IdDeTravail; spellId?: IdDeSort; groupId?: IdDeGroupe; depotId?: IdDeDepot; talentId?: IdDeTalentAApprendre; traitPsy?: IdDeTraitPsyPorte; animalUid?: IdDePossession; disciplineId?: IdDeDisciplineDeDressage; sourceId?: IdDeSource; identite?: IdDeNiveauDeCarriere; chantier?: IdDeChantier }
 
 /** Une instance de Trait psychologique visée : son type, et sa Cible si elle en porte une. */
 export interface TraitPsyVise { type: string; cible?: RefDeCible }
@@ -1460,7 +1556,7 @@ export function objetCompose(h: Combatant, ouvrage: string, atouts: readonly IdD
   const t = findTrappingEnVente(ouvrage, cat);
   const facteur = t && facteurDePrixALaNaissance(t, h.size, cat);
   const prix = t && craftSpecOf(t, facteur) && prixDeLaFiche({ price: t.price, qualities: [...(t.qualities ?? []), ...atouts.map((id) => ({ id }))] }, facteur, cat);
-  return prix ? { id: ouvrage, atouts: qualitesDArtisanat(cat).atouts.filter((a) => atouts.includes(a)), prix: Math.round(toBrass(prix) / PA_PER_CO) } : undefined;
+  return prix ? { id: ouvrage, atouts: atouts.flatMap((id) => qualitesDArtisanat(cat).atouts.filter((a) => a === id)), prix: Math.round(toBrass(prix) / PA_PER_CO) } : undefined;
 }
 
 /** `n` couronnes d'or. */
@@ -1966,10 +2062,10 @@ function refusDeCibleDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDef
 }
 
 function refusDeCibleDuResolveur(s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesDActivite, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
+  if (fabriqueDuCatalogue(def) && !chantierVise(s, h, def, opts)) return { motif: 'craftNone', qui: nomDe(h) };
   if (def.armeAuChoix) return refusDeCible(cibles.armes.map((i) => i.uid), opts.itemUid, { motif: 'sansArme', qui: nomDe(h) }, { motif: 'choixAFaire', choix: 'arme' }, choisie);
   switch (def.resolver) {
     case 'dressageAnimal': return refusDeDressage(s, h, def, opts, choisie);
-    case 'craftExtended': return h.craft ? null : { motif: 'craftNone', qui: nomDe(h) };
     case 'masterWeapon': return refusDeCible(cibles.armes.map((i) => i.uid), opts.itemUid, { motif: 'noWeaponToMaster', qui: nomDe(h) }, { motif: 'weaponNotTarget', qui: nomDe(h) }, choisie);
     case 'identify':
       return refusDeCible(cibles.artefacts.map((i) => i.uid), opts.itemUid, { motif: 'noArtefact', qui: nomDe(h) }, { motif: 'artefactNotTarget', qui: nomDe(h) }, choisie)
@@ -2015,7 +2111,7 @@ function refusDeDressage(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts
  *  sans Test ni résolveur), ou jamais par le catalogue (`horsCatalogue` : une issue de bande, ou un verbe qui la joue). */
 type OuvertureDActivite = 'voie' | 'derivee' | 'sansTest' | 'horsCatalogue';
 const OUVERTURE: Record<ResolverOf<'interlude'>, Exclude<OuvertureDActivite, 'sansTest'>> = {
-  income: 'derivee', craftExtended: 'derivee', learnTalent: 'derivee', identify: 'derivee', entrainement: 'derivee',
+  income: 'derivee', learnTalent: 'derivee', identify: 'derivee', entrainement: 'derivee',
   mecenat: 'voie', ritualFocus: 'derivee', masterWeapon: 'derivee', identifyByResearch: 'voie', memorizeDiscount: 'voie',
   combatTraining: 'voie', punchausen: 'voie', knowledgeResearch: 'derivee', reputation: 'derivee', wrathOfTheGods: 'horsCatalogue',
   dissensionScout: 'voie', dissensionEmeute: 'voie', invention: 'voie', dressageAnimal: 'derivee',
@@ -2175,6 +2271,8 @@ export interface CompositionDActivite {
   competence?: IdDeCompetenceDAtelier;
   atouts: IdDeQualiteDArtisanat[];
   defauts: IdDeQualiteDArtisanat[];
+  /** Les options d'un ouvrage à DR fixe, par groupe. LSS 42 l.17-41, l.50-73 */
+  options?: Record<string, string[]>;
 }
 
 /** Les capacités magiques que peut encore recevoir l'ouvrage `ouvrage` aux Atouts `atouts` : celles de son genre d'artefact
@@ -2193,7 +2291,7 @@ export const brouillonDe = (c: CompositionDActivite | undefined, activite: IdDAc
 
 /** Où chaque axe de la composition pose sa valeur dans le brouillon : une cible, l'option d'Entraînement, l'ouvrage, la
  *  structure à bâtir. */
-const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', groupe: 'groupId', traitPsychologique: 'traitPsy', animal: 'animalUid', discipline: 'disciplineId', source: 'sourceId', entrainement: null, ouvrage: null, batiment: null, contact: null, vise: null, sens: null, identite: 'identite', dieu: null, benediction: null, etablissement: null, possession: null, associe: null, ingredient: null, creancier: null, competence: null } as const;
+const POSE_DE_L_AXE = { talent: 'talentId', objet: 'itemUid', sort: 'spellId', groupe: 'groupId', traitPsychologique: 'traitPsy', animal: 'animalUid', discipline: 'disciplineId', source: 'sourceId', entrainement: null, ouvrage: null, batiment: null, contact: null, vise: null, sens: null, identite: 'identite', chantier: 'chantier', dieu: null, benediction: null, etablissement: null, possession: null, associe: null, ingredient: null, creancier: null, competence: null } as const;
 /** Un axe de la composition qui pose une valeur dans le brouillon. */
 export type AxeDuBrouillon = keyof typeof POSE_DE_L_AXE;
 
@@ -2227,29 +2325,37 @@ export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillo
   return { ...c, cibles };
 }
 
-/** Refus de pratiquer l'Activité composée `c` : engager l'ouvrage choisi quand l'Artisanat n'en a pas en cours
- *  (`refusDArtisanat`), suivre l'Entraînement choisi (`refusDEntrainement`), un Apprentissage sans Talent choisi, sinon
+/** Refus de pratiquer l'Activité composée `c` : engager l'ouvrage choisi quand elle n'en poursuit aucun (`chantierVise`,
+ *  `refusDArtisanat`, `refusDeLOuvrageFixe`), suivre l'Entraînement choisi (`refusDEntrainement`), un Apprentissage sans Talent choisi, sinon
  *  ouvrir l'Activité sur ses cibles (`refusDOuvertureDActivite`), puis un dé en vol à la porte (le prix d'un tuteur pris,
  *  #5489 ; le tirage des Revenus, Salzenmund 71 l.69) ou le Test d'une Activité prise. Brouillon en cours (`conclue` faux), ce qu'un choix à venir tranche (ouvrage, option, Talent, cible) ne le
  *  ferme pas. Verdict UNIQUE du choix `pratiquer`, de chaque valeur offerte à la composition, et des volets. LDB 23 l.5 */
 export function refusDeLaComposition(s: EtatDInterlude, heroId: string, c: CompositionDActivite, conclue = true): RaisonDuRefus | null {
-  return refusDeComposer(s, heroId, c, conclue) ?? (s.pendingCascade || s.pendingActivity ? { motif: 'deEnAttente', qui: nomDuHeros(s, heroId) } : null);
+  return refusDeComposer(s, heroId, c, conclue) ?? refusDuDeEnVol(s, heroId);
 }
+
+/** Refus, au héros `heroId`, de ce qu'un Test ou un tirage ouvert viserait encore : un dé est en vol. LDB 23 l.5 */
+export const refusDuDeEnVol = (s: EtatDInterlude, heroId: string): RaisonDuRefus | null =>
+  (s.pendingCascade || s.pendingActivity ? { motif: 'deEnAttente', qui: nomDuHeros(s, heroId) } : null);
 
 /** Refus de l'Activité composée `c` hors du dé en vol (`refusDeLaComposition`). */
 function refusDeComposer(s: EtatDInterlude, heroId: string, c: CompositionDActivite, conclue: boolean): RaisonDuRefus | null {
   const def = garanti(activityById(c.activite, catalogueDu(s)), c.activite, 'Activité composée');
   const h = herosDe(s, heroId);
   const aChoisir = (choix: Extract<RaisonDuRefus, { motif: 'choixAFaire' }>['choix']): RaisonDuRefus | null => (conclue ? { motif: 'choixAFaire', choix } : null);
-  if (def.resolver === 'craftExtended' && !h?.craft) return refusDArtisanat(s, heroId, def, c, conclue) ?? (c.ouvrage === undefined ? aChoisir('ouvrage') : null);
-  if (def.resolver === 'craftExtended' && h?.craft?.etape) return refusDeConstruction(s, heroId, def);
-  if (def.resolver === 'craftExtended' && h?.craft && creeUnArtefact(h, c, catalogueDu(s))) return refusDeLaSeance(s, h, def, c, conclue);
+  const chantier = h && chantierVise(s, h, def, c.cibles);
+  const enCours = chantier?.ouvrage.objet;
+  if (fabriqueDuCatalogue(def) && !enCours) return refusDArtisanat(s, heroId, def, c, conclue) ?? (c.ouvrage === undefined ? aChoisir('ouvrage') : null);
+  if (chantier && enCours?.aConstruire) return refusDeConstruction(s, chantier.proprietaire, def, chantier.ouvrage.uid);
+  if (h && enCours && creeUnArtefact(enCours, catalogueDu(s))) return refusDeLaSeance(s, h, def, enCours.id, c, conclue);
   if (def.resolver === 'invention') return refusDInvention(s, heroId, def, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('ouvrage') : null);
   if (def.resolver === 'entrainement') return refusDeLActivite(s, heroId, def) ?? (c.entrainement === undefined ? aChoisir('entrainement') : refusDEntrainement(s, heroId, def.id, c.entrainement));
   if (def.resolver === 'learnTalent' && c.cibles.talentId === undefined) return refusDeLActivite(s, heroId, def) ?? aChoisir('talent');
   const objet = def.flow && objetASpecialiser(def.flow, catalogueDu(s));
   const aComposer = objetAComposer(def);
-  const refus = def.resolver === 'craftExtended' && h ? refusDeLActivite(s, heroId, def) ?? refusDuMetier(s, h, def, h.craft?.trappingId)
+  const fixe = ouvrageFixeDe(def);
+  const refus = h && enCours ? refusDeLActivite(s, heroId, def) ?? refusDuMetier(s, h, def, enCours.id)
+    : h && fixe ? refusDeLActivite(s, heroId, def) ?? refusDeLOuvrageFixe(s, h, def, fixe, chantier, c)
     : objet ? refusDeLActivite(s, heroId, def) ?? refusDeLOuvrageASpecialiser(s, objet, c.ouvrage, conclue)
     : aComposer && h ? refusDeLActivite(s, heroId, def) ?? refusDeLObjetAComposer(h, aComposer, c, conclue, catalogueDu(s))
     : commandeDOuvrage(def) ? refusDeLActivite(s, heroId, def) ?? refusDeCommanderUnArtefact(s, heroId, def, c, conclue)
@@ -2397,6 +2503,26 @@ export function testDeGain(s: EtatDeLAtelier, h: Combatant, source?: Pick<Source
 /** Pré-jet d'une Activité d'interlude : la spec de Test de `travelActivitySpec`. */
 export type PreJetDActivite = Extract<TravelActivitySpec, { test: TestDesigne }> & { ligne: RollLineParts };
 
+/** `h` peut-il tenter le Test de l'équipe (`equipe.voie`) de l'ouvrage poursuivi : le seul qui le tient, ou, tant que nul du groupe ne le
+ *  tient, un héros à côté d'un autre ? LSS 42 l.17 */
+const tientLeTestDeLEquipe = (s: Pick<EtatDInterlude, 'party'>, h: Combatant, chantier: Chantier | undefined): boolean =>
+  chantier !== undefined && (!s.party.some(({ id }) => id === chantier.ouvrage.specialiste) ? (chantier.ouvrage.equipiers ?? []).some((id) => id !== h.id) : chantier.ouvrage.specialiste === h.id);
+
+/** Voies du Test de l'ouvrage que `h` engage ou poursuit (`chantier`) par `def` : du Métier dont il a l'outillage
+ *  (`metierDeLOuvrage`), à la Difficulté de l'objet qu'il fait, sinon celles de l'Activité et de son équipe ; `undefined` sans
+ *  objet en cours ou sans Métier. LDB 23 l.76-95 ; LSS 42 l.17, l.50 */
+function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chantier: Chantier | undefined): { voies?: VoieDActivite[]; mods?: ModLine[] } | undefined {
+  const fixe = ouvrageFixeDe(def);
+  const objet = chantier?.ouvrage.objet;
+  if (!fixe && !objet) return undefined;
+  if (!fixe || fixe.outillage) {
+    const lu = metierDeLOuvrage(s, h, def, objet?.id);
+    return 'refus' in lu ? undefined : { voies: [{ test: { skill: lu.metier }, difficulty: objet?.difficulty }], mods: lu.mods };
+  }
+  const voie = tientLeTestDeLEquipe(s, h, chantier) ? fixe.equipe?.voie : undefined;
+  return voie ? { voies: [...testsDeLActivite(def).map((test) => ({ test })), { test: { skill: voie.skill }, difficulty: voie.difficulty }] } : {};
+}
+
 /** Voies du Test d'Activité que son résolveur DÉRIVE du héros (`OUVERTURE` `derivee`), et les
  *  modificateurs qu'il pose ; `{}` = les voies déclarées par la donnée ; `undefined` = la cible ou la
  *  compétence que l'ouverture lit manque. LDB 08 l.110, LDB 23 l.66-102, LDB 23 l.220-234, ACE 12 l.21,
@@ -2405,6 +2531,7 @@ function voiesDuTest(
   s: EtatDInterlude, h: Combatant, def: ActivityDef, cibles: CiblesChoisies,
 ): { voies?: VoieDActivite[]; mods?: ModLine[] } | undefined {
   const cat = catalogueDu(s);
+  if (def.ouvrage) return voiesDeLOuvrage(s, h, def, chantierVise(s, h, def, cibles));
   switch (def.resolver) {
     case 'dressageAnimal': {
       const animal = ciblesDeDressage(s, h, def).find((x) => x.bete.uid === cibles.animalUid);
@@ -2432,10 +2559,6 @@ function voiesDuTest(
       const source = sourceDuHeros(s, h.id, cibles.sourceId);
       const gain = source && testDeGain(s, h, source);
       return gain ? { voies: [{ test: gain.test }], mods: gain.mods } : undefined;
-    }
-    case 'craftExtended': {
-      const lu = metierDeLOuvrage(s, h, def, h.craft?.trappingId);
-      return h.craft && !('refus' in lu) ? { voies: [{ test: { skill: lu.metier }, difficulty: h.craft.difficulty }], mods: lu.mods } : undefined;
     }
     case 'invention': {
       const voie = meilleureVoie(s, h, testsDeLActivite(def));
@@ -2560,8 +2683,6 @@ export interface DevisDeCloture {
   conserve: number;
   /** Les commandes, livrées à l'ouverture du prochain interlude. LDB 23 l.182 */
   commandes: string[];
-  /** Les Artisanats en cours, qui restent au héros. */
-  ouvrages: { heroId: string; trappingId: string }[];
   /** Les issues différées, posées après le repos de clôture. ACE 12 l.15 */
   lots: { heroId: string; lots: LotDeCloture[] }[];
   /** Le repos de la période, et l'heure de la reprise. */
@@ -2661,7 +2782,6 @@ export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
       .map((h) => h.id),
     conserve: (s.bank ?? []).filter((b) => membres.some((h) => h.id === b.heroId)).reduce((n, b) => n + b.brass, 0),
     commandes: (s.pendingOrders ?? []).flatMap((o) => (o.genre === 'commande' ? [o.articleId] : o.genre === 'ouvrage' && o.objet.trappingId !== undefined ? [o.objet.trappingId] : [])),
-    ouvrages: participants.flatMap((h) => (h.craft ? [{ heroId: h.id, trappingId: h.craft.trappingId }] : [])),
     lots: participants
       .filter((h) => (itl.perHero[h.id].closeOps ?? []).length > 0)
       .map((h) => ({ heroId: h.id, lots: itl.perHero[h.id].closeOps! })),

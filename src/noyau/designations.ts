@@ -37,7 +37,8 @@ import {
 import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage } from '../engine/possession';
-import type { Combatant } from '../engine/types';
+import { nomDeLOption, nomDeLOuvrage, ouvrageFixeDe } from '../engine/ouvrages';
+import type { Combatant, OuvrageEnCours } from '../engine/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
@@ -56,7 +57,7 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
-import { articlesACommander, traitsPsyChoisissables } from './verdictsDInterlude';
+import { NOUVEAU_CHANTIER, articlesACommander, cleDeLOption, traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
 import {
   avecLaBataille,
@@ -218,6 +219,11 @@ export type IdDeCompetenceDAtelier = string;
 export type IdDeSourceDeRevenu = string;
 /** Un Atout, un Défaut (`qualitesDArtisanat`) une capacité magique (`capacitesMagiques`) ou une matière (`matieresDOuvrage`) qu'un ouvrage d'Artisanat peut viser. */
 export type IdDeQualiteDArtisanat = string;
+/** Un ouvrage en cours d'un héros (`Combatant.ouvrages`), par son uid, ou un nouveau (`NOUVEAU_CHANTIER`). LDB 23 l.102 */
+export type IdDeChantier = string;
+/** Une option d'un ouvrage à DR fixe du catalogue (`activities.json › ouvrage.options`), par son groupe et son id
+ *  (`cleDeLOption`). LSS 42 l.17-41, l.50-73 */
+export type IdDOptionDOuvrage = string;
 /** AA 08 l.69-77 */
 export type IdDAtoutOptionnel = string;
 /** Une apparence du catalogue (`apparences.json`), ou la forme propre d'un objet (`TrappingData.shape`). */
@@ -376,6 +382,16 @@ const lesModesDeVoyage = () => Object.entries(travelModeLabels()).map(([id, labe
 const lesEntrainements = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);
   return porteursDAvancement(s).flatMap((h) => entrainementOptions(h, cat));
+};
+/** Les ouvrages en cours des membres et des détenus du groupe. LDB 23 l.102 */
+const lesChantiers = (s: JeuDesDesignations): OuvrageEnCours[] => membresEtDetenusDuGroupe(s).flatMap((h) => h.ouvrages ?? []);
+/** Les options des ouvrages à DR fixe du catalogue, nommées. LSS 42 l.17-41, l.50-73 */
+const lesOptionsDOuvrage = (s: JeuDesDesignations): { cle: string; nom: string }[] => {
+  const cat = catalogueDu(s);
+  return collectionDuCatalogue('activities', cat).flatMap((def) => {
+    const o = ouvrageFixeDe(def);
+    return o ? (o.options ?? []).flatMap((g) => g.valeurs.map((v) => ({ cle: cleDeLOption(g, v), nom: nomDeLOption(o, v, cat) }))) : [];
+  });
 };
 /** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
 const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
@@ -592,6 +608,20 @@ export const DESIGNATIONS = {
       return [...atouts, ...defauts, ...capacitesMagiques(catalogueDu(s)), ...matieresDOuvrage(catalogueDu(s))];
     },
     nom: (_s) => sansNom,
+  },
+  IdDeChantier: {
+    mot: 'id d’ouvrage en cours',
+    lire: (s) => [NOUVEAU_CHANTIER, ...lesChantiers(s).map((o) => o.uid)],
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      const ouvrage = indexe(lesChantiers(s), (o) => o.uid, (o) => nomDeLOuvrage(o, cat));
+      return (uid) => (uid === NOUVEAU_CHANTIER ? t('valeur.chantier.nouveau') : ouvrage(uid));
+    },
+  },
+  IdDOptionDOuvrage: {
+    mot: 'option d’ouvrage',
+    lire: (s) => sansDoublon(lesOptionsDOuvrage(s).map((x) => x.cle)),
+    nom: (s) => indexe(lesOptionsDOuvrage(s), (x) => x.cle, (x) => x.nom),
   },
   IdDAtoutOptionnel: { mot: 'id d’Atout au choix', lire: (s) => ids(atoutsDeLattaque(s)), nom: (s) => parLabel(atoutsDeLattaque(s)) },
   IdDApparence: {

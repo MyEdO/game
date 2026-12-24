@@ -17,7 +17,7 @@ import { entreeDeDonnee } from '../engine/journal';
 import { RULE_REF } from '../engine/ruleRefs';
 import { redigerLEntree } from '../hote/journal';
 import { t } from '../i18n';
-import { outiller, tirerSansEffet, pratiquer } from './interlude.testkit';
+import { outiller, tirerSansEffet, pratiquer, ouvrageDe } from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -43,7 +43,7 @@ const AJOUTS = {
     difficulty: 'accessible', resolver: 'income', desc: 'Activité de fixture.',
   }, {
     id: ARTISANAT, type: 'activities', label: 'Artisanat de fixture', icon: 'ressource/bourse', contexts: ['interlude'], source: sourceDuCoeur('4e'),
-    tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], resolver: 'craftExtended', desc: 'Activité de fixture.',
+    tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], ouvrage: { cote: 'bareme' }, desc: 'Activité de fixture.',
   }],
   'trappings.json': [{
     id: OUVRAGE, type: 'trappings', label: 'Ouvrage de fixture', accord: 'masculin', categorie: 'trapping', subType: null,
@@ -159,7 +159,7 @@ describe('un ouvrage engagé : les matériaux débités, puis l’ouvrage instal
     const { banc, h } = interlude();
     const journal = capterLesEntrees(banc);
     pratiquer(banc.getState, h.id, ARTISANAT, { ouvrage: OUVRAGE });
-    const dr = banc.getState().party[0].craft!.drTarget;
+    const dr = ouvrageDe(banc.getState().party[0])!.cible;
     const src = { entite: { kind: 'activite', id: ARTISANAT } } as const;
     expect(journal).toEqual([
       entreeDeFait(h, { genre: 'argent', ...sur(h), valeur: -2 }, src),
