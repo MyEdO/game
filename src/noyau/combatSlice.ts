@@ -388,7 +388,7 @@ import { resolveVolley } from '../engine/volley';
 import type { ShipManeuverParticipant } from './pendings';
 import { estNavire, isVehicle, milieuDeLaCoque } from '../engine/coque';
 import { estAmarree, poserLesGrappins } from './grappins';
-import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
+import { estLeNavireDeCampagne, lierLaCoqueDeCampagne, prendreLesPieces } from './monde/coqueDeCampagne';
 import { sceneZonesToBattle } from './monde/zones';
 import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
@@ -2281,10 +2281,13 @@ export function createCombatSlice(get: Get, set: Set) {
       const effectifs = (liste: CampsDeLaRencontre['adverses']): Combatant[] => liste.flatMap(({ compagnie }) => effectifDeLaCompagnie(get(), compagnie));
       const heroes = camps?.groupe ? former(engages(camps.groupe), effectifs(camps.groupe), 'heros', depart) : former(party, party, 'heros', depart);
       const adverses = camps && ancre ? former(engages(camps.adverses), effectifs(camps.adverses), 'ennemi', ancre) : [];
-      // Chaque machine en batterie entre sous l'uid de sa possession, que `finalizeBattle` rend au registre. MyEdO/game#7632
+      // Chaque machine en batterie entre sous l'uid de sa possession, sa pièce avec elle, que `finalizeBattle` rend au
+      // registre. MyEdO/game#7632 ; MyEdO/game#7464
       const machines = batteries.map(({ kind, facing, mise: { machine, pos, servants } }): Combatant => {
-        const emplacement = garanti(siegeEmplacementEntity(machine.uid, machine.trappingId, pos, { crewIds: servants, facing }, cat), machine.trappingId, 'emplacement de la machine');
-        return { ...ficheDEntite(emplacement, presetDuNarratif(campaignNarratif), resolveTrapping, cat), kind, pos };
+        const engin = garanti(machine.exemplaire.trappingId, machine.uid, 'fiche de la machine');
+        const emplacement = garanti(siegeEmplacementEntity(machine.uid, engin, pos, { crewIds: servants, facing }, cat), engin, 'emplacement de la machine');
+        const affut = ficheDEntite(emplacement, presetDuNarratif(campaignNarratif), resolveTrapping, cat);
+        return { ...affut, postes: affut.postes?.map((poste) => ({ ...poste, item: structuredClone(machine.exemplaire) })), kind, pos };
       });
       // Chaque membre RÉFÉRENCE une entité de la scène. L'entité PORTE le profil/apparence/arme/traits
       // — on résout (membre + entité appariés), puis on spawne en CONSERVANT l'id de l'entité :
@@ -2312,6 +2315,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (surLeNavireDeCampagne && vessel0 && coqueDeCampagne?.kind === 'heros'
         && estNavire(coqueDeCampagne, cat) && lierLaCoqueDeCampagne(coqueDeCampagne, vessel0)) {
         synchroniserAvariesDuNavire(coqueDeCampagne, vessel0, cat);
+        prendreLesPieces(coqueDeCampagne, vessel0, roster[enemies.indexOf(coqueDeCampagne)].ent.postes ?? [], cat);
         if (travelPlan?.vehicle && estLeNavireDeCampagne(travelPlan.vehicle, vessel0)) synchroniserLesEtatsNavals(coqueDeCampagne, travelPlan.vehicle, cat);
         if (vessel0.label) coqueDeCampagne.label = vessel0.label;
       }

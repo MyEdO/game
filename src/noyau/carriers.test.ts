@@ -1,4 +1,5 @@
 import { elanFixe } from '../engine/elan.testkit';
+import { hydratePoste } from '../engine/items';
 import { describe, it, expect } from 'vitest';
 import type { Characteristics, Combatant, ItemInstance } from '../engine/types';
 import type { CustomStatblock } from '../engine/statblock';
@@ -180,7 +181,7 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
       cheval('ch', 'a', { items: [item('sacoche', { enc: 2 })], cargo: [lot('sel', 5)] }),
       { uid: 'sv', ownerId: 'a', nature: 'serviteur', ref: statbloc('Valet'), location: { kind: 'avec-son-proprietaire' }, items: [item('malle', { enc: 3 })], cargo: [lot('vin', 4)] },
       { uid: 'ca', ownerId: 'a', nature: 'vehicule', vehicleId: CHARRETTE, location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [lot('grain', 6)] },
-      { uid: 'en', ownerId: 'a', nature: 'engin', trappingId: 'canon-petit', location: { kind: 'avec-son-proprietaire' }, items: [] },
+      { uid: 'en', ownerId: 'a', nature: 'engin', exemplaire: hydratePoste({ engin: { id: 'canon-petit' } }, 'piece').item, location: { kind: 'avec-son-proprietaire' }, items: [] },
     ];
     // Occupants 6 + 18 + 6 = 30 ≤ 15 places × 6 : aucun surnombre ; portée 7 + 4 + 16 + 30 (canon-petit, AA 02).
     expect(chargeDuNavireDeCampagne(slice({ party: [hero('a')], possessions, vessel: navire() }), CAT)).toBe(57);

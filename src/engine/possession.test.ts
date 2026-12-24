@@ -11,6 +11,7 @@ import {
 } from './possession';
 import { accepteUnCavalier } from './traits/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
+import { hydratePoste } from './items';
 import type { SkillInstance } from './types';
 import {
   sizeShipboardEnc,
@@ -86,7 +87,7 @@ function bete(overrides: Partial<Possession & { nature: 'bete' }> = {}): Possess
 
 /** Un engin de siège possédé, servi en poste. #4143 */
 function engin(): Possession {
-  return { uid: 'pos-engin', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'engin', trappingId: ENGIN };
+  return { uid: 'pos-engin', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'engin', exemplaire: hydratePoste({ engin: { id: ENGIN } }, 'piece', cat).item };
 }
 
 describe('possessionCapacity — source par nature (§4.2/§5)', () => {

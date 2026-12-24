@@ -37,7 +37,7 @@ import {
 } from '../engine/activities';
 import { vivierDOuvrageSchema } from '../data/schemas/grammaire/ouvrage';
 import { parseRefKey, refKey } from '../engine/careerSlots';
-import { estNeeEnPersonnage } from '../engine/possession';
+import { estNeeEnPersonnage, exemplairesDeLaPossession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { cleDuTravail } from '../engine/repair';
@@ -366,7 +366,7 @@ const nomDuVaincu = (s: Jeu): Nommer => {
 };
 const lesObjets = (s: Jeu) => [
   ...lesPorteurs(s).flatMap((c) => [...(c.items ?? []), ...(c.postes ?? []).flatMap((p) => p.ammo ?? [])]),
-  ...s.possessions.flatMap((p) => p.items),
+  ...s.possessions.flatMap(exemplairesDeLaPossession),
 ];
 const lesOuvrages = (s: Jeu) => herosDeLInterlude(s).flatMap((h) => h.ouvrages ?? []);
 const lesPostes = (s: Jeu) => lesCombattants(s).flatMap((c) => c.postes ?? []);

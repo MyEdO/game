@@ -387,13 +387,6 @@
     "bloque": "Sans effet dans `qualities.json` : `rune-de-decouverte` (aucun objet ne déclare le métal ni la gemme qu’elle cherche, et le graveur les choisit : lot gravure). En partie : `rune-de-verrouillage` s’arrête à deux runes, aucune serrure n’ayant de clé à refuser ; `rune-d-alarme` sonne toujours, sans la phrase enregistrée de deux runes ni le message télépathique de trois, que le graveur choisit (lot gravure)."
   },
   {
-    "id": "4e/runes-naines#runes-d-ingenierie-engineering-runes",
-    "type": "raw.manifest",
-    "label": "Runes d'ingénierie (Engineering Runes)",
-    "ticket": "#7464",
-    "bloque": "En partie : la charge par aventure d’une pièce servie (`rune-de-forge`, `rune-maitresse-d-embrochement`) attend l’engin possédé, un poste d’auteur ne nommant que l’engin du catalogue ; la pièce d’une coque que `rune-maitresse-d-immolation` détruit revient après le combat pour la même raison, alors qu’un engin sans autre poste quitte la Scène (C2)."
-  },
-  {
     "id": "4e/runes-naines#enclume-du-destin-et-ses-trois-runes-anvil-of-doom",
     "type": "raw.manifest",
     "label": "Enclume du Destin et ses trois runes (Anvil of Doom)",
