@@ -677,6 +677,8 @@ function texteDuTour(f: FaitDuTour): string {
       return f.heros ? t('tour.journal.postePrisPar', { ...ou, heros: f.heros.nom }) : t('tour.journal.postePris', ou);
     }
     case 'releve': return t('tour.journal.releve', { lieu: f.lieu.nom, n: f.hommes });
+    case 'aguerris': return t('tour.journal.aguerris', { compagnie: f.compagnie.nom, n: f.hommes });
+    case 'recrues-formees': return t('tour.journal.recruesFormees', { lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) });
     case 'travail-fini': return t('tour.journal.travailFini', { lieu: f.lieu.nom, travail: f.travail.nom });
     case 'affaire-tranchee': return t(`tour.journal.affaireTranchee.${f.par}`, { lieu: f.lieu.nom, affaire: f.affaire.nom, issue: f.issue.nom });
     case 'siege-de-ville': return t(f.elu ? 'tour.journal.siegeGagne' : 'tour.journal.siegePerdu', { lieu: f.lieu.nom, heros: f.heros.nom, siege: f.siege.nom });

@@ -383,6 +383,10 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'poste-pris'; lieu: Designe; poste: PosteDuLieu; heros?: Designe }
   /** Le lieu `lieu` remplace `hommes` de ses morts (`remplacerLesMorts`). MyEdO/game#7672 */
   | { genre: 'releve'; lieu: Designe; hommes: number }
+  /** La compagnie `compagnie` a `hommes` hommes en nombre qui montent d'un niveau de carrière après un combat (`aguerrirLesSurvivants`). MyEdO/game#7709 */
+  | { genre: 'aguerris'; compagnie: Designe; hommes: number }
+  /** Le poste `poste` du lieu `lieu` n'a plus de recrue à entraîner (`entrainerLesPostes`). MyEdO/game#7709 */
+  | { genre: 'recrues-formees'; lieu: Designe; poste: PosteDuLieu }
   /** Le lieu `lieu` a fini le travail de défense `travail` (`avancerLesTravaux`). EERC 103 l.11-41 */
   | { genre: 'travail-fini'; lieu: Designe; travail: Designe }
   /** Les habitants du lieu `lieu` passent au palier `palier` d'une jauge du lieu (`compterLHumeur`). EERC 108 l.5-29 */

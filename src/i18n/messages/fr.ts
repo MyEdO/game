@@ -5740,6 +5740,8 @@ export const fr = {
   'tour.journal.posteVacantDe': 'À {lieu}, {poste} perd son chef, {chef}.',
   'tour.journal.postePris': 'À {lieu}, un homme sorti du rang commande {poste}.',
   'tour.journal.postePrisPar': 'À {lieu}, {heros} commande {poste}.',
+  'tour.journal.aguerris': 'Aguerris au combat, {compagnie} : {n}.',
+  'tour.journal.recruesFormees': 'À {lieu}, {poste} n’a plus de recrue à former.',
   'tour.journal.releve': 'À {lieu}, de nouveaux hommes remplacent les morts : {n}.',
   'tour.journal.travailFini': '{lieu} a fini un travail de défense : {travail}.',
   'tour.journal.affaireTranchee.seigneur': '{lieu}, {affaire} : son seigneur décide, « {issue} ».',

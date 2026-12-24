@@ -5,7 +5,7 @@
  * un homme à la garnison (`MembreDeLaReserve.homme`), qui y rentre quand sa compagnie se dissout.
  */
 import type { Combatant } from '../engine/types';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ChefDePoste, Compagnie, Jeu, LotDePrisonniers, MembreDeLaReserve } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
@@ -26,6 +26,7 @@ import {
   type HommeDuLieu,
   type PosteDuLieu,
 } from '../engine/effectifs';
+import { apresLesMontees, montees, recrueDe, type Montee } from '../engine/metierDesHommes';
 import { soldeDuRole } from '../engine/crewMorale';
 import { passifsDesJauges } from '../engine/jauges';
 import { memeVille, tenantDe } from '../engine/factions';
@@ -493,7 +494,7 @@ export function comblerait(s: EtatDesGardes, c: Compagnie): boolean {
 }
 
 /** Les hommes vivants de la compagnie `c` entrent à l'effectif du lieu où elle se tient, où sa faction compte les siens ; un
- *  membre qui ne vient d'aucun effectif y prend le profil de la première troupe de son poste, ou de ses morts à remplacer, et se disperse faute des deux ;
+ *  membre qui ne vient d'aucun effectif y est la recrue (`recrueDe`) de la première troupe de son poste, ou de ses morts à remplacer, et se disperse faute des deux ;
  *  rend leur nombre. */
 export function rejoindreSonLieu(get: Get, set: Set, c: Compagnie): number {
   const s = get();
@@ -503,7 +504,7 @@ export function rejoindreSonLieu(get: Get, set: Set, c: Compagnie): number {
   const sansPoste = c.reserve.filter((m) => !m.homme && !m.heros.dead).length;
   const venus = hommesDuLieu(c);
   compterLesMorts(get, set, c, mortsEnFiches(c));
-  const hommes = profil !== undefined && sansPoste > 0 ? avecLesHommes(venus, { poste, id: profil }, sansPoste) : venus;
+  const hommes = profil !== undefined && sansPoste > 0 ? avecLesHommes(venus, { poste, id: recrueDe(profil, catalogueDu(s)) }, sansPoste) : venus;
   if (nombreDHommes(hommes) > 0) rejoindreUnLieu(get, set, c.faction, lieu, hommes);
   return nombreDHommes(hommes);
 }
@@ -566,6 +567,34 @@ export function perdreDesHommes(get: Get, set: Set, ids: readonly IdDeCompagnie[
     ecrireLesPertes(get, set, c, apresLesPertes(c.effectif!, hommes));
     return [{ compagnie, hommes }];
   });
+}
+
+/** Les hommes venus d'un lieu dans les compagnies `ids`, en nombre ou en fiche, qui sortent d'un combat contre `adverses` hommes : une part `aguerrissement-pct` de chaque
+ *  troupe, arrondie au-dessus, monte d'un niveau (`montees`), au plus un homme par adversaire ; rend, par compagnie où il en monte, combien. Valeur maison.
+ *  ADE II 08 l.41-42 ; MyEdO/game#7709 */
+export function aguerrirLesSurvivants(get: Get, set: Set, ids: readonly IdDeCompagnie[], adverses: number): { compagnie: IdDeCompagnie; hommes: number }[] {
+  const cat = catalogueDu(get());
+  const part = regle('aguerrissement-pct', cat);
+  let reste = adverses;
+  return ids.flatMap((compagnie) => {
+    const c = garanti(compagnieParId(get(), compagnie), compagnie, 'compagnie au combat');
+    const montent = montees(hommesDuLieu(c), ({ nombre }) => Math.ceil((nombre * part) / 100), cat, reste);
+    if (!montent.length) return [];
+    const hommes = montent.reduce((n, m) => n + m.nombre, 0);
+    reste -= hommes;
+    set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (x) => montent.reduce(avecLaMontee, x)) }));
+    return [{ compagnie, hommes }];
+  });
+}
+
+/** La compagnie `c` après la montée `m` : ses hommes en nombre d'abord, puis ses membres vivants de ce profil (`MembreDeLaReserve.homme`). PUR. */
+function avecLaMontee(c: Compagnie, m: Montee): Compagnie {
+  const enNombre = Math.min(m.nombre, troupesDe(c.effectif).find((t) => t.poste === m.poste && t.id === m.id)?.nombre ?? 0);
+  let enFiche = m.nombre - enNombre;
+  return {
+    ...c, ...(enNombre ? { effectif: apresLesMontees(c.effectif!, [{ ...m, nombre: enNombre }]) } : {}),
+    reserve: c.reserve.map((x) => (!x.heros.dead && x.homme?.poste === m.poste && x.homme.id === m.id && enFiche-- > 0 ? { ...x, homme: { poste: m.poste, id: m.vers } } : x)),
+  };
 }
 
 /** Un homme `homme` des rangs de la compagnie `id` meurt, à remplacer (`compterLesMorts`). */

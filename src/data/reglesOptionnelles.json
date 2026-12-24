@@ -1221,6 +1221,34 @@
     "hint": "Part de ses hommes au complet qu’un poste de garnison ou de Guet retrouve par semaine après des morts. À 0, les morts ne sont jamais remplacés. Par défaut : 5 %."
   },
   {
+    "id": "aguerrissement-pct",
+    "type": "reglesOptionnelles",
+    "label": "Survivants aguerris par combat (%)",
+    "ref": "ADE II 08 l.41-42",
+    "maison": "Le livre compte les Unités Vétérans et Élites d’une armée sans dire comment elle le devient. Après un combat gagné ou perdu, cette part de chaque troupe en nombre, un homme au moins et un au plus par adversaire, monte d’un niveau de sa carrière. Un poste ne compte qu’un gradé, de niveau 3, pour dix hommes.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 5,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Part de chaque troupe qui gagne un niveau de métier après un combat. À 0, une troupe n’apprend rien au combat. Par défaut : 5 %."
+  },
+  {
+    "id": "entrainement-pct",
+    "type": "reglesOptionnelles",
+    "label": "Recrues formées par semaine (%)",
+    "ref": "MSRC 13 l.278",
+    "maison": "Le livre distingue des troupes peu, moyennement et correctement entraînées, sans dire en combien de temps. Chaque semaine, une garnison ou un Guet dont le chef est là forme cette part de ses hommes, un au moins, parmi ses recrues. Une milice ne s’aguerrit qu’au combat.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 5,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Part de ses hommes qu’une garnison ou un Guet forme chaque semaine parmi ses recrues. À 0, une recrue n’apprend qu’au combat. Par défaut : 5 %."
+  },
+  {
     "id": "indemnite-des-habitants-pistoles",
     "type": "reglesOptionnelles",
     "label": "Indemnité des habitants (pistoles par homme)",
