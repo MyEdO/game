@@ -325,7 +325,8 @@ export {
 } from '../engine/policy';
 export { valeurConforme } from '../data/schemas/grammaire/formeDeControle';
 export { actionGate, offreArmee, offresDeLActif, offresParPorteur, etatDeLaBarre, type EtatDeLaBarre, type ActionCtx, type Offre } from './actionRegistry';
-export { emplacementsRapides } from './emplacementsRapides';
+export { cleEntree, RANGS_RAPIDES } from './dispositionConsole';
+export { emplacementsRapides, garnituresDe } from './emplacementsRapides';
 export { ACTIONS } from '../data/index';
 export { DESSINS_DES_PARTS } from '../data/schemas/defs/actions';
 export { CADRE_DES_ICONES, ICON_DEFS, type IconId } from '../data/schemas/icons';
@@ -515,7 +516,7 @@ export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { axeDuPortail } from './monde/bati/clotures';
 export type { Conduit } from './monde/bati/cheminees';
 export {
-  completerParallelogramme, couperEmprise, creerEmprise, guiderPoint, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, modifierContour, modifierTourelle, segmentsDeToit, toitAutomatique, tracerPans, tracerToit,
+  completerParallelogramme, couperEmprise, creerEmprise, guiderPoint, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, modifierContour, modifierTourelle, segmentsDeToit, enMonument, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit,
   trajetDeVis, verifierLargeurDesPortes,
 } from './monde/bati/tracerEmprise';
 export { combleHabitable, MARGE_SOUS_TOIT_M } from './monde/bati/combleHabitable';
@@ -913,6 +914,7 @@ export { recitEnVue, type RecitEnVue } from './recitEnVue';
 export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
 export { domainesEnVue } from './domainesEnVue';
 export { tientSonPoste, type EmploiEnArmes } from './gardeEnVue';
+export { lieuTenuEnVue } from './lieuTenuEnVue';
 export {
   forcesAPreparer,
   interludeEnVue,
@@ -950,7 +952,7 @@ export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/schemas/catalogue/shipCriticals';
-export { formatDice } from '../engine/dice';
+export { formatDice, formatEffetSigne } from '../engine/dice';
 export {
   facesDuDe,
   findTierEntry,

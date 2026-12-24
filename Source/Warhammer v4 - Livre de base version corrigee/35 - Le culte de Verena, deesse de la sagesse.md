@@ -27,7 +27,7 @@ Les temples de Verena peuvent être dénichés dans la plupart des cités et des
 # **Pénitences**
 
 Les pénitences établies par Verena impliquent en général la récupération ou la préservation des connaissances, la réparation d'une injustice ou la résolution d'une dispute. Les adeptes peuvent aussi être envoyés pour retrouver un ouvrage au savoir depuis longtemps oublié, ou servir de médiateur dans une querelle compliquée, comme un différend frontalier entre fermiers ou les difficultés politiques de deux royaumes au bord de la guerre.
-
+# COMMANDEMENTS
 - Ne jamais refuser d'arbitrer une dispute lorsqu'on le demande.
 - Toujours dire la vérité sans peur ou faveur.
 - Protéger les connaissances à tous prix.

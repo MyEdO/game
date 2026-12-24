@@ -159,12 +159,18 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
 
 type Emprise = { id: string; contour: { x: number; y: number }[] };
 
-/** La ville d'Ubersreik réduite au bâti à moins de 14 m d'une arrivée, un bâtiment toujours entier : tout ce qu'une arrivée,
- *  cherchée à 12 m au plus, puis trois pas peuvent rencontrer. */
-function bordsDesArrivees() {
+type Adresses = typeof adresses;
+/** Les adresses du nord au sud, en quatre visites : chacune ne bâtit que les abords des siennes. */
+const PAR_VISITE = Math.ceil(adresses.length / 4);
+const duNordAuSud = [...adresses].sort((a, b) => a.arrivee.z - b.arrivee.z);
+const visitees = [0, 1, 2, 3].map((i): Adresses => duNordAuSud.slice(i * PAR_VISITE, (i + 1) * PAR_VISITE));
+
+/** La ville d'Ubersreik réduite au bâti à moins de 14 m d'une arrivée de `siennes`, un bâtiment toujours entier : tout ce
+ *  qu'une arrivée, cherchée à 12 m au plus, puis trois pas peuvent rencontrer. */
+function bordsDesArrivees(siennes: Adresses) {
   const ville = JSON.parse(lire('src/scenes/villes/ubersreik.json'));
   const { x: x0, z: z0 } = ville.scene.origineDuReleve;
-  const points = adresses.map(({ arrivee: { x, z } }) => ({ x: (x - x0) / 2, y: (z - z0) / 2 }));
+  const points = siennes.map(({ arrivee: { x, z } }) => ({ x: (x - x0) / 2, y: (z - z0) / 2 }));
   for (const secteur of ville.secteurs) {
     const pres = ({ contour }: Emprise) => points.some((p) =>
       dansLeContour(p, contour) || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < 7 ** 2));
@@ -177,11 +183,11 @@ function bordsDesArrivees() {
 }
 
 describe('Ubersreik', () => {
-  it('chaque adresse pose le visiteur en un point libre d’où il avance', async () => {
+  it.each(visitees.map((siennes) => [siennes[0].id, siennes[siennes.length - 1].id, siennes] as const))('de %s à %s, chaque adresse pose le visiteur en un point libre d’où il avance', async (_premiere, _derniere, siennes) => {
     const releve = (f: string) => [`ville/releve/${f}`, lire(`projets/ubersreik/releve/${f}`)] as const;
     const v = await visiter({
-      'ville/ville.json': bordsDesArrivees(),
-      'ville/adresses.json': JSON.stringify(adresses),
+      'ville/ville.json': bordsDesArrivees(siennes),
+      'ville/adresses.json': JSON.stringify(siennes),
       'ville/panoramas.json': lire('projets/ubersreik/panoramas.json'),
       'vues/rue-du-48.json': lire('hotes/pions/immersion/vues/rue-du-48.json'),
       ...Object.fromEntries([releve('eau.json'), releve('climat.json')]),
@@ -190,13 +196,13 @@ describe('Ubersreik', () => {
     }, 'rue-du-48', 'face-48');
     expect(v.marcher(), 'l’accueil aux Marchands').toBe(true);
     vi.mocked(console.warn).mockClear();
-    const figees = adresses.filter(({ id }) => {
+    const figees = siennes.filter(({ id }) => {
       v.rejoindre(id);
       return !v.marcher();
     });
     expect(figees.map(({ id }) => id)).toEqual([]);
     expect(vi.mocked(console.warn).mock.calls.flat().filter((avis) => String(avis).startsWith('Arrivée sans point libre'))).toEqual([]);
-  }, 300_000);
+  }, 180_000);
 
   it('l’arrivée déclarée d’un quartier prime sur ses adresses ; les autres quartiers gardent la leur', () => {
     const arrivee = (lieu: string) => visites.get(lieu)?.adresse;
