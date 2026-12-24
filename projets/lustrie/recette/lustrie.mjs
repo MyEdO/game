@@ -7,7 +7,7 @@ import { CAPTURES, choisirSurLaCarte, entrer, joueAuPilote, page, polices, recet
 const GESTES_AU_PLUS = 180;
 
 const graines = await joueAuPilote('graines');
-await recette(async (navigateur) => {
+await recette('lustrie', async (navigateur) => {
   const p = await page(navigateur, [1280, 800], {}, '[data-graine]');
   p.setDefaultTimeout(30000);
   const clic = (s) => p.locator(s + ':visible').first().click();

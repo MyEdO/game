@@ -4,7 +4,7 @@
 // Usage : node projets/roguelite/recette/parcours.mjs <dossier-des-captures> <partie-fixe.json>
 import { CAPTURES, jouerLeCombat, page, polices, recette, recharger, surLaPartieFixe, contenu, membres, reserve } from './commun.mjs';
 
-await recette(async (b, constater) => {
+await recette('parcours', async (b, constater) => {
   const clic = (p, sel) => p.evaluate((s) => document.querySelector(s).click(), sel);
 
   /** Une page sur la sauvegarde fixe que `regler` transforme (un objet JSON en entrée et en sortie, côté Node). */

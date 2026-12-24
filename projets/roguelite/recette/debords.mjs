@@ -26,7 +26,7 @@ const LANCEUR = 2;
 // tiennent pas toutes.
 const DOIVENT_TENIR = `.cadre.de-titre > .fond, .socle-compagnie > .fond, .frise-route, .tete-service, .corps-service, .porteur, ${TAILLE === 'grande' ? '.etal:not(.forge > :not(.ample))' : '.etal'}, .corps-service .colonne, .pied-service, .bande > .fond`;
 
-await recette(async (b, constater) => {
+await recette('debords', async (b, constater) => {
   for (const taille of [[1280, 720], [1366, 768], [1920, 1080]]) {
     let p = await page(b, taille, { 'grisefosse-taille': TAILLE, ...surLaPartieFixe((e) => {
       for (const h of membres(e)) h.wounds.current = 1;

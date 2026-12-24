@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { CAPTURES, choisirSurLaCarte, erreurs, joueAuPilote, page, polices, recette } from './commun.mjs';
 
 const parties = await joueAuPilote('halle');
-await recette(async (navigateur) => {
+await recette('commerce', async (navigateur) => {
   for (const cas of ['achat', 'vente', 'butin', 'port']) {
     const p = await page(navigateur, [1280, 720], parties[cas], '.ecran-plein #bandeau');
     p.setDefaultTimeout(30000);

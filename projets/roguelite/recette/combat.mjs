@@ -21,7 +21,7 @@ import {
 } from './commun.mjs';
 
 const fixe = surLaPartieFixe();
-await recette(async (b, constater) => {
+await recette('combat', async (b, constater) => {
   /** Les héros que l'ouverture du combat laisse hors de vue : hors de l'écran, ou sous l'ordre du tour ou la fenêtre. */
   const herosCaches = (p) => p.evaluate(() => {
     const devant = [...document.querySelectorAll('#combat :is(#ordre, .main #jet, .main .fenetre-nue)')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);

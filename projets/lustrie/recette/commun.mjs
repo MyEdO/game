@@ -2,7 +2,6 @@
 // contexte du navigateur épinglé par l'interception de ses requêtes (`pageServie`, scripts/recette/navigateur.mjs), sans
 // serveur ni port ; un contexte neuf est un stockage vide. Chaque script reçoit en argument le dossier des captures.
 // Usage : npm run lustrie:recette, ou node projets/lustrie/recette/<script>.mjs <dossier-des-captures>
-import { basename } from 'node:path';
 import { jouerLaRecette, lancerSousLesPolices, pageServie, polices } from '../../../scripts/recette/navigateur.mjs';
 import { SORTIE } from '../construire.mjs';
 import { chargerEnNode } from '../enNode.mjs';
@@ -16,11 +15,11 @@ const erreurs = [];
 /** Ce que rend `parties` du module `nom` du dossier, joué au pilote dans Node. */
 const joueAuPilote = async (nom) => (await chargerEnNode(`/projets/lustrie/recette/${nom}.ts`, 'parties')).parties();
 
-/** Joue la recette du script, `jouer(navigateur)`, ses barres de défilement visibles comme chez le joueur ;
+/** Joue la recette `nom`, `jouer(navigateur)`, ses barres de défilement visibles comme chez le joueur ;
  *  un échec la rend rouge (`jouerLaRecette`). */
-const recette = async (jouer) => {
+const recette = async (nom, jouer) => {
   const navigateur = await lancerSousLesPolices({ ignoreDefaultArgs: ['--hide-scrollbars'] });
-  const echecs = await jouerLaRecette(navigateur, { nom: basename(process.argv[1], '.mjs'), dossier: CAPTURES, jeu: 'projets/lustrie/partie.ts JEU', erreurs }, () => jouer(navigateur));
+  const echecs = await jouerLaRecette(navigateur, { nom, dossier: CAPTURES, jeu: 'projets/lustrie/partie.ts JEU', erreurs }, () => jouer(navigateur));
   process.exitCode = echecs.length ? 1 : 0;
 };
 

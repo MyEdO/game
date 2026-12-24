@@ -5,7 +5,6 @@
 // partie fixe (`partie-fixe.json`, que `lot.mjs` pose sous `dist/roguelite-recette/`).
 // Usage : npm run roguelite:recette, ou node projets/roguelite/recette/<script>.mjs <dossier-des-captures> <partie-fixe.json> [...]
 import { readFileSync } from 'node:fs';
-import { basename } from 'node:path';
 import { jouerLaRecette, lancerSousLesPolices, pageServie, polices, presserSilEst } from '../../../scripts/recette/navigateur.mjs';
 import { SORTIE } from '../construire.mjs';
 
@@ -60,11 +59,11 @@ function surLaPartieFixe(regler = () => {}) {
   return { [cle]: JSON.stringify(regler(save) ?? save) };
 }
 
-/** Joue la recette du script, `jouer(navigateur, constater)` (`jouerLaRecette`), et rend ses échecs ; un échec la rend
+/** Joue la recette `nom`, `jouer(navigateur, constater)` (`jouerLaRecette`), et rend ses échecs ; un échec la rend
  *  rouge. */
-async function recette(jouer) {
+async function recette(nom, jouer) {
   const navigateur = await lancerSousLesPolices();
-  const echecs = await jouerLaRecette(navigateur, { nom: basename(process.argv[1], '.mjs'), dossier: CAPTURES, jeu: 'projets/roguelite/src/noyau/partie.ts JEU_DU_ROGUELITE', erreurs },
+  const echecs = await jouerLaRecette(navigateur, { nom, dossier: CAPTURES, jeu: 'projets/roguelite/src/noyau/partie.ts JEU_DU_ROGUELITE', erreurs },
     (constater) => jouer(navigateur, constater));
   console.log(echecs.length ? `échecs :\n  ${echecs.join('\n  ')}` : 'aucun échec');
   if (echecs.length) process.exitCode = 1;

@@ -28,7 +28,7 @@ const SEUIL = 3;
 const IMAGES = join(CAPTURES, 'images');
 rmSync(IMAGES, { recursive: true, force: true });
 mkdirSync(IMAGES, { recursive: true });
-const echecs = await recette(async (b, constater) => {
+const echecs = await recette('images', async (b, constater) => {
   const p = await page(b, [1366, 768], surLaPartieFixe());
   await p.waitForTimeout(400);
   /** L'image de l'écran, prise quand deux captures de suite sont égales (l'ouverture d'un panneau s'anime) ; un écran

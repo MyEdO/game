@@ -3,7 +3,7 @@
 // Usage : node projets/roguelite/recette/socle.mjs <dossier-des-captures> <partie-fixe.json>
 import { CAPTURES, geste, page, recette, surLaPartieFixe, membres, reserve } from './commun.mjs';
 
-await recette(async (b, constater) => {
+await recette('socle', async (b, constater) => {
   const p = await page(b, [1366, 768], surLaPartieFixe((e) => {
     for (let n = membres(e).length; n < 7; n++) {
       const heros = structuredClone(membres(e)[0]);

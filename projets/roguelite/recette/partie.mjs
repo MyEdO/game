@@ -26,7 +26,7 @@ const TROP_CHER = 'Pas assez d’argent : il faut 20 CO.';
 /** Les établissements d'une partie neuve (`nouvellePartie`) : la partie bâtit depuis le premier palier. */
 const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, salle: 0, forge: 0, cartographe: 0 });
 
-await recette(async (b, constater) => {
+await recette('partie', async (b, constater) => {
   // En expédition, sur une partie neuve : la Chronique s'ouvre sur la salle, sans le rail du hameau, et se ferme
   // (croix, Échap) en rendant la salle.
   const q = await page(b, [1366, 768], surLaPartieFixe(SANS_ETABLISSEMENT));
