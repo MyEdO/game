@@ -211,11 +211,11 @@ describe('deux bornes : une seule graphie, et rien d’emboîté (#1463 L4, vagu
     expect(M.paires['min,max'], 'la population à deux bornes a disparu : la sonde ne mesure plus rien.').toBeGreaterThan(0);
   });
 
-  it('A — ce qui reste encodé par la BORNE HAUTE SEULE est INVENTORIÉ : les nombres de prises de `talents.json` et des options de Surincantation, le plafond d’un nombre dit au récit, et rien d’autre', () => {
-    const RANGS_MAXIMAUX = ['talents.json[]', 'talents.json[].variants[]', 'spells.json[].surincantation[].options[]', 'spells.json[].effects.etapes[].effet.ops[]'];
+  it('A — ce qui reste encodé par la BORNE HAUTE SEULE est INVENTORIÉ : les nombres de prises de `talents.json` et des options de Surincantation, le plafond d’une quantité comptée par DR, et rien d’autre', () => {
+    const RANGS_MAXIMAUX = ['talents.json[]', 'talents.json[].variants[]', 'spells.json[].surincantation[].options[]', 'spells.json[].surincantation[].options[].effects.effet.ops[]', 'spells.json[].effects.etapes[].effet.ops[]'];
     // Un RANG maximal n'est PAS une fourchette : `talents.json › max` est le nombre de fois qu'un
     // Talent peut être pris (`null` = sans limite, `{bonusOf}` = un Bonus de Caractéristique), celui
-    // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'un récit le plafond de son nombre.
+    // d'une option de Surincantation le nombre de fois que le lanceur la reprend, celui d'une op le plafond de la quantité que ses DR font croître.
     // Aucun d100 ne le traverse — il n'a pas de borne basse à porter.
     expect(
       [...new Set(M.borneHauteSeule.map((s) => `${s.doc}${s.chemin}`))].filter((c) => !RANGS_MAXIMAUX.includes(c)),
