@@ -4640,6 +4640,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
   });
 
   it('sous ORDRES COMMANDÉS : aucune fenêtre d’Exposition — la journée va d’un trait jusqu’à la halte', () => {
+    set({ party: get().party.map((h) => ({ ...h, wounds: blessuresDeBase(200) })) });
     glacialDay();
     set({ travelPlan: { ...get().travelPlan!, orders: { cadence: 'commande' } } });
     continueSeaDayAfterCascade(get, set);

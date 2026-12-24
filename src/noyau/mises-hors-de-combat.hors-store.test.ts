@@ -154,13 +154,13 @@ describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait',
 });
 
 describe('#5347 — les autres chemins à auteur connu', () => {
-  it('le Tir de zone à Bout portant (`resolveWeaponArea`) : l’Inconscient du saignement a pour auteur le tireur : AA 07 l.5', () => {
-    const { H, E } = duel('ennemi');
+  it('le Tir de zone (`resolveWeaponArea`) : l’Inconscient du saignement a pour auteur le tireur : AA 07 l.5', () => {
+    const { H, E, T } = duel('ennemi');
     E.important = true;
     E.wounds.current = 1;
     poserLEtat(E, COND.hemorragique, 1, cat(), { auteur: null });
     const arme = { label: 'Tromblon', type: 'distance', range: 20, damage: { flat: 8, plusBF: false }, qualities: [{ id: 'tir-de-zone', value: 3 }] } as never;
-    resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: E, weapon: arme, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 0 }, () => () => [], battleRng());
+    resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: T, weapon: arme, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 5 }, () => () => [E]);
     expectHorsDeCombatPar(E, H);
   });
 

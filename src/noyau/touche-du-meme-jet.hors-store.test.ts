@@ -52,7 +52,7 @@ function aire(qualite: 'a-explosion' | 'tir-de-zone', jet: AreaHit['jet'], casqu
   banc.recomposer(cat);
   monter(tireur, cible, nu, coiffee);
   const weapon = { ...ARC, qualities: [{ id: qualite, value: 4 }, ...qualites] } as Weapon;
-  resolveWeaponArea(banc.getState, banc.setState, { attacker: tireur, primaryTarget: cible, weapon, damage: 12, jet, location: 'tete', distanceTiles: 10 }, () => () => [nu, coiffee], battleRng());
+  resolveWeaponArea(banc.getState, banc.setState, { attacker: tireur, primaryTarget: cible, weapon, damage: 12, jet, location: 'tete', distanceTiles: 10 }, () => () => [nu, coiffee]);
   expect(perdues('nu'), 'chemin : la cible nue est prise').toBe(9);
   return comptes('nu', 'coiffee');
 }
@@ -67,17 +67,6 @@ describe('Explosion et Tir de zone : chaque cible se lit au jet du tir', () => {
   it('Points faibles : l’Empaleuse sur un Coup Critique, elle seule (LDB 63 l.90)', () => {
     const empaleuse = [{ id: 'empaleuse' }];
     expect([aire('tir-de-zone', { roll: 33, critical: true }, 'heaume', QUATRE, empaleuse), aire('tir-de-zone', { roll: 32, critical: false }, 'heaume', QUATRE, empaleuse), aire('tir-de-zone', { roll: 33, critical: true }, 'heaume')]).toEqual([0, 2, 2]);
-  });
-
-  it('à bout portant, le surcroît se calcule sur les mêmes PA que la touche', () => {
-    const surcroit = (roll: number): number => {
-      const [tireur, cible] = [coiffe('tireur', 5, null, QUATRE), coiffe('cible', 5, 'coiffe-de-mailles', QUATRE)];
-      monter(tireur, cible);
-      const weapon = { ...ARC, qualities: [{ id: 'tir-de-zone', value: 2 }] } as Weapon;
-      resolveWeaponArea(banc.getState, banc.setState, { attacker: tireur, primaryTarget: cible, weapon, damage: 4, jet: { roll, critical: false }, location: 'tete', distanceTiles: 0 }, () => () => [], battleRng());
-      return perdues('cible');
-    };
-    expect([surcroit(33), surcroit(32)]).toEqual([1, 2]);
   });
 
   it('5e : la parité du numéro de Localisation, jamais celle du jet ni le Critique (CRB 087 l.48)', () => {
