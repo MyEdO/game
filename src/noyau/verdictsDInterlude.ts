@@ -13,6 +13,7 @@ import {
 } from './compagnies';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { objetsPoses } from './monde/auras';
+import { sceneDuLieu } from './monde/registreDesScenes';
 import {
   auNouveauMonde,
   lieuDuGroupe,
@@ -1032,9 +1033,10 @@ const modDuSupportVoisin = (qualites: readonly string[], trappingId: string, cat
 });
 
 /** Le meilleur modificateur que donne aux Tests étendus des ouvrages de la Compétence `skill` un objet non brisé du sac de
- *  `h`, ou posé dans la scène du groupe (`objetsPoses`) ; aucun sans `modsDOuvrage`. DPG 26 l.43 */
+ *  `h`, ou posé dans la scène du lieu où il se tient (`sceneDuLieu`, `objetsPoses`), au sol de la seule scène jouée ; aucun sans `modsDOuvrage`. DPG 26 l.43 */
 function modDeLObjetDOuvrage(s: EtatDInterlude, h: Combatant, skill: RefDesignee, cat: Catalogue): ModLine[] {
-  const poses = objetsPoses(s.scene, s.objetsAuSol, cat).map(({ objet }) => objet);
+  const scene = sceneDuLieu(s.scene, lieuDuHeros(s, h.id)) ?? null;
+  const poses = objetsPoses(scene, scene === s.scene ? s.objetsAuSol : {}, cat).map(({ objet }) => objet);
   const mods = [...(h.items ?? []), ...poses].flatMap(({ trappingId, destroyed }) => {
     const objet = destroyed ? undefined : entreeDe('trappings', trappingId, cat);
     const value = objet?.modsDOuvrage?.find((m) => m.competence.id === skill.id)?.valeur;

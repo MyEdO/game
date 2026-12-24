@@ -111950,6 +111950,219 @@
     "sansRecolte": "Corps de pierres et de débris animé par la magie, sans chair ni organe (LSS 55 l.7-9)."
   },
   {
+    "id": "kazgar-rognisson",
+    "type": "creatures",
+    "label": "Kazgar Rognisson",
+    "title": "Gardien de la porte nain",
+    "named": true,
+    "folder": "Bestiaire des karaks",
+    "char": {
+      "M": 3,
+      "capacite-de-combat": 65,
+      "capacite-de-tir": 45,
+      "force": 50,
+      "endurance": 60,
+      "initiative": 30,
+      "agilite": 25,
+      "dexterite": 42,
+      "intelligence": 30,
+      "force-mentale": 60,
+      "sociabilite": 25,
+      "B": 23
+    },
+    "traits": [
+      {
+        "id": "armure",
+        "value": 4,
+        "matiere": "metal"
+      },
+      {
+        "id": "arme",
+        "value": 12,
+        "arg": "grande-hache"
+      }
+    ],
+    "optionals": [],
+    "skills": [
+      {
+        "id": "athletisme",
+        "value": 35
+      },
+      {
+        "id": "resistance-a-l-alcool",
+        "value": 70
+      },
+      {
+        "id": "escalade",
+        "value": 65
+      },
+      {
+        "id": "calme",
+        "value": 75
+      },
+      {
+        "id": "esquive",
+        "value": 35
+      },
+      {
+        "id": "resistance",
+        "value": 75
+      },
+      {
+        "id": "pari",
+        "value": 40
+      },
+      {
+        "id": "ragot",
+        "value": 50
+      },
+      {
+        "id": "intuition",
+        "value": 40
+      },
+      {
+        "id": "langue",
+        "spec": "bataille",
+        "value": 40
+      },
+      {
+        "id": "langue",
+        "spec": "reikspiel",
+        "value": 35
+      },
+      {
+        "id": "savoir",
+        "spec": "nains",
+        "value": 33
+      },
+      {
+        "id": "savoir",
+        "spec": "guerre",
+        "value": 35
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains",
+        "value": 88
+      },
+      {
+        "id": "survie-en-exterieur",
+        "value": 40
+      },
+      {
+        "id": "perception",
+        "value": 35
+      },
+      {
+        "id": "projectiles",
+        "spec": "poudre-noire",
+        "value": 55
+      }
+    ],
+    "talents": [
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "resistance-a-la-magie"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "impitoyable"
+      },
+      {
+        "id": "determine"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "inebranlable"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "cape"
+      },
+      {
+        "id": "vetements"
+      },
+      {
+        "id": "dague"
+      },
+      {
+        "id": "clef"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume"
+      },
+      {
+        "id": "bourse"
+      },
+      {
+        "id": "grande-hache",
+        "qualities": [
+          {
+            "id": "rune-de-decoupe"
+          },
+          {
+            "id": "rune-de-tranchant"
+          }
+        ]
+      }
+    ],
+    "spells": [],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 30,
+      "note": "LSS 23 l.17-29"
+    },
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "kazgar-rognisson",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "205bce8125e77fe4"
+        }
+      ]
+    },
+    "appearance": {
+      "species": "nain"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "nain"
+    ]
+  },
+  {
     "id": "skrakk",
     "type": "creatures",
     "label": "Skrakk, bestigor",
