@@ -201,7 +201,8 @@ import type { TenantDAuteur } from '../data/schemas/grammaire/faction';
 import { ambitionDuNarratif, documentDuNarratif, indiceDuNarratif, objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { revealClue, discreditClue } from './monde/clues';
 import { jaugeDuMoral, scoreDuMoral } from '../engine/crewMorale';
-import { jaugesNeuves } from '../engine/jauges';
+import { etatDeLaJauge, jaugesNeuves, jaugesTenues } from '../engine/jauges';
+import { emitCombatEvent } from './combatEvents';
 import {
   varierLaJaugeDuNavire,
   clampSaboteurDR,
@@ -1019,7 +1020,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   }
   programmerLesDifferees(get, set, c, rest, ctx);
   const immediates = rest.filter((o) => o.op !== 'delayed');
-  if (immediates.length) lignes.push(...applyOps(c, immediates, ctx));
+  if (immediates.length) lignes.push(...appliquerLesOps(get, set, c, immediates, ctx));
   // La touche de la feuille se lit aux nœuds suivants du Flow, comme au marcheur pur (`runPureFlowLines`).
   base.woundsDealt = ctx.woundsDealt;
   base.blessuresRecues = ctx.blessuresRecues;
@@ -1028,6 +1029,30 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   set(touchActors(get()));
   journaliser(get, set, lignes, 'etat', { actorId: c.id });
   return MAIN_RENDUE;
+}
+
+/** Applique `ops` à `c`, puis juge la réserve qu'elles déplacent (`emettreHorsSurete`), leurs lignes déjà au journal. */
+function appliquerLesOps(get: Get, set: SetFn, c: Combatant, ops: GameOp[], ctx: OpsCtx): EntreeDuJournal[] {
+  const reserve = jaugesTenues(c, catalogueDu(ctx)).find((j) => j.surete);
+  const avant = reserve && etatDeLaJauge(c.jauges, reserve).score;
+  const lignes = applyOps(c, ops, ctx);
+  if (avant === undefined || ctx.horsDuTour || avant === etatDeLaJauge(c.jauges, reserve!).score) return lignes;
+  enfilerAuJournal(get, set, lignes, c.id);
+  emettreHorsSurete(get, set, c, { score: avant, dUnServant: !!ctx.caster && ctx.caster.id !== c.id });
+  return [];
+}
+
+/** ÉMETTEUR UNIQUE d'`onHorsSurete`, sur le véhicule `c` dont la réserve est hors de sa plage sûre (`Jauge.surete`) : au début du
+ *  Round (sans `avant`) ; pendant un Tour, quand elle en sort, ou quand le geste d'un servant l'en éloigne. EW 18 l.13-15 */
+export function emettreHorsSurete(get: Get, set: SetFn, c: Combatant, avant?: { score: number; dUnServant: boolean }): void {
+  const { battle, catalogue } = get();
+  const jauge = jaugesTenues(c, catalogue).find((j) => j.surete);
+  if (!battle || !jauge?.surete || isOutOfAction(c, catalogue)) return;
+  const { min, max } = jauge.surete;
+  const ecart = (score: number) => Math.max(0, min - score, score - max);
+  const dehors = ecart(etatDeLaJauge(c.jauges, jauge).score);
+  if (!dehors || (avant && (dehors <= ecart(avant.score) || (ecart(avant.score) > 0 && !avant.dUnServant)))) return;
+  emitCombatEvent('onHorsSurete', { get, set, battle, audience: [c], sink: (e, porteur) => enfilerAuJournal(get, set, [e], (porteur ?? c).id) });
 }
 
 /** Joue `ops` sur `cible` par le chemin complet d'une feuille (`applyLeafOps`) ; rend les lignes du journal à dire tout de
@@ -1240,10 +1265,10 @@ function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: rea
 
 function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx) {
   programmerLesDifferees(get, set, cible, ops, ctx);
-  const journal = applyOps(cible, ops, ctx);
+  const journal = appliquerLesOps(get, set, cible, ops, ctx);
   set(touchActors(get()));
   if (!get().battle) ouvrirLesContagions(get, set, [cible.id]);
-  return { applique: journal };
+  return { applique: [...drainPendingLog(get, set).map((e) => e.entree), ...journal] };
 }
 
 /** La suite d'une feuille de combat différée, sa touche (`woundsDealt`, `blessuresRecues`) écrite par les ops reprises :

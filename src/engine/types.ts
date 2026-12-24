@@ -1823,6 +1823,9 @@ export interface Combatant {
    *  par `clé:cible` (une fois par chargeur). Posé par `applyTalentFreeAttack`, purgé au franchissement de Round.
    *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500 */
   freeAttacksThisRound?: Partial<Record<string, number>>;
+  /** Les stations de ce VÉHICULE qu'un geste a servies ce ROUND, par id de `stations.json` (`unParRound`) ; purgé avec
+   *  `freeAttacksThisRound`. EW 16 l.17-31 */
+  servisCeRound?: string[];
   /** Dissipation (LDB 46 l.156 : « un seul Sort chaque Round ») — Contre-sort déjà tenté ce Round. */
   dispelledThisRound?: boolean;
   characteristics: Characteristics;
@@ -2127,7 +2130,7 @@ export interface Combatant {
    *  `effectiveTalents`. Dérivés, jamais persistés (`snapshotSave`). Chaque op voyage
    *  emballée en `PassiveMod` : son `src` porte le trait, l'effet ou la jauge émetteurs, ce qui NOMME la chip du jet. */
   passifsProjetes?: import('./ops').PassiveMod[];
-  /** Les jauges de personnage (`jauges.json`) qu'une op `jauge` a posées sur lui, par id (`jouerLOpDeJauge`) : leurs paliers
+  /** Les jauges (`jauges.json`) qu'une op `jauge` a posées sur lui, personnage ou véhicule, par id (`jouerLOpDeJauge`) : leurs paliers
    *  donnent ses passifs (`passifsDesJaugesDuPersonnage`). */
   jauges?: import('./jauges').JaugesPortees;
   // Avancement par Points d'Expérience (héros uniquement, LDB Carrières)

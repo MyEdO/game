@@ -635,7 +635,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const jauge = jaugeDuCatalogue(o.jauge.id, cat);
     if (!tientLaJauge(target, jauge, cat)) return [];
     const de = (spec: DiceSpec | undefined): DeDeclare<'jauge'>[] => (spec ? [{ champ: 'jauge', spec, libelle: dataLabel(jauge.label) }] : []);
-    if (!('facteur' in o) || o.facteur === undefined) return de(o.delta.dice.n ? o.delta.dice : undefined);
+    if (!('facteur' in o) || o.facteur === undefined) return de(typeof o.delta === 'object' && 'sign' in o.delta && o.delta.dice.n ? o.delta.dice : undefined);
     const { id } = o.facteur;
     const dejaDit = jauge.uneFois && avant.some((v) => v.op === 'jauge' && v.jauge.id === jauge.id && 'facteur' in v && v.facteur?.id === id);
     return dejaDit ? [] : de(deDuFacteur(etatDeLaJauge(target.jauges, jauge), jauge, facteurDeLaJauge(jauge, id)));
@@ -716,7 +716,7 @@ type ChampsDe<O> = O extends unknown ? Extract<keyof O, string> : never;
 /** Les champs dont `appliquerAuNavire` (`noyau/navireOps.ts`) résout la formule en jouant une op À BORD ; ceux qu'elle garde
  *  pour plus tard, et ceux des Flows qu'elle porte, demandent leurs dés quand ils se jouent. MDG 15 l.83-125, l.132-263 */
 const FORMULES_A_BORD: { readonly [K in OpABord['op']]: readonly ChampsDe<Extract<OpABord, { op: K }>>[] } = {
-  jauge: [], shipCritical: ['count'], navireMod: ['jusqua'], meteoImposee: ['jours'],
+  jauge: ['delta'], shipCritical: ['count'], navireMod: ['jusqua'], meteoImposee: ['jours'],
   cargaison: ['perteAuDechargement', 'perdueEnc', 'enc'], provisions: ['rations', 'eauTonneaux', 'jours'], equipage: ['delta'],
   perilDeMer: [], navireHostile: [], infestation: [], combatEnMer: [], commission: ['montant'], constructeurDEscale: [], rationsDEscale: ['montant'],
 };

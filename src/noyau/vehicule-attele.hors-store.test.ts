@@ -32,6 +32,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { intentAllowedFor } from './netOwnership';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { chebyshev } from '../engine/grid';
 import { capEnCombat } from './planDeNavire';
 import type { SceneEntity } from './monde/scene';
 
@@ -692,7 +693,7 @@ describe('l’Attaque de passage', () => {
       froler(4);
       const { x, y } = ou('passant');
       expect(course()).toEqual([{ x: 9, y: 10 }, 'E', { allure: 4, avanceAuRound: 1 }]);
-      expect([Math.max(9 - x, x - 10, 10 - y, y - 11), Math.max(Math.abs(x - 9), Math.abs(y - 10))]).toEqual([1, 1]);
+      expect([Math.max(9 - x, x - 10, 10 - y, y - 11), chebyshev({ x, y }, { x: 9, y: 10 })]).toEqual([1, 1]);
     });
   });
 

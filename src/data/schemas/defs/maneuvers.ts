@@ -15,6 +15,7 @@ import { ref } from '../grammaire/ref';
 import { document } from '../grammaire/document';
 import {
   conditionSurLaVue,
+  coutEnReserveSchema,
   effetDeclencheDeManoeuvreSchema,
 } from '../grammaire/mecanique';
 import { flowHasFreeAttack, flowJeteParLAuteur, flowPorteUneOp, isFlowNode, type Flow } from '../../../engine/flowCore';
@@ -40,7 +41,7 @@ const maneuverMeasure = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `maneuvers.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue
  *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'subType', 'ciblage', 'localisationDuCritique', 'trajet', 'rayonDeLaCible', 'ouverte', 'difficulty', 'mouvement', 'delaiHeures'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'subType', 'ciblage', 'localisationDuCritique', 'trajet', 'rayonDeLaCible', 'ouverte', 'difficulty', 'mouvement', 'delaiHeures', 'cout'] as const;
 
 /** Les ciblages qui rendent plusieurs cibles, sous lesquels l'auteur ne jette pas le Test (`jeteur`) et n'accorde de
  *  frappe que contre chaque adversaire Engagé (`flowHasFreeAttack`). #7491 */
@@ -65,6 +66,8 @@ const doc = document(
     ouverte: conditionSurLaVue('Ouverture de la manœuvre', SUJETS_DE_L_OUVERTURE).optional(),
     activation: enumNomme({ action: 'Action', free: 'Gratuite (coût d’Avantage)', charge: 'À la Charge' }),
     coutEnAvantage: z.number(),
+    /** EW 16 l.17-31 */
+    cout: coutEnReserveSchema.optional(),
     /** CRB 115 l.374 */
     mouvement: enumNomme({ entier: 'Tout le Mouvement du tour' }).optional(),
     /** CRB 115 l.374 */
@@ -106,6 +109,7 @@ const doc = document(
     ouverte: { label: 'Ouverture', hint: 'Condition sur le porteur, « Engagé » jugé au début de son tour ; tant qu’elle est fausse, la manœuvre se montre fermée avec sa raison' },
     activation: { label: 'Activation', hint: 'Action / gratuite / charge' },
     coutEnAvantage: { label: 'Coût en Avantage' },
+    cout: { label: 'Coût en réserve', hint: 'Les points que la manœuvre prend à la réserve du véhicule de son auteur' },
     mouvement: { label: 'Mouvement', hint: 'Le Mouvement que la manœuvre prend en plus de son activation' },
     delaiHeures: { label: 'Délai (heures)', hint: 'Heures de jeu entre deux emplois' },
     modeDAvantage: { label: 'Mode de coût', hint: 'Fixe / variable / tout l’Avantage' },

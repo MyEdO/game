@@ -3,9 +3,10 @@
  * fleuve, en combat et en voyage, sur les gestes du noyau. MDG 12 l.305-349 ; MSRC 12 l.247-265 ; LDB 12 l.170-185
  */
 import { describe, expect, it, vi } from 'vitest';
-import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ditParLeGeste, journalDepuis, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -29,6 +30,7 @@ import { TIME_COST } from '../engine/timeCost';
 import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
 import { runSeaDay } from './seaVoyageFlow';
 import { runRiverDays } from './riverVoyageFlow';
+import { chebyshev } from '../engine/grid';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import type { CascadeStep } from './pendings';
 import type { Scene } from './monde/scene';
@@ -239,13 +241,14 @@ describe('le jour garde la trace de la panne (MDG 12 l.313-349 ; MSRC 12 l.255-2
       jour('fleuve');
       const { arret } = jouerLaPanne(des(93, { metier: Array.from({ length: 15 }, () => 98) }));
       finirLeJour();
-      return { km: get().travelPlan!.kmDone, arret };
+      return { km: get().travelPlan!.kmDone, arret, panne: get().travelPlan!.log?.[0].river?.panne };
     };
     const entiere = km();
     const arretee = km({ id: 'moteur-a-reparer-fluvial', value: 1 });
     expect(entiere.arret).toBeUndefined();
     expect(arretee.arret!.minutes).toBeGreaterThan(15 * ROUND);
     expect(arretee.km).toBe(Math.round(entiere.km * (1 - arretee.arret!.perdues / 600)));
+    expect([entiere.panne, arretee.panne]).toEqual([undefined, { minutes: Math.round(arretee.arret!.minutes), perdus: entiere.km - arretee.km }]);
   });
 
   it('au dernier Test permis du jour, le navire reste arrêté jusqu’au soir (maison, `voyage-tests-contre-un-etat-par-jour`)', () => {
@@ -264,6 +267,7 @@ describe('le jour garde la trace de la panne (MDG 12 l.313-349 ; MSRC 12 l.255-2
     set({ party: get().party.map((h) => ({ ...h, skills: h.skills.filter((c) => c.id !== 'metier') })) });
     const { etapes, arret } = jouerLaPanne(des(65));
     expect([tests(etapes), etats(), arret?.perdues]).toEqual([[], ['pression-perdue'], 1440]);
+    expect(journalDepuis(get(), 0).flatMap((e) => (e.sorte === 'refus' ? [e.raison] : []))).toEqual([{ motif: 'recuperationNonTentable', etat: refLabel('etats', { id: 'pression-perdue' }, undefined, CAT) }]);
   });
 });
 
@@ -351,10 +355,9 @@ describe('en combat, la panne se tire au Test qui mène le navire et l’équipa
   const combattre = () => { get().lancerLeCombat('enc'); lancerLeRoundDu(banc); banc.abandonner(); tour(); };
   /** La Manœuvre jouée au dé `de` : les cases franchies, et le refus dit. */
   const manoeuvrer = (de: number, crans = 0) => {
-    const { x, y } = coque().pos!;
+    const avant = coque().pos!;
     const { refus } = ditParLeGeste(banc, () => { manoeuvrerParLeBarreur(get, set, COQUE, crans); avanceEtapeCascade(get, () => de); });
-    const { x: x2, y: y2 } = coque().pos!;
-    return { cases: Math.max(Math.abs(x2 - x), Math.abs(y2 - y)), refus };
+    return { cases: chebyshev(avant, coque().pos!), refus };
   };
   const perdreLaPression = () => { manoeuvrer(99); jouerLaFile(get, { critique: 65 }); tour(); };
 

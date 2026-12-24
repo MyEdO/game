@@ -27,6 +27,7 @@ import { enteteDEffetDeclenche } from './triggerLabels';
 import { t } from '../../i18n';
 import {
   humanizeFlowSentence,
+  humanizeFormula,
   humanizeOp,
   humanizeCondition,
   dureeDeLaFeuille,
@@ -81,6 +82,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
       });
     }
     case 'pourChaque': return t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire: flowSummary(f.faire, etats, cat) });
+    case 'quantite': return t('codex.tech.quantite', { tire: f.tire, min: humanizeFormula(f.min, cat), max: humanizeFormula(f.max, cat), puis: flowSummary(f.puis, etats, cat) });
   }
 }
 
@@ -153,6 +155,7 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
       return rows;
     }
     case 'pourChaque': return flowOpRows(f.faire, etats, cat);
+    case 'quantite': return flowOpRows(f.puis, etats, cat);
   }
 }
 

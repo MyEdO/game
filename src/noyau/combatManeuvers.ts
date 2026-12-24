@@ -20,7 +20,8 @@ import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { attelageComplet, routeVers } from './conduiteDeCoque';
-import { vehiculeDeBord } from './monde/shipPostes';
+import { stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import { etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../engine/jauges';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { gacherLaVisee } from './visee';
 import {
@@ -142,6 +143,7 @@ import {
   flowHasFreeAttack,
   issuesDuFlow,
   spellEffectOps,
+  walkFlow,
   type BrancheOuverte,
   type NoeudABranches,
 } from '../engine/flowCore';
@@ -286,20 +288,41 @@ export function avantageDebite(battle: BattleState, c: Combatant, def: ManeuverD
 /** La source que suspend le délai de la manœuvre `def` (`ManeuverDef.delaiHeures`). */
 const sourceDeLaManoeuvre = (def: Pick<ManeuverDef, 'id'>) => ({ category: 'maneuvers', id: def.id }) as const;
 
-/** Suspend chez `c` la manœuvre `def` qu'il joue, le temps de son délai (`delaiHeures`). CRB 115 l.374 */
+/** Le véhicule de `c`, et la station qu'il y tient quand elle ne se sert qu'une fois par Round (`unParRound`) et lui donne la
+ *  manœuvre `def`. EW 16 l.17-31 */
+function stationAUnGeste(battle: BattleState, c: Combatant, def: Pick<ManeuverDef, 'id'>, cat: Catalogue): { coque: Combatant; station: EntreeDuDataset<'stations'> } | undefined {
+  const [coque, station] = [vehiculeDeBord(battle.combatants, c, cat), stationTenue(battle.combatants, c, cat)];
+  const donnee = station?.passive?.some((o) => o.op === 'grantTrait' && entreeDe('traits', o.trait.id, cat)?.grantsManeuvers?.some((m) => m.id === def.id));
+  return coque && station && donnee && entreeDe('vehicles', coque.creatureId, cat)?.stations?.some((s) => s.unParRound && s.station.id === station.id) ? { coque, station } : undefined;
+}
+
+/** Suspend chez `c` la manœuvre `def` qu'il joue, le temps de son délai (`delaiHeures`), et compte servie pour ce Round la station
+ *  qui la lui donne (`stationAUnGeste`). CRB 115 l.374 ; EW 16 l.17-31 */
 export function poserLeDelai(get: Get, c: Combatant, def: ManeuverDef): void {
+  const { battle, catalogue } = get();
+  const servie = battle && stationAUnGeste(battle, c, def, catalogue);
+  if (servie) servie.coque.servisCeRound = [...(servie.coque.servisCeRound ?? []), servie.station.id];
   if (def.delaiHeures) suspendSource(c, sourceDeLaManoeuvre(def), { scale: 'clock', until: get().gameTime + def.delaiHeures * 60 }, def.label);
 }
 
 /** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
  *  (`conditionLockCtx`) et l'Engagement où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
- *  (`poserLeDelai`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
+ *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`cout`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
  *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 ; SWC 05 l.141 */
 export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), engaged: battle.engageAuDebutDuTour === c.id }, cat))
     return { motif: 'manoeuvreFermee', manoeuvre: dataLabel(def.label), condition: def.ouverte };
   const delai = suspensionDe(c, sourceDeLaManoeuvre(def))?.duration;
   if (delai?.scale === 'clock') return { motif: 'manoeuvreEnDelai', manoeuvre: dataLabel(def.label), minute: delai.until };
+  const servie = stationAUnGeste(battle, c, def, cat);
+  if (servie?.coque.servisCeRound?.includes(servie.station.id)) return { motif: 'stationDejaServie', station: dataLabel(servie.station.label) };
+  if (def.cout) {
+    const { en, points } = def.cout;
+    const coque = vehiculeDeBord(battle.combatants, c, cat);
+    const jauge = jaugeDuCatalogue(en.id, cat);
+    const reserve = coque && tientLaJauge(coque, jauge, cat) ? etatDeLaJauge(coque.jauges, jauge).score : 0;
+    if (reserve < points) return { motif: 'reserveDuVehicule', jauge: dataLabel(jauge.label), cout: points, reserve };
+  }
   if (def.ciblage === 'surLaRoute') {
     const coque = vehiculeDeBord(battle.combatants, c, cat);
     if (!coque || !attelageComplet(battle, coque, cat)) return { motif: 'attelageIncomplet' };
@@ -311,18 +334,21 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
 
 /** Toutes les branches d'un nœud, d'où naissent tous les chemins d'un Flow (`issuesDuFlow`). */
 const toutesLesBranches = (n: NoeudABranches): BrancheOuverte[] =>
-  (n.kind === 'pourChaque' ? [undefined] : n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? [n.reussite, n.echec] : [n.oui, n.non]).map((flow) => ({ flow, poids: 1 }));
+  (n.kind === 'pourChaque' ? [undefined] : n.kind === 'quantite' ? [n.puis] : n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? [n.reussite, n.echec] : [n.oui, n.non]).map((flow) => ({ flow, poids: 1 }));
 
 /** `c` peut-il jouer la manœuvre sur soi `def` dans `battle` ? Son Avantage en paie le prix (`avantageDebite`), une
  *  gratuite sans prix lui reste ce tour (`gratuitesRestantes`), et une de ses issues au moins (`issuesDuFlow`) n'a que des ops
- *  avec objet : aucune sans objet (`opSansObjet`), la Cible de chaque pose psychologique ayant un membre en action, une au moins des ops de conduite d'un véhicule attelé
+ *  avec objet : aucune sans objet pour qui la reçoit, lui ou son véhicule (`opSansObjet`), la Cible de chaque pose psychologique ayant un membre en action, une au moins des ops de conduite d'un véhicule attelé
  *  (`attelageComplet`) y changeant quelque chose. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
 export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (avantageDebite(battle, c, def) == null) return false;
   if (def.activation === 'free' && def.coutEnAvantage === 0 && gratuitesRestantes(c, { def }) === 0) return false; // LDB 85 l.237
-  const aObjet = (o: GameOp): boolean => !opSansObjet(c, o, { catalogue: cat })
-    && (o.op !== 'beginPsych' || o.cible === undefined || battle.combatants.some((f) => !isOutOfAction(f, cat) && vise(cibleDeRef(o.cible!), sourceCombattant(f), 'appartenance', c, cat)));
   const coque = vehiculeDeBord(battle.combatants, c, cat);
+  const effets = maneuverEffects(def);
+  const auVehicule = new Set<GameOp>();
+  for (const e of effets) if (e.on === 'sonVehicule') walkFlow(e.flow, (n) => { if (n.kind === 'effet' && n.effet.on !== 'caster') n.effet.ops.forEach((o) => auVehicule.add(o)); });
+  const aObjet = (o: GameOp): boolean => (auVehicule.has(o) ? !!coque && !opSansObjet(coque, o, { catalogue: cat }) : !opSansObjet(c, o, { catalogue: cat }))
+    && (o.op !== 'beginPsych' || o.cible === undefined || battle.combatants.some((f) => !isOutOfAction(f, cat) && vise(cibleDeRef(o.cible!), sourceCombattant(f), 'appartenance', c, cat)));
   const attele = !!coque && attelageComplet(battle, coque, cat);
   const lancee = !!coque?.conduite?.allure;
   const seConduit = (ops: readonly GameOp[]): boolean => {
@@ -330,7 +356,7 @@ export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: M
     return !conduites.length || (attele && conduites.some((o) => (o.op === 'conduire' && (o.virage || o.allure || o.ecart || (lancee && o.arret)))
       || (o.op === 'avancerLaCoque' && lancee && coque!.conduite!.avanceAuRound !== battle.round)));
   };
-  const issues = issuesDuFlow({ kind: 'sequence', etapes: maneuverEffects(def).map((e) => e.flow) }, toutesLesBranches).map((i) => i.feuilles.flatMap((f) => f.effet.ops));
+  const issues = issuesDuFlow({ kind: 'sequence', etapes: effets.map((e) => e.flow) }, toutesLesBranches).map((i) => i.feuilles.flatMap((f) => f.effet.ops));
   const jouees = issues.filter((ops) => ops.length);
   return !jouees.length || jouees.some((ops) => ops.every(aObjet) && seConduit(ops));
 }

@@ -464,12 +464,16 @@ type RefusPourLAuteur =
  *  `reparation`. `raison` : le refus intérieur qu'une enveloppe emboîte (`progressionRefusee`, `careerRefused`). LDB 09 l.30 */
 export type RaisonDuRefus =
   | { motif: 'nonTentable'; qui: NomDeDonnee | null; quoi: QuoiRefuse }
+  | { motif: 'recuperationNonTentable'; etat: NomDeDonnee }
   | { motif: 'reparationNonTentable'; reparation: 'greement' | 'breche' }
   | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: NomDeDonnee }
   | { motif: 'manoeuvreFermee'; manoeuvre: NomDeDonnee; condition: Condition }
   /** `minute` : celle de `gameTime` où elle rouvre. */
   | { motif: 'manoeuvreEnDelai'; manoeuvre: NomDeDonnee; minute: number }
   | { motif: 'attelageIncomplet' | 'vehiculeALArret' | 'vehiculeDejaAvance' }
+  | { motif: 'stationDejaServie'; station: NomDeDonnee }
+  /** Le véhicule n'a que `reserve` points de `jauge`, la manœuvre en coûte `cout`. */
+  | { motif: 'reserveDuVehicule'; jauge: NomDeDonnee; cout: number; reserve: number }
   | { motif: 'horsDeLaRoute'; qui: NomDeDonnee }
   | { motif: 'bourseInsuffisante'; cout: Money }
   | { motif: 'rachatFerme'; rouvre: number }

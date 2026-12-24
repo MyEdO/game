@@ -1117,6 +1117,7 @@ import {
   ouvrirLesDes,
   ouvrirLesEcheances,
   jouerFlowEntier,
+  jouerDesOps,
   jouerLesClotures,
   lierLaSuite,
   rendreALEquipage,
@@ -1333,6 +1334,7 @@ import {
   type EntreeDuJournal,
   entreeDeJalon,
   type RaisonDuRefus,
+  entreeDeRefus,
 } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
@@ -7286,12 +7288,17 @@ function lacherLaCible(get: Get, set: SetFn, porteur: Combatant, cible: Combatan
 }
 
 /** Joue et paie la manœuvre `def` d'`attaquant` : sa gratuite comptée à son id, `avantage` dépensé, son Mouvement donné
- *  (`mouvement`), son délai posé (`poserLeDelai`), l'Action prise si elle est la sienne, avant ce qu'elle accorde. `atk` : son Test jeté, `null` sans
+ *  (`mouvement`), son délai posé (`poserLeDelai`), son prix pris à la réserve du véhicule (`cout`), l'Action prise si elle est la sienne, avant ce qu'elle accorde. `atk` : son Test jeté, `null` sans
  *  Test. Clôt par `checkBattleOver`, que la fermeture d'une fenêtre ouverte porte. LDB 85 l.237, l.290, l.318 ; CRB 115 l.374 */
 export function jouerLaManoeuvre(get: Get, set: SetFn, attaquant: Combatant, { def, indice }: Pick<CreatureAttack, 'def' | 'indice'>, atk: TestResult | null, avantage: number, cible?: Combatant): void {
   if (def.activation !== 'action') attaquant.freeAttacksThisTurn = { ...attaquant.freeAttacksThisTurn, [def.id]: (attaquant.freeAttacksThisTurn?.[def.id] ?? 0) + 1 };
   if (def.mouvement) set({ battle: { ...get().battle!, ...prendreToutLeMouvement(get().battle!, attaquant, echelleDe(get().scene), get().catalogue) } });
   poserLeDelai(get, attaquant, def);
+  const coque = def.cout && vehiculeDeBord(get().battle!.combatants, attaquant, get().catalogue);
+  if (def.cout && coque) {
+    const { en, points } = def.cout;
+    journaliser(get, set, jouerDesOps(get, set, coque, [{ op: 'jauge', jauge: en, delta: -points }], { idNeuf: get().forgerUnId, auteurId: attaquant.id, caster: attaquant }), 'detail');
+  }
   if (def.activation === 'action') set({ battle: markActed(get, set) });
   const suspendue = resolveManeuver(get, set, attaquant, def, indice, atk, avantage, cible);
   if (!suspendue) checkBattleOver(get, set);
@@ -11825,6 +11832,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     c.usedShieldReactionRound = false; // Porte-Bouclier (variante AA 13 l.84) : « une fois par Round »
     c.ripostesThisRound = undefined; // LDB 10 l.1037
     c.freeAttacksThisRound = undefined; // CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500
+    c.servisCeRound = undefined; // EW 16 l.17-31
     c.dispelledThisRound = undefined; // Dissipation : « un seul Sort chaque Round » (LDB 46 l.156)
   }
   // Nuée (LDB 85 l.253) : tout opposant ENGAGÉ avec une nuée perd 1 PB en fin de Round (submergé).
@@ -14182,7 +14190,7 @@ const coutureDeLEquipage = (get: Get, meta: CascadeStepMeta): BuiltCascadeStep =
  *  qu'il demande ; aucun ne presse : l'équipage attend l'échéance d'un État qui ralentit la coque, puis un Test de chaque
  *  autre, sauf en `urgence`. Une coque perdue clôt la journée.
  *  MDG 13 l.491, l.588, l.672-676 ; MSRC 07 l.103 ; MDG 12 l.313-352 ; MSRC 12 l.255-265 */
-function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: CascadeStepMeta): { stopSequence?: true } {
+function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: CascadeStepMeta): { stopSequence?: true; applique?: EntreeDuJournal[] } {
   const { rounds, etat, ...suite } = meta;
   if (rounds) get().avancerLeTemps(Number(rounds) * TIME_COST.combatRound);
   const { catalogue, party, gameTime, travelPlan } = get();
@@ -14190,9 +14198,10 @@ function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: Cascade
   const equipage = { membres: equipageApte(party), pont: activeSeaPrecipitation(get) };
   // LDB 12 l.174
   const epuises = (travelPlan?.arretDuJour?.essais ?? 0) >= regle('voyage-tests-contre-un-etat-par-jour', catalogue);
-  const test = (id: string) => (epuises && !saggrave(id, catalogue) && presse(id, catalogue) ? undefined : etapeDeRecuperation(get, coque, id, {
+  const etapeDUnTest = (id: string) => etapeDeRecuperation(get, coque, id, {
     id: idDansLaSequence(get, 'liberation', 'travelDay'), kind: 'liberation', label: tr('fenetre.recuperation'), icon: 'voyage/reparer', meta: suite,
-  }, equipage));
+  }, equipage);
+  const test = (id: string) => (epuises && !saggrave(id, catalogue) && presse(id, catalogue) ? undefined : etapeDUnTest(id));
   const ouvrir = (step: BuiltCascadeStep) => { pushStep(set, step, accueilDuMonde); return {}; };
   const attendre = (manches: number, retenu?: string) => {
     compterLArret(get, set, coque, manches * TIME_COST.combatRound);
@@ -14207,13 +14216,15 @@ function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: Cascade
   }
   const attentes = coque.conditions.flatMap((x) => (ralentit(x.id, catalogue) ? resteDeLEtat(x, gameTime) ?? [] : []));
   if (attentes.length) return attendre(Math.max(1, Math.ceil(Math.min(...attentes) / TIME_COST.combatRound)));
+  // LDB 09 l.30
+  const sansPersonne = portes.filter(({ id }) => presse(id, catalogue) && !etapeDUnTest(id));
   // L'étape du jour est faite : ce que nul ne peut plus lever l'arrête jusqu'au soir. MDG 12 l.329-348
   if (travelPlan?.sea?.effMToday !== undefined || travelPlan?.river?.day) compterLArret(get, set, coque, MINUTES_PER_DAY);
   if (!suite.urgence) for (const { id } of portes) {
     const step = presse(id, catalogue) ? undefined : test(id);
     if (step) ouvrir(step);
   }
-  return {};
+  return sansPersonne.length ? { applique: sansPersonne.map(({ id }) => entreeDeRefus({ motif: 'recuperationNonTentable', etat: refLabel('etats', { id }, undefined, catalogue) })) } : {};
 }
 
 /** Le secours que l'IA joue pour l'actif `active` à son véhicule : le premier offert contre un État qui presse, du marin qui y

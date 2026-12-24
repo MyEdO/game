@@ -170,6 +170,8 @@ export interface RiverRecapChrome {
   sansReparateur?: true;
   /** Le bateau a passé la journée échoué. MSRC 7 l.99 */
   echoue?: true;
+  /** L'arrêt du moteur : ses minutes, et les km qu'il a coûtés au jour. MSRC 12 l.255-265 */
+  panne?: { minutes: number; perdus: number };
 }
 
 /** Entrées de VITESSE d'une journée fluviale, figées au build de la cascade du jour (vent) et
@@ -551,16 +553,19 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
   const baseKm = ctx?.baseKm ?? 0;
   // MSRC 12 l.260-264
   const enRoute = 1 - (plan.arretDuJour?.perdues ?? 0) / (baseHoursPerDay(worldMap) * 60);
+  const kmSansArret = riverDayKm(baseKm, ctx?.pourcentageDuVent ?? 0, river.dayAgilityFactor ?? 1);
   const kmDay = sunk || echoue ? 0
     : ctx?.forceDrift ? riverDriftKm(baseKm, catalogue)
-    : riverDayKm(baseKm, ctx?.pourcentageDuVent ?? 0, river.dayAgilityFactor ?? 1) * enRoute;
+    : kmSansArret * enRoute;
+  const perdus = Math.round(kmSansArret - kmDay);
+  const panne = plan.arretDuJour && !sunk && !echoue && !ctx?.forceDrift && perdus > 0 ? { minutes: Math.round(plan.arretDuJour.minutes), perdus } : undefined;
 
   const jour: TravelRecapDay = {
     kmFrom: plan.kmDone, kmTo: Math.min(plan.km, plan.kmDone + kmDay), hours: 24, lines: lignesDuJour(done),
     river: {
       vent: ventDuJour(river), pourcentageDuVent: ctx?.pourcentageDuVent ?? 0, derive: !!ctx?.forceDrift,
       ...(ctx?.sansBarreur ? { sansBarreur: true } : {}), ...(ctx?.sansReparateur ? { sansReparateur: true } : {}),
-      ...(echoue ? { echoue: true } : {}),
+      ...(echoue ? { echoue: true } : {}), ...(panne ? { panne } : {}),
     },
   };
   // La journée est FIGÉE avant le dé d'Exposition, et le contexte transitoire du jour effacé (jamais persisté au-delà

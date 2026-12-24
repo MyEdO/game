@@ -2945,5 +2945,24 @@
     "default": true,
     "hint": "Entre deux aventures, dans un lieu que tiennent les Royaumes nains, le groupe tire après les Événements l’humeur des Nains, que ses Rancunes réglées ou perdues améliorent ou gâtent. Désactivée : aucun tirage.",
     "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
+  },
+  {
+    "id": "chaudiere-manquee",
+    "type": "reglesOptionnelles",
+    "label": "Chaudière : Test manqué",
+    "ref": "EW 18 l.23",
+    "maison": "EW 18 l.23 laisse au MJ d’augmenter ou de réduire la quantité annoncée, dans la limite des DR négatifs. Réduite par défaut.",
+    "group": "Combat",
+    "kind": "mode",
+    "default": "reduire",
+    "options": [
+      "reduire",
+      "augmenter"
+    ],
+    "libelles": {
+      "reduire": "Quantité réduite",
+      "augmenter": "Quantité augmentée"
+    },
+    "hint": "Quand le Test de qui sert une chaudière est un Échec, la quantité annoncée change d’autant de points que de DR négatifs, un au moins. « Quantité réduite » : la réserve varie moins, sans jamais varier à l’inverse. « Quantité augmentée » : elle varie davantage et peut quitter sa plage sûre."
   }
 ]
