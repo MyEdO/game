@@ -1,15 +1,16 @@
 /**
  * LA VILLE TRACÉE (MyEdO/game#7142) : la scène qui la porte et ses secteurs, chacun avec ses emprises, ses bâtiments, ses quais, ses
- * pontons, ses courbes de niveau, ses sols et ses décors, dans les formes de la scène. Structures du domaine (`structureDuDomaine`) : le document d'une
+ * pontons, ce qu'on trace de son terrain et ses décors, dans les formes de la scène. Structures du domaine (`structureDuDomaine`) : le document d'une
  * ville (`defs-scenes/ville.ts`) seul les compose.
  */
 import { z } from 'zod';
-import { courbeDeNiveauSchema, empriseSchema, fleuveSchema, origineDuReleveSchema, pontonLibreSchema, quaiSchema, solTraceSchema } from './bati';
+import { empriseSchema, fleuveSchema, origineDuReleveSchema, pontonLibreSchema, quaiSchema } from './bati';
 import { batimentSchema, PORTEES_DES_BATIMENTS } from './batiment';
 import { listeCle, ouvrirPortees } from './collection-cle';
 import { decorsPosesSchema } from './entiteDeScene';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
+import { champsDuTerrain, LIBELLES_DU_TERRAIN } from './terrain';
 import { ambianceSchema, cell2Schema, tailleDeGrilleSchema } from './valeurs';
 
 const DE_LA_VILLE = { raison: 'la scène d’une ville et ses secteurs, que seul le document d’une ville compose', ticket: 7142 } as const;
@@ -49,8 +50,7 @@ export const secteursDeVilleSchema = listeCle(structureDuDomaine(nommerChamps(ou
   batiments: listeCle(batimentSchema, 'id').optional(),
   quais: listeCle(quaiSchema, 'id').optional(),
   pontons: listeCle(pontonLibreSchema, 'id').optional(),
-  courbesDeNiveau: listeCle(courbeDeNiveauSchema, 'id').optional(),
-  sols: listeCle(solTraceSchema, 'id').optional(),
+  ...champsDuTerrain,
   decors: decorsPosesSchema,
 }), PORTEES_DES_BATIMENTS), {
   id: { label: 'identifiant', texte: { regime: 'technique' } },
@@ -58,7 +58,6 @@ export const secteursDeVilleSchema = listeCle(structureDuDomaine(nommerChamps(ou
   batiments: { label: 'bâtiments habités' },
   quais: { label: 'quais' },
   pontons: { label: 'pontons' },
-  courbesDeNiveau: { label: 'courbes de niveau' },
-  sols: { label: 'sols' },
+  ...LIBELLES_DU_TERRAIN,
   decors: { label: 'décors' },
 }), DE_LA_VILLE), 'id');

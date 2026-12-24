@@ -117,6 +117,7 @@ import {
   POINTS_D_ENTREE_DE_LA_SCENE,
 } from '../data/schemas/defs-scenes/scene';
 import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+import { LISTES_DU_TERRAIN } from '../data/schemas/grammaire/terrain';
 import {
   champ,
   ecritureAuFormulaire,
@@ -1427,18 +1428,19 @@ function actionRenommee(scene: Scene, id: string, de: string, vers: string, _par
 }
 
 /** La scène `scene` où son élément `de`, adressé par sa liste `parent`, prend l'identifiant `vers` (rogné) : une emprise
- *  sans parent, par son écrivain (`setSceneEmprises`), suivie dans les bâtiments, un bâtiment (`batiments`), un élément du bâtiment qu'il nomme (`elementDuBatimentRenomme`), un quai (`quais`), un ponton (`pontons`), une courbe de niveau (`courbesDeNiveau`) ou un sol (`sols`) ; telle quelle, l'élément
+ *  sans parent, par son écrivain (`setSceneEmprises`), suivie dans les bâtiments, un bâtiment (`batiments`), un élément du bâtiment qu'il nomme (`elementDuBatimentRenomme`), un quai (`quais`), un ponton (`pontons`) ou ce qu'on trace du terrain (`LISTES_DU_TERRAIN`) ; telle quelle, l'élément
  *  absent, l'identifiant vide, inchangé ou déjà porté par une autre de sa liste (`listeCle`), ou par un autre quai ou ponton,
  *  qui partagent leurs identifiants (`sceneSchema`). */
 function elementDeLaSceneRenomme(scene: Scene, _id: string, de: string, vers: string, parent?: string): Scene {
-  const { emprises = [], batiments = [], quais = [], pontons = [], courbesDeNiveau = [], sols = [] } = scene;
+  const { emprises = [], batiments = [], quais = [], pontons = [] } = scene;
+  const duTerrain = LISTES_DU_TERRAIN.find((liste) => liste === parent), traces: readonly { id: string }[] = (duTerrain && scene[duTerrain]) ?? [];
   const id = vers.trim();
   const batiment = batiments.find((b) => b.id === parent);
   if (batiment) {
     const renomme = elementDuBatimentRenomme(batiment, de, id);
     return renomme === batiment ? scene : { ...scene, batiments: batiments.map((b) => (b === batiment ? renomme : b)) };
   }
-  const freres = parent === undefined ? emprises : parent === 'batiments' ? batiments : parent === 'courbesDeNiveau' ? courbesDeNiveau : parent === 'sols' ? sols : [...quais, ...pontons];
+  const freres = parent === undefined ? emprises : parent === 'batiments' ? batiments : duTerrain ? traces : [...quais, ...pontons];
   if (!id || id === de || freres.some((e) => e.id === id)) return scene;
   const porte = (liste: readonly { id: string }[]) => liste.some((e) => e.id === de);
   const renomme = <E extends { id: string }>(liste: readonly E[]): E[] => liste.map((e) => (e.id === de ? { ...e, id } : e));
@@ -1446,8 +1448,7 @@ function elementDeLaSceneRenomme(scene: Scene, _id: string, de: string, vers: st
   if (parent === 'batiments' && porte(batiments)) return { ...scene, batiments: renomme(batiments) };
   if (parent === 'quais' && porte(quais)) return { ...scene, quais: renomme(quais) };
   if (parent === 'pontons' && porte(pontons)) return { ...scene, pontons: renomme(pontons) };
-  if (parent === 'courbesDeNiveau' && porte(courbesDeNiveau)) return { ...scene, courbesDeNiveau: renomme(courbesDeNiveau) };
-  if (parent === 'sols' && porte(sols)) return { ...scene, sols: renomme(sols) };
+  if (duTerrain && porte(traces)) return { ...scene, [duTerrain]: renomme(traces) };
   return scene;
 }
 

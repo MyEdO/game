@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Les courbes de niveau et les sols à l'Atelier des villes : tracés, tirés, réglés et retirés à la souris, écrits à leur secteur. */
+/** Ce qui se trace du terrain à l'Atelier des villes : tracé, tiré, réglé et retiré à la souris, écrit à son secteur. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { monterAtelierEmprises, type Etat } from '../../../hotes/pions/atelierEmprises';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
@@ -9,7 +9,7 @@ const catalogue = catalogueDuProcessus();
 const LARGEUR = 1000;
 
 /** L'Atelier sur une ville vide de 100 cases, 10 pixels par case ; ses gestes se donnent en cases. */
-function monte(outil: 'courbe' | 'sol', secteurs: Etat['secteurs'] = []) {
+function monte(outil: 'courbe' | 'terrasse' | 'montee' | 'sol', secteurs: Etat['secteurs'] = []) {
   document.body.innerHTML = '<main></main>';
   let vu = secteurs;
   monterAtelierEmprises(document.querySelector('main')!, {
@@ -28,11 +28,12 @@ function monte(outil: 'courbe' | 'sol', secteurs: Etat['secteurs'] = []) {
     champ.value = valeur;
     champ.dispatchEvent(new Event('change'));
   };
+  const poser = (...points: [number, number][]) => points.forEach(([x, y]) => { souris('pointermove', x, y); souris('pointerdown', x, y); });
   chercher(`[data-outil="${outil}"]`).click();
   regler('secteur-ouvert', 'colline');
   return {
     regler, cliquer: (cle: string) => chercher(`[data-${cle}]`).click(), secteurs: () => vu, message: () => chercher('[role="status"]').textContent,
-    tracer: (...points: [number, number][]) => [...points, points[0]].forEach(([x, y]) => { souris('pointermove', x, y); souris('pointerdown', x, y); }),
+    poser, tracer: (...points: [number, number][]) => poser(...points, points[0]),
     tirer(de: [number, number], vers: [number, number]) {
       souris('pointerdown', ...de);
       souris('pointermove', ...vers);
@@ -99,10 +100,35 @@ describe('le terrain à l’Atelier des villes', () => {
     expect(atelier.secteurs()).toEqual([]);
   });
 
-  it('un sol se trace par-dessus un autre, qu’il recouvre', () => {
-    const atelier = monte('sol');
+  it.each([['sol', 'sols'], ['terrasse', 'terrasses']] as const)('un tracé en couvre un autre : %s', (genre, liste) => {
+    const atelier = monte(genre);
     atelier.tracer(...PIED);
     atelier.tracer([30, 30], [80, 30], [80, 40], [30, 40]);
-    expect(atelier.secteurs()[0].sols?.map((s) => s.id)).toEqual(['colline-sol-1', 'colline-sol-2']);
+    expect(atelier.secteurs()[0][liste]?.map((s) => s.id)).toEqual([`colline-${genre}-1`, `colline-${genre}-2`]);
+  });
+
+  it('une terrasse se trace à l’altitude réglée, se règle, puis se retire', () => {
+    const atelier = monte('terrasse');
+    atelier.regler('niveau-de-terrasse', '4.5');
+    atelier.tracer(...PIED);
+    const contour = PIED.map(([x, y]) => ({ x, y }));
+    expect(atelier.secteurs()).toEqual([{ id: 'colline', emprises: [], decors: [], terrasses: [{ id: 'colline-terrasse-1', altitudeM: 4.5, contour }] }]);
+    atelier.regler('niveau-de-terrasse', '7');
+    atelier.cliquer('regler-terrasse');
+    expect(atelier.secteurs()[0].terrasses).toEqual([{ id: 'colline-terrasse-1', altitudeM: 7, contour }]);
+    atelier.cliquer('retirer-terrasse');
+    expect(atelier.secteurs()).toEqual([]);
+  });
+
+  it('une montée se ferme au quatrième point, en escalier ou en rampe', () => {
+    const atelier = monte('montee');
+    atelier.poser(...PIED);
+    const contour = PIED.map(([x, y]) => ({ x, y }));
+    expect(atelier.secteurs()).toEqual([{ id: 'colline', emprises: [], decors: [], montees: [{ id: 'colline-montee-1', marches: true, contour }] }]);
+    atelier.cliquer('marches');
+    atelier.cliquer('regler-montee');
+    expect(atelier.secteurs()[0].montees?.[0].marches).toBeUndefined();
+    atelier.cliquer('retirer-montee');
+    expect(atelier.secteurs()).toEqual([]);
   });
 });

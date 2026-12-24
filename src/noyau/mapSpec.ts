@@ -52,6 +52,7 @@ import { canonEdge, emptyScene, porteAuteur, tileAt, wallOverlayOf } from './mon
 // (`sceneRoofDefaultsSchema`/`roofDefaultsSchema`) — deux littéraux ici la feraient diverger en
 // silence de la porte qui refuse une scène authorée.
 import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+import { LISTES_DU_TERRAIN, type ListeDuTerrain } from '../data/schemas/grammaire/terrain';
 import { sceneSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
@@ -221,7 +222,7 @@ export interface CellRecipe {
   stair?: { to: string };
 }
 
-export interface MapSpec {
+export interface MapSpec extends Pick<Scene, ListeDuTerrain> {
   size: [number, number];
   id: string;
   label: string;
@@ -239,8 +240,6 @@ export interface MapSpec {
   origineDuReleve?: Scene['origineDuReleve'];
   batiments?: Scene['batiments'];
   fleuve?: Scene['fleuve'];
-  courbesDeNiveau?: Scene['courbesDeNiveau'];
-  sols?: Scene['sols'];
   quais?: Scene['quais'];
   pontons?: Scene['pontons'];
   music?: Scene['music'];
@@ -672,8 +671,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   if (spec.origineDuReleve !== undefined) s.origineDuReleve = spec.origineDuReleve;
   if (spec.batiments?.length) s.batiments = spec.batiments;
   if (spec.fleuve !== undefined) s.fleuve = spec.fleuve;
-  if (spec.courbesDeNiveau !== undefined) s.courbesDeNiveau = spec.courbesDeNiveau;
-  if (spec.sols !== undefined) s.sols = spec.sols;
+  for (const liste of LISTES_DU_TERRAIN) if (spec[liste]?.length) Object.assign(s, { [liste]: spec[liste] });
   if (spec.quais?.length) s.quais = spec.quais;
   if (spec.pontons?.length) s.pontons = spec.pontons;
   if (spec.rest !== undefined) s.rest = spec.rest;

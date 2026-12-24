@@ -39,6 +39,7 @@ import { creatureTemplates, psychologies } from './data';
 import { NATURE_DES_MOTIFS, type IdDeMotif } from './data/schemas/motifs';
 import { entreesDesFiches } from './data/schemas/dossiers';
 import { ouverts } from './data/schemas/grammaire/descente';
+import { LISTES_DU_TERRAIN } from './data/schemas/grammaire/terrain';
 import { auChemin, estObjet } from './lib/objet.mjs';
 import { memoParIdentite } from './lib/memoParIdentite';
 import { auditerLEditabilite, orphanFields, programmeDuPerimetre, RACINES, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
@@ -424,7 +425,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   let s = sceneNeuve();
   out.push(...ecrituresDesOutilsDeScene(s, { presser, cliquer, poserUnNavire }));
   identifierChaque(jouerLInspecteur(s, out), out);
-  identifierChaque(jouerLInspecteur(s, out, ['valeur/quais/ajouter', 'valeur/pontons/ajouter', 'valeur/courbesDeNiveau/ajouter', 'valeur/sols/ajouter']), out);
+  identifierChaque(jouerLInspecteur(s, out, ['valeur/quais/ajouter', 'valeur/pontons/ajouter', ...LISTES_DU_TERRAIN.map((liste) => `valeur/${liste}/ajouter`)]), out);
   const avecBatiment = ['valeur/emprises/ajouter', 'valeur/batiments/ajouter'].reduce((x, id) => presser(x, premierBouton(x, id)), s);
   jouerLInspecteur(avecBatiment, out, ['valeur/batiments']);
   const meuble = ['locaux', 'pieces', 'passages'].reduce((x, liste) => presser(x, premierBouton(x, `valeur/batiments/0/${liste}/ajouter`)), avecBatiment);
