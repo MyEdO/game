@@ -72,7 +72,7 @@ function refuserLesDoublons(chapitres, listes) {
 
 /** La page entière ; `motsDeJoueur` donne aux sujets et à leurs parties les autres mots qu'un joueur cherche, `synonymes` les
  *  mots qui se cherchent l'un pour l'autre partout. PURE. */
-export function pageDuGuide(squelette, { chapitres, listes, motsDeJoueur, synonymes, jour }) {
+export function pageDuGuide(squelette, { chapitres, listes, motsDeJoueur, synonymes, jour, version }) {
   const passages = chapitres.flatMap(([, sujets]) => sujets.flatMap(([, blocs]) => blocs.flatMap(({ r }) => r)))
   const fiches = listes.flatMap(([, , siennes]) => siennes)
   const connues = new Set(fiches.map(([id]) => id))
@@ -84,6 +84,6 @@ export function pageDuGuide(squelette, { chapitres, listes, motsDeJoueur, synony
   if (perdus.length) throw new Error(`mots-de-joueur.json : place absente du guide, ${perdus.join(', ')}`)
   const sigles = new Set([...passages.map(({ l }) => l), ...fiches.map(([, , , livre]) => livre)].filter(Boolean))
   const noms = tableTotale([...sigles], (sigle) => REGISTRE_LIVRES.find((b) => b.abbr === sigle)?.label ?? sigle)
-  const donnees = JSON.stringify({ chapitres, listes, noms, motsDeJoueur, synonymes, jour }).replaceAll('<', '\\u003c').replace(/ (?=[:;?!»%])|(?<=«) |(?<=\d) (?=\d{3}\b|(?:CO|DR|pistoles?|sous|mètres?)\b)|(?<=\b(?:Bronze|Argent|Or)) (?=\d)/g, '\u00a0').replace(/(?<=[\s(])–(?=\d)/g, '−').replace(/(?<=\)|\d[dD]\d+)((?:\\u003c\/b>)?) milles\b/g, '$1 × 1,6 km').replace(/\b1 mille\b/g, '1,6 km').replace(/(?<![\d,.])1 mètres\b/g, '1 mètre')
+  const donnees = JSON.stringify({ chapitres, listes, noms, motsDeJoueur, synonymes, jour, version }).replaceAll('<', '\\u003c').replace(/ (?=[:;?!»%])|(?<=«) |(?<=\d) (?=\d{3}\b|(?:CO|DR|pistoles?|sous|mètres?)\b)|(?<=\b(?:Bronze|Argent|Or)) (?=\d)/g, '\u00a0').replace(/(?<=[\s(])–(?=\d)/g, '−').replace(/(?<=\)|\d[dD]\d+)((?:\\u003c\/b>)?) milles\b/g, '$1 × 1,6 km').replace(/\b1 mille\b/g, '1,6 km').replace(/(?<![\d,.])1 mètres\b/g, '1 mètre')
   return squelette.replace('__DONNEES__', () => donnees)
 }

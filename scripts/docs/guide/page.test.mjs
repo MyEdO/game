@@ -6,7 +6,7 @@ import { chapitresDe, pageDuGuide } from './page.mjs'
 import { faitEnClair, listesDuCatalogue, sansSonTitre } from './catalogue.mjs'
 import { lecteurDesDonnees } from './donnees.mjs'
 import { sectionsDe, sectionsDeLAtlas } from './fiches.mjs'
-import { jetDe, tableATirer } from './html.mjs'
+import { jetDe, phrase, tableATirer } from './html.mjs'
 import { profilsLus } from './profils.mjs'
 import { blocsDuSujet, chapitreDe } from './regles.mjs'
 import { sansPages } from './renvois-de-page.mjs'
@@ -311,4 +311,10 @@ test('une chose a une seule ligne : ni son prix à part, ni deux tables des mêm
 test('un passage qui demande un autre livre le nomme', () => {
   const [{ r: [passage] }] = blocsLus([{ id: '4e/a', regle: '#### Tirer\n\nVoir plus haut. (AA 09 l.1) <!-- avec: MDG -->' }], (t) => t)
   assert.deepEqual([passage.l, passage.a], ['AA', 'MDG'])
+})
+
+test('deux italiques collés n’ouvrent pas un gras', () => {
+  assert.equal(phrase('une *Infection du Sang**.* Voir **Traumatisme**.'), 'une <i>Infection du Sang.</i> Voir <b>Traumatisme</b>.')
+  assert.equal(phrase('**\\* Rune de Feu :** toute cible'), '<b>&#42; Rune de Feu :</b> toute cible')
+  assert.equal(phrase('*a **b** c*'), '<i>a <b>b</b> c</i>')
 })

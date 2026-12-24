@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <title>Guide des règles de Warhammer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap">
 <style>
+/* __POLICES__ */
 :root{color-scheme:light dark;
 --bg:light-dark(#eef2f1,#101716);--card:light-dark(#fff,#18211f);--ink:light-dark(#15211f,#e4ebe9);
 --soft:light-dark(#4d5d5a,#a3b2ae);--line:light-dark(#cdd8d5,#2d3a37);
@@ -48,6 +46,8 @@ u{flex:none;color:var(--acc);font-weight:700;white-space:nowrap;text-underline-o
 #recherche,.tirage{display:block;width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:500 18px "Alegreya Sans",system-ui,sans-serif;padding:0 14px;margin:10px 0}
 .tirage{border-color:var(--acc);margin:4px 0 8px}.tirage+.tw td:first-child,.de td:first-child{white-space:nowrap}
 .retour,.tous{min-height:44px;border:0;background:none;color:var(--acc);font-weight:700;padding:0;font-size:17px}
+.titre{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.titre a{flex:none;color:var(--acc);font-weight:700;padding:10px 0;text-underline-offset:3px}
+#annonce{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px max(16px,50% - 344px) 0;padding:4px 14px;min-height:54px;border:1px solid var(--acc);border-radius:10px;background:var(--card)}#annonce[hidden]{display:none}#annonce a,#annonce button{flex:none;min-height:44px;display:flex;align-items:center;border:0;background:none;padding:0;color:var(--acc);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .tous{display:block;margin:6px 4px 0 auto;font-size:16px;text-decoration:underline;text-underline-offset:3px}.tous+section>h2{margin-top:2px}
 .suite>summary{min-height:46px;display:flex;align-items:center;justify-content:center;color:var(--acc);font-weight:700}
 .source,.pages{font-size:15px;color:var(--soft);margin:6px 0 0}.source>summary{min-height:44px;font-size:15px;line-height:1.2}.source u{font-weight:500}
@@ -75,11 +75,12 @@ th,td{text-align:left;padding:5px 6px 5px 0;border-bottom:1px solid var(--line);
 </style>
 </head>
 <body>
+<p id="annonce" hidden></p>
 <main id="page"></main>
 <script type="application/json" id="donnees">__DONNEES__</script>
 <script>
 {
-const { chapitres, listes: catalogue, noms, motsDeJoueur, synonymes, jour } = JSON.parse(document.getElementById('donnees').textContent)
+const { chapitres, listes: catalogue, noms, motsDeJoueur, synonymes, jour, version } = JSON.parse(document.getElementById('donnees').textContent)
 const COEUR = { 4: 'LDB', 5: 'CRB' }
 const nom = (livre) => livre === 'LDB' ? 'Livre de base 4e' : livre === 'CRB' ? 'Livre de base 5e' : noms[livre]
 const estCoeur = (livre) => livre === 'LDB' || livre === 'CRB'
@@ -112,7 +113,7 @@ const tousLesPassages = chapitres.flatMap(([, siens]) => siens.flatMap(([, blocs
 function renvoi(passages, edition) {
   const enVigueur = (p) => p.filter(([l]) => !/^\de$/.test(l) || l === `${edition}e`)
   const parLivre = Map.groupBy(passages.flatMap(({ p }) => enVigueur(p).length ? enVigueur(p) : p), ([l]) => l)
-  return [...parLivre].map(([l, ps]) => `${/^\de$/.test(l) ? l : noms[l]} p. ${[...new Set(ps.map(([, n]) => n))].sort((a, b) => a - b).join(', ')}`).join(' · ')
+  return [...parLivre].map(([l, ps]) => `${/^\de$/.test(l) ? l : noms[l]} p.&nbsp;${[...new Set(ps.map(([, n]) => n))].sort((a, b) => a - b).join(', ')}`).join(' · ')
 }
 const TEXTE = 0, ETAPE = 2, TABLE = 3, RANGEE = 4
 const BALISE = { 1: 'ul', [ETAPE]: 'ol', [RANGEE]: 'table' }
@@ -282,7 +283,7 @@ function afficherFiche({ f: demandee, liste }) {
   const [livre, numero] = livreDe(f)
   const converti = etat.edition === 5 && livre && !estCoeur(livre)
   page.innerHTML = `${tete(titre, livre && !estCoeur(livre) ? [livre] : [])}<p class="note">${[liste.genre, sous].filter(Boolean).join(' · ')}</p>
-    <section class="bloc fiche">${htmlDe(f) || `Cette fiche n’existe pas en ${etat.edition}e.`}${livre ? `<p class="pages">${nom(livre)}${numero ? ` p. ${numero}` : ''}${converti ? ', converti en 5e' : ''}</p>` : ''}</section>`
+    <section class="bloc fiche">${htmlDe(f) || `Cette fiche n’existe pas en ${etat.edition}e.`}${livre ? `<p class="pages">${nom(livre)}${numero ? ` p.&nbsp;${numero}` : ''}${converti ? ', converti en 5e' : ''}</p>` : ''}</section>`
 }
 
 const ligne = (cle, titre, note) => `<a class="carte" href="#${cle}">${titre}${note ? `<span>${note}</span>` : ''}</a>`
@@ -429,7 +430,7 @@ const PREMIERS = 30
 const resultats = (lignes) => (lignes.length > PREMIERS + 5 ? `${lignes.slice(0, PREMIERS).join('')}<details class="suite" data-cle="suite"><summary>Voir les ${lignes.length - PREMIERS} autres</summary>${lignes.slice(PREMIERS).join('')}</details>` : lignes.join(''))
 
 function afficherLAccueil() {
-  page.innerHTML = `<h1>Guide des règles de Warhammer</h1>${mesLivres(Object.keys(noms).filter((l) => !estCoeur(l)))}
+  page.innerHTML = `<div class="titre"><h1>Guide des règles de Warhammer</h1>${enLigne ? '<a href="./" download="guide-des-regles-de-warhammer.html" data-telecharger>Télécharger</a>' : ''}</div>${mesLivres(Object.keys(noms).filter((l) => !estCoeur(l)))}
     <input id="recherche" type="search" placeholder="Chercher : dragon, sonné, charge" aria-label="Chercher une règle ou un nom" value="${attribut(etat.recherche)}">
     <div id="sujets"></div>`
   filtrer = () => {
@@ -442,7 +443,7 @@ function afficherLAccueil() {
       const lignes = [...lisibles.map(([cle, { sujet }]) => ligne(cle, titreDe(sujet), aLire(sujet) ? '' : quiLeDit(sujet).map(nom).join(', ') || `${9 - etat.edition}e seulement`)), ...siennes.map((t) => ligne(`liste-${slug(t)}`, t, listes.find((l) => l.titre === t).fiches.filter(enVigueur).length))]
       return pliable(titre, lignes.length, lignes.join(''))
     }).join('')}
-      <p class="note">Mis à jour le ${new Date(`${jour}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>`
+      <p class="note">Version du ${leJour(jour)}<span id="etat-de-la-version">${etatDeLaVersion}</span>.</p>`
   }
   filtrer()
 }
@@ -482,7 +483,36 @@ const changerDePage = () => {
 }
 const quitter = () => quittees.set(ici, { hauteur: scrollY, recherche: etat.recherche, plis: plis() })
 addEventListener('hashchange', changerDePage)
+/** Le guide se lit au site, dans un fichier gardé sur l'appareil, ou dans un cadre qui ne télécharge rien. */
+const SITE = 'https://myedo.github.io/game/guide-des-regles/'
+const enLigne = self === top && /^https?:$/.test(location.protocol)
+const enFichier = /^(?:file|content):$/.test(location.protocol)
+const RESERVE = 'guide-des-regles'
+const leJour = (j) => new Date(`${j}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+let etatDeLaVersion = ''
+const direLaVersion = (texte) => { etatDeLaVersion = texte; const la = document.getElementById('etat-de-la-version'); if (la) la.textContent = texte }
+/** Garde la dernière version à cette adresse, où `hors-ligne.js` l'ouvre sans réseau. */
+async function garderHorsLigne() {
+  const derniere = await fetch('./', { cache: 'reload' })
+  if (!derniere.ok) throw new Error(`le guide répond ${derniere.status}`)
+  await (await caches.open(RESERVE)).put('./', derniere)
+  await navigator.serviceWorker.register('hors-ligne.js')
+  await navigator.storage.persist()
+}
+const annoncer = (html) => { const annonce = document.getElementById('annonce'); annonce.innerHTML = html; annonce.hidden = false }
+/** Compare une version gardée à celle du site, dès que le réseau est là. */
+async function chercherUneNouvelle() {
+  if (!enFichier && !(enLigne && await caches.has(RESERVE))) return
+  const derniere = await (await fetch(`${enFichier ? SITE : './'}version.json`, { cache: 'no-store' })).json()
+  if (derniere.version === version || derniere.jour < jour) { direLaVersion(', la plus récente'); return }
+  annoncer(`<span>Une version du ${leJour(derniere.jour)} est sortie.</span>${enFichier ? `<a href="${SITE}">La télécharger</a>` : '<button>Mettre à jour</button>'}`)
+}
+const sansReseau = () => direLaVersion(', gardée hors ligne')
+document.getElementById('annonce').addEventListener('click', (e) => { if (e.target.closest('button')) { e.target.textContent = 'Un instant…'; garderHorsLigne().then(() => location.reload(), () => { e.target.textContent = 'Réessayer' }) } })
+addEventListener('online', () => chercherUneNouvelle().catch(sansReseau))
+
 page.addEventListener('click', (e) => {
+  if (e.target.closest('[data-telecharger]')) { garderHorsLigne().then(() => annoncer('<span>Gardé sur cet appareil : cette page s’ouvre aussi sans réseau.</span>'), () => {}); return }
   if (e.target.closest('a')) { quitter(); quittees.delete(decodeURIComponent(e.target.closest('a').hash.slice(1))); return }
   const d = e.target.closest('button')?.dataset
   if (!d) return
@@ -519,6 +549,7 @@ const largeurs = new ResizeObserver((vues) => {
 new MutationObserver(() => { for (const cadre of page.querySelectorAll('.tw')) largeurs.observe(cadre) }).observe(page, { childList: true, subtree: true })
 page.addEventListener('toggle', (e) => { if (e.target.dataset.chapitre) etat.ouverts[e.target.dataset.chapitre] = e.target.open; else if (e.target.dataset.partie) direDeplier(); else if (e.target.dataset.compare && e.target.open && !e.target.querySelector('.compare')) e.target.insertAdjacentHTML('beforeend', comparer(e.target.dataset.compare)) }, true)
 afficher()
+chercherUneNouvelle().catch(sansReseau)
 }
 </script>
 </body>

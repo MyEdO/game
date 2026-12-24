@@ -5,7 +5,10 @@ export const echappe = (t) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
 export const enPistoles = (n) => `${n} pistole${Number(n) > 1 ? 's' : ''}`
 /** Le Markdown d'une phrase en HTML ; « 18/– » s'écrit en pistoles. */
 export const phrase = (t) => echappe(sansPages(t))
+  .replace(/^(?:\\\*)+\s*/, '') // l'étoile d'une note, seule en tête
+  .replaceAll('\\*', '&#42;')
   .replace(/(?<![\d/])(\d+)\/–/g, (_, n) => enPistoles(n))
+  .replace(/(?<!\*)\*([^*\n]+)\*\*([^*\n]+)\*(?!\*)/g, '*$1$2*')
   .replace(/\*\*\*([^*]+)\*\*\*/g, '<b>$1</b>')
   .replace(/\*\*(.+?)\*\*(?!\*)/gs, '<b>$1</b>')
   .replace(/(?<![\p{L}\d])([*_])(\S(?:.*?\S)?)\1(?![\p{L}\d])/gsu, '<i>$2</i>')
