@@ -616,7 +616,9 @@ Les livres situent ces morts-vivants au Reikland ; aucun ne chiffre leur nombre.
 
 > « Alors l'Helspire se révèle être une citadelle de morts sans repos et de chevaliers squelettes, parcourant la montagne, terrorisant à la fois les Reiklanders et les Bretonniens. » — `LDB 56 l.24`
 
-- **Fort du Sang**, dans les Montagnes Grises, « ce nid de nécromanciens » (`LRC 079 l.58`) :
+- **Fort du Sang**, dans les Montagnes Grises :
+
+> « Que ce nid de nécromanciens soit resté si longtemps à nos frontières sans réponse est une honte » — `LRC 079 l.58`
 
 > « Le roi Zaladrin assiège le Fort du Sang et tue le Chevalier de Sang à la tête des morts-vivants. » — `ADE I 05 l.166`
 

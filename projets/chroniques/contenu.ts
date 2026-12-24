@@ -2,7 +2,7 @@
  *  sa partie, dont les profils des compagnies de l'IA et le réglage de son tour de campagne, et sa campagne, le paquet du
  *  Reikland (`ContenuDUnJeu`, `src/hote/contenu.ts`), remis à sa partie (`partie.ts`). */
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
-import { campagneDuPaquet, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
+import { adresseDeCreation, campagneDuPaquet, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
 import chroniquesProjet from './chroniques-projet.json';
 
 /** Le paquet du projet : la carte du Reikland, ses compagnies de départ et un plateau de rencontre par nature de lieu et
@@ -96,8 +96,8 @@ const creatures = (n: number, ref: FicheDeRecrue['ref'], individu: Pick<FicheDeR
   Array.from({ length: n }, () => ({ fiche: { ref, ...individu } }));
 
 /** Le revenant et le champion revenant à l'arme simple et au bouclier. TNP 09 l.7-17 ; TNP 10 l.7-17 */
-const REVENANT = [{ id: 'revenant', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }], dotations: { 'dotation:4': 0 } } }] satisfies FicheDeRecrue['gabarits'];
-const CHAMPION_REVENANT = [{ id: 'champion-revenant', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }], dotations: { 'dotation:1': 0 } } }] satisfies FicheDeRecrue['gabarits'];
+const REVENANT = [{ id: 'revenant', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }], dotations: { [adresseDeCreation.dotation([4])]: 0 } } }] satisfies FicheDeRecrue['gabarits'];
+const CHAMPION_REVENANT = [{ id: 'champion-revenant', choix: { competences: [{ id: 'corps-a-corps', spec: 'base' }], dotations: { [adresseDeCreation.dotation([1])]: 0 } } }] satisfies FicheDeRecrue['gabarits'];
 
 /** Les ordres d'un profil. */
 type Ordres = NonNullable<ProfilsDeCompagnie[string]['ordres']>;
