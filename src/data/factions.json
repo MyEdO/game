@@ -436,6 +436,136 @@
     }
   },
   {
+    "id": "gangs-des-aventuriers",
+    "type": "factions",
+    "label": "Les gangs des aventuriers",
+    "couleur": "#8a5a2b",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 58,
+      "note": "DSLF 058 l.5-7 ; DSLF 060 l.49-53"
+    },
+    "maison": "Les hommes que le gang d’un héros envoie en ville : le Guet les poursuit, les gangs de rue leur disputent la place (DSLF 060 l.49-53) ; valeur d’adaptation MyEdO/game#7728.",
+    "relations": [
+      {
+        "faction": {
+          "id": "guet-d-ubersreik"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "clan-havrebas"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gangs-du-baron"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "poissons"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "crochets"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "delits": {
+      "id": "delits-de-gang"
+    }
+  },
+  {
+    "id": "bandes-des-aventuriers",
+    "type": "factions",
+    "label": "Les bandes des aventuriers",
+    "couleur": "#4c5b2e",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 101,
+      "note": "DSLF 099 l.43-51 ; DSLF 100 l.5-13"
+    },
+    "maison": "Les hommes que la bande ou le fief d’un héros envoie sur les routes : qui poursuit les bandits les poursuit ; valeur d’adaptation MyEdO/game#7728.",
+    "relations": [
+      {
+        "faction": {
+          "id": "service-imperial-des-patrouilleurs-routiers"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "armee-reguliere-du-reikland"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-jungfreud"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-aschaffenberg"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-bruner"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-schluessel"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-schadelfaust"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-hardenburg"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "conseil-de-kemperbad"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-saponatheim"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "maison-wallenstein"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "delits": {
+      "id": "delits-de-bandits"
+    }
+  },
+  {
     "id": "maison-jungfreud",
     "type": "factions",
     "label": "La maison von Jungfreud",

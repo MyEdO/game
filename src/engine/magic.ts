@@ -603,7 +603,7 @@ export function toucheParLIncantation(spell: SpellLike): boolean {
 export function talentTestSLBonus(
   c: Combatant,
   q: SujetDeLaLigneTests,
-  whenHolds: (cond: import('./flowCore').Condition) => boolean = () => false,
+  whenHolds: (cond: import('./flowCore').Condition, porteur: Combatant) => boolean = () => false,
   cat: Catalogue = catalogueDuProcessus(),
   talents: readonly TalentInstance[] = effectiveTalents(c, cat),
 ): number {
