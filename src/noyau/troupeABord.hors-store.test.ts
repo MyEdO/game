@@ -14,6 +14,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { RESUMEES, SOLDAT, auLieu, garnison, partie, sousLesFactionsDeTest } from '../bancDeLaGarde.testkit';
 import { A, jouerLesOps } from './tourDeCampagne.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { bordEnVue } from './bordEnVue';
 import { espacesDEquipageOccupes, postesRecrutables } from './carriers';
 import { applyEffects } from './combatEffects';
 import { compagnieParId } from './compagnies';
@@ -46,6 +47,7 @@ describe('la troupe du groupe embarque avec lui (MyEdO/game#7672)', () => {
     expect(nombreDInscrits(vessel!)).toBe(3);
     expect(espacesDEquipageOccupes(banc.getState(), vessel!, catalogue)).toBe(avant + 5);
     expect(postesRecrutables(banc.getState(), catalogue)).toBe(places - 5);
+    expect(bordEnVue(banc.getState(), false)).toMatchObject({ marins: 3, troupe: 5 });
     banc.setState({ vessel: null });
     expect(shipboardSouls(banc.getState()).troupe, 'sans navire, elle marche').toBe(0);
   });

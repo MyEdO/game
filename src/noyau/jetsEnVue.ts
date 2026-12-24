@@ -83,7 +83,7 @@ import {
   incantationCritique,
   type SpellLike,
 } from '../engine/magic';
-import { formatDice } from '../engine/dice';
+import { formatDice, totalDuDe } from '../engine/dice';
 import {
   formatWardSave,
   signeDuSeuil,
@@ -93,7 +93,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import { t } from '../i18n';
+import { accorder, t } from '../i18n';
 import { MODAL_DEFS, type ModalDef } from './modalArbiter';
 import {
   attackWeaponOf,
@@ -571,7 +571,7 @@ export interface DetailDEquipage {
  * Le détail d'une conséquence de genre `chute`. LDB 15 l.80 ; MDG 13 l.684
  */
 export interface DetailDeChute {
-  /** La table de hauteur de chute d'où vient la hauteur (`ship-criticals.json#tablesDeChute`), absente pour une hauteur
+  /** La table de hauteur de chute d'où vient la hauteur (`tables-de-coque.json › tablesDeChute`), absente pour une hauteur
    *  donnée en mètres. */
   table?: FaitDeChute['table'];
 }
@@ -713,6 +713,8 @@ export interface ConsequenceEnVue {
 /** L'identité de rangée est locale au jet. Un résultat masqué ne porte aucune valeur du dé. */
 export type LigneDeJet = DonneesDeLigne & {
   id: string;
+  /** Au bilan d'une cascade, ce que son étape résolvait, quand son Test ne le dit pas. */
+  objet?: string;
   etat: EtatDeLigneDeJet;
   reference: ReferenceDeJet | null;
   porteurHorsDeVue?: true;
@@ -722,7 +724,7 @@ export type LigneDeJet = DonneesDeLigne & {
 };
 /** Une ligne telle que son lecteur la pose, avant ce que le groupe en voit : une ligne masquée garde son Test jeté
  *  (`jete`), que le groupe ne voit pas encore. */
-type LigneLue = DonneesDeLigne & { id?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
+type LigneLue = DonneesDeLigne & { id?: string; objet?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
   /** La valeur bornée et les modificateurs de DR dont `cible` est le seuil, avant le jet. */
   annonce?: { target: number; drComptes: number } };
 
@@ -812,7 +814,7 @@ export function libelleDuJetFige(opp: NonNullable<Parameters<typeof opposedAttac
 /** Le libellé de ligne de l'attaque FIGÉE d'une Défense : l'arme d'une attaque gratuite de créature (#1858), sinon
  *  l'Attaque. */
 export const libelleDeLAttaqueFigee = (pd: Pick<PendingDefense, 'suite' | 'weapon'>): string =>
-  (pd.suite.mode === 'machine' && pd.suite.coup.manoeuvre?.kind ? pd.weapon.label : t('jet.attaque'));
+  (pd.suite.mode === 'machine' && pd.suite.coup.manoeuvre ? pd.weapon.label : t('jet.attaque'));
 
 /** Le jet d'attaque figé tel qu'il se lit avant la réponse de la Défense. */
 export function lectureDeLAttaqueFigee(pd: Pick<PendingDefense, 'atk' | 'atkCompo'>, cat: Catalogue) {
@@ -830,7 +832,7 @@ export const libelleDuDe = (s: CascadeStep): string => `${s.label ?? ''} (${s.de
 /** Le total d'un dé nu, dans la lecture de l'étape : avec son unité, ou confronté à son seuil. */
 export function lectureDuTotal(de: { unite?: string; seuil?: SeuilDeSauvegarde }, total: number, cat: Catalogue = catalogueDuProcessus()): string {
   if (de.seuil) return `${total} ${signeDuSeuil(de.seuil, total)} ${libelleDuSeuil(de.seuil, cat)}`;
-  return de.unite ? `${total} ${de.unite}` : String(total);
+  return de.unite ? accorder(`${total} ${de.unite}`) : String(total);
 }
 
 /** Le nom de la table d'une étape à table, celui que sa définition porte. */
@@ -1106,7 +1108,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     return vue('cascadeEnBande', lectures.flatMap((v) => v.lignes), null, cur.meta?.aggregateDRMods, 'oppose');
   },
   etalLot: (s) => s.pendingEtalLot && vue('etalLot', s.pendingEtalLot.participants.map((r) => ({
-    genre: 'de', id: r.id, qui: null, de: r.label, jet: { naturel: r.value, total: r.value, lecture: String(r.value) },
+    genre: 'de', id: r.id, qui: null, de: r.label, jet: r.auMJ && s.net.gmSeat != null && !estLeMJ(s) ? null : { naturel: r.value, total: totalDuDe(r.spec, r.value), lecture: String(totalDuDe(r.spec, r.value)) },
   }))),
   enfoncerLaPorte: (s, cat) => s.pendingForceDoor && vue('enfoncerLaPorte', rangees(s.pendingForceDoor.participants, (p) => ligneFixe(p.id, 'bagarre', p.result, undefined, undefined, cat))),
   desengagement: (s, cat) => {
@@ -1318,7 +1320,9 @@ export function consequencesDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step
 function jetsDeLaCascade(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue): JetLuEnVue[] {
   const p = s.pendingCascade;
   if (!p) return [];
-  if (p.cursor >= p.participants.length) return p.participants.filter((st) => !st.jet).flatMap((st) => lireEtape(s, st, false, cat));
+  if (p.cursor >= p.participants.length) return p.participants.filter((st) => !st.jet).flatMap((st) => lireEtape(s, st, false, cat).map((j) => ({
+    ...j, lignes: j.lignes.map((l) => (l.genre === 'test' && st.label && st.label !== l.test ? { ...l, objet: st.label } : l)),
+  })));
   const cur = p.participants[p.cursor];
   if (!cur) return [];
   if (!cur.jet) return lireEtape(s, cur, true, cat);

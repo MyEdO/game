@@ -245,7 +245,7 @@ export function ecrireLeCorpsDeLaBete(p: Possession & { nature: 'bete' }, c: Pic
 
 /** Libellé affiché : `label` d'instance (« Marguerite ») sinon le libellé du catalogue de sa nature
  *  (doctrine id/label, AGENTS.md règle stricte). PUR. */
-export function possessionLabel(p: Possession, cat: Catalogue = catalogueDuProcessus()): string {
+export function possessionLabel(p: PossessionInput, cat: Catalogue = catalogueDuProcessus()): string {
   if (p.label) return p.label;
   switch (p.nature) {
     case 'bete':

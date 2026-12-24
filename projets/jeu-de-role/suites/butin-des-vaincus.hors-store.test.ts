@@ -45,7 +45,7 @@ describe('le butin des vaincus des rencontres livrées (#7468)', () => {
     const coque = garanti(s().battle!.combatants.find((c) => c.crewIds?.includes(porteur)), porteur, 'navire du porteur');
     // Mât brisé, Éclats 10 : 9 Dégâts à chaque marin exposé, par le Critique de coque d'une bordée. MDG 13 l.664-668
     for (let coups = 0; coups < 30 && combattant(porteur).wounds.current > 0; coups++) {
-      subirLesCritiques(banc, { coqueId: coque.id, file: ['greement'] }, { critique: 10 });
+      subirLesCritiques(banc, { coqueId: coque.id, file: [{ id: 'greement' }] }, { critique: 10 });
     }
     // À 0 Blessure, l'équipage tombe Inconscient au fil des Rounds ; le navire est alors pris. LDB 18 l.15 ; MDG 15 l.150
     for (let rounds = 0; rounds < 12 && !s().battle!.over; rounds++) {

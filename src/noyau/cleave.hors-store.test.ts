@@ -450,7 +450,7 @@ describe('Balayage en combat (store)', () => {
 
     banc.getState().armerLAttaque('morsure');
     cliquerSurLeCombattant(banc.getState, E1.id, { confirm: true });
-    expect(banc.getState().pendingAttack!.freeKind).toBe('morsure');
+    expect(banc.getState().pendingAttack!.freeManeuverId).toBe('morsure');
     banc.getState().jetLancer('attaque');
     expect(banc.getState().pendingAttack!.result!.hit).toBe(true);
     banc.getState().jetValider('attaque');

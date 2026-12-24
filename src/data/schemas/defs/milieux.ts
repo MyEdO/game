@@ -26,14 +26,14 @@ const doc = document(
     portee: z.number().positive().optional(),
     /** CRB 032 l.89-95 */
     couvert: enumNomme({ dense: 'Dense', ouvert: 'Découvert' }).optional(),
-    voie: enumNomme({ fluvial: 'Routes fluviales', maritime: 'Routes de mer' }).optional(),
+    voie: ref('voieDeDeplacement').optional(),
   },
   {
     parent: { label: 'Milieu parent', inverseCodex: true, hint: 'Le milieu plus large qui contient celui-ci : une herbe de ce parent s’y trouve aussi' },
     motif: { label: 'Motif de carte', hint: 'Le motif de carte qui dessine ce milieu : une zone ou un tracé de ce motif en fait le terrain des lieux et des routes qu’il couvre' },
     portee: { label: 'Portée (km)', hint: 'La distance où l’eau dessinée est encore celle d’un lieu ou d’une route. Absente : seul le terrain qui les couvre compte' },
     couvert: { label: 'Couvert', hint: 'Dense, plein de cachettes, il sert un camp poursuivi ; découvert, un camp poursuivant. Absent : celui de son parent, ou aucun' },
-    voie: { label: 'Voie d’eau', hint: 'Les routes dont l’eau est ce milieu : elles et les lieux où elles finissent le portent' },
+    voie: { label: 'Voie', hint: 'La voie des routes qui portent ce milieu, et des lieux où elles finissent' },
   },
   {
     codex: { keys: ['milieux'] },
@@ -48,7 +48,8 @@ const doc = document(
         });
         for (const champ of ['motif', 'voie'] as const) {
           const designes = new Map<string, string>();
-          (v as readonly { id: string; motif?: string; voie?: string }[]).forEach(({ id, [champ]: valeur }, i) => {
+          (v as readonly { id: string; motif?: string; voie?: { id: string } }[]).forEach(({ id, [champ]: designe }, i) => {
+            const valeur = typeof designe === 'object' ? designe.id : designe;
             if (valeur === undefined) return;
             const premier = designes.get(valeur);
             if (premier === undefined) designes.set(valeur, id);

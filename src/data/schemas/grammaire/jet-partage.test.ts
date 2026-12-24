@@ -208,6 +208,18 @@ describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 08 l.27',
   });
 });
 
+describe('`secret` — le Test que le noyau tire sans fenêtre ; LDB 23 l.118, CRB 048 l.90', () => {
+  const messages = (test: object): string[] => {
+    const r = parserSousCatalogue(testDeSceneSchema, { skill: { id: 'savoir' }, difficulty: 'intermediaire', secret: true, ...test }, catalogueDuProcessus());
+    return r.success ? [] : r.error.issues.map((i) => i.message);
+  };
+  it('le Test de scène le porte, sans choix, sans autre jeteur ni dé de plus', () => {
+    expect(messages({})).toEqual([]);
+    expect(messages({ chacun: 'pourSoi' })).toContain('Test secret : `secret` exclut `chacun`.');
+    expect(messages({ opposed: { attacker: 'force', adversaire: { id: 'homme-du-guet' } } })).toContain('Test secret : `secret` exclut `opposed`.');
+  });
+});
+
 describe('`requireSL` — jamais sur un Test opposé ; LDB 12 l.160, ZI 02 l.176', () => {
   const oppose = (opposed: object) => ({ ...TEST_MINIMAL, opposed: { attacker: 'force', ...opposed } });
   it.each([['le Test de flux', flowTestSchema, oppose({})], ['le Test fixe', testFixeSchema, oppose({})], ['le Test de scène', testDeSceneSchema, oppose({ adversaire: { id: 'homme-du-guet' } })]] as const)('%s refuse `requireSL` avec `opposed`', (_, schema, OPPOSE) => {

@@ -38,10 +38,10 @@ import {
   type PorteurDArme,
 } from './trappingChoices';
 import { totalDuDe, type FluxDeDes, type SourceDeDes } from './dice';
-import { richesseAuxFaces } from './creation';
 import { actorStatus } from './social';
 import { bourseOf, doterLePorteur, ensureBourseInstance } from './bourse';
-import { fromBrass, gainDeStatut, toBrass } from './money';
+import { toBrass } from './money';
+import { statusIncome } from './activities';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import { refLabel, trappingRefLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
@@ -270,11 +270,11 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
 }
 
 /** L'argent du PNJ `c` dont la Bourse est vide, aucune dotation d'argent ne l'ayant remplie : la somme de son Statut
- *  (`richesseAuxFaces`), tirée sur le flux `argent:<id>` de `des`, dans sa Bourse. EDO 11 l.42-46, LDB 08 l.114-118.
+ *  (`statusIncome`), tirée sur le flux `argent:<id>` de `des`, dans sa Bourse. EDO 11 l.42-46, LDB 08 l.114-118.
  *  Mute `c`. */
 export function argentDuPnj(c: Combatant, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): void {
   if (toBrass(bourseOf(c)) > 0) return;
   const bourse = ensureBourseInstance(c, () => `${c.id}-bourse`, cat);
-  const statut = actorStatus(c, cat);
-  if (bourse) bourse.money = fromBrass(toBrass(richesseAuxFaces(statut, [des(`argent:${c.id}`)(gainDeStatut(statut.tier, statut.standing).de, t('pnj.de.argent'))]).montant));
+  const { tier, standing } = actorStatus(c, cat);
+  if (bourse) bourse.money = statusIncome(tier, standing, (de) => totalDuDe(de, des(`argent:${c.id}`)(de, t('pnj.de.argent'))));
 }

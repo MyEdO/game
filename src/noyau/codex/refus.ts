@@ -6,6 +6,7 @@ import { estActeDuCorps } from '../../engine/healing';
 import { focusWindLabel } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
 import { formatMoney } from '../../engine/money';
+import { libelleDePsy } from '../../engine/psych/ciblage';
 import { CHAR_LABELS } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -110,6 +111,8 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'nonTentable': return { ...(r.qui !== null && { qui: r.qui }), quoi: quoiRefuse(r.quoi, cat) };
     case 'reparationNonTentable': return { reparation: t(CLE_DE_LA_REPARATION[r.reparation]) };
     case 'pose': return { navire: r.navire };
+    case 'manoeuvreEnDelai': return { manoeuvre: r.manoeuvre, quand: formatImperial(r.minute, cat) };
+    case 'manoeuvreFermee': return { manoeuvre: r.manoeuvre, condition: humanizeCondition(r.condition, [], false, cat, t('codex.qui.porteur')) };
     case 'jetFerme': case 'pasAvecLeGroupe': case 'defenseNonGagnee': case 'poseEnDouble': return {};
     case 'conditionDOptionNonTenue': return { condition: humanizeCondition(r.condition, [], false, cat) };
     case 'binomeAuBouclier': return { bouclier: r.bouclier };
@@ -144,6 +147,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'sortsDuMaitreAtteints': return { qui: r.qui, n: r.n, s: pluriel(r.n) };
     case 'dotationsDuNiveauSuivant': return { n: r.n, s: pluriel(r.n), actuel: r.actuel };
     case 'competencePrise': return { competence: refLabel('skills', r.competence, undefined, cat), raison: humanizeRefus(r.raison, cat) };
+    case 'refuseDInteragir': return { qui: r.qui, psychologie: libelleDePsy(r.psychologie.id, undefined, undefined, cat) };
     case 'ordreRefuse': return { compagnie: r.compagnie, raison: humanizeRefus(r.raison, cat) };
     case 'budgetDeLaRecrue': return { carriere: careerLabelFor({ career: r.carriere.id }, cat), raison: humanizeRefus(r.raison, cat) };
     case 'advancedSkillOutOfCareer': case 'skillNotAcquirable': return { qui: r.qui, competence: refLabel('skills', r.competence, undefined, cat) };
@@ -193,6 +197,9 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
     case 'leveeAuPlafond':
     case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
+    case 'travailFini': return { travail: refLabel('massBattleTravaux', r.travail, undefined, cat) };
+    case 'equipeComplete': return { travail: refLabel('massBattleTravaux', r.travail, undefined, cat), places: r.places };
+    case 'posteRefuseDeServir': return { poste: t(`tour.poste.${r.poste}`) };
     case 'roleSansTitulaire': case 'roleSansSolde': case 'aucunABord': case 'roleHorsDuProfil': return { role: refLabel('crewRoles', r.role, undefined, cat) };
     case 'maladieDejaPortee': return { qui: r.qui, maladie: refLabel('maladies', r.maladie, undefined, cat) };
     case 'sorteDAmbitionFermee': return { sorte: refLabel('sortesDAmbition', r.sorte, undefined, cat) };
@@ -210,6 +217,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'verrouDUnPassif': return { par: refLabel(r.par.category, { id: r.par.id }, undefined, cat), etat: refLabel('etats', r.etat, undefined, cat) };
     case 'determinationSansFenetre':
       return { etat: refLabel('etats', r.etat, undefined, cat), source: refLabel(r.source.category, { id: r.source.id }, undefined, cat) };
+    case 'intrigueTropTot': return { date: formatImperial(r.a, cat) };
     case 'bourseSousPlancher': return { plancher: formatMoney(r.plancher) };
     case 'venteAuLieuDAchat': case 'venteSansAcheteur':
       return { cargaison: refLabel('cargoes', r.cargaison, undefined, cat), jour: formatJourImperial(r.jour * MINUTES_PER_DAY, cat) };
@@ -237,7 +245,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       return r;
     case 'parcoursNiveauInconnu': case 'parcoursCarriereAProlonger': case 'parcoursTalentsHorsParcours': case 'parcoursCompetencesHorsParcours':
     case 'parcoursTalentNonOffert': case 'parcoursCompetenceSansEmplacement': case 'parcoursDotationSansEmplacement':
-    case 'parcoursDotationHorsValeurs': case 'ficheEspeceInconnue': case 'ficheVarianteNonOfferte': case 'ficheTalentAuDelaDuMaxi':
+    case 'parcoursDotationHorsValeurs': case 'ficheEspeceInconnue': case 'ficheVarianteNonOfferte': case 'ficheOptionNonOfferte': case 'ficheTalentAuDelaDuMaxi':
     case 'baremePosteFixe': case 'baremeHorsFourchette': case 'ordresPoids':
       return r;
     case 'valeurNonConforme': return { id: r.id, valeur: r.valeur };

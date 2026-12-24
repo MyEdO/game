@@ -167,7 +167,7 @@ const construireCarte = (): CarteEcrite => ({
       a: { id: 'p-salzenmund' }, b: { id: 'p-marienburg' },
       km: 480, // MILLES (route sea) : plusieurs jours de mer à M5 (18×5 = 90 milles/jour, ± vent)
       modes: ['mer'],
-      sea: true,
+      voie: { id: 'maritime' },
       // Cap EST : vent de dos sur les vents dominants d'OUEST (MDG 13 l.253) — même convention que
       // tous les autres fixtures/scénarios maritimes (`seaHeading: 'est'`, cf. sea-voyage-flow.hors-store.test.ts
       // et al.). `seaHeading: 'ouest'` mettait ce cap DIRECTEMENT contre les vents dominants (`windAspect`

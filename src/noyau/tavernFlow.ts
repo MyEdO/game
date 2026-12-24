@@ -23,6 +23,7 @@
  *
  * Réservé aux tables qui activent l'option `jeux-de-taverne`.
  */
+import { accueilDuGroupe } from './accueil';
 import { avecSigne } from '../lib/avecSigne';
 import { libelleDeDifficulte, type Combatant, type Difficulty, type LigneDeSource } from '../engine/types';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -85,6 +86,7 @@ import {
   surfaceOf,
   effectiveTarget,
   tableStep,
+  dieStep,
   displayStep,
   sourceDeLaGraine,
 } from './rollSeam';
@@ -206,7 +208,7 @@ export function tavernGameValue(hero: Combatant, game: TavernGame, cat: Catalogu
  *  SOURCE UNIQUE — sans elle, un site lirait `party` seul et le PNJ à fiche redeviendrait anonyme. */
 function tavernActor(get: Get<Jeu>, id: string | undefined): Combatant | undefined {
   if (!id) return undefined;
-  return acteurOuPnjDeScene(get(), id);
+  return acteurOuPnjDeScene(get(), id, accueilDuGroupe(get()));
 }
 
 /**
@@ -486,7 +488,7 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   const refusDuVisAVis = refusDAdversaire(s, game.id, challenger.id, opp.kind, opp.id, cat);
   if (refusDuVisAVis) return { refus: refusDuVisAVis };
   const opponentActor = opp.kind === 'heros' ? s.party.find((h) => h.id === opp.id && h.id !== challenger.id)
-    : opp.kind === 'pnj' ? ficheDuPnjDeScene(s, opp.id)
+    : opp.kind === 'pnj' ? ficheDuPnjDeScene(s, opp.id, accueilDuGroupe(s))
       : pnjAuProfil(opp.id, HABITUE, cat);
   if (!!game.team !== (opts.allyProfil !== undefined)) {
     return { refus: { motif: game.team ? 'equipeSansCoequipier' : 'coequipierHorsEquipe', jeu: { id: game.id } } };
@@ -803,8 +805,8 @@ function torchonThrowers(get: Get, p: TavernPayload, game: TavernGame): TavernPa
   return ordre;
 }
 
-/** FABRIQUE d'un tour de Torchon : le lanceur du rang, et LE DANSEUR tiré au sort dans le cercle d'en
- *  face (l.111) — les deux dans la MÊME bande, le danseur en témoin (son Esquive est roulée côté
+/** FABRIQUE d'un tour de Torchon : le dé du DANSEUR visé dans le cercle d'en face (l.111), puis le
+ *  lanceur du rang et ce danseur dans la MÊME bande, le danseur en témoin (son Esquive est roulée côté
  *  monde). La comparaison est faite à la clôture, comme toute bande. */
 function torchonRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): SequenceRound<TavernPayload> | undefined {
   const cat = get().catalogue;
@@ -828,15 +830,10 @@ function torchonRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Se
   // Un héros qu'aucun siège ne tient reste monté sur SA fiche (`equipierRow` l'a déjà roulé) : seule
   // sa rangée devient témoin. Il ne passe jamais par la porte des figurants, dont la fiche ne suit pas la séquence.
   const rows: BatchParticipant[] = [jouable ? lanceurRow : { ...lanceurRow, interactive: false, result: lanceurRow.result ?? rollBatchParticipant(lanceurRow, rng) }];
-  // LE DANSEUR : tiré AU SORT parmi les 11 du cercle d'en face (l.111), il ESQUIVE (témoin). Le RANG
-  // tiré est COSMÉTIQUE, et c'est fidèle : la source ne distingue les 11 danseurs par AUCUN trait —
-  // ni valeur propre, ni effet de cible (l.109-111). Il ne sert donc qu'à nommer la rangée ; c'est
-  // l'Esquive du cercle (valeur du camp) qui s'oppose au lancer. Le jour où une source distinguerait
-  // les danseurs, ce tirage deviendrait mécanique et cette phrase tomberait.
-  const rang = rng.int(1, game.dancers);
+  // LE DANSEUR du cercle d'en face esquive en témoin, à la valeur du camp. NADJ 16 l.111
   const camp = lanceur.camp === 'joueur' ? p.opponentName : t('tavern.campMien');
   const valeur = lanceur.camp === 'joueur' ? p.opponentValue : valeurDesCoequipiers(p);
-  rows.push(figurantRow(get, `danseur-${seq.manche}`, t('tavern.danseur', { rang, camp }), valeur, { test: { skill: { id: 'esquive' } } }, ELAN_NUL));
+  rows.push(figurantRow(get, `danseur-${seq.manche}`, t('tavern.danseur', { camp }), valeur, { test: { skill: { id: 'esquive' } } }, ELAN_NUL));
   const band = bandStep({
     id: idDansLaSequence(get, TAVERN_ROUND_KIND), // id = ADRESSE ; la MANCHE voyage sur `meta.round` (#1852)
     kind: TAVERN_ROUND_KIND,
@@ -845,11 +842,16 @@ function torchonRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Se
     stake: enjeuDeLaPartie(game, p, cat),
     meta: { gameId: game.id, opponentName: p.opponentName, stakeBrass: p.stakeBrass, round: seq.manche },
   }, rows);
-  if (!band) return undefined;
+  const vise = dieStep({
+    id: `${TAVERN_DANCER_KIND}-${seq.manche}`, kind: TAVERN_DANCER_KIND, icon: 'navigation/des',
+    label: t('tavern.danseurVise', { lanceur: lanceur.label, camp }), spec: { n: 1, sides: game.dancers },
+    ...(heros ? { actorId: heros.id } : { worldOwner: true }),
+  });
+  if (!band || !vise) return undefined;
   return {
     title: t('tavern.volleyLancer', { jeu: game.label, n: seq.manche, total: throwers!.length }),
     icon: 'navigation/des',
-    steps: [band],
+    steps: [vise, band],
     immediate: !jouable,
     chargeUtile: p,
   };
@@ -1027,7 +1029,7 @@ function tavernRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
   if (game.roundShape === 'pot') return potRound(get, seq, rng);
   if (game.roundShape === 'volley') return volleyRound(get, seq, rng);
   // CAMPS ASYMÉTRIQUES : le camp mené s'annonce AVANT la première manche (sa conversion en dépend).
-  if (game.sides?.length && p.side == null) return sideRound(get, seq, game, rng);
+  if (game.sides?.length && p.side == null) return sideRound(get, seq, game);
   if (game.combined) {
     if (p.combined?.echeances?.length) return combinedPenaltyRound(get, seq, game);
     if (!p.combined?.efface) {
@@ -1436,11 +1438,10 @@ function enjeuDeLaPartie(game: TavernGame, p: TavernPayload, cat: Catalogue) {
   }, cat);
 }
 
-/** La cible TIRÉE dans la plage déclarée, pour un joueur qu'aucun siège ne tient (l.17) ; sans plage,
- *  aucun nombre n'est annoncé. */
-function potCibleTiree(game: TavernGame, rng: RNG): number {
-  const plage = game.pot!.targetRange;
-  return plage ? rng.int(plage.min, plage.max) : 0;
+/** La cible qu'annonce un joueur qu'aucun siège ne tient : le total le plus probable des dés du jeu, ramené dans la plage
+ *  déclarée ; sans plage, aucun nombre n'est annoncé. NADJ 16 l.17 */
+function potCibleDeLaSalle({ die: { n, sides }, targetRange }: NonNullable<TavernGame['pot']>): number {
+  return targetRange ? Math.min(targetRange.max, Math.max(targetRange.min, Math.floor((n * (sides + 1)) / 2))) : 0;
 }
 
 /** Le TOTAL des dés d'un tour, quel que soit son montage : table posée par le joueur, ou lancer
@@ -1660,7 +1661,7 @@ function potJoueTour(
  * mises restant dans le pot. » (`NADJ 16 l.17`). La partie s'achève au nombre de manches déclaré.
  */
 function potClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<TavernPayload> {
-  const { get, seq, mancheClose, rng } = ctx;
+  const { get, seq, mancheClose } = ctx;
   const p = seq.chargeUtile;
   const game = findTavernGameById(p.gameId, get().catalogue);
   const regles = game?.pot;
@@ -1680,7 +1681,7 @@ function potClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<TavernP
       mises[s.id] = ante;
       net = potMouvement(net, s, -ante);
     }
-    const cible = cibleStep.chosen != null ? Number(cibleStep.chosen) : potCibleTiree(game, rng);
+    const cible = cibleStep.chosen != null ? Number(cibleStep.chosen) : potCibleDeLaSalle(regles);
     const joueur = garanti(seats[p.seat ?? 0], p.seat ?? 0, 'siège du pot');
     return {
       suite: 'poursuivre',
@@ -2099,6 +2100,10 @@ const TAVERN_AIM_KIND = 'taverneLancerVisee';
 const TAVERN_GAIN_KIND = 'taverneLancerGain';
 /** Kind de l'étape de CHOIX du camp mené par le challenger (famille 8). */
 const TAVERN_SIDE_KIND = 'taverneCamp';
+/** Kind de l'étape du dé qui désigne le danseur visé. */
+const TAVERN_DANCER_KIND = 'taverneDanseur';
+/** Kind de l'étape de la pièce de monnaie qui désigne le premier lanceur. */
+const TAVERN_COIN_KIND = 'tavernePiece';
 
 /** LE PASSAGE EN COURS d'une volée — qui lance, à quel rang, avec quelle réserve et quelle ligne. */
 export interface TavernVolleyState {
@@ -2116,16 +2121,27 @@ export interface TavernVolleyState {
   gains: Record<string, number[]>;
 }
 
-/** LES DEUX LANCEURS, dans l'ordre du passage : le challenger et son vis-à-vis. L'ordre est celui que
- *  la donnée déclare — TIRÉ AU SORT quand elle le dit (`NADJ 16 l.97` : « jetez une pièce de monnaie
- *  pour déterminer qui joue en premier »). */
-function volleyThrowers(get: Get, p: TavernPayload, ordre: SequenceVolleyRules['ordre'], rng: RNG): NonNullable<TavernPayload['throwers']> {
+/** LES DEUX LANCEURS, dans l'ordre du passage : le challenger puis son vis-à-vis, que la pièce de monnaie inverse à 2
+ *  quand la donnée tire l'ordre au sort (`pieceDuPremier`). NADJ 16 l.97 */
+function volleyThrowers(get: Get, p: TavernPayload, piece?: number): NonNullable<TavernPayload['throwers']> {
   const mien = { id: p.challengerId, label: nomOuAbsence(actorIn(get(), p.challengerId), 'combattant', p.challengerId), camp: 'joueur' as const };
   const sien = {
     id: idAdverse(p), label: p.opponentName, camp: 'adversaire' as const,
     ...(p.opponentId ? {} : { value: p.opponentValue }),
   };
-  return ordre === 'tirage' && rng.int(1, 2) === 2 ? [sien, mien] : [mien, sien];
+  return piece === 2 ? [sien, mien] : [mien, sien];
+}
+
+/** OUVERTURE d'une volée à l'ordre tiré au sort : la pièce de monnaie, à la porte des jets. NADJ 16 l.97 */
+function pieceDuPremier(get: Get, seq: SequenceState<TavernPayload>, titre: PlayerText): SequenceRound<TavernPayload> {
+  const p = seq.chargeUtile;
+  const challenger = garanti(actorIn(get(), p.challengerId), p.challengerId, 'challenger de la volée');
+  const [mien, sien] = volleyThrowers(get, p);
+  const etape = garanti(dieStep({
+    id: `${TAVERN_COIN_KIND}-${seq.manche}`, kind: TAVERN_COIN_KIND, icon: 'navigation/des', actorId: challenger.id,
+    label: t('tavern.pieceDuPremier', { mien: mien.label, sien: sien.label }), spec: { n: 1, sides: 2 },
+  }), p.challengerId, 'pièce de monnaie');
+  return { title: titre, icon: 'navigation/des', steps: [etape], immediate: cadenceAuto() || !jetSurfaced(get(), challenger) };
 }
 
 /** La LIGNE d'un lancer : celle que le lanceur a VISÉE, ou celle que DÉSIGNE la réserve restante. */
@@ -2205,7 +2221,8 @@ function volleyRound(get: Get, seq: SequenceState<TavernPayload>, rng: RNG): Seq
   const game = findTavernGameById(p.gameId, cat);
   const v = game?.volley;
   if (!game || !v) return undefined;
-  const throwers = p.throwers?.length ? p.throwers : volleyThrowers(get, p, v.ordre, rng);
+  if (v.ordre === 'tirage' && !p.throwers?.length) return pieceDuPremier(get, seq, dataLabel(game.label));
+  const throwers = p.throwers?.length ? p.throwers : volleyThrowers(get, p);
   const st: TavernVolleyState = p.volley
     ?? { seat: 0, jet: 1, manche: 1, gains: {}, ...(v.reserve != null ? { reserve: v.reserve } : {}) };
   const lanceur = throwers[st.seat];
@@ -2301,6 +2318,8 @@ function volleyClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
   const { get, seq, mancheClose } = ctx;
   const p = seq.chargeUtile;
   const v = seq.parametres.volley;
+  const piece = mancheClose.participants.find((s) => s.kind === TAVERN_COIN_KIND)?.de?.result;
+  if (piece) return { suite: 'poursuivre', chargeUtile: { ...p, throwers: volleyThrowers(get, p, piece.total) }, log: [] };
   const st = p.volley;
   if (!v || !st) return { suite: 'fin', issue: 'egalite' };
   const lanceur = garanti(p.throwers?.[st.seat], st.seat, 'lanceur de volée');
@@ -2382,13 +2401,13 @@ function volleyClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
  * tour, la partie se solde par un match nul. »
  *
  * LE CAMP MENÉ n'est dit par aucune ligne de la source : il est CHOISI par le challenger (credo « pas
- * de MJ » — jamais un défaut silencieux), et TIRÉ AU SORT quand aucun siège ne le tient.
+ * de MJ » — jamais un défaut silencieux), le premier déclaré quand aucun siège ne le tient.
  * LE MOMENT de la condition de Critique (« le nombre de pièces elfes que vous avez prises ») se lit
  * sur les prises du camp CE TOUR COMPRIS : c'est le tour du Critique qui les compte.
  */
 
 /** OUVERTURE d'une partie à camps asymétriques : le challenger annonce le camp qu'il mène. */
-function sideRound(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame, rng: RNG): SequenceRound<TavernPayload> | undefined {
+function sideRound(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame): SequenceRound<TavernPayload> | undefined {
   const sides = game.sides ?? [];
   const challenger = actorIn(get(), seq.chargeUtile.challengerId);
   if (!challenger || !sides.length) return undefined;
@@ -2404,12 +2423,11 @@ function sideRound(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame
     });
     if (etape) return { title: titre, icon: 'navigation/des', steps: [etape] };
   }
-  const tire = sides[rng.int(1, sides.length) - 1];
   const etape = displayStep({
     id, kind: TAVERN_SIDE_KIND, icon: 'navigation/des',
-    label: t('tavern.side', { who: nomDe(challenger), camp: tire.label }),
+    label: t('tavern.side', { who: nomDe(challenger), camp: sides[0].label }),
     actorId: challenger.id,
-    meta: { side: tire.id },
+    meta: { side: sides[0].id },
   });
   return { title: titre, icon: 'navigation/des', steps: [etape], immediate: true };
 }
@@ -2767,7 +2785,7 @@ export function sortiesDeLaTaverne(_get: Get, set: Set) {
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   TAVERN_ROUND_KIND, TAVERN_CHOICE_KIND, TAVERN_DRINK_KIND, TAVERN_POT_KIND, TAVERN_TARGET_KIND,
-  TAVERN_FOLD_KIND, TAVERN_THROW_KIND, TAVERN_AIM_KIND, TAVERN_GAIN_KIND, TAVERN_SIDE_KIND,
+  TAVERN_FOLD_KIND, TAVERN_THROW_KIND, TAVERN_AIM_KIND, TAVERN_GAIN_KIND, TAVERN_SIDE_KIND, TAVERN_DANCER_KIND, TAVERN_COIN_KIND,
   TAVERN_ERASE_KIND,
 ] as const;
 
@@ -2877,6 +2895,8 @@ export const TABLES = {
     [TAVERN_AIM_KIND]: () => ({}),
     [TAVERN_GAIN_KIND]: () => ({}),
     [TAVERN_SIDE_KIND]: () => ({}),
+    [TAVERN_DANCER_KIND]: () => ({}),
+    [TAVERN_COIN_KIND]: () => ({}),
     [TAVERN_ERASE_KIND]: () => ({}),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [

@@ -3,7 +3,7 @@
  * hostile à la ligue, où chaque lieu compte ses hommes, leurs chefs et son Guet.
  */
 import { afterAll, beforeAll, expect } from 'vitest';
-import { ouvrirLeLancement, type PartieAuGroupe } from './hote/partie';
+import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from './hote/partie';
 import { auSiege } from './hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './hote/catalogue';
 import { BIBLIOTHEQUE } from './data/_racines-vivantes.generated';
@@ -11,11 +11,15 @@ import { LIVRE_DES_FACTIONS } from './engine/factionsDeTest.testkit';
 import { regionDeTest } from './engine/lieuDeTest.testkit';
 import { tenantDe } from './engine/factions';
 import { nombreDHommes, type PosteDuLieu } from './engine/effectifs';
+import { currentSeason, type Season } from './engine/travelStages';
+import { MINUTES_PER_DAY } from './engine/clock';
+import { lireSave, snapshotSave } from './noyau/persistance/save';
 import type { EffectifDuLieu } from './data/schemas/grammaire/effectif';
 import { lancementDuProjet } from './noyau/lancementDeScenario';
 import { emptyNarratif } from './noyau/monde/campaignNarratif';
 import { draineCascade } from './noyau/cascade.testkit';
 import { buildScene } from './noyau/mapSpec';
+import type { Jeu } from './noyau/etat';
 import type { MapPlace, WorldMap } from './noyau/worldMap';
 import type { FaitDuTour } from './engine/journal';
 import { ENTREES, LIEUX, REGLAGE, carte, jeu, ordonnerAuSiege, sceneDu } from './noyau/tourDeCampagne.testkit';
@@ -72,6 +76,19 @@ export function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, { sou
     ...(enceintes.includes(p.id) ? { assaut: { id: ENCEINTE as never } } : {}),
   })) };
   return ouvrirLeLancement({ ...ENTREES, regles, graine }, sous, () => lancementDuProjet({ scenes, worldMap, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
+}
+
+/** La partie `o` rouverte de sa sauvegarde, sous `sous`, aux premiers jours de la saison `saison`, ses postes des lieux ceux que donne `postes` à cette minute ; `o` se ferme. */
+export function enSaison(o: PartieAuGroupe, saison: Season, sous: JeuDuBanc = RESUMEES, postes?: (minute: number) => Jeu['postesDesLieux']): PartieAuGroupe {
+  const s = o.partie.etat();
+  let jours = 0;
+  while (currentSeason(s.gameTime + jours * MINUTES_PER_DAY, s.catalogue) !== saison) jours++;
+  const gameTime = s.gameTime + jours * MINUTES_PER_DAY;
+  const tourDeCampagne = s.tourDeCampagne && { ...s.tourDeCampagne, debut: gameTime };
+  const lue = lireSave(JSON.stringify(snapshotSave({ ...s, gameTime, lastUpkeepDay: s.lastUpkeepDay + jours, tourDeCampagne, postesDesLieux: postes?.(gameTime) ?? s.postesDesLieux }, '2026-12-24T00:00:00.000Z')), null);
+  o.partie.fermer();
+  if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+  return rouvrirLaSauvegarde(lue, sous, () => {});
 }
 
 /** Résout un tour où les compagnies `tiennent` tiennent leur place, dés compris. */

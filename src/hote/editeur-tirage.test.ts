@@ -247,6 +247,19 @@ describe('l’établissement d’un lieu', () => {
     expect(refusDuTirage(s, surElle(relancer('second')))).toBe('nonOffert');
   });
 
+  it('les étapes parties d’un établissement tiré s’écrivent et se retirent à l’inspecteur', () => {
+    const PARTIES = 'valeur/services/0/tirage/parties';
+    const presser = (s: SessionDEdition, id: string) => {
+      const bouton = zonesDeLEditeur(s)['editeur.inspecteur'].find((e) => e.id === id);
+      return bouton?.type === 'bouton' ? jouerDansLEdition(s, bouton.jeu) : undefined;
+    };
+    const s = surLeLieu(auTirage(SANS_SECOND));
+    expect(presser(surLeLieu(), `${PARTIES}/ajouter`), 'sans tirage').toBeUndefined();
+    const ecrite = jouerDansLEdition(presser(s, `${PARTIES}/ajouter`)!, { type: 'valeur', args: [{ sorte: 'lieu', id: LIEU }, ['services', 0, 'tirage', 'parties', 0], 'plat'] });
+    expect(ici(ecrite).tirage).toEqual({ ...auTirage(SANS_SECOND).tirage, parties: ['plat'] });
+    expect(ici(presser(ecrite, `${PARTIES}/0/retirer`)!).tirage).toEqual(auTirage(SANS_SECOND).tirage);
+  });
+
   it('la situation imposée est écrite, le reste se tire ; une étape facultative imposée se joue', () => {
     let s = surLeLieu();
     const noms = new Set<string>();

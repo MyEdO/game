@@ -47,7 +47,6 @@ import {
   idDe,
   recordDIds,
   refs,
-  specDe,
   refTypee,
   type PorteeLocale,
   type RefTypee,
@@ -55,7 +54,6 @@ import {
 } from './ref';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { TESTS_DE_REGLE } from '../../../engine/ruleRefs';
-import { COMPETENCE_DU_MODE } from '../../../engine/propulsion';
 import { controlerSousPortee, listeCle } from './collection-cle';
 import { INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from './sousListes';
 import { ecartsDeCouverture } from './ecarts-de-couverture';
@@ -187,9 +185,14 @@ export const contexteDeTestSchema = enumNomme({
   poison: 'pour éliminer un poison',
   contraction: 'pour éviter de contracter une maladie',
   document: 'face à un document présenté',
+  intrigue: 'dans une intrigue',
   contact: 'pour toucher un adversaire',
+  etat: 'pour éviter ou retirer un État',
   froid: 'pour résister au froid',
 } satisfies Record<ContexteDeTest, string>);
+
+/** L'issue d'un Test que lit une bande de DR. MDG 15 l.274-286 ; HEPG 51 l.197-208 */
+export const issueDuTestSchema = enumNomme({ reussite: 'Succès', echec: 'Échec' });
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */
 export const amateurSchema = enumNomme({
@@ -329,7 +332,7 @@ export type GatingDeStatut = z.output<typeof gatingDeStatutSchema>;
 /**
  * FAMILLE d'attaque d'une manœuvre et d'une arme naturelle (`AttackKind`, `src/engine/creatureAttacks.ts`) — le libellé est
  * celui de la FAMILLE, jamais l'affichage d'une manœuvre PRÉCISE (`ManeuverDef.label`, ex. « Souffle
- * (Feu) ») : plusieurs `ManeuverDef` partagent un `kind` (6 souffles, 2 étreintes, 4 hurlements).
+ * (Feu) ») : plusieurs `ManeuverDef` partagent un `kind` (les souffles, les étreintes, les techniques).
  */
 export const attackKindSchema = enumNomme({
   arme: 'Arme / griffes',
@@ -344,6 +347,7 @@ export const attackKindSchema = enumNomme({
   langue: 'Langue préhensile',
   hurlement: 'Hurlement',
   pietinement: 'Piétinement',
+  technique: 'Technique',
 });
 
 /**
@@ -398,8 +402,8 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 /** Les Disponibilités qui se testent au d100 (`TestedAvailability`). LDB 59 l.25-30 */
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
- *  CRB 047 l.89 ; DSLF 059 l.29 ; ADE II 04 l.451 ; DSLF 099 l.21, l.34, l.38 ; DSLF 104 l.89-90 ; LDB 22 l.56 ; MSRC 04 l.211 ; ZI 13 l.673, l.960 ; Salzenmund 65 l.41-51, l.90 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'bande-du-recherche': 'Sa bande avec lui', battue: 'Battu', 'camp-menace': 'Camp menacé', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'cecite-divine': 'Frappé de cécité', 'devotion-a-prouver': 'Dévotion à prouver', endolori: 'Endolori', 'travail-bacle': 'Travail bâclé', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler', 'vents-defavorables-ignores': 'Vents défavorables ignorés', 'mauvaise-humeur': 'Mauvaise humeur générale', 'menace-sur-la-route': 'Menacé sur la route', 'paleur-cadaverique': 'Pâleur cadavérique', 'poudre-de-veine': 'Poudre de veine', souille: 'Souillé', 'membre-de-guilde': 'Membre d’une guilde', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus', 'parmi-les-esprits': 'Perçoit les esprits et leur parle' });
+ *  CRB 047 l.89 ; DSLF 059 l.29 ; ADE II 04 l.451 ; DSLF 099 l.21, l.34, l.38 ; DSLF 104 l.89-90 ; LDB 22 l.56 ; MSRC 04 l.211 ; ZI 13 l.673, l.960 ; Salzenmund 65 l.41-51, l.90 ; SWC 07 l.189 */
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'bande-du-recherche': 'Sa bande avec lui', battue: 'Battu', 'camp-menace': 'Camp menacé', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'cecite-divine': 'Frappé de cécité', 'devotion-a-prouver': 'Dévotion à prouver', endolori: 'Endolori', 'travail-bacle': 'Travail bâclé', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler', 'vents-defavorables-ignores': 'Vents défavorables ignorés', 'mauvaise-humeur': 'Mauvaise humeur générale', 'menace-sur-la-route': 'Menacé sur la route', 'paleur-cadaverique': 'Pâleur cadavérique', 'poudre-de-veine': 'Poudre de veine', 'reputation-entachee': 'Réputation entachée', 'reputation-redoree': 'Réputation redorée', souille: 'Souillé', 'membre-de-guilde': 'Membre d’une guilde', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus', 'parmi-les-esprits': 'Perçoit les esprits et leur parle' });
 /** Les 5 issues du Tableau d'Ivresse, affichées par la fiche de la rangée. */
 export const drunkennessOutcomeSchema = enumNomme({
   bravoure: 'Bravoure du Marienburgher',
@@ -1385,7 +1389,7 @@ export const diceSpecSchema = nommerChamps(z.strictObject({ n: z.number(), sides
 /** Dé de TIRAGE d'une table à fourchettes (`die`) ou d'une quantité (`CountSpec.roll`) : le `DiceSpec` restreint
  *  à NdM, N et M entiers de 1. UNE déclaration pour la fabrique (`options.deDeTirage`, `grammaire/document.ts`),
  *  les tables de `arcane-phenomena.json`, les porteurs de N tables (
- *  `defs/ship-criticals.ts`, `defs/tavernGames.ts`), l'op `rollTable` (`grammaire/mecanique.ts`) et
+ *  `defs/tavernGames.ts`), l'op `rollTable` (`grammaire/mecanique.ts`) et
  *  `countSpecSchema`. #1669 #4056 */
 const metaDuDe = metaDesChamps(diceSpecSchema, { exigees: true });
 export const deDeTirageSchema = nommerChamps(
@@ -1395,7 +1399,7 @@ export const deDeTirageSchema = nommerChamps(
 
 /** `ShipSize` (`src/data/index.ts`) — les sept Tailles de bateau du tableau standard (`MDG 12 l.122-129`),
  *  dérivées de la LONGUEUR par `shipSizeOfLength` (`src/engine/shipBuild.ts`). Déclarées ICI une fois :
- *  `ship-construction` (colonne Taille), `sea-perils` (bornes min/max) et `ship-criticals` (bandes de la
+ *  `ship-construction` (colonne Taille), `sea-perils` (bornes min/max) et `tables-de-coque` (bandes de la
  *  table « Tomber du gréement ») les lisent, aucun ne les réécrit. */
 export const shipSizeSchema = enumNomme({
   minuscule: 'Minuscule',
@@ -1407,15 +1411,28 @@ export const shipSizeSchema = enumNomme({
   monstrueuse: 'Monstrueuse',
 });
 
-/** Profil d'un mode de propulsion, Mouvement et équipage (MDG 12 l.114-133) — déclaré ICI une fois :
- *  `ship-construction` (tableau standard) et `vehicles` (avirons d'un navire) le lisent. */
-export const profilDePropulsionSchema = nommerChamps(z.strictObject({ m: z.number(), crew: z.number() }), { m: { label: 'Mouvement' }, crew: { label: 'équipage' } });
-export type ProfilDePropulsion = z.output<typeof profilDePropulsionSchema>;
-
-/** Voile d'un navire : son profil et sa Spécialisation de Voile (MDG 13 l.18 ; LDB 09 l.571 ;
- *  issuecomment-6189471604, issuecomment-6191607539 de #1595). */
-export const profilDeVoileSchema = nommerChamps(z.strictObject({ ...profilDePropulsionSchema.shape, spec: specDe('skill', COMPETENCE_DU_MODE.voile) }), { ...metaDesChamps(profilDePropulsionSchema, { exigees: true }), spec: { label: 'Spécialisation de Voile' } });
-export type ProfilDeVoile = z.output<typeof profilDeVoileSchema>;
+/** Profil d'une propulsion : son entrée, Mouvement, équipage minimum et la Spécialisation que le bateau fixe à sa
+ *  Compétence (MDG 12 l.41, l.114-133 ; MDG 13 l.18 ; LDB 09 l.571) — déclaré ICI une fois : `ship-construction` (tableau
+ *  standard) et `vehicles` le lisent. */
+export const profilDePropulsionSchema = nommerChamps(affinerAvecCatalogues(
+  z.strictObject({ propulsion: ref('propulsion'), m: z.number(), crew: z.number(), spec: z.string().min(1).optional() }),
+  (lire) => {
+    const cat = lire.catalogueLu('propulsion');
+    const competences = lire.specialisations('skill');
+    return ({ propulsion, spec }, ctx) => {
+      const competence = entreeDe('propulsions', propulsion.id, cat())?.competence;
+      if (spec === undefined || !competence) return;
+      const refus = competences.refus(competence.id, spec);
+      if (competence.spec !== undefined) ctx.addIssue({ code: 'custom', path: ['spec'], message: `la propulsion « ${propulsion.id} » fixe déjà la Spécialisation de sa Compétence` });
+      else if (refus) ctx.addIssue({ code: 'custom', path: ['spec'], message: competences.message(competence.id, spec, refus, false) });
+    };
+  },
+), {
+  propulsion: { label: 'propulsion' },
+  m: { label: 'Mouvement' },
+  crew: { label: 'équipage' },
+  spec: { label: 'Spécialisation de sa Compétence', texte: { regime: 'technique' } },
+});
 
 /** Axes de la MÉTÉO MARINE (`SeaWeather`, `engine/seaWeather.ts`) : une rangée de sa table, ou le climat
  *  qu'un événement impose. MDG 13 l.170 */
@@ -1440,16 +1457,6 @@ export const meteoImposeeSchema = nommerChamps(z.strictObject({
   vent: AXES_DE_LA_METEO_MARINE.vent.optional(),
 }).refine((m) => Object.keys(m).length > 0, { message: 'météo imposée VIDE : nommer au moins un axe (précipitations, température, visibilité, vent).' }), META_DE_LA_METEO_MARINE);
 export type MeteoImposee = z.output<typeof meteoImposeeSchema>;
-
-/** `ShipLocation` (`src/engine/combat.ts`) — les Localisations de coque des DEUX jeux de Critiques
- *  (MDG naval : cargaison/gréement/coque/avirons/équipements ; MSRC fluvial : gouvernail/superstructure). */
-export const shipLocationSchema = z.enum(['cargaison', 'greement', 'coque', 'avirons', 'equipements', 'gouvernail', 'superstructure']);
-
-/** MDG 13 l.584 ; MSRC 07 l.70 */
-export const replisSansExposeSchema = nommerChamps(z.strictObject({
-  cible: shipLocationSchema,
-  maison: maisonSchema.optional(),
-}), { cible: { label: "cible" }, maison: { label: "arbitrage maison" } });
 
 /** Les noms de `saisonSchema` et de `parSaison` : leurs saisons se nomment par `weather.json › seasons[]`. Le type
  *  déclaré `NomDeNoeud` garde leur inférence hors du type du `Catalogue`, qui les compose. */
@@ -1869,6 +1876,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ stacks: z.literal('self') }), { stacks: { label: "cumuls" } }), 'optionsDeFormule', 'stacks'),
       marquerProduit(nommerChamps(z.strictObject({ engagedAdvantageGap: z.literal(true) }), { engagedAdvantageGap: { label: "écart d’Avantage au contact" } }), 'optionsDeFormule', 'engagedAdvantageGap'),
       marquerProduit(nommerChamps(z.strictObject({ woundsDealt: z.literal(true) }), { woundsDealt: { label: "Blessures infligées" } }), 'optionsDeFormule', 'woundsDealt'),
+      // EDOC 07 l.347.
+      marquerProduit(nommerChamps(z.strictObject({ degatsDuCoup: z.literal(true) }), { degatsDuCoup: { label: "Dégâts du coup" } }), 'optionsDeFormule', 'degatsDuCoup'),
       // MDG 15 l.33.
       marquerProduit(nommerChamps(z.strictObject({ blessuresMax: z.literal(true) }), { blessuresMax: { label: "Blessures maximales" } }), 'optionsDeFormule', 'blessuresMax'),
       // #5347.
@@ -1881,7 +1890,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
     ),
     // LDB 09 l.97 ; LRCC 23 l.197.
-    ...(dialecte === 'tirage' || dialecte === 'auDR' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
+    ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation'), z.literal('auteur')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
+    ...(dialecte === 'auDR' ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.union([z.literal(true), z.literal('incantation')]) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
     // MDG 15 l.245.
     ...(dialecte !== 'tirage' && dialecte !== 'lie' ? [] : [marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1), de: dialecte === 'lie' ? formulaSchema : soi.optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, de: { label: "tirage" } }), 'optionsDeFormule', 'tire')]),
     // #6215 ; ISS 09 l.49.
@@ -1895,6 +1905,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ paDuBouclier: z.literal(true) }), { paDuBouclier: { label: "PA du bouclier tenu" } }), 'optionsDeFormule', 'paDuBouclier'),
       // MSRC 04 l.171.
       marquerProduit(nommerChamps(z.strictObject({ dosesDuJour: ref('trapping') }), { dosesDuJour: { label: "doses prises ce jour" } }), 'optionsDeFormule', 'dosesDuJour'),
+      // HEP 30.
+      marquerProduit(nommerChamps(z.strictObject({ mouvement: z.literal(true) }), { mouvement: { label: "Mouvement" } }), 'optionsDeFormule', 'mouvement'),
       // Lustria 83 l.114.
       marquerProduit(nommerChamps(z.strictObject({ cransSousLaTaille: sizeCategorySchema }), { cransSousLaTaille: { label: "crans sous la Taille" } }), 'optionsDeFormule', 'cransSousLaTaille'),
       // LSS 41 l.41.

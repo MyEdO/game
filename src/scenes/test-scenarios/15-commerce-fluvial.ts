@@ -215,7 +215,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   // est JOUÉE (MSRC 7 « Navigation fluviale ») : Test de Navigation par étape, table des vents, et un péril
   // atteignable : débris flottants (l.123-125) et barrage de débris (l.128).
   const grunburgAltdorf = bargeRoute(START_ID, SELL_ID, 45, 'r-grunburg-altdorf');
-  grunburgAltdorf.river = true;
+  grunburgAltdorf.voie = { id: 'fluvial' };
   // Débris à 55 % : valeur d'ADAPTATION du scénario, la chance du péril sur cette route n'est pas au
   // Source. MSRC 7 l.125
   // Barrage à 35 % : valeur d'ADAPTATION du scénario, la chance du péril sur cette route n'est pas au

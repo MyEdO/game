@@ -78,6 +78,7 @@ describe('le lancement d’une campagne livrée par le groupe composé', () => {
   /** Le groupe d'un pré-tiré de fixture, recruté par le verbe du noyau. */
   const recruter = (): void => {
     poserLesPretires();
+    banc.recomposerSurLaBase();
     banc.getState().recruterLeHeros({ pretire: PRETIRE_DE_TEST.id });
     draineEtapes(banc.getState, 20);
   };

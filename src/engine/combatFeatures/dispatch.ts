@@ -5,6 +5,7 @@
  */
 import type { Combatant, EffectSource, LigneDeDR, RangeBandId, ReverseQuery, Weapon } from '../types';
 import { isShieldItem } from '../items';
+import { contexteTenu } from '../tests';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
@@ -452,7 +453,7 @@ export function talentReverseFailed(c: Combatant, q: ReverseQuery, cat: Catalogu
   if (!teste) return null;
   for (const { def } of featuresOf(c, cat)) {
     const rf = def.reverseFailed;
-    if (!rf || (rf.contexte != null && rf.contexte !== q.contexte)) continue;
+    if (!rf || (rf.contexte != null && !contexteTenu(rf.contexte, q, cat))) continue;
     if (rf.skills.some((s) => refCouvre(s, teste))) return { capDR: rf.capDR };
   }
   return null;

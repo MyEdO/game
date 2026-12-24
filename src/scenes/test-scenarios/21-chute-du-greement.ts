@@ -64,14 +64,14 @@ const FICHES = {
 function equipage(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const gabier = heroDeFiche(FICHES.gabier, idNeuf);
   gabier.shipRole = 'mousse';
-  gabier.shipStation = 'greement';
+  gabier.station = 'greement';
   renforcerCompetence(gabier, 'athletisme', 5, undefined, cat); // il tombe volontiers : c'est l'échec qu'on vient voir
   renforcerCompetence(gabier, 'voile', 45, 'cogue', cat);
   gabier.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   const vigie = heroDeFiche(FICHES.vigie, idNeuf);
   vigie.shipRole = 'vigie';
-  vigie.shipStation = 'nid-de-pie';
+  vigie.station = 'nid-de-pie';
   renforcerCompetence(vigie, 'athletisme', 5, undefined, cat);
   renforcerCompetence(vigie, 'perception', 50, undefined, cat);
   vigie.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };

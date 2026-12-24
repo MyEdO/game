@@ -57,6 +57,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
   it('recruterLeHeros : un pré-tiré se désigne par son id, le noyau le bâtit de la donnée et tire sa Richesse au RNG du jeu', () => {
     const def = PRETIRE_DE_TEST;
     poserLesPretires();
+    banc.recomposerSurLaBase();
     seedBattleRng(31);
     banc.getState().recruterLeHeros({ pretire: def.id });
     const s = banc.getState();
@@ -68,6 +69,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
   it('pretiresOfferts : chaque pré-tiré de la donnée, son nom, son espèce, sa carrière, et le refus de son recrutement', () => {
     const autre: EntreeVivante<PregenDef> = { ...PRETIRE_DE_TEST, id: 'autre-pretire-de-test', label: 'Autre prétiré de test', sex: 'F' };
     poserLesPretires([PRETIRE_DE_TEST, autre]);
+    banc.recomposerSurLaBase();
     const offre = (def: EntreeVivante<PregenDef>, refus: RaisonDuRefus | null) => ({ id: def.id, nom: def.label, espece: findSpeciesById(def.species.id)!.label, carriere: careerLabelFor({ career: 'herboriste', appearance: { sex: def.sex } }), recrutement: { type: 'recruterLeHeros', args: [{ pretire: def.id }] }, refus });
     expect(pretiresOfferts(banc.getState())).toEqual([offre(PRETIRE_DE_TEST, null), offre(autre, null)]);
     banc.getState().recruterLeHeros({ pretire: PRETIRE_DE_TEST.id });
@@ -82,6 +84,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
   it('remplacerLeHeros par un pré-tiré : aucun dé tiré, la Bourse du remplacé portée', () => {
     const def = PRETIRE_DE_TEST;
     poserLesPretires();
+    banc.recomposerSurLaBase();
     banc.getState().recruterLeHeros(engage('a'));
     const bourseDeA = toBrass(bourseOf(banc.getState().party[0]));
     seedBattleRng(31);
@@ -95,6 +98,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
 
   it('remplacerLeHeros par un pré-tiré : ses possessions aux dés se tirent aussi', () => {
     poserLesPretires([AUX_DES]);
+    banc.recomposerSurLaBase();
     banc.getState().recruterLeHeros(engage('a'));
     seedBattleRng(31);
     banc.getState().remplacerLeHeros('a', { pretire: AUX_DES.id });

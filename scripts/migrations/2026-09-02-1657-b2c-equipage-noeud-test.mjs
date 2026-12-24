@@ -38,7 +38,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const FICHIERS = [
   { nom: 'river-criticals.json', chemin: path.join(ROOT, 'src/data/river-criticals.json') },
   { nom: 'ship-criticals.json', chemin: path.join(ROOT, 'src/data/ship-criticals.json') },
-];
+].filter(({ chemin }) => fs.existsSync(chemin));
 
 /**
  * CARDINAUX attendus sur l'état AVANT — mesurés sur l'arbre `1e14c9922` (2026-09-02), RECALÉS le

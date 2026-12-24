@@ -8,10 +8,10 @@ const classe = (id: string, brassPerKm: number) => ({ id, label: `Classe ${id}`,
 /** Un transport payant à pictogramme, un transport payant sans pictogramme et une coque sans passage (LDB 51 l.180-189). */
 const cat = catalogueDeTest({
   'vehicles.json': [
-    { id: 'voiture-temoin', type: 'vehicles', label: 'Voiture témoin', source, icon: 'voyage/barge',
+    { id: 'voiture-temoin', type: 'vehicles', label: 'Voiture témoin', source, voies: [{ voie: { id: 'terrestre' } }], icon: 'voyage/barge',
       travel: { movement: 6, classes: [classe('dedans', 2), classe('dehors', 1)] } },
-    { id: 'coche-temoin', type: 'vehicles', label: 'Coche témoin', source, travel: { movement: 8, classes: [classe('pont', 5)] } },
-    { id: 'coque-temoin', type: 'vehicles', label: 'Coque témoin', source, hull: { char: { endurance: 30, B: 10 }, bodyShape: 'vehicule', propulsion: 'terrestre' } },
+    { id: 'coche-temoin', type: 'vehicles', label: 'Coche témoin', source, voies: [{ voie: { id: 'terrestre' } }], travel: { movement: 8, classes: [classe('pont', 5)] } },
+    { id: 'coque-temoin', type: 'vehicles', label: 'Coque témoin', source, hull: { char: { endurance: 30, B: 10 }, bodyShape: 'vehicule' }, voies: [{ voie: { id: 'terrestre' } }] },
   ],
 });
 

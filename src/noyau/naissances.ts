@@ -31,8 +31,9 @@ import { possessionLabel, type Possession } from '../engine/possession';
 import { confierALaSequenceDeLaFenetre, runCascadeImmediate } from './cascade';
 import { desDeLaGrappe, groupeDe, jouerLesClotures } from './combatEffects';
 import { garderLesFichesDesPnj } from './combatPlacement';
-import { ficheDuPersonnage, ficheGardee, nomDEntite } from './monde/sceneNpc';
+import { ficheDuPersonnage, ficheGardee, nomDEntite, pnjAuPreset } from './monde/sceneNpc';
 import { ficheDeLaBete, spawnEnemy } from './monde/spawn';
+import { ficheDeLEngage } from './creation/engagement';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { dieStep, sourceAuxFaces, sourceDeLaGraine, stepDetail } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -79,8 +80,10 @@ export function bandeDeLaRoute(get: Get, { route, flux }: Pick<SujetBande, 'rout
 function etapesDeLaNaissance(get: Get, sujet: SujetDeNaissance, faces: ReadonlyMap<string, number>): BuiltCascadeStep[] {
   const { campaignNarratif, catalogue, scene } = get();
   if ('individus' in sujet) {
-    return sujet.individus.flatMap(({ id, porteur, sansBourse }) => {
-      const deriver = (des: SourceDeDes) => spawnEnemy(porteur, id, undefined, des, { sansBourse }, catalogue);
+    return sujet.individus.flatMap((ne) => {
+      const deriver = (des: SourceDeDes) => ('engage' in ne ? ficheDeLEngage(ne.engage, ne.id, des, catalogue)
+        : 'preset' in ne ? garanti(pnjAuPreset(ne.preset, ne.id, presetDuNarratif(campaignNarratif), des, objetDuNarratif(campaignNarratif, catalogue), catalogue), ne.preset, 'preset du PNJ')
+          : spawnEnemy(ne.porteur, ne.id, undefined, des, { sansBourse: ne.sansBourse }, catalogue));
       return etapesDesJets(sujet.individus[0].id, sujet, faces, deriver, (des) => nomDe(deriver(des)));
     });
   }

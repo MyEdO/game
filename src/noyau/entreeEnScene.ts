@@ -1,7 +1,8 @@
 /** Entrée en scène : partie neuve (`lancerLaScene`, `chargerLeProjet`), changement de scène (`quitterLaScene`) et entrée
  *  dans une scène construite en gardant le monde (`entrerDansLaScene`). */
-import { registerScene, sceneAuteurDuRegistre, sceneDuRegistre } from './monde/registreDesScenes';
-import { rectJouable, startOf } from './monde/scene';
+import { registerScene, sceneAuteurDuRegistre, sceneDuRegistre, sceneOuLOnEntre } from './monde/registreDesScenes';
+import { rectJouable, startOf, type Scene } from './monde/scene';
+import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { findFreeTile } from './monde/combatGeometry';
 import { spawnFacing } from './monde/exploreNav';
 import { poserCapDuGroupe } from './monde/combatants';
@@ -19,11 +20,11 @@ import { reprendreLePilote, suspendActiveCascade, dropSceneEntrySteps, dropBattl
 import { cloreLeCombatQuitte } from './combatFlow';
 import * as partyFlow from './partyFlow';
 import { premierJeuDuGroupe } from './succession';
-import { mutationDeLaScene, sceneDeLaMutation } from './monde/sceneInstance';
+import { mutationDeLaScene } from './monde/sceneInstance';
 import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
 import { campaignStart, dayIndex, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
-import { placeOfScene } from './worldMap';
+import { lieuDeLaScene } from './worldMap';
 import { refusDesCompagniesDeDepart, refusDuReglageDuTour } from './tourDeCampagne';
 import { refusDuProfil } from './profilsDeCompagnie';
 import { avecLaCompagnie, avecLaPosition, herosPlaces } from './compagnies';
@@ -77,14 +78,13 @@ function accueillirEnScene(get: Get, set: Set): void {
 }
 
 /** Le groupe arrive dans sa scène : ses PNJ naissent (`ouvrirLesNaissances`), `EVT.ARRIVEE_EN_SCENE`, puis l'accueil, qu'une
- *  naissance encore ouverte joue à sa clôture ; le point de reprise de l'hôte garde l'une et l'autre. `apresLArrivee` se
- *  joue avant l'accueil. #7589 */
-function arriverEnScene(get: Get, set: Set, neuve: boolean, apresLArrivee: () => void = () => {}): void {
+ *  naissance encore ouverte joue à sa clôture ; le point de reprise de l'hôte garde l'une et l'autre. Rend l'accueil qui reste
+ *  à jouer. #7589 */
+function arriverEnScene(get: Get, set: Set, neuve: boolean): () => void {
   ouvrirLesNaissances(get, set);
   const attend = confierAuxNaissances(get, set, [{ verbe: 'accueillirEnScene' }]);
   bus.emit(EVT.ARRIVEE_EN_SCENE, { sceneId: garanti(get().scene, 'scene', 'scène d’arrivée').id, neuve });
-  apresLArrivee();
-  if (!attend) accueillirEnScene(get, set);
+  return () => { if (!attend) accueillirEnScene(get, set); };
 }
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -149,10 +149,11 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
     // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe
     // courant n'atteint pas).
-    const scene = sceneDeLaMutation(garanti(sceneAuteurDuRegistre(sceneId), sceneId, 'scène auteur d’arrivée'), construite ? undefined : sceneInstances[target.id], get().party.length, get().catalogue);
     if (leaving) set((s) => compteursDeRencontreBornesALaScene(s, leaving.id, get().catalogue));
+    const gardees = construite ? sansLaScenePrecedente({ ...get(), sceneInstances }, sceneId) : { sceneInstances };
+    const scene = garanti(sceneOuLOnEntre({ ...get(), ...gardees }, sceneId), sceneId, 'scène auteur d’arrivée');
     set((s) => ({
-      ...(construite ? sansLaScenePrecedente({ ...s, sceneInstances }, sceneId) : { sceneInstances }),
+      ...gardees,
       scene,
       mode: 'exploration',
       partyPos: { ...start },
@@ -174,63 +175,68 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     get().avancerLeTemps(TIME_COST.sceneTransition); // seam « tout est horodaté » : 0 en intérieur (paramétrable, #T2 extérieur/voyage)
     bus.emit(EVT.SCENE_DIRTY);
     // Point de reprise de l'hôte (`EVT.ARRIVEE_EN_SCENE`) AVANT qu'une rencontre ne démarre le combat.
-    arriverEnScene(get, set, false);
+    arriverEnScene(get, set, false)();
     // Teardown de la bataille close sans issue (couture UNIVERSELLE, noyau/cascade.ts), comme les sorties d'issue de
     // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient.
     if (close) resumeSuspendedCascade(get, set);
   };
+  /** Pose la scène auteur `authored` sur une partie neuve, sous son `narratif`, à l'`heure` du premier jour, et rend l'accueil
+   *  du groupe qui reste à jouer (`arriverEnScene`). */
+  const poserLaScene = (authored: Scene, narratif?: NarratifBlock | null, heure?: number): (() => void) => {
+    solderAvantLaPremiereScene(get, set);
+    const s = get();
+    const scene = registerScene(authored, s.catalogue);
+    const start = scene.entities.find((e) => e.kind === 'heroStart');
+    const pos = startOf(scene) ?? findFreeTile(scene);
+    // Démarrage d'une partie / d'un scénario : on repart de l'état NEUF du jeu (`etatInitialDuJeu`). On ne
+    // conserve l'écran, le groupe posé par `fixerLeGroupe` et ses compagnies (celle du groupe sans position), le
+    // tour de campagne et l'archive de ses faits (`faitsDuTour`), les réglages du projet, les registres de participants et de Destinée, les compteurs du monde, la
+    // suite des brouillons, la création en cours et la session coop.
+    // L'interface se remet chez son hôte à l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
+    const {
+      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne, faitsDuTour,
+      compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons, creation,
+    } = s;
+    const groupe = premierJeuDuGroupe(s, s.party);
+    const compagnies = avecLaCompagnie(avecLaPosition(s, null).compagnies, s.compagnieDuGroupe, ({ travail: _travail, ...c }) => c);
+    const journal = scene.startMessage ? [entreeDeNarration(dataLabel(scene.startMessage.texte))] : [];
+    const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
+    const debut = campaignStart(s.catalogue);
+    const neuf = etatInitialDuJeu(heure === undefined ? debut : debut + minutesUntilNext(debut, heure));
+    set({
+      ...neuf,
+      enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
+      ...groupe,
+      screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne, faitsDuTour,
+      compagnies, compagnieDuGroupe,
+      dossiersDeDestinee, prochainId, combatsOuverts, suiteDesBrouillons, creation,
+      lignesAuJournal: lignesAuJournal + journal.length,
+      scene: JSON.parse(JSON.stringify(scene)),
+      mode: 'exploration',
+      partyPos: pos,
+      // Orientation d'ENTRÉE du meneur : authorée (facing du heroStart) sinon vers le CONTENU
+      // (spawnFacing — en POV, un spawn au bord sud ne doit pas contempler le vide hors-carte).
+      facing: poserCapDuGroupe({}, capEntrant),
+      flags: { ...scene.flags },
+      campaignSceneId: scene.id,
+      journal,
+      reperesDuJournal: journal.map((_, i) => ({ rang: lignesAuJournal + i, heure: neuf.gameTime })),
+      campaignNarratif: narratif ?? null,
+    });
+    for (const entree of journal) bus.emit(EVT.LIGNE_AU_JOURNAL, { entree });
+    const accueillir = arriverEnScene(get, set, true);
+    // Semis des Possessions de dotation (#617/#618) — ICI, jamais `loadGame` (qui restaure
+    // `data.possessions` de la save) : `poserLaScene` est le SEUL seam qui repart d'un registre
+    // `possessions` vidé (le reset ci-dessus), pour toute partie neuve (créateur → campagne,
+    // devtools scenario()/campaign()) — `quitterLaScene` (scène suivante d'un même projet)
+    // n'y repasse pas, `party` déjà doté n'est jamais re-semé (garde de la fonction).
+    possessionsFlow.seedStartingPossessions(get, set);
+    bus.emit(EVT.SCENE_DIRTY);
+    return accueillir;
+  };
   return {
     lancerLaScene: (authored, narratif, heure) => {
-      solderAvantLaPremiereScene(get, set);
-      const s = get();
-      const scene = registerScene(authored, s.catalogue);
-      const start = scene.entities.find((e) => e.kind === 'heroStart');
-      const pos = startOf(scene) ?? findFreeTile(scene);
-      // Démarrage d'une partie / d'un scénario : on repart de l'état NEUF du jeu (`etatInitialDuJeu`). On ne
-      // conserve l'écran, le groupe posé par `fixerLeGroupe` et ses compagnies (celle du groupe sans position), le
-      // tour de campagne et l'archive de ses faits (`faitsDuTour`), les réglages du projet, les registres de participants et de Destinée, les compteurs du monde, la
-      // suite des brouillons, la création en cours et la session coop.
-      // L'interface se remet chez son hôte à l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
-      const {
-        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne, faitsDuTour,
-        compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons, creation,
-      } = s;
-      const groupe = premierJeuDuGroupe(s, s.party);
-      const compagnies = avecLaCompagnie(avecLaPosition(s, null).compagnies, s.compagnieDuGroupe, ({ travail: _travail, ...c }) => c);
-      const journal = scene.startMessage ? [entreeDeNarration(dataLabel(scene.startMessage.texte))] : [];
-      const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
-      const debut = campaignStart(s.catalogue);
-      const neuf = etatInitialDuJeu(heure === undefined ? debut : debut + minutesUntilNext(debut, heure));
-      set({
-        ...neuf,
-        enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
-        ...groupe,
-        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne, faitsDuTour,
-        compagnies, compagnieDuGroupe,
-        dossiersDeDestinee, prochainId, combatsOuverts, suiteDesBrouillons, creation,
-        lignesAuJournal: lignesAuJournal + journal.length,
-        scene: JSON.parse(JSON.stringify(scene)),
-        mode: 'exploration',
-        partyPos: pos,
-        // Orientation d'ENTRÉE du meneur : authorée (facing du heroStart) sinon vers le CONTENU
-        // (spawnFacing — en POV, un spawn au bord sud ne doit pas contempler le vide hors-carte).
-        facing: poserCapDuGroupe({}, capEntrant),
-        flags: { ...scene.flags },
-        campaignSceneId: scene.id,
-        journal,
-        reperesDuJournal: journal.map((_, i) => ({ rang: lignesAuJournal + i, heure: neuf.gameTime })),
-        campaignNarratif: narratif ?? null,
-      });
-      for (const entree of journal) bus.emit(EVT.LIGNE_AU_JOURNAL, { entree });
-      // Semis des Possessions de dotation (#617/#618) — ICI, jamais `loadGame` (qui restaure
-      // `data.possessions` de la save) : `lancerLaScene` est le SEUL seam qui repart d'un registre
-      // `possessions` vidé (le reset ci-dessus), pour toute partie neuve (créateur → campagne,
-      // devtools scenario()/campaign()) — `quitterLaScene` (scène suivante d'un même projet)
-      // n'y repasse pas, `party` déjà doté n'est jamais re-semé (garde de la fonction).
-      arriverEnScene(get, set, true, () => {
-        possessionsFlow.seedStartingPossessions(get, set);
-        bus.emit(EVT.SCENE_DIRTY);
-      });
+      poserLaScene(authored, narratif, heure)();
     },
     chargerLeProjet: ({ scenes, entryId, worldMap, narratif, projet }) => {
       // Enregistre toutes les scènes du projet (pour que les portes reveal:'door'
@@ -248,26 +254,29 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       if (refusDuReglage) throw new Error(`chargerLeProjet : ${JSON.stringify(refusDuReglage)}`);
       const cat = get().catalogue;
       for (const s of scenes) registerScene(s, cat);
-      get().lancerLaScene(entry, narratif);
+      const accueillir = poserLaScene(entry, narratif);
       // La carte du PROJET remplace la carte vide de l'état de départ (remise par le reset de
-      // lancerLaScene) ; un projet sans carte n'offre pas de voyage. Le départ de la carte se pose à la scène d'entrée
-      // (`poserLeDepart`), chaque héros placé ses biens
-      // (MyEdO/game#5484) et son Entreprise de départ (MyEdO/game#5481).
+      // `poserLaScene`) ; un projet sans carte n'offre pas de voyage. Le départ de la carte se pose à la scène d'entrée
+      // (`poserLeDepart`) avant que le groupe ne la rencontre (`accueilDuGroupe`, #7489), puis chaque héros placé pose ses
+      // biens (MyEdO/game#5484) et son Entreprise de départ (MyEdO/game#5481).
       if (worldMap !== undefined) {
         set({ worldMap });
         get().poserLeDepart(entry.id);
+      }
+      accueillir();
+      if (worldMap !== undefined) {
         for (const heros of herosPlaces(get())) {
           poserLesBiensDuHeros(get, set, heros);
           poserLesContactsDeDepart(get, set, heros.id);
           poserLEntrepriseDeDepart(get, set, heros);
         }
       }
-      // Ouverture cérémonielle du chapitre (#717) : posée ICI, `lancerLaScene` vient de remettre l'état à
+      // Ouverture cérémonielle du chapitre (#717) : posée ICI, `poserLaScene` vient de remettre l'état à
       // l'init. Absente du paquet = démarrage direct.
       set({ pendingOuverture: structuredClone(narratif?.ouverture ?? null) }); // #2097
       // Document SOURCE de la partie (#766) : snapshot AUTO-SUFFISANT du paquet, embarqué au save par
       // `stateFields` → au chargement, `applyLoadedSave` ré-enregistre ces scènes et re-dérive le narratif.
-      // Posé APRÈS lancerLaScene (qui vide `campaignDoc` via le reset à l'init).
+      // Posé APRÈS `poserLaScene` (qui vide `campaignDoc` via le reset à l'init).
       set({ campaignDoc: {
         scenes, worldMap: worldMap ?? null,
         narratif: narratif ?? emptyNarratif(), startSceneId: entry.id, projet,
@@ -278,7 +287,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     quitterLaScene: (sceneId, entry, pos) => changerDeScene(sceneId, entry, pos),
     poserLeDepart: (entree) => {
       const { worldMap } = get();
-      const lieu = placeOfScene(worldMap, entree)?.id ?? worldMap?.depart?.id;
+      const lieu = lieuDeLaScene(worldMap, entree)?.id ?? worldMap?.depart?.id;
       set(avecLaPosition(get(), lieu === undefined ? null : { lieu }));
       if (!departPose(get())) get().poserLesCompagniesDeDepart();
     },

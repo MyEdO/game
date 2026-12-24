@@ -63,8 +63,8 @@ const vider = (): void => {
 };
 const enJeu = (id: string): Combatant | undefined => banc.getState().battle?.combatants.find((c) => c.id === id);
 const entrees = (): EntreeDuJournal[] => (banc.getState().battle?.log ?? []).map((e) => e.entree);
-/** L'entrée du Critique qu'un véhicule routier écarte (EDOC 07 l.334). */
-const critiqueEcartee = (c: Combatant): EntreeDuJournal => ({ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'critiqueEcartee', cause: 'vehiculeRoutier' } });
+/** L'entrée du Critique qu'une coque sans table écarte (EDOC 07 l.334). */
+const critiqueEcartee = (c: Combatant): EntreeDuJournal => ({ sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'critiqueEcartee', cause: 'sansTable' } });
 
 describe('coup sur une coque à 0 Blessure', () => {
   beforeEach(() => { seedBattleRng(7); });

@@ -257,15 +257,14 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit ses 
     expect(marchandEnVue(g(), CATALOGUE)?.vente.heros.map((h) => h.id)).toEqual(['b1']);
   });
 
-  it('une ouverture menée par le pilote IA tire le stock en ligne sous un siège MJ ; hors pilote, elle ouvre la cascade', () => {
+  it('une ouverture menée par le pilote IA tire le stock en ligne sous un siège MJ ; hors pilote, elle montre le lot de dés au MJ', () => {
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
     jouerPourLIA(g, 'b1', (a) => a.ouvrirLaBoutique(ECHOPPE, B));
     expect([g().merchant?.entityId, g().pendingCascade], 'pilote IA').toEqual([ETAL, null]);
     B = ouvrir();
     banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
     g().ouvrirLaBoutique(ECHOPPE, B);
-    const p = g().pendingCascade;
-    expect([g().merchant, p?.participants[p.cursor]?.kind], 'hors pilote').toEqual([null, 'stockDuMarchand']);
+    expect([g().merchant, g().pendingEtalLot?.lot.cible], 'hors pilote').toEqual([null, 'reassort']);
   });
 
   it('l’accès réservé du service se juge sur la compagnie qui visite', () => {

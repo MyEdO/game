@@ -6,13 +6,14 @@ import { candidatsDuGroupe } from './testDeGroupe';
 import { incantationArcane, knowsCastingSkill } from './magic';
 import { crewRoleValue } from './crewMorale';
 import { findCrewRoleById } from '../data';
-import { propulsionDuNavire } from './shipBuild';
+import { propulsionsDuNavire } from './shipBuild';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { humanizeRefus } from '../noyau/codex/refus';
 
-/** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
-const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 /** Qui peut TENTER un Test actif (LDB 09 l.30, LDB 16 l.113) : la porte du Test de groupe `candidatsDuGroupe` et le
  *  Soutien `soutienDetail` la lisent, ainsi que les consommateurs qui passent un groupe d'UN seul acteur. */

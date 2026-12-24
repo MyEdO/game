@@ -49,7 +49,7 @@ const entrer = (scene = sceneDesPnj()): void => {
   banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
   s().lancerLaScene(scene);
 };
-const fiche = (id: string): Combatant => ficheDuPnjDeScene(s(), id)!;
+const fiche = (id: string): Combatant => ficheDuPnjDeScene(s(), id, null)!;
 const ficheDeLaGraine = (id: string): Combatant => sceneNpc(sceneDesPnj(), id, () => undefined, sourceDeLaGraine, undefined, s().catalogue)!;
 const naissances = (): CascadeStep[] => (s().pendingCascade?.participants ?? []).filter((x) => x.kind === 'naissance');
 const enAttente = (): CascadeStep | undefined => s().pendingCascade?.participants[s().pendingCascade!.cursor];

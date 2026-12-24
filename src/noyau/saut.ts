@@ -17,8 +17,8 @@ import { footprintN, footprintTiles } from './monde/footprint';
 import { planJump, type JumpPlan } from './monde/jumpMove';
 import { atterrissagesDeSaut, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
-import { casesParcourues, fuitSonAdversaire, mountOf, movementRemaining, refusDuMouvement } from './mount';
-import { coutDeLAction, refusActionIndisponible, refusCoque, refusDeLaMontureEmportee, refusEngage, refusPriereImposee, refusRampe } from './refusDuTour';
+import { casesParcourues, fuitSonAdversaire, mountOf, movementRemaining } from './mount';
+import { coutDeLAction, refusActionIndisponible, refusCoque, refusDeMarcher, refusEngage, refusPriereImposee, refusRampe } from './refusDuTour';
 
 /** Un saut de l'actif : sa case d'arrivée, les cases qu'il dépense, son plan (`planJump`), ce que son Test prend au Tour,
  *  et ce qui le refuse. */
@@ -74,8 +74,7 @@ function refusDuTestDeSaut(battle: BattleState, c: Combatant, cat: Catalogue): R
 /** Verdict du saut, lu par le gate `saut-possible` et `sautsOuverts` : ce qui retient le corps sur sa case, puis le refus
  *  du plus court de ses sauts quand tous sont refusés. LDB 15 l.45, l.76 ; LDB 16 l.35 */
 export function refusDeSaut(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
-  const mouvement = refusDuMouvement(battle, c, echelleDe(scene), cat);
-  const retenu = refusCoque(c) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusDeLaMontureEmportee(battle, c, cat) ?? (mouvement && { motif: mouvement, qui: nomDe(c) });
+  const retenu = refusCoque(c) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusDeMarcher(scene, battle, c, cat);
   if (retenu) return retenu;
   const sauts = sautsDuTour(scene, battle, c, cat);
   if (!sauts.length) return { motif: 'aucunGouffre' };

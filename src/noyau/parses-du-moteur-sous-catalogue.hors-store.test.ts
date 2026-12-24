@@ -16,12 +16,12 @@ const OBJET = 'objet-du-temoin-des-parses-du-moteur';
 const ROLE = 'role-du-temoin-des-parses-du-moteur';
 const ETAT = 'etat-du-temoin-des-parses-du-moteur';
 
-const ETAT_DU_TEMOIN = { id: ETAT, type: 'etats' as const, label: 'État du témoin', desc: 'État du témoin.', source: { book: 'livre-de-base' as const, page: 1 }, marqueCouleur: '#123456' };
-const CAT = catalogueAvec({
+const composer = () => catalogueAvec({
   'trappings.json': [{ id: OBJET, type: 'trappings', label: 'Objet du témoin', accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, availability: 'commune', price: { gold: 0, silver: 0, brass: 1 }, source: { book: 'livre-de-base', page: 1 }, qualities: [] }],
   'crew-roles.json': [{ id: ROLE, type: 'crew-roles', label: 'Rôle du témoin', skills: [], profil: { id: 'officier-mer-des-griffes' }, desc: 'Rôle du témoin.' }],
-  'etats.json': [ETAT_DU_TEMOIN],
+  'etats.json': [{ id: ETAT, type: 'etats', label: 'État du témoin', desc: 'État du témoin.', source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#123456' }],
 });
+const CAT = composer();
 
 const IMPARFAITES_LIVREES = [...datasetArray('imparfaites')];
 afterEach(() => { setDataset('imparfaites', IMPARFAITES_LIVREES); });
@@ -45,7 +45,7 @@ describe('parses du moteur — chaque id jugé sous le catalogue passé', () => 
     if (de === null) throw new Error('miscast-mineure : la première rangée a une borne basse ouverte');
     const entries = [{ ...premiere, ops: [{ op: 'condition' as const, id: { id: ETAT }, value: 1 }] }, ...suite];
     setDataset('imparfaites', IMPARFAITES_LIVREES.map((t) => (t.id === 'miscast-mineure' ? { ...t, entries } : t)));
-    expect(tirerAuDe('mineure', de, catalogueAvec({ 'etats.json': [ETAT_DU_TEMOIN] })).ops).toEqual([{ op: 'condition', id: { id: ETAT }, value: 1 }]);
+    expect(tirerAuDe('mineure', de, composer()).ops).toEqual([{ op: 'condition', id: { id: ETAT }, value: 1 }]);
     expect(() => tirerAuDe('mineure', de)).toThrow(ETAT);
   });
 });

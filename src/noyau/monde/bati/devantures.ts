@@ -421,10 +421,11 @@ export function devantures(atelier: AtelierDeBati): Devantures {
       };
       if (militaire || type === 'villas' || type === 'dawi') {
         const villa = type === 'villas', dwarf = type === 'dawi', tint = villa ? 0xebd4b0 : dwarf ? 0x888684 : 0x9d958c;
-        box(0, 0.27, 0, longueur(0) + 0.13, 0.53, 0.42, 'stone', tint);
-        box(0, h - 0.19, 0.0225, longueur(floors - 1) + 0.32, 0.37, 0.525, 'brick', tint);
-        montants((l, y, hauteur) => box(l / 2, y, 0.016, 0.41, hauteur, 0.47, 'stone', tint));
-        for (let f = 1; f < floors; f++) box(0, story * f, 0.087, longueur(f) + 0.21, 0.184, 0.31, 'brick', tint);
+        const [appareil, moulure] = villa ? ['ashlar', 'ashlar'] : ['stone', 'brick'];
+        box(0, 0.27, 0, longueur(0) + 0.13, 0.53, 0.42, appareil, tint);
+        box(0, h - 0.19, 0.0225, longueur(floors - 1) + 0.32, 0.37, 0.525, moulure, tint);
+        montants((l, y, hauteur) => box(l / 2, y, 0.016, 0.41, hauteur, 0.47, appareil, tint));
+        for (let f = 1; f < floors; f++) box(0, story * f, 0.087, longueur(f) + 0.21, 0.184, 0.31, moulure, tint);
         const travees = (l: number) => {
           const count = Math.max(1, Math.round(l / 8.6)), span = l / count, bays = Math.max(1, Math.round(span / (villa || dwarf ? 2.87 : 3.67)));
           return { count, span, bays };
@@ -435,8 +436,8 @@ export function devantures(atelier: AtelierDeBati): Devantures {
           const doorX = pied / 2 - (span * (Math.floor(bays / 2) + 0.5)) / bays;
           const debut = atelier.pieces.length;
           const largeur = dwarf ? 2.08 : 1.68, hauteur = dwarf ? 2.285 : 2.795;
-          for (const s of [-1, 1]) box(doorX + s * (largeur / 2 + 0.09), hauteur / 2, 0.107, 0.18, hauteur, 0.29, 'brick', tint);
-          box(doorX, hauteur + 0.115, 0.132, dwarf ? 2.63 : 2.31, 0.23, 0.46, 'stone', tint);
+          for (const s of [-1, 1]) box(doorX + s * (largeur / 2 + 0.09), hauteur / 2, 0.107, 0.18, hauteur, 0.29, moulure, tint);
+          box(doorX, hauteur + 0.115, 0.132, dwarf ? 2.63 : 2.31, 0.23, 0.46, appareil, tint);
           if (dwarf) {
             box(doorX, 2.905, 0.315, 0.82, 0.83, 0.31, 'stone', 0x726150);
             panel('docks', 0xf3c278, doorX, 2.53, 0.49, 0.73, 0.75, 0.49, 0.49, 0.505, 0.505);
@@ -449,8 +450,8 @@ export function devantures(atelier: AtelierDeBati): Devantures {
             const { count, span, bays } = travees(l);
             for (let k = 0; k < count * bays; k++) {
               const mid = l / 2 - (span * (k + 0.5)) / bays;
-              box(mid, story * f + 0.94, 0.11, villa ? 1.73 : 1.26, 0.15, 0.41, 'brick', tint);
-              if (villa) box(mid, story * (f + 1) - 0.29, 0.11, 1.59, 0.195, 0.43, 'brick', tint);
+              box(mid, story * f + 0.94, 0.11, villa ? 1.73 : 1.26, 0.15, 0.41, moulure, tint);
+              if (villa) box(mid, story * (f + 1) - 0.29, 0.11, 1.59, 0.195, 0.43, moulure, tint);
             }
           }
         }

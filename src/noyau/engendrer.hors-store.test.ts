@@ -117,7 +117,7 @@ describe('la sortie « PNJ »', () => {
 
   it('la fiche gardée du personnage s’oublie, celle d’un autre reste', () => {
     partie(TIRER_LE_PNJ);
-    const fiches = ['voyageur', 'brigand'].map((id) => structuredClone(ficheDuPnjDeScene(s(), id)!));
+    const fiches = ['voyageur', 'brigand'].map((id) => structuredClone(ficheDuPnjDeScene(s(), id, null)!));
     garderLesFichesDesPnj(banc.getState, banc.setState, fiches);
     expect(s().fichesDesPnj.map((g) => g.fiche.id)).toEqual(['voyageur', 'brigand']);
     demander();
@@ -143,7 +143,7 @@ describe('le personnage qui ne se réécrit pas', () => {
       s().lancerLeCombat('embuscade', undefined, { noSurprise: true });
       resumeSuspendedCascade(banc.getState, banc.setState);
     }],
-    ['hébergé', { motif: 'jetFerme', fermeture: 'etapesDues' }, () => void hebergerLePnjGarde(banc.getState, banc.setState, 'relais', ficheDuPnjDeScene(s(), 'voyageur')!)],
+    ['hébergé', { motif: 'jetFerme', fermeture: 'etapesDues' }, () => void hebergerLePnjGarde(banc.getState, banc.setState, 'relais', ficheDuPnjDeScene(s(), 'voyageur', null)!)],
     ['absent', { motif: 'entiteAbsente', id: 'voyageur' }, () => applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'voyageur' }, remove: true }])],
   ] as const;
 
@@ -363,7 +363,7 @@ it('le scénario de test réécrit son voyageur, que la scène quittée et la sa
   draineEtapes(banc.getState);
   const tire = voyageur()!;
   expect(tire.tirage?.generateur.id).toBe('pnj-de-l-empire');
-  expect(ficheDuPnjDeScene(s(), 'voyageur')!.creatureId, 'sa fiche se relit du profil tiré').toBe(tire.creature!.id);
+  expect(ficheDuPnjDeScene(s(), 'voyageur', null)!.creatureId, 'sa fiche se relit du profil tiré').toBe(tire.creature!.id);
   expect(narrations('Le voyageur ôte sa capuche.')).toBe(1);
   s().quitterLaScene('ailleurs');
   chargerSurLeBanc(banc, sauverLeBanc(banc));

@@ -51,8 +51,7 @@ import { pushStep, type CascadeApplier } from './cascade';
 import type { CascadeStep } from './pendings';
 import { choiceStep } from './rollSeam';
 import { ouvrirLesNaissancesPuis } from './naissances';
-import type { ConfierUneActivite } from '../data/schemas/defs-scenes/effets';
-import type { PorteurDeFiche } from '../engine/statblock';
+import { porteurDeLExecutant } from './creation/engagement';
 import { dansLaRegion, lieuDuGroupe, ouSeTient, regionDe, type Region } from './worldMap';
 import {
   avecLEntreprise, ecrireLesEntreprises, entrepriseAvecEffet, entrepriseDe, entrepriseDuHeros, entrepriseRemboursee, sorteDeLEntreprise, sourceLaPlusPrise,
@@ -218,10 +217,6 @@ function financerUneExpedition(get: Get, set: Set, o: Extract<OpDIntermede, { op
   set({ pendingOrders: [...get().pendingOrders, ...heroIds.map((heroId) => ({ genre: 'expedition' as const, heroId, table: o.table.id, mise }))] });
 }
 
-/** Le porteur de la fiche d'un exécutant payé, un PNJ de carrière. ADE II 04 l.58, l.83 ; MyEdO/game#7489 */
-export const porteurDeLExecutant = ({ profil, carriere, niveau }: ConfierUneActivite['executant']): PorteurDeFiche =>
-  ({ ref: profil.id, parcours: { carrieres: { [carriere.id]: niveau } } });
-
 /** L'id de l'artisan au rôle `role` de la commande de l'ouvrage `objet`. */
 export const idDeLArtisan = (objet: ItemInstance, role: keyof CommandeDOuvrage['artisans']): string => `${objet.uid}-${role}`;
 
@@ -237,7 +232,7 @@ function commanderUnOuvrage(get: Get, set: Set, o: Extract<OpDIntermede, { op: '
     const h = garanti(membreParId(get(), heroId), heroId, 'héros qui commande');
     const objet = garanti(objetDeLOuvrage({ id, ...(spec === undefined ? {} : { spec }), qualities: qualites }, h, forgerUnId, catalogue), id, 'ouvrage commandé');
     mettreAuTravail(get, set, heroId, objet, semaines, { semaines, artisans: o.artisans, faces: {} });
-    const individus = (['savant', 'artisan'] as const).map((role) => ({ id: idDeLArtisan(objet, role), porteur: porteurDeLExecutant(o.artisans[role]), sansBourse: true as const }));
+    const individus = (['savant', 'artisan'] as const).map((role) => ({ id: idDeLArtisan(objet, role), porteur: porteurDeLExecutant(o.artisans[role], catalogue), sansBourse: true as const }));
     ouvrirLesNaissancesPuis(get, set, { individus }, { verbe: 'garderLesArtisans', objet: objet.uid });
     return entreeDeDonnee({ category: 'trappings', id }, { nature: 'ouvrageAuTravail', etat: 'commande', nom: nomDe(h), semaines });
   });
@@ -457,9 +452,9 @@ function varierLesActivites(get: Get, set: Set, o: Extract<OpDIntermede, { op: '
   const lignes = (o.groupe ? Object.keys(perHero) : heroIds).flatMap((id): EntreeDuJournal[] => {
     const st = perHero[id];
     const heros = membreParId(get(), id);
-    const valeur = st && Math.max(-st.left, o.delta);
+    const valeur = st && Math.max(-st.left, Math.min(o.delta, Math.max(0, (st.plafond ?? Infinity) - st.granted)));
     if (!heros || !valeur) return [];
-    perHero[id] = { ...st, left: st.left + valeur };
+    perHero[id] = { ...st, left: st.left + valeur, ...(st.plafond !== undefined && valeur > 0 && { granted: st.granted + valeur }) };
     return [entreeDeFait(heros, { genre: 'activites', cible: id, camp: campOf(heros), valeur }, sourceDuLot({ label }))];
   });
   set((s) => (s.interlude ? { interlude: { ...s.interlude, perHero } } : {}));
