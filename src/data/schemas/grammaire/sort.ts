@@ -30,7 +30,7 @@ import {
   type Flow,
 } from '../../../engine/flowCore';
 
-/** Les objets d'une cible qu'un sort peut viser. LDB 48 l.423 ; VDM 05 l.314, l.408 ; VDM 08 l.482 ; CRB 071 l.444 */
+/** Les objets d'une cible qu'un sort peut viser. LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 */
 export const cibleObjetSchema = structureDuDomaine(nommerChamps(z.strictObject({
   dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
   matiere: matiereViseeSchema.optional(),

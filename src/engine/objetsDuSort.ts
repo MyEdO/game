@@ -18,7 +18,7 @@ export const detruitSonObjet = (spell: SortAObjet): boolean => porteLOp(spell, (
 
 /** Les objets de `cible` que vise `spell` de `lanceur`, le choix d'office en tête : pour un sort qui répare, les objets
  *  brisés aussi, le détruit puis le plus endommagé d'abord. `drs` : ceux du lancer, absents avant lui, où rien ne borne encore
- *  l'Encombrement. VDM 05 l.408, l.488 ; ISS 09 l.47 */
+ *  l'Encombrement. VDM 05 l.411, l.488 ; ISS 09 l.47 */
 export function objetsDuSort(lanceur: Combatant, cible: Combatant, spell: SortAObjet, drs: DrsDuCtx | undefined, cat: Catalogue): ObjetVise[] {
   const { cibleObjet } = spell;
   if (!cibleObjet) return [];

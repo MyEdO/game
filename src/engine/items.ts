@@ -2460,7 +2460,7 @@ type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
 /** Les objets de `c` qu'admet le filtre `vise` d'un sort : tenus, puis portés, puis ses autres possessions, les plus
  *  précieuses d'abord ; les deux bras, ou les deux jambes, sont une seule partie du corps. `encMax` : l'Encombrement que le
  *  lanceur atteint, sans limite avant son jet ; `brises` : les objets détruits aussi. Un contenant pèse ce qu'il pèse vide,
- *  comme un seul objet. LDB 48 l.423 ; VDM 05 l.314, l.408 ; VDM 08 l.482 ; CRB 071 l.444 */
+ *  comme un seul objet. LDB 48 l.423 ; VDM 05 l.314, l.409 ; VDM 08 l.482 ; CRB 071 l.444 */
 export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue, { encMax = Infinity, brises = false }: { encMax?: number; brises?: boolean } = {}): ObjetVise[] {
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
   const deLaMatiere = (m: MatiereDArmure | undefined): boolean => vise.matiere === undefined || (vise.matiere === 'nonMetal' ? m !== 'metal' : m === vise.matiere);

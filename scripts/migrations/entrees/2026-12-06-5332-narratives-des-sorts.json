@@ -2735,6 +2735,10 @@
               "on": "target",
               "ops": [
                 {
+                  "op": "objetPerdu",
+                  "tirage": "vise"
+                },
+                {
                   "op": "narrative",
                   "text": "Creuset de Chamon : Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
                 }

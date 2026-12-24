@@ -1,6 +1,6 @@
 /**
  * L'objet que vise un Sort, choisi par le filtre de sa donnée, détruit ou remis en état ; l'objet au prix feint et l'objet
- * rangé hors du monde. VDM 05 l.408, l.488 ; VDM 08 l.476-484 ; ISS 09 l.37-47 ; ISS 13 l.27-45 ; CRB 071 l.444
+ * rangé hors du monde. VDM 05 l.411, l.488 ; VDM 08 l.476-484 ; ISS 09 l.37-47 ; ISS 13 l.27-45 ; CRB 071 l.444
  */
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -76,7 +76,7 @@ function optionsDeLObjet(banc: Banc, cible: string, s: { id: string }, dr = 0): 
 
 describe('`cibleObjet` : le filtre des objets visés', () => {
   const garni = () => [objet('epee'), objet('hallebarde'), objet('dague'), objet('sac-a-dos')];
-  it('les possessions, l’Encombrement selon le DR : VDM 05 l.408', () => {
+  it('les possessions, l’Encombrement selon le DR : VDM 05 l.411', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, garni())]);
     const uids = (dr: number) => objetsDuSort(lu(banc, 'mage'), lu(banc, 'a'), sort(banc, ROUILLE), { drDIncantation: dr }, banc.getState().catalogue).map((o) => o.uid);
     const enc = (id: string) => item(banc, 'a', id)!.enc;
