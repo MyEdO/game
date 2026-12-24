@@ -85,7 +85,7 @@ import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { hasCondition, canTakeAction, pionsQuiBlessent, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
-import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
+import { cibleDeMeleeOuverte, detourneDe, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
 import type { SautDeLaScene } from './jumpMove';
 import { directionVers, type Dir8 } from '../../geometry/dir8';
@@ -105,7 +105,6 @@ import { auDepartDeLaLigne, casesCouvrent, casesDeLaZdE } from './zones';
 import { meilleurePose } from './vortex';
 import { ancreDeLaZdE, toucheApresSaPose } from '../../engine/spellRange';
 import { determinationDe } from '../../engine/talentEffects';
-import { effetsAgissants } from '../../engine/suspension';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
 // Diagnostic dev : capture le CLASSEMENT des candidats (l'« intention ») du DERNIER appel à
@@ -587,11 +586,10 @@ function argmax(cands: Candidate[]): Candidate | null {
 }
 
 /** Le vivier de cibles de l'ennemi : les héros, puis les combattants que vise sa pulsion (`ciblesDePulsion`), sans
- *  doublon ni lanceur dont un Sort le détourne (`detourneDuLanceur`), tant que tient la cible sur qui il s'est reporté. SEULE lecture du vivier : tout choix ou jugement
- *  d'une cible de l'IA part de là. #3045 ; RM 48 l.257-259 */
-export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion'>): Combatant[] {
-  const ignores = effetsAgissants(input.enemy).flatMap((e) => (e.spell && e.passive?.some((o) => o.op === 'detourneDuLanceur') && (!e.detourneVers || input.heroes.some((h) => h.id === e.detourneVers)) ? [e.spell.casterId] : []));
-  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))].filter((c) => !ignores.includes(c.id));
+ *  doublon ni combattant dont il est détourné (`detourneDe`). SEULE lecture du vivier : tout choix ou jugement
+ *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 */
+export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'combatants' | 'catalogue'>): Combatant[] {
+  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))].filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, input.catalogue));
 }
 
 /** Les combattants que lit le Surnombre d'une décision (LDB 14 l.110) : ceux de la bataille, à défaut l'escouade et

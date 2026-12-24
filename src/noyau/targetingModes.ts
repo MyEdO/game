@@ -85,6 +85,7 @@ import {
   previewAttack,
   previewCast,
   firedAttackBlock,
+  refusDuDetourne,
   outOfSightTargetIds,
   castOutOfSightTargetIds,
   retenuParLaPeur,
@@ -143,10 +144,9 @@ export type HoverTargeting =
    *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible
    *  (LDB 21 l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
    *  d'une attaque qui coûte l'Action, l'Action dépensée ; `tirEmpecheParLeTemps` = le temps rend l'arme inutilisable
-   *  (`AttackPreview.blocked` à `'temps'`). */
-  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
-  /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`ouvertureDuSoin`). */
-  | { kind: 'invalid'; reason: 'sans-soin-de-combat' }
+   *  (`AttackPreview.blocked` à `'temps'`) ; `sans-soin-de-combat` = mode Soin armé, allié soignable à portée, mais aucun
+   *  soin de combat ne s'offre (`ouvertureDuSoin`). */
+  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' | 'sans-soin-de-combat' }
   | {
       kind: 'ok';
       /** Style de la ligne de visée : pointillée (tir/sort) ou pleine (mêlée, déplacement compris). */
@@ -423,7 +423,7 @@ export type RefusDAttaque = { reason: Extract<HoverTargeting, { kind: 'invalid' 
  * Verdict UNIQUE de l'attaque du mode ATTAQUE : `attackAffordance` le rend en `invalid`, `attackClickCommit`
  * le lit en tête. `plan` = celui de l'approche-puis-frappe (`attackPlan`), `null` pour une option qui ne
  * frappe pas (zone, Au contact, Empoignade). `approche` = la Charge armée par l'intention du clic (`chargeArmee`).
- * LDB 13 l.114 ; LDB 16 l.52 ; LDB 16 l.125 ; LDB 21 l.33 ; LDB 40 l.74 ; LDB 85 l.237 ; spec HUD § 2026-08-19.
+ * LDB 09 l.219 ; LDB 13 l.114 ; LDB 16 l.52 ; LDB 16 l.125 ; LDB 21 l.33 ; LDB 40 l.74 ; LDB 85 l.237 ; spec HUD § 2026-08-19.
  */
 export function refusDAttaque(get: Get, active: Combatant, target: Combatant, option: AttackOption, plan: AttackPlan | null, { approche }: { approche: boolean }): RefusDAttaque | null {
   const s = get();
@@ -437,6 +437,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   // Action. LDB 14 l.161
   const horsDAgir = option.targeting === 'grapple' ? refusVerrouDAction(active, cat) : refusHorsDEtatDAgir(active, cat) ?? refusVerrouDAction(active, cat) ?? (option.cost.action ? refusPriereImposee(active) : null);
   if (horsDAgir) return { reason: 'hors-d-etat', raison: horsDAgir };
+  const detourne = option.targeting === 'grapple' ? null : refusDuDetourne(get, active, target);
+  if (detourne) return { reason: detourne.motif, raison: detourne };
   const ft = isFrenzied(active) ? frenzyTarget(get, active) : null;
   if (ft && ft.id !== target.id) return { reason: 'frenesie-cible', raison: { motif: 'frenzyMustAttack', qui: nomDe(active), cible: nomDe(ft) } };
   if (option.freeManeuverId && !freeAttackTargetOk(s.scene, battle, active, option.freeManeuverId, target, cat)) {

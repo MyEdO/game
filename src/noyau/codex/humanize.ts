@@ -1315,7 +1315,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'psychDevient': return t('codex.op.psyDevient', { de: refLabel('psychologies', o.de, undefined, cat), vers: refLabel('psychologies', o.vers, undefined, cat) });
     case 'gainMultiplie': return t('codex.op.gainMultiplie', { etat: refLabel('etats', o.etat, undefined, cat), facteur: o.facteur });
     case 'reserveFermee': return t('codex.op.reserveFermee', { reserve: libelleDeValeur(reserveVarieeSchema, o.reserve) });
-    case 'detourneDuLanceur': return t('codex.op.detourneDuLanceur');
+    case 'detourneDeLAuteur': return t(o.jusquALaChute ? 'codex.op.detourneDeLAuteur.jusquALaChute' : 'codex.op.detourneDeLAuteur');
     case 'jetDeTraitDivise': return t('codex.op.jetDeTraitReduit', { trait: refLabel('traits', o.trait, undefined, cat), n: o.parTranche });
     case 'desertionALaRelache': return t('codex.op.desertionALaRelache', { seuil: o.seuil });
     case 'refusDeServir': return t('codex.op.refusDeServir', { postes: listeEt(o.postes.map((p) => t(`tour.poste.${p}`))) });

@@ -2390,8 +2390,12 @@ const DECLARATIONS_D_OPS = {
   /** `reserveFermee` — passif : le porteur ne gagne aucun point de cette réserve (`varierLaReserve`). RM 48 l.313 */
   reserveFermee: nommerChamps(z.strictObject({ op: z.literal('reserveFermee'), reserve: reserveVarieeSchema }),
     { op: { label: 'opération' }, reserve: { label: 'réserve fermée' } }),
-  /** `detourneDuLanceur` — passif : le porteur n'a plus le lanceur du Sort pour cible (`adversairesDe`, `noyau/monde/ai.ts`). RM 48 l.257 */
-  detourneDuLanceur: nommerChamps(z.strictObject({ op: z.literal('detourneDuLanceur') }), { op: { label: 'opération' } }),
+  /** `detourneDeLAuteur` — passif : le porteur n'attaque plus l'auteur de l'op (`detourneDe`, `engine/engagement.ts`) ;
+   *  `jusquALaChute` : l'auteur redevient sa cible quand tombe l'adversaire sur qui il s'est reporté. LDB 09 l.219 ;
+   *  RM 48 l.257-259 */
+  detourneDeLAuteur: nommerChamps(z.strictObject({ op: z.literal('detourneDeLAuteur'), jusquALaChute: z.literal(true).optional() }), {
+    op: { label: 'opération' }, jusquALaChute: { label: 'prend fin quand tombe sa nouvelle cible' },
+  }),
   /** `statutAuxTests` — passif : le Statut du porteur compte `echelons` Échelons de plus, au plus haut, aux Tests sociaux des
    *  `competences` (`statutAuTest`, `engine/social.ts`). Salzenmund 65 l.90 */
   statutAuxTests: nommerChamps(z.strictObject({
@@ -4811,7 +4815,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   psychDevient: 'Un Trait psychologique en devient un autre',
   gainMultiplie: 'Pions d’un État multipliés à chaque gain',
   reserveFermee: 'Réserve qui ne se regagne pas',
-  detourneDuLanceur: 'Détourné du lanceur',
+  detourneDeLAuteur: 'Détourné de l’auteur',
   desertionALaRelache: 'Désertion de l’équipage à la relâche',
   refusDeServir: 'Des hommes d’un lieu refusent de servir',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
