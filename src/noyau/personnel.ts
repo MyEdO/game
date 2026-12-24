@@ -9,13 +9,15 @@ import { effectTableDie } from '../data/schemas/catalogue/effectTables';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
-import { compteDeLaMarque, gensDuNiveau, marqueDeLaSorte, type MarquePosee } from '../engine/croissances';
+import { compteDeLaMarque, gensDuNiveau, marqueDeLaSorte, marquesActives, type MarquePosee } from '../engine/croissances';
 import { etablissementDe, tenantDe } from '../engine/factions';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { CascadeStep } from './pendings';
+import type { Jeu } from './etat';
+import { enEquipe, enGeole } from './compagnies';
 import { conscienceEnSilence, conscienceTiree } from './conscience';
 import { entrepriseDe, etablissementsDEntreprise, nombreDInvestisseurs } from './entreprises';
 import type { Get, Set } from './flowTypes';
@@ -91,7 +93,7 @@ function employeursDe(s: Parameters<typeof tenantDe>[0] & Parameters<typeof entr
 }
 
 /** L'établissement `ref`, qui devait les gens `avant` à son niveau précédent, change de poste (`promu`) de quoi devoir ceux du
- *  sien (`gensDus`), puis engage ceux qu'il gagne à monter, ou congédie ceux de trop ; sans niveau, tout le monde. Rend les entrées du journal qui le disent.
+ *  sien (`gensDus`), puis engage ceux qu'il gagne à monter, ou congédie ceux de trop, ses équipes et ses détenus comptés (`enEquipe`, `enGeole`) ; sans niveau, tout le monde. Rend les entrées du journal qui le disent.
  *  ADE3 09 l.11 ; ADE3 11 l.21-23 */
 export function changerDEffectif(get: Get, set: Set, ref: RefDeLieu, avant: ReturnType<typeof gensDus>): EntreeDuJournal[] {
   const service = etablissementDe(get().worldMap, ref);
@@ -118,22 +120,41 @@ export function changerDEffectif(get: Get, set: Set, ref: RefDeLieu, avant: Retu
     lignes.push(entreeDeDonnee({ category: 'lieuxServices', id: service.kind.id }, { nature: 'gensPromus', marque: dataLabel(garanti(postes.find((p) => p.id === vers), vers, 'poste de l’établissement').label), n }));
   }
   for (const { id } of postes) {
-    const deTrop = Math.min(-ecart(id), compte(id) - (apres.get(id) ?? 0));
+    const deTrop = Math.min(-ecart(id), compte(id), compte(id) + enEquipe(get(), ref, id) + enGeole(get(), ref, id) - (apres.get(id) ?? 0));
     if (ecart(id) > 0 && niveau > avant.niveau) lignes.push(...marquer(get, set, ref, { marque: id, compte: ecart(id) }, Number, undefined));
     if (deTrop > 0) lignes.push(...congedier(get, set, ref, id, deTrop, employeursDe(get(), ref)));
   }
   return [...lignes, ...tirerLesConsciences(get, set, ref)];
 }
 
-/** Chaque Entreprise remplace ceux de ses gens qui manquent à son niveau (`gensDus`), les absents exceptés. ADE3 09 l.59 */
+/** Le nombre de gens du poste `poste` qui manquent à l'établissement `ref` pour en avoir autant qu'il en doit à son niveau
+ *  (`gensDus`), ceux de ses équipes comptés (`enEquipe`), et sous `attendus` ceux qu'il attend et ceux qu'une geôle rendra
+ *  (`enGeole`). PUR. DSLF 060 l.49 */
+export function manquants(s: Parameters<typeof gensDus>[0] & Pick<Jeu, 'compagnies' | 'detenus'>, ref: RefDeLieu, poste: string, attendus = false): number {
+  const service = etablissementDe(s.worldMap, ref);
+  if (!service) return 0;
+  const presents = compteDeLaMarque(attendus ? service.marques ?? [] : marquesActives(service), poste);
+  return Math.max(0, (gensDus(s, ref).gens.get(poste) ?? 0) - presents - enEquipe(s, ref, poste) - (attendus ? enGeole(s, ref, poste) : 0));
+}
+
+/** Le nombre de gens du poste `poste` de l'établissement `ref` qui ne répondront pas au prochain appel : ceux qui manquent
+ *  (`manquants`), et ses recrues présentes (`MarquePosee.recrue`). PUR. DSLF 060 l.49 */
+export const sourdsALAppel = (s: Parameters<typeof manquants>[0], ref: RefDeLieu, poste: string): number =>
+  manquants(s, ref, poste) + compteDeLaMarque(marquesActives(etablissementDe(s.worldMap, ref) ?? {}).filter((m) => m.recrue), poste);
+
+/** L'établissement `ref` engage ceux de ses gens qui lui manquent (`manquants`), les absents exceptés, recrues attendues à l'interlude
+ *  suivant sous `attente` ; rend les entrées du journal qui le disent. ADE3 09 l.59 ; DSLF 060 l.49 */
+export function remplacer(get: Get, set: Set, ref: RefDeLieu, attente?: true): EntreeDuJournal[] {
+  const lignes = [...gensDus(get(), ref).gens.keys()].flatMap((marque) => {
+    const manque = manquants(get(), ref, marque, true);
+    return manque > 0 ? marquer(get, set, ref, { marque, compte: manque, ...(attente ? { attente, recrue: true } : {}) }, Number, undefined) : [];
+  });
+  return [...lignes, ...tirerLesConsciences(get, set, ref)];
+}
+
+/** Chaque Entreprise remplace ceux de ses gens qui lui manquent (`remplacer`). ADE3 09 l.59 */
 export function remplacerLePersonnel(get: Get, set: Set): void {
-  for (const ref of etablissementsDEntreprise(get())) {
-    const lignes = [...gensDus(get(), ref).gens].flatMap(([marque, dus]) => {
-      const manque = dus - compteDeLaMarque(etablissementDe(get().worldMap, ref)?.marques ?? [], marque);
-      return manque > 0 ? marquer(get, set, ref, { marque, compte: manque }, Number, undefined) : [];
-    });
-    for (const l of [...lignes, ...tirerLesConsciences(get, set, ref)]) get().ecrireAuJournal(l);
-  }
+  for (const ref of etablissementsDEntreprise(get())) for (const l of remplacer(get, set, ref)) get().ecrireAuJournal(l);
 }
 
 const CONSCIENCE_D_UN_EMPLOYE = 'conscienceDUnEmploye';
