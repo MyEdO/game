@@ -1662,6 +1662,9 @@ export interface Combatant {
   /** La rangée de la Conscience professionnelle d'un employé (`conscienceDe`), tirée une fois à son premier emploi, qu'il garde
    *  chez tout employeur. AA 09 l.450-471 */
   conscience?: string;
+  /** Ses tirages de personnage, chacun avec le compagnon qu'il lie ; d'un PNJ tiré, celui dont il est né. GMB 36 l.154-209 ;
+   *  GMI 01 l.38-64 */
+  tirages?: import('../data/schemas/grammaire/generateur').TirageDePersonnage[];
   species?: string;
   career?: string;
   /** La faction dont un PNJ est membre (`factions.json`), posée au spawn depuis son entité de scène

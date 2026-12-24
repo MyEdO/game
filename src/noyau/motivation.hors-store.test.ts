@@ -1,5 +1,5 @@
 /** La Motivation reconnue en jeu : l'acte de sa donnée rend la Détermination de la règle `motivation`, une fois par
- *  période et, s'il compte par lieu, dans chaque lieu. LDB 05 l.431-443 ; LDB 17 l.79-83 ; CRB 116 l.35 */
+ *  période et, s'il compte par lieu, dans chaque lieu. LDB 05 l.431-443 ; LDB 17 l.79-83 ; CRB 116 l.35 ; GMB 30 l.129-131 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -16,8 +16,9 @@ import type { Combatant } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
-import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { startCascade } from './cascade';
+import { draineEtapes, poseSansEffet } from './cascade.testkit';
 import { runFlow } from './combatEffects';
 import { commitPlacedZone } from './combatFlow';
 import { testFlow } from './monde/flow';
@@ -114,6 +115,43 @@ describe('l’acte reconnu (LDB 17 l.81-83)', () => {
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
     expect(banc.getState().battle!.combatants.find((c) => c.id === heros().id)!.resolve).toBe(1);
+  });
+});
+
+describe('la Motivation ruineuse (GMB 30 l.129-131)', () => {
+  /** Le héros à la Motivation ruineuse « Débauche », sa Détermination à `resolve`, gagne un pari. */
+  const suivre = (resolve: number, active: boolean) => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'motivations-ruineuses': active }) });
+    seul({ motivation: 'debauche', resolve, corruption: 0 });
+    test('pari');
+  };
+  const choisir = (choix: 'oui' | 'non') => draineEtapes(banc.getState, 5, poseSansEffet, () => choix);
+
+  it('l’acte offre un Point de plus contre un Point de Corruption ; le joueur accepte ou non', () => {
+    suivre(0, true);
+    expect(heros().resolve, 'le Point de l’acte ne se paie pas').toBe(1);
+    expect(choisir('oui').map((e) => e.kind)).toEqual(['choixDeclenche']);
+    expect([heros().resolve, heros().corruption]).toEqual([2, 1]);
+    suivre(0, true);
+    choisir('non');
+    expect([heros().resolve, heros().corruption]).toEqual([1, 0]);
+  });
+
+  it('règle éteinte, ou réserve que l’acte remplit : aucun échange', () => {
+    for (const [resolve, active] of [[0, false], [2, true]] as const) {
+      suivre(resolve, active);
+      expect([banc.getState().pendingCascade, heros().resolve, heros().corruption]).toEqual([null, resolve + 1, 0]);
+    }
+  });
+
+  it('« Violence » : l’échange s’offre à l’ouverture du combat, et le combat reprend', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'motivations-ruineuses': true }) });
+    seul({ motivation: 'violence', corruption: 0 });
+    banc.getState().lancerLaScene(testScene());
+    banc.getState().lancerLeCombat('enc-mutants');
+    expect(draineEtapes(banc.getState, 40, poseSansEffet, () => 'oui').some((e) => e.kind === 'choixDeclenche')).toBe(true);
+    const { resolve, corruption } = banc.getState().battle!.combatants.find((c) => c.id === heros().id)!;
+    expect([resolve, corruption, banc.getState().pendingCascade]).toEqual([2, 1, null]);
   });
 });
 

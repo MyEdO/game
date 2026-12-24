@@ -17,7 +17,7 @@ import { degatsDeChuteSchema } from '../grammaire/chute';
 import { integriteSchema } from '../grammaire/integrite';
 import { passageSchema } from '../grammaire/passage';
 import { tenebresSchema } from '../grammaire/tenebres';
-import { gainDActeReconnuSchema } from '../grammaire/motivation';
+import { echangeDActeRuineuxSchema, gainDActeReconnuSchema } from '../grammaire/motivation';
 import { courseComplexeSchema, epreuvesDePoursuiteSchema } from '../grammaire/poursuite';
 import {
   difficultySchema,
@@ -193,6 +193,7 @@ const doc = document(
     tenebres: tenebresSchema.optional(),
     /** LDB 17 l.81-83 */
     acteReconnu: gainDActeReconnuSchema.optional(),
+    acteRuineux: echangeDActeRuineuxSchema.optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
     /** AA 10 l.306-421 */
@@ -241,6 +242,7 @@ const doc = document(
     tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
     passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
+    acteRuineux: { label: 'Acte ruineux', hint: 'Ce que le joueur peut prendre de plus, et sa Corruption, quand la Motivation est ruineuse' },
     contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },
     contactPar: { label: 'Contact par', hint: 'Les autres Compétences avec lesquelles toucher la cible d’un Sort' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },

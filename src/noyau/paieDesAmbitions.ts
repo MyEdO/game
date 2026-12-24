@@ -10,7 +10,7 @@ import { evalCondition, flowFromEffects } from '../engine/flowCore';
 import { estOpDePx } from '../engine/faitsDOp';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeFait } from '../engine/faits';
-import { entreeDePiste, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 import { pxDuBareme } from '../engine/modeleDeProgression';
 import { nomDe } from '../engine/nom';
 import { estPersonnageJoueur } from '../engine/relations';
@@ -35,7 +35,7 @@ import { ambitionDuNarratif } from './monde/resolveursDuNarratif';
 import { ambitionAccomplie, ambitionsDuPorteur, duPorteur, recoitEnPropre, sorteDe, sorteOuverte, sousLeCoeurDe } from './partyFlow';
 import type { CascadeStep } from './pendings';
 import { choiceStep } from './rollSeam';
-import { joueurDe, ouvrirLeDroit } from './succession';
+import { joueurDe, ouvrirLeDroit, partDuSuccesseur, transmettre } from './succession';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Un gain d'Ambition : des PX, ou des Points de Destin. */
@@ -92,9 +92,6 @@ function recompenserLeHeros(get: Get, set: Set, ambition: Ambition, h: Combatant
 /** `h` a-t-il un joueur, qui recevra à son prochain héros ce que `h` lui laisse. */
 const peutTransmettre = (s: Jeu, h: Combatant): boolean => estPersonnageJoueur(h) && joueurDe(s.succession, h.id) !== undefined;
 
-/** La part des PX gagnés par `h` qui revient au prochain héros de son joueur. LDB 05 l.800, l.842 ; DPG 22 l.73 */
-const partDuSuccesseur = (h: Combatant): number => Math.floor((h.xpGagnes ?? 0) / 2);
-
 export const GENRES_D_ETAPE = ['choixDeRetraite'] as const;
 
 /** Ouvre au joueur de `h` le choix que valent les Ambitions `ambitions` accomplies ensemble : ce qu'elles rapportent, ou la
@@ -125,17 +122,11 @@ function trancherLaRetraite(get: Get, set: Set, step: CascadeStep): void {
   if (!h || h.dead || h.retraite) return;
   if (step.chosen === 'retraite') {
     set((etat) => ecrireActeur(etat, h.id, (x) => ({ ...x, retraite: true as const })));
-    transmettre(get, set, h, 'retraite', partDuSuccesseur(h));
+    transmettre(get, set, { id: h.id, nom: nomDe(h) }, 'retraite', partDuSuccesseur(h));
     return;
   }
   for (const id of garanti(step.meta?.ambitionIds, step.id, 'Ambitions du choix de retraite'))
     recompenserLeHeros(get, set, garanti(ambitionDuNarratif(s.campaignNarratif)(id), id, 'Ambition du narratif'), h, 'auSolde');
-}
-
-/** Ouvre au joueur de `h`, sorti par `sortie`, son droit à `px` PX pour son prochain héros, et le dit au journal. */
-function transmettre(get: Get, set: Set, h: Combatant, sortie: 'retraite' | 'mort', px: number): void {
-  set((s) => ({ succession: ouvrirLeDroit(s.succession, h.id, { don: 'px', px }) }));
-  get().ecrireAuJournal(entreeDePiste({ genre: 'succession', sortie, heros: { id: h.id, nom: nomDe(h) }, px }));
 }
 
 /** Les achats du Talent `id` par `h`, un par spécialisation. */
@@ -159,7 +150,7 @@ export function transmettreDesDefunts(get: Get, set: Set): void {
     const enCours = [{ heros: h.id }, undefined].flatMap((p) => ambitionsDuPorteur(s, p)).filter(({ enPile }) => enPile.length > 0).map(({ ambition }) => ambition);
     const desTalents = siennes.flatMap(({ coeurs }) => (coeurs[coeur]?.talents ?? []).map(({ talent }) => (coeurs[coeur]?.retenueAuDeces ?? 0) * achatsDuTalent(h, talent.id).reduce((n, x) => n + x.times, 0)));
     const retenu = [...enCours.map((a) => regles(a)?.retenueAuDeces ?? 0), ...desTalents].reduce((n, x) => n + x, 0);
-    transmettre(get, set, h, 'mort', Math.max(0, partDuSuccesseur(h) - retenu));
+    transmettre(get, set, { id: h.id, nom: nomDe(h) }, 'mort', Math.max(0, partDuSuccesseur(h) - retenu));
     const reprises = ambitionsDuPorteur(s, { heros: h.id }).filter(({ ambition, enPile }) => enPile.length > 0 && regles(ambition)?.repriseParUnParent).map(({ ambition }) => ambition.id);
     if (reprises.length) set((etat) => ({ succession: ouvrirLeDroit(etat.succession, h.id, { don: 'ambitions', nom: nomDe(h), ambitions: reprises }) }));
   }

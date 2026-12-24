@@ -98,6 +98,37 @@ describe('Destinée (CRB 021 l.203)', () => {
   });
 });
 
+describe('tirer sa prédiction (LDB 10 l.315 ; CRB 021 l.203)', () => {
+  it.each([
+    [undefined, 'destinee', 'tableau-des-destinees'],
+    ['5e', TALENT, TABLE],
+  ] as const)('un héros au cœur %s tire à la table de son Talent, la garde sur sa fiche et ne retire pas', (progression, talentId, tableId) => {
+    const h = combattantDeTest({ id: 'h', kind: 'heros', progression, talents: [{ talentId, times: 1 }] });
+    const banc = ouvrirLeBanc({ etat: { party: [h] } });
+    const tirer = () => ficheDuPorteur(banc.getState(), 'h')?.destinee?.tirer;
+    expect(tirer()).toEqual({ geste: { verbe: 'tirerLaDestinee', args: ['h'] }, refus: null });
+    banc.actions.tirerLaDestinee('h');
+    const etapes = draineEtapes(banc.getState, 5, () => 7);
+    expect(etapes.map((e) => e.table?.tableId)).toEqual([tableId]);
+    const rangee = findEffectTableById(tableId).entries.find((r) => r.min <= 7 && 7 <= r.max)!;
+    expect(banc.getState().party[0].destinee).toEqual({ nature: 'table', rangee: rangee.id });
+    expect(ficheDuPorteur(banc.getState(), 'h')?.destinee?.prediction?.texte).toBe(rangee.desc);
+    expect(tirer()).toBeNull();
+    banc.actions.tirerLaDestinee('h');
+    expect([banc.getState().refus?.raison, banc.getState().pendingCascade]).toEqual([{ motif: 'destineeFixee' }, null]);
+  });
+
+  it('la Destinée que nomme son Talent est déjà la sienne ; sans le Talent, rien ne se tire', () => {
+    const nomme = combattantDeTest({ id: 'h', kind: 'heros', talents: [{ talentId: 'destinee', times: 1, spec: PRECEDENTE.texte }] });
+    const sans = combattantDeTest({ id: 's', kind: 'heros' });
+    const banc = ouvrirLeBanc({ etat: { party: [nomme, sans] } });
+    expect(ficheDuPorteur(banc.getState(), 'h')?.destinee).toMatchObject({ prediction: PRECEDENTE, tirer: null, proposer: null });
+    expect(ficheDuPorteur(banc.getState(), 's')?.destinee).toBeUndefined();
+    banc.actions.tirerLaDestinee('s');
+    expect(banc.getState().refus?.raison).toEqual({ motif: 'inapteALaDestinee' });
+  });
+});
+
 describe('Soothsayer (CRB 047 l.53)', () => {
   it('un héros qui refuse garde sa bourse et son talent inchangés', () => {
     const { banc, courant, hero, bourse } = bancDeLaPredictrice(12);

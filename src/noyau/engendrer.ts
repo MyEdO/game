@@ -2,15 +2,16 @@
  * LE GÉNÉRATEUR JOUÉ EN PARTIE (Effet `engendrer`) : une étape de table par étape du générateur qu'il tire et que l'Effet
  * n'impose pas (`etapesSansDe`), à la porte des jets, chacune ouverte par la précédente, ses dés relus de ses sœurs
  * (`desDeLaGrappe`) ; la dernière écrit la sortie, un personnage de la scène réécrit (`avecLePnj`), une affaire posée en
- * objectif ou un établissement de la carte (`etablissementTire`), chacun gardant son tirage.
+ * objectif, un tirage gardé sur la fiche du porteur (`Combatant.tirages`) ou un établissement de la carte
+ * (`etablissementTire`), chacun gardant son tirage.
  * MyEdO/game#7489
  */
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
+import type { TirageDePersonnage, TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
 import { makeRNG } from '../engine/dice';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { entreeDeConsequencePerdue, entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -22,11 +23,11 @@ import { ancreDeLaCascade, pushStep, tableStepDef } from './cascade';
 import { desDeLaGrappe, poserLObjectif, revealPurpose } from './combatEffects';
 import { journaliser } from './combatLog';
 import { sansLesFichesGardees } from './combatPlacement';
-import { porteurDuFlow } from './compagnies';
+import { placeDuHeros, porteurDuFlow } from './compagnies';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { avecLePnj, etablissementTire, etapesSansDe, tirageDeLEtape, tirer } from './generateur';
-import { rencontreEngagee } from './monde/combatants';
+import { ecrireActeur, rencontreEngagee } from './monde/combatants';
 import type { CascadeStepMeta, PendingCascade } from './pendings';
 import { idDansLaSequence, openSequence, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -67,12 +68,14 @@ function refusDeLEtablissement(s: Jeu, effet: Engendrer, sorte: PlaceService['ki
   return refusDuNoeud(s, ref) ?? (deLAuteur && deLAuteur.kind.id !== sorte.id ? { motif: 'autreSorte', sorte: { id: sorte.id } } : null);
 }
 
-/** Le refus d'écrire la sortie de l'Effet `effet` : d'un établissement, `refusDeLEtablissement` ; d'un personnage, une
+/** Le refus d'écrire la sortie de l'Effet `effet` : d'un établissement, `refusDeLEtablissement` ; de la
+ *  fiche d'un héros, sa règle optionnelle éteinte ; d'un personnage, une
  *  rencontre engagée, un personnage absent de la scène, ou hébergé parmi les acteurs en jeu (`pnjsHeberges`), dont des
  *  étapes restent dues ; `null` : elle s'écrit. PUR. MyEdO/game#7489 */
 export function refusDEngendrer(s: Jeu & Partial<CatalogueDeLaPartie>, effet: Engendrer): RaisonDuRefus | null {
   const { sortie } = generateurDe(effet, catalogueDu(s));
   if (sortie.genre === 'etablissement') return refusDeLEtablissement(s, effet, sortie.sorte);
+  if (sortie.genre === 'heros') return regle(sortie.regle.id, catalogueDu(s)) ? null : { motif: 'regleEteinte', regle: sortie.regle };
   const { entityId } = effet;
   if (!entityId) return null;
   if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
@@ -114,6 +117,21 @@ export function rangeeDeLEtape(etape: Generateur['etapes'][number], rangees: Ran
   return { cible: { category, id }, libelle: refLabel(category, { id }, undefined, cat) };
 }
 
+/** Une rangée tirée d'un générateur : l'étape, son libellé, et la rangée, sa cible au Codex et son libellé. */
+export interface RangeeDuTirage { etape: { id: string; label: string }; cible: CodexTarget; libelle: PlayerText }
+
+/** Les rangées du tirage `tirage` de `gen`, relues de ses dés sous `cat`, des seules étapes que `montree` retient et dont il
+ *  garde le dé. PUR. */
+export function rangeesDuTirage(gen: Generateur, { des }: TirageDuGenerateur, montree: (etape: string) => boolean, cat: Catalogue): RangeeDuTirage[] {
+  const { rangees } = tirer(gen, makeRNG(0), cat, des);
+  return gen.etapes.filter((e) => montree(e.id) && des[e.id] !== undefined && rangees[e.id] !== undefined)
+    .map((e) => ({ etape: { id: e.id, label: e.label }, ...rangeeDeLEtape(e, rangees, cat) }));
+}
+
+/** Les étapes que la sortie d'un PNJ lit dans son profil ; aucune pour une autre sortie. */
+export const etapesLues = (sortie: Generateur['sortie']): ReadonlySet<string> =>
+  new Set(sortie.genre === 'pnj' ? [sortie.espece.id, sortie.carriere.id, sortie.niveau.etape.id, sortie.sexe.etape.id] : []);
+
 /** Écrit sur la carte l'établissement que `tirage` tire de `gen` : celui que l'Effet désigne, ou un neuf du lieu ; `false` :
  *  il ne s'écrit pas. */
 function ecrireLEtablissement(get: Get, set: Set, gen: Parameters<typeof etablissementTire>[1], tirage: TirageDuGenerateur, effet: Engendrer): boolean {
@@ -143,6 +161,13 @@ function ecrireLaSortie(get: Get, set: Set, gen: Generateur, lus: Des, effet: En
     return [];
   }
   const perdue = [entreeDeConsequencePerdue({ libelle: dataLabel(gen.label) }, 'cible')];
+  if (sortie.genre === 'heros') {
+    if (porteurId === undefined || !placeDuHeros(get(), porteurId) || refusDEngendrer(get(), effet)) return perdue;
+    const { avec } = effet;
+    const neuf: TirageDePersonnage = { ...tirage, ...(avec === undefined ? {} : { avec }) };
+    set((s) => ecrireActeur(s, porteurId, (h) => ({ ...h, tirages: [...(h.tirages ?? []).filter((x) => x.generateur.id !== gen.id || x.avec !== avec), neuf] })));
+    return [];
+  }
   if (sortie.genre === 'etablissement') return ecrireLEtablissement(get, set, { ...gen, sortie }, tirage, effet) ? [] : perdue;
   const ent = refusDEngendrer(get(), effet) === null ? scene?.entities.find((e) => e.id === effet.entityId?.id) : undefined;
   const pnj = ent && avecLePnj(ent, { ...gen, sortie }, tirage, cat);

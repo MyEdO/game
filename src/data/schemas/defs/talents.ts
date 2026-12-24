@@ -14,6 +14,7 @@ import {
   maxiSortsDuDomaine,
 } from '../grammaire/valeurs';
 import type { ContexteDeTest } from '../../../engine/types';
+import { destineeDuTalentSchema } from '../grammaire/destinee';
 import { document } from '../grammaire/document';
 import {
   champsDAura,
@@ -135,6 +136,8 @@ const doc = document(
     combat: combatFeatureSchema.optional(),
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
+    /** LDB 10 l.315 ; CRB 021 l.203 */
+    destinee: destineeDuTalentSchema.optional(),
     surincantation: surincantationDuDomaineSchema.optional(),
     // Contenu de RÉFÉRENCE (PNJ/campagne, RAW cité par entrée) : hors graphe d'obtenabilité (#326).
     codexOnly: z.literal(true).optional(),
@@ -169,6 +172,7 @@ const doc = document(
       hint: 'Capacité de combat à laquelle le Talent se rattache (parade, initiative, avantage de groupe…)',
     },
     chefDeGuerre: { label: 'Chef de guerre', hint: 'Forme `resiste` : les alliés commandés résistent à une Psychologie par le Commandement du porteur ; forme `niveauAuDR` : les alliés en vue ajoutent son Niveau au DR d’un Test de la Caractéristique nommée' },
+    destinee: { label: 'Destinée', hint: 'Le Talent prédit la mort de son porteur, et ce que rapporte une mort conforme' },
     surincantation: { label: 'Options de Surincantation', hint: 'Options que le Talent ouvre aux sorts d’un Domaine' },
     codexOnly: { label: 'Codex seulement', hint: 'Jamais proposé à l’achat/création (PNJ/campagne)' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },

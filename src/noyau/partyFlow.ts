@@ -78,6 +78,7 @@ import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
+import { tirerSurLaFiche } from './tiragesDePersonnage';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refuseSi } from './verrousDeFiche';
 import {
   entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
@@ -137,7 +138,7 @@ import {
   auDomaineDuLancement,
 } from '../engine/grimoire';
 import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corruption';
-import { talentAcquisitions } from '../engine/acquisitionTalents';
+import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer, niveauxDeCompetence } from '../data/schemas/catalogue/porteurs';
@@ -1106,15 +1107,16 @@ const refusDeNourrir = (objet: ItemInstance, cat: Catalogue): RaisonDuRefus | nu
 const LONGUEUR_DE_LA_DESTINEE = 300;
 const normaliserLeTexteDeLaDestinee = (texte: string): string => texte.trim().normalize('NFC');
 
-/** CRB 021 l.203 ; CRB 047 l.53 */
+/** LDB 10 l.315 ; CRB 021 l.203 ; CRB 047 l.53 */
 function refusDuHerosDeLaDestinee(heros: Combatant | undefined, cat: Catalogue): RaisonDuRefus | null {
-  return heros && !heros.dead && talentAcquisitions(heros, 'destinee-5e', undefined, cat) > 0 ? null : { motif: 'inapteALaDestinee' };
+  return heros && !heros.dead && talentDeDestinee(heros, cat) ? null : { motif: 'inapteALaDestinee' };
 }
 
 function refusDeProposerLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, heros: Combatant | undefined): RaisonDuRefus | null {
+  const prediction = heros && destineeDe(heros, catalogueDu(s));
   return refusDuBackground(s) ?? refusDuHerosDeLaDestinee(heros, catalogueDu(s))
     ?? (seatOwns(s, decidingSeat(s), heroId) ? null : { motif: 'heroOfAnotherSeat' })
-    ?? (heros?.destinee ? { motif: heros.destinee.nature === 'proposee' ? 'predictionEnAttente' : 'destineeFixee' } : null);
+    ?? (prediction ? { motif: prediction.nature === 'proposee' ? 'predictionEnAttente' : 'destineeFixee' } : null);
 }
 
 function refusDeFixerLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant | undefined): RaisonDuRefus | null {
@@ -1124,22 +1126,25 @@ function refusDeFixerLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heros: Co
 
 export interface GestesDeLaDestinee {
   proposer: GesteFermable | null;
+  tirer: GesteFermable | null;
   decision: { accepter: GesteFermable; refuser: GesteFermable } | null;
 }
 
-/** CRB 021 l.203 */
+/** LDB 10 l.315 ; CRB 021 l.203 */
 export function gestesDeLaDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string): GestesDeLaDestinee | null {
   const heros = placeDuHeros(s, heroId)?.heros;
-  if (!heros || heros.dead || !talentAcquisitions(heros, 'destinee-5e', undefined, catalogueDu(s))) return null;
-  const prediction = heros.destinee;
+  if (!heros || heros.dead || !talentDeDestinee(heros, catalogueDu(s))) return null;
+  const prediction = destineeDe(heros, catalogueDu(s));
+  const refus = prediction === undefined ? refusDeProposerLaDestinee(s, heroId, heros) : null;
   const decision = (texte: string, accord: boolean): GesteFermable => ({
     geste: { verbe: 'fixerLaDestinee', args: [heroId, texte, accord] },
     refus: refusDeFixerLaDestinee(s, heros),
   });
   return {
     proposer: prediction === undefined
-      ? { geste: { verbe: 'ecrireLHistorique', args: [heroId] }, refus: refusDeProposerLaDestinee(s, heroId, heros) }
+      ? { geste: { verbe: 'ecrireLHistorique', args: [heroId] }, refus }
       : null,
+    tirer: prediction === undefined ? { geste: { verbe: 'tirerLaDestinee', args: [heroId] }, refus } : null,
     decision: prediction?.nature === 'proposee'
       ? { accepter: decision(prediction.texte, true), refuser: decision(prediction.texte, false) }
       : null,
@@ -1169,6 +1174,15 @@ export function ecrireLHistorique(get: Get, set: Set, heroId: string, patch: Par
   })));
   const hero = membreParId(get(), heroId);
   if (hero) persisterLeHeros(hero, catalogueDu(get()));
+}
+
+/** Tire la prédiction du héros `heroId` à la table de son Talent. LDB 10 l.315 ; CRB 021 l.203 */
+function tirerLaDestinee(get: Get, set: Set, heroId: string): void {
+  const s = get();
+  const heros = placeDuHeros(s, heroId)?.heros;
+  if (refuseSi(get, set, () => refusDeProposerLaDestinee(s, heroId, heros))) return;
+  const { talentId, table } = garanti(heros && talentDeDestinee(heros, s.catalogue), heroId, 'Talent de Destinée');
+  jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'rollTable', table, memoriser: 'destinee' }] } }, refLabel('talents', { id: talentId }, undefined, s.catalogue), { heroId }));
 }
 
 /** CRB 021 l.203 */
@@ -2019,6 +2033,8 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     libererLOccupant: (uid) => libererLOccupant(get, set, uid),
     designerLeComposant: (uid, spellId) => designerLeComposant(get, set, uid, spellId),
     ecrireLHistorique: (heroId, patch) => ecrireLHistorique(get, set, heroId, patch),
+    tirerLaDestinee: (heroId) => tirerLaDestinee(get, set, heroId),
+    tirerSurLaFiche: (heroId, generateur, avec) => tirerSurLaFiche(get, set, heroId, generateur, avec),
     fixerLaDestinee: (heroId, texteAttendu, accord) => fixerLaDestinee(get, set, heroId, texteAttendu, accord),
     entrainerLaProthese: (uid) => entrainerLaProthese(get, set, uid),
     changerDeCarriere: (heroId, newCareer, newLevel, alternatif) => changerDeCarriere(get, set, heroId, newCareer, newLevel, alternatif),

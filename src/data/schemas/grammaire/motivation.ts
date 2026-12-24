@@ -41,3 +41,9 @@ export const gainDActeReconnuSchema = structureDuDomaine(nommerChamps(z.strictOb
   determination: { label: 'Points de Détermination' },
   uneFoisPar: { label: 'Une fois par', hint: 'Le même acte ne paie qu’une fois dans la période' },
 }), { raison: 'ce que rend un acte de Motivation, chiffré par sa seule règle', ticket: 7318 });
+
+/** Ce que le joueur peut prendre de plus à un acte d'une Motivation ruineuse, et ce qu'il paie. GMB 30 l.129-131 */
+export const echangeDActeRuineuxSchema = structureDuDomaine(nommerChamps(z.strictObject({ determination: z.number().int().min(1), corruption: z.number().int().min(1) }), {
+  determination: { label: 'Points de Détermination' },
+  corruption: { label: 'Points de Corruption' },
+}), { raison: 'l’échange d’un acte de Motivation ruineuse, chiffré par la seule règle de la Motivation', ticket: 7495 });

@@ -3,7 +3,7 @@
     "id": "pnj-de-l-empire",
     "type": "generateurs",
     "label": "PNJ de l’Empire",
-    "maison": "Composition d’adaptation (MyEdO/game#7489) : le Tableau des Races aléatoires et celui des Classes et Carrières aléatoires, écrits pour un héros, tirent ici un PNJ de carrière (EDO 11 l.17-21) ; son Niveau et son sexe se tirent sur des tables maison.",
+    "maison": "Composition d’adaptation (MyEdO/game#7489) : le Tableau des Races aléatoires et celui des Classes et Carrières aléatoires, écrits pour un héros, tirent ici un PNJ de carrière (EDO 11 l.17-21) ; son Niveau et son sexe se tirent sur des tables maison ; ses traits de caractère viennent de l’écran du meneur (GMI 01 l.38-64), dont le trait et la manie se voient, la motivation et l’ambition se cachent.",
     "source": {
       "book": "livre-de-base",
       "page": 24,
@@ -52,6 +52,50 @@
             "type": "table"
           }
         }
+      },
+      {
+        "id": "trait",
+        "label": "Trait de caractère",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "caractere-trait",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "motivation",
+        "label": "Motivation",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "caractere-motivation",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "ambition",
+        "label": "Ambition",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "caractere-ambition",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "manie",
+        "label": "Manie",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "caractere-manie",
+            "type": "table"
+          }
+        }
       }
     ],
     "sortie": {
@@ -81,7 +125,11 @@
           "pnj-sexe-masculin": "M",
           "pnj-sexe-feminin": "F"
         }
-      }
+      },
+      "vues": [
+        "trait",
+        "manie"
+      ]
     }
   },
   {
@@ -5984,6 +6032,143 @@
           }
         }
       ]
+    }
+  },
+  {
+    "id": "emploi",
+    "type": "generateurs",
+    "label": "Un emploi",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 19,
+      "note": "GMB 36 l.47-152"
+    },
+    "etapes": [
+      {
+        "id": "qui",
+        "label": "Qui",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "emploi-qui",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "couverture",
+        "label": "Déguisé en",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "emploi-qui",
+            "type": "table"
+          }
+        },
+        "si": {
+          "etape": {
+            "id": "qui"
+          },
+          "rangees": [
+            "emploi-qui-espion-deguise"
+          ]
+        }
+      },
+      {
+        "id": "quoi",
+        "label": "Quoi",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "emploi-quoi",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "pourquoi",
+        "label": "Pourquoi",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "emploi-pourquoi",
+            "type": "table"
+          }
+        }
+      }
+    ],
+    "sortie": {
+      "genre": "affaire"
+    }
+  },
+  {
+    "id": "caractere",
+    "type": "generateurs",
+    "label": "Caractère",
+    "source": {
+      "book": "gm-screen-individual-pages",
+      "note": "GMI 01 l.38-64"
+    },
+    "maison": "Le livre tire quatre colonnes ; un héros choisit lui-même sa Motivation (LDB 05 l.431-443) et ses Ambitions (LDB 05 l.793-841), le jeu ne tire que son trait et sa manie.",
+    "etapes": [
+      {
+        "id": "trait",
+        "label": "Trait de caractère",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "caractere-trait",
+            "type": "table"
+          }
+        }
+      },
+      {
+        "id": "manie",
+        "label": "Manie",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "caractere-manie",
+            "type": "table"
+          }
+        }
+      }
+    ],
+    "sortie": {
+      "genre": "heros",
+      "regle": {
+        "id": "tables-de-personnage"
+      }
+    }
+  },
+  {
+    "id": "lien",
+    "type": "generateurs",
+    "label": "Lien",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 23,
+      "note": "GMB 36 l.154-209"
+    },
+    "etapes": [
+      {
+        "id": "lien",
+        "label": "Lien",
+        "tirage": {
+          "sur": "table",
+          "table": {
+            "id": "liens-entre-personnages",
+            "type": "table"
+          }
+        }
+      }
+    ],
+    "sortie": {
+      "genre": "heros",
+      "avec": true,
+      "regle": {
+        "id": "tables-de-personnage"
+      }
     }
   }
 ]

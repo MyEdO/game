@@ -49,6 +49,8 @@ const champs = {
   firstNamePrefixes: composantesDePrenoms.optional(),
   firstNameSuffixes: composantesDePrenoms.optional(),
   lastNameSuffixes: suffixesPatronymiquesSchema.optional(),
+  /** LDB 05 l.641-645 ; GMI 01 l.3-26 */
+  clanNames: z.array(z.string().min(1)).min(1).optional(),
   /** ADE II 02 l.327 */
   nomDEmprunt: ref('race').optional(),
   age: jetDeRaceSchema,
@@ -76,6 +78,7 @@ const doc = document(
       label: 'Suffixes patronymiques',
       hint: "Suffixes sexués accolés au prénom d'un parent quand la race n'a pas de nom de famille (LDB 05 l.627-633)",
     },
+    clanNames: { label: 'Noms de clan', hint: 'Tirés à la création, à la suite du nom' },
     nomDEmprunt: { label: 'Nom d’emprunt', hint: 'Race dont la banque de noms s’offre aussi à cette race' },
     age: { label: 'Jet d’Âge', hint: 'Dés de l’Âge de départ de cette race' },
     taille: { label: 'Jet de Taille', hint: 'Dés de la Taille de départ de cette race, en cm' },
