@@ -57,8 +57,9 @@
 }
 /* serrées sur une colonne : deux par rangée, toutes en vue, un nom long à la ligne au corps où son plus long mot tient (`--lettres`) */
 @media (max-width:899px){
-  .cases-du-bandeau .case-du-heros .nom-propre{font-size:clamp(11px,calc(100cqw / var(--lettres) / .47),18px);line-height:18px;margin-block:3px;white-space:normal;text-wrap:balance}
-  .cases-du-bandeau .case-du-heros .sous-titre{white-space:normal;letter-spacing:0}
+  .cases-du-bandeau .case-du-heros{gap:5px;padding-inline:4px}
+  .cases-du-bandeau .case-du-heros .nom-propre{font-size:clamp(11px,calc(100cqw / var(--lettres) / .56),18px);line-height:18px;margin-block:3px;white-space:normal;overflow-wrap:break-word;text-wrap:balance}
+  .cases-du-bandeau .case-du-heros .sous-titre{white-space:normal;letter-spacing:0;hyphens:auto}
   .cases-du-bandeau{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;height:auto}
   .cases-du-bandeau .case-du-heros .l2{flex-wrap:wrap;row-gap:0}
   .cases-du-bandeau .qui>.etiquette{grid-column:1/-1;padding-inline:3px;letter-spacing:0}
