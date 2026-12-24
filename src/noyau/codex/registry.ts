@@ -215,7 +215,7 @@ import {
   humanizeScopeDeMagie,
   humanizePerSL,
 } from './humanize';
-import type { NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
+import { consecrationSchema, type AmenagementsDuNiveau, type MarqueDeSorte, type NiveauDEtablissement } from '../../data/schemas/grammaire/etablissement';
 import { qualiteDeReposSchema } from '../../data/schemas/grammaire/valeurs';
 import { temperatureSchema } from '../../data/schemas/grammaire/temperature';
 import {
@@ -379,8 +379,15 @@ const src = (s: { book?: string; page?: number } | null | undefined, cat: Catalo
 /** Les noms des Compétences `ids`. */
 const nomsDesCompetences = (ids: readonly string[], cat: Catalogue): string => ids.map((id) => refLabelAuCatalogue('skills', { id }, undefined, cat)).join(', ');
 
-/** Un niveau d'une sorte d'établissement en clair : son coût (montant et objets), son prérequis et ce qu'il apporte. */
-function niveauEnClair(n: NiveauDEtablissement, cat: Catalogue): string {
+/** Un choix d'aménagements en clair : combien, et les libellés des marques de la sorte entre lesquelles choisir, ou ce que le
+ *  lieu consacre. ADE3 06 l.42 */
+const amenagementEnClair = ({ nombre = 1, parmi, consacre }: AmenagementsDuNiveau, marques: readonly MarqueDeSorte[]): string => (consacre
+  ? tr('codex.fiche.consecrationDuNiveau', { quoi: libelleDeValeur(consecrationSchema, consacre) })
+  : tr('codex.fiche.amenagementDuNiveau', { n: nombre, options: (parmi ?? []).map((id) => marques.find((m) => m.id === id)?.label ?? id).join(', ') }));
+
+/** Un niveau d'une sorte d'établissement en clair : son coût (montant et objets), son prérequis, ses choix d'aménagement
+ *  parmi les `marques` de la sorte, et ce qu'il apporte. */
+function niveauEnClair(n: NiveauDEtablissement, marques: readonly MarqueDeSorte[], cat: Catalogue): string {
   const brass = n.cout.montant.brass;
   return [
     tr('codex.fiche.coutDuNiveau', { cout: typeof brass === 'number' ? formatMoney(fromBrass(brass)) : humanizeFormula(brass, cat) }),
@@ -390,8 +397,12 @@ function niveauEnClair(n: NiveauDEtablissement, cat: Catalogue): string {
     ...(n.prerequis ? [tr('codex.fiche.prerequisDuNiveau', { condition: humanizeCondition(n.prerequis, [], false, cat) })] : []),
     ...(n.apporte?.rest ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.quality) })] : []),
     ...(n.apporte?.ravitaillement !== undefined ? [tr('codex.fiche.ravitaillementDuNiveau', { n: avecSigne(n.apporte.ravitaillement) })] : []),
-    ...(n.apporte?.atelier ? [tr('codex.fiche.atelierDuNiveau', { competences: nomsDesCompetences(n.apporte.atelier.competences, cat), mod: avecSigne(n.apporte.atelier.mod) })] : []),
+    ...(n.apporte?.atelier ? [tr('codex.fiche.atelierDuNiveau', { competences: nomsDesCompetences(n.apporte.atelier.competences, cat), mod: avecSigne(n.apporte.atelier.mod ?? 0) })] : []),
     ...(n.apporte?.atelier?.materiauxOfferts ? [tr('codex.fiche.materiauxDuNiveau', { competences: nomsDesCompetences(n.apporte.atelier.materiauxOfferts, cat) })] : []),
+    ...(n.amenagements ?? []).map((a) => amenagementEnClair(a, marques)),
+    ...(n.apporte?.avantages ?? []).flatMap((a) => (a.ops ?? []).map((op) => humanizeOp(op, cat))),
+    ...(n.apporte?.sousGarde ? [tr('codex.fiche.sousGardeDuNiveau')] : []),
+    ...(n.apporte?.entretien ? [tr('codex.fiche.entretienDuNiveau')] : []),
   ].join(' · ');
 }
 
@@ -2445,6 +2456,17 @@ const CODEX_SPECS = {
       ...reverseSections('croissances', c.id, bibliotheque, cat)),
     }, cat)),
   },
+  affairesDeVille: {
+    label: 'codex.fiche.affairesDeVille', genre: 'codex.genre.affairesDeVille', group: 'monde',
+    // Ce que la ville tranche, et ce que chaque issue lui coûte. MyEdO/game#7769
+    build: (_bibliotheque, cat) => collectionDuCatalogue('affairesDeVille', cat).map((a) => depuisEnveloppe(a, {
+      meta: facts(
+        fact(tr('codex.fiche.affaireDelai'), tr('codex.fiche.affaireJours', { n: a.delai })), fact(tr('codex.fiche.affaireRepos'), tr('codex.fiche.affaireJours', { n: a.repos })),
+        fact(tr('codex.fiche.affaireSinon'), a.issues.find((i) => i.id === a.sinon.id)?.label ?? null),
+      ),
+      sections: sections({ title: tr('codex.fiche.affaireIssues'), rows: a.issues.map((i): CodexRow => ({ t: 'kv', k: i.label, v: i.coute === undefined ? '' : tr('codex.fiche.affaireCoute', { n: i.coute }) })) }),
+    }, cat)),
+  },
   milieux: {
     label: 'codex.fiche.milieux', genre: 'codex.genre.milieux', group: 'monde',
     // Les milieux fils, les herbes, les potions et les créatures qui nomment le milieu, en références inverses. MyEdO/game#5491 ; MyEdO/game#6550
@@ -3195,7 +3217,7 @@ const CODEX_SPECS = {
         chips(tr('codex.fiche.ateliers'), (e.ateliers ?? []).map((id) => idRefRow('trappings', id, undefined, undefined, cat))),
         e.niveaux ? {
           title: tr('codex.fiche.niveaux'),
-          rows: e.niveaux.map((n, i): CodexRow => ({ t: 'kv', k: tr('codex.fiche.niveauN', { n: i + 1 }), v: niveauEnClair(n, cat) })),
+          rows: e.niveaux.map((n, i): CodexRow => ({ t: 'kv', k: tr('codex.fiche.niveauN', { n: i + 1 }), v: niveauEnClair(n, e.marques ?? [], cat) })),
         } : null,
       ),
     }, cat)),

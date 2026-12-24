@@ -6,7 +6,13 @@
  * discriminée par `nature` (§4.1 « pas de God-object » — arbitrage user 2026-07-19).
  */
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import type { Characteristics, Combatant, ItemInstance, NavalTraitRef } from './types';
+import type {
+  Characteristics,
+  Combatant,
+  ItemInstance,
+  NavalTraitRef,
+  QualityInstance,
+} from './types';
 import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
 import { cargoTotalEnc } from './cargo';
@@ -38,6 +44,10 @@ export type PossessionLocation =
 /** Réf du VIVANT — la même dualité que le spawn (`spawnEnemy` ref|statblock, `noyau/monde/spawn.ts`). */
 export type LivingRef = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/effets').livingRefSchema>;
 
+/** L'Entreprise dont une possession ou un objet est le bien : la clé de nœud de son établissement (`cleDuNoeud`), et le
+ *  niveau dont un aménagement l'a livré, qui l'emporte avec lui (sans lui, l'Entreprise seule). ADE3 06 l.42 ; ADE3 09 l.11, l.131 */
+export interface BienDEntreprise { readonly etablissement: string; readonly niveau?: number }
+
 /** TRONC — toute possession : une identité possédée, localisée, qui PORTE. */
 interface PossessionCommon {
   uid: string; // pos-N, anti-collision par scan du registre (jamais un compteur module)
@@ -46,6 +56,7 @@ interface PossessionCommon {
   location: PossessionLocation;
   items: ItemInstance[]; // LE système de sac unique — equipped/inside/contenants, primitives du héros
   cargo?: CargoLot[]; // vrac (tronc CargoCarrier)
+  bien?: BienDEntreprise; // ADE3 06 l.42
   destroyed?: boolean; // perdue/morte — journal, filtrée partout
 }
 
@@ -80,6 +91,7 @@ export type Possession = PossessionCommon &
     | {
         nature: 'vehicule';
         vehicleId: string; // vehicles.json (catalogue UNIFIÉ post T0-a)
+        qualities?: QualityInstance[]; // ADE3 09 l.27, l.91 ; ADE3 10 l.19
         wounds?: { current: number; max: number };
       }
     | {
@@ -88,6 +100,7 @@ export type Possession = PossessionCommon &
         vehicleId: string;
         wounds?: { current: number; max: number };
         upgrades?: NavalTraitRef[]; // MDG 12, MSRC 12
+        qualities?: QualityInstance[]; // ADE3 09 l.27, l.91 ; ADE3 10 l.19
         crew?: CrewHire[]; // marins nommés #250 (individuation)
         jauges: JaugesPortees; // MDG 14 l.141-143
       }

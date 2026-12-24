@@ -64,6 +64,7 @@ import { TABLES as landMarketFlow } from './landMarketFlow';
 import { TABLES as innFlow } from './innFlow';
 import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as conscience } from './conscience';
+import { TABLES as amenagements } from './amenagements';
 import { TABLES as personnel } from './personnel';
 import { TABLES as gages } from './gages';
 import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
@@ -76,6 +77,7 @@ import { TABLES as grappins } from './grappins';
 import { TABLES as sequenceCore } from './sequenceCore';
 import { TABLES as conversation } from './conversation';
 import { TABLES as horloge } from './horloge';
+import { TABLES as siegerEnVille } from './siegerEnVille';
 import { TABLES as tourDeCampagne } from './tourDeCampagne';
 import { TABLES as interactionsDExploration } from './interactionsDExploration';
 import { TABLES as lienDeLaBete } from './lienDeLaBete';
@@ -163,6 +165,7 @@ function assembler() {
     naissances.appliers,
     paieDesAmbitions.appliers,
     partyFlow.appliers,
+    amenagements.appliers,
     personnel.appliers,
     portFlow.appliers,
     poursuiteComplexe.appliers,
@@ -182,6 +185,7 @@ function assembler() {
     shipwreck.appliers,
     sites.appliers,
     tavernFlow.appliers,
+    siegerEnVille.appliers,
     tourDeCampagne.appliers,
     trainDeVie.appliers,
     gainDesRevenus.appliers,

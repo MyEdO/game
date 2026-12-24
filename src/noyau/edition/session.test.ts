@@ -806,7 +806,7 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     expect('batiments' in sceneEditee(jouer(renommee, { geste: 'supprimer', element: 'halle' })), 'sans emprise, plus de bâtiment').toBe(false);
   });
 
-  it('un quai et un ponton se renomment à leur formulaire, chacun dans sa liste, sauf vers un identifiant vide ou pris par l’un ou l’autre ; une emprise homonyme garde le sien', () => {
+  it('un quai et un ponton se renomment à leur formulaire, chacun dans sa liste, la traversée qui y mène avec lui, sauf vers un identifiant vide ou pris par l’un ou l’autre ; une emprise homonyme garde le sien', () => {
     const zones = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
     const identifier = (s: SessionDEdition, ...args: string[]) => editer(s, gesteDuFormulaire(zones(s), { type: 'identifier', args })!);
     const ids = (s: SessionDEdition) => (['quais', 'pontons', 'emprises'] as const).map((liste) => sceneEditee(s)[liste]?.map((e) => e.id));
@@ -814,15 +814,19 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     const s = ouverteSur({
       ...emptyScene('session', 4, 4),
       quais: [{ id: 'teubrucke', bord: [{ x: 0, z: 0 }, { x: 4, z: 0 }], arriere: [{ x: 0, z: 2 }, { x: 4, z: 2 }] }],
-      pontons: [{ id: 'bac', passerelle: [{ x: 0, z: 0 }, { x: 4, z: 0 }], largeurM: 2.4 }],
+      pontons: [
+        { id: 'bac', passerelle: [{ x: 0, z: 0 }, { x: 4, z: 0 }], largeurM: 2.4 },
+        { id: 'rive', passerelle: [{ x: 0, z: 9 }, { x: 4, z: 9 }], largeurM: 2.4, traversee: { vers: 'bac', vehicule: { id: 'barque-fluviale' } } },
+      ],
       emprises: [{ id: 'teubrucke', style: { id: 'maison' }, graine: 1, contour }],
     } as unknown as Scene);
     const quai = identifier(s, 'quais', 'teubrucke', ' halage ');
-    expect(ids(quai)).toEqual([['halage'], ['bac'], ['teubrucke']]);
+    expect(ids(quai)).toEqual([['halage'], ['bac', 'rive'], ['teubrucke']]);
     const ponton = identifier(quai, 'pontons', 'bac', 'passeur');
-    expect(ids(ponton)).toEqual([['halage'], ['passeur'], ['teubrucke']]);
+    expect(ids(ponton)).toEqual([['halage'], ['passeur', 'rive'], ['teubrucke']]);
+    expect(sceneEditee(ponton).pontons?.[1].traversee?.vers, 'la traversée suit le nom du ponton où elle mène').toBe('passeur');
     expect([identifier(ponton, 'quais', 'halage', 'passeur'), identifier(ponton, 'pontons', 'passeur', 'halage'), identifier(ponton, 'quais', 'halage', ' ')]).toEqual([ponton, ponton, ponton]);
-    expect(ids(identifier(ponton, 'teubrucke', 'halage'))).toEqual([['halage'], ['passeur'], ['halage']]);
+    expect(ids(identifier(ponton, 'teubrucke', 'halage'))).toEqual([['halage'], ['passeur', 'rive'], ['halage']]);
   });
 
   it.each([

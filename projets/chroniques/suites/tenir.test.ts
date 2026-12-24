@@ -15,7 +15,7 @@ it('le lieu d’un autre se lit ; chef de sa garnison, le groupe y lève des hom
   const { page, $, clic } = partieJoueurA(demarrer, 'Grünburg', stockage);
   recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
-  $('[data-tenir]')!.click();
+  $('[data-page-du-lieu=tenir]')!.click();
   expect($('[data-piece=page] .note.refus')?.textContent).toContain('ne commandent pas');
   $('[data-piece=retour]')!.click();
   expect($('.lieu-ouvert')).toBeTruthy();
@@ -33,7 +33,7 @@ it('le lieu d’un autre se lit ; chef de sa garnison, le groupe y lève des hom
     e!.click();
   };
   Array.from(reprise.querySelectorAll('button')).find((b) => b.textContent?.includes('Continuer'))!.click();
-  presser('[data-tenir]');
+  presser('[data-page-du-lieu=tenir]');
   const nombre = (sel: string) => Number(reprise.querySelector(`[data-commerce-choisi^="${sel}"] .nombre`)?.textContent);
   const avant = nombre('poste/garnison/');
   presser('[data-piece=page] .combien [data-jeu]:last-of-type');

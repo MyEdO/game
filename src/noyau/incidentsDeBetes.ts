@@ -111,7 +111,7 @@ function garderLaBeteMalade(get: Get, set: Set, bete: Bete, rangee: string): Ent
   return [ligneDeConvalescence(rangee, bete, get().catalogue)];
 }
 
-/** Rend à leur propriétaire, à l'ouverture de l'intermède, les bêtes convalescentes des héros du groupe. LSS 41 l.45 */
+/** Rend à leur propriétaire, à l'ouverture de l'intermède, les bêtes convalescentes des héros du groupe, celle d'une Entreprise où elle est. LSS 41 l.45 ; ADE3 09 l.27 */
 export function rendreLesBetesGueries(get: Get, set: Set): EntreeDuJournal[] {
   const { party, possessions, catalogue } = get();
   const lignes: EntreeDuJournal[] = [];
@@ -119,7 +119,7 @@ export function rendreLesBetesGueries(get: Get, set: Set): EntreeDuJournal[] {
     if (p.nature !== 'bete' || p.convalescente === undefined || p.destroyed || !party.some((h) => h.id === p.ownerId)) return p;
     const { convalescente, ...guerie } = p;
     lignes.push(ligneDeConvalescence(convalescente, p, catalogue, true));
-    return { ...guerie, location: { kind: 'avec-son-proprietaire' } };
+    return p.bien ? guerie : { ...guerie, location: { kind: 'avec-son-proprietaire' } };
   });
   if (lignes.length) set({ possessions: rendues });
   return lignes;

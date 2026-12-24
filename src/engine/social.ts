@@ -15,7 +15,7 @@ import type { IdDeRegion } from '../lib/idDeLieu';
 import { valeurSansTirage } from './formule';
 import { groupMatch } from './groups';
 import { echelonAuDessusDe } from './combatFeatures/dispatch';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, passifsPosesSur } from './suspension';
 import { passiveMods } from './trauma';
 import { effectiveTalents } from './talentsPossedes';
 
@@ -96,7 +96,7 @@ export function actorStatus(c: Combatant, cat: Catalogue = catalogueDuProcessus(
  *  effets lui comptent à ce Test (op passive `statutAuxTests`), au plus haut, devant le public `devant`. Salzenmund 65 l.90 */
 export function statutAuTest(c: Combatant, competence: string, cat: Catalogue = catalogueDuProcessus(), devant?: readonly string[]): Status {
   const { tier, standing } = actorStatus(c, cat, devant);
-  const releve = effetsAgissants(c).flatMap((e) => e.passive ?? []).reduce((n, o) => (o.op === 'statutAuxTests' && o.competences.some((x) => x === competence) ? n + o.echelons : n), 0);
+  const releve = passifsPosesSur(c).reduce((n, o) => (o.op === 'statutAuxTests' && o.competences.some((x) => x === competence) ? n + o.echelons : n), 0);
   return { tier: ECHELONS_DE_STATUT[Math.min(ECHELONS_DE_STATUT.length - 1, ECHELONS_DE_STATUT.indexOf(tier) + releve)], standing };
 }
 

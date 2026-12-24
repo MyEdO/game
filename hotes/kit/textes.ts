@@ -25,6 +25,9 @@ export const nom = ({ texte, taille = 'moyen', cle = '' }: { texte: string; tail
 export const plusLongMot = (texte: string, { parParts = false }: { parParts?: boolean } = {}): number =>
   Math.max(...texte.split(parParts ? /\s+|(?<=-)/ : /\s+/).map((mot) => mot.length));
 
+/** Ce qu'une feuille lit du nom `texte` pour le tenir entier : sur une ligne (`--signes`), ou replié (`--lettres`). */
+export const mesureDuNom = (texte: string): string => `--lettres:${plusLongMot(texte, { parParts: true })};--signes:${texte.length}`;
+
 /** Ce qu'est ce que nomme le titre ou le nom au-dessus de lui ; `cle` : son rôle au relevé. */
 export const sousTitre = ({ texte, cle = '' }: { texte: string; cle?: string }) =>
   `<div class="sous-titre" data-primitive="sousTitre"${releve(cle)}>${texte}</div>`;

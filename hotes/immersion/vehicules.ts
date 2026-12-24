@@ -15,6 +15,14 @@ interface VehiculePose {
   pose?: RoleDAnimation;
 }
 
+/** Le groupe d'une seule coque, sans pose jouée, à l'origine. */
+export async function poseDUneCoque(definition: string, cat: JeuDuNoyau['catalogue'], servis: Servis): Promise<GroupeDePoses> {
+  const modele = servis.vehicules.get(definitionDeVehicule(definition, cat)?.id ?? '');
+  if (!modele) throw new Error(`Véhicule « ${definition} » : modèle absent.`);
+  const { scene } = await new GLTFLoader().loadAsync(modele.fichier);
+  return { racine: scene, surfaces: modele.surfaces, noeud: modele.modele, palette: {}, caches: noeudsCachesSelon([modele], []), poses: [new Matrix4()] };
+}
+
 /** Les poses restent dans le repère du relevé. Chaque instance conserve sa clé de véhicule. */
 export async function posesDesVehicules(base: string, signal: AbortSignal, cat: JeuDuNoyau['catalogue'], servis: Servis) {
   const poses = await lireLeReleve<VehiculePose[]>(`${base}/vehicules.json`, signal);

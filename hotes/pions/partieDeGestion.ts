@@ -4,6 +4,7 @@ import { zonesDeLArrivee } from '../../src/hote/arrivee';
 import { recitDeLaFenetre } from '../../src/hote/recit';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
 import { zonesDuLieuTenu } from '../../src/hote/lieuTenu';
+import { zonesDeLaVille } from '../../src/hote/villeGouvernee';
 import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import { bouton, choix, type Element, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import {
@@ -97,9 +98,15 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
       const duCommerce = panneau ? null : zonesDuCommerce(etat, projection, fenetre, zones, tenue);
       return duCommerce && fermer(duCommerce);
     },
-    tenir: (tenue: TenueAuCommerce) => {
-      const tenu = panneau ? null : zonesDuLieuTenu(etat, tenue);
-      return tenu && fermer(tenu);
+    pagesDuLieu: {
+      tenir: (tenue: TenueAuCommerce) => {
+        const tenu = panneau ? null : zonesDuLieuTenu(etat, tenue);
+        return tenu && fermer(tenu);
+      },
+      gouverner: (tenue: TenueAuCommerce) => {
+        const ville = panneau ? null : zonesDeLaVille(etat, tenue);
+        return ville && fermer(ville);
+      },
     },
   };
 }
@@ -136,8 +143,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     if (recit) return afficher({ type: 'recit', refus, zones: recit });
     const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu || 'quitter' in jeu);
     const vue = () => {
-      const { lieu, zones, disposition, monde, commerce, tenir, duJet } = vueDeGestion(o, panneau, config.refusDuJeu);
-      return { disposition, monde, commerce, tenir, duJet, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
+      const { lieu, zones, disposition, monde, commerce, pagesDuLieu, duJet } = vueDeGestion(o, panneau, config.refusDuJeu);
+      return { disposition, monde, commerce, pagesDuLieu, duJet, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
     };
     if (etat.interlude || (fonder && (panneau || etat.pendingCascade))) return afficher({ ...vue(), menu, refus });
     const bande = config.bande(etat);

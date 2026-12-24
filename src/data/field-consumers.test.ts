@@ -464,7 +464,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
   ['FlowTest', 'opposed', 'src/noyau/combat/triggeredTest.ts @opp'],
   ['CountSpec', 'fixed', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['CountSpec', 'roll', 'src/data/schemas/catalogue/libelles.ts @count'],
-  ['TrappingRef', 'label', 'src/engine/possessionGrants.ts @commun'],
+  ['TrappingRef', 'label', 'src/engine/possessionGrants.ts @neuve'],
   ['FlowTest', 'argDifficulty', 'src/engine/flowCore.ts @parDifficulte'],
   ['FlowTest', 'argGroup', 'src/engine/flowCore.ts @parGroupe'],
   ['TraitInstance', 'hidden', 'src/engine/groups.ts @hiddenGroupsOf'],

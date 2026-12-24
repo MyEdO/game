@@ -1383,6 +1383,48 @@
     "hint": "Ce que coûte l’indemnisation des habitants d’un lieu mécontents, en pistoles d’argent par homme en armes que le lieu compte. Par défaut : 1."
   },
   {
+    "id": "impot-par-tete-pistoles",
+    "type": "reglesOptionnelles",
+    "label": "Impôt par tête d’une ville (pistoles par an)",
+    "ref": "EDOC 05 l.240",
+    "maison": "Le livre donne au moins dix pistoles par an et par membre d’un ménage, dans la plupart des Domaines. Une ville gouvernée lève cette somme, plus ou moins selon ce que son conseil a voté.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 10,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Ce que verse par an chaque habitant imposé d’une ville gouvernée, à l’impôt ordinaire. Par défaut : 10."
+  },
+  {
+    "id": "habitants-imposes-pct",
+    "type": "reglesOptionnelles",
+    "label": "Habitants imposés d’une ville (%)",
+    "ref": "EDOC 05 l.238-240",
+    "maison": "Le livre dit que presque seule la classe ouvrière, sans propriété et sans guilde, paie tous ses impôts, sans dire combien elle compte. Cette part des habitants verse l’impôt par tête à la ville.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 40,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "Part des habitants d’une ville gouvernée qui paient l’impôt par tête. Par défaut : 40 %."
+  },
+  {
+    "id": "habitants-par-ouvrier-des-rues",
+    "type": "reglesOptionnelles",
+    "label": "Habitants par ouvrier des rues d’une ville",
+    "ref": "MCLB 02 l.2304, NADJ 05 l.441",
+    "maison": "Le livre dit que Middenheim emploie plusieurs travailleurs aux rues et aux égouts, et donne aux balayeurs le Statut Bronze 3, sans dire combien ils sont. Une ville gouvernée qui entretient ses rues en paie un pour ce nombre d’habitants.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 500,
+    "min": 50,
+    "max": 5000,
+    "step": 50,
+    "hint": "Combien d’habitants une ville compte pour chaque ouvrier qui entretient ses rues, et qu’elle paie. Par défaut : 500."
+  },
+  {
     "id": "deroute-seuil-premier-test",
     "type": "reglesOptionnelles",
     "label": "Déroute : pertes du premier Test (%)",
@@ -2998,6 +3040,30 @@
     "default": true,
     "hint": "Entre deux aventures, dans un lieu que tiennent les Royaumes nains, le groupe tire après les Événements l’humeur des Nains, que ses Rancunes réglées ou perdues améliorent ou gâtent. Désactivée : aucun tirage.",
     "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
+  },
+  {
+    "id": "marchandage-contre-faveur",
+    "type": "reglesOptionnelles",
+    "label": "Marchandage contre une Faveur",
+    "ref": "ADE3 16 l.19",
+    "group": "Entre deux aventures",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un héros qui a pris ses Revenus par la vente de biens courants d’un Étal peut y promettre une Faveur mineure : il réussit d’office ses Tests de Marchandage jusqu’à l’interlude suivant. Désactivée : il garde son seul bonus au Marchandage.",
+    "maison": "ADE3 16 l.19 laisse au MJ d’ouvrir cette voie (« GMs may alternately allow ») : elle est ouverte, au choix du joueur. Valeur maison révisable."
+  },
+  {
+    "id": "pertes-d-entreprise",
+    "type": "reglesOptionnelles",
+    "label": "Biens d’Entreprise perdus en aventure",
+    "ref": "ADE3 06 l.42",
+    "group": "Entre deux aventures",
+    "kind": "param",
+    "default": 3,
+    "min": 0,
+    "max": 10,
+    "hint": "Combien de bêtes, véhicules ou objets une Entreprise peut perdre en aventure avant que le Statut de ses Sources de revenu baisse d’un rang, pour de bon. 0 : ses pertes ne lui coûtent rien.",
+    "maison": "ADE3 06 l.42 laisse au MJ de baisser le Statut d’une Entreprise qui perd souvent ses biens (« regularly lose Trappings ») sans chiffrer ce que veut dire souvent. Trois biens et un rang sont des valeurs maison révisables."
   },
   {
     "id": "carrieres-naines-dpg",

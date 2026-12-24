@@ -42,7 +42,7 @@ import { campOf } from '../engine/relations';
 import { garanti } from '../lib/garanti';
 import { conditionCtxDe, creditBourse, faitsDuMouvement } from './bourseFlow';
 import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
-import { faveursDuesDe } from '../engine/favor';
+import { faveursDe } from '../engine/favor';
 import { pushReveal } from './combatEffects';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { herosDeLInterlude, membreParId } from './compagnies';
@@ -60,6 +60,7 @@ import {
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import { leverLesMarques } from './marques';
+import { amenager } from './amenagements';
 import { t } from '../i18n';
 
 /** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
@@ -103,17 +104,18 @@ const surLEntreprise = (o: OpModulante): boolean => estOpDePeriodeDeLEntreprise(
 
 /** Pose le modificateur `m` de l'op `o` sur l'Entreprise de chacun des héros `heroIds`, une fois par Entreprise et par
  *  rangée `source`, jusqu'à la clôture de l'interlude, ou jusqu'à l'ouverture du suivant sous `pourLaProchaineAventure`
- *  `jusquALaFin`. ADE3 09 l.15, l.35, l.115, l.135 */
-function poserSurLEntreprise(get: Get, set: Set, o: OpModulante, m: ModificateurDIntermede, heroIds: readonly string[]): void {
-  const jusqua = 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure === 'jusquALaFin' ? 'aventure' : 'cloture';
+ *  `jusquALaFin`, ou pour ses `fois` prochains Revenus, son niveau aménagé (`amenager`) ; rend les entrées du journal qui le disent. ADE3 09 l.15, l.35, l.115, l.135 */
+function poserSurLEntreprise(get: Get, set: Set, o: OpModulante, m: ModificateurDIntermede, heroIds: readonly string[]): EntreeDuJournal[] {
+  const jusqua = 'fois' in o && o.fois ? 'epuisement' : 'pourLaProchaineAventure' in o && o.pourLaProchaineAventure === 'jusquALaFin' ? 'aventure' : 'cloture';
   const refs = new Map(heroIds.flatMap((id) => {
     const ref = entrepriseDuHeros(get(), id);
     return ref ? [[cleDuNoeud(ref), ref] as const] : [];
   }));
-  for (const ref of refs.values()) {
+  return [...refs.values()].flatMap((ref) => {
     const deja = m.source !== undefined && (entrepriseDe(get(), ref)?.periode ?? []).some((x) => x.op.op === m.op && x.op.source === m.source);
     if (!deja) ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseAvecEffet(e, { op: viseeDe(get(), ref, m), jusqua })));
-  }
+    return amenager(get, set, ref);
+  });
 }
 
 /** Le refus PUR de l'op d'intermède `o` sur l'état `s` : la Faveur due au mécène du lieu (`refusDeCourtiserUnMecene`) ;
@@ -172,10 +174,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   const { groupe, ...op } = { groupe: undefined, ...o };
   const pose = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
   const m: ModificateurDIntermede = label === undefined || rangeeDuModificateur(pose, get().catalogue) ? pose : { ...pose, label };
-  if (surLEntreprise(o)) {
-    poserSurLEntreprise(get, set, o, m, heroIds);
-    return [];
-  }
+  if (surLEntreprise(o)) return poserSurLEntreprise(get, set, o, m, heroIds);
   if (groupe || o.op === 'failliteBancaire') {
     const deGroupe = itl.modificateurs ?? [];
     if (!source || !deGroupe.some((x) => x.op === m.op && x.source === source)) set({ interlude: { ...itl, modificateurs: [...deGroupe, m] } });
@@ -286,11 +285,11 @@ function rembourserLaDette(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'r
   return [entreeDeDonnee({ category: 'lieuxServices', id: sorteDeLEntreprise(get(), ref) }, { nature: 'detteRemboursee', nom: nomOuAbsence(herosDeLInterlude(get()).find((h) => h.id === heroId), 'heros', heroId), montant, reste: remboursee.dette?.montant ?? 0 })];
 }
 
-/** La Faveur que doit le héros `heroId` et que son créancier rappelle (`faveursDuesDe`, la plus haute, ex aequo la plus
+/** La Faveur que doit le héros `heroId` et que son créancier rappelle (`faveursDe`, la plus haute, ex aequo la plus
  *  ancienne), acquittée (`acquitterLaFaveur`) ; rend l'entrée du journal qui le dit, aucune sans telle Faveur.
  *  Lustria 87 l.83 */
 function rappelerLaDette(get: Get, set: Set, o: Extract<OpDIntermede, { op: 'faveurAcquittee' }>, heroId: string): EntreeDuJournal[] {
-  const [rappelee] = faveursDuesDe(conditionCtxDe(get()).monde!, [heroId], o.niveaux, o.continent);
+  const [rappelee] = faveursDe(conditionCtxDe(get()).monde!, 'due', [heroId], o.niveaux, o.continent);
   const favor = rappelee && get().favors.find((f) => f.id === rappelee.id);
   return favor ? [acquitterLaFaveur(get, set, favor)] : [];
 }

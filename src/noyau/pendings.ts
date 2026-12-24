@@ -2138,6 +2138,7 @@ export interface CascadeStepMeta {
     | string[]
     | [import('../data/schemas/grammaire/reference').TrappingRef]
     | [import('../engine/flowCore').TriggeredEffect]
+    | import('../engine/croissances').OrigineDAmenagement
     | undefined;
   /** Le lancer garanti qui attend le dé de la durée de son Sort. */
   sortGaranti?: SortGaranti;
@@ -2276,6 +2277,8 @@ export interface CascadeStepMeta {
   /** L'établissement d'un héros dont l'étape tire l'Événement (`evenementDInterlude`), et la rangée d'une autre table
    *  jouée à la suite de la tirée. DSLF 060 l.5, l.51 */
   bien?: import('../data/schemas/grammaire/lieu').RefDeLieu;
+  /** Le choix d'aménagement que fait l'étape à l'établissement `bien` (`noyau/amenagements.ts`). ADE3 06 l.42 */
+  amenagement?: import('../engine/croissances').OrigineDAmenagement;
   rangeeDeSuite?: string;
   /** Le travail payé dont l'étape tire la Conscience professionnelle de l'employé, ou teste l'ordre que l'employeur lui
    *  donne (`interludeFlow.ouvrirLeTravailPaye`), et le modificateur de l'employé qui le bâcle faute d'ordre.
