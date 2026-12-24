@@ -10,7 +10,7 @@ import {
   creerPartie, etatInitialDuJeu, activeCombatant, actionGate, offresDeLActif,
   type ActionCtx, type EntreesDeLaPartie, type Intention, type Jeton, type Partie, type ResultatDeLAppel,
 } from './index';
-import { poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { hasCondition, poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { ACTION_GATES } from './actionRegistry';
 import { ACTIONS, type ActionDef } from '../data/index';
 import { aRecharger } from '../engine/weaponLoad';
@@ -181,7 +181,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
   });
 
   it('Viser n’est plus offert au tireur déjà en joue (pertinence, LDB 14 l.61)', () => {
-    const tireur = (c: Combatant) => c.kind === 'heros' && c.weapons.some((w) => w.type === 'distance');
+    const tireur = (c: Combatant) => c.kind === 'heros' && !hasCondition(c, 'brise') && c.weapons.some((w) => w.type === 'distance');
     const partie = auTour('combat-naval', tireur);
     try {
       const id = activeCombatant(partie.etat().battle!)!.id;
