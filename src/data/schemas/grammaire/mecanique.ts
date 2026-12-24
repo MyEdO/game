@@ -1237,6 +1237,13 @@ const DECLARATIONS_D_OPS = {
     crans: z.number().int().refine((n) => n !== 0, 'au moins un cran'),
   }), { op: { label: "opération" }, crans: { label: "catégories de Taille" } }),
   premierEvite: premierEviteSchema,
+  /** Lu par `effetDuVentSur` (`noyau/shipCrew.ts`). MDG 11 l.225 ; MDG 02 l.252 ; LDB 42 l.60 */
+  vent: nommerChamps(z.strictObject({
+    op: z.literal('vent'),
+    force: ref('seaWind').optional(),
+    cran: z.number().int().refine((n) => n !== 0, 'au moins un cran').optional(),
+    favorable: z.literal(true).optional(),
+  }).refine((v) => v.force !== undefined || v.cran !== undefined || v.favorable !== undefined, { message: 'vent VIDE : nommer « force », « cran » ou « favorable ».' }), { op: { label: "opération" }, force: { label: "force imposée" }, cran: { label: "crans de force" }, favorable: { label: "jamais contraire" } }),
   /** Lu par `apercoit` (`engine/perception.ts`). LDB 48 l.625-637 ; VDM 12 l.556 */
   inapercu: nommerChamps(z.strictObject({
     op: z.literal('inapercu'),
@@ -4903,6 +4910,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   immunitePsy: 'Immunité à un Trait Psychologique',
   peurInspiree: 'Peur inspirée à des créatures',
   tailleEnForceOpposee: 'Taille comptée aux Tests opposés de Force',
+  vent: 'Vent que subit la coque visée',
   inapercu: 'Inaperçu : invisible, ou pris pour autre chose',
   percer: 'Voit à travers l’invisible, l’illusion ou la fumée',
   revele: 'Démasqué : rien ne le cache plus',

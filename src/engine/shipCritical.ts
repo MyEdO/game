@@ -110,8 +110,10 @@ export function opsDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuP
   return entreeDuCritiqueDeNavire(cle, cat).entree.ops ?? [];
 }
 
-/** MDG 13 l.655-699 */
+/** Porte sur `cible` les États navals et les effets actifs de `source`, l'autre copie de la même coque (rencontre, trajet).
+ *  MDG 13 l.655-699 ; LDB 46 l.119 */
 export function synchroniserLesEtatsNavals(cible: Combatant, source: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
+  cible.activeEffects = structuredClone(source.activeEffects);
   const idsNavals = idsDesEtatsDuLivre('mer-des-griffes', cat);
   if (!idsNavals?.size) return;
   const naval = (etat: ConditionInstance) => idsNavals.has(etat.id);

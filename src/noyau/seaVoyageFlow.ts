@@ -704,7 +704,7 @@ function effectiveSeaM(get: Get): { m: number | null; propulsion: PropulsionEnVi
   const hull = plan.vehicle!;
   const propulsion = propulsionEnJeu(get, hull);
   const { propulsion: { vent }, avarie } = propulsion;
-  const croisiere = propulsion.m + navalMoveMod(hullNavalTraits(hull, cat), cat);
+  const croisiere = propulsion.m + navalMoveMod(hull, cat);
   const fouling = foulingEffects(vessel?.fouling?.level ?? 0, cat);
   // Forcer le rythme (MDG 13 l.95-107) : le bonus de M du jour n'est acquis que si le Test du jour a été RÉUSSI
   // ('reussite' — posé par la boucle à l'étape Progression).

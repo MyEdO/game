@@ -117,6 +117,7 @@ import {
   brancheDeLEtape,
   optionsDuChoixDu,
   confierLaSuite,
+  jouerSurLeNavire,
   porterOpsCtx,
   ctxRepris,
   comptePorteursDeSuite,
@@ -772,6 +773,14 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
     feuille: (node, reste) => {
       if (node.effet.type !== 'ops') return undefined;
       const { on, heroId } = node.effet;
+      if (on === 'navire') {
+        const avant = comptePorteursDeSuite(ctx.get());
+        jouerSurLeNavire(ctx.get, ctx.set, node.effet, oc, (vivant.caster ?? vivant.target)?.id);
+        if (comptePorteursDeSuite(ctx.get()) <= avant) return undefined;
+        const steps = reste().etapes;
+        if (steps.length && vivant.target) confierLaSuite(ctx.set, [suiteDeCombat(ctx, vivant.target, oc, { kind: 'sequence', etapes: steps })]);
+        return FIN_DU_FLOW;
+      }
       const unit = heroId !== undefined ? porteurParId(ctx.get(), heroId) : on === 'caster' ? vivant.caster : vivant.target;
       if (!unit) return undefined;
       // Trait psy envers une personne CHOISIE (VDM 10 l.327) : la personne est désignée AVANT `applyOps`.

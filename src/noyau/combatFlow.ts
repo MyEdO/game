@@ -106,6 +106,7 @@ import { TEMPO } from './monde/tempo';
 import { beatHold } from './combatDirector';
 import { programmer } from './plateforme';
 import { directionVers, facingToward, DELTA_DIR8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
+import { navireVise } from './navireOps';
 import { setVesselHull, activeSeaPrecipitation, coqueDuNavireDeCampagne } from './seaVoyageFlow';
 import { visibilityTestDRMods } from '../engine/seaWeather';
 import { tableDeLaCoque } from '../engine/shipBuild';
@@ -458,6 +459,8 @@ import {
   spellFlowFor,
   cibleLue,
   spellOps,
+  sortAUnePasse,
+  opsDuSortAuNavire,
   flowHasFreeAttack,
   flowPorteUneOp,
   type DeclencheurDAttaqueGratuite,
@@ -7896,10 +7899,20 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
 
 // (Le sommeil de groupe vit dans noyau/restFlow — `sleepParty`, source unique de la nuit.)
 
-/** Un Sort qui vise une bête du lanceur (`SpellTarget` `bete`) admet-il `cible` ? Tout autre Sort l'admet. VDM 02 l.336 */
-export const viseSaBete = (s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Pick<Combatant, 'id'>, { target }: Pick<SpellData, 'target'>, cible: Combatant): boolean =>
-  target?.kind !== 'bete' || autresDuLien(s, lanceur, (p) => p.uid === cible.id)
-    .some((b) => !!b.traits?.some((t) => target.traits.some((id) => id === t.id)));
+/** Le refus de viser `cible` d'un Sort dont la Cible est une bête du lanceur ou un navire (`SpellTarget`) ; aucun autre Sort ne la
+ *  refuse. VDM 02 l.336 ; MDG 10 l.262 */
+export function refusDeLaCibleNommee(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: Pick<SpellData, 'id' | 'target'>, cible: Combatant): RaisonDuRefus | null {
+  const { target } = spell;
+  if (target?.kind === 'bete') {
+    return autresDuLien(s, lanceur, (p) => p.uid === cible.id).some((b) => !!b.traits?.some((t) => target.traits.some((id) => id === t.id)))
+      ? null : { motif: 'cibleHorsDesBetes', sort: { id: spell.id } };
+  }
+  if (target?.kind !== 'navire') return null;
+  const cat = catalogueDu(s);
+  const ctx = combatConditionCtx(cible, { caster: lanceur, now: s.gameTime, catalogue: cat }, faitsDuLieu(() => ({ ...s, catalogue: cat })));
+  const fermee = [{ kind: 'navire', who: 'target' } as const, ...(target.affects ? [target.affects] : [])].find((c) => !evalCondition(c, ctx, cat));
+  return fermee ? { motif: 'conditionDeLancement', sort: { id: spell.id }, condition: fermee } : null;
+}
 
 /** Le refus de lancer `spell` de `caster` sur `cible`, ou sur la case où `cible` se tient quand il vise un point : sa Condition de
  *  lancement fermée, ou son usage unique déjà dépensé sur elle. LDB 43 l.91, l.115 ; LDB 42 l.86 ; EDOC 13 l.370 */
@@ -7943,7 +7956,8 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
   const refuse = refusSelonLaCible(s, caster, spell, target);
   if (refuse) return { reason: 'cible-invalide', refus: refuse };
   if (caster.id !== target.id && estDisparu(s.battle, target.id)) return { reason: 'los', refus: { motif: 'sansLigneDeVue', sort: { id: spell.id } } };
-  if (!viseSaBete(s, caster, spell, target)) return { reason: 'cible-invalide', refus: { motif: 'cibleHorsDesBetes', sort: { id: spell.id } } };
+  const horsDeLaCible = refusDeLaCibleNommee(s, caster, spell, target);
+  if (horsDeLaCible) return { reason: 'cible-invalide', refus: horsDeLaCible };
   if (!s.battle || !caster.pos || !target.pos || caster.id === target.id) return null;
   if (spell.cibleObjet && !objetsDeMetal(target, spell.cibleObjet, cat).length) return { reason: 'cible-invalide', refus: { motif: 'sansObjetVise', sort: { id: spell.id } } };
   const range = porteeAvecSesOptions(caster, spell, echelleDe(s.scene), cat);
@@ -8094,6 +8108,7 @@ export function refusDIncanter(s: JeuAvecCatalogue, caster: Combatant, spell: Sp
   if (interdite) return interdite;
   const blocked = castBlockedBy(caster, priere ? 'priere' : 'langue', cat);
   if (blocked) return { motif: priere ? 'priereBloquee' : 'incantationBloquee', qui: nomDe(caster), par: dataLabel(blocked) };
+  if (opsDuSortAuNavire(spell.effects).length && !navireVise(s)) return { motif: 'sansNavire' };
   const talentManquant = prayerTalentMissing(caster, spell, cat);
   if (talentManquant) return { motif: 'talentDePriereManquant', qui: nomDe(caster), talent: talentManquant };
   const suspendu = talentSuspenduDuSort(caster, spell, cat);
@@ -8787,7 +8802,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
       ...(data.voisins ? { voisins: (t: Combatant) => voisinsDeLaZone(get, enemy, data, centreDirectDeLaZone(data, enemy, t), [t], 0) } : {}),
       ...(data.breathAttack ? { souffle: valeurDuSouffleDuSort(get, enemy, data, data.breathAttack) } : {}),
       ...(chaine ? { rebond: (de: Combatant, touchees: readonly string[]) => prochainRebond(get, enemy, de, touchees, mesuresDuRebond(get, enemy, data, chaine)) } : {}),
-      vise: (c) => voitPourSonSort(c) && viseSaBete(get(), enemy, data, c) && !refusSelonLaCible(get(), enemy, data, c)
+      vise: (c) => voitPourSonSort(c) && !refusDeLaCibleNommee(get(), enemy, data, c) && !refusSelonLaCible(get(), enemy, data, c)
         && (typeof shape === 'object' || spellIsOffensive(data, get().catalogue) || !isSpellActive(data.id, undefined, [c], [], get().catalogue)),
     });
   }
@@ -10083,7 +10098,7 @@ export function applyCast(
     // Effets sur le LANCEUR (feuilles `on:'caster'` de `spell.effects` — Vol de vie « retirez tout État
     // Exténué dont vous souffrez », buffs de soi d'un sort offensif) : appliqués UNE seule fois par lancement.
     // Le Sort qui n'a touché personne n'a pas d'effet. LDB 46 l.105 ; CRB 070 l.35
-    if (spellOps(spell.effects, 'caster').length && !(targets.length && targets.every(contactManque))) {
+    if (sortAUnePasse(spell.effects, 'caster') && !(targets.length && targets.every(contactManque))) {
       logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), { ...ctxDuLancer(get, set, caster, spell, {
         sl: slFor(caster), duree: dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds),
         overcastDurationSteps, drDOption, chosenTableRolls, sourceSpell, critique, formeChoisie: extras?.formeChoisie, centreDeZone: extras?.pose?.centre,

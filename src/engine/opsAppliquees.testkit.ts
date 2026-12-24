@@ -168,6 +168,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   },
   { nom: 'inapercu', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'inapercu', forme: 'invisible' }], attendus: () => unique({ op: 'inapercu', forme: 'invisible' }, { rounds: 3 }) },
   { nom: 'percer', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'percer', quoi: ['fumee'] }], attendus: () => unique({ op: 'percer', quoi: ['fumee'] }, { rounds: 3 }) },
+  { nom: 'vent', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'vent', cran: 1 }], attendus: () => unique({ op: 'vent', cran: 1 }, { rounds: 3 }) },
   { nom: 'revele', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'revele' }], attendus: () => unique({ op: 'revele' }, { rounds: 3 }) },
   {
     nom: 'tantQue', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'tantQue', si: { kind: 'pleinAir' }, passive: [{ op: 'testMod', amount: 10 }] }],

@@ -121,6 +121,7 @@ import {
   faitDePossession,
   objetPossede,
   sourceDuLot,
+  nomDeSource,
   type Applique,
   type FaitApplique,
 } from '../engine/faits';
@@ -1834,6 +1835,12 @@ function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, nu
   jouerSurLesCibles(env, targets, feuille, e.portee);
   const serie = feuille.ops.find(estOpDAttaquesSubies);
   if (serie) ouvrirLeNombreDAttaquesSubies(env.set, serie, { heros: targets[0] });
+}
+
+/** Joue la feuille `e` (`on: 'navire'`) d'un Flow de combat ou de Sort, sous son contexte `ctx` et au nom de `porteurId`, comme
+ *  celle d'une scène (`jouerLaFeuille`). MDG 10 l.284 */
+export function jouerSurLeNavire(get: Get, set: SetFn, e: EffectOp, ctx: OpsCtx, porteurId: string | undefined): void {
+  jouerLaFeuille(makeEffectEnv(get, set, ctx.issue, nomDeSource(ctx), porteurId === undefined ? undefined : { heroId: porteurId }), e);
 }
 
 /** Le contexte d'ops d'une feuille jouée par le marcheur de scène. */

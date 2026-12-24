@@ -1047,7 +1047,7 @@ const refuseLAdversaire = (c: Condition): boolean =>
 export const opsContreUnAdversaire = (flow: Flow | undefined): GameOp[] =>
   flow ? spellOpsVisees(reecrireFlow(flow, (n) => (n.kind === 'si' && refuseLAdversaire(n.condition) ? n.sinon ?? EMPTY_FLOW : n)), 'target') : [];
 
-function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster', visees: boolean): GameOp[] {
+function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster' | 'navire', visees: boolean): GameOp[] {
   const out: GameOp[] = [];
   const visiter = (f: Flow<E>): void => {
     walkFlow(f, (n) => {
@@ -1064,11 +1064,21 @@ function opsDuSort<E>(flow: Flow<E> | undefined, on: 'target' | 'caster', visees
   return out;
 }
 
-/** TOUTES les ops EffectOp d'un Flow de sort (target + caster) — pour qualifier la mécanisation d'un
+/** Le Flow d'un sort porte-t-il une feuille jouée par la passe `on` (`porteurDeFeuille`) ? */
+export function sortAUnePasse(flow: Flow | undefined, on: 'target' | 'caster'): boolean {
+  let vue = false;
+  if (flow) walkFlow(flow, (n) => { if (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.ops.length && porteurDeFeuille(n) === on) vue = true; });
+  return vue;
+}
+
+/** Les ops d'un sort au navire de campagne (feuilles `on: navire`). MDG 10 l.284 */
+export const opsDuSortAuNavire = (flow: Flow | undefined): GameOp[] => opsDuSort(flow, 'navire', false);
+
+/** TOUTES les ops EffectOp d'un Flow de sort (target + caster + navire) — pour qualifier la mécanisation d'un
  *  sort (`spellSupport`) sans privilégier une cible : un effet de lanceur (invocation, zone, vol de
  *  vie) compte autant qu'un effet de cible. */
 export function spellEffectOps<E = EffectOp>(flow: Flow<E> | undefined): GameOp[] {
-  return [...spellOps(flow, 'target'), ...spellOps(flow, 'caster')];
+  return [...spellOps(flow, 'target'), ...spellOps(flow, 'caster'), ...opsDuSort(flow, 'navire', false)];
 }
 
 /**
@@ -1130,9 +1140,10 @@ export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'targe
   return keep(flow);
 }
 
-/** Porteur qu'une feuille de sort adresse : `on` d'un EffectOp, `target` par défaut et pour une feuille non-ops. */
+/** Passe qui joue une feuille de sort : celle du lanceur pour `on: caster` et pour le navire (`on: navire`), que le lancer touche
+ *  une fois, celle de la cible sinon. */
 function porteurDeFeuille<E>(f: Extract<Flow<E>, { kind: 'effet' }>): 'target' | 'caster' {
-  return isEffectOp(f.effet) && f.effet.on === 'caster' ? 'caster' : 'target';
+  return isEffectOp(f.effet) && (f.effet.on === 'caster' || f.effet.on === 'navire') ? 'caster' : 'target';
 }
 
 /** Passe où se joue un nœud INTERACTIF d'un sort : celle de la cible dès qu'il porte une feuille de cible ou

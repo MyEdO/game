@@ -49,7 +49,7 @@ import type { TravelMode } from '../engine/travel';
 import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
-import { hullNavalTraits, navalMoveMod } from '../engine/navalTraits';
+import { navalMoveMod } from '../engine/navalTraits';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -235,7 +235,7 @@ export function coqueDeDescente(
  *  MSRC 07 l.38, l.41, l.172-178 ; LDB 51 l.178 ; MDG 12 l.293 ; MDG 13 l.710-718, l.751-756 ; MSRC 12 l.21. */
 export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const { m, avarie } = riverPropulsion(coque, cat);
-  const normale = m + navalMoveMod(hullNavalTraits(coque, cat), cat);
+  const normale = m + navalMoveMod(coque, cat);
   return route.speed?.[mode] ?? (avarie.bloque ? Math.max(0, normale) : mApresAvarie(normale, avarie));
 }
 

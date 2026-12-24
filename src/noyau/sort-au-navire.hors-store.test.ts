@@ -1,0 +1,170 @@
+/**
+ * #6232 — Un Sort vise un navire et agit sur lui : sa coque porte les effets actifs, que lisent la manœuvre, le voyage et
+ * l'horloge, et l'op de navire se joue au navire de campagne. MDG 10 l.262-268, l.284 ; MDG 11 l.215, l.225 ; LDB 42 l.60
+ */
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { SpellData } from '../data';
+import { effetsDeSortSchema, spellTargetSchema } from '../data/schemas/grammaire/sort';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { applyOps, type GameOp } from '../engine/ops';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { createHero } from '../engine/character';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { navalTestTypeDR } from '../engine/navalTraits';
+import { etatDeLaJauge } from '../engine/jauges';
+import type { Combatant } from '../engine/types';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { planEnMer } from './aubeDeVoyage.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { imposerLesD100 } from './battleRng.testkit';
+import { carteDeMer } from './carteDeMer.testkit';
+import { draineEtapes } from './cascade.testkit';
+import { castTargetBlock } from './combatFlow';
+import { shipManeuverParams } from './shipManeuver';
+import { propulsionEnJeu, ventSurLaCoque } from './shipCrew';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+
+const feuille = (on: string, ...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as NonNullable<SpellData['effects']>;
+const surLaCoque = (nom: string, ...ops: object[]) => sortDeTest(nom, {
+  range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'navire' }, duration: { kind: 'clock', value: 30, unit: 'minutes' }, effects: feuille('target', ...ops),
+});
+const COURANTS = surLaCoque('courants', { op: 'moveMod', mod: -1 }, { op: 'skillDRBonus', testType: { id: 'manoeuvre' }, bonus: -1 });
+const VOIE = { ...surLaCoque('voie', { op: 'condition', id: { id: 'voie-d-eau' }, value: { surLaCible: { condition: 'voie-d-eau' } } }), target: { kind: 'navire', affects: { kind: 'compare', subject: { who: 'target', condition: 'voie-d-eau' }, op: '>=', value: 1 } } } as typeof COURANTS;
+const HUMEUR = sortDeTest('humeur', { effects: feuille('navire', { op: 'jauge', jauge: { id: 'humeur-de-manann' }, delta: { sign: 1, dice: { n: 0, sides: 10, plus: 3 } } }) });
+poserLesSorts(COURANTS, VOIE, HUMEUR);
+
+let banc: Banc;
+const g = () => banc.getState();
+const mage = (): Combatant => {
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 1, careerTalent: { id: 'magie-mineure' } }, g().catalogue);
+  return { ...h, characteristics: { ...h.characteristics, intelligence: 60, 'force-mentale': 50 }, spells: [COURANTS.id, VOIE.id, HUMEUR.id],
+    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] as Combatant['skills'], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] };
+};
+/** Le mage au port, puis en mer par la route de fixture ; `vent` d'ouest, cap à l'est. */
+const embarquer = (vent = 'legere-brise', vehicleId = 'cogue') => {
+  banc.setState({
+    party: [mage()], battle: null, worldMap: carteDeMer, travelPlan: null, pendingCascade: null, gameTime: 8 * 60, lastUpkeepDay: 0,
+    vessel: { uid: 'navire-1', vehicleId, crew: [{ roleId: 'mousse', count: 15 }] },
+  } as never);
+  const plan = planEnMer(g, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
+  banc.setState({ travelPlan: { ...plan, sea: { ...plan.sea!, weather: { ...plan.sea!.weather!, vent } } } } as never);
+};
+const coque = () => g().travelPlan!.vehicle!;
+const lancer = (spellId: string, cible?: string) => {
+  g().incanterLeSort(g().party[0].id, spellId, cible);
+  if (g().refus) return g().refus!.raison;
+  imposerLesD100(21);
+  g().jetLancer('incantation');
+  g().jetValider('incantation');
+  draineEtapes(g);
+  return null;
+};
+const poserSur = (c: Combatant, ops: GameOp[], minutes = 30) => applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, label: 'Sort', now: g().gameTime, defaultUntilTime: g().gameTime + minutes, catalogue: g().catalogue });
+const allure = (c: Combatant) => {
+  const p = propulsionEnJeu(g, c);
+  return shipManeuverParams(c, 'maritime', g().catalogue, p.propulsion.id, ventSurLaCoque(g(), c));
+};
+beforeEach(() => { banc = ouvrirLeBanc(); g().ensemencerLeTirage(7); embarquer(); });
+
+describe('Cible « navire »', () => {
+  const batir = (id: string, creatureId: string, x: number): Combatant => combattantDeTest({ id, label: id, kind: 'ennemi', bodyShape: 'vehicule', creatureId, pos: { x, y: 0 }, conditions: [], weapons: [] });
+  it('en combat : la coque à portée, jamais un corps, ni une coque hors de portée', () => {
+    const lanceur = { ...g().party[0], pos: { x: 0, y: 0 } };
+    const corps = combattantDeTest({ id: 'corps', label: 'corps', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const [pres, loin] = [batir('pres', 'cogue', 3), batir('loin', 'cogue', 200)];
+    banc.setState({ battle: { combatants: [lanceur, corps, pres, loin], order: [lanceur.id], turn: 0, log: [], zones: [] } as never, scene: null as never });
+    const refus = (c: Combatant): { motif: string } | undefined => castTargetBlock(g, lanceur, entreeDe('spells', COURANTS.id, g().catalogue)!, c)?.refus;
+    expect([refus(pres), refus(loin)?.motif, refus(corps)]).toEqual([undefined, 'sortHorsDePortee', { motif: 'conditionDeLancement', sort: { id: COURANTS.id }, condition: { kind: 'navire', who: 'target' } }]);
+  });
+
+  it('en voyage : la coque du trajet, sans la nommer ; à terre, refus', () => {
+    expect(lancer(COURANTS.id)).toBeNull();
+    expect(coque().activeEffects?.flatMap((e) => e.passive ?? [])).toEqual([{ op: 'moveMod', mod: -1 }, { op: 'skillDRBonus', testType: { id: 'manoeuvre' }, bonus: -1 }]);
+    banc.setState({ travelPlan: null });
+    expect(lancer(COURANTS.id)).toMatchObject({ motif: 'conditionDeLancement' });
+  });
+
+  it('« affects » trie les coques', () => {
+    expect(lancer(VOIE.id, coque().id)).toMatchObject({ motif: 'cibleAbsente' });
+    expect(parserSousCatalogue(spellTargetSchema, { kind: 'navire', affects: { kind: 'navire', who: 'target' } }, g().catalogue).success).toBe(true);
+  });
+});
+
+describe('Effets actifs de la coque', () => {
+  it('−1 M et −1 DR à la manœuvre, jusqu’à l’échéance, et la sauvegarde les garde', () => {
+    const avant = allure(coque()).baseM;
+    const dr = () => navalTestTypeDR(coque(), 'manoeuvre', g().catalogue);
+    const drAvant = dr();
+    lancer(COURANTS.id);
+    expect(dr()).toBe(drAvant - 1);
+    expect(allure(coque()).baseM).toBe(avant - 1);
+    banc.setState({ travelPlan: JSON.parse(JSON.stringify(g().travelPlan)) });
+    expect(allure(coque()).baseM).toBe(avant - 1);
+    g().avancerLeTemps(31);
+    expect(coque().activeEffects ?? []).toEqual([]);
+    expect(allure(coque()).baseM).toBe(avant);
+  });
+});
+
+describe('Vent sur la coque', () => {
+  const pct = () => ventSurLaCoque(g(), coque());
+  it('calme plat imposé : le voilier s’arrête, la galère passe aux avirons', () => {
+    poserSur(coque(), [{ op: 'vent', force: { id: 'calme-plat' } }]);
+    expect(allure(coque()).propulsionBloquee).toBe(true);
+    embarquer('brise-fraiche', 'galere-de-guerre');
+    poserSur(coque(), [{ op: 'vent', force: { id: 'calme-plat' } }]);
+    expect(allure(coque())).toMatchObject({ propulsionBloquee: false, competence: { id: 'ramer' } });
+  });
+
+  it('un cran de plus sur le vent du jour, borné au plus fort', () => {
+    expect(pct()).toMatchObject({ pctSail: 0 });
+    poserSur(coque(), [{ op: 'vent', cran: 1 }]);
+    expect(pct()).toMatchObject({ pctSail: 10 });
+    poserSur(coque(), [{ op: 'vent', cran: 9 }]);
+    expect(pct()).toEqual({ affaler: true });
+  });
+
+  it('favorable : ni pourcentage négatif, ni voiles à affaler', () => {
+    const { sea } = g().travelPlan!;
+    banc.setState({ travelPlan: { ...g().travelPlan!, sea: { ...sea!, weather: { ...sea!.weather!, vent: 'vent-modere' }, windFrom: 'est' } } });
+    expect(pct()).toMatchObject({ pctSail: -50 });
+    poserSur(coque(), [{ op: 'vent', favorable: true }]);
+    expect(pct()).toEqual({ pctSail: 0, pctOther: 0 });
+  });
+
+  it('en combat, le vent du jour se prend au cap de la coque ; oblique, de côté', () => {
+    embarquer('vent-modere');
+    const ennemi = combattantDeTest({ id: 'ennemi', label: 'ennemi', kind: 'ennemi', bodyShape: 'vehicule', creatureId: 'cogue', pos: { x: 1, y: 1 }, conditions: [], weapons: [] });
+    const au = (cap: string) => {
+      banc.setState({ battle: { combatants: [ennemi], order: ['ennemi'], turn: 0, log: [] } as never, facing: { ennemi: cap } as never, scene: null as never });
+      return ventSurLaCoque(g(), ennemi)?.pctSail;
+    };
+    expect([au('O'), au('E'), au('NE')]).toEqual([-50, 25, 25]);
+    const calme = shipManeuverParams(ennemi, 'maritime', g().catalogue);
+    expect(shipManeuverParams(ennemi, 'maritime', g().catalogue, undefined, { pctSail: -50 }).baseM).toBe(Math.round(calme.baseM / 2));
+  });
+});
+
+describe('Régime du navire', () => {
+  const admis = (on: string, op: object) => parserSousCatalogue(effetsDeSortSchema, feuille(on, op), g().catalogue).success;
+  it('une op de navire ne s’admet qu’à la feuille du navire', () => {
+    const mod = { op: 'navireMod', m: -1, jusqua: { jours: 1 } };
+    expect([admis('navire', mod), admis('target', mod), admis('caster', mod)]).toEqual([true, false, false]);
+  });
+
+  it('la Voie d’eau double par ses propres pions', () => {
+    applyOps(coque(), [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 3 }], { auteurId: null, idNeuf: idsDeTest, label: 'coup', catalogue: g().catalogue });
+    expect(lancer(VOIE.id)).toBeNull();
+    expect(coque().conditions.find((x) => x.id === 'voie-d-eau')?.value).toBe(6);
+  });
+
+  it('l’Humeur du navire de campagne bouge une fois ; sans navire, le lancement se refuse', () => {
+    const humeur = () => etatDeLaJauge(g().vessel!.jauges, entreeDe('jauges', 'humeur-de-manann', g().catalogue)!).score;
+    const avant = humeur();
+    expect(lancer(HUMEUR.id)).toBeNull();
+    expect(humeur()).toBe(avant + 3);
+    banc.setState({ travelPlan: null, vessel: null });
+    expect(lancer(HUMEUR.id)).toEqual({ motif: 'sansNavire' });
+  });
+});
