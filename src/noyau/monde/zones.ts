@@ -22,7 +22,7 @@ import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/
 import { chebyshev, porteeEnCases } from '../../engine/grid';
 import { isStructure, structureFaceCells } from '../../engine/structures';
 import type { Combatant, EffectSource, HitLocation } from '../../engine/types';
-import type { FormuleSansTirage, GameOp, OpsCtx, RaisonSansObjet } from '../../engine/ops';
+import type { FormuleSansTirage, GameOp, OpPassive, OpsCtx, RaisonSansObjet } from '../../engine/ops';
 import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique';
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import { EMPTY_FLOW, type Flow, type FlowTest } from '../../engine/flowCore';
@@ -73,6 +73,8 @@ export interface BattleZone {
   gate?: GateDeZone;
   /** Aucun gain de Corruption pour les occupants tant que la zone est active (Protection de Phâ). */
   noCorruption?: boolean;
+  /** Ce que la zone projette sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 */
+  passive?: OpPassive[];
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
   casterId?: string;
   /** DR obtenu au Test d'Incantation qui a posé la zone, que `perRound` et `onCross` lisent réduit pour chaque visé (`spellSLFor`) ;
@@ -136,7 +138,7 @@ export const aPasVers = (depart: Pt, cap: Dir8, n: number, echelle: Echelle): Pt
   return { ...ancreDePart(depart), x: depart.x + pas * gx, y: depart.y + pas * gy };
 };
 
-/** Le centre d'un vortex de `rayon` au contact du corps `lanceur`, vers `cap`, sans le couvrir. VDM 02 l.80 */
+/** Le centre d'un vortex de `rayon` au contact du corps `lanceur`, vers `cap`, sans le couvrir. VDM 02 l.78 */
 export function centreAuContact(scene: Scene | null, lanceur: Corps, rayon: number, cap: Dir8, cat: Catalogue): Pt {
   const echelle = echelleDe(scene);
   if (estContinue(echelle)) return aPasVers(lanceur.pos, cap, rayon + porteeEnCases(rayonDuCorps(lanceur, sceneMetresPerTile(scene), cat), echelle), echelle);
@@ -151,7 +153,7 @@ export const trajetDuVortex = (centre: Pt, cap: Dir8 | null, distance: number, e
   Array.from({ length: (cap ? Math.ceil(distance) : 0) + 1 }, (_, n) => (cap ? aPasVers(centre, cap, Math.min(n, distance), echelle) : { ...centre }));
 
 /** Ceux de `presents` qu'un disque de `rayon` touche le long de `trajet`, une fois chacun, dans l'ordre où il les atteint ;
- *  à une échelle continue, la bande qui mène d'un point du trajet au suivant comprise. VDM 02 l.81 */
+ *  à une échelle continue, la bande qui mène d'un point du trajet au suivant comprise. VDM 02 l.79 */
 export function balayes<C extends CorpsDeZone>(scene: Scene | null, presents: readonly C[], trajet: readonly Pt[], rayon: number, cat: Catalogue): C[] {
   const echelle = echelleDe(scene);
   const pas = trajet.map((p, n): PartDeZone[] => {
@@ -193,7 +195,7 @@ type CorpsDeZone = Pick<Combatant, 'pos' | 'size' | 'footprint'>;
 
 /** `tiles` couvrent-elles le corps `c`, à son étage : une case au moins de son empreinte, ou, à une échelle continue, une
  *  forme à son débord près (`debordDuCorps`), au même niveau de `scene` (`memeNiveau`) ? SEULE appartenance d'un corps à des
- *  cases. LDB 47 l.28 ; VDM 02 l.81 */
+ *  cases. LDB 47 l.28 ; VDM 02 l.79 */
 export function casesCouvrent(tiles: readonly PartDeZone[], c: CorpsDeZone, scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus()): boolean {
   const { pos } = c;
   if (!pos) return false;
@@ -437,7 +439,7 @@ export function wallTiles(from: PiedPose, center: PiedPose, lengthTiles: number,
   return out;
 }
 
-/** L'entrée du journal du déplacement de la zone `z`, de `metres` vers `cap`, `null` sur place. VDM 02 l.81-97 */
+/** L'entrée du journal du déplacement de la zone `z`, de `metres` vers `cap`, `null` sur place. VDM 02 l.79-97 */
 export const entreeDeDeplacement = (z: BattleZone, cap: Dir8 | null, metres: number): EntreeDuJournal =>
   ({ sorte: 'zone', zone: sourceDuLot(z), issue: 'deplacee', deplacement: cap && { cap, metres } });
 

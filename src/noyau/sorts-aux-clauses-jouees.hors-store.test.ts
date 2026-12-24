@@ -6,7 +6,16 @@ import { describe, expect, it } from 'vitest';
 import { severiteDuPorteur } from '../engine/critical';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
-import { cibleDuTest, jeterLeDe, relancer, type JetDeTest } from '../engine/tests';
+import { cibleDuTest, jeterLeDe, probabiliteDeReussite, relancer, seuilModule, type JetDeTest } from '../engine/tests';
+import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
+import { EMPTY_FLOW } from '../engine/flowCore';
+import { skillDRBonusLines } from '../engine/ops';
+import { TIME_COST } from '../engine/timeCost';
+import { imposerLesD100 } from './battleRng.testkit';
+import { runFlow } from './combatEffects';
+import { testFlow } from './monde/flow';
+import { chancesDuJet } from './soldeDuJet';
+import { jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { COND, drDesEffets, stacks, testStatePenaltyParts } from '../engine/conditions';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
@@ -19,10 +28,9 @@ import { contexteDeQuiSOppose } from './combat/triggeredTest';
 import { draineEtapes } from './cascade.testkit';
 import { jouerLeRachat } from './consumableFlow';
 import { actionDePlusOfferte } from './endTurnGuard';
-import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { auCombat, CAT, dits, incanter, MORT_VIVANT, repondre, sort, valider } from './optionsDeSurincantation.testkit';
-import type { Banc } from './banc.testkit';
+import { mettreLeMJ, type Banc } from './banc.testkit';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const cles = (banc: Banc) => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]?.options?.map((o) => o.key) ?? []; };
@@ -47,10 +55,19 @@ function lancer(combat: ReturnType<typeof auCombat>, id: string, cible: string, 
   repondre(combat.banc, ...reponses);
   return combat;
 }
-const jet = (porteur: string, teste: JetDeTest['teste'], plus: Partial<JetDeTest> = {}): JetDeTest => ({ porteur, teste, ...plus });
+const jet = <T extends JetDeTest['teste']>(porteur: string, teste: T, plus: Partial<JetDeTest> = {}): JetDeTest & { readonly teste: T } => ({ ...plus, porteur, teste });
 /** Le DR et le dé d'un Test à 50, le dé à 35. */
 const tester = (j: JetDeTest) => { const r = jeterLeDe(j, 35, cibleDuTest(50, 'intermediaire')); return [r.sl, r.roll]; };
 const LANGUE = { skill: { id: 'langue', spec: 'magick' } };
+
+/** Le Round suivant s'ouvre, les Tours de tous passés. */
+const roundSuivant = ({ banc }: ReturnType<typeof auCombat>) => {
+  const depart = banc.getState().battle!.round;
+  for (let i = 0; i < 12 && banc.getState().battle!.round === depart; i++) { banc.getState().terminerLeTour(); draineEtapes(banc.getState); }
+  lancerLeRoundDu(banc);
+  draineEtapes(banc.getState);
+  expect(banc.getState().battle!.round).toBe(depart + 1);
+};
 
 describe('Poids des années (VDM 09 l.448-451)', () => {
   const cible = (plus: Partial<Combatant> = {}) => auCombat({ id: 'c', x: 3, kind: 'heros', plus: { items: [
@@ -106,6 +123,40 @@ describe('Malédiction de douleur paralysante (LDB 49)', () => {
     expect(droite.activeEffects?.find((e) => e.sequelles)?.duration).toMatchObject({ scale: 'rounds' });
   });
 
+  describe('à la jambe, sur qui court', () => {
+    /** `c`, au Bonus d'Endurance 0, court à son Tour, `avant` joué, puis le Sort lui prend une jambe. */
+    const fauchee = (court: boolean, avant: (combat: ReturnType<typeof auCombat>) => void = () => {}) => {
+      const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { movement: 4, characteristics: { agilite: 90, endurance: 5 } as Combatant['characteristics'] } }, { id: 'adversaire', x: 14 });
+      const { banc, qui } = combat;
+      const order = ['c', 'l'];
+      if (court) {
+        banc.setState({ battle: { ...banc.getState().battle!, order, baseOrder: order, turn: 0 } });
+        banc.getState().ouvrirLaCourse({ x: 9, y: 4 });
+        draineEtapes(banc.getState, 1);
+        expect(qui('c').pos!.x).toBeGreaterThan(3);
+        qui('c').pos = { x: 3, y: 4 };
+        banc.getState().terminerLeTour();
+        draineEtapes(banc.getState, 1);
+      }
+      avant(combat);
+      lancer(combat, 'malediction-de-douleur-paralysante', 'c', 'jambe-gauche');
+      draineEtapes(banc.getState, 1);
+      return qui('c');
+    };
+    const issue = (c: Combatant) => [stacks(c, COND.aTerre), c.wounds.max - c.wounds.current > 0];
+
+    it('elle tombe, et sa chute la blesse (LDB 49 l.45 ; LDB 15 l.80)', () => { expect(issue(fauchee(true))).toEqual([1, true]); });
+    it('qui n’a pas couru ne tombe pas', () => { expect(issue(fauchee(false))).toEqual([0, false]); });
+    it('la course finit quand s’ouvre son Tour suivant', () => {
+      expect(issue(fauchee(true, (combat) => {
+        const { banc, qui } = combat;
+        roundSuivant(combat);
+        expect(qui('c').aCouru).toBeFalsy();
+        for (let i = 0; i < 4 && banc.getState().battle!.order[banc.getState().battle!.turn] !== 'l'; i++) { banc.getState().terminerLeTour(); draineEtapes(banc.getState); }
+      }))).toEqual([0, false]);
+    });
+  });
+
   it('le bras désigné lâche ce qu’il tenait, l’autre le garde', () => {
     const tenus = (c: Combatant) => (c.weapons ?? []).map((w) => w.uid);
     expect(tenus(sur('bras-gauche')).some((u) => u?.includes('epee'))).toBe(true);
@@ -157,7 +208,44 @@ describe('Les ajouts au prochain Test (VDM 05 l.435, l.486 ; VDM 07)', () => {
     expect(tester(jet('l', { skill: { id: 'esquive' } }))).toEqual([2, 35]);
     const plus = lancer(auCombat({ id: 'c', x: 3 }), 'premonition', 'l', 'lancer-plus/calme');
     expect(tester(jet('l', { skill: { id: 'calme' } }))).toEqual([1, 45]);
+    expect(chancesDuJet(plus.banc.getState(), jet('l', { skill: { id: 'esquive' } }), cibleDuTest(50, 'intermediaire'))).toBe(0.5);
     expect([combat, plus].map(({ qui }) => (qui('l').activeEffects ?? []).filter((e) => e.reverseToken).length)).toEqual([expect.any(Number), 1]);
+  });
+});
+
+describe('Ce que prend le prochain Test', () => {
+  const jeton = (dr: { dr?: number; de?: number }, plus: object = {}, id = 'esquive') => ({ label: id, bonus: 0, duration: { scale: 'permanent' }, reverseToken: { skill: { id }, ...dr, ...plus } }) as unknown as NonNullable<Combatant['activeEffects']>[number];
+  const esquive = jet('l', { skill: { id: 'esquive' } });
+
+  it('l’effet d’un Test d’avant parti, l’Avantage consommé et l’effet gardé sont les bons', () => {
+    const { qui } = auCombat({ id: 'c', x: 3 });
+    qui('l').activeEffects = [jeton({ dr: 1 }, { entame: true }, 'calme'), jeton({}, { sens: 'avantage' }), jeton({ dr: 2 }, {}, 'perception')];
+    expect(jeterLeDe(esquive, 53, cibleDuTest(50, 'intermediaire')).roll).toBe(35);
+    expect(qui('l').activeEffects!.map((e) => e.label)).toEqual(['perception']);
+  });
+
+  it('les chances annoncées comptent les points de d100 (Prémonition)', () => {
+    const { banc, qui } = auCombat({ id: 'c', x: 3 });
+    qui('l').activeEffects = [jeton({ de: -10 })];
+    const cible = cibleDuTest(50, 'intermediaire');
+    expect(chancesDuJet(banc.getState(), esquive, cible)).toBe(0.6);
+    const m = modulationDeLaFiche(qui('l'), { teste: { skill: { id: 'esquive' } } }, cible, CAT)!;
+    expect([probabiliteDeReussite(cible, undefined, CAT, m), seuilModule(cible, m, undefined, CAT)]).toEqual([0.6, 60]);
+  });
+
+  it('un Test forcé sans dé prend l’effet, une fois ; forcé après son dé, il n’en prend pas d’autre', () => {
+    const { banc, qui } = auCombat({ id: 'c', x: 3 });
+    Object.assign(qui('l'), { resilience: 5, resolve: 5 });
+    const forcer = (lanceAvant: boolean) => {
+      qui('l').activeEffects = [jeton({ dr: 2 }, {}, 'calme')];
+      runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'calme' }, difficulty: 'intermediaire', noSupport: true }, EMPTY_FLOW, EMPTY_FLOW), undefined);
+      if (lanceAvant) { imposerLesD100(99); banc.getState().jetLancer('test'); }
+      banc.getState().jetForcerLaReussite('test');
+      const t = banc.getState().pendingTest!;
+      banc.getState().jetValider('test');
+      return [t.success, qui('l').activeEffects!.map((e) => !!e.reverseToken?.entame)];
+    };
+    expect([forcer(false), forcer(true)]).toEqual([[true, [true]], [true, [true]]]);
   });
 });
 
@@ -201,14 +289,6 @@ describe('Ce que la cible subit ou charge', () => {
 });
 
 describe('Les clauses sous un choix', () => {
-  /** Le Round suivant s'ouvre, les Tours de tous passés. */
-  const roundSuivant = ({ banc }: ReturnType<typeof auCombat>) => {
-    const depart = banc.getState().battle!.round;
-    for (let i = 0; i < 12 && banc.getState().battle!.round === depart; i++) { banc.getState().terminerLeTour(); draineEtapes(banc.getState); }
-    lancerLeRoundDu(banc);
-    draineEtapes(banc.getState);
-    expect(banc.getState().battle!.round).toBe(depart + 1);
-  };
   const etats = (c: Combatant) => (c.conditions ?? []).map((e) => e.id);
 
   it('Charme changeant, l’air mort : ni pas, ni Action, ni parole, les sens intacts (VDM 08 l.286)', () => {
@@ -261,17 +341,70 @@ describe('Les clauses sous un choix', () => {
     expect(sansVoix(qui('c'), CAT)).toBeNull();
   });
 
-  const cuirasse = () => auCombat({ id: 'c', x: 3, plus: { armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 } } });
+  const vetu = (...pieces: string[]) => {
+    const combat = auCombat({ id: 'c', x: 3, plus: { items: pieces.map((id) => objet(id, { equipped: true })) } });
+    recomputeLoadout(combat.qui('c'), CAT);
+    return combat;
+  };
+  const cuirasse = () => vetu('cotte-de-mailles', 'chausses-de-mailles');
   const armure = (c: Combatant) => Object.values(c.armour).reduce((n, v) => n + v, 0);
 
   it('Inscription, le jet d’acide : le Point d’Armure tombe au bout de 10 Rounds (VDM 05 l.397)', () => {
-    const combat = choisir(cuirasse(), 'inscription', 'c');
+    const combat = cuirasse();
+    const neuve = armure(combat.qui('c'));
+    choisir(combat, 'inscription', 'c');
     expect(combat.qui('c').wounds.current).toBeLessThan(60);
     for (let n = 0; n < 9; n++) roundSuivant(combat);
-    expect(armure(combat.qui('c'))).toBe(12);
+    expect(armure(combat.qui('c'))).toBe(neuve);
     roundSuivant(combat);
-    expect(armure(combat.qui('c'))).toBe(11);
+    expect(armure(combat.qui('c'))).toBe(neuve - 1);
     expect(rachatsPortes(combat.qui('c'))).toEqual([]);
+  });
+
+  it.each([['nu', []], ['de cuir', ['plastron-de-cuir']]])('Inscription ne fait rien à l’adversaire %s, sans armure en métal (VDM 05 l.397)', (_, pieces) => {
+    const { banc, qui } = choisir(vetu(...pieces), 'inscription', 'c');
+    const c = qui('c');
+    expect([c.wounds.current, c.activeEffects ?? []]).toEqual([c.wounds.max, []]);
+    expect(dits(banc)).not.toContain('Vous gravez une surface en métal');
+  });
+
+  it('l’ennemi que l’IA joue enlève l’acide quand rien ne le presse', () => {
+    const { banc, qui } = choisir(cuirasse(), 'inscription', 'c');
+    mettreLeMJ(banc, false);
+    qui('c').movement = 0;
+    qui('l').pos = { x: 12, y: 4 };
+    qui('c').skills = [{ id: 'athletisme', characteristic: 'agilite', advances: 90 }];
+    jouerLeTourDeLIA(banc, 'l', 'c');
+    draineEtapes(banc.getState, 1);
+    expect(rachatsPortes(qui('c'))).toEqual([]);
+  });
+
+  /** Silence autour du lanceur, au Bonus de Force Mentale 6 : `c` à côté de lui, `loin` dehors. */
+  const silence = () => {
+    const combat = auCombat({ id: 'c', x: 3, kind: 'heros' }, { id: 'loin', x: 9 });
+    combat.qui('l').characteristics['force-mentale'] = 60;
+    return choisir(combat, 'silence', 'l');
+  };
+
+  it('Silence : aucun son ne naît dans la zone ni n’y entre, et l’Incantation y perd 3 DR (VDM 02 l.349-351)', () => {
+    const { qui } = silence();
+    const sons = (['c>l', 'c>loin', 'loin>c'] as const).filter((p) => { const [de, vers] = p.split('>'); return sonParvient(qui(de), qui(vers)); });
+    expect(sons).toEqual([]);
+    expect(sansVoix(qui('c'), CAT)).toBeNull();
+    const magie = (id: string) => skillDRBonusLines(qui(id), LANGUE.skill, {}, CAT).map((l) => [l.dr, l.ref?.id]);
+    expect([magie('l'), magie('c'), magie('loin')]).toEqual([[[-3, 'silence']], [[-3, 'silence']], []]);
+  });
+
+  it('Silence reste où il est posé, tout le temps du Sort (VDM 02 l.347)', () => {
+    const combat = silence();
+    const { banc, qui } = combat;
+    const [zone] = banc.getState().battle!.zones!;
+    expect(zone.rounds * TIME_COST.combatRound).toBe(6);
+    deplacer(combat, 'c', 9);
+    deplacer(combat, 'loin', 2);
+    expect([sonParvient(qui('c'), qui('c')), sonParvient(qui('loin'), qui('l'))]).toEqual([true, false]);
+    for (let n = 0; n < 3; n++) roundSuivant(combat);
+    expect(banc.getState().battle!.zones).toHaveLength(1);
   });
 
   it.each<[string, string, Combatant['kind']]>([['lui-même', 'l', 'ennemi'], ['un allié', 'c', 'heros']])('Inscription gravée sur ce que porte %s n’inflige rien (VDM 05 l.395)', (_, cible, kind) => {
@@ -288,13 +421,14 @@ describe('Les clauses sous un choix', () => {
     jouerLeRachat(combat.banc.getState, combat.banc.setState, combat.qui('c'), acide);
     draineEtapes(combat.banc.getState, 1);
     expect(rachatsPortes(combat.qui('c'))).toEqual([]);
+    const neuve = armure(combat.qui('c'));
     for (let n = 0; n < 11; n++) roundSuivant(combat);
-    expect(armure(combat.qui('c'))).toBe(12);
+    expect(armure(combat.qui('c'))).toBe(neuve);
   });
 });
 
 describe('Plus de clause de règle en texte', () => {
-  it.each(['poids-des-annees', 'methode-essai-erreur', 'refraction-prismatique-de-habermas', 'intention-inspiree', 'traversee-rapide', 'amarante', 'plume-de-plomb', 'l-appel-de-vanhel', 'chut'])(
+  it.each(['poids-des-annees', 'methode-essai-erreur', 'refraction-prismatique-de-habermas', 'intention-inspiree', 'traversee-rapide', 'amarante', 'plume-de-plomb', 'l-appel-de-vanhel', 'chut', 'silence'])(
     '%s n’a plus de `narrative`', (id) => { expect(JSON.stringify(sort(id).effects)).not.toContain('"narrative"'); });
 
   it('Cautériser ne redit pas l’Inconscient que le Sort pose (LDB 48)', () => {

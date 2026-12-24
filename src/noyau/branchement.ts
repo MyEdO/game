@@ -19,6 +19,7 @@ import { poserLeLecteurDElanEnSelle } from '../engine/elan';
 import { elanEnSelle } from './mount';
 import {
   avecSource,
+  deModifie,
   poserLaLectureDuPorteur,
   poserLObservateurDesJets,
   poserLeModulateurDesJets,
@@ -80,20 +81,25 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
 /** L'Avantage et le Désavantage du porteur d'un jet neuf (`avantageDuTest`), et les sources qu'il y apporte (`apportsDuPorteur`),
  *  lus sur l'état sous son catalogue ; les jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`),
  *  leur fin dite au journal. Les sources du porteur restent sur le jet, même à solde nul. Un porteur qu'aucun siège humain
- *  ne tient y engage ses usages de séance (`usageDeLIA`). CRB 024 l.50-54 ; CRB 021 l.514, l.652 */
-function modulerLeJet(get: Get, set: Set, jet: JetDeTest, lance: number, cible: Cible, { relance }: OrigineDuJet): ReturnType<ModulateurDesJets> {
+ *  ne tient y engage ses usages de séance (`usageDeLIA`). Un Test forcé sans dé (`forcee`) ne prend que ses effets d'un seul
+ *  Test. CRB 024 l.50-54 ; CRB 021 l.514, l.652 */
+function modulerLeJet(get: Get, set: Set, jet: JetDeTest, lance: number, cible: Cible, { relance, forcee }: OrigineDuJet): ReturnType<ModulateurDesJets> {
   const { teste } = jet;
   if ('puissance' in teste) return undefined;
   if (!relance && jet.porteur !== null) quitterLesEntames(get, set, jet.porteur);
   const s = get();
   const c = porteurDuJet(s, jet);
   if (!c && !cible.sources.length) return undefined;
+  if (forcee) {
+    if (c) entamer(get, set, c, apportsDuPorteur(s, { ...jet, teste }, c, cible).prochains);
+    return undefined;
+  }
   const usage = c && usageDeLIA(s, c, jet, cible);
   if (usage) engagerLUsage(get, set, c.id, 'reussite' in usage ? usage.reussite.usage : { id: usage.id });
   const { cible: cibleM, q, echec, prochains, de } = apportsDuPorteur(s, { ...jet, teste }, c, usage && 'levee' in usage ? avecSource(cible, usage.levee) : cible, !!relance);
   if (c && !relance) entamer(get, set, c, prochains);
   if (usage && 'reussite' in usage) return { roll: lance, dr: 0, solde: 0, reussite: usage.reussite.sl };
-  const roll = Math.min(100, Math.max(1, lance + de));
+  const roll = deModifie(lance, de);
   const changee = cibleM === cible ? {} : { cible: cibleM };
   if (echec) return { roll, dr: 0, solde: 0, echec: true, ...changee };
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);

@@ -7187,6 +7187,7 @@ export const fr = {
   'codex.op.zone': 'pose un {forme} {taille} m{parDR}',
   'codex.op.zone.expulse': ', qui projette hors d’elle ceux qu’elle couvre',
   'codex.op.zone.duLanceur': ' ; à chaque Round, {effet}',
+  'codex.op.zone.passif': ' ; sur qui s’y trouve : {ops}',
   'codex.op.zone.quiLaVoit': ' ; à chaque Round, pour {qui} qui la voient, {effet}',
   'codex.op.zone.tous': 'tous ceux',
   'codex.op.zone.vortex': 'invoque un vortex aléatoire au contact du lanceur : {des} m par déplacement, Test de {test} pour en choisir la direction{petits}',

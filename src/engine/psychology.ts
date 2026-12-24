@@ -6,7 +6,7 @@
  */
 import type { IconId } from '../data/schemas/icons';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, type TerreurSubie } from './types';
-import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
+import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { RNG } from './dice';
@@ -220,7 +220,7 @@ export function agressifEnvers(
 }
 
 const porteLeTalent = (c: Combatant, ref: RefDesignee, cat: Catalogue): boolean =>
-  effectiveTalents(c, cat).some((x) => x.talentId === ref.id && (ref.spec === undefined || x.spec === ref.spec));
+  effectiveTalents(c, cat).some((x) => refCouvre(ref, { id: x.talentId, spec: x.spec }));
 
 /** Source de Peur/Terreur que la source `s` représente pour `self` — TROIS portes distinctes : la Taille
  *  (LDB 85 l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, Trait « Peur (Indice) »

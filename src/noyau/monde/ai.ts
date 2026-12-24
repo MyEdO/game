@@ -83,6 +83,7 @@ import { selfManeuversOf } from '../../engine/creatureAttacks';
 import { findDoctrineById, findTrappingById, type DoctrineData, type SpellData } from '../../data';
 import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
+import { rachatsPortes } from '../../engine/rachat';
 import { hasCondition, canTakeAction, pionsQuiBlessent, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
@@ -191,7 +192,7 @@ export type EnemyAction =
   | { kind: 'franchir'; vers: Pt; geste: Franchissement['geste']; thenTargetId: string } // geste d'arête du joueur (`franchirLArete`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'saut'; arrivee: Pt; thenTargetId: string } // saut du joueur (`sautsDuTour`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'ouvrirLaPorte'; porte: IdDePorte; thenTargetId: string } // la porte fermée au contact (`actionnerLaPorte`) qui ouvre la route ; l'IA re-décide ensuite
-  | { kind: 'liberation'; state: 'empetre' | 'en-flammes' } // se libérer / se rouler au sol (LDB 16 l.66/84)
+  | { kind: 'liberation'; state: string } // se libérer, se rouler au sol (LDB 16 l.66/84), ou jouer un rachat porté (`rachatsPortes`, MSRC 04 l.211)
   | { kind: 'depenseDeRessource'; resource: 'determination'; via: 'retirerEtat'; id: string } // dépense PROACTIVE de Détermination pour retirer un État verrouillant (Brisé) et se ressaisir (LDB 17 l.57-61)
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
   | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 12) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
@@ -227,6 +228,8 @@ export interface EnemyTurnInput {
   /** L'attaque de l'arme `w` sur `cible` que la porte d'attaque du joueur refuse (`firedAttackBlock` : munition, portée
    *  minimale, arc, effectif, arme qui entrave, attaque interdite). Posé par l'appelant ; ABSENT = aucun refus. */
   attaqueRefusee?: (w: Weapon, cible: Combatant) => boolean;
+  /** Le rachat d'effet `id` que la porte du joueur refuse (`refusDeRachat`). Posé par l'appelant ; ABSENT = aucun refus. */
+  rachatRefuse?: (id: string) => boolean;
   /** L'Action de ce tour est prise ou hors d'atteinte (`refusActionDepensee`, `refusHorsDEtatDAgir`) : seuls les gestes
    *  qui ne la coûtent pas restent candidats (`SANS_L_ACTION`). LDB 13 l.14 ; LDB 16 l.125. ABSENT = libre. */
   sansAction?: boolean;
@@ -1291,7 +1294,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         if (sansCible.landProb <= 0) continue;
         const forme = sp.shape.area;
         if (forme.kind === 'disque' && ancreDeLaZdE(sp.data) === 'caster' && toucheApresSaPose(sp.data.effects)) {
-          // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.80-81 ; VDM 07 l.465
+          // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.78-79 ; VDM 07 l.465
           const presents = [enemy, ...squad, ...shootableHeroes].filter((c) => c.pos);
           const { valeur } = meilleurePose({ ...enemy, pos }, sp.data, forme.rayon, presents, (c) => (sp.range == null || distanceEntre(echelleDe(scene), pos, c.pos!) <= sp.range) && losAt(c.pos!), scene, sansCible, cat);
           const net = valeur - prix(sansCible.landProb);
@@ -1485,5 +1488,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,
   // plutôt que perdre son tour (Test opposé de Force contre la source, l.66). Sinon, passe la main.
   if (hasCondition(enemy, 'empetre', cat) && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', state: 'empetre' }, utilite: 0 };
+  // MSRC 04 l.211 ; VDM 05 l.397
+  const rachat = !priereImposee && !input.sansAction && rachatsPortes(enemy).find((r) => !input.rachatRefuse?.(r.id));
+  if (rachat) return { action: { kind: 'liberation', state: rachat.id }, utilite: 0 };
   return { action: { kind: 'fin' }, utilite: 0 };
 }

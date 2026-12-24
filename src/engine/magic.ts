@@ -334,7 +334,7 @@ function allCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
 
 /** Somme des modificateurs d'incantation actifs au Test de `skill` qui lance le sort `sort` : contrecoups (« Langue
  *  maladroite −10 »…), ceux qui ne visent qu'un sort ouvert (`sort: 'ouvert'`, Lustria 87 l.143) quand un effet
- *  `sortOuvert` l'ouvre, ceux d'un Domaine (LDB 48 l.196) quand `vent`, la Spécialisation du Test de Focalisation, ou le Domaine où
+ *  `sortOuvert` l'ouvre, ceux d'un Domaine (LDB 48 l.197) quand `vent`, la Spécialisation du Test de Focalisation, ou le Domaine où
  *  se lance le sort (`domaineDuLancement`) est le leur, et le modificateur de cet effet quand le porteur le connaît hors de lui (Lustria 86 l.82). */
 export function castPenaltyMod(c: Combatant, skill: CompetenceDeMagie, sort?: string, cat: Catalogue = catalogueDuProcessus(), vent?: string): number {
   const ouverts = sort === undefined ? [] : sortsOuverts(c).filter((o) => o.spell === sort);

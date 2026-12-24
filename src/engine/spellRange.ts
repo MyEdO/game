@@ -36,7 +36,7 @@ export function groupesDuSort(effects: unknown): NoeudDeRepartition | undefined 
 }
 
 /** Les effets `effects` d'un Sort touchent-ils ce que couvrent des zones posées une fois le Sort lancé : ses vortex ou
- *  ses groupes ? VDM 02 l.80 ; VDM 07 l.465 */
+ *  ses groupes ? VDM 02 l.78 ; VDM 07 l.465 */
 export const toucheApresSaPose = (effects: unknown): boolean => !!(vortexDuSort(effects) ?? groupesDuSort(effects));
 
 /** Le `choix` que le lanceur tranche une fois, au lancement : la racine de ses effets, ou l'étape de cette racine dont une
@@ -55,7 +55,7 @@ export const murDuSort = ({ effects }: { effects?: SpellData['effects'] }): Extr
   spellOps(effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone' && o.shape === 'wall');
 
 /** L'ancrage de la Zone d'Effet d'un Sort ; `undefined` : ni sa Cible ni un mur n'en est une. Un vortex naît au contact du
- *  lanceur, et des groupes se désignent une fois le Sort lancé. VDM 02 l.80 ; VDM 07 l.465 */
+ *  lanceur, et des groupes se désignent une fois le Sort lancé. VDM 02 l.78 ; VDM 07 l.465 */
 export function ancreDeLaZdE({ range, target, effects }: { range?: SpellRange | null | undefined; target?: SpellTarget | null | undefined; effects?: SpellData['effects'] }): 'point' | 'caster' | 'target' | undefined {
   if (murDuSort({ effects })) return 'point';
   if (target?.kind !== 'area') return undefined;

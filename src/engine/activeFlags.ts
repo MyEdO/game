@@ -8,7 +8,7 @@
  *    (Endurance de l'anachorète, LDB 42) ;
  *  - `mortSuspendue` : op `deathWard`, lu par les sources des morts sans nouveaux Dégâts (`inDeathCondition`,
  *    `bleedDeathRoll`, `fateSaveOrDie`). ISS 14 l.31
- *  - `critiqueFatal` : la prochaine Blessure critique subie est celle du « 00 » (`critSeverityDecl`), qui le consomme. VDM 07 l.340
+ *  - `critiqueFatal` : la prochaine Blessure critique subie est celle du « 00 » (`critSeverityDecl`), qui le consomme. VDM 07 l.368
  * La durée de vie (rounds/horloge) est celle de l'ActiveEffect porteur (entretien existant).
  */
 import type { ActiveEffect, Combatant } from './types';
