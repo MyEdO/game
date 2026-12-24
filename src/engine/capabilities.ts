@@ -28,9 +28,9 @@ export { isHeld } from './weaponLoad';
 /** Une capacité d'objet qu'on a ou qu'on n'a pas. */
 export type CapaciteDObjet = Exclude<keyof ItemCapabilities, 'drContreLeFroid'>;
 
-/** #2967 */
-export function itemCapability(it: Pick<ItemInstance, 'capabilities'>, cap: CapaciteDObjet): boolean {
-  return it.capabilities?.[cap] === true;
+/** L'objet a-t-il la capacité `cap`, aucune hors du monde (`horsDuMonde`) ? #2967 ; VDM 08 l.482 */
+export function itemCapability(it: Pick<ItemInstance, 'capabilities' | 'horsDuMonde'>, cap: CapaciteDObjet): boolean {
+  return !it.horsDuMonde && it.capabilities?.[cap] === true;
 }
 
 /**

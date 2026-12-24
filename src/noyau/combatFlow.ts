@@ -652,14 +652,12 @@ import {
   retirerLesUnites,
   mainLibrePour,
   isRation,
-  objetsDeMetal,
-  detruireLObjetVise,
-  type ObjetVise,
   contexteDeNaissanceDObjet,
   gabaritDObjet,
   profilDArmeDuGabarit,
   type JetPourToucher,
 } from '../engine/items';
+import { objetsDuSort } from '../engine/objetsDuSort';
 import type { FormuleSansTirage } from '../engine/ops';
 import { crochetDuSol, lacherAuSol, lacherLeBouclierDuBinome } from './objetsAuSol';
 import { payerLesVictoires } from './paieDesAmbitions';
@@ -8048,8 +8046,8 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
   if (horsDeLaCible) return { reason: 'cible-invalide', refus: horsDeLaCible };
   const detourne = toucheParLIncantation(spell) ? refusDuDetourne(get, caster, target) : null;
   if (detourne) return { reason: 'cible-invalide', refus: detourne };
+  if (spell.cibleObjet && !objetsDuSort(caster, target, spell, undefined, cat).length) return { reason: 'cible-invalide', refus: { motif: 'sansObjetVise', sort: { id: spell.id } } };
   if (!s.battle || !caster.pos || !target.pos || caster.id === target.id) return null;
-  if (spell.cibleObjet && !objetsDeMetal(target, spell.cibleObjet, cat).length) return { reason: 'cible-invalide', refus: { motif: 'sansObjetVise', sort: { id: spell.id } } };
   const range = porteeAvecSesOptions(caster, spell, echelleDe(s.scene), cat);
   if (range != null && distanceDeCombat(s.scene, caster, target, cat) > range)
     return { reason: 'range', refus: { motif: 'sortHorsDePortee', sort: { id: spell.id }, portee: range, ...echelleDuFait(s.scene) } };
@@ -9526,6 +9524,8 @@ interface PasseDuLancer {
   chosenTableRolls?: number;
   sourceSpell?: OpsCtx['sourceSpell'];
   formeChoisie?: string;
+  /** L'objet de la cible que vise le sort (`ObjetVise.uid`). CRB 071 l.444 */
+  objetVise?: string;
   /** Localisation de la touche d'un Projectile. ISS 15 l.39 */
   location?: HitLocation;
   /** Blessures que la touche d'un Projectile inflige à la cible. CRB 071 l.87 */
@@ -9544,6 +9544,7 @@ function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p
     ...(p.sourceSpell ? { sourceSpell: p.sourceSpell } : {}), sourceSpellId: spell.id, ...(spell.lancement ? { lancement: spell.lancement } : {}),
     source: sourceDuLancer(caster.id, spell, p.sl),
     ...(p.formeChoisie ? { formeChoisie: p.formeChoisie } : {}),
+    ...(spell.cibleObjet ? { objet: p.objetVise ?? [] } : {}),
     ...(p.location ? { location: p.location, origineDuCoup: 'attaque' } : {}),
     ...(p.woundsDealt !== undefined ? { woundsDealt: p.woundsDealt } : {}),
     ...(p.centreDeZone ? { centreDeZone: p.centreDeZone } : {}),
@@ -9568,7 +9569,7 @@ export function jouerLeSortLance(get: Get, set: SetFn, caster: Combatant, target
   const centreDirect = centreDirectDeLaZone(spell, caster, target);
   const lignes = cibleAdmise
     ? runCastFlow(get, set, target, caster, spellFlowFor(spell.effects, 'target'),
-      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell }))
+      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell, objetVise: objetsDuSort(caster, target, spell, { issue: issueDeMarge(sl), drDIncantation: sl, drDOption: 0 }, get().catalogue)[0]?.uid }))
     : [];
   if (aUnePasseDuLanceur(spell.effects)) {
     lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'),
@@ -9771,7 +9772,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     return runCastFlow(get, set, cible, caster, flow, ctxDuLancer(get, set, caster, spell, {
       sl: spellSLFor(mres.sl, cible, ch.zoneTalentMod, get().catalogue), duree: dureeDeLaTouche(),
       overcastDurationSteps: ch.overcastDurationSteps, drDOption: ch.drDOption, chosenTableRolls: ch.chosenTableRolls,
-      sourceSpell: ch.sourceSpell, critique: incantationCritique(mres, spell, get().catalogue), formeChoisie: ch.formeChoisie, location: loc, woundsDealt: infligeesALaCible,
+      sourceSpell: ch.sourceSpell, critique: incantationCritique(mres, spell, get().catalogue), formeChoisie: ch.formeChoisie, objetVise: ch.objetVise, location: loc, woundsDealt: infligeesALaCible,
     }));
   };
   if (spellOps(spell.effects, 'target').length) lignes.push(...jouerLesEffets(spellFlowFor(spell.effects, 'target')));
@@ -9872,7 +9873,7 @@ function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible:
   const suspendreSesEtapes = avantLeCoup && releverLesEtapesDuCoup(get, set, cible.id, avantLeCoup);
   const jouerLesEffets = (flow: Flow): EntreeDuJournal[] => runCastFlow(get, set, cible, caster, flow, ctxDuLancer(get, set, caster, spell, {
     sl: s.sl, ...(s.marge != null ? { marge: s.marge } : {}), duree: s.duree, overcastDurationSteps: s.overcastDurationSteps, drDOption: s.drDOption,
-    chosenTableRolls: s.chosenTableRolls, sourceSpell: s.sourceSpell, critique: s.critique, formeChoisie: s.formeChoisie,
+    chosenTableRolls: s.chosenTableRolls, sourceSpell: s.sourceSpell, critique: s.critique, formeChoisie: s.formeChoisie, objetVise: s.objetVise,
   }));
   const lignes = jouerLesEffets(spellFlowFor(spell.effects, 'target'));
   // LDB 46 l.30 ; LDB 18 l.21
@@ -9979,14 +9980,14 @@ function toucherParLeLancer(get: Get, set: SetFn, caster: Combatant, cible: Comb
  *  les ops portent sur sa marge de DR. */
 function appliquerLeLancerSurCible(
   get: Get, set: SetFn, caster: Combatant, cible: Combatant, lancer: LancerDuSort, portee: PorteeDuSort,
-  { contact, opp, horsDePortee }: { contact?: ContactDuSort; opp?: { resisted: boolean; margin: number }; horsDePortee?: boolean } = {},
+  { contact, opp, horsDePortee, objetVise }: { contact?: ContactDuSort; opp?: { resisted: boolean; margin: number }; horsDePortee?: boolean; objetVise?: string } = {},
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
   const { res, overcastDamageSteps: _degats, spell, ...fixe } = lancer;
   const atteinte = atteinteDuSort(get, caster, spell, cible, { mres: res, zoneTalentMod: modDeZoneContre(portee, cible, cat), resiste: opp?.resisted, contactManque: contactManque(contact), horsDePortee });
   if (!atteinte.atteint) return atteinte.lignes;
   return [...atteinte.lignes, ...appliquerLeSortSurCible(get, set, caster, cible, {
-    ...fixe, spell: structuredClone(spell), targetId: cible.id, roll: res.roll, sl: drDuSortContre(portee, cible, cat), ...(opp ? { marge: opp.margin } : {}),
+    ...fixe, spell: structuredClone(spell), targetId: cible.id, roll: res.roll, sl: drDuSortContre(portee, cible, cat), ...(opp ? { marge: opp.margin } : {}), ...(objetVise ? { objetVise } : {}),
   })];
 }
 
@@ -10097,13 +10098,17 @@ export function applyCast(
   const porteeSansOption = battle && !sort.initiales && optionsDePortee(caster, sort, get().catalogue).length ? porteeDuSort(caster, sort, echelleDe(get().scene), get().catalogue) : null;
   /** La cible qu'une option de Portée, non prise, admettait au ciblage. */
   const horsDePortee = (t: Combatant): boolean => porteeSansOption !== null && !!caster.pos && !!t.pos && distanceDeCombat(get().scene, caster, t, get().catalogue) > porteeSansOption;
-  const { cibleObjet } = spell;
-  const objets = new Map(!cibleObjet ? [] : targets.flatMap((t): [string, ObjetVise][] => {
-    const possibles = objetsDeMetal(t, cibleObjet, get().catalogue);
-    const vise = possibles.find((o) => o.uid === extras?.objetsVises?.[t.id]) ?? possibles[0];
-    return vise ? [[t.id, vise]] : [];
+  const drDuLancer = res.sl;
+  /** L'objet de `t` que vise le sort : le choisi, sinon le premier. CRB 071 l.444 */
+  const objetsVises = new Map(targets.map((t) => {
+    const possibles = objetsDuSort(caster, t, spell, { issue: issueDeMarge(drDuLancer), drDIncantation: drDuLancer, drDOption }, get().catalogue);
+    return [t.id, possibles.find((o) => o.uid === extras?.objetsVises?.[t.id]) ?? possibles[0]];
   }));
-  const frappees = missile ? targets.filter((t) => projectileFrappe(caster, spell, t, get().gameTime, get().catalogue) && (!spell.cibleObjet || objets.get(t.id)?.porte)) : [];
+  const objetDe = (t: Combatant): { objetVise?: string } => {
+    const vise = objetsVises.get(t.id);
+    return vise ? { objetVise: vise.uid } : {};
+  };
+  const frappees = missile ? targets.filter((t) => projectileFrappe(caster, spell, t, get().gameTime, get().catalogue) && (!spell.cibleObjet || objetsVises.get(t.id)?.lieu === 'porte')) : [];
   const [premiere, ...autres] = frappees;
   const lieuDe = (t: Combatant): HitLocation | undefined => extras?.localisations?.[t.id] ?? lieuDuContact(contactDe(t), t, get().catalogue);
   const evaluer = (t: Combatant, jet: CastResult & Partial<MissileResult>): CastResult & Partial<MissileResult> =>
@@ -10231,7 +10236,7 @@ export function applyCast(
   };
 
   const appliquerSansTouche = (t: Combatant, sort: SortJoue = spell): void => {
-    logLines.push(...appliquerLeLancerSurCible(get, set, caster, t, { ...lancer(), ...(sort === spell ? {} : { spell: sort, critWound: false }) }, portee, { contact: contactDe(t), opp: extras?.opposedOutcome?.[t.id], horsDePortee: horsDePortee(t) }));
+    logLines.push(...appliquerLeLancerSurCible(get, set, caster, t, { ...lancer(), ...(sort === spell ? {} : { spell: sort, critWound: false }) }, portee, { contact: contactDe(t), opp: extras?.opposedOutcome?.[t.id], horsDePortee: horsDePortee(t), ...objetDe(t) }));
   };
   /** Les autres cibles de la Zone jouent leur propre touche. LDB 48 l.252 ; CRB 071 l.207 */
   const toucherLesVoisins = (toucher: (t: Combatant, sort: SortJoue) => void): void => {
@@ -10257,7 +10262,7 @@ export function applyCast(
     if (ancre && caster.pos && ancre.pos && caster.id !== ancre.id) {
       set((s: Jeu) => avecLesCapsDuGeste(s, { [caster.id]: facingToward(caster.pos!, ancre.pos!, echelleDe(s.scene)), [ancre.id]: facingToward(ancre.pos!, caster.pos!, echelleDe(s.scene)) }));
     }
-    const toucheInitiale = premiere ? { ...toucheDuLancer(lance, premiere, res, zoneMod(premiere), contactDe(premiere)), ...(rebond ? { rebond } : {}) } : undefined;
+    const toucheInitiale = premiere ? { ...toucheDuLancer(lance, premiere, res, zoneMod(premiere), contactDe(premiere)), ...objetDe(premiere), ...(rebond ? { rebond } : {}) } : undefined;
     const initiale = premiere && toucheInitiale ? appliquerTouchePourCible(get, set, premiere, toucheInitiale) : undefined;
     if (initiale) logLines.push(...initiale.lignes);
     // Nerveux (effet déclenché onStartled : magie → +3 Brisé) — dispatcher générique (noyau/triggeredEffects).
@@ -10268,7 +10273,7 @@ export function applyCast(
     // Surincantation « Cible » (LDB 47 l.28-31) : le MÊME jet frappe les cibles supplémentaires.
     for (const t2 of autres) {
       if (!res.cast) break;
-      logLines.push(...appliquerTouchePourCible(get, set, t2, toucheDuLancer(lance, t2, evaluer(t2, res), zoneMod(t2), contactDe(t2))).lignes);
+      logLines.push(...appliquerTouchePourCible(get, set, t2, { ...toucheDuLancer(lance, t2, evaluer(t2, res), zoneMod(t2), contactDe(t2)), ...objetDe(t2) }).lignes);
     }
     if (res.cast) for (const t of targets) if (!frappees.includes(t)) appliquerSansTouche(t);
     toucherLesVoisins((t, sort) => {
@@ -10276,11 +10281,6 @@ export function applyCast(
       const mres = evaluateMissile(caster, t, sort, res, undefined, overcastDamageSteps, get().catalogue);
       logLines.push(...appliquerTouchePourCible(get, set, t, { ...toucheDuLancer(lance, t, mres, zoneMod(t)), spell: structuredClone(sort), critWound: false }).lignes);
     });
-    if (res.cast && !res.dispelled) for (const t of targets) {
-      const vise = contactManque(contactDe(t)) ? undefined : objets.get(t.id);
-      const fait = vise ? detruireLObjetVise(t, vise, get().catalogue) : null;
-      if (fait) logLines.push(entreeDeFait(t, fait, { entite: { kind: 'sort', id: spell.id } }));
-    }
     // Le rebond DÉCLARÉ plus haut ne se joue ICI que si la touche initiale est CLOSE : suspendue
     // (sauvegarde, Déviation Critique), c'est SA reprise qui le jouera, sur des PB frais.
     if (rebond && toucheInitiale && initiale?.issue === 'appliquee') logLines.push(...jouerLeRebond(get, set, toucheInitiale, initiale.blessures));

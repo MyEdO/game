@@ -16,7 +16,7 @@ import { evaluateMissile, type CastResult } from '../engine/magic';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLEtat } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById, objetsDeMetal, recomputeLoadout } from '../engine/items';
+import { itemFromTrappingById, objetsVisables, recomputeLoadout } from '../engine/items';
 import { drFixe } from '../engine/tests.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
@@ -42,7 +42,11 @@ const BRASIER_ESQUIVE = projectile('brasier-esquive', {
   voisins: { damage: 5, bypass: 'all', effects: { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire', menace: 'magie' }, reussite: rien, echec: ops('target', { op: 'condition', id: { id: 'en-flammes' } }) } as never },
 });
 const LANCE = projectile('lance', { localisationAuChoix: true });
-const CREUSET = projectile('creuset', { damage: 6, bypass: 'all', ignoreBE: true, cibleObjet: 'metalNonMagique', variants: [{ when: { coeur: '5e' }, ignoreBE: false, cibleObjet: 'metalNonMagiqueDUnePartie' }] } as never);
+const METAL = { dans: 'tenus', matiere: 'metal', magique: false } as const;
+const CREUSET = projectile('creuset', {
+  damage: 6, bypass: 'all', ignoreBE: true, cibleObjet: METAL, variants: [{ when: { coeur: '5e' }, ignoreBE: false, cibleObjet: { ...METAL, unePartie: true } }],
+  effects: suite(ops('target', { op: 'objetPerdu', tirage: 'vise' })),
+} as never);
 const CARESSE = projectile('caresse', { domainId: { id: 'mort' } as never, range: { kind: 'touch' }, bypass: 'all', ignoreBE: true, contactALaMain: true, effects: suite(
   ops('target', { op: 'attrMod', attr: 'wounds', mod: { times: { of: { parTranche: 2, of: { woundsDealt: true } }, factor: -1 } } }),
   ops('caster', { op: 'gainFocus', amount: { parTranche: 2, of: { woundsDealt: true } } })) });
@@ -267,13 +271,13 @@ describe('`cibleObjet` : LDB 48 l.423 ; CRB 071 l.444', () => {
     expect(pertes('5e', 20) - pertes('5e', 40)).toBe(2);
     expect(pertes('4e', 20)).toBe(pertes('4e', 40));
   });
-  it.each([['metalNonMagique', 3], ['metalNonMagiqueDUnePartie', 2]] as const)('%s : la pièce de plusieurs parties, hors de l’offre d’une seule', (vise, offerts) => {
+  it.each([[METAL, 3], [{ ...METAL, unePartie: true }, 2]] as const)('%o : la pièce de plusieurs parties, hors de l’offre d’une seule', (vise, offerts) => {
     const banc = combat('5e', [pion('mage', 'heros', 0), pion('a', 'ennemi', 2)]);
     const c = relu(banc, 'a');
     const plastron = itemFromTrappingById('plastron', idsDeTest)!;
     c.items = ([['corps'], ['brasG', 'brasD'], ['corps', 'brasG', 'brasD']] as const).map((locs, i) => ({ ...plastron, uid: `p${i}`, locs: [...locs], equipped: true }));
     recomputeLoadout(c, banc.getState().catalogue);
-    expect(objetsDeMetal(c, vise, banc.getState().catalogue).map((o) => o.uid)).toHaveLength(offerts);
+    expect(objetsVisables(c, vise, banc.getState().catalogue).map((o) => o.uid)).toHaveLength(offerts);
   });
   it('une cible dont la seule pièce couvre deux parties est refusée au 5e', () => {
     const banc = combat('5e', [pion('mage', 'heros', 0), pion('a', 'ennemi', 2)]);

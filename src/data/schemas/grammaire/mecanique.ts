@@ -1632,7 +1632,7 @@ const DECLARATIONS_D_OPS = {
    *  (`objetsADelester`, `engine/items.ts`) ; `objet`, l'instance désignée, dont une unité part. CRB 047 l.69 ; Lustria 83 l.120 ; VDM 05 l.411 */
   objetPerdu: nommerChamps(z.strictObject({
     op: z.literal('objetPerdu'),
-    tirage: enumNomme({ plusPrecieux: 'le plus précieux', auHasard: 'au hasard', plusLourds: 'les plus lourds', reclames: 'ceux qu’un peuple réclame', designe: 'l’objet désigné' }),
+    tirage: enumNomme({ plusPrecieux: 'le plus précieux', auHasard: 'au hasard', plusLourds: 'les plus lourds', reclames: 'ceux qu’un peuple réclame', designe: 'l’objet désigné', vise: 'celui que vise le sort, détruit' }),
     encGarde: z.number().int().min(0).optional(),
     peuple: ref('groupe').optional(),
     objet: z.string().min(1).optional(),
@@ -1845,9 +1845,10 @@ const DECLARATIONS_D_OPS = {
   activitesDIntermede: nommerChamps(z.strictObject({ op: z.literal('activitesDIntermede'), delta: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, delta: { label: "variation des Activités" }, groupe: { label: "tout le groupe" } }),
   /** `objetSousLeButin` : sous ce butin (sous de cuivre), l'objet le plus précieux du héros est pris aussi. LDB 22 l.107 */
   planquePillee: nommerChamps(z.strictObject({ op: z.literal('planquePillee'), objetSousLeButin: z.number().int().min(1).optional() }), { op: { label: "opération" }, objetSousLeButin: { label: "objet le plus précieux pris sous ce butin (sous de cuivre)" } }),
-  /** Un objet que choisit le héros visé (`choixDUnObjet`, `noyau/opsDIntermede.ts`) : endommagé, il est remis en état ;
-   *  sinon il gagne `qualite`, ou l'Indice qu'elle nomme. LSS 41 l.113 */
-  reparerUnObjet: nommerChamps(z.strictObject({ op: z.literal('reparerUnObjet'), qualite: qualityRefSchema }), { op: { label: "opération" }, qualite: { label: "qualité gagnée par un objet intact" } }),
+  /** L'objet en jeu (`OpsCtx.objet`), à défaut un objet que choisit le héros visé à l'intermède (`choixDUnObjet`,
+   *  `noyau/opsDIntermede.ts`) : endommagé ou détruit, il est remis en état ; sinon il gagne `qualite`, ou l'Indice
+   *  qu'elle nomme. LSS 41 l.113 ; VDM 05 l.488 ; ISS 09 l.47 */
+  reparerUnObjet: nommerChamps(z.strictObject({ op: z.literal('reparerUnObjet'), qualite: qualityRefSchema.optional() }), { op: { label: "opération" }, qualite: { label: "qualité gagnée par un objet intact" } }),
   /** Une somme selon l'Échelon du héros (`parEchelon`, une somme par Échelon nommé), remise sur-le-champ ou, à
    *  `aLaCloture`, au début de la prochaine aventure (après Money to Burn). CRB 047 l.13, l.33 */
   argentParEchelon: nommerChamps(z.strictObject({
@@ -3386,7 +3387,7 @@ type ChargesAScission = ModDesBlessures | SortiesDOps<Regimes>['moveMod'] | Sort
 type ChargesDeScene = { op: NomsDesClasses['opsDuNavire' | 'attaquesSubies'] };
 /** Les charges qu'aucune liste passive ne porte, à tout régime (`construire`) : celles de scène, l'op différée et la
  *  zone. #5663 #5676 */
-type ChargesHorsDesPassifs = ChargesDeScene | { op: NomsDesClasses['opsDifferees' | 'zones'] };
+type ChargesHorsDesPassifs = ChargesDeScene | { op: NomsDesClasses['opsDifferees' | 'zones' | 'reparations'] };
 export type OpPassive = AQuantiteFigee<FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHorsDesPassifs>, false>> | ChargePsyExecutee | ModPassifDesBlessures | ModDeMouvementPassif | SuspensionDeTalentsPassive;
 
 /** L'op d'auteur de la feuille de scène, des Flows que `runFlow` joue et des listes qu'une feuille du navire joue en
@@ -3401,7 +3402,7 @@ type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof Declara
  *  #5698 */
 type GameOpDesHerosVisesAuteur = Exclude<GameOpDeToutesLesCharges, ChargesDeScene | { op: NomsDesClasses['opsDuGroupe' | 'opsDifferees' | 'teleportations' | 'rebonds'] }>;
 /** L'op d'auteur de toute autre liste hors des familles de scène : aucune op du monde. #5676 */
-type GameOpAuteur = Exclude<GameOpDesHerosVisesAuteur, { op: NomsDesClasses['opsDesHerosVises'] }>;
+type GameOpAuteur = Exclude<GameOpDesHerosVisesAuteur, { op: NomsDesClasses['opsDesHerosVises' | 'reparations'] }>;
 /** La liste passive de la famille fermée (`passifsDe()`) : aucune classe à chemin restreint. */
 type PassifAuteur = AQuantiteFigee<Exclude<GameOpAuteur, ChargesAScission | { op: OpsRefusees<Record<never, never>> }>> | ChargePassiveDesBlessures | ModDeMouvementPassif;
 type SchemaDeFeuilleAuteur = ReturnType<typeof effetDOperations<z.ZodType<GameOpAuteur>>>;
@@ -3495,11 +3496,16 @@ export type RegimeDeCondition = `condition.${ConditionReservee}`;
  *  des dieux (`formulaSinSchema`). LDB 40 l.46 */
 type RegimeDeFormule = { formule: 'peche' };
 
+/** L'op remet-elle un objet en état ? VDM 05 l.488 ; LSS 41 l.113 */
+const estNomDeReparation = (op: string): boolean => op === 'reparerUnObjet';
+
 /** Les classes d'ops à CHEMIN RESTREINT, inertes dans `applyOps` : une famille n'en admet une qu'à son régime ; hors de
  *  lui, ses ops n'y sont ni offertes ni admises, elles sont refusées nommément (`unionDesOps`). #5650 #5663 #5676 #5698 */
 const OPS_A_CHEMIN_RESTREINT = {
   /** Jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`) sur chaque héros visé. */
-  opsDesHerosVises: { estNom: estNomDOpDesHerosVises, genre: 'une op du monde' },
+  opsDesHerosVises: { estNom: (op: string): boolean => estNomDOpDesHerosVises(op) && !estNomDeReparation(op), genre: 'une op du monde' },
+  /** Jouée par `applyOps` sur l'objet en jeu, à défaut par l'intermède (`jouerLesOpsDuMonde`). VDM 05 l.488 */
+  reparations: { estNom: estNomDeReparation, genre: 'une réparation d’objet' },
   /** Jouées par `jouerLesOpsDuMonde` une fois pour le groupe : une liste rejouée par héros ne les porte pas. */
   opsDuGroupe: { estNom: estNomDOpDuGroupe, genre: 'une op du monde jouée pour le groupe' },
   /** Jouées par `appliquerAuNavire` (`noyau/navireOps.ts`) : feuille de scène à `on: 'navire'`. */
@@ -3532,7 +3538,8 @@ type OpsRefusees<R> = {
   [C in ClasseRestreinte]: 'admis' extends RegimeDuChamp<R, C> ? never : NomsDesClasses[C];
 }[ClasseRestreinte];
 type NomsDesClasses = {
-  opsDesHerosVises: NomDOpDesHerosVises;
+  opsDesHerosVises: Exclude<NomDOpDesHerosVises, 'reparerUnObjet'>;
+  reparations: 'reparerUnObjet';
   opsDuGroupe: NomDOpDuGroupe;
   opsDuNavire: NomDOpDuNavire;
   attaquesSubies: 'attaquesSubies';
@@ -3614,7 +3621,7 @@ export type Regimes = Readonly<Partial<Record<ChampAChoix, RegimeDePorteur> & Re
 
 /** Les régimes d'une liste jouée une fois par héros visé (`noyau/opsDuMonde.ts`) : les seules ops du monde jouées sur
  *  les héros visés. #5676 */
-export const REGIMES_DES_HEROS_VISES = { opsDesHerosVises: 'admis' } as const satisfies Regimes;
+export const REGIMES_DES_HEROS_VISES = { opsDesHerosVises: 'admis', reparations: 'admis' } as const satisfies Regimes;
 
 /** Les régimes d'une liste que joue un chemin des ops du monde une fois, sur les héros qu'elle vise (`noyau/opsDuMonde.ts`) :
  *  les ops du monde nommées et la bourse du groupe (`money.groupe`). #5650 */
@@ -5149,7 +5156,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   monturePerdue: 'Monture perdue (voyage)',
   testDExposition: 'Test d’Exposition (voyage)',
   argentParEchelon: 'Somme selon l’Échelon (intermède)',
-  reparerUnObjet: 'Objet au choix remis en état ou amélioré (intermède)',
+  reparerUnObjet: 'Objet remis en état ou amélioré',
   faveurAcquise: 'Faveur due au héros, ou par lui',
   faveurAcquittee: 'Faveur due par le héros rappelée et acquittée',
   inversionDuJet: 'Inversion du jet d’intermède (une fois par interlude)',
@@ -5889,7 +5896,7 @@ function construire<R extends Regimes>(regimes: R) {
   const moveModPassif = nommerNoeud(modDeMouvementPassifSchema, { label: OP_LABEL.moveMod });
   // Un passif ne se joue jamais en feuille : ni op de navire, ni attaques subies, ni op différée, ni zone, quel que soit le
   // régime. #5663 #5676
-  const { opsDuNavire: _navire, attaquesSubies: _attaques, opsDifferees: _differees, zones: _zones, ...regimesDuPassif } = regimes;
+  const { opsDuNavire: _navire, attaquesSubies: _attaques, opsDifferees: _differees, zones: _zones, reparations: _reparations, ...regimesDuPassif } = regimes;
   const { suppressTalents: _suspensionExecutee, ...opsDuPassif } = opDefs;
   const chargesDuPassif = {
     ...opsDuPassif, attrMod: attrModPassif, moveMod: moveModPassif,

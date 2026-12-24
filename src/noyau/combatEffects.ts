@@ -1027,7 +1027,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const maintenant = reporterALaProchaineAventure(get, set, visee.id, e.ops, ctx);
   const avant = comptePorteursDeSuite(get());
   const { reste: rest, lignes: duMonde } = jouerLesOpsDuMonde(get, set, maintenant, {
-    label: ctx.label, referent: () => visee, heros: () => [visee.id], ...(ctx.issue !== undefined ? { issue: ctx.issue } : {}),
+    label: ctx.label, referent: () => visee, heros: () => [visee.id], surObjet: ctx.objet !== undefined, ...(ctx.issue !== undefined ? { issue: ctx.issue } : {}),
   });
   const lignes = [...duMonde];
   const c = apresLesOpsDuMonde(get, visee, maintenant);
@@ -2316,7 +2316,7 @@ export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, cat: 
     return dus > 0 ? refusDeLaBranche(f.options[0].flow, decideur, cat, fois) : null;
   }
   if (f?.kind !== 'effet' || f.effet.type !== 'ops') return null;
-  if (f.effet.ops.some((o) => o.op === 'objetPerdu' && o.tirage !== 'reclames' && o.tirage !== 'designe') && !objetsAPrix(decideur, cat).length) return { motif: 'sansBienDePrix' };
+  if (f.effet.ops.some((o) => o.op === 'objetPerdu' && o.tirage !== 'reclames' && o.tirage !== 'designe' && o.tirage !== 'vise') && !objetsAPrix(decideur, cat).length) return { motif: 'sansBienDePrix' };
   for (const o of f.effet.ops) {
     const stock = o.op === 'gainResource' && !o.perSL ? valeurDeLaReserve(decideur, o.resource) : Infinity;
     if (o.op === 'gainResource' && stock < -o.amount * fois) return { motif: 'reserveInsuffisante', qui: nomDe(decideur), reserve: o.resource, n: -o.amount * fois, stock };

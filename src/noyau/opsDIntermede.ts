@@ -27,7 +27,7 @@ import {
   unitesDeLObjet,
 } from '../engine/items';
 import type { CommandeDOuvrage, ObjetEnJeu } from './pendings';
-import { degatsSubis, isRepairable, remettreEnEtat } from '../engine/repair';
+import { degatsSubis, isRepairable, reprendreLObjet } from '../engine/repair';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { dataLabel } from '../data';
 import { possessionLabel } from '../engine/possession';
@@ -348,14 +348,14 @@ const objetsAAmeliorer = (h: Combatant, cat: Catalogue): ItemInstance[] => (h.it
 function choisirUnObjet(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'reparerUnObjet' }>): [] {
   const cat = get().catalogue;
   const h = membreParId(get(), heroId);
-  const objets = h ? objetsAAmeliorer(h, cat) : [];
+  const objets = h ? objetsAAmeliorer(h, cat).filter((it) => o.qualite || degatsSubis(it) > 0) : [];
   if (!objets.length) return [];
-  const qualite = dataLabel(refLabel('qualities', o.qualite, undefined, cat));
+  const qualite = o.qualite ? dataLabel(refLabel('qualities', o.qualite, undefined, cat)) : undefined;
   const step = choiceStep({
     id: `${CHOIX_D_UN_OBJET}-${heroId}`, kind: CHOIX_D_UN_OBJET, actorId: heroId, icon: 'voyage/reparer', label: t('step.choixDUnObjet'),
     options: objets.map((it) => ({
       key: it.uid,
-      label: degatsSubis(it) > 0 ? t('if.objetARemettreEnEtat', { objet: it.label }) : t('if.objetAAmeliorer', { objet: it.label, qualite }),
+      label: degatsSubis(it) > 0 || !qualite ? t('if.objetARemettreEnEtat', { objet: it.label }) : t('if.objetAAmeliorer', { objet: it.label, qualite }),
     })),
     defaultChoice: (objets.find((it) => degatsSubis(it) > 0) ?? objets[0]).uid,
     meta: { reparerUnObjet: [structuredClone(o)] },
@@ -370,21 +370,16 @@ export function appliquerLeChoixDUnObjet(get: Get, set: Set, step: CascadeStep, 
   const cat = get().catalogue;
   const qualite = step.meta?.reparerUnObjet?.[0].qualite;
   const objet = heros && objetsAAmeliorer(heros, cat).find((it) => it.uid === step.chosen);
-  if (!heros || !objet || !qualite) return;
-  const abime = degatsSubis(objet) > 0;
+  if (!heros || !objet) return;
+  const abime = degatsSubis(objet) > 0 || !!objet.destroyed;
   set((s) => ecrireActeur(s, heros.id, (h) => {
     const clone: Combatant = structuredClone(h);
     const it = garanti(clone.items?.find((i) => i.uid === objet.uid), objet.uid, 'objet choisi');
-    if (abime) remettreEnEtat(it, cat);
-    else {
-      const portee = it.qualities.find((q) => q.id === qualite.id);
-      if (!portee) it.qualities.push(structuredClone(qualite));
-      else if (qualite.value !== undefined) portee.value = (portee.value ?? 0) + qualite.value;
-    }
+    reprendreLObjet(it, qualite, cat);
     recomputeLoadout(clone, cat);
     return clone;
   }));
-  return { applique: [abime
+  return { applique: [abime || !qualite
     ? entreeDeFait(heros, faitDObjet(heros, objetTenu(objet), 'reparee'))
     : entreeDeDonnee({ category: 'qualities', id: qualite.id }, { nature: 'objetAmeliore', nom: nomDe(heros), objet: dataLabel(objet.label) })] };
 }

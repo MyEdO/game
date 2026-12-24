@@ -783,8 +783,8 @@ export function objetDuTrapping(c: Pick<Combatant, 'items'>, trappingId: string)
 export const unitesDeLObjet = (it: Pick<ItemInstance, 'qty'>): number => it.qty ?? 1;
 
 /** Unités intactes du trapping `trappingId` dans les inventaires de `porteurs`. */
-export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed'>[] }[], trappingId: string): number {
-  return porteurs.reduce((n, c) => n + (c.items ?? []).filter((i) => i.trappingId === trappingId && !i.destroyed).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
+export function unitesDuTrapping(porteurs: readonly { items?: readonly Pick<ItemInstance, 'trappingId' | 'qty' | 'destroyed' | 'horsDuMonde'>[] }[], trappingId: string): number {
+  return porteurs.reduce((n, c) => n + (c.items ?? []).filter((i) => i.trappingId === trappingId && !i.destroyed && !i.horsDuMonde).reduce((u, i) => u + unitesDeLObjet(i), 0), 0);
 }
 
 /** Unités prises à chaque porteur, par uid d'objet. */
@@ -798,7 +798,7 @@ export function prisesDesObjets(porteurs: readonly Pick<Combatant, 'id' | 'items
   for (const c of porteurs) {
     for (const i of c.items ?? []) {
       if (reste <= 0) return prises;
-      if (i.destroyed || !convient(i)) continue;
+      if (i.destroyed || i.horsDuMonde || !convient(i)) continue;
       const m = Math.min(reste, unitesDeLObjet(i));
       (prises[c.id] ??= {})[i.uid] = m;
       reste -= m;
@@ -1033,7 +1033,7 @@ export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue
  *  (`essaiPour`), en entier même portée ; le double chez qui tout objet pèse double (`encombrementDouble`), sauf magique ou
  *  de son propre départ (`possessionDeDepart`). ADE3 22 l.27 ; VDM 13 l.501 */
 export function encombrementPorte(i: GabaritDObjet, porteur: PorteurDeCharge | undefined, cat: Catalogue): number {
-  if (i.inside) return 0;
+  if (i.inside || i.horsDuMonde) return 0; // VDM 08 l.482
   if (!!i.equipped && i.subType === 'protheses') return 0; // LDB 73
   const enc = encDeLObjet(i, cat);
   const worn = !!i.equipped && isWearable(i, cat) && !(porteur && essaiPour(i, porteur, cat) === 'mal');
@@ -1178,7 +1178,7 @@ export function containerFillEnc(c: Pick<Combatant, 'items'>, containerUid: stri
 export function canStow(c: Pick<Combatant, 'items'>, it: ItemInstance, containerUid: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   const container = (c.items ?? []).find((i) => i.uid === containerUid);
   const capacity = container?.container?.capacity;
-  if (capacity == null) return false;
+  if (capacity == null || container?.horsDuMonde) return false;
   if (it.uid === containerUid || it.container) return false; // pas d'auto-rangement ni d'imbrication de sacs
   return containerFillEnc(c, containerUid, cat) + encDeLObjet(it, cat) <= capacity;
 }
@@ -1262,9 +1262,14 @@ export const deblocageDuModele = (it: GabaritDObjet, cat: Catalogue) => avantage
 export const refusDuMecanisme = (it: ItemInstance, cat: Catalogue): RaisonDuRefus | null =>
   (it.mecanismeBloque && deblocageDuModele(it, cat) ? { motif: 'mecanismeBloque', objet: dataLabel(itemLabel(it, cat)) } : null);
 
-/** Refus d'ôter `it`, que son mécanisme bloqué retient sur qui le porte (`refusDuMecanisme`). Lu par toute porte par où un
- *  objet porté sort du port. ADE3 27 l.28 */
-export const refusDOter = (it: ItemInstance, cat: Catalogue): RaisonDuRefus | null => (it.equipped ? refusDuMecanisme(it, cat) : null);
+/** Refus de tout geste sur `it` rangé hors du monde, sauf l'en retirer. VDM 08 l.482 ; ISS 11 l.29 */
+export const refusHorsDuMonde = (it: ItemInstance, cat: Catalogue): RaisonDuRefus | null =>
+  (it.horsDuMonde ? { motif: 'objetHorsDuMonde', objet: dataLabel(itemLabel(it, cat)) } : null);
+
+/** Refus d'ôter `it` : rangé hors du monde (`refusHorsDuMonde`), ou que son mécanisme bloqué retient sur qui le porte
+ *  (`refusDuMecanisme`). Lu par toute porte par où un objet quitte le port ou son porteur. ADE3 27 l.28 */
+export const refusDOter = (it: ItemInstance, cat: Catalogue): RaisonDuRefus | null =>
+  refusHorsDuMonde(it, cat) ?? (it.equipped ? refusDuMecanisme(it, cat) : null);
 
 /** Objets ÉQUIPÉS en conflit de port avec `it` : armure qui ne s'y superpose pas (`seSuperpose`), ou qu'une armure d'une
  *  pièce de l'un remplace chez l'autre, sur ≥1 localisation commune (pas deux justaucorps de cuir l'un sur l'autre), ou autre cape déjà portée. Équiper `it` doit
@@ -1699,10 +1704,10 @@ export function armesRangees(c: Combatant, cat: Catalogue = catalogueDuProcessus
   });
 }
 
-/** L'objet peut-il occuper un slot de set (`objetDeSlot`) : non détruit, hors contenant, non porté sur le corps, arme de
+/** L'objet peut-il occuper un slot de set (`objetDeSlot`) : non détruit, hors contenant, dans le monde, non porté sur le corps, arme de
  *  mêlée ou à distance, sans Équipe. LDB 14 ; LDB 62 ; ADE II 8 l.233 ; AA 08 l.234 */
 export const peutEtreTenu = (i: GabaritDObjet, cat: Catalogue = catalogueDuProcessus()): boolean =>
-  !i.destroyed && !i.inside && !(i.equipped && isWearable(i, cat)) && (i.kind === 'melee' || i.kind === 'distance') && !requiresCrewedPoste(i, cat);
+  !i.destroyed && !i.inside && !i.horsDuMonde && !(i.equipped && isWearable(i, cat)) && (i.kind === 'melee' || i.kind === 'distance') && !requiresCrewedPoste(i, cat);
 
 /** Ajoute à `weapons` les armes de `c` qu'aucun de ses objets ne porte : `profil`, celles de ses Traits
  *  (`armesDuProfil`), puis les armes naturelles de ses mutations et de ses effets actifs, et la pièce du poste qu'il sert
@@ -2367,7 +2372,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
   }
   const pieces = new Set(portees.flatMap((x) => x.pieces));
   const enSet = new Set((c.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));
-  const objets = (c.items ?? []).filter((i) => (i.kind === 'melee' || i.kind === 'distance') && !i.inside && !i.destroyed && (i.equipped || enSet.has(i.uid)));
+  const objets = (c.items ?? []).filter((i) => (i.kind === 'melee' || i.kind === 'distance') && !i.inside && !i.horsDuMonde && !i.destroyed && (i.equipped || enSet.has(i.uid)));
   for (const it of objets) {
     const issue = endommagerLObjetArme(it, cat);
     if (issue !== 'intacte') faits.push(faitDObjet(c, objetTenu(it), issue));
@@ -2437,37 +2442,50 @@ export function cuirAUser(c: Combatant, cat: Catalogue = catalogueDuProcessus())
   return loc ? { loc } : undefined;
 }
 
-/** Un objet qu'un sort peut viser sur `c` : l'arme tenue ou la pièce d'armure portée. CRB 071 l.444 */
+/** Un objet qu'un sort peut viser sur `c`, et où il est : l'arme tenue, la pièce d'armure portée, ou le reste de ses
+ *  possessions. CRB 071 l.444 */
 export interface ObjetVise {
   uid: string;
   label: NomDeDonnee;
-  porte: boolean;
+  lieu: 'tenu' | 'porte' | 'sac';
 }
+type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
 
-/** Les objets de métal non magiques de `c` que vise un sort (`SpellData.cibleObjet`), tenus puis portés ; les deux bras, ou les
- *  deux jambes, sont une seule partie du corps. LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
-export function objetsDeMetal(c: Combatant, vise: NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>, cat: Catalogue = catalogueDuProcessus()): ObjetVise[] {
+/** Les objets de `c` qu'admet le filtre `vise` d'un sort : tenus, puis portés, puis ses autres possessions, les plus
+ *  précieuses d'abord ; les deux bras, ou les deux jambes, sont une seule partie du corps. `encMax` : l'Encombrement que le
+ *  lanceur atteint, sans limite avant son jet ; `brises` : les objets détruits aussi. Un contenant pèse ce qu'il pèse vide,
+ *  comme un seul objet. LDB 48 l.423 ; VDM 05 l.314, l.408 ; VDM 08 l.482 ; CRB 071 l.444 */
+export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue, { encMax = Infinity, brises = false }: { encMax?: number; brises?: boolean } = {}): ObjetVise[] {
   const parties = (it: ItemInstance): number => new Set((it.locs ?? []).map(critTableKeyFor)).size;
-  const tenus = c.weapons
-    .filter((w) => estUneVraieArme(w) && w.uid !== undefined && w.derivedFromItem == null && w.matiere === 'metal' && !estMagique(w, cat))
-    .map((w): ObjetVise => ({ uid: w.uid!, label: dataLabel(w.label), porte: false }));
-  const portes = [...new Set(LOCALISATIONS_DE_COUP.flatMap((loc) => piecesPorteesA(c, loc)))]
-    .filter((it) => matiereDuGroupe(it.subType, cat) === 'metal' && !estMagique(it, cat) && (vise === 'metalNonMagique' || parties(it) === 1))
-    .map((it): ObjetVise => ({ uid: it.uid, label: dataLabel(it.label), porte: true }));
-  return [...tenus, ...portes];
+  const deLaMatiere = (m: MatiereDArmure | undefined): boolean => vise.matiere === undefined || (vise.matiere === 'nonMetal' ? m !== 'metal' : m === vise.matiere);
+  const admis = (it: ItemInstance): boolean => (brises || !it.destroyed) && it.money === undefined && !it.horsDuMonde
+    && deLaMatiere(it.matiere ?? matiereDuGroupe(it.subType, cat)) && (vise.magique === undefined || !estMagique(it, cat))
+    && (!vise.unePartie || parties(it) <= 1) && encDeLObjet(it, cat) <= encMax;
+  const tenus = c.weapons.filter((w) => {
+    if (!estUneVraieArme(w) || w.uid === undefined || w.derivedFromItem != null) return false;
+    const it = objetSourceDeLArme(c, w);
+    return it ? admis(it) : deLaMatiere(w.matiere) && (vise.magique === undefined || !estMagique(w, cat));
+  }).map((w): ObjetVise => ({ uid: w.uid!, label: dataLabel(w.label), lieu: 'tenu' }));
+  const vus = new Set(tenus.map((o) => o.uid));
+  const dOu = (lieu: 'porte' | 'sac') => (it: ItemInstance): ObjetVise => ({ uid: it.uid, label: dataLabel(it.label), lieu });
+  const portees = LOCALISATIONS_DE_COUP.flatMap((loc) => piecesPorteesA(c, loc));
+  const portes = [...new Set([...portees, ...(brises ? (c.items ?? []).filter((it) => it.kind === 'armor' && it.equipped) : [])])].filter((it) => admis(it) && !vus.has(it.uid));
+  for (const it of portes) vus.add(it.uid);
+  const autres = vise.dans === 'tenus' ? [] : (c.items ?? []).filter((it) => admis(it) && !vus.has(it.uid)).sort((a, b) => valeurDeLObjet(b, cat) - valeurDeLObjet(a, cat));
+  return [...tenus, ...portes.map(dOu('porte')), ...autres.map(dOu('sac'))];
 }
 
 /** L'objet visé d'office parmi `objets` : l'armure dont la frappe `abat` la cible, sinon le premier. CRB 071 l.444 */
 export const objetViseDOffice = (objets: readonly ObjetVise[], abat: boolean): ObjetVise | undefined =>
-  (abat ? objets.find((o) => o.porte) : undefined) ?? objets[0];
+  (abat ? objets.find((o) => o.lieu === 'porte') : undefined) ?? objets[0];
 
-/** Détruit l'objet `vise` de `c` : une arme tenue tombe, une pièce d'armure ne protège plus. L'objet reste à l'inventaire,
+/** Détruit l'objet `uid` de `c` : une arme tenue tombe, une pièce d'armure ne protège plus. L'objet reste à l'inventaire,
  *  détruit. CRB 071 l.444 */
-export function detruireLObjetVise(c: Combatant, vise: ObjetVise, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
-  const arme = vise.porte ? undefined : c.weapons.find((w) => w.uid === vise.uid);
-  const it = arme ? objetSourceDeLArme(c, arme) : (c.items ?? []).find((i) => i.uid === vise.uid);
+export function detruireLObjetVise(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
+  const arme = c.weapons.find((w) => w.uid === uid);
+  const it = arme ? objetSourceDeLArme(c, arme) : (c.items ?? []).find((i) => i.uid === uid);
   if (!arme && !it) return null;
-  const objet = objetTenu(garanti(arme ?? it, vise.uid, 'objet visé'));
+  const objet = objetTenu(garanti(arme ?? it, uid, 'objet visé'));
   if (it) it.destroyed = true;
   if (arme) lacherLArme(c, arme, cat);
   else recomputeLoadout(c, cat);

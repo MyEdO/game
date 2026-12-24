@@ -896,6 +896,8 @@ export interface ToucheDeProjectile {
   drDOption: number;
   chosenTableRolls?: number;
   formeChoisie?: string;
+  /** L'objet de la cible que vise le sort (`ObjetVise.uid`). CRB 071 l.444 */
+  objetVise?: string;
   /** Les Blessures critiques de la touche déjà tranchées à leur fenêtre, dans l'ordre (#1426 ; LDB 63 l.30) —
    *  posées par la seule reprise de la fenêtre. */
   critiques?: readonly DecisionDeCritique[];
@@ -1056,6 +1058,8 @@ export interface SortSurLaCible {
   drDOption: number;
   chosenTableRolls?: number;
   formeChoisie?: string;
+  /** L'objet de la cible que vise le sort (`ObjetVise.uid`). CRB 071 l.444 */
+  objetVise?: string;
   sourceSpell?: OpsCtx['sourceSpell'];
   /** Blessure Critique choisie par le lanceur. LDB 46 l.30 */
   critWound: boolean;

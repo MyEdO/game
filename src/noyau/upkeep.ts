@@ -88,7 +88,16 @@ import {
   finDEffet,
   suivreLaSuspension,
 } from '../engine/conditions';
-import { type CastPenalty, type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
+import { prisesEntieres, retirerLesUnites } from '../engine/items';
+import {
+  type CastPenalty,
+  type Combatant,
+  type ConditionInstance,
+  type Difficulty,
+  type ItemInstance,
+  type UpkeepDeferTest,
+  type TestIds,
+} from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
@@ -244,16 +253,20 @@ const contrecoupEchu = (a: number) => (p: CastPenalty): boolean => p.untilTime !
 /** Un État d'horloge échu à la minute `a`. LDB 72 l.18 */
 const etatEchu = (a: number) => (x: ConditionInstance): boolean => x.untilTime != null && x.untilTime <= a;
 
+/** L'objet resté hors du monde à son échéance `jusquA`, passée à la minute `a`. VDM 08 l.484 */
+const horsDuMondeEchu = (a: number) => (i: ItemInstance): boolean => i.horsDuMonde?.jusquA !== undefined && i.horsDuMonde.jusquA <= a;
+
 /** Une purge d'horloge est-elle due chez `h` d'ici la minute `a` (`purgerLHorlogeDuPorteur`), lue sur ses prédicats
- *  d'échéance : contrecoup, effet, État ou pion lié échu, ou péril d'exposition à rejuger. #6400 */
+ *  d'échéance : contrecoup, effet, État ou pion lié échu, objet perdu hors du monde (`horsDuMondeEchu`), ou péril d'exposition à rejuger. #6400 */
 export function purgeDHorlogeDue(h: Readonly<Combatant>, a: number): boolean {
   return (h.castPenalties ?? []).some(contrecoupEchu(a))
+    || (h.items ?? []).some(horsDuMondeEchu(a))
     || (h.activeEffects ?? []).some((e) => echuAHorloge(a)(e) || perilDExposition(e))
     || h.conditions.some((x) => etatEchu(a)(x) || !!x.pionsLies?.some(pionLieEchu(a)));
 }
 
 /** Ce qui, chez `h`, est échu à la minute `a` : contrecoups, effets (`echoirLesEffets` : le « + » gelé, le reste
- *  retiré, fins jouées) et États d'horloge. Rend le journal, et si un gel a muté le porteur sans rien dire. */
+ *  retiré, fins jouées), États d'horloge et objets restés hors du monde (`horsDuMondeEchu`), perdus. Rend le journal, et si un gel a muté le porteur sans rien dire. */
 function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): { lignes: EntreeDuJournal[]; mute: boolean } {
   const { catalogue: cat } = get();
   const lignes: EntreeDuJournal[] = [];
@@ -287,6 +300,9 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   const sortie: Applique = [];
   echoirPionsLies(h, a, sortie, cat);
   lignes.push(...sortie, ...purgerLesEtats(h, echu, cat));
+  for (const it of (h.items ?? []).filter(horsDuMondeEchu(a))) {
+    if (h.items!.includes(it)) retirerLesUnites(h, prisesEntieres(h, [it]), lignes, { entite: { kind: 'sort', id: it.horsDuMonde!.sort } }, cat);
+  }
   // LDB 20 l.170
   lignes.push(...syncDerivedConditions(h, cat));
   return { lignes, mute: repoussees || reveilDiffere || geles.length > 0 };

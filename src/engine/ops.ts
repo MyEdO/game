@@ -209,6 +209,7 @@ import {
   weaponItem,
   activeLoadout,
   recevoirLObjet,
+  detruireLObjetVise,
   lacherLArme,
   lacherLaTenue,
   lierLaRetenue,
@@ -236,6 +237,7 @@ import {
   maintenirLesPieces,
 } from './items';
 import { ecrireLeGrimoire, type ChampDuGrimoire } from './grimoire';
+import { degatsSubis, reprendreLObjet } from './repair';
 import { degatsAttenues, typeAttenueA, typesDuSort } from './typesDeDegats';
 import { bourseBrass, setBourseBrass } from './bourse';
 import { isHeld, isWeaponActive } from './weaponLoad';
@@ -1542,7 +1544,7 @@ const dansLaForme = (c: Combatant, tag: string): boolean => !!effetActif(c, tag)
 
 /** Le contexte où se juge une op de retrait : DR et source de l'application ; `avantLeJet` juge l'op avant le
  *  Test qui l'échelonne, un compte qui croît avec le DR restant alors possible. */
-export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'jetDeLAuteur' | 'drDOption' | 'source' | 'affliction' | 'sourceSpell' | 'sourceSpellId' | 'divinite' | 'sortDuContrecoup' | 'catalogue'> & { avantLeJet?: boolean };
+export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'jetDeLAuteur' | 'drDOption' | 'source' | 'affliction' | 'sourceSpell' | 'sourceSpellId' | 'divinite' | 'sortDuContrecoup' | 'objet' | 'catalogue'> & { avantLeJet?: boolean };
 
 /** Les afflictions de `c` auxquelles `o` met fin : l'instance du contexte (`instance`, par son identité de
  *  ciblage), celles du type qu'une action de la source a causées (`sourceId` et `cause`), ou celles du type ; une
@@ -1590,7 +1592,7 @@ export type RaisonSansObjet =
   | { op: 'leverLEffetDurable'; sort: string }
   /** Aucun cuir ; ou aucun Point d'Armure à perdre à `loc`, `null` sans touche. */
   | { op: 'damageArmour'; loc?: HitLocation | null }
-  | { op: 'augmentWeapon' | 'taillerLObjet' | 'suppressPsych' | 'deitySkillMod' | 'interruptFocus' }
+  | { op: 'objetPerdu' | 'reparerUnObjet' | 'augmentWeapon' | 'taillerLObjet' | 'suppressPsych' | 'deitySkillMod' | 'interruptFocus' }
   /** Aucun Sort lancé que la cible connaisse, ou dont elle ait le Talent. CRB 070 l.193, l.208 */
   | { op: 'oublierLeSort' | 'suppressTalents' }
   /** Talent au Maxi, que seul un octroi permanent rend bloquant. */
@@ -1842,6 +1844,11 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     }
     case 'damageArmour': return !o.material || cuirAUser(c, cat) ? null : { op: 'damageArmour' };
     case 'interruptFocus': return focaliseEncore(c) ? null : { op: 'interruptFocus' };
+    case 'objetPerdu': return o.tirage !== 'vise' || [ctx.objet ?? []].flat().length ? null : { op: 'objetPerdu' };
+    case 'reparerUnObjet': {
+      const uids = ctx.objet === undefined ? undefined : [ctx.objet].flat();
+      return !uids || c.items?.some((it) => uids.includes(it.uid) && (!!o.qualite || !!it.destroyed || degatsSubis(it) > 0)) ? null : { op: 'reparerUnObjet' };
+    }
     case 'taillerLObjet': return !o.armures || armuresARajuster(c, o).length ? null : { op: 'taillerLObjet' };
     case 'suppressPsych':
       return c.psychTraits?.length || effectivePsychTraits(c, cat).length || isFrenzyCapable(c, cat) ? null : { op: 'suppressPsych' };
@@ -1883,7 +1890,8 @@ export const sourceDuCtx = (ctx: Pick<OpsCtx, 'source' | 'sourceSpellId'>): Effe
 
 /** Les objets que l'op `objetPerdu` `o` prend à `c`, `lire` rendant la face de son dé. CRB 047 l.69 ; LDB 22 l.107 ; Lustria 83 l.120 ; ADE II 04 l.160 */
 function objetsPerdus(c: Combatant, o: Extract<GameOp, { op: 'objetPerdu' }>, lire: () => number, cat: Catalogue): ItemInstance[] {
-  if (o.tirage === 'reclames') return (c.items ?? []).filter((it) => griefsDeLObjet(it, cat).some((g) => g.peuple.id === o.peuple?.id));
+  if (o.tirage === 'vise') return [];
+  if (o.tirage === 'reclames') return (c.items ?? []).filter((it) => !it.horsDuMonde && griefsDeLObjet(it, cat).some((g) => g.peuple.id === o.peuple?.id));
   if (o.tirage === 'plusLourds') return objetsADelester(c, garanti(o.encGarde, o.tirage, 'Encombrement gardé'), cat);
   if (o.tirage === 'plusPrecieux') return [objetLePlusPrecieux(c, cat)].filter((i) => i !== undefined);
   const objets = objetsAPrix(c, cat);
@@ -2410,8 +2418,25 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           if (target.items?.some((i) => i.uid === o.objet)) retirerLesUnites(target, { [o.objet]: 1 }, sortie, sourceDuLot(ctx), cat);
           break;
         }
+        if (o.tirage === 'vise') {
+          for (const uid of uidsEnJeu) {
+            const fait = detruireLObjetVise(target, uid, cat);
+            if (fait) emettre(target, fait);
+          }
+          break;
+        }
         const perdus = objetsPerdus(target, o, () => lecteurDe(iOp, desDeclaresDe(o, target, ctx))('objet'), cat);
         if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
+        break;
+      }
+      case 'reparerUnObjet': {
+        // Sans objet en jeu, l'op est celle de l'intermède (`jouerLesOpsDuMonde`).
+        for (const objet of objetsEnJeu()) {
+          const issue = reprendreLObjet(objet, o.qualite, cat);
+          if (issue === 'reparee') emettre(target, faitDObjet(target, objetTenu(objet), 'reparee'));
+          else if (issue && o.qualite) appliquer({ op: 'poserDesQualites', qualites: [o.qualite] }, undefined, objetTenu(objet));
+        }
+        recomputeLoadout(target, cat);
         break;
       }
       case 'poserDesQualites': {
@@ -2457,7 +2482,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'confisquer': {
-        const objets = o.tout ? (target.items ?? []).filter((i) => i.money === undefined) : [objetLePlusPrecieux(target, cat)].filter((i) => i !== undefined);
+        const objets = o.tout ? (target.items ?? []).filter((i) => i.money === undefined && !i.horsDuMonde) : [objetLePlusPrecieux(target, cat)].filter((i) => i !== undefined);
         const bourse = bourseBrass(target);
         if (bourse > 0) { setBourseBrass(target, 0, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -bourse)); }
         retirerLesUnites(target, prisesEntieres(target, objets), sortie, sourceDuLot(ctx), cat);
@@ -3413,7 +3438,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'accorderUneAmbition':
       case 'accomplirUneAmbition':
       case 'attaquesSubies':
-      case 'reparerUnObjet':
       case 'perteDeBourse':
       case 'revenusDIntermede':
       case 'revenusInterdits':

@@ -893,7 +893,7 @@ function visiteDUneEchoppeDuLieu(s: EtatDeLEtal, ici: MapPlace, svc: Echoppe, co
  *  `commercer` et par sa vente, qui vend exactement ces prises. PUR. Lustria 85 l.7 ; MyEdO/game#7016 ; MyEdO/game#7129 */
 export function acheteurDesPrises(s: EtatDeLEtal, compagnie: IdDeCompagnie, lieu: IdDeLieu): { etal: Echoppe; lots: { uid: string; heroId: string }[] } | undefined {
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, s.catalogue);
-  const lots = effectifDeLaCompagnie(s, compagnie).flatMap((h) => (h.items ?? []).filter((it) => ficheDObjetPorte(it, resolveTrapping)?.valeurDeRevente).map((it) => ({ uid: it.uid, heroId: h.id })));
+  const lots = effectifDeLaCompagnie(s, compagnie).flatMap((h) => (h.items ?? []).filter((it) => !it.horsDuMonde && ficheDObjetPorte(it, resolveTrapping)?.valeurDeRevente).map((it) => ({ uid: it.uid, heroId: h.id })));
   const la = { ...s, ...avecLaPosition(s, { lieu }, compagnie) };
   const ici = lieuDuGroupe(la, compagnie);
   if (!lots.length || !ici) return undefined;
@@ -1223,6 +1223,10 @@ const prixDeLObjetPorte = (item: ItemInstance, fiche: TrappingData | undefined, 
   return prix ? toBrass(prix) + Math.round(matieresEmployees(item, cat).reduce((n, m) => n + m.prix, 0) * facteur) : 0;
 };
 
+/** Ce que `item` paraît valoir à un acheteur à la minute `maintenant`, en part de sa valeur (`ItemInstance.prixFeint`). ISS 13 l.37-39 */
+const facteurFeint = (item: ItemInstance, maintenant: number): number =>
+  (item.prixFeint && item.prixFeint.jusquA > maintenant ? item.prixFeint.facteur : 1);
+
 /** Ce que le receleur du héros `heroId` (`receleurDuHeros`) écoule de ses objets `objets`, dans leur ordre, à l'étal de la
  *  visite `m` : ce receleur et la valeur de chaque objet pris, par `uid`. Un objet passe s'il se vend au
  *  marché sans être coté d'avance (`valeurNette`) et si sa valeur tient dans le reste du mois ; aucun quand un Marchandage de
@@ -1237,7 +1241,7 @@ function recelDuHeros(s: Jeu, m: MerchantState, heroId: string, objets: readonly
   for (const item of objets) {
     const fiche = ficheDObjetPorte(item, resolveTrapping);
     if (!fiche || valeurNette(item, fiche, cat) || sellRefusal(item, resolveTrapping, { s, m }, cat)) continue;
-    const valeur = prixDeLObjetPorte(item, fiche, facteurDuBien(fiche, { s, m }), cat);
+    const valeur = prixDeLObjetPorte(item, fiche, facteurDuBien(fiche, { s, m }) * facteurFeint(item, s.gameTime), cat);
     if (valeur <= 0 || valeur > reste) continue;
     valeurs.set(item.uid, valeur);
     reste -= valeur;
@@ -1262,12 +1266,12 @@ const facteurDeVente = (m: MerchantState): number => (m.bargainSell ? bargainSel
 /** Le facteur du prix de vente que donne un receleur : celui d'un Marchandage de vente gagné. DSLF 040 l.11 */
 const FACTEUR_DU_RECELEUR = 1;
 
-/** Gain de revente d'un objet (catalogue × qualité × resaleRate × facteur de Marchandage). SOURCE UNIQUE
+/** Gain de revente d'un objet (catalogue × qualité × resaleRate × facteur de Marchandage), à la valeur que l'acheteur lui voit (`facteurFeint`). SOURCE UNIQUE
  *  du prix de vente — partagée par `vendreLeLot` ET l'aperçu UI (pas de formule dupliquée).
  *  Facteur : `facteurDeVente`, ou celui du receleur de son porteur quand il l'écoule (`recele`). */
 export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: TrappingResolver, s?: Jeu, cat: Catalogue = catalogueDuProcessus()): Money {
   const t = ficheDObjetPorte(item, resolveTrapping);
-  const facteurRegional = facteurDuBien(t, s && { s, m });
+  const facteurRegional = facteurDuBien(t, s && { s, m }) * (s ? facteurFeint(item, s.gameTime) : 1);
   const sellFactor = s && recele(s, m, item, resolveTrapping, cat) ? FACTEUR_DU_RECELEUR : facteurDeVente(m);
   // LDB 59 l.60
   const halve = (b: number) => priceAfterHalvings(b, m.sellHalvings?.[item.uid] ?? 0);
@@ -1355,7 +1359,7 @@ const articleDeLObjet = (i: ItemInstance): IdDArticle | undefined => (i.trapping
 /** Exemplaires CÉDABLES au Troc de l'article `article` (`IdDArticle`) chez un héros : instances ni portées ni tenues
  *  (`isHeld`), de la Taille du premier, dont le prix est celui de sa version (ADE II 02 l.751). */
 function exemplairesCedables(hero: Combatant, article: IdDArticle): ItemInstance[] {
-  const tous = (hero.items ?? []).filter((i) => articleDeLObjet(i) === article && !isHeld(hero, i));
+  const tous = (hero.items ?? []).filter((i) => articleDeLObjet(i) === article && !i.horsDuMonde && !isHeld(hero, i));
   return tous.filter((i) => i.sizeFor === tous[0]?.sizeFor);
 }
 
