@@ -328,6 +328,12 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   atoutOptionnel?: string;
   /** Une touche de l'arme est un Coup Critique à la Localisation qu'elle vise, sans pénalité de visée. DPG 34 l.437 */
   critiqueChoisi?: true;
+  /** L'attaque frappe des deux armes : le Test compte la ligne « Tests » du Talent (`desDeuxArmes`). LDB 10 l.765 ; DPG 34 l.45 */
+  desDeuxArmes?: true;
+  /** L'arme lancée revient en main après une touche. DPG 34 l.91 */
+  revientEnMain?: true;
+  /** La Portée de tir est le Bonus de cette Caractéristique du porteur, en mètres (`porteeDeTir`). DPG 34 l.39 */
+  porteeDuBonus?: CharKey;
   /** `id` du Groupe d'arme/famille de munition (`WeaponGroupData.id`) — réf, ≠ libellé. Pilote la
    *  Spécialisation de combat (`combatValue`), la famille de munition (`ammoFamily`). */
   subType?: string;
@@ -2190,7 +2196,7 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; `course`, `saut` CRB 021 l.612 ; `premierJourEnMer`,
  *  `tempeteEnMer` CRB 021 l.562 ; amateurs ACE 12 l.60-62 ; `dissipation` ADE II 04 l.479 ;
  *  `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'oppositionDeMelee' | Amateur;
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'oppositionDeMelee' | 'desDeuxArmes' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

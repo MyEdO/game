@@ -61,7 +61,7 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
   const mpt = sceneMetresPerTile(s.scene!);
   const sources = [...mapLights(s.scene!, cat)];
   if (s.battle) {
-    for (const c of s.battle.combatants) sources.push(...combatantLights(c, mpt));
+    for (const c of s.battle.combatants) sources.push(...combatantLights(c, mpt, cat));
     return sources;
   }
   // Combattant SYNTHÉTIQUE du groupe : items + armes tenues + effets actifs agrégés → `combatantLights`
@@ -77,7 +77,7 @@ export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'par
     items: party.flatMap((p) => p.items ?? []),
     weapons: party.flatMap((p) => p.weapons ?? []),
     activeEffects: party.flatMap((p) => effetsAgissants(p).map(({ light }) => ({ light }))),
-  }, mpt));
+  }, mpt, cat));
   return sources;
 }
 

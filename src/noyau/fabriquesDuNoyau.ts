@@ -260,7 +260,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'tonneau' | 'touche' | 'tour' | 'tourbillon' | 'tous' | 'tout' | 'toutes' | 'trace' | 'train' | 'trait' | 'trajet' | 'transformation' | 'travail' | 'travailler' | 'traumatisme'
   | 'tribut' | 'troc' | 'troquer' | 'trot' | 'trouve' | 'tuteur' | 'un' | 'unanime' | 'une' | 'unique' | 'unites' | 'usage' | 'usure' | 'utile' | 'vainqueurs' | 'validation' | 'valeur' | 'vapeur' | 'variable' | 'vdm' | 'vehicule' | 'vendre'
   | 'vendu' | 'vent' | 'vente' | 'victime' | 'victoire' | 'vider' | 'vie' | 'vin' | 'virage' | 'virement' | 'visee' | 'viser' | 'vision' | 'vivres' | 'voie' | 'volee' | 'vol' | 'suspension' | 'traque' | 'vif' | 'vents'
-  | 'bruyant' | 'chaleur' | 'froid' | 'nul' | 'pions' | 'plafond' | 'servants' | 'signal' | 'toujours' | 'type' | 'vise' | 'volontaire' | 'volontaires' | 'vomi' | 'vote' | 'voyage' | 'vue' | 'zero' | 'zone';
+  | 'bruyant' | 'chaleur' | 'detruit' | 'e' | 'froid' | 'nul' | 'pions' | 'plafond' | 'servants' | 'signal' | 'toujours' | 'type' | 'utilise' | 'vise' | 'volontaire' | 'volontaires' | 'vomi' | 'vote' | 'voyage' | 'vue' | 'zero' | 'zone';
 /** Une clé de libellé, ses segments joints par des tirets. */
 export type Segments<S extends string> = S extends `${infer A}.${infer B}` ? `${A}-${Segments<B>}` : S;
 /** Les clés de chaque membre de l'union `U`. */

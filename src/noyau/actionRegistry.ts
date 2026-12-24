@@ -95,7 +95,7 @@ import {
   refusSetDejaChange,
 } from './refusDuTour';
 import { actionDePlusOfferte } from './endTurnGuard';
-import { servablePostes, crewPosteOf, shipOfCrew, rechargeDuTour } from './monde/shipPostes';
+import { objetsUtilisables, servablePostes, crewPosteOf, shipOfCrew, rechargeDuTour } from './monde/shipPostes';
 import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
 import { pushSlot } from './siegePush';
@@ -367,8 +367,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return refus ? no(refus) : ok;
   },
   /** Le consommable et sa préparation viennent des ARGS de l'alvéole ; verdict de `refusDeConsommer`. LDB 72 l.22-30 ; MSRC 04 l.77-93 */
-  'consommable-prenable': ({ active, state, args }) => {
-    const objet = active.items?.find((i) => i.uid === args?.itemUid);
+  'consommable-prenable': ({ active, battle, state, args }) => {
+    const objet = objetsUtilisables(active, battle.combatants).find((i) => i.uid === args?.itemUid);
     if (!state || !objet) return ok;
     const resoudre = objetDuNarratif(state.campaignNarratif, catalogueDu(state));
     const usage = usageDe(ficheDUsage(objet, resoudre, catalogueDu(state)), args?.preparation);
@@ -603,7 +603,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'rachats-portes': ({ active }) => rachatsPortes(active),
   consommables: (ctx) => {
     const resolveTrapping = objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx));
-    return (ctx.active.items ?? []).filter((item) => isConsumable(item, resolveTrapping, catalogueDuSelecteur(ctx))).flatMap((objet): UsageOffert[] => {
+    return objetsUtilisables(ctx.active, ctx.battle.combatants).filter((item) => isConsumable(item, resolveTrapping, catalogueDuSelecteur(ctx))).flatMap((objet): UsageOffert[] => {
       const preparations = preparationsDe(ficheDUsage(objet, resolveTrapping, catalogueDuSelecteur(ctx)));
       return preparations.length ? preparations.map((preparation) => ({ objet, preparation })) : [{ objet }];
     });

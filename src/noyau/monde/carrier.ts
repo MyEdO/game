@@ -15,6 +15,7 @@ import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../../engine/
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { fromBrass, toBrass } from '../../engine/money';
 import { ecrireActeur } from './combatants';
+import { crewPosteOf } from './shipPostes';
 import { compagnieDeLaPlace, compagnieDeLaPossession, factionDuMembre, herosPlaces, placeDuHeros } from '../compagnies';
 import { faitsDesGriefs, type GriefDetenu } from '../griefs';
 import { tableTotale } from '../../lib/tableTotale';
@@ -36,6 +37,14 @@ export function porteurDeLObjet(s: EtatDesPorteurs, uid: string): string | undef
   const porte = (items: readonly { uid: string }[] | undefined) => (items ?? []).some((i) => i.uid === uid);
   return [...(s.battle?.combatants ?? []), ...herosPlaces(s)].find((c) => porte(c.items))?.id
     ?? s.possessions.find((p) => porte(p.items))?.uid;
+}
+
+/** L'id de qui se sert de l'objet `uid` : son porteur (`porteurDeLObjet`), ou le combattant du Tour en cours quand il en sert la
+ *  pièce (`crewPosteOf`). DPG 34 l.431 */
+export function utilisateurDeLObjet(s: EtatDesPorteurs, uid: string): string | undefined {
+  const actif = s.battle?.order[s.battle.turn];
+  return porteurDeLObjet(s, uid)
+    ?? (actif !== undefined && crewPosteOf(actif, s.battle!.combatants)?.poste.item.uid === uid ? actif : undefined);
 }
 
 type EtatDesPorteurs = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>;

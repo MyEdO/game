@@ -1,4 +1,7 @@
-import type { Combatant } from './types';
+import type { Combatant, Weapon } from './types';
+import { isUnarmed } from './items';
+import { estMagique, isUnbreakable } from './qualities/dispatch';
+import { sauvegardeImperdable, solideSaveThreshold } from './weaponDamage';
 import type { DiceSpec } from './dice';
 import { MINUTES_PER_DAY } from './clock';
 import type { Formula, GameOp, OpsCtx } from './ops';
@@ -284,7 +287,12 @@ interface ChampsDOp {
   delayed: (typeof TEMPS_DU_DIFFERE)[number]['champ'];
   wounds: 'localisation';
   removeShipPoste: 'poste';
+  detruireLObjet: 'sauvegarde';
 }
+
+/** L'op détruit-elle l'arme `arme`, ni naturelle, ni mains nues, ni Incassable ? DPG 34 l.85 ; LDB 62 l.262 */
+export const armeADetruire = (o: Extract<GameOp, { op: 'detruireLObjet' }>, arme: Weapon, cat: Catalogue): boolean =>
+  !arme.natural && !isUnarmed(arme) && !isUnbreakable(arme, cat) && (!o.magique || estMagique(arme, cat));
 
 /** Les temps d'une op `delayed`, le délai puis la durée de ce qu'elle pose, chacun en minutes par unité. */
 export const TEMPS_DU_DIFFERE = [
@@ -417,6 +425,11 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   removeShipPoste: (o, target, ctx): DeDeclare<ChampsDOp['removeShipPoste']>[] => {
     const { length } = postesDeLaFamille(target, o.familles, catalogueDu(ctx));
     return length > 1 ? [{ champ: 'poste' as const, spec: { n: 1, sides: length }, libelle: t('op.posteDeNavire.de') }] : [];
+  },
+  // LDB 60 l.30
+  detruireLObjet: (o, _target, ctx): DeDeclare<ChampsDOp['detruireLObjet']>[] => {
+    const seuil = o.vise === 'armeVisee' && ctx.armeVisee && armeADetruire(o, ctx.armeVisee, catalogueDu(ctx)) ? solideSaveThreshold(ctx.armeVisee, catalogueDu(ctx)) : null;
+    return seuil !== null && !sauvegardeImperdable(seuil) ? [{ champ: 'sauvegarde' as const, spec: { n: 1, sides: 10 }, libelle: t('op.objetDetruit.de', { n: seuil }) }] : [];
   },
   // LDB 13 l.137-145
   wounds: (o): DeDeclare<ChampsDOp['wounds']>[] => (o.localisationAuHasard ? [{ champ: 'localisation' as const, spec: { n: 1, sides: 100 }, libelle: t('op.blessures.deLocalisation') }] : []),

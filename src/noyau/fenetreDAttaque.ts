@@ -18,7 +18,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
-  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, tirImposeEnAttente, defenseEnv, refusDeLApercu,
+  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDeLaDoubleFrappe, feinteDuCoupEnAttente, tirImposeEnAttente, defenseEnv, refusDeLApercu,
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
@@ -202,7 +202,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const faits = res && !(pa.siege && pa.center) ? faitsAuJet(s, res, arme, attaquant, victime, pa.grapple, avantageDiffere(pa)) : [];
   const heros = attaquant.kind === 'heros';
   // LDB 10 l.767-773
-  const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && attackModesFor(attaquant, cat).includes('dual-wield') && !!paireDesDeuxArmes(get, attaquant)
+  const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && attackModesFor(attaquant, cat).includes('dual-wield') && !!paireDeLaDoubleFrappe(get, attaquant)
     && !pa.cleave && !pa.dualSecond;
   // LDB 14 l.106
   const auContact = !res && tir ? crowdEligible(s.scene, battle, attaquant, cible, cat) : [];

@@ -14,7 +14,7 @@ import { elanFixe } from './elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { resetRule, setRule } from './policy';
 import { talentEffectif } from './combatFeatures/variantesDeTalent.testkit';
-import { talentTestSLBonus } from './magic';
+import { talentTestSLBonus } from './talentsPossedes';
 import { findTalentById } from '../data';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';

@@ -171,6 +171,8 @@ export const contexteDeTestSchema = enumNomme({
   document: 'face à un document présenté',
   /** DPG 34 l.143 */
   oppositionDeMelee: 'pour opposer une attaque de Corps à corps',
+  /** LDB 10 l.765 */
+  desDeuxArmes: 'en frappant des deux armes',
 } satisfies Record<ContexteDeTest, string>);
 
 /** L'environnement d'une Scène (`Scene.environment`), que lisent les attributs de Domaine et les passifs bornés à un

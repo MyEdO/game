@@ -333,6 +333,7 @@ import {
   spellDRModFor,
   spellSLFor,
   sousLeNi,
+  drDesCiblesDuSort,
   talentSpellDRMod,
   zoneTalentSpellDRMod,
   modDeZoneContre,
@@ -547,9 +548,8 @@ import {
   deviatableArmourAt,
   casserLaPieceBaclee,
   type TrappingResolver,
-  lacherLArme,
+  detruireLArmeTenue,
   laisserTomber,
-  rederiverLArmeTenue,
   endommagerLArmeTenue,
   weaponIdentity,
   lacherLaTenue,
@@ -688,6 +688,7 @@ import {
   plaiesDuCoup,
   reinjuryBleed,
   passiveMods,
+  passivePartLine,
 } from '../engine/trauma';
 import {
   effectiveWeaponDamage,
@@ -1150,8 +1151,14 @@ export function attackWeaponOf(resolveTrapping: TrappingResolver, scene: Scene |
   // peut donc être introuvable et rendre la main à l'auto-choix. `firedWeapon` : pending pas encore
   // lancé (`openAttackCascade`, `frapperEnBalayage`) ou 2ᵉ frappe (`frapperDeLaSecondeArme`).
   const arme = freeNatural ?? pa.weapon ?? firedWeapon(resolveTrapping, scene, attacker, target, pa.weaponUid, battle.combatants, pa.harpoonRopeCut, pa.atoutChoisi, cat);
-  return pa.deImpose === undefined ? arme : { ...arme, critiqueChoisi: true };
+  return {
+    ...arme, ...(pa.deImpose === undefined ? {} : { critiqueChoisi: true as const }),
+    ...(pa.dualSecond ? enSecondeMain(arme) : pa.dualMode ? { desDeuxArmes: true as const } : {}),
+  };
 }
+
+/** L'arme `w` de la 2ᵉ frappe du Maniement de deux armes, dans la main secondaire. LDB 10 l.765-773 ; DPG 34 l.45 */
+export const enSecondeMain = (w: Weapon): Weapon => ({ ...w, hand: 'secondaire', desDeuxArmes: true });
 
 /** Combattant qui ENCAISSE la touche d'une attaque PILOTÉE (`PendingAttack`) — SOURCE UNIQUE de l'aperçu
  *  au jet, de l'application (`jetValider('attaque')`), de la fenêtre de Défense et du réticule. LDB 14 l.106 ;
@@ -1321,6 +1328,17 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
 export function paireDesDeuxArmes(get: Get<JeuAvecCatalogue>, c: Combatant): { principale: Weapon; secondaire: Weapon } | undefined {
   const paire = paireTenue(c, catalogueDu(get()));
   return paire && !refusDeLArmeSansCible(get, c, paire.principale) && !refusDeLArmeSansCible(get, c, paire.secondaire) ? paire : undefined;
+}
+
+/** Les deux armes de la double frappe du Talent de `c` : sa paire (`paireDesDeuxArmes`), sinon l'arme tenue qui compte pour
+ *  deux (`compteDouble`), prête. LDB 10 l.767-773 ; DPG 34 l.45 */
+export function paireDeLaDoubleFrappe(get: Get<JeuAvecCatalogue>, c: Combatant): { principale: Weapon; secondaire: Weapon } | undefined {
+  const cat = catalogueDu(get());
+  const double = (w: Weapon): boolean => w.derivedFromItem == null && resolveQualities(w, cat).some((q) => q.caps?.compteDouble) && !refusDeLArmeSansCible(get, c, w);
+  const paire = paireDesDeuxArmes(get, c);
+  if (paire) return paire;
+  const arme = c.weapons.find(double);
+  return arme && { principale: arme, secondaire: arme };
 }
 
 /** Refus d'une attaque de `active` à l'arme `w` qui ne dépendent pas de la cible : effectif de la pièce
@@ -1899,7 +1917,7 @@ export function resolveDualSecond(
   const cat = s.catalogue;
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   // L'arme que lira l'application (`attackWeaponOf`) : munition et règles contextuelles de Groupe (LDB 62) comprises.
-  const arme = firedWeapon(resolveTrapping, s.scene, attacker, target, offWeapon.uid, s.battle?.combatants, undefined, undefined, cat);
+  const arme = enSecondeMain(firedWeapon(resolveTrapping, s.scene, attacker, target, offWeapon.uid, s.battle?.combatants, undefined, undefined, cat));
   const { env, inMelee } = attackEnv(get, attacker, target, arme, {});
   if (arme.type === 'distance') {
     const mpt = sceneMetresPerTile(s.scene);
@@ -1934,6 +1952,13 @@ export function resolveDualSecond(
   return { res, weapon: arme, defenseEnv: lignesDeDefense };
 }
 
+/** L'aperçu de la 2ᵉ frappe de `attacker` sur `target` à l'arme `off`, celle que lit `resolveDualSecond`. LDB 14 l.181 */
+export const apercuDeLaSeconde = (get: Get<JeuAvecCatalogue>, attacker: Combatant, target: Combatant, off: Weapon): AttackPreview => {
+  const s = get();
+  const cat = catalogueDu(s);
+  return previewAttack(get, attacker, target, undefined, { weapon: enSecondeMain(firedWeapon(objetDuNarratif(s.campaignNarratif, cat), s.scene, attacker, target, off.uid, s.battle?.combatants, undefined, undefined, cat)) });
+};
+
 /** Cibles de la 2ᵉ frappe du Maniement de deux armes : aucune si l'arme secondaire ne peut plus frapper
  *  (`refusDeLArmeSansCible`, munition dépensée par la 1ʳᵉ frappe), sinon les adversaires actifs qu'elle atteint
  *  (`previewAttack` : Allonge, ou portée et Ligne de Vue du tir). Sans position connue → non filtré sur la
@@ -1943,7 +1968,7 @@ function dualStrikeTargets(get: Get<JeuAvecCatalogue>, attacker: Combatant, offW
   return (get().battle?.combatants ?? []).filter((c) => {
     if (campOf(c) === campOf(attacker) || isOutOfAction(c, catalogueDu(get()))) return false;
     if (!attacker.pos || !c.pos) return true;
-    const p = previewAttack(get, attacker, c, undefined, { weaponUid: offWeapon.uid });
+    const p = apercuDeLaSeconde(get, attacker, c, offWeapon);
     return p.inRange && !p.blocked;
   });
 }
@@ -2383,7 +2408,7 @@ const creneauDeFuite = (): Flow => ({
  *  fenêtre de défense tient la main. CRB 036 l.214 ; CRB 037 l.21 ; CRB 021 l.232 */
 function offrirLaSecondeArme(get: Get, set: SetFn, attacker: Combatant, cible: Combatant, arme: Weapon, touche: boolean): boolean {
   const cat = get().catalogue;
-  if (!arme.uid || !armeDeLAutreMain(get, attacker, cible, arme)) return false;
+  if (!arme.uid || !armeDeLAutreMain(get, attacker, cible, arme.uid)) return false;
   const fa: FreeAttackFreeze = { targetId: cible.id, cap: (attacker.freeAttacksThisRound?.['secondeArme'] ?? 0) + 1, key: 'secondeArme', apresLeCoup: { armeUid: arme.uid, touche } };
   const creneau: Flow = {
     kind: 'choix', invite: tr('cs.secondeArme'), icon: 'action/attaque-gratuite',
@@ -2394,14 +2419,15 @@ function offrirLaSecondeArme(get: Get, set: SetFn, attacker: Combatant, cible: C
   return defenseEnCours(get());
 }
 
-/** L'arme de l'autre main que l'attaque de la seconde arme frapperait après le coup de `attacker` à l'arme `arme` contre
- *  `cible`, au cœur qui la joue : l'autre arme de la paire (`paireDesDeuxArmes`), quand elle atteint encore la cible.
- *  CRB 036 l.209, l.214 */
-function armeDeLAutreMain(get: Get, attacker: Combatant, cible: Combatant, arme: Weapon): Weapon | undefined {
+/** L'arme de l'autre main que l'attaque de la seconde arme frapperait après le coup de `attacker` à l'arme `armeUid` contre
+ *  `cible`, au cœur qui la joue : l'autre arme de la paire (`paireDesDeuxArmes`), ou pour un porteur
+ *  `secondeArmeSansMomentum` celle de `paireDeLaDoubleFrappe`, quand elle atteint encore la cible.
+ *  CRB 036 l.209, l.214 ; DPG 34 l.47 */
+function armeDeLAutreMain(get: Get, attacker: Combatant, cible: Combatant, armeUid: string | undefined): Weapon | undefined {
   const cat = get().catalogue;
-  if (!regleDElanJoue('secondeArmeParMomentum', cat) || !arme.uid || isOutOfAction(attacker, cat)) return undefined;
-  const paire = paireDesDeuxArmes(get, attacker);
-  const autre = paire?.principale.uid === arme.uid ? paire.secondaire : paire?.secondaire.uid === arme.uid ? paire.principale : undefined;
+  if (!regleDElanJoue('secondeArmeParMomentum', cat) || !armeUid || isOutOfAction(attacker, cat)) return undefined;
+  const paire = secondeArmeSansMomentum(attacker, cat) ? paireDeLaDoubleFrappe(get, attacker) : paireDesDeuxArmes(get, attacker);
+  const autre = paire?.principale.uid === armeUid ? paire.secondaire : paire?.secondaire.uid === armeUid ? paire.principale : undefined;
   return autre && dualStrikeTargets(get, attacker, autre).some((t) => t.id === cible.id) ? autre : undefined;
 }
 
@@ -4381,7 +4407,7 @@ function appliquerLaTouche(
   const log = [ev(evKind, entree, attacker.id, target.id), ...evLines(apresModifiers.consequences, 'information', attacker.id, target.id)];
   const incident = hasActiveFlag(attacker, 'maladresseIgnoree') ? null : incidentDuCoup(attacker, weapon, res, cat);
   // LDB 14 l.142-151 ; #4330
-  if (isThrownWeapon(weapon, cat) && attacker.pos && target.pos) {
+  if (isThrownWeapon(weapon, cat) && !(res.hit && weapon.revientEnMain) && attacker.pos && target.pos) { // DPG 34 l.91
     const chute: Applique = [];
     const lancee = laisserTomber(attacker, weapon, get().forgerUnId, chute, cat);
     log.push(...evLines(chute, 'etat', attacker.id));
@@ -4416,6 +4442,11 @@ function appliquerLaTouche(
   // sur PB) alimentent les Conditions Flow de gating. LDB 85 l.98, l.278 ; LDB 14 l.159
   const auJournal = (id: string) => (entree: EntreeDuJournal): void => { log.push(ev('etat', entree, id)); };
   if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, blessuresRecues: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type, rng: battleRng() } });
+  // DPG 34 l.85
+  if (res.parryWeapon && (res.hit || (res.advantageTo === 'defenseur' && kind === 'melee'))) {
+    const [gagnant, perdant, arme, employee] = res.hit ? [attacker, target, weapon, res.parryWeapon] : [target, attacker, res.parryWeapon, weapon];
+    emitCombatEvent('onTestDArmeGagne', { get, set, battle, self: gagnant, audience: [gagnant], sink: auJournal(perdant.id), triggerCtx: { victim: perdant, weapon: arme, armeVisee: perdant.weapons.find((w) => w.uid === employee.uid) ?? employee, rng: battleRng() } });
+  }
   // Le touché réagit à la touche, l'attaquant en `victim`, les faits de son arme à plat. LRCC 23 l.245
   if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], location: res.location, sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue), rng: battleRng() } });
   // Combat de masse (ADE II 08 l.139/145) : une Scène de COMBAT compte les touches des PJ sur l'ennemi
@@ -4509,7 +4540,7 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
         const avant = comptePorteursDeSuite(get());
         const suspendu = jouerLaSuiteDuCoup(get, set, attacker, target, q.weapon, q.res, q.suite);
         reconcilierLOffre(get, set, attacker);
-        if ((defenseEnCours(get()) || comptePorteursDeSuite(get()) > avant) && q.suite?.gratuitesALaTouche && armeDeLAutreMain(get, attacker, target, q.weapon)) {
+        if ((defenseEnCours(get()) || comptePorteursDeSuite(get()) > avant) && q.suite?.gratuitesALaTouche && armeDeLAutreMain(get, attacker, target, q.weapon.uid)) {
           confierLaSuite(set, [{ verbe: 'apresCoup', queue: suivant }]);
           return true;
         }
@@ -5036,10 +5067,7 @@ function usure(c: Combatant, weapon: Weapon, destroy: boolean, deSolide: number 
     }
     if (seuilAtteint({ ...D10_AU_MOINS, indice: thr }, deSolide)) return 'sauvee';
   }
-  if (it) {
-    it.destroyed = true;
-    rederiverLArmeTenue(c, weapon, cat);
-  } else lacherLArme(c, weapon, cat);
+  detruireLArmeTenue(c, weapon, cat);
   return 'brisee';
 }
 
@@ -6265,14 +6293,14 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   const target = inBattleId(get().battle, fa.targetId);
   if (!target || isOutOfAction(actor, get().catalogue) || isOutOfAction(target, get().catalogue) || !actor.pos || !target.pos) return undefined;
   const cat = get().catalogue;
-  // CRB 036 l.214 : l'arme tenue de l'autre main que celle du coup (`apresLeCoup`).
-  const autreMain = op.weapon === 'autreMain' ? actor.weapons.find((w) => (w.hand === 'main' || w.hand === 'secondaire') && w.uid !== fa.apresLeCoup?.armeUid) : undefined;
-  if (op.weapon === 'autreMain' && (!fa.apresLeCoup || !autreMain?.uid)) return undefined;
+  const autreMain = op.weapon === 'autreMain' ? armeDeLAutreMain(get, actor, target, fa.apresLeCoup?.armeUid) : undefined;
+  if (op.weapon === 'autreMain' && !autreMain?.uid) return undefined;
   const main = op.weapon === 'mainHand' ? armeDeMainPrincipale(actor, cat) : null; // LDB 10 l.500
   // LDB 85 l.213 ; CRB 115 l.328
   const duTrait = op.weapon === 'traitArme' ? armeDuTraitArme(actor, cat) : undefined;
   if (op.weapon === 'traitArme' && !duTrait?.uid) return undefined;
-  const arme = main ? effectiveWeapon(main, weaponContextOf(actor, main, target, undefined, cat), cat) : firedWeapon(objetDuNarratif(get().campaignNarratif, cat), get().scene, actor, target, autreMain?.uid ?? duTrait?.uid, get().battle?.combatants, undefined, undefined, cat);
+  const tenue = main ? effectiveWeapon(main, weaponContextOf(actor, main, target, undefined, cat), cat) : firedWeapon(objetDuNarratif(get().campaignNarratif, cat), get().scene, actor, target, autreMain?.uid ?? duTrait?.uid, get().battle?.combatants, undefined, undefined, cat);
+  const arme = autreMain && autreMain.uid === fa.apresLeCoup?.armeUid ? enSecondeMain(tenue) : tenue; // DPG 34 l.47
   // CRB 036 l.209 : le Pistolet de l'autre main.
   if (arme.type !== 'melee' && !(autreMain && canFireWhileEngaged(arme, cat))) return undefined;
   // CRB 086 l.246
@@ -7019,7 +7047,7 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
  *  LDB 43 l.145 ; LDB 48 l.203, l.690 ; LDB 40 l.40-42 ; LDB 46 l.179-190 ; LDB 47 l.28 ; CRB 024 l.58-63 */
 export function jetNaturelDIncantation(
   s: Jeu, p: Pick<PendingCast, 'zone' | 'missile' | 'discreet' | 'vents'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
-): { difficulty: Difficulty; extraMod: number; mods: ModLine[]; sea: ReturnType<typeof seaMagicContext>; missile: boolean } {
+): { difficulty: Difficulty; extraMod: number; mods: ModLine[]; sea: ReturnType<typeof seaMagicContext>; missile: boolean; drDesCibles: number } {
   const sansCible = zoneNonPosee(p);
   const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: sansCible }, cat);
   const vents = ventsAnnonces(ventsDuLancement(s, p), lanceur, spell, jete);
@@ -7028,6 +7056,7 @@ export function jetNaturelDIncantation(
   return {
     difficulty: discreetPrayerDifficulty(castInfo(spell).difficulte ?? DIFFICULTE_PAR_DEFAUT, discreet && !missile), sea: seaMagicContext(s), missile,
     extraMod: ctx.total + (vents?.value ?? 0), mods: vents ? [...ctx.mods, vents] : ctx.mods,
+    drDesCibles: sansCible ? 0 : drDesCiblesDuSort([cible], spellIsOffensive(spell, cat), cat),
   };
 }
 
@@ -7047,10 +7076,10 @@ export function lancerLIncantation(get: Get, set: SetFn): void {
   const target = actorIn(get(), pc.targetId);
   const spell = effectiveSpellOf(pc, get().catalogue); // NI ×2 si lecture au grimoire (LDB 47 l.21)
   if (!caster || !target || !spell) return;
-  const { difficulty, extraMod, sea, missile } = jetNaturelDIncantation(get(), pc, caster, target, spell, get().catalogue);
+  const { difficulty, extraMod, sea, missile, drDesCibles } = jetNaturelDIncantation(get(), pc, caster, target, spell, get().catalogue);
   const res = missile
-    ? resolveMagicMissile(caster, target, spell, battleRng(), extraMod, sea, undefined, undefined, get().catalogue)
-    : resolveCasting(caster, spell, battleRng(), difficulty, extraMod, sea, undefined, undefined, undefined, get().catalogue);
+    ? resolveMagicMissile(caster, target, spell, battleRng(), extraMod, sea, undefined, undefined, get().catalogue, drDesCibles)
+    : resolveCasting(caster, spell, battleRng(), difficulty, extraMod, sea, undefined, undefined, undefined, get().catalogue, drDesCibles);
   // Lanceur conduit par le moteur : sa Surincantation se planifie (`aiOvercastPlan`). LDB 47 l.13-17 ; LDB 41 l.21-27 ; LDB 42 l.9-13
   // Lanceur CONDUIT PAR LE MOTEUR (IA, cadence auto) : il n'a pas de modale pour trancher son
   // Incantation Critique — sa politique (`defaultCritChoice`) est son CHOIX, et elle s'ÉCRIT ici
@@ -7571,9 +7600,23 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
     affects == null || evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, sl: spellSLFor(res.sl, c, undefined, get().catalogue) }));
   const inZone = battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue) && c.pos && casesCouvrent(cases, c.pos) && (!excludesCaster || c.id !== caster.id) && affected(c));
   const pose = { centre: { ...centre }, cases };
+  const porte = incantationContre(caster, inZone, spell, res, false, get().catalogue);
+  if (!castAfterCrit(porte, pc.critChoice)) {
+    resoudreLeSortDeZone(get, set, pc, caster, spell, porte, []);
+    return;
+  }
   set({ pendingCast: { ...pc, zone: { ...pc.zone, center: { ...centre }, placing: false } } });
   bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles: clampZoneTiles(cases, get().scene?.dimensions), sort: spell.id });
-  resoudreLeSortDeZone(get, set, pc, caster, spell, res, inZone, pose);
+  resoudreLeSortDeZone(get, set, pc, caster, spell, porte, inZone, pose);
+}
+
+/** L'incantation figée `res` du Sort `spell` une fois connues les `cibles` qu'elle n'avait pas au jet, moins le DR qu'elles
+ *  retirent à son Test. EER 084 l.453 */
+export function incantationContre(
+  caster: Combatant, cibles: readonly Combatant[], spell: SpellData, res: CastResult & Partial<MissileResult>, missile: boolean, cat: Catalogue,
+): CastResult & Partial<MissileResult> {
+  const dr = drDesCiblesDuSort(cibles, spellIsOffensive(spell, cat), cat);
+  return dr ? { ...res, ...rederiveCastSL(caster, cibles[0], spell, res, missile, dr, cat) } : res;
 }
 
 /** La pose d'une ZdE : sa visée et, quand sa forme est chiffrée, ses cases (`casesDeLaZdE`). */
@@ -7681,11 +7724,12 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     const ready = focalisationAboutie(enemy, data, get().catalogue);
     const missile = toucheParLIncantation(data);
     const chancesContre = (lanceur: Combatant): CastableSpell['landProb'] => {
-      const parModificateur = new Map<number, number>();
+      const parModificateur = new Map<string, number>();
       return (cible) => {
-        const { difficulty, extraMod, sea } = jetNaturelDIncantation(get(), cible ? { missile } : { missile, zone: { center: null } }, lanceur, cible ?? lanceur, data, get().catalogue, false);
-        const chance = parModificateur.get(extraMod) ?? castLandProbability(lanceur, data, { difficulty, extraMod, sea }, get().catalogue);
-        parModificateur.set(extraMod, chance);
+        const { difficulty, extraMod, sea, drDesCibles } = jetNaturelDIncantation(get(), cible ? { missile } : { missile, zone: { center: null } }, lanceur, cible ?? lanceur, data, get().catalogue, false);
+        const cle = `${extraMod}/${drDesCibles}`;
+        const chance = parModificateur.get(cle) ?? castLandProbability(lanceur, data, { difficulty, extraMod, sea, drDesCibles }, get().catalogue);
+        parModificateur.set(cle, chance);
         return chance;
       };
     };
@@ -7716,7 +7760,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const poussee = cibles.length && enemy.mannedPoste?.item.kind === 'melee' ? preparerPoussee(battle, scene, enemy) : null;
   const armesDeMelee = cibles.length ? enemy.weapons.filter((arme) => arme.type === 'melee' && !refusDeLArmeSansCible(get, enemy, arme)) : [];
   const smoke = smokeOf(battle);
-  const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, enemy) : undefined; // LDB 10 l.767-773
+  const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, enemy) : undefined; // LDB 10 l.767-773
   return {
     enemy, heroes, resolveTrapping, catalogue: get().catalogue, ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(battle, geom, get().catalogue), movement, spells,
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : {}),
@@ -9240,12 +9284,15 @@ export function castContextMods(
   // La ligne de Domaine (attribut ET environnement) porte SON Domaine en référence : c'est lui, pas une
   // règle générique, qui décrit le bonus (Aqshy/Ghyran — LDB 48 l.203/690).
   const dref = sortDuDomaine.domainId ? { category: 'domains', id: sortDuDomaine.domainId.id } : undefined;
+  const garde = opts?.skipWard || castInfoIsPrayer(spell) || !spellIsOffensive(spell, cat) ? [] : passiveMods(target, cat).flatMap((m): ModLine[] =>
+    (m.op.op === 'incomingAttackMod' && m.op.incantation ? [{ ...passivePartLine(m, m.op.amount, cat), famille: 'circonstance' }] : [])); // DPG 34 l.231
   const mods: ModLine[] = [
     ...(wardLine ? [wardLine] : []),
+    ...garde,
     ...(domain ? [{ label: 'Domaine', value: domain, famille: 'jet' as const, ref: dref }] : []),
     ...(env ? [{ label: 'Environnement', value: env, famille: 'jet' as const, ref: dref }] : []),
   ];
-  return { mods, total: ward + domain + env, ward, domain, env };
+  return { mods, total: ward + garde.reduce((n, l) => n + l.value, 0) + domain + env, ward, domain, env };
 }
 
 /**

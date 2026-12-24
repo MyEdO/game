@@ -24,7 +24,7 @@ import { casesTenues, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
-import type { Combatant, ShipPoste, FireArc, Weapon } from '../../engine/types';
+import type { Combatant, ItemInstance, ShipPoste, FireArc, Weapon } from '../../engine/types';
 import { corpsDuCouple } from './combatants';
 
 
@@ -406,6 +406,12 @@ export function crewPosteOf(id: string, combatants: Combatant[]): { hull: Combat
     for (const poste of hull.postes ?? []) if ((poste.crewIds ?? []).includes(id)) return { hull, poste };
   }
   return undefined;
+}
+
+/** Les objets dont `c` peut se servir à son Tour : les siens, puis la pièce qu'il sert (`crewPosteOf`). DPG 34 l.431 */
+export function objetsUtilisables(c: Combatant, combatants: Combatant[]): ItemInstance[] {
+  const piece = crewPosteOf(c.id, combatants)?.poste.item;
+  return [...(c.items ?? []), ...(piece ? [piece] : [])];
 }
 
 /** L'arme que recharge `porteur` : `arme` fusionnée avec la munition que la recharge charge (`selectedAmmo`), la pièce

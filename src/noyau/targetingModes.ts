@@ -81,6 +81,7 @@ import {
   commitPlacedZone,
   overcastTargetCandidates,
   ciblesDuBalayage,
+  apercuDeLaSeconde,
   ciblesDeLaDoubleFrappe,
   etapeDeProtection,
   castZoneSpell,
@@ -584,7 +585,7 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
   if (!atk || !off || !ciblesDeLaDoubleFrappe(s).some((c) => c.id === target.id)) return { kind: 'none' };
   // 2ᵉ frappe = une frappe : le réticule porte la valeur et la Difficulté de SON jet — celui de la main
   // SECONDAIRE (`LDB 14 l.181`, pénalité comprise), pas celui de l'arme principale déjà résolue.
-  const p = previewAttack(get, atk, target, undefined, { weaponUid: off.uid });
+  const p = apercuDeLaSeconde(get, atk, target, off);
   return { kind: 'ok', line: 'solid', title: 'Deux armes', skill: attackTestLabel(atk, off, p.kind, catalogueDu(s)), base: p.base, mod: p.target - p.base, dmg: p.dmg, ...(difficultyOf(p) ? { difficulty: difficultyOf(p)! } : {}) };
 }
 

@@ -80,7 +80,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'corruption': return montantSigne(op, cat) > 0;
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
     case 'blessureCritique': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
-    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents': case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
+    case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'detruireLObjet': case 'armourPierce': case 'suppressTalents': case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
       return true;
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
@@ -97,7 +97,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
 /** Polarité d'un sort, DATA-DRIVEN (jamais un nom) : OFFENSIF s'il est un Projectile magique OU si ses ops
  *  VISÉES (`spellOpsVisees`) portent une op de DÉGÂT ou de CONTRÔLE hostile sur la cible. Sinon BÉNÉFIQUE
  *  (soin/buff/invocation). Sert l'énumération (cibles ennemies vs alliées) de l'IA. #6035 */
-export function spellIsOffensive(spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function spellIsOffensive(spell: Pick<SpellData, 'missile' | 'effects'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (spell.missile === true) return true;
   return spellOpsVisees(spell.effects, 'target').some((o) => opIsDamage(o) || opIsHostileControl(o, cat));
 }

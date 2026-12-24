@@ -19,6 +19,7 @@ import { emitCombatEvent } from '../combatEvents';
 import { ev, prolonger } from '../combatLog';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { aurasDuCombat, objetsPoses } from '../monde/auras';
+import { inBattleId } from '../monde/combatants';
 import type { Pt } from '../monde/path';
 import { applyTriggeredEffects, effetsDuPassif } from '../triggeredEffects';
 
@@ -69,7 +70,7 @@ export function franchirLesAuras(get: Get, set: SetFn, mover: Combatant, depart:
     avant = apres;
   }
   for (const [id, mods] of entrees) {
-    const c = battle.combatants.find((x) => x.id === id);
+    const c = inBattleId(battle, id);
     if (!c) continue;
     const auJournal = (entree: EntreeDuJournal, qui = id): void => { battle.log = prolonger(get(), battle.log, [ev('etat', entree, qui)]); };
     const passifs = [...mods.values()].flat();

@@ -10,7 +10,7 @@ import { CHAR_LABELS } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { careerLabelFor, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
+import { careerLabelFor, groupesLabel, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, availabilitySchema, preparationSchema } from '../../data/schemas/grammaire/valeurs';
@@ -139,6 +139,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'advancedSkillOutOfCareer': case 'skillNotAcquirable': return { qui: r.qui, competence: refLabel('skills', r.competence, undefined, cat) };
     case 'sansOutils': case 'sansAtelier': return { qui: r.qui, metier: refLabel('skills', r.metier, undefined, cat) };
     case 'metierHorsDeLOuvrage': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), metiers: r.metiers.map((m) => refLabel('skills', m, undefined, cat)).join(', ') };
+    case 'objetReserveAuxGroupes': return { objet: r.objet, groupes: groupesLabel(r.groupes, cat) };
     case 'composantManquant': return {
       qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), n: r.unites, s: pluriel(r.unites),
       creatures: r.creatures.map((c) => refLabel('creatures', { id: c }, undefined, cat)).join(t('refus.composantManquant.ou')),

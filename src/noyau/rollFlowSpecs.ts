@@ -9,6 +9,7 @@
  * Fidélité : chaque `resolve`/`derive` reprend À L'IDENTIQUE le code historique du store
  * (références RAW en place). Ne rien y « simplifier » sans citer la source.
  */
+import { talentTestSLBonus } from '../engine/talentsPossedes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import type { NomDeDonnee } from '../i18n/playerText';
@@ -206,7 +207,6 @@ import {
   resolveMagicMissile,
   resolveCasting,
   rederiveCastSL,
-  talentTestSLBonus,
   withCastTestDRMods,
   castTestOf,
   castTestTarget,
@@ -875,8 +875,8 @@ export function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p:
   const cat = catalogueDu(s);
   const t = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, cat);
   if (!t || !spell || !p.result) return null;
-  const { sea, missile } = jetNaturelDIncantation(s, p, actor, t, spell, cat);
-  const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea }, cat);
+  const { sea, missile, drDesCibles } = jetNaturelDIncantation(s, p, actor, t, spell, cat);
+  const adj = withCastTestDRMods(actor, 'incantation', tr, { spell, sea, drDesCibles }, cat);
   const malepierreConsumed = adj.success ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
   const plancher = resilience && castInfo(spell).requireNI ? Math.max(0, castingNumberOf(spell, {}, [], actor, cat) - jet.sl) : 0;
@@ -1210,7 +1210,7 @@ export const FLOWS = paresseux({
       const spell = effectiveSpellOf(p, catalogueDu(s)); // NI ×2 si lecture au grimoire (LDB 47 l.21)
       if (!actor || !target || !spell) return null;
       // La relance se rejette au contexte du jet naturel ; le dé choisi s'évalue contre sa cible, jet posé ou non.
-      const { difficulty, extraMod, sea, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
+      const { difficulty, extraMod, sea, missile, drDesCibles } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
       if (forced) {
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
         const ni = castInfo(spell).requireNI ? castingNumberOf(spell, {}, [], actor, catalogueDu(s)) : 0;
@@ -1220,7 +1220,7 @@ export const FLOWS = paresseux({
         // Dé PAR DÉFAUT = LE MEILLEUR (LDB 17 l.68 « vous choisissez le résultat »), jamais le dé raté
         // courant — plancher conservé : le sort PART (DR ≥ NI).
         const cDie = bestForcedRoll(tgt);
-        const dr = withCastTestDRMods(actor, 'incantation', evaluateTest(cDie, cible), { spell, sea }, catalogueDu(s)).sl;
+        const dr = withCastTestDRMods(actor, 'incantation', evaluateTest(cDie, cible), { spell, sea, drDesCibles }, catalogueDu(s)).sl;
         // Le jet posé (s'il existe) reste la base du re-dérivé — malepierre déjà consommée comprise. Sans jet posé, la
         // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.173
         const malepierreConsumed = p.result ? undefined : malepierreDR(Math.max(0, dr), malepierreReserveOf(actor, catalogueDu(s)));
@@ -1232,8 +1232,8 @@ export const FLOWS = paresseux({
       }
       // — Jet NORMAL (relance Chance/Pacte) : re-jet complet. LDB 17 l.23 —
       const res = missile
-        ? resolveMagicMissile(actor, target, spell, battleRng(), extraMod, sea, undefined, undefined, catalogueDu(s))
-        : resolveCasting(actor, spell, battleRng(), difficulty, extraMod, sea, undefined, undefined, undefined, catalogueDu(s));
+        ? resolveMagicMissile(actor, target, spell, battleRng(), extraMod, sea, undefined, undefined, catalogueDu(s), drDesCibles)
+        : resolveCasting(actor, spell, battleRng(), difficulty, extraMod, sea, undefined, undefined, undefined, catalogueDu(s), drDesCibles);
       return castRelance(s, p, res);
     },
     // Issue CANONIQUE = d100 propre réussi (LDB 12 l.25-28) — relance/Pacte alignés sur le jet propre.

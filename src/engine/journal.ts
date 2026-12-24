@@ -634,6 +634,7 @@ export type RaisonDuRefus =
   | { motif: 'doseDejaPrise'; qui: NomDeDonnee; objet: NomDeDonnee; periode: PeriodeDeDose }
   | { motif: 'objetNonPorte'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'objetHorsDeLaMainPrincipale'; qui: NomDeDonnee; objet: NomDeDonnee }
+  | { motif: 'objetReserveAuxGroupes'; objet: NomDeDonnee; groupes: readonly string[] }
   | { motif: 'objetEnRecharge'; objet: NomDeDonnee; heures: number }
   | { motif: 'objetDepensePourLAventure'; objet: NomDeDonnee }
   | { motif: 'objetSansEntretien'; objet: NomDeDonnee }

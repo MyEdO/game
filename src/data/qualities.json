@@ -4743,6 +4743,12 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 20
+      }
+    ],
     "selonLObjet": [
       {
         "exemplaires": 1,
@@ -4768,6 +4774,81 @@
             }
           }
         ]
+      },
+      {
+        "exemplaires": 2,
+        "exemplairesMax": 2,
+        "capabilities": {
+          "projection": {
+            "jet": "capacite-de-tir",
+            "porteeDuBonus": "force-mentale",
+            "qualites": [
+              {
+                "id": "a-explosion",
+                "value": 4
+              }
+            ],
+            "effects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "en-flammes"
+                        },
+                        "value": 2
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "exemplaires": 3,
+        "capabilities": {
+          "projection": {
+            "jet": "capacite-de-tir",
+            "porteeDuBonus": "force-mentale",
+            "qualites": [
+              {
+                "id": "a-explosion",
+                "value": 4
+              }
+            ],
+            "effects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "en-flammes"
+                        },
+                        "value": 3
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
       }
     ],
     "artefacts": [
@@ -4893,6 +4974,13 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "incomingSpellDRMod",
+        "amount": -2,
+        "auTestNuisible": true
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],
@@ -7412,7 +7500,8 @@
       {
         "op": "armourPierce",
         "amount": 0,
-        "bypass": "all"
+        "bypass": "all",
+        "ignoreBE": true
       }
     ],
     "artefacts": [
@@ -7583,7 +7672,8 @@
     },
     "capabilities": {
       "objetMagique": true,
-      "repetable": true
+      "repetable": true,
+      "compteDouble": true
     },
     "passive": [
       {
@@ -7828,6 +7918,26 @@
     "capabilities": {
       "objetMagique": true
     },
+    "effects": [
+      {
+        "trigger": "onTestDArmeGagne",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "detruireLObjet",
+                "vise": "armeVisee",
+                "magique": true
+              }
+            ]
+          }
+        }
+      }
+    ],
     "artefacts": [
       "rune-d-arme"
     ],
@@ -7862,7 +7972,21 @@
       "note": "DPG 34 l.87-91"
     },
     "capabilities": {
-      "objetMagique": true
+      "objetMagique": true,
+      "armeDeJet": {
+        "groupe": {
+          "id": "lancer"
+        },
+        "portee": {
+          "bf": 3
+        },
+        "qualites": [
+          {
+            "id": "precise"
+          }
+        ],
+        "revient": true
+      }
     },
     "artefacts": [
       "rune-d-arme"
@@ -8944,7 +9068,8 @@
       {
         "op": "incomingAttackMod",
         "mode": "all",
-        "amount": -10
+        "amount": -10,
+        "incantation": true
       }
     ],
     "artefacts": [
@@ -10317,7 +10442,16 @@
     },
     "capabilities": {
       "objetMagique": true,
-      "repetable": true
+      "repetable": true,
+      "baisseDIndice": {
+        "qualite": {
+          "id": "recharge"
+        },
+        "de": 2,
+        "jamaisAZeroAvec": {
+          "id": "salve"
+        }
+      }
     },
     "artefacts": [
       "rune-d-ingenierie"
@@ -10606,6 +10740,88 @@
     "capabilities": {
       "objetMagique": true
     },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": {
+          "near": "victime",
+          "radiusMeters": 6
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 15,
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "localisationAuHasard": true
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 15,
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "localisationAuHasard": true
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onObjetUtilise",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "detruireLObjet",
+                "vise": "objetUtilise"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "recharge": {
+      "aventure": true
+    },
+    "utilisateurs": [
+      "nain"
+    ],
     "artefacts": [
       "rune-d-ingenierie"
     ],

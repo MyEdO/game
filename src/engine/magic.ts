@@ -86,7 +86,7 @@ import {
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
 import { drContreLesProjectilesMagiques } from './pieceDArmure';
 import { degatsAttenues, typesDuSort } from './typesDeDegats';
-import { matchApplies, type SujetDeLaLigneTests } from './talentsPossedes';
+import { talentTestSLBonus } from './talentsPossedes';
 import { auDomaineDuLancement, casterTalents, domaineAssocie, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
 import { cannotDefend } from './conditions';
@@ -520,29 +520,6 @@ export function toucheParLIncantation(spell: SpellLike): boolean {
   return isMagicMissile(spell) && spell.breathAttack === undefined;
 }
 
-/**
- * LDB 10 l.19 (Schéma des Talents, « Tests ») : « pour chaque acquisition de ce Talent, vous gagnez +1 DR
- * pour toute utilisation RÉUSSIE de la Compétence liée au Talent. » SOURCE UNIQUE du bonus de DR de Talent
- * (incantation ET Tests de compétence) : Σ des Niveaux des Talents dont un match structuré
- * sans `donne` (`talent.test.matches`, lu sur l'entrée EFFECTIVE — la variante réglée active peut republier la ligne
- * « Tests » du Talent, #563/#564) correspond au Test (`matchApplies`) ; aucun match par libellé.
- * `whenHolds` évalue les contextes `when` (injecté par la couche state ; défaut conservateur = un `when`
- * non vérifiable ne s'applique pas — p.ex. au casting, sans vue de combat).
- */
-export function talentTestSLBonus(
-  c: Combatant,
-  q: SujetDeLaLigneTests,
-  whenHolds: (cond: import('./flowCore').Condition) => boolean = () => false,
-  cat: Catalogue = catalogueDuProcessus(),
-): number {
-  let n = 0;
-  for (const inst of effectiveTalents(c, cat)) {
-    const matches = entreeDe('talents', inst.talentId, cat)?.test?.matches;
-    if (matches?.some((m) => !m.donne && matchApplies(m, inst.spec, q, whenHolds))) n += inst.times;
-  }
-  return n;
-}
-
 /** +DR de Talent au LANCEMENT (LDB 10) : `talentTestSLBonus` sur la Compétence d'incantation (id + spec),
  *  PLUS les auras de +DR (`skillDRBonus` ; projection des auras : `src/engine/conditions.ts`,
  *  vocabulaire des déclencheurs : `docs/vocabulaire-mecanique.md`). Le
@@ -845,6 +822,8 @@ export interface CastTestModsContext {
   difficulty?: Difficulty;
   /** Modificateur ponctuel du jet : LDB 43 l.145 ; LDB 48 l.203, l.690 ; LDB 46 l.179-190. */
   extraMod?: number;
+  /** Le DR que les cibles du Sort retirent au Test d'Incantation (`drDesCiblesDuSort`). EER 084 l.453 */
+  drDesCibles?: number;
   /** Modificateurs de NI apportés par le PORTEUR (`resolveCasting`). */
   niMods?: readonly CastingNumberMod[];
 }
@@ -860,7 +839,7 @@ export function castTestDRModsSurReussite(caster: Combatant, kind: CastTestKind,
 }
 
 /** DR d'un Test de la famille Incantation qui vaut sur une réussite comme sur un échec : armure, mer, vent du Domaine,
- *  lieu, objet tenu contre le Projectile magique dissipé. LDB 46 l.150 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ;
+ *  lieu, objet tenu contre le Projectile magique dissipé, cibles du Sort nuisible. EER 084 l.453 ; LDB 46 l.150 ; MDG 02 l.182-186 ; VDM 04 l.48-56 ;
  *  VDM 14 l.26, l.160, l.167, l.249 ; ADE II 04 l.395 */
 export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestKind, ctx: CastTestModsContext = {}, cat: Catalogue = catalogueDuProcessus()): number {
   const spell = kind === 'dissipation' ? null : ctx.spell ?? null;
@@ -872,7 +851,7 @@ export function castTestDRModsInconditionnels(caster: Combatant, kind: CastTestK
     : 0;
   const windDR = spell ? domainWindDR(spell, kind === 'focalisation' ? 'focalisation' : 'incantation', ctx.wind ?? {}, cat) : 0;
   const objetDR = ctx.dissipe && isMagicMissile(ctx.dissipe) ? drContreLesProjectilesMagiques(caster, cat) : 0;
-  return objetDR - pen + seaDR + windDR + environmentTestDR(spell ?? {}, kind, ctx.env ?? {}, caster, cat);
+  return (ctx.drDesCibles ?? 0) + objetDR - pen + seaDR + windDR + environmentTestDR(spell ?? {}, kind, ctx.env ?? {}, caster, cat);
 }
 
 /** Applique à un jet DÉJÀ obtenu ses modificateurs propres — même source pour le jet RNG, l'estimation, un dé SAISI
@@ -908,6 +887,7 @@ export function resolveCasting(
    *  Activité) — fournis par l'appelant ; ceux du LIEU sont lus dans `env`. */
   niMods: readonly CastingNumberMod[] = [],
   cat: Catalogue = catalogueDuProcessus(),
+  drDesCibles = 0,
 ): CastResult {
   const info = castInfo(spell);
   if (info.sansTest) {
@@ -918,7 +898,7 @@ export function resolveCasting(
   }
   const value = castingValue(caster, info, cat) + extraMod;
   const jet = rollTest({ porteur: caster.id, teste: { skill: info.skill } }, value, difficulty, rng, 0, getTestPolicy(cat));
-  const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env }, cat);
+  const adj = withCastTestDRMods(caster, 'incantation', jet, { spell, sea, wind, env, drDesCibles }, cat);
   // Malepierre (`LDB 46 l.173`, règle INCONDITIONNELLE) : doublement du DR obtenu tant que
   // la réserve de NI de l'objet PORTÉ n'est pas épuisée. Lecture SEULE ici (`malepierreReserveOf`) ;
   // l'écriture de la réserve (`consumeMalepierre`) vit au site de résolution (state layer), sur
@@ -1010,7 +990,7 @@ export function traitSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProces
   let n = 0;
   for (const t of c.traits ?? []) {
     for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) {
-      if (op.op === 'incomingSpellDRMod') n += valeurSansTirage(op.amount, c, cat) * Math.max(1, t.value ?? 1);
+      if (op.op === 'incomingSpellDRMod' && !op.auTestNuisible) n += valeurSansTirage(op.amount, c, cat) * Math.max(1, t.value ?? 1);
     }
   }
   return n;
@@ -1020,9 +1000,14 @@ export function traitSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProces
  *  (op répétée par niveau, `LDB 10 l.1026` : « réduit de 2 par point »). Négatif = réduction. PUR. */
 export function talentSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   let n = 0;
-  for (const m of talentPassiveMods(c, cat)) if (m.op.op === 'incomingSpellDRMod') n += valeurSansTirage(m.op.amount, c, cat);
+  for (const m of talentPassiveMods(c, cat)) if (m.op.op === 'incomingSpellDRMod' && !m.op.auTestNuisible) n += valeurSansTirage(m.op.amount, c, cat);
   return n;
 }
+
+/** Le DR que les porteurs parmi `cibles` retirent au Test d'Incantation du Sort `nuisible` qui les vise ou les inclut. EER 084 l.453 */
+export const drDesCiblesDuSort = (cibles: readonly Combatant[], nuisible: boolean, cat: Catalogue): number =>
+  (nuisible ? cibles : []).flatMap((c) => passiveMods(c, cat).map((m) => (m.op.op === 'incomingSpellDRMod' && m.op.auTestNuisible ? valeurSansTirage(m.op.amount, c, cat) : 0)))
+    .reduce((n, dr) => n + dr, 0);
 
 /** Modificateur de DR du TALENT le plus fort parmi `targets` — « le plus haut score du Talent Résistance
  *  à la Magie dans la zone de sa cible » (`LDB 10 l.1026`) : UN seul modificateur pour tout le lancement,
@@ -1226,8 +1211,9 @@ export function resolveMagicMissile(
   /** Magie ENVIRONNEMENTALE (`VDM 14`) — même contexte que `resolveCasting`. */
   env: MagicEnvironment = {},
   cat: Catalogue = catalogueDuProcessus(),
+  drDesCibles = 0,
 ): MissileResult {
-  const cr = resolveCasting(caster, spell, rng, castInfo(spell).difficulte, extraMod, sea, wind, env, undefined, cat);
+  const cr = resolveCasting(caster, spell, rng, castInfo(spell).difficulte, extraMod, sea, wind, env, undefined, cat, drDesCibles);
   return evaluateMissile(caster, target, spell, cr, undefined, undefined, cat);
 }
 

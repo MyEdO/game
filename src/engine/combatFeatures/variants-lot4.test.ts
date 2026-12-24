@@ -25,7 +25,7 @@ import {
 } from './dispatch';
 import type { CombatFeature } from './types';
 import { talentMaxById, talentFerme } from '../careerSlots';
-import { talentTestSLBonus } from '../magic';
+import { talentTestSLBonus } from '../talentsPossedes';
 import { bonus } from '../characteristics';
 import type { CharKey, Combatant, Weapon } from '../types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';

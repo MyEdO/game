@@ -35,7 +35,7 @@ import { piedDuDecor } from './poseDuDecor';
 import { Pt } from './path';
 import { chebyshev } from '../../engine/grid';
 import { isHeld } from '../../engine/weaponLoad';
-import { passifsDeLaFiche } from '../../engine/qualities/dispatch';
+import { passifsDeLaFiche, resolveQualities, type QualityCarrier } from '../../engine/qualities/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rotatePropLocal, type PropData } from '../../data/schemas/props.types';
@@ -292,10 +292,10 @@ function foyerDe(scene: SceneDuVolume, ent: SceneEntity, prop: PropData | undefi
 export function combatantLights(c: {
   id?: string;
   pos?: Pt;
-  items?: ({ uid?: string; trappingId?: string; equipped?: boolean } & Parameters<typeof passifsDeLaFiche>[0])[];
+  items?: ({ uid?: string; trappingId?: string; equipped?: boolean } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
   weapons?: { uid?: string }[];
   activeEffects?: readonly (EffetSuspendable & { light?: { radiusM: number; tone?: string } })[];
-}, mpt: number): LightSource[] {
+}, mpt: number, cat: Catalogue = catalogueDuProcessus()): LightSource[] {
   if (!c.pos) return [];
   // Le TON suit l'émetteur RETENU, jamais le dernier vu : c'est le plus grand rayon qui fait la source,
    // donc c'est SON apparence qu'elle porte — une bougie au sac ne déteindrait pas sur la lanterne en main.
@@ -303,7 +303,7 @@ export function combatantLights(c: {
   let tone: string | undefined;
   for (const it of c.items ?? []) {
     if (!isHeld(c, it)) continue;
-    for (const op of passifsDeLaFiche(it)) {
+    for (const op of [...passifsDeLaFiche(it), ...(it.qualities?.length ? resolveQualities({ ...it, qualities: it.qualities }, cat).flatMap((q) => q.passive) : [])]) { // DPG 34 l.39
       if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; }
     }
   }

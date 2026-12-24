@@ -35,7 +35,7 @@ export const porteurDeLaMatrice = (over: SurchargeDeCombattant = {}): Combatant 
 
 /** Joue le cas `cas` sur un porteur neuf : le porteur après la pose, et ce que l'application a rendu. */
 export function jouerLeCas(cas: CasDOpPosee): { porteur: Combatant; sortie: Applique } {
-  const porteur = porteurDeLaMatrice(cas.porteur);
+  const porteur = porteurDeLaMatrice(structuredClone(cas.porteur));
   const sortie = applyOps(porteur, cas.ops, {
     rng: desEnSuite([1], { boucle: true }), idNeuf: () => 'neuf', auteurId: null, label: 'Sort de test', source: SOURCE, now: 0, ...cas.ctx,
   });

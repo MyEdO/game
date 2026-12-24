@@ -25,7 +25,7 @@ import { meilleurTestDe, refusNePeutTenter } from './skills';
 import type { RefusNonTentable } from './journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { talentTestSLBonus } from './magic';
+import { talentTestSLBonus } from './talentsPossedes';
 import { skillDRBonus } from './ops';
 import { priceToMoney, toBrass } from './money';
 import { effectRef, type Combatant, type Difficulty } from './types';

@@ -9,7 +9,7 @@
  * verrouille les deux versants : le bonus RÉEL par le canal canonique, et l'absence de doublon.
  */
 import { describe, it, expect } from 'vitest';
-import { talentTestSLBonus } from '../engine/magic';
+import { talentTestSLBonus } from '../engine/talentsPossedes';
 import { skillDRBonus } from '../engine/ops';
 import { talentsFromBook } from './monde/spawn';
 import { findCreatureById } from '../data/index';

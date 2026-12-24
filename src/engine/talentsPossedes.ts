@@ -153,6 +153,29 @@ export function matchApplies(
   return m.when ? whenHolds(m.when) : true;
 }
 
+/**
+ * LDB 10 l.19 (Schéma des Talents, « Tests ») : « pour chaque acquisition de ce Talent, vous gagnez +1 DR
+ * pour toute utilisation RÉUSSIE de la Compétence liée au Talent. » SOURCE UNIQUE du bonus de DR de Talent
+ * (incantation ET Tests de compétence) : Σ des Niveaux des Talents dont un match structuré
+ * sans `donne` (`talent.test.matches`, lu sur l'entrée EFFECTIVE — la variante réglée active peut republier la ligne
+ * « Tests » du Talent, #563/#564) correspond au Test (`matchApplies`) ; aucun match par libellé.
+ * `whenHolds` évalue les contextes `when` (injecté par la couche state ; défaut conservateur = un `when`
+ * non vérifiable ne s'applique pas — p.ex. au casting, sans vue de combat).
+ */
+export function talentTestSLBonus(
+  c: Combatant,
+  q: SujetDeLaLigneTests,
+  whenHolds: (cond: Condition) => boolean = () => false,
+  cat: Catalogue = catalogueDuProcessus(),
+): number {
+  let n = 0;
+  for (const inst of effectiveTalents(c, cat)) {
+    const matches = entreeDe('talents', inst.talentId, cat)?.test?.matches;
+    if (matches?.some((m) => !m.donne && matchApplies(m, inst.spec, q, whenHolds))) n += inst.times;
+  }
+  return n;
+}
+
 /** Le Talent de `c` qui le dispense du Test `q` de Difficulté `difficulty` (`donne: 'dispense'`, jusqu'à `jusqua`
  *  comprise), par son id. CRB 021 l.530, l.562 */
 export function talentQuiDispense(

@@ -419,18 +419,11 @@
     "bloque": "topic documentaire (cadre de la guilde ; les runes temporaires y sont nommées sans règle, DPG 32 l.35), aucune règle à implémenter"
   },
   {
-    "id": "4e/runes-naines#runes-d-armes-weapon-runes",
-    "type": "raw.manifest",
-    "label": "Runes d'armes (Weapon Runes)",
-    "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-maitresse-de-bris` et `rune-maitresse-de-vol` (A14). En partie : l’arme de `rune-de-fureur` ne compte pas pour deux (A14), `rune-de-feu` n’éclaire ni ne tire (A14), `rune-maitresse-d-alaric-le-fou` laisse le Bonus d’Endurance (A14)."
-  },
-  {
     "id": "4e/runes-naines#talismans-runiques-runic-talismans",
     "type": "raw.manifest",
     "label": "Talismans runiques (Runic Talismans)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-verite` (A16), `rune-de-vision-lointaine` et `rune-maitresse-de-passage` (A17), `rune-maitresse-d-industrie` (A15). En partie : `rune-de-clairvoyance` ne perce pas le brouillard (A15) ; la Chance de `rune-de-chance` ne se gagne ni ne se perd au port (A15) ; `rune-de-garde` ne gêne pas l’incantation (A14)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-verite` (A16), `rune-de-vision-lointaine` et `rune-maitresse-de-passage` (A17), `rune-maitresse-d-industrie` (A15). En partie : `rune-de-clairvoyance` ne perce pas le brouillard (A15) ; la Chance de `rune-de-chance` ne se gagne ni ne se perd au port (A15)."
   },
   {
     "id": "4e/runes-naines#runes-de-protection-protection-runes",
@@ -444,7 +437,7 @@
     "type": "raw.manifest",
     "label": "Runes d'ingénierie (Engineering Runes)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-rechargement` et `rune-maitresse-d-immolation` (A14), `rune-maitresse-de-dissimulation` (A17). En partie : la charge par aventure d’une pièce servie (`rune-de-forge`, `rune-maitresse-d-embrochement`) attend l’engin possédé, un poste d’auteur ne nommant que l’engin du catalogue (C2)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-maitresse-de-dissimulation` (A17). En partie : la charge par aventure d’une pièce servie (`rune-de-forge`, `rune-maitresse-d-embrochement`) attend l’engin possédé, un poste d’auteur ne nommant que l’engin du catalogue ; la pièce d’une coque que `rune-maitresse-d-immolation` détruit revient après le combat pour la même raison, alors qu’un engin sans autre poste quitte la Scène (C2)."
   },
   {
     "id": "4e/runes-naines#enclume-du-destin-et-ses-trois-runes-anvil-of-doom",
@@ -464,7 +457,7 @@
     "type": "raw.manifest",
     "label": "Runes nommées par les livres VF",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-brise-sort` (DR d’un Sort nuisible, A14), `rune-de-distance` (parole à 100 milles, A17). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.347, ACE 08 l.30)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-distance` (parole à 100 milles, A17). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.347, ACE 08 l.30)."
   },
   {
     "id": "4e/runes-naines#lectures-maison",
