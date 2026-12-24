@@ -833746,6 +833746,506 @@
    ]
   },
   {
+   "id": "betes-de-rue",
+   "emprises": [],
+   "decors": [
+    {
+     "id": "betes-de-rue-chien-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "facing": "O",
+     "biaisDeg": -11,
+     "pos": {
+      "x": 48.077,
+      "y": 43.5
+     }
+    },
+    {
+     "id": "betes-de-rue-chien-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "facing": "S",
+     "biaisDeg": 18,
+     "pos": {
+      "x": -44.684,
+      "y": 7.317
+     }
+    },
+    {
+     "id": "betes-de-rue-chien-3",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "facing": "E",
+     "biaisDeg": -33,
+     "pos": {
+      "x": -40.425,
+      "y": -150.075
+     }
+    },
+    {
+     "id": "betes-de-rue-chien-4",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "facing": "O",
+     "biaisDeg": 25,
+     "pos": {
+      "x": -124.723,
+      "y": -162.22
+     }
+    },
+    {
+     "id": "betes-de-rue-chien-5",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "facing": "S",
+     "biaisDeg": -26,
+     "pos": {
+      "x": 44.122,
+      "y": -170.478
+     }
+    },
+    {
+     "id": "betes-de-rue-chien-6",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "facing": "E",
+     "biaisDeg": 3,
+     "pos": {
+      "x": -38.269,
+      "y": -179.923
+     }
+    },
+    {
+     "id": "betes-de-rue-chien-7",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "facing": "N",
+     "biaisDeg": 32,
+     "pos": {
+      "x": -122.555,
+      "y": -203.924
+     }
+    },
+    {
+     "id": "betes-de-rue-chien-8",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "facing": "O",
+     "biaisDeg": -19,
+     "pos": {
+      "x": 1.93,
+      "y": -193.691
+     }
+    },
+    {
+     "id": "betes-de-rue-chien-9",
+     "kind": "prop",
+     "decor": {
+      "id": "chien"
+     },
+     "facing": "S",
+     "biaisDeg": 10,
+     "pos": {
+      "x": -37.96,
+      "y": -2.811
+     }
+    },
+    {
+     "id": "betes-de-rue-chat-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chat"
+     },
+     "facing": "E",
+     "biaisDeg": 39,
+     "pos": {
+      "x": 46.791,
+      "y": 41.303
+     }
+    },
+    {
+     "id": "betes-de-rue-chat-2",
+     "kind": "prop",
+     "decor": {
+      "id": "chat"
+     },
+     "facing": "N",
+     "biaisDeg": -12,
+     "pos": {
+      "x": -40.314,
+      "y": -8.254
+     }
+    },
+    {
+     "id": "betes-de-rue-chat-3",
+     "kind": "prop",
+     "decor": {
+      "id": "chat"
+     },
+     "facing": "O",
+     "biaisDeg": 17,
+     "pos": {
+      "x": 5.44,
+      "y": -216.245
+     }
+    },
+    {
+     "id": "betes-de-rue-chat-4",
+     "kind": "prop",
+     "decor": {
+      "id": "chat"
+     },
+     "facing": "S",
+     "biaisDeg": -34,
+     "pos": {
+      "x": 100.444,
+      "y": -118.018
+     }
+    },
+    {
+     "id": "betes-de-rue-chat-5",
+     "kind": "prop",
+     "decor": {
+      "id": "chat"
+     },
+     "facing": "E",
+     "biaisDeg": -5,
+     "pos": {
+      "x": -59.621,
+      "y": -100.347
+     }
+    },
+    {
+     "id": "betes-de-rue-chat-6",
+     "kind": "prop",
+     "decor": {
+      "id": "chat"
+     },
+     "facing": "N",
+     "biaisDeg": 24,
+     "pos": {
+      "x": 39.867,
+      "y": -252.604
+     }
+    },
+    {
+     "id": "betes-de-rue-chat-7",
+     "kind": "prop",
+     "decor": {
+      "id": "chat"
+     },
+     "facing": "O",
+     "biaisDeg": -27,
+     "pos": {
+      "x": -62.831,
+      "y": -280.986
+     }
+    },
+    {
+     "id": "betes-de-rue-chat-8",
+     "kind": "prop",
+     "decor": {
+      "id": "chat"
+     },
+     "facing": "S",
+     "biaisDeg": 2,
+     "pos": {
+      "x": -45.522,
+      "y": -10.562
+     }
+    },
+    {
+     "id": "betes-de-rue-chat-9",
+     "kind": "prop",
+     "decor": {
+      "id": "chat"
+     },
+     "facing": "E",
+     "biaisDeg": 31,
+     "pos": {
+      "x": -35.581,
+      "y": -150.225
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-1",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "N",
+     "biaisDeg": -20,
+     "pos": {
+      "x": -41.815,
+      "y": -148.854
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-2",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "O",
+     "biaisDeg": 9,
+     "pos": {
+      "x": -118.537,
+      "y": -159.451
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-3",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "S",
+     "biaisDeg": 38,
+     "pos": {
+      "x": -46.284,
+      "y": -143.727
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-4",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "E",
+     "biaisDeg": -13,
+     "pos": {
+      "x": -22.119,
+      "y": -206.944
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-5",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "N",
+     "biaisDeg": 16,
+     "pos": {
+      "x": -7.221,
+      "y": -183.804
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-6",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "O",
+     "biaisDeg": -35,
+     "pos": {
+      "x": -131.38,
+      "y": -152.676
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-7",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "S",
+     "biaisDeg": -6,
+     "pos": {
+      "x": 46.026,
+      "y": 43.415
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-8",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "E",
+     "biaisDeg": 23,
+     "pos": {
+      "x": -62.499,
+      "y": -284.731
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-9",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "N",
+     "biaisDeg": -28,
+     "pos": {
+      "x": -38.281,
+      "y": -150.89
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-10",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "S",
+     "biaisDeg": 30,
+     "pos": {
+      "x": -1.667,
+      "y": -201.724
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-11",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "E",
+     "biaisDeg": -21,
+     "pos": {
+      "x": -47.147,
+      "y": -97.142
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-12",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "N",
+     "biaisDeg": 8,
+     "pos": {
+      "x": -59.099,
+      "y": -141.194
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-13",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "O",
+     "biaisDeg": 37,
+     "pos": {
+      "x": -207.202,
+      "y": -115.992
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-14",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "S",
+     "biaisDeg": -14,
+     "pos": {
+      "x": -3.3,
+      "y": -131.531
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-15",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "E",
+     "biaisDeg": 15,
+     "pos": {
+      "x": -116.622,
+      "y": -92.337
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-16",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "N",
+     "biaisDeg": -36,
+     "pos": {
+      "x": -84.691,
+      "y": -142.388
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-17",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "O",
+     "biaisDeg": -7,
+     "pos": {
+      "x": -149.813,
+      "y": -134.702
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-18",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "S",
+     "biaisDeg": 22,
+     "pos": {
+      "x": 121.927,
+      "y": -113.856
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-19",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "E",
+     "biaisDeg": -29,
+     "pos": {
+      "x": -220.034,
+      "y": -70.502
+     }
+    },
+    {
+     "id": "betes-de-rue-rat-20",
+     "kind": "prop",
+     "decor": {
+      "id": "rat"
+     },
+     "facing": "N",
+     "biaisDeg": 0,
+     "pos": {
+      "x": 116.189,
+      "y": -63.188
+     }
+    }
+   ]
+  },
+  {
    "id": "dunkelfeucht",
    "emprises": [
     {

@@ -35536,5 +35536,315 @@
         }
       ]
     }
+  },
+  {
+    "id": "chien",
+    "type": "props",
+    "label": "Chien",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.02,
+            "yM": 0,
+            "hM": 0.38
+          },
+          "size": {
+            "xM": 0.54,
+            "yM": 0.2,
+            "hM": 0.24
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.34,
+            "yM": 0,
+            "hM": 0.62
+          },
+          "size": {
+            "xM": 0.28,
+            "yM": 0.16,
+            "hM": 0.16
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.36,
+            "yM": 0,
+            "hM": 0.58
+          },
+          "size": {
+            "xM": 0.14,
+            "yM": 0.05,
+            "hM": 0.28
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.18,
+            "yM": -0.07,
+            "hM": 0.14
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.05,
+            "hM": 0.28
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.18,
+            "yM": 0.07,
+            "hM": 0.14
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.05,
+            "hM": 0.28
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.2,
+            "yM": -0.07,
+            "hM": 0.14
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.05,
+            "hM": 0.28
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.2,
+            "yM": 0.07,
+            "hM": 0.14
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.05,
+            "hM": 0.28
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.455,
+            "yM": 0,
+            "hM": 0.55
+          },
+          "size": {
+            "xM": 0.05,
+            "yM": 0.05,
+            "hM": 0.05
+          },
+          "material": "ombre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "chat",
+    "type": "props",
+    "label": "Chat",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.01,
+            "yM": 0,
+            "hM": 0.22
+          },
+          "size": {
+            "xM": 0.3,
+            "yM": 0.11,
+            "hM": 0.13
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.19,
+            "yM": 0,
+            "hM": 0.31
+          },
+          "size": {
+            "xM": 0.12,
+            "yM": 0.1,
+            "hM": 0.14
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.24,
+            "yM": 0,
+            "hM": 0.28
+          },
+          "size": {
+            "xM": 0.12,
+            "yM": 0.03,
+            "hM": 0.2
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.13,
+            "yM": -0.035,
+            "hM": 0.08
+          },
+          "size": {
+            "xM": 0.03,
+            "yM": 0.03,
+            "hM": 0.16
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.13,
+            "yM": 0.035,
+            "hM": 0.08
+          },
+          "size": {
+            "xM": 0.03,
+            "yM": 0.03,
+            "hM": 0.16
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.1,
+            "yM": -0.035,
+            "hM": 0.08
+          },
+          "size": {
+            "xM": 0.03,
+            "yM": 0.03,
+            "hM": 0.16
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.1,
+            "yM": 0.035,
+            "hM": 0.08
+          },
+          "size": {
+            "xM": 0.03,
+            "yM": 0.03,
+            "hM": 0.16
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.25,
+            "yM": 0,
+            "hM": 0.275
+          },
+          "size": {
+            "xM": 0.015,
+            "yM": 0.02,
+            "hM": 0.015
+          },
+          "material": "ombre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rat",
+    "type": "props",
+    "label": "Rat",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.05,
+            "yM": 0,
+            "hM": 0.06
+          },
+          "size": {
+            "xM": 0.24,
+            "yM": 0.08,
+            "hM": 0.1
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.21,
+            "yM": 0,
+            "hM": 0.045
+          },
+          "size": {
+            "xM": 0.09,
+            "yM": 0.05,
+            "hM": 0.05
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.15,
+            "yM": 0,
+            "hM": 0.012
+          },
+          "size": {
+            "xM": 0.22,
+            "yM": 0.012,
+            "hM": 0.012
+          },
+          "material": "peau-morte"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.255,
+            "yM": 0,
+            "hM": 0.038
+          },
+          "size": {
+            "xM": 0.01,
+            "yM": 0.01,
+            "hM": 0.01
+          },
+          "material": "ombre"
+        }
+      ]
+    }
   }
 ]
