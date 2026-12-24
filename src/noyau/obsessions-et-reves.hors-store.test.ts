@@ -15,6 +15,7 @@ import type { ActivityDef } from '../engine/activities';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Coeur } from '../engine/modeleDeProgression';
+import { nourri } from '../engine/privation.testkit';
 import type { ContexteDeTest } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -84,7 +85,7 @@ function ouvrir(coeur: Coeur = '4e', { allumee = true, ambitions = [GLOIRE, FORT
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'scene', worldMap: null, narratif: { ...emptyNarratif(), ambitions }, projet: null });
   for (const id of ['e1', 'h1']) banc.getState().recruterLeHeros(engage(id, undefined, cat));
-  banc.setState((s) => ecrireActeur(s, ['e1', 'h1'], ({ progression: _progression, ...h }) => ({ ...h, ...(coeur === '5e' ? { progression: '5e' as const } : {}), xp: 0, talents: [], traits: [], species: h.id === 'e1' ? 'hauts-elfes' : 'humains-reiklander' })));
+  banc.setState((s) => ecrireActeur(s, ['e1', 'h1'], ({ progression: _progression, ...h }) => nourri({ ...h, activeEffects: [], ...(coeur === '5e' ? { progression: '5e' as const } : {}), xp: 0, talents: [], traits: [], species: h.id === 'e1' ? 'hauts-elfes' : 'humains-reiklander' })));
   banc.setState({ gameTime: campaignStart(), lastUpkeepDay: dayIndex(campaignStart()), lastNightDay: dayIndex(campaignStart()) });
   return banc;
 }
