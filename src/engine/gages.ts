@@ -1,8 +1,9 @@
-/** LDB 75 l.5 ; CRB 101 l.13 ; MyEdO/game#5222 */
+/** LDB 75 l.5 ; CRB 101 l.13 ; AA 09 l.450-471 ; MyEdO/game#5222 */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FrancTireur } from '../data/schemas/grammaire/reference';
 import { BOURSE_TRAPPING_ID } from './bourse';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { catalogueDu } from './catalogueDu';
 import { dayIndex, semainesCompletes } from './clock';
 import { fromBrass, statusBudgetBrass, toBrass, type Money, type Status } from './money';
@@ -11,9 +12,21 @@ import type { Combatant, ItemInstance } from './types';
 /** CRB 101 l.13 */
 const TRAVAUX_RAPIDES_PAR_SEMAINE = 24;
 
-/** La semaine de gages d'un engagé au Statut `statut`, à la part `gages-taux-pct` du barème. LDB 75 l.5 ; CRB 101 l.13 */
-export function gagesHebdo({ tier, standing }: Status, cat: Catalogue = catalogueDuProcessus()): Money {
-  return fromBrass(Math.round(TRAVAUX_RAPIDES_PAR_SEMAINE * statusBudgetBrass(tier, standing) * regle('gages-taux-pct', cat) / 100));
+/** L'id commun de la table et de la règle optionnelle de la Conscience professionnelle. AA 09 l.450-471 */
+export const CONSCIENCE_PROFESSIONNELLE = 'conscience-professionnelle';
+
+/** Ce que la Conscience professionnelle `rangee` d'un employé change à son travail ; rien sans rangée, ou règle éteinte.
+ *  AA 09 l.450-471 */
+export function conscienceDe(rangee: string | undefined, cat: Catalogue = catalogueDuProcessus()) {
+  if (rangee === undefined || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return undefined;
+  return findEffectTableById(CONSCIENCE_PROFESSIONNELLE, cat).entries.find((r) => r.id === rangee)?.conscience;
+}
+
+/** La semaine de gages d'un engagé au Statut `statut`, à la part `gages-taux-pct` du barème et à celle que demande sa
+ *  Conscience professionnelle (la rangée `conscience`). LDB 75 l.5 ; CRB 101 l.13 ; AA 09 l.464, l.466 */
+export function gagesHebdo({ tier, standing }: Status, cat: Catalogue = catalogueDuProcessus(), conscience?: string): Money {
+  const part = (conscienceDe(conscience, cat)?.paiePct ?? 100) / 100;
+  return fromBrass(Math.round(TRAVAUX_RAPIDES_PAR_SEMAINE * statusBudgetBrass(tier, standing) * part * regle('gages-taux-pct', cat) / 100));
 }
 
 /** La semaine en cours à l'horloge `gameTime` (`semainesCompletes`). */
@@ -28,9 +41,9 @@ export function francTireur(h: Pick<Combatant, 'creatureId'>, cat: Catalogue): F
 
 /** Ce que coûte l'engagé `h` au Statut `statut` : sa semaine, celle que fixe sa fiche de franc-tireur ou celle de son Statut
  *  (`gagesHebdo`), et la prime d'un franc-tireur, en semaines de ces gages, due une fois, à l'engagement. LDB 75 l.5 ; MyEdO/game#5215 */
-export function contratDe(h: Pick<Combatant, 'creatureId'>, statut: Status, cat: Catalogue): { semaine: Money; prime?: Money } {
+export function contratDe(h: Pick<Combatant, 'creatureId' | 'conscience'>, statut: Status, cat: Catalogue): { semaine: Money; prime?: Money } {
   const franc = francTireur(h, cat);
-  const semaine = franc?.weekly ?? gagesHebdo(statut, cat);
+  const semaine = franc?.weekly ?? gagesHebdo(statut, cat, h.conscience);
   return { semaine, ...(franc?.semaines && { prime: fromBrass(toBrass(semaine) * franc.semaines) }) };
 }
 

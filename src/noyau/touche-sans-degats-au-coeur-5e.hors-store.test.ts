@@ -515,7 +515,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
 
     it.each(['melee', 'distance'] as const)('sans parade, la cible perd aussi sa principale Défensive ou à distance (%s)', (kind) => {
       const defensive = 'defensive-du-duel';
-      const cat = catalogueDuDuel(DUEL_5E.composition, { qualities: [qualiteDeFixture(defensive, { bonusDOpposition: true })] });
+      const cat = catalogueDuDuel(DUEL_5E.composition, { qualities: [qualiteDeFixture(defensive, { bonusDOpposition: 1 })] });
       const { H: [H], E } = duel(cat);
       apprendre(vif(H), DESARMER);
       const uid = armerE(H, E);

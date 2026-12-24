@@ -23,6 +23,7 @@ import {
 import {
   flecheDeSortie, groupeDuDecor, joue, lieuDesigne, pointsAuCadre, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet,
 } from '../kit/elements';
+import { emblemeEtire } from '../kit/ecu';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 
 /** Le plan mis en page que la projection porte. */
@@ -39,9 +40,6 @@ const ANCRE = { debut: 'start', milieu: 'middle', fin: 'end' } as const;
 /** Les dessins de la carte du monde que le projet donne : ceux des symboles, et le document SVG de chaque emblème par
  *  son id (entrées `embleme` de la garde-robe). MyEdO/game#5638 */
 export interface DessinsDeLaCarte extends MotifsDuProjet { emblemes: Readonly<Record<string, string>> }
-
-/** Le document SVG d'emblème `svg`, étiré à la boîte qui le reçoit. */
-const emblemeEtire = (svg: string): string => `<svg width="100%" height="100%"${svg.slice(svg.indexOf('<svg') + '<svg'.length)}`;
 
 /** Le `<symbol>` de chaque emblème de `ref` (son id vers celui de son symbole), dessiné par `emblemes`. MyEdO/game#5638 */
 export const symbolesDesEmblemes = (ref: ReadonlyMap<string, string>, emblemes: DessinsDeLaCarte['emblemes']): string =>

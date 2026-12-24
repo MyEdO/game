@@ -11,6 +11,7 @@ import type { Coeur } from '../../../engine/modeleDeProgression';
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../../../engine/items';
 import { armesChoisissables, trappingsEnVente } from './objets';
+import { collectionDuCatalogue } from './catalogue';
 
 type Fiche = NonNullable<LivreDeTest['trappings.json']>[number];
 const fiche = (id: string, coeur: Coeur, extra: Partial<Fiche> = {}): Fiche => ({
@@ -19,6 +20,8 @@ const fiche = (id: string, coeur: Coeur, extra: Partial<Fiche> = {}): Fiche => (
 }) as Fiche;
 const arme = (id: string, coeur: Coeur, extra: Partial<Fiche> = {}): Fiche =>
   fiche(id, coeur, { categorie: 'melee', damage: { plusBF: true, flat: 3 }, reach: 'Moyenne', ...extra });
+
+const [ARTEFACT] = collectionDuCatalogue('artefacts', catalogueDuProcessus());
 
 const FIXTURES: Fiche[] = [
   fiche('objet-partage-du-ldb-de-fixture', '4e'),
@@ -46,6 +49,11 @@ describe('la boutique offre les objets de l’édition de la partie', () => {
     expect(armes('4e')).toEqual(['arme-propre-au-ldb-de-fixture']);
     expect(armes('5e')).toEqual(['arme-propre-au-crb-de-fixture']);
   });
+});
+
+it('une arme au choix n’est jamais un artefact, même sans qualité magique (ADE II 04 l.490)', () => {
+  const cat = catalogueAvec({ 'trappings.json': [arme('arme-commune-de-fixture', '4e'), arme('artefact-de-fixture', '4e', { artefact: { id: ARTEFACT.id } })] });
+  expect(armesChoisissables(cat).map((a) => a.id).filter((id) => id.endsWith('-de-fixture'))).toEqual(['arme-commune-de-fixture']);
 });
 
 it('l’objet qui naît sous 5e porte le passif de sa variante de cœur (CRB 091 l.21)', () => {

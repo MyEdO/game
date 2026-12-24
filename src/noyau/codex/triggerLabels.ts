@@ -3,7 +3,7 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { effectOnSchema, effectTriggerSchema } from '../../data/schemas/grammaire/mecanique';
 import { genreDArmeSchema, type PeriodeDHorloge } from '../../data/schemas/grammaire/valeurs';
 import { estPeriodeDHorloge } from '../../engine/clock';
-import { t } from '../../i18n';
+import { pluriel, t } from '../../i18n';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { humanizeCondition, humanizeFormula } from './humanize';
 
@@ -13,7 +13,7 @@ import { humanizeCondition, humanizeFormula } from './humanize';
 export const onLabel = (on: TriggeredEffect['on'], cat: Catalogue): string =>
   typeof on === 'object'
     ? 'pick' in on
-      ? t(on.sizeAtMost === 'soi' ? 'codex.on.engagesTaille' : 'codex.on.engages', { n: on.max })
+      ? t(on.sizeAtMost === 'soi' ? 'codex.on.engagesTaille' : 'codex.on.engages', { n: on.max, s: pluriel(on.max) })
       : t(on.auHasard ? 'codex.on.uneAuHasard' : 'codex.on.lesCibles')
         + t(on.near === 'soi' ? 'codex.on.rayonSoi' : 'codex.on.rayonVictime', { m: humanizeFormula(on.radiusMeters, cat) })
         + (on.radiusInnerMeters !== undefined ? t('codex.on.auDela', { m: on.radiusInnerMeters }) : '')

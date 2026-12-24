@@ -18,7 +18,7 @@ import { alcoholFailures, dessouler, porteurDIvresse } from '../engine/drunkenne
 import { testValue } from '../engine/skills';
 import { hasTrait } from '../engine/traits/dispatch';
 import { applierDe } from './cascade';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { enregistrerEntree } from '../data/atelierDuCodex';
 import { entreesDeLaCategorie } from '../data/schemas/catalogue/atelier';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
@@ -72,12 +72,11 @@ describe('belladone (LDB 72 l.18) — Test au boire RESTREINT au buveur, sommeil
 
     // Franchissement de l'échéance → Inconscient (durée d'horloge 1d10+4 h → untilTime posé).
     banc.getState().avancerLeTemps(150);
+    expect(draineCascade(banc.getState, 200, () => 6)).toEqual(['operationsDe']);
     const sleeper = banc.getState().party.find((c) => c.id === 'h2')!;
     expect(hasCondition(sleeper, 'inconscient')).toBe(true);
     const cond = sleeper.conditions.find((x) => x.id === 'inconscient')!;
-    const start = 8 * 60 + 150;
-    expect(cond.untilTime).toBeGreaterThanOrEqual(start + 5 * 60);
-    expect(cond.untilTime).toBeLessThanOrEqual(start + 14 * 60);
+    expect(cond.untilTime).toBe(8 * 60 + 150 + (6 + 4) * 60);
 
     // Après l'échéance : l'État se dissipe (purgeClockEffects).
     banc.getState().avancerLeTemps(14 * 60 + 1);
@@ -96,19 +95,21 @@ describe('belladone (LDB 72 l.18) — Test au boire RESTREINT au buveur, sommeil
 });
 
 describe('mystracine (LDB 71 l.33) — durée « 1d10 × 10 minutes » bakée, purge à l’échéance', () => {
-  it('pose les testMod char-qualifiés à durée d’horloge, dissipés après 100 min max', () => {
+  it('pose les testMod char-qualifiés à la durée que dit son d10, dissipés à cette échéance', () => {
     const h = hero('h1');
     giveItem(h, 'mystracine', 'mys1');
     banc.setState({ party: [h] });
     banc.getState().utiliserLObjet('mys1');
+    const pris = banc.getState().gameTime;
+    expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(3)), 'le d10 de la durée passe par la porte (#7587)').toBe('valeurLieeDe');
     const p = banc.getState().party.find((c) => c.id === 'h1')!;
     const fx = (p.activeEffects ?? []).filter((e) => e.testModChar);
     expect(fx).toHaveLength(5); // +10 E/FM, −10 Ag/I/Int (LDB 71 l.33)
     for (const e of fx) {
       expect(e.label).toBe('Mystracine');
-      expect(e.duration.scale).toBe('clock');
+      expect(e.duration).toEqual({ scale: 'clock', until: pris + 30 });
     }
-    banc.getState().avancerLeTemps(101); // 1d10×10 ≤ 100 min
+    banc.getState().avancerLeTemps(31);
     expect((banc.getState().party.find((c) => c.id === 'h1')!.activeEffects ?? []).filter((e) => e.testModChar)).toHaveLength(0);
   });
 });
@@ -154,16 +155,15 @@ function buveur(id: string, endurance = 55): Combatant {
   return h;
 }
 
-describe('difficulté de consommation (LDB 09 l.475, MDG 16 l.411)', () => {
+describe('difficulté de consommation (TAV 16 l.17, l.53, l.61, l.71, l.77 ; MDG 16 l.411)', () => {
   it.each([
-    ['biere-pinte', 'intermediaire', 55, 'Intermédiaire', 'livre-de-base'],
-    ['vin-spiritueux-verre', 'difficile', 35, 'Difficile', 'livre-de-base'],
-    ['rhum-tord-boyaux', 'intermediaire', 55, 'Intermédiaire', 'mer-des-griffes'],
-  ])('%s documente sa difficulté maison et la joue', (id, difficulty, target, libelle, livre) => {
+    ['petite-biere-pinte', 'facile', 95],
+    ['biere-pinte', 'accessible', 75],
+    ['vin-spiritueux-verre', 'accessible', 75],
+    ['biere-forte-pinte', 'intermediaire', 55],
+    ['rhum-tord-boyaux', 'intermediaire', 55],
+  ])('%s joue sa difficulté', (id, difficulty, target) => {
     const fiche = findTrappingById(id);
-    expect(fiche?.source?.book).toBe(livre);
-    expect(fiche?.maison).toContain('LDB 09 l.475');
-    expect(fiche?.maison).toContain(`Difficulté de consommation ${libelle}`);
     expect(fiche?.consumable).toMatchObject({ kind: 'test', test: { difficulty } });
 
     const h = buveur('h1');
@@ -195,15 +195,15 @@ describe('difficulté de consommation (LDB 09 l.475, MDG 16 l.411)', () => {
     banc.getState().utiliserLObjet('verre');
     seedBattleRng(14);
     banc.getState().jetLancer('test');
-    expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'difficile', target: 35, roll: 45, success: false });
+    expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'accessible', target: 75, roll: 45, success: true });
     banc.getState().jetValider('test');
-    expect(alcoholFailures(banc.getState().party[0])).toBe(1);
+    expect(alcoholFailures(banc.getState().party[0])).toBe(0);
 
     const entrees = entreesDeLaCategorie('trappings', bibliothequeDe(catalogueDuProcessus()));
     const index = entrees.findIndex((entree) => entree.id === id);
     const resultat = enregistrerEntree('trappings', {
       ...entrees[index],
-      consumable: { ...flow, test: { ...flow.test, difficulty: 'intermediaire' } },
+      consumable: { ...flow, test: { ...flow.test, difficulty: 'difficile' } },
     }, index, [], catalogueDuProcessus());
     if (!resultat.ok) throw new Error(resultat.erreurs.join('\n'));
     resultat.poserALaBaseVivante();
@@ -212,12 +212,39 @@ describe('difficulté de consommation (LDB 09 l.475, MDG 16 l.411)', () => {
       banc.getState().utiliserLObjet('verre-edite');
       seedBattleRng(14);
       banc.getState().jetLancer('test');
-      expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'intermediaire', target: 55, roll: 45, success: true });
+      expect(banc.getState().pendingTest).toMatchObject({ difficulty: 'difficile', target: 35, roll: 45, success: false });
       banc.getState().jetValider('test');
-      expect(alcoholFailures(banc.getState().party[1])).toBe(0);
+      expect(alcoholFailures(banc.getState().party[1])).toBe(1);
     } finally {
       resetData();
     }
+  });
+});
+
+describe('bière naine et mauvaise bière (TAV 16 l.25 ; TAV 17 l.11)', () => {
+  /** Boit l'objet `id`, chaque Test d'alcool jeté sur la graine 14 ; rend le nombre de Tests joués. */
+  function boire(id: string): number {
+    const h = buveur('h1');
+    giveItem(h, id, 'chope');
+    banc.setState({ party: [h] });
+    banc.getState().utiliserLObjet('chope');
+    let tests = 0;
+    for (; banc.getState().pendingTest?.sujet?.skill?.id === 'resistance-a-l-alcool'; tests++) {
+      seedBattleRng(14);
+      banc.getState().jetLancer('test');
+      banc.getState().jetValider('test');
+    }
+    return tests;
+  }
+
+  it('une pinte de bière naine demande trois Tests', () => {
+    expect(boire('biere-naine-pinte')).toBe(3);
+  });
+
+  it.each([[1, true], [2, false]])('mauvaise bière, son d10 à %i : exposé à la Courante galopante %s', (face, expose) => {
+    expect(boire('biere-mauvaise')).toBe(1);
+    avanceEtapeCascade(banc.getState, () => face);
+    expect(banc.getState().pendingCascade?.participants.some((p) => p.id === 'infection-h1-contagion-courante-galopante') ?? false).toBe(expose);
   });
 });
 

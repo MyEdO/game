@@ -208,7 +208,7 @@ describe('projection du verdict propre et de l’opposition', () => {
   const bornes = { autres: Infinity, offres: Infinity, cibles: Infinity, gestes: Infinity, entites: Infinity };
 
   function heros() {
-    return createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', seed: 101, talentsRolled: false });
+    return createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', seed: 101 });
   }
 
   it('la Corruption expose le Test simple, puis applique son gain au porteur à l’acquittement', () => {

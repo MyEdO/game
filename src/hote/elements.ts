@@ -10,6 +10,7 @@ import {
   humanizeRefus, type RaisonDuRefus,
   CADRE_DES_MOTIFS,
   DESSINS_DES_MOTIFS,
+  entreeDe,
   formatMoney,
   gardeRobe,
   heureImperiale,
@@ -124,8 +125,9 @@ export interface Jauge {
   type: 'jauge'; id: string; ton: Ton; libelle: string; courant: number; max: number; texte: string;
   /** la charge d'une cale ou d'un porteur : ce que l'achat ou l'avitaillement en composition y ajoute. */
   ajout?: ChampDuKit<number>;
-  /** la Distance d'une poursuite : ce que l'autre camp y est (`role`) et qui il est, ce qui la clôt à zéro et au maximum. */
-  course?: ChampDuKit<{ role: string; nom: string; issues: readonly [aZero: string, auMax: string] }>;
+  /** la Distance d'une poursuite : ce que l'autre camp y est (`role`) et qui il est, ce qui la clôt à zéro et au maximum ;
+   *  `horsManche`, le jet en cours n'est pas celui qui la joue. */
+  course?: ChampDuKit<{ role: string; nom: string; issues: readonly [aZero: string, auMax: string]; horsManche?: true }>;
 }
 
 /** Un champ que le kit rend et que Godot ne rend pas : sa recette n'en exige aucun texte (`Noyau.CHAMPS_DU_KIT`,
@@ -205,9 +207,13 @@ export interface Entite {
   /** les Tests que la journée jouera à bord, une puce chacun : ce qu'il décide, qui le tient et sa Compétence, son
    *  dessin ; absent hors d'un navire en route. */
   jouera?: ChampDuKit<Puce[]>;
-  /** la couleur et l'emblème de la faction qu'elle offre, chacun absent si elle n'en a pas. */
-  faction?: ChampDuKit<{ couleur?: string; embleme?: string }>;
+  /** l'écu de la faction qu'elle est, ou qu'elle suit. */
+  blason?: ChampDuKit<Blason>;
 }
+
+/** L'écu d'une faction : son `champ` (`#rrggbb`), et son `embleme`, l'id d'un dessin de la garde-robe, au carré `place` de
+ *  l'écu de 100 sur 116 ; chacun absent si elle n'en a pas. MyEdO/game#5215 */
+export interface Blason { champ?: string; embleme?: string; place?: { x: number; y: number; cote: number } }
 
 /** Un verbe de la partie et ses arguments. */
 export interface Appel { type: string; args: unknown[] }
@@ -230,9 +236,9 @@ export interface CompendiumOuvert { session: SessionDuCompendium; fiche: FicheOu
  *  création d'un héros ou le Compendium ; `null` sans panneau. */
 export type PanneauDeLHote = { fiche: FicheOuverte } | { creation: CreationOuverte } | { compendium: CompendiumOuvert } | null;
 
-/** Un geste de la création : l'ouvrir sur un brouillon neuf, jouer un geste de son brouillon, aller à une page,
- *  engager le héros dans le groupe. */
-export type GesteDeLaCreation = { geste: 'ouvrir'; args: [] } | { geste: 'engager'; args: [] } | { geste: 'page'; args: [PageDeCreation] } | GesteDuBrouillon;
+/** Un geste de la création : l'ouvrir sur un brouillon neuf, ou sur celui du héros du groupe `heroId` à éditer, jouer
+ *  un geste de son brouillon, aller à une page, engager le héros dans le groupe. */
+export type GesteDeLaCreation = { geste: 'ouvrir'; args: [heroId?: string] } | { geste: 'engager'; args: [] } | { geste: 'page'; args: [PageDeCreation] } | GesteDuBrouillon;
 
 /** Un geste sur le roster de l'hôte : recruter au groupe le héros d'une entrée, retirer l'entrée du roster, ou
  *  l'exporter en fichier, chacune par l'id de son héros ; demander le choix d'un fichier d'export à importer
@@ -347,7 +353,7 @@ export interface Choix {
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle
  *  est refusée. */
-export interface Valeur { libelle: string; valeur: unknown; presse: boolean; refus: string | null }
+export interface Valeur { libelle: string; valeur: unknown; presse: boolean; refus: string | null; detail?: string }
 
 /** Une saisie d'un formulaire : sa position parmi les arguments du verbe (`nom`), et son contrôle. `fixe` : posée par
  *  la fenêtre, jamais saisie ; `saisieChoix` : `attente`, ce qui ferme le formulaire tant qu'aucune de ses valeurs
@@ -487,6 +493,8 @@ export interface Plan {
   decor: DecorDuPlan;
   esquisse: EsquisseDuPlan | null;
   surligne: string | null;
+  /** Le navire qui suit ce trajet (`bord/navire`), sous un jet où son bord ne s'ouvre pas. Le kit le rend, Godot non (`ChampDuKit`). */
+  navire?: ChampDuKit<Entite>;
 }
 
 /** Le contour d'une zone ou le tracé du décor, ou le contour d'une région, qui s'esquisse à l'outil de l'éditeur `outil`
@@ -498,6 +506,8 @@ export interface EsquisseDuPlan { outil: 'etendue' | 'trace' | 'region'; motif: 
 /** Le portrait d'un combattant : son corps, celui que l'hôte monte au plateau (`combattant`, son id), vu en buste. */
 export interface Portrait { type: 'portrait'; id: string; combattant: string }
 
+export const portraitDe = (combattant: string): Portrait => ({ type: 'portrait', id: 'portrait', combattant });
+
 /** Une icône : son id au registre des icônes (`src/data/schemas/icons`), dont l'hôte tient le dessin (`dessinDeLIcone`,
  *  `./icones`). */
 export interface Icone { type: 'icone'; id: string; icone: string }
@@ -507,6 +517,16 @@ export interface Icone { type: 'icone'; id: string; icone: string }
 export const motifsDesPlans = () => ({
   ...CADRE_DES_MOTIFS, dessins: DESSINS_DES_MOTIFS, emblemes: Object.fromEntries(gardeRobe.flatMap((e) => (e.kind === 'embleme' ? [[e.id, e.svg]] : []))),
 });
+
+/** L'écu de la faction `f` au catalogue `cat` (`Blason`). MyEdO/game#5215 */
+export function blasonDeLaFaction(f: { champDeLEcu?: string; couleur?: string; embleme?: { id: string } }, cat: Catalogue): Blason {
+  const embleme = f.embleme && entreeDe('gardeRobe', f.embleme.id, cat);
+  const champ = f.champDeLEcu ?? f.couleur;
+  return {
+    ...(champ ? { champ } : {}), ...(embleme ? { embleme: embleme.id } : {}),
+    ...(embleme?.kind === 'embleme' && embleme.surLEcu ? { place: embleme.surLEcu } : {}),
+  };
+}
 
 /** Un fond d'ambiance : son id au registre des fonds (`src/data/schemas/fonds`), dont l'hôte tient le dessin. */
 export interface Fond { type: 'fond'; id: string; fond: string }
@@ -610,7 +630,7 @@ const canoniqueDeLObjet = memoByRef((valeur: object): string => jsonCanonique(va
 const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste): Bouton[] =>
   (a.valeurs ?? []).map((v): Bouton => ({
     type: 'bouton', id: `${g.cle}/${typeof v.valeur === 'object' && v.valeur !== null ? canoniqueDeLObjet(v.valeur) : jsonCanonique(v.valeur)}`, libelle: v.libelle, jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
-    presse: estPressee(a, v.valeur), focus: false, detail: null, touche: null, refus: v.refus ?? g.raison,
+    presse: estPressee(a, v.valeur), focus: false, detail: v.detail ?? null, touche: null, refus: v.refus ?? g.raison,
   }));
 
 /** Le geste `g` n'a qu'un oui à dire : sa valeur porte alors son nom, sans libellé au-dessus. */
@@ -635,7 +655,10 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
     case 'fixe': return { ...base, type: 'fixe', valeur: a.valeur };
     case 'choix':
     case 'selection': return { ...dite, type: 'saisieChoix', attente: attenteDuChoix(dite.libelle), valeurs: (a.valeurs ?? []).map((v) => ({ libelle: v.libelle, valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
-    case 'nombre': return { ...dite, type: 'saisieNombre', valeur: typeof a.valeur === 'number' ? a.valeur : 0, ...(a.bornes ? { min: a.bornes.min, max: a.bornes.max, pas: a.bornes.pas ?? 1 } : SANS_BORNE) };
+    case 'nombre': {
+      const bornes = a.bornes ? { min: a.bornes.min, max: a.bornes.max, pas: a.bornes.pas ?? 1 } : SANS_BORNE;
+      return { ...dite, type: 'saisieNombre', valeur: typeof a.valeur === 'number' ? a.valeur : Math.min(Math.max(0, bornes.min), bornes.max), ...bornes };
+    }
     case 'objet': return { ...dite, type: 'saisieObjet', champs: (a.champs ?? []).map((c) => saisie(`${id}/${c.nom}`, c)) };
     case 'texte': return { ...dite, type: 'saisieTexte', valeur: a.valeur == null ? '' : String(a.valeur) };
     case 'multiligne': return { ...dite, type: 'saisieMultiligne', valeur: a.valeur == null ? '' : String(a.valeur) };

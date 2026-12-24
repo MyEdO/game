@@ -67,6 +67,25 @@ describe('consultation', () => {
     expect(compendium(talents, { geste: 'facette', cle: 'aucune', valeur: 'x' }).refus).toBe('Cette catégorie n’a pas de filtre « aucune ».');
   });
 
+  it('sous une recherche, les filtres sont ceux des résultats, comptés sur eux, et restent sur le résultat ouvert', () => {
+    const especes = jouer(ouvert(), { geste: 'categorie', categorie: 'especes' });
+    expect(facettesOffertes(especes).map((r) => r.facet.key)).toEqual(['book', 'group']);
+    const cherchee = compendium(especes, { geste: 'recherche', terme: 'halfling' });
+    const resultats = resultatsDeLaRecherche(cherchee);
+    expect(resultats.length).toBeGreaterThan(1);
+    const [livres, ...autres] = facettesOffertes(cherchee);
+    expect([livres.facet.key, autres]).toEqual(['book', []]);
+    expect(livres.values.reduce((n, v) => n + v.count, 0)).toBe(resultats.flatMap((r) => r.entrees).filter((i) => i.source?.book).length);
+    const { value, count } = livres.values[0];
+    const cochee = compendium(cherchee, { geste: 'facette', cle: 'book', valeur: value });
+    const filtres = resultatsDeLaRecherche(cochee);
+    expect(filtres.flatMap((r) => r.entrees)).toHaveLength(count);
+    const { categorie, entrees } = filtres[filtres.length - 1];
+    const suivie = compendium(cochee, { geste: 'suivre', categorie: categorie.key, id: entrees[0].id });
+    expect([suivie.recherche, suivie.facettes]).toEqual(['halfling', { book: [value] }]);
+    expect(compendium(cherchee, { geste: 'facette', cle: 'group', valeur: 'Halflings' }).refus).not.toBeNull();
+  });
+
   it('montrer une entrée la montre, son instance avec elle, ses renvois inverses en sections marquées ; une entrée absente est refusée', () => {
     const talents = jouer(ouvert(), { geste: 'categorie', categorie: 'talents' });
     const montre = compendium(talents, { geste: 'montrer', id: TALENT_CITE, instance: 'Instance +1' });
@@ -100,8 +119,8 @@ describe('atelier', () => {
   });
 
   it('refuse une catégorie en lecture, une modification sans entrée montrée, une configuration à créer', () => {
-    const regle = categoryByKey('regles')!.items[0].id;
-    expect(jouer(ouvert('regles', regle), { geste: 'modifier' }).refus).toBe('La catégorie « regles » se lit, elle ne s’édite pas.');
+    const action = categoryByKey('actions')!.items[0].id;
+    expect(jouer(ouvert('actions', action), { geste: 'modifier' }).refus).toBe('La catégorie « actions » se lit, elle ne s’édite pas.');
     expect(jouer(ouvert(), { geste: 'categorie', categorie: 'talents' }, { geste: 'modifier' }).refus).toBe('Montrez d’abord l’entrée à modifier.');
     expect(jouer(ouvert(), { geste: 'categorie', categorie: 'details' }, { geste: 'creer' }).refus).toBe('Cette catégorie est une configuration unique : modifiez-la, elle ne reçoit pas d’entrée neuve.');
     expect(jouer(ouvert(), { geste: 'valeur', chemin: ['label'], valeur: 'x' }).refus).toBe('Aucune entrée n’est ouverte à l’atelier.');

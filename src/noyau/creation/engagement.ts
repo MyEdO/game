@@ -18,6 +18,7 @@ import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
 import {
   designationDeCompetence,
+  partieEnCours,
   refusDEntree,
   refusDeComposerLeHeros,
   refusDeRecruter,
@@ -29,7 +30,7 @@ import {
 import { herosDeLaReserve, premiereCompagnieTenante, refusAutreLieu, refusDeLaTenue, sujetsDuTransfert } from '../compagnies';
 import { contratDe, francTireur } from '../../engine/gages';
 import { nomDe } from '../../engine/nom';
-import { buildHero, draftLevel, refusDuBrouillon, richesseDeDepart, type CreatorDraft } from './brouillon';
+import { buildHero, draftLevel, ilManqueUnDe, refusDuBrouillon, richesseDeDepart, type CreatorDraft } from './brouillon';
 import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
 import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
 import type { RNG } from '../../engine/dice';
@@ -37,7 +38,7 @@ import { carriereActuelle, refusDuParcours } from '../../engine/pnjDeCarriere';
 import type { PorteurDeFiche } from '../../engine/statblock';
 import { porteurDuProfil } from '../../engine/trappingChoices';
 import { spawnEnemy } from '../monde/spawn';
-import { armuresRapides, recomputeLoadout, type DotationResolue } from '../../engine/items';
+import { armuresSousLesRegles, recomputeLoadout, type DotationResolue } from '../../engine/items';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { careerLabelFor as carriereDansLeCatalogue } from '../../data/schemas/catalogue/libelles';
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
@@ -106,7 +107,8 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RaisonDuRefu
  *  niveau absent de sa carrière, niveau et budget posés ensemble, budget refusé (`refusDuBudget`), plan de carrière
  *  inconnu ou d'une autre carrière, ou
  *  niveau au-delà du premier, initialisation ou budget posés par un siège qui ne tient pas les décisions de groupe,
- *  `refusDeDecisionDeGroupe`). MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
+ *  `refusDeDecisionDeGroupe`, dé manquant au niveau où il entre, `ilManqueUnDe`). MyEdO/game#5303 ;
+ *  MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
 export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined; espece: string | undefined; creature?: string } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const refus = refusDeLEdition(editionDeLEngagement(h, cat), cat);
@@ -137,18 +139,19 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
   }
   const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation || h.budget) ? refusDeDecisionDeGroupe(s) : null;
   if (refusDuSiege) return { refus: refusDuSiege };
+  if (ilManqueUnDe(h.brouillon, niveauDeLEngagement(h, cat), cat)) return { refus: { motif: 'creationInachevee', reste: 'bourse' } };
   return { id: h.id, espece: h.brouillon.speciesId };
 }
 
 /** Le héros que le noyau bâtit de `h`, que `verdictDEngagement` admet : le pré-tiré de la donnée (`pretire`), augmenté de
  *  ses possessions imprimées à quantité aux dés, tirées à `rng` (`possessionsTireesDuPretire`), ses armures fondues
- *  (`armuresRapides`), le combattant de la fiche (`spawnEnemy`) sous l'édition de son engagement
+ *  (`armuresSousLesRegles`), le combattant de la fiche (`spawnEnemy`) sous l'édition de son engagement
  *  (`editionDeLEngagement`), ou le héros du brouillon (`herosDuBrouillon`). #4208 ; MyEdO/game#5303 ; MyEdO/game#5601 ;
  *  MyEdO/game#5958 ; #7129 */
 export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant {
   if ('pretire' in h) {
     const hero = pretire(idNeuf, h.pretire, cat);
-    hero.items = armuresRapides([...(hero.items ?? []), ...possessionsTireesDuPretire(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré'), hero, rng, idNeuf, cat)], cat);
+    hero.items = armuresSousLesRegles([...(hero.items ?? []), ...possessionsTireesDuPretire(garanti(entreeDe('pregens', h.pretire, cat), String(h.pretire), 'pré-tiré'), hero, rng, idNeuf, cat)], cat);
     recomputeLoadout(hero, cat);
     return hero;
   }
@@ -352,18 +355,23 @@ export type EntreeAJuger = { heroId?: IdDeHeros } | { compagnie: IdDeCompagnie }
 
 /** Le refus de l'entrée `entree` d'un héros de l'espèce `espece` (absente : encore à choisir) pour le siège qui décide :
  *  en édition du héros `heroId`, le refus de le composer
- *  (`refusDeComposerLeHeros`) ; sinon le refus de l'entrée d'un héros nouveau dans la compagnie qui le lève, celle du
- *  groupe par défaut (`refusDEntree`). `null` s'il entre, ou s'il se crée hors du groupe. */
-export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree, entree: EntreeAJuger, espece?: string): RaisonDuRefus | null {
+ *  (`refusDeComposerLeHeros`), puis son absence du groupe, puis la partie en cours (`partieEnCours`) ; sinon le refus de
+ *  l'entrée d'un héros nouveau dans la compagnie qui le lève, celle du groupe par défaut (`refusDEntree`). `null` s'il
+ *  entre, ou s'il se crée hors du groupe. */
+export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree & Pick<Jeu, 'scene' | 'pendingCampaign'>, entree: EntreeAJuger, espece?: string): RaisonDuRefus | null {
   if ('horsGroupe' in entree) return null;
   if ('compagnie' in entree) return refusDEntree(s, undefined, espece, entree.compagnie);
-  return entree.heroId ? refusDeComposerLeHeros(s, entree.heroId, decidingSeat(s)) : refusDEntree(s, undefined, espece);
+  const { heroId } = entree;
+  if (!heroId) return refusDEntree(s, undefined, espece);
+  return refusDeComposerLeHeros(s, heroId, decidingSeat(s))
+    ?? (s.party.some((h) => h.id === heroId) ? null : { motif: 'herosAbsentDuGroupe' })
+    ?? (partieEnCours(s) ? { motif: 'editionEnPartie' } : null);
 }
 
 /** Le refus d'engager `d` par l'entrée `entree` pour le siège qui décide : le refus de l'entrée
  *  (`refusDeLEntreeDeLEngagement`), puis son édition (`refusDeLEdition`), puis la première étape invalide
  *  (`refusDuBrouillon`). `null` s'il s'engage. #6168 */
-export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): RaisonDuRefus | null {
+export function refusDEngagement(s: Parameters<typeof refusDeLEntreeDeLEngagement>[0] & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   return refusDeLEntreeDeLEngagement(s, entree, d.speciesId) ?? refusDeLEdition(d.procedure, cat) ?? refusDuBrouillon(d, cat);
 }

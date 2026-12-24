@@ -14,6 +14,7 @@ import {
   catalogueDu,
   coeurDeLaPartie,
   compagnieParId,
+  effectifDeLaCompagnie,
   entreeDe,
   ficheDuCombattant,
   formatMoney,
@@ -41,12 +42,14 @@ import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs';
 import {
   avecCout,
+  blasonDeLaFaction,
   bouton,
   choix,
   entite,
   instantDeJeu,
   jauge,
   ligne,
+  portraitDe,
   puce,
   type Apercu,
   type Bouton,
@@ -82,9 +85,10 @@ export interface ZonesDeLaPartie {
   'groupe.coeur': Choix[];
   /**
    * chaque faction à mener en entité : celle d'une compagnie de départ de la carte (`MapPlace.compagnies`) qui déclare ses
-   * espèces (`faction.especes`), son nom, son lieu de départ, les espèces qu'elle engage et son
-   * effectif en puces, une puce `ennemi/<faction>` par faction de la zone qui lui est hostile ou à qui elle l'est, sa
-   * couleur et son emblème (`Entite.faction`), et « Choisir », pressé pour celle de la compagnie du groupe, dont le `jeu`
+   * espèces (`faction.especes`), au rang de sa présentation (`CompagnieDeDepart.presentation`), qui donne son nom sous
+   * l'écu (`court`) et son texte (`texte`) en lignes, son lieu de départ, les races qu'elle engage et son
+   * effectif en puces, une puce `ennemi/<faction>` par faction de la zone qui lui est hostile ou à qui elle l'est, les
+   * portraits de sa bande (`figuresDeLaFaction`), son écu (`Entite.blason`), et « Fonder cette bande », pressé pour celle de la compagnie du groupe, dont le `jeu`
    * `{ faction }` rouvre la partie neuve à sa graine pour elle (`factionARouvrir`), refusé comme `groupe.coeur`.
    */
   'groupe.factions': ZoneDuKit<Entite[]>;
@@ -146,7 +150,7 @@ export const carte = (id: string, h: { nom: string; espece: string | null; carri
 
 /** Ce que le candidat `c` montre au survol : son espèce et sa carrière, ses Blessures et ses armes avec la valeur de leur
  *  Test, son profil et ses Talents (`ficheDuCombattant`). */
-function apercuDuCandidat(c: ReturnType<typeof candidatsOfferts>[number], etat: Parameters<typeof placeDuHeros>[0], cat: Catalogue): Apercu {
+export function apercuDuCandidat(c: ReturnType<typeof candidatsOfferts>[number], etat: Parameters<typeof placeDuHeros>[0], cat: Catalogue): Apercu {
   const f = garanti(ficheDuCombattant(garanti(placeDuHeros(etat, c.id), c.id, 'place du candidat').heros, () => undefined, cat), c.id, 'fiche du candidat');
   const suite = (parts: readonly string[]) => parts.join(t('ecran.separateur'));
   return {
@@ -156,11 +160,9 @@ function apercuDuCandidat(c: ReturnType<typeof candidatsOfferts>[number], etat: 
   };
 }
 
-/** Le héros du pré-tiré offert `p`, ouvert : son portrait et sa carrière. */
-const herosDuPretire = (p: { id: string; nom: string; carriere: string }): Entite => {
-  const id = idDuPretire(p.id);
-  return { type: 'entite', id: `heros/${id}`, ton: 'neutre', nom: p.nom, elements: [{ type: 'portrait', id: 'portrait', combattant: id }, ligne('carriere', p.carriere)] };
-};
+/** Le héros `id` qui s'offre au groupe, ouvert : son portrait et sa carrière. */
+const herosOuvert = (id: string, { nom, carriere }: { nom: string; carriere: string | null }): Entite =>
+  ({ type: 'entite', id: `heros/${id}`, ton: 'neutre', nom, elements: [{ type: 'portrait', id: 'portrait', combattant: id }, ...(carriere === null ? [] : [ligne('carriere', carriere)])] });
 
 /** L'affiche de la campagne `c` : l'ouverture de son paquet (`paquetDuJeu`), son titre en nom, son sur-titre et son
  *  chapitre en lignes ; `undefined` sans ouverture. */
@@ -184,24 +186,33 @@ export const zonesDuMenuDeLaPartie = (instant?: Entite): Pick<ZonesDeLaPartie, '
   'partie.menu': [{ ...entite('menu', t('ecran.partie.menu'), [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]), ...(instant ? { page: instant } : {}) }],
 });
 
-/** Les factions qu'un joueur mène dans la partie neuve `etat`, dans l'ordre des lieux de sa carte (`groupe.factions`), leur
+/** Combien des membres d'une bande l'écran du choix de la faction montre. */
+const FIGURES_DE_LA_FACTION = 8;
+/** Les portraits de la bande que mène la faction `faction` dans la partie `etat`. */
+const figuresDeLaFaction = (etat: Pick<Partie, 'compagnies'> & Parameters<typeof effectifDeLaCompagnie>[0], faction: string) =>
+  etat.compagnies.filter((c) => c.faction === faction).flatMap((c) => effectifDeLaCompagnie(etat, c.id)).slice(0, FIGURES_DE_LA_FACTION).map((h) => portraitDe(h.id));
+
+/** Les factions qu'un joueur mène dans la partie neuve `etat`, au rang de leur présentation (`groupe.factions`), leur
  *  choix refusé par `refus`. MyEdO/game#5215 */
-function factionsAMener(etat: Pick<Partie, 'worldMap' | 'compagnies' | 'compagnieDuGroupe'>, cat: Catalogue, refus: string | null): Entite[] {
+function factionsAMener(etat: Parameters<typeof figuresDeLaFaction>[0] & Pick<Partie, 'worldMap' | 'compagnieDuGroupe'>, cat: Catalogue, refus: string | null): Entite[] {
   const departs = (etat.worldMap?.places ?? []).flatMap((lieu) => (lieu.compagnies ?? []).flatMap((c) => {
     const faction = c.faction && entreeDe('factions', c.faction.id, cat);
-    return faction?.especes ? [{ lieu, faction, especes: faction.especes }] : [];
-  }));
+    return faction?.especes ? [{ lieu, faction, especes: faction.especes, presentation: c.presentation }] : [];
+  })).sort((a, b) => (a.presentation?.rang ?? Infinity) - (b.presentation?.rang ?? Infinity));
   const courante = compagnieParId(etat, etat.compagnieDuGroupe)?.faction;
   const hostile = (de: (typeof departs)[number]['faction'], envers: string) => !!de.relations?.some((r) => r.faction.id === envers && r.attitude === 'hostile');
-  return departs.map(({ lieu, faction, especes }) => ({
+  return departs.map(({ lieu, faction, especes, presentation }) => ({
     ...entite(`faction/${faction.id}`, faction.label, [
+      ligne('court', presentation?.nomCourt ?? faction.label),
+      ...(presentation ? [ligne('texte', presentation.texte)] : []),
       puce('depart', t('ecran.groupe.factions.depart'), lieu.label),
-      puce('especes', t('ecran.groupe.factions.especes'), especes.map((id) => garanti(entreeDe('races', id, cat), id, 'race').label).join(', ')),
-      ...(faction.effectifMax === undefined ? [] : [puce('effectif', t('ecran.groupe.factions.effectif'), `${faction.effectifMax}`)]),
+      puce('especes', t('ecran.groupe.factions.especes'), especes.map((id) => garanti(entreeDe('races', id, cat), id, 'race').groupe).join(', ')),
+      ...(faction.effectifMax === undefined ? [] : [puce('effectif', t('ecran.groupe.factions.effectif'), t('ecran.groupe.factions.effectif.texte', { n: faction.effectifMax }))]),
       ...departs.filter((d) => hostile(faction, d.faction.id) || hostile(d.faction, faction.id)).map((d) => puce(`ennemi/${d.faction.id}`, t('ecran.groupe.factions.ennemi'), d.faction.label)),
+      ...figuresDeLaFaction(etat, faction.id),
       bouton(`choisir/${faction.id}`, t('ecran.groupe.factions.choisir'), { faction: faction.id }, faction.id === courante, refus),
     ]),
-    faction: { ...(faction.couleur ? { couleur: faction.couleur } : {}), ...(faction.embleme ? { embleme: faction.embleme.id } : {}) },
+    blason: blasonDeLaFaction(faction, cat),
   }));
 }
 
@@ -234,13 +245,13 @@ export function zonesDeLaPartie(
     }],
     'groupe.coeur': [choix('coeur', t('ecran.groupe.coeur'), coeurSchema.options.map((c) => bouton(`coeur/${c}`, c, { coeur: c }, c === coeur, refusDeRouvrir)))],
     'groupe.factions': factionsAMener(etat, catalogueDu(etat), refusDeRouvrir),
-    'groupe.candidats': candidatsOfferts(etat).map((c) => carte(`candidat/${c.id}`, c, [
+    'groupe.candidats': candidatsOfferts(etat).map((c) => ({ ...carte(`candidat/${c.id}`, c, [
       { type: 'portrait', id: 'portrait', combattant: c.id },
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),
       ...(c.prime ? [puce('prime', t('ecran.groupe.prime'), formatMoney(c.prime))] : []),
       { ...bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.prime ? fromBrass(toBrass(c.gages) + toBrass(c.prime)) : c.gages }), c.engagement, false, humanizeRefus(c.refus, catalogueDu(etat))), apercu: apercuDuCandidat(c, etat, catalogueDu(etat)) },
-    ])),
-    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, humanizeRefus(p.refus, catalogueDu(etat)))]), page: herosDuPretire(p) })),
+    ]), page: herosOuvert(c.id, c) })),
+    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, humanizeRefus(p.refus, catalogueDu(etat)))]), page: herosOuvert(idDuPretire(p.id), p) })),
     'groupe.roster': (roster ? herosDuRosterOfferts(etat, roster.heros) : []).map((h) => carte(`roster/${h.id}`, h, [
       bouton(`recruter/${h.id}`, t('ecran.groupe.recruter'), { roster: { recruter: h.id } }, false, humanizeRefus(h.refus, catalogueDu(etat))),
       bouton(`retirer/${h.id}`, t('picker.hero.delete'), { roster: { retirer: h.id } }),

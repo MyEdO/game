@@ -7,26 +7,30 @@
 import type { Combatant } from '../engine/types';
 import type { Visibility } from '../data/schemas/ambiance.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { hash32AuMillieme } from '../lib/hash';
+import { possessionLabel } from '../engine/possession';
 import { isInanimate, isStructure, structureFaceCells } from '../engine/structures';
 import { enBase64 } from '../lib/base64';
 import { t } from '../i18n';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { EtatDeJeu, Jeu } from './etat';
 import { combatGeomOfList } from './mount';
-import { inBattleId, porteurParId } from './monde/combatants';
-import { footprintN, footprintTiles } from './monde/footprint';
-import { discTiles } from './monde/zones';
+import { inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
+import { pointsDuCorps } from './monde/footprint';
+import { abordsDeLaPart, discTiles, type PartDeZone } from './monde/zones';
 import { dansLaZoneJouable, wallOnSight, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
-import { nomDEntite } from './monde/sceneNpc';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { nomDEntite, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { caseDansGrille } from './monde/opacite';
 import { spaceCellKey } from './monde/volume/architectureVisibility';
 import { resolveNappes } from './monde/volume/toits';
 import { visibilityOf } from './visibility';
+import { RAYON_DE_L_OEIL_M } from './monde/relief';
 import { coquesDeLaScene, estPoseParSesPonts, type CoqueDeLaScene } from './planDeNavire';
 import { garanti } from '../lib/garanti';
 import { computeStateVisible, duCampDuGroupe, type VisionInput } from './visionState';
@@ -43,11 +47,13 @@ const connaissanceDeLaScene = memoByRefDeps<Scene, Connaissance>();
 
 /** Le lecteur de ce que le groupe connaît de la scène de `etat` : chaque case vue, explorée ou inconnue
  *  (`visibilityOf`), retenu sur l'identité de l'ensemble vu et de la liste explorée de la scène. Une case de la grille
- *  hors de la zone jouable (`dansLaZoneJouable`) est un paysage connu : au moins explorée, vue quand la vue l'atteint. */
+ *  hors de la zone jouable (`dansLaZoneJouable`) est un paysage connu : au moins explorée, vue quand la vue l'atteint. Au
+ *  déplacement libre, tout lieu est connu : seuls les corps se cachent. */
 export function connaissanceDuGroupe(etat: EntreesDeLaConnaissance): Connaissance {
   const { scene } = etat;
   if (!scene) return RIEN_N_EST_CONNU;
   const vu = computeStateVisible(etat);
+  if (scene.deplacement === 'libre') return (cle) => (vu.has(cle) ? 'visible' : 'explored');
   const explorees = etat.explored[scene.id];
   return connaissanceDeLaScene(scene, [vu, explorees], () => {
     const memoire = new Set(explorees);
@@ -75,7 +81,7 @@ export function corpsEnVue(etat: EntreesDeLaConnaissance, c: Combatant, ancre?: 
   }
   const corps = combatGeomOfList(etat.battle?.combatants ?? [], c);
   const pos = ancre ?? corps.pos;
-  return !!pos && footprintTiles(pos, footprintN(corps, etat.catalogue ?? catalogueDuProcessus())).some((p) => caseEnVue(etat, { x: p.x, y: p.y, z: pos.z }));
+  return !!pos && pointsDuCorps(etat.scene, corps, pos, etat.catalogue ?? catalogueDuProcessus()).some((p) => caseEnVue(etat, p));
 }
 
 /** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
@@ -96,9 +102,10 @@ export function porteurEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance
 /** Le lecteur des cases de zone que le groupe voit sur `etat` : une case vue (`caseEnVue`), ou d'une zone qui coupe la
  *  vue (`blocksLoS`, en `x,y` comme `rayBlocked`) montrée entière dès que le groupe en voit le bord : l'une de ses cases,
  *  ou l'une des huit voisines de même couche (`discTiles`) de l'une d'elles qu'aucune arête opaque n'en sépare
- *  (`wallOnSight`). */
-export function caseDeZoneEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance): (c: { x: number; y: number; z?: number }) => boolean {
+ *  (`wallOnSight`). Au déplacement libre, une forme se montre dès que le groupe en voit les abords (`abordsDeLaPart`). */
+export function caseDeZoneEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance): (c: PartDeZone) => boolean {
   const { scene } = etat;
+  if (scene?.deplacement === 'libre') return (c) => abordsDeLaPart(c, RAYON_DE_L_OEIL_M).some((p) => caseEnVue(etat, p));
   const cat = etat.catalogue ?? catalogueDuProcessus();
   const bordVu = (t: { x: number; y: number; z?: number }) => !!scene && discTiles(t, 1, t.z).some((v) => caseEnVue(etat, v) && !wallOnSight(scene, v, t, t.z ?? 0, undefined, cat));
   const montrees = new Set((etat.battle?.zones ?? []).filter((z) => z.blocksLoS && z.tiles.some(bordVu)).flatMap((z) => z.tiles.map((t) => `${t.x},${t.y}`)));
@@ -134,13 +141,29 @@ export function nomObserve(c: Combatant): NomDeDonnee {
   return c.label as NomDeDonnee;
 }
 
+/** L'entité `id` de la scène que le groupe connaît (`entiteConnue`). */
+const entiteEnVue = (etat: Jeu, id: string): SceneEntity | undefined =>
+  etat.scene?.entities.find((e) => e.id === id && entiteConnue(etat, e));
+
+/** Le PNJ de la scène `id` hors rencontre (`pnjDeSceneHorsRencontre`) que le groupe connaît (`entiteEnVue`). */
+export function pnjDeSceneEnVue(etat: Jeu, id: string): Combatant | undefined {
+  return entiteEnVue(etat, id) && pnjDeSceneHorsRencontre(etat, id);
+}
+
 /** Le nom du porteur `id` tel que le groupe le connaît : son `label` s'il est en vue (`porteurEnVue`), sinon le nom
- *  neutre `vision.horsDeVue` ; `null` sans porteur. */
-export function nomEnVue(etat: Jeu, id: string): NomDeDonnee | null {
+ *  neutre `vision.horsDeVue` ; sans porteur, celui de l'entité de la scène qu'il connaît (`nomDEntite`), sinon `null`.
+ *  Une bête possédée se nomme par le registre (`possessionLabel`), jamais par sa projection : `projeterLaBete` nomme sa
+ *  bête en la projetant. Le nommeur du jeu le lit pendant qu'une fiche se bâtit : aucune fiche ne s'y bâtit. #7465 */
+export function nomEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): NomDeDonnee | null {
   // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` — le nom neutre de qui est hors de vue.
   if (!porteurEnVue(etat, id)) return t('vision.horsDeVue') as NomDeDonnee;
+  const p = possessionEnJeu(etat, id);
+  if (p?.nature === 'bete') return dataLabel(possessionLabel(p, catalogueDu(etat)));
   const c = porteurParId(etat, id);
-  return c ? nomObserve(c) : null;
+  if (c) return nomObserve(c);
+  const entite = entiteEnVue(etat, id);
+  // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` — l'entité de la scène que le groupe connaît.
+  return (entite && nomDEntite(entite, presetDuNarratif(etat.campaignNarratif), catalogueDu(etat)) as NomDeDonnee) || null;
 }
 
 /** Le nom du membre `h` de la compagnie du groupe : `nomEnVue`, sinon, en réserve, son nom (`nomObserve`).
@@ -222,15 +245,19 @@ type AvecScene = EntreesDeLaConnaissance & { scene: Scene };
 
 const masqueDeLaScene = memoByRefDeps<Scene, { masque: string; cle: string }>();
 
+const retenir = (octets: Uint8Array) => ({ masque: enBase64(octets), cle: hash32AuMillieme(octets).toString(36) });
+
 /** Le masque de la vision de la scène de `etat` et son empreinte, retenus sur l'identité de l'ensemble vu et de la
- *  liste explorée de la scène, ainsi que du catalogue qui donne le plancher de ses nappes. */
+ *  liste explorée de la scène, ainsi que du catalogue qui donne le plancher de ses nappes. Tout se voit au déplacement
+ *  libre, où seuls les corps se cachent (`connaissanceDuGroupe`). */
 function masqueDe(etat: AvecScene, cat: Catalogue): { masque: string; cle: string } {
   const { scene } = etat;
   return masqueDeLaScene(scene, [computeStateVisible(etat), etat.explored[scene.id], cat], () => {
     const { w, h } = scene.dimensions;
-    const connue = connaissanceDuGroupe(etat);
     const n = scene.layers.length;
     const octets = new Uint8Array(2 * n * h * w);
+    if (scene.deplacement === 'libre') return retenir(octets.fill(OCTET.visible));
+    const connue = connaissanceDuGroupe(etat);
     scene.layers.forEach(({ z }, i) => {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) octets[(i * h + y) * w + x] = OCTET[connue(spaceCellKey(x, y, z))];
     });
@@ -248,7 +275,7 @@ function masqueDe(etat: AvecScene, cat: Catalogue): { masque: string; cle: strin
       }
     }
     for (const [rang, octet] of toits) octets[rang] = octet;
-    return { masque: enBase64(octets), cle: hash32AuMillieme(octets).toString(36) };
+    return retenir(octets);
   });
 }
 

@@ -298,7 +298,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: coups })).toBe(true);
     expect(banc.getState().pendingCascade, 'la sauvegarde du 1er coup est ouverte').not.toBeNull();
     expect(cible().wounds.current, 'aucune Blessure avant la sauvegarde').toBe(30);
-    const un = toucheAuJetPose(gunnerPJ(), pirate([{ id: 'demoniaque', value: 9 }]), coups[0].weapon, coups[0].jet, coups[0].jet.sl, {}).woundsLost!;
+    const un = toucheAuJetPose(gunnerPJ(), pirate([{ id: 'demoniaque', value: 9 }]), coups[0].weapon, coups[0].jet, coups[0].jet.sl, { deFace: false }).woundsLost!;
     draineCascade(banc.getState, 4, poseSurDeNonTombe(1)); // la fenêtre se ferme : dé raté (1 < 9) s'il reste à jeter
     expect(cible().wounds.current, 'les DEUX coups appliqués, le 2e après la reprise').toBe(30 - 2 * un);
     expect(banc.getState().pendingCascade).toBeNull();

@@ -147,7 +147,7 @@ export function parseQuality(raw: string, lireQualite: LireQualite, cat: Catalog
 }
 
 /** Parse une saisie « Qualité Indice » → `QualityInstance` (`{ id, value? }`), ou `null` si inconnue. Inverse de
- *  `qualityRefLabel`. */
+ *  `qualityRefLabel` d'une Qualité sans argument. */
 export function parseQualityInstance(raw: string, lireQualite: LireQualite, cat: Catalogue): QualityInstance | null {
   const p = parseQuality(raw, lireQualite, cat);
   if (!p) return null;

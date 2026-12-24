@@ -13,13 +13,16 @@ import { canTakeAction, isOutOfAction } from '../../engine/conditions';
 import { aRecharger } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
-import { coupsRestants, indiceDeRepetition } from '../../engine/qualities/dispatch';
-import { distanceDeContact, footprintN, footprintTiles, porteParLaScene } from './footprint';
+import { coupsRestants, crewedTeamIndice, indiceDeRepetition, type QualityCarrier } from '../../engine/qualities/dispatch';
+import { warMachineCrewRequired } from '../../engine/warMachineCrew';
+import { auContact, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
+import { espaceDeLaScene } from './espaceDeLaScene';
+import { sceneMetresPerTile } from '../../geometry/grid';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, DELTA_DIR8, type Dir8 } from '../../geometry/dir8';
 import { dansLaZoneJouable, isWalkable, tileAt, type Scene } from './scene';
 import { pointDeCase, tileKey } from './path';
 import { estAbsent } from './terrain';
-import { casesTenues, findFreeTile } from './combatGeometry';
+import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
@@ -59,7 +62,8 @@ export function placementPenalty(mounts: MountWeight[], capacity: number): Place
 type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant['pos']>; arrivee: ReturnType<typeof pointDeCase> };
 
 /** La formation des combattants `ids` de `combatants` portée d'un bloc par une application de cases, ou `null` si une
- *  arrivée est interdite : hors de la zone jouable de `scene`, sur une case absente ou tenue par un autre. Chacun
+ *  arrivée est interdite : hors de la zone jouable de `scene`, sur une case absente ou tenue par un autre ; au déplacement
+ *  libre, là où son corps ne tient pas à l'écart des autres (`MarcheDansLEspace.tient`). Chacun
  *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
  *  porte (`porteParLaScene`) ne se porte pas. ADE II 08 l.258 ; MDG 13. */
 export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
@@ -72,6 +76,7 @@ export function planifierTranslationFormation(combatants: Combatant[], scene: Sc
     .filter((c): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !!c?.pos);
   const parId = new Set(mobiles.map((m) => m.id));
   const prises = casesTenues(combatants, (c) => !parId.has(c.id));
+  const autres = scene?.deplacement === 'libre' ? corpsEnPlace(scene, combatants, (c) => !parId.has(c.id), catalogueDuProcessus()) : [];
   const caseValide = (x: number, y: number, z: number) => {
     if (prises.has(tileKey(x, y, z))) return false;
     if (!scene) return true;
@@ -87,8 +92,9 @@ export function planifierTranslationFormation(combatants: Combatant[], scene: Sc
       const monture = mobile.mountId ? mobiles.find((m) => m.id === mobile.mountId) : undefined;
       return { mobile, depart: { ...mobile.pos }, arrivee: arriveeDe(monture ?? mobile) };
     });
-    return translation.every(({ mobile, arrivee }) =>
-      footprintTiles(arrivee, footprintN(mobile)).every(({ x, y }) => caseValide(x, y, arrivee.z ?? 0)),
+    return translation.every(({ mobile, arrivee }) => scene?.deplacement === 'libre'
+      ? espaceDeLaScene(scene).pour(rayonDuCorps(mobile, sceneMetresPerTile(scene))).tient(arrivee, autres)
+      : footprintTiles(arrivee, footprintN(mobile)).every(({ x, y }) => caseValide(x, y, arrivee.z ?? 0)),
     ) ? translation : null;
   };
 }
@@ -155,6 +161,13 @@ export function servingCrewPresent(chef: Combatant, combatants: Combatant[], cat
   if (!engine) return apt.length;
   return apt.filter((c) => hasWeaponGroupSkill(c, engine, 'distance')).length;
 }
+
+/** L'équipe que demande une pièce, au moins un homme. ADE II 08 l.233 ; AA 10 l.230 */
+export const equipeDeLaPiece = (piece: QualityCarrier, cat: Catalogue): number => Math.max(1, warMachineCrewRequired(piece, cat), crewedTeamIndice(piece, cat));
+
+/** Les servants aptes (`exposedCrew`) de `poste` parmi `combatants` font-ils toute son équipe (`equipeDeLaPiece`) ? PUR. */
+export const equipeComplete = (poste: ShipPoste, combatants: readonly Combatant[], cat: Catalogue): boolean =>
+  exposedCrew(combatants.filter((c) => poste.crewIds?.includes(c.id))).length >= equipeDeLaPiece(poste.item, cat);
 
 /** Un combattant qui SERVIRAIT `poste` (en deviendrait chef) possède-t-il la Compétence Projectiles APPROPRIÉE
  *  au Groupe de l'engin (AA 10 l.230) — donc COMPTERAIT-il dans l'effectif (vs simple « aide » qui déplace/
@@ -478,7 +491,7 @@ export function servablePostes(scene: Scene | null, actor: Combatant, combatants
   if (!actor.pos || isOutOfAction(actor)) return [];
   const out: { hull: Combatant; poste: ShipPoste }[] = [];
   for (const hull of combatants) {
-    if (!hull.postes?.length || !hull.pos || distanceDeContact(scene, actor, hull) > 1) continue;
+    if (!hull.postes?.length || !hull.pos || !auContact(scene, actor, hull)) continue;
     for (const poste of hull.postes) if (!(poste.crewIds ?? []).includes(actor.id)) out.push({ hull, poste });
   }
   return out;

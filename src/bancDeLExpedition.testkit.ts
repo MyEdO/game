@@ -26,7 +26,7 @@ import { lireSave, snapshotSave, type SaveGame } from './noyau/persistance/save'
 import { placesOffertes } from './noyau/creation/engagement';
 import { engage } from './noyau/creation/engagement.testkit';
 import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites, poserLesRangees } from './noyau/sites.testkit';
-import { CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
+import { CONQUERANTS, ENTREES, REGLAGE, REGLES, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './noyau/profilsDeCompagnie';
 import type { ReglageDuTour } from './noyau/tourDeCampagne';
 import type { WorldMap } from './noyau/worldMap';
@@ -100,7 +100,7 @@ export function lancer(
   { scenes = [], ambitions = [], clotures = [], graine = ENTREES.graine }: { scenes?: readonly Scene[]; ambitions?: readonly Ambition[]; clotures?: readonly ClotureBlock[]; graine?: number } = {},
 ): PartieAuGroupe {
   const toutes = [...carteDuTour.places.map((p) => p.id), 'route'].map((l) => scenes.find((x) => x.id === `scene-${l}`) ?? sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, graine, regles } as unknown as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes: toutes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [...ambitions], clotures: [...clotures] } }, [], toutes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, graine, regles: { ...REGLES, ...regles } } as unknown as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes: toutes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [...ambitions], clotures: [...clotures] } }, [], toutes[0].id, null), () => {});
 }
 
 /** Le siège de l'hôte résout le tour par la porte des gestes, puis la séquence ouverte se draine. */

@@ -138,11 +138,19 @@ describe('la recherche d’un personnage célèbre', () => {
     if (!o.partie.etat().lieuOuvert) auSiege(o, 'ouvrirLeLieu');
   };
 
-  // Les dés jetés avant la recherche, mesurés de 0 à 3 : le premier échec et la première réussite.
-  it.each([[0, false], [3, true]])('après %i dés, trouvé : %s ; la recherche ferme le camp pour la semaine', (tirages, trouve) => {
-    const o = auLieu('havre', tirages);
-    expect(refusDeLaRecherche(o)).toEqual({ 'chercher-aenur': null, 'chercher-bertha-bestraufrung': expect.stringContaining('Sœurs de Sigmar') });
-    expect(chercher(o, 'aenur')).toBe(trouve);
+  /** La recherche d'Aenur au Havre, dont le Test finit par `trouve` : au premier nombre de dés jetés avant elle qui l'amène. */
+  const aenurCherche = (trouve: boolean, preparer: (o: PartieDeLHote) => void): PartieDeLHote => {
+    for (let tirages = 0; tirages < 20; tirages++) {
+      const o = auLieu('havre', tirages);
+      preparer(o);
+      if (chercher(o, 'aenur') === trouve) return o;
+    }
+    throw new Error(`aucun Test en vingt n'amène « trouvé : ${trouve} »`);
+  };
+
+  it.each([[false], [true]])('trouvé : %s ; la recherche ferme le camp pour la semaine', (trouve) => {
+    const o = aenurCherche(trouve, (x) =>
+      expect(refusDeLaRecherche(x)).toEqual({ 'chercher-aenur': null, 'chercher-bertha-bestraufrung': expect.stringContaining('Sœurs de Sigmar') }));
     expect([faite(o), refusDeLaRecherche(o)['chercher-aenur']]).toEqual([true, expect.stringContaining('déjà')]);
     if (trouve) {
       const c = candidatsOfferts(o.partie.etat()).find((x) => x.nom.startsWith('Aenur'))!;
@@ -155,9 +163,10 @@ describe('la recherche d’un personnage célèbre', () => {
   }, 60_000);
 
   it('trouvé et non payé, il reste à retrouver', () => {
-    const o = auLieu('havre', 3);
-    for (const h of o.partie.etat().party) enrichir(h, 1);
-    expect(chercher(o, 'aenur')).toBe(true);
+    const o = aenurCherche(true, (x) => {
+      for (const h of x.partie.etat().party) enrichir(h, 1);
+      jouerLesOps(x, [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 30 }]);
+    });
     expect(candidatsOfferts(o.partie.etat())[0]!.refus).toMatchObject({ motif: 'bourseInsuffisante' });
     auSiege(o, 'ordonner', [o.partie.etat().compagnieDuGroupe, { verbe: 'tenir' }]);
     auSiege(o, 'resoudreLeTour', []);

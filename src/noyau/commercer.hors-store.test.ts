@@ -446,7 +446,7 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
   const jeuDuCommerce = { ...jeu(REGLAGE), profilsDeCompagnie: { marchands: MARCHANDS, vendeurs: VENDEURS, gardiens: MARCHANDS } } as JeuOuvert;
   /** L'Ambition de groupe dont l'étape, qui ne se solde pas, conduit à défendre le Hameau. */
   const GARDER_LE_HAMEAU: Ambition = {
-    id: 'garder-le-hameau', titre: 'Garder le Hameau.', desc: 'Le récit.', groupe: 'ambitionLongue',
+    id: 'garder-le-hameau', titre: 'Garder le Hameau.', desc: 'Le récit.', sorte: { id: 'ambition-de-groupe-longue' },
     etapes: [{ id: 'hameau-garde', desc: 'Garder le Hameau.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Y } } }],
   };
 

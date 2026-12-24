@@ -28,6 +28,7 @@ import {
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
+import { controlerALEntree } from './controleDeCargaison';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import { quitterLaCompagnie, rejoindreLaCompagnie } from './compagnieRejointe';
@@ -45,7 +46,6 @@ import {
 } from './worldMap';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { conditionCtxDe, membresDeLaCotisation } from './bourseFlow';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { enFonction } from '../engine/croissances';
 import { tenantDe } from '../engine/factions';
 import { refuserGeste } from './refusVisible';
@@ -90,7 +90,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { libelleDAction } from './monde/usable';
 import { catalogueDu } from '../engine/catalogueDu';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
@@ -100,9 +100,10 @@ import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
- *  pose (`apresLeDeplacement`), et son écran tient la main. */
+ *  pose (`apresLeDeplacement`), son écran tient la main, et sa cargaison y entre (`controlerALEntree`). */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
   set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true });
+  controlerALEntree(get, set);
 }
 
 /** Le patch du groupe qui quitte son lieu et sa scène pour la route : l'état après l'op `deplacerCompagnie` qui le sort
@@ -138,10 +139,16 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
   return { ...apres, lieuOuvert: positionDuGroupe(s) === null || lieuOuvert, enSceneDepuis };
 }
 
-/** Joue l'op `o` sur l'état de la partie. */
+/** Joue l'op `o` sur l'état de la partie ; le groupe qui y gagne un lieu, par elle ou emmené par sa compagnie employeur, y
+ *  entre avec sa cargaison (`controlerALEntree`). */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
-  if (refusDuDeplacement(o, get()) === null) quitterLeTravail(get, set, compagnieDeLOp(o, get()));
+  if (refusDuDeplacement(o, get()) !== null) return [];
+  const compagnie = compagnieDeLOp(o, get());
+  quitterLeTravail(get, set, compagnie);
   set(apresLeDeplacement(o, get()));
+  const s = get();
+  const emmeneLeGroupe = compagnie === s.compagnieDuGroupe || compagnie === employeurDuGroupe(s)?.id;
+  if (o.vers !== null && emmeneLeGroupe && positionDuGroupe(s)?.lieu === refDeLieuDe(o.vers).lieu) controlerALEntree(get, set);
   return [];
 }
 
@@ -275,17 +282,21 @@ export function avecLEtablissement(flow: Flow, etablissement: { id: string; kind
   });
 }
 
-/** Les ids des objectifs que pose le Flow de l'offre `offre` (Effet `setObjective`) : une offre qui en pose est un
+/** Les ids des objectifs que pose le Flow de l'offre `offre` (Effet `setObjective`, ou `engendrer` à sortie « affaire ») : une offre qui en pose est un
  *  contrat. Lu par le refus d'une offre tenue (`refusDeLOffreDuService`) et par les contrats ouverts (`contratsOuverts`).
  *  PUR. MyEdO/game#7017 ; MyEdO/game#7018 */
-export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>): ReadonlySet<string> {
+export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>, cat: Catalogue): ReadonlySet<string> {
   const ids = new Set<string>();
-  walkFlow(offre.flow, (n) => void (n.kind === 'effet' && n.effet.type === 'setObjective' && ids.add(n.effet.id)));
+  walkFlow(offre.flow, (n) => {
+    if (n.kind !== 'effet') return;
+    if (n.effet.type === 'setObjective') ids.add(n.effet.id);
+    if (n.effet.type === 'engendrer' && entreeDe('generateurs', n.effet.generateur.id, cat)?.sortie.genre === 'affaire') ids.add(n.effet.generateur.id);
+  });
   return ids;
 }
 
 /** L'offre `offre` est-elle un contrat : à `when`, son Flow pose un objectif (`objectifsDeLOffre`). MyEdO/game#7018 */
-const estUnContrat = (offre: OffreDEtablissement): boolean => offre.when !== undefined && objectifsDeLOffre(offre).size > 0;
+const estUnContrat = (offre: OffreDEtablissement, cat: Catalogue): boolean => offre.when !== undefined && objectifsDeLOffre(offre, cat).size > 0;
 
 /** Les ids des objets que donne le Flow de l'offre `offre` (Effet `giveTrapping`) sans Test à passer : aucun d'un Flow
  *  qui en porte un. PUR. MyEdO/game#7312 */
@@ -306,7 +317,7 @@ const lieuxDesOffres = memoParIdentite((carte: WorldMap) => memoParIdentite((cat
   const objets = new Map<string, IdDeLieu[]>();
   for (const p of carte.places) {
     const offres = placeServices(p, undefined, cat).flatMap((e) => e.offres);
-    if (offres.some(estUnContrat)) contrats.push(p.id);
+    if (offres.some((o) => estUnContrat(o, cat))) contrats.push(p.id);
     for (const id of new Set(offres.flatMap((o) => [...objetsDeLOffre(o)]))) objets.set(id, [...objets.get(id) ?? [], p.id]);
   }
   return { contrats, objets };
@@ -325,7 +336,7 @@ export const lieuxDeLObjet = (s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPa
 
 /** Les ids des objectifs que pose une offre `exclusif` déclarée de la carte `carte`, sous le catalogue. MyEdO/game#7025 */
 export const objectifsExclusifs = memoParIdentite((carte: WorldMap) => memoParIdentite((cat: Catalogue): ReadonlySet<string> =>
-  new Set(carte.places.flatMap((p) => placeServices(p, undefined, cat).flatMap((e) => e.offres.filter((o) => o.exclusif).flatMap((o) => [...objectifsDeLOffre(o)]))))));
+  new Set(carte.places.flatMap((p) => placeServices(p, undefined, cat).flatMap((e) => e.offres.filter((o) => o.exclusif).flatMap((o) => [...objectifsDeLOffre(o, cat)]))))));
 
 /** Une offre ouverte à une compagnie, à son lieu et son établissement. */
 interface OffreOuverte { lieu: IdDeLieu; etablissement: ResolvedPlaceService; offre: OffreDEtablissement }
@@ -342,7 +353,7 @@ function offresOuvertes(s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie | undef
 
 /** Les contrats (`estUnContrat`) ouverts au lieu `lieu` à la compagnie `compagnie` (`offresOuvertes`). Lu par le fait
  *  `contrat-offert`, le but `servir` et sa prise. PUR. MyEdO/game#7018 */
-export const contratsOuverts = (s: Jeu, lieu: IdDeLieu, compagnie?: IdDeCompagnie): OffreOuverte[] => offresOuvertes(s, lieu, compagnie, estUnContrat);
+export const contratsOuverts = (s: Jeu & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu, compagnie?: IdDeCompagnie): OffreOuverte[] => offresOuvertes(s, lieu, compagnie, (offre) => estUnContrat(offre, catalogueDu(s)));
 
 /** La clé d'un contrat ouvert `c` dans la mémoire du groupe (`Jeu.contratsOffertsAuGroupe`). PUR. */
 export const cleDuContrat = (c: OffreOuverte): Jeu['contratsOffertsAuGroupe'][number] => ({ lieu: c.lieu, etablissement: c.etablissement.id, offre: c.offre.id });
@@ -355,8 +366,8 @@ export const offresDesObjets = (s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie
 /** L'offre `offre` est-elle tenue : un objectif que pose son Flow (`objectifsDeLOffre`) est dans la pile, à tout porteur
  *  pour l'offre `exclusif`, qu'une autre bande peut aussi tenir hors de la partie (`Jeu.exclusifsTenus`), sinon au porteur de la prise par `preneur` (`porteurDuFlow`), par défaut le groupe. PUR.
  *  MyEdO/game#7017 ; MyEdO/game#7025 */
-export function offreTenue(s: Jeu, offre: OffreDEtablissement, preneur?: Combatant): boolean {
-  const ids = objectifsDeLOffre(offre);
+export function offreTenue(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffreDEtablissement, preneur?: Combatant): boolean {
+  const ids = objectifsDeLOffre(offre, catalogueDu(s));
   const porteur = porteurDuFlow(s, preneur?.id);
   if (offre.exclusif && s.exclusifsTenus.some((id) => ids.has(id))) return true;
   return s.objectives.some((o) => ids.has(o.id) && (offre.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));

@@ -78,6 +78,15 @@ describe.each(JEUX)('resolveCritique (%s) — invariants partagés par les deux 
     expect(critiqueTable(jeu, 'tete').some((e) => e.id === r.critique.rangee.id)).toBe(true);
   });
 
+  it('le résolveur ne tire que le dé de la table, sur chaque rangée de chaque Localisation (#7587)', () => {
+    for (const loc of LOCS) for (const { min } of critiqueTable(jeu, loc)) {
+      let tires = 0;
+      const de = seq(min ?? 1);
+      resolveCritique(jeu, cible(), loc, { ...de, int: (a: number, b: number) => { tires++; return de.int(a, b); } } as RNG);
+      expect(tires, `${loc} ${min}`).toBe(1);
+    }
+  });
+
   it('les traumatismes produits portent la Localisation du critique', () => {
     for (let s = 1; s <= 40; s++) {
       for (const t of resolveCritique(jeu, cible(), 'corps', makeRNG(s)).traumas) expect(t.location).toBe('corps');
@@ -316,7 +325,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     const r = resolveCritique('ldb', cible(30), 'jambeD', seq(5)); // 5 = crit « Orteil contusionné »
     const n = r.testFlow as Extract<typeof r.testFlow, { kind: 'test' }>;
     expect(n.kind).toBe('test');
-    expect(n.test.skill).toEqual({ id: 'resistance' }); // LDB 18 l.164 : « Test de Résistance » (la COMPÉTENCE)
+    expect(n.test.skill).toEqual({ id: 'resistance' }); // LDB 18 l.167 : « Test de Résistance » (la COMPÉTENCE)
     expect(spellOps(n.echec, 'target')).toContainEqual({ op: 'charMod', characteristic: 'agilite', mod: -10, durationRounds: 2 });
     expect(spellOps(n.reussite, 'target')).toEqual([]); // Test réussi : aucune pénalité
     expect(r.ops.some((o) => o.op === 'charMod')).toBe(false); // l'issue vient de la porte, pas du moteur
@@ -342,15 +351,15 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
 
   // LDB 18 l.180/237-239.
   it('Pied écrasé : la plaie à échéance est posée avant le premier Test', () => {
-    const r = resolveCritique('ldb', cible(30), 'jambeD', seq(92, 5)); // 92 crit ; 5 = 1d10 échéance (escalade)
+    const r = resolveCritique('ldb', cible(30), 'jambeD', seq(92));
     expect(r.critique.rangee.id).toBe('pied-ecrase');
     const plaie = r.traumas.find((t) => t.needsSurgery && t.label === 'Amputation')!;
-    expect(plaie.amputateAfterDays).toBe(5);
+    expect(plaie.joursDus).toEqual({ echeance: 'perteDuMembre', de: { n: 1, sides: 10 } });
     expect(plaie.amputateSequel).toBe('membre-inferieur-ampute');
     expect(r.traumas.some((t) => t.traumaId === 'orteil-ampute')).toBe(false); // rien n'est perdu avant le Test
   });
   it('Pied écrasé : sur un ÉCHEC à −2 DR, l’op retire 3 orteils SANS doubler la plaie à échéance', () => {
-    const r = resolveCritique('ldb', cible(30), 'jambeD', seq(92, 5));
+    const r = resolveCritique('ldb', cible(30), 'jambeD', seq(92));
     const n = noeudDeTest(r.testFlow);
     const [perte] = flowEtapes(n.echec);
     const c = cible(30);
@@ -362,13 +371,13 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     expect(orteil.ops).toContainEqual({ op: 'charMod', characteristic: 'capacite-de-combat', mod: -3 });
     const plaies = c.traumas!.filter((t) => t.needsSurgery && t.label === 'Amputation');
     expect(plaies).toHaveLength(1);                        // une seule plaie par membre
-    expect(plaies[0].amputateAfterDays).toBe(5);           // et son échéance est intacte
+    expect(plaies[0].joursDus).toEqual({ echeance: 'perteDuMembre', de: { n: 1, sides: 10 } });           // et son échéance est intacte
   });
   it('Pied écrasé : Test RÉUSSI → aucun orteil perdu, mais le pied reste une plaie chirurgicale', () => {
-    const r = resolveCritique('ldb', cible(30), 'jambeD', seq(92, 7));
+    const r = resolveCritique('ldb', cible(30), 'jambeD', seq(92));
     expect(spellOps(noeudDeTest(r.testFlow).reussite, 'target')).toEqual([]); // réussite : rien
     const plaie = r.traumas.find((t) => t.needsSurgery && t.label === 'Amputation')!;
-    expect(plaie.amputateAfterDays).toBe(7);
+    expect(plaie.joursDus).toEqual({ echeance: 'perteDuMembre', de: { n: 1, sides: 10 } });
     expect(plaie.amputateSequel).toBe('membre-inferieur-ampute');
   });
 });
@@ -549,11 +558,11 @@ describe('Aux Armes (AA 07, approche alternative) — lignes nommées', () => {
     { jeu: 'ldb', loc: 'jambeD', id: 'pied-ecrase', de: 92, overkill: 0 },
     { jeu: 'aa', loc: 'jambeD', id: 'aa-jambe-106', de: 90, overkill: 2 }, // 90 + 2×10 = 110
   ])('« Pied écrasé » ($jeu, l.180) : la MEME plaie porte le délai de Chirurgie', ({ jeu, loc, id, de, overkill }) => {
-    const r = resolveCritique(jeu, cible(), loc, seq(de, 5), { overkill });
+    const r = resolveCritique(jeu, cible(), loc, seq(de), { overkill });
     expect(r.critique.rangee.id).toBe(id);
     const plaies = r.traumas.filter((t) => t.needsSurgery && t.label === 'Amputation');
     expect(plaies, 'une plaie chirurgicale et une seule par membre').toHaveLength(1);
-    expect(plaies[0].amputateAfterDays).toBe(5);
+    expect(plaies[0].joursDus).toEqual({ echeance: 'perteDuMembre', de: { n: 1, sides: 10 } });
     expect(plaies[0].amputateSequel).toBe('membre-inferieur-ampute');
   });
 

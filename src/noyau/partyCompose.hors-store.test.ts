@@ -45,7 +45,7 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     const s = banc.getState();
     expect(s.party.map((h) => [h.id, h.label, h.career])).toEqual([['a', 'Anna', brouillonComplet().careerId]]);
     expect(s.net.ownership['a']).toBe(0);
-    expect(toBrass(bourseOf(s.party[0]))).toBe(toBrass(draftWealth(brouillonComplet()).montant));
+    expect(toBrass(bourseOf(s.party[0]))).toBe(toBrass(draftWealth(brouillonComplet())!.montant));
   });
 
   it('recruterLeHeros : un brouillon incomplet est refusé par sa première étape invalide, rien n’entre', () => {
@@ -179,13 +179,11 @@ describe('composition d’équipe (partyFlow + net.slots)', () => {
     expect(banc.getState().refus?.raison).toEqual({ motif: 'partyDuplicate', qui: 'Héros b' });
   });
 
-  it('ecrireLHistorique : édite Motivation + Ambitions sur le héros du groupe (hors combat)', () => {
+  it('ecrireLHistorique : écrit la Motivation sur le héros du groupe (hors combat)', () => {
     banc.getState().recruterLeHeros(engage('a'));
-    banc.getState().ecrireLHistorique('a', { motivation: 'Foi', ambitionShort: 'Survivre', ambitionLong: 'Régner' });
+    banc.getState().ecrireLHistorique('a', { motivation: 'sigmar' });
     const h = banc.getState().party.find((x) => x.id === 'a')!;
-    expect(h.motivation).toBe('Foi');
-    expect(h.details?.ambitionShort).toBe('Survivre');
-    expect(h.details?.ambitionLong).toBe('Régner');
+    expect(h.motivation).toBe('sigmar');
   });
 });
 

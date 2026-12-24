@@ -18,28 +18,71 @@ import {
   COINS_DES_BORDS,
   type AppareilEnVue,
   type CaseEnVue,
+  type CombattantProjete,
   type CoteDuBord,
   type FaceDuMotif,
   type FaceEnVue,
   type PenteEnVue,
+  type SolDuTourEnVue,
   type TerrainEnVue,
+  type ViseeDuSol,
 } from '../../src/hote/projection';
 import type { Boite } from '../kit/effets';
 import { esc } from '../kit/kit';
 import { hasard, melange } from '../kit/peinture';
+import type { ImmersionMontee } from '../immersion/immersion';
 
-/** Un plateau dessiné : le terrain qu'il montre, son `<svg>` (posé dans le repère du plateau), la fenêtre à montrer (la
- *  zone jouable, et les décors dessinés debout sur elle et sur ses cases voisines) et le centre au sol d'un pion de `n`
- *  cases de côté posé en (x, y) à la couche `z`, à la hauteur de sa case (`TerrainEnVue.hauteursParCouche`). */
-export interface Plateau {
+/** Ce que l'écran de combat demande à ce qui porte ses pions : la carte à cases (`Plateau`), ou la ville 3D vue de haut
+ *  (`villeVueDeHaut`). Chacun répond dans son repère, en pixels à l'échelle 1. MyEdO/game#7456 */
+export interface SolDuCombat {
+  /** Le terrain qu'il montre. */
   terrain: TerrainEnVue;
-  svg: string;
+  /** La fenêtre à montrer. */
   cadrage: Boite;
+  /** Le centre au sol d'un pion de `n` cases de côté posé en (x, y) à la couche `z`, ou à l'étage `z`. */
+  centre(x: number, y: number, n: number, z: number): [number, number];
+  /** Ce centre au plan du sol, sans hauteur : son rang de profondeur. */
+  pied(x: number, y: number, n: number): [number, number];
+  /** Jusqu'où l'écran s'en éloigne, en parts de la taille dessinée des figurines : à l'ouverture, puis au plus loin. */
+  recul: { ouverture: number; auPlusLoin: number };
+  /** Se dresse derrière le champ `champ`, en disant à `avancer` la part faite ; absent d'un sol dessiné d'un coup. */
+  monter?(champ: HTMLElement, avancer: (part: number) => void): Promise<void>;
+  /** Regarde la `fenetre` de son repère que le champ montre. */
+  montrer?(fenetre: Boite): void;
+  /** Suit les pions posés en `places`, et l'étage de l'`actif` en vue. */
+  suivre?(places: readonly PlaceEnVue[], actif: PlaceEnVue | null): void;
+  /** Reprend `terrain` à la place du sien, sans se redresser ; `false` : c'est un autre sol. */
+  reprendre?(terrain: TerrainEnVue): boolean;
+  /** Son sol, s'il n'a pas de case. */
+  libre?: SolSansCase;
+  /** Un pion à l'étage `z` est-il dans le plan montré ? */
+  auPlan?(z: number): boolean;
+  demonter?(): void;
+}
+
+/** Le sol sans case de la ville vue de haut, dessiné dans ses calques (`CALQUES_DU_SOL`), à l'étage montré. */
+interface SolSansCase {
+  /** Le point au plan de la scène, sous un point de son repère. */
+  point(px: number, py: number): { x: number; y: number };
+  /** L'étage montré, où se tient l'actif. */
+  coupe(): { x: number; y: number; z: number };
+  /** Dessine ses nappes, puis par à-coups le voile de ce que le groupe ne voit pas, s'ils ont changé. */
+  peindre(calques: Element): Generator<void, void>;
+  /** Efface les portées du tour, puis dessine par à-coups celles de `tour`. */
+  porter(calques: Element, tour: SolDuTourEnVue | null): Generator<void, void>;
+  /** Montre la visée du curseur à la place de la précédente. */
+  viser(calques: Element, visee: ViseeDuSol | null): void;
+}
+
+type PlaceEnVue = NonNullable<CombattantProjete['pos']>;
+
+/** Un plateau dessiné : son `<svg>` (posé dans le repère du plateau) ; sa fenêtre est la zone jouable, et les décors
+ *  dessinés debout sur elle et sur ses cases voisines ; le centre d'un pion est à la hauteur de sa case
+ *  (`TerrainEnVue.hauteursParCouche`). */
+export interface Plateau extends SolDuCombat {
+  svg: string;
   /** Le point en cases continues, à la hauteur du plan en mètres. */
   projete(x: number, y: number, hM: number): [number, number];
-  centre(x: number, y: number, n: number, z: number): [number, number];
-  /** Le centre de la case (x, y) d'un pion de `n` cases de côté, au plan du sol, sans hauteur : son rang de profondeur. */
-  pied(x: number, y: number, n: number): [number, number];
 }
 
 /** L'échelle d'une figurine (dessinée pour une case de 92 px de large) sur la case isométrique. */
@@ -62,10 +105,11 @@ const VOILE_DE_L_EXPLORE = 0.45;
 export const PIED_DU_PION = [50, 130] as const;
 
 /** La position d'un pion de `n` cases de côté posé en (x, y) à la couche `z` sur `plateau` : son centre au sol de sa
- *  case, le coin de sa boîte, son rang de profondeur (celui de sa case au plan du sol, `Plateau.pied`) et son échelle. */
-export function placeDuPion(plateau: Plateau, x: number, y: number, n: number, z: number): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
+ *  case, le coin de sa boîte, son rang de profondeur (celui de sa case au plan du sol, `SolDuCombat.pied`) et son échelle, celle
+ *  où son socle a le rayon `rayonM` de son corps sur un plan sans cases. */
+export function placeDuPion(plateau: SolDuCombat, x: number, y: number, n: number, z: number, rayonM?: number): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
   const [px, py] = plateau.centre(x, y, n, z);
-  return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(plateau.pied(x, y, n)[1]), echelle: ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) };
+  return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(plateau.pied(x, y, n)[1]), echelle: rayonM === undefined ? ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) : (rayonM * PIXELS_D_UN_METRE) / RAYON_DU_SOCLE };
 }
 
 const pt = ([x, y]: readonly [number, number]) => `${x},${y}`;
@@ -1069,7 +1113,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     return ax >= x0 - 1 && ax <= x1 + 1 && ay >= y0 - 1 && ay <= y1 + 1 ? [point(ax, ay)[1] + cadreDuDessin(e.dessin.svg)[1] * echelleDuDecor(e.id)] : [];
   }));
   return {
-    terrain, projete,
+    terrain, projete, recul: RECUL_DU_PLATEAU,
     svg: `<svg class="plateau-sol" viewBox="${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}" width="${boite.largeur}" height="${boite.hauteur}" style="left:${boite.x}px;top:${boite.y}px" aria-hidden="true"><defs><filter id="${FLOU}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter><filter id="${OMBRE}"><feComponentTransfer><feFuncR type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncG type="linear" slope="${PENTE_DE_L_OMBRE}"/><feFuncB type="linear" slope="${PENTE_DE_L_OMBRE}"/></feComponentTransfer></filter>${motifs.defs()}${appareils.defs()}${voiles.defs()}${[...pans.values()].join('')}${[...dessins.values()].map(([, element]) => element).join('')}</defs>${s}</svg>`,
     cadrage: { x: cadre[3][0] - TW / 2, y: dessus, largeur: cadre[1][0] - cadre[3][0] + TW, hauteur: cadre[2][1] + TH - dessus },
     centre: (x, y, n, z) => {
@@ -1080,6 +1124,162 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   };
 }
 
+/** Le rayon du socle d'une figurine (`figurine`), à l'échelle 1. */
+const RAYON_DU_SOCLE = 24;
+/** Les pixels d'un mètre de la ville vue de haut : ce socle y a le rayon d'un corps de Taille Moyenne (`sizes.json::rayonM`). */
+const PIXELS_D_UN_METRE = (RAYON_DU_SOCLE * ECHELLE_DES_FIGURINES) / 0.36;
+/** Ce que la fenêtre de la ville déborde les pions qu'elle vient de cadrer, et l'écart au bord qu'elle leur garde ensuite. */
+const ABORDS = 12 * PIXELS_D_UN_METRE;
+const BORD_GARDE = 4 * PIXELS_D_UN_METRE;
+
+/** Les zones des portées du tour (`porteesDuTour`), de celle du dessous à celle du dessus. */
+const ORDRE_DES_ZONES = ['course', 'marche', 'intention'];
+/** L'épaisseur du trait (unités du plan) qui joint deux parts voisines d'une portée. */
+const JOINT_DES_PARTS = 0.04;
+/** Ce que le voile déborde le cadrage : plus que la fenêtre n'en montre au plus loin. */
+const DEBORD_DU_VOILE = 100 * PIXELS_D_UN_METRE;
+/** Les calques du sol d'un combat sans cases, sous les pions : le voile, les nappes et les portées, puis la visée du curseur ; ses mots au-dessus d'eux. */
+export const CALQUES_DU_SOL = '<svg class="sol-libre" aria-hidden="true"><defs><clipPath id="sol-eclaire"><path/></clipPath><mask id="sol-vu" maskUnits="userSpaceOnUse"><rect class="fenetre" fill="#fff"/><path class="vu"/><path class="vu-eclaire" clip-path="url(#sol-eclaire)"/></mask></defs><rect class="voile fenetre" mask="url(#sol-vu)" visibility="hidden"/><g class="nappes"/><g class="portees"/></svg><svg class="visee-au-sol" aria-hidden="true"/><div class="mots-de-la-visee" role="status"></div>';
+
+/** La ville 3D d'un terrain libre (`TerrainEnVue.libre`), vue à la verticale et coupée à l'étage de l'actif, à la rue avant
+ *  qu'aucun ne soit en vue. MyEdO/game#7456 */
+export function villeVueDeHaut(terrain: TerrainEnVue): SolDuCombat {
+  const k = terrain.metresParCase * PIXELS_D_UN_METRE;
+  let coupe: PlaceEnVue | null = null;
+  let vue: Boite | null = null;
+  let racine: HTMLElement | null = null;
+  let immersion: ImmersionMontee | null = null;
+  const regarder = () => {
+    if (!immersion || !vue) return;
+    const centre = { x: (vue.x + vue.largeur / 2) / k, y: (vue.y + vue.hauteur / 2) / k };
+    const [x, y, z] = coupe ?? [centre.x, centre.y, 0];
+    immersion.plonger(centre, vue.hauteur / PIXELS_D_UN_METRE, { x, y, z });
+  };
+  const auPlan = (z: number) => Math.abs(z - (coupe?.[2] ?? 0)) < 1;
+  const trace = (points: readonly { x: number; y: number }[], clos = false) => (points.length ? `M${points.map((p) => `${+(p.x * k).toFixed(1)} ${+(p.y * k).toFixed(1)}`).join('L')}${clos ? 'Z' : ''}` : '');
+  const surface = (contours: readonly (readonly { x: number; y: number }[])[]) => contours.map((c) => trace(c, true)).join('');
+  const fenetre = () => {
+    const { x, y, largeur, hauteur } = sol.cadrage;
+    return { x: x - DEBORD_DU_VOILE, y: y - DEBORD_DU_VOILE, width: largeur + 2 * DEBORD_DU_VOILE, height: hauteur + 2 * DEBORD_DU_VOILE };
+  };
+  /** Le voile dessiné : ce que le groupe voit, et à quel étage. */
+  let voile: { sol: TerrainEnVue['sol']; z: number } | null = null;
+  const libre: SolSansCase = {
+    point: (px, py) => ({ x: px / k, y: py / k }),
+    coupe: () => ({ x: coupe?.[0] ?? 0, y: coupe?.[1] ?? 0, z: Math.round(coupe?.[2] ?? 0) }),
+    * peindre(calques) {
+      const dessin = calques.querySelector('.sol-libre')!, vu = sol.terrain.sol!, { z } = libre.coupe();
+      dessin.querySelector('.nappes')!.innerHTML = vu.nappes.filter((n) => auPlan(n.z)).map((n) => `<path class="${n.couleur ? 'nappe' : 'nappe menace'}" d="${trace(n.contour, true)}"${n.couleur ? ` style="color:${n.couleur}"` : ''}/>`).join('');
+      for (const rect of dessin.querySelectorAll('.fenetre')) for (const [nom, valeur] of Object.entries(fenetre())) rect.setAttribute(nom, String(valeur));
+      if (voile?.sol === vu && voile.z === z) return;
+      let [plein, eclaire, lumieres] = ['', '', ''];
+      for (const part of vu.vu(z)) {
+        if (!part.eclaire) plein += trace(part.contour, true);
+        else {
+          eclaire += trace(part.contour, true);
+          lumieres = surface(part.eclaire);
+        }
+        yield;
+      }
+      dessin.querySelector('.vu')!.setAttribute('d', plein);
+      dessin.querySelector('.vu-eclaire')!.setAttribute('d', eclaire);
+      dessin.querySelector('#sol-eclaire > path')!.setAttribute('d', lumieres);
+      const ombre = dessin.querySelector('.voile')!;
+      ombre.setAttribute('fill', sol.terrain.horsCarte.penombre);
+      ombre.setAttribute('fill-opacity', String(1 - VOILE_DE_L_EXPLORE));
+      ombre.removeAttribute('visibility');
+      voile = { sol: vu, z };
+    },
+    * porter(calques, tour) {
+      const portees = calques.querySelector('.portees')!;
+      portees.innerHTML = '';
+      if (!tour) return;
+      const zones = new Map<string, string>(), joint = JOINT_DES_PARTS * k;
+      const boite = Object.entries(fenetre()).map(([nom, valeur]) => `${nom}="${valeur}"`).join(' ');
+      const poser = () => {
+        portees.innerHTML = `<defs>${[...zones].map(([zone, d]) => `<mask id="hors-de-${zone}" maskUnits="userSpaceOnUse" ${boite}><rect ${boite} fill="#fff"/><path d="${d}" stroke="#000" stroke-width="${joint}"/></mask>`).join('')}</defs>`
+          + `<g class="aires">${ORDRE_DES_ZONES.flatMap((zone) => (zones.has(zone) ? [`<path class="zone-${zone}" d="${zones.get(zone)}" stroke-width="${joint}"/>`] : [])).join('')}</g>`
+          + [...zones].map(([zone, d]) => `<path class="bord zone-${zone}" d="${d}" style="--joint:${joint}px" mask="url(#hors-de-${zone})"/>`).join('');
+      };
+      let [enTrain, d] = ['', ''];
+      const clore = () => {
+        if (!d) return;
+        zones.set(enTrain, d);
+        poser();
+      };
+      for (const { zone, contour } of tour.portees(libre.coupe())) {
+        if (enTrain !== zone) {
+          clore();
+          [enTrain, d] = [zone, ''];
+        }
+        d += trace(contour, true);
+        yield;
+      }
+      clore();
+    },
+    viser(calques, visee) {
+      const dessin = calques.querySelector('.visee-au-sol')!, texte = calques.querySelector<HTMLElement>('.mots-de-la-visee')!;
+      texte.textContent = visee?.genre === 'chemin' ? visee.mots : '';
+      if (!visee) return void dessin.replaceChildren();
+      if (visee.genre === 'zone') return void (dessin.innerHTML = `<path class="zone-visee${visee.valide ? '' : ' invalide'}" d="${surface(visee.contours)}"/>`);
+      const { couru, reste, allure, arret } = visee, chemin = [...couru, ...reste], bout = chemin[chemin.length - 1];
+      const ligne = (points: typeof couru, classe: string) => points.slice(1).map((p, i) => `<path class="${classe}${auPlan(((p.z ?? 0) + (points[i].z ?? 0)) / 2) ? '' : ' hors-plan'}" d="${trace([points[i], p])}"/>`).join('');
+      dessin.innerHTML = `<g class="chemin ${allure ?? 'hors-de-portee'}">${ligne(couru, 'lisere')}${ligne(couru, 'couru')}${ligne(reste, 'reste')}`
+        + (arret ? `<circle class="arret" cx="${arret.x * k}" cy="${arret.y * k}" r="${RAYON_DU_SOCLE * ECHELLE_DES_FIGURINES}"/>` : '')
+        + '</g>';
+      Object.assign(texte.style, { left: `${bout.x * k}px`, top: `${bout.y * k}px` });
+    },
+  };
+  const sol: SolDuCombat = {
+    terrain, recul: RECUL_DE_LA_VILLE, libre, auPlan,
+    cadrage: { x: 0, y: 0, largeur: 0, hauteur: 0 },
+    centre: (x, y) => [x * k, y * k],
+    pied: (x, y) => [x * k, y * k],
+    async monter(champ, avancer) {
+      racine = document.createElement('div');
+      racine.className = 'ville-du-combat';
+      champ.before(racine);
+      const { ouvrirLaVilleDuCombat } = await import('./immersion');
+      const montee = await ouvrirLaVilleDuCombat(racine, terrain.libre!, avancer);
+      if (!racine) return montee.demonter();
+      immersion = montee;
+      montee.accorderLesPortes({ flags: sol.terrain.drapeaux! });
+      regarder();
+      montee.dessiner();
+    },
+    montrer(fenetre) {
+      vue = fenetre;
+      regarder();
+    },
+    suivre(places, actif) {
+      if (actif) coupe = actif;
+      regarder();
+      const { x, y, largeur, hauteur } = sol.cadrage;
+      if (places.every(([px, py]) => Math.min(px * k - x, x + largeur - px * k, py * k - y, y + hauteur - py * k) >= BORD_GARDE)) return;
+      const bords = largeur ? [[x, y], [x + largeur, y + hauteur]] : [];
+      const xs = [...places.flatMap((p) => [p[0] * k - ABORDS, p[0] * k + ABORDS]), ...bords.map((b) => b[0])];
+      const ys = [...places.flatMap((p) => [p[1] * k - ABORDS, p[1] * k + ABORDS]), ...bords.map((b) => b[1])];
+      const [gauche, haut] = [Math.min(...xs), Math.min(...ys)];
+      sol.cadrage = { x: gauche, y: haut, largeur: Math.max(...xs) - gauche, hauteur: Math.max(...ys) - haut };
+    },
+    reprendre(suivant) {
+      if (suivant.libre !== terrain.libre) return false;
+      sol.terrain = suivant;
+      immersion?.accorderLesPortes({ flags: suivant.drapeaux! });
+      return true;
+    },
+    demonter() {
+      immersion?.demonter();
+      racine?.remove();
+      immersion = racine = null;
+    },
+  };
+  return sol;
+}
+
+/** Le recul d'un plateau dessiné et celui de la ville : 720 pixels de haut y montrent 20 m à l'ouverture, 36 au plus loin. */
+const RECUL_DU_PLATEAU = { ouverture: 1, auPlusLoin: 0.62 };
+const RECUL_DE_LA_VILLE = { ouverture: 0.55, auPlusLoin: 0.3 };
 /** Le dessin `svg` d'un plateau (`Plateau.svg`), ses ids propres à `cle` : parmi plusieurs plateaux d'une page qui en cache,
  *  un id partagé se résout dans le premier venu, dont les motifs ne se peignent plus s'il est caché. */
 export const auxIdsPropres = (svg: string, cle: string): string => svg.replace(/(id="|#)plateau-/g, `$1plateau-${cle}-`);

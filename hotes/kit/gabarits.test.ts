@@ -23,123 +23,9 @@ const bouton = (id: string, libelle: string, jeu: Jeu, refus: string | null = nu
 const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, ton: 'neutre', nom, elements });
 const ligne = (id: string, texte: string): Ligne => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
 
-/** Les zones de la compagnie à composer, à la forme que `zonesDeLaPartie` leur donne (`src/hote/groupe.ts`). */
-const ZONES = {
-  'groupe.titre': [entite('compagnie', 'La Compagnie', [
-    { type: 'ligne', id: 'sous', ton: 'neutre', texte: 'Composer le groupe', detail: null, touche: null },
-    { type: 'jauge', id: 'places', ton: 'neutre', libelle: 'Places', courant: 3, max: 4, texte: '3 sur 4' },
-    { type: 'puce', id: 'bourse', ton: 'neutre', libelle: 'Bourse', valeur: '7 CO', detail: null, jeu: null },
-  ])],
-  'groupe.candidats': [entite('candidat/kurt', 'Kurt', [
-    { type: 'ligne', id: 'fiche', ton: 'neutre', texte: 'Humain · Mercenaire', detail: null, touche: null },
-    { type: 'puce', id: 'gages', ton: 'neutre', libelle: 'Gages', valeur: '1 CO', detail: null, jeu: null },
-    bouton('engager/kurt', 'Engager · 1 CO', { type: 'changerDeCompagnie', args: ['kurt', 'bande', { aGages: true }] }, 'Pas assez d’argent : il faut 1 CO.'),
-  ])],
-  'groupe.pretires': [entite('pretire/wanda', 'Wanda', [
-    { type: 'ligne', id: 'fiche', ton: 'neutre', texte: 'Humaine · Sorcière', detail: null, touche: null },
-    bouton('recruter/wanda', 'Recruter', { type: 'recruter', args: ['wanda'] }, 'Le groupe est plein.'),
-  ])],
-  'groupe.roster': [entite('roster/astrid', 'Astrid', [
-    bouton('recruter/astrid', 'Recruter', { roster: { recruter: 'astrid' } }),
-    bouton('retirer/astrid', 'Supprimer', { roster: { retirer: 'astrid' } }),
-    bouton('exporter/astrid', 'Exporter', { roster: { exporter: 'astrid' } }),
-  ])],
-  'groupe.import': [bouton('importer', 'Importer un personnage…', { roster: { importer: true } })],
-  'groupe.gestes': [bouton('creation', 'Nouveau héros', { creation: { geste: 'ouvrir', args: [] } })],
-  'groupe.campagnes': [entite('campagne/ennemi', 'L’Ennemi Intérieur', [bouton('lancer/ennemi', 'Lancer', { lancer: 'ennemi' })])],
-  'groupe.heros': [
-    entite('heros/bjorn', 'Bjorn', [{ type: 'portrait', id: 'portrait', combattant: 'bjorn' }, bouton('fiche/bjorn', 'Fiche', { fiche: { porteur: 'bjorn' } })]),
-    entite('heros/mira', 'Mira', [bouton('fiche/mira', 'Fiche', { fiche: { porteur: 'mira' } }), bouton('renvoyer/mira', 'Renvoyer', { type: 'renvoyer', args: ['mira'] })]),
-  ],
-  'salon.sieges': [],
-  'groupe.coeur': [],
-  'groupe.avis': [],
-} satisfies Parameters<typeof monterLeGabarit<'gestion'>>[1];
-
-/** Ce que la page dit d'une compagnie qu'elle fonde, et le geste qui la fonde. */
-const FONDER = { compagnie: { titre: 'Votre bande', aide: 'Engagez un chef.' }, geste: { id: 'fonder', libelle: 'Fonder la bande', refus: null } };
-const poser = (zones: Parameters<typeof monterLeGabarit<'gestion'>>[1], o: Parameters<typeof monterLeGabarit<'gestion'>>[3] = {}) => {
-  document.body.innerHTML = monterLeGabarit('gestion', zones, DESSINS, { ...FONDER, ...o });
-  return document.body;
-};
 /** Le cadre posé au rôle `role`, `null` s'il n'est pas posé. */
 const cadreAuRole = (page: HTMLElement, role: keyof typeof CADRES) => page.querySelector(`.place-cadre[data-rect="${CADRES[role].join(' ')}"]`);
 afterEach(() => { document.body.innerHTML = ''; });
-
-describe('la fondation d’une compagnie locale', () => {
-  it('sans personne à recruter, la composition d’une compagnie ne pose que le groupe (#7525)', () => {
-    const rubans = (zones: typeof ZONES) => [...poser(zones, { compagnie: { titre: 'Votre groupe', aide: '' }, geste: bouton('partir', 'Partir', { type: 'x', args: [] }) }).querySelectorAll('.fondation > .cadre > .ruban')].map((r) => r.textContent);
-    expect(rubans(ZONES)).toEqual(['Recruter', 'Votre groupe']);
-    expect(rubans({ ...ZONES, 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.heros': [] } as never)).toEqual(['Votre groupe']);
-  });
-
-  it('une liste toute fermée de la même raison la dit une fois au-dessus d’elle ; une entité offerte, ou deux raisons, ne disent rien (MyEdO/game#7400)', () => {
-    const pretire = (id: string, refus: string | null) => entite(`pretire/${id}`, id, [bouton(`recruter/${id}`, 'Recruter', { type: 'recruter', args: [id] }, refus), bouton(`voir/${id}`, 'Voir', { type: 'voir', args: [id] })]);
-    const dites = (...refus: (string | null)[]) => {
-      const candidats = poser({ ...ZONES, 'groupe.candidats': [], 'groupe.roster': [], 'groupe.pretires': refus.map((r, i) => pretire(`h${i}`, r)) }).querySelector('.recrutement')!;
-      return [...candidats.querySelectorAll('.avertissement')].map((g) => [g.textContent, g.nextElementSibling?.getAttribute('data-id')]);
-    };
-    expect(dites('Héros de la 4e.', 'Héros de la 4e.')).toEqual([['Héros de la 4e.', 'pretire/h0']]);
-    expect(dites('Héros de la 4e.', null)).toEqual([]);
-    expect(dites('Héros de la 4e.', 'Le groupe est plein.')).toEqual([]);
-  });
-
-  it('les candidats sous leur ruban, puis le groupe sous le sien', () => {
-    const page = poser(ZONES), recrutement = page.querySelector('.recrutement')!;
-    expect(recrutement.querySelector('.ruban')!.textContent).toBe('Recruter');
-    expect([...recrutement.querySelectorAll('[data-element="entite"]')].map((e) => e.getAttribute('data-id'))).toEqual(['candidat/kurt', 'pretire/wanda', 'roster/astrid']);
-    expect(page.querySelector('.effectif .ruban')!.textContent).toBe('Votre bande');
-    expect([...page.querySelectorAll('.effectif [data-entite] > .carte .n')].map((n) => n.textContent)).toEqual(['Bjorn', 'Mira']);
-    expect(page.querySelector('.effectif [data-id="heros/mira"] > .plaque.petite[data-id="renvoyer/mira"]')).not.toBeNull();
-    expect(jeuDuClic(page.querySelector('[data-id="heros/bjorn"] > .carte .n'))).toEqual({ fiche: { porteur: 'bjorn' } });
-  });
-
-  it('un candidat se pose au rang du kit, tous ses boutons au bout, aucun dans un autre', () => {
-    const page = poser(ZONES);
-    for (const [id, boutons] of [['pretire/wanda', ['recruter/wanda']], ['roster/astrid', ['recruter/astrid', 'retirer/astrid', 'exporter/astrid']]] as const) {
-      const rang = page.querySelector(`[data-entite][data-id="${id}"] > .rang`)!;
-      expect(rang.querySelector('.carte')).toBeNull();
-      expect([...rang.querySelectorAll(':scope > .plaque.petite[data-element="bouton"]')].map((b) => b.getAttribute('data-id'))).toEqual(boutons);
-    }
-    expect(page.querySelector('[data-entite][data-id="pretire/wanda"] .sous-titre')!.textContent).toBe('Humaine · Sorcière');
-    expect(page.querySelectorAll('button button')).toHaveLength(0);
-    expect(jeuDuClic(page.querySelector('[data-id="retirer/astrid"] span'))).toEqual({ roster: { retirer: 'astrid' } });
-  });
-
-  it('le cartouche porte le nom de la compagnie, puis deux lignes : l’aide, puis les comptes', () => {
-    const titre = poser(ZONES).querySelector('.cartouche')!;
-    expect(titre.querySelector('.n')!.textContent).toBe('La Compagnie');
-    expect([...titre.querySelectorAll('.sous-titre')].map((s) => s.textContent)).toEqual(['Composer le groupe', 'Places 3 sur 4 · Bourse 7 CO']);
-    expect(titre.querySelector('[data-element="jauge"]')).toBeNull();
-  });
-
-  it('un candidat à gages : ses gages en puce, « Engager » à son coût, refusé en bulle ; rebranché, son clic joue l’intention', () => {
-    const page = poser(ZONES);
-    const rang = page.querySelector('[data-entite][data-id="candidat/kurt"] > .rang')!;
-    expect(rang.querySelector('[data-element="puce"][data-id="gages"]')!.textContent).toContain('1 CO');
-    const engager = rang.querySelector<HTMLButtonElement>(':scope > .plaque.petite[data-element="bouton"][data-id="engager/kurt"]')!;
-    expect(engager.textContent).toContain('Engager · 1 CO');
-    expect([engager.disabled, engager.dataset.bulle, jeuDuClic(engager.querySelector('span'))]).toEqual([true, 'Pas assez d’argent : il faut 1 CO.', null]);
-    const [kurt] = ZONES['groupe.candidats'];
-    const ouvert = poser({ ...ZONES, 'groupe.candidats': [{ ...kurt, elements: kurt.elements.map((x) => (x.type === 'bouton' ? { ...x, refus: null } : x)) }] });
-    expect(jeuDuClic(ouvert.querySelector('[data-id="engager/kurt"] span'))).toEqual({ type: 'changerDeCompagnie', args: ['kurt', 'bande', { aGages: true }] });
-  });
-
-  it('le geste qui fonde se pose en action de coin, armé ; refusé, il se ferme et dit sa raison en bulle', () => {
-    const fonder = (page: HTMLElement) => page.querySelector<HTMLButtonElement>('[data-primitive="actionDeCoin"] [data-geste="fonder"]')!;
-    const offert = fonder(poser(ZONES));
-    expect([offert.textContent, offert.disabled, offert.classList.contains('armee')]).toEqual(['Fonder la bande', false, true]);
-    const refuse = fonder(poser(ZONES, { geste: { ...FONDER.geste, refus: 'Le chef manque.' } }));
-    expect([refuse.disabled, refuse.dataset.bulle]).toEqual([true, 'Le chef manque.']);
-  });
-
-  it('un geste local reste du texte, sans commande du noyau même si son id contient des guillemets', () => {
-    const geste = { id: 'a" data-jeu="b', libelle: '<b>Avancer</b>', refus: null };
-    const action = poser(ZONES, { geste }).querySelector<HTMLButtonElement>('[data-geste]')!;
-    expect([action.dataset.geste, action.dataset.jeu, action.textContent]).toEqual([geste.id, undefined, geste.libelle]);
-    expect(action.querySelector('b')).toBeNull();
-  });
-});
 
 it('la table des gabarits est sérialisable', () => {
   expect(JSON.parse(JSON.stringify(GABARITS))).toEqual(GABARITS);
@@ -518,55 +404,6 @@ describe('le gabarit des sauvegardes (#4411, #7160)', () => {
   });
 });
 
-/** Les zones de la fin de séance, à la forme que `zonesDeLaSeance` (`src/hote/seance.ts`) leur donne. */
-const caseDe = (id: string, detail: string, presse = false, refus: string | null = null): Bouton => ({ ...bouton(id, `Case ${id}`, { type: 'fenetreChoisir', args: ['finDeSeance', id as never, !presse] }, refus), detail, presse });
-const herosDeSeance = (n: number): Entite => entite(`heros/h${n}`, `Héros ${n}`, [
-  { type: 'portrait', id: 'portrait', combattant: `h${n}` }, ligne('carriere', 'Tueur'), ligne('gain/px', '+50 PX'), ligne('gain/determination', '+1 Dét.'),
-  entite('motivation', 'Motivation', [{ type: 'puce', id: 'determination', ton: 'neutre', libelle: 'Détermination', valeur: '1 / 2', detail: null, jeu: null }, ligne('ecrit', 'La <gloire>'), caseDe('motivation', '+1 Dét.', true)]),
-  entite('ambitionShort', 'Ambition à court terme', [ligne('absent', 'Aucune'), caseDe('ambitionPersonnelleCourte', '+50 PX', false, 'Le scénario décide.')]),
-]);
-const SEANCE_OUVERTE = {
-  'seance.heros': [herosDeSeance(1), herosDeSeance(2)],
-  'seance.groupe': [caseDe('ambitionCourte', '+50 PX à chaque héros')],
-};
-const GESTES_DE_SEANCE = [
-  bouton('fenetreFermer/finDeSeance', 'Continuer', { type: 'fenetreFermer', args: ['finDeSeance'] }),
-  bouton('fenetreValider/finDeSeance', 'Terminer la séance', { type: 'fenetreValider', args: ['finDeSeance'] }),
-];
-
-describe('le gabarit de la fin de séance (#5295, #7160)', () => {
-  const monter = (zones: Parameters<typeof monterLeGabarit<'seance'>>[1], avis = ''): HTMLElement => {
-    document.body.innerHTML = monterLeGabarit('seance', zones, DESSINS, { avis });
-    return document.body;
-  };
-  const ZONES_DE_SEANCE = { ...SEANCE_OUVERTE, 'fenetre.titre': [ligne('titre', 'Fin de séance')], 'fenetre.gestes': GESTES_DE_SEANCE, 'partie.menu': [] };
-
-  it('un feuillet par héros : ses gains, ce qu’il a écrit, ses cases à leur gain, la cochée cochée, la refusée fermée et sa raison en bulle', () => {
-    const page = monter(ZONES_DE_SEANCE);
-    const feuillets = page.querySelectorAll('.seance-heros');
-    expect(feuillets).toHaveLength(2);
-    expect(feuillets[0].querySelector('.gain')!.textContent).toBe('+50 PX+1 Dét.');
-    expect([...feuillets[0].querySelectorAll('.ecrit')].map((p) => p.textContent)).toEqual(['La <gloire>', 'Aucune']);
-    const [cochee, refusee] = feuillets[0].querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
-    expect([cochee.checked, cochee.disabled, refusee.checked, refusee.disabled]).toEqual([true, false, false, true]);
-    expect(refusee.closest<HTMLElement>('label')!.dataset.bulle).toBe('Le scénario décide.');
-    expect(jeuDuClic(cochee)).toEqual({ type: 'fenetreChoisir', args: ['finDeSeance', 'motivation', false] });
-  });
-
-  it('la croix referme, l’action de coin termine, une seule fois chacune ; au-dessus, l’avis de l’hôte', () => {
-    const page = monter(ZONES_DE_SEANCE, '<span role="status">Choix enregistré.</span>');
-    expect(jeuDuClic(page.querySelector('[data-piece="fermer"]')!)).toEqual({ type: 'fenetreFermer', args: ['finDeSeance'] });
-    expect([...page.querySelectorAll('[data-piece="action-de-coin"] button')].map((b) => [b.textContent, b.classList.contains('armee')])).toEqual([['Terminer la séance', true]]);
-    expect(page.querySelector('[role="status"]')!.textContent).toBe('Choix enregistré.');
-  });
-
-  it('au-delà de quatre héros, les feuillets se serrent ; sans héros, rien ne se pose', () => {
-    expect(monter(ZONES_DE_SEANCE).querySelector('#feuillets')!.className).toBe('');
-    expect(monter({ ...ZONES_DE_SEANCE, 'seance.heros': [1, 2, 3, 4, 5].map(herosDeSeance) }).querySelector('#feuillets')!.className).toBe('nombreux');
-    expect(monter({ ...ZONES_DE_SEANCE, 'seance.heros': [] }).innerHTML).toBe('');
-  });
-});
-
 describe('le gabarit du chapitre (#717, #7160)', () => {
   const SANS_FENETRE = { 'fenetre.titre': [], 'fenetre.corps': [], 'fenetre.gestes': [], 'groupe.heros': [] };
   const monter = (zones: Parameters<typeof monterLeGabarit<'chapitre'>>[1]): HTMLElement => {
@@ -582,23 +419,20 @@ describe('le gabarit du chapitre (#717, #7160)', () => {
     });
     expect(page.querySelector('.toile')!.textContent).toBe('III');
     expect([...page.querySelectorAll('#carton p')].map((p) => p.textContent)).toEqual(['Une barque.', 'Une rive.']);
-    expect(page.querySelector('#seance')).toBeNull();
   });
 
-  it('celui qui se clôt : ses PX signés, chaque liste ou son vide, la fin de séance qu’il ouvre en colonnes', () => {
+  it('celui qui se clôt : ses PX signés, chaque liste ou son vide, la compagnie au bandeau', () => {
     const page = monter({
-      ...SANS_FENETRE, 'fenetre.titre': [ligne('titre', 'Fin de chapitre')],
+      ...SANS_FENETRE, 'groupe.heros': [entite('h1', 'Björn', [])], 'fenetre.titre': [ligne('titre', 'Fin de chapitre')],
       'fenetre.corps': [
         ligne('chapitre/titre', 'À quai'), { ...ligne('chapitre/px', '12 PX'), gain: '+12' }, ligne('chapitre/chronique', 'Chronique'), ligne('chapitre/objectif/0', 'Passe franchie'),
         ligne('chapitre/tombes', 'Tombés'), ligne('chapitre/sansPerte', 'Aucune perte'), ligne('chapitre/lieux', 'Lieux'), ligne('chapitre/lieu/0', 'Altdorf'),
       ],
-      ...SEANCE_OUVERTE,
     });
     expect(page.querySelector('.px b')!.textContent).toBe('+12');
     expect(page.querySelector('.solde')!.textContent).toContain('Passe franchie');
     expect([...page.querySelectorAll('.deux p')].map((p) => p.textContent)).toEqual(['Altdorf', 'Aucune perte']);
-    expect(page.querySelectorAll('#seance .col')).toHaveLength(3);
-    expect(page.querySelector('#seance.nombreux')).toBeNull();
+    expect([...page.querySelectorAll<HTMLElement>('.case-du-heros .qui')].map((c) => c.dataset.bulle)).toEqual(['Björn']);
   });
 
   it('une autre fenêtre ne pose rien', () => {

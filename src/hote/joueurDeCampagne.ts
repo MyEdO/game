@@ -38,18 +38,17 @@ import {
   employeurDuGroupe,
   humanizeRefus,
 } from '../noyau/index';
-import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { bouton, type Entite, type Jeu, type PanneauDeLHote } from './elements';
-import { carte } from './groupe';
+import { bouton, type Jeu, type PanneauDeLHote } from './elements';
+import { chefPretALaTete, zonesDeLaFondation, type ZonesDeLaFondation } from './fondation';
 import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
-import { choisirSansJoueur, jouerLesGestesAttendus, type RencontreClose } from './rencontre';
+import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type RencontreClose } from './rencontre';
 import { sauvegardable } from './sauvegardes';
 import { NOM_DE_VERBE } from './verbes.generated';
-import { affaireEnAttente, jouerLaRencontreDuMonde, ouvrirLaRencontre, rendreLeRapport } from './tour';
+import { affaireEnAttente, ouvrirLaRencontre, rencontreDuMonde, rendreLeRapport } from './tour';
 
 /** Une affaire du tour ouverte dans sa partie dérivée, et les résultats de son ouverture : une rencontre, ou la visite du
  *  site `visite`. MyEdO/game#7024 */
@@ -93,7 +92,7 @@ function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
   const premier = (r: (typeof liste)[number], i: number) => liste.findIndex((x) => metier(x) === metier(r)) === i;
   return [...liste.filter(premier), ...liste.filter((r, i) => !premier(r, i))].slice(0, CHEFS_PRETS).flatMap((r) => {
     const graine = hashSeed(`chef/${s.suiteDesBrouillons.graine}/${liste.indexOf(r)}`);
-    const engagement = engagementDeLaRecrue(o.partie.leverLeBrouillon, s.catalogue, r, graine, compagnieParId(s, s.compagnieDuGroupe)?.faction);
+    const engagement = engagementDeLaRecrue(o.partie, s.catalogue, r, graine, compagnieParId(s, s.compagnieDuGroupe)?.faction);
     return engagement ? [{ engagement, heros: { ...herosDeLEngagement(engagement, fabriqueLocale(`chef-${liste.indexOf(r)}`), makeRNG(graine), s.catalogue), id: `chef-pret/${liste.indexOf(r)}` } }] : [];
   });
 }
@@ -121,6 +120,12 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
   let ciel: { catalogue: Catalogue; meteo: MeteoDuLieu; instant: { minute: number; fx: FxDuLieu; libelle?: string } } | undefined;
   const jouer = (effets: Parameters<typeof flowFromEffects>[0], panneau: PanneauDeLHote) =>
     jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow: flowFromEffects(effets) }), panneau);
+  /** La rencontre en attente, aux dés du monde, que personne ne voit : ses pas non relevés, elle cède à chaque reprise
+   *  (`rencontreParReprise`), puis rend le coup du monde. MyEdO/game#7689 */
+  function* rencontreSansJoueur(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
+    const { resultat } = yield* rencontreDuMonde(o, campagne.contenu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }));
+    return jouerLeResultat(o, resultat, panneau);
+  }
   return {
     o,
     depart: () => origine().label,
@@ -153,17 +158,16 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
     },
     /** Le chef prêt que l'écran désigne par `id` (`chefs`). */
     chef: (id: string): Combatant | undefined => prets?.find((c) => c.heros.id === id)?.heros,
-    /** Les chefs prêts de la compagnie sans membre (`chefsPrets`), en cartes à recruter (`groupe.pretires`). */
-    chefs(): Entite[] {
-      const s = etat(), { recrues } = campagne;
-      if (!recrues || partieEnCours(s) || effectifDeLaCompagnie(s, s.compagnieDuGroupe).length) return [];
+    /** Les zones de la compagnie qui se fonde (`zonesDeLaFondation`), ses chefs prêts (`chefsPrets`) devant celui que le
+     *  joueur crée. */
+    fondation(): ZonesDeLaFondation {
+      const s = etat(), { recrues } = campagne, zones = zonesDeLaFondation(s);
+      if (!recrues || !zones['fondation.chefs'].length) return zones;
       prets ??= chefsPrets(o, recrues);
-      return prets.map(({ engagement, heros }) => carte(heros.id, {
-        nom: heros.label, espece: entreeDe('species', heros.species, s.catalogue)?.label ?? null, carriere: heros.career ? careerLabelFor(heros, s.catalogue) : null,
-      }, [
-        { type: 'portrait', id: 'portrait', combattant: heros.id },
-        bouton(`recruter/${heros.id}`, t('ecran.groupe.recruter'), { type: NOM_DE_VERBE.recruterLeHeros, args: [engagement] }, false, humanizeRefus(refusDeRecruter(s, engagement), s.catalogue)),
-      ]));
+      const chefs = prets.map(({ engagement, heros }) => chefPretALaTete(heros, bouton(
+        `recruter/${heros.id}`, t('ecran.fondation.prendreLaTete'), { type: NOM_DE_VERBE.recruterLeHeros, args: [engagement] }, false, humanizeRefus(refusDeRecruter(s, engagement), s.catalogue),
+      ), s.catalogue));
+      return { ...zones, 'fondation.chefs': [...chefs, ...zones['fondation.chefs']] };
     },
     /** Le refus d'un geste qui changerait l'effectif d'une compagnie à chef pendant la création d'un membre, dont l'entrée,
      *  en chef ou à gages, se fixe à l'ouverture (`ouvrirLaCreation`) ; `null` sinon. #6048 */
@@ -215,17 +219,17 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
       return { panneau, journal: lignesSuivantes(t, resultats.flatMap((r) => r.journal)), resultats };
     },
     /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde
-     *  (`rencontreAuxDesDuMonde`), jouée sans joueur, le coup que rend le monde ; sinon ouverte dans sa partie dérivée, que
+     *  (`rencontreAuxDesDuMonde`), le travail qui la joue sans joueur et rend le coup du monde ; sinon ouverte dans sa partie dérivée, que
      *  `rendre` clôt : une rencontre, sur l'issue de son combat, la visite d'un site, sans issue. `null` : aucune n'attend.
      *  MyEdO/game#7024 */
-    affaire(panneau: PanneauDeLHote): { coup: CoupJoue } | AffaireOuverte | null {
+    affaire(panneau: PanneauDeLHote): { sansJoueur: Generator<void, CoupJoue> } | AffaireOuverte | null {
       const affaire = affaireEnAttente(etat());
       if (!affaire) return null;
       if ('visite' in affaire) {
         const { lancement, ...derivee } = ouvrirLaRencontre(o, campagne.contenu);
         return { visite: affaire.lieu.lieu, derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement], rendre: (alors) => jouerLeResultat(o, rendreLeRapport(o, derivee).resultat, alors) };
       }
-      if (rencontreAuxDesDuMonde(etat())) return { coup: jouerLeResultat(o, jouerLaRencontreDuMonde(o, campagne.contenu, affaire.camps, { choisir: choisirSansJoueur }).resultat, panneau) };
+      if (rencontreAuxDesDuMonde(etat())) return { sansJoueur: rencontreSansJoueur(panneau) };
       const { lancement, ...derivee } = ouvrirLaRencontre(o, campagne.contenu);
       return {
         visite: null, derivee: { ...derivee, lignes: 0, jour: null }, recus: [lancement],

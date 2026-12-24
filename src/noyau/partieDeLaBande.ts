@@ -208,7 +208,7 @@ function compagniesAuRetour(s: Jeu, chez: EtatDeJeu, { participant, siennes, ren
   });
 }
 
-/** Ce que la partie `chez` rend du lieu `lieu` du monde `s` : ses établissements, leurs stocks, son site connu, et ce qui a
+/** Ce que la partie `chez` rend du lieu `lieu` du monde `s` : ses établissements, leurs stocks, ses étals et sa contrebande du jour, son site connu, et ce qui a
  *  changé dans ses scènes, celle où la bande se tient comprise. PUR. */
 function lieuRendu(s: Monde, chez: EtatDeJeu, lieu: IdDeLieu): PatchDeFlux {
   const carte = garanti(s.worldMap, 'worldMap', 'carte du tour');
@@ -224,6 +224,8 @@ function lieuRendu(s: Monde, chez: EtatDeJeu, lieu: IdDeLieu): PatchDeFlux {
   return {
     worldMap: { ...carte, places: carte.places.map((p) => (p.id === lieu ? { ...p, services: place.services } : p)) },
     merchantStocks: rendre(s.merchantStocks, chez.merchantStocks, (id) => echoppes.has(id) || entites.has(id)),
+    etalsDuJour: [...s.etalsDuJour.filter((e) => e.etal.placeId !== lieu), ...chez.etalsDuJour.filter((e) => e.etal.placeId === lieu)],
+    recherchesDuMilieu: rendre(s.recherchesDuMilieu, chez.recherchesDuMilieu, (id) => id === lieu),
     sitesVisites: rendre(s.sitesVisites, chez.sitesVisites, (id) => id === lieu),
     sceneInstances: rendre(s.sceneInstances, instances, (id) => scenes.has(id)),
     objetsAuSol: rendre(s.objetsAuSol, chez.objetsAuSol, (id) => entites.has(id)),

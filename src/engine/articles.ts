@@ -59,6 +59,8 @@ export function catalogEntryOf(cle: string, cat: Catalogue = catalogueDuProcessu
   const achat = cre?.purchase;
   if (cre && achat?.jeune && spec === JEUNE) return { label: t('article.jeune', { nom: cre.label }), price: achat.jeune.price, availability: classOf(achat.availability), unit: { kind: 'bete', id, jeune: true } };
   if (cre && achat && !spec) return { label: cre.label, price: achat.price, availability: classOf(achat.availability), unit: { kind: 'bete', id } };
+  const engin = entreeDe('siegeEngines', id, cat);
+  if (engin) return { label: engin.label, price: moneyOf(engin.price), availability: classOf(engin.availability), qualities: engin.qualities, unit: { kind: 'engin', id } };
   return undefined;
 }
 
@@ -67,6 +69,7 @@ export function catalogEntryOf(cle: string, cat: Catalogue = catalogueDuProcessu
  *  AUTOMATIQUEMENT chez tout archétype portant sa catégorie. SOURCE UNIQUE de cette dérivation. */
 export function unitIdsOfKind(kind: UniteAchetable, cat: Catalogue): string[] {
   if (kind === 'bete') return collectionDuCatalogue('creatures', cat).filter((c) => c.purchase).flatMap((c) => [c.id, ...(c.purchase?.jeune ? [refKey(c.id, JEUNE)] : [])]);
+  if (kind === 'engin') return collectionDuCatalogue('siegeEngines', cat).map((e) => e.id);
   // `vehicule-terrestre` = sans coque (`!v.ship`, #748).
   return collectionDuCatalogue('vehicles', cat).filter((v) => v.purchase && !v.ship).map((v) => v.id);
 }

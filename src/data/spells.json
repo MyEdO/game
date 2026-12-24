@@ -671,7 +671,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "attackWardFM"
+                "op": "attackWardFM",
+                "difficulty": "accessible"
               }
             ]
           }
@@ -1346,6 +1347,10 @@
               {
                 "op": "narrative",
                 "text": "Conservation : Vous préservez jusqu'à une journée de vivres."
+              },
+              {
+                "op": "piecesMaintenues",
+                "enc": 2
               }
             ]
           }
@@ -1356,7 +1361,8 @@
       "book": "livre-de-base",
       "page": 240
     },
-    "family": "mineure"
+    "family": "mineure",
+    "maison": "ZI 13 l.407 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé."
   },
   {
     "id": "coup-de-vent",
@@ -4512,7 +4518,7 @@
           "sec": "maitre-de-la-bete",
           "secOcc": 1,
           "b0": 3,
-          "b1": 3,
+          "b1": 4,
           "sum": "f223bc08f2977c19"
         }
       ]
@@ -7434,7 +7440,6 @@
     },
     "family": "arcane",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale"
     }
   },
@@ -8613,6 +8618,7 @@
     "variants": [
       {
         "when": {
+          "coeur": "4e",
           "rule": "magie-vdm-incantation"
         },
         "desc": "Alors que vous tendez les mains, elles semblent desséchées, voire squelettiques, et drainent *Shyish* du corps de votre cible. Ce Sort est considéré comme un *Projectile magique*  avec Dégâts +6 qui ignore le Bonus d'Endurance et les PA. Pour chaque tranche de 2 Points de Blessure infligés, vous pouvez récupérer 1 Point de Blessure jusqu'à atteindre votre maximum.",
@@ -8621,6 +8627,12 @@
           "book": "vents-de-la-magie",
           "page": 122
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "contactALaMain": true
       }
     ]
   },
@@ -9905,7 +9917,20 @@
       "kind": "special",
       "text": "Spécial"
     },
-    "desc": "En touchant la terre, vos sens circulent à travers Ghyran en repérant la zone avoisinante. Après avoir communié pendant 1 minute, vous percevez une carte mentale détaillée de toutes les caractéristiques naturelles – reliefs, forêts, rivières, mais pas les zones habitées – à portée. Les zones habitées peuvent être sous-entendues – zones de terrain dégagées, ou tranchées creusées, par exemple. Chaque fois que vous augmentez la portée avec un DR, ajoutez +1 minute le temps de communication avec le terrain.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "configuration-du-terrain",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d05917f5c6e87306"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -11135,7 +11160,8 @@
       "etapes": [
         {
           "kind": "choix",
-          "invite": "Tête : la cible gagne 1 État Sonné, et doit réussir un Test Accessible (+20) de Résistance ou subir un État Inconscient qui dure le temps de la durée du Sort (sinon : Corps, Bras ou Jambe)",
+          "invite": "Choisissez quel endroit vous poignardez",
+          "alternative": true,
           "oui": {
             "kind": "sequence",
             "etapes": [
@@ -11190,7 +11216,8 @@
           },
           "non": {
             "kind": "choix",
-            "invite": "Corps : la cible souffre d'agonie, subit +1 État Exténué, et doit réussir un Test Difficile (-20) de Résistance ou subir l'État À Terre (sinon : Bras ou Jambe)",
+            "invite": "Choisissez quel endroit vous poignardez",
+            "alternative": true,
             "oui": {
               "kind": "sequence",
               "etapes": [
@@ -11242,7 +11269,8 @@
             },
             "non": {
               "kind": "choix",
-              "invite": "Bras : le bras devient inutilisable, comme s'il avait été amputé (voir page 180). Si la cible tenait quelque chose à la main, elle le lâche automatiquement (sinon : Jambe)",
+              "invite": "Choisissez quel endroit vous poignardez",
+              "alternative": true,
               "oui": {
                 "kind": "effet",
                 "effet": {
@@ -11494,7 +11522,8 @@
         },
         {
           "kind": "choix",
-          "invite": "Une nuée de rats géants (sinon : araignées géantes ou serpents)",
+          "invite": "Une nuée de rats géants, d’araignées géantes ou de serpents",
+          "alternative": true,
           "oui": {
             "kind": "effet",
             "effet": {
@@ -11519,7 +11548,8 @@
           },
           "non": {
             "kind": "choix",
-            "invite": "Une nuée d'araignées géantes (sinon : serpents)",
+            "invite": "Une nuée de rats géants, d’araignées géantes ou de serpents",
+            "alternative": true,
             "oui": {
               "kind": "effet",
               "effet": {
@@ -11667,27 +11697,11 @@
               },
               {
                 "kind": "choix",
-                "invite": "Augmenter votre Force Mentale de +10 (sinon : Capacité de Combat, Capacité de Tir, Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
                 "oui": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "charMod",
-                        "characteristic": "force-mentale",
-                        "mod": 10,
-                        "durationRounds": {
-                          "bonusOf": "force-mentale"
-                        }
-                      }
-                    ]
-                  }
-                },
-                "non": {
                   "kind": "choix",
-                  "invite": "Augmenter votre Capacité de Combat de +10 (sinon : Capacité de Tir, Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                  "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                  "alternative": true,
                   "oui": {
                     "kind": "effet",
                     "effet": {
@@ -11696,7 +11710,7 @@
                       "ops": [
                         {
                           "op": "charMod",
-                          "characteristic": "capacite-de-combat",
+                          "characteristic": "force-mentale",
                           "mod": 10,
                           "durationRounds": {
                             "bonusOf": "force-mentale"
@@ -11707,7 +11721,8 @@
                   },
                   "non": {
                     "kind": "choix",
-                    "invite": "Augmenter votre Capacité de Tir de +10 (sinon : Force, Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                    "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                    "alternative": true,
                     "oui": {
                       "kind": "effet",
                       "effet": {
@@ -11716,7 +11731,7 @@
                         "ops": [
                           {
                             "op": "charMod",
-                            "characteristic": "capacite-de-tir",
+                            "characteristic": "capacite-de-combat",
                             "mod": 10,
                             "durationRounds": {
                               "bonusOf": "force-mentale"
@@ -11727,7 +11742,8 @@
                     },
                     "non": {
                       "kind": "choix",
-                      "invite": "Augmenter votre Force de +10 (sinon : Endurance, Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                      "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                      "alternative": true,
                       "oui": {
                         "kind": "effet",
                         "effet": {
@@ -11736,7 +11752,7 @@
                           "ops": [
                             {
                               "op": "charMod",
-                              "characteristic": "force",
+                              "characteristic": "capacite-de-tir",
                               "mod": 10,
                               "durationRounds": {
                                 "bonusOf": "force-mentale"
@@ -11747,7 +11763,8 @@
                       },
                       "non": {
                         "kind": "choix",
-                        "invite": "Augmenter votre Endurance de +10 (sinon : Initiative, Agilité, Dextérité, Intelligence ou Sociabilité)",
+                        "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                        "alternative": true,
                         "oui": {
                           "kind": "effet",
                           "effet": {
@@ -11756,7 +11773,7 @@
                             "ops": [
                               {
                                 "op": "charMod",
-                                "characteristic": "endurance",
+                                "characteristic": "force",
                                 "mod": 10,
                                 "durationRounds": {
                                   "bonusOf": "force-mentale"
@@ -11767,7 +11784,8 @@
                         },
                         "non": {
                           "kind": "choix",
-                          "invite": "Augmenter votre Initiative de +10 (sinon : Agilité, Dextérité, Intelligence ou Sociabilité)",
+                          "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                          "alternative": true,
                           "oui": {
                             "kind": "effet",
                             "effet": {
@@ -11776,7 +11794,7 @@
                               "ops": [
                                 {
                                   "op": "charMod",
-                                  "characteristic": "initiative",
+                                  "characteristic": "endurance",
                                   "mod": 10,
                                   "durationRounds": {
                                     "bonusOf": "force-mentale"
@@ -11787,7 +11805,8 @@
                           },
                           "non": {
                             "kind": "choix",
-                            "invite": "Augmenter votre Agilité de +10 (sinon : Dextérité, Intelligence ou Sociabilité)",
+                            "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                            "alternative": true,
                             "oui": {
                               "kind": "effet",
                               "effet": {
@@ -11796,7 +11815,7 @@
                                 "ops": [
                                   {
                                     "op": "charMod",
-                                    "characteristic": "agilite",
+                                    "characteristic": "initiative",
                                     "mod": 10,
                                     "durationRounds": {
                                       "bonusOf": "force-mentale"
@@ -11807,7 +11826,8 @@
                             },
                             "non": {
                               "kind": "choix",
-                              "invite": "Augmenter votre Dextérité de +10 (sinon : Intelligence ou Sociabilité)",
+                              "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                              "alternative": true,
                               "oui": {
                                 "kind": "effet",
                                 "effet": {
@@ -11816,7 +11836,7 @@
                                   "ops": [
                                     {
                                       "op": "charMod",
-                                      "characteristic": "dexterite",
+                                      "characteristic": "agilite",
                                       "mod": 10,
                                       "durationRounds": {
                                         "bonusOf": "force-mentale"
@@ -11827,7 +11847,8 @@
                               },
                               "non": {
                                 "kind": "choix",
-                                "invite": "Augmenter votre Intelligence de +10 (sinon : Sociabilité)",
+                                "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                                "alternative": true,
                                 "oui": {
                                   "kind": "effet",
                                   "effet": {
@@ -11836,7 +11857,7 @@
                                     "ops": [
                                       {
                                         "op": "charMod",
-                                        "characteristic": "intelligence",
+                                        "characteristic": "dexterite",
                                         "mod": 10,
                                         "durationRounds": {
                                           "bonusOf": "force-mentale"
@@ -11846,20 +11867,42 @@
                                   }
                                 },
                                 "non": {
-                                  "kind": "effet",
-                                  "effet": {
-                                    "type": "ops",
-                                    "on": "caster",
-                                    "ops": [
-                                      {
-                                        "op": "charMod",
-                                        "characteristic": "sociabilite",
-                                        "mod": 10,
-                                        "durationRounds": {
-                                          "bonusOf": "force-mentale"
+                                  "kind": "choix",
+                                  "invite": "Vous pouvez augmenter l’une de vos Caractéristiques de +10 pendant la durée du Sort",
+                                  "alternative": true,
+                                  "oui": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "caster",
+                                      "ops": [
+                                        {
+                                          "op": "charMod",
+                                          "characteristic": "intelligence",
+                                          "mod": 10,
+                                          "durationRounds": {
+                                            "bonusOf": "force-mentale"
+                                          }
                                         }
-                                      }
-                                    ]
+                                      ]
+                                    }
+                                  },
+                                  "non": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "caster",
+                                      "ops": [
+                                        {
+                                          "op": "charMod",
+                                          "characteristic": "sociabilite",
+                                          "mod": 10,
+                                          "durationRounds": {
+                                            "bonusOf": "force-mentale"
+                                          }
+                                        }
+                                      ]
+                                    }
                                   }
                                 }
                               }
@@ -14154,7 +14197,6 @@
     },
     "family": "chaos",
     "opposed": {
-      "kind": "resist",
       "characteristic": "intelligence"
     }
   },
@@ -21695,9 +21737,9 @@
           "kind": "blocs",
           "sec": "edifice-illumine",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 5,
-          "sum": "4c87de434879c658"
+          "b0": 4,
+          "b1": 6,
+          "sum": "bc54c60e83b5db29"
         }
       ]
     },
@@ -22717,17 +22759,11 @@
     "duration": {
       "kind": "clock",
       "value": {
-        "times": {
-          "of": {
-            "charOf": "force-mentale"
-          },
-          "factor": {
-            "dice": {
-              "n": 1,
-              "sides": 10
-            }
-          }
-        }
+        "charOf": "force-mentale"
+      },
+      "de": {
+        "n": 1,
+        "sides": 10
       },
       "unit": "minutes"
     },
@@ -23638,11 +23674,10 @@
     },
     "duration": {
       "kind": "clock",
-      "value": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
+      "value": 1,
+      "de": {
+        "n": 1,
+        "sides": 10
       },
       "unit": "hours"
     },
@@ -23975,7 +24010,6 @@
     "family": "arcane",
     "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale",
       "garde": {
         "kind": "relation",
@@ -25868,7 +25902,8 @@
       "etapes": [
         {
           "kind": "choix",
-          "invite": "Connaître le moment le plus opportun pour une action future (sinon : localiser un objet ou modifier un prochain lancer de dés)",
+          "invite": "Choisissez l’un des 3 effets suivants",
+          "alternative": true,
           "oui": {
             "kind": "effet",
             "effet": {
@@ -25884,7 +25919,8 @@
           },
           "non": {
             "kind": "choix",
-            "invite": "Localiser un objet perdu ou volé (sinon : modifier un prochain lancer de dés de + ou − 10)",
+            "invite": "Choisissez l’un des 3 effets suivants",
+            "alternative": true,
             "oui": {
               "kind": "effet",
               "effet": {
@@ -26570,7 +26606,6 @@
     },
     "family": "arcane",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale",
       "garde": {
         "kind": "relation",
@@ -26624,7 +26659,8 @@
       "etapes": [
         {
           "kind": "choix",
-          "invite": "Aucun son ne s'échappe de la Zone d'Effet (sinon : aucun son n'entre dans la zone, ou aucun son n'y est produit)",
+          "invite": "Le Sort prend trois formes, choisissez-en une au moment de l’incantation",
+          "alternative": true,
           "oui": {
             "kind": "effet",
             "effet": {
@@ -26640,7 +26676,8 @@
           },
           "non": {
             "kind": "choix",
-            "invite": "Aucun son n'entre dans la Zone d'Effet (sinon : aucun son n'est produit à l'intérieur)",
+            "invite": "Le Sort prend trois formes, choisissez-en une au moment de l’incantation",
+            "alternative": true,
             "oui": {
               "kind": "effet",
               "effet": {
@@ -27747,7 +27784,6 @@
     },
     "family": "arcane",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale"
     }
   },
@@ -29109,9 +29145,9 @@
           "kind": "blocs",
           "sec": "membre-fletri",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 4,
-          "sum": "bd7e66be9b71f3ed"
+          "b0": 4,
+          "b1": 5,
+          "sum": "926e53edb6ba57de"
         }
       ]
     },
@@ -32104,8 +32140,7 @@
     "subType": "Bête",
     "cn": 14,
     "range": {
-      "kind": "special",
-      "text": "Vous ou Contact"
+      "kind": "touch"
     },
     "target": {
       "kind": "special",
@@ -32169,7 +32204,6 @@
     "family": "arcane",
     "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035. Type de la bête déterminé par le MJ : la donnée retient le Griffon, éditable au Compendium.",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale",
       "garde": {
         "kind": "relation",
@@ -32894,7 +32928,11 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
+      "kind": "bete",
+      "traits": [
+        "familier-cree",
+        "fabrique"
+      ],
       "text": "L'un de vos Fabriqué ou de vos familiers"
     },
     "duration": {
@@ -33953,14 +33991,29 @@
           "sec": "creer-un-familier",
           "secOcc": 1,
           "b0": 6,
-          "b1": 8,
-          "sum": "4d714a1465ad1d79"
+          "finSec": "traits-de-familier",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "5239baf344b5c976"
         }
       ]
     },
     "effects": {
       "kind": "sequence",
-      "etapes": []
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "naitreLeFamilier"
+              }
+            ]
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -33975,8 +34028,216 @@
       "components": "Vous devez préparer un réceptacle convenable pour le familier. Cela peut être presque n'importe quoi, d'une marionnette à un chat domestique, en passant par un petit squelette ou un grimoire. Vous trouverez plus d'information sur les réceptacles à la page 180. Une idée ou un concept peuvent servir de réceptacle, mais, dans ce cas, doublez le NI.",
       "conditions": "Il n'y a pas de condition nécessaire.",
       "sacrifices": "Les familiers constituent un investissement important. Durant le Rituel, le lanceur de sorts doit définitivement abandonner au choix 1 Point de Blessure, de Destin ou de Résilience.",
-      "consequences": "Le Rituel échoue et le réceptacle est détruit."
-    }
+      "consequences": "Le Rituel échoue et le réceptacle est détruit.",
+      "familier": {
+        "domaineDuChaos": {
+          "id": "demonologie"
+        },
+        "supplementaire": {
+          "ni": {
+            "multiply": 0,
+            "delta": 80,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29
+            }
+          },
+          "sacrifices": 2
+        },
+        "traits": [
+          {
+            "trait": {
+              "id": "amphibie"
+            },
+            "ni": {
+              "delta": 20,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "foulee"
+            },
+            "ni": {
+              "delta": 10,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "infravision"
+            },
+            "ni": {
+              "delta": 5,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "protection",
+              "value": 10
+            },
+            "ni": {
+              "delta": 30,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "sans-bras"
+            },
+            "ni": {
+              "delta": -10,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "sans-odorat"
+            },
+            "ni": {
+              "delta": -5,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "sans-parole"
+            },
+            "ni": {
+              "delta": -10,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "taille",
+              "arg": "minuscule"
+            },
+            "ni": {
+              "delta": -10,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "taille",
+              "arg": "tresPetite"
+            },
+            "ni": {
+              "delta": -5,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "vol",
+              "value": 20
+            },
+            "ni": {
+              "delta": 20,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          }
+        ],
+        "idee": {
+          "multiply": 2,
+          "source": {
+            "book": "vents-de-la-magie",
+            "page": 29
+          },
+          "maison": "Valeur maison : le NI double après le tarif du familier supplémentaire et les Traits, avant le grimoire et l’Activité ; le livre ne dit pas l’ordre. #7465"
+        }
+      },
+      "sacrifice": {
+        "kind": "choix",
+        "invite": "Sacrifice du Rituel",
+        "alternative": true,
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "attrMod",
+                "attr": "wounds",
+                "mod": -1,
+                "auTotal": true
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "choix",
+          "invite": "Sacrifice du Rituel",
+          "alternative": true,
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "gainResource",
+                  "resource": "fate",
+                  "amount": -1
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "gainResource",
+                  "resource": "perteDeResilience",
+                  "amount": -1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "maison": "Valeurs maison (#7465) : le troisième familier et les suivants coûtent autant que le second ; seuls comptent les familiers créés encore en vie. Le réceptacle est un objet du sac du lanceur, détruit dès le début du Rituel, réussi ou manqué. Un lanceur de la seule Magie du Chaos crée son familier sous le Domaine de la Démonologie, que le livre range sur la même ligne. Un Trait qui ôte à une catégorie ce qui la fait lui est refusé : « Sans parole » au familier de sorts, qui n’incanterait plus, « Sans bras » au familier de combat, qui ne tiendrait plus ses armes. Un familier ne crée ni ne lie de familier : c’est un sorcier qui « imprègne le réceptacle » (VDM 02 l.509)."
   },
   {
     "id": "creer-une-pierre-de-pouvoir",
@@ -34235,8 +34496,54 @@
       "components": "Aucun, mais vous avez besoin d'un bâton de combat ou d'une baguette en métal d'une longueur équivalente, ainsi qu'un attirail et des décorations en rapport avec votre Domaine de Magie.",
       "conditions": "Aucune.",
       "sacrifices": "1 Point de Chance ou de Détermination (qui peut être regagné ultérieurement comme d'habitude).",
-      "consequences": "Le Rituel échoue et les composants sont détruits."
-    }
+      "consequences": "Le Rituel échoue et les composants sont détruits.",
+      "composants": [
+        {
+          "objet": {
+            "id": "baton-de-combat"
+          },
+          "count": 1
+        }
+      ],
+      "sacrifice": {
+        "kind": "choix",
+        "invite": "Sacrifice du Rituel",
+        "alternative": true,
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "fortune",
+                "amount": -1
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "determination",
+                "amount": -1
+              }
+            ]
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "maison": "Valeur maison : le bâton de combat, consommé dès le début du Rituel, est le seul objet exigé ; l’attirail et les décorations du Domaine (VDM 02 l.608), sans prix au livre, sont compris. Aucun composant d’incantation, donc aucune protection contre l’Incantation Imparfaite. La baguette en métal équivalente n’est pas offerte. #6925"
   },
   {
     "id": "invocation-de-demon",
@@ -36027,11 +36334,10 @@
     },
     "duration": {
       "kind": "clock",
-      "value": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
+      "value": 1,
+      "de": {
+        "n": 1,
+        "sides": 10
       },
       "unit": "hours"
     },
@@ -37638,6 +37944,10 @@
               {
                 "op": "narrative",
                 "text": "Votre corps, vos cheveux et vos vêtements sont instantanément propres et présentables."
+              },
+              {
+                "op": "leverLEffetDurable",
+                "effet": "souille"
               }
             ]
           }
@@ -46675,7 +46985,8 @@
                 "skill": {
                   "id": "marchandage"
                 },
-                "bonus": 2
+                "bonus": 2,
+                "surReussite": true
               },
               {
                 "op": "narrative",
@@ -48321,11 +48632,10 @@
     },
     "duration": {
       "kind": "clock",
-      "value": {
-        "dice": {
-          "n": 1,
-          "sides": 10
-        }
+      "value": 1,
+      "de": {
+        "n": 1,
+        "sides": 10
       },
       "unit": "hours"
     },
@@ -48645,6 +48955,84 @@
       "book": "archives-de-l-empire-3",
       "page": 64,
       "note": "ADE3 56 l.159"
+    }
+  },
+  {
+    "id": "lien-spirituel",
+    "type": "spells",
+    "label": "Lien spirituel",
+    "ecole": "Rituel",
+    "subType": null,
+    "cn": 30,
+    "range": null,
+    "target": null,
+    "duration": null,
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "lierLaBete",
+            "trait": {
+              "id": "familier-lie"
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 80
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "70",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spirit-bonding-ritual",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "more-than-one",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "34816ab82311fbe5"
+        }
+      ]
+    },
+    "family": "arcane",
+    "isRitual": true,
+    "ritual": {
+      "type": "N'importe quel Domaine",
+      "domains": [],
+      "xp": 150,
+      "beteEnHarmonie": {
+        "id": "dresse-magie"
+      },
+      "niParBeteLiee": {
+        "multiply": 2,
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "desapprendreLeTrait",
+              "trait": {
+                "id": "dresse-magie"
+              }
+            }
+          ]
+        }
+      }
     }
   },
   {

@@ -165,9 +165,8 @@ export function bataille(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', o
     return sc ? { dit: { icone: dessinDe(sc, d), texte: `${MOTS.auPoste} : ${esc(sc.nom)}` } } : !enCarton && libres.has(id) ? { attend: MOTS.libre } : {};
   };
   return `<div class="bataille-de-masse">${ecran({
-    nom: esc(z['fenetre.titre']?.[0]?.texte ?? ''), classe: BATAILLE.classe, decor: '',
+    nom: esc(z['fenetre.titre']?.[0]?.texte ?? ''), classe: BATAILLE.classe, decor,
     cadres: [
-      decor,
       cartoucheAuTitre({ icone: d.icone('objet/arme'), nom: esc(z['fenetre.titre']?.[0]?.texte ?? ''), sous: esc(parId(corps, 'ligne', 'bataille/round')?.texte ?? MOTS.terminee), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }),
       ...(enCarton ? [avis, carton([allie, ennemi], corps, issue ? (terminer ? enPlaque(terminer, true) : '') : [...autres.map((b) => enPlaque(b, true)), enPlaque(armer, false)].join(''))] : [
         recitDeLaScene({ avis, ...(terrain && !enRangees ? { sur: BATAILLE.cadres[1].ruban, textes: [terrain] } : {}) }),
@@ -200,7 +199,7 @@ const CHAMP = `<svg aria-hidden="true" class="champ" viewBox="0 0 1280 720" pres
   <path d="M784 394v-40a14 14 0 0 1 28 0v40z" fill="#07070a"/>${banniere(800, 194, '#a8842f')}
   <g fill="#07060a">${troupe(26, [600, 404], [990, 416], 0.62)}</g>
   <path d="M0 720V640q160-22 320 0t330 0 320 0 310 0v80z" fill="#080604"/></svg>`;
-const decorDeLaBataille = (d: DessinsDeLHote): string => `<div class="champ-de-bataille">${calque(d.paysage(['ciel-soir', 'relief-collines-ombre', 'voile-coins']))}${CHAMP}</div>`;
+const decorDeLaBataille = (d: DessinsDeLHote): string => `<div class="paysage-de-la-bataille">${calque(d.paysage(['ciel-soir', 'relief-collines-ombre', 'voile-coins']))}${CHAMP}</div>`;
 
 /** La bataille que tient le panneau `disposition` de l'hôte ; vide pour tout autre. */
 export function batailleDuPanneau(z: Zones, d: DessinsDeLHote, disposition: string, avis: string, tenue: TenueDeLaBataille = {}): string {

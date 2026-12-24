@@ -7,12 +7,11 @@
  * et NÉGATIF (autre étage, même (x,y) → inerte).
  */
 import { elanFixe } from '../../engine/elan.testkit';
-import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { entityBlockedAt } from './sceneRules';
 import { distanceDeCombat } from './footprint';
 import { combatantsWithinRadius, combatantAtTile, occupied } from './combatGeometry';
-import { zoneCovers, crossZones, zonesRoundTick, sceneZonesToBattle, type BattleZone } from './zones';
+import { zoneCovers, sceneZonesToBattle, type BattleZone } from './zones';
 import { applyTriggeredEffects } from '../triggeredEffects';
 import { makeRNG } from '../../engine/dice';
 import type { Combatant } from '../../engine/types';
@@ -20,6 +19,7 @@ import type { Scene, SceneEntity, SceneEffectZone } from './scene';
 import type { Pt } from './path';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { passerUnRoundDansLesZones, traverserLesZones } from './zones.testkit';
 
 const CAT = catalogueDeTest({});
 
@@ -79,18 +79,18 @@ describe('z-blindness #807 — combatantsWithinRadius (aire/orchestrateur partag
   const center = { x: 5, y: 5 };
   it('POSITIF (défaut z-aware) — même étage, dans le rayon : inclus', () => {
     const c = mk('c', 6, 5, 0);
-    expect(combatantsWithinRadius(center, 2, [c])).toEqual([c]);
+    expect(combatantsWithinRadius(null, center, 2, [c])).toEqual([c]);
   });
   it("NÉGATIF (défaut z-aware) — même (x,y), autre étage : EXCLU (distance Infinity)", () => {
     const c = mk('c', 6, 5, 1);
-    expect(combatantsWithinRadius(center, 2, [c])).toEqual([]);
+    expect(combatantsWithinRadius(null, center, 2, [c])).toEqual([]);
   });
   it('NÉGATIF (dist=distanceDeCombat, empreinte) — même (x,y), étage supérieur réel : hors rayon', () => {
     const src = mk('src', 5, 5, 0, 0);
     const above = mk('above', 5, 5, 1, 4); // 2 cases de vertical
-    const withinFloor = combatantsWithinRadius(src.pos!, 1, [above], undefined, (_c, x) => distanceDeCombat(null, src, x));
+    const withinFloor = combatantsWithinRadius(null, src.pos!, 1, [above], undefined, (_c, x) => distanceDeCombat(null, src, x));
     expect(withinFloor).toEqual([]);
-    const withinRadius2 = combatantsWithinRadius(src.pos!, 2, [above], undefined, (_c, x) => distanceDeCombat(null, src, x));
+    const withinRadius2 = combatantsWithinRadius(null, src.pos!, 2, [above], undefined, (_c, x) => distanceDeCombat(null, src, x));
     expect(withinRadius2).toEqual([above]); // au rayon exact (2 cases), inclus — contrôle POSITIF de la formule
   });
 });
@@ -108,44 +108,44 @@ describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () 
     expect(zoneCovers(zoneOnZ1, { x: 4, y: 4, z: 0 })).toBe(false);
   });
 
-  it("onCross (crossZones) — NÉGATIF : mover z0 traverse le même (x,y) que la zone z1, inerte", () => {
+  it("onCross (priseDeLaTraversee) — NÉGATIF : mover z0 traverse le même (x,y) que la zone z1, inerte", () => {
     const mover = mk('m', 3, 4, 0);
     const path: Pt[] = [{ x: 3, y: 4, z: 0 }, { x: 4, y: 4, z: 0 }, { x: 5, y: 4, z: 0 }];
-    const lines = crossZones([zoneOnZ1], mover, path, noCaster, rng, idsDeTest, undefined, CAT);
+    const lines = traverserLesZones([zoneOnZ1], mover, path, noCaster, rng, CAT);
     expect(lines).toEqual([]);
     expect(mover.wounds.current).toBe(20);
   });
-  it('onCross (crossZones) — POSITIF : mover z1 traverse la case couverte, subit onCross', () => {
+  it('onCross (priseDeLaTraversee) — POSITIF : mover z1 traverse la case couverte, subit onCross', () => {
     const mover = mk('m', 3, 4, 1);
     const path: Pt[] = [{ x: 3, y: 4, z: 1 }, { x: 4, y: 4, z: 1 }, { x: 5, y: 4, z: 1 }];
-    const lines = crossZones([zoneOnZ1], mover, path, noCaster, rng, idsDeTest, undefined, CAT);
+    const lines = traverserLesZones([zoneOnZ1], mover, path, noCaster, rng, CAT);
     expect(lines.length).toBeGreaterThan(0);
     expect(mover.wounds.current).toBe(15);
   });
 
-  it("perRound (zonesRoundTick) — NÉGATIF : combattant z0 stationné au même (x,y), inerte", () => {
+  it("perRound (prisesDuRound) — NÉGATIF : combattant z0 stationné au même (x,y), inerte", () => {
     const c = mk('c', 4, 4, 0);
-    const out = zonesRoundTick([zoneOnZ1], [c], rng, idsDeTest, undefined, CAT);
+    const out = passerUnRoundDansLesZones([zoneOnZ1], [c], rng, CAT);
     expect(out).toEqual([]);
     expect(c.wounds.current).toBe(20);
   });
-  it('perRound (zonesRoundTick) — POSITIF : combattant z1 stationné dedans, subit perRound', () => {
+  it('perRound (prisesDuRound) — POSITIF : combattant z1 stationné dedans, subit perRound', () => {
     const c = mk('c', 4, 4, 1);
-    const out = zonesRoundTick([zoneOnZ1], [c], rng, idsDeTest, undefined, CAT);
+    const out = passerUnRoundDansLesZones([zoneOnZ1], [c], rng, CAT);
     expect(out.length).toBe(1);
     expect(c.wounds.current).toBe(15);
   });
 
   it('barrière (barrierTilesFor → occupied) — NÉGATIF : mover z0 non bloqué par la barrière z1 au même (x,y)', () => {
     const mover = mk('m', 0, 0, 0);
-    const battle = { combatants: [], zones: [zoneOnZ1] } as unknown as Parameters<typeof occupied>[0];
-    const blocked = occupied(battle, mover, CAT);
+    const battle = { combatants: [], zones: [zoneOnZ1] } as unknown as Parameters<typeof occupied>[1];
+    const blocked = occupied(null, battle, mover, CAT);
     expect(blocked.has('4,4')).toBe(false);
   });
   it('barrière (barrierTilesFor → occupied) — POSITIF : mover z1 bloqué par la barrière sur sa propre couche', () => {
     const mover = mk('m', 0, 0, 1);
-    const battle = { combatants: [], zones: [zoneOnZ1] } as unknown as Parameters<typeof occupied>[0];
-    const blocked = occupied(battle, mover, CAT);
+    const battle = { combatants: [], zones: [zoneOnZ1] } as unknown as Parameters<typeof occupied>[1];
+    const blocked = occupied(null, battle, mover, CAT);
     expect(blocked.has('4,4,1')).toBe(true);
   });
 
@@ -162,12 +162,12 @@ describe("z-blindness #807 — interaction (combatantAtTile, curseur/clic)", () 
   const etage = mk('etage', 4, 4, 1);
 
   it('POSITIF — un combattant au même (x,y,z) est trouvé', () => {
-    expect(combatantAtTile([sol, etage], 4, 4, 0)).toBe(sol);
-    expect(combatantAtTile([sol, etage], 4, 4, 1)).toBe(etage);
+    expect(combatantAtTile(null, [sol, etage], 4, 4, 0)).toBe(sol);
+    expect(combatantAtTile(null, [sol, etage], 4, 4, 1)).toBe(etage);
   });
   it("NÉGATIF — cliquer (x,y) sur une couche ne trouve PAS le combattant de l'autre couche", () => {
-    expect(combatantAtTile([etage], 4, 4, 0)).toBeUndefined();
-    expect(combatantAtTile([sol], 4, 4, 1)).toBeUndefined();
+    expect(combatantAtTile(null, [etage], 4, 4, 0)).toBeUndefined();
+    expect(combatantAtTile(null, [sol], 4, 4, 1)).toBeUndefined();
   });
 });
 

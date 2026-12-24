@@ -7,6 +7,7 @@ import {
 } from '../../../src/noyau';
 import type { Flow } from '../../../src/data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../../src/engine/ops';
+import { battleRng } from '../../../src/noyau/battleRng';
 import { carriedFlows, walkFlow } from '../../../src/noyau/moteur.testkit';
 import { degatsSubis } from '../../../src/engine/repair';
 import { ficheDeLArticle } from '../../../src/noyau/merchantFlow';
@@ -99,17 +100,27 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     });
 
     it('soigne un blessé au tarif de l’acte, puis le groupe rend la main au tour de campagne', () => {
-      const { o, geste } = aLHospice(true);
-      expect(geste.refus).toBeUndefined();
-      auSiege(o, 'jouerAction', geste.gestes[0]!.args as unknown[]);
+      // Le premier nombre de dés jetés avant l'acte dont le Test du soigneur réussit.
+      const soigner = (tirages: number): PartieDeLHote => {
+        const { o, geste } = aLHospice(true);
+        expect(geste.refus).toBeUndefined();
+        for (let i = 0; i < tirages; i++) battleRng().int(1, 100);
+        auSiege(o, 'jouerAction', geste.gestes[0]!.args as unknown[]);
+        return o;
+      };
+      const reussi = (o: PartieDeLHote): boolean => {
+        auSiege(o, 'jetLancer', ['soins']);
+        return !!o.partie.etat().pendingHeal!.success;
+      };
+      const tirages = Array.from({ length: 20 }, (_, n) => n).find((n) => reussi(soigner(n)))!;
+      const o = soigner(tirages);
       expect(o.partie.etat().medic!.npc).toMatchObject({ id: soigneur, acts: ['blessures', 'hemorragique', 'traumatisme', 'chirurgie'].map((act) => ({ act })) });
       const { targetId, mode } = o.partie.etat().pendingHeal!;
       expect(mode).toBe('blessures');
       const pv = () => o.partie.etat().party.find((h) => h.id === targetId)!.wounds.current;
       const [avant, blesse] = [bourse(o), pv()];
-      auSiege(o, 'jetLancer', ['soins']);
+      expect(reussi(o)).toBe(true);
       expect(avant - bourse(o), 'quatre pistoles').toBe(48);
-      expect(o.partie.etat().pendingHeal!.success, 'prémisse : le Test du soigneur réussit').toBe(true);
       auSiege(o, 'jetValider', ['soins']);
       expect(pv(), 'les Blessures soignées').toBeGreaterThan(blesse);
       auSiege(o, 'fenetreFermer', ['infirmerie']);

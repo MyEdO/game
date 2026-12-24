@@ -2,22 +2,23 @@
  * MyEdO/game#5215 — ce qu'une faction admet dans une compagnie (`factions.json`, `especes`, `effectifMax`) : aucune porte
  * d'entrée ne laisse un membre qu'elle refuse (`refusDeLaBande`) : recrutement d'un brouillon, d'un pré-tiré ou d'une
  * fiche, transfert d'un réserviste, remplacement, groupe posé en bloc, ralliement d'une compagnie peuplée ; et la création
- * destinée à sa compagnie n'offre et ne tire que ses espèces.
+ * destinée à sa compagnie n'offre et ne tire que ses espèces, et que son sexe (`sexe`).
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
-import { avecLaPosition, compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import { avecLaPosition, compagnieParId, effectifDeLaCompagnie, factionDuMembre } from './compagnies';
 import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { engage } from './creation/engagement.testkit';
 import { refusDEngagement } from './creation/engagement';
 import { brouillonAuxJets } from './creation/remplir.testkit';
-import { especesAdmises, especesOffertes, newDraft, rangeesDuTirageDEspece, withSpecies } from './creation/brouillon';
+import { especesAdmises, especesOffertes, newDraft, rangeesDuTirageDEspece, sexesAdmis, withFaction, withSexe, withSpecies } from './creation/brouillon';
 import { rubriquesDeLaPage } from './creation/vueDeLaCreation';
 import { ecrireActeur } from './monde/combatants';
-import { bibliothequeAvecLeChapitre, CHAPITRE, GUILDE } from '../engine/factionsDeTest.testkit';
+import { bibliothequeAvecLeChapitre, CHAPITRE, GUILDE, LE_CHAPITRE } from '../engine/factionsDeTest.testkit';
 import { admetLEspece, refusDeLaBande } from '../engine/factions';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { HerosEngage } from './creation/engagement';
@@ -132,6 +133,23 @@ describe('la création destinée à une compagnie n’offre que les espèces de 
     g().ouvrirLaCreation({ compagnie: candidats, options: {} }, d);
     expect(g().creation!.brouillon.faction).toBeUndefined();
     expect(especesAdmises(g().creation!.brouillon, cat)).toEqual(especesOffertes(d, cat));
+  });
+
+  it('un candidat naît membre de la faction qui l’engage, sa compagnie n’en ayant aucune ; dans une autre, il en devient membre', () => {
+    const candidat = { brouillon: withFaction({ ...brouillonNain, label: 'k' }, GUILDE, cat), id: 'k' };
+    const faction = () => factionDuMembre(g(), effectifDeLaCompagnie(g(), candidats).find((h) => h.id === 'k')!);
+    expect([g().recruterLeHeros(candidat, candidats), faction()]).toEqual([true, GUILDE]);
+    banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === candidats ? { ...c, faction: CHAPITRE } : c)) }));
+    expect(faction()).toBe(CHAPITRE);
+  });
+
+  it('la création n’offre que le sexe de la faction, et le pose', () => {
+    const cloitre = catalogueAvec({ 'factions.json': [{ ...LE_CHAPITRE, especes: [...LE_CHAPITRE.especes], sexe: 'F' }] });
+    const libre = newDraft(1, cloitre), entrante = withFaction(libre, CHAPITRE, cloitre);
+    expect([libre.apparence.sex, entrante.apparence.sex]).toEqual(['M', 'F']);
+    expect([sexesAdmis(libre, cloitre), sexesAdmis(entrante, cloitre)]).toEqual([['M', 'F'], ['F']]);
+    expect(withSexe(entrante, 'M', cloitre)).toBe(entrante);
+    expect(withFaction(entrante, undefined, cloitre).faction).toBeUndefined();
   });
 
   it('l’espèce se tire, au dé, parmi celles de la faction', () => {

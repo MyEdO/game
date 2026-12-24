@@ -34,10 +34,9 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
   sousLaCadence('auto');
 
   it('la création montre au survol l’option de liste, le Talent de race et l’objet du bagage ; un même Talent a le même aperçu à la création, à la fiche et à l’encadré de l’atelier', () => {
-    const { racine, $, cliquer, choisir, prendreUnChef, gardee: relue } = pageDeLaFaction({ demarrer, jeu: JEU, partie });
+    const { racine, $, cliquer, choisir, gardee: relue } = pageDeLaFaction({ demarrer, jeu: JEU, partie });
     const gardee = (): Partie & { readonly catalogue?: Catalogue } => relue()!;
     choisir('bande-de-mordheim');
-    prendreUnChef();
     const mener = () => {
       for (let n = 0; n < 40; n++) {
         const armee = $('.vue [data-zone="fenetre.gestes"] .plaque.armee, .vue [data-zone="fenetre.corps"] .plaque.armee');
@@ -51,7 +50,7 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
       const montre = document.querySelector<HTMLElement>('.apercu-du-jeu')!;
       expect([montre.hidden, montre.textContent!.includes(a.nom), !a.pied || montre.textContent!.includes(a.pied)], `l’aperçu de ${a.nom} montré au survol`).toEqual([false, true, true]);
     };
-    cliquer($('.vue [data-element="bouton"][data-id="creation"]'));
+    cliquer($('.chefs [data-id="creation"]'));
     menerLaCreation(racine, cliquer, gardee, () => {
       mener();
       const etape = $('[data-piece="etapes"] .en-cours')?.dataset.id ?? '';
@@ -75,7 +74,7 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
     expect(vus.cases.every((a) => a && a.nom.length > 2 && a.pied), 'chaque case du profil : son nom entier, sa source').toBe(true);
 
     const etat = gardee();
-    const heros = etat.party[1];
+    const heros = etat.party[0];
     const cat = catalogueDu(etat);
     const fiche = pose(ficheDuHeros(zonesDeLaFiche(etat, { porteur: heros.id }), dessinsDeLaPage(() => etat), { pressee: 'section/talents' }));
     const cases = [...fiche.querySelectorAll<HTMLElement>('.carac')].map((c) => c.dataset.apercu && JSON.parse(c.dataset.apercu) as Apercu);

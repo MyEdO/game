@@ -2,6 +2,6 @@
 import { pageDeCampagne } from '../../hotes/pions/pageDeCampagne';
 import { JEU, partie } from './partie';
 
-export const demarrer = pageDeCampagne({ partie, joueur: JEU, titre: 'Malepierre', adresse: import.meta.url });
+export const demarrer = pageDeCampagne({ partie, joueur: JEU, titre: 'Malepierre', decor: ['ruine-corrompue'], adresse: import.meta.url });
 
 if (import.meta.main) demarrer();

@@ -8,6 +8,7 @@
 .champ>input{padding-left:10px;text-indent:2px}
 .champ>textarea{height:auto;min-height:76px;padding:8px 12px;resize:none}
 .champ>input::placeholder,.champ>textarea::placeholder{font-style:italic;color:var(--encre-2);opacity:1}
+.champ.en-titre>input{height:44px;font-family:"Grenze Gotisch",serif;font-weight:600;font-size:26px}
 .champ.en-saisie{display:grid}
 .champ.en-saisie>input{-webkit-text-fill-color:transparent}
 .champ.en-saisie>input,.champ>.valeur-saisie{grid-area:2/1}
@@ -20,21 +21,16 @@
 .fond.bois .champ>.valeur-saisie{color:var(--ivoire)}
 .fond.bois .curseur-texte{background:var(--ivoire)}
 /* la case à cocher (`caseACocher`) : la case native cachée, le trou de fer, de laiton plein de sa coche une fois cochée ;
-   son libellé, puis ce qu'elle octroie au bout ; fermée, éteinte */
+   son libellé */
 .case-a-cocher{--ecart:9px;display:flex;align-items:center;gap:var(--ecart);min-height:24px;font-size:13.5px;color:var(--encre);cursor:pointer}
 .case-a-cocher>input{flex:none;appearance:none;width:0;height:0;margin:0 calc(-1*var(--ecart)) 0 0;outline:none}
 .case-a-cocher>.trou{flex:none;box-sizing:border-box;width:17px;height:17px;border-radius:2px;display:grid;place-items:center;color:#2a1a08;background:rgba(255,245,215,.35);box-shadow:inset 0 1px 3px rgba(40,25,5,.6),0 0 0 1px rgba(60,40,20,.75)}
 .case-a-cocher>.trou>svg{display:none}
-.case-a-cocher>input:checked+.trou{background:linear-gradient(135deg,var(--laiton-ombre) 0%,var(--laiton) 22%,var(--or-eclat) 45%,var(--or-moyen) 62%,var(--laiton-ombre) 100%);box-shadow:0 1px 3px var(--ombre),0 0 0 1px var(--contour)}
+.case-a-cocher>input:checked+.trou{background:linear-gradient(135deg,var(--laiton-ombre) 0%,var(--dorure-laiton) 22%,var(--dorure-eclat) 45%,var(--dorure) 62%,var(--laiton-ombre) 100%);box-shadow:0 1px 3px var(--ombre),0 0 0 1px var(--contour)}
 .case-a-cocher>input:checked+.trou>svg{display:block}
-.case-a-cocher>input:focus-visible+.trou,.case-a-cocher:hover>input:enabled+.trou{box-shadow:0 0 0 1px var(--contour),0 0 0 2px var(--laiton),0 0 6px var(--halo-vif)}
-.case-a-cocher:has(>input:disabled){cursor:default}
+.case-a-cocher>input:focus-visible+.trou,.case-a-cocher:hover>input+.trou{box-shadow:0 0 0 1px var(--contour),0 0 0 2px var(--laiton),0 0 6px var(--halo-vif)}
 .case-a-cocher>span{flex:1;min-width:0}
-.case-a-cocher>b{font-weight:600;font-size:12.5px;color:var(--encre-2)}
-.case-a-cocher>input:checked~b{color:var(--sang)}
-.fond.bois .case-a-cocher{color:#e6dabd}
-.fond.bois .case-a-cocher>b{color:#a8997a}
-.fond.bois .case-a-cocher>input:checked~b{color:var(--or)}
+.fond.bois .case-a-cocher{color:var(--creme-3)}
 .fond.bois .case-a-cocher>input:not(:checked)+.trou{background:#150c07;box-shadow:inset 0 1px 3px var(--noir),0 0 0 1px var(--filet-or)}
 /* la liste à choisir (`listeAChoisir`, MyEdO/game#5805, MyEdO/game#5814) : son champ, le bouton qui le vide et le chevron ;
    déroulée sous lui (`poserLePanneau`, hors de ce qui défile), ses colonnes côte à côte ou ses résultats à plat sous leurs en-têtes, et la fiche de l'entrée tenue ;
@@ -77,3 +73,42 @@
 .champ>.cases b{flex:1;height:58px;display:grid;place-items:center;font-size:30px;line-height:58px;color:var(--sepia);background:rgba(255,248,222,.55);border-radius:2px;box-shadow:inset 0 1px 3px rgba(60,35,5,.55),0 0 0 1px rgba(60,40,20,.7)}
 .champ>.cases>input{position:absolute;inset:0;z-index:-1;margin:0;padding:0;border:0;opacity:0}
 .champ>.cases:has(>input:focus-visible)>b{box-shadow:inset 0 1px 3px rgba(60,35,5,.55),0 0 0 2px var(--laiton)}
+/* le champ à l'étroit, au bout d'une ligne de liste ou dans un tableau : sa valeur centrée, un nombre en chiffres et sans ses flèches */
+:is(.ligne-de-liste,.tableau-de-saisie td)>.champ>input{height:30px;padding:2px;text-indent:0;text-align:center}
+:is(.ligne-de-liste,.tableau-de-saisie td)>.champ>input[type=number]{appearance:textfield;font-family:"Chiffres",sans-serif;font-weight:600;font-size:14px}
+:is(.ligne-de-liste,.tableau-de-saisie td)>.champ>input::-webkit-inner-spin-button{appearance:none;margin:0}
+/* le tableau de saisie (`tableauDeSaisie`) : ses têtes à la rouille, un filet entre ses rangs ; `centre` :
+   des rangs et des colonnes égaux aux valeurs centrées, le nom du rang à gauche */
+.tableau-de-saisie{width:100%;border-collapse:collapse;font-size:14px;line-height:18px;text-align:left}
+.tableau-de-saisie th{padding:2px 4px;font-family:"Fell SC",serif;font-weight:400;font-size:13px;color:var(--rouille)}
+.tableau-de-saisie th[title]{cursor:help}
+.tableau-de-saisie td{padding:1px 4px;border-top:1px solid var(--filet-encre);vertical-align:middle}
+.tableau-de-saisie.centre{table-layout:fixed;text-align:center}
+.tableau-de-saisie.centre tr{height:28px}
+.tableau-de-saisie.centre :is(th,td){padding-inline:1px;line-height:20px}
+.tableau-de-saisie.centre th[scope="row"]{width:52px;text-align:left}
+/* sur un écran étroit, un rang sans `centre` se lit sur deux lignes : son nom, puis ses cellules, chacune derrière sa tête */
+@media (max-width:560px){
+  .tableau-de-saisie:not(.centre),.tableau-de-saisie:not(.centre)>tbody{display:block}
+  .tableau-de-saisie:not(.centre) tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:5px 2px}
+  .tableau-de-saisie:not(.centre) tr+tr{border-top:1px solid var(--filet-encre)}
+  .tableau-de-saisie:not(.centre) th:not(:first-child){display:none}
+  .tableau-de-saisie:not(.centre) :is(th,td){width:auto;padding:0;border:0}
+  .tableau-de-saisie:not(.centre) td:first-child{flex:1 0 100%;font-family:"Fell",serif;font-size:15px}
+  .tableau-de-saisie:not(.centre) td:not(:first-child){display:flex;align-items:center;gap:6px;min-width:0}
+  .tableau-de-saisie:not(.centre) td:is(:empty,:last-child:not([data-tete])){margin-left:auto}
+  .tableau-de-saisie:not(.centre) td[data-tete]:not(:first-child,:empty)::before{content:attr(data-tete);flex:none;font-family:"Fell SC",serif;font-size:13px;color:var(--rouille)}
+  .tableau-de-saisie:not(.centre) td>.champ{width:48px}
+}
+/* le cadenas (`cadenas`), à la hauteur du champ qu'il garde ; figé, doré comme la valeur tenue d'un choix */
+.cadenas{display:inline-grid;place-items:center;flex:none;width:30px;height:38px;padding:0;border:0;border-radius:2px;color:var(--encre-2);background:var(--voile);box-shadow:0 0 0 1px var(--filet-encre)}
+.cadenas:hover{color:var(--encre);background:var(--voile-fort)}
+.cadenas.fige{color:var(--sur-dorure);background:linear-gradient(180deg,var(--dorure-eclat),var(--dorure) 60%,var(--dorure-laiton));box-shadow:0 0 0 1px var(--trait-encre)}
+/* le choix pas à pas (`pasAPas`) : la valeur tenue entre deux flèches, dont la prise déborde le dessin */
+.pas-a-pas.choix{display:inline-flex;align-items:center;gap:6px;padding:2px 5px 3px;border-radius:3px;box-shadow:0 0 0 1px var(--trait-encre);background:linear-gradient(180deg,var(--dorure-eclat),var(--dorure) 60%,#9a7830)}
+.pas-a-pas.choix .pas{position:relative;display:flex;margin:0;padding:0;border:0;background:none}
+.pas-a-pas.choix .pas:disabled{cursor:default}
+.pas-a-pas.choix:has(.pas:enabled) .pas:disabled{opacity:.35}
+.pas-a-pas.choix b{font-weight:400;font-size:13px;color:#2a1a08;white-space:nowrap;min-width:92px;text-align:center}
+.pas-a-pas.choix svg{stroke:#2a1a08}
+.pas-a-pas.choix .pas::after{content:"";position:absolute;inset:-9px -6px}

@@ -1,7 +1,7 @@
 /**
  * Schéma de `mutations.json` — Mutations (entités, LDB 19 l.112-165 + suppléments), d'où dérive
  * `MutationData` (`src/data/index.ts`). L'état
- * d'exécution (`EtatDeMutation` : `roll`, `usure`, `talentsAcquis`) n'appartient PAS à l'entité éditable — porté
+ * d'exécution (`EtatDeMutation` : `roll`, `usure`, `talentsAcquis`, `cibles`) n'appartient PAS à l'entité éditable — porté
  * seulement par l'INSTANCE tirée ou attachée (hors dataset).
  */
 import { z } from 'zod';

@@ -7,6 +7,7 @@ import type { Element, Jeu, PanneauDeLHote } from '../../src/hote/elements';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
+import { fenetreDuCombat } from '../../src/hote/fenetreDeCombat';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import type { TitreDuJeu } from '../../src/hote/accueil';
 import type { AnySlot, JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
@@ -30,7 +31,8 @@ export interface GestionDeCompagnie {
 }
 
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. `commerce` : les
- *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. */
+ *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. `duJet` : la fenêtre
+ *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. */
 export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
   const etat = o.partie.etat();
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
@@ -47,6 +49,7 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
   }
   const fermer = <Z extends Partial<ZonesDeLEcran>>(z: Z) => refaireLesZones(z as Z & { [K in keyof Z]: Element[] }, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e));
   return {
+    duJet: fenetre && zones['fenetre.corps'].some((e) => e.type === 'jet') ? fermer(fenetreDuCombat(etat, projection, fenetre, zones)) : null,
     lieu, disposition, monde: projection.monde, zones: fermer({ ...zones, ...(panneau ? null : zonesDeLArrivee(etat, projection)) }),
     commerce: (tenue: TenueAuCommerce) => {
       const duCommerce = panneau ? null : zonesDuCommerce(etat, projection, fenetre, zones, tenue);

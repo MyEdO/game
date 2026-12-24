@@ -594,6 +594,17 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                               avec une autre place de la scène), `seatIsOccupiable`/`seatPoseOf`,
                               `assignSeat`/`releaseSeat` et l'élagage (`pruneSeatAssignments`,
                               `releaseUnavailableSeats`). PUR : aucun store, aucun rendu, aucun `gameIso`
+  monde/espaceDeLaScene.ts    ESPACE CONTINU d'une scène (#7456) : où un corps d'un rayon donné tient et par où il passe,
+                              dedans et dehors, sans case, sur le bâti que la 3D dessine (`deposerLeBati`) ; `Pt.z` y
+                              est l'étage, fractionnaire sur une volée ; une vis de tour lie ses paliers sans
+                              arrêt, la ronde est à l'étage où ses tours s'ouvrent. Ses chemins et leur portée viennent du graphe
+                              de visibilité de `monde/cheminsLibres.ts`, ses bâtiments de `monde/batiment/`
+                              (`plan.ts`, `espaceLibre.ts`). Il dit ce qui sépare deux corps, leur niveau
+                              (`memeNiveau`), les portes au contact, où un corps tient, glisse et tombe, et ce qui cache
+                              un corps à un œil (`Espace.regard`, `monde/regard.ts`). Lu par `immersion` et, dans le
+                              noyau, par les distances, les poses, les portes, l'atteinte, les places, la Ligne de Vue,
+                              les zones et la vision (`footprint.ts`, `spawn.ts`, `roomPortals.ts`, `path.ts`,
+                              `combatGeometry.ts`, `lineOfSight.ts`, `zones.ts`, `vision.ts`)
   monde/campaignNarratif.ts NARRATIF VIDE d'un paquet de campagne (#765) : `emptyNarratif` pose une liste vide par
                             registre (`REGISTRES_NARRATIFS`). Le bloc (`NarratifBlock` et ses types frères) vit
                             avec son schéma, `data/schemas/defs-scenes/narratif.ts` : EMBARQUÉ dans le JSON du
@@ -792,7 +803,9 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             boutons à sa suite ; `rangDeLEntite` : une `Entite` au rang du kit, tous ses boutons au bout
                             du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans : `lieu`, `combat`,
                             `fenetreDeCombat`, `hameau`, `voyage`, `gestion`,
-                            `recit` et `edition`, l'outil d'édition sur `ZonesDeLEditeur`, sans titre ; chaque cadre
+                            `faction` (`faction.ts`), `fondation` (`fondation.ts`), `table` (`tableEnLigne.ts`),
+                            `recit` et `edition`, l'outil d'édition sur `ZonesDeLEditeur`, sans titre, et `atelier`, un outil à barre,
+                            liste et fiche sur sa vue en données (`atelier.ts`, `VueDeLAtelier`), à taille réelle ; chaque cadre
                             à son rôle de `CADRES`, son ruban (vide, aucun), son `fond` (celui de `cadreA`) et les zones de
                             `ZonesDeLEcran`, `ZonesDuSalon`, `ZonesDuRecit` et `ZonesDeLEditeur` qu'il porte,
                             chaque entité d'un cadre à son rang, son contenu en liste qui défile ou, cadre `rangee`, dans
@@ -800,6 +813,10 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre, s'il
                             en a un, par `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et la plaque (`plaque`) du geste
                             qui fait avancer l'écran, que le projet décrit par son id, son libellé et son refus, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran, lieu compris).
+                            Il rend un `EcranMonte`, seule chaîne que `poserLEcran` (`pose.ts`) accepte : la pose
+                            remplace zone par zone et garde clic, frappe, focus et défilement ; `poserLesCouches`, `poserLeDialogue` et
+                            `poserLImpression` posent le reste d'une page. Le mur `murs/dom-projet` (`oxlint.config.mjs`) refuse à
+                            `hotes/pions` d'écrire son HTML, hors les fichiers qu'il nomme.
                             `ecran.css` porte aussi l'écran à surface (`.ecran-a-surface`, `.surface-de-l-ecran`) : une
                             surface vivante plein écran, sœur de l'écran plein `lieu` qui la couvre et jamais dans sa scène
                             fixe, que la carte des pions monte (`hotes/pions/ecranDeLaCarte.ts`) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
@@ -816,16 +833,20 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Le [guide du kit](plans/5236/README.md) recense les cinq configurations web, le projet natif et leurs recettes. Un projet web déclare son titre et son thème
                             à `construireUnePage` (`scripts/web/construire-une-page.mjs`). Elle produit le document et
                             sert `kit.css`, ses polices et `pions.css` selon le thème (`themes/`, campagne dans `pions/`).
+                            La matière des primitives se choisit (`hotes/kit/themes.ts`) : bois, ou matière unie claire ou sombre
+                            (`themes/uni.css`), posée à la racine du document par `installerLaPage` et
+                            choisie aux options de chaque page (`choisirLeTheme`, `hotes/pions/page.ts`).
                             La vue de gestion (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion ou le panneau et
                             transmet les gestes à la partie du groupe d'une campagne (`joueurDeCampagne.ts`) ou à la colonie.
                             `hotes/pions/editeurDuPlateau.ts` monte le gabarit d'édition sur une scène ou une carte.
                             En campagne, le kit compose la barre, les volets, les couches du plan et l'inspecteur.
                             La vue de dessus (`planDeScene.ts`) montre la couche active, la carte (`carteDEdition.ts`)
-                            affiche les lieux et les distances. Le placement de rencontre conserve la vue isométrique.
+                            affiche les lieux et les distances. Le placement de rencontre montre
+                            le plateau et les figurines du combat (`pionPose`, `fondDeGroupe.ts`).
                             Les cadres se renouvellent sans perdre la surface. Les planches de référence passent par
                             `hotes/kit/fichier.ts` et restent dans le stockage local du navigateur via `calquesDEdition.ts`.
                             Pour une rencontre, l'Atelier demande une session `placementDePersonnages`. Le noyau limite
-                            les gestes aux personnages. L'hôte ajoute les commandes de rencontre par `placementDeRencontre.ts`.
+                            les gestes aux personnages. L'hôte ajoute le nom de la rencontre, son terrain et « Terminé » (`pageDAtelier.ts`).
                             La page d'aventure (`hotes/pions/pageDAventure.ts`) garde la position du panorama, pose
                             les aperçus du livre (`bulles.ts`), cadre le groupe sur son plateau (`fondDeGroupe.ts`)
                             et transmet les gestes du carton ouvert ou de la page.
@@ -842,11 +863,11 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             Les fiches de PNJ et du catalogue (`hotes/pions/ficheDePnj.ts`) rendent le profil et les
                             sections. Le texte, le Markdown et la vue imprimée lisent les mêmes données de la fiche
                             (`src/hote/ficheDePnj.ts`). L'Atelier (`hotes/pions/pageDAtelier.ts`) affiche l'encadré en
-                            Alegreya. Dans `projets/atelier-pnj/construire.mjs`, `atelier-classique` choisit la palette
-                            claire de la v1 et `atelier` garde les cadres communs. L'impression et la copie Word emportent la charte Georgia de la v1 (`7ce0a72a6`,
-                            `SBI`) par `hotes/kit/encadreImprime.ts`. À 196 mm de large, au-delà de 60 % des 283 mm utiles,
-                            la fiche passe en paysage sur deux colonnes. La recette `node scripts/recette/impression-atelier.mjs`
-                            compare les encadrés des deux thèmes et écrit leurs PDF dans `dist/impression-atelier/`.
+                            Alegreya (`hotes/pions/ficheDePnj.css`), dans la matière du kit ; `hotes/kit/themes/atelier.css` place
+                            ses pièces. L'impression et la copie Word emportent la charte Georgia de la v1 (`7ce0a72a6`, `SBI`) par
+                            `hotes/kit/encadreImprime.ts`, dont l'encadré lit aussi les teintes (`PAPIER`). À 196 mm de large, au-delà
+                            de 60 % des 283 mm utiles, la fiche passe en paysage sur deux colonnes. La recette
+                            `node scripts/recette/impression-atelier.mjs` joue la page et écrit ses PDF dans `dist/impression-atelier/`.
                             Les maquettes chargent le kit
                             en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
                             `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`) et l'interprète des gabarits (`monterLeGabarit`), et leur `gestes.css`
@@ -1054,7 +1075,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   (donner un objet — `trappingId` = id du CATALOGUE → objet à stats ; `custom` = nom libre hors-base → objet
   `misc` ; aucun inventaire de groupe), **ops** (GameOps, dont `px` pour les PX et `money` à `groupe` pour la bourse du groupe), startCombat, **transition**
   (scène+entry), startDialogue, **test** (compétence + difficulté + `onSuccess`/`onFailure`),
-  endDialogue. Tout est appliqué par `applyEffects` dans le store. Les sites de Condition et d'Effet d'un paquet
+  endDialogue, **engendrer** (tirer un générateur composé : un personnage réécrit ou une affaire en objectif). Tout est appliqué par `applyEffects` dans le store. Les sites de Condition et d'Effet d'un paquet
   s'énumèrent par UN module (`defs-scenes/sites-de-paquet.ts`), que lisent les références narratives et la
   garde « lu ⇒ produit » (`projets/jeu-de-role/suites/drapeau-lu-produit.test.ts`).
 - **Moteur de campagne** : transitions de scènes (registre depuis `campaign`), tests de

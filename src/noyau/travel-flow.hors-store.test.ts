@@ -21,6 +21,8 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './ba
 import { avecLesProfils, saisonsDuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
+import { imposerLesD100 } from './battleRng.testkit';
+import { bonus } from '../engine/characteristics';
 import type { BatchParticipant } from './pendings';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
@@ -94,6 +96,7 @@ import { bibliothequeDe, entreeDe, livreAugmente, type Catalogue } from '../data
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { dangersDeLaRoute } from './bandeDeRencontre';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 
 let banc: Banc;
@@ -479,7 +482,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     verifierLeRepli();
     const rencontre = rencontreCourante();
     expect(rencontre.table?.result ?? null).toBeNull();
-    expect(FLOWS.cascadeTirage.picker?.(rencontre, undefined, get())).toMatchObject({ des: { n: faces.length, sides } });
+    expect(FLOWS.cascadeTirage.picker?.(rencontre, undefined, get())).toMatchObject({ tirage: { des: { n: faces.length, sides } } });
     expect(get().travelPlan?.evenements ?? []).toEqual([]);
     const des = vi.spyOn(battleRng(), 'int').mockImplementation(desEnSuite(faces).int);
     try {
@@ -639,7 +642,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
   it.each([true, false])('pendant la halte, l’incubation acquise en route attend l’arrivée seulement par Étapes (%s)', (etapes) => {
     banc.recomposer(avecLesProfils(catalogueDuBanc({ 'voyage-etapes': etapes })));
     seedBattleRng(1);
-    const rhume = () => contractDisease('rhume-commun', makeRNG(2), { incubation: 1, duration: 5 })!;
+    const rhume = () => contractDisease('rhume-commun', { incubation: 1, duration: 5 })!;
     const auDepart = hero({ id: 'ancien', diseases: [rhume()], items: [ration('ancien')] });
     const enRoute = hero({ id: 'nouveau', items: [ration('nouveau')] });
     // 60 km : le lendemain de la halte est encore en route.
@@ -867,16 +870,16 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
  * NOMMÉE une seule fois.
  */
 describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seule grandeur', () => {
-  function attelage(): { lead: Combatant; aide: Combatant } {
-    const lead = hero({ id: 'lead', label: 'Lead', skills: [{ id: 'conduite-d-attelage', advances: 40 } as never] });
+  function attelage(avances: number): { lead: Combatant; aide: Combatant } {
+    const lead = hero({ id: 'lead', label: 'Lead', skills: [{ id: 'conduite-d-attelage', advances: avances } as never] });
     const aide = hero({ id: 'aide', label: 'Aide', skills: [{ id: 'conduite-d-attelage', advances: 5 } as never] });
     return { lead, aide };
   }
 
-  function ouvreJournee(): void {
+  function ouvreJournee(avances = 40): void {
     reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
-    const { lead, aide } = attelage();
+    const { lead, aide } = attelage(avances);
     banc.setState({ party: [lead, aide], gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
     get().chargerLeProjet({ scenes: [sceneA(), sceneB()], entryId: 'lieu-a-scene', worldMap: { id: 'c', label: 'c', places: [
       { id: 'pa', label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a-scene' } },
@@ -994,6 +997,17 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   };
   const probleme = (id: string) => entreeDeDonnee({ category: 'problemesVehicule', id }, { nature: 'problemeDeVehicule', vehicule: nomDe(get().travelPlan!.vehicle!) });
   const coque = () => get().travelPlan!.vehicle!;
+  const D2D10 = { n: 2, sides: 10 };
+  const desOuverts = () => (get().pendingCascade?.participants ?? []).filter((e) => e.kind === 'operationsDe' && !e.de!.result).map((e) => [e.actorId, e.de!.spec]);
+  /** Le km raté de 6 DR, joué par la porte, tire la rangée du d100 `d100` ; rend les entrées dites depuis. EDOC 07 l.253 */
+  function raterLeKm(d100: number): readonly EntreeDuJournal[] {
+    ouvreJournee(5);
+    const avant = get().journal.length;
+    imposerLesD100(50, 50, 50, d100); // le d100 du km, reposé à 100 ; les deux bêtes ; la table
+    expect(avanceEtapeCascade(get, () => 100)).toBe('rythmeForceATerre');
+    vi.restoreAllMocks();
+    return get().journal.slice(avant);
+  }
   const etatsDe = (c: Combatant) => c.conditions.map((e) => e.id);
 
   it('EDOC 07 l.253 — un Échec ordinaire du conducteur ne tire aucun Problème de véhicule', () => {
@@ -1008,7 +1022,6 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     const tiree = problemeTire('incontrolable');
     // Le conducteur et son aide tombent Inconscients pendant le km (LDB 16 l.113).
     banc.setState({ party: get().party.map((h) => ({ ...h, conditions: [...h.conditions, { id: 'inconscient', value: 1 }] })) });
-    const intacte = coque().wounds.current;
     const out = applierDe('rythmeForceATerreVehicule')!(get, set, tiree, get().party[0], { steps: [tiree], index: 0 });
     expect(out?.insert ?? [], 'aucune reprise de contrôle à jouer').toEqual([]);
     expect(out?.applique?.slice(0, 3)).toEqual([
@@ -1016,8 +1029,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
       { sorte: 'refus', raison: refusPersonneNePeutTenter({ skill: { id: 'conduite-d-attelage' } }) },
       probleme('accident'),
     ]);
-    expect(etatsDe(coque())).toContain('vehicule-hors-d-usage');
-    expect(coque().wounds.current).toBeLessThan(intacte);
+    expect(desOuverts()).toEqual([[undefined, D2D10], ['lead', D2D10], ['aide', D2D10]]);
   });
 
   it('EDOC 07 l.274 — « Endommagé » : la coque garde ses Blessures, ne roule plus qu’au pas, et nul n’est blessé', () => {
@@ -1029,14 +1041,29 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect([coque().wounds.current, get().party.map((h) => h.wounds.current)]).toEqual([intacte, indemnes]);
   });
 
-  it('EDOC 07 l.268 — « Cassé » au pas de course se traite comme un Accident : la coque hors d’usage, chaque occupant blessé', () => {
-    ouvreJournee();
+  it('EDOC 07 l.268 — « Cassé » au pas de course se traite comme un Accident : ses dés tombés, la coque hors d’usage, chaque occupant blessé', () => {
+    const dites = raterLeKm(80);
+    expect(dites.filter((e) => e.sorte === 'donnee')).toEqual([probleme('casse'), probleme('accident')]);
     const [intacte, indemnes] = [coque().wounds.current, get().party.map((h) => h.wounds.current)];
-    const out = jouerLeProbleme('casse');
-    expect(out?.applique?.slice(0, 2)).toEqual([probleme('casse'), probleme('accident')]);
+    expect(etatsDe(coque()), 'rien avant la chute des dés').toEqual([]);
+    expect(desOuverts(), 'la coque et chaque occupant ont le leur').toEqual([[undefined, D2D10], ['lead', D2D10], ['aide', D2D10]]);
+    const roulante = coque();
+    avanceEtapeCascade(get, () => 20);
     expect(etatsDe(coque())).toEqual(['vehicule-hors-d-usage']);
-    expect(coque().wounds.current).toBeLessThan(intacte);
+    expect(coque().wounds.current).toBe(Math.max(0, intacte - (20 - bonus(roulante.characteristics.endurance))));
+    avanceEtapeCascade(get, () => 20);
+    avanceEtapeCascade(get, () => 20);
     get().party.forEach((h, i) => expect(h.wounds.current, h.id).toBeLessThan(indemnes[i]));
+  });
+
+  it('la journée ne s’achève qu’une fois tombé le dernier dé de l’accident (EDOC 07 l.229, l.284)', () => {
+    raterLeKm(100);
+    for (const reste of [2, 1, 0]) {
+      expect(get().travelPlan, 'le trajet attend').not.toBeNull();
+      avanceEtapeCascade(get, () => 2);
+      expect(desOuverts()).toHaveLength(reste);
+    }
+    expect(get().journal[get().journal.length - 1]).toMatchObject({ sorte: 'jalon', jalon: { flux: 'voyage', moment: 'arrivee' } });
   });
 
   it('reprise de contrôle : MÊME conducteur soutenu que le km, sur les DEUX surfaces (B4)', () => {
@@ -1061,7 +1088,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect(issue(true)).toEqual([]);
     expect(etatsDe(coque())).toEqual([]);
     expect(issue(false)[0]).toEqual(probleme('accident'));
-    expect(etatsDe(coque())).toEqual(['vehicule-hors-d-usage']);
+    expect(desOuverts()).toEqual([[undefined, D2D10], ['lead', D2D10], ['aide', D2D10]]);
   });
 });
 
@@ -1288,7 +1315,7 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
     expect(get().pendingTest).not.toBeNull();
     expect(get().party[0].diseases?.map((d) => d.id)).toContain(MALADIE);
     expect(get().pendingCascade?.participants.map((s) => s.kind)).toEqual(['jetDeTestDeScene', 'effet']);
-    expect(get().suspendedCascades.map((s) => [s.purpose, s.cursor, s.participants.length])).toEqual([['travelDay', 1, 1]]);
+    expect(get().suspendedCascades.map((s) => [s.purpose, s.cursor, s.participants.length])).toEqual([['travelDay', 1, 2]]);
     expect([jours(), get().pendingRest]).toEqual([0, null]);
 
     get().jetLancer('test');
@@ -1317,8 +1344,8 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
     expect(jouerLeJour([maladie], carteAuSlot), 'la carte, seule, une fois').toEqual([titreDeMaladie]);
   });
 
-  it('[inflictDisease, exposureNight] : le Test d’exposition passe avant la carte de maladie, puis le jour se dénoue une fois', () => {
-    expect(jouerLeJour([maladie, exposition]), 'le Test, puis la carte').toEqual(['test', titreDeMaladie]);
+  it('[inflictDisease, exposureNight] : la carte de maladie et son dé passent avant le Test d’exposition, puis le jour se dénoue une fois', () => {
+    expect(jouerLeJour([maladie, exposition]), 'la carte, puis le Test ; le dé tombe sans fenêtre').toEqual([titreDeMaladie, 'test']);
   });
 
   it('[exposureNight, inflictDisease] : la carte rejoint le Test, qui n’a pas de pilote, puis le jour se dénoue une fois', () => {
@@ -2336,6 +2363,71 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
 
   it('hors d’une journée de voyage terrestre, l’embuscade de la route est refusée', () => {
     expect(refusDOpDuMonde(get(), { op: 'embuscadeDeRoute', surpris: true })).toEqual({ motif: 'horsDeLaJournee' });
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// #7502 — une embuscade dont la rencontre attend un adversaire oppose une bande tirée au hasard, selon la route et sa région
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+describe('Embuscade à adversaire : une bande tirée des dangers de la route (#7502)', () => {
+  const VALEUR = 3000;
+  const plateau: Scene = { ...emptyScene('scene-test', 24, 16), id: 'plateau', label: 'Le plateau', entryPoints: { adverse: { x: 16, y: 8 } }, encounters: [{ id: 'rencontre', members: [], adversaire: { id: 'adverse' } }] };
+  const carteDuFief = (region: Partial<NonNullable<WorldMap['regions']>[number]>, route: Partial<MapRouteTrace>): WorldMap => ({
+    ...map({ km: 30, perilDie: 0, region: { id: regionDeTest('fief') }, ambush: { scene: { id: 'plateau' }, encounter: 'rencontre' }, ...route }),
+    regions: [{ id: regionDeTest('fief'), label: 'Fief', milieux: ['foret-temperee'], ...region }],
+  });
+  const deLaRegion = { valeurDesRencontres: VALEUR, provenanceDeLaValeurDesRencontres: { maison: 'fixture' } };
+  const HOSTILE: RangeeDEtape = {
+    ...rangeeDeFixture('territoire-hostile'),
+    consequence: {
+      kind: 'choix', invite: 'Traverser',
+      oui: { kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: 'tous' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'embuscadeDeRoute', surpris: true }] } } },
+      non: { kind: 'sequence', etapes: [] },
+    },
+  };
+  const RANGEES = {
+    'Territoire hostile': { route: {}, graine: 5, poser: () => { allumerLesEtapes(); poserLesTablesDuVoyage(undefined, () => HOSTILE); } },
+    'Attaqués !': { route: { perilDie: 8 }, graine: 326, poser: () => { retablirLaPartie('voyage-etapes'); poserLesTablesDuVoyage(PERIPETIE_ATTAQUE); } },
+  } as const;
+  afterEach(() => { retablirLaPartie('voyage-etapes'); });
+  const maladroits = (n: number, p: Partial<Combatant> = {}) => Array.from({ length: n }, (_, i) => hero({ id: `h${i}`, label: `H${i}`, ...p, characteristics: { ...hero().characteristics, agilite: 1, initiative: 1, ...p.characteristics } }));
+  /** Part sur la route du fief à la graine de la rangée, jusqu'à la fin du jour : traverser, et manquer le Test. */
+  const voyager = (rangee: keyof typeof RANGEES, party: Combatant[], region: Parameters<typeof carteDuFief>[0] = deLaRegion): void => {
+    const { route, graine, poser } = RANGEES[rangee];
+    setup(carteDuFief(region, route), party, [sceneA(), sceneB(), plateau]);
+    poser();
+    seedBattleRng(graine);
+    get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
+    for (let i = 0; i < 60 && get().pendingCascade; i++) avanceEtapeCascade(get, undefined, () => 'oui');
+  };
+  const bande = () => { const then = get().travelRecap?.then; return then?.kind === 'ambush' ? then.bande : undefined; };
+  const candidats = () => garanti(dangersDeLaRoute(get().worldMap!, { id: 'r1' }, get().catalogue), 'r1', 'dangers').candidats;
+
+  for (const rangee of ['Territoire hostile', 'Attaqués !'] as const) {
+    it(`« ${rangee} » : la bande tient sous la valeur de la région, et le combat l’oppose au groupe`, () => {
+      voyager(rangee, maladroits(4));
+      const tiree = garanti(bande(), rangee, 'bande tirée');
+      expect(tiree.length).toBeGreaterThan(0);
+      const valeur = tiree.reduce((s, b) => s + b.effectif * garanti(candidats().find((c) => c.profil === b.profil), b.profil, 'agresseur de la route').valeur, 0);
+      expect(valeur).toBeLessThanOrEqual(VALEUR);
+      get().fenetreFermer('recitDeVoyage');
+      const ennemis = get().battle!.combatants.filter((c) => c.kind !== 'heros').map((c) => c.creatureId).sort();
+      expect(ennemis).toEqual(tiree.flatMap((b) => Array<string>(b.effectif).fill(b.profil)).sort());
+      expect(get().scene?.id, 'une copie : la scène d’auteur reste vierge').not.toBe('plateau');
+    });
+  }
+
+  it('la force du groupe ne change pas la bande', () => {
+    const tirage = (party: Combatant[]) => { voyager('Attaqués !', party); return bande(); };
+    const faible = tirage(maladroits(1));
+    expect(faible).toBeDefined();
+    expect(tirage(maladroits(1, { characteristics: { ...hero().characteristics, 'capacite-de-combat': 90, force: 90, endurance: 90 }, xp: 20000 }))).toEqual(faible);
+  });
+
+  it('région sans valeur : l’embuscade reste sans objet, le jour continue', () => {
+    voyager('Attaqués !', maladroits(2), {});
+    expect(get().travelPlan?.interrupted ?? false).toBe(false);
+    expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([expect.objectContaining({ raison: { op: 'embuscadeDeRoute' } })]);
   });
 });
 

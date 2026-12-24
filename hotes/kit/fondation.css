@@ -1,0 +1,132 @@
+/* La partie qui se fonde et la table en ligne (`faction.ts`, `fondation.ts`, `tableEnLigne.ts`, MyEdO/game#5215,
+   MyEdO/game#5325) : la cité en ruine sous ses voiles, une bande en scène, sa tête, ses recrues, les écus. */
+:is(.faction-a-choisir,.bande-a-lever,.table-en-ligne) .entiere{font:16px/normal "Fell",serif;color:var(--ivoire)}
+:is(.faction-a-choisir,.bande-a-lever,.table-en-ligne) :is(ul,h1,p,dl,dd){margin:0;padding:0;list-style:none}
+:is(.faction-a-choisir,.bande-a-lever,.table-en-ligne) .decor-d-ecran::after{content:"";position:absolute;inset:0;background:var(--voile)}
+.de-pres .decor-d-ecran>svg{transform:scale(1.33333);transform-origin:50% 100%}
+.faction-a-choisir{--voile:linear-gradient(90deg,rgba(8,5,12,.82) 0,rgba(8,5,12,.55) 26%,transparent 46%),linear-gradient(0deg,rgba(6,4,8,.93) 0,rgba(6,4,8,.75) 15%,transparent 31%),linear-gradient(180deg,rgba(6,4,8,.55),transparent 14%)}
+.bande-a-lever{--voile:linear-gradient(180deg,rgba(8,5,12,.8),transparent 24%),linear-gradient(0deg,rgba(6,4,8,.93) 0,rgba(6,4,8,.7) 20%,transparent 42%)}
+.table-en-ligne{--voile:linear-gradient(180deg,rgba(8,5,12,.85),transparent 26%),linear-gradient(0deg,rgba(6,4,8,.93) 0,rgba(6,4,8,.75) 24%,transparent 48%)}
+.entiere>[data-rect]{position:absolute}
+.entiere .hors-vue{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:where(.entiere) :is(.demande,.tete-de-bande)>button,.nom-du-membre{all:unset;cursor:pointer}
+.entiere abbr[data-bulle]{text-decoration:none}
+.entiere :focus-visible{outline:2px solid var(--or-eclat);outline-offset:3px;border-radius:3px}
+.entiere :is(ul,.figures){pointer-events:none}
+.entiere :is(ul) :is(button,.visee){pointer-events:auto}
+
+/* l'écu : son champ, son parti clair, son bord */
+.ecu{display:block;--bord:#8a6d3b}
+.ecu .contour{fill:#120b06}
+.ecu .champ-de-l-ecu{fill:var(--fer-mat)}
+.ecu .parti{fill:#fff;opacity:.07}
+.ecu .bord{fill:none;stroke:var(--bord);stroke-width:4}
+
+/* une figure en scène, son ombre au sol, et le liseré vert de la cité */
+.fig{position:absolute;transform:translateX(-50%);filter:drop-shadow(0 0 1.5px rgba(176,255,130,.55)) drop-shadow(0 4px 5px rgba(0,0,0,.6));pointer-events:none}
+.fig svg{position:relative;display:block;overflow:visible;height:100%;width:auto}
+.fig>svg>:is(path,ellipse){display:none}
+.fig::before{content:"";position:absolute;left:50%;bottom:9%;width:44%;height:9%;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.55);filter:blur(5px)}
+.fig.loin{filter:brightness(.74) saturate(.85) drop-shadow(0 0 1.5px rgba(176,255,130,.5))}
+
+/* la faction à choisir */
+.faction-a-choisir .demande{font:400 15px "Fell SC";letter-spacing:2.4px;color:var(--creme-2)}
+.faction-a-choisir .regles{display:flex;justify-content:flex-end}
+.faction-a-choisir .choix-des-regles{display:flex;align-items:center;gap:10px;font:14px "Fell SC";letter-spacing:1.6px;color:var(--creme-2)}
+.faction-a-choisir .choix-des-regles .rubrique{font:inherit;letter-spacing:inherit}
+.faction-a-choisir .choix-des-regles .deux{display:flex;gap:6px}
+.faction-a-choisir .choix-des-regles .plaque{text-transform:uppercase}
+.presentation h1{font:600 58px/56px "Grenze Gotisch";color:#f7ead0;text-shadow:0 3px 14px #000}
+.presentation h1.long{font-size:44px;line-height:44px}
+.presentation .dep{margin:12px 0 0;font:18px "Fell SC";letter-spacing:1.6px;color:var(--or)}
+.presentation .mot{margin:18px 0 0;font:italic 19px/26px "Fell";color:#eaddc2;text-shadow:0 1px 6px #000}
+.presentation .faits{margin:20px 0 0;display:grid;grid-template-columns:86px 1fr;gap:10px 14px;align-items:center;font:17px/21px "Fell";color:#f2e6cd}
+.presentation .faits dt{font:14px "Fell SC";letter-spacing:1.4px;color:var(--creme-2)}
+.presentation .ecus{display:flex;gap:5px}
+.presentation .ecu{width:27px;height:31px;--bord:#c2482f}
+.fonder .plaque{width:100%;height:46px;font-size:19px}
+.rang-des-ecus{display:flex;justify-content:space-between;align-items:center}
+.rang-des-ecus>button{all:unset;position:relative;cursor:pointer;width:122px;display:grid;justify-items:center;gap:7px;opacity:.78}
+.rang-des-ecus .ecu{width:58px;height:67px;filter:saturate(.75) brightness(.85) drop-shadow(0 3px 5px #000)}
+.rang-des-ecus span{font:14px/16px "Fell SC";letter-spacing:.9px;text-align:center;color:#d8c9a8;white-space:nowrap}
+.rang-des-ecus>button:hover:enabled{opacity:1}
+.rang-des-ecus>.ici{opacity:1}
+.rang-des-ecus>.ici .ecu{width:82px;height:95px;--bord:#f2cf74;filter:drop-shadow(0 0 13px rgba(255,214,120,.55)) drop-shadow(0 4px 6px #000)}
+.rang-des-ecus>.ici span{color:#ffe9b0;font-size:15.5px}
+.rang-des-ecus>.prise{cursor:default}
+.rang-des-ecus>.prise .ecu{filter:grayscale(.85) brightness(.5)}
+.rang-des-ecus>.prise span{color:#8f8470}
+.rang-des-ecus>.prise em{position:absolute;top:22px;left:50%;transform:translateX(-50%) rotate(-7deg);z-index:1;box-sizing:border-box;max-width:122px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 10px 2px;background:linear-gradient(180deg,#e9dcc0,#c9b58a);border:1px solid #4a361c;border-radius:2px;color:#2a1807;font:600 17px "Grenze Gotisch";box-shadow:0 2px 5px #000}
+
+/* la tête d'une bande ou d'une table, et ses comptes */
+.tete-de-bande,div.tete-de-bande>button{display:flex;gap:16px;align-items:center}
+.tete-de-bande .ecu{flex:none;width:58px;height:67px;--bord:#f2cf74;filter:drop-shadow(0 3px 5px #000)}
+.tete-de-bande .titre{display:block;margin:0;font:600 38px/38px "Grenze Gotisch";color:#f7ead0;text-shadow:0 2px 10px #000;white-space:nowrap}
+.tete-de-bande .titre.long{font-size:28px}
+.tete-de-bande .sous{display:block;margin:3px 0 0;font:16px "Fell SC";letter-spacing:1.4px;color:var(--or)}
+.comptes{display:flex;justify-content:flex-end;gap:30px;text-align:right}
+.comptes>div{font:14px "Fell SC";letter-spacing:1.4px;color:var(--creme-2);white-space:nowrap}
+.comptes b{display:block;margin-top:2px;font:600 27px/27px "Grenze Gotisch";letter-spacing:0;color:#f7ead0}
+.comptes>.plaque{flex:none;align-self:center}
+
+/* les chefs à donner à la bande */
+.chefs .fig{z-index:0}
+.carte-chef{position:absolute;transform:translateX(-50%);bottom:26px;width:270px;text-align:center}
+.carte-chef b{display:block;font:600 27px/28px "Grenze Gotisch";color:#f7ead0;text-shadow:0 1px 6px #000}
+.carte-chef i{display:block;min-height:18px;margin:2px 0 9px;font:15px "Fell SC";letter-spacing:1px;color:var(--or)}
+.carte-chef .plaque{min-width:190px}
+.neuf{width:150px;height:212px;margin:0 auto 26px;border:2px dashed rgba(242,207,116,.6);border-radius:75px 75px 8px 8px;display:grid;place-items:center;font:600 74px "Grenze Gotisch";color:var(--or);background:rgba(10,7,12,.35)}
+
+/* les membres : la plaque de chacun sort à son survol ou à son choix, celle du chef reste */
+.visee{position:absolute;transform:translateX(-50%)}
+.nomme{position:absolute;z-index:60;transform:translateX(-50%);width:max-content;max-width:300px;text-align:center;text-shadow:0 1px 4px #000,0 0 8px #000;opacity:0}
+.nom-du-membre{display:block;width:100%;font:600 19px/20px "Grenze Gotisch";color:#f7ead0}
+.nomme i{font:13.5px "Fell SC";letter-spacing:1px;color:#d8c9a8}
+.nomme>div{margin-top:7px}
+.membre:not(:hover,:focus-within) .nomme button{pointer-events:none}
+.membre:is(:hover,:focus-within) .nomme,.membre.chef .nomme{opacity:1}
+.membre:is(:hover,:focus-within) .fig{filter:brightness(1.12) drop-shadow(0 0 2px rgba(255,220,140,.9)) drop-shadow(0 4px 5px rgba(0,0,0,.6))}
+.chef .nom-du-membre{color:var(--or);font-size:23px;line-height:23px}
+.chef .nomme>div{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin:0 0 7px;opacity:0}
+.membre.chef:is(:hover,:focus-within) .nomme>div{opacity:1}
+
+/* les recrues au pied */
+.recrues{display:flex;gap:10px;align-items:stretch}
+.recrue{all:unset;cursor:pointer;box-sizing:border-box;flex:1;min-width:0;height:146px;position:relative;border:1px solid #8a6d3b;border-radius:4px;background:linear-gradient(180deg,rgba(48,30,18,.93),rgba(22,13,9,.96));box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 0 0 2px rgba(0,0,0,.45);text-align:center;padding:51px 6px 50px}
+.recrue .portrait{position:absolute;left:50%;top:-40px;width:84px;height:88px;padding:0;transform:translateX(-50%);box-sizing:border-box;border:2px solid #b8924c;border-radius:44px 44px 6px 6px;background:radial-gradient(circle at 50% 40%,#5d5a48,#241d1a);box-shadow:none}
+.recrue .portrait>div{width:100%;height:100%;border-radius:42px 42px 4px 4px;overflow:hidden;background:none;box-shadow:none}
+.recrue .portrait svg{display:block;width:100%;height:100%}
+.recrue b{display:block;font:600 18.5px/19px "Grenze Gotisch";color:#f7ead0}
+.recrue i{display:block;margin-top:3px;font:12.5px "Fell SC";letter-spacing:.7px;color:#cdbd9b}
+.recrue em{position:absolute;left:10px;right:10px;bottom:9px;padding-top:6px;border-top:1px solid rgba(184,146,76,.4);display:flex;justify-content:space-between;align-items:center;font:15px "Fell SC";color:#f2dfae}
+.recrue u{flex:none;width:23px;height:23px;border-radius:50%;background:linear-gradient(180deg,#f2cf74,#a87a2c);color:#2a1807;font:600 20px/21px "Chiffres";text-decoration:none;text-align:center}
+.recrue.long b{font-size:15.5px;line-height:15px}
+.recrue.tres-long b{font-size:12.5px;line-height:12px}
+.recrue.serree em{font-size:12px;line-height:12px;left:7px;right:6px;gap:4px;text-align:left}
+.recrue:is(:hover,:focus-visible):not([aria-disabled]){border-color:#f2cf74;box-shadow:0 0 16px rgba(255,214,120,.45)}
+.recrue[aria-disabled]{cursor:default;filter:grayscale(.8) brightness(.7)}
+
+/* la table : un joueur par place, sa bande derrière lui */
+.table-en-ligne .tete-de-bande{align-items:flex-start}
+.siege{position:absolute;bottom:0;width:300px;height:720px;transform:translateX(-50%)}
+.siege .fanion{position:absolute;left:50%;top:200px;transform:translateX(-50%);width:62px;height:72px;z-index:0}
+.siege .ecu{width:62px;height:72px;--bord:#c9a356;filter:drop-shadow(0 4px 6px #000)}
+.siege .pied{position:absolute;left:0;right:0;bottom:92px;z-index:4;text-align:center;text-shadow:0 1px 5px #000,0 0 9px #000}
+.siege .pied b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 34px/34px "Grenze Gotisch";color:#f7ead0}
+.siege .pied b.long{font-size:22px}
+.siege .pied i{display:block;margin-top:2px;font:15px "Fell SC";letter-spacing:1px;color:#d8c9a8;white-space:nowrap}
+.siege .pied i.long{font-size:12px;letter-spacing:.4px}
+.siege .etat{display:inline-flex;align-items:center;gap:8px;margin-top:9px;padding:4px 14px 5px;border-radius:3px;background:rgba(12,8,8,.8);border:1px solid rgba(184,146,76,.55);font:italic 17px "Fell";color:#eaddc2}
+.siege .etat::before{content:"";width:9px;height:9px;border-radius:50%;background:#8d7c5c}
+.siege.pret .etat{border-color:#f2cf74;color:#ffe9b0}
+.siege.pret .etat::before{background:#f2cf74;box-shadow:0 0 8px #f2cf74}
+.siege.absent .etat{color:#e9a08c;border-color:#8c3a28}
+.siege.absent .etat::before{background:#c2482f}
+.siege.pense .fig{filter:brightness(.62) saturate(.7) drop-shadow(0 4px 5px rgba(0,0,0,.6))}
+.siege.absent .fig{filter:brightness(.3) saturate(.3)}
+.siege .neuf{position:absolute;left:50%;transform:translateX(-50%);bottom:208px;width:170px;height:280px;margin:0;box-sizing:border-box;padding:0 14px;font:italic 18px/23px "Fell";color:#eaddc2;text-align:center}
+.comptes.code{align-items:center;gap:14px;font:14px "Fell SC";letter-spacing:1.4px;color:var(--creme-2)}
+.comptes.code span{display:flex;gap:4px}
+.comptes.code u{width:30px;height:36px;display:grid;place-items:center;text-decoration:none;background:linear-gradient(180deg,#e9dcc0,#cdb98d);border:1px solid #4a361c;border-radius:3px;color:#2a1807;font:600 23px "Chiffres","Grenze Gotisch"}
+.gestes-de-la-table{display:flex;gap:16px;justify-content:center}
+.gestes-de-la-table .plaque{flex:none;min-width:210px;height:44px;font-size:18px}

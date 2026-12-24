@@ -239,6 +239,36 @@
         "id": "cornu",
         "label": "Cornu",
         "maison": "monture belliqueuse sans spécialisation de Chevaucher sourcée : arbitrage #4842 du 2026-11-23"
+      },
+      {
+        "id": "monture-squelettique",
+        "label": "Monture squelettique",
+        "source": {
+          "book": "night-parade",
+          "page": 10,
+          "note": "TNP 12 l.5"
+        },
+        "pool": false
+      },
+      {
+        "id": "monture-putrefiee",
+        "label": "Monture putréfiée",
+        "source": {
+          "book": "night-parade",
+          "page": 10,
+          "note": "TNP 12 l.5"
+        },
+        "pool": false
+      },
+      {
+        "id": "charrette-a-cadavres",
+        "label": "Charrette à cadavres",
+        "source": {
+          "book": "night-parade",
+          "page": 10,
+          "note": "TNP 12 l.5"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -1240,7 +1270,37 @@
     "source": {
       "book": "livre-de-base",
       "page": 124
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "020",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "language-int-advanced-grouped",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "1a4db2ccc8874445"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 112,
+          "note": "CRB 020 l.151-155"
+        },
+        "specsDeBase": []
+      }
+    ],
+    "specsDeBase": [
+      "reikspiel"
+    ]
   },
   {
     "id": "marchandage",

@@ -43,7 +43,9 @@ import type {
   RaisonDuRetrait,
   Weapon,
 } from '../engine/types';
-import { CHAR_LABELS, sommeDesModificateursDR } from '../engine/types';
+import { CHAR_LABELS, locationLabel, sommeDesModificateursDR } from '../engine/types';
+import { hitLocationByShape } from '../engine/localisationDuCoup';
+import { garanti } from '../lib/garanti';
 import type { Status } from '../engine/money';
 import type { UniteDElan } from '../engine/elan';
 import type { TestNomme } from '../engine/reglesChiffrees';
@@ -64,12 +66,14 @@ import {
   seuilDeReussite,
   seuilModule,
   type TestResult,
+  reverseRoll,
   bumpSL,
   sommeDesDRComptes,
   cibleBrute,
   cibleMesuree,
   type CibleMesuree,
   verdictNaturel,
+  type CadreDuTest,
   type VerdictDuJet,
 } from '../engine/tests';
 import type { TestJete } from './bus';
@@ -77,9 +81,14 @@ import {
   castInfo,
   castTestOf,
   incantationCritique,
+  type SpellLike,
 } from '../engine/magic';
 import { formatDice } from '../engine/dice';
-import { formatWardSave, seuilAtteint, type SeuilDeSauvegarde } from '../engine/traits/dispatch';
+import {
+  formatWardSave,
+  signeDuSeuil,
+  type SeuilDeSauvegarde,
+} from '../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -89,12 +98,14 @@ import { MODAL_DEFS, type ModalDef } from './modalArbiter';
 import {
   attackWeaponOf,
   contreSortAttendu,
+  effectiveSpellOf,
   faitsPrevusDeLaRangee,
   faitsPrevusDuCritique,
 } from './combatFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
+import { milieuxDuTest } from './milieuxDeLaCarte';
 import { tablesPosees } from './tablesPosees';
 import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -102,6 +113,7 @@ import type { SupportDetail } from '../engine/skills';
 import { FLOWS, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
 import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
+import { estLeMJ } from './sieges';
 import { tonDuFait } from './recapLine';
 import type { Designe, RecapTone, SourceDuFait } from '../engine/journal';
 import {
@@ -129,7 +141,7 @@ import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
 import { actorIn, porteurParId } from './monde/combatants';
 import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
 import { nomEnVue, porteurEnVue } from './visionDuGroupe';
-import { designeDuSujet, drDeLaDifficulte, drDuPorteur } from './ligneDeJet';
+import { designeDuSujet, drDeLaDifficulte, drDeTouteIssue } from './ligneDeJet';
 import { mancheOpposeeDeTaverneEnVue } from './tavernFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
@@ -276,10 +288,12 @@ export interface DetailDObjet {
   objet: { armure: HitLocation } | { id: string; nom: string };
   /** La silhouette du porteur de la pièce d'armure, qui nomme sa Localisation. */
   forme?: BodyShape;
+  /** `menacee` : la Localisation où la pièce risque de perdre un PA. ADE3 27 l.21 */
+  lieu?: HitLocation;
   /** Ce que la conséquence en fait : `usee`, `brisee`, `lachee`, `perdue` (pièce montée passée par-dessus bord), `intacte` (Incassable), `sauvee`
-   *  (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé) ou `reparee` (objet tenu remis en état chez un
-   *  artisan) ; ou ce que la cible en apprend (`ConnaissanceDObjet`). */
-  issue: IssueDObjet | 'reparee' | ConnaissanceDObjet['issue'];
+   *  (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé), `menacee` (un dé va dire si elle s'use), `bloquee` ou
+   *  `debloquee` (son mécanisme), `reparee` (objet tenu remis en état) ou `ajustee` (l'armure à son porteur) ; ou ce que la cible en apprend (`ConnaissanceDObjet`). */
+  issue: IssueDObjet | 'menacee' | 'reparee' | 'ajustee' | ConnaissanceDObjet['issue'];
   /** `identifiee` : la magie de l'objet connue avec lui. */
   magie?: true;
   /** `evaluee` : l'estimation en sous de cuivre, absente pour un objet sans prix de catalogue. LDB 59 l.41 */
@@ -342,8 +356,8 @@ export interface DetailDeStanding {
  * Le détail d'une conséquence de genre `gages`.
  */
 export interface DetailDeGages {
-  /** Présent si le membre part impayé. */
-  depart?: true;
+  /** Présent si le membre part : `impaye`, `escroc` ou, attaché à sa région, au `voyage` de sa compagnie. */
+  depart?: 'impaye' | 'escroc' | 'voyage';
 }
 
 /**
@@ -769,11 +783,9 @@ const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>, cat: Catalogue): str
 /** Le libellé de ligne du Test d'un `pendingTest` : la Compétence affichée, à défaut le libellé de l'ouvreur. */
 export const libelleDuTestDeScene = (pt: { skill?: string; label: string }): string => pt.skill ?? pt.label;
 
-/** Ce que nomme la ligne du Test d'incantation du sort `spellId` : la Compétence testée (`castInfo`), et le sort. LDB 40 l.13 ; LDB 46 l.22-24 */
-function referencesDIncantation(spellId: string, cat: Catalogue): { reference: ReferenceDeJet | null; sort: ReferenceDeSort } {
-  const spell = entreeDe('spells', spellId, cat);
-  return { reference: spell ? referenceDeCompetence(castInfo(spell).skill) : null, sort: { genre: 'sort', id: spellId } };
-}
+/** Ce que nomme la ligne du Test d'incantation du `sort` d'id `spellId` : la Compétence testée (`castInfo`), et le sort. LDB 40 l.13 ; LDB 46 l.22-24 */
+const referencesDIncantation = (sort: SpellLike | undefined, spellId: string): { reference: ReferenceDeJet | null; sort: ReferenceDeSort } =>
+  ({ reference: sort ? referenceDeCompetence(castInfo(sort).skill) : null, sort: { genre: 'sort', id: spellId } });
 
 /** Le libellé de ligne d'une opposition de cible à une incantation. */
 export const libelleDOppositionDeSort = (pcs: Pick<PendingCastOpposition, 'test'>, cat: Catalogue = catalogueDuProcessus()): string => testSkillLabel(pcs.test, cat);
@@ -808,14 +820,14 @@ export function lectureDeLAttaqueFigee(pd: Pick<PendingDefense, 'atk' | 'atkComp
 
 /** La graphie du seuil d'un dé (#1508). */
 export const libelleDuSeuil = (seuil: SeuilDeSauvegarde, cat: Catalogue = catalogueDuProcessus()): string =>
-  `${formatWardSave(seuil.source, seuil.indice, cat)}${seuil.dome ? t('cf.sauvegardeDuDome') : ''}`;
+  `${formatWardSave(seuil, cat)}${seuil.dome ? t('cf.sauvegardeDuDome') : ''}`;
 
 /** Ce qui se tire d'un dé nu, et ses dés (« Hauteur de chute (2d10) »). */
 export const libelleDuDe = (s: CascadeStep): string => `${s.label ?? ''} (${s.de ? formatDice(s.de.spec) : ''})`.trim();
 
 /** Le total d'un dé nu, dans la lecture de l'étape : avec son unité, ou confronté à son seuil. */
 export function lectureDuTotal(de: { unite?: string; seuil?: SeuilDeSauvegarde }, total: number, cat: Catalogue = catalogueDuProcessus()): string {
-  if (de.seuil) return `${total} ${seuilAtteint(de.seuil, total) ? '≥' : '<'} ${libelleDuSeuil(de.seuil, cat)}`;
+  if (de.seuil) return `${total} ${signeDuSeuil(de.seuil, total)} ${libelleDuSeuil(de.seuil, cat)}`;
   return de.unite ? `${total} ${de.unite}` : String(total);
 }
 
@@ -881,17 +893,17 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
   };
 }
 
-/** Ce qui pèse sur le DR du Test `x` de `qui`, chaque part nommée : sa Difficulté dans la colonne de DR, ses modificateurs
- *  déclarés (`modsDR`), puis les États et passifs du porteur hors combat (`drDuPorteur`) ; le jet posé `r` en garde la
+/** Ce qui pèse sur le DR du Test `x` de `qui`, chaque part nommée : sa Difficulté au cœur qui la compte au DR, ses modificateurs
+ *  déclarés (`modsDR`), puis les DR de toute issue du porteur (`drDeTouteIssue`) ; le jet posé `r` en garde la
  *  somme (`drDeSequelle`), seule dite quand le porteur a changé depuis. CRB 024 l.58-63 ; CRB 042 l.13 ; MyEdO/game#7024 */
 function surLeDR(
   s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | null | undefined,
-  x: { difficulty?: Difficulty; modsDR?: LigneDeDR[]; teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; combat?: true },
+  x: { difficulty?: Difficulty; modsDR?: LigneDeDR[]; teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; domaine?: string; combat?: true; cadreDuTest?: CadreDuTest },
   r: Pick<TestResult, 'drDeSequelle'> | null, cat: Catalogue,
 ): LigneDeDR[] {
-  if (getTestPolicy(cat).echelle !== 'dr') return x.modsDR ?? [];
-  const c = x.combat || !qui ? undefined : porteurParId(s, qui);
-  const duPorteur = c && x.teste && !('puissance' in x.teste) ? drDuPorteur(c, { ...x, teste: x.teste }, cat) : [];
+  const c = qui ? porteurParId(s, qui) : undefined;
+  const duPorteur = c && x.teste && !('puissance' in x.teste)
+    ? drDeTouteIssue(c, { ...x, teste: x.teste, cadre: x.cadreDuTest }, milieuxDuTest(s, c.id, x.teste, x.cadreDuTest?.activite), cat) : [];
   const compte = r ? r.drDeSequelle ?? 0 : null;
   return [
     ...drDeLaDifficulte(x.difficulty, cat),
@@ -1040,17 +1052,25 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     if (!pc) return null;
     const r = pc.result;
     const revele = jetFigeRevele(s, JET_FIGE.incantation(s, pc, contreSortAttendu(s, pc)));
-    const ligneDeLaFenetre = fenetreDIncantation(s)?.ligne;
-    if (!ligneDeLaFenetre) return null;
-    const annonce = !r || revele ? ligneDeLaFenetre : undefined;
-    const sort = entreeDe('spells', pc.spellId, cat);
-    return vue('incantation', [ligne(pc.casterId, ligneDeLaFenetre.label, r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce, {
+    const fenetre = fenetreDIncantation(s);
+    if (!fenetre) return null;
+    const sort = effectiveSpellOf(pc, actorIn(s, pc.casterId), cat);
+    if (!fenetre.ligne) {
+      if (!pc.missile) return vue('incantation', []);
+      const forme = garanti(actorIn(s, pc.targetId), pc.targetId, 'cible du Projectile').bodyShape;
+      const effectif = r && reverseRoll(r.roll);
+      return vue('incantation', [{ genre: 'table', qui: pc.casterId, table: t('step.localisation'),
+        jet: r && effectif ? { d100: r.roll, effectif, ligne: locationLabel(hitLocationByShape(effectif, forme, cat), forme) } : null }]);
+    }
+    const annonce = !r || revele ? fenetre.ligne : undefined;
+    return vue('incantation', [ligne(pc.casterId, fenetre.ligne.label, r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce, {
       masque: revele ? undefined : 'roll',
       critique: !!r && !!sort && incantationCritique(r, sort),
-      ...referencesDIncantation(pc.spellId, cat),
+      ...referencesDIncantation(sort, pc.spellId),
       mods: annonce?.mods,
-      modsDR: annonce?.modsDR,
-      composition: annonce && compositionDuJet(annonce),
+      sources: annonce?.sources,
+      modsDR: annonce && surLeDR(s, pc.casterId, annonce, r, cat),
+      composition: annonce ? compositionDuJet(annonce) : undefined,
     }, cat)]);
   },
   opposition: (s, cat) => {
@@ -1268,7 +1288,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
   if (step.target != null) {
     const r = jete(step.result);
     const poste = step.actorId && porteurEnVue(s, step.actorId) ? posteDeLEtape(step.stake, cat) : undefined;
-    const reponse = [{ ...(poste ? { poste } : {}), ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), step, { reference: referenceDuSujet(step.teste), mods: step.mods, modsDR: surLeDR(s, step.actorId, step, r, cat), sources: cibleMesuree(step).sources, support: step.support, forcee: step.forcee, critique: !!r && tablesPosees().critiques[step.kind]?.(s, step, cat) }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
+    const reponse = [{ ...(poste ? { poste } : {}), ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), step, { reference: referenceDuSujet(step.teste), ...(step.evaluation === 'seuil' ? { seuil: step.verdict } : {}), mods: step.mods, modsDR: surLeDR(s, step.actorId, step, r, cat), sources: cibleMesuree(step).sources, support: step.support, forcee: step.forcee, critique: !!r && tablesPosees().critiques[step.kind]?.(s, step, cat) }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
       ...(step.second ? [ligne(step.actorId, step.second.label, secondReadOf(step.second, r) ?? null, step.second, { reference: referenceDuSujet(step.second.teste), forcee: step.forcee }, cat)] : [])];
     return [courante || step.meta?.opposed ? opposeDEtape(s, step, reponse, r, step.base, cat) : vue('cascade', reponse, null, undefined, estEtendue(step) ? 'etendu' : undefined)];
   }
@@ -1279,7 +1299,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
       reference, jet: r ? { d100: r.roll, effectif: r.die, ligne: r.lines[0] ?? '' } : null, ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];
   }
   if (step.de) {
-    const r = step.de.result;
+    const r = step.de.auMJ && !estLeMJ(s) ? null : step.de.result;
     return [vue('cascadeTirage', [{ genre: 'de', qui: step.actorId ?? null, de: libelleDuDe(step), jet: r ? { naturel: r.roll, total: r.total, lecture: lectureDuTotal(step.de, r.total, cat) } : null,
       ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];
   }

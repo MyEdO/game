@@ -1,9 +1,11 @@
 // Exécuter npm run malepierre:construire puis npm run malepierre:recette. MyEdO/game#5742, MyEdO/game#5215
-// Une campagne jouée à la souris sur la page construite, sans serveur : le choix de la faction, le chef et ses recrues,
-// l'entrée dans la cité, la reprise, une bataille et le tour suivant ; puis le monde observé, un tour.
+// Une campagne jouée à la souris sur la page construite, sans serveur : la faction, le chef et ses recrues, l'entrée dans
+// la cité, la reprise, une bataille et le tour suivant ; puis le monde observé, un tour ; enfin les écrans d'ouverture et
+// la table en ligne à chaque taille de fenêtre, bandes de un à vingt et noms les plus longs (`etats-de-malepierre.ts`).
 import assert from 'node:assert/strict'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { construireUnePage } from '../web/construire-une-page.mjs'
 import { lancerSousLesPolices, pageServie } from './navigateur.mjs'
 
 const racine = dirname(fileURLToPath(new URL('../../dist/malepierre/index.html', import.meta.url)))
@@ -24,16 +26,61 @@ const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin 
 const SUITE = [`${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
 
+/** Les vues où les écrans d'ouverture tiennent entiers : celle de référence, les deux d'un téléphone, une large. */
+const VUES = [[1280, 720], [1920, 1080], [390, 820], [568, 320], [320, 568]]
+
 const navigateur = await lancerSousLesPolices()
 
-/** La commande `commande` tient dans la largeur de chaque vue, et la page n'y déborde pas. */
-async function largeurDeLaVue(page, commande) {
-  for (const [width, height] of [[320, 568], [390, 820], [568, 320], [1280, 720]]) {
+/** Ce qui déborde de l'écran entier affiché : une page ou un cadre qui défile, un texte coupé, hors de son cadre ou de la
+ *  vue, deux textes l'un sur l'autre. Les textes d'un membre se mesurent quand sa plaque se montre. */
+const debordements = (page) => page.evaluate(() => {
+  const scene = document.querySelector('.scene-fixe.entiere')
+  if (!scene) return ['aucun écran entier']
+  const k = scene.getBoundingClientRect().width / 1280, jeu = 1.5
+  const maux = []
+  const { scrollWidth, scrollHeight } = document.documentElement
+  if (scrollWidth > innerWidth || scrollHeight > innerHeight) maux.push(`la page défile : ${scrollWidth}×${scrollHeight}`)
+  const textes = []
+  for (const cadre of scene.querySelectorAll(':scope > [data-rect]')) {
+    const c = cadre.getBoundingClientRect()
+    const marche = document.createTreeWalker(cadre, NodeFilter.SHOW_TEXT)
+    for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+      const e = n.parentElement
+      if (!n.data.trim() || e.closest('svg, .hors-vue')) continue
+      if ([...function* () { for (let p = e; p !== scene; p = p.parentElement) yield p }()].some((p) => getComputedStyle(p).opacity === '0')) continue
+      const etendue = document.createRange()
+      etendue.selectNodeContents(n)
+      // La boîte d'une ligne porte les blancs de sa police : on n'en mesure que le corps des lettres.
+      const boite = etendue.getBoundingClientRect(), dit = n.data.trim().slice(0, 40)
+      const blanc = Math.max(0, etendue.getClientRects()[0].height - parseFloat(getComputedStyle(e).fontSize) * k) / 2
+      const r = { left: boite.left, right: boite.right, top: boite.top + blanc, bottom: boite.bottom - blanc }
+      if (r.left < -jeu || r.top < -jeu || r.right > innerWidth + jeu || r.bottom > innerHeight + jeu) maux.push(`« ${dit} » hors de la vue`)
+      if (r.left < c.left - jeu * k || r.right > c.right + jeu * k || r.top < c.top - jeu * k || r.bottom > c.bottom + jeu * k) maux.push(`« ${dit} » hors de son cadre`)
+      for (let p = e; p !== cadre; p = p.parentElement) if (getComputedStyle(p).overflow !== 'visible' && p.scrollWidth > p.clientWidth + 1) maux.push(`« ${dit} » coupé`)
+      textes.push({ dit, r, e: n.parentElement })
+    }
+  }
+  const mordre = 3 * k
+  textes.forEach((a, i) => textes.slice(i + 1).forEach((b) => {
+    const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top)
+    if (x > mordre && y > mordre && !a.e.contains(b.e) && !b.e.contains(a.e)) maux.push(`« ${a.dit} » sur « ${b.dit} »`)
+  }))
+  return maux
+})
+
+/** L'écran entier affiché ne déborde à aucune des `VUES`, ni, une plaque sortie, aucun de ses membres à la première. */
+async function toutTient(page, quoi) {
+  for (const [width, height] of VUES) {
     await page.setViewportSize({ width, height })
+    await page.evaluate(() => new Promise((pose) => { requestAnimationFrame(() => requestAnimationFrame(pose)) }))
     await page.evaluate(() => document.fonts.ready)
-    const cadre = await page.locator(commande).first().boundingBox()
-    assert.ok(cadre && cadre.x >= 0 && cadre.x + cadre.width <= width, `${commande} hors écran à ${width}`)
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `débordement horizontal de la page à ${width}`)
+    assert.deepEqual(await debordements(page), [], `${quoi} à ${width}×${height}`)
+  }
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const fiches = page.locator('.membre .nom-du-membre')
+  for (let i = 0; i < await fiches.count(); i++) {
+    await fiches.nth(i).focus()
+    assert.deepEqual(await debordements(page), [], `${quoi}, la plaque du membre ${i + 1}`)
   }
 }
 
@@ -79,21 +126,27 @@ async function campagne(page, clic) {
   await clic('.vue [data-id="preference/combat-cadence/auto"]')
   await clic('.vue [data-piece="fermer"]')
   await clic('[data-piece="entrees"] [data-id="jouer"]')
-  assert.equal(await page.locator(`${JOUEUR} [data-id^="choisir/"]`).count(), 8, 'les huit factions')
-  await largeurDeLaVue(page, `${JOUEUR} [data-id="choisir/${FACTION}"]`)
-  await clic(`${JOUEUR} [data-id="choisir/bande-de-mordheim"]`)
-  await clic('[data-factions]')
-  await clic(`${JOUEUR} [data-id="choisir/${FACTION}"]`)
-  assert.equal(await page.locator(LANCER).isDisabled(), true, 'sans bande, la cité reste fermée')
-  await largeurDeLaVue(page, `${JOUEUR} [data-id^="recruter/chef-pret/"]`)
+  const ecus = page.locator(`${JOUEUR} .rang-des-ecus button`)
+  assert.equal(await ecus.count(), 8, 'les huit factions')
+  for (let i = 0; i < 8; i++) {
+    await ecus.nth(i).click()
+    await toutTient(page, `la faction ${i + 1}`)
+  }
+  await clic(`${JOUEUR} [data-id="faction/bande-de-mordheim"]`)
+  await clic(`${JOUEUR} .fonder [data-id="choisir/bande-de-mordheim"]`)
+  await page.keyboard.press('Escape')
+  await clic(`${JOUEUR} [data-id="faction/${FACTION}"]`)
+  await clic(`${JOUEUR} .fonder [data-id="choisir/${FACTION}"]`)
+  assert.equal(await page.locator(LANCER).count(), 0, 'sans chef, la cité ne s’offre pas')
+  await toutTient(page, 'les chefs')
   await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
   for (let n = 0; n < 3; n++) await clic(`${JOUEUR} [data-id^="engager/"]:enabled`)
   assert.equal(await page.locator(LANCER).isDisabled(), true, 'quatre membres ne partent pas')
   await page.reload()
   await clic('[data-piece="entrees"] [data-id="continuer"]')
-  assert.equal(await page.locator(`${JOUEUR} .vue [data-entite][data-id^="heros/"]`).count(), 4, 'la fondation reprise')
+  assert.equal(await page.locator(`${JOUEUR} .membre`).count(), 4, 'la fondation reprise')
   await clic(`${JOUEUR} [data-id^="engager/"]:enabled`)
-  await largeurDeLaVue(page, LANCER)
+  await toutTient(page, 'la bande de cinq')
   await clic(`${LANCER}:enabled`)
   await page.reload()
   await clic('[data-piece="entrees"] [data-id="continuer"]')
@@ -110,7 +163,31 @@ async function observation(page, clic) {
   await tour.filter({ hasText: 'Tour 2' }).waitFor()
 }
 
+/** Les états que la campagne n'atteint pas, montrés par la page `etats-de-malepierre.ts`. */
+async function etats() {
+  const sortie = fileURLToPath(new URL('../../dist/recette-malepierre', import.meta.url))
+  await construireUnePage({
+    racine: dirname(fileURLToPath(import.meta.url)), sortie, facade: '../../projets/malepierre/partie.ts',
+    entree: 'etats-de-malepierre.ts', titre: 'Malepierre', theme: 'campagne',
+  })
+  const erreurs = []
+  const page = await pageServie(navigateur, { sortie, origine, erreurs }, [1280, 720], {}, '.vue')
+  await page.waitForFunction(() => window.montrer)
+  const cas = [
+    ...[1, 5, 9, 15, 20].flatMap((n) => [4, 7, 10].map((offres) => ['bande', { n, offres }])),
+    ['faction', { longue: true }], ['faction', { pressee: 'soeurs-de-sigmar', prises: { repurgateurs: 'Marc', 'peaux-vertes': 'Karl' } }],
+    ...['avant', 'semaine', 'longue'].map((quand) => ['table', { quand }]),
+  ]
+  for (const [ecran, etat] of cas) {
+    await page.evaluate(([e, x]) => window.montrer(e, x), [ecran, etat])
+    await toutTient(page, `${ecran} ${JSON.stringify(etat)}`)
+  }
+  assert.deepEqual(erreurs, [])
+}
+
 try {
+  await etats()
+  console.log('Écrans d’ouverture et table en ligne : rien ne déborde, de un à vingt membres, aux noms les plus longs.')
   await partie(campagne)
   console.log('Faction choisie, bande fondée et reprise, cité ouverte, bataille rendue au monde et tour clos vérifiés.')
   await partie(observation)

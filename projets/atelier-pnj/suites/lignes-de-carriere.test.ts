@@ -43,9 +43,10 @@ describe('les niveaux déclarés', () => {
 });
 
 describe('la page', () => {
-  /** La page d'un PNJ de carrière à `etude` au Niveau 2. */
-  const depart = () => {
+  /** La page d'un PNJ de carrière à `etude` au Niveau 2, né du geste `naissance` s'il est donné. */
+  const depart = (naissance?: 'auHasard') => {
     const racine = page();
+    if (naissance) presser(racine, naissance);
     choisir(racine, 'profil', 'humain');
     presser(racine, 'mode', 'carriere');
     choisir(racine, 'carriere', etude);
@@ -62,11 +63,11 @@ describe('la page', () => {
   });
 
   it('le PNJ au hasard à sa carrière figée garde le parcours qu’elle prolonge, à un niveau qu’elle déclare', () => {
-    const racine = depart();
+    const racine = depart('auHasard');
     presser(racine, 'ajouterCarriere');
     choisir(racine, 'carriere', suite, { rang: 1 });
     presser(racine, 'cadenas', 'carriere');
-    presser(racine, 'auHasard');
+    presser(racine, 'unAutre');
     const { [etude]: rang, [suite]: niveau, ...reste } = ecrite(racine).carrieres!;
     expect([rang, reste]).toEqual([2, {}]);
     expect([3, 4]).toContain(niveau);

@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { creatures } from './index';
 import { wardSaves } from '../engine/traits/dispatch';
-import { traitsDuPorteur } from '../engine/statEntry';
+import { tirerLaFourchette, traitsDuPorteur } from '../engine/statEntry';
 import { porteurDuProfil } from '../noyau/monde/spawn';
 import { traitInstanceSchema, refusDArgDeTrait } from './schemas/grammaire/reference';
 import { marqueurDeLaForme } from './schemas/catalogue/marqueurs';
@@ -18,12 +18,12 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 describe('Démoniaque (Indice) — la sauvegarde de chaque démon de la donnée', () => {
   it('wardSaves rend l’Indice de chaque démon de creatures.json', () => {
     const demons = creatures.filter((c) => c.traits.some((t) => t.id === 'demoniaque'));
-    const sansSauvegarde = demons.filter((c) => wardSaves(traitsDuPorteur(c.traits, porteurDuProfil(c.id, c.char))).length === 0).map((c) => c.id);
+    const sansSauvegarde = demons.filter((c) => wardSaves(traitsDuPorteur(c.traits, porteurDuProfil(c.id, c.char), tirerLaFourchette)).length === 0).map((c) => c.id);
     expect(sansSauvegarde).toEqual([]);
     expect(demons).not.toHaveLength(0);
     for (const c of demons) {
       const indice = c.traits.find((t) => t.id === 'demoniaque')!.value;
-      expect(wardSaves(traitsDuPorteur(c.traits, porteurDuProfil(c.id, c.char))), c.id).toContain(indice);
+      expect(wardSaves(traitsDuPorteur(c.traits, porteurDuProfil(c.id, c.char), tirerLaFourchette)), c.id).toContain(indice);
     }
   });
 });

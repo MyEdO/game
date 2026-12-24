@@ -1,3 +1,4 @@
+import { plageNaturelle, type DiceSpec } from '../../../engine/dice';
 import { tableOuverte, type DeDeTable } from '../../../engine/tables';
 import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
@@ -33,6 +34,45 @@ export function issueDeTable<R extends { id?: string }>({ entries, enjeu }: {
   return { entries: [...entries], enjeu };
 }
 
+type Etapes = EntreeDuDataset<'generateurs'>['etapes'];
+type TableTirable = Extract<Etapes[number]['tirage'], { sur: 'table' }>['table'];
+
+/** Le dé et les rangées de la table que tire une étape de générateur ; `undefined` : absente de `cat`, ou non tirable
+ *  (`issueDeTable`). LDB 04 l.93-101 */
+export function tableDeLEtape({ type, id }: TableTirable, cat: Catalogue): { die: DiceSpec; entries: readonly { id: string }[] } | undefined {
+  if (type === 'especesAleatoires') return entreeDe('especesAleatoires', id, cat);
+  const table = entreeDe('effectTables', id, cat);
+  const issue = table && issueDeTable(table);
+  return table?.die && issue && { die: table.die, entries: issue.entries };
+}
+
+/** Le dé de l'étape `id` parmi `etapes`, que ses tables ont en commun (`defs/generateurs.ts`) ; `undefined` : étape inconnue,
+ *  ou sans table tirable. LDB 05 l.204-299 ; MyEdO/game#7489 */
+export function deDeLEtape(etapes: Etapes, id: string, cat: Catalogue): DiceSpec | undefined {
+  const tableDe = (etape: string) => {
+    const tirage = etapes.find((e) => e.id === etape)?.tirage;
+    const table = tirage && tirage.sur !== 'carrieres' ? (tirage.sur === 'table' ? tirage.table : Object.values(tirage.tables)[0]) : undefined;
+    return table && tableDeLEtape(table, cat);
+  };
+  const tirage = etapes.find((e) => e.id === id)?.tirage;
+  if (tirage?.sur !== 'carrieres') return tableDe(id)?.die;
+  const espece = entreeDe('species', tableDe(tirage.etape.id)?.entries[0]?.id ?? '', cat);
+  return espece && entreeDe('carrieresAleatoires', espece.refCareer, cat)?.die;
+}
+
+/** Les fautes des dés `des` qu'un auteur impose à `gen`, chemin relatif à `des` : une étape que `gen` n'a pas, un dé que la
+ *  table de son étape ne jette pas. MyEdO/game#7489 */
+export function fautesDesDesImposes(gen: EntreeDuDataset<'generateurs'>, des: Readonly<Record<string, number>>, cat: Catalogue): { chemin: string[]; message: string }[] {
+  return Object.entries(des).flatMap(([id, de]) => {
+    const etape = gen.etapes.find((e) => e.id === id);
+    if (!etape) return [{ chemin: [id], message: `« ${gen.label} » n’a pas d’étape « ${id} »` }];
+    const die = deDeLEtape(gen.etapes, id, cat);
+    if (!die) return [];
+    const { min, max } = plageNaturelle(die);
+    return de < min || de > max ? [{ chemin: [id], message: `étape « ${etape.label} » : dé ${de} hors de sa table (${min} à ${max})` }] : [];
+  });
+}
+
 /** VDM 12 l.435 */
 export function findEffectTableById(id: string, cat: Catalogue): EffectTableLue {
   const t = entreeDe('effectTables', id, cat);
@@ -45,7 +85,6 @@ export function effectTableDie(id: string, cat: Catalogue): DeDeTable {
   return deDeTirageDe<typeof tablesDEffets>(collectionDuCatalogue('effectTables', cat), id);
 }
 
-export function rangeesNommees(cat: Catalogue): RangeeNommee[] {
-  return collectionDuCatalogue('effectTables', cat).flatMap((table) =>
-    table.entries.flatMap((rangee) => rangee.id !== undefined ? [{ table, rangee: { ...rangee, id: rangee.id } }] : []));
-}
+export const rangeesNommees = memoParIdentite((cat: Catalogue): readonly RangeeNommee[] =>
+  collectionDuCatalogue('effectTables', cat).flatMap((table) =>
+    table.entries.flatMap((rangee) => rangee.id !== undefined ? [{ table, rangee: { ...rangee, id: rangee.id } }] : [])));

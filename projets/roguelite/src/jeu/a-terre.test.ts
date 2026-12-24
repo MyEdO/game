@@ -23,6 +23,7 @@ import { enRoute, recit } from './salles.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
 import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
 import { EVT } from '../../../../src/noyau';
+import { lesDesA } from '../../../../src/noyau/battleRng.testkit';
 
 const ROUTE: Salle[] = [{ type: 'tresor', ennemis: [], faite: false }];
 const porteATerre = (h: Heros) => h.c.conditions.some((x) => x.id === COND.aTerre);
@@ -97,7 +98,7 @@ describe('le retour et les jours passés épargnent un À Terre verrouillé (LDB
       const be = bonus(effectiveChar(h.c, 'endurance'));
       const max = h.c.wounds.max;
       const avant = e.etat.gameTime;
-      rentrer(e, false);
+      lesDesA(5, 20, () => rentrer(e, false));
       expect(e.etat.gameTime - avant).toBe(MINUTES_PER_DAY);
       const jets = reprises.mock.results.flatMap((r) => r.type === 'return' ? r.value.evenements : [])
         .flatMap((evenement) => {

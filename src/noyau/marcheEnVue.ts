@@ -12,14 +12,17 @@ import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { bourseOf } from '../engine/bourse';
-import { fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
-import { carrierFreeEnc, findCargoById, type CargoCarrier } from '../engine/cargo';
+import { enCo, fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
+import { carrierFreeEnc, findCargoById, type CargoCarrier, type CargoLot } from '../engine/cargo';
 import { nomDe } from '../engine/nom';
 import { marchandeurDuGroupe } from './negoceDeCargaison';
 import { availabilityPct } from '../engine/landCargo';
+import { natureAuLieu, natureIllicite } from '../engine/contrebande';
+import { placeById } from './worldMap';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { bulkCarriers, planDeTransfert } from './carriers';
+import type { IconId } from '../data/schemas/icons';
+import { bulkCarriers, couvertureDe, estCouverte, planDeTransfert } from './carriers';
 import {
   FORMULES_DES_MARCHES,
   achatDeLOffre,
@@ -30,23 +33,23 @@ import {
   type VariationDeLAchat,
 } from './cargaison';
 import { debitsDesPorteurs, porteursDeLaCotisation, totalDesBourses } from './bourseFlow';
-import { refusDEvaluerLeVin } from './landMarketFlow';
+import { refusDeChercherLaContrebande, refusDEvaluerLeVin } from './landMarketFlow';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 
 /** Un porteur nommé et sa place : l'Enc libre sur sa Contenance ; l'icône de sa coque, absente d'une bête. */
-export interface PorteurEnVue { id: string; nom: string; libre: number; capacite: number; icone?: string }
+export interface PorteurEnVue { id: string; nom: string; libre: number; capacite: number; icone?: IconId }
 
 /** L'achat d'une offre : son geste en compose l'achat (`offre`) ; `compose` : l'achat en composition est le sien ;
  *  l'estimation avant Marchandage de son achat ; `surcharge` : il fait entrer la cale en surcharge (MDG 12 l.70-75). */
 export interface AchatEnVue { geste: GesteDuNoyau; compose: boolean; enc: number; estimation: Money; surcharge: boolean; refus: RaisonDuRefus | null }
 
-/** Une offre du marché : son id de cargaison, son nom, son Enc disponible, son prix de base par Enc, la qualité révélée
+/** Une offre du marché : son id, son nom, la nature de sa contrebande (`null` : légale), son Enc disponible, son prix de base par Enc, la qualité révélée
  *  de son vin évalué (`LandOffer.vinEvalue` : son rang au barème du tirage et son nom ; `fiable` : le Test d'Évaluation
  *  a réussi), son surplus, l'évaluation d'un vin qui ne l'est pas, et son achat. */
 export interface OffreEnVue {
-  id: string; nom: string; icone?: string; dispo: number; prixParEnc: Money;
+  id: string; nom: string; nature: string | null; icone?: IconId; dispo: number; prixParEnc: Money;
   qualite: { rang: number; nom: string; fiable: boolean } | null;
   surplus: boolean;
   evaluer: GesteFermable | null;
@@ -57,9 +60,10 @@ export interface OffreEnVue {
  *  geste porte le lot, le premier porteur et cet Enc. */
 export interface TransfertEnVue extends GesteFermable { vers: PorteurEnVue[]; enc: number; max: number }
 
-/** Un lot de vrac : son uid, l'id de sa cargaison, son nom, son Enc, son prix de base par Enc et en tout, sa vente, son bradage,
+/** Un lot de vrac : son uid, l'id de sa cargaison, son nom, ce qui le rend illicite ici (`null` : licite) et si ses papiers le
+ *  couvrent (`enRegle`), ce que son porteur, s'il est illicite, a d'illicite et de licite et si ceci cache cela (`couverture`), son Enc, son prix de base par Enc et en tout, sa vente, son bradage,
  *  son transfert. */
-export interface LotEnVue { uid: string; cargo: string; nom: string; icone?: string; enc: number; prixParEnc: Money; prixDeBase: Money; devis: DevisDeVente | null; vendre: GesteFermable; brader: GesteFermable; deplacer: TransfertEnVue }
+export interface LotEnVue { uid: string; cargo: string; nom: string; nature: string | null; enRegle: boolean; couverture: { illicite: number; licite: number; cachee: boolean } | null; icone?: IconId; enc: number; prixParEnc: Money; prixDeBase: Money; devis: DevisDeVente | null; vendre: GesteFermable; brader: GesteFermable; deplacer: TransfertEnVue }
 
 /** La part d'un héros du groupe à une dépense, et ce que tient sa bourse. */
 export interface PartDuGroupe { heros: string; nom: string; part: Money; bourse: Money }
@@ -83,6 +87,8 @@ export interface MarcheEnVue {
   production: string[];
   demande: string[];
   chanceDeMarchand: number | null;
+  /** La recherche de contrebande à la halle (`chercherLaContrebande`) ; `null` au port. */
+  milieu: GesteFermable | null;
   marchandage: { heros: string; nom: string; valeur: number } | null;
   bourse: Money;
   porteurs: PorteurEnVue[];
@@ -91,9 +97,6 @@ export interface MarcheEnVue {
   achat: CompteDeLAchat | null;
   cargaison: (PorteurEnVue & { lots: LotEnVue[] })[];
 }
-
-/** Un prix noté en CO. */
-const enCo = (gold: number): Money => fromBrass(gold * PA_PER_CO);
 
 /** Le choix `axe` du marché `fenetre`, à la valeur `valeur`. */
 const choix = (fenetre: FenetreDuMarche, axe: AxeDe<FenetreDuMarche>, valeur: string): GesteDuNoyau => ({ verbe: VERBE_DE_CHOIX, args: [fenetre, axe, valeur] });
@@ -107,7 +110,7 @@ export function partsDuGroupe(s: Jeu, montant: Money): PartDuGroupe[] {
 /** Le compte de l'achat que le marché `formule` compose, `null` sans lui. */
 function compteDeLAchat(s: Jeu, formule: FormuleDeMarche, cat: Catalogue): CompteDeLAchat | null {
   const achat = formule.brouillon(s);
-  const offre = achat && formule.offres(s).find((o) => o.cargoId === achat.offre);
+  const offre = achat && formule.offres(s).find((o) => o.id === achat.offre);
   if (!achat || !offre) return null;
   const { enc, estimationGold, variations, drDuVendeur = 0 } = devisDeLAchat(s, formule, achat, cat);
   const sous = (gold: number) => Math.round(gold * PA_PER_CO);
@@ -141,17 +144,17 @@ export function marcheSousLaSequence(s: Jeu, cat: Catalogue = catalogueDuProcess
   const pc = s.pendingCascade;
   const cle = s.port ? 'port' as const : s.landMarket ? 'marcheDeTerre' as const : null;
   if (!pc || !cle) return null;
-  const { cargoId, want, porteurId, lotId } = pc.participants[pc.cursor]?.meta ?? {};
-  const achat = typeof cargoId === 'string' && typeof want === 'number'
-    ? { offre: cargoId, porteur: String(porteurId ?? s.vessel?.uid ?? ''), enc: want } : undefined;
+  const { cargoId, offreId = cargoId, want, porteurId, lotId } = pc.participants[pc.cursor]?.meta ?? {};
+  const achat = typeof offreId === 'string' && typeof want === 'number'
+    ? { offre: offreId, porteur: String(porteurId ?? s.vessel?.uid ?? ''), enc: want } : undefined;
   const compose = !achat ? s : s.port ? { ...s, port: { ...s.port, achat } } : { ...s, landMarket: s.landMarket && { ...s.landMarket, achat } };
-  return { cle, marche: marcheOuvert(compose, cle, cat), objet: typeof lotId === 'string' ? { lot: lotId } : typeof cargoId === 'string' ? { offre: cargoId } : null };
+  return { cle, marche: marcheOuvert(compose, cle, cat), objet: typeof lotId === 'string' ? { lot: lotId } : typeof offreId === 'string' ? { offre: offreId } : null };
 }
 
 /** Le marché de cargaison ouvert `cle`. PUR. */
 function marcheOuvert(s: Jeu, cle: FenetreDuMarche, cat: Catalogue): MarcheEnVue {
   const formule = FORMULES_DES_MARCHES[cle];
-  const iconeDuPorteur = (id: string): string | undefined => {
+  const iconeDuPorteur = (id: string): IconId | undefined => {
     const possession = s.possessions.find((x) => x.uid === id);
     const coque = s.vessel?.uid === id ? s.vessel.vehicleId : possession && 'vehicleId' in possession ? possession.vehicleId : undefined;
     return coque === undefined ? undefined : entreeDe('vehicles', coque, cat)?.icon;
@@ -172,6 +175,10 @@ function marcheOuvert(s: Jeu, cle: FenetreDuMarche, cat: Catalogue): MarcheEnVue
     const cargo = findCargoById(id, cat);
     return cargo ? [cargo.label] : [];
   });
+  const trafic = 'market' in local ? local.market.trafic : s.worldMap ? placeById(s.worldMap, local.placeId)?.market?.trafic : undefined;
+  const natureDuLot = (l: CargoLot) => natureIllicite(l, trafic, cat);
+  const nature = (id: string | undefined) => (id === undefined ? null
+    : garanti(cat['contrebande.json'].natures.find((n) => n.id === id), id, 'nature de contrebande').label);
   const achat = (id: string): AchatEnVue => {
     const devis = devisDeLAchat(s, formule, achatDeLOffre(s, formule, id, cat), cat);
     return {
@@ -185,26 +192,30 @@ function marcheOuvert(s: Jeu, cle: FenetreDuMarche, cat: Catalogue): MarcheEnVue
     production: marchandises('port' in local ? [...local.port.production, ...Object.keys(local.port.surplus ?? {})] : local.market.produits),
     demande: marchandises('port' in local ? Object.keys(local.port.demande ?? {}) : local.market.demande ?? []),
     chanceDeMarchand: 'market' in local ? availabilityPct(local.market, cat) : null,
+    milieu: 'market' in local ? { geste: { verbe: 'chercherLaContrebande', args: [] }, refus: refusDeChercherLaContrebande(s, cat) } : null,
     porteurs: formule.porteurs(s, cat).map(enVue),
     bourse: totalDesBourses(porteursDeLaCotisation(s)),
     offres: formule.offres(s).map((o): OffreEnVue => ({
-      id: o.cargoId, nom: o.label, ...iconeDe(o.cargoId), dispo: o.enc, prixParEnc: enCo(o.basePrice),
+      id: o.id, nom: o.label, nature: nature(o.nature), ...iconeDe(o.cargoId), dispo: o.enc, prixParEnc: enCo(o.basePrice),
       qualite: o.vinEvalue ? { ...o.vinEvalue, nom: garanti(o.qualiteSecreteDuVin, o.cargoId, 'qualité secrète du vin').libelles[o.vinEvalue.rang] } : null,
       surplus: !!o.surplus,
-      evaluer: o.wine && !o.vinEvalue ? { geste: { verbe: 'evaluerLeVin', args: [o.cargoId] }, refus: refusDEvaluerLeVin(s, o.cargoId, cat) } : null,
-      acheter: achat(o.cargoId),
+      evaluer: o.wine && !o.vinEvalue ? { geste: { verbe: 'evaluerLeVin', args: [o.id] }, refus: refusDEvaluerLeVin(s, o.id, cat) } : null,
+      acheter: achat(o.id),
     })),
     achat: compteDeLAchat(s, formule, cat),
     cargaison: tous.filter((c) => c.cargo.length > 0).map((c) => ({
       ...enVue(c),
       lots: c.cargo.map((l): LotEnVue => {
+        const illicite = natureDuLot(l) !== undefined;
+        const couverture = couvertureDe(c.cargo, natureDuLot);
         const vente = formule.refusDuPorteur(s, c.id);
         const plan = planDeTransfert(tous, { fromId: c.id, lotId: l.uid });
         return {
-          uid: l.uid, cargo: l.cargoId, nom: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, ...iconeDe(l.cargoId), enc: l.enc, prixParEnc: enCo(l.basePriceGold), prixDeBase: enCo(l.basePriceGold * l.enc),
+          uid: l.uid, cargo: l.cargoId, nom: findCargoById(l.cargoId, cat)?.label ?? l.cargoId, nature: nature(natureAuLieu(l, trafic, cat)),
+          enRegle: natureAuLieu(l, trafic, cat) !== undefined && !illicite, couverture: illicite ? { ...couverture, cachee: estCouverte(couverture) } : null, ...iconeDe(l.cargoId), enc: l.enc, prixParEnc: enCo(l.basePriceGold), prixDeBase: enCo(l.basePriceGold * l.enc),
           devis: vente ? null : formule.devisDeVente(s, l, cat),
-          vendre: { geste: choix(cle, 'vendre', l.uid), refus: vente ?? formule.refusDeVente(s, l.cargoId, cat) },
-          brader: { geste: choix(cle, 'jeter', l.uid), refus: vente ?? formule.refusDeBradage(s, l.cargoId, cat) },
+          vendre: { geste: choix(cle, 'vendre', l.uid), refus: vente ?? formule.refusDeVente(s, l, cat) },
+          brader: { geste: choix(cle, 'jeter', l.uid), refus: vente ?? formule.refusDeBradage(s, l, cat) },
           deplacer: {
             geste: { verbe: 'deplacerLaCargaison', args: [l.uid, plan.to?.id ?? '', plan.enc] }, refus: plan.refus,
             vers: plan.dests.map(enVue), enc: plan.enc, max: plan.maxEnc,

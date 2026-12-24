@@ -781,13 +781,16 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     expect('emprises' in sceneEditee(jouer(retire, { geste: 'supprimer', element: 'emprise-2' })), 'la dernière retirée, la scène n’en porte plus la clé').toBe(false);
   });
 
+  /** L'inspecteur de la session, où se lisent ses gestes. */
+  const zones = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
+  /** Le bouton `id` de l'inspecteur, ou le rang `rang` d'un choix, pressé. */
+  const ajouter = (s: SessionDEdition, id: string, rang = 0) => {
+    const offre = zones(s)['editeur.inspecteur'].find((e) => e.id === id);
+    const jeu = offre?.type === 'choix' ? offre.valeurs[rang].jeu : offre?.type === 'bouton' ? offre.jeu : undefined;
+    return jeu && 'edition' in jeu ? editer(s, jeu.edition) : editer(s, gesteDuFormulaire(zones(s), jeu)!);
+  };
+
   it('un bâtiment naît de la première emprise libre, reçoit ses pièces et ses passages, et suit son emprise renommée puis retirée', () => {
-    const zones = (s: SessionDEdition) => ({ 'editeur.inspecteur': inspecteurDeLaSession(s) });
-    const ajouter = (s: SessionDEdition, id: string, rang = 0) => {
-      const offre = zones(s)['editeur.inspecteur'].find((e) => e.id === id);
-      const jeu = offre?.type === 'choix' ? offre.valeurs[rang].jeu : offre?.type === 'bouton' ? offre.jeu : undefined;
-      return jeu && 'edition' in jeu ? editer(s, jeu.edition) : editer(s, gesteDuFormulaire(zones(s), jeu)!);
-    };
     const contour = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
     const s = ouverteSur({ ...emptyScene('session', 4, 4), emprises: ['a', 'b'].map((id) => ({ id, style: { id: 'maison' }, graine: 1, contour })) } as unknown as Scene);
     const batie = ['locaux', 'pieces', 'pieces', 'passages', 'limites'].reduce((x, liste) => ajouter(x, `valeur/batiments/0/${liste}/ajouter`), ajouter(s, 'valeur/batiments/ajouter'));
@@ -819,6 +822,15 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     expect(ids(ponton)).toEqual([['halage'], ['passeur'], ['teubrucke']]);
     expect([identifier(ponton, 'quais', 'halage', 'passeur'), identifier(ponton, 'pontons', 'passeur', 'halage'), identifier(ponton, 'quais', 'halage', ' ')]).toEqual([ponton, ponton, ponton]);
     expect(ids(identifier(ponton, 'teubrucke', 'halage'))).toEqual([['halage'], ['passeur'], ['halage']]);
+  });
+
+  it('une courbe de niveau s’ajoute au formulaire de la scène, à zéro, et se renomme sauf vers l’identifiant d’une autre', () => {
+    const identifier = (s: SessionDEdition, de: string, vers: string) => editer(s, gesteDuFormulaire(zones(s), { type: 'identifier', args: ['courbesDeNiveau', de, vers] })!);
+    const contour = [{ x: 2, y: 2 }, { x: 3, y: 2 }, { x: 3, y: 3 }, { x: 2, y: 3 }];
+    const s = ajouter(ouverteSur({ ...emptyScene('session', 4, 4), courbesDeNiveau: [{ id: 'butte', altitudeM: 3, contour }] }), 'valeur/courbesDeNiveau/ajouter');
+    expect(sceneEditee(s).courbesDeNiveau).toMatchObject([{ id: 'butte', altitudeM: 3 }, { id: 'courbe-2', altitudeM: 0 }]);
+    expect(sceneEditee(identifier(s, 'courbe-2', 'pied')).courbesDeNiveau?.map((c) => c.id)).toEqual(['butte', 'pied']);
+    expect(identifier(s, 'courbe-2', 'butte')).toEqual(s);
   });
 });
 

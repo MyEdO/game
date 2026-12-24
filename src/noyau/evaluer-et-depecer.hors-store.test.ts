@@ -23,7 +23,6 @@ import type { LootGear } from './pendings';
 import { reglerUneRegleMaison } from '../hote/reglesMaison';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
-import { t } from '../i18n';
 import { findCreatureById } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -208,7 +207,7 @@ describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat je
     g().jetValider('test');
     return (g().pendingLoot?.gear ?? []).map((l) => l.label);
   }
-  const pieces = (creatureId: string, enc: number) => t('eff.pieceDeRecolte', { creature: findCreatureById(creatureId)!.label, enc });
+  const pieces = (creatureId: string, enc: number) => `Pièces de créature (${findCreatureById(creatureId)!.label}) ×${enc}`;
 
   it('Énorme à −2 DR : 2 Enc', () => {
     expect(recolter('dragon-de-la-foret', 52, 30)).toEqual([pieces('dragon-de-la-foret', 2)]);

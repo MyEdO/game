@@ -1,5 +1,5 @@
 // Exécuter node scripts/recette/impression-atelier.mjs.
-// Deux chartes, aperçu Alegreya et impression Georgia. MyEdO/game#5236, #5817
+// L'encadré à l'écran en Alegreya, imprimé en Georgia, sur le même papier. MyEdO/game#5236, #5817
 import assert from 'node:assert/strict'
 import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import { construireUnePage } from '../web/construire-une-page.mjs'
@@ -9,87 +9,94 @@ import { lancerLeNavigateurEpingle } from './navigateur.mjs'
 const sortie = new URL('../../dist/impression-atelier/', import.meta.url)
 
 const navigateur = await lancerLeNavigateurEpingle({ args: ['--allow-file-access-from-files'] })
-/** Les onglets de chaque base et les dialogues de gestion, sur le document de la recette d’impression. */
-async function parcourir(page, theme) {
+/** Les réglages de chaque base, la liste, sa sélection, les menus et les dialogues, sur le document de la recette
+ *  d’impression. MyEdO/game#7507 */
+async function parcourir(page) {
   const clic = (a, k) => page.locator(`[data-a="${a}"]${k ? `[data-k="${k}"]` : ''}`).click()
-  const corps = page.locator('.atelier-corps')
+  const menu = (zone) => page.locator(`${zone} .menu-de-gestes > summary`).click()
+  const ongletOuvert = async () => (await page.locator('.atelier-gauche .zone-corps').getAttribute('data-cle')).split(' ')[1]
   const dialogue = page.locator('[role="dialog"]')
+  /** Va à l'onglet `onglet` des réglages, qui n'est un bouton que fermé. */
+  const aller = async (onglet) => {
+    if (await ongletOuvert() !== onglet) await clic('onglet', onglet)
+    assert.equal(await ongletOuvert(), onglet)
+  }
   const verifier = async (nom) => {
     const ecarts = await page.evaluate(() => {
       const excedent = (el) => el ? el.scrollWidth - el.clientWidth : 0
-      return {
-        page: excedent(document.documentElement),
-        onglets: excedent(document.querySelector('.saisie > .onglets')),
-        dialogue: excedent(document.querySelector('[role="dialog"] > .corps')),
-      }
+      return { page: excedent(document.documentElement), corps: excedent([...document.querySelectorAll('.vue .zone-corps')].find((el) => el.checkVisibility())), dialogue: excedent(document.querySelector('[role="dialog"] > .corps')) }
     })
-    assert.deepEqual(ecarts, { page: 0, onglets: 0, dialogue: 0 }, `${theme} ${nom} ${JSON.stringify(ecarts)}`)
+    assert.deepEqual(ecarts, { page: 0, corps: 0, dialogue: 0 }, `${nom} ${JSON.stringify(ecarts)}`)
   }
+  await clic('terminer')
   await clic('garder')
-  await clic('nouveau')
   for (const width of [1280, 950, 390, 320]) {
+    const uneColonne = width < 900
     await page.setViewportSize({ width, height: 820 })
+    assert.equal(await page.locator('.mes-personnages').isVisible(), !uneColonne)
+    await verifier(`${width} fiche`)
+    await clic('modifier')
+    assert.equal(await page.locator('.vue .fiche').isVisible(), !uneColonne)
     for (const mode of ['profil', 'carriere', 'heros', 'statbloc']) {
-      if (await corps.getAttribute('data-onglet') !== 'base') await clic('onglet', 'base')
+      await aller('origine')
       await clic('mode', mode)
       assert.equal(await page.locator('[data-a="mode"][aria-pressed="true"]').getAttribute('data-k'), mode)
-      const onglets = ['base', 'identite', 'caracteristiques', 'talents', 'equipement', 'magie']
-      if (width <= 900) onglets.push('encadre')
-      for (const onglet of onglets) {
-        if (onglet !== 'base') await clic('onglet', onglet)
-        assert.equal(await corps.getAttribute('data-onglet'), onglet)
-        assert.ok(await page.locator(onglet === 'encadre' ? '.vue .fiche' : '.saisie .bloc').first().isVisible())
+      for (const onglet of ['identite', 'caracteristiques', 'talents', 'equipement', 'magie', 'origine']) {
+        await aller(onglet)
+        assert.ok(await page.locator('.atelier-gauche .zone-corps .bloc').first().isVisible())
         await verifier(`${width} ${mode} ${onglet}`)
       }
     }
-    await clic('voirMesPnj')
-    assert.ok(await page.locator('.vue.atelier').evaluate((el) => el.inert))
-    await clic('toutChoisir')
-    await clic('supprimer')
-    await verifier(`${width} confirmation`)
-    await clic('annulerSuppression')
-    await page.keyboard.press('Escape')
-    assert.equal(await dialogue.count(), 0)
-    assert.equal(await page.evaluate(() => document.activeElement?.dataset.a), 'voirMesPnj')
-    await clic('voirRencontres')
-    assert.match(await dialogue.innerText(), /Aucune rencontre/)
-    await verifier(`${width} rencontres`)
-    await clic('fermerDialogue')
-    await page.locator('.autres-gestes summary').click()
+    await clic('terminer')
+    await menu('.zone-gestes')
+    await verifier(`${width} menu de la fiche`)
     await clic('troupe')
+    assert.ok(await page.locator('.vue.atelier').evaluate((el) => el.inert))
     await verifier(`${width} troupe`)
-    const rencontre = dialogue.locator('[role="combobox"]')
-    await rencontre.click()
-    assert.equal(await rencontre.getAttribute('aria-expanded'), 'true')
-    await page.keyboard.press('Escape')
-    assert.equal(await rencontre.getAttribute('aria-expanded'), 'false')
     await page.keyboard.press('Escape')
     assert.equal(await dialogue.count(), 0)
+    if (uneColonne) await clic('liste')
+    await clic('choisirPlusieurs')
+    await clic('toutChoisir')
+    await menu('.atelier-gauche')
+    await verifier(`${width} sélection`)
+    await clic('supprimerLaSelection')
+    await verifier(`${width} confirmation`)
+    await page.keyboard.press('Escape')
+    assert.equal(await dialogue.count(), 0)
+    await clic('finirDeChoisir')
+    await clic('lieu', 'rencontres')
+    assert.match(await page.locator('.vue.atelier').innerText(), /Aucune rencontre/)
+    await verifier(`${width} rencontres`)
+    await clic('lieu', 'personnages')
+    await page.locator('.mes-personnages [data-a="ouvrir"]').click()
+    assert.ok(await page.locator('.vue .fiche').isVisible())
   }
-  console.log(`${theme} — 4 bases, 7 onglets, dialogues et impression vérifiés`)
+  console.log(`4 bases, 6 onglets, liste, dialogues et impression vérifiés`)
 }
 
-async function controler(theme) {
-  const dossier = new URL(theme + '/', sortie)
+async function controler() {
   await construireUnePage({
     racine: fileURLToPath(new URL('../../projets/atelier-pnj', import.meta.url)),
-    sortie: fileURLToPath(dossier),
+    sortie: fileURLToPath(sortie),
     facade: 'atelier.ts',
     entree: 'page.ts',
     titre: 'Atelier des PNJ',
-    theme,
+    theme: 'atelier',
   })
-  const empreintes = []
   const page = await navigateur.newPage({ viewport: { width: 1440, height: 980 } })
   const erreurs = []
   page.on('pageerror', (e) => erreurs.push(e.message))
   page.on('requestfailed', (r) => erreurs.push(r.url()))
   await page.addInitScript(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')) })
-  await page.goto(new URL('index.html', dossier).href)
+  await page.goto(new URL('index.html', sortie).href)
+  await page.locator('[data-a="partirDeRien"]').click()
+  await page.locator('[data-a="onglet"][data-k="origine"]').click()
+  await page.locator('[data-a="mode"][data-k="profil"]').click()
   await page.locator('[data-a="onglet"][data-k="identite"]').click()
   await page.locator('[data-a="nom"]').fill('Greta Holzmann')
   await page.locator('[data-a="description"]').fill('Une ratière qui connaît les égouts du quartier des docks.')
-  const fiche = page.locator('.vue.atelier .fiche')
+  const fiche = page.locator('.vue.atelier .fiche-de-pnj')
   await fiche.waitFor()
   await page.evaluate(() => document.fonts.ready)
   const charte = (element) => element.evaluate((el) => {
@@ -118,25 +125,26 @@ async function controler(theme) {
     assert.equal(await imprime.locator('h3').textContent(), 'Greta Holzmann')
     assert.deepEqual(await imprime.locator('td').allTextContents(), await fiche.locator('td').allTextContents())
     assert.equal(await imprime.locator('[data-apercu], button, input').count(), 0)
-    empreintes.push(await imprime.evaluate((el) => el.outerHTML))
-    await page.pdf({ path: fileURLToPath(new URL(nom, dossier)), format: 'A4', preferCSSPageSize: true })
+    await page.pdf({ path: fileURLToPath(new URL(nom, sortie)), format: 'A4', preferCSSPageSize: true })
     await page.emulateMedia({ media: 'screen' })
   }
-  await page.locator('.autres-gestes summary').click()
+  await page.locator('[data-a="terminer"]').click()
+  await page.locator('.zone-gestes .menu-de-gestes > summary').click()
   await page.locator('[data-a="imprimer"]').click()
   await verifier(false)
+  await page.locator('[data-a="modifier"]').click()
   await page.locator('[data-a="notes"]').fill('Elle reconnaît les passages entre les quais et la place du marché. '.repeat(60))
+  await page.locator('.options-de-la-fiche > summary').click()
   await page.locator('label:has([data-a="notesDansLEncadre"])').click()
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
   await verifier(true)
-  await parcourir(page, theme)
+  await parcourir(page)
   assert.deepEqual(erreurs, [])
   await page.close()
-  return empreintes
 }
 
 try {
-  assert.deepEqual(await controler('atelier'), await controler('atelier-classique'))
+  await controler()
 } finally {
   await navigateur.close()
 }

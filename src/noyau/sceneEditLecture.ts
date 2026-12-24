@@ -34,6 +34,7 @@ import {
   dialogueSchema,
   encounterDefSchema,
   CLES_DU_CORPS,
+  PROFILS_D_AUTEUR,
   HORS_DE_LA_FICHE_DE_HEROS,
   optionalDeSceneSchema,
   sceneEffectZoneSchema,
@@ -160,7 +161,7 @@ import { traitLisible } from '../engine/traits/dispatch';
 import { mutationsFeuillesDeLaTable } from '../data/schemas/catalogue/mutations';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
 import { parcoursDe } from '../engine/pnjDeCarriere';
-import { entityAppearanceSchema, OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
+import { desDesEtapesSchema, entityAppearanceSchema, OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
 import { apparencesChoisissablesDObjet, objetsAApparenceChoisie } from '../data/schemas/catalogue/apparences';
 import { armesDEntite, equipementDAuteurDe } from './equipementDessine';
 import { CAP_IDENTITE_PROP, capDecorAdmis } from '../data/schemas/props.types';
@@ -710,10 +711,6 @@ const HORS_DU_FORMULAIRE_DU_HEROS: CheminsOfferts = HORS_DE_LA_FICHE_DE_HEROS.ma
  *  des arts, son marchand, son jeu de taverne, sa veille des malades, sa faction, son importance, son apparence, son animation. */
 const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [...HORS_DU_FORMULAIRE_DU_HEROS, ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['objetsLibres'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['important'], ['appearance'], ['anim']];
 
-/** Les profils d'auteur qu'un PNJ de carrière ne porte pas (`refusDuPnjDeCarriere`) : son profil personnalisé, son preset
- *  et sa fiche de héros. */
-const PROFILS_D_AUTEUR: readonly Segment[] = ['statblock', 'presetId', 'heros'];
-
 /** Ce qu'exclut la fiche de héros écrite d'un personnage : ses corps (`CLES_DU_CORPS`), ses autres profils d'auteur
  *  (`PROFILS_D_AUTEUR`) et ce que son formulaire n'offre plus (`HORS_DU_FORMULAIRE_DU_HEROS`), refusés à côté d'elle
  *  (`refusDeLEntite`). */
@@ -1108,7 +1105,7 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
     ...(niveauxDeLaSorte(sv, catalogue).length ? [['services', i, 'niveau']] : []),
     ...(apportDuNiveau(sv, catalogue) > 0 ? [['services', i, 'ravitaillementEnPlus']] : []),
     ...(litLaBenediction(sv.kind.id, catalogue) ? [['services', i, 'benediction'], ['services', i, 'dieu']] : []),
-    ...(entreeDe('lieuxServices', sv.kind.id, catalogue)?.geole === 'prison' ? [['services', i, 'evasion']] : []),
+    ...(['prison', 'maitre'].includes(entreeDe('lieuxServices', sv.kind.id, catalogue)?.geole ?? '') ? [['services', i, 'evasion']] : []),
     ...(estUnHebergement(sv, catalogue) ? [['services', i, 'rest', 'quality'], ...champsDesCouchages(['services', i, 'rest'], sv.rest?.couchages)] : []),
   ]),
   ...(lieu.poi ?? []).flatMap((p, i) => [...(p.sceneId ? [['poi', i, 'label']] : []), ['poi', i, 'icon']]),
@@ -1312,10 +1309,11 @@ const EMPRISES = ['emprises'] as const;
 /** Le choix que le contexte de la scène `scene`, dans le cadre `cadre`, pose au rang qui suit sa dernière emprise :
  *  l'emprise neuve, de valeur neuve tirée de son schéma (`valeurNeuveDe`), d'identifiant frais (`idFrais`), son contour le
  *  carré d'une case au coin du plan, que le formulaire déplace ; au rang qui suit son dernier quai ou son dernier ponton, le
- *  sien, d'identifiant frais parmi les deux, sa géométrie à l'origine du plan relevé ; au rang qui suit son dernier bâtiment,
+ *  sien, d'identifiant frais parmi les deux, sa géométrie à l'origine du plan relevé ; au rang qui suit sa dernière courbe de
+ *  niveau, la sienne, à zéro, du même carré ; au rang qui suit son dernier bâtiment,
  *  un bâtiment neuf fait de la première emprise libre, et sous l'un d'eux ses éléments neufs (`choixDuBatiment`). */
 function choixDeLaScene(scene: Scene, chemin: readonly Segment[], { catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
-  const { emprises = [], batiments = [], quais = [], pontons = [] } = scene;
+  const { emprises = [], batiments = [], quais = [], pontons = [], courbesDeNiveau = [] } = scene;
   if (auRangNeuf(chemin, ['batiments'], batiments.length)) {
     const libre = emprises.find((e) => !batiments.some((b) => b.emprises.includes(e.id)));
     return libre ? poseNeuf<NonNullable<Scene['batiments']>[number]>({ id: idFrais('batiment', batiments), emprises: [libre.id] }) : [];
@@ -1323,8 +1321,10 @@ function choixDeLaScene(scene: Scene, chemin: readonly Segment[], { catalogue }:
   if (chemin[0] === 'batiments' && typeof chemin[1] === 'number' && batiments[chemin[1]]) return choixDuBatiment(batiments[chemin[1]], chemin.slice(2), catalogue);
   if (auRangNeuf(chemin, ['quais'], quais.length)) return poseNeuf<NonNullable<Scene['quais']>[number]>({ id: idFrais('quai', quais, pontons), bord: [{ x: 0, z: 0 }, { x: 4, z: 0 }], arriere: [{ x: 0, z: 2 }, { x: 4, z: 2 }] });
   if (auRangNeuf(chemin, ['pontons'], pontons.length)) return poseNeuf<NonNullable<Scene['pontons']>[number]>({ ...(valeurNeuveDe(pontonLibreSchema, catalogue) as NonNullable<Scene['pontons']>[number]), id: idFrais('ponton', pontons, quais), passerelle: [{ x: 0, z: 0 }, { x: 4, z: 0 }] });
+  const contour = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+  if (auRangNeuf(chemin, ['courbesDeNiveau'], courbesDeNiveau.length)) return poseNeuf<NonNullable<Scene['courbesDeNiveau']>[number]>({ id: idFrais('courbe', courbesDeNiveau), altitudeM: 0, contour });
   if (!auRangNeuf(chemin, EMPRISES, emprises.length)) return undefined;
-  return poseNeuf<Emprise>({ ...(valeurNeuveDe(empriseSchema, catalogue) as Emprise), id: idFrais('emprise', emprises), contour: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }] });
+  return poseNeuf<Emprise>({ ...(valeurNeuveDe(empriseSchema, catalogue) as Emprise), id: idFrais('emprise', emprises), contour });
 }
 
 /** Les champs d'une valeur d'une ligne d'identité, hors de son repère, que posent la couverture de l'identité
@@ -1464,7 +1464,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   },
   dialogue: { acces: { document: 'scene', collection: 'dialogues' }, sel: 'dialogue', schema: dialogueSchema, portee: 'dialogue', logique: true, champs: () => [['start'], ['nodes'], ['couvre']], choix: choixDuDialogue },
   rencontre: { acces: { document: 'scene', collection: 'encounters' }, sel: 'encounter', schema: encounterDefSchema, portee: 'encounter', logique: true, champs: champsDeLaRencontre },
-  scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ['magie'], ['origineDuReleve'], ['quais'], ['pontons'], ['batiments'], ...champsDesElements(EMPRISES, empriseSchema, scene.emprises ?? []), ...champsDesCouchages(['rest'], scene.rest?.couchages)], choix: choixDeLaScene },
+  scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ['magie'], ['origineDuReleve'], ['fleuve'], ['quais'], ['pontons'], ['courbesDeNiveau'], ['batiments'], ...champsDesElements(EMPRISES, empriseSchema, scene.emprises ?? []), ...champsDesCouchages(['rest'], scene.rest?.couchages)], choix: choixDeLaScene },
   lieu: {
     acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, champs: champsDuLieu, choix: choixDuLieu,
     exclus: (chemin, valeur) => (chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple') ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),
@@ -1659,6 +1659,14 @@ function choixDeLaSousReference(donnee: unknown, chemin: readonly Segment[], cle
   return typeof id === 'string' ? SOUS_ENTREES_DESIGNEES[REFERENCES_NARRATIVES[parente]](narratif, id).map((e) => ({ valeur: e.id, libelle: e.label, refus: null })) : undefined;
 }
 
+/** Les clés des dés d'étapes au chemin `chemin` de la donnée `donnee`, aux nœuds `noeuds` (`desDesEtapesSchema`) : chaque
+ *  étape du générateur que désigne leur porteur, sous son libellé ; `undefined` ailleurs. MyEdO/game#7489 */
+function choixDesEtapes(noeuds: readonly unknown[], donnee: unknown, chemin: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
+  if (!ouverts(noeuds).includes(desDesEtapesSchema)) return undefined;
+  const { generateur } = auChemin(donnee, chemin.slice(0, -1)) as { generateur: { id: string } };
+  return entreeDe('generateurs', generateur.id, cat)?.etapes.map((e) => ({ valeur: e.id, libelle: e.label, refus: null }));
+}
+
 /** Un objet qui ouvre des portées locales (`ouvrirPortees`), avec son nœud : son schéma et sa valeur. */
 type Ouvreur = readonly [unknown, unknown];
 
@@ -1714,9 +1722,9 @@ const lecteurDuPorteur = (schema: unknown, donnee: unknown): ReturnType<typeof l
 /** Les choix que le contexte du porteur de sorte `sorte`, de donnée `donnee`, pose au chemin `chemin` de sa donnée, dans
  *  leur ordre, dans le cadre `cadre` : sous une adresse de prose, ceux de son `Source/` (`choixSousUneAdresse`) ; d'une
  *  référence narrative, chaque entrée du registre que son narratif désigne (`entreesNarratives`) ; d'une
- *  sous-référence, chaque sous-entrée de l'entrée que désigne sa référence parente (`choixDeLaSousReference`) ; d'une
- *  référence locale, chaque élément que sa portée admet, ouverte par le porteur, sa scène ou son projet
- *  (`choixDeLaReferenceLocale`, `ouvreursDuCadre`), restreints à ceux de son porteur s'il en pose (`FORMULAIRES`) ;
+ *  sous-référence, chaque sous-entrée de l'entrée que désigne sa référence parente (`choixDeLaSousReference`) ; des dés
+ *  d'un générateur, chacune de ses étapes (`choixDesEtapes`) ; d'une référence locale, chaque élément que sa portée
+ *  admet, ouverte par le porteur, sa scène ou son projet (`choixDeLaReferenceLocale`, `ouvreursDuCadre`), restreints à ceux de son porteur s'il en pose (`FORMULAIRES`) ;
  *  sinon ceux de son porteur ; `undefined` : ceux du nœud. */
 export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeDuPorteur[S], chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const cle = chemin[chemin.length - 1];
@@ -1733,6 +1741,8 @@ export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeD
     for (const n of ancetres) if (porteesOuvertes(n).includes(OBJETS_DU_PROJET)) ouvreursInterieursDesObjets.push([n, valeur]);
   }
   const { noeuds } = lire(chemin);
+  const etapes = choixDesEtapes(noeuds, donnee, chemin, cadre.catalogue);
+  if (etapes) return etapes;
   const porteur = sorte === 'projet' ? cadre.projet : donnee;
   const locaux = choixDeLaReferenceLocale(noeuds, ouvreursDuCadre([formulaire.schema, porteur], cadre), ouvreursInterieursDesObjets.reverse(), cadre.catalogue);
   const duPorteur = formulaire.choix?.(donnee, chemin, cadre);

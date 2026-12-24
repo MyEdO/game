@@ -773,7 +773,7 @@ describe('la partie d’une bande chez son joueur', () => {
     const s = o.partie.etat();
     expect([corps(o, bande).map((h) => [h.id, h.xp ?? 0]), corps(o, groupe), s.flags]).toEqual([siens.map((h) => [h.id, h.xp! + 25]), avant, { 'secret-de-Marc': true }]);
     const rentree = compagnieParId(s, bande)!;
-    expect([rentree.participant, rentree.sortie, rentree.memoire, drapeaux(o, bande)]).toEqual([1, undefined, { explored: {}, personnesVues: { [A]: { vu: 'Un passant' } }, meneurChoisi: 'garde', journal: chez.partie.etat().journal, clues: {}, dialogueHistory: [] }, { 'secret-d-Anna': true }]);
+    expect([rentree.participant, rentree.sortie, rentree.memoire, drapeaux(o, bande)]).toEqual([1, undefined, { explored: {}, personnesVues: { [A]: { vu: 'Un passant' } }, meneurChoisi: 'garde', journal: chez.partie.etat().journal, reperesDuJournal: chez.partie.etat().reperesDuJournal, clues: {}, dialogueHistory: [] }, { 'secret-d-Anna': true }]);
     expect([s.objectives.map((x) => [x.id, x.porteur]), s.scheduledEffects.map((e) => e.participant), s.tourDeCampagne!.ordres[bande], siegesEnAttente(s)])
       .toEqual([[['but-d-Anna', { compagnie: bande }]], [1], TENIR, []]);
     tenirAuSiege(o, 0);
@@ -804,9 +804,9 @@ describe('la partie d’une bande chez son joueur', () => {
     const { chez } = chezElle(o, bande);
     expect(carnet(chez.partie.etat()), 'celui de l’hôte ne part pas').toEqual([[], [], []]);
     vivre(chez, 'anna', 0);
-    for (let i = 1; i < 60; i++) chez.partie.etat().ecrireAuJournal(chronique('anna', i));
+    for (let i = 1; i < 220; i++) chez.partie.etat().ecrireAuJournal(chronique('anna', i));
     const { journal } = chez.partie.etat();
-    expect(journal).toHaveLength(41);
+    expect(journal).toHaveLength(201);
     tenirAuSiege(chez, 0);
     expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
     const deMarc = [['marc-0'], ['indice-de-marc'], ['marc']];
@@ -1020,7 +1020,7 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
     ['une maladie au Test quotidien, puis sa fin de Durée', 'maladie-persistance', (o, id) => changer(o, id, {
       diseases: [{ id: 'infection-mineure', phase: 'active', symptoms: [{ symptomId: 'blesse' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY }],
     })],
-    ['un poison', null, (o, id) => changer(o, id, { conditions: [{ id: 'empoisonne', value: 2 }] })],
+    ['un poison', null, (o, id) => changer(o, id, { conditions: [{ id: 'empoisonne', value: 2, roundsLeft: 30 }] })],
     ['les gages d’un membre', null, (o, id, autre) => {
       pourvoir(id, 0, 24000);
       changer(o, autre, { gages: { payeeJusqua: semainesCompletes(dayIndex(o.partie.etat().gameTime)) } });
@@ -1186,7 +1186,8 @@ describe('ce qu’une bataille rend à sa bande', () => {
     expect(o.partie.rendreLaRencontre(rapport).refus).toBeUndefined();
     draineCascade(() => o.partie.etat());
     expect([corps(o, bande).map((h) => h.xp ?? 0), drapeaux(o, bande), [corps(o, groupe), engages(o)], o.partie.etat().tourDeCampagne!.rencontres]).toEqual([siens.map((h) => h.xp! + 40), { 'vu-en-bataille': true }, avant, []]);
-    expect(compagnieParId(o.partie.etat(), bande)!.memoire!.journal, 'à elle').toEqual([chronique('anna', 1)]);
+    const { journal, reperesDuJournal } = compagnieParId(o.partie.etat(), bande)!.memoire!;
+    expect([journal, reperesDuJournal.map(({ heure }) => heure)], 'à elle, à l’heure du monde').toEqual([[chronique('anna', 1)], [o.partie.etat().gameTime]]);
     expect(o.partie.etat().journal.slice(0, journalDeLHote.length), 'au monde').toEqual(journalDeLHote);
     expect(o.partie.etat().journal).not.toContainEqual(chronique('anna', 1));
   });

@@ -40046,7 +40046,7 @@
   {
    "type": "scene",
    "id": "quartier-roc",
-   "label": "Le Roc",
+   "label": "Le Roc de Sigmar",
    "desc": "Un cloître carré à galeries autour de son puits, sa chapelle sans toit et le potager des moines.",
    "dimensions": {
     "w": 32,
@@ -138098,6 +138098,11 @@
       "profil": "repurgateurs",
       "faction": {
        "id": "repurgateurs"
+      },
+      "presentation": {
+       "nomCourt": "Répurgateurs",
+       "texte": "Peu nombreux, bien armés, sûrs de leur droit. Ils ne viennent pas piller la cité : ils viennent la brûler.",
+       "rang": 3
       }
      }
     ],
@@ -138194,6 +138199,11 @@
       "profil": "clan-eshin",
       "faction": {
        "id": "clan-eshin"
+      },
+      "presentation": {
+       "nomCourt": "Clan Eshin",
+       "texte": "Sous les pavés, vingt paires d’yeux. On ne les voit que lorsqu’il est trop tard, oui-oui.",
+       "rang": 6
       }
      }
     ],
@@ -138603,6 +138613,11 @@
       "profil": "culte-des-possedes",
       "faction": {
        "id": "culte-des-possedes"
+      },
+      "presentation": {
+       "nomCourt": "Possédés",
+       "texte": "Quelque chose leur parle depuis la Fosse. Ils ont cessé d’avoir peur de ce que la pierre fait à leur chair.",
+       "rang": 5
       }
      }
     ],
@@ -138648,6 +138663,11 @@
       "profil": "mercenaires-de-marienburg",
       "faction": {
        "id": "mercenaires-de-marienburg"
+      },
+      "presentation": {
+       "nomCourt": "Marienburg",
+       "texte": "L’or des marchands leur ouvre toutes les portes, et paie ceux qui les enfoncent.",
+       "rang": 4
       }
      }
     ],
@@ -139056,6 +139076,11 @@
       "profil": "morts-vivants",
       "faction": {
        "id": "morts-vivants"
+      },
+      "presentation": {
+       "nomCourt": "Morts-Vivants",
+       "texte": "La comète a rempli les tombes. Un maître patient n’a plus qu’à se servir.",
+       "rang": 7
       }
      }
     ],
@@ -139583,6 +139608,11 @@
       "profil": "bande-de-mordheim",
       "faction": {
        "id": "bande-de-mordheim"
+      },
+      "presentation": {
+       "nomCourt": "Mordheim",
+       "texte": "Des gens de partout, venus chercher fortune dans les ruines. Ni foi ni bannière : seule compte la part de chacun.",
+       "rang": 1
       }
      }
     ],
@@ -139747,7 +139777,7 @@
    },
    {
     "id": "roc",
-    "label": "Le Roc",
+    "label": "Le Roc de Sigmar",
     "pos": {
      "x": 57.15,
      "y": 53.9
@@ -139850,6 +139880,11 @@
       "profil": "soeurs-de-sigmar",
       "faction": {
        "id": "soeurs-de-sigmar"
+      },
+      "presentation": {
+       "nomCourt": "Sœurs de Sigmar",
+       "texte": "Elles étaient là avant la comète, elles y sont encore. La cité est leur pénitence, et chaque éclat vert qu’elles enterrent, une prière.",
+       "rang": 2
       }
      }
     ],
@@ -140304,6 +140339,11 @@
       "profil": "peaux-vertes",
       "faction": {
        "id": "peaux-vertes"
+      },
+      "presentation": {
+       "nomCourt": "Peaux-vertes",
+       "texte": "Une ville entière à casser, et des bandes à cogner à chaque coin de rue. Le paradis.",
+       "rang": 8
       }
      }
     ],

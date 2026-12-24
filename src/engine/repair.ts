@@ -1,10 +1,15 @@
-import type { ItemInstance } from './types';
+import type { Combatant, HitLocation, ItemInstance } from './types';
 import { isImprovised } from './weaponDamage';
-import { objetAuProfilEffectif } from './items';
+import { essaiPour, objetAuProfilEffectif } from './items';
+import { refKey } from './careerSlots';
+import { paDeLaPiece } from './pieceDArmure';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
+import { entreeDe, regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { maxBy } from './pick';
 
-type ObjetAReparer = Pick<ItemInstance, 'kind' | 'pa' | 'trappingId' | 'damage' | 'damageTaken' | 'usure' | 'qualities'>;
+type ObjetAReparer = Pick<ItemInstance, 'kind' | 'pa' | 'locs' | 'mesures' | 'trappingId' | 'damage' | 'damageTaken' | 'usure' | 'qualities' | 'subType'>;
+type PieceAReparer = Pick<ItemInstance, 'pa' | 'usure' | 'qualities' | 'subType' | 'locs' | 'mesures'>;
 type ArmeAReparer = Pick<ItemInstance, 'trappingId' | 'damage' | 'damageTaken' | 'qualities'>;
 
 /** Dégâts subis par l'objet : PA perdus sur tous ses Emplacements pour une armure (LDB 63 l.64), Dégâts d'arme
@@ -14,17 +19,62 @@ export function degatsSubis(item: Pick<ItemInstance, 'kind' | 'damageTaken' | 'u
   return Object.values(item.usure ?? {}).reduce((n, v) => n + (v ?? 0), 0);
 }
 
-/** L'objet réparé : plus aucun Dégât. LDB 62 l.135 ; LDB 63 l.64 */
-export function remettreEnEtat(item: ItemInstance): void {
-  delete item.damageTaken;
-  delete item.usure;
+/** Les PA que l'ouvrage doit rendre à l'armure `item` : ceux qu'elle a perdus ; ajustée au héros `pour`, ceux de la pièce
+ *  neuve (`paDeLaPiece`) sur chaque Localisation de la table des armures (les deux Bras comptent une fois, les deux Jambes aussi), au moins 1 PA
+ *  par Localisation (maison, `armure-recuperee`), moins l'ouvrage déjà fait, jusqu'au dernier. ADE3 22 l.27 ; ADE3 24 l.32 */
+export function paARendre(item: PieceAReparer & Pick<ItemInstance, 'kind' | 'damageTaken'>, cat: Catalogue, pour?: Pick<Combatant, 'id'>): number {
+  if (!pour) return degatsSubis(item);
+  const localisations = new Set((item.locs ?? []).map(critTableKeyFor)).size;
+  return Math.max(1, localisations * Math.max(1, paDeLaPiece(item, cat)) - (item.mesures?.ouvrage ?? 0));
 }
 
-/** Coût de réparation d’une armure, en sous de cuivre. LDB 63 l.21, l.64 ; #4973 */
-export function repairCostBrass(item: Pick<ItemInstance, 'pa' | 'usure'>, basePriceBrass: number): number {
-  const lost = degatsSubis({ kind: 'armor', usure: item.usure });
+/** La clé d'un travail sur l'objet `uid` : le réparer, ou (`ajuster`) l'ajuster à son porteur. ADE3 22 l.27 */
+export const cleDuTravail = (uid: string, ajuster: boolean): string => refKey(uid, ajuster ? 'ajustement' : undefined);
+
+/** L'objet réparé : plus aucun Dégât ; d'une armure, `pa` PA rendus, un à un à l'Emplacement alors le plus abîmé ; sans
+ *  `pa`, l'artisan rend aussi son mécanisme libre. L'armure ajustée au héros `pour` garde ses Dégâts : `pa` PA d'ouvrage,
+ *  tous sans `pa`, et au dernier elle est faite pour lui (sans `mesures`). LDB 62 l.135 ; LDB 63 l.64 ;
+ *  ADE3 22 l.27 ; ADE3 24 l.11-24 ; ADE3 27 l.28 */
+export function remettreEnEtat(item: ItemInstance, cat: Catalogue, pa?: number, pour?: Pick<Combatant, 'id'>): void {
+  if (pour) {
+    if (pa === undefined || pa >= paARendre(item, cat, pour)) delete item.mesures;
+    else item.mesures = { essais: {}, ...item.mesures, ouvrage: (item.mesures?.ouvrage ?? 0) + pa };
+    return;
+  }
+  if (pa === undefined) delete item.mecanismeBloque;
+  if (pa === undefined || pa >= degatsSubis(item)) {
+    delete item.damageTaken;
+    delete item.usure;
+    return;
+  }
+  const usure: Partial<Record<HitLocation, number>> = { ...item.usure };
+  for (let reste = pa; reste > 0; reste--) {
+    const pire = maxBy(Object.keys(usure) as HitLocation[], (l) => usure[l] ?? 0)!.item;
+    const apres = usure[pire]! - 1;
+    if (apres > 0) usure[pire] = apres;
+    else delete usure[pire];
+  }
+  item.usure = usure;
+}
+
+/** Ce que demande à un héros la réparation de l'armure abîmée `item` (`weaponGroups.reparation`), ou son ajustement au héros
+ *  `pour` à qui elle va mal (`essaiPour`), sous le cœur qui offre la réparation par un héros (`reparation-dr-par-heure`) ;
+ *  `undefined` : aucun héros ne la travaille. LDB 63 l.66 ; ADE3 22 l.27 */
+export function reparationParUnHeros(item: ItemInstance, cat: Catalogue, pour?: Pick<Combatant, 'id' | 'size'>) {
+  if (item.kind !== 'armor' || item.destroyed || (pour ? essaiPour(item, pour, cat) !== 'mal' : degatsSubis(item) <= 0)) return undefined;
+  const reparation = entreeDe('weaponGroups', item.subType, cat)?.reparation;
+  return reparation && regleActive('reparation-dr-par-heure', cat) !== undefined ? reparation : undefined;
+}
+
+/** Les heures que prend à un héros, sans Test, l'ouvrage entier de l'armure `item` (`paARendre`). LDB 63 l.66 */
+export const heuresDeReparation = (item: ItemInstance, drParPA: number, cat: Catalogue, pour?: Pick<Combatant, 'id'>): number =>
+  Math.floor(drParPA / regle('reparation-dr-par-heure', cat)) * paARendre(item, cat, pour);
+
+/** Coût de l'ouvrage d'une armure (`paARendre`), en sous de cuivre. LDB 63 l.21, l.64 ; ADE3 22 l.27 ; #4973 */
+export function repairCostBrass(item: PieceAReparer, basePriceBrass: number, cat: Catalogue = catalogueDuProcessus(), pour?: Pick<Combatant, 'id'>): number {
+  const lost = paARendre({ ...item, kind: 'armor' }, cat, pour);
   if (lost <= 0) return 0;
-  const brisee = Object.values(item.usure ?? {}).some((v) => (item.pa ?? 0) - (v ?? 0) < 0);
+  const brisee = !pour && Object.values(item.usure ?? {}).some((v) => paDeLaPiece(item, cat) - (v ?? 0) < 0);
   return Math.round(basePriceBrass * Math.max(brisee ? 0.30 : 0, 0.10 * lost));
 }
 
@@ -51,10 +101,11 @@ export function isRepairable(item: ObjetAReparer, cat: Catalogue = catalogueDuPr
   return item.kind === 'armor';
 }
 
-/** Coût de réparation UNIFIÉ (armure ou arme), en sous de cuivre — dispatch par `kind`. SOURCE UNIQUE
- *  du prix de réparation (armures LDB 63 l.64 · armes LDB 62 l.135), partagée par le marchand et l'UI. */
-export function itemRepairCostBrass(item: ObjetAReparer, basePriceBrass: number, cat: Catalogue = catalogueDuProcessus()): number {
+/** Coût de réparation UNIFIÉ (armure ou arme), en sous de cuivre — dispatch par `kind`, ou d'ajustement d'une armure au
+ *  héros `pour`. SOURCE UNIQUE du prix de réparation (armures LDB 63 l.64, ADE3 22 l.27 · armes LDB 62 l.135), partagée
+ *  par le marchand et l'UI. */
+export function itemRepairCostBrass(item: ObjetAReparer, basePriceBrass: number, cat: Catalogue = catalogueDuProcessus(), pour?: Pick<Combatant, 'id'>): number {
   return item.kind === 'melee' || item.kind === 'distance'
     ? repairWeaponCostBrass(item, basePriceBrass, cat)
-    : repairCostBrass(item, basePriceBrass);
+    : repairCostBrass(item, basePriceBrass, cat, pour);
 }

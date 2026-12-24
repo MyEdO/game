@@ -29,6 +29,13 @@ type Metier = Extract<Recrue, { carriere: unknown }>;
 const recrues = (n: number, carriere: Metier['carriere'], espece?: Metier['espece']): Recrue[] =>
   Array.from({ length: n }, () => ({ carriere, ...(espece ? { espece } : {}), budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
 
+/** `n` recrues de la carrière `carriere`, au service de Sigmar. */
+const deSigmar = (n: number, carriere: 'pretre-guerrier' | 'nonne'): Recrue[] => recrues(n, carriere).map((r) => ({ ...r, plan: `${carriere}-de-sigmar` }));
+
+/** `n` Sœurs de Sigmar prêtresses guerrières, en capuche au lieu du foulard de leur faction. Valeur d'adaptation
+ *  MyEdO/game#5215 */
+const encapuchonnees = (n: number): Recrue[] => deSigmar(n, 'pretre-guerrier').map((r) => ({ ...r, apparence: { tenue: 'habit-de-soeur-de-sigmar-a-capuche' } }));
+
 /** L'espèce des recrues que les camps et les quartiers offrent à toute bande, hors le Petit Moot. Valeur d'adaptation
  *  MyEdO/game#5215 */
 const HUMAINE = 'humains-reiklander';
@@ -85,9 +92,9 @@ const TROUPES: Readonly<Record<Bande, { buts: Parameters<typeof profil>[0]; list
     ...recrues(3, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(1, 'arquebusier'),
     ...recrues(2, 'soldat'), ...recrues(1, 'duelliste'), ...recrues(2, 'spadassin'), ...recrues(2, 'arquebusier')] },
   'soeurs-de-sigmar': { buts: { conquerir: 1, defendre: 0.5, chasser: 0.3 }, francs: francs('gladiateur-a-louer'), liste: [
-    ...recrues(3, 'pretre-guerrier'), ...recrues(4, 'nonne'), ...recrues(2, 'pretre-guerrier'), ...recrues(5, 'nonne')] },
+    ...deSigmar(2, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(4, 'nonne'), ...deSigmar(1, 'pretre-guerrier'), ...encapuchonnees(1), ...deSigmar(5, 'nonne')] },
   repurgateurs: { buts: { chasser: 1, conquerir: 0.3 }, francs: francs('chevalier-solitaire'), liste: [
-    ...recrues(2, 'repurgateur'), ...recrues(1, 'pretre-guerrier'), ...recrues(2, 'flagellant'), ...creatures(2, 'chien-de-chasse'),
+    ...recrues(2, 'repurgateur'), ...deSigmar(1, 'pretre-guerrier'), ...recrues(2, 'flagellant'), ...creatures(2, 'chien-de-chasse'),
     ...recrues(1, 'repurgateur'), ...recrues(2, 'flagellant'), ...creatures(1, 'chien-de-chasse')] },
   'culte-des-possedes': { buts: { conquerir: 1, commercer: 0.5 }, francs: francs('mage-a-louer'), liste: [
     ...creatures(1, 'sorcier-du-chaos'), ...creatures(3, 'cultiste-du-chaos'), ...creatures(2, 'mutant'), ...creatures(1, 'gor'),
@@ -200,9 +207,10 @@ const SCENARIOS: NonNullable<ReglageDuTour['scenarios']> = [
 ];
 
 /** Le tour d'une semaine, ses rencontres jouées, l'objectif principal au vainqueur, plus haut contre plus fort que lui
- *  (CRB 076 l.137), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274). Valeur d'adaptation MyEdO/game#5215 */
+ *  (CRB 076 l.137), la survie et l'antagoniste aux deux bandes (CRB 076 l.129, l.132 ; MyEdO/game#5201 § 7), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274). Valeur d'adaptation MyEdO/game#5215 */
 export const REGLAGE_DU_TOUR: ReglageDuTour = {
   duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, levees: LEVEES, rencontres: 'jouees', fouille: { vainqueur: 10 }, scenarios: SCENARIOS,
+  combat: { survie: { bareme: 'survie' }, antagoniste: { bareme: 'antagoniste', valeur: 15 } },
   victoire: [
     { rapport: 0, px: { bareme: 'objectifPrincipal', valeur: 50 } },
     { rapport: 1.25, px: { bareme: 'objectifPrincipal', valeur: 75 } },

@@ -1,11 +1,14 @@
 /**
  * #6816 — une Qualité d'un livre du cœur 4e dit sa forme au cœur 5e par sa variante (CRB 086-087, CRB 084) ; le schéma
  * refuse au chargement celle qui ne la dit pas. Clément, #1816, 2026-09-18.
+ * #738 — `artefacts` et `confere` d'une capacité magique ; l'argument d'une Qualité et sa source. ADE II 04 l.25-36, l.118-133, l.216
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './qualities';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { gameOpSchema } from '../grammaire/mecanique';
+import { qualityRefSchema } from '../grammaire/reference';
 
 const LIVRE_4E = { id: 'livre-du-coeur-4e', type: 'books', label: 'Livre du cœur 4e', abbr: 'L4', language: 'VF', folder: null, coeur: '4e' } as const;
 const SUPPLEMENT = { id: 'supplement-sans-coeur', type: 'books', label: 'Supplément', abbr: 'SUP', language: 'VF', folder: null } as const;
@@ -30,5 +33,82 @@ describe('qualities.json — forme au cœur 5e d’une Qualité du cœur 4e (#68
   });
   it('une Qualité d’un supplément ou du cœur 5e n’a pas à la dire', () => {
     expect(messages([qualite(SUPPLEMENT.id), { ...qualite(LIVRE_5E.id), id: 'qualite-du-coeur-5e' }])).toEqual([]);
+  });
+});
+
+describe('qualities.json — genres d’artefact et Qualités conférées (ADE II 04 l.25-36, l.216, #738)', () => {
+  const q = (id: string, champs: object = {}) => ({ ...qualite(SUPPLEMENT.id), id, ...champs });
+  const avec = catalogueDeTest({
+    'books.json': [SUPPLEMENT],
+    'artefacts.json': [{ id: 'genre-738', type: 'artefacts', label: 'Genre', source: { book: SUPPLEMENT.id, page: 1 } }],
+    'qualities.json': [q('simple-738'), q('conferante-738', { confere: [{ id: 'simple-738' }] })] as never,
+  });
+  const refus = (doc: unknown[]): string[] => {
+    const r = parserSousCatalogue(schema, doc, avec);
+    return r.success ? [] : r.error.issues.map((i) => i.message);
+  };
+  const genres = { artefacts: ['genre-738'] };
+
+  it('`artefacts` sans la capacité `objetMagique` est refusé, avec elle admis', () => {
+    expect(refus([q('capacite-738', genres)])).toEqual(['Qualité « capacite-738 » : seule une capacité magique (« objetMagique ») nomme des genres d’artefact.']);
+    expect(refus([q('capacite-738', { ...genres, capabilities: { objetMagique: true } })])).toEqual([]);
+  });
+  it('un genre d’artefact inconnu est refusé', () => {
+    expect(refus([q('capacite-738', { artefacts: ['inconnu-738'], capabilities: { objetMagique: true } })])).toHaveLength(1);
+  });
+  it('une Qualité conférée qui en confère elle-même est refusée, une Qualité simple admise', () => {
+    expect(refus([q('capacite-738', { confere: [{ id: 'conferante-738' }] })])).toEqual(['Qualité « capacite-738 » : « conferante-738 » confère elle-même des Qualités, elle ne peut être conférée.']);
+    expect(refus([q('capacite-738', { confere: [{ id: 'simple-738' }] })])).toEqual([]);
+  });
+});
+
+describe('l’argument d’une Qualité (ADE II 04 l.118-133, l.167, #738)', () => {
+  const q = (id: string, champs: object = {}) => ({ ...qualite(SUPPLEMENT.id), id, ...champs });
+  const tableau = (...groupes: string[]) => ({
+    id: 'creature-aleatoire', type: 'tables', kind: 'tiree', label: 'Tableau', die: { n: 1, sides: groupes.length }, source: { book: SUPPLEMENT.id, page: 1 },
+    entries: groupes.map((id, i) => ({ min: i + 1, max: i + 1, id, label: id, ops: [] })),
+  });
+  const avec = (...groupes: string[]) => catalogueDeTest({
+    'books.json': [SUPPLEMENT],
+    'groups.json': [{ id: 'nain', type: 'groups', label: 'Nain' }],
+    'astres.json': [{ id: 'lune-738', type: 'astres', label: 'Lune', source: { book: SUPPLEMENT.id, page: 1 }, deNuit: true }] as never,
+    'qualities.json': [q('nue-738'), q('tueuse-738', { specsSource: 'ciblesPsy' }), q('astrale-738', { specsSource: 'astres' })] as never,
+    'tables.json': [tableau(...groupes)] as never,
+  });
+  const juge = (s: Parameters<typeof parserSousCatalogue>[0], valeur: unknown, ...groupes: string[]): string[] => {
+    const r = parserSousCatalogue(s, valeur, avec(...groupes));
+    return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
+  };
+  it.each([
+    ['tueuse-738', 'nain', []], ['tueuse-738', 'inconnu-738', ['arg']], ['nue-738', 'nain', ['arg']],
+    ['astrale-738', 'lune-738', []], ['astrale-738', 'nain', ['arg']],
+  ])('« %s (%s) » : %j', (id, arg, refus) => {
+    expect(juge(qualityRefSchema, { id, arg })).toEqual(refus);
+  });
+  it('sa magie s’éveille sous l’astre de son argument, et sa Condition ne se lit nulle part ailleurs', () => {
+    const magieSi = { kind: 'astreVisible', astre: { id: '$arg' } };
+    expect(juge(schema, [q('sans-source-738', { magieSi })])).toEqual(['0.specsSource']);
+    expect(juge(schema, [q('avec-source-738', { magieSi, specsSource: 'astres' })])).toEqual([]);
+    expect(juge(schema, [q('ailleurs-738', { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'objetIdentifie' }, alors: { kind: 'sequence', etapes: [] } } }] })])).not.toEqual([]);
+  });
+  it('le Test fait avec l’objet lit qui est présent, que nulle autre phase ne lit (ADE II 04 l.168)', () => {
+    const passif = (champs: object) => juge(schema, [q('solitaire-738', { passive: [{ op: 'weaponRollMod', phase: 'toutTest', drMod: 1, ...champs }] })]);
+    const presence = { seul: true, hors: ['nain'] };
+    expect([passif({ presence }), passif({ presence: { ...presence, seul: false } })]).toEqual([[], []]);
+    expect(passif({ presence, phase: 'testRate' })).toEqual(['0.passive.0.presence']);
+    expect(passif({ flatMod: 10 })).toEqual(['0.passive.0.flatMod']);
+  });
+  it('un effet qui lit l’argument exige sa source', () => {
+    const lit = { passive: [{ op: 'suppressSymptom', symptom: { id: '$arg' } }] };
+    expect(juge(schema, [q('sans-source-738', lit)])).toEqual(['0.specsSource']);
+    expect(juge(schema, [q('avec-source-738', { ...lit, specsSource: 'remedes' })])).toEqual([]);
+  });
+  it('`poserDesQualites` tire la Cible d’une seule Qualité, sans argument posé, dont la source admet toute la table', () => {
+    const pose = (qualites: object[]) => ({ op: 'poserDesQualites', qualites, cible: { pick: 1, table: { id: 'creature-aleatoire' } } });
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }]), 'nain')).toEqual([]);
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }]), 'nain', 'inconnu-738')).toEqual(['cible']);
+    expect(juge(gameOpSchema, pose([{ id: 'nue-738' }]), 'nain')).toEqual(['cible']);
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738', arg: 'nain' }]), 'nain')).toEqual(['cible']);
+    expect(juge(gameOpSchema, pose([{ id: 'tueuse-738' }, { id: 'nue-738' }]), 'nain')).toEqual(['cible']);
   });
 });

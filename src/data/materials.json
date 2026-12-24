@@ -144,6 +144,24 @@
     "metalness": 0
   },
   {
+    "id": "toile-orange",
+    "type": "materials",
+    "label": "Toile orange",
+    "domain": "prop",
+    "color": "#c46a2c",
+    "roughness": 0.95,
+    "metalness": 0
+  },
+  {
+    "id": "toile-bleu-vert",
+    "type": "materials",
+    "label": "Toile bleu-vert",
+    "domain": "prop",
+    "color": "#3f726c",
+    "roughness": 0.95,
+    "metalness": 0
+  },
+  {
     "id": "toile-chaos",
     "type": "materials",
     "label": "Toile du Chaos",

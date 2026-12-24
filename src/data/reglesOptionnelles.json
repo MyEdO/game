@@ -673,6 +673,20 @@
     "hint": "Nombre de cases voisines fermées (sur 8) à partir duquel la case d’un combattant est un espace clos."
   },
   {
+    "id": "couvert-silhouette-seuil",
+    "type": "reglesOptionnelles",
+    "label": "Seuil du couvert sans cases",
+    "ref": "LDB 14 l.72-86",
+    "maison": "Le livre dit derrière quoi l’on est à couvert (LDB 14 l.72-86) sans dire quelle part du corps doit être cachée. Sur une carte sans cases, le regard vise neuf points de la silhouette ; par défaut, la cible est à couvert quand au moins 5 d’entre eux sont cachés, la moitié du corps.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 5,
+    "min": 1,
+    "max": 9,
+    "step": 1,
+    "hint": "Nombre de points de la silhouette (sur 9) à cacher pour qu’une cible soit à couvert, sur une carte sans cases."
+  },
+  {
     "id": "encercle-seuil",
     "type": "reglesOptionnelles",
     "label": "Seuil de l’Encerclé",
@@ -1006,13 +1020,13 @@
   {
     "id": "creation-plancher-des-caracteristiques",
     "type": "reglesOptionnelles",
-    "label": "Caractéristique de départ au moins à 0",
+    "label": "Caractéristique tirée au moins à 0",
     "ref": "CRB 102 l.19",
-    "maison": "CRB 014 ne borne pas le total d’une Caractéristique de départ, et CRB 102 l.19 ne reprend pas la clause de LDB 77 l.108 pour une valeur de 5 : sous la création du livre de base 5e, une Caractéristique dont le total sort négatif est ramenée à 0. Errata maison révisable (#5216).",
+    "maison": "CRB 014 ne borne pas le total d’une Caractéristique de départ, et CRB 102 l.19 ne reprend pas la clause de LDB 77 l.108 pour une valeur de 5 : une Caractéristique dont le total sort négatif, celle d’un personnage créé comme celle d’un PNJ varié au hasard, est ramenée à 0. Errata maison révisable (#5216, #5883).",
     "group": "Création",
     "kind": "flag",
     "default": true,
-    "hint": "Une Caractéristique de départ dont le total (modificateur d’espèce plus jet ou Points) serait négatif vaut 0."
+    "hint": "Une Caractéristique dont le total serait négatif vaut 0 : celle d’un personnage créé (modificateur d’espèce plus jet ou Points), celle d’un PNJ ou d’une créature variés au hasard."
   },
   {
     "id": "creation-points-caracteristique-inexistante",
@@ -1142,6 +1156,27 @@
     "max": 999,
     "step": 1,
     "hint": "Quantité disponible d’un objet en stock dans une cité. La valeur par défaut de 99 représente un stock pratiquement illimité. Réduisez-la pour représenter le rationnement."
+  },
+  {
+    "id": "atelier-a-la-taille",
+    "type": "reglesOptionnelles",
+    "label": "Ateliers à louer selon la Taille",
+    "ref": "LDB 23 l.76",
+    "maison": "LDB 23 l.76 exige l’accès à un atelier adéquat sans dire où le trouver ni ce qu’il coûte : valeur maison révisable, sans prix. Une ville, un établissement du métier ou l’atelier que le héros possède, où qu’il soit, y pourvoit.",
+    "group": "Activités",
+    "kind": "mode",
+    "default": "ville",
+    "options": [
+      "village",
+      "ville",
+      "cite"
+    ],
+    "libelles": {
+      "village": "Dès le village",
+      "ville": "Dès la ville",
+      "cite": "Dans une cité seulement"
+    },
+    "hint": "La plus petite agglomération où un artisan trouve un atelier pour son Métier sans en posséder ni passer par un établissement du métier. Les outils restent à sa charge."
   },
   {
     "id": "gages-taux-pct",
@@ -1710,6 +1745,59 @@
     "kind": "flag",
     "default": false,
     "hint": "Règles facultatives ADE II (Annexe I) pour gagner de nouveaux Traits psychologiques en cours de partie : Phobie du noir (États Brisé de Terreur cumulés ≥ Bonus de FM → Phobie), Animosité & Haine (dépenser le Destin pour survivre → Test de Calme ; échec → Animosité, doublon → Haine), Trauma (Ambition rendue impossible → Test de Calme ; échec → Trauma). La Cible d’une Animosité se lit sur le tueur (sa Race ou ses sous-groupes, sinon l’individu), celle d’une Phobie sur les causes des Terreurs (la plus récente ou la plus fréquente) ; le joueur la choisit quand plusieurs s’offrent. Désactivé par défaut."
+  },
+  {
+    "id": "mort-heroique",
+    "type": "reglesOptionnelles",
+    "label": "Mort héroïque",
+    "ref": "GMB 23 l.23",
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 9
+    },
+    "group": "Psychologie",
+    "kind": "flag",
+    "default": false,
+    "effects": [
+      {
+        "trigger": "onDeath",
+        "on": "soi",
+        "flow": {
+          "kind": "choix",
+          "invite": "Cette mort est-elle héroïque ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "compagnonsTemoins",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": 20,
+                  "contexte": "psych",
+                  "groupesAdverses": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "hint": "Activée, quand le personnage d’un joueur meurt au combat, son joueur dit si sa mort est héroïque. Les compagnons qui l’ont vue gagnent alors +20 à leurs Tests de Psychologie face aux mêmes Groupes d’ennemis, pour toujours. Plusieurs souvenirs face au même ennemi ne s’ajoutent pas. Désactivée, la mort d’un compagnon ne laisse rien."
+  },
+  {
+    "id": "yenlui",
+    "type": "reglesOptionnelles",
+    "label": "Yenlui",
+    "ref": "HEPG 16 l.15-74",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 46
+    },
+    "group": "Psychologie",
+    "kind": "flag",
+    "default": false,
+    "hint": "Chaque elfe tient son équilibre entre l’ombre et la lumière ; hors d’équilibre, des Tests et des Incantations perdent des DR. En 5e, l’elfe ne doit plus d’Activité à son équilibre pendant l’interlude."
   },
   {
     "id": "chirurgie-dr-cible",
@@ -2467,6 +2555,49 @@
     "hint": "Les armures légère, moyenne et lourde, d’une pièce, remplacent en vente les armures par pièces. Les armures de monture restent en vente. Les pièces déjà possédées se fondent dans leur armure d’une pièce, et désactiver l’option ne rend pas les pièces. Désactivé par défaut."
   },
   {
+    "id": "armures-ade3",
+    "type": "reglesOptionnelles",
+    "label": "Armures d'Archives III",
+    "ref": "ADE3 25 l.16-66 ; ADE3 26 l.5-33 ; ADE3 27 l.5-34 ; ADE3 24 l.5-30",
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 36
+    },
+    "group": "Possessions",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "reprojetteEquipement": true,
+    "hint": "La table des armures d’Archives III remplace celle du livre de base et met en vente les doublures, les brigandines, le bassinet, l’armet et la salade. Cuirs et mailles ne se portent plus que sous une brigandine ou un plastron, une doublure sous toute armure. L’équipement possédé se recalcule à l’activation comme à la désactivation. Désactivé par défaut."
+  },
+  {
+    "id": "armure-recuperee",
+    "type": "reglesOptionnelles",
+    "label": "Armure prise à autrui",
+    "ref": "ADE3 22 l.11-33",
+    "maison": "ADE3 22 l.11 laisse au MJ de dire quand une armure va, ne va pas, ou se tire : le jeu tire une fois, par héros, pour toute pièce faite pour un autre. Une pièce faite pour un porteur d’une autre Taille ne va pas, sans tirer. ADE3 22 l.27 : ajuster une armure sans PA compte 1 PA par Localisation.",
+    "group": "Possessions",
+    "kind": "flag",
+    "default": true,
+    "coeur": "4e",
+    "hint": "Un héros essaie une armure prise à autrui avant de la porter. Elle lui va, le gêne, et pèse alors tout son Encombrement même portée, ou ne lui va pas. Une armure mal ajustée se fait ajuster comme une réparation. Chaque héros n’essaie une pièce qu’une fois. Une armure achetée, reçue à la création ou en récompense est faite pour lui. Activé par défaut."
+  },
+  {
+    "id": "reparation-dr-par-heure",
+    "type": "reglesOptionnelles",
+    "label": "Réparer soi-même : DR de travail par heure",
+    "ref": "LDB 63 l.66",
+    "maison": "LDB 63 l.66 laisse un héros réparer son armure sans dire en combien de temps : durée maison, calculée sur les DR qu’ADE3 24 l.19-24 demande par PA. Au défaut de 5 DR par heure, 1 PA de cuir ou de brigandine prend 1 heure, 1 PA de mailles 2 heures et 1 PA de plate 3 heures.",
+    "group": "Possessions",
+    "kind": "param",
+    "default": 5,
+    "min": 1,
+    "max": 5,
+    "step": 1,
+    "coeur": "4e",
+    "hint": "Plus la valeur est haute, plus un héros qui répare sans Test va vite. Les heures par PA s’arrondissent à l’inférieur."
+  },
+  {
     "id": "animaux-par-soigneur",
     "type": "reglesOptionnelles",
     "label": "Animaux par soigneur",
@@ -2530,6 +2661,51 @@
     "hint": "Une Carte marine donne +2 DR au Test d’Orientation quotidien (MDG 15 l.290), en principe UNIQUEMENT entre les deux ports désignés à sa création. Faute d’un graphe de ports navigables (chantier de la carte du monde), la carte aide ici sur TOUTE route maritime — simplification maison, éditable (0 = la carte n’aide plus)."
   },
   {
+    "id": "poursuite-complexe",
+    "type": "reglesOptionnelles",
+    "label": "Poursuite complexe (Aux Armes)",
+    "ref": "AA 10 l.306-421",
+    "source": {
+      "book": "aux-armes",
+      "page": 128
+    },
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Chaque coureur compte sa propre Distance, en points de 10 m : il court selon son Mouvement, trébuche, négocie les Obstacles, s’épuise, et un poursuivi peut en jeter sur le chemin des autres. Le lieu dit la Distance qui sème. Par défaut, la poursuite se court par manches, sur une seule Distance."
+  },
+  {
+    "id": "poursuite-esquive-moi-ca",
+    "type": "reglesOptionnelles",
+    "label": "Esquive-moi ça !",
+    "ref": "LDB 15 l.117",
+    "source": {
+      "book": "livre-de-base",
+      "page": 167
+    },
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Après chaque manche d’une poursuite, le coureur au plus haut DR choisit un adversaire, qui subit −1 DR à la manche suivante. Sans effet sous la Poursuite complexe, qui a ses propres Obstacles."
+  },
+  {
+    "id": "poursuite-epreuves-du-terrain",
+    "type": "reglesOptionnelles",
+    "label": "Prendre en compte l’environnement",
+    "ref": "LDB 15 l.119",
+    "source": {
+      "book": "livre-de-base",
+      "page": 167
+    },
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "coeur": "4e",
+    "hint": "Chaque manche d’une poursuite tire son épreuve selon le lieu : courir, sauter un ruisseau, passer une porte gardée. Le bonus de Mouvement ne vaut qu’aux manches courues. Sans effet sous la Poursuite complexe, qui a ses propres Obstacles."
+  },
+  {
     "id": "choix-du-creancier",
     "type": "reglesOptionnelles",
     "label": "Entreprises : sanction du créancier",
@@ -2558,5 +2734,19 @@
     "default": false,
     "hint": "Quand un héros prend ses Revenus ou gagne sa vie par une Source de revenu de son Entreprise, il fait le Test d’une Compétence que suggère la Source. Activée, cette règle lui permet aussi de faire le Test de sa Compétence de gain de carrière, au Statut de la Source.",
     "maison": "ADE3 06 l.40 accepte d’autres Compétences que celles de la Source à la discrétion du MJ. Sans MJ, la règle ouvre la Compétence de gain de la carrière du héros, ou la refuse."
+  },
+  {
+    "id": "conscience-professionnelle",
+    "type": "reglesOptionnelles",
+    "label": "Conscience professionnelle",
+    "ref": "AA 09 l.454",
+    "source": {
+      "book": "aux-armes",
+      "page": 116
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Activée par défaut. Active, chaque employé tire sa Conscience professionnelle à son embauche : membre à gages, recrue d’une bande que mène l’ordinateur, mercenaire payé pour l’interlude, personnel de la mine. Il peut exiger davantage, ne pas venir, ne pas voyager, ou bâcler son travail sans ordre ni surveillance. Le tirage est secret : le MJ le jette et le lit ; sans MJ à la table, il tombe en silence."
   }
 ]

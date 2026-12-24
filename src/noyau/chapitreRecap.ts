@@ -21,7 +21,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { visiblePlaces } from './worldMap';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
-import { ouvrirLaFinDeSeance, seanceEnFenetre, terminerLaSeance } from './partyFlow';
+import { terminerLaSeance } from './paieDesAmbitions';
 import { nomDe } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -178,7 +178,6 @@ export function armChapterRecapIfDue(get: Get, set: SetFn): void {
     return armChapterRecapIfDue(get, set);
   }
   const lieux = s.worldMap ? visiblePlaces(s.worldMap, conditionCtxDe(s, bande.compagnie)).map((p) => p.label) : [];
-  if (termineLaSeance(s, terme) && seanceEnFenetre(s)) ouvrirLaFinDeSeance(set);
   set({
     pendingChapterRecap: deriveChapterRecap({
       cloture,
@@ -191,8 +190,8 @@ export function armChapterRecapIfDue(get: Get, set: SetFn): void {
 }
 
 /** Les validations du cadre de campagne, gestes de l'HÔTE (`validation: 'hote'`, #717) : « Prendre la route » ferme
- *  l'ouverture et BORNE le chapitre (instantané PX/vivants/date) ; « Terminer la séance » termine la séance, à la
- *  fenêtre que le récap a ouverte ou sans elle (`terminerLaSeance`), ferme le récap, vide l'archive des soldes de la bande (`objectifsDeLaBande`), ceux
+ *  l'ouverture et BORNE le chapitre (instantané PX/vivants/date) ; « Terminer la séance » termine la séance
+ *  (`terminerLaSeance`), ferme le récap, vide l'archive des soldes de la bande (`objectifsDeLaBande`), ceux
  *  d'un autre porteur restant, consomme la clôture et re-borne le chapitre suivant ; la fin perdue d'une bande que d'autres suivent
  *  la fait seule quitter la partie (`quitterLaPartie`), et la victoire d'une bande n'y ferme rien tant qu'une autre a la
  *  sienne à lire (`Jeu.victoiresLues`). MyEdO/game#7017 ; MyEdO/game#5325 */
@@ -218,8 +217,8 @@ export function validationsDuChapitre(get: Get, set: SetFn) {
   } satisfies Partial<ValidationsDeFenetre>;
 }
 
-/** AJOURNE le récap (Échap / « Plus tard ») et sa fin de séance : le chapitre reste clos en donnée, donc le récap se
+/** AJOURNE le récap (Échap / « Plus tard ») : le chapitre reste clos en donnée, donc le récap se
  *  re-pose à la prochaine intention (`recapAjourne`) — rien n'est appliqué, rien n'est forcé. Sortie de l'hôte (`HORS_MODAL.finDeChapitre`). */
 export function sortiesDuChapitre(_get: Get, set: SetFn) {
-  return { finDeChapitre: () => set({ pendingChapterRecap: null, finDeSeance: null, recapAjourne: true }) } satisfies Partial<SortiesDeFenetre>;
+  return { finDeChapitre: () => set({ pendingChapterRecap: null, recapAjourne: true }) } satisfies Partial<SortiesDeFenetre>;
 }

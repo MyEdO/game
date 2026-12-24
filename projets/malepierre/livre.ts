@@ -1,7 +1,9 @@
 /** LE LIVRE DU PROJET MALEPIERRE (MyEdO/game#5215) : ce que la campagne ajoute à la base et ce qu'elle en change, la
  *  table des ruines et ses fouilles, les factions, les francs-tireurs, les plans des recrues et le prix de la malepierre, tout en donnée (`Livre`, `src/data/schemas/catalogue/composition.ts`). */
 import type { JeuOuvert } from '../../src/hote/partie';
-import { findCreatureById, type Id } from '../../src/noyau';
+import { composerLeJeu } from '../../src/hote/catalogue';
+import { entreeDe, findCreatureById, type Id } from '../../src/noyau';
+import { garanti } from '../../src/lib/garanti';
 
 /** Un éclat de malepierre ramassé, et l'Exposition de la main qui le prend. LDB 19 l.51 ; CRB 043 l.35 */
 const ECLAT = { op: 'giveTrapping', objet: { id: 'malepierre-brute' } } as const;
@@ -40,6 +42,16 @@ const PLANS = [
   ['arquebusier', 'Arquebusier', 'capacite-de-tir', ['arquebuse', 'balle-et-poudre', 'arme-simple']],
 ] as const;
 
+/** Le cœur de règles de la campagne. */
+const COEUR = '5e';
+const BASE = composerLeJeu({ coeur: COEUR, regles: {} });
+/** Le plan d'une recrue de Sigmar, celui que la base donne à sa carrière, Béni par Sigmar. LDB 10 l.109 ; valeur d'adaptation
+ *  MyEdO/game#5215 */
+const PLANS_DE_SIGMAR = ([['pretre-guerrier-de-sigmar', 'Prêtre guerrier de Sigmar', 'pretre-guerrier'], ['nonne-de-sigmar', 'Nonne de Sigmar', 'nonne']] as const).map(([id, label, carriere]) => {
+  const plan = garanti(entreeDe('plansDeCarriere', carriere, BASE), carriere, 'plan de carrière');
+  return { ...plan, id, label, maison: `Plan de la recrue ${id} de la campagne de Mordheim, MyEdO/game#5215`, talents: { ...plan.talents, 1: [{ id: 'beni', spec: 'sigmar' }] } } as const;
+});
+
 /** Les factions de Mordheim, leur nom, leur couleur et leur source : les bandes hors les répurgateurs, de la base, puis les
  *  menaces et les camps. ACE 05 l.1712, l.1714 ; LRCC 14 l.5 ; valeurs d'adaptation MyEdO/game#5215 */
 const CAMP = { book: 'altdorf-couronne-de-l-empire', page: 114 } as const;
@@ -67,18 +79,18 @@ const FACTIONS = [
 const RACES_LIBRES = ['humain', 'nain', 'halfling', 'haut-elfe', 'elfe-sylvain'] as const;
 
 /** Les répurgateurs, bande que la base porte déjà : la campagne la modifie (`MODIFICATIONS`). */
-const REPURGATEURS = { id: 'repurgateurs', especes: ['humain'], effectifMax: 12 } as const;
-/** Les bandes, dont un joueur fonde l'une et l'IA mène les autres : les races que chacune engage (`especes`) et ses membres
- *  vivants au plus (`effectifMax`). Valeurs d'adaptation MyEdO/game#5215 */
+const REPURGATEURS = { id: 'repurgateurs', especes: ['humain'], effectifMax: 12, ecu: ['#2c2a30', 'croix-et-flammes'] } as const;
+/** Les bandes, dont un joueur fonde l'une et l'IA mène les autres : les races que chacune engage (`especes`), ses membres
+ *  vivants au plus (`effectifMax`), le champ et l'emblème de son écu (`ecu`). Valeurs d'adaptation MyEdO/game#5215 */
 const BANDES = [
-  { id: 'bande-de-mordheim', especes: RACES_LIBRES, effectifMax: 15 },
-  { id: 'mercenaires-de-marienburg', especes: RACES_LIBRES, effectifMax: 15 },
-  { id: 'soeurs-de-sigmar', especes: ['humain'], effectifMax: 15 },
+  { id: 'bande-de-mordheim', especes: RACES_LIBRES, effectifMax: 15, ecu: ['#7d5a14', 'comete-chevelue'] },
+  { id: 'mercenaires-de-marienburg', especes: RACES_LIBRES, effectifMax: 15, ecu: ['#dccfa6', 'couronne-de-manann'] },
+  { id: 'soeurs-de-sigmar', especes: ['humain'], effectifMax: 15, ecu: ['#8e2626', 'marteau-de-sigmar'] },
   REPURGATEURS,
-  { id: 'culte-des-possedes', especes: ['humain', 'homme-bete'], effectifMax: 15 },
-  { id: 'clan-eshin', especes: ['skaven'], effectifMax: 20 },
-  { id: 'morts-vivants', especes: ['humain', 'goule'], effectifMax: 15 },
-  { id: 'peaux-vertes', especes: ['orc', 'gobelin'], effectifMax: 20 },
+  { id: 'culte-des-possedes', especes: ['humain', 'homme-bete'], effectifMax: 15, ecu: ['#4c1c5c', 'oeil-corrompu'] },
+  { id: 'clan-eshin', especes: ['skaven'], effectifMax: 20, ecu: ['#33452a', 'trois-griffes'] },
+  { id: 'morts-vivants', especes: ['humain', 'goule'], effectifMax: 15, ecu: ['#43434f', 'crane-couronne'] },
+  { id: 'peaux-vertes', especes: ['orc', 'gobelin'], effectifMax: 20, ecu: ['#4a3216', 'hure-de-peau-verte'] },
 ] as const;
 /** L'id d'une bande de Mordheim. */
 export type Bande = (typeof BANDES)[number]['id'];
@@ -96,8 +108,22 @@ const PAIRES_NEUTRES: readonly (readonly [Bande, Bande])[] = [
 const hostilesA = (id: string) => [...IDS_DES_BANDES, ...MENACES]
   .filter((h) => h !== id && !PAIRES_NEUTRES.some((p) => p.some((x) => x === h) && p.some((x) => x === id)))
   .map((h) => ({ faction: { id: h as Id<'faction'> }, attitude: 'hostile' as const }));
-/** Ce que la campagne pose à la faction d'une bande : ses races, son effectif et ses relations. */
-const deLaBande = ({ id, especes, effectifMax }: (typeof BANDES)[number]) => ({ especes: [...especes], effectifMax, relations: hostilesA(id) });
+/** Les habits des Sœurs de Sigmar, le foulard et la capuche, et les pièces de chacun. Valeur d'adaptation MyEdO/game#5215 */
+const HABITS_DE_SOEUR = [
+  ['habit-de-soeur-de-sigmar', 'Habit de Sœur de Sigmar', { vet1: { id: 'tissu-vieux-rose' } }, ['robe', 'ceinture', 'sceau-de-cire', 'insigne', 'bandeau', 'parchemins-de-ceinture']],
+  ['habit-de-soeur-de-sigmar-a-capuche', 'Habit de Sœur de Sigmar à capuche', { vet1: { id: 'tissu-ecru' }, vet2: { id: 'tissu-rouge' } }, ['capuche', 'tabard', 'ceinture', 'insigne', 'bottes']],
+] as const;
+
+/** Le sexe et la tenue des membres d'une bande qui les fixe. Valeur d'adaptation MyEdO/game#5215 */
+const SOEUR = { id: HABITS_DE_SOEUR[0][0] };
+const MEMBRES: Partial<Record<string, { sexe: 'F'; tenues: Record<'pretre-guerrier' | 'pretre-guerrier-5e', typeof SOEUR> }>> = {
+  'soeurs-de-sigmar': { sexe: 'F', tenues: { 'pretre-guerrier': SOEUR, 'pretre-guerrier-5e': SOEUR } },
+};
+
+/** Ce que la campagne pose à la faction d'une bande : ses races, son effectif, son écu et ses relations. */
+const deLaBande = ({ id, especes, effectifMax, ecu: [champDeLEcu, embleme] }: (typeof BANDES)[number]) => ({
+  especes: [...especes], effectifMax, champDeLEcu, embleme: { id: embleme }, relations: hostilesA(id),
+});
 
 /** `n` couronnes d'or. */
 const couronnes = (n: number) => ({ gold: n, silver: 0, brass: 0 });
@@ -107,8 +133,8 @@ const toutesSauf = (...servies: Bande[]) => IDS_DES_BANDES.filter((id) => !servi
 const HONORABLES = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'repurgateurs'] as const;
 
 /** Ce qu'un franc-tireur a de propre : sa solde en couronnes quand sa fiche n'a pas de carrière, ses sorts, son service d'une
- *  seule bataille, son engagement sans prime. */
-type PropreAuFranc = { solde?: number; sorts?: readonly Id<'spell'>[]; sansRenouvellement?: true; sansPrime?: true };
+ *  seule bataille, son engagement sans prime, son sexe quand son profil ne le dit pas. */
+type PropreAuFranc = { solde?: number; sorts?: readonly Id<'spell'>[]; sansRenouvellement?: true; sansPrime?: true; sexe?: 'F' };
 
 /** Les francs-tireurs : leur nom, le profil du bestiaire dont ils sont, les factions qu'ils refusent, puis ce
  *  qui leur est propre (`PropreAuFranc`). Valeurs d'adaptation MyEdO/game#5215 */
@@ -126,7 +152,7 @@ const FRANCS_TIREURS = [
 const CELEBRES = [
   ['aenur', 'Aenur, l’épée du crépuscule', 'elfe-haut-et-sylvain', ['clan-eshin', 'culte-des-possedes', 'morts-vivants', 'peaux-vertes'], { sansRenouvellement: true }],
   ['johann-le-surin', 'Johann le Surin', 'tueur-a-gages', ['clan-eshin', 'culte-des-possedes', 'morts-vivants'], { solde: 6 }],
-  ['bertha-bestraufrung', 'Bertha Bestraufrung', 'humain', toutesSauf('soeurs-de-sigmar'), { sansPrime: true }],
+  ['bertha-bestraufrung', 'Bertha Bestraufrung', 'humain', toutesSauf('soeurs-de-sigmar'), { sansPrime: true, sexe: 'F' }],
   ['veskit', 'Veskit', 'assassin', toutesSauf('clan-eshin'), { solde: 6 }],
 ] as const;
 
@@ -135,13 +161,13 @@ const SEMAINES_DE_PRIME = 4, SEMAINES_D_UN_CELEBRE = 10;
 
 /** La fiche d'un franc-tireur : le profil `base` du bestiaire sous son nom et son embauche, sans monture, à la prime de
  *  `semaines` semaines de ses gages, sauf `sansPrime`. */
-const ficheDuFrancTireur = <I extends string>([id, label, base, refuse, { solde, sorts, sansRenouvellement, sansPrime }]: readonly [I, string, string, readonly string[], PropreAuFranc], semaines: number) => {
+const ficheDuFrancTireur = <I extends string>([id, label, base, refuse, { solde, sorts, sansRenouvellement, sansPrime, sexe }]: readonly [I, string, string, readonly string[], PropreAuFranc], semaines: number) => {
   const { char, traits, optionals, skills, talents, trappings, spells, appearance, followsCharacterRules, grantGroups, title, folder, source } = findCreatureById(base)!;
   return {
     id, type: 'creatures', label, title, folder, char, traits, optionals, skills, talents, grantGroups, source,
     maison: `Franc-tireur de la campagne de Mordheim, profil « ${base} », valeurs d’adaptation MyEdO/game#5215.`,
     trappings: trappings.filter((x) => !('nature' in x)), spells: sorts ? [...sorts] : spells,
-    ...(appearance ? { appearance } : {}), ...(followsCharacterRules ? { followsCharacterRules } : {}),
+    ...(appearance ? { appearance: { ...appearance, ...(sexe ? { sex: sexe } : {}) } } : {}), ...(followsCharacterRules ? { followsCharacterRules } : {}),
     embauche: {
       ...(sansPrime ? {} : { semaines }), refuse: refuse as readonly Id<'faction'>[] as Id<'faction'>[], ...(solde ? { weekly: couronnes(solde) } : {}),
       ...(sansRenouvellement ? { sansRenouvellement } : {}),
@@ -166,14 +192,18 @@ export const LIVRE = {
     const bande = BANDES.find((b) => b.id === id);
     return {
       id, type: 'factions', label, source, maison: 'Faction de la campagne de Mordheim, valeur d’adaptation MyEdO/game#5215.', couleur,
-      ...(bande ? deLaBande(bande) : id.startsWith('camp-') ? {} : { relations: hostilesA(id) }),
+      ...(bande ? { ...deLaBande(bande), ...MEMBRES[bande.id] } : id.startsWith('camp-') ? {} : { relations: hostilesA(id) }),
     } as const;
   }),
   'creatures.json': [...FRANCS_TIREURS.map((x) => ficheDuFrancTireur(x, SEMAINES_DE_PRIME)), ...CELEBRES.map((x) => ({ ...ficheDuFrancTireur(x, SEMAINES_D_UN_CELEBRE), named: true as const }))],
-  'plans-de-carriere.json': PLANS.map(([id, label, carac, equipement]) => ({
+  'garde-robe.json': HABITS_DE_SOEUR.flatMap(([id, label, couleurs, pieces]) => [
+    { id, type: 'garde-robe', label, kind: 'tenue', couleurs },
+    { id: `tenue-${id}`, type: 'garde-robe', label, kind: 'ensemble', habille: { id, type: 'tenue' }, pieces: [...pieces] },
+  ] as const),
+  'plans-de-carriere.json': [...PLANS_DE_SIGMAR, ...PLANS.map(([id, label, carac, equipement]) => ({
     id, type: 'plans-de-carriere', label, maison: `Plan de la recrue ${id} de la campagne de Mordheim, MyEdO/game#5215`, carriere: { id },
     talents: {}, competences: {}, caracteristiques: { 1: [carac] }, equipement: { 1: [...RATIONS, ...equipement.map((x) => ({ id: x }))] },
-  } as const)),
+  } as const))],
 } as const;
 
 /** L'éclat de malepierre vaut 3 CO (DSLF 027 l.58) ; le raffiné, au même prix. Brut ou raffiné, il se revend à un cours qui
@@ -190,5 +220,5 @@ const MODIFICATIONS: NonNullable<JeuOuvert['composition']['modifications']> = {
  *  change à la nouvelle partie (MyEdO/game#7000), et les espèces du livre fan Peuples du bestiaire, celles de ses bandes
  *  (MyEdO/game#5216, MyEdO/game#5998), et leurs variantes (#6003). CRB 005 l.13 ; CRB 102 l.19 ; LDB 76 l.45 */
 export const COMPOSITION = {
-  coeur: '5e', regles: { 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true }, modifications: MODIFICATIONS, livre: LIVRE,
+  coeur: COEUR, regles: { 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true }, modifications: MODIFICATIONS, livre: LIVRE,
 } as const;

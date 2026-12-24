@@ -3,12 +3,10 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { availableAttacks } from './combatManeuvers';
 import { createHero } from '../engine/character';
-import { recomputeLoadout, damageString } from '../engine/items';
-import { attachMutation } from '../engine/corruption';
-import { rollMutation } from '../data/mutations';
+import { attacherLaMutation, recomputeLoadout, damageString } from '../engine/items';
 import { hasCondition } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
-import { deFixe, desDuTest } from '../engine/dice.testkit';
+import { deFixe } from '../engine/dice.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { armeDeLaGratuite, attackWeaponOf } from './combatFlow';
@@ -16,6 +14,7 @@ import { spawnEnemy, statblockToCombatant } from './monde/spawn';
 import { findTrappingById } from '../data/index';
 import { forceDuPorteur } from '../engine/characteristics';
 import { effectiveWeaponDamage } from '../engine/weaponDamage';
+import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -26,14 +25,14 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE
 // Créature (Dégâts = Bonus de Force, LDB 85 l.35).
 // ---------------------------------------------------------------------------
 
-const mutTentacule = () => rollMutation('physique', deFixe(38)); // Tentacule épais
-const mutCornes = () => rollMutation('physique', deFixe(83)); // Cornes asymétriques
+const mutTentacule = () => mutationAuxDes('physique', deFixe(38)); // Tentacule épais
+const mutCornes = () => mutationAuxDes('physique', deFixe(83)); // Cornes asymétriques
 
 describe('armes naturelles de mutation (recomputeLoadout)', () => {
   it('trait Tentacules → arme Tentacule (+BF) ; Cornes asymétriques → arme Cornes (+BF)', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    attachMutation(hero, mutTentacule(), desDuTest);
-    attachMutation(hero, mutCornes(), desDuTest);
+    attacherLaMutation(hero, mutTentacule(), [], []);
+    attacherLaMutation(hero, mutCornes(), [], []);
     recomputeLoadout(hero);
     const t = hero.weapons.find((w) => w.source?.kind === 'trait' && w.source.id === 'tentacules');
     expect(t?.label).toBe('Tentacule');
@@ -70,7 +69,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     E.wounds = blessuresDeBase(30, 30, E);
     E.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     if (withTentacle) {
-      attachMutation(H, mutTentacule(), desDuTest);
+      attacherLaMutation(H, mutTentacule(), [], []);
       recomputeLoadout(H);
     }
     const turn = b.order.indexOf(H.id);

@@ -20,7 +20,8 @@ import { draineCascade } from './cascade.testkit';
 import { partyMoneyTotal } from './bourseFlow';
 import { toBrass } from '../engine/money';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { traumaAuxDes } from '../engine/trauma.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { fixtureText } from '../i18n/fixtureText';
@@ -80,7 +81,7 @@ const PATIENTS: Record<ActePayant, () => Combatant> = {
   incision: () => heros({ diseases: [maladieDeclareeDeTest(PESTE_DE_TEST, banc.getState().catalogue)] }), // CRB 039 l.153
   blessures: () => heros({ wounds: blessuresDeBase(12, 6) }),
   hemorragique: () => heros({ conditions: [{ id: 'hemorragique', value: 1 }] }),
-  traumatisme: () => heros({ traumas: avecSequelles([], [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG', banc.getState().catalogue)]) }),
+  traumatisme: () => heros({ traumas: avecSequelles([], [traumaAuxDes(dechirureFractureFicheId('dechirure', 'mineur', 'brasG'), { be: 3, d10: 5 }, 'brasG', banc.getState().catalogue)]) }),
   chirurgie: () => heros({ conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] }),
   'munition-logee': () => heros({ conditions: [{ id: 'munition-logee', value: 1 }] }),
   reeducation: () => heros({ traumas: [{ uid: 'luxation', id: 'epaule-luxee', label: 'Épaule luxée', location: 'brasG', drCible: 6 } as never] }),

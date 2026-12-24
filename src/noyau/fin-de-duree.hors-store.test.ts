@@ -7,7 +7,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { purgeClockEffects } from './upkeep';
 import { itemFromTrappingById } from '../engine/items';
@@ -226,10 +226,11 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
     h.items = [...(h.items ?? []), bonnet];
     banc.setState({ party: [h], gameTime: 8 * 60 });
     banc.getState().utiliserLObjet(bonnet.uid);
+    tomberLesDes(banc.getState, poseLeMaximum);
     return h.id;
   }
   const lu = (id: string) => banc.getState().party.find((c) => c.id === id)!;
-  const perte = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur < 0;
+  const perte = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.valeur === -3;
 
   it('aucun Test à la consommation ; à la dissipation la perte de PB, puis le Test ; l’échec donne une Infection mineure', () => {
     const id = macher();
@@ -237,6 +238,8 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
     expect(banc.getState().pendingTest).toBeNull();
     const entrees = capterLesEntrees(banc);
     banc.getState().avancerLeTemps(21);
+    expect(entrees.some(perte)).toBe(false);
+    avanceEtapeCascade(banc.getState, () => 3);
     expect(entrees.some(perte)).toBe(true);
     expect(etapesDe(id)).toHaveLength(1);
     expect(lu(id).diseases ?? []).toEqual([]);
@@ -248,6 +251,7 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
     const id = macher({ groups: ['peau-verte'] });
     const entrees = capterLesEntrees(banc);
     banc.getState().avancerLeTemps(21);
+    avanceEtapeCascade(banc.getState, () => 3);
     expect(entrees.some(perte)).toBe(true);
     expect(etapesDe(id)).toHaveLength(0);
   });

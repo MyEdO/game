@@ -54,20 +54,27 @@ export const CADRES = {
   /* la gestion et l'ouverture */
   fermer: [1214, 18, 44, 44], 'colonne-gestion': [24, 136, 372, 560], registre: [420, 60, 674, 636], 'avis-du-registre': [420, 12, 674, 42], signets: [1096, 66, 176, 626],
   affaire: [420, 76, 836, 620], emplacements: [24, 196, 1232, 286], avis: [28, 520, 371, 28],
-  'feuillets-de-seance': [24, 136, 1232, 348], 'groupe-de-seance': [24, 604, 1072, 92], campagnes: [956, 76, 300, 468], salle: [420, 116, 520, 330],
+  campagnes: [956, 76, 300, 468], salle: [420, 116, 520, 330],
   tablee: [412, 136, 428, 560], 'volet-droit': [856, 76, 400, 620],
-  'titre-libre': [84, 32, 980, 182], entrees: [88, 236, 330, 460], outils: [772, 623, 484, 75], 'seance-du-chapitre': [24, 509, 1072, 203],
+  'titre-libre': [84, 32, 980, 182], entrees: [88, 236, 330, 460], outils: [772, 623, 484, 75],
+  /* la partie qui se fonde : ce que l'écran demande et ses règles, la faction regardée, sa bande et le geste qui la fonde,
+     les écus à choisir ; la bande à lever, son titre et ses comptes, ses chefs ou ses membres, ses recrues ; la table en ligne */
+  demande: [48, 26, 760, 20], regles: [980, 20, 260, 28], presentation: [48, 92, 396, 440], bande: [430, 150, 850, 414], fonder: [1004, 532, 236, 46], ecus: [40, 584, 1200, 118],
+  'titre-de-la-bande': [48, 22, 592, 67], 'comptes-de-la-bande': [640, 26, 600, 48], 'code-de-la-table': [700, 24, 540, 36], chefs: [0, 0, 1280, 720], membres: [0, 96, 1280, 430], recrues: [40, 552, 1200, 146],
+  joueurs: [0, 0, 1280, 720], 'gestes-de-la-table': [40, 650, 1200, 44],
   /* la consultation : la barre, la liste, la fiche ; l'Index posé par-dessus la liste et la fiche */
   'barre-du-compendium': [16, 8, 1248, 44], 'liste-du-compendium': [16, 60, 300, 644], 'fiche-du-compendium': [328, 60, 936, 644], 'index-du-compendium': [16, 60, 1248, 644],
   /* l'outil d'édition */
   'barre-d-outils': [12, 10, 1256, 66], volets: [12, 92, 240, 616], plan: [264, 84, 692, 576], pied: [264, 672, 692, 36], inspecteur: [968, 84, 300, 624],
+  /* l'atelier, sous sa `barre-d-outils` : la liste ou les réglages, la chose ouverte */
+  'atelier-gauche': [12, 92, 492, 616], 'atelier-droite': [520, 92, 748, 616],
 } satisfies Record<string, Rect>;
 /** Les places d'un écran à surface (`.ecran-a-surface`), où une carte prend tout l'écran sous ses pièces : à côté du
  *  cartouche et du socle de `CADRES`, les ronds qui ouvrent, le panneau à droite, l'appel au-dessus du coin du socle, la
  *  mini-carte, son zoom, et la colonne de gauche ; `titre` et `appelLong`, le cartouche et l'appel au texte long. */
 export const PLACES_SUR_LA_SURFACE = {
   ronds: [980, 18, 276, 56], panneau: [896, 98, 360, 380], appel: [1040, 492, 216, 56], miniCarte: [24, 396, 250, 154],
-  zoom: [282, 442, 48, 108], gauche: [24, 124, 306, 262],
+  zoom: [282, 442, 48, 108], vues: [338, 442, 48, 108], gauche: [24, 124, 306, 262],
   titre: [24, 20, 640, 96], appelLong: [980, 492, 276, 56],
 } satisfies Record<string, Rect>;
 /** Les places du camp d'un testeur dans la place `gauche` de la fenêtre, en miroir dans `droite` : le portrait,
@@ -126,7 +133,7 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'fenetre/gauche': [16, 14, 272, 124], 'fenetre/centre': [300, 14, 342, 112], 'fenetre/droite': [654, 14, 272, 124],
   ...Object.fromEntries(Object.entries(PLACES_DU_CAMP).flatMap(([nom, [x, y, l, h]]) => [[`fenetre/gauche-${nom}`, [16 + x, 14 + y, l, h] as Rect], [`fenetre/droite-${nom}`, [654 + 272 - x - l, 14 + y, l, h] as Rect]])),
   'fenetre/large': [300, 14, 626, 124], 'fenetre/toute': [16, 14, 910, 124],
-  'fenetre/pleine-gauche': [16, 14, 272, 172], 'fenetre/pleine-centre': [300, 14, 342, 172], 'fenetre/pleine-droite': [654, 14, 272, 172],
+  'fenetre/pleine-gauche': [16, 14, 272, 172], 'fenetre/pleine-centre': [300, 14, 342, 172], 'fenetre/pleine-droite': [654, 14, 272, 172], 'fenetre/pleine-large': [300, 14, 626, 172],
   'fenetre/rubrique-1': [300, 14, 200, 16], 'fenetre/rubrique-2': [513, 14, 200, 16], 'fenetre/rubrique-3': [726, 14, 200, 16],
   'fenetre/carte-1': [300, 32, 200, 92], 'fenetre/carte-2': [513, 32, 200, 92], 'fenetre/carte-3': [726, 32, 200, 92],
   'fenetre/cible': [726, 14, 200, 112],
@@ -248,7 +255,7 @@ export const fenetreDuBas = (ruban: string, places: AuxPlaces, plaques: readonly
 `, { fond: `parchemin ${classe}`, ruban, tete: clouer(), attrs: `id="jet" data-piece="fenetre" ${place(CADRES.fenetre)}` });
 };
 
-/** La fenêtre qui tient la main (`fenetreDeCombat`, `decisionDuGroupe`, `bandeauDeJet`) posée au rôle `fenetre` de la
+/** La fenêtre qui tient la main (`decisionDuGroupe`) posée au rôle `fenetre` de la
  *  scène fixe d'un écran, devant ses cadres et leurs rubans, centrée sur son pied : la même place sur tous les écrans ;
  *  `classe` : celle de l'écran qui la pose. */
 export const fenetreAuRole = (fenetre: string, classe = ''): string =>
@@ -296,6 +303,11 @@ export function fondDeCarton(o: FondDeCarton): string {
     + ici('texte', o.texte) + ici('gestes', `<div class="gestes">${o.gestes}</div>`);
 }
 
+/** Le menu ⋮ : les gestes secondaires `gestes` (des plaques) sous un bouton que `nom` nomme, ouverts au clic et au clavier ;
+ *  `installerLesMenus` (`pose.ts`) les ferme. */
+export const menuDeGestes = (nom: string, gestes: string): string =>
+  `<details class="menu-de-gestes" data-primitive="menuDeGestes"><summary class="bouton-rond laiton moyen" aria-label="${nom}" data-bulle="${nom}"><div><b>⋮</b></div></summary>${cadre(gestes, { fond: 'parchemin', ferre: false })}</details>`;
+
 /** Le socle au pied de l'écran : ses `cartes`, déjà rendues (`carte`), en rangée ; `consigne` : l'écran attend qu'on y
  *  choisisse, et le dit sur son ruban ; `vide` : ce qu'il dit sans carte. */
 interface Socle { cartes: string[]; consigne?: string; vide?: string }
@@ -311,11 +323,12 @@ function socleAuPied({ cartes, consigne, vide }: Socle): string {
 /** L'écran de gestion : son `nom` (celui du dialogue), ses `cadres` posés (`cadreA`), son socle s'il en a un et, si
  *  l'écran se ferme, la croix, dont `fermer` est le dessin (`interface/fermer`). `classe` : `lieu` est la scène même
  *  d'un lieu ou d'une surface vivante (`.ecran-a-surface`), posée sur ce qu'elle couvre, sans dialogue ; `sur-le-jeu` :
- *  le dialogue voile le jeu qu'il laisse voir sous lui. `decor` : le dessin d'un paysage, sur toute la vue derrière les
+ *  le dialogue voile le jeu qu'il laisse voir sous lui ; `entier` : la scène tient d'un bloc dans la vue, à toute taille,
+ *  rien n'y défile. `decor` : le dessin d'un paysage, sur toute la vue derrière les
  *  cadres. */
-export function ecran(o: { nom: string; classe?: 'lieu' | 'sur-le-jeu'; decor?: string; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
+export function ecran(o: { nom: string; classe?: 'lieu' | 'sur-le-jeu' | 'entier'; decor?: string; cadres: string; socle?: Socle; fermer?: DessinDIcone }): string {
   const lieu = o.classe === 'lieu';
-  return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran">${o.decor ? `<div class="decor-d-ecran">${calque(o.decor)}</div>` : ''}<div class="scene-fixe">
+  return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`} data-primitive="ecran">${o.decor ? `<div class="decor-d-ecran">${calque(o.decor)}</div>` : ''}<div class="scene-fixe${o.classe === 'entier' ? ' entiere' : ''}">
     ${o.cadres}
     ${o.socle ? socleAuPied(o.socle) : ''}
     ${o.fermer === undefined ? '' : croix(o.fermer, 'data-a="fermer-panneau"')}
@@ -331,17 +344,29 @@ export const echelleDeLaScene = (hauteur: number): number => (window.innerWidth 
  *  bord le plus proche, ou la centre si elle l'est, et le décor prend la place gagnée (`dispositions.md`, « Vue de
  *  référence et ancrages » ; `placeDe` de `rendu.js`) ; un autre écran garde ses cadres groupés au centre. Une pièce à
  *  `data-etire` prend en plus la hauteur et la largeur que la vue gagne sur 1280 × 720. Sous 900 px de large, les
- *  cadres s'empilent. */
+ *  cadres s'empilent. La scène d'un écran entier (`ecran`, `entier`) tient d'un bloc au centre de la vue, à toute taille.
+ *  Un outil (`data-echelle="reelle"`) garde l'échelle 1 : ses cadres étendus prennent ou rendent ce que la vue a de plus
+ *  ou de moins que 1280 × 720. */
 export function ajusterLaScene(hauteur: number): void {
   const k = echelleDeLaScene(hauteur);
-  document.querySelectorAll<HTMLElement>('.scene-fixe').forEach((s) => ajuster(s, k));
+  const scenes = [...document.querySelectorAll<HTMLElement>('.scene-fixe')];
+  scenes.forEach((s) => ajuster(s, aTailleReelle(s) ? 1 : k));
   // Le décor des lieux s'arrête au haut du socle (`--bas`, en pixels de l'écran).
   document.documentElement.style.setProperty('--bas', `${window.innerWidth < 900 ? 0 : Math.round((720 - CADRES.socle[1]) * k)}px`);
-  // Les survols de bois, posés hors de la scène, se lisent à son échelle (`--echelle`).
-  document.documentElement.style.setProperty('--echelle', String(k));
+  // Les survols de bois, posés hors de la scène, se lisent à l'échelle de celle qu'on voit, à la leur sans elle (`--echelle`).
+  const vue = scenes.find((s) => !s.closest('[hidden]'));
+  document.documentElement.style.setProperty('--echelle', String(!vue || aTailleReelle(vue) ? 1 : k));
 }
 
+/** La scène `s` d'un outil, qui garde la taille réelle de son texte : la vue entière fait son cadre. */
+const aTailleReelle = (s: HTMLElement): boolean => !!s.closest('[data-echelle="reelle"]');
+
 function ajuster(s: HTMLElement, k: number): void {
+  if (s.classList.contains('entiere')) {
+    const tient = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    s.style.transform = `translate(${(window.innerWidth - 1280 * tient) / 2}px,${(window.innerHeight - 720 * tient) / 2}px) scale(${tient})`;
+    return;
+  }
   if (window.innerWidth < 900) return void Object.assign(s.style, { transform: '', width: '', height: '' });
   const largeur = window.innerWidth / k;
   const hauteur = window.innerHeight / k;

@@ -11,7 +11,7 @@ import { memoireDuGroupe } from './partDesCles';
 import { patchDeLaMiseEnReserve } from './partyFlow';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { bandesDesJoueurs, type BandeDUnJoueur } from './sieges';
-import { premierJeuDuGroupePourLaDestinee } from './successionDeDestinee';
+import { premierJeuDuGroupe } from './succession';
 import { retirerLaCompagnie } from './tourDeCampagne';
 import { dayIndex } from '../engine/clock';
 import { marquesDuMonde } from './monde/usable';
@@ -69,13 +69,14 @@ export function donnerAuxAutresBandes(set: Set, avant: AvantLEcheance): void {
   });
 }
 
-/** La pile, l'archive et les étapes d'objectifs de `s`, chaque porteur passé par `changer`. */
-function objectifsPortes(s: Jeu, changer: (porteur: Objective['porteur']) => Objective['porteur']): Pick<Jeu, 'objectives' | 'objectifsSoldes' | 'etapesFranchies'> {
+type CleDObjectif = 'objectives' | 'objectifsSoldes' | 'etapesFranchies' | 'ambitionsPrises';
+/** La pile, l'archive et les étapes d'objectifs de `s`, et ses Ambitions prises, chaque porteur passé par `changer`. */
+function objectifsPortes(s: Jeu, changer: (porteur: Objective['porteur']) => Objective['porteur']): Pick<Jeu, CleDObjectif> {
   const porte = <O extends Pick<Objective, 'porteur'>>({ porteur: ancien, ...o }: O) => {
     const porteur = changer(ancien);
     return { ...o, ...(porteur ? { porteur } : {}) } as O;
   };
-  return { objectives: s.objectives.map(porte), objectifsSoldes: s.objectifsSoldes.map(porte), etapesFranchies: s.etapesFranchies.map(porte) };
+  return { objectives: s.objectives.map(porte), objectifsSoldes: s.objectifsSoldes.map(porte), etapesFranchies: s.etapesFranchies.map(porte), ambitionsPrises: s.ambitionsPrises.map(porte) };
 }
 
 /** `s`, le groupe engagé rentré à la réserve de sa compagnie, qui reprend les drapeaux, la mémoire
@@ -112,15 +113,15 @@ function groupeEngage(s: Jeu, entrante: IdDeCompagnie): Jeu {
  *  se tient ; celle qui a joué chez elle y reprend son journal. MyEdO/game#5325 */
 function donnerLeGroupe(get: Get, set: Set, { compagnie, siege }: BandeDUnJoueur): void {
   const { memoire } = garanti(compagnieParId(get(), compagnie), compagnie, 'compagnie qui prend le groupe');
-  if (memoire) get().reprendreLeJournal(memoire.journal);
-  const { party: engages, flags, objectives, objectifsSoldes, etapesFranchies, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, net: laisse, tailleDuGroupe } = groupeEngage(groupeRentre(get()), compagnie);
+  if (memoire) get().reprendreLeJournal(memoire);
+  const { party: engages, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, net: laisse, tailleDuGroupe } = groupeEngage(groupeRentre(get()), compagnie);
   const net = {
     ...laisse, slots: Array.from({ length: tailleDuGroupe }, () => siege),
     ownership: { ...laisse.ownership, ...Object.fromEntries(engages.map((h) => [h.id, siege])) },
   };
-  const groupe = get().campaignSceneId === null ? { net, party: engages } : premierJeuDuGroupePourLaDestinee({ ...get(), net }, engages);
+  const groupe = get().campaignSceneId === null ? { net, party: engages } : premierJeuDuGroupe({ ...get(), net }, engages);
   set({
-    ...groupe, flags, objectives, objectifsSoldes, etapesFranchies, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, enSceneDepuis: null,
+    ...groupe, flags, objectives, objectifsSoldes, etapesFranchies, ambitionsPrises, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, enSceneDepuis: null,
     lieuOuvert: positionDuGroupe({ compagnies, compagnieDuGroupe }) !== null,
   });
 }

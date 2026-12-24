@@ -1,10 +1,8 @@
 /**
- * L'ENTRÉE DES HÉROS EN BATAILLE : un camp formé depuis son départ, ses montures et ses bêtes, ses armes et sa Peur. À
+ * L'ENTRÉE DES HÉROS EN BATAILLE : un camp formé depuis son départ, ses machines, ses montures et ses bêtes, et ses armes. À
  * l'ouverture du combat (`lancerLeCombat`), puis pour la réserve d'un camp en cours de bataille (`faireEntrerLaReserve`).
  * MyEdO/game#5215
  */
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { talentFearIndice } from '../engine/combatFeatures/dispatch';
 import { isOutOfAction } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { chargerLesArmesDuCombattant, recomputeLoadout } from '../engine/items';
@@ -13,6 +11,7 @@ import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { nomDe } from '../engine/nom';
 import { entreeEnRencontre } from '../engine/persistence';
 import type { Combatant } from '../engine/types';
+import type { Dir8 } from '../geometry/dir8';
 import { garanti } from '../lib/garanti';
 import { effectifDeLaCompagnie, type AdversaireDuCombat, type EtatDesCompagnies } from './compagnies';
 import type { BattleState } from './etat';
@@ -21,6 +20,7 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { capDeLaFormation, formationDeCombat } from './monde/combatGeometry';
 import { capDuGroupe } from './monde/combatants';
 import { footprintN, footprintTiles } from './monde/footprint';
+import { mettreEnBatterie, type MachineDeSiege, type MiseEnBatterie } from './monde/machinesDeSiege';
 import { tileKey, type Pt } from './monde/path';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { placeCombatant, projeterLaBete } from './monde/spawn';
@@ -35,31 +35,42 @@ export const membresEngages = (s: EtatDesCompagnies, liste: readonly AdversaireD
   return membres.map((id) => garanti(effectif.find((h) => h.id === id), id, 'membre engagé'));
 });
 
+/** Une machine de siège en batterie, sous le `kind` de son camp et tournée vers `facing`. */
+export interface Batterie { kind: Combatant['kind']; facing: Dir8; mise: MiseEnBatterie }
+
 /** Un camp : les vivants de `heros` (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), sous `kind`,
- *  formés depuis `depart` face aux `cibles`, hors des cases `prises` (`formationDeCombat`), qu'ils prennent à leur tour.
+ *  formés depuis `depart` face aux `cibles`, hors des cases `prises` (`formationDeCombat`), qu'ils prennent à leur tour, et
+ *  derrière les `machines` de siège qu'ils mettent d'abord en batterie (`mettreEnBatterie`, MyEdO/game#7632).
  *  Leurs armes ACTIVES se re-dérivent de leurs objets : usée ou détruite au combat précédent, une arme le reste. LDB 62 l.135 */
-export function formerLesHeros(s: JeuDuNoyau, heros: readonly Combatant[], kind: Combatant['kind'], depart: Pt, cibles: readonly Pt[], prises: Set<string>, sortie: Applique): Combatant[] {
+export function formerLesHeros(s: JeuDuNoyau, heros: readonly Combatant[], kind: Combatant['kind'], depart: Pt, cibles: readonly Pt[], prises: Set<string>, sortie: Applique, machines: readonly MachineDeSiege[] = []): { heros: Combatant[]; batteries: Batterie[] } {
   const scene = garanti(s.scene, 'scene', 'scène du combat');
   const vivants = heros.filter((h) => !h.dead && !h.outOfRencontre);
-  const cases = formationDeCombat(scene, depart, vivants, prises, capDeLaFormation(depart, cibles, capDuGroupe(s) ?? 'S'));
-  for (const p of cases) prises.add(tileKey(p.x, p.y, p.z ?? 0));
-  return vivants.map((h, i) => {
-    const c: Combatant = { ...entreeEnRencontre(h, sortie, s.catalogue), kind, pos: cases[i] };
+  const facing = capDeLaFormation(depart, cibles, capDuGroupe(s) ?? 'S');
+  const { mises, arriere } = mettreEnBatterie(scene, depart, vivants, machines, facing, prises, s.catalogue);
+  const places = new Map(mises.flatMap((m) => [...m.places]));
+  const reste = vivants.filter((h) => !places.has(h.id));
+  formationDeCombat(scene, arriere, reste, prises, facing).forEach((p, i) => {
+    prises.add(tileKey(p.x, p.y, p.z ?? 0));
+    places.set(reste[i].id, p);
+  });
+  const entres = vivants.map((h) => {
+    const c: Combatant = { ...entreeEnRencontre(h, sortie, s.catalogue), kind, pos: places.get(h.id)! };
     if (c.items?.length) recomputeLoadout(c, s.catalogue);
     return c;
   });
+  return { heros: entres, batteries: mises.map((mise) => ({ kind, facing, mise })) };
 }
 
 /** Les bêtes des héros `heros` entrés en bataille parmi `enBataille`, chacune projetée par `projeterLaBete` puis entrée
  *  comme un héros (`entreeEnRencontre`, #6143 ; writeback #618 dans `finalizeBattle`) : leurs montures (#621), chacune
- *  sous son cavalier, puis leurs bêtes-compagnons (#4804), voisines de leur maître, à leur propre tour.
+ *  sous son cavalier, sauf celle d'un des `aPied`, qui sert une machine, puis leurs bêtes-compagnons (#4804), voisines de leur maître, à leur propre tour.
  *  LDB 14 l.179 ; LDB 75 l.11 ; LDB 13 l.14 */
-export function betesDesHeros(s: JeuDuNoyau, heros: readonly Combatant[], enBataille: Pick<BattleState, 'combatants' | 'zones'>, sortie: Applique): { montures: Combatant[]; compagnons: Combatant[] } {
+export function betesDesHeros(s: JeuDuNoyau, heros: readonly Combatant[], enBataille: Pick<BattleState, 'combatants' | 'zones'>, sortie: Applique, aPied: ReadonlySet<string> = new Set()): { montures: Combatant[]; compagnons: Combatant[] } {
   const { possessions, catalogue: cat } = s;
   const scene = garanti(s.scene, 'scene', 'scène du combat');
   const montures = heros.flatMap((hero) => {
     const bete = heroCombatMount(hero, possessions, cat);
-    if (!bete) return [];
+    if (!bete || aPied.has(hero.id)) return [];
     const monture = entreeEnRencontre(projeterLaBete(bete, hero.pos ? { ...hero.pos } : { x: 0, y: 0 }, cat), sortie, cat);
     monture.mountable = true;
     mountUp(hero, monture, []);
@@ -80,12 +91,6 @@ export function betesDesHeros(s: JeuDuNoyau, heros: readonly Combatant[], enBata
   return { montures, compagnons };
 }
 
-/** Le porteur d'Effrayant inspire la Peur de son Indice. LDB 10 */
-export function inspirerLaPeurDuTalent(c: Combatant, cat: Catalogue): void {
-  const peur = talentFearIndice(c, cat);
-  if (peur > 0) c.causesPeur = Math.max(c.causesPeur ?? 0, peur);
-}
-
 /** Fait entrer la réserve du camp qui l'attend encore (`reserveDuCamp`), par son départ :
  *  formée comme à l'ouverture du combat hors de toute empreinte en bataille, avec les bêtes d'une réserve du groupe,
  *  inscrite en fin d'ordre (`inscrireEnBataille`). Mute `battle`, rend le journal. Valeur d'adaptation MyEdO/game#5215 */
@@ -97,7 +102,7 @@ export function faireEntrerLaReserve(get: Get, battle: BattleState): EntreeDuJou
   if (!scene || !reserve) return [];
   const sortie: Applique = [];
   const prises = new Set(battle.combatants.flatMap((c) => (c.pos && !isOutOfAction(c, cat) ? footprintTiles(c.pos, footprintN(c, cat)).map((p) => tileKey(p.x, p.y, c.pos!.z ?? 0)) : [])));
-  const heros = formerLesHeros(s, membresEngages(s, reserve.compagnies), camp === 'groupe' ? 'heros' : 'ennemi', reserve.depart, [reserve.cible], prises, sortie);
+  const { heros } = formerLesHeros(s, membresEngages(s, reserve.compagnies), camp === 'groupe' ? 'heros' : 'ennemi', reserve.depart, [reserve.cible], prises, sortie);
   const { montures, compagnons } = camp === 'groupe'
     ? betesDesHeros(s, heros, { combatants: [...battle.combatants, ...heros], zones: battle.zones }, sortie)
     : { montures: [], compagnons: [] };
@@ -105,7 +110,6 @@ export function faireEntrerLaReserve(get: Get, battle: BattleState): EntreeDuJou
   for (const c of [...heros, ...montures, ...compagnons]) {
     chargerLesArmesDuCombattant(resoudre, c, cat);
     if (c.pos) placeCombatant(c, scene, c.pos, cat);
-    inspirerLaPeurDuTalent(c, cat);
     inscrireEnBataille(battle, c);
   }
   battle.scenario = { ...battle.scenario!, reserve: undefined };

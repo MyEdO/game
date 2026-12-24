@@ -297,7 +297,7 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
     interlude.actions.ouvrirLInterlude(1);
     tirerSansEffet(interlude.getState);
     lesDesA(5, 1, () => {
-      pratiquer(interlude.getState, HEROS, garanti(testDeGain(membre(banc, HEROS), banc.getState().catalogue), HEROS, 'Revenus du héros').revenus.id);
+      pratiquer(interlude.getState, HEROS, garanti(testDeGain(banc.getState(), membre(banc, HEROS)), HEROS, 'Revenus du héros').revenus.id);
       interlude.actions.jetLancer('activite');
       interlude.actions.jetValider('activite');
     });

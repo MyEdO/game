@@ -7,9 +7,9 @@ import type * as Noyau from '../noyau/index';
 
 /** Les opérations du tracé, sous leurs noms et leurs signatures du noyau. */
 export type OperationsDuTrace = Pick<typeof Noyau,
-  | 'axeDuPortail' | 'completerParallelogramme' | 'creerEmprise' | 'guiderPoint' | 'modifierContour' | 'modifierTourelle'
+  | 'axeDuPortail' | 'completerParallelogramme' | 'couperEmprise' | 'creerEmprise' | 'guiderPoint' | 'modifierContour' | 'modifierTourelle'
   | 'segmentsDeToit' | 'toitAutomatique' | 'tracerPans' | 'tracerToit' | 'trajetDeVis' | 'verifierLargeurDesPortes'
-  | 'fichierEnseigneSchema' | 'lireEmprises' | 'hauteurAuxNiveaux'
+  | 'encombrementDHabillage' | 'estHabillageDeMur' | 'MODELES_DE_PORTAIL' | 'MODELES_DE_PORTE' | 'fichierEnseigneSchema' | 'verifierCourbesDeNiveau' | 'lireEmprises' | 'hauteurAuxNiveaux'
   | 'dansLeContour' | 'interieurDuTrace' | 'batimentsDeLEmpriseRenommee' | 'batimentsSansLEmprise'>;
 
 /** Le formulaire tiré du schéma d'une emprise : ses champs, l'écriture d'une valeur, la montée d'un élément de liste, et l'emprise neuve ; celui d'un bâtiment habité. */

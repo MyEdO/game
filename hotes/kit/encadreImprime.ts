@@ -3,15 +3,18 @@
 import type { EncadreImprime } from '../../src/hote/ficheDePnj';
 import { esc } from './kit';
 
+/** Les teintes du papier d'une fiche de PNJ, à l'écran, dans un dialogue, imprimée ou copiée. */
+export const PAPIER = { fond: '#f5f6f1', encre: '#181b16', bord: '#bec3b8', filet: '#55594f', bandeau: '#daddd5' };
+
 const STYLE = {
-  box: 'font-family:Georgia,serif;background:#f5f6f1;color:#181b16;border:2px solid #bec3b8;padding:0;font-size:10.5pt;line-height:1.3',
+  box: `font-family:Georgia,serif;background:${PAPIER.fond};color:${PAPIER.encre};border:2px solid ${PAPIER.bord};padding:0;font-size:10.5pt;line-height:1.3`,
   h: 'font-size:15pt;font-weight:bold;text-align:center;text-transform:uppercase;letter-spacing:.02em;padding:6px 8px 0;margin:0',
   sub: 'font-style:italic;padding:0 8px',
   desc: 'font-style:italic;padding:2px 8px;margin:0',
   tab: 'border-collapse:collapse;width:100%;margin:6px 0 0',
-  th: 'border:1px solid #55594f;padding:2px 3px;font-weight:bold;text-align:center',
-  td: 'border:1px solid #55594f;padding:2px 3px;text-align:center',
-  sh: 'margin:0;padding:2px 8px;text-align:center;font-weight:bold;background:#daddd5;border-top:1px solid #55594f;border-bottom:1px solid #55594f',
+  th: `border:1px solid ${PAPIER.filet};padding:2px 3px;font-weight:bold;text-align:center`,
+  td: `border:1px solid ${PAPIER.filet};padding:2px 3px;text-align:center`,
+  sh: `margin:0;padding:2px 8px;text-align:center;font-weight:bold;background:${PAPIER.bandeau};border-top:1px solid ${PAPIER.filet};border-bottom:1px solid ${PAPIER.filet}`,
   sec: 'padding:4px 8px',
   r: 'margin:2px 0',
   sl: 'margin:1px 0 1px 1.2em',

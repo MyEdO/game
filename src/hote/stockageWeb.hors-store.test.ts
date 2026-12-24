@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { stockageWeb, type GenreDeStockage } from './stockageWeb';
+import { choixGarde, stockageWeb, type GenreDeStockage } from './stockageWeb';
 
 const GENRES: GenreDeStockage[] = ['localStorage', 'sessionStorage'];
 
@@ -33,5 +33,34 @@ describe.each(GENRES)('stockageWeb(%s) — l’accès protégé au stockage web'
   it('rend `null` quand son accès lève (mode privé strict, iframe sandbox)', () => {
     poser(genre, { get: () => { throw new DOMException('accès refusé', 'SecurityError'); } });
     expect(stockageWeb(genre)).toBeNull();
+  });
+});
+
+describe('choixGarde — une préférence gardée par le navigateur', () => {
+  const VALEURS = ['a', 'b'] as const;
+  afterEach(() => { delete (globalThis as Partial<Record<GenreDeStockage, Storage>>).localStorage; });
+  const garnir = (garde: Record<string, string>) => poser('localStorage', { writable: true, value: {
+    getItem: (cle: string) => garde[cle] ?? null, setItem: (cle: string, valeur: string) => { garde[cle] = valeur; },
+  } });
+
+  it('rend le défaut sans choix, puis le choix au passage suivant', () => {
+    garnir({});
+    const choix = choixGarde('cle', VALEURS, 'b');
+    expect(choix.lire()).toBe('b');
+    choix.choisir('a');
+    expect([choix.lire(), choixGarde('cle', VALEURS, 'b').lire()]).toEqual(['a', 'a']);
+  });
+
+  it('une valeur gardée hors de la liste rend le défaut', () => {
+    garnir({ cle: 'inconnue' });
+    expect(choixGarde('cle', VALEURS, 'b').lire()).toBe('b');
+  });
+
+  it('un stockage qui refuse la lecture et l’écriture garde le choix pour la session', () => {
+    const refuser = () => { throw new DOMException('refusé', 'QuotaExceededError'); };
+    poser('localStorage', { writable: true, value: { getItem: refuser, setItem: refuser } });
+    const choix = choixGarde('cle', VALEURS, 'b');
+    choix.choisir('a');
+    expect(choix.lire()).toBe('a');
   });
 });

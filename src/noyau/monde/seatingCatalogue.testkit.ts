@@ -74,11 +74,12 @@ export const LIVRE_DU_CONVIVE = {
     career: { id: carriere }, level: 1, skills: [], talents: [], characteristics: [],
     status: { tier: 'argent', standing: 1 }, trappings: [],
   }],
+  'motivations.json': [{ id: 'curieux', type: 'motivations', label: 'Curieux', reconnue: [], source }],
   'pregens.json': [{
     id: CONVIVE, type: 'pregens', label: 'Convive', desc: 'Fiche du convive de test.', source,
     species: { id: espece }, carrieres: { [carriere]: 1 }, initiales: caracteristiques,
     charAdvances: {}, skills: [], talents: [], trappings: [], spells: [],
-    fate: 2, resilience: 1, xp: 0, motivation: 'Achever son repas', age: 30, sex: 'M',
+    fate: 2, resilience: 1, xp: 0, motivation: 'curieux', age: 30, sex: 'M',
     richesse: { monnaie: 'brass', count: { fixed: 0 } },
   }],
 } satisfies LivreDeTest;

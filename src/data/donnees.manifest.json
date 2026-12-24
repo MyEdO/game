@@ -53,6 +53,18 @@
         },
         {
           "files": [
+            "sortesDAmbition.json"
+          ],
+          "desc": "Sortes d'Ambition : qui la porte, et sous chaque édition la place qu'elle prend et ce qu'elle rapporte ; une Ambition de campagne en désigne une par `ref('sorteDAmbition')`"
+        },
+        {
+          "files": [
+            "motivations.json"
+          ],
+          "desc": "Motivations d'un héros : ses actes reconnus (un événement, ou l'issue d'un Test visé) lui rendent la Détermination que chiffre la règle `motivation` ; désignées par `ref('motivation')` depuis le prétiré et la Condition `motivation`"
+        },
+        {
+          "files": [
             "creatureTemplates.json"
           ],
           "desc": "Gabarits de créature (CRB 113, Tribes and Tribulations) : Caractéristiques, Compétences, Talents, Traits retirés, dotations et quotas de sorts qu'un gabarit ajoute à une créature au spawn"
@@ -190,7 +202,19 @@
             "qualityTypes.json",
             "qualitySubtypes.json"
           ],
-          "desc": "atout/defaut · arme/armure/objet"
+          "desc": "atout/defaut · arme/armure/objet/particularite"
+        },
+        {
+          "files": [
+            "artefacts.json"
+          ],
+          "desc": "Genres d'artefact magique (`cout`, `semaines`, `unites` : ce que demande leur création) ; désignés par `ref('artefact')` depuis les capacités magiques de `qualities.json`"
+        },
+        {
+          "files": [
+            "astres.json"
+          ],
+          "desc": "Astres (`deNuit`) d'où un objet magique tire sa puissance ; désignés par `ref('astre')` et la source de spécialisations `astres`"
         },
         {
           "files": [
@@ -239,6 +263,12 @@
             "localisation.json"
           ],
           "desc": "Tables de localisation d100 (`personnage`/`navire`/`navire-fluvial`)"
+        },
+        {
+          "files": [
+            "generateurs.json"
+          ],
+          "desc": "Générateurs composés (`etapes` : des tables tirées dans l'ordre, chacune pouvant lire une étape antérieure ; `sortie` : un PNJ ou une affaire) ; désignés par `ref('generateur')` depuis le tirage qu'un PNJ de scène garde"
         },
         {
           "files": [
@@ -374,6 +404,12 @@
             "disponibilite.json"
           ],
           "desc": "Tables numériques de « Faire son marché » (LDB 59) : `dispoPct` (% de Disponibilité par taille de colonie) + `barterRatios` (RATIOS DE TROC) — consommées par `src/engine/disponibilite.ts` (`dispoPct`/`barterRatios`)"
+        },
+        {
+          "files": [
+            "recolte.json"
+          ],
+          "desc": "Barèmes de la RÉCOLTE d'une créature vaincue (ZI 13) : coût par rareté, dangerosité, quantité par Taille, conservation, Tests admis, Possession reçue, seuil de valeur par dangerosité (maison) — lus par `src/engine/harvest.ts` et `src/noyau/recolteDeLaCreature.ts`"
         }
       ]
     },
@@ -496,6 +532,12 @@
         },
         {
           "files": [
+            "contrebande.json"
+          ],
+          "desc": "Règles de la contrebande (Salzenmund 69 et 71) : natures d’illicite et leur Difficulté, recherche d’une cargaison ou d’un acheteur, statuts tirés, Marchandage, rumeurs"
+        },
+        {
+          "files": [
             "reseau-routier.json"
           ],
           "desc": "Réseau routier impérial (EDOC 3 & 6) : classes de route du décret de 2453 et leurs largeurs, auberges relais et espacement des étapes, compagnies de diligences nommées, postes de péage (tarif par jambe, espacement) et effectifs de patrouille — données de CALIBRATION d'une `MapRoute` (`inns`/`billets`/`speed`), aucune extension du vocabulaire de route"
@@ -510,7 +552,7 @@
           "files": [
             "merchants.json"
           ],
-          "desc": "Archétypes de marchand (#2) — catalogue par familles `category.types`/`subTypes`, Disponibilité/Statut/`unitKinds` (bêtes/véhicules vendus, dérivés de `creatures`/`vehicles` à facette `purchase`) ; aucun archétype en dur dans le code, `findMerchantArchetypeById` (`data/index.ts`) indexe ce registre"
+          "desc": "Archétypes de marchand (#2) — catalogue par familles `category.types`/`subTypes`, Disponibilité/Statut/`unitKinds` (bêtes, véhicules et engins de siège vendus, dérivés de `creatures`/`vehicles`/`siege-engines` à facette `purchase`) ; aucun archétype en dur dans le code, `findMerchantArchetypeById` (`data/index.ts`) indexe ce registre"
         },
         {
           "files": [
@@ -533,7 +575,7 @@
           "files": [
             "naval-ports.json"
           ],
-          "desc": "Index des ports de la Mer des Griffes (MDG 15 l.439-506) — catalogue par id, consommé PAR RÉFÉRENCE (`MapPlace.port.ref`) depuis la carte du monde"
+          "desc": "Index des ports de la Mer des Griffes (MDG 15 l.441-506) — catalogue par id, consommé PAR RÉFÉRENCE (`MapPlace.port.ref`) depuis la carte du monde"
         },
         {
           "files": [

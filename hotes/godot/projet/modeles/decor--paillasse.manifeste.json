@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "paillasse"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "jute",
+      "palette": "corps",
+      "matiere": "prop--toile-de-jute"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet1",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "drap",
+      "palette": "vet2",
+      "matiere": "prop--drap-terne"
+    },
+    {
+      "nom": "paille",
+      "palette": "accent",
+      "matiere": "prop--paille"
+    }
+  ],
+  "glb": {
+    "sha256": "bb5880c97cef137c3e3e47fe85195c7764792cbea62a871f834a5a5a14a43c38",
+    "octets": 55912
+  }
+}

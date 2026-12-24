@@ -3,7 +3,7 @@
  * § 3.6) : le tenant et les factions présentes d'un nœud de la carte, ce qu'une faction pense d'une autre, et le tenant
  * que désigne une op du monde ou une Condition de campagne. PURES : le noyau leur passe la vue du monde (`MondeEnLecture`).
  */
-import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
+import type { EnvironnementDeScene, Sexe } from '../data/schemas/grammaire/valeurs';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { attitudeSchema, type Attitude, type Tenant, type TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
@@ -15,6 +15,7 @@ import { francTireur } from './gages';
 import type { RaisonDuRefus } from './journal';
 import type { Combatant } from './types';
 import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type VueDuRavitaillement } from './croissances';
+import type { LieuAGuet } from './effectifs';
 import type { VueDesFaveurs } from './favor';
 import type { RefDeContact } from './contacts';
 
@@ -26,7 +27,7 @@ export interface NoeudTenu {
 
 /** Ce qu'une lecture de la tenue ou de la croissance lit de la carte : ses lieux (`LieuQuiCroit`) et leurs établissements. */
 export interface CarteTenue {
-  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & { readonly presenceDuGuet?: number; readonly services?: readonly (NoeudTenu & EtablissementCompte & { readonly id: IdDEtablissement })[] })[];
+  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & LieuAGuet & { readonly services?: readonly (NoeudTenu & EtablissementCompte & { readonly id: IdDEtablissement })[] })[];
 }
 
 /** Les tenants que les ops `changerDeTenant` ont posés en partie, par clé de nœud (`cleDuNoeud`) ; `null` : personne. */
@@ -74,6 +75,11 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly membresVivants: (faction: Id<'faction'>) => number;
   /** La valeur de la bande que forment toutes les compagnies de la faction (`valeurDeLaBande`, noyau). */
   readonly valeurDeLaFaction: (faction: Id<'faction'>) => number;
+  /** Les natures dont répondent les lots que le groupe transporte (`lotsIllicites`, `noyau/carriers.ts`) ; aucune pour une
+   *  autre compagnie. Salzenmund 69 l.35-46 */
+  readonly naturesIllicites: () => readonly string[];
+  /** Les lots illicites du groupe sont-ils cachés sous des licites (`cargaisonCouverte`, `noyau/carriers.ts`). Salzenmund 71 l.49 */
+  readonly cargaisonCouverte: () => boolean;
   /** La région à plan la plus proche du lieu (`villeDe`) ; `undefined` : il n'est dans aucune ville. */
   readonly villeDuLieu: (lieu: IdDeLieu) => string | undefined;
   /** Le Contact dont l'évolution se joue (`InterludeState.contactEnJeu`), lu par la Condition `contact`. DSLF 053 l.9 */
@@ -288,9 +294,14 @@ export function tenantDesigne(d: TenantDesigne, ctx: { readonly etats?: Readonly
 /** La faction `faction` admet-elle l'espèce `espece` (`species` ou `especesCrb`, lue à sa race) : sans faction, sans
  *  `especes` déclarées ou sans espèce de création (une créature du bestiaire porte sa race), oui. MyEdO/game#5215 */
 export function admetLEspece(faction: string | undefined, espece: string | undefined, cat: Catalogue): boolean {
-  const admises = faction === undefined ? undefined : entreeDe('factions', faction, cat)?.especes;
+  const admises: readonly string[] | undefined = faction === undefined ? undefined : entreeDe('factions', faction, cat)?.especes;
   const race = espece === undefined ? undefined : entreeDe('species', espece, cat)?.refChar;
   return admises === undefined || race === undefined || admises.includes(race);
+}
+
+/** La faction `faction` engage-t-elle un héros du sexe `sexe` : sans faction ou sans `sexe` déclaré, oui. MyEdO/game#5215 */
+export function admetLeSexe(faction: string | undefined, sexe: Sexe, cat: Catalogue): boolean {
+  return (entreeDe('factions', faction, cat)?.sexe ?? sexe) === sexe;
 }
 
 /** Le refus du franc-tireur né de la créature `creature` de servir la faction `faction` ; `null` : il la sert, ou n'est pas un

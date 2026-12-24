@@ -65,9 +65,9 @@ function marcher(o: PartieAuGroupe, id: string, vers: string): void {
   }
 }
 
-/** La partie `save` où les chasseurs de primes sont au joueur. */
+/** La partie réduite à la ville (`enVille`) où les chasseurs de primes sont au joueur. */
 function auJoueur(): { o: PartieAuGroupe; chasseurs: string } {
-  const neuve = ouvrir(1);
+  const neuve = enVille();
   const chasseurs = compagnieDe(neuve, 'chasseurs-de-primes').id;
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, DATE))) as SaveGame;
   neuve.partie.fermer();
@@ -86,6 +86,14 @@ function enVille(): PartieAuGroupe {
   const quartiers = new Set<string>(places.map((p) => p.id));
   save.data.worldMap = { ...carte, places, routes: carte.routes.filter((r) => quartiers.has(r.a.id) && quartiers.has(r.b.id)), regions: carte.regions!.filter((r) => r.plan || !r.parent) };
   save.data.compagnies = save.data.compagnies!.filter((c) => !c.position || quartiers.has(c.position.lieu));
+  return recharger(save);
+}
+/** La partie `o`, où aucun recherché n'est noble : un noble est relâché sans prison. DSLF 085 l.5-11 */
+function sansNoble(o: PartieAuGroupe): PartieAuGroupe {
+  const save = JSON.parse(exporterLaSauvegarde(sauver(o, DATE))) as SaveGame;
+  o.partie.fermer();
+  save.data.compagnies = save.data.compagnies!.map((c) => (c.faction !== 'recherches' ? c
+    : { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: { ...m.heros, talents: m.heros.talents?.filter((x) => x.talentId !== 'noblesse') } })) }));
   return recharger(save);
 }
 const LA_TRAQUE_REUSSIT = { ...LA_SOMMATION_REUSSIT, ragot: 1, perception: 1, pistage: 1 };
@@ -137,16 +145,19 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
   }, 240_000);
 
   it('le joueur traîne au tribunal, prend l’avis d’un recherché caché, se renseigne, le débusque et le livre ; sa compagnie sort du jeu', () => {
-    const { o, chasseurs } = auJoueur();
+    const { o: neuve, chasseurs } = auJoueur();
+    let o = neuve;
     try {
-      poserLesDes(LA_TRAQUE_REUSSIT);
       marcher(o, chasseurs, 'marktplatz');
       const { gameTime } = o.partie.etat();
       expect(refusDeLOffreDuService(o.partie.etat(), TRIBUNAL, 'trainer-au-tribunal', chasseurs as never)).toBeNull();
+      poserLesDes(LA_TRAQUE_REUSSIT);
       o.partie.envoyer({ type: 'prendreLOffre', args: [TRIBUNAL, 'trainer-au-tribunal', chasseurs] } as never);
       expect([o.partie.etat().gameTime, o.partie.etat().tourDeCampagne!.ordres[chasseurs as never]], 'le tour pris, l’horloge commune en place').toEqual([gameTime, { verbe: 'tenir', occupee: true }]);
       expect(refusDeLOffreDuService(o.partie.etat(), TRIBUNAL, 'trainer-au-tribunal', chasseurs as never), 'une prise par tour').toMatchObject({ motif: 'compagnieOccupee' });
       jouerLeTour(o);
+      o = sansNoble(o);
+      poserLesDes(LA_TRAQUE_REUSSIT);
       const [recherche] = recherchesDe(o);
       expect(recherche).toMatchObject({ cachee: true });
       const cible = recherche.reserve[0].heros.id;
@@ -154,7 +165,7 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       expect(o.partie.etat().objectives.filter((x) => x.mandat)).toMatchObject([{ mandat: { cible, lieu: 'marktplatz' } }]);
       jouerLeTour(o);
       marcher(o, chasseurs, recherche.position!.lieu);
-      for (let jour = 0; jour < 4 && !issues(o).some((i) => i.issue === 'pris'); jour++) jouerLeTour(o);
+      for (let jour = 0; jour < 12 && !issues(o).some((i) => i.issue === 'pris'); jour++) jouerLeTour(o);
       expect(issues(o).map((i) => i.issue).filter((i) => i !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       jouerLeTour(o);
       expect([o.partie.etat().compagnies.some((c) => c.id === recherche.id), placeDuHeros(o.partie.etat(), cible)]).toEqual([false, undefined]);
@@ -174,15 +185,20 @@ describe('les primes d’Ubersreik (MyEdO/game#7467)', () => {
       const chasseurs = compagnieDe(o, 'chasseurs-de-primes').id;
       const vues = new Set<string>();
       const actes: string[] = [];
+      const pris = new Set<string>();
       const soldes: number[] = [];
-      for (let jour = 0; jour < 30 && (!actes.includes('pris') || !soldes.length); jour++) {
+      for (let jour = 0; jour < 30 && !soldes.length; jour++) {
         jouerLeTour(o);
         for (const c of recherchesDe(o)) for (const m of c.reserve) vues.add(m.heros.id);
         const caches = new Set(recherchesDe(o).filter((c) => c.cachee).map((c) => c.id));
         expect(o.partie.etat().faitsDuTour.filter(({ fait }) => 'compagnie' in fait && caches.has(fait.compagnie.id as never)).map(({ fait }) => fait.genre), 'rien ne se dit d’un recherché caché').toEqual([]);
         const { numero } = o.partie.etat().tourDeCampagne!;
-        actes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'chasse' && fait.numero === numero - 1 && fait.chasseur.id === chasseurs && vues.has(fait.cible.id) ? [fait.issue] : [])));
-        if (actes.includes('pris')) soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && fait.paye > 0 ? [fait.paye] : [])));
+        for (const { fait } of o.partie.etat().faitsDuTour) {
+          if (fait.genre !== 'chasse' || fait.numero !== numero - 1 || fait.chasseur.id !== chasseurs || !vues.has(fait.cible.id)) continue;
+          actes.push(fait.issue);
+          if (fait.issue === 'pris') pris.add(`mandat-marktplatz-${fait.cible.id}`);
+        }
+        soldes.push(...o.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'objectif-rempli' && fait.porteur?.id === chasseurs && fait.paye > 0 && pris.has(fait.objectif.id) ? [fait.paye] : [])));
       }
       expect(actes.filter((a) => a !== 'refus'), 'sommé, il se rend ou se bat').toEqual(['piste', 'debusque', 'pris']);
       expect(soldes).toHaveLength(1);

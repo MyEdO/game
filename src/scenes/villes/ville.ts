@@ -1,5 +1,6 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { refusDesCourbes } from '../../data/schemas/grammaire/bati';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { villeSchema } from '../../data/schemas/defs-scenes/ville';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -23,6 +24,8 @@ export function lireVille(brut: unknown, cat: Catalogue) {
   if (!estUnRang(heroStart.x, dimensions.w) || !estUnRang(heroStart.y, dimensions.h)) throw new Error('Le départ du groupe est hors du plan de la ville.');
   const doublon = doublonDeVille(ville.secteurs);
   if (doublon) throw new Error(messageDuDoublon(doublon));
+  const refus = refusDesCourbes(ville.secteurs.flatMap((s) => s.courbesDeNiveau ?? []));
+  if (refus) throw new Error(refus);
   return ville;
 }
 
@@ -45,6 +48,7 @@ export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: s
       const batiments = secteurs.flatMap((s) => s.batiments ?? []);
       const quais = secteurs.flatMap((s) => s.quais ?? []);
       const pontons = secteurs.flatMap((s) => s.pontons ?? []);
+      const courbesDeNiveau = secteurs.flatMap((s) => s.courbesDeNiveau ?? []);
       const decors = parserSousCatalogue(sceneEntitySchema.array(), secteurs.flatMap((s) => s.decors), cat);
       if (!decors.success) throw decors.error;
       // buildScene pose le départ après les entités et lui donnerait un autre id en cas de collision.
@@ -57,7 +61,7 @@ export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: s
       const { dimensions: { w, h }, heroStart: { x, y }, ...scene } = ville.scene;
       return {
         party,
-        scene: buildScene({ ...scene, size: [w, h], heroStart: [x, y], emprises, batiments, quais, pontons, entities: decors.data }, cat),
+        scene: buildScene({ ...scene, size: [w, h], heroStart: [x, y], emprises, batiments, quais, pontons, courbesDeNiveau, entities: decors.data }, cat),
       };
     },
   };

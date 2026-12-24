@@ -390,7 +390,7 @@ export const ECRIT_LU = {
       'les zones de COUCHES qui survivent, hors de `racine`), puis des ' +
       'travailleurs (scripts/guards/lib/chargementDUnModule.mjs) qui chargent chaque module par le module runner de Vite ' +
       '(`configFile: false`, aucune config recompilée), avec le greffon `proseSource()` (scripts/source/prose-source-plugin.mjs), ' +
-      'qui LIT Source/ pour la prose adressée ; la sortie de chaque lot va sous un `mkdtempSync` d’os.tmpdir(), effacé ' +
+      'qui LIT Source/ pour la prose adressée ; la liste des modules et la sortie de chaque travailleur vont sous un `mkdtempSync` d’os.tmpdir(), effacé ' +
       'en finally (`spawnBorne`, scripts/guards/lib/processusBorne.mjs) ; LIT les zones chargées, son code, ' +
       '`package.json` (`engines`, scripts/node-requis.mjs) et tsconfig.json (transformation de Vite) ; aucun module des ' +
       'zones n’écrit dans l’arbre à son chargement',

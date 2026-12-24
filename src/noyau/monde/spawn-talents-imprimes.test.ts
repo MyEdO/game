@@ -97,7 +97,7 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
       expect(joue(c, cat).profil).toEqual({ ...LU, 'capacite-de-combat': 51, force: 62 });
     });
 
-    it('un Indice formulé se lit sur la Force imprimée (Middenheim 04 l.29)', () => {
+    it('un Indice formulé se lit sur la Force imprimée (Middenheim 04 l.40)', () => {
       expect(naitre(profil({ traits: [INDICE] })).traits).toEqual([{ id: 'indice-de-test', value: 9 }]);
     });
 
@@ -108,7 +108,7 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
 
     it('un profil tiré joue son tirage, sans que ses Talents s’y ajoutent (LDB 77 l.108)', () => {
       for (const id of ['tire-0', 'tire-1', 'tire-2']) {
-        expect(joue(naitre(profil(), { randomChars: true }, id), cat).profil).toEqual(randomizeChars(LU as Characteristics, id));
+        expect(joue(naitre(profil(), { randomChars: true }, id), cat).profil).toEqual(randomizeChars(LU as Characteristics, id, cat));
       }
     });
 
@@ -118,7 +118,7 @@ describe.each(COEURS)('un profil imprimé compte déjà ses Talents, au cœur %s
 
     it('le tirage se lit sur l’imprimé, sous le seuil de 5 au stocké', () => {
       const char = { M: 5, B: 16, ...IMPRIME, force: 12 };
-      expect(joue(naitre(profil({ char }), { randomChars: true }, 'tire-0'), cat).profil).toEqual(randomizeChars({ ...LU, force: 12 } as Characteristics, 'tire-0'));
+      expect(joue(naitre(profil({ char }), { randomChars: true }, 'tire-0'), cat).profil).toEqual(randomizeChars({ ...LU, force: 12 } as Characteristics, 'tire-0', cat));
     });
   });
 

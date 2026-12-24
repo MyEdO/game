@@ -8,14 +8,14 @@
  * (`ouvrirLeLieu`), puis les dénivelés qu'il borderait ailleurs à son étage (`gesteDeDenivele`), le plus proche de chaque libellé, du
  * plus proche au plus lointain. Ce qui ne se joue pas depuis sa case se rejoint par le chemin du groupe (`exploreMovePlan`), joué par
  * le clic de sa case (`cliquerLaCase`), comme un saut. En combat, le mobile du tour joue les dénivelés que borde sa case
- * (`gestesDuMobileDuTour`).
+ * (`gestesDuMobileDuTour`), et les portes qu'il touche.
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import { positionDuGroupe } from './compagnies';
 import { refusDOuvrirLaCarte } from './travelFlow';
 import { aretesUtilisables, casesADenivele, GESTES_DEPLACANTS, type ContexteAretes } from './aretes';
 import { aretesOffertes, gesteDArete, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
-import { cheminMarchable, marcheOuverte } from './marcheDuGroupe';
+import { cheminMarchable, gesteDeLaPorte, marcheOuverte, porteActionnable, portesDuMobile, refusDeLaPorte } from './marcheDuGroupe';
 import { offresDExploration } from './interactionsDExploration';
 import { estDebout, meneurDuMonde } from './monde/combatants';
 import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe } from './monde/exploreNav';
@@ -27,6 +27,7 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { GesteDuNoyau } from './actionsDuNoyau';
+import type { PorteDuBati } from './monde/bati/portesDuBati';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -38,6 +39,8 @@ export interface GesteDExploration {
   libelle: string;
   gestes: GesteDuNoyau[];
   refus?: RaisonDuRefus;
+  /** La porte du bâti qu'il actionne. */
+  porte?: PorteDuBati;
 }
 
 /** La marche du groupe jusqu'à `vers` (`cliquerLaCase`) par ses `chemins` et son nombre de pas, `null` la marche
@@ -55,14 +58,25 @@ const denivelesBordes = (ctx: ContexteAretes) =>
     return geste ? [{ arete, geste }] : [];
   });
 
-/** Les gestes d'arête du mobile du tour (`gesteDArete`) : les dénivelés que borde sa case, à son étage ; aucun hors
- *  combat ou le geste refusé. */
-export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
-  if (s.mode !== 'battle') return [];
+/** Les dénivelés que borde le mobile du tour, à son étage ; aucun, le geste refusé (`gesteDArete`). */
+function denivelesDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
   const v = gesteDArete(s);
   if ('refus' in v) return [];
-  const ctx = { scene: v.scene, visible: computeStateVisible(s), controleur: v.case, activeZ: v.case.z ?? 0, catalogue: catalogueDu(s) };
+  const ctx = { scene: v.scene, visible: computeStateVisible(s), controleur: v.case, corps: v.mobile, activeZ: v.case.z ?? 0, catalogue: catalogueDu(s) };
   return denivelesBordes(ctx).map(({ arete, geste }) => ({ libelle: arete.libelle, gestes: [geste] }));
+}
+
+/** Les gestes d'arête du mobile du tour : ses dénivelés (`denivelesDuTour`), et les portes qu'il actionne
+ *  (`portesDuMobile`, `refusDeLaPorte`) ; aucun hors combat. */
+export function gestesDuMobileDuTour(s: Jeu & Partial<CatalogueDeLaPartie>): GesteDExploration[] {
+  if (s.mode !== 'battle') return [];
+  const portes = s.dialogue || refusDeLaPorte(s) ? [] : portesDuMobile(s).filter((p) => porteActionnable(s.mode, p));
+  return [
+    ...denivelesDuTour(s),
+    ...portes.map((p): GesteDExploration => ({
+      libelle: t(p.kind === 'door-open' ? 'arete.porteOuverte' : 'arete.porteFermee'), gestes: [gesteDeLaPorte(p.id)], ...('edge' in p ? {} : { porte: p.porte }),
+    })),
+  ];
 }
 
 const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> => e.type === 'transition';
@@ -92,7 +106,7 @@ export function gestesDExploration(s: Jeu & Partial<CatalogueDeLaPartie>): Geste
   const chemins = cheminsDuGroupe(scene, partyPos, s.party, cat);
   const out: GesteDExploration[] = [];
   const z = partyPos.z ?? 0;
-  const duGroupe = aretesUtilisables({ scene, visible, controleur: partyPos, activeZ: z, catalogue: cat });
+  const duGroupe = aretesUtilisables({ scene, visible, controleur: partyPos, corps: meneurDuMonde(s), activeZ: z, catalogue: cat });
   for (const arete of aretesOffertes(duGroupe, gestesDeplacantsOuverts(s))) {
     const geste = gesteDeLArete(s, arete);
     if (!geste) continue;

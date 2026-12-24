@@ -14,7 +14,7 @@ import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { choisirSansJoueur } from '../../../src/hote/rencontre';
-import { jouerLeTourDeCampagne } from '../../../src/hote/tour';
+import { jouerLaPremiereRencontre, jouerLeTourDeCampagne } from '../../../src/hote/tour';
 import { malepierre, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
 import { IDS_DES_BANDES, LIVRE } from '../livre';
 import { JEU } from '../partie';
@@ -173,17 +173,34 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     expect(paisible.partie.etat().attitudes).toMatchObject(envers('neutre'));
   }, 180_000);
 
-  it('une victoire paie le vainqueur, puis ouvre une fouille à chaque camp à la table des ruines, dont le +10 du vainqueur ne sort pas', () => {
+  it('une victoire ouvre une fouille à chaque camp à la table des ruines, dont le +10 du vainqueur ne sort pas', () => {
     // La première graine, mesurée de 1 à 8, où la bande bat la Bête.
     const o = monde({ [BANDE]: 'marche', 'la-bete': 'marche' }, { marche: 'la-bete' }, { graine: 2 });
     const { rencontres, journal } = jouer(o);
     expect(rencontres.map((r) => 'lieu' in r && r.lieu.lieu)).toEqual(['marche']);
-    expect(compagnie(o, BANDE).reserve.filter((m) => !m.heros.dead).map((m) => m.heros.xp), 'l’objectif principal, au premier palier').toEqual(expect.arrayContaining([50]));
     const rangees = journal.flatMap((e) => (e.sorte === 'donnee' && e.cible.category === 'rangeesDeSite' ? [e.cible.id] : []));
     expect(rangees, 'la rangée que tire la fouille de chaque camp').toHaveLength(2);
     expect(LIVRE['sites.json'][0].entries.map((r) => r.id)).toEqual(expect.arrayContaining(rangees));
     const mod = REGLAGE_DU_TOUR.fouille!.vainqueur;
     expect(rollTableStep({ tableId: 'sites/ruines-de-mordheim', forcedRoll: 100, mod }, makeRNG(1), { get: o.partie.etat })).toMatchObject({ die: 100 + mod, id: 'filon' });
+  }, 120_000);
+
+  it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
+    // La première graine, mesurée de 1 à 6, où une bande met le chef de l'autre hors de combat et ne perd personne.
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 4 });
+    auSiege(o, 'resoudreLeTour');
+    const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
+    if (!('camps' in rencontre)) throw new Error('prémisse : une rencontre de bandes');
+    const { camps } = rencontre;
+    const bandes = ['clan-eshin', BANDE].map((f) => compagnie(o, f).id);
+    expect(camps.flat().sort(), 'prémisse : les deux bandes se rencontrent').toEqual([...bandes].sort());
+    const px = () => bandes.map((id) => new Map(o.partie.etat().compagnies.find((c) => c.id === id)!.reserve.map(({ heros }) => [heros.id, heros])));
+    const avant = px();
+    jouerLaPremiereRencontre(o, JEU, camps, { choisir: choisirSansJoueur }, []);
+    const gains = px().map((membres, i) => [...membres.values()].map((h) => [h.dead ?? false, (h.xp ?? 0) - (avant[i].get(h.id)!.xp ?? 0)]));
+    expect(gains[0], 'le vainqueur').toEqual(Array(7).fill([false, 50 + 15 + 50]));
+    expect(gains[1], 'le vaincu, un mort impayé').toEqual(expect.arrayContaining([[true, 0], [false, 50]]));
+    expect(gains[1].filter(([mort, gain]) => gain !== (mort ? 0 : 50))).toEqual([]);
   }, 120_000);
 
   it('sans bataille, aucun site ne se fouille', () => {

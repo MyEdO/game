@@ -134,10 +134,14 @@ function rencontreEnD(o: PartieAuGroupe, n: number, m: number) {
   for (const id of [g, l]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
   return { g, l };
 }
-/** Rend au monde la rencontre en attente à l'issue `issue`, ses membres `morts` morts. */
-function rendre(o: PartieAuGroupe, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue'], morts: readonly string[] = []) {
+/** Rend au monde la rencontre en attente à l'issue `issue`, ses membres `morts` morts, ceux que `auteurs` nomme ayant mis
+ *  hors de combat leurs victimes. */
+function rendre(o: PartieAuGroupe, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue'], morts: readonly string[] = [], auteurs: Readonly<Record<string, string[]>> = {}) {
   const { journal: _, ...rapport } = structuredClone(rapportDeLaRencontre(o.partie.etat(), issue));
-  for (const { heros } of rapport.compagnies.flatMap((c) => c.reserve)) if (morts.includes(heros.id)) heros.dead = true;
+  for (const { heros } of rapport.compagnies.flatMap((c) => c.reserve)) {
+    if (morts.includes(heros.id)) heros.dead = true;
+    if (auteurs[heros.id]) heros.misHorsDeCombat = auteurs[heros.id];
+  }
   expect(o.partie.rendreLaRencontre({ ...rapport, journal: [] }).issue).toBe('appliquee');
 }
 const faitsPx = (o: PartieAuGroupe) => o.partie.etat().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'px').length;
@@ -267,5 +271,56 @@ describe('les PX d’une victoire (`ReglageDuTour.victoire`)', () => {
       expect(refus(paliers)).toEqual({ motif: 'paliersDeVictoireNonCroissants', rapports: paliers.map((p) => p.rapport) });
     }
     expect(refus([{ rapport: 0, px: { bareme: 'bonus' } }])).toEqual({ motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 });
+  });
+});
+
+describe('les PX du combat (`ReglageDuTour.combat`, MyEdO/game#5204)', () => {
+  const COMBAT: ReglageDuTour = { ...REGLAGE, combat: { survie: { bareme: 'seance/insuffisante' }, antagoniste: { bareme: 'seance/bonne' } } };
+  /** Les PX que rapporte à la guilde (g1, g2, g3, ce dernier homme de main de g1) et à la ligue (l1, l2) la rencontre `corps`. */
+  const gains = (reglage: ReglageDuTour, corps: (o: PartieAuGroupe) => void): number[][] => {
+    let versement: number[][] = [];
+    surUnePartie(reglage, (o) => {
+      const { g, l } = rencontreEnD(o, 3, 2);
+      const { get, set } = garanti(jeuBranche(), 'partie', 'partie branchée');
+      set({ compagnies: get().compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'g3' ? { ...m, heros: { ...m.heros, patron: 'g1' } } : m)) })) });
+      const avant = [px(o, g), px(o, l)];
+      auSiege(o, 'resoudreLeTour');
+      corps(o);
+      versement = [g, l].map((id, i) => px(o, id).map((x, j) => x - avant[i][j]));
+    });
+    return versement;
+  };
+
+  it.each(['victoire', 'defaite', 'impasse', 'fuite'] as const)('%s : la survie aux vivants des deux camps, la moitié à l’homme de main, rien au mort', (issue) => {
+    expect(gains(COMBAT, (o) => rendre(o, issue, ['g2']))).toEqual([[75, 0, 37], [75, 75]]);
+  });
+
+  it.each([
+    ['le chef de la ligue mis hors de combat par l’homme de main', { g3: ['l1'] }, [[175, 175, 87], [75, 75]]],
+    ['par deux membres : payé une fois', { g1: ['l1'], g3: ['l1'] }, [[175, 175, 87], [75, 75]]],
+    ['un membre de la ligue, qui n’en est pas le chef', { g1: ['l2'] }, [[75, 75, 37], [75, 75]]],
+    ['le chef de la guilde, par la ligue vaincue', { l2: ['g1'] }, [[75, 75, 37], [175, 175]]],
+  ] as const)('l’antagoniste : %s', (_, auteurs, attendus) => {
+    expect(gains(COMBAT, (o) => rendre(o, 'victoire', [], auteurs as unknown as Record<string, string[]>))).toEqual(attendus);
+  });
+
+  it('résumée sans combat, la rencontre paie la survie seule, un compte d’une rencontre passée n’y valant rien', () => {
+    surUnePartie({ ...COMBAT, rencontres: 'resumees' }, (o) => {
+      const { g } = rencontreEnD(o, 4, 1);
+      const { get, set } = garanti(jeuBranche(), 'partie', 'partie branchée');
+      set({ compagnies: get().compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'g1' ? { ...m, heros: { ...m.heros, misHorsDeCombat: ['l1'] } } : m)) })) });
+      const avant = px(o, g);
+      auSiege(o, 'resoudreLeTour');
+      draineCascade(() => o.partie.etat());
+      expect(faitsDuTour(o).some((f) => f.genre === 'issue'), 'témoin : la rencontre résolue').toBe(true);
+      expect(px(o, g).map((x, i) => x - avant[i])).toEqual([75, 75, 75, 75]);
+    });
+  });
+
+  it('le réglage refuse un terme hors du barème', () => {
+    const refus = (combat: ReglageDuTour['combat']) => refusDuReglageDuTour({ ...REGLAGE, combat }, { worldMap: null, profilsDeCompagnie: {} }, () => undefined);
+    expect(refus(COMBAT.combat)).toBeNull();
+    expect(refus({ ...COMBAT.combat!, survie: { bareme: 'bonus' } })).toEqual({ motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 });
+    expect(refus({ ...COMBAT.combat!, antagoniste: { bareme: 'bonus' } })).toEqual({ motif: 'baremeHorsFourchette', poste: 'bonus', min: 25, max: 50 });
   });
 });

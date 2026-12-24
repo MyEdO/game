@@ -37,7 +37,8 @@ import { marquesEnVue, ordreEnVue, plateauEnVue, terrainEnVue, tourEnVue, type C
 import { lignesDuJournal, zonesDuTour, type ZonesDeLaSuite, type ZonesDeLEcran } from './ecran';
 import { bouton, choix, type Choix } from './elements';
 import { titre, type ZonesDuRecit } from './recit';
-import { jouerLaRencontre, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
+import { jusquAuBout } from '../lib/jusquAuBout';
+import { rencontreParReprise, type EcouteDeLaRencontre, type IssueDeRencontre, type LotAuSol, type RencontreClose } from './rencontre';
 
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
  *  `coup`, l'entrée d'un coup d'arme appliqué (`ChargeDAttaque.coup`), dont les incidents disent ce qui a porté le coup sur sa
@@ -249,8 +250,13 @@ export function releveDuCombat(o: PartieAuGroupe): {
  * (`EcouteDeLaRencontre`).
  */
 export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): IssueDuCombat {
+  return jusquAuBout(combatParReprise(o, recus, ecoute));
+}
+
+/** `jouerLeCombat`, qui cède après chaque reprise de l'horloge virtuelle (`rencontreParReprise`). MyEdO/game#7689 */
+export function* combatParReprise(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'>): Generator<void, IssueDuCombat> {
   const releve = releveDuCombat(o);
-  return releve.issue(jouerLaRencontre(o, recus, { ...ecoute, ecouter: releve.relever }));
+  return releve.issue(yield* rencontreParReprise(o, recus, { ...ecoute, ecouter: releve.relever }));
 }
 
 /** Le récit de l'issue figée `issue` d'un combat joué sans fenêtre du noyau, son bilan et sa `suite` sous la bannière : le titre

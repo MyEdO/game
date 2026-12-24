@@ -221,7 +221,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'cocon', 'toile', 'oeuf-dragon', 'cadavre', 'ossements', 'crane-monstre', 'trophee-cranes', 'mare-sang',
       'detritus', 'banniere-chaos', 'etendard', 'rack-lances', 'tas-or', 'bourse', 'cle', 'lettre', 'panneau',
       'pieu', 'grille', 'roue-dentee', 'enclume', 'cuve-brasserie', 'stalle-ecurie', 'rouleau-de-cordage',
-      'ecoutille', 'canon-de-pont', 'barre-de-navire', 'cabestan', 'mat-de-navire', 'ancre-de-navire',
+      'ecoutille', 'canon-de-pont', 'barre-de-navire', 'cabestan', 'mat-de-navire', 'ancre-de-navire', 'grappin',
       // #3686 — le hamac de l'équipage, montants compris, tient sous les 2 m d'une case.
       'hamac',
       // #3790 — le fanal de bord de la barge, sorti de son modèle 3D.
@@ -246,6 +246,14 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'rideau-de-box',
       // #7260 — les forges des guildes d'Ubersreik.
       'bac-de-trempe', 'meule-de-remouleur', 'outils-muraux', 'presentoir-de-lames', 'bas-fourneau',
+      // #7260 — les tavernes et les auberges d'Ubersreik.
+      'lustre-a-bougies', 'vaisselier', 'table-de-cuisine', 'diable-de-debardeur', 'crochets-de-debardeur',
+      'tableau-des-equipes', 'casiers-a-lettres', 'lits-superposes', 'paillasse',
+      'guichet-de-poste', 'harnais-au-mur', 'table-de-jeu', 'latrines', 'soue-a-cochons',
+      'alcove-a-banquettes', 'table-de-des', 'oratoire-de-ranald', 'table-de-comptable', 'butin-recele', 'jambons-pendus',
+      // #7260 — l'Enclos à Chiens, les Ratiers de Wahlund et les Ailes du Pégase.
+      'table-a-the', 'presentoir-a-gateaux', 'fourneau-de-cuisine', 'table-dressee', 'buffet-de-mets-exotiques', 'pupitre-de-maitre-d-hotel',
+      'box-de-chenil', 'autel-de-stromfels', 'porte-des-egouts', 'attirail-de-ratier',
       // #7460 — la jungle et les cités-temples de Lustrie.
       'fromager', 'fougere-arborescente', 'palmier', 'bananier', 'fougeres', 'blocs-moussus', 'stele-glyphee',
       'serpent-de-pierre', 'pilier-glyphe', 'poteau-sculpte', 'pierre-runique', 'recif-de-corail', 'recif-d-ossements',
@@ -254,7 +262,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'chevalement-de-mine', 'wagonnet-de-mine', 'tas-de-charbon', 'gibier-pendu', 'affut-de-chasse',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
-    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'engrenage-geant',
+    ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe', 'engrenage-geant',
       'pan-de-mur-gothique', 'pan-de-mur-gothique-brise', 'pan-de-mur-a-etages', 'pan-de-mur-ecroule', 'pan-de-bibliotheque',
       'maitre-autel-de-sigmar', 'portail-gothique', 'estrade', 'charpente-tombee'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['idole-chaos', 'epave-carrosse', 'tente', 'saule', 'table-ronde-2-bancs', 'statue-de-chien', 'tete-monolithique', 'racines-etrangleuses', 'cabane-sur-pilotis', 'masure-de-bois-flotte', 'chaines-au-roc', 'voute-tombee', 'beffroi'], () => ({ ns: [2, 2], eo: [2, 2] })),
@@ -265,6 +273,12 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     'foyer-central': { ns: [2, 2], eo: [2, 2] },
     // #7142 — le socle de la statue d'Ulric, à Ubersreik.
     'statue-d-ulric': { ns: [3, 3], eo: [3, 3] },
+    // #7264 — la Marktplatz d'Ubersreik : étals de 3,90 × 2,30 m, tentes de 5,40 × 4 m, souche de 4,10 m, socle de 5,40 × 4,40 m.
+    ...tableTotale(['etal-de-primeurs', 'etal-de-drapier', 'etal-de-charcutier', 'etal-de-potier'], () => ({ ns: [2, 2], eo: [2, 2] })),
+    'grande-tente-de-marche': { ns: [3, 2], eo: [2, 3] },
+    'souche-geante': { ns: [3, 3], eo: [3, 3] },
+    'statue-de-magnus': { ns: [3, 3], eo: [3, 3] },
+    'banniere-au-laurier': { ns: [1, 1], eo: [1, 1] },
     'maison-longue-sur-pilotis': { ns: [3, 2], eo: [2, 3] },
   };
 

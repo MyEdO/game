@@ -18,6 +18,7 @@
  *  - ce que l'appelant allait faire APRÈS le coup (maillon de balayage, Action d'une frappe gratuite)
  *    est parqué sur SON étape, par IDENTITÉ, et rendu à la reprise.
  */
+import { D10_AU_MOINS } from '../../engine/traits/dispatch';
 import { elanFixe } from '../../engine/elan.testkit';
 import { tableTotale } from '../../lib/tableTotale';
 import { t as tr } from '../../i18n';
@@ -35,7 +36,7 @@ import type { CascadeStep } from '../pendings';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { MAIN_RENDUE } from '../combatEffects';
-import { avanceEtapeCascade, cascadeDeTest, jouerLaMaladresse } from '../cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest, draineEtapes, jouerLaMaladresse } from '../cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
@@ -147,7 +148,7 @@ describe('coup physique — le dé naît à la porte, AVANT toute mutation', () 
     expect(st.kind).toBe('sauvegarde');
     expect(stepInteraction(st), 'le dé reste à jeter').toBe('de');
     expect(st.de?.spec, 'un 1d10, celui du RAW').toEqual({ n: 1, sides: 10 });
-    expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
+    expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ ...D10_AU_MOINS, indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
     expect(st.actorId, 'le porteur du dé est la cible').toBe(cible.id);
     expect(cible.wounds.current, 'aucune Blessure avant le dé').toBe(30);
     expect((banc.getState().pendingCascade?.participants ?? []).some((s) => s.kind === 'deviation'), 'aucune fenêtre de Critique avant la sauvegarde').toBe(false);
@@ -210,7 +211,7 @@ describe('aucune scission par KIND de porteur (canon : la porte pousse pour tous
     const st = etapeCourante()!;
     expect(st.kind).toBe('sauvegarde');
     expect(st.actorId, 'le dé appartient au démon').toBe(demon.id);
-    expect(st.de?.seuil).toEqual({ indice: 8, source: { kind: 'trait', id: 'demoniaque' }, dome: false });
+    expect(st.de?.seuil).toEqual({ ...D10_AU_MOINS, indice: 8, source: { kind: 'trait', id: 'demoniaque' }, dome: false });
     expect(demon.wounds.current, 'rien n’est appliqué avant son dé').toBe(30);
     poser(8);
     expect(demon.wounds.current, '1d10 ≥ 8 : le coup est ignoré (LDB 85 l.98)').toBe(30);
@@ -285,7 +286,7 @@ describe('Projectile magique — une étape PAR CIBLE, rien roulé en silence', 
     applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, cast), true, undefined, undefined);
     const st = etapeCourante()!;
     expect(st.kind, 'la touche magique EST un coup reçu (LDB 85 l.98)').toBe('sauvegarde');
-    expect(st.de?.seuil).toEqual({ indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
+    expect(st.de?.seuil).toEqual({ ...D10_AU_MOINS, indice: 6, source: { kind: 'trait', id: 'protection' }, dome: true });
     expect(cible.wounds.current, 'aucune Blessure avant le dé').toBe(30);
     poser(6);
     expect(cible.wounds.current, 'le Dôme a sauvé : le Projectile est ignoré').toBe(30);
@@ -586,6 +587,9 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     expect(banc.getState().pendingCascade, 'la cascade reste OUVERTE : la 2ᵉ frappe s’y rendra').not.toBeNull();
   });
 
+  /** Joue les étapes de la 1ʳᵉ frappe jusqu'à l'ouverture de la 2ᵉ. */
+  const draineJusquALaSecondeMain = () => { for (let i = 0; i < 20 && !banc.getState().pendingDualStrike; i++) draineEtapes(banc.getState, 1); };
+
   it('(iii bis) MANIEMENT DE DEUX ARMES : la valeur est celle du Coup Critique, pas du Critique de dépassement (LDB 10 l.767-773 ; #1595 C7)', () => {
     const heros = mk('heros', 'bretteur', { pos: { x: 0, y: 0 }, weapons: [epee, dague], talents: [{ talentId: 'maniement-de-deux-armes', times: 1 }] } as never);
     const demon = mk('ennemi', 'demon', blessuresSurLeProfil({ pos: { x: 1, y: 0 }, characteristics: nul(), traits: demoniaque, important: true /* LDB 18 l.44 : hors Mort subite */, wounds: blessuresDeBase(30, 2) }) as never);
@@ -599,6 +603,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     const crits = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'critique');
     expect(crits.map((s) => s.reveal?.origine), 'les deux Blessures critiques, dans leur ordre').toEqual(['coup-critique', 'depassement']);
     expect(crits.map((s) => s.reveal?.title)).toEqual([tr('step.coupCritique'), tr('step.blessureCritique')]);
+    draineJusquALaSecondeMain();
     expect(banc.getState().pendingDualStrike!.jet, "'ldb' : le d100 nu du Coup Critique (LDB 18 l.53)").toBe(crits[0].reveal?.dice);
     expect(banc.getState().pendingDualStrike!.jet, 'jamais le d100 du dépassement').not.toBe(crits[1].reveal?.dice);
   });
@@ -617,6 +622,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     banc.setState({ pendingAttack: { attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, result: premiere } as never });
     banc.getState().jetValider('attaque');
     const crits = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'critique');
+    draineJusquALaSecondeMain();
     return { crits, jet: banc.getState().pendingDualStrike?.jet };
   }
 

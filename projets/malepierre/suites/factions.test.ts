@@ -3,9 +3,11 @@
  *  fin. Une campagne neuve par bande, dont chaque cas monte l'état sur la sauvegarde. */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
-  candidatsOfferts, compagnieParId, effectifDeLaCompagnie, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave, MINUTES_PER_DAY, newDraft, withSpecies, type SaveGame,
+  candidatsOfferts, compagnieParId, effectifDeLaCompagnie, engagementDeLaRecrue, entreeDe, exporterLaSauvegarde, fabriqueLocale, fenetreDuJeu, flowFromEffects, herosDeLEngagement, humanizeRefus, lieuEnVue, lireSave, makeRNG,
+  MINUTES_PER_DAY, newDraft, porteeDuCombattant, priestCult, withSpecies, type Catalogue, type Combatant, type Id, type SaveGame,
 } from '../../../src/noyau';
 import type { GameOp } from '../../../src/engine/ops';
+import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { refusDeLaBande } from '../../../src/engine/factions';
 import { francTireur } from '../../../src/engine/gages';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
@@ -18,7 +20,7 @@ import { auSiege } from '../../../src/hote/geste.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { rouvrirLaSauvegarde } from '../../../src/hote/partie';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
-import { jouerLaRencontreDuMonde } from '../../../src/hote/tour';
+import { jouerLaPremiereRencontre } from '../../../src/hote/tour';
 import { PROFILS, REGLAGE_DU_TOUR, sceneDuPaquet } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
 import { brouillonLeve, JEU, leverLaBande } from '../partie';
@@ -57,6 +59,39 @@ describe('les relations et les troupes des huit bandes', () => {
     const francs = engagees.slice(7);
     expect(francs.length).toBeGreaterThan(0);
     expect(francs.filter((r) => !('fiche' in r) || !francTireur({ creatureId: r.fiche.ref }, CATALOGUE))).toEqual([]);
+  });
+
+  it.each(['soeurs-de-sigmar', 'repurgateurs'] as const)('« %s » : chaque recrue vouée à un dieu l’est à Sigmar, à toute graine', (id) => {
+    const { partie } = ouvrirLaCampagne(1, [id]);
+    const { catalogue } = partie.etat();
+    const cultes = PROFILS[`recrues-${id}`]!.recrues.flatMap((r) => Array.from({ length: 6 }, (_, graine) =>
+      priestCult(herosDeLEngagement(engagementDeLaRecrue(partie, catalogue, r, graine, id as Id<'faction'>)!, fabriqueLocale('recrue'), makeRNG(graine), catalogue), catalogue)));
+    expect(new Set(cultes.filter((c) => c !== undefined))).toEqual(new Set(['sigmar']));
+  });
+
+  /** Ce que `h` montre de lui : son sexe, l'emblème de sa bande, le crâne rasé et sa coiffe, sous le catalogue `cat`. */
+  const allure = (h: Combatant, cat: Catalogue) => {
+    const p = porteeDuCombattant(h, cat)!, porte = (id: string) => p.portees.some(({ cle }) => cle.id === id);
+    return { sexe: p.sex, embleme: p.embleme?.id, rase: porte('crane-rase'), coiffe: ['bandeau', 'capuche', 'coiffe-a-cornes'].filter(porte) };
+  };
+  const SOEUR = { sexe: 'F', embleme: 'marteau-de-sigmar', rase: false };
+
+  it('les Sœurs de Sigmar sont des femmes coiffées, au marteau, à toute graine et chez l’IA ; le prêtre des répurgateurs garde le crâne rasé', () => {
+    const { partie } = ouvrirLaCampagne(1, ['repurgateurs']);
+    const s = partie.etat(), { catalogue } = s;
+    const leves = (id: Bande) => PROFILS[`recrues-${id}`]!.recrues.flatMap((r) => ('fiche' in r ? [] : [0, 1].map((graine) =>
+      herosDeLEngagement(engagementDeLaRecrue(partie, catalogue, r, graine, id as Id<'faction'>)!, fabriqueLocale('recrue'), makeRNG(graine), catalogue))));
+    const soeurs = leves('soeurs-de-sigmar');
+    for (const h of soeurs) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
+    expect(new Set(soeurs.flatMap((h) => allure(h, catalogue).coiffe))).toEqual(new Set(['bandeau', 'capuche', 'coiffe-a-cornes']));
+    const chezLIA = effectifDeLaCompagnie(s, s.compagnies.find(({ faction: f }) => f === ('soeurs-de-sigmar' as string))!.id);
+    expect(chezLIA.map((h) => allure(h, catalogue).coiffe[0])).toEqual(['bandeau', 'bandeau', 'capuche', ...Array.from({ length: 4 }, () => 'coiffe-a-cornes')]);
+    for (const h of chezLIA) expect(allure(h, catalogue)).toMatchObject(SOEUR);
+    const prenoms = new Set(collectionDuCatalogue('races', catalogue).find((r) => r.id === 'humain')!.femaleFirstNames);
+    expect(chezLIA.every((h) => [...prenoms].some((p) => h.label.startsWith(`${p} `)))).toBe(true);
+    const pretres = leves('repurgateurs').filter((h) => priestCult(h, catalogue));
+    expect(pretres.length).toBeGreaterThan(0);
+    for (const h of pretres) expect(allure(h, catalogue)).toMatchObject({ rase: true, coiffe: [] });
   });
 });
 
@@ -99,7 +134,7 @@ const jouerLeTour = (o: PartieDeLHote) => {
   auRepos(o);
   for (let n = s().tourDeCampagne!.rencontres.length; n > 0; n--) {
     const [r] = s().tourDeCampagne!.rencontres;
-    if (r && 'camps' in r) jouerLaRencontreDuMonde(o, RESUME, r.camps, { choisir: choisirSansJoueur });
+    if (r && 'camps' in r) jouerLaPremiereRencontre(o, RESUME, r.camps, { choisir: choisirSansJoueur }, []);
     auRepos(o);
   }
 };
@@ -143,10 +178,12 @@ describe.each(BANDES)('la campagne sous « %s »', (F) => {
     expect(venus.length).toBeGreaterThanOrEqual(PROFILS[`recrues-${F}`]!.recrues.length - 1);
     expect(venus.filter((c) => c.refus !== null || !c.nom || !c.espece)).toEqual([]);
     for (const c of venus) auSiege(o, c.engagement.type, [...c.engagement.args]);
-    for (const c of venus) auSiege(o, 'engagerLeHeros', [c.id]);
-    expect(effectifDeLaCompagnie(s(), s().compagnieDuGroupe)).toHaveLength(1 + venus.length);
+    const engages = effectifDeLaCompagnie(s(), s().compagnieDuGroupe).filter((h) => h.gages).map((h) => h.id);
+    const partis = s().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && venus.some((c) => c.id === e.fait.cible)).length;
+    expect(engages.length + partis, 'chacun reste, ou sa Conscience professionnelle le fait partir').toBe(venus.length);
+    for (const id of engages) auSiege(o, 'engagerLeHeros', [id]);
     expect(membresRefuses(o)).toEqual([]);
-    expect(s().party).toHaveLength(1 + venus.length);
+    expect(s().party).toHaveLength(1 + engages.length);
     auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
     jouerLesOps(o, { op: 'giveTrapping', objet: { id: 'ration' }, count: 30 });
     for (let numero = 2; numero <= 4; numero++) {

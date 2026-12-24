@@ -232,7 +232,7 @@ describe('resolveFormula', () => {
   });
 });
 
-describe('`{minimum, of}` — la borne basse est un terme de la formule (AA 07 l.113, LDB 18 l.88)', () => {
+describe('`{minimum, of}` — la borne basse est un terme de la formule (AA 07 l.113, LDB 18 l.110)', () => {
   /** « inutilisable pour 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) ». */
   const CHOC_AU_BRAS: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } };
   const de = deFixe;
@@ -677,9 +677,9 @@ describe('applyOps — opérations unitaires', () => {
       expect(lines).toEqual([{ sorte: 'sansObjet', nom: 'Cobaye', raison: { op: 'disarm' } }]);
     });
 
-    it("localisation 'corps' (« au hasard l'un de vos deux bras ») → tirage aléatoire via ctx.rng", () => {
+    it("localisation 'corps' (« au hasard l'un de vos deux bras ») → la main du dé tiré", () => {
       const c = withWeapon();
-      const rngMain: RNG = deFixe(0); // pioche 'main'
+      const rngMain: RNG = deFixe(1);
       applyOps(c, [{ op: 'disarm' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, location: 'corps', rng: rngMain });
       expect(c.loadouts![0].main).toBeUndefined();
     });
@@ -945,11 +945,11 @@ describe("op:'sinMod' — Points de Péché ±, EXACTEMENT le fait de la variati
 });
 
 describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
-  it('avec ctx.onCorruptionExposure : le hook reçoit la CIBLE de l’op, le niveau et la nature', () => {
-    const c = hero();
+  it('avec ctx.onCorruptionExposure : le hook reçoit la CIBLE de l’op, le niveau de la source avant tout abri et la nature', () => {
+    const c = hero({ activeEffects: [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 1 }] });
     const seen: unknown[] = [];
     const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      onCorruptionExposure: (cible, level, nature) => { seen.push([cible, level, nature]); return [entreeDeNarration(fixtureText('ouvert'))]; },
+      onCorruptionExposure: (cible, { niveau }, nature) => { seen.push([cible, niveau, nature]); return [entreeDeNarration(fixtureText('ouvert'))]; },
     });
     expect(seen).toEqual([[c, 'mineure', 'physique']]);
     expect(lines).toEqual([entreeDeNarration(fixtureText('ouvert'))]);
@@ -1086,6 +1086,11 @@ describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation ré
     expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }])).toEqual([]);
     expect([c.fortune, c.fate]).toEqual([0, 1]);
   });
+  it('la Détermination et la Résilience varient sur leur champ (VDM 02 l.505, l.612)', () => {
+    const c = hero({ resolve: 1, resilience: 2 });
+    applyOps(c, [{ op: 'gainResource', resource: 'determination', amount: -1 }, { op: 'gainResource', resource: 'perteDeResilience', amount: -1 }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+    expect([c.resolve, c.resilience]).toEqual([0, 1]);
+  });
   it('un octroi temporaire porte sa durée, en Rounds ou à l’horloge, et pose l’effet qui le rendra', () => {
     const c = hero({ fortune: 0, fate: 1 });
     expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: 1, temporary: true }], { defaultDurationRounds: 3, label: 'Le Premier Signe' }))
@@ -1150,5 +1155,25 @@ describe('op `narrative` : une entrée `narration`, la prose de la donnée telle
       const { nombre } = e as { nombre: number };
       expect(Number.isInteger(nombre) && nombre >= 1 && nombre <= 10, String(nombre)).toBe(true);
     }
+  });
+});
+
+describe('op `wounds` à une jambe au hasard, `testMod` en jours (AA 10 l.392 ; DSLF 030 l.38)', () => {
+  it('les PA déduits sont ceux de la jambe tirée', () => {
+    const c = combattantDeTest();
+    const pertes = [...Array(12).keys()].map((graine) => {
+      const cible = combattantDeTest({ armour: { ...c.armour, corps: 9, jambeG: 2, jambeD: 5 } });
+      const avant = cible.wounds.current;
+      applyOps(cible, [{ op: 'wounds', amount: 8, ignoreTB: true, ignoreAP: false, apFrom: 'jambe' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(graine + 1) });
+      return avant - cible.wounds.current;
+    });
+    expect([...new Set(pertes)].sort()).toEqual([3, 6]);
+  });
+
+  it('le modificateur dure ses jours et ne garde pas sa durée en passif', () => {
+    const c = combattantDeTest();
+    applyOps(c, [{ op: 'testMod', amount: -2, unite: 'dr', characteristic: 'sociabilite', durationDays: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, now: 0 });
+    expect(c.activeEffects![0].duration).toEqual({ scale: 'clock', until: 3 * 24 * 60 });
+    expect(JSON.stringify(c.activeEffects![0])).not.toContain('durationDays');
   });
 });

@@ -74,7 +74,7 @@ Une semaine au moins passée à explorer un terrain susceptible d'être riche ou
 
 Ambiguïté : le facteur *Gossip* est imprimé *Challenging (–20)* (Salzenmund 65 l.46), alors que *Challenging* vaut (+0) à la ligne de *Lore (Geology)* (Salzenmund 65 l.43). Le livre ne tranche pas entre le mot et le nombre.
 
-Le livre ne chiffre ni l'outil brisé ni la rencontre hostile (Salzenmund 65 l.64-66).
+Le livre ne chiffre ni l'outil brisé ni la rencontre hostile (Salzenmund 65 l.64-66) ; la fuite qu'elle impose suit les règles de poursuite (LDB 15 l.88-108).
 
 **Implémente :** [État calculé](../implemente.generated.md#4emineprospecter-un-filon-how-large-a-strike)
 
@@ -105,6 +105,12 @@ Un maigre filon se creuse sans personnel, et un employé ne sert qu'une mine (Sa
 Le profil du mineur, qui porte les Tests des Événements, est au même livre (Salzenmund 63 l.73-85) ; ses Compétences utiles ici :
 
 > « **Skills:** Climb 40, Cool 45, Consume Alcohol 45, Endurance 45, Intuition 40, Lore (Local) 40, Melee (Two-Handed) 45, Outdoor Survival 40, Perception 40, Swim 50 » — Salzenmund 63 l.81
+
+La Conscience professionnelle de chaque employé se tire aux règles des mercenaires d'*Aux Armes* (Salzenmund 65 l.72 ; [économie](economie.md#mercenaires--conscience-professionnelle)) :
+
+> « The Hireling rules in **Up in Arms** can be used to quickly generate personality quirks and work ethics for individual members of staff. » — Salzenmund 65 l.72
+
+Le contremaître rend productif tout mineur que cette table dit improductif (Salzenmund 65 l.77).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eminepersonnel-de-la-mine-staff)
 

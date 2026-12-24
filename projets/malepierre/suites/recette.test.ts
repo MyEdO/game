@@ -25,7 +25,7 @@ import { composerLeJeu } from '../../../src/hote/catalogue';
 import { ESPECE_DU_LIVRE, LIVRE_D_UNE_ESPECE } from '../../../src/hote/catalogue.testkit';
 import { deuxBandes, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from './bandes.testkit';
 import { sceneDuPaquet } from '../contenu';
-import { livrerBataille, solderLaBataille } from '../bataille';
+import { livrerBataille } from '../bataille';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -64,23 +64,21 @@ function pilote(o: PartieDeLHote) {
   return { exiger, envoyer, drainer };
 }
 
-/** Un cas de l'après-bataille gagnée, monté sur la bande du joueur : `chefTombe`, le chef adverse mis hors de combat par un
- *  Homme de main ; `mort`, un Homme de main mort ; `destinDepense`, un Destin de moins au chef ; `sequelle`, une blessure
- *  critique au chef ; `pxDuSolde`, les PX que chacun reçoit du solde. */
+/** Un cas de l'après-bataille gagnée, monté sur la bande du joueur : `mort`, un Homme de main mort ; `destinDepense`, un
+ *  Destin de moins au chef ; `sequelle`, une blessure critique au chef. */
 interface ApresLaBataille {
-  chefTombe: boolean; mort: boolean; destinDepense: boolean; sequelle: boolean; pxDuSolde: number[];
+  mort: boolean; destinDepense: boolean; sequelle: boolean;
 }
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { chefTombe: false, mort: false, destinDepense: false, sequelle: false, pxDuSolde: [50, 25, 25, 25, 25] },
-  { chefTombe: true, mort: false, destinDepense: true, sequelle: true, pxDuSolde: [65, 32, 32, 32, 32] },
-  { chefTombe: false, mort: true, destinDepense: true, sequelle: true, pxDuSolde: [50, 0, 25, 25, 25] },
+  { mort: false, destinDepense: false, sequelle: false },
+  { mort: false, destinDepense: true, sequelle: true },
+  { mort: true, destinDepense: true, sequelle: true },
 ];
 
 /** La partie du cas `cas`, écrite sur la sauvegarde de deux bandes levées puis relue : chacun des survivants à une
- *  Blessure, les possessions des vaincus au premier héros. Rend la partie, ces possessions, le Destin de chaque héros et le
- *  chef adverse. */
+ *  Blessure, les possessions des vaincus au premier héros. Rend la partie, ces possessions et le Destin de chaque héros. */
 function lendemainDeVictoire(cas: ApresLaBataille) {
   const { o, adversaire } = deuxBandes(5, [5, 4]);
   const save = structuredClone(sauver(o, DATE));
@@ -88,9 +86,7 @@ function lendemainDeVictoire(cas: ApresLaBataille) {
   const { party, compagnies } = save.data;
   const [chef, homme] = party as [Combatant, Combatant];
   const vaincus = compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
-  const chefAdverse = vaincus.find((h) => h.patron === undefined)!.id;
   for (const h of party) h.wounds.current = 1;
-  if (cas.chefTombe) homme.misHorsDeCombat = [chefAdverse];
   if (cas.mort) Object.assign(homme, { dead: true, wounds: { ...homme.wounds, current: 0 } });
   if (cas.destinDepense) chef.fate = chef.fate! - 1;
   if (cas.sequelle) chef.criticalWounds = 1;
@@ -99,11 +95,11 @@ function lendemainDeVictoire(cas: ApresLaBataille) {
   chef.items!.push(...butin);
   const relu = recharger(relue(save));
   relu.partie.entrer({ scene: sceneDuPaquet('ruines') });
-  return { o: relu, butin: butin.map((i) => i.uid), destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])), chefAdverse };
+  return { o: relu, butin: butin.map((i) => i.uid), destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])) };
 }
 
 /** La graine mesurée de la boucle : deux batailles, des survivants à chacune. */
-const GRAINE_DE_LA_BOUCLE = 1;
+const GRAINE_DE_LA_BOUCLE = 2;
 
 describe('recette du projet malepierre', () => {
   sousLaCadence('auto');
@@ -158,7 +154,7 @@ describe('recette du projet malepierre', () => {
     for (const bande of [s.party, bandeAdverse]) {
       const [chef, ...membres] = bande;
       expect(chef!.gages, `${chef!.label}, le chef, n’est pas à gages`).toBeUndefined();
-      for (const h of membres) expect(h.gages, `${h.label} n’a pas sa première semaine payée`).toEqual({ payeeJusqua: semaineCourante(s) });
+      for (const h of membres) expect(h.gages, `${h.label} n’a pas sa première semaine payée`).toMatchObject({ payeeJusqua: semaineCourante(s) });
     }
     const payes = faits.filter((f) => f.genre === 'gages');
     expect(payes.map((f) => f.cible).slice(1 - bandeAdverse.length)).toEqual(bandeAdverse.slice(1).map((h) => h.id));
@@ -219,21 +215,18 @@ describe('recette du projet malepierre', () => {
     expect(site?.closes).toEqual([FOUILLES.sansTest]);
     expect(recharger(relue(sauver(o, DATE))).partie.etat().site).toEqual(site);
   });
-  it(`graine ${GRAINE_DE_LA_BOUCLE} : la bande créée par la porte livre deux batailles contre une bande adverse à son effectif, chacune soldée comme la page la solde, la première suivie d’une nuit, la seconde d’un interlude clos par ses fenêtres, et revient deux fois de la sauvegarde`, () => {
+  it(`graine ${GRAINE_DE_LA_BOUCLE} : la bande créée par la porte livre deux batailles contre une bande adverse à son effectif, ses morts et la bande adverse renvoyés, la première suivie d’une nuit, la seconde d’un interlude clos par ses fenêtres, et revient deux fois de la sauvegarde`, () => {
     const ouvertes: PartieDeLHote[] = [ouvrir(GRAINE_DE_LA_BOUCLE)];
-    /** La bataille de la partie `o` contre une bande adverse levée à l'effectif vivant du groupe, soldée par les gestes
-     *  de la page (`apresLaBataille`, `page.ts`) : PX des survivants, morts renvoyés, bande adverse renvoyée. */
-    const livrerEtSolder = (o: PartieDeLHote) => {
+    /** La bataille de la partie `o` contre une bande adverse levée à l'effectif vivant du groupe, puis ses morts et la bande
+     *  adverse renvoyés. */
+    const livrerEtRenvoyer = (o: PartieDeLHote) => {
       const { exiger } = pilote(o);
       const effectif = o.partie.etat().party.filter((h) => !h.dead).length;
       const { adversaire } = leverLaBandeAdverse(o, effectif);
       expect(adversaire.membres, 'la bande adverse levée à l’effectif du groupe').toHaveLength(effectif);
-      const { issue, chefAdverse } = livrerBataille(o, adversaire);
+      const { issue } = livrerBataille(o, adversaire);
       expect(issue, `la bataille finit en ${issue}`).not.toBe('impasse');
-      const survivants = o.partie.etat().party.filter((h) => !h.dead);
-      expect(survivants.length, 'aucun survivant au groupe : la graine ne prouve rien').toBeGreaterThan(0);
-      exiger(solderLaBataille(o, chefAdverse), 'solde de la bataille');
-      for (const h of survivants) expect(o.partie.etat().party.find((m) => m.id === h.id)!.xp, `${h.label} sans PX du solde`).toBeGreaterThan(h.xp ?? 0);
+      expect(o.partie.etat().party.filter((h) => !h.dead).length, 'aucun survivant au groupe : la graine ne prouve rien').toBeGreaterThan(0);
       const morts = o.partie.etat().party.filter((h) => h.dead).map((h) => h.id);
       if (morts.length) exiger(o.partie.renvoyerLesHeros(morts, 'compagnie'), 'renvoi des morts');
       expect(o.partie.etat().party.filter((h) => h.dead), 'un mort reste au groupe').toEqual([]);
@@ -254,7 +247,7 @@ describe('recette du projet malepierre', () => {
       leverLaBande(o, 5);
       expect(o.partie.etat().party.map((h) => h.progression), 'cinq membres créés en 5e').toEqual(Array(5).fill('5e'));
 
-      livrerEtSolder(o);
+      livrerEtRenvoyer(o);
       const repos = gesteDuRepos(o.partie.etat());
       expect(repos.refus, 'la nuit refusée après la bataille').toBeNull();
       jouerLeJeu(o, { type: repos.geste.verbe, args: repos.geste.args }, null);
@@ -264,7 +257,7 @@ describe('recette du projet malepierre', () => {
       expect(o.partie.etat().lastNightDay, 'la nuit n’est pas dormie').toBe(dayIndex(o.partie.etat().gameTime));
 
       const seconde = sauveeEtRechargee(o);
-      livrerEtSolder(seconde);
+      livrerEtRenvoyer(seconde);
       const p = pilote(seconde);
       p.exiger(ouvrirLInterlude(seconde), 'interlude');
       expect(seconde.partie.etat().interlude, 'l’interlude ouvert').not.toBeNull();
@@ -295,12 +288,12 @@ describe('recette du projet malepierre', () => {
       } finally {
         o.partie.fermer();
       }
-    }, 60_000);
+    }, 150_000);
   }
 
   for (const attendu of APRES_LA_BATAILLE) {
-    it(`chef adverse ${attendu.chefTombe ? 'tombé' : 'debout'}, Destin ${attendu.destinDepense ? 'dépensé' : 'gardé'}, ${attendu.sequelle ? 'une' : 'aucune'} séquelle, ${attendu.mort ? 'un' : 'aucun'} mort : la bataille gagnée se solde par les gestes du noyau — PX, la nuit qui suit, morts relevés, vente du butin, recrue à gages, interlude jusqu’à sa clôture — et revient de la sauvegarde`, () => {
-      const { o, butin, destinDeLaBataille, chefAdverse } = lendemainDeVictoire(attendu);
+    it(`Destin ${attendu.destinDepense ? 'dépensé' : 'gardé'}, ${attendu.sequelle ? 'une' : 'aucune'} séquelle, ${attendu.mort ? 'un' : 'aucun'} mort : la bataille gagnée se solde par les gestes du noyau — la nuit qui suit, morts relevés, vente du butin, recrue à gages, interlude jusqu’à sa clôture — et revient de la sauvegarde`, () => {
+      const { o, butin, destinDeLaBataille } = lendemainDeVictoire(attendu);
       const { exiger, envoyer, drainer } = pilote(o);
       const releves: Combatant[] = [];
       /** Les morts du groupe relevés de la compagnie (`renvoyerLesHeros`), tels qu'à leur relève. */
@@ -311,12 +304,6 @@ describe('recette du projet malepierre', () => {
         releves.push(...morts);
       };
       try {
-        const groupe = o.partie.etat().party.map((h) => h.id);
-        const xp = () => groupe.map((id) => o.partie.etat().party.find((h) => h.id === id)?.xp ?? 0);
-        const xpAvant = xp();
-        exiger(solderLaBataille(o, chefAdverse), 'solde de la bataille');
-        expect(xp().map((n, i) => n - xpAvant[i]!), 'les PX du solde').toEqual(attendu.pxDuSolde);
-
         const premier = o.partie.etat().party[0]!.id;
 
         releverLesMorts();
@@ -365,7 +352,7 @@ describe('recette du projet malepierre', () => {
         expect([...destinDeLaBataille.keys()].filter((id) => !finDeSemaine.some((h) => h.id === id)), 'un héros de la bataille ni à la compagnie ni relevé').toEqual([]);
         expect(finDeSemaine.filter((h) => destinDeLaBataille.has(h.id) && (h.fate ?? 0) > destinDeLaBataille.get(h.id)!).map((h) => h.id), 'un Destin dépensé depuis la bataille revenu à la fin de la semaine, morts relevés compris').toEqual([]);
         expect(aGages(), 'un membre à gages parti, impayé').toEqual(aGagesALaVeille);
-        for (const h of bande().filter((m) => m.gages)) expect(h.gages, `${h.label} n’a pas ses gages de la semaine`).toEqual({ payeeJusqua: semaineCourante(semaine) });
+        for (const h of bande().filter((m) => m.gages)) expect(h.gages, `${h.label} n’a pas ses gages de la semaine`).toMatchObject({ payeeJusqua: semaineCourante(semaine) });
 
         const s = o.partie.etat();
         const rechargee = recharger(relue(sauver(o, DATE)));

@@ -19,9 +19,12 @@ import { pushBand } from './rollSeam';
 import { battleRng, seedBattleRng } from './battleRng';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
 import { castTestDRModsInconditionnels, castTestDRModsSurReussite, castTestOf, castingValue, incantationArcane } from '../engine/magic';
-import { cibleDuTest, evaluateTest } from '../engine/tests';
+import { cibleDe, cibleDuTest, evaluateTest } from '../engine/tests';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { deFixe } from '../engine/dice.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items';
 import { fixtureText } from '../i18n/fixtureText';
 import { cleDeFixture } from './noyau.testkit';
 import { tickCombatAuto } from './combatAuto';
@@ -52,7 +55,12 @@ const ARCANES = 'magie-des-arcanes-de-test';
 const TALENT_LIE = 'talent-lie-a-la-langue-magick-de-test';
 const INCANTATION_PAR_L_ENDURANCE = 'incantation-par-l-endurance-de-test';
 const LANCEUR_DE_SORTS = 'lanceur-de-sorts-de-test';
+const TALISMAN = 'talisman-de-dissipation-de-test';
 const catalogueDeLaSuite = () => catalogueAvec({
+  'trappings.json': [{
+    id: TALISMAN, type: 'trappings', label: 'Talisman de dissipation de test', accord: 'masculin', categorie: 'trapping', subType: null, availability: null,
+    qualities: [], price: null, source: { book: 'archives-de-l-empire-2', page: 66 }, passive: [{ op: 'testMod', amount: 3, unite: 'dr', contexte: 'dissipation' }],
+  }],
   'talents.json': [
     { id: ARCANES, type: 'talents', label: 'Magie des Arcanes de test', max: 1, test: null, specsSource: 'arcaneDomains',
       source: { book: 'livre-de-base', page: 140 }, combat: { castingKind: 'arcane' } },
@@ -371,7 +379,7 @@ describe('#6586 — Contre-sort en étapes : « Annuler » est « Passer »', ()
 });
 
 describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
-  it('la rangée porte les DR de Dissipation d’un jet réussi, qui ne jouent que sur une réussite', () => {
+  it('la rangée prend les DR de Dissipation d’un jet réussi, qui ne jouent que sur une réussite', () => {
     const talents = [{ talentId: TALENT_LIE, times: 1 }];
     incantationFigee([lanceur('chamane', 'ennemi', 30, 10), lanceur('ilyanwe', 'heros', 60, 20, undefined, talents), lanceur('berta', 'heros', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
     contrer(['ilyanwe']);
@@ -379,7 +387,9 @@ describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
     const bonus = castTestDRModsSurReussite(combattant('ilyanwe'), 'dissipation', { env: {} }, g().catalogue);
     expect(bonus, 'prémisse : le Talent lié donne un DR sur réussite').toBeGreaterThan(0);
     expect(castTestDRModsInconditionnels(combattant('ilyanwe'), 'dissipation', { env: {} }, g().catalogue), 'prémisse : rien sur un échec').toBe(0);
-    expect(courante().participants![0].bonusSlOnSuccess).toBe(bonus);
+    const rangee = courante().participants![0];
+    const dr = (de: number) => rollBatchParticipant(rangee, deFixe(de)).sl - evaluateTest(de, cibleDe(rangee)).sl;
+    expect([dr(1), dr(95)]).toEqual([bonus, 0]);
   });
 });
 
@@ -400,6 +410,21 @@ describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', 
     const r = rangee.result!;
     return { ...('sl' in r ? { sl: r.sl, roll: r.roll } : {}), target: rangee.target! };
   }
+
+  it('un objet porté ajoute ses DR au jet du Contre-sort (ADE II 04 l.479)', () => {
+    const drDuTalisman = (porte: boolean): number => {
+      const ilyanwe = lanceur('ilyanwe', 'heros', 40, 21);
+      ilyanwe.items = [{ ...itemFromTrappingById(TALISMAN, idsDeTest, undefined, undefined, g().catalogue)!, equipped: porte }];
+      incantationFigee([lanceur('chamane', 'ennemi', 30, 10), ilyanwe], 'chamane', 'ilyanwe', { roll: 50, target: 50, sl: 0 });
+      contrer(['ilyanwe']);
+      declarer('solo');
+      lesDesA(1, DE, () => g().jetLancer('cascadeEnBande', 'ilyanwe'));
+      const r = bandeDuContreSort().participants![0].result!;
+      return 'sl' in r ? r.sl : Number.NaN;
+    };
+    const nu = drDuTalisman(false);
+    expect(drDuTalisman(true)).toBe(nu + 3);
+  });
 
   it('dé naturel, dé saisi et Résilience portent les DR de Dissipation, sans l’armure (LDB 10 l.19 ; LDB 46 l.150, l.156 ; LDB 17 l.68)', () => {
     onTestFinished(resetDesFixes);

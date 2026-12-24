@@ -45,7 +45,7 @@ const CATALOGUE = catalogueAvec({
 const recrue = (carriere: Id<'career'>, plan: typeof PLAN_A | typeof PLAN_B): RecrueDuProfil<Livre> => ({
   carriere, espece: 'humains-reiklander', plan, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } },
 });
-const PROFIL: ProfilDeCompagnie<Livre> = { effectif: 2, recrues: [recrue('soldat', PLAN_A), recrue('chasseur', PLAN_B)], periode: PERIODE, recompense: { bareme: 'seance/bonne' } };
+const PROFIL = { effectif: 2, recrues: [recrue('soldat', PLAN_A), recrue('chasseur', PLAN_B)], periode: PERIODE, recompense: { bareme: 'seance/bonne' } } satisfies ProfilDeCompagnie<Livre>;
 
 /** Le banc de graine `graine` sous le profil `pillards`, d'effectif `effectif`, et la compagnie « Bande » qu'il pilote, créée au moment de jeu du
  *  banc. */
@@ -179,6 +179,24 @@ describe('le tour d’une compagnie de l’IA', () => {
     const [figurant, important] = effectifDeLaCompagnie(g(), id);
     expect([figurant.fate, figurant.resilience, figurant.important]).toEqual([0, 0, undefined]);
     expect([important.important, (important.fate ?? 0) > 0, (important.resilience ?? 0) > 0]).toEqual([true, true, true]);
+  });
+
+  it('une recrue que son budget porte au-delà du premier niveau entre avec la richesse de ce niveau, ses dés manquants tirés avant (LDB 05 l.574-580 ; ZI 14 l.57-62)', () => {
+    const profil: ProfilDeCompagnie<Livre> = { ...PROFIL, effectif: 1, recrues: [{ ...recrue('soldat', PLAN_A), plan: undefined, budget: { px: 1500, argent: { gold: 0, silver: 0, brass: 0 } } }] };
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(), etat: { tientUneReserve: true, profilsDeCompagnie: { pillards: profil } } });
+    const g = banc.getState;
+    const journal = journalDuBanc(banc);
+    g().creerLaCompagnie('Bande', 'pillards');
+    const id = g().compagnies[g().compagnies.length - 1].id;
+    g().avancerLeTemps(PERIODE);
+    const [h] = effectifDeLaCompagnie(g(), id);
+    expect(h?.careerLevel).toBeGreaterThan(1);
+    const { tier, standing } = statutTenu(h, g().catalogue);
+    const { de, unite } = gainDeStatut(tier, standing);
+    expect(de.n).toBeGreaterThan(gainDeStatut('argent', 1).de.n);
+    const recus = journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.cible === h.id ? [e.fait.valeur] : []));
+    expect(recus[0]).toBeGreaterThanOrEqual(toBrass(enPieces(unite, de.n)));
+    expect(recus[0]).toBeLessThanOrEqual(toBrass(enPieces(unite, de.n * de.sides)));
   });
 
   it('un membre mort se remplace par une recrue de sa carrière', () => {

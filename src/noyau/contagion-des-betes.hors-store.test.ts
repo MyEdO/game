@@ -7,12 +7,12 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { openCombatEndCascade, finishCombatEnd, contagionsDues } from './combatFlow';
+import { openCombatEndCascade, finishCombatEnd, contagionsDues, ouvrirLesContagions } from './combatFlow';
 import { sleepParty } from './restFlow';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { applyOps } from '../engine/ops';
 import { contractDisease, type Disease } from '../engine/disease';
-import { deFixe, desDuTest } from '../engine/dice.testkit';
+import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { campaignStart } from '../engine/clock';
 import type { Possession } from '../engine/possession';
@@ -133,20 +133,34 @@ describe('la bête du groupe en fin de rencontre (LDB 20 l.25, l.90 ; #6306)', (
 
 describe('la bête guérie garde son immunité (LDB 20 l.127-129 ; #6306)', () => {
   it('guérie d’une maladie à immunité par l’entretien quotidien, sa projection n’en doit plus la contraction', () => {
-    const active = contractDisease(IMMUNISANTE, deFixe(1), { incubation: 0, duration: 1 }, CATALOGUE)!;
+    const active = contractDisease(IMMUNISANTE, { incubation: 0, duration: 1 }, CATALOGUE)!;
     const b = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [heros('h1')], possessions: [bete('chien', 'h1', [active])] } });
     lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
     expect(maladies(b, 'chien')).toEqual([]);
     const [chien] = betesHorsRencontre(b.getState());
-    expect(contagionsDues(chien, [{ disease: IMMUNISANTE }], 0, deFixe(1), CATALOGUE)).toEqual([]);
+    expect(contagionsDues(chien, [{ disease: IMMUNISANTE }], 0, CATALOGUE)).toEqual({ tests: [], aTirer: [] });
   });
 
   it('épreuve tirée : chaque exposé tire la sienne, les crans de l’exposition s’y ajoutent (Lustria 79 l.111-126)', () => {
-    const du = (de: number, difficultyShift?: number) => contagionsDues(heros('h1'), [{ disease: TIREE, ...(difficultyShift ? { difficultyShift } : {}) }], 0, deFixe(de), CATALOGUE)
-      .map((d) => [d.sujet, d.difficulty]);
-    expect(du(1)).toEqual([[{ skill: { id: 'resistance' }, disease: TIREE }, 'intermediaire']]);
-    expect(du(9)).toEqual([[{ skill: { id: 'calme' }, disease: TIREE }, 'complexe']]);
-    expect(du(9, -1)).toEqual([[{ skill: { id: 'calme' }, disease: TIREE }, 'difficile']]);
+    const du = (des: Record<string, number>, difficultyShift?: number) => {
+      const expose = (id: string): Combatant => ({ ...heros(id), diseaseExposure: [{ disease: TIREE, ...(difficultyShift ? { difficultyShift } : {}) }] });
+      const b = ouvrirLeBanc({ catalogue: CATALOGUE, cadence: 'manuel', desFixes: true, etat: { party: Object.keys(des).map(expose) } });
+      ouvrirLesContagions(b.getState, b.setState, Object.keys(des));
+      const bandes: unknown[] = [];
+      draineEtapes(b.getState, 20, (e) => {
+        if (e.kind === 'epreuve-de-maladie') return des[e.actorId!];
+        if (e.kind === 'maladieDeFinDeCombat') bandes.push([e.participants!.map((r) => r.id), e.participants![0].teste, e.participants![0].difficulty]);
+        return 1;
+      });
+      return bandes;
+    };
+    expect(du({ h1: 1 })).toEqual([[['h1'], expect.objectContaining({ skill: { id: 'resistance' } }), 'intermediaire']]);
+    expect(du({ h1: 9 })).toEqual([[['h1'], expect.objectContaining({ skill: { id: 'calme' } }), 'complexe']]);
+    expect(du({ h1: 9 }, -1)).toEqual([[['h1'], expect.objectContaining({ skill: { id: 'calme' } }), 'difficile']]);
+    expect(du({ h1: 1, h2: 9 })).toEqual([
+      [['h1'], expect.objectContaining({ skill: { id: 'resistance' } }), 'intermediaire'],
+      [['h2'], expect.objectContaining({ skill: { id: 'calme' } }), 'complexe'],
+    ]);
   });
 });
 
@@ -167,7 +181,7 @@ describe('la bête en voyage terrestre avec un porteur contagieux (LDB 20 l.206 
     const b = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { gameTime: campaignStart(CATALOGUE) } });
     const get = b.getState;
     const porteur = heros('h1');
-    porteur.diseases = [contractDisease(CONTAGIEUSE, deFixe(1), { incubation: 0, duration: 10 }, CATALOGUE)!];
+    porteur.diseases = [contractDisease(CONTAGIEUSE, { incubation: 0, duration: 10 }, CATALOGUE)!];
     get().fixerLeGroupe([porteur]);
     const identite = { type: 'projet', id: 'route-de-la-contagion', label: 'Route de la contagion', versionContenu: 1, maison: 'Banc de voyage.' } as const;
     const projet = parseProject(documentDeProjet(identite, [depart, arrivee], { worldMap: carte, narratif: emptyNarratif() }));

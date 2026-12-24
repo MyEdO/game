@@ -35,7 +35,7 @@ describe('projection.jets[].consequences', () => {
   it('les rumeurs d’auberge ratées (EDOC 8 l.133) : l’Exténué appliqué, sur la rangée du jet', () => {
     const sauvegarde = surUnBancHorsTest((banc) => {
       const g = banc.getState;
-      g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', motivation: 'x', seed: 11, id: 'h-artur' })]);
+      g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 'h-artur' })]);
       g().chargerLeProjet({
         scenes: [buildScene({ id: 'auberge-a', label: 'Auberge du Cerf', desc: '.', size: [8, 6], terrain: 'planches', heroStart: [2, 3] })], entryId: 'auberge-a', projet: null,
         worldMap: { id: 'm', label: 'Le Reik', routes: [], places: [{ id: lieuDeTest('A'), label: 'Auberge du Cerf', pos: { x: 0, y: 0 }, scene: { id: 'auberge-a' }, services: [{ id: etablissementDeTest('cerf'), kind: { id: 'auberge' } }] }] },
@@ -132,7 +132,7 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
   it('l’Exposition Mineure ratée (LDB 19 l.35), avant sa validation : +1 Point et son total', () => {
     expect(consequencesChargees((banc) => {
       const g = banc.getState;
-      g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101, talentsRolled: false })]);
+      g().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Sigmund', id: 'h-sigmund', seed: 101 })]);
       applyEffects(g, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: 'h-sigmund' }]);
       banc.setState({ pendingCorruption: { ...g().pendingCorruption!, roll: 99, target: 30, sl: drFixe(-7), success: verdictFixe(false) } });
     })).toEqual([{ genre: 'corruption', valeur: 1, qui: 'h-sigmund', ton: 'echec', detail: { total: 1 } }]);

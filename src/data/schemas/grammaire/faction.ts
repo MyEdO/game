@@ -39,15 +39,23 @@ export const accueilSchema = structureDuDomaine(nommerChamps(
 export const tenantDeFactionSchema = nommerChamps(z.strictObject({ faction: ref('faction') }), { faction: { label: 'faction' } });
 export type TenantDAuteur = z.output<typeof tenantDeFactionSchema>;
 
+/** Ce que l'écran qui offre la compagnie en dit au joueur : son nom sous l'écu, son texte, et son rang parmi celles qu'il
+ *  offre. MyEdO/game#5215 */
+const presentationSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({ nomCourt: z.string(), texte: z.string(), rang: z.number().int().positive() }),
+  { nomCourt: { label: 'nom sous l’écu', texte: { regime: 'designation' } }, texte: { label: 'texte', texte: { regime: 'narration' } }, rang: { label: 'rang' } },
+), { raison: 'ce que l’écran du choix dit d’une compagnie de départ : elle seule le déclare', ticket: 5215 });
+
 /** Une compagnie de départ d'un lieu : son libellé, l'id du profil de compagnie que le jeu déclare, la faction qui la
- *  rallie et l'Ambition de groupe du narratif qu'elle porte (`ambitionId`) (`poserLesCompagniesDeDepart`,
+ *  rallie, l'Ambition de groupe du narratif qu'elle porte (`ambitionId`) et sa `presentation` (`poserLesCompagniesDeDepart`,
  *  `noyau/tourDeCampagne.ts`). MyEdO/game#5585 ; MyEdO/game#7020 */
 export const compagnieDeDepartSchema = structureDuDomaine(nommerChamps(z.strictObject({
   label: z.string(),
   profil: z.string(),
   faction: ref('faction'),
   ambitionId: z.string().optional(),
-}), { label: { label: 'libellé', texte: { regime: 'designation' } }, profil: { label: 'profil', texte: { regime: 'technique' } }, faction: { label: 'faction' }, ambitionId: { label: 'Ambition de groupe', texte: { regime: 'technique' } } }), { raison: 'la compagnie qu’une partie neuve pose à un lieu : seul le lieu de la carte la déclare', ticket: 5585 });
+  presentation: presentationSchema.optional(),
+}), { label: { label: 'libellé', texte: { regime: 'designation' } }, profil: { label: 'profil', texte: { regime: 'technique' } }, faction: { label: 'faction' }, ambitionId: { label: 'Ambition de groupe', texte: { regime: 'technique' } }, presentation: { label: 'présentation' } }), { raison: 'la compagnie qu’une partie neuve pose à un lieu : seul le lieu de la carte la déclare', ticket: 5585 });
 
 /** Le tenant JOUÉ d'un lieu ou d'un établissement : une faction, une compagnie, un PNJ ou un héros. */
 export type Tenant =

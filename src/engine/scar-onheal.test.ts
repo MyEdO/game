@@ -27,7 +27,7 @@ const seq = (vals: number[]): RNG => desEnSuite(vals, { boucle: true });
 
 const stamp = (loc: HitLocation, esc: CritEscalation) => {
   const traumas: Combatant['traumas'] = [];
-  stampCriticalEscalation(traumas!, esc, loc, C({}), seq([5]), []);
+  stampCriticalEscalation(traumas!, esc, loc, C({}), []);
   return traumas!;
 };
 
@@ -57,7 +57,7 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
     // valeur du Test (`passiveSkillSum`).
     expect(skillDRBonus(c, { id: 'intimidation' })).toBe(1);
     expect(skillDRBonus(c, { id: 'charme' })).toBe(0);
-    expect(passiveSkillSum(c, 'intimidation')).toBe(0);
+    expect(passiveSkillSum(c, { id: 'intimidation' })).toBe(0);
   });
 
   it('déclenchement au POINT UNIQUE de retrait d\'État (retirerLEtat)', () => {

@@ -3,37 +3,43 @@
     "id": "humain",
     "type": "groups",
     "label": "Humain",
-    "race": true
+    "race": true,
+    "sansRecolte": "Personne douée de raison : ses restes ne se vendent pas."
   },
   {
     "id": "nain",
     "type": "groups",
     "label": "Nain",
-    "race": true
+    "race": true,
+    "sansRecolte": "Personne douée de raison : ses restes ne se vendent pas."
   },
   {
     "id": "elfe",
     "type": "groups",
     "label": "Elfe",
-    "race": true
+    "race": true,
+    "sansRecolte": "Personne douée de raison : ses restes ne se vendent pas."
   },
   {
     "id": "halfling",
     "type": "groups",
     "label": "Halfling",
-    "race": true
+    "race": true,
+    "sansRecolte": "Personne douée de raison : ses restes ne se vendent pas."
   },
   {
     "id": "gnome",
     "type": "groups",
     "label": "Gnome",
-    "race": true
+    "race": true,
+    "sansRecolte": "Personne douée de raison : ses restes ne se vendent pas."
   },
   {
     "id": "ogre",
     "type": "groups",
     "label": "Ogre",
-    "race": true
+    "race": true,
+    "sansRecolte": "Personne douée de raison : ses restes ne se vendent pas."
   },
   {
     "id": "mort-vivant",
@@ -43,19 +49,22 @@
   {
     "id": "demon",
     "type": "groups",
-    "label": "Démon"
+    "label": "Démon",
+    "sansRecolte": "Son corps retourne aux Royaumes du Chaos : il n’en reste rien à vendre."
   },
   {
     "id": "peau-verte",
     "type": "groups",
     "label": "Peau-Verte",
-    "race": true
+    "race": true,
+    "sansRecolte": "Peuple doué de raison : ses restes ne trouvent aucun acheteur."
   },
   {
     "id": "homme-bete",
     "type": "groups",
     "label": "Homme-bête",
-    "race": true
+    "race": true,
+    "sansRecolte": "Peuple doué de raison : ses restes ne trouvent aucun acheteur."
   },
   {
     "id": "bete",
@@ -73,7 +82,8 @@
       "immuno-deficience",
       "faveur-du-rat-cornu",
       "marque-du-rat-cornu"
-    ]
+    ],
+    "sansRecolte": "Personne n’a le courage de s’intéresser à ses organes (ZI 13 l.280)."
   },
   {
     "id": "clan-eshin",
@@ -563,7 +573,8 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69
     },
-    "maison": "Porté par les animaux de LDB 70 et du tableau du coût de l'animal (EDOC 07 l.95), et par tout Trait Dressé (Q7 A, #3045). Lecture révisable."
+    "maison": "Porté par les animaux de LDB 70 et du tableau du coût de l'animal (EDOC 07 l.95), et par tout Trait Dressé (Q7 A, #3045). Lecture révisable.",
+    "sansRecolte": "Bête domestique : elle se vend comme viande ou comme monture, pas comme pièce de monstre."
   },
   {
     "id": "magie",
@@ -710,7 +721,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 58,
-      "note": "LDB 08 l.490"
+      "note": "LDB 08 l.486"
     }
   },
   {
@@ -1046,7 +1057,8 @@
       "book": "archives-de-l-empire-3",
       "page": 79,
       "note": "ADE3 69 l.5"
-    }
+    },
+    "sansRecolte": "Petit animal destiné à servir de familier : aucun acheteur n’en cherche les pièces."
   },
   {
     "id": "kastor-et-ses-amis",
@@ -1077,5 +1089,398 @@
       "page": 18,
       "note": "EER 010 l.35"
     }
+  },
+  {
+    "id": "gobelins-et-snotlings",
+    "type": "groups",
+    "label": "Gobelins et snotlings",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les créatures que leur nom dit gobelin ou snotling, et l’espèce Gobelins. Lecture révisable."
+  },
+  {
+    "id": "orcs",
+    "type": "groups",
+    "label": "Orcs",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les créatures que leur nom dit orc, et l’espèce Orcs. Lecture révisable."
+  },
+  {
+    "id": "demons-de-tzeentch",
+    "type": "groups",
+    "label": "Démons de Tzeentch",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les Démons qui sont aussi Disciples de Tzeentch. Lecture révisable."
+  },
+  {
+    "id": "demons-de-nurgle",
+    "type": "groups",
+    "label": "Démons de Nurgle",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les Démons qui sont aussi Disciples de Nurgle. Lecture révisable."
+  },
+  {
+    "id": "demons-de-khorne",
+    "type": "groups",
+    "label": "Démons de Khorne",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les Démons qui sont aussi Disciples de Khorne. Lecture révisable."
+  },
+  {
+    "id": "demons-de-slaanesh",
+    "type": "groups",
+    "label": "Démons de Slaanesh",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les Démons qui sont aussi Disciples de Slaanesh. Lecture révisable."
+  },
+  {
+    "id": "squelettes-et-zombies",
+    "type": "groups",
+    "label": "Squelettes et zombies",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les morts-vivants que leur nom dit squelette ou zombie, leurs espèces comprises. Lecture révisable."
+  },
+  {
+    "id": "morts-vivants-etheres",
+    "type": "groups",
+    "label": "Morts-vivants éthérés",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les créatures aux Traits Éthéré et Mort-vivant. Lecture révisable.",
+    "sansRecolte": "Être éthéré, sans chair ni organe."
+  },
+  {
+    "id": "hommes-lezards",
+    "type": "groups",
+    "label": "Hommes-lézards",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les profils d’Hommes-lézards. Lecture révisable.",
+    "sansRecolte": "Peuple doué de raison : ses restes ne trouvent aucun acheteur."
+  },
+  {
+    "id": "trolls",
+    "type": "groups",
+    "label": "Trolls",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les créatures que leur nom dit troll. Lecture révisable."
+  },
+  {
+    "id": "geants",
+    "type": "groups",
+    "label": "Géants",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par le Géant. Lecture révisable."
+  },
+  {
+    "id": "farfadets-dryades-lemures-et-hommes-arbres",
+    "type": "groups",
+    "label": "Farfadets, dryades, lémures, hommes arbres",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les Farfadets, Dryades et Hommes-arbres ; aucune lémure au bestiaire. Lecture révisable."
+  },
+  {
+    "id": "araignees",
+    "type": "groups",
+    "label": "Araignées",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par toute araignée, géante comprise. Lecture révisable."
+  },
+  {
+    "id": "veritables-fideles",
+    "type": "groups",
+    "label": "Véritables fidèles",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les Talents Béni et Invocation (ADE II 04 l.133). Lecture révisable."
+  },
+  {
+    "id": "lanceurs-de-sorts",
+    "type": "groups",
+    "label": "Lanceurs de sorts",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les Talents Magie des Arcanes, Magie mineure et Sorcier !, et le Trait Lanceur de Sorts (ADE II 04 l.133). Lecture révisable."
+  },
+  {
+    "id": "araignees-geantes",
+    "type": "groups",
+    "label": "Araignées géantes",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par l’araignée géante, ses espèces comprises. Lecture révisable."
+  },
+  {
+    "id": "manticores-et-chimeres",
+    "type": "groups",
+    "label": "Manticores, chimères",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par la Manticore et la Chimère. Lecture révisable."
+  },
+  {
+    "id": "pegases",
+    "type": "groups",
+    "label": "Pégases",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par le Pégase. Lecture révisable."
+  },
+  {
+    "id": "griffons-hippogriffes-et-demigriffons",
+    "type": "groups",
+    "label": "Griffons, hippogriffes, demigriffons",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par le Griffon, l’Hippogriffe et le Demigriffon. Lecture révisable."
+  },
+  {
+    "id": "dragons",
+    "type": "groups",
+    "label": "Dragons",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par les créatures que leur nom dit dragon, les Dragons zombies compris. Lecture révisable."
+  },
+  {
+    "id": "jabberslythes",
+    "type": "groups",
+    "label": "Jabberslythes",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 54,
+      "note": "ADE II 04 l.118-133"
+    },
+    "maison": "Porté par le Jabberslythe. Lecture révisable."
+  },
+  {
+    "id": "agitateur",
+    "type": "groups",
+    "label": "Agitateur",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.266"
+    }
+  },
+  {
+    "id": "verenien",
+    "type": "groups",
+    "label": "Vérénéen",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.266"
+    }
+  },
+  {
+    "id": "champions-du-peuple",
+    "type": "groups",
+    "label": "Champions du peuple",
+    "inclut": [
+      "agitateur",
+      "verenien"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.266"
+    }
+  },
+  {
+    "id": "fimir",
+    "type": "groups",
+    "label": "Fimir",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.270"
+    }
+  },
+  {
+    "id": "necromancien",
+    "type": "groups",
+    "label": "Nécromancien",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.270"
+    }
+  },
+  {
+    "id": "vampires-et-necromanciens",
+    "type": "groups",
+    "label": "Vampires et nécromanciens",
+    "inclut": [
+      "vampires",
+      "necromancien"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.270"
+    }
+  },
+  {
+    "id": "fideles-mortels-de-khorne",
+    "type": "groups",
+    "label": "Fidèles mortels de Khorne",
+    "inclut": [
+      "khorne"
+    ],
+    "exceptGroups": [
+      "demon"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.271"
+    }
+  },
+  {
+    "id": "fideles-mortels-de-nurgle",
+    "type": "groups",
+    "label": "Fidèles mortels de Nurgle",
+    "inclut": [
+      "nurgle"
+    ],
+    "exceptGroups": [
+      "demon"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.271"
+    }
+  },
+  {
+    "id": "fideles-mortels-de-slaanesh",
+    "type": "groups",
+    "label": "Fidèles mortels de Slaanesh",
+    "inclut": [
+      "slaanesh"
+    ],
+    "exceptGroups": [
+      "demon"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.271"
+    }
+  },
+  {
+    "id": "fideles-mortels-de-tzeentch",
+    "type": "groups",
+    "label": "Fidèles mortels de Tzeentch",
+    "inclut": [
+      "tzeentch"
+    ],
+    "exceptGroups": [
+      "demon"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 60,
+      "note": "ADE II 04 l.271"
+    }
+  },
+  {
+    "id": "agresseurs-des-routes",
+    "type": "groups",
+    "label": "Agresseurs des routes",
+    "inclut": [
+      "hors-la-loi",
+      "criminel",
+      "naufrageurs",
+      "homme-bete",
+      "peau-verte",
+      "skaven",
+      "cultiste",
+      "mutants",
+      "demon",
+      "mort-vivant",
+      "predateur",
+      "monstres"
+    ],
+    "exceptGroups": [
+      "animaux-domestiques"
+    ],
+    "source": {
+      "book": "livre-de-base",
+      "page": 263,
+      "note": "LDB 51 l.221"
+    },
+    "maison": "Groupe composite (#7502) : les bandits, les monstres et pire que la route abrite (EDOC 08 l.227), qu’une embuscade sans participants nommés oppose au groupe. Lecture révisable."
   }
 ]

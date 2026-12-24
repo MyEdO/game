@@ -61,8 +61,6 @@ interface EntretienDuPorteur {
   perteDeSangTraitee?: true;
   escaladeTraitee?: true;
   effetsRestants?: EffetDEtatEnFinDeRound[];
-  /** La plus forte perte de Blessures d'une Condition déjà subie ce Round (`OpsCtx.pertesDeFinDeRound`). CRB 042 l.13 */
-  perteSubie?: number;
 }
 
 /** Un porteur des Rounds écoulés : un héros du groupe ou de la réserve soumise à l'entretien, ou la fiche gardée d'un PNJ
@@ -82,6 +80,8 @@ export interface RepriseEntretienDesRounds {
   roundActif: boolean;
   /** Les soigneurs qui ont déjà agi dans le Round en cours. MyEdO/game#7415 */
   soigneurs?: string[];
+  /** Le porteur `index` a eu son soin d'office du Round, dont un dé, ou celui de sa purge, a rendu la main. */
+  soigne?: true;
   entretien?: EntretienDuPorteur;
 }
 
@@ -186,11 +186,11 @@ function rendreLaMain(get: Get, set: Set, reprise: RepriseEntretienDesRounds): S
  *  prolongation dues. LDB 47 l.311 ; LRCC 23 l.107 */
 export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
   const { porteurs, fin: finDesRounds } = reprise;
-  let { rounds, index, roundActif, soigneurs = [], entretien } = reprise;
+  let { rounds, index, roundActif, soigneurs = [], soigne, entretien } = reprise;
   let mute = false;
   while (rounds > 0) {
     // Les Rounds muets pour tous les porteurs passent d'un pas : seule l'agonie sans dé y avance. #6400
-    if (rounds >= 2 && index === 0 && !entretien) {
+    if (rounds >= 2 && index === 0 && !soigne && !entretien) {
       const { catalogue } = get();
       let muets = rounds;
       for (const p of porteurs) {
@@ -215,8 +215,8 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       }
     }
     const instant = instantDuRound({ rounds, fin: finDesRounds });
-    const enCours = (suite: Pick<RepriseEntretienDesRounds, 'index' | 'entretien'>): RepriseEntretienDesRounds => ({ rounds, fin: finDesRounds, porteurs, roundActif, ...(soigneurs.length ? { soigneurs } : {}), ...suite });
-    for (; index < porteurs.length; index++, entretien = undefined) {
+    const enCours = (suite: Pick<RepriseEntretienDesRounds, 'index' | 'soigne' | 'entretien'>): RepriseEntretienDesRounds => ({ rounds, fin: finDesRounds, porteurs, roundActif, ...(soigneurs.length ? { soigneurs } : {}), ...suite });
+    for (; index < porteurs.length; index++, soigne = undefined, entretien = undefined) {
       const p = porteurs[index];
       const lu = porteurDesRounds(get, p);
       if (roundsAVivre(p, rounds, finDesRounds) < rounds || !lu || lu.dead) continue;
@@ -232,12 +232,13 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       mute = true;
       if (neuf) {
         roundActif = true;
-        const soigneur = surfaceOf(get, c.id) ? undefined : soignerDOffice(get, set, c, soigneurs);
-        if (soigneur) soigneurs = [...soigneurs, soigneur];
-        const avantLaPurge = comptePorteursDeSuite(get());
-        direLEntretien(get, set, c, purgerLHorlogeAuRound(get, set, c, instant));
-        if (comptePorteursDeSuite(get()) > avantLaPurge) return rendreLaMain(get, set, enCours({ index, entretien: undefined }));
+        delete c.perteDeFinDeRound; // CRB 042 l.13
         const avant = comptePorteursDeSuite(get());
+        const soigneur = soigne || surfaceOf(get, c.id) ? undefined : soignerDOffice(get, set, c, soigneurs);
+        if (soigneur) soigneurs = [...soigneurs, soigneur];
+        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));
+        direLEntretien(get, set, c, purgerLHorlogeAuRound(get, set, c, instant));
+        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, soigne: true }));
         const { forgerUnId, campaignNarratif, catalogue } = get();
         const resolveTrapping = objetDuNarratif(campaignNarratif, catalogue);
         const fin = endOfRound(c, battleRng(), forgerUnId, resolveTrapping, catalogue, instant);
@@ -250,12 +251,11 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       const { avecAgonie } = entretien;
       const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(c, get().catalogue)
         .filter((e) => avecAgonie || joueSansPeril(e));
-      const pertes = { subie: entretien.perteSubie ?? 0 }; // CRB 042 l.11, l.13
       for (const [position, { effet, stacks, condition }] of effets.entries()) {
         const avant = comptePorteursDeSuite(get());
-        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks, ...(condition ? { pertesDeFinDeRound: pertes } : {}) });
+        const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks, ...(condition ? { pertesDeFinDeRound: true } : {}) });
         direLEntretien(get, set, c, lignes);
-        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1), perteSubie: pertes.subie } }));
+        if (comptePorteursDeSuite(get()) > avant) return rendreLaMain(get, set, enCours({ index, entretien: { avecAgonie, effetsRestants: effets.slice(position + 1) } }));
       }
       // CRB 038 l.92 ; CRB 042 l.53-55. L'Inconscient reçu au Test ne consomme pas le premier Round de son délai.
       if (avecAgonie && !entretien.perteDeSangTraitee && regimeDesBlessures(get().catalogue).regime === 'crb') {

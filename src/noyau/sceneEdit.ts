@@ -1428,18 +1428,18 @@ function actionRenommee(scene: Scene, id: string, de: string, vers: string, _par
 }
 
 /** La scène `scene` où son élément `de`, adressé par sa liste `parent`, prend l'identifiant `vers` (rogné) : une emprise
- *  sans parent, par son écrivain (`setSceneEmprises`), suivie dans les bâtiments, un bâtiment (`batiments`), un élément du bâtiment qu'il nomme (`elementDuBatimentRenomme`), un quai (`quais`) ou un ponton (`pontons`) ; telle quelle, l'élément
- *  absent, l'identifiant vide, inchangé ou déjà porté par une autre emprise (`listeCle`), ou par un autre quai ou ponton,
+ *  sans parent, par son écrivain (`setSceneEmprises`), suivie dans les bâtiments, un bâtiment (`batiments`), un élément du bâtiment qu'il nomme (`elementDuBatimentRenomme`), un quai (`quais`), un ponton (`pontons`) ou une courbe de niveau (`courbesDeNiveau`) ; telle quelle, l'élément
+ *  absent, l'identifiant vide, inchangé ou déjà porté par une autre de sa liste (`listeCle`), ou par un autre quai ou ponton,
  *  qui partagent leurs identifiants (`sceneSchema`). */
 function elementDeLaSceneRenomme(scene: Scene, _id: string, de: string, vers: string, parent?: string): Scene {
-  const { emprises = [], batiments = [], quais = [], pontons = [] } = scene;
+  const { emprises = [], batiments = [], quais = [], pontons = [], courbesDeNiveau = [] } = scene;
   const id = vers.trim();
   const batiment = batiments.find((b) => b.id === parent);
   if (batiment) {
     const renomme = elementDuBatimentRenomme(batiment, de, id);
     return renomme === batiment ? scene : { ...scene, batiments: batiments.map((b) => (b === batiment ? renomme : b)) };
   }
-  const freres = parent === undefined ? emprises : parent === 'batiments' ? batiments : [...quais, ...pontons];
+  const freres = parent === undefined ? emprises : parent === 'batiments' ? batiments : parent === 'courbesDeNiveau' ? courbesDeNiveau : [...quais, ...pontons];
   if (!id || id === de || freres.some((e) => e.id === id)) return scene;
   const porte = (liste: readonly { id: string }[]) => liste.some((e) => e.id === de);
   const renomme = <E extends { id: string }>(liste: readonly E[]): E[] => liste.map((e) => (e.id === de ? { ...e, id } : e));
@@ -1447,6 +1447,7 @@ function elementDeLaSceneRenomme(scene: Scene, _id: string, de: string, vers: st
   if (parent === 'batiments' && porte(batiments)) return { ...scene, batiments: renomme(batiments) };
   if (parent === 'quais' && porte(quais)) return { ...scene, quais: renomme(quais) };
   if (parent === 'pontons' && porte(pontons)) return { ...scene, pontons: renomme(pontons) };
+  if (parent === 'courbesDeNiveau' && porte(courbesDeNiveau)) return { ...scene, courbesDeNiveau: renomme(courbesDeNiveau) };
   return scene;
 }
 
@@ -1637,7 +1638,7 @@ const CORPS_NEUFS: { readonly [R in RegistreCreable]: (narratif: NarratifBlock, 
   documents: () => ({ titre: tr('ecran.editeur.narratif.documentNeuf'), prose: '' }),
   etats: () => ({ label: tr('ecran.editeur.narratif.etatNeuf'), forme: { kind: 'heros' } }),
   objets: () => ({ type: 'trappings', label: tr('ecran.editeur.narratif.objetNeuf'), accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null }),
-  ambitions: ({ ambitions }) => ({ titre: tr('ecran.editeur.narratif.ambitionNeuve'), desc: tr('ecran.editeur.narratif.recitNeuf'), etapes: [{ id: idFrais('etape', [], ambitions.flatMap((a) => a.etapes)), desc: tr('ecran.editeur.narratif.etapeNeuve'), quand: { kind: 'always' } }] }),
+  ambitions: ({ ambitions }) => ({ titre: tr('ecran.editeur.narratif.ambitionNeuve'), desc: tr('ecran.editeur.narratif.recitNeuf'), sorte: { id: 'ambition-longue' }, etapes: [{ id: idFrais('etape', [], ambitions.flatMap((a) => a.etapes)), desc: tr('ecran.editeur.narratif.etapeNeuve'), quand: { kind: 'always' } }] }),
   clotures: () => ({ titre: tr('ecran.editeur.narratif.finNeuve'), when: { kind: 'flag', expr: '' } }),
 };
 
@@ -2007,7 +2008,7 @@ export function eraseAt(scene: Scene, p: Pt, z = 0, point: Pt = p, cat: Catalogu
 
 /** Les champs SCALAIRES EFFAÇABLES de la scène : une valeur sans invariant propre, posée telle quelle, et
  *  facultative au schéma. `label`, requis, n'en est pas : il se pose par `setSceneLabel`. */
-export type ScalairesDeScene = Partial<Pick<Scene, 'desc' | 'ambiance' | 'weather' | 'visibilite' | 'couvre' | 'groups' | 'metresPerTile' | 'ambientLight' | 'environment'>>;
+export type ScalairesDeScene = Partial<Pick<Scene, 'desc' | 'ambiance' | 'weather' | 'visibilite' | 'couvre' | 'groups' | 'metresPerTile' | 'deplacement' | 'ambientLight' | 'environment'>>;
 
 /** Pose le nom de la scène, champ requis du schéma. */
 export function setSceneLabel(scene: Scene, label: string): Scene {

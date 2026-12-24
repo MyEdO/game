@@ -12,6 +12,7 @@ import {
   harvestDangerSchema,
   harvestRaritySchema,
   entityAppearanceSchema,
+  maisonSchema,
   moneySchema,
   venteDeJeuneSchema,
   profilChiffreSchema,
@@ -25,11 +26,12 @@ import {
   talentRefSchema,
   traitInstanceSchema,
 } from '../grammaire/reference';
-import { affinerAvecCatalogues, ref, refOuSpec, refs } from '../grammaire/ref';
+import { affinerAvecCatalogues, ref, refOuSpec, refs, type LecturesDuRaffinement } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { estObjet } from '../../../lib/objet.mjs';
 import { cleDuTrait } from '../../../engine/statEntry';
 import { provenanceDeValeurSchema } from '../grammaire/route';
+import { rareteDeLaCreature } from '../catalogue/porteurs';
 
 export const file = 'creatures.json';
 export const famille = 'entite';
@@ -100,7 +102,26 @@ const champs = {
      *  marais : LDB 79 l.14, republiée verbatim par VDM 13 folio 179). L'ANCRE `source` reste seule
      *  à porter la `desc` ; jamais une seconde entrée. */
     appearance: entityAppearanceSchema.optional(),
-    harvest: nommerChamps(z.strictObject({ rarity: harvestRaritySchema, danger: harvestDangerSchema, uses: z.string() }), { rarity: { label: "rareté" }, danger: { label: "danger" }, uses: { label: "usages" } }).optional(),
+    /** La ligne imprimée du livre (`danger`, `uses`), ou une rareté `maison`. ZI 13 l.319-385 ; MyEdO/game#738 */
+    harvest: nommerChamps(z.strictObject({
+      rarity: harvestRaritySchema,
+      danger: harvestDangerSchema.optional(),
+      uses: z.string().optional(),
+      maison: maisonSchema.optional(),
+    }).superRefine((h, ctx) => {
+      if (h.maison === undefined && (h.danger === undefined || h.uses === undefined)) ctx.addIssue({
+        code: 'custom',
+        path: ['maison'],
+        message: 'Récolte sans la dangerosité et les usages que le livre imprime : dis la raison maison de la rareté.',
+      });
+    }), {
+      rarity: { label: 'rareté' },
+      danger: { label: 'dangerosité imprimée', hint: 'Vide quand le livre ne l’imprime pas : la valeur du profil la donne' },
+      uses: { label: 'usages' },
+      maison: { label: 'raison maison de la rareté', texte: { regime: 'technique' } },
+    }).optional(),
+    /** La raison pour laquelle la créature ne se récolte pas. MyEdO/game#738 */
+    sansRecolte: maisonSchema.optional(),
     followsCharacterRules: z.boolean().optional(),
     /** EDO 01 l.504 ; LDB 19. */
     corruption: z.number().int().min(0).optional(),
@@ -117,6 +138,8 @@ const champs = {
     /** LDB 85 l.112 */
     competenceDuCavalier: refOuSpec('skill').optional(),
     specialisationDeDressage: specialisationDeDressageSchema.optional(),
+    /** ADE3 68 l.5 */
+    especeDeNaissance: ref('species').optional(),
     /** PX ajoutés à la valeur du profil (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). MyEdO/game#6552 */
     ajustement: z.number().int().optional(),
     provenanceDeLAjustement: provenanceDeValeurSchema.optional(),
@@ -130,6 +153,19 @@ const provenancesExigees = exigerLesProvenances([
   ['ajustement', 'provenanceDeLAjustement', 'de l’ajustement de la valeur'],
   ['milieux', 'provenanceDesMilieux', 'des milieux de la créature'],
 ]);
+
+/** Refuse un profil dont rien ne dit s'il se récolte (`rareteDeLaCreature`), ou qui dit les deux. MyEdO/game#738 */
+const raffineLaRecolte = (lire: LecturesDuRaffinement) => {
+  const cat = lire.catalogueLu('creature', 'groupe');
+  return (e: Parameters<typeof rareteDeLaCreature>[0] & { readonly id?: unknown }, ctx: z.RefinementCtx): void => {
+    if (e.harvest && e.sansRecolte) ctx.addIssue({ code: 'custom', path: ['sansRecolte'], message: `${String(e.id)} : la créature porte une récolte et la raison de ne pas en avoir ; garde l’une des deux.` });
+    else if (rareteDeLaCreature(e, cat()) === undefined) ctx.addIssue({
+      code: 'custom',
+      path: ['harvest'],
+      message: `${String(e.id)} : rien ne dit si cette créature se récolte. Remplis la Récolte (rareté et raison maison), le Genre d’une espèce qui se récolte, un Groupe qui ne se récolte pas, ou « Ne se récolte pas ».`,
+    });
+  };
+};
 
 /** Les champs qu'une variante de cœur republie : le prix d'achat d'une monture au CRB 094. #6981 */
 export const VARIANT_RESOLVED_FIELDS = ['purchase', 'alsoIn'] as const;
@@ -149,7 +185,7 @@ const doc = document(
       hint: 'Catégorie de classement de la créature dans l’arborescence du Codex, distincte de Groupes accordés',
     },
     grantGroups: { label: 'Groupes accordés', hint: 'Catégorie de la créature et Groupe du dieu du Chaos servi' },
-    genre: { label: 'Genre', hint: 'Créature dont celle-ci est une espèce ou une variante : elle en reçoit les Groupes accordés' },
+    genre: { label: 'Genre', hint: 'Créature dont celle-ci est une espèce ou une variante : elle en reçoit les Groupes accordés et la rareté de récolte' },
     char: {
       label: 'Caractéristiques',
       hint: 'Table des 10 caractéristiques (CC/CT/F/E/I/Ag/Dex/Int/FM/Soc) — valeur ou vide si non imprimée',
@@ -165,7 +201,8 @@ const doc = document(
     trappings: { label: 'Possessions', inverseCodex: { type: 'trapping', portee: 'directe' }, hint: 'Objets portés par la créature (référence catalogue ou texte narratif)' },
     spells: { label: 'Sorts connus', inverseCodex: true, hint: 'Sorts que la créature peut lancer' },
     appearance: { label: 'Apparence', hint: 'Apparence par défaut de la créature (espèce, tenue, couleurs), affichée en jeu' },
-    harvest: { label: 'Récolte', hint: 'Rareté, dangerosité et usages des organes récoltables sur cette créature' },
+    harvest: { label: 'Récolte', hint: 'Rareté, dangerosité et usages des organes récoltables sur cette créature ; vide, la rareté est celle du Genre, et Unique pour un individu nommé' },
+    sansRecolte: { label: 'Ne se récolte pas', hint: 'La raison pour laquelle ses restes ne se vendent pas ; inutile quand un de ses Groupes la dit', texte: { regime: 'technique' } },
     followsCharacterRules: {
       label: 'Suit les règles de Personnage',
       hint: 'La créature suit les règles réservées aux Personnages',
@@ -174,6 +211,7 @@ const doc = document(
     purchase: { label: 'Facette Achat', hint: 'Prix et Disponibilité à l’achat (montures)' },
     embauche: { label: 'Facette Embauche', hint: 'Coût quotidien et hebdomadaire de ce profil embauché comme mercenaire' },
     specialisationDeDressage: { label: 'Spécialisation du dresseur' },
+    especeDeNaissance: { label: 'Espèce de naissance', hint: 'L’espèce du Personnage que devient ce familier à sa naissance' },
     ajustement: { label: 'Ajustement de la valeur', hint: 'PX ajoutés à la valeur du profil, avec leur provenance' },
     provenanceDeLAjustement: { label: 'Provenance de l’ajustement' },
     milieux: { label: 'Milieux', inverseCodex: true, hint: 'Milieux où la créature se rencontre ; absents, elle ne se rencontre pas au hasard' },
@@ -190,6 +228,8 @@ const doc = document(
   {
     exiges: ['source'],
     variantes: VARIANT_RESOLVED_FIELDS,
+    // `harvest` : pool de la source `creatures` (`grammaire/sourcesDeSpecs.ts`).
+    espace: { marqueurs: ['harvest'] },
     /** #2993 */
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree.refine((e): e is { appearance: { species: string } } => estObjet(e.appearance) && typeof e.appearance.species === 'string', {
@@ -197,7 +237,9 @@ const doc = document(
         error: (iss) => `${estObjet(iss.input) ? String(iss.input.id) : ''} : statbloc sans \`appearance.species\` — son espèce range son corps au plan de bestiaire (planDeBestiaire.json).`,
       }).superRefine(sansTraitAussiFacultatif).superRefine(provenancesExigees), (lire) => {
         const admetLaMatiere = lireLaCapaciteDuTrait(lire, 'matiere');
+        const jugeLaRecolte = raffineLaRecolte(lire);
         return (e, ctx) => {
+          jugeLaRecolte(e as Parameters<typeof jugeLaRecolte>[0], ctx);
           const decritArmure = Array.isArray(e.trappings) && e.trappings.some((p: unknown) => estObjet(p) && p.decritLeTraitArmure === true);
           if (!decritArmure) return;
           const porteUneArmure = Array.isArray(e.traits) && e.traits.some((t: unknown) =>

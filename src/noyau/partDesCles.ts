@@ -9,6 +9,7 @@ import type { DonneesDeSave } from './persistance/save';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { avecLaCompagnie, compagnieDeLaPlace, compagnieParId, participantDeLaCompagnie, placeDuHeros, type EtatDesCompagniesEtPlaces } from './compagnies';
 import { bandesDesJoueurs } from './sieges';
+import { joueurDe } from './succession';
 import { marquesDuMonde } from './monde/usable';
 import { tableTotale } from '../lib/tableTotale';
 
@@ -19,12 +20,12 @@ type PartDUneCle = 'monde' | 'bande' | 'partie';
 /** La part de chaque clé d'une save. */
 export const PART_DES_CLES = {
   party: 'bande', compagnies: 'bande', possessions: 'bande', detenus: 'bande', tourDeCampagne: 'bande',
-  flags: 'bande', explored: 'bande', personnesVues: 'bande', meneurChoisi: 'bande', journal: 'bande', clues: 'bande', dialogueHistory: 'bande',
-  objectives: 'bande', objectifsSoldes: 'bande', etapesFranchies: 'bande',
+  flags: 'bande', explored: 'bande', personnesVues: 'bande', meneurChoisi: 'bande', journal: 'bande', reperesDuJournal: 'bande', clues: 'bande', dialogueHistory: 'bande',
+  objectives: 'bande', objectifsSoldes: 'bande', etapesFranchies: 'bande', ambitionsPrises: 'bande',
   bank: 'bande', favors: 'bande', pendingOrders: 'bande', tradeRumours: 'bande', scheduledEffects: 'bande',
-  successionDeDestinee: 'bande', dossiersDeDestinee: 'bande', etatDeContagion: 'bande',
+  succession: 'bande', dossiersDeDestinee: 'bande', etatDeContagion: 'bande',
   lastUpkeepDay: 'bande', derniereAubeDeLaReserve: 'bande', lastNightDay: 'bande',
-  merchantStocks: 'bande', sitesVisites: 'bande', sceneInstances: 'bande', fichesDesPnj: 'bande', objetsAuSol: 'bande', worldMap: 'bande',
+  merchantStocks: 'bande', etalsDuJour: 'bande', recherchesDuMilieu: 'bande', sitesVisites: 'bande', sceneInstances: 'bande', fichesDesPnj: 'bande', objetsAuSol: 'bande', worldMap: 'bande',
 
   gameTime: 'monde', prochainId: 'monde', suiteDesBrouillons: 'monde', lignesAuJournal: 'monde', faitsDuTour: 'monde', combatsOuverts: 'monde',
   campaignDoc: 'monde', campaignSceneId: 'monde', contenuDuProjet: 'monde', chapitreDepuis: 'monde', clotureConsommee: 'monde',
@@ -39,9 +40,9 @@ export const PART_DES_CLES = {
   creation: 'partie', partyPos: 'partie', lightLevel: 'partie', net: 'partie', battle: 'partie', site: 'partie',
   dialogue: 'partie', merchant: 'partie', tavernGames: 'partie', port: 'partie', landMarket: 'partie',
   medic: 'partie', interlude: 'partie', massBattle: 'partie', serieSubie: 'partie', pnjsHeberges: 'partie', critiquesSuspendus: 'partie',
-  cargoRaid: 'partie', document: 'partie', previousScene: 'partie', finDeSeance: 'partie', enSceneDepuis: 'partie',
+  cargoRaid: 'partie', document: 'partie', previousScene: 'partie', enSceneDepuis: 'partie',
   travelPlan: 'partie', billetEnMain: 'partie', marchandagesDeBillet: 'partie', travelRecap: 'partie', worldMapOpen: 'partie', cadreDeLaCarte: 'partie',
-  corruptionQueue: 'partie', fateSaveQueue: 'partie', deferredUpkeepQueue: 'partie', suspendedCascades: 'partie', sequence: 'partie',
+  corruptionQueue: 'partie', expositionsDesLies: 'partie', fateSaveQueue: 'partie', deferredUpkeepQueue: 'partie', suspendedCascades: 'partie', sequence: 'partie',
   actorAim: 'partie', actorMove: 'partie', actorAoe: 'partie', preemptAiming: 'partie',
   pendingOuverture: 'partie', pendingChapterRecap: 'partie', pendingTest: 'partie', pendingCorruption: 'partie', pendingAttack: 'partie',
   pendingSiegeAim: 'partie', pendingDefense: 'partie', pendingRenounce: 'partie', pendingDisengage: 'partie', pendingInteract: 'partie',
@@ -64,22 +65,23 @@ const PORTEUR_DE_L_ENTREE = {
   objectives: (o) => o.porteur,
   objectifsSoldes: (o) => o.porteur,
   etapesFranchies: (o) => o.porteur,
+  ambitionsPrises: (a) => a.porteur,
 } satisfies { [K in keyof EtatDeJeu]?: (entree: EtatDeJeu[K] extends readonly (infer E)[] ? E : never) => PorteurDObjectif | undefined };
 type CleAPorteur = keyof typeof PORTEUR_DE_L_ENTREE;
 const CLES_A_PORTEUR = Object.keys(PORTEUR_DE_L_ENTREE) as CleAPorteur[];
 type EntreeAPorteur = EtatDeJeu[CleAPorteur][number];
 /** Ce qu'une affaire ne rend pas : ses possessions se jugent avec ses membres (`RapportDeRencontre`), ses détenus restent au
  *  monde, son journal est celui du rapport. */
-type HorsDeLAffaire = 'possessions' | 'detenus' | 'journal';
+type HorsDeLAffaire = 'possessions' | 'detenus' | 'journal' | 'reperesDuJournal';
 
 type Portee = (compagnie: IdDeCompagnie) => boolean;
-type Destinee = Pick<EtatDeJeu, 'successionDeDestinee' | 'dossiersDeDestinee'>;
+type Destinee = Pick<EtatDeJeu, 'succession' | 'dossiersDeDestinee'>;
 /** L'état dont les entrées trouvent leur compagnie. */
 type EtatDesPorteurs = EtatDesCompagniesEtPlaces & Destinee & Pick<EtatDeJeu, CleAPorteur | 'scheduledEffects' | 'etatDeContagion' | keyof MemoireDeCompagnie | 'flags'>;
 
 /** La mémoire de la partie `s` que la compagnie du groupe reprend à sa sortie (`Compagnie.memoire`). PUR. */
-export const memoireDuGroupe = ({ explored, personnesVues, meneurChoisi, journal, clues, dialogueHistory }: MemoireDeCompagnie): MemoireDeCompagnie =>
-  ({ explored, personnesVues, meneurChoisi, journal, clues, dialogueHistory });
+export const memoireDuGroupe = ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory }: MemoireDeCompagnie): MemoireDeCompagnie =>
+  ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory });
 
 /** La compagnie de `s` qui porte ce que porte `porteur`, celle du groupe sans lui. PUR. */
 export const compagnieDuPorteur = (s: EtatDesCompagniesEtPlaces, porteur: PorteurDObjectif | undefined): IdDeCompagnie | undefined => {
@@ -102,16 +104,16 @@ const chasseUnAbsent = (entree: EntreeAPorteur, joue: (heros: string) => boolean
  *  `participant` (`titulaireParHeros`) ? */
 const estUnDesSiens = (s: EtatDesPorteurs, participant: IdParticipantDeCampagne, portee: Portee) => (id: string): boolean => {
   const compagnie = compagnieDuPorteur(s, { heros: id });
-  return compagnie === undefined ? s.successionDeDestinee.titulaireParHeros[id] === participant : portee(compagnie);
+  return compagnie === undefined ? joueurDe(s.succession, id) === participant : portee(compagnie);
 };
 
 /** La Destinée des héros que `sien` admet, écrite au participant `a`. LDB 19 */
-function destineeDe({ successionDeDestinee: { titulaireParHeros, droits, retires }, dossiersDeDestinee }: Destinee, sien: (heros: string) => boolean, a: IdParticipantDeCampagne): Destinee {
+function destineeDe({ succession: { titulaireParHeros, droits, retires }, dossiersDeDestinee }: Destinee, sien: (heros: string) => boolean, a: IdParticipantDeCampagne): Destinee {
   const siens = <V>(par: Record<string, V>) => Object.entries(par).filter(([id]) => sien(id));
   return {
-    successionDeDestinee: {
+    succession: {
       titulaireParHeros: Object.fromEntries(siens(titulaireParHeros).map(([id]) => [id, a])),
-      droits: droits.filter((d) => sien(d.defuntId)).map((d) => ({ ...d, participantId: a })),
+      droits: droits.filter((d) => sien(d.sortantId)).map((d) => ({ ...d, participantId: a })),
       ...(retires ? { retires: Object.fromEntries(siens(retires)) } : {}),
     },
     dossiersDeDestinee: Object.fromEntries(siens(dossiersDeDestinee).map(([id, d]) => [id, d.participantId === undefined ? d : { ...d, participantId: a }])),
@@ -206,7 +208,7 @@ export function avecLaBande(s: Jeu, rendus: Pick<Jeu, 'party' | 'compagnies'>, r
   };
   const auPorteur = (entree: EntreeAPorteur): EntreeAPorteur => ({ porteur: { compagnie: sienne }, ...entree }) as EntreeAPorteur;
   const listes = tableTotale(CLES_A_PORTEUR.filter((cle) => rendue[cle] !== undefined), (cle) => {
-    const objectif = cle === 'objectives' || cle === 'objectifsSoldes' || cle === 'etapesFranchies';
+    const objectif = cle === 'objectives' || cle === 'objectifsSoldes' || cle === 'etapesFranchies' || cle === 'ambitionsPrises';
     const auMonde = (s[cle] as EntreeAPorteur[]).map((entree) => ({ entree, compagnie: compagnieDeLEntree(s, cle, entree) }))
       .filter((e) => e.compagnie === undefined || !portee(e.compagnie) || chasseUnAbsent(e.entree, joue));
     const siennes = (rendue[cle] as EntreeAPorteur[]).map((entree) => (objectif && !auGroupe ? auPorteur(entree) : entree)).map((entree) => ({ entree, compagnie: compagnieDeLEntree(apres, cle, entree) }));
@@ -215,7 +217,7 @@ export function avecLaBande(s: Jeu, rendus: Pick<Jeu, 'party' | 'compagnies'>, r
 
   const sien = estUnDesSiens(s, participant, portee);
   const horsDesSiens = <V,>(par: Record<string, V> = {}) => Object.fromEntries(Object.entries(par).filter(([id]) => !sien(id)));
-  const { successionDeDestinee: { titulaireParHeros, droits, retires }, dossiersDeDestinee } = destineeDe(rendue, () => true, participant);
+  const { succession: { titulaireParHeros, droits, retires }, dossiersDeDestinee } = destineeDe(rendue, () => true, participant);
   const contagion = <K extends keyof EtatDeJeu['etatDeContagion']>(cle: K): EtatDeJeu['etatDeContagion'][K] =>
     rangee([...s.etatDeContagion[cle].filter((f) => !sien(f.porteurId)), ...rendue.etatDeContagion[cle]].map((entree) => ({ entree, compagnie: compagnieDuPorteur(apres, { heros: entree.porteurId }) }))) as EtatDeJeu['etatDeContagion'][K];
 
@@ -224,18 +226,18 @@ export function avecLaBande(s: Jeu, rendus: Pick<Jeu, 'party' | 'compagnies'>, r
   const detenus = new Set(rendue.detenus && s.detenus.filter((d) => portee(d.compagnie)).map((d) => d.heros.id));
   const autresMinuteries = s.scheduledEffects.filter((e) => (e.detenu === undefined ? !sienneAuMonde(e) : !detenus.has(e.detenu)));
 
-  const { journal, ...souvenirs } = memoireDuGroupe({ ...rendue, journal: rendue.journal ?? [] });
+  const { journal, reperesDuJournal, ...souvenirs } = memoireDuGroupe({ ...rendue, journal: rendue.journal ?? [], reperesDuJournal: rendue.reperesDuJournal ?? [] });
   return {
     party: rendus.party, ...listes,
-    compagnies: auGroupe ? rendus.compagnies : avecLaCompagnie(rendus.compagnies, sienne, (c) => ({ ...c, flags: { ...c.flags, ...rendue.flags }, memoire: { ...souvenirs, journal } })),
+    compagnies: auGroupe ? rendus.compagnies : avecLaCompagnie(rendus.compagnies, sienne, (c) => ({ ...c, flags: { ...c.flags, ...rendue.flags }, memoire: { ...souvenirs, journal, reperesDuJournal } })),
     ...(auGroupe ? souvenirs : {}),
     flags: { ...s.flags, ...(auGroupe ? rendue.flags : marquesDuMonde(rendue.flags)) },
     scheduledEffects: [...autresMinuteries, ...rendue.scheduledEffects.map((effet) => (plusieurs ? { ...effet, participant } : effet))]
       .sort((a, b) => (a.participant ?? -1) - (b.participant ?? -1)),
-    successionDeDestinee: {
-      titulaireParHeros: { ...horsDesSiens(s.successionDeDestinee.titulaireParHeros), ...titulaireParHeros },
-      droits: [...s.successionDeDestinee.droits.filter((d) => !sien(d.defuntId)), ...droits].sort((a, b) => a.participantId - b.participantId),
-      ...(s.successionDeDestinee.retires || retires ? { retires: { ...horsDesSiens(s.successionDeDestinee.retires), ...retires } } : {}),
+    succession: {
+      titulaireParHeros: { ...horsDesSiens(s.succession.titulaireParHeros), ...titulaireParHeros },
+      droits: [...s.succession.droits.filter((d) => !sien(d.sortantId)), ...droits].sort((a, b) => a.participantId - b.participantId),
+      ...(s.succession.retires || retires ? { retires: { ...horsDesSiens(s.succession.retires), ...retires } } : {}),
     },
     dossiersDeDestinee: { ...horsDesSiens(s.dossiersDeDestinee), ...dossiersDeDestinee },
     etatDeContagion: { fenetres: contagion('fenetres'), sources: contagion('sources') },

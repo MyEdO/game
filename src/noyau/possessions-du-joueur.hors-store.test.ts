@@ -49,13 +49,13 @@ function etatDuGroupe(net: Partial<NetState>): EtatDeJeu {
 type VerbeDuProprietaire = ActionDeClasse<'invité'>;
 /** Chaque verbe de ce que possède un héros, et la cible de Bruna qu'il désigne en 1ᵉʳ argument. */
 const CIBLE_DE_BRUNA: Readonly<Partial<Record<VerbeDuProprietaire, string>>> = {
-  acheterLaCaracteristique: BRUNA.id, acheterLaCompetence: BRUNA.id, acheterLeTalent: BRUNA.id, acheterLeSort: BRUNA.id,
+  acheterLaCaracteristique: BRUNA.id, acheterLaCompetence: BRUNA.id, acheterLeTalent: BRUNA.id, acheterLeTrait: BRUNA.id, acheterLeSort: BRUNA.id,
   acheterLaComposante: BRUNA.id, prendreDansSesPoches: BRUNA.id, designerLeCreneau: BRUNA.id, changerDeCarriere: BRUNA.id, ecrireLHistorique: BRUNA.id,
   rompreLaFaveur: BRUNA.id, creerLaPanoplie: BRUNA.id, supprimerLaPanoplie: BRUNA.id, garnirLaPanoplie: BRUNA.id,
   prendreLaPanoplie: BRUNA.id,
-  renommerLaPossession: MULE.uid, remiserLaPossession: CHIEN.uid, recupererLaPossession: MULE.uid, debarquer: MULE.uid,
+  donnerDesPx: CHIEN.uid, renommerLaPossession: MULE.uid, remiserLaPossession: CHIEN.uid, recupererLaPossession: MULE.uid, debarquer: MULE.uid,
   monterLaBete: CHIEN.uid, quitterLaSelle: CHIEN.uid, cederLaPossession: CHIEN.uid, embarquer: CHIEN.uid,
-  equiperLObjet: OBJET_DE_BRUNA.uid, rangerLObjet: OBJET_DE_LA_MULE.uid, poserLApparence: OBJET_DE_BRUNA.uid, designerLeComposant: OBJET_DE_BRUNA.uid,
+  equiperLObjet: OBJET_DE_BRUNA.uid, rangerLObjet: OBJET_DE_LA_MULE.uid, poserLApparence: OBJET_DE_BRUNA.uid, designerLeComposant: OBJET_DE_BRUNA.uid, nourrirLObjet: OBJET_DE_BRUNA.uid, libererLOccupant: OBJET_DE_BRUNA.uid,
   entrainerLaProthese: OBJET_DE_BRUNA.uid, transmettreLObjet: OBJET_DE_LA_MULE.uid, evaluerLObjet: OBJET_DE_BRUNA.uid,
 };
 const VERBES = Object.keys(CIBLE_DE_BRUNA) as VerbeDuProprietaire[];
@@ -145,11 +145,11 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
   it('câblage : chez l’hôte, l’intention du siège de Bruna s’applique ; celle du MJ invité est refusée', () => {
     const partie = creerPartie(etatDuGroupe({ mode: 'hote', mySeat: 0, gmSeat: 1 }), ENTREES);
     try {
-      expect(partie.envoyer(intention('ecrireLHistorique', [BRUNA.id, { motivation: 'Venger' }], 1)).issue).toBe('refusee');
+      expect(partie.envoyer(intention('ecrireLHistorique', [BRUNA.id, { motivation: 'vengeance' }], 1)).issue).toBe('refusee');
       expect(partie.envoyer(intention('renommerLaPossession', [MULE.uid, 'Marguerite'], 1)).issue).toBe('refusee');
-      expect(partie.envoyer(intention('ecrireLHistorique', [BRUNA.id, { motivation: 'Venger' }], 2)).issue).toBe('appliquee');
+      expect(partie.envoyer(intention('ecrireLHistorique', [BRUNA.id, { motivation: 'vengeance' }], 2)).issue).toBe('appliquee');
       expect(partie.envoyer(intention('renommerLaPossession', [MULE.uid, 'Marguerite'], 2)).issue).toBe('appliquee');
-      expect(partie.etat().party.find((h) => h.id === BRUNA.id)?.motivation).toBe('Venger');
+      expect(partie.etat().party.find((h) => h.id === BRUNA.id)?.motivation).toBe('vengeance');
       expect(partie.etat().possessions.find((p) => p.uid === MULE.uid)?.label).toBe('Marguerite');
     } finally {
       partie.fermer();

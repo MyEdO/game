@@ -4,6 +4,8 @@
  * la vide après chaque geste sans attente de présentation ; un banc de test (`banc.testkit.ts`) l'avance par ses quatre gestes.
  */
 
+import { jusquAuBout } from '../lib/jusquAuBout';
+
 /** Un jeton programmé, numéroté : un jeton du noyau est une identité d'objet (`partie.ts`), qui ne traverse pas JSON. */
 export interface Programme {
   id: number;
@@ -28,32 +30,32 @@ export function horlogeVirtuelle(reprendre: (id: number) => readonly Programme[]
   const armer = (programmes: readonly Programme[]): void => {
     for (const p of programmes) file.push({ id: p.id, echeance: maintenant + (p.delai || (pendantUnTick ? 1 : 0)) });
   };
-  /** Reprend, tant que le prochain jeton de la file échoit au plus `jusqua`, ce jeton, l'horloge portée à son échéance. */
-  const jouer = (jusqua: number, tick: boolean): number => {
-    let reprises = 0;
-    pendantUnTick = tick;
-    try {
-      for (;;) {
-        file.sort((a, b) => a.echeance - b.echeance || a.id - b.id);
-        const prochain = file[0];
-        if (!prochain || prochain.echeance > jusqua) return reprises;
-        if (reprises >= PLAFOND_DE_REPRISES) throw new Error(`[hôte] plus de ${PLAFOND_DE_REPRISES} reprises : la partie boucle`);
-        file.shift();
-        maintenant = prochain.echeance;
+  /** Reprend, tant que le prochain jeton de la file échoit au plus `jusqua`, ce jeton, l'horloge portée à son échéance ;
+   *  cède après chaque reprise. */
+  function* reprises(jusqua: number, tick: boolean): Generator<void, number> {
+    for (let faites = 0; ; faites++) {
+      file.sort((a, b) => a.echeance - b.echeance || a.id - b.id);
+      const prochain = file[0];
+      if (!prochain || prochain.echeance > jusqua) return faites;
+      if (faites >= PLAFOND_DE_REPRISES) throw new Error(`[hôte] plus de ${PLAFOND_DE_REPRISES} reprises : la partie boucle`);
+      file.shift();
+      maintenant = prochain.echeance;
+      pendantUnTick = tick;
+      try {
         armer(reprendre(prochain.id));
-        reprises++;
+      } finally {
+        pendantUnTick = false;
       }
-    } finally {
-      pendantUnTick = false;
+      yield;
     }
-  };
+  }
   /** Avance de `ms` (`tick`) : chaque jeton d'échéance au plus `maintenant + ms`, ceux que les reprises arment dans la
    *  fenêtre compris, puis l'horloge portée à `maintenant + ms`. */
   const avancer = (ms: number): number => {
     const cible = maintenant + ms;
-    const reprises = jouer(cible, true);
+    const faites = jusquAuBout(reprises(cible, true));
     maintenant = cible;
-    return reprises;
+    return faites;
   };
   const echeances = () => file.map((p) => p.echeance);
   armer(premiers);
@@ -63,7 +65,9 @@ export function horlogeVirtuelle(reprendre: (id: number) => readonly Programme[]
     /** Le nombre de jetons armés, non repris. */
     enAttente: (): number => file.length,
     /** Reprend tout, ceux que chaque reprise programme compris, jusqu'à ce qu'il n'en reste aucun. */
-    vider: (): number => jouer(Infinity, false),
+    vider: (): number => jusquAuBout(reprises(Infinity, false)),
+    /** `vider`, qui cède après chaque reprise. */
+    viderParReprise: (): Generator<void, number> => reprises(Infinity, false),
     avancer,
     /** Avance jusqu'à l'échéance du dernier jeton armé à l'appel (`runToLast`). */
     reprendreLesEnAttente: (): number => (file.length ? avancer(Math.max(...echeances()) - maintenant) : 0),

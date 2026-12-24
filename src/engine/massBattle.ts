@@ -16,12 +16,10 @@ import type { Equipe } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { rollTest, difficultyFromModifier, type JetDeTest, type TestResult } from './tests';
-import { getTestPolicy } from './testPolicy';
+import { difficultyFromModifier } from './tests';
 import { type Difficulty } from './types';
-import { RNG } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTierEntry, type DeDeTable } from './tables';
-import { evalCondition, type ActorView } from './flowCore';
+import { auQuantificateur, evalCondition, type ActorView } from './flowCore';
 
 /** ADE II 08 l.311-322 */
 export type HazardRow = EntreeDuDataset<'massBattleHazards'>;
@@ -55,7 +53,8 @@ export function normalizeMights(rawAlly: number, rawEnemy: number): Record<Equip
 }
 
 /** Puissance de départ de deux camps, de la vue de leurs membres debout (l.24-34) : la base de l.34, plus l'écart de la
- *  rangée de force relative à la rangée de force égale, plus chaque aspect (`mightModifiers`) qui tient, puis
+ *  rangée de force relative à la rangée de force égale, plus chaque aspect (`mightModifiers`) qui tient, plus son apport
+ *  (`apports`, les machines de guerre, l.304), puis
  *  `normalizeMights`. La rangée se lit au palier du rapport des effectifs du camp fort sur le faible, en pourcentage ;
  *  le camp faible la lit en miroir. Un aspect se juge sur chaque membre, vue en cible et en lanceur
  *  (`conditionLockCtx`), quantifié par `who`, et compte une fois par camp. */
@@ -63,6 +62,7 @@ export function puissancesDeDepart(
   allies: readonly ActorView[],
   ennemis: readonly ActorView[],
   cat: Catalogue = catalogueDuProcessus(),
+  apports: Readonly<Record<Equipe, number>> = { allie: 0, ennemi: 0 },
 ): Record<Equipe, number> & { decided: boolean } {
   const base = garanti(cat['mass-battle.json'], 'mass-battle.json', 'document mass-battle.json').puissanceDeBase;
   const lignes = collectionDuCatalogue('massBattlePowerEstimate', cat);
@@ -73,12 +73,17 @@ export function puissancesDeDepart(
   const ligne = garanti(findTierEntry(paliers, rapport), rapport, 'palier de force relative');
   const aspects = (membres: readonly ActorView[]): number => collectionDuCatalogue('massBattleMightModifiers', cat)
     .filter((m) => {
-      const tient = (v: ActorView) => evalCondition(m.when, { flags: {}, gameTime: 0, target: v, caster: v }, cat);
-      return m.who === 'all' ? membres.every(tient) : membres.some(tient);
+      const lues = new Map<ActorView, boolean>();
+      return auQuantificateur(m.who, membres, (v) => {
+        const lue = lues.get(v) ?? evalCondition(m.when, { flags: {}, gameTime: 0, target: v, caster: v }, cat);
+        lues.set(v, lue);
+        return lue;
+      });
     })
     .reduce((n, m) => n + m.mod, 0);
-  const puissanceFort = base + ligne.allie - egale.allie + aspects(fort);
-  const puissanceFaible = base + ligne.ennemi - egale.ennemi + aspects(faible);
+  const [apportFort, apportFaible] = fort === allies ? [apports.allie, apports.ennemi] : [apports.ennemi, apports.allie];
+  const puissanceFort = base + ligne.allie - egale.allie + aspects(fort) + apportFort;
+  const puissanceFaible = base + ligne.ennemi - egale.ennemi + aspects(faible) + apportFaible;
   return fort === allies ? normalizeMights(puissanceFort, puissanceFaible) : normalizeMights(puissanceFaible, puissanceFort);
 }
 
@@ -95,48 +100,6 @@ export function puissancesDeDepart(
  *  (Test raté) réduit la casse jusqu'au plancher de 5. */
 export function mightReduction(sl: number): number {
   return Math.max(5, 10 + sl);
-}
-
-/** Un Test spectaculaire de Puissance NON opposé (l.120) : d100 ≤ Puissance courante, modifié par les
- *  bonus/malus de bataille (Planification/Discours/aléas). `modifier` = somme des modificateurs. */
-export function rollMightTest(armee: string, might: number, modifier: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TestResult {
-  return rollTest(jetDePuissance(armee), might, 'intermediaire', rng, modifier, getTestPolicy(cat), cat);
-}
-
-/** Le jet de l'armée d'id `armee` : il teste sa Puissance (l.120). */
-export const jetDePuissance = (armee: string): JetDeTest => ({ porteur: armee, teste: { puissance: true } });
-
-/** Issue de l'affrontement d'un Round : les deux Tests + les pertes de Puissance infligées de part et
- *  d'autre. Les pertes sont ensuite APPLIQUÉES aux Combattants-armées par l'op `wounds` (côté flux), pas
- *  ici : ce résolveur reste PUR et ne connaît pas les Blessures. */
-export interface ClashResult {
-  allyTest: TestResult;
-  enemyTest: TestResult;
-  /** Puissance perdue par l'ennemi (= `mightReduction` du DR allié). */
-  enemyLoss: number;
-  /** Puissance perdue par l'allié (= `mightReduction` du DR ennemi). */
-  allyLoss: number;
-}
-
-/** Résout l'affrontement d'un Round de bataille (l.120) : chaque armée teste sa Puissance courante et
- *  réduit celle de l'adverse de 10 + DR (min 5), simultanément (les deux DR sont figés AVANT réduction).
- *  Ne retourne QUE les pertes ; le flux les applique en Blessures sur chaque Combattant-armée. */
-export function resolveClash(
-  armees: { allie: string; ennemi: string },
-  puissanceAlliee: number,
-  puissanceEnnemie: number,
-  opts: { modificateurAllie?: number; modificateurEnnemi?: number; rng: RNG },
-  cat: Catalogue = catalogueDuProcessus(),
-): ClashResult {
-  const rng = opts.rng;
-  const allyTest = rollMightTest(armees.allie, puissanceAlliee, opts.modificateurAllie ?? 0, rng, cat);
-  const enemyTest = rollMightTest(armees.ennemi, puissanceEnnemie, opts.modificateurEnnemi ?? 0, rng, cat);
-  return {
-    allyTest,
-    enemyTest,
-    enemyLoss: mightReduction(allyTest.sl),
-    allyLoss: mightReduction(enemyTest.sl),
-  };
 }
 
 // ── Difficulté DÉRIVÉE d'un écart d'armées (Discours inspirant, l.69-71) ─────────────────────────

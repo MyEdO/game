@@ -36,6 +36,12 @@ export function sourceSuspended(c: { readonly activeEffects?: readonly EffetSusp
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 
+/** Le Trait `traitId` de `c` est-il suspendu par un passif qu'un autre porteur lui projette (op `traitSuspendu`) ?
+ *  TNP 23 l.25 */
+export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes'>, traitId: string): boolean {
+  return (c.passifsProjetes ?? []).some(({ op }) => op.op === 'traitSuspendu' && op.trait.id === traitId);
+}
+
 /** Ce qu'un effet actif dit de sa source et de celle qu'il suspend. */
 export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | 'suppressedCondition' | 'source' | 'spell' | 'sourceSpellId'>>;
 
@@ -48,9 +54,12 @@ export function effetsAgissants<E extends EffetSuspendable>(c: { readonly active
   return effets.filter((e) => e.suppressedSource || !sourceSuspended(c, effectRef(e)));
 }
 
-/** Un effet d'id `effectId` agit-il chez `c` (`effetsAgissants`) ? */
-export const effetAgit = (c: { readonly activeEffects?: readonly (EffetSuspendable & Pick<ActiveEffect, 'effectId'>)[] }, effectId: string): boolean =>
-  effetsAgissants(c).some((e) => e.effectId === effectId);
+/** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`). */
+export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[] }, effectId: string): E | undefined =>
+  effetsAgissants(c).find((e) => e.effectId === effectId);
+
+/** Un effet d'id `effectId` agit-il chez `c` (`effetAgissant`) ? */
+export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: string): boolean => effetAgissant(c, effectId) !== undefined;
 
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.

@@ -1,3 +1,4 @@
+import { SANS_ISSUE } from '../engine/journal.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -52,7 +53,7 @@ const etapeDApproche = () => g().pendingCascade?.participants.find((e) => e.kind
 const etapeDeCourse = () => g().pendingCascade?.participants.find((e) => e.kind === 'course');
 
 function heros(): Combatant {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1, talentsRolled: false });
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
   for (const k of ['agilite', 'force-mentale', 'endurance'] as const) h.characteristics[k] = 70;
   return h;
 }
@@ -227,7 +228,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     const { skill, difficulty } = testDeFiche('temps-de-voyage', 'marche-forcee');
     const etape = etapeDeMarcheForcee(hero, g().catalogue)!;
     expect({ rollLabel: etape.rollLabel, difficulty: etape.difficulty }).toEqual({ rollLabel: refLabel('skills', skill), difficulty });
-    expect(forcedMarchTest(hero, makeRNG(3), g().catalogue)!.d).toMatchObject({ label: refLabel('skills', skill), difficulty });
+    expect(forcedMarchTest(hero, makeRNG(3), SANS_ISSUE, g().catalogue)!.d).toMatchObject({ label: refLabel('skills', skill), difficulty });
   });
 
   it('Exposition d’un effet de scène : le Test de `influences-corruptrices` à la clé choisie, posé puis jeté', () => {

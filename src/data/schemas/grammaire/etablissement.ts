@@ -44,10 +44,20 @@ const releveDeSourceSchema = structureDuDomaine(nommerChamps(z.strictObject({ id
   { id: metaDeSourceNeuve.id, statut: metaDeSourceNeuve.statut }), ADMISSION);
 export type SourceDeRevenu = z.output<typeof sourceDeRevenuSchema>;
 
+/** L'atelier qu'ouvre un niveau à ses investisseurs : les Compétences dont ils choisissent une Spécialisation, le modificateur
+ *  des Tests de celle-ci dans la ville de l'établissement, et les Compétences dont elle y fournit les matériaux.
+ *  ADE3 11 l.19 */
+const atelierDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  competences: refs('skill', { min: 1 }),
+  mod: z.number().int(),
+  materiauxOfferts: refs('skill', { min: 1 }).optional(),
+}), { competences: { label: 'Compétences au choix', texte: { regime: 'technique' } }, mod: { label: 'modificateur' }, materiauxOfferts: { label: 'matériaux offerts à', texte: { regime: 'technique' } } }), ADMISSION);
+
 /** Ce qu'un niveau fixe sur l'établissement qui l'atteint : la qualité de son repos, son apport au ravitaillement du
  *  lieu (`ravitaillementDuLieu`, positif s'il nourrit, négatif s'il consomme), ce que vaut un séjour au lieu
  *  (`auSejour`), les Sources de revenu qu'il ouvre (`sources`) ou relève (`releves`), et le Statut auquel il relève une Source au
- *  choix de qui le développe (`releveAuChoix`). Lustria 86 l.30, l.82, l.90, l.100 ; ADE3 06 l.40, l.46 */
+ *  choix de qui le développe (`releveAuChoix`), et l'atelier qu'il ouvre (`atelier`). Lustria 86 l.30, l.82, l.90, l.100 ;
+ *  ADE3 06 l.40, l.46 ; ADE3 11 l.19 */
 const apportDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
   rest: structureDuDomaine(nommerChamps(z.strictObject({ quality: qualiteDeReposSchema }), { quality: { label: 'qualité' } }), ADMISSION).optional(),
   ravitaillement: z.number().int().optional(),
@@ -55,7 +65,8 @@ const apportDuNiveauSchema = structureDuDomaine(nommerChamps(z.strictObject({
   sources: listeCle(sourceDeRevenuSchema, 'id', { min: { taille: 1, message: 'un niveau qui déclare des Sources en déclare au moins une.' } }).optional(),
   releves: listeCle(releveDeSourceSchema, 'id', { min: { taille: 1, message: 'un niveau qui déclare des relevés en déclare au moins un.' } }).optional(),
   releveAuChoix: statutSchema.optional(),
-}), { rest: { label: 'repos' }, ravitaillement: { label: 'ravitaillement' }, auSejour: { label: 'au séjour' }, sources: { label: 'Sources de revenu' }, releves: { label: 'relève des Sources' }, releveAuChoix: { label: 'relève une Source au choix' } }), ADMISSION);
+  atelier: atelierDuNiveauSchema.optional(),
+}), { rest: { label: 'repos' }, ravitaillement: { label: 'ravitaillement' }, auSejour: { label: 'au séjour' }, sources: { label: 'Sources de revenu' }, releves: { label: 'relève des Sources' }, releveAuChoix: { label: 'relève une Source au choix' }, atelier: { label: 'atelier' } }), ADMISSION);
 export type ApportDuNiveau = z.output<typeof apportDuNiveauSchema>;
 
 /** Le crédit d'un niveau, en sous de cuivre : l'apport minimal des héros qui empruntent le reste de son coût à un
@@ -132,7 +143,9 @@ export type LigneDExploitation = z.output<typeof ligneDExploitationSchema>;
  *  interlude, à la place du tirage (`evenementDInterlude`), tant qu'elle dure ; `tantQue` : elle tombe avec la
  *  dernière de ces marques ; `occupe` : chaque unité de son compte prend
  *  une place de l'établissement, `places` : chacune en ouvre autant (`placesDeLEtablissement`) ; `exploitation` : ses lignes ;
- *  `part` : le pourcentage du profit que prend la première entrée vraie. DSLF 060 ; Salzenmund 65 l.72-90 */
+ *  `part` : le pourcentage du profit que prend la première entrée vraie ; `consciences` : les rangées de Conscience
+ *  professionnelle qui font passer un de ses employés sous une autre marque, `tient` : les marques dont elle garde au
+ *  travail l'employé qui ne viendrait pas (op `tirerLaConscience`). DSLF 060 ; Salzenmund 65 l.72-90 ; AA 09 l.450-471 */
 const marqueSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogues(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
@@ -146,17 +159,25 @@ const marqueSchema = structureDuDomaine(nommerChamps(affinerAvecCatalogues(z.str
   occupe: z.literal(true).optional(),
   places: z.number().int().min(1).optional(),
   exploitation: listeCle(ligneDExploitationSchema, 'id', { min: { taille: 1, message: 'une exploitation déclare au moins une ligne.' } }).optional(),
+  consciences: z.array(structureDuDomaine(nommerChamps(z.strictObject({ rangees: z.array(z.string().min(1)).min(1), marque: z.string().min(1) }), { rangees: { label: 'Consciences professionnelles', texte: { regime: 'technique' } }, marque: { label: 'marque', texte: { regime: 'technique' } } }), ADMISSION)).min(1).optional(),
+  tient: z.array(z.string().min(1)).min(1).optional(),
   part: z.array(structureDuDomaine(nommerChamps(z.strictObject({ pct: z.number().int().min(1).max(100), when: conditionCondCtxSchema.optional() }), { pct: { label: 'pourcentage du profit' }, when: { label: 'condition' } }), ADMISSION)).min(1).optional(),
 }), (lire) => {
   const cat = lire.catalogueLu('table');
-  return ({ suite }, ctx) => {
-    if (suite !== undefined && !collectionDuCatalogue('effectTables', cat()).some((table) => table.entries.some((r) => r.id === suite)))
+  return ({ suite, consciences }, ctx) => {
+    const rangees = () => collectionDuCatalogue('effectTables', cat()).flatMap((table) => table.entries);
+    if (suite !== undefined && !rangees().some((r) => r.id === suite))
       ctx.addIssue({ code: 'custom', path: ['suite'], message: `« ${suite} » n’est la rangée d’aucune table.` });
+    consciences?.forEach((c, i) => c.rangees.forEach((id, j) => {
+      if (!rangees().some((r) => r.id === id && r.conscience))
+        ctx.addIssue({ code: 'custom', path: ['consciences', i, 'rangees', j], message: `« ${id} » n’est la rangée d’aucune Conscience professionnelle.` });
+    }));
   };
 }), {
   id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, duree: { label: 'durée' }, desLInterludeSuivant: { label: 'dès l’interlude suivant' }, niveau: { label: 'écart de niveau' },
   interdit: { label: 'Activités interdites', texte: { regime: 'technique' } }, leveePar: { label: 'levée par les Activités', texte: { regime: 'technique' } }, suite: { label: 'rangée rejouée', texte: { regime: 'technique' } },
-  tantQue: { label: 'tant que reste une des marques', texte: { regime: 'technique' } }, occupe: { label: 'occupe une place' }, places: { label: 'places ouvertes' }, exploitation: { label: 'exploitation' }, part: { label: 'part du profit' },
+  tantQue: { label: 'tant que reste une des marques', texte: { regime: 'technique' } }, occupe: { label: 'occupe une place' }, places: { label: 'places ouvertes' }, exploitation: { label: 'exploitation' },
+  consciences: { label: 'marque d’un employé selon sa Conscience professionnelle' }, tient: { label: 'tient à leur poste les employés des marques', texte: { regime: 'technique' } }, part: { label: 'part du profit' },
 }), ADMISSION);
 export type MarqueDeSorte = z.output<typeof marqueSchema>;
 
@@ -167,7 +188,7 @@ export const evenementDInterludeSchema = nommerChamps(z.strictObject({ table: re
 /** Les marques d'une sorte d'établissement, une par `id`. DSLF 060 */
 export const marquesSchema = listeCle(marqueSchema, 'id', { min: { taille: 1, message: 'une sorte qui déclare des marques en déclare au moins une.' } });
 
-/** Refuse, à une marque de la sorte, une ligne d'exploitation ou un `tantQue` qui nomme une marque que la sorte n'a pas. */
+/** Refuse, à une marque de la sorte, une ligne d'exploitation, un `tantQue`, un `tient` ou une Conscience professionnelle qui nomme une marque que la sorte n'a pas. */
 export function refuserLesMarquesEtrangeres({ marques }: { marques?: readonly MarqueDeSorte[] }, ctx: z.RefinementCtx): void {
   const ids = new Set(marques?.map((m) => m.id));
   const juger = (nommees: readonly string[] | undefined, path: (string | number)[]) => nommees?.forEach((id, j) => {
@@ -175,6 +196,8 @@ export function refuserLesMarquesEtrangeres({ marques }: { marques?: readonly Ma
   });
   marques?.forEach((m, k) => {
     juger(m.tantQue, [k, 'tantQue']);
+    juger(m.tient, [k, 'tient']);
+    juger(m.consciences?.map((c) => c.marque), [k, 'consciences']);
     m.exploitation?.forEach((ligne, i) => juger(ligne.par, [k, 'exploitation', i, 'par']));
   });
 }

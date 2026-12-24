@@ -18,7 +18,7 @@ import { ErreurDeGeste } from './partie';
 /** La partie neuve sur une carte où le chapitre, qui déclare ses espèces, part de A, et la ligue, qui n'en déclare aucune, de D. */
 function partieNeuve() {
   const c = carte();
-  const places = c.places.map((p) => (p.id === A ? { ...p, compagnies: [{ faction: { id: CHAPITRE }, label: 'Chapitre', profil: 'x' }] } : p.id === D ? { ...p, compagnies: [{ faction: { id: LIGUE }, label: 'Ligue', profil: 'x' }] } : p));
+  const places = c.places.map((p) => (p.id === A ? { ...p, compagnies: [{ faction: { id: CHAPITRE }, label: 'Chapitre', profil: 'x', presentation: { nomCourt: 'Chapitre', texte: 'Trois nains.', rang: 1 } }] } : p.id === D ? { ...p, compagnies: [{ faction: { id: LIGUE }, label: 'Ligue', profil: 'x' }] } : p));
   return ouvrirLeBanc({ etat: { worldMap: { ...c, places } } as Partial<Jeu>, catalogue: bibliothequeAvecLeChapitre() });
 }
 const factionsDe = (etat: Parameters<typeof zonesDeLaPartie>[0]) => zonesDeLaPartie(etat, null, [])['groupe.factions'];
@@ -30,7 +30,8 @@ describe('le choix de la faction à la nouvelle partie', () => {
     expect(autres).toEqual([]);
     expect([faction!.id, faction!.nom]).toEqual([`faction/${CHAPITRE}`, LE_CHAPITRE.label]);
     const puces = Object.fromEntries(faction!.elements.flatMap((e) => (e.type === 'puce' ? [[e.id, e.valeur]] : [])));
-    expect(puces).toEqual({ depart: carte().places.find((p) => p.id === A)!.label, especes: 'Nain', effectif: '3' });
+    expect(puces).toEqual({ depart: carte().places.find((p) => p.id === A)!.label, especes: 'Nains', effectif: '3 membres au plus' });
+    expect(faction!.elements.flatMap((e) => (e.type === 'ligne' ? [[e.id, e.texte]] : [])), 'sa présentation').toEqual([['court', 'Chapitre'], ['texte', 'Trois nains.']]);
     expect(faction!.elements.find((e) => e.type === 'bouton')).toMatchObject({ id: `choisir/${CHAPITRE}`, jeu: { faction: CHAPITRE }, presse: false, refus: null });
   });
 

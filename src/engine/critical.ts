@@ -1,9 +1,9 @@
 /** LDB 18 l.17+53 ; AA 07 l.36 ; CRB 038 l.45-53 */
-import { d10, rollDice, RNG } from './dice';
+import { rollDice, RNG } from './dice';
 import { findTableEntry, tableOuverte } from './tables';
 import { bonus, effectiveChar } from './characteristics';
-import { brasDeLaMain } from './localisations';
-import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation, MAINS } from './types';
+import { brasPresents } from './localisationDuCoup';
+import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
@@ -21,7 +21,7 @@ import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enj
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import type { CodexTarget } from './ruleRefs';
-import { deDeConvalescence, traumaAvecConvalescence, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
+import { traumaAvecConvalescence, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
 import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from './flowCore';
 import type * as criticalsDef from '../data/schemas/defs/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
@@ -89,12 +89,13 @@ export function prendreAmputationsDifferees(c: Combatant): { label: string; flow
 export interface CritiqueDuCombattant { localisation: HitLocation; forme?: BodyShape; rangee: CodexTarget; mortelle: boolean }
 
 export interface CriticalResolved {
-  /** Le membre tiré pour les effets, distinct de la localisation du coup. CRB 038 l.160 */
-  localisationEffets?: HitLocation;
+  /** Les effets visent un bras du blessé, que la porte tire (`OpsCtx.membreAleatoire`), distinct de la localisation du coup.
+   *  CRB 038 l.160 */
+  membreAleatoire?: 'bras';
   critique: CritiqueDuCombattant;
   label: string;
   /** Effet IMMÉDIAT RÉSOLU (PB ignorant BE+PA + États immédiats), appliqué par `applyOps`
-   *  chez l'appelant — valeurs littérales (RNG déjà consommé ici). */
+   *  chez l'appelant ; leurs dés tombent à la porte (`demandesDeDes`). */
   ops: GameOp[];
   /** Le(s) Test(s) que la Blessure impose, à OUVRIR PAR LA PORTE canonique — le nœud `test` de la
    *  rangée (LDB 18 / AA 07) et ceux qu'un déclencheur de séquelle fait feu (`Trauma.critTrigger`,
@@ -107,7 +108,7 @@ export interface CriticalResolved {
   /** Jet effectif au dé du tableau (après modificateur de sévérité). */
   roll: number;
   /** Dé du tableau lancé (`critiqueDie`), avant modificateur de sévérité : « le lancer du tableau des Critiques », LDB 10 l.773 ;
-   *  #1595 c.6227274650 Q3. Absent d'une rangée qu'un mode de touche désigne. CRB 021 l.191 */
+   *  #1595 c.6227274650 Q3. Absent d'une rangée désignée sans dé. CRB 021 l.191 ; AA 10 l.397 */
   naturel?: number;
 }
 
@@ -369,6 +370,8 @@ export interface OptionsCritique {
   forcedRoll?: number;
   /** Le mode de touche dont la rangée s'applique sans dé (`CritEntry.modeDeTouche`). CRB 021 l.191 */
   modeDeTouche?: ModeDeTouche;
+  /** La rangée que la règle nomme, appliquée sans dé. AA 10 l.397 */
+  entree?: string;
 }
 
 /** Lancer du tableau des Critiques de la `location` dans le `jeu`, au dé de sa table (`critiqueDie`).
@@ -379,20 +382,11 @@ export function lancerDuTableau(
   return rollDice(critiqueDie(jeu, critTableKeyFor(location), cat), rng);
 }
 
-/** Le bras tiré par une rangée, parmi ceux du blessé. CRB 038 l.160 ; #6164 c.7652331641 */
-function tirerLeBras(c: Combatant, rng: RNG, cat: Catalogue): HitLocation | undefined {
-  const { shapes } = garanti(cat['localisation.json']?.personnage, 'personnage', 'table de localisation');
-  const forme = shapes[c.bodyShape ?? 'humanoide'] ?? shapes.humanoide;
-  const bras = MAINS.map(brasDeLaMain).filter((loc) => forme.some((e) => e.loc === loc)
-    && !c.traumas?.some((t) => t.location === loc && t.partieDuBras === 'bras'));
-  return bras.length > 1 ? bras[rng.int(0, bras.length - 1)] : bras[0];
-}
-
 /** La rangée que le mode de touche `mode` désigne dans la table `table`. CRB 021 l.191 */
 const rangeeDuMode = (jeu: JeuDeCritique, table: CritTableKey, mode: ModeDeTouche, cat: Catalogue) =>
   garanti(critTableRows(jeu, table, cat).find((r) => r.modeDeTouche === mode), `${jeu}/${table}`, `rangée du mode de touche ${mode}`);
 
-/** Les États que pose au Corps la rangée que désigne `mode`, d'office ou par son Test. CRB 038 l.157 ; LDB 18 l.133 */
+/** Les États que pose au Corps la rangée que désigne `mode`, d'office ou par son Test. CRB 038 l.157 ; LDB 18 l.136 */
 export function etatsDuModeDeTouche(mode: ModeDeTouche, cat: Catalogue): string[] {
   const { ops, test } = rangeeDuMode(jeuDeCritique(false, cat), critTableKeyFor('corps'), mode, cat);
   const poses: GameOp[] = [...(ops ?? [])];
@@ -414,18 +408,18 @@ export function resolveCritique(
   options: OptionsCritique = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): CriticalResolved {
-  const { overkill = 0, severite = 0, forcedRoll, modeDeTouche } = options;
+  const { overkill = 0, severite = 0, forcedRoll, modeDeTouche, entree } = options;
   const regime = REGIMES_DE_CRITIQUE[jeu];
   const be = bonus(effectiveChar(target, 'endurance', cat));
   const table = critTableKeyFor(location);
   const rangees = critTableRows(jeu, table, cat);
-  const designeeParLeMode = modeDeTouche && rangeeDuMode(jeu, table, modeDeTouche, cat);
-  const raw = designeeParLeMode ? undefined : forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
-  const roll = designeeParLeMode ? designeeParLeMode.min : Math.max(1, (raw ?? 0) + regime.severite(target, overkill, cat) + severite);
-  const entry = structuredClone(designeeParLeMode ?? findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097
-  const localisationEffets = entry.membreAleatoire === 'bras' ? tirerLeBras(target, rng, cat) : undefined;
+  const nommee = modeDeTouche ? rangeeDuMode(jeu, table, modeDeTouche, cat) : entree && garanti(rangees.find((r) => r.id === entree), entree, 'rangée nommée du tableau des Critiques');
+  const raw = nommee ? undefined : forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
+  const roll = nommee ? nommee.min : Math.max(1, (raw ?? 0) + regime.severite(target, overkill, cat) + severite);
+  const entry = structuredClone(nommee || findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097
+  const membreAleatoire = entry.membreAleatoire && brasPresents(target, cat).length ? entry.membreAleatoire : undefined;
   // Sans membre possible, la colonne des PB reste due. CRB 038 l.72+160
-  const ops: GameOp[] = (entry.ops ?? []).filter((o) => !entry.membreAleatoire || localisationEffets || o.op === 'wounds');
+  const ops: GameOp[] = (entry.ops ?? []).filter((o) => !entry.membreAleatoire || membreAleatoire || o.op === 'wounds');
   const designee: CodexTarget = { category: critEntryCodexCategory(table, jeu, cat), id: entry.id };
   const enjeu = enjeuDeRangee(designee, cat);
   const rangee = noeudDeRangee(entry, enjeu);
@@ -438,10 +432,7 @@ export function resolveCritique(
   const repeat = repeated ? escalation?.onRepeat : undefined;
   if (repeat?.ops) ops.push(...repeat.ops.map((o) => ({ ...o })));
   const traumaRefs = repeat?.traumas ?? entry.traumas ?? [];
-  // Convalescence de chaque fiche, à la localisation du coup : le 1d10 n'est tiré que pour une fracture, le flux RNG
-  // d'un critique sans fracture est inchangé. LDB 18 l.202, l.222
-  const traumas = traumaRefs.map((id) =>
-    traumaAvecConvalescence(id, { be, d10: deDeConvalescence(id, cat) && d10(rng) }, location, cat, jeu === 'crb'));
+  const traumas = traumaRefs.map((id) => traumaAvecConvalescence(id, be, location, cat, jeu === 'crb'));
   // LDB 18 l.124/171/180/237 ; AA 07 l.129/171/180.
   if (!entry.lethal && entry.amputation) {
     const { flow, timing } = entry.amputation;
@@ -452,7 +443,7 @@ export function resolveCritique(
   // Escalade GATÉE par les soins (« Main ouverte » : doigt/Round ; « Pied écrasé » : perte du pied sans
   // Chirurgie sous 1d10 jours ; « Épaule luxée »/« Genou démis » : membre désactivé jusqu'au Test étendu de
   // Guérison) — placée en DERNIER (ne décale que les critiques à escalade).
-  stampCriticalEscalation(traumas, escalation, location, target, rng, target.traumas ?? [], enjeu, cat);
+  stampCriticalEscalation(traumas, escalation, location, target, target.traumas ?? [], enjeu, cat);
   // Déclencheurs armés par un critique ANTÉRIEUR (« Commotion cérébrale » : autre critique tête pendant
   // Exténué, LDB 18 l.74) — lus sur `target.traumas` (jamais la séquelle stampée à l'instant : elle n'est pas
   // encore sur la cible), et kind-agnostiques (un critique LDB peut avoir armé ce qu'un critique AA fait
@@ -461,7 +452,7 @@ export function resolveCritique(
   return {
     critique: { localisation: location, ...(target.bodyShape ? { forme: target.bodyShape } : {}), rangee: designee, mortelle: !!entry.lethal },
     label: entry.label,
-    ...(localisationEffets ? { localisationEffets } : {}),
+    ...(membreAleatoire ? { membreAleatoire } : {}),
     ops,
     ...(tests.length ? { testFlow: tests.length === 1 ? tests[0] : { kind: 'sequence' as const, etapes: tests } } : {}),
     traumas,

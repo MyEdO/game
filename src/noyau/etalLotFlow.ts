@@ -17,8 +17,15 @@
  * sans rien poser rejoue les dés enregistrés et rend l'étal identique.
  */
 import type { Get, Set } from './flowTypes';
+import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { PortState } from './portFlow';
+import type { LandMarketState } from './landMarketFlow';
 import type { EtalLotRow } from './pendings';
 import type { RNG } from '../engine/dice';
+import { dayIndex } from '../engine/clock';
+import { garanti } from '../lib/garanti';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { surfaceOf } from './rollSeam';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -26,21 +33,31 @@ import { lotEnregistreur, lotRejoueur, type EtalDraw } from './monde/etalLot';
 import type { CloturesDuJet } from './rollFlowSpecs';
 import { tablesPosees } from './tablesPosees';
 
+/** L'état qu'un générateur lit. */
+export type EtatDeLEtal = Jeu & CatalogueDeLaPartie;
+/** L'écran d'étal qu'un générateur pose. */
+export type EtalPose = Partial<Pick<Jeu, 'port' | 'landMarket'>>;
+
 /** Un générateur d'étal : il TIRE (via le rng qu'on lui donne), il POSE son état, il ne rend rien.
  *  `phase` lui sert à NOMMER ce que chaque dé décide — sans nom, un dé n'est pas posable. */
-export type EtalGenerateur = (get: Get, set: Set, rng: RNG, phase: (label: string) => void) => void;
+export type EtalGenerateur = (get: () => EtatDeLEtal, set: (pose: EtalPose) => void, rng: RNG, phase: (label: string) => void) => void;
 
 /** Les étals du jeu. Leur entrée porte le générateur et `apres`, ce qui suit l'étal une fois posé (le
- *  Test de Ragot de la halle) — il ne doit PAS s'ouvrir avant la validation du lot. */
-export type CibleDEtal = 'land' | 'port';
+ *  Test de Ragot de la halle, la rumeur du milieu) — il ne doit PAS s'ouvrir avant la validation du lot. */
+export type CibleDEtal = 'land' | 'milieu' | 'port';
 
 /**
  * Ouvre un étal : soit d'un trait, soit par la fenêtre de lot. `label` titre la fenêtre.
  *
  * `surfaceOf` porte DÉJÀ la cadence (auto → aucun siège à la manœuvre) : une fenêtre n'a pas de sens
  * quand le joueur a demandé qu'on joue à sa place.
+ *
+ * L'étal du lieu `placeId` déjà vu ce jour-là (`rangerLEtal`) se rouvre tel que la compagnie l'a laissé, sans dé.
+ * MSRC 13 l.26
  */
-export function ouvrirEtal(get: Get, set: Set, cible: CibleDEtal, label: string): void {
+export function ouvrirEtal(get: Get, set: Set, cible: CibleDEtal, placeId: IdDeLieu, label: string): void {
+  const range = etalsDuJour(get()).find((e) => estLEtal(e, cible, placeId));
+  if (range) return void set(range.cible === 'port' ? { port: range.etal } : { landMarket: range.etal });
   const entree = tablesPosees().generateursDEtal[cible];
   if (!surfaceOf(get, WORLD_STEP_OWNER)) {
     entree.gen(get, set, battleRng(), () => {});
@@ -53,6 +70,28 @@ export function ouvrirEtal(get: Get, set: Set, cible: CibleDEtal, label: string)
   entree.gen(get, set, lot.rng, lot.phase);
   if (!lot.draws.length) { entree.apres?.(get, set); return; } // aucun dé à poser : rien à demander
   set({ pendingEtalLot: { label, cible, participants: lot.draws.map(enRangee) } });
+}
+
+/** L'étal d'un lieu et le jour (`dayIndex`) où ses dés sont tombés. */
+export type EtalDuJour = { jour: number } & ({ cible: 'port'; etal: PortState } | { cible: 'land'; etal: LandMarketState });
+
+const etalsDuJour = (s: Pick<Jeu, 'etalsDuJour' | 'gameTime'>): EtalDuJour[] => s.etalsDuJour.filter((e) => e.jour === dayIndex(s.gameTime));
+const estLEtal = (e: EtalDuJour, cible: CibleDEtal, placeId: IdDeLieu): boolean => e.cible === cible && e.etal.placeId === placeId;
+
+/** Les étals du jour sur `s`, celui que la compagnie quitte (`quitte`) à la place du même lieu. */
+export function rangerLEtal(s: Pick<Jeu, 'etalsDuJour' | 'gameTime'>, quitte: { cible: 'port'; etal: PortState } | { cible: 'land'; etal: LandMarketState }): EtalDuJour[] {
+  return [...etalsDuJour(s).filter((e) => !estLEtal(e, quitte.cible, quitte.etal.placeId)), { ...quitte, jour: dayIndex(s.gameTime) }];
+}
+
+/** Ce que les dés du lot ouvert ajoutent à l'étal, relu du générateur sur ces dés-là ; `null` quand un dé posé en
+ *  appelle un que le lot n'a pas. PUR. */
+export function offresDuLot(s: EtatDeLEtal): readonly { label: string; enc: number; basePrice: number }[] | null {
+  const p = garanti(s.pendingEtalLot, 'etalLot', 'lot de dés de la fenêtre');
+  let etal: EtalPose = {};
+  const rejeu = lotRejoueur(p.participants, { int: (min) => min });
+  tablesPosees().generateursDEtal[p.cible].gen(() => s, (pose) => { etal = pose; }, rejeu.rng, () => {});
+  const deja: readonly unknown[] = s.landMarket?.offers ?? [];
+  return rejeu.deborde() ? null : (etal.port ?? etal.landMarket)?.offers.filter((o) => !deja.includes(o)) ?? null;
 }
 
 /** Un dé du lot devient une RANGÉE : posable, sans acteur, déjà tombée (aucun jet à lancer). */

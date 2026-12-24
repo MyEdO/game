@@ -5,7 +5,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openCombatEndCascade } from './combatFlow';
 import { applyEffects, refusDOuvrirLeFlow } from './combatEffects';
 import { contractDisease } from '../engine/disease';
-import { seedBattleRng, battleRng } from './battleRng';
+import { seedBattleRng } from './battleRng';
 import { spawnEnemy } from './monde/spawn';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
@@ -80,7 +80,7 @@ describe('Fin de combat — infection post-critique (LDB 20 l.90) & persistance 
   });
 
   it('une maladie déjà contractée survit à la fin du combat (aucun nouveau Test)', () => {
-    const combatant = hero({ id: 'a', diseases: [contractDisease('infection-mineure', battleRng(), { incubation: 2, duration: 5 })!] });
+    const combatant = hero({ id: 'a', diseases: [contractDisease('infection-mineure', { incubation: 2, duration: 5 })!] });
     setBattle([combatant]);
     banc.setState({ party: [hero({ id: 'a' })] });
     resolveCombatEnd();

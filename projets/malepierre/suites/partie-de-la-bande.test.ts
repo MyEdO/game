@@ -47,14 +47,15 @@ const auRepos = (o: PartieDeLHote) => {
   draineCascade(o.partie.etat);
   jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
 };
-/** Fonde la bande de `o` : son chef, les recrues de son campement, quatre engagées. */
+/** Fonde la bande de `o` : son chef, les recrues de son campement, quatre engagées que leur Conscience professionnelle garde. */
 const fonder = (o: PartieDeLHote) => {
   leverLeMembre(o, brouillonLeve(o, o.partie.tirerUnBrouillon()));
   if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
   auSiege(o, 'prendreLOffre', ['campement', 'recruter']);
-  for (const c of candidatsOfferts(etat(o)).filter((x) => !x.refus).slice(0, 4)) {
+  for (const c of candidatsOfferts(etat(o)).filter((x) => !x.refus)) {
+    if (membres(o, etat(o).compagnieDuGroupe).length === 5) break;
     auSiege(o, c.engagement.type, [...c.engagement.args]);
-    auSiege(o, 'engagerLeHeros', [c.id]);
+    if (membres(o, etat(o).compagnieDuGroupe).includes(c.id)) auSiege(o, 'engagerLeHeros', [c.id]);
   }
   lierAuChef(o, etat(o).compagnieDuGroupe, null);
 };

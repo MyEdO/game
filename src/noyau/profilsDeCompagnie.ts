@@ -4,6 +4,7 @@
  * désigne par son pilotage (`Compagnie.pilotage`) ; et le verdict qui le juge à l'ouverture de la partie.
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Sexe } from '../data/schemas/grammaire/valeurs';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDuJeu, Livre, LivreVide } from '../data/schemas/catalogue/composition';
 import { versionDesDatasets } from '../data/versionDataset';
@@ -26,6 +27,9 @@ export interface RecrueDeCarriere<out L extends Livre = LivreVide> {
   espece?: IdDuJeu<'species', L>;
   plan?: IdDuJeu<'planDeCarriere', L>;
   budget: BudgetDEngagement;
+  /** Le sexe et la tenue de la garde-robe que la recrue fixe ; absents, ceux de sa faction (`withFaction`) ou de sa carrière.
+   *  MyEdO/game#5215 */
+  apparence?: { sex?: Sexe; tenue?: IdDuJeu<'gardeRobe', L> };
   /** LDB 17 l.9 ; LDB 18 l.46 */
   important?: true;
 }
@@ -46,6 +50,12 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   recrues: readonly RecrueDuProfil<L>[];
   periode: number;
   recompense: TermeDeBareme;
+  /** Les engins de siège avec lesquels la compagnie est posée ou levée (`poserUneCompagnie`, `noyau/tourDeCampagne.ts`) ;
+   *  absent : aucun. MyEdO/game#7632 */
+  engins?: readonly IdDuJeu<'engin', L>[];
+  /** Les soldats que la compagnie mobilise en nombre à sa pose, de la garnison de son lieu (`mobiliserLaTroupe`,
+   *  `noyau/garde.ts`), à côté de ses recrues ; absent : aucun. MyEdO/game#7672 */
+  troupe?: number;
   /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
    *  `noyau/tourDeCampagne.ts`) : le poids de chacun de ses buts hors `replier`, sa portée en km, l'allure de ses marches,
    *  en heures de route par jour (absente : la base de la carte), et la fraction de son effectif sous laquelle ses vivants
@@ -113,14 +123,17 @@ function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): Rai
 }
 
 /** Ce qui refuse le profil `p` sous `cat` sur la carte `carte` : une recrue refusée (`refusDeLaRecrue`), engagée pour la faction `faction`, un effectif non
- *  entier, nul ou au-delà de ses recrues, chacune une place, une période non entière ou non positive, un terme de récompense
- *  refusé (`refusDuTermeDeBareme`), des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
+ *  entier, nul ou au-delà de ses recrues, chacune une place, une troupe non entière ou nulle, une période non entière ou non positive, un terme de récompense
+ *  refusé (`refusDuTermeDeBareme`), un engin inconnu, des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
  *  (`allureRefusee`) ; `null` s'il est admis. */
 export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null, faction?: Id<'faction'>): RaisonDuRefus | null {
   const allure = p.ordres?.heuresParJour;
+  const enginInconnu = p.engins?.find((id) => !entreeDe('siegeEngines', id, cat));
   return p.recrues.map((r) => refusDeLaRecrue(r, cat, faction)).find((refus) => refus !== null)
     ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : { motif: 'profilEffectif', recrues: p.recrues.length, effectif: p.effectif })
+    ?? (p.troupe === undefined || (Number.isInteger(p.troupe) && p.troupe >= 1) ? null : { motif: 'profilTroupe', troupe: p.troupe })
     ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : { motif: 'profilPeriode', periode: p.periode })
+    ?? (enginInconnu === undefined ? null : { motif: 'enginInconnu' as const, id: enginInconnu })
     ?? refusDuTermeDeBareme(p.recompense)
     ?? (p.ordres ? refusDesOrdres(p.ordres) : null)
     ?? (allure !== undefined && carte !== null && allureRefusee(allure, carte) ? { motif: 'ordresAllure', heures: allure } : null);

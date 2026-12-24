@@ -334,14 +334,7 @@ Conseils au MJ, sans Test ni valeur.
 
 - **Gang** : la colonne *Facilitate Links to Contacts* ouvre des sortes de Contacts selon le Niveau de l'organisation (DSLF 066 l.29-35). La table et ses limites de recel sont à [Avantages des membres (Perks of Membership)](crime-organise.md#avantages-des-membres-perks-of-membership). Le livre ne dit pas si ce lien dispense de l'Activité de DSLF 050 ou de son Test.
 - **Événement criminel 65-70** : le MJ peut en faire l'occasion d'un nouveau Contact (DSLF 060 l.41) : [Événements criminels](crime-organise.md#événements-criminels-table-d100).
-- **Black Market** (DSLF 040 l.7-11) : Activité ouverte à tout Personnage (DSLF 040 l.5), où *their contacts* trouvent l'objet.
-
-> « For this Endeavour, a Character may make a **Challenging (+0) Haggle** Test to let it be known they are looking for an item and are willing to pay. On a success, their contacts find the item for them with its price increased by twice its usual value. Alternatively, Fences and Bawds may use this Endeavour to sell illicit items, making a **Challenging (+0) Haggle** Test to sell something for half the item's standard value. This is increased by 10% for every additional 2 SL. » — DSLF 040 l.11
-
-*Its price increased by twice its usual value* se lit double ou triple du prix ; le texte ne tranche pas. Il ne demande pas de Contact établi, et n'emploie pas la qualité du service.
-
-- **Carrière Forger** : le niveau Counterfeiter a un *Charlatan Contact* parmi ses possessions (DSLF 041 l.51-57), le texte n'en donne pas la qualité.
-
-Les autres Activités de la section *Criminal Endeavours* (Gambling Den, Plant Identities, Whisper Campaign, DSLF 040 l.13-37) et le reste de la Carrière Forger (DSLF 041) ne traitent pas des Contacts et ne sont pas couverts ici.
+- **Black Market** (DSLF 040 l.7-11) : *their contacts* trouvent l'objet, sans qu'un Contact établi soit demandé ni que la qualité de son service compte : [Activités criminelles](crime-organise.md#activités-criminelles-criminal-endeavours).
+- **Carrière Forger** : le niveau Counterfeiter a un *Charlatan Contact* parmi ses possessions (DSLF 041 l.51-57), le texte n'en donne pas la qualité. Lecture retenue (#7628) : qui entre en jeu à ce niveau a ce Contact là où il se tient, ses qualités tirées comme pour tout Contact (DSLF 052 l.7-9) ; qui l'atteint en jeu l'établit par l'Activité.
 
 **Implémente :** [État calculé](../implemente.generated.md#4econtactsavantages-de-gang-et-autres-emplois-des-contacts)

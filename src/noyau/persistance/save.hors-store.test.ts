@@ -360,9 +360,10 @@ describe('refusDeSauvegarde — l’hôte hors combat seul écrit la save', () =
   it('en combat : `combat` ; le groupe anéanti : `aneanti` ; chez un invité, quel que soit son siège : `invite` ; sinon rien', () => {
     const net = initialNet();
     const invite = { ...net, mode: 'invite' as const, mySeat: 2 };
-    const calme = { battle: null, serieSubie: null, partyWiped: false };
+    const calme = { battle: null, massBattle: null, serieSubie: null, partyWiped: false };
     expect(refusDeSauvegarde({ ...calme, battle: {} as BattleState, net })).toBe('combat');
     expect(refusDeSauvegarde({ ...calme, battle: {} as BattleState, net: invite })).toBe('combat');
+    expect(refusDeSauvegarde({ ...calme, massBattle: {} as EtatDeJeu['massBattle'], net }), 'la bataille de masse, que la save ne porte pas (MyEdO/game#7672)').toBe('combat');
     expect(refusDeSauvegarde({ ...calme, net: invite })).toBe('invite');
     expect(refusDeSauvegarde({ ...calme, partyWiped: true, net }), 'MyEdO/game#7404').toBe('aneanti');
     expect(refusDeSauvegarde({ ...calme, net })).toBeNull();
@@ -379,7 +380,7 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
 
   it('il se garde pour une campagne lancée, hors combat et au siège de l’hôte ; jamais pour un scénario de test', () => {
     const campagne = { scenes: [], narratif: { chapitres: [] } as unknown as NonNullable<EtatDeJeu['campaignNarratif']>, startSceneId: 's', projet: { id: 'campagne' } };
-    const calme = { battle: null, serieSubie: null, partyWiped: false, net: initialNet() };
+    const calme = { battle: null, massBattle: null, serieSubie: null, partyWiped: false, net: initialNet() };
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: campagne })).toBe(true);
     expect(pointDeRepriseAGarder({ ...calme, net: { ...calme.net, mode: 'invite', mySeat: 1 }, campaignDoc: campagne }), 'un invité').toBe(false);
     expect(pointDeRepriseAGarder({ ...calme, battle: {} as BattleState, campaignDoc: campagne }), 'en combat').toBe(false);

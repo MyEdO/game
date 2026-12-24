@@ -30,13 +30,14 @@ export interface EtatDeLEtablissement {
   readonly exploitation?: readonly CompteDExploitation[]; readonly tiragesDus?: number;
 }
 
-/** Ce qu'a noté la ligne `ligne` de la marque `marque` (`LigneDExploitation`) sous la part du profit `part` : ses `unites`, et
+/** Ce qu'a noté la ligne `ligne` de la marque `marque` (`LigneDExploitation`) sous la part du profit `part` : ses `unites`,
+ *  leur taux `pct` en centièmes, et
  *  leur montant tiré, en sous de cuivre, une fois le dé tombé. Salzenmund 65 l.74-90 */
-export interface CompteDExploitation { readonly marque: string; readonly ligne: string; readonly part?: number; readonly unites: number; readonly brass?: number }
+export interface CompteDExploitation { readonly marque: string; readonly ligne: string; readonly part?: number; readonly pct?: number; readonly unites: number; readonly brass?: number }
 
 /** Une marque posée sur un établissement (`EtatDeLEtablissement.marques`) : son compte, ce qui en reste, `attente` tant qu'elle
- *  n'agit pas. DSLF 060 */
-export interface MarquePosee { id: string; compte?: number; reste?: number; attente?: true }
+ *  n'agit pas, la rangée de Conscience professionnelle de l'employé seul qu'elle est. DSLF 060 ; AA 09 l.450-471 */
+export interface MarquePosee { id: string; compte?: number; reste?: number; attente?: true; conscience?: string }
 
 /** Un héros membre d'un établissement (`EtatDeLEtablissement.membres`), `quota` : le rang du mois jusqu'où son quota est
  *  payé (`rangDuMois`). DSLF 061 l.11 */
@@ -49,6 +50,11 @@ export interface Recel { id: string; mois: number; brass: number }
 /** La marque `id` que déclare la sorte `sorte`. */
 export const marqueDeLaSorte = (sorte: string, id: string, cat: Catalogue): MarqueDeSorte | undefined =>
   entreeDe('lieuxServices', sorte, cat)?.marques?.find((m) => m.id === id);
+
+/** La marque sous laquelle se compte aux yeux de tous un employé de la marque `id` de la sorte `sorte` : celle qui la lui
+ *  destine selon sa Conscience professionnelle (`consciences`), sinon elle-même. MyEdO/game#7472 */
+export const marqueSansConscience = (sorte: string, id: string, cat: Catalogue): MarqueDeSorte | undefined =>
+  entreeDe('lieuxServices', sorte, cat)?.marques?.find((m) => m.consciences?.some((c) => c.marque === id)) ?? marqueDeLaSorte(sorte, id, cat);
 
 /** Les marques de l'établissement `s` qui agissent. DSLF 060 */
 export const marquesActives = (s: Pick<EtablissementCompte, 'marques'>): readonly MarquePosee[] => (s.marques ?? []).filter((m) => !m.attente);

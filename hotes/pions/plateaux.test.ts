@@ -79,9 +79,11 @@ describe('la page des plateaux de combat', () => {
     const designes: string[] = [];
     const designante = monter(ObservateurSansVue as unknown as typeof IntersectionObserver, (p) => designes.push(p.scene.id));
     const cartes = [...designante.querySelectorAll<HTMLElement>('.plateau-de-projet')];
-    expect(cartes.every((c) => c.querySelector('[data-designer]'))).toBe(true);
+    expect(cartes.every((c) => c.matches('[data-designer]') && c.querySelector('button')!.textContent === 'Choisir')).toBe(true);
+    expect(designante.textContent).not.toMatch(/Routes|Lieux/);
+    expect([designante.querySelector('code'), designante.querySelector<HTMLInputElement>('[data-recherche]')!.placeholder]).toEqual([null, 'un marché, une cave, un pont…']);
     const visee = cartes[cartes.length - 1];
-    visee.querySelector<HTMLElement>('[data-designer]')!.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+    visee.querySelector('figcaption b')!.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
     expect(designes).toEqual([visee.dataset.scene]);
   });
 

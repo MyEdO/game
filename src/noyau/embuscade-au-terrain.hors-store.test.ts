@@ -4,9 +4,10 @@
  *
  * Trait, Spécialisations, milieux et carte DÉCLARÉS par la suite.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
+import { cibleDe, cibleDuTest, evaluateTest } from '../engine/tests';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE } from '../engine/milieuxDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -15,12 +16,16 @@ import { setCadence } from '../engine/cadence';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { applySurprise } from './combatFlow';
 import { runFlow } from './combatEffects';
-import { drDeReussiteDuTest } from './rollFlowSpecs';
+import { rollBatchParticipant } from './cascade';
+import { lireLePorteur } from './soldeDuJet';
+import { deFixe } from '../engine/dice.testkit';
 import { garanti } from '../lib/garanti';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { avecLaPosition } from './compagnies';
 import { carteEcrite } from './worldMap';
 import { emptyScene } from './monde/scene';
+
+afterEach(() => { vi.restoreAllMocks(); });
 
 const DES_BOIS = 'des-bois-de-fixture';
 const [HORS_DES_MURS, DANS_LES_RUES] = ['hors-des-murs-de-fixture', 'dans-les-rues-de-fixture'];
@@ -80,14 +85,16 @@ describe('le Test de Discrétion que chacun fait', () => {
   it.each(SITES)('%s : la rangée du porteur seul', (_, site, vaut) => {
     const banc = auSite(site, [{ id: DES_BOIS }]);
     runFlow(banc.getState, banc.setState, { kind: 'test', test: { skill: { id: 'discretion' }, difficulty: 'intermediaire', chacun: 'tous' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }, 'Se cacher');
-    const rangees = banc.getState().pendingCascade?.participants[0]?.participants;
-    expect(rangees?.map((r) => [r.id, r.bonusSlOnSuccess])).toEqual([['h', vaut ? 4 : undefined], ['ami', undefined]]);
+    const rangees = banc.getState().pendingCascade!.participants[0].participants!;
+    const ajoute = (de: number) => rangees.map((r) => [r.id, rollBatchParticipant(r, deFixe(de)).sl - evaluateTest(de, cibleDe(r)).sl]);
+    expect(ajoute(1)).toEqual([['h', vaut ? 4 : 0], ['ami', 0]]);
+    expect(ajoute(95), 'à toute issue (LDB 85 l.154)').toEqual(ajoute(1));
   });
 
   /** Le +DR du porteur à un Test de Discrétion de Spécialisation `spec`. */
   const dr = (site: Site, spec?: string) => {
     const s = auSite(site, [{ id: DES_BOIS }]).getState();
-    return drDeReussiteDuTest(s, s.party[0], { skill: { id: 'discretion', ...(spec ? { spec } : {}) } });
+    return lireLePorteur(s, { porteur: 'h', teste: { skill: { id: 'discretion', ...(spec ? { spec } : {}) } } }, cibleDuTest(50)).toute;
   };
 
   it('dans une agglomération de la forêt, la Spécialisation qui se joue hors d’elle le reçoit, l’autre non', () => {
@@ -106,6 +113,6 @@ describe('le Test de Discrétion que chacun fait', () => {
         places: [...s.worldMap!.places, { id: 'futaie', label: 'Futaie', pos: { x: 5, y: 5 }, scene: { id: 's' }, region: { id: 'bois' } }] } as never),
       compagnies: [...s.compagnies, { id: 'eclaireurs', label: 'Les éclaireurs', reserve: [{ heros: eclaireur, lieu: null }], position: { lieu: lieuDeTest('futaie') } }],
     }) as never);
-    expect(drDeReussiteDuTest(banc.getState(), eclaireur, { skill: { id: 'discretion' } })).toBe(4);
+    expect(lireLePorteur(banc.getState(), { porteur: 'eclaireur', teste: { skill: { id: 'discretion' } } }, cibleDuTest(50)).toute).toBe(4);
   });
 });

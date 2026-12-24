@@ -1,7 +1,8 @@
 """Données des éléments de bâtiment (#4335) : un GLB par décor `cheminee`, `cheminee-interieure`, `clocheton`,
-`arche-ruine`, `escalier-bois`, `stalle-ecurie`, `grille`, `paravent`, `portique-a-fronton`, `beffroi` et `estrade` de
-`src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Le portique, le
-beffroi et l'estrade suivent le dessin `svg` de leur fiche ; pour les autres, aucune illustration au corpus : proportions d'adaptation, chacune
+`arche-ruine`, `escalier-bois`, `stalle-ecurie`, `grille`, `paravent`, `portique-a-fronton`, `beffroi`, `estrade`,
+`atre-a-chaudron`, `atre-a-broche`, `fourneau-de-cuisine` et `porte-des-egouts` de `src/data/props.json`, bâti dans
+l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Le portique, le beffroi et l'estrade suivent le dessin
+`svg` de leur fiche ; pour les autres, aucune illustration au corpus : proportions d'adaptation, chacune
 en fraction de la primitive qui la porte (son rang dans la recette), dans le repère de `gabarit.py` (x à l'est, le
 front de la recette vers -y, z vers le haut).
 
@@ -33,6 +34,13 @@ front de la recette vers -y, z vers le haut).
   deux cloches pendues à une poutre ; une flèche d'ardoises qui en a perdu, un épi.
 - `estrade` : un plancher sur poteaux, trois degrés pris dans lui, un garde-corps, une bannière déchirée à l'écu entre
   deux mâts, un avis cloué.
+- `atre-a-chaudron` et `atre-a-broche` (#7260) : la maçonnerie de `cheminee-interieure`, plus large, et le bas de sa
+  gaine en assises. Le premier : un chaudron à trois pieds plein de soupe, pendu à sa crémaillère, une tringle, une louche
+  et une cuiller. Le second : deux hâtiers, une broche et sa manivelle, un cochon de lait ficelé, une lèchefrite.
+- `fourneau-de-cuisine` (#7260) : un massif de brique à deux cendriers, un plan de pierre à deux foyers de braises ; une
+  marmite et une bouilloire de cuivre, un pot de grès ; une hotte de pierre et sa gaine, une tringle et trois poêlons.
+- `porte-des-egouts` (#7260) : deux piédroits et un linteau ; un vantail de six planches à trois pentures et un judas grillé,
+  une barre dans deux crochets, une serrure.
 
 Écarts aux recettes, tenus dans leur enveloppe. `cheminee` : le chapeau de la mitre déborde sa boîte, sous l'enveloppe
 du couronnement. `cheminee-interieure` : le linteau en plate-bande occupe le haut de l'ouverture, que la recette laisse
@@ -69,14 +77,21 @@ MATERIAUX = {
     "beffroi": {**PIERRE, **BOIS, **OR, **ARDOISE, "bronze": ("metal2", "bronze-patine"), "email": ("corps", "cire"), "ombre": ("accent", "ombre")},
     "estrade": {**BOIS, **OR, "toile": ("vet1", "toile-rouge"), "fond": ("vet2", "emaille"), "papier": ("corps", "papier"),
                 "ombre": ("accent", "ombre")},
+    "atre-a-chaudron": {**PIERRE, **FER, **BOIS, "potage": ("vet1", "croute"), "braises": ("accent", "braises")},
+    "atre-a-broche": {**PIERRE, **FER, "chair": ("corps", "peau-morte"), "corde": ("vet1", "corde"), "braises": ("accent", "braises")},
+    "fourneau-de-cuisine": {**PIERRE, **FER, **BOIS, "brique": ("vet2", "brique"), "cuivre": ("metal2", "cuivre"), "gres": ("vet1", "terre-cuite"),
+                            "ombre": ("cuir", "ombre"), "braises": ("accent", "braises")},
+    "porte-des-egouts": {**PIERRE, **FER, **BOIS, "ombre": ("accent", "ombre")},
 }
 
 BUDGET_TRIANGLES = {"cheminee": 2600, "cheminee-interieure": 5200, "clocheton": 5500, "arche-ruine": 3200,
                     "escalier-bois": 2800, "stalle-ecurie": 3600, "grille": 1400, "paravent": 2000,
-                    "portique-a-fronton": 3800, "beffroi": 10000, "estrade": 3800}
+                    "portique-a-fronton": 3800, "beffroi": 10000, "estrade": 3800,
+                    "atre-a-chaudron": 7600, "atre-a-broche": 8000, "fourneau-de-cuisine": 12000, "porte-des-egouts": 5500}
 
 ANGLE_LISSE = {"pierre": 40, "fer": 40, "laiton": 40, "ardoise": 30, "bois": 40, "paille": 50, "toile": 30,
-               "ombre": 30, "emet": 40, "or": 40, "bronze": 40, "email": 30, "fond": 30, "papier": 30}
+               "ombre": 30, "emet": 40, "or": 40, "bronze": 40, "email": 30, "fond": 30, "papier": 30,
+               "potage": 40, "chair": 60, "corde": 50, "brique": 40, "cuivre": 50, "gres": 50}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein garde ses
 arêtes, une pièce tournée est ronde."""
 
@@ -159,6 +174,45 @@ ATRE = {
             "couche": (1.0, 0.85, 7), "buches": ((-0.55, 0.5), (-0.05, 0.42), (0.5, 0.55)),
             "buche": ((0.0, 0.8), (0.03, 1.0), (0.3, 0.9), (0.55, 1.0), (0.8, 0.88), (0.97, 0.96), (1.0, 0.75))},
 }
+
+# Âtres de cuisine : rang de la hotte dans leur recette, son parement (`geometrie.appareil`).
+HOTTE = {"rang": 5, "parement": {"assises": 4, "pierres": (2, 1), "queue": 0.4, "ecart": 0.2, "retrait": 0.02}}
+
+# Âtre à chaudron, rangs de ses pièces ; `panse`, profil du chaudron, du dehors au dedans ; `patte`, longueur de ses pieds
+# (m) ; `cuilleron`, profil d'une louche.
+CHAUDRON = {"braises": 6, "pot": 7, "soupe": 8, "anse": 9, "tringle": 10, "louche": 11, "cuiller": 12, "patte": 0.05,
+            "panse": ((0.0, 0.0), (0.0, 0.5), (0.1, 0.78), (0.35, 0.98), (0.6, 1.0), (0.85, 0.88), (0.92, 0.86), (0.96, 0.95), (1.0, 0.95),
+                      (1.0, 0.84), (0.85, 0.82), (0.5, 0.9), (0.2, 0.0)),
+            "cuilleron": ((0.0, 0.3), (0.3, 0.8), (0.8, 1.0), (1.0, 1.0))}
+
+# Âtre à broche, rangs de ses pièces ; `fer`, rayon de la broche (m) ; `corps`, profil du cochon de lait, de la croupe au
+# groin ; `pattes`, leur place (part de sa longueur) et leur sens ; `ficelles`, leur place et leur rayon (parts).
+BROCHE = {"braises": 6, "hatiers": (7, 8), "broche": 9, "roti": 10, "lechefrite": 11, "manivelle": 12, "fer": 0.013,
+          "corps": ((0.0, 0.18), (0.03, 0.55), (0.12, 0.86), (0.3, 0.98), (0.52, 0.94), (0.66, 0.74), (0.74, 0.7), (0.84, 0.58), (0.92, 0.36),
+                    (0.96, 0.3), (1.0, 0.3)),
+          "pattes": ((-0.3, -1), (0.12, 1)), "ficelles": ((-0.22, 0.99), (-0.06, 1.0), (0.08, 0.93))}
+
+# La dalle qui coiffe une hotte ou un linteau, son épaisseur (m).
+DALLE = 0.04
+
+# Fourneau, rangs de ses pièces ; `parement`, `linteau`, `conduit` (`geometrie.appareil`) ; `panse`, `bouille`, `jarre` et `poelon`, profils
+# de la marmite, de la bouilloire, du pot et d'un poêlon.
+FOURNEAU = {"massif": 0, "plan": 1, "foyers": (2, 3), "marmite": 4, "bouilloire": 5, "bec": 6, "hotte": 7, "gaine": 8, "cendriers": (9, 10), "tringle": 11,
+            "poelons": (12, 13, 14), "pot": 15,
+            "parement": {"assises": 7, "pierres": (3, 6), "queue": 0.2, "ecart": 0.06, "retrait": 0.02},
+            "linteau": {"assises": 1, "pierres": (2, 4), "queue": 0.4, "ecart": 0.1, "retrait": 0.02},
+            "conduit": {"assises": 6, "pierres": (2, 3), "queue": 0.3, "ecart": 0.08, "retrait": 0.02},
+            "panse": ((0.0, 0.0), (0.0, 0.8), (0.08, 0.94), (0.6, 1.0), (0.72, 1.0), (0.76, 0.94), (0.8, 0.92), (0.9, 0.5), (0.92, 0.14), (0.97, 0.16), (1.0, 0.0)),
+            "bouille": ((0.0, 0.0), (0.0, 0.8), (0.1, 0.96), (0.4, 1.0), (0.66, 0.8), (0.78, 0.42), (0.86, 0.44), (0.92, 0.14), (0.97, 0.16), (1.0, 0.0)),
+            "jarre": ((0.0, 0.0), (0.0, 0.66), (0.4, 1.0), (0.8, 0.84), (1.0, 0.92), (1.0, 0.8), (0.6, 0.7), (0.5, 0.0)),
+            "poelon": ((0.0, 0.8), (0.3, 0.98), (1.0, 1.0))}
+
+# Porte des égouts, rangs de ses pièces ; `piedroit` et `linteau_` (`geometrie.appareil`) ; `penture`, son profil, `clous`, leur place.
+EGOUTS = {"piedroits": (0, 1), "linteau": 2, "ombre": 3, "vantail": 4, "pentures": (5, 6, 7), "judas": 8, "barre": 9, "crochets": (10, 11), "serrure": 12,
+          "piedroit": {"assises": 6, "pierres": (2, 1), "queue": 0.5, "ecart": 0.15, "retrait": 0.01},
+          "linteau_": {"assises": 1, "pierres": (1, 3), "queue": 0.4, "ecart": 0.1, "retrait": 0.02},
+          "planches": 6, "barreaux": 4, "penture": ((0.0, 1.0, 1.0, 0.2), (0.7, 1.0, 0.8, 0.2), (0.86, 1.0, 1.0, 0.2), (1.0, 0.8, 0.2, 0.2)),
+          "clous": (-0.44, -0.2, 0.04, 0.26)}
 
 # Clocheton : rang du socle, de la tour, de la corniche, des abat-sons, de la cloche, des versants, de la hampe et de
 # la traverse de la croix.

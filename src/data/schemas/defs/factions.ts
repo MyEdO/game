@@ -3,15 +3,16 @@
  * ce qu'une faction pense d'une autre (`relations`, lues dans un seul sens), désignées par `ref('faction')`, et les Groupes
  * qu'elle accorde à ses membres (`grantGroups`, `groupesDe`, MyEdO/game#5513), son emblème (`embleme`, MyEdO/game#5638) et sa
  * couleur d'affichage (`couleur`, MyEdO/game#5490) ; les espèces et le nombre de membres qu'admet une compagnie de la
- * faction (`especes`, `effectifMax`, `refusDeLaBande`, MyEdO/game#5215).
+ * faction (`especes`, `effectifMax`, `refusDeLaBande`, MyEdO/game#5215), le sexe et la tenue de ses membres (`sexe`,
+ * `tenues`).
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { listeCle } from '../grammaire/collection-cle';
 import { accueilSchema, relationSchema } from '../grammaire/faction';
-import { ref, refs } from '../grammaire/ref';
+import { recordDIds, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
-import { couleurHexSchema, emblemeSchema } from '../grammaire/valeurs';
+import { couleurHexSchema, emblemeSchema, sexeSchema } from '../grammaire/valeurs';
 
 export const file = 'factions.json';
 export const famille = 'entite';
@@ -38,11 +39,18 @@ const doc = document(
     /** La couleur d'affichage de la faction sur la carte : la zone d'une région qu'elle tient (`decorDuPlan`), l'écu de ses
      *  lieux et le pion de ses compagnies (`teintesDesFactions`). MyEdO/game#5490 ; MyEdO/game#7563 */
     couleur: couleurHexSchema.optional(),
+    /** Le champ de l'écu de la faction (`Blason`) ; absent, sa `couleur`. MyEdO/game#5215 */
+    champDeLEcu: couleurHexSchema.optional(),
     /** Ids de `races.json` admis dans une compagnie de la faction (`admetLEspece`). Absent = toutes. MyEdO/game#5215 */
     especes: refs('race').optional(),
     /** Le nombre de membres vivants d'une compagnie de la faction, réserve comprise (`refusDeLaBande`). Absent = sans
      *  borne. MyEdO/game#5215 */
     effectifMax: z.number().int().positive().optional(),
+    /** Le sexe des membres que la faction engage (`admetLeSexe`). Absent = au choix. MyEdO/game#5215 */
+    sexe: sexeSchema.optional(),
+    /** Par carrière, la tenue de la garde-robe que portent les membres de la faction (`porteeDuCombattant`) ; absente, celle
+     *  de la carrière. MyEdO/game#5215 */
+    tenues: recordDIds('career', ref('gardeRobe', undefined, 'tenue')).optional(),
   },
   {
     relations: { label: 'Relations', inverseCodex: true, hint: 'Ce que la faction pense d’autres factions ; une faction absente est neutre' },
@@ -52,8 +60,11 @@ const doc = document(
     delits: { label: 'Délits', hint: 'La table que tire sa compagnie quand elle sévit ; vide, la faction ne relève pas de la justice' },
     embleme: { label: 'Emblème', hint: 'Emblème de la garde-robe que portent les membres de la faction' },
     couleur: { label: 'Couleur d’affichage', hint: 'Teinte `#rrggbb` de la faction sur la carte : la zone de ses régions, l’écu de ses lieux et le pion de ses compagnies ; vide, l’écu et le pion prennent une teinte du kit' },
+    champDeLEcu: { label: 'Champ de l’écu', hint: 'Teinte `#rrggbb` du fond de l’écu de la faction, sous son emblème ; vide, sa couleur d’affichage' },
     especes: { label: 'Espèces admises', hint: 'Peuples qui entrent dans une compagnie de la faction ; absent, tous y entrent' },
     effectifMax: { label: 'Effectif maximal', hint: 'Membres vivants d’une compagnie de la faction, réserve comprise ; absent, sans borne' },
+    sexe: { label: 'Sexe des membres', hint: 'Sexe des héros que la faction engage ; absent, au choix' },
+    tenues: { label: 'Tenues', hint: 'Par carrière, la tenue de la garde-robe des membres de la faction ; absente, celle de la carrière' },
   },
   {
     codex: { keys: ['factions'] },

@@ -1,8 +1,7 @@
 import { RETOUR_DE_POSE_M } from '../../../data/schemas/piecesDArete';
 import { carreDeLaDistanceAuSegment, dansLeContour } from '../../../geometry/contour';
-import { EYE_H } from '../iso';
+import { EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import type { Emprise, Scene } from '../scene';
-import { RAYON_DE_L_OEIL_M } from '../volume/partsDesCases';
 import { CONTREMARCHE_M } from '../volume/pente';
 import { emprisesDuBati, planAuNiveau, type Emprise3 } from './angles';
 import { battantDePorte, distanceAuDebattement, vantauxDePorte } from './charniere';
@@ -46,6 +45,11 @@ export const SORTIE_DU_PALIER_M = 0.42;
 export const ligneDeFoulee = ({ rayon }: Pick<EscalierDuBati, 'rayon'>) => Math.min(rayon * 0.61, rayon - 0.28);
 export const HAUTEUR_RAMPE = 0.94;
 export const DEMI_PALIER_RAD = 0.76;
+/** Les mètres au sol d'une sortie de palier à la suivante : l'arc de la ligne de foulée et ses deux quarts de palier. */
+export function longueurDeLaVis(e: EscalierDuBati): number {
+  const foulee = ligneDeFoulee(e);
+  return 2 * (Math.PI * foulee + e.rayon + SORTIE_DU_PALIER_M - foulee);
+}
 const RAYON_M = 1.12;
 const RAYONS_DE_REPLI_M = [0.95, 0.8, 0.7, 0.62, 0.55] as const;
 type Point = { x: number; y: number };
@@ -78,12 +82,13 @@ function sousLeToit({ hauteurLibre, trajetDegage }: Comble, centre: Point, rayon
 type Implantation = Pick<EscalierDuBati, 'x' | 'z' | 'angle' | 'rayon' | 'comble'>;
 
 const centreDe = (c: Implantation): Point => ({ x: c.x, y: c.z });
-const sortieDe = (c: Implantation): Point => ({
+export const sortieDe = (c: Implantation): Point => ({
   x: c.x + Math.cos(c.angle) * (c.rayon + SORTIE_DU_PALIER_M),
   y: c.z + Math.sin(c.angle) * (c.rayon + SORTIE_DU_PALIER_M),
 });
 
 function plateforme(e: Emprise, scene: Scene, tour: TourelleDeToit, indice: number) {
+  if (tour.coiffe === 'cheminee') return;
   const story = Math.max(2.05, tour.futM - 2.15);
   const rayonM = rayonSousCoiffe(tour, story + 1.9);
   const apotheme = rayonM * Math.cos(Math.PI / 8);
