@@ -57,13 +57,13 @@ function oversizeIn(dir: string): string[] {
 }
 
 /** `docs/raw/**` au-dessus du seuil : les fichiers commités au disque, et les cibles pures de
- *  `GENERATORS` à la taille de leur rendu, joué par un enfant désarmé (`rendreDesarme`). */
+ *  `GENERATORS` à la taille de leur rendu, joué ensemble par un enfant désarmé (`rendreDesarme`). */
 function oversizeAtlas(): string[] {
   const auDisque = oversizeIn('docs/raw').filter((f) => !estCiblePure(f, GENERATORS));
-  const rendus: string[] = [];
-  for (const g of GENERATORS.filter((x) => x.targets.some((t) => t.startsWith('docs/raw/'))))
-    for (const [cible, texte] of rendreDesarme(g.script))
-      if (cible.startsWith('docs/raw/') && Buffer.byteLength(texte, 'utf8') > SEUIL_OCTETS) rendus.push(cible);
+  const generateurs = GENERATORS.filter((x) => x.targets.some((t) => t.startsWith('docs/raw/'))).map((g) => g.script);
+  const rendus = [...rendreDesarme(...generateurs)]
+    .filter(([cible, texte]) => cible.startsWith('docs/raw/') && Buffer.byteLength(texte, 'utf8') > SEUIL_OCTETS)
+    .map(([cible]) => cible);
   return [...auDisque, ...rendus].sort();
 }
 
