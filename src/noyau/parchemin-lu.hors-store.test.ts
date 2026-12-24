@@ -1,4 +1,4 @@
-/** Le parchemin de sort lu en jeu : son Test, sa destruction, ses Expositions. ADE II 04 l.418-424 ; VDM 12 l.61-69 ;
+/** Le parchemin de sort lu en jeu : son Test, sa destruction, ses Expositions, la Résistance à la Magie d’une Zone. ADE II 04 l.418-424 ; CRB 115 l.174 ; CRB 070 l.16 ; VDM 12 l.61-69 ;
  *  LDB 09 l.312 ; LDB 10 l.650 ; MyEdO/game#741 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -7,10 +7,12 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { DOMAINE_B, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import type { CritChoice } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
 import type { BattleState } from './etat';
 import { emplacementsRapides } from './emplacementsRapides';
@@ -34,10 +36,14 @@ const SORT = 'sort-sur-soi-de-test';
 const DU_TOUCHER = 'sort-du-toucher-de-test';
 const SORT_NOIR = 'sort-noir-de-test';
 const PROJECTILE = 'projectile-de-test';
-const CAT = catalogueAvec({
+const NUEE = 'nuee-de-test';
+const AJOUTS: Parameters<typeof catalogueAvec>[0] = {
   'domains.json': [NOIR],
   'talents.json': [{ id: LIT, type: 'talents', label: 'Lecture de test', max: 1, desc: 'Talent de test.', source: LIVRE }] as never,
-  'spells.json': [sort(SORT, 'self'), sort(DU_TOUCHER, 'touch'), sort(SORT_NOIR, 'self', NOIR.id), { ...SORT_COMMUN, id: PROJECTILE, label: 'Projectile de test', cn: 4 }],
+  'spells.json': [sort(SORT, 'self'), sort(DU_TOUCHER, 'touch'), sort(SORT_NOIR, 'self', NOIR.id), { ...SORT_COMMUN, id: PROJECTILE, label: 'Projectile de test', cn: 4 }, {
+    ...SORT_COMMUN, id: NUEE, label: 'Nuée de test', cn: 4, range: { kind: 'distance', value: 40, unit: 'm' }, target: { kind: 'area', span: 'radius', meters: 2 },
+    effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } },
+  }],
   'trappings.json': [{
     id: PARCHEMIN, type: 'trappings', accord: 'masculin', availability: null, price: null, label: 'Parchemin de test', categorie: 'trapping', subType: null,
     specsSource: 'sorts', qualities: [], source: LIVRE,
@@ -46,7 +52,8 @@ const CAT = catalogueAvec({
       effets: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'moderee' }] } } },
     } as never,
   }],
-});
+};
+const CAT = catalogueAvec(AJOUTS);
 /** La langue que tout Personnage parle (LDB 09 l.312). */
 const DE_TOUS = entreeDe('skills', 'langue', CAT)!.specsDeBase![0];
 
@@ -195,6 +202,49 @@ describe('le geste « lire »', () => {
     expect(cases.map((x) => x!.sort)).toEqual([PROJECTILE, SORT]);
     expect(cases[0]).toMatchObject({ refus: null, armee: false, geste: { verbe: 'incanterLeSort', args: [h.id, PROJECTILE, h.id, p.uid] } });
     expect(cases[0]!.label).not.toBe(cases[1]!.label);
+  });
+});
+
+describe('la Résistance à la Magie contre un parchemin de Zone, en 5e (CRB 115 l.174 ; CRB 070 l.16)', () => {
+  /** Le lecteur lit la Nuée au dé `de`, l’effet `critique` choisi, et la pose sur `e` ; rend si le Sort l’a touché. */
+  const poser = (cible: Partial<Combatant>, de: number, critique?: CritChoice) => {
+    banc = ouvrirLeBanc({ catalogue: catalogueAvec(AJOUTS, catalogueDuJeu5e().composition) });
+    const p = parchemin(NUEE);
+    const h: Combatant = { ...lecteur(p), pos: { x: 5, y: 5 } };
+    const e = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 12, y: 5 }, ...cible });
+    recomputeLoadout(e);
+    const order = [h.id, e.id];
+    const battle: BattleState = {
+      combatants: [h, e], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
+      reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, zones: [],
+    };
+    banc.setState({ mode: 'battle', scene: emptyScene('s', 20, 20) as never, battle, party: [h] });
+    const g = banc.getState;
+    g().incanterLeSort(h.id, NUEE, h.id, p.uid);
+    g().jetLancer('incantation');
+    g().jetImposerLeResultat('incantation', de);
+    expect(g().pendingCast!.result).toMatchObject({ cast: true, sl: critique ? 5 : 1, isCritical: critique !== undefined });
+    if (critique) g().jetRegler('incantation', 'effetCritique', critique);
+    g().jetRegler('incantation', 'carte', 'zone');
+    g().cliquerLaCaseDuCombat({ x: 12, y: 5 });
+    draineCascade(g, 30, () => 50);
+    expect(g().pendingCast, 'le lancement est clos').toBeNull();
+    return g().battle!.combatants.find((c) => c.id === e.id)!.conditions.some((c) => c.id === 'a-terre');
+  };
+  const RESISTANT: Partial<Combatant> = { traits: [{ id: 'resistance-a-la-magie' }] };
+  /** Le même, à l'épée gravée de deux Brise-Sort : 7 DR de moins. EER 084 l.453 */
+  const PROTEGE = (): Partial<Combatant> => {
+    const epee = itemFromTrappingById('epee', idsDeTest)!;
+    return {
+      ...RESISTANT, items: [{ ...epee, uid: 'epee', equipped: true, qualities: [...epee.qualities, { id: 'rune-de-brise-sort' }, { id: 'rune-de-brise-sort' }] }],
+      loadouts: [{ id: 'main', main: 'epee' }] as Combatant['loadouts'], activeLoadoutId: 'main',
+    };
+  };
+  it('réussi à +1 DR, il part sans elle et tombe contre elle', () => {
+    expect([poser({}, 85), poser(RESISTANT, 85)]).toEqual([true, false]);
+  });
+  it('critique, il part contre elle en Puissance totale seule', () => {
+    expect([poser(PROTEGE(), 88, 'puissance'), poser(PROTEGE(), 88, 'ineluctable')]).toEqual([true, false]);
   });
 });
 

@@ -10209,10 +10209,6 @@ export function applyCast(
   const voisins = missile && spell.voisins ? voisinsDeLaZone(get, caster, spell, centreDirect, targets, extras?.overcastZoneSteps ?? 0) : [];
   const resistance = sousLaResistance(res, impactPose ? [] : [...targets, ...voisins], spell, get().catalogue);
   if (resistance.res !== res) res = premiere ? evaluer(premiere, resistance.res) : resistance.res;
-  const portee: PorteeDuSort = { sl: res.sl, niRequired: res.niRequired, resistance: res.resistance, zoneTalentMod: zoneTalentSpellDRMod(targets, get().catalogue), cibles: targets.map((t) => t.id) };
-  const zoneMod = (t: Combatant): number => modDeZoneContre(portee, t, get().catalogue);
-  /** DR du Sort tel que le subit `t` — lu par les Flows, les zones, l'invocation, le NI. */
-  const slFor = (t: Combatant): number => drDuSortContre(portee, t, get().catalogue);
 
   const isSort = !castInfoIsPrayer(spell) && !estUneRune(spell);
   const sourceSpell = sourceDissipableDe(get(), spell, caster, get().catalogue);
@@ -10222,10 +10218,13 @@ export function applyCast(
   // Axe Dégâts de la Surincantation (`VDM 02 l.198`) : le résultat FIGÉ au jet (`pc.result`) ignorait
   // l'allocation (encore à venir) — on la reverse ici, avant tout autre recalcul de Projectile.
   if (premiere && res.cast && (overcastDamageSteps > 0 || degatsDOption > 0 || lieuDe(premiere) || premiere !== ancre || spell.initiales)) res = evaluer(premiere, res);
-  const full = effetCritique === 'puissance' ? applyFullPower(res) : res;
   // LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16
-  const puissanceTotale = full !== res;
-  if (puissanceTotale) res = premiere ? evaluer(premiere, full) : full;
+  const puissanceTotale = effetCritique === 'puissance' && !res.cast;
+  if (effetCritique === 'puissance') { const full = applyFullPower(res); res = premiere ? evaluer(premiere, full) : full; }
+  const portee: PorteeDuSort = { sl: res.sl, niRequired: res.niRequired, resistance: res.resistance, zoneTalentMod: zoneTalentSpellDRMod(targets, get().catalogue), cibles: targets.map((t) => t.id) };
+  const zoneMod = (t: Combatant): number => modDeZoneContre(portee, t, get().catalogue);
+  /** DR du Sort tel que le subit `t` — lu par les Flows, les zones, l'invocation, le NI. */
+  const slFor = (t: Combatant): number => drDuSortContre(portee, t, get().catalogue);
   if (missile && !premiere) res = { ...res, issue: undefined, hit: false };
   // LDB 46 l.28-32
   const entree = res.dispelled || (res.issue && (!effetCritique || effetCritique === 'critique'))

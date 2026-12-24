@@ -317,7 +317,7 @@ describe('le Sort gêné par une rune', () => {
     const poser = (runes: string[], sl: number) => {
       const mage = corps('e', 8, [], { spells: [NUEE.id] });
       const banc = auCombat([mage, corps('h', 0, [grave('epee', runes)]), corps('h2', 1, [])]);
-      banc.setState({ pendingCast: { casterId: 'e', targetId: 'e', spellId: NUEE.id, missile: false, zone: { center: null, placing: true }, result: { cast: true, roll: 11, target: 60, sl: drFixe(sl), niRequired: 0, isCritical: false, isFumble: false } } as never });
+      banc.setState({ pendingCast: { casterId: 'e', targetId: 'e', spellId: NUEE.id, missile: false, zone: { center: null, placing: true }, result: { cast: true, roll: 11, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false } } as never });
       castCommitZone(banc.getState, banc.setState, { x: 0, y: 0 });
       draineCascade(banc.getState, 30, () => 5);
       return enJeu(banc, 'h2').conditions.some((c) => c.id === 'a-terre');
@@ -328,7 +328,7 @@ describe('le Sort gêné par une rune', () => {
     const valider = (sort: string, runes: string[], sl: number) => {
       const mage = corps('e', 8, [], { spells: [sort] });
       const banc = auCombat([mage, corps('h', 0, [grave('epee', runes)]), corps('h2', 1, [])]);
-      banc.setState({ pendingCast: { casterId: 'e', targetId: 'h2', extraTargetIds: ['h'], spellId: sort, missile: false, result: { cast: true, roll: 11, target: 60, sl: drFixe(sl), niRequired: 0, isCritical: false, isFumble: false } } as never });
+      banc.setState({ pendingCast: { casterId: 'e', targetId: 'h2', extraTargetIds: ['h'], spellId: sort, missile: false, result: { cast: true, roll: 11, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false } } as never });
       banc.getState().jetValider('incantation');
       const oppose = !!banc.getState().pendingCastOpposition;
       if (!oppose) draineCascade(banc.getState, 30, () => 5);

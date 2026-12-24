@@ -944,6 +944,8 @@ export interface CastResult extends CibleMesuree {
   /** Le Sort est parti sans Test, à +0 DR : `target` est nulle, et `roll`, tiré pour un Projectile seul, n'en donne que la
    *  Localisation. ADE II 04 l.459, l.465 */
   sansTest?: true;
+  /** Lancé par la « Puissance totale » d'une Incantation Critique (`applyFullPower`). LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16 */
+  puissanceTotale?: true;
   /** NI du Sort dont le lancement n'exige aucun NI (parchemin) : seuil de sa Surincantation. LDB 47 l.17 */
   niDeReference?: number;
   /** Modificateur de DR le plus fort du TALENT Résistance à la Magie dans la ZONE des cibles de ce
@@ -1376,9 +1378,10 @@ export function lignesDeResistance(cibles: readonly Combatant[], sort: SpellLike
 }
 
 /** Le lancement `res` de `sort` une fois ses `cibles` connues : la part de leur résistance (`resistanceAuTest`) absente de son DR
- *  (`resistance`), le Sort qui retombe sous son NI, et la ligne qui le dit. `res` à l'identique et sans ligne quand le
- *  jet la compte déjà. CRB 115 l.174 ; CRB 021 l.394 ; EER 084 l.453 */
-export function sousLaResistance<R extends { sl: number; niRequired?: number; resistance?: number; cast?: boolean }>(
+ *  (`resistance`), le Sort qui retombe sous son NI, ou sous 0 DR quand son Test n'en exige aucun, et la ligne qui le dit ; ni un
+ *  Sort `sansTest` ni une `puissanceTotale` ne retombent. `res` à l'identique et sans ligne quand le jet la compte déjà.
+ *  CRB 115 l.174 ; CRB 021 l.394 ; EER 084 l.453 ; ADE II 04 l.465 ; LDB 46 l.31 ; CRB 070 l.16 */
+export function sousLaResistance<R extends Pick<CastResult, 'niRequired' | 'resistance' | 'sansTest' | 'puissanceTotale'> & { sl: number; cast?: boolean }>(
   res: R, cibles: readonly Combatant[], sort: SpellLike, cat: Catalogue = catalogueDuProcessus(),
 ): { res: R; lignes: EntreeDuJournal[] } {
   const resistance = resistanceAuTest(cibles, sort, cat);
@@ -1387,7 +1390,7 @@ export function sousLaResistance<R extends { sl: number; niRequired?: number; re
   if (!cible) return { res, lignes: [] };
   const sl = res.sl + reste;
   return {
-    res: { ...res, sl, resistance, ...(res.cast ? { cast: res.niRequired === undefined || sl >= res.niRequired } : {}) },
+    res: { ...res, sl, resistance, ...(res.cast ? { cast: !!res.sansTest || !!res.puissanceTotale || sl >= (res.niRequired ?? 0) } : {}) },
     lignes: [entreeDEtapeDuSort({ etape: 'resistanceALaMagie', cible: { id: cible.id, nom: nomDe(cible) }, reduction: -reste })],
   };
 }
@@ -1630,12 +1633,11 @@ export const sortDesVoisins = <S extends Pick<EntreeDuDataset<'spells'>, 'damage
   ({ ...spell, damage: voisins.damage, bypass: voisins.bypass, effects: voisins.effects ?? { kind: 'sequence', etapes: [] } });
 
 /** « Puissance totale » d'une Incantation Critique : le Sort est lancé (LDB 46 l.31 ; VDM 02 l.55 ; CRB 070 l.16). Les
- *  dizaines du dé vont à la seule Surincantation (`castOvercastBudget`), jamais au DR du Sort. Renvoie `res` À L'IDENTIQUE
- *  quand il est déjà lancé. */
+ *  dizaines du dé vont à la seule Surincantation (`castOvercastBudget`), jamais au DR du Sort. */
 export function applyFullPower(res: CastResult): CastResult {
   // Le NI ne s'oppose plus au lancement : `niRequired` tombe, donc le DR réduit par une Résistance à la Magie ne le
   // re-confronte pas (#1007).
-  return res.cast ? res : { ...res, cast: true, niRequired: undefined };
+  return { ...res, cast: true, puissanceTotale: true, niRequired: undefined };
 }
 
 /** Le Sort inflige-t-il des Dégâts à sa cible : Projectile magique, Souffle, ou op de Blessures sur la cible. LDB 46 l.30 ;
@@ -1813,13 +1815,13 @@ export const entreeDIncantation = (lanceur: Combatant, sort: SortNomme, issue: I
   ({ sorte: 'incantation', lanceur: nomDe(lanceur), sort: { id: sort.id }, issue });
 
 /** L'issue du jet d'incantation `res` de `sort`, lue sur le résultat seul : le refus sans la Compétence (aucun Test, cible
- *  nulle), l'échec, la réussite sous le NI, le Sort lancé, avec l'effet `critique` choisi s'il en porte un, ou sans Test.
+ *  nulle), l'échec, celui d'un Test sans NI que la Résistance à la Magie fait retomber (`sousLaResistance`) compris, la réussite sous le NI, le Sort lancé, avec l'effet `critique` choisi s'il en porte un, ou sans Test.
  *  LDB 46 l.22-24, l.28-32 ; LDB 09 l.17 ; ADE II 04 l.465 */
 export function issueDuJetDIncantation(sort: SpellLike, res: CastResult, critique?: CritChoice, cat: Catalogue = catalogueDuProcessus()): Exclude<IssueDeLIncantation, { id: 'puissanceTotale' | 'rituelEchoue' }> {
   if (res.sansTest) return { id: 'lance', dr: res.sl };
   if (res.target <= 0) return { id: 'nonMaitrisee', competence: { skill: castInfo(sort).skill } };
   if (!evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat)).success) return { id: 'echec' };
-  if (!res.cast) return { id: 'sousLeNi', dr: res.sl, ni: garanti(res.niRequired, sort.id, 'NI d’un Sort incanté sous son NI') };
+  if (!res.cast) return res.niRequired === undefined ? { id: 'echec' } : { id: 'sousLeNi', dr: res.sl, ni: res.niRequired };
   return { id: 'lance', dr: res.sl, ...(critique ? { critique } : {}) };
 }
 

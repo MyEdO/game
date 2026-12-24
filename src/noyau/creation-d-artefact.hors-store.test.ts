@@ -4,7 +4,8 @@
  * que devient l'objet. ADE II 04 l.90-115
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { capterLesEntrees, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { clore, depecer, outiller, piecesDe, pratiquer, tirerSansEffet, type Composee, ouvrageDe, approcherLesOuvrages } from './interlude.testkit';
 import { faitsDe } from '../engine/faits';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
@@ -198,6 +199,31 @@ describe('mener l’ouvrage à 20 DR (ADE II 04 l.94-104)', () => {
     seance(banc, 'A', poser([11, 11]), 'B');
     seance(banc, 'A', poser([11, 11, 71, 91]), 'B');
     expect([lame(banc, 'A')?.qualities, lame(banc, 'B')]).toEqual([[{ id: PLAIES }], undefined]);
+  });
+});
+
+describe('ce que sa donnée ajoute à une séance qui n’achève pas (DPG 33 l.49)', () => {
+  const livre = livreDe(catalogueDuBanc());
+  const catalogue = catalogueDeTest({ ...livre, 'activities.json': livre['activities.json']!.map((a) => (a.id === ARTISANAT ? { ...a, outcomes: [{ on: 'reussite', consequence: {
+    kind: 'choix', invite: 'Tout donner ?', oui: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } }, non: { kind: 'sequence', etapes: [] },
+  } }] } : a)) });
+  /** Une séance de `A` aux dés `des`, à `manque` DR de la cible s'il est donné ; rend les questions posées, l'ouvrage et l'état de `A`. */
+  const jouee = (cle: 'oui' | 'non', des: readonly number[] = [11, 11], manque?: number) => {
+    const banc = ouvrirLeBanc({ graine: 738, desFixes: false, catalogue, etat: { party: [createur('A', MOYEN)], screen: 'interlude' } });
+    banc.actions.ouvrirLInterlude(3);
+    tirerSansEffet(banc.getState);
+    engager(banc, 'A');
+    if (manque !== undefined) approcherLesOuvrages(banc, manque);
+    let questions = 0;
+    seance(banc, 'A', poser([...des, 41, 41]), undefined, (e) => { if (e.kind !== 'choixDeFlux') return undefined; questions += 1; return cle; });
+    return { questions, fait: ouvrageDe(heros(banc, 'A'))?.fait, extenue: heros(banc, 'A').conditions.some((c) => c.id === 'extenue') };
+  };
+  it('la conséquence de la bande de son issue se joue une fois, au héros du projet', () => {
+    expect([jouee('oui'), jouee('non')]).toEqual([{ questions: 1, fait: 2, extenue: true }, { questions: 1, fait: 2, extenue: false }]);
+    expect(jouee('oui', [11, 98]), 'une séance ratée n’ouvre pas la bande').toMatchObject({ questions: 0, extenue: false });
+  });
+  it('la séance qui achève l’artefact n’en joue aucune', () => {
+    expect(jouee('oui', [11, 11], 1)).toEqual({ questions: 0, fait: undefined, extenue: false });
   });
 });
 

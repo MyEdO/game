@@ -1660,8 +1660,9 @@ function paireDeLArtefact(step: CascadeStep, { steps, index }: { steps: readonly
   return premier && [premier, step];
 }
 
-/** Verse à l'artefact le DR le plus faible des deux Tests de sa séance ; à sa cible, les deux Tests du produit fini la
- *  suivent, au Savoir et au Métier des mêmes créateurs. ADE II 04 l.94-104 */
+/** Verse à l'artefact le DR le plus faible des deux Tests de sa séance, puis joue la conséquence de la bande de son Activité ;
+ *  à sa cible, les deux Tests du produit fini la suivent, au Savoir et au Métier des mêmes créateurs. ADE II 04 l.94-104 ;
+ *  DPG 33 l.49 */
 const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
   const paire = paireDeLArtefact(step, sctx);
   if (!paire) return {};
@@ -1673,7 +1674,15 @@ const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
   const { total, done, echoue } = progresDeLaSeance(jet, paire.map(({ result }) => result), fait, cible, cat);
   const applique = [cumulerLOuvrage(chantier, total, echoue, cat)];
   set(touchActors(get()));
-  if (!done) return { applique };
+  if (!done) {
+    const def = garanti(activityById(chantier.ouvrage.activite, cat), chantier.ouvrage.activite, 'Activité de l’artefact');
+    const issue = issueDeTest(ECHEC_SANS_JET, { gagne: jet.success, net: jet.sl }, cat);
+    const suites = matchOutcomes(def, { issue, roll: null }, cat).flatMap(({ consequence }) => consequence ?? []);
+    if (!suites.length) return { applique };
+    get().ecrireAuJournal(applique);
+    jouerLesSuitesDIssue(get, set, suites, def, vise.ouvrageDe, issue, vise.chantier);
+    return { applique, dejaDites: true };
+  }
   const insert = etapesDuProduitFini(vise, step.icon, (role, { label }) => {
     const jete = garanti(paire[role === 'savant' ? 0 : 1], role, 'Test du créateur');
     const actor = garanti(herosDeLInterlude(get()).find((x) => x.id === jete.actorId), role, 'créateur de l’artefact');
@@ -2307,6 +2316,11 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
   return lines;
 }
 
+/** Joue les `suites` de l'issue `issue` de l'Activité `def`, portées par le héros `heroId` et l'ouvrage `ouvrage` de la séance. DPG 33 l.49 */
+function jouerLesSuitesDIssue(get: Get, set: Set, suites: Flow[], def: ActivityDef, heroId: string, issue: IssueDeTest, ouvrage?: string): void {
+  if (suites.length) jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: suites }, def.label, { heroId, activite: def.id, ...(ouvrage === undefined ? {} : { ouvrage }) }, issue));
+}
+
 /** Applique le jet d'une Activité à résolveur confirmé (consomme l'Activité) ; une entrée d'offre se joue par son Flow
  *  (`pratiquer`), et un ouvrage avance ou s'achève (`seanceDeLOuvrage`). L'issue vient de la DONNÉE de l'`ActivityDef` — bandes `outcomes` (GameOp, `resolver` et `consequence` de bande) OU
  *  `resolver` DIRECT (Revenus/Artisanat/Apprentissage/Identification, sans table). Les `patch` des résolveurs sont
@@ -2377,7 +2391,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   // DSLF 099 l.23-41
   const revenus = patch.didRevenus && pa.sourceId === undefined && h.career ? entreeDe('careers', h.career, get().catalogue)?.suiteDesRevenus : undefined;
   if (revenus) suites.push(revenus);
-  if (suites.length) jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: suites }, def.label, { heroId: h.id, activite: def.id, ...(pa.chantier ? { ouvrage: pa.chantier.uid } : {}) }, issue));
+  jouerLesSuitesDIssue(get, set, suites, def, h.id, issue, pa.chantier?.uid);
 }
 
 /** Refus de l'Indice d'intérêts `indice` d'un dépôt `kind` : seul un placement en porte un, entier de 1 à 10. LDB 23 l.168 */
