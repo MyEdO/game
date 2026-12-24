@@ -51,7 +51,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   armerLeMode: 'invité', armerLAttaque: 'invité', lancerLAttaqueDeZone: 'invité', prendreLaVisee: 'invité',
   rechargerLArme: 'invité', mettreFinALEntrave: 'invité', approvisionnerLArme: 'invité', basculerLeModeDeTouche: 'invité', basculerLaPosture: 'invité',
   aspergerDEau: 'invité', prendreLaDefensive: 'invité', prendreLActionDePlus: 'invité', rompreLEngagement: 'invité', quitterLeCombat: 'invité', gagnerLAvantage: 'invité',
-  seRelever: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité',
+  seRelever: 'invité', seMettreATerre: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité',
   entrerEnFrenesie: 'invité', manoeuvrerSurSoi: 'invité', monterEnSelle: 'invité', mettrePiedATerre: 'invité', prendreLaStation: 'invité',
   servirLePoste: 'invité', quitterLePoste: 'invité', pousserLEngin: 'invité', aiderLEquipe: 'invité', transmettreLeMomentum: 'invité', encourager: 'invité', tenterDIntimider: 'invité', transmettreLeMomentumAuRang: 'invité', transmettreLaProtection: 'invité',
   ramasserLObjet: 'invité', manoeuvrerLeNavire: 'invité', chanterLaChanson: 'invité',

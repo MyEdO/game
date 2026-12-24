@@ -1888,7 +1888,6 @@ export interface DieStepSpec {
   actorId?: string;
   worldOwner?: boolean;
   mod?: number;
-  modPerActor?: CascadeTableDecl['modPerActor'];
   /** Dé IMPOSÉ par le producteur (injection d'un résolveur moteur) — le tirage n'en est pas moins
    *  posé par la porte : l'étape naît NON RÉSOLUE, la fenêtre la joue. */
   forcedRoll?: number;
@@ -1937,7 +1936,6 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
     de: {
       spec: { ...spec.spec }, // #2097
       ...(spec.mod != null ? { mod: spec.mod } : {}),
-      ...(spec.modPerActor ? { modPerActor: spec.modPerActor } : {}),
       ...(spec.forcedRoll != null ? { forcedRoll: spec.forcedRoll } : {}),
       ...(spec.unite ? { unite: spec.unite } : {}),
       ...(spec.seuil ? { seuil: spec.seuil } : {}),

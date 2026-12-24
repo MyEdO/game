@@ -15,7 +15,7 @@ import { maisonSchema, sourceRefSchema, entityAppearanceSchema } from '../gramma
 import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, identiteSchema, ouvertureSchema } from '../grammaire/campagne';
 import { couvreSchema, entreeDeFicheSchema } from './communs';
 import { listeCle } from '../grammaire/collection-cle';
-import { cibleDeRef, varianteAdmise, varianteDe } from '../../../engine/psych/ciblage';
+import { cibleDeRef, varianteAdmise, varianteDe, type CiblePsy } from '../../../engine/psych/ciblage';
 import { affinerAvecCatalogues, ref, type LecturesDuRaffinement } from '../grammaire/ref';
 import { champAdapteDe, proseNommee, META_ADAPTE_DE } from '../grammaire/prose';
 import { entreePartielle as creatureEntreePartielle } from '../defs/creatures';
@@ -23,7 +23,7 @@ import { entreeEmbarquee as trappingEntree } from '../defs/trappings';
 import { flowDeConsommableSchema } from '../grammaire/mecanique';
 import { enjeuParle } from '../catalogue/enjeux';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
-import { carriedFlows, walkFlow } from '../../../engine/flowCore';
+import { carriedFlows, walkFlow, type Condition } from '../../../engine/flowCore';
 import type { CreatureData } from '../creatures.types';
 import { REGISTRES_NARRATIFS } from './registres-narratifs';
 import { exclusiviteAdapteDe, refuserSansProvenance } from '../grammaire/document';
@@ -136,6 +136,9 @@ export const ecartSchema = nommerChamps(z.strictObject({
 export const collisionneAvecLeGlobal = (id: string, cat: Catalogue): boolean =>
   (['creatures', 'trappings', 'vehicles', 'structures'] as const).some((cle) => entreeDe(cle, id, cat) !== undefined);
 
+/** Les Cibles dont `c` attend qu'elles soient abattues (`abattu`), hors de toute négation. DPG 22 l.53 */
+const ciblesAbattues = (c: Condition): CiblePsy[] => (c.kind === 'abattu' ? [cibleDeRef(c.cible)] : c.kind === 'all' || c.kind === 'any' ? c.of.flatMap(ciblesAbattues) : []);
+
 /**
  * Sémantique du bloc narratif — unicité des ids INTER-registres (l'unicité DANS un registre est la
  * clé de sa liste, `listeCle`) et anti-collision avec la règle globale, pour chaque registre de
@@ -206,9 +209,17 @@ const raffineNarratif = (lire: LecturesDuRaffinement) => {
     nb.ambitions.forEach((ambition, i) => {
       if (!ambition.etapes.length) faute(['ambitions', i, 'etapes'], 'aucune étape : une Ambition en porte au moins une.');
       const traits = Object.values(entreeDe('sortesDAmbition', ambition.sorte.id, cat())?.coeurs ?? {}).flatMap((c) => c?.tantQuElleCourt?.trait.id ?? []);
-      const { cible } = ambition;
+      const { cible, heritiers = [] } = ambition;
+      const nonVisee = (c: NonNullable<typeof cible>) => traits.some((trait) => !varianteAdmise(trait, varianteDe(cibleDeRef(c)), cat()));
+      if (heritiers.length && !cible) faute(['ambitions', i, 'heritiers'], 'Un héritier succède à une Cible : elle manque.');
       if (cible && !traits.length) faute(['ambitions', i, 'cible'], 'Cible sans effet : sa sorte ne fait tenir aucun Trait.');
-      if (cible && traits.some((trait) => !varianteAdmise(trait, varianteDe(cibleDeRef(cible)), cat()))) faute(['ambitions', i, 'cible'], 'Le Trait de sa sorte ne vise pas cette sorte de Cible : voir ses « cibles » (psychology.json).');
+      const NON_VISEE = 'Le Trait de sa sorte ne vise pas cette sorte de Cible : voir ses « cibles » (psychology.json).';
+      if (cible && nonVisee(cible)) faute(['ambitions', i, 'cible'], NON_VISEE);
+      const abattues = new Set(ambition.etapes.flatMap((e) => ciblesAbattues(e.quand)));
+      heritiers.forEach((h, j) => {
+        if (nonVisee(h.cible)) faute(['ambitions', i, 'heritiers', j, 'cible'], NON_VISEE);
+        if (cible && abattues.has(cibleDeRef(cible)) && !abattues.has(cibleDeRef(h.cible))) faute(['ambitions', i, 'heritiers', j, 'cible'], 'Aucune étape ne se franchit quand cet héritier est abattu, alors qu’une le fait pour la Cible.');
+      });
       ambition.etapes.forEach((etape, j) => {
         const autre = ambitionDeLEtape.get(etape.id);
         if (autre !== undefined && autre !== ambition.id) faute(['ambitions', i, 'etapes', j, 'id'], `l'id d'étape « ${etape.id} » est déjà celui d'une étape de l'Ambition « ${autre} ».`);

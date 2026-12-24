@@ -138,7 +138,6 @@ function unanchoredCallsites(): Callsite[] {
 const BASELINE: string[] = [
   'engine/shipCritical.ts | crit.ops | { rng, idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) }', // ops d'un critique de navire (équipage)
   "engine/shipCritical.ts | garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque') | { rng, idNeuf, auteurId: auteur, catalogue: cat }", // éclats d'un critique de navire
-  'noyau/travelPostes.ts | [op] | { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue }', // Exténué du Test de résistance de traversée (État : ancré par son condId)
 ];
 
 describe('ancrage de règle des ActiveEffect posés', () => {

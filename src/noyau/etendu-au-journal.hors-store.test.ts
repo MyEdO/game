@@ -484,6 +484,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
         tests: [{ skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire' }],
         extended: { drPerStage: 2, ...(acheve ? { acheve: [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }] } : {}) }, stageOutcome: 'mapMade',
       }],
+      'profils-de-voyage.json': fond['profils-de-voyage.json'].map((p) => ({ ...p, activites: undefined })),
     }));
     const cartographe = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({

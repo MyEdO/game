@@ -358,7 +358,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return entreeDe('etats', op.id.id, cat)?.aiThreat ?? 1;
     case 'testMod':
       return op.amount < 0 ? Math.abs(op.amount) / 10 : 0;
-    case 'blessureCritique':
+    case 'blessureCritique': case 'fracturer':
       return 4;
     case 'castPenalty': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
@@ -371,9 +371,9 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return Math.abs(finite(formulaExpectation(op.amount, caster, cat, subject), 0));
     case 'gainResource':
       return 3 * Math.abs(op.amount);
-    // INVOCATION — un démon « hors de contrôle » (allyOfCaster=false) ne vaut rien pour le lanceur.
+    // INVOCATION — un démon « hors de contrôle » (camp autre que le sien) ne vaut rien pour le lanceur.
     case 'summon':
-      return op.allyOfCaster === false ? 0 : summonValue(op, caster, ctx, cat);
+      return (op.camp ?? 'lanceur') !== 'lanceur' ? 0 : summonValue(op, caster, ctx, cat);
     // FORME DE COMBAT alternative (lycanthrope — op `transform`) : bénéfice = amélioration RÉELLE d'EV
     // d'attaque de la forme (charMod, delta du clone transformé) × horizon + ~2 par Trait hybride accordé
     // (attaque/Peur/armure). Le coût de 2 Actions est absorbé (buff PERSISTANT sur tout le combat) ; le gate

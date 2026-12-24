@@ -8,6 +8,7 @@
  */
 import {
   empreinte,
+  fermerLaPartie,
   jouerUnGeste,
   ligneDuFichier,
   lireLeFichier,
@@ -112,7 +113,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
     const { nom, r } = ouverte;
     ouverte = null;
     try {
-      r.partie.fermer();
+      fermerLaPartie(r);
     } finally {
       disque.rendre(nom);
     }
@@ -143,7 +144,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
     return { nom, r: ouvrir(nom, texte, () => rejouer(catalogue, campagnes, contenu, entete, gestes)) };
   }
 
-  const projection = (r: PartieRejouee) => projeter(r.partie.etat(), r.gestes.length, r.journal.length);
+  const projection = (r: PartieRejouee) => projeter(r.partie.etat(), r.gestes.length, r.journal.length, r.affaire && 'visite' in r.affaire ? r.affaire.visite : null);
 
   function nouvelle(e: EntreesDeNouvelle): Reponse {
     const entete = nouvelEnteteDuFichier(catalogue, campagnes, e);

@@ -295,7 +295,7 @@ export function exposureWaveBand(
       id: `${id}-${h.id}`, kind: route, actor: h, icon: 'repos/froid',
       label: stepPrecision(t('step.exposition'), t(volet === 'froid' ? 'step.froid' : 'step.chaleur')),
       difficulty: equipement ? easeDifficulty(difficulte, -manquantes * equipement.cransParPieceManquante) : difficulte,
-      stake,
+      stake, ...(volet === 'froid' ? { contexte: 'froid' as const } : {}),
       ligne: {
         test: { skill: { id: 'resistance' } }, surLaCible: equipement?.cransParPieceManquante ? [] : exposureCoatMods(h, volet, cat),
         surLeDR: drDExposition(h, volet, cat, auRepos), pont, sources: surcharge ? [surcharge] : [],
