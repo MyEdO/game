@@ -671,7 +671,7 @@ export interface OptionsDuGroupe {
    *  (`sourcesDAvantage`), et les sources que sa ligne lui déclare. CRB 024 l.50-54 ; CRB 021 l.5 */
   contexte?: ContexteDeTest;
   menace?: MenaceId;
-  whenHolds?: (cond: Condition) => boolean;
+  whenHolds?: (cond: Condition, porteur: Pick<Combatant, 'pos'>) => boolean;
   sources?: (c: Combatant) => readonly LigneDeSource[];
 }
 

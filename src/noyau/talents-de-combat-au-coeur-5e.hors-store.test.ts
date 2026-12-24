@@ -159,6 +159,24 @@ describe('Step Aside : l’Esquive réussie écarte et dégage (CRB 021 l.616)',
     expect([isEngagedWith(vif(H), vif(E), CAT), vif(H).wounds.current]).toEqual([false, blessures]);
   });
 
+  it('au bord d’une falaise, aucun écart ne le fait tomber', () => {
+    const { H, E } = duel();
+    apprendre(vif(H), ECART);
+    Object.assign(vif(E).pos!, { x: vif(H).pos!.x + 1, y: vif(H).pos!.y });
+    const scene = banc.getState().scene!, { w } = scene.dimensions;
+    const sol = (height: number[]) => banc.setState({ scene: { ...scene, layers: [{ ...scene.layers[0], height }] } });
+    const plat = scene.layers[0].tiles.map(() => 4), sens = () => {
+      frapper(E, H, esquive);
+      const options = avanceJusquAuGenre(banc.getState, 'ecartDeLEsquive').options!.map((o) => o.key);
+      draineCascade(banc.getState, 30, undefined, (e) => (e.kind === 'ecartDeLEsquive' ? 'rester' : undefined));
+      return options.sort();
+    };
+    sol(plat);
+    expect(sens(), 'à plat').toEqual(['N', 'NO', 'O', 'S', 'SO', 'rester']);
+    sol(plat.map((h, i) => (i % w < vif(H).pos!.x ? 0 : h)));
+    expect(sens(), 'la falaise à l’ouest').toEqual(['N', 'S', 'rester']);
+  });
+
   it('« rester » ne bouge ni ne dégage', () => {
     const { H, E } = duel();
     apprendre(vif(H), ECART);

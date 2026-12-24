@@ -138,7 +138,7 @@ interface RollLineBase {
   sources?: readonly LigneDeSource[];
   /** Les Conditions des lignes « Tests » de Talent, jugées sur la partie (`conditionsTenues`) : celui qui monte la ligne
    *  et tient l'état la passe, sans quoi une source à Condition ne se voit qu'au dé. CRB 021 l.340 */
-  whenHolds?: (cond: Condition) => boolean;
+  whenHolds?: (cond: Condition, porteur: Pick<Combatant, 'pos'>) => boolean;
   /** Le Test est celui d'un Personnage SUR LE PONT d'un navire, sous ces Précipitations (MDG 13 l.185) :
    *  le monteur en tire la ligne « Météo : … », keyée par la Compétence du Test (`test.skill`/`test.spec`),
    *  SEUL lecteur des Précipitations hors du moteur de combat. Absent ou `undefined` : rien sur le pont. */

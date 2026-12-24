@@ -17,7 +17,7 @@ import { document } from '../grammaire/document';
 import {
   champsDAura,
   chefDeGuerreSchema,
-  conditionSchema,
+  conditionDe,
   controlerLeTestVise,
   exigerLeRenduDuGeste,
   mecaniqueDe,
@@ -53,7 +53,7 @@ const CONTEXTES_DISPENSABLES = ['perilDesEaux', 'premierJourEnMer'] as const sat
 const testMatchSchema = nommerChamps(z.strictObject({
   ...champsDuTestVise,
   specFromInstance: z.boolean().optional(),
-  when: conditionSchema.optional(),
+  when: conditionDe({ 'condition.enEspaceClos': 'admis' }).optional(),
   manual: z.boolean().optional(),
   /** CRB 021 l.514 */
   menaceDeLInstance: z.literal(true).optional(),

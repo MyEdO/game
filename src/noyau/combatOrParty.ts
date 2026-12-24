@@ -38,7 +38,7 @@ import {
   acteursEnJeu,
 } from './monde/combatants';
 import { combatantAtTile } from './monde/combatGeometry';
-import { distanceDeCombat } from './monde/footprint';
+import { distanceDeCombat } from './monde/lineOfSight';
 import { pointDeCase, type Pt } from './monde/path';
 import { champAttendSaFenetre } from './targetingHolder';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';

@@ -19,13 +19,21 @@ import { type Combatant, type ReverseQuery } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
 import { porteurParId } from './monde/combatants';
+import { estUnEspaceClos } from './monde/path';
 import { sourcesDeMonture } from './mount';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
-/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s` et l'Activité `activiteDuTest` dont le Test est celui. */
-export function conditionsTenues(s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle'> & Partial<CatalogueDeLaPartie>, activiteDuTest?: ActiviteDuTest): (cond: Condition) => boolean {
-  return (cond) => evalCondition(cond, { flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest }, catalogueDu(s));
+/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, l'Activité `activiteDuTest` dont le Test
+ *  est celui, et la case de son porteur (`estUnEspaceClos`), lue à la seule Condition qui la demande. LDB 10 l.19 */
+export function conditionsTenues(
+  s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle' | 'scene' | 'partyPos'> & Partial<CatalogueDeLaPartie>, activiteDuTest?: ActiviteDuTest,
+): (cond: Condition, porteur: Pick<Combatant, 'pos'>) => boolean {
+  const cat = catalogueDu(s);
+  return (cond, { pos }) => evalCondition(cond, {
+    flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest,
+    get enEspaceClos() { return !!s.scene && estUnEspaceClos(s.scene, pos ?? s.partyPos, cat); },
+  }, cat);
 }
 
 /** Un jet de Test de porteur désigné (`JetDeTest`), hors de la Puissance d'une armée. */

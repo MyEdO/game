@@ -5838,6 +5838,7 @@ export const fr = {
   // `hote/journal.ts`). AA 10 l.125-127
   'structCrit.collapse': "{name} s'effondre — une brèche s'ouvre.",
   'cf.effondrementDeLaPasserelle': "{name} chute de la passerelle qui s'effondre.",
+  'cf.effondrementDeLaPasserelleEnVol': "La passerelle s'effondre sous {name}, qui la quitte en volant.",
   'cf.effondrementDeLaPasserelleSansSurface': "{name} chute de la passerelle qui s'effondre : rien de praticable dessous où se recevoir.",
 
   // ── #1318 V8c₅ — JEUX DE TAVERNE : issue d'une manche/partie (`engine/tavernGame.ts`,
@@ -6357,6 +6358,8 @@ export const fr = {
   'codex.c.hiddenFromFoes': "la cible est cachée de l'ennemi",
   'codex.c.enPleineLumiere': 'le porteur est en pleine lumière',
   'codex.c.enPleineLumiere.non': "le porteur n'est pas en pleine lumière",
+  'codex.c.enEspaceClos': 'le porteur est en espace clos',
+  'codex.c.enEspaceClos.non': "le porteur n'est pas en espace clos",
   'codex.c.hiddenFromFoes.non': "la cible n'est pas cachée de l'ennemi",
   'codex.c.engaged': 'la cible est engagée avec un ennemi',
   'codex.c.engaged.non': "la cible n'est pas engagée avec un ennemi",

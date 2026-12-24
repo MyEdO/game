@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { distanceDeCombat, footprintChebyshev } from './footprint';
+import { footprintChebyshev } from './footprint';
+import { distanceDeCombat } from './lineOfSight';
 import { emptyScene } from './scene';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';

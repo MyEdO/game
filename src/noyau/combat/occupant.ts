@@ -19,7 +19,7 @@ import { tableTotale } from '../../lib/tableTotale';
 import { battleRng } from '../battleRng';
 import { castTargetBlock, jouerLeSortLance } from '../combatFlow';
 import type { Get, Set } from '../flowTypes';
-import { distanceDeCombat } from '../monde/footprint';
+import { distanceDeCombat } from '../monde/lineOfSight';
 import { rollSansPilote } from '../rollSeam';
 
 type SortDeLOccupant = Extract<OpDeLOccupant, { op: 'sortDeLOccupant' }>;

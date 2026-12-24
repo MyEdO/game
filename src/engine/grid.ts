@@ -24,6 +24,9 @@ export function chebyshev(a: GridPt, b: GridPt): number {
   return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 }
 
+/** Une coordonnée de la case du pas `i` d'un trajet droit de `de` à `vers` en `pas` pas de grille. */
+export const pasDuTrajet = (de: number, vers: number, i: number, pas: number): number => Math.round(de + ((vers - de) * i) / pas);
+
 /** Distance de règle entre deux points, dans l'unité du plan : Chebyshev sur une grille, euclidienne sur une échelle continue.
  *  LDB 15 l.12 ; CRB 035 l.7 */
 export const distanceEntre = (echelle: Echelle, a: GridPt, b: GridPt): number =>

@@ -61,6 +61,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'immunitePsychologique': return cond.kind === 'immunitePsychologique' ? cond : { kind: 'immunitePsychologique', who: ACTEUR };
     case 'hiddenFromFoes': return { kind: 'hiddenFromFoes' };
     case 'enPleineLumiere': return { kind: 'enPleineLumiere' };
+    case 'enEspaceClos': return { kind: 'enEspaceClos' };
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
     case 'elanEnJeu': return { kind: 'elanEnJeu' };
