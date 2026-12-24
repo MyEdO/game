@@ -3782,7 +3782,8 @@
         "quote": "Beggar"
       }
     ],
-    "coeur": "5e"
+    "coeur": "5e",
+    "mendicite": true
   },
   {
     "id": "batelier-5e",

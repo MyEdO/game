@@ -710,9 +710,9 @@ export const threatTierSchema = z.enum(['dangereuse', 'tresDangereuse', 'extreme
  *  ses Blessures de départ OU MOINS sort du combat : `targetId` désigne un membre de la rencontre
  *  (`MEMBRES_DE_LA_RENCONTRE`, son `entityId` = `Combatant.id` au spawn), et la victoire vient à son seuil OU
  *  quand aucun adversaire ne reste ; absent, CHAQUE adversaire sort ainsi, et la victoire vient quand aucun ne
- *  reste (`MDG 15 l.143`, `l.166-168`). Un navire amène son
+ *  reste (`MDG 15 l.138`, `l.146`). Un navire amène son
  *  pavillon, une créature est repoussée. Le RAW ne chiffre AUCUN seuil de reddition ; seul précédent
- *  chiffré, le monstre marin à la moitié de ses Blessures (`MDG 15 l.143`, `l.166-168`).
+ *  chiffré, le monstre marin à la moitié de ses Blessures (`MDG 15 l.138`, `l.146`).
  *  `atOrBelowPercent` reste une valeur ÉDITABLE par rencontre (AGENTS.md règle 7).
  *  `firstBlood` (#471) : DUEL JUDICIAIRE — « le premier sang est la première attaque qui cause une
  *  perte de plus de 3 Blessures […] ; un adversaire est incapable de continuer lorsqu'il est réduit

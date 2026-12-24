@@ -2,13 +2,14 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { nommerChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
 import { executeesDe } from '../grammaire/mecanique';
 import { champsDeRangeeDeVoyage, metaDeRangeeDeVoyage } from '../grammaire/tablesDeVoyage';
 
 export const file = 'problemes-vehicule.json';
 export const famille = 'config';
 
-export const rangee = nommerChamps(z.strictObject({
+export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...champsDeRangeeDeVoyage,
   /** La rangée subie si l'attelage n'est pas maîtrisé, plus vite que la marche. EDOC 07 l.284 */
   nonMaitrise: z.string().optional(),
@@ -18,9 +19,9 @@ export const rangee = nommerChamps(z.strictObject({
   plusViteQueLaMarche: z.string().optional(),
   vehicleOps: executeesDe().optional(),
   occupantOps: executeesDe().optional(),
-}), {
+}), { type: 'problemes-vehicule', exigeProse: true }), {
   ...metaDeRangeeDeVoyage,
-  desc: { label: 'texte', texte: { regime: 'narration', horsContrat: { motif: 'catalogue', preuve: 'src/data/schemas/defs/problemes-vehicule.ts:schema' } } },
+  ...META_PROSE,
   nonMaitrise: { label: 'rangée subie sans reprise de contrôle', texte: { regime: 'technique' } },
   nonMaitriseAuPas: { label: 'rangée subie sans reprise de contrôle, au pas', texte: { regime: 'technique' } },
   plusViteQueLaMarche: { label: 'rangée subie plus vite que la marche', texte: { regime: 'technique' } },

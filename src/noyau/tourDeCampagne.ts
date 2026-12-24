@@ -2441,11 +2441,14 @@ function ouvrirLeRound(get: Get, set: Set, rencontre: Extract<RencontreDuTour, {
   const s = get();
   const cat = catalogueDu(s);
   const stake = derivedStake(REGLE_DE_L_ESCARMOUCHE, cat);
-  const steps = ([0, 1] as const).map((camp) => garanti(monoStep({
+  const steps = ([0, 1] as const).map((camp) => {
+    const compagnies = dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom)));
+    return garanti(monoStep({
     id: `escarmouche-${rencontre.fait}-${round}-${camp}`, kind: 'escarmoucheDeRencontre',
-    label: dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom))), rollLabel: libelleDuTeste({ puissance: true }, cat),
-    difficulty: 'intermediaire', stake, monde: true, ligne: { valeur: puissances[camp], surLaCible: lignesDeLaSolde(s, rencontre.camps[camp]) }, teste: { puissance: true }, meta: { roundDeBataille: round },
-  }, cat), camp, 'Test de Puissance de l’escarmouche'));
+    label: compagnies, rollLabel: libelleDuTeste({ puissance: true }, cat),
+    difficulty: 'intermediaire', stake, monde: compagnies, ligne: { valeur: puissances[camp], surLaCible: lignesDeLaSolde(s, rencontre.camps[camp]) }, teste: { puissance: true }, meta: { roundDeBataille: round },
+  }, cat), camp, 'Test de Puissance de l’escarmouche');
+  });
   openSequence(get, set, { title: t('mbf.testSpectaculaire'), purpose: 'test', steps });
 }
 

@@ -242,7 +242,7 @@ describe('`exceptGroups` retranche ses porteurs de tout Groupe-cible, joker ou c
     expect(groupMatch('animaux-sauvages', groupesDe({ groups: ['race-a'] }, cat), cat)).toBe(false);
   });
 
-  it('cas canonique : Effrayé ou Haine (Animaux sauvages), EDOC 12 l.190, voit une bête ; ni une bête domestique, ni une bête Dressée, ni un monstre', () => {
+  it('cas canonique : Effrayé ou Haine (Animaux sauvages), EDOC 12 l.186, voit une bête ; ni une bête domestique, ni une bête Dressée, ni un monstre', () => {
     const cible = ciblePsy.groupe('animaux-sauvages');
     const effraye = combattantDeTest({ id: 'effraye', psychTraits: [{ type: 'phobie', cible, indice: 0 }] });
     const haineux = combattantDeTest({ id: 'haineux', psychTraits: [{ type: 'haine', cible }] });
@@ -296,7 +296,7 @@ describe('selonLOrdreDesGroupes — l’ordre de `groups.json`', () => {
   });
 });
 
-describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ; #3045)', () => {
+describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-192 ; #3045)', () => {
   it('un Talent porté accorde ses `grantGroups` ; un Talent sans Groupe, rien', () => {
     expect(groupesDe({ talents: [{ talentId: 'talent-a-groupes' }] }, cat)).toEqual(['groupe-du-talent']);
     expect(groupesDe({ talents: [{ talentId: 'talent-sans-groupe' }] }, cat)).toEqual([]);

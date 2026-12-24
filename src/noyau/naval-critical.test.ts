@@ -239,7 +239,7 @@ describe('un Critique de navire — l’équipage lié (crewIds) l’encaisse, e
     expect(banc.getState().battle!.log.map((l) => l.entree)).toContainEqual(expect.objectContaining({ sorte: 'sansObjet', nom: nomDe(s), raison: { motif: 'critiqueEcartee', cause: 'equipageEpargne' } }));
   });
 
-  it('Équipage sans marin exposé : les Critiques suivants de la file restent dus (l.584 ; MDG 15 l.152)', () => {
+  it('Équipage sans marin exposé : les Critiques suivants de la file restent dus (l.584 ; MDG 15 l.143)', () => {
     const { s } = armee(0);
     const banc = enBataille([s]);
     subirLesCritiques(banc, { coqueId: 'nav', file: ['aTirer', { id: 'coque' }] }, { localisation: 5, critique: 8 });

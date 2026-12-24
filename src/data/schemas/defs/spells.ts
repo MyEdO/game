@@ -160,6 +160,9 @@ const champs = {
   echec: flowDuRituel.optional(),
   /** LDB 46 l.119 */
   plusieursExemplaires: z.literal(true).optional(),
+  editionExclusive: z.literal(true).optional(),
+  /** LDB 48 l.588 ; CRB 071 l.507 */
+  protection: z.literal(true).optional(),
 };
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
@@ -212,6 +215,8 @@ const doc = document(
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
     echec: { label: 'Incantation ratée', hint: 'Effets joués quand le Test d’Incantation échoue' },
     plusieursExemplaires: { label: 'Plusieurs exemplaires', hint: 'Son texte permet de le relancer tant qu’il est actif' },
+    protection: { label: 'Sort de protection', hint: 'Sort qui garde des coups, des tirs ou de la magie : ce que lisent les attributs de Domaine' },
+    editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre ce Sort.' },
   },
   {
     codex: { keys: ['spells'] },

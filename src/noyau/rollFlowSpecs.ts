@@ -82,8 +82,7 @@ import { TestOutcome } from '../engine/testOutcome';
 import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
 import { d100, plageNaturelle } from '../engine/dice';
-import { seaMagicContext, touchActors } from './combatOrParty';
-import { magieDuLieu } from './magieDuLieu';
+import { touchActors } from './combatOrParty';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { arreterLeTestEtendu } from './testsDeScene';
 import { garanti } from '../lib/garanti';
@@ -1213,7 +1212,8 @@ export const FLOWS = paresseux({
       const target = actorIn(s, p.targetId); const spell = effectiveSpellOf(p, actor, cat);
       if (!actor || !target || !spell) return undefined;
       const { mods } = previewCast(s, p, actor, target, spell, null, cat);
-      return { ...malusDeLaLigne({ mods }, cat), dr: 0, apresLeDe: Math.min(0, castTestDRModsInconditionnels(actor, 'incantation', { spell, sea: seaMagicContext(s), env: magieDuLieu(s) }, cat)) };
+      const { sea, env } = jetNaturelDIncantation(s, p, actor, target, spell, cat);
+      return { ...malusDeLaLigne({ mods }, cat), dr: 0, apresLeDe: Math.min(0, castTestDRModsInconditionnels(actor, 'incantation', { spell, sea, env }, cat)) };
     },
     onRoll: (get, set) => {
       lancerLIncantation(get, set);
@@ -1931,7 +1931,7 @@ export const FLOWS = paresseux({
       // fenêtre rend.
       const effTarget = p.ligne.target;
       const cible = cibleDe(p.ligne);
-      const jet: JetDeTest = { porteur: p.heroId, teste: p.teste };
+      const jet: JetDeTest = { porteur: p.heroId, teste: p.teste, ...contexteDuJet(p) };
       if (forced) {
         if (p.success) return null; // rien à forcer si DÉJÀ réussie
         // Résilience « vous choisissez le résultat » (LDB 17 l.68) : LE MEILLEUR dé (`bestForcedRoll`) → DR MAXIMUM.

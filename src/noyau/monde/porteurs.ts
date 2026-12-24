@@ -46,7 +46,7 @@ export function sourcesPsyEnVue(
   ];
 }
 
-/** #3045 Q4 ; EDOC 12 l.170-197 */
+/** #3045 Q4 ; EDOC 12 l.170-192 */
 export function etiquettesDesObjetsPortes(porteur: Combatant, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Extract<SourceEnVue, { genre: 'etiquette' }>[] {
   if (porteur.dead || porteur.outOfRencontre) return [];
   return (porteur.items ?? []).flatMap((objet) => {
