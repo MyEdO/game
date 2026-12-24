@@ -2698,7 +2698,7 @@ export function createCombatSlice(get: Get, set: Set) {
       } else if (refuseSi(get, set, () => refusHorsDEtatDAgir(lanceur, s.catalogue))) return;
       // LDB 46 l.160 ; LDB 09 l.30
       if (!knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
-      const target = dispellableSpellsOn([...acteursEnJeu(s)]).find((d) => d.spellId === spellId && d.casterId === porteurId);
+      const target = dispellableSpellsOn([...acteursEnJeu(s)], battle?.zones).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
       const step = etapeDeDissipation(get, lanceur, target);
       if (!step) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });

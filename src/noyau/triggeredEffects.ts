@@ -312,11 +312,25 @@ export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it
  *  `firePsychEffects`) injecte ses pions ; les KINDS « durs » (arme/trait/qualité/talent) n'en ont pas. */
 const isStatusSource = (s: TriggerSource): boolean => s.key.startsWith('cond:') || s.key.startsWith('psy:');
 
-/** Effets déclenchés NON-statut à plat (Atouts d'arme → Traits → Qualités → Talents) — sous-vue de
- *  `effectSourcesOf`. Les États/psy ont leur propre dispatch (avec pions), d'où le filtre. Ordre RNG figé. */
-function effectsOf(actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined, cat: Catalogue): TriggeredEffect[] {
-  return effectSourcesOf(actor, resolveTrapping, weapon, cat).filter((s) => !isStatusSource(s)).flatMap((s) => s.effects);
+/** Effets déclenchés NON-statut (Atouts d'arme → Traits → Qualités → Talents) — sous-vue de `effectSourcesOf`, ceux de
+ *  chaque effet actif à part, avec lui, les autres à plat. Les États/psy ont leur propre dispatch (avec pions), d'où le
+ *  filtre. Ordre RNG figé. */
+function effectsOf(actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined, cat: Catalogue): Pick<TriggerSource, 'effects' | 'actif'>[] {
+  const lots: Pick<TriggerSource, 'effects' | 'actif'>[] = [];
+  for (const { effects, actif } of effectSourcesOf(actor, resolveTrapping, weapon, cat).filter((s) => !isStatusSource(s))) {
+    const dernier = lots[lots.length - 1];
+    if (lots.length && !dernier.actif && !actif) dernier.effects = [...dernier.effects, ...effects];
+    else lots.push({ effects, actif });
+  }
+  return lots;
 }
+
+/** Ce que l'effet actif `e` transmet à ce que ses effets déclenchés posent : sa durée restante et le Sort qui l'a posé.
+ *  LDB 46 l.119, l.160 */
+export const sortDeLEffet = ({ duration, spell, sourceSpellId }: ActiveEffect): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'sourceSpell' | 'sourceSpellId'> => ({
+  ...(duration.scale === 'rounds' ? { defaultDurationRounds: duration.left } : duration.scale === 'clock' ? { defaultUntilTime: duration.until } : {}),
+  ...(spell ? { sourceSpell: spell } : {}), ...(sourceSpellId ? { sourceSpellId } : {}),
+});
 
 /** Une SOURCE d'effets déclenchés du combattant, AVEC son identité (`key`) et son plafond (`cap`) —
  *  nécessaires aux ATTAQUES GRATUITES (imputation /Round par source ; plafond par source). `stacks` = pions
@@ -426,6 +440,8 @@ export interface TriggerCtx {
   /** Le Sort dont l'attribut se joue, sa durée et son identité dissipable : versés aux seuls effets qui lisent `sortEnJeu`.
    *  CRB 071 l.507 ; CRB 074 l.11, l.39 */
   sort?: () => Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'sourceSpell' | 'sourceSpellId'>;
+  /** L'effet actif qui porte ces effets (`TriggerSource.actif`) : ce qu'ils posent en hérite (`sortDeLEffet`). LDB 46 l.119, l.160 */
+  actif?: ActiveEffect;
   victim?: Combatant; weapon?: Weapon; margin?: number; woundsDealt?: number;
   /** Le jet pour toucher de la touche (`OpsCtx.jet`). */
   jet?: JetPourToucher;
@@ -800,6 +816,7 @@ export function applyTriggeredEffects(
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
       return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, issue: ctx.margin === undefined ? undefined : issueDeMarge(ctx.margin), source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, ...(ctx.maladresse ? { maladresse: ctx.maladresse } : {}), armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+        ...(ctx.actif ? sortDeLEffet(ctx.actif) : {}),
         ...(ctx.sort && flowLitLaCondition(eff.flow, 'sortEnJeu') ? ctx.sort() : {}),
         origineDuCoup: trigger === 'onCrit' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
@@ -873,7 +890,8 @@ export function exercerSurLaCible(
 export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
   const etat = get();
   const cat = catalogueDu(etat);
-  const lines = applyTriggeredEffects(get, actor, effectsOf(actor, objetDuNarratif(etat.campaignNarratif, cat), ctx.weapon, cat), trigger, ctx);
+  const lines = effectsOf(actor, objetDuNarratif(etat.campaignNarratif, cat), ctx.weapon, cat)
+    .flatMap(({ effects, actif }) => (effects.some((e) => e.trigger === trigger) ? applyTriggeredEffects(get, actor, effects, trigger, { ...ctx, actif }) : []));
   lines.push(...fireConditionEffects(get, actor, trigger, ctx)); // États dispatchés EXACTEMENT comme Traits
   lines.push(...firePsychEffects(get, actor, trigger, ctx)); // états PSY (Frénésie…) — MÊME folding générique
   return lines;
@@ -945,22 +963,25 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
   const out: TriggerSource[] = [];
   for (const cond of actor.conditions ?? []) {
     const d = entreeDe('etats', cond.id, cat);
+    if (!d?.effects?.length) continue;
     const blessent = pionsQuiBlessent(actor, cond.id, cat);
-    if (!d?.effects?.length || !blessent) continue;
     const reduce = d.stacksReducedBy ? featureLevel(actor, d.stacksReducedBy as keyof CombatFeature, cat) : 0; // Hémorragique − Endurci…
     // Part DÉRIVÉE du pion (`derivedFrom.stacks`, socle #1599) : un fait passif vivant la porte, donc elle n'est ni
     // récupérable ni dissipable (`retireEtat` y est déjà inerte). D'un pion ENTIÈREMENT dérivé, seul le GAIN joue ses
     // effets : ceux de sa récupération rouleraient un Test qui ne peut rien lever (#1695, LDB 48 l.495 ; CRB 042 l.119).
     // Un pion NATIF posé par-dessus reste, lui, pleinement joué, sur sa part native seule.
     const derive = cond.derivedFrom?.stacks ?? 0;
-    const joues = derive >= (cond.value ?? 1) ? d.effects.filter(({ trigger }) => trigger === 'onGainCondition') : d.effects;
+    const natifs = (cond.value ?? 1) - derive;
+    // Des pions sans prise ne taisent que les Dégâts de l'État. LDB 85 l.134, l.174 ; VDM 13 l.510
+    const joues = (natifs <= 0 ? d.effects.filter(({ trigger }) => trigger === 'onGainCondition') : d.effects)
+      .filter(({ flow }) => blessent > 0 || !flowPorteUneOp(flow, (op) => op.op === 'wounds'));
     // CRB 042 l.73, l.103
     const aSonRound = joues.filter(({ tousLes }) => tousLes == null || estPeriodeDHorloge(tousLes) || ((cond.roundsDepuisLaPose ?? 0) > 0 && (cond.roundsDepuisLaPose ?? 0) % Math.max(1, valeurSansTirage(tousLes, actor, cat)) === 0));
     // LDB 18 l.120, l.150, l.179
     const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? aSonRound : aSonRound.filter(({ trigger, flow }) =>
       trigger !== 'onRoundEnd' || !flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id));
     if (!effects.length) continue;
-    out.push({ effects: withSource(withArg(effects, difficulteDeLEtat(cond, cat)), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, blessent - derive - reduce), ...(d.condition ? { condition: true as const } : {}) });
+    out.push({ effects: withSource(withArg(effects, difficulteDeLEtat(cond, cat)), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, (blessent ? Math.min(blessent, natifs) : natifs) - reduce), ...(d.condition ? { condition: true as const } : {}) });
   }
   return out;
 }

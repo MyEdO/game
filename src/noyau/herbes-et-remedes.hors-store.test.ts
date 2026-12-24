@@ -152,7 +152,7 @@ describe('leverLEffetDurable lève aussi les modificateurs d’incantation de l�
     emitCombatEvent('onCastResolved', { get: banc.getState, set: banc.setState, battle: undefined as never, self: c, sink: (e) => lignes.push(e), triggerCtx: {} });
     expect(castPenaltyMod(c, 'langue', undefined, CAT)).toBe(-5);
     expect(c.activeEffects ?? []).toEqual([]);
-    expect(lignes.length).toBeGreaterThan(0);
+    expect([...lignes, ...banc.getState().pendingLogQueue].length).toBeGreaterThan(0);
   });
 
   it('un objet qui n’a rien posé n’a rien à lever', () => {

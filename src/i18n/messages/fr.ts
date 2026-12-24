@@ -6992,6 +6992,7 @@ export const fr = {
   'codex.op.chaine.parDR': ', {v} rebond(s)',
   'codex.op.parRound': 'déclenche à chaque Round : {ops}',
   'codex.op.finDeDuree': 'à l’expiration de la durée : {flow}',
+  'codex.op.finDeDuree.dissipation': 's’il est dissipé : {flow}',
   'codex.op.gesteOffert': 'offre à son porteur, pendant la durée, {cout}{cible} : {flow}{delai}',
   'codex.op.gesteOffert.action': 'une Action',
   'codex.op.gesteOffert.mouvement': 'un Mouvement',

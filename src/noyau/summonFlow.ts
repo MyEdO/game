@@ -11,7 +11,7 @@
  * franchissement de Round une fois sa durée écoulée, ou si le lanceur tombe (`despawnIfCasterDown`,
  * minions morts-vivants liés au sorcier).
  */
-import type { Combatant } from '../engine/types';
+import type { ActiveEffect, Combatant } from '../engine/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { BattleState } from './etat';
@@ -104,6 +104,8 @@ export interface SummonOpts extends DrsDuCtx {
   label?: string;
   /** Id du sort source (absent pour un death-spawn de trait). */
   spellId?: string;
+  /** Le Sort source, dissipable ; absent d'une Prière. LDB 46 l.160 */
+  spell?: ActiveEffect['spell'];
   /** Centre de la zone visée du Sort ; absent, la place du lanceur. LDB 50 l.94, l.106 */
   centre?: Pt;
   /** Celui que vise l'op : la créature qui `empoigne` arrive à son contact et le tient. VDM 11 l.504 */
@@ -163,6 +165,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
       ...(cercle ? { cercle } : opts.rounds != null ? { expiresAtRound: battle.round + opts.rounds } : {}),
       ...(summon.despawnIfCasterDown ? { despawnIfSummonerDown: true } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
+      ...(opts.spell ? { spell: opts.spell } : {}),
       ...(poste && bien ? { poste: { bien, id: poste.id } } : {}),
       ...(proie ? { empoigne: proie.id } : {}),
     };
@@ -182,7 +185,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
 
 /**
  * Dissipe les invocations expirées, au franchissement de Round ou à la fin d'une prise : durée écoulée (`round` a dépassé
- * `expiresAtRound`), lanceur hors de combat (`despawnIfSummonerDown`) OU cible de la prise libérée (`empoigne`, VDM 11 l.512). Chacune sort de la rencontre
+ * `expiresAtRound`), lanceur hors de combat (`despawnIfSummonerDown`) OU cible de la prise libérée (`empoigne`, VDM 11 l.511). Chacune sort de la rencontre
  * (`sortirDeLaRencontre`, raison `finDInvocation`), puis quitte la bataille (combattants, et ordre par `sortirDeLOrdre`) ;
  * rend leurs faits. Une créature sortie de son `cercle` y gagne d'abord son sursis. LDB 46 l.93 ; LDB 47 l.29 ; LDB 50 l.43, l.94, l.106 ; LDB 43 l.234 ; RM 48 l.435
  */

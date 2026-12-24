@@ -85,14 +85,14 @@ export function echeancesDuPas(get: Get, minutes: number): EcheanceDHorloge[] {
 export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle, rang }: EcheanceDHorloge, retenues: ExpositionRetenue[]): EntreeDuJournal[] {
   const source = sourcesACadence(get, h).get(cle);
   if (!source) return [];
-  const { stacks, affliction } = source;
+  const { stacks, affliction, actif } = source;
   const onCorruptionExposure: ExpositionALaCorruption = (cible, source, nature, difficulty) => {
     const i = retenues.findIndex((r) => r.cible === cible.id);
     if (i < 0) retenues.push({ cible: cible.id, source, nature, difficulty });
     else if (EXPOSURE_LADDER.indexOf(source.niveau) > EXPOSURE_LADDER.indexOf(retenues[i].source.niveau)) retenues[i] = { cible: cible.id, source, nature, difficulty };
     return [];
   };
-  return applyTriggeredEffects(get, h, [source.effects[rang]], 'onHorloge', { set, now: minute, stacks, affliction, onCorruptionExposure });
+  return applyTriggeredEffects(get, h, [source.effects[rang]], 'onHorloge', { set, now: minute, stacks, affliction, actif, onCorruptionExposure });
 }
 
 /** Un Test d'Exposition par cible des Influences `retenues`. ADE II 04 l.166, l.183 */

@@ -19,7 +19,7 @@ import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/
 import type { CastResult } from '../../engine/magic';
 import type { SpellData } from '../../data';
 import { chebyshev, porteeEnCases } from '../../engine/grid';
-import type { Combatant, EffectSource } from '../../engine/types';
+import type { ActiveEffect, Combatant, EffectSource } from '../../engine/types';
 import type { FormuleSansTirage, GameOp, PerSL, RaisonSansObjet } from '../../engine/ops';
 import { type OpsCtx } from '../../engine/ops';
 import { slBonus, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
@@ -77,6 +77,8 @@ export interface BattleZone {
    *  Le Test de traversée (`crossTest`) en DÉRIVE son enjeu et son renvoi Codex (#1262 V2 L6d) :
    *  sans elle, la fenêtre demanderait un jet sans dire ce qui barre le passage. */
   source?: EffectSource;
+  /** Le Sort qui l'a posée, avec son lanceur, comme `ActiveEffect.spell` : sa Dissipation la dissipe. LDB 46 l.160 */
+  spell?: ActiveEffect['spell'];
   /** Le Domaine où son lanceur a lancé le sort qui la pose (`domaineDuLancement`), figé à la pose : elle survit à son
    *  lanceur. LDB 47 l.309 */
   domainId?: { id: string };
