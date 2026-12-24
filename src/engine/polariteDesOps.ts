@@ -67,6 +67,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'gainResource': return montantSigne(op, cat) > 0;
     case 'corruption': return montantSigne(op, cat) < 0;
     case 'ap': return montantSigne({ amount: op.amount }, cat) > 0;
+    case 'echecDExposition': return op.retire === true;
     case 'castPenalty': return (op.mod ?? 0) > 0 && !op.blocked && !op.maxZeroDR;
     default: return false;
   }
@@ -79,10 +80,11 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'condition': return true;
     case 'corruption': return montantSigne(op, cat) > 0;
     case 'suffocate': case 'exposeDisease': case 'contractDisease':
-    case 'blessureCritique': case 'fracturer': case 'damageArmour': case 'damageWornGear': case 'echecDExposition': case 'deityBan': case 'prayerForAction': case 'push':
+    case 'blessureCritique': case 'fracturer': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'armourPierce': case 'suppressTalents': case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
     case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'detourneDuLanceur':
       return true;
+    case 'echecDExposition': return !op.retire;
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
     case 'severiteSubie': return op.amount > 0;
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;

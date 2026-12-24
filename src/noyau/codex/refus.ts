@@ -152,6 +152,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'advancedSkillOutOfCareer': case 'skillNotAcquirable': return { qui: r.qui, competence: refLabel('skills', r.competence, undefined, cat) };
     case 'sansOutils': case 'sansAtelier': return { qui: r.qui, metier: refLabel('skills', r.metier, undefined, cat) };
     case 'metierHorsDeLOuvrage': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), metiers: r.metiers.map((m) => refLabel('skills', m, undefined, cat)).join(', ') };
+    case 'matiereManquante': return { objet: refLabel('trappings', r.objet, undefined, cat), matiere: refLabel('trappings', r.matiere, undefined, cat), qui: r.qui };
     case 'composantManquant': return {
       qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), n: r.unites, s: pluriel(r.unites),
       creatures: r.creatures.map((c) => refLabel('creatures', { id: c }, undefined, cat)).join(t('refus.composantManquant.ou')),

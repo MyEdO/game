@@ -56,7 +56,14 @@ import {
   estMention,
 } from '../data/schemas/catalogue/objets';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { coucheDArmureSchema, etatDeRecolteSchema, type CoucheDArmure, type EssaiDArmure, type MatiereDArmure } from '../data/schemas/grammaire/valeurs';
+import {
+  coucheDArmureSchema,
+  etatDeRecolteSchema,
+  type CoucheDArmure,
+  type EffetDurableId,
+  type EssaiDArmure,
+  type MatiereDArmure,
+} from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import type { ArmeDerivee, ConsequenceDeManiement, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
@@ -614,13 +621,19 @@ const unitesDuLot = (t: Pick<TrappingData, 'categorie' | 'packSize'>): number =>
 export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<TrappingData, 'price' | 'specsSource'>, cat: Catalogue): TrappingData['price'] =>
   sujetDeLObjet(t, i.spec, cat)?.prix ?? t.price;
 
+/** La part qui reste au lot `i`, son unité entamée comptée à ses doses restantes (`TrappingData.doses`). HEPG 09 l.152 */
+export function partRestante(i: Pick<ItemInstance, 'trappingId' | 'dosesPrises' | 'qty'>, cat: Catalogue): number {
+  const doses = i.dosesPrises && entreeDe('trappings', i.trappingId, cat)?.doses;
+  return doses ? 1 - (i.dosesPrises ?? 0) / doses / unitesDeLObjet(i) : 1;
+}
+
 /** Le prix listé de l'objet `i` en sous de cuivre, pour son lot : son prix d'instance (`valeurDInstance`), sinon le prix de
  *  sa fiche `t` sous sa Fabrication et à sa Taille (`prixDeLaFiche`, `facteurDePrixDeLObjet`) et celui de ses matières ; 0 sans prix. LDB 60 l.11,
  *  l.42 ; ADE II 02 l.751 ; CRB 087 l.56 */
-export function prixListeDeLObjet(i: Pick<ItemInstance, 'valeurDeMarche' | 'recolte' | 'qualities' | 'trappingId' | 'sizeFor' | 'spec'> & { enc?: number }, t: Pick<TrappingData, 'price' | 'specsSource'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+export function prixListeDeLObjet(i: Pick<ItemInstance, 'valeurDeMarche' | 'recolte' | 'qualities' | 'trappingId' | 'sizeFor' | 'spec' | 'dosesPrises' | 'qty'> & { enc?: number }, t: Pick<TrappingData, 'price' | 'specsSource'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const propre = valeurDInstance(i, cat);
   if (propre) return toBrass(propre);
-  const prix = t && prixDeLaFiche({ price: prixDeFicheDeLObjet(i, t, cat), qualities: i.qualities }, facteurDePrixDeLObjet(i, cat), cat);
+  const prix = t && prixDeLaFiche({ price: prixDeFicheDeLObjet(i, t, cat), qualities: i.qualities }, partRestante(i, cat) * facteurDePrixDeLObjet(i, cat), cat);
   return prix ? toBrass(prix) + matieresEmployees(i, cat).reduce((n, m) => n + m.prix, 0) : 0;
 }
 
@@ -957,11 +970,13 @@ export function giveTrappingLabel(
  *  pour les objets du narratif et les objets personnalisés. SOURCE UNIQUE de l'affichage
  *  du nom d'un objet catalogué (fiche/sac/pickers) : un objet CATALOGUÉ ne rend jamais son id brut, même si
  *  son champ `label` a dérivé (save ancienne, donnée fautive). Une pièce récoltée dit son état. */
-export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType' | 'ebauche' | 'recolte'>, cat: Catalogue = catalogueDuProcessus()): string {
+export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType' | 'ebauche' | 'recolte' | 'dosesPrises'>, cat: Catalogue = catalogueDuProcessus()): string {
   if (!it.trappingId) return it.label;
   const categorie = groupeDeSiege(it.subType, cat) ? 'siegeEngines' : 'trappings';
   const nom = refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label, cat);
   if (it.recolte) return t('objet.recolte', { objet: nom, etat: libelleDeValeur(etatDeRecolteSchema, it.recolte.etat) });
+  const doses = it.dosesPrises && entreeDe('trappings', it.trappingId, cat)?.doses;
+  if (doses) return t('objet.entame', { objet: nom, reste: doses - (it.dosesPrises ?? 0), doses });
   return it.ebauche ? t('objet.ebauche', { objet: nom }) : nom;
 }
 
@@ -2435,11 +2450,11 @@ export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogu
   return 'usee';
 }
 
-/** L'armure que l'op `visee` userait chez `c` : la première pièce portée qui protège encore une Localisation, sinon, pour le cuir, la
- *  Localisation de son armure de Trait ; `undefined` sans rien à user. LDB 47 l.238 ; TOS 20 l.9 */
-export function armureAUser(c: Combatant, visee: Extract<GameOp, { op: 'damageArmour' }>, cat: Catalogue = catalogueDuProcessus()): { loc: HitLocation; piece?: ItemInstance } | undefined {
+/** L'armure que l'op `visee` userait chez `c` : l'exemplaire porteur de l'effet, même rangé, sinon la première pièce portée, qui protège
+ *  encore une Localisation, sinon, pour le cuir, la Localisation de son armure de Trait ; `undefined` sans rien à user. LDB 47 l.238 ; TOS 20 l.9 */
+export function armureAUser(c: Combatant, visee: Extract<GameOp, { op: 'damageArmour' }>, cat: Catalogue = catalogueDuProcessus(), exemplaire?: string): { loc: HitLocation; piece?: ItemInstance } | undefined {
   for (const piece of c.items ?? []) {
-    if (!piece.equipped || piece.kind !== 'armor') continue;
+    if (piece.kind !== 'armor' || (exemplaire === undefined || !visee.objet ? !piece.equipped : piece.uid !== exemplaire)) continue;
     if (visee.objet ? piece.trappingId !== visee.objet.id : matiereDuGroupe(piece.subType, cat) !== 'leather') continue;
     const loc = (piece.locs ?? []).find((l) => armureUtilisableA(piece, l, cat) && paNette(piece, l, cat) > 0);
     if (loc) return { loc, piece };
@@ -2450,8 +2465,8 @@ export function armureAUser(c: Combatant, visee: Extract<GameOp, { op: 'damageAr
 }
 
 /** LDB 47 l.238 ; TOS 20 l.9 */
-export function userLArmure(c: Combatant, visee: Extract<GameOp, { op: 'damageArmour' }>, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
-  const armure = armureAUser(c, visee, cat);
+export function userLArmure(c: Combatant, visee: Extract<GameOp, { op: 'damageArmour' }>, cat: Catalogue = catalogueDuProcessus(), exemplaire?: string): FaitDObjet | null {
+  const armure = armureAUser(c, visee, cat, exemplaire);
   if (!armure) return null;
   const { piece, loc } = armure;
   if (!piece) {
@@ -2461,6 +2476,22 @@ export function userLArmure(c: Combatant, visee: Extract<GameOp, { op: 'damageAr
   const fait = subirLeDommage(c, piece, () => endommagerLaPieceA(c, piece, loc, cat), cat);
   recomputeLoadout(c, cat);
   return fait;
+}
+
+/** L'exemplaire de `c` où poser l'effet durable `effet` de l'objet `id` : le premier porté, sinon le premier rangé, qui ne l'a
+ *  pas encore. TOS 20 l.9 */
+export function exemplaireSansEffet(c: Combatant, id: string, effet: EffetDurableId): ItemInstance | undefined {
+  const libres = (c.items ?? []).filter((i) => i.trappingId === id && !i.destroyed && !i.effetsDurables?.includes(effet));
+  return libres.find((i) => i.equipped) ?? libres[0];
+}
+
+/** Lève l'effet durable `effet` de l'exemplaire `it` ; l'avait-il ? TOS 20 l.9 */
+export function leverDeLExemplaire(it: ItemInstance, effet: EffetDurableId): boolean {
+  if (!it.effetsDurables?.includes(effet)) return false;
+  const restants = it.effetsDurables.filter((e) => e !== effet);
+  if (restants.length) it.effetsDurables = restants;
+  else delete it.effetsDurables;
+  return true;
 }
 
 /** Score de dégâts approximatif pour le tri (composante fixe ; « Spécial » → 0). */

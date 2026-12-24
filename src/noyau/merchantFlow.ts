@@ -7,7 +7,7 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
-  essaiPour, recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingRef, objetALaTaille, prixDeFicheDeLObjet, trappingDuCatalogue, objetTenu, revelerLObjet, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
+  essaiPour, recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingRef, objetALaTaille, prixDeFicheDeLObjet, trappingDuCatalogue, objetTenu, revelerLObjet, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, partRestante, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
   refusDOter,
 } from '../engine/items';
 import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
@@ -1276,7 +1276,7 @@ function valeurNette(item: ItemInstance, fiche: TrappingData | undefined, cat: C
 
 /** Le prix d'un objet du catalogue à sa qualité et à sa version de Taille, au facteur `facteur`, en sous de cuivre. */
 const prixDeLObjetPorte = (item: ItemInstance, fiche: TrappingData | undefined, facteur: number, cat: Catalogue): number => {
-  const prix = fiche && prixDeLaFiche({ price: prixDeFicheDeLObjet(item, fiche, cat), qualities: item.qualities }, facteur * facteurDePrixDeLObjet(item, cat), cat);
+  const prix = fiche && prixDeLaFiche({ price: prixDeFicheDeLObjet(item, fiche, cat), qualities: item.qualities }, facteur * partRestante(item, cat) * facteurDePrixDeLObjet(item, cat), cat);
   return prix ? toBrass(prix) + Math.round(matieresEmployees(item, cat).reduce((n, m) => n + m.prix, 0) * facteur) : 0;
 };
 

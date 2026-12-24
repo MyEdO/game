@@ -82,7 +82,7 @@ import { actorIn, porteurParId, porteursDuGroupe } from './monde/combatants';
 import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { consignerLaDose, runConsumable } from './consumableFlow';
-import { usageConsommeLObjet } from '../engine/consumables';
+import { epuiserUneDose, usageConsommeLObjet } from '../engine/consumables';
 import { objetTenu, retirerLesUnites } from '../engine/items';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { PendingHeal, PendingSurgery } from './pendings';
@@ -462,12 +462,13 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
   finirLeSoin(get, set, ph, log);
 }
 
-/** Une unité de l'objet d'uid `uid` sort de l'inventaire de son porteur, dite dans `log` : l'inventaire qui lui reste, à écrire
+/** Une dose de l'objet d'uid `uid` se prend, et l'unité épuisée (`epuiserUneDose`) sort de l'inventaire de son porteur, dite dans `log` : l'inventaire qui lui reste, à écrire
  *  par `ecrireLesPorteurs` ; `null` sans cet objet. */
 function userLaFourniture(s: JeuDuNoyau, uid: string | null, log: EntreeDuJournal[]): Parameters<typeof ecrireLesPorteurs>[1] | null {
   const porteur = uid === null ? undefined : structuredClone(actorIn(s, porteurDeLObjet(s, uid) ?? ''));
   if (!porteur || uid === null) return null;
-  retirerLesUnites(porteur, { [uid]: 1 }, log, { entite: entiteDAction('soins')! }, s.catalogue);
+  const item = porteur.items?.find((i) => i.uid === uid);
+  if (item && epuiserUneDose(item, objetDuNarratif(s.campaignNarratif, s.catalogue))) retirerLesUnites(porteur, { [uid]: 1 }, log, { entite: entiteDAction('soins')! }, s.catalogue);
   return { [porteur.id]: () => porteur.items ?? [] };
 }
 

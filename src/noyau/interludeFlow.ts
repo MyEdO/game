@@ -4,6 +4,7 @@
  * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.191 ;
  * CRB 044 l.21-25
  */
+import { drDesMatieres } from '../engine/qualities/craftEconomy';
 import {
   estDetenu,
   herosDeLInterlude,
@@ -1548,7 +1549,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
   const mod = preJet.mods.reduce((n, m) => n + m.value, 0);
   const ligneDeMod = mod ? { mod, modLabel: preJet.mods.map((m) => m.label).join(' + ') } : {};
   const dr = modificateursDeLActivite(get(), heroId, def.id).reduce((n, m) => n + (m.dr ?? 0), 0)
-    + (def.resolver === 'craftExtended' ? h.craft?.drDuPlan ?? 0 : 0);
+    + (def.resolver === 'craftExtended' && h.craft ? (h.craft.drDuPlan ?? 0) + drDesMatieres(h.craft.atouts, cat) : 0);
   set({
     pendingActivity: {
       heroId, kind: 'catalog', activityId, label: def.label,

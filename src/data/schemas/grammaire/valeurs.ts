@@ -403,6 +403,8 @@ export const drunkennessOutcomeSchema = enumNomme({
   belligerent: 'Tous, un par un',
   blackout: 'Trou noir (gueule de bois)',
 });
+/** L'id d'un effet durable (`effetDurableSchema`). */
+export type EffetDurableId = z.infer<typeof effetDurableSchema>;
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -1381,6 +1383,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   waterContainer: z.boolean().optional(),
   improvisedWithoutCharge: z.boolean().optional(),
   prolongeLeContact: z.boolean().optional(),
+  irreparable: z.boolean().optional(),
 }), {
   preventForcedDrop: { label: 'Empêche la perte forcée' },
   weatherProtection: { label: 'Protection contre les intempéries' },
@@ -1400,6 +1403,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   waterContainer: { label: 'Récipient d’eau' },
   improvisedWithoutCharge: { label: 'Improvisée sans Charge' },
   prolongeLeContact: { label: 'Prolonge le contact d’un Sort' },
+  irreparable: { label: 'Dégâts irréparables' },
 });
 
 /** Une capacité de `itemCapabilitiesSchema`, nommée par le libellé de son champ (`skills.tool.capability`). */

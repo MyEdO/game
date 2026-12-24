@@ -332,13 +332,6 @@
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
   },
   {
-    "id": "4e/elfes#ameliorations-du-chantier-silverwave-flotteur-outrigger",
-    "type": "raw.manifest",
-    "label": "Améliorations du chantier Silverwave : flotteur (Outrigger)",
-    "ticket": "#7494",
-    "bloque": "SWC 03 l.1152-1154 : prix et poids par Taille de coque, +25 % à la contenance ; aucune entrée de `naval-traits.json`"
-  },
-  {
     "id": "4e/elfes#carriere-maitre-des-epees-swordmaster",
     "type": "raw.manifest",
     "label": "Carrière : Maître des épées (Swordmaster)",
@@ -365,27 +358,6 @@
     "label": "Sanctuaires et prêtres elfes",
     "ticket": "#7492",
     "bloque": "HEPG 44 l.195 et l.209-228 : ni Incantation renforcée au sanctuaire de son dieu, ni Carrières de prêtre elfe (Niveaux 3 à 5 depuis le Mage de Niveau 2), ni sacrifices, ni préceptes"
-  },
-  {
-    "id": "4e/elfes#cultes-des-plaisirs-pacte-avec-slaanesh-et-priere-a-atharti",
-    "type": "raw.manifest",
-    "label": "Cultes des plaisirs : pacte avec Slaanesh et prière à Atharti",
-    "ticket": "#7494",
-    "bloque": "HEPG 48 l.29 et l.33 : seule la fiche `regles.json › invocation-d-atharti` les cite ; ni le +2 DR et la Corruption Mineure du Sombre pacte, ni la prière qui annule la Corruption de Slaanesh ne se jouent"
-  },
-  {
-    "id": "4e/elfes#aeskhaine-et-la-folie-de-khaine",
-    "type": "raw.manifest",
-    "label": "Aeskhaine et la Folie de Khaine",
-    "ticket": "#7494",
-    "bloque": "HEPG 49 l.23 : rien au jeu ne fait tomber un Elfe dans l'Aeskhaine, le livre ne donnant ni durée au yenlui Sombre ni Test"
-  },
-  {
-    "id": "4e/elfes#invoquer-khaine-priere-individuelle-et-priere-rituelle",
-    "type": "raw.manifest",
-    "label": "Invoquer Khaine : prière individuelle et prière rituelle",
-    "ticket": "#7494",
-    "bloque": "HEPG 49 l.45 : la prière individuelle avant un combat, son Animosité envers la faction ou l'espèce adverse puis sa Haine à la seconde, et la Haine que risque la Frénésie du rituel, n'ont pas de vocabulaire"
   },
   {
     "id": "4e/elfes#tor-koruali-crimes-peines-et-gemmes-ataraciques",

@@ -1,0 +1,228 @@
+/** Les effets que porte un exemplaire, et ceux qu'un usage laisse. TOS 20 l.9 ; TOS 21 l.7, l.23 ; HEPG 09 l.139-160, l.186 */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { dayIndex, minutesParSemaine } from '../engine/clock';
+import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
+import { porteurDIvresse, rangeeDIvresse } from '../engine/drunkenness';
+import { EMPTY_FLOW } from '../engine/flowCore';
+import { applyExposureFailure, exposureFailureRank, retirerUnEchecDExposition } from '../engine/exposure';
+import { setDesFixes } from '../engine/fixedDie';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById, itemLabel, prixListeDeLObjet, recomputeLoadout } from '../engine/items';
+import { qualityIndice } from '../engine/qualities/dispatch';
+import { isRepairable, reparationParUnHeros } from '../engine/repair';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { hasTrait } from '../engine/traits/dispatch';
+import type { Combatant, ItemInstance } from '../engine/types';
+import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
+import { fermeturesDuFlux } from './verbesOuverts';
+import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { withBourseMoney } from '../engine/bourse';
+import { createHero } from '../engine/character';
+
+const CINQ = catalogueDuJeu5e();
+const QUATRE = catalogueDuProcessus();
+const SOURCE = { book: 'temple-of-spite', page: 1 };
+const FICHE = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'herbes-et-potions' }, enc: 0, availability: 'commune', reach: null, loc: null, pa: null, damage: null, qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE };
+const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', ops: liste } });
+const avec = (ajouts: object): Catalogue => catalogueAvec(ajouts as never, CINQ.composition);
+
+const banc5e = (items: ItemInstance[], over: SurchargeDeCombattant = {}, catalogue = CINQ, compagnon: ItemInstance[] = []): Banc => {
+  const heros = (id: string, objets: ItemInstance[], o: SurchargeDeCombattant) => {
+    const c = combattantDeTest({ id, label: id, kind: 'heros', wounds: blessuresDeBase(40), items: objets, ...o });
+    recomputeLoadout(c, catalogue);
+    return c;
+  };
+  return ouvrirLeBanc({ catalogue, desFixes: true, etat: { party: [heros('a', items, over), heros('b', compagnon, {})] } });
+};
+const objet = (id: string, uid: string, over: Partial<ItemInstance> = {}, cat = CINQ): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid, ...over });
+const de = (banc: Banc, id: string): Combatant => banc.getState().party.find((h) => h.id === id)!;
+const piece = (banc: Banc, id: string, uid: string): ItemInstance | undefined => de(banc, id).items!.find((i) => i.uid === uid);
+const user = (banc: Banc, uid: string, preparation?: 'enduit'): void => {
+  expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet(uid, preparation)).refus).toBeNull();
+  draineCascade(banc.getState);
+};
+const passer = (banc: Banc, minutes: number): void => {
+  const { gameTime } = banc.getState();
+  banc.setState({ lastUpkeepDay: dayIndex(gameTime), lastNightDay: dayIndex(gameTime) });
+  banc.getState().avancerLHorloge(minutes);
+};
+
+beforeEach(() => setDesFixes(true));
+afterEach(() => setDesFixes(false));
+
+describe('l’effet durable d’un exemplaire (TOS 20 l.9)', () => {
+  const CAPE = 'cape-de-dragon-des-mers';
+  const MANTEAU = 'manteau-de-fixture';
+  const cat = avec({ 'trappings.json': [{
+    ...FICHE, id: MANTEAU, label: 'Manteau', categorie: 'armor', subType: { id: 'cuir-souple' }, loc: 'Corps', pa: 2, enc: 1, capabilities: { irreparable: true },
+    effects: [{ trigger: 'onHorloge', tousLes: { semaines: 1 }, on: 'soi', memeRange: true, flow: { ...ops({ op: 'damageArmour', objet: { id: MANTEAU }, epargne: 'souille' }), effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', objet: { id: MANTEAU }, epargne: 'souille' }] } } }],
+  }, { ...FICHE, id: 'graisse-de-fixture', label: 'Graisse', consumable: ops({ op: 'effetDurable', effet: 'souille', objet: { id: MANTEAU } }) }] });
+  const usures = (banc: Banc, ...ou: [string, string][]) => ou.map(([h, uid]) => piece(banc, h, uid)!.usure?.corps ?? 0);
+  const semaine = (banc: Banc) => passer(banc, minutesParSemaine(banc.getState().catalogue));
+
+  it.each([[CAPE, 'vrasha', 'enduit' as const], [MANTEAU, 'graisse-de-fixture', undefined]])('%s : l’enduit suit l’exemplaire prêté et rangé, qui s’use à son échéance ; l’autre exemplaire s’use sans lui', (id, enduit, preparation) => {
+    const banc = banc5e([objet(id, 'c1', { equipped: true }, cat), objet(enduit, 'e', {}, cat)], {}, cat, [objet(id, 'c2', {}, cat)]);
+    user(banc, 'e', preparation);
+    expect([piece(banc, 'a', 'c1')!.effetsDurables?.length, de(banc, 'a').activeEffects ?? []]).toEqual([1, []]);
+    banc.actions.transmettreLObjet('c1', 'b');
+    expect([piece(banc, 'b', 'c1')!.equipped, piece(banc, 'b', 'c1')!.effetsDurables?.length]).toEqual([false, 1]);
+    semaine(banc);
+    expect(usures(banc, ['b', 'c1'], ['b', 'c2'])).toEqual([0, 1]);
+    expect(piece(banc, 'b', 'c1')!.effetsDurables).toBeUndefined();
+    semaine(banc);
+    expect(usures(banc, ['b', 'c1'], ['b', 'c2'])).toEqual([1, 2]);
+  });
+
+  it('les PA perdus ne se réparent pas, ceux d’une armure ordinaire si', () => {
+    const uses = [objet(CAPE, 'c', { usure: { corps: 1 } }, cat), objet(MANTEAU, 'm', { usure: { corps: 1 } }, cat), objet('veste-de-cuir', 'v', { usure: { corps: 1 } }, cat)];
+    expect(uses.map((i) => isRepairable(i, cat))).toEqual([false, false, true]);
+    expect(uses.slice(0, 2).map((i) => reparationParUnHeros(i, cat))).toEqual([undefined, undefined]);
+  });
+});
+
+describe('un Test d’Exposition raté se retranche (TOS 21 l.7)', () => {
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'eau-de-fixture', label: 'Eau', consumable: ops({ op: 'echecDExposition', volet: 'chaleur', retire: true }) }] });
+  it.each([['barvalk', 'froid' as const, 'chaleur' as const], ['eau-de-fixture', 'chaleur' as const, 'froid' as const]])('%s retranche un échec de %s, pas de %s', (id, volet, autre) => {
+    const banc = banc5e([objet(id, 'x', {}, cat)], {}, cat);
+    for (const v of [volet, volet, autre]) applyExposureFailure(de(banc, 'a'), exposureFailureRank(de(banc, 'a'), v), null, v, 0, cat);
+    const rangs = () => [volet, autre].map((v) => exposureFailureRank(de(banc, 'a'), v));
+    expect(rangs()).toEqual([3, 2]);
+    user(banc, 'x');
+    expect(rangs()).toEqual([2, 2]);
+  });
+  it('au cœur 4e, le dernier rang se lève seul, puis le premier', () => {
+    const c = combattantDeTest({ id: 'a', label: 'a', kind: 'heros', wounds: blessuresDeBase(40) });
+    const rangs = [1, 2].map(() => { applyExposureFailure(c, exposureFailureRank(c, 'froid'), null, 'froid', 0, QUATRE); return exposureFailureRank(c, 'froid'); });
+    const apres = [1, 2].map(() => { retirerUnEchecDExposition(c, 'froid', QUATRE); return exposureFailureRank(c, 'froid'); });
+    expect([rangs, apres]).toEqual([[2, 3], [2, 1]]);
+  });
+});
+
+describe('les effets permanents au n-ième usage (TOS 21 l.23)', () => {
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'baume-de-fixture', label: 'Baume', permanentAuNiemeUsage: 2, consumableDuration: { hours: 1 }, consumable: ops({ op: 'grantTrait', trait: { id: 'insensible-a-la-douleur' } }) }] });
+  it.each([['vrasha', 10], ['baume-de-fixture', 2]])('%s : ses effets passent, sauf au %i-ième usage du même personnage', (id, n) => {
+    const banc = banc5e(Array.from({ length: n }, (_, i) => objet(id, `v${i}`, {}, cat)), {}, cat, [objet(id, 'w', {}, cat)]);
+    const garde = (h: string) => hasTrait(de(banc, h).traits, 'insensible-a-la-douleur');
+    for (let i = 0; i < n; i++) {
+      user(banc, `v${i}`);
+      passer(banc, 11 * 60);
+      expect(garde('a'), `usage ${i + 1}`).toBe(i + 1 === n);
+    }
+    user(banc, 'w');
+    passer(banc, 11 * 60);
+    expect(garde('b'), 'un autre buveur ne compte que ses usages').toBe(false);
+  });
+});
+
+describe('les doses d’une fiole (HEPG 09 l.152)', () => {
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'flacon-de-fixture', label: 'Flacon', doses: 3, consumableDuration: { hours: 1 }, consumable: ops({ op: 'diseaseTestMod', amount: 10 }) }] });
+  it.each([['extrait-de-racine-soleil', 10], ['flacon-de-fixture', 3]])('%s : la fiole sert %i fois, dit ce qui reste et le vaut', (id, n) => {
+    const banc = banc5e([objet(id, 'f', { qty: 2 }, cat)], {}, cat);
+    const fiche = entreeDe('trappings', id, cat)!;
+    const neuve = prixListeDeLObjet(piece(banc, 'a', 'f')!, fiche, cat);
+    user(banc, 'f');
+    const f = piece(banc, 'a', 'f')!;
+    expect([f.qty, itemLabel(f, cat).includes(`${n - 1}`), prixListeDeLObjet(f, fiche, cat)]).toEqual([2, true, Math.round(neuve * (1 - 1 / n / 2))]);
+    for (let i = 1; i < n; i++) user(banc, 'f');
+    expect([piece(banc, 'a', 'f')!.qty, piece(banc, 'a', 'f')!.dosesPrises]).toEqual([1, undefined]);
+    for (let i = 0; i < n; i++) user(banc, 'f');
+    expect(piece(banc, 'a', 'f')).toBeUndefined();
+  });
+});
+
+describe('la table d’ivresse que nomme une boisson (HEPG 09 l.139-150)', () => {
+  const cat = avec({
+    'tables.json': [{ id: 'ivresse-de-fixture', type: 'tables', kind: 'tiree', label: 'Ivresse', die: { n: 1, sides: 6 }, source: SOURCE, entries: [{ id: 'gaiete', min: 1, max: 6, label: 'Gaieté', ops: [{ op: 'skillMod', skill: { id: 'charme' }, mod: 10 }] }] }],
+    'trappings.json': [{ ...FICHE, id: 'hydromel-de-fixture', label: 'Hydromel', consumable: ops({ op: 'intoxicate', ivre: true, durationHours: 1, table: { id: 'ivresse-de-fixture' } }) }],
+  });
+  /** Boit deux verres de `id` au Test raté, le Tableau tiré à `face`. */
+  const boireRate = (groupe: string | undefined, face: number): Combatant => {
+    const banc = banc5e([objet('vin-de-narinocha', 'n1'), objet('vin-de-narinocha', 'n2')], { ...(groupe ? { groups: [groupe] } : {}) });
+    for (const uid of ['n1', 'n2']) {
+      expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet(uid)).refus).toBeNull();
+      banc.actions.jetLancer('test');
+      banc.setState((s) => ({ pendingTest: { ...s.pendingTest!, roll: 99, success: verdictFixe(false), sl: drFixe(-5) } }));
+      banc.actions.jetValider('test');
+      draineCascade(banc.getState, 200, () => face);
+    }
+    return de(banc, 'a');
+  };
+  it('un Elfe tire la table du narinocha, tout autre le Tableau d’Ivresse', () => {
+    const [elfe, humain] = [boireRate('elfe', 6), boireRate(undefined, 6)];
+    expect([elfe, humain].map((c) => porteurDIvresse(c)?.ivre?.rangee)).toEqual(['confusion-kaleidoscopique', 'piece-tourne']);
+    expect(rangeeDIvresse('confusion-kaleidoscopique', CINQ).label).toBe('Confusion kaléidoscopique');
+    expect(elfe.activeEffects?.some((e) => e.drBonus?.some((d) => 'skill' in d && d.skill?.id === 'perception'))).toBe(true);
+  });
+  it('une boisson de fixture tire la sienne', () => {
+    const banc = banc5e([objet('hydromel-de-fixture', 'h', {}, cat)], {}, cat);
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('h')).refus).toBeNull();
+    draineCascade(banc.getState, 200, () => 4);
+    expect(porteurDIvresse(de(banc, 'a'))?.ivre?.rangee).toBe('gaiete');
+  });
+});
+
+describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () => {
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'tisane-de-fixture', label: 'Tisane', consumableDuration: { hours: 1 }, consumable: ops({ op: 'freeReroll', psychologies: ['haine'], surEchecSeulement: true, aVolonte: true }) }] });
+  const CALME = { skill: { id: 'calme' } } as typeof TESTE_DE_TEST;
+  const rate = (banc: Banc, psych?: string, rerolled = false): void => banc.setState({ pendingTest: {
+    sujet: CALME, actorId: 'a', label: 'Calme', skillValue: 50, difficulty: 'intermediaire', requireSL: 0, target: 50, roll: 99,
+    success: verdictFixe(false), sl: drFixe(-5), onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW, ...(psych ? { contexte: 'psych', psych } : {}), ...(rerolled ? { rerolled } : {}),
+  } as never });
+  const ouverte = (banc: Banc) => fermeturesDuFlux(banc.getState(), 'test').relancer === null;
+  it.each([['palliatif-viridescent', 'peur', 'haine'], ['tisane-de-fixture', 'haine', 'peur']])('%s : relance un Test raté contre %s, à chaque Test, une fois chacun ; pas contre %s', (id, contre, autre) => {
+    const banc = banc5e([objet(id, 'p', {}, cat)], { groups: ['elfe'], fortune: 0 }, cat);
+    user(banc, 'p');
+    const lu = [contre, autre, undefined].map((psych) => { rate(banc, psych); return ouverte(banc); });
+    expect(lu).toEqual([true, false, false]);
+    for (let i = 0; i < 2; i++) {
+      rate(banc, contre);
+      banc.actions.jetRelancer('test');
+      expect(banc.getState().pendingTest!.rerolled, `Test ${i + 1}`).toBe(true);
+    }
+    rate(banc, contre, true);
+    expect(ouverte(banc), 'déjà relancé').toBe(false);
+  });
+});
+
+describe('la matière tirée d’un objet (HEPG 09 l.186)', () => {
+  const BOIS = 'bois-du-bosquet-eternel';
+  const BATON = 'baton-du-bosquet-eternel';
+  const FER = 'fer-de-fixture';
+  const cat = avec({ 'qualities.json': [{ id: FER, type: 'qualities', label: 'Fer', polarite: 'atout', subType: null, source: SOURCE, confere: [{ id: 'solide', value: 2 }], matiere: { groupes: ['base'], objet: { id: 'corde' }, dr: 2 } }] });
+  const atelier = (...items: ItemInstance[]): Banc => {
+    const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 738 }), { gold: 5000, silver: 0, brass: 0 }, idsDeTest);
+    const metier = (spec: string) => ({ id: 'metier', spec, characteristic: 'dexterite' as const, advances: 50 });
+    const banc = ouvrirLeBanc({ graine: 738, desFixes: false, catalogue: cat, etat: { party: [outiller({ ...h, id: 'A', skills: [...h.skills.filter((s) => s.id !== 'metier'), metier('forgeron'), metier('charpentier')], items: [...(h.items ?? []), ...items] })] } });
+    banc.setState({ screen: 'interlude' });
+    banc.actions.ouvrirLInterlude(3);
+    tirerSansEffet(banc.getState);
+    return banc;
+  };
+  const heros = (banc: Banc) => banc.getState().party[0];
+  /** Le DR que pèse un Test de l'ouvrage engagé, puis l'objet né. */
+  const ouvrer = (banc: Banc, ouvrage: string) => {
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, craft: { ...h.craft!, drDone: h.craft!.drTarget - 1 } })) }));
+    pratiquer(banc.getState, 'A', 'craft');
+    const { dr } = banc.getState().pendingActivity!;
+    banc.actions.jetLancer('activite');
+    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(8) } }));
+    banc.actions.jetValider('activite');
+    return { dr, ne: heros(banc).items!.filter((i) => i.trappingId === ouvrage).slice(-1)[0]! };
+  };
+  it.each([['hallebarde', BOIS, BATON, -4, 4], ['arc', BOIS, BATON, -4, 4], ['arme-simple', FER, 'corde', 2, 2]])('%s de « %s » : consomme un exemplaire, pèse sur le Test et transmet Solide', (ouvrage, matiere, objetDebite, dr, indice) => {
+    const banc = atelier(objet(objetDebite, 'm', {}, cat));
+    pratiquer(banc.getState, 'A', 'craft', { ouvrage, qualites: [matiere] });
+    expect([heros(banc).craft?.atouts, heros(banc).items!.some((i) => i.uid === 'm')]).toEqual([[matiere], false]);
+    const { dr: pese, ne } = ouvrer(banc, ouvrage);
+    expect([pese, qualityIndice(ne, 'solide', cat)]).toEqual([dr, indice]);
+  });
+  it('sans bâton, l’ouvrage se refuse et le dit', () => {
+    const banc = atelier();
+    const dits = ditParLeGeste(banc, () => { pratiquer(banc.getState, 'A', 'craft', { ouvrage: 'arc', qualites: [BOIS] }); });
+    expect([heros(banc).craft, dits.refus]).toEqual([undefined, expect.objectContaining({ motif: 'matiereManquante', matiere: { id: BATON } })]);
+  });
+});
