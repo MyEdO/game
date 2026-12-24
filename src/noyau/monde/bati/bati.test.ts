@@ -302,6 +302,16 @@ describe('les détails d’une façade', () => {
     expect(chenes('consoles')).toBeGreaterThan(chenes('solives'));
     expect(chenes('consoles', [porte]) - chenes(undefined, [porte])).toBeLessThan(chenes('consoles') - chenes());
   });
+  it('franchissent la rue par un logis sur passage voûté, l’arche libre', () => {
+    const passage = { type: 'passageCouvert' as const, cote: 0, x: 1, portee: 4, profondeur: 3, hauteur: 3.6, logis: 2.6, graine: 5 };
+    const [avec, sans] = [[passage], []].map((ajouts) => batir(30, [maison('logis', rectangle(10, 10, 20, 18), ajouts)]).lots.flatMap((l) => Array.from({ length: l.positions.length / 3 }, (_, i) => [0, 1, 2].map((k) => l.positions[3 * i + k])).map(([x, y, z]) => [x, y, z])));
+    // La rue est au nord du mur y = 10 ; le passage la franchit de z = 10 à z = 6.
+    const dansLaRue = (points: number[][], garde: (axe: number, y: number, fond: number) => boolean) => points.filter(([x, y, z]) => garde(Math.min(Math.abs(x - 14), Math.abs(x - 16)), y, 10 - z)).length;
+    const arche = (axe: number, y: number, fond: number) => axe < 1.6 && y > 0 && y < 1.7 && fond > 0.5 && fond < 3.5;
+    const logis = (axe: number, y: number, fond: number) => axe < 2 && y > 4 && y < 7 && fond > 3.5 && fond < 4.2;
+    expect([dansLaRue(avec, arche), dansLaRue(sans, logis)]).toEqual([0, 0]);
+    expect(dansLaRue(avec, logis)).toBeGreaterThan(20);
+  });
 });
 
 describe('portesDuBati', () => {

@@ -798,6 +798,7 @@ type ManeuverDef = EntreeDuDataset<'maneuvers'>;
 /** Résout sous son id stable un sort du flux de combat. */
 const resolveSpell = (id: string, cat: Catalogue) => entreeDe('spells', id, cat);
 import { toBrass, fromBrass } from '../engine/money';
+import { perdreUnHomme } from './marques';
 import { partyMoneyTotal, condCtx, cotisationDuPrix, porteursDeLaCotisation } from './bourseFlow';
 import {
   Scene,
@@ -3101,7 +3102,7 @@ function eprouverLeLien(get: Get, set: SetFn, c: Combatant): { actorId: string; 
  *  `crediterLAuteur`). Atteignable par plusieurs chemins de bascule → garde d'unicité `slainNotified`, réarmée quand le
  *  combattant revient en action. Émet aussi `onDeath` UNE fois au passage à la mort (garde `mortNotifiee`), et `onKill`
  *  sur celui qui tue (`deces`) quand ce n'est pas l'auteur de la mise hors de combat : l'achèvement d'un Inconscient
- *  (LDB 85 l.17) ; l'autre bout de son lien est éprouvé (`eprouverLeLien`). Rend les entrées de journal par acteur : celles
+ *  (LDB 85 l.17) ; un homme venu d'un poste le quitte (`perdreUnHomme`) ; l'autre bout de son lien est éprouvé (`eprouverLeLien`). Rend les entrées de journal par acteur : celles
  *  d'`onKill` sous l'auteur, celles du lien sous l'éprouvé, les autres sous `c`. #5347 */
 function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lines: EntreeDuJournal[] }[] {
   const lines: EntreeDuJournal[] = [];
@@ -3119,6 +3120,7 @@ function notifySlain(get: Get, set: SetFn, c: Combatant): { actorId: string; lin
     const tueur = c.deces ? auteurDeLaCause(c.deces) : null;
     if (tueur !== c.misHorsDeCombatPar) crediterLAuteur(get, set, c, tueur, parActeur);
     emitCombatEvent('onDeath', { get, set, battle: get().battle, self: c, sink });
+    if (c.summon?.poste) lines.push(...perdreUnHomme(get, set, c.summon.poste.bien, c.summon.poste.id));
     parActeur.push(...eprouverLeLien(get, set, c));
   }
   return parActeur;
@@ -5016,10 +5018,10 @@ const SUITES_DU_MODE: Readonly<Record<SuiteDuMode, (get: Get, set: SetFn, attack
   coupBas: infligerLeCoupBas,
 };
 
-/** Le corps qui porte `c` (`mountOf`, sinon lui) peut-il voler (`mouvementDeVol`) : sans sol sous lui, il se pose au lieu de
+/** Le corps qui porte `c` (`corpsQuiPorte`) peut-il voler (`mouvementDeVol`) : sans sol sous lui, il se pose au lieu de
  *  tomber. LDB 85 l.433-435 ; CRB 115 l.108 */
 const peutSePoser = ({ battle, catalogue }: Pick<Jeu, 'battle'> & CatalogueDeLaPartie, c: Combatant): boolean =>
-  mouvementDeVol((battle && mountOf(battle, c)) ?? c, catalogue) !== null;
+  mouvementDeVol(battle ? corpsQuiPorte(battle.combatants, c) : c, catalogue) !== null;
 
 /** Ouvre la chute de `c` sur `metres` (`ouvrirChute`), sauf quand il peut se poser (`peutSePoser`). LDB 15 l.80 */
 function tomberOuSePoser(get: Get, set: SetFn, c: Combatant, metres: number): void {
