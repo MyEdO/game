@@ -907,7 +907,7 @@ describe('les Événements d’Entreprise (ADE3 09)', () => {
     const carriere = refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, MENEUR) !== null;
     const salaires = banc.getState().interlude!.perHero[MENEUR].revenueBrass ?? 0;
     const { st } = gagner(banc, S_OR);
-    expect([carriere, st.didRevenus, (st.revenueBrass ?? 0) - salaires, st.left, offreDe(banc.getState(), MENEUR, revenus(banc), S_OR)]).toEqual([true, true, 480, 0, -1]);
+    expect([carriere, st.didRevenus, (st.revenueBrass ?? 0) - salaires, st.left, offreDe(banc.getState(), MENEUR, revenus(banc), { sourceId: S_OR })]).toEqual([true, true, 480, 0, -1]);
   });
 
   it('73-75 : une Source au choix +1 jusqu’à la clôture ; 89-91 : +1 durable, gardé aux interludes suivants (l.107, l.127)', () => {

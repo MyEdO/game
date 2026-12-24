@@ -21,6 +21,7 @@ import {
   nomDeSource,
   surUnePieceDArmure,
   refLabel,
+  nomDeLObjetOuvre,
   codexLookupById,
   seuilDePerteBancaire,
   tauxDInteretBancaire,
@@ -1526,9 +1527,10 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'activites': return t('if.activitesDeLaPeriode', { name, n: avecSigne(f.valeur), event: nomDeSource({ label: source }) });
     case 'px': return t('op.px', { name, sens: f.valeur > 0 ? t('op.argent.gagne') : t('op.argent.perd'), n: Math.abs(f.valeur), src: nomDeSource({ label: source }) });
     case 'ouvrage': {
-      const label = refLabel('trappings', f.ouvrage);
-      if (f.etape === 'engage' && f.valeur === -1) return t('journal.ouvrage.abandonne', { name, label });
+      const label = 'ouvrage' in f ? nomDeLObjetOuvre(f.ouvrage) : refLabel('activities', f.activite);
+      if (f.etape === 'abandonne') return t('journal.ouvrage.abandonne', { name, label });
       if (f.etape === 'perdu') return t('journal.ouvrage.perdu', { name, label });
+      if (f.etape === 'commence') return t('journal.ouvrage.commence', { name, label, dr: f.dr });
       if (f.etape === 'engage') return t('journal.ouvrage.engage', { name, label, dr: f.dr, skill: refLabel('skills', f.metier) });
       return f.valeur === 1 ? t('journal.ouvrage.plan.reussi', { name, label, dr: f.bonus }) : t('journal.ouvrage.plan.rate', { name, label });
     }

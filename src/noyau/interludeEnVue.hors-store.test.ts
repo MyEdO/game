@@ -15,7 +15,7 @@ import { learnableSpells } from '../engine/grimoire';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { interludeEnVue } from './interludeEnVue';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { activityById, bankPayout, craftCatalog, entrainementOptions, cleDEntrainement, learnableTalents, orderCatalog } from '../engine/activities';
+import { bankPayout, craftCatalog, entrainementOptions, cleDEntrainement, learnableTalents, orderCatalog } from '../engine/activities';
 import { fromBrass } from '../engine/money';
 import { evenementDuJet } from './verdictsDInterlude';
 import { ACTIVITIES } from '../data';
@@ -47,7 +47,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
     banc.actions.fenetreChoisir('interlude', 'activite', 'craft', id);
     expect(choix('activite')!.valeurs.find((v) => v.geste.args[2] === 'craft')!.choisie, 'l’Artisanat composé').toBe(true);
     const ouvert = choix('ouvrage')!.valeurs.find((o) => !o.refus)!;
-    const catalogue = craftCatalog(activityById('craft')!).find((o) => o.id === ouvert.geste.args[2])!;
+    const catalogue = craftCatalog().find((o) => o.id === ouvert.geste.args[2])!;
     expect(ouvert, 'l’ouvrage nommé seul, ses matériaux en prix').toMatchObject({ libelle: catalogue.label, cout: { prix: fromBrass(catalogue.materialsBrass!) } });
     const atout = choix('ajouterLaQualite')!.valeurs[0];
     expect(choix('ajouterLaQualite')!.valeurs.length, 'des Atouts et des Défauts à viser').toBeGreaterThan(1);
@@ -55,13 +55,13 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
 
     banc.actions.fenetreChoisir('interlude', 'pratiquer', true, id);
     expect(dernier(), 'l’ouvrage laissé vide est refusé, dit').toEqual({ motif: 'choixAFaire', choix: 'ouvrage' });
-    expect(banc.getState().party[0].ouvrages?.[0], 'rien d’engagé').toBeUndefined();
+    expect(banc.getState().party[0].ouvrages, 'rien d’engagé').toBeUndefined();
 
     banc.actions.fenetreChoisir(...(ouvert.geste.args as ['interlude', 'ouvrage', string, string]));
     banc.actions.fenetreChoisir(...(atout.geste.args as ['interlude', 'ajouterLaQualite', string, string]));
     expect(choix('retirerLaQualite')!.valeurs.map((v) => v.geste.args[2]), 'la qualité visée se retire').toEqual([atout.geste.args[2]]);
     banc.actions.fenetreChoisir('interlude', 'pratiquer', true, id);
-    expect(banc.getState().party[0].ouvrages?.[0], 'l’ouvrage est engagé, sa qualité visée').toMatchObject({ objet: { trappingId: ouvert.geste.args[2] }, qualites: [atout.geste.args[2]] });
+    expect(banc.getState().party[0].ouvrages, 'l’ouvrage est engagé, sa qualité visée').toMatchObject([{ objet: { id: ouvert.geste.args[2], atouts: [atout.geste.args[2]] } }]);
     expect(choix('ouvrage'), 'l’ouvrage engagé ne s’offre plus').toBeUndefined();
     expect(vue().pratiquer, 'l’Artisanat en cours se poursuit').toMatchObject({ refus: null });
   });

@@ -172,11 +172,15 @@
     "sansAugmentation": {
       "removeType": "atout"
     },
+    "maison": "« Les Compétences Métier appropriées » (LDB 23 l.76) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "guide-des-nains",
       "page": 93,
       "note": "DPG 25 l.15 ; LDB 62 l.139"
-    }
+    },
+    "metiers": [
+      "ingenieur"
+    ]
   },
   {
     "id": "escrime",

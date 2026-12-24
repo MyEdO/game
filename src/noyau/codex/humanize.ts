@@ -1500,7 +1500,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       ...(o.disponibiliteNonExotique ? [t('codex.op.disponibiliteNonExotique')] : []),
     ].join(', ');
     case 'activiteOfferte': return (o.activites ? t('codex.op.activiteOfferte', { activites: activitesVisees(o.activites, cat) }) : t('codex.op.activiteOfferte.auFamilier')) + porteeDIntermede(o)
-      + (o.malgreLaDette ? t('codex.op.malgreLaDette') : '');
+      + (o.malgreLaDette ? t('codex.op.malgreLaDette') : '') + (o.parTalent ? t('codex.op.parTalent') : '');
     case 'revenusObliges': return t(o.toutes ? 'codex.op.revenusObliges.toutes' : 'codex.op.revenusObliges') + (o.classes ? t('codex.op.revenusObliges.classes', { classes: classesVisees(o.classes, cat) }) : '') + porteeDIntermede(o, cat);
     case 'financementInterdit': return t('codex.op.financementInterdit') + porteeDIntermede(o);
     case 'niveauProvisoire': return t('codex.op.niveauProvisoire') + porteeDIntermede(o);

@@ -4,7 +4,7 @@
  * CRB 087 l.56 ; arbitrage #4091 (2026-12-20)
  */
 import { describe, it, expect } from 'vitest';
-import { ARTISANAT_DE_TEST, catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { attackModifiers } from './combat';
@@ -16,6 +16,7 @@ import { horsDeSaTailleMods } from './wearPenalty';
 import { lignesDe } from './modLine.testkit';
 import { refDeRegle } from './reglesChiffrees';
 import { REGLES_DU_COMBAT } from './armesDeTest.testkit';
+import { BAREME_DE_TEST } from './ouvrages.testkit';
 import { tableTotale } from '../lib/tableTotale';
 import type { SizeCategory } from './size';
 import type { ItemInstance, Weapon } from './types';
@@ -41,7 +42,7 @@ const livre = (coeur: '4e' | '5e'): LivreDeTest => ({
   'regles.json': [{
     id: 'possession-pas-a-sa-taille', type: 'regles', label: 'Possession pas prévue pour sa taille', source,
     rangees: [{ id: 'possession-pas-a-sa-taille', label: 'Possession pas à sa taille', valeur: -20, famille: 'jet' }],
-  }, ARTISANAT_DE_TEST.bareme],
+  }, BAREME_DE_TEST],
   'reglesOptionnelles.json': REGLES_DU_COMBAT,
   'skills.json': [{ id: 'langue', type: 'skills', label: 'Langue', source, characteristic: 'intelligence', acces: 'avancee' }],
   'sizes.json': {
@@ -110,7 +111,7 @@ describe('Encombrement et prix de la version de Taille (ADE II 02 l.751 ; CRB 08
   });
 
   it('l’Artisanat chiffre ses matériaux au prix de la version où l’ouvrage naît chez l’artisan', () => {
-    const materiaux = (artisan: Taille | undefined) => craftCatalog({ id: 'artisanat', extended: ARTISANAT_DE_TEST.extended }, C4, artisan).find((o) => o.id === 'epee-de-fixture')?.materialsBrass;
+    const materiaux = (artisan: Taille | undefined) => craftCatalog(C4, artisan).find((o) => o.id === 'epee-de-fixture')?.materialsBrass;
     expect(materiaux('grande')).toBe(2 * materiaux(undefined)!);
     expect(materiaux('moyenne')).toBe(materiaux(undefined));
   });

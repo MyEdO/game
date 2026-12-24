@@ -13,7 +13,6 @@ import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.te
 import { z } from 'zod';
 import { nommerChamps } from '../../data/schemas/grammaire/meta';
 import { gatingDeStatutSchema } from '../../data/schemas/grammaire/valeurs';
-import { testEtenduDActiviteSchema } from '../../data/schemas/grammaire/ouvrage';
 import { inferFields, unionDuNoeud, varianteCourante } from './editFields';
 
 const CAT = catalogueDeTest({});
@@ -54,8 +53,6 @@ it('`gating.cannotDefend` s’édite sous ses deux formes nommées : toute défe
 });
 
 it('une saisie inachevée garde la variante de ses clés, et n’en a aucune quand plusieurs les déclarent', () => {
-  const etendu = unionDuNoeud(testEtenduDActiviteSchema, CAT)!;
-  expect(varianteCourante(etendu, { ouvrage: {} })?.cle).not.toBe(varianteCourante(etendu, { drPerStage: 2 })!.cle);
   const u = unionDuNoeud(z.union([
     nommerChamps(z.strictObject({ de: z.number(), note: z.string().optional() }), { de: { label: 'dé' }, note: { label: 'note' } }),
     nommerChamps(z.strictObject({ cible: z.number(), note: z.string().optional(), lieu: z.string().optional() }), { cible: { label: 'cible' }, note: { label: 'note' }, lieu: { label: 'lieu' } }),

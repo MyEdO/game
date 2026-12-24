@@ -266,7 +266,6 @@ import {
 } from './recolte';
 import {
   flowDeLActivite,
-  ouvrageEnCours,
   periodeDuFlow,
   tablesDIntermedeDe,
 } from './verdictsDInterlude';
@@ -2197,8 +2196,8 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     const s = get();
     const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
     const cc = !place ? condCtx(get) : porteur?.pourSaCompagnie ? conditionCtxDe(s, compagnieDeLaPlace(s, place)) : ccDuHeros(s, place);
-    const ouvrage = porteur?.ouvrage === undefined ? undefined : ouvrageEnCours(membreParId(s, porteur.heroId) ?? {}, porteur.ouvrage);
-    return ouvrage ? { ...cc, ouvrage } : cc;
+    const rune = porteur?.ouvrage === undefined ? undefined : membreParId(s, porteur.heroId)?.ouvrages?.find((o) => o.uid === porteur.ouvrage)?.rune;
+    return rune ? { ...cc, ouvrage: rune } : cc;
   };
   // L'issue du Test dont ce Flow est la branche se lit aux Conditions (`slThreshold`, `maladresse`).
   const conditions = (): ConditionCtx => ({ ...ccDuFlow(), ...(issue !== undefined ? { issue } : {}) });

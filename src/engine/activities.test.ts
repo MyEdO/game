@@ -17,8 +17,6 @@ import { toBrass, priceToMoney } from './money';
 import { AVAILABILITIES, type Combatant } from './types';
 import { parseRefKey } from './careerSlots';
 import {
-  activityById,
-  coteDeLOuvrage,
   entrainementOptions,
   cleDEntrainement,
   libelleDEntrainement,
@@ -51,7 +49,6 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
 import {
-  ARTISANAT_DE_TEST,
   catalogueDeTest,
   idDeFixtureSousCatalogue,
   livreDe,
@@ -59,6 +56,7 @@ import {
   type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
+import { BAREME_DE_TEST } from './ouvrages.testkit';
 import { auxDes, desEnSuite } from './dice.testkit';
 import { issueDeTest } from './issueDeTest';
 import { issue } from './tests.testkit';
@@ -107,8 +105,8 @@ const cat = catalogueDeTest({
     talent('destinee-4e', { max: 1, editionExclusive: true, source: { book: 'livre-4e', page: 1 } }),
     talent('destinee-5e', { max: 1, editionExclusive: true, source: { book: 'livre-5e', page: 1 } }),
   ],
+  'regles.json': [BAREME_DE_TEST],
   'advancementCosts.json': [{ id: 'adv-0-5', type: 'advancementCosts', label: '0–5', min: 0, max: 5, coutCarac: 25, coutCompetence: 10, source }],
-  'regles.json': [ARTISANAT_DE_TEST.bareme],
   'qualities.json': [
     { id: 'atout-d-objet', type: 'qualities', label: 'Atout de test', polarite: 'atout', subType: 'objet', source },
     { id: 'defaut-d-objet', type: 'qualities', label: 'Défaut de test', polarite: 'defaut', subType: 'objet', source },
@@ -124,8 +122,8 @@ const cat = catalogueDeTest({
     { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], failExtenue: true, resolver: 'forage', fourrage: 'recherche', source },
     { id: 'repos', type: 'activities', label: 'Repos', icon: 'navigation/activite', contexts: ['voyage'], stageOutcome: 'countsAsRest', source },
     { id: 'pratique', type: 'activities', label: 'Pratique', icon: 'navigation/activite', contexts: ['voyage'], freeSkill: [{ id: 'perception' }], failExtenue: true, source },
-    { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], extended: ARTISANAT_DE_TEST.extended, source },
-    { id: 'artisanat-de-survie', type: 'activities', label: 'Artisanat de survie', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], extended: ARTISANAT_DE_TEST.extended, source },
+    { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], ouvrage: { cote: 'bareme' }, source },
+    { id: 'artisanat-de-survie', type: 'activities', label: 'Artisanat de survie', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], ouvrage: { cote: 'bareme' }, source },
   ],
 });
 
@@ -136,68 +134,6 @@ function seq(values: number[]): RNG {
 /** Héros au modèle de progression par défaut (`'4e'`), dans la carrière déclarée. */
 const heros = (over: SurchargeDeCombattant = {}): Combatant =>
   combattantDeTest({ id: 'h', kind: 'heros', career: CARRIERE, careerLevel: 1, ...over });
-
-describe('coteDeLOuvrage — Artisanat (LDB 23 l.68-85)', () => {
-  const cote = (tier: 'bronze' | 'argent' | 'or', avail: (typeof AVAILABILITIES)[number], atouts: number, defauts: number, artisanat = activityById('artisanat', cat)!, catalogue = cat) =>
-    coteDeLOuvrage(artisanat, { tier, avail }, [...Array<string>(atouts).fill('atout-d-objet'), ...Array<string>(defauts).fill('defaut-d-objet')], catalogue);
-  it('gammes de prix : Bronze 5 / Argent 10 / Or 15 DR', () => {
-    expect(cote('bronze', 'commune', 0, 0).dr).toBe(5);
-    expect(cote('argent', 'commune', 0, 0).dr).toBe(10);
-    expect(cote('or', 'commune', 0, 0).dr).toBe(15);
-  });
-  it('chaque Défaut ÷2 (avant Atouts), chaque Atout +5 après', () => {
-    expect(cote('argent', 'commune', 0, 1).dr).toBe(5); // 10 ÷ 2
-    expect(cote('argent', 'commune', 0, 2).dr).toBe(3); // 10 ÷ 4 → arrondi sup (min 1)
-    expect(cote('argent', 'commune', 2, 0).dr).toBe(20); // 10 + 2×5
-    expect(cote('argent', 'commune', 1, 1).dr).toBe(10); // (10 ÷ 2) + 5 — Atouts APRÈS Défauts
-  });
-  it('difficulté par Disponibilité (Commune +20 … Exotique −30)', () => {
-    expect(cote('bronze', 'commune', 0, 0).difficulty).toBe('accessible');
-    expect(cote('bronze', 'limitee', 0, 0).difficulty).toBe('intermediaire');
-    expect(cote('bronze', 'rare', 0, 0).difficulty).toBe('complexe');
-    expect(cote('bronze', 'exotique', 0, 0).difficulty).toBe('tresDifficile');
-  });
-  it('un autre barème, un autre pas ou un autre ordre des viviers donnent une autre cote, sans code', () => {
-    const { bareme, extended } = ARTISANAT_DE_TEST;
-    const autre = catalogueDeTest({ ...livreDe(cat), 'regles.json': [{ ...bareme, baremeDOuvrage: { dr: bareme.baremeDOuvrage.dr.map((e) => (e.echelon === 'argent' ? { ...e, dr: 12 } : e)), difficulte: { ...bareme.baremeDOuvrage.difficulte, rare: 'difficile' }, pctDuPrix: 50 } }] });
-    expect(cote('argent', 'rare', 0, 0, undefined, autre)).toEqual({ dr: 12, difficulty: 'difficile' });
-    expect(craftCatalog(activityById('artisanat', autre)!, autre).find((o) => o.id === 'objet-commun')).toMatchObject({ dr: 12, materialsBrass: 30 });
-    const artisanat = activityById('artisanat', cat)!;
-    const renverse = { ...artisanat, extended: { ouvrage: { ...extended.ouvrage, qualites: [{ vivier: 'atoutDObjet' as const, dr: 8 }, { vivier: 'defautDObjet' as const, moitie: true as const }] } } };
-    expect(cote('argent', 'commune', 1, 1, renverse).dr).toBe(9); // (10 + 8) ÷ 2
-  });
-});
-
-describe('extended.ouvrage — forme de la donnée', () => {
-  const { ouvrage } = ARTISANAT_DE_TEST.extended;
-  const refuses = (patch: object) => {
-    const lu = parserSousCatalogue(activitesSchema, [{ ...entreeDe('activities', 'artisanat', cat), ...patch }], cat);
-    return lu.success ? [] : [...new Set(lu.error.issues.map((i) => i.path.slice(1).join('.')))];
-  };
-  const visant = (...qualites: object[]) => refuses({ extended: { ouvrage: { ...ouvrage, qualites } } });
-  it('l’ouvrage se fait sans résolveur, et veut un Test d’interlude', () => {
-    expect(refuses({})).toEqual([]);
-    expect(refuses({ extended: undefined })).toEqual([]);
-    expect(refuses({ resolver: 'invention' })).toEqual(['resolver']);
-    expect(refuses({ tests: undefined })).toEqual(['extended']);
-    expect(refuses({ contexts: ['mer'] })).toEqual(['extended']);
-  });
-  it('un vivier ne se déclare qu’une fois, et ajoute ou diminue, jamais les deux', () => {
-    expect(visant({ vivier: 'atoutDObjet', dr: 5 }, { vivier: 'defautDObjet', moitie: true })).toEqual([]);
-    expect(visant({ vivier: 'atoutDObjet' }, { vivier: 'atoutDObjet', dr: 5 })).not.toEqual([]);
-    expect(visant({ vivier: 'atoutDObjet', dr: 5, moitie: true })).not.toEqual([]);
-  });
-  it('un objet possédé, et lui seul, se cote à la rune visée, aux DR de sa fiche', () => {
-    const possede = { objet: 'possede', cote: { par: 'entree', difficulte: { ordinaire: 'intermediaire', majeure: 'difficile' } }, qualites: [{ vivier: 'rune' }] };
-    const declarant = (patch: object) => refuses({ extended: { ouvrage: { ...possede, ...patch } } });
-    expect([declarant({}), declarant({ outilsDe: { id: 'metier' } })]).toEqual([[], []]);
-    for (const patch of [
-      { objet: 'catalogue' }, { cote: ouvrage.cote }, { cote: { ...possede.cote, bareme: ouvrage.cote.bareme } }, { cote: { par: 'entree' } },
-      { qualites: [] }, { qualites: [{ vivier: 'atoutDObjet' }] }, { qualites: [{ vivier: 'rune', dr: 5 }] }, { qualites: [{ vivier: 'rune', moitie: true }] },
-    ]) expect(declarant(patch), JSON.stringify(patch)).not.toEqual([]);
-    expect(visant({ vivier: 'rune' })).not.toEqual([]);
-  });
-});
 
 describe('qualitesDArtisanat — Atouts de Fabrication et Défauts d’Objet (LDB 60 l.9-62)', () => {
   it('écarte l’Atout d’objet magique', () => {
@@ -257,7 +193,7 @@ describe('statusIncome — « Gagner de l’argent grâce au Statut » (LDB 08 l
 describe('craftSpecOf — dérivation partagée flux/catalogue', () => {
   it('prix de la fiche, gamme par pièce dominante', () => {
     const spec = craftSpecOf({ price: { gold: 0, silver: 16, brass: 0 }, availability: 'commune' })!;
-    expect(spec).toEqual({ tier: 'argent', avail: 'commune', priceBrass: 16 * 12 });
+    expect(spec).toEqual({ tier: 'argent', avail: 'commune', priceBrass: 16 * 12, materialsBrass: 4 * 12 });
   });
   it('les 4 classes RAW (LDB 59 l.15) donnent une spec ; la Disponibilité est reportée telle quelle', () => {
     for (const av of AVAILABILITIES) {
@@ -274,12 +210,12 @@ describe('craftCatalog / orderCatalog', () => {
   const objetDeclare = (id: string) => entreeDe('trappings', id, cat)!;
 
   it('le catalogue d’Artisanat liste les objets chiffrés d’une des 4 classes, avec cible de Test (LDB 23 l.76)', () => {
-    const fabricables = craftCatalog(activityById('artisanat', cat)!, cat);
+    const fabricables = craftCatalog(cat);
     expect(fabricables.map((o) => o.id).sort()).toEqual(['objet-commun', 'objet-exotique']);
     for (const o of fabricables) {
       expect(o.priceBrass).toBeGreaterThan(0);
       expect(o.dr).toBeGreaterThanOrEqual(1);
-      expect(o.materialsBrass, 'un quart du prix').toBe(Math.floor(o.priceBrass! / 4));
+      expect(o.materialsBrass, 'la part du prix que dit le barème').toBe(o.priceBrass! / 2);
     }
   });
   it('Passer commande : la marchandise chiffrée que les boutiques ne tiennent pas, Exotique ou sans Disponibilité (LDB 23 l.180 ; LDB 59 l.21 ; VDM 12 l.42)', () => {

@@ -13,6 +13,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
+import { garanti } from '../lib/garanti';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
@@ -23,6 +24,7 @@ import { ficheDuPorteur } from './ficheDuPorteur';
 import { emptyScene, type Scene } from './monde/scene';
 import { outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { NOUVEAU_CHANTIER } from './verdictsDInterlude';
 
 const GRAVER = 'graver-une-rune';
 const GRAVURE = 'forgeage-de-runes';
@@ -31,6 +33,7 @@ const [DECOUPE, TRANCHANT, RANCUNE, FER] = ['rune-de-decoupe', 'rune-de-tranchan
 const TUEUR = 'rune-maitresse-du-tueur';
 const [ALARME, BRAVOURE] = ['rune-d-alarme', 'rune-de-bravoure'];
 const [BRIS, VOL] = ['rune-maitresse-de-bris', 'rune-maitresse-de-vol'];
+const TIR = 'rune-de-precision';
 const [A, B] = ['A', 'B'];
 const cat = catalogueDuBanc();
 
@@ -62,7 +65,7 @@ const reste = (banc: Banc, id = A) => banc.getState().interlude!.perHero[id].lef
 const runes = (banc: Banc, uid: string, id = A) => lui(banc, id).items!.find((i) => i.uid === uid)!.qualities.filter((q) => q.rune);
 const composer = (banc: Banc, itemUid: string, id = A) => {
   banc.actions.fenetreChoisir('interlude', 'activite', GRAVER, id);
-  if ((lui(banc, id).ouvrages ?? []).length) banc.actions.fenetreChoisir('interlude', 'chantier', null, id);
+  if ((lui(banc, id).ouvrages ?? []).length) banc.actions.fenetreChoisir('interlude', 'chantier', NOUVEAU_CHANTIER, id);
   banc.actions.fenetreChoisir('interlude', 'objet', itemUid, id);
 };
 /** Ce qui ferme l'objet `uid` à toute rune du héros `id`, ou à la rune `rune`, lu de sa composition. */
@@ -159,7 +162,7 @@ describe('ce qui ferme la gravure, avant qu’une Activité se dépense', () => 
     seance(banc, 4);
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, items: h.items!.map((i) => (i.uid === epee.uid ? { ...i, qualities: [{ id: 'magique' }] } : i)) })) }));
     pratiquer(banc.getState, A, GRAVER);
-    expect([refusDuChoix(banc.getState(), 'interlude', 'activite', GRAVER, A), banc.getState().pendingActivity, reste(banc), lui(banc).ouvrages![0].fait]).toEqual([{ motif: 'dejaMagique' }, null, 2, 4]);
+    expect([refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, A), banc.getState().pendingActivity, reste(banc), lui(banc).ouvrages![0].fait]).toEqual([{ motif: 'dejaMagique' }, null, 2, 4]);
   });
 });
 
@@ -181,6 +184,54 @@ describe('le Test de gravure', () => {
     const enclume = (id: string, competence: string, valeur: number) => ({ ...livre['trappings.json']!.find((t) => t.id === 'tonneau')!, id, label: id, modsDOuvrage: [{ competence: { id: competence }, valeur }] });
     const avec = catalogueDeTest({ ...livre, 'trappings.json': [...livre['trappings.json']!, enclume('petite-enclume', GRAVURE, 10), enclume('grande-enclume', GRAVURE, 20), enclume('four', 'metier', 30)] } as never); // ids de fixture hors de l'index des ids
     expect([test('epee', avec, ['petite-enclume', 'grande-enclume']), test('epee', avec, ['four'])]).toEqual([[['grande-enclume', 20]], []]);
+  });
+});
+
+describe('un engin possédé se grave là où il est (DPG 33 l.7, l.29-33)', () => {
+  /** Un graveur et son engin `id`, l'intermède ouvert, `epee` au sac. */
+  const servant = (id: string) => {
+    const epee = objet('epee');
+    const banc = ouvrirLeBanc({ catalogue: cat, graine: 7464, desFixes: false, etat: { party: [connait(forgeron(A, [epee]), TIR, DECOUPE), forgeron(B, [])], screen: 'interlude' } });
+    const uid = banc.actions.ajouterLaPossession({ nature: 'engin', trappingId: id, ownerId: A, location: { kind: 'avec-son-proprietaire' }, items: [] });
+    banc.actions.ouvrirLInterlude(3);
+    tirerSansEffet(banc.getState);
+    const engin = () => garanti(banc.getState().possessions.flatMap((p) => (p.uid === uid && p.nature === 'engin' ? [p.exemplaire] : []))[0], id, 'engin possédé');
+    return { banc, epee, engin, sac: structuredClone(lui(banc).items) };
+  };
+  const gravees = (i: ItemInstance) => i.qualities.filter((q) => q.rune);
+
+  it('il s’offre au graveur, aux seules runes d’ingénierie ; la rune se pose sur lui, à la séance qui l’achève, sauvegarde comprise', () => {
+    const { banc, epee, engin, sac } = servant('canon-petit');
+    banc.actions.fenetreChoisir('interlude', 'activite', GRAVER, A);
+    expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'objet', A).valeurs!.map((v) => v.valeur)).toEqual([epee.uid, engin().uid]);
+    expect([fermeture(banc, engin().uid, TIR), fermeture(banc, engin().uid, DECOUPE), fermeture(banc, epee.uid, TIR)]).toEqual([null, { motif: 'runeHorsForme', qualite: { id: DECOUPE } }, { motif: 'runeHorsForme', qualite: { id: TIR } }]);
+    engager(banc, engin().uid, TIR);
+    expect(lui(banc).ouvrages).toMatchObject([{ fait: 0, rune: { id: TIR, objet: { type: 'engin', id: 'canon-petit', uid: engin().uid } } }]);
+    seance(banc, 1);
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    expect([lui(banc).ouvrages![0].fait, gravees(engin())]).toEqual([1, []]);
+    seance(banc, lui(banc).ouvrages![0].cible - 1);
+    expect([lui(banc).ouvrages ?? [], gravees(engin()), lui(banc).items]).toEqual([[], [{ id: TIR, rune: { le: banc.getState().gameTime, par: A } }], sac]);
+  });
+
+  it('le support voisin se grave à −20', () => {
+    const { banc, engin } = servant('canon-a-flammes-nain-ade2');
+    engager(banc, engin().uid, TIR);
+    pratiquer(banc.getState, A, GRAVER);
+    expect(banc.getState().pendingActivity!.ligne!.mods.flatMap((m) => (m.ref?.id === 'rune-d-ingenierie' ? [m.value] : []))).toEqual([-20]);
+  });
+
+  it('cédé à un allié, la gravure s’achève sur lui ; perdu, la séance se refuse sans dépenser d’Activité', () => {
+    const { banc, engin } = servant('canon-petit');
+    engager(banc, engin().uid, TIR);
+    seance(banc, 2);
+    const parc = banc.getState().possessions;
+    banc.setState({ possessions: [] });
+    pratiquer(banc.getState, A, GRAVER);
+    expect([refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, A), banc.getState().pendingActivity, reste(banc), lui(banc).ouvrages![0].fait]).toEqual([{ motif: 'objetSansPorteur' }, null, 2, 2]);
+    banc.setState({ possessions: parc.map((p) => ({ ...p, ownerId: B })) });
+    seance(banc, lui(banc).ouvrages![0].cible - 2);
+    expect([lui(banc).ouvrages ?? [], gravees(engin()).map((q) => q.id)]).toEqual([[], [TIR]]);
   });
 });
 
@@ -230,7 +281,7 @@ describe('ce que l’instance garde', () => {
     const banc = intermede([connait(forgeron(A, [epee]), DECOUPE), forgeron(B, [])]);
     engager(banc, epee.uid, DECOUPE);
     seance(banc, 2, 'non');
-    expect(lui(banc).ouvrages![0]).toMatchObject({ fait: 7, defaut: true });
+    expect(lui(banc).ouvrages![0]).toMatchObject({ fait: 7, rune: { defaut: true } });
     seance(banc, 3, 'non');
     const posee = [{ id: DECOUPE, rune: { le: banc.getState().gameTime, defaut: 'latent', par: A } }];
     expect(runes(banc, epee.uid)).toEqual(posee);

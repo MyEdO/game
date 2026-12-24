@@ -34,14 +34,14 @@ import {
   cleDEntrainement,
   entrainementOptions,
   libelleDEntrainement,
-  qualitesDesViviers,
   cleDuTalentAApprendre,
   specsAApprendre,
 } from '../engine/activities';
-import { vivierDOuvrageSchema } from '../data/schemas/grammaire/ouvrage';
+import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage, exemplairesDeLaPossession } from '../engine/possession';
-import { locationLabel, type Combatant } from '../engine/types';
+import { nomDeLOption, nomDeLOuvrage, ouvrageFixeDe, runesGravables } from '../engine/ouvrages';
+import { locationLabel, type Combatant, type OuvrageEnCours } from '../engine/types';
 import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
@@ -60,7 +60,7 @@ import { fenetreDAttaque, lieuxVisables, LOCALISATIONS_A_L_ECRAN } from './fenet
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
-import { articlesACommander, libelleDeLOuvrage, traitsPsyChoisissables } from './verdictsDInterlude';
+import { NOUVEAU_CHANTIER, articlesACommander, cleDeLOption, traitsPsyChoisissables } from './verdictsDInterlude';
 import { disciplinesDeDressage } from './dressageDInterlude';
 import {
   avecLaBataille,
@@ -208,8 +208,6 @@ export type IdDeRangeeDeSite = string;
 export type IdDeFouille = string;
 /** Un objet du catalogue (`trappings.json`). */
 export type IdDObjetDuCatalogue = string;
-/** Un ouvrage inachevé d'un héros de l'interlude (`Combatant.ouvrages`), par son `uid`. LDB 23 l.102 */
-export type IdDOuvrage = string;
 /** Une sorte d'établissement du catalogue (`lieux-services.json`). */
 export type IdDeSorteDEtablissement = string;
 export type IdDeSorteDeContact = string;
@@ -231,8 +229,13 @@ export type IdDeCreancier = string;
 export type IdDeCompetenceDAtelier = string;
 /** Une Source de revenu d'une sorte d'établissement (`apporte.sources`, `lieux-services.json`). ADE3 06 l.40 */
 export type IdDeSourceDeRevenu = string;
-/** Une Qualité qu'un ouvrage d'Artisanat peut viser (`qualitesDesViviers`). */
+/** Un Atout, un Défaut (`qualitesDArtisanat`), une capacité magique (`capacitesMagiques`), une matière (`matieresDOuvrage`) ou une rune (`runesGravables`) qu'un ouvrage peut viser. */
 export type IdDeQualiteDArtisanat = string;
+/** Un ouvrage en cours d'un héros (`Combatant.ouvrages`), par son uid, ou un nouveau (`NOUVEAU_CHANTIER`). LDB 23 l.102 */
+export type IdDeChantier = string;
+/** Une option d'un ouvrage à DR fixe du catalogue (`activities.json › ouvrage.options`), par son groupe et son id
+ *  (`cleDeLOption`). LSS 42 l.17-41, l.50-73 */
+export type IdDOptionDOuvrage = string;
 /** AA 08 l.69-77 */
 export type IdDAtoutOptionnel = string;
 /** Un lieu que l'attaque en attente peut viser sur sa cible, Localisation d'un corps ou emplacement d'une coque
@@ -397,7 +400,6 @@ const lesObjets = (s: Jeu) => [
   ...lesPorteurs(s).flatMap((c) => [...(c.items ?? []), ...(c.postes ?? []).flatMap((p) => p.ammo ?? [])]),
   ...s.possessions.flatMap(exemplairesDeLaPossession),
 ];
-const lesOuvrages = (s: Jeu) => herosDeLInterlude(s).flatMap((h) => h.ouvrages ?? []);
 const lesPostes = (s: Jeu) => lesCombattants(s).flatMap((c) => c.postes ?? []);
 const lesPanoplies = (s: Jeu) => lesPorteurs(s).flatMap((c) => c.loadouts ?? []);
 const lesEntites = (s: Jeu) => s.scene?.entities ?? [];
@@ -409,6 +411,16 @@ const lesModesDeVoyage = () => Object.entries(travelModeLabels()).map(([id, labe
 const lesEntrainements = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);
   return porteursDAvancement(s).flatMap((h) => entrainementOptions(h, cat));
+};
+/** Les ouvrages en cours des membres et des détenus du groupe. LDB 23 l.102 */
+const lesChantiers = (s: JeuDesDesignations): OuvrageEnCours[] => membresEtDetenusDuGroupe(s).flatMap((h) => h.ouvrages ?? []);
+/** Les options des ouvrages à DR fixe du catalogue, nommées. LSS 42 l.17-41, l.50-73 */
+const lesOptionsDOuvrage = (s: JeuDesDesignations): { cle: string; nom: string }[] => {
+  const cat = catalogueDu(s);
+  return collectionDuCatalogue('activities', cat).flatMap((def) => {
+    const o = ouvrageFixeDe(def);
+    return o ? (o.options ?? []).flatMap((g) => g.valeurs.map((v) => ({ cle: cleDeLOption(g, v), nom: nomDeLOption(o, v, cat) }))) : [];
+  });
 };
 /** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
 const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
@@ -482,7 +494,6 @@ export const DESIGNATIONS = {
     nom: (s) => { const cat = catalogueDu(s); return (id) => libelleDeLUsage(id, cat); },
   },
   IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: (s) => indexe(lesObjets(s), (i) => i.uid, itemLabel) },
-  IdDOuvrage: { mot: 'id d’ouvrage en cours', lire: (s) => lesOuvrages(s).map((o) => o.uid), nom: (s) => indexe(lesOuvrages(s), (o) => o.uid, (o) => libelleDeLOuvrage(o, catalogueDu(s))) },
   IdDEntiteDeScene: { mot: 'id d’entité de scène', lire: (s) => ids(s.scene?.entities ?? []), nom: (s) => parLabel(s.scene?.entities ?? []) },
   IdDuClic: {
     mot: 'id de combattant ou d’entité de scène',
@@ -635,8 +646,25 @@ export const DESIGNATIONS = {
   },
   IdDeQualiteDArtisanat: {
     mot: 'id de qualité d’Artisanat',
-    lire: (s) => qualitesDesViviers(vivierDOuvrageSchema.options, catalogueDu(s)),
+    lire: (s) => {
+      const { atouts, defauts } = qualitesDArtisanat(catalogueDu(s));
+      return [...atouts, ...defauts, ...capacitesMagiques(catalogueDu(s)), ...matieresDOuvrage(catalogueDu(s)), ...runesGravables(catalogueDu(s))];
+    },
     nom: (_s) => sansNom,
+  },
+  IdDeChantier: {
+    mot: 'id d’ouvrage en cours',
+    lire: (s) => [NOUVEAU_CHANTIER, ...lesChantiers(s).map((o) => o.uid)],
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      const ouvrage = indexe(lesChantiers(s), (o) => o.uid, (o) => nomDeLOuvrage(o, cat));
+      return (uid) => (uid === NOUVEAU_CHANTIER ? t('valeur.chantier.nouveau') : ouvrage(uid));
+    },
+  },
+  IdDOptionDOuvrage: {
+    mot: 'option d’ouvrage',
+    lire: (s) => sansDoublon(lesOptionsDOuvrage(s).map((x) => x.cle)),
+    nom: (s) => indexe(lesOptionsDOuvrage(s), (x) => x.cle, (x) => x.nom),
   },
   IdDAtoutOptionnel: { mot: 'id d’Atout au choix', lire: (s) => ids(atoutsDeLattaque(s)), nom: (s) => parLabel(atoutsDeLattaque(s)) },
   IdDeLieuVisable: { mot: 'id de lieu visable', lire: (s) => ids(lieuxDeLattaque(s)), nom: (s) => parLabel(lieuxDeLattaque(s)) },

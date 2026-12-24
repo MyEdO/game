@@ -113,7 +113,6 @@ import {
   griefsDeLObjet,
   passifsDeLaFiche,
   estMagique,
-  fondreLesQualites,
   qualiteSuperflue,
   hasQuality,
   resolveQualities,
@@ -121,7 +120,7 @@ import {
 import { traitCapability } from './traits/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import { qualitesAuChoix } from './qualities/craftEconomy';
-import { qualityInstance } from '../data/schemas/catalogue/objets';
+import { avecLaQualite, qualityInstance } from '../data/schemas/catalogue/objets';
 import {
   dernierIndex,
   grantTrait,
@@ -2405,7 +2404,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
             const gravee = ctx.now !== undefined && entreeDe('qualities', q.id, cat)?.rune !== undefined;
             const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA }, gravee ? { rune: { le: ctx.now, ...(o.defaut ? { defaut: o.defaut } : {}), ...ctx.gravure } } : {});
             if (qualiteSuperflue(objet, instance, cat)) return false;
-            objet.qualities = fondreLesQualites(objet.qualities, [instance], cat);
+            objet.qualities = avecLaQualite(objet.qualities, instance, cat);
             return true;
           });
           if (!posees.length) continue;

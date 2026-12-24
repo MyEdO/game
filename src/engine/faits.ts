@@ -29,6 +29,7 @@ import type {
   ConditionId,
   HitLocation,
   ItemInstance,
+  ObjetOuvre,
   EffectSource,
   RaisonDeLEntree,
   RaisonDuRetrait,
@@ -597,11 +598,14 @@ export interface FaitDeChute extends FaitSurUneCible {
   table?: { id: string };
 }
 
-/** Un ouvrage d'Artisanat : le plan de son invention achevé (`valeur` 1, `bonus` de DR à sa Construction) ou manqué
- *  (−1), l'ouvrage installé (1), `dr` à atteindre au Test étendu de son `metier`, ou abandonné (−1), ou l'ouvrage perdu avant d'être achevé.
- *  CRB 048 l.163-169 ; LDB 23 l.76, l.102 ; CRB 021 l.149 */
-export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage'; ouvrage: { id: string } }
-  & ({ etape: 'plan'; valeur: 1; bonus: number } | { etape: 'plan'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'engage'; valeur: -1 } | { etape: 'perdu'; valeur: -1 });
+/** Un ouvrage qui fait un objet du catalogue (`ouvrage`) ou mène un travail (`activite`) : le plan d'une invention achevé
+ *  (`valeur` 1, `bonus` de DR à sa Construction) ou manqué (−1), l'Artisanat installé, `dr` à atteindre au Test étendu de son
+ *  `metier`, ou perdu avant d'être achevé (−1), le travail commencé, l'un ou l'autre abandonné (−1). CRB 048 l.163-169 ;
+ *  LDB 23 l.76 ; LSS 42 l.15-73 ; CRB 021 l.149 */
+export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage' } & (
+  | { ouvrage: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> } & ({ etape: 'planifie'; valeur: 1; bonus: number } | { etape: 'planifie'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'abandonne' | 'perdu'; valeur: -1 })
+  | { activite: { id: string } } & ({ etape: 'commence'; valeur: 1; dr: number } | { etape: 'abandonne'; valeur: -1 })
+);
 
 /** Un dépôt de `montant` sous de cuivre posé (`valeur` 1), retiré (0) ou perdu (−1) ; un placement porte son `indice`
  *  d'intérêts, une planque dessinée sur une carte sa `decouverte`, le seuil où elle est trouvée. LDB 23 l.164-172 ;

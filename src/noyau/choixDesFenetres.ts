@@ -27,8 +27,9 @@ import type {
   IdDePlaieDeLOperation,
   IdDeQualiteDArtisanat,
   IdDeReponseDeDialogue,
+  IdDeChantier,
   IdDEntrainement,
-  IdDeTalent,
+  IdDOptionDOuvrage,
   IdDeTalentAApprendre,
   IdDeSort,
   IdDeSortAApprendre,
@@ -41,7 +42,6 @@ import type {
   IdDeNiveauDeCarriere,
   IdDeDieu,
   IdDeCreancier,
-  IdDOuvrage,
   IdDeCompetenceDAtelier,
   IdDeSourceDeRevenu,
   IdDuCoupleMonte,
@@ -60,6 +60,7 @@ import type {
   IdDePossessionDuCatalogue,
   IdDeSorteDeContact,
   IdDeGroupe,
+  IdDeTalent,
 } from './designations';
 import type { SensDuStatut } from '../engine/social';
 import type { RefusDeLaDette } from './entreprises';
@@ -196,14 +197,17 @@ export interface ChoixDesFenetres {
     entrainement: IdDEntrainement;
     /** LDB 23 l.74-78 : l'ouvrage d'Artisanat à engager ; CRB 048 l.163 : l'invention ; VDM 12 l.364 : la spécialisation de l'objet que donne l'Activité. */
     ouvrage: IdDObjetDuCatalogue;
-    /** LDB 23 l.102 : l'ouvrage en cours que l'Activité avance (`null` : en engager un autre). */
-    chantier: IdDOuvrage | null;
-    /** LDB 23 l.102 : l'ouvrage en cours auquel le héros renonce. */
-    abandonner: IdDOuvrage;
     /** LDB 23 l.95 : un Atout ou un Défaut que vise l'ouvrage. */
     ajouterLaQualite: IdDeQualiteDArtisanat;
     /** LDB 23 l.95 */
     retirerLaQualite: IdDeQualiteDArtisanat;
+    /** LDB 23 l.102 ; CRB 048 l.127 : l'ouvrage à poursuivre, ou un nouveau. */
+    chantier: IdDeChantier;
+    /** LDB 23 l.102 : l'ouvrage que le héros abandonne. */
+    abandonner: IdDeChantier;
+    /** LSS 42 l.17-41, l.55-73 : une option de l'ouvrage à commencer. */
+    ajouterLOption: IdDOptionDOuvrage;
+    retirerLOption: IdDOptionDOuvrage;
     /** L'arme à maîtriser ou l'artefact à étudier. */
     objet: IdDObjet | IdDeTravail;
     /** Le sort à mémoriser. */
@@ -373,9 +377,10 @@ export const CHOIX_DES_FENETRES = {
   },
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
-    activite: duHeros, talent: duHeros, entrainement: duHeros, chantier: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
+    activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
+    chantier: duHeros, abandonner: duHeros, ajouterLOption: duHeros, retirerLOption: duHeros,
     objet: duHeros, sort: duHeros, groupe: duHeros, phrase: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, vise: duHeros, sens: duHeros, identite: duHeros, parTalent: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
-    associe: duHeros, ingredient: duHeros, apport: duHeros, creancier: duHeros, competence: duHeros, refus: duHeros, source: duHeros, abandonner: figeDuHeros, pratiquer: figeDuHeros,
+    associe: duHeros, ingredient: duHeros, apport: duHeros, creancier: duHeros, competence: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.

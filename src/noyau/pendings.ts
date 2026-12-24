@@ -92,7 +92,6 @@ import type { CampaignVessel, PosteDuBord, RegistreDuBord } from './etat';
 import type { WindsRoll } from '../engine/windsOfMagic';
 import type {
   IdDActivite,
-  IdDOuvrage,
   IdDEntrainement,
   IdDeTalentAApprendre,
   IdDeHeros,
@@ -211,9 +210,9 @@ export type DialogueTransition = EtatDialogue | 'close';
  *  monde de ses branches s'écrivent (`jouerLesOpsDuMonde`) ; l'Activité d'interlude qu'il pratique (`activite`), que ses
  *  Tests jettent (`modulerLeJet`) ; l'Activité dont son Test est celui et son gibier (`activiteDuTest`) ; `pourSaCompagnie` : le Flow est celui de toute la compagnie du héros, qui en est le
  *  référent : ses Conditions se jugent sur elle, ses Tests se proposent à chacun de ses membres ; `objet` : l'objet
- *  en jeu, parmi ceux du héros, que lisent ses ops ; `ouvrage` : l'ouvrage du héros qu'elles avancent. LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ;
+ *  en jeu, parmi ceux du héros, que lisent ses ops ; `ouvrage` : l'uid de la gravure du héros qu'elles avancent. LDB 22 l.5 ; LDB 23 l.197 ; CRB 024 l.50-54 ;
  *  CRB 046 l.5 ; CRB 047 l.5 ; Lustria 83 l.108 ; ADE II 04 l.104-115 ; DPG 33 l.49 */
-export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite; activiteDuTest?: ActiviteDuTest; pourSaCompagnie?: true; objet?: ObjetEnJeu; ouvrage?: IdDOuvrage }
+export interface PorteurDuFlow { heroId: string; source?: string; activite?: IdDActivite; activiteDuTest?: ActiviteDuTest; pourSaCompagnie?: true; objet?: ObjetEnJeu; ouvrage?: string }
 
 /** L'objet en jeu d'un Flow, par son uid, et les termes de la commande qui l'a fait naître (op `commanderUnOuvrage`), s'il
  *  en vient. ADE II 04 l.104-115 */
@@ -2217,10 +2216,9 @@ export interface CascadeStepMeta {
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
-  /** Le héros dont l'étape avance ou achève l'artefact. ADE II 04 l.94-104 */
+  /** Le héros dont l'étape avance ou achève l'artefact, et l'uid de cet ouvrage (`Combatant.ouvrages`). ADE II 04 l.94-104 */
   ouvrageDe?: string;
-  /** L'uid de l'ouvrage de ce héros (`Combatant.ouvrages`) ; absent d'une commande. */
-  ouvrageUid?: string;
+  chantier?: string;
   /** L'uid de l'artefact commandé dont l'étape jette le produit fini (`EtatDeJeu.pendingOrders`) ; absent, celui que le
    *  héros fabrique. ADE II 04 l.102 */
   objetCommande?: string;

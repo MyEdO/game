@@ -1,4 +1,4 @@
-import type { QualityInstance } from '../../../engine/types';
+import type { ObjetOuvre, QualityInstance } from '../../../engine/types';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { parLibelle } from '../../../lib/ordre.mjs';
 import { idDe, type Id } from '../grammaire/ref';
@@ -66,7 +66,7 @@ type SupportsRuniques = NonNullable<EntreeDuDataset<'artefacts'>['runique']>['su
 
 /** L'objet `id` du catalogue est-il un support de la forme de rune `genre`, un support voisin, ou aucun des deux ?
  *  DPG 33 l.29-33, 34 l.7, l.119, l.177, l.265, l.365 */
-export function supportRunique(genre: Id<'artefact'>, objet: { readonly type: 'trapping' | 'engin'; readonly id: string }, cat: Catalogue): 'support' | 'voisin' | undefined {
+export function supportRunique(genre: Id<'artefact'>, objet: ObjetOuvre, cat: Catalogue): 'support' | 'voisin' | undefined {
   const runique = entreeDe('artefacts', genre, cat)?.runique;
   const t = objet.type === 'trapping' ? entreeDe('trappings', objet.id, cat) : undefined;
   const admet = (s: SupportsRuniques | undefined): boolean => !!s && (objet.type === 'engin'
@@ -92,13 +92,28 @@ export function fabricationAtoutQuality(id: string, prises: number, cat: Catalog
   return q.indice ? [{ id: q.id, value: prises }] : Array.from({ length: prises }, () => ({ id: q.id }));
 }
 
-/** Les Qualités d'un multiensemble d'ids `ids`, chaque id à ses prises (`fabricationAtoutQuality`). LDB 60 l.30-32 */
-export const qualitesDuMultiensemble = (ids: readonly string[], cat: Catalogue): QualityRef[] =>
+/** Les Qualités de l'objet qui naît aux `ids`, un id répété comptant chacune de ses prises (`fabricationAtoutQuality`).
+ *  LDB 60 l.30-32 */
+export const qualitesALaNaissance = (ids: readonly string[], cat: Catalogue): QualityRef[] =>
   [...new Set(ids)].flatMap((id) => fabricationAtoutQuality(id, ids.filter((x) => x === id).length, cat));
+
+/** Les Qualités `base` d'un objet quand il reçoit `q` : une Qualité à Indice qui se répète monte celle qu'il porte déjà au même
+ *  argument, ni l'une ni l'autre à échéance ou majorée ; toute autre s'ajoute. LDB 60 l.30-32 */
+export function avecLaQualite(base: readonly QualityInstance[], q: QualityInstance, cat: Catalogue): QualityInstance[] {
+  const fiche = entreeDe('qualities', q.id, cat);
+  const monte = (x: QualityInstance): x is Extract<QualityInstance, { majoration?: never }> => x.id === q.id && x.arg === q.arg && x.jusquA === undefined && x.majoration === undefined;
+  if (!fiche?.indice || !fiche.capabilities?.repetable || q.jusquA !== undefined || q.majoration !== undefined || !base.some(monte)) return [...base, q];
+  const rang = base.findIndex(monte);
+  return base.map((x, i) => (i === rang && monte(x) ? { ...x, value: (x.value ?? 1) + (q.value ?? 1) } : x));
+}
 
 /** AA 10 l.136 */
 export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue): boolean =>
   !!id && porteLeMarqueur('weaponGroup', 'siege', id, cat);
+
+/** L'objet du catalogue dont `w` est l'exemplaire, un engin par son Groupe de siège ; absent, un objet hors catalogue. DPG 33 l.29 */
+export const objetOuvre = (w: { trappingId?: string; subType?: string | null }, cat: Catalogue): ObjetOuvre | undefined =>
+  (w.trappingId === undefined ? undefined : { type: groupeDeSiege(w.subType, cat) ? 'engin' : 'trapping', id: w.trappingId });
 
 /** LDB 63 l.41-58 */
 export function matiereDuGroupe(id: string | null | undefined, cat: Catalogue): MatiereDArmure | undefined {

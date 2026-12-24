@@ -1,83 +1,153 @@
 /**
- * LE TEST ÉTENDU D'UNE ACTIVITÉ (MyEdO/game#7464) : par Étape de voyage, ou jusqu'à l'ouvrage qu'elle fait
- * (`activities.json`) ; et le barème de prix qui cote un ouvrage (`regles.json`). LDB 12 l.170-185 ; LDB 23 l.74-102 ;
- * CRB 048 l.98-127
+ * L'OUVRAGE qu'une Activité fait mener à un héros d'un interlude à l'autre (`activities.json › ouvrage`, MyEdO/game#7490) : un
+ * objet du catalogue, coté par le barème d'Artisanat (`regles.json › artisanat`), un travail à DR fixe que ses options cotent,
+ * ou une rune sur un objet possédé. Lu par `engine/ouvrages.ts` et `noyau/interludeFlow.ts`. LDB 23 l.76-102 ; CRB 048 l.98-127 ;
+ * LSS 42 l.15-73 ; DPG 33 l.7-19
  */
 import { z } from 'zod';
+import { sceneFlowSchema } from '../defs-scenes/effets';
+import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
+import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
-import { executeesDe } from './mecanique';
+import { sujetDuJetSchema, variante } from './mecanique';
 import { nommerChamps } from './meta';
 import { ref, refOuSpec } from './ref';
-import { availabilitySchema, difficultySchema, echelonDeStatutSchema, enumNomme } from './valeurs';
+import { availabilitySchema, difficultySchema, echelonDeStatutSchema, enumNomme, moneyPartialSchema } from './valeurs';
 
-const admission = (raison: string) => ({ raison, ticket: 7464 });
+const admission = (raison: string) => ({ raison, ticket: 7490 });
 
-/** Le barème qui cote un ouvrage à son prix et à sa Disponibilité. LDB 23 l.76-93 ; CRB 048 l.100-119 */
-export const baremeDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  dr: z.array(structureDuDomaine(nommerChamps(z.strictObject({ echelon: echelonDeStatutSchema, dr: z.number().int().positive() }), {
-    echelon: { label: 'Échelon' }, dr: { label: 'DR requis' },
-  }), admission('les DR d’un échelon de prix : seul un barème d’ouvrage les déclare')))
-    .refine((l) => l.length === echelonDeStatutSchema.options.length && new Set(l.map((x) => x.echelon)).size === l.length, { message: 'Un barème donne les DR de chaque échelon, une seule fois.' }),
-  difficulte: z.record(availabilitySchema, difficultySchema),
-  pctDuPrix: z.number().int().min(0),
+const gammeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictObject({ gamme: echelonDeStatutSchema, dr: z.number().int().positive() }), {
+  gamme: { label: 'Gamme', hint: 'La plus forte pièce du prix listé' }, dr: { label: 'DR' },
+}), admission('les DR d’une gamme de prix : seul le barème d’Artisanat en compte'));
+
+/** Ce que cote un ouvrage d'Artisanat. LDB 23 l.76-95 ; CRB 048 l.100-127 */
+export const baremeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  gammes: listeCle(gammeDArtisanatSchema, 'gamme', { min: { taille: 1, message: 'le barème cote chaque gamme de prix' } }),
+  difficultes: z.record(availabilitySchema, difficultySchema),
+  drParAtout: z.number().int().positive(),
+  partDuPrix: z.number().int().positive(),
 }), {
-  dr: { label: 'DR par prix courant', hint: 'Les DR du Test étendu, selon la pièce la plus forte du prix de l’objet' },
-  difficulte: { label: 'Difficulté par Disponibilité' },
-  pctDuPrix: { label: 'Matériaux (% du prix)', hint: 'Part du prix de l’objet que coûtent ses matériaux' },
-}), admission('le barème de prix d’un ouvrage : seule sa fiche de `regles.json` le déclare'));
+  gammes: { label: 'Gammes de prix' },
+  difficultes: { label: 'Difficultés', hint: 'Par Disponibilité de l’objet' },
+  drParAtout: { label: 'DR par Atout' },
+  partDuPrix: { label: 'Matériaux', hint: 'La part du prix de l’objet, en pour cent' },
+}), admission('le barème d’Artisanat : seule sa fiche de `regles.json` le déclare'));
 
-/** Les réserves où un ouvrage prend les Qualités qu'il vise (`qualitesDesViviers`, `src/engine/activities.ts`). */
-export const vivierDOuvrageSchema = enumNomme({
-  atoutDObjet: 'Atouts d’objet', defautDObjet: 'Défauts d’objet', capaciteMagique: 'Capacités magiques', matiere: 'Matières', rune: 'Runes naines',
-});
-
-/** Ce que chaque Qualité visée d'un vivier fait aux DR de l'ouvrage. LDB 23 l.95 ; CRB 048 l.127 */
-const qualitesDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  vivier: vivierDOuvrageSchema,
+const valeurDOptionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  id: z.string().min(1),
+  label: z.string().min(1).optional(),
   dr: z.number().int().optional(),
   moitie: z.literal(true).optional(),
-}).refine((q) => q.dr === undefined || q.moitie === undefined, { path: ['moitie'], message: 'Une Qualité ajoute ses DR ou diminue le total de moitié, jamais les deux.' }), {
-  vivier: { label: 'Vivier' },
-  dr: { label: 'DR ajoutés', hint: 'Par Qualité visée' },
-  moitie: { label: 'Total diminué de moitié', hint: 'À chaque Qualité visée, arrondi au supérieur' },
-}), admission('ce qu’une Qualité visée fait aux DR d’un ouvrage : seule une Activité le déclare'));
+  qualite: ref('quality').optional(),
+  specialisation: z.string().min(1).optional(),
+  acheve: sceneFlowSchema.optional(),
+  ...champsDAcces,
+}).superRefine((v, ctx) => {
+  if (v.dr !== undefined && v.moitie) ctx.addIssue({ code: 'custom', path: ['moitie'], message: `option « ${v.id} » : elle ajoute des DR ou les divise par deux, jamais les deux.` });
+  if (!v.label && !v.qualite && !v.specialisation) ctx.addIssue({ code: 'custom', path: ['label'], message: `option « ${v.id} » : sans Qualité ni spécialisation qui la nomme, elle porte son libellé.` });
+  refuserLAccesMuet(v, ctx, 'une option d’ouvrage');
+}), {
+  id: { label: 'Identifiant', texte: { regime: 'technique' } },
+  label: { label: 'Libellé', texte: { regime: 'designation' }, hint: 'Absent : celui de sa Qualité ou de sa spécialisation' },
+  dr: { label: 'DR', hint: 'Ajoutés aux DR à réunir, ou retranchés' },
+  moitie: { label: 'DR divisés par deux', hint: 'Arrondis au supérieur' },
+  qualite: { label: 'Qualité donnée', hint: 'Que porte l’objet achevé' },
+  specialisation: { label: 'Spécialisation donnée', hint: 'De l’objet achevé, dans le registre que déclare sa fiche', texte: { regime: 'technique' } },
+  acheve: { label: 'À l’achèvement' },
+  ...META_DE_L_ACCES,
+}), admission('une option d’un ouvrage à DR fixe : seule l’Activité qui le mène en déclare'));
 
-/** L'ouvrage que fait une Activité : l'objet, sa cote et les Qualités qu'il vise, comptées dans l'ordre de la liste. */
-export const ouvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  objet: enumNomme({ catalogue: 'Du catalogue', possede: 'Possédé' }),
-  cote: structureDuDomaine(nommerChamps(z.strictObject({
-    par: enumNomme({ prix: 'Prix de l’objet', entree: 'Qualité visée' }),
-    bareme: ref('regle').optional(),
-    difficulte: z.record(enumNomme({ ordinaire: 'Ordinaire', majeure: 'Majeure' }), difficultySchema).optional(),
-  }).refine((c) => (c.par === 'prix') === (c.bareme !== undefined), { path: ['bareme'], message: 'Une cote au prix, et elle seule, a un barème.' })
-    .refine((c) => (c.par === 'entree') === (c.difficulte !== undefined), { path: ['difficulte'], message: 'Une cote à la Qualité visée, et elle seule, déclare ses Difficultés.' }), {
-    par: { label: 'Cotée par' },
-    bareme: { label: 'Barème', hint: 'La règle qui porte les DR, la Difficulté et la part du prix' },
-    difficulte: { label: 'Difficulté de la Qualité visée', hint: 'Ordinaire, ou majeure (rune maîtresse) ; ses DR sont ceux de sa fiche' },
-  }), admission('la cote d’un ouvrage : seule une Activité la déclare')),
-  qualites: z.array(qualitesDOuvrageSchema)
-    .refine((qs) => new Set(qs.map((q) => q.vivier)).size === qs.length, { message: 'Un vivier ne se déclare qu’une fois.' }),
+const groupeDOptionsSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  auPlus: z.number().int().positive().optional(),
+  valeurs: listeCle(valeurDOptionSchema, 'id', { min: { taille: 1, message: 'un groupe d’options en offre au moins une' } }),
+}), {
+  id: { label: 'Identifiant', texte: { regime: 'technique' } },
+  label: { label: 'Libellé', texte: { regime: 'designation' } },
+  auPlus: { label: 'Au plus', hint: 'Combien s’en prennent, de zéro à ce nombre ; absent : une et une seule, la première ouverte d’office' },
+  valeurs: { label: 'Options' },
+}), admission('un groupe d’options d’un ouvrage à DR fixe : seule l’Activité qui le mène en déclare'));
+
+const voieDEquipeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ...sujetDuJetSchema.pick({ skill: true }).required().shape,
+  difficulty: difficultySchema.optional(),
+}), { skill: { label: 'Compétence' }, difficulty: { label: 'Difficulté' } }), admission('le Test que tient un seul de l’équipe d’un ouvrage : seule l’Activité qui le mène le déclare'));
+
+const aideDEquipeSchema = structureDuDomaine(nommerChamps(z.strictObject({ sorte: ref('serviceDeLieu'), marque: z.string().min(1) }), {
+  sorte: { label: 'Établissement' }, marque: { label: 'Ses gens', texte: { regime: 'technique' } },
+}), admission('les gens qui aident l’équipe d’un ouvrage : seule l’Activité qui le mène les déclare'));
+
+const donDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({ objet: ref('trapping'), unites: z.number().int().positive().optional() }), {
+  objet: { label: 'Objet' }, unites: { label: 'Unités' },
+}), admission('l’objet que donne un ouvrage à DR fixe : seule l’Activité qui le mène le déclare'));
+
+const equipeDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  voie: voieDEquipeSchema.optional(),
+  aide: aideDEquipeSchema.optional(),
+}), {
+  voie: { label: 'Test d’un seul équipier', hint: 'Celui qu’un seul de l’équipe, toujours le même, peut tenter au lieu de ceux de l’Activité' },
+  aide: { label: 'Aide de gens', hint: 'Une séance faite, chaque personne de cette marque, dans la même ville, ajoute 1 DR à la clôture de l’interlude' },
+}), admission('l’équipe d’un ouvrage que plusieurs héros poursuivent : seule l’Activité qui le mène en déclare'));
+
+const ouvrageFixeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  cote: z.literal('fixe'),
+  dr: z.number().int().min(0),
+  materiaux: moneyPartialSchema.optional(),
+  outillage: z.literal(true).optional(),
+  surPlace: z.literal(true).optional(),
+  donne: donDOuvrageSchema.optional(),
+  acheve: sceneFlowSchema.optional(),
+  options: listeCle(groupeDOptionsSchema, 'id').optional(),
+  equipe: equipeDOuvrageSchema.optional(),
+  ...champsDAcces,
+}).superRefine((o, ctx) => {
+  const { donne, options } = o;
+  refuserLAccesMuet(o, ctx, 'un ouvrage');
+  if (donne) return;
+  options?.forEach((g, i) => g.valeurs.forEach((v, j) => {
+    if (v.qualite || v.specialisation !== undefined) ctx.addIssue({ code: 'custom', path: ['options', i, 'valeurs', j], message: `option « ${v.id} » : une Qualité ou une spécialisation se donne à l’objet achevé (« donne »).` });
+  }));
+}), {
+  cote: { label: 'Cote', hint: 'Les DR de l’Activité et de ses options' },
+  dr: { label: 'DR', hint: 'À réunir avant les options' },
+  materiaux: { label: 'Matériaux', hint: 'Payés à l’engagement' },
+  outillage: { label: 'Outils et atelier exigés', hint: 'Ceux du Métier de son Test' },
+  surPlace: { label: 'Sur place', hint: 'Poursuivi dans la seule ville où il a commencé' },
+  donne: { label: 'Objet achevé' },
+  acheve: { label: 'À l’achèvement', hint: 'Avant ce que jouent ses options' },
+  options: { label: 'Options', hint: 'Leurs DR se comptent dans l’ordre des groupes' },
+  equipe: { label: 'Équipe', hint: 'Présente : les autres héros du groupe le poursuivent aussi' },
+  when: { label: 'condition', hint: 'Pour le commencer' },
+  refus: META_DE_L_ACCES.refus,
+}), admission('un ouvrage à DR fixe : seule l’Activité qui le mène le déclare'));
+
+const ouvrageDuCatalogueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  cote: z.literal('bareme'),
+}), { cote: { label: 'Cote', hint: 'L’objet du catalogue que choisit l’artisan, coté par le barème d’Artisanat' } }), admission('l’ouvrage d’Artisanat : seule l’Activité qui le mène le déclare'));
+
+const ouvrageDeRuneSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  cote: z.literal('rune'),
+  difficultes: z.record(enumNomme({ ordinaire: 'Ordinaire', majeure: 'Maîtresse' }), difficultySchema),
   /** DPG 33 l.19 */
-  outilsDe: refOuSpec('skill').optional(),
-}).refine((o) => (o.objet === 'possede') === (o.cote.par === 'entree'), { path: ['cote', 'par'], message: 'Un objet possédé, et lui seul, se cote à la Qualité visée.' })
-  .refine((o) => (o.objet === 'possede') === (o.qualites.length === 1 && o.qualites[0]?.vivier === 'rune'), { path: ['qualites'], message: 'Un objet possédé vise le seul vivier des runes, qu’aucun autre ouvrage ne vise.' })
-  .refine((o) => !o.qualites.some((q) => q.vivier === 'rune' && (q.dr !== undefined || q.moitie)), { path: ['qualites'], message: 'Une rune se cote par sa fiche.' }), {
-  objet: { label: 'Objet', hint: 'Il naît du catalogue, ou reçoit la Qualité visée' },
-  cote: { label: 'Cote' },
-  qualites: { label: 'Qualités visées', hint: 'Comptées dans l’ordre de la liste' },
-  outilsDe: { label: 'Métier des outils', hint: 'Le Métier dont il faut les outils et l’atelier ; absent, celui du Test' },
-}), admission('l’ouvrage d’une Activité : seule `activities.json` le déclare'));
+  outilsDe: refOuSpec('skill'),
+}), {
+  cote: { label: 'Cote', hint: 'Une rune que l’artisan a apprise, sur un objet possédé : les DR de sa fiche' },
+  difficultes: { label: 'Difficultés', hint: 'D’une rune ordinaire, ou maîtresse' },
+  outilsDe: { label: 'Métier des outils', hint: 'Le Métier dont il faut les outils et l’atelier' },
+}), { raison: 'la gravure d’une rune : seule l’Activité qui la mène la déclare', ticket: 7464 });
 
-/** Le Test étendu d'une Activité : les DR requis par Étape, ou une réussite à chacune (`reussiteParEtape`), et ce que
- *  l'achèvement applique à l'auteur du jet qui atteint la cible, ou l'ouvrage à faire. LDB 12 l.170-185 ; EDOC 08 l.161 ;
- *  LSS 36 l.31 ; LDB 23 l.74-102 */
-export const testEtenduDActiviteSchema = z.union([
-  structureDuDomaine(nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(), acheve: executeesDe().optional() })
-    .refine((e) => (e.drPerStage === undefined) !== (e.reussiteParEtape === undefined), { error: 'Un Test étendu d’Étape compte ses DR ou une réussite par Étape, l’un des deux.' }), {
-    drPerStage: { label: 'DR par étape' },
-    reussiteParEtape: { label: 'une réussite à chaque Étape' },
-    acheve: { label: 'à l’achèvement' },
-  }), admission('le Test étendu par Étape : seule une Activité de voyage le déclare')),
-  structureDuDomaine(nommerChamps(z.strictObject({ ouvrage: ouvrageSchema }), { ouvrage: { label: 'Ouvrage' } }),
-    admission('le Test étendu d’un ouvrage : seule une Activité le déclare')),
+/** L'ouvrage que mène une Activité : ce qui en fixe les DR (`cote`). */
+export const ouvrageDActiviteSchema = z.discriminatedUnion('cote', [
+  variante('Objet du catalogue', ouvrageDuCatalogueSchema), variante('Travail à DR fixe', ouvrageFixeSchema), variante('Rune sur un objet possédé', ouvrageDeRuneSchema),
 ]);
+
+/** Un ouvrage à DR fixe (`ouvrageFixeSchema`). */
+export type OuvrageFixe = z.output<typeof ouvrageFixeSchema>;
+/** La gravure d'une rune (`ouvrageDeRuneSchema`). */
+export type OuvrageDeRune = z.output<typeof ouvrageDeRuneSchema>;
+/** Un groupe d'options d'un ouvrage à DR fixe, et l'une d'elles. */
+export type GroupeDOptions = NonNullable<OuvrageFixe['options']>[number];
+export type ValeurDOption = GroupeDOptions['valeurs'][number];
+/** Le barème d'Artisanat (`baremeDArtisanatSchema`). */
+export type BaremeDArtisanat = z.output<typeof baremeDArtisanatSchema>;

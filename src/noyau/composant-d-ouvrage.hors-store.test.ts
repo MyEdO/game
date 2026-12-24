@@ -5,7 +5,18 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { clore, depecer, outiller, piecesDe, pratiquer, tirerSansEffet, type Composee, expertDeTest } from './interlude.testkit';
+import {
+  clore,
+  depecer,
+  outiller,
+  piecesDe,
+  pratiquer,
+  tirerSansEffet,
+  type Composee,
+  ouvrageDe,
+  approcherLesOuvrages,
+  expertDeTest,
+} from './interlude.testkit';
 import { draineCascade } from './cascade.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -77,23 +88,23 @@ describe('fabriquer un objet magique du Zoo impérial (ZI 13 l.864-884)', () => 
     const avant = unites(banc);
     const ecrites = capterLesEntrees(banc);
     engager(banc, ouvrage);
-    expect(heros(banc).ouvrages?.[0]).toMatchObject({ objet: { trappingId: ouvrage }, fait: 0, cible: dr });
+    expect(ouvrageDe(heros(banc))).toMatchObject({ objet: { id: ouvrage }, fait: 0, cible: dr });
     expect(avant - unites(banc)).toBe(n);
     expect(faitsDe(ecrites)).toContainEqual(expect.objectContaining({ genre: 'possession', cible: 'A', valeur: -n }));
-    for (let i = 0; heros(banc).ouvrages?.[0] && i < 5; i++) {
+    for (let i = 0; ouvrageDe(heros(banc)) && i < 5; i++) {
       pratiquer(banc.getState, 'A', ARTISANAT);
       draineCascade(banc.getState, 50, (e) => (e.kind === 'produitFini' ? 81 : 11));
     }
-    expect([heros(banc).ouvrages?.[0], porte(banc, ouvrage).length, unites(banc)]).toEqual([undefined, 1, avant - n]);
+    expect([ouvrageDe(heros(banc)), porte(banc, ouvrage).length, unites(banc)]).toEqual([undefined, 1, avant - n]);
   });
 
   it('la sauvegarde rend l’ouvrage engagé à l’identique, son composant compris', () => {
     const banc = interludeApres([artisan('A', ['tailleur'])], [['chimere', 'A']]);
     engager(banc, 'cape-du-loup');
+    const { ouvrages } = heros(banc);
+    expect(ouvrages).toMatchObject([{ activite: ARTISANAT, objet: { composant: { prisDeForce: true } } }]);
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), 'x')), null, banc.getState().catalogue);
     if (typeof lue === 'string') throw new Error(lue);
-    const { ouvrages } = heros(banc);
-    expect(ouvrages).toMatchObject([{ activite: ARTISANAT, composant: { prisDeForce: true } }]);
     expect(chargerLaSave(lue, banc.getState().catalogue).etat.party[0].ouvrages).toEqual(ouvrages);
   });
 
@@ -121,11 +132,11 @@ describe('le composant exigé (ZI 13 l.761)', () => {
     ['aux pièces d’une autre créature', [['griffon', 'A']]],
     ['aux pièces que porte un compagnon', [['geant', 'B']]],
   ])('%s, l’ouvrage ne s’engage pas, et rien ne se paie', (_cas, butin) => {
-    const banc = interludeApres([artisan('A', ['tailleur']), artisan('B', ['tailleur'])], butin);
+    const banc = interludeApres([artisan('A', ['forgeron']), artisan('B', ['forgeron'])], butin);
     const avant = [bourse(banc), unites(banc), unites(banc, 'B')];
     expect(refusDeLOuvrage(banc, ARTISANAT, 'gants-de-l-etrangleur')).toEqual(manque('gants-de-l-etrangleur', ['geant'], 1));
     engager(banc, 'gants-de-l-etrangleur');
-    expect([heros(banc).ouvrages?.[0], bourse(banc), unites(banc), unites(banc, 'B')]).toEqual([undefined, ...avant]);
+    expect([ouvrageDe(heros(banc)), bourse(banc), unites(banc), unites(banc, 'B')]).toEqual([undefined, ...avant]);
   });
 
   it('trop peu d’unités ne suffisent pas', () => {
@@ -138,30 +149,30 @@ describe('le composant exigé (ZI 13 l.761)', () => {
     const banc = interludeApres([artisan('A', ['apothicaire'])], [[creature, 'A']]);
     const avant = unites(banc);
     engager(banc, 'remede-de-lurek');
-    expect([heros(banc).ouvrages?.[0]?.objet.trappingId, avant - unites(banc)]).toEqual(['remede-de-lurek', 1]);
+    expect([ouvrageDe(heros(banc))?.objet?.id, avant - unites(banc)]).toEqual(['remede-de-lurek', 1]);
   });
 
   it('l’Artisanat d’un objet ordinaire n’en demande aucun', () => {
     const banc = interludeApres([artisan('A', ['forgeron'])], [['griffon', 'A']]);
     const avant = unites(banc);
     engager(banc, 'arme-simple');
-    expect([!!heros(banc).ouvrages?.[0], unites(banc)]).toEqual([true, avant]);
+    expect([!!ouvrageDe(heros(banc)), unites(banc)]).toEqual([true, avant]);
   });
 });
 
 describe('fabriquer un lot de munitions (ZI 13 l.761)', () => {
   it.each([['empennage-de-griffon', 'griffon', 12], ['pointes-barbelees', 'dragon-barbele', 12], ['seve-de-tregara', 'tregara', 6]])(
     '%s : une unité de %s pour %i munitions', (ouvrage, creature, lot) => {
-      const banc = interludeApres([artisan('A', ['fabricant-d-arcs'])], [[creature, 'A']]);
+      const banc = interludeApres([artisan('A', ['fabricant-de-fleches'])], [[creature, 'A']]);
       const avant = unites(banc);
       engager(banc, ouvrage);
       expect(avant - unites(banc)).toBe(1);
-      banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, ouvrages: h.ouvrages!.map((o) => ({ ...o, fait: o.cible - 1 })) })) }));
+      approcherLesOuvrages(banc);
       pratiquer(banc.getState, 'A', ARTISANAT);
       banc.actions.jetLancer('activite');
       banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } }));
       banc.actions.jetValider('activite');
-      expect([heros(banc).ouvrages?.[0], porte(banc, ouvrage).map((i) => i.qty)]).toEqual([undefined, [lot]]);
+      expect([ouvrageDe(heros(banc)), porte(banc, ouvrage).map((i) => i.qty)]).toEqual([undefined, [lot]]);
     });
 });
 
@@ -170,7 +181,7 @@ describe('le Métier d’une préparation (ZI 13 l.447, l.457, l.468)', () => {
   const jet = (metiers: readonly string[], ouvrage: string, creature: string) => {
     const banc = interludeApres([artisan('A', metiers, 60)], [[creature, 'A']]);
     engager(banc, ouvrage);
-    if (!heros(banc).ouvrages?.[0]) return refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, 'A')?.motif;
+    if (!ouvrageDe(heros(banc))) return refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, 'A')?.motif;
     pratiquer(banc.getState, 'A', ARTISANAT);
     const { skillLabel, ligne } = banc.getState().pendingActivity!;
     return [skillLabel, [...ligne.mods, ...ligne.difficultyParts ?? []].filter((m) => m.ref?.id === 'preparation-alchimique').map((m) => m.value)];

@@ -19,21 +19,21 @@ import { fromBrass, priceToMoney, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { setDesFixes } from '../engine/fixedDie';
-import { ETAPES_D_INVENTION, type Combatant, type SkillInstance } from '../engine/types';
+import type { Combatant, SkillInstance } from '../engine/types';
 import { refKey } from '../engine/careerSlots';
 import { faitsDe, type FaitApplique } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { avecLaPosition } from './compagnies';
 import { avecLEntreprise, entrepriseDe, entrepriseDuHeros, entrepriseSuspendue, refusDeLEntrepriseDeDepart } from './entreprises';
 import { COUTS_DE_L_INTERLUDE, refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
-import { activiteDOuvrage, activiteDuVerbe, inventionsPlanifiees, preJetDActivite, rolesDeLArtefact, testDeGain } from './verdictsDInterlude';
+import { outiller, pratiquer, tirerSansEffet, type Composee, ouvrageDe, ouvrageDObjet, approcherLesOuvrages } from './interlude.testkit';
+import { activiteDuVerbe, inventionsPlanifiees, preJetDActivite, rolesDeLArtefact, testDeGain } from './verdictsDInterlude';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { poserLEntrepriseDeDepart } from './tenueFlow';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
+import type { MapPlace } from './worldMap';
 import { t } from '../i18n';
 import { codexLookupById } from './codex/registry';
-import type { MapPlace } from './worldMap';
 
 const source = sourceDuCoeur('4e');
 const ARTISANAT = 'craft';
@@ -133,10 +133,8 @@ const fonder = (banc: Banc, competence: string | null = refKey('metier', 'forger
   batiment: SORTE, creancier: PRETEUR, apports: [[A, apport], ...(banc.getState().party.some((h) => h.id === B) ? [[B, 0] as const] : [])], ...(competence === null ? {} : { competence }),
 });
 const entreprise = (banc: Banc, id = A) => { const ref = entrepriseDuHeros(banc.getState(), id); return ref && entrepriseDe(banc.getState(), ref); };
-const artisanatDe = (banc: Banc, id = A) => activiteDOuvrage(lui(banc, id), banc.getState().catalogue);
-const inventionDe = (banc: Banc) => activiteDuVerbe(lui(banc), 'invention', banc.getState().catalogue)!;
 /** Le Test et les modificateurs du pré-jet de la séance d'Artisanat du héros `id`. */
-const seance = (banc: Banc, id = A) => { const p = preJetDActivite(banc.getState(), id, artisanatDe(banc, id)); return p && [p.test.skill?.spec, p.mods.map((m) => m.value)]; };
+const seance = (banc: Banc, id = A) => { const p = preJetDActivite(banc.getState(), id, entreeDe('activities', ARTISANAT, CAT)!); return p && [p.test.skill?.spec, p.mods.map((m) => m.value)]; };
 
 beforeEach(() => setDesFixes(true));
 afterEach(() => setDesFixes(false));
@@ -158,7 +156,7 @@ describe('les outils du Métier (LDB 23 l.76 ; LDB 69 l.5-30)', () => {
     const banc = monter([heros(A, [su('metier', 'cuisinier', 50), FORGERON], [objet(OUTILS)])], { taille: BOURG });
     const journal = capterLesEntrees(banc);
     engager(banc);
-    expect(faitsDuGenre(journal, 'ouvrage').map((f) => f.etape === 'engage' && f.valeur === 1 && f.metier)).toEqual([{ id: 'metier', spec: 'forgeron' }]);
+    expect(faitsDuGenre(journal, 'ouvrage').map((f) => f.etape === 'engage' && f.metier)).toEqual([{ id: 'metier', spec: 'forgeron' }]);
     expect(seance(banc)).toEqual(['forgeron', []]);
   });
 
@@ -248,7 +246,7 @@ describe('l’atelier (LDB 23 l.76 ; CRB 048 l.100)', () => {
   it('la Construction d’une invention le demande', () => {
     const planifie = (taille: number) => monter([{
       ...outiller(heros(A, [su('metier', 'ingenieur', 20)])),
-      ouvrages: [{ uid: 'ouvrage-1', activite: ARTISANAT, objet: { trappingId: 'pistolet-a-repetition' }, qualites: [], fait: 0, cible: 5, difficulte: 'tresDifficile', etape: ETAPES_D_INVENTION.pret }],
+      ouvrages: [ouvrageDObjet('pistolet-a-repetition', { difficulty: 'tresDifficile', aConstruire: true })],
     }], { taille });
     expect([refusDe(planifie(VILLAGE)), refusDe(planifie(BOURG))]).toEqual([sansAtelier('ingenieur'), null]);
   });
@@ -260,7 +258,7 @@ describe('l’artisan d’un artefact à deux (ADE II 04 l.98)', () => {
 
   it('des deux qui tiennent les deux rôles, l’artisan est celui qui est outillé', () => {
     const banc = monter([mage(A, 60, []), mage(B, 5, [OUTILS])], { taille: BOURG });
-    const roles = rolesDeLArtefact(banc.getState(), lui(banc), lui(banc, B), artisanatDe(banc), EPEE);
+    const roles = rolesDeLArtefact(banc.getState(), lui(banc), lui(banc, B), entreeDe('activities', ARTISANAT, CAT)!, EPEE);
     expect('refus' in roles ? roles : [roles.savant.id, roles.artisan.id]).toEqual([A, B]);
   });
 
@@ -270,7 +268,7 @@ describe('l’artisan d’un artefact à deux (ADE II 04 l.98)', () => {
     const avant = brass(banc);
     engager(banc, A, { ouvrage: EPEE, qualites: [PLAIES] });
     expect(avant - brass(banc)).toBe((toBrass(priceToMoney(entreeDe('trappings', EPEE, CAT)!.price)) * 50) / 4);
-    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, ouvrages: h.ouvrages!.map((o) => ({ ...o, fait: o.cible - 1 })) })) }));
+    approcherLesOuvrages(banc);
     pratiquer(banc.getState, A, ARTISANAT);
     const vus = new Map<string, unknown[]>();
     draineCascade(banc.getState, 50, () => {
@@ -318,7 +316,7 @@ describe('l’atelier d’une Entreprise (ADE3 11 l.19)', () => {
       banc.actions.fenetreChoisir('interlude', 'activite', ARTISANAT, id);
       expect(COUTS_DE_L_INTERLUDE.ouvrage!(banc.getState(), lui(banc, id).id as never).get(OUVRAGE)).toEqual({ prix: fromBrass(0) });
       engager(banc, id);
-      expect([avant - brass(banc, id), faitsDuGenre(journal, 'argent').length, lui(banc, id).ouvrages?.[0]?.objet.trappingId, seance(banc, id)]).toEqual([0, 0, OUVRAGE, ['forgeron', [20]]]);
+      expect([avant - brass(banc, id), faitsDuGenre(journal, 'argent').length, ouvrageDe(lui(banc, id))?.objet?.id, seance(banc, id)]).toEqual([0, 0, OUVRAGE, ['forgeron', [20]]]);
     }
     aller(banc, LOIN);
     expect(refusDe(banc)).toEqual(sansOutils());
@@ -354,11 +352,11 @@ describe('l’atelier d’une Entreprise (ADE3 11 l.19)', () => {
 
   it('voué au Métier de l’inventeur, il ajoute 20 au Plan, et la Construction paie ses matériaux', () => {
     const banc = monter([heros(A, [su('metier', 'ingenieur', 20)])]);
-    const plan = () => preJetDActivite(banc.getState(), A, inventionDe(banc))!.mods.map((m) => m.value);
+    const plan = () => preJetDActivite(banc.getState(), A, activiteDuVerbe(lui(banc), 'invention', CAT)!)!.mods.map((m) => m.value);
     expect(plan()).toEqual([]);
     fonder(banc, refKey('metier', 'ingenieur'));
     expect(plan()).toEqual([20]);
-    pratiquer(banc.getState, A, inventionDe(banc).id, { ouvrage: 'pistolet-a-repetition' });
+    pratiquer(banc.getState, A, activiteDuVerbe(lui(banc), 'invention', CAT)!.id, { ouvrage: 'pistolet-a-repetition' });
     banc.actions.jetLancer('activite');
     banc.actions.jetImposerLeResultat('activite', 5);
     banc.actions.jetValider('activite');

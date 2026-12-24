@@ -14,8 +14,8 @@ import {
   armesChoisissables,
   DEFAULT_FABRICATION_ATOUT,
   fabricationAtouts,
+  qualitesALaNaissance,
   idDObjet,
-  qualitesDuMultiensemble,
   type BrancheDeDotation,
   type JokerDArme,
 } from '../data/schemas/catalogue/objets';
@@ -166,7 +166,7 @@ export function emplacementTranche(e: EmplacementDeDotation, choices: ChoixDeDot
 }
 
 /** Une combinaison d'Atouts de Fabrication qu'offre un emplacement `atout` : sa clé (ses ids triés par id, joints par
- *  `+`), ses ids et les `qualities` qu'elle pose (`fabricationAtoutQuality`). */
+ *  `+`), ses ids et les `qualities` qu'elle pose (`qualitesALaNaissance`). */
 type CombinaisonDAtouts = { cle: string; ids: string[]; qualities: QualityRef[] };
 
 /** Le nombre d'Atouts de l'emplacement `atout` `e` (`atoutsMinimaux`), sur l'Encombrement de l'objet doté. */
@@ -191,7 +191,7 @@ function combinaisonsDAtouts(e: EmplacementAtout, cat: Catalogue): CombinaisonDA
   return multiEnsembles(fabricationAtouts(cat), nombreDAtouts(e, cat), 0, cat).map((ids) => ({
     cle: [...ids].sort().join('+'),
     ids,
-    qualities: qualitesDuMultiensemble(ids, cat),
+    qualities: qualitesALaNaissance(ids, cat),
   }));
 }
 

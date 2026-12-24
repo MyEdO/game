@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLaPosition } from './compagnies';
 import { draineEtapes, type ChoisitCle } from './cascade.testkit';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, ouvrageDObjet } from './interlude.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -19,7 +19,8 @@ import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { degatsSubis } from '../engine/repair';
-import { activityById, viseUnObjetPossede } from '../engine/activities';
+import { activityById } from '../engine/activities';
+import { ouvrageDeRuneDe } from '../engine/ouvrages';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -126,7 +127,7 @@ describe('la table et l’accueil du karak (LSS 40 l.7-11 ; LSS 41 l.7)', () => 
       favors: [{ id: 'f', heroId: 'Humain', level: 'majeure', sens: 'due', owedTo: 'X', desc: '', progress: 1 }],
     }), catalogueDuBanc({ [regle.id]: true }));
     const s = banc.getState();
-    const invention = s.party.map((x) => ({ ...x, ouvrages: [{ uid: 'plan', activite: 'craft', objet: { trappingId: 'dague' }, qualites: [], fait: 0, cible: 5, difficulte: 'intermediaire', etape: 'pret' }] })) as unknown as Combatant[];
+    const invention = s.party.map((x) => ({ ...x, ouvrages: [ouvrageDObjet('dague', { aConstruire: true })] }));
     expect(refusDeLaComposition({ ...s, party: invention }, 'Humain', { activite: 'craft', cibles: {} } as CompositionDActivite)?.motif).toBe('inventionNonPlanifiee');
     resetInterruptedFavorProgress(banc.getState, banc.setState);
     expect(banc.getState().favors!.map((f) => f.progress)).toEqual([1]);
@@ -223,7 +224,7 @@ it('des runes propices tirées par un seul héros offrent à chaque participant 
   const calme = rangee((x) => !x.ops.length && !x.consequence);
   const banc = auKarak((id) => (id === 'A' ? r : calme), [heros('A'), heros('B')]);
   const jetons = ['A', 'B'].map((id) => (h(banc, id).activeEffects ?? []).flatMap((e) => (e.reverseToken ? [e.reverseToken] : [])));
-  expect(jetons.map((x) => x.map((j) => [viseUnObjetPossede(activityById(j.activite!, catalogueDuProcessus())!), j.illimite]))).toEqual([[[true, true]], [[true, true]]]);
+  expect(jetons.map((x) => x.map((j) => [!!ouvrageDeRuneDe(activityById(j.activite!, catalogueDuProcessus())!), j.illimite]))).toEqual([[[true, true]], [[true, true]]]);
 });
 
 describe('la bête malade (LSS 41 l.45)', () => {

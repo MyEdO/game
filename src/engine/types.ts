@@ -171,36 +171,32 @@ export const AVAILABILITIES = ['commune', 'limitee', 'rare', 'exotique'] as cons
  *  Test de Disponibilité au marché (`disponibilite`), Difficulté d'Artisanat (`activities`),
  *  décalage par qualité (`craftEconomy`). */
 export type Availability = (typeof AVAILABILITIES)[number];
-/** CRB 048 l.163-170 */
-export const ETAPES_D_INVENTION = { plan: 'plan', pret: 'pret' } as const;
-/** CRB 048 l.163-170 */
-export type EtapeDInvention = (typeof ETAPES_D_INVENTION)[keyof typeof ETAPES_D_INVENTION];
-/** Un ouvrage inachevé d'un héros, désigné par son `uid`. LDB 23 l.74-102 */
+/** L'objet d'un ouvrage : un Équipement du catalogue, ou un engin de siège. LDB 23 l.76 ; DPG 33 l.29 */
+export interface ObjetOuvre { type: 'trapping' | 'engin'; id: string }
+/** Un ouvrage qu'un héros mène d'un interlude à l'autre (`Combatant.ouvrages`) : l'Activité qui l'a engagé, ses DR réunis
+ *  (`fait`) sur ceux à réunir (`cible`), et ce qu'il fait — un objet du catalogue (`objet`), une rune sur un objet possédé
+ *  (`rune`), ou un travail à DR fixe aux `options` prises, par groupe. LDB 23 l.76-102 ; LSS 42 l.15-73 ; DPG 33 l.7 */
 export interface OuvrageEnCours {
   uid: string;
-  /** L'Activité qui l'avance. */
   activite: string;
-  /** L'objet à naître, et le Sort ou le Groupe qu'il portera ; ou celui, possédé, de cet `uid`, qui reçoit ses Qualités, `spec`
-   *  leur argument. LDB 23 l.76 ; DPG 33 l.7, 34 l.53 */
-  objet: { trappingId: Id<'trapping'>; spec?: string; uid?: string };
-  /** La phrase que retient la rune à graver. DPG 34 l.271 */
-  phrase?: string;
-  /** Ses Qualités visées, une entrée par prise. */
-  qualites: string[];
-  /** Le DR cumulé, la cible et la Difficulté, figées à l'engagement. */
   fait: number;
   cible: number;
-  difficulte: Difficulty;
-  /** Une invention : `plan` le temps du Test du Plan, `pret` du Plan réussi à l'engagement de sa Construction, et les DR du
-   *  Plan que reçoit chaque Test d'Artisanat. CRB 048 l.163-170 */
-  etape?: EtapeDInvention;
-  drDuPlan?: number;
-  /** Le défaut qu'il a pris contre des DR. DPG 33 l.49 */
-  defaut?: true;
-  /** Le Talent qui le mène sans atelier (`ItemInstance.concoction`). CRB 021 l.149 */
-  concoction?: string;
-  /** L'état des pièces versées, et si l'une fut prise sur une dépouille. ZI 13 l.447-466, l.804 */
-  composant?: { etat: Conservation; prisDeForce?: true };
+  /** `spec`, le Sort ou le Groupe qu'il portera ; `composant`, l'état des pièces versées et si l'une fut prise sur une
+   *  dépouille (ZI 13 l.447-466, l.804) ; une invention y vit aussi, son Plan réussi : `aConstruire` jusqu'à
+   *  l'engagement de sa Construction, `drDuPlan` les DR du Plan ajoutés à chacun de ses Tests (CRB 048 l.163-170) ;
+   *  `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`). CRB 021 l.149 */
+  objet?: { id: Id<'trapping'>; spec?: string; atouts: string[]; defauts: string[]; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; aConstruire?: true; drDuPlan?: number; concoction?: string };
+  /** La rune, son argument, la phrase qu'elle retient et le défaut pris contre des DR, sur l'exemplaire `objet`. DPG 33 l.7, l.49 ;
+   *  DPG 34 l.53, l.271 */
+  rune?: { id: Id<'quality'>; objet: ObjetOuvre & { uid: string }; spec?: string; phrase?: string; defaut?: true };
+  options?: Record<string, string[]>;
+  /** Le lieu où il se mène, quand il ne se poursuit que là. LSS 42 l.15 */
+  lieu?: IdDeLieu;
+  /** Une séance s'y est faite cet interlude. LSS 42 l.44 */
+  oeuvre?: true;
+  /** Ceux qui l'ont poursuivi, et celui d'entre eux qui tient le Test de l'équipe (`equipe.voie`). LSS 42 l.17 */
+  equipiers?: string[];
+  specialiste?: string;
 }
 /** Les Disponibilités qui se TESTENT au d100 (LDB 59 l.25-30) : Commune est toujours en stock,
  *  Exotique jamais — seules ces deux-là portent un %. Sous-ensemble NOMMÉ dérivé du canon : c'est le
@@ -1977,7 +1973,7 @@ export interface Combatant {
    *  DR cumulé vers la NI d'UN sort durable (identifié par sort + lanceur). Persiste entre Rounds de combat
    *  (une Action/Round) ; effacé à la dissipation (DR ≥ NI) ou à la fin du combat. Cf. `caster.focus`. */
   dispel?: { spellId: string; spellCasterId: string; total: number };
-  /** Les ouvrages inachevés, dans l'ordre où ils s'engagent, portés par le héros d'un interlude à l'autre. LDB 23 l.102 */
+  /** Les ouvrages qu'il mène d'un interlude à l'autre, du premier au dernier engagé. LDB 23 l.102 ; CRB 048 l.127 */
   ouvrages?: OuvrageEnCours[];
   /** Mouvement (cases par tour, dérivé de la table de Mouvement). */
   movement: number;

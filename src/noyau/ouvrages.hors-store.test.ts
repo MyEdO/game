@@ -1,243 +1,342 @@
 /**
- * Les ouvrages inachevés d'un héros, sans store : chacun se désigne par son uid. Deux inventions planifiées attendent côte à
- * côte ; bâtir, commander ou abandonner l'une laisse l'autre telle quelle, et la sauvegarde les rend à l'identique. Une séance
- * peut offrir un défaut contre des DR.
- * LDB 23 l.74-102 ; CRB 048 l.163-170 ; DPG 33 l.49
+ * Les ouvrages d'un héros d'un interlude à l'autre (MyEdO/game#7490) : plusieurs à la fois, chacun à son Test étendu, un travail à
+ * DR fixe coté par ses options et achevé selon elles, mené sur place, à plusieurs et aidé, abandonné, gardé en sauvegarde.
+ * LDB 23 l.76-102 ; CRB 048 l.98-127 ; LSS 42 l.13-73
+ *
+ * Activités, objet, sortes d'établissement DÉCLARÉS par la suite.
  */
-import { describe, it, expect } from 'vitest';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { createHero } from '../engine/character';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
+import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { ouvrageDArtisanat } from '../engine/activities';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { faitsDe } from '../engine/faits';
+import { setDesFixes } from '../engine/fixedDie';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { toBrass } from '../engine/money';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { ETAPES_D_INVENTION } from '../engine/types';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { interludeEnVue } from './interludeEnVue';
-import { jouerLOpDIntermede } from './opsDIntermede';
-import { draineEtapes, jetSansEffet, poseSansEffet, type ChoisitCle } from './cascade.testkit';
-import { clore, expertDeTest, outiller, pratiquer } from './interlude.testkit';
-import { articlesACommander, inventionsPlanifiees, ouvrageEnCours, ouvrageVise, refusDAbandonner, refusDeLaComposition } from './verdictsDInterlude';
+import type { Combatant, SkillInstance } from '../engine/types';
+import { reglageDuChoixDeFenetre } from './choixDeFenetre';
+import type { AxeDe } from './choixDesFenetres';
+import { avecLaPosition } from './compagnies';
+import { ouvrageDe, outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
+import { NOUVEAU_CHANTIER } from './verdictsDInterlude';
+import type { MapPlace } from './worldMap';
 
-const [A, B] = ['pistolet-a-repetition', 'pistolet'];
-const [INVENTION, ARTISANAT] = ['invention-5e', 'craft-5e'];
-const livre = livreDe(catalogueDuBanc());
-const activites = livre['activities.json']!.map((a) => (a.id === INVENTION ? { ...a, recettes: { ...a.recettes, [B]: ['corde', 'corde'] } } : a));
-const CAT = catalogueDeTest({ ...livre, 'activities.json': activites });
-/** Le même livre, où chaque séance d'Artisanat qui n'achève pas offre un défaut contre 5 DR. DPG 33 l.49 */
-const CAT_A_DEFAUT = catalogueDeTest({ ...livre, 'activities.json': activites.map((a) => (a.id === ARTISANAT ? { ...a, outcomes: [{ consequence: {
-  kind: 'si', condition: { kind: 'ouvrageSansDefaut' },
-  alors: {
-    kind: 'choix', invite: 'Garder l’ouvrage sans défaut ?', oui: { kind: 'sequence', etapes: [] },
-    non: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'avancerLOuvrage', dr: 5, defaut: true }] } },
-  },
-} }] } : a)) });
+const source = sourceDuCoeur('4e');
+const ARTISANAT = 'craft';
+const FACONNER = 'faconner-de-fixture';
+const BATIR = 'elever-de-fixture';
+const REPRENDRE = 'reprendre-de-fixture';
+const RECOMPENSE = 'recompense-de-fixture';
+const STATUETTE = 'statuette-de-fixture';
+const TOUR = 'tour-de-fixture';
+const CARRIERE_DE_PIERRE = 'carriere-de-fixture';
+const POLIE = 'polie-de-fixture';
+const EPAISSE = 'epaisse-de-fixture';
+const OFFERTE = 'offerte-de-fixture';
+const [OUVRAGE, EPAIS] = ['ouvrage-de-fixture-7490', 'ouvrage-epais-de-fixture-7490'];
 
-const lui = (banc: Banc) => banc.getState().party[0];
-const ouvrages = (banc: Banc) => lui(banc).ouvrages ?? [];
-const produits = (banc: Banc) => ouvrages(banc).map((o) => [o.objet.trappingId, o.etape]);
+const refus = (texte: string) => ({ texte });
+const sorteDeBien = (id: string, marques: string[]) => ({
+  id, type: 'lieux-services', label: id, source, bienDeHeros: true, niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'heros' }, source }], marques: marques.map((m) => ({ id: m, label: m })),
+});
+const pose = (marque: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'marquer', sorte: { id: TOUR }, marque }] } });
+const leve = (marque: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'demarquer', sorte: { id: TOUR }, marques: [marque] }] } });
+const tient = (marque?: string) => ({ kind: 'etablissements', sortes: [TOUR], min: 1, duHeros: true, ...(marque ? { marque: { id: marque } } : {}) });
+const possession = (id: string, champs: object) => ({ id, type: 'trappings', label: id, accord: 'feminin', categorie: 'trapping', subType: null, qualities: [], price: { gold: 0, silver: 0, brass: 80 }, availability: 'commune', source, ...champs });
+const activite = (id: string, ouvrage: object, champs: object = {}) => ({
+  id, type: 'activities', label: id, contexts: ['interlude'], source, tests: [{ skill: { id: 'resistance' }, difficulty: 'accessible' }], ouvrage: { cote: 'fixe', ...ouvrage }, ...champs,
+});
+const CAT = catalogueAvec({
+  'qualities.json': [
+    { id: POLIE, type: 'qualities', label: 'Polie', polarite: 'atout', subType: 'objet', source },
+    { id: EPAISSE, type: 'qualities', label: 'Épaisse', polarite: 'atout', subType: 'objet', indice: { label: 'Indice' }, capabilities: { repetable: true }, source },
+    { id: OFFERTE, type: 'qualities', label: 'Offerte', polarite: 'atout', subType: 'armure', source },
+  ],
+  'trappings.json': [possession(STATUETTE, { availability: null, price: null, specsSource: 'difficulties' }), possession(OUVRAGE, {}), possession(EPAIS, { qualities: [{ id: EPAISSE, value: 3 }] })],
+  'lieux-services.json': [sorteDeBien(TOUR, ['basse', 'haute', 'gardee']), sorteDeBien(CARRIERE_DE_PIERRE, ['carriers'])],
+  'activities.json': [
+    {
+      id: RECOMPENSE, type: 'activities', label: RECOMPENSE, contexts: ['interlude'], source, tests: [{ skill: { id: 'resistance' }, difficulty: 'accessible' }],
+      outcomes: [{ on: 'reussite', ops: [{ op: 'money', montant: { brass: 1 } }], consequence: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 7 } }] } } }],
+    },
+    activite(FACONNER, {
+      dr: 4, materiaux: { brass: 10 }, outillage: true, donne: { objet: { id: STATUETTE }, unites: 2 },
+      options: [
+        { id: 'pierre', label: 'Pierre', valeurs: [{ id: 'tendre', specialisation: 'facile' }, { id: 'dure', specialisation: 'difficile', dr: 5 }] },
+        { id: 'soins', label: 'Soins', auPlus: 2, valeurs: [
+          { id: 'polie', qualite: { id: POLIE }, dr: 3 }, { id: 'esquisse', label: 'Esquisse', moitie: true }, { id: 'hative', label: 'Hâtive', dr: -9 },
+        ] },
+      ],
+    }, { tests: [{ skill: { id: 'metier', spec: 'forgeron' }, difficulty: 'accessible' }] }),
+    activite(BATIR, {
+      dr: 6, surPlace: true, acheve: { kind: 'effet', effet: { type: 'batir', sorte: { id: TOUR } } },
+      options: [{ id: 'taille', label: 'Taille', valeurs: [
+        { id: 'basse', label: 'Basse', acheve: pose('basse') },
+        { id: 'haute', label: 'Haute', dr: 4, acheve: pose('haute'), when: { kind: 'skill', id: 'metier', spec: 'ingenieur', advances: 1 }, refus: refus('Il faut un ingénieur.') },
+      ] }],
+      equipe: { voie: { skill: { id: 'savoir', spec: 'geologie' }, difficulty: 'facile' }, aide: { sorte: { id: CARRIERE_DE_PIERRE }, marque: 'carriers' } },
+      when: { kind: 'not', of: tient() }, refus: refus('Vous tenez déjà une tour ici.'),
+    }),
+    activite(REPRENDRE, {
+      dr: 0, surPlace: true, when: tient(), refus: refus('Vous ne tenez aucune tour ici.'),
+      options: [{ id: 'gage', label: 'Ouvrage', valeurs: [
+        { id: 'rehausser', label: 'Rehausser', dr: 2, acheve: { kind: 'sequence', etapes: [leve('basse'), pose('haute')] }, when: tient('basse'), refus: refus('Votre tour est déjà haute.') },
+        { id: 'garder', label: 'Garder', dr: 1, acheve: pose('gardee') },
+      ] }],
+    }),
+  ],
+} as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
+const [DE_LA_CARRIERE, DE_LA_TOUR] = [CARRIERE_DE_PIERRE, TOUR].map((id) => idDeFixtureSousCatalogue('serviceDeLieu', id, undefined, CAT));
 
-function ouvrir(banc: Banc): void {
-  banc.actions.ouvrirLInterlude(3);
-  draineEtapes(banc.getState, 80, (e) => (e.table && !e.table.result ? jetSansEffet(e.table.tableId) : poseSansEffet(e)));
-}
+const CARRIERE = [{ id: etablissementDeTest('carriere'), kind: { id: DE_LA_CARRIERE }, niveau: 1, marques: [{ id: 'carriers', compte: 4 }] }];
 
-/** Un inventeur 5e outillé, l'intermède ouvert sur trois semaines. */
-function inventeur(catalogue = CAT): Banc {
-  const h = withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat-5e', label: 'H', seed: 7464 }), progression: '5e' as const, expertConnu: expertDeTest() }, { gold: 500, silver: 0, brass: 0 }, idsDeTest);
-  h.skills.push({ id: 'metier', spec: 'ingenieur', characteristic: 'dexterite', advances: 10 });
-  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, catalogue, etat: { party: [outiller(h)], screen: 'interlude', bank: [] } });
+const [ICI, LOIN] = ['ici', 'loin'].map(lieuDeTest);
+const [A, B, C] = ['A', 'B', 'C'];
+const su = (id: string, spec: string | undefined, characteristic: SkillInstance['characteristic'], advances = 20): SkillInstance => ({ id, ...(spec === undefined ? {} : { spec }), characteristic, advances });
+const FORGERON = su('metier', 'forgeron', 'dexterite');
+const INGENIEUR = su('metier', 'ingenieur', 'dexterite');
+const GEOLOGUE = su('savoir', 'geologie', 'intelligence');
+const heros = (id: string, ...skills: SkillInstance[]): Combatant =>
+  withBourseMoney(outiller(combattantDeTest({ id, label: id, kind: 'heros', skills })), { gold: 50, silver: 0, brass: 0 }, idsDeTest, CAT);
+
+/** Un interlude de quatre semaines ouvert sur `party`, ses Événements sans effet, au lieu `ICI`, loin de `LOIN`. */
+function monter(party: Combatant[], services: MapPlace['services'] = []): Banc {
+  const banc = ouvrirLeBanc({ catalogue: CAT, graine: 7490, desFixes: true, etat: { party } });
+  const lieu = (id: MapPlace['id'], champs: object = {}) => ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id }, taille: 4, richesse: 1, region: { id: regionDeTest(id) }, ...champs });
+  banc.setState((s) => ({
+    worldMap: { id: 'w', label: 'W', routes: [], regions: [ICI, LOIN].map((l) => ({ id: regionDeTest(l), label: l, plan: { pos: { x: 0, y: 0 } } })), places: [lieu(ICI, { services }), lieu(LOIN)] },
+    ...avecLaPosition(s, { lieu: ICI }), screen: 'interlude',
+  }));
   ouvrir(banc);
   return banc;
 }
-
-/** Joue le Test d'Activité en attente, posé au DR `sl`. */
-function jouer(banc: Banc, sl: number): void {
+function ouvrir(banc: Banc): void {
+  banc.actions.ouvrirLInterlude(4);
+  tirerSansEffet(banc.getState);
+}
+const lui = (banc: Banc, id = A): Combatant => banc.getState().party.find((h) => h.id === id)!;
+const brass = (banc: Banc, id = A): number => toBrass(bourseOf(lui(banc, id)));
+const reglage = (banc: Banc, axe: AxeDe<'interlude'>, id = A) => (reglageDuChoixDeFenetre(banc.getState(), 'interlude', axe, id).valeurs ?? []).map((v) => ({ valeur: v.valeur, refus: v.refus?.motif ?? null }));
+const composer = (banc: Banc, def: string, id = A) => banc.actions.fenetreChoisir('interlude', 'activite', def, id);
+const refusDEntrer = (banc: Banc, def: string) => reglage(banc, 'activite').find((v) => v.valeur === def)?.refus;
+/** La séance de `id` par `def`, son Test posé au DR `dr`. */
+function seance(banc: Banc, def: string, dr: number, c: Composee = {}, id = A): void {
+  pratiquer(banc.getState, id, def, c);
   banc.actions.jetLancer('activite');
-  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: sl < 0 ? 99 : 10, success: verdictFixe(sl >= 0), sl: drFixe(sl) } }));
+  banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(dr >= 0), sl: drFixe(dr) } }));
   banc.actions.jetValider('activite');
 }
-const planifier = (banc: Banc, ouvrage: string, sl: number) => { pratiquer(banc.getState, lui(banc).id, INVENTION, { ouvrage }); jouer(banc, sl); };
-const refus = (banc: Banc, activite: string, ouvrage?: string) => refusDeLaComposition(banc.getState(), lui(banc).id, { activite, atouts: [], defauts: [], cibles: {}, ...(ouvrage === undefined ? {} : { ouvrage }) });
+const suivis = (banc: Banc, id = A) => (lui(banc, id).ouvrages ?? []).map((o) => [o.activite, o.objet?.id, o.fait, o.cible]);
+const tour = (banc: Banc, lieu = ICI) => banc.getState().worldMap!.places.find((p) => p.id === lieu)!.services!.filter((x) => x.kind.id === DE_LA_TOUR).map((x) => (x.marques ?? []).map((m) => m.id));
 
-/** Les deux plans prêts : `A` à 1 DR, puis `B` à 2. */
-function deuxPlans(): Banc {
-  const banc = inventeur();
-  planifier(banc, A, 1);
-  planifier(banc, B, 2);
-  return banc;
-}
+beforeEach(() => setDesFixes(true));
+afterEach(() => setDesFixes(false));
 
-describe('deux inventions planifiées', () => {
-  it('chacune garde son uid et ses DR, et s’offre à la Commande ; le Plan du même produit se refuse', () => {
-    const banc = inventeur();
-    planifier(banc, A, 1);
-    expect([refus(banc, INVENTION, A), refus(banc, INVENTION, B)]).toEqual([{ motif: 'plansDejaTenus', qui: lui(banc).label, ouvrage: { id: A } }, null]);
-    planifier(banc, B, 2);
-    const [a, b] = ouvrages(banc);
-    expect(a.uid).not.toBe(b.uid);
-    expect(ouvrages(banc)).toMatchObject([{ activite: ARTISANAT, etape: ETAPES_D_INVENTION.pret, drDuPlan: 1, objet: { trappingId: A } }, { activite: ARTISANAT, etape: ETAPES_D_INVENTION.pret, drDuPlan: 2, objet: { trappingId: B } }]);
-    expect([ouvrageEnCours(lui(banc), a.uid), ouvrageVise(lui(banc), { id: ARTISANAT }, {}), ouvrageVise(lui(banc), { id: INVENTION }, {})]).toEqual([a, b, undefined]);
-    const plans = inventionsPlanifiees(lui(banc), CAT);
-    expect(plans.map((p) => [p.uid, p.resultat])).toEqual([[a.uid, A], [b.uid, B]]);
-    const articles = articlesACommander(lui(banc), CAT);
-    expect(articles.slice(0, 2).map((x) => [x.id, x.priceBrass])).toEqual(plans.map((p) => [p.resultat, p.commande]));
-    expect(articles.filter((x) => x.id === B)).toHaveLength(1);
+describe('un travail à DR fixe (LSS 42 l.46-73)', () => {
+  it.each<[string, readonly string[], number]>([
+    ['sans choix, la première option du groupe imposé', [], 4],
+    ['chaque option ajoute ses DR', ['pierre|dure', 'soins|polie'], 12],
+    ['la moitié se prend dans l’ordre des options', ['soins|polie', 'soins|esquisse'], 4],
+    ['un DR au moins', ['soins|hative'], 1],
+  ])('%s', (_cas, options, dr) => {
+    const banc = monter([heros(A, FORGERON)]);
+    const avant = brass(banc);
+    pratiquer(banc.getState, A, FACONNER, { options });
+    expect([suivis(banc), avant - brass(banc)]).toEqual([[[FACONNER, undefined, 0, dr]], 10]);
+    expect(banc.getState().pendingActivity).toMatchObject({ difficulty: 'accessible', drTarget: dr });
   });
 
-  it('un Plan raté ne retire que le sien', () => {
-    const banc = inventeur();
-    planifier(banc, A, 1);
-    const avant = ouvrages(banc);
-    planifier(banc, B, -1);
-    expect(ouvrages(banc)).toEqual(avant);
+  it('n’offre plus d’option au-delà du plus que prend son groupe, et une prise se retire', () => {
+    const banc = monter([heros(A, FORGERON)]);
+    composer(banc, FACONNER);
+    for (const o of ['soins|polie', 'soins|esquisse']) banc.actions.fenetreChoisir('interlude', 'ajouterLOption', o, A);
+    expect([reglage(banc, 'ajouterLOption').map((v) => v.valeur), reglage(banc, 'retirerLOption').map((v) => v.valeur)]).toEqual([['pierre|dure'], ['soins|polie', 'soins|esquisse']]);
+    banc.actions.fenetreChoisir('interlude', 'retirerLOption', 'soins|esquisse', A);
+    expect(reglage(banc, 'ajouterLOption').map((v) => v.valeur)).toEqual(['pierre|dure', 'soins|esquisse', 'soins|hative']);
   });
 
-  it('bâtir B laisse A : le Test porte l’uid de B, l’avance, puis l’achève', () => {
-    const banc = deuxPlans();
-    const armes = () => lui(banc).items!.filter((i) => i.trappingId === B).length;
-    const [[a, b], avant] = [structuredClone(ouvrages(banc)), armes()];
-    pratiquer(banc.getState, lui(banc).id, ARTISANAT);
-    expect(banc.getState().pendingActivity).toMatchObject({ ouvrageUid: b.uid, drBefore: 0, drTarget: b.cible, dr: 2 });
-    jouer(banc, 1);
-    expect(ouvrages(banc)).toEqual([a, { ...b, etape: undefined, fait: 1 }]);
-    clore(banc);
-    ouvrir(banc);
-    expect([refus(banc, INVENTION, A), refus(banc, INVENTION, B)]).toEqual([{ motif: 'plansDejaTenus', qui: lui(banc).label, ouvrage: { id: A } }, null]);
-    pratiquer(banc.getState, lui(banc).id, ARTISANAT);
-    jouer(banc, b.cible);
-    expect([ouvrages(banc), armes()]).toEqual([[a], avant + 1]);
+  it('avance d’une séance à l’autre et donne l’objet que ses options composent', () => {
+    const banc = monter([heros(A, FORGERON)]);
+    seance(banc, FACONNER, 5, { options: ['pierre|dure', 'soins|polie'] });
+    expect(suivis(banc)).toEqual([[FACONNER, undefined, 5, 12]]);
+    seance(banc, FACONNER, 7);
+    expect(suivis(banc)).toEqual([]);
+    expect(lui(banc).items!.filter((i) => i.trappingId === STATUETTE)).toMatchObject([{ spec: 'difficile', qty: 2, qualities: [{ id: POLIE }] }]);
+  });
+});
+
+describe('plusieurs ouvrages à la fois (LDB 23 l.102)', () => {
+  it('chacun avance seul, et le choix dit lequel poursuivre', () => {
+    const banc = monter([heros(A, FORGERON)]);
+    pratiquer(banc.getState, A, ARTISANAT, { ouvrage: OUVRAGE });
+    const [premier] = lui(banc).ouvrages!;
+    pratiquer(banc.getState, A, ARTISANAT, { chantier: NOUVEAU_CHANTIER, ouvrage: OUVRAGE });
+    const [, second] = lui(banc).ouvrages!;
+    seance(banc, FACONNER, 2);
+    seance(banc, ARTISANAT, 3, { chantier: premier.uid });
+    expect(lui(banc).ouvrages!.map((o) => [o.uid === premier.uid ? 1 : o.uid === second.uid ? 2 : 3, o.fait])).toEqual([[1, 3], [2, 0], [3, 2]]);
   });
 
-  it('commander A ne retire que A', () => {
-    const banc = deuxPlans();
-    const [, b] = ouvrages(banc);
-    banc.actions.commanderLObjet(lui(banc).id, A);
-    expect([ouvrages(banc), banc.getState().pendingOrders]).toEqual([[b], [{ genre: 'commande', heroId: lui(banc).id, articleId: A }]]);
-    expect(produits(banc)).toEqual([[B, ETAPES_D_INVENTION.pret]]);
+  it('un Atout répétable se prend plusieurs fois et monte l’Indice de l’objet, un autre une seule (LDB 60 l.30-32)', () => {
+    const banc = monter([heros(A, FORGERON)]);
+    composer(banc, ARTISANAT);
+    banc.actions.fenetreChoisir('interlude', 'ouvrage', OUVRAGE, A);
+    for (const q of [EPAISSE, EPAISSE, POLIE]) banc.actions.fenetreChoisir('interlude', 'ajouterLaQualite', q, A);
+    const offertes = reglage(banc, 'ajouterLaQualite').map((v) => v.valeur);
+    expect([EPAISSE, POLIE, OFFERTE].map((q) => offertes.includes(q))).toEqual([true, false, false]);
+    banc.actions.fenetreChoisir('interlude', 'retirerLaQualite', POLIE, A);
+    banc.actions.fenetreChoisir('interlude', 'pratiquer', true, A);
+    const { cible } = ouvrageDe(lui(banc))!;
+    expect(cible).toBe(ouvrageDArtisanat(entreeDe('trappings', OUVRAGE, CAT)!, { atouts: [EPAISSE, EPAISSE], defauts: [] }, undefined, CAT)!.dr);
+    seance(banc, ARTISANAT, cible);
+    expect(lui(banc).items!.find((i) => i.trappingId === OUVRAGE)!.qualities).toEqual([{ id: EPAISSE, value: 2 }]);
   });
 
-  it('la sauvegarde rend chaque ouvrage à l’identique', () => {
-    const banc = deuxPlans();
-    pratiquer(banc.getState, lui(banc).id, ARTISANAT);
-    jouer(banc, 1);
+  it('monte de ses prises l’Indice que l’objet porte déjà', () => {
+    const banc = monter([heros(A, FORGERON)]);
+    pratiquer(banc.getState, A, ARTISANAT, { ouvrage: EPAIS, qualites: [EPAISSE, EPAISSE] });
+    seance(banc, ARTISANAT, ouvrageDe(lui(banc))!.cible);
+    expect(lui(banc).items!.find((i) => i.trappingId === EPAIS)!.qualities).toEqual([{ id: EPAISSE, value: 5 }]);
+  });
+
+  it('un ouvrage abandonné disparaît sans rendre ses matériaux, et le journal le dit', () => {
+    const banc = monter([heros(A, FORGERON)]);
+    seance(banc, FACONNER, 2);
+    pratiquer(banc.getState, A, ARTISANAT, { ouvrage: OUVRAGE });
+    const [travail, objet] = lui(banc).ouvrages!;
+    const avant = brass(banc);
+    const ecrites = capterLesEntrees(banc);
+    composer(banc, ARTISANAT);
+    expect(reglage(banc, 'abandonner').map((v) => v.valeur)).toEqual([objet.uid]);
+    banc.actions.fenetreChoisir('interlude', 'abandonner', objet.uid, A);
+    composer(banc, FACONNER);
+    banc.actions.fenetreChoisir('interlude', 'abandonner', travail.uid, A);
+    expect([suivis(banc), avant - brass(banc)]).toEqual([[], 0]);
+    expect(faitsDe(ecrites).filter((f) => f.genre === 'ouvrage')).toMatchObject([
+      { etape: 'abandonne', ouvrage: { id: OUVRAGE } }, { etape: 'abandonne', activite: { id: FACONNER } },
+    ]);
+  });
+
+  it('un ouvrage ne s’abandonne pas pendant son Test', () => {
+    const banc = monter([heros(A, FORGERON)]);
+    pratiquer(banc.getState, A, FACONNER);
+    expect(reglage(banc, 'abandonner').map((v) => v.refus)).toEqual(['deEnAttente']);
+    banc.actions.jetAnnuler('activite');
+    expect(reglage(banc, 'abandonner').map((v) => v.refus)).toEqual([null]);
+  });
+
+  it('celui qui attend s’abandonne pendant le Test d’un autre', () => {
+    const banc = monter([heros(A, FORGERON)]);
+    pratiquer(banc.getState, A, ARTISANAT, { ouvrage: OUVRAGE });
+    pratiquer(banc.getState, A, ARTISANAT, { chantier: NOUVEAU_CHANTIER, ouvrage: OUVRAGE });
+    const [premier, second] = lui(banc).ouvrages!;
+    pratiquer(banc.getState, A, ARTISANAT, { chantier: premier.uid });
+    expect(banc.getState().pendingActivity?.chantier?.uid).toBe(premier.uid);
+    expect(reglage(banc, 'abandonner')).toEqual([{ valeur: premier.uid, refus: 'deEnAttente' }, { valeur: second.uid, refus: null }]);
+    banc.actions.fenetreChoisir('interlude', 'abandonner', second.uid, A);
+    expect(lui(banc).ouvrages!.map((o) => o.uid)).toEqual([premier.uid]);
+  });
+
+  it('ils se retrouvent après l’interlude et une sauvegarde', () => {
+    const banc = monter([heros(A, FORGERON)]);
+    seance(banc, FACONNER, 2, { options: ['soins|polie'] });
+    pratiquer(banc.getState, A, ARTISANAT, { ouvrage: OUVRAGE });
+    const { ouvrages } = lui(banc);
+    banc.actions.fenetreValider('interlude');
+    expect(lui(banc).ouvrages).toEqual(ouvrages);
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), 'x')), null, CAT);
     if (typeof lue === 'string') throw new Error(lue);
-    expect(chargerLaSave(lue, CAT).etat.party[0].ouvrages).toEqual(ouvrages(banc));
-    expect(ouvrages(banc)).toHaveLength(2);
+    expect(chargerLaSave(lue, CAT).etat.party.find((h) => h.id === A)!.ouvrages).toEqual(ouvrages);
   });
 });
 
-const axe = (banc: Banc, nom: string) => interludeEnVue(banc.getState())!.heros[0].composition.find((c) => c.axe === nom);
-const composerLArtisanat = (banc: Banc) => banc.actions.fenetreChoisir('interlude', 'activite', ARTISANAT, lui(banc).id);
-/** Installe l'ouvrage `B`, sans séance. */
-const engager = (banc: Banc, c: { ouvrageUid?: null } = {}) => pratiquer(banc.getState, lui(banc).id, ARTISANAT, { ...c, ouvrage: B });
-const abandonner = (banc: Banc, uid: string) => { composerLArtisanat(banc); banc.actions.fenetreChoisir('interlude', 'abandonner', uid, lui(banc).id); };
-
-describe('plusieurs ouvrages d’une même Activité (LDB 23 l.102)', () => {
-  it('l’axe `chantier` désigne laquelle des deux inventions se bâtit : A avance, B attend', () => {
-    const banc = deuxPlans();
-    const [a, b] = structuredClone(ouvrages(banc));
-    composerLArtisanat(banc);
-    expect(axe(banc, 'chantier')!.valeurs.map((v) => [v.geste.args[2], v.choisie])).toEqual([[null, false], [a.uid, false], [b.uid, true]]);
-    banc.actions.fenetreChoisir('interlude', 'chantier', a.uid, lui(banc).id);
-    expect(axe(banc, 'chantier')!.valeurs.map((v) => v.choisie)).toEqual([false, true, false]);
-    pratiquer(banc.getState, lui(banc).id, ARTISANAT, { ouvrageUid: a.uid });
-    expect(banc.getState().pendingActivity).toMatchObject({ ouvrageUid: a.uid, drTarget: a.cible, dr: 1 });
-    jouer(banc, 2);
-    expect(ouvrages(banc)).toEqual([{ ...a, etape: undefined, fait: 2 }, b]);
+describe('un travail mené sur place, à plusieurs (LSS 42 l.13-44)', () => {
+  it('bâtit là où il a commencé, selon ses options, et ne s’y recommence pas', () => {
+    const banc = monter([heros(A, INGENIEUR)]);
+    seance(banc, BATIR, 4, { options: ['taille|haute'] });
+    expect(suivis(banc)).toEqual([[BATIR, undefined, 4, 10]]);
+    banc.setState((s) => avecLaPosition(s, { lieu: LOIN }));
+    composer(banc, BATIR);
+    expect(reglage(banc, 'chantier')).toEqual([]);
+    banc.setState((s) => avecLaPosition(s, { lieu: ICI }));
+    composer(banc, BATIR);
+    expect(reglage(banc, 'chantier').map((v) => v.valeur)).toEqual([ouvrageDe(lui(banc))!.uid]);
+    seance(banc, BATIR, 6);
+    expect([suivis(banc), tour(banc)]).toEqual([[], [['haute']]]);
+    expect(refusDEntrer(banc, BATIR)).toBe('accesReserve');
   });
 
-  it('`null` en engage un second du même objet ; chacun avance de son côté', () => {
-    const banc = inventeur();
-    engager(banc);
-    pratiquer(banc.getState, lui(banc).id, ARTISANAT);
-    jouer(banc, 1);
-    engager(banc, { ouvrageUid: null });
-    pratiquer(banc.getState, lui(banc).id, ARTISANAT);
-    jouer(banc, 2);
-    const [un, deux] = structuredClone(ouvrages(banc));
-    expect([un.uid === deux.uid, produits(banc), un.fait, deux.fait]).toEqual([false, [[B, undefined], [B, undefined]], 1, 2]);
-    pratiquer(banc.getState, lui(banc).id, ARTISANAT, { ouvrageUid: un.uid });
-    jouer(banc, 1);
-    expect(ouvrages(banc)).toEqual([{ ...un, fait: 2 }, deux]);
+  it('une option réservée se refuse, sa raison dite', () => {
+    const banc = monter([heros(A)]);
+    composer(banc, BATIR);
+    expect(reglage(banc, 'ajouterLOption')).toEqual([{ valeur: 'taille|haute', refus: 'accesReserve' }]);
   });
 
-  it('abandonner A : il quitte le héros, la bourse et B restent, le journal le dit', () => {
-    const banc = deuxPlans();
-    const [a, b] = structuredClone(ouvrages(banc));
-    const bourse = bourseOf(lui(banc));
-    abandonner(banc, a.uid);
-    expect([ouvrages(banc), bourseOf(lui(banc))]).toEqual([[b], bourse]);
-    expect(banc.getState().journal.slice(-1)[0]).toMatchObject({ sorte: 'fait', fait: { genre: 'ouvrage', etape: 'engage', valeur: -1, cible: lui(banc).id, ouvrage: { id: A } } });
+  it('un second héros le poursuit ; un seul, le même, tient le Test de l’équipe', () => {
+    const banc = monter([heros(A), heros(B, GEOLOGUE), heros(C, GEOLOGUE)]);
+    seance(banc, BATIR, 1);
+    const voies = (id: string) => { pratiquer(banc.getState, id, BATIR); return banc.getState().pendingActivity!.teste?.skill?.id; };
+    expect(voies(B)).toBe('savoir');
+    banc.actions.jetLancer('activite');
+    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } }));
+    banc.actions.jetValider('activite');
+    expect([suivis(banc), suivis(banc, B)]).toEqual([[[BATIR, undefined, 3, 6]], []]);
+    expect([ouvrageDe(lui(banc))!.equipiers, ouvrageDe(lui(banc))!.specialiste, voies(C)]).toEqual([[A, B], B, 'resistance']);
   });
 
-  it('l’ouvrage dont le Test est ouvert ne s’abandonne pas, l’autre oui', () => {
-    const banc = deuxPlans();
-    const [a, b] = structuredClone(ouvrages(banc));
-    pratiquer(banc.getState, lui(banc).id, ARTISANAT, { ouvrageUid: a.uid });
-    expect([refusDAbandonner(banc.getState(), lui(banc).id, a.uid), refusDAbandonner(banc.getState(), lui(banc).id, b.uid)]).toEqual([{ motif: 'deEnAttente', qui: lui(banc).label }, null]);
+  it('les gens d’un héros l’avancent d’un DR chacun à la clôture, une séance faite', () => {
+    const banc = monter([heros(A)], CARRIERE as MapPlace['services']);
+    banc.setState({ tenants: { [cleDuNoeud({ lieu: ICI, etablissement: etablissementDeTest('carriere') })]: { heros: { id: A } } } });
+    seance(banc, BATIR, 1);
+    banc.actions.fenetreValider('interlude');
+    expect(suivis(banc)).toEqual([[BATIR, undefined, 5, 6]]);
+    ouvrir(banc);
+    banc.actions.fenetreValider('interlude');
+    expect(suivis(banc), 'sans séance, nul ne l’avance').toEqual([[BATIR, undefined, 5, 6]]);
+  });
+
+  it('chacun de ces gens ne sert qu’un ouvrage', () => {
+    const banc = monter([heros(A), heros(B)], CARRIERE as MapPlace['services']);
+    banc.setState({ tenants: { [cleDuNoeud({ lieu: ICI, etablissement: etablissementDeTest('carriere') })]: { heros: { id: A } } } });
+    seance(banc, BATIR, 3);
+    seance(banc, BATIR, 1, { chantier: NOUVEAU_CHANTIER }, B);
+    banc.actions.fenetreValider('interlude');
+    expect([suivis(banc), suivis(banc, B), tour(banc)]).toEqual([[], [[BATIR, undefined, 2, 6]], [['basse']]]);
+  });
+
+  it('le Test de l’équipe se libère quand son tenant quitte le groupe', () => {
+    const banc = monter([heros(A), heros(B, GEOLOGUE), heros(C, GEOLOGUE)]);
+    seance(banc, BATIR, 1);
+    seance(banc, BATIR, 1, {}, B);
+    banc.setState((s) => ({ party: s.party.filter((h) => h.id !== B) }));
+    pratiquer(banc.getState, C, BATIR);
+    expect(banc.getState().pendingActivity!.teste?.skill?.id).toBe('savoir');
+  });
+
+  it('une autre Activité reprend ce qu’il a bâti', () => {
+    const banc = monter([heros(A)]);
+    expect(refusDEntrer(banc, REPRENDRE)).toBe('accesReserve');
+    seance(banc, BATIR, 6);
+    seance(banc, REPRENDRE, 2);
+    expect(tour(banc)).toEqual([['haute']]);
+    composer(banc, REPRENDRE);
+    expect(reglage(banc, 'ajouterLOption')).toEqual([{ valeur: 'gage|rehausser', refus: 'accesReserve' }]);
   });
 });
 
-describe('le défaut volontaire (DPG 33 l.49)', () => {
-  const choisir = (cle: 'oui' | 'non'): ChoisitCle => (e) => (e.kind === 'choixDeFlux' ? cle : undefined);
-  /** Un inventeur dont l'ouvrage `B` est installé. */
-  const forgeron = (): Banc => { const banc = inventeur(CAT_A_DEFAUT); engager(banc); return banc; };
-  /** Le Test de l'ouvrage en cours, ouvert, et sa cible de DR. */
-  const ouvrirLaSeance = (banc: Banc): number => {
-    pratiquer(banc.getState, lui(banc).id, ARTISANAT);
-    return banc.getState().pendingActivity!.drTarget!;
-  };
-  /** Le Test ouvert conclu au DR `sl`, le défaut décliné (`oui`) ou pris (`non`) ; rend les questions posées. */
-  const conclure = (banc: Banc, sl: number, cle: 'oui' | 'non'): number => {
-    jouer(banc, sl);
-    return draineEtapes(banc.getState, 5, undefined, choisir(cle)).filter((e) => e.kind === 'choixDeFlux').length;
-  };
-  const armes = (banc: Banc) => lui(banc).items!.filter((i) => i.trappingId === B).length;
-
-  it('+5 DR et la marque, une seule fois ; refusé, il se repropose', () => {
-    const banc = forgeron();
-    ouvrirLaSeance(banc);
-    expect([conclure(banc, 1, 'oui'), ouvrages(banc)]).toMatchObject([1, [{ fait: 1 }]]);
-    expect(ouvrages(banc)[0].defaut).toBeUndefined();
-    ouvrirLaSeance(banc);
-    expect([conclure(banc, 1, 'non'), ouvrages(banc)]).toMatchObject([1, [{ fait: 7, defaut: true }]]);
-    ouvrirLaSeance(banc);
-    expect([conclure(banc, 1, 'non'), ouvrages(banc)]).toMatchObject([0, [{ fait: 8, defaut: true }]]);
-  });
-
-  it('l’op ne donne pas ses DR à l’ouvrage qui porte déjà un défaut', () => {
-    const banc = forgeron();
-    ouvrirLaSeance(banc);
-    conclure(banc, 1, 'non');
-    const [avant] = structuredClone(ouvrages(banc));
-    const jouerLOp = (defaut: object) => jouerLOpDIntermede(banc.getState, banc.setState, { op: 'avancerLOuvrage', dr: 1, ...defaut }, [lui(banc).id], { ouvrage: avant.uid });
-    expect([jouerLOp({ defaut: true }), ouvrages(banc)]).toEqual([[], [avant]]);
-    jouerLOp({});
-    expect(ouvrages(banc)).toEqual([{ ...avant, fait: 7 }]);
-  });
-
-  it('le +5 qui atteint la cible achève l’ouvrage', () => {
-    const banc = forgeron();
-    const avant = armes(banc);
-    conclure(banc, ouvrirLaSeance(banc) - 5, 'non');
-    expect([ouvrages(banc), armes(banc)]).toEqual([[], avant + 1]);
-  });
-
-  it('le Test qui achève ne pose pas la question', () => {
-    const banc = forgeron();
-    const avant = armes(banc);
-    const cible = ouvrirLaSeance(banc);
-    expect([conclure(banc, cible, 'non'), ouvrages(banc), armes(banc)]).toEqual([0, [], avant + 1]);
-  });
-
-  it('un héros qu’aucun siège ne tient garde son ouvrage sans défaut', () => {
-    const banc = forgeron();
-    ouvrirLaSeance(banc);
-    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, aiControlled: true })) }));
-    jouer(banc, 1);
-    draineEtapes(banc.getState, 5);
-    expect([ouvrages(banc)[0].fait, ouvrages(banc)[0].defaut, banc.getState().pendingCascade ?? null]).toEqual([1, undefined, null]);
+describe('la conséquence d’une bande d’Activité', () => {
+  it.each([['réussie', 2, 8], ['ratée', -2, 0]])('%s, elle se joue une fois, après ses ops', (_issue, dr, gain) => {
+    const banc = monter([heros(A, su('resistance', undefined, 'endurance'))]);
+    const avant = brass(banc);
+    seance(banc, RECOMPENSE, dr);
+    expect(brass(banc) - avant).toBe(gain);
   });
 });

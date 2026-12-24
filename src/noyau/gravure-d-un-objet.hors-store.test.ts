@@ -17,8 +17,9 @@ import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { outiller, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { jouerLOpDIntermede } from './opsDIntermede';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { activiteDOuvrage, devisDeCloture } from './verdictsDInterlude';
+import { NOUVEAU_CHANTIER } from './verdictsDInterlude';
 
 const [A, B] = ['A', 'B'];
 const GRAVER = 'graver-de-fixture';
@@ -38,9 +39,7 @@ const DE_LA_SUITE = catalogueAvec({
   'activities.json': [{
     id: GRAVER, type: 'activities', label: 'Graver', icon: 'objet/divers', contexts: ['interlude'], source, desc: 'Activité de fixture.',
     tests: [{ skill: { id: GRAVURE }, difficulty: 'intermediaire' }],
-    extended: { ouvrage: {
-      objet: 'possede', cote: { par: 'entree', difficulte: { ordinaire: 'intermediaire', majeure: 'difficile' } }, qualites: [{ vivier: 'rune' }], outilsDe: { id: 'metier', spec: 'forgeron' },
-    } },
+    ouvrage: { cote: 'rune', difficultes: { ordinaire: 'intermediaire', majeure: 'difficile' }, outilsDe: { id: 'metier', spec: 'forgeron' } },
     outcomes: [{ consequence: {
       kind: 'si', condition: { kind: 'ouvrageSansDefaut' },
       alors: {
@@ -80,13 +79,13 @@ const composer = (banc: Banc, itemUid?: string) => {
   if (itemUid !== undefined) banc.actions.fenetreChoisir('interlude', 'objet', itemUid, A);
 };
 const engager = (banc: Banc, itemUid: string, qualite = SIMPLE, c: Composee = {}) => pratiquer(banc.getState, A, GRAVER, { itemUid, qualites: [qualite], ...c });
-/** Une séance de la gravure en cours au DR `sl`, le défaut décliné (`oui`) ou pris (`non`). */
-function seance(banc: Banc, sl: number, cle: 'oui' | 'non' = 'oui'): void {
+/** Une séance de la gravure en cours au DR `sl`, le défaut décliné (`oui`) ou pris (`non`) ; rend combien de fois il s'est proposé. */
+function seance(banc: Banc, sl: number, cle: 'oui' | 'non' = 'oui'): number {
   pratiquer(banc.getState, A, GRAVER);
   banc.actions.jetLancer('activite');
   banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 12, success: verdictFixe(true), sl: drFixe(sl) } }));
   banc.actions.jetValider('activite');
-  draineEtapes(banc.getState, 5, undefined, (e) => (e.kind === 'choixDeFlux' ? cle : undefined));
+  return draineEtapes(banc.getState, 5, undefined, (e) => (e.kind === 'choixDeFlux' ? cle : undefined)).filter((e) => e.kind === 'choixDeFlux').length;
 }
 /** `A` porte une lame, l'une engagée à la rune `qualite`. */
 function engagee(qualite = SIMPLE) {
@@ -130,7 +129,7 @@ describe('ce qui se grave (DPG 33 l.7, l.29)', () => {
 describe('la gravure (DPG 33 l.7-9, l.19)', () => {
   it.each([[SIMPLE, 10, 'intermediaire'], [REINE, 20, 'difficile']] as const)('« %s » : %i DR de sa fiche, Difficulté %s, engagée sans Activité', (qualite, cible, difficulte) => {
     const { banc, uid } = engagee(qualite);
-    expect([ouvrages(banc), reste(banc)]).toEqual([[{ uid: expect.any(String), activite: GRAVER, objet: { trappingId: LAME, uid }, qualites: [qualite], fait: 0, cible, difficulte }], 3]);
+    expect([ouvrages(banc), reste(banc)]).toEqual([[{ uid: expect.any(String), activite: GRAVER, rune: { id: qualite, objet: { type: 'trapping', id: LAME, uid } }, fait: 0, cible }], 3]);
     pratiquer(banc.getState, A, GRAVER);
     expect(banc.getState().pendingActivity).toMatchObject({ drTarget: cible, difficulty: difficulte, teste: { skill: { id: GRAVURE } } });
   });
@@ -148,7 +147,7 @@ describe('la gravure (DPG 33 l.7-9, l.19)', () => {
   it('une rune se répète, une rune maîtresse non, même en chantier', () => {
     const { banc, uid } = engagee(REINE);
     composer(banc, uid);
-    banc.actions.fenetreChoisir('interlude', 'chantier', null, A);
+    banc.actions.fenetreChoisir('interlude', 'chantier', NOUVEAU_CHANTIER, A);
     banc.actions.fenetreChoisir('interlude', 'objet', uid, A);
     expect(runesOffertes(banc)).toEqual({ [SIMPLE]: null, [REINE]: 'runesMajeuresAuMaximum', [DE_PLATES]: 'runeHorsForme' });
     const seconde = engagee();
@@ -206,18 +205,48 @@ describe('ce que la gravure laisse aux autres ouvrages', () => {
     banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 12, success: verdictFixe(true), sl: drFixe(1) } }));
     banc.actions.jetValider('activite');
     draineEtapes(banc.getState, 5);
-    expect([ouvrages(banc)[0].fait, ouvrages(banc)[0].defaut]).toEqual([1, undefined]);
+    expect([ouvrages(banc)[0].fait, ouvrages(banc)[0].rune!.defaut]).toEqual([1, undefined]);
   });
 
-  it('l’Activité qui cote une commande ou bâtit une invention reste celle qui fait naître son objet', () => {
-    expect(activiteDOuvrage(graveur([]), CAT).extended).toMatchObject({ ouvrage: { objet: 'catalogue' } });
-  });
-
-  it('la clôture nomme l’objet gravé, et la sauvegarde rend la gravure', () => {
+  it('la sauvegarde rend la gravure à l’identique', () => {
     const { banc, uid } = engagee();
-    expect(devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).ouvrages).toEqual([{ heroId: A, trappingId: LAME }]);
     const avant = structuredClone(ouvrages(banc));
     chargerSurLeBanc(banc, sauverLeBanc(banc));
-    expect([ouvrages(banc), avant[0].objet.uid]).toEqual([avant, uid]);
+    expect([ouvrages(banc), avant[0].rune!.objet.uid]).toEqual([avant, uid]);
+  });
+
+  it('abandonnée, elle quitte le graveur, l’objet reste nu, et le journal nomme l’objet', () => {
+    const { banc, uid } = engagee();
+    seance(banc, 4);
+    const ecrites = capterLesEntrees(banc);
+    composer(banc);
+    banc.actions.fenetreChoisir('interlude', 'abandonner', ouvrages(banc)[0].uid, A);
+    expect([ouvrages(banc), runes(banc, uid)]).toEqual([[], []]);
+    expect(faitsDe(ecrites).filter((f) => f.genre === 'ouvrage')).toMatchObject([{ etape: 'abandonne', ouvrage: { type: 'trapping', id: LAME } }]);
+  });
+});
+
+describe('le défaut volontaire (DPG 33 l.49)', () => {
+  it('refusé, il se repropose à la séance suivante ; pris, il donne ses 5 DR et ne se propose plus', () => {
+    const { banc } = engagee(REINE);
+    const etapes = (['oui', 'non', 'non'] as const).map((cle) => [seance(banc, 1, cle), ouvrages(banc)[0].fait, ouvrages(banc)[0].rune!.defaut]);
+    expect(etapes).toEqual([[1, 1, undefined], [1, 7, true], [0, 8, true]]);
+  });
+
+  it('l’op ne donne pas ses DR à la gravure qui porte déjà un défaut', () => {
+    const { banc } = engagee(REINE);
+    seance(banc, 1, 'non');
+    const [avant] = structuredClone(ouvrages(banc));
+    expect([avant.fait, avant.rune!.defaut]).toEqual([6, true]);
+    const jouerLOp = (defaut: object) => jouerLOpDIntermede(banc.getState, banc.setState, { op: 'avancerLOuvrage', dr: 1, ...defaut }, [A], { ouvrage: avant.uid });
+    expect([jouerLOp({ defaut: true }), ouvrages(banc)]).toEqual([[], [avant]]);
+    jouerLOp({});
+    expect(ouvrages(banc)).toEqual([{ ...avant, fait: 7 }]);
+  });
+
+  it('la séance qui achève ne pose pas la question', () => {
+    const { banc, uid } = engagee();
+    expect(seance(banc, 10, 'non')).toBe(0);
+    expect([ouvrages(banc), lui(banc).items!.find((i) => i.uid === uid)!.qualities[0].rune]).toEqual([[], { le: banc.getState().gameTime, par: A }]);
   });
 });

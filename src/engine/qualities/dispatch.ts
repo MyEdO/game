@@ -18,7 +18,7 @@ import type { QualityCapabilities } from '../../data/schemas/defs/qualities';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
-import { groupeDeLArme, qualityInstance, supportRunique } from '../../data/schemas/catalogue/objets';
+import { groupeDeLArme, objetOuvre, qualityInstance, supportRunique } from '../../data/schemas/catalogue/objets';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { RaisonDuRefus } from '../journal';
 import type { GameOp, OpPassive } from '../ops';
@@ -248,8 +248,8 @@ export function qualiteRefusee(w: QualityCarrier, id: string, cat: Catalogue): R
  *  celle de sa seule matière, ou le nombre de ses runes et de ses runes maîtresses (fiche `runes-naines-regles`).
  *  DPG 33 l.17, l.29-33, l.43 */
 function refusDeLaRune(w: QualityCarrier, q: QualityData, cat: Catalogue): RaisonDuRefus | null {
-  const { trappingId } = w;
-  if (trappingId !== undefined && !q.artefacts?.some((genre) => supportRunique(genre, { type: 'trapping', id: trappingId }, cat))) return { motif: 'runeHorsForme', qualite: { id: q.id } };
+  const objet = objetOuvre(w, cat);
+  if (objet && !q.artefacts?.some((genre) => supportRunique(genre, objet, cat))) return { motif: 'runeHorsForme', qualite: { id: q.id } };
   const { parObjet, majeuresParObjet } = garanti(entreeDe('regles', 'runes-naines-regles', cat)?.runesNaines, 'runes-naines-regles', 'nombre de runes d’un objet');
   const runes = w.qualities.flatMap(({ id }) => entreeDe('qualities', id, cat)?.rune ?? []);
   if (!runes.length && capacitesDeLObjet(w, cat).some(({ id }) => !entreeDe('qualities', id, cat)?.capabilities?.matiereSeule)) return { motif: 'dejaMagique' };
@@ -276,22 +276,6 @@ export function qualiteSuperflue(w: QualityCarrier, q: QualityInstance, cat: Cat
   if (!capacites?.objetMagique) return null;
   const { capacitesMax } = garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
   return capacitesDeLObjet({ ...w, qualities: [...w.qualities, q] }, cat).length > capacitesMax ? { motif: 'capacitesAuMaximum', max: capacitesMax } : null;
-}
-
-/** Les Qualités `base` et celles qu'on y pose, `ajoutees` : la prise d'une Qualité à Indice qui se répète monte l'Indice de
- *  celle que l'objet a déjà, au même argument ; toute autre, ou posée pour un temps, s'y ajoute. SEULE fusion des Qualités
- *  d'un objet. LDB 60 l.26, l.30-32 ; ADE II 04 l.216 */
-export function fondreLesQualites(base: readonly QualityInstance[], ajoutees: readonly QualityInstance[], cat: Catalogue): QualityInstance[] {
-  const seFond = (q: QualityInstance): q is Extract<QualityInstance, { majoration?: never }> => {
-    const data = entreeDe('qualities', q.id, cat);
-    return !!data?.indice && data.capabilities?.repetable === true && q.majoration === undefined && q.jusquA === undefined;
-  };
-  return ajoutees.reduce<QualityInstance[]>((qualites, q) => {
-    if (!seFond(q)) return [...qualites, q];
-    const prises = q.value ?? 1;
-    const rang = qualites.findIndex((x) => seFond(x) && refKey(x.id, x.arg) === refKey(q.id, q.arg));
-    return rang < 0 ? [...qualites, { ...q, value: prises }] : qualites.map((x, i) => (i === rang && seFond(x) ? { ...x, value: (x.value ?? 1) + prises } : x));
-  }, [...base]);
 }
 
 /** L'objet possède-t-il la qualité d'`id` STABLE (`QualityId`) ? Compare par id (≠ littéral FR). */

@@ -4,9 +4,8 @@
  * que devient l'objet. ADE II 04 l.90-115
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { clore, depecer, outiller, piecesDe, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
+import { capterLesEntrees, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { clore, depecer, outiller, piecesDe, pratiquer, tirerSansEffet, type Composee, ouvrageDe, approcherLesOuvrages } from './interlude.testkit';
 import { faitsDe } from '../engine/faits';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -18,6 +17,7 @@ import { toBrass } from '../engine/money';
 import { setDesFixes } from '../engine/fixedDie';
 import type { Combatant } from '../engine/types';
 import { totalEncumbrance } from '../engine/items';
+import { NOUVEAU_CHANTIER } from './verdictsDInterlude';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
 const EPEE = 'arme-simple';
@@ -70,9 +70,7 @@ function seance(banc: Banc, id: string, pose: PoseDe, associe?: string, choisir?
 function presqueAcheve(): Banc {
   const banc = interludeDe(createur('A', MOYEN));
   engager(banc, 'A');
-  const h = heros(banc, 'A');
-  h.ouvrages = h.ouvrages!.map((o) => ({ ...o, fait: 19 }));
-  banc.setState({ party: [...banc.getState().party] });
+  approcherLesOuvrages(banc);
   return banc;
 }
 const PRET = [11, 11] as const;
@@ -100,21 +98,21 @@ describe('composer l’artefact (ADE II 04 l.25-36, l.92-94)', () => {
     const banc = interludeDe(createur('A', MAITRE));
     const avant = [toBrass(bourseOf(heros(banc, 'A'))), reste(banc, 'A')];
     engager(banc, 'A', { qualites: [PLAIES, 'magique'] });
-    expect(heros(banc, 'A').ouvrages?.[0]).toMatchObject({ objet: { trappingId: EPEE }, qualites: [PLAIES, 'magique'], fait: 0, cible: 20 });
+    expect(ouvrageDe(heros(banc, 'A'))).toMatchObject({ objet: { id: EPEE, atouts: [PLAIES, 'magique'] }, fait: 0, cible: 20 });
     expect([avant[0] - toBrass(bourseOf(heros(banc, 'A'))), reste(banc, 'A')]).toEqual([(240 * 50 * 2) / 4, avant[1]]);
   });
 
   it('un Atout ordinaire ajoute ses 5 DR à la cible de l’artefact', () => {
     const banc = interludeDe(createur('A', MAITRE));
     engager(banc, 'A', { qualites: [PLAIES, 'raffine'] });
-    expect(heros(banc, 'A').ouvrages![0].cible).toBe(25);
+    expect(ouvrageDe(heros(banc, 'A'))!.cible).toBe(25);
   });
 
   it('l’Artisanat ordinaire garde sa cible, son prix et son jet unique', () => {
     const banc = interludeDe(createur('A', { metier: 60 }));
     const avant = toBrass(bourseOf(heros(banc, 'A')));
     engager(banc, 'A', { qualites: [] });
-    expect([avant - toBrass(bourseOf(heros(banc, 'A'))), heros(banc, 'A').ouvrages![0].cible]).toEqual([60, 15]);
+    expect([avant - toBrass(bourseOf(heros(banc, 'A'))), ouvrageDe(heros(banc, 'A'))!.cible]).toEqual([60, 15]);
     expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'associe', 'A').valeurs).toEqual([]);
     pratiquer(banc.getState, 'A', ARTISANAT);
     expect([banc.getState().pendingCascade, banc.getState().pendingActivity?.heroId]).toEqual([null, 'A']);
@@ -131,7 +129,7 @@ describe('qui fabrique (ADE II 04 l.92, l.98)', () => {
     const banc = interludeDe(createur('A', dons));
     engager(banc, 'A');
     expect(refusDePratiquer(banc, 'A')).toMatchObject(refus);
-    expect(heros(banc, 'A').ouvrages?.[0]).toBeUndefined();
+    expect(ouvrageDe(heros(banc, 'A'))).toBeUndefined();
   });
 
   it('l’associé qui n’apporte pas le rôle manquant est fermé par le refus de ce rôle', () => {
@@ -144,19 +142,19 @@ describe('qui fabrique (ADE II 04 l.92, l.98)', () => {
   it('un sorcier et un artisan : les deux dépensent leur Activité, et le DR le plus faible est versé à l’ouvrage du sorcier', () => {
     const banc = interludeDe(createur('A', { savoir: 129 }), createur('B', { metier: 79 }));
     engager(banc, 'A', { associe: 'B' });
-    expect(heros(banc, 'A').ouvrages?.[0]).toMatchObject({ cible: 20 });
+    expect(ouvrageDe(heros(banc, 'A'))).toMatchObject({ cible: 20 });
     const avant = [reste(banc, 'A'), reste(banc, 'B')];
     expect(seance(banc, 'A', poser([11, 41]), 'B')).toEqual(['seanceDArtefact', 'seanceDArtefact']);
-    expect(heros(banc, 'A').ouvrages![0].fait).toBe(5);
+    expect(ouvrageDe(heros(banc, 'A'))!.fait).toBe(5);
     expect([reste(banc, 'A'), reste(banc, 'B')]).toEqual([avant[0] - 1, avant[1] - 1]);
-    expect(heros(banc, 'B').ouvrages?.[0]).toBeUndefined();
+    expect(ouvrageDe(heros(banc, 'B'))).toBeUndefined();
   });
 
   it('l’artisan mène aussi le projet, le sorcier associé', () => {
     const banc = interludeDe(createur('B', { metier: 79 }), createur('A', { savoir: 129 }));
     engager(banc, 'B', { associe: 'A' });
     seance(banc, 'B', poser([61, 11]), 'A');
-    expect(heros(banc, 'B').ouvrages![0].fait).toBe(3);
+    expect(ouvrageDe(heros(banc, 'B'))!.fait).toBe(3);
   });
 
   it('l’associé sans Activité ferme la séance', () => {
@@ -174,13 +172,23 @@ describe('mener l’ouvrage à 20 DR (ADE II 04 l.94-104)', () => {
     engager(banc, 'A');
     const avant = reste(banc, 'A');
     seance(banc, 'A', poser([11, 21]));
-    expect(heros(banc, 'A').ouvrages![0].fait).toBe(7);
+    expect(ouvrageDe(heros(banc, 'A'))!.fait).toBe(7);
     seance(banc, 'A', poser([31, 11]));
-    expect(heros(banc, 'A').ouvrages![0].fait).toBe(13);
+    expect(ouvrageDe(heros(banc, 'A'))!.fait).toBe(13);
     expect(seance(banc, 'A', poser([11, 21, 71, 91]))).toEqual(['seanceDArtefact', 'seanceDArtefact', 'produitFini', 'produitFini']);
     expect(avant - reste(banc, 'A')).toBe(3);
-    expect(heros(banc, 'A').ouvrages?.[0]).toBeUndefined();
+    expect(ouvrageDe(heros(banc, 'A'))).toBeUndefined();
     expect(lame(banc, 'A')!.qualities).toEqual([{ id: PLAIES }]);
+  });
+
+  it('pendant sa séance, lui seul ne s’abandonne pas', () => {
+    const banc = interludeDe(createur('A', MAITRE));
+    engager(banc, 'A');
+    engager(banc, 'A', { chantier: NOUVEAU_CHANTIER });
+    const [premier, second] = heros(banc, 'A').ouvrages!;
+    pratiquer(banc.getState, 'A', ARTISANAT, { chantier: premier.uid });
+    expect(banc.getState().pendingCascade).not.toBeNull();
+    expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'abandonner', 'A').valeurs!.map((v) => [v.valeur, v.refus?.motif])).toEqual([[premier.uid, 'deEnAttente'], [second.uid, undefined]]);
   });
 
   it('à deux, l’épée naît chez le héros du projet', () => {
@@ -193,31 +201,6 @@ describe('mener l’ouvrage à 20 DR (ADE II 04 l.94-104)', () => {
   });
 });
 
-describe('ce que sa donnée ajoute à une séance qui n’achève pas (DPG 33 l.49)', () => {
-  const livre = livreDe(catalogueDuBanc());
-  const catalogue = catalogueDeTest({ ...livre, 'activities.json': livre['activities.json']!.map((a) => (a.id === ARTISANAT ? { ...a, outcomes: [{ consequence: {
-    kind: 'choix', invite: 'Sans défaut ?', oui: { kind: 'sequence', etapes: [] },
-    non: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'avancerLOuvrage', dr: 5, defaut: true }] } },
-  } }] } : a)) });
-  /** La première séance de `A` après `dejaFait` DR ; rend les questions posées et l'ouvrage. */
-  const premiere = (cle: 'oui' | 'non', dejaFait = 0) => {
-    const banc = ouvrirLeBanc({ graine: 738, desFixes: false, catalogue, etat: { party: [createur('A', MOYEN)], screen: 'interlude' } });
-    banc.actions.ouvrirLInterlude(3);
-    tirerSansEffet(banc.getState);
-    engager(banc, 'A');
-    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, ouvrages: h.ouvrages!.map((o) => ({ ...o, fait: dejaFait })) })) }));
-    let questions = 0;
-    seance(banc, 'A', poser([11, 11, 41, 41]), undefined, (e) => { if (e.kind !== 'choixDeFlux') return undefined; questions += 1; return cle; });
-    return { questions, ouvrage: heros(banc, 'A').ouvrages?.[0] };
-  };
-  it('la conséquence de la bande se joue sur l’artefact ; la séance qui l’achève n’en joue aucune', () => {
-    const [sans, avec] = [premiere('oui'), premiere('non')];
-    expect(sans.ouvrage!.fait).toBeGreaterThan(0);
-    expect([sans.questions, sans.ouvrage!.defaut, avec.ouvrage!.defaut, avec.ouvrage!.fait - sans.ouvrage!.fait]).toEqual([1, undefined, true, 5]);
-    expect(premiere('non', 19)).toMatchObject({ questions: 0, ouvrage: undefined });
-  });
-});
-
 describe('au cœur 5e', () => {
   it.each([['au Savoir, le plus faible', [11, 12], 5], ['au Métier, le plus fort', [12, 11], 2]])('un double %s : le critique ne compte qu’au DR retenu', (_ou, des, fait) => {
     const banc = ouvrirLeBanc({ graine: 738, desFixes: false, catalogue: catalogueDuJeu5e(), etat: { party: [{ ...createur('A', MOYEN), progression: '5e' }], screen: 'interlude' } });
@@ -226,7 +209,7 @@ describe('au cœur 5e', () => {
     pratiquer(banc.getState, 'A', 'craft-5e', { ouvrage: 'epee', qualites: [PLAIES] });
     pratiquer(banc.getState, 'A', 'craft-5e');
     draineCascade(banc.getState, 50, poser(des));
-    expect(heros(banc, 'A').ouvrages![0].fait).toBe(fait);
+    expect(ouvrageDe(heros(banc, 'A'))!.fait).toBe(fait);
   });
 
   it('un cumul sous zéro fait repartir l’épée de zéro, et l’ouvrage reste en cours (CRB 076 l.113)', () => {
@@ -236,11 +219,10 @@ describe('au cœur 5e', () => {
     pratiquer(banc.getState, 'A', 'craft-5e', { ouvrage: 'epee', qualites: [PLAIES] });
     pratiquer(banc.getState, 'A', 'craft-5e');
     draineCascade(banc.getState, 50, poser([11, 11]));
-    const { fait } = heros(banc, 'A').ouvrages![0];
-    expect(fait).toBeGreaterThan(0);
+    expect(ouvrageDe(heros(banc, 'A'))!.fait).toBeGreaterThan(0);
     pratiquer(banc.getState, 'A', 'craft-5e');
     draineCascade(banc.getState, 50, poser([98, 11]));
-    expect(heros(banc, 'A').ouvrages?.[0]).toMatchObject({ objet: { trappingId: 'epee' }, fait: 0, cible: 20 });
+    expect(ouvrageDe(heros(banc, 'A'))).toMatchObject({ objet: { id: 'epee' }, fait: 0, cible: 20 });
   });
 });
 
@@ -271,7 +253,7 @@ describe('le produit fini (ADE II 04 l.102-115)', () => {
   });
   it('-4 : l’ouvrage est perdu', () => {
     const banc = achever([81, 81]);
-    expect([qualites(banc), heros(banc, 'A').ouvrages?.[0], banc.getState().pendingOrders]).toEqual([undefined, undefined, []]);
+    expect([qualites(banc), ouvrageDe(heros(banc, 'A')), banc.getState().pendingOrders]).toEqual([undefined, undefined, []]);
   });
   it('-6 : perdu, et l’explosion blesse chaque créateur, moins son Bonus d’Endurance', () => {
     const banc = achever([91, 91], [15]);
@@ -340,7 +322,7 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
   it.each([['razorgor', 'Limitée', 'difficile', 'Difficile (−20)'], ['griffon', 'Rare', 'complexe', 'Complexe (−10)'], ['chimere', 'Exotique', 'intermediaire', 'Intermédiaire (+0)'], ['raukos', 'Unique', 'intermediaire', 'Intermédiaire (+0)']])(
     'le Savoir à -30 s’allège selon la rareté : %s, %s, le porte à %s, et le choix le dit', (creature, _rarete, difficulte, libelle) => {
       const banc = chantier([chasseur('A')], [[creature, 'A']]);
-      const metier = heros(banc, 'A').ouvrages![0].difficulte;
+      const metier = ouvrageDe(heros(banc, 'A'))!.objet!.difficulty;
       const [{ uid }] = pieces(banc, 'A');
       const choix = reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'ingredient', 'A').valeurs!.find((v) => v.valeur === uid)!;
       expect(choix.libelle.endsWith(`Difficulté : ${libelle}`), choix.libelle).toBe(true);
@@ -361,7 +343,7 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
 
   it('un seul par séance : la séance suivante n’en verse aucun sans nouveau choix, et garde sa Difficulté', () => {
     const banc = chantier([chasseur('A')], [['griffon', 'A']]);
-    const metier = heros(banc, 'A').ouvrages![0].difficulte;
+    const metier = ouvrageDe(heros(banc, 'A'))!.objet!.difficulty;
     pratiquer(banc.getState, 'A', ARTISANAT, { ingredient: pieces(banc, 'A')[0].uid });
     draineCascade(banc.getState, 50, poser([98, 98]));
     expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'ingredient', 'A').courant).toBeNull();
@@ -400,7 +382,7 @@ describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276
     choisir('interlude', 'retirerLaQualite', PLAIES, 'A');
     engager(banc, 'A', { qualites: [] });
     choisir('interlude', 'activite', ARTISANAT, 'A');
-    expect([heros(banc, 'A').ouvrages?.[0]?.qualites, offerts(banc)]).toEqual([[], []]);
+    expect([ouvrageDe(heros(banc, 'A'))?.objet?.atouts, offerts(banc)]).toEqual([[], []]);
   });
 
   it('les pièces se vendent en entier à leur valeur, au nom de leur créature', () => {

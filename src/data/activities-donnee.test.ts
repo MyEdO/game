@@ -7,7 +7,7 @@
  * `activitiesFor` retire de tous les catalogues jouables (#735).
  */
 import { describe, it, expect } from 'vitest';
-import { activitiesFor, faitUnOuvrage, STAGE_OUTCOME_AGG, type ActivityContext, type ActivityDef } from '../engine/activities';
+import { activitiesFor, STAGE_OUTCOME_AGG, type ActivityContext, type ActivityDef } from '../engine/activities';
 import { walkFlow } from '../engine/flowCore';
 import { ACTIVITIES, byId, rangeesDesSites, regles } from './index';
 
@@ -17,7 +17,7 @@ const CONTEXTS: ActivityContext[] = ['interlude', 'voyage', 'mer', 'bataille', '
  *  Scène de bataille — `sceneKind`/`grantsFlag` sont résolus par `massBattleFlow` ; effet du Flow d'une entrée d'offre.) */
 function produitQuelqueChose(def: ActivityDef): boolean {
   if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'effet' ? 'stop' : undefined));
-  return faitUnOuvrage(def) || !!(def.resolver || def.onSuccess?.length || def.outcomes?.length || def.stageOutcome || def.sceneKind || def.grantsFlag);
+  return !!(def.ouvrage || def.resolver || def.onSuccess?.length || def.outcomes?.length || def.stageOutcome || def.sceneKind || def.grantsFlag);
 }
 
 describe('catalogue d’Activités livré', () => {

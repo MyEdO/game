@@ -115,13 +115,13 @@ describe('refusDuTirage — un geste qui ne consomme pas d’Activité', () => {
   it('pratiquer l’Artisanat : engager un Artisanat reste PERMIS sans Activité restante (LDB 23 l.76)', () => {
     const { banc, heroId } = sansActivite();
     pratiquer(banc.getState, heroId, 'craft', { ouvrage: 'dague' });
-    expect(banc.getState().party[0].ouvrages?.[0]?.objet.trappingId).toBe('dague');
+    expect(banc.getState().party[0].ouvrages?.map((o) => o.objet?.id)).toEqual(['dague']);
   });
 
   it('pratiquer l’Artisanat : pendant le tirage, rien ne s’engage et le refus se dit', () => {
     const { banc, heroId } = enTirage();
     expect(ditParLeGeste(banc, () => pratiquer(banc.getState, heroId, 'craft', { ouvrage: 'dague' }))).toEqual({ journal: [], refus: TIRAGE_EN_ATTENTE });
-    expect(banc.getState().party[0].ouvrages?.[0]).toBeUndefined();
+    expect(banc.getState().party[0].ouvrages).toBeUndefined();
   });
 
   it('retirerDeLaBanque (planque) : retirer reste PERMIS sans Activité restante (LDB 23 l.170)', () => {

@@ -30,7 +30,7 @@ import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combatta
 import { poserLeDataset } from './datasetDeTest.testkit';
 import { idDeFixture } from './idDeFixture.testkit';
 import { dotationsDuHeros, dotationsDuPnj, emplacementsDeDotation, porteurDeLEspece, porteurDuProfil, valeursDeLEmplacement } from '../engine/trappingChoices';
-import { activityById, craftCatalog, orderCatalog } from '../engine/activities';
+import { craftCatalog, orderCatalog } from '../engine/activities';
 import { catalogEntryOf } from '../engine/articles';
 import { parseRefKey } from '../engine/careerSlots';
 import { tailleALaNaissance, versionnable } from '../engine/size';
@@ -68,7 +68,7 @@ describe('vue `trappingsInstanciables`', () => {
 
 describe('producteurs d’ids d’objet — aucun id hors de la vue', () => {
   const PRODUCTEURS: readonly (readonly [string, () => readonly { id: string }[]])[] = [
-    ['craftCatalog', () => craftCatalog(activityById('craft')!)],
+    ['craftCatalog', () => craftCatalog()],
     ['orderCatalog', () => orderCatalog().filter((o) => !catalogEntryOf(o.id)?.unit).map((o) => ({ id: parseRefKey(o.id).id }))],
     ['armesChoisissables', armesChoisissables],
   ];

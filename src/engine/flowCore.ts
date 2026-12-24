@@ -311,7 +311,7 @@ export interface ConditionCtx {
   /** Les participants de l'intermède ouvert qui y doivent un devoir, par id de héros — lu par la Condition
    *  `devoirDIntermede`. Absent hors intermède. LDB 23 l.54-56 */
   devoirs?: Readonly<Record<string, true>>;
-  /** L'ouvrage inachevé du Flow, lu par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
+  /** La gravure inachevée du Flow, lue par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
   ouvrage?: { defaut?: true };
   /** La compagnie pour les Conditions qui la déclarent. MyEdO/game#5251 */
   compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse };

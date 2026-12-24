@@ -7,6 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
+import { ouvrageDObjet } from './interlude.testkit';
 import { applyEffects } from './combatEffects';
 import { devisDeCloture, evenementDuJet } from './verdictsDInterlude';
 import { placeDuHeros, reserveDuGroupe } from './compagnies';
@@ -97,20 +98,20 @@ describe('Interlude — flux start/end', () => {
 
   // #897 : `ouvrirLInterlude` reconstruit `perHero` À NEUF (`InterludeState.perHero`, doc ci-dessus) —
   // un Artisanat en cours doit donc vivre AILLEURS pour survivre à la clôture. Sonde chiffrée :
-  // entamer (mutation directe, comme `craftStart`), clôturer, rouvrir, constater la
+  // entamer (mutation directe, comme `engagerLOuvrage`), clôturer, rouvrir, constater la
   // reprise au MÊME point (`Combatant.ouvrages`, `engine/types.ts`).
   it('#897 : un Artisanat en cours SURVIT à la clôture ET à la réouverture d’un interlude', () => {
     banc.getState().ouvrirLInterlude(1);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     const h = banc.getState().party[0];
-    const engage = { uid: 'ouvrage-1', activite: 'craft', objet: { trappingId: 'dague' }, qualites: ['solide', 'solide'], fait: 3, cible: 5, difficulte: 'accessible' } as const;
-    h.ouvrages = [{ ...engage, qualites: [...engage.qualites] }];
+    const entame = ouvrageDObjet('dague', {}, { fait: 3 });
+    h.ouvrages = [entame];
     banc.getState().fenetreValider('interlude');
     expect(banc.getState().interlude).toBeNull(); // clôture EFFECTIVE (`interlude` reconstruit à neuf au prochain `ouvrirLInterlude`)
-    expect(banc.getState().party[0].ouvrages).toEqual([engage]);
+    expect(banc.getState().party[0].ouvrages).toEqual([entame]);
     banc.getState().ouvrirLInterlude(1); // réouverture : `perHero` neuf, `ouvrages` reste au héros
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
-    expect(banc.getState().party[0].ouvrages?.[0]?.fait).toBe(3);
+    expect(banc.getState().party[0].ouvrages).toEqual([entame]);
   });
 
   it('sous la règle `argent-a-gaspiller`, la clôture NOURRIT le groupe (LDB 23 l.17) — pas de famine sur 3 semaines', () => {

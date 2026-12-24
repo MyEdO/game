@@ -65,6 +65,7 @@ import {
   qualitesImprimees,
   stratesDeLaBande,
   qualitesDesPiecesDuLivre,
+  avecLaQualite,
   qualityInstance,
   estDotationDArgent,
   estMention,
@@ -105,7 +106,6 @@ import {
   hasQuality,
   estMagique,
   isUnbreakable,
-  fondreLesQualites,
   qualityIndice,
   resolveQualities,
   sansMagieEndormie,
@@ -779,7 +779,7 @@ function gabaritSpecialise(
   if (ref.spec) it.spec = ref.spec;
   if (ref.qualities?.length) {
     // #657
-    it.qualities = fondreLesQualites(it.qualities ?? [], ref.qualities.map(qualityInstance), cat);
+    it.qualities = ref.qualities.map(qualityInstance).reduce((base, q) => avecLaQualite(base, q, cat), it.qualities ?? []);
   }
   return it;
 }
@@ -979,7 +979,7 @@ function gabaritDuDon(
 /** Fusionne les qualités MAGIQUES ajoutées d'un `giveTrapping` (`give.qualities` = ids de scène) aux
  *  qualités de base d'un objet — SOURCE UNIQUE du merge (apply giveTrapping + affichage du butin). */
 export function withGiveQualities(base: QualityInstance[], give: { qualities?: string[] }, cat: Catalogue): QualityInstance[] {
-  return fondreLesQualites(base, (give.qualities ?? []).map((id) => ({ id })), cat);
+  return (give.qualities ?? []).reduce((lues, id) => avecLaQualite(lues, { id }, cat), base);
 }
 
 /** Qualités RÉSOLUES d'un `giveTrapping` = qualités de la def du catalogue (`itemFromGive`) + qualités

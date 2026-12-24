@@ -105,7 +105,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const before = toBrass(partyMoneyTotal(banc.getState));
     pratiquer(banc.getState, h.id, 'craft', { ouvrage: 'dague', qualites: ['solide'] });
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(before - quarter);
-    expect(hero().ouvrages?.[0]?.objet.trappingId).toBe('dague');
+    expect(hero().ouvrages?.map((o) => o.objet?.id)).toEqual(['dague']);
     // Lancer : on force l'achèvement (drBefore au seuil).
     pratiquer(banc.getState, h.id, 'craft');
     expect(banc.getState().pendingActivity?.kind).toBe('catalog');
@@ -119,7 +119,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(banc.getState().journal.slice(debut).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [[e.fait.cible, e.fait.valeur, e.fait.objet, e.source]] : [])),
       'l’ouvrage achevé dit +1 de l’objet créé, sous l’Artisanat').toEqual([[h.id, 1, { trapping: 'dague', nom: findTrappingById('dague')!.label }, { entite: { kind: 'activite', id: 'craft' } }]]);
     const after = st();
-    expect(hero().ouvrages?.[0]).toBeUndefined();
+    expect(hero().ouvrages).toBeUndefined();
     expect(after.left).toBe(2);
     const made = hero().items?.find((i) => i.label === 'Dague' && (i.qualities ?? []).some((q) => q.id === 'solide'));
     expect(made).toBeTruthy();
