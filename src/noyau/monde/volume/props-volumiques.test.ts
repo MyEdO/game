@@ -255,6 +255,10 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'torche-plantee', 'paletuvier', 'nid-de-rapace', 'mais',
       // #7553 — les décors qui manquaient aux plateaux du duché d'Ubersreik.
       'chevalement-de-mine', 'wagonnet-de-mine', 'tas-de-charbon', 'gibier-pendu', 'affut-de-chasse',
+      // #7260 — la nef du Grand Temple de Sigmar, à Ubersreik.
+      'pilier-de-nef',
+      // #7260 — les boutiques d'Ubersreik.
+      'alambic', 'etagere-a-fioles', 'etagere-a-tissus', 'mur-de-masques', 'presentoir-d-expedition', 'poteau-de-halle',
     ], () => ({ ns: [1, 1], eo: [1, 1] })),
     // #3198 — les grands décors gardent, par leur corps, les cases que leur billboard déclarait.
     ...tableTotale(['abreuvoir', 'barque', 'lit', 'cheval-mort', 'passerelle-d-embarquement', 'cargaison-bachee', 'arcade', 'trilithe', 'bouche-de-grotte', 'pirogue', 'sechoir-a-poisson', 'grande-tablee', 'grande-table-dressee', 'lit-double', 'appentis-a-chevaux', 'portail-de-cour', 'atre-a-chaudron', 'atre-a-broche', 'comptoir-de-soupe'], () => ({ ns: [2, 1], eo: [1, 2] })),
@@ -268,6 +272,9 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     ...tableTotale(['etal-de-primeurs', 'etal-de-drapier', 'etal-de-charcutier', 'etal-de-potier'], () => ({ ns: [2, 2], eo: [2, 2] })),
     'grande-tente-de-marche': { ns: [3, 2], eo: [2, 3] },
     'souche-geante': { ns: [3, 3], eo: [3, 3] },
+    'autel-de-sigmar': { ns: [2, 2], eo: [2, 2] },
+    'banc-d-eglise': { ns: [2, 1], eo: [1, 2] },
+    'pile-de-sacs': { ns: [1, 1], eo: [1, 1] },
     'statue-de-magnus': { ns: [3, 3], eo: [3, 3] },
     'banniere-au-laurier': { ns: [1, 1], eo: [1, 1] },
     // #7264 — le coin du Soleil, à Ubersreik : la charrette chargée de la charrette à bras, la table nappée.
