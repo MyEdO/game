@@ -1329,14 +1329,20 @@ function engagerLOuvrage(get: Get, set: Set, heroId: string, def: ActivityDef, c
   for (const e of [...verses, ...faitsDuMouvement(get(), debits, -1, source), ouvrageInstalle(h2, id, dr, lu.metier, source)]) get().ecrireAuJournal(e);
 }
 
+/** L'interlude de `s` où le héros `heroId` compose `composition`. */
+function compositionEcrite(s: Pick<Jeu, 'interlude'>, heroId: string, composition: CompositionDActivite): Pick<Jeu, 'interlude'> {
+  const itl = garanti(s.interlude, heroId, 'interlude ouvert');
+  return { interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...garanti(itl.perHero[heroId], heroId, 'héros de l’interlude'), composition } } } };
+}
+
+/** Le héros `heroId` compose `c`. */
+const composerLActivite = (set: Set, heroId: string, c: CompositionDActivite): void => set((s) => compositionEcrite(s, heroId, c));
+
 /** L'ouvrage `uid` que le héros `heroId` vient d'engager prend ce que composait `c` : son brouillon ne garde que lui à
  *  poursuivre, et ce qui sert sa séance. */
 function viserLOuvrageEngage(set: Set, heroId: string, c: CompositionDActivite, uid: string): void {
   const { ouvrage: _, options: __, ...seance } = c;
-  set((s) => {
-    const itl = garanti(s.interlude, heroId, 'interlude ouvert');
-    return { interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...garanti(itl.perHero[heroId], heroId, 'héros de l’interlude'), composition: { ...seance, atouts: [], defauts: [], cibles: { chantier: uid } } } } } };
-  });
+  composerLActivite(set, heroId, { ...seance, atouts: [], defauts: [], cibles: { chantier: uid } });
 }
 
 /** Paie de la bourse de `heroId` les matériaux d'un ouvrage au coût `brass` (`coutDesMateriaux`) ; rend ce qu'elle verse.
@@ -1531,12 +1537,8 @@ function verserLIngredient(get: Get, set: Set, h: Combatant, c: CompositionDActi
   const verse = structuredClone(garanti(herosDeLInterlude(get()).find((x) => x.id === h.id), h.id, 'héros de la séance'));
   retirerLesUnites(verse, { [ingredient]: creationDArtefact(cat).ingredient.parSeance }, faits, { entite: { kind: 'activite', id: def.id } }, cat);
   set((s) => {
-    const itl = garanti(s.interlude, h.id, 'interlude ouvert');
     const { ingredient: _, ...sansIngredient } = c;
-    return {
-      ...ecrireActeur(s, h.id, () => verse),
-      interlude: { ...itl, perHero: { ...itl.perHero, [h.id]: { ...garanti(itl.perHero[h.id], h.id, 'héros de l’interlude'), composition: sansIngredient } } },
-    };
+    return { ...ecrireActeur(s, h.id, () => verse), ...compositionEcrite(s, h.id, sansIngredient) };
   });
   get().ecrireAuJournal(faits);
 }
@@ -2780,10 +2782,7 @@ function abandonnerLOuvrage(get: Get, set: Set, pid: string, uid: string): void 
 /** Le corps des choix de l'interlude (`fenetreChoisir('interlude', …)`) : le héros `pid` compose son Activité — une autre
  *  Activité recommence la composition —, puis la pratique. */
 export function choixDInterlude(get: Get, set: Set) {
-  const composer = (pid: string, c: CompositionDActivite) => {
-    const itl = garanti(get().interlude, pid, 'interlude ouvert');
-    set({ interlude: { ...itl, perHero: { ...itl.perHero, [pid]: { ...garanti(itl.perHero[pid], pid, 'héros de l’interlude'), composition: c } } } });
-  };
+  const composer = (pid: string, c: CompositionDActivite) => composerLActivite(set, pid, c);
   const composee = (pid: string): CompositionDActivite => garanti(get().interlude?.perHero[pid]?.composition, pid, 'Activité composée');
   const poser = (axe: AxeDuBrouillon) => (valeur: string, pid: string) => composer(pid, poserDansLeBrouillon(composee(pid), axe, valeur, get().catalogue));
   return {
