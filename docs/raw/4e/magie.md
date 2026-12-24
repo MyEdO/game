@@ -610,7 +610,7 @@ Le livre ne dit pas ce que devient l'allié consentant, la cible sans défense n
 
 > Ces Attributs s'appliquent **automatiquement** (ou de façon optionnelle selon le libellé « vous pouvez ») chaque fois qu'un sort **du Domaine concerné** est lancé avec succès. Ils complètent les règles d'incantation générales décrites ci-dessus (Test d'incantation, Focalisation, etc.). Les sorts d'Arcane communs (LDB 47) ou les Prières n'ont **pas** de Domaine assigné et ne bénéficient donc d'aucun Attribut.
 
-**Sources RAW :** `LDB 48 l.11 / l.106 / l.203 / l.302 / l.399 / l.501 / l.588 / l.690` (Bête/Cieux/Feu/Lumière/Métal/Mort/Ombres/Vie)
+**Sources RAW :** `LDB 48 l.9 / l.106 / l.203 / l.302 / l.399 / l.501 / l.588 / l.690` (Bête/Cieux/Feu/Lumière/Métal/Mort/Ombres/Vie)
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagieattributs-des-domaines-de-la-magie-des-couleurs-ldb-48)
 
@@ -640,7 +640,7 @@ Effet post-incantation appliqué **au lanceur** : acquisition optionnelle de `Pe
 
 ### Domaine du Feu (Aqshy — Vent Rouge)
 
-**Sources RAW :** `LDB 48 l.201`
+**Sources RAW :** `LDB 48 l.203`
 
 > « Vous pouvez infliger +1 État Enflammé à quiconque ciblé par des Sorts du Domaine du Feu, à moins qu'il ne possède également le Talent Magie des Arcanes (Feu). Chaque État Enflammé situé à une distance en mètres égale à votre Bonus de Force Mentale ajoute +10 aux tentatives de Focalisation ou d'Incantation avec Aqshy. »
 

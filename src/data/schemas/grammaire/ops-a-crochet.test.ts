@@ -363,7 +363,7 @@ describe('#5698 — le rebond d’un sort est celui que `applyCast` déclare à 
   const effets = champ('spells.json', 'effects');
   const sort = (missile: boolean) => ({
     id: 'sort-de-la-fixture-5698', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
-    range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
+    range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: 'Texte.', source: { book: 'guide-frenchy', page: 1 },
     ...(missile ? { missile: true, damage: 0 } : {}), effects: effet([REBOND]),
   });
 
@@ -384,7 +384,7 @@ describe('#5698 — le rebond d’un sort est celui que `applyCast` déclare à 
 describe('#6043 — la fin d’un sort (`atExpiry`) ne s’écrit que dans un sort qui dure', () => {
   const sort = (duration: unknown) => ({
     id: 'sort-de-la-fixture-6043', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,
-    range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
+    range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration, desc: 'Texte.', source: { book: 'guide-frenchy', page: 1 },
     effects: effet([{ op: 'atExpiry', flow: effet([JOUEE], 'target') }], 'target'),
   });
 
@@ -400,7 +400,7 @@ describe('#6043 — la fin d’un sort (`atExpiry`) ne s’écrit que dans un so
 describe('#7493 — un Rituel sans durée pose ses effets déclenchés à demeure', () => {
   const sort = (over: object) => ({
     id: 'sort-de-la-fixture-7493', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Rituel', subType: null, cn: 4,
-    range: null, target: null, duration: null, desc: 'Texte.', source: { book: 'livre-de-base', page: 1 },
+    range: null, target: null, duration: null, desc: 'Texte.', source: { book: 'guide-frenchy', page: 1 },
     effects: effet([{ op: 'effetsDeclenches', effects: [{ trigger: 'onDeath', on: 'invocation', flow: effet([JOUEE], 'target') }] }]), ...over,
   });
   const refus = ['effects op « effetsDeclenches » : un sort sans durée ne porte ses effets déclenchés à aucun moment.'];
@@ -422,7 +422,7 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
     ['une Ivresse d’emblée', { op: 'intoxicate', ivre: true }],
   ] as const;
   const RACHAT = { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Démangeaison' }, reussite: effet([JOUEE], 'target'), echec: { kind: 'sequence', etapes: [] } };
-  const source = { book: 'livre-de-base', page: 1 };
+  const source = { book: 'guide-frenchy', page: 1 };
   const refusee = (chemin: string) => [expect.stringMatching(new RegExp(`^${chemin}.*exige une durée`))];
   const sort = (duration: unknown, op: unknown, variants?: unknown) => ({
     id: 'sort-de-la-fixture-6723', type: 'spells', label: 'Sort', family: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 4,

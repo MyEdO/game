@@ -34,7 +34,7 @@ describe('Artillerie navale — munitions MDG 12 (verbatim) + qualité Brise-coq
   });
 
   it('Bombe incendiaire : note VERBATIM (1 +DR États En flammes)', () => {
-    expect(byId('bombe-incendiaire-mortier')?.desc).toBe('Une bombe incendiaire fait subir à toutes les cibles affectées 1 +DR États En flammes.');
+    expect(byId('bombe-incendiaire-mortier')?.desc).toBe('\\* Une bombe incendiaire fait subir à toutes les cibles affectées 1 +DR États En flammes.');
   });
 
   it('qualité Brise-coque : desc verbatim (MDG) + atout sur arme', () => {

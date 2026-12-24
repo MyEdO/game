@@ -339,13 +339,13 @@ Vous invoquez un violon sans cordes qui force les ennemis à danser de manière 
 
 Si la cible échoue un Test de **Force Mentale Intermédiaire (+0)**, elle devient désorientée. Lancez 1d10 pour déterminer son comportement pendant la Durée du Sort :
 
-| Lancer | Effet                                                                                                         |  |  |  |  |
-|--------|---------------------------------------------------------------------------------------------------------------|--|--|--|--|
-| 1–2    | Confuse : La cible doit réussir un Test de<br>Force Mentale Intermédiaire (+0) pour<br>effectuer des actions. |  |  |  |  |
-| 3–4    | Erre : La cible peut agir normalement, mais<br>elle se déplace dans une direction aléatoire.                  |  |  |  |  |
-| 5–6    | Attaque : La cible charge la créature la plus<br>proche et l'attaque.                                         |  |  |  |  |
-| 7–8    | Ne fait rien : La cible ne peut que rester<br>immobile et utiliser son Esquive.                               |  |  |  |  |
-| 9–10   | Se roule en boule : La cible reçoit l'Effet À<br>Terre et est Sans défense (WFJDR, page 162).                 |  |  |  |  |
+| Lancer | Effet |
+|---|---|
+| 1–2 | **Confuse :** La cible doit réussir un Test de **Force Mentale Intermédiaire (+0)** pour effectuer des actions. |
+| 3–4 | **Erre :** La cible peut agir normalement, mais elle se déplace dans une direction aléatoire. |
+| 5–6 | **Attaque :** La cible charge la créature la plus proche et l'attaque. |
+| 7–8 | **Ne fait rien :** La cible ne peut que rester immobile et utiliser son Esquive. |
+| 9–10 | **Se roule en boule :** La cible reçoit l'Effet *À Terre* et est *Sans défense* (**WFJDR**, page 162). |
 
 ### **Destrier d'Ombre**
 
