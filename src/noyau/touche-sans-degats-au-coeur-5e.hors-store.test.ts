@@ -10,7 +10,8 @@ import { draineCascade } from './cascade.testkit';
 import { MELEE, donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, DUEL_4E, catalogueDuDuel, BATTEMENT, DESARMER } from './elanDuDuel.testkit';
-import { advanceTurn, applyAttackResult, finalizeBattle, maybeOpenDefense } from './combatFlow';
+import { advanceTurn, applyAttackResult, finalizeBattle } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { bestDefenseMode } from './combatManeuvers';
 import { offresDeLActif } from './actionRegistry';
 import { fenetreDeDefense } from './fenetreDeDefense';
@@ -35,6 +36,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { distraitDeTest } from '../engine/combattantDeTest.testkit';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { bouclierDeFixture, qualiteDeFixture, SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
+import { d100 } from '../engine/dice';
 
 const BOUCLIER = bouclierDeFixture(2);
 
@@ -117,7 +119,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const de = (): number => {
         poserLElan(vif(H), 0);
         imposerLesD100(91);
-        const roll = rollMeleeAttacker(vif(H), vif(E), MELEE, battleRng(), undefined, [], undefined, DUEL_5E).roll;
+        const roll = rollMeleeAttacker(vif(H), vif(E), MELEE, d100(battleRng()), undefined, [], undefined, DUEL_5E).roll;
         vi.restoreAllMocks();
         return roll;
       };
@@ -134,7 +136,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       vif(E).modeDeTouche = 'battement';
       frapper(E, H, coup(true));
       expect(battu(H), 'prémisse : H battu').toBe(true);
-      expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
+      expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
       expect(banc.getState().pendingDefense?.modes).toEqual(['esquive']);
       banc.getState().jetRegler('defense', 'reaction', 'parade');
       expect(banc.getState().pendingDefense?.mode, 'la Parade est refusée').toBe('esquive');
@@ -144,7 +146,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       const bestial = { id: 'bestial-de-test', type: 'traits', label: 'Bestial de test', source: { book: 'livre-de-base', page: 1 }, capabilities: { bestial: true } };
       const { H: [H], E } = duel(catalogueDuDuel(composition, { traits: [bestial] }));
       vif(H).traits = [...(vif(H).traits ?? []), { id: bestial.id }];
-      expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
+      expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
       expect(banc.getState().pendingDefense?.modes).toEqual(['esquive']);
     });
 
@@ -266,7 +268,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
 
     it('en défense, la réaction ne s’offre qu’en poussée, au prix du Momentum', () => {
       const { H: [H], E } = porteBouclier(DUEL_5E);
-      expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
+      expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
       banc.getState().jetRegler('defense', 'reaction', 'parade');
       banc.getState().jetRegler('defense', 'armeDeParade', BOUCLIER.uid!);
       banc.getState().jetRegler('defense', 'porteBouclier', 'degats');
@@ -278,7 +280,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
 
     it('en défense sans Momentum, la poussée se refuse en nommant le Momentum', () => {
       const { H: [H], E } = porteBouclier(DUEL_5E, 0);
-      expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
+      expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
       const repousser = fenetreDeDefense(banc.getState())?.porteBouclier?.options.find((o) => o.valeur === 'repousser');
       expect(repousser?.refus).toEqual({ motif: 'elanInsuffisant', cout: 1, qui: vif(H).label, avantage: 0 });
     });
@@ -286,7 +288,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
     it.each<[string, 'parade' | 'esquive', string | undefined]>([['la Parade à l’épée', 'parade', 'epee'], ['l’Esquive', 'esquive', undefined]])('en défense, bouclier tenu, %s offre la réaction', (_nom, reaction, arme) => {
       const { H: [H], E } = porteBouclier(DUEL_5E);
       vif(H).weapons = [{ ...MELEE, uid: 'epee' }, BOUCLIER];
-      expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
+      expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre s’ouvre').toBe(true);
       banc.getState().jetRegler('defense', 'reaction', reaction);
       if (arme) banc.getState().jetRegler('defense', 'armeDeParade', arme);
       expect(fenetreDeDefense(banc.getState())?.porteBouclier?.options.map((o) => o.valeur)).toContain('repousser');
@@ -311,7 +313,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
     ])('en défense %s, la poussée part seulement sur la défense gagnée', (_nom, mode, de, part) => {
       const { H: [H], E } = porteBouclier(DUEL_5E);
       imposerLesD100(95);
-      expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE)).toBe(true);
+      expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE)).toBe(true);
       banc.getState().jetRegler('defense', 'reaction', mode);
       if (mode === 'parade') banc.getState().jetRegler('defense', 'armeDeParade', BOUCLIER.uid!);
       banc.getState().jetRegler('defense', 'porteBouclier', 'repousser');

@@ -14,7 +14,8 @@ import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { deFixe } from '../engine/dice.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { testScene } from '../scenes/test-fixture';
-import { maybeOpenDefense, openAttackCascade, openCastCascade } from './combatFlow';
+import { openAttackCascade, openCastCascade } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { sortirDeLHote, pushStep, startCascade, rollBatchParticipant, stepOpposedFreeze } from './cascade';
 import { choiceStep, displayStep, hostStep, pushHost, surfaceRow } from './rollSeam';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
@@ -87,7 +88,7 @@ describe('#6586 — un hôte dans une séquence suspendue n’a pas la main', ()
     const battle = { combatants: [e, h], order: ['e', 'h'], baseOrder: ['e', 'h'], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
     banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingDefense: null, pendingAttack: null, pendingCascade: null, suspendedCascades: [] });
-    expect(maybeOpenDefense(g, banc.setState, e, h, epee, undefined), 'prémisse : la défense du héros s’ouvre').toBe(true);
+    expect(ouvrirLaDefense(g, banc.setState, e, h, epee, undefined), 'prémisse : la défense du héros s’ouvre').toBe(true);
     g().jetLancer('defense');
     const jet = g().pendingDefense!.result;
     expect(jet, 'prémisse : la défense est lancée').toBeTruthy();

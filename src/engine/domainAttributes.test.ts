@@ -36,6 +36,7 @@ import { opsAuxDes } from './opsAuxDes.testkit';
 import { lierLesTirages } from './flowCore';
 import { valeurAuxDes } from './formule';
 import type { Applique } from './faits';
+import { d100 } from './dice';
 
 type DomaineDeTest = NonNullable<LivreDeTest['domains.json']>[number];
 type Rider = NonNullable<DomaineDeTest['effects']>[number];
@@ -361,10 +362,10 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
     expect(domainSeaIncantationDR(cieuxSpell, true, 'calme-plat', CATALOGUE)).toBe(-1);
     expect(domainSeaIncantationDR(cieuxSpell, true, 'legere-brise', CATALOGUE)).toBe(0); // vent neutre : silence RAW
     const w = caster('cieux');
-    const off = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
-    const storm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'violente-tempete' }, undefined, {}, undefined, CATALOGUE);
+    const off = resolveCasting(w, cieuxSpell, d100(seq([21])), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
+    const storm = resolveCasting(w, cieuxSpell, d100(seq([21])), 'intermediaire', 0, { atSea: true, wind: 'violente-tempete' }, undefined, {}, undefined, CATALOGUE);
     expect(storm.sl).toBe(off.sl + 1);
-    const calm = resolveCasting(w, cieuxSpell, seq([21]), 'intermediaire', 0, { atSea: true, wind: 'calme-plat' }, undefined, {}, undefined, CATALOGUE);
+    const calm = resolveCasting(w, cieuxSpell, d100(seq([21])), 'intermediaire', 0, { atSea: true, wind: 'calme-plat' }, undefined, {}, undefined, CATALOGUE);
     expect(calm.sl).toBe(off.sl - 1);
   });
 
@@ -372,9 +373,9 @@ describe('Magie des mers (MDG 02 l.178-186) — 4 Domaines, seaModifier (DomainD
     expect(domainSeaWidensCritFumble(beteSpell, true, CATALOGUE)).toBe(true);
     const w = caster('bete');
     // 40 (succès, pas un double) : Critique seulement si widen (Bête + mer).
-    const off = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
+    const off = resolveCasting(w, beteSpell, d100(seq([40])), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
     expect(off.isCritical).toBe(false);
-    const sea = resolveCasting(w, beteSpell, seq([40]), 'intermediaire', 0, { atSea: true }, undefined, {}, undefined, CATALOGUE);
+    const sea = resolveCasting(w, beteSpell, d100(seq([40])), 'intermediaire', 0, { atSea: true }, undefined, {}, undefined, CATALOGUE);
     expect(sea.isCritical).toBe(true);
   });
 });
@@ -429,10 +430,10 @@ describe('Rubrique de VENT du Domaine (VDM 04 l.48-56, folio 55) — windModifie
 
   it("CÂBLAGE — resolveCasting : le lanceur de Hysh perd 1 DR par rapport au MÊME jet d'un autre Domaine, et le récupère quand l'assistant chante", () => {
     const w = wizard('lumiere');
-    const temoin = resolveCasting(w, metalSpell, seq([21]), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
-    const hysh = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
+    const temoin = resolveCasting(w, metalSpell, d100(seq([21])), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
+    const hysh = resolveCasting(w, hyshSpell, d100(seq([21])), 'intermediaire', 0, {}, undefined, {}, undefined, CATALOGUE);
     expect(hysh.sl).toBe(temoin.sl - 1);
-    const assiste = resolveCasting(w, hyshSpell, seq([21]), 'intermediaire', 0, {}, { circumstances: ['assistance-chantee'] }, {}, undefined, CATALOGUE);
+    const assiste = resolveCasting(w, hyshSpell, d100(seq([21])), 'intermediaire', 0, {}, { circumstances: ['assistance-chantee'] }, {}, undefined, CATALOGUE);
     expect(assiste.sl).toBe(temoin.sl);
   });
 

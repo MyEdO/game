@@ -22,6 +22,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { ActeDeRisque } from '../data/schemas/grammaire/valeurs';
+import { jeterLeD100 } from './battleRng.testkit';
 
 const source = { book: 'livre-de-base', page: 1 };
 const A_TERRE = 'a-terre';
@@ -141,7 +142,7 @@ describe('les gestes du combat qui risquent le lieu (LSS 38 l.106-114)', () => {
   const frapper = (arme: Weapon, d100: number) => {
     const c = ouvrir(0, mk('a', 1, { weapons: [arme] }), mk('d', 2, { kind: 'ennemi', aiControlled: true }));
     des(d100, 50, 50, 50, 90);
-    const { weapon, res } = resolveAttack(c.banc.getState, c.de('a'), c.de('d'), arme)!;
+    const { weapon, res } = resolveAttack(c.banc.getState, c.de('a'), c.de('d'), arme, jeterLeD100)!;
     des(90);
     applyAttackResult(c.banc.getState, c.banc.setState, c.de('a'), c.de('d'), weapon, res);
     return c;

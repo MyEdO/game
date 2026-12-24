@@ -20,7 +20,7 @@ import { manoeuvrerLeNavirePose } from '../../noyau/shipManeuver';
 import { capacitesDuPas } from '../../noyau/aretes';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { franchirLeRound, lancerLeRoundDu } from '../ouvertureDuTour.testkit';
-import { lesDesA } from '../battleRng.testkit';
+import { lesDesA, jeterLeD100 } from '../battleRng.testkit';
 import { weaponLoaded } from '../../engine/weaponLoad';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { BattleState } from '../../noyau/etat';
@@ -97,7 +97,7 @@ function abattre(id: string, cible: string): number {
   for (; coups < 40 && !isOutOfAction(byId(banc.getState().battle!, cible)); coups++) {
     const [a, c] = [byId(banc.getState().battle!, id), byId(banc.getState().battle!, cible)];
     const arme = (a.weapons.find((w) => w.type === 'melee') ?? a.weapons[0]) as Weapon;
-    const r = garanti(resolveAttack(banc.getState, a, c, arme), id, 'attaque résolue');
+    const r = garanti(resolveAttack(banc.getState, a, c, arme, jeterLeD100), id, 'attaque résolue');
     applyAttackResult(banc.getState, banc.setState, a, c, arme, r.res);
     draineCascade(banc.getState);
   }

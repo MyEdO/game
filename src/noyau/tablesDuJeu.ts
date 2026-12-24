@@ -131,6 +131,7 @@ function assembler() {
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
+    combatSlice.appliers,
     conscience.appliers,
     contactDuSort.appliers,
     corruptionFlow.appliers,

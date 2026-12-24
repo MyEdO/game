@@ -605,6 +605,22 @@ describe('#3059 — la Charge d’un héros MANUEL fait « être Chargé » ; sa
     expect(frappeOuverte()?.de, 'la frappe du chargeur s’ouvre ensuite').toBe('h');
   });
 
+  it('A″ (graine 4) : la riposte d’une cible tenue se jette dans SA fenêtre ; la frappe échue de la Charge l’attend (#1474)', () => {
+    chargeManuelle(4);
+    banc.setState({ net: { ...g().net, gmSeat: 0 } } as never);
+    cliquerLaCharge();
+    for (let i = 0; i < 5 && !g().pendingAttack; i++) avanceEtapeCascade(g, undefined, () => 'oui');
+    expect(frappeOuverte(), 'la fenêtre de la riposte').toMatchObject({ de: 'e' });
+    banc.reprendreTout();
+    expect([frappeOuverte()?.de, parquee()], 'la frappe du chargeur est parquée, la riposte tient sa fenêtre').toEqual(['e', true]);
+    g().jetLancer('attaque');
+    g().jetValider('attaque');
+    jouerLaSequence();
+    expect(attaques('e', 'h'), 'la riposte a frappé une fois').toBe(1);
+    banc.reprendreTout();
+    expect(frappeOuverte(), 'puis la frappe de la Charge s’ouvre').toMatchObject({ de: 'h', fromCharge: true });
+  });
+
   it('B (graine 4) : coop — l’invité charge par intent : chez l’hôte, la cible réagit avant, la frappe de l’invité s’ouvre après', () => {
     chargeManuelle(4);
     banc.setState({ net: { ...g().net, mode: 'hote', mySeat: 0, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, ownership: { h: 1 }, slots: [1, 1, 0, 0] } } as never);

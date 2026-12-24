@@ -14,7 +14,7 @@ import { bus, EVT, type ChargeDeZone } from './bus';
 import { resolveRanged, type AttackResult } from '../engine/combat';
 import { itemFromTrappingById, weaponFromItem, weaponWithAmmo, damageString } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { deMin } from '../engine/dice.testkit';
+import { deMin, desDe } from '../engine/dice.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
@@ -112,7 +112,7 @@ function lancer(w: Weapon, touche: boolean): { zones: ChargeDeZone[]; avant: num
   const avant = e.wounds.current;
   const res: AttackResult = touche
     ? resolveRanged(
-      (id) => entreeDe('trappings', id, cat()), h, e, w, deMin, 6, undefined, [], undefined, 1, false, undefined, undefined, false, cat(),
+      (id) => entreeDe('trappings', id, cat()), h, e, w, desDe(deMin), 6, undefined, [], undefined, 1, false, undefined, false, cat(),
     )
     : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: MANQUE_DE_TEST };
   if (touche) expect(res.hit).toBe(true);

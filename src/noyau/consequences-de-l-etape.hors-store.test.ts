@@ -13,7 +13,6 @@ import type { BattleState } from './etat';
 import { applyAttackResult, applyCriticalToTarget, applyMiscast } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { critTableRows, critTableKeyFor, resolveCritique, type CriticalResolved } from '../engine/critical';
-import { desEnSuite } from '../engine/dice.testkit';
 import { entreeDeFait, faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { blessuresDeLaLigne } from '../engine/critical.testkit';
@@ -189,7 +188,7 @@ describe('un coup à deux Blessures critiques : chaque fenêtre prévoit SA Bles
 
 /** La Blessure critique de la table de Livre de base de `lieu` à la ligne que `choisir` désigne, tirée sur `heros`. */
 const critiqueSur = (heros: Combatant, lieu: HitLocation, choisir: (e: CritEntry) => boolean): CriticalResolved =>
-  resolveCritique('ldb', heros, lieu, desEnSuite([5], { boucle: true }), { forcedRoll: critTableRows('ldb', critTableKeyFor(lieu)).find(choisir)!.min });
+  resolveCritique('ldb', heros, lieu, { forcedRoll: critTableRows('ldb', critTableKeyFor(lieu)).find(choisir)!.min });
 
 // LDB 18 l.233-285
 describe('les séquelles d’une Blessure critique sont des faits', () => {

@@ -118,12 +118,12 @@ describe('Sévérité imposée au plus bas : Inoffensive sous le cœur 5e (CRB 0
 });
 
 describe('Sous les Blessures d’Aux Armes, la sévérité doublée passe aussi par la porte (AA 06 l.556 ; LDB 41 l.170)', () => {
-  it('le porteur au choix : l’étape de garde double la table du cœur ; sans lui, le Critique AA se révèle sans étape de garde', () => {
+  it('le porteur au choix : l’étape de garde double la table du cœur ; sans lui, l’étape de Blessure critique sans étape de garde', () => {
     const [garde] = etapes(frapper(CAT_AA, { talents: [AU_CHOIX] }, [30, 70]));
     const [duCoeur] = etapes(frapper(CAT_5E, { talents: [AU_CHOIX] }, [30, 70]));
     expect({ genre: garde.kind, table: (garde.deuxJets?.etape as TableSpec | undefined)?.table.tableId, jets: garde.deuxJets?.jets.map((j) => j.roll) })
       .toEqual({ genre: DEUX_JETS, table: (duCoeur.deuxJets?.etape as TableSpec | undefined)?.table.tableId, jets: [30, 70] });
-    expect(genres(frapper(CAT_AA, {}, [30, 70]))).toEqual(['critique']);
+    expect(genres(frapper(CAT_AA, {}, [30, 70]))).toEqual(['deviation']);
   });
 });
 
@@ -147,7 +147,7 @@ describe('Massue brise-tibias : +20 au Tableau des Critiques sur les jambes (ADE
   };
   const rangeeDe = (cat: Catalogue, jet: number, lieu: HitLocation) => {
     const cible = combattantDeTest({ id: 'c', kind: 'ennemi' });
-    return resolveCritique(jeuDeCritique(false, cat), cible, lieu, battleRng(), { forcedRoll: jet }, cat).critique.rangee.id;
+    return resolveCritique(jeuDeCritique(false, cat), cible, lieu, { forcedRoll: jet }, cat).critique.rangee.id;
   };
   it('le jet de la jambe prend 20 de plus, celui du corps rien', () => {
     expect(total(frapper(CAT_4E, { qualites: ['brise-tibias'], lieu: 'jambeG' }, [45]))).toBe(65);

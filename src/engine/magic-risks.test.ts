@@ -13,7 +13,7 @@ import {
   focalisationValue, castingBaseValue, effectiveSpellRangeTiles,
 } from './magic';
 import { resolveFocus } from './focalisation.testkit';
-import { makeRNG } from './dice';
+import { makeRNG, d100 } from './dice';
 import { deSelonLaPlage } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -155,7 +155,7 @@ describe('« Repousser les Vents » — armure portée (LDB 46 l.150-152)', () =
     // Valeur 60 (Int 50 + 10) ; jet 10 → DR +5 ; armure 2 PA → DR +3.
     const c = wiz({ items: [mailles] });
     const rngFor = (roll: number) => deSelonLaPlage((lo, hi) => (hi === 100 ? roll : lo));
-    const res = resolveCasting(c, SORT_COMMUN, rngFor(10), undefined, undefined, undefined, undefined, {}, undefined, CATALOGUE);
+    const res = resolveCasting(c, SORT_COMMUN, d100(rngFor(10)), undefined, undefined, undefined, undefined, {}, undefined, CATALOGUE);
     expect(res.sl).toBe(3);
     expect(res.cast).toBe(true); // DR 3 ≥ NI 2
   });

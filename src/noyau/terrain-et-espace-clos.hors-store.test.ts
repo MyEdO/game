@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { attackEnv, defenseEnv, maybeOpenDefense, previewAttack, previewDefense, resolveAttack } from './combatFlow';
+import { attackEnv, defenseEnv, previewAttack, previewDefense, resolveAttack } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { runFlow } from './combatEffects';
 import { lireLePorteur } from './soldeDuJet';
@@ -10,13 +11,14 @@ import type { Scene } from './monde/scene';
 import { ouvrirLeBanc } from './banc.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cibleDuTest } from '../engine/tests';
-import { deFixe, desEnSuite } from '../engine/dice.testkit';
+import { deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { attackModifiers, resolveMelee, type RollBreakdown } from '../engine/combat';
 import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
+import { jeterLeD100 } from './battleRng.testkit';
 
 /**
  * Le sol sous le combattant (`terrains.json › difficulte`) et l'espace clos de sa case, par la production (`attackEnv` →
@@ -69,7 +71,7 @@ const resoudre = (cat: Catalogue, sc: Scene, attaquant: Combatant, cible: Combat
   const rng = battleRng();
   poserBattleRng({ ...desEnSuite(des, { borne: true, ensuite: 1 }), graine: () => 0 });
   try {
-    const { res } = resolveAttack(etat(cat, [attaquant, cible], sc), attaquant, cible, w)!;
+    const { res } = resolveAttack(etat(cat, [attaquant, cible], sc), attaquant, cible, w, jeterLeD100)!;
     return { a: res.attackerDetail!, d: res.defenderDetail };
   } finally { poserBattleRng(rng); }
 };
@@ -207,7 +209,7 @@ describe('la Parade en espace clos, à l’arme de parade en vigueur', () => {
       const orque = mk('o', 3, 1, { weapons: [EPEE] });
       banc.setState({ party: [heros], mode: 'battle', scene: COULOIR, gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
       seedBattleRng(4);
-      expect(maybeOpenDefense(banc.getState, banc.setState, orque, heros, EPEE), 'la fenêtre s’ouvre').toBe(true);
+      expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE), 'la fenêtre s’ouvre').toBe(true);
       banc.getState().jetRegler('defense', 'reaction', 'parade');
       return banc;
     };
@@ -233,7 +235,7 @@ describe('la Parade contre un tir en espace clos, l’Esquive fût-elle la meill
     const orque = mk('o', 3, 1, { weapons: [ARC, EPEE], engagedWith: ['d'] });
     banc.setState({ party: [heros], mode: 'battle', scene: sc, gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
-    expect(maybeOpenDefense(banc.getState, banc.setState, orque, heros, ARC), 'la fenêtre s’ouvre').toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, ARC), 'la fenêtre s’ouvre').toBe(true);
     const ouverte = banc.getState().pendingDefense!;
     expect([ouverte.mode, ouverte.modes], 'l’Esquive est la meilleure défense, la Parade reste offerte').toEqual(['esquive', ['parade', 'esquive']]);
     banc.getState().jetRegler('defense', 'reaction', 'parade');
@@ -259,7 +261,7 @@ describe('la fenêtre de défense lit le sol sous le défenseur', () => {
     const heros = mk('h', 2, 1, { kind: 'heros', characteristics: { 'capacite-de-combat': 10, agilite: 50 } });
     const orque = mk('o', 2, 0, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: plan('.....', '.bn..', '.....'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
-    expect(maybeOpenDefense(banc.getState, banc.setState, orque, heros, EPEE)).toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE)).toBe(true);
     expect(montants(banc.getState().pendingDefense!.defenseEnv.esquive)).toEqual([-30]);
   });
 });
@@ -298,7 +300,7 @@ describe('l’Esquive réussie du Talent Combattant en espace clos (LDB 10 l.19 
     const esquive = (cat: Catalogue, scene: Scene, de: number) => {
       const [a, d] = [mk('a', 3, 1), agile({ kind: 'heros', characteristics: { agilite: 50 } })];
       ouvrirLeBanc({ catalogue: cat, etat: { scene, party: [d], mode: 'battle', battle: { combatants: [a, d], order: [a.id, d.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never } });
-      return resolveMelee(a, d, EPEE, deFixe(de), { defense: 'esquive' }, cat).defenderDetail!.sl;
+      return resolveMelee(a, d, EPEE, desDe(deFixe(de)), { defense: 'esquive' }, cat).defenderDetail!.sl;
     };
     const gain = (cat: Catalogue, de: number) => esquive(cat, COULOIR, de) - esquive(cat, PLACE, de);
     expect([gain(CAT_4E, 20), gain(CAT_4E, 80), gain(CAT_5E, 20)]).toEqual([2, 0, 0]);

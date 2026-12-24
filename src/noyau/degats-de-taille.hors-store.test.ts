@@ -7,11 +7,12 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MELEE as EPEE, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { combatDeLElan, herosDeLElan, DUEL_5E } from './elanDuDuel.testkit';
-import { lancerLAttaque, maybeOpenDefense, resolveAttack } from './combatFlow';
+import { lancerLAttaque, resolveAttack } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { dmgProxyDuCoup } from './mount';
 import { sousLesTaillesDuCoup } from '../engine/tailles.testkit';
 import { bonusDeForce } from '../engine/characteristics';
-import { imposerLesD100 } from './battleRng.testkit';
+import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import type { Combatant } from '../engine/types';
 import type { PendingAttack, SuiteDeCoup } from './pendings';
 
@@ -33,7 +34,7 @@ function jete(pa: Partial<PendingAttack>, avant: (h: Combatant) => void = () => 
   const { H, E } = duel();
   avant(H);
   banc.setState({ pendingAttack: { attackerId: H.id, targetId: E.id, location: null, result: null, ...pa } as PendingAttack });
-  lancerLAttaque(banc.getState, banc.setState);
+  lancerLAttaque(banc.getState, banc.setState, jeterLeD100);
   return banc.getState().pendingAttack!.result!;
 }
 
@@ -52,7 +53,7 @@ describe('la marque de l’attaque gratuite ou supplémentaire', () => {
   it('attaque de la machine : la fenêtre du défenseur la porte selon la suite du coup', () => {
     const porte = (suite?: SuiteDeCoup) => {
       const { H, E } = duel();
-      expect(maybeOpenDefense(banc.getState, banc.setState, E, H, MELEE, suite), 'la fenêtre s’ouvre').toBe(true);
+      expect(ouvrirLaDefense(banc.getState, banc.setState, E, H, MELEE, suite), 'la fenêtre s’ouvre').toBe(true);
       return banc.getState().pendingDefense!.dmgProxy;
     };
     expect(porte()).toBeUndefined();
@@ -67,7 +68,7 @@ describe('la marque de l’attaque gratuite ou supplémentaire', () => {
     const degats = (gratuite: boolean) => {
       const { H, E } = duel();
       imposerLesD100(11, 99);
-      const r = resolveAttack(banc.getState, H, E, MELEE, 'corps', undefined, undefined, undefined, undefined, undefined, undefined, true, gratuite)!.res;
+      const r = resolveAttack(banc.getState, H, E, MELEE, jeterLeD100, 'corps', undefined, undefined, undefined, undefined, undefined, undefined, true, gratuite)!.res;
       return { r, bf: bonusDeForce(H, CAT) };
     };
     const normale = degats(false);

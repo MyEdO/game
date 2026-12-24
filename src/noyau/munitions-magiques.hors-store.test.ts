@@ -12,8 +12,10 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
+import { lesDesA } from './battleRng.testkit';
 import { avanceJusquAuGenre, draineEtapes } from './cascade.testkit';
 import { applyAttackResult, etatDeTourNeuf } from './combatFlow';
+import { fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene, type Scene } from './monde/scene';
 
 const qualite = (id: string, capabilities: object) => ({ ...qualiteDeFixture(id, {}), subType: 'arme', capabilities });
@@ -35,7 +37,7 @@ const manque: AttackResult = { ...touche, hit: false, attackerRoll: 98, netSL: -
 
 const RANGEES = 9;
 /** Le tireur `h` (ses flèches de qualités `ids`) vise `cible` ; `voisin` est au contact d'elle, `loin` à quatre cases. */
-function tirer(cat: Catalogue, ids: string[], res: AttackResult, { machine = false, sol, seule = false, d10 = 3, d100 = 12 }: { machine?: boolean; sol?: string; seule?: boolean; d10?: number; d100?: number } = {}): Banc {
+function tirer(cat: Catalogue, ids: string[], res: AttackResult, { machine = false, sol, seule = false, d10 = 3, d100 = 12, tirImmobile = false }: { tirImmobile?: boolean;  machine?: boolean; sol?: string; seule?: boolean; d10?: number; d100?: number } = {}): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat });
   const h = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 1, y: 1 }, items: [structuredClone(arc), fleches(...ids)], loadouts: [{ id: 'main', main: 'arc' }] as Combatant['loadouts'], activeLoadoutId: 'main' });
   recomputeLoadout(h, cat);
@@ -51,14 +53,14 @@ function tirer(cat: Catalogue, ids: string[], res: AttackResult, { machine = fal
   });
   poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? d10 : max === 100 ? d100 : min))));
   const [tireur, cible] = banc.getState().battle!.combatants;
-  applyAttackResult(banc.getState, banc.setState, tireur, cible, weaponWithAmmo(tireur.weapons[0], fleches(...ids), cat), res);
+  applyAttackResult(banc.getState, banc.setState, tireur, cible, weaponWithAmmo(tireur.weapons[0], fleches(...ids), cat), res, tirImmobile ? { suite: { tirImmobile: true } } : {});
   return banc;
 }
 const de = (banc: Banc, id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const tirs = (banc: Banc) => banc.getState().battle!.log.filter((l) => l.kind === 'tir').map((l) => l.targetId);
 const munitions = (banc: Banc) => de(banc, 'h').items!.find((i) => i.uid === 'fleches')?.qty;
 
-describe.each(COEURS)('la volée (ADE II 04 l.287), cœur %s', (_nom, cat) => {
+describe.each(COEURS)('la volée (ADE II 04 l.287), cœur %s', (nom, cat) => {
   it('le dé dit le nombre des projectiles, le tir compris ; une seule munition part', () => {
     const banc = tirer(cat, ['volee-fx'], touche, { seule: true });
     expect(tirs(banc)).toEqual(['cible']);
@@ -79,6 +81,32 @@ describe.each(COEURS)('la volée (ADE II 04 l.287), cœur %s', (_nom, cat) => {
     expect([choix.actorId, choix.options?.map((o) => o.key), choix.defaultChoice]).toEqual(['h', ['cible', 'voisin'], 'cible']);
     draineEtapes(banc.getState, 60, undefined, (e) => (e.kind === 'cibleDeLaVolee' ? 'voisin' : undefined));
     expect(tirs(banc)).toEqual(['cible', 'voisin', 'voisin']);
+  });
+
+  it('chaque projectile suivant se jette, et se relance, dans la fenêtre du tireur tenu (#1474)', () => {
+    const banc = tirer(cat, ['volee-fx'], touche, { seule: true });
+    const enAttente = () => banc.getState().pendingAttack;
+    avanceJusquAuGenre(banc.getState, 'jetDAttaque');
+    expect([enAttente()?.targetId, enAttente()?.result, tirs(banc).length], 'un seul tir porté').toEqual(['cible', null, 1]);
+    de(banc, 'h').fortune = 1;
+    lesDesA(3, 96, () => banc.getState().jetLancer('attaque'));
+    expect(enAttente()?.result?.hit).toBe(false);
+    lesDesA(3, 12, () => banc.getState().jetRelancer('attaque'));
+    expect([enAttente()?.rerolled, enAttente()?.result?.attackerRoll]).toEqual([true, 12]);
+    banc.getState().jetValider('attaque');
+    expect(tirs(banc)).toEqual(['cible', 'cible']);
+    draineEtapes(banc.getState, 60);
+    expect(tirs(banc)).toEqual(['cible', 'cible', 'cible']);
+  });
+
+  it('la volée d’un tir immobile reste immobile (LDB 14 l.70 ; CRB 036 l.161)', () => {
+    const cible = (tirImmobile: boolean): number => {
+      const banc = tirer(cat, ['volee-fx'], touche, { seule: true, tirImmobile });
+      avanceJusquAuGenre(banc.getState, 'jetDAttaque');
+      const jet = fenetreDAttaque(banc.getState())!.jet;
+      return jet && 'pending' in jet ? jet.pending.target : NaN;
+    };
+    expect(cible(true) - cible(false)).toBe(nom === '4e' ? 10 : 0);
   });
 
   it('un tir manqué se divise aussi, et la machine garde la cible principale', () => {

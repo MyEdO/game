@@ -15,7 +15,6 @@ import { testScene } from '../scenes/test-fixture';
 import type { Scene } from './monde/scene';
 import type { Combatant, ShipPoste, Weapon, ArmourPoints } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
-import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
@@ -40,16 +39,16 @@ const firingShip = (): Combatant => combattantDeTest({ id: 'ship', label: 'Frég
 const coque = (end: number, blindage = 0): Combatant => combattantDeTest({ id: 'target', label: 'Caraque', kind: 'ennemi', bodyShape: 'vehicule', creatureId: 'knarr', pos: { x: 9, y: 5 },
   characteristics: chars(end), wounds: blessuresDeBase(90), advantage: elanFixe(0), conditions: [], weapons: [], armour: { ...SANS_PA, corps: blindage }, skills: [], talents: [], crewIds: [] });
 const mer = () => ({ id: 's', name: 's', dimensions: { w: 20, h: 20 }, ambiance: 'jour', metresPerTile: 10, layers: [{ z: 0, tiles: new Array(400).fill('eau') }], entities: [], dialogues: [], triggers: [], encounters: [] });
-/** Le d100 du canonnier : 44, un double réussi. */
-const fixe = deFixe;
+/** Le d100 du canonnier : un double réussi. */
+const DE_DE_PIECE = 44;
 
 function bordeeSur(cible: Combatant, graine: number) {
   seedBattleRng(graine);
   const ship = firingShip();
   banc.setState({ battle: { combatants: [ship, gunnerPJ(), cible], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
     party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, suspendedCascades: [], scene: mer() as never });
-  const tirs = resolveVolley(ship, ship.postes!, 1, true, [gunnerPJ()], fixe(44));
-  jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, jet: s.jet })) });
+  const tirs = resolveVolley(ship, ship.postes!, 1, true, [gunnerPJ()]);
+  jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue, de: DE_DE_PIECE })) });
   jouerLaFile(banc.getState);
   return { apres: banc.getState().battle!.combatants.find((c) => c.id === 'target')! };
 }

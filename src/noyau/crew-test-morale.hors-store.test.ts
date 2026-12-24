@@ -2,8 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { resolveCrewTestByRoles, rudeEpreuveMoraleDelta } from '../engine/crewMorale';
-import { makeRNG } from '../engine/dice';
+import { rudeEpreuveMoraleDelta } from '../engine/crewMorale';
 import { shipSaboteurDR } from './shipCrew';
 import { maneuverCrewTotal } from './shipManeuver';
 import type { Combatant, SkillInstance } from '../engine/types';
@@ -86,12 +85,5 @@ describe('Sabotage des Tests d’équipage (MDG 14 l.45-47 : −1..−5 DR)', ()
     expect(p.extraDR).toBe(-3);
     const sansSabotage = maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, 0);
     expect(maneuverCrewTotal(p.participants, p.essentialRoleId, p.undercrew, p.extraDR)).toBe(sansSabotage - 3);
-  });
-
-  it('resolveCrewTestByRoles (résolveur PUR tout-PNJ) applique aussi extraDR', () => {
-    const marin = { ...cook(), id: 'npc-cook', kind: 'pnj' } as Combatant;
-    const base = resolveCrewTestByRoles([{ crew: marin, roleId: 'cuisinier' }], 'rude-epreuve', 'intermediaire', NAVIGATION, makeRNG(3));
-    const sabote = resolveCrewTestByRoles([{ crew: marin, roleId: 'cuisinier' }], 'rude-epreuve', 'intermediaire', NAVIGATION, makeRNG(3), { extraDR: -2 });
-    expect(sabote.total).toBe(base.total - 2);
   });
 });

@@ -1,14 +1,12 @@
 /**
  * VOLÉE DE BORDÉE — « Tir de batterie » (MDG 14 l.128), résolution PURE : ne mute RIEN. Le Test d'équipage
- * (`dr`, `success`, MDG 14 l.13) tient lieu du jet pour toucher de chaque pièce : la volée rend le JET de chaque
- * pièce, et l'appelant fait naître chaque coup (`toucheAuJetPose`, MDG 12 l.375, EDOC 07 l.332) sur la cible
- * vivante, juste avant de l'appliquer par la couture du coup (`applyAttackResult`).
+ * (`dr`, `success`, MDG 14 l.13) tient lieu du jet pour toucher de chaque pièce : la volée rend l'ISSUE de chaque
+ * pièce, et l'appelant fait tomber son dé, puis naître chaque coup (`toucheAuJetPose`, MDG 12 l.375, EDOC 07 l.332) sur la
+ * cible vivante, juste avant de l'appliquer par la couture du coup (`applyAttackResult`).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { d100, type RNG } from './dice';
-import type { JetDePiece } from './combat';
-import { issueAgregee } from './tests';
+import { issueAgregee, type TestResult } from './tests';
 import { attackDRAdjust, crewedTeamIndice } from './qualities/dispatch';
 import { mannedPosteWeapon, loadedAmmo, weaponWithAmmo } from './items';
 import { crewedFireWeapon } from './crewedWeapon';
@@ -21,8 +19,8 @@ export interface VolleyShot {
   tireur: Combatant;
   /** Arme EFFECTIVE de la pièce (munition + sous-effectif). */
   weapon: Weapon;
-  /** Le jet de la pièce (MDG 14 l.128). */
-  jet: JetDePiece;
+  /** L'issue du tir de la pièce, avant son dé (MDG 14 l.128). */
+  issue: Pick<TestResult, 'sl' | 'success'>;
   /** uid de la pièce (`item.uid`) — pour la décharger après le tir. */
   posteUid: string;
   /** Munition TIRÉE — consommée par l'appelant (MDG 12 l.410-424). */
@@ -34,13 +32,13 @@ export interface VolleyShot {
 /**
  * Résout la volée d'une bordée. `firingShip` = navire tireur ; `postes` = pièces du bord qui porte ;
  * `dr` = DR partagé du Test d'équipage ; `success` = ce Test est-il réussi (`crewTestSuccess`, MDG 14 l.13) ;
- * `crew` = équipage tireur. PUR (RNG injecté).
+ * `crew` = équipage tireur. PUR, sans dé.
  *
  * `opts.merScale` (MDG 14 l.39) : une pièce sans servant est servie par l'équipage abstrait, à l'Indice plein.
  */
 export function resolveVolley(
   firingShip: Combatant, postes: ShipPoste[], dr: number, success: boolean,
-  crew: Combatant[], rng: RNG,
+  crew: Combatant[],
   opts: { merScale?: boolean } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): VolleyShot[] {
@@ -60,8 +58,7 @@ export function resolveVolley(
     weapon = crewedFireWeapon(weapon, presents, cat);
     if (sansEquipe(presents)) weapon = armeSousLaConsequence(weapon, weapon.perteSansEquipe); // AA 10 l.148
     const gunDR = dr + attackDRAdjust(weapon, success, cat); // LDB 62 l.288, l.323
-    const jet: JetDePiece = { piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: d100(rng), ...issueAgregee(gunDR, success) };
-    shots.push({ tireur, weapon, ammo, jet, posteUid: poste.item.uid, reload: weapon.reload ?? 0 });
+    shots.push({ tireur, weapon, ammo, issue: issueAgregee(gunDR, success), posteUid: poste.item.uid, reload: weapon.reload ?? 0 });
   }
   return shots;
 }

@@ -21,7 +21,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { LIVRE_DU_SOUFFLE, SOUFFLE_DE_FIXTURE, TRAIT_DU_SOUFFLE, TYPES_DE_SOUFFLE } from './betesDeFixture.testkit';
 import { profilDArme } from '../engine/weaponStats';
-import { deFixe } from '../engine/dice.testkit';
+import { deFixe, desDe } from '../engine/dice.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -81,7 +81,7 @@ describe('Bonus de Force en Frénésie (LDB 21 l.33)', () => {
   it('dégâts appliqués : +1 Blessure en Frénésie au même jet', () => {
     const coup = (fr: boolean) => {
       const { c, w } = heros(fr, ARME_DE_MELEE);
-      return resolveMelee(c, combattantDeTest({ id: 't', pos: { x: 1, y: 0 } }), w, deFixe(12), { defense: 'aucune' });
+      return resolveMelee(c, combattantDeTest({ id: 't', pos: { x: 1, y: 0 } }), w, desDe(deFixe(12)), { defense: 'aucune' });
     };
     const fr = coup(true), no = coup(false);
     expect(fr.hit && no.hit).toBe(true);
@@ -181,7 +181,7 @@ describe('Arme naturelle dont l’Indice inclut le BF : la part passive s’y aj
 
   it('Arme +8 et Morsure +7 : +1 Blessure appliquée en Frénésie au même jet', () => {
     for (const arme of [(fr: boolean) => creature(fr).arme, () => gratuite('morsure')]) {
-      const coup = (fr: boolean) => resolveMelee(creature(fr).c, cible(), arme(fr), deFixe(12), { defense: 'aucune' });
+      const coup = (fr: boolean) => resolveMelee(creature(fr).c, cible(), arme(fr), desDe(deFixe(12)), { defense: 'aucune' });
       const fr = coup(true), no = coup(false);
       expect(fr.hit && no.hit).toBe(true);
       expect((fr.damage ?? 0) - (no.damage ?? 0)).toBe(1);

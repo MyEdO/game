@@ -13,6 +13,7 @@ import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
 import { drFixe } from './tests.testkit';
+import { d100 } from './dice';
 
 const RULE = 'magie-vdm-incantation';
 
@@ -140,7 +141,7 @@ describe('Magie environnementale au catalogue du lanceur', () => {
     const sort = { label: 'Incantation témoin', ecole: 'Magie des Arcanes', family: 'arcane', cn: 1 } as const;
     const env = { phenomena: [{ id }] };
     const incante = (cat: typeof catActif) =>
-      resolveCasting(mage, sort, desEnSuite([20]), undefined, undefined, undefined, undefined, env, undefined, cat);
+      resolveCasting(mage, sort, d100(desEnSuite([20])), undefined, undefined, undefined, undefined, env, undefined, cat);
     const inactif = incante(catInactif);
     expect(inactif.isCritical).toBe(false);
     expect(incante(catSansLieu)).toEqual(inactif);

@@ -36,7 +36,7 @@ import type { CascadeStep } from '../pendings';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { MAIN_RENDUE } from '../combatEffects';
-import { avanceEtapeCascade, cascadeDeTest, draineEtapes, jouerLaMaladresse } from '../cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest, draineEtapes, jouerLaMaladresse, jouerLaFrappe } from '../cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
@@ -396,6 +396,7 @@ describe('ce que l’appelant allait faire APRÈS le coup est parqué sur SON é
     try {
       accorderLAttaqueGratuite(banc.getState, banc.setState, frappeur,
         { op: 'grantFreeAttack' } as never, { targetId: demon.id, cap: 1, key: 'frappe-reactive' }, {});
+      jouerLaFrappe(banc.getState, 12);
       const st = etapeCourante();
       expect(st?.kind, 'la frappe gratuite a bien ouvert la sauvegarde du démon').toBe('sauvegarde');
       expect({ pb: demon.wounds.current, marquages: vu.marquages, restitutions: vu.restitutions }, 'avant le dé : ni Blessure, ni Action marquée, ni Action rendue').toEqual({ pb: 30, marquages: 0, restitutions: 0 });
@@ -468,7 +469,7 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     const dev = etapesDeviation();
     expect(dev, 'UNE fenêtre de Déviation, ouverte APRÈS la sauvegarde').toHaveLength(1);
     expect(dev[0].kind).toBe('deviation');
-    expect(dev[0].critSeverity?.suite, 'la charge de la 2ᵉ fenêtre porte la suite du coup').toEqual({ deferAttackerAdvantage: true });
+    expect(dev[0].critSeverity, 'la charge de la 2ᵉ fenêtre porte la suite du coup').toMatchObject({ suite: { deferAttackerAdvantage: true } });
 
     // 3) Le joueur joue la fenêtre : d100 de sévérité DANS l'étape (patron `tireLaSeverite`, `deviation-paths.hors-store.test.ts`),
     //    puis « Dévier » — et la reprise finale honore toujours la suite.
@@ -621,8 +622,8 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     } as AttackResult;
     banc.setState({ pendingAttack: { attackerId: heros.id, targetId: cible.id, location: 'corps', dualMode: true, result: premiere } as never });
     banc.getState().jetValider('attaque');
-    const crits = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'critique');
     draineJusquALaSecondeMain();
+    const crits = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'critique');
     return { crits, jet: banc.getState().pendingDualStrike?.jet };
   }
 

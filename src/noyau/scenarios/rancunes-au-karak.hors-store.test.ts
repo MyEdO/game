@@ -19,6 +19,7 @@ import { ouvrirDialogue } from '../dialogue';
 import { clore } from '../interlude.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { garanti } from '../../lib/garanti';
+import { desDe } from '../../engine/dice.testkit';
 
 let banc: Banc;
 const get = () => banc.getState();
@@ -63,7 +64,7 @@ it('le péage rendu et le gobelin abattu paient chacun 25 PX au Nain qui en gard
   gobelin.wounds.current = 1;
   const arme = nain.weapons[0];
   imposerLesD100(1, 95);
-  applyAttackResult(get, banc.setState, nain, gobelin, arme, resolveMelee(nain, gobelin, arme, battleRng(), {}, get().catalogue));
+  applyAttackResult(get, banc.setState, nain, gobelin, arme, resolveMelee(nain, gobelin, arme, desDe(battleRng()), {}, get().catalogue));
   draineCascade(get);
   checkBattleOver(get, banc.setState);
   relire();

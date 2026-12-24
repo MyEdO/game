@@ -6,6 +6,7 @@ import { makeRNG } from './dice';
 import { resolveMelee, resolveRanged } from './combat';
 import type { Characteristics, Combatant, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { desDe } from './dice.testkit';
 
 /** Fixture combattant déterministe (pas d'aléa de création). */
 function mk(name: string, chars: Partial<Characteristics>, weapon: Weapon, armourCorps = 0): Combatant {
@@ -36,7 +37,7 @@ describe('Golden master — combat (iso-comportement du registre de qualités)',
         for (let seed = 1; seed <= 25; seed++) {
           const atk = mk('A', { 'capacite-de-combat': 55, force: 40 }, { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: q.map((s) => parseQualityInstance(s)!) });
           const def = mk('D', { 'capacite-de-combat': 45, endurance: 35 }, { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'defensive' }] }, 2);
-          out.push(`${q.join(',')}|${defense}|${seed}=${ser(resolveMelee(atk, def, atk.weapons[0], makeRNG(seed), { defense }))}`);
+          out.push(`${q.join(',')}|${defense}|${seed}=${ser(resolveMelee(atk, def, atk.weapons[0], desDe(makeRNG(seed)), { defense }))}`);
         }
       }
     }
@@ -49,7 +50,7 @@ describe('Golden master — combat (iso-comportement du registre de qualités)',
       for (let seed = 1; seed <= 25; seed++) {
         const atk = mk('A', { 'capacite-de-tir': 55 }, { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 50, qualities: q.map((s) => parseQualityInstance(s)!) });
         const def = mk('D', { endurance: 35 }, { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }, 2);
-        out.push(`${q.join(',')}|${seed}=${ser(resolveRanged(findTrappingById, atk, def, atk.weapons[0], makeRNG(seed), 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false))}`);
+        out.push(`${q.join(',')}|${seed}=${ser(resolveRanged(findTrappingById, atk, def, atk.weapons[0], desDe(makeRNG(seed)), 10, undefined, undefined, undefined, 2, undefined, undefined, false))}`);
       }
     }
     expect(out).toMatchSnapshot();

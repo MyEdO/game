@@ -491,6 +491,9 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   /** Les slots dont l'issue du Test (`jouerLIssueDuTest`) se joue ailleurs qu'à la clôture de la fenêtre : au corps de
    *  cette clôture, ou à une clôture passée. Absent : aucun. */
   issueDejaJouee?: (slot: Slot, p: P) => boolean;
+  /** Test OPPOSÉ à l'adversaire figé : l'issue des deux Tests, à la place de celle de chaque slot ; vide à l'égalité.
+   *  LDB 12 l.160 */
+  issuesOpposees?: (s: Jeu & Partial<CatalogueDeLaPartie>, p: P) => Extract<Cloture, { verbe: 'issueDuTest' }>[];
 }
 
 export interface RollFlowHandlers {
@@ -1077,6 +1080,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     issuesDesTests(get) {
       const s = get(); const p = pendingOf(s);
       if (!p) return [];
+      if (spec.issuesOpposees) return spec.issuesOpposees(s, p);
       return (spec.multi ? spec.multi.slots(p, s) : [p as unknown as Slot]).flatMap((slot) => {
         const acteur = spec.rolled(slot, s) && !spec.issueDejaJouee?.(slot, p) ? spec.actor(s, slot, p) : undefined;
         const jet = acteur && jetDuDe(s, slot, acteur, p);

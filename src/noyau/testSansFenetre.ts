@@ -2,7 +2,7 @@ import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { TestDesigne } from '../engine/skills';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { RNG } from '../engine/dice';
+import { d100, type RNG } from '../engine/dice';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
   contexteDuJet,
@@ -62,6 +62,12 @@ export function reagirSansFenetre(
   const entrees = denouer(jet, opposition);
   if (opposition.winner === 'egalite') return entrees;
   return [...entrees, ...jouerLIssueDuTest(get, defenseur.id, { reussi: opposition.winner === 'defenseur', sl: jet.sl, jet: porte, set })];
+}
+
+/** Le d100 du combattant `id`, que nul siège ne tient : un porteur surfacé jette dans sa fenêtre (`refusePorte`). */
+export function deDuJeteur(get: Get, id: string): number {
+  if (surfaceOf(get, id)) refusePorte(`dé silencieux d'un acteur piloté (« ${id} ») — router par openRoll/flow.`);
+  return d100(battleRng());
 }
 
 /** Le jet d'un Test sans porteur, l'entrave ou l'objet qui veille : personne n'en joue l'issue. */

@@ -9,8 +9,7 @@ import type { AttackResult } from '../engine/combat';
 import { resolveCritique } from '../engine/critical';
 import { testValue } from '../engine/skills';
 import { stacks, poserLEtat, projeterLesEtats } from '../engine/conditions';
-import { seedBattleRng, battleRng } from './battleRng';
-import { makeRNG } from '../engine/dice';
+import { seedBattleRng } from './battleRng';
 import { resolveStake } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, HitLocation, Trauma, Weapon } from '../engine/types';
@@ -68,7 +67,7 @@ const etapeTest = (): CascadeStep | undefined =>
 
 /** Applique un Critique à `loc` sur `hero`, dé de sévérité POSÉ (`forcedRoll` = le dé NATUREL). */
 function subirCritique(hero: Combatant, loc: HitLocation, deSeverite: number): void {
-  const crit = resolveCritique('ldb', hero, loc, battleRng(), { forcedRoll: deSeverite });
+  const crit = resolveCritique('ldb', hero, loc, { forcedRoll: deSeverite });
   applyCriticalToTarget(hero, loc, 0, [], banc.setState, {
     prerolled: crit, ctx: { attackerId: 'e', attackerKind: 'ennemi' }, get: banc.getState,
   });
@@ -133,7 +132,7 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
     const formes = new Set<string>();
     let avecNoeud = 0;
     for (let s = 1; s <= 30; s++) {
-      const crit = resolveCritique('ldb', mk('h', 'heros'), 'tete', makeRNG(s), { forcedRoll: 66 });
+      const crit = resolveCritique('ldb', mk('h', 'heros'), 'tete', { forcedRoll: 66 });
       formes.add(JSON.stringify(crit.ops));
       if (crit.testFlow) avecNoeud++;
     }
@@ -171,7 +170,7 @@ describe('#1657 B3-1 — le Test d’une Blessure critique naît comme une ÉTAP
     seedBattleRng(1);
     const hero = mk('h', 'heros');
     // Séquelle DÉJÀ armée par une Commotion antérieure + l'État Exténué qui la garde active.
-    const armee = resolveCritique('ldb', mk('h', 'heros'), 'tete', makeRNG(1), { forcedRoll: 78 })
+    const armee = resolveCritique('ldb', mk('h', 'heros'), 'tete', { forcedRoll: 78 })
       .traumas.find((t) => t.critTrigger)!;
     (hero as unknown as { traumas: Trauma[] }).traumas = avecSequelles([], [armee]);
     projeterLesEtats(hero, [...hero.conditions, { id: 'extenue', value: 1 } as never]);
@@ -279,7 +278,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     enemy.wounds.current = 2;
     enemy.important = true; // hors Mort subite : LDB 18 l.46
     combat(hero, enemy);
-    const crit = resolveCritique('ldb', enemy, 'brasG', battleRng(), { forcedRoll: 95 });
+    const crit = resolveCritique('ldb', enemy, 'brasG', { forcedRoll: 95 });
     const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, hero, enemy, POINGS, coup, { critiques: [{ crit, deviation: 'subir' }] });
     const journal = banc.getState().battle!.log.map(({ kind, entree }) => ({ kind, text: donneeDe(entree) }));

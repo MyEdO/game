@@ -3,7 +3,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { maybeOpenDefense, openAttackCascade } from './combatFlow';
+import { openAttackCascade } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
@@ -103,7 +104,7 @@ describe('Localisation relancée — la défense dépense +1 DR puis la Chance (
     let vus = 0;
     for (let seed = 1; seed <= 300; seed++) {
       const { enemy, hero } = duel(seed);
-      if (!maybeOpenDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0])) continue;
+      if (!ouvrirLaDefense(banc.getState, banc.setState, enemy, hero, enemy.weapons[0])) continue;
       const g = banc.getState;
       g().jetLancer('defense');
       if (!g().pendingDefense!.result!.critLocation) continue;

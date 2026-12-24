@@ -18,8 +18,11 @@ import { MAIN_RENDUE, runFlow } from './combatEffects';
 import { flowFromEffects } from './monde/flow';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
-import { applyAttackResult, applyCriticalToTarget, openCombatEndCascade, faitsPrevusDuCritique, previewCritEntry, resolveCritSeverity } from './combatFlow';
+import { applyAttackResult, applyCriticalToTarget, openCombatEndCascade, faitsPrevusDuCritique, previewCritEntry, critSeverityDecl } from './combatFlow';
 import { emptyScene } from './monde/scene';
+import { critiqueAuDe } from '../engine/critical.testkit';
+import { rollTableStep } from './cascade';
+import { aucunDe } from '../engine/dice.testkit';
 
 const source = { book: 'core-rulebook-5e', page: 173 };
 const tables = (['corps', 'tete', 'bras', 'jambe'] as const).map((localisation) => ({
@@ -49,9 +52,9 @@ function duel() {
 it('le dé posé suit la bonne table une seule fois, même au-delà de 100', () => {
   const { banc, cible, cat } = duel();
   expect(regleActive('combat-deviation-critique', cat)).toBeUndefined();
-  const r = resolveCritSeverity(cible, 'jambeD', 2, undefined, 95, { get: banc.getState });
-  expect(r.table?.result).toMatchObject({ roll: 95, die: 115, id: 'jambe-haut' });
-  expect(r.crit).toMatchObject({ naturel: 95, roll: 115, critique: { rangee: { id: 'jambe-haut' } } });
+  const table = critSeverityDecl(cible, 'jambeD', 2, false, cat);
+  expect(rollTableStep({ ...table, forcedRoll: 95 }, aucunDe, { get: banc.getState })).toMatchObject({ roll: 95, die: 115, id: 'jambe-haut' });
+  expect(critiqueAuDe(cible, 'jambeD', 95, cat, { overkill: 2 })).toMatchObject({ naturel: 95, roll: 115, critique: { rangee: { id: 'jambe-haut' } } });
   expect(critiqueTriviale('crb', 'brasD', 1, cat)).toBe(false);
 });
 
@@ -91,7 +94,7 @@ function tomber(lieu: 'combat' | 'exploration', metres: number, jet: number, { b
   for (let i = 0; i < 30 && (get().pendingTest || get().pendingCascade); i++) {
     const etape = get().pendingCascade?.participants[get().pendingCascade!.cursor];
     const localisation = etape?.kind === 'localisationDeCritique';
-    if (etape?.kind !== 'critique' && !localisation) {
+    if (etape?.kind !== 'critique' && etape?.kind !== 'deviation' && !localisation) {
       tests++;
       expect(get().flags.apres, 'la suite du Flow attend le Test').toBeUndefined();
     }
@@ -146,7 +149,7 @@ it.each(['modale', 'cascade'] as const)('le dernier Test en %s précède les PB 
   const { banc, cible, cat } = duel();
   const get = banc.getState;
   if (voie === 'modale') banc.setState({ battle: null, mode: 'exploration' });
-  const { crit } = resolveCritSeverity(cible, 'corps', 0, undefined, 50, { get });
+  const crit = critiqueAuDe(cible, 'corps', 50, get().catalogue);
   crit.testFlow = {
     kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', stake: { authored: 'Éviter le saignement.' } },
     reussite: { kind: 'sequence', etapes: [] },
@@ -185,7 +188,7 @@ it('prévision et résolution rouvrent seulement les plaies antérieures du lieu
   const { banc, cible, cat } = duel();
   const get = banc.getState;
   poserLesSequelles(cible, [plaie('corps'), plaie('corps', 2), plaie('corps', 2, 'degats'), plaie('brasG')]);
-  const { crit } = resolveCritSeverity(cible, 'corps', 0, undefined, 50, { get });
+  const crit = critiqueAuDe(cible, 'corps', 50, get().catalogue);
   crit.traumas = [plaie('corps')];
   const prevus = faitsPrevusDuCritique(get(), {
     mode: 'self', attackerId: 'a', targetId: cible.id, crit, location: 'corps', origine: 'coup-critique',
@@ -196,7 +199,7 @@ it('prévision et résolution rouvrent seulement les plaies antérieures du lieu
   applyCriticalToTarget(cible, 'corps', 0, [], banc.setState, { get, prerolled: crit, suppressReveal: true });
   expect(stacks(cible, 'hemorragique', cat)).toBe(3);
   expect(porteUnPionDuCritique(cible, cible.critiquesEnCours![0].id)).toBe(false);
-  const suivant = resolveCritSeverity(cible, 'corps', 0, undefined, 50, { get }).crit;
+  const suivant = critiqueAuDe(cible, 'corps', 50, get().catalogue);
   applyCriticalToTarget(cible, 'corps', 0, [], banc.setState, { get, prerolled: suivant, suppressReveal: true });
   expect(stacks(cible, 'hemorragique', cat)).toBe(7);
 });
@@ -209,8 +212,8 @@ it.each(['corps', 'jambeG'] as const)('le dépassement au corps puis le double �
     critical: true, advantageTo: 'attaquant', defenderDefeated: true, issue: TOUCHE_DE_TEST,
   };
   const get = banc.getState;
-  const { crit } = resolveCritSeverity(cible, lieu, 0, undefined, 50, { get });
-  const premier = resolveCritSeverity(cible, 'corps', 2, undefined, 50, { get }).crit;
+  const crit = critiqueAuDe(cible, lieu, 50, get().catalogue);
+  const premier = critiqueAuDe(cible, 'corps', 50, get().catalogue, { overkill: 2 });
   const prevus = faitsPrevusDuCritique(get(), {
     mode: 'melee', weapon: arme, res, attackerId: attaquant.id, targetId: cible.id, crit,
     decides: [{ crit: premier }], reveal: previewCritEntry(cible, crit, 'coup-critique'), resumeAfter: true,
@@ -228,7 +231,7 @@ it('le Test d’une Blessure précède la réouverture et transporte le nombre d
   const { banc, cible, cat } = duel();
   const get = banc.getState;
   poserLesSequelles(cible, [plaie('corps')]);
-  const { crit } = resolveCritSeverity(cible, 'corps', 0, undefined, 50, { get });
+  const crit = critiqueAuDe(cible, 'corps', 50, get().catalogue);
   crit.testFlow = {
     kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', stake: { authored: 'Résister.' } },
     reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] },
@@ -248,7 +251,7 @@ it.each([undefined, 'auChoix'] as const)('une Blessure sans Test pose ses effets
   if (critTwice) banc.recomposer(composer(bibliothequeDe(cat), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } }));
   const get = banc.getState;
   cible.wounds.current = 1;
-  const { crit } = resolveCritSeverity(cible, 'corps', 0, critTwice, 50, { get });
+  const crit = critiqueAuDe(cible, 'corps', 50, get().catalogue, { garde: !!critTwice });
   crit.ops.push({ op: 'condition', id: { id: 'hemorragique' }, value: 1 });
   const prevus = faitsPrevusDuCritique(get(), {
     mode: 'self', attackerId: 'a', targetId: cible.id, crit, location: 'corps', origine: 'coup-critique',
@@ -270,8 +273,8 @@ it.each([true, false])('Sauvagerie sous AA suit la rangée du cœur jusqu’au d
   banc.recomposer(aa);
   const get = banc.getState;
   expect(jeuDeCritique(false, get().catalogue)).toBe('aa');
-  const { crit, table } = resolveCritSeverity(cible, 'corps', 0, 'auChoix', 16, { get });
-  expect(table?.tableId).toBe('criticals-crb-corps');
+  const crit = critiqueAuDe(cible, 'corps', 16, get().catalogue, { garde: true });
+  expect(critSeverityDecl(cible, 'corps', 0, true, get().catalogue).tableId).toBe('criticals-crb-corps');
   crit.ops = [{ op: 'condition', id: { id: 'hemorragique' }, value: 2 }];
   applyCriticalToTarget(cible, 'corps', 0, [], banc.setState, { get, ctx: { critTwice: 'auChoix' }, prerolled: crit, suppressReveal: true });
   retirerLEtat(cible, 'hemorragique', 1, get().catalogue);
@@ -288,7 +291,7 @@ it.each([1, 99])('l’orteil garde son critique jusque dans le Test de plaie apr
   const { banc, cible, cat } = duel();
   const get = banc.getState;
   const porteur = () => get().battle?.combatants.find((c) => c.id === cible.id) ?? get().party[0];
-  const { crit } = resolveCritSeverity(cible, 'jambeG', 0, undefined, 5, { get });
+  const crit = critiqueAuDe(cible, 'jambeG', 5, get().catalogue);
   crit.ops = [{ op: 'condition', id: { id: 'hemorragique' }, value: 1 }];
   crit.traumas = [{
     label: 'Orteil', location: 'jambeG', pendingAmputation: {
@@ -338,7 +341,7 @@ it('Sauvagerie sous AA conserve la fracture CRB jusqu’au Test de convalescence
   }, { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } });
   banc.recomposer(aa);
   const get = banc.getState;
-  const { crit } = resolveCritSeverity(cible, 'brasG', 0, 'auChoix', 16, { get });
+  const crit = critiqueAuDe(cible, 'brasG', 16, get().catalogue, { garde: true });
   applyCriticalToTarget(cible, 'brasG', 0, [], banc.setState, { get, ctx: { critTwice: 'auChoix' }, prerolled: crit, suppressReveal: true });
   draineEtapes(get, 10, poseSurDeNonTombe(4));
   const victime = get().battle!.combatants.find((c) => c.id === cible.id)!;

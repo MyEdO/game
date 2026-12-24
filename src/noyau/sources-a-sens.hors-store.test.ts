@@ -10,7 +10,7 @@ import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit'
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { initialNet } from './etat';
 import { battleRng, poserBattleRng } from './battleRng';
-import { resolveAttack } from './combatFlow';
+import { resolveAttack, victimeEnVue } from './combatFlow';
 import { emptyScene } from './monde/scene';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { ligneDeRegle, ligneDeValeur } from '../engine/reglesChiffrees';
@@ -25,6 +25,8 @@ import { soutienDe } from '../engine/skills';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { t } from '../i18n';
+import { d100 } from '../engine/dice';
+import { jeterLeD100 } from './battleRng.testkit';
 
 const CAT_5E = catalogueDuJeu5e();
 const CAT_4E = catalogueDuBanc();
@@ -89,7 +91,7 @@ describe('le tir figé de l’IA passe par la porte de l’attaque', () => {
     ouvrirLeBanc({ catalogue: CAT_5E });
     const tireur = combattantDeTest({ id: 'tireur', label: 'Tireur', kind: 'ennemi', weapons: [ARC] });
     const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'heros' });
-    const tir = rollRangedAttacker(() => undefined, tireur, cible, ARC, desEnSuite([1]), undefined, undefined, [desavantage()], 2, CAT_5E);
+    const tir = rollRangedAttacker(() => undefined, tireur, cible, ARC, d100(desEnSuite([1])), undefined, undefined, [desavantage()], 2, CAT_5E);
     expect(tir.sources?.map((s) => s.cause)).toEqual(['regles/soutien/aide']);
     expect(tir.combat).toBe(true);
     expect([tir.deNaturel, tir.roll, tir.soldeDAvantage], 'le Désavantage a inversé 01 en 10').toEqual([1, 10, -1]);
@@ -163,9 +165,11 @@ describe('le rejeu « sans cette ligne » (`rejeuSansLaLigne`)', () => {
     const rng = battleRng();
     poserBattleRng({ ...desEnSuite([55], { borne: true, ensuite: 1 }), graine: () => 0 });
     let tir: ReturnType<typeof resolveAttack>;
-    try { tir = resolveAttack(get, tireur, cible, ARC_4E)!; } finally { poserBattleRng(rng); }
-    expect(tir!.victim?.id).toBe('allie');
-    expect(tir!.res.attackerDetail, 'cible 45 + 20 : 55 touche à +1 DR, −1 DR du Voile').toMatchObject({ roll: 55, target: 65, success: true, sl: 0 });
+    try { tir = resolveAttack(get, tireur, cible, ARC_4E, jeterLeD100)!; } finally { poserBattleRng(rng); }
+    const vue = victimeEnVue(get, tireur, cible, ARC_4E, {}, tir!.res);
+    if (vue.eligibles) throw new Error('un seul engagé, aucun dé');
+    expect(vue.victime.id).toBe('allie');
+    expect(vue.lance.attackerDetail, 'cible 45 + 20 : 55 touche à +1 DR, −1 DR du Voile').toMatchObject({ roll: 55, target: 65, success: true, sl: 0 });
   });
 });
 

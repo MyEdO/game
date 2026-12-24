@@ -23,8 +23,8 @@ import {
   type RollBreakdown,
 } from './combat';
 import { evaluateTest, hydrateTR, bumpSL, cibleDuTest, cibleDuJetDeCombat } from './tests';
-import { makeRNG } from './dice';
-import { desEnSuite } from './dice.testkit';
+import { makeRNG, d100 } from './dice';
+import { desEnSuite, desDe } from './dice.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -79,7 +79,7 @@ it.each([
   const jouer = (cat: typeof a) => {
     const attaquant = mk({ id: 'a', psychState: [{ type: id, active: true }] });
     const cible = mk({ id: 'c' });
-    const resultat = resolveMelee(attaquant, cible, sword, desEnSuite([24, 96], { boucle: true }), { defense }, cat);
+    const resultat = resolveMelee(attaquant, cible, sword, desDe(desEnSuite([24, 96], { boucle: true })), { defense }, cat);
     expect(resultat.hit).toBe(true);
     expect(resultat.defenderDetail !== undefined).toBe(defense === 'parade');
     return { dr: resultat.netSL, degats: resultat.damage };
@@ -98,8 +98,8 @@ it.each(['melee', 'distance'] as const)('localise un coup défendu (%s) sur la t
     'localisation.json': { ...documents['localisation.json']!, shapes: { humanoide: [{ min: 1, max: 100, loc: 'tete' }] } },
   });
   const jouer = (sous: typeof cat) => (genre === 'melee'
-    ? resolveMelee(mk({ id: 'a' }), mk({ id: 'c' }), sword, desEnSuite([24, 96], { boucle: true }), { defense: 'parade' }, sous)
-    : resolveRanged(objetDuTest, mk({ id: 'a' }), mk({ id: 'c' }), bow, desEnSuite([24, 96], { boucle: true }), 2, undefined, undefined, { mode: 'esquive' }, 2, undefined, undefined, undefined, false, sous));
+    ? resolveMelee(mk({ id: 'a' }), mk({ id: 'c' }), sword, desDe(desEnSuite([24, 96], { boucle: true })), { defense: 'parade' }, sous)
+    : resolveRanged(objetDuTest, mk({ id: 'a' }), mk({ id: 'c' }), bow, desDe(desEnSuite([24, 96], { boucle: true })), 2, undefined, undefined, { mode: 'esquive' }, 2, undefined, undefined, false, sous));
   const touche = jouer(toutALaTete);
   expect(touche.defenderDetail, 'le coup est défendu').toBeDefined();
   expect(touche.location).toBe('tete');
@@ -111,8 +111,8 @@ describe('rollMeleeDefender : pénalité de main secondaire APPLIQUÉE au jet de
   const off: Weapon = { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], hand: 'secondaire', hands: 1, uid: 'o' };
   it('parer avec l’arme de main secondaire (non Parade) → cible du jet -20 vs main principale', () => {
     const d = mk({ weapons: [main, off] });
-    const withMain = rollMeleeDefender(d, 'parade', makeRNG(1), undefined, main, undefined, undefined, cat).target;
-    const withOff = rollMeleeDefender(d, 'parade', makeRNG(1), undefined, off, undefined, undefined, cat).target;
+    const withMain = rollMeleeDefender(d, 'parade', d100(makeRNG(1)), undefined, main, undefined, undefined, cat).target;
+    const withOff = rollMeleeDefender(d, 'parade', d100(makeRNG(1)), undefined, off, undefined, undefined, cat).target;
     expect(withMain - withOff).toBe(20);
   });
 });
@@ -191,9 +191,9 @@ describe('Taille en combat (T1) + env injecté — attackModifiers (LDB 14 l.118
   it('Frénésie : +1 Bonus de Force au calcul des Dégâts (LDB 21 l.33)', () => {
     const tgt = mk({ id: 'T' });
     // Graine DÉTERMINISTE d'une touche : la Frénésie ne change pas le jet, seulement les Dégâts.
-    const graine = Array.from({ length: 100 }, (_, i) => i + 1).find((sd) => resolveMelee(mk(), tgt, sword, makeRNG(sd), { defense: 'aucune' }, cat).hit)!;
-    const fr = resolveMelee(mk({ psychState: [{ type: 'frenesie' }] }), tgt, sword, makeRNG(graine), { defense: 'aucune' }, cat);
-    const no = resolveMelee(mk(), tgt, sword, makeRNG(graine), { defense: 'aucune' }, cat);
+    const graine = Array.from({ length: 100 }, (_, i) => i + 1).find((sd) => resolveMelee(mk(), tgt, sword, desDe(makeRNG(sd)), { defense: 'aucune' }, cat).hit)!;
+    const fr = resolveMelee(mk({ psychState: [{ type: 'frenesie' }] }), tgt, sword, desDe(makeRNG(graine)), { defense: 'aucune' }, cat);
+    const no = resolveMelee(mk(), tgt, sword, desDe(makeRNG(graine)), { defense: 'aucune' }, cat);
     expect([fr.hit, no.hit], `graine ${graine} : les deux coups touchent`).toEqual([true, true]);
     expect(fr.woundsLost!).toBe(no.woundsLost! + 1);
   });
@@ -236,7 +236,7 @@ describe('Taille — Frappe Mortelle (cleave) + Piétinement (LDB 85 l.362/387)'
         { id: 'corps-a-corps', spec: 'bagarre', characteristic: 'capacite-de-combat', advances: 20 },
       ],
     } as never);
-    const r = resolveMelee(grand, mk({ size: 'moyenne', weapons: [sword] }), freeAttackWeapon(attaqueNaturelle([], 'pietinement', cat)!), makeRNG(3), { defense: 'parade' }, cat);
+    const r = resolveMelee(grand, mk({ size: 'moyenne', weapons: [sword] }), freeAttackWeapon(attaqueNaturelle([], 'pietinement', cat)!), desDe(makeRNG(3)), { defense: 'parade' }, cat);
     expect(r.defenderDetail, 'le défenseur oppose sa Parade').toBeDefined();
     expect(r.attackerDetail!.base, 'la Spé Bagarre, jamais la meilleure Spé').toBe(80);
   });
@@ -268,7 +268,7 @@ describe('resolveStrayRangedHit — tir dévié sur un allié (LDB 14 l.116)', (
 
 describe('AttackResult — détail des jets (breakdown) pour la modale', () => {
   it('mêlée opposée : détaille l’attaquant ET le défenseur (cible + DR)', () => {
-    const res = resolveMelee(mk({ label: 'Att' }), mk({ label: 'Def' }), sword, makeRNG(7), undefined, cat);
+    const res = resolveMelee(mk({ label: 'Att' }), mk({ label: 'Def' }), sword, desDe(makeRNG(7)), undefined, cat);
     expect(res.attackerDetail).toBeTruthy();
     expect(res.attackerDetail!.label).toBe('Corps à corps');
     expect(res.attackerDetail!.base).toBe(50); // CC de base
@@ -280,7 +280,7 @@ describe('AttackResult — détail des jets (breakdown) pour la modale', () => {
   });
 
   it('distance : détaille l’attaquant, pas de défenseur (non opposé)', () => {
-    const res = resolveRanged(objetDuTest, mk({ label: 'Tir' }), mk({ label: 'Cible' }), bow, makeRNG(3), undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
+    const res = resolveRanged(objetDuTest, mk({ label: 'Tir' }), mk({ label: 'Cible' }), bow, desDe(makeRNG(3)), undefined, undefined, undefined, undefined, 2, undefined, undefined, false, cat);
     expect(res.attackerDetail!.label).toBe('Projectiles');
     expect(res.defenderDetail).toBeUndefined();
   });
@@ -451,8 +451,8 @@ describe('Charge montée — dégâts à la Force + Taille de la monture (LDB 14
   it('le toucher reste celui du CAVALIER (le proxy n’affecte que les dégâts)', () => {
     const att = mk({ label: 'Cavalier' });
     const def = mk({ label: 'Cible' });
-    const a = resolveMelee(att, def, sword, makeRNG(5), { defense: 'aucune' }, cat);
-    const b = resolveMelee(att, def, sword, makeRNG(5), { defense: 'aucune', dmgProxy: { sb: 9, size: 'enorme' } }, cat);
+    const a = resolveMelee(att, def, sword, desDe(makeRNG(5)), { defense: 'aucune' }, cat);
+    const b = resolveMelee(att, def, sword, desDe(makeRNG(5)), { defense: 'aucune', dmgProxy: { sb: 9, size: 'enorme' } }, cat);
     expect(a.attackerRoll).toBe(b.attackerRoll); // jet d'attaque identique : la CC du cavalier n'est pas touchée
   });
 });
@@ -487,7 +487,7 @@ describe('TIR + Chance : la re-dérivation dit la MÊME Difficulté que la réso
       const a = mk({ id: 'a', weapons: [bow] });
       const repli = REDERIVATIONS.recomposees; // aucune re-composition ne doit s'ajouter (#1153 L4, R5)
       const c = mk({ id: 'c' });
-      const origine = resolveRanged(objetDuTest, a, c, bow, makeRNG(9), dist, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat).attackerDetail!;
+      const origine = resolveRanged(objetDuTest, a, c, bow, desDe(makeRNG(9)), dist, undefined, undefined, undefined, 2, undefined, undefined, false, cat).attackerDetail!;
       expect(origine.difficulty, 'la fixture doit VRAIMENT composer un palier').toBe(palier);
       expect(inexplique(origine)).toBe(0);
       const re = rederivePassiveAttack(a, c, bow, bumpSL(hydrateTR(origine)), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(origine));
@@ -504,7 +504,7 @@ describe('MÊLÉE + Chance : le surnombre survit au re-jet (#1153 L4)', () => {
     const repli = REDERIVATIONS.recomposees; // aucune re-composition ne doit s'ajouter (#1153 L4, R5)
     const b = mk({ id: 'b', weapons: [sword] });
     const env: ModLine[] = [{ label: 'Surnombre (2 c.1)', value: 20, famille: 'circonstance' }];
-    const r = resolveMelee(a, b, sword, makeRNG(11), { defense: 'parade', env }, cat);
+    const r = resolveMelee(a, b, sword, desDe(makeRNG(11)), { defense: 'parade', env }, cat);
     const origine = r.attackerDetail!;
     expect(origine.difficulty, 'les circonstances composent Accessible (+20)').toBe('accessible');
     expect(inexplique(origine)).toBe(0);
@@ -526,7 +526,7 @@ describe('COUP DANS LE DOS : le +20 est NOMMÉ à sa cause (#1153 L4, #1218)', (
     ['cible À TERRE', mk({ id: 'c', conditions: [{ id: 'a-terre', value: 1 }] as never })],
   ] as const) {
     it(`${nom} : la Difficulté porte le dos tourné, et la ligne s'explique`, () => {
-      const d = resolveBackstabAttack(mk({ id: 'f', weapons: [sword] }), cible, makeRNG(3), cat).attackerDetail!;
+      const d = resolveBackstabAttack(mk({ id: 'f', weapons: [sword] }), cible, d100(makeRNG(3)), cat).attackerDetail!;
       expect(inexplique(d)).toBe(0);
       expect(ligneDe(d.difficultyParts, refDeRegle('fuite'))?.value).toBe(20);
       expect(d.difficulty, 'le +20 composé tombe sur Accessible').toBe('accessible');
@@ -537,13 +537,13 @@ describe('COUP DANS LE DOS : le +20 est NOMMÉ à sa cause (#1153 L4, #1218)', (
 
 describe('PIÉTINEMENT et TIR DÉVIÉ : la ligne s’explique aussi (#1153 L4)', () => {
   it('Piétinement : la Difficulté est celle des mods qui ont fait la cible', () => {
-    const d = resolveMelee(mk({ id: 'a', size: 'enorme' } as never), mk({ id: 'c' }), freeAttackWeapon(attaqueNaturelle([], 'pietinement', cat)!), makeRNG(5), undefined, cat).attackerDetail!;
+    const d = resolveMelee(mk({ id: 'a', size: 'enorme' } as never), mk({ id: 'c' }), freeAttackWeapon(attaqueNaturelle([], 'pietinement', cat)!), desDe(makeRNG(5)), undefined, cat).attackerDetail!;
     expect(inexplique(d)).toBe(0);
   });
 
   it('tir DÉVIÉ : la cible chargée porte sa ligne nommée, jamais un `mods: []` muet', () => {
     const a = mk({ id: 'a', weapons: [bow] });
-    const origine = resolveRanged(objetDuTest, a, mk({ id: 'c' }), bow, makeRNG(9), 80, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat).attackerDetail!; // bande Extrême (−30)
+    const origine = resolveRanged(objetDuTest, a, mk({ id: 'c' }), bow, desDe(makeRNG(9)), 80, undefined, undefined, undefined, 2, undefined, undefined, false, cat).attackerDetail!; // bande Extrême (−30)
     // Le tir dévie vers l'allié intercalé : cible SANS le −20 du tir dans la mêlée (LDB 14 l.116).
     const d = resolveStrayRangedHit(a, mk({ id: 'x2' }), bow, evaluateTest(origine.roll, cibleDuJetDeCombat(origine.target + 20)), { catalogue: cat, deFace: false }, origine).attackerDetail!;
     expect(d.difficulty, 'même jet, même Difficulté').toBe(origine.difficulty);
@@ -579,8 +579,8 @@ describe('Re-dérivation passive = résolution passive au même dé (LDB 85 l.36
     const a = mk({ id: 'a', weapons: [w] });
     const c = cible();
     const rng = makeRNG(5);
-    let origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
-    while (!origine.hit) origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
+    let origine = resolveRanged(objetDuTest, a, c, w, desDe(rng), 10, undefined, undefined, undefined, 2, undefined, undefined, false, cat);
+    while (!origine.hit) origine = resolveRanged(objetDuTest, a, c, w, desDe(rng), 10, undefined, undefined, undefined, 2, undefined, undefined, false, cat);
     const re = rederivePassiveAttack(a, c, w, hydrateTR(origine.attackerDetail!), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(origine.attackerDetail));
     expect(re).toEqual(origine);
   });
@@ -602,8 +602,8 @@ describe('Re-dérivation passive au même dé : Charge montée, Pratique/Peu fia
       const arc: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [{ id: q }] };
       const a = mk({ id: 'a', weapons: [arc] });
       const rng = makeRNG(5);
-      let o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
-      while (o.hit) o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
+      let o = resolveRanged(objetDuTest, a, cible(), arc, desDe(rng), 10, undefined, undefined, undefined, 2, undefined, undefined, false, cat);
+      while (o.hit) o = resolveRanged(objetDuTest, a, cible(), arc, desDe(rng), 10, undefined, undefined, undefined, 2, undefined, undefined, false, cat);
       expect(o.netSL).toBe(o.attackerDetail!.sl + delta);
       const re = rederivePassiveAttack(a, cible(), arc, hydrateTR(o.attackerDetail!), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(o.attackerDetail));
       expect(re).toEqual(o);

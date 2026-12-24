@@ -33,6 +33,7 @@ import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLE
 import { vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
+import { desDe } from '../engine/dice.testkit';
 
 const CRB = { book: 'core-rulebook-5e', page: 1 };
 const talent = (id: string, combat: object, test: object | null = null) => ({ id, type: 'talents', label: id, desc: 'Texte.', source: CRB, max: 1, test, combat });
@@ -336,7 +337,7 @@ describe('ce que le porteur change à son arme et à la défense adverse', () =>
       if (talentId) apprendre(vif(H), talentId);
       poserLElan(vif(H), elan);
       imposerLesD100(12);
-      const { damage } = resolveMelee(vif(H), vif(E), MELEE, battleRng(), { defense: 'aucune' }, CAT);
+      const { damage } = resolveMelee(vif(H), vif(E), MELEE, desDe(battleRng()), { defense: 'aucune' }, CAT);
       vi.restoreAllMocks();
       return damage!;
     };

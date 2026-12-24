@@ -1,14 +1,15 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyAttackResult, resolveCritSeverity, critSeverityDecl, critSeverityInSeam, CRIT_TABLE_IDS, STRUCTURE_CRIT_TABLE } from './combatFlow';
+import { applyAttackResult, critSeverityDecl, CRIT_TABLE_IDS, STRUCTURE_CRIT_TABLE } from './combatFlow';
 import { stepInteraction, rollTableStep, tableSpec, tableStepDef } from './cascade';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
-import { makeRNG, d100 } from '../engine/dice';
+import { makeRNG } from '../engine/dice';
 import { resolveCritique, critTableRows } from '../engine/critical';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { critiqueTable, critTableKeyFor } from '../data/criticals';
+import { critiqueDoc } from '../data/schemas/catalogue/criticals';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { findTableEntry } from '../engine/tables';
 import { createHero } from '../engine/character';
@@ -35,7 +36,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * une étape à TABLE de la séquence : tiré par le résolveur unique `rollTableStep`, injecté au moteur
  * en `forcedRoll` (dé NATUREL — `resolveCritique` applique LUI-MÊME le modificateur du régime,
  * LDB 18 l.17), et POSABLE (option « Dés fixés » + siège qui contrôle la victime) avant que le coup ne soit
- * résolu. Sans l'option, le chemin reste bit-à-bit celui d'avant (sonde différentielle ci-dessous).
+ * résolu.
  */
 
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [] };
@@ -108,7 +109,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     expect(rolled).toMatchObject({ roll: 7, die: 1 });
     expect(rolled.id).toBe(findTableEntry(critTableRows('ldb', 'corps'), 1).id);
     seedBattleRng(3);
-    expect(resolveCritique('ldb', H, 'corps', battleRng(), { overkill: petit, forcedRoll: 7 }).roll).toBe(1);
+    expect(resolveCritique('ldb', H, 'corps', { overkill: petit, forcedRoll: 7 }).roll).toBe(1);
   });
 
   it('une table de Critique que le Codex n’expose pas : la table à tirer et le tirage lèvent la même anomalie (#4574)', () => {
@@ -121,7 +122,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     });
     const anomalie = `[catégorie Codex des rangées de la table de Critique] « ${renomme} » introuvable`;
     expect(() => tableStepDef(CRIT_TABLE_IDS.tete, catalogue)).toThrow(anomalie);
-    expect(() => resolveCritique('ldb', createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), 'tete', makeRNG(1), { forcedRoll: 10 }, catalogue)).toThrow(anomalie);
+    expect(() => resolveCritique('ldb', createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), 'tete', { forcedRoll: 10 }, catalogue)).toThrow(anomalie);
   });
 
   it('le dé, la ligne affichée et la blessure appliquée suivent le catalogue de la partie (LDB 18 l.53 ; #1667)', () => {
@@ -149,25 +150,6 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     banc.getState().jetValider('cascade');
     const victime = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(lastCrit(victime)).toBe(entree.id);
-  });
-
-  it('SONDE DIFFÉRENTIELLE (option ÉTEINTE) : même ligne ET même flux RNG que le tirage moteur d’avant', () => {
-    const { H } = startFight();
-    for (let seed = 1; seed <= 25; seed++) {
-      // Référence = le chemin d'avant : le moteur tire LUI-MÊME son d100 de sévérité.
-      seedBattleRng(seed);
-      const avant = resolveCritique('ldb', H, 'corps', battleRng());
-      const apresRef = d100(battleRng()); // dé SUIVANT → mesure la consommation exacte du flux
-      // Seam : le dé passe par l'étape à table, le moteur reçoit le naturel.
-      seedBattleRng(seed);
-      const seam = resolveCritSeverity(H, 'corps', 0, undefined, undefined, { get: banc.getState });
-      const apresSeam = d100(battleRng());
-      expect(seam.crit.roll, `seed ${seed} : dé de sévérité décalé`).toBe(avant.roll);
-      expect(seam.crit.critique.rangee.id, `seed ${seed} : ligne de Blessure différente`).toBe(avant.critique.rangee.id);
-      expect(apresSeam, `seed ${seed} : le flux RNG a été décalé`).toBe(apresRef);
-      // La déclaration résolue rend le MÊME dé/ligne que le moteur (les deux lookups concordent).
-      expect(seam.table!.result).toMatchObject({ roll: avant.roll, die: avant.roll, id: avant.critique.rangee.id });
-    }
   });
 
   it('option « Dés fixés » ÉTEINTE : la MÊME étape existe et se joue — le dé tombe dans la fenêtre, la ligne tirée EST celle appliquée', () => {
@@ -269,48 +251,24 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     expect(lastCrit(victime), 'la ligne résolue d’office n’est pas celle appliquée').toBe(ligne);
   });
 
-  it('variante AUX ARMES : aucune fenêtre ni déclaration LDB — la sévérité reste au résolveur AA (#974)', () => {
+  it('variante AUX ARMES : la même étape, sur le tableau d’Aux Armes, son +10 par Blessure en modificateur (AA 07 l.36)', () => {
     const { H, E } = startFight();
     setDesFixes(true);
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
-    // Le prédicat de seam est celui de la bifurcation moteur : AA seul hors Sauvagerie.
-    expect(critSeverityInSeam(false)).toBe(false);
-    expect(critSeverityInSeam(true)).toBe(true); // Sauvagerie → tables LDB (l'Atout ne coexiste pas avec AA)
-    // Défense en profondeur : fabriquer une déclaration LDB sous AA promettrait une ligne que
-    // le résolveur AA n'appliquerait pas → levée, jamais un dé posé silencieusement ignoré.
-    expect(() => critSeverityDecl(H, 'corps', 0, false)).toThrow(/combat-aa-blessures/);
-    const suspended = applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'));
-    expect(suspended, 'fenêtre LDB ouverte sous la variante AA').toBeUndefined();
-    expect(banc.getState().pendingCascade!.participants.some((s) => s.table?.tableId === CRIT_TABLE_IDS.corps && s.kind === 'deviation')).toBe(false);
-    // Le Critique appliqué vient bien des tables AA (id absent des tables LDB de la localisation).
+    const cat = banc.getState().catalogue;
+    const tableId = critiqueDoc('aa', 'corps', cat).id;
+    expect(critSeverityDecl(H, 'corps', 3, false, cat)).toMatchObject({ tableId, mod: 30 });
+    expect(critSeverityDecl(H, 'corps', 3, true, cat).tableId, 'doublée : le tableau du cœur (AA 06 l.556)').toBe(CRIT_TABLE_IDS.corps);
+    expect(tableStepDef(tableId, cat)!.rows).toBe(critTableRows('aa', 'corps', cat));
+    expect(applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'))).toBe(MAIN_RENDUE);
+    const step = banc.getState().pendingCascade!.participants[0];
+    expect(step.table!.tableId).toBe(tableId);
+    banc.getState().jetImposerLeResultat('cascadeTirage', 40, step.id);
+    const ligne = banc.getState().pendingCascade!.participants[0].table!.result!.id;
+    draineCascade(banc.getState);
     const victime = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
-    expect(critiqueTable('ldb', 'corps').some((e) => e.id === lastCrit(victime))).toBe(false);
-  });
-
-  it('sévérité doublée hors fenêtre : les DEUX premiers lancers tirés par la porte de garde, le jet gardé est celui qui résout la ligne', () => {
-    const { H, E } = startFight();
-    // LDB 41 l.170 : au choix du porteur, la garde d'office est le plus haut ; CRB 086 l.304 : imposée au plus bas.
-    for (let seed = 1; seed <= 15; seed++) {
-      const ref = makeRNG(seed);
-      const a = ref.int(1, 100);
-      const b = ref.int(1, 100);
-      for (const [garde, attendu] of [['auChoix', Math.max(a, b)], ['auPlusBas', Math.min(a, b)]] as const) {
-        seedBattleRng(seed);
-        const { crit, table } = resolveCritSeverity(H, 'corps', 0, garde, undefined, { get: banc.getState, choisit: E.id });
-        expect({ table: table!.result!.roll, crit: crit.roll }, `seed ${seed} ${garde}`).toEqual({ table: attendu, crit: attendu });
-        expect(crit.critique.rangee.id).toBe(findTableEntry(critTableRows('ldb', 'corps'), attendu).id);
-      }
-    }
-  });
-
-  it('sévérité doublée, dé POSÉ : un seul dé — le posé (arbitrage 2026-07-31 : poser un dé EST le choix)', () => {
-    const { H, E } = startFight();
-    const premier = makeRNG(5).int(1, 100); // le flux est INTACT : rien n'est tiré pour la sévérité
-    seedBattleRng(5);
-    const { crit } = resolveCritSeverity(H, 'corps', 0, 'auChoix', 42, { get: banc.getState, choisit: E.id });
-    expect(d100(battleRng()), 'un dé a été consommé malgré le dé posé').toBe(premier);
-    expect(crit.roll, 'le dé posé a été écrasé par la garde').toBe(42);
-    expect(crit.critique.rangee.id).toBe(findTableEntry(critTableRows('ldb', 'corps'), 42).id);
+    expect(lastCrit(victime)).toBe(ligne);
+    expect(critTableRows('aa', 'corps', cat).some((r) => r.id === ligne)).toBe(true);
   });
 
   /**

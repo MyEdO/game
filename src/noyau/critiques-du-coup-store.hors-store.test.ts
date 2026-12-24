@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { degatsSubis } from '../engine/repair';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { applyAttackResult, applyCast, applyCoupCritiqueSec, instantaneAvantLeCoup, resolveAttack } from './combatFlow';
+import { applyAttackResult, applyCast, applyCoupCritiqueSec, instantaneAvantLeCoup, resolveAttack, tirAuHasard } from './combatFlow';
 import type { CritChoice } from '../engine/magic';
 import { avanceEtapeCascade, draineCascade, type ChoisitCle, draineEtapes } from './cascade.testkit';
 import { createHero } from '../engine/character';
@@ -28,6 +28,7 @@ import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe } from '../engine/tests.testkit';
+import { jeterLeD100 } from './battleRng.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -929,19 +930,18 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     cible.pos = { x: 13, y: 10 };
     voisin.pos = { x: 13, y: 11 };
     autres.forEach((c, i) => { c.pos = { x: 1, y: 1 + i }; });
-    let tir: ReturnType<typeof resolveAttack> = null;
-    for (let graine = 1; graine < 60 && !tir?.victim; graine++) {
+    let hasard: ReturnType<typeof tirAuHasard> = null;
+    for (let graine = 1; graine < 200 && !hasard; graine++) {
       banc.getState().ensemencerLeTirage(graine);
-      tir = resolveAttack(banc.getState, H, cible, arc, undefined, false, true, false);
+      hasard = tirAuHasard(banc.getState, H, cible, arc, resolveAttack(banc.getState, H, cible, arc, jeterLeD100, undefined, false, true, false)!.res, { dansLeTas: true });
     }
-    const { victim, res, weapon } = tir!;
-    expect(victim, 'une graine touche le tas').toBeDefined();
-    applyAttackResult(banc.getState, banc.setState, H, victim!, weapon, res);
+    const victim = hasard!.eligibles[0];
+    applyAttackResult(banc.getState, banc.setState, H, victim, arc, hasard!.touche(victim));
     draineCascade(banc.getState, 200, () => 50);
     const texte = journal().join('\n');
     expect(texte.split('Tir dans le tas').length - 1).toBe(1);
-    expect(texte.split(`H touche ${victim!.label}`).length - 1).toBe(1);
-    expect(journal().find((l) => l.startsWith(`H touche ${victim!.label}`))).toMatch(/ Blessures.* Tir dans le tas/);
+    expect(texte.split(`H touche ${victim.label}`).length - 1).toBe(1);
+    expect(journal().find((l) => l.startsWith(`H touche ${victim.label}`))).toMatch(/ Blessures.* Tir dans le tas/);
   });
 
   it('tir dévié dans la mêlée (LDB 14 l.116) : la phrase de la déviation et la ligne de l’allié touché, une fois chacune', () => {
@@ -961,14 +961,14 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     H.engagedWith = [voisin.id];
     voisin.engagedWith = [H.id];
     autres.forEach((c, i) => { c.pos = { x: 1, y: 1 + i }; });
-    let tir: ReturnType<typeof resolveAttack> = null;
-    for (let graine = 1; graine < 200 && !tir?.victim; graine++) {
+    let hasard: ReturnType<typeof tirAuHasard> = null;
+    for (let graine = 1; graine < 200 && !hasard; graine++) {
       banc.getState().ensemencerLeTirage(graine);
-      tir = resolveAttack(banc.getState, tireur, H, arc, undefined, false, false, false);
+      hasard = tirAuHasard(banc.getState, tireur, H, arc, resolveAttack(banc.getState, tireur, H, arc, jeterLeD100, undefined, false, false, false)!.res, {});
     }
-    const { victim, res, weapon } = tir!;
-    expect(victim?.id, 'une graine dévie sur l’allié').toBe(voisin.id);
-    applyAttackResult(banc.getState, banc.setState, tireur, victim!, weapon, res);
+    const victim = hasard!.eligibles[0];
+    expect(victim.id, 'une graine dévie sur l’allié').toBe(voisin.id);
+    applyAttackResult(banc.getState, banc.setState, tireur, victim, arc, hasard!.touche(victim));
     draineCascade(banc.getState, 200, () => 50);
     const texte = journal().join('\n');
     expect(texte.split(tr('cf.touchePerdueEnMelee', { name: nomDe(voisin) })).length - 1).toBe(1);

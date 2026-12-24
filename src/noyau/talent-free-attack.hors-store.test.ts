@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resolveFreeAttacks } from './combatFlow';
-import { avanceEtapeCascade, jouerLaMaladresse } from './cascade.testkit';
+import { avanceEtapeCascade, jouerLaMaladresse, jouerLaFrappe } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 
@@ -108,8 +108,25 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     const test = banc.getState().pendingCascade!;
     expect(test.participants[test.cursor].kind).toBe('testDeclenche');
     driveTest();
-    // 3) Succès → la frappe gratuite s'est résolue (imputée 1× contre ce chargeur).
+    // 3) Succès → la frappe gratuite, imputée 1× contre ce chargeur, se jette dans la fenêtre du héros.
+    expect(banc.getState().pendingAttack).toMatchObject({ attackerId: H.id, targetId: E.id, result: null });
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.freeAttacksThisRound?.['frappe-reactive']).toBe(1);
+  });
+
+  it('Frappe réactive d’un Frénétique tenu : sa fenêtre ne prend ni l’Action ni la gratuite d’Arme de la Frénésie (LDB 21 l.33 ; #1474)', () => {
+    banc.getState().ensemencerLeTirage(2);
+    const { H, E } = setup();
+    H.talents = [...(H.talents ?? []), { talentId: 'frappe-reactive', times: 1 }];
+    H.characteristics.initiative = 99;
+    H.psychState = [{ type: 'frenesie' }];
+    const prise = banc.getState().battle!.acted;
+    resolveFreeAttacks(banc.getState, banc.setState, H, 'onCharged', E);
+    driveChoice('oui');
+    driveTest();
+    expect(banc.getState().pendingAttack?.attackerId, 'la fenêtre de la riposte').toBe(H.id);
+    jouerLaFrappe(banc.getState, 12);
+    const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
+    expect([banc.getState().pendingAttack, banc.getState().battle!.acted, h.freeAttacksThisTurn?.['arme'], h.freeAttacksThisRound?.['frappe-reactive']]).toEqual([null, prise, undefined, 1]);
   });
 
   it('Frappe réactive : « Renoncer » → aucune riposte (décision opt-in respectée)', () => {

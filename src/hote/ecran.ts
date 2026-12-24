@@ -1549,7 +1549,7 @@ function annoncesDeLEtape(etat: Jeu & { readonly catalogue?: Catalogue }, cle: s
       ...(enjeu ? [ligne('voyage/enjeu', enjeu, 'alerte')] : []),
     ];
   }
-  const tiree = e.kind === 'critiqueDeNavire' && e.table?.result && (!e.actorId || porteurEnVue(etat, e.actorId)) ? ref?.key : undefined;
+  const tiree = (e.kind === 'critiqueDeNavire' || e.kind === 'critiqueDeStructure') && e.table?.result && (!e.actorId || porteurEnVue(etat, e.actorId)) ? ref?.key : undefined;
   if (tiree?.entryCategory && tiree.entryId) {
     return [ligne('critique/rangee', garanti(codexLookupById(tiree.entryCategory, tiree.entryId)?.desc, tiree.entryId, 'prose de la rangée de Critique au Codex'))];
   }

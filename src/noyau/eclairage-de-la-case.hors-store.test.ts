@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { attackEnv, defenseEnv, maybeOpenDefense, openAttackCascade, previewDefense, resolveAttack } from './combatFlow';
+import { attackEnv, defenseEnv, openAttackCascade, previewDefense, resolveAttack } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { jetsEnVue } from './index';
@@ -20,6 +21,7 @@ import { composer, type Catalogue, type Composition } from '../data/schemas/cata
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { talentMaxById } from '../engine/acquisitionTalents';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
+import { jeterLeD100 } from './battleRng.testkit';
 
 /**
  * L'éclairage de la case (`eclairageDeLaCase`) : la primitive, sur le catalogue de fixture de l'ambiance, puis l'attaque
@@ -170,7 +172,7 @@ describe('l’éclairage de la cible à l’attaque, par la production, aux deux
     const tirer = (cat: Catalogue, sc: Scene, d: number) => {
       const rng = battleRng();
       poserBattleRng({ ...desEnSuite([d], { borne: true, ensuite: 1 }), graine: () => 0 });
-      try { return resolveAttack(etat(cat, [tireur, cibleAuTir], sc), tireur, cibleAuTir, ARC, undefined, undefined, false, true)!.res.attackerDetail!; } finally { poserBattleRng(rng); }
+      try { return resolveAttack(etat(cat, [tireur, cibleAuTir], sc), tireur, cibleAuTir, ARC, jeterLeD100, undefined, undefined, false, true)!.res.attackerDetail!; } finally { poserBattleRng(rng); }
     };
     expect(tirer(CAT_4E, scene('jour'), 15).target - tirer(CAT_4E, scene('tenebres'), 15).target).toBe(30);
     ouvrirLeBanc({ catalogue: CAT_5E });
@@ -207,7 +209,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
   const defendre = (cat: Catalogue, sc: Scene, des: number[], defenseur = pareur()) => {
     const rng = battleRng();
     poserBattleRng({ ...desEnSuite(des, { borne: true, ensuite: 1 }), graine: () => 0 });
-    try { return resolveAttack(etat(cat, [assaillant, defenseur], sc), assaillant, defenseur, EPEE)!.res.defenderDetail!; } finally { poserBattleRng(rng); }
+    try { return resolveAttack(etat(cat, [assaillant, defenseur], sc), assaillant, defenseur, EPEE, jeterLeD100)!.res.defenderDetail!; } finally { poserBattleRng(rng); }
   };
 
   it('au 4e, la Parade contre un attaquant dans le noir est Difficile ; ni l’Esquive, ni la pleine lumière, ni la pénombre (LDB 14 l.79)', () => {
@@ -257,7 +259,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     const orque = mk('o', 5, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
-    expect(maybeOpenDefense(banc.getState, banc.setState, orque, heros, EPEE), 'la fenêtre s’ouvre').toBe(true);
+    expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE), 'la fenêtre s’ouvre').toBe(true);
     expect(montants(banc.getState().pendingDefense!.defenseEnv.parade)).toEqual([-20]);
     banc.setState({ scene: scene('jour') });
     const noir = (d: RollBreakdown | undefined) => [...(d?.mods ?? []), ...(d?.difficultyParts ?? [])].filter((l) => l.ref?.id === 'cible-dissimulee').map((l) => l.value);
@@ -274,7 +276,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     const orque = mk('o', 5, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
-    maybeOpenDefense(banc.getState, banc.setState, orque, heros, EPEE);
+    ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE);
     banc.getState().jetRegler('defense', 'reaction', 'parade');
     const ligne = jetsEnVue(banc.getState()).find((v) => v.flux === 'defense')?.lignes.find((l) => l.genre === 'test' && l.qui === heros.id);
     expect(ligne && 'sources' in ligne ? ligne.sources?.map((l) => l.cause) : null).toEqual(['regles/cible-dissimulee/obscurite']);

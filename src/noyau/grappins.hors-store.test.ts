@@ -32,6 +32,7 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { capterLeJournal } from '../hote/journal.testkit';
+import { jeterLeD100 } from './battleRng.testkit';
 
 const CAT = catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()] });
 const PONT = 1;
@@ -97,7 +98,7 @@ function finirLeRound(): void {
 function frapper(cible: Combatant, pos = { x: cible.pos!.x, y: cible.pos!.y + 1, z: PONT }, arme = EPEE) {
   const h = heros();
   h.pos = pos;
-  const r = resolveAttack(banc.getState, h, cible, arme)!;
+  const r = resolveAttack(banc.getState, h, cible, arme, jeterLeD100)!;
   applyAttackResult(banc.getState, banc.setState, h, cible, arme, r.res);
   draineCascade(banc.getState);
   return r.res;

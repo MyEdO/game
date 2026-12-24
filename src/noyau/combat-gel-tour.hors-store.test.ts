@@ -3,7 +3,8 @@ import { poserLElan } from '../engine/elan';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { maybeOpenDefense, maybeRunEnemyTurn, drainerLesGratuites, aiTurnLog, clearAiTurnLog } from './combatFlow';
+import { maybeRunEnemyTurn, drainerLesGratuites, aiTurnLog, clearAiTurnLog } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { seedBattleRng } from './battleRng';
 import { startCascade } from './cascade';
 import { idDansLaSequence } from './rollSeam';
@@ -90,7 +91,7 @@ describe('#1852 — une gratuite de créature après une défense : deux fenêtr
 
   it('cadence MANUELLE : l’Épée PUIS la Morsure, chacune dans SON étape, et le tour avance', () => {
     const { enemy, hero } = setup();
-    expect(maybeOpenDefense(g, banc.setState, enemy, hero, sword), 'la défense de l’attaque principale s’ouvre').toBe(true);
+    expect(ouvrirLaDefense(g, banc.setState, enemy, hero, sword), 'la défense de l’attaque principale s’ouvre').toBe(true);
 
     const vues = jouerLesFenetres();
 
@@ -106,7 +107,7 @@ describe('#1852 — une gratuite de créature après une défense : deux fenêtr
   it('cadence RAPIDE (drive `JET_AUTO.defense`) : chaque passage PROGRESSE, le pilote ne boucle pas', () => {
     setCadence('rapide');
     const { enemy, hero } = setup();
-    maybeOpenDefense(g, banc.setState, enemy, hero, sword);
+    ouvrirLaDefense(g, banc.setState, enemy, hero, sword);
     // Le drive de cadence est `jetLancer('defense')` → `jetValider('defense')` (combatAuto.JET_AUTO.defense) : on le joue
     // ICI, sans son ordonnanceur, et on exige un PROGRÈS à chaque passage (repère = étape au curseur +
     // arme rendue). Un passage sans progrès = la boucle sans fin que la cadence subirait.
@@ -211,16 +212,16 @@ function jouerJusquAuBout(borne = 40): { armes: string[]; reperes: string[]; dou
 describe('#1852 — la PORTE : aucune défense ne s’ouvre par-dessus une défense vivante', () => {
   it('deux `maybeOpenDefense` de suite : la 2ᵉ est REFUSÉE (DEV throw), le slot garde la 1ʳᵉ', () => {
     const { enemy, hero } = setup();
-    expect(maybeOpenDefense(g, banc.setState, enemy, hero, sword)).toBe(true);
+    expect(ouvrirLaDefense(g, banc.setState, enemy, hero, sword)).toBe(true);
     const premiere = g().pendingDefense;
-    expect(() => maybeOpenDefense(g, banc.setState, enemy, hero, sword)).toThrow(/défense/i);
+    expect(() => ouvrirLaDefense(g, banc.setState, enemy, hero, sword)).toThrow(/coup déjà en cours/);
     expect(g().pendingDefense, 'le slot porte TOUJOURS la première attaque').toBe(premiere);
     expect(g().pendingCascade!.participants.filter((s) => s.jet === 'defense'), 'UNE étape de défense vivante').toHaveLength(1);
   });
 
   it('`drainerLesGratuites` par-dessus une fenêtre ouverte : la file ATTEND, elle ne frappe pas', () => {
     const { enemy, hero } = setup();
-    maybeOpenDefense(g, banc.setState, enemy, hero, sword);
+    ouvrirLaDefense(g, banc.setState, enemy, hero, sword);
     const premiere = g().pendingDefense;
     expect(drainerLesGratuites(g, enemy), 'file suspendue par la fenêtre vivante').toBe(true);
     expect(g().pendingDefense, 'aucune gratuite n’a écrasé le slot').toBe(premiere);
@@ -244,7 +245,7 @@ describe('#1852 — la PORTE : aucune défense ne s’ouvre par-dessus une défe
 
   it('TAILLE + Morsure, cadence manuelle — INVARIANT DE FENÊTRAGE (la suite exacte des coups est #1858)', () => {
     const { enemy, h1 } = setupTaille();
-    expect(maybeOpenDefense(g, banc.setState, enemy, h1, sword)).toBe(true);
+    expect(ouvrirLaDefense(g, banc.setState, enemy, h1, sword)).toBe(true);
     const { armes, reperes, doublons } = jouerJusquAuBout();
     verifierLaFile(armes, reperes, doublons);
     banc.reprendreTout();
@@ -254,7 +255,7 @@ describe('#1852 — la PORTE : aucune défense ne s’ouvre par-dessus une défe
   it('TAILLE + Morsure, cadence RAPIDE — même invariant, et chaque passage PROGRESSE (suite des coups : #1858)', () => {
     setCadence('rapide');
     const { enemy, h1 } = setupTaille();
-    maybeOpenDefense(g, banc.setState, enemy, h1, sword);
+    ouvrirLaDefense(g, banc.setState, enemy, h1, sword);
     const { armes, reperes, doublons } = jouerJusquAuBout();
     verifierLaFile(armes, reperes, doublons);
     banc.reprendreTout();
@@ -283,7 +284,7 @@ describe('#1852 — la PORTE : aucune défense ne s’ouvre par-dessus une défe
 
   it('aucun état INTERMÉDIAIRE ne pose le curseur sur une étape sans sa donnée (#1852 cond. 3)', () => {
     const { enemy, hero } = setup();
-    maybeOpenDefense(g, banc.setState, enemy, hero, sword);
+    ouvrirLaDefense(g, banc.setState, enemy, hero, sword);
     const fautes: string[] = [];
     const unsub = banc.subscribe((s) => {
       const pc = s.pendingCascade;

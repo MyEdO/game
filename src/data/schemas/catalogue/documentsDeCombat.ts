@@ -10,9 +10,8 @@ export function reglesDEmpoignade(cat: Catalogue) {
   return garanti(cat[fichierDEmpoignade], 'empoignade', 'procédure d’Empoignade');
 }
 
-/** LDB 18 l.53-62 ; CRB 038 l.45-53 */
-export const tablesDesCritiquesDuLivreDeBase = (cat: Catalogue) =>
-  (cat[fichierDesCritiques] ?? []).filter((doc) => doc.jeu !== 'aa');
+/** LDB 18 l.53-62 ; CRB 038 l.45-53 ; AA 07 l.36 */
+export const documentsDesCritiques = (cat: Catalogue) => cat[fichierDesCritiques] ?? [];
 
 /** AA 10 l.116-127 */
 export const documentDesCritiquesDeStructure = (cat: Catalogue) => cat[fichierDesCritiquesDeStructure];

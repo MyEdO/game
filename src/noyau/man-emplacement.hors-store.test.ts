@@ -31,6 +31,7 @@ import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { entiteDeLaLigne } from './combatLog';
+import { jeterLeD100 } from './battleRng.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -163,7 +164,7 @@ describe('(B) Service — `serveAtPoste` rend chef tout combattant (mannedPoste,
     const w = firedWeapon((id) => entreeDe('trappings', id, banc.getState().catalogue), banc.getState().scene, gunner, cible, poste.item.uid, all);
     expect(w.uid).toBe(poste.item.uid); // c'est bien la baliste servie qui tire
     const get = mkGet(groundScene(), all, { gunner: 'N' });
-    const r = resolveAttack(get, gunner, cible, w, undefined, false, false, false);
+    const r = resolveAttack(get, gunner, cible, w, jeterLeD100, undefined, false, false, false);
     expect(r).not.toBeNull();
     expect(r!.res.hit).toBe(true);
     expect(r!.res.woundsLost ?? 0).toBeGreaterThan(0);

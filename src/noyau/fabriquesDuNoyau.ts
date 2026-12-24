@@ -1248,6 +1248,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'station'
   | 'statut'
   | 'stock'
+  | 'structure'
   | 'stupefiant'
   | 'subi'
   | 'subie'

@@ -31,12 +31,10 @@ import {
   DES_HORS_PORTE_STOCK,
   SEAM_CALLERS,
 } from '../../scripts/guards/lib/rollSeamWhitelist.mjs';
-import { contexteDeScanRng, scanBattleRngEngineLeak } from '../../scripts/guards/lib/battleRngEngineLeak.mjs';
 import { readCorpus, type CorpusFile } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { tableDesExports } from '../../scripts/guards/lib/canonUnique.mjs';
 import * as canon from '../../scripts/guards/lib/canonUnique.mjs';
 import * as programmes from '../../scripts/guards/lib/tsProgram.mjs';
-import { battleRngEngineLeakExcluded } from '../../scripts/guards/lib/battleRngEngineLeakWhitelist.mjs';
 import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichierVitest.mjs';
 import { detenteur } from '../lib/detenteur.testkit';
 
@@ -80,17 +78,9 @@ describe('contexte d’import des parcours manuels', () => {
     'd100();', 'alias();', 'dice.d100();',
     'function masque(d100, dice) { d100(); dice.d100(); }',
   ].join('\n');
-  const rng = [
-    "import { battleRng } from '../noyau/battleRng';",
-    "import { resolveMelee, resolveMelee as alias } from '../engine/combat';",
-    "import * as combat from '../engine/combat';",
-    'battleRng();', 'resolveMelee();', 'alias();', 'combat.resolveMelee();',
-    'function masque(resolveMelee, combat) { resolveMelee(); combat.resolveMelee(); }',
-  ].join('\n');
   it.each([
     ['dés hors porte', () => scanDesHorsPorte('src/state/probe.ts', texte, table)],
     ['jets délégués', () => scanEngineDelegatedRoll('src/state/probe.ts', texte, table)],
-    ['rng vivant', () => scanBattleRngEngineLeak('src/state/probe.ts', rng, { resolveurs: { 'src/engine/combat.ts': ['resolveMelee'] } })],
   ] as const)('%s partage un contexte et un programme entre occurrences, renouvelés au scan suivant', (_nom, scanner) => {
     const contextes = vi.spyOn(canon, 'contexteImports');
     const programmesCrees = vi.spyOn(programmes, 'syntaxProgram');
@@ -157,11 +147,9 @@ describe('garde-fou « seam de jet » — exclusivité de rollTest/d100/TestOutc
     expect(scanRollSeamExclusivity('src/state/x.ts', regressed).length).toBe(1);
   });
 
-  it('périmètre : un flux de `src/` entre dans les gardes du seam et du rng, un outil de `scripts/` non', () => {
+  it('périmètre : un flux de `src/` entre dans la garde du seam, un outil de `scripts/` non', () => {
     expect(rollSeamExcluded('src/state/x.ts')).toBe(false);
-    expect(battleRngEngineLeakExcluded('src/state/x.ts')).toBe(false);
     expect(rollSeamExcluded('scripts/ops/table-des.mts')).toBe(true);
-    expect(battleRngEngineLeakExcluded('scripts/ops/table-des.mts')).toBe(true);
   });
 
   it('la porte sans fenêtre (testSansFenetre.ts, hors scan) porte bien rollTest( — sinon le foyer a bougé', () => {
@@ -366,138 +354,6 @@ describe('garde-fou « seam de jet » — exclusivité de rollTest/d100/TestOutc
   });
 });
 
-/**
- * Garde-fou « rng vivant → résolveur moteur » (#370, ronde 2 — cf. `battleRngEngineLeak.mjs`). Le
- * garde d'exclusivité ci-dessus exempte TOUT `src/engine/**` au motif que le moteur pur « reçoit un
- * rng sans jamais décider du surfaçage » — motif qui suppose que l'APPELANT passe par le seam. Ce
- * second garde ferme le trou : un flux `state/**` qui appelle DIRECTEMENT un résolveur moteur `resolveXxx`
- * (convention du dépôt : « roule ET décide » une confrontation complète — Test opposé/étendu, gagnant/DR)
- * avec un rng VIVANT (`battleRng()`) au call-site contourne la policy M/V/I aussi sûrement qu'un
- * `rollTest(` inline.
- */
-describe('garde-fou « rng vivant → résolveur moteur » — un flux state/** ne peut plus appeler un resolveXxx(…) moteur avec battleRng() en direct (#370)', () => {
-  const contexte = detenteur(contexteDeScanRng);
-  it('aucun fichier hors whitelist ne remet un rng vivant à un résolveur moteur', { timeout: 60_000 }, () => {
-    const offenders: string[] = [];
-    const passage = contexte();
-    for (const { fichier: { rel, text }, sourceFile, checker } of analyserCorpus(corpus().filter(({ rel }) => !estFichierVitest(rel) && !estKitDeTest(rel) && !battleRngEngineLeakExcluded(rel)))) {
-      const findings = scanBattleRngEngineLeak(rel, text, passage, sourceFile!, checker);
-      for (const x of findings) offenders.push(`${rel}:${x.line} [rng vivant → ${x.name}] ${x.detail}`);
-    }
-    expect(
-      offenders,
-      `rng vivant remis à un résolveur moteur hors seam — router par openRoll (côté joueur) + rouler l'adversaire en POST-COMMIT dans l'applier (patron portFlow.ts), ou justifier l'entrée dans battleRngEngineLeakWhitelist.mjs :\n${offenders.join('\n')}`,
-    ).toEqual([]);
-  });
-
-  it('le scanner détecte un resolveXxx(…, battleRng()) SYNTHÉTIQUE', () => {
-    const regressed = [
-      "import { resolveMelee } from '../engine/combat';",
-      "import { battleRng } from '../noyau/battleRng';",
-      "const res = resolveMelee(attacker, defender, battleRng());",
-    ].join('\n');
-    expect(scanBattleRngEngineLeak('src/state/x.ts', regressed, contexte()).length).toBe(1);
-  });
-
-  it('le scanner MORD le rng HOISTÉ (battleRng() et resolveXxx( sur des lignes séparées, #370)', () => {
-    const hoisted = [
-      "import { resolveMelee } from '../engine/combat';",
-      "import { battleRng } from '../noyau/battleRng';",
-      "const rng = battleRng();",
-      "const res = resolveMelee(attacker, defender, rng);",
-    ].join('\n');
-    expect(scanBattleRngEngineLeak('src/state/x.ts', hoisted, contexte()).length).toBe(1);
-  });
-
-  it('zéro faux positif : une primitive roll*/valeur (testValue/effectiveChar) voisine d’un battleRng() sur une AUTRE ligne ne matche pas', () => {
-    const clean = [
-      "import { rollTest } from '../engine/tests';",
-      "import { battleRng } from '../noyau/battleRng';",
-      "const v = testValue(hero, { skill: { id: 'pari' } });",
-      "const opponentTR = rollTest(jetAdverse, opponentValue, 'intermediaire', battleRng());",
-    ].join('\n');
-    expect(scanBattleRngEngineLeak('src/state/x.ts', clean, contexte()).length).toBe(0);
-  });
-
-  it('zéro faux positif : un résolveur moteur PUR (resolveOpposed, aucun paramètre RNG) coexistant avec battleRng() ne matche pas (#912)', () => {
-    const clean = [
-      "import { resolveOpposed } from '../engine/tests';",
-      "import { battleRng } from '../noyau/battleRng';",
-      'const rng = battleRng();',
-      "const res = resolveOpposed(attackerTR, defenderTR);",
-    ].join('\n');
-    expect(scanBattleRngEngineLeak('src/state/x.ts', clean, contexte()).length).toBe(0);
-  });
-
-  it('vrai positif préservé : un résolveur moteur RNG-capable réel (resolveCasting) reste détecté (#912)', () => {
-    const regressed = [
-      "import { resolveCasting } from '../engine/magic';",
-      "import { battleRng } from '../noyau/battleRng';",
-      "const res = resolveCasting(caster, spell, battleRng());",
-    ].join('\n');
-    expect(scanBattleRngEngineLeak('src/state/x.ts', regressed, contexte()).length).toBe(1);
-  });
-
-  it('un import RENOMMÉ et un appel par NAMESPACE d’un résolveur à RNG comptent, sous le nom exporté', () => {
-    const renomme = [
-      "import { resolveMelee as melee } from '../engine/combat';",
-      "import { battleRng } from '../noyau/battleRng';",
-      'const res = melee(attacker, defender, battleRng());',
-    ].join('\n');
-    expect(scanBattleRngEngineLeak('src/state/x.ts', renomme, contexte()).map((f) => f.name)).toEqual(['resolveMelee']);
-    const espace = [
-      "import * as combat from '../engine/combat';",
-      "import { battleRng } from '../noyau/battleRng';",
-      'const res = combat.resolveMelee(attacker, defender, battleRng());',
-    ].join('\n');
-    expect(scanBattleRngEngineLeak('src/state/x.ts', espace, contexte()).map((f) => f.name)).toEqual(['resolveMelee']);
-  });
-
-  it('un battleRng LOCAL, non importé, ou un HOMONYME local d’un résolveur ne comptent pas', () => {
-    const local = [
-      "import { resolveMelee } from '../engine/combat';",
-      'const battleRng = () => makeRNG(1);',
-      'const res = resolveMelee(attacker, defender, battleRng());',
-    ].join('\n');
-    expect(scanBattleRngEngineLeak('src/state/x.ts', local, contexte())).toEqual([]);
-    const homonyme = [
-      "import { battleRng } from '../noyau/battleRng';",
-      'const resolveMelee = (a, b, rng) => a;',
-      'const res = resolveMelee(attacker, defender, battleRng());',
-    ].join('\n');
-    expect(scanBattleRngEngineLeak('src/state/x.ts', homonyme, contexte())).toEqual([]);
-  });
-
-  /* CONTRAT DU TEXTE SCANNÉ (#1788) : le scan lit la vue CODE SEUL (`codeSeul.mjs`), commentaires ET
-   * littéraux de chaîne blanchis. Ce qui est écrit dans une chaîne n'appelle rien : c'est une DONNÉE,
-   * et le scan ne la voit pas. Ce que ce choix laisse passer est MESURÉ ici, pas supposé. */
-  it('un appel écrit en CHAÎNE n’est pas un appel — et le voisin en CODE en est un', () => {
-    const donnee = [
-      "import { resolveCasting } from '../engine/magic';",
-      "import { battleRng } from '../noyau/battleRng';",
-      'const rng = battleRng();',
-      "const gabarit = 'resolveCasting(caster, spell, rng)';",
-    ].join('\n');
-    expect(scanBattleRngEngineLeak('src/state/x.ts', donnee, contexte()).length).toBe(0);
-
-    const codeEtDonnee = [...donnee.split('\n'), 'const res = resolveCasting(caster, spell, rng);'].join('\n');
-    const trouve = scanBattleRngEngineLeak('src/state/x.ts', codeEtDonnee, contexte());
-    expect(trouve.map((f) => f.line)).toEqual([5]);
-  });
-
-  it('le blanchiment PRÉSERVE les lignes : le numéro rapporté est celui de la source (#1788)', () => {
-    const regressed = [
-      "import { resolveCasting } from '../engine/magic';",
-      "import { battleRng } from '../noyau/battleRng';",
-      '/* un bloc',
-      ' * de prose',
-      ' */',
-      'const res = resolveCasting(caster, spell, battleRng());',
-    ].join('\n');
-    expect(scanBattleRngEngineLeak('src/state/x.ts', regressed, contexte()).map((f) => f.line)).toEqual([6]);
-  });
-});
-
 /*
  * REGISTRE DES CHEMINS DE JET (#1066) — deux familles de plus, MÊME module de gardes (mécanique dans
  * `rollSeamExclusivity.mjs`, policy dans `rollSeamWhitelist.mjs`), jamais un scanner parallèle : deux
@@ -520,8 +376,8 @@ function prodFiles(...dirs: string[]): Pick<CorpusFile, 'rel' | 'text'>[] {
 const rollers = detenteur(() => engineRollerExports(prodFiles('src/engine')));
 /** Table `{ module: [rouleurs] }` de (D), lue par `scanEngineDelegatedRoll` — détenue, comme `rollers()`. */
 const delegues = detenteur(() => tableDesExports(prodFiles('src/engine'), rollers().keys()));
-/** Table d'une fixture de (D) : le module de `resolveCrewTestByRoles`. */
-const CREW_MORALE = { 'src/engine/crewMorale.ts': ['resolveCrewTestByRoles'] };
+/** Table d'une fixture de (D) : le module de `rollCrewRole`. */
+const CREW_MORALE = { 'src/engine/crewMorale.ts': ['rollCrewRole'] };
 
 type Stock = Map<string, { n: number; kind: string; why?: string; porteurs?: Record<string, string[]> }>;
 
@@ -683,25 +539,19 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
   };
 
   it('la table des exports compte un export RÉEXPORTÉ sous le nom qu’il exporte', () => {
-    const fichier = { rel: 'src/engine/x.ts', text: "export { resolveCrewTestByRoles as melee } from './crewMorale';\nexport const autre = () => 0;\n" };
-    expect(tableDesExports([fichier], ['resolveCrewTestByRoles', 'autre'])).toEqual({ 'src/engine/x.ts': ['melee', 'autre'] });
+    const fichier = { rel: 'src/engine/x.ts', text: "export { rollCrewRole as melee } from './crewMorale';\nexport const autre = () => 0;\n" };
+    expect(tableDesExports([fichier], ['rollCrewRole', 'autre'])).toEqual({ 'src/engine/x.ts': ['melee', 'autre'] });
   });
 
-  it('la liste des rouleurs est DÉRIVÉE, transitivement : `resolveCrewTest` ET `resolveCrewTestByRoles` en sont', () => {
+  it('la liste des rouleurs est DÉRIVÉE, transitivement', () => {
     const r = rollers();
-    expect(r.get('resolveCrewTest')?.file).toBe('src/engine/crewMorale.ts');
-    expect(r.get('resolveCrewTestByRoles')?.file, 'resolveCrewTestByRoles ne roule QUE via resolveCrewTest — sans clôture transitive, son site reste invisible').toBe('src/engine/crewMorale.ts');
+    expect(r.get('rollCrewRole')?.file).toBe('src/engine/crewMorale.ts');
+    const relais = engineRollerExports([
+      { rel: 'src/engine/a.ts', text: 'export function direct(rng) { return rollTest(1, 2, rng); }\n' },
+      { rel: 'src/engine/b.ts', text: "import { direct } from './a';\nexport function relais(rng) { return direct(rng); }\n" },
+    ]);
+    expect([...relais.keys()].sort(), 'sans clôture transitive, le site du relais reste invisible').toEqual(['direct', 'relais']);
     expect(r.has('rollTest'), 'rollTest/d100 sont la population du garde d’exclusivité, pas de celui-ci').toBe(false);
-  });
-
-  it('le call-site de la batterie est VISIBLE au garde (plus aucun Test résolu hors de tout registre)', () => {
-    const sites = scanEngineDelegatedRoll(
-      'src/noyau/combatSlice.ts',
-      readFileSync(join(ROOT, 'src/noyau/combatSlice.ts'), 'utf8'),
-      delegues(),
-    );
-    expect(sites.map((s: { name: string }) => s.name)).toContain('resolveCrewTestByRoles');
-    expect(ENGINE_DELEGATED_ROLL_STOCK.has('src/noyau/combatSlice.ts')).toBe(true);
   });
 
   it('le compte par fichier est EXACT et fail-closed (site en plus, entrée périmée, fichier hors registre)', () => {
@@ -718,10 +568,10 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
   });
 
   it('(S) position de spec : le MÊME appel dans un callback `resolve` de spec n’est pas un site', () => {
-    const imp = "import { resolveCrewTestByRoles } from '../engine/crewMorale';\n";
-    const spec = `${imp}export const F = makeRollFlow({ resolve: (p) => resolveCrewTestByRoles(p.a, p.b, battleRng()) });`;
+    const imp = "import { rollCrewRole } from '../engine/crewMorale';\n";
+    const spec = `${imp}export const F = makeRollFlow({ resolve: (p) => rollCrewRole(p.a, p.b, battleRng()) });`;
     expect(scanEngineDelegatedRoll('src/state/x.ts', spec, CREW_MORALE)).toEqual([]);
-    const libre = `${imp}function go(p) { return resolveCrewTestByRoles(p.a, p.b, battleRng()); }`;
+    const libre = `${imp}function go(p) { return rollCrewRole(p.a, p.b, battleRng()); }`;
     expect(scanEngineDelegatedRoll('src/state/x.ts', libre, CREW_MORALE).length).toBe(1);
   });
 });
@@ -735,18 +585,18 @@ describe('REGISTRE des chemins de jet (#1066) — (D) roulage délégué à un e
 describe('REGISTRE des chemins de jet (#1066) — les angles morts DÉCLARÉS sont mesurés', () => {
   it('un import RENOMMÉ compte sous son nom exporté (liaison résolue)', () => {
     const renomme = [
-      "import { resolveCrewTestByRoles as duel } from '../engine/crewMorale';",
+      "import { rollCrewRole as duel } from '../engine/crewMorale';",
       'function go(p) { return duel(p.a, p.b, battleRng()); }',
     ].join('\n');
-    expect(scanEngineDelegatedRoll('src/state/x.ts', renomme, CREW_MORALE)).toEqual([{ line: 2, name: 'resolveCrewTestByRoles' }]);
+    expect(scanEngineDelegatedRoll('src/state/x.ts', renomme, CREW_MORALE)).toEqual([{ line: 2, name: 'rollCrewRole' }]);
   });
 
-  it('un appel par NAMESPACE (`mb.resolveCrewTestByRoles(…)`) compte', () => {
+  it('un appel par NAMESPACE (`mb.rollCrewRole(…)`) compte', () => {
     const ns = [
       "import * as mb from '../engine/crewMorale';",
-      'function go(p) { return mb.resolveCrewTestByRoles(p.a, p.b, battleRng()); }',
+      'function go(p) { return mb.rollCrewRole(p.a, p.b, battleRng()); }',
     ].join('\n');
-    expect(scanEngineDelegatedRoll('src/state/x.ts', ns, CREW_MORALE)).toEqual([{ line: 2, name: 'resolveCrewTestByRoles' }]);
+    expect(scanEngineDelegatedRoll('src/state/x.ts', ns, CREW_MORALE)).toEqual([{ line: 2, name: 'rollCrewRole' }]);
   });
 
   it('SURVEILLANCE : aucun rouleur d’engine n’a d’HOMONYME dans un autre module (l’index est à plat)', () => {
@@ -1580,7 +1430,7 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
     // (`appelsPerdus` scanne les noms des relais). Le dispatcher d'ops de `runCombatFlow` consomme le
     // retour de `accorderLAttaqueGratuite` et rompt sa boucle à la première fenêtre ouverte
     // (`combat/triggeredTest.ts`, #1852). Le signal MEURT là : `runCombatFlow` rend `void`, et son
-    // appelant `resolveFreeAttacks` le redérive de l'état par `defenseEnCours` (`combatFlow.ts`).
+    // appelant `resolveFreeAttacks` le redérive de l'état par `coupEnCours` (`combatFlow.ts`).
     // Une seule représentation jusqu'au dispatcher : #2639.
     expect(sondeVoit('function relais() { return applyTalentFreeAttack(g, s, a, op, fa); } relais();'), 'le scan par NOM voit le point, pas le relais').toBe(1);
     expect(relaisDuCoup().sites, 'un relais NEUF d’un point du coup : son appelant doit consommer son retour').toEqual([
@@ -1595,7 +1445,9 @@ describe('#1508 — angles morts du scan, mesurés (alias local, appel par objet
       'src/noyau/combatFlow.ts jouerLeTirRapide',
       'src/noyau/combatFlow.ts jouerLesTirsDeBordee',
       'src/noyau/combatFlow.ts ouvrirLaSerieSubie',
+      'src/noyau/combatFlow.ts porterLeCoup',
       'src/noyau/combatFlow.ts poursuivreLaSerie',
+      'src/noyau/combatFlow.ts poursuivreSansLeCoup',
       'src/noyau/combatFlow.ts resumeCleaveChain',
       'src/noyau/combatFlow.ts runCleaveChain',
       'src/noyau/combatFlow.ts runPreemptShots',

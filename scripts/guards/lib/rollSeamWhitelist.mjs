@@ -66,7 +66,7 @@ export const WORLD_DIE_SUBTRACTED_STOCK = new Map([
 /** @type {Set<string>} */
 export const ROLL_SEAM_FILE_WHITELIST = new Set([...ROLL_SEAM_CORE, ...ROLL_SEAM_PHASE2_STOCK.keys()]);
 
-/** Racine du JEU que balaient les gardes du seam (#274) et du rng vivant (#370) :
+/** Racine du JEU que balaie la garde du seam (#274) :
  *  l'outillage hors d'elle (`scripts/**`) ne joue aucun jet de partie, il n'a pas de policy de surfaçage. */
 export const RACINE_DU_SEAM = 'src';
 
@@ -116,10 +116,7 @@ export const PENDING_JET_FABRICATION_STOCK = new Map([
  * (ils SONT le seam) ; la forme (S) « position de spec » garde son exclusion structurelle.
  * @type {Map<string, StockEntry>}
  */
-export const ENGINE_DELEGATED_ROLL_STOCK = new Map([
-  ['src/noyau/combatFlow.ts', { n: 13, kind: 'mixte', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'rollMeleeDefender'] }, why: 'canonique pour les confrontations déjà affichées : `resolveRanged` et `resolveMelee` de `resolveAttack`, `rollDisengageAttack`, `rollGrappleForce` de `startGrapple`, `resolveMagicMissile` et `resolveCasting` de `lancerLIncantation`, `rollMeleeAttacker` de `maybeOpenDefense`, `rollRangedAttacker`.' }],
-  ['src/noyau/combatSlice.ts', { n: 2, kind: 'canonique', why: 'canonique : la Volée en table (`resolveVolley` d\'`applyBatteryVolley`) et le Test d\'équipage d\'un navire piloté par l\'IA (`resolveCrewTestByRoles` de `tirerLaBordee`).' }],
-]);
+export const ENGINE_DELEGATED_ROLL_STOCK = new Map();
 
 /**
  * TOUT DÉ TIRÉ HORS PORTE (#1508) — fichier → { sites MESURÉS par la garde sœur, kind, justification }.
@@ -146,8 +143,6 @@ export const ENGINE_DELEGATED_ROLL_STOCK = new Map([
  */
 export const DES_HORS_PORTE_STOCK = new Map([
   ['src/data/pregens.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['buildInventory', 'rollDice'] } }],
-  ['src/noyau/combatFlow.ts', { n: 18, kind: 'dette', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'resolveCasting', 'resolveCritique', 'resolveMagicMissile', 'resolveMelee', 'resolveRanged', 'rng.int', 'rollDisengageAttack', 'rollGrappleForce', 'rollMeleeAttacker', 'rollMeleeDefender', 'rollRangedAttacker'] } }],
-  ['src/noyau/combatSlice.ts', { n: 2, kind: 'dette', porteurs: { '#1474': ['resolveCrewTestByRoles', 'resolveVolley'] } }],
   ['src/noyau/lienDeLaBete.ts', { n: 1, kind: 'dette', porteurs: { '#7589': ['naitreEnPersonnage'] } }],
   ['src/noyau/monde/spawn.ts', { n: 10, kind: 'dette', porteurs: { '#7589': ['argentDuPnj', 'porterAuParcours', 'randomizeChars', 'rng.int', 'rollDice', 'sortsDuPnj', 'tirerLaFourchette'] } }],
   ['src/noyau/monde/planDuNiveau.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['sortsDuPnj', 'tirerUn'] } }],

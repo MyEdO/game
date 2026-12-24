@@ -16,6 +16,7 @@ import type { Scene } from './monde/scene';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
+import { jeterLeD100 } from './battleRng.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -130,7 +131,7 @@ describe('(B) Tir — le chef sert la pièce et touche la cible (resolveAttack, 
 
     const tiree = firedWeapon(findTrappingById, scene, chef, cible, poste.item.uid, all);
     expect(tiree).toMatchObject({ uid: poste.item.uid, trappingId: id, damage: { plusBF: false, flat: degats }, reload: recharge });
-    const r = resolveAttack(get, chef, cible, tiree, undefined, false, false, false);
+    const r = resolveAttack(get, chef, cible, tiree, jeterLeD100, undefined, false, false, false);
     expect(r?.res.hit).toBe(true);
     expect(r?.res.woundsLost ?? 0).toBeGreaterThan(0);
   });

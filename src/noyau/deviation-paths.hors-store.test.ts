@@ -26,7 +26,7 @@ import type { AttackResult } from '../engine/combat';
 import { emptyScene } from './monde/scene';
 import { stepInteraction } from './cascade';
 import { MAIN_RENDUE } from './combatEffects';
-import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, tirerLesLocalisations } from './cascade.testkit';
+import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, tirerLesLocalisations, tirerLaSeverite } from './cascade.testkit';
 import { t as tr } from '../i18n';
 import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
@@ -104,7 +104,7 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
     const aPleinesPA = evaluateMissile(caster, t, spell, cr).woundsLost ?? 0;
     setBattle([caster, t]);
     castMissile(caster, t, spell, { critical: true });
-    const tiree = tireLaSeverite();
+    const tiree = tirerLaSeverite(banc.getState);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true);
     return { aPleinesPA, cible: live(t.id) };
   };
@@ -121,7 +121,7 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
     const t = mk('heros', 'T', { armour: uniformArmour(4), conditions: [{ id: COND.inconscient, value: 1, roundsLeft: 6 }] as never });
     setBattle([mage('ennemi', 'e-mage'), t]);
     castMissile(live('e-mage'), t, missileSpell({ bypass: 'all' }), { critical: true });
-    const tiree = tireLaSeverite();
+    const tiree = tirerLaSeverite(banc.getState);
     expect(banc.getState().battle!.log.filter((l) => l.entree.sorte === 'coup'), 'rien n’est dit avant la reprise').toEqual([]);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true);
     const coups = banc.getState().battle!.log.map((l) => l.entree).filter((e) => e.sorte === 'coup');
@@ -204,7 +204,7 @@ describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 
     setBattle([v]);
     applyCoupCritiqueSec(banc.getState, banc.setState, v, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(v));
     tirerLesLocalisations(banc.getState);
-    const dev = devSteps()[0]?.deviation;
+    const dev = tirerLaSeverite(banc.getState).deviation;
     expect(dev?.mode).toBe('self');
     if (dev?.mode === 'self') {
       expect(dev.origine).toBe('coup-critique');
@@ -218,7 +218,8 @@ describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 
     setBattle([v]);
     applyCoupCritiqueSec(banc.getState, banc.setState, v, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(v));
     tirerLesLocalisations(banc.getState);
-    resolveDeviation(banc.getState, banc.setState, devSteps()[0].id, devSteps()[0].deviation!, true);
+    const tiree = tirerLaSeverite(banc.getState);
+    resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true);
     expect(armourSum(live('V'))).toBe(17); // 18 − 1
     expect(live('V').criticalWounds ?? 0).toBe(0);
   });
@@ -228,7 +229,8 @@ describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 
     setBattle([v]);
     applyCoupCritiqueSec(banc.getState, banc.setState, v, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(v));
     tirerLesLocalisations(banc.getState);
-    resolveDeviation(banc.getState, banc.setState, devSteps()[0].id, devSteps()[0].deviation!, false);
+    const tiree = tirerLaSeverite(banc.getState);
+    resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, false);
     expect(armourSum(live('V'))).toBe(18); // PA intacte
     expect(live('V').criticalWounds ?? 0).toBe(1);
   });
@@ -249,7 +251,7 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
     expect(devSteps()[0].critSeverity?.mode).toBe('projectile');
     expect(devSteps()[0].critSeverity?.origine).toBe('coup-critique');
     expect(devSteps()[0].options?.map((o) => o.key)).toEqual(['devier', 'subir']);
-    const dev = tireLaSeverite().deviation!;
+    const dev = tirerLaSeverite(banc.getState).deviation!;
     expect(dev.mode).toBe('projectile');
     expect(dev.reveal.title, 'l’Incantation critique est un Coup Critique').toBe(tr('step.coupCritique'));
     expect(live('h-cible').wounds.current).toBe(30);
@@ -261,7 +263,7 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
     const t = mk('heros', 'h-cible', { armour: uniformArmour(4) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: true });
-    const tiree = tireLaSeverite();
+    const tiree = tirerLaSeverite(banc.getState);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true);
     const h = live('h-cible');
     expect(armourSum(h)).toBe(23);          // 24 − 1 PA sacrifié
@@ -274,7 +276,7 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
     const t = mk('heros', 'h-cible', { armour: uniformArmour(4) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: true });
-    const tiree = tireLaSeverite();
+    const tiree = tirerLaSeverite(banc.getState);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, false);
     expect(live('h-cible').criticalWounds ?? 0).toBe(1);
   });
@@ -322,7 +324,7 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
     expect(sev?.mode).toBe('projectile');
     expect(sev?.origine).toBe('depassement');
     expect(sev?.overkill).toBeGreaterThan(0);   // le Critique d'overkill garde sa sévérité
-    expect(tireLaSeverite().deviation!.reveal.title, 'le dépassement n’est pas un Coup Critique').toBe(tr('step.blessureCritique'));
+    expect(tirerLaSeverite(banc.getState).deviation!.reveal.title, 'le dépassement n’est pas un Coup Critique').toBe(tr('step.blessureCritique'));
     expect(live('h-cible').criticalWounds ?? 0).toBe(0); // suspendu
   });
 
@@ -331,7 +333,7 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
     const t = mk('heros', 'h-cible', { armour: uniformArmour(4), wounds: blessuresDeBase(30, 5) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: false });
-    const tiree = tireLaSeverite();
+    const tiree = tirerLaSeverite(banc.getState);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, false);
     expect(live('h-cible').criticalWounds ?? 0).toBe(1);
   });
@@ -341,7 +343,7 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
     const t = mk('heros', 'h-cible', { armour: uniformArmour(4), wounds: blessuresDeBase(30, 5) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: false });
-    const tiree = tireLaSeverite();
+    const tiree = tirerLaSeverite(banc.getState);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true);
     expect(armourSum(live('h-cible'))).toBe(23); // 24 − 1
     expect(live('h-cible').criticalWounds ?? 0).toBe(0);
@@ -382,18 +384,6 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   });
 });
 
-/** LANCE le d100 de sévérité DANS la fenêtre ouverte (chemin MÊLÉE, où la table LDB est déclarée) : la
- *  MÊME étape passe de `'table'` à `'choix'`, et le PLI post-dé y pose le Critique. */
-function tireLaSeverite() {
-  const st = devSteps();
-  expect(st, 'une seule étape porte le tirage ET la décision').toHaveLength(1);
-  banc.getState().jetLancer('cascadeTirage', st[0].id);
-  const apres = devSteps()[0];
-  expect(stepInteraction(apres)).toBe('choix');
-  expect(apres.deviation?.crit, 'le pli post-dé n’a pas posé le Critique').toBeTruthy();
-  return apres;
-}
-
 // ── Mêlée : overkill (dépassement) couvert par la Déviation ───────────────────
 describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.30)', () => {
   beforeEach(() => seedBattleRng(31));
@@ -414,7 +404,7 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
     expect(devSteps()[0].table, 'la sévérité se tire DANS cette fenêtre').toBeTruthy();
     expect(stepInteraction(devSteps()[0])).toBe('table');
     expect(devSteps()[0].options?.map((o) => o.key)).toEqual(['devier', 'subir']);
-    expect(tireLaSeverite().deviation!.mode).toBe('melee');
+    expect(tirerLaSeverite(banc.getState).deviation!.mode).toBe('melee');
   });
 
   it('« Dévier » sur dépassement → −1 PA, pas de Blessure Critique (À Terre à 0 PB quand même)', () => {
@@ -422,7 +412,7 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
     const h = mk('heros', 'h1', { armour: { ...uniformArmour(0), corps: 3 }, wounds: blessuresDeBase(15, 3) });
     setBattle([e, h]);
     applyAttackResult(banc.getState, banc.setState, e, h, weapon, overkillRes());
-    const tiree = tireLaSeverite();
+    const tiree = tirerLaSeverite(banc.getState);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true);
     const hh = live('h1');
     expect(hh.armour.corps).toBe(2);          // 1 PA sacrifié
@@ -434,7 +424,7 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
     const h = mk('heros', 'h1', { armour: { ...uniformArmour(0), corps: 3 }, wounds: blessuresDeBase(15, 3) });
     setBattle([e, h]);
     applyAttackResult(banc.getState, banc.setState, e, h, weapon, overkillRes());
-    const tiree = tireLaSeverite();
+    const tiree = tirerLaSeverite(banc.getState);
     resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, false);
     expect(live('h1').criticalWounds ?? 0).toBe(1);
   });
@@ -508,7 +498,7 @@ describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18
     expect(devSteps(), 'la fenêtre attend la nouvelle Localisation').toHaveLength(0);
     tirerLesLocalisations(banc.getState, deDeLaLocalisation(relancee));
     expect(devSteps()[0].critSeverity?.location, 'la fenêtre au lieu tiré').toBe(relancee);
-    const tiree = tireLaSeverite();
+    const tiree = tirerLaSeverite(banc.getState);
     const dev = tiree.deviation!;
     expect(dev.mode === 'projectile' && dev.touche.critLocation, 'la décision voyage sur la touche').toBe(relancee);
     expect(dev.reveal.lines[0], 'la fenêtre Dévier/Subir montre la Blessure tirée, au lieu tiré').toEqual({ sorte: 'critique', critique: dev.crit.critique });

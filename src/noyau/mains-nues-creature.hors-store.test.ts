@@ -6,6 +6,7 @@ import { statblockToCombatant } from './monde/spawn';
 import { resolveMelee } from '../engine/combat';
 import { makeRNG } from '../engine/dice';
 import type { CustomStatblock } from '../engine/statblock';
+import { desDe } from '../engine/dice.testkit';
 
 const profil = (label: string): CustomStatblock => ({
   type: 'statblock', label,
@@ -18,7 +19,7 @@ describe('créature sans Trait d’arme — Mains nues', () => {
     const cible = statblockToCombatant(profil('Cible'), 'cible', { x: 1, y: 0 });
     const [poings] = brute.weapons;
     expect(poings.builtinId).toBe('mains-nues');
-    const res = resolveMelee(brute, cible, poings, makeRNG(1), { defense: 'aucune' });
+    const res = resolveMelee(brute, cible, poings, desDe(makeRNG(1)), { defense: 'aucune' });
     expect(res).toMatchObject({ hit: true, attackerRoll: 63, netSL: 3, damage: 6 });
   });
 });

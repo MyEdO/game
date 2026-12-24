@@ -5,6 +5,7 @@ import { receiveMedicalAid, tickTraumaEscalation, tickTraumaRecovery, stampCriti
   recoverableTraumas, hasRecoverableTrauma, hasLimbAwaitingAid, recoverDisabledLimb, cannotWieldTwoHanded,
   traumaMovementHalved, reinjuryBleed, removeSurgicalTrauma, surgeryTraumas, plaieDAmputation, echeanceTombee } from './trauma';
 import { resolveCritique } from './critical';
+import { lancerDuTableau } from './critical.testkit';
 import { hasCondition, releaseConditionLocks, tickDurations, poserLEtat, retirerLEtat } from './conditions';
 import { faitsDe } from './faits';
 import { nomDe } from './nom';
@@ -212,14 +213,14 @@ describe('#166/#167 — câblage DONNÉE→plaie (stampCriticalEscalation) + ent
     expect(traumas[0].joursDus).toBeUndefined();
   });
   it.each(['ldb', 'aa'] as const)('le jeu %s arme la perte périodique déclarée par la rangée', (jeu) => {
-    const res = resolveCritique(jeu, C(), 'brasD', seq([2]), undefined, cat);
+    const res = resolveCritique(jeu, C(), 'brasD', { forcedRoll: lancerDuTableau(jeu, 'brasD', seq([2]), cat) }, cat);
     expect(res.critique.rangee.id).toBe(`perte-${jeu}`);
     expect(res.traumas).toContainEqual(expect.objectContaining({
       traumaId: 'amputation-plaie', location: 'brasD', perRound: { versTraumaId: perte }, awaitingMedicalAid: true,
     }));
   });
   it.each([['ldb', 2, 0, 2], ['aa', 4, 1, 14]] as const)('le jeu %s transmet le dé de délai sans intercaler de Test', (jeu, de, overkill, jet) => {
-    const res = resolveCritique(jeu, C(), 'jambeD', desEnSuite([de]), { overkill }, cat);
+    const res = resolveCritique(jeu, C(), 'jambeD', { forcedRoll: lancerDuTableau(jeu, 'jambeD', desEnSuite([de]), cat), overkill }, cat);
     expect(res).toMatchObject({ naturel: de, roll: jet, critique: { rangee: { id: `delai-${jeu}` } } });
     expect(res.testFlow).toMatchObject({
       kind: 'test', test: { difficulty: 'difficile' },
@@ -294,7 +295,7 @@ describe('#166 — « Épaule luxée »/« Genou démis » : membre désactivé 
     ['aa', 'brasD', 4, 'bras', 4], ['aa', 'jambeD', 3, 'jambe', 7],
     ['ldb', 'brasD', 4, 'bras', 4], ['ldb', 'jambeD', 4, 'jambe', 7],
   ] as const)('le jeu %s au membre %s porte la désactivation et sa cible de récupération', (jeu, location, de, zone, drCible) => {
-    const res = resolveCritique(jeu, C(), location, seq([de]), undefined, cat);
+    const res = resolveCritique(jeu, C(), location, { forcedRoll: lancerDuTableau(jeu, location, seq([de]), cat) }, cat);
     expect(res.critique.rangee.id).toBe(`aide-${zone}-${jeu}`);
     expect(res.traumas).toEqual([expect.objectContaining({
       location, drCible, awaitingMedicalAid: true,
@@ -339,12 +340,12 @@ describe('#190 — réouverture (bleedOnReinjury) : chaque Dégât à la Localis
     ['ldb', 'corps', 1, 3], ['ldb', 'corps', 7, 5], ['ldb', 'jambeG', 8, 4],
     ['aa', 'brasG', 6, 6], ['aa', 'corps', 2, 6], ['aa', 'corps', 8, 7], ['aa', 'jambeG', 5, 6],
   ] as const)('la rangée %s %s au dé %i pose le montant déclaré %i sur le membre atteint', (jeu, location, de, amount) => {
-    const res = resolveCritique(jeu, C(), location, seq([de]), undefined, cat);
+    const res = resolveCritique(jeu, C(), location, { forcedRoll: lancerDuTableau(jeu, location, seq([de]), cat) }, cat);
     expect(res.traumas).toEqual([expect.objectContaining({ location, bleedOnReinjury: amount, needsSurgery: true })]);
   });
 
   it('une rangée sans clause n’arme aucune réouverture, sur la même table', () => {
-    const res = resolveCritique('aa', C(), 'brasG', seq([8]), undefined, cat);
+    const res = resolveCritique('aa', C(), 'brasG', { forcedRoll: lancerDuTableau('aa', 'brasG', seq([8]), cat) }, cat);
     expect(res.critique.rangee.id).toBe('sans-reouverture-aa');
     expect(res.traumas.some((t) => t.bleedOnReinjury != null)).toBe(false);
   });

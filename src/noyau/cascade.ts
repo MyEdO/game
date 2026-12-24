@@ -496,14 +496,8 @@ export function tableStepResolved(step: CascadeStep, decl: CascadeTableDecl, res
   return { ...plie, foldMemo: { ...(memo ?? {}), [cle]: plie } };
 }
 
-/** LA PART PURE de la pose ci-dessus — la déclaration qui a tiré, son résultat, l'enjeu redescendu, et
- *  RIEN d'autre. Réservée à l'étape poussée DÉJÀ TIRÉE (`rollSeam.tableStepDone`), dont le tirage a eu
- *  lieu chez son PRODUCTEUR : ce qui se dérive du dé y est déjà calculé, et il n'y a aucune fenêtre où
- *  poser un pli. `tableStepDone` REFUSE d'ailleurs un `kind` qui en déclare un — un pli sauté rendrait
- *  une étape tirée sans sa dérivée. */
-export function tableStepPosee(
-  step: CascadeStep, decl: CascadeTableDecl, result: CascadeTableResult, cat: Catalogue = catalogueDuProcessus(),
-): CascadeStep {
+/** LA PART PURE de la pose ci-dessus — la déclaration qui a tiré, son résultat, l'enjeu redescendu, et RIEN d'autre. */
+function tableStepPosee(step: CascadeStep, decl: CascadeTableDecl, result: CascadeTableResult, cat: Catalogue): CascadeStep {
   const stake = stakeAtTableRow(step.stake, decl, result, cat);
   return { ...step, table: { ...decl, result }, ...(stake ? { stake } : {}) };
 }
@@ -1483,7 +1477,13 @@ function issuesDeLEtape(step: CascadeStep): Cloture[] {
   const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest): Cloture[] =>
     (!result || (estJete(result) && result.statuQuo) ? [] : [{ verbe: 'issueDuTest', actorId, reussi: result.success, sl: result.sl, jet }]);
   if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => (p.meta?.issueTue ? [] : issueDe(p.id, issueEntiere(p), jetDeLaRangee(p))));
-  return step.target != null && step.evaluation !== 'seuil' && step.actorId ? issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step)) : [];
+  if (step.target == null || step.evaluation === 'seuil' || !step.actorId) return [];
+  const { result, meta } = step;
+  const { attackerId, test, aT } = (estJete(result) && !result.statuQuo && meta?.opposed?.issueDuFige && meta.opposed) || {};
+  return [
+    ...issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step)),
+    ...(attackerId && test && aT ? [{ verbe: 'issueDuTest' as const, actorId: attackerId, reussi: !result?.success, sl: aT.sl, jet: { porteur: attackerId, teste: test } }] : []),
+  ];
 }
 
 /** LA conséquence d'une RANGÉE de bande, posée sur elle (`outcome`, `faits`) : le pendant, rangée par rangée, de ce

@@ -6,7 +6,6 @@ import { jouerLesTirsDeBordee } from './combatFlow';
 import { draineCascade } from './cascade.testkit';
 import { resolveVolley } from '../engine/volley';
 import type { Combatant, ShipPoste } from '../engine/types';
-import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 
@@ -36,8 +35,8 @@ const pirate = (blessures: number, p: Partial<Combatant> = {}): Combatant => com
   armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 }, conditions: [], traits: [], talents: [], skills: [], weapons: [], ...p,
 });
 const mer = () => ({ id: 's', name: 's', dimensions: { w: 20, h: 20 }, ambiance: 'jour', metresPerTile: 10, layers: [{ z: 0, tiles: new Array(400).fill('eau') }], entities: [], dialogues: [], triggers: [], encounters: [] });
-/** Le d100 de chaque pièce : 34, Bras droit, sans double. */
-const fixe = deFixe;
+/** Le d100 de chaque pièce : Bras droit, sans double. */
+const DE_DE_PIECE = 34;
 
 /** Bordée de deux pièces sur `cible` au DR 3, drainée ; rend les lignes de touche du journal. */
 function bordee(cible: Combatant, graine: number): string[] {
@@ -47,9 +46,9 @@ function bordee(cible: Combatant, graine: number): string[] {
     battle: { combatants: [ship, artilleur('g1'), artilleur('g2'), cible], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never,
     party: [artilleur('g1'), artilleur('g2')], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, suspendedCascades: [], scene: mer() as never,
   });
-  const tirs = resolveVolley(ship, ship.postes!, 3, true, [artilleur('g1'), artilleur('g2')], fixe(34));
-  jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, jet: s.jet })) });
-  draineCascade(banc.getState);
+  const tirs = resolveVolley(ship, ship.postes!, 3, true, [artilleur('g1'), artilleur('g2')]);
+  jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, issue: s.issue })) });
+  draineCascade(banc.getState, 200, (e) => (e.kind === 'deDePiece' ? DE_DE_PIECE : undefined));
   return banc.getState().battle!.log.map((l) => texteRedige(l.entree)).filter((l) => l.includes(' touche Pirate'));
 }
 

@@ -19,9 +19,10 @@ import type { Weapon } from '../engine/types';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
-import { applyAttackResult, applyCast, applyCriticalToTarget, faitsPrevusDuCritique, previewCritEntry, resolveCritSeverity } from './combatFlow';
+import { applyAttackResult, applyCast, applyCriticalToTarget, faitsPrevusDuCritique, previewCritEntry } from './combatFlow';
 import { emptyScene } from './monde/scene';
 import type { DeviationCtx } from './pendings';
+import { critiqueAuDe } from '../engine/critical.testkit';
 
 const CREE: TraitInstance[] = [{ id: 'familier-cree' }];
 const MAGIQUE: TraitInstance[] = [{ id: 'magique' }];
@@ -59,7 +60,7 @@ const plaie = (reouvertureSur: SequelleNeuve['reouvertureSur']): SequelleNeuve =
 function critiquer(traits: TraitInstance[], ctx: DeviationCtx, deLAttaquant: TraitInstance[]) {
   const { banc, cible, cat } = duel(traits, deLAttaquant);
   const get = banc.getState;
-  const { crit } = resolveCritSeverity(cible, 'corps', 0, undefined, 1, { get });
+  const crit = critiqueAuDe(cible, 'corps', 1, get().catalogue);
   crit.ops = [{ op: 'condition', id: { id: 'hemorragique' } }, { op: 'condition', id: { id: 'extenue' } }, { op: 'condition', id: { id: 'sonne' } }];
   crit.testFlow = undefined;
   const prevus = faitsPrevusDuCritique(get(), {
@@ -113,7 +114,7 @@ describe('les réouvertures de plaies suivent le coup', () => {
     const { banc, cible, cat } = duel(CREE, [], catalogueDuJeu5e());
     const get = banc.getState;
     poserLesSequelles(cible, [plaie('blessures')]);
-    const { crit } = resolveCritSeverity(cible, 'corps', 0, undefined, 50, { get });
+    const crit = critiqueAuDe(cible, 'corps', 50, get().catalogue);
     crit.ops = [{ op: 'wounds', amount: 1 }];
     crit.traumas = [];
     crit.testFlow = {

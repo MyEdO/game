@@ -15,6 +15,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { Scene } from './monde/scene';
 import type { Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { desDe } from '../engine/dice.testkit';
 
 export function catalogueDeCibleInconsciente(regime: 'critique' | 'mort-auto', regles: Composition['regles'] = {}) {
   return catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles: { ...regles, 'combat-cible-inconsciente': regime } });
@@ -41,7 +42,7 @@ export function frapperEnPrevoyant(banc: Banc, attaquant: Combatant, cible: Comb
   const s = banc.getState();
   if (!s.battle && !s.serieSubie && !porteurParId(s, attaquant.id)) banc.setState({ serieSubie: { assaillant: attaquant, cibleId: cible.id, restantes: 1, avant: cible } });
   imposerLesD100(...des);
-  const res = resolveMelee(attaquant, cible, arme, battleRng(), {}, banc.getState().catalogue);
+  const res = resolveMelee(attaquant, cible, arme, desDe(battleRng()), {}, banc.getState().catalogue);
   const prevu = faitsAuJet(banc.getState(), res, arme, attaquant, cible, undefined, false);
   applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme, res);
   return { res, prevu };

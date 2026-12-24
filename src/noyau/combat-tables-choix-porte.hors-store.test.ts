@@ -7,7 +7,7 @@ import {
   applyCoupCritiqueSec, instantaneAvantLeCoup, applyAttackResult, applyMiscast, applyBladeTrap, startDisengage, STRUCTURE_CRIT_TABLE,
 } from './combatFlow';
 import { displayStep, hostStep, tableStep } from './rollSeam';
-import { stepInteraction, tableStepPosee } from './cascade';
+import { stepInteraction } from './cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { combatStakeRef } from '../data';
 import { parseQualityInstance } from '../data/refFormatLivre';
@@ -94,6 +94,8 @@ describe('#1262 lot 5b — CHOIX : la charge de l’applier voyage par la décla
     seedBattleRng(5);
     applyCoupCritiqueSec(banc.getState, banc.setState, hero, 33, 'double', { attackerId: E[0].id, weapon: 'Hache' }, [], E[0], instantaneAvantLeCoup(hero));
     tirerLesLocalisations(banc.getState);
+    expect(stepInteraction(parKind('deviation')!), 'la sévérité attend à la porte').toBe('table');
+    banc.getState().jetLancer('cascadeTirage', parKind('deviation')!.id);
 
     const st = parKind('deviation')!;
     expect(st, 'le choix Dévier/Subir est une étape de la séquence').toBeTruthy();
@@ -103,7 +105,7 @@ describe('#1262 lot 5b — CHOIX : la charge de l’applier voyage par la décla
     expect(st.actorId, 'le PORTEUR de la décision est la victime').toBe(hero.id);
     expect(st.deviation, 'sans sa charge, `resolveDeviation` n’a plus de coup à rejouer').toBeTruthy();
     expect(st.deviation!.targetId).toBe(hero.id);
-    expect(st.deviation!.crit, 'le Critique est PRÉ-TIRÉ : le choix est éclairé').toBeTruthy();
+    expect(st.deviation!.crit, 'le Critique est tiré : le choix est éclairé').toBeTruthy();
     expect(st.reveal, 'la charge riche se lit SOUS les options, sans seconde étape').toBeTruthy();
     expect(st.groupOwner, 'un choix n’est jamais de GROUPE (`ChoiceSpec.groupOwner?: never`)').toBeUndefined();
     // COOP : la fenêtre revient au siège de la victime, jamais à l'hôte qui tient l'attaquant.
@@ -186,7 +188,7 @@ describe('#1262 lot 5b — TABLES : le dé reste À POSER, la charge dit de quoi
     expect(st.options!.map((o) => o.key), 'les voies sont RECOPIÉES par le mint').toEqual(['devier', 'subir']);
     expect(st.defaultChoice, 'la résolution immédiate retient une voie authorée').toBe('devier');
     // Le dé tombé, la MÊME étape offre ses voies — aucune 2ᵉ étape à enchaîner.
-    const posee = tableStepPosee(st, st.table!, { roll: 40, die: 40, id: 'x', lines: [] });
+    const posee: CascadeStep = { ...st, table: { ...st.table!, result: { roll: 40, die: 40, id: 'x', lines: [] } } };
     expect(stepInteraction(posee)).toBe('choix');
     expect(posee.id).toBe(st.id);
     // Un `defaultChoice` étranger aux voies est REFUSÉ à la porte (calque de `choiceStep`).

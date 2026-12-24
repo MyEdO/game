@@ -4,7 +4,7 @@ import type { Combatant, Weapon } from './types';
 import { skillAdvantageCap, combatAdvantageSkills, combatSubstitute, fearsBy } from './skillCombatApps';
 import { defenseValue, defenseModifiers, rollMeleeDefender, finishMelee, type ModLine } from './combat';
 import { skillBaseValue } from './skills';
-import { makeRNG } from './dice';
+import { makeRNG, d100 } from './dice';
 import { ligneDe } from './modLine.testkit';
 import { refDeRegle } from './reglesChiffrees';
 import { RULE_REF } from './ruleRefs';
@@ -112,7 +112,7 @@ describe('Mode de défense « social » branché dans le moteur (LDB 09 l.287)',
   it('finishMelee(social) : le breakdown défenseur porte le libellé, la base et l’id de la Compétence', () => {
     const def = defender(); const atk = attacker();
     const sub = combatSubstitute(def, atk, 'defense', cat)!;
-    const dRoll = rollMeleeDefender(def, 'social', makeRNG(1), undefined, undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, cat);
+    const dRoll = rollMeleeDefender(def, 'social', d100(makeRNG(1)), undefined, undefined, atk.weapons[0], { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, cat);
     const aRoll = { roll: 55, target: 40, success: verdictFixe(false), sl: drFixe(-1), isDouble: false };
     const res = finishMelee(atk, def, atk.weapons[0], aRoll, dRoll, 'social', {}, undefined, [], undefined, undefined, undefined, false, { base: sub.value, label: 'Intimidation', skillId: 'intimidation' }, undefined, undefined, cat);
     expect(res.defenderDetail?.mode).toBe('social');

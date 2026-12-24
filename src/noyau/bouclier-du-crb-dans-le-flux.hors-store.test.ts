@@ -7,7 +7,8 @@ import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE, reluDans } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { advanceTurn, applyAttackResult, maybeOpenDefense } from './combatFlow';
+import { advanceTurn, applyAttackResult } from './combatFlow';
+import { ouvrirLaDefense } from './defenseReactive.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { setEngaged } from '../engine/engagement';
@@ -42,7 +43,7 @@ function esquivePerdue(avecBouclier: boolean, moment: Moment): { netSL: number; 
     lancerLeRoundDu(banc);
   }
   imposerLesD100(21);
-  expect(maybeOpenDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre de défense s’ouvre').toBe(true);
+  expect(ouvrirLaDefense(banc.getState, banc.setState, vif(E), vif(H), MELEE), 'la fenêtre de défense s’ouvre').toBe(true);
   banc.getState().jetRegler('defense', 'reaction', 'esquive');
   banc.getState().jetLancer('defense');
   banc.getState().jetImposerLeResultat('defense', 80);

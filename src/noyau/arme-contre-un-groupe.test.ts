@@ -11,6 +11,7 @@ import { makeRNG } from '../engine/dice';
 import type { Weapon } from '../engine/types';
 import { firedWeapon } from './combatFlow';
 import { creatureToCombatant } from './monde/spawn';
+import { desDe } from '../engine/dice.testkit';
 
 const duCatalogue = (id: string): Weapon => weaponFromItem(itemFromTrappingById(id, idsDeTest)!);
 /** Une arme ordinaire qui porte la seule rune. */
@@ -24,7 +25,7 @@ const cible = (id: string) => creatureToCombatant(findCreatureById(id)!, 'cible'
 const contre = (arme: Weapon, id: string): Weapon => firedWeapon(findTrappingById, null, porteurDe(arme), cible(id), arme.uid);
 /** Les Dégâts du même jet (graine 6) sur la créature `id`, avec l'arme `arme` déjà liée. */
 const degats = (arme: Weapon, id: string): number => {
-  const res = resolveMelee(porteurDe(arme), cible(id), arme, makeRNG(6), { defense: 'aucune' });
+  const res = resolveMelee(porteurDe(arme), cible(id), arme, desDe(makeRNG(6)), { defense: 'aucune' });
   expect(res.hit).toBe(true);
   return res.damage!;
 };

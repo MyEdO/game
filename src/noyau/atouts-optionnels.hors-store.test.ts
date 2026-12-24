@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
 import { backstabWeapon, resolveMelee } from '../engine/combat';
-import { deSelonLaPlage } from '../engine/dice.testkit';
+import { deSelonLaPlage, desDe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingRef, weaponFromItem } from '../engine/items';
 import { hasQuality } from '../engine/qualities/dispatch';
@@ -80,7 +80,7 @@ describe('Atouts optionnels (AA 08 l.69-77, l.302)', () => {
     const { H, E, arme, banc } = ouvrirLattaque(true);
     const attaquant = combattantDeTest({ characteristics: { 'capacite-de-combat': 65 } });
     const defenseur = combattantDeTest({ bodyShape: 'humanoide' });
-    const roll = (w: Weapon) => resolveMelee(attaquant, defenseur, w, deSelonLaPlage((min, max) => max === 100 ? 10 : min), { defense: 'aucune' });
+    const roll = (w: Weapon) => resolveMelee(attaquant, defenseur, w, desDe(deSelonLaPlage((min, max) => max === 100 ? 10 : min)), { defense: 'aucune' });
     expect(roll(arme)).toMatchObject({ hit: true, attackerRoll: 10, critical: false });
     expect(roll(appliquerAtoutOptionnel(arme, 'empaleuse'))).toMatchObject({ hit: true, attackerRoll: 10, critical: true });
     expect(profil(firedWeapon(findTrappingById, banc.getState().scene, H, E))).toEqual(['defensive', 'taille']);

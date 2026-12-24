@@ -5,7 +5,7 @@
  * suite ou kit au sens d'`estSuiteVitest`/`estKitDeTest` (`scripts/guards/lib/fichierVitest.mjs`) —
  * module de test, pas de périmètre runtime.
  */
-import { applierDe, deStepResolved, rollTableStep, roulerDeEtape, roulerLeDeNu, tableStepResolved, type CascadeApplier } from './cascade';
+import { applierDe, deStepResolved, rollTableStep, roulerDeEtape, roulerLeDeNu, tableStepResolved, type CascadeApplier, stepInteraction } from './cascade';
 import type { Get, Set } from './flowTypes';
 import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
@@ -155,8 +155,8 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
 /**
  * JOUE UNE ÉTAPE de la cascade active, comme un joueur : sa voie RETENUE par `choisir` s'il la nomme, elle est LANCÉE (bande → chaque rangée non
  * roulée ; table ou dé nu → son dé ; jet → son dé — chacun POSÉ par `poser` s'il le fixe), TRANCHÉE
- * (choix → `choisir`, sinon son défaut authoré), puis VALIDÉE ; une Maladresse ou un Test de scène se tire et
- * s'applique par les verbes de son flux (`jetLancer(jet)`, `jetValider(jet)`). `auDeTombe` lit la fenêtre entre les dés et
+ * (choix → `choisir`, sinon son défaut authoré), puis VALIDÉE ; le jet d'un flux (attaque, défense, Test de scène) se tire et
+ * s'applique par ses verbes (`jetLancer(jet)`, `jetValider(jet)`). `auDeTombe` lit la fenêtre entre les dés et
  * la validation. Rend le `kind` de l'étape jouée (`undefined` si aucune cascade active).
  *
  * Pilote CANONIQUE de la cascade en test (#1426) : une copie par fichier dérive, et c'est ainsi qu'un
@@ -175,7 +175,7 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
   const voie = offerte?.voies && !offerte.result ? choisir?.(offerte) : undefined;
   if (voie !== undefined) get().jetRegler('cascade', 'voie', voie, offerte!.id);
   const cur = enCours();
-  if (cur?.jet === 'test') {
+  if (cur?.jet) {
     get().jetLancer(cur.jet);
     get().jetValider(cur.jet);
     return cur.kind;
@@ -280,6 +280,24 @@ export function tirerLesLocalisations(get: () => Jeu, de?: number): void {
   for (let p = get().pendingCascade; p && LOCALISATIONS.has(p.participants[p.cursor]?.kind ?? ''); p = get().pendingCascade) {
     avanceEtapeCascade(get, () => de);
   }
+}
+
+/** Joue la frappe que la fenêtre d'attaque tient, ses d100 posés à `d100`. #1474 */
+export function jouerLaFrappe(get: () => Jeu, d100: number): void {
+  if (get().pendingAttack?.result !== null) throw new Error('[cascade de test] aucune frappe tenue à jeter');
+  lesDesA(5, d100, () => get().jetLancer('attaque'));
+  get().jetValider('attaque');
+}
+
+/** Tire la sévérité d'une Blessure critique que sa fenêtre porte, son dé posé à `de` ou lancé ; rend l'étape, dont les
+ *  voies s'offrent. LDB 63 l.30 */
+export function tirerLaSeverite(get: () => Jeu, de?: number): CascadeStep {
+  const etape = (): CascadeStep | undefined => get().pendingCascade?.participants.find((e) => e.kind === 'deviation' && !e.committed);
+  const st = etape();
+  if (!st || stepInteraction(st) !== 'table') throw new Error('[cascade de test] aucune sévérité à tirer');
+  if (de === undefined) get().jetLancer('cascadeTirage', st.id);
+  else get().jetImposerLeResultat('cascadeTirage', de, st.id);
+  return etape()!;
 }
 
 /** Joue les étapes de la cascade ouverte, dés posés par `poser`, jusqu'à la première du genre `kind`, qu'il rend. */

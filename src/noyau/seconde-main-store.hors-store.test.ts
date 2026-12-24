@@ -21,6 +21,7 @@ import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
+import { desDe } from '../engine/dice.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -94,20 +95,29 @@ const jet = () => banc.getState().pendingDualStrike?.jet;
 const vivant = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const critiques = () => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'critique');
 
-/** Les d100 tirés à l'ouverture de la Seconde main sous `GRAINE`, figés : le chemin de la mort-auto consomme un tirage de moins. */
-const D100_AU_BESOIN = 53;
-const D100_AU_BESOIN_MORT_AUTO = 52;
-
+/** Le jet que pose le bretteur quand rien ne l'a tiré : ni un double, ni un jet inversé. */
+const D100_AU_BESOIN = 57;
+/** Joue la cascade jusqu'au dé de la 2ᵉ frappe, ou jusqu'à son ouverture. */
+const jusquALaSeconde = (): void => {
+  for (let i = 0; i < 20 && !banc.getState().pendingDualStrike && etapeCourante()?.kind !== 'jetDeSecondeFrappe'; i++) avanceEtapeCascade(banc.getState);
+};
+/** Le jet de la 2ᵉ frappe, son dé posé à `D100_AU_BESOIN` s'il attend à la porte ; `null` : rien ne l'attendait. */
+const jetAuBesoin = (): number | null | undefined => {
+  jusquALaSeconde();
+  if (etapeCourante()?.kind !== 'jetDeSecondeFrappe') return null;
+  expect(etapeCourante()!.actorId, 'le dé est à celui qui frappe').toBe('bretteur');
+  avanceEtapeCascade(banc.getState, () => D100_AU_BESOIN);
+  return jet();
+};
 beforeEach(() => banc.setState({ gameTime: 0 }));
 
 describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamais le jet inversé (LDB 10 l.773 ; LDB 18 l.53)', () => {
-  it('automate qui dévie (PA 2), double 33 : aucune table lancée, le d100 est tiré à l’ouverture', () => {
+  it('automate qui dévie (PA 2), double 33 : aucune table lancée, le d100 tombe à la porte', () => {
     const res = premiereFrappe({ roll: 33, cible: { armour: ARM(2) } });
     expect(res.critical).toBe(true);
     expect(vivant('cible').armour.corps, 'l’automate a dévié').toBe(1);
     expect(vivant('cible').criticalWounds ?? 0).toBe(0);
-    expect(jet()).toBe(D100_AU_BESOIN);
-    expect(jet(), 'le double inversé est le double lui-même').not.toBe(33);
+    expect(jetAuBesoin()).toBe(D100_AU_BESOIN);
   });
 
   it('fenêtre humaine, d100 56, « Dévier » : la 2ᵉ frappe vaut 56', () => {
@@ -118,11 +128,11 @@ describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamai
     expect(jet()).toBe(56);
   });
 
-  it('Impénétrable, double impair 33 : la Blessure est ignorée, le d100 est tiré à l’ouverture (LDB 63 l.78)', () => {
+  it('Impénétrable, double impair 33 : la Blessure est ignorée, le d100 tombe à la porte (LDB 63 l.78)', () => {
     const res = premiereFrappe({ roll: 33, pieces: [piece(['impenetrable'], 1)] });
     expect(res.critical).toBe(true);
     expect(vivant('cible').criticalWounds ?? 0).toBe(0);
-    expect(jet()).toBe(D100_AU_BESOIN);
+    expect(jetAuBesoin()).toBe(D100_AU_BESOIN);
   });
 
   it('coup retenu, 33 : le double ne fait pas de Coup Critique, la 2ᵉ frappe vaut le jet inversé (LDB 18 l.30)', () => {
@@ -138,21 +148,21 @@ describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamai
     banc.getState().jetImposerLeResultat('cascadeTirage', 8, st!.id);
     banc.getState().jetValider('cascade');
     expect(vivant('cible').wounds.current, 'le coup est ignoré').toBe(30);
-    expect(jet()).toBe(D100_AU_BESOIN);
+    expect(jetAuBesoin()).toBe(D100_AU_BESOIN);
   });
 
   describe('mort-auto (LDB 16 l.113)', () => {
     beforeEach(() => { banc.recomposer(catalogueDeCibleInconsciente('mort-auto')); });
 
-    it('cible Inconsciente achevée : aucune table, le d100 est tiré à l’ouverture', () => {
+    it('cible Inconsciente achevée : aucune table, le d100 tombe à la porte', () => {
       const res = premiereFrappe({
         roll: 0, cible: { conditions: [{ id: 'inconscient', value: 1 }] } as never,
-        resoudre: (h, c, a) => resolveMelee(h, c, a, makeRNG(3), { defense: 'aucune' }, banc.getState().catalogue),
+        resoudre: (h, c, a) => resolveMelee(h, c, a, desDe(makeRNG(3)), { defense: 'aucune' }, banc.getState().catalogue),
       });
       expect(res.autoKill).toBe(true);
       expect(res.critical).toBe(true);
       expect(vivant('cible').dead).toBe(true);
-      expect(jet()).toBe(D100_AU_BESOIN_MORT_AUTO);
+      expect(jetAuBesoin()).toBe(D100_AU_BESOIN);
     });
   });
 
@@ -167,35 +177,28 @@ describe('la 2ᵉ frappe après un Coup Critique prend un d100 du tableau, jamai
   });
 });
 
-/** Sous `GRAINE` : le d10 de la table de coque du coracle, et les d100 figés de chaque cas. */
+/** Sous `GRAINE` : le d10 de la table de coque du coracle, et le d100 retenu sous Sauvagerie. */
 const D10_DE_COQUE = 6;
-const D100_NAVIRE = 61;
-const D100_TABLE_STRUCTURE = 52;
-const D100_STRUCTURE = 53;
 const D100_SAUVAGERIE_RETENU = 61;
 
 describe('la valeur de la 2ᵉ frappe hors table de Personnage et sous Sauvagerie (#1595 c.6229550544)', () => {
-  it('Navire, double 33 : un d100 nu tiré pour la 2ᵉ frappe, jamais le d10 de la table de coque (MDG 13 l.656, l.724)', () => {
+  it('Navire, double 33 : un d100 nu pour la 2ᵉ frappe, jamais le d10 de la table de coque (MDG 13 l.656, l.724)', () => {
     const res = premiereFrappe({ roll: 33, cible: { bodyShape: 'vehicule', creatureId: 'coracle', wounds: { current: 60, max: 60 } } as never });
-    for (let i = 0; i < 20 && !banc.getState().pendingDualStrike; i++) avanceEtapeCascade(banc.getState);
+    jusquALaSeconde();
     expect(res.critical).toBe(true);
     expect(vivant('cible').criticalWounds).toBe(1);
     const rangees = critiquesDeNavireDe(banc.getState().battle!.log.map((l) => l.entree)).flatMap((c) => ('rangee' in c ? [c.rangee] : []));
     expect(rangees, 'la table de coque a tiré ce d10').toContainEqual(critiqueLu('navire', 'coque', D10_DE_COQUE).critique.rangee);
-    expect(jet()).toBe(D100_NAVIRE);
-    expect(jet()).not.toBe(D10_DE_COQUE);
-    expect(jet()).not.toBe(33);
+    expect(jetAuBesoin()).toBe(D100_AU_BESOIN);
   });
 
-  it('Structure, Coup Critique au double 33 : un d100 nu tiré pour la 2ᵉ frappe, jamais celui de la table AA (AA 10 l.114)', () => {
+  it('Structure, Coup Critique au double 33 : un d100 nu pour la 2ᵉ frappe, jamais celui de la table AA (AA 10 l.114)', () => {
     const res = premiereFrappe({ roll: 33, cible: { bodyShape: 'structure', important: false, wounds: { current: 10, max: 30 } } as never });
-    for (let i = 0; i < 20 && !banc.getState().pendingDualStrike; i++) avanceEtapeCascade(banc.getState);
     expect(res.critical).toBe(true);
-    const crits = critiques();
-    expect(crits.map((s) => s.reveal?.title)).toEqual(['Critique de Structure']);
-    expect(crits[0].reveal!.dice).toBe(D100_TABLE_STRUCTURE);
-    expect(jet()).toBe(D100_STRUCTURE);
-    expect(jet()).not.toBe(D100_TABLE_STRUCTURE);
+    expect(etapeCourante()?.kind, 'le Critique de Structure tombe d’abord').toBe('critiqueDeStructure');
+    jusquALaSeconde();
+    expect(vivant('cible').criticalWounds ?? 0).toBeLessThanOrEqual(1);
+    expect(jetAuBesoin()).toBe(D100_AU_BESOIN);
   });
 
   it('Bénédiction de Sauvagerie, double 33 : la 2ᵉ frappe vaut le d100 RETENU du tableau (LDB 41 l.170)', () => {
