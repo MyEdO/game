@@ -8,14 +8,13 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import type { Coeur } from '../../../engine/modeleDeProgression';
 import { POLITIQUES_DU_COEUR } from '../../../engine/politiqueDuCoeur';
-import { difficultySchema, formulaSchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
+import { perSLSchema, difficultySchema, formulaSchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import {
   conditionSurLaVue,
   executeesDe,
   jetSchema,
   passifsDe,
-  perSLSchema,
   retireParSoinsSchema,
   triggeredEffectSchema,
 } from '../grammaire/mecanique';

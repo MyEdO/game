@@ -1961,6 +1961,12 @@ export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return c.outOfRencontre === true || estTerrasse(c, cat);
 }
 
+/** `x` peut-il prendre `cible` pour cible d'une attaque : un adversaire en jeu (`campOf`), ou un combattant que vise sa pulsion
+ *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable. LDB 21 l.21 ; VDM 09 l.434 */
+export function peutPrendrePourCible(x: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), pulsion: readonly Pick<Combatant, 'id'>[] = []): boolean {
+  return (campOf(cible) !== campOf(x) || pulsion.some((c) => c.id === cible.id)) && !isOutOfAction(cible, cat) && !traitCapability(cible.traits, 'inattaquable', cat);
+}
+
 /** La primitive de bascule : `geste` joué sur `c` ; s'il le met hors de combat (`isOutOfAction`), `auteur` en est
  *  l'auteur (`misHorsDeCombatPar`), `null` quand le chemin n'en a pas. #5347 */
 export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, geste: () => T, cat: Catalogue = catalogueDuProcessus(), cause?: 'maladresseDeSoin'): T {

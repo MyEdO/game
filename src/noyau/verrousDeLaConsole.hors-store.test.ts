@@ -103,7 +103,7 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
   'determination-critique': { brise: false, sonne: false },
   'determination-etat': { brise: false, sonne: false },
   'determination-ivresse': { brise: false, sonne: false },
-  'remise-d-un-effet': { brise: true, sonne: true },
+  'geste-offert': { brise: true, sonne: true },
   'usage-objet': { brise: false, sonne: false },
   'abandon-poste': { brise: false, sonne: false },
 };

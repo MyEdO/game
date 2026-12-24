@@ -4,6 +4,7 @@
  */
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import { estDistrait } from '../engine/effetsActifs';
+import { gestesDesEffets } from '../engine/gesteOffert';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import { armeDuTraitArme } from '../engine/creatureEquip';
@@ -634,6 +635,7 @@ import { itemCapability } from '../engine/capabilities';
 import { mouvementDeVol } from '../engine/encumbrance';
 import {
   isOutOfAction,
+  peutPrendrePourCible,
   appliquerMortSubite,
   retirerLEtat,
   hasCondition,
@@ -2149,7 +2151,7 @@ export function resolveDualSecond(
 function dualStrikeTargets(get: Get<JeuAvecCatalogue>, attacker: Combatant, offWeapon: Weapon): Combatant[] {
   if (refusDeLArmeSansCible(get, attacker, offWeapon)) return [];
   return (get().battle?.combatants ?? []).filter((c) => {
-    if (campOf(c) === campOf(attacker) || isOutOfAction(c, catalogueDu(get())) || traitCapability(c.traits, 'inattaquable', catalogueDu(get()))) return false;
+    if (!peutPrendrePourCible(attacker, c, catalogueDu(get()))) return false;
     if (!attacker.pos || !c.pos) return true;
     const p = previewAttack(get, attacker, c, undefined, { weaponUid: offWeapon.uid });
     return p.inRange && !p.blocked;
@@ -5064,7 +5066,7 @@ function ciblesDeLaVolee(get: Get, attacker: Combatant, principale: Combatant, r
   if (!battle || !depuis || !principale.pos) return [];
   return combatantsWithinRadius(
     scene, principale.pos, porteeEnCases(rayonMeters, echelleDe(scene)), battle.combatants,
-    (c) => !isOutOfAction(c, cat) && (c === principale || (campOf(c) !== campOf(attacker) && !traitCapability(c.traits, 'inattaquable', cat))) && !castTargetSightBlocked(get, depuis, c),
+    (c) => (c === principale ? !isOutOfAction(c, cat) : peutPrendrePourCible(attacker, c, cat)) && !castTargetSightBlocked(get, depuis, c),
     (_centre, c) => distanceDeCombat(scene, principale, c, cat),
   );
 }
@@ -5529,7 +5531,7 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
     // Cible à portée et en Ligne de Vue : LDB 13 l.114 ; le plus proche d'abord est un choix de code. La LdV se tranche ici (`cibleDegagee`, au
     // point visé `pointVise` que vise aussi `resolveAttack`) AVANT le gate : un candidat masqué ne consomme aucun Test.
     const t0 = battle.combatants
-      .filter((f) => campOf(f) !== campOf(shooter) && !isOutOfAction(f, get().catalogue) && !traitCapability(f.traits, 'inattaquable', cat) && !!f.pos)
+      .filter((f) => peutPrendrePourCible(shooter, f, cat) && !!f.pos)
       .map((f) => ({ f, weapon: firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, f, undefined, battle.combatants, undefined, undefined, get().catalogue) }))
       .filter((x) => x.weapon.type === 'distance' && inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, shooter, x.f, x.weapon, get().catalogue)
         && !horsDuTirEnSelle(get(), battle, shooter, x.f, x.weapon, cat)) // AA 09 l.40
@@ -6568,7 +6570,7 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
 export function cleaveTargets(resolveTrapping: TrappingResolver, scene: Scene | null, battle: BattleState, attacker: Combatant, hitIds: string[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const echelle = echelleDe(scene);
   return battle.combatants.filter((c) => {
-    if (campOf(c) === campOf(attacker) || isOutOfAction(c, cat) || traitCapability(c.traits, 'inattaquable', cat) || hitIds.includes(c.id)) return false;
+    if (!peutPrendrePourCible(attacker, c, cat) || hitIds.includes(c.id)) return false;
     const weapon = firedWeapon(resolveTrapping, scene, attacker, c, undefined, battle.combatants, undefined, undefined, cat);
     return weapon.type === 'melee' && distanceDeLAttaque({ scene, battle }, attacker, c, weapon, cat) <= reachTiles(weapon, echelle);
   });
@@ -6854,7 +6856,7 @@ export function aiAvailableFreeAttack(get: Get, actor: Combatant): boolean {
   const battle = get().battle;
   if (!battle || battle.over || !actor.pos) return false;
   const target = battle.combatants.find(
-    (t) => campOf(t) !== campOf(actor) && !isOutOfAction(t, get().catalogue) && !traitCapability(t.traits, 'inattaquable', get().catalogue) && !!t.pos && auContact(get().scene, actor, t, get().catalogue),
+    (t) => peutPrendrePourCible(actor, t, get().catalogue) && !!t.pos && auContact(get().scene, actor, t, get().catalogue),
   );
   if (!target) return false;
   jouerSousLePiloteIA(get, actor, () => jouerLOffre(get, offreDuGeste(get, actor, undefined), target), target.id);
@@ -7049,7 +7051,7 @@ export function applyFreeAttackEffects(get: Get, set: SetFn, attacker: Combatant
 
 /** Cible d'une attaque gratuite : adversaire adjacent actif, valide pour `kind` (`freeAttackTargetOk`). */
 function freeAttackTarget(scene: Scene | null, battle: BattleState, c: Combatant, kind: AttackKind, cat: Catalogue): Combatant | undefined {
-  return battle.combatants.find((t) => campOf(t) !== campOf(c) && !isOutOfAction(t, cat) && !traitCapability(t.traits, 'inattaquable', cat) && !!t.pos && !!c.pos && auContact(scene, c, t, cat) && freeAttackTargetOk(scene, battle, c, kind, t, cat));
+  return battle.combatants.find((t) => peutPrendrePourCible(c, t, cat) && !!t.pos && !!c.pos && auContact(scene, c, t, cat) && freeAttackTargetOk(scene, battle, c, kind, t, cat));
 }
 
 /** La cible du geste qui joue l'offre gratuite `offre` de `c` : un adversaire valide au contact (`freeAttackTarget`) ;
@@ -7058,7 +7060,7 @@ function freeAttackTarget(scene: Scene | null, battle: BattleState, c: Combatant
  *  plus proche à valeur égale, aucune si elle ferait plus de mal aux siens. LDB 85 l.318 */
 function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, c: Combatant, offre: AttackOption, cat: Catalogue): Combatant | undefined {
   if (offre.targeting !== 'zone') return freeAttackTarget(scene, battle, c, offre.kind!, cat);
-  const foes = battle.combatants.filter((t) => campOf(t) !== campOf(c) && !isOutOfAction(t, cat) && !traitCapability(t.traits, 'inattaquable', cat) && !!t.pos && Number.isFinite(distanceDeContact(scene, c, t, cat))
+  const foes = battle.combatants.filter((t) => peutPrendrePourCible(c, t, cat) && !!t.pos && Number.isFinite(distanceDeContact(scene, c, t, cat))
     && !(offre.def && refusDeCibleDeManoeuvre(scene, battle, c, offre.def, t, cat)));
   const proches = foes.sort((a, b) => distanceDeContact(scene, c, a, cat) - distanceDeContact(scene, c, b, cat));
   const attaque = attaquesNaturelles(c.traits ?? [], cat).find((a) => a.cle === offre.id);
@@ -7709,7 +7711,7 @@ export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, s
     return { reason: 'cible-invalide', refus: { motif: 'projectileSansCible', sort: { id: spell.id } } };
   }
   if (spellIsOffensive(spell, cat) && campOf(target) !== campOf(caster) && traitCapability(target.traits, 'inattaquable', cat)) {
-    return { reason: 'cible-invalide', refus: { motif: 'projectileSansCible', sort: { id: spell.id } } };
+    return { reason: 'cible-invalide', refus: { motif: 'cibleInattaquable', qui: nomDe(target), sort: { id: spell.id } } };
   }
   if (target.dead && spell.domainId && target.corpsConsacre?.includes(spell.domainId.id)) {
     return { reason: 'cible-invalide', refus: { motif: 'corpsConsacre', qui: nomDe(target), sort: { id: spell.id } } };
@@ -8473,6 +8475,10 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const heroes = battle.combatants.filter((c) => campOf(c) === campAdverse && !isOutOfAction(c, get().catalogue));
   const squad = battle.combatants.filter((c) => campOf(c) === campOf(enemy) && !isOutOfAction(c, get().catalogue) && c.pos && c.id !== enemy.id);
   const pulsion = ciblesDePulsion(enemy, battle.combatants); // #3045
+  // Sans manœuvre sur soi ni geste offert, rien à demander à la barre.
+  const ouvertes = selfManeuversOf(enemy, get().catalogue).length || gestesDesEffets(enemy).length
+    ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() }).filter((o) => o.gate.ok)
+    : [];
   // Géométrie porteuse (Combat monté, LDB 14) → empreinte + Mouvement + cases bloquées.
   const geom = mountOf(battle, enemy) ?? enemy;
   const auContact = adversairesEngages({ active: enemy, battle }, get().catalogue).length > 0;
@@ -8560,7 +8566,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const smoke = smokeOf(battle);
   const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, enemy) : undefined; // LDB 10 l.767-773
   return {
-    echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
+    lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
     ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
     // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible de la Frénésie, ou qui
@@ -8583,12 +8589,10 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // impur a la liste complète des combattants). Vide en scène sans emplacement → aucun candidat (parité golden).
     servablePostes: servablePostes(get().scene, enemy, battle.combatants).filter(({ hull, poste }) => !equipeComplete(poste, battle.combatants, get().catalogue)
       && !(poste.item.kind === 'melee' && assiege(battle, enemy) && machineSansEmploi(battle, scene, hull.pos!, heroes, get().catalogue))).map(({ hull, poste }) => ({ hullId: hull.id, posteUid: poste.item.uid })),
-    // Les manœuvres sur soi que la barre du joueur lui offre ouvertes, désignées par leur argument `maneuverId` (#5042) ;
-    // sans manœuvre sur soi (`selfManeuversOf`), aucune à offrir.
-    manoeuvresSurSoiOffertes: selfManeuversOf(enemy, get().catalogue).length
-      ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() })
-        .flatMap((o) => (o.gate.ok && o.args.maneuverId ? [o.args.maneuverId] : []))
-      : [],
+    // Les manœuvres sur soi et les gestes de ses effets que la barre du joueur lui offre ouverts, désignés par leur argument
+    // (`maneuverId`, `gesteOffertId`) (#5042).
+    manoeuvresSurSoiOffertes: ouvertes.flatMap((o) => (o.args.maneuverId ? [o.args.maneuverId] : [])),
+    gestesOfferts: ouvertes.flatMap(({ args: { gesteOffertId, targetId } }) => (gesteOffertId ? [{ gesteId: gesteOffertId, ...(targetId ? { cibleId: targetId } : {}) }] : [])),
     structures: assiege(battle, enemy) ? cibles : undefined,
     ...(cibles.length ? {
       meleeDeStructure: {
@@ -8677,18 +8681,19 @@ export function surincantationDuMoteur(
 ): ReturnType<typeof aiOvercastPlan> & Pick<PendingCast, 'formeChoisie'> {
   if (!aiDriven(s, caster)) return {};
   const cat = catalogueDu(s);
-  const formeChoisie = formeDuMoteur(caster, spell, cat);
+  const lieu = faitsDuLieu(() => s);
+  const formeChoisie = formeDuMoteur(caster, spell, cat, lieu);
   return {
     ...(formeChoisie ? { formeChoisie } : {}),
-    ...aiOvercastPlan(s.scene, caster, { ...pc, formeChoisie }, spell, res, acteursEnJeu(s), spellSightOf(() => s), critChoice, cat, faitsDuLieu(() => s)),
+    ...aiOvercastPlan(s.scene, caster, { ...pc, formeChoisie }, spell, res, acteursEnJeu(s), spellSightOf(() => s), critChoice, cat, lieu),
   };
 }
 
 /** La forme que le moteur retient pour le lanceur qu'il conduit : celle qui vaut le plus (`spellActionValue`), la première à
  *  valeur égale. LDB 48 l.23 ; CRB 070 l.415 ; CRB 071 l.27 */
-const formeDuMoteur = (caster: Combatant, spell: SpellData, cat: Catalogue): string | undefined =>
+const formeDuMoteur = (caster: Combatant, spell: SpellData, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu>): string | undefined =>
   maxBy(formesAuChoix(spell, caster, cat), ({ id }) =>
-    spellActionValue(caster, spell, { kind: 'self' }, { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: id }))?.item.id;
+    spellActionValue(caster, spell, { kind: 'self' }, { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: id, lieu }))?.item.id;
 
 /** Surincantation d'un lanceur conduit par le moteur, pour toute source : le budget (`castOvercastBudget`) se
  *  dépense sur les axes du joueur (`castOvercastAxes`), vers ses candidats (`overcastTargetCandidates`) dans sa
@@ -8712,7 +8717,7 @@ export function aiOvercastPlan(
   const source = overcastSourceOf(spell);
   const surplus = castOvercastSurplus(spell, res, critChoice, caster, cat);
   if (surplus <= 0) return {};
-  const evalCtx = { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: pc.formeChoisie };
+  const evalCtx = { landProb: 1, refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, formeChoisie: pc.formeChoisie, lieu };
   const retenues = (sort: SortJoue, r: number, capacite: number): Combatant[] => (capacite <= 0 ? [] : overcastTargetCandidates(scene, pool, caster, pc.targetId, sort, r, sight, cat)
     .filter((t) => spellActionValue(caster, sort, { kind: 'unit', subject: t }, evalCtx) > 0 && !priereFeraitPecher(caster, sort.id, t.id, cat))
     // Hors combat, sans position, l'écart est NaN : 0 garde l'ordre du groupe.
@@ -8799,10 +8804,10 @@ export function overcastTargetCandidates(
 ): Combatant[] {
   const range = effectiveSpellRangeTiles(spell, caster, rangeSteps, echelleDe(scene), cat);
   const offensif = spellIsOffensive(spell, cat);
-  const camp = campOf(offensif ? caster : (pool.find((m) => m.id === targetId) ?? caster));
+  const camp = campOf(pool.find((m) => m.id === targetId) ?? caster);
   return pool.filter((m) => {
     if (m.id === targetId) return false;
-    if (offensif ? campOf(m) === camp || isOutOfAction(m, cat) || traitCapability(m.traits, 'inattaquable', cat) : campOf(m) !== camp || m.dead || m.outOfRencontre) return false;
+    if (offensif ? !peutPrendrePourCible(caster, m, cat) : campOf(m) !== camp || m.dead || m.outOfRencontre) return false;
     if (range != null && caster.pos && m.pos && distanceDeCombat(scene, caster, m, cat) > range) return false;
     // Ligne de Vue (LDB 46 l.121) : une cible supplémentaire doit aussi être visible du lanceur.
     return !spellSightBlocked(sight, caster, m, cat);
@@ -12218,13 +12223,13 @@ function poserLesReglages(get: Get, acteur: Combatant, jet: HostJet, gestes: rea
 }
 
 /** Ce qu'un geste de l'IA peut changer à son tour : armements, Action, Mouvement, position, Avantage dépensable,
- *  psychologie, objets. */
-function etatDuGeste(get: Get, acteur: Combatant): { armements: number; acted: boolean; mouvement: number; pos: string; avantage: number; psy: string; objets: string } {
+ *  psychologie, objets, gestes de ses effets. */
+function etatDuGeste(get: Get, acteur: Combatant): { armements: number; acted: boolean; mouvement: number; pos: string; avantage: number; psy: string; objets: string; gestes: string } {
   const battle = get().battle!;
   const moi = inBattleId(battle, acteur.id) ?? acteur;
   return {
     armements: tourEnCoursDe(battle, acteur.id)?.armements ?? 0, acted: battle.acted, mouvement: casesParcourues(battle), pos: moi.pos ? tileKey(moi.pos.x, moi.pos.y, moi.pos.z ?? 0) : '',
-    avantage: spendableAdvantage(battle, moi), psy: JSON.stringify(moi.psychState ?? []), objets: JSON.stringify(moi.items ?? []),
+    avantage: spendableAdvantage(battle, moi), psy: JSON.stringify(moi.psychState ?? []), objets: JSON.stringify(moi.items ?? []), gestes: JSON.stringify(gestesDesEffets(moi)),
   };
 }
 
@@ -13314,6 +13319,7 @@ function describeAiAction(a: EnemyAction): string {
     case 'empoignade': return `empoignade ${a.resolution}→${a.targetId}`;
     case 'servirLePoste': return `servirLePoste ${a.hullId}/${a.posteUid}`;
     case 'manoeuvreSurSoi': return `manoeuvreSurSoi ${a.maneuverId}`;
+    case 'gesteOffert': return `gesteOffert ${a.gesteId}${a.cibleId ? `→${a.cibleId}` : ''}`;
     case 'sortieDuCombat': return 'sortieDuCombat';
     case 'fin': return 'fin';
   }
@@ -13824,6 +13830,15 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
     case 'sortieDuCombat': {
       jouerSousLePiloteIA(get, enemy, (a) => a.quitterLeCombat());
       return get().battle && inBattleId(get().battle!, enemy.id)?.exitReason === 'fuite' ? undefined : advanceTurn(get, set);
+    }
+    case 'gesteOffert': {
+      // Le geste de son effet par le verbe du joueur ; refusé, son tour finit.
+      const { gesteId, cibleId } = action; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
+      const avant = etatDuGeste(get, enemy);
+      jouerSousLePiloteIA(get, enemy, (a) => a.jouerLeGesteOffert(enemy.id, gesteId, cibleId));
+      if (rienNaBouge(get, enemy, avant)) return advanceTurn(get, set);
+      armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'enemyAdvance'));
+      return;
     }
     case 'manoeuvreSurSoi': {
       // La manœuvre sur soi par le geste du joueur (#5042) ; refusée, son tour finit.

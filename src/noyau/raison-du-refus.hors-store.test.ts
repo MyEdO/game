@@ -178,7 +178,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   sansAtelier: [{ qui: HILDA, metier: { id: 'metier', spec: 'forgeron' } }],
   talentManquant: [{ qui: HILDA, talent: { id: 'lire-ecrire' } }],
   bourseInsuffisante: [{ cout: { gold: 1, silver: 2, brass: 3 } }],
-  rachatFerme: [{ rouvre: 1450 }],
+  gesteOffertFerme: [{ rouvre: 1450 }],
   charNeedsMentor: [{ qui: HILDA, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }],
   progressionRefusee: [
     { qui: HILDA, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } },
@@ -260,6 +260,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   sansLigneDeVue: [{ sort: { id: 'drain' } }],
   sansObjetVise: [{ sort: { id: 'drain' } }],
   corpsConsacre: [{ qui: HILDA, sort: { id: 'drain' } }],
+  cibleInattaquable: [{ qui: HILDA, sort: { id: 'drain' } }],
   componentAlreadyBound: [{ objet: DAGUE, sort: { id: 'drain' } }],
   quota: [{ sort: { id: 'drain' }, liste: MULE, n: 3 }],
   sortDejaConnu: [{ qui: HILDA, sort: { id: 'drain' } }],

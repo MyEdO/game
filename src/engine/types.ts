@@ -817,10 +817,10 @@ export interface ActiveEffect {
   /** Flow joué sur le porteur quand CET effet s'achève (op `atExpiry`) : fin de Rounds (`tickDurations`), purge
    *  d'horloge (`purgeClockEffects`) ou Dissipation (`dissipateSpell`). LDB 71 l.20 ; VDM 04 l.339 ; LDB 46 l.160 */
   flowAtExpiry?: import('./flowCore').Flow;
-  /** Ce que le porteur joue à son gré pour se remettre de la source de CET effet (op `rachat`), et la durée en minutes de
-   *  ce que ce Flow pose (`seRemettre`), absente quand il se rejoue aussitôt ; `rouvre` : la minute de jeu avant laquelle
-   *  son Test résolu ne se rejoue pas. MSRC 04 l.211 ; ZI 13 l.972 */
-  rachat?: { flow: import('./flowCore').Flow; minutes?: number; rouvre?: number };
+  /** Le geste que CET effet offre à son porteur tant qu'il dure (op `gesteOffert`, verbe `jouerLeGesteOffert`) ; `rouvre` : la
+   *  minute de jeu avant laquelle, résolu, il ne se rejoue pas ; `joueAuRound` : le Round où il s'est joué gratuitement.
+   *  MSRC 04 l.211 ; ZI 13 l.972 ; LDB 13 l.106 */
+  gesteOffert?: Omit<Extract<import('./ops').GameOp, { op: 'gesteOffert' }>, 'op' | 'sansEcheance'> & { rouvre?: number; joueAuRound?: number };
   /** Effets déclenchés que le porteur porte tant que CET effet dure (op `effetsDeclenches`), énumérés par `effectSourcesOf`
    *  comme ceux d'un Trait. LRCC 23 l.245 */
   effects?: import('./flowCore').TriggeredEffect[];

@@ -9,12 +9,12 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
+  perSLSchema,
   enumNomme,
   castingNumberModSchema,
 } from '../grammaire/valeurs';
 import {
   armourBypassSchema,
-  perSLSchema,
   portesSansDuree,
   sujetDuJetSchema,
   mecaniqueDe,

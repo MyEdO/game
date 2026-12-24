@@ -31,8 +31,8 @@ import { itemFromTrappingById } from '../engine/items';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
 import { CRITIQUE_DOCS, critTableKeyFor } from '../data/criticals';
-import { rachatsPortes } from '../engine/rachat';
-import { jouerLeRachat } from './consumableFlow';
+import { gestesDesEffets } from '../engine/gesteOffert';
+import { lancerLeGesteOffert } from './consumableFlow';
 import { resolveCritique } from '../engine/critical';
 import { makeRNG } from '../engine/dice';
 import { valeurAuxDes } from '../engine/formule';
@@ -146,20 +146,20 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
  *    des bandes d'équipage (`bandeTriggeredTest`) ;
  *  - il vit dans le `flow` d'une op `atExpiry` (`sousLeFlowDe`) → la porte des fins d'effet
  *    (`jouerLesFinsDEffet`), qui prime sur celle du consommable qui pose l'effet ;
- *  - il vit dans le `flow` d'une op `rachat` → la porte de qui se remet d'un effet porté (`jouerLeRachat`) ;
+ *  - il vit dans le `flow` d'une op `gesteOffert` → la porte de qui joue le geste d'un effet porté (`lancerLeGesteOffert`) ;
  *  - il EST le Flow bu d'une possession (chemin `.consumable…`, hors greffe d'arme `onHitEffects` et hors effet
  *    déclenché qu'il pose, `effects[…]`) →
  *    la porte du consommable (`utiliserLObjet`, ou, sous un choix du buveur (`sousUnChoix`), son Flow joué de la
  *    branche prise, `runConsumable`) ;
  *  - sinon la porte générale des effets déclenchés (`routeTriggeredTest`).
  */
-type Porte = 'maladie' | 'bande' | 'expiration' | 'rachat' | 'consommable' | 'generale';
+type Porte = 'maladie' | 'bande' | 'expiration' | 'gesteOffert' | 'consommable' | 'generale';
 function porteDe(n: Noeud): Porte {
   if (porteDeMaladie(n)) return 'maladie';
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   if (ops.some((o) => o.op === 'fall' && 'table' in o.hauteur)) return 'bande';
   if (sousLeFlowDe(n, 'atExpiry')) return 'expiration';
-  if (sousLeFlowDe(n, 'rachat')) return 'rachat';
+  if (sousLeFlowDe(n, 'gesteOffert')) return 'gesteOffert';
   if (/^\.consumable/.test(n.chemin) && !/onHitEffects|\.effects\[/.test(n.chemin)) return 'consommable';
   return 'generale';
 }
@@ -312,14 +312,14 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
       draineCascade(get);
       return { jouee: true, poses };
     }
-    case 'rachat': {
-      // L'effet porteur du nœud, posé sur le sujet comme l'op `rachat` le pose, puis racheté.
-      const effet: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'clock', until: get().gameTime + 60 }, rachat: { flow: n.node as NonNullable<ActiveEffect['rachat']>['flow'], minutes: 10 }, ...(n.source ? { source: n.source } : {}) };
+    case 'gesteOffert': {
+      // L'effet porteur du nœud, posé sur le sujet comme l'op `gesteOffert` le pose, puis joué.
+      const effet: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'clock', until: get().gameTime + 60 }, gesteOffert: { flow: n.node as NonNullable<ActiveEffect['gesteOffert']>['flow'], minutes: 10 }, ...(n.source ? { source: n.source } : {}) };
       set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, activeEffects: [...(c.activeEffects ?? []), effet] } : c)) as never });
       const porteur = get().party[2];
-      const [porte] = rachatsPortes(porteur);
-      if (!porte) throw new Error('porte `rachat` sans rachat porté : l’entité porteuse manque au nœud');
-      jouerLeRachat(get, set, porteur, porte);
+      const [porte] = gestesDesEffets(porteur);
+      if (!porte) throw new Error('porte `gesteOffert` sans geste porté : l’entité porteuse manque au nœud');
+      lancerLeGesteOffert(get, set, porteur, porte, undefined);
       return { jouee: true, poses };
     }
     case 'consommable': {

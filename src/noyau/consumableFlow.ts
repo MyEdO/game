@@ -33,7 +33,7 @@ import type { Applique } from '../engine/faits';
 import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
-import type { RachatPorte } from '../engine/rachat';
+import type { GesteOffertPorte } from '../engine/gesteOffert';
 import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { executerFlow, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
@@ -202,15 +202,23 @@ function jouerSurSonPorteur(
   }
 }
 
-/** `hero` joue le rachat `rachat` (`refusDeRachat` l'admet) : ce que son Test pose tient ses minutes, sans survivre à l'effet
- *  dont il se remet, et son résultat, quel qu'il soit, le ferme d'autant (op `fermerLeRachat`) ; sans minutes, il se rejoue aussitôt.
- *  MSRC 04 l.211 ; ZI 13 l.972 */
-export function jouerLeRachat(get: Get, set: SetFn, hero: Combatant, { effet, until }: RachatPorte): void {
-  const { flow: test, minutes } = effet.rachat;
-  if (test.kind !== 'test') throw new Error('jouerLeRachat : le rachat ne s’ouvre pas par un Test');
-  if (minutes === undefined) return jouerSurSonPorteur(get, set, hero, test, { untilTime: undefined, label: effet.label, source: effet.source });
-  const untilTime = Math.min(get().gameTime + minutes, until);
-  const resolu = (suite: FlowDuMoteur): FlowDuMoteur => ({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'fermerLeRachat' }] } }, suite] });
-  jouerSurSonPorteur(get, set, hero, { ...test, reussite: resolu(test.reussite), echec: resolu(test.echec) }, { untilTime, label: effet.label, source: effet.source });
+/** `porteur` joue le geste que lui offre `effet` (`refusDuGesteOffert` l'admet), sur l'adversaire `cible` quand le geste en vise un
+ *  (en combat), sur lui-même sinon : ce que le geste pose tient ses minutes, sans survivre à l'effet, et son résultat, quel qu'il soit,
+ *  le ferme d'autant (op `fermerLeGesteOffert`) ; sans minutes, il se rejoue aussitôt. MSRC 04 l.211 ; ZI 13 l.972 ; VDM 10 l.398 */
+export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { effet }: GesteOffertPorte, cible: Combatant | undefined): void {
+  const { gesteOffert: { flow: geste, minutes }, duration, label, source, sourceSpellId } = effet;
+  const { battle, gameTime } = get();
+  const echeance = Math.min(minutes === undefined ? Infinity : gameTime + minutes, duration.scale === 'clock' ? duration.until : Infinity);
+  const untilTime = Number.isFinite(echeance) ? echeance : undefined;
+  const resolu = (suite: FlowDuMoteur): FlowDuMoteur => ({ kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'fermerLeGesteOffert' }] } }, suite] });
+  const flow = minutes === undefined ? geste : geste.kind === 'test' ? { ...geste, reussite: resolu(geste.reussite), echec: resolu(geste.echec) } : resolu(geste);
+  if (!battle) return jouerSurSonPorteur(get, set, porteur, flow, { untilTime, label, source });
+  runCombatFlow({
+    get, set, target: cible ?? porteur, caster: porteur, label, groupe: drinkerCtx(get(), porteur).party,
+    opsCtx: {
+      now: gameTime, round: battle.round, label, ...(source ? { source } : {}), ...(sourceSpellId ? { sourceSpellId } : {}),
+      ...(untilTime !== undefined ? { defaultUntilTime: untilTime } : duration.scale === 'rounds' ? { defaultDurationRounds: duration.left } : {}),
+    },
+  }, flow);
 }
 

@@ -156,6 +156,8 @@ const NOMMES = [
   'incantation|focalisation|seconde-vue',
   // `drLuSchema` (#5363, #6288) : le DR que lit une échelle « par +N DR » ou un palier. LRCC 23 l.235 ; LDB 47 l.17 ; CRB 070 l.77
   'incantation|option',
+  // `coutDuGesteOffertSchema` : la part du tour d'un geste offert, hors l'Action. LDB 13 l.106
+  'mouvement|gratuit',
   // Les réglages d'incantation de `regles.json` (#7377). LDB 46 ; VDM 02 ; CRB 070
   'lance|lanceEtDizaines',
   'net|incantation',

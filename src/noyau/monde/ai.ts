@@ -65,24 +65,29 @@ import { structureImmune } from '../../engine/structures';
 import { effectiveChar } from '../../engine/characteristics';
 import {
   finite,
+  harmOfOps,
   expectedDamage,
   hitProbability,
   type OptionsDeLaFrappe,
   HORIZON_DE_BENEFICE,
   isNeutralized,
   spellActionValue,
+  type OpEvalCtx,
   type SuitesDeLaTouche,
   opValue,
   valeurNetteDeZone,
 } from './aiSpellValue';
 import { opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { selfManeuversOf } from '../../engine/creatureAttacks';
-import { spellEffectOps } from '../../engine/flowCore';
+import { spellEffectOps, spellOps, spellOpsVisees } from '../../engine/flowCore';
+import { gestesDesEffets } from '../../engine/gesteOffert';
+import type { GameOp } from '../../engine/ops';
+import { garanti } from '../../lib/garanti';
 
 import { findDoctrineById, findTrappingById, type DoctrineData, type SpellData } from '../../data';
 import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import { hasCondition, canTakeAction, pionsQuiBlessent, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
+import { hasCondition, canTakeAction, pionsQuiBlessent, isActionLocked, restrictingConditions, COND, peutPrendrePourCible } from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
@@ -91,7 +96,6 @@ import { directionVers, type Dir8 } from '../../geometry/dir8';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import {
   hasAutoClimb,
-  traitCapability,
   isBestial,
   isTerritorial,
   isMindless,
@@ -196,10 +200,13 @@ export type EnemyAction =
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
   | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 12) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
   | { kind: 'manoeuvreSurSoi'; maneuverId: string } // capacité SUR SOI (`ciblage: 'soi'`), jouée par le verbe `manoeuvrerSurSoi`
+  | { kind: 'gesteOffert'; gesteId: string; cibleId?: string } // geste qu'un effet lui offre, joué par le verbe `jouerLeGesteOffert`
   | { kind: 'sortieDuCombat' } // le fuyard acculé à une issue du plateau quitte la rencontre (`quitterLeCombat`)
   | { kind: 'fin' }; // rien à faire, passe la main
 
 export interface EnemyTurnInput {
+  /** Le monde et le lieu des acteurs, que lisent les Conditions d'un sort évalué ; absent d'une décision isolée. */
+  lieu?: OpEvalCtx['lieu'];
   catalogue?: Catalogue;
   /** Résolution du projet, fournie par le tour du noyau. Une décision isolée utilise le catalogue. */
   resolveTrapping?: TrappingResolver;
@@ -274,6 +281,9 @@ export interface EnemyTurnInput {
   /** Les manœuvres sur soi que la barre du joueur OFFRE ouvertes au porteur (`offresDeLActif`), par id, posées par
    *  l'appelant : seules celles-là sont candidates. */
   manoeuvresSurSoiOffertes: readonly string[];
+  /** Les gestes que ses effets offrent au porteur (`gestesDesEffets`) et que la barre du joueur OFFRE ouverts, chacun sur sa
+   *  cible (`offresDeLActif`). ABSENT = aucun. */
+  gestesOfferts?: readonly { gesteId: string; cibleId?: string }[];
   /** Structures destructibles encore debout (porte/mur, `isStructure`), surfacées par l'appelant impur.
    *  Une arme de SIÈGE les cible (`AA 10 l.138`) — l'Atout Siège (×2 aux structures, `woundsFromHit`) fait
    *  que la valeur d'une telle attaque est NATURELLEMENT élevée → une pièce de siège PRIORISE la porte.
@@ -546,6 +556,7 @@ const TIER = {
   incantationDeZone: 0, // ZdE couvrant ≥2 héros (LDB 47 l.28)
   focalisation: 1, // Focalisation d'un sort infaisable d'un jet (LDB 46)
   manoeuvreSurSoi: 2, // capacité SUR SOI (forme de combat lycanthrope) — self-buff, prioritaire comme une incantation
+  gesteOffert: 2, // geste qu'un effet offre
   incantation: 2, // sort offensif mono-cible
   rechargement: 3, // recharge d'une arme à Recharge
   tir: 4, // tir à distance
@@ -555,8 +566,11 @@ const TIER = {
   servirLePoste: 7, // servir une pièce de siège (préparation) — faute de mieux
 } as const;
 
-/** Les candidats qui ne coûtent pas l’Action du tour : le Mouvement (LDB 13 l.14), servir une pièce (LDB 13 l.106). */
-const SANS_L_ACTION: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'servirLePoste']);
+/** Les candidats qu’une Action dépensée ne ferme pas : le Mouvement (LDB 13 l.14), servir une pièce (LDB 13 l.106), un geste
+ *  offert, dont l’offre a déjà jugé le coût. */
+const SANS_L_ACTION: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'servirLePoste', 'gesteOffert']);
+/** Les candidats qui prennent le Mouvement du tour. LDB 13 l.14 */
+const DU_MOUVEMENT: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'poussee']);
 
 /**
  * argmax déterministe (Lot 3) : meilleur candidat par UTILITÉ décroissante. Tie-break STABLE à utilité
@@ -590,7 +604,7 @@ function argmax(cands: Candidate[]): Candidate | null {
  *  d'une cible de l'IA part de là. #3045 ; RM 48 l.257-259 */
 export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'catalogue'>): Combatant[] {
   const ignores = effetsAgissants(input.enemy).flatMap((e) => (e.spell && e.passive?.some((o) => o.op === 'detourneDuLanceur') && (!e.detourneVers || input.heroes.some((h) => h.id === e.detourneVers)) ? [e.spell.casterId] : []));
-  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))].filter((c) => !ignores.includes(c.id) && !traitCapability(c.traits, 'inattaquable', input.catalogue));
+  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))].filter((c) => !ignores.includes(c.id) && peutPrendrePourCible(input.enemy, c, input.catalogue, input.ciblesDePulsion));
 }
 
 /** Les combattants que lit le Surnombre d'une décision (LDB 14 l.110) : ceux de la bataille, à défaut l'escouade et
@@ -1236,6 +1250,10 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // une APPROCHE de mêlée (le lanceur/tireur reste en place). MÊLÉE reste possible (un acculé se défend).
   let committingPrep = false;
 
+  /** Ce que l'ennemi gagne à subir `ops` : un coût sur soi n'est pas un gain (#6035). */
+  const gainSurSoi = (ops: readonly GameOp[]): number => ops.filter((o) => !opIsDamage(o) && !opIsHostileControl(o))
+    .reduce((n, o) => n + opValue(o, enemy, enemy, { refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu }), 0);
+
   // === FORME DE COMBAT (op `transform`) — capacité SUR SOI octroyée par un trait (Métamorphose lycanthrope,
   // Middenheim p.116). La forme alternative est un buff PERSISTANT : utilité = Σ `opValue` de ses ops (le
   // `transform` mesure le gain de combat réel du clone transformé). Seules les manœuvres que la barre du joueur
@@ -1243,12 +1261,19 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
   for (const def of selfManeuversOf(enemy, input.catalogue)) {
     if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
-    let v = 0;
-    for (const e of def.effects ?? []) for (const o of spellEffectOps(e.flow)) {
-      if (opIsDamage(o) || opIsHostileControl(o)) continue; // un coût sur soi n'est pas un gain (#6035)
-      v += opValue(o, enemy, enemy, { refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
-    }
+    const v = gainSurSoi((def.effects ?? []).flatMap((e) => spellEffectOps(e.flow)));
     if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: v, targetId: enemy.id, coord: pos });
+  }
+
+  // === GESTES OFFERTS par ses effets (op `gesteOffert`) : ce que l'adversaire choisi en subit, compté comme un coup, et ce
+  // que l'ennemi y gagne, compté comme une manœuvre sur soi.
+  for (const { gesteId, cibleId } of input.gestesOfferts ?? []) {
+    const { flow } = garanti(gestesDesEffets(enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet.gesteOffert;
+    const cible = cibleId === undefined ? undefined : adversaires.find((c) => c.id === cibleId);
+    if (cibleId !== undefined && !cible) continue;
+    const mal = cible ? harmOfOps(enemy, cible, spellOpsVisees(flow, 'target'), cat) : 0;
+    const v = gainSurSoi(cible ? spellOps(flow, 'caster') : spellEffectOps(flow)) + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal }) : 0);
+    if (v > 0) candidates.push({ action: { kind: 'gesteOffert', gesteId, ...(cible ? { cibleId: cible.id } : {}) }, kind: 'gesteOffert', utility: v, targetId: (cible ?? enemy).id, coord: pos });
   }
 
   // === SORTS (énumération UNIFIÉE, op-driven) — un évaluateur unique, aucun planner par-catégorie ====
@@ -1260,7 +1285,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     for (const sp of spells) {
       const sort = { spell: sp.id, ...(sp.supportUid !== undefined ? { supportUid: sp.supportUid } : {}) };
       if (sp.active) continue; // Unicité : un effet/une invocation de CE sort est déjà actif → on ne le relance pas
-      const ctx = (cible: Combatant | null) => ({ landProb: sp.landProb(cible), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, arrivee: sp.arrivee });
+      const ctx = (cible: Combatant | null) => ({ landProb: sp.landProb(cible), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu, arrivee: sp.arrivee });
       const prix = (chance: number): number => (sp.prixDeLaLecture ?? 0) * chance;
       if (focalisable(sp) && sp.shape !== 'self' && spellIsOffensive(sp.data, input.catalogue)) {
         // Focalisation (LDB 46 l.128-132) : le sort se lance au NI 0 après `rounds` Rounds. Son utilité (valeur et
@@ -1270,7 +1295,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         const contactFallback = adjacentFoes.length > 0 && (hasMeleeWeapon || canShoot);
         if (!contactFallback && refEnemy) {
           const { rounds, landProbNI0 } = sp.focusState;
-          const full = spellActionValue(enemy, sp.data, { kind: 'unit', subject: refEnemy, ...suitesDe(sp, refEnemy) }, { landProb: landProbNI0(sp.shape === 'single' ? refEnemy : null), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue });
+          const full = spellActionValue(enemy, sp.data, { kind: 'unit', subject: refEnemy, ...suitesDe(sp, refEnemy) }, { landProb: landProbNI0(sp.shape === 'single' ? refEnemy : null), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, lieu: input.lieu });
           if (full > 0) {
             const survival = Math.max(0.1, Math.min(1, 1 - dangerAt(pos) / Math.max(1, enemy.wounds.current)));
             const utility = (Weff.damageDealt * full + Weff.threat * threatOf(refEnemy)) * survival / (rounds + 1);
@@ -1474,7 +1499,15 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).slice(0, 8).map((c) => ({ kind: c.kind, spell: (c.action as { spell?: string }).spell, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
     && (!input.sansAction || SANS_L_ACTION.has(c.kind)));
-  const chosen = argmax(priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables);
+  const permis = priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables;
+  const meilleur = argmax(permis);
+  // Un geste offert gratuit, ou d'un Mouvement que l'action retenue ne prend pas, ne remplace rien : il se joue avant elle.
+  const enPlus = argmax(permis.filter(({ action }) => {
+    if (action.kind !== 'gesteOffert') return false;
+    const cout = gestesDesEffets(enemy).find((g) => g.id === action.gesteId)?.effet.gesteOffert.cout;
+    return cout === 'gratuit' || (cout === 'mouvement' && !!meilleur && !DU_MOUVEMENT.has(meilleur.kind));
+  }));
+  const chosen = enPlus ?? meilleur;
   if (chosen) return { action: chosen.action, utilite: chosen.utility };
 
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,

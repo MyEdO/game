@@ -177,7 +177,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/qualities/dispatch.ts', "Aiguillage des qualités d'arme/armure"],
   ['src/engine/qualities/ids.ts', 'Identifiants de qualités'],
   ['src/engine/qualities/types.ts', 'Types de qualités'],
-  ['src/engine/rachat.ts', 'Rachat d’un effet : le Test que son porteur joue pour s’en remettre'],
+  ['src/engine/gesteOffert.ts', 'Geste qu’un effet offre à son porteur tant qu’il dure : Action, Mouvement ou geste gratuit'],
   ['src/engine/relations.ts', 'Relations entre entités'],
   ['src/engine/remedesDuCommerce.ts', 'Remèdes du commerce : groupe de symptômes, prix et Difficulté'],
   ['src/engine/recharge.ts', 'Recharge d’un pouvoir d’objet : usages par période'],

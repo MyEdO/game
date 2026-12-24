@@ -75,7 +75,7 @@ import type {
   IdDePorteurDAvancement,
   IdDObjetDuCatalogue,
   IdDeNiveau,
-  IdDAffliction,
+  IdDeGesteOffert,
   IdDeMotivation,
   IdDUsage,
 } from './designations';
@@ -218,9 +218,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   focaliserLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
   quitterLaFocalisation: (lanceurId: IdDeCombattant) => void;
-  /** `porteurId` tente de se remettre de `affliction` par un Test : un État qu'il porte, en combat (LDB 16 l.66, l.84), ou
-   *  un effet qui le permet (`rachatsPortes`), en combat pour son Action comme hors combat (MSRC 04 l.211). */
-  seRemettre: (porteurId: IdDeCombattant, affliction: IdDAffliction) => void;
+  /** `porteurId` tente, en combat, de se remettre par un Test de l'État `etat` qu'il porte (LDB 16 l.66, l.84). */
+  seRemettre: (porteurId: IdDeCombattant, etat: IdDeCondition) => void;
+  /** `porteurId` joue le geste `gesteId` qu'un de ses effets lui offre (`gestesDesEffets`), sur l'adversaire en vue `cibleId` quand
+   *  le geste en vise un : en combat pour sa part du tour, comme hors combat (MSRC 04 l.211 ; VDM 10 l.398). */
+  jouerLeGesteOffert: (porteurId: IdDeCombattant, gesteId: IdDeGesteOffert, cibleId?: IdDeCombattant) => void;
   /** Dissipe le Sort permanent `spellId` que porte `porteurId`, pour l'Action de `lanceurId` (LDB 46 l.158-162). */
   dissiperLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, porteurId: IdDeCombattant) => void;
   /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise, sous sa préparation `preparation` ou celle par défaut,

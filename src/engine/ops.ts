@@ -82,6 +82,7 @@ import type { TermeDeBareme } from './modeleDeProgression';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import {
+  perSLSchema,
   effetDurableSchema,
   type EnvironnementDeScene,
   type MatiereDArmure,
@@ -93,7 +94,6 @@ import type {
   GameOp,
   OpPassive,
   fenetreDeDeterminationSchema,
-  perSLSchema,
   senseSchema,
 } from '../data/schemas/grammaire/mecanique';
 import { bypassedAP } from './armourBypass';
@@ -245,7 +245,7 @@ import { norm } from '../lib/normalize';
 import { armeAuProfilDeLaForme, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
 import { formeDeLaMetamorphose, polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, jusquAuDebutDuProchainTourDe, type Duration } from './duration';
-import { fermerLeRachat } from './rachat';
+import { fermerLeGesteOffert } from './gesteOffert';
 import { effetsAgissants, memeSource, suspendSource } from './suspension';
 import { eligibleTalent } from './grimoire';
 import { tirerLeSort } from './lecture'; // cycle runtime (lecture→items→ops) : appelé à l'application, jamais à l'init du module
@@ -1288,9 +1288,9 @@ function dureePortee(o: OpDuree & { op: string }, ctx: OpsCtx, sujets: SujetsDeF
 }
 
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
- *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`), passifs (`passive`) ou Flow à jouer pour s'en remettre (`rachat`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
+ *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`), passifs (`passive`) ou geste offert au porteur (`gesteOffert`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
  *  de Durée incluse. L'effet garde de ce contexte ce que le re-jeu relaie : l'origine du coup et le DR d'Incantation. VDM 10 l.518 */
-function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'rachat' | 'effectId' | 'passive'>, ctx: OpsCtx, duration?: Duration): void {
+function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'gesteOffert' | 'effectId' | 'passive'>, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
   target.activeEffects.push({
     label: nomDeSource(ctx), bonus: 0,
@@ -2942,15 +2942,16 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         poserUnPorteur(target, { flowAtExpiry: o.flow }, ctx);
         break;
       }
-      case 'rachat': {
-        const duree: Duration = o.sansEcheance ? { scale: 'permanent' } : durationFromCtx(ctx);
-        poserUnPorteur(target, { rachat: { flow: o.flow, ...(o.minutes !== undefined ? { minutes: o.minutes } : {}) } }, ctx, garanti(o.sansEcheance || duree.scale === 'clock' ? duree : undefined, 'rachat', 'échéance d’horloge de la source'));
+      case 'gesteOffert': {
+        const { op: _op, sansEcheance, ...geste } = o;
+        const duree: Duration = sansEcheance ? { scale: 'permanent' } : durationFromCtx(ctx);
+        poserUnPorteur(target, { gesteOffert: geste }, ctx, garanti(sansEcheance || duree.scale !== 'permanent' ? duree : undefined, 'gesteOffert', 'durée de la source'));
         break;
       }
-      case 'fermerLeRachat': {
+      case 'fermerLeGesteOffert': {
         const duree = durationFromCtx(ctx);
         const ref = effectRef(ctx);
-        if (ref && duree.scale === 'clock') fermerLeRachat(target, ref, duree.until);
+        if (ref && duree.scale === 'clock') fermerLeGesteOffert(target, ref, duree.until);
         break;
       }
       case 'effetsDeclenches': {

@@ -153,10 +153,12 @@ import {
   graviteDeFractureSchema,
   sourceRefSchema,
   symptomSeveritySchema,
+  drLuSchema,
+  perSLSchema,
   tirageSchema,
   type FormuleAuPeche,
 } from './valeurs';
-import { lireLesCiblesPsy, qualityRefSchema, refuserLaFourchette, traitInstanceSchema, type TraitPose } from './reference';
+import { lireLesCiblesPsy, qualityRefSchema, refuserLaFourchette, traitInstanceSchema, traitInvoqueSchema, type TraitPose } from './reference';
 import {
   affinerAvecCatalogues,
   idDe,
@@ -324,18 +326,11 @@ const MESSAGE_DUREE_DE_DIVINITE = 'durée EXCLUSIVE : « durationHours » (heure
 /** Forme d'une `zone`. */
 export const zoneShapeSchema = enumNomme({ disc: 'disque', wall: 'mur' });
 
-/** Le DR qu'une échelle ou un palier lit ; absent : celui du Test courant. LRCC 23 l.235 ; LDB 47 l.17 ; LDB 42 l.13 */
-const drLuSchema = enumNomme({ incantation: "du Test d'Incantation", option: 'alloué à l’option du Sort' });
-/** `PerSL` (`src/engine/ops.ts`) — échelle « par +N DR » d'un payload d'op. */
-export const perSLSchema = nommerChamps(z.strictObject({ every: z.number().min(1), amount: z.number(), onFailure: z.boolean().optional(), de: drLuSchema.optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional(), /** VDM 08 l.374 ; VDM 10 l.398 */ max: z.number().positive().optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, onFailure: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" }, max: { label: "ajout au plus" } });
-
 /** Une échelle dont chaque palier ajoute une quantité lue une fois le Test joué. LDB 50 l.94 */
 const perSLEnFormuleSchema = nommerChamps(z.strictObject({ ...perSLSchema.shape, amount: formuleAuDRSchema }), { ...metaDesChamps(perSLSchema, { exigees: true }), amount: { label: 'quantité', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } });
 
-/** Un Trait ajouté à une créature invoquée, son Indice accru au DR du jet. VDM 08 l.374 */
-const traitInvoqueSchema = nommerNoeud(nommerChamps((traitInstanceSchema as unknown as z.ZodObject).safeExtend({ indicePerSL: perSLSchema.optional() }), {
-  ...metaDesChamps(traitInstanceSchema as unknown as z.ZodObject, { exigees: true }), indicePerSL: { label: 'Indice par DR' },
-}), { label: 'Trait' }) as unknown as z.ZodType<TraitPose & { indicePerSL?: z.output<typeof perSLSchema> }>;
+/** La part du tour que prend un geste offert, hors l'Action, son défaut. LDB 13 l.106 ; LDB 15 l.35 */
+const coutDuGesteOffertSchema = enumNomme({ mouvement: 'Mouvement', gratuit: 'Gratuit' });
 
 /** La quantité qu'un Test accorde : une part à la réussite, une part par DR (`PerSL`). LDB 15 l.82 ; CRB 032 l.43 ; LDB 09 l.265 ;
  *  CRB 039 l.201 ; LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
@@ -2410,8 +2405,8 @@ const DECLARATIONS_D_OPS = {
   oublierLeSort: nommerChamps(z.strictObject({ op: z.literal('oublierLeSort') }), { op: { label: "opération" } }),
   /** Tout ce que l'objet `origine` a posé sur le porteur se tait pour la durée du contexte (`suspendSource`). MSRC 04 l.211 */
   suspendreLObjet: nommerChamps(z.strictObject({ op: z.literal('suspendreLObjet'), origine: ref('trapping') }), { op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } } }),
-  /** Le Test du rachat de l'origine est résolu : il ne se rejoue pas pendant la durée du contexte. MSRC 04 l.211 */
-  fermerLeRachat: nommerChamps(z.strictObject({ op: z.literal('fermerLeRachat') }), { op: { label: "opération" } }),
+  /** Le geste offert par l'origine est résolu : il ne se rejoue pas pendant la durée du contexte. MSRC 04 l.211 */
+  fermerLeGesteOffert: nommerChamps(z.strictObject({ op: z.literal('fermerLeGesteOffert') }), { op: { label: "opération" } }),
   /** La première Maladresse que le porteur subirait est ignorée, puis l'effet tombe. CRB 047 l.21 */
   maladresseIgnoree: nommerChamps(z.strictObject({ op: z.literal('maladresseIgnoree'), ...champsDuModExecute }), { op: { label: "opération" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Le premier coup qui touche le porteur compte deux fois son Bonus d'Endurance, puis l'effet tombe. LSS 42 l.65 */
@@ -2897,9 +2892,17 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   rollTable: rollTableDe(liens.op()),
   perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }).superRefine(refusDuDRPerduAuRound('ops')).superRefine((v, ctx) => refuserLesDes(v.ops, ctx, 'ops')), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
   atExpiry: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('atExpiry'), flow: liens.flow() }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "à l’expiration" } }), 'declarationsDOpsRecursives', 'atExpiry'),
-  /** Le Test que le porteur tente à son gré pour se remettre de ce que l'origine lui a posé, tant que l'effet dure ; ce qu'il
-   *  pose dure `minutes`, sans survivre à l'effet, et résolu il ne se rejoue pas pendant elles. MSRC 04 l.211 */
-  rachat: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('rachat'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'le rachat s’ouvre par un Test'), minutes: z.number().int().positive().optional(), sansEcheance: z.literal(true).optional() }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "pour s’en remettre" }, minutes: { label: "durée en minutes" }, sansEcheance: { label: "à volonté", hint: "Ouvert tant que dure l’effet, et rejoué aussitôt" } }), 'declarationsDOpsRecursives', 'rachat'),
+  /** Le geste que l'effet offre à son porteur tant qu'il dure : `flow`, joué à son gré pour sa part du tour (`cout`, l'Action à
+   *  défaut), sur lui-même ou sur l'adversaire en vue qu'il choisit (`viseUnAdversaire`) ; résolu, il ne se rejoue pas pendant
+   *  `minutes`, que dure ce qu'il pose. Rien de ce qu'il pose ne survit à l'effet. MSRC 04 l.211 ; ZI 13 l.972 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.398 */
+  gesteOffert: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('gesteOffert'), flow: liens.flow(), cout: coutDuGesteOffertSchema.optional(), viseUnAdversaire: z.literal(true).optional(),
+    minutes: z.number().int().positive().optional(), sansEcheance: z.literal(true).optional(),
+  }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), {
+    op: { label: "opération" }, flow: { label: "geste offert" }, cout: { label: "part du tour", hint: "Vide : l’Action" },
+    viseUnAdversaire: { label: "vise un adversaire", hint: "Le porteur choisit l’adversaire en vue qui le subit" },
+    minutes: { label: "durée en minutes", hint: "Durée de ce qu’il pose, pendant laquelle il ne se rejoue pas" }, sansEcheance: { label: "à volonté", hint: "Ouvert tant que dure l’effet, et rejoué aussitôt" },
+  }), 'declarationsDOpsRecursives', 'gesteOffert'),
   /** Les effets déclenchés que le porteur porte pour la durée du contexte ; `effet` : l'effet durable qui les porte, que
    *  `leverLEffetDurable` lève, une seule pose à la fois. LRCC 23 l.245 ; DSLF 059 l.29 */
   effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), sansEcheance: z.literal(true).optional(), ...champsDuModExecute }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, sansEcheance: { label: "jusqu’à ce qu’on les lève" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
@@ -3275,8 +3278,8 @@ const CHAMPS_DE_DUREE = ['durationRounds', 'durationMinutes', 'durationHours'] a
 /** Les champs par lesquels une op différée donne sa durée à ce que ses ops portent. */
 const CHAMPS_DE_DUREE_DIFFEREE = ['forMinutes', 'forHours', 'forDays'] as const;
 
-/** Le refus de l'op `op` quand elle porte un État, octroie un symptôme sans maladie, rend Ivre d'emblée ou ouvre un
- *  rachat sans dire sa durée ; celui d'une op différée sans durée est le premier de ses ops.
+/** Le refus de l'op `op` quand elle porte un État, octroie un symptôme sans maladie, rend Ivre d'emblée ou offre un
+ *  geste sans dire sa durée ; celui d'une op différée sans durée est le premier de ses ops.
  *  #1695 ; CRB 040 l.7 ; CRB 031 l.89 ; MSRC 04 l.211 */
 function refusSansDuree(op: unknown): string | undefined {
   if (!estObjet(op) || CHAMPS_DE_DUREE.some((champ) => op[champ] != null)) return undefined;
@@ -3284,7 +3287,7 @@ function refusSansDuree(op: unknown): string | undefined {
   const porte = op.op === 'condition' && op.carried === true ? 'un État porté (« carried »)'
     : op.op === 'grantSymptom' && op.disease == null ? 'un symptôme octroyé sans maladie'
       : op.op === 'intoxicate' && op.ivre === true ? 'une Ivresse d’emblée (« ivre »)'
-        : op.op === 'rachat' && op.sansEcheance !== true ? 'un rachat' : undefined;
+        : op.op === 'gesteOffert' && op.sansEcheance !== true ? 'un geste offert' : undefined;
   return porte && `op « ${op.op} » : ${porte} exige une durée, de l’op ou de sa source.`;
 }
 
@@ -4867,8 +4870,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   perRound: 'Effet récurrent (chaque Round)',
   atExpiry: 'Effet à l’expiration de la durée',
   effetsDeclenches: 'Effets déclenchés pendant la durée',
-  rachat: 'Test pour s’en remettre',
-  fermerLeRachat: 'Fermer le Test pour s’en remettre',
+  gesteOffert: 'Geste offert au porteur',
+  fermerLeGesteOffert: 'Fermer le geste offert',
   summon: 'Invoquer une créature',
   scheduleRespawn: 'Reconstitution différée (à la mort)', // marqueur de DONNÉE (op onSlain, non author-pickable)
   zone: 'Zone persistante (mur / disque)',

@@ -24,7 +24,7 @@ import { maxBy } from '../engine/pick';
 import { tableTotale } from '../lib/tableTotale';
 import { testValue } from '../engine/skills';
 import { estLieeAuMaitre } from '../engine/possession';
-import { apresLeReport, ecrireActeur } from './monde/combatants';
+import { apresLeReport, ecrireActeur, inBattleId } from './monde/combatants';
 import { tablesPosees } from './tablesPosees';
 import { siegeDuHeros } from './sieges';
 import { passifsDesRolesABord } from './shipCrew';
@@ -106,7 +106,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   const cat = catalogueDu(s);
   const lieu = faitsDuLieu(() => s);
   const tenu = (c: Combatant, { op, de }: PassiveMod): boolean => op.op === 'tantQue'
-    && evalCondition(op.si, combatConditionCtx(c, { caster: battle?.combatants.find((x) => x.id === de) ?? c, now: s.gameTime, catalogue: cat }, lieu), cat);
+    && evalCondition(op.si, combatConditionCtx(c, { caster: inBattleId(battle, de) ?? c, now: s.gameTime, catalogue: cat }, lieu), cat);
   const voulusPour = (c: Combatant, ...places: readonly ReadonlyMap<string, PassiveMod[]>[]): Combatant['passifsProjetes'] => {
     const recus = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
     const projetes = [

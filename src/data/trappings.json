@@ -15428,7 +15428,7 @@
                 "amount": -20
               },
               {
-                "op": "rachat",
+                "op": "gesteOffert",
                 "minutes": 10,
                 "flow": {
                   "kind": "test",
@@ -26201,7 +26201,7 @@
                   }
                 },
                 {
-                  "op": "rachat",
+                  "op": "gesteOffert",
                   "sansEcheance": true,
                   "flow": {
                     "kind": "test",

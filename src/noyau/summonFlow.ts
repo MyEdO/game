@@ -32,7 +32,7 @@ import { grantTrait } from '../engine/grantedTraits';
 import { applyOps, resolveFormula, type GameOp } from '../engine/ops';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, valeurAuDR, valeurSansTirage, type DrsDuCtx } from '../engine/formule';
-import { COND, hasCondition, isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
+import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import { chebyshev, distanceEntre, enUnites } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
@@ -199,7 +199,7 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
     if (c.summon.expiresAtRound != null && round >= c.summon.expiresAtRound) return true;
     if (c.summon.empoigne) {
       const proie = inBattleId(battle, c.summon.empoigne);
-      if (!proie || !areGrappling(c, proie) || !hasCondition(proie, COND.empetre, cat)) return true;
+      if (!proie || !areGrappling(c, proie)) return true;
     }
     if (c.summon.despawnIfSummonerDown) {
       const s = inBattleId(battle, c.summon!.byId);

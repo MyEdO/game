@@ -240,7 +240,7 @@ import {
 import { setGrapple } from '../engine/grapple';
 import { groupAdvantage, mirrorPools } from '../engine/advantagePool';
 import { avantageDiffere, campGain, cederLeMomentum, spendableAdvantage, startAdvantagePools } from './combat/advantagePool';
-import { gacherLaVisee } from './visee';
+import { ciblesDuGesteOffert, gacherLaVisee } from './visee';
 import { alliesSansBouclier, payerLaReaction, prixDeLaReaction, reactionsDuBouclier } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
 import { combatSubstitute, skillAdvantageCap } from '../engine/skillCombatApps';
@@ -277,16 +277,17 @@ import {
   usageDeLObjet,
   type UsageVise,
 } from '../engine/consumables';
-import { rachatsPortes, refusDeRachat, type RachatPorte } from '../engine/rachat';
+import { consignerLeGesteGratuit, gestesDesEffets, refusDuGesteOffert, type GesteOffertPorte } from '../engine/gesteOffert';
 import { SOURCE_DE_L_IVRESSE } from '../engine/passifsDIvresse';
 import {
   payerLUsage,
   runConsumable,
-  jouerLeRachat,
+  lancerLeGesteOffert,
 } from './consumableFlow';
 import { refusDeConsommer, refusHorsDuJeu } from './verdictDeConsommation';
 import {
   isOutOfAction,
+  peutPrendrePourCible,
   canTakeAction,
   peutEntrerEnFrenesie,
   stacks,
@@ -581,31 +582,45 @@ function refusDuSortIndisponible(lanceur: Combatant, sort: SpellData, cat: Catal
   return sort.family === 'arcane' || sortDeDomaineAccessibleParTrait(sort, cat) ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : null;
 }
 
-/** Refus de `porteur` de se remettre de `affliction`, un État ou l'effet d'une source (`rachatsPortes`) : en combat, le
- *  tour (`refusDuTourDe`), puis l'entrée du registre qui l'offre ; hors combat, un effet seulement, son porteur en état
- *  d'agir. Verdict UNIQUE de `seRemettre` et de son offre (`gestesDeRachat`). LDB 16 l.66, l.84 ; MSRC 04 l.211 */
-function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, affliction: string): RaisonDuRefus | null {
-  const cat = catalogueDu(s);
-  const etat = entreeDe('etats', affliction, cat) !== undefined;
-  const { battle } = s;
-  if (!battle) {
-    if (etat) return { motif: 'personneNAgit' };
-    return refusHorsDEtatDAgir(porteur, cat) ?? refusDeRachat(porteur, affliction, s.gameTime) ?? null;
-  }
+/** Refus de `porteur` de jouer en combat l'entrée `entree` du registre sur les arguments `args` : le tour (`refusDuTourDe`), puis
+ *  la porte de l'entrée. */
+function refusDeLEntree(s: Jeu & Partial<CatalogueDeLaPartie> & { battle: BattleState }, porteur: Combatant, entree: EntreeDuDataset<'actions'> | undefined, args: ContexteDOffre): RaisonDuRefus | null {
   const horsDuTour = refusDuTourDe(s, porteur.id, { motif: 'horsDuTour', qui: nomDe(porteur) });
   if (horsDuTour) return horsDuTour;
-  const entree = collectionDuCatalogue('actions', cat).find((a) => a.run === 'seRemettre' && (etat ? a.rule?.id === affliction : a.candidates !== undefined));
   if (!entree) return { motif: 'sansEntree' };
-  const verdict = actionGate(entree.id, { active: porteur, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: cat, campaignNarratif: s.campaignNarratif, args: etat ? {} : { afflictionId: affliction } });
-  return verdict.ok ? null : garanti(verdict.reason, entree.id, 'raison du refus de se remettre');
+  const verdict = actionGate(entree.id, { active: porteur, battle: s.battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: catalogueDu(s), campaignNarratif: s.campaignNarratif, args });
+  return verdict.ok ? null : garanti(verdict.reason, entree.id, 'raison du refus de l’entrée');
 }
 
-/** Les effets dont `porteurId` peut se remettre par un Test (`rachatsPortes`), chacun nommé, son geste et son refus. */
-export function gestesDeRachat(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string): (Pick<RachatPorte, 'id' | 'ref'> & { libelle: string } & GesteFermable)[] {
+/** Refus de `porteur` de se remettre de l'État `etat` (`seRemettre`), hors de l'entrée du registre qui le traite. LDB 16 l.66, l.84 */
+function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, etat: string): RaisonDuRefus | null {
+  const { battle } = s;
+  if (!battle) return { motif: 'personneNAgit' };
+  return refusDeLEntree({ ...s, battle }, porteur, collectionDuCatalogue('actions', catalogueDu(s)).find((a) => a.run === 'seRemettre' && a.rule?.id === etat), {});
+}
+
+/** Refus de `porteur` de jouer le geste offert `id` sur `cibleId` : en combat, l'entrée du registre de sa part du tour ; hors combat,
+ *  son porteur en état d'agir ; puis une cible hors de celles qu'il choisit (`ciblesDuGesteOffert`). Verdict UNIQUE du verbe
+ *  `jouerLeGesteOffert` et de son offre (`offresDesGestesOfferts`). MSRC 04 l.211 */
+function refusDeJouerLeGesteOffert(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, id: string, cibleId: string | undefined): RaisonDuRefus | null {
+  const cat = catalogueDu(s);
+  const { battle } = s;
+  const offert = gestesDesEffets(porteur).find((g) => g.id === id);
+  if (!offert) return { motif: 'effetSansGesteOffert' };
+  const cout = offert.effet.gesteOffert.cout ?? 'action';
+  const refus = battle
+    ? refusDeLEntree({ ...s, battle }, porteur, collectionDuCatalogue('actions', cat).find((a) => a.run === 'jouerLeGesteOffert' && a.coutAction === cout), { gesteOffertId: id })
+    : refusHorsDEtatDAgir(porteur, cat) ?? refusDuGesteOffert(porteur, id, s.gameTime) ?? null;
+  return refus ?? (ciblesDuGesteOffert(battle, s.scene, porteur, offert, cat).some((c) => c?.id === cibleId) ? null : { motif: 'sansCandidatDuContexte' });
+}
+
+/** Les gestes que les effets de `porteurId` lui offrent (`gestesDesEffets`), sur chacune de leurs cibles, chacun nommé, son verbe et son refus. */
+export function offresDesGestesOfferts(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string): (Pick<GesteOffertPorte, 'id' | 'ref'> & { libelle: string } & GesteFermable)[] {
   const porteur = actorIn(s, porteurId);
-  return porteur ? rachatsPortes(porteur).map(({ id, ref, effet }) => ({
-    id, ref, libelle: effet.label, geste: { verbe: 'seRemettre', args: [porteurId, id] }, refus: refusDeSeRemettre(s, porteur, id),
-  })) : [];
+  return porteur ? gestesDesEffets(porteur).flatMap((offert) => ciblesDuGesteOffert(s.battle, s.scene, porteur, offert, catalogueDu(s)).map((cible) => ({
+    id: offert.id, ref: offert.ref, libelle: cible ? t('offre.gesteSurCible', { geste: offert.effet.label, cible: nomDe(cible) }) : offert.effet.label,
+    geste: { verbe: 'jouerLeGesteOffert' as const, args: [porteurId, offert.id, ...(cible ? [cible.id] : [])] }, refus: refusDeJouerLeGesteOffert(s, porteur, offert.id, cible?.id),
+  }))) : [];
 }
 
 /** Ouvre l'étape du Test qui retire l'État `etat` de l'actif `active`, (`etapeDeRecuperation`). LDB 16 l.66, l.84 */
@@ -1935,7 +1950,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || get().pendingAttack || !preemptShooterIds(get).includes(heroId)) return;
       const hero = garanti(inBattleId(battle, heroId), heroId, 'tireur');
       const target = inBattleId(battle, targetId);
-      if (!target || campOf(target) === campOf(hero) || isOutOfAction(target, get().catalogue)) return;
+      if (!target || !peutPrendrePourCible(hero, target, get().catalogue)) return;
       // Cible VALIDE seulement (arme à distance + bande de portée + Ligne de Vue) — sinon on N'OUVRE PAS la
       // modale (le tir résolu hors-tour heurterait la cascade). Le refus se DIT au point du geste
       // (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
@@ -2199,7 +2214,7 @@ export function createCombatSlice(get: Get, set: Set) {
       get().fenetreFermer('viseeDeSiege'); // referme le placeur — MÊME porte que la sortie d'interlude
       if (!gunner || isOutOfAction(gunner, get().catalogue) || !canTakeAction(gunner, get().catalogue) || battle.acted) return;
       const aim = battle.combatants
-        .filter((c) => campOf(c) !== campOf(gunner) && !isOutOfAction(c, get().catalogue) && c.pos && distanceEntre(echelleDe(get().scene), pt, c.pos) <= sa.radius)
+        .filter((c) => peutPrendrePourCible(gunner, c, get().catalogue) && c.pos && distanceEntre(echelleDe(get().scene), pt, c.pos) <= sa.radius)
         .sort((a, b) => distanceEntre(echelleDe(get().scene), pt, a.pos!) - distanceEntre(echelleDe(get().scene), pt, b.pos!))[0];
       if (!aim) {
         if (controlsCombatant(get(), gunner)) refuserGeste(get, set, { motif: 'siegeSansCible', qui: nomDe(gunner) });
@@ -2632,21 +2647,35 @@ export function createCombatSlice(get: Get, set: Set) {
       finishPlayerAction(get, set, { auteur: lanceur.id, action: 'evacuation-de-l-energie' }, [ligne], 'focalisation');
     },
 
-    seRemettre: (porteurId: string, affliction: string) => {
+    seRemettre: (porteurId: string, etat: string) => {
       const s = get();
       const porteur = actorIn(s, porteurId);
       if (!porteur) return;
-      const refus = refusDeSeRemettre(s, porteur, affliction);
+      const refus = refusDeSeRemettre(s, porteur, etat);
+      if (!refus) return ouvrirLaRecuperation(get, set, porteur, etat);
+      if (controlsCombatant(s, porteur)) refuserGesteDuSiege(get, set, refus);
+    },
+
+    jouerLeGesteOffert: (porteurId: string, gesteId: string, cibleId?: string) => {
+      const s = get();
+      const porteur = actorIn(s, porteurId);
+      if (!porteur) return;
+      const refus = refusDeJouerLeGesteOffert(s, porteur, gesteId, cibleId);
       if (refus) {
         if (controlsCombatant(s, porteur)) refuserGesteDuSiege(get, set, refus);
         return;
       }
-      const rachat = rachatsPortes(porteur).find((r) => r.id === affliction);
-      if (!rachat) return ouvrirLaRecuperation(get, set, porteur, affliction);
-      if (s.battle) set({ battle: { ...markActed(get, set), action: null } });
-      jouerLeRachat(get, set, porteur, rachat);
+      const offert = garanti(gestesDesEffets(porteur).find((g) => g.id === gesteId), gesteId, 'geste offert admis');
+      const { cout } = offert.effet.gesteOffert;
+      if (s.battle && cout === 'mouvement') set({ battle: { ...s.battle, ...prendreToutLeMouvement(s.battle, porteur, echelleDe(s.scene), s.catalogue), action: null } });
+      else if (s.battle && cout === 'gratuit') consignerLeGesteGratuit(porteur, offert.ref, s.battle.round);
+      else if (s.battle) set({ battle: { ...markActed(get, set), action: null } });
+      lancerLeGesteOffert(get, set, porteur, offert, cibleId === undefined ? undefined : garanti(actorIn(s, cibleId), cibleId, 'cible du geste offert'));
       const b = get().battle;
-      if (b) set({ battle: { ...b, log: prolonger(get(), b.log, drainPendingLog(get, set)) } });
+      if (b) {
+        set({ battle: { ...b, log: prolonger(get(), b.log, drainPendingLog(get, set)) } });
+        checkBattleOver(get, set);
+      }
       bus.emit(EVT.SCENE_DIRTY);
     },
 

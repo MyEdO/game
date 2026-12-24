@@ -1,0 +1,54 @@
+/**
+ * GESTE qu'un effet offre à son porteur tant qu'il dure : un Flow joué à son gré pour une Action, un Mouvement ou un geste
+ * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 04 l.211 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.398
+ */
+import type { RaisonDuRefus } from './journal';
+import type { CodexTarget } from './ruleRefs';
+import { memeSource } from './suspension';
+import { effectRef, type ActiveEffect, type Combatant } from './types';
+
+/** Un geste porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte et la minute de jeu où un
+ *  geste résolu le laisse rejouer (`rouvre`). */
+export interface GesteOffertPorte { id: string; ref: CodexTarget; effet: ActiveEffect & Required<Pick<ActiveEffect, 'gesteOffert'>>; rouvre?: number }
+
+/** Le temps qu'il reste à l'effet, de ses Rounds à l'horloge, puis sans fin. */
+const reste = ({ duration: d }: ActiveEffect): readonly [number, number] =>
+  d.scale === 'rounds' || d.scale === 'tours' ? [0, d.left] : d.scale === 'clock' ? [1, d.until] : [2, 0];
+const dureAutant = (a: ActiveEffect, b: ActiveEffect): boolean => {
+  const [ea, ra] = reste(a), [eb, rb] = reste(b);
+  return ea === eb ? ra >= rb : ea > eb;
+};
+
+/** Les gestes qu'offrent les effets de `c`, un par source : celui de l'effet qui dure le plus longtemps. */
+export function gestesDesEffets(c: Pick<Combatant, 'activeEffects'>): GesteOffertPorte[] {
+  const parSource = new Map<string, GesteOffertPorte>();
+  for (const e of c.activeEffects ?? []) {
+    const ref = effectRef(e);
+    if (!e.gesteOffert || !ref) continue;
+    const id = `${ref.category}/${ref.id}`;
+    const deja = parSource.get(id);
+    const rouvre = Math.max(deja?.rouvre ?? -Infinity, e.gesteOffert.rouvre ?? -Infinity);
+    const retenu = deja && dureAutant(deja.effet, e) ? deja : { id, ref, effet: { ...e, gesteOffert: e.gesteOffert } };
+    parSource.set(id, { ...retenu, ...(rouvre > -Infinity ? { rouvre } : {}) });
+  }
+  return [...parSource.values()];
+}
+
+/** Consigne sur `c` que le geste de `ref` est résolu : aucun autre avant la minute `rouvre`. MSRC 04 l.211 */
+export function fermerLeGesteOffert(c: Pick<Combatant, 'activeEffects'>, ref: CodexTarget, rouvre: number): void {
+  for (const e of c.activeEffects ?? []) if (e.gesteOffert && memeSource(effectRef(e), ref)) e.gesteOffert = { ...e.gesteOffert, rouvre };
+}
+
+/** Consigne sur `c` que le geste gratuit de `ref` est joué au Round `round` : un par Round. LDB 13 l.106 */
+export function consignerLeGesteGratuit(c: Pick<Combatant, 'activeEffects'>, ref: CodexTarget, round: number): void {
+  for (const e of c.activeEffects ?? []) if (e.gesteOffert && memeSource(effectRef(e), ref)) e.gesteOffert = { ...e.gesteOffert, joueAuRound: round };
+}
+
+/** Pourquoi `c` ne peut pas jouer à la minute `now`, au Round `round` d'un combat, le geste de la source `id` ; `undefined` s'il
+ *  le peut. MSRC 04 l.211 ; LDB 13 l.106 */
+export function refusDuGesteOffert(c: Pick<Combatant, 'activeEffects'>, id: string | undefined, now: number, round?: number): RaisonDuRefus | undefined {
+  const porte = gestesDesEffets(c).find((r) => r.id === id);
+  if (!porte) return { motif: 'effetSansGesteOffert' };
+  if (porte.rouvre !== undefined && porte.rouvre > now) return { motif: 'gesteOffertFerme', rouvre: porte.rouvre };
+  return round !== undefined && porte.effet.gesteOffert.joueAuRound === round ? { motif: 'gesteOffertJoue' } : undefined;
+}

@@ -46,7 +46,7 @@ export function opIsDamage(op: GameOp): boolean {
 export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
   switch (op.op) {
     case 'heal': case 'healCaster': case 'cureCriticalWound': case 'cureDisease': case 'abregerLaFracture': case 'dissiperLesMalefices':
-    case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'rachat': case 'fermerLeRachat': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
+    case 'reduceDiseaseDays': case 'suppressSymptom': case 'suspendreLObjet': case 'gesteOffert': case 'fermerLeGesteOffert': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
     case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
     case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage': case 'gainFocus':
     case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':

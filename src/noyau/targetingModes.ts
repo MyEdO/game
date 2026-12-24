@@ -38,10 +38,9 @@ import {
 import { overcastSourceOf } from '../engine/overcast';
 import { bonusDeForce } from '../engine/characteristics';
 import { effectiveRange } from '../engine/weaponDamage';
-import { isOutOfAction, refusVerrouDAction } from '../engine/conditions';
+import { isOutOfAction, peutPrendrePourCible, refusVerrouDAction } from '../engine/conditions';
 import { refusActionDepensee, refusHorsDEtatDAgir, refusPriereImposee } from './refusDuTour';
 import { cibleDeMeleeOuverte, isEngaged, reachTiles } from '../engine/engagement';
-import { traitCapability } from '../engine/traits/dispatch';
 import { acheterUneAttaque, avantageApresDepense, spendableAdvantage } from './combat/advantagePool';
 import { ciblesDePulsion, isFrenzied } from '../engine/psychology';
 import { estSoignable, estUneOuverture, ouvertureDuSoin } from './soin';
@@ -473,7 +472,7 @@ function planDuGeste(get: Get, active: Combatant, target: Combatant, option: Att
 /** `target` est-il une cible d'attaque de `active` : le camp ADVERSE (camp relatif ; soin et sort ont leurs modes), ou un
  *  combattant que vise sa pulsion d'attaque (`ciblesDePulsion`). LDB 21 l.21 ; #3045 */
 function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant, cat: Catalogue): boolean {
-  return !traitCapability(target.traits, 'inattaquable', cat) && (campOf(target) !== campOf(active) || ciblesDePulsion(active, battle.combatants, cat).some((c) => c.id === target.id));
+  return peutPrendrePourCible(active, target, cat, ciblesDePulsion(active, battle.combatants, cat));
 }
 
 function attackAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
@@ -491,7 +490,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   }
   const option = selectedAttackOption(s.scene, active, battle, cat);
   if (!option) return { kind: 'none' }; // mode non-attaque (cast/heal/…) ou aucune attaque abordable
-  if (!cibleDAttaque(battle, active, target, cat) || isOutOfAction(target, cat)) return { kind: 'none' };
+  if (!cibleDAttaque(battle, active, target, cat)) return { kind: 'none' };
   // Structure (mur/porte) : le réticule tombe (none) quand AUCUNE arme du porteur ne peut l'abîmer
   // (`structureImmune` — Impénétrable / Résistant, `ADE II 08 l.296-300` ; même filtre que l'IA, `ai.ts`) :
   // le survol retombe alors sur le déplacement (monter au rempart) au lieu d'un « hors de portée » absurde.

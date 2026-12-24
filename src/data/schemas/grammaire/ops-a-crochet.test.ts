@@ -416,7 +416,7 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
     ['un symptôme octroyé sans maladie', { op: 'grantSymptom', symptom: { id: 'nausee' } }],
     ['une Ivresse d’emblée', { op: 'intoxicate', ivre: true }],
   ] as const;
-  const RACHAT = { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Démangeaison' }, reussite: effet([JOUEE], 'target'), echec: { kind: 'sequence', etapes: [] } };
+  const GESTE = { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'intermediaire', label: 'Démangeaison' }, reussite: effet([JOUEE], 'target'), echec: { kind: 'sequence', etapes: [] } };
   const source = { book: 'livre-de-base', page: 1 };
   const refusee = (chemin: string) => [expect.stringMatching(new RegExp(`^${chemin}.*exige une durée`))];
   const sort = (duration: unknown, op: unknown, variants?: unknown) => ({
@@ -444,7 +444,14 @@ describe('#6723 — ce qu’une op porte a une durée, de l’op ou de sa source
     expect(fautes(trappingsSchema, potion({ variants: [{ when: { coeur: '5e' }, source, consumable }] }))).toEqual(refusee('0.variants.0.consumable'));
   });
 
-  it.each([...PORTEES, ['un rachat', { op: 'rachat', minutes: 10, flow: RACHAT }]] as const)('%s sans durée, dans une op différée de consommable : sa durée (`forMinutes`) la donne', (_cas, op) => {
+  it('un geste offert par un Sort de 3 Rounds, sans Test, prend sa durée ; hors des trois coûts, il se refuse', () => {
+    const geste = { op: 'gesteOffert', viseUnAdversaire: true, flow: effet([{ op: 'wounds', amount: 4 }], 'target') };
+    const rounds = { kind: 'rounds', value: 3 };
+    for (const op of [geste, { ...geste, cout: 'mouvement' }, { ...geste, cout: 'gratuit' }]) expect(fautes(sortEntree, sort(rounds, op))).toEqual([]);
+    expect(fautes(sortEntree, sort(rounds, { ...geste, cout: 'tour' }))).not.toEqual([]);
+  });
+
+  it.each([...PORTEES, ['un geste offert', { op: 'gesteOffert', minutes: 10, flow: GESTE }]] as const)('%s sans durée, dans une op différée de consommable : sa durée (`forMinutes`) la donne', (_cas, op) => {
     const differee = (duree: object) => effet([{ op: 'delayed', afterMinutes: 5, ...duree, ops: [op] }], 'caster');
     expect(fautes(trappingsSchema, potion({ consumable: differee({ forMinutes: 40 }) }))).toEqual([]);
     expect(fautes(trappingsSchema, potion({ consumable: differee({}) }))).toEqual(refusee('0.consumable'));

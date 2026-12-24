@@ -31,7 +31,7 @@ import {
   ficheDuPorteur,
   formatMoney,
   gestesDeLObjet,
-  gestesDeRachat,
+  offresDesGestesOfferts,
   itemLabel,
   loadoutLabel,
   LOCALISATIONS_DE_COUP,
@@ -444,7 +444,7 @@ function donDePx(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): E
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce, tue quand son nom ou sa carrière
  *  dit déjà la créature qu'elle nomme (`refChar`), et sa carrière (`voletDeLaCarriere`), chacune en puce qui s'ouvre au volet (`ouvrir`) ; sa Conscience professionnelle, pour le MJ ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
  *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, puis chacune
- *  de ses jauges, en puce qui s'ouvre au volet, puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son
+ *  de ses jauges, en puce qui s'ouvre au volet, puis chacun des gestes que ses effets lui offrent (`offresDesGestesOfferts`), son
  *  geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne ; les PX que
  *  son propriétaire lui donne (`donDePx`). */
 function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Entite {
@@ -467,10 +467,11 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
         const r = renvoyable('jauges', j.id, j.libelle, cat);
         return ouvrir(terme(puce(`jauge/${j.id}`, j.libelle, String(j.score), j.palier), r, cat), () => voletDuTerme(`jauge/${j.id}`, r, ICONE_DE_REGLE, cat, { parts: j.effets.map((op, k) => ligne(`effet/${k}`, humanizeOp(op, cat))) }));
       }),
-      ...gestesDeRachat(etat, f.id).map((r) => {
+      ...offresDesGestesOfferts(etat, f.id).map((r) => {
         const objet = renvoyable(r.ref.category, r.ref.id, r.libelle, cat);
-        return ouvrir(terme(puce(`effet/${r.id}`, r.libelle, null, null, 'alerte'), objet, cat), () => voletDuTerme(`effet/${r.id}`, objet, ICONE_DE_REGLE, cat, {
-          gestes: [boutonDeGeste('se-remettre', t('ecran.offre.remise-d-un-effet'), r.geste, humanizeRefus(r.refus, cat))],
+        const id = ['effet', ...r.geste.args.slice(1)].join('/');
+        return ouvrir(terme(puce(id, r.libelle, null, null, 'alerte'), objet, cat), () => voletDuTerme(id, objet, ICONE_DE_REGLE, cat, {
+          gestes: [boutonDeGeste('geste-offert', t('ecran.offre.geste-offert'), r.geste, humanizeRefus(r.refus, cat))],
         }));
       }),
       ...(f.profil === null ? [] : boutonDuRenvoi(f.profil)),

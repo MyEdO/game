@@ -9,7 +9,7 @@ import type { Flow } from '../engine/flowCore';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { coupSansJet } from '../engine/combat';
-import { COND, hasCondition, stacks } from '../engine/conditions';
+import { COND, drPassifs, hasCondition, peutPrendrePourCible, stacks } from '../engine/conditions';
 import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -19,17 +19,18 @@ import { issueDeMarge } from '../engine/issueDeTest';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
 import { clausesDOption, cransDOption } from '../engine/overcast';
+import { nomDe } from '../engine/nom';
 import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { applyCast, castTargetBlock, ciblesDuBalayage, cleaveTargets } from './combatFlow';
+import { applyCast, buildAiInput, castTargetBlock, ciblesDuBalayage, cleaveTargets } from './combatFlow';
 import { runCombatHooks } from './combatHooks';
-import { combatantClickActs } from './combatOrParty';
+import { combatantClickActs, touchActors } from './combatOrParty';
 import { humanizeOp } from './codex/humanize';
 import type { BattleState } from './etat';
-import { adversairesDe } from './monde/ai';
+import { adversairesDe, chooseEnemyAction } from './monde/ai';
 import { opValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
 import { applySummon, purgeExpiredSummons, type SummonOpts } from './summonFlow';
@@ -224,7 +225,51 @@ describe('les capacités de la créature (VDM 09 l.434)', () => {
     expect(vu()).toEqual([1, 1, undefined, true]);
     cible.traits = [{ id: 'hors-d-atteinte-du-banc' }] as never;
     expect(vu()).toEqual([0, 0, 'cible-invalide', false]);
+    expect(castTargetBlock(g, heros, offensif, cible)?.refus).toEqual({ motif: 'cibleInattaquable', qui: nomDe(cible), sort: { id: offensif.id } });
     expect(ciblesDuBalayage({ ...g(), pendingCleave: { attackerId: 'lanceur', hitIds: [], count: 0 } } as never)).toEqual([]);
+  });
+});
+
+describe('une même lecture de l’adversaire qu’on peut prendre pour cible (VDM 09 l.434)', () => {
+  it('le tir préventif refuse l’inattaquable comme les autres gestes', () => {
+    const arc: Weapon = { type: 'distance', uid: 'arc', label: 'Arc', damage: { plusBF: false, flat: 8 }, range: 30, qualities: [], loaded: true };
+    Object.assign(lu('lanceur'), { weapons: [arc], talents: [{ talentId: 'tir-rapide', times: 1 }] });
+    lu('cible').pos = { x: 4, y: 1 };
+    banc.setState({ pendingRoundStart: { round: 1 } } as never);
+    const ouvre = (): boolean => { g().declencherLeTirPreventif('lanceur', 'cible'); const ouvert = !!g().pendingAttack; banc.setState({ pendingAttack: null }); return ouvert; };
+    const libre = ouvre();
+    lu('cible').traits = [{ id: 'hors-d-atteinte-du-banc' }] as never;
+    expect([libre, ouvre()]).toEqual([true, false]);
+  });
+
+  it('l’attaquant est un paramètre : son propre camp n’est pas un adversaire, sauf sous sa pulsion', () => {
+    const [a, b] = [lu('lanceur'), lu('cible')];
+    const allie = combattantDeTest({ id: 'allie', kind: 'heros' });
+    expect([peutPrendrePourCible(a, b, CAT), peutPrendrePourCible(b, a, CAT), peutPrendrePourCible(a, allie, CAT), peutPrendrePourCible(a, allie, CAT, [allie])]).toEqual([true, true, false, true]);
+  });
+});
+
+describe('l’IA lit les Conditions du lieu d’un Sort qui tue (CRB 071 l.139)', () => {
+  const tueSous = (est: string): SpellData => ({
+    ...sort(`mort-sous-${est}`, 'target', { op: 'kill' }), target: { kind: 'count', n: 1 }, range: { kind: 'distance', value: 60, unit: 'm' },
+    effects: { kind: 'si', condition: { kind: 'eclairage', who: 'target', est: [est] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'kill' }] } } } as never,
+  });
+  it('la décision évalue le Sort au lieu de la partie : il ne vaut que sous l’éclairage qu’il nomme', () => {
+    const decide = (data: SpellData) => chooseEnemyAction({
+      ...buildAiInput(lu('cible'), g), spells: [{ id: data.id, data, cn: 0, range: 20, shape: 'single', landProb: () => 1, focusState: 'none', active: false }] as never,
+    }).kind;
+    expect(['plein', 'penombre', 'noir'].map((est) => decide(tueSous(est))).filter((k) => k === 'incantation')).toHaveLength(1);
+  });
+});
+
+describe('deux Sorts qui modifient en DR un même Test ne se cumulent pas (LDB 46 l.119)', () => {
+  it('le meilleur bonus et la pire pénalité portent seuls', () => {
+    for (const [id, amount] of [['zone-du-banc', 1], ['prise-du-banc', 2], ['zone-du-banc', -1], ['prise-du-banc', -3]] as const)
+      applyOps(lu('lanceur'), [{ op: 'tantQue', si: { kind: 'eclairage', who: 'target', est: ['plein', 'penombre', 'noir'] }, passive: [{ op: 'testMod', amount, unite: 'dr' }] }] as GameOp[], {
+        idNeuf: g().forgerUnId, auteurId: null, label: id, source: { kind: 'sort', id }, sourceSpellId: id, defaultDurationRounds: 3, catalogue: CAT,
+      });
+    banc.setState(touchActors(g()));
+    expect(drPassifs(lu('lanceur'), { skill: 'calme' }, CAT).map((l) => l.dr).sort((x, y) => x - y)).toEqual([-3, 2]);
   });
 });
 

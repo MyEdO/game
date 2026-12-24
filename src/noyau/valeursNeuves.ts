@@ -273,8 +273,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
     case 'sansVoix': return { op: 'sansVoix' };
     case 'etatRetenu': return { op: 'etatRetenu', etat: { id: '' } };
-    case 'rachat': return { op: 'rachat', minutes: 10, flow: noeudTestNeuf() };
-    case 'fermerLeRachat': return { op: 'fermerLeRachat' };
+    case 'gesteOffert': return { op: 'gesteOffert', minutes: 10, flow: noeudTestNeuf() };
+    case 'fermerLeGesteOffert': return { op: 'fermerLeGesteOffert' };
     case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, severity: 'grave' };
     case 'attenuateSymptom': return { op: 'attenuateSymptom', disease: { id: '' }, symptom: { id: '' } };
     case 'grantSymptom': return { op: 'grantSymptom', symptom: { id: '' } };

@@ -798,7 +798,7 @@ export { objetsPrevusEnVue } from './objetPrevu';
 export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
 export { devisDeTrajet } from './travelFlow';
 export { vehiculeAuPas } from './problemeDeVehicule';
-export { gesteDeDetermination, gesteDIncantation, gestesDeRachat } from './combatSlice';
+export { gesteDeDetermination, gesteDIncantation, offresDesGestesOfferts } from './combatSlice';
 export { autresCarrieres, buildAdvancementView, changementVers, niveauxDeLaCarriere, offresDeSort, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,

@@ -4,9 +4,8 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ESQUIVE } from '../engine/combat';
-import { isOutOfAction } from '../engine/conditions';
-import { campOf } from '../engine/relations';
-import { traitCapability } from '../engine/traits/dispatch';
+import { peutPrendrePourCible } from '../engine/conditions';
+import type { GesteOffertPorte } from '../engine/gesteOffert';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
@@ -37,5 +36,14 @@ export function ciblesDeLaVisee(battle: BattleState, scene: Scene | null, tireur
   if (!entreeDe('regles', 'viser', cat)?.cibleRetenue) return null;
   if (!scene) return [];
   const visee = typeof tireur.aiming === 'object' ? tireur.aiming.cible : undefined;
-  return [...sourcesEnVue(battle, scene, tireur, (c) => campOf(c) !== campOf(tireur) && c.id !== visee && !isOutOfAction(c, cat) && !traitCapability(c.traits, 'inattaquable', cat), cat)];
+  return adversairesEnVue(battle, scene, tireur, cat).filter((c) => c.id !== visee);
 }
+
+/** Les adversaires en vue que `c` peut prendre pour cible (`peutPrendrePourCible`). CRB 036 l.175 ; VDM 10 l.398 */
+export const adversairesEnVue = (battle: BattleState, scene: Scene, c: Combatant, cat: Catalogue): Combatant[] =>
+  [...sourcesEnVue(battle, scene, c, (e) => peutPrendrePourCible(c, e, cat), cat)];
+
+/** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : les adversaires en vue quand il en vise un, aucune hors
+ *  combat ; lui seul (`undefined`) sinon. VDM 10 l.398 */
+export const ciblesDuGesteOffert = (battle: BattleState | null, scene: Scene | null, porteur: Combatant, offert: GesteOffertPorte, cat: Catalogue): readonly (Combatant | undefined)[] =>
+  !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, porteur, cat) : [];

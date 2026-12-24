@@ -15,6 +15,7 @@
  * Module FEUILLE : n'importe RIEN de `combatFlow` ; tout passe par `get().xxx`. INERT tant que la chaîne
  * de reprise (C3/C4) ne l'appelle pas — `cadenceAuto()` est faux par défaut (mode « manuel »).
  */
+import { faitsDuLieu } from './faitsDuLieu';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { tourEnCoursDe } from './etat';
@@ -371,8 +372,8 @@ function stepWindowDrive(s: Jeu, siege: number): readonly GesteDuJeu[] | typeof 
 /** L'attaque suspendue `suite` met-elle `porteur` à 0 Blessure ou moins, ou lui inflige-t-elle un Critique, à son
  *  estimation : le compte du coup ou du Projectile (`recompteurDuCoup`), le mal d'un sort (`spellTargetHarm`) ou de la
  *  touche d'une manœuvre (`malDeLaManoeuvre`). #6166 */
-function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: SauvegardeSuite, cat: Catalogue): boolean {
-  if (suite.mode === 'sort') return suite.sort.critWound || spellTargetHarm(assaillant, porteur, suite.sort.spell, cat) >= porteur.wounds.current;
+function attaqueLetale(assaillant: Combatant, porteur: Combatant, suite: SauvegardeSuite, cat: Catalogue, lieu: ReturnType<typeof faitsDuLieu>): boolean {
+  if (suite.mode === 'sort') return suite.sort.critWound || spellTargetHarm(assaillant, porteur, suite.sort.spell, cat, undefined, lieu) >= porteur.wounds.current;
   if (suite.mode === 'manoeuvre') return malDeLaManoeuvre(assaillant, suite.touche.def, porteur, suite.touche.indice, cat) >= porteur.wounds.current;
   const coup = recompteurDuCoup(assaillant, porteur, suite, cat)(0).compte;
   return coup.blessures >= porteur.wounds.current || coup.critiques.length > 0;
@@ -570,7 +571,7 @@ export function tickCombatAuto(get: Get, set: Set): void {
         const porteur = porteurParId(s, destin.heroId);
         const assaillant = destin.source === 'avantLesDegats' ? porteurParId(s, destin.cause.assaillantId) : undefined;
         const issue = destin.source !== 'avantLesDegats' ? (eviter ? 'eviter' : 'survivre')
-          : porteur && assaillant && attaqueLetale(assaillant, porteur, destin.suite, cat) ? 'eviter' : 'accepter';
+          : porteur && assaillant && attaqueLetale(assaillant, porteur, destin.suite, cat, faitsDuLieu(() => s)) ? 'eviter' : 'accepter';
         programmer(() => {
           const courant = get();
           if (courant.pendingFateSave !== destin || pickActiveModalKey(courant) !== 'destin'

@@ -52,6 +52,7 @@ import { dieuDuLancement } from '../../engine/grimoire';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl, spellIsOffensive } from '../../engine/polariteDesOps';
 import { combatConditionCtx, projectileFrappe } from '../combat/flowEval';
+import type { faitsDuLieu } from '../faitsDuLieu';
 import { detruireLObjetVise, objetsDeMetal, objetViseDOffice, type ObjetVise } from '../../engine/items';
 import { etatExige, tenuSansDefense } from '../../engine/conditions';
 import { effectivelyHostile } from '../../engine/relations';
@@ -145,8 +146,10 @@ export function isNeutralized(h: Combatant, cat: Catalogue = catalogueDuProcessu
 export const HORIZON_DE_BENEFICE = 3;
 /** Contexte de scoring d'UNE op : ennemi de référence (cible des buffs offensifs) + horizon de buff ; `drDOption` : les DR
  *  alloués à l'échelle du Sort, `MED_DR` sans lui ; `formeChoisie` : la forme retenue (`formesAuChoix`) ; `arrivee` : ce que
- *  vaut la meilleure case où une téléportation porte le lanceur ; `sourceSpellId` : le Sort dont l'op est l'effet, que juge `opSansObjet`. */
-export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number; formeChoisie?: string; arrivee?: number; sourceSpellId?: string }
+ *  vaut la meilleure case où une téléportation porte le lanceur ; `sourceSpellId` : le Sort dont l'op est l'effet, que juge `opSansObjet` ; `lieu` : le monde et le lieu
+ *  des acteurs, que lisent ses Conditions. */
+export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalogue?: Catalogue; drDOption?: number; formeChoisie?: string; arrivee?: number; sourceSpellId?: string; lieu?: Lieu }
+type Lieu = ReturnType<typeof faitsDuLieu>;
 /** Les DR que lisent les échelles sous `ctx`. */
 const drsAttendus = ({ drDOption = MED_DR }: Pick<OpEvalCtx, 'drDOption'>): DrsDuCtx => ({ ...DRS_MEDIANS, drDOption });
 /** Contexte de scoring d'UN sort lancé : ajoute la fiabilité d'incantation `landProb` (fournie). */
@@ -229,10 +232,10 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
 }
 
 /** Les ops « à la cible » du sort ; s'il tue ou suspend la mort, celles seules que ses Conditions ouvrent contre `cible`. LDB 42 l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.93, l.107 ; CRB 071 l.139 */
-function opsSurLaCible(caster: Combatant, cible: Combatant, spell: SpellData, cat: Catalogue): GameOp[] {
+function opsSurLaCible(caster: Combatant, cible: Combatant, spell: SpellData, cat: Catalogue, lieu?: Lieu): GameOp[] {
   const ops = spellOps(spell.effects, 'target');
   if (!spell.effects || !ops.some((o) => o.op === 'kill' || o.op === 'deathWard')) return ops;
-  return spellOps(reecrireFlow(spell.effects, brancheOuverte(combatConditionCtx(cible, { caster, catalogue: cat }), cat)), 'target');
+  return spellOps(reecrireFlow(spell.effects, brancheOuverte(combatConditionCtx(cible, { caster, catalogue: cat }, lieu), cat)), 'target');
 }
 
 /** La branche qu'ouvre `cc` à un `si`, tout autre nœud tel quel. */
@@ -244,7 +247,7 @@ function malDuDieu(caster: Combatant, cible: Combatant, spell: SpellData, ctx: O
   const riders = entreeDe('gods', dieuDuLancement(caster, spell, cat), cat)?.effects?.filter((e) => e.trigger === 'onHit') ?? [];
   if (!riders.length) return 0;
   const durable = !!spell.duration && spell.duration.kind !== 'instant';
-  const cc = { ...combatConditionCtx(cible, { caster, catalogue: cat }), sortEnJeu: { durable, protecteur: spell.protection === true } };
+  const cc = { ...combatConditionCtx(cible, { caster, catalogue: cat }, ctx.lieu), sortEnJeu: { durable, protecteur: spell.protection === true } };
   return riders.flatMap((e) => spellOpsVisees(reecrireFlow(e.flow, brancheOuverte(cc, cat)), 'target')).reduce((n, op) => n + opValue(op, caster, cible, ctx), 0);
 }
 
@@ -266,8 +269,8 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
  * comptait QUE les dégâts, donc une ZdE de CONTRÔLE/débuff n'avait aucune pénalité d'ami (l'IA KO ses alliés).
  * HORS `on:caster` (effets du lanceur, pas un mal à la cible) et hors escompte de réussite (l'appelant ×landProb).
  */
-export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), drDOption: number = MED_DR): number {
-  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption })) + harmOfOps(caster, target, opsSurLaCible(caster, target, spell, cat), cat, undefined, drDOption);
+export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), drDOption: number = MED_DR, lieu?: Lieu): number {
+  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption })) + harmOfOps(caster, target, opsSurLaCible(caster, target, spell, cat, lieu), cat, undefined, drDOption);
 }
 
 /** Ce que l'IA compte, en Blessures-équivalent, d'une Corruption à qui la reçoit (`recoitLaCorruption`). */
@@ -449,12 +452,12 @@ export const chanceDeLOppose = (attaque: number, defense: number): number =>
  *  (`testDuContact`), la Capacité de Combat du lanceur contre la meilleure de la CC et de l'Agilité de la cible, ou seule
  *  quand il est simple ; et la résistance de la cible (`opposed`), une chance sur deux tant que sa garde est ouverte, comme à
  *  `openCastOpposition`. LDB 46 l.103-105 ; #6035 */
-export function oppositionDiscount(spell: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue): number {
-  return chanceDeToucher(spell, caster, target, cat) * (resisteAuSort(spell, caster, target, cat) ? 0.5 : 1);
+export function oppositionDiscount(spell: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue, lieu?: Lieu): number {
+  return chanceDeToucher(spell, caster, target, cat) * (resisteAuSort(spell, caster, target, cat, lieu) ? 0.5 : 1);
 }
 
-function resisteAuSort({ opposed }: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue): boolean {
-  return !!opposed && (!opposed.garde || !target || evalCondition(opposed.garde, combatConditionCtx(target, { caster, catalogue: cat }), cat));
+function resisteAuSort({ opposed }: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue, lieu?: Lieu): boolean {
+  return !!opposed && (!opposed.garde || !target || evalCondition(opposed.garde, combatConditionCtx(target, { caster, catalogue: cat }, lieu), cat));
 }
 
 function chanceDeToucher(spell: SpellData, caster: Combatant, target: Combatant | null, cat: Catalogue): number {
@@ -467,11 +470,11 @@ function chanceDeToucher(spell: SpellData, caster: Combatant, target: Combatant 
 
 /** Le mal que les suites d'un Projectile sur `subject` font au camp adverse, moins celui qu'elles font au sien. LDB 48 l.252 ;
  *  CRB 071 l.207 ; CRB 070 l.443, l.467 ; LDB 47 l.340, l.509 */
-function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant, suites: SuitesDeLaTouche, cat: Catalogue): number {
+function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant, suites: SuitesDeLaTouche, cat: Catalogue, lieu?: Lieu): number {
   const signe = (c: Combatant): number => (effectivelyHostile(caster, c) ? 1 : -FRIENDLY_FIRE_AVERSION);
   let total = suites.souffle ?? 0;
   if (spell.voisins) for (const v of suites.voisins ?? []) {
-    total += signe(v) * spellTargetHarm(caster, v, sortDesVoisins(spell, spell.voisins), cat);
+    total += signe(v) * spellTargetHarm(caster, v, sortDesVoisins(spell, spell.voisins), cat, undefined, lieu);
   }
   const chaine = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'chain' }> => o.op === 'chain');
   if (!chaine || !suites.rebond) return total;
@@ -480,7 +483,7 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
   for (let i = 0, de = subject, sort = spell; i < sauts; i++) {
     const blessuresRecues = Math.round(expectedSpellOutput(caster, de, sort, cat));
     const apres = { ...de, wounds: { ...de.wounds, current: Math.max(0, de.wounds.current - blessuresRecues) } };
-    if (!evalCondition(chaine.si, combatConditionCtx(apres, { caster, blessuresRecues, catalogue: cat }), cat)) break;
+    if (!evalCondition(chaine.si, combatConditionCtx(apres, { caster, blessuresRecues, catalogue: cat }, lieu), cat)) break;
     const suivante = suites.rebond(de, touchees);
     if (!suivante) break;
     sort = { ...sort, damage: (sort.damage ?? 0) + (chaine.degatsParSaut ?? 0) };
@@ -509,7 +512,7 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
   for (const s of targetSubjects) {
     const sonCamp = !effectivelyHostile(caster, s);
     if (!sonCamp) raw += expectedSpellOutput(caster, s, spell, cat, drsAttendus(ctx)) + perteDeLObjetTenu(caster, s, spell, opCtx.horizon, cat) + malDuDieu(caster, s, spell, opCtx, cat);
-    for (const op of opsSurLaCible(caster, s, spell, cat)) {
+    for (const op of opsSurLaCible(caster, s, spell, cat, ctx.lieu)) {
       if (opIsDamage(op) || (sonCamp && opIsHostileControl(op, cat))) continue; // dégâts : déjà comptés par expectedSpellOutput
       raw += opValue(op, caster, s, opCtx);
     }
@@ -519,9 +522,9 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
     if (opIsDamage(op) || opIsHostileControl(op, cat)) continue;
     raw += opValue(op, caster, caster, opCtx);
   }
-  if (placement.kind === 'unit') raw += valeurDesSuites(caster, spell, placement.subject, placement, cat);
+  if (placement.kind === 'unit') raw += valeurDesSuites(caster, spell, placement.subject, placement, cat, ctx.lieu);
   const primary = targetSubjects[0] ?? null;
-  return raw * ctx.landProb * oppositionDiscount(spell, caster, primary, cat);
+  return raw * ctx.landProb * oppositionDiscount(spell, caster, primary, cat, ctx.lieu);
 }
 
 /** Valeur NETTE d'une ZdE qui couvre `adverses` et `siens`, le lanceur compris : un Sort offensif vaut ce qu'il fait aux
@@ -530,6 +533,6 @@ export function spellActionValue(caster: Combatant, spell: SpellData, placement:
 export function valeurNetteDeZone(caster: Combatant, spell: SpellData, adverses: Combatant[], siens: Combatant[], ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
   if (!spellIsOffensive(spell, cat)) return spellActionValue(caster, spell, { kind: 'area', covered: siens }, ctx);
-  const tirAmi = siens.reduce((n, a) => n + ctx.landProb * finite(spellTargetHarm(caster, a, spell, cat, ctx.drDOption), 0), 0);
+  const tirAmi = siens.reduce((n, a) => n + ctx.landProb * finite(spellTargetHarm(caster, a, spell, cat, ctx.drDOption, ctx.lieu), 0), 0);
   return spellActionValue(caster, spell, { kind: 'area', covered: adverses }, ctx) - FRIENDLY_FIRE_AVERSION * tirAmi;
 }

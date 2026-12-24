@@ -20,7 +20,7 @@ import { libelleDuLitteral } from './libelles';
 import { itemLabel } from '../engine/items';
 import { usagesAuChoix, type UsageVise } from '../engine/consumables';
 import { libelleDeLUsage } from './verdictDeConsommation';
-import { rachatsPortes } from '../engine/rachat';
+import { gestesDesEffets } from '../engine/gesteOffert';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { sourcesDuCatalogue } from '../engine/croissances';
@@ -181,8 +181,8 @@ export type IdDUsage = UsageVise;
 export type IdDePanoplie = string;
 /** Un État du catalogue (`etats.json`). */
 export type IdDeCondition = string;
-/** Ce dont un combattant se remet (`seRemettre`) : un État du catalogue, ou la source d'un effet qu'il porte (`rachatsPortes`). */
-export type IdDAffliction = string;
+/** Un geste qu'un effet offre à son porteur (`gestesDesEffets`), par la source de l'effet. */
+export type IdDeGesteOffert = string;
 /** Un acte de soin de l'infirmerie : un acte du corps, ou l'État que l'acte retire (`actesDeSoin`). */
 export type IdDActeDeSoin = HealMode;
 /** Une Faveur due au groupe (`favors`), par son `id`. */
@@ -535,10 +535,10 @@ export const DESIGNATIONS = {
   IdDeSort: { mot: 'id de sort', ...designationDeCollection('spells') },
   IdDePanoplie: { mot: 'id de panoplie', lire: (s) => sansDoublon(ids(lesPanoplies(s))), nom: (s) => parLabel(lesPanoplies(s)) },
   IdDeCondition: { mot: 'id d’État', ...designationDeCollection('etats') },
-  IdDAffliction: {
-    mot: 'id d’État ou d’effet porté',
-    lire: (s) => [...ids(collectionDuCatalogue('etats', catalogueDu(s))), ...sansDoublon(lesCombattants(s).flatMap((c) => ids(rachatsPortes(c))))],
-    nom: (s) => parLabel([...collectionDuCatalogue('etats', catalogueDu(s)), ...lesCombattants(s).flatMap(rachatsPortes).map((r) => ({ id: r.id, label: r.effet.label }))]),
+  IdDeGesteOffert: {
+    mot: 'id de geste offert',
+    lire: (s) => sansDoublon(lesCombattants(s).flatMap((c) => ids(gestesDesEffets(c)))),
+    nom: (s) => parLabel(lesCombattants(s).flatMap(gestesDesEffets).map((r) => ({ id: r.id, label: r.effet.label }))),
   },
   IdDActeDeSoin: {
     mot: 'id d’acte de soin',

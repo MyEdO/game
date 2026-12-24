@@ -804,8 +804,9 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['incanterLeSort', PAR_ARG0],
     ['focaliserLeSort', PAR_ARG0],
     ['quitterLaFocalisation', PAR_ARG0],
-    // Celui qui se remet d'un État ou d'un effet (1ᵉʳ argument).
+    // Celui qui se remet d'un État, ou joue le geste qu'un effet lui offre (1ᵉʳ argument).
     ['seRemettre', PAR_ARG0],
+    ['jouerLeGesteOffert', PAR_ARG0],
     ['dissiperLeSort', PAR_ARG0],
     // La Détermination dépense le point de son porteur (1ᵉʳ argument), à sa barre comme dans la fenêtre d'un jet :
     // le siège qui influence ce combattant (`seatInfluences`), jamais celui qui tient la main.
