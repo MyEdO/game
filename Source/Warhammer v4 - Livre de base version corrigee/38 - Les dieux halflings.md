@@ -9,35 +9,35 @@ Certains disent que les halflings sont superstitieux plus que religieux, et leur
 Les halflings n'ont pas réellement de clergé, et ils ne construisent évidemment pas de temples (même si les humains, en particulier les Sigmarites semblent heureux de le faire pour eux). Il y a mieux à faire que de bavasser sur les affaires d'autrui. Bien sûr, ils respectent les dieux, et gardent des sanctuaires à portée s'ils ont besoin de papoter, mais personne ne fait carrière en parlant exclusivement à un seul dieu – pourquoi être si exclusif ? Si un dieu en particulier a besoin d'être apaisé, un ancien local doit faire le nécessaire au nom de la communauté, souvent après de longues discussions avec des experts en la matière ou des pairs.
 
 
-# <span id="page-217-0" data-folio="216"></span>PRINCIPAUX DIEUX NAINS
 
-| Dieu    | Sphère                                                               | Adorateurs                                            | Offrandes                                               | Remarques                                                                                                                                       |  |
-|---------|----------------------------------------------------------------------|-------------------------------------------------------|---------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|--|
-| Grimnir | Guerrier, courage                                                    | Soldats, tueurs                                       | Hache, bijoux en or,<br>rancunes apaisées               | Le Grand temple se trouve à Karaz<br>a-Karak ; le plus grand Temple des<br>Tueurs se trouve à Karak Kadrin. Mari<br>de Valaya, frère de Grungni |  |
-| Grungni | Exploitation minière,<br>travail des métaux,<br>travail de la pierre | Artisans, mineurs                                     | Pierre fine ou métal<br>travaillé, armure de<br>mailles | Le Grand temple se trouve à Karak<br>Azul. Mari de Valaya, frère de Grimnir                                                                     |  |
-| Valaya  |                                                                      | Brassage, terre, guérison Artisans, érudits, médecins | Bière, boucliers,<br>nourriture                         | Le Grand temple se trouve à Karaz-a<br>Karak. Femme de Grimnir et Grungni                                                                       |  |
 
-# PRINCIPAUX DIEUX ELFES
 
-| Dieu       | Sphère<br>Adorateurs                      |                                                                                                            | Offrandes                                       | Remarques                                                                                                                                |  |
-|------------|-------------------------------------------|------------------------------------------------------------------------------------------------------------|-------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|--|
-| Cadai      |                                           |                                                                                                            |                                                 |                                                                                                                                          |  |
-| Asuryan    | Toute création, les<br>cieux, phénix      | Dirigeants, juges, juristes en<br>général                                                                  | Plumes blanches,<br>masques, cristaux<br>blancs | Créateur et roi de tous les dieux.<br>Asuryan a créé le royaume des mortels<br>et le royaume divin, puis les a séparés.                  |  |
-| Hoeth      | Sagesse, connaissance,<br>apprentissage   | Érudits, mages,<br>perfectionnistes                                                                        | Ouvrages, épées,<br>cristaux jaunes             | Le Seigneur de la Sagesse. Hoeth a<br>élevé les elfes à la conscience.                                                                   |  |
-| Isha       | Fertilité, vie                            | Populations rurales de tous<br>genres                                                                      | Nourriture, larmes,<br>cristaux verts           | La Mère. Femme de Kurnous. Elle a<br>créé les elfes                                                                                      |  |
-| Kurnous    | Animaux, régions<br>sauvages, chasse      | Chasseurs, hommes des<br>bois et ceux travaillant avec<br>les animaux                                      | Animaux, sang ennemi,<br>cristaux ambre         | Le Roi de la Chasse sauvage, Seigneur<br>des Bêtes et mari de Isha. Kurnous a<br>créé tous les animaux                                   |  |
-| Cytharai   |                                           |                                                                                                            |                                                 |                                                                                                                                          |  |
-| Atharti    | Plaisir, séduction,<br>serpents, l'esprit | Hédonistes, racoleurs, et<br>Serpents, gemmes,<br>ceux perdus dans leurs<br>cristaux rose pâle<br>émotions |                                                 | La Dame du Désir. Atharti a libéré les<br>émotions des elfes après leur création.<br>Les hauts elfes interdisent largement<br>son culte. |  |
-| Khaine     | Guerre, sang versé,<br>violence           | Guerriers et tous les soldats Sang, armes, cristaux                                                        | rouges                                          | La Main sanglante                                                                                                                        |  |
-| Mathlann   | Océans                                    | Tous les peuples liés à la<br>Or, poisson, cristaux<br>mer<br>turquoise                                    |                                                 | Le Seigneur des Profondeurs. A peu<br>d'affection pour tout ce qui est lié à la<br>terre, y compris les elfes                            |  |
-| Non aligné |                                           |                                                                                                            |                                                 |                                                                                                                                          |  |
-| Morai-Heg  | Mort, destin, corbeaux                    | Les endeuillés                                                                                             | Os, plumes noires,<br>cristaux noirs            | L'Aïeule. Son culte est généralement<br>évité car il est imprudent d'attirer son<br>attention                                            |  |
 
-### PRINCIPAUX DIEUX HALFLINGS
 
-| Dieu                                                | Sphère                              | Adorateurs                                                                    | Offrandes                                                                                 | Remarques                                                                                         |  |
-|-----------------------------------------------------|-------------------------------------|-------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|--|
-| Esméralda                                           | Terre, foyer, hospitalité           | Tous les halflings essaient<br>Nourriture, feu, confort<br>d'imiter Esméralda |                                                                                           | La maintes-fois Grand-Mère                                                                        |  |
-| Hyacinthe                                           | Naissance, fertilité, sexe          | Sages-femmes, femmes<br>enceintes, fêtards                                    | Eau bouillante, herbes<br>A un penchant pour les jumeaux et les<br>palliatives<br>triplés |                                                                                                   |  |
-| Josias                                              | Agriculture, animaux<br>domestiques | Fermiers, bergers, jardiniers                                                 | Récoltes, nourriture,<br>garbure                                                          | Le Croyant. Josias est connu pour<br>travailler dur et se reposer dur                             |  |
-| Connaissance, tradition<br>Quinsberry<br>ancestrale |                                     | Érudits                                                                       | Livres, tapisseries, or                                                                   | Possède une bibliothèque détaillant<br>l'histoire et la généalogie complète de<br>chaque halfling |  |
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### <span id="page-217-0" data-folio="216"></span>PRINCIPAUX DIEUX HALFLINGS
+
+| Dieu | Sphère | Adorateurs | Offrandes | Remarques |
+|---|---|---|---|---|
+| Esméralda | Terre, foyer, hospitalité | Tous les halflings essaient d'imiter Esméralda | Nourriture, feu, confort | La maintes-fois Grand-Mère |
+| Hyacinthe | Naissance, fertilité, sexe | Sages-femmes, femmes enceintes, fêtards | Eau bouillante, herbes palliatives | A un penchant pour les jumeaux et les triplés |
+| Josias | Agriculture, animaux domestiques | Fermiers, bergers, jardiniers | Récoltes, nourriture, garbure | Le Croyant. Josias est connu pour travailler dur et se reposer dur |
+| Quinsberry | Connaissance, tradition ancestrale | Érudits | Livres, tapisseries, or | Possède une bibliothèque détaillant l'histoire et la généalogie complète de chaque halfling |

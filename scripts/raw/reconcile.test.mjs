@@ -93,25 +93,33 @@ test("Sens A LDB (#606) : une fiche qui ne cite QU'en folio (`ABBR NN p.X`) cred
   )
 })
 
-test('Sens B2 : le crédit FOLIO retire les chapitres-données ; normalisation dédoublonne 06/6', () => {
+test('Sens B2 : folio, dette de fiche et résiduel partagent les chapitres hors code ; normalisation dédoublonne 06/6', () => {
   const data = computeReconciliation()
   // UNE entrée B2 par livre de cœur du registre — ni plus, ni moins, zéro réf comprise
   assert.deepEqual(data.b2.map((e) => e.book).sort(), BOOKS.map(([a]) => a).filter((a) => coeurDe(a)).sort())
   assert.ok(data.b2.length > 0, 'aucun livre de cœur déclaré au registre')
   for (const e of data.b2) assert.equal(coeurDe(e.book), e.coeur)
-  // le livre de cœur qui porte la dette : le crédit folio réduit strictement sa liste hors-code
-  const porteur = data.b2.find((e) => e.avant.length)
-  assert.ok(porteur, 'aucun livre de cœur ne porte de chapitre Atlas hors-code')
-  assert.ok(porteur.horsCode.length < porteur.avant.length)
-  // crédités et résiduels sont DISJOINTS, et leur réunion est la liste d'avant
-  const after = new Set(porteur.horsCode)
-  assert.ok(porteur.credites.every((c) => !after.has(c)))
-  assert.equal(porteur.credites.length + porteur.horsCode.length, porteur.avant.length)
-  // les chapitres de carrières sont crédités par `source:{book,page}`, jamais résiduels
-  assert.ok(porteur.credites.length > 0, 'aucun chapitre crédité par folio')
-  // normalisation `chKey` : pas de doublon, pas de forme zéro-préfixée `06`
-  assert.deepEqual([...new Set(porteur.avant)], porteur.avant)
-  assert.ok(!porteur.avant.includes('06'))
+  for (const e of data.b2) {
+    // folio, dette de fiche et résiduel sont DISJOINTS, et leur réunion est la liste d'avant
+    assert.deepEqual([...e.credites, ...e.sousDette.map((d) => d.ch), ...e.horsCode].sort(), [...e.avant].sort(), e.book)
+    // normalisation `chKey` : pas de doublon, pas de forme zéro-préfixée `06`
+    assert.deepEqual([...new Set(e.avant)], e.avant)
+    assert.ok(e.avant.every((ch) => !/^0\d/.test(ch)), e.book)
+  }
+})
+
+test('Sens B2 : un chapitre que seule une source `{book,page}` de la donnée atteint est crédité par son folio', () => {
+  // Le folio 132 du LDB tombe dans le chapitre 10 du VRAI `Source/`, comme au cas « Sens A LDB (#606) ».
+  const b2De = (srcFiles) => {
+    let e
+    withFixtures(srcFiles, { 'fiche.md': '`LDB 10 l.50`\n' }, (opts) => {
+      e = computeReconciliation(opts).b2.find((x) => x.book === 'LDB')
+    })
+    return { avant: e.avant, credites: e.credites, horsCode: e.horsCode }
+  }
+  const donnee = (page) => ({ 'data/fixture.json': JSON.stringify([{ id: 'x', source: { book: 'livre-de-base', page } }], null, 2) })
+  assert.deepEqual(b2De(donnee(132)), { avant: ['10'], credites: ['10'], horsCode: [] })
+  assert.deepEqual(b2De({ 'a.ts': '// rien\n' }), { avant: ['10'], credites: [], horsCode: ['10'] })
 })
 
 /** Fixtures isolées : un `src/`, un `docs/raw/` et la DETTE éditoriale (`raw.manifest.json`) du cas.

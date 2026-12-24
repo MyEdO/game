@@ -6,17 +6,17 @@
 
 **Chef du Culte :** Ar-Ulric
 
-**Principaux ordres :** Ordre du Loup hurlant, Ordre des
+**Principaux ordres :** Ordre du Loup hurlant, Ordre des Chevaliers du Loup blanc
 
-Chevaliers du Loup blanc
 
-**Festivités majeures :** le Début des Campagnes, Hochwinter, la
 
-Fin des Campagnes
+**Festivités majeures :** le Début des Campagnes, Hochwinter, la Fin des Campagnes
 
-**Livres sacrés populaires :** Le *Liber Lupus* (Livre du Loup), Le
 
-*Teutognengeschichte, Le Credo d'Ulric*
+
+**Livres sacrés populaires :** Le *Liber Lupus* (Livre du Loup), Le *Teutognengeschichte, Le Credo d'Ulric*
+
+
 
 **Symboles sacrés courants :** Loups blancs, « U » stylisés, griffes
 
@@ -35,7 +35,7 @@ Les temples ressemblent à des donjons fortifiés généralement de forme carré
 # **Pénitences**
 
 Les pénitences établies par Ulric sont presque toujours des Tests de force, de courage ou de compétence martiale. Tuer un monstre puissant et nettoyer un repaire d'hommes-bêtes ou de hors-la-loi sont des tâches classiques.
-
+# COMMANDEMENTS
 - Obéir à ses supérieurs.
 - Défendre son honneur dans tous les domaines, et ne jamais refuser un défi.
 - Rester honnête et loyal ; en dehors d'une embuscade, la duperie et la ruse sont interdites.

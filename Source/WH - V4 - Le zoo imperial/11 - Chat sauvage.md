@@ -2,9 +2,9 @@
 
 ## **Chat sauvage**
 
-De toutes les créatures que j'ai aperçues (ou dont j'ai entendu parler) au cours de mes voyages, peu font preuve d'autant de grâce que l'un des animaux
 
-les plus communs : les chats. De nombreuses fermes et petites communautés de l'Empire se sont tournées vers eux pour régler leurs problèmes de rats, une mission que les félins accomplissent souvent avec brio. Les chats sont aussi extrêmement populaires en Tilée et la Casa di Ruggisce n'y fait pas exception. Cependant, ce ne sont pas de simples chats de ferme qui font battre le cœur des méridionaux. Les Tiléens préfèrent les créatures mortelles qui font aussi preuve de grâce et de compétence, car c'est ce qui fait d'elles de bons « gladiatore ».
+
+De toutes les créatures que j'ai aperçues (ou dont j'ai entendu parler) au cours de mes voyages, peu font preuve d'autant de grâce que l'un des animaux les plus communs : les chats. De nombreuses fermes et petites communautés de l'Empire se sont tournées vers eux pour régler leurs problèmes de rats, une mission que les félins accomplissent souvent avec brio. Les chats sont aussi extrêmement populaires en Tilée et la Casa di Ruggisce n'y fait pas exception. Cependant, ce ne sont pas de simples chats de ferme qui font battre le cœur des méridionaux. Les Tiléens préfèrent les créatures mortelles qui font aussi preuve de grâce et de compétence, car c'est ce qui fait d'elles de bons « gladiatore ».
 
 C'est pourquoi la Casa est toujours à la recherche de nouveaux « Boia silenzioso » à afficher fièrement dans leur arène. Certains ne seront montrés que périodiquement, un peu comme dans notre Zoo Impérial. Mais d'autres sont amenés pour chasser du gibier sauvage dans l'arène afin de divertir les spectateurs. Enfin, lors de très rares « spectacles à mort », un grand chat des Montagnes Irrana, voire un leopardus d'Arabie, est mis face à un prédateur tout aussi dangereux, comme un mür de Tilée. Pendant notre séjour à Remas, je n'ai pu voir qu'un seul de ces spectacles, mais le Grand Colisée était plein à ras bord d'une foule en délire.
 
@@ -45,12 +45,12 @@ La plupart du temps, les grands chats évitent les communautés humaines. Ils pr
 **Facultatif :** Champion, Endurant, Insensible à la douleur, Magique
 
 <span id="page-85-0" data-folio="83"></span>
-J'ai un jour accepté une mission diplomatique
 
-utiles que la langue d'un diplomate, surtout si
 
-Son rugissement semblable au son d'une cloche
 
-en présence de sa maîtresse, bien entendu.
+
+
+
+J'ai un jour accepté une mission diplomatique à Marienburg pour ma reine. Je n'aime pas la politique. Mais à l'époque, nos relations avec les Asurs étaient désagréablement tendues. Ma reine sentait que les yeux d'un chasseur seraient aussi utiles que la langue d'un diplomate, surtout si quiconque tentait de porter atteinte à la sécurité de nos émissaires. Pour éviter cela, j'ai dû me coordonner avec certains des agents des Asurs. À mon grand bonheur, j'ai découvert que l'une de mes homologues était une sorcière et qu'elle avait emmené son familier : l'un des légendaires lions de guerre de la distante Chrace. C'était une créature splendide. Il m'arrivait à l'épaule et pouvait parcourir trois mètres d'un seul pas. Sa crinière était tel un feu d'argent qui flottait et vacillait, même lorsqu'il n'y avait pas de vent. Ses griffes étaient des dagues grises, que j'ai vu déchirer une armure de plaques humaine comme du papier. Son rugissement semblable au son d'une cloche pouvant faire éclater les cœurs sensibles comme du verre. Je ne l'ai jamais vu s'éloigner de la sorcière et même lorsqu'il se reposait, il demeurait toujours sur ses gardes. J'aime à croire qu'il me portait de l'estime, puisqu'il m'a autorisée à caresser sa crinière, en présence de sa maîtresse, bien entendu.
 
 <span id="page-86-0" data-folio="84"></span>
