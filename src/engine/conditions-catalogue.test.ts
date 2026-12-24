@@ -1,3 +1,4 @@
+import { SANS_ISSUE } from './journal.testkit';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -119,7 +120,7 @@ it('joue le cauchemar avec la politique de jet du catalogue du porteur', () => {
   const jet = (cat: Catalogue) => {
     const porteur = combattantDeTest();
     const sortie: { base: number; result: TestResult }[] = [];
-    nightmareCheck(porteur, 35, deFixe(65), sortie, cat);
+    nightmareCheck(porteur, 35, deFixe(65), SANS_ISSUE, sortie, cat);
     const { base, result } = sortie[0];
     expect([base, result.roll]).toEqual([35, 65]);
     return [result.target, result.drComptes ?? 0, result.success];

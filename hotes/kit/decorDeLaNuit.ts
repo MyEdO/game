@@ -3,21 +3,7 @@
  * tables. Un seul tracé en mémoire par décor, sans écriture sur la page.
  */
 import { hasard, melange } from './peinture';
-
-type Attributs = Record<string, string | number>;
-interface Forme { tag: string; attrs: Attributs; enfants: Forme[] }
-function el(parent: Forme, tag: string, attrs: Attributs = {}): Forme {
-  const enfant = { tag, attrs, enfants: [] };
-  parent.enfants.push(enfant);
-  return enfant;
-}
-
-function tracer({ tag, attrs, enfants }: Forme): string {
-  const attributs = Object.entries(attrs).map(([k, v]) => ` ${k}="${v}"`).join('');
-  return enfants.length
-    ? `<${tag}${attributs}>${enfants.map(tracer).join('')}</${tag}>`
-    : `<${tag}${attributs}/>`;
-}
+import { el, flammes, lumiere, tracerSous, type Forme } from './traceDeDecor';
 
 const sapin = (g: Forme, x: number, y: number, h: number, fill: string) => {
   const w = h * .34; let d = `M${x},${y - h}`; const n = 5;
@@ -25,13 +11,6 @@ const sapin = (g: Forme, x: number, y: number, h: number, fill: string) => {
   for (let k = n; k >= 1; k--) { const yy = y - h + h * .94 * k / n, ww = w * k / n; d += `L${x - ww * .35},${yy - h * .02}L${x - ww},${yy}L${x - ww * .55},${yy - h * .035}`; }
   el(g, 'path', { d: d + `L${x - w * .06},${y - h * .06}L${x - w * .06},${y}L${x + w * .06},${y}L${x + w * .06},${y - h * .06}Z`, fill });
 };
-function flammes(g: Forme, x: number, y: number, s = 1) {
-  const f = el(g, 'g', { transform: `translate(${x},${y}) scale(${s})` });
-  el(f, 'path', { d: 'M-22,0C-30,-22 -12,-34 -14,-58C0,-46 -2,-34 6,-50C12,-70 6,-78 4,-88C22,-70 30,-46 24,-28C30,-34 30,-42 30,-46C40,-26 34,-8 24,0Z', fill: '#f08a2c' });
-  el(f, 'path', { d: 'M-12,0C-18,-16 -6,-26 -6,-42C4,-32 2,-24 8,-34C16,-22 20,-10 12,0Z', fill: '#ffd778' });
-  el(f, 'path', { d: 'M-5,0C-8,-8 -2,-14 -1,-22C5,-14 8,-8 5,0Z', fill: '#fff3c8' });
-  return f;
-}
 
 export type DecorDeLaNuit = 'bivouac' | 'pietre' | 'normale' | 'grande' | 'taverne';
 const nuits = new Map<DecorDeLaNuit, string>();
@@ -41,16 +20,8 @@ export function decorDeLaNuit(qualite: DecorDeLaNuit): string {
   const W = 1280, H = 720;
   const S: Forme = { tag: 'svg', attrs: { xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 1280 720', preserveAspectRatio: 'xMidYMid slice' }, enfants: [] };
   const defs = el(S, 'defs');
-  type Etapes = [number, string, number?][];
-  function grad(id: string, stops: Etapes, attrs: Attributs = { x1: 0, y1: 0, x2: 0, y2: 1 }, type = 'linearGradient') {
-    const g = el(defs, type, { id, ...attrs });
-    for (const [offset, couleur, alpha] of stops) el(g, 'stop', { offset, 'stop-color': couleur, 'stop-opacity': alpha ?? 1 });
-  }
-  const radial = (id: string, stops: Etapes, attrs = { cx: .5, cy: .5, r: .5 }) => grad(id, stops, attrs, 'radialGradient');
-  for (const d of [1, 2, 4, 6, 8, 18]) {
-    const flou = el(defs, 'filter', { id: 'f' + d, x: '-40%', y: '-40%', width: '180%', height: '180%' });
-    el(flou, 'feGaussianBlur', { stdDeviation: d === 1 ? .8 : d });
-  }
+  const { grad, radial, flous } = lumiere(defs);
+  flous([1, 2, 4, 6, 8, 18]);
   radial('vignette', [[.5, '#000', 0], [.82, '#000', .4], [1, '#000', .8]], { cx: .5, cy: .44, r: .74 });
   grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
   grad('haut', [[0, '#000', .6], [1, '#000', 0]]);
@@ -317,8 +288,7 @@ export function decorDeLaNuit(qualite: DecorDeLaNuit): string {
     fermer();
     el(S, 'rect', { width: 420, height: H, fill: '#000', opacity: .28 });
   }
-  const prefixe = qualite + '-';
-  const svg = tracer(S).replace(/ id="/g, ' id="' + prefixe).replace(/url\(#/g, 'url(#' + prefixe);
+  const svg = tracerSous(`${qualite}-`, S);
   nuits.set(qualite, svg);
   return svg;
 }

@@ -10,6 +10,7 @@ import { bandeauDesHeros } from './bandeau';
 import { servicesDeLaMaison } from './commerce';
 import { CADRES, cartoucheAuTitre, colonneAuxPlaces, ecran, place } from './ecran';
 import { dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { fenetreHorsDuCombat } from './epreuve';
 import { bourse } from './figures';
 import type { Gabarit } from './gabarits';
 import { cadre, esc, jauge, picto, plaque, retour } from './kit';
@@ -17,7 +18,6 @@ import { auxSeparateurs, filet, ligneDeListe } from './listes';
 import { sceau } from './marques';
 import { hote } from './scene';
 import { glose, ligne, nom, sousTitre, titre } from './textes';
-import { fenetreEnBandeau } from './tour';
 
 /** Le gabarit des soins ; ses réglages au jet, hormis le patient, l'acte et la plaie, que la page porte. */
 export const SOINS = {
@@ -53,8 +53,8 @@ const acte = (b: Bouton, d: DessinsDeLHote): string => ligneDeListe({
   choisie: b.presse, refus: b.refus, fin: b.prix ? `<em class="chiffres">${esc(b.prix)}</em>` : '', ...(b.refus === null ? { attrs: `${gesteDuBouton(b)} role="button" tabindex="0" aria-pressed="${b.presse}"` } : {}),
 });
 
-/** Les soins sur leurs zones `z` ; `auJet`, le soin est demandé ; vide sans patient, ou quand une autre fenêtre tient la main. */
-export function soins(z: Zones, d: DessinsDeLHote, { auJet = false, avis = '', decor = '' }: { auJet?: boolean; avis?: string; decor?: string } = {}): string {
+/** Les soins sur leurs zones `z` ; `auJet`, le soin est demandé ; `duJet`, la fenêtre de son jet aux places de l'hôte (`fenetreDuCombat`) ; vide sans patient, ou quand une autre fenêtre tient la main. */
+export function soins(z: Zones, d: DessinsDeLHote, { auJet = false, avis = '', decor = '', duJet }: { auJet?: boolean; avis?: string; decor?: string; duJet?: Zones | null } = {}): string {
   const [lieu] = z['exploration.lieu'] ?? [], [patient] = z['soins.patient'] ?? [], [praticien] = z['soins.praticien'] ?? [];
   const reglages = z['fenetre.reglages'] ?? [], gestes = z['fenetre.gestes'] ?? [], heros = z['groupe.heros'] ?? [];
   const choix = (id: string) => reglages.find((e): e is Choix => estUnChoix(e) && e.id === id);
@@ -77,10 +77,10 @@ export function soins(z: Zones, d: DessinsDeLHote, { auJet = false, avis = '', d
   const page = cadre(colonneAuxPlaces('page', {
     tete: `<div class="patient"><div class="l">${titre({ texte: esc(patient.nom), cle: 'patient' })}${blessures ? sousTitre({ texte: `${esc(blessures.libelle)} <span class="chiffres">${esc(blessures.texte)}</span>` }) : ''}</div>${blessures ? jauge(blessures.courant / Math.max(1, blessures.max), { taille: 'forte' }) : ''}</div>`,
     corps: avis + attentes.map((l) => `<div class="mal">${sceau(d.icone('etat/hemorragique'), 'menu')}<span>${esc(l.texte)}</span></div>`).join('') + filet()
-      + (offerts.map((b) => acte(b, d)).join('') || glose({ texte: esc(pressee(patients)?.refus ?? MOTS.rien) })) + dessinerLesElements(autres, d),
-    pied: aPayer ? `<div class="paie"><table class="compte">${ligne({ libelle: esc(aPayer.libelle), valeur: esc(aPayer.valeur ?? ''), variante: 'tabulaire', format: 'nombre', etat: 'somme' })}</table>${avoir ? bourse({ icone: d.icone('ressource/bourse'), libelle: esc(avoir.libelle), avoir: esc(avoir.valeur ?? '') }) : ''}</div>` : '',
-    geste: pressee(actes) ? plaque(aPayer ? MOTS.payer : MOTS.soigner, 'data-soin="jet"', { armee: true, icone: d.icone(aPayer ? 'ressource/bourse' : 'journal/soin') }) : '',
-    note: choix(SOIGNEUR) && pressee(actes) ? glose({ texte: MOTS.auJet }) : '',
+      + (offerts.map((b) => acte(b, d)).join('') || (seul ? '' : glose({ texte: esc(pressee(patients)?.refus ?? MOTS.rien) }))) + dessinerLesElements(autres, d),
+    pied: aPayer && !seul ? `<div class="paie"><table class="compte">${ligne({ libelle: esc(aPayer.libelle), valeur: esc(aPayer.valeur ?? ''), variante: 'tabulaire', format: 'nombre', etat: 'somme' })}</table>${avoir ? bourse({ icone: d.icone('ressource/bourse'), libelle: esc(avoir.libelle), avoir: esc(avoir.valeur ?? '') }) : ''}</div>` : '',
+    geste: pressee(actes) && !enBas ? plaque(aPayer ? MOTS.payer : MOTS.soigner, 'data-soin="jet"', { armee: true, icone: d.icone(aPayer ? 'ressource/bourse' : 'journal/soin') }) : '',
+    note: choix(SOIGNEUR) && pressee(actes) && !enBas ? glose({ texte: MOTS.auJet }) : '',
   }), { fond: 'parchemin', ruban: esc(lignesDe(praticien).find((l) => l.id === 'soins')?.texte ?? SOINS.cadres[2].ruban), classe: 'page', attrs: `id="soins" data-piece="page" ${place(CADRES.page)}` });
 
   // Le groupe : une case choisit son héros pour patient ; le patient, ce qui l'attend ; le soigneur, ce qu'il possède.
@@ -90,8 +90,10 @@ export function soins(z: Zones, d: DessinsDeLHote, { auJet = false, avis = '', d
     if (choisi) return attentes.length ? { choisi, dit: { icone: d.icone('etat/hemorragique'), texte: esc(attentes[0].detail ?? attentes[0].texte), mal: true } } : { choisi, attend: patients!.libelle };
     return { choisi, ...attrs, ...(soigneur && h.id === `heros/${idDe(soigneur)}` ? { dit: { icone: d.icone('journal/soin'), texte: `${MOTS.possede} ${esc(pressee(choix(TEST))?.libelle ?? '')}` } } : {}) };
   });
-  const bande = () => fenetreEnBandeau({
-    ...z, 'fenetre.reglages': reglages.filter((e) => !deLaPage(e) && e !== actes), 'fenetre.gestes': gestes.filter((e) => !deLaPage(e) && e !== fermer),
+  // Le jet dit qui soigne : le héros choisi, sinon le praticien du lieu.
+  const quiSoigne = soigneur?.libelle ?? praticien?.nom ?? null;
+  const bande = () => fenetreHorsDuCombat({
+    ...z, ...duJet, 'fenetre.corps': (duJet?.['fenetre.corps'] ?? z['fenetre.corps'] ?? []).map((e) => (e.type === 'jet' && !e.combattant ? { ...e, qui: e.qui ?? quiSoigne } : e)), 'fenetre.reglages': (duJet?.['fenetre.reglages'] ?? reglages).filter((e) => !deLaPage(e) && e.id !== ACTE), 'fenetre.gestes': (duJet?.['fenetre.gestes'] ?? gestes).filter((e) => !deLaPage(e) && e.id !== FERMER),
   }, d);
   return ecran({
     nom: nomDuLieu, classe: SOINS.classe, decor,

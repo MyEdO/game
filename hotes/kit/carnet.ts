@@ -92,7 +92,7 @@ function objectif(o: Entite): string {
   const geste = prendre ? plaque(esc(prendre.libelle), gesteDuBouton(prendre), { taille: 'petite', armee: !prendre.refus, fermee: prendre.refus !== null, titre: esc(prendre.refus ?? '') }) : '';
   return `<div class="entree"><div class="tete">${titre({ texte: esc(o.nom), cle: 'affaire' })}${geste}</div>${filet()}${prendre?.refus ? glose({ texte: esc(prendre.refus) }) : ''}<div class="blocs">${[
     recit ? `<section class="bloc recit">${prose([recit.texte], 'récit de l’objectif')}</section>` : '',
-    termes.length || etat ? `<section class="bloc contrat">${rubrique({ texte: MOTS.contrat, fin: etat ? etiquette({ texte: esc(etat.libelle), teinte: TEINTE[etat.ton] }) : '' })}${termes.map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), cle: p.id })).join('')}</section>` : '',
+    termes.length || etat ? `<section class="bloc contrat">${etat || termes.length > 1 ? rubrique({ texte: MOTS.contrat, fin: etat ? etiquette({ texte: esc(etat.libelle), teinte: TEINTE[etat.ton] }) : '' }) : ''}${termes.map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), cle: p.id })).join('')}</section>` : '',
     lieu ? `<section class="bloc lieu">${rubrique({ texte: esc(lieu.libelle) })}${nom({ texte: esc(lieu.valeur ?? ''), cle: 'lieu' })}</section>` : '',
   ].join('')}</div></div>`;
 }
@@ -103,11 +103,13 @@ const etapesDe = (a: Entite) => a.elements.filter((e): e is Entite => e.type ===
 const franchie = (e: Entite) => pucesDe(e).find((p) => p.id === 'franchie');
 /** L'Ambition `a` est accomplie. */
 const accomplie = (a: Entite) => pucesDe(a).some((p) => p.id === 'accomplie');
-/** Les étapes d'une Ambition en liste cochée, la franchie à la coche (`interface/fait`), l'autre au losange ; sans
- *  `etat`, l'étape seule. */
+/** Les étapes d'une Ambition en liste cochée, la franchie à la coche (`interface/fait`), l'autre au losange, ou au
+ *  geste qui la déclare (`declarer`) ; sans `etat`, l'étape seule. */
 const listeDesEtapes = (a: Entite, d: DessinsDeLHote, etat = true): string => `<div class="etapes">${etapesDe(a).map((e) => {
   const f = franchie(e);
-  return ligneDeListe({ marque: puce(f ? d.icone('interface/fait') : undefined), nom: esc(e.nom), fin: etat ? etiquette({ texte: f ? esc(f.libelle) : MOTS.aFranchir, teinte: f ? 'or' : '' }) : '', attrs: `${designe('entite', e.id, e.ton)}${f ? ' data-franchie' : ''}` });
+  const declarer = boutonDe(e, 'declarer');
+  const dit = declarer ? plaque(esc(declarer.libelle), gesteDuBouton(declarer), { taille: 'petite', armee: true }) : etiquette({ texte: f ? esc(f.libelle) : MOTS.aFranchir, teinte: f ? 'or' : '' });
+  return ligneDeListe({ marque: puce(f ? d.icone('interface/fait') : undefined), nom: esc(e.nom), fin: etat ? dit : '', attrs: `${designe('entite', e.id, e.ton)}${f ? ' data-franchie' : ''}` });
 }).join('')}</div>`;
 /** Les puces d'une Ambition ou d'un choix, en lignes libellé-valeur. */
 const termesDe = (e: Entite): string => pucesDe(e).filter((p) => p.valeur !== null).map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), cle: p.id })).join('');
@@ -126,13 +128,13 @@ function ambition(a: Entite, d: DessinsDeLHote): string {
 }
 
 /** La page du choix d'une Ambition (`choix/<emplacement>`) : son titre, ce que rapportent les offertes, puis chaque Ambition offerte
- *  (`ambition/<id>`) en bloc, son titre, ce qu'elle rapporte si les autres en diffèrent, d'où elle vient (`recit`), ses étapes et le geste qui la choisit (`choisir`). MyEdO/game#7315 */
+ *  (`ambition/<id>`) en bloc, son titre, ce qu'elle rapporte si les autres en diffèrent, d'où elle vient (`recit`), ses étapes et les gestes qui la choisissent (`choisir`, `choisir/<sorte>`). MyEdO/game#7315 */
 function choixDAmbition(c: Entite, d: DessinsDeLHote): string {
   const offertes = c.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('ambition/'));
   return `<div class="entree"><div class="tete">${titre({ texte: esc(c.nom), cle: 'affaire' })}</div>${filet()}${termesDe(c)}${defile(`<div class="offertes">${offertes.map((a) => {
     const recit = a.elements.find((e): e is Ligne => e.type === 'ligne' && e.id === 'recit');
-    const choisir = boutonDe(a, 'choisir');
-    return `<section class="bloc" ${designe('entite', a.id, a.ton)}><div class="tete">${nom({ texte: esc(a.nom), taille: 'grand' })}${choisir ? plaque(esc(choisir.libelle), gesteDuBouton(choisir), { taille: 'petite', armee: true }) : ''}</div>${termesDe(a)}${recit ? glose({ texte: esc(recit.texte) }) : ''}${listeDesEtapes(a, d, false)}</section>`;
+    const choisir = a.elements.filter((e): e is Bouton => e.type === 'bouton' && (e.id === 'choisir' || e.id.startsWith('choisir/')));
+    return `<section class="bloc" ${designe('entite', a.id, a.ton)}><div class="tete">${nom({ texte: esc(a.nom), taille: 'grand' })}${choisir.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { taille: 'petite', armee: true })).join('')}</div>${termesDe(a)}${recit ? glose({ texte: esc(recit.texte) }) : ''}${listeDesEtapes(a, d, false)}</section>`;
   }).join('')}</div>`, { liste: true })}</div>`;
 }
 

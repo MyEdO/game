@@ -19,7 +19,7 @@ import {
 } from './activities';
 import { phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from './arcane-phenomena';
 import { drivingMishapOutcomeSchema } from './driving-mishap';
-import { drunkennessOutcomeSchema } from './drunkenness';
+import { drunkennessOutcomeSchema } from '../grammaire/valeurs';
 import { progressionModeSchema } from './naval-progression';
 import { missileBypassSchema } from './domains';
 import { waterAppliesToSchema, waterTableSchema } from './water-exposure';

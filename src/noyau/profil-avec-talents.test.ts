@@ -99,9 +99,9 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
 
     it('une perte permanente s’arrête à 0 au profil (MSRC 16 l.94-103)', () => {
       const c = porteur();
-      applyOps(c, [{ op: 'charDamage', characteristic: 'force', amount: 28 }], { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null, catalogue: cat });
+      applyOps(c, [{ op: 'charDamage', characteristic: 'force', amount: 28 }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat });
       expect(caracDeProfil(c, 'force', cat)).toBe(2);
-      applyOps(c, [{ op: 'charDamage', characteristic: 'force', amount: 28 }], { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null, catalogue: cat });
+      applyOps(c, [{ op: 'charDamage', characteristic: 'force', amount: 28 }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat });
       expect(caracDeProfil(c, 'force', cat)).toBe(0);
     });
   });

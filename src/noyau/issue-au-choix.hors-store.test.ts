@@ -5,11 +5,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { flowStakeRef } from '../data/index';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
+import { avecSequelles } from '../engine/trauma';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, ContexteDeTest } from '../engine/types';
@@ -127,6 +128,45 @@ describe('l’issue décidée selon le contexte du Test', () => {
     imposerLesD100(97);
     autre.getState().jetLancer('test');
     expect(offertes(autre)).toEqual([null, 'jetRate']);
+  });
+
+  /** Un Test de Langue du héros de `coeur` à qui la langue manque : un échec automatique. CRB 038 l.302 */
+  const sansLangue = (coeur: Coeur): Banc => {
+    const b = banc(coeur);
+    lui(b).skills = [{ id: 'langue', spec: 'reikspiel', characteristic: 'intelligence', advances: 10 }];
+    lui(b).traumas = avecSequelles([], [{ traumaId: 'langue-amputee', location: 'tete', crb: true, atteinte: entreeDe('traumas', 'langue-amputee', b.getState().catalogue)?.effetCrb?.atteinte, label: 'Séquelle témoin' }]);
+    runFlow(b.getState, b.setState, testFlow({ skill: { id: 'langue', spec: 'reikspiel' }, difficulty: 'intermediaire', noSupport: true, contexte: 'psych' }, EMPTY_FLOW as never, EMPTY_FLOW as never));
+    return b;
+  };
+
+  it.each([3, 97])('l’échec imposé, au dé %i, ne survit pas à l’issue qui le remplace', (de) => {
+    const b = sansLangue('5e');
+    imposerLesD100(de);
+    b.getState().jetLancer('test');
+    expect(b.getState().pendingTest, 'prémisse : échec imposé').toMatchObject({ success: false, echecImpose: true });
+    b.getState().jetDeciderLIssue('test', 'reussite');
+    expect([issue(b).success, b.getState().pendingTest?.echecImpose]).toEqual([true, undefined]);
+  });
+
+  it.each(COEURS)('au cœur %s : l’échec imposé, même à un dé bas, se lit raté et ferme Chance, Pacte, inversion, Résilience et dé choisi', (coeur) => {
+    const b = sansLangue(coeur);
+    expect(fermeturesDuFlux(b.getState(), 'test').forcerLaReussite, 'avant le jet').toBe('jetImpose');
+    b.getState().jetForcerLaReussite('test');
+    expect([b.getState().pendingTest?.roll ?? null, lui(b).resilience]).toEqual([null, 2]);
+    imposerLesD100(3);
+    b.getState().jetLancer('test');
+    expect(FLOWS.test.outcomeOf(b.getState, undefined)).toMatchObject({ won: false, echecImpose: true });
+    const { relancer, ajouterUnDR, pactiser, forcerLaReussite, imposerLeResultat, inverser } = fermeturesDuFlux(b.getState(), 'test');
+    expect([relancer, ajouterUnDR, pactiser, forcerLaReussite, imposerLeResultat, inverser])
+      .toEqual(['jetImpose', 'jetImpose', 'jetImpose', 'jetImpose', 'jetImpose', coeur === '4e' ? 'jetImpose' : 'nonOffert']);
+    const pose = b.getState().pendingTest;
+    b.getState().jetRelancer('test');
+    b.getState().jetAjouterUnDR('test');
+    b.getState().jetPactiser('test');
+    b.getState().jetForcerLaReussite('test');
+    b.getState().jetImposerLeResultat('test', 1);
+    expect(b.getState().pendingTest).toEqual(pose);
+    expect([lui(b).fortune, lui(b).resilience]).toEqual([2, 2]);
   });
 
   it('elle ferme la relance, le DR de Chance, le Pacte, la Résilience et le dé choisi', () => {

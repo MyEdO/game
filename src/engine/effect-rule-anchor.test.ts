@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import type { Combatant } from './types';
 import { applyOps } from './ops';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
 
 /**
@@ -19,7 +18,7 @@ import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattan
  *
  * L'ancrage est stampé par `applyOps` sur TOUT effet qu'il pose (`src/engine/ops.ts`, post-passe
  * `ctx.sourceSpell`/`ctx.sourceSpellId`/`ctx.effectId`) : c'est donc l'`OpsCtx` du CALLSITE qui
- * décide. Cette garde énumère les callsites `applyOps` et `appliquerLesOps` dont les ops peuvent poser un effet actif et
+ * décide. Cette garde énumère les callsites `applyOps` dont les ops peuvent poser un effet actif et
  * dont le ctx n'apporte aucun ancrage.
  *
  * BASELINE : les callsites résiduels sont listés ci-dessous avec leur déclencheur (43 au relevé
@@ -97,7 +96,7 @@ function unanchoredCallsites(): Callsite[] {
   for (const { rel: relDepot, text: src } of readCorpus(['src'])) {
     // La CLÉ de la baseline est relative à `src/` (`engine/ops.ts`), pas à la racine du dépôt.
     const rel = relDepot.slice('src/'.length);
-    for (const { 0: nom, index } of src.matchAll(/\b(?:applyOps|appliquerLesOps)(?=\()/g)) {
+    for (const { 0: nom, index } of src.matchAll(/\bapplyOps(?=\()/g)) {
       const open = index + nom.length;
       // La DÉCLARATION n'est pas un appel.
       if (/\b(function|const|export)\s*$/.test(src.slice(Math.max(0, index - 20), index))) continue;
@@ -136,11 +135,9 @@ function unanchoredCallsites(): Callsite[] {
  * décroître : ancrer un callsite (poser `effectId`/`sourceSpellId` sur son `OpsCtx`) impose de l'ôter d'ici.
  */
 const BASELINE: string[] = [
-  'engine/shipCritical.ts | ops | { rng, idNeuf, hull, auteurId: auteur, catalogue: cat }', // conséquence du coup à l'équipage d'un critique de navire (branche d'échec du nœud, ou ops certaines) ; la COQUE entre au contexte depuis #1657 B3-2b-c (la hauteur de chute se lit par sa Taille, MDG 13 l.684)
-  'engine/shipCritical.ts | crit.ops | { rng, idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) }', // ops d'un critique de navire (équipage)
-  'engine/shipCritical.ts | set.shrapnelHit ?? [] | { rng, idNeuf, auteurId: auteur, catalogue: cat }', // éclats d'un critique de navire
-  'noyau/combatEffects.ts | e.ops | { idNeuf: etat.forgerUnId, rng: battleRng(), auteurId: null, catalogue: etat.catalogue, resolveTrapping, }', // ops d'un Souffle de zone (effet de scène)
-  'noyau/travelPostes.ts | [op] | { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue }', // Exténué du Test de résistance de traversée (État : ancré par son condId)
+  'engine/shipCritical.ts | ops | { idNeuf, hull, auteurId: auteur, catalogue: cat }', // conséquence du coup à l'équipage d'un critique de navire (branche d'échec du nœud, ou ops certaines) ; la COQUE entre au contexte depuis #1657 B3-2b-c (la hauteur de chute se lit par sa Taille, MDG 13 l.684)
+  'engine/shipCritical.ts | crit.ops | { idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) }', // ops d'un critique de navire (équipage)
+  'engine/shipCritical.ts | set.shrapnelHit ?? [] | { idNeuf, auteurId: auteur, catalogue: cat }', // éclats d'un critique de navire
 ];
 
 describe('ancrage de règle des ActiveEffect posés', () => {
@@ -154,8 +151,7 @@ describe('ancrage de règle des ActiveEffect posés', () => {
 
   it('applyOps stampe l’ENTITÉ SOURCE du ctx sur les effets qu’il pose (ancrage général)', () => {
     const target = blessuresSurLeProfil({ id: 'c', name: 'C', characteristics: profilDeTest(), conditions: [], activeEffects: [], wounds: blessuresDeBase(10) }) as unknown as Combatant;
-    applyOps(target, [{ op: 'charMod', characteristic: 'force', mod: 10 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest,
-      label: 'Force du taureau', source: { kind: 'sort', id: 'benediction-de-puissance' },
+    applyOps(target, [{ op: 'charMod', characteristic: 'force', mod: 10 }], { auteurId: null, idNeuf: idsDeTest, label: 'Force du taureau', source: { kind: 'sort', id: 'benediction-de-puissance' },
     });
     expect(target.activeEffects?.[0].source).toEqual({ kind: 'sort', id: 'benediction-de-puissance' });
   });

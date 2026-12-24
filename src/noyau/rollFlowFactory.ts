@@ -33,7 +33,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { chanceInterdite } from '../engine/skills';
 import { porteurParId } from './monde/combatants';
-import { lireLePorteur } from './soldeDuJet';
+import { apportsDuPorteur, lireLePorteur } from './soldeDuJet';
 import { entreeDUsage, leveeDuJet, levierSansMalus, subitUnMalus } from './usagesDeSeanceDuJet';
 import { malusDeLaLigne, type RollLineParts } from './ligneDeJet';
 import { prendreLUsageDeSeance } from '../engine/usagesDeSeance';
@@ -872,6 +872,11 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     const { toute, reussite } = lireLePorteur(s2, jet, lu.cible);
     return toute + reussite;
   };
+  /** Le Test que le porteur `a` jettera au slot échoue-t-il d'office (`apportsDuPorteur`). CRB 038 l.302 */
+  const echoueraDOffice = (s2: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, a: Combatant, p2: P): boolean => {
+    const jet = jetDuDe(s2, slot, a, p2);
+    return !!jet && !('puissance' in jet.teste) && apportsDuPorteur(s2, { ...jet, teste: jet.teste }, a, cibleDuTest(0)).echec;
+  };
   /** Ce flux sait-il RÉÉVALUER un dé saisi ? (lire où vit le dé ET réécrire l'issue re-dérivée.) */
   const fixable = !!dieRead && !!dieWrite;
   /** Plancher de DR d'une réussite forcée par la Résilience (défaut 1, cf. `die.floorSL`). */
@@ -892,8 +897,10 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     if (toujours) return null;
     return !spec.multi && spec.jetImpose?.(p as unknown as Slot) ? 'jetImpose' : null;
   };
-  /** Le jet du slot est imposé par le flux (`jetImpose`) ou décidé par son porteur. */
-  const impose = (slot: Slot): boolean => !!slot.decidee || !!spec.jetImpose?.(slot);
+  /** Le verdict du slot est imposé : décidé par son porteur, ou en échec automatique (`TestResult.echecImpose`). CRB 038 l.302 */
+  const verdictImpose = (slot: Slot, s: Jeu): boolean => !!slot.decidee || !!L?.actorTR(slot)?.echecImpose || (spec.rolled(slot, s) && spec.outcome(slot, s).echecImpose);
+  /** Le jet du slot est imposé par le flux (`jetImpose`), ou son verdict (`verdictImpose`). */
+  const impose = (slot: Slot, s: Jeu): boolean => verdictImpose(slot, s) || !!spec.jetImpose?.(slot);
   /** La voie d'INVERSION du slot (LDB 23 l.209/218 ; LDB 10) : l'acteur, le dé courant, le Test visé et l'ÉVALUATION
    *  de la rangée, ou ce qui la ferme. La MÊME pour le verbe, sa disponibilité, son aperçu et `fermetures`. Offerte selon
    *  l'`inversion` de la politique du cœur (LDB 12 l.42 ; CRB 024 l.50-54). */
@@ -901,7 +908,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     { actor: Combatant; cur: { roll: number; cible: Cible }; q: ReverseQuery; evaluer: EvaluationDeRangee; policy: TestPolicy | undefined } | FermetureDuJet => {
     const rev = spec.reverse;
     if (!rev || POLITIQUES_DU_COEUR[coeurDeLaPartie(catalogueDu(s))].inversion !== 'verbe') return 'nonOffert';
-    if (impose(slot)) return 'jetImpose';
+    if (impose(slot, s)) return 'jetImpose';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
     if (!spec.rolled(slot, s)) return 'jetNonLance';
     const actor = spec.actor(s, slot, p); if (!actor) return 'sansActeur';
@@ -918,7 +925,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
    *  sait réécrire son issue. Fenêtre de `opSetForcedRoll` ; l'option, elle, se juge au siège (`canFixDie`). */
   const fermetureDuDeChoisi = (slot: Slot, actor: Combatant | undefined, p: P, s: Jeu): FermetureDuJet | null => {
     if (!spec.caps?.forcer) return 'nonOffert';
-    if (slot.decidee) return 'jetImpose';
+    if (verdictImpose(slot, s)) return 'jetImpose';
     if (slot.forcee && !actor) return 'sansActeur';
     if (!fixable) return 'deNonFixable';
     return dieRead?.(slot, actor, p, s) ? null : 'jetNonLance';
@@ -927,9 +934,10 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
    *  le flux le sait, sinon il lance puis force. LDB 17 l.68 ; CRB 025 l.32 */
   const fermetureDuForcage = (s: Jeu & Partial<CatalogueDeLaPartie>, get: Get<Jeu>, p: P, slot: Slot, actor: Combatant | undefined): FermetureDuJet | null => {
     if (!spec.caps?.forcer) return 'nonOffert';
-    if (slot.decidee) return 'jetImpose';
+    if (verdictImpose(slot, s)) return 'jetImpose';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
     if (!actor) return 'sansActeur';
+    if (!spec.rolled(slot, s) && echoueraDOffice(s, slot, actor, p)) return 'jetImpose';
     return fermetureDeLaResilience(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)), { rolled: spec.rolled(slot, s), failed: isFailed(slot, s), rerolled: slot.rerolled, lost: !!spec.perdu?.(slot) });
   };
   /** Fenêtre UNIQUE de `gagnerUnAvantage`, lue par le verbe et par `fermetures`. CRB 025 l.9 */
@@ -1032,9 +1040,9 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         lancer: fenetre ? (jetPose(p, s) ? 'jetLance' : null) : fermetureDuLancer(rolled),
         gagnerUnAvantage: fige(fermetureDeLAchat(s, p, slot, actor)),
         jouerSansMalus: fige(fermetureDuSansMalus(s, get as Get, p, slot, actor)),
-        relancer: fige(impose(slot) ? 'jetImpose' : parActeur(() => fermetureDeLaRelance(vue, faits))),
-        ajouterUnDR: fige(slot.decidee ? 'jetImpose' : parActeur(() => fermetureDuBonus(vue, faits) ?? (bonusOffert(slot) ? null : 'nonOffert'))),
-        pactiser: fige(impose(slot) ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits))),
+        relancer: fige(impose(slot, s) ? 'jetImpose' : parActeur(() => fermetureDeLaRelance(vue, faits))),
+        ajouterUnDR: fige(verdictImpose(slot, s) ? 'jetImpose' : parActeur(() => fermetureDuBonus(vue, faits) ?? (bonusOffert(slot) ? null : 'nonOffert'))),
+        pactiser: fige(impose(slot, s) ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits))),
         forcerLaReussite: fige(fermetureDuForcage(s, get, p, slot, actor)),
         // Le dé FIXÉ se juge au siège qui le pose (`canFixDie`) ; l'op ne le rejuge pas (`VerbesDeJet.jetImposerLeResultat`).
         imposerLeResultat: fige(fermetureDuDeChoisi(slot, actor, p, s) ?? (!slot.forcee && !spec.die?.auChoix?.(s, p) && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null)),
@@ -1129,7 +1137,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     relancer(get, set, pid) {
       const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
-      if (impose(loc.slot)) return;
+      if (impose(loc.slot, s)) return;
       const actor = spec.actor(s, loc.slot, p);
       opReroll(loc.slot, actor, spec.rolled(loc.slot, s), isFailed(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, set, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste);
     },
@@ -1137,7 +1145,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       if (!spec.bonus && !L) return;
       const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
-      if (loc.slot.decidee) return;
+      if (verdictImpose(loc.slot, s)) return;
       const actor = spec.actor(s, loc.slot, p);
       const allowed = L ? true : (!spec.bonus!.guard || spec.bonus!.guard(loc.slot));
       // +1 DR de Chance (LDB 17 l.24) : lentille = `applyRoll(bumpSL)` — `bumpSL` n'écrit jamais `success`
@@ -1225,7 +1233,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     pactiser(get, set, pid) {
       const p = pendingInfluencable(get, set); const s = get(); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
-      if (impose(loc.slot)) return;
+      if (impose(loc.slot, s)) return;
       const actor = spec.actor(s, loc.slot, p);
       opDarkPact(actor, spec.rolled(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, set, loc.commit, catalogueDu(s));
     },

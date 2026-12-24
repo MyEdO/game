@@ -24,7 +24,6 @@ import { applyOps } from '../engine/ops';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
 import { bonusDeForce } from '../engine/characteristics';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { openSkillTest } from './combatEffects';
 import { combatConditionCtx } from './combat/flowEval';
@@ -73,7 +72,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
     return { H, E };
   }
   const poser = (c: Combatant, ops: object[]): void => {
-    applyOps(vif(c), ops as never, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: banc.getState().catalogue });
+    applyOps(vif(c), ops as never, { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
   };
   const effrayer = (c: Combatant, source: Combatant): void => poser(c, [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: source.id, indice: 2 }]);
   /** La Peur que l'action `cause` de `source` a posée sur `c`, d'Indice `indice` quand il est nommé. */

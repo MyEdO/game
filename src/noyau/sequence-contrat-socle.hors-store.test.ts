@@ -7,6 +7,7 @@ import { openSequence, displayStep, monoStep, pushDisplay, choiceStep } from './
 import { testDeRegle } from '../engine/reglesChiffrees';
 import {
   startCascade,
+  pushStep,
   advanceCascade,
   resolveRemainingCascade,
   runCascadeImmediate,
@@ -31,6 +32,7 @@ import { tablesDuJeu } from './tablesDuJeu';
 import type { GenreDeCascade } from './tablesPosees';
 import { applyCounterspellOutcome, openCastCascade, activeCombatant, commitPlacedZone, startDisengage, openAttackCascade, advanceTurn } from './combatFlow';
 import { emptyScene } from './monde/scene';
+import { actorIn } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { avanceEtapeCascade, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { createHero } from '../engine/character';
@@ -573,6 +575,19 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
     expect(denouements, 'aucun dénouement avant la clôture du Test').toEqual([]);
     jouerLeTestDeForce();
     expect(denouements, 'le Test, puis l’imbriquée (3 étapes jouées), puis l’externe (4), une fois chacun').toEqual(['Force@2', 'Imbriquée@3', 'Journée@4']);
+    expect(get().suspendedCascades, 'la pile est vide').toEqual([]);
+  });
+
+  it('pilote imbriqué sous l’étape en validation d’une séquence qu’aucun siège ne tient, dont l’applier étend cette séquence : chaque étape se joue une fois, l’imbriquée reprend après elle', () => {
+    const automate = get().party[1];
+    flowOuvert = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: automate.id, ops: [{ op: 'condition', id: { id: 'extenue' }, durationRounds: { dice: { n: 1, sides: 10 } } }] } };
+    pushStep(set, displayStep({ id: 'p1', kind: KIND_PILOTE_IMBRIQUE, actorId: automate.id, label: fixtureText('Au slot') })!, 'sequence');
+    expect(get().pendingCascade?.participants.map((s) => s.id), 'prémisse : l’étape de l’Automate tient le slot').toEqual(['p1']);
+    get().jetValider('cascade');
+    while (get().pendingCascade) avanceEtapeCascade(get);
+    expect(apples, 'l’étape qui lance l’imbriquée, puis ses deux étapes, une fois chacune').toBe(3);
+    expect(joues, 'l’imbriquée dans son ordre').toEqual(['i1', 'i2']);
+    expect(actorIn(get(), automate.id)?.conditions.map((c) => c.id), 'l’État du dé, posé une fois').toEqual(['extenue']);
     expect(get().suspendedCascades, 'la pile est vide').toEqual([]);
   });
 

@@ -462,7 +462,9 @@ donne `executeAt <= now` : ce n'est PAS une erreur — l'effet/l'objectif tire a
 
 À la place d'une échéance d'horloge, `delayedEffect` porte `auProchainInterlude: true` : son `flow` se joue à l'ouverture de
 l'interlude suivant, porté par le héros qui a pris l'offre, sinon par le meneur qui l'a payée. L'aide d'un mercenaire à une
-Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis l'op `modificateurDActivite` (`uneFois`).
+Activité s'écrit ainsi : une offre à prix, ce `delayedEffect`, puis `seFaireAider { carriere, aide }`, dont l'`aide` joue l'op
+`modificateurDActivite` (`uneFois`). La Conscience professionnelle de l'employé se tire d'abord (règle optionnelle
+`conscience-professionnelle`).
 
 L'Activité que le mercenaire mène à la place du héros s'écrit de même : une offre à prix, ce `delayedEffect`, puis
 `confierUneActivite { activite, executant: { profil, carriere, niveau }, revers? }`. L'exécutant jette le Test de l'Activité,
@@ -495,6 +497,11 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   (règle 5), non vide ; **`etats`** (`{ id, label, source?, maison?, forme }`, #2539) — les états de campagne
   (§ 9), provenance `source` (le passage qui pose l'état) OU `maison` (sa raison), exigée comme celle
   d'un billet (`refuserSansProvenance`), `forme` ∈ `heros { identite? }` | `enum { valeurs }`.
+- **Ambitions** (`Ambition`) — chacune a sa `sorte` (`sortesDAmbition.json`), sa `cible` quand la sorte fait tenir un
+  Trait, et ses `etapes`, franchies dès que leur Condition `quand` est vraie. `heritiers` (`{ quand, cible }`, dans
+  l'ordre) dit qui succède à la Cible. La Condition `abattu { cible, min? }` compte les adversaires que le groupe a mis
+  hors de combat ; quand une étape l'attend de la Cible, chaque héritier doit avoir la sienne. Les ops
+  `accorderUneAmbition` et `accomplirUneAmbition` donnent une place de plus au carnet et règlent la plus ancienne.
 - **Registres.** Les listes à `id` du narratif sont déclarées UNE fois, dans `REGISTRES_NARRATIFS`
   (`src/data/schemas/defs-scenes/registres-narratifs.ts`) : schéma (unicité inter-registres,
   anti-collision globale), résolveur (`resolveursDuNarratif.ts`), narratif vide (`emptyNarratif`) et éditeur la

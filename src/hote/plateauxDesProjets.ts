@@ -3,7 +3,8 @@
  * (`campagneDuPaquet`, puis `paquetDuJeu`), avec les lieux et les routes de sa carte qui y mènent. Montée par
  * `hotes/pions/plateaux.ts`.
  */
-import { campagneDuPaquet, nomDeLaRoute, paquetDuJeu, type Scene } from '../noyau';
+import { campagneDuPaquet, nomDeLaRoute, paquetDuJeu, sceneEnJeu, type Scene } from '../noyau';
+import { terrainDeLaScene, type TerrainEnVue } from './projection';
 
 /** Un paquet de projet tel que lu sur disque : son chemin sous `projets/`, et son document. */
 export interface PaquetLu {
@@ -40,3 +41,6 @@ export function plateauxDesProjets(paquets: readonly PaquetLu[]): ProjetDesPlate
     };
   });
 }
+
+/** Le terrain du plateau d'une scène telle qu'elle se joue (`sceneEnJeu`). */
+export const terrainDuPlateau = ({ scene }: PlateauDuProjet): TerrainEnVue => terrainDeLaScene(sceneEnJeu(scene));

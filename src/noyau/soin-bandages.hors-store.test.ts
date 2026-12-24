@@ -16,7 +16,6 @@ import { fenetreDuSoin } from './soin';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { applyOps } from '../engine/ops';
-import { makeRNG } from '../engine/dice';
 import { itemFromTrappingById, unarmedWeapon } from '../engine/items';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { seedBattleRng } from './battleRng';
@@ -363,7 +362,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
 
   it('jeton « Pratiquer » Guérison : inverse le soin raté (82 → 28), +1 DR de Pansement de fortune en combat', () => {
     const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ talentId: 'pansement-de-fortune', times: 1 }] as never });
-    applyOps(doc, [{ op: 'grantReverseToken', skill: { id: 'guerison' } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Pratiquer' });
+    applyOps(doc, [{ op: 'grantReverseToken', skill: { id: 'guerison' } }], { auteurId: null, idNeuf: idsDeTest, label: 'Pratiquer' });
     combat([doc, hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3), pos: { x: 2, y: 1 } })]);
     banc.getState().ouvrirLaGuerison('al');
     lesDesA(1, 82, () => banc.getState().jetLancer('soins'));
@@ -375,7 +374,7 @@ describe('+DR des Talents « Tests : » et inversion sur le soin (LDB 10 l.19, l
   it('hors Round de combat : Chirurgie donne +1 DR, Pansement de fortune rien (LDB 10 l.182, l.897)', () => {
     for (const [talentId, sl] of [['chirurgie', 3], ['pansement-de-fortune', 2]] as const) {
       const doc = hero({ id: 'doc', skills: GUERISON, talents: [{ talentId, times: 1 }] as never });
-      applyOps(doc, [{ op: 'grantReverseToken', skill: { id: 'guerison' } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Pratiquer' });
+      applyOps(doc, [{ op: 'grantReverseToken', skill: { id: 'guerison' } }], { auteurId: null, idNeuf: idsDeTest, label: 'Pratiquer' });
       const al = hero({ id: 'al', label: 'Al', wounds: blessuresDeBase(12, 3) });
       banc.setState({
         battle: null, party: [doc, al], medic: { patientId: 'al' },

@@ -12,7 +12,6 @@ import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, poseSansEffet } from './cascade.testkit';
 import { visitesDesGriefs } from './griefs';
-import { battleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { testScene } from '../scenes/test-fixture';
@@ -103,7 +102,7 @@ describe('les nains tiennent le porteur pour un voleur', () => {
       party: [h], mode: 'battle', scene: testScene(),
       battle: { combatants, order: ids, baseOrder: ids, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
     });
-    emitCombatEvent('onCombatStart', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {}, audience: combatants, triggerCtx: { rng: battleRng() } } as never);
+    emitCombatEvent('onCombatStart', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {}, audience: combatants } as never);
     expect(banc.getState().battle!.combatants.map((c) => (c.psychTraits ?? []).map((p) => [p.type, p.cible]))).toEqual([[], [['prejuge', ciblePsy.individu('h')]], []]);
   });
 });

@@ -48,14 +48,16 @@ import {
   trappingsEnVente,
   findTrappingEnVente,
 } from '../data/schemas/catalogue/objets';
+import { weatherCondition, type ProfilDeVoyage, type Weather } from './travelStages';
 import {
   talentSlotsUpTo,
   designationsFor,
+  interditALEspece,
   talentMaxReached,
   skillSlots,
+  refKey,
   slotCovers,
   parseRefKey,
-  refKey,
 } from './careerSlots';
 import { contexteDeCarriere, coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
@@ -301,9 +303,9 @@ export type ActivityDef = EntreeVivante<EntreeDe<typeof activitiesDef>>;
  *  `src/noyau/interludeFlow.ts`) : leurs `tests` en donnée, s'il y en a, ne fixent pas la voie ; elle LANCE quand elle déclare la
  *  Difficulté du Test (`difficulty`), ou quand sa cible la porte (`DIFFICULTE_DE_LA_CIBLE`). SOURCE UNIQUE consommée par
  *  `activityRolls` — une Activité de plus dans ce cas = une ligne ici. */
-const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'craftExtended', 'learnTalent', 'reputation', 'ritualFocus', 'reparationDArmure']);
-/** Résolveurs dont la Difficulté vient de la cible : l'ouvrage d'Artisanat (LDB 23 l.78-95), le sort focalisé. */
-const DIFFICULTE_DE_LA_CIBLE = new Set<ActivityResolver>(['craftExtended', 'ritualFocus']);
+const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'craftExtended', 'learnTalent', 'reputation', 'reparationDArmure']);
+/** Résolveurs dont la Difficulté vient de la cible : l'ouvrage d'Artisanat. LDB 23 l.78-95 */
+const DIFFICULTE_DE_LA_CIBLE = new Set<ActivityResolver>(['craftExtended']);
 
 /** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou l'Effet `chasser` qui les enchaîne ; entrée à résolveur : `tests`/`freeSkill`
  *  déclarés, ou résolveur qui dérive sa compétence du héros sous une Difficulté déclarée. Une Activité sans Test (Récupérer,
@@ -387,6 +389,14 @@ export function activitiesFor(context: ActivityContext, cat: Catalogue = catalog
   return collectionDuCatalogue('activities', cat).filter((a) => a.contexts.includes(context) && !a.blocked && ouvertParSaRegle(a, cat));
 }
 
+/** Les Activités de voyage (`activitiesFor`) qu'offre l'un des `profils` : celles qu'il nomme, toutes s'il n'en nomme aucune ;
+ *  hors celles que le temps `temps` de l'Étape ferme. PUR. EDOC 08 l.131 ; LSS 36 l.7, l.39 */
+export function activitesDeVoyage(profils: readonly Pick<ProfilDeVoyage, 'activites'>[], cat: Catalogue, temps?: Weather): ActivityDef[] {
+  const fermees = temps === undefined ? [] : weatherCondition(temps, cat).activitesFermees ?? [];
+  const nommee = (ids: readonly string[], id: string): boolean => ids.includes(id);
+  return activitiesFor('voyage', cat).filter(({ id }) => profils.some(({ activites }) => !activites || nommee(activites, id)) && !nommee(fermees, id));
+}
+
 /** Issue STRUCTURÉE d'une Activité de voyage tenue par l'acteur DÉSIGNÉ au poste (`applyTravelActivityResult`)
  *  — PURE : l'appelant applique `ops`/`stageOutcome`/`extenue` au state. EDOC 8 l.131. */
 export interface TravelActivityResult {
@@ -407,8 +417,10 @@ export interface TravelActivityResult {
   extenue: boolean;
   /** Résolveur BESPOKE à invoquer côté appelant (ex. `'forage'` → `forageYield`, à la méthode `ActivityDef.fourrage`). */
   resolver?: ActivityResolver;
-  /** Cible de DR d'un Test ÉTENDU (Établir des cartes : `drPerStage` × Étapes). */
+  /** Cible d'un Test ÉTENDU : `drPerStage` × Étapes, ou une réussite par Étape (`reussiteParEtape`). */
   drTarget?: number;
+  /** Ce que le camp réussi donne au-delà de ses DR (`ActivityDef.camp`) : ses DR offerts, et s'il soigne. LSS 36 l.27 */
+  camp?: { drOffert: number; soigne: boolean };
   /** Le gibier que visait le poste (`StagePosting.gibier`). DSLF 121 l.15 */
   gibier?: string;
   /** Les bêtes de chasse qui ont aidé le Test, par id (`betesDeChasse`). DSLF 126 l.61 */
@@ -424,7 +436,7 @@ export interface VoieDActivite { readonly test: TestDesigne; readonly difficulty
 /** SPEC influençable d'une Activité tenue par un acteur, SANS lancer le dé — PRÉ-JET UNIQUE des
  *  contextes (voyage, mer, interlude) : la voie retenue (meilleure CIBLE parmi les voies TENTABLES,
  *  first-max), sa valeur, sa Difficulté effective (`classGatedDifficulty`), les modificateurs nommés
- *  de l'appelant et la CIBLE effective (Difficulté + `skillMod` +
+ *  de l'appelant, les mêmes à toute voie ou ceux de chacune, et la CIBLE effective (Difficulté + `skillMod` +
  *  modificateurs, bornée — comme `rollTest`). Sert à bâtir une ÉTAPE de cascade influençable ou le
  *  pending d'une Activité ; l'issue s'obtient ensuite par `applyTravelActivityResult`. Une Activité
  *  SANS Test (Récupérer) renvoie `target: null`, sans compétence. Une Activité à compétence LIBRE sans
@@ -453,23 +465,22 @@ export type TravelActivitySpec = {
 export function travelActivitySpec(
   actor: Combatant,
   def: ActivityDef,
-  opts: { skillMod?: number; stages?: number; freeSkill?: RefDesignee; voies?: readonly VoieDActivite[]; mods?: readonly ModLine[] } = {},
+  opts: { skillMod?: number; stages?: number; freeSkill?: RefDesignee; voies?: readonly VoieDActivite[]; mods?: readonly ModLine[] | ((test: TestDesigne) => readonly ModLine[]) } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): TravelActivitySpec | null {
-  const drTarget = def.extended && opts.stages != null ? def.extended.drPerStage * opts.stages : undefined;
+  const drTarget = def.extended && opts.stages != null ? (def.extended.drPerStage ?? 1) * opts.stages : undefined;
   if (!activiteTenue(def, opts.freeSkill)) return null;
   const skillMod = opts.skillMod ?? 0;
   const voies: readonly VoieDActivite[] = opts.voies
     ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : (def.tests ?? []).map((o: TestDOption) => ({ test: designeDe(o), difficulty: o.difficulty })));
   // Activité SANS Test (Récupérer) : pas d'étape-jet.
   if (!voies.length) return { activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget };
-  const mods = [...(opts.mods ?? [])];
-  const surLaCible = skillMod + mods.reduce((s, m) => s + m.value, 0);
   const policy = getTestPolicy(cat);
   const lues = voies.map((voie) => {
     const value = voie.valeur ?? testValue(actor, voie.test, undefined, cat);
     const difficulty = classGatedDifficulty({ difficulty: voie.difficulty ?? difficulteDeclaree(def, voie.test), classGate: def.classGate }, actor, cat);
-    return { voie, value, difficulty, brute: cibleDuTest(value, difficulty, surLaCible, policy) };
+    const mods = [...(typeof opts.mods === 'function' ? opts.mods(voie.test) : opts.mods ?? [])];
+    return { voie, value, difficulty, mods, brute: cibleDuTest(value, difficulty, skillMod + mods.reduce((s, m) => s + m.value, 0), policy) };
   });
   // Meilleure voie TENTABLE par cible (first-max, `maxBy`) ; aucune → la première et son refus nommé,
   // patron `crewRoleValue` (LDB 09 l.30 ; LDB 16 l.113).
@@ -478,7 +489,7 @@ export function travelActivitySpec(
   const retenue = best ?? lues[0];
   const { test } = retenue.voie;
   return {
-    activityId: def.id, actorId: actor.id, test, value: retenue.value, difficulty: retenue.difficulty, mods,
+    activityId: def.id, actorId: actor.id, test, value: retenue.value, difficulty: retenue.difficulty, mods: retenue.mods,
     ...clampTarget(retenue.brute, policy, cat), skillMod, drTarget,
     ...(best ? {} : { refus: refusNePeutTenter(actor, test) }),
   };
@@ -541,6 +552,7 @@ export function applyTravelActivityResult(
   const out: TravelActivityResult = {
     activityId: def.id, actorId: spec.actorId, sl: 0, success: true, ops: [], extenue: false,
     stageOutcome: def.stageOutcome, resolver: def.resolver, drTarget: spec.drTarget,
+    ...(def.camp ? { camp: { drOffert: def.camp.drOffert, soigne: !!spec.test?.skill && refCouvre(def.camp.soinPar, spec.test.skill) } } : {}),
   };
   const jet = roll ?? (spec.refus != null ? ECHEC_SANS_JET : null);
   if (!jet) { out.ops = def.onSuccess ?? []; return out; } // Activité sans Test
@@ -598,8 +610,8 @@ export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | '
 export interface StageAggregation {
   /** Portes OUVERTES (≥ 1 succès) — ex. `suppressExposure`, `noSurprise`. */
   gates: StageOutcome[];
-  /** DR à répartir par résultat réussi, dans l'ordre des tests — ex. `campCare`. */
-  aRepartir: Partial<Record<StageOutcome, Pick<TravelActivityResult, 'actorId' | 'sl'>[]>>;
+  /** DR à répartir par résultat réussi, dans l'ordre des tests, ceux qu'il offre compris (`camp`) — ex. `campCare`. */
+  aRepartir: Partial<Record<StageOutcome, Pick<TravelActivityResult, 'actorId' | 'sl' | 'camp'>[]>>;
   /** Jets d'un Test ÉTENDU par issue, dans l'ordre, réussis ou non, chacun avec son auteur et son Activité — ex.
    *  `mapMade` ; cumulés par `extendedTestSteps` (LDB 12 l.170-185). */
   etendus: Partial<Record<StageOutcome, JetDEtendu[]>>;
@@ -621,22 +633,27 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
     if (!r.success) continue;
     switch (mode) {
       case 'gate': gates.add(r.stageOutcome); break;
-      case 'spend':
-        if (r.sl > 0) (aRepartir[r.stageOutcome] ??= []).push({ actorId: r.actorId, sl: r.sl });
+      case 'spend': {
+        const sl = r.sl + (r.camp?.drOffert ?? 0);
+        if (sl > 0) (aRepartir[r.stageOutcome] ??= []).push({ actorId: r.actorId, sl, ...(r.camp ? { camp: r.camp } : {}) });
         break;
+      }
     }
   }
   return { gates: [...gates], aRepartir, etendus };
 }
 
+/** Un guet réussi veille-t-il parmi les `results` de l'Étape ? EDOC 08 l.157 ; LSS 36 l.21 */
+export const guetVeille = (results: TravelActivityResult[]): boolean => aggregateActivityOutcomes(results).gates.includes('noSurprise');
+
 // ── Rôle de marche PERSISTANT : « les mêmes tiennent toujours le même poste » ────────────────────
 
 /** Rôle de marche INFÉRÉ d'un héros : parmi les Activités de voyage à Test fixe (hors compétence libre
  *  / sans Test), la meilleure qu'il peut TENTER (`bestSkilledOption`, first-max) et dont l'accès lui est
- *  ouvert (`refusCandidatActivite`). Défaut quand le joueur
+ *  ouvert (`refusCandidatActivite`), au sein des `offertes`. Défaut quand le joueur
  *  n'a pas épinglé de `travelRole`. `null` si aucune n'est tentable. EDOC 8 l.131 ; LDB 09 l.30. PUR. */
-export function defaultTravelRole(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return bestSkilledOption(hero, activitiesFor('voyage', cat).filter((d) => !d.freeSkill && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat)?.option.id ?? null;
+export function defaultTravelRole(hero: Combatant, cat: Catalogue = catalogueDuProcessus(), offertes: readonly ActivityDef[] = activitiesFor('voyage', cat)): string | null {
+  return bestSkilledOption(hero, offertes.filter((d) => !d.freeSkill && d.tests?.length && refusCandidatActivite(hero, d, cat)?.motif !== 'accesReserve'), testsDeLActivite, cat)?.option.id ?? null;
 }
 
 /** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
@@ -655,21 +672,22 @@ export function postingTenu(posting: StagePosting, cat: Catalogue = catalogueDuP
 }
 
 /** Poste ÉPINGLÉ d'un héros (`Combatant.travelRole`) s'il est tenu (`postingTenu`) et ouvert au héros
- *  (`refusCandidatActivite`) : un épinglage non tenu ou à l'accès fermé n'en est pas un, ni au roster ni à l'Étape. PUR. */
-export function posteEpingle(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): StagePosting | undefined {
+ *  (`refusCandidatActivite`), à une Activité des `offertes` : un épinglage non tenu ou à l'accès fermé n'en est pas un, ni
+ *  au roster ni à l'Étape. PUR. */
+export function posteEpingle(hero: Combatant, cat: Catalogue = catalogueDuProcessus(), offertes: readonly ActivityDef[] = activitiesFor('voyage', cat)): StagePosting | undefined {
   const poste = hero.travelRole;
-  const def = poste && postingTenu(poste, cat) ? activityById(poste.activityId, cat) : undefined;
+  const def = poste && postingTenu(poste, cat) ? offertes.find((d) => d.id === poste.activityId) : undefined;
   return def && refusCandidatActivite(hero, def, cat)?.motif !== 'accesReserve' ? poste : undefined;
 }
 
 /** Assignation d'Étape initialisée depuis les RÔLES persistants : chaque héros tient son `travelRole`
  *  (ou son rôle inféré). C'est la copie de départ d'un trajet (surchargeable par poste/par Étape) —
- *  un voyage normal = 0 clic d'assignation. PUR. */
-export function stageAssignmentFromRoles(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): Record<string, StagePosting> {
+ *  un voyage normal = 0 clic d'assignation, au sein des Activités `offertes`. PUR. */
+export function stageAssignmentFromRoles(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), offertes: readonly ActivityDef[] = activitiesFor('voyage', cat)): Record<string, StagePosting> {
   const out: Record<string, StagePosting> = {};
   for (const hero of party) {
-    const pin = posteEpingle(hero, cat);
-    const inferred = pin ? null : defaultTravelRole(hero, cat);
+    const pin = posteEpingle(hero, cat, offertes);
+    const inferred = pin ? null : defaultTravelRole(hero, cat, offertes);
     const posting = pin ?? (inferred ? { activityId: inferred } : null);
     if (posting && postingTenu(posting, cat)) out[hero.id] = posting;
   }
@@ -745,12 +763,12 @@ export const libelleDEntrainement = (o: Pick<EntrainementOption, 'id' | 'spec'>,
 
 /** Options d'Entraînement : Compétences et Caractéristiques HORS carrière seulement — celles DE carrière s'achètent
  *  par l'Avancement normal (`buySkillAdvance`/`buyCharAdvance`), sans tuteur à payer ; une Compétence à
- *  Spécialisations liste UNE option par spec ; une Augmentation au-delà de la table du modèle n'est pas offerte.
+ *  Spécialisations liste UNE option par spec ; une Augmentation que `coutDeLAugmentation` ne chiffre pas n'est pas offerte.
  *  LDB 09 l.42 ; LDB 23 l.132-136 ; CRB 048 l.216 */
 export function entrainementOptions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): EntrainementOption[] {
   const { skillSlots: sSlots, careerChars, designations } = contexteDeCarriere(hero, hero.career ?? '', hero.careerLevel ?? 1, cat);
-  /** Le chiffrage et le tuteur de l'option hors carrière `cible` déjà acquise `advances` points, ou rien au-delà de la
-   *  table. */
+  /** Le chiffrage et le tuteur de l'option hors carrière `cible` déjà acquise `advances` points, ou rien sans
+   *  chiffrage. */
   const chiffree = (cible: CibleDAugmentation, advanced: boolean, advances: number) => {
     const c = coutDeLAugmentation(hero, cible, false, undefined, cat);
     if (!c.ok) return [];
@@ -1027,7 +1045,7 @@ export interface LearnOption {
 }
 
 /** Talents apprenables par Apprentissage hors carrière : ni offerts par la Carrière jusqu'au Niveau atteint (eux
- *  s'achètent par l'Avancement), ni au Maxi (`talentMaxReached`), ni déjà pris quand le modèle n'enseigne que le premier
+ *  s'achètent par l'Avancement), ni interdits à l'espèce (`interditALEspece`), ni au Maxi (`talentMaxReached`), ni déjà pris quand le modèle n'enseigne que le premier
  *  niveau, ni source de magie à spécialisation (`combat.castingKind`) ; un Talent à spécialisation en compte une option par spécialisation du pool.
  *  LDB 23 l.68 ; CRB 048 l.224 */
 export function learnableTalents(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): LearnOption[] {
@@ -1035,7 +1053,7 @@ export function learnableTalents(hero: Combatant, cat: Catalogue = catalogueDuPr
   return collectionDuCatalogue('talents', cat).flatMap((t) => specsAApprendre(t, cat).flatMap((spec) => apprendre(t, spec) ?? [])).sort((a, b) => parLibelle(a.label, b.label));
 }
 
-/** La clé d'une option d'Apprentissage : la référence du Talent et de sa spécialisation (`refKey`), que lisent `learnFails`
+/** La clé d'une option d'Apprentissage : la référence du Talent et de sa spécialisation (`refKey`), que lisent `echecsDApprentissage`
  *  et le choix `interlude.talent`. */
 export const cleDuTalentAApprendre = (o: Pick<LearnOption, 'id' | 'spec'>): string => refKey(o.id, o.spec);
 
@@ -1071,7 +1089,7 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
   return (t, spec) => {
     if (!entreeDeLEdition(t, collectionDuCatalogue('talents', cat), edition, cat)) return undefined;
     if (talentEnCarriere(hero, slots, desig, t.id, spec, undefined, cat) != null) return undefined; // de carrière → Avancement
-    if (talentMaxReached(hero, t.id, spec, cat)) return undefined;
+    if (interditALEspece(hero, 'talent', t, cat) || talentMaxReached(hero, t.id, spec, cat)) return undefined;
     if (modeleDe(hero).apprentissage.premierNiveauSeul && hero.talents.some((x) => x.talentId === t.id)) return undefined;
     const xpCost = coutDuTalent(hero, t.id, spec, cat);
     return { id: t.id, ...(spec === undefined ? {} : { spec }), label: refLabel('talents', { id: t.id, spec }, undefined, cat), xpCost, tuteur: prixDuTuteur(hero, { talent: xpCost }) };

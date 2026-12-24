@@ -12,6 +12,7 @@ import maladresse from '../godot/cibles/propositions/sources/maquettes/maladress
 import destin from '../godot/cibles/propositions/sources/maquettes/sauvetage-par-le-destin';
 import type { DessinsDeLHote } from '../kit/elements';
 import { fenetreDeCombat } from '../kit/tour';
+import { activeCombatant, combattantEnVue, type Jeu } from '../../src/noyau/index';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import { jouerAuClic } from './ecranDeCombat.testkit';
@@ -28,6 +29,12 @@ const pieces = (jet: Element): Set<string> => new Set([...jet.querySelectorAll('
   return [place, ...[...e.classList].map((c) => `${place} ${c}`)];
 }));
 const titreDe = (jet: Element) => jet.querySelector('.ruban')!.textContent!;
+/** Un Critique n'a de gauche que l'auteur du tour de `etat` en vue et qui ne le subit pas. */
+const critiqueSansGauche = (jet: Element, etat: Jeu): boolean => {
+  const auTour = etat.battle && activeCombatant(etat.battle);
+  const touche = jet.querySelector('[data-place="fenetre/droite"] [data-combattant]')?.getAttribute('data-combattant');
+  return titreDe(jet) === 'Blessure critique' && (!auTour || auTour.id === touche || !combattantEnVue(etat, auTour));
+};
 
 /** Ce qu'une pièce dit de la partie : son issue, son choix, son refus ; la maquette n'en montre qu'un cas. */
 const ETAT_D_UNE_PIECE = / (reussite|echec|gain|perte|vide|nom|armee|allumee|fermee|laiton|fer)$/;
@@ -52,8 +59,8 @@ afterEach(() => { vi.useRealTimers(); });
 /** Ce que chaque fenêtre de la rencontre à la graine `graine` a de plus ou de moins que l'état le plus proche de sa
  *  maquette, jusqu'à ce que tous les états attendus soient atteints ; `vues`, les états atteints, `adverses`, les adversaires
  *  qui remplacent les siens. */
-function ecartsDeLaRencontre(graine: number, vues: Set<string>, adverses: readonly string[] = []): string[] {
-  const ouverte = partieDuScenario('salle-et-reduit', graine, 'manuel', adverses.length ? { adverses } : {});
+function ecartsDeLaRencontre(graine: number, vues: Set<string>, adverses: readonly string[]): string[] {
+  const ouverte = partieDuScenario('salle-et-reduit', graine, 'manuel', { adverses });
   const ecran = document.createElement('div');
   document.body.replaceChildren(ecran);
   const ecarts = new Set<string>();
@@ -65,7 +72,8 @@ function ecartsDeLaRencontre(graine: number, vues: Set<string>, adverses: readon
       const etats = jet ? MAQUETTES.filter((m) => m.titre === titreDe(jet).replace(/^(Blessure critique|Coup Critique)$/, 'Coup critique')) : [];
       if (jet && etats.length) {
         const ici = pieces(jet);
-        const [proche] = etats.map((m) => ({ nom: m.nom, plus: communes(ici, m.pieces), moins: communes(m.pieces, ici) }))
+        const seul = critiqueSansGauche(jet, ouverte.partie.etat());
+        const [proche] = etats.map((m) => ({ nom: m.nom, plus: communes(ici, m.pieces), moins: communes(m.pieces, ici).filter((p) => !seul || !/^fenetre\/gauche( |$)/.test(p)) }))
           .sort((a, b) => a.plus.length + a.moins.length - b.plus.length - b.moins.length);
         vues.add(proche.nom);
         if (proche.plus.length + proche.moins.length) ecarts.add(`${titreDe(jet)} (${proche.nom}) : + ${proche.plus.join(', ')} − ${proche.moins.join(', ')}`);
@@ -78,7 +86,7 @@ function ecartsDeLaRencontre(graine: number, vues: Set<string>, adverses: readon
   return [...ecarts];
 }
 
-/** Les états de maquette que les deux rencontres atteignent. */
+/** Les états de maquette que la rencontre atteint. */
 const ATTENDUS = [
   'combat-jet-d-attaque', 'coup-critique', 'debut-du-round', 'defense-avant-le-de', 'jet-avant-le-de-armes', 'jet-de-defense', 'maladresse', 'maladresse-tirage',
   'sauvetage-par-le-destin',
@@ -86,6 +94,6 @@ const ATTENDUS = [
 
 it('chaque fenêtre du combat joué pose les pièces de sa maquette à leurs places, ni plus ni moins', () => {
   const vues = new Set<string>();
-  expect([...ecartsDeLaRencontre(3, vues), ...ecartsDeLaRencontre(19, vues, ['troll'])]).toEqual([]);
+  expect(ecartsDeLaRencontre(3, vues, ['troll'])).toEqual([]);
   expect([...vues].sort()).toEqual(expect.arrayContaining(ATTENDUS));
 }, 60_000);

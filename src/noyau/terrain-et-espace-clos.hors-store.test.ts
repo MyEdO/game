@@ -1,14 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import { attackEnv, defenseEnv, maybeOpenDefense, previewAttack, previewDefense, resolveAttack } from './combatFlow';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
+import { runFlow } from './combatEffects';
+import { drDeReussiteDuTest } from './soldeDuJet';
 import { initialNet } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get } from './flowTypes';
 import type { Scene } from './monde/scene';
 import { ouvrirLeBanc } from './banc.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { desEnSuite } from '../engine/dice.testkit';
-import { attackModifiers, type RollBreakdown } from '../engine/combat';
+import { deFixe, desEnSuite } from '../engine/dice.testkit';
+import { EMPTY_FLOW } from '../engine/flowCore';
+import { attackModifiers, resolveMelee, type RollBreakdown } from '../engine/combat';
 import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
@@ -257,5 +260,51 @@ describe('la fenêtre de défense lit le sol sous le défenseur', () => {
     banc.setState({ party: [heros], mode: 'battle', scene: plan('.....', '.bn..', '.....'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     expect(maybeOpenDefense(banc.getState, banc.setState, orque, heros, EPEE)).toBe(true);
     expect(montants(banc.getState().pendingDefense!.defenseEnv.esquive)).toEqual([-30]);
+  });
+});
+
+describe('l’Esquive réussie du Talent Combattant en espace clos (LDB 10 l.19 ; #5848)', () => {
+  const COULOIR = plan('#######', '.......', '#######');
+  const PLACE = plan('.......', '.......', '.......');
+  const ESQUIVE = { skill: { id: 'esquive' } };
+  const agile = (over: Parameters<typeof mk>[3] = {}) => mk('d', 4, 1, { talents: [{ talentId: 'combattant-en-espace-clos', times: 2 }], ...over });
+  const dr = (cat: Catalogue, scene: Scene | null, c: Combatant, partyPos = { x: 0, y: 0 }) =>
+    drDeReussiteDuTest(ouvrirLeBanc({ catalogue: cat, etat: { scene, partyPos, party: [c] } }).getState(), c, ESQUIVE);
+
+  it('au 4e, +1 DR par niveau sur une case close, rien ailleurs ni sans scène ; au 5e, rien', () => {
+    expect([dr(CAT_4E, COULOIR, agile()), dr(CAT_4E, PLACE, agile()), dr(CAT_4E, null, agile()), dr(CAT_5E, COULOIR, agile())]).toEqual([2, 0, 0, 0]);
+  });
+
+  it('le Test joué : +1 DR par niveau à sa réussite sur une case close, rien à son échec ni ailleurs', () => {
+    const joue = (cat: Catalogue, scene: Scene, de: number) => {
+      const c = agile({ kind: 'heros', pos: undefined, characteristics: { agilite: 40 } });
+      const banc = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true, etat: { scene, partyPos: { x: 3, y: 1 }, party: [c] } });
+      runFlow(banc.getState, banc.setState, { kind: 'test', test: { ...ESQUIVE, difficulty: 'intermediaire' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW });
+      banc.getState().jetLancer('test');
+      banc.getState().jetImposerLeResultat('test', de);
+      const { success, sl } = banc.getState().pendingTest!;
+      return { success, sl };
+    };
+    const gain = (cat: Catalogue, de: number) => {
+      const [clos, ouvert] = [joue(cat, COULOIR, de), joue(cat, PLACE, de)];
+      expect(clos.success).toBe(ouvert.success);
+      return [clos.success, clos.sl - ouvert.sl];
+    };
+    expect([gain(CAT_4E, 20), gain(CAT_4E, 80), gain(CAT_5E, 20)]).toEqual([[true, 2], [false, 0], [true, 0]]);
+  });
+
+  it('l’Esquive opposée à un coup : +1 DR par niveau à sa réussite sur une case close, rien à son échec ni ailleurs', () => {
+    const esquive = (cat: Catalogue, scene: Scene, de: number) => {
+      const [a, d] = [mk('a', 3, 1), agile({ kind: 'heros', characteristics: { agilite: 50 } })];
+      ouvrirLeBanc({ catalogue: cat, etat: { scene, party: [d], mode: 'battle', battle: { combatants: [a, d], order: [a.id, d.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never } });
+      return resolveMelee(a, d, EPEE, deFixe(de), { defense: 'esquive' }, cat).defenderDetail!.sl;
+    };
+    const gain = (cat: Catalogue, de: number) => esquive(cat, COULOIR, de) - esquive(cat, PLACE, de);
+    expect([gain(CAT_4E, 20), gain(CAT_4E, 80), gain(CAT_5E, 20)]).toEqual([2, 0, 0]);
+  });
+
+  it('hors du combat, le porteur est jugé sur la case du groupe', () => {
+    const aPied = agile({ pos: undefined });
+    expect([dr(CAT_4E, COULOIR, aPied, { x: 3, y: 1 }), dr(CAT_4E, PLACE, aPied, { x: 3, y: 1 })]).toEqual([2, 0]);
   });
 });

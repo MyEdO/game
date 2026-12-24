@@ -55,7 +55,8 @@ import {
 } from '../engine/tests';
 import { isDrunk } from '../engine/drunkenness';
 import { hasCondition } from '../engine/conditions';
-import { applyOps, avantageDeCampSansFiche } from '../engine/ops';
+import { avantageDeCampSansFiche } from '../engine/ops';
+import { jouerDesOps } from './combatEffects';
 import { issueDeTest } from '../engine/issueDeTest';
 import { peutTenter, refusNePeutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
@@ -890,10 +891,10 @@ function sanctionDeTaverneStep(
 
 /** Les ops `ops` du Test jeté `jet` qu'a passé `acteur` au jeu `gameId`, à l'heure de la partie. */
 function effetsDeLaSanction(
-  get: Get, gameId: string, acteur: Combatant | undefined, ops: SequenceThrowerPenalty['ops'], jet: JetPose | EchecSansJet,
+  get: Get, set: Set, gameId: string, acteur: Combatant | undefined, ops: SequenceThrowerPenalty['ops'], jet: JetPose | EchecSansJet,
 ): EntreeDuJournal[] {
   if (!acteur || !ops?.length) return [];
-  return applyOps(acteur, [...ops], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, now: get().gameTime, issue: issueDeTest(jet, { requis: 0 }, get().catalogue), source: { kind: 'jeuDeTaverne', id: gameId } });
+  return jouerDesOps(get, set, acteur, ops, { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, issue: issueDeTest(jet, { requis: 0 }, get().catalogue), source: { kind: 'jeuDeTaverne', id: gameId } });
 }
 
 /** Le Test PROPRE d'une rangée de taverne : le verdict du d100 (`evaluateTest`, LDB 12 l.25-28), jamais
@@ -957,12 +958,12 @@ function torchonBoit(get: Get, set: Set, lanceurId: string, camp: CampDeTaverne,
   const regles = seq?.parametres.throwerPenalty;
   if (!seq || !regles) return [];
   const acteur = actorIn(get(), lanceurId);
-  if (jet.success) return effetsDeLaSanction(get, seq.chargeUtile.gameId, acteur, regles.opsSurReussite, jet);
+  if (jet.success) return effetsDeLaSanction(get, set, seq.chargeUtile.gameId, acteur, regles.opsSurReussite, jet);
   const perte = regles.points ?? 0;
   const lignes: EntreeDuJournal[] = perte
     ? [entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'sanction', jeu: { category: 'tavernGames', id: seq.chargeUtile.gameId }, lanceur: { id: lanceurId, nom: label } })]
     : [];
-  lignes.push(...effetsDeLaSanction(get, seq.chargeUtile.gameId, acteur, regles.ops, jet));
+  lignes.push(...effetsDeLaSanction(get, set, seq.chargeUtile.gameId, acteur, regles.ops, jet));
   if (perte) setSequenceCumuls(get, set, { ...seq.cumuls, [camp]: (seq.cumuls[camp] ?? 0) - perte });
   return lignes;
 }
@@ -1892,7 +1893,7 @@ function campsSansFiche(ctx: SequenceCloseCtx<TavernPayload>, manche: TavernGame
     const avant = p.advantage?.[camp] ?? ELAN_NUL;
     if (manche !== camp && groupAdvantage()) return avant;
     const apres = manche === camp
-      ? avantageDeCampSansFiche(avant, seq.parametres.rounds?.winner ?? [], plafondDElan(fiche, cat), battleRng(), fiche, cat)
+      ? avantageDeCampSansFiche(avant, seq.parametres.rounds?.winner ?? [], plafondDElan(fiche, cat), fiche, cat)
       : manche === 'egalite' ? elanApresPerte(avant, 1, 'finDeRound', cat) : elanApresPerte(avant, 'tout', 'opposeDeMeleePerdu', cat);
     return rate(camp) ? elanApresPerte(apres, 'tout', 'meleeRate', cat) : apres;
   };
@@ -2555,7 +2556,7 @@ function combinedBoit(get: Get, set: Set, seq: SequenceState<TavernPayload>, ste
 
   const acteurDuBanc = actorIn(get(), acteur.id);
   const buveur = acteurDuBanc ?? structuredClone(acteur);
-  const lignes = effetsDeLaSanction(get, game.id, buveur, ops, step.result);
+  const lignes = effetsDeLaSanction(get, set, game.id, buveur, ops, step.result);
   if (p.ficheAdverseDeLaPartie) setSequenceChargeUtile(get, set, { ...p, ficheAdverseDeLaPartie: buveur });
   else if (!acteurDuBanc) garderLesFichesDesPnj(get, set, [buveur]);
   return lignes;

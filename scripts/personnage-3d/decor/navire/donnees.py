@@ -1,5 +1,5 @@
-"""Données de l'accastillage (#4335) : un GLB par décor `ancre-de-navire`, `barre-de-navire`, `cabestan`,
-`mat-de-navire`, `rouleau-de-cordage`, `ecoutille`, `passerelle-d-embarquement` et `canon-de-pont` de
+"""Données de l'accastillage (#4335) : un GLB par décor `ancre-de-navire`, `grappin`, `barre-de-navire`,
+`cabestan`, `mat-de-navire`, `rouleau-de-cordage`, `ecoutille`, `passerelle-d-embarquement` et `canon-de-pont` de
 `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`). Aucune illustration
 au corpus : proportions d'adaptation, chacune en fraction de la primitive qui la porte (son rang dans la recette),
 dans le repère de `gabarit.py` (x à l'est, le front de la recette vers -y, z vers le haut) ; un azimut est un angle en
@@ -8,6 +8,9 @@ degrés dans le plan du sol, de +x vers +y.
 - `ancre-de-navire` : une ancre à jas dressée sur une sole de bois : les deux bras cintrés du diamant aux becs, qui
   s'amincissent ; une patte en écusson sur chaque bras, large au milieu, pointue au bec ; la verge ronde, renflée au
   diamant, percée en tête par l'organeau ; le jas de bois, renflé à la verge, tenu par quatre frettes de fer.
+- `grappin` : un grappin d'abordage planté (#6616), penché vers son front ; un diamant d'où partent quatre bras cintrés,
+  chacun sa patte en écusson pointue au bec ; la verge ronde, l'organeau en tête, une surliure de corde sous lui et la
+  boucle de la ligne passée dedans, au front.
 - `barre-de-navire` : une colonne sur sa plinthe, qui s'amincit jusqu'à sa tête derrière le moyeu ; le moyeu de laiton
   de la recette, mouluré, enfoncé dans la colonne ; une roue à huit rayons tournés, sa jante plate, une poignée
   tournée au bout de chaque rayon, une cheville à chaque rayon sur la jante.
@@ -46,6 +49,7 @@ VIEUX = {"vieux": ("bois", "bois-mort")}
 CORDE = {"corde": ("accent", "corde")}
 MATERIAUX = {
     "ancre-de-navire": {**BOIS, **FER},
+    "grappin": {**FER, **CORDE},
     "barre-de-navire": {**BOIS, "laiton": ("metal", "laiton-dore")},
     "cabestan": {**BOIS, **FER},
     "mat-de-navire": {**BOIS, **FER, **CORDE, "toile": ("vet1", "toile-ecrue")},
@@ -55,9 +59,9 @@ MATERIAUX = {
     "canon-de-pont": {**BOIS, **FER},
 }
 
-BUDGET_TRIANGLES = {"ancre-de-navire": 1500, "barre-de-navire": 2000, "cabestan": 1500, "mat-de-navire": 4000,
-                    "rouleau-de-cordage": 3600, "ecoutille": 1500, "passerelle-d-embarquement": 1800,
-                    "canon-de-pont": 2800}
+BUDGET_TRIANGLES = {"ancre-de-navire": 1500, "grappin": 1800, "barre-de-navire": 2000, "cabestan": 1500,
+                    "mat-de-navire": 4000, "rouleau-de-cordage": 3600, "ecoutille": 1500,
+                    "passerelle-d-embarquement": 1800, "canon-de-pont": 2800}
 
 ANGLE_LISSE = {"bois": 40, "vieux": 40, "fer": 40, "laiton": 40, "corde": 50, "toile": 60, "ombre": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`), par nœud : un chanfrein garde ses
@@ -97,6 +101,29 @@ ANCRE = {
     "traverse": {"profil": ((0.0, 0.5, 0.5, 0.175), (0.02, 0.58, 0.58, 0.203), (0.5, 0.89, 0.89, 0.3115),
                             (0.98, 0.58, 0.58, 0.203), (1.0, 0.5, 0.5, 0.175)),
                  "frettes": (0.12, 0.4, 0.6, 0.88), "frette": (1.07, 0.02), "chanfrein": 0.35},
+}
+
+# Grappin : rang de la verge, des becs, de l'organeau, de l'œil de la ligne et de la surliure dans la recette.
+# `pied` : hauteur de l'axe du diamant (fraction du rayon de la verge) et son recul derrière l'ancre (m).
+# `bras` : de l'axe au bec ; `points` : (part de l'écart du bec à l'axe, part de la hauteur du bec sur le diamant, le long
+# de la verge), lissés à `pas` points par tronçon ; `rayons` au diamant et au bec (fractions du rayon des becs de la
+# recette) ; `cotes`.
+# `patte` : comme celle de l'ancre, sa demi-largeur en fraction du rayon des becs.
+# `fut` : la verge, du diamant au bas de l'organeau : profil (part de la longueur, part du rayon), `cotes`.
+# `anneau` : comme celui de l'ancre. `boucle` : rayon de sa corde (part de la demi-hauteur de la primitive) et segments.
+# `lien` : la surliure ; ses tours et le creux entre deux (part du rayon), `cotes`.
+GRAPPIN = {
+    "verge": 0, "becs": (3, 4, 5, 6), "organeau": 7, "oeil": 8, "surliure": 9,
+    "pied": {"hauteur": 1.9, "recul": 0.03},
+    "bras": {"points": ((0.0, 0.0), (0.42, -0.12), (0.82, 0.02), (1.0, 0.42), (0.96, 1.0)), "pas": 3,
+             "rayons": (1.0, 0.35), "cotes": 8},
+    "patte": {"pied": 0.7, "epaisseur": 0.35,
+              "profil": ((0.0, 0.7), (0.3, 1.7), (0.6, 1.4), (1.0, 0.12)), "chanfrein": 0.4},
+    "fut": {"profil": ((0.0, 0.6), (0.02, 1.0), (0.08, 1.0), (0.14, 0.72), (0.9, 0.6), (0.96, 0.72), (1.0, 0.4)),
+            "cotes": 10},
+    "anneau": {"petit": 0.6, "grand": 0.95, "segments": (16, 6)},
+    "boucle": {"petit": 0.75, "segments": (14, 6)},
+    "lien": {"tours": 5, "creux": 0.8, "cotes": 10},
 }
 
 # Barre à roue : rang du socle, de la jante, du moyeu et d'un rayon dans la recette.

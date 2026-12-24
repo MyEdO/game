@@ -591,7 +591,7 @@ export function avecModificateur(cible: Cible, modifier: number): Cible {
 
 /** Le verdict NATUREL d'un jet rangé (son dé contre sa cible ; un jet forcé est réussi), quand sa rangée en porte un
  *  autre (la branche d'un Test opposé). LDB 12 l.160 */
-export function verdictNaturel(r: JetPose, policy: TestPolicy = getTestPolicy()): Verdict {
+export function verdictNaturel(r: Omit<JetPose, 'sl' | 'success'>, policy: TestPolicy = getTestPolicy()): Verdict {
   return r.forcee ? enVerdict(!r.echecImpose) : evaluateTest(r.roll, cibleBrute(r), undefined, policy).success;
 }
 

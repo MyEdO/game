@@ -15,9 +15,9 @@ import { previewAttack, previewDefense, defenseEnv, firedWeapon, resolveAttack, 
 import { attackModifiers, bestRangedDefense, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
 import { clampTarget, evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import { applyOps } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { volatileCharLines } from '../engine/characteristics';
-import { traumaAvecConvalescence, dechirureFractureFicheId } from '../engine/trauma';
+import { dechirureFractureFicheId } from '../engine/trauma';
+import { traumaAuxDes } from '../engine/trauma.testkit';
 import { inexplique } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { engage } from '../engine/engagement';
@@ -368,7 +368,7 @@ describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée 
    * compte, et leur ligne doit porter le nom de SON octroyeur, jamais un libellé de famille partagé.
    */
   it('POOL non-cumul : buff ET séquelle sortent de la base en lignes DISTINCTES, cible intacte', () => {
-    const trauma = traumaAvecConvalescence(dechirureFractureFicheId('fracture', 'majeur', 'corps'), { be: 3, d10: 5 }, 'corps');
+    const trauma = traumaAuxDes(dechirureFractureFicheId('fracture', 'majeur', 'corps'), { be: 3, d10: 5 }, 'corps');
     const belier = { label: 'Bélier', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], resolveChar: 'force' } as never;
     const a = combatant({
       id: 'A', weapons: [belier], traumas: [trauma] as never,
@@ -897,7 +897,7 @@ describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
     ouvrir(11, plan('brouillard'));
     const g = banc.getState;
     const tireur = g().battle!.combatants.find((c) => c.id === 'A')!;
-    applyOps(tireur, [{ op: 'grantReverseToken', skill: { id: 'projectiles' } }], { auteurId: null, idNeuf: g().forgerUnId, rng: desDuTest, label: 'Observer une cible' });
+    applyOps(tireur, [{ op: 'grantReverseToken', skill: { id: 'projectiles' } }], { auteurId: null, idNeuf: g().forgerUnId, label: 'Observer une cible' });
     g().jetImposerLeResultat('attaque', 82);
     const resultat = g().pendingAttack!.result!.attackerDetail!;
     const inverse = reverseRoll(resultat.roll);

@@ -7,7 +7,7 @@ import {
   DepthTexture, HalfFloatType, Matrix3, Mesh, NoToneMapping, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, UnsignedByteType, UnsignedIntType, Vector2,
   Vector3, WebGLRenderTarget, type PerspectiveCamera, type WebGLRenderer,
 } from 'three';
-import { ABRIS, type Atmosphere } from './atmosphere';
+import { ABRIS, FORME_DE_LA_RUE, SOL_LEVE, type Atmosphere } from './atmosphere';
 import { CHAMP } from './matieres';
 
 /** `grade` (`optics.js`). */
@@ -20,8 +20,11 @@ const GRADE = `
  uniform vec2 portrait;
  uniform mat3 toWorld;
  uniform vec3 eye,origine;
+ uniform float hauteur;
  ${CHAMP}
  ${ABRIS}
+ ${SOL_LEVE}
+ ${FORME_DE_LA_RUE}
  float depthAt(vec2 xy){
     float d=texture2D(zmap,xy).x;
     return orthographique ? mix(clip.x,clip.y,d) : clip.x*clip.y/(clip.y-d*(clip.y-clip.x));
@@ -36,7 +39,7 @@ const GRADE = `
    vec3 dx=dFdx(ctr),dy=dFdy(ctr);
    vec3 n=normalize(cross(dx,dy)+vec3(0.,0.,.000000001));
    float recul=length(ctr);
-   float altitude=smoothstep(3.,32.,eye.y);
+   float altitude=smoothstep(3.,32.,hauteur);
    float aerial=altitude*smoothstep(12.,90.,recul);
    float ao=0.;
    if(-ctr.z<clip.y*.91){
@@ -58,10 +61,10 @@ const GRADE = `
    // Reflets en espace écran, réservés aux pavés humides.
    vec3 posW=eye+toWorld*ctr;
    float proximite=(1.-altitude)*(1.-smoothstep(22.,34.,recul));
-   if(wet>.2 && !orthographique && proximite>0. && abs(posW.y)<.045 && (toWorld*n).y>.86) {
+   if(wet>.2 && !orthographique && proximite>0. && abs(posW.y-altitudeDuSol(posW.xz))<.045 && (toWorld*n).y>.86) {
      vec2 ground=posW.xz;
      float variation=grain(ground*.63)*.54+grain(ground*2.7)*.30+grain(ground*14.)*.16;
-     float puddle=smoothstep(.69-.169*wet,.82-.16*wet,variation)*expositionAuCiel(posW-origine)*proximite;
+     float puddle=flaque(ground)*expositionAuCiel(posW-origine)*proximite;
      if(puddle>.01){
        vec2 splash=fract(ground*1.43)-.5;
        float ripple=sin(length(splash)*45.-clock*19.)*(1.-smoothstep(.0,.44,length(splash)))*rain;
@@ -159,6 +162,7 @@ export function lens(rendu: WebGLRenderer, scene: Scene, camera: PerspectiveCame
     ...atmosphere,
     toWorld: { value: new Matrix3() },
     eye: { value: new Vector3() },
+    hauteur: { value: 0 },
     origine: { value: new Vector3(origine.x, 0, origine.z) },
     portrait: { value: new Vector2() },
     plate: { value: rt.texture },
@@ -180,7 +184,10 @@ export function lens(rendu: WebGLRenderer, scene: Scene, camera: PerspectiveCame
   return () => {
     camera.updateMatrixWorld();
     uniforms.toWorld.value.setFromMatrix4(camera.matrixWorld);
-    uniforms.eye.value.set(camera.position.x + origine.x, camera.position.y, camera.position.z + origine.z);
+    uniforms.eye.value.setFromMatrixPosition(camera.matrixWorld);
+    uniforms.hauteur.value = camera.position.y;
+    uniforms.eye.value.x += origine.x;
+    uniforms.eye.value.z += origine.z;
     rendu.getDrawingBufferSize(taille);
     const { x: w, y: h } = taille;
     rt.setSize(w, h);

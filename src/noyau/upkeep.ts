@@ -39,7 +39,6 @@ import { fateSaveOrDie } from '../engine/fortune';
 import { severiteDExposition } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
 import { meteoDuLieu } from './meteoDuLieu';
-import { battleRng } from './battleRng';
 import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { reglerLesGages } from './gages';
@@ -56,6 +55,7 @@ import { avancerLesMaladies, tempsALEntretien, infectionsActives, aggravationDeL
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes, toDate } from '../engine/clock';
 import { faitsDuRecalcul } from '../engine/faitsDeJauge';
+import { desDuRecalcul, type DeDuRecalcul } from './jaugesALaPorte';
 import { jaugesTenues, reglerLesJauges, type Jauge } from '../engine/jauges';
 import {
   dailyFoodUpkeep,
@@ -69,6 +69,7 @@ import {
   rationsDuSac,
   testDeFaimHorsDesJours,
   vivresAssuresParmi,
+  eauAssureeParmi,
   vivresDuGroupe,
   type GardeManger,
 } from '../engine/provisions';
@@ -105,7 +106,8 @@ import type { CycleDeFiche } from '../engine/disease';
 import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
-import { appliquerLesOps } from '../engine/ops';
+import { applyOps } from '../engine/ops';
+import { traitCapability } from '../engine/traits/dispatch';
 import { fireWakeTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
@@ -119,14 +121,17 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { touchActors } from './combatOrParty';
 import { nightBands } from './nightBands';
 import {
+  apresLeReport,
   avecLaBataille,
   inBattleId,
   betesHorsRencontre,
   betesALEntretien,
   ecrireActeur,
-  estMembreHorsGroupe,
+  ecrireLePorteur,
+  laBeteEnJeu,
   porteurParId,
   possessionsDesBetesTouchees,
+  estMembreHorsGroupe,
 } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
@@ -143,8 +148,8 @@ import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '.
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { aDessouler } from '../engine/drunkenness';
-import { nourrirLesObjets } from '../engine/magieDesObjets';
+import { aDessouler, modificateursDuDessoulage } from '../engine/drunkenness';
+import { matinDe, nourrirLesObjets } from '../engine/magieDesObjets';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -255,7 +260,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   // CRB 037 l.57-59 ; #6164 c.7652158286. La protection peut elle-même expirer dans le lot.
   if (h.activeEffects?.some(perilDExposition)) {
     const { scene, party, battle } = get();
-    const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id);
+    const ici = party.some((p) => p.id === h.id) || inBattleId(battle, h.id) || betesALEntretien(get()).some((b) => b.id === h.id);
     const { temps } = meteoDuLieu(get());
     if (isWeatherWarded(h) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
       abri.push(...mettreALAbri(h, cat));
@@ -267,7 +272,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   const { echus, geles } = echoirLesEffets(h, echuAHorloge(a), porte, cat);
   for (const e of echus) {
     if (perilDExposition(e)) {
-      if (!h.dead) fateSaveOrDie(h, { genre: 'effet', source: e.source }, null, !!inBattleId(get().battle, h.id), lignes, cat);
+      if (!h.dead) fateSaveOrDie(h, { genre: 'effet', source: e.source }, null, !apresLeReport(get()) && !!inBattleId(get().battle, h.id), lignes, cat);
     } else lignes.push(finDEffet(h, e));
   }
   lignes.push(...jouerLesFinsDEffet(get, set, h, echus), ...porte);
@@ -320,13 +325,16 @@ export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): voi
   );
 }
 
-/** Au changement de jour, le premier État ou la première Blessure Critique du jour s'évite de nouveau (`eviterLePremier`).
- *  ADE II 04 l.485, l.503 */
+/** Au changement de jour, puis à l'aube, ce qui s'évite une fois par période s'évite de nouveau (`eviterLePremier`).
+ *  ADE II 04 l.485, l.503 ; RM 48 l.153 */
 function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
-  const { gameTime: now } = get();
-  const porteurs = herosPlaces(get()).filter((h) => h.premiersDuJour);
-  if (dayIndex(now) === dayIndex(now - minutes) || !porteurs.length) return;
-  for (const h of porteurs) delete h.premiersDuJour;
+  const { gameTime: now, catalogue: cat } = get();
+  const periodes = [['premiersDuJour', dayIndex], ['premiersDeLAube', (minute: number) => matinDe(minute, cat)]] as const;
+  const heros = herosPlaces(get());
+  const echus = periodes.flatMap(([champ, periodeDe]) => (heros.some((h) => h[champ]) && periodeDe(now) !== periodeDe(now - minutes) ? [champ] : []));
+  const porteurs = heros.filter((h) => echus.some((champ) => h[champ]));
+  if (!porteurs.length) return;
+  for (const h of porteurs) for (const champ of echus) delete h[champ];
   set(touchActors(get()));
 }
 
@@ -367,7 +375,7 @@ function jeterLesVivresPourris(get: Get, set: Set): EntreeDuJournal[] {
   return lignes;
 }
 
-/** Purge, sur chaque héros placé (`herosPlaces`), les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
+/** Purge, sur chaque héros placé (`herosPlaces`) et chaque bête possédée, où qu'elle soit, les effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
  *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
@@ -378,7 +386,8 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
     || Object.keys(get().guetRenforce).length) {
     set({ modificateursDuMarcheDIntermede: [], ravitaillementEchange: {}, blocus: {}, guetRenforce: {} });
   }
-  for (const h of herosPlaces(get())) {
+  const betes = get().possessions.flatMap((p) => (p.nature === 'bete' && !p.destroyed ? [laBeteEnJeu(get(), p)] : []));
+  for (const h of [...herosPlaces(get()), ...betes]) {
     const porte: Applique = [];
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte, cat);
     const contrecoups = (h.castPenalties ?? []).filter((p) => p.aventure);
@@ -386,7 +395,11 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
     for (const e of [...fx, ...contrecoups]) expiredLog.push(finDEffet(h, e));
     expiredLog.push(...porte);
   }
-  if (expiredLog.length) { set(touchActors(get())); get().ecrireAuJournal(expiredLog); }
+  if (expiredLog.length) {
+    set(touchActors(get()));
+    set((s) => ecrireLePorteur(s, betes.map((b) => b.id), (c) => c));
+    get().ecrireAuJournal(expiredLog);
+  }
   return expiredLog;
 }
 
@@ -469,6 +482,7 @@ export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompa
 export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], cat: Catalogue): DeferredUpkeepTest {
   const commun = { heroId: h.id, label: spec.label, day: d, meta: spec.meta };
   if (spec.kind === 'temps-de-maladie') return { ...commun, kind: spec.kind, de: spec.de };
+  if (spec.kind === 'echeance-de-jauge') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'epreuve-de-maladie') return { ...commun, kind: spec.kind, tirage: spec.tirage };
   // MSRC 16 l.140 ; LDB 20 l.176
   if (spec.tirage) return { ...commun, kind: spec.kind, tirage: spec.tirage };
@@ -549,14 +563,14 @@ export const testDeLaBeteNegligee = () => ({ kind: 'animal-neglige', label: t('s
 
 /** Les bêtes-animaux vivantes qui suivent le groupe (`betesHorsRencontre`, `estUnAnimal`), réparties entre ses soigneurs
  *  (`peutTenter` Soin aux animaux), au plus `animaux-par-soigneur` chacun : ses propres bêtes d'abord, puis les autres
- *  dans l'ordre du registre des possessions. Rend ce que couvre chaque soigneur et les bêtes négligées. LDB 09 l.523 ;
- *  AA 09 l.15 */
+ *  dans l'ordre du registre des possessions. Rend ce que couvre chaque soigneur et les bêtes négligées ; une bête
+ *  `sansSubsistance` ne se garde ni ne se néglige. LDB 09 l.523 ; AA 09 l.15 ; VDM 13 l.554 */
 function soinsDesBetes(get: Get, party: readonly Combatant[], cat: Catalogue): { soins: Map<Combatant, Combatant[]>; negligees: Combatant[] } {
   const etat = get();
   const proprietaire = new Map(etat.possessions.map((p) => [p.uid, p.ownerId]));
   const capacite = regle('animaux-par-soigneur', cat);
   const soins = new Map(party.filter((h) => !h.dead && peutTenter(h, { skill: { id: SOIN_AUX_ANIMAUX } }, cat)).map((h) => [h, [] as Combatant[]]));
-  let negligees = betesHorsRencontre(etat).filter((b) => !b.dead && estUnAnimal(b));
+  let negligees = betesHorsRencontre(etat).filter((b) => !b.dead && estUnAnimal(b) && !traitCapability(b.traits, 'sansSubsistance', cat));
   for (const siennes of [true, false]) {
     for (const [soigneur, couvertes] of soins) {
       const prises = negligees.filter((b) => !siennes || proprietaire.get(b.id) === soigneur.id).slice(0, capacite - couvertes.length);
@@ -585,7 +599,8 @@ function journeeDuHeros(
   // LDB 09 l.485
   if (aDessouler(h)) {
     const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
-    defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire' });
+    const mods = modificateursDuDessoulage(h, cat);
+    defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire', ...(mods.length ? { mods } : {}) });
   }
   lignes.push(...journeeDuCorps(h, d, defer, service.soigne, service.peutDeclarer, cat));
   return [...r.vivres.map((entree) => ({ entree, actorId: h.id, repas: true as const })), ...lignesDEntretien(lignes, h.id)];
@@ -602,17 +617,18 @@ function journeeDuCorps(
     ...(regle('maladie-mode', cat) !== 'off' ? dailyDiseaseUpkeep(c, tempsALEntretien(defer, cat), defer, soin, peutDeclarer, cat) : []),
     ...tickTraumaRecovery(c, 1, defer, cat),
   ];
-  return [...lignes, ...reglerLesJaugesDe(c, d * MINUTES_PER_DAY, cat)];
+  return [...lignes, ...reglerLesJaugesDe(c, d * MINUTES_PER_DAY, defer, cat)];
 }
 
-/** Recalcule les jauges posées que tient `c` à leurs échéances franchies jusqu'à `now`, ou, à la borne `borne`, une fois à
- *  `now` celles qui s'y revoient (`revueA`) ; rend leurs faits. HEPG 16 l.15 */
-export function reglerLesJaugesDe(c: Combatant, now: number, cat: Catalogue, borne?: Jauge['revueA']): EntreeDuJournal[] {
+/** Ouvre le recalcul des jauges posées que tient `c` à leurs échéances franchies jusqu'à `now`, ou, à la borne `borne`, une
+ *  fois à `now` celles qui s'y revoient (`revueA`), leurs dés à `defer` ; rend leurs faits. HEPG 16 l.15 */
+export function reglerLesJaugesDe(c: Combatant, now: number, defer: (de: DeDuRecalcul) => void, cat: Catalogue, borne?: Jauge['revueA']): EntreeDuJournal[] {
   if (!c.jauges) return [];
   const tenues = jaugesTenues(c, cat).filter((j) => !borne || j.revueA === borne);
-  const { portees, recalculs } = reglerLesJauges(tenues, c.jauges, now, battleRng(), cat, borne && (() => [now]));
+  const { portees, recalculs } = reglerLesJauges(tenues, c.jauges, now, cat, borne && (() => [now]));
   c.jauges = portees;
-  return recalculs.flatMap((r) => faitsDuRecalcul(c, r.jauge, r.avant, r));
+  recalculs.flatMap(desDuRecalcul).forEach(defer);
+  return recalculs.flatMap((r) => faitsDuRecalcul(c, r));
 }
 
 /** Traite les journées écoulées depuis le dernier entretien (rations/faim, maladies, convalescence)
@@ -653,6 +669,7 @@ export function runDailyUpkeep(
   if (!entretienDu && today <= derniereAube) return [];
   // CRB 038 l.13, #6164 c.7655114408. La clôture est commune aux deux régimes de blessures.
   const quotidien = momentDeLaRecuperation(cat) === 'finDuJour';
+  const bataille = apresLeReport(etat) ? null : etat.battle;
   const recuperations = new Set<string>();
   /** L'Étape en cours est-elle celle de `id` ? */
   const enEtape = (id: string): boolean => !!trajetDEtape(get(), voyageursDuHeros(get(), id))?.stage?.livingIds.includes(id);
@@ -673,7 +690,7 @@ export function runDailyUpkeep(
   const entretienDesPlaies = (h: Combatant, d: number, defer: UpkeepDeferTest): void => {
     if (plaiesVues.has(h.id)) return;
     plaiesVues.add(h.id);
-    cloreLesPlaiesDuJour(inBattleId(etat.battle, h.id) ?? h, d, today, defer, cat);
+    cloreLesPlaiesDuJour(inBattleId(bataille, h.id) ?? h, d, today, defer, cat);
   };
   const reserve = reserveSoumiseALEntretien(etat);
   const idsDeLaReserveDuGroupe = new Set(reserveDuGroupe(etat).map(({ heros }) => heros.id));
@@ -713,13 +730,12 @@ export function runDailyUpkeep(
   const aBord = get().travelPlan?.sea != null;
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
-  // Lustria 88 l.68
+  // Lustria 88 l.68 ; LSS 36 l.15
   const assures = vivresAssuresParmi(party);
-  const hasWater = assures || (waterLitres != null ? waterLitres > 0 : eauDuPays);
+  const hasWater = assures || eauAssureeParmi(party) || (waterLitres != null ? waterLitres > 0 : eauDuPays);
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
   const incubation = incubationPendantLeVoyage(get);
-  const rng = battleRng();
   const contagion = contracte(get, set, opts.onContagion);
   // LDB 66 l.12-16 ; MyEdO/game#5906
   const notes: Carnet = new Map();
@@ -814,7 +830,7 @@ export function runDailyUpkeep(
         }
         return !traitement?.soinAuRepos || auRepos;
       };
-      const vivant = (membre: Combatant): Combatant => (quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre);
+      const vivant = (membre: Combatant): Combatant => (quotidien ? inBattleId(bataille, membre.id) ?? membre : membre);
       const tables = new Map<IdDeCompagnie, { membres: Combatant[]; bouches: Combatant[] }>();
       const attabler = (h: Combatant, aNourrir: boolean): void => {
         const compagnie = garanti(compagnieParHeros.get(h.id), h.id, 'compagnie du héros');
@@ -874,7 +890,7 @@ export function runDailyUpkeep(
         const defer = differe(get, set, b, d, opts.onDeferTest, cat);
         entretienDesPlaies(b, d, defer);
         recuperer(b, d, defer, opts.reposDepuis);
-        if (etat.battle) continue;
+        if (bataille) continue;
         const peutDeclarer = incubation ? (maladieId: string) => incubation(b.id, maladieId) : undefined;
         const lignes = journeeDuCorps(b, d, differe(get, set, b, d, opts.onDeferTest, cat), soigne(b, 'groupe', reposeDepuisLAube(d - 1, opts.reposDepuis, cat)) || soignees.has(b.id), peutDeclarer, cat);
         lines.push(...lignesDEntretien(lignes, b.id));
@@ -882,7 +898,7 @@ export function runDailyUpkeep(
       set({ possessions: possessionsDesBetesTouchees(get()) });
       lines.push(...harmoniserLesBetes(get, set));
       for (const { entree, heros, lieu: borne, services } of reserveDuJour) {
-        const h = quotidien ? inBattleId(etat.battle, heros.id) ?? heros : heros;
+        const h = quotidien ? inBattleId(bataille, heros.id) ?? heros : heros;
         if (h.dead) continue;
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const service = borne ? services.get(borne) : undefined;
@@ -901,7 +917,7 @@ export function runDailyUpkeep(
         recuperer(h, d, defer, undefined);
         lines.push(...lignesDuJour);
       }
-      if (!quotidien && d === etat.lastNightDay) lines.push(...fireWakeTriggers(get, { rng }, party));
+      if (!quotidien && d === etat.lastNightDay) lines.push(...fireWakeTriggers(get, party));
     }
     if (minuteDAube === null || d <= derniereAube || d > jourDeLaDerniereAube) continue;
     const aube = d * MINUTES_PER_DAY + minuteDAube;
@@ -921,7 +937,7 @@ export function runDailyUpkeep(
       dormeurs.push(heros);
     }
     if (groupeDortAuMonde && d > nuitDuGroupe) {
-      if (party.some((membre) => inBattleId(etat.battle, membre.id))) nuitsManquees++;
+      if (party.some((membre) => inBattleId(bataille, membre.id))) nuitsManquees++;
       else {
         for (const h of party) {
           if (h.dead) continue;
@@ -931,7 +947,7 @@ export function runDailyUpkeep(
         derniereNuitDuGroupe = d;
       }
     }
-    lines.push(...fireWakeTriggers(get, { rng }, dormeurs));
+    lines.push(...fireWakeTriggers(get, dormeurs));
     // LDB 09 l.554 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
     for (const compagnie of compagniesQuiCampent) {
       const campeurs = servicesDeLaReserve.flatMap(({ membre }) =>
@@ -945,9 +961,9 @@ export function runDailyUpkeep(
     const missed = groupeDortAuMonde ? nuitsManquees : Math.max(0, today - Math.max(last, get().lastNightDay));
     if (missed > 0) {
       for (const membre of party) {
-        const h = quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre;
+        const h = quotidien ? inBattleId(bataille, membre.id) ?? membre : membre;
         if (h.dead) continue;
-        const applique = appliquerLesOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
+        const applique = applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
           idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'regleOptionnelle', id: privation },
         });
         lines.push(...lignesDEntretien(applique, h.id));
@@ -973,11 +989,11 @@ export function runDailyUpkeep(
     ...gardees.map(({ sceneId, fiche }) => ({ gardee: fiche, porteurDe: (c: Combatant) => hebergerLePnjGarde(get, set, sceneId, c) })),
   ];
   for (const { gardee, porteurDe } of gardes) {
-    const fiche = quotidien ? inBattleId(etat.battle, gardee.id) ?? gardee : gardee;
+    const fiche = quotidien ? inBattleId(bataille, gardee.id) ?? gardee : gardee;
     if (fiche.dead) continue;
     for (let d = last + 1; d <= today; d++) {
       const defer: UpkeepDeferTest = (spec) => {
-        if (!horsBataille && !quotidien && spec.kind !== 'temps-de-maladie') return;
+        if (!horsBataille && !quotidien && spec.kind !== 'temps-de-maladie' && spec.kind !== 'echeance-de-jauge') return;
         differe(get, set, porteurDe(fiche), d, opts.onDeferTest, cat)(spec);
       };
       if (horsBataille || quotidien) entretienDesPlaies(fiche, d, defer);
@@ -1033,7 +1049,7 @@ export function runDailyUpkeep(
     for (const [id, part] of Object.entries(nuitPayee ?? {})) dater(id, today, toBrass(part));
     garderSousLeursScenes(get, set, gardees);
     if (reposDesGardes.length) get().ecrireAuJournal(reposDesGardes);
-    lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng())));
+    lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, (de) => opts.onDeferTest({ ...de, heroId: WORLD_STEP_OWNER, day: today }))));
     lines.push(...lignesDEntretien(reglerLesGages(get, set, today)));
     noterLesExploitations(get, set, last, today);
     payerLeTravail(get, set);

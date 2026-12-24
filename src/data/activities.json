@@ -2818,6 +2818,7 @@
       "page": 143
     },
     "sceneKind": "combat",
+    "contre": "troupe",
     "rounds": 2,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -2866,6 +2867,7 @@
       "page": 155
     },
     "sceneKind": "combat",
+    "contre": "troupe",
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3057,6 +3059,7 @@
       "page": 173
     },
     "sceneKind": "combat",
+    "contre": "troupe",
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3308,6 +3311,7 @@
       "page": 137
     },
     "sceneKind": "combat",
+    "contre": "troupe",
     "rounds": 2,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3356,6 +3360,7 @@
       "page": 223
     },
     "sceneKind": "combat",
+    "contre": "chef",
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "08",
@@ -6046,11 +6051,7 @@
         }
       ]
     },
-    "maison": "Le passage ne fixe ni Compétence ni Difficulté PROPRES à l'Activité : chaque Activité est un Round de Focalisation (`VDM 02 l.129-141`, `resolveFocus`, `engine/magic.ts`) cumulant du DR jusqu'au NI réduit de moitié (`VDM 02 l.777`, `openRitualFocus`, `noyau/interludeFlow.ts`) ; Difficulté Intermédiaire non fixée par le RAW, alignée sur `resolveFocus` en combat. Composants/Conditions/Sacrifices/Conséquences (`SpellData['ritual']`) sont en PROSE non structurée — non consommés/appliqués (#879 volet 1). Les 3 Rituels au NI FORMULE (`cn: null`) ne sont pas engageables ici (#879 volet 2).",
-    "blocked": {
-      "ticket": "#879",
-      "raison": "Le moteur de Round de Focalisation existe (`resolveFocus`, `ritualFocus`), mais rien ne l'expose au joueur : aucun sélecteur ne permet de choisir quel Rituel focaliser (les cibles d'Activité n'offrent un sort qu'à la Recherche universitaire), les effets du Rituel achevé (`SpellData['ritual']`, Composants/Conditions/Sacrifices/Conséquences) ne sont pas appliqués à l'achèvement, et la progression (`InterludeHeroState.ritual`) n'est pas persistée d'un interlude à l'autre."
-    }
+    "maison": "Valeurs maison (#6925) : l’Activité et les composants se dépensent au début du Rituel, avec son sacrifice ; à chaque tour, le lanceur choisit de focaliser, d’incanter ou de renoncer ; renoncer, manquer l’Incantation ou tomber hors d’état fait échouer le Rituel et joue ses conséquences ; la Focalisation se vide au début et à la fin du Rituel. Le site de Saturation magique que MJ et Joueur conviendraient n’est pas offert."
   },
   {
     "id": "ameliorer-un-familier",
@@ -6074,12 +6075,14 @@
       "reussite": {
         "kind": "effet",
         "effet": {
-          "type": "journal",
-          "desc": "Ton familier peut entreprendre une Activité de son propre chef ; il lui reste à la réaliser pour en avoir les bénéfices.",
-          "adapteDe": {
-            "book": "vents-de-la-magie",
-            "page": 34
-          }
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "activiteOfferte",
+              "auFamilier": true
+            }
+          ]
         }
       },
       "echec": {
@@ -6094,6 +6097,7 @@
       "book": "vents-de-la-magie",
       "page": 34
     },
+    "maison": "« celui-ci doit encore la réaliser » (VDM 02 l.783) : le livre ne dit ni qui paie le tuteur du familier, ni où il prend les objets magiques à tester. Son créateur paie de sa bourse, et les objets sont ceux de son sac ; les PX sont ceux du familier. L’offre s’accomplit « immédiatement » (VDM 02 l.785), où que soit le groupe, hors d’Altdorf compris. Valeurs d’adaptation du ticket MyEdO/game#7465.",
     "descRef": {
       "book": "vents-de-la-magie",
       "ch": "02",
@@ -6107,10 +6111,6 @@
           "sum": "87e83f5b19877cfe"
         }
       ]
-    },
-    "blocked": {
-      "ticket": "#731",
-      "raison": "Aucun familier n'existe en donnée ni en entité de jeu : l'Activité octroyée au familier n'a aucun porteur, et le budget d'Activités ne connaît que les héros du groupe."
     },
     "stake": [
       {
@@ -6181,7 +6181,7 @@
                       "table": {
                         "id": "vdm-catastrophes-de-brassage"
                       },
-                      "addNegativeSL": true
+                      "drAjoute": "negatif"
                     }
                   ]
                 }
@@ -6232,7 +6232,7 @@
                       "table": {
                         "id": "vdm-catastrophes-de-brassage"
                       },
-                      "addNegativeSL": true
+                      "drAjoute": "negatif"
                     }
                   ]
                 }
@@ -6609,7 +6609,7 @@
                     "table": {
                       "id": "vdm-catastrophes-de-brassage"
                     },
-                    "addNegativeSL": true
+                    "drAjoute": "negatif"
                   }
                 ]
               }
@@ -6708,7 +6708,7 @@
                       "id": "vdm-catastrophes-de-brassage"
                     },
                     "mod": 3,
-                    "addNegativeSL": true
+                    "drAjoute": "negatif"
                   }
                 ]
               }
@@ -10646,6 +10646,170 @@
     }
   },
   {
+    "id": "debaucher-chez-un-concurrent",
+    "type": "activities",
+    "label": "Débaucher chez un concurrent",
+    "icon": "marchand/pieces",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "14-16-new-competition",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "45f5ca9b19031f8c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 9,
+      "note": "ADE3 09 l.31"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "charme"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "rivalite",
+              "geste": "debaucher"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "un de ses employés par DR, au moins un, rejoint votre Entreprise."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "ses gens lui restent fidèles."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "gereUneEntreprise",
+      "rival": "peuple"
+    },
+    "refus": {
+      "texte": "Aucun concurrent de votre Entreprise n’a d’employé à débaucher en ville.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 9
+      }
+    },
+    "maison": "Le livre laisse ouverte la lutte contre l’affaire rivale (ADE3 09 l.31) : un de ses gens par DR passe à l’Entreprise, et le concurrent perd les niveaux dont il n’a plus les gens."
+  },
+  {
+    "id": "intimider-un-concurrent",
+    "type": "activities",
+    "label": "Intimider un concurrent",
+    "icon": "objet/dague",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "14-16-new-competition",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "45f5ca9b19031f8c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 9,
+      "note": "ADE3 09 l.31"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "intimidation"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "rivalite",
+              "geste": "menacer"
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "chaque DR fait fuir un dixième de ses employés, au moins un ; s’il n’en a plus, il perd un niveau, et ferme au dernier."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "il tient bon."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "gereUneEntreprise",
+      "rival": "ouvert"
+    },
+    "refus": {
+      "texte": "Votre Entreprise n’a pas de concurrent en ville.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 9
+      }
+    },
+    "maison": "Le livre laisse ouverte la lutte contre l’affaire rivale (ADE3 09 l.31) : le Test et sa mesure sont une valeur maison, le concurrent perd les niveaux dont il n’a plus les gens et ferme au dernier."
+  },
+  {
     "id": "fonder-un-gang",
     "type": "activities",
     "label": "Fonder un gang",
@@ -14358,6 +14522,238 @@
     "maison": "Une Activité vaut un seul Test, quand le livre en demande un par nuit de méditation. Le joueur choisit l’espèce, que le livre laisse au meneur. L’animal venu suit le héros, sans être dompté."
   },
   {
+    "id": "trouver-de-l-eau",
+    "type": "activities",
+    "label": "Trouver de l’eau",
+    "icon": "objet/tonneau",
+    "contexts": [
+      "voyage"
+    ],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 55,
+      "note": "LSS 36 l.11-15"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "onSuccess": [
+      {
+        "op": "vivresAssures",
+        "eauSeule": true,
+        "durationDays": {
+          "sum": [
+            1,
+            {
+              "sl": true
+            }
+          ]
+        }
+      }
+    ],
+    "maison": "LSS 36 l.15 abreuve « a number of companions » sans dire combien : tout le groupe.",
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "le groupe a de l’eau pour 1 jour, +1 par DR."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "find-water",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8e892f5c523bb0ff"
+        }
+      ]
+    }
+  },
+  {
+    "id": "monter-camp-sous-terre",
+    "type": "activities",
+    "label": "Monter un camp sous terre",
+    "icon": "journal/soin",
+    "contexts": [
+      "voyage"
+    ],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 55,
+      "note": "LSS 36 l.23-27"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "guerison"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "survie-en-exterieur"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "failExtenue": true,
+    "weatherMod": {
+      "tunnel-patrouille": 10
+    },
+    "stageOutcome": "campCare",
+    "camp": {
+      "drOffert": 1,
+      "soinPar": {
+        "id": "guerison"
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "retirer 1 État Exténué, +1 par DR, à soi ou à un allié ; réussi à la Guérison, rendre plutôt des Blessures."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "make-camp",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a87b039b1df081e6"
+        }
+      ]
+    }
+  },
+  {
+    "id": "cartographier-sous-terre",
+    "type": "activities",
+    "label": "Cartographier la route sous terre",
+    "icon": "navigation/campagne",
+    "contexts": [
+      "voyage"
+    ],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 55,
+      "note": "LSS 36 l.29-33"
+    },
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "cartographe"
+        },
+        "difficulty": "intermediaire"
+      },
+      {
+        "skill": {
+          "id": "art",
+          "spec": "dessin"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "extended": {
+      "reussiteParEtape": true,
+      "acheve": [
+        {
+          "op": "giveTrapping",
+          "objet": {
+            "id": "carte"
+          }
+        }
+      ]
+    },
+    "failExtenue": true,
+    "stageOutcome": "mapMade",
+    "maison": "LSS 36 l.33 : la carte griffonnée en route se vend 1 CO ; l’embellir pour 3 CO ou plus n’est pas joué.",
+    "stake": [
+      {
+        "genre": "etendu",
+        "titre": "Test à chaque Étape",
+        "effet": "la carte s’achève quand le Test est réussi à chaque Étape du trajet."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un État Exténué."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "map-the-route",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5a9e7ec59586ca84"
+        }
+      ]
+    }
+  },
+  {
+    "id": "recuperer-sous-terre",
+    "type": "activities",
+    "label": "Récupérer sous terre",
+    "icon": "navigation/repos",
+    "contexts": [
+      "voyage"
+    ],
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 55,
+      "note": "LSS 36 l.35-39"
+    },
+    "unavailableIfExtenue": true,
+    "stageOutcome": "countsAsRest",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "recuperate",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "86bfb37f292d86f2"
+        }
+      ]
+    }
+  },
+  {
     "id": "reparer-une-armure",
     "type": "activities",
     "label": "Réparer une armure",
@@ -14695,6 +15091,66 @@
         "page": 61
       }
     }
+  },
+  {
+    "id": "jurer-un-serment",
+    "type": "activities",
+    "label": "Jurer un serment",
+    "icon": "foi/priere",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "swear-oath",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "68eed5f57277c00e"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 67,
+      "note": "LSS 42 l.112-120"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "accorderUneAmbition",
+            "sortes": [
+              "rancune-de-groupe",
+              "rancune-de-groupe-de-sang"
+            ]
+          }
+        ]
+      }
+    },
+    "enCommun": true,
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "race",
+      "id": "nain"
+    },
+    "refus": {
+      "texte": "Seul un Nain peut jurer ce serment.",
+      "adapteDe": {
+        "book": "lords-of-stone-and-steel",
+        "page": 67
+      }
+    },
+    "maison": "Swear Oath (LSS 42 l.112-120) : le serment lie tous les Nains du groupe, les seuls à qui l’Activité s’offre. Le PNJ à qui il est juré, ou le mort, tient dans la Rancune que la campagne propose."
   },
   {
     "id": "prononcer-le-serment-de-tueur",
@@ -16370,5 +16826,96 @@
       }
     },
     "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
+  },
+  {
+    "id": "se-defaire-de-son-obsession",
+    "type": "activities",
+    "label": "Se défaire de son Obsession",
+    "icon": "ressource/determination",
+    "contexts": [
+      "interlude"
+    ],
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "resolving-obsessions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4008443fb2333ae0"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 49,
+      "note": "HEPG 17 l.46-48"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "calme"
+        },
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "abandonnerLAmbition",
+              "sorte": {
+                "id": "obsession"
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "has",
+      "who": "target",
+      "what": "trait",
+      "ref": {
+        "id": "obsession"
+      }
+    },
+    "refus": {
+      "texte": "Seul un elfe en proie à une Obsession peut s’en défaire.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 49
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "votre Obsession est abandonnée."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "votre Obsession demeure."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le livre laisse le meneur dire ce qu’il en coûte d’abandonner une Obsession (HEPG 17 l.48) : ici, une Activité et un Test de Calme Complexe (-10). Valeur maison révisable."
   }
 ]

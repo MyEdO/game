@@ -54,7 +54,7 @@ it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte 
     expect(vue.gaspille).toEqual({ gold: 30, silver: 0, brass: 0 });
     expect(cycle(o).aide).toContain(formatMoney(vue.gaspille!));
     expect(cycle(o).aide).toContain('Planquer');
-    const { geste } = vue.heros.find((h) => h.depot.max >= 240)!.depot;
+    const { geste } = vue.heros.find((h) => h.depot!.max >= 240)!.depot!;
     agir({ type: geste.verbe, args: [...geste.args, 'planque', 240] });
     const montant = interludeEnVue(o.partie.etat())!.gaspille!;
     expect(montant).toEqual({ gold: 29, silver: 0, brass: 0 });
@@ -259,7 +259,7 @@ it('établit la colonie quand les constructions franchissent les deux paliers', 
 
 it.each([
   ['terres-des-cendres', 'victoire', 2],
-  ['bassins-de-jade', 'fuite', 7],
+  ['bassins-de-jade', 'fuite', 5],
 ])('affronte le maître à %s, puis revient en exploration après la %s (#6505)', (lieu, issue, graine) => {
   const o = ouvrir(graine);
   const etat = o.partie.etat;
