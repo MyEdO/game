@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import SOMMAIRE from './sommaire.json' with { type: 'json' }
 import { chapitresDe, pageDuGuide } from './page.mjs'
-import { familiesDuCatalogue, sansSonTitre } from './catalogue.mjs'
+import { listesDuCatalogue, sansSonTitre } from './catalogue.mjs'
 import { sectionsDe, sectionsDeLAtlas } from './fiches.mjs'
 import { jetDe, tableATirer } from './html.mjs'
 import { blocsDuSujet, chapitreDe } from './regles.mjs'
@@ -81,18 +81,18 @@ test('une cellule de jet donne sa fourchette, une cellule de texte aucune', () =
 test("la 5e lit la règle réécrite et son livre, la 4e garde les siens", () => {
   const morsure = { id: 'morsure', label: 'Morsure', desc: 'Dépense un Avantage.', source: { book: 'LDB', page: 341 } }
   const compendium = { '4e': { traits: [morsure] }, '5e': { traits: [morsure] } }
-  const declaration = [{ titre: 'Noms', listes: [{ titre: 'Traits', de: ['traits'], nom: 'Trait' }] }]
-  const [[, [[, , [fiche]]]]] = familiesDuCatalogue(compendium, declaration, { traits: { morsure: ['', "Perd l'Élan.", 356] } })
+  const declaration = [{ titre: 'Traits', de: ['traits'], nom: 'Trait' }]
+  const [[, , [fiche]]] = listesDuCatalogue(compendium, declaration, { traits: { morsure: ['', "Perd l'Élan.", 356] } })
   assert.deepEqual([fiche[3], fiche[4], fiche[8], fiche[9]], ['LDB', 341, 'CRB', 356])
   assert.match(fiche[5], /Avantage/)
   assert.match(fiche[6], /Élan/)
-  assert.throws(() => familiesDuCatalogue(compendium, declaration, { traits: { absent: 'X' } }), /traits\/absent/)
+  assert.throws(() => listesDuCatalogue(compendium, declaration, { traits: { absent: 'X' } }), /traits\/absent/)
 })
 
 const fiche = ['# Atlas RAW — X', '## Écrite', '### Règle', '#### Partie', 'A. (LDB 14 l.179)', '### Preuves', 'B.', '## Résumé', 'Le résumé.', '## Sommaire', 'C.'].join('\n\n')
 const sections = sectionsDe({ coeur: '4e', domaine: 'x', texte: fiche })
 const [ecrite, resume] = sections.map((s) => s.id)
-const sommaireDe = (sujet, suite = []) => [{ titre: 'A', moment: 'Avant', sujets: [{ titre: 'B', ...sujet }] }, ...suite]
+const sommaireDe = (sujet, suite = []) => [{ titre: 'A', sujets: [{ titre: 'B', ...sujet }] }, ...suite]
 
 test('une section de l’Atlas donne sa partie « Règle » seule, et celles de l’outil ne passent pas', () => {
   assert.deepEqual(sections.map((s) => s.regle?.trim()), ['#### Partie\n\nA. (LDB 14 l.179)', undefined])
@@ -105,42 +105,42 @@ test('chaque section de l’Atlas se lit dans un sujet, ou est dite par lui', ()
   const [[, [[titre, blocs]]]] = chapitresLus(sections, sommaireDe({ sections: [ecrite], dites: [resume] }))
   assert.deepEqual([titre, blocs.map(({ t }) => t)], ['B', ['Partie']])
   assert.deepEqual(violationsDuLecteur((lecteur) => (chapitresDe(sectionsDeLAtlas(), SOMMAIRE, lecteur), [])), [])
-  assert.throws(() => chapitresLus(sections, [{ titre: 'Perdu', sujets: [] }]), /sans son « moment ».*Perdu/)
 })
 
 test('une section se partage entre deux sujets par ses rubriques, et aucune ne se perd', () => {
   const double = sectionsDe({ coeur: '4e', domaine: 'x', texte: ['# Atlas', '## Double', '### Règle', '#### Un › Partie', 'A. (LDB 14 l.179)', '#### Deux › Autre', 'B. (LDB 14 l.179)'].join('\n\n') })
-  const lus = (...refs) => chapitresLus(double, [{ titre: 'A', moment: 'Avant', sujets: refs.map((ou, i) => ({ titre: `S${i}`, sections: [ou] })) }])[0][1].map(([, blocs]) => blocs.map(({ t }) => t))
+  const lus = (...refs) => chapitresLus(double, [{ titre: 'A', sujets: refs.map((ou, i) => ({ titre: `S${i}`, sections: [ou] })) }])[0][1].map(([, blocs]) => blocs.map(({ t }) => t))
   assert.deepEqual(lus('4e/x#double~Un', '4e/x#double~Deux'), [['Partie'], ['Autre']])
   assert.throws(() => lus('4e/x#double~Un'), /ne range pas, 4e\/x#double~Deux/)
   assert.throws(() => lus('4e/x#double', '4e/x#double~Trois'), /rubrique absente .*~Trois/)
 })
 
-test('un renvoi mène à une partie qui existe, une seule fois', () => {
-  const lus = (partie) => chapitresLus(sections, sommaireDe({ sections: [ecrite], dites: [resume] }, [{ titre: 'C', moment: 'Avant', renvois: { Nom: partie }, sujets: [] }]))
-  assert.deepEqual(lus('B~Partie')[1][2].renvois, [['Nom', 'B', 'Partie']])
+test('un renvoi mène à un sujet ou à une partie qui existe, et à chacun une seule fois', () => {
+  const lus = (...ou) => chapitresLus(sections, sommaireDe({ sections: [ecrite], dites: [resume] }, [{ titre: 'C', sujets: [{ titre: 'D', sections: [], renvois: { Rubrique: Object.fromEntries(ou.map((o, i) => [`Nom ${i}`, o])) } }] }]))
+  assert.deepEqual(lus('B~Partie', 'B')[1][1][0][2], [['Rubrique', [['Nom 0', 'B', 'Partie'], ['Nom 1', 'B']]]])
   assert.throws(() => lus('B~Absente'), /B~Absente/)
+  assert.throws(() => lus('B', 'B'), /au même endroit, B/)
 })
 
 test('la page ne porte aucune balise ouverte par ses données', () => {
-  assert.doesNotMatch(pageDuGuide('__DONNEES__', { chapitres: [['</script>', [], {}]], familles: [], jour: '2026-01-01' }), /</)
+  assert.doesNotMatch(pageDuGuide('__DONNEES__', { chapitres: [['</script>', [], []]], listes: [], jour: '2026-01-01' }), /</)
 })
 
 test('les livres de base se lisent avant les suppléments et le renvoi à une liste, qui doit exister', () => {
   const chapitre = blocsLus([section('A. (LDB 14 l.179)\n\nB. (AA 09 l.34)\n\nListe : Carrières'), section('C. (CRB 036 l.239)', '5e/x#y')], telle)
   assert.deepEqual(chapitre[0].r.map((r) => r.v ?? r.h[5] ?? r.h[4]), ['A.', 'C.', 'B.', 'Carrières'])
-  assert.throws(() => pageDuGuide('', { chapitres: [['A', [['B', chapitre]]]], familles: [], jour: '' }), /liste absente du catalogue, Carrières/)
+  assert.throws(() => pageDuGuide('', { chapitres: [['A', [['B', chapitre, []]], []]], listes: [], jour: '' }), /absente du catalogue.*Carrières/)
 })
 
-test('un nom n’a qu’une ligne à l’accueil', () => {
-  const lues = ({ chapitres, listes }) => JSON.parse(pageDuGuide('__DONNEES__', { chapitres, familles: [['Noms', listes]], jour: '' }).replaceAll('\\u003c', '<'))
-  const [etats, dieux] = [['États', 'État', [['etats/sonne', 'Sonné', '', '', 0, 'a', 1, '']]], ['Dieux', 'Dieu', [['gods/morr', 'Morr', '', '', 0, 'a', 1, '']]]]
-  const lit = ['Les États', [['Sonné', []]], {}]
-  const ouvre = ['Les prières', [['Les dieux', [{ t: 'Tous', r: [{ v: 'Dieux', h: {} }] }]]], {}]
-  const { lues: siennes, ouvertes } = lues({ chapitres: [lit, ouvre], listes: [etats, dieux] })
-  assert.deepEqual([siennes, ouvertes], [['États'], ['Dieux']])
-  assert.throws(() => lues({ chapitres: [['Les prières', [['Les dieux', []]], {}]], listes: [dieux] }), /porte le nom d’un chapitre.*Dieux/)
-  assert.throws(() => lues({ chapitres: [lit, ['Combat', [['États', []]], {}]], listes: [] }), /même nom, Les États/)
+test('chaque chose n’a qu’une place', () => {
+  const refus = (chapitres, listes, motif) => assert.throws(() => pageDuGuide('', { chapitres, listes, jour: '' }), motif)
+  const dieux = ['Dieux', 'Dieu', [], false], lue = ['États', 'État', [], true]
+  const ouvre = ['Tous', [['Morr', [{ t: 'Tous', r: [{ v: 'Dieux', h: {} }] }], []]], []]
+  pageDuGuide('', { chapitres: [['Les prières', [], ['Dieux']], ['Les États', [], []]], listes: [dieux, lue], jour: '' })
+  refus([['Les prières', [], []]], [dieux], /que rien n’ouvre, Dieux/)
+  refus([['Les prières', [], ['États']]], [lue], /déjà lue, États/)
+  refus([ouvre, ['Les prières', [], ['Dieux']]], [dieux], /ouverte deux fois, Dieux/)
+  refus([['Les Races', [], []], ['Le personnage', [['Races', [], []]], []]], [], /même nom, Les Races/)
 })
 
 test('une table à tirer garde ses titres', () => {
@@ -159,7 +159,7 @@ test('en 5e, la version de la 5e remplace l’entrée, et une Race se lit sans n
   const race = (id, book, extra) => ({ id, label: id, source: { book, page: 24 }, meta: [{ label: 'Destin', value: '2' }], sections: [{ title: 'Talents', layout: 'chips', rows: [{ t: 'chip', label: 'Petit' }, { t: 'nb', text: 'plus tard' }] }], ...extra })
   const especes = [race('nains', 'LDB'), race('gnomes', 'NADJ')]
   const compendium = { '4e': { especes, especesCrb: [] }, '5e': { especes, especesCrb: [race('nains', 'CRB')] } }
-  const [[, [[, , lues]]]] = familiesDuCatalogue(compendium, [{ titre: 'Noms', listes: [{ titre: 'Races', de: ['especes'], en5e: 'especesCrb', sans5e: ['Destin'], nom: 'Race' }] }])
+  const [[, , lues]] = listesDuCatalogue(compendium, [{ titre: 'Races', de: ['especes'], en5e: 'especesCrb', sans5e: ['Destin'], nom: 'Race' }])
   assert.deepEqual(lues.map(([cle, , , , , en4e, en5e]) => [cle, Boolean(en4e), Boolean(en5e)]), [['especes/nains', true, false], ['especes/gnomes', true, true], ['especesCrb/nains', false, true]])
   assert.match(lues[1][5], /Destin/)
   assert.doesNotMatch(lues[1][6], /Destin/)
@@ -169,7 +169,7 @@ test('en 5e, la version de la 5e remplace l’entrée, et une Race se lit sans n
 test('un livre sans pages, que l’atelier a dérivé, n’entre pas au guide', () => {
   const morr = (id, book) => ({ id, label: id, source: { book }, desc: 'Un dieu.' })
   const compendium = { '4e': { gods: [morr('morr', 'LDB'), morr('gork', 'PDB')] }, '5e': { gods: [] } }
-  const [[, [[, , fiches]]]] = familiesDuCatalogue(compendium, [{ titre: 'Noms', listes: [{ titre: 'Dieux', de: ['gods'], nom: 'Dieu' }] }])
+  const [[, , fiches]] = listesDuCatalogue(compendium, [{ titre: 'Dieux', de: ['gods'], nom: 'Dieu' }])
   assert.deepEqual(fiches.map(([cle]) => cle), ['gods/morr'])
 })
 

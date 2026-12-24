@@ -1673,6 +1673,38 @@ Table : VDM 02 l.207-215 <!-- 4e -->
 
 Table : VDM 02 l.220-240 <!-- remplace: mineures --> <!-- 4e -->
 
+#### Marques Arcaniques › Hysh, la Lumière
+
+Table : effectTables/vdm-marques-arcaniques-lumiere
+
+#### Marques Arcaniques › Chamon, le Métal
+
+Table : effectTables/vdm-marques-arcaniques-metal
+
+#### Marques Arcaniques › Ghyran, la Vie
+
+Table : effectTables/vdm-marques-arcaniques-vie
+
+#### Marques Arcaniques › Azyr, les Cieux
+
+Table : effectTables/vdm-marques-arcaniques-cieux
+
+#### Marques Arcaniques › Ulgu, les Ombres
+
+Table : effectTables/vdm-marques-arcaniques-ombres
+
+#### Marques Arcaniques › Shyish, la Mort
+
+Table : effectTables/vdm-marques-arcaniques-mort
+
+#### Marques Arcaniques › Aqshy, le Feu
+
+Table : effectTables/vdm-marques-arcaniques-feu
+
+#### Marques Arcaniques › Ghur, les Bêtes
+
+Table : effectTables/vdm-marques-arcaniques-bete
+
 ### Preuves
 
 Table d100 **révisée par VDM** (entrées différentes de la table LDB : ajout de *Souffle glacial*, *Regard maudit*, *Murmures mortels*, *Marqué par la Magie*, etc.). Recopiée verbatim (fourchettes intactes) :

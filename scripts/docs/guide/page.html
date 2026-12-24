@@ -34,6 +34,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 .carte[open]>summary::after{transform:translateY(3px) rotate(225deg)}
 .carte[open]>summary{position:sticky;top:0;z-index:1;background:var(--tint);border-radius:0}
 .dans{padding:8px 14px 6px}.dans>:first-child{margin-top:0}
+section>a.carte::after{content:"";flex:none;width:9px;height:9px;border:solid var(--acc);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)}
 .liste a.carte{border:0;border-top:1px solid var(--line);border-radius:0;font-weight:500;font-size:17px;padding-left:22px}.liste>a.carte:first-child{border-top:0}
 .livres{display:flex;flex-wrap:wrap;gap:8px}
 .livre{min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:6px 14px;font-size:16px;line-height:1.15}
@@ -72,7 +73,7 @@ th,td{text-align:left;padding:5px 7px 5px 0;border-bottom:1px solid var(--line);
 <script type="application/json" id="donnees">__DONNEES__</script>
 <script>
 {
-const { chapitres, familles, lues, ouvertes, noms, jour } = JSON.parse(document.getElementById('donnees').textContent)
+const { chapitres, listes: catalogue, noms, jour } = JSON.parse(document.getElementById('donnees').textContent)
 const COEUR = { 4: 'LDB', 5: 'CRB' }
 const nom = (livre) => livre === 'LDB' ? 'Livre de base 4e' : livre === 'CRB' ? 'Livre de base 5e' : noms[livre]
 const estCoeur = (livre) => livre === 'LDB' || livre === 'CRB'
@@ -148,15 +149,14 @@ const slug = (t) => plat(t.replace(/<[^>]*>/g, '')).replace(/[^a-z0-9]+/g, '-').
 /** Une adresse stable par sujet et par fiche : le lien et le retour du téléphone marchent. */
 const sujets = new Map()
 for (const [chapitre, siens] of chapitres) for (const sujet of siens) {
-  const cle = slug(sujet[0])
-  sujets.set(sujets.has(cle) ? `${slug(chapitre)}-${cle}` : cle, { chapitre, sujet })
+  sujets.set(slug(sujet[0]), { chapitre, sujet })
 }
-/** Les parties rangées sous un chapitre sans y être écrites : leur nom, l'adresse et ce qui les porte. */
-const renvoisDe = (ou) => ou.renvois.flatMap(([nom, titre, partie]) => {
-  const [cle, { sujet }] = [...sujets].find(([, s]) => s.sujet[0] === titre)
-  return reglesEnVigueur(sujet[1]).some(({ t }) => t === partie) ? [{ nom, titre, partie, cle: `${cle}~${slug(partie)}` }] : []
-})
-const listes = familles.flatMap(([famille, siennes]) => siennes.map(([titre, genre, fiches]) => ({ famille, titre, genre, fiches })))
+/** Le lieu où mène un renvoi : un sujet entier ou une de ses parties. */
+const lieuDe = ([nom, titre, partie]) => ({ nom, titre, partie, cle: partie ? `${slug(titre)}~${slug(partie)}` : slug(titre) })
+const lieux = [...sujets.values()].flatMap(({ sujet }) => sujet[2].flatMap(([, siens]) => siens.map((r) => ({ ...lieuDe(r), depuis: sujet[0] }))))
+/** Un lieu a de quoi lire avec les livres choisis. */
+const ouvrable = ({ cle, partie }) => { const siennes = reglesEnVigueur(sujets.get(cle.split('~')[0]).sujet[1]); return partie ? siennes.some(({ t }) => t === partie) : siennes.length > 0 }
+const listes = catalogue.map(([titre, genre, fiches, lue]) => ({ titre, genre, fiches, lue }))
 const fiches = new Map(listes.flatMap((liste) => liste.fiches.map((f) => [f[0], { liste, f }])))
 /** Un html par édition, borné à celle que dit la balise du passage. */
 const selon = (x, en4e, en5e) => ({ ...(x.e !== 5 && en4e && { 4: en4e }), ...(x.e !== 4 && en5e && { 5: en5e }) })
@@ -168,10 +168,11 @@ for (const [, siens] of chapitres) for (const [, blocs] of siens) for (const { r
   const coeur = estCoeur(f[3])
   Object.assign(x, { g: TABLE, h: selon(x, f[3] !== COEUR[5] && f[5], f[3] !== COEUR[4] && (f[6] === 1 ? f[5] : f[6])), p: [[COEUR[4] === f[3] ? '4e' : COEUR[5] === f[3] ? '5e' : f[3], f[4]]], ...(coeur ? {} : { l: f[3] }) })
 }
-/** La fiche d'une liste qu'un chapitre lit mène au sujet de son nom, sinon à la partie qui la cite. */
+/** La fiche d'une liste déjà lue mène au sujet ou à la partie de son nom, sinon à la partie qui la cite. */
 const partieDe = new Map([...sujets].flatMap(([cle, { sujet }]) => [...sujet[1].flatMap((b) => b.r.filter((r) => r.t).map((r) => [r.t, `${cle}~${slug(b.t)}`]))]))
-const sujetDeLaFiche = new Map(listes.filter(({ titre }) => lues.includes(titre)).flatMap(({ fiches }) => fiches).flatMap(([cle, nom]) => {
-  const ou = [...sujets].find(([, { sujet }]) => plat(sujet[0]) === plat(nom))?.[0] ?? partieDe.get(cle)
+const placeDe = new Map([...sujets].flatMap(([cle, { sujet }]) => sujet[1].map((b) => [plat(b.t), `${cle}~${slug(b.t)}`])).concat([...sujets].map(([cle, { sujet }]) => [plat(sujet[0]), cle])))
+const sujetDeLaFiche = new Map(listes.filter(({ lue }) => lue).flatMap(({ fiches }) => fiches).flatMap(([cle, nom]) => {
+  const ou = partieDe.get(cle) ?? placeDe.get(plat(nom))
   return ou ? [[cle, ou]] : []
 }))
 const htmlDe = (f) => (etat.edition === 5 && f[6] !== 1 ? f[6] : f[5])
@@ -182,8 +183,10 @@ function afficherSujet({ sujet }, ouvrir) {
   const blocs = sujet[1]
   const livres = new Set(blocs.flatMap(({ r }) => r.map(({ l }) => l).filter(Boolean)))
   const chapitre = reglesEnVigueur(blocs)
-  const rubriques = [...Map.groupBy(chapitre, (b) => b.g)].map(([g, parties]) => `<section>${g ? `<h2>${g}</h2>` : ''}${parties.map((b) => partieHtml(b, blocs.find(({ t }) => t === b.t), ouvrir ? slug(b.t) === ouvrir : chapitre.length === 1)).join('')}</section>`).join('')
-  page.innerHTML = `${tete(sujet[0], livres)}${chapitre.length ? `${chapitre.length > 1 ? '<button class="tous" data-deplier></button>' : ''}${rubriques}` : `<p class="note">Rien sur ce sujet en ${etat.edition}e avec ces livres.</p>`}`
+  const enPlus = new Map(sujet[2].map(([rubrique, siens]) => [rubrique, siens.map(lieuDe).filter(ouvrable).map(({ nom, cle }) => ligne(cle, nom)).join('')]))
+  const rubriques = [...Map.groupBy(chapitre, (b) => b.g)].map(([g, parties]) => `<section>${g ? `<h2>${g}</h2>` : ''}${parties.map((b) => partieHtml(b, blocs.find(({ t }) => t === b.t), ouvrir ? slug(b.t) === ouvrir : chapitre.length === 1)).join('')}${enPlus.get(g) ?? ''}</section>`).join('')
+  const seules = [...enPlus].filter(([g, html]) => html && !chapitre.some((b) => b.g === g)).map(([g, html]) => `<section><h2>${g}</h2>${html}</section>`).join('')
+  page.innerHTML = `${tete(sujet[0], livres)}${chapitre.length || seules ? `${chapitre.length > 1 ? '<button class="tous" data-deplier></button>' : ''}${rubriques}${seules}` : `<p class="note">Rien sur ce sujet en ${etat.edition}e avec ces livres.</p>`}`
   lierLesNoms()
   comparer = (titre) => comparaison(blocs.find(({ t }) => t === titre))
   direDeplier()
@@ -212,7 +215,7 @@ function lierLesNoms() {
   }
 }
 /** Les renvois dont le nom n'est pas le titre de la partie. */
-const autresNoms = () => chapitres.flatMap(([chapitre, , ou]) => renvoisDe(ou).filter(({ nom, partie }) => nom !== partie).map((r) => ({ ...r, chapitre })))
+const autresNoms = () => lieux.filter((l) => l.nom !== (l.partie ?? l.titre) && ouvrable(l))
 const PRIERES = { Béni: 'Bénédiction', Invocation: 'Miracle' }
 /** Le genre dit juste avant un nom, « Bénédictions : … » ou « le Talent … », ou par le titre de sa colonne. */
 function genreAnnonce(i) {
@@ -278,20 +281,21 @@ function trouver(mots) {
   const trouves = [], trouvees = []
   for (const { liste, f } of fiches.values()) {
     const note = proximite(f[1], mots)
-    if (note && enVigueur(f) && !lues.includes(liste.titre)) trouvees.push([note - f[1].length / 100, f, liste.genre])
+    if (note && enVigueur(f) && !sujetDeLaFiche.has(f[0])) trouvees.push([note - f[1].length / 100, f, liste.genre])
   }
   const homonymes = Map.groupBy(trouvees, ([, f, genre]) => `${genre} ${plat(f[1])}`)
   for (const [note, f, genre] of trouvees) trouves.push([note, ligne(f[0], f[1], homonymes.get(`${genre} ${plat(f[1])}`).length > 1 ? `${genre}, ${nom(livreDe(f)[0])}` : genre)])
-  for (const { nom, cle, chapitre } of autresNoms()) {
+  for (const { nom, cle, titre } of autresNoms()) {
     const note = proximite(nom, mots)
-    if (note) trouves.push([note, ligne(cle, nom, chapitre)])
+    if (note) trouves.push([note, ligne(cle, nom, titre)])
   }
   for (const [cle, { chapitre, sujet }] of sujets) {
     const blocs = reglesEnVigueur(sujet[1])
     if (!blocs.length) continue
     const note = proximite(sujet[0], mots)
-    const duChapitre = proximite(chapitre, mots)
-    if (note || duChapitre) trouves.push([note ? note + 60 : duChapitre, ligne(cle, sujet[0], chapitre)])
+    const depuis = lieux.find((l) => l.cle === cle)?.depuis ?? chapitre
+    const duChapitre = proximite(depuis, mots)
+    if (note || duChapitre) trouves.push([note ? note + 60 : duChapitre, ligne(cle, sujet[0], depuis)])
     for (const b of blocs) {
       const duBloc = proximite(`${b.t} ${sujet[0]}`, mots)
       if (duBloc && !note) trouves.push([duBloc, ligne(`${cle}~${slug(b.t)}`, b.t, sujet[0])])
@@ -301,9 +305,6 @@ function trouver(mots) {
   return [...new Map(trouves.sort((a, b) => b[0] - a[0]).map(([, html]) => [html, html])).keys()].slice(0, 40)
 }
 
-/** Les tables à tirer que portent les sujets, rangées avec celles du catalogue. */
-const tablesDesSujets = () => [...sujets].flatMap(([cle, { sujet }]) => reglesEnVigueur(sujet[1]).filter((b) => b.r.some((r) => (!r.t || lues.includes(fiches.get(r.t).liste.titre)) && r.h[etat.edition].includes('class="tirage"'))).map((b) => ligne(`${cle}~${slug(b.t)}`, b.t, sujet[0])))
-
 function afficherLAccueil() {
   page.innerHTML = `<h1>Guide des règles de Warhammer</h1>${mesLivres(Object.keys(noms).filter((l) => !estCoeur(l)))}
     <input id="recherche" type="search" placeholder="Chercher : dragon, sonné, charge" aria-label="Chercher une règle ou un nom" value="${attribut(etat.recherche)}">
@@ -312,21 +313,13 @@ function afficherLAccueil() {
     const cible = document.getElementById('sujets')
     const mots = motsCherches()
     if (mots.join('').length > 1) { cible.innerHTML = trouver(mots).join('') || '<p class="note">Rien trouvé.</p>'; return }
-    const parFamille = familles.map(([famille, siennes], i) => {
-      const lignes = siennes.filter(([titre]) => !lues.includes(titre) && !ouvertes.includes(titre)).map(([titre, , f]) => [titre, f.filter(enVigueur).length]).filter(([, n]) => n).map(([titre, n]) => ligne(`liste-${slug(titre)}`, titre, n))
-      const enPlus = i === 1 ? tablesDesSujets() : []
-      return pliable(famille, lignes.length + enPlus.length, [...lignes, ...enPlus].join(''))
-    })
-    const parChapitre = (moment) => chapitres.filter(([, , ou]) => ou.moment === moment).map(([titre, siens, ou]) => {
-      const renvoyees = new Set(renvoisDe(ou).map(({ cle }) => cle))
-      // un sujet dont chaque partie a déjà sa ligne ici n'en prend pas une de plus
-      const lisibles = [...sujets].filter(([cle, s]) => siens.includes(s.sujet) && !reglesEnVigueur(s.sujet[1]).every(({ t }) => renvoyees.has(`${cle}~${slug(t)}`)))
-      const lignes = [...lisibles.map(([cle, { sujet }]) => ligne(cle, sujet[0])), ...renvoisDe(ou).map(({ nom, cle }) => ligne(cle, nom))]
-      return lignes.length > 1 ? pliable(titre, lignes.length, lignes.join('')) : lignes.join('')
-    }).join('')
-    const parMoment = [...new Set(chapitres.map(([, , ou]) => ou.moment))].map((moment) =>
-      `<h2>${moment}</h2>${parChapitre(moment)}${moment === 'Pendant la partie' ? parFamille.join('') : ''}`)
-    cible.innerHTML = `${parMoment.join('')}
+    const visees = new Set(lieux.map(({ cle }) => cle))
+    cible.innerHTML = `${chapitres.map(([titre, siens, siennes]) => {
+      // un sujet qu'un autre ouvre en entier, ou partie par partie, n'a pas de ligne ici
+      const lisibles = [...sujets].filter(([cle, { sujet }]) => siens.includes(sujet) && !visees.has(cle) && (sujet[2].length || !reglesEnVigueur(sujet[1]).every(({ t }) => visees.has(`${cle}~${slug(t)}`))))
+      const lignes = [...lisibles.map(([cle, { sujet }]) => ligne(cle, sujet[0])), ...siennes.map((t) => ligne(`liste-${slug(t)}`, t, listes.find((l) => l.titre === t).fiches.filter(enVigueur).length))]
+      return pliable(titre, lignes.length, lignes.join(''))
+    }).join('')}
       <p class="note">Mis à jour le ${new Date(`${jour}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>`
   }
   filtrer()

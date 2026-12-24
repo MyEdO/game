@@ -72,14 +72,6 @@ Choisis ta Race, ou lance 1d100 sur la table. Garder le premier jet donne **1 Po
 
 (CRB 006 l.11-17)
 
-#### 1. Race › Celles que tu peux jouer
-
-- *L'Humain* (CRB 006 l.5)
-- *Le Nain* (CRB 006 l.5)
-- *Le Halfling* (CRB 006 l.5)
-- *Le Haut Elfe* (CRB 006 l.5)
-- *L'Elfe sylvain* (CRB 006 l.5)
-
 ### Preuves
 
 
@@ -128,6 +120,10 @@ L'étape B recopie sur la feuille les informations de la section de l'Espèce (`
 Si tu as déjà le Talent tiré, relance. (CRB 006 l.29)
 
 Table : talentsAleatoires/talents-aleatoires-crb
+
+#### 4. Compétences et Talents › Ta mort annoncée, si tu as le Talent Destinée
+
+Table : effectTables/tableau-des-destinees-5e
 
 ### Preuves
 

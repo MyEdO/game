@@ -1,7 +1,11 @@
 [
   {
     "titre": "Le personnage",
-    "moment": "Avant de jouer",
+    "listes": [
+      "Carrières",
+      "Compétences",
+      "Talents"
+    ],
     "sujets": [
       {
         "titre": "Créer un personnage",
@@ -64,7 +68,19 @@
           "5e/carrieres#dotations-des-carrières-absentes-de-la-v4",
           "5e/creation#random-class-and-career-table--table-verbatim",
           "4e/lustrie#table-lustrienne-des-classes-et-carrières"
-        ]
+        ],
+        "renvois": {
+          "1. Race": {
+            "Humains": "Humains",
+            "Nains": "Nains",
+            "Halflings": "Halflings",
+            "Hauts Elfes": "Hauts Elfes",
+            "Elfes sylvains": "Elfes sylvains",
+            "Gnomes": "Gnomes",
+            "Ogres": "Ogres",
+            "Skinks": "Skinks"
+          }
+        }
       },
       {
         "titre": "Caractéristiques, Compétences et Talents",
@@ -150,13 +166,7 @@
           "4e/batiments#échoppe-à-étages--boutique-logis-et-locataires",
           "4e/batiments#entrepôt-de-quai--murs-étage-et-portes"
         ]
-      }
-    ]
-  },
-  {
-    "titre": "Les Races",
-    "moment": "Avant de jouer",
-    "sujets": [
+      },
       {
         "titre": "Humains",
         "sections": [
@@ -232,7 +242,10 @@
   },
   {
     "titre": "Argent et équipement",
-    "moment": "Avant de jouer",
+    "listes": [
+      "Armes, armures et objets",
+      "Atouts et Défauts des objets"
+    ],
     "sujets": [
       {
         "titre": "Acheter et vendre",
@@ -328,7 +341,6 @@
   },
   {
     "titre": "Les règles de base",
-    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Faire un Test",
@@ -403,7 +415,6 @@
   },
   {
     "titre": "Le combat",
-    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Déroulement et Initiative",
@@ -596,121 +607,7 @@
     ]
   },
   {
-    "titre": "La guerre",
-    "moment": "Pendant la partie",
-    "sujets": [
-      {
-        "titre": "Les sièges",
-        "sections": [
-          "4e/combat#aa--structures-et-armes-de-siège"
-        ]
-      },
-      {
-        "titre": "Artillerie naine",
-        "sections": [
-          "4e/combat#artillerie-naine--dpg-27",
-          "4e/forteresses-naines#canon-des-barbe-de-bronze"
-        ]
-      },
-      {
-        "titre": "Tank à vapeur",
-        "sections": [
-          "4e/combat#tank-à-vapeur--ew-16-à-20"
-        ]
-      },
-      {
-        "titre": "Les grandes batailles",
-        "sections": [
-          "4e/combat#ade-ii--combat-de-masse-puissance-de-bataille-et-machines-de-guerre"
-        ],
-        "dites": [
-          "4e/activites#activités-de-bataille--ade-ii-8"
-        ]
-      }
-    ]
-  },
-  {
-    "titre": "Créatures et adversaires",
-    "moment": "Pendant la partie",
-    "sujets": [
-      {
-        "titre": "Le profil d'une créature",
-        "sections": [
-          "4e/bestiaire#structure-dun-profil-de-créature",
-          "4e/bestiaire#localisation-des-créatures-non-humaines",
-          "4e/bestiaire#localisations-alternatives",
-          "4e/bestiaire#largent-des-pnj-edo",
-          "4e/bestiaire#traits-standard-de-créature",
-          "4e/bestiaire#utiliser-les-tailles",
-          "4e/bestiaire#caractéristiques-aléatoires",
-          "4e/bestiaire#créez-le-vôtre--pnj-de-carrière-edo",
-          "4e/bestiaire#trait-redoutable--variante-de-formulation-mdg",
-          "5e/bestiaire#lire-un-profil-du-bestiary",
-          "5e/bestiaire#changer-la-taille-dune-créature"
-        ],
-        "dites": [
-          "4e/bestiaire#introduction-au-bestiaire",
-          "4e/bestiaire#traits-facultatifs-et-personnalisation",
-          "4e/bestiaire#taille--catégories-blessures-et-modificateurs",
-          "4e/bestiaire#modificateurs-de-taille-en-combat",
-          "4e/bestiaire#index-des-traits-de-créature",
-          "4e/bestiaire#catalogue-du-bestiaire",
-          "4e/bestiaire#trait-de-créature--créature-marine-mdg",
-          "4e/bestiaire#traits-de-créature-de-lempire-en-ruine-eer-eerc",
-          "5e/bestiaire#profils-despèce",
-          "5e/bestiaire#ungrakks-brayherd",
-          "5e/bestiaire#peuples-du-reikland",
-          "5e/bestiaire#attaques-naturelles-et-auras",
-          "5e/bestiaire#compétences-données-par-un-trait",
-          "5e/bestiaire#terrain-délection",
-          "4e/forteresses-naines#engloutisseur-ogre-gorger",
-          "4e/forteresses-naines#dragon-de-magma-et-son-feu-de-soufre",
-          "4e/forteresses-naines#idole-sauvage-de-gork-ou-mork-et-son-rituel",
-          "4e/combat#localisation-des-créatures-non-humaines",
-          "4e/combat#traits-dattaque-naturelle-des-créatures",
-          "4e/combat#souffle-et-attaques-de-zone-des-créatures",
-          "4e/combat#traits-de-défense-et-de-résilience-des-créatures",
-          "4e/combat#traits-de-comportement-et-de-psychologie-des-créatures",
-          "4e/combat#traits-de-mouvement-et-modificateurs-dattributs-des-créatures",
-          "4e/combat#trait-nuée"
-        ]
-      },
-      {
-        "titre": "Gabarits d'adversaires",
-        "sections": [
-          "5e/bestiaire#gabarits-de-créature"
-        ]
-      },
-      {
-        "titre": "Orques et Gobelins",
-        "sections": [
-          "4e/bestiaire#quand-les-peaux-vertes-se-disputent--tt-03",
-          "4e/bestiaire#gabarits-dorques-et-de-gobelins--tt-03"
-        ]
-      },
-      {
-        "titre": "Gabarits de trolls",
-        "sections": [
-          "4e/bestiaire#gabarits-de-trolls--tt-10"
-        ]
-      },
-      {
-        "titre": "Morts-vivants et charrettes à cadavres",
-        "sections": [
-          "4e/bestiaire#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm~Gabarits de morts-vivants"
-        ]
-      },
-      {
-        "titre": "Guerriers et sorciers du Chaos",
-        "sections": [
-          "4e/bestiaire#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm~Gabarits du Chaos"
-        ]
-      }
-    ]
-  },
-  {
     "titre": "Les États",
-    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Règles communes aux États",
@@ -828,7 +725,6 @@
   },
   {
     "titre": "Blessures et guérison",
-    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Perdre des Blessures et mourir",
@@ -924,7 +820,6 @@
   },
   {
     "titre": "Peur, Chaos et corruption",
-    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Peur, Terreur et psychologie",
@@ -988,63 +883,11 @@
     ]
   },
   {
-    "titre": "Plantes, poisons et potions",
-    "moment": "Pendant la partie",
-    "sujets": [
-      {
-        "titre": "Herbes et remèdes",
-        "sections": [
-          "4e/equipement#herbes-et-potions",
-          "4e/maladies#herbes-de-lempire--msrc-2",
-          "5e/equipement#herbs-and-remedies--remèdes-en-vente",
-          "5e/activites#making-medicine--préparer-un-remède"
-        ]
-      },
-      {
-        "titre": "Poisons et drogues",
-        "sections": [
-          "4e/equipement#drogues-et-poisons",
-          "5e/equipement#poisons--prix",
-          "4e/maladies#herbes-qui-empoisonnent--msrc-2",
-          "5e/activites#concocting-poison--préparer-un-poison",
-          "5e/maladies#identification-et-antidote",
-          "5e/maladies#le-test-dendurance",
-          "5e/maladies#dosage-selon-la-taille",
-          "5e/maladies#traits-immunisés-au-poison",
-          "4e/etats#empoisonné",
-          "5e/etats#poisoned--empoisonné---1-sl-wound-perdue-et-endurance",
-          "4e/equipement#antidotes--zi-13"
-        ]
-      },
-      {
-        "titre": "Potions et onguents de monstres",
-        "sections": [
-          "4e/equipement#préparer-une-potion-ou-un-onguent--zi-13",
-          "4e/equipement#concoctions-de-monstre--zi-13",
-          "4e/equipement#breuvage-skataplasme-et-maletabac--lrcc-10-21"
-        ]
-      },
-      {
-        "titre": "Dépecer un monstre",
-        "sections": [
-          "4e/equipement#dépecer-un-monstre-et-vendre-les-morceaux--zi-13"
-        ]
-      },
-      {
-        "titre": "Alchimie",
-        "sections": [
-          "4e/competences#alchimie-ordinaire--métier-alchimiste-vdm",
-          "4e/competences#le-laboratoire-alchimique-portatif-vdm",
-          "4e/competences#produits-alchimiques--effets-en-jeu-vdm",
-          "4e/competences#haute-alchimie-vdm",
-          "4e/carrieres#carrière-alchimiste-ordinaire-vdm"
-        ]
-      }
-    ]
-  },
-  {
     "titre": "La magie",
-    "moment": "Pendant la partie",
+    "listes": [
+      "Sorts",
+      "Domaines de magie"
+    ],
     "sujets": [
       {
         "titre": "Apprendre la magie",
@@ -1282,7 +1125,9 @@
   },
   {
     "titre": "Les prières",
-    "moment": "Pendant la partie",
+    "listes": [
+      "Bénédictions et Miracles"
+    ],
     "sujets": [
       {
         "titre": "Prier",
@@ -1347,7 +1192,6 @@
   },
   {
     "titre": "Objets magiques",
-    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Trouver un objet magique",
@@ -1456,12 +1300,143 @@
     ]
   },
   {
+    "titre": "Plantes, poisons et potions",
+    "sujets": [
+      {
+        "titre": "Herbes et remèdes",
+        "sections": [
+          "4e/equipement#herbes-et-potions",
+          "4e/maladies#herbes-de-lempire--msrc-2",
+          "5e/equipement#herbs-and-remedies--remèdes-en-vente",
+          "5e/activites#making-medicine--préparer-un-remède"
+        ]
+      },
+      {
+        "titre": "Poisons et drogues",
+        "sections": [
+          "4e/equipement#drogues-et-poisons",
+          "5e/equipement#poisons--prix",
+          "4e/maladies#herbes-qui-empoisonnent--msrc-2",
+          "5e/activites#concocting-poison--préparer-un-poison",
+          "5e/maladies#identification-et-antidote",
+          "5e/maladies#le-test-dendurance",
+          "5e/maladies#dosage-selon-la-taille",
+          "5e/maladies#traits-immunisés-au-poison",
+          "4e/etats#empoisonné",
+          "5e/etats#poisoned--empoisonné---1-sl-wound-perdue-et-endurance",
+          "4e/equipement#antidotes--zi-13"
+        ]
+      },
+      {
+        "titre": "Potions et onguents de monstres",
+        "sections": [
+          "4e/equipement#préparer-une-potion-ou-un-onguent--zi-13",
+          "4e/equipement#concoctions-de-monstre--zi-13",
+          "4e/equipement#breuvage-skataplasme-et-maletabac--lrcc-10-21"
+        ]
+      },
+      {
+        "titre": "Dépecer un monstre",
+        "sections": [
+          "4e/equipement#dépecer-un-monstre-et-vendre-les-morceaux--zi-13"
+        ]
+      },
+      {
+        "titre": "Alchimie",
+        "sections": [
+          "4e/competences#alchimie-ordinaire--métier-alchimiste-vdm",
+          "4e/competences#le-laboratoire-alchimique-portatif-vdm",
+          "4e/competences#produits-alchimiques--effets-en-jeu-vdm",
+          "4e/competences#haute-alchimie-vdm",
+          "4e/carrieres#carrière-alchimiste-ordinaire-vdm"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Créatures et adversaires",
+    "listes": [
+      "Créatures et PNJ",
+      "Traits de créature"
+    ],
+    "sujets": [
+      {
+        "titre": "Le profil d'une créature",
+        "sections": [
+          "4e/bestiaire#structure-dun-profil-de-créature",
+          "4e/bestiaire#localisation-des-créatures-non-humaines",
+          "4e/bestiaire#localisations-alternatives",
+          "4e/bestiaire#largent-des-pnj-edo",
+          "4e/bestiaire#traits-standard-de-créature",
+          "4e/bestiaire#utiliser-les-tailles",
+          "4e/bestiaire#caractéristiques-aléatoires",
+          "4e/bestiaire#créez-le-vôtre--pnj-de-carrière-edo",
+          "4e/bestiaire#trait-redoutable--variante-de-formulation-mdg",
+          "5e/bestiaire#lire-un-profil-du-bestiary",
+          "5e/bestiaire#changer-la-taille-dune-créature"
+        ],
+        "dites": [
+          "4e/bestiaire#introduction-au-bestiaire",
+          "4e/bestiaire#traits-facultatifs-et-personnalisation",
+          "4e/bestiaire#taille--catégories-blessures-et-modificateurs",
+          "4e/bestiaire#modificateurs-de-taille-en-combat",
+          "4e/bestiaire#index-des-traits-de-créature",
+          "4e/bestiaire#catalogue-du-bestiaire",
+          "4e/bestiaire#trait-de-créature--créature-marine-mdg",
+          "4e/bestiaire#traits-de-créature-de-lempire-en-ruine-eer-eerc",
+          "5e/bestiaire#profils-despèce",
+          "5e/bestiaire#ungrakks-brayherd",
+          "5e/bestiaire#peuples-du-reikland",
+          "5e/bestiaire#attaques-naturelles-et-auras",
+          "5e/bestiaire#compétences-données-par-un-trait",
+          "5e/bestiaire#terrain-délection",
+          "4e/forteresses-naines#engloutisseur-ogre-gorger",
+          "4e/forteresses-naines#dragon-de-magma-et-son-feu-de-soufre",
+          "4e/forteresses-naines#idole-sauvage-de-gork-ou-mork-et-son-rituel",
+          "4e/combat#localisation-des-créatures-non-humaines",
+          "4e/combat#traits-dattaque-naturelle-des-créatures",
+          "4e/combat#souffle-et-attaques-de-zone-des-créatures",
+          "4e/combat#traits-de-défense-et-de-résilience-des-créatures",
+          "4e/combat#traits-de-comportement-et-de-psychologie-des-créatures",
+          "4e/combat#traits-de-mouvement-et-modificateurs-dattributs-des-créatures",
+          "4e/combat#trait-nuée"
+        ]
+      },
+      {
+        "titre": "Gabarits d'adversaires",
+        "sections": [
+          "5e/bestiaire#gabarits-de-créature"
+        ]
+      },
+      {
+        "titre": "Orques et Gobelins",
+        "sections": [
+          "4e/bestiaire#quand-les-peaux-vertes-se-disputent--tt-03",
+          "4e/bestiaire#gabarits-dorques-et-de-gobelins--tt-03"
+        ]
+      },
+      {
+        "titre": "Gabarits de trolls",
+        "sections": [
+          "4e/bestiaire#gabarits-de-trolls--tt-10"
+        ]
+      },
+      {
+        "titre": "Morts-vivants et charrettes à cadavres",
+        "sections": [
+          "4e/bestiaire#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm~Gabarits de morts-vivants"
+        ]
+      },
+      {
+        "titre": "Guerriers et sorciers du Chaos",
+        "sections": [
+          "4e/bestiaire#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm~Gabarits du Chaos"
+        ]
+      }
+    ]
+  },
+  {
     "titre": "Voyager",
-    "moment": "Pendant la partie",
-    "renvois": {
-      "Activités de voyage": "Voyager par la route~Activités de voyage",
-      "Activités en mer": "Long voyage en mer~Lesquelles"
-    },
     "sujets": [
       {
         "titre": "Le calendrier",
@@ -1549,6 +1524,45 @@
           "4e/deplacement#piloter-un-dirigeable--eer-014"
         ]
       },
+      {
+        "titre": "Expédition dans la jungle",
+        "sections": [
+          "4e/lustrie#expédition-dans-la-jungle--étapes",
+          "4e/lustrie#expédition-dans-la-jungle--météo",
+          "4e/lustrie#expédition-dans-la-jungle--activités-de-voyage-endeavours",
+          "4e/lustrie#expédition-dans-la-jungle--rencontres",
+          "4e/lustrie#expédition-dans-la-jungle--voyage-fluvial-et-bateaux",
+          "4e/lustrie#cités-temples--découverte-et-défenses",
+          "4e/lustrie#cités-temples--butin-et-conséquences"
+        ],
+        "dites": [
+          "4e/lustrie#campagne-en-lustrie--cadre-du-chapitre",
+          "4e/lustrie#skeggi-et-ses-abords--cadre-de-campagne"
+        ]
+      },
+      {
+        "titre": "Chasser et braconner",
+        "sections": [
+          "4e/chasse#chasser-comme-activité-hunting-as-endeavour",
+          "4e/chasse#gibier--terrains-et-difficultés-hunting-considerations",
+          "4e/chasse#valeur-du-gibier-et-des-dépouilles-a-fast-buck",
+          "4e/chasse#tenue-de-chasseur-et-prix-des-bêtes-animals-and-equipment",
+          "4e/chasse#chiens-de-chasse-et-leurs-dressages-hounds",
+          "4e/chasse#faucons-de-chasse-et-leurs-dressages-hawks",
+          "4e/chasse#braconnage--tolérance-gangs-et-peines"
+        ],
+        "dites": [
+          "4e/chasse#chasse--cadre-du-chapitre-et-droit-de-chasse-hunter-and-hunted",
+          "4e/chasse#chasse-noble-a-noble-pursuit",
+          "4e/chasse#pavillons-de-chasse-hunting-lodges",
+          "4e/chasse#garde-chasse-et-braconnier--les-deux-carrières"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Fleuves et mers",
+    "sujets": [
       {
         "titre": "Naviguer sur un fleuve",
         "sections": [
@@ -1668,46 +1682,11 @@
         "sections": [
           "4e/deplacement#commerce-maritime-mdg"
         ]
-      },
-      {
-        "titre": "Expédition dans la jungle",
-        "sections": [
-          "4e/lustrie#expédition-dans-la-jungle--étapes",
-          "4e/lustrie#expédition-dans-la-jungle--météo",
-          "4e/lustrie#expédition-dans-la-jungle--activités-de-voyage-endeavours",
-          "4e/lustrie#expédition-dans-la-jungle--rencontres",
-          "4e/lustrie#expédition-dans-la-jungle--voyage-fluvial-et-bateaux",
-          "4e/lustrie#cités-temples--découverte-et-défenses",
-          "4e/lustrie#cités-temples--butin-et-conséquences"
-        ],
-        "dites": [
-          "4e/lustrie#campagne-en-lustrie--cadre-du-chapitre",
-          "4e/lustrie#skeggi-et-ses-abords--cadre-de-campagne"
-        ]
-      },
-      {
-        "titre": "Chasser et braconner",
-        "sections": [
-          "4e/chasse#chasser-comme-activité-hunting-as-endeavour",
-          "4e/chasse#gibier--terrains-et-difficultés-hunting-considerations",
-          "4e/chasse#valeur-du-gibier-et-des-dépouilles-a-fast-buck",
-          "4e/chasse#tenue-de-chasseur-et-prix-des-bêtes-animals-and-equipment",
-          "4e/chasse#chiens-de-chasse-et-leurs-dressages-hounds",
-          "4e/chasse#faucons-de-chasse-et-leurs-dressages-hawks",
-          "4e/chasse#braconnage--tolérance-gangs-et-peines"
-        ],
-        "dites": [
-          "4e/chasse#chasse--cadre-du-chapitre-et-droit-de-chasse-hunter-and-hunted",
-          "4e/chasse#chasse-noble-a-noble-pursuit",
-          "4e/chasse#pavillons-de-chasse-hunting-lodges",
-          "4e/chasse#garde-chasse-et-braconnier--les-deux-carrières"
-        ]
       }
     ]
   },
   {
     "titre": "Parler, voler, enquêter",
-    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Convaincre, mentir, intimider",
@@ -1791,7 +1770,6 @@
   },
   {
     "titre": "Crime et justice",
-    "moment": "Pendant la partie",
     "sujets": [
       {
         "titre": "Être arrêté et jugé",
@@ -1917,8 +1895,40 @@
     ]
   },
   {
-    "titre": "Comment ça se passe",
-    "moment": "Entre deux aventures",
+    "titre": "La guerre",
+    "sujets": [
+      {
+        "titre": "Les sièges",
+        "sections": [
+          "4e/combat#aa--structures-et-armes-de-siège"
+        ]
+      },
+      {
+        "titre": "Artillerie naine",
+        "sections": [
+          "4e/combat#artillerie-naine--dpg-27",
+          "4e/forteresses-naines#canon-des-barbe-de-bronze"
+        ]
+      },
+      {
+        "titre": "Tank à vapeur",
+        "sections": [
+          "4e/combat#tank-à-vapeur--ew-16-à-20"
+        ]
+      },
+      {
+        "titre": "Les grandes batailles",
+        "sections": [
+          "4e/combat#ade-ii--combat-de-masse-puissance-de-bataille-et-machines-de-guerre"
+        ],
+        "dites": [
+          "4e/activites#activités-de-bataille--ade-ii-8"
+        ]
+      }
+    ]
+  },
+  {
+    "titre": "Entre deux aventures",
     "sujets": [
       {
         "titre": "Le déroulé, les événements, l'argent",
@@ -1944,22 +1954,97 @@
           "4e/activites#activités-à-altdorf--ace-annexe-i",
           "4e/combat#aa--activités-guerrières"
         ]
-      }
-    ]
-  },
-  {
-    "titre": "Gagner de l'argent, se faire un nom",
-    "moment": "Entre deux aventures",
-    "renvois": {
-      "Revenus": "Argent et réputation~Revenus",
-      "Opérations bancaires": "Argent et réputation~Opérations bancaires",
-      "Réputation": "Argent et réputation~Réputation",
-      "Mécénat": "Argent et réputation~Mécénat",
-      "Vendre tes aventures": "Argent et réputation~Vendre tes aventures",
-      "Tripot": "Argent et réputation~Tripot",
-      "Prospecter": "Chercher un filon, tenir une mine~Prospecter"
-    },
-    "sujets": [
+      },
+      {
+        "titre": "Choisir une Activité",
+        "sections": [],
+        "renvois": {
+          "Gagner de l'argent, se faire un nom": {
+            "Revenus": "Argent et réputation~Revenus",
+            "Opérations bancaires": "Argent et réputation~Opérations bancaires",
+            "Réputation": "Argent et réputation~Réputation",
+            "Mécénat": "Argent et réputation~Mécénat",
+            "Vendre tes aventures": "Argent et réputation~Vendre tes aventures",
+            "Tripot": "Argent et réputation~Tripot",
+            "Prospecter": "Chercher un filon, tenir une mine~Prospecter"
+          },
+          "Apprendre, changer de Carrière": {
+            "Entraînement": "Apprendre et changer de Carrière~Entraînement",
+            "Apprentissage particulier": "Apprendre et changer de Carrière~Apprentissage particulier",
+            "Avancement de Carrière": "Apprendre et changer de Carrière~Avancement de Carrière",
+            "Changement de Carrière": "Apprendre et changer de Carrière~Changement de Carrière"
+          },
+          "Se renseigner, agir sur les gens": {
+            "Dernières nouvelles": "Se renseigner et agir~Dernières nouvelles",
+            "Observer une cible": "Se renseigner et agir~Observer une cible",
+            "Recherche de savoir": "Se renseigner et agir~Recherche de savoir",
+            "Recherche universitaire": "Se renseigner et agir~Recherche universitaire",
+            "Établir un Contact": "Avoir un Contact~Un Contact durable",
+            "Semer la dissension": "Se renseigner et agir~Semer la dissension",
+            "Lancer une rumeur": "Se renseigner et agir~Lancer une rumeur",
+            "Fausse identité": "Se renseigner et agir~Fausse identité"
+          },
+          "Fabriquer, réparer, commander": {
+            "Artisanat": "Fabriquer et faire faire~Ce qu'il faut",
+            "Consulter un expert": "Fabriquer et faire faire~Trouver qui sait le faire",
+            "Passer commande": "Fabriquer et faire faire~Commander",
+            "Invention !": "Fabriquer et faire faire~Le plan",
+            "Remaniement du contremaître": "Fabriquer et faire faire~Remaniement du contremaître",
+            "Réparer une armure": "Armures, boucliers et réparations~Réparer une armure",
+            "Retoucher un objet, si tu es un Nain": "Fabriquer et faire faire~Retoucher un objet",
+            "Brasser une bière, si tu es un Nain": "Fabriquer et faire faire~Brasser une bière",
+            "Préparer du feu-dragon, si tu es un Nain": "Fabriquer et faire faire~Préparer du feu-dragon"
+          },
+          "Se battre, préparer une bataille": {
+            "Entraînement au combat": "S'entraîner au combat~Entraînement au combat",
+            "Arme inhabituelle": "S'entraîner au combat~Arme inhabituelle",
+            "Tir parfait de Fanmaris": "S'entraîner au combat~Tir parfait de Fanmaris",
+            "Défense de Leitdorf": "S'entraîner au combat~Défense de Leitdorf",
+            "Méthode Alcatani": "S'entraîner au combat~Méthode Alcatani",
+            "Préparer la bataille": "Les grandes batailles~Préparer la bataille"
+          },
+          "Herbes, potions et alchimie": {
+            "Récolter des herbes": "Herbes et remèdes~L'Activité Récolter",
+            "Brasser une potion": "Potions et onguents de monstres~Qui sait le faire",
+            "Vendre les morceaux d'un monstre": "Dépecer un monstre~Trouver un acheteur",
+            "Alchimie ordinaire": "Alchimie~Fabriquer",
+            "Haute Alchimie": "Alchimie~La pratiquer"
+          },
+          "Magie et objets magiques": {
+            "Identifier un objet magique": "Trouver un objet magique~L'identifier",
+            "Tester un objet magique": "Trouver un objet magique~Comprendre comment il marche",
+            "Commander un objet magique": "Commander ou créer un objet magique~Trouver qui le fera",
+            "Créer un objet magique": "Commander ou créer un objet magique~Ce qu'il faut",
+            "Écrire un parchemin": "Parchemins~En écrire un",
+            "Forger une rune": "Runes naines~Le Test étendu",
+            "Augure": "Prédire l'avenir, lire le passé~Le Test d'Augure",
+            "Accomplir un Rituel": "Rituels~Entre deux aventures"
+          },
+          "Animaux et familiers": {
+            "Dressage": "Dresser un animal~Dressage",
+            "Chasser": "Chasser et braconner~Trouver à manger",
+            "Trouver un animal doué": "Avoir un familier~Trouver un animal doué",
+            "Lier un animal": "Avoir un familier~Lier un animal",
+            "Améliorer un familier": "Avoir un familier~Entre deux aventures"
+          },
+          "Vivre du crime, sortir de prison": {
+            "Marché noir": "Vivre du vol~Acheter et vendre en secret",
+            "Revenus d'un criminel": "Vivre du vol~Tes Revenus",
+            "Revenus d'un hors-la-loi": "Être hors-la-loi~Tes Revenus",
+            "Fonder un gang": "Diriger un gang de criminels~Le fonder",
+            "Organiser le crime": "Diriger un gang de criminels~Organiser le crime",
+            "Entretenir son influence": "Diriger un gang de criminels~Entretenir son influence",
+            "Rejoindre des hors-la-loi": "Être hors-la-loi~La rejoindre",
+            "Former une bande de hors-la-loi": "Être hors-la-loi~Former la tienne",
+            "En prison": "La prison et l'évasion~Entre deux aventures",
+            "Évasion": "La prison et l'évasion~Le Test"
+          },
+          "Se soigner, se repentir": {
+            "Convalescence": "Peur, Terreur et psychologie~Convalescence",
+            "Pénitence": "Prier~Pénitence entre deux aventures"
+          }
+        }
+      },
       {
         "titre": "Argent et réputation",
         "sections": [
@@ -1970,42 +2055,14 @@
           "4e/activites#activités-de-guerrier--aa-annexe-ii~Argent et réputation",
           "4e/crime-organise#activités-criminelles-criminal-endeavours~Argent et réputation"
         ]
-      }
-    ]
-  },
-  {
-    "titre": "Apprendre, changer de Carrière",
-    "moment": "Entre deux aventures",
-    "renvois": {
-      "Entraînement": "Apprendre et changer de Carrière~Entraînement",
-      "Apprentissage particulier": "Apprendre et changer de Carrière~Apprentissage particulier",
-      "Avancement de Carrière": "Apprendre et changer de Carrière~Avancement de Carrière",
-      "Changement de Carrière": "Apprendre et changer de Carrière~Changement de Carrière"
-    },
-    "sujets": [
+      },
       {
         "titre": "Apprendre et changer de Carrière",
         "sections": [
           "4e/activites#activités-répandues-ldb-23~Apprendre",
           "5e/activites#common-endeavours~Apprendre"
         ]
-      }
-    ]
-  },
-  {
-    "titre": "Se renseigner, agir sur les gens",
-    "moment": "Entre deux aventures",
-    "renvois": {
-      "Dernières nouvelles": "Se renseigner et agir~Dernières nouvelles",
-      "Observer une cible": "Se renseigner et agir~Observer une cible",
-      "Recherche de savoir": "Se renseigner et agir~Recherche de savoir",
-      "Recherche universitaire": "Se renseigner et agir~Recherche universitaire",
-      "Établir un Contact": "Avoir un Contact~Un Contact durable",
-      "Semer la dissension": "Se renseigner et agir~Semer la dissension",
-      "Lancer une rumeur": "Se renseigner et agir~Lancer une rumeur",
-      "Fausse identité": "Se renseigner et agir~Fausse identité"
-    },
-    "sujets": [
+      },
       {
         "titre": "Se renseigner et agir",
         "sections": [
@@ -2014,24 +2071,7 @@
           "4e/activites#recherche-universitaire-ace",
           "4e/crime-organise#activités-criminelles-criminal-endeavours~Se renseigner et agir"
         ]
-      }
-    ]
-  },
-  {
-    "titre": "Fabriquer, réparer, commander",
-    "moment": "Entre deux aventures",
-    "renvois": {
-      "Artisanat": "Fabriquer et faire faire~Ce qu'il faut",
-      "Consulter un expert": "Fabriquer et faire faire~Trouver qui sait le faire",
-      "Passer commande": "Fabriquer et faire faire~Commander",
-      "Invention !": "Fabriquer et faire faire~Le plan",
-      "Remaniement du contremaître": "Fabriquer et faire faire~Remaniement du contremaître",
-      "Réparer une armure": "Armures, boucliers et réparations~Réparer une armure",
-      "Retoucher un objet, si tu es un Nain": "Fabriquer et faire faire~Retoucher un objet",
-      "Brasser une bière, si tu es un Nain": "Fabriquer et faire faire~Brasser une bière",
-      "Préparer du feu-dragon, si tu es un Nain": "Fabriquer et faire faire~Préparer du feu-dragon"
-    },
-    "sujets": [
+      },
       {
         "titre": "Fabriquer et faire faire",
         "sections": [
@@ -2055,21 +2095,7 @@
         "dites": [
           "4e/forteresses-naines#bière-de-brassin--force-et-particularités"
         ]
-      }
-    ]
-  },
-  {
-    "titre": "Se battre, préparer une bataille",
-    "moment": "Entre deux aventures",
-    "renvois": {
-      "Entraînement au combat": "S'entraîner au combat~Entraînement au combat",
-      "Arme inhabituelle": "S'entraîner au combat~Arme inhabituelle",
-      "Tir parfait de Fanmaris": "S'entraîner au combat~Tir parfait de Fanmaris",
-      "Défense de Leitdorf": "S'entraîner au combat~Défense de Leitdorf",
-      "Méthode Alcatani": "S'entraîner au combat~Méthode Alcatani",
-      "Préparer la bataille": "Les grandes batailles~Préparer la bataille"
-    },
-    "sujets": [
+      },
       {
         "titre": "S'entraîner au combat",
         "sections": [
@@ -2078,92 +2104,14 @@
           "4e/activites#entraînement-avec-une-arme-inhabituelle-ace",
           "4e/activites#activités-de-guerrier--aa-annexe-ii~Se battre"
         ]
-      }
-    ]
-  },
-  {
-    "titre": "Herbes, potions et alchimie",
-    "moment": "Entre deux aventures",
-    "renvois": {
-      "Récolter des herbes": "Herbes et remèdes~L'Activité Récolter",
-      "Brasser une potion": "Potions et onguents de monstres~Qui sait le faire",
-      "Vendre les morceaux d'un monstre": "Dépecer un monstre~Trouver un acheteur",
-      "Alchimie ordinaire": "Alchimie~Fabriquer",
-      "Haute Alchimie": "Alchimie~La pratiquer"
-    },
-    "sujets": []
-  },
-  {
-    "titre": "Magie et objets magiques",
-    "moment": "Entre deux aventures",
-    "renvois": {
-      "Identifier un objet magique": "Trouver un objet magique~L'identifier",
-      "Tester un objet magique": "Trouver un objet magique~Comprendre comment il marche",
-      "Commander un objet magique": "Commander ou créer un objet magique~Trouver qui le fera",
-      "Créer un objet magique": "Commander ou créer un objet magique~Ce qu'il faut",
-      "Écrire un parchemin": "Parchemins~En écrire un",
-      "Forger une rune": "Runes naines~Le Test étendu",
-      "Augure": "Prédire l'avenir, lire le passé~Le Test d'Augure",
-      "Accomplir un Rituel": "Rituels~Entre deux aventures"
-    },
-    "sujets": []
-  },
-  {
-    "titre": "Animaux et familiers",
-    "moment": "Entre deux aventures",
-    "renvois": {
-      "Dressage": "Dresser un animal~Dressage",
-      "Chasser": "Chasser et braconner~Trouver à manger",
-      "Trouver un animal doué": "Avoir un familier~Trouver un animal doué",
-      "Lier un animal": "Avoir un familier~Lier un animal",
-      "Améliorer un familier": "Avoir un familier~Entre deux aventures"
-    },
-    "sujets": [
+      },
       {
         "titre": "Dresser un animal",
         "sections": [
           "4e/activites#activités-répandues-ldb-23~Dresser",
           "5e/activites#common-endeavours~Dresser"
         ]
-      }
-    ]
-  },
-  {
-    "titre": "Crime et prison",
-    "moment": "Entre deux aventures",
-    "renvois": {
-      "Marché noir": "Vivre du vol~Acheter et vendre en secret",
-      "Revenus d'un criminel": "Vivre du vol~Tes Revenus",
-      "Revenus d'un hors-la-loi": "Être hors-la-loi~Tes Revenus",
-      "Fonder un gang": "Diriger un gang de criminels~Le fonder",
-      "Organiser le crime": "Diriger un gang de criminels~Organiser le crime",
-      "Entretenir son influence": "Diriger un gang de criminels~Entretenir son influence",
-      "Rejoindre des hors-la-loi": "Être hors-la-loi~La rejoindre",
-      "Former une bande de hors-la-loi": "Être hors-la-loi~Former la tienne",
-      "En prison": "La prison et l'évasion~Entre deux aventures",
-      "Évasion": "La prison et l'évasion~Le Test"
-    },
-    "sujets": []
-  },
-  {
-    "titre": "Se soigner, se repentir",
-    "moment": "Entre deux aventures",
-    "renvois": {
-      "Convalescence": "Peur, Terreur et psychologie~Convalescence",
-      "Pénitence": "Prier~Pénitence entre deux aventures"
-    },
-    "sujets": []
-  },
-  {
-    "titre": "Dans une forteresse naine",
-    "moment": "Entre deux aventures",
-    "renvois": {
-      "Retoucher un objet": "Fabriquer et faire faire~Retoucher un objet",
-      "Brasser une bière": "Fabriquer et faire faire~Brasser une bière",
-      "Préparer du feu-dragon": "Fabriquer et faire faire~Préparer du feu-dragon",
-      "Forger une rune": "Runes naines~Le Test étendu"
-    },
-    "sujets": [
+      },
       {
         "titre": "Séjourner dans une forteresse naine",
         "sections": [
@@ -2180,24 +2128,7 @@
     ]
   },
   {
-    "titre": "Dans une colonie de Lustrie",
-    "moment": "Entre deux aventures",
-    "renvois": {
-      "Ce qui change": "Bâtir une colonie~Ce qui change",
-      "Couper du bois": "Bâtir une colonie~Couper du bois",
-      "Construire": "Bâtir une colonie~Construire",
-      "Construire un bateau": "Bâtir une colonie~Construire un bateau",
-      "Se recueillir": "Bâtir une colonie~Se recueillir",
-      "Se produire": "Bâtir une colonie~Se produire",
-      "Patrouiller": "Bâtir une colonie~Patrouiller",
-      "Faire des réserves": "Bâtir une colonie~Faire des réserves",
-      "Payer une expédition": "Bâtir une colonie~Payer une expédition"
-    },
-    "sujets": []
-  },
-  {
     "titre": "Entreprises",
-    "moment": "Entre deux aventures",
     "sujets": [
       {
         "titre": "Atelier d'artisan",

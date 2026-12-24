@@ -111,17 +111,6 @@ Si tu veux que les **ogres** soient jouables, la table devient : (ADE II 02 l.11
 
 (ADE II 02 l.114-121)
 
-#### 1. Race › Celles que tu peux jouer
-
-- *L'Humain* (LDB 04 l.95-101)
-- *Le Nain* (LDB 04 l.95-101)
-- *Le Halfling* (LDB 04 l.95-101)
-- *Le Haut Elfe* (LDB 04 l.95-101)
-- *L'Elfe sylvain* (LDB 04 l.95-101)
-- *Le Gnome* (NADJ 14 l.60)
-- *L'Ogre* (ADE II 02 l.106)
-- *Le Skink*, pour une aventure en Lustrie (Lustria 67 l.7, Lustria 67 l.9)
-
 ### Preuves
 
 
@@ -196,8 +185,6 @@ Tu commences au premier niveau de ta Carrière. (LDB 05 l.535)
 Une Carrière fermée à ta Race reste possible si le MJ est d'accord. (LDB 05 l.316)
 
 Un Sorcier choisit entre la Carrière du livre de base et celle de son Collège. (VDM 03 l.11)
-
-Liste : Carrières
 
 ### Preuves
 

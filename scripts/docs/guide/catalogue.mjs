@@ -136,13 +136,16 @@ function entreesDe(compendium, categorie, edition) {
   return toutes.filter((e) => e.source?.book !== AUTRE_COEUR[edition] || !duCoeur.has(plat(e.label)))
 }
 
-/** Les listes du catalogue : `[famille, [[titre, nom, [[clé, nom, sous-titre, livre, page, html 4e, html 5e, groupe, livre et page en 5e s'ils
- *  diffèrent], …]], …]]`, l'html à 1 s'il est celui de la 4e, à 0 si l'entrée n'existe pas sous l'édition ;
+/** Les listes du catalogue : `[titre, nom, [[clé, nom, sous-titre, livre, page, html 4e, html 5e, groupe, livre et page en 5e s'ils
+ *  diffèrent], …], lue]`, « lue » quand les sujets du guide en disent déjà les fiches ; l'html à 1 s'il est celui de la 4e, à 0 si l'entrée n'existe pas sous l'édition ;
  *  `enFrancais` traduit la prose d'un livre en VO. PURE. */
-export function familiesDuCatalogue(compendium, declaration, traduites = {}, enFrancais = traducteurDe()) {
-  const listes = declaration.flatMap((f) => f.listes)
-  const parEntree = new Set(listes.flatMap((l) => [...(l.de ?? []), ...(l.en5e ? [l.en5e] : [])]))
-  const connues = new Set(EDITIONS.flatMap((ed) => [...parEntree].flatMap((c) => entreesDe(compendium, c, ed).map((e) => cleDe(c, e.id)))))
+export function listesDuCatalogue(compendium, listes, traduites = {}, enFrancais = traducteurDe()) {
+  const groupeDe = (liste, e) => e.group ?? (liste.parSousTitre ? nu(e.sub ?? '') : '')
+  /** Les entrées d'une catégorie qu'une liste retient : toutes, ou celles de ses « groupes ». */
+  const retenues = (liste, categorie, edition) => entreesDe(compendium, categorie, edition).filter((e) => !liste.groupes || liste.groupes.some((g) => groupeDe(liste, e).startsWith(g)))
+  const connues = new Set(EDITIONS.flatMap((ed) => listes.flatMap((l) => [
+    ...(l.de ?? []).flatMap((c) => retenues(l, c, ed).map((e) => cleDe(c, e.id))), ...(l.en5e ? entreesDe(compendium, l.en5e, ed).map((e) => cleDe(l.en5e, e.id)) : []),
+  ])))
   const perdues = Object.entries(traduites).flatMap(([c, textes]) => Object.keys(textes).filter((id) => !(compendium['5e'][c] ?? []).some((e) => e.id === id)).map((id) => cleDe(c, id)))
   if (perdues.length) throw new Error(`vf.json : entrée absente du Compendium, ${perdues.join(', ')}`)
   /** `{ nom, texte, page, faits }` de la règle écrite en français pour une entrée ; `page` quand c'est le livre de base de la 5e qui la réécrit,
@@ -209,15 +212,15 @@ export function familiesDuCatalogue(compendium, declaration, traduites = {}, enF
       }))
     }
     const de5e = edition === '5e' && liste.en5e ? entreesDe(compendium, liste.en5e, edition) : []
-    const siennes = [...liste.de.flatMap((c) => entreesDe(compendium, c, edition).map((e) => [c, e])).filter(([, e]) => !de5e.some((r) => r.id === e.id)), ...de5e.map((e) => [liste.en5e, e])]
+    const siennes = [...liste.de.flatMap((c) => retenues(liste, c, edition).map((e) => [c, e])).filter(([, e]) => !de5e.some((r) => r.id === e.id)), ...de5e.map((e) => [liste.en5e, e])]
       .filter(([, e]) => !liste.coeurDeSonEdition || e.source?.book !== AUTRE_COEUR[edition])
     return siennes.flatMap(([categorie, lue]) => {
       const cle = cleDe(categorie, lue.id)
       const e = edition === '5e' && liste.sans5e && !estDuCoeur(lue.source) ? { ...lue, meta: lue.meta?.filter((m) => !liste.sans5e.includes(m.label)) } : lue
       const html = liste.nom === 'Table' ? tables.parEntree(liste)(e, edition) ?? ficheHtml(cle, e, edition, { lien, vf, enFrancais }) : ficheHtml(cle, e, edition, { lien, vf, enFrancais })
-      return html ? [{ cle, nom: nomDe(cle, e, edition), sous: liste.nom === 'Table' ? '' : nu(e.sub ?? ''), livre: livreDe(vf, cle, e, edition), html, groupe: e.group ?? (liste.parSousTitre ? nu(e.sub ?? '') : '') }] : []
+      return html ? [{ cle, nom: nomDe(cle, e, edition), sous: liste.nom === 'Table' ? '' : nu(e.sub ?? ''), livre: livreDe(vf, cle, e, edition), html, groupe: groupeDe(liste, e) }] : []
     })
   }
 
-  return declaration.map(({ titre, listes: siennes }) => [titre, siennes.map((liste) => [liste.titre, liste.nom, ranger(EDITIONS.flatMap((ed) => fichesDe(liste, ed).map((f) => [ed, f])))])])
+  return listes.map((liste) => [liste.titre, liste.nom, ranger(EDITIONS.flatMap((ed) => fichesDe(liste, ed).map((f) => [ed, f]))), Boolean(liste.lue)])
 }

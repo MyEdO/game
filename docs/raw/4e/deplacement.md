@@ -364,8 +364,6 @@ Express, L'Express impérial (Nuln), Diligences du Tunnel (Talabheim).
 
 (LDB 70 l.7-27, LDB 70 l.33, LDB 70 l.35)
 
-Liste : Montures et véhicules
-
 ### Preuves
 
 > « C'est la façon dont vous maîtrisez le fait de chevaucher un groupe particulier d'animaux ; Chevaucher (Cheval), par exemple, vous permettra de monter des chevaux, des mules, des ânes et autres animaux similaires. Vous aurez besoin de faire un Test uniquement lorsque vous voudrez effectuer quelque chose d'inhabituel, comme une course, du dressage, traverser un terrain dangereux ou charger en combat. Autrement, si vous possédez la Compétence, vous êtes considéré comme capable de chevaucher sans avoir besoin de Test. » — `LDB 09 l.112`
