@@ -1563,10 +1563,10 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // de validation n'y est pas toujours (pilote immédiat, étape insérée sous « Tout résoudre » qui ne
   // réécrit le slot qu'à la fin). Devinés, ils redonnaient une LONGUEUR — qui recule à chaque
   // troncature — et une ancre `undefined` qui renvoyait la poussée au store, où le `set` final l'écrase.
-  // Le `max` garde le compteur MONOTONE si le slot a avancé de son côté (poussée hors fenêtre).
+  // Le `max` garde le compteur MONOTONE si le slot a avancé de son côté (poussée hors fenêtre), et au-dessus des rangs
+  // de la séquence de même `purpose` que le tableau d'un pilote immédiat laisse au slot.
   const enSlot = get().pendingCascade;
-  const dansLeSlot = !!enSlot && enSlot.participants.some((x) => x.id === step.id);
-  const seqBase = Math.max(pilote.seq, dansLeSlot ? enSlot.seq : 0);
+  const seqBase = Math.max(pilote.seq, enSlot && enSlot.purpose === pilote.purpose ? enSlot.seq : 0);
   fenetreInsertion = { apres: step.id, inseres: [], retires: [], seqBase, purpose: pilote.purpose, dernier: null, bornes: null, englobante: fenetreAvant };
   let out: ReturnType<CascadeApplier>;
   let lines: RecapLine[];

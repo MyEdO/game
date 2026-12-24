@@ -71,12 +71,17 @@ export function partie(scenario: string, ...gestes: GesteDeLAgent[]) {
 /** Un verbe du noyau, ses arguments. */
 export const verbe = (nom: string, ...args: unknown[]): GesteDeLAgent => ({ verbe: nom, args });
 
-/** Joue sur `r` le geste attendu de chaque fenêtre, ou son choix sans joueur, ou son premier geste ouvert, jusqu'au repos. */
+/** Joue sur `r` le geste attendu de chaque fenêtre, ou son choix sans joueur, ou son premier geste ouvert, jusqu'au repos ;
+ *  un Point de Destin s'y dépense pour survivre, ou pour éviter le coup d'avant les Dégâts. LDB 17 l.29-32 */
 export function fermerLesFenetres(r: PartieRejouee): void {
   for (;;) {
     const e = r.partie.etat();
     const tenue = fenetreDuJeu(e);
     if (!tenue) return;
+    if (e.pendingFateSave && tenue.cle === 'destin') {
+      jouerUnGeste(r, { type: 'fenetreChoisir', args: ['destin', 'issue', e.pendingFateSave.source === 'avantLesDegats' ? 'eviter' : 'survivre'] });
+      continue;
+    }
     const gestes = fenetreADessiner(e)?.gestes ?? [];
     const attendu = gestes.find((g) => g.attendu);
     const suite = attendu ? appelDuGeste(attendu) : choisirSansJoueur(tenue, e) ?? gestes.filter((g) => g.ouvert && !g.reglage && !g.aChoisir).map(appelDuGeste)[0];

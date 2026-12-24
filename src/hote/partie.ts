@@ -72,10 +72,10 @@ export interface JeuOuvert<out L extends Livre = LivreVide> {
 /** Les trois catégories d'erreur d'un geste (plan v3 de #2898, « L'issue d'un geste »). */
 export type CategorieDErreur = 'validation' | 'permission' | 'regle';
 
-/** Une erreur structurée : sa catégorie et ce qui la dit. */
+/** Une erreur structurée : sa catégorie, ce qui la dit, et l'erreur d'origine (`cause`) d'un verbe qui lève. */
 export class ErreurDeGeste extends Error {
-  constructor(readonly categorie: CategorieDErreur, message: string) {
-    super(message);
+  constructor(readonly categorie: CategorieDErreur, message: string, origine?: { cause: unknown }) {
+    super(message, origine);
   }
 }
 
