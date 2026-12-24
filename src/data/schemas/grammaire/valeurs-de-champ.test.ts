@@ -661,7 +661,7 @@ const NOMMES = [
   // enseigne suspendue, le modèle d'une lanterne et du cadre d'une enseigne peinte, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
   'stone|oak|worn',
   'comedie|tragedie',
-  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|tronc|guirlande',
+  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|tronc|guirlande|contrefort|colonne|arcature|fronton|comete',
   'poutre|corde|linge',
   'potence|applique',
   'ronde|cage|fleuron',
