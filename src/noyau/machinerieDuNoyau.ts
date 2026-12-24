@@ -12,7 +12,7 @@ import type { StakeRef } from '../data';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { MassBattleSpec } from '../engine/massBattle';
-import type { SuiteDeBataille } from './massBattleFlow';
+import type { LignesDesArmees, SuiteDeBataille } from './massBattleFlow';
 import type { PossessionInput } from '../engine/possession';
 import type { CandidatDuTest, PendingDesignationHeros, PendingExtendedTest } from './pendings';
 import type { CibleMesuree } from '../engine/tests';
@@ -99,7 +99,7 @@ export interface MachinerieDuNoyau {
    *  la voie du site libre jusqu'à la vague suivante. Lustria 84 l.44-51, 85 l.27-51 ; MyEdO/game#7442 */
   franchirLaGarde: (fouille: IdDeFouille) => void;
   /** Amorce une bataille de masse, de suite `suite`, et bascule sur sa vue. */
-  amorcerLaBataille: (spec: MassBattleSpec, suite?: SuiteDeBataille) => void;
+  amorcerLaBataille: (spec: MassBattleSpec, suite?: SuiteDeBataille, lignes?: LignesDesArmees) => void;
   /** Passe de la phase pré-bataille (Discours/Planification) aux Rounds de bataille. */
   engagerLaBataille: () => void;
   /** Test Étendu SÉQUENTIEL (LDB 12) : ouvre le flux (ex. crocheter DR 5) ; un Round à la fois. */

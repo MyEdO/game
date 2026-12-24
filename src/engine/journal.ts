@@ -23,6 +23,7 @@ import type { Allure } from './mountTravel';
 import type { FacteurDePoursuite, IssueDePoursuite } from './pursuit';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import type { IssueDeLaBataille } from './massBattle';
+import type { PosteDuLieu } from './effectifs';
 import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool, PrerequisDeBataille } from './activities';
 import type { Equipe } from './relations';
 import type { CampDeTaverne, TavernGameResult, TavernRoundOutcome } from './tavernGame';
@@ -335,6 +336,18 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'garnison-repliee'; lieu: Designe; hommes: number; refuge?: Designe }
   /** La compagnie `compagnie` rejoint les hommes du lieu `lieu`, `hommes` de plus, et s'y dissout. MyEdO/game#7672 */
   | { genre: 'garnison-rejointe'; compagnie: Designe; lieu: Designe; hommes: number }
+  /** Le poste `poste` du lieu `lieu` n'a plus de chef : `chef`, qui le tenait, absent sans nom. MyEdO/game#7672 */
+  | { genre: 'poste-vacant'; lieu: Designe; poste: PosteDuLieu; chef?: string }
+  /** Le poste `poste` du lieu `lieu` a un nouveau chef : le héros `heros`, absent : un homme sorti du rang. MyEdO/game#7672 */
+  | { genre: 'poste-pris'; lieu: Designe; poste: PosteDuLieu; heros?: Designe }
+  /** Le lieu `lieu` remplace `hommes` de ses morts (`remplacerLesMorts`). MyEdO/game#7672 */
+  | { genre: 'releve'; lieu: Designe; hommes: number }
+  /** Les hommes en nombre de la compagnie `compagnie` ne sont plus payés depuis `jours` jours, ou, retenus par leur
+   *  commandant, tiennent `jours` jours de plus. ADE II 08 l.55-56 */
+  | { genre: 'solde'; compagnie: Designe; etat: 'impayee' | 'retenue'; jours: number }
+  /** Les `hommes` impayés de la compagnie `compagnie` la quittent pour le lieu `refuge`, absent : ils se dispersent.
+   *  ADE II 08 l.55-56 */
+  | { genre: 'troupe-partie'; compagnie: Designe; hommes: number; refuge?: Designe }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */
@@ -721,8 +734,8 @@ export type RaisonDuRefus =
   | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
   | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
-      | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande'; compagnie: NomDeDonnee }
-  | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' }
+      | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe'; compagnie: NomDeDonnee }
+  | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' }
   | { motif: 'hommesManquants'; hommes: number }
   | { motif: 'compagnieDUnSiege'; compagnie: NomDeDonnee; siege: NomDeDonnee }
   | { motif: 'allureRefusee'; heures: number; max: number }

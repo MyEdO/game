@@ -7,12 +7,6 @@
     "bloque": "Corr-E, MDG 13 l.672-676 : phase d'inondation et d'écopage en Rounds hors combat, après la pose de l'État."
   },
   {
-    "id": "4e/combat#puissance-le-score-d-armee",
-    "type": "raw.manifest",
-    "label": "Puissance — le score d'armée",
-    "ticket": "#5349"
-  },
-  {
     "id": "4e/combat#detail-mecanique-de-chaque-miracle",
     "type": "raw.manifest",
     "label": "Détail mécanique de chaque Miracle",

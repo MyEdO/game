@@ -6,103 +6,25 @@
  * Carte et scènes CONSTRUITES (`tourDeCampagne.testkit.ts`) : la chaîne A-B-C-D-E, A à D tenus par la guilde, hostile à la
  * ligue.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from '../hote/partie';
+import { describe, expect, it } from 'vitest';
+import { rouvrirLaSauvegarde } from '../hote/partie';
 import { auSiege } from '../hote/geste.testkit';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../hote/rencontre';
 import { affaireEnAttente } from '../hote/tour';
-import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
-import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
-import { regionDeTest } from '../engine/lieuDeTest.testkit';
-import { tenantDe } from '../engine/factions';
+import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { poserLObservateurDesJets } from '../engine/tests';
-import { nombreDHommes, presenceDuGuet, type PosteDuLieu } from '../engine/effectifs';
-import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import { nombreDHommes, presenceDuGuet } from '../engine/effectifs';
 import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { tableTotale } from '../lib/tableTotale';
-import { lancementDuProjet } from './lancementDeScenario';
-import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
-import { draineCascade } from './cascade.testkit';
 import { compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
 import { gardeDuLieu, refusDAffecter, type Affectation } from './garde';
-import { buildScene } from './mapSpec';
-import type { MapPlace, WorldMap } from './worldMap';
-import type { FaitDuTour } from '../engine/journal';
-import {
-  A,
-  B,
-  CONQUERANTS,
-  D,
-  E,
-  ENTREES,
-  LIEUX,
-  REGLAGE,
-  RECRUTEURS,
-  carte,
-  jeu,
-  jouerLesOps,
-  ordonnerAuSiege,
-  poser,
-  poserSous,
-  sceneDu,
-} from './tourDeCampagne.testkit';
+import { RESUMEES, SOLDAT, auLieu, faits, gardes, garnison, guet, noms, partie, sousLesFactionsDeTest, tenantEn, tour, veille } from '../bancDeLaGarde.testkit';
+import { A, B, CONQUERANTS, D, E, LIEUX, REGLAGE, RECRUTEURS, jeu, jouerLesOps, ordonnerAuSiege, poser, poserSous } from './tourDeCampagne.testkit';
 
-const SOLDAT = 'soldat' as NonNullable<EffectifDuLieu['garnison']>[number]['id'];
-const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
-const VILLE = regionDeTest('ville-gardee');
-const ENCEINTE = 'scene-enceinte';
-type JeuDuBanc = ReturnType<typeof jeu>;
-
-let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
-beforeAll(() => {
-  bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'] } as never);
-});
-afterAll(() => remplacerLaBibliotheque(bibliotheque));
-
-const garnison = (nombre: number): EffectifDuLieu => ({ garnison: [{ id: SOLDAT, nombre }] });
-
-type Guet = Pick<MapPlace, 'guet' | 'presenceDuGuet'>;
-const guet = (nombre: number, reste: EffectifDuLieu = {}): EffectifDuLieu => ({ ...reste, guet: [{ id: SOLDAT, nombre }] });
-/** Un Guet au complet de `complet` hommes, à une présence d'auteur nulle, sous la faction `faction`, sinon celle du tenant. */
-const veille = (complet: number, faction?: string): Guet => ({ presenceDuGuet: 0, guet: { complet, ...(faction ? { faction: { id: faction as never } } : {}) } });
-
-/** La partie du tour où chaque lieu de `effectifs` compte ses hommes, `enceintes` ceux qui sont clos, `guets` ceux qui comptent
- *  un Guet, d'une même ville, le groupe `party` en A. */
-function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, jeuOuvert: JeuDuBanc = RESUMEES, party: Parameters<typeof lancementDuProjet>[1] = [], enceintes: readonly string[] = [], tenants: Partial<Record<string, string>> = {}, guets: Partial<Record<string, Guet>> = {}): PartieAuGroupe {
-  const scenes = [...[...LIEUX, 'route'].map((l) => sceneDu(l)), buildScene({
-    id: ENCEINTE, label: 'Enceinte', size: [8, 8], terrain: 'herbe', heroStart: [1, 1], ambientLight: 'jour', entryPoints: { adverse: [6, 6] },
-    encounters: (['groupe', 'ennemis'] as const).map((siege) => ({ id: `assaut-${siege}`, siege, adversaire: { id: 'adverse' } })),
-  })];
-  const c = carte();
-  const worldMap: WorldMap = { ...c, regions: [{ id: VILLE, label: 'Ville', plan: { pos: { x: 0, y: 50 } } }], places: c.places.map((p) => ({
-    ...p,
-    ...(effectifs[p.id] ? { effectif: effectifs[p.id] } : {}),
-    ...(guets[p.id] ? { ...guets[p.id], region: { id: VILLE } } : {}),
-    ...(tenants[p.id] ? { tenant: { faction: { id: tenants[p.id] as never } } } : {}),
-    ...(enceintes.includes(p.id) ? { assaut: { id: ENCEINTE as never } } : {}),
-  })) };
-  return ouvrirLeLancement({ ...ENTREES }, jeuOuvert, () => lancementDuProjet({ scenes, worldMap, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
-}
-
-/** Résout un tour où les compagnies `tiennent` tiennent leur place, dés compris. */
-function tour(o: PartieAuGroupe, ...tiennent: string[]): void {
-  for (const id of tiennent) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
-  auSiege(o, 'resoudreLeTour');
-  draineCascade(() => o.partie.etat());
-}
-
-const noms = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i}`);
-const auLieu = (o: PartieAuGroupe, lieu: string, poste?: PosteDuLieu) => nombreDHommes(o.partie.etat().worldMap!.places.find((p) => p.id === lieu)?.effectif, poste);
-const tenantEn = (o: PartieAuGroupe, lieu: string) => tenantDe(o.partie.etat(), { lieu: lieu as never });
-const gardes = (o: PartieAuGroupe) => o.partie.etat().compagnies.filter((c) => c.garde);
-/** Les faits de genre `genre` de l'archive du tour, que la fenêtre du journal ne tronque pas. */
-const faits = <G extends FaitDuTour['genre']>(o: PartieAuGroupe, genre: G) =>
-  o.partie.etat().faitsDuTour.map(({ fait }) => fait).filter((f): f is Extract<FaitDuTour, { genre: G }> => f.genre === genre);
+sousLesFactionsDeTest();
 
 describe('la garde d’un lieu (MyEdO/game#7672)', () => {
   it('un lieu sans homme ni compagnie se prend sans combat ; le même, gardé par deux cents hommes, tient contre six, et n’en perd pas plus de six', () => {
@@ -154,7 +76,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
 
   it('un siège : chaque défenseur compte pour deux derrière une enceinte que l’assaillant ne force pas, et dure jusqu’à cinq Rounds ; en plaine, un seul', () => {
     const rounds = (enceintes: readonly string[]) => {
-      const o = partie({ [D]: garnison(6) }, RESUMEES, [], enceintes);
+      const o = partie({ [D]: garnison(6) }, { enceintes });
       const cibles: number[] = [];
       const precedent = poserLObservateurDesJets((jet, resultat, origine) => {
         if ('puissance' in jet.teste) cibles.push(resultat.target);
@@ -183,7 +105,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
   });
 
   it('contre un joueur, une petite garde se bat au plateau, en fiches ; la sauvegarde de sa rencontre en attente se rouvre', () => {
-    const o = partie({ [A]: garnison(5) }, RESUMEES, [heros('meneur', 40, [])]);
+    const o = partie({ [A]: garnison(5) }, { party: [heros('meneur', 40, [])] });
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
       jouerLesOps(o, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
@@ -203,7 +125,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
   });
 
   it('contre un joueur sans armée, une grande garde se résout en Puissance ; ses héros vaincus vivent', () => {
-    const o = partie({ [A]: garnison(200) }, RESUMEES, [heros('meneur', 40, [])]);
+    const o = partie({ [A]: garnison(200) }, { party: [heros('meneur', 40, [])] });
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
       jouerLesOps(o, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
@@ -219,7 +141,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
   });
 
   it('avec une armée, le groupe joue sa bataille : ses Scènes contre la troupe adverse, puis l’issue, les pertes et le tour', () => {
-    const posee = partie({ [A]: garnison(20) }, RESUMEES, [heros('meneur', 40, []), heros('second', 40, [])]);
+    const posee = partie({ [A]: garnison(20) }, { party: [heros('meneur', 40, []), heros('second', 40, [])] });
     const groupe = posee.partie.etat().compagnieDuGroupe;
     const l = poserSous(posee, 'Ligue', noms(14, 'l'), A, LIGUE, undefined);
     jouerLesOps(posee, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
@@ -265,7 +187,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
   it('une levée prend ses hommes à la garnison de son lieu, ne la vide jamais, et la dissolution les lui rend', () => {
     const levees = { [GUILDE]: { profil: 'recruteurs', label: 'Levée', rythme: { semaines: 1 }, plafond: 3 } };
     const avecLevee = { ...jeu({ ...REGLAGE, duree: 7 * MINUTES_PER_DAY, rencontres: 'resumees', levees: levees as never }), profilsDeCompagnie: { conquerants: CONQUERANTS, recruteurs: { ...RECRUTEURS, recrues: [CONQUERANTS.recrues[0], CONQUERANTS.recrues[0]] } } };
-    const o = partie({ [A]: garnison(5) }, avecLevee as never);
+    const o = partie({ [A]: garnison(5) }, { sous: avecLevee as never });
     try {
       for (let i = 0; i < 6; i++) tour(o);
       const { compagnies } = o.partie.etat();
@@ -281,7 +203,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
   it('l’IA ne marche pas sur un lieu dont la garde la surpasse sous le rapport de son profil', () => {
     const prudents = { ...RESUMEES, profilsDeCompagnie: { ...RESUMEES.profilsDeCompagnie, conquerants: { ...CONQUERANTS, ordres: { ...CONQUERANTS.ordres!, rapportMin: 0.5 } } } };
     for (const [n, but] of [[200, null], [0, D]] as const) {
-      const o = partie(n ? tableTotale([A, B, LIEUX[2], D], () => garnison(n)) : {}, prudents as never, [], [], { [E]: LIGUE });
+      const o = partie(n ? tableTotale([A, B, LIEUX[2], D], () => garnison(n)) : {}, { sous: prudents as never, tenants: { [E]: LIGUE } });
       try {
         const l = poser(o, 'Ligue', 'l0', E, LIGUE);
         tour(o);
@@ -312,7 +234,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
     for (const [garnisonDe, troupe, prise] of [[100, 30, 30], [21, 30, 10]] as const) {
       const levees = { [GUILDE]: { profil: 'regiment', label: 'Levée', rythme: { semaines: 1 }, plafond: 1 } };
       const regiment = { ...CONQUERANTS, ordres: { ...CONQUERANTS.ordres!, buts: { conquerir: 1 } }, troupe };
-      const o = partie({ [A]: garnison(garnisonDe) }, { ...jeu({ ...REGLAGE, duree: 7 * MINUTES_PER_DAY, rencontres: 'resumees', levees: levees as never }), profilsDeCompagnie: { regiment } } as never);
+      const o = partie({ [A]: garnison(garnisonDe) }, { sous: { ...jeu({ ...REGLAGE, duree: 7 * MINUTES_PER_DAY, rencontres: 'resumees', levees: levees as never }), profilsDeCompagnie: { regiment } } as never });
       try {
         for (let i = 0; i < 3 && !faits(o, 'levee').length; i++) tour(o);
         const { compagnies } = o.partie.etat();
@@ -325,7 +247,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
   });
 
   it('le tenant affecte ses hommes d’un poste et d’un quartier à l’autre ; la présence du Guet les suit', () => {
-    const o = partie({ [A]: guet(4, garnison(10)), [B]: guet(4, { milice: [{ id: SOLDAT, nombre: 6 }] }), [D]: garnison(5) }, RESUMEES, [heros('meneur', 40, [])], [], {}, { [A]: veille(4), [B]: veille(4) });
+    const o = partie({ [A]: guet(4, garnison(10)), [B]: guet(4, { milice: [{ id: SOLDAT, nombre: 6 }] }), [D]: garnison(5) }, { party: [heros('meneur', 40, [])], guets: { [A]: veille(4), [B]: veille(4) } });
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
       const presence = (lieu: string) => presenceDuGuet(o.partie.etat().worldMap!.places.find((p) => p.id === lieu));
@@ -353,7 +275,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
   });
 
   it('sans délit, un poste du Guet trop fourni complète le moins fourni de sa ville, un homme par tour, sans descendre sous son complet', () => {
-    const o = partie({ [A]: guet(6), [B]: guet(1), [D]: guet(9) }, RESUMEES, [], [], {}, { [A]: veille(4), [B]: veille(4), [D]: veille(9, LIGUE) });
+    const o = partie({ [A]: guet(6), [B]: guet(1), [D]: guet(9) }, { guets: { [A]: veille(4), [B]: veille(4), [D]: veille(9, LIGUE) } });
     try {
       const releve = () => [A, B, D].map((l) => auLieu(o, l, 'guet'));
       tour(o);

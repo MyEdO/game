@@ -57,7 +57,8 @@ export function normalizeMights(rawAlly: number, rawEnemy: number): Record<Equip
  *  (`apports`, les machines de guerre, l.304), puis
  *  `normalizeMights`. La rangée se lit au palier du rapport des effectifs du camp fort sur le faible, en pourcentage ;
  *  le camp faible la lit en miroir. Un aspect se juge sur chaque membre, vue en cible et en lanceur
- *  (`conditionLockCtx`), quantifié par `who`, et compte une fois par camp. */
+ *  (`conditionLockCtx`), quantifié par `who`, et compte une fois par camp ; sous `part`, il faut qu'autant pour cent du camp le
+ *  remplissent. */
 export function puissancesDeDepart(
   allies: readonly ActorView[],
   ennemis: readonly ActorView[],
@@ -74,11 +75,12 @@ export function puissancesDeDepart(
   const aspects = (membres: readonly ActorView[]): number => collectionDuCatalogue('massBattleMightModifiers', cat)
     .filter((m) => {
       const lues = new Map<ActorView, boolean>();
-      return auQuantificateur(m.who, membres, (v) => {
+      const remplit = (v: ActorView): boolean => {
         const lue = lues.get(v) ?? evalCondition(m.when, { flags: {}, gameTime: 0, target: v, caster: v }, cat);
         lues.set(v, lue);
         return lue;
-      });
+      };
+      return m.part === undefined ? auQuantificateur(m.who, membres, remplit) : 100 * membres.filter(remplit).length >= m.part * membres.length;
     })
     .reduce((n, m) => n + m.mod, 0);
   const [apportFort, apportFaible] = fort === allies ? [apports.allie, apports.ennemi] : [apports.ennemi, apports.allie];

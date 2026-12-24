@@ -127,12 +127,12 @@ export function refusDuMontant(s: EtatDesCompagniesEtPlaces, montant: Money, cot
   return refusDesPorteurs(porteursDeLaCotisation(s, cotisation), montant);
 }
 
-/** Paie `montant` de gages par le groupe, au seul motif des gages, ou rend son refus sans rien débiter : la solde d'un
- *  équipage (`shipCrew.ts`), qu'aucun héros ne reçoit ; les gages d'un héros passent par `payerUnHerosDeLaCompagnie`.
+/** Paie `montant` de gages par la cotisation `cotisation`, défaut le groupe, au seul motif des gages, ou rend son refus sans rien débiter : la solde d'un
+ *  équipage (`shipCrew.ts`) ou d'une troupe (`soldeDesTroupes.ts`), qu'aucun héros ne reçoit ; les gages d'un héros passent par `payerUnHerosDeLaCompagnie`.
  *  MDG 14 l.143 */
-export function payerLesGages(get: Get, set: Set, montant: Money): RaisonDuRefus | null {
-  const refus = refusDuMontant(get(), montant);
-  if (!refus) payFromGroup(get, set, montant, { motif: 'gages' });
+export function payerLesGages(get: Get, set: Set, montant: Money, cotisation?: Cotisation): RaisonDuRefus | null {
+  const refus = refusDuMontant(get(), montant, cotisation);
+  if (!refus) payFromGroup(get, set, montant, { motif: 'gages' }, cotisation);
   return refus;
 }
 
