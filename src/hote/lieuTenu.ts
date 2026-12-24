@@ -62,7 +62,7 @@ export function zonesDuLieuTenu(etat: Partie, tenue: TenueAuCommerce): Partial<Z
   const genre = clos ? t(taille === null ? 'ecran.lieuTenu.clos' : `ecran.lieuTenu.clos.${taille as 1 | 2 | 3 | 4}`) : taille === null ? null : t(`ecran.lieuTenu.taille.${taille as 1 | 2 | 3 | 4}`);
   const pied = commandes.length ? t('ecran.lieuTenu.commande', { postes: listeEt(commandes.map((p) => t(`tour.poste.${p}`))), lieu: lieu.nom })
     : lieu.enPropre ? t('ecran.lieuTenu.tient', { lieu: lieu.nom })
-      : lieu.tenant ? t(/^Les /.test(lieu.tenant) ? 'ecran.lieuTenu.tenus' : 'ecran.lieuTenu.tenu', { tenant: lieu.tenant }) : t('ecran.lieuTenu.sansTenant');
+      : lieu.tenant ? t('ecran.lieuTenu.tenant', { tenant: lieu.tenant }) : t('ecran.lieuTenu.sansTenant');
   const siens = lieu.postes.flatMap(({ poste, chef }) => (chef?.heros !== undefined && commandes.includes(poste) ? [avecIcone(puce(chef.heros, t('ecran.lieuTenu.chef', { poste: t(`tour.poste.${poste}`) }), null), 'objet/couronne')] : []));
   return {
     'exploration.lieu': [avecIcone(entite('lieu', lieu.nom, [
