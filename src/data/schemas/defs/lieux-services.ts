@@ -79,6 +79,9 @@ const doc = document(
     /** Un établissement de cette sorte affiche les primes des mandats de son lieu (`offresDesMandats`, `noyau/mandats.ts`).
      *  DSLF 102 l.9 */
     affiche: z.literal(true).optional(),
+    /** Un établissement de cette sorte peut dire le dieu auquel il est consacré (`PlaceService.dieu`), que lit la Condition
+     *  `etablissements` (`deSonDieu`). LDB 40 l.50 */
+    consacre: z.literal(true).optional(),
     /** L'accès réservé des avis placardés (`Mandat.placarde`) de la ville où un établissement de cette sorte est bâti
      *  (`offresDesMandats`). DSLF 104 l.39 */
     avisSous: conditionCondCtxSchema.optional(),
@@ -103,6 +106,7 @@ const doc = document(
     creanciers: { label: 'Créanciers', hint: 'Les créanciers au choix des héros qui empruntent sur le crédit d’un niveau', texte: { regime: 'designation' } },
     geole: { label: 'Geôle', hint: 'Les prisonniers que garde un établissement de cette sorte' },
     affiche: { label: 'Affiche les primes', hint: 'Les mandats du lieu s’y prennent, chacun un contrat' },
+    consacre: { label: 'Consacré', hint: 'Un établissement de cette sorte peut dire le dieu auquel il est consacré' },
     avisSous: { label: 'Avis réservés', hint: 'La condition pour prendre les avis placardés de sa ville' },
     refusDesAvis: { label: 'Refus des avis', hint: 'Ce que lit le joueur quand les avis placardés lui sont fermés' },
     evenements: { label: 'Événements', hint: 'Les Événements de la sorte, joués à la place des Événements alternatifs d’une Entreprise' },

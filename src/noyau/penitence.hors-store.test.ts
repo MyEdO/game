@@ -433,9 +433,9 @@ describe('l’échéance « Pénitences » (LDB 40 l.85-86)', () => {
 describe('la cadence des actes de foi est en donnée (LDB 40 l.29, l.100)', () => {
   it('la règle `actes-de-foi` la dit, et l’acte la lit', () => {
     const cadence = entreeDe('regles', 'actes-de-foi', CAT)!.actesDeFoi!;
-    expect(cadence).toEqual({ commandement: { jours: 1 }, penitence: { semaines: 1 } });
+    expect(cadence).toMatchObject({ commandement: { jours: 1 }, penitence: { semaines: 1 } });
     const livre = livreDe(CAT);
-    const autre = catalogueDeTest({ ...livre, 'regles.json': livre['regles.json']!.map((r) => (r.id === 'actes-de-foi' ? { ...r, actesDeFoi: { commandement: { semaines: 2 }, penitence: { jours: 3 } } } : r)) as never });
+    const autre = catalogueDeTest({ ...livre, 'regles.json': livre['regles.json']!.map((r) => (r.id === 'actes-de-foi' ? { ...r, actesDeFoi: { commandement: { semaines: 2 }, penitence: { jours: 3 }, penitencesDeTousLesCultes: r.actesDeFoi!.penitencesDeTousLesCultes } } : r)) as never });
     expect([commandementsDe('sigmar', autre)[0].uneFoisPar, penitencesDe('sigmar', autre)[0].uneFoisPar]).toEqual([{ semaines: 2 }, { jours: 3 }]);
   });
 });

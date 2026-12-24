@@ -52,6 +52,7 @@ import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup 
 import {
   drDesEffets,
   drDuPorteur,
+  effetsAPenitence,
 } from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
@@ -731,7 +732,7 @@ export function culteDe(c: Pick<Combatant, 'talents'>, cat: Catalogue = catalogu
 }
 
 /** Le dieu `dieu`, ou celui dont il est un aspect. DSLF 005 l.3 */
-const souche = (dieu: string | undefined, cat: Catalogue): string | undefined => entreeDe('gods', dieu, cat)?.aspectDe?.id ?? dieu;
+export const souche = (dieu: string | undefined, cat: Catalogue): string | undefined => entreeDe('gods', dieu, cat)?.aspectDe?.id ?? dieu;
 
 /** Les Groupes qui disent un fidèle du dieu `dieu`, ou du dieu dont il est un aspect : ceux qu'aucun autre dieu n'accorde.
  *  LDB 40 l.86 */
@@ -758,12 +759,12 @@ export function difficulteEnversLesFideles(c: Combatant, { vsGroups = [], vsCult
 /** Un commandement que le jeu reconnaît au dieu `dieu`, sa clé de paiement et la période où il ne pèse qu'une fois. */
 export type CommandementReconnu = NonNullable<EntreeDuDataset<'gods'>['commandements']>[number] & { dieu: string; cle: string; uneFoisPar: PeriodeDHorloge };
 
-/** La période où l'acte de foi `acte` ne compte qu'une fois (règle `actes-de-foi`). LDB 40 l.29, l.100 */
-const cadenceDeLActeDeFoi = (acte: 'commandement' | 'penitence', cat: Catalogue): PeriodeDHorloge =>
-  garanti(entreeDe('regles', 'actes-de-foi', cat)?.actesDeFoi, 'actes-de-foi', 'cadence des actes de foi')[acte];
+/** La cadence des actes de foi, et les pénitences de tous les cultes (règle `actes-de-foi`). LDB 40 l.29, l.50, l.100 */
+const actesDeFoiDe = (cat: Catalogue): NonNullable<EntreeDuDataset<'regles'>['actesDeFoi']> =>
+  garanti(entreeDe('regles', 'actes-de-foi', cat)?.actesDeFoi, 'actes-de-foi', 'actes de foi');
 
 /** Le dieu dont `dieu` tient ses actes ou son Serviteur `champ` : lui-même, ou celui dont il est un aspect. DSLF 005 l.3 */
-function dieuQuiPorte(champ: 'commandements' | 'penitences' | 'serviteur', dieu: string | undefined, cat: Catalogue): EntreeDuDataset<'gods'> | undefined {
+function dieuQuiPorte(champ: 'commandements' | 'serviteur', dieu: string | undefined, cat: Catalogue): EntreeDuDataset<'gods'> | undefined {
   const culte = entreeDe('gods', dieu, cat);
   return culte?.[champ] ? culte : entreeDe('gods', culte?.aspectDe?.id, cat);
 }
@@ -773,7 +774,7 @@ function dieuQuiPorte(champ: 'commandements' | 'penitences' | 'serviteur', dieu:
 export function commandementsDe(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): CommandementReconnu[] {
   const porteur = dieuQuiPorte('commandements', dieu, cat);
   if (!porteur?.commandements) return [];
-  const uneFoisPar = cadenceDeLActeDeFoi('commandement', cat);
+  const uneFoisPar = actesDeFoiDe(cat).commandement;
   return porteur.commandements.map((c) => ({ ...c, dieu: porteur.id, cle: `gods/${porteur.id}/${c.id}`, uneFoisPar }));
 }
 
@@ -784,12 +785,23 @@ export const serviteurDe = (dieu: string | undefined, cat: Catalogue): string | 
 /** Un acte de pénitence du dieu `dieu`, sa clé de paiement et la période où il ne vaut qu'une fois. */
 export type PenitenceReconnue = NonNullable<EntreeDuDataset<'gods'>['penitences']>[number] & { dieu: string; cle: string; uneFoisPar: PeriodeDHorloge };
 
-/** Les actes de pénitence du dieu `dieu` ; un aspect a ceux de son dieu (`aspectDe`). LDB 40 l.100 ; DSLF 005 l.3 */
+/** Les actes de pénitence du dieu `dieu`, les siens et ceux de tout culte qui a des Bénis (règle `actes-de-foi`) ; un aspect
+ *  a ceux de son dieu (`aspectDe`). LDB 40 l.50, l.100 ; DSLF 005 l.3 */
 export function penitencesDe(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): PenitenceReconnue[] {
-  const porteur = dieuQuiPorte('penitences', dieu, cat);
-  if (!porteur?.penitences) return [];
-  const uneFoisPar = cadenceDeLActeDeFoi('penitence', cat);
-  return porteur.penitences.map((p) => ({ ...p, dieu: porteur.id, cle: `gods/${porteur.id}/penitence`, uneFoisPar }));
+  const porteur = entreeDe('gods', souche(dieu, cat), cat);
+  if (!porteur?.blessings.length) return [];
+  const { penitence: uneFoisPar, penitencesDeTousLesCultes: communes } = actesDeFoiDe(cat);
+  return [...porteur.penitences ?? [], ...communes].map((p) => ({ ...p, dieu: porteur.id, cle: `gods/${porteur.id}/penitence`, uneFoisPar }));
+}
+
+/** `c` a-t-il une Pénitence due, ou un Péché à se faire absoudre ? LDB 40 l.50, l.100 */
+export const aUneFauteARacheter = (c: Combatant): boolean => effetsAPenitence(c).length > 0 || !!c.sinPoints;
+
+/** Un acte de pénitence de `c` lui vaudrait-il à la minute `now` : il a une faute à racheter, et son culte ne lui en a
+ *  compté aucun de la période ? LDB 40 l.50, l.100 */
+export function penitenceAFaire(c: Combatant, now: number, cat: Catalogue): boolean {
+  const [acte] = penitencesDe(culteDe(c, cat), cat);
+  return !!acte && aUneFauteARacheter(c) && !acteDejaPaye(c, acte, now, cat);
 }
 
 /** Les commandements de `dieu` que le geste `fait` de `c` trahirait. LDB 40 l.25-31 ; CRB 065 l.27 */

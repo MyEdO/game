@@ -124,7 +124,8 @@
     "id": "temple",
     "type": "lieux-services",
     "label": "Temple",
-    "icon": "foi/chapelle"
+    "icon": "foi/chapelle",
+    "consacre": true
   },
   {
     "id": "forgeron",

@@ -83,7 +83,7 @@ import { passiveMods } from '../engine/trauma';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { estPeriodeDHorloge } from '../engine/clock';
 import { accomplirEnConscience, acteDejaPaye, acteVise, cleDuConsentement, estUnGesteFerme, periodeEcoulee, type FaitAccompli } from '../engine/actesReconnus';
-import { commandementsDe, penitencesDe, culteDe, JUSQU_AU_LENDEMAIN, TEST_DE_PRIERE } from '../engine/magic';
+import { aUneFauteARacheter, commandementsDe, penitencesDe, culteDe, JUSQU_AU_LENDEMAIN, TEST_DE_PRIERE } from '../engine/magic';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceOf } from './rollSeam';
@@ -288,7 +288,7 @@ function flowDAbsolution(cat: Catalogue): TriggeredEffect['flow'] {
 function sourceDesPenitences(actor: Combatant, cat: Catalogue): TriggerSource[] {
   const penitences = penitencesDe(culteDe(actor, cat), cat);
   const due = effetsAPenitence(actor).length > 0;
-  if (!penitences.length || !(due || actor.sinPoints)) return [];
+  if (!penitences.length || !aUneFauteARacheter(actor)) return [];
   const [{ dieu, cle }] = penitences;
   return [{
     key: cle, cap: 1, label: refLabel('gods', { id: dieu }, undefined, cat),

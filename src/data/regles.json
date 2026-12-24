@@ -11242,7 +11242,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 220,
-      "note": "LDB 40 l.100, l.29"
+      "note": "LDB 40 l.100, l.29, l.50"
     },
     "actesDeFoi": {
       "commandement": {
@@ -11250,9 +11250,19 @@
       },
       "penitence": {
         "semaines": 1
-      }
+      },
+      "penitencesDeTousLesCultes": [
+        {
+          "id": "don-au-culte",
+          "label": "Faire une donation importante à un temple de son dieu",
+          "trigger": "onActivite",
+          "activites": [
+            "don-au-culte"
+          ]
+        }
+      ]
     },
-    "maison": "Le livre laisse au MJ la cadence des actes d’un culte (LDB 40 l.29, l.100). Valeurs maison : un même commandement enfreint ne pèse qu’une fois par jour ; les actes de pénitence d’un culte ne valent, tous ensemble, qu’une Pénitence par semaine ; et une Pénitence fait avancer tous les châtiments dus à la fois (LDB 40 l.85-86)."
+    "maison": "Le livre laisse au MJ la cadence des actes d’un culte (LDB 40 l.29, l.100). Valeurs maison : un même commandement enfreint ne pèse qu’une fois par jour ; les actes de pénitence d’un culte ne valent, tous ensemble, qu’une Pénitence par semaine ; la donation importante à son culte (LDB 40 l.50) en est un pour tout dieu ; et une Pénitence fait avancer tous les châtiments dus à la fois (LDB 40 l.85-86)."
   },
   {
     "id": "legitime-defense",

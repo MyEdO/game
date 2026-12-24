@@ -89,6 +89,7 @@ import {
   etablissementsDesSiens,
   memeVille,
 } from './factions';
+import { culteDe, penitenceAFaire, souche } from './magic';
 import { rangDeLaNature } from './contrebande';
 import {
   croissanceDuLieu,
@@ -524,6 +525,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieu = lieuDeLaCondition(cond.lieu, monde);
       if (!monde) return false;
       const { adhesion, sortes } = cond;
+      const cultes = cond.deSonDieu && new Set((ctx.party ?? []).flatMap((m) => (m.dead ? [] : souche(culteDe(m, cat), cat) ?? [])));
       const heros = (ctx.party ?? []).flatMap((m) => (m.id === undefined || m.dead ? [] : [m.id]));
       const siens = (cond.partout ? etablissementsDesHeros(monde, heros, sortes)
         : !lieu ? []
@@ -534,6 +536,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
         const vacants = cond.enFonction ? structuresVacantes(l, monde) : new Set<string>();
         return etablissementsBatis(l, cond.sortes, monde.cat).filter((s) => !vacants.has(s.id)
           && (!siens || siens.includes(cleDuNoeud({ lieu: l.id, etablissement: s.id })))
+          && (!cultes || cultes.has(souche(s.dieu?.id, cat) ?? ''))
           && (cond.niveau === undefined || niveauPour(monde, l.id, s, cond.pour?.id) >= cond.niveau)
           && (!cond.marque || marquesActives(s).some((m) => m.id === cond.marque?.id && (m.compte ?? 0) >= (cond.marque.min ?? 0))));
       }).length >= cond.min;
@@ -570,6 +573,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const geree = ref && etablissementDe(ctx.monde.worldMap, ref);
       return !!ref && geree !== undefined && (!cond.expansee || (niveauEnVue(ctx.monde, ref.lieu, geree) ?? 0) >= 2) && (!cond.sorte || geree.kind.id === cond.sorte.id);
     }
+    case 'penitenceAFaire': return matchParty(ctx, 'any', (m) => penitenceAFaire(m, ctx.gameTime, cat));
     case 'devoirDIntermede': return (ctx.party ?? []).some((m) => m.id !== undefined && !m.dead && ctx.devoirs?.[m.id] === true);
     case 'blocus': {
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);

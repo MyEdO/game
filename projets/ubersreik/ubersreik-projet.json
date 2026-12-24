@@ -82472,6 +82472,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "sigmar"
+      },
       "label": "La Chapelle de Saint Arnold"
      },
      {
@@ -82516,12 +82519,18 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "ulric"
+      },
       "label": "La Chapelle d’Ulric"
      },
      {
       "id": "temple-nord-de-sigmar",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "Le Temple Nord de Sigmar"
      },
@@ -82790,6 +82799,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "katya"
+      },
       "label": "La Maison Kat"
      },
      {
@@ -82978,6 +82990,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "grimnir"
+      },
       "label": "Le Khazalgirt"
      },
      {
@@ -83033,6 +83048,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "sigmar"
+      },
       "label": "Le Grand Temple de Sigmar"
      },
      {
@@ -83040,12 +83058,18 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "shallya"
+      },
       "label": "Le Temple de Shallya"
      },
      {
       "id": "temple-de-verena",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "verena"
       },
       "label": "Le Temple de Verena"
      },
@@ -83400,6 +83424,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "morr"
+      },
       "label": "Le Champ de Morr"
      }
     ],
@@ -83707,6 +83734,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      },
@@ -84063,6 +84093,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "sigmar"
+      },
       "label": "La chapelle"
      },
      {
@@ -84242,6 +84275,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "sigmar"
+      },
       "label": "La chapelle"
      },
      {
@@ -84353,6 +84389,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      }
@@ -84855,6 +84894,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "sigmar"
+      },
       "label": "La chapelle"
      },
      {
@@ -85004,6 +85046,9 @@
       "kind": {
        "id": "temple"
       },
+      "dieu": {
+       "id": "ulric"
+      },
       "label": "La chapelle"
      }
     ],
@@ -85111,6 +85156,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      },
@@ -85235,6 +85283,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "sigmar"
       },
       "label": "La chapelle"
      }
@@ -85400,6 +85451,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "ulric"
       },
       "label": "La chapelle"
      }
@@ -85612,6 +85666,9 @@
       "id": "temple",
       "kind": {
        "id": "temple"
+      },
+      "dieu": {
+       "id": "ulric"
       },
       "label": "La chapelle"
      }

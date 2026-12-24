@@ -290,6 +290,7 @@ Certaines entrées de la Colère des dieux exigent une Pénitence. Le MJ déterm
 | Solkan | tuer un serviteur du Chaos | `ADE3 44 l.5` |
 | Vieille Foi | Test de Survie en extérieur | `ADE3 51 l.5` |
 | Handrich, Stromfels, Evawn, Mabyn, Ringil, déesse-araignée | un acte de leur domaine (maison) | — |
+| Tout dieu qui a des Bénis | l'Activité *Don à son culte* (règle `actes-de-foi`) | `LDB 40 l.50` |
 
 - **Une fois par semaine** pour le culte entier, tous actes confondus (maison).
 - **Pénitence due** : l'acte l'achève d'office, sans Test (`LDB 40 l.100`). Il avance d'un cran toutes les rangées de Colère qui en attendent.
@@ -316,6 +317,8 @@ Deux seuls moyens de retirer des Points de Péché :
 
 1. **Jet de Colère des dieux** : après chaque déclenchement, réduire le total de 1 (minimum 0) automatiquement.
 2. **Comportement pieux** (règle optionnelle) : un pèlerinage difficile, une donation importante, ou une acte d'expiation notable → le MJ peut accorder le retrait de 1 Point de Péché ou plus avec un **Test de Prière réussi** (pour illustrer l'imploration d'absolution). Ce Test risque lui-même de déclencher la Colère des dieux.
+
+**La donation importante, en jeu** : l'Activité *Don à son culte* (`don-au-culte`), 1 CO et une Activité (maison), au temple du dieu du héros ou de l'un de ses aspects (maison ; le temple dit son dieu, `PlaceService.dieu`). Elle vaut un acte de [Pénitence](#pénitence), à la même cadence, et ne s'ouvre qu'à qui a une faute à racheter et n'a pas déjà fait pénitence de la semaine. `LDB 40 l.50` La Vieille Foi n'a pas de temple : ses fidèles lisent le refus. L'Activité *Pénitence* d'Altdorf reste un pèlerinage (`ACE 12 l.15`).
 
 > « Sinon, la seule façon de retirer des Points de Péché est d'effectuer un lancer sur le tableau de la Colère des dieux. »
 > — LDB 40 l.50

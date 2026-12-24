@@ -696,7 +696,7 @@ const worldMap = {
       services: [
         { id: 'auberge', kind: { id: 'auberge' }, label: 'Auberge du Port' },
         { id: 'forgeron', kind: { id: 'forgeron' }, label: 'Arsenal du Port' },
-        { id: 'temple', kind: { id: 'temple' }, label: 'Temple de Manann' },
+        { id: 'temple', kind: { id: 'temple' }, dieu: { id: 'manann' }, label: 'Temple de Manann' },
       ],
       // POI (#345 phase 5, densifié #360) : onglet Plan du hub — services réels du quai, cliquables sur le plan, nommés par
       // leur établissement (#4277).
