@@ -235,10 +235,10 @@ describe('base d’un pas d’axe sous une option', () => {
   const initiales = { range: metres(10), target: { kind: 'area', span: 'radius', meters: 4 }, duration: { kind: 'rounds', value: 3 } } as const;
 
   it('Portée : LDB ajoute la valeur imprimée par pas, VDM multiplie celle de l’option', () => {
-    const cases = (cat: typeof CAT, pas: number, initiale?: typeof initiales.range) => effectiveSpellRangeTiles(metres(50), lanceur, 'arcane', pas, 1, cat, initiale);
-    expect([cases(CAT, 0, initiales.range), cases(CAT, 2, initiales.range), cases(CAT, 2)]).toEqual([50, 70, 150]);
-    expect(cases(VDM, 1, initiales.range)).toBe(150);
-    expect(effectiveSpellRangeTiles(metres(50), lanceur, 'blessing', 1, 1, CAT, initiales.range)).toBe(56);
+    const cases = (cat: typeof CAT, pas: number, avant?: typeof initiales) => effectiveSpellRangeTiles({ range: metres(50), initiales: avant }, lanceur, pas, 1, cat);
+    expect([cases(CAT, 0, initiales), cases(CAT, 2, initiales), cases(CAT, 2)]).toEqual([50, 70, 150]);
+    expect(cases(VDM, 1, initiales)).toBe(150);
+    expect(effectiveSpellRangeTiles({ range: metres(50), family: 'beni', initiales }, lanceur, 1, 1, CAT)).toBe(56);
   });
 
   it('Zone et Cible : même porte', () => {

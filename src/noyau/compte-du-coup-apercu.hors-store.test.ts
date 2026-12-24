@@ -21,7 +21,8 @@ import {
   type AttackResult,
 } from '../engine/combat';
 import { cibleDuJetDeCombat, evaluateTest, reverseRoll } from '../engine/tests';
-import { armureUtilisable, recomputeLoadout } from '../engine/items';
+import { recomputeLoadout } from '../engine/items';
+import { armureUtilisable } from '../engine/pieceDArmure';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { locationLabel, type Combatant, type HitLocation, type ItemInstance, type Weapon } from '../engine/types';
@@ -100,7 +101,7 @@ describe('aperçu au jet, puis application au lieu tiré, par `compteDuCoup`', (
   it("T1 'ldb' : un double, PA différents à la touche et au lieu relancé", () => {
     const { ligne, attendu, applique, intacte, touche, res } = apercuPuisApplication({ seed: 1, roll: 44, paTouche: 3 }, lieu);
     expect(touche.location).toBe('corps');
-    expect(attendu.blessures, 'les Blessures au lieu relancé').toBe(woundsAtCritLocation(res, epee, intacte, lieu));
+    expect(attendu.blessures, 'les Blessures au lieu relancé').toBe(woundsAtCritLocation(res, epee, undefined, intacte, lieu));
     expect(attendu.blessures, 'sans les 3 PA du corps').toBeGreaterThan(touche.woundsLost);
     expect(attendu.critiques).toBe(1);
     expect(ligne, 'LDB 18 l.53 : le lieu, donc les Blessures, restent à tirer').toContain(t('touche.nouvelleLocalisationATirer'));
@@ -117,8 +118,8 @@ describe('aperçu au jet, puis application au lieu tiré, par `compteDuCoup`', (
 
   it('T1 Bâclée : les Blessures se lisent pièce cassée, et la pièce casse', () => {
     const { attendu, applique, intacte, res, apres } = apercuPuisApplication({ seed: 1, roll: 44, pieces: (l) => [piece(['bacle'], 2, [l])] }, lieu);
-    expect(attendu.blessures, 'LDB 60 l.50 : la pièce cassée ne protège plus').toBe(woundsAtCritLocation(res, epee, intacte, lieu) + 2);
-    expect(attendu.blessures).toBe(woundsAtCritLocation(res, epee, apresDeviations(intacte, lieu, 0, { casse: true }), lieu));
+    expect(attendu.blessures, 'LDB 60 l.50 : la pièce cassée ne protège plus').toBe(woundsAtCritLocation(res, epee, undefined, intacte, lieu) + 2);
+    expect(attendu.blessures).toBe(woundsAtCritLocation(res, epee, undefined, apresDeviations(intacte, lieu, 0, { casse: true }), lieu));
     expect(attendu.critiques).toBe(1);
     expect(armureUtilisable(apres.items!.find((i) => i.uid === 'p1')!)).toBe(false);
     expect(applique).toEqual(attendu);
@@ -227,7 +228,7 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   e1.important = cas === 'tas';
   e2.important = false;
   const [cible, victime] = cas === 'tas' ? [e1, e2] : [e1, A];
-  const res = resolveStrayRangedHit(H, victime, arc, evaluateTest(44, cibleDuJetDeCombat(90)), {}, tirDOrigine(44, 90));
+  const res = resolveStrayRangedHit(H, victime, arc, evaluateTest(44, cibleDuJetDeCombat(90)), { deFace: false }, tirDOrigine(44, 90));
   banc.setState({ pendingAttack: { attackerId: H.id, targetId: cible.id, location: null, result: res, defenseEnv: { parade: [], esquive: [] }, victimId: victime.id, weapon: arc } });
   const apercu = fenetreDAttaque(banc.getState())?.issue;
   const debutDuJournal = banc.getState().battle!.log.length;

@@ -6,7 +6,7 @@
 [data-piece="emplacements"] .feuillet .fond{height:100%;box-sizing:border-box;padding:26px 14px 14px;display:flex;flex-direction:column}
 [data-piece="emplacements"] .feuillet.vise{box-shadow:0 14px 34px var(--ombre),0 0 0 1px #0c0705,0 0 0 2px rgba(226,192,106,.75),0 0 30px rgba(255,214,140,.45)}
 [data-piece="emplacements"] .feuillet .titre{text-align:center}
-[data-piece="emplacements"] .feuillet .date{font-size:13px;color:#3a2a18;text-align:center;white-space:nowrap}
+[data-piece="emplacements"] .feuillet .date{font-size:13px;color:var(--encre-5);text-align:center;white-space:nowrap}
 [data-piece="emplacements"] .feuillet .filet{margin:10px 30px}
 [data-piece="emplacements"] .feuillet .reel{font-size:11.5px;color:var(--encre-3);text-align:center;margin-top:9px}
 [data-piece="emplacements"] .feuillet .gestes{display:flex;gap:9px;margin-top:auto}
@@ -15,7 +15,7 @@
 [data-piece="emplacements"] .feuillet .blanc{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center;padding:0 30px}
 [data-piece="emplacements"] .feuillet .blanc em{font-size:19px;color:var(--encre-3)}
 [data-piece="emplacements"] .feuillet .blanc .filet{margin:0}
-[data-piece="avis"]{position:absolute;display:flex;align-items:center;gap:11px;font-style:italic;font-size:15px;color:#f0c8b4}
+[data-piece="avis"]{position:absolute;display:flex;align-items:center;gap:11px;font-style:italic;font-size:15px;color:var(--braise-4)}
 /* sur un écran étroit, dans le flux de la scène : les feuillets l'un sous l'autre, à la hauteur de ce qu'ils portent */
 @media (max-width: 899px) {
   [data-piece="emplacements"],[data-piece="avis"]{position:relative;flex-direction:column}

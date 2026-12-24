@@ -8,6 +8,7 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { ACTIVITE_NI_MODS } from '../engine/grimoire';
 import { contexteDeNaissanceDObjet, inventaireDesDotations, itemFromTrappingById, itemFromTrappingRef, recomputeLoadout } from '../engine/items';
 import { castingNumberOf, lignesDuTestDeMagie, niSansFocalisation, type CastTestKind } from '../engine/magic';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -20,7 +21,6 @@ import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc } from '
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { niDuSortPour } from './fenetreDIncantation';
-import { openRitualFocus } from './interludeFlow';
 import type { MerchantState } from './merchantFlow';
 import { sortDeTest } from './sortDeTest.testkit';
 
@@ -62,8 +62,8 @@ const catalogueDeLaRobe = (fond: Catalogue): Catalogue => {
     } as Objet, {
       id: BATON, type: 'trappings', label: 'Bâton témoin', accord: 'masculin', categorie: 'melee', subType: { id: 'armes-d-hast' }, qualities: [], hands: 2,
       reach: 'Longue', damage: { plusBF: true, flat: 4 }, availability: 'commune', price: { gold: 0, silver: 0, brass: 12 }, enc: 1, specsSource: 'arcaneDomains',
-      niMods: [{ delta: -1, min: 0, ...(coeur === '5e' ? {} : { scope: { sansDomaine: true } }), source, desc: 'Texte.' }],
-      effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', domaines: [SOMBRE], flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } } }],
+      passive: [{ op: 'castingNumberMod', modificateur: { delta: -1, min: 0, scope: { domains: ['$arg'], ...(coeur === '5e' ? {} : { commun: true }) }, source } }],
+      effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [SOMBRE] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }] } } } }],
       source: { book: coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base', page: 1 },
     } as Objet],
   });
@@ -202,14 +202,14 @@ describe('le NI sous un bâton (VDM 12 l.48 ; CRB 099 l.9, l.20)', () => {
     expect(nis(auBaton([A], B))).toEqual({ ...IMPRIMES, autre: 2, commun: 2, rituelOuvert: 4 });
   });
 
-  it('en 5e : le seul Domaine associé, un Sort commun au Domaine où il se lance', () => {
-    expect(nis(auBaton([A], A, true, CAT5), CAT5)).toEqual({ ...IMPRIMES, associe: 2, commun: 2, rituel: 4 });
+  it('en 5e : le seul Domaine associé, un Sort commun ou un Rituel ouvert au Domaine où il se lance', () => {
+    expect(nis(auBaton([A], A, true, CAT5), CAT5)).toEqual({ ...IMPRIMES, associe: 2, commun: 2, rituel: 4, rituelOuvert: 4 });
     expect(nis(auBaton([A], B, true, CAT5), CAT5)).toEqual({ ...IMPRIMES, autre: 2 });
   });
 
-  it('ni rangé, ni sans Domaine', () => {
+  it('rangé, il ne vaut rien ; sans Domaine nommé, il vaut au Domaine de son porteur', () => {
     expect(nis(auBaton([A], A, false))).toEqual(IMPRIMES);
-    expect(nis(auBaton([A]))).toEqual(IMPRIMES);
+    expect(nis(auBaton([A]))).toEqual({ ...IMPRIMES, associe: 2, commun: 2, rituel: 4, rituelOuvert: 4 });
   });
 
   it('la cible de la Focalisation et le NI à dissiper le lisent, une seule fois', () => {
@@ -231,11 +231,7 @@ describe('le NI sous un bâton (VDM 12 l.48 ; CRB 099 l.9, l.20)', () => {
   });
 
   it('le Rituel d’intermède : la moitié du NI réduit (VDM 02 l.777)', () => {
-    const c = auBaton([A], A);
-    c.spells = [SORTS_A_NI.rituel.id];
-    c.skills = [...c.skills, { id: 'focalisation', characteristic: 'force-mentale', advances: 10 }] as Combatant['skills'];
-    const b = ouvrirLeBanc({ catalogue: CAT, etat: { party: [c] } });
-    expect(openRitualFocus(b.getState, b.setState, c, SORTS_A_NI.rituel.id)?.drTarget).toBe(2);
+    expect(niSansFocalisation(SORTS_A_NI.rituel, auBaton([A], A), {}, CAT, ACTIVITE_NI_MODS)).toBe(2);
   });
 });
 
@@ -258,8 +254,8 @@ describe('le bâton qui attire Dhar (VDM 12 l.50)', () => {
     expect(expositions(auBaton([A], SOMBRE), 1), 'le bâton, non son porteur').toEqual(['s:mineure']);
   });
 
-  it('ni rangé, ni lié à un autre Domaine, ni sans Domaine', () => {
-    for (const c of [auBaton([SOMBRE], SOMBRE, false), auBaton([SOMBRE], A), auBaton([SOMBRE])]) expect(expositions(c, 1)).toEqual([]);
+  it('ni rangé, ni lié à un autre Domaine, ni celui d’un porteur sans Domaine sombre', () => {
+    for (const c of [auBaton([SOMBRE], SOMBRE, false), auBaton([SOMBRE], A), auBaton([A])]) expect(expositions(c, 1)).toEqual([]);
   });
 });
 

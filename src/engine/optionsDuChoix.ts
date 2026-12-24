@@ -19,7 +19,7 @@ import { itemLabel, weaponFromItem } from './items';
 import { liveMorphRef } from './polymorph';
 import { cleDuTrait, facultatifsOfferts } from './statEntry';
 import { traitLisible } from './traits/dispatch';
-import { isMagicWeapon, isUnbreakable } from './qualities/dispatch';
+import { estMagique, isUnbreakable } from './qualities/dispatch';
 import type { Combatant, ItemInstance } from './types';
 
 /** Une entrée proposée ; `trait` : le Trait posé qu'elle octroie. */
@@ -27,7 +27,7 @@ interface Entree { id: string; label: string; trait?: TraitPose }
 
 /** Les ids des Défauts de l'arme que `cible` enchanterait. LDB 48 l.134 */
 function defautsPortes(cible: Combatant | undefined, cat: Catalogue): ReadonlySet<string> {
-  const objet = cible && armeAEnchanter(cible, { op: 'augmentWeapon' }, cat);
+  const objet = cible && armeAEnchanter(cible, { op: 'augmentWeapon' }, undefined, cat);
   if (!objet) return new Set();
   const arme = weaponFromItem(objet, undefined, undefined, undefined, cat);
   return new Set((arme.qualities ?? []).map((q) => q.id).filter((id) => !arme.removedQualities?.includes(id)));
@@ -39,7 +39,7 @@ const enMetal = (i: ItemInstance, cat: Catalogue): boolean => (entreeDe('trappin
 /** L'objet de la fiche `f` se reproduit-il, hors des Groupes `sauf` ? VDM 05 l.502-508 */
 function imitable(f: TrappingData, sauf: readonly string[], cat: Catalogue): boolean {
   const groupe = entreeDe('weaponGroups', f.subType?.id, cat);
-  return !f.qualities.some((q) => isMagicWeapon({ qualities: [q] }, cat)) && !(f.subType && sauf.includes(f.subType.id))
+  return !f.qualities.some((q) => estMagique({ qualities: [q] }, cat)) && !(f.subType && sauf.includes(f.subType.id))
     && !(groupe?.kind === 'ammo' && groupe.poudre) && !f.consumable && !f.aliment && !f.unarmed && f.niPerGram === undefined && !f.capabilities?.isSpellComponent;
 }
 
@@ -52,7 +52,7 @@ function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Ca
     }
     case 'objetsDeLaCible': {
       const max = source.enc + slBonus({ drDOption }, source.encParDR);
-      return (cible?.items ?? []).filter((i) => !i.destroyed && !i.conjured && !i.unarmed && i.money === undefined && i.enc <= max && !isMagicWeapon(i, cat) && !isUnbreakable(i, cat) && enMetal(i, cat) === source.metal)
+      return (cible?.items ?? []).filter((i) => !i.destroyed && !i.conjured && !i.unarmed && i.money === undefined && i.enc <= max && !estMagique(i, cat) && !isUnbreakable(i, cat) && enMetal(i, cat) === source.metal)
         .map((i) => ({ id: i.uid, label: itemLabel(i, cat) }));
     }
     case 'atouts': return collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'atout' && q.subType === source.subType);

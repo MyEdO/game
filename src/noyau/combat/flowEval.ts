@@ -39,7 +39,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
     flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], issue: ctx.issue, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption,
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,
     attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, startleCause: ctx.startleCause,
-    foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist, aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,
+    foeInLoS: ctx.foeInLoS, hiddenFromFoes: ctx.hiddenFromFoes, enPleineLumiere: ctx.enPleineLumiere, engaged: ctx.engaged, nearestFoeDist: ctx.nearestFoeDist, aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,
     source: ctx.source, causeDeLEvenement: ctx.causeDeLEvenement,
     alliesAuContact: ctx.alliesAuContact,
     cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
@@ -87,6 +87,7 @@ export function runPureFlowLines(target: Combatant, caster: Combatant | undefine
     conditions: () => combatConditionCtx(target, { ...contexte, caster }, monde),
     feuille: (f) => {
       if (f.effet.type === 'ops') {
+        if (f.effet.heroId !== undefined) throw new Error('runPureFlowLines: un témoin désigné se relit par son id, utiliser runCombatFlow.');
         const unit = f.effet.on === 'caster' ? caster : target;
         // Contexte de FEUILLE (`leafOpsCtx`) : untilTime/label bakés (consommable) priment sur le ctx
         // appelant. Les ops IMPURES (`delayed`…) sont routées en amont vers runCombatFlow (flowHasImpureOp).

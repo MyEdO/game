@@ -62,5 +62,9 @@ export function offreDesOptions(ouvertes: readonly OptionOuverte[], cat: Catalog
   };
 }
 
+/** Un choix DÛ : chaque option a son effet, aucune ne coûte. VDM 02 l.612 */
+export const choixDu = (options: readonly OptionPortee[]): boolean =>
+  options.every((o) => o.flow && o.coutEnAvantage === undefined && o.prixDuChoix === undefined);
+
 /** L'option que l'étape `step` a retenue. */
 export const optionPrise = (step: Pick<CascadeStep, 'chosen' | 'meta'>): OptionPortee | undefined => step.meta?.optionsDuChoix?.find((o) => o.id === step.chosen);

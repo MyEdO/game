@@ -1,28 +1,24 @@
 /**
- * Le chapitre (#717, MyEdO/game#7160), sur son carton : la fenêtre qui l'ouvre, le texte du chapitre et la compagnie au
- * bandeau ; celle qui le clôt, ce que la route retiendra et la fin de séance qu'elle ouvre (`seanceDuChapitre`). Chaînes
- * HTML que dessinent `ouverture.css`, `chapitre.css` et `seance.css`.
+ * Le chapitre (#717, MyEdO/game#7160), sur son carton : la fenêtre qui l'ouvre, le texte du chapitre et celle qui le clôt, ce que
+ * la route retiendra ; la compagnie au bandeau. Chaînes HTML que dessinent `ouverture.css` et `chapitre.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Ligne } from '../../src/hote/elements';
 import { bandeauDesHeros } from './bandeau';
-import { ecran } from './ecran';
-import type { DessinsDeLHote } from './elements';
+import { CADRES, ecran, place } from './ecran';
+import { bouton, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
-import { esc, rond } from './kit';
+import { actionDeCoin, esc, rond } from './kit';
 import { separateur } from './listes';
 import { titreLibre } from './ouverture';
-import { gestesAuCoin, seanceDuChapitre } from './seance';
 import { releve } from './textes';
 
 /** Le gabarit du chapitre : au grand titre libre, la campagne, son tome, le chapitre sur sa toile et ce que la fenêtre en
- *  dit ; au socle, la compagnie du chapitre qui s'ouvre, ou la fin de séance de celui qui se clôt ; ses gestes en action
- *  de coin. */
+ *  dit ; au socle, la compagnie ; ses gestes en action de coin. */
 export const CHAPITRE = {
   titre: { icone: '', zone: 'fenetre.titre', au: 'libre' },
   cadres: [
     { role: 'titre-libre', ruban: '', zones: ['fenetre.corps', 'chapitre.campagne'] },
-    { role: 'seance-du-chapitre', ruban: 'Fin de séance', zones: ['seance.heros', 'seance.groupe'] },
     { role: 'action-de-coin', ruban: '', zones: ['fenetre.gestes'] },
   ],
   socle: ['groupe.heros'],
@@ -33,10 +29,18 @@ const MOTS = { px: 'PX de la compagnie', compagnie: 'La compagnie' };
 
 const bande = (titre: string, droite = '') => `<div class="bande rubrique ombre"><span>${titre}</span>${droite}</div>`;
 
+/** Les `gestes` de la fenêtre en action de coin, celui qui la valide en tête, armé ; au-dessus, ce que l'hôte dit
+ *  (`avis`). */
+const gestesAuCoin = (gestes: readonly Bouton[], avis: string, d: DessinsDeLHote): string => {
+  const principal = gestes.find((b) => b.id.startsWith('fenetreValider'));
+  return (avis && `<div class="avis-au-coin" ${place([1070, 484, 190, 110])}>${avis}</div>`)
+    + actionDeCoin([...(principal ? [principal] : []), ...gestes.filter((b) => b !== principal)].map((b) => bouton({ ...b, focus: b === principal }, d)).join(''), `data-piece="action-de-coin" ${place(CADRES['action-de-coin'])}`);
+};
+
 /** Le chapitre sur la fenêtre `fenetre.*` qui le porte (les lignes `chapitre/…` de `textesDuChapitre`,
  *  `src/hote/chapitre.ts`), devant le `decor` ; `avis`, ce que l'hôte dit au-dessus de ses gestes. Vide sur une autre
  *  fenêtre. */
-export function chapitre(z: Partial<Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.corps' | 'fenetre.gestes' | 'groupe.heros' | 'seance.heros' | 'seance.groupe' | 'chapitre.campagne'>>, d: DessinsDeLHote, { avis = '', decor }: { avis?: string; decor?: string } = {}): string {
+export function chapitre(z: Partial<Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.corps' | 'fenetre.gestes' | 'groupe.heros' | 'chapitre.campagne'>>, d: DessinsDeLHote, { avis = '', decor }: { avis?: string; decor?: string } = {}): string {
   const lignes = (z['fenetre.corps'] ?? []).filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('chapitre/'));
   const des = (id: string): string[] => lignes.filter((l) => l.id === `chapitre/${id}` || (id.endsWith('/') && l.id.startsWith(`chapitre/${id}`))).map((l) => esc(l.texte));
   const un = (id: string): string => des(id)[0] ?? '';
@@ -63,7 +67,7 @@ export function chapitre(z: Partial<Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenet
         toile: toile ? `<div class="toile-ombre"><div class="toile"><span class="gothique"${releve('chapitre')}>${toile}</span></div></div>` : '',
         corps: recit + cloture,
       }),
-      px ? seanceDuChapitre(z, d) : bandeauDesHeros(z['groupe.heros'] ?? [], d, MOTS.compagnie),
+      bandeauDesHeros(z['groupe.heros'] ?? [], d, MOTS.compagnie),
       gestesAuCoin(gestes, avis, d),
     ].join(''),
   });

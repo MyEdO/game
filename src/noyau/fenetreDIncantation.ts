@@ -13,12 +13,14 @@ import type { FermeturesDuJet } from './rollFlowFactory';
 import { REGLAGE_DE_L_AXE, type ReglageDu } from './reglagesDuJet';
 import type { IdDeCapDePoussee, IdDeChoixDeCibles, IdDeFormeConjuree, IdDOptionDuSort } from './designations';
 import {
+  blessuresContreDREnAttente,
   capsDePousseeEnAttente,
-  optionsDuSortEnAttente,
   choixDeCiblesEnAttente,
   choixDeCiblesRetenu,
   estCapDePoussee,
   optionsDeSurincantationEnAttente,
+  optionsDuSortEnAttente,
+  sortARegler,
 } from './reglagesDIncantation';
 import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
@@ -31,7 +33,9 @@ import {
   castOvercastAxes,
   contreSortAttendu,
   effectiveSpellOf,
+  poseDuSupport,
   formeDuLancer,
+  libelleDuLancement,
   overcastTargetCandidates,
   poseEnDouble,
   previewCast,
@@ -47,12 +51,12 @@ import { zoneNonPosee } from './targetingHolder';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
-import { canCastFromGrimoire } from '../engine/grimoire';
 import type { SpellData } from '../data';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
   castAfterCrit,
+  castInfo,
   castInfoIsPrayer,
   incantationCritique,
   castingNumberOf,
@@ -73,6 +77,7 @@ import {
   overcastStepCost,
   type OvercastAxis,
 } from '../engine/overcast';
+import { echelleDe, estContinue } from '../geometry/grid';
 import { t } from '../i18n';
 import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
 import { coupDuProjectile } from '../engine/combat';
@@ -124,7 +129,8 @@ export interface FenetreDIncantation {
    *  de `largeur` cases sur `longueur` ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
   zone: { forme: { kind: 'disque'; cote: number } | { kind: 'ligne'; largeur: number; longueur: number }; aPoser: boolean } | null;
   jete: boolean;
-  ligne: LigneDIncantation;
+  /** Le Test du lanceur ; `null` quand le Sort part sans Test. ADE II 04 l.459, l.465 */
+  ligne: LigneDIncantation | null;
   ton: ChoixNomme<boolean> | null;
   /** L'effet retenu d'un Sort dont l'effet racine est un `choix`, nommé par son invite (`effetAuChoix`). VDM 09 l.311 */
   effet: ChoixNomme | null;
@@ -133,6 +139,9 @@ export interface FenetreDIncantation {
   forme: ChoixNomme | null;
   cibles: ChoixNomme | null;
   critique: ChoixNomme<CritChoice> | null;
+  /** Les Blessures à perdre contre autant de DR quand le Sort échoue ; aucune n'est retenue avant le choix, qui les perd.
+   *  ADE II 04 l.452 */
+  blessures: ChoixNomme<number> | null;
   surincantation: SurincantationEnVue | null;
   /** Les pas de Surincantation de chaque axe ouvert, en choix réglés (`REGLAGE_DE_L_AXE`, `valeursDeLAxe`), chaque pas
    *  avec la raison qui le refuse ; vide quand le jet n'ouvre aucun pas. LDB 47 l.15-17 */
@@ -190,6 +199,12 @@ export function refusDeLOptionDuSort(s: EtatDIncantation, id: IdDOptionDuSort): 
 /** Refus du cap de poussée dans la phase ou hors des caps offerts. VDM 06 l.427 */
 export function refusDuCapDePoussee(s: EtatDIncantation, id: IdDeCapDePoussee): RaisonDuRefus | null {
   return refusDuReglage(s, 'directionDePoussee') ?? (estCapDePoussee(id) ? null : { motif: 'capDePousseeNonOffert' });
+}
+
+/** Refus de `n` Blessures perdues contre autant de DR, hors de la phase ou des bornes. ADE II 04 l.452 */
+export function refusDesBlessuresContreDR(s: EtatDIncantation, n: number): RaisonDuRefus | null {
+  return refusDuReglage(s, 'blessuresContreDR')
+    ?? (Number.isInteger(n) && n >= 1 && n <= (blessuresContreDREnAttente(s)?.max ?? 0) ? null : { motif: 'blessuresHorsBornes' });
 }
 
 /** Ce que permet la Surincantation du lancement `pc` : `null` sans jet, sans lanceur ou sans Sort. */
@@ -296,7 +311,7 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
     cibles: capacite > 0
       ? {
           capacite, designees: pc.extraTargetIds?.length ?? 0, surLaCarte: !!s.battle,
-          candidats: overcastTargetCandidates(s.scene, pool, lanceur, pc.targetId, sort, source, oc.range, undefined, cat).map((c) => c.id),
+          candidats: overcastTargetCandidates(s.scene, pool, lanceur, pc.targetId, sort, oc.range, undefined, cat).map((c) => c.id),
         }
       : null,
     bonusDeDegats: missileOvercastDamageBonus(source, oc.damage, cat),
@@ -320,7 +335,7 @@ function libelleDeLOption(o: OptionDuLancement, option: string, prix: Parameters
 /** Le NI que `lanceur` opposera au lancement de `sort`, grimoire compris (`castingNumberOf`) ; `null` pour une Prière ou sans NI chiffré. LDB 46 l.24 */
 export function niDuSortPour(s: EtatDIncantation, lanceur: Combatant, sort: SpellData, cat: Catalogue = catalogueDu(s)): number | null {
   if (castInfoIsPrayer(sort) || sort.cn == null) return null;
-  const effectif = effectiveSpellOf({ spellId: sort.id, grimoire: canCastFromGrimoire(lanceur, sort, cat) }, lanceur, cat) ?? sort;
+  const effectif = effectiveSpellOf({ spellId: sort.id, ...poseDuSupport({ ...s, catalogue: cat }, lanceur, sort, undefined) }, lanceur, cat) ?? sort;
   return castingNumberOf(effectif, magieDuLieu(s), [], lanceur, cat) ?? null;
 }
 
@@ -345,19 +360,19 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const lanceur = actorIn(s, pc.casterId);
   const cible = actorIn(s, pc.targetId);
   const cat = catalogueDu(s);
-  const sort = entreeDe('spells', pc.spellId, cat);
+  const sort = effectiveSpellOf(pc, lanceur ?? undefined, cat);
   if (!lanceur || !cible || !sort) return null;
   const res = pc.result;
   const priere = castInfoIsPrayer(sort);
   const montre = (reglage: ReglageDu<'incantation'>): boolean => seMontre(s, reglage);
   const choix = <V extends string | number | boolean>(reglage: ReglageDu<'incantation'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
     ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage, cat), choisie, options });
-  const effectif = effectiveSpellOf(pc, lanceur, cat) ?? sort;
-  const ni = priere ? null : res?.niRequired ?? castingNumberOf(effectif, magieDuLieu(s), [], lanceur, cat) ?? null;
-  const forme = pc.zone ? formeDuLancer(s, pc, effectif, lanceur, cat) : null;
-  const zoneAPoser = zoneNonPosee(pc) && ancreDeLaZdE(effectif) === 'point';
+  const ni = res?.niRequired ?? castingNumberOf(sort, magieDuLieu(s), pc.rituel?.niMods, lanceur, cat) ?? null;
+  const forme = pc.zone ? formeDuLancer(s, pc, sort, lanceur, cat) : null;
+  const zoneAPoser = zoneNonPosee(pc) && ancreDeLaZdE(sort) === 'point';
   const jet = res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null;
-  const apercu = previewCast(s, pc, lanceur, cible, effectif, jet, cat);
+  const apercu = castInfo(sort).sansTest ? null : previewCast(s, pc, lanceur, cible, sort, jet, cat);
+  const effetsOfferts = sortARegler(pc, cat)?.effects;
   const formes = conjureFormOptions(lanceur, cat);
   const optionsDeCibles = choixDeCiblesEnAttente(s);
   const valeurDeCibles = choixDeCiblesRetenu(optionsDeCibles, pc.choixDeCibles)?.id ?? null;
@@ -374,12 +389,12 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     sort: sort.label,
     priere,
     intitule: t(priere ? 'incantation.titrePriere' : 'incantation.titre'),
-    ni,
+    ni: castInfo(sort).requireNI ? ni : null,
     surSoi: lanceur.id === cible.id,
-    zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + 1 } : forme, aPoser: zoneAPoser } : null,
+    zone: forme ? { forme: forme.kind === 'disque' ? { kind: 'disque', cote: forme.rayon * 2 + (estContinue(echelleDe(s.scene)) ? 0 : 1) } : forme, aPoser: zoneAPoser } : null,
     jete: !!res,
-    ligne: {
-      label: ni === null ? t('cf.libelleDeLaPriere') : t('cf.libelleDuSort', { ni }),
+    ligne: apercu && {
+      label: libelleDuLancement(sort, ni),
       ...apercu,
       jet,
     },
@@ -390,10 +405,10 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
           { valeur: true, libelle: t('incantation.ton.discretement'), refus: refusDuReglage(s, 'discret') },
         ])
       : null,
-    effet: montre('effetAuChoix') && sort.effects?.kind === 'choix'
+    effet: montre('effetAuChoix') && effetsOfferts?.kind === 'choix'
       ? { ...choix('effetAuChoix', pc.effetAuChoix ?? optionsDuSortEnAttente(s)[0]?.id ?? null, optionsDuSortEnAttente(s).map((option) => ({
           valeur: option.id, libelle: dataLabel(option.label), refus: refusDuReglage(s, 'effetAuChoix'),
-        }))), libelle: dataLabel(sort.effects.invite) }
+        }))), libelle: dataLabel(effetsOfferts.invite) }
       : null,
     direction: montre('directionDePoussee')
       ? choix('directionDePoussee', pc.directionDePoussee ?? 'loin', capsDePousseeEnAttente(s).map((cap) => ({
@@ -422,6 +437,11 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
           valeur: c, libelle: t(`valeur.${c}`), refus: refusDuChoixCritique(s, c),
         })))
       : null,
+    blessures: montre('blessuresContreDR')
+      ? choix<number>('blessuresContreDR', null, Array.from({ length: blessuresContreDREnAttente(s)?.max ?? 0 }, (_, i) => ({
+          valeur: i + 1, libelle: String(i + 1), refus: refusDuReglage(s, 'blessuresContreDR'),
+        })))
+      : null,
     surincantation,
     crans: (surincantation?.axes ?? []).map(({ axe, pas, valeurs }) => choix(REGLAGE_DE_L_AXE[axe], pas, valeurs.map((n) => ({
       valeur: n, libelle: axe === 'option' ? t('incantation.cranDOption', { dr: n }) : String(n), refus: refusDuPasDeSurincantation(s, axe, n),
@@ -448,15 +468,15 @@ export type IssueDuLancer =
   | { id: 'nonMaitrisee'; competence: TestDesigne }
   | { id: 'touche'; coup: EntreeDuCoup };
 
-/** Issue de l'incantation ; `null` avant le jet, et pour un Sort lancé que l'opposition peut encore annuler ou a
- *  annulé : un Contre-sort attendu (`contreSortAttendu`), la cible principale qui résiste (#1004). LDB 46 l.22-32, l.156 */
+/** Issue de l'incantation ; `null` avant le jet, et pour un Sort que l'opposition peut encore annuler ou a annulé : un
+ *  Contre-sort attendu (`contreSortAttendu`) ou réussi, la cible principale qui résiste (#1004). LDB 46 l.22-32, l.156 */
 function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLancer | null {
   const pc = s.pendingCast;
   const res = pc?.result;
   if (!pc || !res) return null;
   const effectif = effectiveSpellOf(pc, actorIn(s, pc.casterId), catalogueDu(s));
   const primaire = effectif && s.pendingCastOpposition?.participants.find((p) => p.id === ciblesDeLIncantation(s, pc, effectif)[0]?.id);
-  const annule = res.cast && (
+  const annule = res.dispelled || res.cast && (
     contreSortAttendu(s, pc).length > 0
     || (!!primaire && (!primaire.result || primaire.result.resisted)));
   if (annule) return null;

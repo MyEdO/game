@@ -26,6 +26,8 @@ const doc = document(
     specsOpen: z.boolean().optional(),
     /** LDB 09 l.571 */
     specsSoeursDeBase: z.boolean().optional(),
+    /** LDB 09 l.312 */
+    specsDeBase: z.array(z.string()).optional(),
     /** CRB 038 l.218-302. Sollicitation particulière, en plus de movement et senses. */
     sollicitation: enumNomme({
       appuis: 'Appuis au sol', appuisIndispensables: 'Évitement sur les deux appuis', priseDouble: 'Prise des deux mains',
@@ -76,6 +78,7 @@ const doc = document(
       label: 'Autres Spécialisations de Base',
       hint: 'Posséder une Spécialisation de cette Compétence rend les autres de Base pour le porteur',
     },
+    specsDeBase: { label: 'Spécialisations de Base', hint: 'Spécialisations que tout personnage possède sans Augmentation' },
     sollicitation: { label: 'Sollicitation particulière du Test' },
     movement: {
       label: 'Compétence de déplacement',
@@ -105,9 +108,16 @@ const doc = document(
   /** LDB 09 l.40 */
   {
     exiges: ['desc', 'source'],
-    variantes: ['descRef', 'source', 'combatSubstitute', 'combatAdvantage'],
+    variantes: ['descRef', 'source', 'combatSubstitute', 'combatAdvantage', 'specsDeBase'],
     espace: { marqueurs: ['specsOpen'] },
-    affinerEntree: (entree) => entree.superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']])),
+    affinerEntree: (entree) => entree
+      .superRefine(exigerLesProvenances([['compteALaValeur', 'provenanceDeLaValeur', 'du compte dans la valeur']]))
+      .superRefine((v, ctx) => {
+        const { specs, specsDeBase } = v as { specs?: readonly { id: string }[]; specsDeBase?: readonly string[] };
+        specsDeBase?.forEach((spec, i) => {
+          if (!specs?.some((s) => s.id === spec)) ctx.addIssue({ code: 'custom', path: ['specsDeBase', i], message: `« ${spec} » n’est pas une spécialisation de la Compétence` });
+        });
+      }),
   },
 );
 

@@ -14,6 +14,7 @@ import { siegeDe, tenuParUnHumain } from './sieges';
 import { chooseEnemyAction, type EnemyTurnInput } from './monde/ai';
 import { decayZones, type BattleZone } from './monde/zones';
 import { emptyScene, type Scene } from './monde/scene';
+import { rayonDuCorps } from './monde/footprint';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 
 const GLOBE = 'globe-dore-de-gehenna';
@@ -103,8 +104,25 @@ describe('Vortex aléatoires : la pose et le premier déplacement', () => {
     expect([perdu(lu('lanceur')), perdu(lu('oppose'))]).toEqual([6, 6]);
   });
 
-  it('hors de la carte, il disparaît', () => {
+  it('sur une scène sans cases, il avance de sa distance exacte et touche ce que sa bande couvre (LDB 15 l.12 ; VDM 02 l.80-81)', () => {
+    const cote = Math.SQRT1_2;
+    /** Le point à `avant` unités du lanceur vers le nord-est, à `ecart` de l'axe. */
+    const aLAxe = (avant: number, ecart: number) => [10 + (avant + ecart) * cote, 10 - (avant - ecart) * cote] as const;
+    const depart = 2 + rayonDuCorps({}, 2) / 2;
+    const entreDeuxPas = depart + 1.5;
+    const { banc, lu, vortex } = ouvrirLeCombat(ennemi('dedans', ...aLAxe(entreDeuxPas, 1.97)), ennemi('dehors', ...aLAxe(entreDeuxPas, 2.03)));
+    banc.setState({ scene: { ...banc.getState().scene!, deplacement: 'libre' } });
+    lancer(banc, CENDRE);
+    jouer(banc, des({ metres: 9 }), 'NE');
+    const { centre } = vortex()[0].vortex!;
+    expect(Math.hypot(centre.x - 10, centre.y - 10)).toBeCloseTo(depart + 4.5);
+    expect(centre.x - 10).toBeCloseTo(10 - centre.y);
+    expect([perdu(lu('dedans')), perdu(lu('dehors')), perdu(lu('lanceur'))]).toEqual([6, 0, 0]);
+  });
+
+  it.each([undefined, 'libre' as const])('hors de la carte, il disparaît (déplacement : %s)', (deplacement) => {
     const { banc, vortex } = ouvrirLeCombat(ennemi('loin', 2, 22));
+    banc.setState({ scene: { ...banc.getState().scene!, ...(deplacement ? { deplacement } : {}) } });
     lancer(banc, CENDRE);
     jouer(banc, des({ metres: 20 }), 'E');
     expect(vortex()).toHaveLength(1);

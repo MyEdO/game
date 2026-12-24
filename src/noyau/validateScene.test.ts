@@ -570,6 +570,14 @@ describe('validateScene', () => {
    * champ sur tout Flow qui LANCE un Test. » Ce que le jet met en jeu appartient au document : aucun
    * dataset app-owned ne peut le servir, et personne ne peut le deviner à sa place.
    */
+  it('Test que jette l’interlocuteur : refusé hors d’une réponse de dialogue', () => {
+    const s = base();
+    const flow = testFlow({ skill: { id: 'perception' }, interlocuteur: true, stake: { authored: 'Se faire pincer' } }, EMPTY_FLOW, EMPTY_FLOW);
+    s.triggers.push({ id: 't-garde', rect: { x: 0, y: 0, w: 1, h: 1 }, flow });
+    s.dialogues.push({ id: 'papiers', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Vos papiers ?', choices: [{ id: 'presenter', label: 'Présenter', flow }] }] });
+    expect(validateScene([s], undefined, undefined, CAT).filter((w) => /personne ne le jette/.test(w.message)).map((w) => [w.level, w.refId])).toEqual([['error', 't-garde']]);
+  });
+
   it('nœud Test SANS enjeu → erreur ; avec enjeu authoré → aucune', () => {
     const s = base();
     s.triggers.push({

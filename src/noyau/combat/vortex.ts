@@ -5,7 +5,7 @@
  */
 import { casesDansLaPortee, rayonDuDisque } from '../../engine/grid';
 import { DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
-import { sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe } from '../../geometry/grid';
 import { quantiteParDR, valeurSansTirage } from '../../engine/formule';
 import { isOutOfAction } from '../../engine/conditions';
 import type { SpellData } from '../../data';
@@ -42,11 +42,14 @@ import {
   discTiles,
   entreeDeDeplacement,
   entreeDeZone,
+  inMapBounds,
+  semisDeLaPart,
   trajetDuVortex,
   type BattleZone,
   type VortexDeZone,
 } from '../monde/zones';
 import { meilleurCap } from '../monde/vortex';
+import type { Pt } from '../monde/path';
 
 type ZoneVortex = BattleZone & { id: string; vortex: VortexDeZone };
 const estVortex = (z: BattleZone): z is ZoneVortex => z.vortex !== undefined && z.id !== undefined;
@@ -79,7 +82,7 @@ export function invoquerLesVortex(get: Get, set: SetFn, lanceur: Combatant, zone
     const battle = garanti(get().battle, id, 'combat du vortex');
     battle.zones = [...(battle.zones ?? []), neuve];
     const { cap } = meilleurCap({ ...lanceur, pos: garanti(lanceur.pos, lanceur.id, 'case du lanceur') }, vortex.lancer.spell, vortex.mouvement, vortex.rayon,
-      battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue)), sceneMetresPerTile(get().scene), { landProb: 1, refEnemy: null, horizon: 1, catalogue: get().catalogue }, get().catalogue);
+      battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue)), get().scene, { landProb: 1, refEnemy: null, horizon: 1, catalogue: get().catalogue }, get().catalogue);
     if (n === 0) lignes.push(entreeDeZone(neuve, 'posee'));
     if (!pilote) { lignes.push(...lancerVers(get, set, id, cap)); continue; }
     pushChoice(set, (i) => ({
@@ -97,8 +100,8 @@ function lancerVers(get: Get, set: SetFn, id: string, cap: Dir8): EntreeDuJourna
   if (!v?.lanceur.pos) return v ? changer(get, set, v.zone, null) : [];
   const { zone, lanceur } = v;
   const { catalogue: cat, scene } = get();
-  const centre = centreAuContact({ ...lanceur, pos: v.lanceur.pos }, zone.vortex.rayon, cap, cat);
-  changer(get, set, zone, { ...zone, tiles: clampZoneTiles(discTiles(centre, zone.vortex.rayon, centre.z), scene?.dimensions), vortex: { ...zone.vortex, centre } });
+  const centre = centreAuContact(scene, { ...lanceur, pos: v.lanceur.pos }, zone.vortex.rayon, cap, cat);
+  changer(get, set, zone, { ...zone, tiles: clampZoneTiles(discTiles(centre, zone.vortex.rayon, centre.z, echelleDe(scene)), scene?.dimensions), vortex: { ...zone.vortex, centre } });
   const test = zone.vortex.mouvement.trajectoire;
   const difficulty = test.difficulty ?? 'intermediaire';
   if (surfaceOf(get, lanceur.id)) {
@@ -145,23 +148,23 @@ function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres
   const { zone, lanceur } = v;
   const { catalogue: cat, scene, battle } = get();
   const { rayon, mouvement, lancer, ephemere } = zone.vortex;
-  const mpt = sceneMetresPerTile(scene);
-  const trajet = trajetDuVortex(zone.vortex.centre, cap, casesDansLaPortee(metres, mpt));
+  const echelle = echelleDe(scene);
+  const trajet = trajetDuVortex(zone.vortex.centre, cap, casesDansLaPortee(metres, echelle), echelle);
   const centre = trajet[trajet.length - 1];
-  const surLaCarte = (r: number, centres = trajet) => clampZoneTiles(centres.flatMap((p) => discTiles(p, r, p.z)), scene?.dimensions);
-  const tiles = surLaCarte(rayon, [centre]);
+  const surLaCarte = (centres: readonly Pt[]) => clampZoneTiles(centres.flatMap((p) => discTiles(p, rayon, p.z, echelle)), scene?.dimensions);
+  const tiles = surLaCarte([centre]).filter((t) => semisDeLaPart(t).some((p) => inMapBounds(scene?.dimensions, p)));
   const arrivee: ZoneVortex = { ...zone, tiles, vortex: { ...zone.vortex, centre, deplaceAu: garanti(battle, zoneId, 'combat du vortex').round } };
   const lignes = [entreeDeDeplacement(zone, cap, metres), ...changer(get, set, zone, tiles.length && !ephemere ? arrivee : null)];
-  bus.emit(EVT.ANIM_AOE, { de: lanceur.id, centre, tiles: surLaCarte(rayon), sort: lancer.spell.id });
+  bus.emit(EVT.ANIM_AOE, { de: lanceur.id, centre, tiles: surLaCarte(trajet), sort: lancer.spell.id });
   const presents = garanti(get().battle, zoneId, 'combat du vortex').combatants.filter((c) => !isOutOfAction(c, cat));
   const coeur = mouvement.coeur;
-  lignes.push(...toucherParLeVortex(get, set, lanceur, lancer, balayes(presents, trajet, rayon), coeur && {
-    effets: coeur.effets, cibles: balayes(presents, trajet, rayonDuDisque('diameter', valeurSansTirage(coeur.diametre, lanceur, cat), mpt)),
+  lignes.push(...toucherParLeVortex(get, set, lanceur, lancer, balayes(scene, presents, trajet, rayon, cat), coeur && {
+    effets: coeur.effets, cibles: balayes(scene, presents, trajet, rayonDuDisque('diameter', valeurSansTirage(coeur.diametre, lanceur, cat), echelle), cat),
   }));
   const petits = mouvement.petits;
   if (petits && cap && metres <= petits.jusquA && tiles.length) {
     const nombre = Math.min(petits.max, quantiteParDR(petits.nombre, { drDIncantation: lancer.res.sl, drDOption: lancer.drDOption }, lanceur, cat));
-    for (let n = 0; n < nombre; n++) produireUnPetit(get, set, arrivee, petits, rayonDuDisque('diameter', valeurSansTirage(petits.diametre, lanceur, cat), mpt));
+    for (let n = 0; n < nombre; n++) produireUnPetit(get, set, arrivee, petits, rayonDuDisque('diameter', valeurSansTirage(petits.diametre, lanceur, cat), echelle));
   }
   set(touchActors(get()));
   return lignes;
@@ -173,7 +176,7 @@ function produireUnPetit(get: Get, set: SetFn, parent: ZoneVortex, petits: NonNu
   const { lancer } = parent.vortex;
   const { perRound: _perRound, onCross: _onCross, ...zone } = parent;
   const petit: ZoneVortex = {
-    ...structuredClone(zone), id: get().forgerUnId('zone'), tiles: clampZoneTiles(discTiles(parent.vortex.centre, rayon, parent.vortex.centre.z), get().scene?.dimensions), // #2097
+    ...structuredClone(zone), id: get().forgerUnId('zone'), tiles: clampZoneTiles(discTiles(parent.vortex.centre, rayon, parent.vortex.centre.z, echelleDe(get().scene)), get().scene?.dimensions), // #2097
     vortex: structuredClone({ ...parent.vortex, rayon, ephemere: true as const, mouvement: { mouvements, distance, trajectoire }, lancer: { ...lancer, spell: { ...lancer.spell, damage: petits.degats, effects: petits.effets as SpellData['effects'] } } }), // #2097
   };
   const battle = garanti(get().battle, petit.id, 'combat du vortex');

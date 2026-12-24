@@ -553,7 +553,7 @@ describe('la table lue par une valeur (ADE3 07 l.27-29)', () => {
 });
 
 describe('l’Entreprise de départ, à l’Étape 5 de la création (ADE3 06 l.20, l.24)', () => {
-  const RICHESSE = toBrass(draftWealth(brouillonComplet(), 1, CAT).montant);
+  const RICHESSE = toBrass(draftWealth(brouillonComplet(), 1, CAT)!.montant);
   const APPORT = 3;
   const depart = (id: string, apport: number, creancier?: string): EntrepriseDeDepart => ({ sorte: sorte(id), apport, ...(creancier === undefined ? {} : { creancier }) });
   const refus = (e: EntrepriseDeDepart) => validateStep(withEntrepriseDeDepart(brouillonComplet(), e), 'trappings', CAT);
@@ -616,19 +616,20 @@ describe('l’Entreprise de départ posée sur la carte (ADE3 06 l.20, l.24 ; My
     expect([batis(banc), entreprise(banc, 'r1'), fiche('r1')]).toEqual([[[BANDE, 1]], BANDE_FONDEE, undefined]);
   });
 
-  it('recrutée puis remplacée par elle-même : une seule Entreprise, bâtie une fois', () => {
-    ouvrir();
+  it('recrutée puis éditée avant la partie : une seule Entreprise, bâtie une fois à l’entrée en scène', () => {
     g().recruterLeHeros(fondateur('r1'));
     g().remplacerLeHeros('r1', fondateur('r1'));
+    ouvrir();
     expect([batis(banc), entreprise(banc, 'r1'), fiche('r1')]).toEqual([[[BANDE, 1]], BANDE_FONDEE, undefined]);
   });
 
-  it('éditée en place : l’Entreprise de départ reste celle que la Richesse de départ a payée, la bourse aussi', () => {
-    ouvrir();
+  it('éditée avant la partie : l’Entreprise de départ et la bourse, son apport débité, sont celles du brouillon', () => {
     g().recruterLeHeros(engage('r1'));
     const avant = bourse(banc, 'r1');
     g().remplacerLeHeros('r1', fondateur('r1'));
-    expect([batis(banc), g().entreprises, fiche('r1'), bourse(banc, 'r1')]).toEqual([[], {}, undefined, avant]);
+    expect([fiche('r1'), bourse(banc, 'r1')]).toEqual([{ sorte: sorte(BANDE), apport: APPORT, creancier: PRETEUR }, avant - APPORT]);
+    g().remplacerLeHeros('r1', engage('r1'));
+    expect([fiche('r1'), bourse(banc, 'r1')], 'rééditée sans Entreprise').toEqual([undefined, avant]);
   });
 });
 

@@ -105,7 +105,7 @@ export const CREATION: Parcours<PageDeCreation> = {
         'rangee-3': { zone: CORPS, ids: ['physique', 'age', 'taille', 'yeux', 'cheveux'], piece: 'physique', rubrique: 'Physique', note: 'un seul tirage', filet: true },
         'rangee-4': { zone: CORPS, ids: ['choixYeux', 'choixSecondeCouleur'], piece: 'liste' },
       },
-      detail: { ruban: 'Identité', ids: ['age', 'taille', 'yeux', 'cheveux', 'motivation', 'ambition/'], piece: 'identite' },
+      detail: { ruban: 'Identité', ids: ['age', 'taille', 'yeux', 'cheveux', 'motivation'], piece: 'identite' },
     },
     presentation: {
       classe: 'serre ident',

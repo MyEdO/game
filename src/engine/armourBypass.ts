@@ -1,11 +1,12 @@
 /** LDB 62 l.270 ; LDB 63 l.13 ; LDB 85 l.39 */
-import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, Weapon } from './types';
+import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, ItemInstance, Weapon } from './types';
 import type { TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
-import { paParMatiereA, piecesPorteesA } from './items';
-import { bouclierQuiCompte } from './qualities/dispatch';
+import { paParMatiereA, wornArmourPoints } from './items';
+import { piecesPorteesA } from './pieceDArmure';
+import { bouclierQuiCompte, estUnObjetMagique, resolveQualities } from './qualities/dispatch';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { effetsAgissants } from './suspension';
 export type { ArmourBypass };
@@ -21,14 +22,14 @@ export interface SourceDArmure { pa: number; matiere: MatiereDArmure | undefined
 
 /** LDB 63 l.13 ; LDB 85 l.39 ; CRB 087 l.89 ; #1463 ; #6986 */
 export function sourcesDArmureA(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): SourceDArmure[] {
-  const pieces = piecesPorteesA(c, loc).flatMap((i) => paParMatiereA(i, loc, cat).map((p): SourceDArmure => ({ ...p, portee: true })));
+  const pieces = piecesPorteesA(c, loc, cat).flatMap((i) => paParMatiereA(i, loc, cat).map((p): SourceDArmure => ({ ...p, portee: true })));
   const trait = sourceDuTraitA(c, loc, cat);
   return trait ? [...pieces, trait] : pieces;
 }
 
 /** Les PA du bouclier qui compte pour `c` (`bouclierQuiCompte`), 0 sans lui. CRB 021 l.592 ; CRB 087 l.34 */
 export function paDuBouclier(c: Pick<Combatant, 'weapons' | 'bouclierAFrappe' | 'items'>, cat: Catalogue = catalogueDuProcessus()): number {
-  return bouclierQuiCompte(c, undefined, cat)?.pa ?? 0;
+  return bouclierQuiCompte(c, undefined, 'melee', cat)?.pa ?? 0;
 }
 
 /** Les PA PORTÉS par `c`, sommés sur ses Localisations : ceux de `armourPhysiqueAt` hors l'armure du Trait qui n'est pas
@@ -102,7 +103,12 @@ export const effetsDArmureContre = (c: Pick<Combatant, 'activeEffects'>, attaque
 const magicAPOf = (c: Combatant, attaque: Weapon['type'] | undefined): number =>
   Math.max(0, effetsDArmureContre(c, attaque).reduce((s, e) => s + (e.apAll ?? 0), 0));
 
-/** Points de PA IGNORÉS par `bypass` à la Localisation `loc`, bornés à `totalAP` (jamais négatif). */
+/** Les PA à `loc` des pièces portées que retient `garde`, comptés avec leur couche. */
+const paDesPieces = (c: Combatant, loc: HitLocation, garde: (i: ItemInstance) => boolean, cat: Catalogue): number =>
+  wornArmourPoints(piecesPorteesA(c, loc, cat).filter(garde), undefined, cat)[loc];
+
+/** Points de PA IGNORÉS par `bypass` à la Localisation `loc`, bornés à `totalAP` (jamais négatif) ; `paMagiquesDuCoup`, ceux
+ *  d'un bouclier magique que le coup oppose. ADE II 04 l.139, l.349, l.385 */
 export function bypassedAP(
   target: Combatant,
   loc: HitLocation,
@@ -110,12 +116,15 @@ export function bypassedAP(
   totalAP: number,
   cat: Catalogue = catalogueDuProcessus(),
   attaque?: Weapon['type'],
+  paMagiquesDuCoup = 0,
 ): number {
   if (!bypass || totalAP <= 0) return 0;
   if (bypass === 'all') return totalAP;
   if (typeof bypass === 'number') return Math.min(totalAP, Math.max(0, bypass));
   if (bypass === 'metal') return Math.min(totalAP, metalAPAt(target, loc, cat));
-  if (bypass === 'nonMagic') return Math.max(0, totalAP - magicAPOf(target, attaque));
+  if (bypass === 'nonMagic') return Math.max(0, totalAP - magicAPOf(target, attaque) - paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) - paMagiquesDuCoup);
+  // ADE II 04 l.139
+  if (bypass === 'pointsFaibles') return Math.min(totalAP, paDesPieces(target, loc, (i) => resolveQualities(i, cat).some((q) => q.caps?.apIgnoredOnImpaleCrit), cat));
   // LDB 62 l.270
   if (bypass === 'nonMetal') return Math.min(totalAP, nonMetalTypedAPAt(target, loc, cat));
   return 0;

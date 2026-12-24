@@ -123,6 +123,10 @@
                 {
                   "op": "narrative",
                   "text": "Conservation : Vous préservez jusqu'à une journée de vivres."
+                },
+                {
+                  "op": "piecesMaintenues",
+                  "enc": 2
                 }
               ]
             }
@@ -876,7 +880,7 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "muet"
+                    "op": "sansVoix"
                   },
                   {
                     "op": "polymorph",
@@ -926,7 +930,7 @@
                     "on": "target",
                     "ops": [
                       {
-                        "op": "muet"
+                        "op": "sansVoix"
                       },
                       {
                         "op": "polymorph",
@@ -1009,7 +1013,7 @@
                   }
                 },
                 {
-                  "op": "muet"
+                  "op": "sansVoix"
                 },
                 {
                   "op": "narrative",
@@ -1080,7 +1084,7 @@
                   "mod": 20
                 },
                 {
-                  "op": "muet"
+                  "op": "sansVoix"
                 },
                 {
                   "op": "narrative",
@@ -4651,6 +4655,10 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "id": "aucune",
+                      "label": "Aucune"
                     }
                   ]
                 }
@@ -14410,7 +14418,7 @@
                             "text": "Bête indomptée : Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler."
                           },
                           {
-                            "op": "muet"
+                            "op": "sansVoix"
                           },
                           {
                             "op": "effetsDeclenches",

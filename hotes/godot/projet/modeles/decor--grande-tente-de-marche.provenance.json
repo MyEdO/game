@@ -1,0 +1,13 @@
+{
+  "model": "decor--grande-tente-de-marche.glb",
+  "model_sha256": "232cff8fdbaa25ec65489b887131663a8db108cfc23bf65eabbf19cd779b6e3e",
+  "importe_le": "2026-12-23",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

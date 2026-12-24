@@ -17,13 +17,28 @@ import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
 import { windsModLine } from '../engine/windsOfMagic';
-import type { Jeu } from './etat';
+import { passifsDesObjetsPortes } from '../engine/passifsDObjet';
+import { porteeEnCases } from '../engine/grid';
+import { sceneMetresPerTile } from '../geometry/grid';
+import { castInfoIsPrayer, type SpellLike } from '../engine/magic';
+import { ignoreLesVentsDefavorables } from '../engine/effetsActifs';
+import type { BattleState, Jeu } from './etat';
+import type { PendingCast } from './pendings';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux } from './flowTypes';
 import { currentTargetingMode, type OptionsDuClic } from './targetingModes';
 import { hoverTargeting } from './targeting';
 import { isOutOfAction } from '../engine/conditions';
-import { apresLeReport, ecrireActeur, inBattleId, possessionsDesBetesTouchees } from './monde/combatants';
+import {
+  apresLeReport,
+  ecrireActeur,
+  fichesDeLaCourse,
+  inBattleId,
+  possessionsDesBetesTouchees,
+  acteursEnJeu,
+} from './monde/combatants';
 import { combatantAtTile } from './monde/combatGeometry';
+import { distanceDeCombat } from './monde/footprint';
 import { pointDeCase, type Pt } from './monde/path';
 import { champAttendSaFenetre } from './targetingHolder';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
@@ -31,22 +46,21 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 /** SEULE couture de re-rendu après mutation EN PLACE d'un acteur : notifie les ensembles que lit le jeu
  *  (`acteursEnJeu`) — la file de combat (`battle.combatants`) en combat, et après le report (`apresLeReport`, #4860) le
  *  groupe, les réserves des compagnies (#5252) et les détenus ; hors combat les mêmes (`ecrireActeur`,
- *  MyEdO/game#5251), la série d'attaques subies, l'hôte de ses combattants, les PNJ de scène hébergés (`pnjsHeberges`),
- *  et les bêtes qui suivent le groupe, dont la projection écrit son état de corps (`possessionsDesBetesTouchees`, #4804, #6143). */
+ *  MyEdO/game#5251), la série d'attaques subies et la poursuite, hôtes de leurs combattants, les PNJ de scène hébergés (`pnjsHeberges`) ;
+ *  dans les trois cas, les bêtes lues par leur projection, qui écrit leur état de corps (`possessionsDesBetesTouchees`, #4804,
+ *  #6143, #7465). */
 export function touchActors(state: Jeu): PatchDeFlux {
-  if (state.battle && !apresLeReport(state)) {
-    const possessions = possessionsDesBetesTouchees(state);
-    return { battle: { ...state.battle, combatants: [...state.battle.combatants] }, ...(possessions !== state.possessions ? { possessions } : {}) };
-  }
-  const horsDuGroupe = [...state.compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id)), ...state.detenus.map((d) => d.heros.id)];
-  if (state.battle) return ecrireActeur(state, horsDuGroupe, (h) => h);
   const possessions = possessionsDesBetesTouchees(state);
-  return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };
+  const betes = possessions !== state.possessions ? { possessions } : {};
+  if (state.battle && !apresLeReport(state)) return { battle: { ...state.battle, combatants: [...state.battle.combatants] }, ...betes };
+  const horsDuGroupe = [...state.compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id)), ...state.detenus.map((d) => d.heros.id)];
+  if (state.battle) return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...betes };
+  return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.sequence && fichesDeLaCourse(state).length ? { sequence: { ...state.sequence } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...betes };
 }
 
 /**
- * Contexte « Magie des mers » (MDG 02 l.178-186, `DomainData.seaModifier`) pour les
- * jets de Focalisation et d'Incantation : en mer = en VOYAGE maritime (`travelPlan.mode === 'mer'`) OU en COMBAT
+ * Contexte « Magie des mers » (MDG 02 l.178-186, `DomainData.seaModifier`) pour l’étape de
+ * Focalisation et `resolveCasting` : en mer = en VOYAGE maritime (`travelPlan.mode === 'mer'`) OU en COMBAT
  * d'abordage sur le NAVIRE DE CAMPAGNE (sa coque est un combattant du combat
  * en cours — même détection que la persistance de coque en fin de combat, `combatFlow.ts`
  * `finishBattle`). `wind` = la météo du jour du voyage maritime (`travelPlan.sea.weather.vent`,
@@ -57,14 +71,43 @@ export function seaMagicContext(state: Jeu): { atSea: boolean; wind: string | un
   const vessel = state.vessel;
   const boarding = !!state.battle?.combatants.some((c) => estLeNavireDeCampagne(c, vessel));
   const atSea = state.travelPlan?.mode === 'mer' || boarding;
-  return { atSea, wind: atSea ? state.travelPlan?.sea?.weather.vent : undefined };
+  return { atSea, wind: atSea ? state.travelPlan?.sea?.weather?.vent : undefined };
 }
 
-/** La ligne des Vents COURANTS qu'annonce un jet d'Incantation ou de Focalisation : au `lanceur` qui les a
- *  perçus avant le dé, à tous une fois le dé tombé. `null` sans Vents actifs. LDB 46 l.179-190 */
-export function ventsAnnonces(battle: Jeu['battle'], lanceur: string, jete: boolean): ModLine | null {
-  const vents = battle?.windsOfMagic;
-  return vents && (jete || vents.revealed.includes(lanceur)) ? windsModLine(vents) : null;
+/** Des Vents tirés : ceux du combat (`BattleState.windsOfMagic`), ou d'un lancement (`ventsDuLancement`). */
+type Vents = BattleState['windsOfMagic'];
+
+/** Les Vents où `pc` se lance : ceux du combat, sinon ceux que ce lancement a tirés, lus de tous.
+ *  LDB 46 l.179-190 ; ADE II 04 l.181 */
+export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<PendingCast, 'vents'> | null): Vents {
+  return s.battle?.windsOfMagic ?? (pc?.vents && { ...pc.vents, connusDe: ['groupe', 'neutre', 'hostile'] });
+}
+
+/** `lanceur` est-il à portée d'un porteur dont l'objet attire les Vents (op `ventsSurLesSorts`), lui-même compris ; hors
+ *  combat, sans plateau, chaque acteur en jeu l'est. ADE II 04 l.181 */
+export function exposeAuxVents(s: Jeu, lanceur: Combatant, cat: Catalogue): boolean {
+  return acteursEnJeu(s).some((w) => passifsDesObjetsPortes(w, cat).some(({ ops }) => ops.some((op) => op.op === 'ventsSurLesSorts'
+    && (!s.battle || w.id === lanceur.id
+      || (!!w.pos && !!lanceur.pos && distanceDeCombat(s.scene, w, lanceur, cat) <= porteeEnCases(op.radiusMeters, sceneMetresPerTile(s.scene)))))));
+}
+
+/** Modificateur de `vents` au Test de `lanceur`, lu par le jet naturel d'Incantation (`jetNaturelDIncantation`) et l'étape
+ *  de Focalisation (`etapeDeFocalisation`) ; 0 sans Vents. LDB 46 l.179-190 */
+export function windsMagicModOf(vents: Vents, lanceur: Combatant, sort: SpellLike): number {
+  return ventsSubis(vents, lanceur, sort)?.mod ?? 0;
+}
+
+/** Les Vents que subit le Test de `lanceur` pour `sort` : aucun pour une Prière, ni défavorables pour qui les ignore.
+ *  LDB 46 l.181 ; ADE II 04 l.451 */
+function ventsSubis(vents: Vents, lanceur: Combatant, sort: SpellLike) {
+  return !vents || castInfoIsPrayer(sort) || (vents.mod < 0 && ignoreLesVentsDefavorables(lanceur)) ? undefined : vents;
+}
+
+/** La ligne de `vents` qu'annonce un jet d'Incantation ou de Focalisation : avant le dé, seulement connus de son camp
+ *  (Seconde vue) ; une fois le dé tombé, toujours. `null` sans Vents actifs. LDB 46 l.179-190 */
+export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike, jete: boolean): ModLine | null {
+  const subis = ventsSubis(vents, lanceur, sort);
+  return subis && (jete || subis.connusDe.includes(campOf(lanceur))) ? windsModLine(subis) : null;
 }
 
 /**
@@ -138,7 +181,7 @@ export function intentionDuClicDeCase(get: Get, tuile: Pt): IntentionDuClicDeCas
   if (!battle || battle.over) return null;
   const { x, y } = tuile;
   const z = tuile.z ?? 0;
-  const occupant = combatantAtTile(battle.combatants, x, y, z);
+  const occupant = combatantAtTile(get().scene, battle.combatants, x, y, z);
   if (occupant) return combatantClickActs(get, occupant) ? { kind: 'combattant', id: occupant.id } : null;
   return { kind: 'case', pt: pointDeCase(x, y, z) };
 }

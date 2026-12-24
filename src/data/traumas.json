@@ -598,7 +598,7 @@
       "atteinte": "parole",
       "ops": [
         {
-          "op": "muet"
+          "op": "sansVoix"
         }
       ]
     },
@@ -612,7 +612,7 @@
         "mod": -100
       },
       {
-        "op": "muet"
+        "op": "sansVoix"
       }
     ],
     "descRef": {
@@ -936,7 +936,7 @@
           "sec": "blessures-critiques-a-la-tete",
           "secOcc": 1,
           "row": "Blessure majeure à l'oreille",
-          "col": "Pts de Blessure Effets supplémentaires",
+          "col": "Effets supplémentaires",
           "sum": "1da6d5da465025ad"
         }
       ]
@@ -975,7 +975,7 @@
           "sec": "blessures-critiques-a-la-tete",
           "secOcc": 1,
           "row": "Blessure spectaculaire",
-          "col": "Pts de Blessure Effets supplémentaires",
+          "col": "Effets supplémentaires",
           "sum": "9c4afb2b05a767f2"
         }
       ]
@@ -1019,7 +1019,7 @@
           "sec": "blessures-critiques-a-la-tete",
           "secOcc": 1,
           "row": "Nez cassé",
-          "col": "Pts de Blessure Effets supplémentaires",
+          "col": "Effets supplémentaires",
           "sum": "684cd407b44ea816"
         }
       ]

@@ -8,7 +8,7 @@ import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './ba
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
-import { attachMutation } from '../engine/corruption';
+import { attacherLaMutation } from '../engine/items';
 import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { campaignStart, dayIndex, echeancesFranchies, MINUTES_PER_DAY, minutesParSemaine, rangDuMois, semainesCompletes } from '../engine/clock';
@@ -89,7 +89,7 @@ describe('`echeancesFranchies`', () => {
 describe('laisser passer le temps', () => {
   it('Haine sporadique : le re-ciblage du jour se lit au journal et au bilan', () => {
     const h = heros('h');
-    attachMutation(h, { ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7));
+    attacherLaMutation(h, { ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7), []);
     const banc = ouvrir([h]);
     const entrees = capterLesEntrees(banc);
     banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
@@ -163,7 +163,7 @@ describe('le nombre d’échéances sur les chemins du jeu', () => {
 describe('un saut en une fois ou en dix', () => {
   const jouer = (sauts: number): { ordre: string[]; cibles: unknown[] } => {
     const a = heros('a', 'quotidien', 'hebdomadaire');
-    attachMutation(a, { ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7));
+    attacherLaMutation(a, { ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7), []);
     const banc = ouvrir([a, heros('b', 'dix-minutes', 'quotidien')]);
     const entrees = capterLesEntrees(banc);
     seedBattleRng(11);

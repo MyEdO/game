@@ -172,7 +172,7 @@ const BASE_DU_PROJET = { ...BIB, ...bibliothequeDe(catalogueDeTest({
   }],
   'creatures.json': [{
     id: CREATURE, type: 'creatures', label: 'Créature de la composition', source: SOURCE, title: null, folder: null,
-    char: {}, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: ESPECE_DE_BASE },
+    char: {}, traits: [], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: ESPECE_DE_BASE }, sansRecolte: 'Créature de banc.',
   }],
   'species.json': [espece(ESPECE_DE_BASE, SOURCE)],
   'classes.json': [{ id: CLASSE, type: 'classes', label: 'Classe de la composition', desc: 'Classe de test.', source: SOURCE, trappings: [] }],

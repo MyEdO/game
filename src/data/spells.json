@@ -671,7 +671,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "attackWardFM"
+                "op": "attackWardFM",
+                "difficulty": "accessible"
               }
             ]
           }
@@ -1346,6 +1347,10 @@
               {
                 "op": "narrative",
                 "text": "Conservation : Vous préservez jusqu'à une journée de vivres."
+              },
+              {
+                "op": "piecesMaintenues",
+                "enc": 2
               }
             ]
           }
@@ -1356,7 +1361,8 @@
       "book": "livre-de-base",
       "page": 240
     },
-    "family": "mineure"
+    "family": "mineure",
+    "maison": "ZI 13 l.407 : le sort garde 2 points d’Encombrement de pièces de créature au plus, les plus précieuses d’abord ; il ne touche pas au-delà, le lanceur est avisé."
   },
   {
     "id": "coup-de-vent",
@@ -4217,7 +4223,7 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "muet"
+                  "op": "sansVoix"
                 },
                 {
                   "op": "polymorph",
@@ -4275,7 +4281,7 @@
                   "on": "target",
                   "ops": [
                     {
-                      "op": "muet"
+                      "op": "sansVoix"
                     },
                     {
                       "op": "polymorph",
@@ -4430,7 +4436,7 @@
                 }
               },
               {
-                "op": "muet"
+                "op": "sansVoix"
               },
               {
                 "op": "narrative",
@@ -4592,7 +4598,7 @@
                 "mod": 20
               },
               {
-                "op": "muet"
+                "op": "sansVoix"
               },
               {
                 "op": "narrative",
@@ -4653,7 +4659,7 @@
           "sec": "maitre-de-la-bete",
           "secOcc": 1,
           "b0": 3,
-          "b1": 3,
+          "b1": 4,
           "sum": "f223bc08f2977c19"
         }
       ]
@@ -7821,7 +7827,6 @@
     },
     "family": "arcane",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale"
     }
   },
@@ -9187,6 +9192,7 @@
     "variants": [
       {
         "when": {
+          "coeur": "4e",
           "rule": "magie-vdm-incantation"
         },
         "desc": "Alors que vous tendez les mains, elles semblent desséchées, voire squelettiques, et drainent *Shyish* du corps de votre cible. Ce Sort est considéré comme un *Projectile magique*  avec Dégâts +6 qui ignore le Bonus d'Endurance et les PA. Pour chaque tranche de 2 Points de Blessure infligés, vous pouvez récupérer 1 Point de Blessure jusqu'à atteindre votre maximum.",
@@ -9195,6 +9201,12 @@
           "book": "vents-de-la-magie",
           "page": 122
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "contactALaMain": true
       }
     ]
   },
@@ -10472,7 +10484,20 @@
       "kind": "special",
       "text": "Spécial"
     },
-    "desc": "En touchant la terre, vos sens circulent à travers Ghyran en repérant la zone avoisinante. Après avoir communié pendant 1 minute, vous percevez une carte mentale détaillée de toutes les caractéristiques naturelles – reliefs, forêts, rivières, mais pas les zones habitées – à portée. Les zones habitées peuvent être sous-entendues – zones de terrain dégagées, ou tranchées creusées, par exemple. Chaque fois que vous augmentez la portée avec un DR, ajoutez +1 minute le temps de communication avec le terrain.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "configuration-du-terrain",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d05917f5c6e87306"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -12479,6 +12504,10 @@
                         ]
                       }
                     }
+                  },
+                  {
+                    "id": "aucune",
+                    "label": "Aucune"
                   }
                 ]
               }
@@ -15079,7 +15108,6 @@
     },
     "family": "chaos",
     "opposed": {
-      "kind": "resist",
       "characteristic": "intelligence"
     }
   },
@@ -23307,9 +23335,9 @@
           "kind": "blocs",
           "sec": "edifice-illumine",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 5,
-          "sum": "4c87de434879c658"
+          "b0": 4,
+          "b1": 6,
+          "sum": "bc54c60e83b5db29"
         }
       ]
     },
@@ -26016,7 +26044,7 @@
                 "op": "noBreath"
               },
               {
-                "op": "muet"
+                "op": "sansVoix"
               }
             ]
           }
@@ -26033,7 +26061,6 @@
     "family": "arcane",
     "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035.",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale",
       "garde": {
         "kind": "relation",
@@ -28942,7 +28969,7 @@
                       "text": "Charme changeant : La cible semble être morte, même avec un examen minutieux. Ses sens continuent de fonctionner, mais elle ne peut ni bouger ni parler."
                     },
                     {
-                      "op": "muet"
+                      "op": "sansVoix"
                     }
                   ]
                 }
@@ -28978,7 +29005,6 @@
     },
     "family": "arcane",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale",
       "garde": {
         "kind": "relation",
@@ -30268,7 +30294,6 @@
     },
     "family": "arcane",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale"
     }
   },
@@ -31800,9 +31825,9 @@
           "kind": "blocs",
           "sec": "membre-fletri",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 4,
-          "sum": "bd7e66be9b71f3ed"
+          "b0": 4,
+          "b1": 5,
+          "sum": "926e53edb6ba57de"
         }
       ]
     },
@@ -34348,7 +34373,7 @@
                           "text": "Bête indomptée : Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler."
                         },
                         {
-                          "op": "muet"
+                          "op": "sansVoix"
                         },
                         {
                           "op": "effetsDeclenches",
@@ -35549,7 +35574,6 @@
     "family": "arcane",
     "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035. Type de la bête déterminé par le MJ : le lanceur choisit parmi celles que le livre cite pour lui, homme-bête, sorcier dissident et Chaos d’un côté, tout autre lanceur de l’autre.",
     "opposed": {
-      "kind": "resist",
       "characteristic": "force-mentale",
       "garde": {
         "kind": "relation",
@@ -36474,7 +36498,11 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
+      "kind": "bete",
+      "traits": [
+        "familier-cree",
+        "fabrique"
+      ],
       "text": "L'un de vos Fabriqué ou de vos familiers"
     },
     "duration": {
@@ -37574,14 +37602,29 @@
           "sec": "creer-un-familier",
           "secOcc": 1,
           "b0": 6,
-          "b1": 8,
-          "sum": "4d714a1465ad1d79"
+          "finSec": "traits-de-familier",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "5239baf344b5c976"
         }
       ]
     },
     "effects": {
       "kind": "sequence",
-      "etapes": []
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "naitreLeFamilier"
+              }
+            ]
+          }
+        }
+      ]
     },
     "source": {
       "book": "vents-de-la-magie",
@@ -37596,8 +37639,224 @@
       "components": "Vous devez préparer un réceptacle convenable pour le familier. Cela peut être presque n'importe quoi, d'une marionnette à un chat domestique, en passant par un petit squelette ou un grimoire. Vous trouverez plus d'information sur les réceptacles à la page 180. Une idée ou un concept peuvent servir de réceptacle, mais, dans ce cas, doublez le NI.",
       "conditions": "Il n'y a pas de condition nécessaire.",
       "sacrifices": "Les familiers constituent un investissement important. Durant le Rituel, le lanceur de sorts doit définitivement abandonner au choix 1 Point de Blessure, de Destin ou de Résilience.",
-      "consequences": "Le Rituel échoue et le réceptacle est détruit."
-    }
+      "consequences": "Le Rituel échoue et le réceptacle est détruit.",
+      "familier": {
+        "domaineDuChaos": {
+          "id": "demonologie"
+        },
+        "supplementaire": {
+          "ni": {
+            "multiply": 0,
+            "delta": 80,
+            "source": {
+              "book": "vents-de-la-magie",
+              "page": 29
+            }
+          },
+          "sacrifices": 2
+        },
+        "traits": [
+          {
+            "trait": {
+              "id": "amphibie"
+            },
+            "ni": {
+              "delta": 20,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "foulee"
+            },
+            "ni": {
+              "delta": 10,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "infravision"
+            },
+            "ni": {
+              "delta": 5,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "protection",
+              "value": 10
+            },
+            "ni": {
+              "delta": 30,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "sans-bras"
+            },
+            "ni": {
+              "delta": -10,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "sans-odorat"
+            },
+            "ni": {
+              "delta": -5,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "sans-parole"
+            },
+            "ni": {
+              "delta": -10,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "taille",
+              "arg": "minuscule"
+            },
+            "ni": {
+              "delta": -10,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "taille",
+              "arg": "tresPetite"
+            },
+            "ni": {
+              "delta": -5,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          },
+          {
+            "trait": {
+              "id": "vol",
+              "value": 20
+            },
+            "ni": {
+              "delta": 20,
+              "source": {
+                "book": "vents-de-la-magie",
+                "page": 30
+              }
+            }
+          }
+        ],
+        "idee": {
+          "multiply": 2,
+          "source": {
+            "book": "vents-de-la-magie",
+            "page": 29
+          },
+          "maison": "Valeur maison : le NI double après le tarif du familier supplémentaire et les Traits, avant le grimoire et l’Activité ; le livre ne dit pas l’ordre. #7465"
+        }
+      },
+      "sacrifice": {
+        "kind": "choix",
+        "invite": "Sacrifice du Rituel",
+        "options": [
+          {
+            "id": "blessures",
+            "label": "1 point de Blessures, perdu de votre maximum",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "attrMod",
+                    "attr": "wounds",
+                    "mod": -1,
+                    "auTotal": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "destin",
+            "label": "1 Point de Destin",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "gainResource",
+                    "resource": "fate",
+                    "amount": -1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "resilience",
+            "label": "1 Point de Résilience",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "gainResource",
+                    "resource": "perteDeResilience",
+                    "amount": -1
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "maison": "Valeurs maison (#7465) : le troisième familier et les suivants coûtent autant que le second ; seuls comptent les familiers créés encore en vie. Le réceptacle est un objet du sac du lanceur, détruit dès le début du Rituel, réussi ou manqué. Un lanceur de la seule Magie du Chaos crée son familier sous le Domaine de la Démonologie, que le livre range sur la même ligne. Un Trait qui ôte à une catégorie ce qui la fait lui est refusé : « Sans parole » au familier de sorts, qui n’incanterait plus, « Sans bras » au familier de combat, qui ne tiendrait plus ses armes. Un familier ne crée ni ne lie de familier : c’est un sorcier qui « imprègne le réceptacle » (VDM 02 l.509)."
   },
   {
     "id": "creer-une-pierre-de-pouvoir",
@@ -37856,8 +38115,63 @@
       "components": "Aucun, mais vous avez besoin d'un bâton de combat ou d'une baguette en métal d'une longueur équivalente, ainsi qu'un attirail et des décorations en rapport avec votre Domaine de Magie.",
       "conditions": "Aucune.",
       "sacrifices": "1 Point de Chance ou de Détermination (qui peut être regagné ultérieurement comme d'habitude).",
-      "consequences": "Le Rituel échoue et les composants sont détruits."
-    }
+      "consequences": "Le Rituel échoue et les composants sont détruits.",
+      "composants": [
+        {
+          "objet": {
+            "id": "baton-de-combat"
+          },
+          "count": 1
+        }
+      ],
+      "sacrifice": {
+        "kind": "choix",
+        "invite": "Sacrifice du Rituel",
+        "options": [
+          {
+            "id": "chance",
+            "label": "1 Point de Chance",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "gainResource",
+                    "resource": "fortune",
+                    "amount": -1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "determination",
+            "label": "1 Point de Détermination",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "gainResource",
+                    "resource": "determination",
+                    "amount": -1
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "maison": "Valeur maison : le bâton de combat, consommé dès le début du Rituel, est le seul objet exigé ; l’attirail et les décorations du Domaine (VDM 02 l.608), sans prix au livre, sont compris. Aucun composant d’incantation, donc aucune protection contre l’Incantation Imparfaite. La baguette en métal équivalente n’est pas offerte. #6925"
   },
   {
     "id": "invocation-de-demon",
@@ -41361,6 +41675,10 @@
               {
                 "op": "narrative",
                 "text": "Votre corps, vos cheveux et vos vêtements sont instantanément propres et présentables."
+              },
+              {
+                "op": "leverLEffetDurable",
+                "effet": "souille"
               }
             ]
           }
@@ -52854,6 +53172,84 @@
       "book": "archives-de-l-empire-3",
       "page": 64,
       "note": "ADE3 56 l.159"
+    }
+  },
+  {
+    "id": "lien-spirituel",
+    "type": "spells",
+    "label": "Lien spirituel",
+    "ecole": "Rituel",
+    "subType": null,
+    "cn": 30,
+    "range": null,
+    "target": null,
+    "duration": null,
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "lierLaBete",
+            "trait": {
+              "id": "familier-lie"
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 80
+    },
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "70",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spirit-bonding-ritual",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "more-than-one",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "34816ab82311fbe5"
+        }
+      ]
+    },
+    "family": "arcane",
+    "isRitual": true,
+    "ritual": {
+      "type": "N'importe quel Domaine",
+      "domains": [],
+      "xp": 150,
+      "beteEnHarmonie": {
+        "id": "dresse-magie"
+      },
+      "niParBeteLiee": {
+        "multiply": 2,
+        "source": {
+          "book": "archives-de-l-empire-3",
+          "page": 80
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "desapprendreLeTrait",
+              "trait": {
+                "id": "dresse-magie"
+              }
+            }
+          ]
+        }
+      }
     }
   },
   {

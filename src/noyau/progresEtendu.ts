@@ -11,7 +11,6 @@ import type { PendingActivity } from './interludeFlow';
 import {
   cibleDe,
   cibleDuTest,
-  evaluateTest,
   extendedTestStep,
   extendedTestSteps,
   isDoubleRoll,
@@ -21,15 +20,17 @@ import {
 import { garanti } from '../lib/garanti';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import {
-  consumeMalepierre, critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, drDuJetDeFocalisation, focalisationPour, focusCriticalDR, focusValueOf,
-  niSansFocalisation, withCastTestDRMods,
+  critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, estimateurDuDe, focalisationPour, focalisationTestee, focalisationValue, focusCriticalDR,
+  consumeMalepierre, drDuJetDeFocalisation, withCastTestDRMods, niSansFocalisation,
   type CastTestModsContext, type FocusResult, type SpellLike,
 } from '../engine/magic';
 import { auDomaineDuLancement } from '../engine/grimoire';
+import { cibleSoutenue } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../engine/testPolicy';
-import type { Combatant, Weapon } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant, type Weapon } from '../engine/types';
+import { drDesEffets } from '../engine/conditions';
 
 /** Les rangées du Round `n` d'un Test étendu : le meneur, puis chacun de ses aidants. CRB 076 l.115 */
 export function rangeesDuRound(p: Pick<PendingExtendedTest, 'aidants'>, n: number): ExtendedTestRound[] {
@@ -95,8 +96,8 @@ export function progresDeLEtape(jet: NonNullable<CascadeStep['result']>, avant: 
   return extendedTestStep(avant, { ...jet, isDouble: estJete(jet) && isDoubleRoll(jet.roll) }, cible, getTestPolicy(cat));
 }
 
-/** Progrès d'une Activité à Test étendu (Artisanat) après son jet, `null` sans cible. Lu par le résolveur
- *  (`interludeFlow`). LDB 23 l.78, l.102 ; LDB 12 l.170-185 */
+/** Progrès d'une Activité à Test étendu (Artisanat) après son jet, `null` sans cible. Lu par le
+ *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; LDB 12 l.170-185 */
 export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
   if (pa.drTarget == null) return null;
   return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl, isDouble: pa.roll != null && isDoubleRoll(pa.roll) }, pa.drTarget, getTestPolicy(cat)), cible: pa.drTarget };
@@ -111,23 +112,23 @@ export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 's
 }
 
 /** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `sort`, sous le contexte `ctx` du
- *  jet : les cent dés de chaque Round, depuis chaque réserve atteinte, au pas que le jeu joue (`drDuJetDeFocalisation`,
+ *  jet, son Soutien (`soutien`) compris : les cent dés de chaque Round (`estimateurDuDe`), depuis chaque réserve atteinte, au pas que le jeu joue (`drDuJetDeFocalisation`,
  *  `progresDeFocalisation`, puis `focusCriticalDR` sur un Critique), la malepierre portée consommée Round par Round
  *  (`consumeMalepierre`). `null` sans Compétence Focalisation, ou quand une réserve atteinte ne mène jamais au NI.
  *  LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145, l.163-165 */
 export function roundsDeFocalisationAttendus(
-  lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell' | 'niMods'>, cat: Catalogue = catalogueDuProcessus(),
+  lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell'>, cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
-  const valeur = focusValueOf(lanceur, sort, cat);
-  if (valeur == null) return null;
-  const policy = getTestPolicy(cat);
-  const cible = cibleDuTest(valeur, ctx.difficulty, ctx.extraMod, policy);
-  const ni = garanti(niSansFocalisation(sort, lanceur, ctx.env, cat), sort.id, 'NI du Sort focalisé');
+  const skill = focalisationTestee(lanceur, sort, cat);
+  if (!skill) return null;
+  const cible = cibleSoutenue(cibleDuTest(focalisationValue(lanceur, skill, cat), ctx.difficulty, (ctx.extraMod ?? 0) + (ctx.soutien?.bonus ?? 0), getTestPolicy(cat), sommeDesModificateursDR(drDesEffets(lanceur, {}, cat))), ctx.soutien);
+  const ni = garanti(niSansFocalisation(sort, lanceur, ctx.env, cat, ctx.niMods), sort.id, 'NI du Sort focalisé');
   const atSea = !!ctx.sea?.atSea;
   // Les cent dés, groupés par ce que le pas en lit.
   const issues = new Map<string, { jet: { success: boolean; sl: number; roll: number }; critique: boolean; poids: number }>();
+  const estimer = estimateurDuDe(lanceur, { teste: { skill } }, cible, cat);
   for (let roll = 1; roll <= 100; roll++) {
-    const adj = withCastTestDRMods(lanceur, 'focalisation', evaluateTest(roll, cible, undefined, policy), { ...ctx, spell: sort }, cat);
+    const adj = withCastTestDRMods(lanceur, 'focalisation', estimer(roll), { ...ctx, spell: sort }, cat);
     const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auDomaineDuLancement(lanceur, sort, cat), atSea, cat);
     const cle = [adj.success, adj.sl, adj.isDouble, isCritical].join();
     const issue = issues.get(cle) ?? { jet: { success: adj.success, sl: adj.sl, roll }, critique: isCritical, poids: 0 };

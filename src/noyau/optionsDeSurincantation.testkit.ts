@@ -28,7 +28,7 @@ export function auCombat(...autres: { id: string; x: number; kind?: Combatant['k
   const lanceur = combattantDeTest({
     id: 'l', label: 'L', kind: 'heros', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(40),
     characteristics: { intelligence: 40, 'force-mentale': 30, sociabilite: 40, initiative: 40 },
-    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 45 }, { id: 'priere', characteristic: 'sociabilite', advances: 45 }],
+    skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 45 }, { id: 'priere', characteristic: 'sociabilite', advances: 45 }, { id: 'corps-a-corps', spec: 'bagarre', characteristic: 'capacite-de-combat', advances: 60 }],
     talents: ['morr', 'sigmar', 'rhya', 'taal', 'ranald', 'shallya', 'handrich', 'solkan'].map((spec) => ({ talentId: 'invocation', spec, times: 1 })),
     spells: CAT['spells.json'].map((s) => s.id),
   } as Partial<Combatant>);
@@ -76,13 +76,22 @@ export const prendre = (banc: Banc, id: string, ...options: string[]) => {
 /** Le côté en mètres du gabarit de la fenêtre. */
 export const cote = (banc: Banc) => (fenetreDIncantation(banc.getState())!.zone!.forme as { cote: number }).cote;
 export const capacite = (banc: Banc) => fenetreDIncantation(banc.getState())!.surincantation!.cibles?.capacite ?? 0;
-export const valider = (banc: Banc) => banc.getState().jetValider('incantation');
+/** Touche la cible d'un Sort de contact et jette les dés de ses effets, tant que ces étapes tiennent la main. LDB 46 l.105 */
+function jeterLesDes(banc: Banc): void {
+  for (let c = banc.getState().pendingCascade; c && ['contactDuSort', 'operationsDe'].includes(c.participants[c.cursor].kind); c = banc.getState().pendingCascade)
+    avanceEtapeCascade(banc.getState, (e) => (e.target != null ? 1 : undefined));
+}
+export function valider(banc: Banc, flux: 'incantation' | 'opposition' = 'incantation'): void {
+  banc.getState().jetValider(flux);
+  jeterLesDes(banc);
+}
 /** Les étapes de choix qui s'ouvrent l'une après l'autre, répondues par `reponses`. */
 export function repondre(banc: Banc, ...reponses: string[]): void {
   for (const r of reponses) {
     const c = banc.getState().pendingCascade;
     expect(c?.participants[c.cursor]?.options?.map((o) => o.key)).toContain(r);
     avanceEtapeCascade(banc.getState, undefined, () => r);
+    jeterLesDes(banc);
   }
 }
 /** Tout ce que le journal a dit. */
@@ -107,9 +116,8 @@ const jet: CastResult = { cast: true, sl: drFixe(4), niRequired: 0, roll: 10, ta
 export const pose = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}) => combattantDeTest({ id, label: id, kind, pos: { x, y: 0 }, wounds: blessuresDeBase(20), ...plus });
 /** Le lanceur du moteur, en (0, 0). */
 export const IA = () => pose('ia', 'ennemi', 0, { characteristics: { sociabilite: 20, 'force-mentale': 40, intelligence: 40 } } as Partial<Combatant>);
-/** Le plan de Surincantation du moteur pour `id`, à 4 DR. */
-export const plan = (id: string, cibleId: string, pool: Combatant[], enZone?: { x: number; y: number }) => {
-  const ia = IA();
+/** Le plan de Surincantation du moteur `ia` pour `id`, à 4 DR. */
+export const plan = (id: string, cibleId: string, pool: Combatant[], enZone?: { x: number; y: number }, ia = IA()) => {
   return aiOvercastPlan(null, ia, { targetId: cibleId, ...(enZone ? { zone: { center: null, autoCenter: enZone } } : {}) }, sort(id), jet, [ia, ...pool]);
 };
 /** Les prises de chaque option du plan. */

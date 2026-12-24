@@ -22,6 +22,7 @@ import {
   compte,
   cote,
   dits,
+  IA,
   incanter,
   jeter,
   plan,
@@ -233,7 +234,7 @@ describe('Chaque prise joue la clause', () => {
     banc.getState().jetImposerLeResultat('opposition', resiste ? 1 : 100, 'e');
     expect(banc.getState().pendingCastOpposition!.participants[0].result!.resisted).toBe(resiste);
     expect(fenetreDIncantation(banc.getState())!.issue === null).toBe(resiste);
-    banc.getState().jetValider('opposition');
+    valider(banc, 'opposition');
     if (forme) repondre(banc, forme);
     expect([morphe(qui('e')), morphe(qui('l'))]).toEqual([forme, undefined]);
   });
@@ -333,11 +334,13 @@ describe('Le moteur prend l’option sans se tromper de cible', () => {
   });
 
   it('Transformation de Kadon : l’option ne se paie que pour un allié, jamais pour un adversaire', () => {
-    const p = (...pool: Combatant[]) => { const r = plan('transformation-de-kadon', 'ia', pool); return [compte(r).autrui, r.extraTargetIds]; };
+    /** Mieux armé que la bête, le lanceur ne gagne rien à sa forme ; sa Capacité de Combat est la chance de son contact. LDB 46 l.105 */
+    const ia = { ...IA(), characteristics: { ...IA().characteristics, 'capacite-de-combat': 95 }, weapons: [{ label: 'Arme', type: 'melee', damage: { plusBF: true, flat: 60 }, qualities: [] }] } as Combatant;
+    const p = (cible: Combatant, lanceur = ia) => { const r = plan('transformation-de-kadon', 'ia', [cible], undefined, lanceur); return [compte(r).autrui, r.extraTargetIds]; };
     const bretteur = { characteristics: { 'capacite-de-combat': 90 } } as Partial<Combatant>;
     expect(p(pose('h', 'heros', 1, bretteur))).toEqual([undefined, []]);
     expect(p(pose('a', 'ennemi', 1, bretteur))).toEqual([1, ['a']]);
-    expect(p(pose('a', 'ennemi', 1, { characteristics: { 'capacite-de-combat': 5 } } as Partial<Combatant>)), 'un allié qui y gagne moins que le lanceur').toEqual([undefined, []]);
+    expect(p(pose('a', 'ennemi', 1, { characteristics: { 'capacite-de-combat': 5 } } as Partial<Combatant>), IA()), 'un allié qui y gagne moins que le lanceur').toEqual([undefined, []]);
   });
 
   it('Flamme fascinante : le foyer pour deux héros, le grand feu pour quatre, jamais un allié', () => {
