@@ -63,7 +63,8 @@ import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
 import { groupAdvantage } from './advantagePool';
-import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
+import { bonus, effectiveChar, effectPool, retenirParPool, blessuresDeFeu, blessuresReconciliees } from './characteristics';
+import { estDeFeu } from './typesDeDegats';
 import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { trouveDans } from './milieux';
@@ -232,9 +233,9 @@ export function setConditionGainedHook(fn: ReactionALEtat | undefined): Reaction
   return precedent;
 }
 
-/** Le pendant de `onConditionGained` pour les Blessures, au nombre de `perdues`, que `c` perd par `loseWounds`.
- *  LDB 46 l.144 ; LDB 85 l.310 ; CRB 070 l.65 ; CRB 115 l.74 */
-let onWoundsLost: ((c: Combatant, perdues: number) => void) | undefined;
+/** Le pendant de `onConditionGained` pour les Blessures, au nombre de `perdues` et de ces Types de Dégâts, que `c` perd par `loseWounds`.
+ *  LDB 46 l.144 ; LDB 85 l.310 ; CRB 070 l.65 ; CRB 115 l.23, l.74 */
+let onWoundsLost: ((c: Combatant, perdues: number, types: readonly string[]) => void) | undefined;
 /** Pose le hook `onWoundsLost` et REND le précédent (patron `setConditionGainedHook`). */
 export function setWoundsLostHook(fn: typeof onWoundsLost): typeof onWoundsLost {
   const precedent = onWoundsLost;
@@ -329,6 +330,7 @@ export function difficulteDeLEtat(inst: ConditionInstance, cat: Catalogue): Diff
 
 export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, 'sourceId'> & Pick<PionLie, 'armeQuiEntrave' | 'difficulte' | 'blesse'> & ConditionLocks & {
   critiqueId?: string;
+  regenerable?: string;
   pionDistinct?: true;
   deverrouillerSeulement?: true;
   enRencontre?: boolean;
@@ -448,7 +450,7 @@ function entraveDeLaPose({ escapeStrength, escapeThreshold, entangleOnFail, stru
 function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): void {
-  const { armeQuiEntrave, difficulte, derivedFrom, source, blesse } = pose;
+  const { armeQuiEntrave, difficulte, derivedFrom, source, blesse, regenerable } = pose;
   const etats = inscriptible(c).conditions;
   const existing = etats.find((x) => x.id === id);
   // CRB 038 l.111+114+117+155 ; LDB 18 l.74
@@ -491,13 +493,13 @@ function poserLesPions(
     const inst = existing ?? etats[etats.length - 1];
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
   }
-  if (!derivedFrom && etatNonCumulable(id, cat)) lierLePionUnique(existing ?? etats[etats.length - 1], source, partage);
-  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || entrave || difficulte || blesse)) {
+  if (!derivedFrom && etatNonCumulable(id, cat)) lierLePionUnique(existing ?? etats[etats.length - 1], source, partage, regenerable);
+  if (parPion && (echeance || verrou || pose.critiqueId || armeQuiEntrave != null || source || entrave || difficulte || blesse || regenerable)) {
     const inst = existing ?? etats[etats.length - 1];
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
       (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }), ...verrou, ...echeance,
-        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }), ...(entrave && { entrave }), ...(difficulte && { difficulte }), ...(blesse && { blesse }) });
+        ...(armeQuiEntrave != null && { armeQuiEntrave }), ...(source && { source }), ...(entrave && { entrave }), ...(difficulte && { difficulte }), ...(blesse && { blesse }), ...(regenerable && { regenerable }) });
     }
   }
   if (id === COND.hemorragique || id === COND.inconscient) {
@@ -656,7 +658,7 @@ export function pionsRetirables(c: Combatant, name: string, parSaSource = false,
 type PionLie = NonNullable<ConditionInstance['pionsLies']>[number];
 const natifs = (inst: ConditionInstance) => inst.value - (inst.derivedFrom?.stacks ?? 0);
 /** Le pion `p` a-t-il sa propre suite (échéance, verrou, main, arme, Critique), au-delà de sa seule provenance ? */
-const aSaSuite = ({ rang: _rang, source: _source, blesse: _blesse, ...suite }: PionLie): boolean => Object.keys(suite).length > 0;
+const aSaSuite = ({ rang: _rang, source: _source, blesse: _blesse, regenerable: _regenerable, ...suite }: PionLie): boolean => Object.keys(suite).length > 0;
 
 /** L'exception par laquelle les Dégâts de l'État `id` ne blessent pas `c` : celle d'un de ses Traits dont il a le Talent. VDM 13 l.510 */
 export const exceptionDeLEtat = (c: Combatant, id: string, cat: Catalogue) => (c.traits ?? [])
@@ -699,11 +701,19 @@ export function regleDeLaPose(inst: ConditionInstance | undefined, cat: Catalogu
   return source?.kind === 'regle' ? entreeDe('regles', source.id, cat) : undefined;
 }
 
+/** Le lien neuf du pion unique de `inst`. */
+function ajouterLePion(inst: ConditionInstance): PionLie {
+  const lien: PionLie = { rang: 1 };
+  (inst.pionsLies ??= []).push(lien);
+  return lien;
+}
+
 /** Le pion d'un État non cumulable n'est dû à l'objet `source` que s'il l'a posé seul : une autre cause qui le `partage`
  *  le garde. LDB 16 l.115 ; CRB 040 l.7 */
-function lierLePionUnique(inst: ConditionInstance, source: EffectSource | undefined, partage: boolean): void {
+function lierLePionUnique(inst: ConditionInstance, source: EffectSource | undefined, partage: boolean, regenerable?: string): void {
   const lien = inst.pionsLies?.find((p) => p.rang === 1);
-  if (!partage && source) { if (lien) lien.source = source; else (inst.pionsLies ??= []).push({ rang: 1, source }); return; }
+  if (partage && lien?.regenerable !== regenerable) delete lien?.regenerable;
+  if (!partage && source) { Object.assign(lien ?? ajouterLePion(inst), { source, ...(regenerable && { regenerable }) }); return; }
   if (!lien?.source || memeProvenance(source, lien.source)) return;
   delete lien.source;
   if (!aSaSuite(lien)) delete inst.pionsLies;
@@ -779,6 +789,13 @@ export function retirerLesPions(c: Combatant, vise: (p: PionLie, inst: Condition
     journal.push(entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: -vises.size, ...(vises.size === inst.value ? { tous: true } : {}) }));
     retirerPionsCibles(c, inst, (p) => vises.has(p), journal, cat);
   }
+}
+
+/** Retire de `c` les pions de la Blessure critique `occurrence` qu'il régénère ; un pion partagé demeure, délié d'elle.
+ *  LDB 85 l.296 ; CRB 115 l.202 */
+export function retirerLesPionsRegeneres(c: Combatant, occurrence: string, journal: Applique, cat: Catalogue): void {
+  for (const x of inscriptible(c).conditions) if (x.critiquesLies) x.critiquesLies = x.critiquesLies.filter((id) => id !== occurrence);
+  retirerLesPions(c, (p) => p.regenerable === occurrence, journal, cat);
 }
 
 /** L'arme d'uid `uid` tient-elle un pion d'un des `combattants` ? LDB 62 l.258 ; CRB 086 l.238 */
@@ -1604,7 +1621,7 @@ export function endOfRound(
     // L'ancrage du re-jeu est celui MEMORISE sur l'effet a sa pose (`applyOps` l'y stampe) : il se relaie,
     // il ne se reconstruit pas.
     applyOps(c, e.opsPerRound, {
-      auteurId: null, label: e.label, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId,
+      auteurId: null, label: e.label, idNeuf, resolveTrapping, catalogue: cat, now, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId, origineDuCoup: e.origineDuCoup, drDIncantation: e.drDIncantation, critiqueId: e.critiqueId, regenerable: e.regenerable,
     }).forEach((l) => log.push(l));
   }
   // CRB 037 l.51 ; CRB 038 l.154. Le dernier Round de suffocation se joue avant la fin de l'effet.
@@ -2073,21 +2090,33 @@ export function poserInconscientDeSaignement(c: Combatant, auteur: string | null
   return poserLEtat(c, COND.inconscient, 1, cat, { auteur, pose: { ...(!crb && VERROU_DU_SAIGNEMENT), causeDInconscience: 'hemorragie' } });
 }
 
+/** Ôte à `c` jusqu'à `n` Blessures, de ces Types de Dégâts, et relève celles que le feu prend (`wounds.deFeu`) : SEULE écriture d'une
+ *  perte, commune au coup (`preEncaisser`, noyau) et à `loseWounds`. Rend les Points réellement perdus. LDB 85 l.298 ;
+ *  CRB 115 l.202 */
+export function oterLesBlessures(c: Combatant, n: number, auteur: string | null, types: readonly string[], cat: Catalogue, cause?: 'maladresseDeSoin'): number {
+  const perdues = Math.max(0, Math.min(n, c.wounds.current));
+  const deFeu = blessuresDeFeu(c) + (estDeFeu(types, cat) ? perdues : 0);
+  basculerHorsDeCombat(c, auteur, () => {
+    c.wounds.current -= perdues;
+    if (deFeu) c.wounds.deFeu = deFeu;
+  }, cat, cause);
+  return perdues;
+}
+
 /** Perte de Blessures : LDB 18 l.13, l.15 ; LDB 14 l.219 ; AA 11 l.44. Rend les PB réellement perdus et émet dans `a`,
  *  dans l'ordre, le fait de Blessures de la perte réelle, celui de l'Avantage perdu, puis ceux des États posés à 0 PB.
- *  `mitigation` : ce que la perte a déduit ; `null` pour un coup d'arme, qui l'a déjà compté. */
+ *  `mitigation` : ce que la perte a déduit ; `null` pour un coup d'arme, qui l'a déjà compté. `types` : ceux de ses Dégâts. */
 export function loseWounds(
   c: Combatant, amount: number, auteur: string | null, a: Applique, mitigation: MitigationDesBlessures | null,
-  cat: Catalogue = catalogueDuProcessus(), cause?: 'maladresseDeSoin', source?: SourceDuFait,
+  cat: Catalogue = catalogueDuProcessus(), cause?: 'maladresseDeSoin', source?: SourceDuFait, types: readonly string[] = [],
 ): number {
   if (amount <= 0 || c.wounds.current <= 0) return 0;
-  const perdues = Math.min(amount, c.wounds.current);
-  basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; }, cat, cause);
+  const perdues = oterLesBlessures(c, amount, auteur, types, cat, cause);
   a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues, ...(mitigation ? { mitigation } : {}) }, source));
   const perte = elanDe(c) !== 0 && !groupAdvantage(cat) ? perdreLElan(c, 'tout', 'degats', cat) : null; // LDB 14 l.219 ; CRB 037 l.17
   if (perte) a.push(entreeDeFait(c, perte));
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, auteur, a, cat);
-  onWoundsLost?.(c, perdues);
+  onWoundsLost?.(c, perdues, types);
   return perdues;
 }
 

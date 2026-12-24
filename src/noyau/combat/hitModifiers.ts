@@ -59,6 +59,7 @@ import { bonus, effectiveChar } from '../../engine/characteristics';
 import { porteurDeCritique } from '../../engine/critical';
 import { isUnarmed, paIgnoresParLaTouche } from '../../engine/items';
 import { woundsFromHit } from '../../engine/woundsCalc';
+import { typesDeLArme } from '../../engine/typesDeDegats';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { porteeEnCases } from '../../engine/grid';
 import { reculPerturbant } from '../combatPlacement';
@@ -582,7 +583,7 @@ export const TABLES = {
           encaisse: { porteur: priest, pb: taken },
           ecrire: () => {
             const consequences: Applique = [];
-            loseWounds(priest, taken, attacker.id, consequences, null, cat);
+            loseWounds(priest, taken, attacker.id, consequences, null, cat, undefined, undefined, weapon && typesDeLArme(weapon, cat));
             return consequences;
           },
         };

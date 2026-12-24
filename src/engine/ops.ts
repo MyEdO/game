@@ -65,6 +65,7 @@ import {
   leverLesPertesLocalisees,
   suspendSymptom,
 } from './disease';
+import { occurrenceARegenerer, regenererLesCritiques } from './regeneration';
 import { attenuationsSubies, blessuresInfligeesPar } from './mitigation';
 import { isStructure } from './structures';
 import { postesDeLaFamille } from './coque';
@@ -181,7 +182,7 @@ import {
 } from './trauma';
 import { traitPassiveMods } from './traits/dispatch';
 import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from './plaiesOuvertes';
-import { aideOperante, applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
+import { aideOperante, applyHealWounds, cappedHealAmount, guerisonReservee, type LimitesDuSoin, plaieAPanser, soinMagiqueOperant } from './healing';
 import {
   causeDuDecesDe,
   fateSaveOrDie,
@@ -226,7 +227,7 @@ import {
   valeurDeLObjet,
   maintenirLesPieces,
 } from './items';
-import { degatsAttenues, typeAttenueA, typesDuSort } from './typesDeDegats';
+import { degatsAttenues, estDeFeu, typeAttenueA, typesDeLArme, typesDuSort } from './typesDeDegats';
 import { bourseBrass, setBourseBrass } from './bourse';
 import { isHeld, isWeaponActive } from './weaponLoad';
 import { trouveDans } from './milieux';
@@ -823,6 +824,19 @@ const domaineDeLaSource = (source: EffectSource | undefined, cat: Catalogue): st
 export const vientDeMagie = (cible: Combatant, ctx: Pick<OpsCtx, 'source' | 'sourceSpellId' | 'weapon' | 'caster'>, cat: Catalogue): boolean =>
   sourceMagique(ctx, cat) || (!!ctx.caster && ctx.caster.id !== cible.id && attackHasKeyword(ctx.caster, 'magic', cat));
 
+/** Les Types des Dégâts que l'op `o` fait perdre sous `ctx` : celui qu'elle nomme, ceux de son Sort, celui de l'État qui la
+ *  joue, et ceux du coup dont elle joue la Blessure critique. LDB 85 l.298 ; CRB 115 l.202 */
+const typesDeLaPerte = (o: Extract<GameOp, { op: 'wounds' }>, ctx: OpsCtx, cat: Catalogue): string[] => [
+  ...(o.typeDeDegats ? [o.typeDeDegats.id] : []),
+  ...typesDuSort(ctx.sourceSpellId, undefined, cat),
+  ...(ctx.source?.kind === 'etat' ? [entreeDe('etats', ctx.source.id, cat)?.typeDeDegats?.id ?? []].flat() : []),
+  ...(ctx.origineDuCoup === 'critique' ? ctx.typesDesDegats ?? [] : []),
+];
+
+/** Ce qui borne le soin de l'op `o` sous `ctx` (`LimitesDuSoin`). LDB 85 l.298, l.421 ; CRB 115 l.202, l.366 */
+const limitesDuSoin = ({ saufLeFeu }: { saufLeFeu?: true }, ctx: Pick<OpsCtx, 'attackKind' | 'source'>): LimitesDuSoin =>
+  ({ voie: ctx, ...(saufLeFeu ? { saufLeFeu } : {}) });
+
 /** Les ops qui soignent : Blessures, Blessures critiques, plaies, maladies. */
 const OPS_DE_SOIN = ['heal', 'aideMedicale', 'preventInfection', 'cureCriticalWound', 'cureDisease', 'reduceDiseaseDays'] as const;
 const estUnSoin = (o: GameOp): o is Extract<GameOp, { op: (typeof OPS_DE_SOIN)[number] }> => OPS_DE_SOIN.some((op) => op === o.op);
@@ -915,6 +929,8 @@ export interface PerteHorsCoup {
   mitigation: MitigationDesBlessures;
   critiqueAZero?: boolean;
   source?: SourceDuFait;
+  /** Les Types de ses Dégâts. LDB 85 l.298 ; CRB 115 l.23 */
+  types?: readonly string[];
 }
 
 /** La source d'une Exposition corruptrice : son niveau avant tout abri de la cible, l'entité et l'auteur de l'op qui
@@ -1034,6 +1050,9 @@ export interface OpsCtx {
   jetDeLAuteur?: TestResult;
   /** Le coup d'où naît la Blessure critique dont ces ops sont les effets est magique (`vientDeMagie`). VDM 13 l.514 */
   magique?: true;
+  /** Les Types des Dégâts (`damage-types.json`) du coup d'où naît la Blessure critique dont ces ops sont les effets, ou de la
+   *  perte dont l'événement `onWoundLoss` se joue : lus par la Condition `typeDesDegats`. LDB 85 l.298 ; CRB 115 l.23 */
+  typesDesDegats?: readonly string[];
   /** DR du surplus alloués à l'option du Sort (`pendingCast.overcast.option`), lus par `de: 'option'` ; 0 sans allocation.
    *  LDB 47 l.17 ; LDB 42 l.13 */
   drDOption?: number;
@@ -1092,6 +1111,9 @@ export interface OpsCtx {
   /** CRB 038 l.92 */
   origineDuCoup?: ActiveEffect['origineDuCoup'];
   critiqueId?: string;
+  /** L'occurrence de la Blessure critique dont ces ops sont les effets, que le feu n'a pas causée : la Régénération ôte ce
+   *  qu'elles posent (`regenererLesCritiques`). LDB 85 l.296-298 ; CRB 115 l.202 */
+  regenerable?: string;
   /** Matière de l'arme qui touche le porteur (`onHitTaken`, `onAttacked`) — lue par la Condition Flow `armeAdverse`. */
   matiereAdverse?: MatiereDArmure;
   /** L'attaque qui touche le porteur est un contact du corps (`onHitTaken`, `onAttacked`) — lue par la Condition Flow `armeAdverse`. */
@@ -1410,7 +1432,7 @@ export const OPS_CTX_GELES = [
   'sourceSpell', 'sourceSpellId', 'divinite', 'sortDuContrecoup', 'aire', 'formeChoisie', 'label', 'source', 'objet', 'sansMunitions', 'nonIdentifie', 'effectId', 'blessuresAuTotal', 'auteurId',
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'issue', 'drDIncantation', 'jetDeLAuteur', 'drDOption', 'overcastDurationSteps', 'chosenTableRolls',
   'issueTue', 'woundsDealt', 'degatsDuCoup', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
-  'engagedAdvantageLead', 'location', 'membreAleatoire', 'causeDeRetenue', 'attackKind', 'origineDuCoup', 'magique', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
+  'engagedAdvantageLead', 'location', 'membreAleatoire', 'causeDeRetenue', 'attackKind', 'origineDuCoup', 'magique', 'typesDesDegats', 'critiqueId', 'regenerable', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
   'hiddenFromFoes', 'enPleineLumiere', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'maladresse', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
@@ -1495,7 +1517,7 @@ const dansLaForme = (c: Combatant, tag: string): boolean => !!effetActif(c, tag)
 
 /** Le contexte où se juge une op de retrait : DR et source de l'application ; `avantLeJet` juge l'op avant le
  *  Test qui l'échelonne, un compte qui croît avec le DR restant alors possible. */
-export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'jetDeLAuteur' | 'drDOption' | 'source' | 'affliction' | 'sourceSpellId' | 'divinite' | 'sortDuContrecoup' | 'catalogue'> & { avantLeJet?: boolean };
+export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'jetDeLAuteur' | 'drDOption' | 'source' | 'attackKind' | 'affliction' | 'sourceSpellId' | 'divinite' | 'sortDuContrecoup' | 'catalogue'> & { avantLeJet?: boolean };
 
 /** Les afflictions de `c` auxquelles `o` met fin : l'instance du contexte (`instance`, par son identité de
  *  ciblage), celles du type qu'une action de la source a causées (`sourceId` et `cause`), ou celles du type ; une
@@ -1594,6 +1616,8 @@ export type RaisonSansObjet =
   | { motif: 'imparfaiteAbsorbee'; par?: EffectSource }
   /** Le soin sans magie d'un porteur que seule la magie soigne (Trait `soinMagiqueSeul`). VDM 13 l.548 */
   | { motif: 'soinMagiqueSeul' }
+  /** Le soin d'un porteur que son Trait réserve à d'autres voies (`guerisonReservee`). LDB 85 l.421 ; CRB 115 l.366 */
+  | { motif: 'guerisonReservee' }
   /** Le Sort `sort` d'un Domaine auquel le porteur est immunisé. VDM 13 l.24, l.61 ; ZI 08 l.28 */
   | { motif: 'immuniteAuDomaine'; sort: string }
   /** La Prière `sort` interdite sur ce porteur. LDB 40 l.64 */
@@ -1755,7 +1779,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'cureDisease':
       return maladiesAGuerir(c, o.disease?.id).length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : { op: 'cureDisease' };
     case 'cureCriticalWound':
-      return (c.traumas ?? []).some((tr) => tr.kind != null) && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : { op: 'cureCriticalWound' };
+      return (o.regeneration ? occurrenceARegenerer(c) !== undefined : (c.traumas ?? []).some((tr) => tr.kind != null)) && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : { op: 'cureCriticalWound' };
     case 'abregerLaFracture': return fractureAAbreger(c, cat) ? null : { op: 'abregerLaFracture' };
     case 'reduceDiseaseDays': {
       const opts = { disease: o.disease?.id, once: o.oncePerDisease };
@@ -1769,9 +1793,12 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       return o.enCas && (c.hunger?.enCas ?? 0) >= bonus(effectiveChar(c, 'endurance', cat)) ? { op: 'nourrir', cause: 'enCasDeSuite' } : null;
     case 'aideMedicale':
       return aideOperante(c, 'medicalAid') ? null : { op: 'aideMedicale' };
-    case 'heal':
-      if (o.perdues) return soinMagiqueOperant(c, cat) && blessuresDExposition(c, o.perdues) > 0 && cappedHealAmount(c, 1, cat) > 0 ? null : { op: 'heal', perdues: o.perdues };
-      return (soinMagiqueOperant(c, cat) && cappedHealAmount(c, 1, cat) > 0) || aideOperante(c, ctx.sourceSpellId != null ? 'magic' : 'medicalAid') ? null : { op: 'heal' };
+    case 'heal': {
+      const rendable = soinMagiqueOperant(c, cat) && cappedHealAmount(c, 1, cat, limitesDuSoin(o, ctx)) > 0;
+      if (o.perdues ? rendable && blessuresDExposition(c, o.perdues) > 0 : rendable || aideOperante(c, ctx.sourceSpellId != null ? 'magic' : 'medicalAid')) return null;
+      if (c.wounds.current < c.wounds.max && guerisonReservee(c, ctx, cat)) return { motif: 'guerisonReservee' };
+      return { op: 'heal', ...(o.perdues ? { perdues: o.perdues } : {}) };
+    }
     case 'suppressSymptom':
       return entreeDe('symptoms', o.symptom.id, cat)?.capabilities?.infectionDePlaie && !infectionsActives(c, cat)
         ? { op: 'suppressSymptom' } : null;
@@ -1876,12 +1903,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   // Ce qu'une application imbriquée ou un socle d'États a dit : ses lignes ET ses faits.
   const absorber = (a: Applique) => sortie.push(...a);
   // `magique` : Sort ou Prière. LDB 16 l.107 ; LDB 18 l.15
-  const soigner = (qui: Combatant, n: number, magique: boolean, vol?: true) => {
-    applyHealWounds(qui, n, sortie, { ...(vol ? { vol } : {}), ...(magique ? { magique: true } : {}), source: sourceDuLot(ctx) }, cat);
+  const soigner = (qui: Combatant, n: number, magique: boolean, vol?: true, o: { saufLeFeu?: true } = {}) => {
+    applyHealWounds(qui, n, sortie, { limites: limitesDuSoin(o, ctx), ...(vol ? { vol } : {}), ...(magique ? { magique: true } : {}), source: sourceDuLot(ctx) }, cat);
   };
   // DISSIPATION (LDB 46) : on retient les ActiveEffect PRÉ-EXISTANTS (par référence) pour ne marquer,
   // en fin d'op, QUE ceux posés par CE sort source (robuste au dédoublonnage en place de `applyActiveEffect`).
-  const preEffects = (ctx.sourceSpell || ctx.sourceSpellId || ctx.effectId || ctx.critiqueId || ctx.causeDeRetenue || source) ? new Set(target.activeEffects ?? []) : null;
+  const preEffects = (ctx.sourceSpell || ctx.sourceSpellId || ctx.effectId || ctx.critiqueId || ctx.regenerable || ctx.causeDeRetenue || source) ? new Set(target.activeEffects ?? []) : null;
   // CONTEXTE des ops IMBRIQUÉES (rangée de table, seuil franchi, forme, échelon d'aggravation) —
   // DÉRIVATION UNIQUE, appelée à chaque descente. Fonction et non constante : le
   // ctx est vivant pendant la boucle (`ctx.woundsDealt`), un instantané pris ici le figerait.
@@ -1889,6 +1916,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   //  l'op dans CE tableau, et le rang 0 d'une descente collisionnerait avec le rang 0 du parent.
   //  Le marquage des Blessures au total (`blessuresAuTotal`, #3060) y descend : la liste qui porte
   //  l'`attrMod` couvre ses descentes.
+  const duCritique = ctx.regenerable ? { regenerable: ctx.regenerable } : {};
   const blessuresAuTotal = ctx.blessuresAuTotal ?? (ops.some((o) => o.op === 'attrMod' && o.attr === 'wounds' && o.auTotal) ? true : undefined);
   let uidsEnJeu: readonly string[] = [ctx.objet ?? []].flat();
   let lot: readonly string[] = [];
@@ -1926,7 +1954,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           const ignores = ctx.jet ? paIgnoresParLaTouche(target, lieu, ctx.weapon, ctx.jet, cat) : 0;
           const n = woundsFromHit(ctx.weapon, target, lieu, raw, (o.extraAP ?? 0) - ignores, o.min ?? 1, ctx.caster, cat);
           ctx.blessuresRecues = n;
-          ctx.woundsDealt = loseWounds(target, n, auteur, sortie, null, cat, undefined, sourceDuLot(ctx)); // PB réellement perdus (drain/Vol de vie suivant)
+          ctx.woundsDealt = loseWounds(target, n, auteur, sortie, null, cat, undefined, sourceDuLot(ctx), typesDeLArme(ctx.weapon, cat)); // PB réellement perdus (drain/Vol de vie suivant)
           break;
         }
         // Défaut : ignore BE+PA. `ignoreTB:false` → déduit le Bonus d'Endurance ; `ignoreAP:false` → déduit les PA.
@@ -1958,8 +1986,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           : 'sans' as const;
         ctx.blessuresRecues = n;
         ctx.woundsDealt = ctx.onPerteHorsCoup
-          ? ctx.onPerteHorsCoup(target, { blessures: n, lieu: tiree ?? ctx.location ?? 'corps', auteur, mitigation, critiqueAZero: o.critiqueAZero, source: sourceDuLot(ctx) }, sortie)
-          : loseWounds(target, n, auteur, sortie, mitigation, cat, undefined, sourceDuLot(ctx));
+          ? ctx.onPerteHorsCoup(target, { blessures: n, lieu: tiree ?? ctx.location ?? 'corps', auteur, mitigation, critiqueAZero: o.critiqueAZero, source: sourceDuLot(ctx), types: typesDeLaPerte(o, ctx, cat) }, sortie)
+          : loseWounds(target, n, auteur, sortie, mitigation, cat, undefined, sourceDuLot(ctx), typesDeLaPerte(o, ctx, cat));
         break;
       }
       case 'heal': {
@@ -1968,7 +1996,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const n = soinMagiqueOperant(target, cat) ? Math.min(tire, dues) : 0; // AA 10 l.134
         const avant = target.wounds.current;
         // LDB 62 l.250 ; LDB 09 l.260
-        soigner(target, n, ctx.sourceSpellId != null);
+        soigner(target, n, ctx.sourceSpellId != null, undefined, o);
         if (o.perdues) releverBlessuresDExposition(target, o.perdues, dues - (target.wounds.current - avant)); // MSRC 04 l.213
         absorber(receiveMedicalAid(target)); // LDB 18 l.311
         absorber(releaseConditionLocks(target, ctx.sourceSpellId != null ? 'magic' : 'medicalAid', cat)); // LDB 18 l.53, l.308-311
@@ -1976,7 +2004,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'guerisonComplete':
         // LDB 51 l.212 ; EDOC 08 l.198
-        if (target.wounds.current < target.wounds.max) applyHealWounds(target, target.wounds.max - target.wounds.current, sortie, { wake: false, source: sourceDuLot(ctx) }, cat);
+        if (target.wounds.current < target.wounds.max) applyHealWounds(target, target.wounds.max - target.wounds.current, sortie, { wake: false, source: sourceDuLot(ctx), limites: limitesDuSoin({}, ctx) }, cat);
         break;
       case 'healCaster': {
         const who = ctx.caster ?? target;
@@ -2065,7 +2093,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const clockMin = minutesDHorloge(heures != null ? { durationHours: heures } : o, sujets, ctx);
         const rounds = clockMin == null && o.durationRounds != null ? formuleDuCtx(o.durationRounds, sujets, ctx) : undefined;
         const poseDeLOp: PoseDEtat = {
-          ...(reserve && { magique: true as const }), ...(epargne && subiDeMagie() && domaineDeLaSource(sourceDuCtx(ctx), cat) !== epargne.domaine.id && { blesse: true as const }), pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId,
+          ...(reserve && { magique: true as const }), ...(epargne && subiDeMagie() && domaineDeLaSource(sourceDuCtx(ctx), cat) !== epargne.domaine.id && { blesse: true as const }), pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId, regenerable: ctx.regenerable,
           escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulte: o.difficulte,
           // LDB 62 l.258 ; CRB 086 l.238
           armeQuiEntrave: ctx.weapon && escape != null && ['qualite', 'objet'].includes(sourceDuCtx(ctx)?.kind ?? '') ? ctx.weapon.uid : undefined,
@@ -2575,7 +2603,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'fracturer': {
         const fracture = fractureDeLOp(o, target, ctx);
         if (fracture.joursDus) echeanceTombee(fracture, lecteurDe(iOp, desDeclaresDe(o, target, ctx))('convalescence'));
-        absorber(poserLesSequelles(target, [fracture]));
+        absorber(poserLesSequelles(target, [{ ...fracture, ...(ctx.origineDuCoup === 'critique' && estDeFeu(ctx.typesDesDegats ?? [], cat) ? { deFeu: true } : {}), ...duCritique }]));
         break;
       }
       case 'abregerLaFracture':
@@ -2585,7 +2613,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'blessureCritique': ctx.onBlessureCritique?.(target, o, sortie, sortDeLIllusion(ctx)); break;
       case 'cureCriticalWound': {
         const n = Math.max(0, (o.count ?? 1) + slBonus(ctx, o.countPerSL));
-        absorber(cureCriticalWounds(target, n, cat));
+        absorber(o.regeneration ? regenererLesCritiques(target, n, cat) : cureCriticalWounds(target, n, cat));
         break;
       }
       case 'amputer': {
@@ -2608,7 +2636,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const poses: SequelleNeuve[] = [
           ...(dejaPlaie ? [] : [plaieDAmputation(loc, cat)]),
           ...membresPerdus,
-        ];
+        ].map((t) => ({ ...t, ...duCritique }));
         // Cumuls (LDB 18 l.247/251/273/277/281) : agrégation + escalade au seuil, au MÊME point que la pose.
         lines.push(...poserLesSequelles(target, poses, ctx.critiqueId), ...consolidateAmputations(target, cat));
         for (const membre of o.deuxJambes ? LEG : [loc]) leverLesPertesLocalisees(target, membre, cat); // LDB 20 l.176
@@ -3803,10 +3831,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   // Marque les effets actifs POSÉS par ce sort source (durables) : identité + NI → Dissipation (Sorts
   // seulement, `sourceSpell`) ET id du sort → anti-spam IA (TOUT lancement, Prières comprises, `sourceSpellId`)
   // ET id STABLE de l'effet en cours (`effectId` — transform/chansons de marin…, retrait par IDENTITÉ).
-  if ((ctx.sourceSpell || ctx.sourceSpellId || ctx.effectId || ctx.critiqueId || source) && target.activeEffects) {
+  if ((ctx.sourceSpell || ctx.sourceSpellId || ctx.effectId || ctx.critiqueId || ctx.regenerable || source) && target.activeEffects) {
     for (const e of target.activeEffects) {
       if (preEffects!.has(e)) continue;
       if (ctx.critiqueId && !e.critiqueId) e.critiqueId = ctx.critiqueId;
+      if (ctx.regenerable && !e.regenerable) e.regenerable = ctx.regenerable;
       // CRB 071 l.87
       if (ctx.sourceSpell && !e.spell && !(e.attrMods && e.duration.scale === 'permanent')) e.spell = ctx.sourceSpell;
       if (ctx.sourceSpellId && !e.sourceSpellId) e.sourceSpellId = ctx.sourceSpellId;

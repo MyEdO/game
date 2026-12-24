@@ -18,6 +18,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { possesses } from './skills';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { TAILLES_DU_BANC } from './tailles.testkit';
 import { nomDe } from './nom';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -33,6 +34,7 @@ const variante = (when: VarianteDEtat['when'], champs: Partial<VarianteDEtat>): 
  *  celle du soin magique d'une Structure, au cœur `coeur`. */
 const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e' = '4e'): Catalogue => composer({
   ...AUX_ARMES_DE_TEST,
+  'sizes.json': TAILLES_DU_BANC,
   'skills.json': [{ id: HEAL_SKILL, type: 'skills', label: 'Guérison', characteristic: 'intelligence', acces: 'avancee', source }],
   'etats.json': [
     etat('hemorragique', {

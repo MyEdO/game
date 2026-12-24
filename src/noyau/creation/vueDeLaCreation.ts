@@ -152,7 +152,7 @@ import { ageDesOptions } from '../../engine/optionsDeCreation';
 import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
 import { effectiveSkillCharKey, skillBaseValue } from '../../engine/skills';
-import { BLESSURES_PAR_TAILLE, tailleCourante, type SizeCategory } from '../../engine/size';
+import { blessuresDeTaille, tailleCourante, type BlessuresDUneTaille } from '../../engine/size';
 import { basesDesReserves } from '../../engine/talentEffects';
 import { gainDeStatut, type Money, type Status } from '../../engine/money';
 import { gabaritDObjet } from '../../engine/items';
@@ -1261,11 +1261,11 @@ const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<A
 };
 
 /** Ce que le profil du héros que crée `d` déduit de ses Caractéristiques : les termes de ses Blessures à sa Taille
- *  (`BLESSURES_PAR_TAILLE`), chaque réserve regagnée et le champ qui porte sa base (`basesDesReserves`). LDB 05 l.365 ;
+ *  (`blessuresDeTaille`), chaque réserve regagnée et le champ qui porte sa base (`basesDesReserves`). LDB 05 l.365 ;
  *  LDB 17 l.41, l.53 ; CRB 116 l.35 */
-export function faitsDuProfil(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { blessures: (typeof BLESSURES_PAR_TAILLE)[SizeCategory]; reserves: ReturnType<typeof basesDesReserves> } {
+export function faitsDuProfil(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { blessures: BlessuresDUneTaille; reserves: ReturnType<typeof basesDesReserves> } {
   const heros = apercuDuHeros(d, cat);
-  return { blessures: BLESSURES_PAR_TAILLE[tailleCourante(heros)], reserves: basesDesReserves(heros) };
+  return { blessures: blessuresDeTaille(tailleCourante(heros), cat), reserves: basesDesReserves(heros) };
 }
 
 /** Les acquis du brouillon `d`, de sa première page à la page `page` incluse, au rang de `pagesDeCreation` : ce que

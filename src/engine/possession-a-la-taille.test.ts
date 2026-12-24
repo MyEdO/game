@@ -4,6 +4,7 @@
  * CRB 087 l.56 ; arbitrage #4091 (2026-12-20)
  */
 import { describe, it, expect } from 'vitest';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -46,7 +47,7 @@ const livre = (coeur: '4e' | '5e'): LivreDeTest => ({
   'skills.json': [{ id: 'langue', type: 'skills', label: 'Langue', source, characteristic: 'intelligence', acces: 'avancee' }],
   'sizes.json': {
     id: 'sizes', type: 'sizes', label: 'Barèmes de la fixture', source, valeur: {}, provenanceDeLaValeur: { maison: 'fixture' },
-    cranCRB: CRANS, compteAuSurnombre: barre(() => 1), shipboardEnc: barre((_, i) => i), footprintSide: barre(() => 1),
+    blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: barre(() => 1), shipboardEnc: barre((_, i) => i), footprintSide: barre(() => 1),
     versionDePossession: {
       facteurs: { grande: { enc: 2, prix: 2 } }, sauf: ['nourriture-boisson-et-hebergement'], armureParCran: { enc: 1, prix: 2 },
       impossiblesHorsDeTaille: ['pistolet-a-repetition'], groupesImpossiblesTropPetits: [],

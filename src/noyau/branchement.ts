@@ -57,9 +57,9 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   const { get, set } = b;
   poserLesTables(tables);
   setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
-  setWoundsLostHook((c, perdues) => {
+  setWoundsLostHook((c, perdues, types) => {
     interrompreParUnePerte(get, set, c);
-    handleWoundsLost(get, set, c, perdues);
+    handleWoundsLost(get, set, c, perdues, types);
   });
   poserLeNommeur((id) => nomEnVue(get(), id));
   poserLeNommeurDeLieu((id) => nomDuSujetDeCarte(get().worldMap, id));

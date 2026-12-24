@@ -29,6 +29,7 @@ import { resolveQualities, type ResolvedQuality } from '../engine/qualities/disp
 import { rayonDuDisque } from '../engine/grid';
 import type { Scene } from './monde/scene';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
+import { typesDeLArme } from '../engine/typesDeDegats';
 import { loseWounds, isOutOfAction } from '../engine/conditions';
 import type { EntreeDuJournal } from '../engine/journal';
 import { exposedCrew } from '../engine/shipCritical';
@@ -104,7 +105,7 @@ function hitSecondary(
   const cat = get().catalogue;
   const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, -paIgnoresParLaTouche(victim, hit.location, hit.weapon, hit.jet, cat), 0, hit.attacker, cat); // plancher 0 (navire/ricochet)
   const lines: EntreeDuJournal[] = [];
-  loseWounds(victim, wl, hit.attacker.id, lines, null, cat, undefined, { entite: { kind: 'qualite', id: qualite } });
+  loseWounds(victim, wl, hit.attacker.id, lines, null, cat, undefined, { entite: { kind: 'qualite', id: qualite } }, typesDeLArme(hit.weapon, cat));
   // États « infligés par l'arme » via le MÊME dispatcher que le tir individuel (Empêtré, En flammes, Venin…),
   // déclenchés dès la touche, comme pour la cible PRIMAIRE (`toucheNonIgnoree`).
   // Une arme à Dégâts « Spéciaux » (Canon à flammes nain, ADE II 8 l.243) applique donc son État à 0 Blessure ;
@@ -143,7 +144,7 @@ export function resolveWeaponArea(
       const ignores = paIgnoresParLaTouche(target, hit.location, weapon, hit.jet, cat);
       const blessures = (degats: number): number => woundsFromHit(weapon, target, hit.location, degats, -ignores, 0, hit.attacker, cat);
       const extra = blessures(hit.damage + indice) - blessures(hit.damage);
-      if (!isOutOfAction(target, cat)) loseWounds(target, extra, hit.attacker.id, lines, null, cat, undefined, { entite: { kind: 'qualite', id: tz.id } });
+      if (!isOutOfAction(target, cat)) loseWounds(target, extra, hit.attacker.id, lines, null, cat, undefined, { entite: { kind: 'qualite', id: tz.id } }, typesDeLArme(weapon, cat));
     } else {
       // Courte-Longue : cible + Indice plus proches VISIBLES du tireur. Extrême : idem mais −Indice aux Dégâts. AA 08 l.93 ; MDG 12 l.471
       const dmg = band === 'extreme' ? hit.damage - indice : hit.damage;

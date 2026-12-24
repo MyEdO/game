@@ -111,7 +111,7 @@ const entreeDePose = (c: Combatant, fiches: PoseDeSequelle['fiches'], localisati
 const nomDeLaPortee = (t: Trauma) => [t.traumaId ? { fiche: t.traumaId, unites: t.count ?? 1 } : { marque: t.label }] as const;
 
 /** L'entrée de la séquelle `t` de `c` guérie. LDB 18 l.222 */
-const entreeDeGuerison = (c: Combatant, t: Trauma): EntreeDuJournal =>
+export const entreeDeGuerison = (c: Combatant, t: Trauma): EntreeDuJournal =>
   entreeDeFait(c, { ...surLaLocalisation(c, t.location ?? 'corps'), fiches: nomDeLaPortee(t), valeur: -1 });
 
 /** L'entrée de l'étape `convalescence` de la séquelle `t` de `c`. LDB 18 l.204, l.222, l.231 */
@@ -439,7 +439,7 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
       // Délai expiré sans Chirurgie : le membre est perdu (séquelle permanente `amputateSequel`) ; la plaie
       // reste chirurgicale (le moignon exige toujours une opération), débarrassée de son décompte d'escalade.
       remaining.push({ ...t, amputateAfterDays: undefined, amputateSequel: undefined });
-      if (t.amputateSequel) remaining.push(...avecSequelles([...c.traumas, ...remaining], [traumaById(t.amputateSequel, t.location, cat, t.critiqueId ? true : undefined)]).slice(-1));
+      if (t.amputateSequel) remaining.push(...avecSequelles([...c.traumas, ...remaining], [{ ...traumaById(t.amputateSequel, t.location, cat, t.critiqueId ? true : undefined), ...(t.regenerable ? { regenerable: t.regenerable } : {}) }]).slice(-1));
       if (t.amputateSequel) log.push(entreeDePose(c, [{ fiche: t.amputateSequel, unites: 1 }], t.location ?? 'corps')); // AA 07 l.180
       continue;
     }
@@ -472,7 +472,7 @@ export function tickTraumaRecovery(c: Combatant, days: number, defer: UpkeepDefe
 }
 
 /** Guérit `c` de jusqu'à `n` Blessures critiques de convalescence (déchirures et fractures, à `kind` ; jamais une
- *  amputation), leurs séquelles comprises. Mute `c`, rend chaque séquelle guérie. LDB 43 l.97 ; LDB 85 l.296 */
+ *  amputation), leurs séquelles comprises. Mute `c`, rend chaque séquelle guérie. LDB 43 l.97 */
 export function cureCriticalWounds(c: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): Applique {
   if (!c.traumas?.length || n <= 0) return [];
   const log: Applique = [];
@@ -569,9 +569,21 @@ function pertesPermanentes(c: Combatant, log: Applique, cat: Catalogue): void {
     const delta = montant - (t.perteDejaSubie ?? 0);
     if (delta <= 0) return;
     t.perteDejaSubie = montant;
-    for (const cle of cles) perdreLaBase(c, cle, delta, log, cat);
+    for (const cle of cles) (t.pertesDeBase ??= {})[cle] = (t.pertesDeBase[cle] ?? 0) + perdreLaBase(c, cle, delta, log, cat);
   }
 }
+
+/** Les pertes que réunit la séquelle `t`, chacune à l'occurrence qui la rend. */
+export const partsDe = (t: SequelleNeuve): NonNullable<Trauma['parts']> => t.parts ?? [{ unites: t.count ?? 1, ...(t.regenerable ? { regenerable: t.regenerable } : {}) }];
+
+/** Écrit `parts` sur la séquelle cumulative `t` : rien quand aucune ne se régénère. */
+export function poserLesParts(t: SequelleNeuve, parts: NonNullable<Trauma['parts']>): void {
+  if (parts.some((p) => p.regenerable)) t.parts = parts;
+  else delete t.parts;
+}
+
+/** Le compte où le cumul de la fiche `f` pose une autre séquelle, `undefined` sans escalade. LDB 18 l.251 ; CRB 038 l.144, l.272 */
+export const seuilDuCumul = (f: TraumaFiche, crb: boolean): number | undefined => (crb ? f.effetCrb?.seuilEscalade : undefined) ?? f.cumul?.escalade?.atLeast;
 
 /** Fiches à règle de cumul déclarée (`TraumaFiche['cumul']`) — l'ordre du registre fixe l'ordre de consolidation. */
 const cumulFiches = memoParIdentite((cat: Catalogue) => collectionDuCatalogue('traumas', cat).filter((f) => f.cumul));
@@ -610,12 +622,14 @@ export function consolidateAmputations(c: Combatant, cat: Catalogue = catalogueD
       const total = groupe.reduce((s, t) => s + (t.count ?? 1), 0);
       const esc = cumul.escalade;
       // CRB 038 l.144+272. À quatre doigts la main est hors d'usage, au cinquième elle est perdue.
-      const seuil = (groupe[0].crb ? f.effetCrb?.seuilEscalade : undefined) ?? esc?.atLeast;
+      const seuil = seuilDuCumul(f, !!groupe[0].crb);
       const atteint = !!esc && seuil != null && total >= seuil;
       if (!atteint || esc!.mode === 'ajoute') {
         const agregat = aggregateCumul(c, f, loc, total, groupe[0], cat);
         const perte = groupe.reduce((n, t) => n + (t.perteDejaSubie ?? 0), 0);
         if (perte) agregat.perteDejaSubie = perte;
+        for (const t of groupe) for (const cle of CHAR_KEYS) if (t.pertesDeBase?.[cle]) (agregat.pertesDeBase ??= {})[cle] = (agregat.pertesDeBase[cle] ?? 0) + t.pertesDeBase[cle]!;
+        poserLesParts(agregat, groupe.flatMap(partsDe));
         kept.push(agregat);
       }
       if (!atteint) continue;
@@ -624,6 +638,8 @@ export function consolidateAmputations(c: Combatant, cat: Catalogue = catalogueD
       if (dejaLa) continue;
       const [posee] = avecSequelles([...traumas, ...kept], [traumaById(cible.id, loc, cat, !!groupe[0].crb)]).slice(-1);
       if (cumul.portee === 'localisation') posee.label = tr('tra.locSuffix', { label: cible.label, loc: locationLabel(loc, c.bodyShape) });
+      posee.cumulDe = f.id;
+      if (esc!.mode === 'remplace') posee.parts = groupe.flatMap(partsDe);
       kept.push(posee);
       // Seul le passage effectif à la séquelle résultante déclenche l'épreuve, que le
       // seuil soit atteint par la perte initiale ou à une fin de Round. CRB 038 l.144
@@ -642,10 +658,10 @@ export function consolidateAmputations(c: Combatant, cat: Catalogue = catalogueD
 
 /** Une seule consommation, par la porte du critique ou celle de fin de Round. CRB 038 l.144 */
 export function prendreEpreuvesDuCumul(c: Combatant) {
-  const tests: { flow: FlowTestNode; critiqueId?: string; location: HitLocation }[] = [];
+  const tests: { flow: FlowTestNode; critiqueId?: string; regenerable?: string; location: HitLocation }[] = [];
   for (const t of c.traumas ?? []) {
     if (!t.epreuveDuCumul) continue;
-    tests.push({ flow: t.epreuveDuCumul, critiqueId: t.critiqueId, location: t.location });
+    tests.push({ flow: t.epreuveDuCumul, critiqueId: t.critiqueId, ...(t.regenerable ? { regenerable: t.regenerable } : {}), location: t.location });
     delete t.epreuveDuCumul;
   }
   return tests;
@@ -684,7 +700,7 @@ export function tickTraumaEscalation(c: Combatant, cat: Catalogue = catalogueDuP
     if (t.perRound?.aPartirDuRoundSuivant) { delete t.perRound.aPartirDuRoundSuivant; continue; }
     const fiche = traumaFicheById(t.perRound!.versTraumaId, cat);
     const ajout = setTraumaCount(traumaById(fiche.id, t.location, cat, t.critiqueId ? true : undefined), fiche, t.perRound!.unites ?? 1);
-    log.push(...poserLesSequelles(c, [ajout]));
+    log.push(...poserLesSequelles(c, [{ ...ajout, ...(t.regenerable ? { regenerable: t.regenerable } : {}) }]));
   }
   const cons = consolidateAmputations(c, cat);
   // Seuil d'escalade de la séquelle FRANCHI (« Si vous perdez tous vos doigts, vous perdez votre main ») :
@@ -878,12 +894,12 @@ export function hasLimbAwaitingAid(c: Combatant): boolean {
  *  `applyOps`, avec une durée d'horloge partagée 1d10 jours) + le fait de sa guérison. #193 : un `testMod{characteristic:'capacite-de-combat'}`
  *  de la `recoveryPenalty` (même donnée pour brasD/brasG) est ICI scopé à la main RÉELLE du membre — portée
  *  MEMBRE (« Tests effectués avec ce bras ») au lieu d'un `charMod` global historique. */
-export function recoverDisabledLimb(c: Combatant, uid: string): { critiqueId?: string; penalty: import('./ops').GameOp[]; log: Applique } {
+export function recoverDisabledLimb(c: Combatant, uid: string): { critiqueId?: string; regenerable?: string; penalty: import('./ops').GameOp[]; log: Applique } {
   const t = garanti(recoverableTraumas(c).find((x) => x.uid === uid), uid, 'membre à rééduquer');
   c.traumas = (c.traumas ?? []).filter((x) => x !== t);
   const hand = mainDuBras(t.location);
   const penalty = (t.recoveryPenalty ?? []).map((o) => (hand && o.op === 'testMod' && (o.duBras || o.characteristic === 'capacite-de-combat') ? { ...o, weaponHand: hand } : { ...o }));
-  return { ...(t.critiqueId && { critiqueId: t.critiqueId }), penalty, log: [entreeDeGuerison(c, t)] };
+  return { ...(t.critiqueId && { critiqueId: t.critiqueId }), ...(t.regenerable && { regenerable: t.regenerable }), penalty, log: [entreeDeGuerison(c, t)] };
 }
 
 /** Le personnage ne peut PAS manier d'arme à deux mains (amputation de main/bras, LDB 18 l.263) — sauf
