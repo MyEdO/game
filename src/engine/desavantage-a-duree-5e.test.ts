@@ -5,6 +5,7 @@ import { ecoulerLeTourDe, tickDurations } from './conditions';
 import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
+import { opsAuxDes } from './opsAuxDes.testkit';
 import { avantageDuTest } from './reverseToken';
 import { getTestPolicy } from './testPolicy';
 import { cibleDuTest } from './tests';
@@ -38,10 +39,10 @@ describe('Désavantage temporaire au cœur 5e', () => {
     const h = combattantDeTest({ characteristics: { endurance: 30 } });
     const jeton = { ...desavantage, movementOnly: true } as const;
     const de = { dice: { n: 1, sides: 10 } };
-    applyOps(h, [
+    opsAuxDes(h, [
       { ...jeton, durationRounds: { minimum: 1, of: { sum: [de, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } } },
       { ...jeton, durationRounds: de },
-    ], contexte);
+    ], contexte, deFixe(5));
     expect(solde(h, { skill: { id: 'discretion' } })).toBe(0);
     for (const id of ['athletisme', 'escalade', 'esquive']) expect(solde(h, { skill: { id } })).toBe(-2);
     for (const attendu of [-2, -1, -1, -1, 0]) {
