@@ -5,38 +5,28 @@ import { document } from '../grammaire/document';
 import { flowDuSymptomeSchema, hasConditionSchema, noeudTestFixe, passifsDe, sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique';
 import { idDe, raffinementDeCatalogue, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
+import { delaiDeMaladieSchema, difficultySchema, enumNomme } from '../grammaire/valeurs';
 import {
-  delaiDeMaladieSchema,
-  difficultySchema,
-  enumNomme,
-  symptomSeveritySchema,
-  critTableSchema,
-} from '../grammaire/valeurs';
-import { dureeDeMaladieSchema, epreuveTireeSchema, phaseDeMaladieSchema } from '../grammaire/maladie';
+  diseaseSymptomSchema,
+  dureeDeMaladieSchema,
+  epreuveTireeSchema,
+  phaseDeMaladieSchema,
+  prolongationSchema,
+  selonLePorteurSchema,
+} from '../grammaire/maladie';
 
 export const file = 'maladies.json';
 export const famille = 'entite';
 
-const diseaseSymptomSchema = nommerChamps(z.strictObject({
-  symptomId: idDe('symptome'),
-  severity: symptomSeveritySchema.optional(),
-  difficulty: difficultySchema.optional(),
-  spec: z.string().optional(),
-  /** Lustria 79 l.105 */
-  localisation: critTableSchema.optional(),
-  /** LSS 61 l.109 */
-  epargne: hasConditionSchema.optional(),
-}), {
-  symptomId: { label: 'symptôme' },
-  severity: { label: 'gravité' },
-  difficulty: { label: 'difficulté' },
-  spec: { label: 'spécialisation' },
-  localisation: { label: 'Localisation imposée' },
-  epargne: { label: 'Épargne', hint: 'Le porteur qui répond à cette Condition ne subit pas ce symptôme' },
-});
+type TestsDeFin = { id: string; endTestDifficulty?: unknown; epreuveTiree?: unknown; symptoms: { symptomId: string }[]; selonLePorteur?: { symptoms: { symptomId: string }[] }[]; suite?: { symptoms: string[] }[] };
+type SymptomesDeMaladie = { [C in 'symptoms' | 'selonLePorteur' | 'suite']?: TestsDeFin[C] | null };
+type VoiesDeContagion = SymptomesDeMaladie & { contagionParContact?: unknown; epreuveTiree?: unknown };
 
-type TestsDeFin = { id: string; endTestDifficulty?: unknown; epreuveTiree?: unknown; symptoms: { symptomId: string }[]; suite?: { symptoms: string[] }[] };
-type VoiesDeContagion = Partial<Pick<TestsDeFin, 'epreuveTiree' | 'symptoms' | 'suite'>> & { contagionParContact?: unknown };
+/** Les symptômes que déclare une maladie, à tout porteur et à toute phase. FOH 48 l.15 ; Lustria 79 l.17-19 */
+const symptomesDeclares = ({ symptoms, selonLePorteur, suite }: SymptomesDeMaladie): string[] => [
+  ...[symptoms ?? [], ...(selonLePorteur ?? []).map((r) => r.symptoms)].flatMap((l) => l.map((s) => s.symptomId)),
+  ...(suite ?? []).flatMap((p) => p.symptoms),
+];
 
 /** Le Test de fin de Durée a un seul déclarant : la maladie (`endTestDifficulty`, `epreuveTiree`) ou un symptôme à
  *  `persistance`. Une maladie contagieuse déclare sa Difficulté (`contractDifficulty`), que lisent les expositions
@@ -44,10 +34,10 @@ type VoiesDeContagion = Partial<Pick<TestsDeFin, 'epreuveTiree' | 'symptoms' | '
 const declarantsDesTests = raffinementDeCatalogue((lire) => {
   const cat = lire.catalogueLu('symptome');
   return (v, ctx) => {
-    const { id, endTestDifficulty, epreuveTiree, symptoms, suite } = v as TestsDeFin;
+    const { id, endTestDifficulty, epreuveTiree, ...maladie } = v as TestsDeFin;
     const champ = endTestDifficulty !== undefined ? 'endTestDifficulty' : 'epreuveTiree';
     if (endTestDifficulty === undefined && epreuveTiree === undefined) return;
-    const ids = [...symptoms.map((s) => s.symptomId), ...(suite ?? []).flatMap((p) => p.symptoms)];
+    const ids = symptomesDeclares(maladie);
     const persistant = ids.find((s) => entreeDe('symptoms', s, cat())?.persistance);
     if (persistant) ctx.addIssue({ code: 'custom', path: [champ], message: `${file} › ${id} : le symptôme « ${persistant} » déclare déjà le Test de fin de Durée.` });
     const contagieux = epreuveTiree !== undefined && ids.find((s) => entreeDe('symptoms', s, cat())?.capabilities?.contagious);
@@ -61,11 +51,10 @@ const voieDeContagion = raffinementDeCatalogue((lire) => {
   const cat = lire.catalogueLu('symptome');
   return (v, ctx) => {
     const { id, variants = [], ...base } = v as VoiesDeContagion & { id: string; variants?: VoiesDeContagion[] };
-    for (const [i, { contagionParContact, epreuveTiree, symptoms, suite }] of [base, ...variants].entries()) {
+    for (const [i, { contagionParContact, epreuveTiree, ...edition }] of [base, ...variants].entries()) {
       if (!contagionParContact) continue;
       const path = [...(i ? ['variants', i - 1] : []), 'contagionParContact'];
-      const ids = [...(symptoms ?? []).map((s) => s.symptomId), ...(suite ?? []).flatMap((p) => p.symptoms)];
-      const contagieux = ids.find((s) => entreeDe('symptoms', s, cat())?.capabilities?.contagious);
+      const contagieux = symptomesDeclares(edition).find((s) => entreeDe('symptoms', s, cat())?.capabilities?.contagious);
       if (contagieux) ctx.addIssue({ code: 'custom', path, message: `${file} › ${id} : le symptôme « ${contagieux} » est contagieux, il donne déjà la cadence de la contagion.` });
       if (epreuveTiree) ctx.addIssue({ code: 'custom', path, message: `${file} › ${id} : la contagion par contact demande une Difficulté de contraction, pas une Épreuve tirée.` });
     }
@@ -82,6 +71,10 @@ const champs = {
   incubation: delaiDeMaladieSchema,
   duration: dureeDeMaladieSchema,
   symptoms: z.array(diseaseSymptomSchema),
+  /** FOH 48 l.7, l.15 */
+  selonLePorteur: z.array(selonLePorteurSchema).min(1).optional(),
+  /** FOH 48 l.17, l.33 */
+  prolongations: z.array(prolongationSchema).min(1).optional(),
   /** LDB 20 l.127-129 ; CRB 039 l.27-29 ; Lustria 79 l.126. */
   apresGuerison: enumNomme({ immunite: 'Immunité', accoutumance: 'Immunité, sur un Test réussi', testQuotidienAvecAvantage: 'Un Test par jour, avec Avantage' }).optional(),
   /** MSRC 16 l.138. */
@@ -122,6 +115,8 @@ const doc = document(
     incubation: { label: 'Incubation', hint: 'Délai avant apparition des symptômes' },
     duration: { label: 'Durée', hint: 'Durée de la maladie' },
     symptoms: { label: 'Symptômes' },
+    selonLePorteur: { label: 'Selon le porteur', hint: 'La première rangée dont le porteur répond à la Condition remplace la Difficulté de contraction et les symptômes' },
+    prolongations: { label: 'Prolongations', hint: 'Ce qui frappe le porteur quand la maladie dure au-delà de sa Durée pour la Nᵉ fois' },
     apresGuerison: { label: 'Après guérison', hint: 'Ce que la guérison laisse au survivant face à une nouvelle exposition' },
     infectionPassive: { label: 'Effets passifs (infection)', hint: 'Effets actifs en continu tant que l’infection dure' },
     contaminatesWaterBarrel: { label: 'Contamine un baril d’eau' },
@@ -152,6 +147,9 @@ const doc = document(
         ? m.contractDifficulty === undefined && m.testDeContraction === undefined && m.endTestDifficulty === undefined
         : m.contractDifficulty !== undefined),
       { path: ['epreuveTiree'], message: 'Le Test vient de la Difficulté de contraction, ou de l’Épreuve tirée seule.' },
+    ).refine(
+      (m: { epreuveTiree?: unknown; selonLePorteur?: unknown }) => !m.epreuveTiree || !m.selonLePorteur,
+      { path: ['selonLePorteur'], message: 'Une Épreuve tirée ne varie pas selon le porteur.' },
     ).check(declarantsDesTests).check(voieDeContagion),
   },
 );

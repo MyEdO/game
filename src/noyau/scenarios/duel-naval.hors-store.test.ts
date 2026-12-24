@@ -123,7 +123,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 13-1
     expect(banc.getState().battle!.over).toBeTruthy();
   });
 
-  it('la coque ennemie à mi-Blessures amène son pavillon : un retrait `reddition`, au kind detail (MDG 15 l.143, l.166-168 ; #215)', () => {
+  it('la coque ennemie à mi-Blessures amène son pavillon : un retrait `reddition`, au kind detail (MDG 15 l.138, l.146 ; #215)', () => {
     const cogue = ship('cogue-duel');
     cogue.wounds = { ...cogue.wounds, current: Math.floor(cogue.wounds.max / 2) };
     checkBattleOver(banc.getState, banc.setState);

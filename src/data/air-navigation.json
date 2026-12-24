@@ -1,0 +1,186 @@
+{
+  "id": "air-navigation",
+  "type": "air-navigation",
+  "label": "Navigation aérienne",
+  "effets": {
+    "calme": {
+      "arriere": {},
+      "cote": {},
+      "contraire": {}
+    },
+    "leger": {
+      "arriere": {
+        "pourcentage": 5
+      },
+      "cote": {},
+      "contraire": {
+        "pourcentage": -5
+      }
+    },
+    "modere": {
+      "arriere": {
+        "pourcentage": 10
+      },
+      "cote": {
+        "pourcentage": 5,
+        "louvoyage": true
+      },
+      "contraire": {
+        "pourcentage": -10
+      }
+    },
+    "fort": {
+      "arriere": {
+        "pourcentage": 20
+      },
+      "cote": {
+        "pourcentage": 10,
+        "louvoyage": true
+      },
+      "contraire": {
+        "pourcentage": -20
+      }
+    },
+    "tres-fort": {
+      "arriere": {
+        "pourcentage": 25
+      },
+      "cote": {
+        "tempete": "ecart"
+      },
+      "contraire": {
+        "tempete": "retour"
+      }
+    }
+  },
+  "pilotage": {
+    "drAuMoins": 0,
+    "maison": "EER 014 l.7, l.37 retire 3 DR au pilote sans Savoir (Ingénierie), et 1 DR par tranche de 10 % de surcharge, sans dire ce qu’il advient d’un Test réussi au dé dont les DR passent sous zéro : l’appareil n’obéit pas, le Test compte pour un échec. #7421"
+  },
+  "louvoyage": {
+    "difficulty": "accessible",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.28"
+    },
+    "maison": "EER 014 l.28, note 2, demande un Test de Voile réussi sans en donner la Difficulté : celle de la note jumelle du fleuve, MSRC 07 l.39. #7421"
+  },
+  "decollageEtAtterrissage": {
+    "difficulty": "accessible",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.21"
+    }
+  },
+  "tenirLAir": {
+    "difficulty": "complexe",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.29"
+    }
+  },
+  "guet": {
+    "difficulty": "intermediaire",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    }
+  },
+  "altitudeDeCroisiere": 100,
+  "tempete": {
+    "altitudePerdue": {
+      "dice": {
+        "n": 2,
+        "sides": 10
+      }
+    },
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.29"
+    },
+    "facteurDeCarburant": 2,
+    "maison": "EER 014 l.43 fait brûler 1 Enc par Round à qui continue dans un vent Très fort de côté ou contraire : à l’échelle d’une tranche de voyage, la consommation double. #7421"
+  },
+  "surcharge": {
+    "pctPlafond": 150,
+    "seuilInclus": true,
+    "paliers": [
+      {
+        "id": "surcharge-1",
+        "pctDepuis": 110,
+        "label": "Surchargé",
+        "mMod": 0,
+        "drDeManoeuvre": -1
+      },
+      {
+        "id": "surcharge-2",
+        "pctDepuis": 120,
+        "label": "Nettement surchargé",
+        "mMod": 0,
+        "drDeManoeuvre": -2
+      },
+      {
+        "id": "surcharge-3",
+        "pctDepuis": 130,
+        "label": "Fortement surchargé",
+        "mMod": 0,
+        "drDeManoeuvre": -3
+      },
+      {
+        "id": "surcharge-4",
+        "pctDepuis": 140,
+        "label": "Dangereusement surchargé",
+        "mMod": 0,
+        "drDeManoeuvre": -4
+      },
+      {
+        "id": "surcharge-5",
+        "pctDepuis": 150,
+        "label": "À la limite de la rupture",
+        "mMod": 0,
+        "drDeManoeuvre": -5
+      }
+    ],
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.37"
+    },
+    "maison": "EER 014 l.37 et DPG 28 l.19 n’impriment ni plafond ni perte de Mouvement : le plafond est celui des bateaux, MDG 12 l.75, et le Mouvement ne change pas. #7421"
+  },
+  "rate": {
+    "heuresParDR": 1,
+    "heuresAuMoins": 1,
+    "degatsDeCoque": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      }
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 108,
+      "note": "DPG 29 l.21"
+    },
+    "maison": "DPG 29 l.21 : un décollage ou un atterrissage raté retarde l’appareil ou l’abîme, sans chiffre. Une heure perdue par DR d’échec, une au moins, et 1d10 Dégâts de coque à l’Échec stupéfiant. #7421"
+  },
+  "heuresParPilote": {
+    "heures": 12,
+    "maison": "Ni EER ni DPG ne bornent le quart d’un pilote : douze heures de vol par jour chacun, et deux pilotes capables se relaient jour et nuit. #7421"
+  },
+  "remorquage": {
+    "kmh": 2,
+    "heuresParJour": 6,
+    "maison": "Ni EER ni DPG ne disent ce que devient un appareil posé en route sans pilote ni propulsion en état : le groupe le tire vers sa destination à la moitié du pas d’un marcheur, les six heures de route de LDB 51 l.195. #7421"
+  },
+  "source": {
+    "book": "empire-en-ruine",
+    "page": 37,
+    "note": "EER 014 l.13"
+  }
+}

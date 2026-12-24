@@ -146,7 +146,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
   const lues = new Set<string>();
   const retenir = (q: QualityInstance): void => {
     const fiche = entreeDe('qualities', q.id, cat);
-    const data: QualityData | undefined = fiche?.passive && q.arg !== undefined ? { ...fiche, passive: passifsDeLInstance(fiche.passive, { arg: q.arg, valeur: q.value }) } : fiche;
+    const data: QualityData | undefined = fiche?.passive && (q.arg !== undefined || q.value !== undefined) ? { ...fiche, passive: passifsDeLInstance(fiche.passive, { arg: q.arg, valeur: q.value }) } : fiche;
     if (removedIds?.has(q.id) || (data?.polarite != null && removedTypes?.has(data.polarite))) return;
     const cle = refKey(q.id, q.arg);
     if (lues.has(cle) && !data?.capabilities?.repetable) return; // LDB 60 l.26 ; ADE II 04 l.216

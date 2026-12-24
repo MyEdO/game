@@ -209,7 +209,7 @@ it('en 5e le voyage à pied attend le jet de minuit avant les trois heures resta
 });
 
 // CRB 042 l.53-55, CRB 038 l.13. La perte de sang précède la récupération.
-it('en route, un effet programmé puis deux Rounds rendent la main avant le seul entretien de minuit', () => {
+it('en route, deux Rounds puis un effet programmé rendent la main avant le seul entretien de minuit', () => {
   const catalogue = composer(livreDe(get().catalogue), { coeur: '5e', regles: {
     'maladie-mode': 'off', 'voyage-heure-de-depart': false, 'combat-mort-subite': 'off',
   } });
@@ -224,9 +224,9 @@ it('en route, un effet programmé puis deux Rounds rendent la main avant le seul
   applyEffects(get, banc.setState, [{ type: 'delayedEffect', afterMinutes: 60,
     flow: { kind: 'test', test: { characteristic: 'endurance' }, reussite: suite, echec: suite } }]);
   get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
-  expect(get().gameTime).toBe(MINUTES_PER_DAY);
+  expect(get().gameTime).toBe(23 * 60);
   expect(get().lastUpkeepDay).toBe(0);
-  expect(get().party[0].wounds.current).toBe(1);
+  expect(get().party[0].wounds.current).toBe(0);
   const reprendre = () => banc.setState(structuredClone({
     pendingCascade: get().pendingCascade, suspendedCascades: get().suspendedCascades, travelPlan: get().travelPlan,
   }));
@@ -237,7 +237,7 @@ it('en route, un effet programmé puis deux Rounds rendent la main avant le seul
     for (let i = 0; i < 30 && get().pendingCascade; i++) {
       const p = get().pendingCascade!;
       if (p.participants[p.cursor]?.kind === 'hemorragieInconscient') {
-        expect(get().flags['arrivee-a-minuit']).toBe(true);
+        expect(get().flags['arrivee-a-minuit']).toBeUndefined();
         expect(get().lastUpkeepDay).toBe(0);
         expect(get().party[0].wounds.current).toBe(0);
         reprendre();
@@ -247,8 +247,9 @@ it('en route, un effet programmé puis deux Rounds rendent la main avant le seul
     }
   });
   expect(jets.filter((k) => ['jetDeTestDeScene', 'hemorragieInconscient', 'recuperation'].includes(k)))
-    .toEqual(['jetDeTestDeScene', 'hemorragieInconscient', 'hemorragieInconscient', 'recuperation']);
+    .toEqual(['hemorragieInconscient', 'hemorragieInconscient', 'jetDeTestDeScene', 'recuperation']);
   expect(get().party[0].deces).toEqual({ genre: 'hemorragie' });
+  expect(get().flags['arrivee-a-minuit']).toBe(true);
   expect(get().lastUpkeepDay).toBe(1);
   expect(get().gameTime).toBe(MINUTES_PER_DAY + 3 * 60);
   expect(get().suspendedCascades).toHaveLength(0);

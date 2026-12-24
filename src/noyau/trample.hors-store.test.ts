@@ -99,7 +99,7 @@ describe('Piétinement en combat (store)', () => {
     H.characteristics.force = 45;
     poserLElan(H, 2);
     pietiner(E.id);
-    expect(banc.getState().pendingAttack!.freeKind).toBe('pietinement');
+    expect(banc.getState().pendingAttack!.freeManeuverId).toBe('pietinement');
     banc.getState().jetLancer('attaque');
     const pa = banc.getState().pendingAttack!;
     expect(pa.weapon!.attackKind, 'l’arme du JET est celle du Piétinement').toBe('pietinement');
@@ -116,7 +116,7 @@ describe('Piétinement en combat (store)', () => {
     poserLElan(H, 3);
     E.pos = { x: 13, y: 10 };
     pietiner(E.id);
-    expect(banc.getState().pendingAttack?.freeKind, 'le clic ouvre le jet du Piétinement').toBe('pietinement');
+    expect(banc.getState().pendingAttack?.freeManeuverId, 'le clic ouvre le jet du Piétinement').toBe('pietinement');
     banc.getState().jetLancer('attaque');
     expect(banc.getState().pendingAttack!.result!.defenderDetail, 'la cible oppose sa défense').toBeDefined();
     banc.getState().jetValider('attaque');
@@ -203,7 +203,7 @@ describe('Piétinement en combat (store)', () => {
     expect(banc.getState().battle!.movementUsed).toBe(0);
     pietiner(E.id);
     const st = banc.getState();
-    expect(st.pendingAttack!.freeKind).toBe('pietinement');
+    expect(st.pendingAttack!.freeManeuverId).toBe('pietinement');
     expect(st.battle!.movementUsed).toBe(mountMovement(st.battle!, H, sceneMetresPerTile(st.scene)));
     expect(advDe(H.id)).toBe(2);
   });
@@ -216,7 +216,7 @@ describe('Piétinement en combat (store)', () => {
     const spent = mountMovement(banc.getState().battle!, H, sceneMetresPerTile(banc.getState().scene));
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: spent } });
     pietiner(E.id);
-    expect(banc.getState().pendingAttack!.freeKind).toBe('pietinement');
+    expect(banc.getState().pendingAttack!.freeManeuverId).toBe('pietinement');
     expect(advDe(H.id)).toBe(1);
     expect(banc.getState().battle!.movementUsed, 'aucun Mouvement supplémentaire consommé').toBe(spent);
   });
@@ -419,7 +419,7 @@ describe('Piétinement en combat (store)', () => {
     const e = st.battle!.combatants.find((c) => c.id === E.id)!;
     // Avantage à 0 : seul un Mouvement encore entier paie le Piétinement (`freeAttackCost`, LDB 85 l.314).
     const fenetre = st.pendingDefense?.suite;
-    expect(fenetre?.mode === 'pilotee' && fenetre.pa.freeKind, 'le Piétinement est joué : sa fenêtre de défense attend le héros').toBe('pietinement');
+    expect(fenetre?.mode === 'pilotee' && fenetre.pa.freeManeuverId, 'le Piétinement est joué : sa fenêtre de défense attend le héros').toBe('pietinement');
     expect(st.battle!.movementUsed, 'payé par l’Action de Mouvement, aucune approche avant').toBe(mountMovement(st.battle!, e, sceneMetresPerTile(st.scene)));
   });
 
@@ -484,6 +484,6 @@ describe('Piétinement en combat (store)', () => {
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
     expect(e.freeAttacksThisTurn?.[kind], 'l’IA joue exactement le plafond').toBe(plafond);
     poserLElan(e, 5);
-    expect(availableAttacks(banc.getState().scene, e, banc.getState().battle!).some((o) => o.freeKind === kind), 'le héros lit le même plafond').toBe(false);
+    expect(availableAttacks(banc.getState().scene, e, banc.getState().battle!).some((o) => o.freeManeuverId === kind), 'le héros lit le même plafond').toBe(false);
   });
 });

@@ -36,6 +36,26 @@ export const AUX_ARMES_DE_TEST = {
   'books.json': [{ id: 'aux-armes', type: 'books', label: 'Supplément de test', abbr: 'AA', language: null, folder: null }],
 } satisfies LivreDeTest;
 
+const SOURCE_DE_NAVIRE = { book: 'mer-des-griffes', page: 1 } as const;
+const decorDeVoie = { relief: [], avant: [] };
+
+/** Les propulsions, les voies et leurs tables de coque que lit tout navire ou véhicule d'un catalogue privé. */
+export const NAVIGATION_DE_TEST = {
+  'propulsions.json': [
+    { id: 'voile', type: 'propulsions', label: 'Voile', source: SOURCE_DE_NAVIRE, competence: { id: 'voile' }, vent: 'voiles', colonne: 'voile', localisations: ['greement'], forcerLeRythme: [{ bonusM: 1, difficulty: 'tresDifficile' }], periodeDeTravail: 8 },
+    { id: 'avirons', type: 'propulsions', label: 'Avirons', source: SOURCE_DE_NAVIRE, competence: { id: 'ramer' }, vent: 'autres', colonne: 'avirons', localisations: ['avirons'], forcerLeRythme: [{ bonusM: 1, difficulty: 'difficile' }, { bonusM: 2, difficulty: 'tresDifficile' }], periodeDeTravail: 2 },
+  ],
+  'tables-de-coque.json': [
+    { id: 'navire', type: 'tables-de-coque', label: 'Navire', source: SOURCE_DE_NAVIRE, critiqueAZero: 'toutCoup' },
+    { id: 'navire-fluvial', type: 'tables-de-coque', label: 'Navire fluvial', source: SOURCE_DE_NAVIRE, critiqueAZero: 'toutCoup' },
+  ],
+  'voies-de-deplacement.json': [
+    { id: 'terrestre', type: 'voies-de-deplacement', label: 'Terrestre', source: SOURCE_DE_NAVIRE, procedure: 'route', decor: decorDeVoie },
+    { id: 'fluvial', type: 'voies-de-deplacement', label: 'Fluviale', source: SOURCE_DE_NAVIRE, procedure: 'fleuve', tableDeCoque: { id: 'navire-fluvial' }, decor: { ...decorDeVoie, equipage: 'barge' } },
+    { id: 'maritime', type: 'voies-de-deplacement', label: 'Maritime', source: SOURCE_DE_NAVIRE, procedure: 'mer', tableDeCoque: { id: 'navire' }, decor: { ...decorDeVoie, equipage: 'navire' } },
+  ],
+} satisfies LivreDeTest;
+
 /** Les règles optionnelles que tout jet, tout dégât et toute vue lisent (`rule`, `regle`) : un livre dont la suite joue un
  *  flux les déclare. */
 export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [
@@ -61,6 +81,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Combat', kind: 'mode', default: 'figurants', options: ['figurants', 'tous', 'off'] },
   { type: 'reglesOptionnelles', id: 'combat-mort-subite-deces', label: 'Décès en cas de Mort Subite', ref: 'CRB 038 l.96-98',
     group: 'Combat', kind: 'flag', default: false, coeur: '5e' },
+  { type: 'reglesOptionnelles', id: 'groupe-evanoui-se-reveille', label: 'Groupe évanoui', ref: 'LDB 16 l.117 / CRB 042 l.135',
+    group: 'Combat', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'combat-aa-avantage-groupe', label: 'Avantage de groupe (Aux Armes)', ref: 'AA 11 l.3-100',
     group: 'Combat', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'couvert-silhouette-seuil', label: 'Seuil du couvert par la silhouette', ref: 'LDB 14 l.72-86',

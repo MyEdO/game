@@ -52,7 +52,20 @@
           "book": "vents-de-la-magie",
           "page": 127
         },
-        "desc": "Les sorciers Flamboyants gagnent +1 DR aux Tests de Focalisation (*Aqshy*) lorsqu'ils sont suffisamment proches de feux comme des feux de joie ou des bâtiments en flammes. S'ils sont à proximité d'un volcan actif ou d'une ville en proie aux flammes, ce bonus passe à +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "quand-souffle-le-sirocco",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "8f12bfbf2a1d41e2"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -67,7 +80,20 @@
           "book": "vents-de-la-magie",
           "page": 127
         },
-        "desc": "Les sorciers Flamboyants gagnent +1 DR aux Tests de Focalisation (*Aqshy*) lorsqu'ils sont suffisamment proches de feux comme des feux de joie ou des bâtiments en flammes. S'ils sont à proximité d'un volcan actif ou d'une ville en proie aux flammes, ce bonus passe à +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "quand-souffle-le-sirocco",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "8f12bfbf2a1d41e2"
+            }
+          ]
+        }
       }
     ],
     "effects": [
@@ -131,7 +157,14 @@
           "coeur": "5e"
         },
         "castBonus": null,
-        "windModifiers": []
+        "windModifiers": [],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -307,13 +340,39 @@
             "book": "vents-de-la-magie",
             "page": 55
           },
-          "desc": "Vous pouvez contrebalancer ceci à l'aide d'un acolyte formé au Collège. Si un autre personnage à proximité d'un sorcier Lumineux a la Compétence Focalisation (*Hysh*) et réussit un Test de **Langue (Magick) Facile (+40)**, il peut annuler ces pénalités si sa voix peut être clairement entendue. Sous réserve que cet assistant réussisse le Test, l'effet dure jusqu'à ce qu'il s'arrête de chanter. S'il s'arrête pour une raison ou une autre, il doit recommencer à chanter et réussir un nouveau Test de Langue (Magick)."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "04",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "un-vent-difficile",
+                "secOcc": 1,
+                "b0": 1,
+                "b1": 1,
+                "sum": "88e3decef79b58f1"
+              }
+            ]
+          }
         },
         "source": {
           "book": "vents-de-la-magie",
           "page": 55
         },
-        "desc": "Les Tests d'Incantation et de Focalisation qui se servent du Domaine de la Lumière subissent un malus de −1 DR dans la plupart des cas."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-vent-difficile",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b9215ed8390b761b"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -338,13 +397,39 @@
             "book": "vents-de-la-magie",
             "page": 55
           },
-          "desc": "Vous pouvez contrebalancer ceci à l'aide d'un acolyte formé au Collège. Si un autre personnage à proximité d'un sorcier Lumineux a la Compétence Focalisation (*Hysh*) et réussit un Test de **Langue (Magick) Facile (+40)**, il peut annuler ces pénalités si sa voix peut être clairement entendue. Sous réserve que cet assistant réussisse le Test, l'effet dure jusqu'à ce qu'il s'arrête de chanter. S'il s'arrête pour une raison ou une autre, il doit recommencer à chanter et réussir un nouveau Test de Langue (Magick)."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "04",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "un-vent-difficile",
+                "secOcc": 1,
+                "b0": 1,
+                "b1": 1,
+                "sum": "88e3decef79b58f1"
+              }
+            ]
+          }
         },
         "source": {
           "book": "vents-de-la-magie",
           "page": 55
         },
-        "desc": "Les Tests effectués pour percevoir *Hysh* avec le Talent *Seconde vue*, comme Perception, Intuition et Pistage, subissent un malus de −2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-vent-difficile",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b9215ed8390b761b"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.300) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine.",
@@ -353,7 +438,14 @@
         "when": {
           "coeur": "5e"
         },
-        "windModifiers": []
+        "windModifiers": [],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -497,7 +589,20 @@
           "book": "vents-de-la-magie",
           "page": 115
         },
-        "desc": "Les Tests de Focalisation (*Shyish*) bénéficient de +1 DR aux endroits où de nombreux corps sont enterrés et là où des massacres ont eu lieu. Dans les zones épargnées par la violence et la mort, les Tests de Focalisation (*Shyish*) ont une pénalité de −1 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-vent-mourant",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "75b6e9fc13f1dc23"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -511,7 +616,20 @@
           "book": "vents-de-la-magie",
           "page": 115
         },
-        "desc": "Les Tests de Focalisation (*Shyish*) bénéficient de +1 DR aux endroits où de nombreux corps sont enterrés et là où des massacres ont eu lieu. Dans les zones épargnées par la violence et la mort, les Tests de Focalisation (*Shyish*) ont une pénalité de −1 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-vent-mourant",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "75b6e9fc13f1dc23"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les cibles de la Mort demeurent affaiblies et léthargiques (LDB 48 l.501) ; le Froid les Sonne.",
@@ -520,7 +638,105 @@
         "when": {
           "coeur": "5e"
         },
-        "windModifiers": []
+        "windModifiers": [],
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "adversaire"
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "mort-vivant"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "demoniaque"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "fabrique"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "ethere"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "mort-vivant"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "group",
+                          "ref": {
+                            "id": "demon"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "uniqueParSource": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -700,7 +916,20 @@
           "book": "vents-de-la-magie",
           "page": 79
         },
-        "desc": "Les Tests de Focalisation (*Ghyran*) ont un bonus de +1 DR là où l'eau est abondante (un ruisseau ne sera pas suffisant, contrairement aux fleuves, lacs et océans), mais subissent un malus de −1 DR dans les milieux secs."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "variations-saisonnieres",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8cb0d675ebf16f78"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -714,7 +943,20 @@
           "book": "vents-de-la-magie",
           "page": 79
         },
-        "desc": "Les Tests de Focalisation (*Ghyran*) ont un bonus de +1 DR là où l'eau est abondante (un ruisseau ne sera pas suffisant, contrairement aux fleuves, lacs et océans), mais subissent un malus de −1 DR dans les milieux secs."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "variations-saisonnieres",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8cb0d675ebf16f78"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -729,7 +971,20 @@
           "book": "vents-de-la-magie",
           "page": 79
         },
-        "desc": "Les Tests de Focalisation (*Ghyran*) bénéficient de +1 DR pendant les mois de Sommerzeit et de Vorgeheim, mais subissent un malus de −1 DR durant ceux de Ulriczeit et Vorhexen."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "variations-saisonnieres",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "52e13096eca1e667"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -744,7 +999,20 @@
           "book": "vents-de-la-magie",
           "page": 79
         },
-        "desc": "Les Tests de Focalisation (*Ghyran*) bénéficient de +1 DR pendant les mois de Sommerzeit et de Vorgeheim, mais subissent un malus de −1 DR durant ceux de Ulriczeit et Vorhexen."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "variations-saisonnieres",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "52e13096eca1e667"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghyran se manifeste par des vignes, des sous-bois et des phénomènes naturels (LDB 48 l.688) ; le Poison est le seul Type végétal.",
@@ -756,7 +1024,15 @@
         "when": {
           "coeur": "5e"
         },
-        "environmentBonus": null,
+        "environmentBonus": {
+          "environments": [
+            "sauvage"
+          ],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        },
         "windModifiers": [],
         "effects": [
           {
@@ -997,7 +1273,20 @@
           "book": "vents-de-la-magie",
           "page": 91
         },
-        "desc": "Les lanceurs de sorts qui se servent du Domaine des Cieux obtiennent un bonus de +1 DR aux Tests de Focalisation lorsqu'ils se trouvent dans des tours ou sur des collines élevées. S'ils sont au sommet de hautes montagnes ou à bord d'un appareil en plein vol, ce bonus passe à +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-vent-celeste",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "b80b91b629195b21"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1012,7 +1301,20 @@
           "book": "vents-de-la-magie",
           "page": 91
         },
-        "desc": "Les lanceurs de sorts qui se servent du Domaine des Cieux obtiennent un bonus de +1 DR aux Tests de Focalisation lorsqu'ils se trouvent dans des tours ou sur des collines élevées. S'ils sont au sommet de hautes montagnes ou à bord d'un appareil en plein vol, ce bonus passe à +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-vent-celeste",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "b80b91b629195b21"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.104).",
@@ -1022,7 +1324,22 @@
           "coeur": "5e"
         },
         "windModifiers": [],
-        "effects": []
+        "effects": [],
+        "casterOps": [
+          {
+            "op": "gainResource",
+            "resource": "fortune",
+            "amount": 1,
+            "jusquAuDebutDuProchainTour": true
+          }
+        ],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -1083,7 +1400,20 @@
           "book": "vents-de-la-magie",
           "page": 67
         },
-        "desc": "Ainsi, les Personnages qui voyagent en direction de l'équateur subissent un malus de −1 DR aux Tests de Focalisation (*Chamon*)."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magnetisme-magique",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "8c4f5f161486ac3d"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1097,16 +1427,39 @@
           "book": "vents-de-la-magie",
           "page": 67
         },
-        "desc": "Dans les endroits où l'on trouve des métaux en grande quantité (comme les mines des régions riches en gisements, les salles du trésor, les navires à vapeur des nains…), les Personnages reçoivent un bonus de +1 DR aux Tests de Focalisation (*Chamon*)."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magnetisme-magique",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "16f1e06d7d4e1ff2"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Chamon s’attache aux substances métalliques et frappe ceux qui s’enveloppent de métal (LDB 48 l.397-399) ; le Corrosif endommage l’équipement porté.",
+    "armureIgnoree": [
+      "metal"
+    ],
     "variants": [
       {
         "when": {
           "coeur": "5e"
         },
-        "windModifiers": []
+        "windModifiers": [],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -1167,7 +1520,20 @@
           "book": "vents-de-la-magie",
           "page": 103
         },
-        "desc": "Les Tests de Focalisation (*Ulgu*) bénéficient de +1 DR lorsque le temps est suffisamment orageux ou brumeux. Ils subissent un malus de −1 DR les jours ensoleillés ou lorsqu'une brise légère balaye les nuages."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "courir-apres-son-ombre",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "823e0e8776efc046"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1182,16 +1548,127 @@
           "book": "vents-de-la-magie",
           "page": 103
         },
-        "desc": "Les Tests de Focalisation (*Ulgu*) bénéficient de +1 DR lorsque le temps est suffisamment orageux ou brumeux. Ils subissent un malus de −1 DR les jours ensoleillés ou lorsqu'une brise légère balaye les nuages."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "courir-apres-son-ombre",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "823e0e8776efc046"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Ombres enveloppent le lanceur d’ombres et de volutes de fumée (LDB 48 l.588).",
+    "effects": [
+      {
+        "trigger": "onCastResolved",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "sortEnJeu",
+                "est": "durable"
+              },
+              {
+                "kind": "sortEnJeu",
+                "est": "protecteur"
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "voile-d-ombre",
+                  "passive": [
+                    {
+                      "op": "skillMod",
+                      "skill": {
+                        "id": "discretion"
+                      },
+                      "mod": 20
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
     "variants": [
       {
         "when": {
           "coeur": "5e"
         },
-        "windModifiers": []
+        "windModifiers": [],
+        "effects": [
+          {
+            "trigger": "onCastResolved",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "sortEnJeu",
+                    "est": "durable"
+                  },
+                  {
+                    "kind": "sortEnJeu",
+                    "est": "protecteur"
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "voile-d-ombre",
+                      "passive": [
+                        {
+                          "op": "testMod",
+                          "amount": 2,
+                          "unite": "dr",
+                          "skills": [
+                            {
+                              "id": "discretion"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -1266,7 +1743,20 @@
           "book": "vents-de-la-magie",
           "page": 139
         },
-        "desc": "*Ghur* n'occupe pas facilement les environnements urbains, les Tests de Focalisation (*Ghur*) subissent donc −1 DR dans les villes et −2 DR dans les cités. Le Vent d'Ambre est plus facile à percevoir dans les régions sauvages du Vieux Monde où les Tests de Focalisation (*Ghur*) ont un bonus de +1 DR en pleine nature. Dans les régions vraiment reculées où de nombreuses bêtes chassent ou se rassemblent, il est de +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "car-sauvage-est-le-vent",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "0f47b416f510a84f"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1280,7 +1770,20 @@
           "book": "vents-de-la-magie",
           "page": 139
         },
-        "desc": "*Ghur* n'occupe pas facilement les environnements urbains, les Tests de Focalisation (*Ghur*) subissent donc −1 DR dans les villes et −2 DR dans les cités. Le Vent d'Ambre est plus facile à percevoir dans les régions sauvages du Vieux Monde où les Tests de Focalisation (*Ghur*) ont un bonus de +1 DR en pleine nature. Dans les régions vraiment reculées où de nombreuses bêtes chassent ou se rassemblent, il est de +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "car-sauvage-est-le-vent",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "0f47b416f510a84f"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1294,7 +1797,20 @@
           "book": "vents-de-la-magie",
           "page": 139
         },
-        "desc": "*Ghur* n'occupe pas facilement les environnements urbains, les Tests de Focalisation (*Ghur*) subissent donc −1 DR dans les villes et −2 DR dans les cités. Le Vent d'Ambre est plus facile à percevoir dans les régions sauvages du Vieux Monde où les Tests de Focalisation (*Ghur*) ont un bonus de +1 DR en pleine nature. Dans les régions vraiment reculées où de nombreuses bêtes chassent ou se rassemblent, il est de +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "car-sauvage-est-le-vent",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "0f47b416f510a84f"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1308,7 +1824,20 @@
           "book": "vents-de-la-magie",
           "page": 139
         },
-        "desc": "*Ghur* n'occupe pas facilement les environnements urbains, les Tests de Focalisation (*Ghur*) subissent donc −1 DR dans les villes et −2 DR dans les cités. Le Vent d'Ambre est plus facile à percevoir dans les régions sauvages du Vieux Monde où les Tests de Focalisation (*Ghur*) ont un bonus de +1 DR en pleine nature. Dans les régions vraiment reculées où de nombreuses bêtes chassent ou se rassemblent, il est de +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "car-sauvage-est-le-vent",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "0f47b416f510a84f"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1322,12 +1851,28 @@
           "book": "vents-de-la-magie",
           "page": 139
         },
-        "desc": "La cité de Middenheim est une exception notable puisqu'une puissante Source de *Ghur* émane des profondeurs du rocher du Fauschlag. Les Tests de Focalisation (*Ghur*) qui y sont effectués ont un bonus de +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "car-sauvage-est-le-vent",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "b1fd79105c365aaf"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghur reflète une férocité primitive et glaciale (LDB 48 l.9).",
     "extraSpells": [
       "peau-d-ecorce-et-d-os"
+    ],
+    "armureIgnoree": [
+      "leather"
     ],
     "variants": [
       {
@@ -1346,7 +1891,16 @@
               "bonusOf": "force-mentale"
             }
           }
-        ]
+        ],
+        "environmentBonus": {
+          "environments": [
+            "sauvage"
+          ],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -1369,7 +1923,12 @@
       "book": "archives-de-l-empire-2",
       "page": 32
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Magie des Entrailles met en avant une faim intense (ADE II 02 l.776) ; le Corrosif est celui des sucs."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Magie des Entrailles met en avant une faim intense (ADE II 02 l.776) ; le Corrosif est celui des sucs.",
+    "focalisation": [
+      "cieux",
+      "bete",
+      "mort"
+    ]
   },
   {
     "id": "sorcellerie",
@@ -1382,7 +1941,20 @@
     "arcane": {
       "id": "poison"
     },
-    "desc": "Les Sorts de Sorcellerie se nourrissent de tous les Vents disponibles, sans se soucier des mélanges et d'éventuels résultats catastrophiques. À chaque fois qu'un pratiquant de la Sorcellerie fait un jet sur le Tableau des Incantations Imparfaites, il gagne 1 Point de Corruption. De plus, vous pouvez infliger un État *Hémorragique* à toute cible d'un Sort du Domaine de la Sorcellerie. Enfin, le fait de focaliser ou lancer des Sorts de ce Domaine nécessite systématiquement un lancer sur le Tableau des Incantations Imparfaites Mineures à moins d'être lancé avec un ingrédient, ou bien ce composant ne servira à rien si un jet sur le Tableau des Incantations Imparfaites doit malgré tout être effectué. Par chance, les ingrédients du Domaine de la Sorcellerie sont bon marché et facilement disponibles : la plupart du temps, ce sont des morceaux d'animaux de petite taille. Les composants coûtent le NI du Sort en sous de cuivre, à la place des pistoles d'argent habituelles.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-sorcellerie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "849bad3c8e4105cd"
+        }
+      ]
+    },
     "familiers": [
       "familier-de-pouvoir"
     ],
@@ -1391,7 +1963,20 @@
       "page": 255
     },
     "sorcery": true,
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
+    "focalisation": [
+      "dhar"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "composant": {
+          "jetMax": 40
+        }
+      }
+    ]
   },
   {
     "id": "dhar",
@@ -1421,7 +2006,21 @@
       "page": 44
     },
     "famille": "chaos",
-    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident."
+    "maison": "Lecture maison révisable : ADE II 04 l.400-436 lie un bâton ou un parchemin au « Chaos », que le catalogue porte en famille d’incantation sans Domaine ; ses objets relèvent de Dhar, que VDM 12 l.46 donne au sorcier dissident.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "necromancie",
@@ -1460,7 +2059,24 @@
       "book": "livre-de-base",
       "page": 256
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Nécromancie use de corps en décomposition, la plus infecte des Magies (LDB 50 l.61). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Nécromancie use de corps en décomposition, la plus infecte des Magies (LDB 50 l.61). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
+    "focalisation": [
+      "dhar"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "demonologie",
@@ -1500,7 +2116,24 @@
       "book": "livre-de-base",
       "page": 256
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la description de la Démonologie (LDB 50 l.9) n’appuie aucun Type ; le Froid, premier Type de la liste (LDB 85 l.324). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la description de la Démonologie (LDB 50 l.9) n’appuie aucun Type ; le Froid, premier Type de la liste (LDB 85 l.324). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
+    "focalisation": [
+      "dhar"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "magie-naturelle",
@@ -1534,7 +2167,11 @@
       "book": "livre-de-base",
       "page": 44
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Élus tirent leurs composants des herbes et des plantes (LDB 48 l.796). Rendu (#5929) : celui de la Vie, les Élus tirant leurs composants des herbes et des plantes (LDB 48 l.796). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465. Le composant obligatoire (LDB 48 l.794 ; CRB 072 l.9) ne se refuse qu’à un héros : la fiche d’un PNJ ne note pas ses possessions, le jeu l’en tient pour muni.",
+    "composant": {
+      "requis": true,
+      "prix": 5
+    }
   },
   {
     "id": "magie-des-mers-de-triton",
@@ -1628,7 +2265,24 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181).",
+    "focalisation": [
+      "dhar"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "peste",
@@ -1682,7 +2336,24 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283).",
+    "focalisation": [
+      "dhar"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "ruse",
@@ -1736,7 +2407,24 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11).",
+    "focalisation": [
+      "dhar"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "waaagh-mineure",
@@ -1762,6 +2450,20 @@
       {
         "book": "guide-frenchy",
         "page": 449
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
       }
     ]
   },
@@ -1790,6 +2492,20 @@
         "page": 182,
         "quote": "Arcane Magic (WAAAGH!)"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
     ]
   },
   {
@@ -1814,6 +2530,20 @@
       "book": "lustria",
       "page": 127,
       "note": "Lustria 53 l.3"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": {
+          "environments": [],
+          "donne": "avantage",
+          "tests": [
+            "focalisation"
+          ]
+        }
+      }
+    ]
   }
 ]

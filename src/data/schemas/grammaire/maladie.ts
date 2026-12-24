@@ -6,10 +6,19 @@
  */
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
-import { delaiDeMaladieSchema, ecartsDuDeDeLaTable, enumNomme, plageEntiereSchema } from './valeurs';
+import {
+  delaiDeMaladieSchema,
+  ecartsDuDeDeLaTable,
+  enumNomme,
+  plageEntiereSchema,
+  critTableSchema,
+  difficultySchema,
+  symptomSeveritySchema,
+} from './valeurs';
 import { tableTiree } from './document';
-import { ref, refs } from './ref';
-import { porteurDeTestFixe, testFixeSchema } from './mecanique';
+import { idDe, ref, refs } from './ref';
+import { executeesDe, hasConditionSchema, porteurDeTestFixe, testFixeSchema } from './mecanique';
+import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
 import { structureDuDomaine } from './interne/domaine';
 
 /** Durée d'une maladie : un délai, ou jusqu'à son traitement. MSR 08 l.74 ; LDB 20 l.13 */
@@ -50,4 +59,52 @@ export const incisionSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(
   contracteSiRate: { label: 'Maladie d’une incision ratée' },
 }), {
   raison: 'l’incision des Bubons, que seul le document des symptômes compose', ticket: 7370,
+});
+
+/** LDB 20 */
+export const diseaseSymptomSchema = nommerChamps(z.strictObject({
+  symptomId: idDe('symptome'),
+  severity: symptomSeveritySchema.optional(),
+  difficulty: difficultySchema.optional(),
+  spec: z.string().optional(),
+  /** Lustria 79 l.105 */
+  localisation: critTableSchema.optional(),
+  /** LSS 61 l.109 */
+  epargne: hasConditionSchema.optional(),
+}), {
+  symptomId: { label: 'symptôme' },
+  severity: { label: 'gravité' },
+  difficulty: { label: 'difficulté' },
+  spec: { label: 'spécialisation' },
+  localisation: { label: 'Localisation imposée' },
+  epargne: { label: 'Épargne', hint: 'Le porteur qui répond à cette Condition ne subit pas ce symptôme' },
+});
+
+/** FOH 48 l.7, l.15 */
+export const selonLePorteurSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  porteur: hasConditionSchema,
+  contractDifficulty: difficultySchema,
+  symptoms: z.array(diseaseSymptomSchema).min(1),
+}), {
+  porteur: { label: 'Porteur' },
+  contractDifficulty: { label: 'Difficulté de contraction' },
+  symptoms: { label: 'Symptômes' },
+}), {
+  raison: 'la maladie telle que la subit un porteur désigné, que seul le document des maladies compose', ticket: 7495,
+});
+
+/** FOH 48 l.17, l.33 */
+export const prolongationSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  fois: z.number().int().min(1),
+  /** Un remède aux suites l'écarte (`remedeDeMaladie`). FOH 48 l.29 */
+  evitable: z.literal(true).optional(),
+  ops: executeesDe(),
+}), {
+  fois: { label: 'Prolongation', hint: 'La première suit la Durée initiale' },
+  evitable: { label: 'Évitable', hint: 'Un remède aux suites l’épargne' },
+  ops: { label: 'Opérations' },
+}).superRefine((v, ctx) => {
+  if (!v.ops.every(estOpDuCycleCertain)) ctx.addIssue({ code: 'custom', path: ['ops'], message: 'une prolongation n’applique que des ops de conséquence certaine.' });
+}), {
+  raison: 'ce que coûte la prolongation d’une maladie, que seul le document des maladies compose', ticket: 7495,
 });

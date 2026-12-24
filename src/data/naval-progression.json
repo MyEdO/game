@@ -8,7 +8,20 @@
       "min": 4,
       "max": null,
       "mode": "plus2",
-      "desc": "Le bateau progresse à sa vitesse maximale. Il se déplace de son score de M+2.",
+      "descRef": {
+        "book": "mer-des-griffes",
+        "ch": "13",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "irregularites-numeriques",
+            "secOcc": 1,
+            "row": "4 ou plus",
+            "col": "Effet",
+            "sum": "c9fd960ddfc7048c"
+          }
+        ]
+      },
       "source": {
         "book": "mer-des-griffes",
         "page": 104,
@@ -20,7 +33,20 @@
       "min": 1,
       "max": 3,
       "mode": "plus1",
-      "desc": "Le navire progresse bien. Il se déplace de son score de M+1.",
+      "descRef": {
+        "book": "mer-des-griffes",
+        "ch": "13",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "irregularites-numeriques",
+            "secOcc": 1,
+            "row": "1 à 3",
+            "col": "Effet",
+            "sum": "961fadac251d07c7"
+          }
+        ]
+      },
       "source": {
         "book": "mer-des-griffes",
         "page": 104,
@@ -32,7 +58,20 @@
       "min": -2,
       "max": 0,
       "mode": "normal",
-      "desc": "Le vaisseau progresse normalement. Il se déplace de son score de M.",
+      "descRef": {
+        "book": "mer-des-griffes",
+        "ch": "13",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "irregularites-numeriques",
+            "secOcc": 1,
+            "row": "–2 à 0",
+            "col": "Effet",
+            "sum": "f707f52ea3013a03"
+          }
+        ]
+      },
       "source": {
         "book": "mer-des-griffes",
         "page": 104,
@@ -44,7 +83,20 @@
       "min": -4,
       "max": -3,
       "mode": "minus1",
-      "desc": "Le bateau progresse lentement. Il se déplace de son score de M–1.",
+      "descRef": {
+        "book": "mer-des-griffes",
+        "ch": "13",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "irregularites-numeriques",
+            "secOcc": 1,
+            "row": "–3 à –4",
+            "col": "Effet",
+            "sum": "7700f2d1c017cf80"
+          }
+        ]
+      },
       "source": {
         "book": "mer-des-griffes",
         "page": 104,
@@ -56,7 +108,20 @@
       "min": null,
       "max": -5,
       "mode": "half",
-      "desc": "Le navire lutte pour avancer. Il se déplace de la moitié de son score de M (arrondie à l'inférieur).",
+      "descRef": {
+        "book": "mer-des-griffes",
+        "ch": "13",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "irregularites-numeriques",
+            "secOcc": 1,
+            "row": "–5 ou moins",
+            "col": "Effet",
+            "sum": "e82dcaea32f6f2e9"
+          }
+        ]
+      },
       "source": {
         "book": "mer-des-griffes",
         "page": 104,

@@ -178,7 +178,7 @@
   {
     "id": "talents-aleatoires-crb",
     "type": "talents-aleatoires",
-    "label": "Tableau des Talents aléatoires (5e)",
+    "label": "Tableau des Talents aléatoires",
     "die": {
       "n": 1,
       "sides": 100

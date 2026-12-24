@@ -1,4 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
 /** MDG 13 l.68-75 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
@@ -17,18 +18,17 @@ export const file = 'naval-progression.json';
 export const famille = 'config';
 
 /** Une bande de DR du Test de Navigation. `mode` observés : les 5 issues RAW (ch.13 l.68-75). */
-export const rangee = nommerChamps(z.strictObject({
+export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...plageOuverteSchema.shape,
   /** id STABLE = `mode` (déjà une clé fermée à 5 valeurs) — identité d'entrée pour le Codex (#422). */
   id: z.string(),
   mode: progressionModeSchema,
-  desc: z.string(),
   source: sourceRefSchema,
-}), {
+}), { type: 'naval-progression', exigeProse: true }), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
   id: { label: 'Identifiant' },
   mode: { label: 'Mode' },
-  desc: { label: 'Description' },
+  ...META_PROSE,
   source: { label: 'Source' },
 });
 

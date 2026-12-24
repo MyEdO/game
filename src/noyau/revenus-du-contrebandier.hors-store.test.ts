@@ -25,6 +25,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { garanti } from '../lib/garanti';
 import { lireSave } from './persistance/save';
 import { sauverLeBanc } from './persistance/save.testkit';
+import { auxDes } from '../engine/dice.testkit';
 
 const VILLE = 'ville-de-fixture';
 const [PORT, HALLE, AILLEURS] = [lieuDeTest('port-de-la-ville'), lieuDeTest('halle-de-la-ville'), lieuDeTest('bourg')];
@@ -77,13 +78,14 @@ function prendre(banc: Banc, graine = GRAINE): number {
   banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 5, success: verdictFixe(true), sl: drFixe(1) } }));
   seedBattleRng(graine);
   banc.actions.jetValider('activite');
+  draineEtapes(banc.getState);
   return st(banc).revenueBrass - avant;
 }
 /** Les deux premiers gains du Statut du héros tirés à `graine`, sans modificateur. */
 function gains(banc: Banc, graine = GRAINE): [number, number] {
   const { tier, standing } = actorStatus(heros(banc), catalogueDu(banc.getState()));
   const rng = makeRNG(graine);
-  return [toBrass(statusIncome(tier, standing, rng)), toBrass(statusIncome(tier, standing, rng))];
+  return [toBrass(statusIncome(tier, standing, auxDes(rng))), toBrass(statusIncome(tier, standing, auxDes(rng)))];
 }
 
 describe('les événements de contrebande pèsent sur les Revenus de la carrière', () => {

@@ -71,7 +71,7 @@ describe('Compétence donnée par un Trait (CRB 115 l.33, l.280, l.288)', () => 
 });
 
 describe('Compétence de combat d’une attaque naturelle (CRB 115 l.260 ; CRB 086 l.66)', () => {
-  const gratuite = (c: Combatant) => freeAttackWeapon(garanti(attaqueNaturelle(c.traits ?? [], 'morsure', CAT5), 'morsure', 'attaque'), CAT5);
+  const gratuite = (c: Combatant) => freeAttackWeapon(garanti(attaqueNaturelle(c.traits ?? [], CROC.id, CAT5), CROC.id, 'attaque'), CAT5);
   const cac = (advances: number, spec?: string) => ({ id: 'corps-a-corps', characteristic: 'capacite-de-combat' as const, advances, ...(spec ? { spec } : {}) });
   const mordant = (skills: Combatant['skills']) => porteur(MORDANT.id, { traits: [{ id: MORDANT.id, value: 7 }], characteristics: { 'capacite-de-combat': 40 }, skills });
 

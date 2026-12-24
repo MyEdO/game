@@ -2,17 +2,18 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { nommerChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
 import { champsDeRangeeDeVoyage, metaDeRangeeDeVoyage, sequelleDeMonteSchema } from '../grammaire/tablesDeVoyage';
 
 export const file = 'incidents-monture.json';
 export const famille = 'config';
 
-export const rangee = nommerChamps(z.strictObject({
+export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...champsDeRangeeDeVoyage,
   mount: sequelleDeMonteSchema.optional(),
-}), {
+}), { type: 'incidents-monture', exigeProse: true }), {
   ...metaDeRangeeDeVoyage,
-  desc: { label: 'texte', texte: { regime: 'narration', horsContrat: { motif: 'catalogue', preuve: 'src/data/schemas/defs/incidents-monture.ts:schema' } } },
+  ...META_PROSE,
   mount: { label: 'monture' },
 });
 

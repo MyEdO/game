@@ -375,7 +375,7 @@ resetIds();
 scenes.push(scene({
   id: 'ls-abordage-cogue',
   label: 'La Dent de Manann — voile noire sous le vent (J4)',
-  // MDG 15 l.171-173
+  // MDG 15 l.148
   desc:
     "La cogue pirate intercepte le Grimm en haute mer. Sommation complète : fouille " +
     "de cale et pillage, PUIS un prisonnier à sacrifier à Stromfels. Frère Aldo nomme l'ennemi à voix haute.",
@@ -731,7 +731,7 @@ const worldMap = {
       // Route de l'ALLER, À SENS UNIQUE (`from` Salzenmund) : elle n'est offerte au clic QUE depuis
       // Salzenmund (`routesFrom`) — le joueur y rencontre DÉTERMINISTEMENT la Dent de Manann, jamais Olg.
       id: 'route-salzenmund-erengrad-aller', from: { id: 'salzenmund' },
-      a: { id: 'salzenmund' }, b: { id: 'erengrad' }, km: 550, modes: ['mer'], sea: true, seaHeading: 'nord',
+      a: { id: 'salzenmund' }, b: { id: 'erengrad' }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'nord',
       ambush: { scene: { id: 'ls-abordage-cogue' }, encounter: 'enc-cogue' },
     },
     {
@@ -739,7 +739,7 @@ const worldMap = {
       // DÉTERMINISTEMENT l'embuscade d'Olg. Deux routes entre les mêmes ports, mais discernables par le SENS :
       // depuis chaque port, une seule est cliquable, donc l'embuscade tirée ne dépend plus du hasard du clic.
       id: 'route-salzenmund-erengrad-retour', from: { id: 'erengrad' },
-      a: { id: 'salzenmund' }, b: { id: 'erengrad' }, km: 550, modes: ['mer'], sea: true, seaHeading: 'sud',
+      a: { id: 'salzenmund' }, b: { id: 'erengrad' }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'sud',
       ambush: { scene: { id: 'ls-abordage-olg' }, encounter: 'enc-olg' },
     },
   ],

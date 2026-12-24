@@ -34,7 +34,7 @@ describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.17+19+23+27 
   it('Hémorragie seule, le Bandage retire un pion malgré le double raté et le droit au soin reste inchangé', () => {
     for (const utilise of [false, true]) {
       const c = blesseDeTest(6, { soinRencontreUtilise: utilise, conditions: [{ id: 'hemorragique', value: 3 }] });
-      resolveSoinDEtat(c, 'hemorragique', -2, false, { test, bandages: true, roll: 100 }, cat, 3, 3);
+      resolveSoinDEtat(c, 'hemorragique', -2, false, { test, bandages: true, roll: 100 }, cat, 3, auxDes(aucunDe, cat), 0, 3);
       expect([c.wounds.current, c.conditions[0].value, c.soinRencontreUtilise]).toEqual([3, 2, utilise]);
     }
   });

@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './maladies';
+import { tableTotale } from '../../../lib/tableTotale';
 import { parserSousCatalogue } from '../catalogue/references';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
 
@@ -70,10 +71,11 @@ describe('la contagion par contact est la seule cadence de la maladie (MSR 08 l.
   const contact = { contagionParContact: true } as const;
   const epreuveTiree: MaladieDuBanc['epreuveTiree'] = { die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, test: { skill: { id: resistance }, difficulty: 'difficile' } }] };
   const symptoms = [{ symptomId: toux }];
-  const absents = Object.fromEntries([
+  const absents = tableTotale([
     'epreuveTiree', 'aggravationInfection', 'testDeContraction', 'apresGuerison', 'infectionPassive', 'contaminatesWaterBarrel', 'dailyTest', 'mutation',
     'dureeAuFrais', 'reExposition', 'neToucheQue', 'epargne', 'suite', 'endTestDifficulty', 'traitement',
-  ].map((champ) => [champ, null]));
+    'selonLePorteur', 'prolongations',
+  ], () => null);
   const variante = (details: Partial<MaladieDuBanc>) => {
     const { type: _type, id: _id, label: _label, ...edition } = maladie(details);
     return [{ when: { coeur: '5e' }, ...absents, ...edition }] as unknown as MaladieDuBanc['variants'];

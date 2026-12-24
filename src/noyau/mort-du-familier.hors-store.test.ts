@@ -182,7 +182,7 @@ describe('la mort du familier éprouve son maître (ADE3 70 l.49)', () => {
       banc = ouvrirLeBanc();
       reglerLaPartie('voyage-allures', true);
       seedBattleRng(graine);
-      const maitre = heros('Maître', 1);
+      const maitre = { ...heros('Maître', 1), wounds: blessuresDeBase(90) }; // une chute de selle n'ouvre aucune Critique
       banc.setState({ party: [maitre] });
       const scene = (id: string) => ({ ...emptyScene('scene-test', 10, 10), id, label: id });
       const [pa, pb] = [lieuDeTest('pa'), lieuDeTest('pb')];
@@ -270,7 +270,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
   });
 
   it('au naufrage qui noie aussi le maître, ni l’un ni l’autre n’est éprouvé', () => {
-    const maitre = heros('Maître', 1);
+    const maitre = { ...heros('Maître', 1), fate: 0 };
     poser(maitre, familier(maitre.id));
     naufrager(maitre, 100);
     expect(porteur(maitre.id)).toMatchObject({ dead: true, deces: { genre: 'noyade' } });

@@ -5,6 +5,7 @@
  * navires/engins) : aucun mirroir, aucune copie par kind.
  */
 import { membreParId, possessionLaOuEstLeGroupe, positionDuGroupe } from './compagnies';
+import { dotationsEchangeables } from '../data/schemas/catalogue/echanges';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -28,31 +29,30 @@ import { cocherLaDotation } from '../engine/casesDeCarriere';
 import type { CampaignVessel, Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
 import { t } from '../i18n';
-import { makeRNG, hashSeed } from '../engine/dice';
+import { nomDe } from '../engine/nom';
+import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
+import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 
 
-/** Sème les Possessions de dotation (`{id, type}` des dotations de Classe/Carrière,
- *  #617/#618 SOCLE POSSESSIONS Lot 1) pour CHAQUE héros du groupe courant — SEAM = `noyau/entreeEnScene.ts`
- *  `lancerLaScene` (démarrage d'une partie neuve, seule couture qui repart d'un registre `possessions`
- *  vidé ; `loadGame`/`quitterLaScene` ne repassent JAMAIS ici, cf. §3 du brief Lot 1 — le registre
- *  chargé d'une save fait foi, aucun re-semis). Garde anti-double-semis : un héros qui a déjà UNE
- *  possession au registre n'est pas re-semé (défensif — `lancerLaScene` vide déjà le registre avant
- *  d'appeler ce seam, mais protège tout appelant futur). */
+/** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière) de chaque héros du groupe, à la
+ *  scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
 export function seedStartingPossessions(get: Get, set: Set): void {
-  const { party, catalogue } = get();
-  for (const hero of party) {
-    if (!hero.career) continue;
-    if (get().possessions.some((p) => p.ownerId === hero.id)) continue;
+  ouvrirLeLot(get, set, { cible: 'dotations' }, t('possession.dotationsDeDepart'));
+}
+
+/** Le GÉNÉRATEUR des Possessions de dotation : un dé par dotation dont la Carrière tire le nombre. #663 */
+function genererLesDotations({ party, possessions, catalogue }: EtatDeLEtal, _lot: object, tirer: TirerAuLot): RenduDuLot {
+  const dotees = party.flatMap((hero) => {
+    if (!hero.career || possessions.some((p) => p.ownerId === hero.id)) return [];
     // #2089 « Semis des Possessions : les choix de dotation du créateur sont ignorés »
     const niveaux = ligneDuHeros(hero, hero.career, catalogue).filter((l) => l.level <= (hero.careerLevel ?? 1));
-    const refs = resolveTrappingChoices([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], {}, catalogue).map(({ ref }) => ref);
-    // RNG dédié au semis (déterministe par héros, `hashSeed`, patron `spawn.ts` mutations) — JAMAIS
-    // `battleRng()` : le semis n'est pas du combat (#370 exclusivité seam ; #663, duel-naval — un
-    // tirage de semis ne doit PAS consommer le RNG de combat partagé).
-    const rng = makeRNG(hashSeed(`possession-seed:${hero.id}`));
-    for (const grant of possessionGrantsFromRefs(refs, hero.id, rng)) ajouterLaPossession(get, set, grant);
-  }
+    const refs = resolveTrappingChoices(dotationsEchangeables([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], hero, catalogue), hero.choixDeDotation ?? {}, catalogue).map(({ ref }) => ref);
+    return possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
+      id: `${hero.id}:${idDuCatalogue(dotee)}`, label: t('possession.deDeDotation', { dotation: possessionLabel(dotee, catalogue), name: nomDe(hero) }), spec,
+    }));
+  });
+  return { poser: (get, set) => { for (const p of dotees) ajouterLaPossession(get, set, p); } };
 }
 
 /** Ajoute `p` au registre sous un `uid` neuf (`forgerUnId`, #2907) et coche la dotation de carrière de son
@@ -383,3 +383,6 @@ export function sinistrerLesCoques(
     return applique.length ? applique : [entreeDeDonnee({ category: 'vehicles', id: c.vessel.vehicleId }, { nature: 'coqueSinistree', nom })];
   });
 }
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = { generateursDEtal: { dotations: { gen: genererLesDotations } } } satisfies FragmentDeTables;

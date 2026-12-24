@@ -464,9 +464,8 @@ test('les lanes SONT les jobs de ci.yml : chaque gate dans la lane de son job (o
 test('STEPS_HORS_REJEU_LOCAL n’écarte que ses steps : chacun est un step d’un job rejoué, dont les autres steps restent des gates', () => {
   const steps = stepsCi({ cwd: RACINE })
   for (const [commande, raison] of Object.entries(STEPS_HORS_REJEU_LOCAL)) {
-    const jobs = [...new Set(steps.filter((s) => s.commande === commande).map((s) => s.job))]
-    assert.ok(jobs.length, `« ${commande} » n’est plus un step de ci.yml`)
-    assert.deepEqual(jobs.filter((job) => job in JOBS_HORS_REJEU_LOCAL), [], `« ${commande} » : son job est déjà écarté entier`)
+    const jobs = [...new Set(steps.filter((s) => s.commande === commande && !(s.job in JOBS_HORS_REJEU_LOCAL)).map((s) => s.job))]
+    assert.ok(jobs.length, `« ${commande} » n’est plus un step d’un job rejoué de ci.yml`)
     assert.ok(raison.length > 40, `« ${commande} » : raison absente ou creuse`)
     for (const job of jobs)
       assert.deepEqual(

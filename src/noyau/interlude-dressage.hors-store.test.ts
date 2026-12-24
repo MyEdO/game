@@ -3,7 +3,7 @@ import { modificateurDeDifficulte, type Combatant } from '../engine/types';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { profilDeStatbloc } from './pnjPriant.testkit';
 import { activityById } from '../engine/activities';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { effectiveChar } from '../engine/characteristics';
 import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -16,7 +16,7 @@ import { creditBourse } from './bourseFlow';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { draineEtapes } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
+import { clore, pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import { projeterLaBete } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -492,6 +492,8 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
     { voie: 'Affinité', talents: [SORCIER.talentId, OFFICE], semaines: 1, jours: 0, appris: [APPRIVOISE] },
   ])('domptée par $voie dans un interlude de $semaines semaine(s) : la semaine du dressage ne compte pas, $jours jour(s)', ({ talents, semaines, jours, appris }) => {
     const { banc, h, bete } = unMaitreEtSaBete({ talents, semaines });
+    // Sans vivres, le groupe survit à la Faim des deux semaines. LDB 18 l.15
+    banc.setState((s) => ({ party: s.party.map((c) => ({ ...c, wounds: blessuresDeBase(200) })) }));
     pratiquer(banc.getState, h.id, ACTIVITE, dompter);
     if (banc.getState().pendingActivity) reussir(banc);
     else draineEtapes(banc.getState);
@@ -514,7 +516,7 @@ describe('Harmonie d’un animal doué (ADE3 70 l.7)', () => {
 
   it('une bête achetée domptée ne doit aucune semaine de dressage (ADE3 69 l.13)', () => {
     const { banc, h } = unMaitreEtSaBete({ talents: [SORCIER.talentId], semaines: 1 });
-    banc.setState((s) => ({ possessions: [], party: s.party.map((x) => (x.id === h.id ? withBourseMoney({ ...x, expertConnu: true }, { gold: 500, silver: 0, brass: 0 }, idsDeTest) : x)) }));
+    banc.setState((s) => ({ possessions: [], party: s.party.map((x) => (x.id === h.id ? withBourseMoney({ ...x, expertConnu: expertDeTest() }, { gold: 500, silver: 0, brass: 0 }, idsDeTest) : x)) }));
     banc.actions.commanderLObjet(h.id, FELIN);
     clore(banc);
     banc.actions.ouvrirLInterlude(1);
