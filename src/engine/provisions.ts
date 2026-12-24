@@ -324,6 +324,9 @@ export function rationsDuSac(c: Combatant, cat: Catalogue = catalogueDuProcessus
 /** Les vivres sont-ils assurés à tous ceux de `membres` par l'un d'eux, vivant (`vivresAssures`) ? Lustria 88 l.68 */
 export const vivresAssuresParmi = (membres: readonly Combatant[]): boolean => membres.some((h) => !h.dead && hasActiveFlag(h, 'vivresAssures'));
 
+/** L'eau est-elle assurée à tous ceux de `membres` par l'un d'eux, vivant (`eauAssuree`) ? LSS 36 l.15 */
+export const eauAssureeParmi = (membres: readonly Combatant[]): boolean => membres.some((h) => !h.dead && hasActiveFlag(h, 'eauAssuree'));
+
 /** Les jours que le sac de `c` nourrit (`dailyFoodUpkeep`), sa journée déjà couverte comprise ; `Infinity` : il ne connaît
  *  pas la faim. LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.751 */
 export function joursDeVivres(c: Combatant, cat: Catalogue): number {

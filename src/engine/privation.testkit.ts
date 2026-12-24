@@ -3,7 +3,7 @@
  * demande (`deDuProchainEchec`), tirés sur le `rng` du test. LDB 18 l.338-342 ; CRB 037 l.63-67
  */
 import type { Combatant, UpkeepDeferTest } from './types';
-import { rollDice, type RNG } from './dice';
+import { makeRNG, rollDice, type RNG } from './dice';
 import { perteSansCritique } from './conditions';
 import { rollTest } from './tests';
 import {
@@ -14,6 +14,15 @@ import { garanti } from '../lib/garanti';
 import { faitsDe, type Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { applyOps } from './ops';
+import { idsDeTest } from './idsDeTest.testkit';
+
+/** `c`, ses vivres et son eau assurés sans fin, comme ceux de son groupe : un banc qui laisse passer des semaines n'y joue
+ *  aucune privation. Lustria 88 l.62-68 */
+export function nourri(c: Combatant): Combatant {
+  applyOps(c, [{ op: 'vivresAssures' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+  return c;
+}
 
 /** L'issue du Test de `besoin` de `c`, ou `echecs` échecs imposés : ses entrées, et les Dégâts encaissés (`damage`). */
 export function testDePrivation(c: Combatant, besoin: Besoin, issue: boolean | { echecs: number }, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { log: Applique; damage: number } {

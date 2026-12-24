@@ -127,8 +127,8 @@ describe('schéma des options d’un Sort', () => {
     });
 
     it('le camp visé, choisi au lancement', () => {
-      refuse(change({ target: zone(8, { choixDeCibles: true }) }), 'retirer « choixDeCibles »', { target: zone(4, { choixDeCibles: true }) });
-      expect(lire(change({ target: zone(8) }), { target: zone(4, { choixDeCibles: true }) })).toEqual([]);
+      refuse(change({ target: zone(8, { choixDeCibles: 'camp' }) }), 'retirer « choixDeCibles »', { target: zone(4, { choixDeCibles: 'camp' }) });
+      expect(lire(change({ target: zone(8) }), { target: zone(4, { choixDeCibles: 'camp' }) })).toEqual([]);
     });
 
     it('le « + » de la Durée, dans les deux sens, variantes comprises', () => {

@@ -1,9 +1,10 @@
 import { libelleOuAbsence, rangeesNommees } from '../data';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { entiteDeLaCause } from '../engine/fortune';
 import { entreeDeDonnee } from '../engine/journal';
 import { campOf, estPersonnageJoueur } from '../engine/relations';
-import { fortuneMax } from '../engine/talentEffects';
+import { fortuneMax, reserveEstFermee } from '../engine/talentEffects';
 import {
   CATEGORY_BY_SOURCE_KIND,
   type CauseDuDeces,
@@ -142,15 +143,15 @@ function instruire(get: Get, set: Set, step: CascadeStep): void {
   const d = s.dossiersDeDestinee[id];
   if (d.issue !== 'attente') return;
   const dossiersDeDestinee: Jeu['dossiersDeDestinee'] = { ...s.dossiersDeDestinee, [id]: { ...d, issue: choix } };
-  const effets = choix === 'conforme' ? effetsDeLaConcordance(s, d, id) : {};
+  const effets = choix === 'conforme' ? effetsDeLaConcordance(s, d, id, s.catalogue) : {};
   set({ ...effets, dossiersDeDestinee });
 }
 
-function effetsDeLaConcordance(s: Jeu, d: DossierDeDestinee, defuntId: string) {
+function effetsDeLaConcordance(s: Jeu, d: DossierDeDestinee, defuntId: string, cat: Catalogue) {
   const plafonds = new Map<string, number>();
   for (const allieId of d.allies) {
     const h = porteurParId(s, allieId) ?? placeDuHeros(s, allieId)?.heros;
-    if (h && !h.dead) plafonds.set(allieId, fortuneMax(h));
+    if (h && !h.dead && !reserveEstFermee(h, 'fortune', cat)) plafonds.set(allieId, fortuneMax(h));
   }
   const acteurs = plafonds.size ? ecrireActeur(s, [...plafonds.keys()], (h) => ({ ...h, fortune: plafonds.get(h.id) })) : {};
   return { ...acteurs, succession: ouvrirLeDroit(s.succession, defuntId, { don: 'destin' }) };

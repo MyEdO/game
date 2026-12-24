@@ -433,6 +433,9 @@ export function ecrituresJouees(): EcritureJouee[] {
   identifierChaque(jouer(meuble, gesteDuChoix(meuble, 'valeur/batiments/0/passages/0/type', (v) => estObjet(v) && v.type === 'volee')), out);
   const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);
   consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/couchages/retirer', ['rest'], out);
+  const palier = premierBouton(s, 'scene/integrite/', '/aucune');
+  for (const champ of [['integrite'], ['integrite', 'regle', 'id'], ['integrite', 'score']]) consigner(s, palier, champ, out);
+  consigner(presser(s, palier), 'scene/effondre', ['integrite', 'effondre'], out);
   for (const [sorte, de, a, boutons] of ZONES) {
     s = presser(presser(s, 'outil/zone'), `zone/${sorte}`);
     const zone = boutons.reduce(presser, jouer(jouer(s, { geste: 'appui', point: point(de, de) }), { geste: 'relache', point: point(a, a) }));
@@ -517,9 +520,9 @@ function consigner(s: SessionDEdition, id: string, champ: Segment[], out: Ecritu
 /** Les ids des boutons des zones de la session `s` qui commencent par `prefixe`. */
 const boutonsDe = (s: SessionDEdition, prefixe: string): string[] => boutonsDesZones(zonesDeLEditeur(s)).map((b) => b.id).filter((id) => id.startsWith(prefixe));
 
-/** Le premier bouton des zones de la session `s` dont l'id commence par `prefixe`. */
-function premierBouton(s: SessionDEdition, prefixe: string): string {
-  const id = boutonsDe(s, prefixe)[0];
+/** Le premier bouton des zones de la session `s` dont l'id commence par `prefixe`, sans finir par `sauf`. */
+function premierBouton(s: SessionDEdition, prefixe: string, sauf?: string): string {
+  const id = boutonsDe(s, prefixe).find((b) => sauf === undefined || !b.endsWith(sauf));
   if (!id) throw new Error(`aucun bouton ${prefixe}… dans les zones de l’éditeur`);
   return id;
 }

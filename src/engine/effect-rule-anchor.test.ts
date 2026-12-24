@@ -136,10 +136,9 @@ function unanchoredCallsites(): Callsite[] {
  * décroître : ancrer un callsite (poser `effectId`/`sourceSpellId` sur son `OpsCtx`) impose de l'ôter d'ici.
  */
 const BASELINE: string[] = [
-  'engine/shipCritical.ts | ops | { rng, idNeuf, hull, auteurId: auteur, catalogue: cat }', // conséquence du coup à l'équipage d'un critique de navire (branche d'échec du nœud, ou ops certaines) ; la COQUE entre au contexte depuis #1657 B3-2b-c (la hauteur de chute se lit par sa Taille, MDG 13 l.684)
+  'engine/shipCritical.ts | ops | { rng, idNeuf, hull, auteurId: auteur, catalogue: cat, ...crochets }', // conséquence du coup à l'équipage d'un critique de navire (branche d'échec du nœud, ou ops certaines) ; la COQUE entre au contexte depuis #1657 B3-2b-c (la hauteur de chute se lit par sa Taille, MDG 13 l.684)
   'engine/shipCritical.ts | crit.ops | { rng, idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) }', // ops d'un critique de navire (équipage)
-  'engine/shipCritical.ts | set.shrapnelHit ?? [] | { rng, idNeuf, auteurId: auteur, catalogue: cat }', // éclats d'un critique de navire
-  'noyau/travelPostes.ts | [op] | { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue }', // Exténué du Test de résistance de traversée (État : ancré par son condId)
+  'engine/shipCritical.ts | set.shrapnelHit ?? [] | { rng, idNeuf, auteurId: auteur, catalogue: cat, ...crochets }', // éclats d'un critique de navire
 ];
 
 describe('ancrage de règle des ActiveEffect posés', () => {

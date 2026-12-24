@@ -86,7 +86,7 @@ export function survivreParLeDestin(
 
 /** La cause du décès que provoque l'entité `source` : la maladie qu'elle est, sinon l'effet qu'elle applique. */
 export function causeDuDecesDe(source: EffectSource | undefined): CauseDuDeces {
-  return source?.kind === 'maladie' && source.id ? { genre: 'maladie', maladieId: source.id } : { genre: 'effet', ...(source?.id ? { source } : {}) };
+  return source?.kind === 'maladie' && source.id ? { genre: 'maladie', maladieId: source.id } : { genre: 'effet', ...(source?.id ? { source: { ...source } } : {}) };
 }
 
 /** La mort de `c` : suspendue par un effet porté (`mortSuspendue`), en suspens jusqu'au choix d'un héros à Destin

@@ -1521,7 +1521,7 @@ export const TABLES = {
       // pneumonie, EDOC 08 l.104-108). Donnée-driven : aucun id n'est nommé ici.
       if (row.result!.success) return {};
       const opsEchec = row.meta?.opsEchec ?? [];
-      // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{addNegativeSL}` (Vers de carie : « ajoutez le
+      // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{drAjoute}` (Vers de carie : « ajoutez le
       // nombre de DR négatifs », MSRC 16 l.90) et les échelles `perSL` de ces ops.
       // L'ORIGINE du symptôme (sa maladie, ou l'objet qui l'octroie) est l'entité SOURCE de ce qu'il inflige : tout effet
       // actif posé par ces ops (Trait octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.

@@ -13,6 +13,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { TIME_COST } from '../engine/timeCost';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { fenetreDuSoin } from './soin';
@@ -130,6 +131,8 @@ describe.each(['4e', '5e'] as const)('le remède administré, cœur %s', (coeur)
       remede('k');
       const t0 = g().gameTime;
       g().jetValider('soins');
+      expect(g().gameTime, 'l’horloge suit les Rounds').toBe(t0);
+      draineCascade(g, 5, () => 96); // la Résistance à l’Empoisonné du Round, LDB 16 l.72
       expect(g().gameTime - t0).toBeCloseTo(TIME_COST.combatRound);
       remede('k');
       expect(traitement()).toEqual({ n: 2, sur: 2 });

@@ -91,6 +91,7 @@ import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
 import { casesCouvrent, casesDeLaZdE } from './zones';
 import { determinationDe } from '../../engine/talentEffects';
+import { effetsAgissants } from '../../engine/suspension';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
 // Diagnostic dev : capture le CLASSEMENT des candidats (l'« intention ») du DERNIER appel à
@@ -545,9 +546,11 @@ function argmax(cands: Candidate[]): Candidate | null {
 }
 
 /** Le vivier de cibles de l'ennemi : les héros, puis les combattants que vise sa pulsion (`ciblesDePulsion`), sans
- *  doublon. SEULE lecture du vivier : tout choix ou jugement d'une cible de l'IA part de là. #3045 */
-export function adversairesDe(input: Pick<EnemyTurnInput, 'heroes' | 'ciblesDePulsion'>): Combatant[] {
-  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))];
+ *  doublon ni lanceur dont un Sort le détourne (`detourneDuLanceur`), tant que tient la cible sur qui il s'est reporté. SEULE lecture du vivier : tout choix ou jugement
+ *  d'une cible de l'IA part de là. #3045 ; RM 48 l.257-259 */
+export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion'>): Combatant[] {
+  const ignores = effetsAgissants(input.enemy).flatMap((e) => (e.spell && e.passive?.some((o) => o.op === 'detourneDuLanceur') && (!e.detourneVers || input.heroes.some((h) => h.id === e.detourneVers)) ? [e.spell.casterId] : []));
+  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))].filter((c) => !ignores.includes(c.id));
 }
 
 /** Les combattants que lit le Surnombre d'une décision (LDB 14 l.110) : ceux de la bataille, à défaut l'escouade et
@@ -666,7 +669,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const forced = (action: EnemyAction): { action: EnemyAction; utilite: number } => { if (AI_TRACE) _lastRanking = []; return { action, utilite: 0 }; };
   const meleeDeStructure = input.meleeDeStructure;
   const structuresDeMelee = meleeDeStructure?.cibles ?? input.structures ?? [];
-  if (input.heroes.length === 0 && structuresDeMelee.length === 0) return forced({ kind: 'fin' });
+  if (adversaires.length === 0 && structuresDeMelee.length === 0) return forced({ kind: 'fin' });
   if (!canTakeAction(enemy, cat) && effectiveMovement(enemy) === 0) return forced({ kind: 'fin' }); // ni Action ni Mouvement (Surpris LDB 16 l.135…) → passe la main (gating data-driven, plus de nom en dur)
   // En flammes (LDB 16 l.84) : un ennemi NON frénétique se roule au sol pour éteindre le feu (1d10/Round
   // est mortel). Un frénétique ignore le danger et continue d'attaquer (Frénésie, LDB 21 l.33) ; un

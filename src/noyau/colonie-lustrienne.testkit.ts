@@ -100,7 +100,7 @@ const LIVRE = {
 } as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
 /** Le catalogue de la colonie, les règles `regles` posées. */
-function catalogueDeLaColonie(regles: Composition['regles'] = {}): Catalogue {
+export function catalogueDeLaColonie(regles: Composition['regles'] = {}): Catalogue {
   const { composition } = catalogueDuProcessus();
   return catalogueAvec(LIVRE, { ...composition, regles: { ...composition.regles, ...regles } });
 }

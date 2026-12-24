@@ -17,6 +17,7 @@ import type { Combatant, EffectSource } from '../engine/types';
 import { gesteDuVerbe, SANS_PISTE } from '../hote/geste';
 import { garanti } from '../lib/garanti';
 import { testScene } from '../scenes/test-fixture';
+import { nourri } from '../engine/privation.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -59,7 +60,7 @@ function ouvrir(o: { betes?: (id: string) => Bete[]; jours?: number; interlude?:
   h.talents = [...h.talents, { talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
   h.spells = [RITUEL];
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: {
-    party: heros,
+    party: heros.map(nourri),
   } });
   banc.actions.lancerLaScene(testScene());
   banc.setState((s) => ({ possessions: (o.betes ?? ((id) => [animal('pos-chat', id)]))(h.id), ...avecLaPosition(s, { lieu: lieuDeTest('altdorf') }) }));

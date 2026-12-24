@@ -14,6 +14,7 @@ import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
+import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { applyEffects, applyLeafOps } from './combatEffects';
@@ -96,7 +97,7 @@ function apres(f: Famille, catalogue: ReturnType<typeof catalogueDuBanc>, restan
   return soi(banc);
 }
 
-describe.each([['LDB', {}], ['AA', { 'combat-aa-blessures': 'aa' }]] as const)('régime %s : une perte hors coup ne pose sa Blessure critique qu’au-delà de 0', (_nom, regles) => {
+describe.each([['du cœur 4e', {}], ['d’Aux Armes', { 'combat-aa-blessures': 'aa' }]] as const)('régime %s : une perte hors coup ne pose sa Blessure critique qu’au-delà de 0', (_nom, regles) => {
   it.each(FAMILLES)('$nom', (f) => {
     const catalogue = catalogueDuBanc(regles);
     const intact = apres(f, catalogue, 20);
@@ -129,6 +130,18 @@ describe('Mort subite (LDB 18 l.44-46)', () => {
     E!.wounds.current = restantes;
     crochetsDeBlessure(banc.getState, banc.setState).onPerteHorsCoup(E!, { blessures: PERTE, lieu: 'corps', auteur: null, mitigation: 'sans' }, []);
     expect([isOutOfAction(E!), critiques(E!)]).toEqual([sorti, 0]);
+  });
+});
+
+describe('la séquence qu’ouvre la Blessure critique hors combat (LDB 18 l.17)', () => {
+  const SOUFFLE_COUPE = 53;
+  it.each([[false, 'attend sa main'], [true, 'se joue d’office']] as const)('porteur conduit par l’IA %s : elle %s', (aiControlled, _attendu) => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true });
+    banc.setState({ party: [heroDuDuel(), { ...blesseDeTest(0, { id: 'h', kind: 'heros', fate: 0 }), aiControlled }] });
+    banc.getState().lancerLaScene(testScene());
+    imposerLesD100(SOUFFLE_COUPE, 99);
+    crochetsDeBlessure(banc.getState, banc.setState).onPerteHorsCoup(soi(banc), { blessures: 1, lieu: 'corps', auteur: null, mitigation: 'sans' }, []);
+    expect([soi(banc).critEntriesSuffered?.map((id) => findCritEntrySuffered(id)?.entry.id), !!banc.getState().pendingCascade]).toEqual([['souffle-coupe'], !aiControlled]);
   });
 });
 

@@ -1,4 +1,7 @@
 import { groupeDeScenario } from './_heros';
+import type { FabriqueDId } from '../../engine/fabriqueDId';
+import { appliquerLesOps } from '../../engine/ops';
+import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
@@ -79,6 +82,13 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   ],
 }, cat);
 
+/** Quatre pré-tirés que l'armée nourrit. */
+function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
+  const party = groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur');
+  appliquerLesOps(party[0], [{ op: 'vivresAssures' }], { auteurId: null, idNeuf, catalogue: cat, label: 'Ordinaire de l’armée', source: { kind: 'activite', id: 'rationnement' } });
+  return party;
+}
+
 export const scenario: TestScenario = {
   id: 'bataille-de-masse',
   order: 40,
@@ -95,7 +105,7 @@ export const scenario: TestScenario = {
   // UNIQUE dans lequel puise la préparation de bataille (ADE II 8 l.65). Sans lui : Round 1 direct.
   interludeWeeks: 3,
   construire: (idNeuf, cat) => ({
-    party: groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur'),
+    party: groupe(idNeuf, cat),
     scene: construireScene(cat),
     massBattle: {
       nomDesEnnemis: 'Horde ennemie',

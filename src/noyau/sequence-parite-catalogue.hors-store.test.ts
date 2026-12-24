@@ -429,7 +429,7 @@ const V8C5: Site[] = [
   {
     // La Compétence (Natation) vient de `skills.json`, la difficulté de la policy : le gabarit ne bake ni l'une ni l'autre.
     site: 'hote/document.ts — issue de Natation d’un naufragé (document de naufrage)',
-    avant: `${HEROS5} — Natation (${'Complexe (−10)'}) : ${'emporté par les flots (noyé)'}.`,
+    avant: `${HEROS5} — Natation (${'Complexe (−10)'}) : ${'emporté par les flots'}.`,
     apres: t('wreck.applierLine', {
       name: HEROS5,
       test: t('step.sujetPrecision', { sujet: refLabel('skills', { id: 'natation' }), precision: libelleDeDifficulte('complexe', '4e') }),

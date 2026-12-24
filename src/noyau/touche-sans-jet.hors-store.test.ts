@@ -20,6 +20,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
+import { t } from '../i18n';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
 import { appliquerEnChaine, draineCascade, draineEtapes } from './cascade.testkit';
@@ -27,7 +28,7 @@ import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { resolveWeaponArea } from './combatArea';
 import { journaliser } from './combatLog';
 import { applyOups, firedWeapon, jouerLesTirsDeBordee, previewAttack } from './combatFlow';
-import type { CascadeStep } from './pendings';
+import { choiceStep } from './rollSeam';
 import { fireTriggers } from './triggeredEffects';
 
 const BE = 3;
@@ -73,7 +74,7 @@ const FAMILLES: { nom: string; jouer: (b: Banc) => EntreeDuJournal[] }[] = [
   {
     nom: 'Empoignade, Dégâts (LDB 14 l.163)',
     jouer: (b) => {
-      const step = { id: 'issue', kind: 'issueDEmpoignade', label: '', actorId: 'auteur', chosen: 'degats', meta: { adversaire: 'v', dr: 9, jetDeForce: 30 } } as unknown as CascadeStep;
+      const step = { ...choiceStep({ id: 'issue', kind: 'issueDEmpoignade', label: t('fenetre.empoignade'), actorId: 'auteur', options: [{ key: 'degats', label: t('valeur.degats') }], meta: { adversaire: 'v', dr: 9, jetDeForce: 30 } })!, chosen: 'degats' };
       return appliquerEnChaine(b.getState, b.setState, step, battleRng()).applique;
     },
   },
@@ -91,9 +92,9 @@ function jouer(f: (typeof FAMILLES)[number], catalogue: Catalogue, restantes: nu
 const perteDe = (f: (typeof FAMILLES)[number], catalogue: Catalogue): number => 30 - relu(jouer(f, catalogue, 30), 'v').wounds.current;
 
 const REGIMES = [
-  ['LDB', () => catalogueDuBanc(), 0],
-  ['AA', () => catalogueDuBanc({ 'combat-aa-blessures': 'aa' }), 1],
-  ['5e', () => catalogueDuJeu5e(), 0],
+  ['du cœur 4e', () => catalogueDuBanc(), 0],
+  ['d’Aux Armes', () => catalogueDuBanc({ 'combat-aa-blessures': 'aa' }), 1],
+  ['du cœur 5e', () => catalogueDuJeu5e(), 0],
 ] as const;
 
 describe.each(REGIMES)('régime %s : la touche sans jet propre compte comme une attaque', (_nom, composer, aZeroPile) => {
@@ -197,7 +198,7 @@ describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 08 l
   });
 
   const JET: JetDePiece = { piece: true, label: 'Tir', base: 0, modifier: 0, target: 0, roll: 74, success: verdictFixe(true), sl: drFixe(2) };
-  it.each([['LDB', {}, 10, 0], ['LDB', {}, 7, 1], ['AA', { 'combat-aa-blessures': 'aa' }, 8, 1], ['AA', { 'combat-aa-blessures': 'aa' }, 7, 1]] as const)('%s : le coup complet compte un seul Critique et une seule perte', (_n, regles, pb, attendu) => {
+  it.each([['cœur 4e', {}, 10, 0], ['cœur 4e', {}, 7, 1], ['Aux Armes', { 'combat-aa-blessures': 'aa' }, 8, 1], ['Aux Armes', { 'combat-aa-blessures': 'aa' }, 7, 1]] as const)('%s : le coup complet compte un seul Critique et une seule perte', (_n, regles, pb, attendu) => {
     const b = face(6, regles);
     relu(b, 'v').wounds.current = pb;
     jouerLesTirsDeBordee(b.getState, b.setState, { targetId: 'v', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon: TROMBLON, jet: JET }] });

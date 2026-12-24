@@ -344,7 +344,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const stockage = stockageDUneBande(3, 5);
+    const stockage = stockageDUneBande(8, 5); // la première de 1 à 13 qui sort des deux batailles en état d'en livrer une autre
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
@@ -747,6 +747,7 @@ describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
   it('la bannière « Le groupe a péri » tient l’écran ; « Retour au menu » rend l’écran titre, la sauvegarde reste celle d’avant la mort', () => {
     const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER, (o) => {
       expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+      for (const h of o.partie.etat().party) h.fate = 0;
     });
     let reprise: PartieDeLHote | null = null;
     const racine = document.createElement('main');
@@ -756,7 +757,7 @@ describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
     const { partie } = reprise!;
     const clic = (sel: string) => racine.querySelector<HTMLElement>(sel)!.click();
     const avant = stockage.getItem(cleDEmplacement(JEU, AUTO_SLOT));
-    partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: Array.from({ length: 6 }, () => ({ op: 'kill' as const })) }, { type: 'setTime', hour: (Math.floor(partie.etat().gameTime / 60) + 1) % 24 }]) });
+    partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'kill' }] }, { type: 'setTime', hour: (Math.floor(partie.etat().gameTime / 60) + 1) % 24 }]) });
     expect(partie.etat().partyWiped, 'témoin : la bande anéantie').toBe(true);
     clic('[data-a="onglet"][data-k="bande"]');
     expect(racine.querySelector('.vue')!.textContent).toContain('Le groupe a péri');
