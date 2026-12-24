@@ -480,6 +480,7 @@ import {
   reussiteSansObjet,
   sansObjetDeLaRangee,
   SELF_REF,
+  attribuerLesEffetsPoses,
   sourceDuCtx,
   vientDeMagie,
   type GameOp,
@@ -4680,7 +4681,9 @@ function croireLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu: HitLoc
     : opsIllusoires(crit.ops, sauf, rounds), ctx);
   log.push({ sorte: 'critique', critique: crit.critique }, ...applyOps(porteur, immediates, ctx));
   if (crit.critique.mortelle) return;
+  const avant = new Set(porteur.activeEffects);
   log.push(...poserDesSequellesPassageres(porteur, crit.traumas, durationFromCtx(ctx), crit.label, sourceDuCtx(ctx)));
+  attribuerLesEffetsPoses(porteur, avant, ctx);
   if (porteur.items?.length) recomputeLoadout(porteur, cat);
   if (auxDes.length) ouvrirLesDes(get, set, porteur, auxDes, ctx);
   if (crit.testFlow) routeTriggeredTest(get, set, porteur, porteur, reecrireLesOps(crit.testFlow, (o) => opsIllusoires([o], sauf, rounds)), ctx);

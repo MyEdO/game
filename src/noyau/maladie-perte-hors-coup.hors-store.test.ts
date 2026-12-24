@@ -7,7 +7,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { contractDisease } from '../engine/disease';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
+import { avanceEtapeCascade, avanceJusquAuGenre, subirLaSeverite } from './cascade.testkit';
 
 type MaladieDuBanc = NonNullable<LivreDeTest['maladies.json']>[number];
 type SymptomeDuBanc = NonNullable<LivreDeTest['symptoms.json']>[number];
@@ -43,6 +43,7 @@ describe('au cœur 5e, la perte de Blessures d’un Test quotidien de maladie ra
     avanceJusquAuGenre(get, 'maladie-test-quotidien');
     expect(get().party[0].criticalWounds ?? 0).toBe(0);
     avanceEtapeCascade(get, () => 100);
+    subirLaSeverite(get);
     const p = get().party[0];
     expect([p.wounds.current, p.criticalWounds]).toEqual([0, 1]);
   });

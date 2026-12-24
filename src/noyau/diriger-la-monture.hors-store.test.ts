@@ -111,6 +111,7 @@ describe('la monture dirigée au cœur 4e', () => {
     banc.getState().dirigerLaMonture(second.id);
     expect(banc.getState().pendingTest).toBeNull();
     banc.reprendreTout();
+    draineCascade(banc.getState);
     expect(aFrappe()).toBe(true);
     expect(banc.getState().battle!.acted).toBe(true);
     expect(monture.engagedWith).toEqual([second.id]);
@@ -134,6 +135,7 @@ describe('la monture dirigée au cœur 4e', () => {
     expect(offres().map((o) => o.actionId)).toEqual(['diriger-la-monture-gratuite']);
     banc.getState().dirigerLaMonture(premier.id);
     banc.reprendreTout();
+    draineCascade(banc.getState);
     expect(aFrappe()).toBe(true);
     expect(banc.getState().pendingCleave?.attackerId, 'sa Taille lui ouvre un balayage (LDB 85 l.362)').toBe(monture.id);
     banc.getState().fenetreFermer('frappeMortelle');
