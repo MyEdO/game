@@ -564,7 +564,7 @@ export interface ConditionInstance {
    *  émettrice en ids stables — elle NOMME la ligne de journal). Écrit et lu par `syncDerivedConditions`
    *  (engine/conditions), SEUL propriétaire : ces pions-là partent quand le fait source cesse, et une
    *  instance SANS ce champ (KO natif à 0 PB, Sonné d'un coup) n'est jamais touchée par la réconciliation. */
-  derivedFrom?: { stacks: number; src?: CodexTarget };
+  derivedFrom?: { stacks: number; src?: CodexTarget; sansSuite?: true };
 }
 
 /** Les DEUX verrous de retrait d'un `ConditionInstance`, groupés — champ `pose` de `poserLEtat`
@@ -867,6 +867,10 @@ export interface ActiveEffect {
    *  (`dropExpiredGrantedMutations`, engine/corruption). Une mutation de CORRUPTION (permanente) n'a pas
    *  d'effet porteur — elle vit seule dans `c.mutations`, jamais détachée. */
   grantedMutation?: import('./corruption').Mutation;
+  /** Les séquelles (`Trauma.uid`) que l'effet porte, retirées avec lui (`leverLesSequellesPassageres`). RM 48 l.405 */
+  sequelles?: string[];
+  /** Le combattant sur qui s'est reportée une créature détournée du lanceur (op `detourneDuLanceur`). RM 48 l.259 */
+  detourneVers?: string;
   /** Forme de REMPLACEMENT le temps de l'effet (op `polymorph`/`transform`) : id de créature, lu par
    *  `liveMorphRef` ; auto-restitué à l'expiration (effet retiré → plus de morphRef). */
   morphRef?: string;
@@ -1127,6 +1131,8 @@ export interface Trauma {
   /** La Compétence Guérison a déjà été EMPLOYÉE sur ce trauma — succès (l.222 : −1 j −1/DR, une
    *  seule fois) comme échec : le jet est consommé, on ne relance pas jusqu'au succès. */
   healAccelerated?: boolean;
+  /** Séquelle que porte un effet actif (`ActiveEffect.sequelles`) : elle part avec lui. RM 48 l.405 */
+  passagere?: true;
   /** Fracture dont un Sort a déjà abrégé la convalescence. RM 48 l.35 */
   abregee?: boolean;
   /** Fracture « réduite » : bandée par un Test de Guérison dans la semaine (l.204) → pas de Test de Résistance de fin. */
@@ -2012,6 +2018,8 @@ export interface Combatant {
   premiersDeRencontre?: string[];
   /** Ce dont le premier du jour a déjà été évité (`eviterLePremier`), vidé au changement de jour. ADE II 04 l.485, l.503 */
   premiersDuJour?: string[];
+  /** Ce que le porteur a évité depuis l'aube (op `premierEvite`). RM 48 l.153 */
+  premiersDeLAube?: string[];
   /** Par objet (clé de Dose, `cleDeDose`) à Dose datée, la marque de la période où sa dernière dose fut prise : jour de jeu,
    *  ou compte des Blessures Critiques subies (`prendreLaDose`). LDB 72 l.22, l.28 */
   marquesDeDose?: Record<string, number>;
@@ -2049,8 +2057,9 @@ export interface Combatant {
   /** Combattant INVOQUÉ par un Sort (champ `SpellSpec.summon` — Nécromancie, Hurlement du loup,
    *  Manifestation de démon…) : `byId` = le lanceur ; `expiresAtRound` = la créature se dissipe au
    *  franchissement de Round une fois ce numéro dépassé ; `despawnIfSummonerDown` = elle s'effondre
-   *  si le lanceur est hors de combat (minions de Nécromancie liés au sorcier). Géré par noyau/summonFlow. */
-  summon?: { byId: string; expiresAtRound?: number; despawnIfSummonerDown?: boolean; label?: string; spellId?: string };
+   *  si le lanceur est hors de combat (minions de Nécromancie liés au sorcier) ; `cercle` = la place qu'elle ne quitte que
+   *  pour repartir, `sursis` Rounds après (RM 48 l.435). Géré par noyau/summonFlow. */
+  summon?: { byId: string; expiresAtRound?: number; cercle?: { centre: { x: number; y: number }; rayonM: number; sursis: number }; despawnIfSummonerDown?: boolean; label?: string; spellId?: string };
   // L'ÉTAT DE CHARGE (munition choisie/capturée, `loaded`, progression, chargeur) vit sur l'INSTANCE
   // D'ARME (`Weapon`) : chaque arme à distance possédée gère son propre rechargement et sa propre
   // munition (arbitrage utilisateur 2026-08-16 : « si j ai 2 armes à distance elles gèrent chacune leur

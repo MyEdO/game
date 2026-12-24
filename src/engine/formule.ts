@@ -197,3 +197,7 @@ export function slBonus(drs: DrsDuCtx, p?: PerSL): number {
   const compte = p.apresLePremier ? Math.max(0, magnitude - 1) : magnitude; // CRB 024 l.26-27 ; CRB 042 l.105
   return Math.floor(compte / Math.max(1, p.every)) * p.amount;
 }
+
+/** La plus petite des deux formules `a` et `b`. */
+export const auPlus = (a: Formula, b: Formula): Formula =>
+  ({ sum: [b, { times: { of: { minimum: 0, of: { sum: [b, { times: { of: a, factor: -1 } }] } }, factor: -1 } }] });

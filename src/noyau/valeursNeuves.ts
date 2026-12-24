@@ -292,7 +292,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'giveTrapping': return { op: 'giveTrapping' };
     case 'perRound': return { op: 'perRound', ops: [] };
     case 'incantationImparfaite': return { op: 'incantationImparfaite', gravite: 'mineure' };
-    case 'summon': return { op: 'summon', creature: { id: '' }, count: 1, allyOfCaster: true };
+    case 'summon': return { op: 'summon', creature: { id: '' }, count: 1, camp: 'lanceur' };
     case 'zone': return { op: 'zone', shape: 'disc', radiusMeters: { bonusOf: 'force-mentale' } };
     case 'push': return { op: 'push', meters: { bonusOf: 'force-mentale' } };
     case 'teleport': return { op: 'teleport', meters: { bonusOf: 'force-mentale' } };

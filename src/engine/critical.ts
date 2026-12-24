@@ -20,12 +20,12 @@ import { categorieDeLaNiche } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
-import { passifsDEffet } from './suspension';
 import type { CodexTarget } from './ruleRefs';
-import { deDeConvalescence, permanentAmputations, traumaAvecConvalescence, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
+import { deDeConvalescence, opsDuPorteur, traumaAvecConvalescence, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
 import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from './flowCore';
 import type * as criticalsDef from '../data/schemas/defs/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
+import { auPlus } from './formule';
 import { type Formula, type GameOp } from './ops';
 import { isStructure, isEngin, isInanimate } from './structures';
 import { isVehicle, estNavire } from './coque';
@@ -174,7 +174,7 @@ export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>
 /** Ce que `target` ajoute au jet du tableau du `jeu` : sa part de régime, et ce que ses effets aggravent (`severiteSubie`).
  *  RM 48 l.183, l.381 */
 export const severiteDuPorteur = (jeu: JeuDeCritique, target: Combatant, overkill: number, cat: Catalogue): number =>
-  passifsDEffet(target, 'severiteSubie').reduce((n, o) => n + o.amount, REGIMES_DE_CRITIQUE[jeu].severite(target, overkill, cat));
+  opsDuPorteur(target, 'severiteSubie', cat).reduce((n, o) => n + o.amount, REGIMES_DE_CRITIQUE[jeu].severite(target, overkill, cat));
 
 /** LDB 41 l.170 ; AA 06 l.556 */
 export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcessus()): JeuDeCritique {
@@ -479,19 +479,26 @@ export function resolveCritique(
 
 export { critTableKeyFor };
 
-/** Les ops d'une Blessure critique illusoire, à jouer sous le Sort qui la donne : ses États sont portés par l'effet du
- *  Sort, un membre perdu et ses séquelles n'en gardent que les passifs, et rien n'y blesse. RM 48 l.403-405 */
-export function opsIllusoires(ops: readonly GameOp[], sauf: readonly { id: string }[], lieu: HitLocation, duree: { durationRounds?: Formula }, cat: Catalogue): GameOp[] {
+/** Les ops d'une Blessure critique illusoire, sous le Sort de `rounds` Rounds qui la donne : elles ne durent pas plus que lui.
+ *  Ses États et ses membres perdus sont portés par l'effet du Sort et ne laissent pas de suite ; rien n'y blesse ni n'y rend
+ *  malade, et sans Hémorragique (`sauf`) aucune main n'est ensanglantée. RM 48 l.403-405 ; AA 07 l.117 */
+export function opsIllusoires(ops: readonly GameOp[], sauf: readonly { id: string }[], rounds: number | undefined): GameOp[] {
   return ops.flatMap((o): GameOp[] => {
-    if (o.op === 'wounds') return [];
-    if (o.op === 'condition') return sauf.some((e) => e.id === o.id.id) ? [] : [{ op: 'condition', id: o.id, ...(o.value === undefined ? {} : { value: o.value }), ...(o.valuePerSL ? { valuePerSL: o.valuePerSL } : {}), carried: true }];
-    if (o.op === 'amputer') return passifsIllusoires('membre-perdu-en-illusion', permanentAmputations(o.sequels, o.loc ?? lieu, 1, cat), duree);
-    return [o];
+    if (o.op === 'wounds' || o.op === 'contractDisease' || o.op === 'handGate') return [];
+    if (o.op === 'condition') {
+      if (sauf.some((e) => e.id === o.id.id)) return [];
+      const { id, value, valuePerSL, durationRounds } = o;
+      return [{ op: 'condition', id, ...(value === undefined ? {} : { value }), ...(valuePerSL ? { valuePerSL } : {}), ...dureeDuSort(durationRounds, rounds), carried: true, sansSuite: true }];
+    }
+    if (o.op === 'amputer') return [{ ...o, passagere: true }];
+    if (!('durationRounds' in o || 'durationHours' in o || 'durationMinutes' in o || 'durationDays' in o || 'durationWeeks' in o)) return [o];
+    const bornee: { [cle: string]: unknown; op: GameOp['op'] } = { ...o, ...dureeDuSort('durationRounds' in o ? o.durationRounds : undefined, rounds) };
+    for (const horloge of ['durationHours', 'durationMinutes', 'durationDays', 'durationWeeks']) delete bornee[horloge];
+    if (!('durationRounds' in o)) delete bornee.durationRounds;
+    return [bornee as GameOp];
   });
 }
 
-/** Les passifs des séquelles `sequelles`, portés par l'effet durable `effet` le temps du Sort. RM 48 l.405 */
-export function passifsIllusoires(effet: Extract<GameOp, { op: 'effetDurable' }>['effet'], sequelles: readonly SequelleNeuve[], duree: { durationRounds?: Formula }): GameOp[] {
-  const passive = sequelles.flatMap((t) => t.ops ?? []);
-  return passive.length ? [{ op: 'effetDurable', effet, ...duree, passive }] : [];
-}
+/** Les Rounds `propres` d'une op, au plus ceux du Sort ; sans les siens, elle prend ceux de son contexte. RM 48 l.405 */
+const dureeDuSort = (propres: Formula | undefined, rounds: number | undefined): { durationRounds?: Formula } =>
+  propres === undefined ? {} : rounds === undefined ? { durationRounds: propres } : { durationRounds: auPlus(propres, rounds) };

@@ -16671,7 +16671,7 @@
                                   "id": "chasseur-de-primes-dslf"
                                 },
                                 "count": 1,
-                                "allyOfCaster": false
+                                "camp": "adverse"
                               },
                               {
                                 "op": "leverLEffetDurable",
@@ -19646,7 +19646,7 @@
                           "id": "hors-la-loi-dslf"
                         },
                         "count": 2,
-                        "allyOfCaster": true
+                        "camp": "lanceur"
                       },
                       {
                         "op": "leverLEffetDurable",
@@ -19698,7 +19698,7 @@
                           "id": "chef-de-hors-la-loi-dslf"
                         },
                         "count": 1,
-                        "allyOfCaster": true
+                        "camp": "lanceur"
                       },
                       {
                         "op": "summon",
@@ -19706,7 +19706,7 @@
                           "id": "hors-la-loi-dslf"
                         },
                         "count": 4,
-                        "allyOfCaster": true
+                        "camp": "lanceur"
                       },
                       {
                         "op": "leverLEffetDurable",
@@ -46226,11 +46226,11 @@
           {
             "op": "rollTable",
             "table": {
-              "id": "entite-sans-nom"
+              "id": "entite-sans-nom-neutre"
             }
           }
         ],
-        "maison": "Un total nul vient toujours d’un DR négatif : il se lit « –0 ». Neutre, l’entité ne sert personne."
+        "maison": "Un total nul vient toujours d’un DR négatif : il se lit « –0 »."
       },
       {
         "id": "invocation-favorable",
@@ -46286,9 +46286,18 @@
               "id": "demons-majeurs-profil-generique"
             },
             "count": 1,
-            "allyOfCaster": false
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
           }
-        ]
+        ],
+        "maison": "Le Démon majeur vient parler : il arrive neutre, et la scène le rend hostile si son exigence est refusée."
       }
     ]
   },
@@ -46318,7 +46327,15 @@
               "id": "sanguinaire-de-khorne"
             },
             "count": 1,
-            "allyOfCaster": false
+            "camp": "adverse",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
           }
         ]
       },
@@ -46332,7 +46349,15 @@
               "id": "demonette-de-slaanesh"
             },
             "count": 1,
-            "allyOfCaster": false
+            "camp": "adverse",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
           }
         ]
       },
@@ -46346,7 +46371,15 @@
               "id": "spectre-de-cairn"
             },
             "count": 1,
-            "allyOfCaster": false
+            "camp": "adverse",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
           }
         ]
       },
@@ -46360,7 +46393,121 @@
               "id": "banshee"
             },
             "count": 1,
-            "allyOfCaster": false
+            "camp": "adverse",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entite-sans-nom-neutre",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Entité sans nom, neutre",
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.442-444"
+    },
+    "maison": "Démon mineur ou esprit : tiré au sort entre les quatre que le livre nomme ou que le bestiaire porte.",
+    "die": {
+      "n": 1,
+      "sides": 4
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "sanguinaire-de-khorne"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "demonette-de-slaanesh"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "spectre-de-cairn"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "banshee"
+            },
+            "count": 1,
+            "camp": "neutre",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
           }
         ]
       }
@@ -46392,7 +46539,15 @@
               "id": "sanguinaire-de-khorne"
             },
             "count": 1,
-            "allyOfCaster": true
+            "camp": "lanceur",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
           }
         ]
       },
@@ -46406,7 +46561,15 @@
               "id": "demonette-de-slaanesh"
             },
             "count": 1,
-            "allyOfCaster": true
+            "camp": "lanceur",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
           }
         ]
       },
@@ -46420,7 +46583,15 @@
               "id": "spectre-de-cairn"
             },
             "count": 1,
-            "allyOfCaster": true
+            "camp": "lanceur",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
           }
         ]
       },
@@ -46434,7 +46605,15 @@
               "id": "banshee"
             },
             "count": 1,
-            "allyOfCaster": true
+            "camp": "lanceur",
+            "cercle": {
+              "diametre": {
+                "bonusOf": "force-mentale"
+              },
+              "sursis": {
+                "bonusOf": "force-mentale"
+              }
+            }
           }
         ]
       }

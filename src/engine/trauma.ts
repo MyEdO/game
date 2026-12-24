@@ -16,6 +16,7 @@ import { pertesDesPieds } from './jambes';
 import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { joursParSemaine } from './clock';
+import type { Duration } from './duration';
 import {
   Combatant,
   CharKey,
@@ -24,6 +25,7 @@ import {
   ItemInstance,
   Trauma,
   Difficulty,
+  type EffectSource,
   UpkeepDeferTest,
   Weapon,
   effectRef,
@@ -129,6 +131,32 @@ export function poserLesSequelles(c: Combatant, neuves: readonly SequelleNeuve[]
   if (!tete) return [];
   const fiche = (t: SequelleNeuve & { traumaId: string }): FicheDeSequelle => ({ fiche: t.traumaId, unites: t.count ?? 1 });
   return [entreeDePose(c, [fiche(tete), ...reste.map(fiche)], tete.location)];
+}
+
+/** Pose sur `c` les séquelles `neuves` que porte un effet de `duree` nommé `label` : elles agissent comme les vraies, sans
+ *  soin, convalescence ni perte définitive, et partent avec lui (`leverLesSequellesPassageres`). RM 48 l.403-405 */
+export function poserDesSequellesPassageres(c: Combatant, neuves: readonly SequelleNeuve[], duree: Duration, label: string, source: EffectSource | undefined): Applique {
+  const passageres = neuves.flatMap((t): SequelleNeuve[] => (t.ops?.length || t.kind || t.atteinte ? [{
+    label: t.label, location: t.location, passagere: true,
+    ...(t.traumaId ? { traumaId: t.traumaId } : {}), ...(t.crb ? { crb: t.crb } : {}), ...(t.atteinte ? { atteinte: t.atteinte } : {}),
+    ...(t.kind ? { kind: t.kind, severity: t.severity } : {}), ...(t.recoveryTotal !== undefined ? { recoveryDays: t.recoveryDays, recoveryTotal: t.recoveryTotal } : {}),
+    ...(t.count !== undefined ? { count: t.count } : {}), ...(t.ops ? { ops: t.ops } : {}), ...(t.passiveKind ? { passiveKind: t.passiveKind } : {}),
+    ...(t.partieDuBras ? { partieDuBras: t.partieDuBras } : {}), ...(t.partieDeJambe ? { partieDeJambe: t.partieDeJambe } : {}), ...(t.membreInutilisable ? { membreInutilisable: t.membreInutilisable } : {}),
+  }] : []));
+  if (!passageres.length) return [];
+  const avant = new Set((c.traumas ?? []).map((t) => t.uid));
+  const lignes = poserLesSequelles(c, passageres);
+  const uids = garanti(c.traumas, c.id, 'séquelles posées').filter((t) => !avant.has(t.uid)).map((t) => t.uid);
+  c.activeEffects = [...(c.activeEffects ?? []), { label, bonus: 0, duration: duree, sequelles: uids, ...(source ? { source } : {}) }];
+  return lignes;
+}
+
+/** Retire de `c` les séquelles que portaient les effets `partis` (`poserDesSequellesPassageres`). RM 48 l.405 */
+export function leverLesSequellesPassageres(c: Combatant, partis: readonly Pick<ActiveEffect, 'sequelles'>[]): boolean {
+  const uids = new Set(partis.flatMap((e) => e.sequelles ?? []));
+  if (!uids.size) return false;
+  c.traumas = c.traumas?.filter((t) => !uids.has(t.uid));
+  return true;
 }
 
 /** La fiche de la plaie chirurgicale d'une amputation. LDB 18 l.239 */
@@ -536,7 +564,7 @@ export function amputationCombatPenalty(c: Combatant, weapon: Weapon): number {
 // CRB 038 l.210+276+292+298. Le débit suit la perte anatomique et survit à la
 // pose d’une prothèse. La consolidation peut être relancée sans redébiter la base.
 function pertesPermanentes(c: Combatant, log: Applique, cat: Catalogue): void {
-  const traumas = c.traumas?.filter((t) => t.crb) ?? [];
+  const traumas = c.traumas?.filter((t) => t.crb && !t.passagere) ?? [];
   const pieds = new Set<HitLocation>();
   for (const t of traumas) {
     if (t.atteinte !== 'pied' || pieds.has(t.location)) continue;
@@ -581,11 +609,11 @@ export function consolidateAmputations(c: Combatant, cat: Catalogue = catalogueD
   const log: Applique = [];
   const traumas = c.traumas ?? [];
   const fiches = cumulFiches(cat);
-  const cumulable = (t: Trauma): boolean => fiches.some((f) => f.id === t.traumaId);
+  const cumulable = (t: Trauma): boolean => !t.passagere && fiches.some((f) => f.id === t.traumaId);
   if (!traumas.some(cumulable)) { pertesPermanentes(c, log, cat); return log; }
   const kept = traumas.filter((t) => !cumulable(t));
   for (const f of fiches) {
-    const grp = traumas.filter((t) => t.traumaId === f.id);
+    const grp = traumas.filter((t) => !t.passagere && t.traumaId === f.id);
     if (!grp.length) continue;
     const cumul = f.cumul!;
     const locs = cumul.portee === 'localisation' ? [...new Set(grp.map((t) => t.location))] : [grp[0].location];
@@ -914,7 +942,7 @@ export function hasTreatableTrauma(c: Combatant, cat: Catalogue = catalogueDuPro
 
 /** La fracture se pose-t-elle encore ? LDB 18 l.204 */
 const dansLaFenetreDePose = (t: Trauma, cat: Catalogue): boolean =>
-  t.kind === 'fracture' && t.recoveryDays != null && t.recoveryTotal != null && t.recoveryDays > t.recoveryTotal - joursParSemaine(cat);
+  t.kind === 'fracture' && !t.passagere && t.recoveryDays != null && t.recoveryTotal != null && t.recoveryDays > t.recoveryTotal - joursParSemaine(cat);
 
 /** La première fracture de `c` dont un Sort peut encore abréger la convalescence, une seule fois chacune. RM 48 l.35 */
 export const fractureAAbreger = (c: Combatant, cat: Catalogue): Trauma | undefined =>
@@ -939,7 +967,7 @@ export function traumaATraiter(c: Combatant, cat: Catalogue): Trauma | undefined
 
 function eligibleForHeal(t: Trauma, cat: Catalogue): boolean {
   // Un seul jet de Guérison par trauma (l.222 : « une seule fois ») — l'échec consomme aussi le jet.
-  if (t.recoveryDays == null || t.healAccelerated) return false;
+  if (t.recoveryDays == null || t.healAccelerated || t.passagere) return false;
   if (t.kind === 'dechirure') return true;
   // LDB 18 l.204
   return !t.fractureSet && dansLaFenetreDePose(t, cat);
@@ -1225,6 +1253,16 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   const ignores = new Set<string>(out.flatMap(({ op }) => (op.op === 'ignoreStatePenalties' && op.etats && (!op.enCombat || c.initiative !== undefined) ? op.etats : [])));
   return out.filter((m) => !(m.src?.category === 'etats' && ignores.has(m.src.id)) && !sourceSuspended(c, m.src, m.op.op === 'condition' ? m.op.id.id : undefined));
 }
+
+/** `passiveMods`, ses Traits INHÉRENTS compris, chacun une fois : pour les passifs qu'un profil de bestiaire ne cuit pas. */
+export function passifsDuPorteur(c: Combatant, cat: Catalogue): PassiveMod[] {
+  const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
+  return [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
+}
+
+/** Les ops `nom` des passifs de `c` (`passifsDuPorteur`). */
+export const opsDuPorteur = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): Extract<OpPassive, { op: N }>[] =>
+  passifsDuPorteur(c, cat).flatMap(({ op }) => (op.op === nom ? [op as Extract<OpPassive, { op: N }>] : []));
 
 /** Ops PASSIVES de type `op` collectées (kind aplati), filtrées par mode de combinaison quand il importe :
  *  `additive===false` → volatil (trauma/maladie/sort) ; `additive===true` → Σ dans la base (mutation/qualité) ;

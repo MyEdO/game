@@ -42,12 +42,12 @@ import { elanDe } from './elan';
 import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
 import { traitsConferes, varierLaReserve } from './talentEffects';
-import { passiveMods } from './trauma';
+import { opsDuPorteur, passiveMods } from './trauma';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
-import { effetsAgissants, passifsDEffet } from './suspension';
+import { effetsAgissants } from './suspension';
 
 export { PSY } from './psych/registry';
 
@@ -464,6 +464,17 @@ export function restoreSuppressedPsych(c: Combatant, expired: { suppressedPsych?
   }
 }
 
+/** Les afflictions ciblées ouvertes de `c` suivent le Trait changé : chacune du Trait `de`, que `c` ne porte plus pour la
+ *  même Cible (`effectivePsychTraits`), devient de `vers`. RM 48 l.19 */
+export function changerLesAfflictions(c: Combatant, changements: readonly { de: string; vers: string }[], cat: Catalogue): void {
+  if (!changements.length || !c.psychState) return;
+  const portes = effectivePsychTraits(c, cat);
+  for (const { de, vers } of changements) {
+    const portee = (cible: CiblePsy): boolean => portes.some((t) => t.type === de && t.cible && identiteDeCiblage(de, t.cible) === identiteDeCiblage(de, cible));
+    c.psychState = c.psychState.map((p) => (p.type === de && p.cible && !portee(p.cible) ? { ...p, type: vers } : p));
+  }
+}
+
 /** La Psychologie inspirée par la Taille, du point de vue de `self` face à `foe` : la règle de la capacité
  *  `psychParTaille` des Traits du catalogue au plus grand écart minimal que l'écart atteint. `foe` plus petit ou égal →
  *  rien. LDB 85 l.381-383 ; CRB 115 l.234 */
@@ -634,7 +645,7 @@ const horsDe = (traits: PsychTrait[], deja: readonly PsychTrait[]): PsychTrait[]
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
   const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsConferes(c, cat), cat).psychTraits ?? [])];
   const derived = psySuspendue(c) ? [] : [...propres, ...horsDe(psychReciproques(c, cat), [...(c.psychTraits ?? []), ...propres])];
-  const devenus = passifsDEffet(c, 'psychDevient');
+  const devenus = opsDuPorteur(c, 'psychDevient', cat);
   const joue = (p: PsychTrait): PsychTrait => {
     const devenu = devenus.find((o) => o.de.id === p.type);
     return devenu ? { ...p, type: devenu.vers.id } : p;

@@ -18,7 +18,6 @@
 import { effectRef, type Combatant, type ActiveEffect } from './types';
 import type { Duration } from './duration';
 import type { CodexTarget } from './ruleRefs';
-import type { OpPassive } from './ops';
 
 /** Deux identités Codex désignent-elles la MÊME entité ? (comparaison par ids STABLES). */
 export function memeSource(a: CodexTarget | undefined, b: CodexTarget | undefined): boolean {
@@ -54,10 +53,6 @@ export function effetsAgissants<E extends EffetSuspendable>(c: { readonly active
   if (!effets.some((e) => e.suppressedSource)) return effets;
   return effets.filter((e) => e.suppressedSource || !sourceSuspended(c, effectRef(e)));
 }
-
-/** Les passifs d'op `nom` que portent les effets agissants de `c` (`effetsAgissants`). */
-export const passifsDEffet = <N extends OpPassive['op']>(c: { readonly activeEffects?: readonly ActiveEffect[] }, nom: N): Extract<OpPassive, { op: N }>[] =>
-  effetsAgissants(c).flatMap((e) => (e.passive ?? []).filter((o): o is Extract<OpPassive, { op: N }> => o.op === nom));
 
 /** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`). */
 export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[] }, effectId: string): E | undefined =>

@@ -7,7 +7,7 @@ import {
   perdreLElan,
   regleDElanJoue,
 } from './elan';
-import { degatsDeLEtatIgnores, retraitsDifferes, traitCapability, traitPassiveMods } from './traits/dispatch';
+import { degatsDeLEtatIgnores, retraitsDifferes, traitCapability } from './traits/dispatch';
 import { suffocationTick } from './suffocation';
 import { plaiesOuvertesActives } from './plaiesOuvertes';
 import { regimeDesBlessures } from './regimeDesBlessures';
@@ -58,8 +58,18 @@ import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
 import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
-import { annulateurDeSequelles, causeDure, extremesDuPoolDAuras, passiveMods, passiveGlobalTestParts, settleHealedCriticals } from './trauma';
-import { effetsAgissants, memeSource, passifsDEffet } from './suspension';
+import {
+  annulateurDeSequelles,
+  causeDure,
+  extremesDuPoolDAuras,
+  leverLesSequellesPassageres,
+  opsDuPorteur,
+  passifsDuPorteur,
+  passiveMods,
+  passiveGlobalTestParts,
+  settleHealedCriticals,
+} from './trauma';
+import { effetsAgissants, memeSource } from './suspension';
 import type { MenaceId } from './menace';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
@@ -80,7 +90,7 @@ import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
 import { rapprocherDesMutations, recomputeLoadout, type TrappingResolver } from './items';
-import { isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
+import { changerLesAfflictions, isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
 import { hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
 import { isFromSpell } from './dispel';
@@ -357,7 +367,7 @@ function poserEtatSansBascule(
 function pionsDuGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
   if (value <= 0 || pose.derivedFrom) return value;
   const reduit = featuresOf(c, cat).some(({ def }) => def.gainReduit?.etats.some((r) => r === id)) || eviterLePremier(c, { quoi: 'etat', id }, cat);
-  const facteur = passifsDEffet(c, 'gainMultiplie').reduce((n, o) => (o.etat.id === id ? n * o.facteur : n), 1);
+  const facteur = opsDuPorteur(c, 'gainMultiplie', cat).reduce((n, o) => (o.etat.id === id ? n * o.facteur : n), 1);
   return (reduit ? value - 1 : value) * facteur;
 }
 
@@ -731,7 +741,8 @@ function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuR
   if (existing.value <= 0) {
     const avant = new Set(c.conditions.map((x) => x.id));
     inscriptible(c).conditions = c.conditions.filter((x) => x.id !== name);
-    sortirEtats(c, [name], avant, () => true, a, cat);
+    const sansSuite = portee === 'parSaSource' && existing.derivedFrom?.sansSuite;
+    sortirEtats(c, [name], avant, () => !sansSuite, a, cat);
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés
   // est GUÉRIE (LDB 18 l.304) : octroie la cicatrice post-guérison (Blessure spectaculaire / Nez cassé, l.61/72).
@@ -989,14 +1000,15 @@ type ResteDuPorteur = { unite: 'rounds' | 'minutes'; reste: number };
 
 function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: number | undefined): Applique {
   // `reste` : celui du porteur le plus long, `null` dès que deux porteurs ne se comptent pas dans la même unité.
-  const cible = new Map<string, { stacks: number; src?: CodexTarget; reste: ResteDuPorteur | null }>();
+  const cible = new Map<string, { stacks: number; src?: CodexTarget; sansSuite: boolean; reste: ResteDuPorteur | null }>();
   for (const m of passiveMods(c, cat)) {
     if (m.op.op !== 'condition') continue;
     const n = typeof m.op.value === 'number' ? m.op.value : 1;
     const r = resteDuPorteur(m.duration, maintenant);
     const e = cible.get(m.op.id.id);
-    if (e) { e.stacks += n; e.reste = e.reste?.unite === r?.unite && e.reste && r ? { ...r, reste: Math.max(e.reste.reste, r.reste) } : null; }
-    else cible.set(m.op.id.id, { stacks: n, ...(m.src ? { src: m.src } : {}), reste: r });
+    const sansSuite = m.op.sansSuite === true;
+    if (e) { e.stacks += n; e.sansSuite &&= sansSuite; e.reste = e.reste?.unite === r?.unite && e.reste && r ? { ...r, reste: Math.max(e.reste.reste, r.reste) } : null; }
+    else cible.set(m.op.id.id, { stacks: n, ...(m.src ? { src: m.src } : {}), sansSuite, reste: r });
   }
   const sortie: Applique = [];
   // `?? []` : un porteur FORGÉ (coque de navire, sonde de test) peut n'avoir aucune liste d'États — la
@@ -1023,12 +1035,13 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: numbe
     // Le porteur du NOM à l'écran : l'émetteur courant s'il y en a un (pose), sinon celui MÉMORISÉ par
     // l'instance (retrait — le fait vient de disparaître, il ne peut plus se nommer lui-même).
     const src = voulu?.src ?? porte?.src;
+    const marque = { ...(src ? { src } : {}), ...((voulu ? voulu.sansSuite : porte?.sansSuite) ? { sansSuite: true as const } : {}) };
     const fait = { genre: 'etat', cible: c.id, camp: campOf(c), id, porte: src ? { src } : {} } as const;
     if (cibleN > porteN) {
       if (immuniseALEtat(c, id, cat)) continue;
       inscriptible(c).conditions = portees; // la liste EXISTE dès qu'on y pose (porteur forgé sans `conditions`)
       const suites: Applique = [];
-      const perte = poserEtat(c, id, cibleN - porteN, null, { derivedFrom: { stacks: cibleN, ...(src ? { src } : {}) } }, undefined, cat, suites);
+      const perte = poserEtat(c, id, cibleN - porteN, null, { derivedFrom: { stacks: cibleN, ...marque } }, undefined, cat, suites);
       // #4948
       const r = voulu?.reste;
       sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN, ...(r ? { duree: r.unite === 'rounds' ? { rounds: r.reste } : { minutes: r.reste } } : {}) }));
@@ -1039,7 +1052,7 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: numbe
     const consequences: Applique = [];
     retireEtat(c, id, porteN - cibleN, 'parSaSource', consequences, cat); // la réconciliation EST la source du pion marqué : rien ne l'arrête
     const apres = inscriptible(c).conditions.find((x) => x.id === id);
-    if (apres) apres.derivedFrom = cibleN > 0 ? { stacks: cibleN, ...(src ? { src } : {}) } : undefined;
+    if (apres) apres.derivedFrom = cibleN > 0 ? { stacks: cibleN, ...marque } : undefined;
     sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN }));
     sortie.push(...consequences);
   }
@@ -1176,8 +1189,7 @@ export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | '
  *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
 export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: (cond: Condition) => boolean, cat: Catalogue): LigneDeSource[] {
   const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
-  const traits = [...(c.traits ?? []), ...(c.liveTraits ?? []).filter((l) => !c.traits?.some((t) => t.id === l.id))];
-  const mods = [...passiveMods(c, cat).filter((m) => m.src?.category !== 'traits'), ...traitPassiveMods(traits, cat)];
+  const mods = passifsDuPorteur(c, cat);
   const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
     ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),
     ...effectiveTalents(c, cat)
@@ -1538,10 +1550,12 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
     c.activeEffects = restants;
     dropExpiredGrantedTraits(c, removed, cat); // traits accordés (op grantTrait) retirés avec leur effet
   });
-  if (c.items?.length && removed.some((e) => e.indiceMod)) recomputeLoadout(c, cat);
+  const sequellesLevees = leverLesSequellesPassageres(c, removed);
+  if (c.items?.length && (sequellesLevees || removed.some((e) => e.indiceMod))) recomputeLoadout(c, cat);
   const rendus = dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
   dropExpiredGrantedWeapons(c, removed, cat); // armes invoquées/naturelles accordées : loadout recomposé
   if (removed.some((e) => e.grantedMutation)) rapprocherDesMutations(c, () => dropExpiredGrantedMutations(c, removed), recueil, cat); // mutation TEMPORISÉE (op rollMutation) détachée
+  changerLesAfflictions(c, removed.flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'psychDevient' ? [{ de: o.vers.id, vers: o.de.id }] : []))), cat); // RM 48 l.19
   restoreSuppressedPsych(c, removed); // Traits psy suspendus (Baume, LDB 43 l.70) restitués
   dropExpiredGrantedPsych(c, removed); // Traits psy accordés (op grantPsychTrait à durée) retirés APRÈS la restitution : un Trait échu pendant une suspension n'est pas rendu
   // LDB 20 l.163 ; CRB 039 l.197

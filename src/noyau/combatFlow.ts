@@ -450,6 +450,7 @@ import {
   type PerteHorsCoup,
   opSansObjet,
   difficulteDeLaGardeParFM,
+  durationFromCtx,
   incomingAttackLines,
   type SortDeLIllusion,
 } from '../engine/ops';
@@ -710,7 +711,6 @@ import {
   type CriticalResolved,
   type CritTableKey,
   opsIllusoires,
-  passifsIllusoires,
 } from '../engine/critical';
 import { deDeLaTableTiree, facesDuDe, findTableEntry } from '../engine/tables';
 import {
@@ -737,6 +737,7 @@ import { artilleryMisfireDie } from '../data/schemas/catalogue/artilleryMisfire'
 import {
   traumaAvecConvalescence,
   dechirureFractureFicheId,
+  poserDesSequellesPassageres,
   poserLesSequelles,
   maxFingersLostForWeapon,
   plaiesDuCoup,
@@ -4273,18 +4274,21 @@ export function recompterLeCoupDevie(get: Get, set: SetFn, porteur: Combatant, l
   });
 }
 
-/** La Blessure critique illusoire que le Sort `sort` fait croire à `porteur` à `lieu` : tirée à son tableau, ses effets
- *  durent autant que lui. RM 48 l.403-405 */
+/** La Blessure critique illusoire que le Sort `sort` fait croire à `porteur` à `lieu` : tirée à son tableau, ses États et ses
+ *  séquelles partent avec lui. RM 48 l.403-405 */
 function croireLeCritique(get: Get, set: SetFn, porteur: Combatant, lieu: HitLocation, { sauf, mortelle, sort }: IllusionDeCritique, log: EntreeDuJournal[]): void {
   const cat = get().catalogue;
   const { crit } = resolveCritSeverity(porteur, lieu, 0, undefined, undefined, { get });
-  const duree = sort.defaultDurationRounds === undefined ? {} : { durationRounds: sort.defaultDurationRounds };
   const loc = crit.localisationEffets ?? lieu;
   const ctx = { ...sort, idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime, location: loc, auteurId: null, catalogue: cat };
+  const rounds = sort.defaultDurationRounds;
   log.push({ sorte: 'critique', critique: crit.critique }, ...applyOps(porteur, crit.critique.mortelle
-    ? [{ op: 'condition', id: mortelle, carried: true }]
-    : [...opsIllusoires(crit.ops, sauf, loc, duree, cat), ...passifsIllusoires('blessure-illusoire', crit.traumas, duree)], ctx));
-  if (crit.testFlow && !crit.critique.mortelle) routeTriggeredTest(get, set, porteur, porteur, reecrireLesOps(crit.testFlow, (o) => opsIllusoires([o], sauf, loc, duree, cat)), ctx);
+    ? [{ op: 'condition', id: mortelle, carried: true, sansSuite: true }]
+    : opsIllusoires(crit.ops, sauf, rounds), ctx));
+  if (crit.critique.mortelle) return;
+  log.push(...poserDesSequellesPassageres(porteur, crit.traumas, durationFromCtx(ctx), crit.label, sourceDuCtx(ctx)));
+  if (porteur.items?.length) recomputeLoadout(porteur, cat);
+  if (crit.testFlow) routeTriggeredTest(get, set, porteur, porteur, reecrireLesOps(crit.testFlow, (o) => opsIllusoires([o], sauf, rounds)), ctx);
 }
 
 /** La Blessure critique que `voulu` impose à `porteur` à `lieu`, nommée ou tirée à son tableau modifié, sauf si l'armure
@@ -8053,7 +8057,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // la zone ne se résout pas, tour gâché). En 'self', le chemin `cast` normal déclenche le summon (`applyCast`)
     // et pose `spell.id` sur le lien → Unicité (plus de re-invocation en boucle). La `target.kind='area'` d'un
     // tel sort (Réanimation) est COSMÉTIQUE — `applySummon` place les invoqués près du lanceur.
-    const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && o.allyOfCaster !== false);
+    const hasAllySummon = spellOps(data.effects, 'caster').some((o) => o.op === 'summon' && (o.camp ?? 'lanceur') === 'lanceur');
     const rounds = !ready && !hasAllySummon && supportUid === undefined && !refusDeFocalisation(enemy, data, get().catalogue)
       ? roundsDeFocalisationAttendus(enemy, data, { ...jetNaturelDeFocalisation(get(), enemy, data, get().catalogue), soutien: soutienDeLaFocalisation(get(), enemy, data, get().catalogue) }, get().catalogue) : null;
     const focusState: CastableSpell['focusState'] = ready ? 'ready'
@@ -9628,7 +9632,7 @@ function programmerLaReconstitution(
   if (!porteur) throw new Error(`[scheduleRespawn] « ${actor.id} » n'a été spawné d'aucune fiche : \`creature: { id: 'self' }\` ne peut le reconstituer (#1882)`);
   const respawn: ScheduledRespawn = {
     caster: { id: actor.id, label: actor.label, kind: actor.kind, pos: { ...actor.pos } },
-    summon: { porteur, count: nombre, allyOfCaster: op.allyOfCaster },
+    summon: { porteur, count: nombre, camp: op.camp },
   };
   set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt: s.gameTime + jours * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }] }));
   const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: campOf(actor), raison: 'reconstitution', valeur: 1 };

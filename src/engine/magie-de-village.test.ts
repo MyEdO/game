@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { poserLEtat, stacks, testStatePenalty } from './conditions';
+import { poserLEtat, removeActiveEffects, stacks, testStatePenalty } from './conditions';
 import { jeuDeCritique, severiteDuPorteur } from './critical';
 import { deFixe, desDuTest } from './dice.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -23,6 +23,9 @@ const contre = (id: string, gain: 'magique' | 'devastatrice') => ({
 });
 const cat = catalogueAvec({
   'groups.json': [{ id: 'spectres-du-banc', type: 'groups', label: 'Spectres' }],
+  'traits.json': [{ id: 'pacte-du-banc', type: 'traits', label: 'Pacte du banc', source, passive: [
+    { op: 'reserveFermee', reserve: 'fortune' }, { op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }, { op: 'severiteSubie', amount: 20 },
+  ] }] as never,
   'qualities.json': [contre('huile-du-banc', 'magique'), contre('huile-double-du-banc', 'devastatrice')],
 });
 const jouer = (c: Combatant, ops: GameOp[], ctx: Partial<OpsCtx> = {}) =>
@@ -100,6 +103,23 @@ it('reserveFermee : la réserve se dépense et ne se regagne plus (RM 48 l.313)'
   expect(c.fortune).toBe(1);
 });
 
+it('un Trait inhérent ferme la réserve, double le gain et aggrave les critiques comme un effet (RM 48 l.379-381)', () => {
+  const c = combattantDeTest({ kind: 'heros', fate: 3, fortune: 1, traits: [{ id: 'pacte-du-banc' }] as never });
+  varierLaReserve(c, 'fortune', 1, cat);
+  poserLEtat(c, 'extenue', 1, cat);
+  const nu = severiteDuPorteur(jeuDeCritique(false, cat), combattantDeTest(), 0, cat);
+  expect([c.fortune, stacks(c, 'extenue'), severiteDuPorteur(jeuDeCritique(false, cat), c, 0, cat) - nu]).toEqual([1, 2, 20]);
+});
+
+it('psychDevient : le Préjugé éprouvé devient Haine le temps de l’effet, puis redevient Préjugé (RM 48 l.19)', () => {
+  const cible = { kind: 'groupe', id: 'spectres-du-banc' };
+  const c = combattantDeTest({ psychTraits: [{ type: 'prejuge', cible }] as never, psychState: [{ type: 'prejuge', cible, active: true }] as never });
+  jouer(c, [{ op: 'psychDevient', de: { id: 'prejuge' }, vers: { id: 'haine' } }]);
+  expect(c.psychState).toMatchObject([{ type: 'haine', cible }]);
+  removeActiveEffects(c, () => true, [], cat);
+  expect(c.psychState).toMatchObject([{ type: 'prejuge', cible }]);
+});
+
 it('psychDevient : le Préjugé se joue comme une Haine de la même cible (RM 48 l.19)', () => {
   const c = combattantDeTest({ psychTraits: [{ type: 'prejuge', cible: { kind: 'groupe', id: 'spectres-du-banc' } } as never] });
   jouer(c, [{ op: 'psychDevient', de: { id: 'prejuge' }, vers: { id: 'haine' } }]);
@@ -131,6 +151,21 @@ describe('enchanter selon la magie de l’arme (RM 48 l.103)', () => {
   it('l’arme sans magie devient magique contre le Groupe visé, lui seul', () => {
     const { spectre, autre } = arme(false);
     expect([estMagique(spectre, cat), hasQuality(spectre, 'devastatrice', cat), estMagique(autre, cat)]).toEqual([true, false, false]);
+  });
+  it('une dose enduit une seule arme', () => {
+    const c = combattantDeTest({ kind: 'heros' });
+    const lame = (uid: string, id: string, magique: boolean) => {
+      const it = itemFromTrappingById(id, idsDeTest)!;
+      return { ...it, uid, qualities: magique ? [...it.qualities, { id: 'magique' }] : it.qualities };
+    };
+    c.items = [lame('une', 'epee', false), lame('deux', 'dague', true)] as never;
+    recomputeLoadout(c, cat);
+    loadoutSetSlot(c, c.loadouts![0].id, 'main', 'une', cat);
+    loadoutSetSlot(c, c.loadouts![0].id, 'secondaire', 'deux', cat);
+    jouer(c, enduire);
+    const contreUnSpectre = c.weapons.map((w) => effectiveWeapon(w, { cible: combattantDeTest({ groups: ['spectres-du-banc'] } as never) } as never, cat));
+    expect(contreUnSpectre.filter((w) => hasQuality(w, 'devastatrice', cat))).toEqual([]);
+    expect(estMagique(contreUnSpectre[0], cat)).toBe(true);
   });
   it('l’arme déjà magique y gagne Dévastatrice', () => {
     const { spectre, autre } = arme(true);

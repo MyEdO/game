@@ -32,7 +32,10 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
     onBlessureCritique: (cible, blessure, sortie, sort) => subirUneBlessureCritique(get, set, cible, blessure, sortie, sort),
     onDissiperLesMalefices: (cible, sortie) => {
       const cat = get().catalogue;
-      const hostiles = dispellableSpellsOn([cible]).filter(({ spellId }) => spellIsOffensive(garanti(entreeDe('spells', spellId, cat), spellId, 'Sort dissipé'), cat));
+      const hostiles = dispellableSpellsOn([cible]).filter(({ spellId }) => {
+        const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort dissipé');
+        return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && spellIsOffensive(sort, cat); // RM 48 l.45
+      });
       for (const { spellId, casterId } of hostiles) {
         for (const { porteur, echus } of dissipateSpell([cible], spellId, casterId, sortie, cat)) sortie.push(...jouerLesFinsDEffet(get, set, porteur, echus));
       }

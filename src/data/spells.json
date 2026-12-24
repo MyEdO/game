@@ -9270,7 +9270,7 @@
                     "value": 1
                   }
                 ],
-                "allyOfCaster": true
+                "camp": "lanceur"
               }
             ]
           }
@@ -11541,7 +11541,7 @@
                       "id": "nuee"
                     }
                   ],
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }
@@ -11567,7 +11567,7 @@
                         "id": "nuee"
                       }
                     ],
-                    "allyOfCaster": true
+                    "camp": "lanceur"
                   }
                 ]
               }
@@ -11589,7 +11589,7 @@
                         "id": "nuee"
                       }
                     ],
-                    "allyOfCaster": true
+                    "camp": "lanceur"
                   }
                 ]
               }
@@ -12056,7 +12056,7 @@
                   "id": "sanguinaire-de-khorne"
                 },
                 "count": 1,
-                "allyOfCaster": true,
+                "camp": "lanceur",
                 "despawnIfCasterDown": true
               }
             ]
@@ -12391,7 +12391,7 @@
                   "every": 1,
                   "amount": 1
                 },
-                "allyOfCaster": true,
+                "camp": "lanceur",
                 "despawnIfCasterDown": true
               }
             ]
@@ -12483,7 +12483,7 @@
                   "every": 1,
                   "amount": 1
                 },
-                "allyOfCaster": true,
+                "camp": "lanceur",
                 "despawnIfCasterDown": true
               }
             ]
@@ -18424,7 +18424,7 @@
                   "id": "loup"
                 },
                 "count": 1,
-                "allyOfCaster": true
+                "camp": "lanceur"
               }
             ]
           }
@@ -18700,7 +18700,7 @@
                   }
                 ],
                 "size": "grande",
-                "allyOfCaster": true
+                "camp": "lanceur"
               }
             ]
           }
@@ -28349,7 +28349,7 @@
                     "every": 1,
                     "amount": 1
                   },
-                  "allyOfCaster": false
+                  "camp": "adverse"
                 },
                 {
                   "op": "narrative",
@@ -28616,7 +28616,7 @@
           "factor": 2
         }
       },
-      "choixDeCibles": true
+      "choixDeCibles": "camp"
     },
     "duration": {
       "kind": "rounds",
@@ -31165,7 +31165,7 @@
                   "id": "sanglier"
                 },
                 "count": 1,
-                "allyOfCaster": true
+                "camp": "lanceur"
               },
               {
                 "op": "narrative",
@@ -33956,7 +33956,7 @@
                   "id": "fabrique-par-magie"
                 },
                 "count": 1,
-                "allyOfCaster": true
+                "camp": "lanceur"
               }
             ]
           }
@@ -34641,7 +34641,7 @@
                   "id": "elementaire-incarne-de-la-mort"
                 },
                 "count": 1,
-                "allyOfCaster": false
+                "camp": "adverse"
               }
             ]
           }
@@ -34708,7 +34708,7 @@
                   "id": "elementaire-incarne-du-feu"
                 },
                 "count": 1,
-                "allyOfCaster": false
+                "camp": "adverse"
               }
             ]
           }
@@ -34775,7 +34775,7 @@
                   "id": "predateur-sanglant"
                 },
                 "count": 1,
-                "allyOfCaster": false
+                "camp": "adverse"
               }
             ]
           }
@@ -34989,7 +34989,7 @@
                   "id": "bete-des-marais"
                 },
                 "count": 1,
-                "allyOfCaster": true
+                "camp": "lanceur"
               }
             ]
           }
@@ -38250,7 +38250,7 @@
                   "id": "demonette-de-slaanesh"
                 },
                 "count": 1,
-                "allyOfCaster": false
+                "camp": "adverse"
               },
               {
                 "op": "narrative",
@@ -38323,7 +38323,7 @@
                 "count": {
                   "bonusOf": "force-mentale"
                 },
-                "allyOfCaster": false
+                "camp": "adverse"
               },
               {
                 "op": "narrative",
@@ -41528,7 +41528,7 @@
                   "id": "colosse-necrofex"
                 },
                 "count": 1,
-                "allyOfCaster": true
+                "camp": "lanceur"
               }
             ]
           }
@@ -49316,11 +49316,11 @@
     },
     "target": {
       "kind": "area",
-      "span": "radius",
+      "span": "diameter",
       "meters": {
         "bonusOf": "sociabilite"
       },
-      "excludesCaster": true
+      "choixDeCibles": "lanceur"
     },
     "duration": {
       "kind": "rounds",
@@ -49444,7 +49444,8 @@
       "book": "reikland-miscellanea",
       "page": 119,
       "note": "RM 48 l.23"
-    }
+    },
+    "maison": "Une cible à plusieurs fractures voit abrégée la première que rien n’a encore abrégée."
   },
   {
     "id": "table-rase",
@@ -49506,7 +49507,8 @@
       "book": "reikland-miscellanea",
       "page": 119,
       "note": "RM 48 l.37"
-    }
+    },
+    "maison": "Un maléfice est un Sort dont l’un des effets nuit à qui le subit."
   },
   {
     "id": "fertilite",
@@ -49770,8 +49772,11 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "count",
-      "n": 1
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
     },
     "duration": {
       "kind": "clock",
@@ -49826,7 +49831,8 @@
       "book": "reikland-miscellanea",
       "page": 121,
       "note": "RM 48 l.109"
-    }
+    },
+    "maison": "Le feu réchauffe ceux qui l’entourent, dans un diamètre du Bonus de Force Mentale en mètres, que le livre ne chiffre pas."
   },
   {
     "id": "onirion",
@@ -49893,13 +49899,32 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "delayed",
-                  "afterMinutes": 480,
-                  "ops": [
+                  "op": "effetsDeclenches",
+                  "sansEcheance": true,
+                  "effects": [
                     {
-                      "op": "condition",
-                      "id": {
-                        "id": "extenue"
+                      "trigger": "onWake",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              }
+                            },
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "onirion"
+                              }
+                            }
+                          ]
+                        }
                       }
                     }
                   ]
@@ -49914,11 +49939,62 @@
         }
       ]
     },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "2-boissons",
+            "label": "2 boissons",
+            "dr": 1,
+            "sort": {
+              "target": {
+                "kind": "count",
+                "n": 2
+              }
+            }
+          },
+          {
+            "id": "3-boissons",
+            "label": "3 boissons",
+            "dr": 2,
+            "sort": {
+              "target": {
+                "kind": "count",
+                "n": 3
+              }
+            }
+          },
+          {
+            "id": "4-boissons",
+            "label": "4 boissons",
+            "dr": 3,
+            "sort": {
+              "target": {
+                "kind": "count",
+                "n": 4
+              }
+            }
+          },
+          {
+            "id": "5-boissons",
+            "label": "5 boissons",
+            "dr": 4,
+            "sort": {
+              "target": {
+                "kind": "count",
+                "n": 5
+              }
+            }
+          }
+        ]
+      }
+    ],
     "source": {
       "book": "reikland-miscellanea",
       "page": 122,
       "note": "RM 48 l.123"
-    }
+    },
+    "maison": "Un cauchemar laisse toujours un État Exténué au réveil, que le livre dit seulement probable. Les boissons des DR en plus se prennent en options ; au-delà de quatre, l’échelle ordinaire des Cibles."
   },
   {
     "id": "courage-en-bouteille",
@@ -49936,7 +50012,7 @@
     },
     "target": {
       "kind": "count",
-      "n": 1
+      "n": 10
     },
     "duration": {
       "kind": "clock",
@@ -49970,7 +50046,7 @@
             "ops": [
               {
                 "op": "premierEvite",
-                "periode": "jour",
+                "periode": "aube",
                 "quoi": "testDePsy",
                 "psych": {
                   "id": "peur"
@@ -49985,7 +50061,8 @@
       "book": "reikland-miscellanea",
       "page": 122,
       "note": "RM 48 l.141"
-    }
+    },
+    "maison": "Les dix gorgées de la bouteille se boivent au lancement : jusqu’à dix buveurs, un effet chacun."
   },
   {
     "id": "trankraft",
@@ -50054,7 +50131,8 @@
       "book": "reikland-miscellanea",
       "page": 122,
       "note": "RM 48 l.155"
-    }
+    },
+    "maison": "Le jeu ne distingue pas la source d’un État Exténué : ceux qu’inflige la magie s’ignorent aussi."
   },
   {
     "id": "charme-de-malheur",
@@ -50072,7 +50150,8 @@
     },
     "target": {
       "kind": "special",
-      "text": "1 bijou"
+      "text": "1 bijou",
+      "surUnObjet": true
     },
     "duration": {
       "kind": "clock",
@@ -50285,30 +50364,6 @@
                     "ops": [
                       {
                         "op": "detourneDuLanceur"
-                      },
-                      {
-                        "op": "effetsDeclenches",
-                        "effects": [
-                          {
-                            "trigger": "onKill",
-                            "on": "soi",
-                            "flow": {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "target",
-                                "ops": [
-                                  {
-                                    "op": "leverLEffetDurable",
-                                    "sort": {
-                                      "id": "bannissement-de-bol"
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          }
-                        ]
                       }
                     ]
                   }
@@ -50337,30 +50392,6 @@
                       "ops": [
                         {
                           "op": "detourneDuLanceur"
-                        },
-                        {
-                          "op": "effetsDeclenches",
-                          "effects": [
-                            {
-                              "trigger": "onKill",
-                              "on": "soi",
-                              "flow": {
-                                "kind": "effet",
-                                "effet": {
-                                  "type": "ops",
-                                  "on": "target",
-                                  "ops": [
-                                    {
-                                      "op": "leverLEffetDurable",
-                                      "sort": {
-                                        "id": "bannissement-de-bol"
-                                      }
-                                    }
-                                  ]
-                                }
-                              }
-                            }
-                          ]
                         }
                       ]
                     }
@@ -50444,6 +50475,82 @@
             "ops": [
               {
                 "op": "grantWeapon",
+                "label": "Pierre assoiffée de sang (en main)",
+                "damage": 1,
+                "plusBF": true,
+                "subType": {
+                  "id": "base"
+                },
+                "qualities": [
+                  "inoffensive"
+                ],
+                "form": {
+                  "id": "arme-improvisee"
+                },
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "woundsDealt",
+                        "op": ">",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "complexe",
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "fracturer",
+                                    "gravite": "mineur"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "sort": {
+                                      "id": "brise-os"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "grantWeapon",
                 "label": "Pierre assoiffée de sang",
                 "damage": 0,
                 "plusBF": true,
@@ -50478,7 +50585,8 @@
                           "skill": {
                             "id": "resistance"
                           },
-                          "difficulty": "complexe"
+                          "difficulty": "complexe",
+                          "menace": "magie"
                         },
                         "reussite": {
                           "kind": "sequence",
@@ -50531,7 +50639,194 @@
       "book": "reikland-miscellanea",
       "page": 125,
       "note": "RM 48 l.263"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "reikland-miscellanea",
+          "page": 125,
+          "note": "RM 48 l.273 ; CRB 086 l.63, l.192"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantWeapon",
+                    "label": "Pierre assoiffée de sang (en main)",
+                    "damage": 1,
+                    "plusBF": true,
+                    "subType": {
+                      "id": "base"
+                    },
+                    "qualities": [
+                      "desequilibree",
+                      "inoffensive"
+                    ],
+                    "form": {
+                      "id": "arme-improvisee"
+                    },
+                    "onHitEffects": [
+                      {
+                        "trigger": "onHit",
+                        "on": "victime",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "woundsDealt",
+                            "op": ">",
+                            "value": 0
+                          },
+                          "alors": {
+                            "kind": "test",
+                            "test": {
+                              "skill": {
+                                "id": "resistance"
+                              },
+                              "difficulty": "complexe",
+                              "menace": "magie"
+                            },
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "fracturer",
+                                        "gravite": "mineur"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "caster",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "sort": {
+                                          "id": "brise-os"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "grantWeapon",
+                    "label": "Pierre assoiffée de sang",
+                    "damage": 1,
+                    "plusBF": true,
+                    "subType": {
+                      "id": "lancer"
+                    },
+                    "range": {
+                      "times": {
+                        "of": {
+                          "bonusOf": "force"
+                        },
+                        "factor": 3
+                      }
+                    },
+                    "qualities": [
+                      "inoffensive"
+                    ],
+                    "form": {
+                      "id": "rocher"
+                    },
+                    "onHitEffects": [
+                      {
+                        "trigger": "onHit",
+                        "on": "victime",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "woundsDealt",
+                            "op": ">",
+                            "value": 0
+                          },
+                          "alors": {
+                            "kind": "test",
+                            "test": {
+                              "skill": {
+                                "id": "resistance"
+                              },
+                              "difficulty": "complexe",
+                              "menace": "magie"
+                            },
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "fracturer",
+                                        "gravite": "mineur"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "caster",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "sort": {
+                                          "id": "brise-os"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "coagulation",
@@ -50576,83 +50871,95 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "choix",
-          "invite": "Ralentir le sang : chaque État Hémorragique retiré devient un État Exténué (sinon : le retirer seulement)",
-          "oui": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "removeCondition",
-                      "id": {
-                        "id": "hemorragique"
-                      },
-                      "value": 1,
-                      "valuePerSL": {
-                        "every": 1,
-                        "amount": 1
-                      },
-                      "devient": {
-                        "id": "extenue"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "test",
-                "test": {
-                  "skill": {
-                    "id": "resistance"
-                  },
-                  "difficulty": "intermediaire",
-                  "menace": "magie"
-                },
-                "reussite": {
-                  "kind": "sequence",
-                  "etapes": []
-                },
-                "echec": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "hemorragique"
+            },
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Ralentir le sang : chaque État Hémorragique retiré devient un État Exténué (sinon : le retirer seulement)",
+            "oui": {
+              "kind": "sequence",
+              "etapes": [
+                {
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
                     "on": "target",
                     "ops": [
                       {
-                        "op": "condition",
+                        "op": "removeCondition",
                         "id": {
-                          "id": "inconscient"
+                          "id": "hemorragique"
+                        },
+                        "value": 1,
+                        "valuePerSL": {
+                          "every": 1,
+                          "amount": 1
+                        },
+                        "devient": {
+                          "id": "extenue"
                         }
                       }
                     ]
                   }
-                }
-              }
-            ]
-          },
-          "non": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+                },
                 {
-                  "op": "removeCondition",
-                  "id": {
-                    "id": "hemorragique"
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "menace": "magie"
                   },
-                  "value": 1,
-                  "valuePerSL": {
-                    "every": 1,
-                    "amount": 1
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "inconscient"
+                          }
+                        }
+                      ]
+                    }
                   }
                 }
               ]
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "hemorragique"
+                    },
+                    "value": 1,
+                    "valuePerSL": {
+                      "every": 1,
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
             }
           }
         }
@@ -51201,7 +51508,8 @@
       "book": "reikland-miscellanea",
       "page": 129,
       "note": "RM 48 l.393"
-    }
+    },
+    "maison": "L’État Sonné de plus que le livre laisse au jugement du meneur n’est pas posé : la fin du Sort lève tout."
   },
   {
     "id": "chemin-egare",
@@ -51347,19 +51655,6 @@
                 }
               ]
             }
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "If they leave this space, the duration becomes up to entity's Willpower Bonus Rounds (minimum 1), after which time the entity returns from whence it came."
-              }
-            ]
           }
         }
       ]
