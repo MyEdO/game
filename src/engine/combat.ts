@@ -1361,7 +1361,7 @@ export function rollMeleeAttacker(
   const m = attackModifiers(attacker, defender, weapon, { kind: 'melee', location, env, flankRear }, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'melee', { cat }), malus: malusDeCombat(m, combatValueModParts(attacker, 'melee', weapon, cat), cat) };
   const cible = cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat));
-  return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'melee', weapon, { cat }), defender, 'melee', m.sources, cat); // LDB 12 l.160
+  return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'melee', weapon, { cat }), defender, 'melee', m.sources, cat, localisationDuCoup(attacker, weapon, location)); // LDB 12 l.160
 }
 
 /** La portée d'un coup contre une cible sans défense : le tir à bout portant s'y distingue. LDB 16 l.113 ; CRB 036 l.183 */
@@ -1369,25 +1369,28 @@ export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant';
 
 /** Le d100 `roll` de l'attaque `jet` contre `cible`, de valeur nue `base`, observé une fois, la cible portant les
  *  sources `sources` de ses modificateurs (`attackModifiers`) ; contre une cible `isHelplessTarget`, selon la règle
- *  `cible-sans-defense` (`auResultatChoisi`). LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 ; CRB 036 l.183 */
-export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus()): TestResult {
+ *  `cible-sans-defense` (`auResultatChoisi`), à la Localisation `visee` s'il y en a une. LDB 12 l.160, LDB 16 l.113 ; CRB 024 l.50-54 ; CRB 036 l.183 */
+export function jeterLAttaque(jet: JetDeTest, roll: number, cibleNue: Cible, base: number, defender: Combatant, portee: PorteeDuCoup, sources: readonly LigneDeSource[], cat: Catalogue = catalogueDuProcessus(), visee: HitLocation | undefined = undefined): TestResult {
   const cible = sources.reduce(avecSource, cibleNue);
   if (!isHelplessTarget(defender, cat)) return { ...jeterLeDe(jet, roll, cible), base };
-  if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, deAuChoixContre(defender, portee, cat) ? resultatChoisi(jet, cible, cat) : roll, cible), base };
+  if (auResultatChoisi(cat)) return { ...jeterLeDe(jet, deAuChoixContre(defender, portee, cat) ? resultatChoisi(jet, cible, defender, visee, cat) : roll, cible), base };
   return { ...bumpSL(forcedTR(jet, roll, cible, { plancher: 0 }, base), portee === 'melee' ? 0 : 6), isDouble: true };
 }
 
-/** Le dé que l'attaquant choisit contre une cible sans défense : la réussite au meilleur DR, Critique compris. CRB 036 l.183 ;
- *  lecture A47 de #6165 */
-function resultatChoisi(jet: JetDeTest, cible: Cible, cat: Catalogue): number {
-  const rang = (r: number): [number, number, number] => {
+/** Le dé que l'attaquant choisit contre `defender` sans défense : la réussite au meilleur DR, Critique compris, à une
+ *  Localisation que `defender` a, `visee` ou celle du dé. CRB 036 l.183 ; EERC 030 l.39 ; lecture A47 de #6165 */
+function resultatChoisi(jet: JetDeTest, cible: Cible, defender: Combatant, visee: HitLocation | undefined, cat: Catalogue): number {
+  const absentes = localisationsAbsentes(defender, cat);
+  const rang = (r: number): [number, number, number, number] => {
     const e = evaluerLeDeChoisi(jet, r, cible, undefined, undefined, cat);
-    return [e.success ? 1 : 0, e.isDouble ? 1 : 0, e.sl];
+    const lieu = visee ?? hitLocationByShape(reverseRoll(r), defender.bodyShape, cat);
+    return [e.success ? 1 : 0, absentes.has(lieu) ? 0 : 1, e.isDouble ? 1 : 0, e.sl];
   };
   let choisi = 1;
   for (let r = 2; r <= 100; r++) {
     const [a, b] = [rang(r), rang(choisi)];
-    if (a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] > b[2])))) choisi = r;
+    const i = a.findIndex((n, k) => n !== b[k]);
+    if (i >= 0 && a[i] > b[i]) choisi = r;
   }
   return choisi;
 }
@@ -1862,7 +1865,7 @@ export function resolveRanged(
   const m = attackModifiers(attacker, defender, weapon, avantLeJet, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }), malus: malusDeCombat(avecDR(m, modsDR ?? []), combatValueModParts(attacker, 'distance', weapon, cat), cat) };
   const portee = porteeDuTir(distanceTiles, rangeM, metresPerTile, cat, ignorees);
-  const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat)), combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat); // LDB 12 l.160 ; LDB 16 l.113
+  const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat)), combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat, localisationDuCoup(attacker, weapon, location)); // LDB 12 l.160 ; LDB 16 l.113
   const atkBd = bd(attackTestLabel(attacker, weapon, 'distance', cat), atkVal, atk, composeAttack(avecDR(attackModifiers(attacker, defender, weapon, { ...avantLeJet, solde: atk.soldeDAvantage }, cat), modsDR ?? []), cat), cat);
   // Tir DÉFENDU (RAW : Protectrice 2+ LDB 62 l.296 / Bout Portant 14 l.40 / tireur Engagé 14 l.41) →
   // Test OPPOSÉ, cœur partagé avec la mêlée (`combineOpposed`). L'Inconscient ne se défend pas.
@@ -1900,7 +1903,7 @@ export function rollRangedAttacker(
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }), malus: malusDeCombat(m, combatValueModParts(attacker, 'distance', weapon, cat), cat) };
   const cible = cibleDuJetDeCombat(combatValue(attacker, 'distance', weapon, cat), 'intermediaire', combineMods(m.mods, cat));
   const portee = porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, cat, reglesIgnorees(attacker, weapon, cat));
-  return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat); // LDB 12 l.160
+  return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat, localisationDuCoup(attacker, weapon, location)); // LDB 12 l.160
 }
 
 /** Test OPPOSÉ d'un TIR DÉFENDU (RAW Protectrice 2+/Bout Portant/tireur Engagé) à partir des jets
@@ -2073,7 +2076,7 @@ export function rateSurLocalisationAbsente(res: Pick<AttackResult, 'issue'>): bo
 
 /** Touché ou raté, le coup attend-il sa nouvelle Localisation : elle reste à tirer, sur une cible à qui il en manque une ?
  *  Jamais au cœur 5e, où le coup garde la sienne (`lieuxDuCoup`). LDB 18 l.53, l.55 ; CRB 038 l.51-53 */
-export function toucheATrancher(res: AttackResult, cible: Combatant, cat: Catalogue): boolean {
+export function toucheATrancher(res: Parameters<typeof localisationATirer>[0], cible: Combatant, cat: Catalogue): boolean {
   return localisationATirer(res) && jeuDeCritique(false, cat) !== 'crb' && localisationsAbsentes(cible, cat).size > 0;
 }
 
@@ -2486,7 +2489,7 @@ export function attaqueSansOpposition(
   const cible = cibleDe(atk);
   const test: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, kind, { cat }) };
   const jet = portee !== 'distance' && auResultatChoisi(cat)
-    ? { ...evaluerLeDeChoisi(test, resultatChoisi(test, cible, cat), cible, atk.base, undefined, cat), ...(atk.soldeDAvantage ? { soldeDAvantage: atk.soldeDAvantage } : {}) } : atk;
+    ? { ...evaluerLeDeChoisi(test, resultatChoisi(test, cible, defender, localisationDuCoup(attacker, weapon, location), cat), cible, atk.base, undefined, cat), ...(atk.soldeDAvantage ? { soldeDAvantage: atk.soldeDAvantage } : {}) } : atk;
   const res = rederivePassiveAttack(attacker, defender, weapon, jet, kind, derivation, location, withhold, compo, dmgProxy);
   return res.hit && tueDOffice(defender, portee, cat, true) ? { ...res, autoKill: true } : res;
 }

@@ -231,7 +231,15 @@ import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { entrerParLaPoursuite, mettreAuContactDeLaProie, offrirDeRenoncerAuCoup } from './poursuiteDuCombat';
 import { t } from '../i18n';
-import { backstabWeapon, defenseRenoncable, coupAuJet, coupAApplique, jetPourToucherDe, type AttackResult } from '../engine/combat';
+import {
+  backstabWeapon,
+  defenseRenoncable,
+  coupAuJet,
+  coupAApplique,
+  jetPourToucherDe,
+  type AttackResult,
+  localisationsAbsentes,
+} from '../engine/combat';
 import {
   setContact,
   setEngaged,
@@ -2843,7 +2851,12 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
   };
   return {
     attaque: {
-      localisation: attaque('location'),
+      localisation: (loc) => {
+        const { pendingAttack: pa, battle, catalogue: cat } = get();
+        const cible = pa ? inBattleId(battle, pa.targetId) : undefined;
+        if (loc && cible && localisationsAbsentes(cible, cat).has(loc)) return; // EERC 030 l.39 ; EDOC 12 l.102
+        attaque('location')(loc);
+      },
       arme: (uid) => {
         const pa = get().pendingAttack;
         const weaponUid = uid ?? undefined;
@@ -2882,6 +2895,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const attaquant = pa ? inBattleId(battle, pa.attackerId) : undefined;
         if (!battle || !pa || !pa.forcee || !pa.result || !cible || !attaquant) return;
         const victime = victimeDuCoup(battle, cible, pa);
+        if (localisationsAbsentes(victime, s.catalogue).has(loc)) return; // EERC 030 l.39 ; EDOC 12 l.102
         const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, battle, attaquant, cible, pa, get().catalogue);
         if (!coupAuJet(victime, coupAApplique(pa.result, pa.grapple, victime), arme, attaquant, s.catalogue).compte.relance) return;
         set({ pendingAttack: { ...pa, result: { ...pa.result, critLocation: loc } } });

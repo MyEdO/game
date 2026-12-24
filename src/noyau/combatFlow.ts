@@ -4026,6 +4026,11 @@ function infligerLeCritiqueSansTouche(
   const [entree] = compte.critiques;
   if (!entree) return;
   const loc = tiree ?? 'corps';
+  // EERC 030 l.39 ; EDOC 12 l.102
+  if (tiree && localisationsAbsentes(victim, cat).has(tiree)) {
+    log.push(entreeDeSansObjet(nomDe(victim), { motif: 'critiqueEcartee', cause: 'localisationAbsente', localisation: tiree, ...(victim.bodyShape ? { forme: victim.bodyShape } : {}) }));
+    return;
+  }
   // LDB 60 l.50 ; LDB 63 l.78 ; #1595 c.6228496170 Q4a.
   if (tiree && critiqueIgnore({ ...entree, relance: compte.relance }, roll, victim, loc, cat)) {
     ecarterLeCritique(victim, loc, log, cat);
@@ -4613,8 +4618,9 @@ function encaisserLeCoupDuMarin(get: Get, set: SetFn, coup: CoupDuMarin, decides
   const battle = get().battle;
   const attaquant = garanti(inBattleId(battle, coup.attackerId), coup.attackerId, "auteur du coup qui porte le Critique d'Équipage");
   const marin = garanti(inBattleId(battle, coup.marinId), coup.marinId, "marin d'un Critique d'Équipage (MDG 13 l.584)");
-  if (coup.mode === 'melee') coup = { ...coup, res: jugerLaLocalisation(coup.res, attaquant, marin, get().catalogue) };
-  if (coup.mode === 'melee' && rateSurLocalisationAbsente(coup.res)) return [coupApplique(coup.res)]; // EERC 030 l.39
+  const juge = coup.mode === 'melee' ? coup.res : coupDeLaTouche(coup.touche);
+  const final = juge && jugerLaLocalisation(juge, attaquant, marin, get().catalogue);
+  if (final && rateSurLocalisationAbsente(final)) return [coupApplique(final)]; // EERC 030 l.39
   const touche = coup.mode === 'melee'
     ? { hit: coup.res.hit, roll: coup.res.attackerRoll, arme: coup.weapon as Weapon | undefined, libelle: coup.weapon.label }
     : { hit: !!coup.touche.mres.hit, roll: coup.touche.mres.roll ?? 0, arme: undefined, libelle: coup.touche.spell.label };
@@ -7300,15 +7306,15 @@ export function cloreLaReprise(get: Get, set: SetFn, target: Combatant, log: Ent
 }
 
 /** REPRISE du coup qu'une fenêtre de Blessure critique ou le tirage de sa Localisation a suspendu, `critiques` tranchées : un coup d'arme
- *  ré-entre `applyAttackResult` (après-coup compris) ; le coup du marin ré-entre son seul pipeline
+ *  ré-entre `applyAttackResult` (après-coup compris) ; `critiques` absentes, une touche de Projectile passe encore ses sauvegardes ; le coup du marin ré-entre son seul pipeline
  *  (MDG 13 l.584) ; une touche de Projectile ré-entre son application, puis joue le rebond d'« Attaques en chaîne » (`LDB 47 l.340`) qu'elle déclarait, sur les PB frais. */
-function reprendreLeCoup(get: Get, set: SetFn, dev: CoupALocaliser, critiques: readonly DecisionDeCritique[]): void {
+function reprendreLeCoup(get: Get, set: SetFn, dev: CoupALocaliser, critiques: readonly DecisionDeCritique[] | undefined): void {
   if (dev.mode === 'melee') {
     resumeMeleeAfterSuspension(get, set, dev.attackerId, dev.targetId, dev.weapon, dev.res, { critiques, ...(dev.suite ? { suite: dev.suite } : {}) });
     return;
   }
   if (dev.mode === 'marin') {
-    const lignes = encaisserLeCoupDuMarin(get, set, dev.coupDuMarin, critiques);
+    const lignes = encaisserLeCoupDuMarin(get, set, dev.coupDuMarin, critiques ?? []);
     const marin = porteurParId(get(), dev.targetId);
     if (lignes && marin) cloreLaReprise(get, set, marin, lignes, dev.attackerId);
     return;
@@ -9228,6 +9234,22 @@ function clore(get: Get, touche: ToucheDeProjectile, lignes: EntreeDuJournal[], 
   return { issue: 'appliquee', lignes, blessures };
 }
 
+/** La touche `ch` dans le vocabulaire partagé des touches (`AttackResult`) : l'attaque est MAGIQUE, elle n'a pas d'arme ;
+ *  `null` quand le Projectile ne touche pas. LDB 46 l.30 */
+function coupDeLaTouche({ mres, critLocation }: ToucheDeProjectile): AttackResult | null {
+  if (!mres.hit || !mres.issue) return null;
+  return {
+    hit: true, attackerRoll: mres.roll ?? 0, netSL: 0, critical: false,
+    advantageTo: null, defenderDefeated: false, issue: mres.issue,
+    ...(mres.location ? { location: mres.location } : {}),
+    ...(mres.damage != null ? { damage: mres.damage } : {}),
+    ...(mres.woundsLost != null ? { woundsLost: mres.woundsLost } : {}),
+    ...(mres.incidents ? { incidents: mres.incidents } : {}),
+    ...(mres.degatsTransferes ? { degatsTransferes: true } : {}),
+    ...(critLocation ? { critLocation } : {}),
+  };
+}
+
 /**
  * LA TOUCHE d'un Projectile magique, APPLIQUÉE (#1508) — HISSÉE hors de la closure d'`applyCast` pour
  * être RÉ-ENTRANTE : la sauvegarde « 1d10 ≥ Indice » se joue à la porte (étape par cible, push SYNCHRONE :
@@ -9256,18 +9278,22 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   const spell = ch.spell;
   let mres = ch.mres;
   // Un Projectile qui ne touche pas n'a pas de coup : rien ne se dit ni ne s'applique sur cette cible.
-  if (!mres.hit || !mres.issue) return clore(get, ch, lignes, mres, 0);
-  // La touche dans le vocabulaire partagé des touches (`AttackResult`) : l'attaque est MAGIQUE, elle n'a pas d'arme.
-  let coup: AttackResult = {
-    hit: true, attackerRoll: mres.roll ?? 0, netSL: 0, critical: false,
-    advantageTo: null, defenderDefeated: false, issue: mres.issue,
-    ...(mres.location ? { location: mres.location } : {}),
-    ...(mres.damage != null ? { damage: mres.damage } : {}),
-    ...(mres.woundsLost != null ? { woundsLost: mres.woundsLost } : {}),
-    ...(mres.incidents ? { incidents: mres.incidents } : {}),
-    ...(mres.degatsTransferes ? { degatsTransferes: true } : {}),
-    ...(ch.critLocation ? { critLocation: ch.critLocation } : {}),
-  };
+  const ne = coupDeLaTouche(ch);
+  if (!ne) return clore(get, ch, lignes, mres, 0);
+  // LDB 18 l.53 ; LDB 63 l.32 ; LDB 46 l.30.
+  const avecLaLigne = (applique: AttackResult): EntreeDuJournal[] => [
+    ...(ch.critWound && !applique.critiques ? [entreeDIncantation(caster, spell, issueDuJetDIncantation(spell, mres, 'critique', get().catalogue))] : []),
+    coupApplique(applique),
+    ...lignes,
+  ];
+  // Comme le coup d'arme (`appliquerLaTouche`), la touche se tranche à sa Localisation finale, avant toute sauvegarde :
+  // EERC 030 l.39 ; EDOC 12 l.102 ; LDB 18 l.53, l.55.
+  if (!ch.critiques && toucheATrancher(ne, cible, get().catalogue)) {
+    pousserLaNouvelleLocalisation(get, set, cible, 'localisationDuCoup', { coupALocaliser: { mode: 'projectile', touche: ch, attackerId: caster.id, targetId: cible.id } });
+    return { issue: 'suspendue-deviation', lignes, blessures: 0 };
+  }
+  let coup = jugerLaLocalisation(ne, caster, cible, get().catalogue);
+  if (rateSurLocalisationAbsente(coup)) return clore(get, ch, avecLaLigne(coup), { ...mres, hit: false, woundsLost: 0, defenderDefeated: false }, 0);
   // Une RÉ-ENTRÉE de fenêtre de Critique porte la touche déjà passée par les sauvegardes.
   if (!ch.critiques) {
     // Sauvegardes « après la touche » — MÊME registre ordonné que le coup physique
@@ -9294,12 +9320,6 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
       ...(coup.incidents ? { incidents: coup.incidents } : {}), ...(coup.degatsTransferes ? { degatsTransferes: true } : {}),
     };
   }
-  // LDB 18 l.53 ; LDB 63 l.32 ; LDB 46 l.30.
-  const avecLaLigne = (applique: AttackResult): EntreeDuJournal[] => [
-    ...(ch.critWound && !applique.critiques ? [entreeDIncantation(caster, spell, issueDuJetDIncantation(spell, mres, 'critique', get().catalogue))] : []),
-    coupApplique(applique),
-    ...lignes,
-  ];
   // LDB 85 l.98 ; LDB 47 l.410.
   if (!toucheNonIgnoree(coup)) return clore(get, ch, avecLaLigne(coup), mres, 0);
   const currentBefore = cible.wounds.current;
@@ -14311,7 +14331,10 @@ export const TABLES = {
       const coup = step.meta?.coupALocaliser;
       if (!coup) return;
       const lieu = localisationTiree(step.table?.result?.id);
-      reprendreLeCoup(get, set, coup.mode === 'marin' ? { ...coup, coupDuMarin: toucheLocalisee(coup.coupDuMarin, lieu) } : toucheLocalisee(coup, lieu), []);
+      // Le tirage qui tranche une touche de Projectile précède ses sauvegardes (`appliquerToucheDeProjectile`).
+      const cible = porteurParId(get(), coup.targetId);
+      const avantSauvegardes = coup.mode === 'projectile' && !!cible && toucheATrancher({ hit: !!coup.touche.mres.hit, critLocation: coup.touche.critLocation }, cible, get().catalogue);
+      reprendreLeCoup(get, set, coup.mode === 'marin' ? { ...coup, coupDuMarin: toucheLocalisee(coup.coupDuMarin, lieu) } : toucheLocalisee(coup, lieu), avantSauvegardes ? undefined : []);
     },
     // LDB 14 l.3 ; LDB 18 l.53 ; LDB 46 l.30 ; CRB 038 l.51
     localisationDuCritiqueSansTouche: (get, set, step) => {

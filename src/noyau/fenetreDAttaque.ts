@@ -40,6 +40,7 @@ import {
   crowdMod,
   bestRangedDefense,
   locationLabel,
+  localisationsAbsentes,
   peutRetenirSesCoups,
   attackTestOf,
   isHelplessTarget,
@@ -245,6 +246,8 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });
   const visee = localisationDuCoup(attaquant, arme, pa.location) ?? null;
+  // EERC 030 l.39 ; EDOC 12 l.102
+  const localisationsDe = (c: Combatant): HitLocation[] => { const absentes = localisationsAbsentes(c, cat); return LOCALISATIONS_A_L_ECRAN.filter((l) => !absentes.has(l)); };
   const localisations = (l: HitLocation): { valeur: HitLocation; libelle: string } => {
     const viser = ligneDeLocalisationVisee(attaquant, cible, arme, l, apercu?.soldeAttendu, cat);
     return { valeur: l, libelle: viser ? t('attaque.lieuVise', { lieu: locationLabel(l, cible.bodyShape), montant: montantAffiche(viser) }) : locationLabel(l, cible.bodyShape) };
@@ -270,7 +273,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       : null,
     localisation: res || isInanimate(cible)
       ? null
-      : choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard') }, ...LOCALISATIONS_A_L_ECRAN.map(localisations)]),
+      : choix('localisation', visee, [{ valeur: null, libelle: t('attaque.auHasard') }, ...localisationsDe(cible).map(localisations)]),
     tirDansLeTas: !res && tir && (!!pa.dansLeTas || !raisonTas || tasSansObjet)
       ? {
           armee: !!pa.dansLeTas,
@@ -343,7 +346,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     attente: res && defenseAttendue ? t('defense.awaiting', { cible: garanti(nomEnVue(s, cible.id), cible.id, 'cible de l’attaque') }) : null,
     // LDB 17 l.68 ; #1595 c.6226467544, c.6228496170 R1.
     critiqueALocaliser: res && pa.forcee && coup?.compte.relance
-      ? choix('localisationDuCritique', localisationRelanceeDe(res) ?? null, LOCALISATIONS_A_L_ECRAN.map((l) => ({ valeur: l, libelle: locationLabel(l, cible.bodyShape) })))
+      ? choix('localisationDuCritique', localisationRelanceeDe(res) ?? null, localisationsDe(victime).map((l) => ({ valeur: l, libelle: locationLabel(l, victime.bodyShape) })))
       : null,
     annulation: refusDAnnulerLAttaque(pa),
   };

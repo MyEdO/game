@@ -1,6 +1,7 @@
 /**
- * La Localisation absente (op passive `localisationAbsente`) au coup d'arme : le coup dont la Localisation finale manque à
- * sa cible rate (`jugerLaLocalisation`), sans Avantage, effet à la touche ni Critique « malgré la défaite ».
+ * La Localisation absente (op passive `localisationAbsente`), au coup d'arme, au Projectile magique, au Critique sans touche
+ * et à la fenêtre d'attaque : la touche dont la Localisation finale manque à sa cible rate (`jugerLaLocalisation`), sans
+ * Avantage, effet à la touche ni Critique « malgré la défaite », et cette Localisation ne se choisit pas.
  * EERC 030 l.39 ; EDOC 12 l.102 ; LDB 18 l.53, l.55 ; CRB 038 l.51-53
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -8,8 +9,11 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { battleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { applyAttackResult, faitsAuJet, frapperLeMarin, openAttackCascade, resolveAttack } from './combatFlow';
+import { applyAttackResult, applyCast, faitsAuJet, frapperLeMarin, openAttackCascade, resolveAttack } from './combatFlow';
 import { avantagesAuJet } from './combat/advantagePool';
+import { bus, EVT, type ChargeDAttaque } from './bus';
+import { effetsDeLAppel } from './effetsDeLAppel';
+import { fenetreDAttaque } from './fenetreDAttaque';
 import { spawnEnemy, type SpawnExtras } from './monde/spawn';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { composerLeJeu } from '../hote/catalogue';
@@ -20,6 +24,8 @@ import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { deSelonLaPlage } from '../engine/dice.testkit';
 import { elanDe } from '../engine/elan';
+import { evaluateMissile } from '../engine/magic';
+import { drFixe } from '../engine/tests.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { choisirApparenceDObjet, itemFromTrappingById, recomputeLoadout, weaponFromItem } from '../engine/items';
 import { findTrappingById } from '../data';
@@ -37,12 +43,12 @@ const entrees = () => banc.getState().battle!.log.map((l) => l.entree);
 const lignes = (): string => entrees().map((e) => texteRedige(e)).join('\n');
 
 /** Une victime au contact du héros, telle que le jeu la fait naître, à 60 Blessures. */
-function ouvrirSur(coeur: Coeur, quoi: string, { traits = [], regles = {}, ...extras }: { traits?: { id: string }[]; regles?: Record<string, string | boolean>; mutations?: readonly string[] } & SpawnExtras = {}) {
+function ouvrirSur(coeur: Coeur, quoi: string, { traits = [], sansTraits = [], regles = {}, ...extras }: { traits?: { id: string }[]; sansTraits?: readonly string[]; regles?: Record<string, string | boolean>; mutations?: readonly string[] } & SpawnExtras = {}) {
   const cat = composerLeJeu({ coeur, regles: { ...SANS_DEROUTE, 'combat-mort-subite': 'off', 'combat-deviation-critique': false, ...regles } });
   banc = ouvrirLeBanc({ catalogue: cat });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const v = spawnEnemy({ presetCreature: entreeDe('creatures', quoi, cat)!, presetId: quoi }, E.id, { ...E.pos! }, extras, cat);
-  v.traits = [...(v.traits ?? []), ...traits] as never;
+  v.traits = [...(v.traits ?? []).filter((x) => !sansTraits.includes(x.id)), ...traits] as never;
   v.wounds = blessuresDeBase(60, 60, v);
   const b = banc.getState().battle!;
   banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? v : c)) } });
@@ -74,6 +80,45 @@ function appliquer({ H, v, epee }: Duel, res: AttackResult, second: HitLocation 
     gains: [elanDe(vivant(H.id)) - elans[0], elanDe(apres) - elans[1]],
   };
 }
+/** L'effet du seul coup que `jouer` annonce au rendu. */
+function effetDuCoup(jouer: () => void) {
+  const recus: ChargeDAttaque[] = [];
+  const desabonner = bus.on(EVT.ANIM_ATTACK, (e) => { recus.push(e); });
+  try { jouer(); } finally { desabonner(); }
+  expect(recus).toHaveLength(1);
+  return effetsDeLAppel(banc.getState(), [{ type: 'emis', evt: EVT.ANIM_ATTACK, payload: recus[0] }])[0];
+}
+/** Un Projectile magique qui Sonne ce qu'il touche. */
+const DARD = {
+  id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '',
+  source: { book: 'LDB', page: 0 }, missile: true, damage: 8,
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } },
+} as never;
+const incantation = (roll: number, critique = false) => ({ cast: true, roll, target: 90, sl: drFixe(4), isCritical: critique, isFumble: false });
+/** Lance `DARD` sur la cible par la couture du jeu ; `second` : la Localisation que rend le second tirage d'une Incantation Critique. */
+function lancer({ cat, H, v }: Duel, roll: number, second?: HitLocation) {
+  applyCast(banc.getState, banc.setState, H, [v], DARD, evaluateMissile(H, v, DARD, incantation(roll, !!second), undefined, undefined, cat), true, second ? 'critique' : undefined);
+  const tirages = draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCoup' ? deDeLaLocalisation(second!) : 1)).filter((k) => k === 'localisationDuCoup').length;
+  const apres = vivant(v.id);
+  return { tirages, perdues: 60 - apres.wounds.current, critiques: apres.criticalWounds ?? 0, sonne: hasCondition(apres, COND.sonne, cat) };
+}
+/** Le prêtre dont le Martyr garde `d.v`, à 60 Blessures. LDB 43 l.107 */
+function garderParMartyr(d: Duel): void {
+  const pretre = combattantDeTest({ id: 'pretre', kind: 'ennemi', pos: { x: 14, y: 10 } });
+  pretre.wounds = blessuresDeBase(60, 60, pretre);
+  const b = banc.getState().battle!;
+  banc.setState({ battle: { ...b, combatants: [...b.combatants, pretre] } });
+  d.v.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: 'pretre' }] as never;
+}
+/** La fenêtre d'attaque du héros à l'épée sur la cible. */
+function ouvrirLaFenetre(d: Duel): void {
+  const simple = d.objet('arme-simple', 'epee');
+  d.H.items = [simple];
+  d.H.loadouts = [{ id: 'l', main: simple.uid }] as never;
+  d.H.activeLoadoutId = 'l';
+  recomputeLoadout(d.H, d.cat);
+  openAttackCascade(banc.getState, banc.setState, { attackerId: d.H.id, targetId: d.v.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+}
 const RATE = (lieu: string) => new RegExp(`touche .+ \\(${lieu}\\), mais cette Localisation est absente : le coup rate\\.`);
 const ECARTEE = 'la Blessure critique est écartée.';
 
@@ -81,14 +126,9 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
   /** Le jet d'épée posé à `roll`, de la fenêtre d'attaque au journal. */
   function jouer(roll: number) {
     const d = ouvrirSur(coeur, 'carcasse-de-porc');
-    const simple = d.objet('arme-simple', 'epee');
-    d.H.items = [simple];
-    d.H.loadouts = [{ id: 'l', main: simple.uid }] as never;
-    d.H.activeLoadoutId = 'l';
-    recomputeLoadout(d.H, d.cat);
     d.H.characteristics['capacite-de-combat'] = 95;
     const elans = [elanDe(d.H), elanDe(d.v)];
-    openAttackCascade(banc.getState, banc.setState, { attackerId: d.H.id, targetId: d.v.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+    ouvrirLaFenetre(d);
     banc.getState().jetLancer('attaque');
     // La défense du porc se rejette à chaque pose : le jet qui la perd reste.
     for (let i = 0; i < 40 && (i === 0 || banc.getState().pendingAttack!.result!.issue.id === 'manque'); i++) banc.getState().jetImposerLeResultat('attaque', roll);
@@ -212,11 +252,7 @@ describe('le mutant Sans tête au cœur 4e : le second tirage décide du coup (L
   it('son garde Martyr n’encaisse rien d’un coup que le tirage fait rater (LDB 43 l.107)', () => {
     const perdues = (['tete', 'corps'] as const).map((second) => {
       const d = ouvrirSur('4e', 'orc', SANS_TETE);
-      const pretre = combattantDeTest({ id: 'pretre', kind: 'ennemi', pos: { x: 14, y: 10 } });
-      pretre.wounds = blessuresDeBase(60, 60, pretre);
-      const b = banc.getState().battle!;
-      banc.setState({ battle: { ...b, combatants: [...b.combatants, pretre] } });
-      d.v.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: 'pretre' }] as never;
+      garderParMartyr(d);
       appliquer(d, frapper(d, 44), second);
       return 60 - vivant('pretre').wounds.current > 0;
     });
@@ -264,4 +300,153 @@ it('l’op se lit d’une mutation comme d’un Trait ; une créature entière n
     return [...localisationsAbsentes(d.v, d.cat)];
   });
   expect(lues).toEqual([['tete'], ['tete', 'brasG', 'jambeG'], []]);
+});
+
+describe.each(COEURS)('le Projectile magique, %s (EERC 030 l.39 ; LDB 46 l.30)', (coeur) => {
+  it('au dé inversé, il rate la Tête du porc sans effet et porte au Corps', () => {
+    const [tete, corps] = [50, 5].map((roll) => {
+      const d = ouvrirSur(coeur, 'carcasse-de-porc');
+      const r = lancer(d, roll);
+      return { ...r, dit: RATE('Tête').test(lignes()) };
+    });
+    expect(tete).toEqual({ tirages: 0, perdues: 0, critiques: 0, sonne: false, dit: true });
+    expect(corps).toMatchObject({ sonne: true, dit: false });
+    expect(corps.perdues).toBeGreaterThan(0);
+  });
+
+  it('raté sur la Tête, il ne se montre pas comme une touche', () => {
+    const d = ouvrirSur(coeur, 'carcasse-de-porc');
+    expect(effetDuCoup(() => { lancer(d, 50); })).toMatchObject({ quoi: 'coup', issue: 'manque', flottants: [{ genre: 'rate' }] });
+  });
+
+  it('le marin que frappe le Critique d’Équipage du Projectile suit la même règle (MDG 13 l.584)', () => {
+    const perdues = [50, 5].map((roll) => {
+      const d = ouvrirSur(coeur, 'orc', COUPEE);
+      const touche = {
+        casterId: d.H.id, de: d.H.id, targetId: 'coque', spell: DARD, mres: evaluateMissile(d.H, combattantDeTest({ id: 'coque' }), DARD, incantation(roll), undefined, undefined, d.cat),
+        zoneTalentMod: 0, critWound: false, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0,
+      };
+      const dites = frapperLeMarin(banc.getState, banc.setState, { attackerId: d.H.id, coup: { mode: 'projectile', touche } }, d.v);
+      return [60 - vivant(d.v.id).wounds.current > 0, RATE('Tête').test(dites.map((e) => texteRedige(e)).join())];
+    });
+    expect(perdues).toEqual([[false, true], [true, false]]);
+  });
+});
+
+describe('l’Incantation Critique contre le porc : la Localisation finale décide (LDB 18 l.53, l.55 ; LDB 46 l.30)', () => {
+  it('4e, dé inversé à la Tête, second tirage au Corps : le sort porte, son Critique aussi', () => {
+    const r = lancer(ouvrirSur('4e', 'carcasse-de-porc', { sansTraits: ['immunite'] }), 50, 'corps');
+    expect(r).toMatchObject({ tirages: 1, critiques: 1, sonne: true });
+    expect(r.perdues).toBeGreaterThan(0);
+    expect(lignes()).not.toContain('absente');
+  });
+
+  it('4e, dé inversé au Corps, second tirage à la Tête : il rate et le journal la nomme', () => {
+    const r = lancer(ouvrirSur('4e', 'carcasse-de-porc', { sansTraits: ['immunite'] }), 5, 'tete');
+    expect(r).toEqual({ tirages: 1, perdues: 0, critiques: 0, sonne: false });
+    expect(lignes()).toMatch(RATE('Tête'));
+  });
+
+  it('4e, le garde Martyr n’encaisse que le sort que le tirage fait porter (LDB 43 l.107)', () => {
+    const perdues = (['tete', 'corps'] as const).map((second) => {
+      const d = ouvrirSur('4e', 'orc', SANS_TETE);
+      garderParMartyr(d);
+      lancer(d, 5, second);
+      return 60 - vivant('pretre').wounds.current > 0;
+    });
+    expect(perdues).toEqual([false, true]);
+  });
+
+  it('5e, aucun second tirage : le dé inversé décide (CRB 070 l.15, l.31)', () => {
+    const [tete, corps] = [50, 5].map((roll) => lancer(ouvrirSur('5e', 'carcasse-de-porc'), roll, 'corps'));
+    expect(tete).toEqual({ tirages: 0, perdues: 0, critiques: 0, sonne: false });
+    expect(corps.tirages).toBe(0);
+    expect(corps.perdues).toBeGreaterThan(0);
+  });
+});
+
+describe.each(COEURS)('le Critique sans touche, %s (LDB 14 l.3 ; CRB 036 l.72-74)', (coeur) => {
+  it.each([['tete', 0, true], ['corps', 1, false]] as const)('« malgré la défaite », tiré %s : %i Blessure critique', (lieu, attendues, ecartee) => {
+    const d = ouvrirSur(coeur, 'orc', SANS_TETE);
+    const perdue = { roll: 88, target: 90, success: true, sl: 1, isDouble: true } as never;
+    const gagnee = { roll: 5, target: 90, success: true, sl: 9, isDouble: false } as never;
+    const res = finishMelee(d.H, d.v, d.epee, perdue, gagnee, 'parade', { catalogue: d.cat }, undefined, [], undefined, undefined, d.epee, false, undefined, undefined, undefined, d.cat);
+    expect(res).toMatchObject({ hit: false, advantageTo: 'defenseur' });
+    applyAttackResult(banc.getState, banc.setState, d.H, d.v, d.epee, res);
+    const etapes = draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCritiqueSansTouche' ? deDeLaLocalisation(lieu) : 1));
+    expect(etapes).toContain('localisationDuCritiqueSansTouche');
+    expect(vivant(d.v.id).criticalWounds ?? 0).toBe(attendues);
+    expect(lignes().includes(`(Tête) : ${ECARTEE}`)).toBe(ecartee);
+  });
+});
+
+describe.each(COEURS)('la fenêtre d’attaque, %s', (coeur) => {
+  it('contre le porc, elle n’offre que ce qu’il a, et le réglage refuse le reste', () => {
+    const d = ouvrirSur(coeur, 'carcasse-de-porc');
+    ouvrirLaFenetre(d);
+    expect(fenetreDAttaque(banc.getState())!.localisation!.options.map((o) => o.valeur)).toEqual([null, 'corps', 'brasD', 'jambeD']);
+    banc.getState().jetRegler('attaque', 'localisation', 'tete');
+    expect(banc.getState().pendingAttack!.location).toBeNull();
+    banc.getState().jetRegler('attaque', 'localisation', 'jambeD');
+    expect(banc.getState().pendingAttack!.location).toBe('jambeD');
+  });
+});
+
+it('4e, Critique d’un jet forcé dont le dé inversé dit le Bras gauche absent : le choix reste ouvert, sans les absentes (LDB 17 l.68)', () => {
+  const d = ouvrirSur('4e', 'orc', COUPEE);
+  d.H.resilience = 1;
+  d.H.characteristics['capacite-de-combat'] = 60;
+  ouvrirLaFenetre(d);
+  vi.spyOn(battleRng(), 'int').mockImplementation((_min, max) => max);
+  banc.getState().jetLancer('attaque');
+  banc.getState().jetForcerLaReussite('attaque');
+  banc.getState().jetImposerLeResultat('attaque', 11);
+  const choix = () => fenetreDAttaque(banc.getState())!.critiqueALocaliser;
+  expect(choix()!.options.map((o) => o.valeur)).toEqual(['corps', 'brasD', 'jambeD']);
+  banc.getState().jetRegler('attaque', 'localisationDuCritique', 'tete');
+  expect(banc.getState().pendingAttack!.result!.critLocation).toBe('aTirer');
+  banc.getState().jetRegler('attaque', 'localisationDuCritique', 'corps');
+  expect(choix()!.choisie).toBe('corps');
+  vi.restoreAllMocks();
+  banc.getState().jetValider('attaque');
+  draineCascade(banc.getState);
+  expect(60 - vivant(d.v.id).wounds.current).toBeGreaterThan(0);
+});
+
+describe('le dé choisi contre une cible sans défense, 5e (CRB 036 l.183)', () => {
+  const choisi = (cc: number, coupee: boolean, location?: HitLocation) => {
+    const d = ouvrirSur('5e', 'orc', coupee ? COUPEE : {});
+    d.H.characteristics['capacite-de-combat'] = cc;
+    poserLEtat(d.v, COND.inconscient, 1, d.cat, { auteur: null });
+    return resolveMelee(d.H, d.v, d.epee, deSelonLaPlage((min) => min), location ? { location } : {}, d.cat);
+  };
+  const CC = [15, 25, 35, 45, 55, 65, 75, 85, 95];
+
+  it('il évite une Localisation absente, à toute valeur', () => {
+    const lieux = CC.map((cc) => { const r = choisi(cc, true); return [cc, r.hit, r.location]; });
+    expect(lieux.filter(([, hit]) => !hit)).toEqual([]);
+    expect(lieux.every(([, , lieu]) => ['corps', 'brasD', 'jambeD'].includes(lieu as string))).toBe(true);
+  });
+
+  it('une Localisation visée décide du lieu : le dé reste le meilleur', () => {
+    for (const cc of CC) expect(choisi(cc, true, 'corps').attackerRoll, `CC ${cc}`).toBe(choisi(cc, false, 'corps').attackerRoll);
+  });
+});
+
+describe('ce que le rendu montre d’un coup qui ne touche pas', () => {
+  const opposer = (d: Duel, attaque: never, defense: never) => finishMelee(d.H, d.v, d.epee, attaque, defense, 'parade', { catalogue: d.cat }, undefined, [], undefined, undefined, d.epee, false, undefined, undefined, undefined, d.cat);
+  /** L'égalité ne laisse aucun vainqueur qu'au cœur 4e : au cœur 5e, l'initiateur l'emporte (CRB 024 l.83). */
+  const egal = { roll: 45, target: 60, success: true, sl: 2, isDouble: false, base: 60 } as never;
+  it.each([
+    ['la Localisation absente', '4e', COUPEE, jet(50), JET_PERDU, 'localisationAbsente', 'manque', 'rate'],
+    ['la Localisation absente', '5e', COUPEE, jet(50), JET_PERDU, 'localisationAbsente', 'manque', 'rate'],
+    ['le statu quo (LDB 12 l.160)', '4e', {}, egal, egal, 'echangeNeutre', 'manque', 'rate'],
+    ['la Parade gagnée', '4e', {}, JET_PERDU, jet(12), 'manque', 'pare', 'defense'],
+    ['la Parade gagnée', '5e', {}, JET_PERDU, jet(12), 'manque', 'pare', 'defense'],
+  ] as const)('%s, %s', (_nom, coeur, extras, attaque, defense, id, issue, flottant) => {
+    const d = ouvrirSur(coeur, 'orc', extras as never);
+    const res = opposer(d, attaque, defense);
+    expect(res.issue.id).toBe(id);
+    expect(effetDuCoup(() => { appliquer(d, res); })).toMatchObject({ quoi: 'coup', issue, flottants: [{ genre: flottant }] });
+  });
 });

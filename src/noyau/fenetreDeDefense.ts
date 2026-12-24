@@ -69,9 +69,9 @@ export interface FenetreDeDefense {
   /** Le jet de la réaction avant le dé, monté comme le flux le jette (`ligneDeDefense`), et le texte de sa
    *  Difficulté (`difficultyText`) ; `null` une fois jeté, ou sans jet (`renonce`). */
   jet: (ReturnType<typeof ligneDeDefense> & { difficulte: string }) | null;
-  /** L'issue du coup une fois jeté : son genre, son entrée au jet (`coupAuJet`) et ses faits prévus (`faitsAuJet`) ;
-   *  `null` avant le dé. */
-  issue: { genre: 'critique' | 'degats' | 'parade' | 'esquive'; coup: EntreeDuCoup; faits: FaitApplique[] } | null;
+  /** L'issue du coup une fois jeté : son genre, `attaque` quand il ne touche pas sans que la défense l'emporte (LDB 12 l.160 ;
+   *  EERC 030 l.39), son entrée au jet (`coupAuJet`) et ses faits prévus (`faitsAuJet`) ; `null` avant le dé. */
+  issue: { genre: 'critique' | 'degats' | 'attaque' | 'parade' | 'esquive'; coup: EntreeDuCoup; faits: FaitApplique[] } | null;
 }
 
 /** Le libellé d'une arme de parade : la main secondaire se dit. */
@@ -153,6 +153,6 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
       : null,
     renonce: !!pd.renonce,
     jet: ligne && { ...ligne, difficulte: difficultyText(ligne.difficulty, ligne.difficultyCombined) },
-    issue: res && coup ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : pd.mode === 'parade' ? 'parade' : 'esquive', coup: coupDApresLElan(coup.entree, !res.hit, faits, defenseur), faits } : null,
+    issue: res && coup ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : res.advantageTo !== 'defenseur' ? 'attaque' : pd.mode === 'parade' ? 'parade' : 'esquive', coup: coupDApresLElan(coup.entree, !res.hit, faits, defenseur), faits } : null,
   };
 }

@@ -31,7 +31,7 @@
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
 - Trait de créature : Créature marine (MDG) — `MDG 16 l.15-19`
 - Trait Redoutable — variante de formulation (MDG, clause Avantage de groupe AA) — `MDG 16 l.9-13`
-- [Traits de créature de *L'Empire en Ruine* (EER, EERC)](#traits-de-créature-de-lempire-en-ruine-eer-eerc) — `EER 103 l.141-145`, `EERC 078 l.29`, `EERC 079 l.21`, `EERC 080 l.25-27`
+- [Traits de créature de *L'Empire en Ruine* (EER, EERC)](#traits-de-créature-de-lempire-en-ruine-eer-eerc) — `EER 103 l.141-145`, `EERC 030 l.39`, `EERC 034 l.21`, `EERC 078 l.29`, `EERC 079 l.21`, `EERC 080 l.25-27`
 - [Gabarits de morts-vivants et du Chaos (TNP, WBM)](#gabarits-de-morts-vivants-et-du-chaos-tnp-wbm) — `TNP 06 l.7`, `TNP 12 l.5-7`, `TNP 23 l.25-33`, `WBM 13 l.5`, `WBM 14 l.5`
 
 ---
@@ -528,7 +528,7 @@ Indices observés dans le bestiaire MDG : Redoutable 1 (Baudroye, Hydre d'os, Sa
 
 ## Traits de créature de L'Empire en Ruine (EER, EERC)
 
-**Source RAW** : `EER 103 l.141-145`, `EERC 078 l.29`, `EERC 079 l.21`, `EERC 080 l.25-27`
+**Source RAW** : `EER 103 l.141-145`, `EERC 030 l.39`, `EERC 034 l.21`, `EERC 078 l.29`, `EERC 079 l.21`, `EERC 080 l.25-27`
 
 **Portail vivant** — Sheerargetru, exalté et supérieurement exalté (`EER 103 l.115`, `l.133`) :
 
@@ -537,6 +537,14 @@ Indices observés dans le bestiaire MDG : Redoutable 1 (Baudroye, Hydre d'os, Sa
 - Échec Impressionnant ou pire : le portail est fermé pour le reste de la rencontre (`EER 103 l.145`).
 
 > « En cas d'Échec Impressionnant ou pire, le démon exalté a perdu la faveur de son dieu, qui a fermé le portail pour le reste de la rencontre. » — `EER 103 l.145`
+
+**Coupée en deux** — carcasse de porc (`EERC 030 l.39`) :
+
+> « Comme la créature a été découpée en deux et n'a plus de tête, tous les coups touchant le Bras gauche, la Jambe gauche ou la Tête de cette cible ratent automatiquement. » — `EERC 030 l.39`
+
+**Tintamarre** — le Tintamarre vert (`EERC 034 l.21`) :
+
+> « La « musique » du Tintamarre vert inflige un État *Assourdi* (voir page 167 de WFJDR) à quiconque se trouve à 10 m ou moins, sauf si le Personnage concerné réussit un Test d'**Endurance Complexe (–10)**. » — `EERC 034 l.21`
 
 **Main massue** — ettin maudit (`EERC 078 l.29`) :
 
