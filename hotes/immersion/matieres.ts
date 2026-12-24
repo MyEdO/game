@@ -20,7 +20,7 @@ import {
   Vector3,
 } from 'three';
 import { dessinDeLEmbleme, type Catalogue, type EmblemeResolu } from '../../src/noyau/index';
-import { ABRIS, type Atmosphere } from './atmosphere';
+import { ABRIS, SOL_LEVE, type Atmosphere } from './atmosphere';
 import { lierre, ombreDesFondations } from './jardin';
 
 /** Un motif de texture tous les `METRES_PAR_MOTIF` mètres (`MiseEnPage.METRES_PAR_MOTIF`). */
@@ -263,13 +263,14 @@ function patina(m: MeshStandardMaterial, patine: Patine, cartes: { surface: Text
     s.fragmentShader =
       (arm ? 'uniform sampler2D surface;\n' : '') +
       (patine === 'pave' ? 'uniform sampler2D track;\n' : '') +
-      'uniform vec3 origine;\n' + ABRIS +
+      'uniform vec3 origine;\n' + ABRIS + SOL_LEVE +
       'uniform float night,wet,clock,rain;varying vec3 site;varying vec3 wallAxis;varying vec2 vUsure;\n' +
       CHAMP +
       s.fragmentShader.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
        vec2 soil=site.xz;
+       float surLeSol=site.y-altitudeDuSol(soil);
        float age=grain(soil*.52+site.y*.33)*.57+grain(soil*2.7+site.y*1.67)*.28+grain(soil*14.+site.y*7.)*.15;
        ` +
           (patine === 'pave'
@@ -279,7 +280,7 @@ function patina(m: MeshStandardMaterial, patine: Patine, cartes: { surface: Text
        float footing=texture2D(shade,(site.xz-cadre.xy)/cadre.z).r;
        float silty=grain(soil*.35)*.38+grain(soil*1.64)*.4+grain(soil*18.)*.22;
        float bed=smoothstep(.57,.74,silty+.23*(1.-footing)+.14*(1.-surfaceP.r));
-       bed*=1.-smoothstep(.15,.55,abs(site.y));
+       bed*=1.-smoothstep(.15,.55,abs(surLeSol));
        vec3 soilColor=texture2D(track,soil*.37).rgb;
        diffuseColor.rgb=mix(diffuseColor.rgb,soilColor*vec3(1.21,1.09,.86),bed*.89);
        diffuseColor.rgb*=.46+.76*surfaceP.r;
@@ -291,7 +292,7 @@ function patina(m: MeshStandardMaterial, patine: Patine, cartes: { surface: Text
        diffuseColor.rgb*=.72+.43*age;
        `
             : `
-       float lowWall=1.-smoothstep(-.4,.75+age*1.8,site.y);
+       float lowWall=1.-smoothstep(-.4,.75+age*1.8,surLeSol);
        float soot=grain((site.xz+site.y*.025)*3.25);
        diffuseColor.rgb*=mix(vec3(.50,.564,.539),vec3(1.05),1.-lowWall*(.62+soot*.6));
        diffuseColor.rgb*=.68+.54*age+.17*soot;

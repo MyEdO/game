@@ -194,12 +194,14 @@ export function cycle(o: PartieDeLHote): Cycle {
     aide: (comptoir?.colonie?.ruine ? 'La colonie sera détruite au prochain interlude si la menace subsiste. ' : '') + aide,
     issue: etablie ? 'victoire' : null, commandes: actions,
   });
-  if (s.partyWiped && !ici) return etape('Déroute sur la route', 'La compagnie ne peut plus avancer. Continuez pour rapatrier les colons au comptoir.');
+  if (s.partyWiped) return ici ? etape('Déroute', 'Plus personne ne tient debout. Continuez pour reprendre sur place.')
+    : etape('Déroute sur la route', 'La compagnie ne peut plus avancer. Continuez pour rapatrier les colons au comptoir.');
   if (s.interlude) return etape(...queteDeSemaine(s));
   if (s.travelRecap?.status === 'arrived') return etape('Arrivée à destination', s.travelRecap.arrivee === COLONIE
     ? 'Lisez le récit du retour puis continuez pour ouvrir une semaine au comptoir.'
     : 'Lisez le récit du voyage puis continuez pour explorer les lieux.');
   if (s.travelPlan?.interrupted) {
+    if (fenetre) return etape('Voyage interrompu', 'Répondez à la fenêtre ouverte. La route reprend ensuite.');
     if (s.travelRecap?.status === 'stalled' || actions.some((a) => a.id === NOM_DE_VERBE.reprendreLeVoyage && a.refus)) {
       const surcharge = s.party.find((h) => !h.dead && encumbrancePenalties(h, s.catalogue).immobile);
       if (surcharge) return etape('Alléger la charge', 'Ouvrez l’inventaire de ' + nomEnVue(s, surcharge.id) + ' et choisissez un objet à donner ou à poser au sol.');

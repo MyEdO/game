@@ -233,6 +233,7 @@ const doc = document(
     }), { gap: { label: "écart" }, roundTo: { label: "arrondi" } }).optional(),
     sceneKind: sceneKindSchema.optional(),
     rounds: z.number().optional(),
+    contreLaTroupe: z.literal(true).optional(),
     /** ADE3 24 l.26-30 */
     coeur: coeurSchema.optional(),
     /** Lustria 84 l.44 */
@@ -339,6 +340,7 @@ const doc = document(
       hint: 'Nature de la Scène de Round (test/combat/menace/tenue de position/rassemblement)',
     },
     rounds: { label: 'Durée en Rounds', hint: 'Durée indicative de la Scène' },
+    contreLaTroupe: { label: 'Contre la troupe', hint: 'La Scène de combat oppose le groupe aux simples soldats de l’armée adverse' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de règles sous lequel l’Activité est offerte, quand son livre ne le dit pas ; vide = celui de son livre' },
     defense: { label: 'Vague de défense du site', hint: 'À franchir avant la fouille. Les options de même rang sont des alternatives.' },
     poursuite: { label: 'Poursuite après un pillage' },

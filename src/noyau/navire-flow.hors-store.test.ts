@@ -30,7 +30,16 @@ import { findTableEntry } from '../engine/tables';
 import { WORLD_STEP_OWNER } from './pendings';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { avanceEtapeCascade, draineCascade, draineEtapes, membresHorsDifficulte, poseSurDeNonTombe, type PoseDe } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  draineCascade,
+  draineEtapes,
+  membresHorsDifficulte,
+  poseLeMaximum,
+  poseSurDeNonTombe,
+  tomberLesDes,
+  type PoseDe,
+} from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { acheterAuMarche } from './cargaison.testkit';
@@ -1370,13 +1379,18 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
   it('`membreAuHasard` : la feuille touche UN héros quand l’équipage PNJ est vide', () => {
     sansMarins();
     jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'membreAuHasard', ops: [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }] } as never }, 'Rats'));
+    tomberLesDes(get);
     expect(bandeDeContraction()?.participants).toHaveLength(1);
   });
 
   const bandeDeLEquipage = () => get().pendingCascade?.participants.find((s) => s.kind === 'maladieDeLEquipage');
   const maladiesDeLEquipage = () => (get().vessel!.porteurDeLEquipage?.diseases ?? []).map((d) => d.id);
-  const feuilleAuHasard = (ops: GameOp[], sl?: number) =>
+  /** Le membre du bord désigné par la plus haute face, le dernier inscrit s'il y en a, puis la table posée sur `face`. */
+  const dernierPuis = (face: number): PoseDe => (e) => (e.kind === 'effetDe' && e.meta?.opsDeCle === 'membre' ? poseLeMaximum(e) : poseSurDeNonTombe(face)(e));
+  const feuilleAuHasard = (ops: GameOp[], face: number, sl?: number) => {
     jouerFlowEntier(runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'membreAuHasard', ops } as never }, 'Rats', undefined, sl === undefined ? undefined : issueDeMarge(sl)));
+    tomberLesDes(get, dernierPuis(face));
+  };
   /** La table de l'Infestation de rats géants : 30 % d'exposition à la fièvre du rongeur. MDG 15 l.161 */
   const fievreA30: GameOp = { op: 'rollTable', die: { n: 1, sides: 100 }, entries: [
     { min: 1, max: 30, ops: [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }] }, { min: 31, max: 100, ops: [] },
@@ -1387,8 +1401,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
   ] };
 
   it('un marin tiré, dé 1-30 : la bande de l’équipage seul ; son échec lui donne la fièvre du rongeur (MDG 15 l.161)', () => {
-    imposerLesD100(100, 30);
-    feuilleAuHasard([fievreA30]);
+    feuilleAuHasard([fievreA30], 30);
     const bande = bandeDeLEquipage();
     expect(bande?.meta).toEqual({ disease: 'fievre-du-rongeur' });
     expect(bande?.participants?.map((p) => p.id)).toEqual([WORLD_STEP_OWNER]);
@@ -1398,8 +1411,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
   });
 
   it('un marin tiré, dé 1-30 : sa réussite le laisse sain (MDG 15 l.161)', () => {
-    imposerLesD100(100, 30);
-    feuilleAuHasard([fievreA30]);
+    feuilleAuHasard([fievreA30], 30);
     expect(bandeDeLEquipage()?.participants?.map((p) => p.id)).toEqual([WORLD_STEP_OWNER]);
     draineCascade(get, 20, (_e, rangee) => (rangee ? 1 : undefined));
     expect(maladiesDeLEquipage()).toEqual([]);
@@ -1407,17 +1419,16 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
 
   it('un marin tiré, dé 31-100 : ni bande ni ligne « marin » (MDG 15 l.161)', () => {
     const avant = get().journal.length;
-    imposerLesD100(100, 31);
-    feuilleAuHasard([fievreA30]);
+    feuilleAuHasard([fievreA30], 31);
     expect(get().pendingCascade).toBeNull();
-    expect(get().journal.map((e) => texteRedige(e)).slice(avant)).toEqual([]);
+    expect(get().journal.slice(avant).map((e) => e.sorte), 'ses deux dés, rien d’autre').toEqual(['dePose', 'dePose']);
   });
 
   it('aucune âme à bord : ni bande ni ligne « marin »', () => {
     set({ party: [] });
     sansMarins();
     const avant = get().journal.length;
-    feuilleAuHasard([fievreA30]);
+    feuilleAuHasard([fievreA30], 30);
     expect(get().pendingCascade).toBeNull();
     expect(get().journal.map((e) => texteRedige(e)).slice(avant)).toEqual([]);
   });
@@ -1425,27 +1436,24 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
   it('une table à `addNegativeSL` se lit pareil sur un héros et sur l’équipage (MSRC 16 l.90)', () => {
     set({ party: get().party.slice(0, 1) });
     sansMarins();
-    imposerLesD100(50, 10);
-    feuilleAuHasard([parLeDRNegatif], -5);
+    feuilleAuHasard([parLeDRNegatif], 10, -5);
     expect(bandeDeContraction()?.participants?.map((p) => p.id)).toEqual([get().party[0].id]);
     etatFrais();
     set({ party: [] });
-    imposerLesD100(50, 10);
-    feuilleAuHasard([parLeDRNegatif], -5);
+    feuilleAuHasard([parLeDRNegatif], 10, -5);
     expect(bandeDeLEquipage()?.participants?.map((p) => p.id)).toEqual([WORLD_STEP_OWNER]);
   });
 
   it('un marin tiré, `contractDisease` : l’équipage porte la maladie sans bande (`contractDisease`, #4448)', () => {
-    imposerLesD100(100);
-    feuilleAuHasard([{ op: 'contractDisease', disease: { id: 'fievre-du-rongeur' } }]);
+    applyEffects(get, set, [{ type: 'ops', on: 'membreAuHasard', ops: [{ op: 'contractDisease', disease: { id: 'fievre-du-rongeur' } }] } as never]);
+    avanceEtapeCascade(get, poseLeMaximum);
     expect(maladiesDeLEquipage()).toEqual(['fievre-du-rongeur']);
-    expect(get().pendingCascade!.participants.map((e) => [e.kind, e.worldOwner]), 'son incubation se tire, sans Test').toEqual([['temps-de-maladie', true]]);
+    expect(get().pendingCascade!.participants.slice(1).map((e) => [e.kind, e.worldOwner]), 'son incubation se tire, sans Test').toEqual([['temps-de-maladie', true]]);
   });
 
   it('`maladie-mode` désactivée : l’équipage tiré n’est pas exposé (LDB 20 l.35)', () => {
     reglerLaPartie('maladie-mode', 'off');
-    imposerLesD100(100, 30);
-    feuilleAuHasard([fievreA30]);
+    feuilleAuHasard([fievreA30], 30);
     expect(get().pendingCascade).toBeNull();
     expect(maladiesDeLEquipage()).toEqual([]);
   });
@@ -1455,8 +1463,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
     heroFaceAUnEnnemi(banc, testScene());
     set({ vessel });
     expect(get().battle).toBeTruthy();
-    imposerLesD100(100, 30);
-    expect(() => applyEffects(get, set, [{ type: 'ops', on: 'membreAuHasard', ops: [fievreA30] } as never])).toThrow(t('eff.maladieDeLEquipageEnCombat'));
+    expect(() => feuilleAuHasard([fievreA30], 30)).toThrow(t('eff.maladieDeLEquipageEnCombat'));
     expect(maladiesDeLEquipage()).toEqual([]);
   });
 
@@ -1505,6 +1512,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
     const bourse0 = toBrass(partyMoneyTotal(get));
     jouerFlowEntier(runFlow(get, set, consequence('vaisseau-de-pestiferes'), 'Vaisseau de pestiférés'));
     avanceEtapeCascade(get, undefined, () => 'oui');
+    tomberLesDes(get);
     const v = get().vessel!;
     const caisses = (v.cargo ?? []).reduce((s, l) => s + l.enc, 0);
     expect(caisses).toBeGreaterThanOrEqual(2);
@@ -2102,6 +2110,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   it('Rumeurs commerciales : Ragot réussi, la Demande d’une cargaison croît de 2 dans l’autre port pour 10+2d10 jours (l.259)', () => {
     escale('rumeurs-commerciales');
     joueLeTest(true);
+    tomberLesDes(get);
     const [a] = get().alterationsDuMarche;
     expect(a.placeId).toBe('A');
     expect(a.demande!.delta).toBe(2);
@@ -2131,6 +2140,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   it('Autres voyageurs : le laisser approcher apporte une rumeur et signale les périls pendant 1d10 jours (l.205-208)', () => {
     jour('autres-voyageurs');
     avanceEtapeCascade(get, undefined, () => 'oui');
+    tomberLesDes(get);
     expect(get().alterationsDuMarche[0]?.demande?.delta).toBe(2);
     const [mod] = get().vessel!.modificateurs!;
     expect(mod.evite).toEqual(['iceberg', 'debris-marins', 'rocher', 'bas-fonds']);
@@ -2142,6 +2152,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   it('Autres voyageurs : les dangers signalés font éviter la Collision soudaine qui suit', () => {
     jour('autres-voyageurs');
     avanceEtapeCascade(get, undefined, () => 'oui');
+    tomberLesDes(get);
     set({ journal: [], pendingCascade: null });
     jour('collision-soudaine');
     draineCascade(get);

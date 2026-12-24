@@ -6,7 +6,7 @@ import type { ModeleDeFenetre } from '../../../data/schemas/grammaire/bati';
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { poseDesBardeaux } from './garnitures';
 
-const BOIS = 0x875b3e, SOMBRE = 0x523726, PALE = 0xc6ac88, OR = 0xc28b46;
+const BOIS = 0x875b3e, SOMBRE = 0x523726, PALE = 0xc6ac88, OR = 0xc28b46, ARDOISE = 0x4c6a68;
 const COTES = [-1, 1];
 const { PI, sin, cos } = Math;
 
@@ -16,6 +16,9 @@ export const BAS_APPUI = RETOMBEE + EPAISSEUR / 2;
 export const DEBORD_LINTEAU = 0.205 / 2;
 /** L'avancée (m) d'une bretèche devant son mur. */
 const AVANCEE_M = 0.42;
+
+/** Le modèle d'une fenêtre du rez-de-chaussée : rien n'y avance sur la rue. */
+export const fenetreDuRez = (modele?: ModeleDeFenetre) => modele === 'breteche' || modele === 'balcon' ? undefined : modele;
 
 /** Pose une fenêtre de centre (`x`, `y`) au plan `z`, son `paint` aux volets, bâtie selon `modele`. */
 export type PoseDeFenetre = (x: number, y: number, z: number, w: number, h: number, paint: number, seed?: number, open?: boolean, modele?: ModeleDeFenetre) => void;
@@ -50,6 +53,37 @@ export function poseDesFenetres(atelier: AtelierDeBati) {
       box(x, bas, plan, 2 * demi + 0.16, 0.13, 0.16, 'ash', bois);
       bardeaux(x, haut + 0.34, z, 2 * demi + 0.36, 0.32, AVANCEE_M + 0.34, seed);
       return plan;
+    },
+    pignon(x, y, z, w, h, paint, seed) {
+      const base = y + h / 2 + 0.16, demi = w / 2 + 0.2, pointe = 0.62, avant = z + 0.4, bois = patine(SOMBRE, 0.94 + 0.12 * sin(seed));
+      face('worn', patine(paint, 1.15), [[x - demi, base, z + 0.2], [x + demi, base, z + 0.2], [x, base + pointe, z + 0.2]], demi, pointe / 2);
+      box(x, base + 0.02, z + 0.2, 2 * demi + 0.2, 0.13, 0.3, 'ash', bois);
+      rod([x, base + 0.06, z + 0.23], [x, base + pointe - 0.04, z + 0.23], 0.09, 0.07, bois);
+      for (const s of COTES) {
+        const p = (u: number, v: number, d: number): PointDeBati => [x + s * u, base + v, d], bas = demi + 0.12, chute = -0.1, faite = pointe + 0.05;
+        face('roof', ARDOISE, s < 0 ? [p(bas, chute, z), p(bas, chute, avant), p(0, faite, avant), p(0, faite, z)] : [p(bas, chute, avant), p(bas, chute, z), p(0, faite, z), p(0, faite, avant)], 0.2, demi / 2);
+        rod(p(bas, chute - 0.02, avant - 0.03), p(0, faite - 0.04, avant - 0.03), 0.11, 0.07, bois);
+        rod([x + s * demi, base - 0.32, z + 0.06], [x + s * demi, base - 0.02, avant - 0.1], 0.09, 0.09, BOIS);
+        box(x + s * demi, y + 0.1, z + 0.05, 0.12, h + 0.1, 0.1, 'ash', bois);
+      }
+      return z;
+    },
+    balcon(x, y, z, w, h, _paint, seed) {
+      const sol = y - h / 2 - 0.27, demi = w / 2 + 0.36, plan = z + 0.72, main = sol + 0.72, bois = patine(SOMBRE, 0.94 + 0.12 * sin(seed)), clair = patine(BOIS, 1.12);
+      box(x, sol - 0.03, z + 0.38, 2 * demi + 0.1, 0.08, 0.76, 'worn', clair, 1.6);
+      box(x, sol - 0.1, plan, 2 * demi + 0.1, 0.12, 0.1, 'ash', bois);
+      for (const s of COTES) {
+        const u = x + s * demi;
+        box(u, sol - 0.12, z + 0.38, 0.12, 0.12, 0.8, 'ash', bois);
+        rod([u, sol - 0.6, z + 0.03], [u, sol - 0.16, plan - 0.12], 0.12, 0.12, bois);
+        box(u, (sol + main) / 2, plan, 0.1, main - sol + 0.08, 0.1, 'ash', bois);
+        box(u, main, z + 0.38, 0.08, 0.07, 0.74, 'ash', clair);
+        for (const v of [0.18, 0.42]) box(u, (sol + main) / 2, z + v, 0.045, main - sol, 0.045, 'ash', bois);
+      }
+      box(x, main, plan, 2 * demi + 0.12, 0.08, 0.12, 'ash', clair);
+      const n = Math.max(4, Math.round((2 * demi) / 0.17));
+      for (let i = 1; i < n; i++) box(x - demi + (2 * demi * i) / n, (sol + main) / 2, plan, 0.05, main - sol, 0.05, 'ash', bois);
+      return z;
     },
   };
 

@@ -226,34 +226,34 @@ describe('beginShipwreck — cascade de survie (héros pilotés par un humain, d
 });
 
 /**
- * SLOT PASSIF (#1262 V2 L4) — sonde du juge promue. Une étape dont le jet est NÉ ROULÉ chez un porteur
+ * SLOT PASSIF (#1262 V2 L4) — sonde du juge promue. Une étape dont le jet est POSÉ chez un porteur
  * qu'aucun siège ne surface ne se retouche pas : ni Résilience (LDB 17 l.68), ni Résistance (Menace),
- * ni renversement. Le naufrage est le SEUL producteur d'un tel mélange (un nageur piloté à la main, un
- * autre conduit par l'IA, dans la MÊME cascade).
+ * ni renversement. Le naufrage mêle dans la MÊME cascade un nageur piloté à la main et un autre conduit par
+ * l'IA, dont le socle tire l'étape à son tour (`cascade.tirageSansSiege`).
  *
  * La passivité est DÉRIVÉE (`rollFlowFactory.passive` : jet posé + porteur non surfacé), plus déclarée
  * par un drapeau d'étape : ces deux cas sont donc la mesure du contrat, pas celle d'un booléen.
  */
-describe('#1262 V2 L4 — un jet NÉ ROULÉ sans pilote ne se force pas ; un jet VIVANT, si', () => {
+describe('#1262 V2 L4 — un jet POSÉ sans pilote ne se force pas ; un jet VIVANT, si', () => {
   beforeEach(freshState);
 
-  /** Nageur conduit par l'IA : son jet naît roulé (`beginShipwreck`), et il a de quoi payer. */
-  function mixte(): { humain: string; ia: string } {
+  /** Un nageur conduit par l'IA et un nageur piloté, qui ont de quoi payer ; `premier` ouvre la cascade. */
+  function mixte(premier: 'ia' | 'humain'): { humain: string; ia: string } {
     const [a, b] = get().party;
     const humain = { ...swim(a, 200), resilience: 2 };
     const ia = { ...swim(b, 1), aiControlled: true, resilience: 2 } as Combatant;
-    set({ party: [humain, ia] } as never);
+    set({ party: premier === 'ia' ? [ia, humain] : [humain, ia] } as never);
     return { humain: humain.id, ia: ia.id };
   }
 
-  it('étape NÉE-ROULÉE d’un porteur non surfacé : la Résilience ne la retouche pas, aucun point dépensé', () => {
+  it('étape TIRÉE PAR LE SOCLE d’un porteur non surfacé : la Résilience ne la retouche pas, aucun point dépensé', () => {
     setRule('mer-naufrage-natation', 'intermediaire');
-    const { ia } = mixte();
+    const { ia } = mixte('ia');
 
     beginShipwreck(get, set);
 
     const etape = get().pendingCascade!.participants.find((s) => s.actorId === ia)!;
-    expect(etape.result, 'le jet de l’IA naît ROULÉ (aucune fenêtre ne le lui demandera)').toBeTruthy();
+    expect(etape.result, 'le socle tire le jet de l’IA à son tour (aucune fenêtre ne le lui demandera)').toBeTruthy();
     expect(etape.result!.success, 'et il est RATÉ (Natation 1) — il y aurait donc de quoi forcer').toBe(false);
     const avant = { ...etape.result! };
 
@@ -266,7 +266,7 @@ describe('#1262 V2 L4 — un jet NÉ ROULÉ sans pilote ne se force pas ; un jet
 
   it('étape VIVANTE d’un porteur surfacé : la Résilience la force et débite SON point', () => {
     setRule('mer-naufrage-natation', 'intermediaire');
-    const { humain } = mixte();
+    const { humain } = mixte('humain');
 
     beginShipwreck(get, set);
 
@@ -294,7 +294,7 @@ describe('#1262 V2 L4 — un jet NÉ ROULÉ sans pilote ne se force pas ; un jet
    */
   it('CADENCE : verbe OUVERT en cadence normale, FERMÉ en cadence auto (même étape, même porteur)', () => {
     setRule('mer-naufrage-natation', 'intermediaire');
-    const { humain } = mixte();
+    const { humain } = mixte('humain');
     beginShipwreck(get, set);
 
     const casc = get().pendingCascade!;

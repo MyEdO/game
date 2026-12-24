@@ -47,6 +47,11 @@ class Decision(unittest.TestCase):
             with self.subTest(donnee=donnee):
                 self.assertEqual([s for s in sujets if a_reconstruire(s, sujets, change(donnee))], attendus)
 
+    def test_le_code_d_une_famille_ne_reconstruit_aucun_element_sur_base(self):
+        for partage in ('scripts/personnage-3d/decor/geometrie.py', f'{V}roulant.py'):
+            with self.subTest(partage=partage):
+                self.assertEqual([a_reconstruire(s, SUJETS, change(partage)) for s in SUJETS], [False, False, True])
+
     def test_le_publie_contourne_reconstruit_qui_le_contourne(self):
         self.assertEqual([a_reconstruire(s, SUJETS, change(f'{M}humanoide--vetement--bure.manifeste.json')) for s in SUJETS], [True, True, False])
 

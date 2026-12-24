@@ -5,7 +5,7 @@
  * qui ne déclare pas `failExtenue` n'épuise personne, sans branche de contexte.
  */
 import { applyTravelActivityResult, type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/activities';
-import { applyOps, type GameOp } from '../engine/ops';
+import type { GameOp } from '../engine/ops';
 import { dayIndex } from '../engine/clock';
 import { type Applique } from '../engine/faits';
 import { entreeDeRefus } from '../engine/journal';
@@ -13,7 +13,7 @@ import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import type { EchecSansJet, JetPose } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { battleRng } from './battleRng';
-import { crochetsDeBlessure } from './combat/perteHorsCoup';
+import { jouerDesOps } from './combatEffects';
 import type { Get, Set } from './flowTypes';
 import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
 
@@ -21,7 +21,7 @@ import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
  *  pour une Activité sans Test) sont donnés. Rend l'issue PURE (`TravelActivityResult`, que l'agrégation
  *  d'Étape relit) et ce qu'elle a appliqué (`Applique`, #295, #4574) :
  *   - spec FERMÉE sans Test → son refus nommé (#2588) ;
- *   - `onSuccess` et ops des bandes `outcomes` du jet → appliqués par `applyOps` ;
+ *   - `onSuccess` et ops des bandes `outcomes` du jet → appliqués par `jouerDesOps` ;
  *   - `failExtenue` → op `condition` Exténué, ses faits appliqués (EDOC 8 l.133) ;
  *   - `reverseToken` → jeton d'inversion de la Compétence pratiquée (EDOC 8 l.172 ; décision de règle
  *     2026-11-03, #3059). */
@@ -49,12 +49,10 @@ export function appliquerIssueActivite(
  *  cette horloge (`dayIndex`), où naissent les objets qu'elle donne (`OpsCtx.trajet`). EDOC 08 l.161 ; MyEdO/game#7023 ;
  *  MyEdO/game#7127 */
 export function appliquerLesOpsDeLActivite(get: Get, set: Set, hero: Combatant, def: ActivityDef, ops: readonly GameOp[], issue: IssueDeTest | undefined): Applique {
-  if (!ops.length) return [];
   const { catalogue, forgerUnId, gameTime } = get();
   const route = trajetDEtape(get(), voyageursDuHeros(get(), hero.id))?.routeId;
-  return applyOps(hero, [...ops], {
-    catalogue, idNeuf: forgerUnId, auteurId: null, label: def.label, rng: battleRng(), now: gameTime, issue,
+  return jouerDesOps(get, set, hero, ops, {
+    catalogue, idNeuf: forgerUnId, auteurId: null, label: def.label, rng: battleRng(), issue,
     source: { kind: 'activite', id: def.id }, ...(route === undefined ? {} : { trajet: { route, jour: dayIndex(gameTime) } }),
-    ...crochetsDeBlessure(get, set),
   });
 }

@@ -2,10 +2,10 @@
  * LE TOUR DE CAMPAGNE JOUÉ PAR L'HÔTE (MyEdO/game#5753 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.8) : l'hôte
  * joue les fenêtres à geste attendu restées en attente, envoie `resoudreLeTour` au monde, joue ses fenêtres jusqu'au
  * repos, puis chaque affaire qui l'attend (`affaireEnAttente`), toujours la première : une rencontre, il l'ouvre dans sa
- * partie dérivée (`ouvrirLaRencontre`), la joue jusqu'à son issue (`jouerLeCombat`), en rend le rapport au monde
+ * partie dérivée (`ouvrirLaRencontre`), la joue jusqu'à son issue (`combatParReprise`), en rend le rapport au monde
  * (`rendreLeRapport`), puis joue les fenêtres du monde jusqu'au repos ; il s'arrête sur une visite en attente, que
  * l'appelant ouvre et joue en scène (MyEdO/game#7015). Un hôte qui tient lui-même les fenêtres du monde joue une rencontre
- * sans elles (`jouerLaRencontreDuMonde`, MyEdO/game#7230). Le monde reste la partie branchée à la sortie. Les lignes de
+ * sans elles (`rencontreDuMonde`, MyEdO/game#7230). Le monde reste la partie branchée à la sortie. Les lignes de
  * journal de chaque appel du monde se recueillent pour la chronique (§ 3.16). MyEdO/game#5221, plan du lot B § « Hôte du
  * tour »
  */
@@ -15,21 +15,25 @@ import {
   rencontreAuxDesDuMonde, sceneAuteurDuRegistre, snapshotSave,
   type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel,
 } from '../noyau/index';
-import { jouerLeCombat, type IssueDuCombat } from './combat';
+import { combatParReprise, type IssueDuCombat } from './combat';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { garanti } from '../lib/garanti';
+import { jusquAuBout } from '../lib/jusquAuBout';
 import { ErreurDeGeste, rouvrirLaSauvegarde, valider, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { jouerLesGestesAttendus, type EcouteDeLaRencontre } from './rencontre';
 import { intentionDuGeste } from './geste';
 
 /** Une rencontre du tour jouée dans sa partie dérivée : où elle se tient, ses deux camps, le combat tel que
- *  `jouerLeCombat` l'a rendu (son issue au camp du groupe, ses pas, que l'écran de combat des `pions` revoit) et le
+ *  `combatParReprise` l'a rendu (son issue au camp du groupe, ses pas, que l'écran de combat des `pions` revoit) et le
  *  rapport rendu au monde. */
 export type RencontreJouee = OuDeLaRencontre & {
   camps: Extract<RencontreDuTour, { camps: unknown }>['camps'];
   combat: IssueDuCombat;
   rapport: Extract<RapportDeRencontre, { issue: unknown }>;
 };
+
+/** L'issue d'une rencontre, que son rapport porte. */
+type IssueDuRapport = RencontreJouee['rapport']['issue'];
 
 /** Un tour de campagne joué : ses rencontres, dans l'ordre, et les entrées du journal que chaque appel du monde a
  *  écrites (`ResultatDeLAppel.journal`), dans l'ordre des appels. */
@@ -38,13 +42,13 @@ export interface TourJoue {
   journal: EntreeDuJournal[];
 }
 
-/** Joue les fenêtres à geste attendu du monde `o` jusqu'au repos, depuis les résultats reçus `recus`, et verse à `journal`
+/** Joue les fenêtres du monde `o` à geste attendu, et celles auxquelles `choisir` répond, jusqu'au repos, depuis les résultats reçus `recus`, et verse à `journal`
  *  les entrées de chaque résultat que la boucle reçoit, `recus` compris ; lève une erreur de règle si une fenêtre autre
  *  que l'écran du lieu, où le tour se résout, ou le récap de la fin qui arrête la campagne y tient la main sans geste
  *  attendu. MyEdO/game#5221 ; MyEdO/game#7432 */
-function jouerJusquAuRepos(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], journal: EntreeDuJournal[]): void {
+function jouerJusquAuRepos(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], journal: EntreeDuJournal[], choisir?: EcouteDeLaRencontre['choisir']): void {
   const ecouter = (r: ResultatDeLAppel) => journal.push(...r.journal.flatMap((l) => (l.de === 'journal' ? [l.entree] : [])));
-  const arret = jouerLesGestesAttendus(o, recus, { ecouter }, () => null);
+  const arret = jouerLesGestesAttendus(o, recus, { ecouter, choisir }, () => null);
   if ('fenetre' in arret && arret.fenetre !== null && arret.fenetre !== 'ecranDuLieu' && arret.fenetre !== 'finDeChapitre') throw new ErreurDeGeste('regle', `le monde attend la fenêtre « ${arret.fenetre} »`);
 }
 
@@ -84,19 +88,20 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
 }
 
 /** La première affaire du monde `s` qui attend l'hôte : la tête de la file du tour (`TourDeCampagne.rencontres`), le monde
- *  au repos, sans cascade en attente (`Jeu.pendingCascade`) ni suspendue (`Jeu.suspendedCascades`) ; rien sinon. Une
- *  escarmouche résumée en cours garde sa rencontre en tête de file, et sa cascade ouverte. MyEdO/game#7230 */
+ *  au repos, sans cascade en attente (`Jeu.pendingCascade`) ni suspendue (`Jeu.suspendedCascades`), ni bataille
+ *  (`Jeu.massBattle`) ; rien sinon. Une escarmouche résumée en cours, ou la bataille que le groupe y joue, garde sa rencontre
+ *  en tête de file. MyEdO/game#7230 */
 export const affaireEnAttente = (s: Jeu): RencontreDuTour | undefined =>
-  (s.pendingCascade || s.suspendedCascades.length ? undefined : s.tourDeCampagne?.rencontres[0]);
+  (s.pendingCascade || s.suspendedCascades.length || s.massBattle ? undefined : s.tourDeCampagne?.rencontres[0]);
 
 /** Rend au monde `o` le rapport de l'affaire jouée dans la partie dérivée `derivee` (`ouvrirLaRencontre`), d'une rencontre
  *  d'issue `issue`, d'une visite sans issue (`rapportDeLaRencontre`, MyEdO/game#7015), la partie dérivée fermée : le
  *  rapport rendu et le résultat de l'appel du monde (`Partie.rendreLaRencontre`), dont les fenêtres restent à l'appelant
  *  (MyEdO/game#7230). Lève une erreur de règle si le monde refuse le rapport. MyEdO/game#5221, plan du lot B § « Hôte du
  *  tour » */
-export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue']): { rapport: Extract<RapportDeRencontre, { issue: unknown }>; resultat: ResultatDeLAppel };
+export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: IssueDuRapport): { rapport: Extract<RapportDeRencontre, { issue: unknown }>; resultat: ResultatDeLAppel };
 export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe): { rapport: RapportDeRencontre; resultat: ResultatDeLAppel };
-export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issue?: Extract<RapportDeRencontre, { issue: unknown }>['issue']): { rapport: RapportDeRencontre; resultat: ResultatDeLAppel } {
+export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issue?: IssueDuRapport): { rapport: RapportDeRencontre; resultat: ResultatDeLAppel } {
   let rapport: RapportDeRencontre;
   try {
     rapport = issue === undefined ? rapportDeLaRencontre(derivee.partie.etat()) : rapportDeLaRencontre(derivee.partie.etat(), issue);
@@ -110,38 +115,38 @@ export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issu
 
 /** Rend au monde `o` le rapport de l'affaire jouée dans la partie dérivée `derivee` (`rendreLeRapport`), puis joue les
  *  fenêtres du monde jusqu'au repos : le rapport rendu et les entrées du journal de ces appels au monde. */
-export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue']): { rapport: Extract<RapportDeRencontre, { issue: unknown }>; journal: EntreeDuJournal[] };
+export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: IssueDuRapport): { rapport: Extract<RapportDeRencontre, { issue: unknown }>; journal: EntreeDuJournal[] };
 export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe): { rapport: RapportDeRencontre; journal: EntreeDuJournal[] };
-export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe, issue?: Extract<RapportDeRencontre, { issue: unknown }>['issue']): { rapport: RapportDeRencontre; journal: EntreeDuJournal[] } {
+export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe, issue?: IssueDuRapport): { rapport: RapportDeRencontre; journal: EntreeDuJournal[] } {
   const { rapport, resultat } = issue === undefined ? rendreLeRapport(o, derivee) : rendreLeRapport(o, derivee, issue);
   const journal: EntreeDuJournal[] = [];
   jouerJusquAuRepos(o, [resultat], journal);
   return { rapport, journal };
 }
 
-/** Joue la première rencontre en attente du monde `o`, du jeu `jeu`, de camps `camps` : ouverte dans sa partie dérivée
- *  (`ouvrirLaRencontre`), jouée jusqu'à son issue (`jouerLeCombat`, `ecoute` répond aux choix sans défaut), son rapport
- *  rendu au monde (`rendreLeRapport`), sans jouer les fenêtres du monde : la rencontre jouée et le résultat du rendu.
- *  MyEdO/game#7230 */
-export function jouerLaRencontreDuMonde(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, camps: RencontreJouee['camps'], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): { rencontre: RencontreJouee; resultat: ResultatDeLAppel } {
+/** Joue la première rencontre en attente du monde `o`, du jeu `jeu` : ouverte dans sa partie dérivée
+ *  (`ouvrirLaRencontre`), menée jusqu'à son issue par le travail que rend `mener`, qui reçoit cette partie et les
+ *  résultats à reprendre, son rapport rendu au monde (`rendreLeRapport`), sans jouer les fenêtres du monde : ce que
+ *  `mener` a rendu, le rapport et le résultat du rendu. Cède quand `mener` cède. MyEdO/game#7230 ; MyEdO/game#7689 */
+export function* rencontreDuMonde<J extends { issue: IssueDuRapport }>(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, mener: (derivee: PartieAuGroupe, recus: readonly ResultatDeLAppel[]) => Generator<void, J>): Generator<void, { jouee: J; rapport: RencontreJouee['rapport']; resultat: ResultatDeLAppel }> {
   const derivee = ouvrirLaRencontre(o, jeu);
-  let combat: IssueDuCombat;
+  let jouee: J;
   try {
-    combat = jouerLeCombat(derivee, [derivee.lancement], ecoute);
+    jouee = yield* mener(derivee, [derivee.lancement]);
   } catch (erreur) {
     derivee.partie.fermer();
     throw erreur;
   }
-  const { rapport, resultat } = rendreLeRapport(o, derivee, combat.issue);
-  return { rencontre: { ...ouDeLaRencontre(rapport), camps, combat, rapport }, resultat };
+  return { jouee, ...rendreLeRapport(o, derivee, jouee.issue) };
 }
 
-/** Joue la première rencontre en attente du monde `o` (`jouerLaRencontreDuMonde`), puis les fenêtres du monde jusqu'au
- *  repos, les entrées du journal du rendu et de ces appels versées à `journal`. */
+/** Joue d'une traite la première rencontre en attente du monde `o` (`rencontreDuMonde`), ses pas relevés (`combatParReprise`,
+ *  `ecoute` répond aux choix sans défaut), puis les fenêtres du monde jusqu'au repos, les entrées du journal du rendu et
+ *  de ces appels versées à `journal`. */
 function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, camps: RencontreJouee['camps'], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'>, journal: EntreeDuJournal[]): RencontreJouee {
-  const { rencontre, resultat } = jouerLaRencontreDuMonde(o, jeu, camps, ecoute);
-  jouerJusquAuRepos(o, [resultat], journal);
-  return rencontre;
+  const { jouee: combat, rapport, resultat } = jusquAuBout(rencontreDuMonde(o, jeu, (derivee, recus) => combatParReprise(derivee, recus, ecoute)));
+  jouerJusquAuRepos(o, [resultat], journal, ecoute.choisir);
+  return { ...ouDeLaRencontre(rapport), camps, combat, rapport };
 }
 
 /**
@@ -156,12 +161,12 @@ function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, camp
  */
 export function jouerLeTourDeCampagne(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): TourJoue {
   const journal: EntreeDuJournal[] = [];
-  jouerJusquAuRepos(o, [], journal);
+  jouerJusquAuRepos(o, [], journal, ecoute.choisir);
   if (!affaireEnAttente(o.partie.etat())) {
     const etat = o.partie.etat();
     const { geste, refus } = gesteDeResoudreLeTour(etat);
     if (refus) throw new ErreurDeGeste('regle', humanizeRefus(refus, etat.catalogue));
-    jouerJusquAuRepos(o, [o.partie.envoyer(intentionDuGeste(etat, { type: geste.verbe, args: [...geste.args] }))], journal);
+    jouerJusquAuRepos(o, [o.partie.envoyer(intentionDuGeste(etat, { type: geste.verbe, args: [...geste.args] }))], journal, ecoute.choisir);
   }
   const rencontres: RencontreJouee[] = [];
   for (let r = affaireEnAttente(o.partie.etat()); r && 'camps' in r; r = affaireEnAttente(o.partie.etat())) {

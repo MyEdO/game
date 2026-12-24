@@ -20,7 +20,7 @@ import { battleRng } from '../battleRng';
 import { castTargetBlock, jouerLeSortLance } from '../combatFlow';
 import type { Get, Set } from '../flowTypes';
 import { distanceDeCombat } from '../monde/footprint';
-import { rollSansPilote } from '../rollSeam';
+import { jetSansPorteur } from '../testSansFenetre';
 
 type SortDeLOccupant = Extract<OpDeLOccupant, { op: 'sortDeLOccupant' }>;
 
@@ -50,7 +50,7 @@ function sortEtCible(get: Get, lanceur: Combatant, parmi: SortDeLOccupant['parmi
 /** L'occupant de `it` tente de prendre la main à la minute `now`. */
 function tenterLEmprise(get: Get, it: ItemInstance, qualite: string, nom: NomDeDonnee, op: Extract<OpDeLOccupant, { op: 'empriseDeLOccupant' }>, now: number): EntreeDuJournal[] {
   const teste = { skill: { id: op.skill.id } };
-  const jet = rollSansPilote(get, undefined, teste, op.valeur, op.difficulty, battleRng());
+  const jet = jetSansPorteur(get, teste, op.valeur, op.difficulty, battleRng());
   if (jet.success) it.emprise = { jusquA: now + op.heures * 60, sorts: op.sorts };
   else if (it.emprise && it.emprise.jusquA <= now) delete it.emprise;
   return [
@@ -69,7 +69,7 @@ function essayerUnSort(get: Get, set: Set, porteur: Combatant, it: ItemInstance,
   if (emprise.sorts > 1) emprise.sorts -= 1;
   else delete it.emprise;
   const { sort, cible } = choisi;
-  const jet = rollSansPilote(get, undefined, { skill: castInfo(sort).skill }, op.valeur, DIFFICULTE_PAR_DEFAUT, battleRng());
+  const jet = jetSansPorteur(get, { skill: castInfo(sort).skill }, op.valeur, DIFFICULTE_PAR_DEFAUT, battleRng());
   const res = { ...evaluateCasting(lanceur, sort, jet, false, {}, [], cat), base: op.valeur };
   if (!res.cast && incantationCritique(res, sort)) {
     const total = applyFullPower(res, cat);

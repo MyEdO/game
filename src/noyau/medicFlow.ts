@@ -19,9 +19,11 @@ import { locationLabel, type Combatant } from '../engine/types';
 import type { IdDePlaieDeLOperation } from './designations';
 import { garanti } from '../lib/garanti';
 import { jetDuSoin, type CloturesDuJet } from './rollFlowSpecs';
-import { battleRng } from './battleRng';
-import { d10 } from '../engine/dice';
-import { applyOps } from '../engine/ops';
+import { valeurLiee } from '../engine/formule';
+import { appliquerLesOps } from '../engine/ops';
+import type { PlayerText } from '../i18n/playerText';
+import type { CascadeApplier } from './cascade';
+import type { Cloture } from './pendings';
 import { extendedTestStep, isDoubleRoll } from '../engine/tests';
 import { issueDeTest } from '../engine/issueDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -56,7 +58,7 @@ import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perd
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { destinEnAttente } from './combat/hitModifiers';
 import { pushDie } from './rollSeam';
-import { cloturer, drainPendingLog, revealPurpose, comptePorteursDeSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
+import { cloturer, drainPendingLog, revealPurpose, comptePorteursDeSuite, lierLaSuite, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { TIME_COST } from '../engine/timeCost';
 import {
   cibleDeLOperation,
@@ -174,8 +176,9 @@ export function plaiesNommees(s: Jeu): { uid: IdDePlaieDeLOperation; libelle: st
  *  - `kind:'reeducation'` (« Épaule luxée »/« Genou démis », LDB 18 l.120/179) : la seule suite d'un échec
  *    (`resolveSoinDEtat`, LDB 09 l.263).
  *  Une Blessure critique létale ouvre le Destin du patient (`finalizeHeroDeath`) : la passe s'arrête là, et sa suite se
- *  joue à sa résolution (`reprendreLOperationApresLeDestin`). */
-export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMaladresse?: number): void {
+ *  joue à sa résolution (`reprendreLOperationApresLeDestin`).
+ *  `de` : le d10 tombé, de la Maladresse ou des Blessures de la passe (`ouvrirLeDeDuSoin`). */
+export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, de?: number): void {
   const m = garanti(get().medic, ps.targetId, 'infirmerie de la passe');
   const sg = garanti(m.surgery, ps.targetId, 'opération de la passe');
   // CRB 038 l.19+27+80-84+88. Le verdict final suffit, y compris à 0 DR.
@@ -190,8 +193,8 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
       reparerLaPlaie(get, patient, sg, log);
       log.push(...panserLaPlaie(patient)); // CRB 038 l.31
       log.push(...receiveMedicalAid(patient), ...releaseConditionLocks(patient, 'medicalAid', catalogue));
-    } else if (deMaladresse !== undefined) {
-      maladresseDeSoin(patient, deMaladresse, log, catalogue);
+    } else if (de !== undefined) {
+      maladresseDeSoin(patient, de, log, catalogue);
     }
     set({ pendingSurgery: null, medic: { ...m, surgery: undefined } });
     return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
@@ -204,7 +207,6 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
   const patient = patientDe(get(), m.patientId);
   if (!patient) return fermerLOperation(get, set);
   const recovery = sg.kind === 'reeducation';
-  const harm = recovery ? 0 : battleRng().int(1, 10);
   const passe = { sorte: 'etendu', test: sg.kind, porteur: sg.healerName, objet: nomDe(patient), cumul: cum, cible: sg.drCible } as const;
   const log: EntreeDuJournal[] = [echoue && passe.test === 'reeducation' ? { ...passe, test: passe.test, cumul: 0, echoue: true } : passe]; // CRB 076 l.113 ; CRB 038 l.88
   const avant = comptePorteursDeSuite(get());
@@ -212,14 +214,14 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
     // CRB 038 l.19+142+192
     if (!ps.success) {
       const { catalogue, gameTime } = get();
-      log.push(...avecLesTemps(get, set, (ouvrir) => resolveSoinDEtat(patient, 'reeducation', sl, false, { test: ps.test ?? 'guerison', bandages: false, roll }, catalogue, ps.intBonus, ouvrir, dayIndex(gameTime), deMaladresse, crochetsDeBlessure(get, set).onPerteHorsCoup))); // LDB 09 l.263
+      log.push(...avecLesTemps(get, set, (ouvrir) => resolveSoinDEtat(patient, 'reeducation', sl, false, { test: ps.test ?? 'guerison', bandages: false, roll }, catalogue, ps.intBonus, ouvrir, dayIndex(gameTime), de, crochetsDeBlessure(get, set).onPerteHorsCoup))); // LDB 09 l.263
     }
   } else { // LDB 10 l.184
     const avantLaPasse = instantaneAvantLeCoup(patient);
     const { catalogue } = get();
     log.push(...poserLEtat(patient, COND.hemorragique, 1, catalogue, { auteur: null }));
     const plaie = patient.traumas?.find((x) => x.uid === sg.traumaUid);
-    perdreDesBlessures(get, set, patient, { blessures: harm, lieu: plaie?.location ?? 'corps', auteur: null, mitigation: 'sans' }, log, avantLaPasse); // #5173 c.7261759180 Q2
+    perdreDesBlessures(get, set, patient, { blessures: garanti(de, patient.id, 'dé de Blessures de la passe'), lieu: plaie?.location ?? 'corps', auteur: null, mitigation: 'sans' }, log, avantLaPasse); // #5173 c.7261759180 Q2
   }
   finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   if (destinEnAttente(get(), patient.id)) return;
@@ -270,20 +272,32 @@ function poursuivreLOperation(get: Get, set: Set): void {
   if (sg.kind === 'reeducation') {
     const { critiqueId, penalty, log: recLog } = recoverDisabledLimb(patient, garanti(sg.traumaUid, patient.id, 'membre de la rééducation'));
     log.push(...recLog);
-    // `defaultUntilTime` : la même échéance à toutes les ops sans durée propre.
-    if (penalty.length) {
-      const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
-      log.push(...applyOps(patient, penalty, {
-        idNeuf, rng: battleRng(), auteurId: null, critiqueId, now, defaultUntilTime: now + d10(battleRng()) * 24 * 60, catalogue,
-        source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
-      }));
-    }
-    log.push(...solderLesCritiques(patient, get().catalogue));
-    return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
+    if (!penalty.length) log.push(...solderLesCritiques(patient, get().catalogue));
+    finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
+    if (!penalty.length) return;
+    const peine = lierLaSuite(get, set, {
+      verbe: 'poserLaPeineDeReeducation', heroId: patient.id, ops: penalty, ...(critiqueId ? { critiqueId } : {}), label: t('medic.peineDeReeducation'),
+      duree: { tire: 'duree-de-la-peine', de: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 24 * 60 } } },
+    });
+    if (peine !== MAIN_RENDUE) poserLaPeineDeReeducation(get, set, peine);
+    return;
   }
   reparerLaPlaie(get, patient, sg, log);
   finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   openContractionCascade(get, set, patient, 'infection-mineure', 'accessible', t('medic.afterSurgery'));
+}
+
+/** Pose la peine `c` du membre rééduqué, la même échéance à toutes ses ops, puis solde la Blessure critique qui la laisse.
+ *  LDB 18 l.120, l.179 ; CRB 038 l.76 */
+function poserLaPeineDeReeducation(get: Get, set: Set, { heroId, ops, critiqueId, duree }: Extract<Cloture, { verbe: 'poserLaPeineDeReeducation' }>): void {
+  const patient = garanti(porteurParId(get(), heroId), heroId, 'membre rééduqué');
+  const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
+  const log = appliquerLesOps(patient, ops, {
+    idNeuf, auteurId: null, critiqueId, now, defaultUntilTime: now + valeurLiee(duree, patient), catalogue,
+    source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
+  });
+  log.push(...solderLesCritiques(patient, catalogue));
+  finishPlayerAction(get, set, { auteur: null }, log, 'soin');
 }
 
 function reparerLaPlaie(get: Get, patient: Combatant, sg: NonNullable<MedicState['surgery']>, log: EntreeDuJournal[]): void {
@@ -396,16 +410,20 @@ export function sortiesDuMedecin(get: Get, set: Set) {
   } satisfies Partial<SortiesDeFenetre>;
 }
 
-/** CRB 038 l.19+27. Le patient porte le d10. La cascade conserve l'acte validé
- *  et en reprend l'application une fois le dé lancé ou fixé. */
+/** Ouvre le d10 de Maladresse que le soin raté `soin` doit à son patient, qui le porte ; `false` : aucun. CRB 038 l.19, l.27 */
 export function ouvrirLaMaladresseDeSoin(get: Get, set: Set, soin: PendingHeal | PendingSurgery, acte: HealMode): boolean {
   if (!exigeLeDeDeMaladresse(soin, acte, get().catalogue)) return false;
-  pushDie(set, {
-    id: `maladresse-de-soin-${soin.targetId}`, kind: 'maladresseDeSoin', actorId: soin.targetId,
-    label: t('medic.blessuresDeMaladresse'), spec: { n: 1, sides: 10 },
-    meta: { soinEnMaladresse: soin },
-  }, revealPurpose('sequence', false));
+  ouvrirLeDeDuSoin(set, 'maladresseDeSoin', t('medic.blessuresDeMaladresse'), soin);
   return true;
+}
+
+/** Ouvre le d10 `kind` que le soin ou la passe `soin` inflige à son patient, qui le porte : l'acte validé attend sa chute,
+ *  et la suite de l'appelant avec lui. CRB 038 l.19, l.27 ; LDB 10 l.184 */
+function ouvrirLeDeDuSoin(set: Set, kind: (typeof GENRES_D_ETAPE)[number], label: PlayerText, soin: PendingHeal | PendingSurgery): void {
+  pushDie(set, {
+    id: `${kind}-${soin.targetId}`, kind, actorId: soin.targetId, label, spec: { n: 1, sides: 10 },
+    meta: { soinEnAttente: soin, differeLaSuite: true },
+  }, revealPurpose('sequence', false));
 }
 
 /** CRB 038 l.19. Le patient ne subit la conséquence du soin qu'une fois, après le d10 éventuel. */
@@ -530,11 +548,11 @@ export function soignerDOffice(get: Get, set: Set, patient: Combatant, soigneurs
   if (!acte) return undefined;
   const soin = soinDeLActe(s, acte);
   if (soinSansTest(soin.test, catalogue, null, acte)) return undefined; // CRB 042 l.57
-  const jet = jetDuSoin(s, soin, porteurParId(s, soin.healerId));
+  const jet = jetDuSoin(soin);
   const lance: PendingHeal = { ...soin, ...jet };
   const sujet = { teste: designeGaranti(IDS_DU_TEST_DE_SOIN[soin.test], soin.test), difficulte: soin.difficulty, precision: { entite: { kind: 'etat', id: acte } } } as const;
   journaliser(get, set, [{ sorte: 'jet', camp: campDuJet(soin.healerName, sujet, { ...jet, target: soin.target }), reussi: jet.success }], 'soin', { actorId: soin.healerId });
-  appliquerLeSoin(get, set, lance, exigeLeDeDeMaladresse(lance, acte, catalogue) ? d10(battleRng()) : undefined);
+  if (!ouvrirLaMaladresseDeSoin(get, set, lance, acte)) appliquerLeSoin(get, set, lance);
   return soin.healerId;
 }
 
@@ -543,28 +561,32 @@ export function cloturesDuMedecin(get: Get, set: Set) {
     chirurgie: () => {
       const ps = garanti(get().pendingSurgery, 'pendingSurgery', 'passe validée');
       const sg = garanti(get().medic?.surgery, ps.targetId, 'opération de la passe');
-      if ((sg.drCible == null || sg.kind === 'reeducation') && ouvrirLaMaladresseDeSoin(get, set, ps, sg.kind)) {
-        set({ pendingSurgery: null });
-        return;
-      }
-      appliquerLaPasse(get, set, ps);
+      const passeQuiBlesse = sg.drCible != null && sg.kind !== 'reeducation';
+      if (passeQuiBlesse) ouvrirLeDeDuSoin(set, 'blessuresDeChirurgie', t('medic.blessuresDeChirurgie'), ps);
+      if (passeQuiBlesse || ouvrirLaMaladresseDeSoin(get, set, ps, sg.kind)) set({ pendingSurgery: null });
+      else appliquerLaPasse(get, set, ps);
     },
   } satisfies Partial<CloturesDuJet>;
 }
 
+/** APPLIER d'un d10 de soin (`ouvrirLeDeDuSoin`) : l'acte en attente s'applique avec le dé tombé. CRB 038 l.19 ; LDB 10 l.184 */
+const reprendreLeSoin: CascadeApplier = (get, set, step) => {
+  const soin = step.meta?.soinEnAttente;
+  const de = step.de?.result?.total;
+  if (!soin || de === undefined) return;
+  if ('mode' in soin) appliquerLeSoin(get, set, soin, de);
+  else appliquerLaPasse(get, set, soin, de);
+};
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
-export const GENRES_D_ETAPE = ['maladresseDeSoin'] as const;
+export const GENRES_D_ETAPE = ['maladresseDeSoin', 'blessuresDeChirurgie'] as const;
 export const TABLES = {
   appliers: {
-    maladresseDeSoin: (get, set, step) => {
-      const soin = step.meta?.soinEnMaladresse;
-      const de = step.de?.result?.total;
-      if (!soin || de === undefined) return;
-      if ('mode' in soin) appliquerLeSoin(get, set, soin, de);
-      else appliquerLaPasse(get, set, soin, de);
-    },
+    maladresseDeSoin: reprendreLeSoin,
+    blessuresDeChirurgie: reprendreLeSoin,
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     poursuivreLOperation: (get, set) => poursuivreLOperation(get, set),
+    poserLaPeineDeReeducation,
   },
 } satisfies FragmentDeTables;

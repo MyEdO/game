@@ -63,13 +63,13 @@ async function largeurDeLaVue(page, commande) {
 }
 
 async function fondation(page, clic) {
-  const membres = '.vue [data-entite][data-id^="heros/"]'
+  const membres = '.vue [data-element="entite"][data-id^="heros/"]'
   await largeurDeLaVue(page, '[data-geste="bataille"]')
-  await largeurDeLaVue(page, '.choix-du-chef [data-geste="composer"]')
+  await largeurDeLaVue(page, '.affiche-de-campagne [data-geste="composer"]')
   await clic('[data-geste="composer"]')
   assert.equal(await page.locator(membres).count(), MEMBRES_POUR_LIVRER)
   await page.setViewportSize({ width: 320, height: 568 })
-  await page.locator('.fondation [data-geste="bataille"]').click({ trial: true })
+  await page.locator('.affiche-de-campagne [data-geste="bataille"]').click({ trial: true })
   assert.equal(await page.locator('.pause').isVisible(), false)
   await clic('.vue [data-geste="menu"]')
   await clic('.pause [data-id="sauvegardes"]')
@@ -259,7 +259,7 @@ async function defenseEnPaysage(page, clic) {
 }
 
 try {
-  await partie(1, (o) => leverLesCandidats(o, 9), fondation)
+  await partie(2, (o) => leverLesCandidats(o, 9), fondation)
   console.log('Fondation, sauvegarde manuelle, reprise, combat et retour à la bande vérifiés.')
   await partie(12, (o) => leverLaBande(o, MEMBRES_POUR_LIVRER), echoppeALaSouris)
   console.log('Échoppes du bourg et répartition à la souris vérifiées.')

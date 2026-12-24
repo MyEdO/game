@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { applyOps, tirerLaTable, type GameOp, type OpsCtx } from './ops';
+import { appliquerLesOps, applyOps, tirerLaTable, type GameOp, type OpsCtx } from './ops';
+import { demandesDeDes } from './faitsDOp';
 import { exposerALaMaladie } from './disease';
 import { makeRNG } from './dice';
 import { deFixe, desEnSuite } from './dice.testkit';
@@ -66,6 +67,32 @@ describe('tirerLaTable — mêmes rangées qu’applyOps sur la table', () => {
     const o = enLigne({ extraRollsPerStep: 1 });
     expect([...tirerLaTable(o, { catalogue, overcastDurationSteps: 2, chosenTableRolls: 5 }, desEnSuite([1, 5, 9]))].map((r) => r.rolled)).toEqual([1, 5, 9]);
     expect([...tirerLaTable(o, { catalogue, overcastDurationSteps: 2, chosenTableRolls: 0 }, desEnSuite([4]))].map((r) => r.rolled)).toEqual([4]);
+  });
+});
+
+describe('rollTable à la porte — chaque dé se demande quand le précédent est tombé, et rien ne se tire', () => {
+  /** Pose les `faces` une à une aux dés demandés par `ops`, puis les applique ; rend les clés demandées et ce que la cible a perdu. */
+  const aLaPorte = (ops: GameOp[], faces: number[], ctx: Partial<OpsCtx> = {}) => {
+    const c = combattantDeTest();
+    const des = new Map<string, number>();
+    const commun = { catalogue, auteurId: null, idNeuf: idsDeTest, ...ctx, des };
+    for (const face of faces) des.set(demandesDeDes(ops, c, commun as OpsCtx).find((d) => !des.has(d.cle))!.cle, face);
+    expect(demandesDeDes(ops, c, commun as OpsCtx).every((d) => des.has(d.cle))).toBe(true);
+    appliquerLesOps(c, ops, commun);
+    const temoin = combattantDeTest();
+    return { cles: [...des.keys()], perte: (k: 'initiative' | 'agilite') => temoin.characteristics[k] - c.characteristics[k] };
+  };
+
+  it('la rangée tirée d’une table en ligne demande le dé de son op', () => {
+    const { cles, perte } = aLaPorte([{ op: 'condition', id: { id: 'a-terre' } }, enLigne()], [1, 7]);
+    expect(cles).toEqual(['#1.tirage0', '#1.tirage0#0.amount']);
+    expect(perte('initiative')).toBe(7);
+  });
+
+  it('un tirage de plus par pas choisi, chacun suivi des dés de sa rangée', () => {
+    const { cles, perte } = aLaPorte([enLigne({ extraRollsPerStep: 1 })], [2, 4, 10, 3], { overcastDurationSteps: 1 });
+    expect(cles).toEqual(['#0.tirage0', '#0.tirage0#0.amount', '#0.tirage1', '#0.tirage1#0.amount']);
+    expect([perte('initiative'), perte('agilite')]).toEqual([4, 3]);
   });
 });
 

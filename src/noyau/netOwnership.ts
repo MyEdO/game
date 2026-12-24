@@ -164,6 +164,10 @@ export function piloteIAAgit(): boolean {
   return actionDuSiege?.retour?.pilote === 'ia';
 }
 
+/** Un tirage du monde se montre-t-il à la table, ou tombe-t-il en silence ? Un siège MJ est présent et le pilote IA ne joue
+ *  pas le geste (`piloteIAAgit`). #273 ; MyEdO/game#5214 ; MyEdO/game#7472 */
+export const tirageVisible = (s: Pick<Jeu, 'net'>): boolean => s.net.gmSeat != null && !piloteIAAgit();
+
 /** Confie le refus de ce jeu au contexte du siège distant qui y agit. */
 export function refuserAuSiegeAgissant(etat: Jeu, raison: RaisonDuRefus): boolean {
   if (!actionDuSiege) return false;
@@ -478,6 +482,14 @@ const TOUJOURS: Route = { rule: () => true, sujets: null };
 const ROUTE_DU_MONDE: Route = { rule: (s, seat) => seat === worldSeat(s), sujets: null };
 /** Possession du combattant désigné par le 1ᵉʳ argument. */
 const PAR_ARG0: Route = { rule: (s, seat, args) => seatOwns(s, seat, idArg(args[0])), sujets: (_s, args) => [idArg(args[0])] };
+/** Le siège qui tient la compagnie du 1ᵉʳ argument (`siegeDeLaCompagnie`), la compagnie en sujet. */
+const PAR_LA_COMPAGNIE_ARG0: Route = {
+  rule: (s, seat, [c]) => {
+    const compagnie = idArg(c);
+    return compagnie !== undefined && seat === siegeDeLaCompagnie(s, compagnie);
+  },
+  sujets: (_s, [c]) => [idArg(c)],
+};
 /** Le geste de composition sur le héros du 1ᵉʳ argument, tranché par son corps (`TOUJOURS`). */
 const COMPOSITION_PAR_ARG0: Route = { ...TOUJOURS, sujets: PAR_ARG0.sujets };
 /** Le porteur de l'objet désigné par le 1ᵉʳ argument, lu dans l'état (`porteurDeLObjet`). */
@@ -757,15 +769,10 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
     // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
     ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
-    // L'ordre d'une compagnie au tour de campagne : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
+    // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
     // (MyEdO/game#5221).
-    ['ordonner', {
-      rule: (s, seat, [c]) => {
-        const compagnie = idArg(c);
-        return compagnie !== undefined && seat === siegeDeLaCompagnie(s, compagnie);
-      },
-      sujets: (_s, [c]) => [idArg(c)],
-    }],
+    ['ordonner', PAR_LA_COMPAGNIE_ARG0],
+    ['affecterDesHommes', PAR_LA_COMPAGNIE_ARG0],
     // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu, sa fouille
     // d'un site (Lustria 84 l.44).
     ['affecterAuRang', PAR_ARG0],

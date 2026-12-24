@@ -111,7 +111,7 @@ describe('forme persistée — ce que le chargement lit', () => {
     expect(arme.test.test.stake, 'la DONNÉE ne porte pas d’enjeu : il est posé à l’armement').toBeUndefined();
     const traumas: Trauma[] = [];
     const enjeu = combatStakeRef('critique-ligne-test', { entryId: 'commotion-cerebrale', entryCategory: 'criticalsTete' });
-    stampCriticalEscalation(traumas, commotion.escalation!, 'tete', hero38(), makeRNG(1), [], enjeu);
+    stampCriticalEscalation(traumas, commotion.escalation!, 'tete', hero38(), [], enjeu);
     const pose = traumas.find((t) => t.critTrigger)!.critTrigger!.test;
     expect(pose.test.stake, 'le nœud PERSISTÉ doit porter l’enjeu de la rangée qui l’a armé').toEqual(enjeu);
     expect({ ...pose, test: { ...pose.test, stake: undefined } })

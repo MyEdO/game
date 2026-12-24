@@ -23,7 +23,6 @@ import { applyOps, type GameOp } from '../engine/ops';
 import { COND, hasCondition, sortirDeLaRencontre, sourceDeLEtat, poserLEtat, retirerLEtat, projeterLesEtats, stacks } from '../engine/conditions';
 import type { RegleOptionnelleId } from '../engine/policy';
 import { resolveWeaponArea } from './combatArea';
-import { zonesRoundTick } from './monde/zones';
 import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
 import { runCombatHooks } from './combatHooks';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
@@ -40,6 +39,7 @@ import { findManeuverById } from '../data';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
+import { passerUnRoundDansLesZones } from './monde/zones.testkit';
 
 /** Un Trait témoin : chaque déclencheur pose son État marqueur sur son porteur. */
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
@@ -174,11 +174,24 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     expect(sourceDeLEtat(vivant(E), COND.hemorragique)).toBe(H.id);
   });
 
-  it('la zone d’un sort (`zonesRoundTick`) : l’auteur est son lanceur (`casterId`)', () => {
+  it('la zone d’un sort (`prisesDuRound`) : l’auteur est son lanceur (`casterId`)', () => {
     const { H, E } = duel('ennemi');
     const zone = { label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: [{ op: 'condition', id: { id: 'inconscient' } }] } as never;
-    zonesRoundTick([zone], g().battle!.combatants, battleRng(), g().forgerUnId, undefined, cat());
+    passerUnRoundDansLesZones([zone], g().battle!.combatants, battleRng(), cat());
     expectHorsDeCombatPar(E, H);
+  });
+
+  it('le dé de la zone d’un sort tombe à sa porte à la fin du Round, l’auteur reste son lanceur. LDB 48 l.252', () => {
+    const { H, E } = duel('ennemi');
+    E.wounds = blessuresDeBase(8, 8, E);
+    g().battle!.zones = [{ label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: [
+      { op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: true, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } },
+    ] }] as never;
+    runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle: g().battle!, sink: () => {} } as never);
+    expect([vivant(E).wounds.current, hasCondition(vivant(E), COND.enFlammes, cat())]).toEqual([8, false]);
+    draineCascade(g, 20, (e) => (e.kind === 'operationsDe' ? 9 : undefined));
+    expect(vivant(E).wounds.current).toBe(0);
+    expect(sourceDeLEtat(vivant(E), COND.enFlammes)).toBe(H.id);
   });
 
   it('le Martyr : le prêtre qui encaisse le coup a pour auteur l’attaquant : LDB 43 l.107', () => {
