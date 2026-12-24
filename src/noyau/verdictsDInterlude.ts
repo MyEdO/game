@@ -2696,7 +2696,7 @@ export function activitesNettes(s: Partial<Pick<Jeu, 'interlude'>>, heroId: stri
   const st = interlude?.perHero[heroId];
   if (!interlude || !st) return 0;
   const enAttente = interlude.phase === 'tirage' ? activitesDeLaPeriode({ interlude }, heroId).reduce((n, m) => n + m.delta, 0) : 0;
-  return Math.max(0, st.left + enAttente);
+  return Math.min(st.plafond ?? Infinity, Math.max(0, st.left + enAttente));
 }
 
 /** Un modificateur de la période exige-t-il que les dépôts en banque réputée vérifient leur faillite ? LDB 22 l.111 */

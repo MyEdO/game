@@ -371,7 +371,7 @@ const NOMMES = [
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|intrigue|contact|froid',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|intrigue|contact|etat|froid',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   'humeur|tout',
@@ -464,7 +464,7 @@ const NOMMES = [
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|astres|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
-  'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|initiativeDeCombat|age',
+  'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre|joursSansManger|initiativeDeCombat|age|destin',
   'onHit|onCrit|onWoundLoss|onSlain|onDeath|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onHorloge|onWake|onReveilDuDormeur|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption',
   'soi|victime|engages|empoigne|maitre|temoins|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).

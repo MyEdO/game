@@ -31,7 +31,7 @@ import {
 import { identiteDeCiblage, libelleDePsy, type NomDIndividu } from '../engine/psych/ciblage';
 import { parsePsychTraits } from '../engine/psych/registry';
 import { effectivePsychTraits, type PsychTrait } from '../engine/psychology';
-import { traitsConferes } from '../engine/talentsPossedes';
+import { traitsPortes } from '../engine/talentsPossedes';
 import type { ChampDeReserve } from '../engine/faits';
 import {
   CHAR_KEYS,
@@ -321,7 +321,7 @@ export function possessionsAvecCle(c: Combatant, cat: Catalogue): { it: ItemInst
 
 /** Les Traits psychologiques en vigueur de `c` (`effectivePsychTraits`) que ni ses Traits ni ses Talents ne disent déjà. */
 function psychologiesAcquises(c: Combatant, cat: Catalogue): PsychTrait[] {
-  const dits = new Set((parsePsychTraits([...(c.traits ?? []), ...traitsConferes(c, cat)], cat).psychTraits ?? []).map((p) => identiteDeCiblage(p.type, p.cible)));
+  const dits = new Set((parsePsychTraits(traitsPortes(c, cat), cat).psychTraits ?? []).map((p) => identiteDeCiblage(p.type, p.cible)));
   return effectivePsychTraits(c, cat).filter((p) => !dits.has(identiteDeCiblage(p.type, p.cible)));
 }
 

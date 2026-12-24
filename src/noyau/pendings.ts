@@ -1920,6 +1920,9 @@ export interface DesarmementEnSuspens {
   distance?: number;
 }
 
+/** L'option de création dont l'étape tire l'accès ou la mutation, et la rangée vécue dont elle tire la Carrière.
+ *  HEPG 19 l.13, l.27 ; HEPG 20 l.9 */
+type OptionAuJet = { id: string; rangee?: string };
 /** Le lancer garanti d'un Sort que le dé de sa durée fait attendre (`dureeDuSort`). */
 export type SortGaranti = { casterId: string; targetId: string; spellId: string };
 
@@ -1980,6 +1983,7 @@ export interface CascadeStepMeta {
     | PorteurDuFlow
     | PosteDuBord
     | QueueDuCoup
+    | OptionAuJet
     | Readonly<Record<string, number>>
     | import('../engine/contacts').RefDeContact
     | import('../data/schemas/grammaire/lieu').RefDeLieu
@@ -2072,6 +2076,7 @@ export interface CascadeStepMeta {
   sequelleUid?: string;
   /** Le rang, dans les jets de carrière du brouillon, du jet dont l'étape tire le second lancer. AA 02 l.109-113 */
   jetDeCarriere?: number;
+  optionDeCreation?: OptionAuJet;
   /** La demeure céleste (`id`) dont l'étape tire le signe. ADE II 03 l.514 */
   demeure?: string;
   /** Le jet du Tableau des Signes astrologiques dont l'étape tire le sous-tirage. ADE II 03 l.63 */

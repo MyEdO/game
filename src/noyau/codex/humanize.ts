@@ -358,7 +358,7 @@ function subjectNoun(s: CompareSubject, cat: Catalogue, auteur?: PlayerText): st
   if ('ecart' in s) return t('codex.sujet.ecart', { ecart: libelleDeLEcart(s.ecart), qui: who, autre: whoLabel(s.who === 'caster' ? 'target' : 'caster') });
   const FIELD: Record<typeof s.field, string> = {
     woundsCurrent: 'les PB', woundsMax: 'les PB maximum', size: 'la Taille', cranDeTaille: 'le cran de Taille', advantage: "l'Avantage", blessuresRecues: 'les Blessures reçues de la touche',
-    armureDuCorps: "l'Armure portée au corps", meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', initiativeDeCombat: "l'Initiative de combat", joursSansManger: 'les jours sans manger', age: "l'âge",
+    armureDuCorps: "l'Armure portée au corps", meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', initiativeDeCombat: "l'Initiative de combat", joursSansManger: 'les jours sans manger', age: "l'âge", destin: 'les Points de Destin',
   };
   return t('codex.sujet.champ', { champ: FIELD[s.field], qui: who });
 }
@@ -907,6 +907,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'multiplieLesBlessures': return o.envers.id === ARG_TEMPLATE
       ? t('codex.op.multiplieLesBlessures.cible', { n: o.facteur })
       : t('codex.op.multiplieLesBlessures', { n: o.facteur, groupe: refLabel('groups', o.envers, undefined, cat) });
+    case 'plafondDActivites': return t('codex.op.plafondDActivites', { n: o.n, s: pluriel(o.n) });
+    case 'remiseEnPx': return t('codex.op.remiseEnPx', {
+      pct: o.pct, achats: listeEt([...(o.sorts ? [t('codex.op.remiseEnPx.sorts')] : []), ...(o.talents ?? []).map((id) => refLabel('talents', { id }, undefined, cat))]),
+    });
     case 'avantageCompte': return t('codex.op.avantageCompte', { n: o.amount });
     case 'martyr': return t('codex.op.martyr');
     case 'noBreath': return t('codex.op.sansSouffle');

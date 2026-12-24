@@ -244,6 +244,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   parcoursDotationHorsValeurs: [{ valeur: 'rapiere', adresse: 'dotation/0' }, { valeur: 3, adresse: 'dotation/0' }],
   ficheEspeceInconnue: [{ espece: 'absente' }],
   ficheVarianteNonOfferte: [{ variante: 'absente' }],
+  ficheOptionNonOfferte: [{ option: 'absente' }],
   ficheTalentAuDelaDuMaxi: [{ ref: 'petit' }],
   baremePosteFixe: [{ poste: 'survie', px: 50 }],
   baremeHorsFourchette: [{ poste: 'bonus', min: 25, max: 50 }],
@@ -374,7 +375,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ],
   creationInachevee: [
     { reste: 'race' }, { reste: 'variante' }, { reste: 'mutation' }, { reste: 'carriere' }, { reste: 'caracteristiques' }, { reste: 'talents' },
-    { reste: 'talentDeCarriere' }, { reste: 'bourse' }, { reste: 'nom' },
+    { reste: 'talentDeCarriere' }, { reste: 'bourse' }, { reste: 'nom' }, { reste: 'age' },
   ],
   reussiteSansObjet: [{ qui: HILDA, activite: CALFATAGE, sansObjet: { op: 'removeCondition' } }],
   incomeBlocked: [{ qui: HILDA }, { qui: HILDA, evenement: { category: 'maladies', id: 'blessure-purulente' } }],

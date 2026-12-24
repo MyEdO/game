@@ -14465,5 +14465,346 @@
         "mutation"
       ]
     }
+  },
+  {
+    "id": "sang-d-aenarion",
+    "type": "talents",
+    "label": "Sang d’Aenarion",
+    "max": 1,
+    "test": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51,
+      "note": "HEPG 19 l.15-27"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-talent-blood-of-aenarion",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "58eec0b0d0b44be1"
+        }
+      ]
+    },
+    "specs": [
+      {
+        "id": "prodige-magique",
+        "label": "Prodige magique"
+      },
+      {
+        "id": "prodige-martial",
+        "label": "Prodige martial"
+      }
+    ],
+    "passiveParSpec": [
+      {
+        "specs": [
+          "prodige-magique"
+        ],
+        "passive": [
+          {
+            "op": "remiseEnPx",
+            "pct": 50,
+            "sorts": true
+          }
+        ]
+      },
+      {
+        "specs": [
+          "prodige-martial"
+        ],
+        "passive": [
+          {
+            "op": "remiseEnPx",
+            "pct": 50,
+            "talents": [
+              "combat-instinctif",
+              "veloce",
+              "reflexes-foudroyants",
+              "tireur-de-precision",
+              "perspicace",
+              "tres-fort",
+              "guerrier-ne"
+            ]
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": ">",
+            "value": -1
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "accessible",
+              "label": "Sang d’Aenarion"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "jauge",
+                    "jauge": {
+                      "id": "yenlui"
+                    },
+                    "delta": {
+                      "sign": -1,
+                      "dice": {
+                        "n": 0,
+                        "sides": 10,
+                        "plus": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "elfe-ancien",
+    "type": "talents",
+    "label": "Elfe ancien",
+    "max": 1,
+    "test": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 52,
+      "note": "HEPG 20 l.9-26"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "centuries-of-experience",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c87527b1d94942b0"
+        }
+      ]
+    },
+    "maison": "Le livre ne nomme pas de porteur : l’époque de naissance se garde comme la spécialisation d’un Talent, que nul ne peut acheter.",
+    "specs": [
+      {
+        "id": "temps-de-l-acier",
+        "label": "Temps de l’Acier"
+      },
+      {
+        "id": "temps-de-l-incursion",
+        "label": "Temps de l’Incursion"
+      },
+      {
+        "id": "temps-des-voyages",
+        "label": "Temps des Voyages"
+      },
+      {
+        "id": "temps-du-sage",
+        "label": "Temps du Sage"
+      },
+      {
+        "id": "temps-des-ombres",
+        "label": "Temps des Ombres"
+      }
+    ],
+    "passiveParSpec": [
+      {
+        "specs": [
+          "temps-des-voyages",
+          "temps-du-sage",
+          "temps-des-ombres"
+        ],
+        "passive": [
+          {
+            "op": "plafondDActivites",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": "<",
+            "value": 1
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "intermediaire",
+              "difficultyBy": [
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-de-l-acier"
+                    }
+                  },
+                  "difficulty": "facile"
+                },
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-de-l-incursion"
+                    }
+                  },
+                  "difficulty": "accessible"
+                },
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-du-sage"
+                    }
+                  },
+                  "difficulty": "complexe"
+                },
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-des-ombres"
+                    }
+                  },
+                  "difficulty": "difficile"
+                }
+              ],
+              "label": "Poids des ans"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "elfe-ancien",
+                  "spec": "temps-des-voyages"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "yenlui"
+                      },
+                      "delta": {
+                        "sign": 1,
+                        "dice": {
+                          "n": 0,
+                          "sides": 10,
+                          "plus": 2
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "yenlui"
+                      },
+                      "delta": {
+                        "sign": 1,
+                        "dice": {
+                          "n": 0,
+                          "sides": 10,
+                          "plus": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
   }
 ]

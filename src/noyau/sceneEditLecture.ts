@@ -163,6 +163,7 @@ import { poseDeLaVariante, variantesDeLEspece, type ReferenceDeVariante } from '
 import { garanti } from '../lib/garanti';
 import { traitLisible } from '../engine/traits/dispatch';
 import { mutationsFeuillesDeLaTable } from '../data/schemas/catalogue/mutations';
+import { optionsOffertes, sujetDesOptions, tableDeMutation } from '../engine/optionsDeCreation';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
 import { parcoursDe } from '../engine/pnjDeCarriere';
 import { desDesEtapesSchema, entityAppearanceSchema, OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
@@ -942,6 +943,35 @@ function choixDeLaVariante(heros: FicheDeHerosEcrite, reste: readonly Segment[],
   });
 }
 
+/** Une option de création prise par la fiche de héros (`ficheDeHerosSchema.options`). */
+type OptionDeLaFiche = NonNullable<FicheDeHerosEcrite['options']>[number];
+
+/** Les choix que la fiche de héros `heros` d'un personnage pose à ses options de création (`ficheDeHerosSchema.options`),
+ *  sous `cat`, au rang `reste` : chaque rangée des options offertes (`optionsOffertes`) que la fiche ne prend pas à un autre
+ *  rang, celle qui tire une mutation à chaque feuille de son Tableau (`tableDeMutation`) ; sous une clé de l'option prise à
+ *  ce rang, la valeur qu'y porte chacun de ces choix égal à elle à toute autre clé ; chacun refusé de la faute qui refuse la
+ *  fiche qui le porte (`refusDeLaFiche`). #7492 */
+function choixDesOptionsDeLaFiche(heros: FicheDeHerosEcrite, reste: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
+  const [rang, cle, ...plus] = reste;
+  const prises = heros.options ?? [];
+  if (typeof rang !== 'number' || rang > prises.length || plus.length) return undefined;
+  const fiche = partDeLaFiche(heros);
+  const sujet = sujetDesOptions({ speciesId: fiche.speciesId, careerId: Object.keys(fiche.parcours.carrieres)[0] }, cat);
+  const choix = optionsOffertes(sujet, cat).filter((o) => !prises.some((p, i) => p.id === o.id && i !== rang)).flatMap((option) => option.rangees.flatMap((rangee) => {
+    const table = tableDeMutation({ option, rangee });
+    return (table ? mutationsFeuillesDeLaTable(table, cat).map((id) => garanti(entreeDe('mutations', id, cat), id, 'mutation de la table')) : [undefined]).map((mutation) => {
+      const valeur: OptionDeLaFiche = { id: option.id, rangee: rangee.id, ...(mutation && { mutation: mutation.id }) };
+      const libelle = [option.label, rangee.label, ...(mutation ? [mutation.label] : [])].filter((l, i, tous) => tous.indexOf(l) === i).join(' : ');
+      return { valeur, libelle, refus: humanizeRefus(refusDeLaFiche({ ...fiche, options: [...prises.slice(0, rang), valeur, ...prises.slice(rang + 1)] }, cat) ?? null, cat) };
+    });
+  }));
+  if (cle === undefined) return choix;
+  const prise = prises[rang];
+  if (!prise || (cle !== 'id' && cle !== 'rangee' && cle !== 'mutation')) return undefined;
+  const autresCles = (['id', 'rangee', 'mutation'] as const).filter((k) => k !== cle);
+  return choix.filter(({ valeur }) => valeur[cle] !== undefined && autresCles.every((k) => valeur[k] === prise[k])).map((c) => ({ ...c, valeur: c.valeur[cle] }));
+}
+
 /** L'apparence des objets d'un personnage, par objet (`EntityAppearance.apparencesObjets`). */
 const APPARENCES_D_OBJETS = ['appearance', 'apparencesObjets'] as const;
 
@@ -1006,7 +1036,7 @@ function choixDeLaStation(ent: SceneEntity, entiere: boolean, { scene, catalogue
 }
 
 /** Les choix que le contexte d'un personnage pose au chemin `chemin` de sa donnée, dans le cadre `cadre` : ceux de son
- *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`) et de sa variante (`choixDeLaVariante`), de ses postes (`choixDesPostes`), de sa station (`choixDeLaStation`), de l'apparence de ses objets
+ *  profil personnalisé (`choixDuProfil`), de sa fiche de héros (`choixDeLaFicheDeHeros`) et de sa variante (`choixDeLaVariante`), de ses options de création (`choixDesOptionsDeLaFiche`), de ses postes (`choixDesPostes`), de sa station (`choixDeLaStation`), de l'apparence de ses objets
  *  (`APPARENCES_D_OBJETS`, `choixDesApparencesDObjets`), les armes de ce qu'il déclare dans sa scène
  *  (`armesDEntite`, `equipementDAuteurDe`), de ses Caractéristiques aléatoires (`choixDuTirage`), d'un sort choisi
  *  (`choixDesSorts`), de ses options (`choixDesOptions`). */
@@ -1015,6 +1045,7 @@ function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: 
   if (chemin.length === 1 && chemin[0] === 'statblock') return choixDuProfil(ent, presetDuNarratif(narratif), cadre.catalogue);
   if (chemin.length === 1 && chemin[0] === 'heros') return choixDeLaFicheDeHeros(cadre.catalogue);
   if (chemin[0] === 'heros' && chemin[1] === 'variante' && ent.heros) return choixDeLaVariante(ent.heros, chemin.slice(2), cadre.catalogue);
+  if (chemin[0] === 'heros' && chemin[1] === 'options' && ent.heros) return choixDesOptionsDeLaFiche(ent.heros, chemin.slice(2), cadre.catalogue);
   if (chemin[0] === 'postes') return choixDesPostes(ent, chemin.slice(1), cadre);
   if (chemin[0] === 'station') return choixDeLaStation(ent, chemin.length === 1, cadre);
   if (memeJsonCanonique(chemin, CARACTERISTIQUES_ALEATOIRES)) return choixDuTirage(ent, cadre);

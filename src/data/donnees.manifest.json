@@ -71,6 +71,12 @@
         },
         {
           "files": [
+            "options-de-creation.json"
+          ],
+          "desc": "Options de création (`when` pour qui, `rangees` au choix et leurs `ops`, `aLaCreation`, `reserves`, `augmentations` par rangée vécue, `acces` au jet, `enJeu` contre un Point de Destin)"
+        },
+        {
+          "files": [
             "classes.json"
           ],
           "desc": "Classes (regroupements de carrières)"

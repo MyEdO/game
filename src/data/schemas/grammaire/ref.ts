@@ -80,6 +80,7 @@ export const TYPES = {
   apparenceCrenelee: { espace: 'structureAppearance.json?parapet', catalogue: 'apparences crénelées' },
   apparenceAppareillee: { espace: 'structureAppearance.json?detail', catalogue: 'apparences appareillées' },
   career: { espace: 'careers.json', catalogue: 'carrières' },
+  optionDeCreation: { espace: 'options-de-creation.json', catalogue: 'options de création' },
   careerLevel: { espace: 'careerLevels.json', catalogue: 'niveaux de carrière' },
   // #5600
   planDeCarriere: { espace: 'plans-de-carriere.json', catalogue: 'plans de carrière' },

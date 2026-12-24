@@ -181,6 +181,7 @@ export const contexteDeTestSchema = enumNomme({
   document: 'face à un document présenté',
   intrigue: 'dans une intrigue',
   contact: 'pour toucher un adversaire',
+  etat: 'pour éviter ou retirer un État',
   froid: 'pour résister au froid',
 } satisfies Record<ContexteDeTest, string>);
 

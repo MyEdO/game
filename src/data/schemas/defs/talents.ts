@@ -30,6 +30,8 @@ import {
   champsDuTestVise,
 } from '../grammaire/mecanique';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marque';
+import { passifsDUneSpecSchema } from '../grammaire/passifsDUneSpec';
+import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { ref, refs } from '../grammaire/ref';
 import { surincantationDuDomaineSchema } from '../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
@@ -104,7 +106,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'confereTrait', 'identite'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'passiveParSpec', 'confereTrait', 'identite'] as const;
 
 const doc = document(
   'talents',
@@ -130,6 +132,8 @@ const doc = document(
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
     passive: passifsDe(mecaniqueDe({ 'grantCareerSkill.skill': 'specOuChoixFacultatifs' }).gameOp).optional(),
+    /** HEPG 19 l.25, l.27 ; HEPG 20 l.24-26 */
+    passiveParSpec: listeSansCle(z.array(passifsDUneSpecSchema).min(1)).optional(),
     /** ADE3 71 l.11 */
     aura: champsDAura(passifsDe()).optional(),
     combat: combatFeatureSchema.optional(),
@@ -163,6 +167,7 @@ const doc = document(
       label: 'Effets passifs',
       inverseCodex: { operations: { grantCareerSkill: 'skill', grantCareerTalent: 'talent', ouvrirDesTalents: 'talent' } },
     },
+    passiveParSpec: { label: 'Effets passifs par spécialisation', hint: 'Joués par le seul porteur de l’une de ces spécialisations' },
     aura: { label: 'Aura', hint: 'Effets passifs que le Talent projette autour de son porteur' },
     combat: {
       label: 'Fonction de combat',

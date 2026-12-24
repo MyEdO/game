@@ -30,6 +30,7 @@ import type { Combatant, CharKey, TalentInstance } from './types';
 import type { OpPassive } from './ops';
 import type { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique';
 import type { ChampDeReserve, FaitDeReserve } from './faits';
+import type { GameOp } from './ops';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -316,4 +317,10 @@ export function talentEnCarriere(
   const statut = inCareerStatus(slots, designations, talentId, spec, allSlotsForUniqueness, cat);
   if (statut) return statut;
   return ajoutCouvre(talentsAjoutesALaCarriere(hero, cat), talentId, spec) ? 'ajout' : null;
+}
+
+/** Le prix `px` moins la meilleure remise passive de `hero` qui vise cet achat (`vise`), arrondi au supérieur. HEPG 19 l.23-25 ; arrondi maison (lacune) */
+export function prixRemise(hero: Combatant, px: number, vise: (o: Extract<GameOp, { op: 'remiseEnPx' }>) => boolean, cat: Catalogue): number {
+  const pct = passiveMods(hero, cat).reduce((n, { op }) => (op.op === 'remiseEnPx' && vise(op) ? Math.max(n, op.pct) : n), 0);
+  return Math.ceil((px * (100 - pct)) / 100);
 }

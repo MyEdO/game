@@ -16,7 +16,7 @@ import { type TestPolicy, getTestPolicy } from './testPolicy';
 import type { Coeur } from './modeleDeProgression';
 import type { SeuilsDesPaliers } from './politiqueDuCoeur';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import type { ActiviteDuTest } from './flowCore';
 import type { TestDesigne } from './skills';
@@ -204,6 +204,14 @@ export interface MalusDuJet { readonly valeur?: number; readonly difficulte?: nu
  *  donnée, pending), pour son jet. */
 export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace'>): Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace'> {
   return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}) };
+}
+
+/** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test vise aussi l'État quand
+ *  il élimine un poison, ou résiste à un Trait Psychologique dont l'échec en pose un (`failCondition`). DPG 19 l.103 ;
+ *  LDB 16 l.86 ; LDB 21 l.54 */
+export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte' | 'psych'>, cat: Catalogue): boolean {
+  if (vise === q.contexte) return true;
+  return vise === 'etat' && (q.contexte === 'poison' || (q.psych !== undefined && entreeDe('psychologies', q.psych, cat)?.failCondition !== undefined));
 }
 
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */

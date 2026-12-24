@@ -610,7 +610,7 @@ export function talentTestSLBonus(
   let n = 0;
   for (const inst of talents) {
     const matches = entreeDe('talents', inst.talentId, cat)?.test?.matches;
-    if (!matches?.some((m) => !m.donne && matchApplies(m, c, inst, q, whenHolds))) continue;
+    if (!matches?.some((m) => !m.donne && matchApplies(m, c, inst, q, whenHolds, cat))) continue;
     const octroye = c.passifsProjetes?.some(({ op }) => op.op === 'grantTalent' && op.talent.id === inst.talentId && memeSpecialisation(op.talent.spec, inst.spec));
     const acquis = c.talents.some((t) => t.talentId === inst.talentId && memeSpecialisation(t.spec, inst.spec));
     n += inst.times + (octroye && acquis ? 1 : 0);

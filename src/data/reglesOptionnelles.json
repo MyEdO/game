@@ -1043,6 +1043,62 @@
     "hint": "Points retirés aux 100 Points de la répartition pour chaque Caractéristique que l’espèce n’a pas. Par défaut 10 : une espèce à neuf Caractéristiques répartit 90 Points."
   },
   {
+    "id": "creation-longue-barbe",
+    "type": "reglesOptionnelles",
+    "label": "Longue Barbe",
+    "ref": "DPG 19 l.95-105",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 50
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Nain d’au moins 120 ans peut devenir une Longue Barbe : à la création contre 1 Point de Destin et 1 Point de Chance, ou en jeu à la place d’un Point de Destin accordé en récompense. Désactivé par défaut."
+  },
+  {
+    "id": "creation-elfe-ancien",
+    "type": "reglesOptionnelles",
+    "label": "Elfe ancien",
+    "ref": "HEPG 20 l.5-26",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 52
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Haut Elfe peut être né à une époque révolue : il y gagne des Augmentations par époque vécue et en porte les fardeaux. Son Test de Calme hebdomadaire se joue avec la règle « Yenlui ». Désactivé par défaut."
+  },
+  {
+    "id": "creation-sang-d-aenarion",
+    "type": "reglesOptionnelles",
+    "label": "Sang d’Aenarion",
+    "ref": "HEPG 19 l.13-38",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Haut Elfe peut tirer au d100 s’il descend d’Aenarion : 5 % pour un noble, 1 % sinon. Son Test de Calme hebdomadaire se joue avec la règle « Yenlui ». Désactivé par défaut."
+  },
+  {
+    "id": "creation-sang-d-aenarion-au-choix",
+    "type": "reglesOptionnelles",
+    "label": "Sang d’Aenarion au choix",
+    "ref": "HEPG 19 l.13",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Avec la règle « Sang d’Aenarion », l’ascendance se choisit sans jet. Désactivé par défaut."
+  },
+  {
     "id": "marche-mode",
     "type": "reglesOptionnelles",
     "label": "Système d’achat / vente",
