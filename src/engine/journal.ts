@@ -697,7 +697,7 @@ export type RaisonDuRefus =
   | { motif: 'bradageRefuse' | 'dumpRefused' | 'cargaisonIllicite'; cargaison: { id: string } }
   | { motif: 'venteAuLieuDAchat' | 'venteSansAcheteur'; cargaison: { id: string }; jour: number }
   | { motif: 'milieuDejaCherche' }
-  | { motif: 'roleSansSolde' | 'aucunABord'; role: { id: string } }
+  | { motif: 'roleSansSolde' | 'aucunABord' | 'roleHorsDuProfil'; role: { id: string } }
   | { motif: 'vivreHorsVente'; vivre: { id: string } }
   | { motif: 'aucunMarinAEntrainer' | 'navireSansEncLibre' | 'entretienSansUsure' | 'entretienMatATerre' | 'entretienTravauxCaducs'
       | 'entretienVoileSansEquipage' | 'testDeReparationManque' }
@@ -781,7 +781,7 @@ export type RaisonDuRefus =
   | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
   | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
-      | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe'; compagnie: NomDeDonnee }
+      | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
   | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' }
   | { motif: 'hommesManquants'; hommes: number }
   | { motif: 'compagnieDUnSiege'; compagnie: NomDeDonnee; siege: NomDeDonnee }
