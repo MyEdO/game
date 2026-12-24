@@ -16250,19 +16250,26 @@
             "difficulty": "intermediaire"
           },
           "reussite": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "resistance-a-la-magie"
-                  },
-                  "enPlus": 2
-                }
-              ]
+            "kind": "si",
+            "condition": {
+              "kind": "talent",
+              "id": "resistance-a-la-magie"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "resistance-a-la-magie"
+                    },
+                    "enPlus": 2
+                  }
+                ]
+              }
             }
           },
           "echec": {

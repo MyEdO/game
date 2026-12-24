@@ -6915,7 +6915,7 @@ export const fr = {
   'codex.op.octroiDeTraitPsychologique': "gagne l'état psychologique {nom}{duree}",
   'codex.op.octroiDeTraitPsychologique.amis': ', résistible si la cible et la personne sont amies',
   'codex.op.octroiDeTalent': 'gagne le Talent {nom}{duree}',
-  'codex.op.octroiDeTalent.enPlus': 'ajoute {n} au niveau de son Talent {nom}',
+  'codex.op.octroiDeTalent.enPlus': 'gagne {n} au niveau du Talent {nom}',
   'codex.op.copierCaracteristique': 'prend les Caractéristiques de l’auteur de l’effet : {cars}',
   'codex.op.entrerEnCarriere.plusHaut': ' ; au Niveau {niveau} pour {px} PX, quand il passe le premier et que les PX y suffisent',
   'codex.op.entrerEnCarriere': 'entre au premier Niveau de la Carrière {carriere}, sans PX',

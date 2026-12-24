@@ -45,12 +45,12 @@ export function auCombat(...autres: { id: string; x: number; kind?: Combatant['k
   return { banc, qui };
 }
 
-/** Incante `id`, Focalisé, sur `cible`, l'`effet` au choix retenu : le jet tombe à `de` sous 85, 7 DR à 13. Rend le surplus à dépenser. */
-export function incanter({ banc, qui }: ReturnType<typeof auCombat>, id: string, cible = 'l', effet?: string, de = 13): number {
+/** `lanceur` incante `id`, Focalisé, sur `cible`, l'`effet` au choix retenu : le jet tombe à `de` sous 85, 7 DR à 13. Rend le surplus à dépenser. */
+export function incanter({ banc, qui }: ReturnType<typeof auCombat>, id: string, cible = 'l', effet?: string, de = 13, lanceur = 'l'): number {
   const jeu = banc.getState;
   const cn = sort(id).cn;
-  if (cn) qui('l').focus = { spell: id, dr: cn } as Combatant['focus'];
-  jeu().incanterLeSort('l', id);
+  if (cn) qui(lanceur).focus = { spell: id, dr: cn } as Combatant['focus'];
+  jeu().incanterLeSort(lanceur, id);
   if (!jeu().pendingCast) cliquerSurLeCombattant(jeu, cible, { confirm: true });
   if (effet) {
     jeu().jetRegler('incantation', 'effetAuChoix', effet);
