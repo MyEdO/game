@@ -218,7 +218,7 @@ export function consommableDe(
 
 /** Les ops qui soignent aussitôt qui les reçoit. */
 const OPS_CURATIVES: ReadonlySet<GameOp['op']> = new Set<GameOp['op']>([
-  'heal', 'removeCondition', 'aideMedicale', 'preventInfection', 'cureDisease', 'reduceDiseaseDays', 'suppressSymptom', 'leverLEffetDurable',
+  'heal', 'removeCondition', 'aideMedicale', 'preventInfection', 'cureDisease', 'reduceDiseaseDays', 'suppressSymptom', 'attenuateSymptom', 'remedeDeMaladie', 'leverLEffetDurable',
 ]);
 
 /** Les usages de la fiche `t` qu'un soigneur administre à un patient, dans l'ordre de la fiche : ceux qui portent une op

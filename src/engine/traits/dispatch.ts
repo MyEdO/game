@@ -5,6 +5,7 @@
  * `engine/qualities/dispatch.ts`.
  */
 import { elanDe } from '../elan';
+import { isPrayerFamily } from '../combatFeatures/types';
 import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant, type EffectSource } from '../types';
 import { TRAITS } from './registry';
 import { sizeGap, type SizeCategory } from '../size';
@@ -241,10 +242,10 @@ export function markMutationsAtSpawn(traits: TraitList | undefined, cat: Catalog
 /** CE QUI OFFRE une sauvegarde — un TRAIT du porteur (Démoniaque `LDB 85 l.98`,
  *  Protection `LDB 85 l.278`, celui qu'un Dôme octroie `LDB 47 l.410`), une QUALITÉ de l'objet
  *  (Solide `LDB 60 l.30`, contre la cassure instantanée ; Armure du farceur `ADE II 04 l.368`) ou un OBJET porté
- *  (`ADE II 04 l.479`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
+ *  (`ADE II 04 l.479`), un TRAIT NAVAL de la coque (`SKC 23 l.33`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
  *  JSON-sérialisable (il voyage sur l'étape). */
 export interface SourceDeSauvegarde {
-  kind: 'trait' | 'qualite' | 'objet';
+  kind: 'trait' | 'qualite' | 'objet' | 'naval';
   id: string;
 }
 
@@ -267,6 +268,16 @@ export interface SeuilDeSauvegarde extends DeDeSauvegarde {
   dome: boolean;
 }
 
+/** Le coup que juge une sauvegarde : Projectile magique, magique. */
+export interface CoupASauver {
+  projectileMagique: boolean;
+  magique: boolean;
+}
+
+/** La sauvegarde `s` se joue-t-elle contre `coup` ? ADE II 04 l.395 ; SKC 23 l.33 */
+export const sauveDe = (s: { contre?: 'projectileMagique' | 'nonMagique' }, coup: CoupASauver): boolean =>
+  (s.contre === 'projectileMagique' ? coup.projectileMagique : s.contre !== 'nonMagique' || !coup.magique);
+
 /** Le `total` d'un dé atteint-il l'Indice du `seuil`, dans son sens : la sauvegarde tient. LDB 85 l.98, l.278 ; LDB 47 l.410 ;
  *  LDB 60 l.30 ; ADE II 04 l.395, l.479 */
 export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, total: number): boolean =>
@@ -276,12 +287,14 @@ export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, 
 export const signeDuSeuil = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, total: number): string =>
   (seuil.sens === 'auMoins' ? (seuilAtteint(seuil, total) ? '≥' : '<') : seuilAtteint(seuil, total) ? '≤' : '>');
 
+const NICHE_DE_LA_SOURCE = { objet: 'trappings', qualite: 'qualities', naval: 'navalTraits' } as const;
+
 /** LDB 47 l.410 ; LDB 60 l.30-32 ; ADE II 04 l.395, l.479 */
 export function formatWardSave(
   { source, indice, faces, sens }: DeDeSauvegarde & { source: SourceDeSauvegarde; indice: number | string }, cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const label = source.kind === 'trait' ? traitLabelById(source.id, cat)
-    : dataLabel(entreeDe(source.kind === 'objet' ? 'trappings' : 'qualities', source.id, cat)?.label ?? source.id);
+    : dataLabel(entreeDe(NICHE_DE_LA_SOURCE[source.kind], source.id, cat)?.label ?? source.id);
   return `${label} (${indice}${sens === 'auMoins' ? '+' : faces === 100 ? ' %' : '−'})`;
 }
 
@@ -343,6 +356,11 @@ export function domainesImmunises(traits: TraitList | undefined, cat: Catalogue 
 export function immuneToSpellDomain(traits: TraitList | undefined, spellDomainId: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return spellDomainId != null && domainesImmunises(traits, cat).includes(spellDomainId);
 }
+
+/** Le porteur est-il immunisé au Sort de famille `family` et de Domaine `spellDomainId` : à ce Domaine, ou à tout Sort
+ *  hors Prière (capability `spellImmunity`) ? RM 06 l.119-121 ; VDM 13 l.24 */
+export const immuniseAuSort = (traits: TraitList | undefined, sort: { family?: string; domaine: string | null | undefined }, cat: Catalogue): boolean =>
+  immuneToSpellDomain(traits, sort.domaine, cat) || (!isPrayerFamily(sort.family) && traitCapability(traits, 'spellImmunity', cat));
 
 /** Le porteur paie-t-il la manœuvre `maneuverId` de son Action de Mouvement (capability `freeTrample`,
  *  lue PAR ID) ? LDB 85 l.314 */

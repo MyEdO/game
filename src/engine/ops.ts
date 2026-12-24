@@ -21,7 +21,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { type DiceSpec, totalDuDe } from './dice';
 import { getTestPolicy } from './testPolicy';
-import { bonus, caracDeProfil, effectiveChar, effectiveArmourAt } from './characteristics';
+import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import { contexteTenu, DIFFICULTY_LADDER } from './tests';
@@ -64,6 +64,11 @@ import {
   attenuateDiseaseSymptom,
   grantDiseaseSymptom,
   leverLesPertesLocalisees,
+  maladieSansRemede,
+  muerLaMaladie,
+  perdreDeLaCaracteristique,
+  prendreLeRemede,
+  revenirParPalier,
   suspendSymptom,
 } from './disease';
 import { attenuationsSubies, blessuresInfligeesPar } from './mitigation';
@@ -126,7 +131,10 @@ import { caracDuCombattant, evaluer, referentDuLancer, resolveFormula, slBonus, 
 import { estOpAChoix, resoudreLeChoixDOp, type ChoixDOp, type OpAChoix } from './opAChoix';
 import { choixDuTrait, tablesDuTirage, traitsOctroyes } from './traitOctroye';
 import { cibleTiree } from '../data/schemas/catalogue/obsessions';
-import { tirerLaMutation } from '../data/schemas/catalogue/mutations';
+import {
+  mutationById,
+  tirerLaMutation,
+} from '../data/schemas/catalogue/mutations';
 import { easeExposure, corruptionEaseSteps, recoitLaCorruption, tablesDeCiblesDe } from './corruption';
 import { jouerLOpDeJauge } from './faitsDeJauge';
 import { dejaCompte, etatDeLaJauge, jaugeDuCatalogue, passifsDesJaugesDuPersonnage, tientLaJauge } from './jauges';
@@ -177,6 +185,7 @@ import {
   plaieDAmputation,
   poserLesSequelles,
   poserDesSequellesPassageres,
+  traumaById,
   type SequelleNeuve,
   lesionAAbreger,
   abregerLaConvalescence,
@@ -1617,8 +1626,8 @@ export type RaisonSansObjet =
   | { motif: 'imparfaiteAbsorbee'; par?: EffectSource }
   /** Le soin sans magie d'un porteur que seule la magie soigne (Trait `soinMagiqueSeul`). VDM 13 l.548 */
   | { motif: 'soinMagiqueSeul' }
-  /** Le Sort `sort` d'un Domaine auquel le porteur est immunisé. VDM 13 l.24, l.61 ; ZI 08 l.28 */
-  | { motif: 'immuniteAuDomaine'; sort: string }
+  /** Le Sort `sort` qu'écarte l'immunité du porteur, à son Domaine ou à toute magie. VDM 13 l.24, l.61 ; ZI 08 l.28 ; RM 06 l.119-121 */
+  | { motif: 'immuniteAuxSorts'; sort: string }
   /** La Prière `sort` interdite sur ce porteur. LDB 40 l.64 */
   | { motif: 'priereInterdite'; sort: string }
   /** La cible qui remporte le Test opposé au Sort `sort`. LDB 12 l.160 */
@@ -1777,6 +1786,8 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'consacrerLeCorps': return c.corpsConsacre?.includes(o.domaine.id) ? { op: 'consacrerLeCorps' } : null;
     case 'cureDisease':
       return maladiesAGuerir(c, o.disease?.id).length && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : { op: 'cureDisease' };
+    case 'remedeDeMaladie': return maladieSansRemede(c, o.disease.id, o.evite) ? null : { op: 'cureDisease' };
+    case 'muerLaMaladie': return maladiesAGuerir(c, o.disease.id).length ? null : { op: 'cureDisease' };
     case 'cureCriticalWound':
       return (c.traumas ?? []).some((tr) => tr.kind != null) && comptePositif(o.count ?? 1, o.countPerSL, ctx) ? null : { op: 'cureCriticalWound' };
     case 'abregerLaFracture': return fractureAAbreger(c, cat) ? null : { op: 'abregerLaFracture' };
@@ -2545,6 +2556,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         lines.push(...cureDiseases(target, n, o.disease?.id, sourceDuLot(ctx), cat));
         break;
       }
+      case 'remedeDeMaladie':
+        if (prendreLeRemede(target, o.disease.id, o.evite)) appliquer(o);
+        break;
+      case 'muerLaMaladie':
+        absorber(muerLaMaladie(target, o.disease.id, o.into.id, cat));
+        break;
       case 'reduceDiseaseDays': {
         // LDB 41 l.84 ; MSRC 04 l.186, l.241
         const declares = desDeclaresDe(o, target, ctx);
@@ -2611,6 +2628,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         absorber(cureCriticalWounds(target, n, cat));
         break;
       }
+      case 'poserLaSequelle':
+        lines.push(...poserLesSequelles(target, [traumaById(o.trauma.id, ctx.location, cat)]));
+        break;
       case 'amputer': {
         const loc = o.loc ?? ctx.location ?? 'corps';
         // Quantité perdue par les séquelles CUMULATIVES : dé de la ligne (« 1d10 dents ») + échelle de DR
@@ -2885,9 +2905,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           break;
         }
         // LDB 72 l.28 ; lu par `symptomSuppressed`, levé à l'expiration de l'effet.
-        const duree = durationFromCtx(ctx);
+        const duree = o.durationRounds === undefined ? durationFromCtx(ctx) : dureePortee(o, ctx, sujets);
         suspendSymptom(target, o.symptom.id, duree, nomDeSource(ctx));
-        appliquer(o, duree);
+        if (o.retourParPalier && duree.scale === 'rounds') revenirParPalier(target, o.symptom.id, duree.left, nomDeSource(ctx));
+        appliquer(sansDuree(o), duree);
         break;
       }
       case 'aggravateSymptom': {
@@ -2993,7 +3014,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'atExpiry': {
-        poserUnPorteur(target, { flowAtExpiry: o.flow }, ctx);
+        if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
+        poserUnPorteur(target, { flowAtExpiry: o.flow, ...(o.effet ? { effectId: o.effet } : {}) }, ctx, dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)));
         break;
       }
       case 'rachat': {
@@ -3051,12 +3073,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'charDamage': {
         // Perte PERMANENTE de Caractéristique (Vers de carie, MSRC 16 l.94-103), jamais sous 0 au profil (`caracDeProfil`).
-        const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
-        if (n > 0) {
-          const perte = Math.min(n, Math.max(0, caracDeProfil(target, o.characteristic, cat)));
-          target.characteristics[o.characteristic] -= perte;
-          appliquer({ ...o, amount: perte });
-        }
+        absorber(perdreDeLaCaracteristique(target, { ...o, amount: Math.max(0, formuleDuCtx(o.amount, sujets, ctx)) }, sourceDuLot(ctx), cat));
         break;
       }
       case 'copierCaracteristique': {
@@ -3503,7 +3520,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (duration.scale === 'permanent' && pose.length && !o.surPlace) break;
         const remplaces: Applique = [];
         removeActiveEffects(target, (e) => pose.includes(e), remplaces, cat);
+        const nommee = o.mutation && garanti(mutationById(o.mutation.id, cat), o.mutation.id, 'mutation');
+        const mutation = nommee && attacherLaMutation(target, nommee, ciblesTombees(tablesDeCiblesDe(nommee), lecteurDe(iOp, desDeclaresDe(o, target, ctx)), cat), remplaces, cat,
+          duration.scale === 'permanent' ? undefined : dureeDuFait(duration).duree);
         applyActiveEffect(target, {
+          ...(mutation ? { grantedMutation: mutation } : {}),
           label: libelleDeValeur(effetDurableSchema, o.effet), bonus: 0, duration, effectId: o.effet, ...(o.passive ? { passive: structuredClone(o.passive) } : {}),
           ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}), ...(o.surPlace && target.pos ? { surPlace: { ...target.pos } } : {}),
         }, remplaces, cat);
@@ -3764,6 +3785,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'briseALaPlaceDeLArmure':
       case 'immunitePsy':
       case 'peurInspiree':
+      case 'initiativeContre':
       case 'tailleEnForceOpposee':
       case 'incomingTestMod':
       case 'sentinelle':
@@ -3782,7 +3804,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `assistance` : passif d'aura, lu par `assistantsDe` (`engine/skills.ts`).
         // `echecDuSortHostile` : lu par `seuilsContreLeSort` (`noyau/combat/hitModifiers.ts`).
         // `briseALaPlaceDeLArmure` : lu par `subirLeDommage` (`engine/items.ts`).
-        // `peurInspiree` : lu par `fearSourceFor` ; `tailleEnForceOpposee` : par `issuesSelonLaTaille`.
+        // `peurInspiree` : lu par `fearSourceFor` ; `tailleEnForceOpposee` : par `issuesSelonLaTaille` ; `initiativeContre` : par `initiativeEnCombat`.
         // `immunitePsy` : lu par `psychImmuneToFrom` ; `incomingTestMod` : par
         // `incomingTestLines` ; `sentinelle` : par `sentinelleQuiAlerte` (`noyau/combat/sentinelle.ts`).
         break;

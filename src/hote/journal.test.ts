@@ -1266,7 +1266,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ motif: 'imparfaiteAbsorbee', par: { kind: 'talent', id: 'talent-du-banc' } }, `Cobaye : ${libelleDeLEntite({ kind: 'talent', id: 'talent-du-banc' })}, aucune Incantation Imparfaite.`],
     ],
     etatEcarte: [[{ motif: 'etatEcarte', etat: 'en-flammes', localisation: 'corps' }, t('cf.etatEcarteParLArmure', { name: 'Cobaye', loc: locationLabel('corps'), etat: 'En flammes' })]],
-    immuniteAuDomaine: [[{ motif: 'immuniteAuDomaine', sort: 'sort-du-banc' }, t('cf.immuniteAuDomaine', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
+    immuniteAuxSorts: [[{ motif: 'immuniteAuxSorts', sort: 'sort-du-banc' }, t('cf.immuniteAuxSorts', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
     priereInterdite: [[{ motif: 'priereInterdite', sort: 'sort-du-banc' }, t('cf.priereInterdite', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
     sortDejoue: [[{ motif: 'sortDejoue', sort: 'sort-du-banc' }, `${sort('sort-du-banc')} échoue contre Cobaye.`]],
     sortTropCourt: [[{ motif: 'sortTropCourt', sort: 'sort-du-banc' }, `Cobaye est hors de portée : ${sort('sort-du-banc')} n’a pas pris l’option qui étend sa Portée.`]],

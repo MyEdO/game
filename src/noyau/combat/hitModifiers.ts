@@ -38,6 +38,7 @@ import { pousseeAuBouclierPayable } from './porteBouclier';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
+import { sauvegardesDeCoque } from '../../engine/navalTraits';
 import { vientDeMagie } from '../../engine/ops';
 import { tablesPosees } from '../tablesPosees';
 import {
@@ -133,7 +134,7 @@ export function domeWardTraits(
  *  (Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`), celles qu'une zone lui octroie
  *  (Dôme `LDB 47 l.410` — branche `attaque === 'melee'` ci-dessous), lues par UN SEUL collecteur d'Indices
  *  (`engine/traits/dispatch.wardSaves`), et celles des objets qu'elle porte (`sauvegardesDesObjets`, `ADE II 04 l.368`,
- *  `l.370`, `l.395`). La SOURCE voyage avec son seuil : le journal nomme celle qui a réellement sauvé, et `dome` dit
+ *  `l.370`, `l.395`) et celles des Traits navals d'une coque (`sauvegardesDeCoque`, `SKC 23 l.33`). La SOURCE voyage avec son seuil : le journal nomme celle qui a réellement sauvé, et `dome` dit
  *  d'où elle vient. */
 export function seuilsDeSauvegarde(
   combatants: Combatant[],
@@ -145,6 +146,7 @@ export function seuilsDeSauvegarde(
   lieu: HitLocation,
   cat: Catalogue,
 ): SeuilDeSauvegarde[] {
+  const coup = { projectileMagique: attaque === 'magique', magique: coupMagique };
   const octroyes = attaque === 'melee' ? [] : domeWardTraits(combatants, attacker, target, scene);
   // CHOIX D'IMPLÉMENTATION non sourcé — le RAW (LDB 47 l.410) OCTROIE le Trait et reste MUET sur le
   // cumul : ici un Trait ne se possède qu'UNE fois, donc deux dômes couvrants (ou un dôme sur un porteur
@@ -164,8 +166,10 @@ export function seuilsDeSauvegarde(
   }
   return [
     ...[...meilleur.values()].map(({ thr, trait, dome }) => ({ ...D10_AU_MOINS, indice: thr, source: { kind: 'trait' as const, id: trait.id }, dome })),
-    ...sauvegardesDesObjets(target, lieu, attaque === 'magique', cat).map(({ id, sauvegarde: { faces, sens, indice } }) =>
+    ...sauvegardesDesObjets(target, lieu, coup, cat).map(({ id, sauvegarde: { faces, sens, indice } }) =>
       ({ faces, sens, indice, source: { kind: 'qualite' as const, id }, dome: false })),
+    ...sauvegardesDeCoque(target, coup, cat).map(({ id, sauvegarde: { faces, sens, indice } }) =>
+      ({ faces, sens, indice, source: { kind: 'naval' as const, id }, dome: false })),
   ];
 }
 

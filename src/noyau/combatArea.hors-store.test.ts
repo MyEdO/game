@@ -1,15 +1,19 @@
 import { catalogueDuDuel } from './elanDuDuel.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { makeRNG } from '../engine/dice';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { hasCondition } from '../engine/conditions';
 import { battleAreaTargets } from './combatFlow';
 import { elanFixe } from '../engine/elan.testkit';
+import { deFixe, desEnSuite } from '../engine/dice.testkit';
+import { rollTest } from '../engine/tests';
+import { JET_DE_TEST } from '../engine/tests.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaHit } from './combatArea';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { seedBattleRng } from './battleRng';
+import { poserBattleRng, seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { campOf } from '../engine/relations';
@@ -289,5 +293,32 @@ describe('resolveWeaponArea — munition SANS atout d’aire', () => {
     const { lines } = resolveWeaponArea(get, set, mkHit(atk, tgt, w, 14, 4), areaTargets(null, [atk, tgt, near], 2));
     expect(lines).toEqual([]);
     expect(near.wounds.current).toBe(before);
+  });
+});
+
+describe('resolveWeaponArea — arme en jet (EW 19 l.66)', () => {
+  const JET = 'jet-de-test';
+  const catalogue = catalogueDuDuel({ coeur: '4e', regles: {} }, { qualities: [qualiteDeFixture(EXPLOSION, { explosion: 'radius' }), qualiteDeFixture(JET, { jet: true })] });
+  it('chacun, du tireur à la cible et autour d’elle, oppose son Esquive au même jet', () => {
+    const [atk, entre, cible, voisin, loin] = [shooter(), foe('entre', 3, 0), foe('cible', 6, 0), foe('voisin', 7, 0), foe('loin', 3, 2)];
+    const { get, set } = mountBattle([atk, entre, cible, voisin, loin]);
+    const partie = () => ({ ...get(), catalogue });
+    const hit: AreaHit = { ...mkHit(atk, cible, rangedWeapon([{ id: EXPLOSION, value: 2 }, { id: JET }], 40, 6), 0, 6), attaque: rollTest(JET_DE_TEST, 50, 'intermediaire', deFixe(31)) };
+    poserBattleRng({ ...makeRNG(1), int: desEnSuite([95, 1]).int });
+    resolveWeaponArea(partie, set, hit, battleAreaTargets(partie));
+    expect([entre, voisin, cible, loin].map((c) => c.wounds.current < 20)).toEqual([false, true, false, false]);
+  });
+
+  it.each([[1, false], [99, true]])('le héros qu’un siège tient jette son Esquive (%i) dans une fenêtre, sa perte différée : %s', (de, blesse) => {
+    banc = ouvrirLeBanc({ catalogue });
+    const [atk, cible, tenu] = [foe('tireur', 0, 0), foe('cible', 6, 0), shooter('tenu', 7, 0)];
+    const { get, set } = mountBattle([atk, cible, tenu]);
+    const attaque = rollTest(JET_DE_TEST, 50, 'intermediaire', deFixe(31));
+    resolveWeaponArea(get, set, { ...mkHit(atk, cible, rangedWeapon([{ id: EXPLOSION, value: 2 }, { id: JET }], 40, 6), 0, 6), attaque }, battleAreaTargets(get));
+    expect(get().pendingCascade?.participants.map((e) => [e.kind, e.actorId])).toEqual([['esquiveDuJet', 'tenu']]);
+    const vie = () => get().battle!.combatants.find((c) => c.id === 'tenu')!.wounds.current;
+    expect(vie()).toBe(20);
+    draineCascade(get, 20, () => de);
+    expect(vie() < 20).toBe(blesse);
   });
 });

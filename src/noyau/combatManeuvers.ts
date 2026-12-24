@@ -617,7 +617,7 @@ type ReactionDeManoeuvre = Exclude<NonNullable<ManeuverDef['defense']>, 'resist'
 
 /** La réaction que `tgt` oppose à une manœuvre, sa valeur et sa base nue ; `null` : il ne peut pas se défendre
  *  (`cannotDefend`), ou ne peut lancer ce Test. LDB 16 l.135 ; MDG 13 l.612 ; LDB 12 l.160 */
-function reactionDe(tgt: Combatant, defense: ReactionDeManoeuvre, cat: Catalogue): { teste: TestDesigne; valeur: number; base: number } | null {
+export function reactionDe(tgt: Combatant, defense: ReactionDeManoeuvre, cat: Catalogue): { teste: TestDesigne; valeur: number; base: number } | null {
   const teste = maneuverDefenseTest(tgt, defense, cat);
   if (cannotDefend(tgt, cat) || !peutLancerLeTest(tgt, teste)) return null;
   const valeur = maneuverDefenseValue(tgt, defense, cat);

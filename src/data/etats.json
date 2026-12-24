@@ -961,6 +961,10 @@
         "id": {
           "id": "extenue"
         }
+      },
+      {
+        "op": "leverLEffetDurable",
+        "effet": "venin-qui-endort"
       }
     ],
     "passive": [
@@ -994,6 +998,46 @@
                 "ignoreAP": true
               }
             ]
+          }
+        }
+      },
+      {
+        "trigger": "onRoundEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "effetDurable",
+                "id": "venin-qui-endort"
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "woundsCurrent"
+                },
+                "op": "<=",
+                "value": 0
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "inconscient"
+                  }
+                }
+              ]
+            }
           }
         }
       },
@@ -1054,13 +1098,25 @@
             "label": "Empoisonné et Inconscient",
             "argDifficulty": true,
             "gate": {
-              "kind": "compare",
-              "subject": {
-                "who": "target",
-                "condition": "inconscient"
-              },
-              "op": ">",
-              "value": 0
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "condition": "inconscient"
+                  },
+                  "op": ">",
+                  "value": 0
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "effetDurable",
+                    "id": "venin-qui-endort"
+                  }
+                }
+              ]
             },
             "menace": "poison"
           },
@@ -1147,6 +1203,46 @@
             "trigger": "onRoundEnd",
             "on": "soi",
             "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "effetDurable",
+                    "id": "venin-qui-endort"
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "woundsCurrent"
+                    },
+                    "op": "<=",
+                    "value": 0
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "inconscient"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "trigger": "onRoundEnd",
+            "on": "soi",
+            "flow": {
               "kind": "test",
               "test": {
                 "skill": {
@@ -1201,13 +1297,25 @@
                 "label": "Empoisonné et Inconscient",
                 "argDifficulty": true,
                 "gate": {
-                  "kind": "compare",
-                  "subject": {
-                    "who": "target",
-                    "condition": "inconscient"
-                  },
-                  "op": ">",
-                  "value": 0
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "inconscient"
+                      },
+                      "op": ">",
+                      "value": 0
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "effetDurable",
+                        "id": "venin-qui-endort"
+                      }
+                    }
+                  ]
                 },
                 "menace": "poison"
               },
@@ -1259,6 +1367,10 @@
             "id": {
               "id": "extenue"
             }
+          },
+          {
+            "op": "leverLEffetDurable",
+            "effet": "venin-qui-endort"
           }
         ],
         "revientSiSaCauseTient": null,

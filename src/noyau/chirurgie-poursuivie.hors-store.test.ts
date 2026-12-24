@@ -100,6 +100,20 @@ function soigner(mode: 'hemorragique' | 'blessures', jet: number): void {
   draineCascade(s);
 }
 
+it('une extraction : sa propre cible de DR, ses minutes par passe, ni Blessure, ni Hémorragie, ni infection à la fin, ni Blessure critique soldée (RM 31 l.33)', () => {
+  const eclat = { id: 'eclat-loge-de-test', type: 'traumas', label: 'Éclat logé', desc: 'Séquelle de test.', source: { book: 'livre-de-base', page: 1 }, needsSurgery: true, extraction: { drCible: 8, minutes: 30 } };
+  const { catalogue } = s();
+  banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), 'traumas.json': [...collectionDuCatalogue('traumas', catalogue), eclat] as never }));
+  const etat = () => [lePatient().wounds.current, hasCondition(lePatient(), 'hemorragique', s().catalogue), s().gameTime, lePatient().traumas?.length, lePatient().criticalWounds, lePatient().roundsAvantMortParCritiques];
+  opererUnePasse(patient(12, { criticalWounds: 1, roundsAvantMortParCritiques: 2, traumas: [{ uid: 'eclat', traumaId: eclat.id, label: eclat.label, location: 'corps', needsSurgery: true }] as never }), 30);
+  draineCascade(s);
+  expect([s().medic?.surgery?.drCible, ...etat()]).toEqual([8, 12, false, 30, 1, 1, 2]);
+  s().jetRegler('soins', 'mode', 'chirurgie');
+  s().jetLancer('soins');
+  passe(30);
+  expect([s().medic?.surgery, s().pendingCascade, ...etat()]).toEqual([undefined, null, 12, false, 60, 0, 1, 2]);
+});
+
 describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul (LDB 09 l.258-259 ; LDB 10 l.184 ; LDB 12 l.172)', () => {
   it('l’Hémorragie arrêtée puis des Blessures rendues entre deux passes : le cumul gardé, l’opération réussie à sa reprise', () => {
     opererUnePasse(patient(12), 30);

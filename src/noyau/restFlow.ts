@@ -523,7 +523,7 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
   const diseaseName = String(row.meta?.diseaseName ?? '');
   const suivant: DeferredUpkeepTest[] = [];
   const defer = differe(get, set, hero, Number(band.meta?.day), (test) => { suivant.push(test); }, cat);
-  const applique = applyDiseaseEnd(hero, diseaseName, row.result!.success, row.result!.sl, tempsALEntretien(defer, cat), cat);
+  const applique = applyDiseaseEnd(hero, diseaseName, row.result!.success, row.result!.sl, tempsALEntretien(defer, cat), cat, crochetsDeBlessure(get, set).onPerteHorsCoup);
   const dz = hero.diseases?.find((d) => d.id === diseaseName && d.endTestPending);
   if (dz) differerLeTestDeFin(hero, dz, defer, cat);
   return { applique, insert: deferredUpkeepSteps(get(), suivant, ctx.steps.length, cat) };
@@ -1148,7 +1148,7 @@ export function contagionsDesCouchages(
   cat: Catalogue = catalogueDuProcessus(),
 ): ContagionSpec[] {
   return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (expositionDue(h, maladie, jour, cat)
-    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: difficulteDeContraction(maladie, cat), nombre: 1, jour, pourcent }]
+    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: difficulteDeContraction(maladie, h, cat), nombre: 1, jour, pourcent }]
     : []));
 }
 

@@ -21,12 +21,31 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, Weapon, HitLocation } from '../engine/types';
 import { estNavire } from '../engine/coque';
-import { woundsFromHit, rangeBandId } from '../engine/combat';
+import { degatsAuDR, enJet, rangeBandId, woundsFromHit } from '../engine/combat';
+import { estJete, hydrateTR, type TestResult } from '../engine/tests';
+import { campDuJet } from '../engine/journal';
+import { nomDe } from '../engine/nom';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { carreDeLaDistanceAuSegment } from '../geometry/contour';
+import { debordDuCorps, rayonDuCorps } from './monde/footprint';
+import { memeNiveau } from './monde/espaceDeLaScene';
+import { reagirSansFenetre } from './testSansFenetre';
+import { reactionDe } from './combatManeuvers';
+import { resoudreOppositionDeCascade } from './cascade';
+import { defenseSurfaced } from './netOwnership';
+import { conditionsTenues } from './soldeDuJet';
+import { touchActors } from './combatOrParty';
+import { inBattleId } from './monde/combatants';
+import { battleRng } from './battleRng';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { garanti } from '../lib/garanti';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { entreeDOppositionFigee, pushBand } from './rollSeam';
 import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
-import { sceneMetresPerTile, type Echelle } from '../geometry/grid';
+import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { paIgnoresParLaTouche, porteeDeTir, type JetPourToucher } from '../engine/items';
 import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
-import { rayonDuDisque } from '../engine/grid';
+import { porteeEnCases, rayonDuDisque } from '../engine/grid';
 import type { Scene } from './monde/scene';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { isOutOfAction } from '../engine/conditions';
@@ -62,6 +81,8 @@ export interface AreaHit {
   /** DR (Degrés de Réussite) du jet de tir — propagé aux effets `onHit` des cibles de zone (`ctx.issue`) pour
    *  les échelles `valuePerSL` (Canon à flammes nain : « 2 + DR En flammes », ADE II 8 l.243). Absent → 0. */
   margin?: number;
+  /** Le Test d'attaque, auquel chaque cible d'un jet oppose son Esquive. EW 19 l.66 */
+  attaque?: TestResult;
 }
 
 /**
@@ -97,9 +118,53 @@ export function areaTargets(scene: Scene | null, combatants: Combatant[], echell
   };
 }
 
+/** Les combattants que le jet tiré de `depuis` à `vers` traverse, `aire` déjà prise. EW 19 l.66 */
+function surLeTrajet(scene: Scene, combattants: readonly Combatant[], hit: AreaHit, aire: readonly Combatant[], cat: Catalogue): Combatant[] {
+  const depuis = hit.attacker.pos;
+  const vers = hit.center ?? hit.primaryTarget?.pos;
+  if (!depuis || !vers) return [];
+  const mpt = sceneMetresPerTile(scene);
+  const demiCase = scene.deplacement === 'libre' ? porteeEnCases(rayonDuCorps({}, mpt, cat), echelleDe(scene)) : 0.5;
+  return combattants.filter((c) => c.pos && c.id !== hit.attacker.id && c.id !== hit.primaryTarget?.id && !aire.includes(c) && !isOutOfAction(c, cat)
+    && memeNiveau(scene, vers, c.pos) && Math.sqrt(carreDeLaDistanceAuSegment(c.pos, depuis, vers)) - debordDuCorps(scene, c, cat) <= demiCase);
+}
+
+/** Le jet pris par `cibles` : chacune y oppose son Esquive, en une bande pour celles qu'un siège tient (`esquiveDuJet`),
+ *  sans fenêtre pour les autres ; contre qui ne peut esquiver, l'attaque est un Test simple. EW 19 l.66 ; LDB 16 l.135 */
+function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, cibles: readonly Combatant[], attaque: TestResult, qualite: string): EntreeDuJournal[] {
+  const cat = get().catalogue;
+  const { attacker, weapon } = hit;
+  const adverse = { aT: attaque, attackerName: nomDe(attacker), attackerLabel: dataLabel(weapon.label) };
+  const reactions = cibles.map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat) }));
+  const tenues = reactions.flatMap(({ cible, reaction }) => (reaction && defenseSurfaced(get(), cible) ? [{ cible, test: reaction.teste }] : []));
+  if (tenues.length) {
+    const whenHolds = conditionsTenues(get());
+    pushBand(get, set, (index) => ({
+      id: `esquiveDuJet-${attacker.id}-${index}`, kind: 'esquiveDuJet', label: adverse.attackerLabel,
+      stake: combatStakeRef('esquive-du-jet', {}, cat), difficulty: 'intermediaire',
+      porteurs: tenues.map(({ cible, test }) => ({ actor: cible, ligne: { test, whenHolds, combat: { kind: 'test' } } })),
+      meta: {
+        opposed: { ...adverse, attackerId: attacker.id },
+        esquiveDuJet: { attaquantId: attacker.id, arme: structuredClone(weapon), jet: hit.jet, location: hit.location, qualite, ...(hit.margin != null ? { margin: hit.margin } : {}) },
+      },
+    }));
+  }
+  const toucher = (cible: Combatant, dr: number): EntreeDuJournal[] => hitSecondary(get, set, hit, cible, degatsAuDR(attacker, weapon, attaque.roll, dr, cat), qualite);
+  return reactions.flatMap(({ cible, reaction }) => {
+    if (!reaction) return attaque.success ? toucher(cible, attaque.sl) : [];
+    if (tenues.some((c) => c.cible === cible)) return [];
+    return reagirSansFenetre(get, set, cible, reaction, attaque, battleRng(), (jet, opposition) => [
+      entreeDOppositionFigee(adverse, campDuJet(nomDe(cible), { teste: reaction.teste, difficulte: 'intermediaire' }, jet), opposition.winner, cat),
+      ...(opposition.attackerWins ? toucher(cible, opposition.netSL) : []),
+    ]);
+  });
+}
+
 /** Porte à une cible SECONDAIRE la touche de Dégâts `damage`, au nom de la qualité `qualite` qui la prend, et les effets de
  *  touche de l'arme, dus à 0 Blessure compris (ADE II 08 l.243) ; rend leurs faits. LDB 62 l.254 ; AA 08 l.93 */
-function hitSecondary(get: Get, set: SetFn, hit: AreaHit, victim: Combatant, damage: number, qualite: string): EntreeDuJournal[] {
+function hitSecondary(
+  get: Get, set: SetFn, hit: Pick<AreaHit, 'attacker' | 'weapon' | 'location' | 'jet' | 'margin'>, victim: Combatant, damage: number, qualite: string,
+): EntreeDuJournal[] {
   const { attacker, weapon, location, jet, margin } = hit;
   const cat = get().catalogue;
   const blessures = woundsFromHit(weapon, victim, location, damage, -paIgnoresParLaTouche(victim, location, weapon, jet, cat), 'aucun' in weapon.damage || estNavire(victim, cat) ? 0 : 1, attacker, cat); // LDB 13 l.159 ; LDB 62 l.76 ; MDG 13 l.605
@@ -145,9 +210,41 @@ export function resolveWeaponArea(
   // ── Explosion : toutes les cibles candidates, sans plafond d'Indice. LDB 62 l.254 ; CRB 086 l.212 ──
   const expl = quals.find((r) => r.caps?.explosion);
   if (expl) {
-    for (const victim of targetsFor(expl)(hit, cat).slice(0, hit.ciblesPayees))
+    const aire = targetsFor(expl)(hit, cat).slice(0, hit.ciblesPayees);
+    if (hit.attaque && enJet(weapon, cat)) {
+      lines.push(...prendreDansLeJet(get, set, hit, [...aire, ...(scene ? surLeTrajet(scene, battle?.combatants ?? [], hit, aire, cat) : [])], hit.attaque, expl.id));
+      return { lines };
+    }
+    for (const victim of aire)
       lines.push(...hitSecondary(get, set, hit, victim, hit.damage, expl.id));
   }
 
   return { lines };
 }
+
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = ['esquiveDuJet'] as const;
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    /** Chaque rangée qui n'esquive pas prend les Dégâts du jet à la marge de son opposition. EW 19 l.66 */
+    esquiveDuJet: (get, set, step) => {
+      const touche = garanti(step.meta?.esquiveDuJet, step.id, 'touche du jet');
+      const { aT } = garanti(step.meta?.opposed, step.id, 'jet d’attaque figé');
+      const attacker = inBattleId(get().battle, touche.attaquantId);
+      if (!attacker) return;
+      const cat = get().catalogue;
+      const journal: EntreeDuJournal[] = [];
+      for (const rangee of step.participants ?? []) {
+        const cible = inBattleId(get().battle, rangee.id);
+        if (!cible || !estJete(rangee.result) || rangee.result.success) continue;
+        const { netSL } = resoudreOppositionDeCascade(hydrateTR({ ...rangee.result, base: rangee.base }, cat), { aT }, rangee.base);
+        journal.push(...hitSecondary(get, set, { attacker, weapon: touche.arme, location: touche.location, jet: touche.jet, ...(touche.margin != null ? { margin: touche.margin } : {}) },
+          cible, degatsAuDR(attacker, touche.arme, aT.roll, netSL, cat), touche.qualite));
+      }
+      set(touchActors(get()));
+      return { applique: journal };
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+} satisfies FragmentDeTables;

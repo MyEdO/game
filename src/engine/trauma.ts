@@ -912,14 +912,21 @@ export function surgeryTraumas(c: Combatant): Trauma[] {
   return (c.traumas ?? []).filter((t) => t.needsSurgery);
 }
 
+/** L'extraction que demande la séquelle `uid` de `c`, `undefined` pour une plaie. RM 31 l.33 */
+export function extractionDe(c: Combatant, uid: string | undefined, cat: Catalogue): TraumaFiche['extraction'] {
+  const fiche = c.traumas?.find((t) => t.uid === uid)?.traumaId;
+  return fiche === undefined ? undefined : traumaFicheById(fiche, cat).extraction;
+}
+
 /** Retire le trauma chirurgical d'`uid` donné PARMI les blessures chirurgicales (le joueur choisit
  *  quelle Blessure Critique opérer s'il y en a plusieurs), opération réussie ;
  *  décrémente `criticalWounds`. Mute `c`, rend le fait de sa guérison. Les dégâts et l'Infection de l'opération (LDB 10 l.184)
  *  sont appliqués par l'appelant (`medicFlow`) : ils dépendent de `loseWounds`/`poserLEtat`, hors de ce module pur. */
 export function removeSurgicalTrauma(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): Applique {
   const t = garanti(surgeryTraumas(c).find((x) => x.uid === uid), uid, 'plaie opérée');
+  const extraite = extractionDe(c, uid, cat);
   c.traumas = (c.traumas ?? []).filter((x) => x !== t);
-  if (!t.critiqueId && !t.cosmetic) decompterUnCritiqueGueri(c); // une cicatrice n'est pas une Blessure critique comptée (déjà décomptée à la guérison)
+  if (!t.critiqueId && !t.cosmetic && !extraite) decompterUnCritiqueGueri(c); // une cicatrice n'est pas une Blessure critique comptée (déjà décomptée à la guérison)
   return [entreeDeGuerison(c, t), ...(t.critiqueId ? solderLesCritiques(c, cat) : [])];
 }
 

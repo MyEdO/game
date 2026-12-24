@@ -14,7 +14,6 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
-import { traitsPortes } from '../engine/talentsPossedes';
 import { elanDe } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -613,7 +612,7 @@ function sortsDissipables(ctx: ActionSelectorCtx): DispellableSpell[] {
 
 /** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */
 const manoeuvresSurSoiJouables = (battle: BattleState, active: Combatant, activation: ManeuverDef['activation'], cat: Catalogue): ManeuverDef[] =>
-  selfManeuversOf(traitsPortes(active, cat), cat).filter((m) => m.activation === activation && manoeuvreSurSoiJouable(battle, active, m, cat));
+  selfManeuversOf(active, cat).filter((m) => m.activation === activation && manoeuvreSurSoiJouable(battle, active, m, cat));
 
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des
  *  fonctions déjà écrites. */

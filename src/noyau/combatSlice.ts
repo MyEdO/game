@@ -7,7 +7,6 @@ import { jouerLeLancer } from './contactDuSort';
 import { accorderLaStation, descendreDuBord, prendreStation, stationLibre, stationsAPrendre } from './stationABord';
 import { accueilDuGroupe } from './accueil';
 import type { IdDIntimidation } from './designations';
-import { traitsPortes } from '../engine/talentsPossedes';
 import { ancreDeLaZdE } from '../engine/spellRange';
 import { elanDe, libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -1565,7 +1564,7 @@ export function createCombatSlice(get: Get, set: Set) {
     manoeuvrerSurSoi: (maneuverId: string) => {
       const battle = get().battle!;
       const active = activeCombatant(battle)!;
-      const def = garanti(selfManeuversOf(traitsPortes(active, get().catalogue), get().catalogue).find((m) => m.id === maneuverId), maneuverId, 'manœuvre sur soi admise');
+      const def = garanti(selfManeuversOf(active, get().catalogue).find((m) => m.id === maneuverId), maneuverId, 'manœuvre sur soi admise');
       set({ battle: { ...battle, action: null } }); // referme le menu
       jouerLaManoeuvre(get, set, active, { def, indice: 0 }, null, garanti(avantageDebite(battle, active, def), maneuverId, 'prix de la manœuvre admise'), active);
     },
@@ -2445,7 +2444,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Initiative du cœur 4e à l'ouverture (`rollInitiative`) ; celle du cœur 5e se tire par la porte après la pose du
       // combat (`ouvrirLaPhaseDInitiative`). LDB 13 l.29 ; CRB 033 l.29
       const phaseDInitiative = coeurDeLaPartie(get().catalogue) === '5e';
-      if (!phaseDInitiative) for (const c of all) c.initiative = rollInitiative(c, battleRng(), cat);
+      if (!phaseDInitiative) for (const c of all) c.initiative = rollInitiative(c, all, battleRng(), cat);
       prendreLesPostures(scene, all, get().catalogue);
       const order = phaseDInitiative ? [] : ordreDOuverture(all, scene, get().catalogue);
       const battle: BattleState = {

@@ -619,14 +619,16 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   return out;
 }
 
-/** Une clôture, puis le Test que joue le coup d'un objet, dont la condition lit la valeur d'un état énuméré réellement
- *  présent au narratif. */
+/** Une clôture, puis le Test que joue le coup d'un objet et le Sort qu'il lance sans Test, dont la condition lit la valeur
+ *  d'un état énuméré réellement présent au narratif. */
 function ecrituresDesEtatsLus(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   const narratif = presser(presser(narratifMisEnPlace(), 'document/scene'), 'document/narratif');
   const cloture = ajouter(narratif, 'clotures', out);
   jouerLEtatLu(cloture, 'valeur/when/', out);
-  jouerLeModificateur(presser(ajouter(narratif, 'objets', []), 'valeur/onHitEffects/ajouter'), 'valeur/onHitEffects/0/flow/', out);
+  const objet = ajouter(narratif, 'objets', []);
+  jouerLeModificateur(presser(objet, 'valeur/onHitEffects/ajouter'), 'valeur/onHitEffects/0/flow/', out);
+  jouerLEtatLu(jouer(objet, gesteDuChoix(objet, 'valeur/lecture/forme', (v) => estObjet(v) && 'sansTest' in v)), 'valeur/lecture/condition/', out);
   return out;
 }
 

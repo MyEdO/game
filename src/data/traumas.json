@@ -1089,5 +1089,45 @@
       "page": 174,
       "note": "Entrée issue du Tableau des Critiques à la Tête (LDB 18), section p.174."
     }
+  },
+  {
+    "id": "balle-anti-magie-logee",
+    "type": "traumas",
+    "label": "Balle anti-magie logée",
+    "needsSurgery": true,
+    "extraction": {
+      "drCible": 8,
+      "minutes": 30
+    },
+    "passiveKind": "magique",
+    "ops": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "langue",
+          "spec": "magick"
+        },
+        "bonus": -8
+      }
+    ],
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "31",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "for-want-of-a-nail",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "27c20ea8d5ba84df"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 96,
+      "note": "RM 31 l.33"
+    }
   }
 ]

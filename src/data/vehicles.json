@@ -4986,6 +4986,89 @@
     "sommetDesVues": -207
   },
   {
+    "id": "vaisseau-fantome",
+    "type": "vehicles",
+    "label": "Vaisseau fantôme",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "skeleton-crew",
+      "page": 21,
+      "note": "SKC 23 l.27-33"
+    },
+    "descRef": {
+      "book": "skeleton-crew",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-shadewraith",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "08847bf2447dc4a7"
+        }
+      ]
+    },
+    "maison": "Navire unique, jamais vendu ; le livre ne dit pas la spécialisation de Voile qu’il demande, celle du croiseur lui est donnée. Ses dix grands canons sont des postes que la scène qui le met à l’eau lui donne.",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 9,
+        "crew": 15,
+        "spec": "croiseur"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 47,
+        "B": 70
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 60,
+      "manoeuvre": 1,
+      "lengthM": 55,
+      "capacity": 500,
+      "traits": [
+        {
+          "id": "belier"
+        },
+        {
+          "id": "renforce"
+        },
+        {
+          "id": "solide"
+        },
+        {
+          "id": "a-demi-reel"
+        }
+      ]
+    }
+  },
+  {
     "id": "barge-a-vapeur",
     "type": "vehicles",
     "label": "Barge à vapeur",

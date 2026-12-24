@@ -163,8 +163,9 @@ export function poserLeTempsDeLaFiche(
  */
 export function applyDiseaseEnd(
   c: Combatant, diseaseName: string, success: boolean, sl: number, ouvrir: OuvreurDeTemps, cat: Catalogue = catalogueDuProcessus(),
+  perdre: NonNullable<OpsCtx['onPerteHorsCoup']> = perteSansCritique(cat),
 ): EntreeDuJournal[] {
-  const log = applyDiseasePersist(c, diseaseName, success, sl, ouvrir, cat);
+  const log = applyDiseasePersist(c, diseaseName, success, sl, ouvrir, cat, perdre);
   log.push(...syncDerivedConditions(c, cat));
   return log;
 }
