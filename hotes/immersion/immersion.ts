@@ -70,6 +70,7 @@ import { eclairer, ENERGIE_EN_THREE, LOIN_DE_L_OEIL, PRES_DE_L_OEIL } from './lu
 import { imagesDuKit, imagesDuVolume, matiereDuKit, matiereDuVolume, texturesDEmblemes, texturesServies } from './matieres';
 import { geometrieDuMaillage, ouvrirLeSol } from './monde';
 import { maillageDuLot } from './lotDuBati';
+import { suivreLaPortee } from './portee';
 import { lens } from './optique';
 import { poserLesPortes, type EtatDesPortes, type Passant } from './portes';
 import { suivreLesEscaliers } from './escaliers';
@@ -292,11 +293,15 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   monde.traverse((o) => {
     if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
   });
+  const proches: Parameters<typeof suivreLaPortee>[0][number][] = [];
   for (const lot of altitude ? [...lots, ...lotsDuTerrain(altitude, origine)] : lots) {
-    monde.add(await maillageDuLot(lot, matiere));
+    const maillage = await maillageDuLot(lot, matiere);
+    monde.add(maillage);
+    if (lot.portee !== 'loin') proches.push({ maillage, portee: lot.portee });
     await respirer();
   }
   ensemble.add(monde);
+  const accorderLaPortee = suivreLaPortee(proches);
   const fumer = fumees(scene, altitude ? cheminees.map(([x, y, z]) => [x, y + altitude.a(x, z), z]) : cheminees, origine);
 
   ville?.signal.throwIfAborted();
@@ -359,10 +364,16 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     porteur.position.y = survol ? 0 : altitudeA(camera.position.x, camera.position.z, camera.position.y - oeilDuVisiteurM);
     porteur.updateMatrixWorld();
   }
+  /** Montre de la ville ce qui se voit d'où se tient l'œil ; de haut, le dedans qu'ouvre la coupe. */
+  function montrerLesProches() {
+    const oeil = camera.getWorldPosition(new Vector3());
+    if (accorderLaPortee(oeil, tranche.parent ? 1.5 * (oeil.y - tranche.position.y) : 0)) rendu.shadowMap.needsUpdate = true;
+  }
   function dessiner() {
     if (!visible() || !peindre || !(oeil || survol)) return;
     aDessiner = false;
     elever();
+    montrerLesProches();
     if (ciel) {
       const instant = instantDuCiel();
       ciel.actualiser(camera, instant);
@@ -628,6 +639,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     }
     await respirer();
     ciel?.actualiser(camera, instantDuCiel());
+    montrerLesProches();
     await prechauffer(rendu, scene, ensemble, respirer, (part) => avancer(0.7 + 0.3 * part));
     taille.observe(racine);
     ajuster();

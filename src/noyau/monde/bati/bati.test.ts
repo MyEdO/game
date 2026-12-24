@@ -604,9 +604,18 @@ describe('les morceaux du bâti', () => {
     const decors = decorsDuBati(scene, cat), dUnCoup = atelierDuMorceau([scene, decors]), parMorceaux = atelierDuMonde(scene, decors);
     const { lots: attendus, ...reste } = dUnCoup, { lots, ...bati } = parMorceaux;
     expect(bati).toEqual(reste);
-    const triangles = (l: typeof lots) => l.flatMap(({ tranche, mat, positions, normales, couleurs, uv, indices }) => Array.from({ length: indices.length / 3 }, (_, i) =>
-      [tranche, mat, ...Array.from(indices.subarray(3 * i, 3 * i + 3), (k) => [positions, normales, couleurs].flatMap((c) => [...c.subarray(3 * k, 3 * k + 3)]).concat(...uv.subarray(2 * k, 2 * k + 2)))].join())).sort();
+    const triangles = (l: typeof lots) => l.flatMap(({ tranche, portee, mat, positions, normales, couleurs, uv, indices }) => Array.from({ length: indices.length / 3 }, (_, i) =>
+      [tranche, portee, mat, ...[...indices.subarray(3 * i, 3 * i + 3)].flatMap((k) =>
+        ([[positions, 3], [normales, 4], [couleurs, 3], [uv, 2]] as const).flatMap(([c, n]) => [...c.subarray(n * k, n * (k + 1))]))].join())).sort();
     expect(triangles(lots)).toEqual(triangles(attendus));
+  });
+
+  it('rangent leurs lots par portée : la masse se voit de loin, les baguettes de près, le dedans à part', () => {
+    const { lots } = batir(40, [maison('logis', rectangle(10, 10, 20, 18))]);
+    const sommets = (portee: (typeof lots)[number]['portee']) => lots.filter((l) => l.portee === portee).reduce((n, l) => n + l.positions.length / 3, 0);
+    expect(lots.filter((l) => l.portee === 'loin').map((l) => l.mat)).toEqual(expect.arrayContaining(['roof', 'mortar']));
+    expect(sommets('pres')).toBeGreaterThan(sommets('loin'));
+    expect(sommets('dedans')).toBeGreaterThan(0);
   });
 });
 
