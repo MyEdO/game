@@ -50,10 +50,10 @@ export const FACONS_DE_PESER = ['charme', 'intimidation'] as const;
 export type FaconDePeser = (typeof FACONS_DE_PESER)[number];
 
 /** Les tentatives au bout desquelles une voix est hostile, et n'écoute plus. Valeur maison. EERC 100 l.63 */
-const TENTATIVES_AVANT_L_HOSTILITE = 4;
+export const TENTATIVES_AVANT_L_HOSTILITE = 4;
 /** Le Statut qu'exige un siège, le délai de son élection et celui entre deux propositions d'un même élu, en jours. Valeurs maison.
  *  EDO 10 l.27 ; MSR 04 l.303 */
-const STATUT_D_UN_CONSEILLER: Status = { tier: 'argent', standing: 3 };
+export const STATUT_D_UN_CONSEILLER: Status = { tier: 'argent', standing: 3 };
 const DELAI_D_UNE_ELECTION = 16;
 const DELAI_ENTRE_PROPOSITIONS = 32;
 /** L'humeur des habitants au-dessous de laquelle un élu de la partie remet son siège en jeu. Valeur maison. EERC 108 l.17-23 */
@@ -103,7 +103,7 @@ export function refusDeVoter(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, 
 }
 
 /** Les places du siège `siege` que des héros peuvent encore prendre : il se pourvoit par un choix, et vote. PUR. MSR 04 l.303 */
-const placesLibres = (s: VilleEnJeu, lieu: IdDeLieu, siege: Siege): number =>
+export const placesLibres = (s: VilleEnJeu, lieu: IdDeLieu, siege: Siege): number =>
   (siege.sansVote || siege.pourvu === 'fonction' || siege.pourvu === undefined ? 0 : (siege.poids ?? 1) - siegesTenus(s, lieu, siege.id).length);
 
 /** Ce qui refuse au héros `herosId` de briguer le siège `siege` ; `null` : l'élection s'ouvre. PUR. MSR 04 l.303 ; EDO 10 l.27-31 */
@@ -113,20 +113,24 @@ export function refusDeBriguer(s: VilleEnJeu, id: IdDeCompagnie, herosId: string
   const vise = la.g.sieges.find((x) => x.id === siege);
   if (siegeDuHeros(s, la.lieu, herosId) !== undefined) return { motif: 'dejaAuConseil' };
   if (!vise || placesLibres(s, la.lieu, vise) <= 0) return { motif: 'siegeFerme' };
-  if (villeDe(s, la.lieu, la.g).scrutins?.[siege]) return { motif: 'electionOuverte' };
+  const { scrutins = {} } = villeDe(s, la.lieu, la.g);
+  if (scrutins[siege] || Object.values(scrutins).some((x) => x.candidat.id === herosId)) return { motif: 'electionOuverte' };
+  const { ouvertA } = vise;
+  const classe = entreeDe('careers', la.heros.career, catalogueDu(s))?.class.id;
+  if (ouvertA && !ouvertA.some((c) => c.id === classe)) return { motif: 'siegeDUneAutreClasse', classes: ouvertA.map((c) => c.id) };
   return statusMeets(statutTenu(la.heros, catalogueDu(s)), STATUT_D_UN_CONSEILLER) ? null : { motif: 'statutTropBas', statut: STATUT_D_UN_CONSEILLER };
 }
 
-/** Ce qui refuse au héros `herosId` de proposer l'affaire `affaire` ; `null` : le conseil l'aura à trancher. Seule une affaire qui ne naît pas
+/** Ce qui refuse au héros `herosId` de proposer l'affaire `affaire`, dont il défend l'issue `issue` ; `null` : le conseil l'aura à trancher. Seule une affaire qui ne naît pas
  *  d'elle-même se propose. PUR. EDO 10 l.27 */
-export function refusDeProposer(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, affaire: string): RaisonDuRefus | null {
+export function refusDeProposer(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, affaire: string, issue: string): RaisonDuRefus | null {
   const la = auConseil(s, id, herosId);
   if ('refus' in la) return la.refus;
   const seigneur = tenueParLaPartie(s, la.lieu, id);
   if (!seigneur && siegeDuHeros(s, la.lieu, herosId) === undefined) return { motif: 'sansVoixAuConseil' };
   const visee = entreeDe('affairesDeVille', affaire, catalogueDu(s));
   const { affaires, proposition = -Infinity } = villeDe(s, la.lieu, la.g);
-  if (!visee || visee.quand || affaires?.[affaire]) return { motif: 'sansAffaire' };
+  if (!visee || visee.quand || affaires?.[affaire] || !visee.issues.some((i) => i.id === issue)) return { motif: 'sansAffaire' };
   return !seigneur && s.gameTime < proposition + DELAI_ENTRE_PROPOSITIONS * MINUTES_PER_DAY ? { motif: 'propositionRecente' } : null;
 }
 
@@ -140,6 +144,17 @@ function direLaVoix(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, cle: st
   });
 }
 
+/** Le Test du héros `heros` sur la voix `voix`, à la façon `facon` : un cran plus dur à chaque tentative que la voix a essuyée. EERC 100 l.63 */
+export function etapeDeLaVoix(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, heros: Combatant, { deliberation, voix, issue, facon }: { deliberation: string; voix: string; issue: string; facon: FaconDePeser }) {
+  const cat = catalogueDu(s);
+  const test = testDeRegle(REGLE_DES_VOIX.id, facon, cat);
+  const nom = voix === SEIGNEUR ? g.seigneur?.label : g.sieges.find((x) => x.id === voix)?.label;
+  return garanti(monoStep({
+    id: `voix-${lieu}-${voix}`, kind: 'voix', label: dataLabel(nom ?? g.label), actor: heros, difficulty: easeDifficulty(test.difficulty, -(villeDe(s, lieu, g).tentatives?.[voix] ?? 0)),
+    ligne: { test: { skill: test.skill } }, stake: derivedStake(REGLE_DES_VOIX, cat), meta: { lieu, deliberation, voix, decision: issue },
+  }, cat), voix, 'Test sur la voix');
+}
+
 /** Les verbes d'un héros au conseil d'une ville. */
 export function creerActionsDuConseil(get: Get, set: Set) {
   return {
@@ -148,14 +163,7 @@ export function creerActionsDuConseil(get: Get, set: Set) {
       const refus = refusDePeser(s, compagnie, herosPlaceId, deliberation, voix, issue);
       if (refus) return void refuserGeste(get, set, refus);
       const { lieu, g, heros } = auConseil(s, compagnie, herosPlaceId) as Extract<AuConseil, { lieu: unknown }>;
-      const cat = catalogueDu(s);
-      const test = testDeRegle(REGLE_DES_VOIX.id, facon, cat);
-      const tentatives = villeDe(s, lieu, g).tentatives?.[voix] ?? 0;
-      const nom = voix === SEIGNEUR ? g.seigneur!.label : g.sieges.find((x) => x.id === voix)!.label;
-      const step = garanti(monoStep({
-        id: `voix-${lieu}-${voix}`, kind: 'voix', label: dataLabel(nom), actor: heros, difficulty: easeDifficulty(test.difficulty, -tentatives),
-        ligne: { test: { skill: test.skill } }, stake: derivedStake(REGLE_DES_VOIX, cat), meta: { lieu, deliberation, voix, decision: issue },
-      }, cat), voix, 'Test sur la voix');
+      const step = etapeDeLaVoix(s, lieu, g, heros, { deliberation, voix, issue, facon });
       openSequence(get, set, { title: dataLabel(g.label), purpose: 'test', steps: [step] });
     },
     voterAuConseil: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, deliberation: IdDeDeliberation, issue: IdDIssue) => {
@@ -172,13 +180,13 @@ export function creerActionsDuConseil(get: Get, set: Set) {
       const { lieu, g } = auConseil(s, compagnie, herosPlaceId) as Extract<AuConseil, { lieu: unknown }>;
       ouvrirLeScrutin(get, set, lieu, g, placeVisee, herosPlaceId);
     },
-    proposerUneAffaire: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, affaire: IdDAffaireDeVille) => {
+    proposerUneAffaire: (compagnie: IdDeCompagnie, herosPlaceId: IdDeHerosPlace, affaire: IdDAffaireDeVille, issue: IdDIssue) => {
       const s = get();
-      const refus = refusDeProposer(s, compagnie, herosPlaceId, affaire);
+      const refus = refusDeProposer(s, compagnie, herosPlaceId, affaire, issue);
       if (refus) return void refuserGeste(get, set, refus);
       const { lieu, g } = auConseil(s, compagnie, herosPlaceId) as Extract<AuConseil, { lieu: unknown }>;
       const { delai } = garanti(entreeDe('affairesDeVille', affaire, catalogueDu(s)), affaire, 'affaire proposée');
-      ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, proposition: s.gameTime, affaires: { ...v.affaires, [affaire]: { echeance: s.gameTime + delai * MINUTES_PER_DAY } } }));
+      ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, proposition: s.gameTime, affaires: { ...v.affaires, [affaire]: { echeance: s.gameTime + delai * MINUTES_PER_DAY, dites: { [tenueParLaPartie(s, lieu, compagnie) ? SEIGNEUR : herosPlaceId]: issue } } } }));
     },
   } satisfies FabriqueDuNoyau;
 }

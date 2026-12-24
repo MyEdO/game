@@ -17,6 +17,9 @@ const D_UNE_AFFAIRE = { raison: 'une forme des affaires d’une ville : seul leu
 /** L'impôt par tête d'un lieu. EDOC 05 l.238-240 */
 export const niveauDImpotSchema = nommerNoeud(enumNomme({ bas: 'bas', ordinaire: 'ordinaire', haut: 'haut' }), { nom: 'impôt' });
 
+/** Ce que la ville fait de ses rues. MCLB 02 l.2304 */
+export const soinDesRuesSchema = nommerNoeud(enumNomme({ tenues: 'tenues', laissees: 'laissées à l’abandon' }), { nom: 'soin des rues' });
+
 /** Ce que la ville fait des cargaisons à ses portes : les fouiller à une table (`MapPlace.controle`), ou les laisser passer. EDOC 05 l.240 */
 const portesDeLaVilleSchema = structureDuDomaine(nommerChamps(z.strictObject({ controle: ref('table', undefined, 'tiree').optional() }), {
   controle: { label: 'Fouille des cargaisons', hint: 'Vide : elles passent' },
@@ -46,19 +49,29 @@ export const naissanceDAffaireSchema = structureDuDomaine(nommerChamps(z.strictO
   menace: { label: 'L’ennemi approche', hint: 'Et la milice n’est pas encore aux travaux' },
 }), D_UNE_AFFAIRE);
 
+/** Les hommes en armes qu'une décision demande pour être tenue, et ce que les habitants en pensent sans eux. EERC 108 l.39 */
+const tenueDIssueSchema = structureDuDomaine(nommerChamps(z.strictObject({ hommes: z.number().int().min(1), sinon: facteurDuneJaugeDeLieuSchema }), {
+  hommes: { label: 'Hommes en armes au lieu' },
+  sinon: { label: 'Sans eux' },
+}), D_UNE_AFFAIRE);
+
 /** Ce qu'une issue fait au lieu. */
 export const effetsDIssueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   humeur: facteurDuneJaugeDeLieuSchema.optional(),
+  tenue: tenueDIssueSchema.optional(),
   impot: niveauDImpotSchema.optional(),
   guet: z.number().int().min(-100).max(100).optional(),
   corvee: z.literal(true).optional(),
   portes: portesDeLaVilleSchema.optional(),
+  rues: soinDesRuesSchema.optional(),
 }), {
   humeur: { label: 'Sur l’humeur des habitants' },
+  tenue: { label: 'Demande des hommes', hint: 'Trop peu d’hommes : son effet sur l’humeur change' },
   impot: { label: 'Porte l’impôt à' },
   guet: { label: 'Complet du Guet', hint: 'En plus ou en moins, en pour cent' },
   corvee: { label: 'Met la milice aux travaux', hint: 'Tant que l’ennemi menace' },
   portes: { label: 'Aux portes' },
+  rues: { label: 'Les rues' },
 }), D_UNE_AFFAIRE);
 
 /** Une issue proposée au vote. */

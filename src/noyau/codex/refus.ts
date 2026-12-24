@@ -194,6 +194,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'leveeAuPlafond':
     case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
     case 'statutTropBas': return { statut: libelleDuStatut(r.statut) };
+    case 'siegeDUneAutreClasse': return { classes: r.classes.map((id) => refLabel('classes', { id }, undefined, cat)).join(', ') };
     case 'travailFini': return { travail: refLabel('massBattleTravaux', r.travail, undefined, cat) };
     case 'equipeComplete': return { travail: refLabel('massBattleTravaux', r.travail, undefined, cat), places: r.places };
     case 'posteRefuseDeServir': return { poste: t(`tour.poste.${r.poste}`) };

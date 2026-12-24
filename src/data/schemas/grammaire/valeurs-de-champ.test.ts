@@ -123,9 +123,10 @@ const NOMMES = [
   // `jauges.json › porteur` : qui tient la jauge.
   'navire|personnage|lieu',
   // `jauges.json › circonstances[].fait` (#7672) : le constat qu'une jauge de lieu lit. EERC 108 l.17
-  'corvee|sansCorvee|guetAuComplet|guetDegarni|indemnise|impotHaut|impotBas',
-  // Le gouvernement d'un lieu et les affaires d'une ville (#7769). EERC 100 l.63 ; EDOC 05 l.238-240 ; MSR 04 l.303
+  'corvee|sansCorvee|guetAuComplet|guetDegarni|indemnise|impotHaut|impotBas|ruesLaissees',
+  // Le gouvernement d'un lieu et les affaires d'une ville (#7769). EERC 100 l.63 ; EDOC 05 l.238-240 ; MSR 04 l.303 ; MCLB 02 l.2304
   'bas|ordinaire|haut',
+  'tenues|laissees',
   'commerce|foi|humbles|ordre|defense|impot|etrangers',
   'election|nomination|fonction|rotation',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.

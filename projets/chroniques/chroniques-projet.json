@@ -4,7 +4,7 @@
  "label": "Chroniques",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 10 l.500), Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
+ "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 10 l.500), Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; ce que les livres taisent des conseils des villes : les penchants de chaque voix, la répartition des treize sièges de Kemperbad entre marchands, artisans, familles et cultes (EDOC 05 l.110), la voix du bourgmestre d’Ubersreik et l’opposition de Dame Nacht, qui y tient le véritable pouvoir (WH4_FR_BI_Livre_Ubersreik, ch. 1), la constance des débardeurs de Bögenhafen contre les conducteurs, écrite en penchants contraires (EDO 10 l.53), les classes de carrière à qui s’ouvre un siège à pourvoir, et le Baronnet de Diesdorf encore en vie, valeurs d’adaptation MyEdO/game#7769",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -88986,8 +88986,37 @@
       {
        "id": "teugen",
        "label": "Johannes Teugen",
-       "corps": "Les quatre grandes familles",
-       "poids": 4,
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "haagen",
+       "label": "Jochen Haagen",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "ruggbroder",
+       "label": "Heironymus Ruggbroder",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "humbles": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "steinhager",
+       "label": "Franz Steinhäger",
+       "corps": "Guilde des Marchands",
        "penchants": {
         "commerce": 2,
         "impot": 1
@@ -89006,13 +89035,54 @@
        "pourvu": "rotation"
       },
       {
-       "id": "autres-guildes",
-       "label": "Les chefs de cinq guildes",
-       "corps": "Médecins, tisserands, conducteurs, débardeurs, pleureurs",
-       "poids": 5,
+       "id": "medecins",
+       "label": "Doktor Schlüsselbaum",
+       "corps": "Guilde des Médecins",
        "penchants": {
-        "humbles": 1,
+        "commerce": 2,
+        "ordre": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "tisserands",
+       "label": "Heinrich Dwaart",
+       "corps": "Guilde des Tisserands et des Tailleurs",
+       "penchants": {
+        "commerce": 2,
+        "humbles": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "conducteurs",
+       "label": "Bengt Schwegel",
+       "corps": "Guilde des Conducteurs",
+       "penchants": {
+        "humbles": 2,
+        "impot": -1,
+        "foi": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "debardeurs",
+       "label": "Gurney Dumkopf",
+       "corps": "Guilde des Débardeurs",
+       "penchants": {
+        "humbles": -1,
+        "impot": 1,
         "commerce": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "pleureurs",
+       "label": "La prêtresse de Morr",
+       "corps": "Guilde des Pleureurs",
+       "penchants": {
+        "foi": 2,
+        "humbles": 1
        },
        "pourvu": "fonction"
       },
@@ -89495,7 +89565,15 @@
         "commerce": 1,
         "humbles": 1
        },
-       "pourvu": "nomination"
+       "pourvu": "nomination",
+       "ouvertA": [
+        {
+         "id": "citadins"
+        },
+        {
+         "id": "courtisans"
+        }
+       ]
       },
       {
        "id": "fuhrmann",
@@ -89508,10 +89586,49 @@
        "pourvu": "fonction"
       },
       {
-       "id": "maitres-de-guilde",
-       "label": "Cinq autres maîtres de guilde",
-       "corps": "Marchands, bateliers, constructeurs, métallurgistes, charpentiers",
-       "poids": 5,
+       "id": "marchands",
+       "label": "Marta Müller",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "bateliers",
+       "label": "Karsten Rugger",
+       "corps": "Guilde des Bateliers",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "constructeurs",
+       "label": "Kurt Prochnow",
+       "corps": "Guilde des Constructeurs de bateaux et des Accastilleurs",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "forgerons",
+       "label": "Petronilla Merkle",
+       "corps": "Guilde des Forgerons",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "charpentiers",
+       "label": "Ernst Zimmermann",
+       "corps": "Guilde des Charpentiers",
        "penchants": {
         "commerce": 2,
         "impot": -1
@@ -89823,38 +89940,75 @@
      "sieges": [
       {
        "id": "marchands",
-       "label": "Les conseillers des marchands",
+       "label": "Les marchands",
        "corps": "Guildes marchandes",
        "poids": 4,
        "penchants": {
         "commerce": 2,
         "impot": 1
        },
-       "pourvu": "election"
+       "pourvu": "election",
+       "ouvertA": [
+        {
+         "id": "citadins"
+        },
+        {
+         "id": "riverains"
+        }
+       ]
       },
       {
        "id": "artisans",
-       "label": "Les conseillers des artisans",
+       "label": "Les artisans",
        "corps": "Guildes d’artisans",
-       "poids": 4,
+       "poids": 3,
        "penchants": {
         "humbles": 1,
         "commerce": 1,
         "impot": -1
        },
-       "pourvu": "election"
+       "pourvu": "election",
+       "ouvertA": [
+        {
+         "id": "citadins"
+        },
+        {
+         "id": "lettres"
+        }
+       ]
       },
       {
        "id": "familles",
-       "label": "Les conseillers des grandes familles",
+       "label": "Les grandes familles",
        "corps": "Les familles puissantes",
-       "poids": 5,
+       "poids": 4,
        "penchants": {
         "ordre": 2,
         "impot": 1,
         "commerce": 1
        },
-       "pourvu": "election"
+       "pourvu": "election",
+       "ouvertA": [
+        {
+         "id": "courtisans"
+        }
+       ]
+      },
+      {
+       "id": "cultes",
+       "label": "Les cultes",
+       "corps": "Les cultes de la ville",
+       "poids": 2,
+       "penchants": {
+        "foi": 2,
+        "humbles": 1
+       },
+       "pourvu": "election",
+       "ouvertA": [
+        {
+         "id": "lettres"
+        }
+       ]
       }
      ]
     }
@@ -91029,7 +91183,7 @@
        "ordre": 1
       }
      },
-     "habitants": 210,
+     "habitants": 1600,
      "sieges": [
       {
        "id": "kurtz",
@@ -91039,7 +91193,12 @@
         "humbles": 2,
         "foi": 1
        },
-       "pourvu": "nomination"
+       "pourvu": "nomination",
+       "ouvertA": [
+        {
+         "id": "lettres"
+        }
+       ]
       },
       {
        "id": "pielstock",
@@ -91049,7 +91208,12 @@
         "commerce": 2,
         "impot": -1
        },
-       "pourvu": "nomination"
+       "pourvu": "nomination",
+       "ouvertA": [
+        {
+         "id": "citadins"
+        }
+       ]
       },
       {
        "id": "hayek",

@@ -39,8 +39,14 @@ type Lot = MarcheEnVue['cargaison'][number]['lots'][number];
 type Porteur = MarcheEnVue['porteurs'][number];
 
 /** Ce que la page du commerce tient hors de la partie : le service ouvert, la chose montrée, la voie prise, ce qui se prépare à
- *  quai ou au lieu tenu (`./lieuTenu`), le choix retenu avant de se jouer. */
-export interface TenueAuCommerce extends Omit<CompositionAQuai, 'embauche'> { service?: string; choisi?: string; voie?: string; recrues?: number; hommes?: number; retenue?: string }
+ *  quai ou au lieu tenu (`./lieuTenu`), le choix retenu avant de se jouer, ce que les autres services du conseil reprennent (`sujet`). */
+export interface TenueAuCommerce extends Omit<CompositionAQuai, 'embauche'> { service?: string; choisi?: string; voie?: string; recrues?: number; hommes?: number; retenue?: string; sujet?: { choisi?: string | undefined; voie?: string | undefined } }
+
+/** La tenue `tenue` à l'ouverture du service `service` : l'affaire que l'on quitte et sa décision restent le `sujet` des autres (`./villeGouvernee`). */
+export const auService = ({ service: avant, choisi, voie, sujet }: TenueAuCommerce, service: string): TenueAuCommerce => {
+  const reste = avant === undefined || avant === 'affaires' ? { choisi, voie } : sujet;
+  return { service, ...(service === 'affaires' ? reste : {}), ...(reste ? { sujet: reste } : {}) };
+};
 
 /** Le verbe d'un réglage que la page tient (`TenueAuCommerce`) : `recrues`, `hommes`, `tonneaux`, ou les rations du vivre nommé. */
 export const PREPARER = 'preparerAQuai';

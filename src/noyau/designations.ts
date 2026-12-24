@@ -93,7 +93,7 @@ export type IdDeCombattant = string;
 export type IdDeDeliberation = string;
 /** Une voix d'un conseil de ville : un de ses sièges, ou son seigneur. MyEdO/game#7769 */
 export type IdDeVoix = string;
-/** Une issue d'une délibération ouverte. MyEdO/game#7769 */
+/** Une issue d'une délibération ouverte, ou d'une affaire que l'on propose. MyEdO/game#7769 */
 export type IdDIssue = string;
 /** Un siège du conseil d'une ville. MyEdO/game#7769 */
 export type IdDeSiege = string;
@@ -438,7 +438,7 @@ const lesVilles = (s: JeuDesDesignations) => (s.worldMap?.places ?? []).flatMap(
   return g ? [{ lieu: place.id, g }] : [];
 });
 const lesDeliberations = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ lieu, g }) => deliberationsOuvertes(villeDe(s, lieu, g)).map((id) => ({ ...garanti(deliberationDe(s, lieu, g, id), id, 'délibération ouverte'), id })));
-const lesIssues = (s: JeuDesDesignations) => lesDeliberations(s).flatMap((d) => d.issues);
+const lesIssues = (s: JeuDesDesignations) => [...collectionDuCatalogue('affairesDeVille', catalogueDu(s)), ...lesDeliberations(s)].flatMap((d): readonly { id: string; label: string }[] => d.issues);
 const lesSieges = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ g }) => g.sieges);
 const lesVoix = (s: JeuDesDesignations) => [...lesVilles(s).flatMap(({ g }) => (g.seigneur ? [{ id: SEIGNEUR, label: g.seigneur.label }] : [])), ...lesSieges(s)];
 

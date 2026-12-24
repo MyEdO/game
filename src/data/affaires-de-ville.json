@@ -49,6 +49,17 @@
             "facteur": {
               "id": "couvre-feu"
             }
+          },
+          "tenue": {
+            "hommes": 50,
+            "sinon": {
+              "jauge": {
+                "id": "popularite"
+              },
+              "facteur": {
+                "id": "couvre-feu-sans-hommes"
+              }
+            }
           }
         }
       },
@@ -63,7 +74,7 @@
     "sinon": {
       "id": "laisser-crier"
     },
-    "maison": "Le livre fait des manifestations, des indemnités et du couvre-feu autant de décisions du conseil, sans les chiffrer : le score qui fâche la rue, le délai, le coût et les thèmes sont des valeurs maison révisables.",
+    "maison": "Le livre fait des manifestations, des indemnités et du couvre-feu autant de décisions du conseil ; il chiffre à cinquante les soldats d’un couvre-feu, dont l’absence en inverse l’effet, et ne chiffre pas le reste : le score qui fâche la rue, le délai, le coût et les thèmes sont des valeurs maison révisables.",
     "source": {
       "book": "empire-en-ruine-compagnon",
       "page": 99,
@@ -336,7 +347,7 @@
   {
     "id": "regler-l-impot",
     "type": "affaires-de-ville",
-    "label": "L’impôt de la ville",
+    "label": "L’impôt",
     "delai": 8,
     "repos": 0,
     "issues": [
@@ -397,7 +408,7 @@
   {
     "id": "regler-le-guet",
     "type": "affaires-de-ville",
-    "label": "Les hommes du Guet",
+    "label": "Le Guet",
     "delai": 8,
     "repos": 0,
     "issues": [
@@ -448,7 +459,7 @@
   {
     "id": "regler-les-portes",
     "type": "affaires-de-ville",
-    "label": "Les cargaisons aux portes",
+    "label": "Les portes",
     "delai": 8,
     "repos": 0,
     "issues": [
@@ -495,6 +506,56 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 17,
       "note": "EDOC 05 l.238-240"
+    }
+  },
+  {
+    "id": "regler-les-rues",
+    "type": "affaires-de-ville",
+    "label": "Les rues",
+    "delai": 8,
+    "repos": 0,
+    "issues": [
+      {
+        "id": "tenir-les-rues",
+        "label": "Entretenir les rues",
+        "themes": {
+          "humbles": 1,
+          "foi": 1,
+          "commerce": 1,
+          "impot": -1
+        },
+        "effets": {
+          "rues": "tenues"
+        }
+      },
+      {
+        "id": "laisser-les-rues",
+        "label": "Ne plus entretenir les rues",
+        "themes": {
+          "impot": 2,
+          "humbles": -2,
+          "foi": -1
+        },
+        "effets": {
+          "rues": "laissees"
+        }
+      },
+      {
+        "id": "ne-rien-changer",
+        "label": "Ne rien changer",
+        "themes": {
+          "ordre": 1
+        }
+      }
+    ],
+    "sinon": {
+      "id": "ne-rien-changer"
+    },
+    "maison": "Le livre confie les rues et les égouts à une administration qui emploie des ouvriers, sans les chiffrer ; un élu la propose ; les thèmes, l’humeur et le délai sont des valeurs maison révisables.",
+    "source": {
+      "book": "middenheim",
+      "page": 104,
+      "note": "MCLB 02 l.2304"
     }
   }
 ]

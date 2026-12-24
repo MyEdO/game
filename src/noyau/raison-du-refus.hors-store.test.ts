@@ -166,6 +166,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   reparationNonTentable: [{ reparation: 'greement' }, { reparation: 'breche' }],
   roleHorsDuProfil: [{ role: { id: 'timonier' } }],
   statutTropBas: [{ statut: { tier: 'argent', standing: 3 } }],
+  siegeDUneAutreClasse: [{ classes: ['citadins', 'riverains'] }],
   travailFini: [{ travail: { id: 'remplir-les-douves' } }], equipeComplete: [{ travail: { id: 'condamner-les-portes' }, places: 3 }], posteRefuseDeServir: [{ poste: 'milice' }],
   pose: [{ pose: 'horsDeLaZone', navire: MULE }, { pose: 'echouage', navire: MULE }, { pose: 'occupee', navire: MULE }, { pose: 'collision', navire: MULE }],
   jetFerme: [{ fermeture: garanti(FERMETURES[0], 0, 'fermeture d’un jet') }, ...FERMETURES.slice(1).map((fermeture) => ({ fermeture }))],

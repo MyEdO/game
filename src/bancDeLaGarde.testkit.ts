@@ -110,9 +110,9 @@ export function tenue(effectif: EffectifDuLieu, sous = deJours(1), bourse = 0, c
   return o;
 }
 /** Joue `f`, puis ferme la partie `o`. */
-export const fermer = (o: PartieAuGroupe, f: () => void) => {
+export const fermer = <T>(o: PartieAuGroupe, f: () => T): T => {
   try {
-    f();
+    return f();
   } finally {
     o.partie.fermer();
   }

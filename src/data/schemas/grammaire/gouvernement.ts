@@ -4,7 +4,7 @@
  * influence et le conseil qui vote se lisent des mêmes champs. EERC 100 l.63 ; PDT 05 l.122-134 ; EDO 10 l.27-34 ; MSR 04 l.303
  */
 import { z } from 'zod';
-import { listeCle } from './collection-cle';
+import { listeCle, ouvrirPortees } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps, nommerNoeud } from './meta';
 import { ref, type PorteeLocale } from './ref';
@@ -49,6 +49,7 @@ export const siegeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   veto: z.literal(true).optional(),
   penchants: themesPesesSchema.optional(),
   pourvu: pourvoiDuSiegeSchema.optional(),
+  ouvertA: listeCle(ref('classe'), 'id', { min: { taille: 1, message: 'Un siège ouvert à toutes les classes n’en nomme aucune.' } }).optional(),
 }).refine((s) => !s.sansVote || s.poids === undefined, { path: ['poids'], error: 'Un siège sans vote ne pèse rien : ôtez son poids.' }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
   label: { label: 'Qui le tient', texte: { regime: 'designation' } },
@@ -58,6 +59,7 @@ export const siegeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   veto: { label: 'Peut s’opposer', hint: 'Une issue qu’il refuse ne passe pas' },
   penchants: { label: 'Ce dont il se soucie' },
   pourvu: { label: 'Pourvu' },
+  ouvertA: { label: 'Ouvert à', hint: 'Les classes de carrière qui peuvent y prétendre ; absent : toutes' },
 }), DU_GOUVERNEMENT);
 
 /** Le seigneur du lieu : il décide quand il est là ; sous un `seuil`, il suit les voix qui l'atteignent.
@@ -75,7 +77,7 @@ export const seigneurDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObje
 }), DU_GOUVERNEMENT);
 
 /** Le gouvernement d'un lieu. */
-export const gouvernementSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const gouvernementSchema = structureDuDomaine(nommerChamps(ouvrirPortees(z.strictObject({
   label: z.string().min(1),
   seigneur: seigneurDuLieuSchema.optional(),
   habitants: z.number().int().min(1),
@@ -87,7 +89,7 @@ export const gouvernementSchema = structureDuDomaine(nommerChamps(z.strictObject
   if (g.seigneur?.seuil !== undefined && g.seigneur.seuil > voix) ctx.addIssue({ code: 'custom', path: ['seigneur', 'seuil'], message: `le seuil dépasse les ${voix} voix des sièges.` });
   if (g.departage && !g.sieges.some((s) => s.id === g.departage!.id && s.sansVote))
     ctx.addIssue({ code: 'custom', path: ['departage'], message: 'qui départage siège sans voter : posez « sansVote » à un siège de ce gouvernement.' });
-}), {
+}), [SIEGES_DU_GOUVERNEMENT]), {
   label: { label: 'Nom du conseil', texte: { regime: 'designation' } },
   seigneur: { label: 'Seigneur' },
   habitants: { label: 'Habitants', hint: 'Ceux que l’impôt de la ville frappe' },

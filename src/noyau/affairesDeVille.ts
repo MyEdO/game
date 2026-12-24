@@ -1,21 +1,22 @@
 /**
  * LES AFFAIRES D'UNE VILLE (MyEdO/game#7769) : à chaque clôture du tour, un lieu gouverné (`MapPlace.gouvernement`) lève son impôt et paie
- * son Guet ; ce qui s'y passe fait naître des affaires (`affaires-de-ville.json`), et son gouvernement tranche ses délibérations à leur
- * échéance (`engine/gouvernement.ts`). La décision change son impôt, son Guet, ses portes, l'humeur de ses habitants ou l'emploi de sa
+ * son Guet et ses ouvriers ; ce qui s'y passe fait naître des affaires (`affaires-de-ville.json`), et son gouvernement tranche ses délibérations à leur
+ * échéance (`engine/gouvernement.ts`). La décision change son impôt, son Guet, ses portes, ses rues, l'humeur de ses habitants ou l'emploi de sa
  * milice. EERC 102 ; EERC 108 l.5-39 ; EDOC 05 l.238-240
  */
-import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { avecLesHommes, nombreDHommes, troupesDe } from '../engine/effectifs';
-import { trancher } from '../engine/gouvernement';
+import { currentSeason } from '../engine/travelStages';
+import { apresLesPertes, avecLesHommes, effectifEnArmes, nombreDHommes, troupesDe } from '../engine/effectifs';
+import { gagesDesOuvriers, trancher } from '../engine/gouvernement';
 import { jaugeDuCatalogue } from '../engine/jauges';
 import { toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
+import { effectifDeLaCompagnie } from './compagnies';
 import { ecrireLEffectif, ecrireLesManquants } from './garde';
 import { constaterAuLieu, noterAuLieu } from './humeurDesLieux';
 import { pourvoirLeSiege, tenirLesSieges } from './siegerEnVille';
@@ -28,19 +29,23 @@ import {
   ELIRE,
   gouvernementEnPlace,
   gouvernementJoue,
+  ouvriersDe,
   recettes,
   siegeDeLElection,
   villeDe,
   type Affaire,
   type VilleEnJeu,
 } from './villes';
-import { designeLeLieu, placeById, type MapPlace } from './worldMap';
+import { designeLeLieu, ecrireLaCarte, placeById, type MapPlace } from './worldMap';
+
+type EffetsDIssue = NonNullable<Affaire['issues'][number]['effets']>;
 
 /** L'affaire `affaire` naît-elle à la ville `lieu` : tout ce que dit `quand` y est vrai ; sans `quand`, jamais d'elle-même. PUR. */
 function nait(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, { quand }: Affaire, menacee: boolean): boolean {
   if (!quand) return false;
   const { caisse, impot = 'ordinaire', corvee } = villeDe(s, lieu, g);
-  const semaines = caisse / recettes(s, g);
+  const parSemaine = recettes(s, g);
+  const semaines = parSemaine > 0 ? caisse / parSemaine : 0;
   const { humeur, caisseAuPlus = Infinity, caisseAuMoins = 0 } = quand;
   const score = humeur && (s.postesDesLieux[lieu]?.jauges?.[humeur.jauge.id]?.score ?? jaugeDuCatalogue(humeur.jauge.id, catalogueDu(s)).base);
   return semaines <= caisseAuPlus && semaines >= caisseAuMoins && (score === undefined || score <= humeur!.auPlus)
@@ -48,62 +53,73 @@ function nait(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, { quand }: Affaire
 }
 
 /** Réécrit le lieu `lieu` de la carte par `f`. */
-const ecrireLeLieu = (set: Set, lieu: IdDeLieu, f: (p: MapPlace) => MapPlace): void =>
-  set((s: Jeu) => ({ worldMap: { ...s.worldMap!, places: s.worldMap!.places.map((p) => (p.id === lieu ? f(p) : p)) } }));
+const ecrireLeLieu = (get: Get, set: Set, lieu: IdDeLieu, f: (p: MapPlace) => MapPlace): void =>
+  ecrireLaCarte(get, set, (carte) => ({ ...carte, places: carte.places.map((p) => (p.id === lieu ? f(p) : p)) }));
 
-/** Porte le complet du Guet du lieu `lieu` à `pct` pour cent de plus ou de moins, un homme au moins : ses hommes en trop rejoignent la
- *  milice, ceux qui lui manquent s'y lèvent (`remplacerLesMorts`). Valeur maison. DSLF 084 l.9 */
+/** Porte le complet du Guet du lieu `lieu` à `pct` pour cent de plus ou de moins, d'un homme au moins, sans descendre sous un : ceux qui lui
+ *  manquent s'y lèvent (`remplacerLesMorts`) ; à la baisse, les places à pourvoir se ferment d'abord, et ses hommes en trop rejoignent la
+ *  milice. Valeur maison. DSLF 084 l.9 */
 function porterLeGuet(get: Get, set: Set, lieu: IdDeLieu, pct: number): void {
   const { guet, effectif = {} } = placeById(get().worldMap!, lieu)!;
-  const [homme] = troupesDe({ guet: effectif.guet });
-  if (!guet || !homme) return;
-  const complet = Math.max(1, Math.round(guet.complet * (1 + pct / 100)));
-  ecrireLeLieu(set, lieu, (p) => ({ ...p, guet: { ...guet, complet } }));
-  const qui = { poste: 'guet' as const, id: homme.id };
-  const deTrop = Math.min(nombreDHommes(effectif, 'guet') - complet, homme.nombre);
-  if (deTrop > 0) {
-    const [milicien] = effectif.milice ?? [];
-    ecrireLEffectif(get, set, lieu, (e) => {
-      const reste = avecLesHommes(e, qui, -deTrop);
-      return milicien ? avecLesHommes(reste, { poste: 'milice', id: milicien.id }, deTrop) : reste;
-    });
-  }
-  const dus = complet - guet.complet;
-  if (dus > 0) ecrireLesManquants(get, set, lieu, (morts) => avecLesHommes(morts, qui, dus));
+  const dus = get().postesDesLieux[lieu]?.manquants?.guet;
+  const [homme] = troupesDe({ guet: [...(effectif.guet ?? []), ...(dus ?? [])] });
+  if (!guet || !homme || pct === 0) return;
+  const complet = Math.max(1, guet.complet + Math.sign(pct) * Math.max(1, Math.round((guet.complet * Math.abs(pct)) / 100)));
+  ecrireLeLieu(get, set, lieu, (p) => ({ ...p, guet: { ...guet, complet } }));
+  if (complet > guet.complet) return ecrireLesManquants(get, set, lieu, (morts) => avecLesHommes(morts, { poste: 'guet', id: homme.id }, complet - guet.complet));
+  const restentDus = apresLesPertes({ guet: dus }, guet.complet - complet);
+  if (dus) ecrireLesManquants(get, set, lieu, (morts) => ({ ...morts, ...restentDus }));
+  const deTrop = nombreDHommes(effectif, 'guet') + nombreDHommes(restentDus) - complet;
+  if (deTrop <= 0) return;
+  const reste = apresLesPertes({ guet: effectif.guet }, deTrop);
+  const partis = nombreDHommes(effectif, 'guet') - nombreDHommes(reste);
+  const [milicien] = effectif.milice ?? [];
+  ecrireLEffectif(get, set, lieu, (e) => (milicien ? avecLesHommes({ ...e, ...reste }, { poste: 'milice', id: milicien.id }, partis) : { ...e, ...reste }));
+}
+
+/** Ce qu'une issue aux effets `effets` note à l'humeur du lieu `place` : sa tenue manquée quand ses hommes en armes n'y suffisent pas. PUR. EERC 108 l.39 */
+export function humeurNotee(s: VilleEnJeu, { effectif = {} }: Pick<MapPlace, 'effectif'>, { humeur, tenue }: EffetsDIssue) {
+  const enArmes = nombreDHommes(effectifEnArmes(effectif, currentSeason(s.gameTime, catalogueDu(s))));
+  return tenue && enArmes < tenue.hommes ? tenue.sinon : humeur;
 }
 
 /** Joue l'issue `issue` à la ville `lieu` : son coût pris à la caisse, puis ses effets. */
 function jouerLIssue(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, issue: Affaire['issues'][number]): void {
-  const { humeur, impot, guet, corvee, portes } = issue.effets ?? {};
+  const { impot, guet, corvee, portes, rues } = issue.effets ?? {};
+  const humeur = humeurNotee(get(), placeById(get().worldMap!, lieu)!, issue.effets ?? {});
   const cout = coutDeLIssue(get(), g, issue);
-  ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, caisse: v.caisse - cout, ...(impot ? { impot } : {}), ...(corvee ? { corvee } : {}) }));
+  ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, caisse: v.caisse - cout, ...(impot ? { impot } : {}), ...(corvee ? { corvee } : {}), ...(rues ? { rues } : {}) }));
   if (humeur) noterAuLieu(get, set, lieu, jaugeDuCatalogue(humeur.jauge.id, catalogueDu(get())), humeur.facteur.id);
   if (guet !== undefined) porterLeGuet(get, set, lieu, guet);
-  if (portes) ecrireLeLieu(set, lieu, ({ controle: _avant, ...p }) => ({ ...p, ...(portes.controle ? { controle: portes.controle } : {}) }));
+  if (portes) ecrireLeLieu(get, set, lieu, ({ controle: _avant, ...p }) => ({ ...p, ...(portes.controle ? { controle: portes.controle } : {}) }));
 }
 
-/** L'impôt et les gages des `jours` écoulés à la ville `lieu` : la caisse ne passe pas sous zéro ; un impôt haut ou bas se ressent dans la rue.
- *  EDOC 05 l.238-240 */
+/** Ce que paie par jour la ville `place`, que gouverne `g`, en sous de cuivre : son Guet, et les ouvriers de ses rues. PUR. EDOC 05 l.238-240 ; MCLB 02 l.2304 */
+export const gagesDeLaVille = (s: VilleEnJeu, { id, effectif }: Pick<MapPlace, 'id' | 'effectif'>, g: Gouvernement): number =>
+  toBrass(soldeDuJour({ effectif: { guet: effectif?.guet } }, catalogueDu(s))) + gagesDesOuvriers(ouvriersDe(s, g, villeDe(s, id, g).rues));
+
+/** L'impôt et les gages des `jours` écoulés à la ville `lieu` : la caisse ne passe pas sous zéro ; un impôt haut ou bas, des rues
+ *  laissées se ressentent. EDOC 05 l.238-240 ; MCLB 02 l.2304 */
 function tenirLaCaisse(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, jours: number): void {
   const s = get();
-  const { impot = 'ordinaire' } = villeDe(s, lieu, g);
-  const { guet } = placeById(s.worldMap!, lieu)!.effectif ?? {};
-  const gages = toBrass(soldeDuJour({ effectif: { guet } }, catalogueDu(s))) * jours;
+  const { impot = 'ordinaire', rues } = villeDe(s, lieu, g);
+  const gages = gagesDeLaVille(s, placeById(s.worldMap!, lieu)!, g) * jours;
   ecrireLaVille(get, set, lieu, g, (v) => ({ ...v, caisse: Math.max(0, v.caisse + recettes(s, g, impot, jours) - gages) }));
   if (impot !== 'ordinaire') constaterAuLieu(get, set, lieu, impot === 'haut' ? 'impotHaut' : 'impotBas');
+  if (rues === 'laissees') constaterAuLieu(get, set, lieu, 'ruesLaissees');
 }
 
-/** Tranche la délibération `cle` à la ville `lieu` : son gouvernement en décide (`trancher`), sinon son issue `sinon` vaut ; une élection
- *  pourvoit son siège, une affaire joue son issue, fait `affaire-tranchee`. */
+/** Tranche la délibération `cle` à la ville `lieu` : son gouvernement en décide (`trancher`), un héros parti n'y comptant que s'il a déjà
+ *  voté ; une élection pourvoit son siège, une affaire joue son issue, fait `affaire-tranchee`. EERC 100 l.63 */
 function trancherLaDeliberation(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, cle: string): void {
   const s = get();
   const d = garanti(deliberationDe(s, lieu, g, cle), cle, 'délibération échue');
   const joue = gouvernementJoue(s, lieu, g);
-  const verdict = trancher(joue, d.issues, d.positions, {
-    seigneurPresent: joue.seigneur !== undefined && !joue.seigneur.absent, duSeigneur: d.duSeigneur,
-    presents: new Set(joue.sieges.map((x) => x.id).filter((id) => id !== d.candidat)),
+  const la = new Set(s.compagnies.filter((c) => c.position?.lieu === lieu).flatMap((c) => effectifDeLaCompagnie(s, c.id)).map((h) => h.id));
+  const siegent = joue.sieges.map((x) => x.id).filter((id) => id !== d.candidat && (la.has(id) || id in d.dites || g.sieges.some((x) => x.id === id)));
+  const { issue: retenue, par } = trancher(joue, d.issues, d.dites, {
+    seigneurPresent: joue.seigneur !== undefined && !joue.seigneur.absent, duSeigneur: d.duSeigneur, presents: new Set(siegent), sinon: d.sinon,
   });
-  const retenue = verdict?.issue ?? d.sinon;
   const siege = siegeDeLElection(cle);
   if (siege !== undefined) return pourvoirLeSiege(get, set, lieu, g, siege, garanti(d.candidat, cle, 'candidat'), retenue === ELIRE);
   const issue = garanti(entreeDe('affairesDeVille', cle, catalogueDu(s))?.issues.find((i) => i.id === retenue), cle, 'issue de l’affaire');
@@ -112,7 +128,7 @@ function trancherLaDeliberation(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernem
     ({ ...v, ...(Object.keys(affaires).length ? { affaires } : {}), tranchees: { ...v.tranchees, [cle]: s.gameTime } }));
   s.ecrireAuJournal({ sorte: 'tour', fait: {
     genre: 'affaire-tranchee', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, lieu),
-    affaire: { id: cle, nom: d.label }, issue: { id: issue.id, nom: issue.label }, par: verdict?.par ?? 'sinon',
+    affaire: { id: cle, nom: d.label }, issue: { id: issue.id, nom: issue.label }, par,
   } });
 }
 

@@ -1263,6 +1263,20 @@
     "hint": "Part des habitants d’une ville gouvernée qui paient l’impôt par tête. Par défaut : 40 %."
   },
   {
+    "id": "habitants-par-ouvrier-des-rues",
+    "type": "reglesOptionnelles",
+    "label": "Habitants par ouvrier des rues d’une ville",
+    "ref": "MCLB 02 l.2304, NADJ 05 l.441",
+    "maison": "Le livre dit que Middenheim emploie plusieurs travailleurs aux rues et aux égouts, et donne aux balayeurs le Statut Bronze 3, sans dire combien ils sont. Une ville gouvernée qui entretient ses rues en paie un pour ce nombre d’habitants.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 500,
+    "min": 50,
+    "max": 5000,
+    "step": 50,
+    "hint": "Combien d’habitants une ville compte pour chaque ouvrier qui entretient ses rues, et qu’elle paie. Par défaut : 500."
+  },
+  {
     "id": "deroute-seuil-premier-test",
     "type": "reglesOptionnelles",
     "label": "Déroute : pertes du premier Test (%)",

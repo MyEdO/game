@@ -4,12 +4,17 @@
  * PUR, sans dé. EERC 100 l.63 ; PDT 05 l.122-140
  */
 import type { z } from 'zod';
-import type { niveauDImpotSchema } from '../data/schemas/grammaire/affaire-de-ville';
+import type { niveauDImpotSchema, soinDesRuesSchema } from '../data/schemas/grammaire/affaire-de-ville';
 import type { Gouvernement, Siege, ThemesPeses } from '../data/schemas/grammaire/gouvernement';
-import { PA_PER_SC } from './money';
+import { garanti } from '../lib/garanti';
+import { PA_PER_SC, statusBudgetBrass, type Status } from './money';
 
 /** L'impôt par tête d'une ville. */
 export type NiveauDImpot = z.output<typeof niveauDImpotSchema>;
+/** Ce qu'une ville fait de ses rues. */
+export type SoinDesRues = z.output<typeof soinDesRuesSchema>;
+/** Le Statut d'un ouvrier des rues. NADJ 05 l.441 */
+const STATUT_D_UN_OUVRIER: Status = { tier: 'bronze', standing: 3 };
 /** Ce que lève un impôt bas ou haut, à la part de l'ordinaire. Valeur maison. EDOC 05 l.240 */
 const PART_DE_L_IMPOT: Readonly<Record<NiveauDImpot, number>> = { bas: 0.75, ordinaire: 1, haut: 1.25 };
 
@@ -17,10 +22,11 @@ const PART_DE_L_IMPOT: Readonly<Record<NiveauDImpot, number>> = { bas: 0.75, ord
 export interface IssueProposee { readonly id: string; readonly themes?: ThemesPeses | undefined }
 /** L'issue que soutient chaque siège, par id de siège ; un siège sans entrée est indécis. */
 export type Positions = Readonly<Record<string, string | undefined>>;
-/** Ce qui a tranché une délibération : le seigneur, les voix sur lui, le vote, ou qui départage. */
-export type MotifDuVote = 'seigneur' | 'influence' | 'majorite' | 'departage';
-/** L'issue retenue et ce qui l'a tranchée ; `null` : personne ne l'emporte, ou un veto l'arrête. */
-export type Verdict = { readonly issue: string; readonly par: MotifDuVote } | null;
+/** Ce qui a tranché une délibération : le seigneur, les voix sur lui, le vote, qui départage, qui s'oppose à l'issue sans décision, ou
+ *  personne. */
+export type MotifDuVote = 'seigneur' | 'influence' | 'majorite' | 'departage' | 'veto' | 'sinon';
+/** L'issue retenue et ce qui l'a tranchée. */
+export interface Verdict { readonly issue: string; readonly par: MotifDuVote }
 
 /** Ce que pèse la voix du siège `s`. */
 export const poidsDuSiege = (s: Siege): number => (s.sansVote ? 0 : s.poids ?? 1);
@@ -44,9 +50,9 @@ export const positionsDesSieges = (g: Gouvernement, issues: readonly IssuePropos
 export const voixParIssue = (g: Gouvernement, issues: readonly IssueProposee[], positions: Positions): Readonly<Record<string, number>> =>
   Object.fromEntries(issues.map((i) => [i.id, g.sieges.filter((s) => positions[s.id] === i.id).reduce((n, s) => n + poidsDuSiege(s), 0)]));
 
-/** Un siège à veto refuse-t-il l'issue `issue` : sa position en est une autre. */
-const refusee = (g: Gouvernement, positions: Positions, issue: string): boolean =>
-  g.sieges.some((s) => s.veto && positions[s.id] !== undefined && positions[s.id] !== issue);
+/** Le siège à veto qui s'oppose à l'issue `issue` : il en a dit une autre, ou, sans rien dire, elle dessert ce dont il se soucie. */
+export const oppositionA = (g: Gouvernement, issue: IssueProposee, dites: Positions = {}): Siege | undefined =>
+  g.sieges.find((s) => s.veto && (dites[s.id] === undefined ? accord(s.penchants, issue) < 0 : dites[s.id] !== issue.id));
 
 /** L'issue seule en tête des voix `voix` ; `undefined` à égalité. */
 function enTete(voix: Readonly<Record<string, number>>): string | undefined {
@@ -59,14 +65,28 @@ function enTete(voix: Readonly<Record<string, number>>): string | undefined {
 export const recettesDuJour = (habitants: number, { pistoles, imposes, joursParAn, impot }: { pistoles: number; imposes: number; joursParAn: number; impot: NiveauDImpot }): number =>
   Math.round(habitants * pistoles * (imposes / 100) * PART_DE_L_IMPOT[impot] * PA_PER_SC / joursParAn);
 
-/** L'issue qui l'emporte au gouvernement `g`. `seigneurPresent` : son seigneur est là ; `duSeigneur`, l'issue qu'il a dite, sinon
- *  celle de ses penchants ; `presents`, les sièges occupés (absent : tous). EERC 100 l.63 ; PDT 05 l.122-140 */
-export function trancher(g: Gouvernement, issues: readonly IssueProposee[], positions: Positions, { seigneurPresent, duSeigneur, presents }: {
-  seigneurPresent: boolean; duSeigneur?: string | undefined; presents?: ReadonlySet<string> | undefined;
+/** Les ouvriers qui entretiennent les rues d'une ville de `habitants` âmes, un pour `parOuvrier` d'entre elles. MCLB 02 l.2304 */
+export const ouvriersDesRues = (habitants: number, parOuvrier: number): number => Math.ceil(habitants / parOuvrier);
+
+/** Les gages de `ouvriers` ouvriers des rues par jour, en sous de cuivre. NADJ 05 l.441 */
+export const gagesDesOuvriers = (ouvriers: number): number => ouvriers * statusBudgetBrass(STATUT_D_UN_OUVRIER.tier, STATUT_D_UN_OUVRIER.standing);
+
+/** L'issue qui l'emporte au gouvernement `g`, ses voix à ce que donnent `dites`, sinon à leurs penchants. `seigneurPresent` : son seigneur
+ *  est là ; `duSeigneur`, l'issue qu'il a dite, sinon celle de ses penchants ; `presents`, les sièges occupés (absent : tous). Personne ne
+ *  l'emporte, ou un veto arrête l'issue : `sinon` vaut ; un veto l'arrête aussi : ce que préfère qui s'oppose. EERC 100 l.63 ; PDT 05 l.122-140 */
+export function trancher(g: Gouvernement, issues: readonly IssueProposee[], dites: Positions, { seigneurPresent, duSeigneur, presents, sinon }: {
+  seigneurPresent: boolean; duSeigneur?: string | undefined; presents?: ReadonlySet<string> | undefined; sinon: string;
 }): Verdict {
   const la: Gouvernement = presents ? { ...g, sieges: g.sieges.filter((s) => presents.has(s.id)) } : g;
+  const positions = positionsDesSieges(la, issues, dites);
   const voix = voixParIssue(la, issues, positions);
-  const verdict = (issue: string | undefined, par: MotifDuVote): Verdict => (issue !== undefined && !refusee(la, positions, issue) ? { issue, par } : null);
+  const opposant = (id: string) => oppositionA(la, garanti(issues.find((i) => i.id === id), id, 'issue de la délibération'), dites);
+  const verdict = (issue: string | undefined, par: MotifDuVote): Verdict => {
+    if (issue !== undefined && !opposant(issue)) return { issue, par };
+    const contre = opposant(sinon);
+    const imposee = contre && (positions[contre.id] ?? issues.find((i) => !opposant(i.id))?.id);
+    return imposee === undefined ? { issue: sinon, par: 'sinon' } : { issue: imposee, par: 'veto' };
+  };
   if (g.seigneur && seigneurPresent) {
     const { seuil, penchants } = g.seigneur;
     const portee = seuil === undefined ? undefined : issues.find((i) => voix[i.id] >= seuil)?.id;
@@ -76,5 +96,5 @@ export function trancher(g: Gouvernement, issues: readonly IssueProposee[], posi
   const majoritaire = issues.find((i) => voix[i.id] * 2 > total)?.id;
   if (majoritaire !== undefined) return verdict(majoritaire, 'majorite');
   const arbitre = g.departage && la.sieges.some((s) => s.id === g.departage!.id) ? positions[g.departage.id] : undefined;
-  return arbitre === undefined ? null : verdict(enTete({ ...voix, [arbitre]: voix[arbitre] + 1 }), 'departage');
+  return verdict(arbitre === undefined ? undefined : enTete({ ...voix, [arbitre]: voix[arbitre] + 1 }), 'departage');
 }

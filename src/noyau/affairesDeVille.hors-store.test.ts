@@ -25,10 +25,12 @@ import {
   tour,
   veille,
 } from '../bancDeLaGarde.testkit';
+import { statusBudgetBrass } from '../engine/money';
 import { auSiege } from '../hote/geste.testkit';
 import { draineCascade } from './cascade.testkit';
+import { intentAllowedFor } from './netOwnership';
 import { refusDeBriguer, refusDePeser, refusDeProposer } from './siegerEnVille';
-import { A, jouerLesOps } from './tourDeCampagne.testkit';
+import { A, B, jouerLesOps } from './tourDeCampagne.testkit';
 import { heros } from './herosDeRencontre.testkit';
 
 sousLesFactionsDeTest();
@@ -48,14 +50,16 @@ function poser(o: PartieAuGroupe, v: EtatDeVille, postes: ReturnType<typeof etat
 }
 
 /** A, ville de la Guilde gouvernée par `g`, son Guet au complet, ouverte à l'état `ville` et à la popularité `score` ; le héros « elu », de la
- *  carrière `heros`, y est avec sa compagnie, qui tient A en propre si `seigneur`. */
-function ville(g: Gouvernement, v: Partial<EtatDeVille> = {}, { score, hommes = 10, heros: carriere, seigneur = false }: { score?: number; hommes?: number; seigneur?: boolean; heros?: { career: string; careerLevel: number } } = {}): PartieAuGroupe {
-  const o = enSaison(partie({ [A]: milice(40, guet(hommes, garnison(4))) }, { sous: SEMAINE, tenants: { [A]: GUILDE }, guets: { [A]: veille(10) }, gouvernements: { [A]: g },
+ *  carrière `heros`, est en `ou`, là par défaut, avec sa compagnie, qui tient A en propre si `seigneur`. */
+function ville(g: Gouvernement, v: Partial<EtatDeVille> = {}, { score, hommes = 10, complet = 10, manquants = 0, heros: carriere, seigneur = false, ou = A }: { score?: number; hommes?: number; complet?: number; manquants?: number; seigneur?: boolean; ou?: typeof A; heros?: { career: string; careerLevel: number } } = {}): PartieAuGroupe {
+  const o = enSaison(partie({ [A]: milice(40, guet(hommes, garnison(4))) }, { sous: SEMAINE, tenants: { [A]: GUILDE }, guets: { [A]: veille(complet) }, gouvernements: { [A]: g },
     party: carriere ? [{ ...heros('elu', 40, []), ...carriere } as never] : [] }), 'ete', SEMAINE);
-  if (carriere) jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: A } } } as never,
+  if (carriere) jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: ou } } } as never,
     ...(seigneur ? [{ op: 'changerDeTenant', lieu: { lieu: { id: A } }, tenant: { compagnie: { id: groupeDe(o) } } } as never] : []));
   const s = etat(o);
-  const rouverte = poser(o, { ...villeDe(s, A, g), ...v }, score === undefined ? undefined : { [A]: { jauges: { popularite: { score, depuis: s.gameTime } } } });
+  const rouverte = poser(o, { ...villeDe(s, A, g), ...v }, score === undefined && !manquants ? undefined : { [A]: {
+    ...(score === undefined ? {} : { jauges: { popularite: { score, depuis: s.gameTime } } }), ...(manquants ? { manquants: guet(manquants) } : {}),
+  } });
   o.partie.fermer();
   return rouverte;
 }
@@ -63,6 +67,25 @@ const etat = (o: PartieAuGroupe) => o.partie.etat();
 const tranchees = (o: PartieAuGroupe) => faits(o, 'affaire-tranchee').map((f) => `${f.affaire.id}:${f.issue.id}:${f.par}`);
 
 describe('une ville sans joueur se gouverne', () => {
+  it('les rues entretenues se paient ; laissées, elles ne coûtent rien et fâchent les habitants (MCLB 02 l.2304)', () => {
+    const tenues = ville(CONSEIL, { caisse: 1e5 }), laissees = ville(CONSEIL, { caisse: 1e5, rues: 'laissees' });
+    fermer(tenues, () => fermer(laissees, () => {
+      tour(tenues);
+      tour(laissees);
+      expect(etat(laissees).villes[A].caisse - etat(tenues).villes[A].caisse, 'seize ouvriers, Bronze 3, huit jours').toBe(16 * statusBudgetBrass('bronze', 3) * 8);
+      const notes = (o: PartieAuGroupe) => etat(o).postesDesLieux[A]?.jauges?.popularite?.notes ?? [];
+      expect([notes(tenues).includes('rues-laissees'), notes(laissees).includes('rues-laissees')]).toEqual([false, true]);
+    }));
+  });
+
+  it('le conseil qui laisse ses rues les laisse au tour même', () => {
+    const o = ville(CONSEIL, { affaires: { 'regler-les-rues': { echeance: 0, dites: { temple: 'laisser-les-rues' } } } });
+    fermer(o, () => {
+      tour(o);
+      expect(etat(o).villes[A].rues).toBe('laissees');
+    });
+  });
+
   it('l’impôt remplit la caisse, les gages du Guet la vident', () => {
     const o = ville(CONSEIL, { caisse: 1000 }), nu = ville(CONSEIL, { caisse: 1000 }, { hommes: 1 });
     fermer(nu, () => fermer(o, () => {
@@ -107,6 +130,48 @@ describe('une ville sans joueur se gouverne', () => {
       const s = etat(o);
       const affaire = entreeDe('affairesDeVille', 'habitants-mecontents', s.catalogue)!;
       expect(issuesOuvertes(s, A, CONSEIL, affaire).map((i) => i.id)).toEqual(['couvre-feu', 'laisser-crier']);
+    });
+  });
+
+  it('une issue dite puis devenue trop chère ne se paie pas : la voix revient à ses penchants', () => {
+    const dites = { marchands: 'plus-d-hommes', temple: 'plus-d-hommes' };
+    const o = ville(CONSEIL, { caisse: 0, affaires: { 'regler-le-guet': { echeance: 0, dites } } });
+    fermer(o, () => {
+      tour(o);
+      expect(tranchees(o)).toContain('regler-le-guet:moins-d-hommes:majorite');
+      expect(etat(o).villes[A].caisse).toBeGreaterThanOrEqual(0);
+    });
+  });
+
+  it('un couvre-feu tenu par cinquante hommes apaise la rue, sans eux il l’échauffe (EERC 108 l.39)', () => {
+    const ordre = { ...CONSEIL, sieges: [{ id: 'garde', label: 'La garde', penchants: { ordre: 2 } }] };
+    const notes = (hommes: number) => {
+      const o = ville(ordre, { affaires: { 'habitants-mecontents': { echeance: 0 } } }, { score: 30, hommes });
+      return fermer(o, () => { tour(o); return etat(o).postesDesLieux[A]?.jauges?.popularite?.notes; });
+    };
+    expect(notes(6)).toContain('couvre-feu');
+    expect(notes(5)).toContain('couvre-feu-sans-hommes');
+  });
+
+  it('le Guet que l’on réduit pendant qu’il se renforce ferme d’abord ses places à pourvoir ; un petit Guet perd un homme au moins', () => {
+    const licencier = { affaires: { 'regler-le-guet': { echeance: 0, dites: { garde: 'moins-d-hommes' } } } };
+    const guetDe = (hommes: number, manquants: number, complet = 10) => {
+      const o = ville({ ...CONSEIL, sieges: [{ id: 'garde', label: 'La garde' }] }, licencier, { hommes, complet, manquants });
+      return fermer(o, () => {
+        tour(o);
+        const p = etat(o).worldMap!.places.find((x) => x.id === A)!;
+        return [p.guet!.complet, auLieu(o, A, 'guet') + (etat(o).postesDesLieux[A]?.manquants?.guet?.[0]?.nombre ?? 0)];
+      });
+    };
+    expect(guetDe(8, 2)).toEqual([8, 8]);
+    expect(guetDe(2, 0, 2)).toEqual([1, 1]);
+  });
+
+  it('une ville sans recettes n’a pas la caisse pleine, et ses affaires naissent encore', () => {
+    const o = ville({ ...CONSEIL, habitants: 1 }, { caisse: 0 }, { score: 30 });
+    fermer(o, () => {
+      tour(o);
+      expect(etat(o).villes[A].affaires).toHaveProperty('habitants-mecontents');
     });
   });
 
@@ -186,7 +251,7 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
   it('élu par les voix gagnées, il prend une voix des guildes, vote et propose une fois par mois', () => {
     const o = auConseil();
     fermer(o, () => {
-      expect(refusDeProposer(etat(o), groupeDe(o), 'elu', IMPOT)).toEqual({ motif: 'sansVoixAuConseil' });
+      expect(refusDeProposer(etat(o), groupeDe(o), 'elu', IMPOT, 'impot-bas')).toEqual({ motif: 'sansVoixAuConseil' });
       jouer(o, 'briguerUnSiege', 'guildes');
       expect(refusDeBriguer(etat(o), groupeDe(o), 'elu', 'guildes')).toEqual({ motif: 'electionOuverte' });
       const { scrutins } = etat(o).villes[A];
@@ -195,8 +260,9 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
         tour(gagnee, groupeDe(gagnee));
         expect(faits(gagnee, 'siege-de-ville')).toMatchObject([{ elu: true, heros: { id: 'elu' } }]);
         expect(gouvernementJoue(etat(gagnee), A, ELU).sieges.map((x) => [x.id, x.poids ?? 1])).toEqual([['guildes', 2], ['elu', 1], ['temple', 1]]);
-        jouer(gagnee, 'proposerUneAffaire', IMPOT);
-        expect(refusDeProposer(etat(gagnee), groupeDe(gagnee), 'elu', 'regler-le-guet')).toEqual({ motif: 'propositionRecente' });
+        jouer(gagnee, 'proposerUneAffaire', IMPOT, 'impot-haut');
+        expect(etat(gagnee).villes[A].affaires![IMPOT].dites).toEqual({ elu: 'impot-haut' });
+        expect(refusDeProposer(etat(gagnee), groupeDe(gagnee), 'elu', 'regler-le-guet', 'plus-d-hommes')).toEqual({ motif: 'propositionRecente' });
         jouer(gagnee, 'voterAuConseil', IMPOT, 'impot-bas');
         expect(etat(gagnee).villes[A].affaires![IMPOT].dites).toEqual({ elu: 'impot-bas' });
         tour(gagnee, groupeDe(gagnee));
@@ -214,6 +280,33 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
       expect(faits(o, 'siege-de-ville')).toMatchObject([{ elu: false }]);
       expect(etat(o).villes[A].tenus).toBeUndefined();
     }));
+  });
+
+  it('un siège ouvert à d’autres classes lui est fermé, et dit lesquelles', () => {
+    const ouvertA = (...ids: string[]): Gouvernement => ({ ...ELU, sieges: ELU.sieges.map((x) => (x.id === 'guildes' ? { ...x, ouvertA: ids.map((id) => ({ id })) as never } : x)) });
+    const o = auConseil({}, ouvertA('lettres', 'courtisans')), citadin = auConseil({}, ouvertA('citadins'));
+    fermer(citadin, () => fermer(o, () => {
+      expect(refusDeBriguer(etat(o), groupeDe(o), 'elu', 'guildes')).toEqual({ motif: 'siegeDUneAutreClasse', classes: ['lettres', 'courtisans'] });
+      expect(refusDeBriguer(etat(citadin), groupeDe(citadin), 'elu', 'guildes')).toBeNull();
+    }));
+  });
+
+  it('candidat à un siège, il n’en brigue pas un second', () => {
+    const o = auConseil({ scrutins: { artisans: { echeance: 1e9, candidat: { id: 'elu' } } } }, { ...ELU, sieges: [...ELU.sieges, { id: 'artisans', label: 'Les artisans', pourvu: 'election' }] });
+    fermer(o, () => expect(refusDeBriguer(etat(o), groupeDe(o), 'elu', 'guildes')).toEqual({ motif: 'electionOuverte' }));
+  });
+
+  it('élu parti en route, il ne compte pas dans la majorité, sauf s’il a voté avant (EERC 100 l.63)', () => {
+    const DEUX: Gouvernement = { label: 'Conseil', habitants: 8000, sieges: [{ id: 'guildes', label: 'Les guildes', poids: 2, pourvu: 'election' }] };
+    const issueDe = (dites: Record<string, string>) => {
+      const o = ville(DEUX, { tenus: { guildes: [{ id: 'elu' }] }, affaires: { [IMPOT]: { echeance: 0, dites } } }, { heros: { career: 'marchand', careerLevel: 2 }, ou: B });
+      return fermer(o, () => {
+        tour(o, groupeDe(o));
+        return tranchees(o);
+      });
+    };
+    expect(issueDe({ guildes: 'impot-bas' })).toContain(`${IMPOT}:impot-bas:majorite`);
+    expect(issueDe({ guildes: 'impot-bas', elu: 'impot-haut' })).toContain(`${IMPOT}:ne-rien-changer:sinon`);
   });
 
   it('la rue soulevée, l’élu remet son siège en jeu', () => {
@@ -240,6 +333,15 @@ describe('un héros au conseil (EERC 100 l.63)', () => {
       tour(o, groupeDe(o));
       expect(etat(o).villes[A].impot).toBe('haut');
       expect(tranchees(o)).toContain(`${IMPOT}:impot-haut:seigneur`);
+    });
+  });
+
+  it('en coop, chaque héros agit au conseil au siège de son joueur (EERC 102 l.17)', () => {
+    const o = auConseil({ affaires });
+    fermer(o, () => {
+      const s = { ...etat(o), net: { ...etat(o).net, ownership: { elu: 1 } } };
+      for (const verbe of ['voterAuConseil', 'peserSurUneVoix', 'briguerUnSiege', 'proposerUneAffaire'])
+        expect([0, 1].map((siege) => intentAllowedFor(s, siege, verbe, [groupeDe(o), 'elu'])), verbe).toEqual([false, true]);
     });
   });
 

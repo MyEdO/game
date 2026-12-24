@@ -55,7 +55,7 @@ import { cleDuNoeud, idDeLieuSchema, refDeLieuEtatSchema, type RefDeLieu } from 
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { nommerNoeud } from '../../data/schemas/grammaire/meta';
 import { recordDIds, ref, refCouvre, refOuSpec, refs } from '../../data/schemas/grammaire/ref';
-import { niveauDImpotSchema } from '../../data/schemas/grammaire/affaire-de-ville';
+import { niveauDImpotSchema, soinDesRuesSchema } from '../../data/schemas/grammaire/affaire-de-ville';
 import { gouvernementSchema } from '../../data/schemas/grammaire/gouvernement';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
 import { coeurSchema, essaiDArmureSchema, sizeCategorySchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
@@ -383,7 +383,7 @@ const etatDesPostesSchema = z.strictObject({
 const deliberationSchema = z.strictObject({ echeance: z.number(), dites: z.record(z.string(), z.string()).optional() });
 const herosDesigneSchema = z.strictObject({ id: z.string().min(1) });
 const etatDeVilleSchema = z.strictObject({
-  caisse: z.int().nonnegative(), impot: niveauDImpotSchema.optional(), corvee: z.literal(true).optional(),
+  caisse: z.int().nonnegative(), impot: niveauDImpotSchema.optional(), rues: soinDesRuesSchema.optional(), corvee: z.literal(true).optional(),
   affaires: recordDIds('affaireDeVille', deliberationSchema).optional(),
   tranchees: recordDIds('affaireDeVille', z.number()).optional(),
   scrutins: z.record(z.string(), deliberationSchema.extend({ candidat: herosDesigneSchema })).optional(),

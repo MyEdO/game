@@ -3,7 +3,7 @@
  * ses délibérations ouvertes, une affaire du catalogue ou l'élection à un siège, avec la position de chaque voix. SEUL écrivain de
  * `EtatDeJeu.villes`. EERC 100 l.63 ; EDO 10 l.27-34 ; EDOC 05 l.238-240
  */
-import type { EtatDeVille, Jeu } from './etat';
+import type { DeliberationEnCours, EtatDeVille, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -14,7 +14,15 @@ import { entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue
 import { catalogueDu } from '../engine/catalogueDu';
 import { daysPerYear, joursParSemaine } from '../engine/clock';
 import { tenantDe } from '../engine/factions';
-import { positionsDesSieges, recettesDuJour, type IssueProposee, type NiveauDImpot, type Positions } from '../engine/gouvernement';
+import {
+  ouvriersDesRues,
+  positionsDesSieges,
+  recettesDuJour,
+  type IssueProposee,
+  type NiveauDImpot,
+  type Positions,
+  type SoinDesRues,
+} from '../engine/gouvernement';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { compagnieParId, placeDuHeros } from './compagnies';
@@ -52,6 +60,10 @@ export const recettes = (s: VilleEnJeu, g: Gouvernement, impot: NiveauDImpot = '
   const cat = catalogueDu(s);
   return recettesDuJour(g.habitants, { pistoles: regle('impot-par-tete-pistoles', cat), imposes: regle('habitants-imposes-pct', cat), joursParAn: daysPerYear(cat), impot }) * (jours ?? joursParSemaine(cat));
 };
+
+/** Les ouvriers qu'emploie aux rues la ville de `habitants` âmes : aucun, si elle les a laissées (`rues`). PUR. MCLB 02 l.2304 */
+export const ouvriersDe = (s: VilleEnJeu, { habitants }: Pick<Gouvernement, 'habitants'>, rues: SoinDesRues = 'tenues'): number =>
+  (rues === 'laissees' ? 0 : ouvriersDesRues(habitants, regle('habitants-par-ouvrier-des-rues', catalogueDu(s))));
 
 /** L'état de la ville `lieu`, gouvernée par `g` : celui de la partie, sinon sa caisse de départ. PUR. */
 export const villeDe = (s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement): EtatDeVille => s.villes[lieu] ?? { caisse: recettes(s, g) * SEMAINES_D_AVANCE };
@@ -93,6 +105,8 @@ export interface Deliberation {
   readonly echeance: number;
   readonly issues: readonly (IssueProposee & { readonly label: string })[];
   readonly sinon: string;
+  /** Ce qu'ont dit les voix, sur les seules issues ouvertes ; `positions` y joint les penchants des autres. */
+  readonly dites: Positions;
   readonly positions: Positions;
   readonly duSeigneur?: string | undefined;
   /** Le héros qui se présente à un siège, dont la délibération est l'élection. */
@@ -110,15 +124,17 @@ export const siegeDeLElection = (cle: string): string | undefined => (cle.starts
 /** Les clés des délibérations ouvertes à la ville `lieu`, ses affaires puis ses élections. PUR. */
 export const deliberationsOuvertes = ({ affaires = {}, scrutins = {} }: EtatDeVille): string[] => [...Object.keys(affaires), ...Object.keys(scrutins).map(cleDElection)];
 
-/** La délibération ouverte de clé `cle` à la ville `lieu` ; `undefined` : aucune. PUR. */
-export function deliberationDe(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, cle: string): Deliberation | undefined {
+/** La délibération ouverte de clé `cle` à la ville `lieu`, sinon l'affaire `cle` telle qu'elle s'ouvrirait (`enProjet`) ; `undefined` : aucune. PUR. */
+export function deliberationDe(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, cle: string, enProjet?: DeliberationEnCours): Deliberation | undefined {
   const { affaires, scrutins } = villeDe(s, lieu, g);
   const siege = siegeDeLElection(cle);
-  const ouverte = siege === undefined ? affaires?.[cle] : scrutins?.[siege];
+  const ouverte = siege === undefined ? affaires?.[cle] ?? enProjet : scrutins?.[siege];
   if (!ouverte) return undefined;
   const joue = gouvernementJoue(s, lieu, g);
-  const { [SEIGNEUR]: duSeigneur, ...dites } = ouverte.dites ?? {};
-  const lue = (issues: Deliberation['issues']) => ({ echeance: ouverte.echeance, issues, positions: positionsDesSieges(joue, issues, dites), duSeigneur });
+  const lue = (issues: Deliberation['issues']) => {
+    const { [SEIGNEUR]: duSeigneur, ...dites } = Object.fromEntries(Object.entries(ouverte.dites ?? {}).filter(([, dite]) => issues.some((i) => i.id === dite)));
+    return { echeance: ouverte.echeance, issues, dites, positions: positionsDesSieges(joue, issues, dites), duSeigneur };
+  };
   if (siege === undefined) {
     const affaire = entreeDe('affairesDeVille', cle, catalogueDu(s));
     return affaire && { ...lue(issuesOuvertes(s, lieu, g, affaire)), label: affaire.label, sinon: affaire.sinon.id };

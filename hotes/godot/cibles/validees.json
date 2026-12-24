@@ -988,5 +988,25 @@
     "date": "2026-12-24",
     "empreinte": "c8ceab4a61af3e711a628088803a4ba9c1d6a532b531720eeff006c65104a6f6",
     "accord": "https://github.com/MyEdO/game/issues/7672#issuecomment-8026649439"
+  },
+  "gouverner-une-ville-charge-a-prendre": {
+    "date": "2026-12-24",
+    "empreinte": "2588186283d04f6a94a22e56a8acbc1204cb04e609a57ac74c604663581c94f6",
+    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+  },
+  "gouverner-une-ville-conseil-qui-vote": {
+    "date": "2026-12-24",
+    "empreinte": "59ba6a3fe27ea343c84c4bb497cbe0e39cf9a1281122c7e2824f478cde68f053",
+    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+  },
+  "gouverner-une-ville-seigneur-sous-influence": {
+    "date": "2026-12-24",
+    "empreinte": "aa2dc3484a6c0e8fff10744bd58bbc7362113619435284c7425578ee2add0106",
+    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
+  },
+  "gouverner-une-ville-ville-que-l-on-gouverne": {
+    "date": "2026-12-24",
+    "empreinte": "fdc09eaa6d495deb48ec53fed3c8af9011e5bf94603070db1c62b30e6d32174a",
+    "accord": "https://github.com/MyEdO/game/issues/7769#issuecomment-8030691354"
   }
 }
