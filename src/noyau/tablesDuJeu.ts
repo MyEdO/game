@@ -64,6 +64,7 @@ import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
 import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
 import { jouerLOccupant } from './combat/occupant';
 import { TABLES as deroute } from './deroute';
+import { TABLES as integrite } from './integrite';
 import { TABLES as grappins } from './grappins';
 import { TABLES as sequenceCore } from './sequenceCore';
 import { TABLES as conversation } from './conversation';
@@ -131,6 +132,7 @@ function assembler() {
     initiativeDeCombat.appliers,
     innFlow.appliers,
     instructionDeDestinee.appliers,
+    integrite.appliers,
     interludeFlow.appliers,
     jaugesALaPorte.appliers,
     journeeEnSelle.appliers,
@@ -212,6 +214,7 @@ function assembler() {
       ...corruptionFlow.famillesTirables,
       ...creationEnCours.famillesTirables,
       ...critiqueDeNavire.famillesTirables,
+      ...integrite.famillesTirables,
       ...interludeFlow.famillesTirables,
       ...journeeEnSelle.famillesTirables,
       ...maladiesALaPorte.famillesTirables,
@@ -226,7 +229,7 @@ function assembler() {
       ...travelFlow.famillesTirables,
       ...usureDArmure.famillesTirables,
     ],
-    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...grappins.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),
+    crochetsDeCombat: uniques('crochetsDeCombat', [...roundHooks.crochetsDeCombat, ...gages.crochetsDeCombat, ...deroute.crochetsDeCombat, ...integrite.crochetsDeCombat, ...grappins.crochetsDeCombat, ...objetsEnCombat.crochetsDeCombat]),
     modificateursDeTouche: uniques('modificateursDeTouche', hitModifiers.modificateursDeTouche),
     clotures,
     lancerLeSort: combatFlow.lancerLeSort,

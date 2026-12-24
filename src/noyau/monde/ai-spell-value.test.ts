@@ -122,13 +122,13 @@ describe('opValue — CONTRÔLE (condition) = aiThreat de etats.json', () => {
 
 describe('opValue — INVOCATION', () => {
   it('summon ALLIÉ → > 0 (vaut la créature invoquée)', () => {
-    expect(opValue(op({ op: 'summon', creature: { id: PERSONNAGE_DE_SCENE }, count: 1, allyOfCaster: true }), combatant(), combatant(), ctxOf())).toBeGreaterThan(6);
+    expect(opValue(op({ op: 'summon', creature: { id: PERSONNAGE_DE_SCENE }, count: 1, camp: 'lanceur' }), combatant(), combatant(), ctxOf())).toBeGreaterThan(6);
   });
-  it('summon HORS DE CONTRÔLE (allyOfCaster:false, démon non lié) → 0 pour le lanceur', () => {
-    expect(opValue(op({ op: 'summon', creature: { id: 'hors-de-controle-du-score' }, count: 1, allyOfCaster: false }), combatant(), combatant(), ctxOf())).toBe(0);
+  it('summon HORS DE CONTRÔLE (camp adverse, démon non lié) → 0 pour le lanceur', () => {
+    expect(opValue(op({ op: 'summon', creature: { id: 'hors-de-controle-du-score' }, count: 1, camp: 'adverse' }), combatant(), combatant(), ctxOf())).toBe(0);
   });
   it('summon à réf IRRÉSOLUBLE → le proxy borné (6 par créature), sans lever (#2097)', () => {
-    expect(opValue(op({ op: 'summon', creature: { id: 'creature-absente' }, count: 2, allyOfCaster: true }), combatant(), combatant(), ctxOf())).toBe(12);
+    expect(opValue(op({ op: 'summon', creature: { id: 'creature-absente' }, count: 2, camp: 'lanceur' }), combatant(), combatant(), ctxOf())).toBe(12);
   });
 });
 

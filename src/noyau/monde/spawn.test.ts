@@ -205,11 +205,10 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
   });
 
   it('VDM 02 l.169 : les 6 PA du Chaos pénalisent l’incantation sauf avec Magie du Chaos', () => {
-    const vdm = catalogueDeTest({ ...documents, regles: { 'magie-vdm-incantation': true } });
-    const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, undefined, vdm);
-    expect(armourCastDRPenalty(c, undefined, vdm)).toBe(6);
+    const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, undefined, cat);
+    expect(armourCastDRPenalty(c, undefined, cat)).toBe(6);
     c.talents.push({ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 });
-    expect(armourCastDRPenalty(c, undefined, vdm)).toBe(0);
+    expect(armourCastDRPenalty(c, undefined, cat)).toBe(0);
   });
 
   it.each([

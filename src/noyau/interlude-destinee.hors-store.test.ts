@@ -188,7 +188,7 @@ describe('La porte d’une table d’effets à rangées identifiées', () => {
       type: 'tables', kind: 'tiree', id, label: 'Table de test', enjeu, die: { n: 1, sides: 6 },
       entries: [{ id: 'fx-table-d-issues-unique', min: 1, max: 6, label: 'Issue unique', ops: [] }],
     }] });
-    const op: GameOp = { op: 'rollTable', table: { id }, mod: 1, addNegativeSL: true, extraRollsPerStep: 1 };
+    const op: GameOp = { op: 'rollTable', table: { id }, mod: 1, drAjoute: 'negatif', extraRollsPerStep: 1 };
     const ctx = { idNeuf: idsDeTest, rng: deFixe(1), auteurId: null, catalogue, issue: issueDeMarge(-2), overcastDurationSteps: 3, chosenTableRolls: 1 };
     const demandes = demandesDeDes([op], combattantDeTest(), ctx);
     expect(demandes.map((d) => d.table)).toEqual(Array.from({ length: 2 }, () => ({ tableId: id, mod: 3, enjeu })));

@@ -84,10 +84,10 @@ describe('op rollTable — variante table (tables.json)', () => {
     expect(roll(2, 5)).toBe(3); // clamp : jamais au-delà des pas RÉELLEMENT alloués
   });
 
-  it('addNegativeSL décale le jet vers le bas de |DR| (parité avec la forme inline)', () => {
+  it('drAjoute décale le jet vers le bas de |DR| (parité avec la forme inline)', () => {
     // die=3, |DR|=3 → lookup à 6 (Nurgle 6 = Peur (3))
     const c = dummy();
-    opsAuxDes(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, addNegativeSL: true }], { catalogue, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-3) }, fixed(3));
+    opsAuxDes(c, [{ op: 'rollTable', table: { id: 'allure-demoniaque-nurgle' }, drAjoute: 'negatif' }], { catalogue, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-3) }, fixed(3));
     const eff = (c.activeEffects ?? []).filter((e) => e.grantedTrait);
     expect(eff[0].grantedTrait!.id).toBe('peur');
     expect(eff[0].grantedTrait!.value).toBe(3);

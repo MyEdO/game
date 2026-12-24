@@ -260,7 +260,7 @@ describe('le vivier de l’IA : la pulsion vise l’individu, de tout `kind`', (
   it('`adversairesDe` : les héros, puis les cibles de pulsion placées, sans doublon', () => {
     const h = mk('h', 'heros', { pos: { x: 1, y: 1 } });
     const allie = mk('allie', 'ennemi', { pos: { x: 2, y: 2 } });
-    expect(adversairesDe({ heroes: [h], ciblesDePulsion: [allie, h, mk('sans-pos', 'ennemi')] }).map((c) => c.id)).toEqual(['h', 'allie']);
+    expect(adversairesDe({ enemy: mk('e', 'ennemi'), heroes: [h], ciblesDePulsion: [allie, h, mk('sans-pos', 'ennemi')] }).map((c) => c.id)).toEqual(['h', 'allie']);
   });
 
   it('`aiApproachPlan` juge la Charge au contact de la cible de pulsion, non du premier héros', () => {

@@ -16,6 +16,8 @@ import {
   type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel,
 } from '../noyau/index';
 import { combatParReprise, type IssueDuCombat } from './combat';
+import { t } from '../i18n';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { garanti } from '../lib/garanti';
 import { jusquAuBout } from '../lib/jusquAuBout';
@@ -42,13 +44,13 @@ export interface TourJoue {
   journal: EntreeDuJournal[];
 }
 
-/** Joue les fenêtres à geste attendu du monde `o` jusqu'au repos, depuis les résultats reçus `recus`, et verse à `journal`
+/** Joue les fenêtres du monde `o` à geste attendu, et celles auxquelles `choisir` répond, jusqu'au repos, depuis les résultats reçus `recus`, et verse à `journal`
  *  les entrées de chaque résultat que la boucle reçoit, `recus` compris ; lève une erreur de règle si une fenêtre autre
  *  que l'écran du lieu, où le tour se résout, ou le récap de la fin qui arrête la campagne y tient la main sans geste
  *  attendu. MyEdO/game#5221 ; MyEdO/game#7432 */
-function jouerJusquAuRepos(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], journal: EntreeDuJournal[]): void {
+function jouerJusquAuRepos(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], journal: EntreeDuJournal[], choisir?: EcouteDeLaRencontre['choisir']): void {
   const ecouter = (r: ResultatDeLAppel) => journal.push(...r.journal.flatMap((l) => (l.de === 'journal' ? [l.entree] : [])));
-  const arret = jouerLesGestesAttendus(o, recus, { ecouter }, () => null);
+  const arret = jouerLesGestesAttendus(o, recus, { ecouter, choisir }, () => null);
   if ('fenetre' in arret && arret.fenetre !== null && arret.fenetre !== 'ecranDuLieu' && arret.fenetre !== 'finDeChapitre') throw new ErreurDeGeste('regle', `le monde attend la fenêtre « ${arret.fenetre} »`);
 }
 
@@ -88,10 +90,19 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
 }
 
 /** La première affaire du monde `s` qui attend l'hôte : la tête de la file du tour (`TourDeCampagne.rencontres`), le monde
- *  au repos, sans cascade en attente (`Jeu.pendingCascade`) ni suspendue (`Jeu.suspendedCascades`) ; rien sinon. Une
- *  escarmouche résumée en cours garde sa rencontre en tête de file, et sa cascade ouverte. MyEdO/game#7230 */
+ *  au repos, sans cascade en attente (`Jeu.pendingCascade`) ni suspendue (`Jeu.suspendedCascades`), ni bataille
+ *  (`Jeu.massBattle`) ; rien sinon. Une escarmouche résumée en cours, ou la bataille que le groupe y joue, garde sa rencontre
+ *  en tête de file. MyEdO/game#7230 */
 export const affaireEnAttente = (s: Jeu): RencontreDuTour | undefined =>
-  (s.pendingCascade || s.suspendedCascades.length ? undefined : s.tourDeCampagne?.rencontres[0]);
+  (s.pendingCascade || s.suspendedCascades.length || s.massBattle ? undefined : s.tourDeCampagne?.rencontres[0]);
+
+/** Ce qui retient la visite du site `lieu` dans sa partie dérivée d'état `s` : le site encore ouvert ou jamais visité ;
+ *  `null` : elle se rend au tour (`rendreLeRapport`). MyEdO/game#7024 ; MyEdO/game#7230 */
+export const refusDeRendreLaVisite = (s: Jeu, lieu: IdDeLieu): string | null =>
+  (!s.site && s.sitesVisites[lieu] ? null : t('hote.refus.visiteEnCours'));
+
+/** La visite dont l'état `s` de la partie dérivée ne laisse plus rien jouer : le groupe péri, ou le menu. MyEdO/game#7024 */
+export const visiteFinie = (s: Jeu): boolean => s.screen === 'menu' || s.partyWiped;
 
 /** Rend au monde `o` le rapport de l'affaire jouée dans la partie dérivée `derivee` (`ouvrirLaRencontre`), d'une rencontre
  *  d'issue `issue`, d'une visite sans issue (`rapportDeLaRencontre`, MyEdO/game#7015), la partie dérivée fermée : le
@@ -144,7 +155,7 @@ export function* rencontreDuMonde<J extends { issue: IssueDuRapport }>(o: Partie
  *  de ces appels versées à `journal`. */
 function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, camps: RencontreJouee['camps'], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'>, journal: EntreeDuJournal[]): RencontreJouee {
   const { jouee: combat, rapport, resultat } = jusquAuBout(rencontreDuMonde(o, jeu, (derivee, recus) => combatParReprise(derivee, recus, ecoute)));
-  jouerJusquAuRepos(o, [resultat], journal);
+  jouerJusquAuRepos(o, [resultat], journal, ecoute.choisir);
   return { ...ouDeLaRencontre(rapport), camps, combat, rapport };
 }
 
@@ -160,12 +171,12 @@ function jouerLaPremiereRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, camp
  */
 export function jouerLeTourDeCampagne(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): TourJoue {
   const journal: EntreeDuJournal[] = [];
-  jouerJusquAuRepos(o, [], journal);
+  jouerJusquAuRepos(o, [], journal, ecoute.choisir);
   if (!affaireEnAttente(o.partie.etat())) {
     const etat = o.partie.etat();
     const { geste, refus } = gesteDeResoudreLeTour(etat);
     if (refus) throw new ErreurDeGeste('regle', humanizeRefus(refus, etat.catalogue));
-    jouerJusquAuRepos(o, [o.partie.envoyer(intentionDuGeste(etat, { type: geste.verbe, args: [...geste.args] }))], journal);
+    jouerJusquAuRepos(o, [o.partie.envoyer(intentionDuGeste(etat, { type: geste.verbe, args: [...geste.args] }))], journal, ecoute.choisir);
   }
   const rencontres: RencontreJouee[] = [];
   for (let r = affaireEnAttente(o.partie.etat()); r && 'camps' in r; r = affaireEnAttente(o.partie.etat())) {

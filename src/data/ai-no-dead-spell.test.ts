@@ -59,7 +59,7 @@ describe('Sentinelle anti « sort invisible » — aucun sort de combat à valeu
       const allOps = [...tOps, ...cOps];
       const offensive = spellIsOffensive(sp, catalogue);
       const hasHeal = allOps.some((o) => o.op === 'heal' || o.op === 'healCaster' || o.op === 'cureCriticalWound');
-      const hasSummon = allOps.some((o) => o.op === 'summon' && (o as { allyOfCaster?: boolean }).allyOfCaster !== false);
+      const hasSummon = allOps.some((o) => o.op === 'summon' && ((o as { camp?: string }).camp ?? 'lanceur') === 'lanceur');
       if (!offensive && !hasHeal && !hasSummon) continue; // hors périmètre (buff/utilitaire pur)
 
       // Groupes requis par d'éventuels gates de dégâts `onlyGroups` (Feu de l'âme « les Morts-vivants… »).

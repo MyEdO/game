@@ -1,66 +1,48 @@
 // MyEdO/game#6458 : sous Node, pour lire les paquets par `lireLesPaquets` ; la page se monte dans un document jsdom.
 import { JSDOM } from 'jsdom';
-import { afterAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { PAGES } from '../../scripts/web/accueil/accueil';
 import { plateauxDesProjets } from '../../src/hote/plateauxDesProjets';
-import { monterLesPlateaux } from './plateaux';
+import { DOSSIER_DES_IMAGES, imagesDesPlateaux, monterLesPlateaux } from './plateaux';
 import { lireLesPaquets } from '../../scripts/source/projetLivre.mjs';
-
-/** L'observateur du navigateur, réduit à ce que la page en lit : chaque vue observée paraît aussitôt. */
-class ObservateurImmediat {
-  constructor(private readonly rappel: IntersectionObserverCallback) {}
-  observe(target: Element) { this.rappel([{ isIntersecting: true, target } as IntersectionObserverEntry], this as unknown as IntersectionObserver); }
-  unobserve() {}
-}
-
-/** L'observateur sous lequel rien ne paraît : aucun plateau ne se dessine. */
-class ObservateurSansVue { observe() {} unobserve() {} }
 
 const paquets = lireLesPaquets();
 const projets = plateauxDesProjets(paquets);
 
 const { window } = new JSDOM();
-afterAll(() => { delete (globalThis as Partial<typeof globalThis>).IntersectionObserver; });
 
-/** La page montée, sous l'observateur `Observateur`, en mode « désigner » si `designer` est donné. */
-function monter(Observateur: typeof IntersectionObserver, designer?: Parameters<typeof monterLesPlateaux>[2]) {
-  globalThis.IntersectionObserver = Observateur;
+/** La page montée, en mode « désigner » si `designer` est donné. */
+function monter(designer?: Parameters<typeof monterLesPlateaux>[2]) {
   const racine = window.document.createElement('main');
   monterLesPlateaux(racine, projets, designer);
   return racine;
 }
 
 describe('la page des plateaux de combat', () => {
-  const racine = monter(ObservateurImmediat as unknown as typeof IntersectionObserver);
+  const racine = monter();
 
   it('lit chaque paquet de projet sur disque', () => {
     expect(paquets.length).toBeGreaterThan(0);
     expect(projets.map((p) => p.id)).toEqual(paquets.map((p) => p.paquet.id));
   });
 
-  it('montre chaque scène de chaque paquet sur sa carte, son plateau dessiné', () => {
+  it('montre chaque scène de chaque paquet sur sa carte, à l’image de son plateau que le site fabrique, chargée quand elle paraît', () => {
+    const images = new Map(imagesDesPlateaux(projets).map((i) => [`../${DOSSIER_DES_IMAGES}/${i.fichier}`, i.svg]));
     for (const { fichier, paquet } of paquets) {
       const ids = paquet.scenes.map((s) => (s as { id: string }).id);
       const cartes = [...racine.querySelectorAll<HTMLElement>(`[data-projet="${paquet.id as string}"] .plateau-de-projet`)];
       expect(cartes.map((c) => c.dataset.scene), fichier).toEqual(ids);
-      for (const c of cartes) expect(c.querySelector('[data-vue] svg.plateau-sol')?.childElementCount, c.dataset.scene).toBeGreaterThan(0);
+      for (const c of cartes) {
+        const vue = c.querySelector('img')!;
+        expect(images.get(vue.getAttribute('src')!), c.dataset.scene).toMatch(/^<svg xmlns=/);
+        expect(vue.getAttribute('loading')).toBe('lazy');
+      }
     }
+    expect(images.size).toBe(racine.querySelectorAll('img').length);
   });
 
-  it('chaque plateau peint ses motifs de ses propres définitions, qu’un autre plateau soit caché ou non', () => {
-    const porteurs = new Map<string, number>();
-    for (const svg of racine.querySelectorAll('svg.plateau-sol')) {
-      const ids = new Set([...svg.querySelectorAll('[id]')].map((e) => e.id));
-      for (const id of ids) porteurs.set(id, (porteurs.get(id) ?? 0) + 1);
-      expect([...svg.outerHTML.matchAll(/#(plateau-[^")]+)/g)].map((m) => m[1]).filter((id) => !ids.has(id))).toEqual([]);
-    }
-    expect([...porteurs].filter(([, n]) => n > 1)).toEqual([]);
-  });
-
-  it('ne dessine un plateau que quand sa carte paraît', () => {
-    const sansVue = monter(ObservateurSansVue as unknown as typeof IntersectionObserver);
-    expect(sansVue.querySelectorAll('.plateau-de-projet').length).toBeGreaterThan(0);
-    expect(sansVue.querySelectorAll('svg.plateau-sol')).toHaveLength(0);
+  it('n’aligne aucun plateau dessiné : une page n’en porte que les images', () => {
+    expect(racine.querySelectorAll('svg.plateau-sol, .case')).toHaveLength(0);
   });
 
   it('filtre ses cartes par libellé ou id', () => {
@@ -77,8 +59,11 @@ describe('la page des plateaux de combat', () => {
   it('sans mode « désigner », aucune carte n’offre « Choisir » ; en mode « désigner », chacune passe son plateau à la page', () => {
     expect(racine.querySelectorAll('[data-designer]')).toHaveLength(0);
     const designes: string[] = [];
-    const designante = monter(ObservateurSansVue as unknown as typeof IntersectionObserver, (p) => designes.push(p.scene.id));
+    const designante = monter((p) => designes.push(p.scene.id));
     const cartes = [...designante.querySelectorAll<HTMLElement>('.plateau-de-projet')];
+    const nus = projets.flatMap((p) => p.plateaux).filter(({ scene: { layers } }) => layers.length === 1 && new Set(layers[0].tiles).size === 1);
+    expect(nus.length, 'des étapes sans terrain').toBeGreaterThan(0);
+    expect(cartes).toHaveLength(projets.flatMap((p) => p.plateaux).length - nus.length);
     expect(cartes.every((c) => c.matches('[data-designer]') && c.querySelector('button')!.textContent === 'Choisir')).toBe(true);
     expect(designante.textContent).not.toMatch(/Routes|Lieux/);
     expect([designante.querySelector('code'), designante.querySelector<HTMLInputElement>('[data-recherche]')!.placeholder]).toEqual([null, 'un marché, une cave, un pont…']);

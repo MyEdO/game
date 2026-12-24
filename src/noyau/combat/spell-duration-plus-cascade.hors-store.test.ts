@@ -8,7 +8,6 @@ import { seedBattleRng } from '../battleRng';
 import { endOfRound, pendingPlusExtensions, COND, poserLEtat } from '../../engine/conditions';
 import { applyActiveEffect } from '../../engine/effetsActifs';
 import type { ActiveEffect } from '../../engine/types';
-import { testValue } from '../../engine/skills';
 import { testScene } from '../../scenes/test-fixture';
 import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.testkit';
 import { collectHeroRoundEndUpkeep, TABLES } from './roundHooks';
@@ -79,20 +78,18 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
   });
 
   /**
-   * #1262 lot 4 — le Test poussé par l'applier est MINTÉ (`pushMono`) : la cible reste EXACTEMENT celle
-   * du montage manuscrit (`base = target = testValue` de Force Mentale), seule la répartition change
-   * (base NUE + États en lignes nommées). Le porteur est chargé de 2 Exténué (−10/pion) et d'une aura
-   * de combat −20 (LDB 85 l.262) : hors canal combat le pool retient l'Exténué (−20) et ignore l'aura ;
-   * le canal `combat` y somme l'aura, son propre pool (LDB 14 l.95) — l'autre canal rate la cible de 20 points. Ni l'État
-   * ni l'aura ne portent de Test de fin de Round : la séquence reste le seul choix.
+   * Le Test poussé par l'applier est MINTÉ (`pushMono`) : sa base est la Caractéristique NUE, et l'État comme l'aura
+   * sortent en lignes nommées. Le porteur a 2 Exténué (−10 par pion) et subit l'aura −20 du voisin : deux pools, sommés.
+   * LDB 14 l.95 ; LDB 85 l.262
    */
-  it('le Test poussé garde sa cible : `testValue` de Force Mentale, base NUE et États en chips', () => {
+  it('le Test poussé part de la Force Mentale NUE, l’État et l’aura en lignes nommées', () => {
     const { H } = setup();
+    H.characteristics['force-mentale'] = 60;
     poserLEtat(H, COND.extenue, 2, catalogueDuProcessus());
     const b = banc.getState().battle!;
     const voisin = { ...H, id: 'voisin-perturbant', label: 'P', traits: [{ id: 'perturbant' }], activeEffects: [], conditions: [], pos: { x: H.pos!.x + 1, y: H.pos!.y } };
     banc.setState({ battle: { ...b, combatants: [...b.combatants, voisin] } }); // l'aura du voisin se projette sur H (LDB 85 l.262)
-    expect(H.passifsProjetes?.length, 'prémisse : H est dans l’aura').toBe(1);
+    expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.passifsProjetes?.length, 'prémisse : H est dans l’aura').toBe(1);
     openRoundEndCascade(banc.getState, banc.setState);
     const choice = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'sortProlongeChoix')!;
     banc.getState().jetRegler('cascade', 'choix', 'oui', choice.id);
@@ -100,10 +97,9 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
 
     const test = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'sortProlongeTest')!;
     expect(test, 'le Test est bien poussé dans la MÊME cascade').toBeTruthy();
-    expect(test.target, 'CIBLE inchangée : celle du montage manuscrit (`base = target = testValue`)').toBe(testValue(H, { characteristic: 'force-mentale' }));
-    expect(test.base, 'la base n’est plus la valeur fondue : c’est la Caractéristique NUE').toBeGreaterThan(test.target!);
+    expect(test.base).toBe(H.characteristics['force-mentale']);
+    expect(test.mods?.filter((m) => m.value === -20).map((m) => m.ref?.id).sort()).toEqual(['extenue', 'perturbant']);
     expect((test.base ?? 0) + (test.mods ?? []).reduce((t, m) => t + m.value, 0), 'base + Σ mods = cible').toBe(test.target);
-    expect(test.mods?.some((m) => m.value === -20), 'les 2 Exténué sortent en ligne NOMMÉE').toBe(true);
     expect(test.difficulty, 'aucune Difficulté n’est indiquée (LDB 47 l.311) → Intermédiaire').toBe('intermediaire');
     expect({ actorId: test.actorId, stake: !!test.stake })
       .toEqual({ actorId: H.id, stake: true });

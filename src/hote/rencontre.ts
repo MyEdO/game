@@ -76,16 +76,21 @@ export interface EcouteDeLaRencontre {
 export const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
 
 /** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : « Je te
- *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape. */
+ *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape, à son
+ *  bilan la sortie ; à une bataille de masse, le Round suivant, sinon le Test spectaculaire du Round, sinon la sortie.
+ *  ADE II 08 l.120-124 */
 export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
   // LDB 17 l.67
   if (f.cle === 'renier') return { type: VERBE_DE_CHOIX, args: ['renier', 'renier', false] } as unknown as Intention;
-  if (f.cle !== 'cascade') return null;
+  if (f.cle !== 'cascade' && f.cle !== 'batailleDeMasse') return null;
   const fermetures = fermeturesDeLaFenetre(s, f);
+  const issue = f.gestes.find((g) => !g.flux && !g.axe && g.fenetre === f.cle && !fermetures.get(cleDuGeste(g)));
+  if (f.cle === 'batailleDeMasse') return issue ? intentionDuGeste(issue) : { type: VERBE_DE_CHOIX, args: [f.cle, 'engager', true] } as unknown as Intention;
   const validation = f.gestes.find((g) =>
     g.flux === 'cascade' && verbeDeJetDe(g.verbe) === 'valider' && !fermetures.get(cleDuGeste(g)),
   );
   if (validation) return intentionDuGeste(validation);
+  if (issue) return intentionDuGeste(issue);
 
   const etape = f.etape;
   if (!etape || stepInteraction(etape) !== 'choix' || etape.chosen != null || etape.defaultChoice == null) return null;
