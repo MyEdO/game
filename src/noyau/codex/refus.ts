@@ -235,7 +235,9 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'protectionInterdite': return { qui: r.qui, carriere: refLabel('careers', r.carriere, undefined, cat) };
     case 'carriereAProlonger': return { carriere: refLabel('careers', r.carriere, undefined, cat), niveau: r.niveau };
     case 'incompatible': return { avec: refLabel({ talent: 'talents', trait: 'traits', skill: 'skills' }[r.avec.type], r.avec, undefined, cat) };
-    case 'prevDomain': return { domain: refLabel('domains', r.domain, undefined, cat), advances: r.advances, known: r.known };
+    case 'conditionsManquantes': return { texte: r.texte, manque: r.manque.map((c) => humanizeCondition(c, [], true, cat)).join(t('refus.conditionsManquantes.puis')) };
+    case 'plafondDeFocalisation': return { domaine: refLabel('domains', r.domaine, undefined, cat), n: r.augmentations };
+    case 'prevDomain': return { domain: refLabel('domains', r.domain, undefined, cat), advances: r.advances, known: r.known, augmentations: r.seuils.augmentations, sorts: r.seuils.sorts };
     case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':

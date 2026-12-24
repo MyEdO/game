@@ -84,6 +84,7 @@ import { maxBy } from './pick';
 import {
   combatTestPenaltyParts,
   drDesEtats,
+  drDesEffets,
   drPassifs,
   desavantageDesEtats,
   sourcesDAvantage,
@@ -168,6 +169,7 @@ import {
   drContreLeRalenti,
   rapideParryMod,
   pareLesTirs,
+  pareToutTir,
   protectriceQuiCompte,
   bouclierQuiCompte,
   bonusDOpposition,
@@ -1037,7 +1039,7 @@ export function attackModifiers(
   verser(out, advantageModLine(attacker, cat));
   const etat: EtatTestCtx = { skill: weapon.resolveChar ? undefined : weaponSkillId(opts.kind), characteristic: weapon.resolveChar ?? (opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat'), attaque: opts.kind };
   out.mods.push(...conditionModLines(attacker, etat, cat));
-  verser(out, ...drDesEtats(attacker, etat, cat), ...drPassifs(attacker, etat, cat), ...desavantageDesEtats(attacker, etat, cat), ...sourcesDAvantage(attacker, { ...attackTestOf(attacker, weapon, opts.kind, { cat }), attaque: opts.kind }, SANS_ETAT_DE_PARTIE, cat));
+  verser(out, ...drDesEffets(attacker, etat, cat), ...drDesEtats(attacker, etat, cat), ...drPassifs(attacker, etat, cat), ...desavantageDesEtats(attacker, etat, cat), ...sourcesDAvantage(attacker, { ...attackTestOf(attacker, weapon, opts.kind, { cat }), attaque: opts.kind }, SANS_ETAT_DE_PARTIE, cat));
   if (attacker.nextActionPenalty) out.mods.push({ label: 'Maladresse (Round précédent)', value: attacker.nextActionPenalty, famille: 'jet', ref: RULE_REF['maladresse-tableau-des-oups'] });
   // Amputation (LDB 18 l.251/263) : pénalité CONTEXTUELLE à l'arme — s'applique ssi l'arme implique la main blessée.
   out.modsDR.push(...drDePrise(attacker, weapon));
@@ -1224,6 +1226,7 @@ export function defenseModifiers(
   verser(out, advantageModLine(defender, cat));
   const etat: EtatTestCtx = { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined, characteristic: defenseTestChar(mode) ?? undefined };
   out.mods.push(...conditionModLines(defender, etat, cat));
+  verser(out, ...drDesEffets(defender, etat, cat));
   if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...drPassifs(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat));
   if (mode !== 'social') verser(out, ...sourcesDAvantage(defender, testDeDefenseArmee(defender, mode, weapon, cat), SANS_ETAT_DE_PARTIE, cat));
   if (defender.defensiveStance) verser(out, ligneDeRegle('sur-la-defensive', 'sur-la-defensive', undefined, cat));
@@ -1270,6 +1273,17 @@ function defenseTestChar(mode: DefenseMode): CharKey | null {
 export function advantageModLine(c: Pick<Combatant, 'advantage'>, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
   const points = elanDe(c);
   return points ? ligneDeValeur('avantage', 'par-point', { ajuste: (parPoint) => parPoint * points }, cat) : null;
+}
+
+/** Les Compétences et les Caractéristiques que teste un Test de combat, celles des attaques et des défenses. LDB 14 l.44-48 */
+const COMPETENCES_DE_COMBAT: readonly string[] = [weaponSkillId('melee'), weaponSkillId('distance'), 'esquive'];
+const CARACTERISTIQUES_DE_COMBAT: readonly CharKey[] = ['capacite-de-combat', 'capacite-de-tir'];
+
+/** La ligne d'Avantage de `c` au Test déclenché `test` quand c'est un Test de combat, vide sinon. LDB 14 l.215 */
+export function elanDuTestDeCombat(c: Pick<Combatant, 'advantage'>, { skill, characteristic }: Pick<SujetDuJet, 'skill' | 'characteristic'>, cat: Catalogue): ModLine[] {
+  const deCombat = skill ? COMPETENCES_DE_COMBAT.includes(skill.id) : characteristic !== undefined && CARACTERISTIQUES_DE_COMBAT.includes(characteristic);
+  const elan = deCombat ? advantageModLine(c, cat) : null;
+  return elan ? [elan] : [];
 }
 
 /** Modificateurs de BASE d'un Test de combat « brut » (hors Atouts d'arme et bonus de cible), en lignes
@@ -1808,7 +1822,7 @@ export function degatsAuDR(attaquant: Combatant, arme: Weapon, roll: number, dr:
  *  - Esquive : tir à **Bout Portant** (LDB 14 l.40), ou bouclier qui compte (`bouclierQuiCompte`) de 2 PA ou plus, à
  *    toute portée (CRB 087 l.36).
  * Une arme en jet (`enJet`) n'offre que l'Esquive, à toute portée (EW 19 l.66) ; une arme dont une qualité porte
- * `sansOpposition` n'en offre aucun.
+ * `sansOpposition` n'offre que la Parade d'une arme qui pare tout tir (`pareToutTir`).
  * `[]` = tir non défendable → résolution non opposée habituelle.
  */
 export function rangedDefenseModes(
@@ -1824,7 +1838,7 @@ export function rangedDefenseModes(
 ): ('parade' | 'esquive')[] {
   if (cannotDefend(defender, cat)) return []; // Surpris / À Terre… : pas de réaction (LDB 16)
   if (enJet(weapon, cat)) return sansEsquive(defender) ? [] : ['esquive']; // EW 19 l.66
-  if (resolveQualities(weapon, cat).some((r) => r.caps?.sansOpposition)) return []; // CRB 086 l.212
+  if (resolveQualities(weapon, cat).some((r) => r.caps?.sansOpposition)) return los && (defender.weapons ?? []).some((w) => pareToutTir(w, cat)) ? ['parade'] : []; // CRB 086 l.212 ; HEPG 30 l.51
   const modes = new Set<'parade' | 'esquive'>();
   if (isEngagedWith(attacker, defender)) modes.add('parade'); // tireur Engagé (l.70) : toute Corps à corps
   else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (l.307) ; ZI 13 l.193

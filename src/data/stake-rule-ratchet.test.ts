@@ -50,6 +50,8 @@ import { STRUCTURE_CRITICALS } from './structureCriticals';
 import { ARTILLERY_MISFIRE } from './artilleryMisfire';
 import { rangeesNommees } from './effectTables';
 import { datasetArray } from './overrides';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 
 
 /** Entrées d'enjeu de VOYAGE encore sans fiche — chacune attend SA curation verbatim (patron L0a).
@@ -178,7 +180,8 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
     const gabarit = STAKES.find((e) => e.id === 'combat-manoeuvre-defense')!.template;
     // Les trous d'un enjeu (`{regleDuType}` du Souffle) reçoivent les valeurs de la composition (`ManeuverDef.enjeu`).
     const remplir = (texte: string) => texte.replace(/\{(\w+)\}/g, (_m, nom: string) => `«${nom}»`);
-    for (const m of maneuvers) {
+    // L'enjeu d'une variante d'édition est celui du catalogue en vigueur (`VARIANT_RESOLVED_FIELDS`).
+    for (const m of collectionDuCatalogue('maneuvers', catalogueDuProcessus())) {
       const values = Object.fromEntries([...(m.stake ?? '').matchAll(/\{(\w+)\}/g)].map(([, nom]) => [nom, `«${nom}»`]));
       const r = resolveStake({ key: { dataset: 'combat', kind: 'combat-manoeuvre-defense', entryId: m.id }, ...(Object.keys(values).length ? { values } : {}) });
       expect(r.text, `${m.id} : l’étape rend le gabarit du kind au lieu de l’enjeu de l’entrée`).not.toBe(gabarit);

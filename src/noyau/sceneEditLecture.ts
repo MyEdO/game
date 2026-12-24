@@ -1474,7 +1474,7 @@ const FORMULAIRES_DES_REGISTRES: { readonly [R in RegistreCreable]: Pick<Formula
  *  du narratif sous la clé du registre, sélectionnée sous elle, désignée par la portée `narratif`, listé à la zone
  *  Logique. */
 const formulairesDesRegistres = tableTotale(Object.keys(FORMULAIRES_DES_REGISTRES) as RegistreCreable[],
-  (registre): unknown => ({ acces: { document: 'narratif', collection: registre }, sel: registre, portee: 'narratif', logique: true, ...FORMULAIRES_DES_REGISTRES[registre] })) as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> };
+  (registre): unknown => ({ acces: { document: 'narratif' as const, collection: registre }, sel: registre, portee: 'narratif', logique: true as const, ...FORMULAIRES_DES_REGISTRES[registre] }));
 
 /** Le formulaire d'une entité, par son type : d'un personnage, ses champs (`champsDuPersonnage`), aux choix de son
  *  contexte (`choixDuPersonnage`) ; d'un décor, son biais et ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
@@ -1533,7 +1533,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   },
   carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: (carte) => [['label'], ['params'], ['depart'], ...(carte.decor ? champsDuTerrainNu('decor') : [])] },
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
-  ...formulairesDesRegistres,
+  ...formulairesDesRegistres as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> },
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },
   narratif: { acces: { document: 'narratif' }, schema: narratifSchema, portee: 'narratif', champs: () => [['ouverture']] },
 };

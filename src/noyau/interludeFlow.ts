@@ -807,11 +807,12 @@ function jouerLActiviteConfiee(get: Get, set: Set, { activite, executant, revers
   const { test } = flow;
   const id = idDansLaSequence(get, 'activiteConfiee', INTERLUDE_PURPOSE);
   const actor = executantDe(executant, `${id}-executant`, cat);
-  const decision = resoudreFlowTest(test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
+  const sien = ccDuTesteur(cc, actor, cat);
+  const decision = resoudreFlowTest(test, { cc: sien, sujet: actor, catalogue: cat });
   const suite = (branche: Flow): Flow => structuredClone({ kind: 'sequence', etapes: [branche, ...(revers ? [revers] : [])] });
   if (!decision.joue) return;
   const ligne = {
-    test: { ...decision.sujet, sense: test.sense, modificateurs: test.modificateurs, monde: cc.monde }, ...surLeDRDuJeteur(test),
+    test: { ...decision.sujet, sense: test.sense, modificateurs: test.modificateurs, monde: cc.monde }, ...surLeDRDuJeteur(test, sien, cat),
     ...(malus ? { surLaCible: [{ label: libelleDeValeur(effetDurableSchema, 'travail-bacle'), value: malus, famille: 'jet' as const, ref: { category: 'reglesOptionnelles', id: CONSCIENCE_PROFESSIONNELLE } }] } : {}),
   };
   if (test.secret) {

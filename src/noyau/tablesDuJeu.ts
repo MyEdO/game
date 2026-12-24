@@ -67,6 +67,7 @@ import { TABLES as innFlow } from './innFlow';
 import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as conscience } from './conscience';
 import { TABLES as amenagements } from './amenagements';
+import { TABLES as surmenage } from './surmenage';
 import { TABLES as personnel } from './personnel';
 import { TABLES as gages } from './gages';
 import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
@@ -138,6 +139,7 @@ function assembler() {
     combatFlow.appliers,
     combatManeuvers.appliers,
     conscience.appliers,
+    surmenage.appliers,
     contactDuSort.appliers,
     corruptionFlow.appliers,
     creationEnCours.appliers,

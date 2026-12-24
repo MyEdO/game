@@ -1283,6 +1283,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'suppression'
   | 'sur'
   | 'surincantation'
+  | 'surmenage'
   | 'surplus'
   | 'survie'
   | 'survitesse'

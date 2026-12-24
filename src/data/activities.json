@@ -7499,7 +7499,7 @@
         "condition": {
           "kind": "slThreshold",
           "op": "<=",
-          "value": -6
+          "value": "stupefiant"
         },
         "alors": {
           "kind": "sequence",
@@ -7796,7 +7796,7 @@
             "condition": {
               "kind": "slThreshold",
               "op": "<=",
-              "value": -6
+              "value": "stupefiant"
             },
             "alors": {
               "kind": "effet",
@@ -12507,28 +12507,30 @@
           "difficulty": "intermediaire",
           "opposed": {
             "attacker": "force-mentale",
-            "attackerSkill": "calme",
+            "attackerSkill": {
+              "id": "calme"
+            },
             "adversaire": {
               "id": "chef-de-hors-la-loi-dslf"
-            },
-            "bonus": [
-              {
-                "when": {
-                  "kind": "etablissements",
-                  "sortes": [
-                    "bande-de-hors-la-loi"
-                  ],
-                  "min": 1,
-                  "duHeros": true,
-                  "marque": {
-                    "id": "bon-camp"
-                  }
-                },
-                "dr": 2,
-                "label": "Camp bien tenu"
-              }
-            ]
-          }
+            }
+          },
+          "bonusSL": [
+            {
+              "when": {
+                "kind": "etablissements",
+                "sortes": [
+                  "bande-de-hors-la-loi"
+                ],
+                "min": 1,
+                "duHeros": true,
+                "marque": {
+                  "id": "bon-camp"
+                }
+              },
+              "dr": 2,
+              "label": "Camp bien tenu"
+            }
+          ]
         },
         "reussite": {
           "kind": "effet",
@@ -12553,7 +12555,9 @@
           "difficulty": "intermediaire",
           "opposed": {
             "attacker": "force-mentale",
-            "attackerSkill": "calme",
+            "attackerSkill": {
+              "id": "calme"
+            },
             "adversaire": {
               "id": "chef-de-hors-la-loi-dslf"
             }
@@ -17750,6 +17754,157 @@
       }
     },
     "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
+  },
+  {
+    "id": "rituel-de-purification",
+    "type": "activities",
+    "label": "Rituel de purification",
+    "icon": "ressource/determination",
+    "contexts": [
+      "interlude"
+    ],
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sl-1",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c456639d6fd7711c"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 68,
+      "note": "HEPG 30 l.23-27"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "corps-a-corps",
+          "spec": "deux-mains"
+        },
+        "difficulty": "intermediaire",
+        "difficultyBy": [
+          {
+            "cond": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "jauge": {
+                  "id": "yenlui"
+                }
+              },
+              "op": "<=",
+              "value": -1
+            },
+            "difficulty": "tresDifficile"
+          }
+        ],
+        "requireSL": 1
+      },
+      "reussite": {
+        "kind": "choix",
+        "invite": "Accomplir le Rituel au lever du soleil, vers le Clair (sinon : au coucher, vers le Sombre)",
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "yenlui"
+                },
+                "delta": {
+                  "sign": 1,
+                  "dice": {
+                    "n": 0,
+                    "sides": 10,
+                    "plus": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "jauge",
+                "jauge": {
+                  "id": "yenlui"
+                },
+                "delta": {
+                  "sign": -1,
+                  "dice": {
+                    "n": 0,
+                    "sides": 10,
+                    "plus": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "1 DR",
+        "effet": "ton yenlui monte d’un pas vers le Clair, ou descend d’un pas vers le Sombre."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "le yenlui garde son état."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "talent",
+          "id": "danse-de-l-epee"
+        },
+        {
+          "kind": "hasItem",
+          "objet": {
+            "id": "grande-epee-de-hoeth"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Seul un danseur de l’épée accomplit ce Rituel, sa grande épée de Hoeth en main.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 68
+      }
+    },
+    "maison": "Le Rituel se joue en Activité, d’un pas de yenlui ; le joueur choisit l’aube ou le couchant (HEPG 30 l.5, l.27). Hors combat, l’échec ne coûte ni Avantage ni jet au Tableau des Oups ! (HEPG 30 l.17). Valeur maison révisable."
   },
   {
     "id": "se-defaire-de-son-obsession",
