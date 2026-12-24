@@ -13,6 +13,8 @@ import {
   prochainPas,
   talentDeCombat,
   progression,
+  sourceDeLaGraine,
+  suivreLePlan,
   type AchatAuNoyau,
   type CanalDAchat,
   type CibleDuPas,
@@ -169,7 +171,7 @@ export function effetDeLAvancement(e: PartieDuRoguelite, h: Heros, a: Avancement
 /** Les Compétences que la Salle d'armes montre : les utiles de la carrière, puis les autres que le plan conseillé
  *  prend pour compléter le niveau (`pourLeNiveau`). */
 export function competencesMontrees(e: PartieDuRoguelite, h: Heros): (ReturnType<typeof offresDeCarriere>['competences'][number] & { pourLeNiveau: boolean })[] {
-  const plan = planDuNiveau(h.c, selectionDuRoguelite(e, h), e.etat.catalogue);
+  const plan = planDuNiveau(h.c, sourceDeLaGraine, selectionDuRoguelite(e, h), e.etat.catalogue);
   const prise = (ref: { id: string; spec?: string }) => plan.some((x) => x.genre === 'competence' && x.ref.id === ref.id && memeSpecialisation(x.ref.spec, ref.spec));
   return offresDeCarriere(e, h).competences.filter((k) => k.utile || prise(k.ref)).map((k) => ({ ...k, pourLeNiveau: !k.utile }));
 }
@@ -181,3 +183,8 @@ export const canalDAchat = (e: PartieDuRoguelite, heroId: string): CanalDAchat<s
   etat: () => e.etat,
   acheter: (a) => (a.genre === 'objet' ? acheterUnObjet(e, heroId, a.ref.id) : acheter(e, heroId, a)),
 });
+
+/** Le héros `heroId` suit son plan (`suivreLePlan`) par le canal du roguelite, sous sa sélection, ses dés tombés sur place
+ *  par la porte de la partie (`Partie.leverLeDeDuPlan`). #7589 */
+export const suivreLePlanDuHeros = (e: PartieDuRoguelite, heroId: string) =>
+  suivreLePlan(canalDAchat(e, heroId), heroId, (jet) => e.session.partie.leverLeDeDuPlan(heroId, jet), selectionDuRoguelite(e, heros(e, heroId)!));

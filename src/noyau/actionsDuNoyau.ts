@@ -8,7 +8,7 @@ import type { OptionDeDetermination } from './combatSlice';
 import type { OptionsDuClic } from './targetingModes';
 import type { IndiceAffiché } from './monde/clues';
 import type { CreatorDraft } from './creation/brouillon';
-import type { EntreeDeLEngagement, HerosEngage } from './creation/engagement';
+import type { EntreeDeLEngagement, HerosEngage, RemplacantEngage } from './creation/engagement';
 import type { OptionsDeCreationDeCompagnie, OptionsDeRecrutement } from './partyFlow';
 import type { VerbesDeJet } from './rollFlowSpecs';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
@@ -323,7 +323,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Remplace EN PLACE le héros `heroId` par celui que le noyau bâtit de `heros` (substitution atomique, possession
    *  transférée au siège qui possédait `heroId`) : un autre héros porte la bourse du remplacé ; le même, édité avant la
    *  partie seulement, porte celle de son brouillon. */
-  remplacerLeHeros: (heroId: IdDeHeros, heros: HerosEngage) => void;
+  remplacerLeHeros: (heroId: IdDeHeros, heros: RemplacantEngage) => void;
   /** Coop : attribue le héros `heroId` au siège `siege` (`attribuerLeHeros`) ; refusé, et dit, par
    *  `refusDAttribuerLeHeros` (`noyau/sieges.ts`). */
   affecterLeHerosAuSiege: (heroId: IdDeHeros, siege: number) => void;

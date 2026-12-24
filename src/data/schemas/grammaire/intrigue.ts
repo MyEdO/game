@@ -232,6 +232,8 @@ export type DefinitionDIntrigue = z.output<z.ZodObject<typeof champsDeLIntrigue>
 /** Une intrigue menée : sa définition, et ce que les actes y ont changé. */
 export const champsDeLEtatDIntrigue = {
   ...champsDeLIntrigue,
+  /** `faces` : les dés tombés de sa fiche. #7589 */
+  cible: z.strictObject({ presetId: z.string(), faces: z.record(z.string(), z.number().int()).optional() }),
   adhesion: rangeeDeMethodeSchema.optional(),
   /** Les leviers connus, par id. HEPG 51 l.151-160 */
   connus: z.record(z.string(), revelationSchema),

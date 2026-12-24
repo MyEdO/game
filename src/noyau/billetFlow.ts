@@ -18,6 +18,7 @@ import { skillBaseValue } from '../engine/skills';
 import { pnjAuPreset } from './monde/sceneNpc';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { ouvrirMarchandage } from './merchantFlow';
+import { sourceSansDe } from './rollSeam';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 
 /** Le billet payé que le groupe tient en main : ses routes restantes, dans l'ordre du trajet. */
@@ -122,7 +123,7 @@ export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule
   const offre = offreIci(get, routeId, vehicule);
   if (!offre || offre.couvert || !offre.vendeurPresetId || offre.issue) return;
   const { campaignNarratif } = get();
-  const vendeur = pnjAuPreset(offre.vendeurPresetId, `vendeur-${offre.cle}`, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif));
+  const vendeur = pnjAuPreset(offre.vendeurPresetId, `vendeur-${offre.cle}`, presetDuNarratif(campaignNarratif), sourceSansDe, objetDuNarratif(campaignNarratif));
   if (!vendeur) return;
   ouvrirMarchandage(get, set, { kind: 'billet', routeId, vehicule, depuis: offre.depuis, titre: t('out.bargainTitreBillet') }, { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, { skill: { id: 'marchandage' } }) }, get().party);
 }

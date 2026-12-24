@@ -24,6 +24,7 @@ import { heros } from './herosDeRencontre.testkit';
 import { membreDuBord, nombreDInscrits, perdreUnMembreDuBord, porteursABord, posteDuMembre, shipboardSouls, shipUndercrew } from './shipCrew';
 import { navireVise } from './navireOps';
 import { rationsDeCale } from '../engine/provisions';
+import { sourceDeLaGraine } from './rollSeam';
 
 const MARIN = 'marin' as typeof SOLDAT;
 const PRESERVEE = 'ration-nourriture-preservee';
@@ -74,7 +75,7 @@ describe('la troupe du groupe embarque avec lui (MyEdO/game#7672)', () => {
       { homme: { poste: 'garnison', id: SOLDAT } }, { homme: { poste: 'garnison', id: SOLDAT } },
     ]);
     const poste = posteDuMembre(banc.getState(), 4);
-    expect(membreDuBord(poste, 'soldat-1', catalogue)).toMatchObject({ creatureId: SOLDAT });
+    expect(membreDuBord(poste, 'soldat-1', sourceDeLaGraine, catalogue)).toMatchObject({ creatureId: SOLDAT });
     expect(faitsDe(perdreUnMembreDuBord(banc.getState, banc.setState, poste))).toEqual([expect.objectContaining({ genre: 'equipage', raison: 'mort', valeur: -1 })]);
     expect([troupe(), nombreDInscrits(banc.getState().vessel!)]).toEqual([1, 3]);
   });

@@ -23,6 +23,7 @@ import { t as tr } from '../i18n';
 import { codexLookupById } from './codex/registry';
 import { catalogueDuBanc } from './banc.testkit';
 import { competencesDesignees } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 
 const BANC = catalogueDuBanc();
 const DOCUMENTS = bibliothequeDe(BANC);
@@ -105,9 +106,9 @@ describe('les armes du Groupe lu sont du Groupe cible au cœur 5e', () => {
 describe('les spécialisations du Groupe lu se désignent sous le Groupe cible', () => {
   it('un profil du bestiaire n’en garde qu’une instance, à la valeur imprimée la plus haute', () => {
     const imprime = (lu: number, cible: number) => [{ id: 'corps-a-corps', spec: LU, value: lu }, { id: 'corps-a-corps', spec: CIBLE, value: cible }] as never;
-    expect(competencesDesignees(imprime(75, 80), 'x', C5)).toEqual([{ id: 'corps-a-corps', spec: CIBLE, value: 80 }]);
-    expect(competencesDesignees(imprime(90, 70), 'x', C5)).toEqual([{ id: 'corps-a-corps', spec: CIBLE, value: 90 }]);
-    expect(competencesDesignees(imprime(75, 80), 'x', C4)).toEqual([{ id: 'corps-a-corps', spec: LU, value: 75 }, { id: 'corps-a-corps', spec: CIBLE, value: 80 }]);
+    expect(competencesDesignees(imprime(75, 80), 'x', sourceDeLaGraine, C5)).toEqual([{ id: 'corps-a-corps', spec: CIBLE, value: 80 }]);
+    expect(competencesDesignees(imprime(90, 70), 'x', sourceDeLaGraine, C5)).toEqual([{ id: 'corps-a-corps', spec: CIBLE, value: 90 }]);
+    expect(competencesDesignees(imprime(75, 80), 'x', sourceDeLaGraine, C4)).toEqual([{ id: 'corps-a-corps', spec: LU, value: 75 }, { id: 'corps-a-corps', spec: CIBLE, value: 80 }]);
   });
 
   it('la fiche du Codex d’un profil en garde une instance, à la valeur imprimée la plus haute ; celle d’un niveau de carrière nomme le Groupe cible', () => {

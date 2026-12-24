@@ -9,7 +9,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { createHero } from '../engine/character';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { COND, poserLEtat } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { cleDeDe } from '../engine/faitsDOp';
@@ -57,7 +57,7 @@ const AU_LIEU = { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } } as c
 const familier = (ownerId: string, plus: Partial<Bete> = {}): Bete => {
   const f = collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
   const bete: Bete = { uid: 'pos-a', nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: f.id }, learnedTraits: [lien()], ...plus };
-  return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), desDuTest, cat());
+  return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), sourceDeLaGraine, cat());
 };
 const poser = (maitre: Combatant, bete: Bete, { enCombat = false } = {}) => {
   banc.setState({ party: [maitre, heros('Autre', 2)] });

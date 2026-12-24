@@ -6,6 +6,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { sourceDeLaGraine } from './rollSeam';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -13,7 +14,7 @@ const cat = catalogueDeTest(documents);
 describe('ficheDuCombattant — les mentions, une rubrique par nature', () => {
   it('l’Agitateur de Niveau 4 montre ses Pamphlétaires et son Mécène sous « Personnes », comptés', () => {
     const c = combattantDeTest({ id: 'tribun' });
-    porterAuParcours(c, { carrieres: { agitateur: 4 } }, cat);
+    porterAuParcours(c, { carrieres: { agitateur: 4 } }, sourceDeLaGraine, cat);
     const fiche = ficheDuCombattant(c, () => undefined, cat)!;
     expect(fiche.mentions.find((m) => m.nature === 'personne')).toEqual({
       nature: 'personne',

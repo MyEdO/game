@@ -70,6 +70,7 @@ const niveauxDe = (id: typeof CARRIERE, sourceDuNiveau: typeof source): NonNulla
 
 export const LIVRE_DU_GENERATEUR: Omit<LivreDeTest, 'regles'> = {
   'races.json': [documentDeRaceDeTest(RACE, source)],
+  'planDeBestiaire.json': [{ id: idDeFixtureSousCatalogue('planDeBestiaire', RACE, undefined, VIDE), type: 'planDeBestiaire', label: 'Race de fixture', race: { id: RACE }, echelle: 1, localisations: 'humanoide', source }],
   'tables.json': [
     table('lieu-de-fixture', ['ville', 'foret']), table('ville-de-fixture', ['rue', 'taverne']), table('foret-de-fixture', ['clairiere', 'grotte']),
     table('ecart-de-fixture', ['faible', 'moyen', 'fort']), table('a-l-autre-de', ['mare', 'arbre', 'hutte']),

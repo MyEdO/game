@@ -23,13 +23,14 @@ import { bassinDeLaCaraque } from './planDeNavire.testkit';
 import { coquesEnVue } from './visionDuGroupe';
 import { buildScene } from './mapSpec';
 import { garanti } from '../lib/garanti';
+import { sourceDeLaGraine } from './rollSeam';
 import { findVehicleById } from '../data';
 import { tableDeLaCoque } from '../engine/shipBuild';
 import { vehicleCombatant } from '../engine/vehicle';
 
 /** Une coque qui n'est PAS un navire (`profilNavalDe` : pas de facette `ship`) — EDOC 07 l.334, MDG 13 l.656. */
-const diligence = (id = 'dil', pos = { x: 7, y: 5 }): Combatant => spawnEnemy({ vehicule: 'diligence' }, id, pos);
-const cogue = (id = 'nav', pos = { x: 5, y: 5 }): Combatant => spawnEnemy({ vehicule: 'cogue' }, id, pos);
+const diligence = (id = 'dil', pos = { x: 7, y: 5 }): Combatant => spawnEnemy({ vehicule: 'diligence' }, id, pos, sourceDeLaGraine);
+const cogue = (id = 'nav', pos = { x: 5, y: 5 }): Combatant => spawnEnemy({ vehicule: 'cogue' }, id, pos, sourceDeLaGraine);
 
 let banc: Banc;
 
@@ -58,7 +59,7 @@ describe('coque routière (EDOC 07 l.334) : ni Critique, ni collision, ni IA de 
   });
 
   it.each(['foreuse-naine', 'draisine-miniere'] as const)('un Critique met hors d’usage : %s (DPG 28 l.49, l.61)', (vehicule) => {
-    const engin = spawnEnemy({ vehicule }, 'engin', { x: 7, y: 5 });
+    const engin = spawnEnemy({ vehicule }, 'engin', { x: 7, y: 5 }, sourceDeLaGraine);
     poser([engin]);
     const log: EntreeDuJournal[] = [];
     expect(applyCriticalToTarget(engin, 'corps', 0, log, banc.setState, { get: banc.getState })).toBe('subie');

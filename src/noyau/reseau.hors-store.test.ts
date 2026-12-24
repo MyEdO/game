@@ -23,6 +23,7 @@ import { spawnEnemy } from './monde/spawn';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { composerLeJeu } from '../hote/catalogue';
+import { sourceDeLaGraine } from './rollSeam';
 
 const caseDe = (banc: Banc, id: string) => ({ ...banc.getState().battle!.combatants.find((c) => c.id === id)!.pos! });
 
@@ -227,7 +228,7 @@ describe('emettreIntentInvite — l’action d’un invité part en intention, s
 
   it('clics du champ : la frappe d’un ennemi et le clic-sol partent, l’action locale ne joue pas', () => {
     const h = tousLesHerosDeScenario(idsDeTest)[0]; h.id = 'h1'; h.pos = { x: 6, y: 10 };
-    const enemy = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 10 });
+    const enemy = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 10 }, sourceDeLaGraine);
     const w = 22, hh = 16;
     banc.setState({
       battle: { combatants: [h, enemy], order: ['h1', 'e1'], baseOrder: ['h1', 'e1'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,
@@ -250,7 +251,7 @@ describe('emettreIntentInvite — le verbe de l’offre d’un invité : il part
   /** Le duel du héros `h1` de l'invité (siège 0 de la table) contre `e1`, à son tour. */
   function duel(): void {
     const h = tousLesHerosDeScenario(idsDeTest)[0]; h.id = 'h1'; h.pos = { x: 6, y: 10 };
-    const enemy = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 10 });
+    const enemy = spawnEnemy({ ref: 'humain' }, 'e1', { x: 7, y: 10 }, sourceDeLaGraine);
     const w = 22, hh = 16;
     banc.setState({
       battle: { combatants: [h, enemy], order: ['h1', 'e1'], baseOrder: ['h1', 'e1'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,

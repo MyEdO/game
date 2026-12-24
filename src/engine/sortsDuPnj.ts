@@ -1,6 +1,6 @@
 /**
  * LES SORTS D'UN PNJ (#3715) : ceux que l'auteur choisit (`SceneEntity.combat.spells`), puis ce que les Talents de
- * lanceur donnent d'office au nombre que le livre chiffre (`apprentissage.offerts`), tiré sur une graine stable, l'id du
+ * lanceur donnent d'office au nombre que le livre chiffre (`apprentissage.offerts`), tiré sur le flux de l'id du
  * porteur : LDB 10 l.625, l.704-708, l.714 ; EDOC 13 l.262 ; CRB 021 l.31, l.117, l.348, l.468, l.744. Un Talent qui n'en
  * offre aucun et les Traits Lanceur de Sorts et Miracles (LDB 85 l.207, l.233) n'en chiffrent pas : arbitrage du
  * 2026-11-08 au ticket #3715. Une liste imprimée au profil fait foi.
@@ -18,7 +18,7 @@ import {
 } from './grimoire';
 import { groupesDe } from './groups';
 import { pettySpellQuotaFor } from './creation';
-import { hashSeed, makeRNG } from './dice';
+import type { SourceDeDes } from './dice';
 import { sameInstance } from './grantedTraits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -26,6 +26,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { TraitInstance } from './statEntry';
 import { traitLisible } from './traits/dispatch';
+import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import type { RaisonDuRefus } from './journal';
 import { quotasDesGabarits, sortsConnusDesGabarits } from './gabaritsDeCreature';
@@ -138,6 +139,9 @@ export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProce
   return [...new Set([...sortsConnus(c, cat), ...sortsOuverts(c, cat).map((o) => o.spell)])];
 }
 
+/** La clé de la liste de sorts d'un Talent de lanceur (`listesDeSorts`). */
+export const cleDeLaListe = (t: Pick<CasterTalent, 'talentId' | 'spec'>): string => `${t.talentId}:${t.spec ?? ''}`;
+
 /** Les listes de sorts que les Talents de lanceur (`casterTalents`) et les Traits Lanceur de Sorts (`spellcaster`) ou
  *  d'une famille d'incantation (`castingKind`, l'`arg` en spécialisation) ouvrent à `c`, sous les listes propres de
  *  ses Groupes (`sortAccessible`). Un quota exclut les Rituels. */
@@ -147,7 +151,7 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
     const libre = !quotas && ct.kind === 'arcane';
     return {
       libelle: refLabel('talents', { id: ct.talentId, spec: ct.spec }, undefined, cat),
-      cle: `${ct.talentId}:${ct.spec ?? ''}`,
+      cle: cleDeLaListe(ct),
       ...(quota === undefined ? {} : { quota }),
       ...(libre ? { libre } : {}),
       admet: (sp) => talentOuvre(ct, sp, cat) && admisParLesQuotas(ct, sp, cat, quotas) && (quota === undefined || libre || !sp.ritual),
@@ -206,20 +210,28 @@ export function refusDesSortsChoisis(c: Combatant, choisis: readonly string[], c
   return repartir(listesDeSorts(c, cat, quotasDesGabarits(gabarits, cat)), connus, cat).refus;
 }
 
+/** Le flux de dés où se tirent les sorts de la liste de clé `cle` du porteur `id`. */
+export const fluxDesSorts = (id: string, cle: string): string => `sorts:${id}:${cle}`;
+
 /** Les sorts du PNJ `c` : ceux qu'imprime son profil (`sortsImprimes`), tels quels ; sinon ses sorts déjà connus
  *  (Bénédictions de Béni, `applyTalentAcquisition`), puis les choix admis de `choisis` (`refusDesSortsChoisis`), puis,
  *  pour chaque liste à quota, ce que les choix y laissent, tiré parmi les sorts qu'elle admet et qu'il ne connaît pas,
- *  sur la graine de l'id de `c`. */
-export function sortsDuPnj(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus(), quotas?: QuotasDeSorts): string[] {
+ *  sur le flux `sorts:<id>:<cle>` de `des` (`fluxDesSorts`) ; `pour` : la seule liste, par sa clé, qui se tire. */
+export function sortsDuPnj(c: Combatant, choisis: readonly string[], des: SourceDeDes, cat: Catalogue = catalogueDuProcessus(), quotas?: QuotasDeSorts, pour?: string): string[] {
   const connus = [...(c.spells ?? [])];
   if (sortsImprimes(c.porteurDeFiche, cat)) return connus;
   const listes = listesDeSorts(c, cat, quotas);
   const { pris, admis } = repartir(listes, choisis, cat);
   for (const id of admis) if (!connus.includes(id)) connus.push(id);
   listes.forEach((l, i) => {
-    const rng = makeRNG(hashSeed(`sorts:${c.id}:${l.cle}`));
+    if (pour !== undefined && l.cle !== pour) return;
+    const flux = des(fluxDesSorts(c.id, l.cle));
     const offerts = collectionDuCatalogue('spells', cat).filter((sp) => l.admet(sp) && !sp.ritual && !connus.includes(sp.id)).map((sp) => sp.id);
-    for (let n = (l.quota ?? 0) - pris[i]; n > 0 && offerts.length; n--) connus.push(...offerts.splice(rng.int(0, offerts.length - 1), 1));
+    for (let n = (l.quota ?? 0) - pris[i]; n > 0 && offerts.length; n--) {
+      const tire = flux.parmi(offerts, t('pnj.de.sort', { liste: l.libelle }))!;
+      offerts.splice(offerts.indexOf(tire), 1);
+      connus.push(tire);
+    }
   });
   return connus;
 }

@@ -19,19 +19,23 @@ import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
 import { factionDeTest } from '../engine/factionsDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { fluxDerive, tirerUn } from '../engine/dice';
+import { desFixes, setDesFixes } from '../engine/fixedDie';
 import { fromBrass, toBrass } from '../engine/money';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { poserLesDes } from '../engine/desDesTests.testkit';
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
+import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { chasserLeTour, jugerLaTraque, remplirAuCombat } from './chasse';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { battleRng, seedBattleRng } from './battleRng';
 import { avecLaPosition, compagnieParId, enLice, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros, refusAutreLieu } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { contratsOuverts, lieuxDesContrats, refusDeLOffreDuService } from './lieuFlow';
 import { pursuitOf } from './pursuitFlow';
-import { rangDuMois } from '../engine/clock';
+import { MINUTES_PER_DAY, rangDuMois } from '../engine/clock';
 import { compagniesQuiRefusent, lieuxDeLaCible, mandatsOuverts, offresDesMandats } from './mandats';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -44,6 +48,7 @@ import {
   BATAILLE_DE_FIXTURE,
   C,
   CONQUERANTS,
+  E,
   ENTREES,
   LIEUX,
   REGLAGE,
@@ -478,6 +483,78 @@ describe('le recherché caché', () => {
     expect(entrees.filter((e) => e.sorte === 'tour')).toEqual([]);
     jouer(banc, 'g1', { op: 'leverDesCompagnies', faction: { id: LARRONS }, count: 1 });
     expect(entrees.slice(-1), 'au plafond').toEqual([{ sorte: 'refus', raison: { motif: 'leveeAuPlafond', faction: { id: LARRONS } } }]);
+  });
+
+  describe('le dé de la cachette (#7589)', () => {
+    /** Un banc dont chaque lieu a le tableau de B pour plus proche, et une levée cachée par clôture sous `plafond`. */
+    const aLever = (plafond: number): Banc => {
+      const { banc } = ouvrir(carteAPanneaux(B));
+      banc.getState().recruterLeHeros(engage('g1'));
+      placer(banc, ID_DE_LA_COMPAGNIE_DU_GROUPE, A);
+      const levees = { [LARRONS]: { profil: 'troupe', label: 'Recherché', rythme: 1, plafond, cachee: true, puis: [] } };
+      banc.setState((s) => ({ reglageDuTour: { ...s.reglageDuTour!, levees: levees as never } }));
+      return banc;
+    };
+    const lever = (banc: Banc, count: number) => jouer(banc, 'g1', { op: 'leverDesCompagnies', faction: { id: LARRONS }, count });
+    const caches = (banc: Banc) => banc.getState().compagnies.filter((c) => c.faction === LARRONS).map((c) => c.position);
+    /** Chaque entrée du journal qui dit un dé de cachette : sa sorte, hors de la vue du groupe ou non, et combien elle en dit. */
+    const desDeCachette = (banc: Banc) => banc.getState().journal.flatMap((e): [string, boolean, number][] => {
+      const des = (e.sorte === 'tirages' ? e.entrees : [e]).filter((d) => d.sorte === 'de' && !!d.libelle?.startsWith(t('tour.cachette')));
+      return des.length ? [[e.sorte, e.ailleurs === true, des.length]] : [];
+    });
+    const tireeDuFlux = (banc: Banc) => tirerUn(LIEUX, fluxDerive(battleRng().graine(), 'cachette', banc.getState().compagnies.length));
+    const aDesFixes = (corps: () => void) => {
+      const avant = desFixes();
+      setDesFixes(true);
+      setCadence('manuel');
+      try { corps(); } finally { setDesFixes(avant); setCadence('auto'); }
+    };
+
+    it('dés fixés éteints, aucune fenêtre : la face du flux dérivé de l’état du tirage, que l’étape ne consomme pas', () => {
+      const banc = aLever(1);
+      const temoin = aLever(1);
+      const attendu = [{ lieu: tireeDuFlux(temoin) }];
+      temoin.setState((s) => ({ worldMap: { ...s.worldMap!, places: s.worldMap!.places.filter((p) => p.id === B), routes: [] } }));
+      placer(temoin, ID_DE_LA_COMPAGNIE_DU_GROUPE, B);
+      const graine = battleRng().graine();
+      const graineApres = (b: Banc) => { seedBattleRng(graine); lever(b, 1); return battleRng().graine(); };
+      const sansDe = graineApres(temoin);
+      expect(graineApres(banc), 'témoin : à un seul lieu, aucun dé, le même tirage').toBe(sansDe);
+      expect(banc.getState().pendingCascade).toBeNull();
+      expect(caches(banc)).toEqual(attendu);
+      expect(desDeCachette(banc)).toEqual([['tirages', true, 1]]);
+    });
+
+    it('dés fixés, le siège du monde pose la face ; elle ne vaut que pour la première levée, la suivante a son dé', () => {
+      const banc = aLever(2);
+      aDesFixes(() => {
+        lever(banc, 2);
+        for (const [rang, face] of [[0, 5], [1, 2]] as const) {
+          const de = avanceJusquAuGenre(banc.getState, 'cacherLaLevee');
+          expect([de.worldOwner, de.de?.spec, caches(banc)], `levée ${rang + 1}`).toEqual([true, { n: 1, sides: LIEUX.length }, [E, B].slice(0, rang).map((lieu) => ({ lieu }))]);
+          avanceEtapeCascade(banc.getState, () => face);
+        }
+        drainer(banc);
+        expect(caches(banc)).toEqual([{ lieu: E }, { lieu: B }]);
+        expect(desDeCachette(banc).reduce((n, [, , des]) => n + des, 0)).toBe(2);
+        expect(desDeCachette(banc).every(([sorte, ailleurs]) => sorte === 'tirages' && ailleurs)).toBe(true);
+      });
+    });
+
+    it('à la clôture du tour, le tour suivant ne s’ouvre qu’après elle', () => {
+      const banc = aLever(1);
+      aDesFixes(() => {
+        banc.setState((s) => ({ reglageDuTour: { ...s.reglageDuTour!, duree: MINUTES_PER_DAY } }));
+        const { numero } = banc.getState().tourDeCampagne!;
+        banc.getState().ouvrirLeLieu();
+        banc.getState().resoudreLeTour();
+        expect(banc.getState().refus).toBeNull();
+        avanceJusquAuGenre(banc.getState, 'cacherLaLevee');
+        expect([banc.getState().tourDeCampagne!.numero, caches(banc)]).toEqual([numero, []]);
+        draineCascade(banc.getState, 200, () => 3, () => 'oui');
+        expect([banc.getState().tourDeCampagne!.numero, caches(banc).length]).toEqual([numero + 1, 1]);
+      });
+    });
   });
 });
 

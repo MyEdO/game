@@ -65,7 +65,7 @@ import { semaineCourante } from '../engine/gages';
 import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
 import { brouillonComplet, engage } from './creation/engagement.testkit';
 import { draftWealth, richesseDeDepart, validateStep, withEntrepriseDeDepart } from './creation/brouillon';
-import type { HerosEngage } from './creation/engagement';
+import type { RemplacantEngage } from './creation/engagement';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import type { EntrepriseDeDepart } from '../engine/types';
@@ -588,7 +588,7 @@ describe('l’Entreprise de départ posée sur la carte (ADE3 06 l.20, l.24 ; My
   const APPORT = 3;
   /** Le brouillon complet engagé sous l'id `id`, fondateur d'une Bande à l'apport `APPORT`, le reste prêté par le créancier
    *  de fixture. */
-  const fondateur = (id: string): HerosEngage => ({ brouillon: withEntrepriseDeDepart(brouillonComplet(), { sorte: sorte(BANDE), apport: APPORT, creancier: PRETEUR }), id });
+  const fondateur = (id: string): RemplacantEngage => ({ brouillon: withEntrepriseDeDepart(brouillonComplet(), { sorte: sorte(BANDE), apport: APPORT, creancier: PRETEUR }), id });
   let banc: Banc;
   const g = () => banc.getState();
   /** Le projet ouvert sur la ville, le groupe à son lieu. */

@@ -172,7 +172,7 @@ describe('l’unité du compteur (P1)', () => {
 describe('l’achat d’unités (P1)', () => {
   it('deux bêtes achetées par un héros disent deux faits +1, chacun à l’uid de sa Possession au registre', () => {
     set({ party: [heros('a', 'Anna', [], 10000)] });
-    set({ merchant: marchand({ pendingDistribution: [{ uid: 'l1', heroId: 'a', unit: { kind: 'bete', id: 'bete-de-la-fixture' } }, { uid: 'l2', heroId: 'a', unit: { kind: 'bete', id: 'bete-de-la-fixture' } }] }) });
+    set({ merchant: marchand({ pendingDistribution: [{ uid: 'l1', heroId: 'a', unit: { kind: 'bete', id: 'cheval' } }, { uid: 'l2', heroId: 'a', unit: { kind: 'bete', id: 'cheval' } }] }) });
     const entrees = ajoutees(() => get().fenetreValider('marchand'));
     const uids = get().possessions.filter((p) => p.ownerId === 'a').map((p) => p.uid);
     expect(uids).toHaveLength(2);

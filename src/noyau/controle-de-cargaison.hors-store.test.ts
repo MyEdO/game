@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc, type EntreesDuBanc } from './banc.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, naitreDOffice } from './cascade.testkit';
 import { etapeCourante } from './cargaison.testkit';
 import { confirmerLeTestDuFlow } from './interlude.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -139,6 +139,7 @@ describe('le contrôle à l’entrée d’un lieu', () => {
       const banc = monter(m);
       aller(banc, B);
       avanceEtapeCascade(banc.getState, (e) => (e.de && !e.de.result ? 6 : undefined));
+      naitreDOffice(banc.getState);
       const { mods = [] } = etapeCourante(banc.getState);
       return mods.filter((x) => x.label === 'Cargaison de couverture').map((x) => x.value);
     };

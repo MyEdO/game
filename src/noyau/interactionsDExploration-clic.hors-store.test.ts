@@ -13,6 +13,7 @@ import { cleActionJouee } from './monde/usable';
 import { ficheDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { nomDe } from '../engine/nom';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,7 +52,7 @@ describe('cliquerLaCase — intentions d’exploration jouées', () => {
     banc.setState({ pendingInteract: { id: 'autre', at: { x: 0, y: 0 } } } as never);
     const avant = banc.getState().journal;
     banc.getState().cliquerLaCase(figurant.pos, figurant.id);
-    const who = nomDe(ficheDEntite(figurant, presetDuNarratif(banc.getState().campaignNarratif)));
+    const who = nomDe(ficheDEntite(figurant, presetDuNarratif(banc.getState().campaignNarratif), sourceDeLaGraine));
     expect(banc.getState().refus?.raison).toEqual({ motif: 'figurantMuet', qui: who });
     expect(banc.getState().journal).toEqual(avant);
     expect(banc.getState().pendingInteract).toBeNull();
