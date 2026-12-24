@@ -21,6 +21,11 @@
 - [Qualités d'objet — Atouts et Défauts → voir economie.md](#qualités-dobjet--atouts-et-défauts-renvoi)
 - [Drogues et poisons](#drogues-et-poisons)
 - [Herbes et potions](#herbes-et-potions)
+- [Préparer une potion ou un onguent — ZI 13](#préparer-une-potion-ou-un-onguent--zi-13)
+- [Antidotes — ZI 13](#antidotes--zi-13)
+- [Concoctions de monstre — ZI 13](#concoctions-de-monstre--zi-13)
+- [Breuvage, skataplasme et maletabac — LRCC 10, 21](#breuvage-skataplasme-et-maletabac--lrcc-10-21)
+- [Dépecer un monstre et vendre les morceaux — ZI 13](#dépecer-un-monstre-et-vendre-les-morceaux--zi-13)
 - [Prothèses](#prothèses)
 - [Outils et nécessaires à effet mécanique](#outils-et-nécessaires-à-effet-mécanique)
 - [Possessions diverses à effet](#possessions-diverses-à-effet)
@@ -31,17 +36,45 @@
 - [Implémente (refs code)](#implémente-refs-code)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
+- Embarcations de l'Empire (MSRC)
+- Améliorer un bateau fluvial (MSRC)
 - Navires — profil et Caractéristiques (MDG) : Caractéristiques de bateau (Coût, Équipage, Voiles/Avirons M (É), Man, Taille, E/BE, B/BB, Contenance), table de surcharge, Traits vs Améliorations
 - Construction navale (MDG) : 4 étapes (Taille → propulsion ±2 M / min 3 → coût-Manœuvre → coût-vitesse), tables standard et de coût
 - Traits de navire (MDG) : Peu maniable, Renforcé, Robuste, Solide (effets E/B/Contenance/DR + modif. coût)
 - Améliorations de navire (MDG) : Ancre, Bélier, Blindage, Cabine de luxe, Clinfoc, Embarcation de bord, Figure de proue, Freins, Lissage, Nid-de-pie, Propulsion à vapeur, Ralentisseurs latéraux, Sabord
 - Pièces d'artillerie navale (MDG) : Balistes/Canons/Mortiers/Pierriers, munitions, placement des canons, nouveaux Atouts/Défauts (Arme d'équipe, Tir de zone)
+- [Marchés elfiques — HEPG 09](#marchés-elfiques--hepg-09)
+- [Équipement des Elfes noirs — TOS 19 à 24](#équipement-des-elfes-noirs--tos-19-à-24)
+- [Armes et reliques des Nains — DPG 24 à 26](#armes-et-reliques-des-nains--dpg-24-à-26)
 
 ---
 
 ## Encombrement — calcul et seuils
 
 **Source : LDB 61 l.4-17**
+
+### Règle
+
+#### Ce que tu portes › Compter
+
+**Chaque objet a un Encombrement (Enc)**, écrit sur sa fiche : (LDB 61 l.5)
+
+| Enc | Exemples |
+|---|---|
+| 0 | Couteau, pièces, bijoux |
+| 1 | Épée, mandoline, besace |
+| 2 | Épée longue, tente, sac à dos |
+| 3 | Hallebarde, tonneau, grand sac |
+
+(LDB 61 l.9-13)
+
+- **Ce que tu portes sur toi** compte 1 de moins : armure, vêtements, bijoux. (LDB 61 l.21)
+- **Un sac** : compte son Enc, pas celui des objets rangés dedans. Sa fiche dit combien il contient. (LDB 64 l.5)
+- **Une besace ou un sac à dos** comptent comme portés, en bandoulière ou sur ton dos. (LDB 64 l.25-27, LDB 64 l.37-39)
+- **200 pièces** font 1 Enc. (LDB 61 l.29)
+- **Un objet de 4 ou plus** : un seul à la fois, à deux mains le plus souvent. (LDB 61 l.25)
+
+### Preuves
 
 > Verbatim LDB 61 l.5 : « Le nombre de Points d'Encombrement que vous pouvez gérer sans pénalité est
 > déterminé par votre Bonus de Force + votre Bonus d'Endurance. »
@@ -64,6 +97,28 @@
 ## Encombrement — pénalités (Surchargé)
 
 **Source : LDB 61 l.33-43**
+
+### Règle
+
+#### Ce que tu portes › Trop chargé
+
+**Ta limite.** Bonus de Force + Bonus d'Endurance. (LDB 61 l.5)
+
+| Ta charge | Mouvement | Agilité | À la fin d'une journée de voyage |
+|---|---|---|---|
+| Jusqu'à ta limite | normal | normale | rien |
+| Jusqu'au double | −1, au moins 3 | −10 | 1 État Exténué |
+| Jusqu'au triple | −2, au moins 2 | −20 | 2 États Exténué |
+| Au-delà | tu ne bouges plus | – | – |
+
+(LDB 61 l.37-40, LDB 61 l.48)
+
+- **Cela s'ajoute** aux pénalités de ton armure. (LDB 61 l.33)
+- **Un autre État Exténué**, pour une autre raison : tu en prends un de plus. (LDB 61 l.33)
+- **Pour perdre ces États** : un long repos. (LDB 61 l.48)
+- **Pour retrouver ton Mouvement** : pose de l'équipement. (LDB 61 l.44)
+
+### Preuves
 
 > Verbatim LDB 61 l.33 : « Les Personnages qui dépassent leur capacité d'Encombrement peuvent être
 > ralentis, et seront fatigués par le voyage. La réduction de Mouvement et la Fatigue du voyage
@@ -94,6 +149,14 @@ ne s'annulent qu'avec un long repos (LDB 61 l.47).
 ## Encombrement — règles spéciales
 
 **Source : LDB 61 l.16-29**
+
+### Règle
+
+#### Ce que tu portes › Une bête ou un véhicule
+
+**Sa fiche dit ce qu'il porte.** Un passager de taille humaine compte environ 10 Enc. (LDB 61 l.17)
+
+### Preuves
 
 ### Bêtes de somme (LDB 61 l.16-19)
 
@@ -137,6 +200,71 @@ L'effet Encombrement des Atouts/Défauts est intégré ci-dessus (§ Objets port
 ## Drogues et poisons
 
 **Source : LDB 71 l.5-35**
+
+### Règle
+
+#### Les poisons › Prix d'une dose
+
+| Poison | Prix | Disponibilité |
+|---|---|---|
+| Brise-cœur | = | = |
+| Lotus noir | = | = |
+
+(LDB 71 l.11, LDB 71 l.14)
+
+| Poison | Prix | Disponibilité |
+|---|---|---|
+| Baiser de la vouivre | = | = |
+| Boursoufleur | = | = |
+| Long sommeil | = | = |
+| Sibilance | = | = |
+
+(ZI 13 l.725-729)
+
+**En avoir n'est pas illégal**, mais on te demandera pourquoi. (LDB 71 l.5)
+
+#### Les poisons › Sur une arme
+
+- **Lotus noir** : dès 1 Blessure subie, 2 États *Empoisonné*. On les combat par un Test de Résistance Complexe (−10). (LDB 71 l.31)
+- **Baiser de la vouivre** : une blessure force un Test de Résistance, ou 5 Blessures de plus, sans compter l'Endurance ni l'armure. L'arme doit servir dans les 2 + 1d10 Rounds. Onguent, avec un dard de vouivre (2 Enc). (ZI 13 l.472, ZI 13 l.474, ZI 13 l.476)
+- **Boursoufleur** : dès 1 Blessure, 1d10 Blessures de plus, sans Test. L'arme doit servir dans l'heure, et garde des taches vertes, souvent pour toujours. Onguent, potion ou cru, avec une glande d'arachnarok (1 Enc). (ZI 13 l.480, ZI 13 l.482, ZI 13 l.486, ZI 13 l.488)
+
+#### Les poisons › Dans un verre ou un plat
+
+- **Brise-cœur** : 4 États *Empoisonné*. On les combat par un Test de Résistance Complexe (−10). Ni odeur ni couleur. (LDB 71 l.22)
+- **Boursoufleur** : Test de Résistance Difficile (−20), ou une Blessure Critique au corps. (ZI 13 l.488)
+- **Long sommeil** : Test de Résistance Difficile (−20). Raté, la victime se sent juste un peu fatiguée. Quand elle s'endort, second Test Difficile (−20), ou elle ne se réveille jamais. Avant qu'elle dorme, un antidote puissant ou un sort peut la sauver. Potion, avec une glande de mangeuse d'hommes de la Drakwald (1 Enc). (ZI 13 l.492, ZI 13 l.494, ZI 13 l.496, ZI 13 l.505)
+- **Le repérer** dans un plat : −40 aux Tests. (ZI 13 l.496)
+- **Sibilance** : pendant 6 heures, tout effort donne 1 État *Exténué*, ou 2 s'il en donnait déjà un. À la fin de chaque heure, un Test de Résistance Intermédiaire (+0) y met fin, mais les *Exténué* restent jusqu'au repos. Potion, avec un foie de rhinox (1 Enc). (ZI 13 l.509, ZI 13 l.511, ZI 13 l.513, ZI 13 l.515)
+
+#### Les drogues › Prix d'une drogue
+
+| Drogue | Prix | Disponibilité |
+|---|---|---|
+| Bave | = | = |
+| Bonnet de fou | = | = |
+| Délice de Ranald | = | = |
+| Fleur de lune | = | = |
+| Mystracine | = | = |
+| Racine de mandragore | = | = |
+
+(LDB 71 l.9-16)
+
+**Légales presque partout** dans l'Empire, mais mal vues du culte de Sigmar. (LDB 71 l.5)
+
+#### Les drogues › Ce qu'elles font
+
+- **Bave** : Test de Résistance Très difficile (−30), ou tu te perds 1d10 minutes dans la vision de ton désir le plus profond. (LDB 71 l.18)
+- **Bonnet de fou** : +10 de Force, +4 Blessures et le Talent *Frénésie*, tant que tu mâches et 2d10 minutes de plus. À la fin, tu perds 1d10 Blessures. Qui n'est pas peau-verte fait aussi un Test de Résistance Intermédiaire (+0), ou attrape une Infection Mineure. (LDB 71 l.20)
+- **Délice de Ranald** : +1 de Mouvement, +10 de Force, d'Endurance, d'Agilité et de Capacité de Combat pendant 3 heures. Ensuite, −2 de Mouvement et −20 aux mêmes. Durée : un jour. (LDB 71 l.24)
+- **Fleur de lune**, vapeurs : Test de Force Mentale Très difficile (−30). Raté, *Inconscient*. Réussi, +20 aux Tests de Calme et 1 État *Exténué*. Durée : 1d10 + 5 heures. (LDB 71 l.26, LDB 71 l.29)
+- **Fleur de lune, pour un elfe** : +30 aux Tests contre la Peste Noire. (LDB 71 l.26)
+- **Mystracine** : +10 aux Tests d'Endurance et de Force Mentale, −10 aux Tests d'Agilité, d'Initiative et d'Intelligence, tant que tu mâches et 1d10 × 10 minutes de plus. (LDB 71 l.33)
+- **Racine de mandragore** : à chaque Round, Test de Force Mentale pour agir ou bouger, l'un ou l'autre. Mouvement réduit de moitié, +20 aux Tests de Calme, tant que tu mâches et 1d10 × 10 minutes de plus. (LDB 71 l.35)
+- **Mystracine, pour lire l'avenir** : un Test d'Intelligence Difficile (−20) remplace un Test d'Augure. (VDM 03 l.579)
+- **Amanite mauve** : au bout de 1d10 Rounds, le même Test que pour la mystracine. Qui succombe a des visions du passé et du futur. (EERC 033 l.15)
+
+### Preuves
 
 > LDB 71 l.5 : « Les drogues récréatives, bien qu'elles ne soient pas illégales dans la majeure
 > partie de l'Empire, sont fréquemment associées aux rituels douteux et au Culte de Sigmar. »
@@ -257,6 +385,59 @@ mais gagne 1 État *Exténué*.
 
 **Source : LDB 72 l.3-32**
 
+### Règle
+
+#### Trouver des herbes › Cueillir <!-- option: Trouver de la nourriture et des herbes -->
+
+1. **Compte environ 2 heures.** (LDB 09 l.560)
+2. **Fais un Test de Savoir (Herbes)**, selon la Disponibilité de l'herbe : (LDB 09 l.565)
+
+| Disponibilité | Difficulté |
+|---|---|
+| Commune | +0 |
+| Limitée | −10 |
+| Rare | −20 |
+| Exotique | −30 |
+
+(LDB 09 l.565)
+
+3. **Réussi** : 1 dose de l'herbe cherchée, et 1 de plus par DR. (LDB 09 l.565)
+
+#### Préparer une herbe › Compétence et outils
+
+- **Un cataplasme**, ou tout principe médicinal tiré d'une plante : il faut en général des outils de profession (Herboriste). (LDB 72 l.5)
+- **Une potion** : Métier (Apothicaire). (LDB 72 l.5)
+
+#### Remèdes en vente › Prix d'une dose
+
+| Remède | Prix | Disponibilité |
+|---|---|---|
+| Belladone | = | = |
+| Cataplasme de guérison | = | = |
+| Faxtoryll | = | = |
+| Potion de guérison | = | = |
+| Potion de vitalité | = | = |
+| Racine de terre | = | = |
+| Soude commune | = | = |
+| Tonique digestif | = | = |
+
+(LDB 72 l.9-16)
+
+**Aucun ne pèse** : Encombrement 0. (LDB 72 l.9-16)
+
+#### Remèdes en vente › Ce qu'ils font
+
+- **Belladone** : Test de Résistance, ou profond sommeil au bout de 2 à 3 heures, pour 1d10 + 4 heures. 1 dose par personne. (LDB 72 l.18)
+- **Cataplasme de guérison** : une Blessure Critique soignée avec lui ne donne pas d'Infection Mineure. (LDB 72 l.20)
+- **Faxtoryll** : posé sur la plaie, retire tous les États *Hémorragique*, sans Test de Guérison. 1 dose par Blessure Critique. (LDB 72 l.22)
+- **Potion de guérison** : si tu as plus de 0 Blessure, récupère ton Bonus d'Endurance en Blessures. 1 dose par rencontre. (LDB 72 l.24)
+- **Potion de vitalité** : retire tous les États *Exténué*. (LDB 72 l.26)
+- **Racine de terre** : annule les effets des bubons de la Peste Noire, sauf l'odeur, et donne +10 aux Tests liés à la maladie. 1 dose par jour. (LDB 72 l.28)
+- **Soude commune** : écrasée sous le nez, retire 1 État *Sonné*. 1 dose par rencontre. (LDB 72 l.30)
+- **Tonique digestif** : +20 aux Tests pour se remettre d'un mal de ventre, comme la Courante Galopante ou le Flux Sanglant. (LDB 72 l.32)
+
+### Preuves
+
 > LDB 72 l.5 : « Les herbes médicinales peuvent être achetées ou cueillies dans la nature (voir
 > Trouver de la nourriture et des herbes page 131). Une préparation avec des Outils de profession
 > (Herboriste) est en général nécessaire pour extraire les principes médicinaux des plantes et
@@ -331,9 +512,446 @@ Branche écrasée maintenue sous le nez.
 
 ---
 
+## Préparer une potion ou un onguent — ZI 13
+
+### Règle
+
+#### Préparer une potion ou un onguent › Qui sait le faire
+
+- **Une potion** : Métier (Alchimiste), ou Métier (Apothicaire) à −20. (ZI 13 l.447)
+- **Un onguent** : Métier (Alchimiste), ou Métier (Herboriste) à −20. (ZI 13 l.457)
+- **Une préparation crue** : aucune Compétence, si tu sais quel morceau avaler. Métier (Cuisinier) ou Métier (Empoisonneur) en cache le goût. (ZI 13 l.461)
+- **Pour un poison** : Métier (Empoisonneur) sert à l'appliquer, le doser et en cacher le goût. Métier (Alchimiste ou Apothicaire) ne sert qu'à le créer. (ZI 13 l.468)
+
+#### Préparer une potion ou un onguent › Combien de temps ça se garde
+
+| Composants | Potion | Onguent | Crue |
+|---|---|---|---|
+| Frais | 1 an, en fiole fermée | 1 mois | 1 ou 2 jours |
+| Conservés | 6 mois | 1 mois | Impossible |
+| Faisandés | 1 mois | 1 semaine | Impossible |
+| Pourris | Souvent inutilisables | Inutilisables | Impossible |
+
+(ZI 13 l.447, ZI 13 l.453, ZI 13 l.461)
+
+#### Préparer une potion ou un onguent › Enduire une arme
+
+- **Une dose** couvre une arme, ou trois flèches ou carreaux. (ZI 13 l.455)
+- **Au calme** : pas de Test, en général. (ZI 13 l.455)
+- **En combat**, sur une arme qui tranche ou qui perce : une Action et un Test de Corps à corps Intermédiaire (+0). À −5 DR ou pire, tu te blesses et tu subis toi-même l'onguent. (ZI 13 l.455)
+
+### Preuves
+
+> « Les potions sont généralement préparées avec la Compétence Métier (Alchimiste), ou avec la Compétence Métier (Apothicaire) avec une pénalité de -20. Une potion préparée dans les règles de l'art et avec des composants Frais peut être conservée pendant un an dans une fiole ou une bouteille hermétiquement fermée. Les potions créées avec des composants Conservés tiennent six mois, tandis que celles réalisées avec des composants Faisandés ne seront bonnes qu'un mois. Les composants Pourris sont souvent inutilisables pour la préparation de potions. » — `ZI 13 l.447`
+
+> « Les onguents préparés avec des composants Frais ou Conservés peuvent être gardés pendant un mois avant de perdre leurs effets, ou de devenir toxiques. Ceux réalisés avec des composants Faisandés tiennent une semaine, alors que les composants Pourris sont inutilisables. » — `ZI 13 l.453`
+
+> « Les onguents peuvent être appliqués directement sur une plaie ou bien étalés sur une arme ou une armure, selon leur effet. L'application d'un onguent sur une arme ne nécessite généralement pas de Test. Cependant, pour étaler un onguent sur une arme tranchante ou perçante en une Action pendant un combat, un Personnage doit réussir un Test de **Corps à corps Intermédiaire (+0)**. En cas d'échec de -5 DR ou plus, l'aventurier s'est blessé pendant la procédure et a été exposé à l'onguent, comme s'il avait été touché par une arme recouverte de cette substance. Un onguent permet d'enduire une arme ou trois carreaux ou flèches. » — `ZI 13 l.455`
+
+> « La préparation d'onguents exige la Compétence Métier (Alchimiste), mais les Personnages qui possèdent la Compétence Métier (Herboriste) peuvent s'y essayer avec une pénalité de -20. » — `ZI 13 l.457`
+
+> « Leur nom ne laisse pas de place à l'imagination : les préparations crues doivent être mâchées, avalées, bues ou ingérées telles quelles pour qu'elles fassent effet. Il arrive que certaines personnes cuisinent de tels composants, mais cela ne sert qu'à en améliorer le goût ou en faciliter l'ingestion. Les préparations crues exigent des composants Frais. Elles se conservent rarement plus d'un jour ou deux avant de devenir inutilisables, même en cas de cuisson. Aucune Compétence particulière n'est requise pour créer ou consommer une préparation crue, si ce n'est la connaissance des parties de l'animal qu'il faut ingérer. Les Compétences Métier (Cuisinier) et Métier (Empoisonneur) permettent à un Personnage de dissimuler le goût parfois désagréable des composants, que ce soit pour de bonnes ou de mauvaises raisons. » — `ZI 13 l.461`
+
+> « La plupart des poisons sont créés à partir de composants végétaux, mais certains nécessitent le venin de différentes créatures. L'effort supplémentaire requis pour prélever de tels composants est parfois justifié, car les antidotes pour ces poisons sont tout aussi difficiles à préparer. La Compétence Métier (Empoisonneur) est utilisée pour appliquer ces poisons, déterminer la dose requise, en dissimuler le goût et ainsi de suite. La Compétence Métier (Alchimiste ou Apothicaire) peut également servir, mais uniquement pour la création de poisons. » — `ZI 13 l.468`
+
+---
+
+## Antidotes — ZI 13
+
+### Règle
+
+#### Soigner un empoisonné › Les antidotes
+
+| Antidote | Prix | Disponibilité | Composant |
+|---|---|---|---|
+| Potion à deux têtes | = | = | Sang d'amphisbaena (1 Enc) |
+| Solvant à bézoard | = | = | Estomac de chèvre (1 Enc) |
+
+(ZI 13 l.523, ZI 13 l.543, ZI 13 l.731, ZI 13 l.733)
+
+- **Potion à deux têtes** (potion, onguent ou crue) : +40 pour résister à n'importe quel poison. (ZI 13 l.523, ZI 13 l.527)
+- **Solvant à bézoard** (potion) : verses-y une goutte d'un poison, et il devient l'antidote de ce poison. Il faut exactement la même préparation, pas une autre de la même recette. Une fois fait, il ne sert contre aucun autre. (ZI 13 l.541, ZI 13 l.548, ZI 13 l.550)
+- **Contre une morsure**, le venin de la bête qui a mordu suffit. (ZI 13 l.550)
+
+#### Soigner un empoisonné › Prévenir
+
+**Protection du cerf** (potion, 3 CO, Rare) : bue avant, elle immunise une heure contre tout poison. Bue après, elle ne fait rien. (ZI 13 l.682, ZI 13 l.686, ZI 13 l.747)
+
+### Preuves
+
+> « Une préparation de sang d'amphisbaena confère un bonus de +40 pour résister aux effets de n'importe quel poison. » — `ZI 13 l.527`
+
+> « Le solvant à bézoard est un mélange d'alcool et d'autres liquides conservés dans un estomac de chèvre pendant une nuit, avant d'être introduit dans une potion. Il n'est d'aucune utilité en l'état, mais il suffit d'y verser une goutte de n'importe quel poison pour en faire un antidote à cette substance. Cette capacité est bien entendu très pratique, mais elle est limitée par sa spécificité. En effet, l'antidote n'est efficace que si une goutte du poison particulier à traiter est utilisée. Les poisons similaires, même des mixtures fraîchement préparées avec les mêmes ingrédients, ne fonctionneront pas. Il faut prendre exactement le même poison issu de la même préparation. » — `ZI 13 l.548`
+
+> « Cela ne pose pas de problème lorsqu'il s'agit de traiter la morsure d'un animal venimeux, car il est souvent possible de capturer la créature concernée et d'en extraire le venin. Cependant, il est plus difficile de soigner les empoisonnements criminels, car le coupable ne conserve généralement pas de preuves aussi flagrantes qu'un échantillon du poison utilisé. Quand une goutte du poison ciblé est ajoutée à une potion de solvant à bézoard, celle-ci ne doit pas être utilisée pour en traiter un autre. L'incorporation d'autres substances toxiques ne fait que rendre le mélange légèrement néfaste. » — `ZI 13 l.550`
+
+> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 13 l.686`
+
+Prix : `ZI 13 l.730-733`.
+
+---
+
+## Concoctions de monstre — ZI 13
+
+### Règle
+
+#### Les concoctions › Prix et composants
+
+| Concoction | Prix | Formes | Composant |
+|---|---|---|---|
+| Acide de troll | = | Potion, crue | Bile de troll (1 Enc) |
+| Bouclier de la forge | = | Onguent | Bave de gueule d'effroi (1 Enc) |
+| Camouflarbre | = | Onguent | Chair de sangsue caméléon (2 Enc) |
+| Dernier souffle | = | Potion | Os de revenant (1 Enc) |
+| Esprit clair | = | Potion | Sang de cornu (1 Enc) |
+| Feu de Carroburg | = | Potion | Gelée d'amibe (2 Enc) |
+| Feu liquide | = | Potion | Sang de grand taurus (1 Enc) |
+| Fléau de la sorcière | = | Potion | Dent de gueule d'effroi (2 Enc) |
+| Furie du preyton | = | Potion, onguent, crue | Bile de preyton (1 Enc) |
+| Liqueur de serpent du prophète | = | Potion, onguent, crue | Venin d'amphisbaena (1 Enc) |
+| Malveillance | = | Potion | Sang de chimère (1 Enc) |
+| Poudre de veine | = | Potion, onguent | Serre de noctecorbe (1 Enc) |
+| Protection du cerf | = | Potion | Rein ou foie de grand cerf (1 Enc) |
+| Razorflamme | = | Potion, onguent | Bile de razorgor (1 Enc) |
+| Remède de Lurek | = | Potion | Sang de rhinox ou de loup (1 Enc) |
+| Sang-douleur | = | Potion, crue | Bile de squig (1 Enc) |
+| Sang de la mer | = | Potion | Sang de wyrm des mers (1 Enc) |
+
+(ZI 13 l.558-719, ZI 13 l.732-750)
+
+**Disponibilité** : Rare. Le remède de Lurek est Limité, le dernier souffle Exotique. (ZI 13 l.732-750)
+
+#### Les concoctions › Attaquer
+
+- **Acide de troll** : perce 8 points d'Encombrement d'équipement, et inflige +9 Dégâts. Jeté comme arme de fortune : Atout *Perforante*, Défaut *Dangereuse*. (ZI 13 l.562)
+- **Feu de Carroburg** : tu gagnes une fois le Trait *Souffle (Feu)*, à 10 Dégâts, sans dépenser d'Avantage. Aussitôt après, Test de Résistance Difficile (−20), ou 1 État *En flammes*. (ZI 13 l.620)
+- **Feu liquide** : brûle sur n'importe quoi, même un marais. Jeté, il compte comme une bombe incendiaire, et ses États *En flammes* ne peuvent pas s'éteindre pendant 3 Rounds. (ZI 13 l.630)
+- **Razorflamme**, dans une bombe incendiaire : ses flammes comptent comme une attaque Magique. (ZI 13 l.698)
+- **Razorflamme**, sur une arme qu'on enflamme : pendant 1d10 Rounds, 1 État *En flammes* à chaque coup, et l'Atout *Magique*. En être pris avec peut valoir le bûcher. (ZI 13 l.700, ZI 13 l.702)
+- **Malveillance** : Test de Résistance Complexe (−10). Réussi, tu as le Trait *Sang corrosif* pendant 3 Rounds plus ton DR : une créature *Bestiale* qui s'y brûle en te mordant ne te mord plus du combat. Raté, 2 États *Empoisonné*. (ZI 13 l.663)
+
+#### Les concoctions › Tenir au combat
+
+- **Furie du preyton** : *Frénésie* pendant 1d10 Rounds, que rien ne calme avant. (ZI 13 l.649)
+- **Sang-douleur** : pendant une heure, le Trait *Insensible à la douleur*, et la plupart des effets des Blessures Critiques ne comptent plus, sauf une amputation. Tu peux quand même en mourir, et tout revient ensuite. (ZI 13 l.708, ZI 13 l.710)
+- **Bouclier de la forge**, sur le corps et l'équipement : pendant une heure, 4 PA contre tout feu, même magique, pas d'État *En flammes*, mais −20 d'Agilité et d'Initiative. S'enlève à l'alcool. (ZI 13 l.572, ZI 13 l.575)
+- **Fléau de la sorcière** : pendant une heure, le Trait *Résistance à la Magie 3* : 3 DR de moins à tout sort qui te touche. (ZI 13 l.641)
+- **Le fléau en plusieurs doses** : chacune ajoute 1 à l'Indice et une heure. Pour chaque dose après la première, Test de Résistance Intermédiaire (+0), ou, pendant 10 Rounds, 1 État *Empoisonné* par Round pour toi et pour qui te touche à main nue. (ZI 13 l.643)
+
+#### Les concoctions › Soigner
+
+- **Poudre de veine**, onguent : retire tous les États *Hémorragique*, sans Test de Guérison. (ZI 13 l.671)
+- **Poudre de veine**, potion : pendant une heure, retire 1 État *Hémorragique* à la fin de chacun de tes Rounds. Un vampire qui te mord n'en tire aucune Blessure. (ZI 13 l.673, ZI 13 l.677)
+- **Une seconde dose de poudre de veine** pendant la première : Test de Résistance Intermédiaire (+0), ou 1d10 Blessures perdues et 1 État *Exténué*. (ZI 13 l.675)
+- **Sang de la mer** : 3 États *Empoisonné* sans Test pour les éviter, ton Bonus d'Endurance en Blessures rendues, et le Trait *Régénération* tant qu'il te reste un *Empoisonné*. (ZI 13 l.719)
+- **Remède de Lurek** : dans la minute, efface les malus de l'alcool et l'État *Ivre*. Ensuite, 1 État *Exténué* pendant 10 heures moins ton Bonus d'Endurance, que seuls le temps et le repos retirent. (ZI 13 l.537)
+- **Protection du cerf**, bue avant : une heure sans craindre aucun poison. (ZI 13 l.686)
+
+#### Les concoctions › Savoir et se cacher
+
+- **Camouflarbre**, sur tout le corps : +40 aux Tests de Discrétion contre la vue. Sur le visage et les mains : +10, pour un quart de dose. L'odeur, elle, se sent. (ZI 13 l.583, ZI 13 l.587)
+- **Dernier souffle**, dans la gorge d'un mort de moins d'un jour : pose-lui trois questions. Il peut se taire, pas mentir. À la quatrième, il devient une chose du Bois mort et attaque tout le monde. (ZI 13 l.595)
+- **Esprit clair** : le Trait *À sang-froid*, et tu peux inverser un Test raté de Force Mentale. Mais un État *Surpris* ne part pas dès la première occasion. (ZI 13 l.606)
+- **Liqueur de serpent du prophète** : des visions, au choix du MJ, et un Test de Résistance à l'alcool. Réussi : dans l'heure, un point de Chance inverse les dés de n'importe quel Test raté. (ZI 13 l.655)
+
+### Preuves
+
+> « Dans la minute qui suit l'ingestion, les pénalités de Caractéristique dues à des Tests de **Résistance à l'alcool** échoués ou à l'État *Ivre,* ainsi que décrit dans **WFJDR** p. 129. Le buveur subit alors un État *Exténué* pendant un nombre d'heures égal à 10 moins son Bonus d'Endurance. Cette pénalité ne pourra disparaître qu'avec du temps et du repos. » — `ZI 13 l.537`
+
+> « Les sécrétions particulièrement caustiques du système digestif d'un troll sont souvent transportées et vendues dans des fioles prévues à cet effet. L'acide de troll est prisé des alchimistes, des sorciers, des forgerons pour la gravure et des ingénieurs pour la découpe de précision dans des endroits difficiles à atteindre. Extrêmement durable, il doit être manipulé avec précaution, sous peine d'y laisser quelques doigts. Une seule flasque suffit pour traverser 8 points d'Encombrement d'Équipement et inflige +9 Dégâts de base. Si l'acide de troll est utilisé comme une arme de fortune, il possède l'Atout Perforante et le Défaut Dangereuse. » — `ZI 13 l.562`
+
+> « Cette substance gélatineuse, dérivée de la bave de gueule d'effroi, est parfois utilisée par les nains quand ils doivent manipuler des matériaux particulièrement chauds ou bien s'occuper d'un dragon. En effet, il suffit de recouvrir son équipement et son propre corps avec cet onguent pour se préserver temporairement des effets néfastes du feu. Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d'origine magique, et immunise contre l'État *En flammes*. En revanche, l'utilisateur subit aussi une pénalité de -20 à l'Agilité et l'Initiative, car il doit veiller constamment à ne pas perdre l'équilibre à cause du produit » — `ZI 13 l.572`
+
+> « glissant dont il est recouvert. Le contenu d'un flacon agit pendant une heure, mais il peut être éliminé avant ce délai en frottant avec de l'alcool. » — `ZI 13 l.575`
+
+> « Le camouflarbre est parfois préparé et utilisé par les elfes sylvains, quand même leur fameuse habilité à arpenter leurs forêts discrètement ne suffit plus à les dissimuler aux proies aux aguets. Étalé sur n'importe quelle surface, il prend lentement l'aspect de son environnement, afin de permettre à son utilisateur de mieux se fondre dans le paysage. Cette substance se distingue toutefois par son odeur nauséabonde. Elle est donc réservée à la traque de créatures à l'odorat peu développé, comme des intrus humains rôdant dans les bois. » — `ZI 13 l.583`
+
+> « Quand un individu se recouvre entièrement de camouflarbre, il bénéficie d'un bonus de +40 pour tous les Tests de **Discrétion** basés sur la vue. Une utilisation plus modeste, par exemple en se limitant au visage et aux mains, confère un bonus de +10 et ne consomme qu'un quart de dose. » — `ZI 13 l.587`
+
+> « Si on déverse cette potion dans la gorge d'un cadavre frais de moins d'un jour, elle permet de le ramener brièvement à la vie. Il peut à peine bouger et s'exprime dans un chuchotement funeste presque inaudible. Il est alors possible de lui poser trois questions. La personne ranimée n'est pas obligée de répondre, mais elle ne peut pas mentir, comme avec le sort *Dernières paroles*. Malheureusement, cette concoction alchimique est instable. Si on ne pose que trois questions à la créature, elle retrouve le repos éternel après quelques minutes. Cependant, si on lui en pose une quatrième, le cadavre se transforme en une chose du Bois mort et s'attaque à toutes les personnes présentes. » — `ZI 13 l.595`
+
+> « Après avoir ingéré cette potion, le consommateur gagne le Trait de créature À sang-froid et peut inverser les Tests échoués basés sur la Force Mentale. S'il reçoit un État *Surpris*, ce dernier n'est pas perdu lors de la première occasion (en général, à la fin du Round ou si la victime est attaquée). » — `ZI 13 l.606`
+
+> « Après avoir bu cette potion, l'utilisateur gagne le Trait de créature Souffle +10 (Feu) (**WFJDR**, p. 341). Il peut activer ce Trait une fois sans dépenser d'Avantage, et les effets de la boisson se dissipent ensuite. Immédiatement après avoir craché du feu, l'utilisateur doit faire un Test de **Résistance Difficile (-20)**. S'il échoue, il subit un État *En flammes*. » — `ZI 13 l.620`
+
+> « Le sang de grand taurus traité par un procédé alchimique est mis en bouteille dans de petites fioles hermétiquement fermées. Lorsqu'il est déversé, il prend feu et brûle pendant un certain temps sur *n'importe quelle surface*, même un sol gelé ou un marais, mais il finira par s'éteindre en l'absence de combustible. Ce liquide est généralement trop rare et précieux pour être utilisé comme une arme, mais si c'est le cas, il est considéré comme une bombe incendiaire (**WFJDR**, p. 295). Cependant, les États *En flammes* dus à cette attaque *ne peuvent pas* être annulés pendant 3 Rounds, même si la cible est complètement plongée dans l'eau. » — `ZI 13 l.630`
+
+> « C'est cette particularité qui permet aux alchimistes de créer la potion du nom de fléau de la sorcière. Préparée à partir de dents broyées, elle confère une protection modérée contre la magie. Après ingestion, l'utilisateur gagne le Trait de créature Résistance à la Magie 3, qui réduit de 3 le DR de tout sort qui l'affecte. Cet effet dure une heure. » — `ZI 13 l.641`
+
+> « Il est possible de consommer plusieurs doses à la fois, chacune augmentant de 1 la valeur de Résistance à la Magie et prolongeant d'une heure la durée de l'effet. On raconte que cette protection pourrait devenir permanente en buvant suffisamment de potions de fléau de la sorcière. C'est cependant une pratique peu judicieuse. L'utilisateur doit faire un Test de **Résistance Intermédiaire (+0)** pour chaque dose ingérée après la première. En cas d'échec, il commence à sécréter la bave visqueuse et toxique qui recouvre chaque gueule d'effroi. Il subit un État *Empoisonné* par Round, tout comme quiconque le touche sans prendre les précautions qui s'imposent, par exemple en portant des gants épais. Cet effet dure pendant dix Rounds. Si l'utilisateur est encore vivant, la potion se dissipe et tous les États *Empoisonné* liés à sa consommation disparaissent. » — `ZI 13 l.643`
+
+> « Le preyton est une créature habitée par un état de rage permanent, que de nombreux mythes tentent d'expliquer. Cependant, une chose est sûre : il est extrêmement facile d'extraire cette fureur de son corps. Quand une personne boit cette potion, elle entre immédiatement dans un État de *Frénésie* (**WFJDR**, p. 190), qui dure 1d10 Rounds et ne peut pas être calmée avant ce délai. » — `ZI 13 l.649`
+
+> « Ce breuvage extrêmement puissant a été distillé avec de petites quantités de venin d'amphisbaena, et permettrait à celui qui l'ingère d'avoir des visions précises d'événements passés et futurs. L'utilisateur n'a plus aucun contrôle sur ce qu'il perçoit, si tant est qu'il perçoive quoi que ce soit. Les informations obtenues ainsi sont laissées à la discrétion du MJ. Il doit effectuer un Test de **Résistance à l'alcool**. En cas de succès, grâce aux avenirs potentiels qui défilent devant lui, il pourra dépenser un point de Chance dans l'heure qui suit pour inverser les dés de n'importe quel Test échoué. » — `ZI 13 l.655`
+
+> « Ce breuvage légendaire serait préparé en mélangeant du sang de chimère avec de nombreux ingrédients exotiques et de la bière naine extra forte. Cette substance transforme alors le sang de celui qui l'ingère en une arme mortelle. Son buveur doit effectuer un Test de **Résistance Complexe (-10)**. En cas de succès, il obtient le Trait de créature Sang corrosif pendant 3+DR Rounds. S'il échoue, il subit deux États *Empoisonné*. Toute créature possédant le Trait de créature Bestial mordant l'utilisateur et recevant des Dégâts en conséquence ne le mordra plus pendant le combat, mais elle pourra toujours attaquer avec d'autres méthodes. » — `ZI 13 l.663`
+
+> « Ce mélange n'est pas aussi populaire que le faxtoryll, mais il est parfois utilisé pour traiter les saignements abondants dans les régions où cette herbe se fait rare. Lorsqu'on la prépare comme un onguent, la poudre de veine peut être étalée sur une plaie pour dissiper tous les États *Hémorragique* sans nécessiter de Test de **Guérison**. » — `ZI 13 l.671`
+
+> « Sous forme de potion, l'effet est moins radical, mais il dure plus longtemps. Après avoir bu une potion de poudre de veine, un Personnage peut annuler un État *Hémorragique* à la fin de chacun de ses Rounds pendant une heure. Cette mixture est parfois utilisée par les gladiateurs et autres lutteurs professionnels en préparation d'un combat difficile. » — `ZI 13 l.673`
+
+> « Cependant, la poudre de veine peut être dangereuse, quelle que soit la façon dont on s'en sert. Si un Personnage utilise une deuxième dose de potion ou d'onguent alors qu'il est déjà sous l'effet de la poudre de veine, il doit réussir un Test de **Résistance Intermédiaire (+0)** ou perdre 1d10 Blessures et subir un État *Exténué*, car son sang commence à coaguler dans ses propres veines. » — `ZI 13 l.675`
+
+> « Les potions de poudre de veine ont une fonction alternative bien moins connue, dans les combats contre les vampires et autres morts-vivants. En effet, il est impossible pour un vampire ou un monstre avec le Trait de créature Vampirique de se nourrir du sang d'une personne sous l'effet de la poudre de veine. Ils ne récupèrent pas de Blessures lorsqu'ils mordent des victimes ayant récemment ingéré une potion de poudre de veine. » — `ZI 13 l.677`
+
+> « Cette potion, préparée à partir des organes d'un grand cerf, est souvent considérée, à tort, comme un antidote universel. Pourtant, la protection du cerf n'est d'aucune utilité pour le traitement de poisons qui ont déjà été ingérés. Au contraire, elle prend effet lorsqu'elle est bue avant toute exposition à un poison d'origine naturelle ou surnaturelle. Pendant une heure après avoir consommé cette préparation, l'utilisateur est immunisé contre tous les États *Empoisonné*, ainsi que contre tout autre effet d'un poison. » — `ZI 13 l.686`
+
+> « Cette préparation, produite à partir des fluides corporels impurs des razorgors, est une forme puissante et corrompue du naphte naturel. La razorflamme est utilisée pour fabriquer des dispositifs explosifs inflammables particulièrement dangereux. Les bombes incendiaires créées à l'aide de razorflamme produisent des flammes surnaturelles qui consument l'esprit comme la chair et comptent comme une attaque Magique. » — `ZI 13 l.698`
+
+> « Un onguent de razorflamme peut être étalé sur n'importe quelle arme puis enflammé. L'arme inflige alors un État *En flammes* à chaque coup. Ce feu brûle pendant 1d10 Rounds. Pendant cette période, l'arme est également considérée comme ayant l'Atout Magique. » — `ZI 13 l.700`
+
+> « L'utilisation de la razorflamme comme une arme est perçue comme une hérésie par de nombreuses religions du Vieux Monde, en particulier par le culte de Morr, qui a pu constater directement les pitoyables vestiges spirituels qui s'échappent des personnes tuées de cette manière. Dans certaines provinces, quiconque est surpris en possession d'une fiole de cette substance est condamnée au bûcher. La razorflamme confisquée est bien entendu utilisée pour en allumer le feu. » — `ZI 13 l.702`
+
+> « La plupart des gens qui boivent du Sang-douleur n'en reprennent jamais plus. En dépit de son utilité indéniable, le prix à payer est souvent trop élevé. Ingérer cette substance permet d'obtenir le Trait de créature Insensible à la douleur et d'ignorer les effets de la plupart des Blessures Critiques, à l'exception d'une amputation. Ainsi, on a déjà observé des utilisateurs continuer de se battre alors qu'ils étaient transpercés par une dizaine de flèches ou d'une pâleur cadavérique à force de perdre du sang. Cet effet dure une heure. Passé ce délai, il se dissipe et toutes les blessures subies se font soudain sentir. » — `ZI 13 l.708`
+
+> « Veuillez noter que cette préparation n'empêche pas son utilisateur de subir une Blessure Critique ou d'en mourir, mais simplement d'en ignorer la plupart des effets. » — `ZI 13 l.710`
+
+> « Le sang de la mer est un des « remèdes » les plus tristement célèbres du Vieux Monde. Son ingrédient principal, qui est à l'origine de son nom, est du sang extrait du foie d'un wyrm des mers adulte, ainsi que des fragments d'autres organes. Il possède d'incroyables capacités régénératives, mais il se distingue aussi par sa toxicité très élevée. L'utilisateur subit immédiatement 3 États *Empoisonné* auxquels il est impossible de résister initialement. Il récupère autant de Blessures que son Bonus d'Endurance et obtient le Trait de créature Régénération. C'est alors à Ranald de choisir si la régénération agira plus rapidement que l'effet du poison. Quand tous les États *Empoisonné* sont dissipés, le Trait de créature Régénération disparaît également. » — `ZI 13 l.719`
+
+Prix et formes : `ZI 13 l.734-750`.
+
+---
+
+## Breuvage, skataplasme et maletabac — LRCC 10, 21
+
+### Règle
+
+#### Les concoctions › Celles des skavens
+
+- **Breuvage skaven** : lance 1d100. L'effet dure 2d10 Rounds moins ton Bonus d'Endurance, au moins 1. (LRCC 21 l.310, LRCC 21 l.312)
+- **Qui n'est pas skaven** fait ensuite un Test de Résistance Intermédiaire (+0). Raté : 1 État *Empoisonné* et 1 *Hémorragique*. À −6 DR ou pire, 1 État *En flammes* en plus. (LRCC 21 l.312, LRCC 21 l.314)
+
+| 1d100 | Breuvage |
+|---|---|
+| 01–29 | **Frelaté** : 2 États *Empoisonné*, rien d'autre |
+| 30–59 | **Haineux** : le Trait *Haine* envers tous tes ennemis |
+| 60–89 | **Frénétique** : le Trait *Frénésie* |
+| 90–100 | **Enragé** : le Trait *Frénésie*, +2 au Bonus de Force pour les Dégâts, et 1 Blessure par Round d'effort |
+
+(LRCC 21 l.316-322)
+
+- **Skataplasme** : rend aussitôt 1d10 + 1 Blessures. Chaque fois, Exposition modérée à la Corruption. (LRCC 21 l.346)
+- **Maletabac à priser**, pour la magie skaven : +1 DR à un Test de Focalisation. Sur une Incantation Imparfaite, ajoute 1d10 au lancer sur la table. (LRCC 10 l.163)
+- **Dépendance** : un skaven qui mange une amulette de malepierre fait un Test de Force Mentale Complexe (−10). Raté, il lui en faut une par jour, ou −10 à tous ses Tests par jour de manque. Rien n'en guérit. (LRCC 21 l.350)
+
+### Preuves
+
+> « Cette décoction est élaborée à partir de malepierre et du sang de toutes sortes de créatures. Les skavens la boivent pour se rendre plus féroces au combat, mais ses effets secondaires sont imprévisibles. Après en avoir consommé une dose, consultez le tableau à la page suivante. » — `LRCC 21 l.310`
+
+> « Les effets du breuvage skaven persistent pendant 2d10 - Bonus d'Endurance Rounds, avec un minimum d'un Round. Les non-skavens qui ingurgitent cette boisson sont affectés par elle de la même manière que les skavens, mais une fois les effets dissipés, ils doivent immédiatement faire un Test de **Résistance** » — `LRCC 21 l.312`
+
+> « <span id="page-43-0" data-folio="40"></span>**Intermédiaire (+0)**. S'ils échouent, ils subissent un État *Empoisonné* et un État *Hémorragique*. En cas d'Échec Stupéfiant (–6 DR ou pire), s'y ajoute également un État *En flammes*. » — `LRCC 21 l.314`
+
+> « Cet onguent à l'odeur nauséabonde soigne instantanément 1d10+1 Blessures par application. La chair se tord et fusionne de manière perturbante pour refermer la plaie. Chaque utilisation compte comme une Exposition modérée à la Corruption. » — `LRCC 21 l.346`
+
+> « La malepierre est au centre de la vie des skavens et certains peuvent en devenir dépendants. Chaque fois qu'un skaven mange une amulette en malepierre, il doit réussir un Test de **Force Mentale Complexe (–10)** ou devenir dépendant. Un skaven dépendant doit avaler 1 amulette en malepierre par jour ou subir une pénalité cumulative de –10 à tous les Tests pour chaque jour passé sans ingérer de malepierre. Il n'existe aucun remède à la dépendance à la malepierre, et presque tous les skavens puissants consomment des quantités considérables de cette substance. Leur métabolisme y est particulièrement bien adapté, et même si de fortes doses de malepierre restent dangereuses pour la plupart des skavens (d'où le fait qu'ils emploient des vermines de bas rang et des prisonniers pour l'extraire), lorsqu'elle est absorbée en petites quantités, elle semble prolonger indéfiniment leur espérance de vie. » — `LRCC 21 l.350`
+
+> « Les utilisateurs de magie skavens portent souvent sur eux des préparations à base de poudre de malepierre leur permettant d'acquérir plus de pouvoir magique au moment où ils en ont besoin. Tout utilisateur de magie skaven peut absorber une dose de maletabac à priser lorsqu'il effectue un Test de Focalisation. Le tabac à priser fournit +1 DR au Test, mais en cas d'Incantation Imparfaite, il faudra ajouter +1d10 à tous les lancers du tableau d'Incantation Imparfaite. » — `LRCC 10 l.163`
+
+Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
+
+---
+
+## Dépecer un monstre et vendre les morceaux — ZI 13
+
+### Règle
+
+#### Dépecer un monstre › Quels morceaux garder
+
+1. **Fais un Test de Savoir (Bêtes) ou de Savoir (Remèdes).** Pour une bête venimeuse, Métier (Empoisonneur) va aussi ; pour une bête mystique, Savoir (Magie). (ZI 13 l.316)
+2. **Réussi** : tu sais quoi garder, quel que soit ton DR. (ZI 13 l.316)
+3. **Raté** : la quantité baisse d'un cran par DR d'échec. (ZI 13 l.316)
+
+| Taille | Ce qu'on en tire |
+|---|---|
+| Plus petite que Moyenne | 1 Enc |
+| Moyenne | 2 Enc |
+| Grande | 4 Enc |
+| Énorme | 8 Enc |
+| Monstrueuse | 16 Enc |
+
+(ZI 13 l.306-310)
+
+#### Dépecer un monstre › Garder la viande
+
+**Le jour même**, un Test de Survie en extérieur et de quoi saler, fumer ou mettre en bocal conservent les morceaux. Raté, ils sont perdus. (ZI 13 l.394)
+
+**Un organe à venin** : Survie en extérieur Complexe (−10), ou Métier (Empoisonneur). (ZI 13 l.396)
+
+| État | Sans rien faire | Conservé | Prix |
+|---|---|---|---|
+| Frais | Le jour même | | × 2 |
+| Conservé | | Jusqu'à 6 jours | × 1 |
+| Faisandé | Après 2 jours | Après 6 jours | Moitié |
+| Pourri | Après 5 jours | Après 9 jours | 1/8, seulement si Exotique ou Unique |
+| Sans valeur | Après 7 jours | Après 12 jours | Rien |
+
+(ZI 13 l.392, ZI 13 l.394, ZI 13 l.398, ZI 13 l.400, ZI 13 l.402-405)
+
+**Le sort *Conservation*** garde sans limite 1 ou 2 points d'Encombrement. Au-delà, les morceaux perdent sans doute leur pouvoir. (ZI 13 l.407)
+
+#### Vendre les morceaux › Le prix
+
+1. **Prends le prix de base** d'un point d'Encombrement, selon la rareté : (ZI 13 l.282, ZI 13 l.284-287)
+
+| Commune | Limitée | Rare | Exotique | Unique |
+|---|---|---|---|---|
+| 80 sous | 10/– | 1 CO | 3 CO | 5 CO ou plus |
+
+(ZI 13 l.284-287)
+
+2. **Multiplie-le** selon le danger que court le chasseur : (ZI 13 l.292, ZI 13 l.294)
+
+| Inoffensive | Inquiétante | Menaçante | Mortelle |
+|---|---|---|---|
+| × 0,5 | × 1 | × 2 | × 3 |
+
+(ZI 13 l.296-299)
+
+3. **Multiplie-le** selon l'état des morceaux. (ZI 13 l.390)
+
+#### Vendre les morceaux › Trouver un acheteur
+
+| Où | Test de Ragot |
+|---|---|
+| Cité | Facile (+40) |
+| Ville | Intermédiaire (+0) |
+| Village | Très difficile (−30) |
+
+(ZI 13 l.426)
+
+- **Des morceaux connus pour leur poison** attirent des acheteurs louches. Un Test de Ragot raté alerte les autorités. (ZI 13 l.428)
+- **Une commande** : un acheteur qui veut du Frais paie en général la chasse. (ZI 13 l.424)
+- **Entre deux aventures**, la vente peut être une Activité. (ZI 13 l.430)
+
+#### Vendre les morceaux › Créature par créature
+
+| Créature | Rareté, Taille, danger | 1 Enc | Ce qu'on en dit |
+|---|---|---|---|
+| Amibe | Limitée, Moyenne, Inquiétante | = | Sa gelée prend feu |
+| Amphisbaena | Exotique, Grande, Inoffensive | = | Le venin des deux têtes guérit tout poison |
+| Arachnarok | Limitée, Monstrueuse, Menaçante | = | Ses filières broyées font une colle |
+| Bête de l'Oblast | Unique, Énorme, Mortelle | 15 CO | La vaincre rend célèbre |
+| Brise-Krag | Unique, Énorme, Menaçante | = | Sa corne guérit tous les maux |
+| Brochet du Stir | Commune, Grande, Inoffensive | = | Ses écailles disent l'avenir |
+| Caledair, la Faux de Feu | Unique, Monstrueuse, Mortelle | 15 CO | Mille usages pour les sorciers |
+| Carnosaure | Exotique, Énorme, Menaçante | = | Son rugissement guérit la couardise |
+| Chat sauvage | Commune, Moyenne, Inquiétante | = | Fourrure très prisée |
+| Chimère | Exotique, Énorme, Mortelle | = | Sa fourrure effraie les animaux |
+| Chose du Bois mort | Exotique, Moyenne, Inquiétante | 3 CO | Boire dans son crâne fait voir les morts |
+| Cockatrice | Exotique, Grande, Menaçante | = | Ses yeux étourdissent |
+| Cornu | Rare, Grande, Inquiétante | = | Ses dents percent toute armure |
+| Déchiqueteur de cadavres de Carroburg | Unique, Énorme, Mortelle | 15 CO | Ses écailles font une cape d'invisibilité |
+| Dragon barbelé | Exotique, Énorme, Mortelle | = | Ses écailles font des plaies qui ne guérissent pas |
+| Dragon de la forêt | Exotique, Énorme, Mortelle | = | Ses écailles font une cape qu'on ne piste pas |
+| Fantasma | Unique, Énorme, Mortelle | 15 CO | Son cœur est un rubis |
+| Faucon des Montagnes Grises | Rare, Grande, Inquiétante | = | Ses plumes guident les flèches |
+| Géant | Rare, Énorme, Menaçante | 2 CO | Ses ongles font des boucliers |
+| Grand aigle | Exotique, Énorme, Menaçante | = | Ses yeux guérissent la cécité |
+| Grand cerf | Rare, Grande, Inquiétante | = | Longue vie et vigueur |
+| Grand taurus | Rare, Énorme, Menaçante | = | Sa corne protège du feu |
+| Griffon | Rare, Énorme, Inquiétante | 1 CO | Ses plumes portent bonheur |
+| Gueule d'effroi | Exotique, Grande, Menaçante | = | Belles dents et défenses, une fois polies |
+| Heomreth | Exotique, Énorme, Mortelle | 9 CO | On ne ment pas en tenant sa serre |
+| Il Potente Granchio | Unique, Monstrueuse, Mortelle | = | Carapace de pierres précieuses |
+| Léviathan | Exotique, Monstrueuse, Mortelle | = | Ses os sculptés donnent des pouvoirs |
+| Lion de guerre de Chrace | Unique, Grande, Menaçante | = | Ses griffes éloignent les animaux |
+| Loup géant | Limitée, Moyenne, Inquiétante | 10/– | Signe de la faveur d'Ulric |
+| Macareux à bec tranchant | Limitée, Petite, Inoffensive | = | Son bec coupe tout |
+| Mangeuse d'hommes de la Drakwald | Limitée, Grande, Menaçante | 1 CO | Un poison indétectable |
+| Noctecorbe | Rare, Petite, Inquiétante | 1 CO | Son bec arrête les saignements |
+| Ombre du fleuve | Unique, Grande, Menaçante | 10 CO | Un goût unique |
+| Peau-de-loup | Exotique, Moyenne, Inquiétante | = | En écorcher un lève la malédiction d'un autre |
+| Pégase noir | Exotique, Grande, Menaçante | = | Un oreiller qui endort les fautifs |
+| Preyton | Exotique, Grande, Inquiétante | = | Son bois garde une lame tranchante |
+| Rat ogre briseur d'os | Exotique, Énorme, Menaçante | = | On en tire de la malepierre |
+| Raukos | Unique, Grande, Menaçante | = | Son foie double la vie |
+| Razorgor | Limitée, Grande, Inquiétante | = | Son estomac contient tout liquide |
+| Revenant | Rare, Moyenne, Inquiétante | 1 CO | Ses os raniment un cadavre |
+| Rhinox | Limitée, Grande, Inquiétante | = | Sa queue éloigne les mouches |
+| Sangsue caméléon | Limitée, Petite, Inoffensive | = | Une potion pour changer d'apparence |
+| Sirène | Rare, Moyenne, Inquiétante | = | Ses cheveux font respirer sous l'eau |
+| Sorcière troll des rivières | Rare, Énorme, Menaçante | = | Son filet dissipe les malédictions |
+| Squig | Limitée, Moyenne, Inoffensive | 5/– | Bon engrais |
+| Stégadon | Exotique, Énorme, Menaçante | = | Plaques que rien ne perce |
+| Trégara | Rare, Grande, Inquiétante | = | Son urine chasse les rats |
+| Troll des rivières | Rare, Grande, Inquiétante | = | Sa chair fait repousser un membre |
+| Ver des marais | Rare, Énorme, Inquiétante | = | Sa peau fait de beaux habits |
+| Vieux Dos-de-pus | Unique, Énorme, Menaçante | 10 CO | Son sang rend frénétique |
+| Vouivre | Rare, Énorme, Menaçante | 2 CO | Son venin tue n'importe quoi |
+
+(ZI 13 l.319-385)
+
+**Une créature qui n'y est pas** suit la règle du prix. Ces usages sont des rumeurs, souvent sans fondement. (ZI 13 l.265, ZI 13 l.280)
+
+### Preuves
+
+> « Vous trouverez ci-après quelques règles concernant l'étrange marché, pouvant s'avérer lucratif, des « pièces de monstre » qui se développe dans l'Empire et d'autres pays du Vieux Monde. Elles couvrent spécifiquement les organes de créatures prélevés pour d'autres raisons que la préparation du prochain repas. Le plus souvent, on sera intéressé par leurs propriétés inhabituelles, même si parfois infondées. Comme le dit si bien Gromsdottir, la valeur est le produit de la demande, même si cette dernière repose sur des faits discutables. » — `ZI 13 l.265`
+
+> « Le coût de base des pièces de monstres brutes est déterminé par la rareté et la dangerosité de la bête en question. Toutes les créatures sont considérées comme étant « plutôt » dangereuses, mais celles qui possèdent des capacités inhabituelles valent deux fois plus que la moyenne. Bien entendu, certains monstres sont si répugnants que personne n'envisagerait de faire quoi que ce soit de leurs cadavres, sauf peut-être les brûler. Ainsi, le foie de skaven peut avoir une certaine utilité alchimique (en dehors de la fonction qu'il remplissait pour son propriétaire d'origine), mais aucun chercheur n'a encore eu le courage de s'y intéresser. » — `ZI 13 l.280`
+
+> « L'unité de mesure de base est 1 point d'Encombrement. On considère que les parties de créature plus légères comptent tout de même pour 1 Enc, car elles doivent sûrement être manipulées avec précaution. » — `ZI 13 l.282`
+
+> « Certains monstres sont si redoutables que les chasseurs sont en droit d'exiger une prime de risque. À l'inverse, d'autres bêtes sont relativement inoffensives, et le prix diminue en conséquence. Les valeurs attribuées à chaque créature reflètent la menace qu'elle représente pour l'habitant moyen du Vieux Monde. Elles ne doivent pas servir pour préparer des rencontres pour vos Joueurs. En effet, la dangerosité réelle des monstres varie d'un groupe à un autre, et les circonstances d'un tel affrontement doivent également être prises en compte. Un rhinox qui charge en direction de héros équipés d'armes à poudre noire en pleine prairie constitue, au mieux, une menace modérée. Cependant, si le même animal était rencontré dans une clairière au beau milieu de la nuit, la situation risquerait de tourner au désastre pour les aventuriers. » — `ZI 13 l.292`
+
+> « Multipliez le coût de base par point d'Encombrement par le nombre donné ci-dessous pour déterminer le prix final pour chaque morceau de créature. » — `ZI 13 l.294`
+
+> « Ce n'est pas tout de tuer un monstre, il faut encore savoir identifier les parties qui intéresseront les acheteurs potentiels. Il peut s'agir d'un ou plusieurs organes ou bien de son sang qui auraient, selon la rumeur, des propriétés médicinales. Les Personnages doivent faire un Test de **Savoir** approprié pour déterminer ce qui doit être conservé sur le cadavre qui gît à leurs pieds. » — `ZI 13 l.314`
+
+> « Ainsi, un Test de **Savoir (Bêtes ou Remèdes)** permet de reconnaître les parties prisées chez la plupart des créatures. Un Test de **Métier (Empoisonneur)** ou similaire peut être effectué s'il s'agit d'une espèce vénéneuse, venimeuse ou les deux ! **Savoir (Magie)** peut également être utilisé pour les créatures qui possèdent des propriétés « mystiques » susceptibles d'intéresser les sorciers. Si le Test est réussi, le Personnage aura une bonne idée des morceaux à conserver, qu'importe son DR. Pour chaque Degré d'échec, diminuez d'un cran la quantité exploitable qui peut être prélevée sur le paragraphe Quantité exploitable. Par exemple, si un groupe est perplexe quant aux organes prisés sur une bête Énorme et obtient -2 DR sur son Test de Savoir, il ne pourra collecter que 2 points d'Encombrement de parties du monstre. » — `ZI 13 l.316`
+
+> « **Conservé** : la plupart des pièces peuvent être conservées avec un Test de **Survie en extérieur** et un accès au matériel approprié. Il faut par exemple disposer de sel, de grandes quantités de saumure ou d'alcool et d'un contenant de taille appropriée, d'un fumoir, etc. En cas d'échec au Test, la chair est contaminée et inutilisable. La conservation doit avoir lieu quand les parties sont encore fraîches. Les pièces conservées paraîtront encore « acceptables » pour un observateur inexpérimenté, mais elles deviennent « Faisandées » après 6 jours, « Pourries » après 9 jours et perdent toute leur valeur après 12 jours pour les acheteurs avisés. » — `ZI 13 l.394`
+
+> « Il est bien plus difficile de conserver les organes réputés pour leur venin ou leur toxicité. Il faudra alors réussir un Test de **Survie en extérieur Complexe (-10)** ou un Test de **Métier (Empoisonneur)**. » — `ZI 13 l.396`
+
+> « **Faisandé** : les pièces ont commencé à se décomposer, mais elles sont encore utilisables. Celles non conservées deviennent Faisandées en 2 jours. » — `ZI 13 l.398`
+
+> « **Pourri** : les pièces sont rances et viciées. Seules les parties Exotiques et Uniques ont encore de la valeur lorsqu'elles sont pourries. Les parties non conservées deviennent Pourries en 5 jours. Après 7 jours, les parties Pourries n'ont plus aucune valeur et se transforment en un amas de viande impure et infestée de larves. » — `ZI 13 l.400`
+
+> « **Remarque** : les sorciers peuvent utiliser le sort *Conservation* pour maintenir indéfiniment 1 à 2 points d'Encombrement de parties à l'État *Conservé*. Si un sorcier mal avisé tentait de préserver ainsi davantage de pièces, cela provoquerait des perturbations dans les Vents de Magie et la probable disparition des propriétés ésotériques qui font l'intérêt de ces produits pour la plupart des acheteurs. » — `ZI 13 l.407`
+
+> « Il est bien entendu difficile de se procurer des parties de monstre Fraîches, mais il arrive parfois que ce soit exactement ce dont un acheteur a besoin et qu'aucune alternative ni aucun autre degré de conservation ne fasse l'affaire. Dans une telle situation, celui-ci financera généralement la traque de cet animal ou des composants en question. Les prix indiqués ici peuvent vous donner une idée des organes à cibler et de la somme qu'un commanditaire serait prêt à offrir à un groupe de Personnages déterminés à accomplir cette mission. Les sorciers peuvent disposer de contenants inhabituels capables de conserver des éléments selon leurs desiderata (*« Quand vous aurez tué le ver des marais, placez son foie dans cette boîte »*), mais d'autres acheteurs voudront accompagner les Personnages ou exigeront que la créature soit amenée vivante dans le lieu de leur choix. » — `ZI 13 l.424`
+
+> « Il faut réussir un Test de **Ragot Facile (+40)** pour trouver un acheteur potentiel dans une cité, un Test de **Ragot Intermédiaire (+0)** pour en identifier un dans une ville et un Test de **Ragot Très Difficile (-30)** pour en dénicher un dans un village. Les acheteurs peuvent être des apothicaires, des alchimistes, des sorciers ou même des nantis désireux d'essayer des remèdes supposés ou des propriétés inhabituelles attribuées à certaines créatures. » — `ZI 13 l.426`
+
+> « Sachez que si vous cherchez à vendre des pièces de monstres réputées pour être particulièrement toxiques, vos acheteurs seront certainement des individus sans scrupules, avec tout ce que cela implique. De tels clients pourraient être prêts à payer la somme requise sans poser de questions, mais un Test de **Ragot** échoué alors que les Personnages cherchent des acheteurs Criminels attirera l'attention des autorités locales. » — `ZI 13 l.428`
+
+> « Selon les circonstances, la vente de parties de monstres peut être traitée comme une Activité. Il est également possible de créer un acheteur spécifique ou d'utiliser un PNJ approprié et de jouer la transaction avec toutes ses discussions, contrepropositions et négociations. » — `ZI 13 l.430`
+
+Tables : coût de base `ZI 13 l.284-287`, dangerosité `ZI 13 l.296-299`, quantité `ZI 13 l.306-310`, créatures `ZI 13 l.319-385`, état `ZI 13 l.402-405`.
+
+---
+
 ## Prothèses
 
 **Source : LDB 73 l.4-29**
+
+### Règle
+
+#### Perdre un membre › Prothèses
+
+| Prothèse | Prix | Enc | Disponibilité |
+|---|---|---|---|
+| Cache-œil | = | = | = |
+| Crochet | = | = | = |
+| Dents en bois | = | = | = |
+| Fausse jambe | = | = | = |
+| Faux pied | 8/– | 2 | Limitée |
+| Merveille d'ingénierie | = | = | = |
+| Nez doré | = | = | = |
+| Œil de verre | = | = | = |
+
+(LDB 73 l.9-15, LDB 73 l.23)
+
+Portée, une prothèse a 0 d'Encombrement. (LDB 73 l.5)
+
+- **Crochet** : 100 PX retirent 5 du malus aux Tests à deux mains, 400 PX l'effacent. Au combat, il compte comme une dague. (LDB 73 l.19)
+- **Dents en bois** : plus aucun malus de dents perdues. (LDB 73 l.21)
+- **Fausse jambe ou faux pied** : 1 de Mouvement retrouvé. 100 PX rendent le dernier point perdu, 200 PX rendent l'Esquive. (LDB 73 l.23)
+- **Merveille d'ingénierie** : plus aucun effet d'une oreille, d'une main, d'un bras ou d'une jambe perdus. Une Blessure critique à cet endroit la met en panne, et la réparer coûte au moins 10 % de son prix. (LDB 73 l.25)
+- **Nez doré** : plus de perte de Sociabilité pour le nez. (LDB 73 l.27)
+
+### Preuves
 
 > LDB 73 l.5 : « Que ce soit à cause d'une maladie, de la guerre ou de la malchance, il est assez
 > courant dans l'Empire de perdre une partie de son corps. »
@@ -401,6 +1019,26 @@ Du bois au verre poli. Pas d'effet mécanique propre (cosmétique).
 
 **Source : LDB 67 l.3-63**
 
+### Règle
+
+#### Outils › Au combat
+
+**Un outil est une arme improvisée.** Lourd ou tranchant, comme un pied-de-biche ou une faucille, le MJ peut le compter comme une Arme simple. (LDB 67 l.5)
+
+#### Outils › Ceux qui ont une règle
+
+| Outil | Ce qu'il fait |
+|---|---|
+| Bésicles | +20 pour déchiffrer une écriture minuscule, ou pour chercher un petit détail comme une porte secrète |
+| Menottes | Pour s'en libérer : 1 Blessure, et un Test de Force Très Difficile (−30) |
+| Nécessaire antipoison | Test de Guérison réussi : tous les États Empoisonné partent. Il faut au moins 2 Rounds |
+| Nécessaire de déguisement | Quatre déguisements, pour Divertissement (Interprétation) |
+| Outils de crochetage | Sans eux, −10 pour crocheter |
+
+(LDB 67 l.7-13, LDB 67 l.64-66, LDB 09 l.168)
+
+### Preuves
+
 > LDB 67 l.5 : « La majorité des outils sont considérés comme des armes Improvisées quand ils sont
 > utilisés durant un combat. Cependant les MJ peuvent décider que des outils lourds ou tranchants
 > (par exemple les pieds-de-biche et les faucilles) comptent comme des Armes de poing. »
@@ -451,6 +1089,31 @@ Détail complet → [`activites.md`](activites.md) § Artisanat.
 
 **Source : LDB 74 l.5-62 (début de section « Possessions Diverses »)**
 
+### Règle
+
+#### Outils › S'éclairer
+
+| Lumière | Elle éclaire à |
+|---|---|
+| Bougie | 10 mètres |
+| Lanterne | 20 mètres |
+| Lampe tempête | 20 mètres, ou 30 si tu la diriges |
+
+(LDB 74 l.43, LDB 74 l.56-58)
+
+- **L'huile** dure 4 heures, ou 8 avec une petite flamme de bougie. (LDB 74 l.52)
+- **La lampe tempête** résiste au vent. Tu peux la diriger ou la cacher d'un coup. (LDB 74 l.56)
+- **La lampe Davrich** brille plus fort quand il y a du grisou. Il explose après 1d10 Rounds. (LDB 74 l.54)
+
+#### Outils › Camper et grimper
+
+- **Sac de couchage** : +20 aux Tests de Résistance contre le froid quand tu te reposes. (LDB 74 l.60)
+- **Tente** : 4 personnes. Une petite en abrite 2, pour la moitié du prix et 1 Enc. Une grande en abrite 8, pour le double et 4 Enc. (LDB 74 l.62)
+- **Grappin** : avec une corde, il permet de grimper là où on ne peut pas. (LDB 74 l.45)
+- **Bandages** : un Test de Guérison ou de Dextérité réussi enlève 1 État Hémorragique de plus. (LDB 74 l.41)
+
+### Preuves
+
 Les objets divers sans effet mécanique (affiche, allumette, assiette…) relèvent du catalogue banal.
 Seuls les effets chiffrés sont transcrits ici.
 
@@ -499,6 +1162,29 @@ Utilisé avec Corde (Enc 1, 8/4 la corde de 10 m). Test d'Athlétisme selon MJ.
 
 ## Armes magiques nommées
 
+### Règle
+
+#### Les objets célèbres › Les armes de l'Empire
+
+- **Hache-marteau de Skoll**, à deux mains : +BF+6 de Dégâts. Un disciple d'Ulric qui a le Talent *Béni* et la lève exprès fait un Test de Prière Intermédiaire (+0). Pour chaque DR, un Atout au choix : *Dévastatrice*, *Empaleuse*, *Percutante* ou *Perforante*. (EER 010 l.645, EER 010 l.651)
+- **Croc d'Horros**, épée : +BF+6 de Dégâts, Atouts *Raffiné*, *Incassable* et *Dévastatrice*. (EER 010 l.699, EER 010 l.705)
+- **Plateloup**, armure de plates : 4 PA partout, et les Traits *Immunité (Feu)*, *Résistance à la Magie (2)* et *Protection 9+*. (EER 010 l.653)
+- **Dague d'Emmanuelle** : +BF+2 de Dégâts, et 1 État *Hémorragique* à chaque coup qui blesse. (EER 010 l.483, EER 010 l.487)
+
+#### Les objets célèbres › Ghal-Maraz
+
+- **À qui a le Trait *Instable*** et se bat au contact du porteur : 3 Blessures perdues à la fin de chaque Round. (EER 084 l.448)
+- **Coup Critique à la tête** : ajoute 40 au lancer. (EER 084 l.449)
+- **Contre orcs, gobelins, snotlings et hobgobelins** : Atout *Percutante*. Pour les gobelins, le porteur a le Trait *Peur (1)*. (EER 084 l.450)
+
+**Baigné dans la Flamme éternelle, il retrouve trois runes :** (EER 084 l.445, EER 093 l.131)
+
+- **Feu** : 1 État *En flammes* à toute cible touchée. (EER 084 l.451)
+- **Courage** : +2 DR aux Tests de Calme contre la *Peur* et la *Terreur*. (EER 084 l.452)
+- **Brise-sort** : −2 DR à l'incantation de tout sort nuisible qui touche le porteur. (EER 084 l.453)
+
+### Preuves
+
 Règle-cadre des armes magiques et Atouts tirés au d100 → [`combat.md`](combat.md#atouts-darme-magiques-ade-ii-4).
 
 | Arme | Porteur imprimé | Trait Arme | Règle propre |
@@ -525,6 +1211,27 @@ Règle-cadre des armes magiques et Atouts tirés au d100 → [`combat.md`](comba
 ## Nourriture, boisson et hébergement
 
 **Source : LDB 66 l.5-28** — prix listés au catalogue (`trappings.json`, LDB 66 l.7-20).
+
+### Règle
+
+#### La route › Manger et dormir à l'auberge
+
+| À payer | Prix |
+|---|---|
+| Repas d'auberge | 1 pistole |
+| Lit en chambre commune, la nuit ; gare aux voleurs | 10 sous |
+| Chambre privée pour 2, la nuit | 10 pistoles |
+| Chambre privée pour 4, la nuit | 20 pistoles |
+| Écurie, la nuit | 10 sous |
+| Courses pour une journée, 1 Enc | 10 sous |
+| Vivres pour 1 jour, 0 Enc | 2 pistoles |
+
+(LDB 66 l.7-20, LDB 66 l.26, LDB 66 l.28)
+
+- **De piètre qualité** : moitié prix, et 10 % de risque d'attraper la Courante galopante avec un repas ou une boisson. (LDB 66 l.5)
+- **De grande qualité** : le double. (LDB 66 l.5)
+
+### Preuves
 
 ### Qualité des chambres et des repas
 
@@ -625,9 +1332,283 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 
 <!-- MDG-INTEGRATION -->
 
+## Embarcations de l'Empire (MSRC)
+
+### Règle
+
+#### Le bateau › Quelques bateaux
+
+| Bateau | Prix | Enc | Porte | Mouv. | Long. | Avance à | E | B | Dispo. |
+|---|---|---|---|---|---|---|---|---|---|
+| Barque | 6 CO | 25 | 60 | 4 | 5 m | rames | 35 | 10 | Limitée |
+| Esquif de pêche | 45 CO | 35 | 120 | 6 | 10 m | rames, voile | 40 | 20 | Limitée |
+| Barge moyenne | 225 CO | 100 | 300 | 8 | 15 m | rames, voile | 45 | 60 | Rare |
+| Grande barge | 445 CO | 180 | 500 | 6 | 25 m | rames, voile | 45 | 90 | Rare |
+| Bateau de patrouille | 655 CO | 420 | 80 | 9 | 20 m | rames, voile | 60 | 120 | Exotique |
+
+(MSRC 07 l.172-178, MSRC 07 l.182)
+
+**Le bateau de patrouille** a 1 PA et un bélier, déjà comptés. (MSRC 07 l.180)
+
+### Preuves
+
+> « \*Les bateaux de patrouille sont renforcés par un placage en bronze qui leur offre 1 Point d'Armure. Ils sont également équipés d'un bélier. Les malus à la vitesse de mouvement et au Chargement sont déjà calculés dans le profil. » — `MSRC 07 l.180`
+
+> « \*\*Ici, Encombrement veut dire le poids et le volume du bateau. Le Chargement est le nombre de Points d'Encombrement que le bateau peut » — `MSRC 07 l.182`
+
+Table des embarcations : `MSRC 07 l.172-178`.
+
+---
+
+## Améliorer un bateau fluvial (MSRC)
+
+### Règle
+
+#### Améliorer › Coque
+
+**Le poids compte.** Chaque point d'Encombrement ajouté en retire un à ce que porte le bateau. (MSRC 12 l.5)
+
+| Pour 10 m de long | Prix | Enc |
+|---|---|---|
+| Blindage de bronze | 150 CO | +115 |
+| Blindage de fer | 200 CO | +100 |
+| Coque de course | 220 CO | −50 |
+| Lissage | 40 CO | 0 |
+
+(MSRC 12 l.11, MSRC 12 l.13, MSRC 12 l.23, MSRC 12 l.25, MSRC 12 l.42, MSRC 12 l.44)
+
+- **Blindage de bronze** : 1 PA. À gratter tous les trois mois, sinon −1 de Mouvement et −10 aux Tests de Navigation. (MSRC 12 l.17)
+- **Blindage de fer** : 2 PA. À gratter tous les mois, sinon le même malus, et il ne protège plus. (MSRC 12 l.19)
+- **Lissage** : +1 de Mouvement. Une semaine de chantier au moins. Réparer coûte moitié plus cher, sinon l'effet se perd. (MSRC 12 l.46, MSRC 12 l.48)
+- **Coque de course** : deux fois plus vite. Réparer coûte le double, et tout Test de réparation monte d'un cran. (MSRC 12 l.27, MSRC 12 l.37)
+
+**Avec une coque de course, Test de Navigation (−10) toutes les heures.** (MSRC 12 l.35)
+
+| Raté, à | Vitesse |
+|---|---|
+| 0 à −3 DR | normale |
+| −4 ou −5 DR | la moitié |
+| −6 DR ou moins | la moitié, jusqu'à une réparation à la moitié du prix de la coque |
+
+(MSRC 12 l.35)
+
+#### Améliorer › Direction, cabine et voiles
+
+| Amélioration | Barque | Esquif | Barge moy. | Gr. barge |
+|---|---|---|---|---|
+| Allégement | 20 CO, −10 Enc | 50 CO, −15 Enc | 150 CO, −45 Enc | 250 CO, −80 Enc |
+| Bélier | – | 15 CO, 30 Enc | 30 CO, 60 Enc | 60 CO, 120 Enc |
+| Bouteur | 8 CO, 5 Enc | 30 CO, 35 Enc | 60 CO, 55 Enc | 120 CO, 95 Enc |
+| Clinfoc | 5 CO, 5 Enc | 20 CO, 25 Enc | 40 CO, 45 Enc | 80 CO, 70 Enc |
+| Gréement de course | 8 CO, 5 Enc | 30 CO, 15 Enc | 60 CO, 25 Enc | 120 CO, 50 Enc |
+| Murs blindés | 15 CO, 15 Enc | 60 CO, 40 Enc | 120 CO, 80 Enc | 300 CO, 160 Enc |
+| Plat-bord | 5 CO, 5 Enc | 15 CO, 20 Enc | 30 CO, 35 Enc | 45 CO, 60 Enc |
+| Ralentisseurs | 10 CO, 15 Enc | 45 CO, 40 Enc | 75 CO, 50 Enc | 140 CO, 110 Enc |
+| Safran | 5 CO, 5 Enc | 25 CO, 20 Enc | 50 CO, 40 Enc | 120 CO, 80 Enc |
+
+(MSRC 12 l.54, MSRC 12 l.62, MSRC 12 l.70, MSRC 12 l.80, MSRC 12 l.107, MSRC 12 l.115, MSRC 12 l.125, MSRC 12 l.133, MSRC 12 l.207, MSRC 12 l.56, MSRC 12 l.64, MSRC 12 l.72, MSRC 12 l.82, MSRC 12 l.109, MSRC 12 l.117, MSRC 12 l.127, MSRC 12 l.135, MSRC 12 l.209)
+
+**Un bateau de patrouille** compte comme une barge moyenne, sauf pour le bélier : il l'a déjà. (MSRC 12 l.54, MSRC 07 l.180)
+
+- **Allégement** : plus de cabine, et 75 % de cargaison en plus. Un bateau construit ainsi coûte 75 % du prix. (MSRC 12 l.119)
+- **Bélier** : 5 PA à la proue. Quand tu percutes, l'autre bateau prend tous les Dégâts. (MSRC 12 l.211)
+- **Bouteur** : +20 aux Tests de Navigation avec une personne à chaque gouvernail, −1 de Mouvement. (MSRC 12 l.66)
+- **Cabine de luxe**, 155 CO et 40 Enc : +10 aux Tests de Sociabilité à l'intérieur, si le MJ l'accepte. (MSRC 12 l.99, MSRC 12 l.101, MSRC 12 l.103)
+- **Clinfoc** : 5 % de mieux vent arrière, rien de côté, malus doublé par vent contraire. Il allonge le bateau de 10 %. (MSRC 12 l.129)
+- **Gréement de course**, clinfoc compris : 10 % de mieux vent arrière ou de côté, 5 % de moins de malus par vent contraire. −10 aux Tests de Navigation, et Dégâts doublés au gréement. (MSRC 12 l.137, MSRC 12 l.140)
+- **Murs blindés** : un abri complet, tir à (−30) contre qui est derrière. (MSRC 12 l.85)
+- **Plat-bord** : un abri moyen à qui s'accroupit, tir à (−20). (MSRC 12 l.111)
+- **Ralentisseurs** : 1 ou 2 de Mouvement en moins contre le courant, en plus dans son sens. (MSRC 12 l.74)
+- **Safran** : ajoute à chaque Test de Navigation un Test de Force. Réussi, ses DR s'additionnent. À −6 DR ou sur une Maladresse, tu passes par-dessus bord. (MSRC 12 l.58)
+- **Sabord**, 15 CO le petit, 85 CO le grand : tu tires à l'abri. L'ouvrir ou le fermer prend une Action. (MSRC 12 l.91, MSRC 12 l.95)
+
+#### Améliorer › Rames
+
+- **Dame de nage fermée**, 5 CO et 5 Enc pièce : la rame ne sort plus de son crochet. Sans elle, un Test de Ramer raté coûte une Action pour la remettre. (MSRC 12 l.146, MSRC 12 l.148, MSRC 12 l.150)
+- **Cuillère**, 5 CO pièce : pour aller plus vite, Test de Force. Réussi, le bateau gagne ton Bonus de Force en mètres ce Round. (MSRC 12 l.154, MSRC 12 l.158)
+
+#### Améliorer › Armes montées
+
+**Chaque arme, son prix et qui peut la servir** : *Les armes de siège*. (AA 10 l.140-193) <!-- remplace: riviere-armes riviere-competence riviere-fusil --> <!-- avec: MSRC -->
+
+| Arme | Prix | Enc | Portée | Dégâts | Rech. | Atouts et Défauts |
+|---|---|---|---|---|---|---|
+| Baliste | 30 CO | 20 | 100 m | +12 | 3 | Pointue, Empaleuse, Perforante |
+| Petit canon | 40 CO | 30 | 50 m | +10 | 4 | Explosion 2, Dévastatrice, Dangereuse |
+| Canon moyen | 100 CO | 50 | 75 m | +14 | 6 | Explosion 3, Dévastatrice, Dangereuse |
+| Petite catapulte | 20 CO | 25 | 50 m | +10 | 3 | Dévastatrice, Percutante, Imprécise |
+| Catapulte moyenne | 40 CO | 40 | 75 m | +15 | 3 | Dévastatrice, Percutante, Imprécise |
+| Fusil à salve | 10 CO | 5 | 50 m | +9 | 7 | Explosion 2, Dangereuse |
+| Mortier | 50 CO | 50 | 30 m | +20 | 4 | Explosion 5, Dévastatrice, Percutante, Dangereuse |
+| Pierrier | 20 CO | 5 | 30 m | +15 | 4 | Explosion 2, Dangereuse |
+
+(MSRC 12 l.223-232) <!-- id: riviere-armes -->
+
+**La Compétence.** Projectiles (Ingénierie). Balistes et catapultes n'ont pas l'Atout À Poudre noire. (MSRC 12 l.234) <!-- id: riviere-competence -->
+
+- **Canon** : il ne pivote pas, il tire droit devant lui. (MSRC 12 l.185)
+- **Catapulte et mortier** : deux ou trois Actions pour les tourner, trois pour un mortier ou une catapulte moyenne. (MSRC 12 l.189, MSRC 12 l.195)
+- **Fusil à salve** : à chaque tir, Test de Résistance (+20), ou 1 Blessure par DR négatif. À −6 DR ou moins, une Blessure Critique au bras. (MSRC 12 l.219) <!-- id: riviere-fusil -->
+- **Fourquine**, 1 CO : +10 au tir pour un fusil long. Une Action pour le reposer dessus après la recharge. (MSRC 12 l.199, MSRC 12 l.203)
+- **Arme cachée** : 10 % de plus en prix et en poids. (MSRC 12 l.164)
+
+#### Améliorer › Munitions de canon
+
+- **Boulet et mitraille** : *Munitions de siège*. (AA 10 l.200-225) <!-- remplace: riviere-boulet riviere-mitraille --> <!-- avec: MSRC -->
+- **Boulet** : Percutante. (MSRC 12 l.178) <!-- id: riviere-boulet -->
+- **Mitraille** : Explosion 5. (MSRC 12 l.180) <!-- id: riviere-mitraille -->
+- **Boulet chaîné** : aucun Atout, mais une Blessure Critique au gréement si tu réussis avec 4 DR ou plus. (MSRC 12 l.182)
+
+#### Améliorer › Vapeur et magie
+
+**Un moteur à vapeur**, 500 CO et 200 Enc : le Mouvement normal du bateau, quel que soit le vent. Test de Métier (Ingénieur) à la place de Navigation. Il prend la moitié de la place, avec une semaine de charbon ou deux jours de bois. (MSRC 12 l.249, MSRC 12 l.251, MSRC 12 l.253, MSRC 12 l.255)
+
+**Une panne** : sur un double ou à −6 DR quand le Test est raté, ou sur une Blessure Critique à la coque. (MSRC 12 l.255)
+
+Table : MSRC 12 l.260-265
+
+**Un enchantement**, rare, cher et passager : +3 de Mouvement, ou plus rien qui ralentisse le bateau, ou les deux. (MSRC 12 l.241)
+
+### Preuves
+
+> « Les bateaux standard qui figurent p. 32-33 représentent les embarcations types que vous pouvez rencontrer sur les voies fluviales de l'Empire. Cependant, toutes sortes de modifications peuvent être apportées à un bateau, si on en a les moyens. Ces modifications peuvent ajouter à l'Encombrement du véhicule : pour chaque Point d'Encombrement ajouté, le véhicule perd un point de Chargement. » — `MSRC 12 l.5`
+
+> « Une fine couche de bronze ou de fer ajoute respectivement 1 ou 2 Points d'Armure à la coque d'un bateau, mais augmente son poids et nécessite un entretien régulier, qui consiste à sortir complètement le bateau de l'eau pour gratter la coque. » — `MSRC 12 l.15`
+
+> « **Bronze :** 1 PA ; doit être gratté au moins une fois tous les trois mois pour éviter que l'oxydation ne fasse apparaître des irrégularités à la surface de la coque et qu'elle ne se recouvre d'algues, ce qui augmenterait la traînée et réduirait la maniabilité du bateau (-1 M, -10 aux Tests de **Navigation**). La valeur d'armure du blindage ne serait cependant pas affectée. » — `MSRC 12 l.17`
+
+> « **Fer :** 2 PA ; doit être gratté au moins une fois par mois pour éviter l'apparition de taches de rouille, ce qui augmenterait la traînée et réduirait la maniabilité du bateau (-1 M, -10 aux Tests de **Navigation**). Si ce processus d'entretien n'est pas respecté, alors le blindage rouille et perd toute sa valeur d'armure. » — `MSRC 12 l.19`
+
+> « Comme tout le monde le sait, les nobles les plus riches sont de fervents passionnés de concours et de paris. Dans le but de surpasser leurs pairs, certains propriétaires de bateaux nantis ont dépensé sans compter dans la recherche et l'artisanat afin de concevoir une coque de bateau parfaitement taillée pour la vitesse. Une coque de course est lisse comme le verre et possède une forme ingénieusement pensée pour réduire la traînée au strict minimum, ce qui permet au bateau de se déplacer avec une rapidité équivalente à deux fois sa vitesse de Mouvement normale. » — `MSRC 12 l.27`
+
+> « Cependant, un bateau doté d'une coque de course est difficile à manier, et nécessite de faire un Test de **Navigation Complexe (–10)** toutes les heures. Si le résultat est un Échec Minime (0 ou -1 DR) ou Normal (-2 ou -3 DR), la vitesse de Mouvement n'excède pas la vitesse normale du bateau ; si c'est un Échec Impressionnant (–4 ou -5 DR), la vitesse de Mouvement normale est réduite de moitié ; si c'est un Échec Stupéfiant (–6 DR), la coque est endommagée et le bateau ne peut plus aller plus vite que la moitié de sa vitesse de Mouvement normale jusqu'à ce qu'il soit réparé pour un prix égal à la moitié du coût de la coque (mentionné précédemment). » — `MSRC 12 l.35`
+
+> « Les réparations ordinaires effectuées sur une coque de course coûtent le double du prix mentionné p. 30, et nécessitent un savoir-faire avancé : tous les Tests nécessaires pour réparer le bateau sont un degré de difficulté au-dessus de la normale. » — `MSRC 12 l.37`
+
+> « Moins radical qu'une coque de course, ce procédé consiste à lisser la coque d'un bateau à l'aide de sable et de pierres abrasives, afin d'éliminer les irrégularités qui risqueraient d'augmenter la traînée. Un premier lissage nécessite au moins une semaine de travail dans un chantier naval et ajoute au bateau +1 M. » — `MSRC 12 l.46`
+
+> « Toute réparation effectuée sur une coque lissée coûte 50 % plus cher que pour une coque normale (voir p. 30) ; opter pour des réparations moins coûteuses, c'est perdre les avantages conférés par le lissage. » — `MSRC 12 l.48`
+
+> « Un safran permet de mieux diriger un bateau, mais nécessite la présence d'un barreur athlétique pour le manier en raison de la résistance accrue de l'eau. Tous les Tests de **Navigation** réalisés pour diriger le bateau doivent s'accompagner d'un Test de **Force** ; si le Personnage réussit le Test de **Force**, les DR de celui-ci peuvent être additionnés à ceux du Test de **Navigation**. Il n'y a pas de pénalité si le résultat de ce Test de **Force** supplémentaire est un Échec normal. Cependant, un Échec Stupéfiant ou une Maladresse résultera en un violent mouvement du gouvernail qui enverra le malheureux barreur par-dessus bord ! » — `MSRC 12 l.58`
+
+> « Pour une maniabilité maximale, un gouvernail auxiliaire appelé bouteur peut être ajouté à la proue du bateau. Cet ajout réduit la vitesse de Mouvement du bateau de –1, mais avec deux barreurs bien entraînés assignés à chaque gouvernail, tous les Tests de **Navigation** réalisés pour diriger le bateau reçoivent un bonus de +20. » — `MSRC 12 l.66`
+
+> « Cet appareil consiste en deux larges volets de bois qui peuvent être dépliés de chaque côté du bateau. Lorsque le bateau remonte une rivière, le déploiement des ralentisseurs augmente la traînée et réduit la vitesse de Mouvement de 1–2 points, selon qu'ils ont été partiellement ou complètement déployés. Lorsque le bateau navigue dans le sens du courant, ils permettent d'augmenter sa vitesse de Mouvement d'un nombre de points identiques. » — `MSRC 12 l.74`
+
+> « Les murs d'une cabine ou de toute autre superstructure sont blindés à l'aide de plaques de fer. Tout Personnage ou PNJ situé derrière un mur blindé bénéficie d'une couverture totale (**WFJDR**, p. 161) rendant les tirs de projectiles contre lui Très Difficile. » — `MSRC 12 l.85`
+
+> « Les sabords sont des ouvertures pratiquées dans le pavois (voir ci-après) ou dans les murs d'une superstructure et fermées par un volet, qui servent à tirer avec une arme à projectiles tout en restant à couvert. Les sabords larges permettent l'utilisation de canons, de balistes et autres armes lourdes manœuvrées par les membres de l'équipage, tandis que les petits sabords sont réservés aux armes à feu individuelles, aux arcs et aux arbalètes. Ouvrir ou fermer un sabord nécessite une action. » — `MSRC 12 l.95`
+
+> « Les nantis de l'Empire aiment voyager confortablement, et les cabines que l'on peut trouver sur le bateau d'un noble sont très différentes de celles d'un navire de commerce ou d'un navire à passagers. Pour le prix indiqué ci-dessus et à condition de disposer d'un espace équivalent à celui occupé par deux cabines ordinaires, vous pourrez naviguer sur les rivières de l'Empire confortablement et avec classe. À la discrétion du MJ, tous les Tests de **Sociabilité** réalisés par le propriétaire d'une cabine de luxe bénéficient d'un bonus de +10, à condition qu'ils soient réalisés à l'intérieur de la cabine en question. » — `MSRC 12 l.103`
+
+> « La coque est surélevée au-dessus du pont, environ à hauteur de taille pour un personnage humain. En plus d'empêcher les vagues hautes de noyer le pont du bateau, le plat-bord offre une couverture moyenne à un Personnage ou PNJ s'accroupissant sur le pont (**WFJDR**, p. 161) et les tirs de projectiles contre lui sont rendus Difficiles. » — `MSRC 12 l.111`
+
+> « Un bateau peut être débarrassé de toutes ses cabines et superstructures afin de le rendre plus léger ou de maximiser l'espace de chargement. Réaliser ce procédé sur un bateau standard coûte le prix indiqué ci-dessus ; construire un bateau dénué de cabines ou superstructures coûte 75 % du prix d'un bateau normal. Le poids du bateau est réduit comme indiqué ci-dessus, et l'espace de chargement est augmenté de 75 % par rapport à la capacité normale. » — `MSRC 12 l.119`
+
+> « Un clinfoc est une voile supplémentaire située à la proue et qui nécessite un beaupré pour être ajoutée au bateau, augmentant sa longueur de 10 %. Gonflé par un vent arrière, le clinfoc accorde au bateau un bonus de vitesse de Mouvement de +5 % par rapport à la valeur indiquée dans le Tableau des vents (p. 28). Il est inutile en cas de vent de côté, et double le malus à la vitesse de Mouvement en cas de vent contraire. » — `MSRC 12 l.129`
+
+> « En plus d'avoir développé la coque de course (voir ci-avant), les propriétaires de bateaux nantis de l'Empire, ou plutôt, les talentueux constructeurs de bateaux à leur service, ont inventé un système de voiles et de gréements pensé spécifiquement pour la vitesse, au détriment d'une certaine solidité. Un gréement de course accorde un bonus de vitesse de Mouvement de +10 % par rapport à la valeur indiquée dans le Tableau des vents (p. 28), mais seulement en cas de vent arrière ou de vent de côté. En cas de vent contraire, le malus à la vitesse de Mouvement est réduit de -5 %. Le gréement de course inclut un clinfoc (voir ci-avant), et les avantages des deux ne sont pas cumulables. » — `MSRC 12 l.137`
+
+> « Cependant, cette rapidité a un prix. Ce gréement de course complexe nécessite un équipage expérimenté pour le manier, ce qui impose un malus de –10 à tous les Tests de **Navigation**, pour piloter le bateau. De plus, tous les coups infligés au gréement causent le double de Dégâts. » — `MSRC 12 l.140`
+
+> « Une dame de nage est une sorte de crochet qui sert à maintenir l'aviron en place sur un bateau à rames. La plupart sont soit sculptées directement dans le bois de la coque et ont une forme de C, soit des pièces en métal en forme de U qui pivotent pour accompagner le mouvement de l'aviron. Dans les deux cas, l'aviron peut sortir de la dame de nage si le rameur échoue à un Test de **Ramer**, et il faut dépenser une action pour le replacer correctement avant de continuer à ramer. Les dames de nage fermées empêchent ce genre d'incidents de se produire. L'aviron peut être glissé dans un trou pratiqué dans la coque, ou attaché à une dame de nage ordinaire grâce à des lanières de cuir, mais dans tous les cas, il ne risque plus de sortir. » — `MSRC 12 l.150`
+
+> « Les avirons standards sont dotés de pelles longues et fines, qui conviennent à la plupart des usages. Les cuillères, comme leur nom l'indique, possèdent une pelle plus courte, plus large et courbée, qui exerce donc plus de pression sur l'eau. Cependant, leur bon maniement requiert davantage de force. Avec une cuillère, un rameur peut avoir à faire un Test de **Force** si l'on souhaite que le bateau aille plus vite, et s'il réussit, il peut ajouter son Bonus de Force en mètres à la vitesse de Mouvement du bateau pour ce Round. » — `MSRC 12 l.158`
+
+> « Certains pirates, et autres équipages souhaitant paraître inoffensifs dissimulent les armes montées de leur bateau derrière des sabords et à l'intérieur de fausses caisses, ne les dévoilant que lorsqu'ils sont prêts à passer à l'action. Toutes les armes figurant dans cette section peuvent être cachées, mais leur prix et leurs points d'encombrement augmentent alors de 10 %. » — `MSRC 12 l.164`
+
+> « Le **boulet** est un boulet de canon standard, qui pulvérise sa cible avec une efficacité redoutable. Un canon chargé avec un boulet gagne l'Atout d'arme Percutante. C'est la munition idéale pour endommager ou couler un autre bateau, ou détruire un bâtiment. » — `MSRC 12 l.178`
+
+> « La **boîte à mitraille** est un sac rempli de balles de plomb qui transforme le canon en une sorte de fusil géant. Un canon chargé avec une boîte à mitraille gagne l'Atout d'arme Explosion 5. C'est une munition destinée à être utilisée contre un groupe d'ennemis, pour nettoyer le pont d'un bateau avant de l'aborder, par exemple. » — `MSRC 12 l.180`
+
+> « Le **boulet chaîné** est constitué de deux boulets reliés par une chaîne. Tiré par un canon, il fend l'air et lamine les cibles peu solides ou s'enroule violemment autour des plus résistantes. Un canon chargé avec un boulet chaîné ne gagne aucun Atout, mais inflige un Coup Critique automatique au gréement d'un bateau si le Test de **Projectiles** est réussi avec un Succès Impressionnant (+4 DR) ou mieux. Les boulets chaînés sont conçus pour détruire les gréements et voiles d'un bateau afin de l'immobiliser. » — `MSRC 12 l.182`
+
+> « Les canons peuvent être montés à la proue, à la poupe ou sur les côtés d'un bateau. Contrairement aux balistes, les canons ne peuvent pas pivoter et ne peuvent donc tirer que dans une seule direction, vers l'avant, l'arrière ou perpendiculairement au bateau selon leur placement. » — `MSRC 12 l.185`
+
+> « Les catapultes sont des armes à tir indirect qui projettent des rochers, des bombes ou des bombes incendiaires haut dans les airs, lesquelles retombent ensuite avec fracas sur la cible. Les catapultes sont faciles à construire, mais difficiles à manœuvrer, particulièrement quand il s'agit de toucher une cible mouvante. La visée est donc un processus laborieux qui requiert 2 ou 3 actions pour déplacer la catapulte, en fonction de sa taille. » — `MSRC 12 l.189`
+
+> « Et comme les catapultes moyennes, les mortiers requièrent 3 actions pour être déplacés ; il est donc assez compliqué de viser précisément quand on tire au mortier. » — `MSRC 12 l.195`
+
+> « Des baguettes terminées par une fourche, fixées au plat-bord d'un bateau afin de servir d'appui au canon d'un fusil long à Poudre noire, comme un tromblon, un fusil du Hochland, un pistolet à répétition ou une mitrailleuse. La visée est facilitée (+10 aux jets d'attaque), mais une action est nécessaire pour replacer l'arme sur la fourquine après avoir rechargé. » — `MSRC 12 l.203`
+
+> « Un bélier en métal peut être fixé à la proue du bateau ; ainsi si votre bateau en percute un autre, vous pouvez être certain que c'est l'autre bateau qui recevra tous les dégâts. Il accorde également 5 PA à la proue du bateau. La possession d'un bélier est considérée par la Patrouille fluviale et autres autorités comme la preuve accablante qu'un équipage a l'intention de foncer sur les autres bateaux pour les couler, et quiconque possède un bélier sur son bateau a donc tout intérêt à disposer également d'une lettre d'autorisation venant d'un noble local ou autre puissance, à moins de vouloir être pris pour un pirate. » — `MSRC 12 l.211`
+
+> « Un fusil à salve est assez semblable à un pistolet à répétition, mais contrairement à ce dernier, tous ses canons tirent en même temps. Il comporte généralement sept canons : un au milieu, et six autres disposés tout autour, formant un hexagone. Bien que mortel pour ceux qui se trouvent du mauvais côté de ses canons, le fusil à salve n'est pas sans danger pour l'utilisateur inexpérimenté. Chaque fois qu'il tire, l'utilisateur doit faire un Test de **Résistance Accessible (+20)**, et le violent recul de l'arme contre son épaule lui inflige 1 Blessure pour chaque DR négatif. S'il fait un Échec Stupéfiant, il se voit infliger un Coup Critique à l'épaule : utilisez le tableau des Blessures critiques au bras (**WFJDR**, p. 175-176), en ajustant au besoin quelques détails, pour illustrer la blessure subie à l'épaule. » — `MSRC 12 l.219`
+
+> « Ces armes relèvent de la spécialisation Ingénierie. **Note :** Les balistes et les catapultes ne possèdent pas l'Atout À Poudre noire. » — `MSRC 12 l.234`
+
+> « Certains sorciers peuvent enchanter un bateau en échange d'une certaine somme, de manière à ce qu'un vent gonfle continuellement ses voiles ou que l'eau se meuve sous la coque pour le faire avancer, ce qui augmente sa vitesse de Mouvement de 3 points et/ou l'immunise contre les effets du temps et autres facteurs pouvant altérer la vitesse de Mouvement d'un bateau. Ces enchantements sont généralement temporaires et incroyablement onéreux, et c'est à vous qu'il revient de décider si les Personnages peuvent y avoir accès à un moment donné de l'aventure. » — `MSRC 12 l.241`
+
+> « La Guilde des ingénieurs nains et l'École impériale d'ingénierie ont toutes deux développé des moteurs à vapeur, et un de ces modèles pourrait être adapté pour propulser un bateau. Cependant, un moteur à vapeur est énorme et très lourd, et prendrait une place considérable, qui aurait pu autrement être utilisée pour transporter des marchandises et/ou des passagers : le moteur occuperait environ la moitié de la capacité de Contenu du bateau. Cette valeur inclut le stockage du charbon nécessaire pour faire avancer le bateau pendant une semaine, ou du bois pour deux jours. » — `MSRC 12 l.253`
+
+> « Un bateau propulsé par un moteur à vapeur conserve sa vitesse de Mouvement standard tant qu'il est approvisionné en carburant, sans tenir compte de la direction du vent. Il nécessite d'être manœuvré par un ingénieur qualifié, qui réalisera des Tests de **Métier (Ingénieur)** plutôt que les habituels Tests de **Navigation**. Malgré tout, les moteurs à vapeur ne sont pas toujours fiables, et en dépit de leur taille et de leur grosse machinerie, leurs mécanismes sont assez fragiles. En cas d'échec au Test de **Métier (Ingénieur)**, si un double est obtenu au jet de dé ou si l'échec est Stupéfiant, ou en cas de Coup Critique à la coque du bateau, lancez 1d100 selon le tableau suivant : » — `MSRC 12 l.255`
+
+Prix et poids : `MSRC 12 l.11-13`, `l.23-25`, `l.42-44`, `l.54-56`, `l.62-64`, `l.70-72`, `l.80-82`, `l.91-93`, `l.99-101`, `l.107-109`, `l.115-117`, `l.125-127`, `l.133-135`, `l.146-148`, `l.154-156`, `l.199`, `l.207-209`, `l.249-251`. Armes montées : `MSRC 12 l.223-232`. Défaillance du moteur à vapeur : `MSRC 12 l.259-265`.
+
+---
+
 ## Navires — profil et Caractéristiques (MDG)
 
 **Source : MDG 12 l.5-81**
+
+### Règle
+
+#### Le navire › Lire sa fiche
+
+- **Équipage (Éq.)** : ceux qu'il porte sans problème. Une Petite créature compte pour la moitié d'une place, une Grande pour 3, une Énorme pour 9, une Monstrueuse pour 27. (MDG 12 l.21, MDG 12 l.25-33)
+- **Voiles et Avirons** : son Mouvement, puis l'équipage minimum entre parenthèses. (MDG 12 l.39, MDG 12 l.41, MDG 12 l.45)
+- **Man** : le bonus ou le malus à la Manœuvre. (MDG 12 l.50)
+- **Taille** : sa longueur en mètres. (MDG 12 l.54)
+- **Endurance (E)** : ses dizaines sont son Bonus d'Endurance, à retirer des Dégâts qu'il reçoit. (MDG 12 l.58)
+- **Blessures (B)** : les dizaines de ce qu'il lui reste sont son Bonus de Blessures, utile dans une collision. (MDG 12 l.62, MDG 12 l.64)
+- **Contenance (Cont.)** : l'Encombrement qu'il porte. Les sacs de l'équipage ne comptent pas. (MDG 12 l.68, MDG 12 l.77)
+
+#### Le navire › Trop chargé
+
+| Au-dessus de la Contenance | Effet |
+|---|---|
+| Un peu | −1 de Mouvement, −1 DR en Manœuvre |
+| De 20 % | −2 de Mouvement, −2 DR en Manœuvre |
+| De 40 % | −3 de Mouvement, −3 DR en Manœuvre |
+| De 50 % | Il ne prend pas la mer |
+
+(MDG 12 l.70-75)
+
+#### Le navire › Quelques navires
+
+| Navire | CO | Voiles | Avir. | Cont. | Éq. | Man | Taille | E | B |
+|---|---|---|---|---|---|---|---|---|---|
+| Coracle | 2 | – | 3 (1) | 10 | 1 | – | 3 | 25 | 10 |
+| Chaloupe | 6 | – | 3 (1) | 60 | 2 | +2 | 10 | 35 | 10 |
+| Esquif | = | 3 (2) | 3 (2) | 120 | 3 | +1 | 15 | = | = |
+| Knarr | = | 4 (2) | 3 (4) | 150 | 4 | −1 | 15 | = | = |
+| Barge | 225 | 3 (3) | 3 (4) | 300 | 4 | – | 20 | 45 | 60 |
+| Langskip | = | 4 (4) | 6 (30) | 100 | 32 | – | 25 | = | = |
+| Cogue | = | 5 (8) | – | 300 | 15 | −1 | 25 | = | = |
+| Boutre d'Inja | = | 5 (8) | – | 300 | 15 | – | 25 | = | = |
+| Grande barge | = | 3 (3) | 3 (4) | 500 | 4 | – | 30 | = | = |
+| Chébec arabien | = | 7 (15) | 4 (30) | 400 | 35 | – | 40 | = | = |
+| Caraque | = | 5 (10) | – | 600 | 20 | – | 35 | = | = |
+| Caravelle tiléenne | = | 7 (12) | – | 650 | 20 | – | 40 | = | = |
+| Galère de guerre | = | 6 (16) | 4 (30) | 150 | 35 | – | 35 | = | = |
+| Bateau de patrouille | = | 4 (4) | 4 (12) | 80 | 15 | – | 25 | = | = |
+| Loup impérial | = | 7 (30) | 4 (40) | 500 | 50 | – | 55 | = | = |
+| Galion bretonnien | = | 8 (60) | – | 600 | 90 | – | 60 | = | = |
+| Croiseur | = | 8 (80) | – | 1 400 | 90 | – | 60 | = | = |
+| Bateau-trésor cathayen | = | 9 (200) | – | 4 000 | 220 | – | 130 | = | = |
+
+(MDG 12 l.83-103)
+
+**Leurs Traits.** (MDG 12 l.83-103)
+
+- **Bélier, Renforcé 2, Solide 2** : bateau de patrouille. (MDG 12 l.83-103)
+- **Bélier, Renforcé, Solide** : galère de guerre, Loup impérial. (MDG 12 l.83-103)
+- **Renforcé, Solide** : galion bretonnien, croiseur. (MDG 12 l.83-103)
+- **Solide** : chébec arabien. (MDG 12 l.83-103)
+- **Robuste** : caraque, caravelle tiléenne, cogue. (MDG 12 l.83-103)
+- **Peu maniable** : cogue, knarr. (MDG 12 l.83-103)
+
+### Preuves
 
 Comme les Personnages, les navires ont des **Caractéristiques** qui décrivent leurs capacités et peuvent porter des **Traits** leur donnant des aptitudes spéciales. Aucun bateau n'est strictement identique à un autre : son profil varie selon l'usure, la qualité de construction, l'aménagement et le style. Le profil canonique d'un navire suit le gabarit : *Nom · Coût · Équipage · Voiles M (É) · Avirons M (É) · Man · Taille · E · B · Contenance · Traits et Améliorations* (tables complètes au catalogue).
 
@@ -690,6 +1671,47 @@ Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : ta
 
 **Source : MDG 12 l.108-164**
 
+### Règle
+
+#### Construire › Choisir la Taille
+
+**Pars de ce tableau**, ou d'un des navires plus haut, puis change ce que tu veux. (MDG 12 l.116)
+
+| Taille | Prix | Voiles | Avir. | Cont. | Éq. | Longueur | E | B |
+|---|---|---|---|---|---|---|---|---|
+| Minuscule | 10 CO | 3 (1) | 3 (1) | = | = | = | = | = |
+| Très Petite | 50 CO | 4 (2) | 4 (2) | = | = | = | = | = |
+| Petite | 200 CO | 5 (4) | 5 (12) | = | = | = | = | = |
+| Moyenne | 500 CO | 6 (8) | 5 (20) | = | = | = | = | = |
+| Grande | 1 000 CO | 7 (15) | 4 (30) | = | = | = | = | = |
+| Énorme | 2 500 CO | 8 (30) | – | = | = | = | = | = |
+| Monstrueuse | 5 000 CO | 9 (80) | – | = | = | = | = | = |
+
+(MDG 12 l.120-129)
+
+#### Construire › Voiles ou avirons
+
+**Choisis le moyen principal.** L'autre perd 2 de Mouvement, sans passer sous 3. (MDG 12 l.133)
+
+#### Construire › Changer le prix
+
+- **Manœuvre −2 DR** : 40 % moins cher. (MDG 12 l.141)
+- **Manœuvre −1 DR** : 20 % moins cher. (MDG 12 l.142)
+- **Manœuvre +1 DR** : 20 % plus cher. (MDG 12 l.143)
+
+| Vitesse | Mouv. | Cont. | Man | Prix |
+| --- | --- | --- | --- | --- |
+| Escargot | = | = | −2 DR |  |
+| Très lent | = | = | −1 DR |  |
+| Lent | = | = |  |  |
+| Rapide | = | = |  |  |
+| Très rapide | = | = |  | +10 % |
+| Foudroyant | = | = |  | +10 % |
+
+(MDG 12 l.149-164)
+
+### Preuves
+
 Procédure pour qu'un Personnage construise (ou fasse construire) son vaisseau, ou que le MJ en crée un. On fixe successivement : Taille, mode de propulsion, manœuvrabilité, vitesse, puis Traits/Améliorations (`MDG 12 l.110`). Certains exemples de bateaux ne sont pas reproductibles à l'identique par ces règles — la diversité des constructeurs de la Mer des Griffes l'explique ; la table standard sert de guide approximatif (`MDG 12 l.118`).
 
 **Étape 1 – Taille** : choisir une Taille/un type donne des Caractéristiques de base (table *Caractéristiques de bateau standard*, au catalogue), à ajuster ensuite ; le prix indiqué vaut pour un navire de cette Taille sans modificateur ni élément additionnel (`MDG 12 l.116-129`).
@@ -728,6 +1750,17 @@ Procédure pour qu'un Personnage construise (ou fasse construire) son vaisseau, 
 
 **Source : MDG 12 l.167-193**
 
+### Règle
+
+#### Construire › Traits, à la construction seulement
+
+- **Peu maniable, jusqu'à 3 fois** : −1 DR en Ramer et en Voile. 10 % moins cher. (MDG 12 l.169, MDG 12 l.173, MDG 12 l.175)
+- **Renforcé, jusqu'à 3 fois** : +10 d'Endurance. −10 % de Contenance, 10 % plus cher. (MDG 12 l.179, MDG 12 l.181)
+- **Robuste** : +2 DR pour affaler les voiles. 10 % plus cher. (MDG 12 l.185, MDG 12 l.187)
+- **Solide, jusqu'à 3 fois** : +30 % de Blessures. −10 % de Contenance, 20 % plus cher. (MDG 12 l.191, MDG 12 l.193)
+
+### Preuves
+
 Les **Traits** sont intégrés à la construction initiale et, contrairement aux Améliorations, ne peuvent être ni ajoutés ni modifiés une fois la charpente terminée (`MDG 12 l.169`).
 
 **Peu maniable (Indice)** — jusqu'à **3 niveaux** ; chaque niveau impose **–1 DR** sur tous les Tests de **Ramer** et de **Voile**, et **réduit le coût de base de 10 % par niveau** (`MDG 12 l.171-175`).
@@ -749,6 +1782,77 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 ## Améliorations de navire (MDG)
 
 **Source : MDG 12 l.195-364**
+
+### Règle
+
+#### Améliorer › Ce que chacune apporte
+
+**Quand tu veux.** Une amélioration s'ajoute ou se retire à tout moment. Un navire Minuscule ou Très Petit est trop petit pour la plupart. (MDG 12 l.81, MDG 12 l.203)
+
+- **Ancre** : ni vent ni courant n'emportent plus le navire. Pour la lever vite, Test étendu de Force, 15 DR environ, à (−10), ou (−20) au-delà de la Taille Moyenne. (MDG 12 l.211, MDG 12 l.213)
+- **Bélier** : 5 PA contre ce qui vient de l'avant. +5 au Bonus d'Endurance pour l'Indice de Collision, quand il frappe de la proue. (MDG 12 l.221)
+- **Blindage** : 1 PA à la coque en bronze, 2 en fer. Le fer rouille et ne sert plus dès le premier niveau de Salissures. Deux semaines de pose, un mois au-delà de la Taille Moyenne. (MDG 12 l.230, MDG 12 l.234, MDG 12 l.236)
+- **Cabine de luxe** : +10 aux Tests de Sociabilité à l'intérieur, si le MJ l'accepte. (MDG 12 l.244)
+- **Clinfoc** : le vent aide plus, voir plus bas. (MDG 12 l.252, MDG 12 l.254)
+- **Embarcation de bord** : un bateau Minuscule ou Très Petit, au prix et au poids de son modèle. (MDG 12 l.268, MDG 12 l.270, MDG 12 l.272)
+- **Figure de proue** : +1 au Moral si elle a au moins deux fois l'Atout Raffiné. (MDG 12 l.282)
+- **Lissage** : +1 de Mouvement. Une à deux semaines de chantier. Réparer coûte moitié plus cher, sinon l'effet se perd. (MDG 12 l.293, MDG 12 l.295)
+- **Nid-de-pie** : +1 DR en Perception, +2 DR à partir de la Taille Grande. (MDG 12 l.303)
+- **Propulsion à vapeur** : 4 de Mouvement, quel que soit le vent, avec Métier (Ingénieur) pour naviguer. (MDG 12 l.311)
+- **Ralentisseurs latéraux** : ouverts, −1 ou −2 de Mouvement. Dans un courant ou un tourbillon, il t'emporte d'autant plus vite. (MDG 12 l.284)
+- **Sabord** : un abri complet pour qui tire. L'ouvrir ou le fermer prend une Action. (MDG 12 l.362, MDG 12 l.364)
+
+#### Améliorer › Prix et poids
+
+| Amélioration | Prix | Enc |
+|---|---|---|
+| Ancre, jusqu'à la Taille Moyenne | 10 CO | 50 |
+| Ancre, au-delà | 20 CO | 75 |
+| Blindage en bronze, par 5 m | 250 CO, 500 CO au-delà de Moyenne | 175 |
+| Blindage en fer, par 5 m | 330 CO, 560 CO au-delà de Moyenne | 160 |
+| Cabine de luxe | 155 CO | 40 |
+| Figure de proue | 2 CO | 10 |
+| Lissage, par 5 m | 66 CO, 132 CO au-delà de Moyenne | 0 |
+| Nid-de-pie | 5 CO, 20 CO au-delà de Moyenne | 5 ou 20 |
+| Propulsion à vapeur | 500 CO | 200 |
+| Sabord | 15 CO, 85 CO au-delà de Moyenne | 0 |
+
+(MDG 12 l.207, MDG 12 l.209, MDG 12 l.225, MDG 12 l.228, MDG 12 l.240, MDG 12 l.242, MDG 12 l.276, MDG 12 l.278, MDG 12 l.289, MDG 12 l.291, MDG 12 l.299, MDG 12 l.301, MDG 12 l.307, MDG 12 l.309, MDG 12 l.358, MDG 12 l.360)
+
+| Taille du navire | Bélier | Clinfoc | Ralentisseurs |
+|---|---|---|---|
+| Minuscule | 15 CO, 30 Enc | 5 CO, 5 Enc | 10 CO, 15 Enc |
+| Très Petite | 15 CO, 30 Enc | 20 CO, 25 Enc | 45 CO, 40 Enc |
+| Petite | 30 CO, 60 Enc | 40 CO, 45 Enc | 75 CO, 50 Enc |
+| Moyenne | 30 CO, 60 Enc | 80 CO, 70 Enc | 140 CO, 110 Enc |
+| Grande | 60 CO, 120 Enc | 160 CO, 135 Enc | 200 CO, 150 Enc |
+| Énorme | 120 CO, 240 Enc | 320 CO, 240 Enc | 350 CO, 300 Enc |
+| Monstrueuse | 240 CO, 480 Enc | 600 CO, 430 Enc | 500 CO, 550 Enc |
+
+(MDG 12 l.217, MDG 12 l.219, MDG 12 l.248, MDG 12 l.250, MDG 12 l.317, MDG 12 l.319, MDG 12 l.354)
+
+#### Améliorer › Le vent avec un clinfoc
+
+| À la voile | Vent arrière | Vent de côté | Vent de face |
+|---|---|---|---|
+| Calme plat | Encalminé | Encalminé | Encalminé |
+| Légère brise | +10 % | – | −10 % |
+| Brise fraîche | +25 % | virer de bord : +25 % | −25 % |
+| Modéré | +25 % | virer de bord : +25 % | −50 % |
+| Violent | +50 % | affaler les voiles | affaler les voiles |
+| Tempête | affaler les voiles | affaler les voiles | affaler les voiles |
+
+(MDG 12 l.256-264)
+
+**Il faut un beaupré**, qui allonge le navire de 10 %. (MDG 12 l.252)
+
+#### Améliorer › Panne de vapeur
+
+**Quand.** Un double ou un Échec Stupéfiant sur un Test raté de Métier (Ingénieur), ou une Blessure Critique à la coque. (MDG 12 l.313)
+
+Table : table/steamBreakdowns
+
+### Preuves
 
 Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le **Compagnon de Mort sur le Reik**, mais MDG ne retient que celles pertinentes pour les navires et navires de guerre **maritimes** (`MDG 12 l.197-199`). Les bateaux Minuscules et Très Petits sont souvent trop courts pour la plupart de ces Améliorations (`MDG 12 l.203`). Coûts et Poids (Enc) au catalogue.
 
@@ -799,6 +1903,73 @@ Modifications ajoutables après coup à un vaisseau ; d'autres figurent dans le 
 
 **Source : MDG 12 l.367-472**
 
+### Règle
+
+#### Tirer › Pièces d'artillerie
+
+**Chaque pièce, son prix et qui peut la servir** : *Les armes de siège*. (AA 10 l.140-193) <!-- remplace: mer-pieces mer-atouts mer-munitions-propres mer-competence --> <!-- avec: MDG -->
+
+| Pièce | Portée | Dégâts | Équipe | Recharge | Prix | Enc | Disponibilité |
+|---|---|---|---|---|---|---|---|
+| Baliste | 100 m | +12 | 2 | 3 | 30 CO | 20 | Limitée |
+| Petit canon | 50 m | +10 | 2 | 4 | 40 CO | 30 | Limitée |
+| Canon moyen | 75 m | +14 | 3 | 6 | 100 CO | 50 | Exotique |
+| Grand canon | 150 m | +16 | 4 | 8 | 250 CO | 75 | Exotique |
+| Mortier | 100 m | – | 3 | 4 | 50 CO | 50 | Exotique |
+| Pierrier | 30 m | +14 | – | 4 | 20 CO | 5 | Rare |
+
+(MDG 12 l.397-407) <!-- id: mer-pieces -->
+
+- **La baliste** est Pointue. Les canons et le pierrier sont Dangereux. (MDG 12 l.401, MDG 12 l.403-405, MDG 12 l.407) <!-- id: mer-atouts -->
+
+**À chaque pièce ses munitions.** Un canon ne tire pas de balles d'arquebuse, ni une baliste de carreaux d'arbalète. (MDG 12 l.379) <!-- id: mer-munitions-propres -->
+
+**La Compétence.** Projectiles (Arbalète) pour une baliste, (Ingénierie) ou (Poudre noire) pour le reste. Sans elle, une baliste se tire avec ta Capacité de Tir, mais perd ses Atouts. (MDG 12 l.373, MDG 12 l.375, MDG 12 l.377) <!-- id: mer-competence -->
+
+#### Tirer › Munitions
+
+**Chaque munition et son prix** : *Munitions de siège*. (AA 10 l.200-225) <!-- remplace: mer-munitions --> <!-- avec: MDG -->
+
+| Munition | Prix | Portée | Dégâts | Atouts et Défauts |
+|---|---|---|---|---|
+| Baliste, carreau | 4 pistoles | – | – | Empaleuse, Perforante |
+| Canon, boulet | 8 pistoles | – | – | Explosion 2, Percutante |
+| Canon, mitraille | 6 pistoles 6 sous | un quart | −5 | Tir de zone 5 |
+| Mortier, bombe | 3 CO | – | +12 | Dangereuse, Explosion 5, Percutante |
+| Mortier, bombe incendiaire | 1 CO | la moitié | 1 + DR États En flammes | Dangereuse, Explosion 4 |
+| Pierrier, balles | 2 pistoles 2 sous | – | +1 | Empaleuse, Perforante, Tir de zone 3 |
+| Pierrier, petites munitions | 2 pistoles 2 sous | – | – | Tir de zone 6 |
+
+(MDG 12 l.410-424, MDG 12 l.426) <!-- id: mer-munitions -->
+
+**Carreau nain norse**, pour une baliste, 8 pistoles : Brise-coque, Empaleuse, Perforante. (MDG 12 l.410-424)
+
+**Tir de zone.** À bout portant, une seule cible, et son Indice s'ajoute aux Dégâts. Plus loin, il touche aussi autant de créatures voisines que son Indice, à cet Indice en mètres au plus l'une de l'autre. À portée extrême, retire l'Indice des Dégâts. (MDG 12 l.470-472)
+
+#### Tirer › L'équipe d'une pièce
+
+**Combien de servants, et s'il en manque** : *Servir à plusieurs*. (AA 10 l.230-249) <!-- remplace: mer-equipe-1 mer-equipe-2 mer-equipe-3 mer-equipe-4 --> <!-- avec: MDG -->
+
+**Chacun doit avoir la Compétence.** Un seul fait le Test pour tirer. Un autre peut l'aider à recharger. (MDG 12 l.442, MDG 12 l.462) <!-- id: mer-equipe-1 -->
+
+| S'il manque | L'arme |
+|---|---|
+| 1 personne | met deux fois plus de temps à recharger |
+| 2 personnes | devient aussi Imprécise |
+| 3 personnes | devient aussi Dangereuse |
+
+(MDG 12 l.446-456, MDG 12 l.458) <!-- id: mer-equipe-2 -->
+
+**Un Défaut qu'elle a déjà.** −10 au tir à la place. (MDG 12 l.460) <!-- id: mer-equipe-3 -->
+
+**Incident de tir.** Toute l'équipe le subit. (MDG 12 l.464) <!-- id: mer-equipe-4 -->
+
+#### Tirer › Placer les canons
+
+**Trop de poids d'un seul côté.** Au-delà de 25 % de la Contenance, −1 au Mouvement, −1 en Manœuvre et −1 DR en Navigation. Au-delà de 50 %, −2 partout. Du lest de l'autre côté suffit à l'éviter. (MDG 12 l.432, MDG 12 l.433, MDG 12 l.435)
+
+### Preuves
+
 Même les petits marchands s'arment ; MDG liste les pièces les plus fréquentes sur les navires de l'Empire (liste plus complète dans **Aux Armes !**). Les pièces d'artillerie suivent les **règles des armes à main** : impossible de manier une arme de siège sans la compétence du **Groupe d'armes** approprié — les armes du Groupe **Poudre noire** exigent un équipage doté de **Projectiles (Ingénierie ou Poudre noire)** (`MDG 12 l.373-375`). Pour une **baliste**, n'importe quel Personnage peut tenter un Test de **Projectiles (Arbalète)** avec sa CT, mais l'arme **perd alors tous ses Atouts** tout en conservant ses Défauts (`MDG 12 l.377`). Les munitions sont spécifiques : un canon ne tire pas de balles d'arquebuse, ni une baliste de carreaux d'arbalète (`MDG 12 l.379`).
 
 Catégories : **Balistes** (grandes arbalètes à torsion, carreaux à pointe de fer), **Canons** (armes de précision, surtout de Nuln), **Mortiers** (tir en cloche, peu efficaces sur la coque mais mortels sur le pont et incendiaires) et **Pierriers** (tromblons géants sur pivot/trépied) (`MDG 12 l.381-395`). Stats, prix, Enc et munitions : tables au catalogue.
@@ -833,120 +2004,562 @@ Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire �
 
 **Implémente :** [État calculé](../implemente.generated.md#4eequipementpieces-d-artillerie-navale-mdg)
 
-## Parchemins, bâtons et baguettes — ADE II 04
+---
 
-**Source :** ADE II 04 l.398-452. Les objets qu'un lanceur lit ou tient pour incanter.
+## Marchés elfiques — HEPG 09
 
-> « De nombreuses autres espèces ou cultures pourraient néanmoins produire un travail de qualité similaire. » — `ADE II 04 l.15`
+**Source :** HEPG 09 l.5, HEPG 09 l.9-13, HEPG 09 l.17-21, HEPG 09 l.30-42, HEPG 09 l.44-46, HEPG 09 l.53-68, HEPG 09 l.74, HEPG 09 l.76, HEPG 09 l.78, HEPG 09 l.80-91, HEPG 09 l.105, HEPG 09 l.110-120, HEPG 09 l.128-131, HEPG 09 l.133-139, HEPG 09 l.145-150, HEPG 09 l.152, HEPG 09 l.154-160, HEPG 09 l.169-174, HEPG 09 l.176-188
 
-### Tableau des parchemins
+### Règle
 
-> « Le premier jet indique de quel Domaine provient le sort, tandis que le second détermine le Niveau d'Incantation maximum du sort. » — `ADE II 04 l.402`
+#### Marchés elfiques › Acheter en Ulthuan
 
-> « Si les NI d'un Domaine sont trop bas, prenez le sort avec le NI le plus bas. » — `ADE II 04 l.402`
+- **Ces prix ne valent que chez les Hauts Elfes**, en Ulthuan et dans leurs comptoirs. Ailleurs, le moindre de ces objets est une rareté. (HEPG 09 l.9)
+- **Tout objet elfique** est au moins *Solide 1* et *Raffiné 1*, sauf les produits courants. (HEPG 09 l.5)
+- **Leur monnaie est le Dragon**, une pièce d'or qui vaut une douzaine de CO. Les petits achats en monnaie humaine coûtent plus cher. (HEPG 09 l.11)
+- **Un objet Unique ne se vend pas.** On le confie à qui s'en montre digne, et gare à qui s'en sert mal. Pour en fabriquer un, compte-le comme Exotique ; les matières valent le quart de son prix. (HEPG 09 l.17, HEPG 09 l.19, HEPG 09 l.21)
 
-| d100 | Domaine | NI max |
+#### Marchés elfiques › Armes
+
+| Arme | Prix | Enc. | Dégâts | Allonge, Atouts |
+|---|---|---|---|---|
+| Épée | 4 CO | 1 | BF+4 | Moyenne |
+| Dague | 3 CO 4/– | 0 | BF+2 | Très courte |
+| Bouclier | 8 CO | 1 | BF+2 | Très courte. Défensive, Protectrice 2 |
+| Lance de cavalerie | 4 CO | 3 | BF+6 | Très longue. Percutante, Empaleuse |
+| Hallebarde | 8 CO | 3 | BF+4 | Longue. Défensive, Taillade, Empaleuse |
+| Lance | 3 CO | 2 | BF+4 | Très longue. Empaleuse |
+| Grande hache | 16 CO | 3 | BF+6 | Longue. Taillade, Percutante, Épuisante |
+| Grande épée de Hoeth | = | = | = | Longue. Dévastatrice, Taillade |
+
+(HEPG 09 l.30-40)
+
+- **Toutes *Solides 1* et *Raffinées 1***, sauf l'épée de Hoeth, *Solide 3* et *Raffinée 3*. (HEPG 09 l.30-40)
+- **Commune**, sauf la grande hache, Limitée, la lance de cavalerie, Rare, et l'épée de Hoeth, Unique. (HEPG 09 l.30-40)
+- **La lance de cavalerie** n'est qu'une arme improvisée quand tu n'as pas chargé. (HEPG 09 l.42)
+- **La grande épée de Hoeth** sert à la *Danse de l'épée*. Elle n'est pas enchantée. (HEPG 09 l.46)
+
+#### Marchés elfiques › Armures
+
+| Pièce | Ithilmar | Dragon | PA |
+|---|---|---|---|
+| Plastron | 1 280 CO, Enc. 1 | 10 240 CO, Enc. 3 | 2 |
+| Casque ouvert | 256 CO, Enc. 0 | 2 048 CO, Enc. 1 | 2 |
+| Brassards | 1 024 CO, Enc. 1 | 8 192 CO, Enc. 3 | 2 |
+| Jambières | 1 280 CO, Enc. 1 | 10 240 CO, Enc. 3 | 2 |
+| Heaume | 384 CO, Enc. 0 | 3 072 CO, Enc. 2 | 2 |
+
+(HEPG 09 l.53-57, HEPG 09 l.60-64)
+
+- **Comme l'armure de plaques** : *Impénétrable* et *Points faibles*, sauf le casque ouvert, *Partiel*. −10 en Discrétion quand tu la portes. (HEPG 09 l.53-64, HEPG 09 l.68)
+- **Malus** : casque ouvert −10 en Perception, heaume −20 en Perception, jambières −10 en Discrétion. (HEPG 09 l.54, HEPG 09 l.56-57)
+- **Ithilmar** : *Solide 2* et *Raffiné 2*. Portée à la main, au moins 1 d'Encombrement. Une autre pièce d'ithilmar coûte 128 fois son prix ordinaire. (HEPG 09 l.53-57, HEPG 09 l.74, HEPG 09 l.76)
+- **Heaume d'Ithiltaen** : 1 536 CO, *Raffiné 4*, un heaume d'ithilmar pour le reste. (HEPG 09 l.58)
+- **Dragon** : *Solide 3* et *Raffiné 2*, en plaques seulement, 1 024 fois le prix ordinaire. (HEPG 09 l.60-64, HEPG 09 l.78, HEPG 09 l.89)
+
+**L'armure de Dragon craint peu le feu.** À un endroit qu'elle couvre : (HEPG 09 l.80, HEPG 09 l.82)
+
+- pas d'État *En Flammes*. Contre des flammes qui ne visent aucun endroit, il faut l'armure complète. (HEPG 09 l.80)
+- contre la chaleur, ses PA doublent, et rien ne les ignore. (HEPG 09 l.84, HEPG 09 l.85)
+- elle ne protège ni de l'étouffement, ni de la fumée, ni d'une fournaise où l'on reste. (HEPG 09 l.87)
+
+**Cape de Lion blanc** : 20 CO, Enc. 2, Exotique, 2 PA au corps, *Raffinée 2* et *Partielle*. (HEPG 09 l.66)
+
+#### Marchés elfiques › Herbes et boissons
+
+| Produit | Prix | Disponibilité |
 |---|---|---|
-| 01–03 | Magie Mineure | 0 |
-| 04–25 | Arcane | 1 |
-| 26–33 | Bête | 2 |
-| 34–41 | Mort | 3 |
-| 42–49 | Feu | 4 |
-| 50–57 | Cieux | 5 |
-| 58–65 | Métal | 5 |
-| 66–73 | Vie | 6 |
-| 74–81 | Lumière | 7 |
-| 82–89 | Ombres | 8 |
-| 90 | Magie naturelle | 9 |
-| 91–93 | Sorcellerie | 9 |
-| 94–96 | Démonologie | 10 |
-| 97–99 | Nécromancie | 11 |
-| 00 | Chaos (n'importe quel dieu du Chaos) | 12 |
+| Lotus noir | 10 CO | Limitée |
+| Fleur de lune | 7 CO | Exotique |
+| Tonique digestif | 1/– | Commune |
+| Racine de terre | 1 CO | Commune |
+| Faxtoryll | 5/– | Limitée |
+| Potion de guérison | 4/– | Commune |
+| Cataplasme de guérison | 5/– | Commune |
+| Belladone | 1 CO | Limitée |
+| Soude commune | 4/– | Commune |
+| Potion de vitalité | 6/– | Commune |
+| Brin de feuillecœur | 1 CO | Exotique |
+| Vin de narinocha, la bouteille | 6/– | Limitée |
+| Extrait de racine-soleil, la fiole | 2 CO | Limitée |
+| Palliatif verdoyant, la fiole | 1 CO | Rare |
 
-### Lire un parchemin
+(HEPG 09 l.110-120, HEPG 09 l.128-131)
 
-> « Utiliser un parchemin qui produit un sort du Domaine de la Magie naturelle compte comme une source de Corruption mineure. Utiliser un parchemin qui produit un sort des Domaines de la Démonologie, Nécromancie, Sorcellerie ou Chaos compte comme une source de Corruption modérée. » — `ADE II 04 l.418`
+- **Introuvables en Ulthuan** : le champignon Bonnet de fou, le Délice de Ranald et le Crachat d'araignée. (HEPG 09 l.105)
+- **Feuillecœur** : brûlée, elle retire 1 État *Exténué* à un dragon qui la respire, et attire tout dragon éveillé qui la voit ou la sent. Il peut mal le prendre. (HEPG 09 l.133, HEPG 09 l.135)
+- **Racine-soleil** : 10 doses par fiole. Bois-en une : +20 aux Tests contre les maladies pendant une semaine. (HEPG 09 l.152)
 
-> « Pour lancer le sort, l'utilisateur doit brandir le parchemin et lire les mots de commande, puis réussir un Test de **Langue (Magick) Intermédiaire (+0)**. Si le parchemin est destiné à un non-sorcier, l'utilisateur doit réussir un Test de **Langue Difficile (–20)** dans la langue employée sur le parchemin. » — `ADE II 04 l.420`
+**Palliatif verdoyant** : une dose par fiole. Pour un Elfe, pendant 12 heures : (HEPG 09 l.154)
 
-> « Effectuer ce Test est une Action. Si l'utilisateur réussit le Test, il lance le sort et le parchemin est détruit. S'il échoue, rien ne se passe et il peut réessayer lors des Rounds suivants. » — `ADE II 04 l.422`
+- pas de *Frénésie*. (HEPG 09 l.156)
+- son *Yenlui* devient équilibré. (HEPG 09 l.157)
+- ni bonus ni malus d'un Rêve ou d'une Obsession. (HEPG 09 l.158)
+- il relance ses Tests de Calme ratés contre la *Peur* et la *Terreur*. (HEPG 09 l.159)
+- il oublie *Préjugé*, *Animosité* et *Haine*. (HEPG 09 l.160)
 
-> « Lancer un sort à partir d'un parchemin peut entraîner des Incantations Imparfaites, mais les parchemins sont conçus dans des conditions contrôlées de telle sorte que les sorts contenus à l'intérieur agissent toujours comme s'ils étaient lancés avec des composants » — `ADE II 04 l.424`
+**Vin de narinocha** : Test de Résistance à l'alcool Intermédiaire (+0) par verre. Un Elfe qui devrait lancer sur la table d'ivresse lance ici : (HEPG 09 l.139)
 
-### Bâtons
+| 1d10 | Jusqu'à ce que tu dessaoules |
+|---|---|
+| 1–2 | *Yenlui* clair, −1 DR en Perception |
+| 3–4 | *Yenlui* sombre, −1 DR en Perception |
+| 5–6 | −4 DR en Perception |
+| 7–8 | *Yenlui* équilibré |
+| 9 | *Yenlui* sombre, −2 DR en Perception |
+| 10 | *Yenlui* sombre, −2 DR en Perception |
 
-> « Si un lanceur de sorts utilise un bâton fait pour attirer un Vent de Magie, les sorts du Domaine correspondant ont leur NI réduit de 1 (jusqu'à un minimum de 0). Si le lanceur de sorts a été formé par un Collège de Magie, ce bénéfice s'applique également à tous les sorts d'Arcane qu'il lance. » — `ADE II 04 l.430`
+(HEPG 09 l.145-150)
 
-> « Ces artefacts puisent de façon égale dans tous les Vents de Magie pour renforcer ces Domaines moins connus. » — `ADE II 04 l.432`
+#### Marchés elfiques › Objets enchantés
 
-> « Si les Personnages trouvent un bâton, effectuez un lancer sur le *Tableau Domaines* de la section des parchemins (page 64) pour découvrir à quelle tradition magique il est associé (en relançant les résultats Magie Mineure ou Arcane). » — `ADE II 04 l.434`
+| Objet | Prix | Ce qu'il fait |
+|---|---|---|
+| **Aethyrolabe** | 350 CO, Exotique | Test de Savoir (Magie) (+0) pour lire la force des Vents autour de toi, ou (−20) pour trouver où l'un d'eux se concentre |
+| **Plume de phénix de feu** | 300 CO, Exotique | Brûle un an : éclaire comme une lanterne, met le feu comme une torche |
+| **Plume de phénix de givre** | 400 CO, Exotique | Glacée un an : éclaire comme une bougie, refroidit comme un bloc de glace |
+| **Bâton de nuitorme** | 500 CO, Exotique | *Résistance à la Magie 3* contre la Sorcellerie, la Démonologie, la Nécromancie, la Magie noire et le Chaos |
+| **Bâton du Bosquet éternel** | 350 CO, Rare | −4 DR pour travailler ce bois. L'arme d'hast ou l'arc qu'on en tire est *Solide 4* |
+| **Éclat de pierre de voie** | 700 CO, Rare | Test de Prière (+0) pour sentir où est la pierre de voie la plus proche. Sert à méditer sur ton *Yenlui* |
 
-> « Lancer le dé sur le *Tableau Particularités et Malédictions* uniquement si le bâton possède une affinité avec l'un des Domaines suivants : Démonologie, Chaos, Magie naturelle, Nécromancie ou Sorcellerie. Ajoutez également +40 au résultat du lancer. » — `ADE II 04 l.436`
+(HEPG 09 l.169-174, HEPG 09 l.176-188)
 
-> « Relancez le dé pour tout résultat indiquant que le bâton a été fabriqué par un maître des runes nain, car ces derniers n'ont pas le temps de façonner des artefacts aussi délicats. » — `ADE II 04 l.438`
+### Preuves
 
-### Tableau des baguettes
+> « In the markets and emporiums of Ulthuan, items will be made for Elves by Elves. Other than basic consumables, items purchased from Elven markets will always have at least one level each of the *Durable* and *Fine* Qualities. » — HEPG 09 l.5
 
-> « Pour bénéficier des pouvoirs d'une baguette, le sorcier doit la tenir dans sa main principale lorsqu'il effectue un Test d'**Incantation** ou de **Focalisation**. » — `ADE II 04 l.442`
+> « The prices and Availability of items listed here apply only to markets in High Elven cities and outposts. Even the more mundane items, such as herbs gathered in Avelorn or swords crafted by Elven smiths, would be regarded as exotic curios or priceless antiques in the markets of the Empire. » — HEPG 09 l.9
 
-- **01–32** — « Baguette de jade : cette baguette augmente la portée des sorts. Doublez la portée des sorts lancés en tenant la baguette de jade. » — `ADE II 04 l.448`
-- **33–52** — « Baguette de jais : cette baguette est utilisée par les lanceurs de sorts pour augmenter la durée de leurs sorts. La durée d'un sort lancé avec une baguette de jais est doublée. » — `ADE II 04 l.449`
-- **53–74** — « Baguette tellurique : cette baguette aide à contrôler la dispersion des énergies magiques. Lorsqu'un lanceur de sorts l'utilise, il peut ignorer une Incantation Imparfaite Mineure lors d'un Test d'Incantation ou de Focalisation. La magie non maîtrisée est piégée dans la baguette et lentement évacuée dans la terre au cours des 24 prochaines heures. Pendant ce temps, la baguette ne peut pas être utilisée pour ignorer une autre Incantation Imparfaite Mineure. » — `ADE II 04 l.450`
-- **75–95** — « Baguette des vents : la baguette est fabriquée de façon à compenser les moments où le souffle des Vents de Magie est faible. Si un lanceur de sorts se trouve dans une situation où les Vents Tourbillonnants lui infligent des modificateurs négatifs (WFJDR, page 238), il peut ignorer ces modificateurs pendant 1d10 Rounds. Après ce délai, la baguette est déchargée. 24 heures sont nécessaires pour qu'elle régénère ses réserves d'énergie magique. » — `ADE II 04 l.451`
-- **96–00** — « Bâton interdit : cet artefact magique dangereux aide à focaliser les Vents de Magie en aspirant la vitalité du porteur. Si un lanceur de sorts tente de lancer un sort et échoue, il peut décider de perdre jusqu'à trois Blessures, en ajoutant +1 DR au Test d'Incantation pour chaque Blessure. Après avoir utilisé cette capacité, le Bâton interdit ne peut plus être utilisé pendant 24 heures. » — `ADE II 04 l.452`
+> « The Asur use their own coinage, based around large coins of pure gold called Dragons. A Dragon may be worth the equivalent of a dozen Gold Crowns. High Elf merchants are often more open to fair exchange of goods or services of equivalent value when trading with each other. Human merchants visiting Ulthuan will find that small transactions come with surcharges to account for the inconvenience of dealing with Human coinage. » — HEPG 09 l.11
 
-**Sources RAW :** `ADE II 04 l.3-16` (cadre), `ADE II 04 l.398-452` (parchemins l.398-424, bâtons l.426-438, baguettes l.440-452).
+> « For the sake of convenience, prices are still given in Crowns, Shillings, and Pennies, even if the actual coins used by Elves will be different, and worth more in terms of the precious metals from which they are minted. » — HEPG 09 l.13
 
-**Voir aussi :** [`magie.md`](magie.md) (Sorts de Contact — bâton enchanté) · [`activites.md`](activites.md) § Identifier un artefact magique — ADE II 04 · [`corruption.md`](corruption.md)
+> « Certain items described in this section may be found amongst the trappings of Elven heroes and successful adventurers but are not the sort of things sold at a market. Ithilmar helms and greatswords of Hoeth are designed with specific individuals and purposes in mind. They are prized treasures of Ulthuan, and not for sale. » — HEPG 09 l.17
 
-**Implémente :** [État calculé](../implemente.generated.md#4eequipementtableau-des-baguettes)
+> « When crafting an item of *Unique* Availability, count it as *Exotic* for the purpose of Difficulty. Raw materials are worth quarter of the item's value throughout Ulthuan, but much more expensive abroad (even securing materials such as ithilmar ore or nightlem wood outside Ulthuan might be regarded as a concern by the High Elves). » — HEPG 09 l.19
 
-## Anneaux, talismans et objets insolites — ADE II 04
+> « Prices cover the possibility of such an item finding its way to market as a result of theft, scavenging, or desperation. However, items marked with the *Unique* Availability are made to exacting processes and in such small numbers that they almost never appear for sale. Such an item may be granted to a Character if they show promise in a pertinent Career, which may spare them the need to buy it. However, where such items are provided to a Character, those providing them will not tolerate their misuse. Should a Character with a *Unique* item be seen to put it to wicked or ignoble purposes, they will be regarded as an enemy by most Asur. » — HEPG 09 l.21
 
-**Source :** ADE II 04 l.455-505. Trois tables d100 d'artefacts qui ne sont ni des armes, ni des armures, ni des parchemins ou des bâtons.
+| Sword | 4 GC | 1 | Common | Average | +SB+4 | Durable 1, Fine 1 | HEPG 09 l.30 |
+|---|---|---|---|---|---|---|---|
+| Dagger | 3 GC 4/– | 0 | Common | Very Short | +SB+2 | Durable 1, Fine 1 | HEPG 09 l.31 |
+| Shield | 8 GC | 1 | Common | Very Short | +SB+2 | Defensive, Durable 1, Fine 1, Shield 2 | HEPG 09 l.32 |
+| Lance | 4 GC | 3 | Rare | Very Long | +SB+6* | Durable 1, Fine 1, Impact, Impale | HEPG 09 l.34 |
+| Halberd | 8 GC | 3 | Common | Long | +SB+4 | Defensive, Durable 1, Fine 1, Hack, Impale | HEPG 09 l.36 |
+| Spear | 3 GC | 2 | Common | Very Long | +SB+4 | Durable 1, Fine 1, Impale | HEPG 09 l.37 |
+| (2H) Great Axe | 16 GC | 3 | Scarce | Long | +SB+6 | Durable 1, Fine 1, Hack, Impact, Tiring | HEPG 09 l.39 |
+| (2H) Greatsword of Hoeth | 2000 GC | 2 | Unique | Long | +SB+6 | Damaging, Durable 3, Fine 3, Hack | HEPG 09 l.40 |
 
-> « De nombreux anneaux permettant à leur porteur de lancer un sort, sont souvent fabriqués pour les non-sorciers et lancent le sort avec +0 DR. » — `ADE II 04 l.459`
+> « \*Lances count as Improvised Weapons if used on a Turn where you have not Charged. » — HEPG 09 l.42
 
-> « Les objets insolites sont des artefacts magiques plus rares fabriqués dans un but qui peut ne pas sembler utile d'emblée aux aventuriers. » — `ADE II 04 l.490`
+> « **Greatsword of Hoeth:** Forged beneath the Tower of Hoeth, using techniques even the priests of Vaul are envious of, the Hoeth-forged magical blade is almost as long as an Elf is tall. Perfectly balanced, with enchantments woven when forging and tempering the » — HEPG 09 l.44
 
-### Tableau des anneaux
+> « steel to ensure its perfection, and adorned with ornate patterns on blade and hilt, each is a unique work of art. Whilst they are crafted using magical means, the blades themselves are not enchanted. They are, however, required in order to use sword-dancing techniques (see page 68). » — HEPG 09 l.46
 
-- **01–37** — « Anneau de sort : un anneau de sort fonctionne de la même façon qu'un parchemin et permet à son porteur de lancer un seul sort. Contrairement à un parchemin, l'anneau ne se détruit pas une fois qu'il a lancé le sort, et le porteur n'a pas besoin de réussir un Test de Langue. Déterminez le sort contenu dans un anneau de sort avec la même méthode que pour un parchemin. Lorsque le porteur lance le sort, l'anneau ne peut plus être utilisé pendant 24 heures. Les anneaux de sort sont rares dans l'Empire, et sont tous immanquablement appelés « l'Anneau de Volans » (comme s'il n'y en avait qu'un), à la grande frustration des sorciers plus avisés, car les techniques nécessaires aux sorciers humains pour fabriquer ces artefacts ont été initialement enseignées sous la supervision de Volans. » — `ADE II 04 l.465`
-- **38–64** — « Anneau de coups : le porteur de cet anneau peut utiliser un pouvoir à la fois pendant un tour, puis doit patienter 24 heures avant de le réutiliser. Chaque pouvoir consiste à conférer le bénéfice de l'un des Talents suivants : coup puissant, Frappe assommante et Frappe blessante. » — `ADE II 04 l.466`
-- **65–81** — « Anneau rubis de ruine : l'Anneau rubis de ruine est un type d'anneau de sort pouvant être utilisé pour lancer le sort Grands feux d'U'Zhul (WFJDR, page 248) du Domaine du Feu. Contrairement aux anneaux de sort ordinaires, un Anneau rubis de ruine peut être utilisé trois fois au cours d'une période de 24 heures. » — `ADE II 04 l.467`
-- **82–00** — « Anneau de protection : ces anneaux sont enchantés pour protéger le porteur d'une Créature précise. Pour déterminer de quelle Créature il s'agit, effectuez un lancer sur le Tableau Créature aléatoire de la page 55. Les Blessures infligées au porteur par cette Créature sont divisées par deux. » — `ADE II 04 l.468`
+| Breastplate | 1280 GC | 1 | Unique | — | Body | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.53 |
+|---|---|---|---|---|---|---|---|---|
+| Open Helm | 256 GC | 0 | Unique | –10 Perception | Head | 2 | Durable 2, Fine 2, Partial | HEPG 09 l.54 |
+| Bracers | 1024 GC | 1 | Unique | — | Arms | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.55 |
+| Plate Leggings | 1280 GC | 1 | Unique | –10 Stealth | Legs | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.56 |
+| Helm | 384 GC | 0 | Unique | –20 Perception | Head | 2 | Durable 2, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.57 |
+| Ithiltaen Helm | 1536 GC | 0 | Unique | –20 Perception | Head |  | Durable 2, Fine 4, Impenetrable, Weakpoints | HEPG 09 l.58 |
+| Breastplate | 10240 GC | 3 | Unique | — | Body | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.60 |
+| Open Helm | 2048 GC | 1 | Unique | –10 Perception | Head | 2 | Durable 3, Fine 2, Partial | HEPG 09 l.61 |
+| Bracers | 8192 GC | 3 | Unique | — | Arms | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.62 |
+| Plate Leggings | 10240 GC | 3 | Unique | –10 Stealth | Legs | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.63 |
+| Helm | 3072 GC | 2 | Unique | –20 Perception | Head | 2 | Durable 3, Fine 2, Impenetrable, Weakpoints | HEPG 09 l.64 |
+| Cloak | 20 GC | 2 | Exotic | — | Body | 2 | Fine 2, Partial | HEPG 09 l.66 |
 
-**Implémente :** [État calculé](../implemente.generated.md#4eequipementtableau-des-anneaux)
+> « \* Ithilmar and Dragon Armour behave as Plate in all respects other than where noted, and impose a penalty of –10 to Stealth Tests when worn. » — HEPG 09 l.68
 
-### Tableau des talismans
+> « Whilst Ithilmar Armour is light, it is still bulky, and thus a piece of Ithilmar Plate incurs a minimum Enc of 1 when carried rather than worn. » — HEPG 09 l.74
 
-- **01–30** — « Pierre d'obsidienne : ces amulettes sont enchantées pour dissiper les magies hostiles qui ciblent le porteur. Si un sort hostile cible le porteur, lancez un d100 ; si le résultat est inférieur ou égal à 30, le sort échoue. Les tentatives de dissiper la magie hostile en portant cette amulette bénéficient d'un bonus de +3 DR. » — `ADE II 04 l.479`
-- **31–45** — « Pierre de l'aube : une pierre de l'aube est souvent fixée sur une pièce d'armure pour l'imprégner d'un niveau de protection supplémentaire. Si la pièce d'armure est endommagée, la pierre de l'aube se brise et permet d'ignorer les dégâts. » — `ADE II 04 l.480`
-- **46–58** — « Amulette d'opale : l'amulette d'opale contient un enchantement de guérison puissant. Retirez 1d10 Blessures de la première attaque subie par le porteur. L'amulette peut uniquement être utilisée une fois toutes les 24 heures. » — `ADE II 04 l.481`
-- **59–65** — « Graine de renaissance : ces amulettes ressemblent à de simples gravures sur bois, mais sont de puissants artefacts. Le porteur d'une Graine de renaissance compte comme ayant le Trait de créature Régénération (WFJDR, page 341). » — `ADE II 04 l.482`
-- **66–73** — « Amulette de cuivre trois-fois-béni : cette amulette réduit les Dégâts de toutes les attaques ciblant le porteur de -1. Le porteur d'une telle amulette reçoit également un bonus de +30 aux Tests de Résistance visant à éliminer l'État Empoisonné. L'amulette devient également verte en présence de poisons. » — `ADE II 04 l.483`
-- **74–82** — « Amulette d'argent vertueux : le porteur de cette amulette ne souffre pas des effets de la Peur et bénéficie d'un bonus de +2 DR aux Tests pour résister à la Terreur. » — `ADE II 04 l.484`
-- **83–00** — « Charme du voyageur : ces amulettes sont souvent fabriquées par des sorciers de village et sont très appréciées des nomades, marchands ambulants, soldats et vagabonds. Ceux qui les transportent peuvent ignorer le premier État Exténué qu'ils reçoivent chaque jour. » — `ADE II 04 l.485`
+> « Prices for Ithilmar Plate are given, though it may also be used for the forging of scale, chain, or barding for horses. Ithilmar Armour pieces are always *Unique* Availability and massively expensive. To work out the price of a piece of Ithilmar Armour, take the listed price for the regular equivalent and double it seven times (multiply it by 128). So a Mail Coif from the **WFRP Core Rulebook** with a cost of 1 GC would be 128 GC if made from ithilmar, a set of Plate Bracers with a cost of 8 GC would be 1024 GC, and so on. We have worked out the price of common ithilmar items in the table above. » — HEPG 09 l.76
 
-**Implémente :** [État calculé](../implemente.generated.md#4eequipementtableau-des-talismans)
+> « **Dragon Armour**: This magical mail is also forged in the weapon shops of Vaul's Anvil. It is made of specially crafted enchanted steel that is magically resistant to extremes of heat. Only pieces of plate armour can be Dragon Armour. » — HEPG 09 l.78
 
-### Tableau des objets insolites
+> « If Dragon Armour is worn on a Hit Location that is struck by an attack that would inflict an *Ablaze* Condition, the Condition is not inflicted. If a Character wearing a full suit of Dragon Armour encounters a circumstance that would see them suffer *Ablaze* Conditions regardless of Hit Locations, they are protected, but a Character wearing partial Dragon Armour would not be. » — HEPG 09 l.80
 
-- **01–15** — « Chaise percée auto-nettoyante : ces pièces de poterie en céramique légères sont associées à la ville de Marienburg, où la communauté elfique les offre en cadeau à leurs voisins humains. Un Personnage qui utilise régulièrement un tel dispositif obtient un bonus de +10 aux Tests de Résistance visant à éviter d'attraper une maladie. » — `ADE II 04 l.494`
-- **16–22** — « Arme illusoire : occasionnellement fabriquées pour les roublards ou les comédiens, ces armes ressemblent à des vraies, mais n'infligent aucun dégât. Les armes illusoires sont généralement des dagues, mais il en existe de plus grandes, ainsi que des carquois de flèches illusoires. » — `ADE II 04 l.495`
-- **23–27** — « Luth à accordage automatique : les puristes musicaux ont beau pinailler, un ménestrel en possession d'un de ces luths peut se concentrer sur sa performance sans s'inquiéter de jouer faux. Un musicien équipé d'un luth à accordage automatique bénéficie d'un bonus de +10 aux Test de Musicien (Luth). » — `ADE II 04 l.496`
-- **28–33** — « Sable de projection : cette substance fine, mais abrasive, aurait été fabriquée en Ind. Elle est vendue dans de petites pochettes contenant suffisamment de sable pour quatre utilisations. Ce sable peut être jeté de la même façon qu'une fléchette. Il n'inflige pas de dégât, mais si la cible est touchée à la tête, elle subit un État Aveuglé. » — `ADE II 04 l.497`
-- **34–42** — « Décret du cinquième domaine : lorsque ce petit parchemin est présenté à quelqu'un avec une explication le décrivant, qu'il s'agisse d'une licence, d'une charte ou d'une lettre de recommandation, l'interlocuteur doit effectuer un Test de Perception Très Difficile (–30). En cas d'échec, le parchemin semble correspondre exactement à la description de son propriétaire. » — `ADE II 04 l.498`
-- **43–48** — « Briquet de Dazh : on raconte que ces petits morceaux de silex ont été bénis par un dieu du feu kislévite. Lorsque cet objet est mis en contact avec une matière inflammable, celle-ci s'enflamme automatiquement. » — `ADE II 04 l.499`
-- **49–50** — « Pierre hurlante : la pierre hurlante est un artefact peu commun, même parmi les autres objets insolites, et a l'apparence d'un petit crâne taillé dans du granite blanc poli. Lorsqu'une créature vivante de Taille Petite ou plus grande entre dans le champ de vision de la pierre, celle-ci se met à hurler. Les cris prennent fin lorsque le crâne ne peut plus voir la créature vivante, par exemple si celle-ci sort de son champ de vision ou si les yeux du crâne sont couverts. Si quelqu'un tente de se faufiler sans se faire remarquer par le crâne, traitez ce dernier comme s'il avait une Perception de 75. » — `ADE II 04 l.500`
-- **51–64** — « Bottes d'anti-pistage : ces bottes ne laissent aucune trace, ce qui rend la traque d'un Personnage qui les porte particulièrement difficile. Tous les Tests de Pistage effectués contre le Personnage subissent une pénalité de –20. » — `ADE II 04 l.501`
-- **65–69** — « Miroirs d'omnivision : ces miroirs sont fabriqués par paires. Au lieu de voir sa propre réflexion dans le miroir, un Personnage voit ce qui se trouve en face du miroir associé. L'effet est annulé si les miroirs sont éloignés l'un de l'autre à plus de 800 kilomètres. Si les Personnages trouvent un miroir d'omnivision, il y a 70 % de chance que quelqu'un d'autre possède son double. » — `ADE II 04 l.502`
-- **70–75** — « Tasse belliqueuse : plusieurs sinistres récipients à boisson proviennent de Norsca, et certains arrivent jusqu'à l'Empire. Leur apparence varie : certains sont taillés dans le bois tandis que d'autres sont des crânes humains rendus étanches avec du goudron et de l'argile. Ils sont généralement utilisés au début ou à la fin des combats rituels, et nombreuses sont les malheureuses victimes à avoir fait don de leur crâne pour la création d'une nouvelle tasse. Une personne peut boire dans la tasse une fois par jour. Boire de l'eau dans la tasse permet au buveur d'ignorer le premier État Hémorragique qu'il reçoit ce jour. Boire un alcool fort lui permet d'ignorer la première Blessure Critique qu'il reçoit ce jour. Boire le sang frais d'un ennemi vaincu lui accorde 100 PX et 1 point de Corruption. » — `ADE II 04 l.503`
-- **76–89** — « Cape elfique : ces capes sont fabriquées par des mages elfes sylvains et apportent un excellent camouflage à leur porteur dans les environnements ruraux. Les Tests de Perception ou de Capacité de Tir effectués à l'encontre du porteur subissent une pénalité de –20. » — `ADE II 04 l.504`
-- **90–00** — « Couronne de commandement : ces cercles dorés ont été fabriqués par des sorciers pour aider les commandants militaires à inspirer leurs soldats. Le porteur de la couronne de commandement bénéficie d'un bonus de +20 aux Tests de Commandement. » — `ADE II 04 l.505`
+> « Furthermore, the armour offers a great deal of protection against attacks that inflict Damage due to them being hot. If an attack is heat-based in any way — such as a Dragon's Fire Breath attack or a spell from the Lore of Fire — then any Hit Location protected by Dragon Armour benefits from the following: » — HEPG 09 l.82
 
-**Sources RAW :** `ADE II 04 l.455-505` (anneaux l.455-468, talismans l.471-485, objets insolites l.488-505).
+> « If the attack is noted as ignoring armour, it may not ignore Dragon Armour. » — HEPG 09 l.84
 
-**Voir aussi :** [`activites.md`](activites.md) § Identifier un artefact magique — ADE II 04 · [`combat.md`](combat.md) (Atouts d'arme magiques, Munitions magiques) · [`maladies.md`](maladies.md) (Test de Contraction) · [`corruption.md`](corruption.md).
+> « The Dragon Armour's AP is doubled against that attack. » — HEPG 09 l.85
 
-**Implémente :** [État calculé](../implemente.generated.md#4eequipementtableau-des-objets-insolites)
+> « Dragon Armour may also provide protection against other forms of heat or fire at the GM's discretion. Whilst it protects the wearer from short blasts of direct heat, it does not prevent them suffering from lack of air, poisonous fumes, or blinding smoke. A wearer of Dragon Armour still suffers from extreme heat exposure, and if they remain within a hot environment there is only so much the armour can do — a wearer of Dragon Armour could stand to be splashed with hot lava, but they could not go swimming in the caldera of an active volcano. » — HEPG 09 l.87
+
+> « Dragon Armour pieces are always *Unique* Availability and massively expensive. To work out the price of a piece of Dragon Armour, take the listed price for the regular equivalent and double it ten times (multiply it by 1024). So a Helm from the **WFRP Core Rulebook** with a cost of 3 GC would be 3072 GC as Dragon Armour, a Breastplate with a cost of 10 GC would be 10240 GC, and so on. » — HEPG 09 l.89
+
+> « **White Lion Cloak:** The White Lions are fierce predators that roam the wilds of the northernmost kingdoms, particularly Chrace. Their pelts are famed for their thick hides and heavy coats of hair, and can provide a degree of protection. Whilst some White Lion cloaks make it to market, it ought to be noted that in Chrace it is considered vulgar to wear one unless the wearer hunted and slew the White Lion from which the pelt was taken. » — HEPG 09 l.91
+
+> « Certain items are not available in Ulthuan, however. Map Cap Mushrooms, Ranald's Delight, and Spit are made from ingredients that aren't found in the Elven kingdoms, and there is insufficient demand to justify their importation. » — HEPG 09 l.105
+
+| Black Lotus | 10 GC | 0 | Scarce | HEPG 09 l.110 |
+|---|---|---|---|---|
+| Moonflower | 7 GC | 0 | Exotic | HEPG 09 l.111 |
+| Digestive Tonic | 1/– | 0 | Common | HEPG 09 l.113 |
+| Earth Root | 1 GC | 0 | Common | HEPG 09 l.114 |
+| Faxtoryll | 5/– | 0 | Scarce | HEPG 09 l.115 |
+| Healing Draught | 4/– | 0 | Common | HEPG 09 l.116 |
+| Healing Poultice | 5/– | 0 | Common | HEPG 09 l.117 |
+| Nightshade | 1 GC | 0 | Scarce | HEPG 09 l.118 |
+| Salwort | 4/– | 0 | Common | HEPG 09 l.119 |
+| Vitality Draught | 6/– | 0 | Common | HEPG 09 l.120 |
+
+| Heartleaf (1 halm) | 1 GC | 0 | Exotic | HEPG 09 l.128 |
+|---|---|---|---|---|
+| Narinocha Wine, bottle | 6/– | 0 | Scarce | HEPG 09 l.129 |
+| Sunroot Extract, vial | 2 GC | 0 | Scarce | HEPG 09 l.130 |
+| Viridescent Palliative, vial | 1 GC | 0 | Rare | HEPG 09 l.131 |
+
+> « **Heartleaf:** A dried halm of this herb gives off a pungent smell and fierce bright light when burned. Dragons find the light and the smell stimulating, so the herb is used by the dragonriders of Caledor to rouse their mounts from sleep or summon them to war. A Dragon that inhales the fumes of burning Heartleaf loses 1 *Fatigued* Condition. » — HEPG 09 l.133
+
+> « If Heartleaf is burned where an awakened Dragon can see it or smell it, the Dragon is immediately aware of it. If that Dragon has a history of cooperation with Elves, they know the burning herb is intended to attract their attention and may act accordingly. Even if a Dragon is well-disposed to Elves they may resent being roused, especially if those who sought their attention do not treat them respectfully, expect them to act against their own interests, or do not have a serious reason for interacting with them. Wild or hostile Dragons are unlikely to be friendly if Heartleaf is used to attract their attention. » — HEPG 09 l.135
+
+> « **Narinocha Wine:** During the reign of Caradryel, Aevin Thornchanter was transformed into a narinocha plant while attempting to harness the Wind of *Ghyran*. 750 years later, Alaesir Greydawn dispelled the magic holding Aevin in plant form. The pair used their combined learning to produce a wine fermented from narinocha pods that proved popular in the courts of Ulthuan. It is one of several wines Elves enjoy that instead induce feelings of relaxation and vivid visions. » — HEPG 09 l.137
+
+> « When imbibing a glass of Narinocha Wine, a drinker must make a **Challenging (+0) Consume Alcohol** Test. Those who fail the Test suffer from the effects of alcohol as normal, but any Elves called upon to roll on the Stinking Drunk table use the alternative results given here. » — HEPG 09 l.139
+
+| 1–2 | **Reassuring Mirage.** Gain *Yenlui (Light)*. Until you sober up, Perception Tests suffer from –1 SL. | HEPG 09 l.145 |
+|---|---|---|
+| 3–4 | **Disquieting Illusion.** Gain *Yenlui (Dark)*. Until you sober up, Perception Tests suffer from –1 SL. | HEPG 09 l.146 |
+| 5–6 | **Kaleidoscopic Confusion.** Until you sober up, Perception Tests suffer from –4 SL. | HEPG 09 l.147 |
+| 7–8 | **Vision of the Annuliis.** Gain *Yenlui (Balanced)*. | HEPG 09 l.148 |
+| 9 | **Dream of Bucolic Avelorn.** Gain *Yenlui (Dark)*. Until sober, Perception Tests suffer from –2 SL. | HEPG 09 l.149 |
+| 10 | **Nightmare of Mirai.** Gain *Yenlui (Dark)*. Until you sober up, Perception Tests suffer from –2 SL. | HEPG 09 l.150 |
+
+> « **Sunroot Extract:** This health tonic does much to fortify the constitution, but only regular consumption can be shown to be beneficial. A vial contains ten doses, one of which may be added to a glass of spring water in order to create a refreshing drink. If a Character drinks, for the following week they benefit from a +20 bonus to any Tests to resist contracting a disease. » — HEPG 09 l.152
+
+> « **Viridescent Palliative:** This pale green liquid is consumed by Elves in order to calm their desires. Each vial contains one dose of the palliative. After drinking, for the following 12 hours, an Elf experiences the following effects: » — HEPG 09 l.154
+
+May not enter *Frenzy* : `HEPG 09 l.156`.
+
+Yenlui becomes Balanced : `HEPG 09 l.157`.
+
+> « May not benefit from any bonuses (but may ignore any penalties) resulting from a Dream or Obsession » — HEPG 09 l.158
+
+> « May reroll failed Cool Tests to avoid *Fear* or *Terror* » — HEPG 09 l.159
+
+> « Must ignore *Prejudice, Animosity,* or *Hatred* » — HEPG 09 l.160
+
+| Aethyrolabe | 350 GC | 1 | Exotic | HEPG 09 l.169 |
+|---|---|---|---|---|
+| Flamespyre Phoenix Feather | 300 GC | 0 | Exotic | HEPG 09 l.170 |
+| Frostheart Phoenix Feather | 400 GC | 0 | Exotic | HEPG 09 l.171 |
+| Staff of Nightelm | 500 GC | 1 | Exotic | HEPG 09 l.172 |
+| Staff of the Eternal Grove | 350 GC | 1 | Rare | HEPG 09 l.173 |
+| Wayshard | 700 GC | 0 | Rare | HEPG 09 l.174 |
+
+> « **Aethyrolabe:** A device of interlocking brass discs and crystal lenses that is made by mages at the White Tower of Hoeth. The user of an Aethyrolabe can discern the relative concentrations of the Winds of Magic in a given area on a **Challenging (+0) Lore (Magic)** Test. They may also use the device to point to the nearest concentration of a particular Wind on a **Hard (-20) Lore (Magic)** Test. » — HEPG 09 l.176
+
+> « **Flamespyre Phoenix Feather:** A feather plucked from a Flamespyre Phoenix will continue to burn brightly for about a year, making them prized by those who wish to use them as sources of illumination or combustion. The feather casts light with the same degree of intensity as a lantern, and may set things ablaze as effectively as a torch. » — HEPG 09 l.178
+
+> « **Frostheart Phoenix Feather:** A feather plucked from a Frostheart Phoenix remains freezing cold for about a year. They cast a dim, cold light that provides the same sort of illumination as a candle and radiate sub-zero chill that refrigerates with the same efficacy as a brick of ice. » — HEPG 09 l.180
+
+> « Mages, adventurers, and members of cults of pleasure prize Phoenix feathers, though how to safely transport them is a problem left to the buyer. » — HEPG 09 l.182
+
+> « **Staff of Nightelm:** Groves of nightelm trees once flourished throughout the realm of Ellyrion but most of them were destroyed during the earliest days of strife between Asur and Druchii. Staffs of Nightelm are said to protect their bearers from hostile magic. If the bearer of a staff is targeted with any spell from the Lores of Witchcraft, Daemonology, Necromancy, Dark Magic, or any Chaos Lore, the bearer counts as having the *Magic Resistance 3* Creature Trait. These staffs are sometimes used as the shafts for polearms. » — HEPG 09 l.184
+
+> « **Staff of The Eternal Grove:** The trees of the Eternal Grove of Eataine are bathed in the Winds of Magic. They grow slowly and produce wood of exceptional hardness, so much so that those carpenters who work it must go to tremendous efforts to shape the wood. Any attempts to craft an item from the wood suffer from a penalty of –4 SL. Polearms and bows made from a Staff of the Eternal Grove possess the *Durable* 4 Quality. » — HEPG 09 l.186
+
+> « **Wayshard:** Wayshards are either the remains of waystones that were shattered, or small pocketable waystones in and of themselves. These shards contain the essence of Elven soulstuff to keep them safe from predatory gods, and they would only be sold to an individual who could be trusted to keep them secure and protected from those who would defile them. Wayshards can be used to find a way to the nearest waystone, and are commonly used to navigate the mists of Yvresse. A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone. » — HEPG 09 l.188
+
+---
+
+## Équipement des Elfes noirs — TOS 19 à 24
+
+**Source :** TOS 19 l.7-60, TOS 20 l.7-9, TOS 21 l.7-27, TOS 22 l.9-13, TOS 23 l.9-21, TOS 24 l.11-23, TOS 24 l.29-30, TOS 24 l.36-39, TOS 24 l.45-47
+
+### Règle
+
+#### Équipement des Elfes noirs › Armes
+
+**Elles s'achètent sur l'arche noire *Temple of Spite***, si tu passes pour un Elfe noir. Le reste se vend comme ailleurs. (TOS 19 l.5, TOS 19 l.7)
+
+| Arme | Prix | Dégâts | Allonge, Atouts |
+|---|---|---|---|
+| Ghlaith, lame à échine | 42 CO | BF+3 | Courte. Empaleuse, Précise |
+| Lakelui, à deux mains | 126 CO | BF+5 | Longue. Dévastatrice, Empaleuse |
+| Lames d'avant-bras | 212 CO | BF+2 | Personnelle. Rapide, Taillade |
+| Filet, à une main | 12 CO | BF | Courte. Immobilisante, Défensive, À Enroulement, Lente, Inoffensive |
+
+(TOS 19 l.13-16)
+
+**Toutes sont Raffinées 2**, sauf le filet, Raffiné 1. (TOS 19 l.13-16)
+
+| Arme de tir | Prix | Portée | Dégâts | Recharge et Atouts |
+|---|---|---|---|---|
+| Arbalète à répétition | 12 CO | 48 | +8 | Recharge 9, À Répétition 3 |
+| Arbalète de poing à répétition | 14 CO | 10 | +6 | Recharge 9, À Répétition 3, Pistolet |
+| Baliste faucheuse | 120 CO | 120 | +12, ou +9 en Salve | Recharge 12, Salve 6, Pointue, Arme d'équipe 2 |
+| Faucheuse céleste | 160 CO | 90, même à la verticale | +10, ou +8 en Salve | Recharge 12, Salve 6, Pointue, Arme d'équipe 2 |
+| Harpon du ravageur | 96 CO | 36 | +10 | Recharge 3, Pointue, Empaleuse, *Carreau barbelé* |
+
+(TOS 19 l.44-48, TOS 19 l.50, TOS 19 l.52)
+
+***Carreau barbelé*** : qui en prend des Dégâts fait un Test d'Esquive Intermédiaire (+0), ou tombe *À Terre*. Le char le traîne alors sur 1d10 mètres. Arracher le harpon : Test Difficile (−20), et 1 Blessure de plus. (TOS 19 l.60)
+
+#### Équipement des Elfes noirs › Armures
+
+- **Les casques** ont un visage ouvert. Une visière ou une aventail leur ôte le Défaut *Partielle*. (TOS 20 l.7)
+- **Cape de dragon des mers** : 2 PA au corps, *Partielle*. Sans *vrasha* chaque semaine, elle perd 1 PA pour toujours. (TOS 20 l.9)
+
+#### Équipement des Elfes noirs › Poisons et breuvages
+
+**Poisons de lame**, dès qu'on perd 1 Blessure : (TOS 21 l.17, TOS 21 l.19, TOS 21 l.21)
+
+| Poison | Test de Résistance | Raté |
+|---|---|---|
+| *Manbane* | Complexe (−10) | 2 États *Hémorragique* et 3 États *Empoisonné* |
+| *Sildru*, venin noir | Difficile (−20) | *Inconscient*, et 2 États *Empoisonné* |
+| *Valikh* | Complexe (−10) au début de chaque Round, pour s'en défaire | 1d10 Dégâts à la fin de chaque Round, sans compter l'armure, 1 Blessure au moins |
+
+(TOS 21 l.17, TOS 21 l.19, TOS 21 l.21)
+
+| Breuvage | Effet |
+|---|---|
+| *Barvalk* | Retire les États *Exténué*. Le froid compte un Test raté de moins |
+| *Hushalta*, lait maternel | Tu dors 1d10 heures. Ton Bonus d'Endurance en Blessures tout de suite, puis à chaque heure. +2 DR contre une *Infection Mineure* ou une *Blessure Purulente*. Au réveil, Initiative et Intelligence réduites de 20 par dose pendant 2 heures, le double si tu en reprends dans les 10 heures |
+| *Vrasha* | Ni odorat, ni goût, ni toucher, et *Insensible à la douleur*, pendant 1d10 heures. Pour toujours après 10 fois. Un Sang-froid t'accepte comme cavalier. Sur une plaie : retire tous les États *Hémorragique*, rend 2 Blessures, donne 2 États *Exténué* |
+| *Breuvage de sorcière* | *Frénésie* et *Haine* de tous, 2d10 minutes. Plus d'ennemis : Test de Calme Complexe (−10), ou tu attaques le plus proche |
+| *Zha'Kheril* | 5 de plus en CC et en Agilité pendant une heure. Puis 5 de moins pendant une heure |
+
+(TOS 21 l.7, TOS 21 l.9-13, TOS 21 l.23, TOS 21 l.25, TOS 21 l.27)
+
+#### Équipement des Elfes noirs › Chars
+
+| Char | End. | Bless. | Choc | Enc. | Porte |
+|---|---|---|---|---|---|
+| Du fouetteur | 50 | 18 | M | 15 | 26 |
+| À sang-froids | 60 | 20 | M + 1 | 20 | 30 |
+
+(TOS 24 l.29-30)
+
+**Deux bêtes chacun.** Le char du fouetteur porte un harpon du ravageur. (TOS 22 l.9, TOS 24 l.29-30)
+
+#### Équipement des Elfes noirs › Navires
+
+| Navire | Équip. | Voile ou bête | Rames | Man. | Taille | End. | Bless. | Porte |
+|---|---|---|---|---|---|---|---|---|
+| Navire-corbeau | 65 | 10, 18 marins | 4, 30 rameurs | +1 DR | 50 | 75 | 180 | 350 |
+| Barque des tempêtes | 80 | 11, 35 marins | – | – | 60 | 75 | 210 | 450 |
+| Wrackhold | 35 | 8, 20 marins | 4, 20 rameurs | – | 40 | 65 | 150 | 450 |
+| Tidescourge | 3 | 4, 2 marins | 3, 2 rameurs | +1 DR | 15 | 35 | 25 | 120 |
+| Doomreaver | 10 | 6, tiré par une bête | – | +2 DR | 30 | 60 | 100 | 300 |
+| Forteresse de mort | 20 | 6, tiré par une bête | – | – | 50 | 60 | 200 | 600 |
+| Harbinger | 2 | 4, tiré par une bête | – | +2 DR | 15 | 30 | 40 | 80 |
+
+(TOS 24 l.36-39, TOS 24 l.45-47)
+
+- **Blindage** : navire-corbeau, barque des tempêtes, forteresse de mort. *Clinfoc* : les deux premiers. (TOS 24 l.36-37, TOS 24 l.46)
+- **Balistes faucheuses** : 12 sur le navire-corbeau, 18 sur la barque des tempêtes, 3 sur la forteresse de mort, 2 sur le wrackhold. (TOS 23 l.9, TOS 23 l.13, TOS 23 l.17, TOS 24 l.19)
+
+***Bête captive*** : une bête marine tire ou porte le navire. Tous les Tests de manœuvre se font en Dressage, au lieu de Voile ou de Ramer. Si elle meurt, le navire ne bouge plus. (TOS 24 l.11)
+
+### Preuves
+
+> « \*All weapons in this chapter are available to buy on *Temple of Spite,* but only for those who appear to be dark elves. Prices are given in gold crowns, as traders on board will take them and change to the ark's 'silver moons' currency (8 GC = 1 silver moon). » — TOS 19 l.7
+
+| Weapon | Price* | Weapon Group | Reach | Damage | Qualities and Flaws | TOS 19 l.11 |
+|---|---|---|---|---|---|---|
+| Spineblade | 42 GC | Basic | Short | +SB + 3 | Fine 2, Impale, Precise | TOS 19 l.13 |
+| Soultaker | 126 GC | Two-handed | Long | +SB + 5 | Damaging, Fine 2, Impale | TOS 19 l.14 |
+| Vambrace Blades | 212 GC | Brawling | Personal | +SB + 2 | Fast, Fine 2, Slash | TOS 19 l.15 |
+| Net | 12 GC | Parrying | Short | +SB | Entangle, Fine 1, Defensive, Wrap, Slow, Undamaging | TOS 19 l.16 |
+
+> « **Sword.** Dark elf swords are fashioned with the distinctive barbed style of Naggaroth. Nobles traditionally wear two swords as a mark of rank, many favouring *vraith*: sleek blades intended for dual-wielding. » — TOS 19 l.18
+
+> « **Draich.** The *draich* is a class of heavy two-handed blade wielded by Khaine's anointed executioners. They may be an axe or vicious sword, treat as a Greataxe or Zweihänder. » — TOS 19 l.20
+
+> « **Spear.** A Naggarothi spear is a *drannach* or 'sky piercer', a long, heavy-bladed weapon. » — TOS 19 l.22
+
+> « **Spineblade.** A *ghlaith* is a short, archaic weapon with a hooked blade used for duelling, rarely used in recent centuries. The name means 'spineblade', properly used for paralysing blows to the lower back or limbs. » — TOS 19 l.24
+
+> « **Soultaker.** A *lakelui* is a long, barbed blade used to dispatch enemies in a duel. » — TOS 19 l.26
+
+> « **Vambrace blades.** Dark elves may wear fitted vambraces bearing razor sharp blades, used in combat to slash at an opponent's flesh. **Net.** Dark elf beastmasters and gladiators use nets to goad and entangle their opponents. **Note:** unlike the Weighted Net in **Up In Arms**, this is wielded one-handed. » — TOS 19 l.28
+
+> « **Repeater Crossbow**. Before the Sundering, the dwarfs supplied Malerion's armies with the first repeater crossbows, which eventually replaced traditional elven bows. What they lose in range and power, they make up for in rate of fire. They are called *uraithen*, meaning 'death rain'. » — TOS 19 l.30
+
+> « **Repeater Handbow.** A smaller version of the repeater crossbow, favoured by corsairs. Similar to a crossbow pistol, though able to fire 3 shots before reloading. Often carried in a brace of two, to unleash a rapid flurry of bolts at an enemy. » — TOS 19 l.32
+
+> « **Reaper Bolt Thrower.** Reapers are ballistae deployed on dark elf ships, fortifications, and on the battlefield. They can fire a hail of shots or a single missile with considerable force. Bolts are barbed to inflict horrific injuries. » — TOS 19 l.34
+
+> « **Sky Reaper**. A smaller reaper bolt thrower adapted to fire at aerial targets. Usually mounted on towers as defence against high elf dragons, great eagles, and griffons. » — TOS 19 l.36
+
+> « **Ravager Harpoon**. Beastmasters' scourgerunner chariots are armed with a light bolt thrower, which fires barbed harpoons on chains. » — TOS 19 l.38
+
+| Weapon | Price | Weapon Group | Range | Damage | Qualities and Flaws | TOS 19 l.42 |
+|---|---|---|---|---|---|---|
+| Repeater Crossbow | 12 GC | Crossbow | 48 | +8 | Reload 9, Repeater (3), Fine 1 | TOS 19 l.44 |
+| Repeater Handbow | 14 GC | Crossbow | 10 | +6 | Pistol, Reload 9, Repeater (3), Fine 1 | TOS 19 l.45 |
+| Reaper Bolt Thrower | 120 GC | Crossbow | 120 | +9 or +12 | Accurate, Salvo (6)\*, Crewed 2, Reload 12 | TOS 19 l.46 |
+| Sky Reaper | 160 GC | Crossbow | 90\*\* | +8 or +10 | Accurate, Salvo (6), Crewed 2, Reload 12 | TOS 19 l.47 |
+| Ravager Harpoon | 96 GC | Crossbow | 36 | +10 | Accurate, Barbed Bolt, Impale, Reload 3 | TOS 19 l.48 |
+
+> « \* If firing a Salvo, use +9 Damage. » — TOS 19 l.50
+
+> « \*\* Can fire directly upwards without losing range. » — TOS 19 l.52
+
+> « Slash weapons concentrate cutting power to open up gaping wounds. If you cause Critical Damage with the weapon, the target takes a *Bleeding* Condition in addition to any other effects of the critical hit. You may lose Advantage to have your opponent suffer 1 additional *Bleeding* Condition. » — TOS 19 l.56
+
+> « A Barbed Bolt can lodge in its target if they take Damage from the hit. Roll a **Challenging (+0) Dodge** Test to avoid. If failed, the Target falls *Prone* and is dragged towards the Scourgerunner 1d10 yards in the chariot's combat round. Take dragging Damage as page 26 of ***Enemy In Shadows Companion*.**  A **Hard (-20)** Test is required to pull the harpoon free, which inflicts an additional Wound. » — TOS 19 l.60
+
+> « Dark elf helmets are tall, with an open face, sometimes covered by a visor, bevor, or chainmail aventail to protect the face and neck (this removes the *Partial* Flaw). » — TOS 20 l.7
+
+> « **Sea Dragon Cloaks.** Dark elf corsairs wear cloaks fashioned from the hide of a sea dragon. These proclaim their calling and offer protection from the elements and hostile attacks. They provide 2 AP to the Body Hit Location, with the *Partial* Flaw. Wearers must treat their cloak with *vrasha* (see below), and if it is not slathered in the unguent, the cloak begins to disintegrate. Each untreated week, it loses 1 AP, which cannot be recovered. » — TOS 20 l.9
+
+> « **Barvalk.** A restorative liquor originally brewed by dwarfs, carried by dark riders to keep warm when travelling at night. Removes *Fatigued* Conditions and reduces the effects of Cold Exposure (see the page 181, **WFRP Core Rulebook**) by 1 failed Endurance Test. » — TOS 21 l.7
+
+> « **Hushalta.** Also known as 'mother's milk', a thick, acrid liquid which speeds healing. It induces deep sleep with vivid nightmares and lingering hallucinations after waking. High doses can cause memory loss. » — TOS 21 l.9
+
+> « For each dose, fall into a deep slumber for 1d10 hours, recover Toughness Bonus Wounds immediately and Toughness » — TOS 21 l.11
+
+> « Bonus Wounds each hour afterwards, along with +2 SL to the Endurance Test to avoid a *Minor Infection* or *Festering Wound*. For every dose, reduce Initiative and Intelligence by −20 for 2 hours after waking. If another dose is taken within 10 hours of waking, the Characteristic losses are doubled. » — TOS 21 l.13
+
+> « **Black Lotus.** Many dark elves use Black Lotus as blade venom (see the **WFRP Core Rulebook**). » — TOS 21 l.15
+
+> « **Manbane**. One of the most lethal venoms formulated, manbane is made from the *lathranoi* flower. It causes even the smallest cut to bleed copiously. If the target takes at least 1 Wound, take a **Difficult (−10) Endurance** Test or suffer 2 *Bleeding* Conditions and 3 *Poisoned* Conditions. » — TOS 21 l.17
+
+> « **Sildru.** Known as 'dark venom', a blade venom derived from spiders, assassins use *sildru* to cause drawn-out, agonising death. If a target takes at least 1 Wound, they must pass a **Hard (−20) Endurance** Test to avoid the *Unconscious* Condition and 2 *Poisoned* Conditions. » — TOS 21 l.19
+
+> « **Valikh.** A rare blade venom used by the Brides of Burning Blood subcult of witch elves. If a target takes at least 1 Wound, their blood starts to boil. At the end of every subsequent Round, they suffer 1d10 Damage, ignoring AP, with a minimum of 1 Wound. The effect is removed if the target passes a **Difficult (–10) Endurance** Test at the beginning of a Round. » — TOS 21 l.21
+
+> « **Vrasha.** A transparent, viscous fluid made from the saliva and slime oozing from the skin of a cold one or related reptile. Those who ride cold ones daub themselves in *vrasha* to mask their own scent, so tthat he beast will then accept them as a rider. The liquid also numbs their flesh and sense of smell and taste. If used once, lose all sense of smell, taste, and touch and gain the *Painless* Trait for 1d10 hours. After using 10 times, these effects are permanent. Poured onto an open wound, *vrasha* immediately removes all *Bleeding* Conditions and restores 2 Wounds, while inflicting 2 *Fatigued* Conditions. » — TOS 21 l.23
+
+> « **Witchbrew.** Distilled from the blood of hag queens, witchbrew is a rare libation used by Khainites to instill the ecstasy of destruction. Automatically induces *Frenzy* and *Hatred (All)* for 2d10 minutes. If all enemies are dead or gone, take a **Difficult (−10) Cool** Test or attack the nearest living creature. » — TOS 21 l.25
+
+> « **Zha'Kheril.** 'Ireleaf ' is the most common potion mixed by death hags for witch elves to imbibe before battle. It grants +5 WS and +5 Ag. After wearing off, reduce WS and Ag by −5 each for a further hour. **Duration**: 1 hour. » — TOS 21 l.27
+
+> « Beastmasters ride in scourgerunner chariots when hunting swift-moving beasts across the fens and plains. Built to resemble a sleek boat, they run on a single central wheel, pulled along by dark steeds. Charioteers are armed with barbed nets and a Ravager Harpoon which they use to snare and immobilise their prey. » — TOS 22 l.9
+
+> « Cold one chariots are traditionally a gift from Malerion to knights or nobles who please him with their devotion. To possess one is a sign of prestige, even if the cold ones' truculent nature can bring the chariot to a jarring halt at the most inopportune moments. » — TOS 22 l.13
+
+> « These are the most common warships in Druchii fleets, nimble galleys with two masts rigged with lateen sails. Their hulls are shaped into graceful lines with wing-like protrusions and timbers painted jet black. Ravenships mount two reaper batteries (6) on each side (12 in total) » — TOS 23 l.9
+
+> « Larger and faster than a ravenship, the storm barque forgoes oars for an additional mast and less maneuverability. Storm barques were once a common sight in the Sea of Malice, though they grow steadily obsolete as more versatile vessels take precedence. Most originate from cities with limited maritime interests, such as Har Ganeth. Storm barques mount three reaper bolt thrower batteries (9) on each side (18 in total). » — TOS 23 l.13
+
+> « Corsairs treat wrackholds with contempt, as unlovely galleys suited only for landlubbers and cargo. Nevertheless, they are elegant by human standards, with twin masts and a capacious hold used to transport cargo or troops. When carrying soldiers, a wrackhold is fitted with a spiked boarding ramp. Wrackholds mount one reaper bolt thrower fore and aft, and they usually sail with ravenship escorts. » — TOS 23 l.17
+
+> « Dark elf raiding parties are adept at landing these nimble sailing skiffs on beaches and hidden coves. They have one mast, oars, a shallow draft that allows them to beach safely or navigate rivers, and no weapons other than those carried by the crew. » — TOS 23 l.21
+
+> « **Captive Beast:** This ship is carried or pulled by a living sea creature. Any Boat Handling Tests (see **Sea of Claws**, page 103) use the Animal Training Skill rather than Sail or Row. Should the creature die, the ship is becalmed. » — TOS 24 l.11
+
+> « These spire-topped ships are pulled like chariots by helldrakes, controlled by a small crew of beastmasters. They guide the helldrake using magical lances that send explosive bursts of agony through the creatures. Doomreavers are not mounted with weapons and rely on the helldrake's ferocity to attack enemy ships. They usually swim in packs from the same brood, and attack together. » — TOS 24 l.15
+
+> « Death fortresses are rare vessels, the preserve of eccentrics who choose to take to the waves in a howdah mounted on the back of a sea dragon. The howdah is a large, crenellated construction with towers, armed with three reaper bolt throwers, facing to port, starboard, and aft. Some death fortresses are the homes of lone wolf beastmasters, sorceresses, or nobles with wanderlust. If the sea dragon is killed, the howdah sinks with its body. » — TOS 24 l.19
+
+> « Harbingers are small vessels pulled by a juvenile helldrake, like a large chariot. The boat itself is covered against the elements, better suited to the nobles and beastmasters who use them as personal transport. Harbingers are primarily used to travel between vessels in a fleet or for their owners to make landings. » — TOS 24 l.23
+
+| Scourgerunner | 15 | 26 | Exotic | 2 A | 50 | 18 | M | TOS 24 l.29 |
+|---|---|---|---|---|---|---|---|---|
+| Cold One Chariot | 20 | 30 | Scarce | 2 A | 60 | 20 | M+1 | TOS 24 l.30 |
+
+| Ravenship | 65 | 10 (18) | 4 (30) | + 1 SL | 50 | 75 | 180 | 350 | Armoured, Flying Jib | TOS 24 l.36 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Storm Barque | 80 | 11 (35) | – | – | 60 | 75 | 210 | 450 | Armoured, Flying Jib | TOS 24 l.37 |
+| Wrackhold | 35 | 8 (20) | 4 (20) | – | 40 | 65 | 150 | 450 | – | TOS 24 l.38 |
+| Tidescourge | 3 | 4 (2) | 3 (2) | + 1 SL | 15 | 35 | 25 | 120 | – | TOS 24 l.39 |
+
+| Doomreaver | 10 | 6 (2) | + 2 SL | 30 | 60 | 100 | 300 | Captive Beast | TOS 24 l.45 |
+|---|---|---|---|---|---|---|---|---|---|
+| Death Fortress | 20 | 6 (2) | – | 50 | 60 | 200 | 600 | Armoured, Captive Beast | TOS 24 l.46 |
+| Harbinger | 2 | 4 (1) | + 2 SL | 15 | 30 | 40 | 80 | Captive Beast | TOS 24 l.47 |
+
+---
+
+## Armes et reliques des Nains — DPG 24 à 26
+
+**Source :** DPG 24 l.9, DPG 24 l.11, DPG 24 l.15, DPG 24 l.17, DPG 24 l.19, DPG 24 l.25-27, DPG 25 l.11, DPG 25 l.41, DPG 25 l.64, DPG 26 l.5, DPG 26 l.11-12, DPG 26 l.19, DPG 26 l.21, DPG 26 l.23, DPG 26 l.29, DPG 26 l.31-37
+
+### Règle
+
+#### Les armes des Nains › Avec ce livre
+
+- **Ses armes remplacent** celles des *Archives de l'Empire*. (DPG 25 l.11)
+- **Une arquebuse ou un pistolet nain** ne connaît d'Incident de tir que sur 00. (DPG 25 l.64)
+- **12 balles et leur poudre** coûtent 3/3, 12 carreaux 5/–. Leurs effets sont déjà dans le profil de l'arme. (DPG 25 l.41)
+- **12 tirs de feu-drac** coûtent 1 CO, Rare. Tu peux aussi les préparer pendant une Activité. (DPG 25 l.41)
+
+#### Les armes des Nains › Leurs Atouts
+
+- ***Arme d'équipe*** : il faut autant de servants que son Indice, avec la bonne Compétence de Projectiles. Un seul tire par Round, les autres rechargent ou la déplacent. (DPG 24 l.9)
+- **S'il manque un servant**, la Recharge double. S'il en manque 2, l'arme devient *Imprécise*. S'il en manque 3, *Dangereuse*. (DPG 24 l.11)
+- **Elle avait déjà ce Défaut ?** −10 pour tirer, à chaque fois. (DPG 24 l.11)
+- **Un Incident de tir** blesse tous les servants, chacun à un endroit au hasard. (DPG 24 l.9)
+- ***Salve*** : tu tires autant de coups que tu veux, dans la limite de l'Indice. Chaque coup après le premier ajoute −10 : −10 au deuxième, −20 au troisième. (DPG 24 l.15)
+- **Recharger une *Salve*** : les DR de Recharge rendent un seul coup. (DPG 24 l.17)
+- **Une *Salve* qui a un Incident de tir sur 00** touche son équipe autant de fois qu'il reste de coups, au moins une. (DPG 24 l.19)
+- ***Tir de zone*** : à bout portant, une seule cible, et l'Indice s'ajoute aux Dégâts. (DPG 24 l.25)
+- **De courte à longue portée** : la cible, et autant d'autres que l'Indice, à moins de ce nombre de mètres les unes des autres. (DPG 24 l.26)
+- **À portée extrême** : pareil, mais l'Indice se retire des Dégâts. (DPG 24 l.27)
+
+#### Les reliques des Nains › Le pavois
+
+**Deux porteurs, et toi debout dessus.** Aucun clan ne vend le sien ; il vaut 15 CO et pèse 4. (DPG 26 l.11, DPG 26 l.5, DPG 26 l.19)
+
+- **Ils comptent comme ta monture**, de Taille Grande. (DPG 26 l.21)
+- **Chevaucher** ne les fait ni courir plus vite, ni sauter. Il sert à garder l'équilibre, si l'un d'eux est *Empêtré* par exemple. (DPG 26 l.21)
+- **Le poids** : ils se partagent le tien, 10 en général, celui de ton équipement et celui du pavois. (DPG 26 l.19)
+- **Ses runes** d'armure, de talisman ou de protection servent à vous trois. (DPG 26 l.23)
+- **Le prestige** : le MJ peut t'accorder un bonus en Commandement, en Perception ou ailleurs. (DPG 26 l.23)
+
+#### Les reliques des Nains › La pierre de serment
+
+**Pose-la et monte dessus**, à la place de ton Mouvement. Tant que tu y es debout : (DPG 26 l.31)
+
+- **+20** contre tout ce qui te ferait bouger, l'État *Brisé* compris. (DPG 26 l.33)
+- **Ni le nombre, ni une attaque de côté ou dans le dos** ne donnent de bonus contre toi. (DPG 26 l.34)
+- **−20 en Esquive.** (DPG 26 l.35)
+- **L'abandonner à l'ennemi** est une honte. Beaucoup prêtent alors le serment des Tueurs. (DPG 26 l.29)
+- **Elle vaut 25 CO** et pèse 3. Elle porte des runes de talisman ou de protection. (DPG 26 l.12, DPG 26 l.37)
+
+### Preuves
+
+> « For this weapon to operate optimally, it must be crewed by the number of characters equal to its Rating, all with the relevant Ranged skill (e.g. a *Crewed (3)* weapon requires 3 trained crew to operate efficiently). Only one crewmember can fire the weapon each Round, but additional crew can move or reload the weapon in their Turn. Misfires (**WFRP Core Rulebook**) damage all characters crewing the weapon, to a random hit location instead of the Primary Arm. » — DPG 24 l.9
+
+> « A *Crewed* weapon with insufficient crew doubles its *Reload* Rating. In addition, the weapon gains the *Imprecise* Flaw if it is short 2 or more crew, and the *Dangerous* Flaw if it is short 3 or more crew. If this effect would duplicate Flaws the weapon already has, it inflicts −10 on Ranged Tests per duplicated Flaw. » — DPG 24 l.11
+
+> « A *Salvo* weapon can be fired a number of times equal to its Rating before it needs to be reloaded. When shooting a *Salvo* weapon, you can choose to fire a single shot (reducing Salvo by 1), or a batch of missiles (reducing *Salvo* by the number of shots fired). Each missile fired after the first suffers a cumulative −10 on its Ranged Test (−10 for the second shot, −20 for the third shot, etc.). » — DPG 24 l.15
+
+> « The *Reload* Rating of a *Salvo* weapon indicates the SLs required to increase its *Salvo* by 1. A weapon's *Salvo* Rating cannot exceed the number listed in its profile. » — DPG 24 l.17
+
+> « If a Dwarf *Salvo* weapon Misfires (**WFRP Core Rulebook**) on a roll of 00, the crew suffers a number of hits equal to the weapon's remaining *Salvo* Rating (minimum 1). » — DPG 24 l.19
+
+> « **Point Blank**: The shot targets a single individual. Add (Rating) to the weapon's Damage. » — DPG 24 l.25
+
+> « **Short Range to Long Range**: The shot targets a single individual, and also the next (Rating) closest visible creatures. No two targets may be more than (Rating) yards apart. » — DPG 24 l.26
+
+> « **Extreme Range**: As for Short to Long Range but reduce the weapon's Damage by (Rating). » — DPG 24 l.27
+
+> « The weapons listed in this chapter supersede the Dwarf weapons previously published in **Archives of the Empire Volume I**. If you have access to both books, use the weapons printed here — they will better integrate with the new Careers and Talents included in this book. » — DPG 25 l.11
+
+> « For ease of use, the effects that ammunition have on the Range, Damage, Qualities, and Flaws of ranged weapons have been included in the weapon profiles listed in this chapter. When replacing spent ammunition for personal weapons, Dwarfs can buy 12 bullets and powder for 3/3, and 12 crossbow bolts for 5/- (both have Common Availability). 12 shots of Drakefire can either be purchased for 1GC (Rare Availability), or concocted as an Endeavour. » — DPG 25 l.41
+
+> « \*Despite being a Blackpowder weapon, this weapon is sufficiently reliable that it only Misfires (**WFRP Core Rulebook**) on a roll of 00. \*\*In addition to inflicting Damage, this weapon inflicts the *Ablaze* Condition on affected targets. \*\*\*Trollhammer Torpedoes are an alternative ammunition option for use with a Drakegun. » — DPG 25 l.64
+
+> « The following Trappings are rare treasures of the Dwarfs — few in number, and seldom used in battle, except by the most respected warriors. No Dwarf clan would ever willingly sell these heirlooms, though prices have been included for each, as a demonstration of their value in strictly material terms. » — DPG 26 l.5
+
+| Shield Platform | 15 GC | 4 | n/a | DPG 26 l.11 |
+|---|---|---|---|---|
+| Oathstone | 25 GC | 3 | n/a | DPG 26 l.12 |
+
+> « A Shield Platform requires three Characters to be effective — two bearers, of similar height, to carry the platform, and one rider to stand upon it. When determining if they are Overburdened (**WFRP Core Rulebook**), the bearers must split the Encumbrance of the rider (typically 10 Enc), their Trappings, and the Shield Platform itself (Enc 4) between them, in addition to the Encumbrance of their own Trappings. Consequently, Shield Platforms are usually borne by the strongest of a Dwarf Lord's warriors, and even they rarely have the luxury of an arm free to defend themselves. » — DPG 26 l.19
+
+> « Whilst atop the Shield Platform, the two bearers count as the rider's mount per the rules for Mounted Combat (**WFRP Core Rulebook**), with the mount counting as Large Size. Unlike normal steeds, the rider cannot use the Ride Skill to make their shieldbearers run faster or jump! But Ride Skill Tests may be appropriate when determining if the rider keeps their balance aboard the platform (for example, if a bearer becomes *Entangled*). » — DPG 26 l.21
+
+> « A Shield Platform can be inscribed with Armour, Talismanic, and Protection Runes. When fighting as a unit, both bearers and rider count as carrying those runes, with all corresponding benefits. The inspirational sight of a great warrior borne upon a Shield Platform may provide the rider a bonus to Perception, Leadership, or other Skill Tests, at the GM's discretion. » — DPG 26 l.23
+
+> « Once placed, a warrior vows to stand their ground upon the Oathstone, or die in the attempt. Many suffer the latter fate, and are rewarded for their sacrifice by having the Oathstone placed upon their grave, its power protecting their remains for eternity. In contrast, a warrior who abandons an Oathstone to the enemy has shamed themselves in the eyes of their ancestors, and will commonly take the Slayer Oath to atone. » — DPG 26 l.29
+
+> « In combat, a Character can sacrifice their Move for the Turn to place and stand upon an Oathstone. So long as you remain standing upon an Oathstone: » — DPG 26 l.31
+
+> « You also gain a +20 bonus on any Tests to resist forced movement, including Tests to resist gaining the *Broken* Condition; » — DPG 26 l.33
+
+> « Enemies do not gain bonus attack modifiers for outnumbering you in melee, or for attacking you in the side or rear; » — DPG 26 l.34
+
+> « You suffer a -20 penalty on all Dodge Skill Tests. » — DPG 26 l.35
+
+> « An Oathstone can be inscribed with Talismanic Runes and/or Protection Runes. » — DPG 26 l.37
+
+---
