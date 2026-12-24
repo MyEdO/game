@@ -13,6 +13,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { noeudsCachesSelon, paletteSelon } from '../../src/lib/variantesDeModele';
 import {
   altitudeDeLaScene,
+  lotsDuTerrain,
   aretesDeLaScene,
   carreDeLaDistanceAuSegment,
   cleDInstance,
@@ -291,7 +292,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   monde.traverse((o) => {
     if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
   });
-  for (const lot of lots) {
+  for (const lot of altitude ? [...lots, ...lotsDuTerrain(altitude, origine)] : lots) {
     monde.add(await maillageDuLot(lot, matiere));
     await respirer();
   }

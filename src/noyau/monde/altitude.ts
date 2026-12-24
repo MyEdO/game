@@ -1,13 +1,15 @@
 /**
  * L'ALTITUDE d'une scène : ses courbes de niveau (`Scene.courbesDeNiveau`) sous le bâti. Le noyau joue la scène à plat ; seul
  * le dessin s'élève. Une maison garde un seul niveau, celui du terrain devant ses portes et celles de son bâtiment ; la rue
- * suit le terrain et se raccorde à chaque seuil. MyEdO/game#7264
+ * suit le terrain, ses terrasses et ses montées, et se raccorde à chaque seuil. MyEdO/game#7264
  */
 import { carreDeLaDistanceAuSegment, dansLeContour } from '../../geometry/contour';
 import { boiteDe, indexDeBoites, type BoiteDuPlan } from '../../geometry/indexDeBoites';
 import type { PorteDuBati } from './bati/portesDuBati';
 import { reperesDuReleve } from './reperesDuReleve';
+import { perronsDe } from './perrons';
 import type { Scene } from './scene';
+import { solsBatis, soutenementsDe, surLesSolsBatis, type SolBati, type Soutenement } from './terrasses';
 
 type Point = { x: number; y: number };
 type Courbe = Omit<NonNullable<Scene['courbesDeNiveau']>[number], 'id'>;
@@ -16,7 +18,7 @@ type Courbe = Omit<NonNullable<Scene['courbesDeNiveau']>[number], 'id'>;
  *  du mur d'une maison ou d'une tour. */
 const PALIER_M = 0.8, RACCORD_M = 5.5;
 /** La hauteur (m) au-dessus de la rue d'où un ouvrage tient aux murs et non plus au sol. */
-const EN_L_AIR_M = 1.5;
+export const EN_L_AIR_M = 1.5;
 /** Le côté (m) d'une cellule d'index. */
 const CELLULE_M = 16;
 /** Sous cette distance (m), un point est sur une ligne. */
@@ -28,6 +30,11 @@ export interface AltitudeDeLaScene {
   a(x: number, z: number, h?: number): number;
   /** Celle de la rue, comme si aucune maison ne la couvrait. */
   rue(x: number, z: number): number;
+  /** Celle de la rue là où rien n'est bâti sur le terrain, comme si aucune terrasse ni montée ne la couvrait. */
+  nue(x: number, z: number): number;
+  /** Les terrasses et les montées, au plan relevé, celle qui couvre les autres en tête, et les murs qui les tiennent. */
+  solsBatis: readonly SolBati[];
+  soutenements: readonly Soutenement[];
   /** Celle du niveau de l'emprise `id` ; d'une clôture, aucune. */
   deLEmprise(id: string): number | undefined;
   /** Les maisons, au plan relevé, chacune à son niveau. */
@@ -69,14 +76,17 @@ function terrainNu(courbes: readonly Courbe[]): (p: Point) => number {
   };
 }
 
-type Etagee = Pick<Scene, 'courbesDeNiveau' | 'emprises' | 'batiments' | 'metresPerTile' | 'origineDuReleve'>;
+type Etagee = Pick<Scene, 'courbesDeNiveau' | 'terrasses' | 'montees' | 'emprises' | 'batiments' | 'metresPerTile' | 'origineDuReleve'>;
 /** L'altitude de `scene`, dont `portes` sont celles du bâti ; `undefined` d'une scène plate. */
 export function altitudeDeLaScene(scene: Etagee, portes: readonly PorteDuBati[]): AltitudeDeLaScene | undefined {
-  if (!scene.courbesDeNiveau?.length) return undefined;
-  const { enReleve } = reperesDuReleve(scene), courbes = scene.courbesDeNiveau.map(({ altitudeM, contour }) => ({ altitudeM, contour: contour.map(enReleve) }));
-  const nu = terrainNu(courbes);
+  if (!scene.courbesDeNiveau?.length && !scene.terrasses?.length) return undefined;
+  const { enReleve } = reperesDuReleve(scene), auReleve = <T extends { contour: readonly Point[] }>(trace: T) => ({ ...trace, contour: trace.contour.map(enReleve) });
+  const courbes = (scene.courbesDeNiveau ?? []).map(auReleve), nu = terrainNu(courbes);
+  const traces = solsBatis((scene.terrasses ?? []).map(auReleve), (scene.montees ?? []).map(auReleve), (x, z) => nu({ x, y: z })), surTrace = surLesSolsBatis(traces);
+  /** Le terrain et ce qu'on y a tracé. */
+  const assise = (p: Point) => surTrace(p)?.altitude(p.x, p.y) ?? nu(p);
   // Une clôture suit le terrain ; le reste des emprises tient un niveau.
-  const posees = (scene.emprises ?? []).filter((e) => e.batisseur?.type !== 'cloture').map((e) => ({ id: e.id, contour: e.contour.map(enReleve) }));
+  const posees = (scene.emprises ?? []).filter((e) => e.batisseur?.type !== 'cloture').map(({ id, contour }) => auReleve({ id, contour }));
 
   const chef = new Map(posees.map(({ id }) => [id, id]));
   const chefDe = (id: string): string => {
@@ -93,21 +103,32 @@ export function altitudeDeLaScene(scene: Etagee, portes: readonly PorteDuBati[])
     if (liste) liste.push(h);
     else devant.set(cle, [h]);
   };
-  for (const p of seuils) if (!p.voisine && chef.has(p.emprise)) ranger(p.emprise, nu({ x: p.x, y: p.z }));
-  for (const { id, contour } of posees) if (!devant.has(chefDe(id))) ranger(id, contour.reduce((s, p) => s + nu(p), 0) / contour.length);
+  const devantLa = (p: Pick<PorteDuBati, 'x' | 'z' | 'nx' | 'nz'>) => ({ x: p.x + p.nx * PALIER_M / 2, y: p.z + p.nz * PALIER_M / 2 });
+  for (const p of seuils) if (!p.voisine && chef.has(p.emprise)) ranger(p.emprise, assise(devantLa(p)));
+  for (const { id, contour } of posees) if (!devant.has(chefDe(id))) ranger(id, contour.reduce((s, p) => s + assise(p), 0) / contour.length);
   const niveaux = new Map([...devant].map(([cle, hs]) => [cle, hs.reduce((a, b) => a + b, 0) / hs.length]));
   const maisons = posees.map((m) => ({ ...m, altitude: niveaux.get(chefDe(m.id))! }));
   const parId = new Map(maisons.map((m) => [m.id, m.altitude]));
 
-  const paliers = seuils.map((p) => {
+  const maisonsAutour = indexDeBoites(maisons.map((m) => [boiteDe(m.contour), m] as const), CELLULE_M);
+  const maisonSous = (p: Point) => {
+    let dessus: (typeof maisons)[number] | undefined;
+    maisonsAutour(p, p, (m) => dansLeContour(p, m.contour) && ((dessus = m), true));
+    return dessus;
+  };
+  const surLaRue = seuils.filter((p) => !p.voisine).map((p) => ({ x: p.x, z: p.z, nx: p.nx, nz: p.nz, largeur: p.largeur, niveau: parId.get(p.emprise) ?? nu({ x: p.x, y: p.z }) }));
+  const { sols: perrons, servis } = perronsDe(surLaRue, assise, (p) => !!maisonSous(p));
+  const batis = [...perrons, ...traces], bati = surLesSolsBatis(batis);
+  // Un sol tracé est au niveau des seuils qu'il porte, un perron rejoint les siens.
+  const paliers = surLaRue.filter((p) => !servis.has(p) && !surTrace(devantLa(p))).map((p) => {
     const u = -p.nz * p.largeur / 2, v = p.nx * p.largeur / 2;
-    return { bouts: [{ x: p.x - u, y: p.z - v }, { x: p.x + u, y: p.z + v }], altitude: parId.get(p.emprise) ?? nu({ x: p.x, y: p.z }) };
+    return { bouts: [{ x: p.x - u, y: p.z - v }, { x: p.x + u, y: p.z + v }], altitude: p.niveau };
   });
-  /** Le terrain nu, raccordé aux `lignes` à niveau. */
-  const raccorde = (lignes: readonly { bouts: readonly Point[]; altitude: number }[]) => {
+  /** Le terrain `sol`, raccordé aux `lignes` à niveau. */
+  const raccorde = (sol: (p: Point) => number, lignes: readonly { bouts: readonly Point[]; altitude: number }[]) => {
     const autour = indexDeBoites(lignes.map((s) => [boiteDe(s.bouts, RACCORD_M), s] as const), CELLULE_M);
     return (x: number, z: number) => {
-      const p = { x, y: z }, terrain = nu(p);
+      const p = { x, y: z }, terrain = sol(p);
       let somme = 0, poids = 0, proche = RACCORD_M;
       autour(p, p, ({ bouts: [a, b], altitude }) => {
         const d = Math.max(SUR_LA_LIGNE_M, Math.sqrt(carreDeLaDistanceAuSegment(p, a, b)));
@@ -123,20 +144,17 @@ export function altitudeDeLaScene(scene: Etagee, portes: readonly PorteDuBati[])
       return terrain * part + somme / poids * (1 - part);
     };
   };
-  const rue = raccorde(paliers);
-  const enLAir = raccorde(maisons.flatMap(({ contour, altitude }) => contour.map((p, i) => ({ bouts: [p, contour[(i + 1) % contour.length]], altitude }))));
-  const maisonsAutour = indexDeBoites(maisons.map((m) => [boiteDe(m.contour), m] as const), CELLULE_M);
+  const nue = raccorde(nu, paliers), rue = (x: number, z: number) => bati({ x, y: z })?.altitude(x, z) ?? nue(x, z);
+  const enLAir = raccorde(nu, maisons.flatMap(({ contour, altitude }) => contour.map((p, i) => ({ bouts: [p, contour[(i + 1) % contour.length]], altitude }))));
   return {
-    rue, maisons,
+    rue, nue, maisons, solsBatis: batis, soutenements: soutenementsDe(batis, nue, maisons.map((m) => m.contour)),
     a(x, z, h = 0) {
-      const p = { x, y: z };
-      let niveau: number | undefined;
-      maisonsAutour(p, p, (m) => dansLeContour(p, m.contour) && ((niveau = m.altitude), true));
+      const niveau = maisonSous({ x, y: z })?.altitude;
       if (niveau !== undefined) return niveau;
       const part = Math.min(1, Math.max(0, h / EN_L_AIR_M));
       return (part < 1 ? (1 - part) * rue(x, z) : 0) + (part ? part * enLAir(x, z) : 0);
     },
     deLEmprise: (id) => parId.get(id),
-    etendue: boiteDe([...courbes.flatMap((c) => c.contour), ...maisons.flatMap((m) => m.altitude ? m.contour : [])], RACCORD_M),
+    etendue: boiteDe([...courbes.flatMap((c) => c.contour), ...batis.flatMap((b) => b.contour), ...maisons.flatMap((m) => m.altitude ? m.contour : [])], RACCORD_M),
   };
 }

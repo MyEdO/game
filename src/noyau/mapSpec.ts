@@ -52,6 +52,7 @@ import { canonEdge, emptyScene, porteAuteur, tileAt, wallOverlayOf } from './mon
 // (`sceneRoofDefaultsSchema`/`roofDefaultsSchema`) — deux littéraux ici la feraient diverger en
 // silence de la porte qui refuse une scène authorée.
 import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+import { LISTES_DU_TERRAIN } from '../data/schemas/grammaire/terrain';
 import { sceneSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
@@ -230,6 +231,11 @@ export interface MapSpec {
   weather?: Scene['weather'];
   visibilite?: Scene['visibilite'];
   integrite?: Scene['integrite'];
+  /** Le relief et les sols tracés, tels que la Scène les porte. */
+  courbesDeNiveau?: Scene['courbesDeNiveau'];
+  terrasses?: Scene['terrasses'];
+  montees?: Scene['montees'];
+  sols?: Scene['sols'];
   ambientLight?: string;
   metresPerTile?: number;
   /** Déplacement sans cases (`Scene.deplacement`). */
@@ -240,8 +246,6 @@ export interface MapSpec {
   origineDuReleve?: Scene['origineDuReleve'];
   batiments?: Scene['batiments'];
   fleuve?: Scene['fleuve'];
-  courbesDeNiveau?: Scene['courbesDeNiveau'];
-  sols?: Scene['sols'];
   quais?: Scene['quais'];
   pontons?: Scene['pontons'];
   music?: Scene['music'];
@@ -674,8 +678,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   if (spec.origineDuReleve !== undefined) s.origineDuReleve = spec.origineDuReleve;
   if (spec.batiments?.length) s.batiments = spec.batiments;
   if (spec.fleuve !== undefined) s.fleuve = spec.fleuve;
-  if (spec.courbesDeNiveau !== undefined) s.courbesDeNiveau = spec.courbesDeNiveau;
-  if (spec.sols !== undefined) s.sols = spec.sols;
+  for (const liste of LISTES_DU_TERRAIN) if (spec[liste]?.length) Object.assign(s, { [liste]: spec[liste] });
   if (spec.quais?.length) s.quais = spec.quais;
   if (spec.pontons?.length) s.pontons = spec.pontons;
   if (spec.rest !== undefined) s.rest = spec.rest;

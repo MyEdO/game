@@ -1502,6 +1502,8 @@ export const fr = {
   'ecran.editeur.quai.identifier': 'Identifier le quai « {id} »',
   'ecran.editeur.ponton.identifier': 'Identifier le ponton « {id} »',
   'ecran.editeur.courbe.identifier': 'Identifier la courbe de niveau « {id} »',
+  'ecran.editeur.terrasse.identifier': 'Identifier la terrasse « {id} »',
+  'ecran.editeur.montee.identifier': 'Identifier la montée « {id} »',
   'ecran.editeur.sol.identifier': 'Identifier le sol « {id} »',
   'ecran.editeur.offre.neuve': 'Offre',
   'ecran.editeur.noeud.identifier': 'Identifier le nœud « {id} »',

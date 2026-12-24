@@ -12,7 +12,7 @@ import { variante } from './mecanique';
 import { ref } from './ref';
 import { contourSimpleSchema } from './decor';
 import { structureDuDomaine } from './interne/domaine';
-import { aireOrientee, contourSeCroise, normalesDeCoupe, seCoupent } from '../../../geometry/contour';
+import { aireOrientee, contourSeCroise, normalesDeCoupe } from '../../../geometry/contour';
 import { planDuPan, tDuPlan } from '../../../geometry/planDePan';
 
 const DU_MODELE = { raison: 'le modèle de bâtiment et son exemplaire, que seul `modeles-de-batiment.json` compose', ticket: 7142 } as const;
@@ -121,37 +121,6 @@ export const fleuveSchema = z.array(nommerChamps(z.strictObject({ x: z.number(),
   if (nord >= sud) ctx.addIssue({ code: 'custom', path: [i, 'sud'], message: 'La rive sud du fleuve est au nord de l’autre.' });
   if (i && x <= sections[i - 1].x) ctx.addIssue({ code: 'custom', path: [i, 'x'], message: 'Les sections du fleuve vont d’ouest en est.' });
 }));
-
-/** Une courbe de niveau, en cases : le sol monte d'elle à celle qu'elle contient, et reste à zéro hors de toutes. */
-export const courbeDeNiveauSchema = nommerChamps(z.strictObject({
-  id: z.string().min(1),
-  altitudeM: z.number().nonnegative(),
-  contour: contourSimpleSchema,
-}), {
-  id: { label: 'identifiant de la courbe', texte: { regime: 'technique' } },
-  altitudeM: { label: 'altitude en mètres' },
-  contour: { label: 'contour' },
-});
-/** Un sol tracé, en cases : son terrain, et son usure de 0, neuf, à 1. Il couvre ceux qui le précèdent. */
-export const solTraceSchema = nommerChamps(z.strictObject({
-  id: z.string().min(1),
-  terrain: ref('terrain'),
-  usure: z.number().min(0).max(1),
-  contour: contourSimpleSchema,
-}), {
-  id: { label: 'identifiant du sol', texte: { regime: 'technique' } },
-  terrain: { label: 'terrain' },
-  usure: { label: 'usure' },
-  contour: { label: 'contour' },
-});
-/** Le refus de `courbes` dont deux se croisent ; aucun, sinon. */
-export function refusDesCourbes(courbes: readonly z.infer<typeof courbeDeNiveauSchema>[]): string | undefined {
-  const cotes = courbes.map(({ contour }) => contour.map((a, i) => [a, contour[(i + 1) % contour.length]] as const));
-  for (let i = 1; i < courbes.length; i++) for (let j = 0; j < i; j++) {
-    if (cotes[i].some(([a, b]) => cotes[j].some(([c, d]) => seCoupent(a, b, c, d)))) return `Deux courbes de niveau se croisent : ${courbes[j].id} et ${courbes[i].id}.`;
-  }
-  return undefined;
-}
 
 /** Un quai du relevé : son bord côté fleuve et son arrière côté terre, qui ferment un contour simple. */
 export const quaiSchema = nommerChamps(z.strictObject({
