@@ -1920,21 +1920,7 @@
     "apres": {
       "effects": {
         "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Broyeur d'os : De plus, si votre attaque inflige une Blessure Critique, ajoutez +20 au lancer sur le Tableau des Blessures Critiques approprié, pour en déterminer la gravité."
-                }
-              ]
-            }
-          }
-        ]
+        "etapes": []
       }
     }
   },
@@ -14666,7 +14652,9 @@
               },
               "opposed": {
                 "attacker": "initiative",
-                "attackerSkill": "intuition"
+                "attackerSkill": {
+                  "id": "intuition"
+                }
               },
               "menace": "magie"
             },
