@@ -1306,8 +1306,8 @@ export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds:
     ...effectiveTalents(c, cat)
       .flatMap((t) => {
         const donne = entreeDe('talents', t.talentId, cat)?.test?.matches
-          .find((m) => m.donne && m.donne !== 'dispense' && matchApplies(m, c, t, sujet, whenHolds, cat))?.donne;
-        return donne && donne !== 'dispense' ? [{ ref: { category: 'talents' as const, id: t.talentId }, sens: donne }] : [];
+          .find((m) => (m.donne === 'avantage' || m.donne === 'unites') && matchApplies(m, c, t, sujet, whenHolds, cat))?.donne;
+        return donne === 'avantage' || donne === 'unites' ? [{ ref: { category: 'talents' as const, id: t.talentId }, sens: donne }] : [];
       }),
   ];
   return sources.map(({ ref, sens }) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref, sens, cause: `${ref.category}/${ref.id}` }));

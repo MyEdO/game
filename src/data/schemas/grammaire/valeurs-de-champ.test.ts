@@ -403,8 +403,8 @@ const NOMMES = [
   'jeu|interlude',
   // `genreDeDeuxJetsSchema` : les dés lancés deux fois. MSRC 17 l.307 ; CRB 021 l.17, l.141
   'mutation|initiative|critique|imparfaiteMineure|imparfaiteMajeure',
-  // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680
-  'avantage|unites|dispense',
+  // `donneDuTalentSchema` : ce que la ligne « Tests » d'un Talent donne. CRB 021 l.5, l.530, l.680 ; MDG 09 l.54
+  'avantage|unites|dispense|drParNiveau',
   // `localisationsSchema` (#5414) : la table de Localisation d'une espèce du plan de bestiaire, LDB 76 l.15-29.
   'humanoide|quadrupede|oiseau|serpent|araignee',
   // `jets` d'une table d'Incident de Tir (`grammaire/incidentDeTir.ts`) : les jets qui la tirent. DPG 27 l.11

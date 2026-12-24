@@ -79,7 +79,7 @@ Un Talent du niveau courant **ou d'un niveau inférieur** s'achète ; chaque Tal
 
 > « So a Sergeant (Soldier level 3) could purchase Talents available to: Recruits (level 1), Soldiers (level 2), and Sergeants (level 3). » — `CRB 018 l.73`
 
-**Talents des suppléments 4e** (lecture maison révisable, #7376) : un Talent ne donne que ce que son texte décrit, et ne se reprend que si ce texte le dit (`CRB 021 l.5`). Sous le cœur 5e, un Talent venu d'un supplément 4e perd donc sa ligne « Tests » et le DR par Niveau qu’elle donne en 4e ; *Commandant émérite* garde le sien, que son propre texte imprime (`MDG 09 l.54`).
+**Talents des suppléments 4e** (lecture maison révisable, #7376) : un Talent ne donne que ce que son texte décrit, et ne se reprend que si ce texte le dit (`CRB 021 l.5`). Sous le cœur 5e, la ligne « Tests » d'un Talent venu d'un supplément 4e ne donne donc plus de DR par Niveau (règle « Niveaux d’un Talent », `niveaux-de-talent`) ; *Commandant émérite* garde le sien, que son propre texte imprime (`MDG 09 l.54`).
 
 ## Augmentations hors carrière
 

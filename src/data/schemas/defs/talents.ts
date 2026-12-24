@@ -44,11 +44,12 @@ const DECLENCHEURS_DE_L_ELAN_EN_JEU: readonly string[] = ['onGainCondition', 'on
 export const file = 'talents.json';
 export const famille = 'entite';
 
-/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 */
+/** Ce que la ligne « Tests » d'un Talent donne au Test qu'elle vise. CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530 ; MDG 09 l.54 */
 export const donneDuTalentSchema = enumNomme({
   avantage: 'l’Avantage',
   unites: 'le DR ou le dé des unités, au mieux',
   dispense: 'la dispense du Test',
+  drParNiveau: '+1 DR par Niveau',
 });
 
 /** Les contextes dont le flux lit la dispense (`talentQuiDispense`). CRB 021 l.530, l.562 */
@@ -65,7 +66,7 @@ const testMatchSchema = nommerChamps(z.strictObject({
   apresLUsage: z.literal(true).optional(),
   /** CRB 021 l.688 */
   siAugmentee: z.literal(true).optional(),
-  /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; absent : LDB 10 l.19 */
+  /** CRB 024 l.50-54 ; CRB 021 l.680 ; CRB 021 l.530, l.562 ; MDG 09 l.54 ; absent : LDB 10 l.19 ; CRB 021 l.5 */
   donne: donneDuTalentSchema.optional(),
   /** CRB 021 l.530 */
   jusqua: difficultySchema.optional(),
@@ -97,7 +98,7 @@ const testMatchSchema = nommerChamps(z.strictObject({
   menaceDeLInstance: { label: 'Menace de l’instance' },
   apresLUsage: { label: 'Après l’usage de séance', hint: 'Compte une fois l’usage de séance du Talent pris' },
   siAugmentee: { label: 'Compétence augmentée', hint: 'Compte si le porteur a une Augmentation au moins dans la Compétence du Test' },
-  donne: { label: 'Donne', hint: 'Absent : +1 DR par Niveau sur un Test réussi' },
+  donne: { label: 'Donne', hint: 'Absent : le DR par Niveau de la règle « Niveaux d’un Talent »' },
   jusqua: { label: 'Dispense jusqu’à', hint: 'Absent : quelle que soit la Difficulté' },
 });
 

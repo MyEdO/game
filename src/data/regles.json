@@ -13714,5 +13714,57 @@
       "page": 217,
       "note": "LDB 39 l.3-11"
     }
+  },
+  {
+    "id": "niveaux-de-talent",
+    "type": "regles",
+    "label": "Niveaux d’un Talent",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "schema-des-talents",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "aaa44d170e8a4358"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 132,
+      "note": "LDB 10 l.11, l.19"
+    },
+    "drParNiveau": 1,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "talents",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "d499c87baf7c3e4a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 114,
+          "note": "CRB 021 l.5"
+        },
+        "drParNiveau": 0
+      }
+    ]
   }
 ]

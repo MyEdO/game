@@ -185,6 +185,7 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
 import { t } from '../../i18n';
 import type { RaisonDuRefus } from '../../engine/journal';
+import { ligneTestsEnVigueur } from '../../engine/talentsPossedes';
 import { traitLisible } from '../../engine/traits/dispatch';
 import { cleDuTrait } from '../../engine/statEntry';
 import { garanti } from '../../lib/garanti';
@@ -991,7 +992,7 @@ function talentEnVue(ref: RefDesignee, note: PlayerText | null, cat: Catalogue):
     nom: refLabel('talents', { id: ref.id }, undefined, cat),
     precision: ref.spec ? specLabel('talents', ref.id, ref.spec, cat) : null,
     maxi: talentMaxLabel(e?.max ?? null),
-    tests: e?.test?.raw ?? null,
+    tests: (e && ligneTestsEnVigueur(e, cat)?.raw) ?? null,
     texte: e?.desc ?? null,
     note,
     renvoi: renvoyable('talents', ref.id, ref.id, cat).renvoi,

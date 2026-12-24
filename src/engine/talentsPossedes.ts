@@ -1,4 +1,5 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { garanti } from '../lib/garanti';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -191,15 +192,35 @@ export function matchApplies(
   return m.when ? whenHolds(m.when, c) : true;
 }
 
-/** Les Niveaux des Talents possédés de `c` dont un match à DR (sans `donne`) de la ligne « Tests » vise `q`, chacun au nom
- *  de son Talent ; un Talent acquis (`c.talents`) qu'une aura octroie aussi vaut un Niveau de plus. LDB 10 l.19 ; ADE3 71 l.15 */
+/** Le DR qu'un Niveau de Talent donne au Test réussi que vise sa ligne « Tests ». LDB 10 l.19 ; CRB 021 l.5 */
+const drParNiveauDeTalent = (cat: Catalogue): number =>
+  garanti(entreeDe('regles', 'niveaux-de-talent', cat)?.drParNiveau, 'niveaux-de-talent', 'DR par Niveau de Talent');
+
+/** La ligne « Tests » du Talent `def` à montrer sous `cat` ; `null` quand rien n'y joue : aucun match n'y donne quoi que ce
+ *  soit, et le Niveau n'y vaut aucun DR. LDB 10 l.19 ; CRB 021 l.5 */
+export function ligneTestsEnVigueur(def: EntreeDuDataset<'talents'>, cat: Catalogue): EntreeDuDataset<'talents'>['test'] {
+  const matches = def.test?.matches ?? [];
+  const joue = matches.length === 0 || matches.some((m) => m.manual || m.donne) || drParNiveauDeTalent(cat) > 0;
+  return joue ? def.test : null;
+}
+
+/** Le DR que les Niveaux des Talents possédés de `c` donnent au Test `q`, chacun au nom de son Talent : par Niveau, celui de
+ *  la règle `niveaux-de-talent` pour un match sans `donne`, +1 pour un match dont le texte du Talent l'imprime
+ *  (`donne: 'drParNiveau'`). Un Talent acquis (`c.talents`) qu'une aura octroie aussi vaut un Niveau de plus.
+ *  LDB 10 l.19 ; CRB 021 l.5 ; MDG 09 l.54 ; ADE3 71 l.15 */
 export function niveauxAuDR(c: Combatant, q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue): LigneDeDR[] {
+  const parNiveau = drParNiveauDeTalent(cat);
   const acquis = (t: TalentInstance): boolean => (c.talents ?? []).some((a) => a.talentId === t.talentId && memeSpecialisation(a.spec, t.spec));
   const octroyeParUneAura = (t: TalentInstance): boolean =>
     !!c.passifsProjetes?.some(({ op }) => op.op === 'grantTalent' && op.talent.id === t.talentId && memeSpecialisation(op.talent.spec, t.spec));
-  return effectiveTalents(c, cat)
-    .filter((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => !m.donne && matchApplies(m, c, t, q, whenHolds, cat)))
-    .map((t) => ({ label: refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat), dr: t.times + (acquis(t) && octroyeParUneAura(t) ? 1 : 0), famille: 'jet', ref: { category: 'talents', id: t.talentId } }));
+  return effectiveTalents(c, cat).flatMap((t) => {
+    const drDuNiveau = Math.max(0, ...(entreeDe('talents', t.talentId, cat)?.test?.matches ?? [])
+      .filter((m) => (!m.donne || m.donne === 'drParNiveau') && matchApplies(m, c, t, q, whenHolds, cat))
+      .map((m) => (m.donne ? 1 : parNiveau)));
+    if (drDuNiveau === 0) return [];
+    const niveaux = t.times + (acquis(t) && octroyeParUneAura(t) ? 1 : 0);
+    return [{ label: refLabel('talents', { id: t.talentId, spec: t.spec }, undefined, cat), dr: niveaux * drDuNiveau, famille: 'jet', ref: { category: 'talents', id: t.talentId } }];
+  });
 }
 
 /** Le Talent de `c` qui le dispense du Test `q` de Difficulté `difficulty` (`donne: 'dispense'`, jusqu'à `jusqua`
