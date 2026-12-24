@@ -104,7 +104,7 @@ describe('même Test, héros et IA Sonnés ×3 : même cible (LDB 16 l.125)', ()
 
   it('Bénédiction de Protection (Test de Force Mentale Accessible) : le Sonné n’attaque pas, l’un et l’autre jettent hors Sonné la même cible (LDB 41 l.142 ; LDB 16 l.125)', () => {
     const { H, E } = jumeauxSonnes();
-    const beni = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, attackWardFM: true }];
+    const beni = [{ label: 'Bénédiction de Protection', bonus: 0, duration: { scale: 'rounds', left: 6 }, passive: [{ op: 'attackWardFM', difficulty: 'accessible' }] }];
     (E as { activeEffects?: unknown[] }).activeEffects = beni;
     cliquerSurLeCombattant(g, E.id, { confirm: true });
     expect(g().pendingCascade, 'le héros Sonné n’a pas d’Action pour attaquer').toBeNull();

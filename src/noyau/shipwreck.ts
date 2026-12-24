@@ -105,6 +105,14 @@ function sombrerAvecLeNavire(get: Get, set: Set): Applique {
   });
 }
 
+/** Les possessions qui accompagnent `proprietaires` sombrent avec le navire, leurs bêtes noyées : chacune quand le sort de son
+ *  propriétaire est joué, pour qu'un lien de vie n'éprouve que les vivants. MDG 13 l.674 ; ADE3 70 l.49 ; #6877 */
+function coulerLesPossessions(get: Get, set: Set, proprietaires: readonly string[]): Applique {
+  return get().possessions.filter((p) => !p.destroyed && p.location.kind === 'avec-son-proprietaire'
+    && EMBARK_CHILD_NATURES.has(p.nature) && proprietaires.includes(p.ownerId))
+    .flatMap((p) => detruireLaPossession(get, set, p.uid, { libelle: t('wreck.title') }, { genre: 'noyade' }));
+}
+
 // MDG 13 l.674
 export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] } = {}): void {
   const cat = get().catalogue;
@@ -138,10 +146,8 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   const source = { libelle: t('wreck.title') };
   const opening: EntreeDuJournal[] = sombrerAvecLeNavire(get, set);
   if (vessel) opening.push(...perdreLeNavireDeCampagne(get, set, vessel, source));
-  const aBord = new Set(get().party.filter(isAboard).map((h) => h.id));
-  const coulees = get().possessions.filter((p) => !p.destroyed && p.location.kind === 'avec-son-proprietaire'
-    && EMBARK_CHILD_NATURES.has(p.nature) && aBord.has(p.ownerId));
-  opening.push(...coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source)));
+  const enNage = new Set(stake ? swimmerIds : []);
+  opening.push(...coulerLesPossessions(get, set, get().party.filter((h) => isAboard(h) && !enNage.has(h.id)).map((h) => h.id)));
   set({ party, travelPlan: null, travelRecap: null, worldMapOpen: false });
   get().ecrireAuJournal([entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' }), ...opening, ...noyades]);
 
@@ -176,7 +182,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   // Cascade influençable : une étape de Natation par nageur conscient. Le héros qu'aucun siège ne
   // pilote voit son jet PRÉ-ROULÉ (même formule) et son étape est une lecture — c'est le jet POSÉ +
   // la non-surface du porteur qui la rendent passive au socle (`rollFlowFactory.passive`), jamais un
-  // drapeau d'étape. La clôture (dernière étape validée) exécute `finishShipwreck` —
+  // drapeau d'étape. La clôture (dernière nage validée) exécute `finishShipwreck` —
   // `purpose:'test'` : aucun crochet dédié requis dans le store (générique, `dispatchCascadeDone`
   // n'a rien à router).
   const meta = { ...(shore ? { lieu: shore.id } : {}), navire: navire.nom, inconscients };
@@ -239,10 +245,10 @@ export const TABLES = {
       if (!step.result || !hero) return;
       const cat = get().catalogue;
       const diff = regle('mer-naufrage-natation', cat);
-      const a: Applique = [];
+      const a: Applique = coulerLesPossessions(get, set, [hero.id]);
       if (step.result.success) rentrerDansLaRencontre(hero); else constaterDeces(hero, { genre: 'noyade' }, null, a);
       set({ party: [...get().party] });
-      if (ctx.index !== ctx.steps.length - 1) return { applique: a };
+      if (ctx.steps.slice(ctx.index + 1).some((s) => s.kind === step.kind)) return { applique: a };
       const m = step.meta ?? {};
       const naufrage: NaufrageEnCours = {
         navire: { nom: String(m.navire) },

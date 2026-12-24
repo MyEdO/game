@@ -160,7 +160,7 @@ describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
 
 describe('la Maladresse tirée (LDB 14 l.21-30)', () => {
   /** Hilda a tiré `die` sur `tableau` avec `arme` : l'étape attend sa validation, une garde derrière elle. */
-  function tirer(arme: Weapon, die: number, over: Partial<Combatant> = {}, autres: Combatant[] = [], maladresse: Maladresse = 'oups'): void {
+  function tirer(arme: Weapon, die: number, over: Partial<Combatant> = {}, autres: Combatant[] = [], maladresse: Maladresse = { tableau: 'oups', jetDuTest: 33 }): void {
     setBattle([mk('heros', 'hilda', { weapons: [arme], ...over }), ...autres]);
     const [hilda] = g().battle!.combatants;
     applyOups(g, banc.setState, hilda, hilda.weapons[0], maladresse);

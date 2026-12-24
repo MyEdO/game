@@ -3,10 +3,10 @@
  * § 3.8) : chaque région dessinée par son contour, sinon par l'enveloppe des lieux qu'elle contient avec ses sous-régions,
  * aux couleurs de la faction qui la tient, entre les aplats et les tracés du décor, chaque parente avant ses sous-régions.
  */
-import { dansLeContour } from '../geometry/contour';
 import { describe, expect, it } from 'vitest';
 import { STYLES_DES_MOTIFS } from '../data/schemas/motifs';
 import { COULEURS_DES_FACTIONS, GUILDE, LIGUE, catalogueDesFactions, catalogueDesFactionsEnCouleur } from '../engine/factionsDeTest.testkit';
+import { dansLeContour } from '../geometry/contour';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { decorDuPlan } from './decorDeCarte';
 import { CADRE, RAYON_DU_LIEU, auCadre, carteEcrite, type WorldMap } from './worldMap';

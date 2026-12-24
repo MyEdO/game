@@ -1,6 +1,6 @@
 /**
  * Adresse d'un EMPLACEMENT de création — la clé des choix portés par un emplacement (`specChoices`,
- * `speciesTalentChoices`, `randomSpecPicks`, `talentRerolls`, `trappingChoices` de `ChoixDeCreation`). Deux emplacements qui désignent la
+ * `speciesTalentChoices`, `randomSpecPicks`, `trappingChoices` de `ChoixDeCreation`, `jetsDesTalents` du brouillon). Deux emplacements qui désignent la
  * même entité restent deux adresses.
  *
  * MARQUE PUREMENT TYPOLOGIQUE, sur le modèle de `PlayerText` (`src/i18n/playerText.ts`). Ce qu'elle

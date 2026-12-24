@@ -214,3 +214,24 @@ describe('decalerLeStatut — le Standing qui atteint 0 fait descendre l’Éche
     expect(decalerLeStatut(statut, delta)).toEqual(attendu);
   });
 });
+
+describe('une identité d’emprunt au Test social : la ligne la plus favorable (LDB 10 l.570)', () => {
+  const crb = catalogueDeTest({ ...documents, coeur: '5e' });
+  const sous = (competence: string, sien: Status, emprunts: Status[], face: Status, cat = sansOption) => {
+    const { mods, modsDR, sources } = modificateursDeStatut(auStatut(sien, cat), { skill: { id: competence as 'charme' }, vsStatus: face, roundDeCombat: false, reaction: undefined }, cat, emprunts);
+    return [...mods, ...modsDR, ...sources].map(montantAffiche);
+  };
+  it.each([
+    ['charme', S('bronze', 1), [S('or', 1)], S('argent', 1), ['+10']],
+    ['charme', S('bronze', 1), [S('argent', 1)], S('argent', 1), []],
+    ['charme', S('or', 1), [S('bronze', 1)], S('argent', 1), ['+10']],
+    ['ragot', S('bronze', 1), [S('or', 1), S('argent', 1)], S('argent', 1), []],
+  ] as const)('4e, %s : %o sous %o face à %o', (competence, sien, emprunts, face, attendu) => {
+    expect(sous(competence, sien, [...emprunts], face)).toEqual(attendu);
+  });
+  it('5e : le DR perdu à un ou deux Échelons disparaît sous une identité du même', () => {
+    const face = S('or', 1);
+    expect([[], [S('argent', 1)], [S('or', 1)]].map((emprunts) => sous('charme', S('bronze', 1), emprunts, face, crb).length)).toEqual([1, 1, 0]);
+    expect(modificateursDeStatut(auStatut(S('bronze', 1), crb), { skill: { id: 'charme' }, vsStatus: face, roundDeCombat: false, reaction: undefined }, crb, [S('argent', 1)]).modsDR.map((l) => l.dr)).toEqual([-1]);
+  });
+});

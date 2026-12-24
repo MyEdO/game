@@ -20,7 +20,7 @@
 /* les possessions */
 .sections>.fond{display:flex;flex-direction:column}
 .panneau-de-pieces .tenue{min-width:0}
-.panneau-de-pieces .tenue .aide+.sets{margin-top:8px}
+.panneau-de-pieces .tenue :is(.aide+.sets,form,form>.plaque){margin-top:8px}
 .panneau-de-pieces .sets{display:flex;flex-direction:column;gap:8px}
 .panneau-de-pieces .set{position:relative;flex:none;min-width:0;display:grid;grid-template-columns:1fr 1fr;height:46px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
 .panneau-de-pieces .set.en-main{border:2px solid var(--laiton);background:var(--choisi);box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou)}
@@ -29,8 +29,8 @@
 .panneau-de-pieces .set>.main+.main{border-left:1px solid var(--filet-encre)}
 .panneau-de-pieces .set>.main i{grid-column:1 / -1;font-family:"Fell SC";font-style:normal;font-size:10px;line-height:13px;letter-spacing:.9px;color:var(--rouille);white-space:nowrap}
 .panneau-de-pieces .set>.main b{font-family:"Fell";font-weight:400;font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden}
-.panneau-de-pieces .set>.main.vide b{grid-column:1 / -1;font-style:italic;color:rgba(42,29,18,.5)}
-.panneau-de-pieces .set>.main.refusee i{color:rgba(90,58,28,.55)}
+.panneau-de-pieces .set>.main.vide b{grid-column:1 / -1;font-style:italic;color:var(--encre-voile-2)}
+.panneau-de-pieces .set>.main.refusee i{color:var(--rouille-voile)}
 .panneau-de-pieces .set .oter{position:absolute;right:-8px;top:-9px}
 .panneau-de-pieces .set .oter .bulle-refus{left:auto;right:-50px;bottom:calc(100% + 5px);transform:none}
 .panneau-de-pieces .set .oter .bulle-refus::before{left:auto;right:55px}
@@ -55,7 +55,7 @@
 .panneau-de-pieces .armure .table>i{height:17px;line-height:17px;font-family:"Fell SC";font-style:normal;font-size:10px;letter-spacing:.9px;color:var(--rouille)}
 .panneau-de-pieces .armure .table>b{font-family:"Fell SC";font-weight:400;font-size:11px;letter-spacing:.5px;color:var(--rouille)}
 .panneau-de-pieces .armure .couche{font-family:"Fell";font-size:12.5px;color:var(--encre)}
-.panneau-de-pieces .armure .couche.sans{color:rgba(42,29,18,.4)}
+.panneau-de-pieces .armure .couche.sans{color:var(--encre-voile-3)}
 .panneau-de-pieces .armure .couche.large{grid-column:span 3}
 .panneau-de-pieces .armure .couche.choisie{background:var(--choisi);box-shadow:inset 0 0 0 2px var(--laiton)}
 .panneau-de-pieces .armure .pa{text-align:center;padding:0;min-width:0}

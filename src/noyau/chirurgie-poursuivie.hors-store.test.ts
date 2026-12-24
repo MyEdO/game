@@ -135,7 +135,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     expect(p.criticalWounds, 'l’excédent de 2 donne une Blessure critique (LDB 18 l.17)').toBe(1);
     expect(p.critEntriesSuffered, 'jambe, 50 − 20 = 30 : Perte d’équilibre (LDB 18 l.17 ; #5173 c.7261759180 Q2)').toEqual(['perte-d-equilibre']);
     expect(hasCondition(p, 'inconscient', s().catalogue), 'à 0 avec Hémorragique (LDB 16 l.105)').toBe(true);
-    expect(s().gameTime, 'le Round attend le Test que la Critique impose (LDB 18 l.164)').toBe(0);
+    expect(s().gameTime, 'le Round attend le Test que la Critique impose (LDB 18 l.167)').toBe(0);
     draineCascade(s);
     expect(s().gameTime, 'un Round s’écoule après la passe (LDB 12 l.172)').toBe(TIME_COST.combatRound);
     expect(s().journal, 'le Round joue l’Hémorragique').toContainEqual({ sorte: 'jet', camp: campDuJet(nomDe(p), { libelle: t('cond.deDAgonie') }, { roll: 50, target: 10 }), reussi: false, contexte: { id: 'hemorragie' } });

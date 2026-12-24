@@ -1,6 +1,7 @@
 /** Les lieux montrés sur la carte et les établissements qui les composent. La lecture se fait sur la partie
  * courante, y compris au retour d'un tour ou d'une activité. MyEdO/game#5236, #5481, #6503 */
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refusDAcces } from '../engine/flowCore';
@@ -33,6 +34,7 @@ function entreprise(s: Etat, ref: RefDeLieu) {
   return {
     associes: Object.entries(e.investi).map(([id, apport]) => ({ nom: nomEnVue(s, id), apport })),
     dette: dette && { montant: dette.montant, creancier: dette.creancier, impayes: dette.impayes, interet: interetDu(s, ref) },
+    atelier: e.competence && refLabel('skills', e.competence, undefined, catalogueDu(s)),
     revenus: sourcesDeLEntreprise(s, ref).map(({ label, statut }) => ({ nom: label, statut })),
   };
 }

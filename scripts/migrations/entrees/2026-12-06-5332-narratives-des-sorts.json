@@ -123,6 +123,10 @@
                 {
                   "op": "narrative",
                   "text": "Conservation : Vous préservez jusqu'à une journée de vivres."
+                },
+                {
+                  "op": "piecesMaintenues",
+                  "enc": 2
                 }
               ]
             }
@@ -880,7 +884,7 @@
                     "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
                   },
                   {
-                    "op": "muet"
+                    "op": "sansVoix"
                   },
                   {
                     "op": "polymorph",
@@ -934,7 +938,7 @@
                         "text": "Forme bestiale : Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature."
                       },
                       {
-                        "op": "muet"
+                        "op": "sansVoix"
                       },
                       {
                         "op": "polymorph",
@@ -1017,7 +1021,7 @@
                   }
                 },
                 {
-                  "op": "muet"
+                  "op": "sansVoix"
                 },
                 {
                   "op": "narrative",
@@ -1088,7 +1092,7 @@
                   "mod": 20
                 },
                 {
-                  "op": "muet"
+                  "op": "sansVoix"
                 },
                 {
                   "op": "narrative",
@@ -4656,6 +4660,10 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "id": "aucune",
+                      "label": "Aucune"
                     }
                   ]
                 }
@@ -14184,7 +14192,7 @@
                             "text": "Bête indomptée : Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler."
                           },
                           {
-                            "op": "muet"
+                            "op": "sansVoix"
                           },
                           {
                             "op": "effetsDeclenches",

@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { stacks } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
 import { priereFeraitPecher } from '../engine/magic';
 import { effectiveTalents } from '../engine/talentsPossedes';
@@ -33,7 +32,7 @@ import {
 } from './optionsDeSurincantation.testkit';
 
 /** Une maladie contractée, neuve à chaque appel. */
-const malade = (): Partial<Combatant> => ({ diseases: [contractDisease('fievre-du-rongeur', makeRNG(1))!] });
+const malade = (): Partial<Combatant> => ({ diseases: [contractDisease('fievre-du-rongeur')!] });
 
 describe('La fenêtre offre les options du texte, et leur prix', () => {
   it.each<[string, [string, number, number?][]]>([

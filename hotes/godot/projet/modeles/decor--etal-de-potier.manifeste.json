@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "etal-de-potier"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "rayure",
+      "palette": "vet1",
+      "matiere": "prop--toile-orange"
+    },
+    {
+      "nom": "fond",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "gres",
+      "palette": "accent",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "emaille",
+      "palette": "corps",
+      "matiere": "prop--emaille"
+    },
+    {
+      "nom": "paille",
+      "palette": "vegetal",
+      "matiere": "prop--paille"
+    }
+  ],
+  "glb": {
+    "sha256": "3e425f490ce1edd83aff3c7e2326661f780f541315436e6323bc01bed86102ff",
+    "octets": 306756
+  }
+}

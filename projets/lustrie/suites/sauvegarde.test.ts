@@ -31,7 +31,7 @@ describe('la sauvegarde automatique de la colonie', () => {
       titre: 'Lustrie', jeu: JEU, accueil: { sur: '', nom: '', campagne: '' }, introduction: '', garder, reprendre, apres,
       ouvrir: (graine, coeur) => { o = ouvrir(graine, coeur); pilote(o).passer(); return o; },
       cycle: (p) => ({ ...cycle(p), commandes: [{ id: 'rats', titre: 'Rats', refus: null, jouer: () => rats(p) }] }),
-    })(document.querySelector<HTMLElement>('#jeu')!, stockage, 7);
+    })(document.querySelector<HTMLElement>('#jeu')!, stockage, 2); // le membre tiré est un héros, pas un marin
     quitterLAccueil(document);
     document.querySelector<HTMLElement>('[data-colonie="fonder"]')!.click();
     const gardee = () => stockage.getItem(cleDEmplacement(JEU, AUTO_SLOT));

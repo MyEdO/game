@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { penalitesEnVigueur, qualityWearMods, wornSocialMods } from './wearPenalty';
+import { penalitesEnVigueur, qualityWearMods } from './wearPenalty';
+import { passiveMods } from './trauma';
 import { testValue } from './skills';
 import { candidatsDuGroupe } from './testDeGroupe';
 import { drPassifs } from './conditions';
@@ -128,9 +129,10 @@ describe('testValue + port d’armure', () => {
 });
 
 describe('Laid (Sociabilité)', () => {
+  const deLaid = (c: Combatant, k = cat) => passiveMods(c, k).filter((m) => m.src?.id === 'laid').map((m) => m.op);
   it('un modificateur par Laid ÉQUIPÉ, aucun pour un Laid non équipé', () => {
     const c = mkWearer({ ...piece([], [q('laid')]), uid: 'a' }, { ...piece([], [q('laid')]), uid: 'b', kind: 'misc', equipped: false });
-    expect(wornSocialMods(c, cat).map((m) => m.op)).toEqual([{ op: 'testMod', amount: -10, characteristic: 'sociabilite' }]);
+    expect(deLaid(c)).toEqual([{ op: 'testMod', amount: -10, characteristic: 'sociabilite' }]);
   });
   it('un objet Laid équipé impose -10 aux Tests Soc (caractéristique brute)', () => {
     expect(testValue(mkWearer(piece([], [q('laid')])), { characteristic: 'sociabilite' }, undefined, cat)).toBe(30);
@@ -142,13 +144,13 @@ describe('Laid (Sociabilité)', () => {
   });
   it('au cœur 5e, Laid retire un DR aux Tests de Sociabilité et laisse leur valeur intacte (CRB 084 l.47)', () => {
     const c = mkWearer(piece([], [q('laid')]));
-    expect(wornSocialMods(c, cat5e).map((m) => m.op)).toEqual([{ op: 'testMod', amount: -1, characteristic: 'sociabilite', unite: 'dr' }]);
+    expect(deLaid(c, cat5e)).toEqual([{ op: 'testMod', amount: -1, characteristic: 'sociabilite', unite: 'dr' }]);
     expect(drPassifs(c, { skill: 'charme' }, cat5e).map((l) => l.dr)).toEqual([-1]);
     expect(testValue(c, { skill: { id: 'charme' } }, undefined, cat5e)).toBe(40);
   });
   it('règle « Objets Laids » désactivée : aucune pénalité, aux deux cœurs (LDB 60 l.54 ; CRB 084 l.47)', () => {
     const c = mkWearer(piece([], [q('laid')]));
-    expect([wornSocialMods(c, sansLaid('4e')), wornSocialMods(c, sansLaid('5e'))]).toEqual([[], []]);
+    expect([deLaid(c, sansLaid('4e')), deLaid(c, sansLaid('5e'))]).toEqual([[], []]);
   });
 });
 

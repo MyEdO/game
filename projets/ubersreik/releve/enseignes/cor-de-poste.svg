@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="560" viewBox="0 0 480 560">
+  <defs>
+    <linearGradient id="laiton" x2=".3" y2="1">
+      <stop stop-color="#fff0b0"/><stop offset=".3" stop-color="#e0aa46"/>
+      <stop offset=".62" stop-color="#a86a26"/><stop offset=".84" stop-color="#d9a24a"/>
+      <stop offset="1" stop-color="#6d4019"/>
+    </linearGradient>
+    <linearGradient id="champ" x2=".12" y2="1">
+      <stop stop-color="#8a2f25"/><stop offset=".55" stop-color="#742520"/>
+      <stop offset="1" stop-color="#55201e"/>
+    </linearGradient>
+    <pattern id="veines" width="31" height="150" patternUnits="userSpaceOnUse">
+      <path d="M4 0q4 40-1 76t2 74M15 0q-4 52 2 90t-3 60M25 0q5 34 0 70t1 80" fill="none" stroke="#240f0d" stroke-opacity=".3" stroke-width="2"/>
+      <path d="M9 0q3 60-1 150M20 0q-3 70 2 150" fill="none" stroke="#f0b48a" stroke-opacity=".11" stroke-width="2"/>
+    </pattern>
+    <path id="ecu" d="M30 66Q136 88 240 50 344 88 450 66 436 170 450 268 448 440 240 540 32 440 30 268 44 170 30 66Z"/>
+    <g id="anneau" fill="none" stroke="#2f2521" stroke-width="9">
+      <circle cy="24" r="17"/><path d="M0 38v36"/>
+    </g>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <use href="#anneau" x="112"/><use href="#anneau" x="368"/>
+    <use href="#ecu" fill="url(#champ)" stroke="#2b1916" stroke-width="16"/>
+    <use href="#ecu" fill="url(#veines)" stroke="#c99a4b" stroke-width="7"/>
+    <path d="M56 94Q142 108 240 78 338 108 424 94 414 172 424 268 420 420 240 508 60 420 56 268 66 172 56 94Z" fill="none" stroke="#d8ad5c" stroke-width="3"/>
+    <g fill="none">
+      <path d="M116 172Q92 306 170 366 266 424 326 336 366 262 296 226 222 204 206 274 204 330 262 328 320 316 384 214" stroke="#2a1510" stroke-width="42"/>
+      <path d="M116 172Q92 306 170 366 266 424 326 336 366 262 296 226 222 204 206 274 204 330 262 328 320 316 384 214" stroke="url(#laiton)" stroke-width="27"/>
+      <path d="M113 182Q96 300 172 358 262 408 318 332 350 268 292 234 232 216 214 276" stroke="#fff1bb" stroke-opacity=".6" stroke-width="5"/>
+    </g>
+    <path d="M322 268Q360 222 344 158L436 206Q382 226 346 292Z" fill="url(#laiton)" stroke="#2a1510" stroke-width="9"/>
+    <path d="M344 158Q398 156 436 206 392 208 344 158Z" fill="#4a2814" stroke="#f0c668" stroke-width="5"/>
+    <path d="M94 156h44l-6 22h-32Z" fill="url(#laiton)" stroke="#2a1510" stroke-width="8"/>
+    <g fill="none" stroke="#2a1510" stroke-width="15"><path d="M150 372Q136 420 164 462M292 374Q318 414 296 462"/></g>
+    <g fill="none" stroke="#e8dcc0" stroke-width="8"><path d="M150 372Q136 420 164 462M292 374Q318 414 296 462"/></g>
+    <path d="M150 458h30l6 34h-38Zm132 0h30l2 34h-38Z" fill="#e8dcc0" stroke="#2a1510" stroke-width="7"/>
+    <g fill="#312722" stroke="#8a7a6a" stroke-width="2"><circle cx="76" cy="112" r="8"/><circle cx="404" cy="112" r="8"/><circle cx="240" cy="494" r="8"/></g>
+  </g>
+</svg>

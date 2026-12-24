@@ -5,14 +5,13 @@
  */
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
-import { idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
+import type { IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import type { Money } from '../../engine/money';
 import { historiqueDuHeros, refusDuBrouillon, type CreatorDraft } from '../creation/brouillon';
 import { refusDeLEdition } from '../creation/engagement';
 import { FORMAT_EXPORT_HEROS, FORMAT_ROSTER } from './formats.generated';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Un personnage du roster, tel que sorti du créateur : le héros, sa Richesse initiale (absente du Combatant), et
  *  `draft`, le brouillon EXACT du créateur qui le rouvre sans perte et que le geste engage au groupe, où le noyau
@@ -29,12 +28,10 @@ export type HerosDuRoster = Combatant & { id: IdDeHerosDuRoster };
 /** L'id sous lequel le roster connaît le membre `h` du groupe : son `idDeRoster`, sinon son `id`. */
 export const idDeRosterDuMembre = (h: Combatant): string => h.idDeRoster ?? h.id;
 
-/** L'id de roster du membre `h` du groupe : celui de son entrée dans `heros`, ou celui de son pré-tiré ; `undefined`
- *  sinon. */
-export function idDeRosterDuHeros(heros: readonly RosterEntry[], h: Combatant, cat: Catalogue = catalogueDuProcessus()): IdDeHerosDuRoster | undefined {
-  const id = idDeRosterDuMembre(h);
-  return heros.find((e) => e.hero.id === id)?.hero.id ?? collectionDuCatalogue('pregens', cat).map((p) => idDuPretire(p.id)).find((p) => p === id);
-}
+/** L'id de roster du membre `h` du groupe : son `idDeRoster`, que `heros` garde ou non son entrée, ou celui de l'entrée
+ *  de `heros` sous son `id` ; `undefined` sinon. */
+export const idDeRosterDuHeros = (heros: readonly RosterEntry[], h: Combatant): IdDeHerosDuRoster | undefined =>
+  h.idDeRoster ?? heros.find((e) => e.hero.id === h.id)?.hero.id;
 
 /** Le roster tel que stocké : `version` vaut `FORMAT_ROSTER` (#2404). */
 export interface RosterStocke {

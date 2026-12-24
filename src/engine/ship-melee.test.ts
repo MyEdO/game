@@ -122,7 +122,7 @@ describe('hullHitAdjust — consommé par applyHit (petites armes / table des Ta
 describe('applyHit contre une coque (résolution complète)', () => {
   it('tir de petite arme RÉUSSI sur la coque, double : Critique obtenu (l.656), sans prise (l.605), 0 Blessure', () => {
     const h = hull('navire-temoin');
-    const res = rederivePassiveAttack(bruiser(), h, arc, { roll: 11, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: true }, 'distance', { catalogue: cat });
+    const res = rederivePassiveAttack(bruiser(), h, arc, { roll: 11, target: 60, success: verdictFixe(true), sl: drFixe(4), isDouble: true }, 'distance', { catalogue: cat, deFace: false });
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBe(0);
     expect(res.critical).toBe(true);

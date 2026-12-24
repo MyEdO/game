@@ -1,7 +1,8 @@
+import { maladieAuxDes } from './maladie.testkit';
 /** Une maladie de fixture que guérit un Test de Guérison, et une autre dont le symptôme s'incise. CRB 039 l.67, l.153 */
 import { composer, bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { contractDisease, type Disease } from './disease';
+import { type Disease } from './disease';
 import { desDuTest } from './dice.testkit';
 import { garanti } from '../lib/garanti';
 
@@ -36,4 +37,4 @@ export function avecLesMaladiesASoigner(fond: Catalogue): Catalogue {
 }
 
 /** La maladie `id` de fixture, déclarée. */
-export const maladieDeclareeDeTest = (id: string, cat: Catalogue): Disease => garanti(contractDisease(id, desDuTest, { incubation: 0 }, cat), id, 'maladie de fixture');
+export const maladieDeclareeDeTest = (id: string, cat: Catalogue): Disease => garanti(maladieAuxDes(id, desDuTest, { incubation: 0 }, cat), id, 'maladie de fixture');

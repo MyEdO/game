@@ -5,6 +5,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { nomDe } from '../engine/nom';
 import { scoreDuMoral } from '../engine/crewMorale';
 import { ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
+import { itemLabel } from '../engine/items';
 import { bulkCarriers, chargeDuNavireDeCampagne, espacesDEquipageOccupes, nomDuNavire, planDeTransfert } from './carriers';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { nomDeLaMarchandise } from './etatsDesLieux';
@@ -76,12 +77,12 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     const trait = entreeDe('navalTraits', id, cat);
     return trait ? [{ libelle: trait.label, desc: trait.desc, icone: trait.icon }] : [];
   });
-  /** Le porteur `uid`, possession ou navire de campagne : sa nature, le dessin de son modèle et le nom de son propriétaire. */
+  /** Le porteur `uid`, possession ou navire de campagne : lui, sa nature, le dessin de son modèle et le nom de son propriétaire. */
   const apercu = (uid: string) => {
     const x = s.possessions.find((y) => y.uid === uid);
     const coque = x ? ('vehicleId' in x ? x.vehicleId : undefined) : s.vessel?.vehicleId;
     const proprietaire = x && porteurParId(s, x.ownerId);
-    return { nature: x?.nature ?? ('campagne' as const), icone: coque === undefined ? undefined : entreeDe('vehicles', coque, cat)?.icon, de: proprietaire ? nomDe(proprietaire) : undefined };
+    return { uid, nature: x?.nature ?? ('campagne' as const), icone: coque === undefined ? undefined : entreeDe('vehicles', coque, cat)?.icon, de: proprietaire ? nomDe(proprietaire) : undefined };
   };
   const heros = v ? s.party.filter((h) => !h.dead && !h.outOfRencontre) : [];
   const faire = (verbe: GesteDuNoyau['verbe'], geste: GesteDePossession) => ({
@@ -114,9 +115,10 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.roleId, cat)?.label, nombre: r.count })),
     espacesOccupes: v && espacesDEquipageOccupes(s, v, cat), vivres: v?.provisions?.reduce((n, l) => n + l.rations, 0),
     salissures: v?.fouling?.level ?? 0, avaries: v?.criticals?.length ?? 0,
-    lots, objets: (p?.items ?? []).map((i) => i.label),
+    lots, objets: (p?.items ?? []).map((i) => itemLabel(i, cat)),
     embarques: !prive ? [] : s.possessions.filter((x) => !x.destroyed && x.location.kind === 'embarquee' && x.location.hostUid === uid)
       .map((x) => ({ nom: possessionLabel(x, cat), enc: possessionTotalEnc(x, s.possessions, cat),
+        ...apercu(x.uid), modele: possessionLabel({ ...x, label: undefined }, cat),
         geste: { verbe: 'debarquer', args: [x.uid] } satisfies GesteDuNoyau, refus: refusGestePossession(s, x.uid, { kind: 'debarquer' }),
       })),
     place: p && possessionTotalEnc(p, s.possessions, cat), encPropre: p && ownEnc(p, cat),

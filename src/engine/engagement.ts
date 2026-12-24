@@ -9,16 +9,17 @@
 import { Combatant, Weapon } from './types';
 import { REACH_IDS, reachIdOf, reachRankOf } from './items';
 import { casesDansLaPortee, porteeEnCases } from './grid';
+import type { Echelle } from '../geometry/grid';
 import { isOutOfAction } from './conditions';
 import { sizeGap } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`metresPerTile`), plancher
+/** Portée d'ENGAGEMENT / d'attaque d'une arme de MÊLÉE, en CASES à l'échelle de la scène (`echelle`), plancher
  *  d'une case (`casesDansLaPortee`). LDB 62 l.163-164 ; CRB 086 l.42-43 ; LDB 15 l.12 */
-export function reachTiles(weapon: Weapon | null | undefined, metresPerTile: number): number {
+export function reachTiles(weapon: Weapon | null | undefined, echelle: Echelle): number {
   const id = weapon?.type === 'melee' ? reachIdOf(weapon.reach) : null;
-  return casesDansLaPortee(id === 'tres-longue' ? 4 : id === 'considerable' ? 6 : 2, metresPerTile);
+  return casesDansLaPortee(id === 'tres-longue' ? 4 : id === 'considerable' ? 6 : 2, echelle);
 }
 
 /** Rang d'Allonge du combat de MÊLÉE d'un combattant, lu sur l'arme de mêlée qu'il emploie, « Personnelle » sans arme
@@ -45,8 +46,8 @@ export function longerThanShort(weapon: Weapon | null | undefined): boolean {
 
 /** Portée de mêlée d'un combattant = Allonge de son arme de mêlée employée (la 1ʳᵉ, comme `attackWeapon`).
  *  Source UNIQUE de l'éligibilité d'attaque de mêlée (héros, résolution, IA) → symétrie garantie. Pure. */
-export function meleeReachTiles(weapons: Weapon[], metresPerTile: number): number {
-  return reachTiles(weapons.find((w) => w.type === 'melee'), metresPerTile);
+export function meleeReachTiles(weapons: Weapon[], echelle: Echelle): number {
+  return reachTiles(weapons.find((w) => w.type === 'melee'), echelle);
 }
 
 /** Les combattants de `roster` avec qui `c` est Engagé et qui sont encore en action : un lien vers un combattant
@@ -190,7 +191,7 @@ export function decayEngagement(all: Combatant[]): void {
  * Bonus d'Avantage d'une Charge : `distFromCases` = distance départ→cible AVANT déplacement, `budgetDeCharge` = la
  * portée de Charge en cases (`chargeReach`), la case d'arrivée étant adjacente à la cible. LDB 15 l.37
  */
-export function chargeAdvantage(movement: number, distFromCases: number, budgetDeCharge: number, metresPerTile: number): 0 | 1 {
+export function chargeAdvantage(movement: number, distFromCases: number, budgetDeCharge: number, echelle: Echelle): 0 | 1 {
   if (distFromCases < 1 || distFromCases > budgetDeCharge + 1) return 0;
-  return distFromCases >= porteeEnCases(movement, metresPerTile) ? 1 : 0;
+  return distFromCases >= porteeEnCases(movement, echelle) ? 1 : 0;
 }

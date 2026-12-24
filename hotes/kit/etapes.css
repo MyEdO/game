@@ -5,7 +5,7 @@
    au bas de ce qui les porte, leur bulle de refus tenue dans leur largeur. */
 .suite-d-etapes{position:relative;display:flex;justify-content:space-between}
 .suite-d-etapes .rail{position:absolute;top:27px;height:2px;background:var(--ombre);box-shadow:0 1px 0 var(--reflet)}
-.suite-d-etapes .rail.fait{background:linear-gradient(180deg,var(--or-eclat),var(--laiton));box-shadow:0 1px 2px var(--ombre-forte)}
+.suite-d-etapes .rail.fait{background:linear-gradient(180deg,var(--dorure-eclat),var(--dorure-laiton));box-shadow:0 1px 2px var(--ombre-forte)}
 .suite-d-etapes .etape{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:18px}
 .suite-d-etapes .etape>.clou{position:static;width:9px;height:9px;margin-top:5px}
 .suite-d-etapes .etape>.rubrique{margin-top:4px;font-size:10.5px;line-height:13px;color:var(--creme-2);white-space:nowrap}
@@ -36,7 +36,7 @@
   .suite-d-etapes .rail{top:61px}
   .suite-d-etapes .etape>.rubrique{display:none}
   .suite-d-etapes .etape.en-cours{position:static;padding-top:18px}
-  .suite-d-etapes .etape.en-cours::before{content:"";width:13px;height:13px;margin-top:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--or-eclat),var(--laiton) 60%,var(--or-sombre));box-shadow:0 0 0 1px var(--contour),0 1px 2px var(--ombre-forte)}
+  .suite-d-etapes .etape.en-cours::before{content:"";width:13px;height:13px;margin-top:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--dorure-eclat),var(--dorure-laiton) 60%,var(--dorure-sombre));box-shadow:0 0 0 1px var(--contour),0 1px 2px var(--ombre-forte)}
   .suite-d-etapes .etape.en-cours>.ruban{position:absolute;left:0;top:0;max-width:100%;padding-inline:20px;font-size:16px}
   .gestes-de-pas{flex-direction:row;align-items:flex-end}
   .gestes-de-pas .plaque{flex:1 1 0;min-width:0}

@@ -31,7 +31,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'franchir', passage: 'escalade' }, { verbe: 'franchir', passage: 'rebord' },
   { verbe: 'virerDeBord', cap: 'NE' }, { verbe: 'avancer', cases: 2, cap: 'S' },
   { verbe: 'accepterLOffre', offre: fixtureText('Offre') }, { verbe: 'accepterLOffre', offre: fixtureText('Offre'), lieu: fixtureText('Échoppe') },
-  ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'seMenager', 'continuerAPied', 'refuserLeTribut', 'abandonnerLaManche', 'prendreUnRepas'] as const).map((verbe) => ({ verbe })),
+  ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'seMenager', 'continuerAPied', 'refuserLeTribut', 'abandonnerLaManche'] as const).map((verbe) => ({ verbe })),
   { verbe: 'prendreLeNavire', navire: F },
   { verbe: 'troquer', objet: O, contre: [P] }, { verbe: 'ranger', objet: O }, { verbe: 'ranger', objet: O, dans: P }, { verbe: 'verser', objet: O, dans: P },
   { verbe: 'sortir', objet: O }, { verbe: 'transmettre', objet: O, a: F },
@@ -42,7 +42,7 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'reparerLeCritique', critique: fixtureText('Critique'), pieces: 8, bois: 17 },
   ...(['faireFace', 'abandonner', 'ignorer', 'affronter'] as const).flatMap((choix) =>
     (['groupe', 'adversaires'] as const).map((camp) => ({ verbe: 'poursuite' as const, choix, camp, retardataire: F }))),
-  { verbe: 'laisserLesSiens' }, { verbe: 'continuerSansLesSiens' },
+  { verbe: 'gener', cible: F, dr: -1 }, { verbe: 'laisserLesSiens' }, { verbe: 'continuerSansLesSiens' },
   { verbe: 'annoncerLeNombre', nombre: 7 }, { verbe: 'viserLaRangee', rangee: fixtureText('Rangée') }, { verbe: 'menerLeCamp', camp: F },
   { verbe: 'pousser', engin: F, cases: 2 }, { verbe: 'pousser', engin: F, annule: true },
   ...FIRE_ARCS.flatMap((bord) => [{ verbe: 'lacherLaBordee' as const, bord, cible: F, pieces: 2 }, { verbe: 'lacherLaBordee' as const, bord, cible: F, pieces: 1, chef: H }]),

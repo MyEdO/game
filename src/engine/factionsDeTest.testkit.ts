@@ -49,7 +49,7 @@ export const catalogueDesFactionsEnCouleur = (): Catalogue => catalogueDeTest({
 });
 
 /** Les factions de la fixture en tête, puis celles de la bibliothèque, que ses autres documents désignent. */
-const FACTIONS_DU_BANC = [...LIVRE_DES_FACTIONS['factions.json'], ...factions];
+export const FACTIONS_DU_BANC = [...LIVRE_DES_FACTIONS['factions.json'], ...factions];
 
 /** Le catalogue de la bibliothèque, les factions de la fixture en tête des siennes : celui d'une partie de banc. */
 export const bibliothequeAvecLesFactions = (): Catalogue => composer({ ...BIBLIOTHEQUE, 'factions.json': FACTIONS_DU_BANC }, { regles: {} });

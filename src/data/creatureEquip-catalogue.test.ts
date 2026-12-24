@@ -8,7 +8,7 @@ import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { effectiveWeaponRange } from '../engine/weaponDamage';
 import { rangeBandId } from '../engine/combat';
-import { traitsDuPorteur, type TraitInstance } from '../engine/statEntry';
+import { tirerLaFourchette, traitsDuPorteur, type TraitInstance } from '../engine/statEntry';
 import { porteurDuProfil, spawnEnemy } from '../noyau/monde/spawn';
 import { findCreatureById } from './index';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -35,7 +35,7 @@ describe('PA du Trait Armure identifié par id stable', () => {
 
   it('Moritz (MCLB 02 l.698) : le Heaume à la Tête, le groupe PLATE ailleurs (LDB 63 l.53-58)', () => {
     const moritz = findCreatureById('moritz-valgeir')!;
-    expect(paDuProfil(traitsDuPorteur(moritz.traits, porteurDuProfil(moritz.id, moritz.char)))).toEqual({ tete: 2, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 });
+    expect(paDuProfil(traitsDuPorteur(moritz.traits, porteurDuProfil(moritz.id, moritz.char), tirerLaFourchette))).toEqual({ tete: 2, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 });
   });
 });
 
@@ -165,7 +165,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
 describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts et Portée du statbloc (LDB 85 l.9)', () => {
   const armesDe = (id: string): Weapon[] => {
     const c = findCreatureById(id)!;
-    return renderWeaponsFromTraits(traitsDuPorteur(c.traits, porteurDuProfil(c.id, c.char)), undefined, catalogueDuProcessus());
+    return renderWeaponsFromTraits(traitsDuPorteur(c.traits, porteurDuProfil(c.id, c.char), tirerLaFourchette), undefined, catalogueDuProcessus());
   };
 
   it('Vrisk Gratte-le-fer « Arme (Épée) +12 » : une Arme simple (LDB 62 l.127 ; MDG 16 l.499)', () => {

@@ -7,7 +7,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effectiveSpellOf } from './combatFlow';
-import { castingNumberOf, niSansFocalisation } from '../engine/magic';
+import {
+  castingNumberOf,
+  niSansFocalisation,
+} from '../engine/magic';
+import { carriedGrimoire } from '../engine/grimoire';
 import { applyEffects } from './combatEffects';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { createHero } from '../engine/character';
@@ -34,8 +38,7 @@ beforeEach(() => {
 
 describe('acheterLeSort', () => {
   it('mémorise contre PX (Magie mineure) ; refuse sans PX suffisants', () => {
-    // Sans Talent aléatoire (`talentsRolled: false`) : aucun tirage ne touche la FM.
-    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false }, banc.getState().catalogue);
+    const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' } }, banc.getState().catalogue);
     // Prémisse CONTRÔLÉE (indépendante du BFM réel du pré-tiré, #421 — les pré-tirés suivent
     // les règles de création, leur quota de sorts mineurs varie avec leur seed) : BFM 2,
     // et 2 sorts mineurs déjà connus (Fléchette, Choc) = ses BFM inclus au Talent. Le suivant est
@@ -198,10 +201,10 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     return catalogueDeTest({ ...livre, 'spells.json': [...livre['spells.json']!, RITUEL_REDUIT, RITUEL_SANS_NI] });
   };
 
-  it('effectiveSpellOf double le NI quand pendingCast.grimoire', () => {
+  it('effectiveSpellOf double le NI quand le Sort est lu au grimoire', () => {
     const cat = banc.getState().catalogue;
     const base = effectiveSpellOf({ spellId: 'arme-aethyrique' }, undefined, cat);
-    const doubled = effectiveSpellOf({ spellId: 'arme-aethyrique', grimoire: true }, undefined, cat);
+    const doubled = effectiveSpellOf({ spellId: 'arme-aethyrique', support: { uid: 'g1', grimoire: true } }, undefined, cat);
     expect(doubled!.cn).toBe((base!.cn ?? 0) * 2);
   });
 
@@ -211,7 +214,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
     w.items = [...(w.items ?? []), GRIMOIRE];
-    const lu = effectiveSpellOf({ spellId: rituel.id, grimoire: true }, w, cat)!;
+    const lu = effectiveSpellOf({ spellId: rituel.id, support: { uid: 'g1', grimoire: true } }, w, cat)!;
     expect(castingNumberOf(lu, {}, [], w, cat)).toBe(100);
     expect(niSansFocalisation(rituel, w, {}, cat)).toBe(100);
   });
@@ -249,13 +252,13 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     }
   });
 
-  it('avec grimoire porté + Domaine : pendingCast.grimoire posé sans que le geste le dise', () => {
+  it('avec grimoire porté + Domaine : le grimoire posé en support sans que le geste le dise', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }); // id de Domaine, jamais le libellé
     w.spells = (w.spells ?? []).filter((s) => s !== 'arme-aethyrique'); // id de sort (runtime)
-    w.items = [...(w.items ?? []), GRIMOIRE];
+    w.items!.find((i) => i.capabilities?.isGrimoire)!.sortsEcrits = ['arme-aethyrique'];
     banc.setState({ party: [w] as Combatant[] });
     banc.getState().incanterLeSort(w.id, 'arme-aethyrique', w.id);
-    expect(banc.getState().pendingCast?.grimoire).toBe(true);
+    expect(banc.getState().pendingCast?.support).toEqual({ uid: carriedGrimoire(w, 'arme-aethyrique')!.uid, grimoire: true });
   });
 });

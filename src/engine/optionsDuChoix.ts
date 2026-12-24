@@ -18,7 +18,7 @@ interface Entree { id: string; label: string }
 
 /** Les ids des Défauts de l'arme que `cible` enchanterait. LDB 48 l.134 */
 function defautsPortes(cible: Combatant | undefined, cat: Catalogue): ReadonlySet<string> {
-  const objet = cible && armeAEnchanter(cible, { op: 'augmentWeapon' }, cat);
+  const objet = cible && armeAEnchanter(cible, { op: 'augmentWeapon' }, undefined, cat);
   if (!objet) return new Set();
   const arme = weaponFromItem(objet, undefined, undefined, undefined, cat);
   return new Set((arme.qualities ?? []).map((q) => q.id).filter((id) => !arme.removedQualities?.includes(id)));

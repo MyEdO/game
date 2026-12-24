@@ -48,7 +48,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
     expect(choix('activite')!.valeurs.find((v) => v.geste.args[2] === 'craft')!.choisie, 'l’Artisanat composé').toBe(true);
     const ouvert = choix('ouvrage')!.valeurs.find((o) => !o.refus)!;
     const catalogue = craftCatalog().find((o) => o.id === ouvert.geste.args[2])!;
-    expect(ouvert, 'l’ouvrage nommé seul, ses matériaux en prix').toMatchObject({ libelle: catalogue.label, cout: { prix: fromBrass(catalogue.materialsBrass) } });
+    expect(ouvert, 'l’ouvrage nommé seul, ses matériaux en prix').toMatchObject({ libelle: catalogue.label, cout: { prix: fromBrass(catalogue.materialsBrass!) } });
     const atout = choix('ajouterLaQualite')!.valeurs[0];
     expect(choix('ajouterLaQualite')!.valeurs.length, 'des Atouts et des Défauts à viser').toBeGreaterThan(1);
     expect(vue().pratiquer, 'l’ouvrage laissé vide est refusé, dit').toMatchObject({ refus: { motif: 'choixAFaire', choix: 'ouvrage' } });
@@ -68,7 +68,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
 
   it('le dépôt : chaque genre fermé par son devis, le montant que la bourse couvre ; planqué, il rejoint les dépôts', () => {
     const { banc, id, vue, dernier } = forge();
-    const depot = vue().depot;
+    const depot = vue().depot!;
     expect(depot, 'la bourse de 10 CO, par pistole').toMatchObject({ refus: null, geste: { verbe: 'deposerALaBanque', args: [id] }, max: 2400, pas: 12 });
     expect(depot.genres.map((g) => [g.valeur, g.refus]), 'un artisan Bronze n’investit pas, le Mécénat ne se pratique pas ici').toEqual([
       ['investir', { motif: 'bankTierKo', qui: 'Forgeron' }], ['planque', null], ['mecenat', { motif: 'mecenatHorsLieu' }],
@@ -86,7 +86,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
 
   it('l’investissement : son Indice et ce qu’il rend au retrait', () => {
     const { banc, id, vue } = forge('marchand');
-    expect(vue().depot.genres.map((g) => [g.valeur, g.refus]).slice(0, 2), 'un marchand Argent investit').toEqual([['investir', null], ['planque', null]]);
+    expect(vue().depot!.genres.map((g) => [g.valeur, g.refus]).slice(0, 2), 'un marchand Argent investit').toEqual([['investir', null], ['planque', null]]);
     banc.actions.deposerALaBanque(id, 'investir', 1200);
     draineCascade(banc.getState);
     const [depot] = banc.getState().bank;

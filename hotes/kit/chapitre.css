@@ -14,7 +14,10 @@
 #carton .deux p{margin:0;font-size:15px;line-height:21px}
 
 /* sur une colonne : le chapitre passe à la ligne sur sa toile, ses bandes l'une sous l'autre */
+/* ce que l'hôte dit, au-dessus des gestes de coin */
+.avis-au-coin{display:flex;flex-direction:column;justify-content:flex-end;text-align:right}
 @media (max-width:899px){
+  .avis-au-coin{text-align:left}
   #carton .toile-ombre{margin-bottom:10px}
   #carton .toile{height:auto;min-height:58px;padding:10px 44px}
   #carton .toile span{white-space:normal;text-align:center;font-size:20px;line-height:26px}

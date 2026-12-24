@@ -4850,7 +4850,16 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "mealParty"
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "nourrir"
+              },
+              {
+               "op": "nourrir"
+              }
+             ]
             }
            },
            {
@@ -23251,7 +23260,8 @@
       "sex": "F"
      },
      "inventaire": {
-      "arc": false
+      "arc": false,
+      "veste-de-cuir": true
      },
      "label": "Coupe-jarret de Bella",
      "combat": {
@@ -23272,7 +23282,8 @@
       "tenue": "hors-la-loi"
      },
      "inventaire": {
-      "epee-batarde": false
+      "epee-batarde": false,
+      "veste-de-cuir": true
      },
      "label": "Spadassin de Bella",
      "combat": {
@@ -23469,7 +23480,8 @@
         }
        }
       ]
-     }
+     },
+     "butinDesVaincus": true
     }
    ],
    "flags": {},

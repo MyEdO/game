@@ -141,7 +141,6 @@ export const STIRRUP_FREE_DR = 3;
 export type DragAllure = Allure | 'immobile';
 
 export interface DraggedByStirrupResult {
-  esquive: TestResult;
   /** Échec à l'Esquive : un pied reste dans l'étrier (EDOC 07 l.180). */
   piedPris: boolean;
   /** États à poser sur le cavalier traîné, par id STABLE (EDOC 07 l.182). */
@@ -153,26 +152,19 @@ export interface DraggedByStirrupResult {
 }
 
 /**
- * Le cavalier vient de tomber de sa monture sur un Échec Stupéfiant — EDOC 07 l.180-182. Rend le Test
- * d'Esquive Intermédiaire (+0), les États et les Dégâts par Round de la situation qui en découle.
+ * Le cavalier vient de tomber de sa monture sur un Échec Stupéfiant — EDOC 07 l.180-182. Rend les États
+ * et les Dégâts par Round de la situation qui découle de son Test d'Esquive.
  * `mouvementMonture` = la Caractéristique de Mouvement de la bête, prise en Dégâts au trot/galop.
  */
 export function resolveDraggedByStirrup(p: {
-  /** `id` du cavalier, `null` sans fiche. */
-  porteur: string | null;
-  /** Valeur TESTÉE d'Esquive du cavalier. */
-  valeurEsquive: number;
+  /** Le Test d'Esquive Intermédiaire (+0) du cavalier. */
+  esquive: { success: boolean };
   allure: DragAllure;
   mouvementMonture: number;
-  rng: RNG;
 }): DraggedByStirrupResult {
-  const esquive = rollTest({ porteur: p.porteur, teste: { skill: { id: 'esquive' } } }, p.valeurEsquive, 'intermediaire', p.rng);
-  if (esquive.success) {
-    return { esquive, piedPris: false, etats: [], degatsParRound: 0, liberationOuverte: false };
-  }
+  if (p.esquive.success) return { piedPris: false, etats: [], degatsParRound: 0, liberationOuverte: false };
   const immobile = p.allure === 'immobile';
   return {
-    esquive,
     piedPris: true,
     etats: immobile ? [] : [COND.aTerre, COND.empetre],
     degatsParRound: immobile ? 0 : p.allure === 'pas' ? 1 : p.mouvementMonture,

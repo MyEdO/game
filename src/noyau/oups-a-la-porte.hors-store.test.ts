@@ -20,6 +20,7 @@
  *    au socle faute de siège ;
  *  - ce que l'appelant fera APRÈS le coup ne se joue qu'APRÈS le dé.
  */
+import { D10_AU_MOINS } from '../engine/traits/dispatch';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -210,7 +211,7 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     const maladresseDe = (allies: Combatant[]) => {
       const tireur = mk('heros', 'bretteur', { weapons: [arme] });
       setBattle([tireur, ...allies], [tireur, ...allies]);
-      applyOups(banc.getState, banc.setState, tireur, arme, 'oups');
+      applyOups(banc.getState, banc.setState, tireur, arme, { tableau: 'oups', jetDuTest: 33 });
       poser(95);
     };
     const blessesDe = (allies: Combatant[]) => allies.filter((c) => c.wounds.current < c.wounds.max).map((c) => c.id);
@@ -338,7 +339,7 @@ describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de
     expect(st.kind).toBe('casseDArme');
     expect(stepInteraction(st), 'le dé reste à jeter').toBe('de');
     expect(st.de?.spec, 'un 1d10, celui du RAW').toEqual({ n: 1, sides: 10 });
-    expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ indice: 9, source: { kind: 'qualite', id: 'solide' }, dome: false });
+    expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ ...D10_AU_MOINS, indice: 9, source: { kind: 'qualite', id: 'solide' }, dome: false });
     expect(st.actorId, 'le porteur du dé est celui qui tient l’arme').toBe(hero.id);
     expect(brisee(arme), 'aucune casse avant le dé').toBeFalsy();
     expect(hero.nextActionPenalty, 'la Maladresse elle-même attend son dé').toBeFalsy();
@@ -383,7 +384,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape à t
   const monteHote = (arme: Weapon): Combatant => {
     const hero = mk('heros', 'bretteur', { weapons: [arme] });
     setBattle([hero], [hero]);
-    applyOups(banc.getState, banc.setState, hero, arme, 'oups');
+    applyOups(banc.getState, banc.setState, hero, arme, { tableau: 'oups', jetDuTest: 33 });
     return hero;
   };
   const etapesDeCasse = (): CascadeStep[] =>
@@ -978,7 +979,7 @@ describe('Maladresse poussée sous le pilote immédiat : jamais validée sans so
       ...tablesDuJeu().appliers,
       coup: (get, set, st) => {
         applied.push(st.id);
-        applyOups(get, set, hero, arme, 'oups');
+        applyOups(get, set, hero, arme, { tableau: 'oups', jetDuTest: 33 });
         return undefined;
       },
       suite: spyApplier(applied, (st) => st.id),

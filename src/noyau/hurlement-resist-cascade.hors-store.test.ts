@@ -14,7 +14,7 @@ import { aiCreatureFreeAttacks } from './combatFlow';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 
-import { cascadeDeTest, draineCascade } from './cascade.testkit';
+import { avanceJusquAuGenre, cascadeDeTest, draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 
@@ -57,6 +57,7 @@ describe('Hurlement fantomatique — Test de Résistance influençable (héros m
 
     // (2) le tour SUSPEND (une cascade est ouverte → l'appelant ne doit pas avancer).
     expect(suspended, 'le Hurlement ouvre un Test de Résistance influençable → le tour DOIT suspendre').toBe(true);
+    avanceJusquAuGenre(banc.getState, 'testDeclenche');
     const p = banc.getState().pendingCascade;
     expect(p, 'une cascade de Test de Résistance doit être ouverte').toBeTruthy();
     expect(p!.purpose).toBe('combat');
@@ -108,6 +109,7 @@ describe('Hurlement fantomatique — Test de Résistance influençable (héros m
     });
     banc.getState().jetValider('defense');
 
+    avanceJusquAuGenre(banc.getState, 'testDeclenche');
     const p = banc.getState().pendingCascade;
     expect(p, 'le Hurlement gratuit doit ouvrir/étendre une cascade').toBeTruthy();
     expect(banc.getState().pendingDefense, 'la défense principale est résolue').toBeNull();

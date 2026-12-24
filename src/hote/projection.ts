@@ -15,9 +15,11 @@ import type { WallPart } from '../data/schemas/structureAppearance.types';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
+import { t } from '../i18n';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   activeCombatant,
+  actorIn,
   idDeLaStructure,
   ambientScalar,
   ARMES_DU_LIEU,
@@ -30,6 +32,7 @@ import {
   isEngagedWith,
   offreArmee,
   mouvementDuTour,
+  echelleDe,
   sceneMetresPerTile,
   fenetreDuJeu,
   distanceDeCombat,
@@ -48,6 +51,8 @@ import {
   vehiculeDuCombattant,
   gestesDExploration,
   gestesDuMobileDuTour,
+  rayonDuCorps,
+  reperesDuReleve,
   apercuDuPreview,
   couvertDeLApercu,
   jetsEnVue,
@@ -143,6 +148,19 @@ import {
   type GesteDuNoyau,
   type Jeu,
   type JetEnVue,
+  contourDeLaPart,
+  distanceEnMots,
+  entreesDeLaLumiere,
+  regardsDuGroupe,
+  solDuTour,
+  solEnVue,
+  zoneEnPose,
+  zonesQuiDurentEnVue,
+  type CheminVise,
+  type PartDeZone,
+  type PartVue,
+  type SolDuTour,
+  type ZoneVisee,
   type FormeDuCombattant,
   type Offre,
   type PorteeDeComposition,
@@ -326,6 +344,8 @@ export interface CombattantProjete {
   vue: (VueDuVehicule & { sommet: number }) | null;
   /** Le côté de l'empreinte de son corps, en cases (`footprintN` : 2 pour un Grand). */
   empreinte: number;
+  /** Le rayon (m) de son corps (`rayonDuCorps`), sur une scène au déplacement libre. */
+  rayonM?: number;
   /** La créature du Bestiaire qu'il est (`creatureId`) ; `null` : un personnage ou un statbloc. */
   creature: string | null;
   /** Monture, le combattant qui la chevauche (`riderId`) ; `null` : personne. */
@@ -476,7 +496,20 @@ export interface TerrainEnVue {
   /** Le rectangle de cases où se joue la scène (`rectJouable`) ; ses cases au-delà sont du décor, sa lisière
    *  (`Scene.lisiere`, semée par `sceneEnJeu`). MyEdO/game#6441 MyEdO/game#6459 */
   zoneJouable: RectDeCases;
+  /** L'état dont la scène est au déplacement libre (`Scene.deplacement`), que l'hôte bâtit en 3D : ce terrain n'a alors
+   *  aucune case. MyEdO/game#7456 */
+  libre?: Jeu & { readonly catalogue: Catalogue };
+  /** Ce que cette scène montre à son sol. */
+  sol?: SolEnVue;
+  /** Les drapeaux de cette scène, l'état de ses portes (`porteBatieOuverte`). */
+  drapeaux?: Scene['flags'];
 }
+
+/** Une nappe au sol d'une scène au déplacement libre : son contour au plan de la scène, son étage, et sa teinte (`null` :
+ *  la zone que vise le geste d'un adversaire, `EtatDeJeu.actorAoe`). */
+export interface NappeAuSol { contour: Pt[]; z: number; couleur: string | null }
+/** Le sol d'une scène au déplacement libre : ses nappes, et ce qu'en voit le groupe à l'étage `z`, part après part (`solEnVue`). */
+export interface SolEnVue { nappes: NappeAuSol[]; vu(z: number): Iterable<PartVue> }
 
 /** Une offre de la vue : l'action, ses candidats ouverts comptés, son coût en mots, la part de l'économie du tour
  *  qu'elle prend (`ActionDef.coutAction`, son id), et pourquoi elle est fermée quand aucun candidat ne l'ouvre (`refus`,
@@ -713,28 +746,32 @@ export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDu
   return { portee: porteeDuCombattant(c, cat), forme: formeDuCombattant(c, cat) };
 }
 
+/** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
+ *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre. #4860 ; #7465 */
 function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined): CombattantProjete {
   const cat = catalogueDu(etat);
   const d = actif ? distanceDeCombat(etat.scene, actif, c, cat) : Infinity;
+  const corps = garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté');
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
   return {
     id: c.id,
     nom: garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté'),
     camp: c.kind,
-    pb: [c.wounds.current, c.wounds.max],
+    pb: [corps.wounds.current, corps.wounds.max],
     avantage: elanDe(c),
     uniteDElan: uniteDElan(cat),
     pos: c.pos ? [c.pos.x, c.pos.y, c.pos.z ?? 0] : null,
     distance: Number.isFinite(d) ? d : null,
     engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),
-    etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })),
-    horsCombat: horsCombat(c),
-    horsDAction: isOutOfAction(c, cat),
-    sorti: !!c.outOfRencontre && !c.dead,
-    ...apparenceDuCombattant(c, cat),
+    etats: corps.conditions.map((e) => ({ id: e.id, valeur: e.value })),
+    horsCombat: horsCombat(c) || horsCombat(corps),
+    horsDAction: isOutOfAction(c, cat) || isOutOfAction(corps, cat),
+    sorti: !!c.outOfRencontre && !corps.dead,
+    ...apparenceDuCombattant(corps, cat),
     vehicule,
     vue: vehicule && vueDuVehicule(vehicule, cat),
     empreinte: footprintN(c, cat),
+    ...(etat.scene?.deplacement === 'libre' && { rayonM: rayonDuCorps(c, sceneMetresPerTile(etat.scene), cat) }),
     creature: c.creatureId ?? null,
     cavalier: c.riderId ?? null,
     lanceur: (etat.battle && lanceurDeLaCorde(etat.battle, c.id)) ?? null,
@@ -895,6 +932,29 @@ const formesDeLaScene = (scene: Scene, cat: Catalogue) => formesRetenues(scene, 
  *  vision, ses décors connus, le palier de sa lumière ou le catalogue changent. */
 const terrainRetenu = memoParIdentiteEtDeps<Scene, TerrainEnVue>(memoByRef);
 
+const terrainLibreRetenu = memoParIdentiteEtDeps<object, TerrainEnVue>(memoByRef);
+const terrainAuSolRetenu = memoParIdentiteEtDeps<TerrainEnVue, TerrainEnVue>();
+
+/** Le sol de la scène libre `scene` sur `etat` (`SolEnVue`) et ce dont il dépend, écrit en JSON. */
+function solDeLaScene(etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): { cle: string; sol: SolEnVue } {
+  const yeux = regardsDuGroupe(scene, etat, cat), { smoke: fumee, ...lumiere } = entreesDeLaLumiere(etat, cat);
+  const auSol = (cases: readonly PartDeZone[], couleur: string | null) => cases.map((c): NappeAuSol => ({ contour: contourDeLaPart(c), z: c.z ?? 0, couleur }));
+  const nappes = [...zonesQuiDurentEnVue(etat).flatMap((z) => auSol(z.cases, z.couleur)), ...auSol(etat.actorAoe?.cases ?? [], null)];
+  return { cle: JSON.stringify([yeux, lumiere, fumee, nappes]), sol: { nappes, vu: (z) => solEnVue(scene, yeux, lumiere, fumee, z, cat) } };
+}
+
+/** Le terrain sans case de la scène libre `scene`, son `libre` le même objet tant que son bâti et ses décors ne changent
+ *  pas, sous les drapeaux de la scène et avec ce que montre son sol (`solDeLaScene`). */
+function terrainLibre(etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue {
+  const terrain = terrainLibreRetenu(scene.emprises ?? scene.layers, [scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.layers, cat, ...scene.entities.filter((e) => e.kind === 'prop')], () => ({
+    w: 0, h: 0, metresParCase: sceneMetresPerTile(scene), cases: [], appareils: {}, cretes: [], hauteursParCouche: {}, coques: [], parLeMonde: [],
+    aretes: [], motifs: {}, decors: [], toits: [], palier: ambientScalar(scene, etat.gameTime, etat.lightLevel, cat), lueurs: [],
+    horsCarte: horsCarteEnVue(null, cat), zoneJouable: { x: 0, y: 0, w: 0, h: 0 }, libre: { ...etat, catalogue: cat },
+  }));
+  const { cle, sol } = solDeLaScene(etat, scene, cat);
+  return terrainAuSolRetenu(terrain, [scene.flags, cle], () => ({ ...terrain, drapeaux: scene.flags, sol }));
+}
+
 /** Les cases des pions que l'écran pose sur le plateau : le groupe (`casesDuGroupe`), et les autres, chaque combattant
  *  posé en vue (`combattantEnVue`) et chaque entité connue qui n'est pas un décor (`entitesConnues`).
  *  MyEdO/game#6476 MyEdO/game#6953 */
@@ -911,10 +971,11 @@ const casesDesPions = (etat: EtatPourLaProjection): { groupe: Pt[]; autres: Pt[]
  *  `masqueDuRegard`, les toits que ne lève pas `buildRoofs` (`roofOccupied`), puisqu'un pion se pose par-dessus le
  *  plateau. Le même objet tant que ce que le groupe en connaît ne change pas : le masque du regard, les toits levés,
  *  celui de la vision (`VisionDuMonde.masque`, 0 inconnue, 128 explorée, 255 vue), les décors connus, le palier de la
- *  lumière et le catalogue de l'état (`catalogueDu`). */
+ *  lumière et le catalogue de l'état (`catalogueDu`). Une scène au déplacement libre n'en calcule rien (`terrainLibre`). */
 export function terrainEnVue(etat: EtatPourLaProjection): TerrainEnVue {
   const scene = garanti(etat.scene, 'scene', 'scène du terrain en vue');
   const cat = catalogueDu(etat);
+  if (scene.deplacement === 'libre') return terrainLibre(etat, scene, cat);
   const { groupe, autres } = casesDesPions(etat);
   const pions = [...groupe, ...autres];
   const regard = masqueDuRegard(scene, groupe, 'tactique', cat, autres).masque;
@@ -1093,6 +1154,49 @@ export function casesAtteignables(etat: Jeu, monTour = etatDeLaBarre(etat).forme
     [...cases].map(([cle, cout]) => ({ zone, case: tileFromKey(cle), cout })).sort((a, b) => a.cout - b.cout || a.case.y - b.case.y || a.case.x - b.case.x));
 }
 
+/** Ce que montre le curseur au sol d'une scène au déplacement libre (`SolDuTour`) : un chemin et ce qu'il coûte, en mots, ou
+ *  le contour d'une zone ; `jeu`, ce que joue son clic. */
+export type ViseeDuSol = ((CheminVise & { mots: string }) | (Pick<ZoneVisee, 'genre' | 'valide'> & { contours: Pt[][] })) & { jeu: { type: typeof CLIC_DU_CHAMP; args: unknown[] } | null };
+export interface SolDuTourEnVue extends Pick<SolDuTour, 'portees'> {
+  viser(...ou: Parameters<SolDuTour['viser']>): ViseeDuSol | null;
+  approcher(id: string): ViseeDuSol | null;
+}
+const MOTS_DE_L_ALLURE = { marche: 'ecran.sol.marche', course: 'ecran.sol.course', charge: 'ecran.sol.charge' } as const;
+
+/** La carte attend-elle un geste de l'actif du joueur : sa barre est ouverte (`etatDeLaBarre`), ou tenue par la zone qu'il
+ *  pose (`zoneEnPose`) ? */
+function laCarteAttend(etat: EtatPourLaProjection): boolean {
+  const { forme } = etatDeLaBarre(etat);
+  return forme === 'ouverte' || (forme === 'tenue' && !!zoneEnPose(etat));
+}
+
+/** Ce que l'actif peut faire du sol de la scène au déplacement libre (`solDuTour`) ; `null` hors du tour du joueur (par
+ *  défaut : `laCarteAttend`). */
+export function solDuTourEnVue(etat: EtatPourLaProjection, monTour = laCarteAttend(etat)): SolDuTourEnVue | null {
+  const sol = solDuTour(() => etat, monTour);
+  const clicEn = (arret: Pt | null): ViseeDuSol['jeu'] => arret && { type: CLIC_DU_CHAMP, args: [arret, null, { confirm: true }] };
+  const enMots = (v: CheminVise | null) => v && { ...v, jeu: clicEn(v.arret), mots: t(v.allure ? MOTS_DE_L_ALLURE[v.allure] : 'ecran.sol.horsDePortee', { distance: distanceEnMots(v.cout, echelleDe(etat.scene!)) }) };
+  return sol && {
+    portees: sol.portees,
+    viser(p, coupe) {
+      const v = sol.viser(p, coupe);
+      return v?.genre === 'zone' ? { genre: v.genre, valide: v.valide, jeu: clicEn(v.arret), contours: v.cases.map(contourDeLaPart) } : enMots(v);
+    },
+    approcher: (id) => enMots(sol.approcher(id)),
+  };
+}
+
+/** Une porte du bâti que le mobile du tour touche : son geste (`gestesDuMobileDuTour`), le milieu de sa baie au repère de la
+ *  scène, sa largeur, et l'angle de son mur au plan (radians). */
+export interface PorteDuTour { libelle: string; geste: GesteDuNoyau; x: number; y: number; largeurM: number; angle: number }
+
+export const portesDuTour = (etat: EtatPourLaProjection): PorteDuTour[] =>
+  gestesDuMobileDuTour(etat).flatMap(({ libelle, gestes: [geste], porte }) => {
+    if (!porte) return [];
+    const { x, z, nx, nz, largeur: largeurM } = porte;
+    return [{ libelle, geste, ...reperesDuReleve(etat.scene!).enScene({ x, y: z }), largeurM, angle: Math.atan2(-nx, nz) }];
+  });
+
 export type EtatPourLaProjection = Jeu & { readonly catalogue?: Catalogue };
 
 /** Le verbe du clic du champ (`CLIC_DU_CHAMP`) : en combat, la barre de l'actif ouverte ; hors combat, sans fenêtre
@@ -1161,7 +1265,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const tous = combattantsTries(etat);
   const engages = tous.filter((c) => c.id === actif?.id || c.engage);
   const autres = tous.filter((c) => c.id !== actif?.id && !c.engage);
-  const mvt = b && actif ? mouvementDuTour(b, actif, sceneMetresPerTile(etat.scene)) : null;
+  const mvt = b && actif ? mouvementDuTour(b, actif, echelleDe(etat.scene)) : null;
   const jets = jetsEnVue(etat);
   const incantationMasquee = jets.some((j) => j.flux === 'incantation' && j.lignes.some((l) => l.etat === 'masque'));
   const moment = dayPhase(etat.gameTime);

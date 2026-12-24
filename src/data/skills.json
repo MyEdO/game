@@ -1240,7 +1240,37 @@
     "source": {
       "book": "livre-de-base",
       "page": 124
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "020",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "language-int-advanced-grouped",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "1a4db2ccc8874445"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 112,
+          "note": "CRB 020 l.151-155"
+        },
+        "specsDeBase": []
+      }
+    ],
+    "specsDeBase": [
+      "reikspiel"
+    ]
   },
   {
     "id": "marchandage",

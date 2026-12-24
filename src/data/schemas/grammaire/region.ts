@@ -26,6 +26,7 @@ export const decalageMeteoSchema = z.int().refine((v) => v === 0 || (Math.abs(v)
 const provenancesExigees = exigerLesProvenances([
   ['decalageMeteo', 'provenanceDuDecalage', 'du décalage de météo'],
   ['milieux', 'provenanceDesMilieux', 'des milieux de la région'],
+  ['valeurDesRencontres', 'provenanceDeLaValeurDesRencontres', 'de la valeur des rencontres de la région'],
   ['profilDeVoyage', 'provenanceDuProfilDeVoyage', 'du profil de voyage de la région'],
   ['savoir', 'provenanceDuSavoir', 'du Savoir de la région'],
 ]);
@@ -85,6 +86,10 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   /** VDM 12 l.147 ; MSRC 04 l.17 */
   milieux: refs('milieu', { min: 1 }).optional(),
   provenanceDesMilieux: provenanceDeValeurSchema.optional(),
+  /** La valeur, en PX, de ce qu'on y rencontre au hasard (`dangersDeLaRoute`) : valeur d'adaptation, jamais celle du
+   *  groupe. MyEdO/game#7502 */
+  valeurDesRencontres: z.int().min(1).optional(),
+  provenanceDeLaValeurDesRencontres: provenanceDeValeurSchema.optional(),
   /** EDOC 08 l.25 ; Lustria 83 l.15 ; MyEdO/game#6498 */
   profilDeVoyage: ref('profilDeVoyage').optional(),
   provenanceDuProfilDeVoyage: provenanceDeValeurSchema.optional(),
@@ -96,4 +101,4 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   plan: planDeVilleSchema.optional(),
 }).superRefine(provenancesExigees).superRefine((r, ctx) => {
   if (r.tenant && r.chefLieu) ctx.addIssue({ code: 'custom', path: ['tenant'], message: 'une région à chef-lieu est à qui tient ce lieu : elle ne déclare pas de tenant.' });
-}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, chefLieu: { label: 'chef-lieu' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, savoir: { label: 'Savoir de la région' }, provenanceDuSavoir: { label: 'provenance du Savoir' }, contour: { label: 'contour' }, plan: { label: 'plan de la ville' } }), DE_LA_CARTE);
+}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, chefLieu: { label: 'chef-lieu' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, valeurDesRencontres: { label: 'valeur des rencontres au hasard' }, provenanceDeLaValeurDesRencontres: { label: 'provenance de la valeur des rencontres' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, savoir: { label: 'Savoir de la région' }, provenanceDuSavoir: { label: 'provenance du Savoir' }, contour: { label: 'contour' }, plan: { label: 'plan de la ville' } }), DE_LA_CARTE);

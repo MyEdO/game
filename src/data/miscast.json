@@ -548,7 +548,7 @@
         "label": "Propos ésotériques",
         "ops": [
           {
-            "op": "muet",
+            "op": "sansVoix",
             "durationRounds": {
               "dice": {
                 "n": 1,
@@ -1335,7 +1335,7 @@
         "label": "Propos ésotériques",
         "ops": [
           {
-            "op": "muet",
+            "op": "sansVoix",
             "durationRounds": {
               "dice": {
                 "n": 1,
@@ -1586,6 +1586,868 @@
           "book": "vents-de-la-magie",
           "page": 25,
           "note": "TABLEAU DES INCANTATIONS IMPARFAITES MAJEURES, VDM 02 l.243-263"
+        }
+      }
+    ]
+  },
+  {
+    "id": "miscast-mineure-crb",
+    "type": "miscast",
+    "label": "Incantations Imparfaites Mineures",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 238,
+      "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+    },
+    "gravite": "mineure",
+    "aLaPlaceDe": {
+      "id": "miscast-mineure"
+    },
+    "editionExclusive": true,
+    "entries": [
+      {
+        "id": "mineure-crb-langue-maladroite",
+        "min": 1,
+        "max": 5,
+        "label": "Langue maladroite",
+        "ops": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "langue"
+            },
+            "bonus": -1,
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-signe-de-sorciere",
+        "min": 6,
+        "max": 10,
+        "label": "Signe de Sorcière",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-distraction",
+        "min": 11,
+        "max": 15,
+        "label": "Distraction",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "surpris"
+            },
+            "value": 1
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-rebellion-intestinale",
+        "min": 16,
+        "max": 20,
+        "label": "Rébellion intestinale",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "besmirched"
+            },
+            "value": 1
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-delie",
+        "min": 21,
+        "max": 25,
+        "label": "Délié",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-tenue-indisciplinee",
+        "min": 26,
+        "max": 30,
+        "label": "Tenue indisciplinée",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empetre"
+            },
+            "value": 1,
+            "escapeStrength": {
+              "times": {
+                "of": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "factor": 5
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-visions-impies",
+        "min": 31,
+        "max": 35,
+        "label": "Visions impies",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "aveugle"
+            },
+            "value": 1
+          }
+        ],
+        "test": {
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire"
+          },
+          "onFail": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "aveugle"
+              },
+              "value": 1
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-lait-caille",
+        "min": 36,
+        "max": 40,
+        "label": "Lait caillé",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-souffle-glacial",
+        "min": 41,
+        "max": 45,
+        "label": "Souffle glacial",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-rupture",
+        "min": 46,
+        "max": 50,
+        "label": "Rupture",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "hemorragique"
+            },
+            "value": 1
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-malediction-de-la-sobriete",
+        "min": 51,
+        "max": 55,
+        "label": "Malédiction de la sobriété",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-l-horreur",
+        "min": 56,
+        "max": 60,
+        "label": "L'horreur !",
+        "test": {
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "difficile"
+          },
+          "onFail": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "brise"
+              },
+              "value": 1
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-vue-assombrie",
+        "min": 61,
+        "max": 65,
+        "label": "Vue assombrie",
+        "ops": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "focalisation"
+            },
+            "bonus": -2,
+            "durationHours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-ululating-scream",
+        "min": 66,
+        "max": 70,
+        "label": "Hurlement ululant",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "assourdi"
+            },
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-regurgitation",
+        "min": 71,
+        "max": 75,
+        "label": "Régurgitation",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "besmirched"
+            },
+            "value": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "sonne"
+            },
+            "durationRounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-murmures-mortels",
+        "min": 76,
+        "max": 80,
+        "label": "Murmures mortels",
+        "test": {
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible"
+          },
+          "onFail": [
+            {
+              "op": "corruption",
+              "amount": 1
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-malediction-de-corruption",
+        "min": 81,
+        "max": 85,
+        "label": "Malédiction de corruption",
+        "ops": [
+          {
+            "op": "corruption",
+            "amount": 1
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-marque-par-la-magie",
+        "min": 86,
+        "max": 90,
+        "label": "Marqué par la Magie",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-multiplication-d-infortune",
+        "min": 91,
+        "max": 95,
+        "label": "Multiplication d'infortune",
+        "relance": {
+          "fois": 2,
+          "relancerDes": 91
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      },
+      {
+        "id": "mineure-crb-chaos-en-cascade",
+        "min": 96,
+        "max": 100,
+        "label": "Chaos en cascade",
+        "relance": {
+          "gravite": "majeure"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 238,
+          "note": "MINOR MISCAST TABLE, CRB 070 l.161-184"
+        }
+      }
+    ]
+  },
+  {
+    "id": "miscast-majeure-crb",
+    "type": "miscast",
+    "label": "Incantations Imparfaites Majeures",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 239,
+      "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+    },
+    "gravite": "majeure",
+    "aLaPlaceDe": {
+      "id": "miscast-majeure"
+    },
+    "editionExclusive": true,
+    "entries": [
+      {
+        "id": "majeure-crb-propos-esoteriques",
+        "min": 1,
+        "max": 5,
+        "label": "Propos ésotériques",
+        "ops": [
+          {
+            "op": "castPenalty",
+            "skill": {
+              "id": "langue"
+            },
+            "blocked": true,
+            "rounds": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-puanteur-infernale",
+        "min": 6,
+        "max": 10,
+        "label": "Puanteur infernale",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "perturbant"
+            },
+            "durationHours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-poupee-de-chiffon",
+        "min": 11,
+        "max": 15,
+        "label": "Poupée de chiffon",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ignoreTB": false,
+            "ignoreAP": true
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-drain-de-puissance",
+        "min": 16,
+        "max": 20,
+        "label": "Drain de puissance",
+        "ops": [
+          {
+            "op": "castPenalty",
+            "skill": {
+              "id": "langue"
+            },
+            "blocked": true,
+            "minutes": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-levitation",
+        "min": 21,
+        "max": 25,
+        "label": "Lévitation",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-choc-aethyrique",
+        "min": 26,
+        "max": 30,
+        "label": "Choc aethyrique",
+        "ops": [
+          {
+            "op": "wounds",
+            "amount": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "ignoreTB": true,
+            "ignoreAP": true
+          }
+        ],
+        "test": {
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible"
+          },
+          "onFail": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "sonne"
+              },
+              "value": 1
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-secousse-du-chaos",
+        "min": 31,
+        "max": 35,
+        "label": "Secousse du Chaos",
+        "test": {
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "accessible"
+          },
+          "onFail": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "a-terre"
+              },
+              "value": 1
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-regard-maudit",
+        "min": 36,
+        "max": 40,
+        "label": "Regard maudit",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "aveugle"
+            },
+            "value": 1,
+            "durationHours": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-membre-gele",
+        "min": 41,
+        "max": 45,
+        "label": "Membre gelé",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-marche-de-la-mort",
+        "min": 46,
+        "max": 50,
+        "label": "Marche de la mort",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-aethyric-repulsion",
+        "min": 51,
+        "max": 55,
+        "label": "Répulsion aethyrique",
+        "ops": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "langue",
+              "spec": "magick"
+            },
+            "bonus": -3,
+            "durationHours": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            }
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "focalisation"
+            },
+            "bonus": -3,
+            "durationHours": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            }
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-feu-de-l-ame",
+        "min": 56,
+        "max": 60,
+        "label": "Feu de l'âme",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "en-flammes"
+            },
+            "value": 1
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-essaim",
+        "min": 61,
+        "max": 65,
+        "label": "Essaim",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-clairvoyance-chaotique",
+        "min": 66,
+        "max": 70,
+        "label": "Clairvoyance chaotique",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-mildiou",
+        "min": 71,
+        "max": 75,
+        "label": "Mildiou",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-terrible-affaiblissement",
+        "min": 76,
+        "max": 80,
+        "label": "Terrible affaiblissement",
+        "ops": [
+          {
+            "op": "corruption",
+            "amount": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "a-terre"
+            },
+            "value": 1
+          },
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ],
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-coeur-de-traitre",
+        "min": 81,
+        "max": 85,
+        "label": "Cœur de traître",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-voix-fantomatiques",
+        "min": 86,
+        "max": 90,
+        "label": "Voix fantomatiques",
+        "test": {
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "accessible"
+          },
+          "onFail": [
+            {
+              "op": "corruption",
+              "amount": 1
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-oubli",
+        "min": 91,
+        "max": 95,
+        "label": "Oubli",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
+        }
+      },
+      {
+        "id": "majeure-crb-contre-reaction-aethyrique",
+        "min": 96,
+        "max": 100,
+        "label": "Contre-réaction aethyrique",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 239,
+          "note": "MAJOR MISCAST TABLE, CRB 070 l.186-209"
         }
       }
     ]

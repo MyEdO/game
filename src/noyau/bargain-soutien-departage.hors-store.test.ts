@@ -130,7 +130,7 @@ const convoiPossession = (ownerId: string): Possession =>
 /** Marché terrestre ouvert, un convoi porteur, un meneur à `nue` en Marchandage + 2 soutiens éligibles. */
 function setupLand(nue: number): Combatant {
   const mk = (id: string, fel: number): Combatant => {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: id, motivation: 'x', seed: 11, id });
+    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: id, seed: 11, id });
     h.characteristics = { ...h.characteristics, Fel: fel } as Combatant['characteristics'];
     return h;
   };
@@ -143,7 +143,7 @@ function setupLand(nue: number): Combatant {
     worldMap: null, possessions: [convoiPossession(leader.id)],
     landMarket: {
       placeId: 'L', label: 'Grünburg', market: { taille: 10, richesse: 4, produits: [] },
-      offers: [{ cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 40, basePrice: 10, wine: false }],
+      offers: [{ id: 'vin-eau-de-vie', cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 40, basePrice: 10, wine: false }],
     },
     journal: [],
     pendingCascade: null,
